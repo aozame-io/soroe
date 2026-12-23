@@ -13,7 +13,6 @@ const meta = {
   title: 'Quality/Accessibility',
   component: Hint,
   parameters: {
-    tools: ['vision'],
     tryThis: {
       feature: 'Accessibility checks',
       steps: [

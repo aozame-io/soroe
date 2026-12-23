@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="190" viewBox="0 0 420 190" font-family="system-ui, sans-serif" font-size="12">
-  <rect width="420" height="190" fill="#f6f7f9"/>
-  <text x="20" y="28" fill="#5d6573" font-size="14">Button / primary / medium</text>
-  <rect x="153" y="68" width="114" height="36" rx="8" fill="#5b5bd6"/>
-  <text x="210" y="91" fill="#fff" text-anchor="middle" font-size="14" font-weight="600">Add to cart</text>
-  <path d="M153 120h114M153 115v10M267 115v10M135 68v36M130 68h10M130 104h10" stroke="#5d6573"/>
-  <text x="210" y="142" fill="#5d6573" text-anchor="middle">padding 0 14, radius 8</text>
-  <text x="124" y="90" fill="#5d6573" text-anchor="end">36</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="96" viewBox="0 0 260 96" font-family="system-ui, sans-serif" font-size="12">
+  <!-- The button stands at the top left corner at its real size, so that the image fits the story when it is laid over it -->
+  <rect width="105" height="36" rx="8" fill="#5b5bd6"/>
+  <text x="52.5" y="23" fill="#fff" text-anchor="middle" font-size="14" font-weight="600">Add to cart</text>
+  <path d="M0 52h105M0 47v10M105 47v10M121 0v36M116 0h10M116 36h10" stroke="#7b8494"/>
+  <text x="132" y="22" fill="#7b8494">36</text>
+  <text x="0" y="74" fill="#7b8494">padding 0 14, radius 8</text>
+  <text x="0" y="91" fill="#7b8494">Button / primary / medium</text>
 </svg>
