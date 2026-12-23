@@ -49,9 +49,14 @@ const styles = new Map<string, FakeElement>();
 const dataset: Record<string, string> = {};
 
 const ignored: FakeElement[] = [];
+/** What else is in <body>. */
+const beside: FakeElement[] = [];
 const fakeDocument = {
-  body: { dataset },
+  body: { dataset, children: beside },
   documentElement: { clientWidth: 800, clientHeight: 600 },
+  get images(): FakeElement[] {
+    return root.querySelectorAll('img');
+  },
   querySelectorAll(selector: string): FakeElement[] {
     return selector === '.ad,.clock' ? ignored : [];
   },
@@ -74,6 +79,9 @@ const saved = new Map<string, unknown>();
 const globals: Record<string, unknown> = {
   document: fakeDocument,
   HTMLElement: FakeElement,
+  DOMRect: function rect(left: number, top: number, width: number, height: number) {
+    return box(left, top, width, height);
+  },
   // oxlint-disable-next-line promise/prefer-await-to-callbacks -- requestAnimationFrame の形そのもの
   requestAnimationFrame: (cb: () => void) => setTimeout(cb, 0),
   scrollX: 0,
@@ -97,6 +105,7 @@ beforeEach(() => {
   delete dataset['layout'];
   styles.clear();
   ignored.length = 0;
+  beside.length = 0;
 });
 
 const child = (rect: Box, decode?: () => Promise<void>): FakeElement => {
@@ -124,11 +133,37 @@ test('content overflowing the root is kept; the margin is not added past the roo
   expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 400, height: 170, ignore: [] });
 });
 
-test('fullscreen and empty stories capture the whole root', async () => {
+test('content outside the root at the top or left is kept, unless it was moved off the page', async () => {
+  const { prepareCapture } = await import('../src/client/preview/visual');
+  root.rect = box(50, 60, 300, 100);
+  root.children = [child(box(60, 70, 100, 30)), child(box(20, 40, 200, 20))];
+  expect(await prepareCapture()).toEqual({ x: 20, y: 50, width: 216, height: 76, ignore: [] });
+  root.children = [child(box(60, 70, 100, 30)), child(box(-9999, 70, 100, 30))];
+  expect(await prepareCapture()).toEqual({ x: 50, y: 70, width: 126, height: 56, ignore: [] });
+});
+
+test('what the story put beside its root (a dialog in <body>) is captured too', async () => {
+  const { prepareCapture } = await import('../src/client/preview/visual');
+  root.rect = box(0, 0, 800, 20);
+  root.children = [child(box(0, 0, 60, 20))];
+  const dialog = child(box(300, 200, 300, 150));
+  dialog.children = [child(box(310, 340, 100, 40))];
+  // Text for screen readers is cut to 1px, whatever is in it
+  const announcer = child(box(700, 500, 1, 1));
+  announcer.children = [child(box(700, 500, 90, 20))];
+  const own = child(box(0, 0, 800, 600));
+  own.id = 'error-display';
+  beside.push(root, dialog, announcer, own);
+  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 616, height: 380, ignore: [] });
+});
+
+test('fullscreen stories capture the whole viewport, empty ones the root', async () => {
   const { prepareCapture } = await import('../src/client/preview/visual');
   dataset['layout'] = 'fullscreen';
   root.children = [child(box(10, 10, 20, 20))];
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 1024, height: 768, ignore: [] });
+  expect(await prepareCapture()).toEqual({ x: 0, y: 0, width: 1024, height: 778, ignore: [] });
+  root.rect = box(0, -10, 800, 20);
+  expect(await prepareCapture()).toEqual({ x: 0, y: 0, width: 800, height: 600, ignore: [] });
   delete dataset['layout'];
   root.children = [];
   root.rect = box(0, 0, 0, 0);

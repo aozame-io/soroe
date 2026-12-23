@@ -26,7 +26,6 @@ npm view @soroe/soroe dist-tags
 
 - [プルリクエストで変わったストーリーを並べたページ](./sharing/compare.md#the-stories-that-changed)。`soroe build --review <ref>` で、
   ビルドしたカタログに付きます
-- [ピン留めメモ](./addons/bundled/pin-notes.md)。要素を指して直したいことを書き、Markdown でコピーして、プルリクエストや AI エージェントに渡せます
 - ビューポートで端末を選んでいる間は、サイズが変わりません。[変えたいとき](./essentials/viewport.md#any-size)は**自由なサイズ**を選びます
 - [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときの言語を、
   `componentLocale: 'browser'` で合わせます
@@ -37,6 +36,9 @@ npm view @soroe/soroe dist-tags
 - アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せます](./addons/writing-presets.md#adding-manifests)
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
+- ストーリーが途中で描き直されても（`useArgs` で自分の args を変えたときなど）、`soroe test` は [play 関数](./writing-stories/play-function.md)を
+  最後まで実行します。以前は残りが飛ばされて、合格になっていました
+- [ビジュアルテスト](./writing-tests/visual-testing.md#what-is-captured)が、`<body>` に出るダイアログ・メニュー・トーストも撮ります
 - [ドキュメントページ](./writing-docs/autodocs.md)が、カタログ UI のライト / ダークに合わせて変わります。UI に合わせるストーリーの後ろの
   ページも同じです。ダークのとき、読み込み中に白く光ることもなくなりました
 - 背景ツールの灰色の名前が「明るい灰色」「濃い灰色」になり、[ダークモード](./addons/bundled/dark-mode.md)と見分けやすくなりました
@@ -175,4 +177,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c4814965a6c5 -->
+<!-- translated from: 2fdb90bb9ebb -->

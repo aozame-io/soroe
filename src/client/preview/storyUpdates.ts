@@ -1,0 +1,33 @@
+/**
+ * Args and globals that a story changes itself (`useArgs`, `useGlobals`). They go through the
+ * manager; without one (`soroe test`, a canvas opened on its own) the canvas applies them here.
+ */
+import { RESET_STORY_ARGS, UPDATE_GLOBALS, UPDATE_STORY_ARGS } from '../../coreEvents';
+import { isRecord, stringArray } from '../../guards';
+import type { Controller } from './controller';
+import { on } from './hub';
+
+export function followStoryUpdates(
+  controller: Controller,
+  run: (task: () => Promise<void>) => Promise<void>,
+  /** Gets the names of the globals that changed. */
+  changed: Set<string>,
+): void {
+  const isShown = (payload: Record<string, unknown>): boolean =>
+    controller.current?.entry.id === payload['storyId'];
+  on(UPDATE_STORY_ARGS, (payload: unknown) => {
+    if (!isRecord(payload) || !isShown(payload)) return;
+    const { updatedArgs } = payload;
+    if (isRecord(updatedArgs)) void run(() => controller.updateArgs(updatedArgs));
+  });
+  on(RESET_STORY_ARGS, (payload: unknown) => {
+    if (isRecord(payload) && isShown(payload))
+      void run(() => controller.resetArgs(stringArray(payload['argNames'])));
+  });
+  on(UPDATE_GLOBALS, (payload: unknown) => {
+    if (!isRecord(payload) || !isRecord(payload['globals'])) return;
+    const { globals } = payload;
+    for (const key of Object.keys(globals)) changed.add(key);
+    void run(() => controller.setGlobals(globals));
+  });
+}
