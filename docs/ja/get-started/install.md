@@ -15,14 +15,15 @@ bunx soroe init
 | `.soroe/preview.ts`               | すべてのストーリーで共有する設定: parameters、デコレーター、グローバル CSS（[リファレンス](../api/preview.md)） |
 | `src/stories/Example.stories.tsx` | 2 つのストーリーを持つ例のコンポーネント（React を使わないプロジェクトでは `.ts`）                              |
 
-レンダラーは `package.json` から選びます。React（`react` と `react-dom`）、Preact、Vue、Svelte、Lit、hono のうち、依存パッケージで
+レンダラーは `package.json` から選びます。React（`react` と `react-dom`）、Preact、Vue、Svelte、Lit、Angular、hono のうち、依存パッケージで
 最初に見つかったものを使い、どれも無ければプレーンな HTML にします。別のレンダラーを使うには、設定ファイルで `renderer` を指定します
 （[フレームワーク](./frameworks/index.md)）。
 
 `init` が用意するのはここまでです。次のプロジェクトではコンポーネントを描画する前にもう 1 つ設定が要ります。
 
-- **Vue と Svelte**: `.vue` や `.svelte` のファイルをコンパイルするプラグインを `bunfig.toml` に足します
-  （[Vue](./frameworks/vue.md)、[Svelte](./frameworks/svelte.md)）。
+- **Vue、Svelte、Angular**: `.vue` や `.svelte` のファイルをコンパイルするプラグイン、または Angular の
+  コンポーネントを整えるプラグインを `bunfig.toml` に足します（[Vue](./frameworks/vue.md)、
+  [Svelte](./frameworks/svelte.md)、[Angular](./frameworks/angular.md)）。
 - **Next.js、Nuxt、SvelteKit、Astro**: `init` が設定するのはレンダラーだけです。設定には `renderer` の代わりに
   フレームワークのプリセットを書きます（[フレームワーク](./frameworks/index.md#meta-frameworks)）。
 
@@ -100,4 +101,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: fc55186d00dd -->
+<!-- translated from: da042a651fba -->

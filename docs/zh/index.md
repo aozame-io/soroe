@@ -25,7 +25,7 @@ features:
     details: 开发服务器、打包器、TypeScript 编译器和 Markdown 解析器都是 Bun 自带的。为故事文件建立索引时无需运行它们。
     link: /zh/get-started/install
   - title: 多种渲染器
-    details: 支持 React、Preact、Vue、Svelte、Lit、hono/jsx、纯 HTML 和 Web Components，以及 Next.js、Nuxt、SvelteKit 和 Astro 项目。
+    details: 支持 React、Preact、Vue、Svelte、Lit、Angular、hono/jsx、纯 HTML 和 Web Components，以及 Next.js、Nuxt、SvelteKit 和 Astro 项目。
     link: /zh/get-started/frameworks/
   - title: 内置测试
     details: 用一条命令在无头 Chrome 中运行交互、无障碍和视觉测试，也可以通过 Vitest 和 bun test 运行。
@@ -38,4 +38,4 @@ features:
     link: /zh/faq
 ---
 
-<!-- translated from: a868b596d403 -->
+<!-- translated from: 3a39dcf2ea85 -->

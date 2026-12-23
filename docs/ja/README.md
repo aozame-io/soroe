@@ -18,6 +18,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [フレームワーク](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md)、
   [Preact](./get-started/frameworks/preact.md)、[Vue](./get-started/frameworks/vue.md)、
   [Svelte](./get-started/frameworks/svelte.md)、[Lit](./get-started/frameworks/lit.md)、
+  [Angular](./get-started/frameworks/angular.md)、
   [hono/jsx](./get-started/frameworks/hono.md)、[HTML と Web Components](./get-started/frameworks/html.md)、
   [Next.js](./get-started/frameworks/nextjs.md)、[Nuxt](./get-started/frameworks/nuxt.md)、
   [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)、
@@ -162,4 +163,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 4736aaa0889f -->
+<!-- translated from: 35be842e9232 -->

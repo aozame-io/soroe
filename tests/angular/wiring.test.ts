@@ -14,6 +14,7 @@ import { detectRenderer } from '../../src/detectRenderer';
 import { angularPreset, frameworkRenderer } from '../../src/frameworkOptions';
 import { isBuiltinRenderer, resolveRenderer } from '../../src/frameworks/rendererPaths';
 import { setupSingleCopy } from '../../src/frameworks/singleCopy';
+import { init } from '../../src/init';
 import { ownPath } from '../../src/ownPaths';
 import type { StoryContext } from '../../src/types';
 import { setupDom } from '../dom';
@@ -31,6 +32,25 @@ describe('recognising an Angular project', () => {
         JSON.stringify({ dependencies: { '@angular/core': '22.0.0', rxjs: '7.8.0' } }),
       );
       expect(await detectRenderer(dir)).toBe('angular');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('`soroe init` writes a story the Angular renderer can show', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-angular-init-'));
+    try {
+      await Bun.write(
+        join(dir, 'package.json'),
+        JSON.stringify({ dependencies: { '@angular/core': '22.0.0' } }),
+      );
+      await init(dir);
+      const config = await Bun.file(join(dir, 'soroe.config.ts')).text();
+      expect(config).toContain("renderer: 'angular'");
+      const story = await Bun.file(join(dir, 'src/stories/Example.stories.ts')).text();
+      expect(story).toContain("from '@soroe/soroe/angular'");
+      expect(story).toContain('props: args,');
+      expect(story).toContain('{{ label }}</button>`');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

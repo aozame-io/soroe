@@ -86,12 +86,9 @@ describe('componentWrapperDecorator', () => {
   });
 
   test('the props may come from the context; the story wins', () => {
-    const wrap = componentWrapperDecorator(
-      ButtonComponent,
-      (c: StoryContext<{ tone: string }>) => ({
-        label: c.args.tone,
-      }),
-    );
+    const wrap = componentWrapperDecorator(ButtonComponent, (c: StoryContext) => ({
+      label: c.args['tone'],
+    }));
     expect(wrap(story({ props: { label: 'Mine' } }), context).props).toEqual({ label: 'Mine' });
   });
 });

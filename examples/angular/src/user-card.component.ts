@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-import type { GreeterService } from './greeter.service';
+// oxlint-disable-next-line typescript/consistent-type-imports -- コンストラクターで注入するクラスは実行時にも要る（`import type` だと Angular が型を見つけられない）
+import { GreeterService } from './greeter.service';
 
 export enum Tone {
   Neutral = 'neutral',

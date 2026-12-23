@@ -15,13 +15,13 @@ bunx soroe init
 | `.soroe/preview.ts`               | 所有故事共用的设置：parameters、装饰器、全局 CSS（[参考](../api/preview.md)） |
 | `src/stories/Example.stories.tsx` | 带有两个故事的示例组件（项目不使用 React 时为 `.ts`）                         |
 
-渲染器根据 `package.json` 选择：使用依赖中按 React（`react` 和 `react-dom`）、Preact、Vue、Svelte、Lit、hono 的顺序最先找到的一个，都没有时使用纯 HTML。要使用其他渲染器，请在配置文件中设置 `renderer`（参见
+渲染器根据 `package.json` 选择：使用依赖中按 React（`react` 和 `react-dom`）、Preact、Vue、Svelte、Lit、Angular、hono 的顺序最先找到的一个，都没有时使用纯 HTML。要使用其他渲染器，请在配置文件中设置 `renderer`（参见
 [框架](./frameworks/index.md)）。
 
 `init` 只做这些。以下两类项目在渲染组件之前还需要一步设置：
 
-- **Vue 和 Svelte**：在 `bunfig.toml` 中添加编译 `.vue` 或 `.svelte` 文件的插件（[Vue](./frameworks/vue.md)、
-  [Svelte](./frameworks/svelte.md)）。
+- **Vue、Svelte 和 Angular**：在 `bunfig.toml` 中添加编译 `.vue` 或 `.svelte` 文件的插件，或处理 Angular 组件的插件
+  （[Vue](./frameworks/vue.md)、[Svelte](./frameworks/svelte.md)、[Angular](./frameworks/angular.md)）。
 - **Next.js、Nuxt、SvelteKit 和 Astro**：`init` 只设置渲染器。请在配置中用该框架的预设代替 `renderer`
   （[框架](./frameworks/index.md#meta-frameworks)）。
 
@@ -87,4 +87,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: fc55186d00dd -->
+<!-- translated from: da042a651fba -->

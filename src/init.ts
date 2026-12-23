@@ -5,6 +5,26 @@ import { join } from 'node:path';
 import { loadConfig } from './config';
 import { log } from './log';
 
+/** An Angular story returns the props and a template; the other renderers take the HTML below. */
+const ANGULAR_EXAMPLE = `import type { Meta, StoryObj } from '@soroe/soroe/angular';
+
+type Args = { label: string; primary: boolean };
+
+const meta: Meta<Args> = {
+  title: 'Example/Button',
+  tags: ['autodocs'],
+  render: (args) => ({
+    props: args,
+    template: \`<button [style.background]="primary ? '#5b5bd6' : '#e3e6ea'" [style.color]="primary ? '#fff' : '#1d2330'" style="padding:8px 16px;border-radius:6px;border:0">{{ label }}</button>\`,
+  }),
+  args: { label: 'Button', primary: false },
+};
+export default meta;
+
+export const Primary: StoryObj<Args> = { args: { primary: true } };
+export const Secondary: StoryObj<Args> = {};
+`;
+
 export async function init(cwd: string): Promise<void> {
   const config = await loadConfig(cwd);
   const isReact = config.renderer === 'react';
@@ -53,7 +73,9 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = { args: { primary: true } };
 export const Secondary: Story = {};
 `
-      : `import type { Meta, StoryObj } from '@soroe/soroe';
+      : config.renderer === 'angular'
+        ? ANGULAR_EXAMPLE
+        : `import type { Meta, StoryObj } from '@soroe/soroe';
 
 type Args = { label: string; primary: boolean };
 

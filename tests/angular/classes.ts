@@ -30,7 +30,7 @@ export function component<T extends AnyClass>(meta: Meta, cls: T, members: Membe
   return cls;
 }
 
-export function directive<T extends AnyClass>(
+function directive<T extends AnyClass>(
   meta: Parameters<typeof Directive>[0],
   cls: T,
   members: Members = {},
@@ -45,7 +45,7 @@ export function ngModule<T extends AnyClass>(meta: Parameters<typeof NgModule>[0
   return cls;
 }
 
-export function pipe<T extends AnyClass>(name: string, cls: T): T {
+function pipe<T extends AnyClass>(name: string, cls: T): T {
   Reflect.apply(Pipe({ name, standalone: false }), undefined, [cls]);
   return cls;
 }

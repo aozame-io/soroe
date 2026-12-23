@@ -16,13 +16,14 @@ bunx soroe init
 | `src/stories/Example.stories.tsx` | An example component with two stories (`.ts` when the project does not use React)                   |
 
 The renderer is picked from your `package.json`: the first of React (`react` and `react-dom`),
-Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML when none is. Set
+Preact, Vue, Svelte, Lit, Angular and hono found in your dependencies, and plain HTML when none is. Set
 `renderer` in the config file to choose another one (see [Frameworks](./frameworks/index.md)).
 
 `init` sets up nothing else. Two kinds of projects need one more step before their components render:
 
-- **Vue and Svelte**: add the plugin that compiles `.vue` or `.svelte` files to `bunfig.toml`
-  ([Vue](./frameworks/vue.md), [Svelte](./frameworks/svelte.md)).
+- **Vue, Svelte and Angular**: add the plugin that compiles `.vue` or `.svelte` files, or prepares
+  Angular components, to `bunfig.toml` ([Vue](./frameworks/vue.md), [Svelte](./frameworks/svelte.md),
+  [Angular](./frameworks/angular.md)).
 - **Next.js, Nuxt, SvelteKit and Astro**: `init` sets only the renderer. Put the preset of the framework in
   the config instead of `renderer` ([Frameworks](./frameworks/index.md#meta-frameworks)).
 

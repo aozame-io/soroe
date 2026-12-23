@@ -18,6 +18,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),
   [Preact](./get-started/frameworks/preact.md), [Vue](./get-started/frameworks/vue.md),
   [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),
+  [Angular](./get-started/frameworks/angular.md),
   [hono/jsx](./get-started/frameworks/hono.md), [HTML & Web Components](./get-started/frameworks/html.md),
   [Next.js](./get-started/frameworks/nextjs.md), [Nuxt](./get-started/frameworks/nuxt.md),
   [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md),
