@@ -132,6 +132,16 @@ export { Pagination, type PaginationProps } from './lib/pagination';
 export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
 export { InlineEdit, type InlineEditProps } from './lib/inlineEdit';
 export { Image, type ImageProps, type ImageSource } from './lib/image';
+export { Gallery, type GalleryPicture, type GalleryProps } from './lib/gallery';
+export { Carousel, type CarouselProps } from './lib/carousel';
+export {
+  useMiniWindow,
+  type MiniWindowContent,
+  type MiniWindowCorner,
+  type MiniWindowState,
+} from './lib/miniWindow';
+export { MiniWindowHost, type MiniWindowHostProps } from './lib/miniWindowHost';
+export { MiniWindowSlot, type MiniWindowSlotProps } from './lib/miniWindowSlot';
 export {
   Chat,
   ChatMessage,

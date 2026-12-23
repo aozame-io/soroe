@@ -142,4 +142,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Own Fallback': '自定义替代内容',
   'Own Shape': '原始形状',
   Zoom: '放大',
+  'Side By Side': '并排',
+  Autoplay: '自动播放',
+  Shape: '形状',
+  Corner: '角落',
 };

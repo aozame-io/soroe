@@ -706,4 +706,34 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'What the slides are, for screen readers: `New products`.':
+    '这些幻灯片是什么，供屏幕阅读器使用：`New products`。',
+  'One for each stop: a picture, a card. Each needs a `key`.':
+    '每个停靠位置一个：图片、卡片。每个都需要 `key`。',
+  'How many show side by side. In a narrow place, give fewer.':
+    '并排显示的数量。在窄的地方请给更少。',
+  'Told the slide that shows, counted from 0, however it got there: a finger, the keys, a button.':
+    '收到当前显示的幻灯片的序号，从 0 开始计数。无论是用手指、按键还是按钮移动的，都会调用。',
+  'Goes on by itself after this many seconds, and starts over after the last. A button stops it, and it waits while the pointer or the focus is in it. Not for people who asked for less motion.':
+    '每隔这么多秒自动前进一张，最后一张之后回到开头。有按钮可以停止；指针或焦点在其中时会等待。对要求减少动效的人不会自动开始。',
+  'No row of dots below.': '不显示下方的一排圆点。',
+  'What the picture shows, in words. Every picture needs its own.':
+    '用文字说明图片里有什么。每张图片都要有自己的说明。',
+  'A line below the large picture.': '大图下方的一行文字。',
+  'A smaller file for the grid. Left out, `src` is shown there too.':
+    '网格中使用的较小文件。省略时网格中也显示 `src`。',
+  'The large picture in other formats, the best first, as in `Image`.':
+    '大图的其他格式，最好的排在前面，与 `Image` 相同。',
+  'What the pictures are, for screen readers: `Photos of the shop`.':
+    '这些图片是什么，供屏幕阅读器使用：`Photos of the shop`。',
+  'The least width of a picture in the grid: as many columns as fit.':
+    '网格中图片的最小宽度：能放下几列就排几列。',
+  'Width by height of each picture in the grid. They are cut to it.':
+    '网格中每张图片的宽高比。图片会按它裁剪。',
+  'The corner the small window starts in. The person can move it.':
+    '小窗口最初所在的角。使用者可以移动它。',
+  'The `name` of the content whose place this is.': '以这里为位置的内容的 `name`。',
+  'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
+  'What is here while that content is not shown: a button that starts it.':
+    '该内容未显示时这里显示的东西：例如开始播放的按钮。',
 };

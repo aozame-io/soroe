@@ -89,6 +89,20 @@ export type Words = ChatWords & {
   picture: string;
   /** The button that loads again what could not be loaded. */
   retry: string;
+  /** Carousel and Gallery: the buttons that turn to the one before and after, and what the parts are called. */
+  previous: string;
+  next: string;
+  carousel: string;
+  slide: string;
+  goToSlide: (place: number) => string;
+  stopSlides: string;
+  startSlides: string;
+  backToPlace: string;
+  moveCorner: string;
+  larger: string;
+  smaller: string;
+  goTo: (title: string) => string;
+  inSmallWindow: (title: string) => string;
 };
 
 export const en: Words = {
@@ -157,6 +171,19 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  previous: 'Previous',
+  next: 'Next',
+  carousel: 'carousel',
+  slide: 'slide',
+  goToSlide: (place) => `Slide ${String(place)}`,
+  stopSlides: 'Stop the slides',
+  startSlides: 'Start the slides',
+  backToPlace: 'Back to its place',
+  moveCorner: 'Move to another corner',
+  larger: 'Larger',
+  smaller: 'Smaller',
+  goTo: (title) => `Go to ${title}`,
+  inSmallWindow: (title) => `${title} is in the small window`,
 };
 
 export { ja } from './wordsJa';

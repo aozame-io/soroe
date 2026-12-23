@@ -158,6 +158,22 @@
 
 到年底为止，周末除外。
 
+## components-carousel
+
+并排的幻灯片，滚动着一张张看。
+
+- 用手指或滚轮可以移动，按钮和圆点也可以；这一行获得焦点时，方向键也可以
+- 用于少量同类的内容。每个人都必须看到的内容不要放在第二张
+- 加上 `autoplay` 后会有一个停止按钮。指针或焦点在其中时它会等待；对在设备上要求减少动效的人，它不会自动开始
+
+## components-carousel--side-by-side
+
+`perView` 让几张并排显示。按钮每次移动一张。
+
+## components-carousel--autoplay
+
+加上 `autoplay` 后每隔几秒前进一张，第一个按钮可以让它停下。
+
 ## components-chat
 
 与助手或其他人的对话：消息列表，以及下方的输入框。
@@ -346,6 +362,18 @@
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
 
+## components-gallery
+
+排成网格的图片。
+
+- 每张图片都要有自己的 `alt`
+- 点击后放大显示一张。之后可以用按钮、左右方向键或手指切换到其他图片，按 Escape 或点击图片旁边即可关闭
+- `thumb` 指定网格中使用的较小文件，这样大文件只在需要时才加载
+
+## components-gallery--shape
+
+`column` 设定图片的最小宽度，`ratio` 设定形状。
+
 ## components-image
 
 图片。
@@ -480,6 +508,18 @@
 ## components-meter--shapes
 
 在文字行旁边，用圆形表示头像，用方块表示图片。
+
+## components-miniwindow
+
+向下滚动或打开其他页面时，让内容在角落里继续播放的组件。
+
+- 用 `MiniWindowHost` 把所有页面包起来（只用一次），用 `useMiniWindow().show()` 交给它要播放的内容，用 `MiniWindowSlot` 标出它在页面中的位置
+- 位置有一半在屏幕上时，内容就在那里。否则它移到角落，并带有放回原处、移到另一个角、变大和关闭的按钮
+- 内容只绘制一次，也不会在文档中被移动，所以视频不会从头开始
+
+## components-miniwindow--corner
+
+`corner` 是它最初所在的角。
 
 ## components-navigation
 
