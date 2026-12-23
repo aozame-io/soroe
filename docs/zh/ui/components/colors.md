@@ -10,6 +10,7 @@
 - 颜色本身：`ColorSample`
 - 从屏幕上任意位置取色：`ColorEyeDropper`
 - 把这些都收在一个小按钮后面：`ColorPopover`
+- 由一种颜色得到的颜色，用于主题：`ColorScale`、`ColorHarmony`、`ColorContrast`
 
 ## 现成的选择器 {#the-ready-made-picker}
 
@@ -200,10 +201,102 @@ export default function CompactColor() {
 
 <!-- props: ColorPopover -->
 
+## 深浅色阶 {#lighter-and-darker-steps}
+
+`ColorScale` 把一种颜色从最浅到最深分成若干级，每一级都附有代码：这是主题里围绕一种颜色所需要的颜色。
+原来的颜色也是其中一级，位于与它的明度相符的位置，并带有标记。色阶在视觉上是均匀的（用 Oklch 的明度生成），
+并保持原来的色相；越靠近两端，颜色越不鲜艳。`steps` 决定有多少级。
+
+```tsx file=src/AccentScale.tsx live=200
+import { ColorScale } from '@soroe/ui/react';
+
+export default function AccentScale() {
+  return <ColorScale label="Shades of the accent color" value="#5b5bd6" />;
+}
+```
+
+只传 `value` 单独使用时，色阶是一个供阅读的列表。传入 `onChange` 或放进 `ColorGroup` 后，每一级都是一个选取该颜色的按钮。
+不需要界面时，`colorScale('#5b5bd6', 11)` 给出同样的代码。
+
+<!-- props: ColorScale -->
+
+## 搭配色 {#colors-that-go-together}
+
+`ColorHarmony` 显示与一种颜色搭配的颜色：饱和度和亮度相同，位于色相环（`ColorWheel` 显示的那个环）上的其他位置。
+排在最前面的是原来的颜色。灰色没有色相，所以只会得到它自己。
+
+- `complementary`：色相环正对面的颜色
+- `analogous`：两侧相邻的颜色，各偏 30 度
+- `triadic`：把环三等分处的两种颜色
+- `splitComplementary`：正对面颜色两侧的两种颜色
+- `square`：把环四等分处的三种颜色
+
+```tsx file=src/ChartColors.tsx live=200
+import { ColorHarmony } from '@soroe/ui/react';
+
+export default function ChartColors() {
+  return (
+    <ColorHarmony
+      value="#5b5bd6"
+      kind="triadic"
+      kinds={['complementary', 'analogous', 'triadic', 'splitComplementary', 'square']}
+    />
+  );
+}
+```
+
+传入 `kinds` 后会有一个切换种类的列表。不需要界面时，`colorHarmony('#5b5bd6', 'triadic')` 给出同样的代码。
+
+<!-- props: ColorHarmony -->
+
+## 文字能否看清 {#whether-text-can-be-read}
+
+`ColorContrast` 说明用一种颜色写的文字在 `against` 的颜色上能否看清：给出按 WCAG 2.2 计算的对比度，
+即 (L1 + 0.05) / (L2 + 0.05)，其中 L1 是两者中较亮的一个；同一种颜色是 `1:1`，白底黑字是 `21:1`。
+下面用文字和记号写出这个对比度够用于什么：
+
+- 文字：AA 需要 `4.5:1`，AAA 需要 `7:1`
+- 大号文字（24 像素及以上，粗体为 18.66 像素及以上）：AA 需要 `3:1`，AAA 需要 `4.5:1`
+- 图标以及输入框和按钮的线条需要 `3:1`
+
+加上 `behind` 后，这个颜色是背景色，`against` 是文字的颜色。数字是截断而不是四舍五入的，所以不够时不会显示 `4.5`。
+半透明的文字按它在背景上看起来的颜色计算。不需要界面时，`contrastOf(text, background)` 给出这个数字。
+
+和选择器放在同一个组里时，三者都跟随所选的颜色：
+
+```tsx file=src/ThemeColor.tsx live=760
+import {
+  ColorContrast,
+  ColorGroup,
+  ColorHarmony,
+  ColorInput,
+  ColorPlane,
+  ColorScale,
+  ColorSlider,
+} from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function ThemeColor() {
+  const [color, setColor] = useState('#5b5bd6');
+  return (
+    <ColorGroup label="Accent color" value={color} onChange={setColor} style={{ width: '20rem' }}>
+      <ColorPlane />
+      <ColorSlider channel="hue" />
+      <ColorInput />
+      <ColorScale label="Shades of the accent color" />
+      <ColorHarmony kind="analogous" />
+      <ColorContrast against="#ffffff" />
+    </ColorGroup>
+  );
+}
+```
+
+<!-- props: ColorContrast -->
+
 ## 颜色选择器不能替你做的事 {#what-a-color-picker-cannot-do-for-you}
 
 - 对分辨不出颜色的人来说，只有颜色什么也说明不了：给色板起名称，并显示代码
-- 如果要在颜色上放文字，请确认文字清晰可读。`ColorSwatches` 对自己的对勾是这样做的
+- 如果要在颜色上放文字，请确认文字清晰可读：`ColorContrast` 会告诉你。`ColorSwatches` 对自己的对勾是这样做的
 - 如果只是在几个带颜色、有名称的选项中选择，`Choices` 或 `ListBox` 表达得更清楚
 
-<!-- translated from: bd851c17c1fb -->
+<!-- translated from: f11601071247 -->

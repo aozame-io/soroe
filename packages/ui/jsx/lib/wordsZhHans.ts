@@ -2,6 +2,7 @@
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
 import { errorsZhHans } from './wordsErrors';
+import { paletteZhHans } from './wordsPalette';
 
 export const zhHans: Words = {
   ...zhHansChat,
@@ -33,6 +34,7 @@ export const zhHans: Words = {
   blue: '蓝',
   colorFormat: '格式',
   pickFromScreen: '从屏幕取色',
+  palette: paletteZhHans,
   close: '关闭',
   menu: '菜单',
   skipToContent: '跳到正文',

@@ -11,6 +11,7 @@
 - 色そのものを見せる: `ColorSample`
 - 画面のどこかから色を取る: `ColorEyeDropper`
 - 全部を小さいボタンの中にしまう: `ColorPopover`
+- 1 つの色から作る、テーマ用の色: `ColorScale`、`ColorHarmony`、`ColorContrast`
 
 ## 出来合いのピッカー {#the-ready-made-picker}
 
@@ -205,10 +206,105 @@ export default function CompactColor() {
 
 <!-- props: ColorPopover -->
 
+## 濃淡の段 {#lighter-and-darker-steps}
+
+`ColorScale` は 1 つの色の濃淡を、いちばん明るい色からいちばん暗い色まで段にして並べ、それぞれにコードを添えます。
+テーマで 1 つの色のまわりに要る色です。元の色もそのうちの 1 段で、明るさに合う位置に入り、印が付きます。
+段の明るさは見た目で等間隔になり（Oklch の明るさで作っています）、色相は元の色のままです。両端に近いほど、あざやかさは
+下がります。段の数は `steps` で決めます。
+
+```tsx file=src/AccentScale.tsx live=200
+import { ColorScale } from '@soroe/ui/react';
+
+export default function AccentScale() {
+  return <ColorScale label="Shades of the accent color" value="#5b5bd6" />;
+}
+```
+
+`value` だけを渡して単体で使うと、段は読むための一覧になります。`onChange` を渡すか `ColorGroup` の中に置くと、
+それぞれの段がその色を選ぶボタンになります。画面なしでコードだけが要るなら、`colorScale('#5b5bd6', 11)` が同じコードを返します。
+
+<!-- props: ColorScale -->
+
+## 合う色 {#colors-that-go-together}
+
+`ColorHarmony` はある色に合う色を見せます。彩度と明るさは同じで、色相環（`ColorWheel` が見せる輪）の別の位置にある色です。
+先頭は元の色です。灰色には色相が無いので、灰色からは同じ灰色しか出ません。
+
+- `complementary`: 色相環の向かい側の色
+- `analogous`: 両隣の色。左右に 30 度ずつ
+- `triadic`: 輪を 3 等分した位置にある 2 色
+- `splitComplementary`: 向かい側の色の両隣の 2 色
+- `square`: 輪を 4 等分した位置にある 3 色
+
+```tsx file=src/ChartColors.tsx live=200
+import { ColorHarmony } from '@soroe/ui/react';
+
+export default function ChartColors() {
+  return (
+    <ColorHarmony
+      value="#5b5bd6"
+      kind="triadic"
+      kinds={['complementary', 'analogous', 'triadic', 'splitComplementary', 'square']}
+    />
+  );
+}
+```
+
+`kinds` を渡すと、種類を切り替える一覧が出ます。画面なしでコードだけが要るなら、`colorHarmony('#5b5bd6', 'triadic')` が
+同じコードを返します。
+
+<!-- props: ColorHarmony -->
+
+## 文字が読めるか {#whether-text-can-be-read}
+
+`ColorContrast` はある色の文字が `against` の色の上で読めるかを示します。出す数字は WCAG 2.2 の数え方のコントラストで、
+2 色のうち明るいほうを L1 として (L1 + 0.05) / (L2 + 0.05) です。同じ色どうしの `1:1` から、白の上の黒の `21:1` までになります。
+その下に、このコントラストで何に足りるかを、言葉と印で示します。
+
+- 文字は AA に `4.5:1`、AAA に `7:1` が要ります
+- 大きい文字（24 ピクセル以上、太字なら 18.66 ピクセル以上）は、AA に `3:1`、AAA に `4.5:1` が要ります
+- アイコンと、欄やボタンの線には `3:1` が要ります
+
+`behind` を付けると、この色を後ろの色として扱い、`against` が文字の色になります。数字は四捨五入せずに切り捨てるので、
+足りないのに `4.5` と出ることはありません。透ける文字は後ろの色の上で見える色として数えます。
+画面なしで数字だけが要るなら、`contrastOf(text, background)` が返します。
+
+ピッカーと同じグループに置くと、3 つとも選んだ色に従います。
+
+```tsx file=src/ThemeColor.tsx live=760
+import {
+  ColorContrast,
+  ColorGroup,
+  ColorHarmony,
+  ColorInput,
+  ColorPlane,
+  ColorScale,
+  ColorSlider,
+} from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function ThemeColor() {
+  const [color, setColor] = useState('#5b5bd6');
+  return (
+    <ColorGroup label="Accent color" value={color} onChange={setColor} style={{ width: '20rem' }}>
+      <ColorPlane />
+      <ColorSlider channel="hue" />
+      <ColorInput />
+      <ColorScale label="Shades of the accent color" />
+      <ColorHarmony kind="analogous" />
+      <ColorContrast against="#ffffff" />
+    </ColorGroup>
+  );
+}
+```
+
+<!-- props: ColorContrast -->
+
 ## ピッカーがやってくれないこと {#what-a-color-picker-cannot-do-for-you}
 
 - 色の見分けがつきにくい人には、色だけでは伝わりません。色見本には名前を付け、コードも見せてください
-- 色の上に文字を置くなら、読めるかどうかを確かめてください。`ColorSwatches` は自分のチェックの印についてはそうしています
+- 色の上に文字を置くなら、読めるかどうかを確かめてください。`ColorContrast` が示します。`ColorSwatches` は自分のチェックの印についてはそうしています
 - 色の付いた、名前のある数個から選ぶだけなら、`Choices` か `ListBox` のほうがよく伝わります
 
-<!-- translated from: bd851c17c1fb -->
+<!-- translated from: f11601071247 -->

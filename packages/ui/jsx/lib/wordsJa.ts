@@ -2,6 +2,7 @@
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
 import { errorsJa } from './wordsErrors';
+import { paletteJa } from './wordsPalette';
 
 export const ja: Words = {
   ...jaChat,
@@ -33,6 +34,7 @@ export const ja: Words = {
   blue: '青',
   colorFormat: '書き方',
   pickFromScreen: '画面から色を取る',
+  palette: paletteJa,
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',

@@ -164,4 +164,9 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Opacity': '透ける色',
   'Channels And Formats': 'RGB と書き方',
   Compact: '押すと開く',
+  Steps: '濃淡の段',
+  'Five Steps': '5 段',
+  Harmony: '合う色',
+  Contrast: 'コントラスト',
+  'With Picker': 'ピッカーと一緒に',
 };

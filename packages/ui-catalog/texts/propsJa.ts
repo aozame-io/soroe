@@ -857,4 +857,22 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'What the steps are: `Shades of the accent color`.':
+    '何の段かを表す名前。例: `Shades of the accent color`',
+  'How many steps, with the color itself as one of them.': '段の数。元の色もそのうちの 1 段です。',
+  'The name of the colors for screen readers, in place of the name of the kind.':
+    '読み上げソフト用の、色の並びの名前。省くと、配色の種類の名前になります。',
+  'Where on the wheel of hues the other colors lie: `complementary` is the one across.':
+    'ほかの色を色相環のどこから取るか。`complementary` は向かい側の色です。',
+  "More than one shows a list to choose the kind from: `['complementary', 'triadic']`.":
+    "2 つ以上を渡すと、種類を選ぶ一覧が出ます。例: `['complementary', 'triadic']`",
+  'Only for a part outside of a `ColorGroup`: the color of the text, as `#5b5bd6`.':
+    '`ColorGroup` の外で単体で使うときだけ指定します。`#5b5bd6` の形の、文字の色。',
+  'The color behind the text: `#ffffff`.': '文字の後ろの色。例: `#ffffff`',
+  'The color is the one behind, and `against` is the color of the text.':
+    'この色を後ろの色として扱い、`against` を文字の色にします。',
+  'Its name for screen readers, in place of `Contrast`.':
+    '読み上げソフト用の名前。省くと `Contrast` になります。',
+  'The text of the sample.': '見本に出す文字。',
+  'For the digits of the number: `ar-EG`.': '数字の書き方を決めるロケール。例: `ar-EG`',
 };

@@ -826,4 +826,22 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'What the steps are: `Shades of the accent color`.':
+    '说明这些色阶是什么的名称：`Shades of the accent color`。',
+  'How many steps, with the color itself as one of them.': '色阶的数量，原来的颜色也是其中一级。',
+  'The name of the colors for screen readers, in place of the name of the kind.':
+    '供屏幕阅读器使用的这组颜色的名称。省略时为配色种类的名称。',
+  'Where on the wheel of hues the other colors lie: `complementary` is the one across.':
+    '其他颜色取自色相环的哪些位置：`complementary` 是正对面的颜色。',
+  "More than one shows a list to choose the kind from: `['complementary', 'triadic']`.":
+    "多于一种时会显示选择种类的列表：`['complementary', 'triadic']`。",
+  'Only for a part outside of a `ColorGroup`: the color of the text, as `#5b5bd6`.':
+    '仅在 `ColorGroup` 之外单独使用时指定：文字的颜色，形如 `#5b5bd6`。',
+  'The color behind the text: `#ffffff`.': '文字后面的颜色：`#ffffff`。',
+  'The color is the one behind, and `against` is the color of the text.':
+    '把这个颜色当作背景色，`against` 则是文字的颜色。',
+  'Its name for screen readers, in place of `Contrast`.':
+    '供屏幕阅读器使用的名称。省略时为 `Contrast`。',
+  'The text of the sample.': '示例中显示的文字。',
+  'For the digits of the number: `ar-EG`.': '决定数字写法的区域设置：`ar-EG`。',
 };

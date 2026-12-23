@@ -5,6 +5,7 @@
  */
 import { enChat, type ChatWords } from './wordsChat';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { paletteEn, type PaletteWords } from './wordsPalette';
 
 export type Words = ChatWords & {
   /** Calendar */
@@ -42,6 +43,7 @@ export type Words = ChatWords & {
   blue: string;
   colorFormat: string;
   pickFromScreen: string;
+  palette: PaletteWords;
   /** Dialogs, notices and the rest */
   close: string;
   /** The button that opens the pages of the app on a small screen, and their list. */
@@ -148,6 +150,7 @@ export const en: Words = {
   blue: 'Blue',
   colorFormat: 'Format',
   pickFromScreen: 'Pick a color from the screen',
+  palette: paletteEn,
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
