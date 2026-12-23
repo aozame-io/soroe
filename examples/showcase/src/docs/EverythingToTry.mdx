@@ -1,0 +1,101 @@
+import { Meta } from '@soroe/soroe/blocks';
+
+import Ja from './ja/EverythingToTry.mdx';
+import Zh from './zh/EverythingToTry.mdx';
+
+export const translations = { ja: Ja, zh: Zh };
+
+<Meta title="Guide/Everything to try" />
+
+# Everything to try
+
+What Soroe can do, and the story to try it on. The **Try this** panel of each story has the steps.
+
+## Change a component
+
+| Feature                                 | Try it on                                                         |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| Controls of every kind                  | [PromoBanner](?path=/story/components-promobanner--playground)    |
+| Controls that follow the component      | [QuantityPicker](?path=/story/components-quantitypicker--default) |
+| Objects as JSON                         | [CoffeeCard](?path=/story/components-coffeecard--default)         |
+| Actions: every call, with its arguments | [Button](?path=/story/components-button--primary)                 |
+| Links from story to story               | [Button](?path=/story/components-button--opens-another-story)     |
+| Mocked requests and modules             | [StockList](?path=/story/components-stocklist--as-manager)        |
+| Data loaded before the story            | [SalesChart](?path=/story/components-saleschart--from-loader)     |
+| A page with routes                      | [Order](?path=/story/pages-order--items)                          |
+
+## See it in other conditions
+
+| Feature                                      | Try it on                                                         |
+| -------------------------------------------- | ----------------------------------------------------------------- |
+| Brand themes, dark mode, four languages      | [Storefront](?path=/story/pages-storefront--default)              |
+| Right to left                                | [Storefront](?path=/story/pages-storefront--arabic-right-to-left) |
+| Screen sizes, device frame, angle            | [Storefront](?path=/story/pages-storefront--phone)                |
+| Hover, focus and pressed at once             | [Button](?path=/story/components-button--every-state)             |
+| Slow motion, reduced motion, contrast, print | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
+| Backgrounds and grid                         | [StatusBadge](?path=/story/components-statusbadge--paid)          |
+| A toolbar menu of your own                   | [OrdersTable](?path=/story/components-orderstable--default)       |
+
+## Look closely
+
+| Feature                                       | Try it on                                                   |
+| --------------------------------------------- | ----------------------------------------------------------- |
+| Measure, rulers, guide lines, outlines        | [OrdersTable](?path=/story/components-orderstable--default) |
+| Fonts, colors and CSS variables of an element | [CoffeeCard](?path=/story/components-coffeecard--default)   |
+| Color picker with contrast                    | [StatusBadge](?path=/story/components-statusbadge--paid)    |
+| Console of the story                          | [BrewTimer](?path=/story/components-brewtimer--ready)       |
+| A design next to its component                | [Button](?path=/story/components-button--primary)           |
+
+## Check it
+
+| Feature                                         | Try it on                                                             |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| Interaction tests, step by step                 | [Checkout](?path=/story/pages-checkout--from-cart-to-order)           |
+| A test that fails                               | [Failing test](?path=/story/quality-failing-test--forgets-the-number) |
+| Tests attached to a story                       | [QuantityPicker](?path=/story/components-quantitypicker--default)     |
+| Accessibility checks and color blindness        | [Accessibility](?path=/story/quality-accessibility--too-faint)        |
+| Baseline: CSS that is too new for some browsers | [Browser support](?path=/story/quality-browser-support--new-css)      |
+
+## Review a change
+
+On the website, this catalog is built like the preview of a pull request. It changed two components and
+added one.
+
+- <a href="./?path=/review/" target="_top">
+    The stories that changed
+  </a>
+  , with small previews
+- <a href="./?path=/story/components-promobanner--playground&compare=slider" target="_top">
+    Before and after
+  </a>
+  , with a slider, side by side or as a difference. The button is in the toolbar of every story
+- [Notes on elements](?path=/story/components-statcard--up), to copy as Markdown for a pull request or an AI agent
+
+## Read about it
+
+| Feature                             | Try it on                                             |
+| ----------------------------------- | ----------------------------------------------------- |
+| A page made from types and comments | [CoffeeCard](?path=/docs/components-coffeecard--docs) |
+| A page written by hand in MDX       | [Button](?path=/docs/components-button--docs)         |
+| A plain Markdown file               | [Changelog](?path=/docs/guide-changelog--changelog)   |
+| Colors, type and icons as a page    | [Foundations](?path=/docs/guide-foundations--docs)    |
+| A flow of screens                   | [Order flow](?path=/docs/pages-order-flow--docs)      |
+| A flow drawn from the tests         | [Checkout](?path=/docs/pages-checkout--docs)          |
+
+## Find your way
+
+- Search for `roast` with <kbd>⌘ K</kbd> or <kbd>Ctrl K</kbd>: it also looks in docs, props and descriptions.
+- The filter next to the search lists the tags. Include `experimental`, and PromoBanner gets one more story.
+- The gear at the top of the sidebar has the language, the theme and the keyboard shortcuts.
+- Vue and Svelte catalogs stand at the end of the sidebar.
+- AI agents read <a href="./manifests/components.html" target="_top">the manifests</a> of this catalog.
+
+## Only on your own computer
+
+These need the dev server or the command line, so a published catalog cannot show them:
+
+- saving the values of Controls to the story file, or as a new story
+- running all tests from the sidebar, with coverage, and again on every save
+- marks on the stories of files you are editing, and a button that opens the file in your editor
+- the MCP server for AI agents
+- `soroe test` in CI, and visual tests that compare screenshots

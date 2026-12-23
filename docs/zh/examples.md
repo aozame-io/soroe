@@ -14,6 +14,10 @@
 - [伪类状态](./addons/bundled/pseudo-states.md)、[设计稿](./addons/bundled/design.md)、[标签徽章](./addons/bundled/tag-badges.md)和[链接](./addons/bundled/links.md)
 - [类似 DevTools 的工具](./addons/bundled/devtools.md)：指针所指元素的样式、减弱动态效果、控制台
 - [MDX 页面](./writing-docs/mdx.md)，以及显示在[同一侧边栏中](./sharing/composition.md)的 Vue 和 Svelte 目录
+- [Baseline 检查](./writing-tests/baseline.md)、[界面流程图](./writing-docs/screen-flows.md)、标尺和[取色器](./essentials/color-picker.md)、设备边框，以及一个失败的测试
+- [变更涉及的故事列表，以及每个故事变更前后的对比](./sharing/compare.md)：展示目录按拉取请求预览的方式构建
+
+其中的 **Guide / Everything to try** 页面列出了所有功能以及可以试用它的故事，还说明了哪些功能只能在开发服务器上使用。
 
 其源代码位于 [`examples/showcase`](../../examples/showcase)。如果想看几乎只有组件和故事的目录，请查看[简洁的 React 版](https://aozame-io.github.io/soroe/demo/react/)。
 
@@ -46,4 +50,4 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [样式与 CSS](./configure/styling-and-css.md)       |
 
-<!-- translated from: 9bfa1bee4382 -->
+<!-- translated from: 01a8f5bee052 -->

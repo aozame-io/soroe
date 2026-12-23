@@ -19,7 +19,7 @@ import { appDirectory, routeFiles } from '../src/frameworks/reactRouter/routes';
 import { reactRouterPlugin } from '../src/frameworks/reactRouter/vitePlugin';
 import { isRecord } from '../src/guards';
 import { log } from '../src/log';
-import { parseModule } from '../src/vite/ast';
+import { parseModule } from '../src/plugins/ast';
 import { isReactRouter } from '../src/vite/frameworks';
 import { vitePlugin } from '../src/vite/plugin';
 import { project, removeProjects } from './styleProject';

@@ -35,8 +35,8 @@ import { inlineAssets, serveStyle } from '../styles/dev';
 import { styleBlockSource } from '../styles/languages';
 import { hasStyleSteps } from '../styles/postcssConfig';
 import { compileSvelteStories, isStoriesFile } from '../svelteCsf/compile';
-import { componentSteps } from '../vite/components';
 import { directImports } from './barrelImports';
+import { componentSteps } from './componentSteps';
 
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 

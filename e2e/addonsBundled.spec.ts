@@ -140,6 +140,44 @@ test('design: should show images in their own proportions, pages and links', asy
   await expect(catalog.page.getByRole('tab', { name: 'Design' })).toHaveCount(0);
 });
 
+test('design: should lay an image over the component, at the size it was exported at', async ({
+  catalog,
+}) => {
+  await catalog.open('addons', 'path=/story/parts-card--with-design');
+  await catalog.viewAddonPanel('Design');
+  const panel = catalog.panelContent();
+  const laid = catalog.preview().locator('[data-soroe-design]');
+  await panel.getByLabel('Lay over the story').check();
+  const at = await card(catalog).boundingBox();
+  if (at === null) throw new Error('no card');
+  await expect.poll(() => laid.boundingBox()).toEqual({ x: at.x, y: at.y, width: 120, height: 60 });
+  await panel.getByLabel('Exported at').selectOption('2x');
+  await panel.getByRole('spinbutton', { name: 'X' }).fill('10');
+  await expect
+    .poll(() => laid.boundingBox())
+    .toEqual({ x: at.x + 10, y: at.y, width: 60, height: 30 });
+  await panel.getByLabel('Difference').check();
+  await expect(laid).toHaveCSS('mix-blend-mode', 'difference');
+  // White minus the green of the drawing (#3a7), in the middle of it: not the green itself
+  const shot = await catalog.page.screenshot({
+    clip: { x: at.x + 40, y: at.y + 8, width: 1, height: 1 },
+  });
+  const color = await catalog.page.evaluate(
+    async (bytes) => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+      const context = new OffscreenCanvas(1, 1).getContext('2d');
+      context?.drawImage(bitmap, 0, 0);
+      return [...(context?.getImageData(0, 0, 1, 1).data ?? [])];
+    },
+    [...shot],
+  );
+  expect(color).toEqual([204, 85, 136, 255]);
+  // It does not get in the way of the story, and goes with it
+  await card(catalog).getByRole('button').click();
+  await catalog.navigateToStory('parts-card--plain');
+  await expect(laid).toHaveCount(0);
+});
+
 test('tag-badges: should mark stories in the sidebar, the toolbar and docs', async ({
   catalog,
 }) => {

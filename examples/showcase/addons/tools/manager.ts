@@ -9,10 +9,12 @@ import { addons } from '@soroe/soroe/manager';
 const TOOLS = {
   backgrounds: ['storybook/background'],
   color: ['soroe/color-picker/tool'],
+  density: ['global:density'],
   inspect: ['soroe/devtools/inspect'],
   link: ['copy', 'eject'],
   locale: ['soroe/i18n/tool'],
   measure: ['storybook/measure-addon/tool', 'storybook/outline'],
+  notes: ['soroe/pin-notes/tool'],
   pseudo: ['storybook/pseudo-states/tool'],
   remount: ['remount', 'renderTime'],
   rendering: ['soroe/devtools/rendering'],

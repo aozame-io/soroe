@@ -13,11 +13,11 @@ import {
   namedFramework,
   strictMode,
 } from './frameworkOptions';
+import { isBuiltinRenderer, resolveRenderer } from './frameworks/rendererPaths';
 import { isRecord, stringArray } from './guards';
 import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
 import { toCompareRef, toRefConfigs, toRefs, type Ref } from './refs';
-import { isBuiltinRenderer, resolveRenderer } from './rendererPaths';
 import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
 import { storySpecsOf, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';

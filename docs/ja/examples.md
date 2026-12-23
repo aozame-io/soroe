@@ -15,6 +15,10 @@
 - [疑似状態](./addons/bundled/pseudo-states.md)、[デザイン](./addons/bundled/design.md)、[タグのバッジ](./addons/bundled/tag-badges.md)、[リンク](./addons/bundled/links.md)
 - [DevTools 風のツール](./addons/bundled/devtools.md)。ポインターを重ねた要素のスタイル、動きを減らす設定、コンソール
 - [MDX のページ](./writing-docs/mdx.md)と、[同じサイドバーに並ぶ](./sharing/composition.md) Vue と Svelte のカタログ
+- [Baseline の確認](./writing-tests/baseline.md)、[画面フロー](./writing-docs/screen-flows.md)、定規と[カラーピッカー](./essentials/color-picker.md)、端末の枠、失敗するテスト
+- [変更されたストーリーの一覧と、1 つずつの変更前後の比較](./sharing/compare.md)。ショーケースは、プルリクエストの確認用カタログと同じ形でビルドしています
+
+**Guide / Everything to try** のページには、すべての機能と、それを試せるストーリーが並びます。開発サーバーでしか使えない機能も、このページにまとめています。
 
 ソースは [`examples/showcase`](../../examples/showcase) にあります。ほぼコンポーネントとストーリーだけのカタログは、[シンプルな React 版](https://aozame-io.github.io/soroe/demo/react/)をご覧ください。
 
@@ -50,4 +54,4 @@ Web アプリでよく使うコンポーネントを集めたカタログです�
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [スタイルと CSS](./configure/styling-and-css.md)   |
 
-<!-- translated from: 9bfa1bee4382 -->
+<!-- translated from: 01a8f5bee052 -->

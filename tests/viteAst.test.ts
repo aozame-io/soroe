@@ -1,4 +1,4 @@
-/** Editing modules by their syntax tree (src/vite/ast.ts, edits.ts) and the stubs of server-only modules. */
+/** Editing modules by their syntax tree (src/plugins/ast.ts, edits.ts) and the stubs of server-only modules. */
 import { describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- プロジェクトの Vite を、モジュールの形のまま渡す
@@ -14,8 +14,8 @@ import {
   references,
   removeDeadCode,
   walk,
-} from '../src/vite/ast';
-import { Edits, listItem } from '../src/vite/edits';
+} from '../src/plugins/ast';
+import { Edits, listItem } from '../src/plugins/edits';
 
 const vite: Record<string, unknown> = { ...realVite };
 

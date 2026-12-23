@@ -11,6 +11,7 @@ describe('formatTestRun', () => {
     componentTestCount: { success: 0, error: 0 },
     a11yCount: { success: 0, warning: 0, error: 0 },
     a11yReports: {},
+    consoleOutput: [],
     storyIds: [],
   };
 

@@ -7,9 +7,11 @@ import { join, resolve } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import type { ResolvedConfig } from '../config';
+import type { ViteServe } from '../devBunfig';
 import { log } from '../log';
 import { isFile } from '../styles/resolve';
 import type { Plugin } from './filter';
+import { buildOptions } from './serverOptions';
 
 export type Mode = 'development' | 'production';
 export type Alias = { find: string | RegExp; replacement: string };
@@ -78,10 +80,18 @@ async function pluginFor(vite: ViteProject, config: ResolvedConfig): Promise<Bun
   return vitePlugin(vite, config);
 }
 
-/** What the bundler needs for the catalog's Vite config: its plugin, and where JSX comes from. */
+/**
+ * What the bundler needs for the catalog's Vite config: its plugin, and as options where JSX comes
+ * from. With `forBuild` (`soroe build`), also `build.sourcemap` and `build.minify: false`, as with
+ * Storybook's Vite builder.
+ */
 export async function viteBundling(
   config: ResolvedConfig,
-): Promise<{ plugins: BunPlugin[]; jsx: Pick<Bun.BuildConfig, 'jsx'> }> {
+  forBuild = false,
+): Promise<{
+  plugins: BunPlugin[];
+  options: Pick<Bun.BuildConfig, 'jsx' | 'sourcemap' | 'minify'>;
+}> {
   const { vite, renderer } = config;
   const importSource = vite?.jsxImportSource;
   // Storybook's React builders use the automatic JSX runtime whatever tsconfig says (`"jsx": "react"`)
@@ -89,11 +99,20 @@ export async function viteBundling(
   const plugins = vite === undefined ? [] : [await pluginFor(vite, config)];
   return {
     plugins,
-    jsx: automatic
-      ? { jsx: { runtime: 'automatic', ...(importSource === undefined ? {} : { importSource }) } }
-      : {},
+    options: {
+      ...(automatic
+        ? { jsx: { runtime: 'automatic', ...(importSource === undefined ? {} : { importSource }) } }
+        : {}),
+      ...(forBuild ? buildOptions(vite) : {}),
+    },
   };
 }
+
+/** What the dev server's bunfig takes from the Vite config (src/devBunfig.ts). */
+export const viteServe = (vite: ViteProject | undefined): ViteServe | undefined =>
+  vite === undefined
+    ? undefined
+    : { plugins: vite.components, define: vite.define, jsxImportSource: vite.jsxImportSource };
 
 /** The dev server's watcher: what Vite support made from one of the `changed` files is made again. */
 export async function refreshVite(

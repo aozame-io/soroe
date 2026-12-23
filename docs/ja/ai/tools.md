@@ -20,7 +20,8 @@ bunx soroe tools test run --changed                           # test the stories
 ## ストーリーをテストする {#testing-stories}
 
 `test run` は、ストーリーファイルをそのまま引数に取り、エージェントが次の行動を決めるのに使える Markdown を出力します。出力には、合格した
-ストーリー、失敗したストーリーとそのエラー、アクセシビリティ違反（`@soroe/addon-a11y` があるとき）、結果が並びます。
+ストーリー、失敗したストーリーとそのエラー、エラーの元になったファイルの行、アクセシビリティ違反（`@soroe/addon-a11y` があるとき）、
+ストーリーがコンソールに出した警告とエラー、結果が並びます。
 コンポーネントのテストか、`parameters.a11y.test: 'error'` のアクセシビリティ検査が失敗したとき、または指定した
 ストーリーが存在しないときは、コード 1 で終了します。
 
@@ -43,27 +44,40 @@ bunx soroe tools test run --a11y false                 # every story, without th
 
 expected "Delete" to be in the document
 
+at src/components/Button.stories.tsx:24
+
+## Console Output
+
+- **error** in components-button--danger:
+  Each child in a list should have a unique "key" prop.
+
 ## Result
 
 1 story file matches `Button`: selected 2 stories.
 Failed: 1 component test failed.
 Accessibility: 1 story checked, no violations. Stories with a failing component test get no accessibility result.
+Console output does not fail a story, but often shows a mistake: check the messages your change caused.
 ```
+
+ストーリーは開発サーバーと同じく、React などのライブラリの開発用コードで動きます。そのため、`key` の付け忘れや要素が知らない props の
+ように、ライブラリが間違いを知らせる警告もここに出ます。`soroe test` は、ビルドで公開するのと同じ本番用コードで動かします。
+どちらも型は検査しないので、型検査も別に実行してください。
 
 ## ツール {#tools}
 
-| ツール                      | 引数                                                                                             | 出力                                                                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs list`                 | 各コンポーネントのストーリーも並べるには `--withStoryIds true`                                   | すべてのコンポーネント（要約付き）とドキュメントページ。ほかのツールに渡す id 付き                                                                                                                                                                |
-| `docs show`                 | `--id <id>`（必須）                                                                              | コンポーネントの説明、JSDoc タグ、TypeScript のインターフェースにした props、最初の 3 つのストーリーのコード。残りのストーリーは id だけ。紐づくドキュメントページ。ドキュメントページの id なら、そのページのソース                              |
-| `stories find-by-component` | `--componentPaths '["src/Button.tsx"]'`（必須）、`--maxDistance <n>`（既定 3）                   | 各ファイルを描画するストーリーを、インポートの距離順に並べる。0 = ストーリーファイル自身、1 = ストーリーファイルがインポート、2 以上 = ほかのファイル経由。バレル（`Button/index.ts`）とコンポーネント（`Button/Button.tsx`）は同じものとして扱う |
-| `stories preview`           | `--stories '[{"storyId":"…","props":{…},"globals":{…}}]'`（必須）                                | 起動中の開発サーバーのストーリーへのリンク。args と globals は URL に入る。`bunx soroe dev` が必要（別のポートは `-p`）                                                                                                                           |
-| `stories changed`           | ブランチが分岐してからのコミットも含めるには `--since <ref>`                                     | git の変更によって新規・変更・関連となるストーリーと、変更された設定ファイル、どのストーリーからも使われていない変更ファイル                                                                                                                      |
-| `docs show-story`           | `--storyId <id>`、または `--componentId <id> --storyName <name>`                                 | 1 つのストーリーのコードと、コンポーネントのインポート                                                                                                                                                                                            |
-| `test run`                  | ストーリーファイル（そのまま、または `--files`）、`--stories`、`--changed [ref]`、`--a11y false` | 上で説明した、ストーリーのテスト結果とアクセシビリティ違反                                                                                                                                                                                        |
-| `review create`             | `--title`、`--description`、`--collections`、`--changedFiles`（すべて必須）                      | 開発サーバーのレビューページにレビューを出し（下を参照）、エージェントが回答の最後に付ける行を出力する                                                                                                                                            |
+| ツール                      | 引数                                                                                             | 出力                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs list`                 | 各コンポーネントのストーリーも並べるには `--withStoryIds true`                                   | すべてのコンポーネント（要約と `subcomponents` の名前付き）とドキュメントページ。ほかのツールに渡す id 付き                                                                                                                                                                                                                         |
+| `docs show`                 | `--id <id>`（必須）                                                                              | コンポーネントの説明、JSDoc タグ、TypeScript のインターフェースにした props、[`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents) それぞれの説明と props、最初の 3 つのストーリーのコード。残りのストーリーは id だけ。紐づくドキュメントページ。ドキュメントページの id なら、そのページのソース |
+| `stories find-by-component` | `--componentPaths '["src/Button.tsx"]'`（必須）、`--maxDistance <n>`（既定 3）                   | 各ファイルを描画するストーリーを、インポートの距離順に並べる。0 = ストーリーファイル自身、1 = ストーリーファイルがインポート、2 以上 = ほかのファイル経由。バレル（`Button/index.ts`）とコンポーネント（`Button/Button.tsx`）は同じものとして扱う                                                                                   |
+| `stories preview`           | `--stories '[{"storyId":"…","props":{…},"globals":{…}}]'`（必須）                                | 起動中の開発サーバーのストーリーへのリンク。args と globals は URL に入る。`bunx soroe dev` が必要（別のポートは `-p`）                                                                                                                                                                                                             |
+| `stories changed`           | ブランチが分岐してからのコミットも含めるには `--since <ref>`                                     | git の変更によって新規・変更・関連となるストーリーと、変更された設定ファイル、どのストーリーからも使われていない変更ファイル                                                                                                                                                                                                        |
+| `docs show-story`           | `--storyId <id>`、または `--componentId <id> --storyName <name>`                                 | 1 つのストーリーのコードと、コンポーネントのインポート                                                                                                                                                                                                                                                                              |
+| `test run`                  | ストーリーファイル（そのまま、または `--files`）、`--stories`、`--changed [ref]`、`--a11y false` | 上で説明した、ストーリーのテスト結果とアクセシビリティ違反                                                                                                                                                                                                                                                                          |
+| `review create`             | `--title`、`--description`、`--collections`、`--changedFiles`（すべて必須）                      | 開発サーバーのレビューページにレビューを出し（下を参照）、エージェントが回答の最後に付ける行を出力する                                                                                                                                                                                                                              |
 
-存在しない id を渡すと、近い id を出力してコード 1 で終了します。
+存在しない id を渡すと、近い id を出力してコード 1 で終了します。サブコンポーネントの名前（`list-item`）を渡したときは、それが載っている
+コンポーネントの id を出力します。
 
 ## 変更をレビューする {#reviewing-a-change}
 
@@ -144,8 +158,8 @@ bunx soroe tools docs show --id button --storybookId design
 **Storybook との違い**: `--attach` オプションはありません。ツールは常にプロジェクトを自分で読みます（`--port` は
 開発サーバーの場所を示すだけです）。`stories` ツールは、ストーリーファイルの静的なインポートを
 たどってストーリーを探します（Soroe が自分で読むので開発サーバーは不要）。Storybook は Vite のモジュールグラフに問い合わせます。レビューは開発サーバーのメモリに
-あるので、`soroe dev` を再起動すると消えます。`test run` は、Vitest ではなく Soroe 自身のランナー（ヘッドレス Chrome）で
-ストーリーを実行するため、カバレッジの要約と未処理エラーの節はありません。アクセシビリティ違反には axe の `help` の文と
+あるので、`soroe dev` を再起動すると消えます。`docs list` は、各コンポーネントのサブコンポーネントの名前も出力します（Storybook では `docs show` にだけ出ます）。`test run` は、Vitest ではなく Soroe 自身のランナー（ヘッドレス Chrome）で
+ストーリーを実行するため、カバレッジの要約と未処理エラーの節はありません。コンソールへの出力は表示します。アクセシビリティ違反には axe の `help` の文と
 影響度が出て、要素ごとのメッセージは出ません。
 
-<!-- translated from: c842d8bbe67b -->
+<!-- translated from: 3b5c5802b456 -->

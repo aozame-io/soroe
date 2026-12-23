@@ -116,3 +116,7 @@ export const Default: StoryObj<typeof meta> = {};
 The component's own tab uses the story's argTypes as usual. `parameters.docs.argTypes` takes
 `include`, `exclude` and `sort`, like [`parameters.controls`](../essentials/controls.md#configuring-the-panel),
 to shape the docs table.
+
+[AI agents](../ai/tools.md) read the subcomponents too: `docs show` prints the props and description of each
+one. A component that is in no story file's `component` or `subcomponents` is one that agents do not know
+about, even when a story draws it.

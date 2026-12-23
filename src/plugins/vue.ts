@@ -29,7 +29,7 @@ import { recordingReads } from '../docgen/declarations';
 import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
-import { componentSteps } from '../vite/components';
+import { componentSteps } from './componentSteps';
 import { scopeId, setupVueStyles, styleImports } from './vueStyles';
 
 /**

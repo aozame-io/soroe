@@ -2,6 +2,9 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
+import { loadConfig } from '../../../src/config';
+import { buildIndex } from '../../../src/indexer';
+import { collectManifest } from '../../../src/manifest/build';
 import { GROUPS } from '../docs/componentList';
 
 const catalog = join(import.meta.dir, '..');
@@ -27,17 +30,33 @@ test('the page shows every group, and no title twice', async () => {
   expect(new Set(all.map((part) => part.title)).size).toBe(all.length);
 });
 
-test('each public component is in a story', async () => {
+async function publicNames(): Promise<string[]> {
   const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
-  const names = [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
+  return [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
     (m.groups?.['list'] ?? '')
       .split(',')
       .map((name) => name.trim())
       .filter((name) => /^[A-Z]\w*$/u.test(name)),
   );
+}
+
+test('each public component is in a story', async () => {
+  const names = await publicNames();
   expect(names.length).toBeGreaterThan(60);
   const files = await Array.fromAsync(new Bun.Glob('stories/*.tsx').scan(catalog));
   const texts = await Promise.all(files.map((file) => Bun.file(join(catalog, file)).text()));
   const drawn = new Set(texts.flatMap((text) => text.match(/(?<=<|component: )[A-Z]\w*/gu) ?? []));
   expect(names.filter((name) => !drawn.has(name))).toEqual([]);
+});
+
+/** What AI agents read (`soroe tools docs show`) comes from the metas, not from what stories draw. */
+test('each public component is the component or a subcomponent of a story file, with its docgen', async () => {
+  const config = await loadConfig(catalog);
+  const { index } = await buildIndex(config);
+  const { components } = await collectManifest(config, index);
+  const parts = components.flatMap((c) => Object.values(c.subcomponents ?? {}));
+  expect(parts.filter((p) => p.error !== undefined)).toEqual([]);
+  const documented = new Set([...components, ...parts].map((c) => c.name));
+  const names = await publicNames();
+  expect(names.filter((name) => !documented.has(name))).toEqual([]);
 });

@@ -1,4 +1,5 @@
 /** The numbered pins on the elements that have notes. They let clicks through to the story. */
+import { followStory } from '../measure/follow';
 import { canvasScale } from '../measure/overlay';
 import { find } from './selector';
 import type { Pin } from './shared';
@@ -55,29 +56,10 @@ export function showPins(pins: readonly Pin[]): () => void {
       });
     }
   };
-  let frame = 0;
-  const later = (): void => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(place);
-  };
-  const stopping = new AbortController();
-  const { signal } = stopping;
-  globalThis.addEventListener('scroll', later, { capture: true, passive: true, signal });
-  globalThis.addEventListener('resize', later, { signal });
-  // Moves that no scroll tells of: a menu opens, an image arrives
-  const sizes = new ResizeObserver(later);
-  const root = document.querySelector('#storybook-root') ?? document.body;
-  sizes.observe(root);
-  const changes = new MutationObserver(later);
-  changes.observe(root, { attributes: true, childList: true, subtree: true });
-
   document.body.append(layer);
-  place();
+  const stop = followStory(place);
   return () => {
-    stopping.abort();
-    sizes.disconnect();
-    changes.disconnect();
-    cancelAnimationFrame(frame);
+    stop();
     layer.remove();
   };
 }

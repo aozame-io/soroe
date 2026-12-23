@@ -11,8 +11,10 @@ import type { StoryResult } from './client/preview/recorder';
 import type { ConfigOverrides } from './config';
 import { collectCoverage, startCoverage } from './coverage/collect';
 import type { CoverageResult } from './coverage/report';
+import { errorSource, located } from './errorSource';
 import { log } from './log';
 import { checkModes, settingsOf } from './modeRuns';
+import { isAborted, unlessAborted } from './runnerAbort';
 import { isHeld, runStory, waitForRuntime } from './runnerPage';
 import { report } from './runnerReport';
 import { serveDir, serverUrl } from './serveStatic';
@@ -47,6 +49,11 @@ export type TestOptions = ConfigOverrides & {
   coverageDir?: string | undefined;
   /** Also write the coverage as pages to browse. */
   coverageHtml?: boolean | undefined;
+  /**
+   * Run the development code of React and others, which warns of mistakes on the console, as the dev
+   * server does (`soroe tools test run`, the testing widget). Without it, what a build publishes.
+   */
+  development?: boolean | undefined;
   /** `false` leaves the accessibility checks out. */
   a11y?: boolean | undefined;
   /** Stops the run: `runTests` cleans up and rejects. */
@@ -136,23 +143,6 @@ export async function openView(
   return view;
 }
 
-/** (A function: the signal changes while a story is awaited, which narrowing does not know.) */
-const isAborted = (signal: AbortSignal | undefined): boolean => signal?.aborted === true;
-
-/** Rejects as soon as `signal` aborts, without waiting for the story on screen. */
-async function unlessAborted<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
-  if (signal === undefined) return work;
-  const { promise, reject } = Promise.withResolvers<never>();
-  const abort = (): void => reject(signal.reason);
-  signal.addEventListener('abort', abort, { once: true });
-  if (signal.aborted) abort();
-  try {
-    return await Promise.race([work, promise]);
-  } finally {
-    signal.removeEventListener('abort', abort);
-  }
-}
-
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const {
     filter,
@@ -165,6 +155,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     coverageDir,
     coverageHtml = false,
     a11y = true,
+    development = false,
     signal,
     onStart,
     onResult,
@@ -187,9 +178,12 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       outDir,
       quiet: true,
       coverage,
+      sourceMaps: !coverage,
+      mode: development ? 'development' : 'production',
     });
     signal?.throwIfAborted();
     const { index } = built;
+    const source = errorSource(outDir, built.root);
     const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
@@ -236,6 +230,8 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
           a11y,
         });
         if (isAborted(signal)) return;
+        // oxlint-disable-next-line no-await-in-loop -- 同上
+        result = await located(result, source);
         const shot = result.status === 'passed';
         let shots: VisualResult[] = [];
         if (shot) {

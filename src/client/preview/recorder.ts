@@ -1,11 +1,19 @@
 /** Collects what happened while a story was shown, for `soroe test` (which drives the preview headlessly). */
 import type { A11yViolation, PlayStatus, PlayStep, ToManager } from '../channel';
+import type { ConsoleOutput } from './consoleCapture';
 
 export type StoryResult = {
   id: string;
   status: 'passed' | 'failed';
   ms: number;
   error?: string | undefined;
+  /**
+   * Where the error was thrown. The runner turns it into the lines of the project's own files
+   * (`at src/Button.tsx:12`), or removes it when there are none.
+   */
+  stack?: string | undefined;
+  /** Warnings and errors written to the console. */
+  console?: ConsoleOutput[] | undefined;
   play?: PlayStatus | undefined;
   steps: PlayStep[];
   a11y: A11yViolation[];
@@ -54,12 +62,17 @@ export function createRecorder() {
       if (msg.type === 'storyRendered') {
         entryFor(msg.id).ms = msg.ms;
       } else if (msg.type === 'storyError') {
-        entryFor(msg.id).error = msg.message;
+        const e = entryFor(msg.id);
+        e.error = msg.message;
+        e.stack = msg.stack;
       } else if (msg.type === 'playStatus') {
         const e = entryFor(msg.id);
         e.play = msg.status;
         e.steps = msg.steps;
-        if (msg.error !== undefined) e.error = msg.error;
+        if (msg.error !== undefined) {
+          e.error = msg.error;
+          e.stack = msg.stack;
+        }
       } else if (msg.type === 'a11yResults') {
         const e = entryFor(msg.id);
         e.a11y = msg.violations;

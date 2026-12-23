@@ -27,3 +27,30 @@
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
 }
+
+.overlay {
+  display: grid;
+  gap: var(--soroe-space-m);
+  justify-items: start;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m) var(--soroe-space-l);
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+.overlay label {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+}
+
+.settings input[type="number"] {
+  width: 5em;
+}

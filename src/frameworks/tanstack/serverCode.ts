@@ -13,8 +13,16 @@
  * What nothing reads afterwards (helpers, imports of server packages) goes too.
  */
 import { ownPath } from '../../ownPaths';
-import { child, nameOf, type Node, nodes, removeDeadCode, type Span, walk } from '../../vite/ast';
-import { Edits, listItem } from '../../vite/edits';
+import {
+  child,
+  nameOf,
+  type Node,
+  nodes,
+  removeDeadCode,
+  type Span,
+  walk,
+} from '../../plugins/ast';
+import { Edits, listItem } from '../../plugins/edits';
 
 const ROUTE_FACTORIES = new Set([
   'createFileRoute',

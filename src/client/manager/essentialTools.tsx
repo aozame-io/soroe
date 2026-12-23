@@ -22,7 +22,7 @@ import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
 import { toggleOutline } from './outline';
 import { globalOf, state } from './state';
-import { onDocsPage, storyOnly } from './storyOnly';
+import { notOnDocs, onDocsPage } from './storyOnly';
 import { freeSize } from './viewportResize';
 
 import s from './tools.module.css';
@@ -135,7 +135,7 @@ export function ViewportTools({ app }: { app: App }) {
     <ToolSelect
       label={t('Viewport')}
       title={
-        locked ? t('Set by this story (globals)') : storyOnly(t('Change the size of the preview'))
+        locked ? t('Set by this story (globals)') : notOnDocs(t('Change the size of the preview'))
       }
       prefix={<Icon name={SmartphoneIcon} />}
       items={[

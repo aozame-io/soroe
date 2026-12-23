@@ -196,13 +196,17 @@ describe('settings', () => {
       'vite.config.ts': "export default { oxc: { jsx: { importSource: 'hono/jsx/dom' } } };",
     });
     const named = await viteBundling(config);
-    expect(named.jsx).toEqual({
+    expect(named.options).toEqual({
       jsx: { runtime: 'automatic', importSource: 'hono/jsx/dom' },
     });
-    const { jsx } = await viteBundling(
-      await readProject({ 'vite.config.ts': 'export default {}' }),
-    );
-    expect(jsx).toEqual({});
+    const plain = await readProject({
+      'vite.config.ts': 'export default { build: { sourcemap: true, minify: false } }',
+    });
+    const { options } = await viteBundling(plain);
+    expect(options).toEqual({});
+    // For `soroe build`, the build settings of the Vite config come with it
+    const forBuild = await viteBundling(plain, true);
+    expect(forBuild.options).toEqual({ sourcemap: 'linked', minify: false });
   });
 });
 

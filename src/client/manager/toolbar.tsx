@@ -25,6 +25,7 @@ import { toggleCompare } from './compare';
 import { canCompare, source } from './compareSource';
 import { isLanguageGlobal } from './componentSettings';
 import { GlobalPicker } from './globalPicker';
+import { restartGrid } from './grid';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { hasBottomBar } from './narrow';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
@@ -32,7 +33,7 @@ import { onRight } from './panelSize';
 import { getConfig, visibleTools, type ToolSpec } from './registry';
 import { shortcutLabel } from './shortcuts';
 import { feature, state } from './state';
-import { storyOnly } from './storyOnly';
+import { onDocsPage, onGrid, storyOnly, withoutStory } from './storyOnly';
 import { openToolBox, overflow } from './toolbarOverflow';
 import { copy } from './ui';
 import { iframeUrl } from './url';
@@ -78,19 +79,20 @@ const globalPickers = (app: App): Item[] =>
           id: `global:${isLanguageGlobal(name) ? 'locale' : name}`,
           content: <GlobalPicker app={app} name={name} type={type} />,
         }))
+        .filter(({ id }) => !isHidden(id))
     : [];
 
 /** What stands at the end of the row, before the button of the panel. */
 function endItems(app: App): Item[] {
-  const docs = state.viewMode === 'docs';
+  const docs = withoutStory();
   return [
-    ...(state.renderMs === undefined
+    ...(state.renderMs === undefined || onGrid()
       ? []
       : core(
           'renderTime',
           <span
             class={s['tool-note']}
-            title={docs ? t('Render time of the whole page') : t('Render time')}
+            title={onDocsPage() ? t('Render time of the whole page') : t('Render time')}
           >
             <Badge>{`${String(state.renderMs)} ms`}</Badge>
           </span>,
@@ -123,7 +125,7 @@ function endItems(app: App): Item[] {
       <ToolButton
         icon={<ReloadIcon />}
         label={`${t('Remount component')} [${shortcutLabel('remount')}]`}
-        onClick={() => remount(app)}
+        onClick={() => (onGrid() ? restartGrid() : remount(app))}
       />,
     ),
     ...core(
@@ -139,7 +141,8 @@ function endItems(app: App): Item[] {
       'eject',
       <ToolButton
         icon={<ExternalIcon />}
-        label={t('Open canvas in new tab')}
+        label={onGrid() ? storyOnly(t('Open canvas in new tab')) : t('Open canvas in new tab')}
+        disabled={onGrid()}
         onClick={() => {
           globalThis.open(iframeUrl(), '_blank');
         }}
@@ -153,7 +156,7 @@ function endItems(app: App): Item[] {
         onClick={() => void copy(location.href, t('Link copied'))}
       />,
     ),
-    ...(selectedFile() === undefined
+    ...(selectedFile() === undefined || onGrid()
       ? []
       : core(
           'open-in-editor',
@@ -219,7 +222,7 @@ function MoreTools({ app, items }: { app: App; items: Item[] }) {
 
 /** The same on stories and docs pages. What cannot work on a docs page is disabled there, so that nothing moves. */
 export function Toolbar({ app }: { app: App }) {
-  const docs = state.viewMode === 'docs';
+  const docs = withoutStory();
   // The bar at the bottom has the buttons of the sidebar and the panel
   const bar = hasBottomBar();
   const start = [...registered(app, 'start'), ...globalPickers(app)];

@@ -25,7 +25,6 @@ import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
 import { viteBundling } from './vite';
-import { buildOptions } from './vite/serverOptions';
 import { watchedDir } from './watchedDir';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
@@ -151,10 +150,17 @@ export async function bundlePreview(
   config: ResolvedConfig,
   source: string,
   mode: Mode,
-  /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
-  coverage = false,
+  {
+    coverage = false,
+    sourceMaps = false,
+  }: {
+    /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
+    coverage?: boolean | undefined;
+    /** A source map beside each script (`<script>.map`), which nothing links to. */
+    sourceMaps?: boolean | undefined;
+  } = {},
 ): Promise<BuiltFiles> {
-  const vite = await viteBundling(config);
+  const vite = await viteBundling(config, mode === 'production' && !coverage && !sourceMaps);
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [
@@ -166,23 +172,18 @@ export async function bundlePreview(
     ],
     target: 'browser',
     format: 'esm',
-    ...vite.jsx,
     splitting: true,
     // small shared modules join a chunk that is loaded with them: each chunk is a request of the story
     minChunkSize: 16_384,
     minify: mode === 'production' && !coverage,
     // Coverage counts every function of a loaded file, as Istanbul does: unused exports stay.
     ...(coverage ? { treeShaking: false } : {}),
-    sourcemap: mode === 'production' && !coverage ? 'none' : 'inline',
-    // `build.sourcemap` and `build.minify: false` of a Vite config, as with Storybook's Vite builder
-    ...(mode === 'production' && !coverage ? buildOptions(config.vite) : {}),
+    sourcemap: coverage ? 'inline' : sourceMaps ? 'external' : 'none',
+    ...vite.options, // JSX, and for a build `build.sourcemap` and `build.minify: false`
     metafile: true,
     root: config.root,
     naming: { entry: '[name].[ext]', chunk: HASHED, asset: HASHED },
-    define: {
-      'process.env.NODE_ENV': JSON.stringify(mode),
-      ...config.define,
-    },
+    define: { 'process.env.NODE_ENV': JSON.stringify(mode), ...config.define },
     throw: false,
   });
   if (!result.success) {

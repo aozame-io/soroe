@@ -5,8 +5,8 @@
  * `loaderData`, `actionData`, `params` and `matches` as props from the router around them.
  */
 import { ownPath } from '../../ownPaths';
-import { child, nameOf, type Node, nodes, removeDeadCode } from '../../vite/ast';
-import { Edits, listItem } from '../../vite/edits';
+import { child, nameOf, type Node, nodes, removeDeadCode } from '../../plugins/ast';
+import { Edits, listItem } from '../../plugins/edits';
 
 /** React Router's `SERVER_ONLY_ROUTE_EXPORTS`. */
 const SERVER_ONLY_EXPORTS = new Set(['loader', 'action', 'middleware', 'headers']);

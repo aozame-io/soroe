@@ -6,10 +6,12 @@
 import { dirname } from 'node:path';
 
 import { ownPath } from '../../ownPaths';
-import { parseModule } from '../../vite/ast';
-import type { Plugin } from '../../vite/filter';
+import { parseModule } from '../../plugins/ast';
 import { SERVER_ONLY, serverOnlyStub } from '../serverOnlyStub';
 import { MAY_HAVE_SERVER_CODE, withoutServerCode } from './serverCode';
+
+/** A plugin in Vite's form, as the container of src/vite takes them. */
+type Plugin = Record<string, unknown>;
 
 /** Where the mocks and the story's router are. */
 const OWN = dirname(ownPath('#internal/frameworks/tanstack/preset'));

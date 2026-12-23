@@ -17,11 +17,22 @@ function tokens(value: string): Set<string> {
   return runs;
 }
 
+const joined = (name: string): string => name.toLowerCase().replaceAll(/[^\p{L}\p{M}\p{N}]/gu, '');
+
 /** An entry, and the source it is in when there are several. */
-export type Named = { id: string; name: string; source?: string | undefined };
+export type Named = {
+  id: string;
+  name: string;
+  source?: string | undefined;
+  /** The components documented with it (the meta's `subcomponents`). */
+  parts?: string[] | undefined;
+};
 
 /** Entries close to an id that was not found: same component id first, then shared rare words. */
-export function suggest(id: string, entries: Named[]): Named[] {
+export function suggest(
+  id: string,
+  entries: Named[],
+): (Omit<Named, 'parts'> & { part: string | undefined })[] {
   const componentId = id.split('--')[0] ?? id;
   // An agent may write the source into the id (`design-button`): that word tells nothing
   const sources = new Set(entries.map((e) => e.source));
@@ -29,10 +40,11 @@ export function suggest(id: string, entries: Named[]): Named[] {
   const seen = new Map<string, number>();
   for (const e of entries) for (const t of tokens(e.id)) seen.set(t, (seen.get(t) ?? 0) + 1);
   const rare = [...wanted].filter((t) => (seen.get(t) ?? 0) <= Math.max(2, entries.length / 4));
+  const partOf = (e: Named): string | undefined => e.parts?.find((p) => wanted.has(joined(p)));
   const score = (e: Named): number => {
     const own = new Set([...tokens(e.id), ...tokens(e.name)]);
-    const joined = e.name.toLowerCase().replaceAll(/[^\p{L}\p{M}\p{N}]/gu, '');
-    return rare.filter((t) => own.has(t)).length + (wanted.has(joined) ? 2 : 0);
+    const named = wanted.has(joined(e.name)) || partOf(e) !== undefined;
+    return rare.filter((t) => own.has(t)).length + (named ? 2 : 0);
   };
   const tier = (e: Named): number => (e.id === id ? 0 : e.id === componentId ? 1 : 2);
   return entries
@@ -40,5 +52,5 @@ export function suggest(id: string, entries: Named[]): Named[] {
     .filter((x) => x.tier < 2 || x.score > 0)
     .toSorted((a, b) => a.tier - b.tier || b.score - a.score || a.e.id.localeCompare(b.e.id))
     .slice(0, SUGGESTIONS)
-    .map((x) => x.e);
+    .map(({ e }) => ({ id: e.id, name: e.name, source: e.source, part: partOf(e) }));
 }

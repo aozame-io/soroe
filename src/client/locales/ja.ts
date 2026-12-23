@@ -78,6 +78,7 @@ export const ja = {
   Clear: 'クリア',
   'Clear all statuses': 'すべてのステータスをクリア',
   'Clear filters': 'フィルターを解除',
+  'Clear search': '検索をクリア',
   'Clear test error filter': 'テストのエラーフィルターを解除',
   'Clear test warning filter': 'テストの警告フィルターを解除',
   Close: '閉じる',
@@ -458,6 +459,7 @@ export const ja = {
   '{label} since last commit': '{label}（最後のコミット以降）',
   '{n} active tag filter': '有効なタグフィルター {n} 件',
   '{n} active tag filters': '有効なタグフィルター {n} 件',
+  '{n} call': '呼び出し {n} 回',
   '{n} calls': '呼び出し {n} 回',
   '{n} days ago': '{n} 日前',
   '{n} element': '要素 {n} 個',
@@ -543,6 +545,18 @@ export const ja = {
   'They use something that changed.': '変わったものを使っています。',
   'What changed since `{ref}`.': '`{ref}` からの変更です。',
   '{i} of {n} seen': '{n} 件中 {i} 件を確認済み',
+  'All components': 'すべてのコンポーネント',
+  'All stories': 'すべてのストーリー',
+  Group: 'グループ',
+  'All groups': 'すべてのグループ',
+  Show: '表示するもの',
+  Components: 'コンポーネント',
+  Size: '大きさ',
+  Small: '小',
+  Large: '大',
+  'No stories to show. Check the filters of the sidebar.':
+    '表示できるストーリーがありません。サイドバーのフィルターを確認してください。',
+  'Show all components in a grid': 'コンポーネントを並べて表示',
   Arrow: '矢印',
   Black: '黒',
   Blue: '青',
@@ -586,6 +600,9 @@ export const ja = {
   'Open the story': 'ストーリーを開く',
   'Point at an element in the story and write what should change.':
     'ストーリーの要素を指して、直したいことを書けます。',
+  'Lay over the story': 'ストーリーに重ねる',
+  Opacity: '不透明度',
+  'Exported at': '書き出した倍率',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

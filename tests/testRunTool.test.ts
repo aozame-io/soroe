@@ -87,6 +87,8 @@ describe('test run (headless Chrome)', () => {
         '',
         'render broke',
         '',
+        'at src/Runner.stories.js:6',
+        '',
         '### runner--axe-error',
         '',
         'The accessibility check failed; see Accessibility Violations below.',

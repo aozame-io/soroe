@@ -159,3 +159,17 @@ test('the colors and widths open in a narrow bar', () => {
     false,
   ]);
 });
+
+test('on the grid of components the button is disabled, and the shortcut does nothing', async () => {
+  const { state } = await import('../src/client/manager/state');
+  const before = state.page;
+  state.page = '/grid/';
+  try {
+    expect((tool() as HTMLButtonElement).disabled).toBe(true);
+    shortcut?.();
+    expect([bar(), sent]).toEqual([null, []]);
+  } finally {
+    state.page = before;
+  }
+  expect((tool() as HTMLButtonElement).disabled).toBe(false);
+});

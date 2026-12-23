@@ -18,7 +18,7 @@ const meta = {
         'Theme menu: Indigo, Forest or Sunset.',
         'Sun / moon button: the catalog and the shop turn dark together.',
         'Locale menu: Japanese, Chinese, or Arabic, which also turns the page right to left.',
-        'Viewport menu: look at it on a phone, and rotate it.',
+        'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.',
       ],
       docs: 'essentials/themes',
     },
@@ -31,7 +31,20 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Japanese: Story = { globals: { locale: 'ja' } };
 export const ArabicRightToLeft: Story = { globals: { locale: 'ar' } };
-export const Phone: Story = { globals: { viewport: { value: 'phone', isRotated: false } } };
+export const Phone: Story = {
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  parameters: {
+    tryThis: {
+      feature: 'In a device, from any side',
+      steps: [
+        'Device button above the canvas: puts the shop in a phone.',
+        'With the frame on, turn the device by dragging, or pick an angle. The shop keeps working.',
+        'Open Default to choose real devices, from phones to monitors, in the Viewport menu.',
+      ],
+      docs: 'essentials/viewport',
+    },
+  },
+};
 export const FilterAndAdd: Story = {
   // The test looks for English words
   globals: { locale: 'en' },

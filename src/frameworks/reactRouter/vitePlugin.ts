@@ -1,14 +1,16 @@
-import { parseModule } from '../../vite/ast';
+import { parseModule } from '../../plugins/ast';
 /**
  * React Router's framework mode in the catalog. Its Vite plugin (`reactRouter()`) builds the whole
  * app, server included, so it is left out (src/vite/project.ts) and this one does the part of it that
  * a component needs: route modules without their server code, and server-only modules as stubs.
  * The router around a story comes from the React Router addon (`withRouter`).
  */
-import type { Plugin } from '../../vite/filter';
 import { SERVER_ONLY, serverOnlyStub } from '../serverOnlyStub';
 import { clientRouteModule } from './routeModule';
 import { routeFiles } from './routes';
+
+/** A plugin in Vite's form, as the container of src/vite takes them. */
+type Plugin = Record<string, unknown>;
 
 const SCRIPT = /\.[cm]?[jt]sx?$/u;
 

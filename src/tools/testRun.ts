@@ -55,6 +55,7 @@ function toResult(summary: TestSummary, a11y: boolean): RunResult {
     componentTestCount: { success: 0, error: 0 },
     a11yCount: { success: 0, warning: 0, error: 0 },
     a11yReports: {},
+    consoleOutput: [],
     storyIds: summary.results.map((r) => r.id),
   };
   for (const r of summary.results) {
@@ -62,8 +63,13 @@ function toResult(summary: TestSummary, a11y: boolean): RunResult {
     result.componentTestStatuses.push({
       storyId: r.id,
       value: failed ? 'failed' : 'passed',
-      description: r.error ?? '',
+      description: [r.error, r.stack].filter((t) => t !== undefined).join('\n\n'),
     });
+    for (const { level, text } of r.console ?? []) {
+      const known = result.consoleOutput.find((o) => o.level === level && o.text === text);
+      if (known === undefined) result.consoleOutput.push({ level, text, storyIds: [r.id] });
+      else known.storyIds.push(r.id);
+    }
     result.componentTestCount[failed ? 'error' : 'success'] += 1;
     // a story whose test failed has no accessibility result, as in Storybook
     const value = a11yOutcome(r);
@@ -179,6 +185,7 @@ async function testRun(project: Project, input: Input): Promise<RunData> {
             only: picked.ids,
             quiet: true,
             a11y: input.a11y,
+            development: true,
           })
         : await project.runTests(picked.ids, input.a11y);
     return {

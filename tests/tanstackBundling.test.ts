@@ -16,7 +16,7 @@ import { previewAnnotations } from '../src/frameworks/tanstack/preset';
 import { MAY_HAVE_SERVER_CODE, withoutServerCode } from '../src/frameworks/tanstack/serverCode';
 import { mockOf, tanstackPlugins } from '../src/frameworks/tanstack/vitePlugins';
 import { isRecord } from '../src/guards';
-import { parseModule } from '../src/vite/ast';
+import { parseModule } from '../src/plugins/ast';
 import { vitePlugin } from '../src/vite/plugin';
 import { project, removeProjects } from './styleProject';
 import { openVite } from './viteProjects';

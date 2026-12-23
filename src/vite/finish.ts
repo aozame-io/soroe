@@ -1,6 +1,6 @@
 /** The last steps of a module: the project's Vite plugins, then Vite's own syntax written out. */
 import type { ViteProject } from '.';
-import { setComponentSteps } from './components';
+import { setComponentSteps } from '../plugins/componentSteps';
 import { type Container, containerOf, nativeFile } from './container';
 import { directAliases, plainSyntax } from './syntax';
 

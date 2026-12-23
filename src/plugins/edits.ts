@@ -1,4 +1,4 @@
-/** Changes to a module's text by the positions of its syntax tree (src/vite/ast.ts). */
+/** Changes to a module's text by the positions of its syntax tree (./ast.ts). */
 import type { Node, Span } from './ast';
 
 /** Changes to a module's text, made by positions of its tree. */

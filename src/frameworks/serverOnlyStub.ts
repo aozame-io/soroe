@@ -5,7 +5,7 @@
  * `mocked(fn).mockResolvedValue(...)`, or mocks the module.
  */
 import { ownPath } from '../ownPaths';
-import { exportsOf, parseModule } from '../vite/ast';
+import { exportsOf, parseModule } from '../plugins/ast';
 
 /** As React Router and TanStack Start name them: `x.server.ts`, and anything in a `.server` folder. */
 export const SERVER_ONLY = /\.server\.[cm]?[jt]sx?$|[\\/]\.server[\\/]/u;

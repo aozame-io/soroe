@@ -4,6 +4,7 @@ _Added after 0.0.2 ([what's new](../whats-new.md))._
 
 The dev server answers MCP (Model Context Protocol) requests at `/mcp`, like Storybook 11's
 `@storybook/addon-mcp`. Agents that connect to it get the docs tools without running commands.
+A catalog that is [built or published](#a-built-catalog) answers a smaller set of tools.
 
 ```sh
 bunx soroe dev          # then point the agent at http://localhost:6006/mcp
@@ -56,12 +57,79 @@ export default defineConfig({
 });
 ```
 
+## A built catalog
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+A catalog that is already built can answer agents too, from the files it publishes alone (the
+[manifests](./manifests.md), the story index and the search texts). Nothing reads your sources and no
+browser runs, so the tools that need them (`test-run`, `inspect-*`, `review-create`, `stories-changed`,
+`stories-find-by-component`) are not offered:
+
+| Tool                                        | Answers                                                                                                                |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `docs-list`, `docs-show`, `docs-show-story` | The same as the dev server's, for the catalog as it was built                                                          |
+| `docs-search` (Soroe only)                  | `query` (string, required), `limit` (integer): the components, props, stories and docs pages whose text has every word |
+| `stories-preview`                           | `stories` (array of `{ storyId, props, globals }`): links to the stories in the published catalog                      |
+
+There are three ways to reach it.
+
+**From the agent's machine**, for a catalog on any static host (GitHub Pages and the like cannot answer
+`POST` requests themselves). `soroe mcp` is an MCP server over stdio that fetches the catalog's files:
+
+```sh
+bunx soroe mcp https://ui.example.com/     # a published catalog, from its address alone
+bunx soroe mcp catalog-static               # a build output on disk
+claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
+```
+
+It also reads a Storybook 11 build, which publishes the same manifests (without `docs-search`).
+For a folder, `stories-preview` is left out, because there is no address to link to.
+
+**In `soroe preview`**, at `/mcp`, to try what a host will answer.
+
+**On Cloudflare**, next to the published files, as a remote server that needs nothing on the agent's
+machine:
+
+```sh
+bunx soroe build --mcp cloudflare
+```
+
+The build then also writes `_worker.js` (a function of about 12 KB compressed that answers `/mcp` and
+reads the catalog's files), `_routes.json` (on Cloudflare Pages, only `/mcp` runs the function) and
+`.assetsignore`. On Cloudflare Pages, deploy the folder as it is. For a Worker with static assets,
+point the configuration at the script:
+
+```jsonc
+{
+  "name": "ui-catalog",
+  "main": "catalog-static/_worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "catalog-static",
+    "binding": "ASSETS",
+    "run_worker_first": ["/mcp"],
+  },
+}
+```
+
+Agents then connect to the address of the catalog:
+
+```sh
+claude mcp add --transport http catalog https://ui.example.com/mcp
+```
+
+The function reads only the entry a tool asks for (two files for a list, about four for a component). It
+answers requests from any website, since the catalog is public and its tools only read. `soroe preview`
+refuses pages of other websites, like the dev server.
+
 ## Protocol
 
 The endpoint speaks MCP's Streamable HTTP transport: JSON-RPC requests as `POST`, answered with JSON
 (no server-sent events, no sessions). Requests that a page of another website sends are refused, because
 the tools run tests and write files.
 
-**Not yet supported:** `/mcp` in a static build or `soroe preview` (serve the build's
-[manifests](./manifests.md) to `@storybook/mcp` instead), and signing in to a composed catalog that needs
-it: the tools give the address of its own MCP server.
+**Not yet supported:** a function for hosts other than Cloudflare (use `soroe mcp` with the catalog's
+address there, or give the [manifests](./manifests.md) to `@storybook/mcp`), the composed catalogs (`refs`)
+of a built catalog, and signing in to a composed catalog that needs it: the tools give the address of its own
+MCP server.
