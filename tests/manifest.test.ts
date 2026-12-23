@@ -51,6 +51,18 @@ describe('manifests of a catalog', () => {
       'The text on the button.',
     );
 
+    // A type that is one of several is written as its text, as react-docgen-typescript writes it:
+    // Storybook's MCP library prints the `value` of a type as the members of an enum
+    expect(pick(entry, 'reactDocgenTypescript', 'props', 'href', 'type')).toEqual({
+      name: 'string | ((page: number) => string)',
+      raw: 'string | ((page: number) => string)',
+    });
+    expect(pick(entry, 'reactDocgenTypescript', 'props', 'variant', 'type')).toEqual({
+      name: 'enum',
+      raw: '"primary" | "secondary"',
+      value: [{ value: '"primary"' }, { value: '"secondary"' }],
+    });
+
     const stories = parse(files.get('services/core/story-docs/components-button.json'));
     const comp = pick(stories, 'components', 'components-button');
     expect(pick(comp, 'import')).toBe(
