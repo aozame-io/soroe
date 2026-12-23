@@ -9,7 +9,7 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 bunx soroe dev          # then point the agent at http://localhost:6006/mcp
 ```
 
-たとえば Claude Code の場合:
+たとえば Claude Code では、次のように登録します。
 
 ```sh
 claude mcp add --transport http soroe http://localhost:6006/mcp
@@ -31,20 +31,20 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                                |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上と、PNG の保存もする `path`（文字列）                                           |
 
-`inspect-screenshot` は、テキストと一緒に、画像を MCP の画像コンテンツとして返します。
+`inspect-screenshot` は、テキストと一緒に画像を MCP の画像コンテンツとして返します。
 
 `stories-preview` と `review-create` のリンクは、エージェントが `/mcp` に接続したアドレスを指します。
 
-応答は[エージェント向けツール](./tools.md)の出力と同じテキストで、ツール名だけが MCP 流になります（`bunx soroe tools docs show`
+応答は[エージェント向けツール](./tools.md)の出力と同じテキストで、ツール名だけが MCP の書き方になります（`bunx soroe tools docs show`
 ではなく `docs-show`）。ドキュメントのツールは、同じカタログに対する `@storybook/mcp` と同じ応答を返します。カタログは
-その時点の状態を読むので、ファイルを保存すれば次の呼び出しに反映されます。`initialize` は、まずコンポーネントを一覧し、
+呼び出した時点の状態を読むので、ファイルを保存すれば次の呼び出しに反映されます。`initialize` は、まずコンポーネントを一覧し、
 ドキュメントにある props だけを使うようエージェントに伝える指示を返します。
 
 ブラウザーでこのアドレスを開くと、ツールの一覧と接続のコマンドが見られます。
 
 ## 別のパスにする {#another-path}
 
-`/mcp` は常に有効です。場所を変えるには、Storybook のアドオン名を `endpoint` オプション付きで書きます（パッケージを
+`/mcp` は常に有効です。パスを変えるには、Storybook のアドオン名を `endpoint` オプション付きで書きます（パッケージを
 入れる必要はありません）。
 
 ```ts file=soroe.config.ts
@@ -58,11 +58,11 @@ export default defineConfig({
 ## プロトコル {#protocol}
 
 エンドポイントは MCP の Streamable HTTP トランスポートで動きます。JSON-RPC のリクエストを `POST` で受け、JSON で応えます
-（サーバー送信イベントとセッションはありません）。ツールがテストを実行したりファイルを書いたりするため、別の Web サイトの
+（サーバー送信イベントとセッションはありません）。ツールにはテストを実行したりファイルを書いたりするものがあるため、別の Web サイトの
 ページからのリクエストは拒否します。
 
 **未対応**: 静的ビルドと `soroe preview` での `/mcp`（代わりに、ビルドの[マニフェスト](./manifests.md)を `@storybook/mcp` に
-渡してください）と、ログインが必要な合成カタログへのサインイン。その場合ツールはそのカタログ自身の MCP サーバーの
+渡してください）と、ログインが必要な合成カタログへのサインイン。ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーの
 アドレスを返します。
 
 <!-- translated from: 7b10d989d699 -->

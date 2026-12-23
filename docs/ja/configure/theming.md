@@ -1,7 +1,7 @@
 # テーマ
 
 カタログの UI は OS のライト／ダークの設定に従います。ユーザーが[設定ページ](./features-and-behavior.md#theme)で選んだときは、
-そちらが優先されます。ブランドに合わせたり、最初の表示をどちらかに決めたりするには、
+選んだほうが優先されます。ブランドに合わせたり、最初の表示をどちらかに決めたりするには、
 `.soroe/manager.ts` でテーマを渡します。
 
 ```ts file=.soroe/manager.ts
@@ -22,12 +22,12 @@ addons.setConfig({
 });
 ```
 
-`create()` は、`base`（`'light'` か `'dark'`、必須）のテーマから始めて、渡した変数を適用します。変数名は Storybook と同じです。
+`create()` は、`base`（`'light'` か `'dark'`、必須）のテーマを土台にして、渡した変数を適用します。変数名は Storybook と同じです。
 
 | 変数                                                                                       | 使われる所                                 |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | `colorPrimary`、`colorSecondary`                                                           | アクセント: 選択、有効なツール、フォーカス |
-| `appBg`、`appContentBg`、`appPreviewBg`、`appHoverBg`、`appBorderColor`、`appBorderRadius` | アプリの面                                 |
+| `appBg`、`appContentBg`、`appPreviewBg`、`appHoverBg`、`appBorderColor`、`appBorderRadius` | アプリの背景と枠線                         |
 | `fontBase`、`fontCode`                                                                     | 書体                                       |
 | `textColor`、`textInverseColor`、`textMutedColor`                                          | 文字                                       |
 | `barBg`、`barTextColor`、`barHoverColor`、`barSelectedColor`                               | ツールバーとタブ                           |
@@ -35,23 +35,23 @@ addons.setConfig({
 | `inputBg`、`inputBorder`、`inputTextColor`、`inputBorderRadius`                            | フォームの入力欄                           |
 | `brandTitle`、`brandUrl`、`brandImage`、`brandTarget`                                      | サイドバーの一番上のタイトルかロゴ         |
 
-`@soroe/soroe/theming` の `themes.light` と `themes.dark` は完全な 2 つの基本テーマです。`themes.normal` は OS の設定に
-従います（既定）。
+`@soroe/soroe/theming` の `themes.light` と `themes.dark` は完全な 2 つの基本テーマです。`themes.normal`（既定）は OS の設定に
+従います。
 
 ## フォント {#fonts}
 
-カタログの UI には、英字用に Geist と Geist Mono が付いています。名前は `"Soroe Sans"` と `"Soroe Mono"` です。日本語や
+カタログの UI には英字用に Geist と Geist Mono が付いています。名前は `"Soroe Sans"` と `"Soroe Mono"` です。日本語や
 中国語などの文字には、OS のフォントを使います。`fontBase` と `fontCode` で差し替えられ、テーマに書いていないフォントは
-ダウンロードされません。ストーリーには影響せず、プロジェクトのスタイルがそのまま使われます。
+ダウンロードされません。この設定はストーリーには影響せず、ストーリーではプロジェクトのスタイルがそのまま使われます。
 
 どのパソコンでも同じ日本語フォントで表示するには、Web フォントとして足します。[Fontsource](https://fontsource.org) の
-パッケージは小さなファイルに分かれていて、ブラウザーは、ページにある文字のファイルだけをダウンロードします。
+パッケージは小さなファイルに分かれていて、ブラウザーはページにある文字のファイルだけをダウンロードします。
 
 ```sh
 bun add -d @fontsource-variable/noto-sans-jp
 ```
 
-パッケージをカタログにコピーし、UI とキャンバスの両方からスタイルシートを読み込みます。
+次に、パッケージのファイルをカタログにコピーする設定をして、UI とキャンバスの両方からスタイルシートを読み込みます。
 
 ```ts file=soroe.config.ts project=fonts
 import { defineConfig } from '@soroe/soroe';
@@ -67,7 +67,7 @@ export default defineConfig({
 });
 ```
 
-次に、Soroe のフォントの後ろに名前を書きます。英字は Soroe のフォントのままです。
+最後に、Soroe のフォントの後ろに名前を書きます。英字は Soroe のフォントのままです。
 
 ```ts file=.soroe/manager.ts project=fonts
 import { addons } from '@soroe/soroe/manager';
@@ -84,7 +84,7 @@ addons.setConfig({
 
 `previewHead` がキャンバスにも同じフォントを読み込むので、コンポーネントでも使えます。アプリと同じように、コンポーネントの
 CSS に名前を書いてください。アプリのフォントを読み込む CSS を `.soroe/preview.ts` でインポートしているなら、`previewHead` が
-なくてもストーリーに出ます。
+なくてもストーリーではそのフォントが使われます。
 
 ```css
 body {
@@ -92,14 +92,14 @@ body {
 }
 ```
 
-ファイルはそのままコピーするので、ビルド時間はほとんど延びません。カタログは、パッケージの分だけ大きくなります
-（Noto Sans JP で約 5 MB）。中国語も、`@fontsource-variable/noto-sans-sc` などで同じようにできます。
-ドキュメントページには、下の `parameters.docs.theme` で同じ `fontBase` と `fontCode` を渡します。
+ファイルはそのままコピーするので、ビルド時間はほとんど延びません。カタログはパッケージの分だけ大きくなります
+（Noto Sans JP で約 5 MB）。中国語も `@fontsource-variable/noto-sans-sc` などで同じようにできます。
+ドキュメントページには下の `parameters.docs.theme` で同じ `fontBase` と `fontCode` を渡します。
 
 ## ドキュメントページ {#docs-pages}
 
-ドキュメントページは、カタログの画面と同じくライトかダークになります。ストーリーの後ろの箱は、ライトのままです。ダークモードの無い
-コンポーネントでは、黒い文字が読めなくなるからです。コンポーネントの[テーマ](../essentials/themes.md)で `dark` という名前のものを選ぶと、箱もダークになります。
+ドキュメントページは、カタログの画面と同じくライトかダークになります。ただし、ストーリーを表示する枠の背景はライトのままです。ダークモードの無い
+コンポーネントでは、背景をダークにすると黒い文字が読めなくなるからです。コンポーネントの[テーマ](../essentials/themes.md)で `dark` という名前のものを選ぶと、枠の背景もダークになります。
 カタログの画面と関係なくページのテーマを決めるには、`parameters.docs.theme` に渡します。
 
 ```tsx file=.soroe/preview.tsx
@@ -111,7 +111,7 @@ const preview: Preview = { parameters: { docs: { theme: themes.dark } } };
 export default preview;
 ```
 
-**Storybook との違い**: Storybook のドキュメントページは、テーマを渡すまでライトのままです。
+**Storybook との違い**: Storybook のドキュメントページはテーマを渡すまでライトのままです。
 
 カタログではなくコンポーネントのテーマを切り替えるには、[Themes](../essentials/themes.md) を見てください。
 

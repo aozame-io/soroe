@@ -1,6 +1,6 @@
 # ストーリーを埋め込む
 
-`iframe.html` を開くと、周りのカタログ無しで、ストーリーを 1 つずつ表示できます。
+`iframe.html` を開くと、カタログの UI 無しで、ストーリーを 1 つずつ表示できます。
 
 ```html
 <iframe
@@ -11,15 +11,15 @@
 ></iframe>
 ```
 
-カタログの URL と同じ形式で `args=` と `globals=` を足すと、状態を選べます。例:
-`&args=label:Buy+now&globals=backgrounds.value:dark`
+カタログの URL と同じ形式で `args=` と `globals=` を足すと、状態を選べます
+（`&args=label:Buy+now&globals=backgrounds.value:dark` など）。
 
 `embed=true` を足すと、Storybook と同じく、play 関数を動かさずにストーリーを表示します。
 
 ## UI を減らしてカタログを埋め込む {#embedding-the-catalog-with-a-reduced-ui}
 
 UI の一部を隠したカタログ全体を埋め込むには、`index.html` を次のクエリパラメーター（Storybook と同じ）付きで開きます。
-その訪問にだけ適用され、保存はされません。
+パラメーターはその URL で開いたときだけ適用され、保存はされません。
 
 | パラメーター      | 効果                                                                |
 | ----------------- | ------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ UI の一部を隠したカタログ全体を埋め込むには、`index.html` �
 
 ## ドキュメントページ {#docs-pages}
 
-ドキュメントページも、同じ `iframe.html` を `viewMode=docs` 付きで開くと描画されます:
-`iframe.html?id=components-button--docs&viewMode=docs`
+ドキュメントページも同じ `iframe.html` で、`viewMode=docs` を付けて開くと描画されます
+（`iframe.html?id=components-button--docs&viewMode=docs`）。
 
 <!-- translated from: 8f40fca16ec3 -->

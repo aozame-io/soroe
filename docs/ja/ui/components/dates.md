@@ -1,7 +1,7 @@
 # 日付と時刻（Dates and times）
 
-- `DatePicker`: 配達の日のように、見て決める日。打つことも、カレンダーから選ぶこともできます
-- `DateField`: 誕生日のように、分かっている日。打つだけです
+- `DatePicker`: 配達の日のように、見て決める日。入力することもカレンダーから選ぶこともできます
+- `DateField`: 誕生日のように、分かっている日。入力するだけです
 - `DateRangePicker`: ある日からある日まで
 - `TimeField`: 時刻
 - `Calendar` と `RangeCalendar`: いつも開いている 1 か月
@@ -44,17 +44,17 @@ export default function Booking() {
 ```
 
 値は文字列です。日は `2026-12-22`、時刻は `09:30`、空か書きかけの間は `undefined` になります。`new Date('2026-12-22')` で `Date` に変えて戻すことは
-しないでください。これは UTC の 0 時なので、アメリカでは前の日になります。
+しないでください。この `Date` は UTC の 0 時なので、アメリカでは前の日になります。
 
-画面にどう出るかは `UiProvider` の `locale` で変わります。[言語と国](../languages.md#dates)を見てください。
+画面での表示は `UiProvider` の `locale` で変わります。[言語と国](../languages.md#dates)を見てください。
 
-`DateField` と `TimeField` に `native` を付けると、ブラウザーの欄になります。スマートフォンでは、その端末の選び方が出ます。
+`DateField` と `TimeField` に `native` を付けると、ブラウザーの欄になります。スマートフォンでは、端末の日付や時刻の選択画面が出ます。
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
 ## 選べない日 {#days-that-cannot-be-chosen}
 
-`min` と `max` で、最初と最後の日を決めます。`isOff` は、1 日ずつ選べなくします。
+`min` と `max` で、最初と最後の日を決めます。`isOff` では、選べない日を 1 日ずつ決めます。
 
 ```tsx file=src/Appointment.tsx live
 import { Calendar } from '@soroe/ui/react';
@@ -78,17 +78,17 @@ export default function Appointment() {
 }
 ```
 
-カレンダーでは選べませんが、`DatePicker` に打つことはできます。値を確かめて、`FormField` の `error` で伝えてください。
+カレンダーでは選べませんが、`DatePicker` に入力することはできます。値を確かめて、`FormField` の `error` で伝えてください。
 
 `today` が無いと、カレンダーは端末の今日に印を付けます。サーバーでページを描くなら、使う人の今日を渡してください。サーバーは別の
-タイムゾーンにあるかもしれません。例: `today={todayIn('Asia/Tokyo')}`
+タイムゾーンにあるかもしれません（例: `today={todayIn('Asia/Tokyo')}`）。
 
 <!-- props: Calendar RangeCalendar -->
 
 ## 祝日 {#holidays}
 
 Soroe UI は祝日の一覧を持っていません。国ごとに違い、変わることもあるからです。分かっている祝日を `noteOf` で渡すと、その日に点が
-付きます。名前はカレンダーの下に出て、読み上げソフトでも読まれます。
+付きます。祝日の名前はカレンダーの下に出て、読み上げソフトでも読まれます。
 
 ```tsx file=src/Holidays.tsx live
 import { Calendar } from '@soroe/ui/react';

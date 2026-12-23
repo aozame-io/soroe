@@ -41,7 +41,7 @@ export default function Prices() {
 }
 ```
 
-`DataTable` は、行をデータで受け取ります。渡した順番のまま見せて、使う人が何を求めたかを知らせます。並べ替えは自分でするか、サーバーに
+`DataTable` は、行をデータで受け取ります。渡した順番のまま表示し、使う人が何を求めたかをアプリに知らせます。並べ替えは自分でするか、サーバーに
 してもらいます。
 
 ```tsx file=src/Orders.tsx live
@@ -119,7 +119,7 @@ export default function Customer() {
 
 <!-- props: DataList -->
 
-## フォルダー {#folders}
+## フォルダ {#folders}
 
 ```tsx file=src/Files.tsx live
 import { FolderIcon } from '@soroe/icons/react';
@@ -155,7 +155,7 @@ export default function Files() {
 }
 ```
 
-右の矢印でフォルダーが開き、左の矢印で閉じます。文字を打つと、その文字で始まる次の項目に移ります。
+右の矢印でフォルダが開き、左の矢印で閉じます。文字を打つと、その文字で始まる次の項目に移ります。
 
 行にリンクやバッジなどを足すときは、`children` で中身を描きます（0.1.0-alpha.4 より後に追加）。行で Enter を押すと、中の最初のリンクかボタンが押されます。項目は何千あってもかまいません。見える分を先に出し、残りをすぐ後から足すので、ブラウザーの検索でも全部見つかります。
 
@@ -163,7 +163,7 @@ export default function Files() {
 
 ## 何千もの行 {#thousands-of-rows}
 
-`VirtualList` は、見えている所だけを描きます。行の高さはどれも同じです。
+`VirtualList` は見えている行だけを描きます。行の高さはどれも同じです。
 
 ```tsx file=src/VisitLog.tsx live
 import { VirtualList } from '@soroe/ui/react';
@@ -179,7 +179,7 @@ export default function VisitLog() {
 }
 ```
 
-描いていない行は、ブラウザーの検索では見つかりません。絞り込める `SearchField` を付けてください。数百行までなら、ふつうの一覧のほうが
+描いていない行は、ブラウザーの検索では見つかりません。絞り込みのための `SearchField` を付けてください。数百行までなら、ふつうの一覧のほうが
 よいです。
 
 <!-- props: VirtualList -->
@@ -200,7 +200,7 @@ export default function Playlist() {
 }
 ```
 
-動かし方は 3 つあります。持ち手をドラッグする、持ち手の上で矢印キーを押す、持ち手を押して出てくる 2 つのボタンを使う、のどれでもできます。
+動かし方は 3 つあります。持ち手をドラッグする、持ち手の上で矢印キーを押す、持ち手を押して出てくる 2 つのボタンを使う、のどれかです。
 
 <!-- props: SortableList -->
 
@@ -225,7 +225,7 @@ export default function Filters() {
 }
 ```
 
-`onRemove` が無ければ、見せるだけです。1 つだけなら [`Badge`](./feedback.md#a-state-in-a-word) を使ってください。
+`onRemove` が無ければ、タグは表示されるだけです。1 つだけなら [`Badge`](./feedback.md#a-state-in-a-word) を使ってください。
 
 <!-- props: Tags -->
 
@@ -249,7 +249,7 @@ export default function Small() {
 }
 ```
 
-写真の無い `Avatar` には、名前の頭文字が出ます。`isNamed` を付けると、隣に名前があるので、読み上げソフトは飛ばします。`CodeBlock` は、コードを
+写真の無い `Avatar` には、名前の頭文字が出ます。隣に名前があるときは `isNamed` を付けると、読み上げソフトが `Avatar` を飛ばします。`CodeBlock` は、コードを
 色を付けずにそのまま見せます。
 
 <!-- props: Avatar CodeBlock Kbd Code -->

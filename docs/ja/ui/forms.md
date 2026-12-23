@@ -15,16 +15,16 @@ export default function Email() {
 }
 ```
 
-- `label` は必ず付けます。プレースホルダーは代わりになりません。打ち始めると消えるからです
+- `label` は必ず付けます。プレースホルダーは打ち始めると消えるので、ラベルの代わりになりません
 - `required` には、画面に出す言葉をアプリの言語で書きます。入力欄にも必須の印が付きます
 - `hint` には、間違える前に読んでほしい書き方を書きます
-- `error` には、何が違うのか、どうすればよいのかを書きます。出ている間は、入力欄にも誤りの印が付きます
+- `error` には、何が違うのかと、どうすればよいのかを書きます。エラーが出ている間は、入力欄にも誤りの印が付きます
 
 <!-- props: FormField -->
 
 ## 確かめて送る {#check-and-send}
 
-確かめるのは、キーを打つたびではなく、送るときです。欄ごとに何が違うかを書き、直してほしい最初の欄にフォーカスを移します。
+入力は、キーを打つたびではなく送るときに確かめます。欄ごとに何が違うかを書き、直してほしい最初の欄にフォーカスを移します。
 
 ```tsx file=src/SignUp.tsx live
 import {
@@ -104,9 +104,9 @@ export default function SignUp() {
 }
 ```
 
-- `noValidate` はブラウザーの吹き出しを止めます。自分の言葉だけが出ます
+- `noValidate` はブラウザーの吹き出しを止めるので、自分で書いた言葉だけが出ます
 - `Button` は、何も書かなければ `type="button"` です。フォームを送るボタンには `type="submit"` を付けてください
-- サーバーでも確かめてください。ページは、開いた人が書き換えられます
+- ページは開いた人が書き換えられるので、サーバーでも確かめてください
 
 ## 値の受け取り方 {#values}
 
@@ -117,9 +117,9 @@ export default function SignUp() {
 - **値を渡すもの**: `Choice`、`Slider`、`ComboBox`、`DatePicker` など、ほかの部品は `value`（か `checked`）を受け取ります。`onChange` には、イベントではなく
   新しい値が来ます
 
-文字の欄の入力は、React なら `onChange` でも `onInput` でも受け取れます。Preact と hono/jsx では `onInput` を使ってください。
+文字の欄の入力は React なら `onChange` でも `onInput` でも受け取れます。Preact と hono/jsx では `onInput` を使ってください。
 
-`FormData` で読むには、部品に `name` を付けます。`ComboBox`、`MultiSelect`、`ListBox`、`ColorPicker`、`DateRangePicker` には `name` がないので、隠しの欄を
+`FormData` で読むには、部品に `name` を付けます。`ComboBox`、`MultiSelect`、`ListBox`、`ColorPicker`、`DateRangePicker` には `name` がないので、非表示の欄を
 足します。
 
 ```tsx file=src/CountryField.tsx
@@ -182,7 +182,7 @@ export default function Delivery() {
 
 ## フォームのライブラリと使う {#with-a-form-library}
 
-値、エラー、変わったことの知らせ方が分かるライブラリなら、どれとも組み合わせられます。エラーを `FormField` に、値とハンドラーを入力欄に
+値、エラー、変更の通知を扱えるライブラリなら、どれとも組み合わせられます。エラーを `FormField` に、値とハンドラーを入力欄に
 渡してください。部品は、ライブラリが知らないと困るような状態を持ちません。
 
 <!-- translated from: 238e4e4eec54 -->

@@ -2,7 +2,7 @@
 
 ## アプリの言語 {#the-language-of-your-app}
 
-`UiProvider` の `locale` に、アプリの言語と国を渡します。日付、数字、書く向きがこれで決まります。`en` ではなく `en-GB` のように、国まで
+`UiProvider` の `locale` に、アプリの言語と国を渡します。日付、数字、書く向きは、この `locale` で決まります。`en` ではなく `en-GB` のように、国まで
 書いてください。週の始まりは、アメリカでは日曜、イギリスでは月曜です。中の部品からは、`useUi` で変えられます。
 
 ```tsx file=src/Languages.tsx live
@@ -38,11 +38,11 @@ export default function Languages() {
 描き直すのは、その言語で何かを出している部品だけです。選んだ言語を次も使うなら、`UiProvider` の `onChange` で保存し、次に `locale` として
 渡してください。
 
-`<html>` 要素にも `lang` を付けてください。ブラウザーはこれで漢字の字形を選びます。
+`<html>` 要素にも `lang` を付けてください。ブラウザーは `lang` を見て漢字の字形を選びます。
 
 ## 言葉 {#words}
 
-アイコンだけのボタンの名前のように、部品が自分で言う言葉が少しあります。はじめは英語です。日本語（`ja`）と簡体字中国語（`zhHans`）は、
+アイコンだけのボタンの名前のように、部品が自分で持っている言葉が少しあります。何も渡さなければ英語です。日本語（`ja`）と簡体字中国語（`zhHans`）は、
 上の例のように読み込んで使えます。アプリに入るのは、読み込んだ言語だけです。ほかの言語は自分で書きます。書かなかったものは英語のままです。
 
 ```tsx file=src/French.tsx
@@ -66,11 +66,11 @@ export function French({ children }: { children: ReactNode }) {
 }
 ```
 
-キーは言語タグです。`fr` はフランス語全部、`fr-CA` はカナダだけ、`zh-Hans` は簡体字中国語全部に使われます。
+キーは言語タグです。`fr` はフランス語全部、`fr-CA` はカナダのフランス語だけ、`zh-Hans` は簡体字中国語全部に使われます。
 
-文の中に入る言葉は関数にします。語順は言語によって違うからです。数で形が変わる言語では、`Intl.PluralRules` に選ばせてください。
+語順は言語によって違うので、文の中に入る言葉は関数にします。数で形が変わる言語では、`Intl.PluralRules` に選ばせてください。
 
-1 か所だけ違う言葉にするなら、`closeLabel` のような部品の props を使います。`label` や `title` のように、アプリにしか分からない名前は、
+1 か所だけ別の言葉にするなら、`closeLabel` のような部品の props を使います。`label` や `title` のように、アプリにしか分からない名前は、
 いつも props で渡します。
 
 ## 日付 {#dates}
@@ -83,7 +83,7 @@ export function French({ children }: { children: ReactNode }) {
 - ほかの暦も `locale` に書きます。和暦は `ja-JP-u-ca-japanese`、イスラム暦は `ar-SA-u-ca-islamic-umalqura` です。値は
   `2026-12-22` のままです
 
-`DateField` と `TimeField` は、その国の順、数字、暦、12 時間か 24 時間かで打てます。部品ごとに `locale` を渡すこともできます。
+`DateField` と `TimeField` には、その国の順番、数字、暦、12 時間制か 24 時間制で入力できます。部品ごとに `locale` を渡すこともできます。
 
 ```tsx file=src/Typed.tsx live
 import { DateField, FormField, Stack, TimeField } from '@soroe/ui/react';
@@ -116,7 +116,7 @@ export default function Typed() {
 
 ## 右から左に書く言語 {#right-to-left}
 
-右から左に書く言語の `locale` を渡すと、`UiProvider` が並び、メニュー、矢印キーの向きを変えます。ページそのもののために、`<html>` 要素にも
+右から左に書く言語の `locale` を渡すと、`UiProvider` が並び、メニュー、矢印キーの向きを変えます。ページ全体の向きも変わるように、`<html>` 要素にも
 `dir="rtl"` を付けてください。
 
 ```tsx file=src/RightToLeft.tsx live
@@ -140,6 +140,6 @@ export default function RightToLeft() {
 }
 ```
 
-自分の CSS では、`margin-left` の代わりに `margin-inline-start` を使うと、一緒に向きが変わります。
+自分の CSS では `margin-left` の代わりに `margin-inline-start` を使うと、一緒に向きが変わります。
 
 <!-- translated from: a98eaa8df6ee -->

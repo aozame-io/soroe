@@ -4,9 +4,9 @@ _同梱のアドオンは 0.0.2 より後に追加（[新着情報](../../whats-
 [そのバージョンのページ](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)に
 従ってください。_
 
-自分でデータを取得するコンポーネントでは、コンポーネントを変えずに、ストーリーの中でリクエストに応答します。Soroe は本物の
+自分でデータを取得するコンポーネントは、コンポーネントを変えずに、ストーリーの中でリクエストへの応答を用意します。Soroe は本物の
 [Mock Service Worker](https://mswjs.io/)（MSW。2.8 以降か 3）を、[msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon) と
-同じ API の同梱アドオンで使います。
+同じ API の同梱アドオンから使います。
 
 ## MSW を準備する {#set-up-msw}
 
@@ -17,7 +17,7 @@ bun add -d msw
 bunx msw init public
 ```
 
-そのフォルダを配信し、アドオンを登録します。
+そのフォルダを配信する設定を書き、アドオンを登録します。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -49,7 +49,7 @@ import addonMsw from '@soroe/soroe/addons/msw';
 export default definePreview({ addons: [addonMsw()] });
 ```
 
-ストーリーは `beforeEach({ msw }) { msw.use(...) }` でハンドラーを足します。`mswLoader()` と一緒でも使えます。
+この場合、ストーリーでは `beforeEach({ msw }) { msw.use(...) }` でハンドラーを足します。この書き方は `mswLoader()` と一緒でも使えます。
 
 ### msw-storybook-addon から移る {#coming-from-msw-storybook-addon}
 
@@ -58,9 +58,9 @@ export default definePreview({ addons: [addonMsw()] });
 Storybook 全体も入れてしまいます。`addons` のリストの名前はそのままで構いません。
 
 - インポートを変えずに使うには、[互換プラグイン](../../migration.md#6-run-both-side-by-side)を `bunfig.toml` に足します。
-  インポートが同梱のアドオンに向きます。TypeScript は `bunfig.toml` を読まないので、そのファイルの型検査には、引き続き
+  インポートは同梱のアドオンに解決されます。TypeScript は `bunfig.toml` を読まないので、それらのファイルの型検査には引き続き
   パッケージか、tsconfig.json の `paths` の項目が必要です。
-- パッケージには MSW 2 が必要ですが、同梱のアドオンは MSW 3 でも動きます。
+- `msw-storybook-addon` のパッケージには MSW 2 が必要ですが、同梱のアドオンは MSW 3 でも動きます。
 - Storybook と並べて使うためなどでパッケージが入っている間は、Soroe はそれをそのまま使います。その `addonMsw()` は
   `storybook/internal/csf` をインポートするので、互換プラグインが必要です。
 
@@ -130,16 +130,16 @@ export const ServerError: Story = {
 };
 ```
 
-`handlers` には、配列か、名前付きの配列のオブジェクトを書けます。名前を付けると、`user` を設定したストーリーはそのグループだけを
-置き換え、meta のほかのグループは残ります。グループを `null` にすると取り除きます。それ以外（GraphQL、`passthrough()`、
+`handlers` には、配列か、名前付きの配列をまとめたオブジェクトを書けます。名前を付けると、`user` を設定したストーリーはそのグループだけを
+置き換え、meta のほかのグループは残ります。グループを `null` にすると、そのグループを取り除きます。それ以外（GraphQL、`passthrough()`、
 `{ once: true }`、WebSocket のハンドラー）は MSW そのものなので、MSW のドキュメントを見てください。
 
-ローダーは、ストーリー自身の[ローダー](../loaders.md)より先に worker を起動するので、ローダーでもモックしたデータを取得できます。
+アドオンのローダーがストーリー自身の[ローダー](../loaders.md)より先に worker を起動するので、ストーリーのローダーでもモックしたデータを取得できます。
 ハンドラーはストーリーごとにリセットされます。
 
 ## bun test で使う {#in-bun-test}
 
-happy-dom には service worker が無いので、代わりに `fetch` を横取りして応答します。テストの preload で `msw/browser` を
+happy-dom には service worker が無いので、代わりに `fetch` をインターセプトして応答します。テストの preload で `msw/browser` を
 置き換えれば、アドオンの既定の設定がそのまま動きます。
 
 ```sh
@@ -175,10 +175,10 @@ await mock.module('msw/browser', () => ({
 preload = ["./happydom.ts", "./msw-node.ts"]
 ```
 
-MSW 3 では、`msw/node` の `setupServer()` はここで動きません。Bun の `fetch` を捕まえられなくなったためです（MSW 3.0.11 と
+`bun test` では、MSW 3 の `msw/node` の `setupServer()` は動きません。Bun の `fetch` を検知できなくなったためです（MSW 3.0.11 と
 Bun 1.5.0 で確認）。MSW 3 がこの用途に用意しているのは `defineNetwork` で、MSW はまだ実験的としています。
 
-MSW 2 では `setupServer()` を使い、`@mswjs/interceptors` は省いてください。
+MSW 2 では `setupServer()` を使い、`@mswjs/interceptors` は使わないでください。
 
 ```ts nocheck
 import { mock } from 'bun:test';

@@ -63,7 +63,7 @@ export async function prepareCapture(o: CaptureOptions = {}): Promise<Capture> {
   await document.fonts.ready;
   const root = mustFind('#storybook-root');
   await Promise.all(
-    [...root.querySelectorAll('img')].map(async (img) => {
+    [...document.images].map(async (img) => {
       try {
         await img.decode();
       } catch {
@@ -105,24 +105,50 @@ function ignoredAreas(selectors: string[], area: CaptureArea): CaptureArea[] {
 /** Room left around the content, like the padding of the `padded` / `centered` layouts. */
 const MARGIN = 16;
 
+/** Soroe's own elements in <body>: a docs page, the error display, highlights. */
+const OWN = new Set(['docs-root', 'error-display', 'storybook-highlights-root']);
+
+/** What the story put next to its root: dialogs, menus and toasts rendered into <body> (portals). */
+const besideRoot = (root: Element): Element[] =>
+  [...document.body.children].filter((el) => el !== root && !OWN.has(el.id));
+
+/** Boxes of `el` and what is in it. Text only for screen readers (cut to 1px) takes no room. */
+function boxesIn(el: Element): DOMRect[] {
+  const box = el.getBoundingClientRect();
+  if (box.width === 1 && box.height === 1) return [];
+  return [box, ...[...el.children].flatMap((child) => boxesIn(child))];
+}
+
+/** Whether a box can be seen by scrolling: not one moved out over the left or top edge. */
+const reachable = (r: DOMRect): boolean =>
+  r.width > 0 &&
+  r.height > 0 &&
+  r.right + globalThis.scrollX > 0 &&
+  r.bottom + globalThis.scrollY > 0;
+
 /**
- * The story's own pixels: everything rendered inside the root plus a margin, so a centred button
- * is not a dot in a 1024×768 frame. `fullscreen` stories are captured whole.
+ * The story's own pixels: everything it rendered plus a margin, so a centred button is not a dot in
+ * a 1024×768 frame. `fullscreen` stories are captured whole.
  */
 function captureArea(root: HTMLElement): CaptureArea {
   const outer = root.getBoundingClientRect();
+  const beside = besideRoot(root).flatMap((el) => boxesIn(el));
   let box = { left: outer.left, top: outer.top, right: outer.right, bottom: outer.bottom };
-  if (document.body.dataset['layout'] !== 'fullscreen') {
-    const rects = [...root.querySelectorAll('*')]
-      .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.width > 0 && r.height > 0);
+  if (document.body.dataset['layout'] === 'fullscreen') {
+    const { clientWidth, clientHeight } = document.documentElement;
+    beside.push(new DOMRect(-globalThis.scrollX, -globalThis.scrollY, clientWidth, clientHeight));
+    box = around([outer, ...beside.filter((r) => reachable(r))]);
+  } else {
+    const rects = [
+      ...[...root.querySelectorAll('*')].map((el) => el.getBoundingClientRect()),
+      ...beside,
+    ].filter((r) => reachable(r));
     if (rects.length > 0) {
-      const right = Math.max(...rects.map((r) => r.right));
-      const bottom = Math.max(...rects.map((r) => r.bottom));
+      const { left, top, right, bottom } = around(rects);
+      // Content may be outside the root (popovers, menus): keep all of it, only the margin is clamped.
       box = {
-        left: Math.max(outer.left, Math.min(...rects.map((r) => r.left)) - MARGIN),
-        top: Math.max(outer.top, Math.min(...rects.map((r) => r.top)) - MARGIN),
-        // Content may overflow the root (popovers, menus): keep all of it, only the margin is clamped.
+        left: Math.min(left, Math.max(outer.left, left - MARGIN)),
+        top: Math.min(top, Math.max(outer.top, top - MARGIN)),
         right: Math.max(right, Math.min(right + MARGIN, outer.right)),
         bottom: Math.max(bottom, Math.min(bottom + MARGIN, outer.bottom)),
       };
@@ -137,6 +163,13 @@ function captureArea(root: HTMLElement): CaptureArea {
     height: Math.max(1, Math.ceil(box.bottom + globalThis.scrollY) - top),
   };
 }
+
+const around = (rects: DOMRect[]) => ({
+  left: Math.min(...rects.map((r) => r.left)),
+  top: Math.min(...rects.map((r) => r.top)),
+  right: Math.max(...rects.map((r) => r.right)),
+  bottom: Math.max(...rects.map((r) => r.bottom)),
+});
 
 export function endCapture(): void {
   document.querySelector(`#${STYLE_ID}`)?.remove();

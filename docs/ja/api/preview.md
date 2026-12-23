@@ -51,7 +51,7 @@ declare module '*.css';
 | `tags`                    | すべてのストーリーの[タグ](../writing-stories/tags.md)                                                              |
 | `render`                  | 既定の render 関数                                                                                                  |
 
-同じアノテーションはデフォルトのオブジェクトの代わりに名前付きエクスポートでも書けます。ファクトリー形式では、
+同じアノテーションは、デフォルトエクスポートのオブジェクトの代わりに、名前付きエクスポートでも書けます。ファクトリー形式では、
 `definePreview({ … })` をエクスポートします（[CSF Factories](../writing-stories/csf-factories.md)）。
 
 このファイルの `sb.mock(import('…'))` は[モジュールのモック](../writing-stories/mocking-data-and-modules/mocking-modules.md)を

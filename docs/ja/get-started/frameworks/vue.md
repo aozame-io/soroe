@@ -1,7 +1,7 @@
 # Vue
 
-Vue 3 の単一ファイルコンポーネントは Bun のバンドラープラグインがコンパイルします。プロジェクトのルートの `bunfig.toml` に
-追加してください。開発サーバーも `soroe build` もそこから読みます。
+Vue 3 の単一ファイルコンポーネントは Bun のバンドラープラグインがコンパイルします。プラグインをプロジェクトのルートの `bunfig.toml` に
+追加してください。開発サーバーも `soroe build` もこのファイルから読みます。
 
 ```toml file=bunfig.toml
 [serve.static]
@@ -25,7 +25,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
 
 `<script setup>`、`<script lang="ts">`、Options API、`<style scoped>` が使えます。`defineProps<Props>()` には、ほかの
 ファイルからインポートした型を使えます。`@vitejs/plugin-vue` と同じく、プロジェクトに `typescript` があれば、パッケージの型の
-`extends` も含みます。 `<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)は、コンパイラーを入れれば使えます。
+`extends` も含みます。`<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)はコンパイラーを入れれば使えます。
 
 ```vue file=src/components/AppButton.vue
 <script setup lang="ts">
@@ -50,7 +50,7 @@ defineEmits<{ click: [event: MouseEvent] }>();
 </style>
 ```
 
-TypeScript には `.vue` のインポートが何かを教える必要があります。プロジェクトで 1 回だけ宣言してください。
+TypeScript 向けに、`.vue` のインポートの型を宣言する必要があります。宣言はプロジェクトに 1 つあれば足ります。
 
 ```ts file=src/env.d.ts
 declare module '*.vue' {
@@ -63,8 +63,8 @@ declare module '*.vue' {
 
 ## ストーリーを書く {#writing-stories}
 
-ストーリーは、args を props として `component` を描画します。`default` という名前の arg は、デフォルトスロットに入ります。
-`vue` はテンプレートコンパイラーを含むフルビルドに解決されるので、`render` 関数は、`h()` で作った VNode のほか、`template` を
+ストーリーは args を props として `component` を描画します。`default` という名前の arg はデフォルトスロットに入ります。
+`vue` はテンプレートコンパイラーを含むフルビルドに解決されるので、`render` 関数は `h()` で作った VNode のほか、`template` を
 持つコンポーネントのオブジェクトも返せます。
 
 ```ts file=src/components/AppButton.stories.ts
@@ -108,6 +108,6 @@ export const WithTemplate: Story = {
 };
 ```
 
-デコレーターは、上の例のように、`<story />` のプレースホルダーを持つコンポーネントを返せます。
+デコレーターは上の例のように、`<story />` のプレースホルダーを持つコンポーネントを返せます。
 
 <!-- translated from: 4abbf8aeaaf3 -->

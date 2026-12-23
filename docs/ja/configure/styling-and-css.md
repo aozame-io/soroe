@@ -4,7 +4,7 @@
 
 ## CSS をインポートする {#importing-css}
 
-グローバルなスタイルシートはプレビューファイルでインポートします。コンポーネントのファイルから自分の CSS をインポートしても
+グローバルなスタイルシートはプレビューファイルでインポートします。コンポーネントのファイルからそのコンポーネントの CSS をインポートしても
 構いません。Bun がバンドルし、静的ビルドでは CSS をストーリーファイルごとに分けて、一緒に読み込みます。
 
 ```tsx file=.soroe/preview.tsx
@@ -48,7 +48,7 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 bun add -d less          # or stylus
 ```
 
-Less の `@import` は、パッケージと `tsconfig.json` のエイリアスも含めて、Sass と同じように解決します。Stylus が解決するのは
+Less の `@import` はパッケージと `tsconfig.json` のエイリアスも含めて、Sass と同じように解決します。Stylus が解決するのは
 相対パスと `node_modules` のファイルで、エイリアスは解決しません。また Stylus では、ほかのファイルからインポートされた
 ファイルの `url()` は、Vite と同じく、インポートした側のファイルからの相対パスになります。
 
@@ -56,7 +56,7 @@ Less の `@import` は、パッケージと `tsconfig.json` のエイリアス�
 
 _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 
-`.vue` と `.svelte` のファイルの `<style lang="scss">` も、同じコンパイラーでコンパイルします。`lang` には `scss`、`sass`、
+`.vue` と `.svelte` のファイルの `<style lang="scss">` も同じコンパイラーでコンパイルします。`lang` には `scss`、`sass`、
 `less`、`styl`、`stylus`、`postcss` を指定できます。プロジェクトの [PostCSS の設定](#postcss)は、`lang` の有無にかかわらず、
 これらのスタイルにも適用します。
 
@@ -75,7 +75,7 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 ```
 
 `vite.config` の設定（`css.preprocessorOptions`）と、`svelte.config.js` の `preprocess` オプションは読みません。
-`additionalData` に頼っているファイルでは、必要なものを `@use` か `@import` で読み込んでください。
+`additionalData` を前提にしているファイルでは、必要なものを `@use` か `@import` で読み込んでください。
 
 ## PostCSS {#postcss}
 
@@ -92,13 +92,13 @@ export default {
 };
 ```
 
-`plugins` には、オブジェクト、プラグインのリスト、または Next.js と同じ、名前と `[name, options]` の組のリストを書けます。
-`@import` は、プラグインを実行する前に展開します。設定があるとすべての CSS ファイルが PostCSS を通り、Bun だけのときより
-遅くなるので、必要なければ置かないでください（ネストと `@import` は Bun が処理します）。
+`plugins` には、オブジェクトか、プラグインのリストか、Next.js と同じ形のリスト（名前か `[name, options]` の組を並べたもの）を書けます。
+`@import` は、プラグインを実行する前に展開します。設定があるとすべての CSS ファイルを PostCSS で処理するため、Bun だけのときより
+遅くなります。必要なければ設定ファイルを置かないでください（ネストと `@import` は Bun が処理します）。
 
 ## Tailwind CSS {#tailwind-css}
 
-Tailwind CSS は、すでにある設定のまま PostCSS で動きます（v4 は `@tailwindcss/postcss`、v3 は `tailwindcss`）。設定が無ければ、
+Tailwind CSS はすでにある設定のまま PostCSS で動きます（v4 は `@tailwindcss/postcss`、v3 は `tailwindcss`）。設定が無ければ、
 v4 の公式の Bun プラグインの方が速く動きます。
 
 ```sh
@@ -135,17 +135,17 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
 
-- コンポーネントで使ったクラスは、開発サーバーでもビルドでも、書いたそばから生成されます。
-- `dark:` を OS の設定ではなく属性やクラスで切り替えるには、`@custom-variant` を宣言し（例:
-  `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));`）、[themes アドオン](../essentials/themes.md)で
+- コンポーネントで使ったクラスは、開発サーバーでもビルドでも自動で生成されます。
+- `dark:` を OS の設定ではなく属性やクラスで切り替えるには、`@custom-variant` を宣言し
+  （`@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));` など）、[themes アドオン](../essentials/themes.md)で
   切り替えます。
-- `bun-plugin-tailwind` 0.1.2 は自前の Tailwind コンパイラー（4.1）を内蔵していて、入れた `tailwindcss` のバージョンではなく
-  そちらを使います。新しいユーティリティが効かないときは、おそらくこれが理由です。PostCSS プラグインは入れたバージョンを
+- `bun-plugin-tailwind` 0.1.2 は自前の Tailwind コンパイラー（4.1）を内蔵していて、プロジェクトに入れた `tailwindcss` のバージョンではなく
+  内蔵のほうを使います。新しいユーティリティを書いてもスタイルが変わらないときは、おそらくこれが理由です。PostCSS プラグインは、プロジェクトに入れたバージョンを
   使います。
 
 ## ほかのプリプロセッサー {#other-preprocessors}
 
-ほかの言語を扱う Bun プラグインがあれば、`[serve.static] plugins` に追加できます。
+ほかの言語を使うには、その言語を扱う Bun プラグインを `[serve.static] plugins` に追加します。
 
 ## フォントと `<head>` の内容 {#fonts-and-head-content}
 

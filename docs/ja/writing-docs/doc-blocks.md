@@ -1,7 +1,7 @@
 # Doc blocks
 
-Doc blocks はドキュメントページを組み立てるコンポーネントです。Autodocs のページもこれで組み立てられ、MDX のページは
-`@soroe/soroe/blocks` からインポートします。`of` を取るブロックには、ストーリーのモジュール（`of={ButtonStories}`）か
+Doc blocks はドキュメントページを組み立てるコンポーネントです。Autodocs のページもこれで組み立てています。MDX のページでは
+`@soroe/soroe/blocks` からインポートして使います。`of` を受け取るブロックには、ストーリーのモジュール（`of={ButtonStories}`）か
 1 つのストーリー（`of={ButtonStories.Primary}`）を渡せます。`of` が無ければ、`<Meta of={…} />` で紐づけたストーリーを
 使います。MDX のページには [MDX アドオン](./mdx.md)が必要です。
 
@@ -27,7 +27,7 @@ export default defineConfig({
 | `<Controls>`    | コントロール付きの args の表。値を変えると、ページの中のどこにあってもそのストーリーを描画し直す。`include`、`exclude`、`sort` の既定は `parameters.docs.controls`        |
 | `<Source>`      | ストーリーか、渡した `code` の、色分けしたソース。`language` を指定でき、コピーのボタンが付く                                                                             |
 | `<Heading>`     | 文字列から作った id を持つ `<h2>`（`disableAnchor` で id を省く）。`<Subheading>` は `<h3>`                                                                               |
-| `<Anchor>`      | ストーリーへのリンク（`#anchor--<story id>`）のスクロール先になる要素に入れた子                                                                                           |
+| `<Anchor>`      | 子を、ストーリーへのリンク（`#anchor--<story id>`）のスクロール先になる要素で囲む                                                                                         |
 | `<Markdown>`    | Markdown の文字列（GitHub の書き方）。文字列としてインポートした README など                                                                                              |
 | `<Unstyled>`    | ドキュメントページの書式を適用しない子。`<Wrapper>` は子をサンセリフ体にする                                                                                              |
 
@@ -142,7 +142,7 @@ import {
 
 ## 目次 {#table-of-contents}
 
-`parameters.docs.toc` は、生成したページでも MDX のページでも、ドキュメントページの横に目次を置きます。`true` か、次の
+`parameters.docs.toc` は、ドキュメントページの横に目次を置きます（生成したページでも MDX のページでも使えます）。`true` か、次の
 オブジェクトを設定します。
 
 | キー               | 働き                                                             |
@@ -151,7 +151,7 @@ import {
 | `ignoreSelector`   | 除く見出し（既定 `.docs-story *, .skip-toc`）                    |
 | `contentsSelector` | 見出しを探す場所（既定はページ全体）                             |
 | `title`            | 一覧の上のタイトル（無ければ、スクリーンリーダー向けにだけ付く） |
-| `disable`          | 空の列を残してレイアウトを保ち、何も並べない                     |
+| `disable`          | 目次には何も並べず、空の列だけを残してレイアウトを保つ           |
 
 ```ts file=.soroe/preview.ts
 import type { Preview } from '@soroe/soroe';
@@ -189,7 +189,7 @@ export const Overview = () => {
 };
 ```
 
-そうすると、ページの React コンポーネント（MDX の中や `parameters.docs.page`）は React で描画され、次の parameters が
+こうすると、ページの React コンポーネント（MDX の中や `parameters.docs.page`）は React で描画され、次の parameters が
 Storybook と同じように働きます。
 
 | parameter         | 働き                                                                                                 |
@@ -198,13 +198,13 @@ Storybook と同じように働きます。
 | `docs.container`  | ページを囲む React コンポーネント。`context`（`channel`、`projectAnnotations`）を受け取る            |
 | `docs.components` | MDX の要素（`h1`、`code`、`a` など）のコンポーネント                                                 |
 
-`useOf` は、`'meta'`、`'story'`、`'component'`、ストーリーファイル、その中のストーリーに対して、
+`useOf` は `'meta'`、`'story'`、`'component'`、ストーリーファイル、その中のストーリーに対して、
 `{ type: 'meta', csfFile, preparedMeta }`、`{ type: 'story', story }`、`{ type: 'component', component }` のどれかを返します。
 `HeaderMdx`、`HeadersMdx`、`AnchorMdx`、`CodeOrSourceMdx`、`DocsContainer` も同じ場所からインポートできます。
 
 ## まだ対応していないこと {#not-yet-supported}
 
-`TableOfContents` コンポーネント自体はありません（`parameters.docs.toc` を使ってください）。`unsafeTocbotOptions` は無視します。互換プラグインが無い場合、`useOf` は MDX のページで
+`TableOfContents` コンポーネント自体はありません（`parameters.docs.toc` を使ってください）。`unsafeTocbotOptions` は無視します。互換プラグインが無くても、`useOf` は MDX のページで
 動きますが、React コンポーネントはプロジェクトのレンダラーがマウントします。
 
 <!-- translated from: 6e8385b65af0 -->
