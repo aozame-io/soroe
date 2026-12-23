@@ -29,6 +29,7 @@ type Options = {
   tls: TLSOptions | undefined;
   browser: string | undefined;
   maxWorkers: number | undefined;
+  changed: true | string | undefined;
   screenshots: ScreenshotOptions | undefined;
   coverageDir: string | undefined;
   host: string | undefined;
@@ -149,6 +150,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       filter: o.positionals[1],
       browser: o.browser,
       maxWorkers: o.maxWorkers,
+      changed: o.changed,
       screenshots: o.screenshots,
       coverageDir: o.coverageDir,
       ...o.overrides,
@@ -181,7 +183,7 @@ async function main(args: string[]): Promise<void> {
     return;
   }
   const { values, positionals } = parseArgs({
-    args: optionalValue(args, '--stats-json'),
+    args: optionalValue(optionalValue(args, '--stats-json'), '--changed'),
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
@@ -192,6 +194,7 @@ async function main(args: string[]): Promise<void> {
       renderer: { type: 'string' },
       browser: { type: 'string' },
       maxWorkers: { type: 'string' },
+      changed: { type: 'string' },
       visual: { type: 'boolean', default: false },
       update: { type: 'boolean', short: 'u', default: false },
       snapshots: { type: 'string' },
@@ -246,6 +249,7 @@ async function main(args: string[]): Promise<void> {
     positionals,
     browser: values.browser,
     maxWorkers: values.maxWorkers === undefined ? undefined : Number(values.maxWorkers),
+    changed: values.changed === '' ? true : values.changed,
     screenshots: screenshotOptions(values),
     coverageDir: values.coverage
       ? resolve(

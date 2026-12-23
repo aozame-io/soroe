@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 
 import type { StoryResult } from '../client/preview/recorder';
 import { isRecord } from '../guards';
-import { openView } from '../runner';
+import { openView } from '../runnerPage';
 import { serveDir, serverUrl } from '../serveStatic';
 import { buildStatic } from '../static';
 import { withTimeout } from '../timeout';

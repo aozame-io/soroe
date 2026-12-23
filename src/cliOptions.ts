@@ -62,6 +62,8 @@ ${log.bold('Options')}
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
   --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1,
                      at least 2 with 2 CPUs)
+  --changed [ref]    test: only stories that uncommitted changes concern; with a git ref (e.g.
+                     origin/main) also what the branch committed since it forked from it
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
