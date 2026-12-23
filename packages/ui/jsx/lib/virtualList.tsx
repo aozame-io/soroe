@@ -2,11 +2,13 @@
 /** @jsxImportSource #jsx */
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
+import { MoreRow } from './loadMore';
+import { isBusy, type MoreProps } from './moreParts';
 import { visibleRange } from './visibleRange';
 
 import s from './virtualList.module.css';
 
-export type VirtualListProps<T extends { id: string }> = {
+export type VirtualListProps<T extends { id: string }> = MoreProps & {
   /** What is in it, for screen readers. */
   label: string;
   items: readonly T[];
@@ -23,6 +25,8 @@ export type VirtualListProps<T extends { id: string }> = {
  */
 export function VirtualList<T extends { id: string }>(props: VirtualListProps<T>) {
   const { label, items, itemHeight, height, children } = props;
+  const { onLoadMore, more, loading, error, onRetry, noMore } = props;
+  const parts: MoreProps = { onLoadMore, more, loading, error, onRetry, noMore };
   const scrollRef = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(0);
   /** The item with the focus stays on the page out of sight, so that the focus is not lost. */
@@ -48,6 +52,7 @@ export function VirtualList<T extends { id: string }>(props: VirtualListProps<T>
       className={s['scroll']}
       role="region"
       aria-label={label}
+      aria-busy={isBusy(parts) ? 'true' : undefined}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- キーボードでも送れるように
       tabIndex={0}
       style={{ height: `${String(height)}px` }}
@@ -77,6 +82,7 @@ export function VirtualList<T extends { id: string }>(props: VirtualListProps<T>
           ) : null,
         )}
       </div>
+      <MoreRow {...parts} count={items.length} />
     </div>
   );
 }

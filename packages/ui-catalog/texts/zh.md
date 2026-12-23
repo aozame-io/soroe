@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
+
+## components-list
+
+把同一类项目从上到下排列。有 `onLoadMore` 时，项目分批到达。
+
+- 在末尾自动加载，或用按钮加载（`more="button"`）：后面有页脚时请用按钮
+- `loading` 和 `error` 时，已有的项目会保留，提示显示在末尾
+- 没有更多时请省略 `onLoadMore`。用 `noMore` 说明
+- 屏幕阅读器会读出正在加载，以及到达了多少个
+
+## components-list--infinite-scroll
+
+末尾进入视野时，下一批就会到达。
+
+## components-list--load-more-button
+
+按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-virtuallist--infinite-scroll
+
+列表末尾进入视野时，更多的行就会到达。
+
 ## icons
 
 `@soroe/icons` 的全部图标。用英文单词搜索，点击即可复制它的 import 语句。
@@ -253,11 +278,20 @@
 
 ## components-datatable
 
-可以排序、可以选择行的表格。只是查看的话用 `Table`。
+可以排序、筛选和选择行的表格。只是查看的话用 `Table`。
 
-- 排序由你的应用或服务器完成。请传入已经排好顺序的 `rows`
+- 给列加上 `value`，表格就会按它排序和筛选。`filter` 会在列头放上筛选
+- 没有 `value` 时，由你的应用或服务器完成：监听 `onSort` 和 `onFilter`，并按要显示的样子传入 `rows`
 - 第一列是行的名称。数字列用 `end` 对齐到末尾
 - 分页时，在其他页面选中的内容会保持选中
+
+## components-datatable--filtered
+
+列的筛选从列头的按钮打开。表格下方显示剩下的行数。
+
+## components-datatable--sorted-by-you
+
+像服务器那样，由应用来排序：列没有 `value`。
 
 ## components-datepicker
 

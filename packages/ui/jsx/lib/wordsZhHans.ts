@@ -65,4 +65,12 @@ export const zhHans: Words = {
   enlarge: '放大',
   picture: '图片',
   retry: '重试',
+  filterBy: (column) => `按${column}筛选`,
+  filteredBy: (column) => `已按${column}筛选`,
+  clearFilters: '清除筛选',
+  minimum: '最小值',
+  maximum: '最大值',
+  sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
+  loading: '正在加载',
+  loadMore: '加载更多',
 };

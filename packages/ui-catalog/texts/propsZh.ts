@@ -245,11 +245,35 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '各输入部分的名称。省略时使用浏览器在该语言中的说法。',
   "The names of the two fields: `['From', 'To']`.": "两个输入框的名称：`['From', 'To']`。",
   'The first one names the row.': '第一列是行的名称。',
-  'Already in their order: sorting is up to you, or to your server.':
-    '已经排好的行：排序由你或你的服务器完成。',
+  'The table sorts and filters them by the `value` of a column. For a column without one they are shown as given: sorting and filtering it is up to you, or to your server.':
+    '表格按列的 `value` 对它们排序和筛选。没有 `value` 的列按给出的样子显示：排序和筛选由你的应用或服务器完成。',
+  'Left out, the table keeps the order the user asks for. `null`: none, and you keep it.':
+    '省略时，表格会记住用户要求的顺序。`null`：没有顺序，并由你来保存。',
+  'The order at first, while the table keeps it.': '由表格保存顺序时的初始顺序。',
+  'Left out, the table keeps what the user filters by.': '省略时，表格会记住用户的筛选。',
+  'The filters at first, while the table keeps them.': '由表格保存筛选时的初始筛选。',
+  'The language whose order the text is sorted in: `ja`. Left out, it is that of the provider.':
+    '文本排序所用的语言：`ja`。省略时用 provider 的语言。',
+  'What the column is sorted and filtered by: a text, a number, or a day as `2026-12-22`. With it the table sorts and filters the rows itself. Leave it out when your server does it.':
+    '该列排序和筛选所依据的值：文本、数字，或形如 `2026-12-22` 的日期。有了它，表格会自己对行排序和筛选。由服务器完成时请省略。',
+  "Puts a filter in its head: for text, for a range of numbers or of days, or a few to tick. `'select'` offers the values that the rows have; `[{ id, title }]` names them yourself.":
+    "在列头放一个筛选：文本、数字范围、日期范围，或几个可勾选的选项。`'select'` 列出行中已有的值；`[{ id, title }]` 由你自己命名。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
   'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',
+  'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
+    '还有更多时传入：末尾进入视野或按下按钮时会被调用。请把到达的项目加到已有的项目后面。没有更多时请省略。',
+  'How more is asked for: by itself at the end (`scroll`), or with a button. Take `button` when something follows that has to stay in reach, such as the footer of the page.':
+    '如何请求更多：在末尾自动请求（`scroll`），或用按钮。后面有必须够得着的内容（例如页脚）时请用 `button`。',
+  'Items are on their way: `true`, or the words to say it with. The ones that are there stay.':
+    '项目正在加载：`true`，或用来说明的文字。已有的项目会保留。',
+  'Why the items did not come, for the user. The ones that are there stay.':
+    '项目没有加载成功的原因，写给用户看。已有的项目会保留。',
+  'With `error`: shows a button to try again.': '有 `error` 时，显示重试按钮。',
+  'Shown at the end once there is no more: `No more orders`.':
+    '没有更多时在末尾显示的内容：`No more orders`。',
+  'Draws an item: a line of text, or a row of your own.': '绘制一个项目：一行文字，或你自己的行。',
+  'Shown when there are no items: an `Empty`.': '没有项目时显示的内容：一个 `Empty`。',
   'Its title becomes a button that sorts by it.': '它的标题会成为按该列排序的按钮。',
   'For numbers: at the end, so that the digits stand under each other.':
     '用于数字：靠末端对齐，让各位数字上下对齐。',

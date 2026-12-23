@@ -142,4 +142,8 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Own Fallback': '代わりに出すもの',
   'Own Shape': '元の形',
   Zoom: '拡大',
+  Filtered: '絞り込み',
+  'Infinite Scroll': '無限スクロール',
+  'Load More Button': '「もっと見る」ボタン',
+  'Sorted By You': '自分で並べ替える',
 };

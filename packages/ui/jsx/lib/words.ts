@@ -89,6 +89,18 @@ export type Words = ChatWords & {
   picture: string;
   /** The button that loads again what could not be loaded. */
   retry: string;
+  /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
+  filterBy: (column: string) => string;
+  filteredBy: (column: string) => string;
+  clearFilters: string;
+  /** The two ends of a range of numbers. */
+  minimum: string;
+  maximum: string;
+  /** What is said after the rows were sorted: `Name, ascending`. */
+  sortedBy: (column: string, direction: 'ascending' | 'descending') => string;
+  /** Lists and tables that load part by part */
+  loading: string;
+  loadMore: string;
 };
 
 export const en: Words = {
@@ -157,6 +169,14 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  filterBy: (column) => `Filter by ${column}`,
+  filteredBy: (column) => `Filtered by ${column}`,
+  clearFilters: 'Clear filters',
+  minimum: 'Minimum',
+  maximum: 'Maximum',
+  sortedBy: (column, direction) => `${column}, ${direction}`,
+  loading: 'Loading',
+  loadMore: 'Load more',
 };
 
 export { ja } from './wordsJa';
