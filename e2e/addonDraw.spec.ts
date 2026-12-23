@@ -204,6 +204,8 @@ test.describe('addon-draw', () => {
     await expect
       .poll(() => catalog.previewBody().evaluate(() => globalThis.scrollY))
       .toBeGreaterThan(50);
-    expect(Math.abs((await above()) - before)).toBeLessThan(2);
+    // The two boxes are read one after the other, and the page may still be moving between them
+    // (WebKit: seen once as exactly 2px). The promise is about where the drawing is once it rests.
+    await expect.poll(async () => Math.abs((await above()) - before)).toBeLessThan(2);
   });
 });

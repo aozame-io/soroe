@@ -141,9 +141,22 @@ const filesIn = (glob: string): string[] =>
     (f) => !f.includes('node_modules/'),
   );
 
-/** `exports` of a package here as `imports` entries: `./preview` → `@soroe/addon-a11y/preview`. */
-const exportsOf = (name: string, dir: string, paths: Record<string, string>): [string, string][] =>
-  Object.entries(paths).map(([sub, path]) => [`${name}${sub.slice(1)}`, join(dir, path)]);
+/** One entry of `exports`: a path, or one path per condition (`{ bun, default }`). */
+type Exported = string | Record<string, string>;
+
+/**
+ * `exports` of a package here as `imports` entries: `./preview` → `@soroe/addon-a11y/preview`. Of an
+ * entry with conditions, the file that Bun loads (the tests run in Bun).
+ */
+const exportsOf = (
+  name: string,
+  dir: string,
+  paths: Record<string, Exported>,
+): [string, string][] =>
+  Object.entries(paths).flatMap(([sub, to]): [string, string][] => {
+    const path = typeof to === 'string' ? to : (to['bun'] ?? to['default']);
+    return path === undefined ? [] : [[`${name}${sub.slice(1)}`, join(dir, path)]];
+  });
 
 const IMPORTS = [
   ...Object.entries(packageJson.imports),

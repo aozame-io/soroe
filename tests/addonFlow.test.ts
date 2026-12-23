@@ -163,4 +163,63 @@ describe('layoutFlow', () => {
     const dy = Math.abs(Number(end?.['y']) - (d.y + d.height / 2)) / (d.height / 2);
     expect(dx + dy).toBeCloseTo(1, 1);
   });
+  /** How far from the middle of the diamond, where 1 is its edge: the ends of the line of a move. */
+  const onDiamond = (move: string, end: 'first' | 'last'): number => {
+    const numbers = [...(lines.get(move)?.path ?? '').matchAll(/-?[\d.]+/gu)].map(Number);
+    const [x = 0, y = 0] = end === 'first' ? numbers : numbers.slice(-2);
+    const d = box('if');
+    return (
+      Math.abs(x - (d.x + d.width / 2)) / (d.width / 2) +
+      Math.abs(y - (d.y + d.height / 2)) / (d.height / 2)
+    );
+  };
+
+  test('lines leave and reach a diamond on its edge, also at a slant', () => {
+    // 'b' and 'c' are one above the other, so a line to each cannot leave at the right corner
+    expect(box('b').y).not.toBe(box('c').y);
+    for (const move of ['if-b', 'if-c']) expect(onDiamond(move, 'first')).toBeCloseTo(1, 2);
+    for (const move of ['a-if', 'b-if']) expect(onDiamond(move, 'last')).toBeCloseTo(1, 2);
+    // The other end is on a screen, which is no diamond
+    expect(onDiamond('if-b', 'last')).toBeGreaterThan(1.5);
+  });
+
+  /** The room between two screens with a move of this name between them. */
+  const roomFor = (label: string): number => {
+    const drawn = layoutFlow(
+      readFlow({ epic: 'A', nodes: [node('a'), node('b')], edges: [edge('a', 'b', { label })] }),
+    );
+    const [from, to] = [drawn.boxes.get('a'), drawn.boxes.get('b')];
+    return (to?.x ?? 0) - ((from?.x ?? 0) + (from?.width ?? 0));
+  };
+
+  test('a move with a name gets room for it between the screens, more for wide letters', () => {
+    const none = roomFor('');
+    expect(none).toBeGreaterThan(0);
+    // The name is drawn at 13px: at least half of that for a Latin letter, all of it for a Japanese one
+    expect(roomFor('Next')).toBeGreaterThanOrEqual(none + 4 * 6.5);
+    const perLatin = (roomFor('Next step') - roomFor('Next')) / 5;
+    expect(perLatin).toBeGreaterThanOrEqual(6.5);
+    expect(perLatin).toBeLessThan(13);
+    expect(roomFor('もう一度') - roomFor('もう')).toBeCloseTo(2 * 13, 5);
+    expect(roomFor('もう一度')).toBeGreaterThan(roomFor('Next'));
+  });
+
+  test('the name of a move is on its line, between the two screens', () => {
+    const drawn = layoutFlow(
+      readFlow({
+        epic: 'A',
+        nodes: [node('a'), node('b')],
+        edges: [edge('a', 'b', { label: 'Next' })],
+      }),
+    );
+    const [from, to] = [drawn.boxes.get('a'), drawn.boxes.get('b')];
+    const label = drawn.lines.get('a-b')?.label ?? { x: 0, y: 0 };
+    expect(label.x).toBeGreaterThan((from?.x ?? 0) + (from?.width ?? 0));
+    expect(label.x).toBeLessThan(to?.x ?? 0);
+    // Two screens of one size are side by side, and the line between their middles is level
+    expect(label.y).toBeCloseTo((from?.y ?? 0) + (from?.height ?? 0) / 2, 1);
+    expect(drawn.lines.get('a-b')?.path).toMatch(
+      new RegExp(`^M[\\d.]+ ${label.y.toFixed(1)}.*L[\\d.]+ ${label.y.toFixed(1)}$`, 'u'),
+    );
+  });
 });
