@@ -236,6 +236,13 @@ tests and snapshots see their output. Storybook needs `features.experimentalRSC`
 always on. Mock their data with the `.mock` modules above, [module mocks](../../writing-stories/mocking-data-and-modules/mocking-modules.md)
 or [MSW](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md).
 
+## MDX in components
+
+A `.mdx` file that a component imports (a project with `@next/mdx`) becomes a React component. It is
+compiled by the project's own `@mdx-js/mdx`, which `@mdx-js/loader` brings, and takes its elements
+from your `mdx-components` file, as in Next.js. The remark and rehype plugins given to `createMDX()`
+are not applied. On the dev server, saving such a file reloads the story.
+
 ## Limitations
 
 - Server Actions are not mocked; pass a function as the `action` arg instead.

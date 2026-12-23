@@ -30,6 +30,7 @@ import {
   stylesheetUrl,
 } from './googleFonts';
 import { imageSize } from './imageSize';
+import { setupMdxImports } from './mdxImports';
 import { sheetKey } from './mocks/font';
 import type { Settings } from './mocks/settings';
 import { nextConfig, nextSettings, type ImageFilter, type NextConfig } from './nextConfig';
@@ -169,6 +170,7 @@ const nextPlugin: BunPlugin = {
     const config = nextConfig(root);
     if (isRecord(config['sassOptions'])) setSassOptions(root, config['sassOptions']);
     setupStyledJsx(build, root);
+    setupMdxImports(build, root);
     const settingsFile = mock('settings');
     build.onLoad({ filter: /[\\/]nextjs[\\/]mocks[\\/]settings\.ts$/u }, ({ path }) =>
       path === settingsFile

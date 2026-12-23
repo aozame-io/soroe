@@ -7,7 +7,9 @@
  * whole story suspends instead, so the renderer reports it rendered only once the async components
  * have (tests and snapshots see their output). The cache is emptied before every story.
  */
-import { createElement, use, type ReactNode } from 'react';
+import { createElement, use, useEffect, useReducer, type ReactNode } from 'react';
+
+import { bridgeFastRefresh, latestComponent } from '../../story/refresh';
 
 export type AsyncComponent = (props: Record<string, unknown>) => Promise<ReactNode>;
 
@@ -41,16 +43,44 @@ function propsKey(props: Record<string, unknown>): string {
 const results = new Map<AsyncComponent, Map<string, Promise<ReactNode>>>();
 const wrappers = new WeakMap<AsyncComponent, (props: Record<string, unknown>) => ReactNode>();
 
+/**
+ * On the dev server a saved component file is swapped in by Fast Refresh, which draws again what
+ * React itself mounted. An async component is not among that: React has its wrapper. So the wrappers
+ * on screen are told of each update, and call the newest version of their component.
+ */
+const mounted = new Set<() => void>();
+const bridge = { on: false };
+function followRefresh(): void {
+  if (bridge.on) return;
+  bridge.on = bridgeFastRefresh(() => {
+    for (const again of mounted) again();
+  });
+}
+
+const newest = (component: AsyncComponent): AsyncComponent => {
+  const latest = latestComponent(component);
+  return isAsyncComponent(latest) ? latest : component;
+};
+
 /** The component that renders `component`'s result (the same wrapper for the same component). */
 function syncComponent(component: AsyncComponent): (props: Record<string, unknown>) => ReactNode {
   const wrapper = wrappers.get(component);
   if (wrapper !== undefined) return wrapper;
+  followRefresh();
   function ServerComponent(props: Record<string, unknown>): ReactNode {
-    const byProps = results.get(component) ?? new Map<string, Promise<ReactNode>>();
-    results.set(component, byProps);
+    const [, again] = useReducer((n: number) => n + 1, 0);
+    useEffect(() => {
+      mounted.add(again);
+      return () => {
+        mounted.delete(again);
+      };
+    }, []);
+    const current = newest(component);
+    const byProps = results.get(current) ?? new Map<string, Promise<ReactNode>>();
+    results.set(current, byProps);
     const key = propsKey(props);
     const known = byProps.get(key);
-    const result = known ?? component(props);
+    const result = known ?? current(props);
     // React reports the rejection as the story's error; this keeps it from also being "unhandled"
     // oxlint-disable-next-line promise/prefer-await-to-then -- 待たずに「処理済み」の印だけ付ける
     if (known === undefined) result.catch(() => undefined);
