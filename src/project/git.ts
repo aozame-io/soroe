@@ -3,12 +3,35 @@
  * unstaged, untracked), and with a ref, also what this branch committed since it forked from it.
  * Deleted files (and the old names of moved ones) are apart. Paths are relative to the repository root.
  */
+import { realpath } from 'node:fs/promises';
+import { isAbsolute, relative, sep } from 'node:path';
+
 export type ChangedFiles = {
   root: string;
   changed: Set<string>;
   new: Set<string>;
   deleted: Set<string>;
 };
+
+/**
+ * The repository root, spelled the way `cwd` is. git names it by its real path, and `cwd` may reach
+ * the same folder by another name: through a link, or on Windows by a short name (`RUNNER~1`) or
+ * another case. Callers compare the files under it with paths made from `cwd`, as text.
+ */
+export async function rootSpelledAs(cwd: string, top: string): Promise<string> {
+  const [realCwd, realTop] = await Promise.all(
+    [cwd, top].map((dir) => realpath(dir).catch(() => dir)),
+  );
+  const inside = relative(realTop ?? top, realCwd ?? cwd);
+  if (inside === '') return cwd;
+  if (inside.startsWith('..') || isAbsolute(inside)) return top;
+  const tail = sep + inside;
+  const same =
+    process.platform === 'win32'
+      ? cwd.toLowerCase().endsWith(tail.toLowerCase())
+      : cwd.endsWith(tail);
+  return same ? cwd.slice(0, -tail.length) : top;
+}
 
 /** Runs git without its optional locks, so that reading never writes to `.git` (which is watched). */
 export async function git(cwd: string, args: string[]): Promise<{ ok: boolean; out: string }> {
@@ -27,19 +50,20 @@ const files = (out: string): string[] => out.split('\0').filter(Boolean);
 export async function changedFiles(cwd: string, since?: string): Promise<ChangedFiles | string> {
   const top = await git(cwd, ['rev-parse', '--show-toplevel']);
   if (!top.ok) return 'Change detection needs git: this project is not in a git repository.';
-  const root = top.out.trim();
+  const gitRoot = top.out.trim();
+  const root = await rootSpelledAs(cwd, gitRoot);
   const list = async (args: string[]): Promise<string[]> => {
-    const { out } = await git(root, args);
+    const { out } = await git(gitRoot, args);
     return files(out);
   };
   const untracked = list(['ls-files', '--others', '--exclude-standard', '-z']);
   if (since !== undefined) {
     const known = since.startsWith('-')
       ? undefined
-      : await git(root, ['rev-parse', '--verify', '--quiet', `${since}^{commit}`]);
+      : await git(gitRoot, ['rev-parse', '--verify', '--quiet', `${since}^{commit}`]);
     if (known?.ok !== true)
       return `\`${since}\` is not a git ref (a branch, tag or commit) in this repository.`;
-    const base = await git(root, ['merge-base', since, 'HEAD']);
+    const base = await git(gitRoot, ['merge-base', since, 'HEAD']);
     if (!base.ok)
       return `\`${since}\` and HEAD have no common commit in this clone. In a shallow clone, fetch more history first: \`git fetch --unshallow\`.`;
     const fork = base.out.trim();

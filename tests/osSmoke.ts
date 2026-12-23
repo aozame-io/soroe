@@ -225,7 +225,8 @@ const steps: Record<string, () => Promise<void>> = {
       throw new Error('変えたコンポーネントのストーリーだけが選ばれていません');
   },
   report: async () => {
-    await soroe(dir, 'test', '--visual', '--coverage');
+    // --update: CI では、基準の無い画像は書かずに落とすのが既定
+    await soroe(dir, 'test', '--visual', '--update', '--coverage');
     const shots = await Array.fromAsync(
       new Bun.Glob('__visual__/**/example-tag--plain.png').scan({ cwd: dir }),
     );

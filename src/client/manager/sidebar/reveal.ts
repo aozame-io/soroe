@@ -18,7 +18,7 @@ export function revealSelected(sidebarBody: HTMLElement, firstPage: boolean): vo
     return;
   }
   const stop = new AbortController();
-  const { signal } = stop;
+  const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(SETTLE_MS)]);
   const resized = new ResizeObserver(reveal);
   signal.addEventListener('abort', () => {
     resized.disconnect();
@@ -35,7 +35,4 @@ export function revealSelected(sidebarBody: HTMLElement, firstPage: boolean): vo
       },
       { signal, passive: true },
     );
-  setTimeout(() => {
-    stop.abort();
-  }, SETTLE_MS);
 }

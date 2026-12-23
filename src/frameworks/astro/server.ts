@@ -37,6 +37,21 @@ const css = new Map<string, string[]>();
 const mtimes = new Map<string, number>();
 let registered = false;
 
+/**
+ * `@astrojs/compiler`. Astro itself no longer brings it (Astro 7 compiles with
+ * `@astrojs/compiler-rs`), so a project that only has `astro` gets told what to install.
+ */
+export async function astroCompiler<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    throw new Error(
+      'Stories of .astro files need the package @astrojs/compiler, which Astro does not install. Add it with "bun add -d @astrojs/compiler".',
+      { cause: error },
+    );
+  }
+}
+
 /** Compiles `.astro` files when the server imports them (once per process). */
 function register(): void {
   if (registered) return;
@@ -48,7 +63,7 @@ function register(): void {
         path: ownPath('#internal/frameworks/astro/mocks/assets'),
       }));
       build.onLoad({ filter: /\.astro$/u }, async ({ path }) => {
-        const { transform } = await import('@astrojs/compiler');
+        const { transform } = await astroCompiler(() => import('@astrojs/compiler'));
         const file = Bun.file(path);
         mtimes.set(path, file.lastModified);
         const result = await transform(await file.text(), {

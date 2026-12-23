@@ -73,10 +73,12 @@ export default defineConfig({ viteConfigPath: false });
 - **`node_modules` 中的包**不会交给插件处理，但别名和插件生成的模块除外。
 - **框架的插件**（React Router、TanStack Start、Remix、Astro）会被排除，因为它们会构建包含服务器在内的整个应用。React Router、TanStack、
   SvelteKit、Next.js、Nuxt 和 Astro 有[各自的支持](../get-started/frameworks/index.md)；Remix 没有。
+- **生成库的类型声明的插件**（`vite-plugin-dts`、`unplugin-dts`）会被排除。类型声明随 Vite 的打包产物一起写出，而 Soroe 不生成该产物；
+  若运行它们，每次构建都会对整个项目做类型检查。
 - **`bun test`** 不读取 Vite 配置；Vitest 和 `soroe test` 会读取。
 - `css.modules` 中除 `localsConvention` 以外的设置、WebAssembly 的 `?init`，以及用只有 Vite 知道的别名指定的
   [模块模拟](../writing-stories/mocking-data-and-modules/mocking-modules.md)。
 
 修改 Vite 配置后，请重新启动开发服务器。新增与 `import.meta.glob()` 匹配的文件后，保存写有该 glob 的文件即可显示。
 
-<!-- translated from: d86c691c6851 -->
+<!-- translated from: 9532ac5c6770 -->
