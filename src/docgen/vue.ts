@@ -8,6 +8,7 @@ import { destructuredDefaults } from './react';
  */
 import { matching, splitMembers, squash, stripComments } from './source';
 import { propsOfType, type DocgenInfo } from './types';
+import { exposedOf, modelsOf, slotsOf } from './vueMacros';
 
 /** The type argument of `name<…>(` in `src`, if there is one. */
 function typeArg(src: string, name: string): { type: string; end: number } | undefined {
@@ -68,11 +69,22 @@ function eventsOf(src: string): Record<string, { description: string }> {
   );
 }
 
-/** Docgen for a `<script setup>` block (its content and the .vue file's path). */
-export function vueDocgen(scriptSetup: string, path: string, name: string): DocgenInfo | undefined {
+/** `undefined` for an empty list, so that the docgen stays as small as before. */
+const some = <T>(list: Record<string, T>): Record<string, T> | undefined =>
+  Object.keys(list).length === 0 ? undefined : list;
+
+/** Docgen for a `<script setup>` block (its content, the .vue file's path, and its template). */
+export function vueDocgen(
+  scriptSetup: string,
+  path: string,
+  name: string,
+  template = '',
+): DocgenInfo | undefined {
   const props = typeArg(scriptSetup, 'defineProps');
+  const models = modelsOf(scriptSetup);
   const events = eventsOf(scriptSetup);
-  if (props === undefined && Object.keys(events).length === 0) return undefined;
+  const slots = some(slotsOf(scriptSetup, path, template));
+  const exposed = some(exposedOf(scriptSetup));
   const found = props === undefined ? {} : propsOfType(props.type, scriptSetup, path);
   if (props !== undefined) {
     for (const [k, value] of defaultsOf(scriptSetup, props.end)) {
@@ -80,5 +92,21 @@ export function vueDocgen(scriptSetup: string, path: string, name: string): Docg
       if (prop !== undefined) found[k] = { ...prop, defaultValue: { value } };
     }
   }
-  return { displayName: name, description: '', props: found, events };
+  // `defineModel` is a prop and the event that updates it
+  const modelEvents: typeof events = {};
+  for (const [k, model] of models) {
+    found[k] = model;
+    modelEvents[`update:${k}`] = { description: '' };
+  }
+  const all = { ...modelEvents, ...events };
+  const empty = props === undefined && models.size === 0 && Object.keys(events).length === 0;
+  if (empty && slots === undefined && exposed === undefined) return undefined;
+  return {
+    displayName: name,
+    description: '',
+    props: found,
+    events: all,
+    ...(slots === undefined ? {} : { slots }),
+    ...(exposed === undefined ? {} : { exposed }),
+  };
 }

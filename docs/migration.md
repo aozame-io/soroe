@@ -103,7 +103,9 @@ Features that are not available yet are listed at the end of each page, and all 
 Nothing in your stories has to change to stay compatible with Storybook, apart from the import paths.
 While migrating, you can keep both tools working on the same files: type-only imports
 (`import type { Meta } from '@storybook/react-vite'`) need nothing, and the compatibility plugin maps
-`storybook/test`, `storybook/preview-api` and the other Storybook modules to Soroe's:
+`storybook/test`, `storybook/preview-api` and the other Storybook modules to Soroe's. That includes
+what a preview file calls from a renderer package: `setup` of `@storybook/vue3` and
+`setCustomElementsManifest` of `@storybook/web-components` (and their `-vite` packages):
 
 ```toml file=bunfig.toml
 [serve.static]

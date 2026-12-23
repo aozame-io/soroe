@@ -190,6 +190,14 @@ describe('source snippets', () => {
       }),
     ).toBe('<AppButton variant="danger" disabled @click="() => {}">Delete</AppButton>');
     expect(vueSnippet({ __file: 'TodoList.vue' }, { limit: 3 })).toBe(`<TodoList :limit='3' />`);
+    // Text for a slot the docgen lists is written as a template
+    const Panel = { name: 'Panel', __docgenInfo: { slots: { footer: {}, side: {} } } };
+    expect(vueSnippet(Panel, { title: 'T', default: 'Body', footer: 'Foot', side: 3 })).toBe(
+      `<Panel title="T" :side='3'>\n  Body\n  <template #footer>Foot</template>\n</Panel>`,
+    );
+    expect(vueSnippet(Panel, { footer: 'Foot' })).toBe(
+      '<Panel>\n  <template #footer>Foot</template>\n</Panel>',
+    );
   });
 });
 

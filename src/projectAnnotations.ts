@@ -41,7 +41,8 @@ export function composeProjectAnnotations(list: readonly unknown[]): Preview {
     loaders: layers.flatMap((l) => l.a.loaders),
     beforeEach: layers.flatMap((l) => l.a.beforeEach),
     afterEach: layers.flatMap((l) => l.a.afterEach),
-    tags: [...new Set(layers.flatMap((l) => l.a.tags))],
+    // `!tag` of a later layer takes a tag away when the story is composed: the last mention stays
+    tags: layers.flatMap((l) => l.a.tags).filter((t, i, all) => all.lastIndexOf(t) === i),
     globalTypes: merge(layers.map((l) => globalTypesOf(l.raw))),
     initialGlobals: merge(layers.map((l) => initialGlobals(l.raw))),
     ...(render === undefined ? {} : { render }),

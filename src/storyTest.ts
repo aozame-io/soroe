@@ -101,7 +101,8 @@ const hasAny = (tags: string[], wanted: string[] | undefined): boolean =>
   wanted?.some((t) => tags.includes(t)) === true;
 
 export function testMode(tags: string[], filter: TagFilter = {}): 'run' | 'skip' | 'exclude' {
-  if (tags.includes('!test') || hasAny(tags, filter.exclude)) return 'exclude';
+  // Every story has `test` until `!test` removes it (and a later `test` puts it back)
+  if (!tags.includes('test') || hasAny(tags, filter.exclude)) return 'exclude';
   if (filter.include !== undefined && !hasAny(tags, filter.include)) return 'exclude';
   return hasAny(tags, filter.skip) ? 'skip' : 'run';
 }

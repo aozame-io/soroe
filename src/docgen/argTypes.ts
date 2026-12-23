@@ -125,7 +125,18 @@ function vueRuntimeProps(props: unknown): ArgTypes {
   );
 }
 
-/** Storybook's Vue `extractArgTypes`: props (category "props") and emitted events ("events"). */
+/** Rows that only have a name and a description (events, slots, what is exposed), under `category`. */
+const listed = (
+  rows: Record<string, { description: string }> | undefined,
+  category: string,
+  extra: Partial<ArgType>,
+): [string, ArgType][] =>
+  Object.entries(rows ?? {}).map(([name, row]): [string, ArgType] => [
+    name,
+    { name, description: row.description, ...extra, table: { category } },
+  ]);
+
+/** Storybook's Vue `extractArgTypes`: props (category "props"), emitted events ("events"), slots and what is exposed. */
 export function vueArgTypes(component: unknown): ArgTypes | undefined {
   if (!isRecord(component) && typeof component !== 'function') return undefined;
   const info: unknown = Reflect.get(component, '__docgenInfo');
@@ -137,20 +148,14 @@ export function vueArgTypes(component: unknown): ArgTypes | undefined {
         ]),
       )
     : vueRuntimeProps(Reflect.get(component, 'props'));
-  const events = isDocgen(info) ? (info.events ?? {}) : {};
-  const eventTypes = Object.fromEntries(
-    Object.entries(events).map(([name, e]): [string, ArgType] => [
-      name,
-      {
-        name,
-        description: e.description,
-        type: { name: 'other', value: 'void' },
-        control: false,
-        table: { category: 'events' },
-      },
-    ]),
-  );
-  const all = { ...props, ...eventTypes };
+  const docgen = isDocgen(info) ? info : undefined;
+  const all = Object.fromEntries([
+    ...Object.entries(props),
+    ...listed(docgen?.events, 'events', { type: { name: 'other', value: 'void' }, control: false }),
+    // A slot arg is the slot's content: text can be typed into it
+    ...listed(docgen?.slots, 'slots', { type: { name: 'other', value: 'slot' }, control: 'text' }),
+    ...listed(docgen?.exposed, 'exposed', { control: false }),
+  ]);
   return Object.keys(all).length === 0 ? undefined : all;
 }
 

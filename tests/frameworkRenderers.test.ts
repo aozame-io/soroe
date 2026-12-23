@@ -107,6 +107,71 @@ describe('preact renderer', () => {
 });
 
 describe('vue renderer', () => {
+  test('setup(): every story app gets the plugins before it is mounted', async () => {
+    const vue = await import('../src/renderers/vue');
+    const { h, inject } = await import('vue');
+    const seen: unknown[] = [];
+    const install: Parameters<typeof vue.setup>[0] = async (app, context) => {
+      await Promise.resolve();
+      app.provide('greeting', 'hi');
+      seen.push(context?.id);
+    };
+    vue.setup(install);
+    try {
+      const el = canvas();
+      const Reader = { setup: () => () => h('p', null, String(inject('greeting'))) };
+      await vue.render(() => h(Reader), el, ctx(el));
+      expect(el.innerHTML).toBe('<p>hi</p>');
+      expect(seen).toEqual([ctx(el).id]);
+      // The same app is kept on the next render: nothing is installed twice
+      await vue.render(() => h(Reader), el, ctx(el));
+      expect(seen).toHaveLength(1);
+      vue.unmount(el);
+    } finally {
+      Reflect.deleteProperty(globalThis, 'PLUGINS_SETUP_FUNCTIONS');
+    }
+  });
+
+  test('defaultRender: args that are not props fill the slots of their names', async () => {
+    const vue = await import('../src/renderers/vue');
+    const { defineComponent, h } = await import('vue');
+    const Panel = defineComponent({
+      props: ['title', 'is-open'],
+      setup:
+        (props, { slots }) =>
+        () =>
+          h('section', null, [
+            h('h2', null, String(props.title)),
+            h('div', null, slots['default']?.()),
+            h('footer', null, slots['footer']?.({ n: 2 })),
+            h('aside', null, slots['side']?.()),
+          ]),
+    });
+    const el = canvas();
+    const show = async (args: Record<string, unknown>): Promise<string> => {
+      await vue.render(() => vue.defaultRender(Panel, args), el, ctx(el));
+      return el.innerHTML;
+    };
+    // `footer` is text for the slot and, as in Storybook, still an attribute; functions get the scope
+    expect(
+      await show({ title: 'T', default: 'body', footer: 'foot', onClick: () => undefined }),
+    ).toBe(
+      '<section footer="foot"><h2>T</h2><div>body</div><footer>foot</footer><aside></aside></section>',
+    );
+    expect(
+      await show({
+        title: 'T',
+        footer: (scope: { n: number }) => `n=${scope.n}`,
+        side: h('b', null, 's'),
+      }),
+    ).toBe('<section><h2>T</h2><div></div><footer>n=2</footer><aside><b>s</b></aside></section>');
+    // Declared props (also in kebab case) are never slots; `null` leaves the slot empty
+    expect(await show({ title: 'T', isOpen: true, default: { a: 1 }, footer: null })).toBe(
+      '<section><h2>T</h2><div>{"a":1}</div><footer></footer><aside></aside></section>',
+    );
+    vue.unmount(el);
+  });
+
   test('patches the same component in place, remounts a new one, reports errors', async () => {
     const vue = await import('../src/renderers/vue');
     const { defineComponent, h, ref } = await import('vue');

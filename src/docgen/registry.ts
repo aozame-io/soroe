@@ -4,6 +4,7 @@
  * `subcomponents` get the docgen of the same name among the components that file imports; the
  * name also stays registered, so a component a hot update swapped for a new function keeps it.
  */
+import { runtimeElement } from './runtimeManifest';
 import type { ComponentDocInfo, DocgenInfo } from './types';
 
 type Info = DocgenInfo | ComponentDocInfo;
@@ -69,7 +70,9 @@ export function inferredComponent(meta: unknown): unknown {
 export function docgenOf(component: unknown): unknown {
   // a custom element is known by its tag (`button` could be a component's name in lower case)
   if (typeof component === 'string')
-    return component.includes('-') ? byName.get(component) : undefined;
+    return component.includes('-')
+      ? (runtimeElement(component) ?? byName.get(component))
+      : undefined;
   if (!isObject(component)) return undefined;
   const own: unknown = Reflect.get(component, '__docgenInfo');
   if (own !== undefined) return own;

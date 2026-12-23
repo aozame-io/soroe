@@ -313,7 +313,7 @@ describe('manager', () => {
     const upload = row('upload').querySelector('input') as HTMLInputElement;
     expect([upload.type, upload.accept, upload.multiple]).toEqual(['file', '.png', true]);
     // `table.readonly` shows the control and keeps it from changing
-    expect((row('locked').querySelector('input') as HTMLInputElement).disabled).toBe(true);
+    expect((row('locked').querySelector('button') as HTMLButtonElement).disabled).toBe(true);
     expect((row('label').querySelector('input') as HTMLInputElement).disabled).toBe(false);
     // A control type Soroe doesn't know must not take the whole panel down
     expect((row('odd').querySelector('input') as HTMLInputElement).type).toBe('text');

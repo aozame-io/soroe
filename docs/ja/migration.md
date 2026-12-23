@@ -99,7 +99,9 @@ export default defineConfig({
 
 Storybook との互換を保ったままストーリーで変えるのは、インポートのパスだけです。移行の間は、同じファイルを両方のツールで
 使い続けられます。型だけのインポート（`import type { Meta } from '@storybook/react-vite'`）はそのままで構いません。互換プラグインが、
-`storybook/test` や `storybook/preview-api` などの Storybook のモジュールを Soroe のものに対応付けます。
+`storybook/test` や `storybook/preview-api` などの Storybook のモジュールを Soroe のものに対応付けます。プレビューファイルが
+レンダラーのパッケージから呼ぶ関数も対応付けます。`@storybook/vue3` の `setup` と、`@storybook/web-components` の
+`setCustomElementsManifest` です（それぞれの `-vite` のパッケージも同じです）。
 
 ```toml file=bunfig.toml
 [serve.static]
@@ -113,4 +115,4 @@ React が入っていれば、このプラグインにより、ドキュメン�
 `webpackFinal` に書いていたエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか tsconfig.json の
 `paths` に書き換えます。`viteFinal` のエイリアスはそのまま使えます。
 
-<!-- translated from: 345986bbb44c -->
+<!-- translated from: a2fb3b22b19d -->

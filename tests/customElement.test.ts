@@ -15,6 +15,10 @@ import { cemApiDescription } from '../src/docgen/cemApi';
 import { cemArgTypes } from '../src/docgen/cemArgTypes';
 import { elementFinder, storyTags } from '../src/docgen/elements';
 import { docgenOf, registerDocgen, type DocgenRow } from '../src/docgen/registry';
+import {
+  getCustomElementsManifest,
+  setCustomElementsManifest,
+} from '../src/docgen/runtimeManifest';
 import { docgenImporter } from '../src/docgen/sidecar';
 import { buildIndex } from '../src/indexer';
 import { buildManifests } from '../src/manifest/files';
@@ -142,7 +146,56 @@ describe('finding an element', () => {
     });
     expect(manifestDeclaration(manifest, 'x-lost')).toBeUndefined();
     expect(manifestDeclaration('no manifest', 'x-one')).toBeUndefined();
+    // Storybook's `framework.options.customElementsManifest` names a manifest elsewhere
+    await Bun.write(join(dir, 'package.json'), '{}');
+    expect((await elementFinder(dir))('x-one', join(dir, 'x.stories.ts'))).toBeUndefined();
+    const named = await elementFinder(dir, undefined, './custom-elements.json');
+    expect(named('x-one', join(dir, 'x.stories.ts'))?.description).toBe('From the manifest.');
+    const config = await loadConfig(dir, {
+      framework: {
+        name: '@storybook/web-components-vite',
+        options: { customElementsManifest: './custom-elements.json' },
+      },
+    });
+    expect([config.renderer, config.customElementsManifest]).toEqual([
+      'lit',
+      './custom-elements.json',
+    ]);
     await rm(dir, { recursive: true, force: true });
+  });
+
+  test('setCustomElementsManifest: a manifest from the preview file comes before the build', () => {
+    registerDocgen({}, [
+      [null, 'x-run', { displayName: 'x-run', description: 'Built.', argTypes: {} }],
+    ]);
+    expect(docgenDescription('x-run')).toBe('Built.');
+    expect(getCustomElementsManifest()).toBeUndefined();
+    setCustomElementsManifest({
+      modules: [
+        {
+          path: 'x.js',
+          declarations: [
+            {
+              name: 'XRun',
+              tagName: 'x-run',
+              summary: 'At runtime.',
+              attributes: [{ name: 'tone', type: { text: 'string' } }],
+            },
+          ],
+        },
+      ],
+    });
+    try {
+      expect(docgenDescription('x-run')).toBe('At runtime.');
+      expect(argTypesFromDocgen('x-run')?.['tone']?.table?.category).toBe('attributes');
+      // A tag the manifest lacks still has what the build found
+      registerDocgen({}, [
+        [null, 'x-kept', { displayName: 'x-kept', description: 'Other.', argTypes: {} }],
+      ]);
+      expect(docgenDescription('x-kept')).toBe('Other.');
+    } finally {
+      setCustomElementsManifest(undefined);
+    }
   });
 
   test('the tags of a story file: literals, constants, subcomponents', () => {

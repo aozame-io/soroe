@@ -45,6 +45,9 @@ export type DocgenInfo = {
   props: Record<string, DocgenProp>;
   /** Vue: the events the component emits (Storybook lists them under "events"). */
   events?: Record<string, { description: string }> | undefined;
+  /** Vue: the slots, and what `defineExpose` exposes ("slots" and "exposed" in Storybook). */
+  slots?: Record<string, { description: string }> | undefined;
+  exposed?: Record<string, { description: string }> | undefined;
 };
 
 /** Docgen that is arg types already (Svelte components, custom elements). */
