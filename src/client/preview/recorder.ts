@@ -84,8 +84,11 @@ export function createRecorder() {
      * mounts nothing (a template it ignores, a wrapper that drops the story) would otherwise pass.
      */
     renderedNothing(id: string): void {
-      const e = entryFor(id);
-      e.error ??= EMPTY_STORY;
+      entryFor(id).error ??= EMPTY_STORY;
+    },
+    /** Errors nothing caught, unless the story failed already (they are in that failure then). */
+    unhandled(id: string, message: string | undefined): void {
+      if (message !== undefined) entryFor(id).error ??= message;
     },
     result(id: string): StoryResult {
       const e = entryFor(id);

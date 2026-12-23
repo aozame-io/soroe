@@ -19,6 +19,7 @@ import { inEnglish } from './language';
 const meta: Meta<ToastProps> = {
   title: 'Components/Toast',
   component: Toast,
+  subcomponents: { Toasts },
   args: { children: 'Everything is saved.', tone: 'success', onClose: fn() },
   argTypes: { actions: { control: false } },
 };
