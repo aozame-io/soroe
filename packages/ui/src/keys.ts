@@ -90,7 +90,9 @@ function placePopup(details: HTMLDetailsElement, floats?: 'start' | 'end'): void
   const isRtl = getComputedStyle(details).direction === 'rtl';
   const isAtRight = floats !== undefined && (floats === 'end') !== isRtl;
   const isAbove =
-    floats !== undefined && at.bottom + GAP + height > innerHeight && at.top - GAP - height >= EDGE;
+    floats !== undefined &&
+    at.bottom + GAP + height > innerHeight - EDGE &&
+    at.top - GAP - height >= EDGE;
   const gap = floats === undefined ? 0 : GAP;
   popup.style.left = `${within(isAtRight ? at.right - width : at.left, width, innerWidth)}px`;
   popup.style.top = `${within(isAbove ? at.top - gap - height : at.bottom + gap, height, innerHeight)}px`;

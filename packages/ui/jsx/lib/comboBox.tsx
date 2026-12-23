@@ -184,7 +184,9 @@ export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
             label={chosenLabel}
             items={value}
             removeLabel={removeLabel ?? words.remove}
-            onRemove={(id) => onChange(without(id))}
+            {...(field.disabled === true
+              ? {}
+              : { onRemove: (id: string) => onChange(without(id)) })}
           />
         )}
       </span>
