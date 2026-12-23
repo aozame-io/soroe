@@ -6,7 +6,14 @@ import {
   gridGroups,
   gridSections,
 } from '../../../src/client/manager/grid/gridEntries';
-import { type Box, fitContent, fitViewport } from '../../../src/client/manager/grid/gridFit';
+import {
+  type Box,
+  browserZoomOf,
+  fitContent,
+  fitViewport,
+  fitZoomed,
+} from '../../../src/client/manager/grid/gridFit';
+import { centered } from '../../../src/client/manager/grid/gridInk';
 import { entry } from '../../managerBoot';
 
 const entries = [
@@ -94,5 +101,28 @@ describe('fitting', () => {
       y: 0,
     });
     expect(fitViewport(cell, { w: 100, h: 110 })).toMatchObject({ scale: 1, x: 90, y: 50 });
+  });
+
+  test('under a browser zoom the page is narrower in its own pixels, and drawn larger', () => {
+    expect(browserZoomOf({ rendering: { browserZoom: 2 } })).toBe(2);
+    expect(browserZoomOf({})).toBe(1);
+    const fits = (room: Box) => fitContent(room, false, text(0));
+    expect(fitZoomed(cell, 1, fits)).toEqual({ ...cell, scale: 1, x: 0, y: 0 });
+    expect(fitZoomed(cell, 2, fits)).toEqual({ w: 140, h: 105, scale: 2, x: 0, y: 0 });
+    // What no longer fits at that zoom is drawn smaller, as without one
+    expect(fitZoomed(cell, 2, (room) => fitContent(room, false, text(0, 200)))).toMatchObject({
+      w: 210,
+      scale: 2 / 1.5,
+    });
+    // A phone of 400px zoomed to 200% has a page of 200px, and stands where it stood
+    const phone = (room: Box) => fitViewport(room, { w: 200, h: 420 });
+    expect(fitZoomed(cell, 2, phone)).toEqual({ w: 200, h: 420, scale: 0.5, x: 90, y: 0 });
+  });
+
+  test('a small story that starts in the corner is moved to the middle of its page', () => {
+    const ink = { left: 0, top: 0, right: 80, bottom: 30 };
+    expect(centered(ink, { w: 280, h: 210 })).toBe('100px 90px');
+    // One larger than the page stays where it is
+    expect(centered({ ...ink, right: 400 }, { w: 280, h: 210 })).toBe('0px 90px');
   });
 });

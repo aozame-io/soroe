@@ -74,6 +74,8 @@ Unlike the zoom buttons of the toolbar, which make the preview larger to look at
 device chosen in the [viewport](../../essentials/viewport.md) at its size: a phone of 402px at 200% gives
 the page 201px.
 
+On the [page with all components](../../get-started/browse-stories.md), both choices apply to every cell.
+
 To check that nothing is cut off, add the sizes as [modes](../../writing-tests/visual-testing.md). WCAG 2.2 asks for text at 200%, and for no scrolling sideways at 400% zoom in a window of 1280px:
 
 ```tsx file=src/components/Button.stories.tsx project=sizes

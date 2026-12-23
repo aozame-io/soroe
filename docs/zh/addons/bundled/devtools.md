@@ -68,6 +68,8 @@ export const Calm: Story = { globals: { rendering: { reducedMotion: 'reduce' } }
 工具栏的缩放按钮只是放大预览以便查看，而 `browserZoom` 会保持在[视口](../../essentials/viewport.md)中所选设备的大小：
 宽 402px 的手机在 200% 时，页面宽度为 201px。
 
+在[列出所有组件的页面](../../get-started/browse-stories.md)上，这两项设置会应用于每个单元格。
+
 要检查内容是否被截断，请把这些大小添加为[模式](../../writing-tests/visual-testing.md)。WCAG 2.2 要求文字放大到 200% 时仍可使用，
 并要求 1280px 宽的窗口在 400% 缩放时无需横向滚动：
 
@@ -127,4 +129,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: cc5ee3068b21 -->
+<!-- translated from: f739fd32c3da -->

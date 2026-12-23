@@ -73,6 +73,8 @@ export const Calm: Story = { globals: { rendering: { reducedMotion: 'reduce' } }
 [ビューポート](../../essentials/viewport.md)で選んだ端末の大きさは変わりません。幅 402px のスマートフォンを 200% にすると、
 ページの幅は 201px になります。
 
+[すべてのコンポーネントを並べるページ](../../get-started/browse-stories.md)では、どちらの設定もすべてのセルに適用されます。
+
 文字やボタンが途中で切れないかを確かめるには、これらの大きさを[モード](../../writing-tests/visual-testing.md)に加えます。WCAG 2.2 は、文字を
 200% にしても使えることと、幅 1280px のウィンドウを 400% にズームしても横スクロールが要らないことを求めています。
 
@@ -135,4 +137,4 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 `parameters: { devtools: { disable: true } }` で、2 つのツールとパネルを隠します。
 
-<!-- translated from: cc5ee3068b21 -->
+<!-- translated from: f739fd32c3da -->

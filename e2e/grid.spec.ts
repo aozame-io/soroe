@@ -67,6 +67,29 @@ test.describe('grid of components', () => {
     await expect(page).toHaveURL(/path=\/story\//u);
   });
 
+  test('should zoom every component as a zoomed browser does', async ({ catalog }) => {
+    const { page } = catalog;
+    await page.goto(`${catalog.url('react')}/?${GRID}`);
+    const frame = page.locator(part('grid-frame')).first();
+    await expect(previews(page).first()).toBeVisible();
+    const width = (): Promise<number> =>
+      frame
+        .contentFrame()
+        .locator('body')
+        .evaluate(() => innerWidth);
+    const usual = await width();
+    await page.goto(`${catalog.url('react')}/?${GRID}&globals=rendering.browserZoom:2`);
+    await expect(previews(page).first()).toBeVisible();
+    // The page of a cell is half as wide, and fills the cell as before
+    await expect.poll(width).toBe(Math.round(usual / 2));
+    const [box, cell] = await Promise.all([
+      frame.boundingBox(),
+      page.locator(part('grid-preview')).first().boundingBox(),
+    ]);
+    // Half a pixel of the page is one on screen
+    expect(Math.abs((box?.width ?? 0) - (cell?.width ?? 0))).toBeLessThanOrEqual(2);
+  });
+
   test('should fit a phone without scrolling sideways', async ({ catalog }) => {
     const { page } = catalog;
     await page.setViewportSize({ width: 390, height: 844 });
