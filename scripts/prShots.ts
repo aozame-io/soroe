@@ -4,7 +4,6 @@
  *
  *   bun scripts/prShots.ts page <写真の置き場> <出す .html>   1 枚の HTML を書く
  *   bun scripts/prShots.ts comment <写真の置き場> [URL]       PR のコメントの文を GITHUB_OUTPUT に出す
- *                                                            （body: リンクだけの文、inline: 写真を中に並べる文）
  *
  * どの画面を撮るかは、PR の本文に書く（scripts/prShotsRecipe.ts）。写真の置き場は scripts/prShotsTake.ts が作る。
  */
@@ -122,50 +121,10 @@ export function commentBody({ results }: Pick<Taken, 'results'>, url?: string): 
     '| --- | --- | --- |',
     ...results.map(
       (r) =>
-        `| ${cell(r.name)} | ${where(r)} | ${state(r)}${r.note === undefined ? '' : `（${cell(r.note)}）`} |`,
+        `| ${cell(r.name)} | ${where(r)} | ${state(r)}${r.videoAfter === undefined ? '' : '・動画'}${r.note === undefined ? '' : `（${cell(r.note)}）`} |`,
     ),
     '',
     FOOT,
-    '',
-  ].join('\n');
-}
-
-/** 撮ったファイルの名前。`gh pr comment --attach` に、この順で渡す（写真が先、動画が後） */
-export function attachments({ results }: Pick<Taken, 'results'>): string[] {
-  const names = (pick: (r: ShotResult) => (string | undefined)[]): string[] =>
-    results.flatMap((r) => pick(r).filter((name) => name !== undefined));
-  return [...names((r) => [r.before, r.after]), ...names((r) => [r.videoBefore, r.videoAfter])];
-}
-
-const picture = (file: string | undefined, word: string, r: ShotResult): string =>
-  file === undefined ? '撮れなかった' : `![${cell(r.name)}（${word}）](./${file})`;
-
-/**
- * 写真を中に並べるコメントの文。`./before-1.png` の形の参照は、`gh pr comment --attach` が上げた先の URL に書き換える。
- * 動画は文の中から参照しない（参照の無い添付は、gh が文の最後に足す。順は `attachments` のとおり）。
- */
-export function inlineBody({ results }: Pick<Taken, 'results'>, url?: string): string {
-  const videos = results.flatMap((r) => [
-    ...(r.videoBefore === undefined ? [] : [`${r.name}（変更前）`]),
-    ...(r.videoAfter === undefined ? [] : [`${r.name}（変更後）`]),
-  ]);
-  return [
-    ...HEAD,
-    ...results.flatMap((r) => [
-      `**${cell(r.name)}** ${where(r)}${r.note === undefined ? '' : `（${cell(r.note)}）`}`,
-      '',
-      '| 変更前（base） | 変更後（この PR） |',
-      '| --- | --- |',
-      `| ${picture(r.before, '変更前', r)} | ${picture(r.after, '変更後', r)} |`,
-      '',
-    ]),
-    FOOT,
-    ...(url === undefined || url === ''
-      ? []
-      : ['', `同じものを [1 枚のページ](${url})でも開けます。`]),
-    ...(videos.length === 0
-      ? []
-      : ['', `**動画**（下に、この順で並びます）: ${videos.map((v) => cell(v)).join('、')}`]),
     '',
   ].join('\n');
 }
@@ -206,11 +165,7 @@ export async function main(
   }
   // 文の中に出てこない区切りにする（出てくると、そこで値が切れる）
   const end = `END_${crypto.randomUUID()}`;
-  const files = attachments(taken).join(' ');
-  await appendFile(
-    output,
-    `body<<${end}\n${body}\n${end}\ninline<<${end}\n${inlineBody(taken, extra)}\n${end}\nfiles=${files}\n`,
-  );
+  await appendFile(output, `body<<${end}\n${body}\n${end}\n`);
   return 0;
 }
 

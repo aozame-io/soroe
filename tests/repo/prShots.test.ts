@@ -4,15 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  attachments,
-  commentBody,
-  inlineBody,
-  main,
-  MARKER,
-  pageHtml,
-  type Taken,
-} from '../../scripts/prShots';
+import { commentBody, main, MARKER, pageHtml, type Taken } from '../../scripts/prShots';
 import { parseRecipe } from '../../scripts/prShotsRecipe';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-pr-shots-test-'));
@@ -173,7 +165,7 @@ describe('the page and the comment', () => {
   });
 });
 
-describe('the comment that shows the pictures itself', () => {
+describe('videos', () => {
   const withVideo: Taken = {
     ...taken,
     results: [
@@ -191,31 +183,8 @@ describe('the comment that shows the pictures itself', () => {
     ],
   };
 
-  test('pictures are named by their files, for gh to replace; videos come last, in the order told', () => {
-    const body = inlineBody(withVideo, 'https://example.com/page');
-    expect(body.startsWith(MARKER)).toBe(true);
-    expect(body).toContain(
-      '| ![開いたメニュー（変更前）](./before-1.png) | ![開いたメニュー（変更後）](./after-1.png) |',
-    );
-    expect(body).toContain('（操作 1 つのあと）');
-    expect(body).toContain('| 撮れなかった | ![新しい画面（変更後）](./after-2.png) |');
-    expect(body).toContain('（変更前: ビルドできなかった）');
-    expect(body).toContain('[1 枚のページ](https://example.com/page)');
-    expect(body).toContain('開いたメニュー（変更前）、開いたメニュー（変更後）');
-    expect(body).not.toContain('.webm');
-    expect(attachments(withVideo)).toEqual([
-      'before-1.png',
-      'after-1.png',
-      'after-2.png',
-      'before-1.webm',
-      'after-1.webm',
-    ]);
-  });
-
-  test('without a page and without videos, nothing is said about them', () => {
-    const body = inlineBody(taken);
-    expect(body).not.toContain('1 枚のページ');
-    expect(body).not.toContain('動画');
+  test('the comment says that there is a video', () => {
+    expect(commentBody(withVideo)).toContain('（操作 1 つのあと） | 前後とも・動画 |');
   });
 
   test('the page plays the videos from itself', async () => {
@@ -241,8 +210,6 @@ describe('the command', () => {
     const written = await Bun.file(output).text();
     expect(written).toMatch(/^body<<END_[\w-]+\n<!-- soroe-review-shots -->/u);
     expect(written).toContain('(https://example.com/a)');
-    expect(written).toMatch(/\ninline<<END_[\w-]+\n<!-- soroe-review-shots -->/u);
-    expect(written).toContain('\nfiles=before-1.png after-1.png after-2.png before-3.png\n');
   });
 
   test('prints the comment without a file for outputs; says how to call it; refuses another shape', async () => {
