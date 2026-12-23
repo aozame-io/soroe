@@ -6,7 +6,7 @@
 import { pin } from '#icons/drawings';
 
 import { t } from '../../client/i18n';
-import { onDocsPage, storyOnly } from '../../client/manager/storyOnly';
+import { storyOnly, withoutStory } from '../../client/manager/storyOnly';
 import { copy } from '../../client/manager/ui';
 import { STORY_CHANGED } from '../../coreEvents';
 import { addons, type API, toolButton, types } from '../../manager';
@@ -53,7 +53,7 @@ addons.register(ADDON_ID, (api) => {
     api.refresh();
   };
   const pick = (): void => {
-    if (onDocsPage()) return;
+    if (withoutStory()) return;
     setPicking(!picking);
     api.emit(PICK, picking);
   };
@@ -104,7 +104,7 @@ addons.register(ADDON_ID, (api) => {
     type: types.TOOL,
     title: 'Notes',
     render: () =>
-      toolButton(PIN_ICON, storyOnly(`${t('Add a note')} [N]`), pick, picking, onDocsPage()),
+      toolButton(PIN_ICON, storyOnly(`${t('Add a note')} [N]`), pick, picking, withoutStory()),
   });
   addons.add(PANEL_ID, {
     type: types.PANEL,
