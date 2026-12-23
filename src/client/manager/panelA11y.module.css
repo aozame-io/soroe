@@ -47,7 +47,7 @@
 
 .jump {
   margin-left: var(--soroe-space-m);
-  font-family: inherit;
+  font-family: var(--soroe-font);
 }
 
 .a11y-nodes pre {

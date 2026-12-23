@@ -165,6 +165,27 @@ describe('react renderer', () => {
     expect(snippet?.(42, {}, 'x')).toBeUndefined();
     expect(snippet?.({ displayName: '' }, {}, 'x')).toBeUndefined();
   });
+
+  test('source snippets keep the name of the source where a build shortened the function', async () => {
+    // ビルドしたカタログでは関数名が 1 文字になる。docgen が書いた名前（ソースの名前）を出す
+    const { registerDocgen } = await import('../src/docgen/registry');
+    const d = (): null => null;
+    const meta = { component: d };
+    registerDocgen({ default: meta }, [
+      [{ Button: d }, 'Button', { displayName: 'Button', description: '', props: {} }, true],
+    ]);
+    expect(react.sourceSnippet?.(d, { label: 'Save' }, 'x')).toBe('<Button label="Save" />');
+    const preact = await import('../src/renderers/preact');
+    expect(preact.sourceSnippet(d, {})).toBe('<Button />');
+    const hono = await import('../src/renderers/hono');
+    expect(hono.sourceSnippet(d, {})).toBe('<Button />');
+    // 自分で付けた displayName が先
+    const named = Object.assign((): null => null, { displayName: 'Fancy' });
+    registerDocgen({}, [
+      [{ Plain: named }, 'Plain', { displayName: 'Plain', description: '', props: {} }],
+    ]);
+    expect(react.sourceSnippet?.(named, {}, 'x')).toBe('<Fancy />');
+  });
 });
 
 describe('hono renderer', () => {

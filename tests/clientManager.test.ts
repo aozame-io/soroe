@@ -444,6 +444,8 @@ describe('manager', () => {
       fromPreview({ type: 'action', id: 'x', name: 'onClick', args, time: 1000 });
     };
     action([{ __event: 'click', target: 'button' }]);
+    expect($('.soroe-head').textContent).toContain('1 call');
+    expect($('.soroe-head').textContent).not.toContain('1 calls');
     action([{ __event: 'click', target: 'button' }]);
     action([
       { __event: 'focus' },
@@ -518,7 +520,7 @@ describe('manager', () => {
     ]);
     $$('.soroe-play li')[1]?.click();
     expect(lastPost()).toMatchObject({ type: 'playControl', action: 'goto', index: 1 });
-    expect($$('.soroe-play li')[1]?.style.paddingLeft).toBe('16px');
+    expect($$('.soroe-play li')[1]?.style.paddingLeft).toBe('calc(var(--soroe-space-l) + 16px)');
     // While it runs, steps cannot be jumped to.
     fromPreview({
       type: 'playStatus',
@@ -847,6 +849,14 @@ describe('manager', () => {
     key('Escape', {}, search);
     key('x', {}, search);
     expect(search.value).toBe('');
+    // The button in the box does the same for a pointer, and leaves the box ready for the next search.
+    search.value = 'zzz';
+    change(search, 'input');
+    await flush(100);
+    $('.soroe-search-clear').click();
+    expect(search.value).toBe('');
+    expect(document.activeElement).toBe(search);
+    expect($('.soroe-sidebar-body').textContent).not.toBe('No stories match your search.');
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
     expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);
     expect($$('.soroe-branch').map((b) => b.textContent)).toEqual([

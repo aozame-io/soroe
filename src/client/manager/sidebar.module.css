@@ -75,6 +75,17 @@
   display: none;
 }
 
+/* Our own button to empty the box, where the shortcut stands while the box is empty */
+.search-clear {
+  position: absolute;
+  right: var(--soroe-space-xs);
+}
+
+.search:placeholder-shown ~ .search-clear,
+.search:not(:placeholder-shown) ~ kbd {
+  display: none;
+}
+
 .sidebar-body {
   flex: 1;
   padding: var(--soroe-space-2xs) var(--soroe-space-s) var(--soroe-space-xl);
@@ -116,7 +127,7 @@
     display: none;
   }
 
-  .search {
+  .search:placeholder-shown {
     padding-right: var(--soroe-space-m);
   }
 }

@@ -60,10 +60,11 @@ function formatValue(v: unknown): string {
 
 export function ActionsPanel({ app }: { app: App }) {
   const { actions } = state;
+  const calls = actions.reduce((n, a) => n + a.count, 0);
   return (
     <div>
       <PanelHead>
-        <Muted>{t('{n} calls', { n: actions.reduce((n, a) => n + a.count, 0) })}</Muted>
+        <Muted>{t(calls === 1 ? '{n} call' : '{n} calls', { n: calls })}</Muted>
         <Button
           onClick={() => {
             state.actions = [];
@@ -135,7 +136,7 @@ function Step({ step, onGoTo }: { step: PlayStep; onGoTo: (() => void) | undefin
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- キーボードでは上の「戻る」「進む」ボタンで同じ手順へ動ける
     <li
       class={cx(s[`is-${step.status}`], onGoTo !== undefined && s['is-jumpable'])}
-      style={{ paddingLeft: `${String((step.depth ?? 0) * 16)}px` }}
+      style={{ paddingLeft: `calc(var(--soroe-space-l) + ${String((step.depth ?? 0) * 16)}px)` }}
       title={onGoTo === undefined ? undefined : t('Go to this interaction')}
       onClick={onGoTo}
     >
@@ -194,7 +195,7 @@ export function InteractionsPanel({ app }: { app: App }) {
           <Step key={index} step={step} onGoTo={goTo(index)} />
         ))}
       </ol>
-      {unattributed ? <ErrorBox>{error}</ErrorBox> : null}
+      {unattributed ? <ErrorBox className={s['play-error']}>{error}</ErrorBox> : null}
     </div>
   );
 }

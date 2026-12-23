@@ -15,8 +15,8 @@ import {
 import { useEffect } from 'preact/hooks';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
-import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
+import { componentName } from './componentName';
 import { valueSource } from './valueSource';
 
 type State = { generation: number; failed: boolean };
@@ -104,18 +104,11 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
   return createElement(component, args);
 }
 
-function displayName(c: unknown): string | undefined {
-  if (typeof c === 'string') return c;
-  if (typeof c !== 'function' && !isRecord(c)) return undefined;
-  const named: unknown = Reflect.get(c, 'displayName') ?? Reflect.get(c, 'name');
-  return typeof named === 'string' && named !== '' ? named : undefined;
-}
-
 const elementSource = (v: unknown): string | undefined =>
-  isValidElement(v) ? `<${displayName(v.type) ?? '...'} />` : undefined;
+  isValidElement(v) ? `<${componentName(v.type) ?? '...'} />` : undefined;
 
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
-  const tag = displayName(component);
+  const tag = componentName(component);
   if (tag === undefined) return undefined;
   const { children, ...rest }: Record<string, unknown> = args;
   const props = Object.entries(rest)
