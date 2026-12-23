@@ -3,8 +3,8 @@
   fill: none;
   stroke: currentcolor;
   stroke-width: var(--soroe-icon-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-linecap: var(--soroe-icon-cap);
+  stroke-linejoin: var(--soroe-icon-join);
 }
 
 /* An icon of another set. Its own fill and stroke stay; one without them is filled */

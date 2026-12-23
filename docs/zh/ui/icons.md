@@ -61,7 +61,46 @@ export default function Ratings() {
 
 深色模式和其他主题不需要额外设置：图标随文字一起变化，不会重新渲染。传入的其他内容（`className`、`style`、`id` 等）都会加到 `<svg>` 上。
 
-要填充闭合的形状（例如选中的星形），请传入 `fill="currentColor"`。在从右向左阅读的语言中，箭头不会自动翻转，请在 CSS 中配合 `:dir(rtl)` 使用 `scale: -1 1`。
+要填充闭合的形状（例如选中的星形），请传入 `fill="currentColor"` 或 `tone={1}`。在从右向左阅读的语言中，箭头不会自动翻转，请在 CSS 中配合 `:dir(rtl)` 使用 `scale: -1 1`。
+
+## 样式 {#styles}
+
+每个图标都有线条、实心、双色调和锐角四种样式。双色调、锐角和线条粗细只是加在同一个图标上的 CSS，所以主题可以改变整个应用，也不会多出图形。实心图标是为填充而重新绘制的，所以要换一个导入。
+
+| 样式   | 只改一个图标                                                 | 更改元素内的所有图标                                     |
+| ------ | ------------------------------------------------------------ | -------------------------------------------------------- |
+| 线条   | 保持原样                                                     |                                                          |
+| 双色调 | `tone={0.2}`                                                 | `--soroe-icon-tone: 0.2`                                 |
+| 锐角   |                                                              | `--soroe-icon-cap: square` 和 `--soroe-icon-join: miter` |
+| 细或粗 | `strokeWidth`                                                | `--soroe-icon-stroke`                                    |
+| 实心   | `StarSolidIcon`，或 `@soroe/icons/react/solid` 的 `StarIcon` | 导入                                                     |
+
+```tsx file=src/Styles.tsx live
+import { BellIcon, BellSolidIcon, StarIcon, StarSolidIcon } from '@soroe/icons/react';
+
+export default function Styles() {
+  return (
+    <p style={{ fontSize: 24 }}>
+      <BellIcon /> <BellIcon tone={0.2} /> <BellSolidIcon /> <StarIcon /> <StarIcon tone={0.2} />{' '}
+      <StarSolidIcon />
+    </p>
+  );
+}
+```
+
+样式可以组合。下面的写法让页面某一部分的图标变成双色调加锐角：
+
+```css
+.brand {
+  --soroe-icon-tone: 0.2;
+  --soroe-icon-cap: square;
+  --soroe-icon-join: miter;
+}
+```
+
+- **双色调**会给图标的闭合形状淡淡地填色，浓度从 0（不填）到 1（填满）。像箭头这样只有线条的图标保持不变
+- **实心**图标的名字相同，只是多了 `Solid`。全部使用实心图标的应用，从 `@soroe/icons/react/solid` 按原来的名字导入即可，其他都不用改。图标内部的细节会变成镂空，只有线条的图标线条会更粗：1.6，可以用 `--soroe-icon-solid-stroke` 更改
+- **应用只会包含它导入的内容**，每种样式都一样：实心图标不会带上线条图标，其他样式用的是同一个图形
 
 ## 无障碍 {#accessibility}
 
@@ -129,4 +168,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: e5c7ccdbbc3f -->
+<!-- translated from: a65f063e3ccc -->

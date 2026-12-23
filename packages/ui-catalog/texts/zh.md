@@ -12,7 +12,11 @@
 
 ## icons--props
 
-大小、颜色、线条粗细和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+大小、颜色、线条粗细、填充浓度（`tone`）和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+
+## icons--styles
+
+同一组图标的四种样式。双色调和锐角是外层元素上的 CSS：`--soroe-icon-tone: 0.2`，以及 `--soroe-icon-cap: square` 加 `--soroe-icon-join: miter`。实心图标是为填充而重新绘制的，所以要换一个导入：`HeartSolidIcon`，或 `@soroe/icons/react/solid` 的 `HeartIcon`。
 
 ## icons--in-a-theme
 

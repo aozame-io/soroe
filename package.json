@@ -142,6 +142,7 @@
     "src",
     "packages/icons/src",
     "!packages/icons/src/runtime.{hono,react}.ts",
+    "!packages/icons/src/{all,icons.solid,drawings.solid}.ts",
     "packages/ui/jsx/*.ts",
     "packages/ui/jsx/*.tsx",
     "!packages/ui/jsx/iconNames.library.ts",

@@ -6,7 +6,12 @@ import { cx } from './dom';
 
 import s from './icons.module.css';
 
-const path = (line: string): string => `<path d="${line}"/>`;
+/** As `@soroe/icons` draws: the closed shapes, up to the last `Z`, take the fill of the theme. */
+function path(line: string): string {
+  const end = line.lastIndexOf('Z') + 1;
+  const shapes = `<path d="${line.slice(0, end)}" fill="currentColor" fill-opacity="var(--soroe-icon-tone, 0)" fill-rule="evenodd"/>`;
+  return `${end > 0 ? shapes : ''}${end < line.length ? `<path d="${line.slice(end)}"/>` : ''}`;
+}
 /** The two that the list of a select draws by itself, without the drawings of all others. */
 export const CHECK = /* @__PURE__ */ path(d.check);
 export const CHEVRON = /* @__PURE__ */ path(d.chevronRight);
@@ -106,8 +111,8 @@ export function drawIcon(markup: string, size: IconSize = 'm'): SVGSVGElement {
     fill: 'none',
     stroke: 'currentColor',
     'stroke-width': 'var(--soroe-icon-stroke, 1.3)',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
+    'stroke-linecap': 'var(--soroe-icon-cap, round)',
+    'stroke-linejoin': 'var(--soroe-icon-join, round)',
     'aria-hidden': 'true',
   };
   for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);

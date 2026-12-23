@@ -65,8 +65,53 @@ A bolder line for the whole app:
 Dark mode and the other themes need nothing more: the icons change with the text, without drawing anything again. Everything
 else you give goes to the `<svg>`: `className`, `style`, `id`.
 
-To fill a closed shape, such as a star that is chosen, pass `fill="currentColor"`. Arrows do not turn around by themselves in a
+To fill a closed shape, such as a star that is chosen, pass `fill="currentColor"` or `tone={1}`. Arrows do not turn around by themselves in a
 language that is read from the right: use `scale: -1 1` in CSS with `:dir(rtl)`.
+
+## Styles
+
+Every icon comes as a line, solid, two-tone and sharp. Two-tone, sharp and the width of the line are CSS on the same icon, so a
+theme changes them for a whole app, and no drawing is added. Solid icons are drawn again to be filled, so they are another
+import.
+
+| Style        | One icon                                                       | For all icons in an element                               |
+| ------------ | -------------------------------------------------------------- | --------------------------------------------------------- |
+| Line         | As it is                                                       |                                                           |
+| Two-tone     | `tone={0.2}`                                                   | `--soroe-icon-tone: 0.2`                                  |
+| Sharp        |                                                                | `--soroe-icon-cap: square` and `--soroe-icon-join: miter` |
+| Thin or bold | `strokeWidth`                                                  | `--soroe-icon-stroke`                                     |
+| Solid        | `StarSolidIcon`, or `StarIcon` from `@soroe/icons/react/solid` | The import                                                |
+
+```tsx file=src/Styles.tsx live
+import { BellIcon, BellSolidIcon, StarIcon, StarSolidIcon } from '@soroe/icons/react';
+
+export default function Styles() {
+  return (
+    <p style={{ fontSize: 24 }}>
+      <BellIcon /> <BellIcon tone={0.2} /> <BellSolidIcon /> <StarIcon /> <StarIcon tone={0.2} />{' '}
+      <StarSolidIcon />
+    </p>
+  );
+}
+```
+
+The styles work together. This makes the icons of a part of a page two-tone and sharp:
+
+```css
+.brand {
+  --soroe-icon-tone: 0.2;
+  --soroe-icon-cap: square;
+  --soroe-icon-join: miter;
+}
+```
+
+- **Two-tone** fills the closed shapes of an icon lightly, from 0 (empty) to 1 (filled). An icon of lines alone, such as an arrow,
+  stays as it is
+- **Solid** icons have the same names with `Solid` in them. An app that uses solid icons everywhere imports them under the
+  plain names from `@soroe/icons/react/solid`, and changes nothing else. Details inside an icon become gaps, and icons of lines
+  alone get a heavier line: 1.6, or `--soroe-icon-solid-stroke`
+- **An app gets only what it imports** in every style: a solid icon does not bring the line icon, and the other styles are the
+  same drawing
 
 ## Accessibility
 

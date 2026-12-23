@@ -39,4 +39,9 @@ test('what belongs to a color comes with it, unless the app gives it', () => {
   expect(style['--soroe-on-accent']).toBe('#fff');
   expect(style['--soroe-icon-stroke']).toBe('2');
   expect(tokenStyle({})).toEqual({});
+  expect(tokenStyle({ iconTone: 0.2, iconCorners: 'sharp' })).toEqual({
+    '--soroe-icon-tone': '0.2',
+    '--soroe-icon-cap': 'square',
+    '--soroe-icon-join': 'miter',
+  });
 });

@@ -26,6 +26,9 @@
   --soroe-space-2xl: 24px;
   --soroe-space-3xl: 32px;
   --soroe-icon-stroke: 1.3;
+  --soroe-icon-tone: 0;
+  --soroe-icon-cap: round;
+  --soroe-icon-join: round;
   --soroe-icon-s: 14px;
   --soroe-icon-m: 16px;
   --soroe-icon-l: 18px;
