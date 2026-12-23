@@ -108,6 +108,25 @@ describe('inferControls', () => {
     expect(at['onClick']?.control).toBe(false);
   });
 
+  test('a declared type without a value: the type decides, and unknown types get the object control', () => {
+    const at = inferControls(
+      {
+        user: { type: { name: 'other', value: 'User' } },
+        mixed: { type: { name: 'union' } },
+        label: { type: { name: 'string' } },
+        sym: { type: { name: 'symbol' } },
+        child: { type: { name: 'other', value: 'ReactNode' } },
+      },
+      { child: 'text' },
+    );
+    expect(at['user']?.control).toEqual({ type: 'object' });
+    expect(at['mixed']?.control).toEqual({ type: 'object' });
+    expect(at['label']?.control).toEqual({ type: 'text' });
+    expect(at['sym']?.control).toBe(false);
+    // With a value, the value decides
+    expect(at['child']?.control).toEqual({ type: 'text' });
+  });
+
   test('actions via argTypesRegex for undefined args', () => {
     const at = inferControls({ onSubmit: {} }, {}, /^on[A-Z]/u);
     expect(at['onSubmit']?.action).toBe('onSubmit');

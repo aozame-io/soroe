@@ -103,24 +103,34 @@ such as `Radio.Group`. As in Storybook, props that come in bulk from a package t
 type, and `ref` is not listed. The dev server reads a package component's declarations when a story
 first needs them (and the rest while it is idle), so starting it doesn't wait for them.
 
-| Renderer                | Read from                                                                                                                                                                                                                    |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| React, Preact, hono/jsx | The component's source at build time: function, arrow, `FC<P>`, `memo` and `forwardRef` components; `type` / `interface` props (also `&`, `Omit`, `Pick`, `Partial`, imported types); destructuring defaults                 |
-| Vue                     | `<script setup>`: `defineProps<T>()`, `withDefaults`, destructured defaults and `defineEmits` (shown in an "events" category); otherwise the runtime `props` option                                                          |
-| Svelte                  | `$props()`: its TypeScript type or JSDoc `@type` / `@typedef`, defaults and `$bindable`; without runes, `export let` props, dispatched and forwarded events, and slots. The description is the `<!-- @component -->` comment |
-| Lit, custom elements    | The class behind the tag: `@property()` or `static properties`, fields, methods, dispatched events, base classes and mixins, and the class's JSDoc (`@slot`, `@csspart`, `@cssprop`, `@cssstate`, `@fires`, `@attr`)         |
-| HTML                    | Nothing, as in Storybook                                                                                                                                                                                                     |
+| Renderer                | Read from                                                                                                                                                                                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React, Preact, hono/jsx | The component's source at build time: function, arrow, `FC<P>`, `memo` and `forwardRef` components; `type` / `interface` props (also `&`, `Omit`, `Pick`, `Partial`, imported types); destructuring defaults                                                                                                                       |
+| Vue                     | `<script setup>`: `defineProps<T>()`, `withDefaults`, destructured defaults, `defineEmits` (an "events" category), `defineModel` (a prop and its `update:` event), the slots of `defineSlots<T>()` and of the template's `<slot>` tags ("slots") and what `defineExpose` exposes ("exposed"); otherwise the runtime `props` option |
+| Svelte                  | `$props()`: its TypeScript type or JSDoc `@type` / `@typedef`, defaults and `$bindable`; without runes, `export let` props, dispatched and forwarded events, and slots. The description is the `<!-- @component -->` comment                                                                                                       |
+| Lit, custom elements    | The class behind the tag: `@property()` or `static properties`, fields, methods, dispatched events, base classes and mixins, and the class's JSDoc (`@slot`, `@csspart`, `@cssprop`, `@cssstate`, `@fires`, `@attr`)                                                                                                               |
+| HTML                    | Nothing, as in Storybook                                                                                                                                                                                                                                                                                                           |
 
 For `renderer: 'lit'`, the element is looked up by its tag name (the meta's `component` and
 `subcomponents`): in the project's
-[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) if
-`package.json` names one in `customElements`, then in the source files the story file imports, then in
-those the preview file does. Rows are grouped as in Storybook: attributes, properties, events,
+[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) (the one the
+framework's `customElementsManifest` option names, else the one `package.json` names in
+`customElements`), then in the source files the story file imports, then in those the preview file
+does. Rows are grouped as in Storybook: attributes, properties, events,
 methods, slots, CSS custom properties, parts and states. Their arg names set that part of the element,
 see [Lit](../get-started/frameworks/lit.md#args).
 
-**Not yet supported:** Storybook's `customElementsManifest` framework option (a manifest somewhere
-else than `package.json` says).
+```ts file=soroe.config.ts project=manifest
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  framework: { name: 'lit', options: { customElementsManifest: './dist/custom-elements.json' } },
+});
+```
+
+A manifest that the preview file hands over with `setCustomElementsManifest()` comes before all of
+these. Storybook 11 deprecates that call for the option above, and so does Soroe: it is exported from
+`@soroe/soroe` so that a preview file that still calls it keeps working.
 
 Types are read from the source text, without running the TypeScript checker, so generics and
 conditional types are shown by name rather than expanded (`ClassNames<ButtonFactory>` where Storybook

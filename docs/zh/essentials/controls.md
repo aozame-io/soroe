@@ -53,8 +53,8 @@ export const Playground: StoryObj<typeof meta> = {};
 
 - **分组**：`table.category` 把各行归到一个标题下，`table.subcategory` 在其中再加一级标题。
 - **只读行**：`table.readonly` 显示控件，但不允许修改。
-- **没有值的 args**：布尔值、数值或对象类型的 arg 没有值时，显示按钮（“设置布尔值”“设置数值”“设置对象”）而不是输入框，这样就能像 Storybook
-  一样区分“未设置”和 `false`。按下按钮会设为 `false`、`0` 或 `{}`（数组为 `[]`）。没有值的 `range` 从最小值开始，并显示 `--`。
+- **没有值的 args**：布尔值、数值、字符串或对象类型的 arg 没有值时，显示按钮（“设置布尔值”“设置数值”“设置字符串”“设置对象”）而不是输入框，这样就能像
+  Storybook 一样区分“未设置”和 `false`。按下按钮会设为 `false`、`0`、`''` 或 `{}`（数组为 `[]`）。没有值的 `range` 从最小值开始，并显示 `--`。
 - **条件行**：`if: { arg: 'name' }` 仅在该 arg 为真值时显示控件；可以加上 `truthy: false`、`exists`、`eq` 或 `neq` 细化条件，或用 `{ global: 'theme', eq: 'dark' }` 判断
   globals。
 - **映射**：`mapping` 把选项的键转换为传给故事的值（参见 [Args](../writing-stories/args.md#mapping-to-complex-values)）。
@@ -122,4 +122,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要隐藏该栏，请对故事、组件，或在预览文件中对整个目录，将 `parameters.controls.disableSaveFromUI` 设为 `true`。构建后的目录中不会显示该栏。
 
-<!-- translated from: b76800d270dc -->
+<!-- translated from: 9e5b05666909 -->

@@ -325,6 +325,7 @@ export const zhCn: Messages = {
   'Set array': '设置数组',
   'Set boolean': '设置布尔值',
   'Set number': '设置数值',
+  'Set string': '设置字符串',
   'Set object': '设置对象',
   'Set by this story (globals)': '由此故事设置（globals）',
   Settings: '设置',

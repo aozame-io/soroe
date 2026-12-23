@@ -60,9 +60,10 @@ Control types: `text`, `number`, `range` (with `min`, `max`, `step`), `boolean`,
 - **Groups**: `table.category` groups rows under a heading, and `table.subcategory` adds a second
   heading inside it.
 - **Read-only rows**: `table.readonly` shows the control and keeps it from being changed.
-- **Args without a value**: a boolean, number or object arg that has no value shows a button ("Set
-  boolean", "Set number", "Set object") instead of an input, so that "not set" and `false` can be told
-  apart, as in Storybook. Pressing it sets `false`, `0` or `{}` (`[]` for an array). A `range` without a
+- **Args without a value**: a boolean, number, string or object arg that has no value shows a button
+  ("Set boolean", "Set number", "Set string", "Set object") instead of an input, so that "not set" and
+  `false` can be told apart, as in Storybook. Pressing it sets `false`, `0`, `''` or `{}` (`[]` for an
+  array). A `range` without a
   value starts at its minimum and shows `--`.
 - **Conditional rows**: `if: { arg: 'name' }` shows the control only when that arg is truthy; add
   `truthy: false`, `exists`, `eq` or `neq` to refine, or test a global with `{ global: 'theme', eq: 'dark' }`.

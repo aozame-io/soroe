@@ -39,6 +39,11 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   'storybook/preview-api': '#internal/previewApi',
   'storybook/internal/preview-api': '#internal/previewApi',
   '@storybook/preview-api': '#internal/previewApi',
+  // What a preview file calls from Storybook's renderer packages (their types need no stand-in)
+  '@storybook/vue3': '#internal/renderers/vue',
+  '@storybook/vue3-vite': '#internal/renderers/vue',
+  '@storybook/web-components': '#internal/index',
+  '@storybook/web-components-vite': '#internal/index',
 };
 
 /**

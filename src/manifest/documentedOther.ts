@@ -17,12 +17,15 @@ import { vueSnippet, type StorySnippet } from './snippets';
 import { svelteSnippet } from './svelteSnippet';
 import { vueApiDescription } from './text';
 
+const TEMPLATE = /<template\b[^>]*>(?<body>[\s\S]*)<\/template>/u;
 const SCRIPT_SETUP = /<script\b[^>]*\bsetup\b[^>]*>(?<body>[\s\S]*?)<\/script>/u;
 
 async function vueComponentDocgen(file: string): Promise<DocgenInfo | undefined> {
   const src = await Bun.file(file).text();
   const body = SCRIPT_SETUP.exec(src)?.groups?.['body'];
-  return body === undefined ? undefined : vueDocgen(body, file, basename(file, '.vue'));
+  if (body === undefined) return undefined;
+  const template = TEMPLATE.exec(src)?.groups?.['body'];
+  return vueDocgen(body, file, basename(file, '.vue'), template);
 }
 
 const argTypeMembers = (argTypes: ArgTypes): ComponentDocs['members'] =>

@@ -63,7 +63,7 @@ declare module '*.vue' {
 
 ## 编写故事 {#writing-stories}
 
-故事以 args 作为 props 渲染 `component`。名为 `default` 的 arg 会填充默认插槽。`render` 函数可以返回用 `h()` 创建的 VNode，也可以返回带有 `template` 的组件对象，因为 `vue` 会解析为包含模板编译器的
+故事以 args 作为 props 渲染 `component`。与 Storybook 一样，既不是组件的 prop 也不是监听器（`onClick`）的 arg 会填充同名插槽：`default` 填充默认插槽，`footer` 填充 `<slot name="footer" />`。函数类型的 arg 会收到插槽的 props。`render` 函数可以返回用 `h()` 创建的 VNode，也可以返回带有 `template` 的组件对象，因为 `vue` 会解析为包含模板编译器的
 完整构建：
 
 ```ts file=src/components/AppButton.stories.ts
@@ -109,4 +109,24 @@ export const WithTemplate: Story = {
 
 如上所示，装饰器可以返回带有 `<story />` 占位符的组件。
 
-<!-- translated from: 1a9a5610645b -->
+## 插件与应用设置 {#plugins-and-app-setup}
+
+要安装插件（Pinia、Vue Router、vue-i18n）、注册全局组件或 `provide` 值，请在预览文件中调用 `setup()`。传入的函数会在每个故事的应用挂载之前收到该应用，也可以是 `async` 函数。其行为与 `@storybook/vue3` 的 `setup()` 相同：
+
+```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
+import { setup } from '@soroe/soroe/vue';
+
+setup((app) => {
+  // app.use(createPinia());
+  app.provide('locale', 'en');
+});
+
+const preview: Preview = {};
+
+export default preview;
+```
+
+使用 [`storybook-compat` 插件](../../migration.md)时，从 `@storybook/vue3` 或 `@storybook/vue3-vite` 导入 `setup` 的预览文件无需修改即可运行。
+
+<!-- translated from: 134e4aa61563 -->

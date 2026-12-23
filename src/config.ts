@@ -8,6 +8,7 @@ import type { AddonEntry, Features, TagsOptions, TestBuildOptions, UserConfig } 
 import { detectRenderer } from './detectRenderer';
 import {
   builderConfigPath,
+  customElementsManifest,
   frameworkRenderer,
   isTanstack,
   namedFramework,
@@ -53,6 +54,8 @@ export type ResolvedConfig = {
   strictMode: boolean;
   /** The TanStack framework (`tanstackReact()`, or `framework: '@storybook/tanstack-react'`). */
   tanstack?: boolean | undefined;
+  /** Storybook's `framework.options.customElementsManifest` (web components), from the root. */
+  customElementsManifest: string | undefined;
   /** Storybook's `security.insecureRemoteIframeEmbed` and `core.allowedHosts` (dev server). */
   insecureRemoteIframeEmbed: boolean;
   allowedHosts: readonly string[] | true;
@@ -229,6 +232,7 @@ export async function loadConfig(
     previewOnly: previewOnly === true,
     strictMode: strictMode(user.framework),
     tanstack: isTanstack(user.framework),
+    customElementsManifest: customElementsManifest(user.framework),
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     allowedHosts: user.core?.allowedHosts ?? [],
     define: { ...envDefines(root, user.env), ...user.define },
