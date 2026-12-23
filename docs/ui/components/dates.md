@@ -5,6 +5,7 @@
 - `DateRangePicker`: from one day to another
 - `TimeField`: a time of the day
 - `Calendar` and `RangeCalendar`: a month that is always open
+- `Schedule`: events on their days and hours
 
 ```tsx file=src/Booking.tsx live=460
 import {
@@ -157,3 +158,49 @@ export default function Holidays() {
 - Home and End: the first and the last day of the week
 - Page Up and Page Down: a month back and on; with Shift, a year
 - Enter or Space: choose the day
+
+## A schedule
+
+`Schedule` shows events on their days and hours: a month, a week, or one day. Events of the same time stand side by side.
+
+```tsx file=src/TeamSchedule.tsx live=620
+import { Schedule, type ScheduleEvent, type ScheduleView } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const events: ScheduleEvent[] = [
+  { id: 'a', title: 'Standup', start: '2026-12-21T09:30', end: '2026-12-21T10:00' },
+  { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
+  {
+    id: 'c',
+    title: 'Call Ada',
+    start: '2026-12-22T10:30',
+    end: '2026-12-22T11:00',
+    tone: 'warning',
+  },
+  { id: 'd', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
+];
+
+export default function TeamSchedule() {
+  const [day, setDay] = useState('2026-12-22');
+  const [view, setView] = useState<ScheduleView>('week');
+  return (
+    <Schedule
+      label="Team"
+      events={events}
+      day={day}
+      onDayChange={setDay}
+      view={view}
+      onViewChange={setView}
+      today="2026-12-22"
+    />
+  );
+}
+```
+
+The day that is shown and the view are in your state. Without `onViewChange` there is one view and no switch. A time is written as a clock on the wall shows it, `2026-12-22T09:30`, and whole days as `2026-12-22`, where `end` is the last of them. `Schedule` knows no time zones: your code turns the times into the zone it shows.
+
+`onOpen` is a press on an event. `onCreate` is a press on the button of a day, or on a free hour. Both only tell your code: it opens a `Dialog`, or adds the event. `locale` says the words, the day a week begins with, the days off, and 12 or 24 hours. `now` draws a line at the time it is.
+
+The week shows the hours from 8 to 18, or those of `hours`, and more where an event is outside them. In a narrow place the month and the week scroll sideways.
+
+<!-- props: Schedule ScheduleEvent -->
