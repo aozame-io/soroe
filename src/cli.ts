@@ -6,7 +6,15 @@ import type { TLSOptions } from 'bun';
 
 import { VERSION } from './builder';
 import { BuildError } from './buildError';
-import { applyLogLevel, HELP, optionalValue, screenshotOptions, tlsOptions } from './cliOptions';
+import {
+  applyLogLevel,
+  HELP,
+  optionalValue,
+  parseWorkers,
+  reportTests,
+  screenshotOptions,
+  tlsOptions,
+} from './cliOptions';
 import { openBrowser, previewOnlyUrl, withInitialPath } from './cliUrls';
 import { type ConfigOverrides, loadConfig } from './config';
 import { encodeStories, serveBunfig, STORIES_ENV } from './devBunfig';
@@ -123,6 +131,8 @@ async function printIndex(o: Options): Promise<void> {
   const { index, errors } = await buildIndex(config);
   for (const e of errors) log.warn(e);
   console.log(JSON.stringify(index, null, 2));
+  // The stories of a file that does not read are missing from the index: a script must notice
+  if (errors.length > 0) process.exitCode = 1;
 }
 
 const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
@@ -157,10 +167,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       console.log(coverage.table);
       log.info(`coverage written to ${relative(o.cwd, o.coverageDir) || '.'}`);
     }
-    const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
-    if (skipped > 0) parts.push(`${String(skipped)} skipped`);
-    log.info(parts.join(', '));
-    if (failed > 0) process.exitCode = 1;
+    reportTests(o.positionals[1], { passed, failed, skipped });
   },
 };
 
@@ -189,6 +196,8 @@ async function main(args: string[]): Promise<void> {
       port: { type: 'string', short: 'p' },
       host: { type: 'string' },
       out: { type: 'string', short: 'o' },
+      // Storybook's name for it, so that a migrated script keeps working
+      'output-dir': { type: 'string' },
       renderer: { type: 'string' },
       browser: { type: 'string' },
       maxWorkers: { type: 'string' },
@@ -245,7 +254,7 @@ async function main(args: string[]): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
-    maxWorkers: values.maxWorkers === undefined ? undefined : Number(values.maxWorkers),
+    maxWorkers: values.maxWorkers === undefined ? undefined : parseWorkers(values.maxWorkers),
     screenshots: screenshotOptions(values),
     coverageDir: values.coverage
       ? resolve(
@@ -266,7 +275,7 @@ async function main(args: string[]): Promise<void> {
     overrides: {
       port: values.port === undefined ? undefined : Number(values.port),
       renderer: values.renderer,
-      outDir: values.out,
+      outDir: values.out ?? values['output-dir'],
       docsMode: values.docs ? true : undefined,
       test: values.test,
       previewOnly: values['preview-only'],

@@ -55,7 +55,9 @@ if (!located) {
         shell: process.platform === 'win32',
         stdio: ['ignore', 'pipe', 'pipe'],
       });
-      return { status: res.status, stdout: res.stdout, stderr: res.stderr };
+      // npm が無いと stdout / stderr は null で返る（型は string）。理由を stderr の代わりに渡す
+      const missing = res.error ? `${command} could not be started: ${res.error.message}` : '';
+      return { status: res.status, stdout: res.stdout || '', stderr: res.stderr || missing };
     });
     located = fetchBun(io, {
       dist: readDist(),
