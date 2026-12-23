@@ -8,9 +8,10 @@ Soroe でできることと、それを試せるストーリーの一覧です�
 | -------------------------------------------- | ----------------------------------------------------------------- |
 | あらゆる種類のコントロール                   | [PromoBanner](?path=/story/components-promobanner--playground)    |
 | コンポーネントの動きに付いてくるコントロール | [QuantityPicker](?path=/story/components-quantitypicker--default) |
-| オブジェクトを JSON で編集                   | [CoffeeCard](?path=/story/components-coffeecard--default)         |
+| オブジェクトを木の形や JSON で編集           | [CoffeeCard](?path=/story/components-coffeecard--default)         |
 | アクション: 呼び出しを引数つきで記録         | [Button](?path=/story/components-button--primary)                 |
 | ストーリーからストーリーへのリンク           | [Button](?path=/story/components-button--opens-another-story)     |
+| ストーリーを並べて組み立てた画面             | [Overview](?path=/story/pages-overview--screen)                   |
 | リクエストとモジュールのモック               | [StockList](?path=/story/components-stocklist--as-manager)        |
 | ストーリーの前に読み込むデータ               | [SalesChart](?path=/story/components-saleschart--from-loader)     |
 | ルーターのあるページ                         | [Order](?path=/story/pages-order--items)                          |
@@ -24,18 +25,19 @@ Soroe でできることと、それを試せるストーリーの一覧です�
 | 画面の大きさ、端末の枠、角度                           | [Storefront](?path=/story/pages-storefront--phone)                |
 | ホバー・フォーカス・押した状態を一度に                 | [Button](?path=/story/components-button--every-state)             |
 | スローモーション、動きを減らす設定、コントラスト、印刷 | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
+| ブラウザーのズームと、大きくした文字                   | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
 | 背景とグリッド                                         | [StatusBadge](?path=/story/components-statusbadge--paid)          |
 | 独自のツールバーメニュー                               | [OrdersTable](?path=/story/components-orderstable--default)       |
 
 ## 細かく調べる
 
-| 機能                               | 試せる場所                                                  |
-| ---------------------------------- | ----------------------------------------------------------- |
-| 寸法、定規、ガイド線、枠線         | [OrdersTable](?path=/story/components-orderstable--default) |
-| 要素の書体・色・CSS 変数           | [CoffeeCard](?path=/story/components-coffeecard--default)   |
-| コントラストも出るカラーピッカー   | [StatusBadge](?path=/story/components-statusbadge--paid)    |
-| ストーリーのコンソール             | [BrewTimer](?path=/story/components-brewtimer--ready)       |
-| コンポーネントの隣に置いたデザイン | [Button](?path=/story/components-button--primary)           |
+| 機能                                                     | 試せる場所                                                  |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| 寸法、定規、ガイド線、枠線                               | [OrdersTable](?path=/story/components-orderstable--default) |
+| 要素の書体・色・CSS 変数                                 | [CoffeeCard](?path=/story/components-coffeecard--default)   |
+| コントラストも出るカラーピッカー                         | [StatusBadge](?path=/story/components-statusbadge--paid)    |
+| ストーリーのコンソール                                   | [BrewTimer](?path=/story/components-brewtimer--ready)       |
+| コンポーネントの隣に置いたり、上に重ねたりできるデザイン | [Button](?path=/story/components-button--primary)           |
 
 ## 検査する
 
@@ -62,6 +64,7 @@ Web サイトのこのカタログは、プルリクエストの確認用カタ�
   の比較。スライダー、左右に並べる表示、差分の 3
   通りで見られます。ボタンは、どのストーリーのツールバーにもあります
 - [要素に付けるメモ](?path=/story/components-statcard--up)。Markdown でコピーして、プルリクエストや AI エージェントに渡せます
+- [ストーリーへの書き込み](?path=/story/components-statcard--down)。画面を共有しながら、ペン、矢印、文字、ポインターを使えます
 
 ## ドキュメントを読む
 
@@ -80,8 +83,12 @@ Web サイトのこのカタログは、プルリクエストの確認用カタ�
   を検索してみてください。ドキュメント、props、説明文の中も探します。
 - 検索の隣のフィルターにタグが並びます。`experimental` を含めると、PromoBanner のストーリーが 1 つ増えます。
 - サイドバーの上にある歯車から、言語、テーマ、キーボードショートカットを変えられます。
+- <a href="./?path=/grid/" target="_top">
+    すべてのコンポーネントを並べた画面
+  </a>
+  があります。ボタンはサイドバーのタイトルの隣です。テーマやダークモードを変えると、全部が一度に変わります。
 - サイドバーの最後に、Vue と Svelte のカタログが並んでいます。
-- AI エージェントは、このカタログの<a href="./manifests/components.html" target="_top">マニフェスト</a>を読みます。
+- AI エージェントは、このカタログの<a href="./manifests/components.html" target="_top">マニフェスト</a>を読みます。`soroe mcp <このカタログのアドレス>` を使うと、エージェントが MCP のツールとして読めます。
 
 ## 手元でだけ使える機能
 
@@ -90,5 +97,5 @@ Web サイトのこのカタログは、プルリクエストの確認用カタ�
 - コントロールの値を、ストーリーのファイルや新しいストーリーに保存する
 - サイドバーからすべてのテストを実行する（カバレッジと、保存するたびの再実行も）
 - 編集中のファイルのストーリーに付く印と、ファイルをエディターで開くボタン
-- AI エージェント向けの MCP サーバー
+- 開発サーバーの MCP サーバー（テストの実行や、描画したページの調査もできます）
 - CI での `soroe test` と、スクリーンショットを比べるビジュアルテスト

@@ -10,6 +10,7 @@ const TOOLS = {
   backgrounds: ['storybook/background'],
   color: ['soroe/color-picker/tool'],
   density: ['global:density'],
+  draw: ['soroe/draw/tool'],
   inspect: ['soroe/devtools/inspect'],
   link: ['copy', 'eject'],
   locale: ['soroe/i18n/tool'],

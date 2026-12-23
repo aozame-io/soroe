@@ -43,7 +43,7 @@ const meta = {
       steps: [
         'Controls: type another label, pick a variant and an icon.',
         'Click the button, then open Actions: every call is logged with its arguments.',
-        'Design: the spec sits next to the component.',
+        'Design: the spec sits next to the component. Lay it over the story, move it with X and Y, then switch on Difference to see where the two differ.',
         'Toolbar: measure the button, outline its elements, or switch the Theme.',
       ],
       docs: 'essentials/controls',

@@ -8,8 +8,8 @@ export const translations: Record<string, Record<string, string>> = {
       '特別な仕掛けはありません。コントロールを開いて、自由に触ってみてください。',
     'Objects as controls, and generated docs':
       'オブジェクトのコントロールと、自動で作られるドキュメント',
-    'Controls: edit the coffee as JSON, for example its price or color.':
-      'コントロール: コーヒーを JSON のまま編集できます。値段や色を変えてみてください。',
+    'Controls: edit the coffee as a tree, for example its price or color. The pencil shows it as JSON.':
+      'コントロール: コーヒーを木の形のまま編集できます。値段や色を変えてみてください。鉛筆のボタンで JSON に切り替わります。',
     'Press I, then hover the card: fonts, colors and contrast of each element.':
       'I キーを押してカードにポインターを重ねると、要素ごとの書体・色・コントラストが出ます。',
     'Docs, above the stories: the page is made from the types and comments in the code.':
@@ -93,8 +93,8 @@ export const translations: Record<string, Record<string, string>> = {
       'コントロール: ラベルを書き換えて、種類とアイコンを選んでみてください。',
     'Click the button, then open Actions: every call is logged with its arguments.':
       'ボタンを押してからアクションを開くと、呼び出しが引数つきで記録されています。',
-    'Design: the spec sits next to the component.':
-      'デザイン: 仕様をコンポーネントの隣で見られます。',
+    'Design: the spec sits next to the component. Lay it over the story, move it with X and Y, then switch on Difference to see where the two differ.':
+      'デザイン: 仕様の図がコンポーネントの隣に出ます。「ストーリーに重ねる」で上に重ねて X と Y で位置を合わせ、「差分」をオンにすると、違う所が分かります。',
     'Toolbar: measure the button, outline its elements, or switch the Theme.':
       'ツールバー: ボタンの寸法を測る、要素に枠線を付ける、テーマを切り替える、ができます。',
     'One component, every look': '1 つのコンポーネントの、すべての見た目',
@@ -174,7 +174,7 @@ export const translations: Record<string, Record<string, string>> = {
       '失敗の直前までステップを戻して、キャンバスを見てください。',
     'The picker shows 2, because nobody keeps the new number. That is the mistake.':
       '新しい数をどこにも保存していないので、2 のままです。これが失敗の原因です。',
-    'Notes for a design review': 'デザインレビューのメモ',
+    'Notes and drawing for a design review': 'デザインレビューのメモと書き込み',
     'Press N and click the figure, then write what should change.':
       'N キーを押して数字をクリックし、直したい点を書きます。',
     'Open another story and add a second note: the Notes panel lists them all.':
@@ -183,14 +183,18 @@ export const translations: Record<string, Record<string, string>> = {
       '「Markdown でコピー」で、メモをプルリクエストや Issue、AI エージェントとのチャットに貼れます。',
     'The notes stay in your browser. Nobody else sees them.':
       'メモはブラウザーの中だけに保存され、ほかの人には見えません。',
+    'Press D to draw over the story while you share your screen: a pen, arrows, text and a laser pointer. The drawing is gone when the page is loaded again.':
+      '画面を共有しながら D キーを押すと、ストーリーの上に書き込めます。ペン、矢印、文字、ポインターがあります。書いたものは、ページを読み込み直すと消えます。',
+    'Rendering once more: set Browser zoom to 200% and pick a larger Text size, as people do on their own devices.':
+      '同じメニューで「ブラウザーのズーム」を 200% にし、「文字サイズ」を大きくします。利用者が自分の端末でする設定と同じです。',
   },
   'zh-CN': {
     'Try this': '试一试',
     'Read the docs': '阅读文档',
     'Nothing special here: open Controls and play.': '这里没有特别之处：打开“控件”随意试试吧。',
     'Objects as controls, and generated docs': '对象类型的控件，以及自动生成的文档',
-    'Controls: edit the coffee as JSON, for example its price or color.':
-      '控件：以 JSON 形式编辑咖啡数据，例如价格或颜色。',
+    'Controls: edit the coffee as a tree, for example its price or color. The pencil shows it as JSON.':
+      '控件：以树形编辑咖啡数据，例如价格或颜色。点击铅笔按钮可切换为 JSON。',
     'Press I, then hover the card: fonts, colors and contrast of each element.':
       '按 I 键后将指针移到卡片上：查看每个元素的字体、颜色和对比度。',
     'Docs, above the stories: the page is made from the types and comments in the code.':
@@ -268,7 +272,8 @@ export const translations: Record<string, Record<string, string>> = {
       '控件：输入其他标签文字，选择变体和图标。',
     'Click the button, then open Actions: every call is logged with its arguments.':
       '点击按钮，然后打开“操作”：每次调用及其参数都会被记录。',
-    'Design: the spec sits next to the component.': '设计：规范就在组件旁边。',
+    'Design: the spec sits next to the component. Lay it over the story, move it with X and Y, then switch on Difference to see where the two differ.':
+      '设计：规范就在组件旁边。选择“叠加到故事上”，用 X 和 Y 对齐位置，再打开“差异”，就能看出两者的不同之处。',
     'Toolbar: measure the button, outline its elements, or switch the Theme.':
       '工具栏：测量按钮、显示元素轮廓，或切换主题。',
     'One component, every look': '一个组件，所有外观',
@@ -346,7 +351,7 @@ export const translations: Record<string, Record<string, string>> = {
     'Step back to just before it and look at the canvas.': '后退到失败前一步，查看画布。',
     'The picker shows 2, because nobody keeps the new number. That is the mistake.':
       '组件仍显示 2，因为没有任何地方保存新的数字。这就是错误所在。',
-    'Notes for a design review': '设计评审备注',
+    'Notes and drawing for a design review': '设计评审的备注与标注',
     'Press N and click the figure, then write what should change.':
       '按 N 键后点击数字，然后写下需要修改的地方。',
     'Open another story and add a second note: the Notes panel lists them all.':
@@ -355,5 +360,9 @@ export const translations: Record<string, Record<string, string>> = {
       '“复制为 Markdown”：把备注粘贴到拉取请求、Issue 或与 AI 代理的对话中。',
     'The notes stay in your browser. Nobody else sees them.':
       '备注只保存在你的浏览器中，其他人看不到。',
+    'Press D to draw over the story while you share your screen: a pen, arrows, text and a laser pointer. The drawing is gone when the page is loaded again.':
+      '共享屏幕时按 D 键，就能在故事上标注：有画笔、箭头、文字和激光笔。重新加载页面后，标注会消失。',
+    'Rendering once more: set Browser zoom to 200% and pick a larger Text size, as people do on their own devices.':
+      '同一菜单：把“浏览器缩放”设为 200%，并选择更大的“文字大小”，就像用户在自己的设备上设置的那样。',
   },
 };

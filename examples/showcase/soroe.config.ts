@@ -32,6 +32,7 @@ export default defineConfig({
     '@soroe/soroe/addons/react-router',
     '@soroe/soroe/addons/msw',
     '@soroe/soroe/addons/pin-notes',
+    '@soroe/soroe/addons/draw',
   ],
   // Not src/docs/ja/ and src/docs/zh/: the English pages show those
   docs: ['src/docs/*.mdx', 'src/components/*.mdx', 'docs/**/*.md'],

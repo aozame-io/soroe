@@ -17,9 +17,10 @@ What Soroe can do, and the story to try it on. The **Try this** panel of each st
 | --------------------------------------- | ----------------------------------------------------------------- |
 | Controls of every kind                  | [PromoBanner](?path=/story/components-promobanner--playground)    |
 | Controls that follow the component      | [QuantityPicker](?path=/story/components-quantitypicker--default) |
-| Objects as JSON                         | [CoffeeCard](?path=/story/components-coffeecard--default)         |
+| Objects as a tree or as JSON            | [CoffeeCard](?path=/story/components-coffeecard--default)         |
 | Actions: every call, with its arguments | [Button](?path=/story/components-button--primary)                 |
 | Links from story to story               | [Button](?path=/story/components-button--opens-another-story)     |
+| A screen put together from stories      | [Overview](?path=/story/pages-overview--screen)                   |
 | Mocked requests and modules             | [StockList](?path=/story/components-stocklist--as-manager)        |
 | Data loaded before the story            | [SalesChart](?path=/story/components-saleschart--from-loader)     |
 | A page with routes                      | [Order](?path=/story/pages-order--items)                          |
@@ -33,18 +34,19 @@ What Soroe can do, and the story to try it on. The **Try this** panel of each st
 | Screen sizes, device frame, angle            | [Storefront](?path=/story/pages-storefront--phone)                |
 | Hover, focus and pressed at once             | [Button](?path=/story/components-button--every-state)             |
 | Slow motion, reduced motion, contrast, print | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
+| Browser zoom and larger text                 | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
 | Backgrounds and grid                         | [StatusBadge](?path=/story/components-statusbadge--paid)          |
 | A toolbar menu of your own                   | [OrdersTable](?path=/story/components-orderstable--default)       |
 
 ## Look closely
 
-| Feature                                       | Try it on                                                   |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| Measure, rulers, guide lines, outlines        | [OrdersTable](?path=/story/components-orderstable--default) |
-| Fonts, colors and CSS variables of an element | [CoffeeCard](?path=/story/components-coffeecard--default)   |
-| Color picker with contrast                    | [StatusBadge](?path=/story/components-statusbadge--paid)    |
-| Console of the story                          | [BrewTimer](?path=/story/components-brewtimer--ready)       |
-| A design next to its component                | [Button](?path=/story/components-button--primary)           |
+| Feature                                         | Try it on                                                   |
+| ----------------------------------------------- | ----------------------------------------------------------- |
+| Measure, rulers, guide lines, outlines          | [OrdersTable](?path=/story/components-orderstable--default) |
+| Fonts, colors and CSS variables of an element   | [CoffeeCard](?path=/story/components-coffeecard--default)   |
+| Color picker with contrast                      | [StatusBadge](?path=/story/components-statusbadge--paid)    |
+| Console of the story                            | [BrewTimer](?path=/story/components-brewtimer--ready)       |
+| A design next to its component, or laid over it | [Button](?path=/story/components-button--primary)           |
 
 ## Check it
 
@@ -70,6 +72,7 @@ added one.
   </a>
   , with a slider, side by side or as a difference. The button is in the toolbar of every story
 - [Notes on elements](?path=/story/components-statcard--up), to copy as Markdown for a pull request or an AI agent
+- [Drawing on a story](?path=/story/components-statcard--down) while you share your screen: pen, arrows, text and a laser pointer
 
 ## Read about it
 
@@ -87,8 +90,13 @@ added one.
 - Search for `roast` with <kbd>⌘ K</kbd> or <kbd>Ctrl K</kbd>: it also looks in docs, props and descriptions.
 - The filter next to the search lists the tags. Include `experimental`, and PromoBanner gets one more story.
 - The gear at the top of the sidebar has the language, the theme and the keyboard shortcuts.
+- <a href="./?path=/grid/" target="_top">
+    All components side by side
+  </a>
+  : the button is next to the title of the sidebar. A theme or dark mode changes all of them at
+  once.
 - Vue and Svelte catalogs stand at the end of the sidebar.
-- AI agents read <a href="./manifests/components.html" target="_top">the manifests</a> of this catalog.
+- AI agents read <a href="./manifests/components.html" target="_top">the manifests</a> of this catalog. `soroe mcp <address of this catalog>` gives them to an agent as MCP tools.
 
 ## Only on your own computer
 
@@ -97,5 +105,5 @@ These need the dev server or the command line, so a published catalog cannot sho
 - saving the values of Controls to the story file, or as a new story
 - running all tests from the sidebar, with coverage, and again on every save
 - marks on the stories of files you are editing, and a button that opens the file in your editor
-- the MCP server for AI agents
+- the MCP server of the dev server, which also runs tests and looks into the drawn page
 - `soroe test` in CI, and visual tests that compare screenshots
