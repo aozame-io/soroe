@@ -69,4 +69,11 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 プラグインがコンパイルするファイルには、モジュールの宣言が必要です。[Vue](../get-started/frameworks/vue.md) と
 [Svelte](../get-started/frameworks/svelte.md) のページを見てください。
 
-<!-- translated from: ba34c66f44ed -->
+Soroe のために `tsconfig.json` へ足す設定はありません。Bun は Soroe を TypeScript のソースのまま動かしますが、パッケージには型の宣言
+（`.d.ts`）も入っていて、型検査が読むのは宣言のほうです。`lib` と `target` は何でもかまいません。`moduleResolution` は `bundler`・`node16`・
+`nodenext` のどれでも動き、ストーリーを書くだけなら `@types/bun` も要りません。
+
+_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。_ 0.1.0-alpha.5 までは型検査がソースそのものを読んでいました。そのため、`lib` が
+`ES2024` より古いプロジェクトや `@types/bun` を入れていないプロジェクトでは、`node_modules/@soroe/soroe` の中のエラーが出ていました。
+
+<!-- translated from: 5d62ba82a346 -->

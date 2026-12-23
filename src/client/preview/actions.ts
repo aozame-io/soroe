@@ -1,7 +1,7 @@
 /** Wraps function args (and `action` arg types) so every call is reported to the Actions panel. */
 import type { PreparedStory } from '../../compose';
 import type { Args } from '../../types';
-import { serializable } from '../serialize';
+import { actionLog } from '../serialize';
 
 type Wrapped = { orig: unknown; wrapped: (...a: unknown[]) => unknown };
 
@@ -11,7 +11,11 @@ function isSpy(v: unknown): v is (...a: unknown[]) => unknown {
   return Reflect.get(v, '_isMockFunction') === true || Reflect.get(v, 'isMockFunction') === true;
 }
 
-export type ActionReporter = (storyId: string, name: string, args: unknown[]) => void;
+export type ActionReporter = (
+  storyId: string,
+  name: string,
+  log: ReturnType<typeof actionLog>,
+) => void;
 
 export function createActions(report: ActionReporter) {
   // Keep wrapper identity stable across re-renders so components don't see new callbacks every time.
@@ -21,11 +25,7 @@ export function createActions(report: ActionReporter) {
     const cached = cache.get(key);
     if (cached !== undefined && cached.orig === orig) return cached.wrapped;
     const log = (a: unknown[]): void => {
-      report(
-        storyId,
-        name,
-        a.map((v) => serializable(v)),
-      );
+      report(storyId, name, actionLog(a));
     };
     // A spy (`fn()` from @soroe/soroe/test) stays the same spy, so `expect(args.onClick)
     // .toHaveBeenCalled()` works in play, as in Storybook; its calls are logged on the way through.

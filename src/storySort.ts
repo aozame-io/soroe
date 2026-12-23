@@ -27,6 +27,7 @@ export type StorySort =
   | StorySortConfig
   | StorySortOrder
   | ((a: IndexEntry, b: IndexEntry) => number);
+type Compare = (a: IndexEntry, b: IndexEntry) => number;
 
 // Storybook's STORY_KIND_PATH_SEPARATOR
 const SEPARATOR = /\s*\/\s*/u;
@@ -74,14 +75,29 @@ function compareWith(
   return 0;
 }
 
+/** What compares two entries as `sort` says. Title paths are split once, not once per comparison. */
+function comparer(sort: StorySort, files: readonly IndexEntry[]): Compare {
+  if (typeof sort === 'function') return sort;
+  const config: StorySortConfig = Array.isArray(sort) ? { order: sort } : sort;
+  const paths = new Map(
+    files.map((e) => [
+      e,
+      [...e.title.trim().split(SEPARATOR), ...(config.includeNames === true ? [e.name] : [])],
+    ]),
+  );
+  return (a, b) => compareWith(config, a, b, paths);
+}
+
 /**
  * Stable sort of index entries (given in file order within each file). `fileOrder` lists the import
  * paths in the order the `stories` patterns found them (Storybook's `fileNameOrder`); files it does
  * not list go after, by path.
+ *
+ * Each of `sorters` only decides the order of the entries that those before it consider equal.
  */
-export function sortEntries(
+export function sortEntriesBy(
   entries: IndexEntry[],
-  sort?: StorySort,
+  sorters: readonly StorySort[],
   fileOrder: readonly string[] = [],
 ): IndexEntry[] {
   const rank = new Map(fileOrder.map((f, i) => [f, i]));
@@ -92,15 +108,20 @@ export function sortEntries(
     (a, b) =>
       at(a) - at(b) || (a.importPath < b.importPath ? -1 : a.importPath > b.importPath ? 1 : 0),
   );
-  if (sort === undefined) return files;
-  if (typeof sort === 'function') return files.toSorted(sort);
-  const config: StorySortConfig = Array.isArray(sort) ? { order: sort } : sort;
-  // Each entry's title path is split once, not once per comparison (n log n of them).
-  const paths = new Map(
-    files.map((e) => [
-      e,
-      [...e.title.trim().split(SEPARATOR), ...(config.includeNames === true ? [e.name] : [])],
-    ]),
-  );
-  return files.toSorted((a, b) => compareWith(config, a, b, paths));
+  if (sorters.length === 0) return files;
+  const compares = sorters.map((one) => comparer(one, files));
+  return files.toSorted((a, b) => {
+    for (const compare of compares) {
+      const by = compare(a, b);
+      if (by !== 0) return by;
+    }
+    return 0;
+  });
 }
+
+/** The same with one sorter (`storySort`), or none. */
+export const sortEntries = (
+  entries: IndexEntry[],
+  sort?: StorySort,
+  fileOrder: readonly string[] = [],
+): IndexEntry[] => sortEntriesBy(entries, sort === undefined ? [] : [sort], fileOrder);

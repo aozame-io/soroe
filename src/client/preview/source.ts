@@ -8,6 +8,9 @@
  * - `transform(code, context)`: rewrite the snippet (may be async)
  * - `language`: for highlighting and the label (default `tsx`)
  * - `format: false`: keep the original indentation
+ * - `dark`: the code in the dark theme (`false`: the light one) whatever the page's is
+ *
+ * The props of `<Source>` are the same keys and win over the parameters.
  */
 import type { PreparedStory } from '../../compose';
 import { isRecord, stringOr } from '../../guards';
@@ -15,7 +18,9 @@ import type { Args, IndexEntry, RendererModule } from '../../types';
 import { dedent } from '../highlight';
 import { originalSource } from './storySources';
 
-export type SourceInfo = { code: string; language: string };
+export type SourceInfo = { code: string; language: string; dark?: boolean | undefined };
+/** `parameters.docs.source`, or the same keys as props of `<Source>`. */
+export type SourceSettings = Record<string, unknown>;
 
 type SourceParams = {
   code?: string | undefined;
@@ -23,11 +28,15 @@ type SourceParams = {
   transform?: ((code: string, context: unknown) => unknown) | undefined;
   language?: string | undefined;
   format: boolean;
+  dark?: boolean | undefined;
 };
 
-function sourceParams(parameters: Record<string, unknown>): SourceParams {
+const given = (settings: SourceSettings): SourceSettings =>
+  Object.fromEntries(Object.entries(settings).filter(([, v]) => v !== undefined));
+
+function sourceParams(parameters: Record<string, unknown>, props: SourceSettings): SourceParams {
   const docs = isRecord(parameters['docs']) ? parameters['docs'] : {};
-  const src = isRecord(docs['source']) ? docs['source'] : {};
+  const src = { ...(isRecord(docs['source']) ? docs['source'] : {}), ...given(props) };
   const { type, transform } = src;
   return {
     code: stringOr(src['code']),
@@ -41,6 +50,7 @@ function sourceParams(parameters: Record<string, unknown>): SourceParams {
         : undefined,
     language: stringOr(src['language']),
     format: src['format'] !== false,
+    dark: typeof src['dark'] === 'boolean' ? src['dark'] : undefined,
   };
 }
 
@@ -63,8 +73,9 @@ export async function sourceFor(
   entry: IndexEntry | undefined,
   args: Args,
   renderer: RendererModule,
+  props: SourceSettings = {},
 ): Promise<SourceInfo | undefined> {
-  const p = sourceParams(prepared.parameters);
+  const p = sourceParams(prepared.parameters, props);
   const generated = renderer.sourceSnippet?.(
     prepared.component,
     args,
@@ -89,5 +100,5 @@ export async function sourceFor(
       console.error(error);
     }
   }
-  return { code: p.format ? dedent(code) : code, language: p.language ?? 'tsx' };
+  return { code: p.format ? dedent(code) : code, language: p.language ?? 'tsx', dark: p.dark };
 }

@@ -112,7 +112,16 @@ export type ToManager =
    * sends none.
    */
   | { type: 'docsRendered'; id: string; ms: number; parameters?: Parameters }
-  | { type: 'action'; id: string; name: string; args: unknown[]; time: number }
+  /** `limit` and `keep` are what `configureActions` set (`keep`: `clearOnStoryChange: false`). */
+  | {
+      type: 'action';
+      id: string;
+      name: string;
+      args: unknown[];
+      time: number;
+      limit?: number;
+      keep?: true;
+    }
   | {
       type: 'playStatus';
       id: string;

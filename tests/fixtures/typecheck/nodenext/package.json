@@ -1,0 +1,13 @@
+{
+  "name": "typecheck-nodenext",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "svelte": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@soroe/soroe": "*",
+    "@soroe/addon-a11y": "*"
+  }
+}

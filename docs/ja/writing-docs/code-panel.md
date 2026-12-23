@@ -10,13 +10,14 @@
 マークアップを生成できないレンダラーでは、ファイルに書かれたとおりのストーリーを表示します。表示する内容は `parameters.docs.source` で
 変えられます。
 
-| キー        | 意味                                                                            |
-| ----------- | ------------------------------------------------------------------------------- |
-| `code`      | この文字列をそのまま表示する                                                    |
-| `type`      | `'code'`（書いたとおりのソース）、`'dynamic'`（現在の args から生成）、`'auto'` |
-| `transform` | 表示する内容を書き換える `(code, context) => string`。非同期でもよい            |
-| `language`  | 色分けとラベルの言語（既定 `tsx`）                                              |
-| `format`    | `false` で、元のインデントを残す                                                |
+| キー        | 意味                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| `code`      | この文字列をそのまま表示する                                                                                  |
+| `type`      | `'code'`（書いたとおりのソース）、`'dynamic'`（現在の args から生成）、`'auto'`                               |
+| `transform` | 表示する内容を書き換える `(code, context) => string`。非同期でもよい                                          |
+| `language`  | 色分けとラベルの言語（既定 `tsx`）                                                                            |
+| `format`    | `false` で、元のインデントを残す                                                                              |
+| `dark`      | `true` で、ドキュメントページのコードをダークテーマで表示する。`false` はライトテーマ（既定はページのテーマ） |
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -51,4 +52,4 @@ export const HandWritten: Story = {
 
 コードタブを出さないようにするには、ストーリー・meta・プレビューで `parameters.docs.codePanel: false` を設定します。
 
-<!-- translated from: 5b4f0d62805a -->
+<!-- translated from: 50be6694d77f -->

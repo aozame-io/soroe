@@ -9,6 +9,7 @@ import { loadDocsReact } from '../mdx/docsReact';
 import { append, reactIslands } from '../mdx/jsx-runtime';
 import { showScope, withScope, type MdxScope, type Resolved } from '../mdx/scope';
 import { createSlugger } from '../mdx/slugs';
+import { highlightFences } from '../mdx/textBlocks';
 import { storyArgTypes } from './argTypesTables';
 import { prepareDocsStory, section, type DocsOptions, type DocsPage } from './docs';
 import { createDocsArgs } from './docsArgs';
@@ -17,7 +18,7 @@ import { mountStories, type Mounted } from './docsMount';
 import { createUseOf, docsContext } from './docsOf';
 import { translatedContent, translator } from './docsTranslate';
 import { toError } from './dom';
-import { originalSource } from './storySources';
+import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
 
 import css from './docs.module.css';
@@ -179,7 +180,17 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
         ? document.createElement('div')
         : storyControls(options, prepareDocsStory(options, e), settings);
     },
-    source: (e) => originalSource(e),
+    source: async (e, props, show) => {
+      const options = optionsFor(e);
+      if (options === undefined) return;
+      const prepared = prepareDocsStory(options, e);
+      const write = async (): Promise<void> => {
+        const info = await sourceFor(prepared, e, options.args.of(prepared), o.renderer, props);
+        if (info !== undefined) show(info);
+      };
+      options.args.onChange(e.id, () => void write());
+      await write();
+    },
     mountComponent: (el, render) => {
       components.push({ el, render, ctx: componentContext(o, el) });
     },
@@ -202,6 +213,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
       () => Reflect.apply(content, undefined, [{ components: params.components ?? {} }]) as unknown,
     ),
   );
+  highlightFences(article);
   const attachedCsf = scope.resolve(undefined);
   const csf =
     attachedCsf?.kind === 'csf'

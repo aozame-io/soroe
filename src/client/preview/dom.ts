@@ -1,7 +1,7 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
 import { THEME_GLOBAL } from '../../addons/themes/shared';
 import type { Globals, Parameters } from '../../types';
-import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
+import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridSettings } from '../addons';
 import type { ViewMode } from '../channel';
 import { plainText } from './plainText';
 import { applyVision } from './vision';
@@ -53,23 +53,60 @@ export function setFeatures(next: Record<string, boolean>): void {
   Reflect.set(globalThis, 'FEATURES', { ...STORYBOOK_FEATURES, ...next });
 }
 
-/** `globals.backgrounds` on the page of a story, or on the box of one on a docs page. */
-export function applyBackground(el: HTMLElement, globals: Globals, parameters: Parameters): void {
+const GRID_PROPERTIES = ['background-size', 'background-position', 'background-image'];
+
+const gridLine = (alpha: number, turn: string): string =>
+  `linear-gradient(${turn}rgba(130, 130, 130, ${String(alpha)}) 1px, transparent 1px)`;
+const square = (px: number): string => `${String(px)}px ${String(px)}px`;
+
+/** Fine lines for every cell and stronger ones every `cellAmount` cells, as Storybook draws them. */
+function drawGrid(el: HTMLElement, parameters: Parameters, docs: boolean): void {
+  const { cellSize, cellAmount, opacity, offsetX, offsetY } = gridSettings(parameters, docs);
+  const sizes = [cellSize * cellAmount, cellSize * cellAmount, cellSize, cellSize];
+  const images = [
+    gridLine(opacity, ''),
+    gridLine(opacity, '90deg, '),
+    gridLine(opacity / 2, ''),
+    gridLine(opacity / 2, '90deg, '),
+  ];
+  const at = `${String(offsetX)}px ${String(offsetY)}px`;
+  el.style.setProperty('background-size', sizes.map(square).join(', '), 'important');
+  el.style.setProperty('background-position', sizes.map(() => at).join(', '), 'important');
+  el.style.setProperty('background-image', images.join(', '), 'important');
+}
+
+/** `globals.backgrounds` on the page of a story, or on the box of one on a docs page (`docs`). */
+export function applyBackground(
+  el: HTMLElement,
+  globals: Globals,
+  parameters: Parameters,
+  docs = false,
+): void {
   const on = features['backgrounds'] !== false;
+  for (const property of GRID_PROPERTIES) el.style.removeProperty(property);
   el.style.background = on ? (backgroundColor(globals, parameters) ?? '') : '';
   const grid = on && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
   el.toggleAttribute('data-soroe-grid', grid);
-  const cell = `${String(gridCellSize(parameters))}px`;
-  if (grid) el.style.setProperty('background-size', `${cell} ${cell}`, 'important');
+  if (grid) drawGrid(el, parameters, docs);
 }
 
 /** Whether the components are in a theme that is called dark: its other names are the project's own. */
 export const isDarkTheme = ({ [THEME_GLOBAL]: theme }: Globals): boolean =>
   typeof theme === 'string' && theme.toLowerCase() === 'dark';
 
-/** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`), `outline` and `vision`. */
+/** `lang` for what is written in the language of `value` (`parameters.htmlLang`, `docs.lang`). */
+export function setLang(el: Element | null, value: unknown): void {
+  if (typeof value === 'string' && value !== '') el?.setAttribute('lang', value);
+  else el?.removeAttribute('lang');
+}
+
+/**
+ * Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`), `outline` and `vision`.
+ * `parameters.htmlLang` goes on the story's root, as there.
+ */
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
   applyBackground(document.body, globals, parameters);
+  setLang(document.querySelector('#storybook-root'), parameters['htmlLang']);
   document.documentElement.toggleAttribute('data-soroe-dark', isDarkTheme(globals));
   document.body.toggleAttribute(
     'data-soroe-outline',

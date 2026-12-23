@@ -79,7 +79,7 @@ export type ResolvedConfig = {
   port: number;
   /** The `stories` and `docs` entries, for auto-titles (src/storiesSpec.ts). */
   titleSpecs: TitleSpec[];
-  storySort?: StorySort | undefined;
+  storySorts: readonly StorySort[];
   /** Modules swapped while bundling (config `mocks` + `sb.mock` in the preview file). */
   mocks: MockEntry[];
   /**
@@ -232,7 +232,7 @@ export async function loadConfig(
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     allowedHosts: user.core?.allowedHosts ?? [],
     define: { ...envDefines(root, user.env), ...user.define },
-    storySort: user.storySort,
+    storySorts: Array.isArray(user.storySorts) ? user.storySorts : [],
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     // The Accessibility panel and the vision filter come with @soroe/addon-a11y
     features: addons.some((a) => a.id === A11Y_ADDON)

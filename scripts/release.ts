@@ -21,8 +21,9 @@
  */
 /* oxlint-disable no-await-in-loop -- パッケージは 1 つずつ順に確かめて出す（本体が先。並べると順序が崩れ、どこで落ちたか読めない） */
 import { appendFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
+import { publishManifestOf } from './publishManifest';
 import {
   annotate,
   distTags,
@@ -203,11 +204,14 @@ async function publishAll(): Promise<boolean> {
       console.log(`${pkg.name}@${pkg.version} は公開済み`);
       continue;
     }
-    if (dir === '.') {
-      // workspaces は開発用。公開物に残すと yarn 1 が入れるときに警告を出すので、この作業ツリーの写しから外す
-      const { workspaces: _w, '//workspaces': _c, ...rest } = pkg.raw;
-      await writeFile('package.json', `${JSON.stringify(rest, null, 2)}\n`);
-    }
+    // ソースを出すパッケージは、この作業ツリーの写しの package.json を公開用に書き換える：exports に型の宣言（dts/）を
+    // 足し、開発用の workspaces を外す（scripts/publishManifest.ts。宣言が無ければここで止まる）。
+    // 作ったフォルダを出すもの（ui・icons）の package.json は、pack.ts がもう公開用に書いている
+    if (pkg.output === undefined)
+      await writeFile(
+        join(dir, 'package.json'),
+        `${JSON.stringify(await publishManifestOf(dir), null, 2)}\n`,
+      );
     // --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     // --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
     await Bun.$`npm publish --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`.cwd(

@@ -20,7 +20,10 @@ import { setCanvasLoading } from './ui';
 import { uiTheme } from './uiMode';
 import { applyUrlGlobals, syncUrl, urlArgsApplied } from './url';
 
-const MAX_ACTIONS = 200;
+/** Storybook's default for `configureActions({ limit })`. */
+const MAX_ACTIONS = 50;
+/** `configureActions({ clearOnStoryChange: false })`, as the last action said. */
+let keepActions = false;
 
 /** Asks the preview to show the selected story, applying args from the URL once. */
 export function requestSelected(app: App, includeDiff: boolean): void {
@@ -48,7 +51,7 @@ export function resetStoryState(): void {
   state.args = {};
   state.initialArgs = {};
   state.argTypes = {};
-  state.actions = [];
+  if (!keepActions) state.actions = [];
   state.play = undefined;
   state.a11y = undefined;
   state.storyGlobals = {};
@@ -71,7 +74,8 @@ function logAction(msg: Extract<ToManager, { type: 'action' }>): void {
       count: 1,
     });
   }
-  if (state.actions.length > MAX_ACTIONS) state.actions.shift();
+  keepActions = msg.keep === true;
+  state.actions = state.actions.slice(-(msg.limit ?? MAX_ACTIONS));
 }
 
 export function handlePreviewMessage(

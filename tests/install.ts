@@ -22,7 +22,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 
+import { declarations } from '../scripts/declarations';
 import { assertIncludes, bunlessPath, exists, fail, InstallCheckError } from './installHelpers';
+import { packed } from './packed';
 
 type ShellArgs = Parameters<typeof Bun.$> extends [TemplateStringsArray, ...infer R] ? R : never;
 
@@ -55,16 +57,12 @@ function sh(cwd: string, env: Record<string, string | undefined> = {}) {
 }
 
 // --- tarball -----------------------------------------------------------------------
-// --ignore-scripts: 念のため（パッケージにライフサイクルスクリプトは置かない）
-async function pack(dir: string): Promise<string> {
-  const out = await Bun.$`npm pack --ignore-scripts --silent --pack-destination ${work}`
-    .cwd(dir)
-    .text();
-  return join(work, out.trim());
-}
-const tarball = await pack(root);
+// 公開するのと同じ形で作る（型の宣言を入れ、package.json の exports がそれを指す。tests/packed.ts）
+process.chdir(root);
+await declarations();
+const tarball = await packed('.', work);
 // MDX はアドオン（別パッケージ）。satteri（OS 別バイナリ）はこちらの依存
-const addon = await pack(join(root, 'packages/addon-mdx'));
+const addon = await packed('packages/addon-mdx', work);
 console.log(`packed: ${tarball} ${addon}`);
 
 const mdxPage = `import { Canvas, Meta } from '@soroe/soroe/blocks';

@@ -66,6 +66,8 @@ export default {
         'tests/fixtures/**/*.ts',
         // 自分の node_modules を入れて動かすプロジェクト（mise の test:vite）。依存はここには無い
         '!tests/fixtures/vite-project/**',
+        // 公開する形のパッケージを入れて、使う側の tsc で見るプロジェクト（mise の test:types）。依存は試験が置く
+        '!tests/fixtures/typecheck/**',
         // docgen の試験が node_modules に写して読むパッケージ
         'tests/fixtures/docgen-package/**',
         // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
@@ -106,6 +108,7 @@ export default {
         'scripts/**/*.ts',
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass,less,styl,stylus}',
         '!tests/fixtures/vite-project/**',
+        '!tests/fixtures/typecheck/**',
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む

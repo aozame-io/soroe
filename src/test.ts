@@ -210,7 +210,9 @@ function instrumentUserEvent<U extends object>(target: U): U {
   });
 }
 
-export const userEvent = instrumentUserEvent(baseUserEvent);
+// The annotation keeps the declaration file short: without it the whole type is written out, and that
+// type has private members, which a declaration cannot hold (scripts/declarations.ts).
+export const userEvent: typeof baseUserEvent = instrumentUserEvent(baseUserEvent);
 export { userEvent as uninstrumentedUserEvent, type UserEvent } from '#vendor/testing.js';
 
 // ---------- spies ----------

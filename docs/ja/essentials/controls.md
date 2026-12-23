@@ -56,6 +56,9 @@ export const Playground: StoryObj<typeof meta> = {};
 
 - **グループ**: `table.category` を書くと、見出しの下に行をまとめます。`table.subcategory` を書くと、その中に 2 段目の見出しが付きます。
 - **読み取り専用の行**: `table.readonly` を書くと、コントロールは表示され、値は変えられません。
+- **値の無い args**: 真偽値・数値・オブジェクトの arg に値が無いときは、入力欄の代わりにボタン（「真偽値を設定」「数値を設定」
+  「オブジェクトを設定」）を表示します。Storybook と同じく、「未設定」と `false` を見分けられます。ボタンを押すと `false`、`0`、`{}`
+  （配列は `[]`）が入ります。値の無い `range` は、つまみが最小値の位置にあり、数字の代わりに `--` を表示します。
 - **条件付きの行**: `if: { arg: 'name' }` は、その arg が truthy のときだけコントロールを表示します。`truthy: false`、`exists`、
   `eq`、`neq` で条件を細かくでき、`{ global: 'theme', eq: 'dark' }` で globals も調べられます。
 - **マッピング**: `mapping` は選択肢のキーをストーリーに渡す値に変えます
@@ -128,4 +131,4 @@ export const Default: StoryObj<typeof meta> = {};
 バーを隠すには、ストーリーかコンポーネント（カタログ全体で隠すならプレビューファイル）で
 `parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログにはバーは出ません。
 
-<!-- translated from: e9ec0577df5c -->
+<!-- translated from: b76800d270dc -->

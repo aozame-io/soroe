@@ -32,7 +32,7 @@ export function toUserConfig(value: unknown): UserConfig {
     define: stringRecord(value['define']),
     viteConfigPath: value['viteConfigPath'] === false ? false : stringOr(value['viteConfigPath']),
     viteFinal: toViteFinal(value['viteFinal']),
-    storySort: toStorySort(value['storySort']),
+    storySorts: toStorySorts(value['storySort'], value['storySorts']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
     experimental_indexers: toIndexers(value['experimental_indexers']),
@@ -95,6 +95,17 @@ function toStorySort(value: unknown): StorySort | undefined {
     ...(typeof includeNames === 'boolean' ? { includeNames } : {}),
     ...(typeof locales === 'string' ? { locales } : {}),
   };
+}
+
+/** `storySort` first, then `storySorts` (a function is given the sorters so far, as Storybook's presets are). */
+function toStorySorts(one: unknown, more: unknown): StorySort[] {
+  const first = toStorySort(one);
+  const existing = first === undefined ? [] : [first];
+  const list: unknown =
+    typeof more === 'function' ? Reflect.apply(more, undefined, [[...existing]]) : more;
+  if (!Array.isArray(list)) return existing;
+  const sorters = list.map(toStorySort).filter((s) => s !== undefined);
+  return typeof more === 'function' ? sorters : [...existing, ...sorters];
 }
 
 function toHtmlOption(value: unknown): HtmlOption | undefined {
