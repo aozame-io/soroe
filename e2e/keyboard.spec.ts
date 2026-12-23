@@ -14,6 +14,8 @@ test.describe('keyboard', () => {
     const tree = page.getByRole('tree');
     await expect(tree.locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
     await catalog.search().focus();
+    // 空の検索欄にいる間は「最近開いた項目」が木の代わりに出る。Tab で出ると木に戻る
+    await page.keyboard.press('Tab');
     const selected = page.getByRole('treeitem', { selected: true });
     for (let i = 0; i < 6 && !(await selected.evaluate((el) => el.matches(':focus'))); i += 1)
       await page.keyboard.press('Tab');

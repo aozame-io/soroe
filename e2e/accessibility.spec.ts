@@ -101,6 +101,13 @@ const SCREENS: Record<string, Screen> = {
       await expect(catalog.page.getByRole('region', { name: /In docs/u })).toBeVisible();
     },
   },
+  'the list of what was opened recently, with a row picked by the arrow keys': {
+    open: async (catalog) => {
+      await catalog.search().focus();
+      await catalog.search().press('ArrowDown');
+      await expect(catalog.page.locator('#soroe-recent-active')).toBeVisible();
+    },
+  },
   'a list of the toolbar': {
     open: (catalog) => catalog.toolbar().locator('[aria-haspopup="listbox"]').first().click(),
   },

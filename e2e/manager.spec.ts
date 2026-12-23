@@ -69,7 +69,53 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('components-forms-textfield--typing')).toBeVisible();
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await catalog.search().fill('');
+      await catalog.search().blur();
       await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
+    });
+
+    test('lists what was opened recently while the search box is focused and empty', async ({
+      catalog,
+    }) => {
+      const recent = catalog.page.getByRole('region', { name: 'Recently opened' });
+      // 開いた順は、Button（beforeEach）、LoginForm、Button
+      await catalog.open('react', 'path=/story/patterns-loginform--empty');
+      await catalog.sidebarItem('components-button--primary').click();
+      await expect(catalog.page).toHaveURL(/path=\/story\/components-button--primary/u);
+      await expect(recent).toBeHidden();
+      await catalog.search().focus();
+      // 新しい順。ストーリーはコンポーネントの 1 行になる
+      await expect(recent.getByRole('link').first()).toContainText('Button');
+      await expect(catalog.page.getByRole('tree')).toBeHidden();
+      // 打ち始めると木に戻り、消すとまた一覧
+      await catalog.search().fill('login');
+      await expect(recent).toBeHidden();
+      await expect(catalog.sidebarItem('patterns-loginform--empty')).toBeVisible();
+      await catalog.search().fill('');
+      const second = recent.getByRole('link').nth(1);
+      const href = await second.getAttribute('href');
+      await second.click();
+      await expect(recent).toBeHidden();
+      await expect(catalog.page.getByRole('tree')).toBeVisible();
+      expect(catalog.page.url()).toContain(href ?? 'no href');
+      // ごみ箱のボタンで、いま開いているものだけが残る
+      // キーボードでは、検索欄にいるまま矢印で選んで Enter
+      await catalog.search().focus();
+      await catalog.search().press('ArrowDown');
+      await expect(catalog.search()).toHaveAttribute(
+        'aria-activedescendant',
+        'soroe-recent-active',
+      );
+      await expect(catalog.page.locator('#soroe-recent-active')).toHaveAttribute(
+        'href',
+        href ?? '',
+      );
+      await catalog.search().press('Tab');
+      await expect(catalog.page.getByRole('tree')).toBeVisible();
+      await catalog.search().focus();
+      await catalog.page.getByRole('button', { name: 'Clear recently opened items' }).click();
+      await expect(catalog.page.getByRole('tree')).toBeVisible();
+      await catalog.search().focus();
+      await expect(recent.getByRole('link')).toHaveCount(1);
     });
 
     test('finds text of docs pages, and opens the page there with the words marked', async ({
@@ -97,6 +143,7 @@ test.describe('manager', () => {
 
     test('opens the first match with Enter and clears with Escape', async ({ catalog }) => {
       await catalog.search().fill('login invalid');
+      await expect(catalog.sidebarItem('patterns-loginform--invalid-submit')).toBeVisible();
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await catalog.search().press('Enter');
       await expect(catalog.page).toHaveURL(/path=\/story\/patterns-loginform--invalid-submit/u);
@@ -121,6 +168,7 @@ test.describe('manager', () => {
       await clear.click();
       await expect(catalog.search()).toHaveValue('');
       await expect(catalog.search()).toBeFocused();
+      await catalog.search().blur();
       await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
       await expect(clear).toBeHidden();
     });

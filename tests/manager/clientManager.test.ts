@@ -918,6 +918,8 @@ describe('manager', () => {
     $('.soroe-search-clear').click();
     expect(search.value).toBe('');
     expect(document.activeElement).toBe(search);
+    // focused and empty, the box shows what was opened last; the tree is back when the focus leaves
+    search.blur();
     expect($('.soroe-sidebar-body').textContent).not.toBe('No stories match your search.');
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
     expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);

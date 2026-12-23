@@ -487,6 +487,8 @@ export const zhCn: Messages = {
   '{n} result': '找到 {n} 个结果',
   '{n} results': '找到 {n} 个结果',
   'In docs and descriptions': '在文档和说明中',
+  'Recently opened': '最近打开',
+  'Clear recently opened items': '清除最近打开的项目',
   'Searching docs and descriptions…': '正在搜索文档和说明…',
   'Show more': '显示更多',
   'Docs page': '文档页面',

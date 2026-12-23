@@ -13,7 +13,9 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 - **Search** with `⌘ K` / `Ctrl K`. The search matches titles and story names: every
   word you type must appear in them, in any order (`forms button`, `Forms/Button`). It also looks in
-  [the text of the catalog](#search-in-docs-and-descriptions).
+  [the text of the catalog](#search-in-docs-and-descriptions). While the search field is focused and
+  empty, the sidebar lists what you opened recently, one row per component, as Storybook does. Pick a
+  row with the arrow keys and `Enter`, or click it. The bin button clears the list.
 - **Filter by tag** with the button next to the search field. Include or exclude tags, or use the
   built-in filters for docs pages, stories with a play function and tests. The selection is kept in
   the URL (`tags=`), so you can share a filtered view.
