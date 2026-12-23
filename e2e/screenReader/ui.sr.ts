@@ -57,7 +57,13 @@ test.describe('Soroe UI with a screen reader', () => {
     await screenReader.press('Enter');
     await heard.keyTo(page.getByRole('button', { name: 'Remove', exact: true }));
     // The toast is not focused: only a live region makes it heard
-    await heard.after(() => screenReader.press('Enter'), /The member is removed/u);
+    // and the focus goes to the next row, not to the top of the page. The name of the button that
+    // closes the toast is not said twice (NVDA read its tooltip after its name)
+    await heard.after(
+      () => screenReader.press('Enter'),
+      /The member is removed(?!\W+Undo\W+Close\W+Close)/u,
+      /Actions for Ben Okafor/u,
+    );
   });
 
   test('should say a toast that a menu item shows', async ({ page, screenReader, heard }) => {
