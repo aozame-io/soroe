@@ -29,7 +29,7 @@ export default function ProfilePicture() {
 }
 ```
 
-- 画像の渡し方は 4 つあります。ボタンを押して端末のファイルから選ぶ、ファイルを画像の上に落とす、部品にフォーカスがある間に画像を貼り付ける、`camera` を付けて写真を撮る、の 4 つです
+- 画像の渡し方は 4 つあります。ボタンを押して端末のファイルから選ぶ、ファイルを画像の上に落とす、部品にフォーカスがある間に画像を貼り付ける、`camera` を付けて写真を撮る、の 4 つです。`accept` と `maxFileSize` はファイルに対する決まりで、ここで撮った写真が断られることはありません
 - 画像を渡すとダイアログが開き、丸い枠の後ろに画像が出ます。使う人は画像を動かし、大きくし、回してから「保存」を押します
 - `onSave` は結果を `Blob` で受け取ります。1 辺が `size` ピクセル（何も渡さなければ 512）の正方形で、形式は `type` に並べたうちブラウザーが書き出せる最初のもの（WebP、次に JPEG）です。どこへ送るかはアプリのコードで決めます。`fetch`、署名付きのアドレス、フォームのどれでもかまいません
 - `onSave` の Promise が終わるまで、ボタンは待っている印になり、ダイアログは閉じられません。reject されたときは、合わせた画像のままダイアログが残り、保存できなかったことを伝えます。「保存」を押すともう一度試せます。`onRemove` の待ち方と失敗の伝え方も同じです
@@ -110,8 +110,8 @@ export default function CoverCrop() {
 
 ### 自分のボタン {#your-own-buttons}
 
-`ImageCrop` は描き方の 1 つです。`ImageCrop` がすることは、すべて `controls` にあります。枠の幅を単位にした `moveBy(x, y)`、`zoomBy(times)`、`zoomTo(zoom)`、90 度ずつ回す `turn(1)` と `turn(-1)`、`tiltTo(degrees)`、`flip()`、`setRatio(ratio)`、`undo()`、`reset()`、`retry()` です。`state.crop` は今の合わせ方です。`x` と `y` は枠の真ん中に来る画像の点を 0 から 1 で表し、`zoom` は入るだけ全部を見せているときが 1、`rotation` の単位は度です。これを取っておいて `start` に渡すと、あとで続きから始められます。
+`ImageCrop` は描き方の 1 つです。`ImageCrop` がすることは、すべて `controls` にあります。枠の幅を単位にした `moveBy(x, y)`、`zoomBy(times)`、`zoomTo(zoom)`、90 度ずつ回す `turn(1)` と `turn(-1)`、`tiltTo(degrees)`、`flip()`、`setRatio(ratio)`、`undo()`、`reset()`、`retry()` です。`state.crop` は今の合わせ方です。`x` と `y` は枠の真ん中に来る画像の点を 0 から 1 で表し、`zoom` は入るだけ全部を見せているときが 1、`rotation` の単位は度です。`state.tilt` はそのうち `tiltTo` で決めた分で、-45 から 45 までの値です。自分でスライダーを作るときの値に使います。`state.crop` を取っておいて `start` に渡すと、あとで続きから始められます。
 
 <!-- props: ImageCrop -->
 
-<!-- translated from: 203d1366b9e1 -->
+<!-- translated from: e6f86019e0f4 -->

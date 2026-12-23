@@ -166,6 +166,20 @@ describe('a file that is refused', () => {
     await choose(new File([new Uint8Array(2_500_001)], 'big.png', { type: 'image/png' }));
     expect(alerts()).toEqual(['The file is larger than 2.5 MB. Choose a smaller one.']);
   });
+  test('while the dialog is open, it is said there, and the picture that is being cut stays', async () => {
+    await show({ accept: 'image/jpeg' });
+    await choose(photo);
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    const files = [new File(['x'], 'a.gif', { type: 'image/gif' })];
+    Object.defineProperty(paste, 'clipboardData', { value: { files } });
+    dialog().dispatchEvent(paste);
+    await flush(60);
+    expect(one('dialog [role="alert"]').textContent).toBe(
+      'This file could not be read as a picture. Choose another one.',
+    );
+    expect(alerts()).toHaveLength(1);
+    expect(button('Save').disabled).toBe(false);
+  });
   test('while the part is disabled, nothing is taken', async () => {
     await show({ disabled: true, src: '/a.png', onRemove: () => undefined });
     expect(

@@ -93,6 +93,13 @@ describe('the camera', () => {
     expect(stopped).toHaveBeenCalledTimes(1);
     expect(buttons('Save')[0]?.disabled).toBe(false);
   });
+  test('takes a photo whatever files the app lets people choose', async () => {
+    await show({ accept: 'image/jpeg', maxFileSize: 1 });
+    await press(buttons('Take a photo')[0]);
+    await press(buttons('Take a photo')[1]);
+    expect(one('dialog h2').textContent).toBe('Adjust the picture');
+    expect(all('[role="alert"]')).toEqual([]);
+  });
   test('that is not allowed closes the dialog and says what else to do', async () => {
     answer = () => Promise.reject(new Error('NotAllowedError'));
     await show({ square: true });

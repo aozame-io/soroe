@@ -1,6 +1,8 @@
-/** The list of components in the catalog says what is really there. */
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
+
+/** The list of components in the catalog says what is really there. */
+import { Glob } from 'bun';
 
 import { loadConfig } from '../../../src/config/config';
 import { buildIndex } from '../../../src/indexer/indexer';
@@ -11,11 +13,16 @@ const catalog = join(import.meta.dir, '..');
 const ui = join(catalog, '../ui');
 const all = Object.values(GROUPS).flat();
 
+/** What the package gives: jsx/index.ts, and the lists it passes on, one for each theme (lib/indexCrop.ts). */
+async function entry(): Promise<string> {
+  const files = ['jsx/index.ts', ...new Glob('jsx/lib/index*.ts').scanSync(ui)];
+  const texts = await Promise.all(files.map((file) => Bun.file(join(ui, file)).text()));
+  return texts.join('\n');
+}
+
 test('each component that the list has is exported', async () => {
-  const texts = await Promise.all(
-    ['jsx/index.ts', 'jsx/soroe.ts'].map((file) => Bun.file(join(ui, file)).text()),
-  );
-  const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
+  const inside = await Bun.file(join(ui, 'jsx/soroe.ts')).text();
+  const exported = new Set(`${await entry()}\n${inside}`.match(/\b[A-Z]\w+/gu));
   const have = all.flatMap((part) => part.have ?? []);
   expect(have.length).toBeGreaterThan(20);
   expect(have.filter((name) => !exported.has(name))).toEqual([]);
@@ -31,8 +38,8 @@ test('the page shows every group, and no title twice', async () => {
 });
 
 async function publicNames(): Promise<string[]> {
-  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
-  return [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
+  const given = await entry();
+  return [...given.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
     (m.groups?.['list'] ?? '')
       .split(',')
       .map((name) => name.trim())

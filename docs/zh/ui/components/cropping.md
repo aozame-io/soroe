@@ -29,7 +29,7 @@ export default function ProfilePicture() {
 }
 ```
 
-- 图片有四种来源：按钮打开设备上的文件；把文件拖到图片上；焦点在组件内时粘贴图片；加上 `camera` 后拍一张照片
+- 图片有四种来源：按钮打开设备上的文件；把文件拖到图片上；焦点在组件内时粘贴图片；加上 `camera` 后拍一张照片。`accept` 和 `maxFileSize` 只针对文件：在这里拍的照片不会被拒绝
 - 随后对话框打开，图片显示在圆形框的后面。用户移动、放大、旋转图片，然后按“保存”
 - `onSave` 以 `Blob` 接收结果：边长为 `size` 像素的正方形（不传时为 512），格式是 `type` 中浏览器能写出的第一个（WebP，其次是 JPEG）。发送到哪里由你的代码决定：`fetch`、签名地址、表单都可以
 - `onSave` 的 Promise 结束之前，按钮显示等待状态，对话框不能关闭。被拒绝时，对话框保持打开，图片保持调整后的样子，并说明没有保存成功，按“保存”可以重试。`onRemove` 的等待和失败方式相同
@@ -110,8 +110,8 @@ export default function CoverCrop() {
 
 ### 自己的按钮 {#your-own-buttons}
 
-`ImageCrop` 只是其中一种画法。它做的一切都在 `controls` 里：以框的宽度为单位的 `moveBy(x, y)`、`zoomBy(times)`、`zoomTo(zoom)`、每次旋转 90 度的 `turn(1)` 和 `turn(-1)`、`tiltTo(degrees)`、`flip()`、`setRatio(ratio)`、`undo()`、`reset()` 和 `retry()`。`state.crop` 是当前的调整：`x` 和 `y` 表示位于框中央的图片上的点，取 0 到 1；`zoom` 在显示尽可能多的内容时为 1；`rotation` 以度为单位。保存它，并作为 `start` 传回，就可以以后继续。
+`ImageCrop` 只是其中一种画法。它做的一切都在 `controls` 里：以框的宽度为单位的 `moveBy(x, y)`、`zoomBy(times)`、`zoomTo(zoom)`、每次旋转 90 度的 `turn(1)` 和 `turn(-1)`、`tiltTo(degrees)`、`flip()`、`setRatio(ratio)`、`undo()`、`reset()` 和 `retry()`。`state.crop` 是当前的调整：`x` 和 `y` 表示位于框中央的图片上的点，取 0 到 1；`zoom` 在显示尽可能多的内容时为 1；`rotation` 以度为单位。`state.tilt` 是其中由 `tiltTo` 设置的部分，取 -45 到 45，可用作自制滑块的值。保存 `state.crop`，并作为 `start` 传回，就可以以后继续。
 
 <!-- props: ImageCrop -->
 
-<!-- translated from: 203d1366b9e1 -->
+<!-- translated from: e6f86019e0f4 -->

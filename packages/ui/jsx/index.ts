@@ -221,17 +221,7 @@ export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
-export { AvatarUpload, type AvatarUploadProps } from './lib/avatarUpload';
-export { ImageCrop, type ImageCropProps, type ImageCropRatio } from './lib/imageCrop';
-export {
-  useImageCrop,
-  type ImageCropControls,
-  type ImageCropHandle,
-  type ImageCropOptions,
-  type ImageCropState,
-} from './lib/useImageCrop';
-export type { Crop } from './lib/cropMath';
-export type { CropOutput, PictureError, PictureFile, PictureType } from './lib/cropPicture';
+export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export { Board, type BoardColumn, type BoardProps } from './lib/board';
 export {

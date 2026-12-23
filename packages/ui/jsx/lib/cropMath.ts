@@ -35,8 +35,14 @@ export function angle(degrees: number): number {
   return turned > HALF ? turned - 360 : turned;
 }
 
-/** How far it is turned away from the nearest quarter turn, from -45 to 45. */
-export const tiltOf = (rotation: number): number => rotation - RIGHT * Math.round(rotation / RIGHT);
+/**
+ * How far it is turned away from the nearest quarter turn, from -45 to 45. Half way between two of
+ * them the number alone does not say which it was turned from: the smaller one is taken.
+ */
+export function tiltOf(rotation: number): number {
+  const quarters = Math.ceil(Math.abs(rotation) / RIGHT - 0.5);
+  return rotation - RIGHT * quarters * Math.sign(rotation);
+}
 
 /** A quarter of a turn has whole numbers: what a float makes of them would add up over many turns. */
 const QUARTERS: readonly (readonly [number, number])[] = [

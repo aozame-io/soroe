@@ -23,11 +23,10 @@ import { Icon } from '../icon';
 import { SegmentedControl } from '../toggle';
 import { useLocale, useWords } from './context';
 import { followFingers } from './cropFingers';
-import { tiltOf } from './cropMath';
 import { drawCrop } from './cropPicture';
+import type { ImageCropHandle } from './imageCropTypes';
 import { VisuallyHidden } from './layout';
 import { Slider } from './slider';
-import type { ImageCropHandle } from './useImageCrop';
 
 import s from './imageCrop.module.css';
 
@@ -115,7 +114,7 @@ export function ImageCrop({ crop, label, round = false, ratios, className }: Ima
   /** The sign is the same in every language, where the unit of `Intl` is `deg` in some. */
   const degrees = { format: (value: number): string => `${whole.format(value)}°` };
   const zoom = Math.round(state.crop.zoom * 100);
-  const tilt = Math.round(tiltOf(state.crop.rotation));
+  const tilt = Math.round(state.tilt);
   /** After a button: what a slider says by itself has to be told here. */
   const tell = (act: () => void) => (): void => {
     act();

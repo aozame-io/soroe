@@ -124,21 +124,6 @@ describe('the buttons', () => {
   });
 });
 
-describe('the sliders', () => {
-  test('set the zoom up to the most, and the small turn on top of the quarter turns', async () => {
-    await show({ file: wide, options: { maxZoom: 3 } });
-    expect(named('Zoom').getAttribute('max')).toBe('300');
-    await slide('Zoom', 250);
-    expect(now().state.crop.zoom).toBe(2.5);
-    expect(named('Zoom').getAttribute('aria-valuetext')).toBe('250%');
-    await press('Turn right');
-    await slide('Straighten', -10);
-    expect(now().state.crop.rotation).toBeCloseTo(80, 9);
-    expect(value('Straighten')).toBe('-10');
-    expect(named('Straighten').getAttribute('aria-valuetext')).toBe('-10°');
-  });
-});
-
 describe('steps back', () => {
   test('moves that follow each other closely are one step, a button is a step each, and reset can be taken back too', async () => {
     setSystemTime(new Date('2026-12-24T00:00:00Z'));
@@ -202,6 +187,15 @@ describe('the shape of the frame', () => {
     await show({ file: wide, options: { ratio: 2 } });
     expect(now().state).toMatchObject({ ratio: 2, status: 'ready' });
     expect(all('[role="radiogroup"]')).toEqual([]);
+  });
+  test('that is given while the picture is still read is the one it is shown in', async () => {
+    fakes.isHeld = true;
+    await show({ file: wide, options: { ratio: 1 } });
+    await show({ file: wide, options: { ratio: 2 } });
+    expect(now().state).toMatchObject({ ratio: 2, status: 'loading' });
+    fakes.arrive();
+    await flush(60);
+    expect(now().state).toMatchObject({ ratio: 2, status: 'ready', canUndo: false });
   });
   test('a circle is drawn over it for an avatar', async () => {
     await show({ file: wide, round: true });

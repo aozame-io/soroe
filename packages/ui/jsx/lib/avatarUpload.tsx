@@ -109,24 +109,26 @@ export function AvatarUpload(props: AvatarUploadProps) {
   const close = (): void => {
     dialog()?.close();
   };
-  const take = (picked: File | Blob | undefined): void => {
+  /** Where the person looks: in the dialog while it is open, which covers the buttons. */
+  const refuse = step === 'closed' ? setProblem : setFault;
+  const cut = (picked: Blob): void => {
+    setFile(picked);
+    open('crop');
+  };
+  const take = (picked: File | undefined): void => {
     if (picked === undefined || disabled || busy !== undefined) return;
     const isPicture = picked.type === '' || picked.type.startsWith('image/');
-    if (
-      !isPicture ||
-      !accepts({ name: 'name' in picked ? picked.name : '', type: picked.type }, accept)
-    ) {
-      setProblem(words.cannotRead);
+    if (!isPicture || !accepts(picked, accept)) {
+      refuse(words.cannotRead);
     } else if (maxFileSize !== undefined && picked.size > maxFileSize) {
       const most = new Intl.NumberFormat(locale, {
         style: 'unit',
         unit: 'megabyte',
         maximumFractionDigits: 1,
       });
-      setProblem(words.tooLarge(most.format(maxFileSize / MEGA)));
+      refuse(words.tooLarge(most.format(maxFileSize / MEGA)));
     } else {
-      setFile(picked);
-      open('crop');
+      cut(picked);
     }
   };
   const save = async (): Promise<void> => {
@@ -163,7 +165,8 @@ export function AvatarUpload(props: AvatarUploadProps) {
   };
   const shoot = async (): Promise<void> => {
     const photo = await shutter?.shoot();
-    if (photo !== undefined) take(photo);
+    // `accept` and `maxFileSize` are about files that people choose: this one was made here
+    if (photo !== undefined) cut(photo);
   };
 
   const picture = shown !== undefined && shown.over === src ? shown.address : src;

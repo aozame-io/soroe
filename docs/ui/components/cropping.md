@@ -31,7 +31,8 @@ export default function ProfilePicture() {
 ```
 
 - A picture comes in four ways: the button opens the files of the device, a file is dropped on the picture, a picture is pasted
-  while the focus is in the component, and with `camera` a photo is taken
+  while the focus is in the component, and with `camera` a photo is taken. `accept` and `maxFileSize` are for files: a photo that is
+  taken here is not refused
 - A dialog then shows the picture behind a round frame. The person moves it, makes it larger and turns it, and presses `Save`
 - `onSave` gets the result as a `Blob`: a square of `size` pixels (512 if you say nothing), in the first of the formats in `type`
   that the browser can write (WebP, then JPEG). Where it goes is your code: a `fetch`, a signed address, a form
@@ -126,6 +127,7 @@ export default function CoverCrop() {
 `ImageCrop` is one way to draw it. `controls` has everything it does: `moveBy(x, y)` in widths of the frame, `zoomBy(times)`,
 `zoomTo(zoom)`, `turn(1)` and `turn(-1)` for quarter turns, `tiltTo(degrees)`, `flip()`, `setRatio(ratio)`, `undo()`, `reset()` and
 `retry()`. `state.crop` is what is set now: `x` and `y` name the point of the picture at the middle of the frame, from 0 to 1,
-`zoom` is 1 when as much as fits is shown, `rotation` is in degrees. Keep it, and give it back as `start` to go on later.
+`zoom` is 1 when as much as fits is shown, `rotation` is in degrees. `state.tilt` is the part of that which
+`tiltTo` set, from -45 to 45: the value for a slider of your own. Keep `state.crop`, and give it back as `start` to go on later.
 
 <!-- props: ImageCrop -->

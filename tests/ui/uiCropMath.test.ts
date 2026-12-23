@@ -51,7 +51,9 @@ describe('the frame on the picture', () => {
 describe('angles', () => {
   test('are kept between -180 and 180, and the tilt is what is left of the quarter turns', () => {
     expect([0, 180, -180, 190, 360, -270, 725].map(angle)).toEqual([0, 180, 180, -170, 0, 90, 5]);
-    expect([0, 10, 80, 90, 100, -50, 45].map(tiltOf)).toEqual([0, 10, -10, 0, 10, 40, -45]);
+    expect([0, 10, 80, 90, 100, -50].map(tiltOf)).toEqual([0, 10, -10, 0, 10, 40]);
+    // Half way between two quarter turns it belongs to the smaller one
+    expect([45, -45, 135, -135].map(tiltOf)).toEqual([45, -45, 45, -45]);
   });
 });
 

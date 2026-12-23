@@ -1,3 +1,4 @@
+/** A picture that is cut, drawn for a test: the part, what its hook gives, and the picture fakes. */
 import type {
   ImageCrop,
   ImageCropHandle,
@@ -5,7 +6,6 @@ import type {
   ImageCropRatio,
   useImageCrop,
 } from '../../packages/ui/jsx/index';
-/** A picture that is cut, drawn for a test: the part, what its hook gives, and the picture fakes. */
 import { jsx } from '../../vendor/preact';
 import { flush } from '../dom';
 import { all, draw, named } from '../stage';
