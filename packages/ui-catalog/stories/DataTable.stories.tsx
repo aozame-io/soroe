@@ -144,6 +144,35 @@ export const SortedByYou: StoryObj<Args> = {
     await waitFor(() => expect(names(canvas)[0]).toBe('Accordion.tsx'));
   }),
 };
+function PagedFiles(props: Args) {
+  const [count, setCount] = useState(2);
+  const [isLoading, setIsLoading] = useState(false);
+  const load = (): void => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setCount(count + 2);
+      setIsLoading(false);
+    }, 300);
+  };
+  return (
+    <DataTable
+      {...props}
+      rows={props.rows.slice(0, count)}
+      loading={isLoading}
+      onLoadMore={count < props.rows.length ? load : undefined}
+    />
+  );
+}
+
+/** The rows come part by part, here with a button. Sort and filter such a table on your server. */
+export const LoadMoreButton: StoryObj<Args> = {
+  args: { columns: PLAIN, more: 'button', noMore: 'No more files' },
+  render: (args) => <PagedFiles {...args} />,
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(names(canvas)).toHaveLength(4));
+  }),
+};
 export const NoRows: StoryObj<Args> = {
   args: { rows: [], empty: <Empty>No files yet</Empty> },
 };

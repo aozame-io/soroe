@@ -8,6 +8,8 @@ import { Button } from '../button';
 import { Icon } from '../icon';
 import { useLocale, useWords } from './context';
 import { VisuallyHidden } from './layout';
+import { MoreRow } from './loadMore';
+import { isBusy, isShown, type MoreProps } from './moreParts';
 import { Table } from './table';
 import { ColumnFilter, type FilterKind } from './tableFilter';
 import {
@@ -45,7 +47,7 @@ export type Column<Row> = {
   nowrap?: boolean;
 };
 
-export type DataTableProps<Row extends { id: string }> = {
+export type DataTableProps<Row extends { id: string }> = MoreProps & {
   /** What the rows are, for screen readers. */
   label: string;
   /** The first one names the row. */
@@ -100,6 +102,9 @@ type AllBoxProps = { label: string; count: number; of: number; onChange: (on: bo
 /** A table whose rows can be sorted by a column and chosen. For a plain one use `Table`. */
 export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>) {
   const { label, columns, onSort, onFilter, selected = [], onSelect, empty } = props;
+  const { onLoadMore, more, loading, error, onRetry, noMore } = props;
+  const parts: MoreProps = { onLoadMore, more, loading, error, onRetry, noMore };
+  const isWaiting = isBusy(parts) || isShown(error);
   const words = useWords();
   const locale = useLocale(props.locale);
   const { selectAllLabel = words.selectAll, selectLabel = ({ id }) => id } = props;
@@ -111,7 +116,7 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
   const rows = sortRows(filterRows(props.rows, columns, filters), columns, sort, locale);
   const isFiltered = columns.some(({ id }) => isFiltering(filters[id]));
   const count = rows.filter(({ id }) => selected.includes(id)).length;
-  const isEmpty = rows.length === 0 && (empty !== undefined || isFiltered);
+  const isEmpty = rows.length === 0 && !isWaiting && (empty !== undefined || isFiltered);
   /** What is chosen on another page stays chosen. */
   const elsewhere = (): string[] => selected.filter((id) => !rows.some((row) => row.id === id));
   const select = (id: string, on: boolean): void => {
@@ -235,10 +240,8 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
       </tbody>
     </Table>
   );
-  if (!columns.some(({ sortable, filter }) => sortable === true || filter !== undefined))
-    return table;
   return (
-    <div>
+    <div aria-busy={isBusy(parts) ? 'true' : undefined}>
       {table}
       {isFiltered ? (
         <div className={s['found']}>
@@ -252,6 +255,7 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
       <VisuallyHidden status>
         {said === '' && isFiltered ? words.found(rows.length) : said}
       </VisuallyHidden>
+      <MoreRow {...parts} count={props.rows.length} />
     </div>
   );
 }

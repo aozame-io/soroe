@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
+
+## components-list
+
+把同一类项目从上到下排列。有 `onLoadMore` 时，项目分批到达。
+
+- 在末尾自动加载，或用按钮加载（`more="button"`）：后面有页脚时请用按钮
+- `loading` 和 `error` 时，已有的项目会保留，提示显示在末尾
+- 没有更多时请省略 `onLoadMore`。用 `noMore` 说明
+- 屏幕阅读器会读出正在加载，以及到达了多少个
+
+## components-list--infinite-scroll
+
+末尾进入视野时，下一批就会到达。
+
+## components-list--load-more-button
+
+按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-virtuallist--infinite-scroll
+
+列表末尾进入视野时，更多的行就会到达。
+
 ## icons
 
 `@soroe/icons` 的全部图标。用英文单词搜索，点击即可复制它的 import 语句。

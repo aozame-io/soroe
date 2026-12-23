@@ -3,6 +3,7 @@
 - Rows and columns: `Table`. To sort them, filter them or choose some: `DataTable`
 - The facts about one thing: `DataList`
 - Things inside of things: `Tree`
+- Items below each other, also when they come part by part: `List`
 - Thousands of rows: `VirtualList`
 - A table to work in as in a spreadsheet: `DataGrid`
 - An order that the user decides: `SortableList`
@@ -306,6 +307,81 @@ The right arrow opens a folder, the left one closes it, and letters go to the ne
 Added after 0.1.0-alpha.4: to put more in a row, such as a link or a badge, draw it with `children`. Enter on the row presses the first link or button in it. Thousands of items are fine: those in sight come first and the others right after, so the search of the browser finds them all.
 
 <!-- props: Tree TreeItem -->
+
+## A list, and items that come part by part
+
+`List` shows items of one kind below each other. Give it `onLoadMore`, and it asks for the next part when its end comes into sight:
+
+```tsx file=src/OrderList.tsx
+import { Empty, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string };
+type Page = { orders: Order[]; next: string | undefined };
+type Props = { first: Page; load: (next: string) => Promise<Page> };
+
+export default function OrderList({ first, load }: Props) {
+  const [orders, setOrders] = useState(first.orders);
+  const [next, setNext] = useState(first.next);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function more() {
+    if (next === undefined || loading) return;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const page = await load(next);
+      setOrders((now) => [...now, ...page.orders]);
+      setNext(page.next);
+    } catch {
+      setError('The orders did not load.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <List
+      label="Orders"
+      items={orders}
+      loading={loading}
+      error={error}
+      onRetry={more}
+      onLoadMore={next === undefined ? undefined : more}
+      noMore="No more orders"
+      empty={<Empty>No orders yet.</Empty>}
+    >
+      {({ customer }) => customer}
+    </List>
+  );
+}
+```
+
+`DataTable` and `VirtualList` take the same props:
+
+| Prop         | What it is for                                                              |
+| ------------ | --------------------------------------------------------------------------- |
+| `onLoadMore` | There is more. Leave it out once the last part has come                     |
+| `more`       | `'scroll'` asks at the end by itself, `'button'` shows a button to ask with |
+| `loading`    | A part is on its way: `true`, or your own words for it                      |
+| `error`      | Why a part did not come. With `onRetry` there is a button to try again      |
+| `noMore`     | What to say at the end when there is no more                                |
+
+The components go by these rules:
+
+- The items that are there stay while a part loads, and when it fails. What is loading, or what went wrong, shows at the end
+- With no items yet, `loading` shows the shape of some items, and `error` takes the place of `empty`
+- A part that comes within a moment shows no spinner in between
+- A part that does not fill the window is followed by the next one, until the window is full or there is no more
+- Screen readers hear that more is loading, and how many items came
+
+Loading by itself never lets the user reach what follows the list. When a footer or links follow, take `more="button"`: the button keeps the focus, so that the keyboard goes on from where it was.
+
+Keep the items that have come outside the component that shows them, in the state of the page or in a cache. When the user comes back from an item, the list then has its length at once, and the browser puts it where it was scrolled to.
+
+A table that has only a part of its rows cannot sort or filter them: [let your server do it](#when-your-server-sorts-and-filters), and start again from the first part when the order or a filter changes.
+
+<!-- props: List -->
 
 ## Thousands of rows
 

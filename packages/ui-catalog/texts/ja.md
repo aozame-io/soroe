@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行を少しずつ読み込む表です。ここではボタンで読み込みます。こういう表の並べ替えと絞り込みは、サーバーでします。
+
+## components-list
+
+同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、少しずつ読み込みます。
+
+- 終わりで自動で読み込むか、ボタン（`more="button"`）で読み込む。フッターが続くならボタンにする
+- `loading` と `error` では、すでにある項目が残り、表示は終わりに出る
+- 続きがなくなったら `onLoadMore` を渡さない。`noMore` でそれを伝える
+- スクリーンリーダーは、読み込み中であることと、届いた数を読み上げる
+
+## components-list--infinite-scroll
+
+終わりが見えると、次の分が届きます。
+
+## components-list--load-more-button
+
+ボタンを押すと次の分が届きます。下のフッターにも届きます。
+
+## components-virtuallist--infinite-scroll
+
+リストの終わりが見えると、続きの行が届きます。
+
 ## icons
 
 `@soroe/icons` のアイコン全部です。英語の言葉で探して、押すと import の 1 行をコピーします。

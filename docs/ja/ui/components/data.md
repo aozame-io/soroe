@@ -3,6 +3,7 @@
 - 行と列: `Table`。並べ替え、絞り込み、行の選択があるなら `DataTable`
 - 1 つのものについての項目と値: `DataList`
 - 入れ子のもの: `Tree`
+- 縦に並べる項目。少しずつ読み込むときも: `List`
 - 何千もの行: `VirtualList`
 - 表計算のように使う表: `DataGrid`
 - 使う人が決める順番: `SortableList`
@@ -306,6 +307,81 @@ export default function Files() {
 行にリンクやバッジなどを足すときは、`children` で中身を描きます（0.1.0-alpha.4 より後に追加）。行で Enter を押すと、中の最初のリンクかボタンが押されます。項目は何千あってもかまいません。見える分を先に出し、残りをすぐ後から足すので、ブラウザーの検索でも全部見つかります。
 
 <!-- props: Tree TreeItem -->
+
+## リストと、少しずつ読み込む項目 {#a-list-and-items-that-come-part-by-part}
+
+`List` は同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、リストの終わりが見えたときに次の分を求めます。
+
+```tsx file=src/OrderList.tsx
+import { Empty, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string };
+type Page = { orders: Order[]; next: string | undefined };
+type Props = { first: Page; load: (next: string) => Promise<Page> };
+
+export default function OrderList({ first, load }: Props) {
+  const [orders, setOrders] = useState(first.orders);
+  const [next, setNext] = useState(first.next);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function more() {
+    if (next === undefined || loading) return;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const page = await load(next);
+      setOrders((now) => [...now, ...page.orders]);
+      setNext(page.next);
+    } catch {
+      setError('The orders did not load.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <List
+      label="Orders"
+      items={orders}
+      loading={loading}
+      error={error}
+      onRetry={more}
+      onLoadMore={next === undefined ? undefined : more}
+      noMore="No more orders"
+      empty={<Empty>No orders yet.</Empty>}
+    >
+      {({ customer }) => customer}
+    </List>
+  );
+}
+```
+
+`DataTable` と `VirtualList` も、次の同じ props を受け取ります。
+
+| props        | 使いみち                                                           |
+| ------------ | ------------------------------------------------------------------ |
+| `onLoadMore` | 続きがあることを示す。最後の分が届いたら渡さない                   |
+| `more`       | `'scroll'` は終わりで自動で求める。`'button'` は求めるボタンを出す |
+| `loading`    | 次の分を読み込んでいる。`true` か、それを伝える自分の言葉          |
+| `error`      | 読み込めなかった理由。`onRetry` があると、やり直すボタンが出る     |
+| `noMore`     | 続きがないときに、終わりに出す言葉                                 |
+
+部品は次の決まりで動きます。
+
+- 読み込み中も失敗したときも、すでにある項目は残る。読み込み中の表示と失敗の理由は終わりに出る
+- 項目がまだないとき、`loading` では項目の形が出る。`error` があると `empty` の代わりにそれが出る
+- すぐに届いた分では、スピナーを出さない
+- 届いた分で画面が埋まらなければ、次の分を求める。画面が埋まるか、続きがなくなるまで続ける
+- スクリーンリーダーは、読み込み中であることと、届いた項目の数を読み上げる
+
+自動で読み込むと、使う人はリストのあとにあるものへたどり着けません。フッターやリンクが続くときは `more="button"` にします。ボタンはフォーカスを持ったままなので、キーボードでもその場所から続けられます。
+
+届いた項目は、表示する部品の外（ページの状態かキャッシュ）に持っておきます。そうすると、使う人が項目から戻ってきたときにリストがすぐ元の長さになり、ブラウザーがスクロールの位置を戻します。
+
+行の一部しか持たない表は、並べ替えも絞り込みもできません。[サーバーに任せ](#when-your-server-sorts-and-filters)、並び順や絞り込みが変わったら最初の分から読み直します。
+
+<!-- props: List -->
 
 ## 何千もの行 {#thousands-of-rows}
 

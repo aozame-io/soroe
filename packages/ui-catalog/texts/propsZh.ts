@@ -261,6 +261,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
   'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',
+  'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
+    '还有更多时传入：末尾进入视野或按下按钮时会被调用。请把到达的项目加到已有的项目后面。没有更多时请省略。',
+  'How more is asked for: by itself at the end (`scroll`), or with a button. Take `button` when something follows that has to stay in reach, such as the footer of the page.':
+    '如何请求更多：在末尾自动请求（`scroll`），或用按钮。后面有必须够得着的内容（例如页脚）时请用 `button`。',
+  'Items are on their way: `true`, or the words to say it with. The ones that are there stay.':
+    '项目正在加载：`true`，或用来说明的文字。已有的项目会保留。',
+  'Why the items did not come, for the user. The ones that are there stay.':
+    '项目没有加载成功的原因，写给用户看。已有的项目会保留。',
+  'With `error`: shows a button to try again.': '有 `error` 时，显示重试按钮。',
+  'Shown at the end once there is no more: `No more orders`.':
+    '没有更多时在末尾显示的内容：`No more orders`。',
+  'Draws an item: a line of text, or a row of your own.': '绘制一个项目：一行文字，或你自己的行。',
+  'Shown when there are no items: an `Empty`.': '没有项目时显示的内容：一个 `Empty`。',
   'Its title becomes a button that sorts by it.': '它的标题会成为按该列排序的按钮。',
   'For numbers: at the end, so that the digits stand under each other.':
     '用于数字：靠末端对齐，让各位数字上下对齐。',

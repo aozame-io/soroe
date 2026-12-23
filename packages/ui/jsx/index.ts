@@ -177,6 +177,7 @@ export {
   type DateRangePickerProps,
 } from './lib/datePicker';
 export { DataTable, type Column, type DataTableProps } from './lib/dataTable';
+export { List, type ListProps } from './lib/list';
 export {
   filterRows,
   sortRows,

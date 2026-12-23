@@ -273,6 +273,20 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '選んだ行の id。`onSelect` があると、行ごとにチェックボックスが付きます。',
   'Shown when there are no rows: an `Empty`.': '行が無いときに出すもの。`Empty` を渡します。',
+  'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
+    '続きがあるときに渡します。終わりが見えたときか、ボタンが押されたときに呼ばれます。届いた項目は、すでにある項目に足してください。続きがなくなったら省きます。',
+  'How more is asked for: by itself at the end (`scroll`), or with a button. Take `button` when something follows that has to stay in reach, such as the footer of the page.':
+    '続きの求め方。終わりで自動で求める（`scroll`）か、ボタンで求めます。ページのフッターのように、あとに続くものへ届く必要があるときは `button` にします。',
+  'Items are on their way: `true`, or the words to say it with. The ones that are there stay.':
+    '項目を読み込んでいるとき。`true` か、それを伝える言葉を渡します。すでにある項目は残ります。',
+  'Why the items did not come, for the user. The ones that are there stay.':
+    '項目を読み込めなかった理由。使う人に向けて書きます。すでにある項目は残ります。',
+  'With `error`: shows a button to try again.': '`error` があるときに、やり直すボタンを出します。',
+  'Shown at the end once there is no more: `No more orders`.':
+    '続きがなくなったときに、終わりに出すもの。例: `No more orders`',
+  'Draws an item: a line of text, or a row of your own.':
+    '項目を描きます。1 行の文字でも、自分で作った行でもかまいません。',
+  'Shown when there are no items: an `Empty`.': '項目が無いときに出すもの。`Empty` を渡します。',
   'Its title becomes a button that sorts by it.': '題が、その列で並べ替えるボタンになります。',
   'For numbers: at the end, so that the digits stand under each other.':
     '数の列のため。桁がそろうように、端に寄せます。',

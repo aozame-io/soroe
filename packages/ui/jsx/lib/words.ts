@@ -79,6 +79,10 @@ export type Words = {
   maximum: string;
   /** What is said after the rows were sorted: `Name, ascending`. */
   sortedBy: (column: string, direction: 'ascending' | 'descending') => string;
+  /** Lists and tables that load part by part */
+  loading: string;
+  loadMore: string;
+  retry: string;
 };
 
 export const en: Words = {
@@ -141,6 +145,9 @@ export const en: Words = {
   minimum: 'Minimum',
   maximum: 'Maximum',
   sortedBy: (column, direction) => `${column}, ${direction}`,
+  loading: 'Loading',
+  loadMore: 'Load more',
+  retry: 'Try again',
 };
 
 export const ja: Words = {
@@ -200,6 +207,9 @@ export const ja: Words = {
   minimum: '最小',
   maximum: '最大',
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
+  loading: '読み込み中',
+  loadMore: 'もっと見る',
+  retry: 'やり直す',
 };
 
 export const zhHans: Words = {
@@ -259,6 +269,9 @@ export const zhHans: Words = {
   minimum: '最小值',
   maximum: '最大值',
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
+  loading: '正在加载',
+  loadMore: '加载更多',
+  retry: '重试',
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

@@ -3,6 +3,7 @@
 - 行和列：`Table`。要排序、筛选或选择行：`DataTable`
 - 关于一件东西的信息：`DataList`
 - 层层嵌套的内容：`Tree`
+- 从上到下排列的项目，也可以分批加载：`List`
 - 成千上万行：`VirtualList`
 - 像电子表格一样使用的表格：`DataGrid`
 - 由用户决定的顺序：`SortableList`
@@ -305,6 +306,81 @@ export default function Files() {
 要在行里放链接、徽标等更多内容，请用 `children` 来绘制（0.1.0-alpha.4 之后新增）。在行上按 Enter 会按下其中第一个链接或按钮。有几千个项目也没问题：先显示看得见的部分，其余随后补上，所以浏览器的查找也能找到全部项目。
 
 <!-- props: Tree TreeItem -->
+
+## 列表，以及分批加载的项目 {#a-list-and-items-that-come-part-by-part}
+
+`List` 把同一类项目从上到下排列。给它 `onLoadMore`，当列表末尾进入视野时，它就会请求下一批：
+
+```tsx file=src/OrderList.tsx
+import { Empty, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string };
+type Page = { orders: Order[]; next: string | undefined };
+type Props = { first: Page; load: (next: string) => Promise<Page> };
+
+export default function OrderList({ first, load }: Props) {
+  const [orders, setOrders] = useState(first.orders);
+  const [next, setNext] = useState(first.next);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function more() {
+    if (next === undefined || loading) return;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const page = await load(next);
+      setOrders((now) => [...now, ...page.orders]);
+      setNext(page.next);
+    } catch {
+      setError('The orders did not load.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <List
+      label="Orders"
+      items={orders}
+      loading={loading}
+      error={error}
+      onRetry={more}
+      onLoadMore={next === undefined ? undefined : more}
+      noMore="No more orders"
+      empty={<Empty>No orders yet.</Empty>}
+    >
+      {({ customer }) => customer}
+    </List>
+  );
+}
+```
+
+`DataTable` 和 `VirtualList` 接受同样的 props：
+
+| props        | 用途                                                         |
+| ------------ | ------------------------------------------------------------ |
+| `onLoadMore` | 还有更多。最后一批到达后请省略                               |
+| `more`       | `'scroll'` 在末尾自动请求，`'button'` 显示一个用来请求的按钮 |
+| `loading`    | 下一批正在加载：`true`，或你自己的说法                       |
+| `error`      | 没有加载成功的原因。有 `onRetry` 时会出现重试按钮            |
+| `noMore`     | 没有更多时，在末尾显示的文字                                 |
+
+组件遵循以下规则：
+
+- 加载中和加载失败时，已有的项目都会保留。加载中的提示和失败的原因显示在末尾
+- 还没有项目时，`loading` 显示几个项目的轮廓，`error` 会代替 `empty`
+- 很快到达的一批，中间不会显示加载图标
+- 一批没有填满窗口时，会接着请求下一批，直到窗口填满或没有更多
+- 屏幕阅读器会读出正在加载，以及到达了多少个项目
+
+自动加载会让用户永远到不了列表后面的内容。后面有页脚或链接时，请用 `more="button"`：按钮会保持焦点，键盘可以从原来的位置继续。
+
+请把已经到达的项目保存在显示它们的组件之外，放在页面的状态或缓存里。这样，用户从某个项目返回时，列表会立刻恢复原来的长度，浏览器也会回到原来滚动的位置。
+
+只有一部分行的表格无法排序或筛选：请[交给服务器](#when-your-server-sorts-and-filters)，并在顺序或筛选改变时从第一批重新开始。
+
+<!-- props: List -->
 
 ## 成千上万行 {#thousands-of-rows}
 
