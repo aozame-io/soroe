@@ -30,8 +30,8 @@ const KINDS: readonly (readonly (string | null)[])[] = [
     'storybook/pseudo-states/tool',
     'soroe/devtools/inspect',
   ],
-  // A review with other people
-  ['soroe/pin-notes/tool', 'soroe/draw/tool'],
+  // A review with other people, and what is handed to them
+  ['soroe/pin-notes/tool', 'soroe/draw/tool', 'soroe/export/tool'],
 ];
 
 type Place = { kind: number; at: number };

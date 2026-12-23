@@ -33,6 +33,8 @@ export default defineConfig({
     '@soroe/soroe/addons/msw',
     '@soroe/soroe/addons/pin-notes',
     '@soroe/soroe/addons/draw',
+    // Stories as PNG, WebP, SVG or PDF, and the built catalog as a ZIP
+    '@soroe/soroe/addons/export',
   ],
   // Not src/docs/ja/ and src/docs/zh/: the English pages show those
   docs: ['src/docs/*.mdx', 'src/components/*.mdx', 'docs/**/*.md'],

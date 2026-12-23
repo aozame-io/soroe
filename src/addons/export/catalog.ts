@@ -1,0 +1,113 @@
+/** The built catalog itself as one archive, or written into a folder (the manager half of the export addon). */
+import { FILES_FILE } from './shared';
+import { zipWriter } from './zip';
+
+/** Beside the catalog's files in the archive: a catalog does not open from a folder by a double click. */
+export const HOW_TO_OPEN = 'HOW-TO-OPEN.txt';
+
+export const howToOpen = (title: string): string =>
+  [
+    `${title}: a catalog built with Soroe.`,
+    '',
+    'Browsers do not run the scripts of a page that is opened from a folder (file://),',
+    'so a double click on index.html shows an empty page. Serve the folder instead:',
+    '',
+    '  bunx @soroe/soroe preview -o .',
+    '  npx @soroe/soroe preview -o .',
+    '',
+    'Any static file server does it as well, for example `npx serve .` or',
+    '`python3 -m http.server`. Then open the address it prints.',
+    '',
+  ].join('\n');
+
+/** The paths a list of files may hold: inside the catalog, nothing that climbs out of it. */
+export function safePaths(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.filter(
+    (path): path is string =>
+      typeof path === 'string' &&
+      path !== '' &&
+      !path.startsWith('/') &&
+      !path.includes('\\') &&
+      !path.includes(':') &&
+      path.split('/').every((part) => part !== '' && part !== '.' && part !== '..'),
+  );
+}
+
+/** The files of the built catalog at `base`; nothing when it has no list (a dev server, an older build). */
+export async function catalogFiles(base: string): Promise<string[]> {
+  try {
+    const response = await fetch(new URL(FILES_FILE, base));
+    if (!response.ok) return [];
+    const list: unknown = await response.json();
+    return safePaths(list);
+  } catch {
+    return [];
+  }
+}
+
+const AT_ONCE = 6;
+
+type Sink = (path: string, data: Uint8Array<ArrayBuffer>) => Promise<void>;
+
+/** Reads every file, a few at a time, and hands each to `sink`. `onProgress` gets how many are done. */
+async function eachFile(
+  base: string,
+  paths: readonly string[],
+  sink: Sink,
+  onProgress: (done: number, of: number) => void,
+): Promise<void> {
+  let next = 0;
+  let done = 0;
+  const worker = async (): Promise<void> => {
+    while (next < paths.length) {
+      const path = paths[next] ?? '';
+      next += 1;
+      // Each part of the path alone: a `#` or a `?` in a file's name is a part of the name
+      const url = new URL(path.split('/').map(encodeURIComponent).join('/'), base);
+      // oxlint-disable-next-line no-await-in-loop -- a few at a time, on purpose
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
+      // oxlint-disable-next-line no-await-in-loop
+      await sink(path, new Uint8Array(await response.arrayBuffer()));
+      done += 1;
+      onProgress(done, paths.length);
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+}
+
+export async function zipCatalog(
+  base: string,
+  title: string,
+  paths: readonly string[],
+  onProgress: (done: number, of: number) => void,
+): Promise<Blob> {
+  const zip = zipWriter();
+  await zip.add(HOW_TO_OPEN, new TextEncoder().encode(howToOpen(title)));
+  await eachFile(base, paths, zip.add, onProgress);
+  return zip.finish();
+}
+
+/** Writes the catalog's files into a folder the user picked (browsers with the File System Access API). */
+export async function writeCatalog(
+  folder: FileSystemDirectoryHandle,
+  base: string,
+  title: string,
+  paths: readonly string[],
+  onProgress: (done: number, of: number) => void,
+): Promise<void> {
+  const put: Sink = async (path, data) => {
+    const parts = path.split('/');
+    const name = parts.pop() ?? '';
+    let dir = folder;
+    // oxlint-disable-next-line no-await-in-loop -- each folder is inside the one before
+    for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true });
+    const file = await dir.getFileHandle(name, { create: true });
+    const writable = await file.createWritable();
+    await writable.write(data);
+    await writable.close();
+  };
+  await put(HOW_TO_OPEN, new TextEncoder().encode(howToOpen(title)));
+  await eachFile(base, paths, put, onProgress);
+}
