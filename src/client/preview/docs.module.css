@@ -133,6 +133,48 @@
   border-top: 0;
 }
 
+/* <Canvas withToolbar>: over the story, as the actions are under it */
+.docs-toolbar {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-border);
+  border-bottom: 0;
+  border-radius: var(--soroe-radius-m) var(--soroe-radius-m) 0 0;
+}
+
+.docs-toolbar + .docs-canvas {
+  border-radius: 0;
+}
+
+.docs-toolbar a {
+  margin-left: auto;
+}
+
+.docs-toolbar :is(button, a) {
+  display: inline-flex;
+  padding: var(--soroe-space-xs);
+  color: var(--soroe-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.docs-toolbar :is(button, a):hover {
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+}
+
+/* `dark` of <Source> and of docs.source: the tokens of that theme, whatever the page's is */
+.docs-code-block[data-soroe-theme] pre,
+.docs-source[data-soroe-theme] {
+  color: var(--soroe-text);
+  background: var(--soroe-surface-hover);
+}
+
 .docs-actions button,
 .docs-copy {
   padding: var(--soroe-space-xs) var(--soroe-space-m);

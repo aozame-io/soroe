@@ -1,0 +1,14 @@
+{
+  "name": "typecheck-hono",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hono": "*",
+    "@soroe/ui": "*",
+    "@soroe/icons": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@soroe/soroe": "*"
+  }
+}

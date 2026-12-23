@@ -1,0 +1,21 @@
+{
+  "name": "typecheck-react",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "@soroe/ui": "*",
+    "@soroe/icons": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@types/react": "*",
+    "@types/react-dom": "*",
+    "eslint": "*",
+    "@soroe/soroe": "*",
+    "@soroe/addon-a11y": "*",
+    "@soroe/addon-mdx": "*",
+    "@soroe/eslint-plugin": "*"
+  }
+}

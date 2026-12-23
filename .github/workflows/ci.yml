@@ -142,6 +142,8 @@ jobs:
       - run: mise run test:examples
       # npm / pnpm / yarn で入れて、依存の bun で起動できるか（bun の無い PATH で）
       - run: mise run test:install
+      # 公開する形のパッケージを入れたふつうのプロジェクトで、使う側の tsc が通るか（Soroe のソースではなく型の宣言を読むか）
+      - run: mise run test:types
 
   stories:
     needs: changes

@@ -57,9 +57,12 @@ export const NoBackgroundTool: Story = {
 };
 ```
 
-| Parameter                   | Meaning                               |
-| --------------------------- | ------------------------------------- |
-| `backgrounds.options`       | `{ [id]: { name, value } }`           |
-| `backgrounds.grid.cellSize` | Grid cell size in pixels (default 20) |
-| `backgrounds.grid.disable`  | Remove the grid toggle                |
-| `backgrounds.disable`       | Remove the tool for these stories     |
+| Parameter                             | Meaning                                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `backgrounds.options`                 | `{ [id]: { name, value } }`                                                                           |
+| `backgrounds.grid.cellSize`           | Grid cell size in pixels (default 20)                                                                 |
+| `backgrounds.grid.cellAmount`         | Every how many lines one is stronger (default 5)                                                      |
+| `backgrounds.grid.opacity`            | Opacity of the lines (default 0.5)                                                                    |
+| `backgrounds.grid.offsetX`, `offsetY` | Where the grid starts, in pixels (default 16 with the `padded` layout, 20 on docs pages, otherwise 0) |
+| `backgrounds.grid.disable`            | Remove the grid toggle                                                                                |
+| `backgrounds.disable`                 | Remove the tool for these stories                                                                     |

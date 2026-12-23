@@ -65,7 +65,9 @@ declare module '*.vue' {
 
 ## ストーリーを書く {#writing-stories}
 
-ストーリーは args を props として `component` を描画します。`default` という名前の arg はデフォルトスロットに入ります。
+ストーリーは args を props として `component` を描画します。Storybook と同じく、コンポーネントの props でもリスナー（`onClick`）
+でもない arg は、同じ名前のスロットに入ります。`default` はデフォルトスロットに、`footer` は `<slot name="footer" />` に入ります。
+関数の arg はスロットの props を受け取ります。
 `vue` はテンプレートコンパイラーを含むフルビルドに解決されるので、`render` 関数は `h()` で作った VNode のほか、`template` を
 持つコンポーネントのオブジェクトも返せます。
 
@@ -112,4 +114,27 @@ export const WithTemplate: Story = {
 
 デコレーターは上の例のように、`<story />` のプレースホルダーを持つコンポーネントを返せます。
 
-<!-- translated from: 1a9a5610645b -->
+## プラグインとアプリの準備 {#plugins-and-app-setup}
+
+プラグイン（Pinia、Vue Router、vue-i18n）を入れる、グローバルコンポーネントを登録する、値を `provide` する、といった準備は、
+プレビューファイルで `setup()` を呼んで行います。渡した関数は各ストーリーのアプリをマウントの前に受け取ります。`async` の
+関数も渡せます。動きは `@storybook/vue3` の `setup()` と同じです。
+
+```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
+import { setup } from '@soroe/soroe/vue';
+
+setup((app) => {
+  // app.use(createPinia());
+  app.provide('locale', 'en');
+});
+
+const preview: Preview = {};
+
+export default preview;
+```
+
+[`storybook-compat` プラグイン](../../migration.md)を使っていれば、`setup` を `@storybook/vue3` や `@storybook/vue3-vite`
+からインポートするプレビューファイルも、そのまま動きます。
+
+<!-- translated from: 134e4aa61563 -->

@@ -6,6 +6,7 @@ import { icon } from '#ui/icons';
 import {
   type ArgTypesSort,
   groupByCategory,
+  groupBySubcategory,
   includeConditionalArg,
   isRequired,
   sortArgTypes,
@@ -200,8 +201,14 @@ export function renderControls(p: ControlsProps): HTMLElement {
       body.append(
         h('tr', { class: s['category'] }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
       );
-    for (const [key, at] of items)
-      body.append(row(p, key, withPresetColors(at, presetColors), expanded));
+    for (const [sub, rowsOfSub] of groupBySubcategory(items)) {
+      if (sub !== '')
+        body.append(
+          h('tr', { class: s['subcategory'] }, h('td', { colspan: expanded ? '5' : '3' }, sub)),
+        );
+      for (const [key, at] of rowsOfSub)
+        body.append(row(p, key, withPresetColors(at, presetColors), expanded));
+    }
     table.append(body);
   }
   return table;

@@ -6,9 +6,12 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | parameter                                                | 値                                                                                           | ページ                                                                                                    |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `layout`                                                 | `'padded'`（既定）、`'centered'`、`'fullscreen'`                                             | [ストーリーのレイアウト](../configure/story-layout.md)                                                    |
+| `htmlLang`                                               | `'de'` のような言語タグ。ストーリーの `lang` になる                                          | [言語](#language)                                                                                         |
+| `docs.lang`                                              | 言語タグ。ドキュメントページの説明文の `lang` になる                                         | [言語](#language)                                                                                         |
+| `docs.canvas.withToolbar`                                | `true` で、ドキュメントページのストーリーの上に拡大・縮小のボタンを出す                      | [Doc blocks](../writing-docs/doc-blocks.md)                                                               |
 | `actions.argTypesRegex`                                  | 文字列で書いた正規表現                                                                       | [アクション](../essentials/actions.md)                                                                    |
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                                  | [Backgrounds](../essentials/backgrounds.md)                                                               |
-| `backgrounds.grid`                                       | `{ cellSize?, disable? }`                                                                    | [Backgrounds](../essentials/backgrounds.md)                                                               |
+| `backgrounds.grid`                                       | `{ cellSize?, cellAmount?, opacity?, offsetX?, offsetY?, disable? }`                         | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.disable`                                    | `true` でツールを消す                                                                        | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                                 | [ビューポート](../essentials/viewport.md)                                                                 |
 | `viewport.disable`                                       | `true` でツールを消す                                                                        | [ビューポート](../essentials/viewport.md)                                                                 |
@@ -20,7 +23,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `test.mockReset`、`test.clearMocks`、`test.restoreMocks` | 各ストーリーの前にスパイをどうリセットするか                                                 | [インタラクションテスト](../writing-tests/interaction-testing.md#mocks-between-stories)                   |
 | `test.dangerouslyIgnoreUnhandledErrors`                  | `true`: `play` の間に処理されなかったエラーでストーリーを失敗にしない                        | [インタラクションテスト](../writing-tests/interaction-testing.md#unhandled-errors)                        |
 | `docs.description.component`、`docs.description.story`   | Markdown                                                                                     | [Autodocs](../writing-docs/autodocs.md)                                                                   |
-| `docs.source`                                            | `{ code, type, transform, language, format }`                                                | [コードパネル](../writing-docs/code-panel.md)                                                             |
+| `docs.source`                                            | `{ code, type, transform, language, format, dark }`                                          | [コードパネル](../writing-docs/code-panel.md)                                                             |
 | `docs.canvas.sourceState`                                | `'shown'`、`'hidden'`、`'none'`                                                              | [Autodocs](../writing-docs/autodocs.md)                                                                   |
 | `docs.story`                                             | `{ inline, height }`                                                                         | [Autodocs](../writing-docs/autodocs.md#customizing-the-page)                                              |
 | `docs.codePanel`                                         | `false` でコードタブを隠す                                                                   | [コードパネル](../writing-docs/code-panel.md#hiding-the-tab)                                              |
@@ -31,11 +34,13 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `docs.extractArgTypes`                                   | docgen を置き換える `(component) => argTypes`                                                | [サブコンポーネント](../writing-stories/stories-for-multiple-components.md#subcomponents)                 |
 | `docs.page`、`docs.container`、`docs.components`         | React で書いた自前のページのテンプレート・コンテナー・コンポーネント（互換プラグインが要る） | [ドキュメントブロック](../writing-docs/doc-blocks.md#your-own-blocks-in-react)                            |
 | `docs.subtitle`                                          | ドキュメントページのタイトルの下に出す文                                                     | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
+| `componentSubtitle`                                      | `docs.subtitle` と同じ文。Storybook の古い名前で、両方あるときはこちらを使う                 | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `docs.toc`                                               | `true` か `{ headingSelector, title, … }`。ページの横に目次を出す                            | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }`            | [ビジュアルテスト](../writing-tests/visual-testing.md)                                                    |
 | `chromatic`                                              | `visual` より低い優先度で読む（`modes`、`diffThreshold`、`disableSnapshot` など）            | [ビジュアルテスト](../writing-tests/visual-testing.md#coming-from-chromatic)                              |
 | `msw`                                                    | `{ handlers }` か配列（msw アドオン）                                                        | [ネットワークリクエストのモック](../writing-stories/mocking-data-and-modules/mocking-network-requests.md) |
 | `i18n`                                                   | `{ locales, defaultLocale, dir }`                                                            | [ロケール](../addons/bundled/i18n.md)                                                                     |
+| `locale`                                                 | ストーリーを開いたときにカタログが切り替えるロケール                                         | [ロケール](../addons/bundled/i18n.md)                                                                     |
 | `themes`                                                 | `{ themeOverride, disable }`                                                                 | [Themes](../essentials/themes.md)                                                                         |
 | `pseudo`                                                 | `{ hover, focus, …, rootSelector }`                                                          | [疑似状態](../addons/bundled/pseudo-states.md)                                                            |
 | `design`                                                 | `{ type, url, name, accessToken }` か配列                                                    | [デザイン](../addons/bundled/design.md)                                                                   |
@@ -45,4 +50,31 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `nextjs`                                                 | `{ appDirectory, navigation, router, image }`                                                | [Next.js](../get-started/frameworks/nextjs.md)                                                            |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                                 | [Nuxt](../get-started/frameworks/nuxt.md)                                                                 |
 
-<!-- translated from: f02f89867efc -->
+## 言語 {#language}
+
+ストーリーのページは英語（`<html lang="en">`）として印が付いています。ストーリーがほかの言語の文字を表示するときは、`parameters.htmlLang` で
+その言語を書きます。スクリーンリーダーが正しく読み上げ、ブラウザーもその言語のフォントと改行の規則を選びます。Storybook と同じく、
+ストーリーのルート要素と、ドキュメントページの各ストーリーの `lang` 属性になります。
+
+`parameters.docs.lang` は、コンポーネントについて書いた文章の言語です。ドキュメントページのコンポーネント、ストーリー、args の説明文に
+`lang` が付きます。Soroe が足す言葉は、UI の言語のままです。
+
+```tsx file=src/components/Greeting.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  // The descriptions of this component are written in Japanese
+  parameters: { docs: { lang: 'ja' } },
+} satisfies Meta<typeof Button>;
+export default meta;
+
+export const German: StoryObj<typeof meta> = {
+  args: { label: 'Speichern' },
+  parameters: { htmlLang: 'de' },
+};
+```
+
+<!-- translated from: a04065e30780 -->

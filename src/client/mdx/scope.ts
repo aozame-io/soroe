@@ -8,6 +8,7 @@ import type { IndexEntry } from '../../types';
 import type { TableSettings } from '../preview/argTypesTables';
 import type { SectionShow } from '../preview/docs';
 import type { Translate } from '../preview/docsTranslate';
+import type { SourceInfo, SourceSettings } from '../preview/source';
 import type { Slugger } from './slugs';
 
 export type Resolved =
@@ -24,7 +25,12 @@ export type MdxScope = {
   argsTable: (entry: IndexEntry, settings: TableSettings) => HTMLElement;
   /** The args table with inputs; an edit renders the story again wherever it is on the page. */
   controls: (entry: IndexEntry, settings: TableSettings) => HTMLElement;
-  source: (entry: IndexEntry) => string | undefined;
+  /** Gives `show` the story's code (as under a `<Canvas>`), and again when its args change. */
+  source: (
+    entry: IndexEntry,
+    props: SourceSettings,
+    show: (info: SourceInfo) => void,
+  ) => Promise<void>;
   /** User components are mounted with the project's renderer once the page is in the DOM. */
   mountComponent: (el: HTMLElement, render: () => unknown) => void;
   /** Heading ids of this page. */

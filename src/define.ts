@@ -124,6 +124,12 @@ export type UserConfig = {
   /** Sidebar order, like Storybook's `options.storySort`: `{ order, method, locales, includeNames }`, an order array or a compare function. */
   storySort?: StorySort | undefined;
   /**
+   * Storybook's `storySorts`: sorters like `storySort`, where each one only decides the order of the
+   * stories that those before it consider equal. A function is given the sorters so far (`storySort`,
+   * if set) and returns the list.
+   */
+  storySorts?: StorySort[] | ((existing: StorySort[]) => StorySort[]) | undefined;
+  /**
    * Modules to mock in the catalog, like Storybook's `sb.mock()`. A `__mocks__/<name>` file next to
    * the module replaces it; otherwise every exported function becomes a spy (`spy: true` keeps
    * the real implementation behind it). `sb.mock(import('./x'))` in the preview file works too.

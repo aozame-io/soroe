@@ -180,7 +180,12 @@ export async function compileSfc(
     descriptor.scriptSetup === null
       ? undefined
       : recordingReads(read ?? (() => undefined), () =>
-          vueDocgen(descriptor.scriptSetup?.content ?? '', path, basename(path, '.vue')),
+          vueDocgen(
+            descriptor.scriptSetup?.content ?? '',
+            path,
+            basename(path, '.vue'),
+            descriptor.template?.content ?? '',
+          ),
         );
   if (docgen !== undefined) parts.push(`_sfc_main.__docgenInfo = ${JSON.stringify(docgen)};`);
   parts.push(`_sfc_main.__file = ${JSON.stringify(basename(path))};`, 'export default _sfc_main;');

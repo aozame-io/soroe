@@ -223,3 +223,13 @@ test('a page can import other pages: they are compiled too, also when only they 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('an MDX page that `stories` lists first comes first, though `docs` finds it too (as Storybook)', async () => {
+  const config = await loadConfig(root);
+  const { index } = await buildIndex({
+    ...config,
+    stories: ['docs/guide.mdx', ...config.stories],
+    storySorts: [],
+  });
+  expect(Object.values(index.entries)[0]?.importPath).toBe('./docs/guide.mdx');
+});

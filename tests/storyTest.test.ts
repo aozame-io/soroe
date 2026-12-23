@@ -6,6 +6,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 // oxlint-disable-next-line import/no-namespace -- testStories はストーリーファイルの export をまとめて受け取る
 import * as AlertStories from '../examples/vanilla/src/Alert.stories';
 import { testAllStories, testStories } from '../src/bunTest';
+import { prepareStory } from '../src/compose';
 import { fn, isMock } from '../src/fn';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
 import * as vanilla from '../src/renderers/vanilla';
@@ -58,12 +59,20 @@ function recorder() {
 }
 
 describe('testMode', () => {
+  // The tags are a prepared story's: `dev` and `test` unless `!dev` / `!test` took them away
   test('!test and exclude leave a story out, include narrows, skip skips', () => {
-    expect(testMode(['dev'])).toBe('run');
-    expect(testMode(['!test'])).toBe('exclude');
-    expect(testMode(['a'], { exclude: ['a'] })).toBe('exclude');
-    expect(testMode(['a'], { include: ['b'] })).toBe('exclude');
-    expect(testMode(['b'], { include: ['b'], skip: ['b'] })).toBe('skip');
+    expect(testMode(['dev', 'test'])).toBe('run');
+    expect(testMode(['dev'])).toBe('exclude');
+    expect(testMode(['test', 'a'], { exclude: ['a'] })).toBe('exclude');
+    expect(testMode(['test', 'a'], { include: ['b'] })).toBe('exclude');
+    expect(testMode(['test', 'b'], { include: ['b'], skip: ['b'] })).toBe('skip');
+  });
+
+  test('a story puts `test` back after the meta took it away', () => {
+    const meta = { title: 'T', tags: ['!test'] };
+    const tags = (story: object) => prepareStory('A', story, meta, {}).tags;
+    expect(testMode(tags({}))).toBe('exclude');
+    expect(testMode(tags({ tags: ['test'] }))).toBe('run');
   });
 });
 

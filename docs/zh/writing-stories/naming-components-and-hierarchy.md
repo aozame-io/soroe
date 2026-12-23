@@ -83,4 +83,7 @@ id 的规则与 Storybook 一致，包括非 ASCII 导出名的处理，因此�
 标题的第一段是**根**。根可以显示为区域标题，也可以显示为普通文件夹（`sidebar.showRoots`），侧边栏的顺序可以用 `storySort` 设置。两者都在
 [侧边栏与 URL](../configure/sidebar-and-urls.md)中说明。
 
-<!-- translated from: a4d58c238d65 -->
+与 Storybook 一样，只有一个文档页的组件，以及只有一个与组件同名的故事的组件（`Components/Button` 中的 `Button`），在侧边栏中不单独占一层，
+而是直接显示为该页面或故事。
+
+<!-- translated from: ec355be5b47f -->

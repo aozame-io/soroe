@@ -47,6 +47,20 @@ export default defineConfig({
 - 在侧边栏中，没有分组的顶层标题（`Introduction`）排在显示为标题栏的分组之前，与 Storybook 相同。
 - 也可以改为传入比较两个索引条目的函数 `(a, b) => number`。
 
+与 Storybook 11.1 相同，`storySorts` 可以写多个这样的排序方式。后面的排序方式只决定前面的排序方式视为相等的条目的顺序。下面的配置把
+`Introduction` 放在最前，其余按字母顺序排列：
+
+```ts file=soroe.config.ts project=sorts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  storySorts: [{ order: ['Introduction'] }, { method: 'alphabetical' }],
+});
+```
+
+两个选项都设置时，`storySort` 排在最前。`storySorts` 也可以是函数，它接收已有的排序方式并返回完整的列表：
+`(existing) => [{ order: ['Introduction'] }, ...existing]`。
+
 ## 自定义标签 {#custom-labels}
 
 `sidebar.renderLabel({ id, name, type })` 返回条目所显示的文本，例如可以去掉用于排序的数字前缀：
@@ -93,4 +107,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: 09536cbf5948 -->
+<!-- translated from: 04001f161cfc -->

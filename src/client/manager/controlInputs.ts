@@ -4,20 +4,11 @@ import { muted } from '#ui/feedback';
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
+import { dateInput, fileInput, type Input, type Set } from './controls/pickers';
+import { unsetButton } from './controls/unset';
 
 import f from '#ui/field.module.css';
 import s from './controls.module.css';
-
-type Set = (value: unknown) => void;
-type Input = {
-  id: string;
-  /** The name of the arg, which is in another cell. */
-  name: string;
-  value: unknown;
-  config: ControlConfig;
-  options: readonly unknown[];
-  set: Set;
-};
 
 const HEX = /^#[0-9a-f]{6}$/iu;
 
@@ -53,13 +44,16 @@ function booleanInput({ id, name, value, set }: Input): HTMLElement {
 
 function numberInput({ id, name, value, config, set }: Input): HTMLElement {
   const range = config.type === 'range';
-  const out = range ? h('output', { class: s['range-value'] }, text(value)) : null;
+  // Without a value the thumb is at the start and the number is `--`, as in Storybook
+  const out = range
+    ? h('output', { class: s['range-value'] }, value === undefined ? '--' : text(value))
+    : null;
   const input = h('input', {
     type: range ? 'range' : 'number',
     id,
     'aria-label': name,
     class: f['input'],
-    value: text(value),
+    value: range && value === undefined ? String(config.min ?? 0) : text(value),
     min: config.min,
     max: config.max,
     step: config.step ?? (range ? 1 : undefined),
@@ -104,22 +98,6 @@ function colorInput({ id, name, value, config, set }: Input): HTMLElement {
     });
   });
   return h('div', { class: cx(s['row'], s['color']) }, picker, field, ...swatches);
-}
-
-function dateInput({ id, name, value, set }: Input): HTMLElement {
-  const d =
-    typeof value === 'number' || typeof value === 'string' || value instanceof Date
-      ? new Date(value)
-      : undefined;
-  const v = d !== undefined && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
-  return h('input', {
-    type: 'date',
-    id,
-    'aria-label': name,
-    class: f['input'],
-    value: v,
-    onChange: (e) => set(new Date(valueOf(e)).getTime()),
-  });
 }
 
 function selectInput({ id, name, value, config, options, set }: Input): HTMLElement {
@@ -239,6 +217,7 @@ const INPUTS: Record<ControlConfig['type'], (input: Input) => HTMLElement> = {
   'inline-check': optionsInput,
   object: objectInput,
   text: textInput,
+  file: fileInput,
 };
 
 function configOf(control: ArgType['control']): ControlConfig | undefined {
@@ -258,12 +237,27 @@ export function controlFor(
   }
   const config = configOf(at.control);
   if (config === undefined) return muted('—');
-  return INPUTS[config.type]({
+  // The type comes from the project's argTypes: one that isn't known gets a text field instead of an error
+  const input: (input: Input) => HTMLElement = Object.hasOwn(INPUTS, config.type)
+    ? INPUTS[config.type]
+    : textInput;
+  const given: Input = {
     id: `ctl-${idPrefix}${key}`,
     name: at.name ?? key,
     value,
     config,
     options: at.options ?? [],
     set,
-  });
+  };
+  const el = unsetButton(given, at.type, input) ?? input(given);
+  if (at.table?.readonly === true) lock(el);
+  return el;
+}
+
+/** `table.readonly`: the value is shown and can't be changed. */
+function lock(el: HTMLElement): void {
+  const fields = el.matches('input,select,textarea,button')
+    ? [el]
+    : el.querySelectorAll('input,select,textarea,button');
+  for (const field of fields) field.setAttribute('disabled', '');
 }

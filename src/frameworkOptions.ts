@@ -33,6 +33,12 @@ export function builderConfigPath(framework: AddonEntry | undefined): string | u
   return isRecord(builder) ? stringOr(builder['viteConfigPath']) : undefined;
 }
 
+/** `framework.options.customElementsManifest` (web components): the path of the project's manifest. */
+export function customElementsManifest(framework: AddonEntry | undefined): string | undefined {
+  const path = typeof framework === 'object' ? framework.options?.['customElementsManifest'] : '';
+  return typeof path === 'string' && path !== '' ? path : undefined;
+}
+
 /** `framework.options.strictMode`: React stories render inside `<StrictMode>`. */
 export const strictMode = (framework: AddonEntry | undefined): boolean =>
   typeof framework === 'object' && framework.options?.['strictMode'] === true;

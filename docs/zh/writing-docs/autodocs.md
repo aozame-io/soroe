@@ -79,7 +79,7 @@ _文档页上的控件是 0.1.0-alpha.1 之后新增的（[更新内容](../what
 ## Docgen {#docgen}
 
 与 Storybook 一样，meta 的 `component`（以及 `subcomponents`）的 props 会成为 argTypes：类型、是否必填、JSDoc 说明（与 TypeScript 的
-读取方式相同，取第一个 `@tag` 之前的文字）和默认值（来自解构，否则来自 `@default` 标签）。它们用于 args 表和“控件”面板；meta
+读取方式相同，取第一个 `@tag` 之前的文字）和默认值（来自解构，否则来自 `@default` 标签）。它们用于 args 表和“控件”面板（JSDoc 中写了 `@ignore` 的 prop 不会列出）；meta
 没有说明时，组件自身的 JSDoc 会作为页面的说明。写在故事、meta 或预览中的 `argTypes` 优先。
 
 meta 没有 `component` 时，按照 Storybook 的规则选择：在故事文件导入的 JSX 组件中，选取名称包含在标题中的那个（`title: 'Button'` 对应
@@ -89,20 +89,29 @@ meta 没有 `component` 时，按照 Storybook 的规则选择：在故事文件
 组件自身的 props 类型，否则会省略这些 props；`ref` 不会列出。开发服务器在故事首次需要时才读取包组件的声明（其余的在空闲时读取），
 因此不会拖慢启动。
 
-| 渲染器                  | 读取来源                                                                                                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| React、Preact、hono/jsx | 构建时读取组件源代码：函数、箭头函数、`FC<P>`、`memo` 和 `forwardRef` 组件；`type` / `interface` 形式的 props（包括 `&`、`Omit`、`Pick`、`Partial` 和导入的类型）；解构默认值                        |
-| Vue                     | `<script setup>`：`defineProps<T>()`、`withDefaults`、解构默认值和 `defineEmits`（显示在“events”分类中）；其他情况读取运行时的 `props` 选项                                                          |
-| Svelte                  | `$props()`：其 TypeScript 类型或 JSDoc 的 `@type` / `@typedef`、默认值和 `$bindable`；不使用 runes 时，读取 `export let` 形式的 props、派发和转发的事件以及插槽。说明取自 `<!-- @component -->` 注释 |
-| Lit、自定义元素         | 标签对应的类：`@property()` 或 `static properties`、字段、方法、派发的事件、基类和 mixin，以及类的 JSDoc（`@slot`、`@csspart`、`@cssprop`、`@cssstate`、`@fires`、`@attr`）                          |
-| HTML                    | 与 Storybook 一样，不读取                                                                                                                                                                            |
+| 渲染器                  | 读取来源                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React、Preact、hono/jsx | 构建时读取组件源代码：函数、箭头函数、`FC<P>`、`memo` 和 `forwardRef` 组件；`type` / `interface` 形式的 props（包括 `&`、`Omit`、`Pick`、`Partial` 和导入的类型）；解构默认值                                                                                                               |
+| Vue                     | `<script setup>`：`defineProps<T>()`、`withDefaults`、解构默认值、`defineEmits`（“events”分类）、`defineModel`（一个 prop 及其 `update:` 事件）、`defineSlots<T>()` 和模板中 `<slot>` 标签的插槽（“slots”），以及 `defineExpose` 暴露的内容（“exposed”）；其他情况读取运行时的 `props` 选项 |
+| Svelte                  | `$props()`：其 TypeScript 类型或 JSDoc 的 `@type` / `@typedef`、默认值和 `$bindable`；不使用 runes 时，读取 `export let` 形式的 props、派发和转发的事件以及插槽。说明取自 `<!-- @component -->` 注释                                                                                        |
+| Lit、自定义元素         | 标签对应的类：`@property()` 或 `static properties`、字段、方法、派发的事件、基类和 mixin，以及类的 JSDoc（`@slot`、`@csspart`、`@cssprop`、`@cssstate`、`@fires`、`@attr`）                                                                                                                 |
+| HTML                    | 与 Storybook 一样，不读取                                                                                                                                                                                                                                                                   |
 
-使用 `renderer: 'lit'` 时，按标签名（meta 的 `component` 和 `subcomponents`）查找元素：如果 `package.json` 的 `customElements` 指定了
-[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)，就先在其中查找，然后查找故事文件导入的源文件，
-最后查找预览文件导入的源文件。各行的分组与 Storybook 相同：属性（attributes）、属性（properties）、事件、方法、插槽、CSS 自定义属性、
+使用 `renderer: 'lit'` 时，按标签名（meta 的 `component` 和 `subcomponents`）查找元素：先在项目的
+[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) 中查找（框架选项 `customElementsManifest`
+指定的文件，否则是 `package.json` 的 `customElements` 指定的文件），然后查找故事文件导入的源文件，最后查找预览文件导入的源文件。各行的分组与 Storybook 相同：属性（attributes）、属性（properties）、事件、方法、插槽、CSS 自定义属性、
 part 和 state。这些 arg 名称会设置元素的对应部分，参见 [Lit](../get-started/frameworks/lit.md#args)。
 
-**尚未支持**：Storybook 的框架选项 `customElementsManifest`（清单位于 `package.json` 所指以外的位置）。
+```ts file=soroe.config.ts project=manifest
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  framework: { name: 'lit', options: { customElementsManifest: './dist/custom-elements.json' } },
+});
+```
+
+预览文件通过 `setCustomElementsManifest()` 传入的清单优先于以上所有来源。Storybook 11 已弃用该调用，改用上面的选项，Soroe 也是如此：
+`@soroe/soroe` 仍然导出它，是为了让还在调用它的预览文件继续运行。
 
 类型直接从源代码文本中读取，不运行 TypeScript 类型检查器，因此泛型和条件类型以名称显示，而不会展开（Storybook 显示
 `Partial<Record<…>>` 的地方会显示 `ClassNames<ButtonFactory>`），项目组件从包中继承的 props（例如 `React.ButtonHTMLAttributes`）会被
@@ -186,4 +195,4 @@ export default {
 
 侧边栏请参阅[自定义标签](../configure/sidebar-and-urls.md#custom-labels)，MDX 页面请参阅[多种语言的页面](./mdx.md#pages-in-more-than-one-language)。
 
-<!-- translated from: c9880d57ff5f -->
+<!-- translated from: da0dd0ce3f28 -->

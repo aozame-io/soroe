@@ -43,19 +43,22 @@ function extracted(parameters: Parameters, component: unknown, renderer: Extract
 
 /** `include`, `exclude` and `sort` of Storybook's `<ArgTypes>` and `<Controls>`. */
 export type TableSettings = { include?: unknown; exclude?: unknown; sort?: unknown };
+/** With `parameters.docs.lang`, the language the descriptions are written in. */
+type Resolved = TableSettings & { lang?: unknown };
 
 /** A block's props, else `parameters.docs.argTypes` / `parameters.docs.controls`. */
 export function tableSettings(
   parameters: Parameters,
   block: 'argTypes' | 'controls',
   given: TableSettings,
-): TableSettings {
+): Resolved {
   const docs = isRecord(parameters['docs']) ? parameters['docs'] : {};
   const own: TableSettings = isRecord(docs[block]) ? docs[block] : {};
   return {
     include: given.include ?? own.include,
     exclude: given.exclude ?? own.exclude,
     sort: given.sort ?? own.sort,
+    lang: docs['lang'],
   };
 }
 
@@ -67,8 +70,8 @@ export function rowsOf(argTypes: ArgTypes, settings: TableSettings): ArgTypes {
 export const noInputs = (): HTMLElement =>
   h('p', { class: s['args-empty'], ...uiLang() }, t('No inputs found for this component.'));
 
-function table(argTypes: ArgTypes, args: Args, settings: TableSettings): HTMLElement {
-  const out = argsTable(rowsOf(argTypes, settings), args);
+function table(argTypes: ArgTypes, args: Args, settings: Resolved): HTMLElement {
+  const out = argsTable(rowsOf(argTypes, settings), args, settings.lang);
   return out.childElementCount === 0 ? noInputs() : out;
 }
 
@@ -99,7 +102,7 @@ function tabs(panels: [string, HTMLElement][]): HTMLElement {
 export function argTypesTabs(
   prepared: Pick<PreparedStory, 'component' | 'parameters'>,
   mod: Record<string, unknown>,
-  settings: TableSettings,
+  settings: Resolved,
   main: HTMLElement,
   extractArgTypes?: Extract,
 ): HTMLElement {

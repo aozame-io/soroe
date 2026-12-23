@@ -211,7 +211,7 @@ describe('preview annotations', () => {
 
   test('wraps function args and `action` arg types, keeping wrappers stable', () => {
     const reported: unknown[] = [];
-    const actions = createActions((id, name, args) => {
+    const actions = createActions((id, name, { args }) => {
       reported.push([id, name, args]);
     });
     const onClick = (n: number): number => n * 2;
@@ -239,7 +239,7 @@ describe('preview annotations', () => {
 
   test('a spy from fn() stays a spy: its calls are logged and it still records them', () => {
     const reported: unknown[] = [];
-    const actions = createActions((_id, name, args) => {
+    const actions = createActions((_id, name, { args }) => {
       reported.push([name, args]);
     });
     const spy = fn((n: number) => n + 1);

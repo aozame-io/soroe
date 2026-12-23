@@ -1,5 +1,5 @@
 /** DOM building blocks for the auto-generated docs page. */
-import { groupByCategory } from '../../argTypes';
+import { groupByCategory, groupBySubcategory, includeConditionalArg } from '../../argTypes';
 import type { ArgType, Args } from '../../types';
 import { t, uiLang } from '../i18n';
 import { inline } from '../inlineMarkdown';
@@ -35,20 +35,22 @@ function typeSummary(at: ArgType): string | undefined {
   return at.type?.name;
 }
 
-function defaultSummary(at: ArgType, value: unknown): string {
-  const summary = at.table?.defaultValue?.summary;
-  if (summary !== undefined) return summary;
-  if (value === undefined) return '—';
-  if (typeof value === 'function') return 'fn()';
-  return JSON.stringify(value);
-}
+/** The component's own default. An arg of the story is not one, so without a summary there is none (Storybook). */
+const defaultSummary = (at: ArgType): string => at.table?.defaultValue?.summary ?? '-';
 
 function isRequired(at: ArgType): boolean {
   return typeof at.type === 'object' && at.type.required === true;
 }
 
-export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLElement {
-  const rows = Object.entries(argTypes).filter(([, at]) => at.table?.disable !== true);
+export function argsTable(
+  argTypes: Record<string, ArgType>,
+  args: Args,
+  lang?: unknown,
+): HTMLElement {
+  // As the Controls panel: hidden rows and unmet `if` conditions are left out
+  const rows = Object.entries(argTypes).filter(
+    ([, at]) => at.table?.disable !== true && includeConditionalArg(at, args, {}),
+  );
   if (rows.length === 0) return h('div');
   const head = h(
     'tr',
@@ -61,27 +63,10 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
     const body = h('tbody');
     if (category !== '')
       body.append(h('tr', { class: a['args-category'] }, h('td', { colspan: '3' }, category)));
-    for (const [key, at] of items) {
-      const type = typeSummary(at);
-      body.append(
-        h(
-          'tr',
-          {},
-          h(
-            'td',
-            {},
-            h('code', {}, at.name ?? key),
-            isRequired(at) ? h('span', { class: a['args-required'] }, '*') : null,
-          ),
-          h(
-            'td',
-            {},
-            at.description ?? '',
-            type === undefined ? null : h('div', { class: a['args-type'] }, h('code', {}, type)),
-          ),
-          h('td', { 'data-label': t('Default') }, h('code', {}, defaultSummary(at, args[key]))),
-        ),
-      );
+    for (const [sub, rowsOfSub] of groupBySubcategory(items)) {
+      if (sub !== '')
+        body.append(h('tr', { class: a['args-subcategory'] }, h('td', { colspan: '3' }, sub)));
+      for (const [key, at] of rowsOfSub) body.append(argRow(key, at, lang));
     }
     return body;
   });
@@ -89,6 +74,28 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
     'div',
     { class: a['args-wrap'] },
     h('table', { class: a['args-table'] }, h('thead', {}, head), ...bodies),
+  );
+}
+
+function argRow(key: string, at: ArgType, lang: unknown): HTMLElement {
+  const type = typeSummary(at);
+  return h(
+    'tr',
+    {},
+    h(
+      'td',
+      {},
+      h('code', {}, at.name ?? key),
+      isRequired(at) ? h('span', { class: a['args-required'] }, '*') : null,
+    ),
+    h(
+      'td',
+      {},
+      // `parameters.docs.lang`: only the description is the project's own words
+      h('span', typeof lang === 'string' && lang !== '' ? { lang } : {}, at.description ?? ''),
+      type === undefined ? null : h('div', { class: a['args-type'] }, h('code', {}, type)),
+    ),
+    h('td', { 'data-label': t('Default') }, h('code', {}, defaultSummary(at))),
   );
 }
 

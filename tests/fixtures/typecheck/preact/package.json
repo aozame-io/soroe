@@ -1,0 +1,14 @@
+{
+  "name": "typecheck-preact",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "preact": "*",
+    "@soroe/ui": "*",
+    "@soroe/icons": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@soroe/soroe": "*"
+  }
+}

@@ -79,6 +79,11 @@ description = "同じ部品とストーリーのカタログを、React で開�
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui-catalog/react"
 
+[tasks.declarations]
+description = "公開物に入れる型の宣言（.d.ts）を、本体と packages/* の dts/ に作る。使う側の tsc に、Soroe のソースではなくこれを読ませる（scripts/declarations.ts）"
+depends = ["setup"]
+run = "bun scripts/declarations.ts"
+
 [tasks."pack:ui"]
 description = "デザインシステムを、アプリに入れられるパッケージの形（JS・型・CSS）で dist/ui に書き出す。npm に出すのもこれ（docs/RELEASE.md）"
 depends = ["setup"]
@@ -249,7 +254,7 @@ depends = ["setup"]
 run = "bunx --bun knip --treat-config-hints-as-errors"
 
 [tasks.typecheck]
-description = "型チェック（bun check。TypeScript 本体は入れていない）"
+description = "型チェック（bun check。tsc は、型の宣言を作る declarations と、それを使う側として見る test:types だけが使う）"
 depends = ["setup"]
 # hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx と packages/icons は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
@@ -438,10 +443,16 @@ depends = ["setup"]
 run = "bun scripts/visualAgainstBase.ts"
 
 [tasks."test:install"]
-description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
+description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
 depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
 run = "bun tests/install.ts"
+
+[tasks."test:types"]
+description = "公開するのと同じ形の tarball を、フレームワークごとのふつうの tsconfig のプロジェクト（tests/fixtures/typecheck）に入れ、tsc が通るか、Soroe のソースではなく型の宣言だけを読むかを確かめる"
+depends = ["setup"]
+# 1 つだけ試すなら `mise run test:types -- react`
+run = "bun tests/types.ts"
 
 [tasks."test:e2e"]
 description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"

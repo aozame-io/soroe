@@ -161,6 +161,7 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 ## 说明 {#notes}
 
 - 在开发服务器上保存 MDX 文件时，只重新编译并渲染该页面。
+- 写明语言的代码块（` ```tsx `）会像 `<Source>` 一样高亮，并带有复制按钮。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: 4bb1327049da -->
+<!-- translated from: 294a82af7b6d -->

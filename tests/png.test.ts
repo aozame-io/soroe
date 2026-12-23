@@ -104,6 +104,7 @@ describe('compareImages', () => {
     const r = compareImages(solid(3, 2, white), solid(3, 2, white));
     expect(r).toMatchObject({ diffPixels: 0, diffRatio: 0, sameSize: true, antiAliasedPixels: 0 });
     expect(r.diff).toBeUndefined();
+    expect(r.area).toBeUndefined();
     const painted = compareImages(solid(3, 2, white), solid(3, 2, white), { diffImage: true });
     expect([painted.diff?.width, painted.diff?.height]).toEqual([3, 2]);
   });
@@ -114,6 +115,15 @@ describe('compareImages', () => {
     });
     expect(r.diffPixels).toBe(1);
     expect(r.diffRatio).toBe(0.25);
+    expect(r.area).toEqual({ x: 1, y: 0, width: 1, height: 1 });
+    // the box holds every changed pixel: (1,3) and (4,1) span 4 columns and 3 rows
+    const two = solid(6, 5, white, { '1,3': black, '4,1': black });
+    expect(compareImages(solid(6, 5, white), two).area).toEqual({
+      x: 1,
+      y: 1,
+      width: 4,
+      height: 3,
+    });
     expect([...(r.diff?.data.subarray(4, 8) ?? [])]).toEqual([255, 0, 64, 255]);
     // unchanged pixels are a faded grey, not red
     expect(r.diff?.data[0]).toBeGreaterThan(200);
@@ -151,6 +161,7 @@ describe('compareImages', () => {
       // 20 × 20 without its border, whose pixels touch another colour
       const r = compare(20, { diffImage: true });
       expect(r).toMatchObject({ diffPixels: 324, faintPixels: 324, diffRatio: 324 / 1600 });
+      expect(r.area).toEqual({ x: 6, y: 6, width: 18, height: 18 });
       const at = (x: number, y: number) => [
         ...(r.diff?.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 3) ?? []),
       ];

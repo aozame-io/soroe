@@ -5,7 +5,7 @@ import {
   backgroundGlobal,
   backgroundOptions,
   DEFAULT_BACKGROUNDS,
-  gridCellSize,
+  gridSettings,
   MINIMAL_VIEWPORTS,
   viewportOptions,
   viewportSize,
@@ -52,9 +52,29 @@ describe('backgrounds (Storybook 9 shape)', () => {
     ).toBeUndefined();
   });
 
-  test('grid cell size', () => {
-    expect(gridCellSize(parameters)).toBe(8);
-    expect(gridCellSize({})).toBe(20);
+  test('grid settings fall back to Storybook defaults', () => {
+    expect(gridSettings(parameters).cellSize).toBe(8);
+    expect(gridSettings({})).toEqual({
+      cellSize: 20,
+      cellAmount: 5,
+      opacity: 0.5,
+      offsetX: 16,
+      offsetY: 16,
+    });
+    const grid = { cellSize: -1, cellAmount: 0, opacity: 0, offsetX: 4, offsetY: Number.NaN };
+    expect(gridSettings({ backgrounds: { grid }, layout: 'padded' })).toEqual({
+      cellSize: 20,
+      cellAmount: 5,
+      opacity: 0,
+      offsetX: 4,
+      offsetY: 16,
+    });
+  });
+
+  test('the grid starts where the story does', () => {
+    expect(gridSettings({ layout: 'fullscreen' }).offsetX).toBe(0);
+    expect(gridSettings({ layout: 'centered' }).offsetY).toBe(0);
+    expect(gridSettings({ layout: 'fullscreen' }, true).offsetX).toBe(20);
   });
 });
 

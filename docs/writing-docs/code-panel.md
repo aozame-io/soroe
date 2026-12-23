@@ -10,13 +10,14 @@ from its current args, such as `<Button label="Save" primary />`, which follows 
 change them. Stories with a `render` function, and renderers that cannot generate markup, show the
 story as written in the file. Change this with `parameters.docs.source`:
 
-| Key         | Meaning                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| `code`      | Show this string as is                                                                      |
-| `type`      | `'code'` (the source as written), `'dynamic'` (generated from the current args) or `'auto'` |
-| `transform` | `(code, context) => string`, may be async: rewrite what is shown                            |
-| `language`  | Highlighting and label (default `tsx`)                                                      |
-| `format`    | `false` keeps the original indentation                                                      |
+| Key         | Meaning                                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| `code`      | Show this string as is                                                                                      |
+| `type`      | `'code'` (the source as written), `'dynamic'` (generated from the current args) or `'auto'`                 |
+| `transform` | `(code, context) => string`, may be async: rewrite what is shown                                            |
+| `language`  | Highlighting and label (default `tsx`)                                                                      |
+| `format`    | `false` keeps the original indentation                                                                      |
+| `dark`      | `true` shows the code on docs pages in the dark theme, `false` in the light one (default: the page's theme) |
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';

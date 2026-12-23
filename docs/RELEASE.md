@@ -32,6 +32,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
 - `private: true` のパッケージは対象外。ただし `publishConfig.directory` があれば、そのフォルダを出す。`packages/ui` は、ソースではなく `packages/ui/pack.ts` が作る `dist/ui`（JS・型・CSS）を出すので、この形にしている。手元で作るのは `mise run pack:ui`
+- ソースを出すパッケージ（本体とアドオン）には、型の宣言（`.d.ts`）も入れる。動かすのは `.ts` のままで、公開する package.json の `exports` に `types` だけを足す。使う側の `tsc` が Soroe のソースを使う側の tsconfig で検査して、Soroe の中のエラーを出さないようにするため。宣言は `mise run declarations` が各パッケージの `dts/`（コミットしない）に作り、公開のときに `scripts/publishManifest.ts` が package.json を書き換える。リポジトリの package.json は `.ts` を指したままにする。公開する形を使う側の `tsc` で確かめるのは `mise run test:types`
 - 名前がまだ npm に無いパッケージが 1 つでもあれば、版を上げる PR の検査と Release が落ちて、どのパッケージも出さない（下の「パッケージを足すとき」）
 
 ## サイトの版
@@ -96,7 +97,7 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 3. Settings → Rules → Rulesets → **New branch ruleset**
    - Name: `main`、Enforcement status: Active、Target branches: **Include default branch**
    - **Require a pull request before merging** と **Require status checks to pass** を入れる（承認の必要数は 0。自分の PR は自分で承認できない）
-   - 必須のチェックは `リリースの承認`・`version を変える PR か`・CI の 5 ジョブ（スキップは通った扱い。一度 PR で動いたあとに候補に出る）。`version を変える PR か` が落ちると `リリースの承認` はスキップされて通った扱いになるので、両方要る
+   - 必須のチェックは `リリースの承認`・`version を変える PR か`・CI の 6 ジョブ（スキップは通った扱い。一度 PR で動いたあとに候補に出る）。`version を変える PR か` が落ちると `リリースの承認` はスキップされて通った扱いになるので、両方要る
    - **Restrict deletions** と **Block force pushes** も入れる
    - Bypass list は空のまま（入れた人・アプリは承認なしでマージできてしまう）
 

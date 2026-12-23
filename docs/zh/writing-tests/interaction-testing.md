@@ -87,6 +87,17 @@ export default preview;
 | `test.clearMocks: true`    | `clearAllMocks()`   |
 | `test.restoreMocks: false` | 保持模拟原样        |
 
+## 故事之间的页面 {#the-page-between-stories}
+
+`soroe test` 在同一个页面上依次运行许多故事。在渲染下一个故事之前，页面会恢复到第一个故事开始前的状态，因此一个故事不会改变另一个故事的结果：
+
+- 移除故事留在 `<body>` 中的元素（play 函数添加的提示或对话框）。样式表和脚本会保留。
+- `localStorage` 和 `sessionStorage` 恢复为第一个故事开始前的内容。
+- 页面滚动回顶部。
+
+定时器和你自己的全局变量不会重置：请在 `beforeEach` 中清理。故事还必须留在页面上。通过链接或表单打开其他地址的故事会失败，并报告该地址。
+请调用 `event.preventDefault()`，或模拟导航。
+
 ## 未处理的错误 {#unhandled-errors}
 
 play 函数运行期间，如果出现未被捕获的错误（在事件处理程序或定时器中抛出，或 Promise 被拒绝），即使所有断言都通过，故事也会失败。
@@ -97,4 +108,4 @@ play 函数运行期间，如果出现未被捕获的错误（在事件处理程
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: 3fcaf1d0078c -->
+<!-- translated from: 667e6c9caa22 -->

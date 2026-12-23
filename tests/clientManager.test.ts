@@ -133,6 +133,12 @@ const ARG_TYPES = {
   note: { control: 'text' },
   onClick: { action: 'clicked' },
   onHover: { action: true },
+  upload: {
+    control: { type: 'file', accept: '.png' },
+    table: { category: 'Numbers', subcategory: 'Files' },
+  },
+  locked: { control: 'text', table: { readonly: true } },
+  odd: { control: { type: 'not-a-control' } },
   plain: { control: false, type: 'string' },
   hidden: { table: { disable: true } },
   dependent: { control: 'text', if: { arg: 'flag' } },
@@ -215,7 +221,13 @@ describe('manager', () => {
   test('boots: sidebar from the index, selection from the URL, dev socket', () => {
     expect(document.title).toBe('Button › Secondary · My Catalog');
     expect($('.soroe-logo').textContent).toContain('My Catalog');
-    expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual(['Docs', 'Primary', 'Secondary']);
+    // "Intro" holds only a docs page, so it is that page (Storybook's hoisting)
+    expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual([
+      'Intro',
+      'Docs',
+      'Primary',
+      'Secondary',
+    ]);
     expect($('.soroe-leaf.is-selected').dataset['id']).toBe('components-button--secondary');
     expect($('main').style.getPropertyValue('--panel-h')).toBe('240px');
     expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
@@ -296,6 +308,15 @@ describe('manager', () => {
       source: { code: '<Button />', language: 'tsx' },
     });
     expect($('.soroe-category').textContent).toBe('Numbers');
+    // `table.subcategory` is a second heading inside its category
+    expect($('.soroe-subcategory').textContent).toBe('Files');
+    const upload = row('upload').querySelector('input') as HTMLInputElement;
+    expect([upload.type, upload.accept, upload.multiple]).toEqual(['file', '.png', true]);
+    // `table.readonly` shows the control and keeps it from changing
+    expect((row('locked').querySelector('button') as HTMLButtonElement).disabled).toBe(true);
+    expect((row('label').querySelector('input') as HTMLInputElement).disabled).toBe(false);
+    // A control type Soroe doesn't know must not take the whole panel down
+    expect((row('odd').querySelector('input') as HTMLInputElement).type).toBe('text');
     expect(row('flag').querySelector('.soroe-required')).not.toBeNull();
     expect(row('label').classList.contains('is-changed')).toBe(true);
     expect(row('label').querySelector('.soroe-type')?.textContent).toBe('string');
@@ -346,10 +367,29 @@ describe('manager', () => {
     expect(updates()).toEqual({ color: '#ff0000' });
 
     const date = row('date').querySelector('input') as HTMLInputElement;
-    expect(date.value).toBe('1970-01-01');
-    date.value = '2026-01-02';
+    // The day and the time, in the user's time zone (bun test runs in UTC)
+    expect(date.type).toBe('datetime-local');
+    expect(date.value).toBe('1970-01-01T00:00');
+    date.value = '2026-01-02T03:04';
     change(date);
-    expect(updates()).toEqual({ date: Date.UTC(2026, 0, 2) });
+    expect(updates()).toEqual({ date: new Date(2026, 0, 2, 3, 4).getTime() });
+    // An emptied field is no date at all, not "Invalid Date"
+    date.value = '';
+    change(date);
+    expect(updates()).toEqual({ date: undefined });
+
+    // The file control gives the picked files as object URLs, and nothing once the choice is cleared
+    const upload = row('upload').querySelector('input') as HTMLInputElement;
+    Object.defineProperty(upload, 'files', {
+      configurable: true,
+      value: [new File(['a'], 'a.png'), new File(['b'], 'b.png')],
+    });
+    change(upload);
+    const picked = (updates() as { upload: string[] }).upload;
+    expect(picked.map((url) => url.slice(0, 5))).toEqual(['blob:', 'blob:']);
+    Object.defineProperty(upload, 'files', { configurable: true, value: [] });
+    change(upload);
+    expect(updates()).toEqual({ upload: undefined });
 
     const kind = row('kind').querySelector('select') as HTMLSelectElement;
     kind.value = '1';
@@ -461,8 +501,8 @@ describe('manager', () => {
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
     expect($('.soroe-head').textContent).toContain('4 calls');
-    for (let i = 0; i < 205; i += 1) action([i]);
-    expect($$('.soroe-log li')).toHaveLength(200);
+    for (let i = 0; i < 55; i += 1) action([i]);
+    expect($$('.soroe-log li')).toHaveLength(50);
     $('.soroe-head .soroe-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
   });
@@ -860,8 +900,7 @@ describe('manager', () => {
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
     expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);
     expect($$('.soroe-branch').map((b) => b.textContent)).toEqual([
-      // titles without a group come before the roots, composed catalogs after them
-      'Intro',
+      // composed catalogs come after the roots ("Intro", a single docs page, is a leaf before them)
       'Button',
       'Badge',
       'Design',

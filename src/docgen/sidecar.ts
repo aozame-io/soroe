@@ -232,7 +232,7 @@ export const DOCGEN_IMPORT = `import { registerDocgen } from ${JSON.stringify(ow
 /** The custom elements of a Lit project (read only there). */
 export async function litElements(config: ResolvedConfig): Promise<ElementFinder> {
   const { elementFinder } = await import('./elements');
-  return elementFinder(config.root, config.preview);
+  return elementFinder(config.root, config.preview, config.customElementsManifest);
 }
 
 /** Renderers whose components are not JSX functions (Vue's and Svelte's plugins add their own docgen). */

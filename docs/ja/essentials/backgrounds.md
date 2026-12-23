@@ -56,11 +56,14 @@ export const NoBackgroundTool: Story = {
 };
 ```
 
-| parameter                   | 意味                                        |
-| --------------------------- | ------------------------------------------- |
-| `backgrounds.options`       | `{ [id]: { name, value } }`                 |
-| `backgrounds.grid.cellSize` | グリッドのマスの大きさ（ピクセル、既定 20） |
-| `backgrounds.grid.disable`  | グリッドの切り替えを消す                    |
-| `backgrounds.disable`       | そのストーリーでツールを消す                |
+| parameter                             | 意味                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `backgrounds.options`                 | `{ [id]: { name, value } }`                                                                            |
+| `backgrounds.grid.cellSize`           | グリッドのマスの大きさ（ピクセル、既定 20）                                                            |
+| `backgrounds.grid.cellAmount`         | 何本ごとに線を濃くするか（既定 5）                                                                     |
+| `backgrounds.grid.opacity`            | 線の不透明度（既定 0.5）                                                                               |
+| `backgrounds.grid.offsetX`、`offsetY` | グリッドを始める位置（ピクセル。既定は `padded` のレイアウトで 16、ドキュメントページで 20、ほかは 0） |
+| `backgrounds.grid.disable`            | グリッドの切り替えを消す                                                                               |
+| `backgrounds.disable`                 | そのストーリーでツールを消す                                                                           |
 
-<!-- translated from: 11ea56cceb9b -->
+<!-- translated from: 611e72bda927 -->

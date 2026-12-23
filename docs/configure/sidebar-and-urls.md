@@ -57,6 +57,21 @@ export default defineConfig({
   section headings, as in Storybook.
 - A function `(a, b) => number` comparing two index entries can be given instead.
 
+`storySorts` takes several of these, as in Storybook 11.1. Each sorter only decides the order of the
+entries that the sorters before it consider equal, so the following shows `Introduction` first and
+everything else alphabetically:
+
+```ts file=soroe.config.ts project=sorts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  storySorts: [{ order: ['Introduction'] }, { method: 'alphabetical' }],
+});
+```
+
+With both options set, `storySort` comes first. `storySorts` can also be a function that is given the
+sorters so far and returns the whole list: `(existing) => [{ order: ['Introduction'] }, ...existing]`.
+
 ## Custom labels
 
 `sidebar.renderLabel({ id, name, type })` returns the text to show for an entry, for example to strip a

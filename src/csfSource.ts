@@ -3,29 +3,34 @@
  * Only literal values are understood (titles, tags, names); anything dynamic falls back to runtime.
  */
 
+import { codeMask, stringsIn, unescape } from './csf/codeMask';
 import { atConstDecl, factsOf, IDENTIFIER } from './csfFacts';
 import { balanced, topLevelProps } from './csfObject';
 
 const STRING = /^(?<q>['"`])(?<s>(?:\\.|(?!\k<q>)[\s\S])*)\k<q>$/u;
-const STRINGS = /(?<q>['"`])(?<s>(?:\\.|(?!\k<q>).)*)\k<q>/gu;
 
+/** The text of the string literal at `key`. A template with `${…}` is given as written. */
 export function matchString(src: string, key: string): string | undefined {
   const raw = topLevelProps(src).get(key);
   if (raw === undefined) return undefined;
-  return STRING.exec(raw.replace(/\s+as\s+const$/u, ''))?.groups?.['s'];
+  const found = STRING.exec(raw.replace(/\s+as\s+const$/u, ''))?.groups;
+  const text = found?.['s'];
+  if (text === undefined) return undefined;
+  return found?.['q'] === '`' && text.includes('${') ? text : unescape(text);
 }
 
 export function matchStringArray(src: string, key: string): string[] {
   const raw = topLevelProps(src).get(key);
-  if (raw?.startsWith('[') !== true) return [];
-  return [...raw.matchAll(STRINGS)].flatMap((m) => m.groups?.['s'] ?? []);
+  return raw?.startsWith('[') === true ? stringsIn(raw) : [];
 }
+
+const ORDER = /export\s+(?:const|let|var)\s+__namedExportsOrder\b[^=]*=\s*\[(?<items>[^\]]*)\]/du;
 
 /** The names in `export const __namedExportsOrder = ['B', 'A']` (empty without one). */
 export function namedExportsOrder(code: string): string[] {
-  const list = /export\s+(?:const|let|var)\s+__namedExportsOrder\b[^=]*=\s*\[(?<items>[^\]]*)\]/u;
-  const items = code.includes('__namedExportsOrder') ? list.exec(code)?.groups?.['items'] : '';
-  return [...(items ?? '').matchAll(STRINGS)].flatMap((m) => m.groups?.['s'] ?? []);
+  if (!code.includes('__namedExportsOrder')) return [];
+  const [from, to] = ORDER.exec(codeMask(code))?.indices?.groups?.['items'] ?? [0, 0];
+  return stringsIn(code.slice(from, to));
 }
 
 const REGEXP_LITERAL = /^\/(?<body>(?:\\.|\[(?:\\.|[^\]])*\]|[^/\\\n])+)\/(?<flags>[dgimsuvy]*)$/u;
@@ -53,7 +58,16 @@ export function matchStoryFilter(src: string, key: string): string[] | RegExp | 
 const whole = (name: string): string =>
   String.raw`(?<![$\p{ID_Continue}])${name.replaceAll('$', String.raw`\$`)}(?![$\p{ID_Continue}])`;
 
-const DEFAULT_REF = new RegExp(String.raw`export\s+default\s+(?<name>${IDENTIFIER})`, 'u');
+/** `export default meta` and `export { meta as default }`. */
+const DEFAULT_REF = new RegExp(
+  String.raw`export\s+default\s+(?<name>${IDENTIFIER})|export\s*\{[^}]*?(?<![$\p{ID_Continue}])(?<alias>${IDENTIFIER})\s+as\s+default(?![$\p{ID_Continue}])`,
+  'u',
+);
+/** The name of the meta, looked for in the mask of a file. */
+function metaName(mask: string): string | undefined {
+  const { name, alias } = DEFAULT_REF.exec(mask)?.groups ?? {};
+  return name ?? alias ?? STORY_CALL.exec(mask)?.groups?.['name'];
+}
 const STORY_CALL = new RegExp(String.raw`=\s*(?<name>${IDENTIFIER})\.story\(`, 'u');
 
 /**
@@ -62,20 +76,23 @@ const STORY_CALL = new RegExp(String.raw`=\s*(?<name>${IDENTIFIER})\.story\(`, '
  */
 const FACTORY_CALL = String.raw`(?:(?:[^;=]*?\.(?:meta|story|extend)|definePreview)\(\s*)?`;
 
+const DIRECT_META = new RegExp(String.raw`export\s+default\s+${FACTORY_CALL}\{`, 'u');
+
 /**
  * Best-effort: find the object literal of `export default {...}`, `const meta = {...}` or
  * `const meta = preview.meta({...})`.
  */
 export function extractMetaSource(code: string): string | undefined {
-  const direct = new RegExp(String.raw`export\s+default\s+${FACTORY_CALL}\{`, 'u').exec(code);
+  const mask = codeMask(code);
+  const direct = DIRECT_META.exec(mask);
   if (direct !== null) return balanced(code, direct.index + direct[0].length - 1);
   // CSF Factories need no default export: the meta is the receiver of `meta.story(…)`.
-  const name = DEFAULT_REF.exec(code)?.groups?.['name'] ?? STORY_CALL.exec(code)?.groups?.['name'];
+  const name = metaName(mask);
   if (name === undefined) return undefined;
   const decl = new RegExp(
     String.raw`(?:const|let|var)\s+${whole(name)}[^=]*=\s*${FACTORY_CALL}\{`,
     'u',
-  ).exec(code);
+  ).exec(mask);
   return decl === null ? undefined : balanced(code, decl.index + decl[0].length - 1);
 }
 
@@ -97,18 +114,19 @@ export function jsDocBefore(code: string, pos: number): string | undefined {
 }
 
 export function metaPosition(code: string): number {
-  const name = DEFAULT_REF.exec(code)?.groups?.['name'] ?? STORY_CALL.exec(code)?.groups?.['name'];
+  const mask = codeMask(code);
+  const name = metaName(mask);
   if (name !== undefined) {
-    const decl = new RegExp(String.raw`(?:const|let|var)\s+${whole(name)}`, 'u').exec(code);
+    const decl = new RegExp(String.raw`(?:const|let|var)\s+${whole(name)}`, 'u').exec(mask);
     if (decl !== null) return decl.index;
   }
-  return /export\s+default\b/u.exec(code)?.index ?? -1;
+  return /export\s+default\b/u.exec(mask)?.index ?? -1;
 }
 
 export function exportPosition(code: string, name: string): number {
   const decl = factsOf(code).decls.get(name);
   if (decl !== undefined) return decl.index;
-  const list = new RegExp(String.raw`export\s*\{[^}]*?${whole(name)}`, 'u').exec(code);
+  const list = new RegExp(String.raw`export\s*\{[^}]*?${whole(name)}`, 'u').exec(codeMask(code));
   return list === null ? Number.MAX_SAFE_INTEGER : list.index + list[0].length;
 }
 
@@ -178,17 +196,21 @@ export function findStoryTags(
 const TEST_CALL = new RegExp(
   String.raw`(?:^|[;\n}])\s*(?<story>${IDENTIFIER})` +
     String.raw`\.test\(\s*(?<q>['"\x60])(?<name>(?:\\.|(?!\k<q>).)*)\k<q>\s*,`,
-  'gu',
+  'dgu',
 );
 
 /** `Primary.test('name', …)` calls (Storybook's experimental `.test`), per story, in order. */
 export function findStoryTests(code: string): Map<string, string[]> {
   const tests = new Map<string, string[]>();
+  if (!code.includes('.test(')) return tests;
+  const mask = codeMask(code);
   for (const m of code.matchAll(TEST_CALL)) {
     const story = m.groups?.['story'];
     const name = m.groups?.['name'];
-    if (story !== undefined && name !== undefined)
-      tests.set(story, [...(tests.get(story) ?? []), name]);
+    // In a comment or a string the name is blank in the mask
+    const inCode = mask[m.indices?.groups?.['story']?.[0] ?? 0] !== ' ';
+    if (story !== undefined && name !== undefined && inCode)
+      tests.set(story, [...(tests.get(story) ?? []), unescape(name)]);
   }
   return tests;
 }

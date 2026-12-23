@@ -1,0 +1,12 @@
+{
+  "name": "typecheck-vue",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vue": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@soroe/soroe": "*"
+  }
+}

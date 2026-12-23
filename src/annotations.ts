@@ -52,16 +52,13 @@ function isPlay(v: unknown): v is PlayFunction {
   return typeof v === 'function';
 }
 
-function isDecorators(v: unknown): v is Decorator[] {
-  return Array.isArray(v) && v.every((d) => typeof d === 'function');
-}
-
-function isLoaders(v: unknown): v is LoaderFunction[] {
-  return Array.isArray(v) && v.every((d) => typeof d === 'function');
-}
-
-/** `beforeEach` / `afterEach`: one function or a list of them. */
-function toHooks<T extends BeforeEach | AfterEach | BeforeAll>(v: unknown): T[] {
+/**
+ * `decorators`, `loaders`, `beforeEach` and `afterEach`: one function or a list of them, as in
+ * Storybook (`normalizeArrays`).
+ */
+function toHooks<T extends BeforeEach | AfterEach | BeforeAll | Decorator | LoaderFunction>(
+  v: unknown,
+): T[] {
   const list: unknown[] = Array.isArray(v) ? v : [v];
   return list.filter((f): f is T => typeof f === 'function');
 }
@@ -92,8 +89,8 @@ export function readAnnotations(value: unknown): NormalizedAnnotations {
     globals: isRecord(src['globals']) ? src['globals'] : {},
     argTypes: isArgTypes(src['argTypes']) ? src['argTypes'] : {},
     parameters: isRecord(src['parameters']) ? src['parameters'] : {},
-    decorators: isDecorators(src['decorators']) ? src['decorators'] : [],
-    loaders: isLoaders(src['loaders']) ? src['loaders'] : [],
+    decorators: toHooks<Decorator>(src['decorators']),
+    loaders: toHooks<LoaderFunction>(src['loaders']),
     beforeEach: toHooks<BeforeEach>(src['beforeEach']),
     afterEach: toHooks<AfterEach>(src['afterEach']),
     beforeAll: toHooks<BeforeAll>(src['beforeAll']),

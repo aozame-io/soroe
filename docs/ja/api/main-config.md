@@ -33,6 +33,7 @@ export default defineConfig({
 | `preview`               | プレビューファイルのパス。既定は `.soroe/preview.ts(x)` か `catalog.preview.ts(x)`                                                                                                                 | [プレビュー](./preview.md)                                                           |
 | `manager`               | マネージャーファイルのパス。既定は `.soroe/manager.ts(x)`                                                                                                                                          | [機能と動作](../configure/features-and-behavior.md)                                  |
 | `storySort`             | `{ order, method, locales, includeNames }`、order の配列、または比較関数                                                                                                                           | [サイドバーと URL](../configure/sidebar-and-urls.md)                                 |
+| `storySorts`            | `storySort` に書けるもののリスト、または `(existing) => リスト`。後ろの並べ方は、前の並べ方で同じ順位の項目だけを並べる                                                                            | [サイドバーと URL](../configure/sidebar-and-urls.md)                                 |
 | `addons`                | パッケージ名、パス、または `{ name, options }`                                                                                                                                                     | [アドオン](../addons/index.md)                                                       |
 | `experimental_indexers` | `(existing) => Indexer[]`: ほかの形式のファイルをストーリーにする方法                                                                                                                              | [ストーリーインデクサー](#story-indexers)                                            |
 | `typescript`            | `{ reactDocgen: false }` で docgen を無効にする                                                                                                                                                    | [Docgen](../writing-docs/autodocs.md#docgen)                                         |
@@ -164,4 +165,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 277ed91d5abd -->
+<!-- translated from: 0f7ffb4ed1f5 -->

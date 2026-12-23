@@ -67,7 +67,9 @@ declare module '*.vue' {
 
 ## Writing stories
 
-A story renders `component` with its args as props. An arg named `default` fills the default slot.
+A story renders `component` with its args as props. An arg that is neither a prop of the component
+nor a listener (`onClick`) fills the slot of its name, as in Storybook: `default` fills the default
+slot and `footer` fills `<slot name="footer" />`. A function arg gets the slot's props.
 A `render` function can return a VNode made with `h()`, or a component object with a `template`,
 since `vue` resolves to the full build that includes the template compiler:
 
@@ -113,3 +115,26 @@ export const WithTemplate: Story = {
 ```
 
 Decorators may return a component with a `<story />` placeholder, as above.
+
+## Plugins and app setup
+
+To install plugins (Pinia, Vue Router, vue-i18n), register global components or `provide` values,
+call `setup()` in the preview file. Its function gets the app of every story before the app is
+mounted, and may be `async`. It works as `setup()` of `@storybook/vue3` does:
+
+```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
+import { setup } from '@soroe/soroe/vue';
+
+setup((app) => {
+  // app.use(createPinia());
+  app.provide('locale', 'en');
+});
+
+const preview: Preview = {};
+
+export default preview;
+```
+
+With the [`storybook-compat` plugin](../../migration.md), a preview file that imports `setup`
+from `@storybook/vue3` or `@storybook/vue3-vite` works unchanged.

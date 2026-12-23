@@ -16,6 +16,7 @@ test('docs pages and tests do not count, unless there is nothing else', () => {
       parent: 'forms/input--basic',
     }),
     entry('Guide', 'Docs', { tags: ['dev', 'beta'], type: 'docs' }),
+    entry('Guide', 'Notes', { tags: ['dev', 'beta', 'draft'], type: 'docs' }),
   ];
   const [guide, forms] = buildTree({
     v: 5,
@@ -26,4 +27,30 @@ test('docs pages and tests do not count, unless there is nothing else', () => {
   expect([input?.tags, input?.storyTags]).toEqual([['dev'], ['dev', 'beta']]);
   expect(forms?.storyTags).toEqual(['dev']);
   expect(guide?.storyTags).toEqual(['dev', 'beta']);
+});
+
+test('a component with only a docs page, or only a story of its own name, is that page or story (Storybook)', () => {
+  const entries: IndexEntry[] = [
+    entry('Intro', 'Docs', { type: 'docs' }),
+    entry('Parts/Date Picker', 'DatePicker'),
+    entry('Parts/Solo', 'Other'),
+    entry('Parts/Both', 'Docs', { type: 'docs' }),
+    entry('Parts/Both', 'Both'),
+  ];
+  const [intro, parts] = buildTree({
+    v: 5,
+    entries: Object.fromEntries(entries.map((e) => [e.id, e])),
+  });
+  expect([intro?.kind, intro?.label, intro?.id, intro?.parent]).toEqual([
+    'docs',
+    'Intro',
+    'intro--docs',
+    undefined,
+  ]);
+  // Spaces and hyphens don't count when the names are compared; the row takes the component's name
+  expect(parts?.children.map((c) => [c.kind, c.label, c.parent, c.children.length])).toEqual([
+    ['story', 'Date Picker', 'Parts', 0],
+    ['component', 'Solo', 'Parts', 1],
+    ['component', 'Both', 'Parts', 2],
+  ]);
 });

@@ -105,6 +105,16 @@ describe('snapshots', () => {
     expect(written).toEqual([true, true, true]);
   });
 
+  test('--update replaces a baseline that no longer reads; without it the error stays', async () => {
+    const o = options();
+    const broken = new TextEncoder().encode('<<<<<<< HEAD');
+    await Bun.write(join(o.dir, 'a.png'), broken);
+    await expect(checkSnapshot(o, 'a.png', white, {})).rejects.toThrow('bad signature');
+    expect(await Bun.file(join(o.dir, 'a.png')).bytes()).toEqual(broken);
+    expect(await status({ ...o, update: true }, 'a.png', white, {})).toBe('updated');
+    expect([...(await Bun.file(join(o.dir, 'a.png')).bytes())]).toEqual([...white]);
+  });
+
   test('tolerances let small changes pass', async () => {
     const o = options();
     await checkSnapshot(o, 'a.png', white, {});
@@ -119,6 +129,7 @@ describe('snapshots', () => {
     await checkSnapshot(o, 'a.png', before, {});
     const r = await checkSnapshot(o, 'a.png', after, {});
     expect(r).toMatchObject({ status: 'changed', diffPixels: 324 });
+    expect(r.area).toEqual({ x: 1, y: 1, width: 18, height: 18 });
     expect(r.message).toBe('324 px differ (81.00%): a faint color change');
     expect(await status(o, 'a.png', after, { threshold: 0.1 })).toBe('passed');
     expect(await status(o, 'a.png', after, { maxDiffPixels: 324 })).toBe('passed');

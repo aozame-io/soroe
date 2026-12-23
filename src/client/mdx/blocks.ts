@@ -14,10 +14,16 @@ import type { IndexEntry } from '../../types';
 import { dedent, highlightInto } from '../highlight';
 import { t } from '../i18n';
 import type { TableSettings } from '../preview/argTypesTables';
-import { componentDescription, sourceShown, storyDescription, subtitleOf } from '../preview/docs';
+import { sourceShown } from '../preview/docs';
+import {
+  componentDescription,
+  storyDescription,
+  subtitleOf,
+} from '../preview/docsBlocks/description';
 import type { StoryFrame } from '../preview/docsFrame';
 import { type CanvasAction, copyButton, rendered } from '../preview/docsParts';
 import { componentIdOf } from '../preview/docsTranslate';
+import type { SourceInfo } from '../preview/source';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 
@@ -132,6 +138,8 @@ type CanvasProps = Of & {
   additionalActions?: readonly CanvasAction[];
   /** Props of the `<Story>` inside: `{ inline, height }`. */
   story?: StoryFrame;
+  /** Zoom buttons and a link to the story over it. Defaults to `parameters.docs.canvas.withToolbar`. */
+  withToolbar?: boolean;
 };
 
 /** The story with "Show code" (and the buttons in `additionalActions`). */
@@ -142,6 +150,7 @@ export const Canvas = block((props: CanvasProps): Node => {
   return activeScope().story(story, {
     heading: false,
     frame,
+    toolbar: props.withToolbar,
     ...(sourceState === undefined ? {} : { source: sourceShown(sourceState) }),
     ...(additionalActions === undefined ? {} : { actions: additionalActions }),
   });
@@ -195,18 +204,35 @@ export const Controls = block((props: Of & TableSettings): Node => {
   return story instanceof HTMLElement ? story : activeScope().controls(story, props);
 });
 
-export const Source = block((props: Of & { code?: string; language?: string }): Node => {
-  let { code } = props;
-  if (code === undefined) {
-    const story = storyOf(props.of, '<Source>');
-    if (story instanceof HTMLElement) return story;
-    code = activeScope().source(story);
-  }
-  const text = dedent(code ?? '');
-  const pre = el('pre');
-  pre.append(highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), text));
+type SourceProps = Of & {
+  code?: string;
+  language?: string;
+  /** The code in the dark theme (`false`: the light one), whatever the page's is. */
+  dark?: boolean;
+  type?: 'auto' | 'code' | 'dynamic';
+  format?: boolean;
+  transform?: (code: string, context: unknown) => unknown;
+};
+
+/** Code: `code` as written, else the story's, as under a `<Canvas>`. Props win over `parameters.docs.source`. */
+export const Source = block((props: SourceProps): Node => {
   const wrap = el('div', css['docs-code-block']);
-  wrap.append(pre, copyButton(text, t('Copy code')));
+  const show = ({ code, language, dark }: SourceInfo): void => {
+    const pre = el('pre');
+    pre.append(highlightInto(el('code', `language-${language}`, ''), code));
+    if (dark !== undefined) wrap.dataset['soroeTheme'] = dark ? 'dark' : 'light';
+    wrap.replaceChildren(pre, copyButton(code, t('Copy code')));
+  };
+  const { of, code, ...settings } = props;
+  if (code !== undefined) {
+    const text = props.format === false ? code : dedent(code);
+    show({ code: text, language: props.language ?? 'tsx', dark: props.dark });
+    return wrap;
+  }
+  const story = storyOf(of, '<Source>');
+  if (story instanceof HTMLElement) return story;
+  const scope = activeScope();
+  scope.pending(scope.source(story, settings, show));
   return wrap;
 });
 

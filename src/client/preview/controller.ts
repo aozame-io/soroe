@@ -42,13 +42,14 @@ export function createController(o: ControllerOptions) {
   const root = mustFind('#storybook-root');
   const docsRoot = mustFind('#docs-root');
   const errorEl = mustFind('#error-display');
-  const actions = createActions((id, name, args) => {
-    post({ type: 'action', id, name, args, time: Date.now() });
+  const actions = createActions((id, name, log) => {
+    post({ type: 'action', id, name, ...log, time: Date.now() });
   });
   let globals = initialGlobals;
   let current: Current | undefined;
   let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
+  let resetPage: (() => void) | undefined;
   const docsEdits = createDocsEdits();
   let token = 0;
   // axe runs only when the manager's Accessibility tab is open, or for `soroe test`.
@@ -73,6 +74,7 @@ export function createController(o: ControllerOptions) {
       actions.reset();
       current = undefined;
     }
+    resetPage?.();
     docsCleanup?.();
     docsCleanup = undefined;
     docsId = undefined;
@@ -286,8 +288,9 @@ export function createController(o: ControllerOptions) {
       if (enabled && current !== undefined && docsId === undefined)
         await reportA11y(token, current.prepared);
     },
-    a11yOn(): void {
+    testing(reset: () => void): void {
       a11yEnabled = true;
+      resetPage = reset;
     },
     globals: (): Globals => globals,
     get current(): Current | undefined {

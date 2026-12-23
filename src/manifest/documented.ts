@@ -38,11 +38,10 @@ export type Documented = {
   snippet: (exportName: string) => StorySnippet;
 };
 
-export const docgenMembers = ({ props, events = {} }: DocgenInfo): ComponentDocs['members'] =>
-  [...Object.entries(props), ...Object.entries(events)].map(([name, { description }]) => ({
-    name,
-    description,
-  }));
+export const docgenMembers = (info: DocgenInfo): ComponentDocs['members'] =>
+  [info.props, info.events ?? {}, info.slots ?? {}]
+    .flatMap((rows) => Object.entries(rows))
+    .map(([name, { description }]) => ({ name, description }));
 
 /**
  * A type as react-docgen-typescript writes it: only an enum has `value` (its members), and a type that

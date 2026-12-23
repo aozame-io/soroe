@@ -26,7 +26,7 @@ import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
-import { createRecorder, pageIsEmpty } from './recorder';
+import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
 import { shareScroll } from './scroll';
 import { followStoryUpdates } from './storyUpdates';
@@ -66,9 +66,8 @@ const entriesOf = (index: StoryIndex, paths?: Set<string>): string =>
   JSON.stringify(Object.values(index.entries).filter((e) => paths?.has(e.importPath) !== false));
 
 export async function start(options: PreviewOptions): Promise<Preview> {
-  const { renderer } = options;
+  const { renderer, addons = [] } = options;
   renderer.configure?.(options.settings ?? {});
-  const addons = options.addons ?? [];
   setFeatures(options.features ?? {});
   setHiddenFromAutodocs(options.hideFromAutodocs ?? []);
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
@@ -244,7 +243,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
        * `args` override the story's args (`soroe tools inspect`).
        */
       test: async (storyId: string, modeGlobals: Record<string, unknown> = {}, args: Args = {}) => {
-        controller.a11yOn();
+        controller.testing(resetPage);
         recorder.reset(storyId);
         const written = captureConsole();
         // Globals merge, so keys an earlier mode added are cleared before the new ones go on.
@@ -259,13 +258,13 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       },
       /**
        * For `soroe test --visual`: `parameters.visual` of the story on screen. The
-       * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
+       * `!visual` tag is read here: combined tags only say which tags are left, not which were removed.
        */
       visualParameters: () => {
         const prepared = controller.current?.prepared;
         const visual: unknown = serializable(prepared?.parameters['visual']);
         const chromatic: unknown = serializable(prepared?.parameters['chromatic']);
-        if (prepared?.tags.includes('!visual') !== true) return { visual, chromatic };
+        if (prepared?.tagsOff.includes('visual') !== true) return { visual, chromatic };
         return { visual: { ...(isRecord(visual) ? visual : {}), disable: true }, chromatic };
       },
       /** The story's own globals win, as on screen; then the mode's; then the preview's. */

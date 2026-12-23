@@ -152,7 +152,9 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
     const open = () => openView(url, browser, timeout, coverage);
-    const count = Math.max(1, Math.min(maxWorkers ?? defaultWorkers(), run.length));
+    const wanted = maxWorkers ?? defaultWorkers();
+    if (Number.isNaN(wanted)) throw new Error('maxWorkers must be a number (got NaN)');
+    const count = Math.max(1, Math.min(wanted, run.length));
     views.push(...(await Promise.all(Array.from({ length: count }, open))));
 
     signal?.throwIfAborted();
@@ -246,7 +248,8 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     };
     if (visualRun === undefined) return summary;
     // Every story was screenshotted (no text filter, none failed before): unused baselines are obsolete.
-    const complete = filter === undefined && only === undefined && done.every((d) => d.shot);
+    const all = done.length === run.length && done.every((d) => d.shot);
+    const complete = filter === undefined && only === undefined && all;
     return {
       ...summary,
       visual: { results: visual, report: await finishVisual(visualRun, visual, complete) },

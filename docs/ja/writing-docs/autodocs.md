@@ -87,7 +87,7 @@ _ドキュメントページのコントロールは 0.1.0-alpha.1 より後に�
 
 Storybook と同じく、meta の `component`（と `subcomponents`）の props が argTypes になります。読み取るのは、型、必須かどうか、JSDoc の説明
 （TypeScript と同じく、最初の `@tag` より前の文）、既定値（分割代入から。無ければ `@default` タグ）です。これらが
-args の表とコントロールパネルに入り、meta に説明が無ければ、コンポーネント自体の JSDoc がページの説明になります。ストーリー・
+args の表とコントロールパネルに入り（JSDoc に `@ignore` と書いた props は入りません）、meta に説明が無ければ、コンポーネント自体の JSDoc がページの説明になります。ストーリー・
 meta・プレビューに書いた `argTypes` が優先されます。
 
 meta に `component` が無いときは、Storybook と同じ規則で選びます。候補は、ストーリーファイルがインポートしている JSX コンポーネントの
@@ -99,21 +99,32 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 ない限り省き、`ref` は載せません。開発サーバーは、パッケージのコンポーネントの型宣言をストーリーが最初に必要とした
 ときに読み、残りは空き時間に読むので、起動が遅くなることはありません。
 
-| レンダラー              | 読み取る場所                                                                                                                                                                                              |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| React、Preact、hono/jsx | ビルド時のコンポーネントのソース: 関数、アロー関数、`FC<P>`、`memo`、`forwardRef` のコンポーネント。`type` / `interface` の props（`&`、`Omit`、`Pick`、`Partial`、インポートした型も）。分割代入の既定値 |
-| Vue                     | `<script setup>`: `defineProps<T>()`、`withDefaults`、分割代入の既定値、`defineEmits`（「events」の分類に表示）。それ以外は、実行時の `props` オプション                                                  |
-| Svelte                  | `$props()`: TypeScript の型か JSDoc の `@type` / `@typedef`、既定値、`$bindable`。runes 無しなら、`export let` の props、発行・転送されるイベント、スロット。説明は `<!-- @component -->` のコメント      |
-| Lit、カスタム要素       | タグの元になるクラス: `@property()` か `static properties`、フィールド、メソッド、発行するイベント、基底クラスと mixin、クラスの JSDoc（`@slot`、`@csspart`、`@cssprop`、`@cssstate`、`@fires`、`@attr`） |
-| HTML                    | Storybook と同じく、無し                                                                                                                                                                                  |
+| レンダラー              | 読み取る場所                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React、Preact、hono/jsx | ビルド時のコンポーネントのソース: 関数、アロー関数、`FC<P>`、`memo`、`forwardRef` のコンポーネント。`type` / `interface` の props（`&`、`Omit`、`Pick`、`Partial`、インポートした型も）。分割代入の既定値                                                                                                                     |
+| Vue                     | `<script setup>`: `defineProps<T>()`、`withDefaults`、分割代入の既定値、`defineEmits`（「events」の分類）、`defineModel`（prop と、その `update:` イベント）、`defineSlots<T>()` とテンプレートの `<slot>` タグのスロット（「slots」）、`defineExpose` で公開したもの（「exposed」）。それ以外は、実行時の `props` オプション |
+| Svelte                  | `$props()`: TypeScript の型か JSDoc の `@type` / `@typedef`、既定値、`$bindable`。runes 無しなら、`export let` の props、発行・転送されるイベント、スロット。説明は `<!-- @component -->` のコメント                                                                                                                          |
+| Lit、カスタム要素       | タグの元になるクラス: `@property()` か `static properties`、フィールド、メソッド、発行するイベント、基底クラスと mixin、クラスの JSDoc（`@slot`、`@csspart`、`@cssprop`、`@cssstate`、`@fires`、`@attr`）                                                                                                                     |
+| HTML                    | Storybook と同じく、無し                                                                                                                                                                                                                                                                                                      |
 
-`renderer: 'lit'` では、タグ名（meta の `component` と `subcomponents`）で要素を探します。`package.json` の `customElements` に
-[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) があればまずそのファイルを、次にストーリー
-ファイルがインポートするソースを、最後にプレビューファイルがインポートするソースを調べます。表の行は Storybook と同じく、属性、
+`renderer: 'lit'` では、タグ名（meta の `component` と `subcomponents`）で要素を探します。まずプロジェクトの
+[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) を調べます。フレームワークのオプション
+`customElementsManifest` に書いたファイルを使い、無ければ `package.json` の `customElements` に書いたファイルを使います。次に
+ストーリーファイルがインポートするソースを、最後にプレビューファイルがインポートするソースを調べます。表の行は Storybook と同じく、属性、
 プロパティ、イベント、メソッド、スロット、CSS カスタムプロパティ、part、state に分かれます。それぞれの arg は、要素の対応する
 部分を設定します（[Lit](../get-started/frameworks/lit.md#args)）。
 
-**未対応**: Storybook のフレームワークのオプション `customElementsManifest`（`package.json` に書いた場所以外のマニフェスト）。
+```ts file=soroe.config.ts project=manifest
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  framework: { name: 'lit', options: { customElementsManifest: './dist/custom-elements.json' } },
+});
+```
+
+プレビューファイルが `setCustomElementsManifest()` で渡したマニフェストは、これらのどれよりも先に調べます。Storybook 11 は
+この呼び出しを非推奨にして、上のオプションに置き換えました。Soroe も同じ扱いです。この関数を呼んでいるプレビューファイルが
+そのまま動くように、`@soroe/soroe` からエクスポートしています。
 
 型は、TypeScript の型検査を使わずにソースの文字列から読みます。そのため、ジェネリクスと条件型は展開せずに名前で
 表示し（Storybook が `Partial<Record<…>>` と表示する所では `ClassNames<ButtonFactory>`）、プロジェクトのコンポーネントがパッケージ
@@ -204,4 +215,4 @@ export default {
 サイドバーは[独自のラベル](../configure/sidebar-and-urls.md#custom-labels)、MDX のページは
 [複数の言語のページ](./mdx.md#pages-in-more-than-one-language)を見てください。
 
-<!-- translated from: c9880d57ff5f -->
+<!-- translated from: da0dd0ce3f28 -->

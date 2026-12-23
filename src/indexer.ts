@@ -10,7 +10,7 @@ import type { Indexer } from './define';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx, mdxPages, type MetaFacts } from './mdx';
 import { importPathOf, type TitleSpec } from './storiesSpec';
-import { sortEntries } from './storySort';
+import { sortEntriesBy } from './storySort';
 import { svelteIndexer } from './svelteCsf/indexer';
 import type { IndexEntry, StoryIndex } from './types';
 
@@ -231,8 +231,11 @@ export async function buildIndex(
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
     }
   }
-  const fileOrder = [...found, ...docFiles].map((f) => importPathOf(relative(config.root, f)));
-  const ordered = sortEntries([...entries.values()], config.storySort, fileOrder);
+  // A file that both `stories` and `docs` find keeps its place in `stories` (the first one counts)
+  const fileOrder = [...new Set([...found, ...docFiles])].map((f) =>
+    importPathOf(relative(config.root, f)),
+  );
+  const ordered = sortEntriesBy([...entries.values()], config.storySorts, fileOrder);
   return {
     index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
     files: [...new Set([...results.flatMap((r) => r.modules), ...mdxFiles])],
