@@ -1,0 +1,244 @@
+/**
+ * 構成の決まり（docs/ARCHITECTURE.md）を import のグラフで確かめる（`mise run lint:arch`）。
+ *
+ * どの決まりも「いま破っている所」を `known` に書いて凍らせてある。新しく破ると落ち、直したのに `known` に
+ * 残っていても落ちる（直した分だけ一覧が短くなり、戻らない）。決まりの中身は scripts/architecture/boundaries.ts。
+ */
+import type { Graph } from './graph';
+
+export type Problem = { rule: string; message: string };
+
+/** import を禁じる向き。`from` のファイルは `to` のファイルを import しない */
+export type Forbidden = {
+  name: string;
+  why: string;
+  from: string[];
+  /** `from` から外すファイル */
+  exceptFrom?: string[];
+  to: string[];
+  /** `to` から外すファイル（ここからなら読んでよい、という入口） */
+  exceptTo?: string[];
+  /** `from` のうち、Node や Bun の API を使うファイルだけを見る */
+  fromServer?: boolean;
+  /** この形の指定子なら通す（公開の入口や別名から読むのはよい、というとき） */
+  allowSpec?: RegExp;
+  /** いま破っている所（`a.ts -> b.ts`） */
+  known: string[];
+};
+
+const matchers = new Map<string, Bun.Glob>();
+function matches(file: string, patterns: string[]): boolean {
+  return patterns.some((pattern) => {
+    let glob = matchers.get(pattern);
+    if (glob === undefined) {
+      glob = new Bun.Glob(pattern);
+      matchers.set(pattern, glob);
+    }
+    return glob.match(file);
+  });
+}
+
+/** Node か Bun でしか動かない（`node:*`・`bun`・`Bun.*` を使う） */
+function isServer(graph: Graph, file: string): boolean {
+  const module = graph.get(file);
+  if (module === undefined) return false;
+  return module.usesBun || module.externals.some((spec) => /^(?:node:|bun:|bun$)/u.test(spec));
+}
+
+/** `known` と照らす。新しく破った所と、もう破っていないのに残っている `known` を返す */
+function againstKnown(rule: string, why: string, found: string[], known: string[]): Problem[] {
+  const allowed = new Set(known);
+  const seen = new Set(found);
+  return [
+    ...[...seen]
+      .filter((item) => !allowed.has(item))
+      .map((item) => ({ rule, message: `${item}\n    ${why}` })),
+    ...known
+      .filter((item) => !seen.has(item))
+      .map((item) => ({
+        rule,
+        message: `${item}\n    もう破っていない。scripts/architecture/boundaries.ts の known から消す`,
+      })),
+  ];
+}
+
+/** ブラウザーで動く入口（`roots`）から辿れるファイルは、Node や Bun の API を使わない */
+export function browserProblems(
+  graph: Graph,
+  browser: { roots: string[]; known: string[] },
+): Problem[] {
+  const cameFrom = new Map<string, string | undefined>();
+  const queue = [...graph.keys()].filter((file) => matches(file, browser.roots));
+  for (const root of queue) cameFrom.set(root, undefined);
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    for (const { to } of graph.get(file)?.edges ?? []) {
+      if (cameFrom.has(to)) continue;
+      cameFrom.set(to, file);
+      queue.push(to);
+    }
+  }
+  const found = [...cameFrom.keys()]
+    .filter((file) => isServer(graph, file))
+    .map((file) => {
+      const chain = [file];
+      for (let at = cameFrom.get(file); at !== undefined; at = cameFrom.get(at)) chain.push(at);
+      return chain.join(' <- ');
+    });
+  return againstKnown(
+    'browser',
+    'ブラウザーで動くコードから辿れるファイルは、node:*・bun・Bun.* を使わない。サーバー側の処理は別のファイルに分ける',
+    found,
+    browser.known,
+  );
+}
+
+export function forbiddenProblems(graph: Graph, rules: Forbidden[]): Problem[] {
+  return rules.flatMap((rule) => {
+    const found: string[] = [];
+    for (const [file, module] of graph) {
+      if (!matches(file, rule.from) || matches(file, rule.exceptFrom ?? [])) continue;
+      if (rule.fromServer === true && !isServer(graph, file)) continue;
+      for (const { to, spec } of module.edges) {
+        const isEntry = matches(to, rule.exceptTo ?? []) || rule.allowSpec?.test(spec) === true;
+        if (matches(to, rule.to) && !isEntry) found.push(`${file} -> ${to}`);
+      }
+    }
+    return againstKnown(rule.name, rule.why, found, rule.known);
+  });
+}
+
+/** 強連結成分（2 つ以上の点が互いに辿れるまとまり）。Tarjan の方法 */
+function cyclesOf(nodes: string[], next: (node: string) => string[]): string[][] {
+  const index = new Map<string, number>();
+  const low = new Map<string, number>();
+  const stack: string[] = [];
+  const onStack = new Set<string>();
+  const found: string[][] = [];
+  const visit = (node: string): void => {
+    index.set(node, index.size);
+    low.set(node, index.size - 1);
+    stack.push(node);
+    onStack.add(node);
+    for (const to of next(node)) {
+      if (!index.has(to)) {
+        visit(to);
+        low.set(node, Math.min(low.get(node) ?? 0, low.get(to) ?? 0));
+      } else if (onStack.has(to)) {
+        low.set(node, Math.min(low.get(node) ?? 0, index.get(to) ?? 0));
+      }
+    }
+    if (low.get(node) !== index.get(node)) return;
+    const group: string[] = [];
+    for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
+      onStack.delete(top);
+      group.push(top);
+      if (top === node) break;
+    }
+    if (group.length > 1) found.push(group.toSorted());
+  };
+  for (const node of nodes) if (!index.has(node)) visit(node);
+  return found;
+}
+
+/** ファイルどうしが import で輪にならない（`import()` と型だけの import は数えない） */
+export function cycleProblems(graph: Graph, known: string[]): Problem[] {
+  const skipped = new Set(known);
+  const used = new Set<string>();
+  const next = (file: string): string[] =>
+    (graph.get(file)?.edges ?? [])
+      .filter((edge) => {
+        if (edge.dynamic || !graph.has(edge.to)) return false;
+        const key = `${file} -> ${edge.to}`;
+        if (!skipped.has(key)) return true;
+        used.add(key);
+        return false;
+      })
+      .map((edge) => edge.to);
+  const cycles = cyclesOf([...graph.keys()], next).map((group) => group.join(' ⇄ '));
+  return againstKnown(
+    'cycles',
+    'import が輪になっている。両方が使うものを 3 つ目のファイルに出す',
+    [...cycles, ...used],
+    known,
+  );
+}
+
+/** `base` の直下のフォルダどうしが、import で輪にならない。`known` の向きは無いものとして見る */
+export function folderProblems(
+  graph: Graph,
+  folders: { base: string; known: string[] },
+): Problem[] {
+  const folderOf = (file: string): string | undefined => {
+    if (!file.startsWith(`${folders.base}/`)) return undefined;
+    const rest = file.slice(folders.base.length + 1).split('/');
+    return rest.length > 1 ? rest[0] : undefined;
+  };
+  const edges = new Map<string, Set<string>>();
+  for (const [file, module] of graph) {
+    const from = folderOf(file);
+    if (from === undefined) continue;
+    for (const edge of module.edges) {
+      const to = folderOf(edge.to);
+      if (to === undefined || to === from || edge.dynamic) continue;
+      edges.set(from, (edges.get(from) ?? new Set()).add(to));
+    }
+  }
+  const skipped = new Set(stillThere(folders.known, edges));
+  const next = (folder: string): string[] =>
+    [...(edges.get(folder) ?? [])].filter((to) => !skipped.has(`${folder} -> ${to}`));
+  // 輪の中の向きも並べる（どの向きをやめるかを決められるように）
+  const cycles = cyclesOf([...edges.keys()].toSorted(), next).map((group) => {
+    const inside = group.flatMap((from) =>
+      next(from)
+        .filter((to) => group.includes(to))
+        .toSorted()
+        .map((to) => `${from} -> ${to}`),
+    );
+    return `${group.join(' ⇄ ')}（${inside.join('、')}）`;
+  });
+  return againstKnown(
+    'folders',
+    `${folders.base}/ のフォルダどうしが互いに import している。向きを決めて、片方からだけ読む`,
+    [...cycles, ...skipped],
+    folders.known,
+  );
+}
+
+/** `known` のうち、いまも本当にある向き */
+function stillThere(list: string[], edges: Map<string, Set<string>>): string[] {
+  return list.filter((item) => {
+    const [from = '', to = ''] = item.split(' -> ');
+    return edges.get(from)?.has(to) === true;
+  });
+}
+
+/** 1 つのフォルダに直に置くファイルの数の上限 */
+export function budgetProblems(
+  files: string[],
+  budgets: { base: string[]; max: number; over: Record<string, number> },
+): Problem[] {
+  const counts = new Map<string, number>();
+  for (const file of files) {
+    const dir = file.slice(0, Math.max(file.lastIndexOf('/'), 0));
+    if (matches(dir, budgets.base)) counts.set(dir, (counts.get(dir) ?? 0) + 1);
+  }
+  const problems: Problem[] = [];
+  for (const [dir, count] of counts) {
+    const limit = budgets.over[dir] ?? budgets.max;
+    if (count > limit) {
+      problems.push({
+        rule: 'budgets',
+        message: `${dir}/ に ${String(count)} ファイル（上限 ${String(limit)}）\n    話題ごとのフォルダに入れる。置き場所は docs/ARCHITECTURE.md`,
+      });
+    }
+  }
+  for (const [dir, limit] of Object.entries(budgets.over)) {
+    if ((counts.get(dir) ?? 0) <= budgets.max) {
+      problems.push({
+        rule: 'budgets',
+        message: `${dir}/ はもう ${String(budgets.max)} ファイル以下（上限 ${String(limit)} は要らない）\n    scripts/architecture/boundaries.ts の over から消す`,
+      });
+    }
+  }
+  return problems;
+}

@@ -6,6 +6,14 @@
 - クローン直後は `mise install` の 1 回で、ツール（bun 1.5.0 ほか）と依存関係（bun install）まで揃う。
 - コミット・push の前に `mise run check`（CI と同じ検査）を通す。git フック（pre-commit / pre-push。husky でも lefthook でも）も mise で動くので、`HUSKY=0` や `LEFTHOOK=0` で飛ばさない。
 
+## 構成の決まり（docs/ARCHITECTURE.md）
+
+- どこに何を置き、何が何を import してよいかは docs/ARCHITECTURE.md。`mise run lint:arch` が import を辿って確かめる（check と pre-push に入っている）。
+- `src/` の直下にはファイルを足さない。話題のフォルダ（`src/visual/` など。表は docs/ARCHITECTURE.md）に置く。
+- ブラウザーで動くコード（`src/client`・`src/renderers`・`src/addons`・`packages/ui`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
+- lint:arch で落ちたら、`scripts/architecture/boundaries.ts` の `known` や `over` に足さずに、置き場所か読み方を直す。`known` は、前からある違反を減らしていくための一覧。
+- ファイルやフォルダを動かすときは `mise run move -- <今の場所> <新しい場所>`。import・`#internal/...`・package.json の exports・設定・ドキュメントのパスまで直す。
+
 ## スクリプトは Bun の TypeScript で書く
 
 - リポジトリのスクリプト（scripts/・tests/ の補助・bench/ など）は **シェル（.sh）ではなく、`bun <ファイル>.ts` で動く TypeScript** で書く。外のコマンドは `Bun.$` か `Bun.spawn` で呼ぶ。mise のタスクやワークフローからも `bun scripts/xxx.ts` で起こす。
