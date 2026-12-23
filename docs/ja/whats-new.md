@@ -4,11 +4,12 @@
 書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
 0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」と
 「0.1.0-alpha.3 より後に追加」の節には 0.1.0-alpha.4 以降が、
-「0.1.0-alpha.4 より後に追加」の節には 0.1.0-alpha.5 以降が必要です。どちらも `@alpha` で入れるプレリリースです。普通に入れると 0.0.3 になります。
+「0.1.0-alpha.4 より後に追加」の節には 0.1.0-alpha.5 以降が、
+「0.1.0-alpha.5 より後に追加」の節には 0.1.0-alpha.6 以降が必要です。どれも `@alpha` で入れるプレリリースです。普通に入れると 0.0.3 になります。
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.6
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -20,6 +21,75 @@ npm view @soroe/soroe dist-tags
 
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-alpha.6 {#010-alpha6}
+
+0.1.0-alpha.5 から次のものが増えました。
+
+- [Vite を使うプロジェクト](./configure/vite.md)に対応しました。`soroe dev`・`build`・`test` が、プロジェクトの `vite.config.*` から
+  エイリアス、`define`、`.env` ファイル、CSS の設定、プラグインを読みます。`viteFinal` は Storybook と同じように使えます
+- フレームワークモードの [React Router](./get-started/frameworks/react-router.md) と、
+  [TanStack Router・TanStack Start](./get-started/frameworks/tanstack-react.md)。ルートのモジュールがストーリーで動き、
+  ストーリーごとにルーターが付きます
+- [Node で動く Vitest](./configure/vite.md#vitest)。`@soroe/soroe/vitest` が、普通の `npx vitest` で使えます
+- [コンポーネントを並べて見る](./get-started/browse-stories.md#see-components-side-by-side)ページ。全部のコンポーネントを実際に描画して並べ、
+  ツールバーのテーマ、言語、背景、ビューポートに合わせて表示します
+- [書き込み](./addons/bundled/draw.md)。画面を共有するレビューで、ストーリーやドキュメントページをポインターで指したり、
+  ペン、図形、文字で書き込んだりできます。消しゴムと、元に戻す・やり直すもあります
+- [ピン留めメモ](./addons/bundled/pin-notes.md)。要素を指して直したいことを書き、Markdown でコピーして、プルリクエストや
+  AI エージェントに渡せます
+- [デザインをストーリーに重ねる](./addons/bundled/design.md#laying-the-design-over-the-story)。画像や Figma のフレームを、
+  透かすか差分にして、コンポーネントに重ねられます
+- 表示環境メニューの[大きな文字とブラウザーのズーム](./addons/bundled/devtools.md#text-size-and-browser-zoom)。
+  ブラウザーやスマートフォンで選べる段階で再現します
+- `soroe test` が、ダークや別の言語などの[モードごと](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages)に、
+  play 関数とアクセシビリティ検査を実行します
+- `soroe test` が、play 関数の無いストーリーも[捕まえていないエラー](./writing-tests/interaction-testing.md#unhandled-errors)で
+  不合格にします
+- [ビジュアルテスト](./writing-tests/visual-testing.md#what-is-captured)が見えている要素の `aria-busy="true"` が消えるまで撮るのを待ちます。
+  広い面の淡い色の変化も見つけます
+- [複数の言語のドキュメントページ](./writing-docs/autodocs.md#in-more-than-one-language)。説明、タイトル、MDX のページが
+  ツールバーの言語に合わせて変わります
+- AI エージェント向けに、[ビルドしたカタログが MCP サーバーになり](./ai/mcp.md#a-built-catalog)、`docs show` にサブコンポーネントが出ます。
+  [テストの結果](./ai/tools.md#testing-stories)には失敗したファイルと行、ストーリーのコンソール出力が付きます
+- Soroe UI に、[アプリを囲むページ](./ui/components/layout.md#the-page-around-an-app)、
+  [どこからでも出せるトースト](./ui/components/feedback.md#a-message-that-goes-away)、
+  [自分のルーターを通るリンク](./ui/components/navigation.md)、`busy` のボタン、フォームの全部のコントロールの `name` が増えました
+- アドオンが [`loadStory()` と `createElement()`](./addons/addons-api.md) で、ストーリーの中に別のストーリーを描けます
+- サイドバーの検索に、入力を消すボタンが付きました
+- [`soroe test --changed`](./writing-tests/in-ci.md#only-what-changed) で、変更に関わるストーリーだけをテストできます
+- [ビジュアルテストのレポート](./writing-tests/visual-testing.md#reading-the-results)が、小さな変化を拡大して見せます。
+  ベースラインと新しい画像を重ねて見比べるスライダーもあります
+- パッケージが[型の宣言](./writing-stories/typescript.md#type-checking)を配るようになり、`tsconfig.json` に Soroe のための設定が要らなくなりました
+- [コントロール](./essentials/controls.md)が Storybook 11.1 に近づきました。`control: 'file'`、値の無い arg の「Set boolean」などのボタン、
+  時刻も選べる日付、`table.subcategory` と `table.readonly` が使えます
+- [Doc Blocks](./writing-docs/doc-blocks.md) に、`<Canvas withToolbar>` と `<Source>` のオプションが増えました
+- [Vue](./get-started/frameworks/vue.md) で、Pinia などのプラグインを入れる `setup()` と、arg から渡す名前付きスロットが使えます。
+  引数の表には `defineModel`、スロット、`defineExpose` も出ます
+
+次の動作が変わりました。
+
+- dev サーバーが応答するのは、`localhost`、アドレス、`--host` で渡した名前だけです。ほかの名前には 403 を返すので、
+  リバースプロキシの名前は [`core.allowedHosts`](./api/main-config.md#security) に書きます。`index.json` とマニフェストは
+  ほかの Web サイトのページからは読めません
+- 出力先のフォルダがプロジェクトを含むときや、ストーリーファイルが入っているとき（`-o .` や `-o src`）、`soroe build` は止まります
+- `soroe test` が、[ストーリーの間でページを元に戻します](./writing-tests/interaction-testing.md#the-page-between-stories)。
+  前のストーリーが `<body>`、ストレージ、スクロール位置に残したものは、次のストーリーに届きません
+- `soroe test <文字>` は、当てはまるストーリーが無いと 1 で終わります。`soroe index` も、読めないストーリーファイルがあると 1 で終わります
+- タグ、条件つきの args（`if`）、loader の順、`mapping` の扱いが、Storybook により近くなりました
+- 自動のドキュメントページで、最初のストーリーの上の「Primary」見出しが無くなりました。Storybook と同じです
+
+次の不具合を直しました。
+
+- ビルドしたカタログで、引数の表とコードパネルに、コンポーネントの本当の名前が出なかった
+- コントロールパネルが狭いと、引数の名前が途中で折り返していた
+- プレビューを `definePreview({ tags: ['autodocs'] })` と書くと、コンポーネントのドキュメントページができなかった
+- `soroe test --maxWorkers` に数値でない値を渡すと、ストーリーを 1 つも実行せずに成功していた。渡せるのは数値か、`50%` のような割合です
+- `ライト` や `ダーク` のような名前のビジュアルテストのモードが、1 つのベースラインのファイルを共有していた。これらのモードのベースラインは、新しいファイル名になります
+- ストーリーファイルのコメント、文字列、JSX の文字を、コードとして読んでいた（コメントの中の `export const` など）
+
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.5 {#010-alpha5}
 
@@ -56,8 +126,6 @@ npm view @soroe/soroe dist-tags
 - カタログを読み込み直すと、[MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) のモックが使われず、本物の通信が起きることがあった
 - [テーマ](./essentials/themes.md)のメニューがドキュメントのページに無かった
 - [擬似クラス](./addons/bundled/pseudo-states.md)のメニューが、1 つ選ぶたびに閉じていた
-
-[Baseline の確認](./writing-tests/baseline.md)と[画面遷移図](./writing-docs/screen-flows.md)のアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -189,4 +257,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: df14e17df1cf -->
+<!-- translated from: 48fa90f561b2 -->

@@ -58,7 +58,7 @@ export default defineConfig({
 
 ## A built catalog
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
 
 A catalog that is already built can answer agents too, from the files it publishes alone (the
 [manifests](./manifests.md), the story index and the search texts). Nothing reads your sources and no

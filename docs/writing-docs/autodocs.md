@@ -184,7 +184,7 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 
 ## In more than one language
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md)). Storybook has nothing like it._
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md)). Storybook has nothing like it._
 
 `parameters.docs.translate` replaces the words of the docs pages with those of the language chosen in the
 toolbar. The page is drawn again when the language changes. Return `undefined` to keep a text as it is:
