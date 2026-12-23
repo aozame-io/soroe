@@ -130,7 +130,7 @@ export function restore(all: ReadonlyMap<string, DashboardItem>, first: Dashboar
 
 ## 読み込み中と失敗 {#a-widget-that-waits-or-fails}
 
-データはウィジェットごとに読み込みます。待っている間は `Skeleton` を、失敗したら `ErrorBox` を中に置くと、遅い数が 1 つあってもほかのウィジェットは待たされません。
+データはウィジェットごとに読み込みます。待っている間は `Skeleton` を、失敗したら `LoadError` を中に置きます。`LoadError` の `onRetry` でやり直せます。こうすると、遅い数が 1 つあってもほかのウィジェットは待たされません。
 [知らせる](./feedback.md#waiting)を見てください。
 
 ## 写して使えるページ {#a-whole-page-to-copy}
@@ -138,4 +138,4 @@ export function restore(all: ReadonlyMap<string, DashboardItem>, first: Dashboar
 Soroe UI のカタログの「Examples / Shop overview」に、出来上がったページがあります。上に期間、その下に 8 つのウィジェットがあり、足す、元に戻す、最初に戻す操作もできます。
 ソースは `packages/ui-catalog/stories/shop` にあります。
 
-<!-- translated from: 0173b6390c8d -->
+<!-- translated from: e2a55846921e -->

@@ -173,6 +173,7 @@ export default function OwnLook() {
 - `--soroe-shadow-s`、`--soroe-shadow-m`: 影
 - `--soroe-motion-fast`、`--soroe-motion-slow`、`--soroe-motion-loop`: 動きの長さ。システムで動きを減らす設定にしている人には、
   すべて 0 になります
+- `--soroe-motion-wait`: 読み込み中の表示を出すまでに待つ長さ。0.3 秒。動きを減らす設定にしていても 0 になりません
 
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)のトークンのページで、すべての変数と値を見られます。`--soroe-base-*` は、これらの
 名前の元になっている色です。予告なく変わるので、使わないでください。
@@ -247,4 +248,4 @@ export default function OwnButtons() {
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。内部の都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: 089aad55817f -->
+<!-- translated from: 2d9dd5b14279 -->

@@ -69,6 +69,9 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Nothing here', have: 'Empty', mantine: 'EmptyState' },
     { title: 'Box for an error', have: 'ErrorBox' },
     { title: 'Error page', have: 'ErrorPage' },
+    { title: 'Loading in a part of the page', have: 'Loading' },
+    { title: 'Failing to load, with a way to try again', have: 'LoadError' },
+    { title: 'Holding a form while it is saved or sent', have: 'BusyArea' },
     { title: 'Badge', have: 'Badge', mantine: 'Badge' },
     {
       title: 'Notice that goes away',

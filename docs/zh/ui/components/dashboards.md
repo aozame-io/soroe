@@ -127,11 +127,11 @@ export function restore(all: ReadonlyMap<string, DashboardItem>, first: Dashboar
 
 ## 等待或失败的小组件 {#a-widget-that-waits-or-fails}
 
-每个小组件加载自己的数据。等待时在其中放 `Skeleton`，失败时放 `ErrorBox`，这样一个缓慢的数字不会拖住其他小组件。请看[反馈](./feedback.md#waiting)。
+每个小组件加载自己的数据。等待时在其中放 `Skeleton`，失败时放 `LoadError`，它的 `onRetry` 可以重试。这样一个缓慢的数字不会拖住其他小组件。请看[反馈](./feedback.md#waiting)。
 
 ## 可以复制的完整页面 {#a-whole-page-to-copy}
 
 Soroe UI 的目录中，“Examples / Shop overview”是一个完成的页面：顶部是时间段，下面是八个小组件，还可以添加、撤销和恢复最初的排列。
 它的源代码在 `packages/ui-catalog/stories/shop` 中。
 
-<!-- translated from: 0173b6390c8d -->
+<!-- translated from: e2a55846921e -->

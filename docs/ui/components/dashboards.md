@@ -132,8 +132,8 @@ export function restore(all: ReadonlyMap<string, DashboardItem>, first: Dashboar
 
 ## A widget that waits or fails
 
-Each widget loads its own data. Put a `Skeleton` in it while it waits and an `ErrorBox` when it fails, so that one slow number does
-not hold back the others. See [Feedback](./feedback.md#waiting).
+Each widget loads its own data. Put a `Skeleton` in it while it waits and a `LoadError` when it fails, whose `onRetry` tries again.
+That way one slow number does not hold back the others. See [Feedback](./feedback.md#waiting).
 
 ## A whole page to copy
 
