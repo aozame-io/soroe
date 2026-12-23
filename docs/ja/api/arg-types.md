@@ -51,4 +51,4 @@ export const Default: StoryObj<typeof meta> = {};
 値から決まります（[コントロール](../essentials/controls.md#inferred-controls)）。`argTypes` には、自動で決まる内容で足りない分を書いてください。自分で書いた
 `argTypes` が優先されます。
 
-<!-- translated from: 536e689f9c33 -->
+<!-- translated from: 3a4f800c6cdd -->
