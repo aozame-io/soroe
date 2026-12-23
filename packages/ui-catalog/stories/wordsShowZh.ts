@@ -107,6 +107,7 @@ export const zhShow = {
   Components: '组件',
   'Uploading pictures': '正在上传图片',
   '12 of 30': '12 / 30',
+  'A long book': '一本很长的书',
   'Quarterly report': '季度报告',
   'Add a title': '添加标题',
   Files: '文件',

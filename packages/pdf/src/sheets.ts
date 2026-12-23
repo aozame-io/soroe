@@ -1,0 +1,230 @@
+/**
+ * The sheets of a file: a box for every page from the start, as large as the page will be, and the
+ * painting of those near the window. Pages far from it are given up again, so that a file of a
+ * thousand pages holds as many canvases as one of five.
+ */
+import type { PdfFile, PdfPage, PdfTask } from './engine';
+import {
+  anchorOf,
+  GAP,
+  keptOf,
+  pixelRatioOf,
+  scaled,
+  topOf,
+  topsOf,
+  type PageSize,
+  type Seen,
+} from './layout';
+import type { ViewerClasses, ViewerLabels } from './viewerTypes';
+
+/** How many pages past the window are painted ahead, and how many are kept before they are given up. */
+const AHEAD = 1;
+const KEPT = 3;
+
+/** A page that is painted, or being painted. */
+type Live = {
+  /** The scale it is painted at, or about to be. */
+  scale: number;
+  tasks: PdfTask[];
+  canvas: HTMLCanvasElement | undefined;
+  text: HTMLElement | undefined;
+};
+
+export type Sheets = {
+  /** Where each page starts, at the scale of now. */
+  tops: () => readonly number[];
+  /** The size of the first page, which a zoom that fits goes by. */
+  first: () => PageSize;
+  /** The first page of an opened file, read once. */
+  pageAt: (index: number, from: PdfFile) => Promise<PdfPage>;
+  /** Makes a box for every page of a file, all of the first page's size for now. */
+  build: (file: PdfFile, first: PageSize, scale: number) => void;
+  /** Sizes every box anew. The painted pages are stretched until `show` paints them again. */
+  setScale: (scale: number) => void;
+  /** Paints what is near the pages in sight and gives up what is far. */
+  show: (seen: Seen) => void;
+  /** Writes the names of the pages again, in other words. */
+  relabel: () => void;
+  /** Gives everything up: the boxes, the canvases and the pages that were read. */
+  clear: () => void;
+};
+
+type SheetOptions = {
+  classes: ViewerClasses;
+  labels: () => ViewerLabels;
+};
+
+const emptied = (canvas: HTMLCanvasElement | undefined): void => {
+  // A canvas keeps its memory until it is collected, unless it is made empty
+  if (canvas !== undefined) [canvas.width, canvas.height] = [0, 0];
+};
+
+const release = async (page: Promise<PdfPage> | undefined): Promise<void> => {
+  try {
+    const read = await page;
+    read?.release();
+  } catch {
+    // It never arrived: there is nothing to give back
+  }
+};
+
+export function createSheets(
+  scroller: HTMLElement,
+  list: HTMLElement,
+  options: SheetOptions,
+): Sheets {
+  const { classes, labels } = options;
+  const doc = scroller.ownerDocument;
+  let file: PdfFile | undefined;
+  let scale = 1;
+  let sizes: PageSize[] = [];
+  let tops: number[] = [GAP];
+  let boxes: HTMLElement[] = [];
+  const loaded = new Map<number, Promise<PdfPage>>();
+  const lives = new Map<number, Live>();
+
+  const pageAt = (index: number, from: PdfFile): Promise<PdfPage> => {
+    const known = loaded.get(index);
+    if (known !== undefined) return known;
+    const page = from.page(index + 1);
+    loaded.set(index, page);
+    return page;
+  };
+
+  const stop = (live: Live): void => {
+    for (const task of live.tasks) task.cancel();
+    live.tasks = [];
+  };
+
+  /** Gives a page's canvas and text up; its box stays. */
+  const drop = (index: number): void => {
+    const live = lives.get(index);
+    if (live === undefined) return;
+    stop(live);
+    emptied(live.canvas);
+    boxes[index]?.replaceChildren();
+    lives.delete(index);
+    void release(loaded.get(index));
+  };
+
+  const place = (index: number): void => {
+    const [box, size] = [boxes[index], sizes[index]];
+    if (box === undefined || size === undefined) return;
+    box.style.width = `${scaled(size.width, scale)}px`;
+    box.style.height = `${scaled(size.height, scale)}px`;
+  };
+
+  const fail = (index: number, live: Live): void => {
+    if (lives.get(index) !== live) return;
+    const note = doc.createElement('p');
+    note.className = classes.failed;
+    note.textContent = labels().failed;
+    boxes[index]?.replaceChildren(note);
+    [live.canvas, live.text] = [undefined, undefined];
+  };
+
+  /**
+   * Takes the real size of a page that had the first page's. The scale does not change: a zoom that
+   * fits, fits the first page, so that the pages do not jump when a wider one turns up far down.
+   */
+  const resized = (index: number, page: PdfPage): void => {
+    const size = sizes[index];
+    if (size === undefined || (size.width === page.width && size.height === page.height)) return;
+    const anchor = anchorOf(tops, scroller.scrollTop);
+    sizes[index] = { width: page.width, height: page.height };
+    tops = topsOf(sizes, scale);
+    place(index);
+    scroller.scrollTop = topOf(tops, anchor);
+  };
+
+  /** Paints a page at the scale of now. What was painted before stays until the new is ready. */
+  const paint = async (index: number, from: PdfFile): Promise<void> => {
+    const before = lives.get(index);
+    if (before?.scale === scale) return;
+    const live: Live = before ?? { scale: 0, tasks: [], canvas: undefined, text: undefined };
+    stop(live);
+    live.scale = scale;
+    lives.set(index, live);
+    const current = (): boolean =>
+      file === from && lives.get(index) === live && live.scale === scale;
+    try {
+      const page = await pageAt(index, from);
+      if (!current()) return;
+      // The size was that of the first page until now
+      resized(index, page);
+      const [width, height] = [scaled(page.width, live.scale), scaled(page.height, live.scale)];
+      const canvas = doc.createElement('canvas');
+      canvas.className = classes.canvas;
+      canvas.setAttribute('aria-hidden', 'true');
+      const text = doc.createElement('div');
+      text.className = classes.text;
+      const pixelRatio = pixelRatioOf(width, height, doc.defaultView?.devicePixelRatio ?? 1);
+      const drawing = page.draw(canvas, { scale: live.scale, pixelRatio });
+      live.tasks.push(drawing);
+      await drawing.promise;
+      if (!current()) return;
+      emptied(live.canvas);
+      boxes[index]?.replaceChildren(canvas, text);
+      [live.canvas, live.text] = [canvas, text];
+      const writing = page.text(text, { scale: live.scale });
+      live.tasks.push(writing);
+      await writing.promise;
+      if (!current()) return;
+      const end = doc.createElement('div');
+      end.className = classes.end;
+      text.append(end);
+    } catch {
+      fail(index, live);
+    }
+  };
+
+  return {
+    tops: () => tops,
+    first: () => sizes[0] ?? { width: 0, height: 0 },
+    pageAt,
+    build(opened, first, at) {
+      file = opened;
+      scale = at;
+      sizes = Array.from({ length: opened.pages }, () => ({
+        width: first.width,
+        height: first.height,
+      }));
+      tops = topsOf(sizes, scale);
+      boxes = sizes.map((_, index) => {
+        const box = doc.createElement('div');
+        box.className = classes.page;
+        box.setAttribute('role', 'group');
+        box.setAttribute('aria-label', labels().page(index + 1));
+        box.dataset['page'] = String(index + 1);
+        return box;
+      });
+      list.replaceChildren(...boxes);
+      for (const index of boxes.keys()) place(index);
+    },
+    setScale(next) {
+      const changed = next !== scale;
+      scale = next;
+      tops = topsOf(sizes, scale);
+      if (changed) for (const index of boxes.keys()) place(index);
+    },
+    show(seen) {
+      if (file === undefined) return;
+      const [first, end] = keptOf(seen, sizes.length, AHEAD);
+      for (let index = first; index < end; index += 1) void paint(index, file);
+      const [keptFirst, keptEnd] = keptOf(seen, sizes.length, KEPT);
+      for (const index of lives.keys()) if (index < keptFirst || index >= keptEnd) drop(index);
+    },
+    relabel() {
+      for (const [index, box] of boxes.entries())
+        box.setAttribute('aria-label', labels().page(index + 1));
+      for (const note of list.querySelectorAll(`.${classes.failed}`))
+        note.textContent = labels().failed;
+    },
+    clear() {
+      for (const index of lives.keys()) drop(index);
+      loaded.clear();
+      list.replaceChildren();
+      [file, sizes, boxes, tops] = [undefined, [], [], [GAP]];
+    },
+  };
+}

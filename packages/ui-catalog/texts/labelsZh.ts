@@ -146,4 +146,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Infinite Scroll': '无限滚动',
   'Load More Button': '“加载更多”按钮',
   'Sorted By You': '由你排序',
+  Download: '保存按钮',
+  'Whole Page': '整页',
+  'Long File': '长文件',
 };

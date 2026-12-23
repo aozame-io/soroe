@@ -146,4 +146,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Infinite Scroll': '無限スクロール',
   'Load More Button': '「もっと見る」ボタン',
   'Sorted By You': '自分で並べ替える',
+  Download: '保存のボタン',
+  'Whole Page': 'ページ全体',
+  'Long File': '長いファイル',
 };

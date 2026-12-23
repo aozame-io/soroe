@@ -730,4 +730,35 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  // PdfViewer
+  'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
+  'What the file is, in a few words: the name of the viewer for screen readers.':
+    '用几个词说明这是什么文件：屏幕阅读器读出的查看器名称。',
+  'The page to show, from 1. When it changes, the viewer goes there. Left out, the first.':
+    '要显示的页，从 1 开始。它变化时，查看器会跳到那一页。省略时为第一页。',
+  'The page that fills most of the viewer changed, by scrolling or by the buttons.':
+    '占据查看器最多的页因滚动或按钮而改变时调用。',
+  '`width` fills the width, `page` shows a whole page, a number is a scale (1 is 100%). Left out, `width`.':
+    '`width` 占满宽度，`page` 显示整页，数字是比例（1 为 100%）。省略时为 `width`。',
+  'The reader chose another scale or fit.': '读者选择了别的比例或适应方式时调用。',
+  'A button that saves the file. A text is the name of the saved file.':
+    '保存文件的按钮。传入文字时，它是保存的文件名。',
+  "The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens.":
+    'pdf.js 的 `pdf.worker.min.mjs` 副本的地址。省略时，打开大文件会让页面停顿。',
+  'The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`.':
+    '存放 `pdfjs-dist` 的 `cmaps/`、`standard_fonts/`、`wasm/` 和 `iccs/` 副本的文件夹地址。',
+  'For a file that is protected by a password.': '用于受密码保护的文件。',
+  "Sends the app's cookies along when the file is on another origin.":
+    '文件在另一个源上时，一并发送应用的 Cookie。',
+  'The file is open: how many pages it has.': '文件已打开时调用，并给出页数。',
+  'The file could not be opened. `error.kind` says why: `missing`, `network`, `invalid`, `password`…':
+    '文件无法打开时调用。原因在 `error.kind` 中：`missing`、`network`、`invalid`、`password` 等。',
+  'What reads the PDF. Left out, pdf.js (`pdfjs-dist`, which the app installs).':
+    '读取 PDF 的引擎。省略时为 pdf.js（由应用安装的 `pdfjs-dist`）。',
+  'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字和数字使用的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  "Words of your own in place of ours: `{ download: 'Save' }`.":
+    "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
+  'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
 };

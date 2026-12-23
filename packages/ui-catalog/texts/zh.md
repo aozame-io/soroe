@@ -953,3 +953,36 @@
 ## markdown-markdown--from-anybody
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## pdf-pdfviewer
+
+在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
+
+- 它来自 `@soroe/pdf`，是 `@soroe/ui` 之外的独立包。文件由 pdf.js 读取：应用一并安装 `pdfjs-dist`，它在第一个查看器出现时才加载
+- 在 `label` 中写明这是什么文件。页面的文字是真正的文字，读屏软件可以读出
+- 用 `className` 给它一个高度。只绘制看得见的页面，所以长文件和短文件一样轻
+- PDF 里的脚本绝不会运行，表单也不能填写
+
+## pdf-pdfviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` 一次显示整页；数字是比例，1 为 100%。
+
+## pdf-pdfviewer--japanese
+
+一个没有内嵌字体的日文文件。它需要 pdf.js 的 `cmaps/`，由 `assets` 指明位置，并用读者设备上的日文字体绘制。
+
+## pdf-pdfviewer--long-file
+
+五百页。输入页码可以立刻跳到任何一页。
+
+## pdf-pdfviewer--loading
+
+文件还在路上时的样子。最初的 0.3 秒什么都不显示：立刻就到的文件不会闪一下。
+
+## pdf-pdfviewer--failure
+
+一个不是 PDF 的文件，带有重试的按钮。
