@@ -158,7 +158,7 @@ function listen(el: HTMLMediaElement, changed: () => void): () => void {
   };
 }
 
-const elementOf = (target: MediaTarget): HTMLMediaElement | null =>
+export const elementOf = (target: MediaTarget): HTMLMediaElement | null =>
   target === null || target === undefined
     ? null
     : 'current' in target

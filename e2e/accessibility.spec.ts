@@ -143,6 +143,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(await violations(catalog.page)).toEqual([]);
       });
 
+    test('a story that is not there should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+      await catalog.page.goto(`${catalog.url('react')}/iframe.html?id=nope--gone&viewMode=story`);
+      await expect(catalog.page.getByRole('heading', { name: 'Story not found' })).toBeVisible();
+      expect(await violations(catalog.page)).toEqual([]);
+    });
+
+    test('the page of a wrong address should have no WCAG 2.2 AA violation', async ({
+      catalog,
+    }) => {
+      const answer = await catalog.page.goto(`${catalog.url('react')}/old/page`);
+      expect(answer?.status()).toBe(404);
+      await expect(catalog.page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+      await expect(catalog.page.getByRole('link', { name: 'Open the catalog' })).toBeVisible();
+      expect(await violations(catalog.page)).toEqual([]);
+    });
+
     // 色を書かないとブラウザの既定の灰色になり、Safari では薄すぎる
     test('the hint in the search box should be readable', async ({ catalog }) => {
       await catalog.open('react', STORY);

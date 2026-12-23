@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
+
+## components-list
+
+把同一类项目从上到下排列。有 `onLoadMore` 时，项目分批到达。
+
+- 在末尾自动加载，或用按钮加载（`more="button"`）：后面有页脚时请用按钮
+- `loading` 和 `error` 时，已有的项目会保留，提示显示在末尾
+- 没有更多时请省略 `onLoadMore`。用 `noMore` 说明
+- 屏幕阅读器会读出正在加载，以及到达了多少个
+
+## components-list--infinite-scroll
+
+末尾进入视野时，下一批就会到达。
+
+## components-list--load-more-button
+
+按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-virtuallist--infinite-scroll
+
+列表末尾进入视野时，更多的行就会到达。
+
 ## icons
 
 `@soroe/icons` 的全部图标。用英文单词搜索，点击即可复制它的 import 语句。
@@ -195,12 +220,57 @@
 
 卡片形式：整张卡片都可以点击，按键与单选按钮相同。
 
+## components-colorgroup
+
+用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
+
+- `ColorPicker` 是由三条滑块组成的现成形式；需要不同的外观或选法时使用这些部件
+- 每种形状都可以用方向键移动，并向屏幕阅读器报出数值
+- 需要精确的颜色时，再放一个 `ColorInput`：只靠形状很难对准
+- 给色板起名称：对分辨不出颜色的人来说，只有颜色什么也说明不了
+
+## components-colorgroup--channels-and-formats
+
+红、绿、蓝三条滑块，以及可以选择写法的输入框。
+
+## components-colorgroup--compact
+
+点击后打开选择器的小按钮。`ColorPopover` 代替了组。
+
+## components-colorgroup--disc-and-brightness
+
+在一个圆盘上选色相和饱和度，亮度用旁边的滑块。
+
+## components-colorgroup--full
+
+全部放在一起：面板、滑块、取色器（仅限支持的浏览器）和色板。
+
+## components-colorgroup--plane-and-hue
+
+选择饱和度和亮度的方形，下面是色相滑块。
+
+## components-colorgroup--swatches-only
+
+只从几种固定的颜色中选择。这个部件不放在组里也能用。
+
+## components-colorgroup--wheel-with-plane
+
+环形的色相，里面是方形。
+
+## components-colorgroup--wheel-with-triangle
+
+环形的色相，里面是三角形：顶部是色相的颜色，下面是白和黑。
+
+## components-colorgroup--with-opacity
+
+能透出后面内容的颜色：给组加上 `alpha`，并放一条对应的滑块。
+
 ## components-colorpicker
 
 通过色相、饱和度和亮度，或颜色代码，选择任意颜色。
 
 - 如果只从几种固定的颜色中选择，用 `ListBox` 或 `Choices`，并写出颜色的名称
-- 没有提供在平面上拖动选色的方式，因为用键盘和屏幕阅读器很难操作
+- 需要色相环、可以点选的方形、只有色板或半透明颜色时，把部件放进 `ColorGroup`
 - 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
 
 ## components-combobox
@@ -253,11 +323,20 @@
 
 ## components-datatable
 
-可以排序、可以选择行的表格。只是查看的话用 `Table`。
+可以排序、筛选和选择行的表格。只是查看的话用 `Table`。
 
-- 排序由你的应用或服务器完成。请传入已经排好顺序的 `rows`
+- 给列加上 `value`，表格就会按它排序和筛选。`filter` 会在列头放上筛选
+- 没有 `value` 时，由你的应用或服务器完成：监听 `onSort` 和 `onFilter`，并按要显示的样子传入 `rows`
 - 第一列是行的名称。数字列用 `end` 对齐到末尾
 - 分页时，在其他页面选中的内容会保持选中
+
+## components-datatable--filtered
+
+列的筛选从列头的按钮打开。表格下方显示剩下的行数。
+
+## components-datatable--sorted-by-you
+
+像服务器那样，由应用来排序：列没有 `value`。
 
 ## components-datepicker
 
@@ -315,6 +394,39 @@
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
 - 没有空间时用 `FileField`，它也可以接收拖放
 
+## components-errorpage
+
+整个页面或页面的一部分无法显示时的画面。
+
+- `kind` 决定插图和文字。文字按 `UiProvider` 的语言显示，写了 `title` 和里面的文字就会替换它们
+- 写清楚接下来该做什么，并在 `actions` 中放一个出口：重试、返回、登录等
+- 不要责怪读者。代码和堆栈信息不要写进正文：`code` 和 `details` 是给报告和排查的人看的
+- 不需要客户端 JavaScript。出现 500 时服务器可以直接发送，离线时 Service Worker 也可以显示
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` 只有插图，用于您自己的布局。它不会向屏幕阅读器传达任何内容，所以要把文字放在旁边。
+
+## components-errorpage--kinds
+
+每种 `kind` 的插图和文字。在工具栏切换语言，可以阅读其他语言的文字。
+
+## components-errorpage--own-content
+
+什么时候恢复、该问谁，这些只有您的应用知道的事，用自己的文字来写。文字里可以放链接。
+
+## components-errorpage--part-of-a-page
+
+`compact` 用于页面的一部分。页面的其他地方还能用，所以标题的 `level` 要比页面的标题低一级。如果它出现在用户的操作之后，加上 `alert`，出现时就会被读出来。
+
+## components-errorpage--whole-window
+
+加上 `fill` 后，它和窗口一样高，文字位于正中。
+
+## components-errorpage--details
+
+`details` 用来放技术信息。它默认折叠，所以页面对每个人读起来都一样；报告错误的人可以展开并复制。
+
 ## components-feedback
 
 说明当前状况的组件。
@@ -345,6 +457,90 @@
 - 必填项要把对应的文字（例如"必填"）传给 `required`，不要只用 `*`
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
+
+## components-frame
+
+在你的页面里显示另一个页面的 `<iframe>`。它以安全的设置开始，大小与内容相称，页面加载慢或没有加载出来时会说明情况。
+
+- `title` 向屏幕阅读器说明里面是什么，必须填写
+- `src` 是地址，`html` 是作为独立页面显示的 HTML。HTML 中的脚本不会运行，也接触不到外面的页面
+- 里面的页面处在 sandbox 中。`sandbox` 列出它可以做的事
+- `fit` 让内嵌框架和里面的页面一样高；`ratio` 保持形状；`pageWidth` 把宽页面缩小显示
+- 页面在接近屏幕时才加载。有 `poster` 时，按下之后才加载
+- `useFrameLink` 和 `connectParent` 让两个页面互相调用对方的函数
+
+## components-frame--default
+
+把 HTML 作为独立的页面显示，高度与它本身一致。
+
+## components-frame--failed
+
+没有按时（`timeout`）加载出来的页面会被说明，并可以重试。这里内嵌框架在等待里面的页面连接（`awaitLink`），而这段 HTML 不会连接。
+
+## components-frame--fit-height
+
+加上 `fit` 后，内嵌框架会跟随里面页面的高度。其他来源的页面自己报告高度：它调用 `@soroe/ui/frame` 的 `connectParent`。`minHeight` 和 `maxHeight` 限定范围。
+
+## components-frame--inside
+
+上面那些内嵌框架里的页面。它不出现在侧边栏中。
+
+## components-frame--link
+
+两个页面互相调用对方的函数并得到回答。`useFrameLink` 是外面页面的一端，`connectParent` 是里面页面的一端。每一端都写明自己听谁的，以及允许对方调用什么。
+
+## components-frame--poster
+
+加上 `poster` 后，在用户要求之前什么都不会加载。
+
+## components-frame--ratio
+
+加上 `ratio` 后，内嵌框架在任何宽度下都保持形状，就像视频或地图。
+
+## components-frame--scripts
+
+`scripts` 在里面的页面中运行函数，每个都由 `frameScript` 用应用里写的函数和它的参数生成。这里的 HTML 是一个空列表，由脚本填充。只有 `sandbox` 允许时，`html` 中的脚本才会运行。
+
+## components-frame--smaller
+
+加上 `pageWidth` 后，里面的页面按这个宽度排版，内嵌框架更窄时会缩小显示。
+
+## components-frame--themed
+
+`css` 把 CSS 放进里面的页面，`theme` 把内嵌框架所在位置的颜色和尺寸作为 `--soroe-*` 属性交给那个页面：这段 HTML 没有自己的颜色，会跟随浅色和深色。
+
+## components-image
+
+图片。
+
+- `alt` 必须写：用简短的文字说明图片里有什么。只有当图片对旁边的文字没有任何补充时才写 `''`
+- 传入 `ratio`，或文件的 `width` 和 `height`，这样图片到达时页面不会跳动
+- 加载时方框是灰色的，无法加载时那里显示 `alt`
+- 加上 `zoom` 后，点击会放大显示。按 Escape、点击关闭按钮或图片旁边即可关闭
+
+## components-image--own-shape
+
+传入文件的 `width` 和 `height` 后，图片保持自己的形状，不会被裁剪。
+
+## components-image--fit
+
+`cover` 填满方框并裁掉边缘；`contain` 显示整张图片。
+
+## components-image--caption
+
+`caption` 是图片下方的一行文字。它不能代替 `alt`。
+
+## components-image--zoom
+
+点击后，图片会放大到窗口允许的大小。
+
+## components-image--failed
+
+图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
+
+## components-image--own-fallback
+
+`fallback` 可以在那里放别的内容，例如重试按钮。
 
 ## components-inlineedit
 
@@ -478,6 +674,33 @@
 
 较长文字上方的 `title`，以及关闭按钮。通知由你在 `onClose` 中移除。
 
+## components-nowplaying
+
+音乐播放器的大画面，从播放条打开。
+
+- 没有播放时，封面略微变小
+- `lyrics` 显示歌词。正在唱的那一行变亮并停在中间，按某一行会跳到它的时间。`parseLyrics` 读取 `.lrc` 文件的文字
+- `backdrop` 是铺在后面的深色。`useCoverBackdrop` 从封面生成一种足够深、文字清晰可读的颜色。传入颜色后，即使在浅色的应用里，画面也使用深色主题
+- 列出接下来播放的曲目，按其中一首即可播放
+- `usePlayer` 还会把正在播放的内容告诉设备，这样锁屏界面和耳机的按键可以播放、暂停和切换曲目
+- `AlbumCard` 是专辑、播放列表或艺人的卡片，带有播放按钮
+
+## components-nowplaying--album-cards
+
+把 `AlbumCard` 排成网格：专辑、正在播放的专辑，以及用于艺人的圆形。
+
+## components-nowplaying--lyrics-alone
+
+单独使用 `Lyrics`，放在自定高度的框里。按一行，它就成为正在唱的那一行。
+
+## components-nowplaying--only-the-player
+
+没有歌词，也没有接下来播放的列表时，只有一列。
+
+## components-nowplaying--plain
+
+不传背景色时，使用应用的颜色。
+
 ## components-numberfield
 
 输入数量的输入框。可以直接输入，也可以用按钮或上下方向键增减。
@@ -500,6 +723,32 @@
 - 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
 - 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
 - 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+
+## components-playerbar
+
+音乐播放器的播放条，一直留在应用的底部。曲目的顺序和应用的 `<audio>` 由 `usePlayer` 保管，播放条显示它给出的值。
+
+- 一首曲子播完后，按随机播放和循环的设置播放下一首。循环按钮每按一次，依次切换为关闭、全部曲目、单曲
+- 上一首按钮回到曲子的开头。曲子开始后的 3 秒内，则跳到上一首
+- 宽度窄时只显示曲名、播放和下一首，上方的细线表示播放进度。在窄的地方使用时请传入 `onOpen`，以便打开带有其余操作的大画面
+- 曲子等待数据时，播放按钮的边缘有一个圆环转动。无法播放的曲子会显示说明和重试按钮
+- `Cover` 是曲目或专辑的方形封面。没有图片时画一个音符
+
+## components-playerbar--cannot-play
+
+文件无法读取时。文字是播放条自带的，或者应用传给 `error` 的。
+
+## components-playerbar--covers
+
+单独使用 `Cover`：有图片时、没有图片时，以及用于艺人的圆形。
+
+## components-playerbar--narrow
+
+在手机上的样子：曲名、播放和下一首。按封面和曲名会打开大画面。
+
+## components-playerbar--with-track-list
+
+上方放了 `TrackList` 的专辑页面示例：按一首曲子，就在播放条里播放。
 
 ## components-popover
 
@@ -541,6 +790,29 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-recorder
+
+用麦克风录音：语音消息、备忘、朗读的回答等。
+
+- 按下按钮开始。第一次使用时，浏览器会询问是否允许使用麦克风。录音期间会显示音量和时间。按停止按钮结束，按叉号按钮丢弃录音
+- 录好的声音可以试听、重录或删除
+- `onRecord` 把录音交给应用：`blob`、`type`、`extension`（iPhone 写出 `m4a`，其他大多是 `webm`）、`seconds` 和 `levels`。组件不会把它发送到任何地方
+- 麦克风无法使用时，会显示原因和接下来该做什么
+
+这一页的故事不会录下真实的声音：由一个替身代替麦克风给出音量。
+
+## components-recorder--bars
+
+单独使用 `Waveform`，可以用竖条按时间显示声音的大小。传入 `progress` 后，已播放的部分会着色。竖条本身不能按，播放按钮放在旁边。
+
+## components-recorder--limited
+
+传入 `maxSeconds` 后，到了这个秒数会自动停止，时间旁边会显示上限。
+
+## components-recorder--refused
+
+麦克风没有被允许时，原因和接下来该做什么会作为警告显示。要换成别的文字，请传给 `errors`。
 
 ## components-schedule
 
@@ -621,6 +893,18 @@
 ## components-stat--dashboard
 
 每个放进一个 `Card` 并排显示。错误增多是坏的变化，即使箭头朝上。
+
+## components-swipeactions
+
+背后带操作的列表行，手机应用里常见的样子。
+
+- 用手指把行推到一边，操作就会出现。行尾的按钮也能显示它们，所以鼠标、键盘和屏幕阅读器不需要滑动。按 Escape 行回到原位
+- 一到三个操作，要带文字。不能撤销的事，仍然先用 `ConfirmDialog` 询问
+- 每一行放进你自己列表的一个 `<li>` 里
+
+## components-swipeactions--open
+
+显示着操作的示例。自动检查也会看它们的颜色。
 
 ## components-switch
 
@@ -763,6 +1047,32 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-tracklist
+
+专辑或播放列表的曲目列表。
+
+- 按一首曲子或按 Enter 键即可播放。指针移到上面时，序号变成播放的标记
+- `current` 标出播放器里的那首曲子。传入 `playing` 后标记的竖条会动，屏幕阅读器会读出“正在播放”
+- `disabled` 的曲子会显示，但不能按。用于尚未发布的曲子
+- `covers` 用小封面代替序号，适合由多张专辑的曲子组成的播放列表
+- `loading`、`error` 和 `onRetry`、`empty` 表示的状态与其他列表相同
+
+## components-tracklist--covers
+
+用小封面代替序号。
+
+## components-tracklist--empty
+
+还没有曲子的播放列表。
+
+## components-tracklist--failed
+
+无法获取曲目时。
+
+## components-tracklist--loading
+
+正在获取曲目时。线条稍等片刻才出现，所以很快得到回应时什么也不显示。
+
 ## components-tree
 
 像文件夹那样层层嵌套的内容。
@@ -903,3 +1213,48 @@
 ## markdown-markdowneditor--in-a-form
 
 放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让文本随表单一起提交。
+
+## pdf-pdfviewer
+
+在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
+
+- 它来自 `@soroe/pdf`，是 `@soroe/ui` 之外的独立包。文件由 pdf.js 读取：应用一并安装 `pdfjs-dist`，它在第一个查看器出现时才加载
+- 在 `label` 中写明这是什么文件。页面的文字是真正的文字，读屏软件可以读出
+- 用 `className` 给它一个高度。只绘制看得见的页面，所以长文件和短文件一样轻
+- PDF 里的脚本绝不会运行，表单也不能填写
+
+## pdf-pdfviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` 一次显示整页；数字是比例，1 为 100%。
+
+## pdf-pdfviewer--japanese
+
+一个没有内嵌字体的日文文件。它需要 pdf.js 的 `cmaps/`，由 `assets` 指明位置，并用读者设备上的日文字体绘制。
+
+## pdf-pdfviewer--long-file
+
+五百页。输入页码可以立刻跳到任何一页。
+
+## pdf-pdfviewer--thumbnails
+
+工具栏的第一个按钮会显示一列页面的小图；`thumbnails="open"` 让它从一开始就显示。按一下就到那一页，方向键在这一列里移动。
+
+## pdf-pdfviewer--search
+
+放大镜，或者在查看器里按 Ctrl+F 和 ⌘F，会查找整个文件，包括没有绘制的页面。Enter 到下一处，Shift+Enter 到上一处。
+
+## pdf-pdfviewer--links
+
+文件里的链接可以使用：指向文件中某一页的链接会到那一页，指向网页地址或邮件地址的链接在另一个标签页中打开。其他种类的地址，以及链接会执行的东西，都会去掉。`links={false}` 会去掉所有链接。
+
+## pdf-pdfviewer--loading
+
+文件还在路上时的样子。最初的 0.3 秒什么都不显示：立刻就到的文件不会闪一下。
+
+## pdf-pdfviewer--failure
+
+一个不是 PDF 的文件，带有重试的按钮。

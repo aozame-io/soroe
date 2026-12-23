@@ -245,11 +245,59 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '各输入部分的名称。省略时使用浏览器在该语言中的说法。',
   "The names of the two fields: `['From', 'To']`.": "两个输入框的名称：`['From', 'To']`。",
   'The first one names the row.': '第一列是行的名称。',
-  'Already in their order: sorting is up to you, or to your server.':
-    '已经排好的行：排序由你或你的服务器完成。',
+  'The table sorts and filters them by the `value` of a column. For a column without one they are shown as given: sorting and filtering it is up to you, or to your server.':
+    '表格按列的 `value` 对它们排序和筛选。没有 `value` 的列按给出的样子显示：排序和筛选由你的应用或服务器完成。',
+  'Left out, the table keeps the order the user asks for. `null`: none, and you keep it.':
+    '省略时，表格会记住用户要求的顺序。`null`：没有顺序，并由你来保存。',
+  'The order at first, while the table keeps it.': '由表格保存顺序时的初始顺序。',
+  'Left out, the table keeps what the user filters by.': '省略时，表格会记住用户的筛选。',
+  'The filters at first, while the table keeps them.': '由表格保存筛选时的初始筛选。',
+  'The language whose order the text is sorted in: `ja`. Left out, it is that of the provider.':
+    '文本排序所用的语言：`ja`。省略时用 provider 的语言。',
+  'What the column is sorted and filtered by: a text, a number, or a day as `2026-12-22`. With it the table sorts and filters the rows itself. Leave it out when your server does it.':
+    '该列排序和筛选所依据的值：文本、数字，或形如 `2026-12-22` 的日期。有了它，表格会自己对行排序和筛选。由服务器完成时请省略。',
+  "Puts a filter in its head: for text, for a range of numbers or of days, or a few to tick. `'select'` offers the values that the rows have; `[{ id, title }]` names them yourself.":
+    "在列头放一个筛选：文本、数字范围、日期范围，或几个可勾选的选项。`'select'` 列出行中已有的值；`[{ id, title }]` 由你自己命名。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
+  'What went wrong. It picks the drawing, and the words when you give none: `notFound` (404), `forbidden` (403), `signedOut` (401), `serverError` (500), `maintenance` (503), `offline`, `busy` (429) or `loadFailed`.':
+    '出了什么问题。它决定插图，以及没有给出文字时显示的文字：`notFound`（404）、`forbidden`（403）、`signedOut`（401）、`serverError`（500）、`maintenance`（503）、`offline`、`busy`（429）或 `loadFailed`。',
+  'A code above the title, for those who report it: `404`.':
+    '标题上方的代码，给报告问题的人看：`404`。',
+  'What happened, in a few words. Left out, the words of the `kind`.':
+    '用几个词说明发生了什么。省略时显示 `kind` 的文字。',
+  'What to do next. Left out, the words of the `kind`.':
+    '接下来该做什么。省略时显示 `kind` 的文字。',
+  'The way out: a `Button` that tries again, a link back. Always give at least one.':
+    '出口：重试的 `Button`、返回的链接。至少要给一个。',
+  'The technical message, for whoever looks into it. It stays folded until asked for.':
+    '给排查问题的人看的技术信息。展开之前保持折叠。',
+  'The line that opens `details`: `Details`.': '展开 `details` 的那一行文字：`Details`。',
+  'In place of the drawing of the `kind`. `null` shows none.':
+    '代替 `kind` 的插图。`null` 表示不显示插图。',
+  'Where the title is in the outline. `1` for a page of its own, `2` or `3` inside a page.':
+    '标题在大纲中的层级。独立的页面用 `1`，页面内部用 `2` 或 `3`。',
+  'Smaller, for a part of a page that failed: a card, a panel.':
+    '更小的样式，用于页面中失败的一部分，例如卡片、面板。',
+  'As high as the window, with the message in the middle: for a page that shows nothing else.':
+    '和窗口一样高，文字位于正中：用于不显示其他内容的页面。',
+  'The drawing of a kind of error. Only for the eye: the words beside it say what happened.':
+    '每种错误的插图。只给眼睛看：发生了什么由旁边的文字说明。',
+  'What went wrong, as far as the drawing and the words go.': '出了什么问题。插图和文字由它决定。',
   'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',
+  'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
+    '还有更多时传入：末尾进入视野或按下按钮时会被调用。请把到达的项目加到已有的项目后面。没有更多时请省略。',
+  'How more is asked for: by itself at the end (`scroll`), or with a button. Take `button` when something follows that has to stay in reach, such as the footer of the page.':
+    '如何请求更多：在末尾自动请求（`scroll`），或用按钮。后面有必须够得着的内容（例如页脚）时请用 `button`。',
+  'Items are on their way: `true`, or the words to say it with. The ones that are there stay.':
+    '项目正在加载：`true`，或用来说明的文字。已有的项目会保留。',
+  'Why the items did not come, for the user. The ones that are there stay.':
+    '项目没有加载成功的原因，写给用户看。已有的项目会保留。',
+  'With `error`: shows a button to try again.': '有 `error` 时，显示重试按钮。',
+  'Shown at the end once there is no more: `No more orders`.':
+    '没有更多时在末尾显示的内容：`No more orders`。',
+  'Draws an item: a line of text, or a row of your own.': '绘制一个项目：一行文字，或你自己的行。',
+  'Shown when there are no items: an `Empty`.': '没有项目时显示的内容：一个 `Empty`。',
   'Its title becomes a button that sorts by it.': '它的标题会成为按该列排序的按钮。',
   'For numbers: at the end, so that the digits stand under each other.':
     '用于数字：靠末端对齐，让各位数字上下对齐。',
@@ -593,6 +641,115 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'What is in the frame, for screen readers: `Map of the office`.':
+    '内嵌框架里是什么，供屏幕阅读器使用：`Map of the office`。',
+  'The address of the page to show.': '要显示的页面的地址。',
+  'HTML to show instead of an address, as a page of its own: a mail, a preview. Its scripts do not run and it cannot reach the page around it, unless `sandbox` says so.':
+    '代替地址显示的 HTML，作为独立的页面：邮件、预览。除非 `sandbox` 允许，否则其中的脚本不会运行，也接触不到外面的页面。',
+  'The height in pixels, or any CSS length. With `fit`: the height until the page inside has said its own.':
+    '高度，像素数或任意 CSS 长度。有 `fit` 时：里面的页面报告自己高度之前的高度。',
+  'Width by height, instead of a height: `16 / 9`.': '代替高度的宽高比：`16 / 9`。',
+  'As tall as the page inside, also when that changes. Works by itself for `html` and for a page of the same origin; a page of another origin has to call `connectParent` (`@soroe/ui/frame`).':
+    '和里面的页面一样高，高度变化时也会跟随。对 `html` 和同源的页面自己就能工作；其他来源的页面需要调用 `connectParent`（`@soroe/ui/frame`）。',
+  'With `fit`: never lower than this, in pixels.': '有 `fit` 时：不会低于这个像素数。',
+  'With `fit`: never taller than this, in pixels. The page inside then scrolls.':
+    '有 `fit` 时：不会高于这个像素数。这时里面的页面会滚动。',
+  'The width the page inside is laid out at, in pixels: `1280`. Where the frame is narrower, the page is shown smaller instead of being squeezed.':
+    '里面的页面排版时使用的宽度，以像素为单位：`1280`。内嵌框架更窄时，页面会缩小显示，而不是被挤压。',
+  "What the page inside may do. Without it, a page of another origin runs its scripts and forms as itself, and cannot take the page around it elsewhere, open windows or start downloads; a page of the app's own origin runs them, but not as itself; `html` may do nothing. `false` takes the sandbox away. A page of the app's own origin can take off a sandbox that has both `allow-scripts` and `allow-same-origin`: say `false` for one that the app trusts.":
+    '里面的页面可以做什么。不写时，其他来源的页面以它自己的身份运行脚本和表单，但不能把外面的页面带到别处、打开窗口或开始下载；与应用同源的页面可以运行脚本和表单，但不是以它自己的身份；`html` 什么都不能做。`false` 去掉 sandbox。与应用同源的页面可以去掉同时有 `allow-scripts` 和 `allow-same-origin` 的 sandbox：对应用信任的页面请写 `false`。',
+  'The device features the page inside may use, as the `allow` attribute: `fullscreen; clipboard-write`.':
+    '里面的页面可以使用的设备功能，写法与 `allow` 属性相同：`fullscreen; clipboard-write`。',
+  '`eager` loads it with the page. Otherwise it loads when it comes near the screen.':
+    '`eager` 会和页面一起加载。否则在接近屏幕时加载。',
+  'Shown until the user asks for the frame: nothing is loaded before, so the other site learns nothing about the visit. A picture, or `true` for the button alone.':
+    '在用户要求显示内嵌框架之前显示的内容：在那之前什么都不加载，所以对方网站对这次访问一无所知。传一张图片，或传 `true` 只显示按钮。',
+  'After this many milliseconds without the page, the frame says so and offers to try again. `0` waits for ever. It cannot see a site that refuses to be framed: use `awaitLink` for that.':
+    '经过这么多毫秒页面仍未出现时，内嵌框架会说明情况并提供重试。`0` 表示一直等待。它看不出拒绝被嵌入的网站：那种情况请用 `awaitLink`。',
+  'The link to the page inside, from `useFrameLink`.': '与里面的页面的连接，来自 `useFrameLink`。',
+  'The page counts as there only once it has connected (`connectParent` inside). This is the one way to notice a page that the browser did not show.':
+    '只有在页面连接之后（里面调用了 `connectParent`）才算页面已经出现。这是发现浏览器没有显示的页面的唯一办法。',
+  "The words when the page did not come, instead of the frame's own.":
+    '页面没有加载出来时显示的话，代替内嵌框架自己的话。',
+  'The page did not come in time.': '页面没有按时加载出来时调用。',
+  'The user asked to try again. The frame loads the page again by itself.':
+    '用户要求重试时调用。内嵌框架会自己重新加载页面。',
+  "CSS for the page inside. It gets into `html`, into a page the app can read, and into a page that takes it (`connectParent({ takes: ['css'] })`). No other page can be given any.":
+    "给里面的页面的 CSS。它会进入 `html`、应用能读取的页面，以及接受它的页面（`connectParent({ takes: ['css'] })`）。其他页面无法放入。",
+  "Gives the page inside the theme of where the frame is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use. For the same pages as `css` (`takes: ['theme']`).":
+    "把内嵌框架所在位置的主题交给里面的页面：浅色或深色，以及作为 `--soroe-*` 属性的颜色和尺寸，供它的 CSS 使用。适用的页面与 `css` 相同（`takes: ['theme']`）。",
+  "Functions to run in the page inside when it has come, each made by `frameScript(fn, ...args)`. In `html` they run only where `sandbox` has `allow-scripts`; a page of another origin has to take them (`takes: ['scripts']`).":
+    "里面的页面到来后在其中运行的函数，每个都由 `frameScript(fn, ...args)` 生成。在 `html` 中，只有 `sandbox` 含有 `allow-scripts` 时才会运行；其他来源的页面必须接受它们（`takes: ['scripts']`）。",
+  'As `#5b5bd6`. With `alpha` also `#5b5bd680`, where the last two digits say how much shows.':
+    '形如 `#5b5bd6`。加上 `alpha` 后也可以是 `#5b5bd680`，最后两位表示颜色的不透明程度。',
+  'The parts, in any order and with any layout between them.':
+    '放在里面的部件，顺序和它们之间的布局都可以自由安排。',
+  'Lets the color be see-through. Put a `ColorSlider channel="alpha"` in for it.':
+    '允许选择半透明的颜色。为此在里面放一个 `ColorSlider channel="alpha"`。',
+  'Only for a part outside of a `ColorGroup`: the color, as `#5b5bd6`.':
+    '仅在 `ColorGroup` 之外单独使用时指定：颜色，形如 `#5b5bd6`。',
+  'Only for a part outside of a `ColorGroup`.': '仅在 `ColorGroup` 之外单独使用时指定。',
+  'Its name for screen readers, in place of the names of what it changes: `Hue`, `Saturation`.':
+    '供屏幕阅读器使用的名称。省略时为它所改变的值的名称（`Hue`、`Saturation` 等）。',
+  'What goes into the middle: a `ColorPlane`, a `ColorTriangle`, a `ColorSample`.':
+    '放在圆环中间的内容：`ColorPlane`、`ColorTriangle`、`ColorSample` 等。',
+  'What it changes.': '它改变的值。',
+  'Its name for screen readers, in place of the name of the channel.':
+    '供屏幕阅读器使用的名称。省略时为该值的名称。',
+  'Says what the sample shows, in place of the code of the color: `New color`.':
+    '说明样本显示的是什么颜色，例如 `New color`。省略时朗读颜色代码。',
+  'A color to show beside it, to compare with: the one from before.':
+    '并排显示、用来比较的颜色，例如修改前的颜色。',
+  'What the colors are for, or what they are: `Label color`, `Brand colors`.':
+    '这些颜色的用途，或它们是什么：`Label color`、`Brand colors`。',
+  "The colors, each with a name that is said and shown on hover: `{ value: '#0f7b4d', title: 'Green' }`.":
+    "要排列的颜色，每种都有名称，名称会被朗读，悬停时也会显示：`{ value: '#0f7b4d', title: 'Green' }`。",
+  'Its name for screen readers, in place of `Color code`.':
+    '供屏幕阅读器使用的名称。省略时为 `Color code`。',
+  'How the color is written: `#5b5bd6`, `rgb(91 91 214)`, `hsl(240 60% 59.8%)`, `oklch(…)`.':
+    '颜色的写法：`#5b5bd6`、`rgb(91 91 214)`、`hsl(240 60% 59.8%)`、`oklch(…)`。',
+  "More than one shows a list to choose the format from: `['hex', 'rgb', 'hsl', 'oklch']`.":
+    "多于一种时会显示选择写法的列表：`['hex', 'rgb', 'hsl', 'oklch']`。",
+  'Its name, in place of `Pick a color from the screen`.':
+    '按钮的名称。省略时为 `Pick a color from the screen`。',
+  'Shows the label on the button, before the color. Else it is only said.':
+    '在按钮上、颜色之前显示标签。否则只会被朗读。',
+  'The side of the button that the panel lines up with.': '面板与按钮的哪一侧对齐。',
+  "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
+    "用文字说明图片里有什么：`Two cups on a table`。只有当它对旁边的文字没有任何补充时才写 `''`。",
+  'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
+    '方框的宽高比：`16 / 9`、`1`。图片加载时会保留这块空间。',
+  'In a box with a `ratio`: `cover` fills it and cuts the edges, `contain` shows all of the picture.':
+    '在带 `ratio` 的方框中：`cover` 填满并裁掉边缘，`contain` 显示整张图片。',
+  'The size of the file in pixels. With both, the room is kept without a `ratio`, and nothing is cut.':
+    '文件的像素尺寸。两者都有时，没有 `ratio` 也会保留空间，并且不会裁剪。',
+  'The same picture in other sizes, as in `<img srcset>`.':
+    '同一张图片的其他尺寸，写法与 `<img srcset>` 相同。',
+  'How wide it is shown, as in `<img sizes>`.': '显示的宽度，写法与 `<img sizes>` 相同。',
+  'Loads at once: for the main picture at the top of a page. The others load when they come near the window.':
+    '立即加载：用于页面顶部的主要图片。其他图片在接近窗口时才加载。',
+  'A line below the picture: where it is from, what to notice.':
+    '图片下方的一行文字：图片的来源、值得注意的地方。',
+  'A press shows the picture as large as the window allows. Escape, the button or a press beside it closes.':
+    '点击后，图片放大到窗口允许的大小。按 Escape、点击按钮或图片旁边即可关闭。',
+  'A larger file for that. It loads only when asked for.':
+    '放大时使用的更大的文件。只在需要时加载。',
+  'Shown in the box when the picture cannot be loaded. Left out, an icon and the `alt`.':
+    '图片无法加载时显示在方框中的内容。省略时显示图标和 `alt`。',
+  'The name of the button that shows it large: `Enlarge`.': '放大显示的按钮的名称：`Enlarge`。',
+  'The name of the button that closes the large picture: `Close`.':
+    '关闭大图的按钮的名称：`Close`。',
+  'With it, a button under the `alt` tries the same file again, and tells the app.':
+    '传入后，`alt` 下方会出现一个按钮，重新加载同一个文件，并通知应用。',
+  'The name of that button: `Try again`.': '该按钮的名称：`Try again`。',
+  "The same picture in other formats, the best first: `[{ src: 'hills.avif', type: 'image/avif' }]`. The browser takes the first it can show, and `src` when it knows none of them.":
+    "同一张图片的其他格式，最好的排在前面：`[{ src: 'hills.avif', type: 'image/avif' }]`。浏览器使用它能显示的第一个；都不能显示时使用 `src`。",
+  'One file, or several sizes as in `<source srcset>`.':
+    '一个文件，或按 `<source srcset>` 的写法给出的多个尺寸。',
+  'The format, which lets the browser skip a file it cannot show: `image/avif`, `image/webp`.':
+    '格式。写上后，浏览器会跳过它不能显示的文件：`image/avif`、`image/webp`。',
+  'Only for windows that match, as in `<source media>`: `(min-width: 600px)`.':
+    '只用于符合条件的窗口，写法与 `<source media>` 相同：`(min-width: 600px)`。',
   'Where it is, in seconds.': '当前位置，以秒为单位。',
   'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
     '总长度，以秒为单位。长度未知（0）或没有结尾时，滑轨不能移动。',
@@ -671,6 +828,130 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'It stops by itself after so many seconds.': '到了这个秒数会自动停止。',
+  'Another way to record, in place of the microphone of the browser.':
+    '代替浏览器麦克风的另一种录音方式。',
+  'What is recorded, for screen readers: `Voice message`.':
+    '录的是什么，供屏幕阅读器使用：`Voice message`。',
+  'Told what was recorded, when it is stopped. Nothing is sent: upload the `blob` where you want.':
+    '停止时收到录下的内容。组件不会发送任何东西：请由应用把 `blob` 上传到需要的地方。',
+  'Told when the recording is deleted, or recorded again.': '录音被删除或重录时调用。',
+  'Told why the microphone gave nothing. The words are shown here already.':
+    '收到麦克风无法使用的原因。说明文字已经由这个组件显示。',
+  "Other words for the reasons: `{ denied: 'Allow the microphone in Settings > Privacy.' }`.":
+    "各个原因的其他文字：`{ denied: 'Allow the microphone in Settings > Privacy.' }`。",
+  'The text of the button that starts: `Record`.': '开始录音的按钮的文字：`Record`。',
+  'What it shows, for screen readers: `Recording, 0:12`.':
+    '显示的是什么，供屏幕阅读器使用：`Recording, 0:12`。',
+  'How loud it is over time, each from 0 to 1.': '按时间排列的音量，每个值从 0 到 1。',
+  'How many bars there are. More levels are put together, the loudest of each part.':
+    '竖条的数量。音量值更多时会合并，取每一段中最大的值。',
+  'How much of it has been played, from 0 to 1: the bars up to there are in the accent color.':
+    '已经播放了多少，从 0 到 1：到那里为止的竖条使用强调色。',
+  'While it records: the newest level is at the end, and the bars before it are empty at first.':
+    '录音期间使用：最新的音量在末尾，一开始它前面的竖条是空的。',
+  // PdfViewer
+  'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
+  'What the file is, in a few words: the name of the viewer for screen readers.':
+    '用几个词说明这是什么文件：屏幕阅读器读出的查看器名称。',
+  'The page to show, from 1. When it changes, the viewer goes there. Left out, the first.':
+    '要显示的页，从 1 开始。它变化时，查看器会跳到那一页。省略时为第一页。',
+  'The page that fills most of the viewer changed, by scrolling or by the buttons.':
+    '占据查看器最多的页因滚动或按钮而改变时调用。',
+  '`width` fills the width, `page` shows a whole page, a number is a scale (1 is 100%). Left out, `width`.':
+    '`width` 占满宽度，`page` 显示整页，数字是比例（1 为 100%）。省略时为 `width`。',
+  'The reader chose another scale or fit.': '读者选择了别的比例或适应方式时调用。',
+  'A button that saves the file. A text is the name of the saved file.':
+    '保存文件的按钮。传入文字时，它是保存的文件名。',
+  "The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens.":
+    'pdf.js 的 `pdf.worker.min.mjs` 副本的地址。省略时，打开大文件会让页面停顿。',
+  'The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`.':
+    '存放 `pdfjs-dist` 的 `cmaps/`、`standard_fonts/`、`wasm/` 和 `iccs/` 副本的文件夹地址。',
+  'For a file that is protected by a password.': '用于受密码保护的文件。',
+  "Sends the app's cookies along when the file is on another origin.":
+    '文件在另一个源上时，一并发送应用的 Cookie。',
+  'The file is open: how many pages it has.': '文件已打开时调用，并给出页数。',
+  'The file could not be opened. `error.kind` says why: `missing`, `network`, `invalid`, `password`…':
+    '文件无法打开时调用。原因在 `error.kind` 中：`missing`、`network`、`invalid`、`password` 等。',
+  'What reads the PDF. Left out, pdf.js (`pdfjs-dist`, which the app installs).':
+    '读取 PDF 的引擎。省略时为 pdf.js（由应用安装的 `pdfjs-dist`）。',
+  'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字和数字使用的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  '`false` leaves out the links of the pages: those to an address open in another tab, those to a page go there.':
+    '`false` 去掉页面上的链接。保留时，指向地址的链接在另一个标签页中打开，指向页面的链接会到那一页。',
+  "`false` takes away the button that shows small pictures of the pages; `'open'` shows them from the start.":
+    "`false` 去掉显示页面小图的按钮；`'open'` 让小图从一开始就显示。",
+  '`false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard.':
+    '`false` 去掉查找：按钮，以及键盘在查看器里时的 Ctrl+F。',
+  "Words of your own in place of ours: `{ download: 'Save' }`.":
+    "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
+  'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
+  '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
+  'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
+    '显示操作的按钮的名称，要说明是哪一项的操作：`Actions for Buy milk`。',
+  'One to three, the most used one last: it is at the edge.':
+    '一到三个，最常用的放在最后：它在边上。',
+  'The row itself.': '行本身。',
+  'What `usePlayer` gives.': '`usePlayer` 返回的值。',
+  'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
+    '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',
+  'With it, the cover and the title are a button: to open `NowPlaying`, or the page of the album.':
+    '传入后，封面和曲名成为按钮：用来打开 `NowPlaying` 或专辑的页面。',
+  'At its end, before the volume: a button for the queue, one to like the track.':
+    '放在末端、音量之前：打开播放队列的按钮、收藏曲子的按钮。',
+  'Said in place of "This track cannot be played." when the file cannot be read.':
+    '文件无法读取时，代替“无法播放这首曲子。”显示的文字。',
+  'Without the volume, as on a phone, which has its own buttons for it.':
+    '不显示音量，用于手机：手机本身有音量键。',
+  'The name of the list for screen readers: the title of the album or the playlist.':
+    '供屏幕阅读器使用的列表名称：专辑或播放列表的标题。',
+  'The id of the track that is the one in the player.': '播放器里那首曲子的 id。',
+  'Whether that track is playing: its sign moves, and a screen reader hears "Now playing".':
+    '那首曲子是否正在播放：播放时标记会动，屏幕阅读器会读出“正在播放”。',
+  'Called when a track is pressed.': '按下一首曲子时调用。',
+  'Small covers in place of the numbers: for a playlist of tracks from many albums.':
+    '用小封面代替序号：适合由多张专辑的曲子组成的播放列表。',
+  'At the end of each row: a menu, a button to like it.': '放在每一行的末端：菜单、收藏按钮。',
+  'The tracks are being fetched: `true`, or the text to say. With tracks there, they stay.':
+    '正在获取曲目：传 `true` 或要说的文字。已有的曲目会保留。',
+  'They could not be fetched: the message for the user.': '无法获取时给用户看的说明。',
+  'With `error`, a button to try again.': '与 `error` 一起传入时，显示重试按钮。',
+  'Shown when there are no tracks.': '没有曲目时显示的内容。',
+  'The address of the picture. Without one, or when it cannot be read, a note is drawn.':
+    '图片的地址。没有或无法读取时画一个音符。',
+  'Its side, in any CSS length. Left out, as wide as its place.':
+    '边长，可用任意 CSS 长度。省略时与所在位置同宽。',
+  'Round, for an artist.': '圆形，用于艺人。',
+  'Its name for screen readers. Left out, `Now playing` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言的“正在播放”。',
+  'With it, a button at the top closes the view: the way back to the page.':
+    '传入后，顶部有一个关闭画面的按钮：回到页面的途径。',
+  'The words of the track with their times. They follow the song, and a line can be pressed.':
+    '带时间的歌词。它们跟随歌曲前进，每一行都可以按。',
+  'A dark color behind it, such as what `useCoverBackdrop` makes from the cover. With it the view wears the dark theme, in a light app too, so that the text stays readable.':
+    '铺在后面的深色，例如 `useCoverBackdrop` 从封面生成的颜色。传入后，即使在浅色的应用里，画面也使用深色主题，以保证文字清晰可读。',
+  'Beside the title: a button to like the track, a menu.': '放在曲名旁边：收藏曲子的按钮、菜单。',
+  'Without the list of what plays next.': '不显示接下来播放的列表。',
+  'Takes all of the screen: as tall as what holds it, with square corners. Left out, the corners are round.':
+    '占满整个屏幕：与所在容器一样高，四角为直角。省略时四角为圆角。',
+  'The lines with their times: what `parseLyrics` reads from an `.lrc` file.':
+    '带时间的各行：`parseLyrics` 从 `.lrc` 文件读出的内容。',
+  'Where the track is, in seconds.': '曲子当前的位置，以秒为单位。',
+  'With it, a line can be pressed to go to its time.': '传入后，可以按某一行跳到它的时间。',
+  'Its name for screen readers. Left out, `Lyrics` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言的“歌词”。',
+  'The name of the album, the playlist or the artist.': '专辑、播放列表或艺人的名称。',
+  'Under the title: the artist, the year, how many tracks.': '标题下方：艺人、年份、曲目数量。',
+  'The address of the cover.': '封面的地址。',
+  'Where the title leads: the page of the album.': '标题指向的地址：专辑的页面。',
+  'Called when the title is pressed, where there is no `href`.': '没有 `href` 时，按下标题会调用。',
+  'With it, a button on the cover plays the album, or pauses it while `playing`.':
+    '传入后，封面上有一个播放专辑的按钮；`playing` 时则是暂停。',
+  'Whether this album is the one playing: the button stays and shows the sign for pausing.':
+    '这张专辑是否正在播放：播放时按钮一直显示，并变成暂停的标记。',
+  'A round cover, for an artist.': '圆形封面，用于艺人。',
   'The id of the text field, for a `<label>`. A `FormField` gives it: `(control) => <MarkdownEditor {...control} />`.':
     '文本框的 id，供 `<label>` 使用。`FormField` 会给出它：`(control) => <MarkdownEditor {...control} />`。',
   'The name for screen readers, where no `<label>` or `FormField` names the field.':

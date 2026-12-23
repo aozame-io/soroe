@@ -1,9 +1,14 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { errorsJa } from './wordsErrors';
+import { jaMusic } from './wordsMusic';
+import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaVoice,
+  ...jaMusic,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -26,6 +31,12 @@ export const ja: Words = {
   saturation: '彩度',
   brightness: '明るさ',
   colorCode: 'カラーコード',
+  opacity: '不透明度',
+  red: '赤',
+  green: '緑',
+  blue: '青',
+  colorFormat: '書き方',
+  pickFromScreen: '画面から色を取る',
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',
@@ -54,6 +65,8 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  errors: errorsJa,
+  details: '詳細',
   seek: '再生位置',
   timeOf: (time, total) => `${total} のうち ${time}`,
   play: '再生',
@@ -62,4 +75,18 @@ export const ja: Words = {
   mute: 'ミュート',
   sidePanel: 'サイドパネル',
   resize: (label) => `${label}の幅を変える`,
+  enlarge: '拡大',
+  picture: '画像',
+  retry: 'やり直す',
+  filterBy: (column) => `${column}で絞り込む`,
+  filteredBy: (column) => `${column}で絞り込み中`,
+  clearFilters: '絞り込みをやめる',
+  minimum: '最小',
+  maximum: '最大',
+  sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
+  loading: '読み込み中',
+  loadMore: 'もっと見る',
+  frameFailed: 'ページを読み込めませんでした。',
+  frameOpen: '新しいタブで開く',
+  frameLoad: (title) => `${title}を読み込む`,
 };

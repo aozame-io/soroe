@@ -12,6 +12,7 @@
 - 很多项中选一项：`ComboBox`
 - 很多项中选多项：`MultiSelect`
 - 大致的值即可：`Slider`、`RangeSlider`
+- 颜色：`ColorPicker`，或放在 `ColorGroup` 里的部件（[颜色](./colors.md)）
 
 如果两个都合适，请选更朴素的那个。每个人都知道 `Select` 怎么用，手机也会为它显示自己的列表。
 
@@ -384,24 +385,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-## 颜色 {#colors}
-
-```tsx file=src/BrandColor.tsx live
-import { ColorPicker } from '@soroe/ui/react';
-import { useState } from 'react';
-
-const SWATCHES = [
-  { value: '#5b5bd6', title: 'Indigo' },
-  { value: '#0f7b4d', title: 'Green' },
-  { value: '#c2410c', title: 'Orange' },
-];
-
-export default function BrandColor() {
-  const [color, setColor] = useState('#5b5bd6');
-  return <ColorPicker label="Brand color" value={color} onChange={setColor} swatches={SWATCHES} />;
-}
-```
-
-<!-- props: ColorPicker -->
-
-<!-- translated from: 132e41107dc8 -->
+<!-- translated from: f499e8329f13 -->
