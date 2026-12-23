@@ -119,6 +119,14 @@ function fileOf(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, file: PDFDocumentPro
   return {
     pages: file.numPages,
     page: async (number) => pageOf(pdfjs, await file.getPage(number)),
+    async text(number) {
+      const page = await file.getPage(number);
+      const { items } = await page.getTextContent();
+      // The same pieces, in the same order, as the text layer writes: marked content has no text
+      return items
+        .map((item) => ('str' in item ? `${item.str}${item.hasEOL ? '\n' : ''}` : ''))
+        .join('');
+    },
     data: () => file.getData(),
     close() {
       void task.destroy();

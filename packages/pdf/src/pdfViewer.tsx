@@ -1,12 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { ChevronDownIcon, ChevronUpIcon, DownloadIcon, ZoomInIcon, ZoomOutIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Spinner, ToolButton, ToolSeparator, useLocale } from '#soroe-ui';
+import { Button, Spinner, useLocale } from '#soroe-ui';
 
-import { cx, styleOf } from './cx';
+import { cx } from './cx';
 import type { PdfEngine, PdfError, PdfSource } from './engine';
-import { MAX_SCALE, MIN_SCALE, type PdfZoom } from './layout';
+import { FindBar } from './findBar';
+import { NOTHING_FOUND } from './finder';
+import type { PdfZoom } from './layout';
+import { PdfBar } from './pdfBar';
 import { pdfjsEngine } from './pdfjs';
 import { saveBytes } from './save';
 import { createViewer, type Viewer, type ViewerState } from './viewer';
@@ -29,6 +31,8 @@ export type PdfViewerProps = {
   onZoomChange?: (zoom: PdfZoom) => void;
   /** A button that saves the file. A text is the name of the saved file. */
   download?: boolean | string;
+  /** `false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard. */
+  search?: boolean;
   /** The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens. */
   worker?: string;
   /** The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`. */
@@ -59,22 +63,17 @@ const START: ViewerState = {
   page: 1,
   zoom: 'width',
   scale: 1,
+  found: NOTHING_FOUND,
 };
 
-/** The scales in the list. One that the buttons or a pinch came to is added while it is the chosen one. */
-const SCALES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-
-/** What is used of an event, which each framework types in its own way. */
-type FieldEvent = { currentTarget: EventTarget | null };
-type KeyEvent = FieldEvent & { key: string; preventDefault: () => void };
-
-const valueOf = (zoom: PdfZoom): string => (typeof zoom === 'number' ? String(zoom) : zoom);
-
-function zoomOf(value: string): PdfZoom {
-  if (value === 'width' || value === 'page') return value;
-  const scale = Number(value);
-  return Number.isFinite(scale) && scale >= MIN_SCALE && scale <= MAX_SCALE ? scale : 'width';
-}
+type ShortcutEvent = {
+  key: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  preventDefault: () => void;
+};
 
 /**
  * Shows a PDF: its pages one below the other, with buttons to turn them, to zoom and to save the file.
@@ -87,9 +86,8 @@ export function PdfViewer(props: PdfViewerProps) {
   const locale = useLocale(props.locale);
   const words = wordsOf(locale, props.words);
   const [state, setState] = useState<ViewerState>(START);
+  const [finding, setFinding] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const numberRef = useRef<HTMLInputElement>(null);
-  const scalesRef = useRef<HTMLSelectElement>(null);
   const viewerRef = useRef<Viewer | undefined>(undefined);
   // What the viewer calls later is what the app passes now
   const latestRef = useRef({ props, words, state: START });
@@ -151,112 +149,55 @@ export function PdfViewer(props: PdfViewerProps) {
     viewerRef.current?.setLabels({ page: words.pageName, failed: words.failedPage });
   }, [words.pageName, words.failedPage]);
 
-  // The two fields are the browser's own: what they show is set here, not drawn, so that typing a
-  // page number is not undone by a draw in between
-  useEffect(() => {
-    if (numberRef.current !== null)
-      numberRef.current.value = state.pages === 0 ? '' : String(state.page);
-  }, [state.page, state.pages]);
-  const chosen = valueOf(state.zoom);
-  useEffect(() => {
-    if (scalesRef.current !== null) scalesRef.current.value = chosen;
-  }, [chosen, locale]);
-
   const ready = state.status === 'ready';
-  const typed = (event: FieldEvent): void => {
-    const field = event.currentTarget;
-    if (!(field instanceof HTMLInputElement)) return;
-    const to = Number.parseInt(field.value, 10);
-    if (Number.isFinite(to)) viewerRef.current?.goTo(to);
-    field.value = String(latestRef.current.state.page);
-  };
   const save = async (): Promise<void> => {
     const bytes = await viewerRef.current?.data();
     if (bytes !== undefined) saveBytes(bytes, fileNameOf(download, src));
   };
-  const listed = typeof state.zoom === 'number' && !SCALES.includes(state.zoom);
+  const searchable = props.search !== false;
+  const closeFind = (): void => {
+    setFinding(false);
+    viewerRef.current?.find('');
+    scrollerRef.current?.focus();
+  };
+  /** Ctrl+F or ⌘F searches the file, which the browser's own search cannot: most pages are not painted. */
+  const shortcut = (event: ShortcutEvent): void => {
+    if (!searchable || !ready || finding || event.key.toLowerCase() !== 'f') return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    setFinding(true);
+  };
 
   return (
-    <section className={cx(s['viewer'], className)} aria-label={label}>
-      <div className={s['bar']} role="group" aria-label={words.tools}>
-        <ToolButton
-          icon={<ChevronUpIcon />}
-          label={words.previous}
-          disabled={!ready || state.page <= 1}
-          onClick={() => viewerRef.current?.goTo(state.page - 1)}
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a shortcut for the keys that reach the viewer; the button in the bar does the same
+    <section className={cx(s['viewer'], className)} aria-label={label} onKeyDown={shortcut}>
+      <PdfBar
+        state={state}
+        words={words}
+        locale={locale}
+        download={download !== false}
+        finding={searchable ? finding : undefined}
+        pageNow={() => latestRef.current.state.page}
+        onGoTo={(to) => viewerRef.current?.goTo(to)}
+        onZoom={(to) => viewerRef.current?.setZoom(to)}
+        onZoomStep={(by) => (by === 1 ? viewerRef.current?.zoomIn() : viewerRef.current?.zoomOut())}
+        onSave={() => {
+          void save();
+        }}
+        onFind={() => {
+          if (finding) closeFind();
+          else setFinding(true);
+        }}
+      />
+      {finding && ready ? (
+        <FindBar
+          words={words}
+          found={state.found}
+          onFind={(query) => viewerRef.current?.find(query)}
+          onStep={(by) => viewerRef.current?.findStep(by)}
+          onClose={closeFind}
         />
-        <ToolButton
-          icon={<ChevronDownIcon />}
-          label={words.next}
-          disabled={!ready || state.page >= state.pages}
-          onClick={() => viewerRef.current?.goTo(state.page + 1)}
-        />
-        <span className={s['where']}>
-          <input
-            ref={numberRef}
-            className={s['number']}
-            style={styleOf({ '--digits': String(String(state.pages).length) })}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            aria-label={words.page}
-            disabled={!ready}
-            onBlur={typed}
-            onKeyDown={(event: KeyEvent) => {
-              if (event.key !== 'Enter') return;
-              event.preventDefault();
-              typed(event);
-            }}
-          />
-          <span>/ {ready ? state.pages : '–'}</span>
-        </span>
-        <ToolSeparator />
-        <span className={s['scale']}>
-          <ToolButton
-            icon={<ZoomOutIcon />}
-            label={words.zoomOut}
-            disabled={!ready || state.scale <= MIN_SCALE}
-            onClick={() => viewerRef.current?.zoomOut()}
-          />
-          <select
-            ref={scalesRef}
-            className={s['zoom']}
-            aria-label={words.zoom}
-            disabled={!ready}
-            onChange={(event: FieldEvent) => {
-              const field = event.currentTarget;
-              if (field instanceof HTMLSelectElement)
-                viewerRef.current?.setZoom(zoomOf(field.value));
-            }}
-          >
-            <option value="width">{words.fitWidth}</option>
-            <option value="page">{words.fitPage}</option>
-            {listed ? <option value={chosen}>{percentOf(state.scale, locale)}</option> : null}
-            {SCALES.map((scale) => (
-              <option key={scale} value={String(scale)}>
-                {percentOf(scale, locale)}
-              </option>
-            ))}
-          </select>
-          <ToolButton
-            icon={<ZoomInIcon />}
-            label={words.zoomIn}
-            disabled={!ready || state.scale >= MAX_SCALE}
-            onClick={() => viewerRef.current?.zoomIn()}
-          />
-        </span>
-        {download === false ? null : <span className={s['space']} />}
-        {download === false ? null : (
-          <ToolButton
-            icon={<DownloadIcon />}
-            label={words.download}
-            disabled={!ready}
-            onClick={() => {
-              void save();
-            }}
-          />
-        )}
-      </div>
+      ) : null}
       <div className={s['body']}>
         {/* The pages are put in here by viewer.ts: nothing is drawn inside */}
         <div

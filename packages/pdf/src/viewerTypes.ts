@@ -1,5 +1,6 @@
 /** What the viewer is given, what it reports and what it can be asked to do. */
 import type { PdfEngine, PdfError, PdfErrorKind, PdfSource } from './engine';
+import type { Found } from './finder';
 import type { PdfZoom } from './layout';
 
 export type ViewerState = {
@@ -13,6 +14,8 @@ export type ViewerState = {
   zoom: PdfZoom;
   /** The scale the zoom comes to: 1 is 100%. */
   scale: number;
+  /** What the search found. */
+  found: Found;
 };
 
 /** The class names of what the viewer adds to the page. */
@@ -55,6 +58,10 @@ export type Viewer = {
   zoomIn: () => void;
   zoomOut: () => void;
   setLabels: (labels: ViewerLabels) => void;
+  /** Searches the file for a text; an empty one ends the search. */
+  find: (query: string) => void;
+  /** To the next place the text was found, or with -1 to the one before. */
+  findStep: (by: 1 | -1) => void;
   /** Opens the file again, after a failure. */
   retry: () => void;
   /** The bytes of the file, to save it. */

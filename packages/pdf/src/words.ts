@@ -15,6 +15,17 @@ export type PdfWords = {
   fitWidth: string;
   fitPage: string;
   download: string;
+  /** The button that opens the search, and the name of its row. */
+  find: string;
+  /** The name of the field of the search, and what it says while it is empty. */
+  findField: string;
+  findPrevious: string;
+  findNext: string;
+  closeFind: string;
+  /** Which of the found places the reader is at: `3 of 12`. */
+  matches: (current: number, count: number) => string;
+  noMatches: string;
+  searching: string;
   /** The name of the part that scrolls, with the pages in it. */
   document: string;
   /** The name of one page: `Page 3`. */
@@ -38,6 +49,14 @@ export const en: PdfWords = {
   fitWidth: 'Fit width',
   fitPage: 'Fit page',
   download: 'Download',
+  find: 'Find in the file',
+  findField: 'Text to find',
+  findPrevious: 'Previous match',
+  findNext: 'Next match',
+  closeFind: 'Close the search',
+  matches: (current, count) => `${current} of ${count}`,
+  noMatches: 'Nothing found',
+  searching: 'Searching…',
   document: 'Pages of the PDF',
   pageName: (page) => `Page ${page}`,
   loading: 'Loading the PDF…',
@@ -64,6 +83,14 @@ export const ja: PdfWords = {
   fitWidth: '幅に合わせる',
   fitPage: 'ページ全体',
   download: 'ダウンロード',
+  find: 'ファイル内を検索',
+  findField: '検索する文字',
+  findPrevious: '前の結果',
+  findNext: '次の結果',
+  closeFind: '検索を閉じる',
+  matches: (current, count) => `${current} / ${count} 件`,
+  noMatches: '見つかりません',
+  searching: '検索しています…',
   document: 'PDF の内容',
   pageName: (page) => `${page} ページ`,
   loading: 'PDF を読み込んでいます…',
@@ -90,6 +117,14 @@ export const zh: PdfWords = {
   fitWidth: '适合宽度',
   fitPage: '适合页面',
   download: '下载',
+  find: '在文件中查找',
+  findField: '要查找的文字',
+  findPrevious: '上一个结果',
+  findNext: '下一个结果',
+  closeFind: '关闭查找',
+  matches: (current, count) => `第 ${current} 个，共 ${count} 个`,
+  noMatches: '未找到',
+  searching: '正在查找…',
   document: 'PDF 内容',
   pageName: (page) => `第 ${page} 页`,
   loading: '正在加载 PDF…',

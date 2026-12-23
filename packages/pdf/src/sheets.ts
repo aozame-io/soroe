@@ -52,6 +52,10 @@ export type Sheets = {
 type SheetOptions = {
   classes: ViewerClasses;
   labels: () => ViewerLabels;
+  /** The text of a page is on the page, in this element. */
+  onText: (index: number, text: HTMLElement) => void;
+  /** What a page showed is gone: it was given up, or is painted anew. */
+  onGone: (index: number) => void;
 };
 
 const emptied = (canvas: HTMLCanvasElement | undefined): void => {
@@ -102,6 +106,7 @@ export function createSheets(
     if (live === undefined) return;
     stop(live);
     emptied(live.canvas);
+    options.onGone(index);
     boxes[index]?.replaceChildren();
     lives.delete(index);
     void release(loaded.get(index));
@@ -119,6 +124,7 @@ export function createSheets(
     const note = doc.createElement('p');
     note.className = classes.failed;
     note.textContent = labels().failed;
+    options.onGone(index);
     boxes[index]?.replaceChildren(note);
     [live.canvas, live.text] = [undefined, undefined];
   };
@@ -164,6 +170,7 @@ export function createSheets(
       await drawing.promise;
       if (!current()) return;
       emptied(live.canvas);
+      options.onGone(index);
       boxes[index]?.replaceChildren(canvas, text);
       [live.canvas, live.text] = [canvas, text];
       const writing = page.text(text, { scale: live.scale });
@@ -173,6 +180,7 @@ export function createSheets(
       const end = doc.createElement('div');
       end.className = classes.end;
       text.append(end);
+      options.onText(index, text);
     } catch {
       fail(index, live);
     }

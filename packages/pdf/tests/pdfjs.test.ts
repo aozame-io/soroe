@@ -198,6 +198,12 @@ describe('a page', () => {
       'Quarterly report',
       'Orders grew by 12% over the last quarter.',
     ]);
+    // The text to search is the text on the page, piece for piece: a found place is marked where it is
+    const onPage = [...container.querySelectorAll('span, br')]
+      .map((piece) => (piece.localName === 'br' ? '\n' : piece.textContent))
+      .join('');
+    expect(await file.text(1)).toBe(onPage);
+    expect(onPage).toStartWith('Quarterly report\n');
     const given = page.text(container, { scale: 1 });
     given.cancel();
     await expect(given.promise).resolves.toBeUndefined();

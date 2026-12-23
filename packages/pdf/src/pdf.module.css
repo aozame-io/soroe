@@ -1,7 +1,7 @@
 /* The viewer: a bar of buttons, and below it the pages, which scroll */
 .viewer {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-width: 0;
   height: 640px;
   max-height: 100%;
@@ -22,6 +22,44 @@
   padding: var(--soroe-space-xs) var(--soroe-space-s);
   background: var(--soroe-bar-bg);
   border-block-end: 1px solid var(--soroe-border);
+}
+
+/* The row of the search, under the bar while it is open */
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 2;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  background: var(--soroe-bar-bg);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.query {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 8em;
+  max-width: 20em;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-s);
+  font: inherit;
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.query:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.count {
+  min-width: 6em;
+  margin-inline: var(--soroe-space-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
 }
 
 /* The page number and how many there are */
@@ -83,6 +121,7 @@
 
 .body {
   position: relative;
+  grid-row: 3;
   min-height: 0;
 }
 
@@ -279,4 +318,18 @@
   .bar {
     display: none;
   }
+}
+
+/*
+ * The found words: the text of a page is invisible over its picture, so only a background shows. The
+ * names are those of marks.ts.
+ */
+::highlight(soroe-pdf-found) {
+  /* stylelint-disable-next-line soroe/token-values -- a marker on white paper, in both themes: see .page */
+  background-color: rgb(255 214 0 / 40%);
+}
+
+::highlight(soroe-pdf-current) {
+  /* stylelint-disable-next-line soroe/token-values -- the same marker, stronger */
+  background-color: rgb(255 128 0 / 55%);
 }

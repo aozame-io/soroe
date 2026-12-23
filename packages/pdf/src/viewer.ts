@@ -3,6 +3,7 @@
  * and the messages around it from the state this reports. The pages themselves are in `sheets.ts`.
  */
 import { PdfError, type PdfFile } from './engine';
+import { createFinder, NOTHING_FOUND } from './finder';
 import {
   anchorOf,
   clampPage,
@@ -24,7 +25,7 @@ export type { Viewer, ViewerOptions, ViewerState } from './viewerTypes';
 /** How long the scale has to stand still before the pages are painted anew, in ms. */
 const SETTLE = 120;
 
-const KEYS = ['status', 'progress', 'error', 'pages', 'page', 'zoom', 'scale'] as const;
+const KEYS = ['status', 'progress', 'error', 'pages', 'page', 'zoom', 'scale', 'found'] as const;
 
 const wrap = (error: unknown): PdfError =>
   error instanceof PdfError ? error : new PdfError('unknown', error);
@@ -46,6 +47,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     page: clampPage(options.page, Infinity),
     zoom: options.zoom,
     scale: 1,
+    found: NOTHING_FOUND,
   };
   let destroyed = false;
   /** Counts the times the file was opened: what an earlier time still brings is dropped. */
@@ -54,7 +56,6 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
   let file: PdfFile | undefined;
   let frame: number | undefined;
   let settle: ReturnType<typeof setTimeout> | undefined;
-  const sheets = createSheets(scroller, list, { classes, labels: () => labels });
 
   const set = (change: Partial<ViewerState>): void => {
     const next = { ...state, ...change };
@@ -62,6 +63,22 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     state = next;
     onState(state);
   };
+
+  const finder = createFinder(scroller, {
+    onChange(found) {
+      if (!destroyed) set({ found });
+    },
+    show(page) {
+      goTo(page);
+    },
+    page: () => state.page,
+  });
+  const sheets = createSheets(scroller, list, {
+    classes,
+    labels: () => labels,
+    onText: finder.shown,
+    onGone: finder.gone,
+  });
 
   const windowSize = (): PageSize => ({
     width: scroller.clientWidth,
@@ -94,7 +111,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     settle = setTimeout(look, SETTLE);
   };
 
-  const goTo = (page: number): void => {
+  function goTo(page: number): void {
     const to = clampPage(page, state.pages === 0 ? Infinity : state.pages);
     if (state.status !== 'ready') {
       set({ page: to });
@@ -103,7 +120,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     // The gap above the page stays in sight: the page is seen to start there
     scroller.scrollTop = Math.max(0, (sheets.tops()[to - 1] ?? 0) - GAP);
     look();
-  };
+  }
 
   const setZoom = (zoom: PdfZoom): void => {
     const next = typeof zoom === 'number' ? clampScale(zoom) : zoom;
@@ -115,6 +132,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
   const clear = (): void => {
     clearTimeout(settle);
     sheets.clear();
+    finder.reset(undefined);
     opening?.cancel();
     file?.close();
     [opening, file] = [undefined, undefined];
@@ -125,7 +143,13 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     const mine = round;
     const stale = (): boolean => mine !== round || destroyed;
     clear();
-    set({ status: 'loading', progress: undefined, error: undefined, pages: 0 });
+    set({
+      status: 'loading',
+      progress: undefined,
+      error: undefined,
+      pages: 0,
+      found: NOTHING_FOUND,
+    });
     try {
       const task = engine.open(source, {
         password: options.password,
@@ -148,6 +172,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
       sheets.build(opened, first, scale);
       set({ status: 'ready', progress: 1, pages: opened.pages, scale, page });
       goTo(page);
+      finder.reset(opened);
     } catch (error) {
       if (stale()) return;
       const failure = wrap(error);
@@ -216,6 +241,8 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
       labels = next;
       sheets.relabel();
     },
+    find: finder.search,
+    findStep: finder.step,
     retry() {
       if (!destroyed) void open();
     },

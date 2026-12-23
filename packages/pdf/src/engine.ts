@@ -39,6 +39,11 @@ export type PdfFile = {
   pages: number;
   /** A page by its number, from 1. */
   page: (number: number) => Promise<PdfPage>;
+  /**
+   * The text of a page, to search it: its pieces one after the other as `PdfPage.text` lays them on the
+   * page, with `\n` where a line ends.
+   */
+  text: (number: number) => Promise<string>;
   /** The bytes of the file, to save it. */
   data: () => Promise<Uint8Array>;
   close: () => void;
