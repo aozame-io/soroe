@@ -46,6 +46,16 @@
   --soroe-motion-loop: 1.5s;
 
   /*
+   * What the device covers at its edges: the notch, round corners, the bar to swipe home. Zero unless the
+   * page says `viewport-fit=cover` in its viewport, which lets it draw there. ./touch.css swaps the two
+   * sides where lines go from right to left.
+   */
+  --soroe-safe-top: env(safe-area-inset-top, 0px);
+  --soroe-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --soroe-safe-start: env(safe-area-inset-left, 0px);
+  --soroe-safe-end: env(safe-area-inset-right, 0px);
+
+  /*
    * Latin: ./fonts.css. system-ui is last, because on a Japanese Windows it is Yu Gothic UI, whose
    * kana are squeezed. In the code font BIZ UDGothic keeps Japanese in fixed widths.
    */
