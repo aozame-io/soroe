@@ -257,3 +257,17 @@
   background: var(--soroe-surface-hover);
   border-left: 4px solid var(--soroe-accent);
 }
+
+/* On paper (or as a PDF): a story, a code block or a table row stays on one sheet, and a heading stays with what follows it */
+@media print {
+  .docs-story,
+  .docs-code-block,
+  .docs-source,
+  .docs :is(pre, tr, img, blockquote) {
+    break-inside: avoid;
+  }
+
+  .docs :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+}
