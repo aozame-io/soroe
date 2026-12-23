@@ -2,10 +2,12 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.4 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", and "Added after 0.1.0-alpha.1" to
-"Added after 0.1.0-alpha.5". A plain install gives you 0.0.4:
+"Added after 0.1.0-alpha.5". "Added after 0.0.4" needs 0.1.0-alpha.7 or later, a pre-release that you install as
+`@alpha`. A plain install gives you 0.0.4:
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.4
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.7
 ```
 
 To see which version you have, and which ones npm has:
@@ -17,6 +19,66 @@ npm view @soroe/soroe dist-tags
 
 To read the documentation of a released version, open its tag: [docs for 0.0.4](https://github.com/aozame-io/soroe/tree/v0.0.4/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.1.0-alpha.7
+
+Added since 0.0.4:
+
+- [Angular](./get-started/frameworks/angular.md): stories of Angular components, with the args table, decorators and the
+  settings of the workspace
+- Windows: `soroe build`, `dev` and `test` run on Windows, and `soroe test --changed` finds the changed stories there
+- [Objects and arrays in Controls](./essentials/controls.md) are a tree, as in Storybook: edit a value in place, add and
+  remove entries, or switch to the JSON text
+- The Actions panel [opens the arguments of a call as a tree](./essentials/actions.md#opening-the-arguments), to the depth
+  of `parameters.actions.expandLevel`
+- The sidebar's search lists [what you opened recently](./get-started/browse-stories.md) while the field is empty
+- A [catalog in `refs`](./sharing/composition.md) that cannot be loaded is named below the sidebar's tree, with a
+  **Try again** button
+- [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) has a button that renders the story from the start
+- Soroe UI has 17 more components: [`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together),
+  [`ChoiceCard`](./ui/components/choosing.md#choices-as-cards), [`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree),
+  [`Rating`](./ui/components/choosing.md#a-rating), [`TimeSelect` and `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list),
+  [`AvatarGroup`](./ui/components/data.md#several-people), [`Stat`](./ui/components/data.md#numbers-that-matter),
+  [`Timeline` and `RelativeTime`](./ui/components/data.md#what-happened-and-when), [`Highlight`](./ui/components/data.md#words-that-were-searched-for),
+  [`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring), [`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag),
+  [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape), [`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click),
+  [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link) and
+  [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
+- Soroe UI has more props: [an icon or a unit in a `TextField`](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field),
+  [the parts of a `Card`](./ui/components/layout.md#the-parts-of-a-card), a title and a close button for `Notice`, sizes for `Avatar`,
+  `max` for `Breadcrumbs`, `text` for `Progress`, `shape` for `Skeleton`, and `disabled` for an item of `Tabs`
+
+Changed:
+
+- Soroe UI names the same thing the same way: `ListBox` takes `onSelect` instead of `onChange`, `ToolSelect` takes
+  `labelled` instead of `showLabel`, and `ToolButton` takes `pressed` instead of `active`. `MenuCheckbox` is no longer
+  exported: use a `MenuItem` with `checked`
+- [Lit](./get-started/frameworks/lit.md): a template is drawn inside `<div id="root-inner">`, as in Storybook
+- The package has about 320 files less: type declarations that your code never reads are no longer in it
+- With `vite-plugin-dts` in the Vite config, a build no longer type-checks the whole project
+
+Fixed:
+
+- Vue and Svelte components keep their own state when you change a control
+- In a built catalog, the code of a story shows the names of its components
+- Vue's `<style module>` works, and so do Nuxt's `.client.vue` and `.server.vue` files
+- Next.js: a `process.env.X` that is not set is `undefined`, and
+  [`<Image src="/logo.svg" />`](./get-started/frameworks/nextjs.md) loads where the catalog is served under a folder
+- The renderers of Next.js, TanStack, Nuxt and SvelteKit no longer leave out parts of the renderer they are built on
+- An arg that throws when it is read no longer breaks the component while actions are recorded
+- hono/jsx: an error no longer has the story before it next to it. Astro: the build goes on after a story that fails
+- Soroe UI: date fields and calendars follow a value that is changed from outside, dates can be typed again in hono/jsx,
+  `TimeField` gives no hydration error, a `UiProvider` inside another one uses the words of its own language, and the page
+  behind an open `Dialog` does not scroll
+- [Pin notes](./addons/bundled/pin-notes.md): a second pin on the same element no longer covers the first
+- Projects in a folder with a space or a quote in its name build
+- A signal sent to the `soroe` launcher alone, as process managers do, stops the dev server
+- A link to a story far down a long sidebar keeps its row in view
+- A story that throws `null` or `undefined` fails at once instead of timing out
+- A code sample in an MDX page that imports through a Vite alias no longer breaks the build
+
+Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.0.4
 
@@ -47,9 +109,6 @@ Fixed:
 - When a catalog in `refs` does not answer, your own stories appear at once
 - `soroe init` writes a sample that also renders with Vue, Svelte, Astro, Lit, Preact and hono, and writes the plugins and
   presets they need into the configuration
-
-Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.6
 
