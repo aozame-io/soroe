@@ -123,7 +123,7 @@ function useAside(props: AsideProps) {
             aria-valuemax={ASIDE_LIMITS.max}
           />
         ) : null}
-        {aside}
+        <div className={s['aside-body']}>{aside}</div>
       </aside>
       <Drawer id={drawer} title={label} side="end">
         {aside}

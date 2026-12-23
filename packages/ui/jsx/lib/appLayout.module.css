@@ -71,10 +71,16 @@ body:has(.app-layout) {
   min-width: 0;
   max-width: 60vw;
   height: calc(100dvh - 48px);
-  padding: var(--soroe-space-xl);
-  overflow: auto;
   background: var(--soroe-surface);
   border-inline-start: 1px solid var(--soroe-border);
+}
+
+/* What is in it scrolls; the handle at its edge stays */
+.aside-body {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--soroe-space-xl);
+  overflow: auto;
 }
 
 /* On the line at the start of the part, with more room around it to take hold of */

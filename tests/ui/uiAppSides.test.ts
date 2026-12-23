@@ -117,6 +117,11 @@ describe('the part at the end of the layout', () => {
       );
     expect(read()).toEqual(['400', '240', '640', 'vertical', one('aside').id]);
     expect(handle.tabIndex).toBe(0);
+    // What is in the part scrolls by itself, so that the handle does not scroll away with it
+    expect([handle.parentElement, one('.soroe-aside-body').contains(handle)]).toEqual([
+      one('aside'),
+      false,
+    ]);
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     await drawn();
     expect([read()[0], one('aside').style.width]).toEqual(['416', '416px']);
