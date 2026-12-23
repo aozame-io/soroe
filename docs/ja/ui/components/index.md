@@ -49,5 +49,6 @@
 ## ページを組み立てる {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
+- `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
 
-<!-- translated from: ee09584c728c -->
+<!-- translated from: 44a6f7dc4418 -->

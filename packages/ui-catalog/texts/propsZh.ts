@@ -571,4 +571,37 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时日程可以移动：用鼠标拖动，或按 Shift 和方向键。调用时传入日程和它的新时间（长度不变）：把新时间放进日程；让日程保持原样即可拒绝。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'What is in the frame, for screen readers: `Map of the office`.':
+    '内嵌框架里是什么，供屏幕阅读器使用：`Map of the office`。',
+  'The address of the page to show.': '要显示的页面的地址。',
+  'HTML to show instead of an address, as a page of its own: a mail, a preview. Its scripts do not run and it cannot reach the page around it, unless `sandbox` says so.':
+    '代替地址显示的 HTML，作为独立的页面：邮件、预览。除非 `sandbox` 允许，否则其中的脚本不会运行，也接触不到外面的页面。',
+  'The height in pixels, or any CSS length. With `fit`: the height until the page inside has said its own.':
+    '高度，像素数或任意 CSS 长度。有 `fit` 时：里面的页面报告自己高度之前的高度。',
+  'Width by height, instead of a height: `16 / 9`.': '代替高度的宽高比：`16 / 9`。',
+  'As tall as the page inside, also when that changes. Works by itself for `html` and for a page of the same origin; a page of another origin has to call `connectParent` (`@soroe/ui/frame`).':
+    '和里面的页面一样高，高度变化时也会跟随。对 `html` 和同源的页面自己就能工作；其他来源的页面需要调用 `connectParent`（`@soroe/ui/frame`）。',
+  'With `fit`: never lower than this, in pixels.': '有 `fit` 时：不会低于这个像素数。',
+  'With `fit`: never taller than this, in pixels. The page inside then scrolls.':
+    '有 `fit` 时：不会高于这个像素数。这时里面的页面会滚动。',
+  'The width the page inside is laid out at, in pixels: `1280`. Where the frame is narrower, the page is shown smaller instead of being squeezed.':
+    '里面的页面排版时使用的宽度，以像素为单位：`1280`。内嵌框架更窄时，页面会缩小显示，而不是被挤压。',
+  "What the page inside may do. Without it, a page from an address runs its scripts and forms as itself, and cannot take the page around it elsewhere, open windows or start downloads; `html` may do nothing. `false` takes the sandbox away. A page of the app's own origin can take off a sandbox that has both `allow-scripts` and `allow-same-origin`: list less for it, or say `false`.":
+    '里面的页面可以做什么。不写时，来自某个地址的页面以它自己的身份运行脚本和表单，但不能把外面的页面带到别处、打开窗口或开始下载；`html` 什么都不能做。`false` 去掉 sandbox。与应用同源的页面可以去掉同时有 `allow-scripts` 和 `allow-same-origin` 的 sandbox：对这样的页面请少列几项，或者写 `false`。',
+  'The device features the page inside may use, as the `allow` attribute: `fullscreen; clipboard-write`.':
+    '里面的页面可以使用的设备功能，写法与 `allow` 属性相同：`fullscreen; clipboard-write`。',
+  '`eager` loads it with the page. Otherwise it loads when it comes near the screen.':
+    '`eager` 会和页面一起加载。否则在接近屏幕时加载。',
+  'Shown until the user asks for the frame: nothing is loaded before, so the other site learns nothing about the visit. A picture, or `true` for the button alone.':
+    '在用户要求显示内嵌框架之前显示的内容：在那之前什么都不加载，所以对方网站对这次访问一无所知。传一张图片，或传 `true` 只显示按钮。',
+  'After this many milliseconds without the page, the frame says so and offers to try again. `0` waits for ever. It cannot see a site that refuses to be framed: use `awaitLink` for that.':
+    '经过这么多毫秒页面仍未出现时，内嵌框架会说明情况并提供重试。`0` 表示一直等待。它看不出拒绝被嵌入的网站：那种情况请用 `awaitLink`。',
+  'The link to the page inside, from `useFrameLink`.': '与里面的页面的连接，来自 `useFrameLink`。',
+  'The page counts as there only once it has connected (`connectParent` inside). This is the one way to notice a page that the browser did not show.':
+    '只有在页面连接之后（里面调用了 `connectParent`）才算页面已经出现。这是发现浏览器没有显示的页面的唯一办法。',
+  "The words when the page did not come, instead of the frame's own.":
+    '页面没有加载出来时显示的话，代替内嵌框架自己的话。',
+  'The page did not come in time.': '页面没有按时加载出来时调用。',
+  'The user asked to try again. The frame loads the page again by itself.':
+    '用户要求重试时调用。内嵌框架会自己重新加载页面。',
 };

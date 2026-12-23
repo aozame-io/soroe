@@ -48,5 +48,6 @@
 ## 组织页面 {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
 
-<!-- translated from: ee09584c728c -->
+<!-- translated from: 44a6f7dc4418 -->

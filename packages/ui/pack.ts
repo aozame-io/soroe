@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import { generateDtsBundle } from 'dts-bundle-generator';
 
-import { buildUi, FRAMEWORKS, SOURCES, type Framework } from './build';
+import { buildUi, FRAME_ENTRY, FRAMEWORKS, SOURCES, type Framework } from './build';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
@@ -52,6 +52,16 @@ async function declarations(framework: Framework, temp: string): Promise<string>
       .replaceAll('#jsx/', `${SOURCES[framework]}/`)
       .replaceAll(/^(?<name>\treadonly \w+: )"<.*";$/gmu, '$<name>string;')
   ); // the drawing of an icon
+}
+
+/** The declarations of `@soroe/ui/frame`, which has no framework in it. */
+function frameDeclarations(config: string): string {
+  const [dts] = generateDtsBundle(
+    [{ filePath: join(HERE, 'jsx', FRAME_ENTRY), output: { noBanner: true } }],
+    { preferredConfigPath: config },
+  );
+  if (dts === undefined) throw new Error('no declarations for frame');
+  return dts;
 }
 
 /** The framework an app needs: from the major version the components are tested with. */
@@ -113,6 +123,8 @@ export async function packUi(outdir: string): Promise<void> {
     for (const framework of FRAMEWORKS)
       // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
+    // Any of the configurations: nothing of a framework is in it
+    await Bun.write(join(outdir, 'frame.d.ts'), frameDeclarations(join(temp, 'preact.json')));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -133,6 +145,8 @@ export async function packUi(outdir: string): Promise<void> {
     },
     files: [
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
+      'frame.js',
+      'frame.d.ts',
       'styles',
       'styles.css',
       'fonts',
@@ -142,6 +156,7 @@ export async function packUi(outdir: string): Promise<void> {
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
+      './frame': { types: './frame.d.ts', default: './frame.js' },
       './styles.css': './styles.css',
       './fonts.css': './fonts.css',
       './package.json': './package.json',

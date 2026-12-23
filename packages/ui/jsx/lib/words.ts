@@ -74,6 +74,12 @@ export type Words = {
   sidePanel: string;
   /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
   resize: (label: string) => string;
+  /** Frame: while the page inside is on its way, when it did not come, and the button of a poster. */
+  frameLoading: string;
+  frameFailed: string;
+  frameRetry: string;
+  frameOpen: string;
+  frameLoad: (title: string) => string;
 };
 
 export const en: Words = {
@@ -132,6 +138,11 @@ export const en: Words = {
   edit: (label) => `Edit ${label}`,
   sidePanel: 'Side panel',
   resize: (label) => `Resize ${label}`,
+  frameLoading: 'Loading',
+  frameFailed: 'This page did not load.',
+  frameRetry: 'Try again',
+  frameOpen: 'Open in a new tab',
+  frameLoad: (title) => `Load ${title}`,
 };
 
 export const ja: Words = {
@@ -187,6 +198,11 @@ export const ja: Words = {
   edit: (label) => `${label}を編集`,
   sidePanel: 'サイドパネル',
   resize: (label) => `${label}の幅を変える`,
+  frameLoading: '読み込み中',
+  frameFailed: 'ページを読み込めませんでした。',
+  frameRetry: 'もう一度試す',
+  frameOpen: '新しいタブで開く',
+  frameLoad: (title) => `${title}を読み込む`,
 };
 
 export const zhHans: Words = {
@@ -242,6 +258,11 @@ export const zhHans: Words = {
   edit: (label) => `编辑${label}`,
   sidePanel: '侧边栏',
   resize: (label) => `调整${label}的宽度`,
+  frameLoading: '正在加载',
+  frameFailed: '页面未能加载。',
+  frameRetry: '重试',
+  frameOpen: '在新标签页中打开',
+  frameLoad: (title) => `加载${title}`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
