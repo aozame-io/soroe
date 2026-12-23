@@ -29,6 +29,7 @@ import { revealing } from './reveal';
 import { shareScroll } from './scroll';
 import { followStoryUpdates } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
+import { unhandledDuring } from './unhandledErrors';
 import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
@@ -251,7 +252,9 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
         for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
         testGlobals = { ...cleared, ...globals, ...modeGlobals };
-        await controller.select(storyId, 'story', { args }, testGlobals);
+        const parameters = () => controller.current?.prepared.parameters ?? {};
+        const show = () => controller.select(storyId, 'story', { args }, testGlobals);
+        recorder.unhandled(storyId, await unhandledDuring(show, parameters));
         if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
         return { ...recorder.result(storyId), console: [...written] };
       },
