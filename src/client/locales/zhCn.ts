@@ -538,4 +538,19 @@ export const zhCn: Messages = {
   'No stories to show. Check the filters of the sidebar.':
     '没有可显示的故事。请检查侧边栏的筛选条件。',
   'Show all components in a grid': '并排显示所有组件',
+  'Add a note': '添加备注',
+  'Add note': '添加',
+  Canvas: '画布',
+  'Click to add a note. Esc cancels.': '点击以添加备注。按 Esc 取消。',
+  'Copy as Markdown': '复制为 Markdown',
+  'Delete all': '全部删除',
+  'Delete note': '删除备注',
+  'Really delete all?': '确定全部删除？',
+  Element: '元素',
+  Note: '备注',
+  Notes: '备注',
+  'Notes copied': '已复制备注',
+  'Open the story': '打开故事',
+  'Point at an element in the story and write what should change.':
+    '指向故事中的元素，写下需要更改的内容。',
 };

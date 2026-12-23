@@ -1,0 +1,53 @@
+/* notes panel */
+.form,
+.story {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+}
+
+.form {
+  display: grid;
+  gap: var(--soroe-space-m);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.actions {
+  display: flex;
+  gap: var(--soroe-space-m);
+}
+
+.story h3 {
+  margin: 0 0 var(--soroe-space-m);
+  font-size: var(--soroe-text-m);
+}
+
+.story ol {
+  display: grid;
+  gap: var(--soroe-space-m);
+  padding-inline-start: var(--soroe-space-xl);
+  margin: 0;
+}
+
+.note {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.note p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
