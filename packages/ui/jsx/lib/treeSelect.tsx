@@ -1,0 +1,132 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { ChevronRightIcon } from '#icons';
+import { useEffect, useId, useRef, useState } from '#jsx';
+
+import { cx } from '../../src/dom';
+import { ariaBool } from '../aria';
+import { Icon } from '../icon';
+import { lookOf, type LookProps } from '../look';
+import { Tree } from '../tree';
+import type { TreeItem } from '../treeNav';
+import { FormValue } from './formValue';
+import { AUTO, holdPopover } from './popup';
+import { findInTree } from './treePath';
+
+import f from '../../src/field.module.css';
+import s from './choose.module.css';
+
+export type TreeSelectProps = LookProps & {
+  /** Given by a `FormField`. */
+  id?: string;
+  'aria-label'?: string;
+  'aria-describedby'?: string | undefined;
+  invalid?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  /** The tree to choose from. An item with `children` holds others. */
+  items: readonly TreeItem[];
+  /** The id of what is chosen. */
+  value: string | undefined;
+  onChange: (value: string) => void;
+  /** Shown while nothing is chosen: `Choose a folder`. */
+  placeholder: string;
+  /** Only an item that holds no others can be chosen. One that does opens and closes. */
+  leavesOnly?: boolean;
+  /** Its name in a form that is sent. */
+  name?: string;
+};
+
+/**
+ * One item out of a tree: a folder to move a file to, a category with categories in it. The tree
+ * opens below the field, with the way to what is chosen open. For a flat list use `RichSelect`.
+ */
+export function TreeSelect(props: TreeSelectProps) {
+  const {
+    id,
+    items,
+    value,
+    onChange,
+    placeholder,
+    leavesOnly = false,
+    name,
+    invalid = false,
+    required = false,
+    disabled = false,
+    size,
+    accent,
+    className,
+    style,
+  } = props;
+  const popupId = useId();
+  const popupRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const chosen = findInTree(items, value);
+  const [expanded, setExpanded] = useState<readonly string[]>(() => chosen?.above ?? []);
+  useEffect(
+    () =>
+      popupRef.current === null ? undefined : holdPopover(popupRef.current, 'start', setIsOpen),
+    [],
+  );
+  useEffect(() => {
+    const popup = popupRef.current;
+    if (!isOpen || popup === null) return;
+    // At least as wide as the field, with the focus on the row the Tab key would reach
+    const width =
+      popup.previousElementSibling instanceof HTMLElement
+        ? popup.previousElementSibling.offsetWidth
+        : 0;
+    popup.style.minWidth = `${String(width)}px`;
+    popup.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus();
+  }, [isOpen]);
+  const choose = (next: string): void => {
+    const isFolder = findInTree(items, next)?.item.children !== undefined;
+    if (leavesOnly && isFolder) {
+      setExpanded(
+        expanded.includes(next) ? expanded.filter((one) => one !== next) : [...expanded, next],
+      );
+      return;
+    }
+    // The browser gives the focus back to the field
+    popupRef.current?.hidePopover();
+    if (next !== value) onChange(next);
+  };
+  // The browser opens it, and tells screen readers that the button does
+  const opener: Record<string, string> = { command: 'toggle-popover', commandfor: popupId };
+  return (
+    <span {...lookOf(s['choose'], { size, accent, className, style })}>
+      <button
+        {...opener}
+        className={cx(f['input'], s['button'], invalid && f['is-invalid'])}
+        type="button"
+        role="combobox"
+        aria-haspopup="tree"
+        aria-controls={popupId}
+        aria-expanded={ariaBool(isOpen)}
+        aria-invalid={invalid ? 'true' : undefined}
+        aria-required={required ? 'true' : undefined}
+        aria-label={props['aria-label']}
+        aria-describedby={props['aria-describedby']}
+        disabled={disabled}
+        {...(id === undefined ? {} : { id })}
+      >
+        {chosen?.item.icon === undefined ? null : <Icon name={chosen.item.icon} />}
+        <span className={s['value']}>{chosen?.item.title ?? placeholder}</span>
+        <span className={s['arrow']}>
+          <Icon name={ChevronRightIcon} size="s" />
+        </span>
+      </button>
+      <div {...AUTO} ref={popupRef} id={popupId} className={cx(s['popup'], s['tree'])}>
+        <Tree
+          label={props['aria-label'] ?? placeholder}
+          items={items}
+          expanded={expanded}
+          onExpand={(next) => setExpanded(next)}
+          selected={value}
+          onSelect={choose}
+        />
+      </div>
+      <FormValue name={name} value={value ?? ''} disabled={disabled} />
+    </span>
+  );
+}

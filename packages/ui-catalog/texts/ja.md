@@ -572,6 +572,22 @@
 
 種類の違う出来事には点の中のアイコンと色を付けられます。
 
+## components-timeselect
+
+時刻、または年と月を、ブラウザーの一覧から選びます。
+
+- `TimeSelect` は `min` から `max` までの時刻を `step` 分おきに並べる。営業時間や予約の枠に使う。分単位で自由に決める時刻には `TimeField`
+- `MonthSelect` は月の一覧と年の一覧。カードの有効期限の月などに使う。日まで選ぶなら `DatePicker`
+- 値はどの言語でも `09:30` と `2026-03`。一覧の言葉は `locale` に合わせて変わる
+
+## components-timeselect--month
+
+`MonthSelect`。月と年の両方を選ぶまで、値は undefined になる。
+
+## components-timeselect--none-chosen
+
+`placeholder` を渡すと、最初は何も選ばれていない。
+
 ## components-toast
 
 終わったことを、少しの間だけ知らせます。`Toasts` でアプリを囲むと、中のどこからでも `useToast()` で出せます。
@@ -624,6 +640,19 @@
 - ページの行き先を並べるだけなら `NavList`
 - 行の中身は `children` で描ける。リンクやボタンを置くと、Enter で最初の 1 つが押される
 - 何千行あってもよい。見える分を先に出し、残りはすぐ後から足す。ページ内検索でも見つかる
+
+## components-treeselect
+
+ツリーから 1 つを選びます。ファイルの移動先のフォルダなどに使います。
+
+- ツリーは欄の下に開く。選ばれているものまでの道は開いた状態で出る
+- キーは `Tree` と同じ。矢印キーで動いて開き、Enter で選び、Escape で閉じる
+- `leavesOnly` を付けると、中にほかの項目を持つ項目は開閉するだけになる
+- 平らな一覧には `RichSelect` か `Select` を使う
+
+## components-treeselect--leaves-only
+
+まだ何も選ばれていない。選べるのは、中にほかの項目を持たない項目だけ。
 
 ## components-uiprovider
 

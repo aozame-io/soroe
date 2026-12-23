@@ -14,7 +14,7 @@ also has a table of the props, made from the source.
 
 - `TextField`, `TextArea`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`, `InlineEdit`: [Text and numbers](./text-fields.md)
 - `FileField`, `DropZone`: [Text and numbers](./text-fields.md#files)
-- `DateField`, `TimeField`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
+- `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 
 ## Choose something
@@ -22,7 +22,7 @@ also has a table of the props, made from the source.
 [Choosing](./choosing.md) says which one fits.
 
 - `Choice`, `Choices`, `ChoiceCard`, `Switch`, `SegmentedControl`: a few things, all in sight
-- `Select`, `RichSelect`, `ListBox`, `ComboBox`, `MultiSelect`: out of a list
+- `Select`, `RichSelect`, `ListBox`, `ComboBox`, `MultiSelect`, `TreeSelect`: out of a list or a tree
 - `Slider`, `RangeSlider`, `Rating`, `ColorPicker`: a value
 
 ## Tell the user something

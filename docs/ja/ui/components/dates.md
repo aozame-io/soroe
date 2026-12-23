@@ -52,6 +52,44 @@ export default function Booking() {
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
+## 一覧から選ぶ時刻と月 {#a-time-or-a-month-from-a-list}
+
+`TimeSelect` は `min` から `max` までの時刻を `step` 分おきに、ブラウザーの一覧に並べます。営業時間や予約の枠に使います。`MonthSelect` は月の一覧と年の一覧です。カードの有効期限のような、日の無い月に使います。
+
+```tsx file=src/Shop.tsx live
+import { FormField, MonthSelect, Stack, TimeSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Shop() {
+  const [month, setMonth] = useState<string | undefined>(undefined);
+  return (
+    <Stack>
+      <FormField label="Opens at">
+        {(control) => (
+          <TimeSelect {...control} name="opens" min="07:00" max="11:00" defaultValue="09:00" />
+        )}
+      </FormField>
+      <FormField label="Card ends">
+        {(control) => (
+          <MonthSelect
+            {...control}
+            name="ends"
+            value={month}
+            onChange={setMonth}
+            min="2026-12"
+            max="2031-12"
+          />
+        )}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+値はどの言語でも `09:30` と `2026-03` の形で、一覧の言葉はロケールに合わせて変わります。`MonthSelect` の値は両方の一覧を選ぶまで undefined です。どちらもブラウザーの一覧なので、hono がサーバーだけで描くページでも動きます。
+
+<!-- props: TimeSelect MonthSelect -->
+
 ## 選べない日 {#days-that-cannot-be-chosen}
 
 `min` と `max` で、最初と最後の日を決めます。`isOff` では、選べない日を 1 日ずつ決めます。
@@ -120,4 +158,4 @@ export default function Holidays() {
 - Page Up と Page Down: 前の月と次の月。Shift と一緒なら 1 年
 - Enter か Space: その日を選ぶ
 
-<!-- translated from: b957e4328d7e -->
+<!-- translated from: d0ec39fd58e8 -->

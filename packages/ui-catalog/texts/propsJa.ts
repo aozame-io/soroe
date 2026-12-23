@@ -466,4 +466,29 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One part above the other.': '上下に分けます。',
   'The first part: at the start, or at the top.': '最初の部分。書き始めの側か、上に出ます。',
   'The second part, which takes the rest.': '2 つ目の部分。残りの広さを取ります。',
+  'The chosen time, as `09:30` in every language. Left out, the list keeps it itself.':
+    '選ばれている時刻。どの言語でも `09:30` の形です。渡さなければ、一覧が自分で持ちます。',
+  'The time that is chosen at first, where the app does not keep it.':
+    '最初に選ばれている時刻。アプリが値を持たないときに使います。',
+  'The first and the last time of the list: `09:00`, `18:00`.':
+    '一覧の最初と最後の時刻。例: `09:00`、`18:00`',
+  'How far apart the times are, in minutes.': '時刻の間隔。分で書きます。',
+  'Shown while no time is chosen: `Choose a time`. Without it, the first time is chosen.':
+    '時刻が選ばれていない間に出す言葉。例: `Choose a time`。渡さなければ、最初の時刻が選ばれます。',
+  'The language and the country that say whether there are 12 or 24 hours.':
+    '12 時間制か 24 時間制かを決める言語と国。',
+  'Given by a `FormField`, whose label then names both lists.':
+    '`FormField` から渡されます。そのラベルが両方の一覧の名前になります。',
+  'The chosen month, as `2026-03` in every language. Undefined while one of the two is not chosen.':
+    '選ばれている月。どの言語でも `2026-03` の形です。月と年のどちらかが選ばれていない間は undefined です。',
+  'The first and the last month to choose: `2020-01`, `2030-12`. Their years are the list of years.':
+    '選べる最初と最後の月。例: `2020-01`、`2030-12`。年の一覧はこの 2 つの年の間になります。',
+  'The language that says the names of the months, and whether the year comes first.':
+    '月の名前と、年を先に置くかどうかを決める言語。',
+  'Only an item that holds no others can be chosen. One that does opens and closes.':
+    '中にほかの項目を持たない項目だけを選べるようにします。持つ項目は開閉するだけになります。',
+  'Shown while nothing is chosen: `Choose a folder`.':
+    '何も選ばれていない間に出す言葉。例: `Choose a folder`',
+  'The tree to choose from. An item with `children` holds others.':
+    '選ぶもとになるツリー。`children` のある項目は中にほかの項目を持ちます。',
 };

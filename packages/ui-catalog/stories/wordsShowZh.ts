@@ -112,4 +112,10 @@ export const zhShow = {
   Files: '文件',
   'The file that is chosen, in the rest of the room.': '选中的文件，显示在其余空间里。',
   Editor: '编辑器',
+  'Opens at': '开门时间',
+  'Choose a time': '选择时间',
+  'Card ends': '卡片到期',
+  'Choose both.': '请两项都选。',
+  'Move to': '移动到',
+  'Choose a folder': '选择文件夹',
 };

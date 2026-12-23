@@ -52,6 +52,44 @@ With `native`, `DateField` and `TimeField` are the browser's own fields. A phone
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
+## A time or a month from a list
+
+`TimeSelect` offers the times from `min` to `max`, every `step` minutes, in a list of the browser: opening hours, a slot to book. `MonthSelect` is a list of months and a list of years, for a month without a day, such as the month a card ends.
+
+```tsx file=src/Shop.tsx live
+import { FormField, MonthSelect, Stack, TimeSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Shop() {
+  const [month, setMonth] = useState<string | undefined>(undefined);
+  return (
+    <Stack>
+      <FormField label="Opens at">
+        {(control) => (
+          <TimeSelect {...control} name="opens" min="07:00" max="11:00" defaultValue="09:00" />
+        )}
+      </FormField>
+      <FormField label="Card ends">
+        {(control) => (
+          <MonthSelect
+            {...control}
+            name="ends"
+            value={month}
+            onChange={setMonth}
+            min="2026-12"
+            max="2031-12"
+          />
+        )}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+The values are `09:30` and `2026-03` in every language, and the words in the lists follow the locale. The value of a `MonthSelect` is undefined until both lists have a choice. Both are lists of the browser, so they also work on a page that hono draws on the server alone.
+
+<!-- props: TimeSelect MonthSelect -->
+
 ## Days that cannot be chosen
 
 `min` and `max` set the first and the last day. `isOff` turns off single days:

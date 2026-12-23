@@ -445,4 +445,28 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One part above the other.': '两个部分上下排列。',
   'The first part: at the start, or at the top.': '第一部分：在起始一侧，或在上方。',
   'The second part, which takes the rest.': '第二部分，占据其余空间。',
+  'The chosen time, as `09:30` in every language. Left out, the list keeps it itself.':
+    '选中的时间，在任何语言中都是 `09:30` 的形式。不传时由列表自己保存。',
+  'The time that is chosen at first, where the app does not keep it.':
+    '一开始选中的时间，用于应用不保存值的情况。',
+  'The first and the last time of the list: `09:00`, `18:00`.':
+    '列表中的第一个和最后一个时间：`09:00`、`18:00`。',
+  'How far apart the times are, in minutes.': '时间之间的间隔，以分钟为单位。',
+  'Shown while no time is chosen: `Choose a time`. Without it, the first time is chosen.':
+    '未选择时间时显示的文字：`Choose a time`。不传时会选中第一个时间。',
+  'The language and the country that say whether there are 12 or 24 hours.':
+    '决定使用 12 小时制还是 24 小时制的语言和国家。',
+  'Given by a `FormField`, whose label then names both lists.':
+    '由 `FormField` 传入，它的标签会成为两个列表的名称。',
+  'The chosen month, as `2026-03` in every language. Undefined while one of the two is not chosen.':
+    '选中的月份，在任何语言中都是 `2026-03` 的形式。月份和年份有一个未选时为 undefined。',
+  'The first and the last month to choose: `2020-01`, `2030-12`. Their years are the list of years.':
+    '可选的第一个和最后一个月份：`2020-01`、`2030-12`。年份列表就是这两个年份之间的年份。',
+  'The language that says the names of the months, and whether the year comes first.':
+    '决定月份名称以及年份是否在前的语言。',
+  'Only an item that holds no others can be chosen. One that does opens and closes.':
+    '只能选择不包含其他项的项。包含其他项的项只会展开和收起。',
+  'Shown while nothing is chosen: `Choose a folder`.': '未选择时显示的文字：`Choose a folder`。',
+  'The tree to choose from. An item with `children` holds others.':
+    '可供选择的树。带有 `children` 的项包含其他项。',
 };
