@@ -52,6 +52,7 @@ export const GROUPS: Record<string, Planned[]> = {
       aria: 'Toast',
       mantine: 'Notifications system',
     },
+    { title: 'どこからでも出すお知らせ', have: 'Toasts', mantine: 'Notifications system' },
     { title: '量のメーター', have: 'Meter', aria: 'Meter', mantine: 'Progress' },
     { title: '読み込み中の形', have: 'Skeleton', mantine: 'Skeleton' },
   ],
@@ -75,6 +76,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: '確認のダイアログ', have: 'ConfirmDialog', aria: 'Modal', mantine: 'Modals manager' },
   ],
   '5. 並べて見せる': [
+    { title: 'アプリの枠', have: 'AppLayout', mantine: 'AppShell' },
     { title: '並べる', have: 'Stack', aria: 'Group', mantine: 'Stack / Group / Flex' },
     { title: 'カード', have: 'Card', mantine: 'Card / Paper' },
     { title: '見出し', have: 'Heading', mantine: 'Title' },

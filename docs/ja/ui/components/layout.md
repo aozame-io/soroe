@@ -1,5 +1,41 @@
 # レイアウト（Layout）
 
+## アプリの枠 {#the-page-around-an-app}
+
+`AppLayout` は、`UiProvider` の中に 1 つ置いて、アプリ全体を囲みます。背景、文字、上のバー、横のメニューが付いてくるので、CSS を書かずに
+アプリを始められます。
+
+```tsx file=src/Shop.tsx live=420
+import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '#orders', current: true },
+  { title: 'Products', href: '#products' },
+  { title: 'Settings', href: '#settings' },
+];
+
+export default function Shop() {
+  return (
+    <AppLayout
+      title="Coffee shop"
+      actions={<Button size="s">Sign out</Button>}
+      nav={<NavList label="Pages" items={PAGES} />}
+    >
+      <Stack>
+        <Heading level={1}>Orders</Heading>
+        <p>Nothing to send today.</p>
+      </Stack>
+    </AppLayout>
+  );
+}
+```
+
+- 狭い画面では、横のメニューがボタンの中に入ります。リンクで移動すると閉じます
+- 中身は `<main>` に入ります。Tab キーを最初に押すと、そこへ飛ぶリンクが出ます
+- `width="s"` と `center` で、ログインのフォームのような小さいもの 1 つを真ん中に置けます。`title`、`actions`、`nav` を書かなければ、バーは出ません
+
+<!-- props: AppLayout -->
+
 ## 横と縦に並べる {#beside-and-below}
 
 `Stack` は縦に、`row` を付けると横に並べます。どの部品も自分の余白（margin）を持たないので、間隔はいつもここで決まります。
@@ -75,4 +111,4 @@ export default function Products() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と、部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: 3b7d4fd18684 -->
+<!-- translated from: 5299c495046f -->

@@ -11,6 +11,7 @@ export default function Buttons() {
       <Button>Cancel</Button>
       <Button tone="danger">Delete…</Button>
       <Button disabled>Publish</Button>
+      <Button busy>Sending</Button>
       <IconButton icon={<SettingsIcon />} label="Settings" />
     </Stack>
   );
@@ -21,6 +22,7 @@ export default function Buttons() {
 - `danger` は、元に戻せないことに使います。実行する前に [`ConfirmDialog`](./overlays.md#ask-before-you-delete) で確かめてください
 - 何が起きるかを書きます。「OK」ではなく「レポートを削除」です。先にダイアログが開くなら、最後に `…` を付けます
 - 押せないボタンは、理由を教えてくれません。押せるままにして、押したあとに足りないものを伝えるほうがよいことも多いです
+- `busy` は、押したあとに待つ間のためのものです。フォーカスはそのままで、もう一度押しても何も起きません
 
 `Button` は、`type="submit"` を付けない限りフォームを送りません。
 
@@ -92,4 +94,4 @@ export default function CopyLink() {
 
 <!-- props: CopyButton -->
 
-<!-- translated from: db9d77fabe9d -->
+<!-- translated from: 1a1569d2f79e -->

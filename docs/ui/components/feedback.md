@@ -27,41 +27,45 @@ For an error of one field, use the `error` of its [`FormField`](../forms.md).
 
 ## A message that goes away
 
-`Toast` says that something is done. Show it in a `NoticeArea`, which floats over the page:
+A toast says that something is done. Put `Toasts` around your app, inside `UiProvider`, and call `useToast` anywhere in it:
 
 ```tsx file=src/Archive.tsx live=160
-import { Button, NoticeArea, Stack, Toast } from '@soroe/ui/react';
-import { useState } from 'react';
+import { Button, Toasts, useToast } from '@soroe/ui/react';
+
+function ArchiveButton() {
+  const toast = useToast();
+  return (
+    <Button
+      onClick={() =>
+        toast('The order is archived.', {
+          tone: 'success',
+          action: { label: 'Undo', onPress: () => toast('The order is back.') },
+        })
+      }
+    >
+      Archive
+    </Button>
+  );
+}
 
 export default function Archive() {
-  const [archived, setArchived] = useState(false);
   return (
-    <>
-      <Stack row>
-        <Button onClick={() => setArchived(true)}>Archive</Button>
-      </Stack>
-      <NoticeArea>
-        {archived ? (
-          <Toast
-            actions={<Button onClick={() => setArchived(false)}>Undo</Button>}
-            onClose={() => setArchived(false)}
-          >
-            The order is archived.
-          </Toast>
-        ) : null}
-      </NoticeArea>
-    </>
+    <Toasts>
+      <ArchiveButton />
+    </Toasts>
   );
 }
 ```
 
-- Have one `NoticeArea` in your app, and leave it on the page while it is empty. A screen reader only reads what appears in an area it
-  already knows
+- A screen reader reads it out, and the focus stays where it is
 - The time stops while the pointer or the focus is on the message
-- With `actions`, or with `tone="danger"`, it stays until it is closed. Nobody can be sure to reach a button in 6 seconds
+- With an `action`, or with `tone="danger"`, it stays until it is closed. Nobody can be sure to reach a button in 6 seconds
 - Something the user needs later has to be in the page as well
 
-<!-- props: Toast NoticeArea -->
+To keep the list of messages yourself, show each as a `Toast` in a `NoticeArea`. Have one area in your app, and leave it on the page while it is
+empty: a screen reader only reads what appears in an area it already knows.
+
+<!-- props: ToastOptions Toast NoticeArea -->
 
 ## Waiting
 

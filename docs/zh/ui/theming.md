@@ -111,7 +111,7 @@ export default function OwnLook() {
 - 内部的 `UiProvider` 会继承它们，只改变你传给它的令牌。
 - 更改令牌不会重新绘制内部的组件。请把对象放在组件之外或 state 中。
 
-在开关、滑块等只靠颜色表示状态的地方，颜色与页面背景的对比度需要达到 3:1。浅黄色只在深色主题中满足要求，请为浅色主题传入更深的颜色。可以用 Soroe 的[颜色拾取器](../essentials/color-picker.md)和[无障碍测试](../writing-tests/accessibility-testing.md)检查。
+在开关、滑块等只靠颜色表示状态的地方，颜色与页面背景的对比度需要达到 3:1。浅黄色在浅色主题中达不到，所以这些组件会使用更深的色调；在深色主题中，深色则会变亮。按钮保持你传入的颜色。
 
 令牌会写入 `style` 属性。如果你的 Content-Security-Policy 禁止它，请使用 CSS。
 
@@ -149,6 +149,7 @@ export default function OwnLook() {
 - `--soroe-text`、`--soroe-text-muted`：文字和辅助文字
 - `--soroe-border`：线条和边框
 - `--soroe-accent`、`--soroe-accent-soft`、`--soroe-on-accent`、`--soroe-accent-text`：主色、文字背后的浅主色、主色上的文字、用作文字的主色（不修改时与主色相同）
+- `--soroe-accent-mark`、`--soroe-on-accent-mark`：在复选框等只靠颜色表示的地方使用的主色，以及它上面的内容
 - `--soroe-success`、`--soroe-warning`、`--soroe-danger` 以及各自的 `-soft`：表示状态，不要用作装饰。`--soroe-on-danger` 是 `--soroe-danger` 上的文字
 - `--soroe-button-bg`、`--soroe-button-border`、`--soroe-input-bg`、`--soroe-input-border`、`--soroe-input-text`、`--soroe-switch-on`、`--soroe-switch-off`、`--soroe-switch-knob`：只用于某一种控件
 
@@ -213,4 +214,4 @@ export default function OwnButtons() {
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: 99746fed3bc2 -->
+<!-- translated from: ca834e629003 -->

@@ -70,21 +70,30 @@ export function menuItemForKey(menu: Element, e: KeyEvent): HTMLElement | undefi
 }
 
 const EDGE = 8;
+/** Between the button and a menu that floats. */
+const GAP = 4;
 const within = (start: number, size: number, room: number): number =>
   Math.max(EDGE, Math.min(start, room - size - EDGE));
 
 /**
  * Puts the open menu of a bar (`position: fixed`, so that a box that scrolls does not clip it) below
- * its button, and inside the window.
+ * its button, and inside the window. One that `floats` becomes fixed here: without JavaScript nothing
+ * could place it. Where there is no room below, it goes above.
  */
-function placePopup(details: HTMLDetailsElement): void {
+function placePopup(details: HTMLDetailsElement, floats?: 'start' | 'end'): void {
   const [summary, popup] = details.children;
   if (!details.open || summary === undefined || !(popup instanceof HTMLElement)) return;
+  if (floats !== undefined) Object.assign(popup.style, { position: 'fixed', inset: 'auto' });
   if (getComputedStyle(popup).position !== 'fixed') return;
   const at = summary.getBoundingClientRect();
   const { width, height } = popup.getBoundingClientRect();
-  popup.style.left = `${within(at.left, width, innerWidth)}px`;
-  popup.style.top = `${within(at.bottom, height, innerHeight)}px`;
+  const isRtl = getComputedStyle(details).direction === 'rtl';
+  const isAtRight = floats !== undefined && (floats === 'end') !== isRtl;
+  const isAbove =
+    floats !== undefined && at.bottom + GAP + height > innerHeight && at.top - GAP - height >= EDGE;
+  const gap = floats === undefined ? 0 : GAP;
+  popup.style.left = `${within(isAtRight ? at.right - width : at.left, width, innerWidth)}px`;
+  popup.style.top = `${within(isAbove ? at.top - gap - height : at.bottom + gap, height, innerHeight)}px`;
 }
 
 /**
@@ -92,7 +101,7 @@ function placePopup(details: HTMLDetailsElement): void {
  * it. With a `role="menu"` in it, also the keys of a menu, and choosing an action closes it.
  * Returns what takes the listeners away.
  */
-export function holdMenu(details: HTMLDetailsElement): () => void {
+export function holdMenu(details: HTMLDetailsElement, floats?: 'start' | 'end'): () => void {
   const summary = details.querySelector('summary');
   const menu = (): Element | null => details.querySelector('[role="menu"]');
   const closeToButton = (): void => {
@@ -137,7 +146,13 @@ export function holdMenu(details: HTMLDetailsElement): () => void {
   const onBlur = (): void => {
     details.open = false;
   };
-  const onToggle = (): void => placePopup(details);
+  const onToggle = (): void => placePopup(details, floats);
+  /** What floats goes with its button. Scrolling in the menu itself moves nothing. */
+  const onScroll = (e: Event): void => {
+    const isInMenu = e.target instanceof Element && details.contains(e.target);
+    if (details.open && !isInMenu) placePopup(details, floats);
+  };
+  if (floats !== undefined) document.addEventListener('scroll', onScroll, true);
   document.addEventListener('pointerdown', onPointer);
   details.addEventListener('toggle', onToggle);
   // The canvas is another document: a press in it is seen only as the window losing the focus
@@ -147,6 +162,7 @@ export function holdMenu(details: HTMLDetailsElement): () => void {
   details.addEventListener('click', onClick);
   function stop(): void {
     document.removeEventListener('pointerdown', onPointer);
+    document.removeEventListener('scroll', onScroll, true);
     globalThis.removeEventListener('blur', onBlur);
     details.removeEventListener('toggle', onToggle);
     details.removeEventListener('focusout', onFocusOut);

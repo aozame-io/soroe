@@ -1,7 +1,13 @@
 # ナビゲーション（Navigation）
 
-リンクはどれも本物の `<a href>` です。新しいタブで開けますし、どのルーターとも使えます。ページを読み込み直さずに移動するには、多くのルーターが
-しているようにアプリの一番上でクリックを受け取るか、`onClick` でルーターを呼びます。
+リンクはどれも本物の `<a href>` です。新しいタブで開けますし、どのルーターとも使えます。ルーターのページを変える関数を `UiProvider` に渡すと、
+どのリンクも、ページを読み込み直さずに移動します。
+
+```tsx nocheck
+<UiProvider navigate={router.push}>
+```
+
+ほかのサイトや新しいタブへのリンクと、`rel="external"` の付いたリンクは、ブラウザーに任せます。Next.js での書き方は[インストール](../install.md#nextjs-and-server-components)にあります。
 
 ## リンク {#links}
 
@@ -101,6 +107,8 @@ export default function Pages() {
 }
 ```
 
+Next.js のサーバーコンポーネントからは関数を渡せないので、`href="?page={page}"` と書きます。
+
 <!-- props: Pagination -->
 
 ## 手順 {#steps}
@@ -179,4 +187,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 848484face9b -->
+<!-- translated from: 7c642b448f42 -->

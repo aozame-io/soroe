@@ -83,19 +83,14 @@ export default function Rename() {
 ```tsx file=src/DeleteFile.tsx live=260
 import { TrashIcon } from '@soroe/icons/react';
 import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 export default function DeleteFile() {
   const [deleted, setDeleted] = useState(false);
-  const around = useRef<HTMLDivElement>(null);
   return (
-    <Stack ref={around}>
+    <Stack>
       <Menu label="Report.pdf">
-        <MenuItem
-          title="Delete…"
-          icon={<TrashIcon />}
-          onClick={() => around.current?.querySelector('dialog')?.showModal()}
-        />
+        <MenuItem title="Delete…" icon={<TrashIcon />} opens="delete-file" />
       </Menu>
       {deleted ? <Notice>Report.pdf is deleted.</Notice> : null}
       <ConfirmDialog
@@ -112,6 +107,19 @@ export default function DeleteFile() {
 ```
 
 如果可以撤销，就不要询问。直接执行，并在 [`Toast`](./feedback.md#a-message-that-goes-away) 中提供“撤销”。
+
+传入 `action` 时，对话框会改为发送表单，在 JavaScript 加载之前也能使用。在 React 中，`action` 可以是服务器操作：
+
+```tsx nocheck
+<ConfirmDialog
+  id="delete-file"
+  title="Delete “Report.pdf”?"
+  confirmLabel="Delete"
+  action="/files/delete"
+>
+  <input type="hidden" name="id" value="42" />
+</ConfirmDialog>
+```
 
 <!-- props: ConfirmDialog -->
 
@@ -138,6 +146,8 @@ export default function OrderDetails() {
   );
 }
 ```
+
+点击其中的链接后它会关闭，所以可以放应用的页面列表。[`AppLayout`](./layout.md#the-page-around-an-app) 已经替你做好了。
 
 <!-- props: Drawer -->
 
@@ -225,4 +235,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 134f78f2fe87 -->
+<!-- translated from: bb2a23e96e69 -->

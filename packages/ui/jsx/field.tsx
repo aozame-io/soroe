@@ -114,7 +114,8 @@ export type ChoiceProps = Omit<
     type: 'radio' | 'checkbox';
     /** The label. */
     children: ReactNode;
-    checked: boolean;
+    /** Left out, the browser keeps it: read it from the form, and start it with `defaultChecked`. */
+    checked?: boolean | undefined;
     onChange?: ((checked: boolean) => void) | undefined;
   };
 
@@ -136,8 +137,8 @@ export function Choice({
     <label {...lookOf(s['option'], { size, accent, className, style })} lang={lang} title={title}>
       <input
         {...props}
+        {...(checked === undefined ? {} : { checked })}
         type={type}
-        checked={checked}
         onChange={(e: { target: EventTarget | null }) => onChange?.(checkedOf(e))}
       />
       <span>{children}</span>

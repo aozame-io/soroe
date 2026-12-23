@@ -152,6 +152,8 @@ export type DateRangePickerProps = MonthProps &
     /** The names of the two fields: `['From', 'To']`. */
     endLabels?: readonly [string, string];
     hints?: readonly [string, string];
+    /** The names of the two fields in a form that is sent: `['from', 'to']`. */
+    names?: readonly [string, string];
     value: DateRange;
     onChange: (value: DateRange) => void;
     'aria-describedby'?: string | undefined;
@@ -168,14 +170,16 @@ export function DateRangePicker(props: DateRangePickerProps) {
     onChange,
     endLabels = [words.from, words.to],
     hints,
+    names,
     'aria-describedby': hint,
     partLabels = NONE,
     ...month
   } = rest;
   const { start, end } = value;
   const isTurned = start !== undefined && end !== undefined && start > end;
-  const field = (key: 'start' | 'end', label: string): ReactNode => (
+  const field = (key: 'start' | 'end', label: string, name?: string): ReactNode => (
     <DateField
+      {...(name === undefined ? {} : { name })}
       {...{ required, disabled, partLabels, locale }}
       invalid={invalid || isTurned}
       min={month.min}
@@ -203,9 +207,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
         />
       )}
     >
-      {field('start', endLabels[0])}
+      {field('start', endLabels[0], names?.[0])}
       <span aria-hidden="true">–</span>
-      {field('end', endLabels[1])}
+      {field('end', endLabels[1], names?.[1])}
     </WithCalendar>
   );
 }

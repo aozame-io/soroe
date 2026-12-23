@@ -18,6 +18,10 @@ export const TOKENS = {
     '--soroe-accent-soft': '有効なものの背景、入力欄のフォーカスの輪',
     '--soroe-on-accent': 'アクセント色の上の文字とアイコン',
     '--soroe-accent-lightness': '自分のアクセント色を文字にするときの明るさ。部品だけが使う',
+    '--soroe-accent-mark':
+      'アクセント色だけで見せるもの（スイッチ・スライダー・進み具合）。薄い色を選んだアプリでは濃くなる',
+    '--soroe-on-accent-mark': 'その上の文字とアイコン',
+    '--soroe-accent-mark-lightness': '上の 2 つを作るときの明るさ。部品だけが使う',
     '--soroe-danger': '失敗・壊れている・入力の間違い',
     '--soroe-danger-soft': '失敗の文字の背景',
     '--soroe-on-danger': '失敗の色で塗ったボタンの上の文字',

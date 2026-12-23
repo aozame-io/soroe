@@ -16,6 +16,7 @@ import {
 } from '../listNav';
 import { lookOf, type LookProps } from '../look';
 import { createTyped } from '../typed';
+import { FormValue } from './formValue';
 import { optionId } from './optionId';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
@@ -125,7 +126,7 @@ export function RichSelect(props: RichSelectProps) {
           <Icon name={ChevronRightIcon} size="s" />
         </span>
       </button>
-      {name === undefined ? null : <input type="hidden" name={name} value={value ?? ''} />}
+      <FormValue name={name} value={value ?? ''} disabled={props.disabled} />
       <div {...MANUAL} ref={popup} className={s['popup']}>
         <Options
           id={listId}

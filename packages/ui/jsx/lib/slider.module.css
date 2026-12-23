@@ -34,7 +34,7 @@
 }
 
 .fill {
-  fill: var(--soroe-accent);
+  fill: var(--soroe-accent-mark);
 }
 
 .input {
@@ -68,7 +68,7 @@
   height: var(--soroe-control-s);
   padding: var(--soroe-space-xs);
   appearance: none;
-  background: var(--soroe-accent) content-box;
+  background: var(--soroe-accent-mark) content-box;
   border: 0;
   border-radius: var(--soroe-radius-full);
 }
@@ -78,7 +78,7 @@
   width: var(--soroe-control-s);
   height: var(--soroe-control-s);
   padding: var(--soroe-space-xs);
-  background: var(--soroe-accent) content-box;
+  background: var(--soroe-accent-mark) content-box;
   border: 0;
   border-radius: var(--soroe-radius-full);
 }

@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- 訳の表。分けても読みやすくならない
 /** Soroe UI の props の説明の簡体字中国語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
 export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What the color says. `neutral` says nothing: a count, a tag.':
@@ -281,4 +282,38 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'For its place on the page, such as the width.': '用于在页面中的位置，例如宽度。',
   "The app's own colors, corners and fonts: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`. The text on a color and the pale one behind text come with it. A provider inside keeps them.":
     "应用自己的颜色、圆角和字体：`{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`。颜色上的文字和文字背后的浅色会随之得出。内部的 provider 会继承它们。",
+  "A button in it, such as `{ label: 'Undo', onPress: undo }`. The toast then stays until it is closed.":
+    "其中的按钮，例如 `{ label: 'Undo', onPress: undo }`。有按钮时，会一直显示到被关闭。",
+  'At the end of the bar: a theme switch, a menu of the account.':
+    '顶部栏末尾的内容，例如主题切换或账户菜单。',
+  'Goes to another page of the app without loading it: `navigate={router.push}`. It gets the `href` of the links in it. Those to other sites, to a new tab or with `rel="external"` stay with the browser.':
+    '不重新加载就前往应用的另一个页面：`navigate={router.push}`。它会收到内部链接的 `href`。指向其他网站、在新标签页中打开或带有 `rel="external"` 的链接仍由浏览器处理。',
+  'How long it stays, in seconds.': '显示多久，单位为秒。',
+  'How wide the content gets: 400px for a sign-in, 720px for a form or a text, 1100px, or all there is.':
+    '内容的最大宽度：登录页 400px，表单或文章 720px，此外还有 1100px 和占满全部宽度。',
+  'In the middle of the window, for a page with one small thing on it.':
+    '放在窗口中央，用于只有一个小东西的页面。',
+  'Its name in a form that is sent, with the `id` of what is chosen.':
+    '发送表单时的名称，值是所选项的 `id`。',
+  'Keeps it on one line. For short values, which a narrow window would break, Japanese ones most of all.':
+    '保持在一行。用于在窄窗口中会被折断的短值，中文和日文尤其如此。',
+  'Left out, the browser keeps it: read it from the form, and start it with `defaultChecked`.':
+    '不写时由浏览器保存状态：从表单中读取，初始状态用 `defaultChecked` 设置。',
+  'Sends a form instead: the address it is posted to, which works without client JavaScript, or in React a server action.':
+    '改为发送表单：写提交的地址时，没有客户端 JavaScript 也能使用；在 React 中也可以是服务器操作。',
+  "The address of a page: `(page) => '/orders?page=' + page`, or `/orders?page={page}`, which a server component can give too. Links work before any client JavaScript, and in a new tab.":
+    "每一页的地址：`(page) => '/orders?page=' + page`，或服务器组件也能传递的 `/orders?page={page}`。链接在客户端 JavaScript 加载之前就能使用，也能在新标签页中打开。",
+  'The id of a `Dialog` or a `Drawer` to open, as in `Button`.':
+    '要打开的 `Dialog` 或 `Drawer` 的 id，与 `Button` 相同。',
+  'The id of a `Dialog` to open, as in `Button`.': '要打开的 `Dialog` 的 id，与 `Button` 相同。',
+  'The id of one to close.': '要关闭的那个的 id。',
+  'The name of the app, at the start of the bar on top.': '应用的名称，显示在顶部栏的开头。',
+  "The names of the two fields in a form that is sent: `['from', 'to']`.":
+    "发送表单时两个字段的名称：`['from', 'to']`。",
+  'The page itself.': '页面的内容。',
+  'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
+    '页面列表（`NavList`）：显示在侧边，在小屏幕上则收进由按钮打开的 `Drawer`。',
+  'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
+    '正在执行：显示转动的标记，再次按下不会有任何作用。与 `disabled` 不同，它会保留焦点。',
+  'What the form sends along, as hidden fields.': '随表单一起发送的内容，写成隐藏字段。',
 };

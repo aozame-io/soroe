@@ -27,40 +27,45 @@ export default function Notices() {
 
 ## 消えるお知らせ {#a-message-that-goes-away}
 
-`Toast` は、終わったことを伝えます。ページの上に浮かぶ `NoticeArea` の中に出します。
+トーストは、終わったことを伝えます。`UiProvider` の中で `Toasts` でアプリを囲むと、中のどこからでも `useToast` で出せます。
 
 ```tsx file=src/Archive.tsx live=160
-import { Button, NoticeArea, Stack, Toast } from '@soroe/ui/react';
-import { useState } from 'react';
+import { Button, Toasts, useToast } from '@soroe/ui/react';
+
+function ArchiveButton() {
+  const toast = useToast();
+  return (
+    <Button
+      onClick={() =>
+        toast('The order is archived.', {
+          tone: 'success',
+          action: { label: 'Undo', onPress: () => toast('The order is back.') },
+        })
+      }
+    >
+      Archive
+    </Button>
+  );
+}
 
 export default function Archive() {
-  const [archived, setArchived] = useState(false);
   return (
-    <>
-      <Stack row>
-        <Button onClick={() => setArchived(true)}>Archive</Button>
-      </Stack>
-      <NoticeArea>
-        {archived ? (
-          <Toast
-            actions={<Button onClick={() => setArchived(false)}>Undo</Button>}
-            onClose={() => setArchived(false)}
-          >
-            The order is archived.
-          </Toast>
-        ) : null}
-      </NoticeArea>
-    </>
+    <Toasts>
+      <ArchiveButton />
+    </Toasts>
   );
 }
 ```
 
-- `NoticeArea` はアプリに 1 つ置き、空の間もそのままにしておきます。読み上げソフトが読むのは、前から知っている場所に現れたものだけです
+- 読み上げソフトが読み上げます。フォーカスは動きません
 - ポインターかフォーカスが乗っている間は、時間が止まります
-- `actions` があるときと `tone="danger"` のときは、閉じるまで消えません。6 秒でボタンにたどり着ける人ばかりではないからです
+- `action` があるときと `tone="danger"` のときは、閉じるまで消えません。6 秒でボタンにたどり着ける人ばかりではないからです
 - あとで要ることは、ページにも書いてください
 
-<!-- props: Toast NoticeArea -->
+お知らせの一覧を自分で持ちたいときは、`NoticeArea` の中に 1 つずつ `Toast` を出します。`NoticeArea` はアプリに 1 つ置き、空の間もそのままにして
+おきます。読み上げソフトが読むのは、前から知っている場所に現れたものだけです。
+
+<!-- props: ToastOptions Toast NoticeArea -->
 
 ## 待っているとき {#waiting}
 
@@ -152,4 +157,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: b076f26f3ee2 -->
+<!-- translated from: aa942cbdd630 -->

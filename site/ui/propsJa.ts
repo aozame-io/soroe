@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- 訳の表。分けても読みやすくならない
 /** Soroe UI の props の説明の日本語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
 export const PROPS_JA: Readonly<Record<string, string>> = {
   'What the color says. `neutral` says nothing: a count, a tag.':
@@ -295,4 +296,39 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'For its place on the page, such as the width.': '幅など、ページの中での置き方のため。',
   "The app's own colors, corners and fonts: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`. The text on a color and the pale one behind text come with it. A provider inside keeps them.":
     "アプリの色、角丸、書体。例: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`。色の上の文字と、文字の後ろの薄い色も一緒に決まります。中に置いたプロバイダーにも引き継がれます。",
+  "A button in it, such as `{ label: 'Undo', onPress: undo }`. The toast then stays until it is closed.":
+    "中に置くボタン。例: `{ label: 'Undo', onPress: undo }`。ボタンがあると、閉じるまで消えません。",
+  'At the end of the bar: a theme switch, a menu of the account.':
+    'バーの終わりに置くもの。テーマの切り替えや、アカウントのメニューなど。',
+  'Goes to another page of the app without loading it: `navigate={router.push}`. It gets the `href` of the links in it. Those to other sites, to a new tab or with `rel="external"` stay with the browser.':
+    'アプリの別のページへ、読み込み直さずに移動します。例: `navigate={router.push}`。中のリンクの `href` を受け取ります。ほかのサイトや新しいタブへのリンクと、`rel="external"` の付いたリンクは、ブラウザーに任せます。',
+  'How long it stays, in seconds.': '出ている長さ（秒）。',
+  'How wide the content gets: 400px for a sign-in, 720px for a form or a text, 1100px, or all there is.':
+    '中身の幅の上限。ログインなら 400px、フォームや文章なら 720px、ほかに 1100px と、あるだけ全部。',
+  'In the middle of the window, for a page with one small thing on it.':
+    'ウィンドウの真ん中に置きます。小さいものが 1 つだけのページのため。',
+  'Its name in a form that is sent, with the `id` of what is chosen.':
+    'フォームで送るときの名前。選んだものの `id` が送られます。',
+  'Keeps it on one line. For short values, which a narrow window would break, Japanese ones most of all.':
+    '1 行のままにします。狭い画面で折り返されると困る短い値のため。日本語では特に役立ちます。',
+  'Left out, the browser keeps it: read it from the form, and start it with `defaultChecked`.':
+    '書かなければ、ブラウザーが状態を持ちます。値はフォームから読み、はじめの状態は `defaultChecked` で渡します。',
+  'Sends a form instead: the address it is posted to, which works without client JavaScript, or in React a server action.':
+    '代わりにフォームを送ります。送り先のアドレスを書くと、クライアントの JavaScript が無くても動きます。React ではサーバーアクションも渡せます。',
+  "The address of a page: `(page) => '/orders?page=' + page`, or `/orders?page={page}`, which a server component can give too. Links work before any client JavaScript, and in a new tab.":
+    "ページごとのアドレス。`(page) => '/orders?page=' + page` か、サーバーコンポーネントからも渡せる `/orders?page={page}`。リンクは、クライアントの JavaScript より先に使えて、新しいタブでも開けます。",
+  'The id of a `Dialog` or a `Drawer` to open, as in `Button`.':
+    '開く `Dialog` か `Drawer` の id。`Button` と同じです。',
+  'The id of a `Dialog` to open, as in `Button`.': '開く `Dialog` の id。`Button` と同じです。',
+  'The id of one to close.': '閉じるものの id。',
+  'The name of the app, at the start of the bar on top.':
+    'アプリの名前。上のバーの始まりに出ます。',
+  "The names of the two fields in a form that is sent: `['from', 'to']`.":
+    "フォームで送るときの、2 つの欄の名前。例: `['from', 'to']`。",
+  'The page itself.': 'ページの中身。',
+  'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
+    'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
+  'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
+    '押したことの途中です。印が回り、もう一度押しても何も起きません。`disabled` と違って、フォーカスはなくなりません。',
+  'What the form sends along, as hidden fields.': 'フォームで一緒に送るもの。隠しの欄で書きます。',
 };

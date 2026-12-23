@@ -6,6 +6,7 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 import { checkedOf, cx } from '../src/dom';
 import { holdMenu } from '../src/keys';
 import { ariaBool } from './aria';
+import { command } from './command';
 import { Icon, type IconLike } from './icon';
 import { Kbd } from './kbd';
 
@@ -26,7 +27,9 @@ export function MenuAnchor({ className, ...props }: ComponentProps<'div'>) {
 
 export type MenuItemProps = {
   title: string;
-  onClick: () => void;
+  onClick?: () => void;
+  /** The id of a `Dialog` to open, as in `Button`. */
+  opens?: string | undefined;
   /** Makes it a toggle, with a check mark while it is on. */
   checked?: boolean | undefined;
   icon?: IconLike | undefined;
@@ -35,14 +38,15 @@ export type MenuItemProps = {
 };
 
 /** One action of a menu. */
-export function MenuItem({ title, onClick, checked, icon, keys }: MenuItemProps) {
+export function MenuItem({ title, onClick, opens, checked, icon, keys }: MenuItemProps) {
   return (
     <button
       className={s['menu-item']}
       type="button"
+      {...command(opens)}
       role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
       aria-checked={checked === undefined ? undefined : ariaBool(checked)}
-      onClick={onClick}
+      {...(onClick === undefined ? {} : { onClick })}
     >
       {icon === undefined ? (
         <span className={s['menu-check']}>
@@ -92,13 +96,17 @@ export function MenuField({ label, children }: { label: string; children: ReactN
   );
 }
 
-/** `<details>` as a menu: its `<summary>` opens it; Escape, a click elsewhere and Tab close it. */
-export function MenuDetails({ children }: { children: ReactNode }) {
+/**
+ * `<details>` as a menu: its `<summary>` opens it; Escape, a click elsewhere and Tab close it. With
+ * `floats` the list lies over the page, so that a box that scrolls, such as a table, does not cut it off.
+ */
+export function MenuDetails({ floats, children }: MenuDetailsProps) {
   const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => (ref.current === null ? undefined : holdMenu(ref.current)), []);
+  useEffect(() => (ref.current === null ? undefined : holdMenu(ref.current, floats)), [floats]);
   return (
     <details ref={ref} className={s['menu']}>
       {children}
     </details>
   );
 }
+type MenuDetailsProps = { floats?: 'start' | 'end'; children: ReactNode };

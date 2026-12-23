@@ -39,6 +39,8 @@ npm view @soroe/soroe dist-tags
 - 背景ツールの灰色の名前が「明るい灰色」「濃い灰色」になり、[ダークモード](./addons/bundled/dark-mode.md)と見分けやすくなりました
 - [Soroe UI の見た目を自分のものにする](./ui/theming.md#your-own-colors)。色・角の丸み・大きさ・書体を `UiProvider` の `tokens` で渡し、
   [部品 1 つだけ](./ui/theming.md#change-one-component)なら `size` と `accent` で変えます
+- Soroe UI に、[アプリの枠](./ui/components/layout.md#the-page-around-an-app)、[どこからでも出せるトースト](./ui/components/feedback.md#a-message-that-goes-away)、
+  [ルーターで移動するリンク](./ui/components/navigation.md)、待っている間のボタン（`busy`）が増えました。フォームの部品には、どれにも `name` を付けられます
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -170,4 +172,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 806f532c6550 -->
+<!-- translated from: d9dccb1eb356 -->

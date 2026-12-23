@@ -22,8 +22,11 @@ export type PaginationProps = LookProps & {
   page: number;
   /** How many there are. */
   count: number;
-  /** The address of a page. Links work before any client JavaScript, and in a new tab. */
-  href: (page: number) => string;
+  /**
+   * The address of a page: `(page) => '/orders?page=' + page`, or `/orders?page={page}`, which a server
+   * component can give too. Links work before any client JavaScript, and in a new tab.
+   */
+  href: string | ((page: number) => string);
   /** To change the page without loading: it takes the place of following the link. */
   onChange?: (page: number) => void;
 };
@@ -36,7 +39,7 @@ export function Pagination(props: PaginationProps) {
   const { size, accent, className, style } = props;
   const digits = digitsIn(useLocale(props.locale));
   const to = (n: number) => ({
-    href: href(n),
+    href: typeof href === 'string' ? href.replaceAll('{page}', String(n)) : href(n),
     onClick: (e: ClickEvent) => {
       if (onChange === undefined || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();

@@ -40,7 +40,8 @@ createRoot(document.querySelector('#root')!).render(
 
 <!-- props: UiProvider -->
 
-ページの文字と背景は、部品が決めません。自分の CSS に書いてください。
+ページそのものには [`AppLayout`](./components/layout.md#the-page-around-an-app) があります。上のバーと横のメニューが付いていて、文字と背景も決めてくれます。使わないときは、
+自分の CSS に書いてください。
 
 ```css file=src/app.css
 body {
@@ -81,18 +82,36 @@ React の部品には `'use client'` が付いているので、サーバーコ�
 コンポーネントからクライアントコンポーネントに渡せません。`onClick` も、`FormField` と `Tooltip` が子として受け取る関数も同じです。こうした
 ものは、`'use client'` で始まる自分のファイルに置いてください。
 
-`UiProvider` は、ルートレイアウトの `app/layout.tsx` に置きます。
+そこで、`UiProvider` も自分のファイル `app/providers.tsx` に置きます。`navigate` を渡すと、部品の中のリンクが、読み込み直さずにページを
+移動します。
 
 ```tsx nocheck
-import { UiProvider } from '@soroe/ui/react';
+'use client';
 
+import { Toasts, UiProvider } from '@soroe/ui/react';
+import { useRouter } from 'next/navigation';
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  return (
+    <UiProvider navigate={router.push}>
+      <Toasts>{children}</Toasts>
+    </UiProvider>
+  );
+}
+```
+
+これを、ルートレイアウトの `app/layout.tsx` に置きます。
+
+```tsx nocheck
 import './app.css';
+import { Providers } from './providers';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <UiProvider>{children}</UiProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
@@ -196,4 +215,4 @@ React や Preact をサーバーだけで描き、ブラウザー向けのバン
 `Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルが入っていません。Hono なら `UiProvider` があるか、
 ほかなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
 
-<!-- translated from: 9bddf4345e78 -->
+<!-- translated from: 5bcff218e1f0 -->

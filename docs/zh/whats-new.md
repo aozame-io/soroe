@@ -32,6 +32,7 @@ npm view @soroe/soroe dist-tags
 - 背景工具中的灰色改名为“浅灰色”和“深灰色”，不再容易与[深色模式](./addons/bundled/dark-mode.md)混淆
 - [自定义 Soroe UI 的外观](./ui/theming.md#your-own-colors)：用 `UiProvider` 的 `tokens` 设置颜色、圆角、大小和字体，
   用 `size` 和 `accent` 修改[单个组件](./ui/theming.md#change-one-component)
+- Soroe UI 新增了[应用的框架](./ui/components/layout.md#the-page-around-an-app)、[可从任何地方调用的轻提示](./ui/components/feedback.md#a-message-that-goes-away)、[通过路由切换页面的链接](./ui/components/navigation.md)和等待中的按钮（`busy`），所有表单控件都可以设置 `name`
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -152,4 +153,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 806f532c6550 -->
+<!-- translated from: d9dccb1eb356 -->

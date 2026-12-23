@@ -14,6 +14,7 @@ import {
   Switch,
   TextField,
 } from '../../jsx/index';
+import { createAppGallery } from './appGallery';
 import { createBar } from './bar';
 import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
@@ -26,6 +27,7 @@ const field = (event: unknown) => (event as { currentTarget: HTMLInputElement })
 type UseState = <T>(first: T) => [T, (next: T) => void];
 
 export function createPage(useState: UseState) {
+  const AppGallery = createAppGallery(useState);
   const Bar = createBar(useState);
   const Gallery = createGallery(useState);
   const DataGallery = createDataGallery(useState);
@@ -80,6 +82,7 @@ export function createPage(useState: UseState) {
         <DataGallery />
         <ProviderGallery />
         <IconGallery />
+        <AppGallery />
       </main>
     );
   };

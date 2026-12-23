@@ -40,6 +40,8 @@ Not on npm yet:
   [dark mode](./addons/bundled/dark-mode.md)
 - [Your own look for Soroe UI](./ui/theming.md#your-own-colors): colors, corners, sizes and fonts as `tokens` of `UiProvider`,
   and a `size` and an `accent` for [one component](./ui/theming.md#change-one-component)
+- Soroe UI has [the page around an app](./ui/components/layout.md#the-page-around-an-app), [toasts from anywhere](./ui/components/feedback.md#a-message-that-goes-away),
+  links that [go through your router](./ui/components/navigation.md), a `busy` button, and a `name` for every control in a form
 
 ## 0.1.0-alpha.4
 
