@@ -276,7 +276,7 @@ export async function renderDocs(options: DocsOptions): Promise<() => void> {
     .filter((s) => !s.prepared.usesMount && !docsDisabled(s.prepared.parameters));
 
   sections.forEach((s, i) => {
-    if (i === 0) page.append(h('h2', { 'data-slug': 'Primary', ...uiLang() }, t('Primary')));
+    // As Storybook's DocsPage: no heading over the first story, only over the others
     if (i === 1) page.append(h('h2', { 'data-slug': 'Stories', ...uiLang() }, t('Stories')));
     page.append(s.el);
     if (i === 0) page.append(storyControls({ ...o, mod: s.mod }, s.prepared));

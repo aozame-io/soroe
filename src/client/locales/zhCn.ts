@@ -275,7 +275,6 @@ export const zhCn: Messages = {
   Play: 'Play',
   'Previous component or page': '上一个组件或页面',
   'Previous story': '上一个故事',
-  Primary: '主要',
   'Print styles': '打印样式',
   'Prompt copied': '提示词已复制',
   Protanopia: '红色盲',

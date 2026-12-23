@@ -126,6 +126,9 @@ describe('table of contents', () => {
       'Primary',
       'Small',
     ]);
-    expect(container.querySelector('.soroe-docs h2')?.id).toBe('primary');
+    // Storybook と同じく、最初のストーリーの上に見出しは無い。ほかのストーリーの上にだけ出る
+    expect([...container.querySelectorAll('.soroe-docs h2')].map((h2) => h2.id)).toEqual([
+      'stories',
+    ]);
   });
 });
