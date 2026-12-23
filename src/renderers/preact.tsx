@@ -49,21 +49,22 @@ function StoryRoot({ storyFn }: { storyFn: () => RenderResult }): ComponentChild
   throw new TypeError(`preact renderer: story returned an unrenderable value (${typeof node})`);
 }
 
-type BoundaryProps = { children?: ComponentChildren; onError: (e: Error) => void };
+type BoundaryProps = { children?: ComponentChildren; onError: (e: unknown) => void };
 
-class ErrorBoundary extends Component<BoundaryProps, { error: Error | null }> {
-  override state: { error: Error | null } = { error: null };
+/** Whether something was thrown is kept apart from what: a story may throw `null` or nothing. */
+class ErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
+  override state = { failed: false };
 
-  static override getDerivedStateFromError(error: Error): { error: Error } {
-    return { error };
+  static override getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
   }
 
-  override componentDidCatch(error: Error): void {
+  override componentDidCatch(error: unknown): void {
     this.props.onError(error);
   }
 
   override render(): ComponentChildren {
-    return this.state.error === null ? this.props.children : null;
+    return this.state.failed ? null : this.props.children;
   }
 }
 

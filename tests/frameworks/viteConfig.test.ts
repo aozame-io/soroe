@@ -227,6 +227,20 @@ describe('plugins', () => {
     expect(names).toEqual(['soroe:react-router', 'mine', 'nested', 'later', 'vite:react-babel']);
   });
 
+  test('plugins that only write a library’s type declarations are left out', async () => {
+    // Their buildStart type-checks the whole project, and what they make is written with Vite's bundle
+    const { vite } = await openVite({
+      'vite.config.ts': named(
+        'vite:dts',
+        'unplugin-dts',
+        'vite-plugin-dts',
+        'mine',
+        'vite:dts-not',
+      ),
+    });
+    expect(vite.plugins.map((p) => p['name'])).toEqual(['mine', 'vite:dts-not']);
+  });
+
   test('what a plugin adds to the config counts', async () => {
     const { define } = await readProject({
       'vite.config.ts':

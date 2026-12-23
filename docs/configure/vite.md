@@ -78,6 +78,8 @@ There Vite does all the work, so every plugin applies.
 - **Plugins of frameworks** (React Router, TanStack Start, Remix, Astro) are left out, because they build the whole app
   with its server. React Router, TanStack, SvelteKit, Next.js, Nuxt and Astro have
   [support of their own](../get-started/frameworks/index.md); Remix does not.
+- **Plugins that write a library's type declarations** (`vite-plugin-dts`, `unplugin-dts`) are left out. Their files are
+  written with Vite's bundle, which Soroe never makes, and they would type-check the whole project on every build.
 - **`bun test`** does not read the Vite config; Vitest and `soroe test` do.
 - `css.modules` other than `localsConvention`, `?init` of WebAssembly, and
   [module mocks](../writing-stories/mocking-data-and-modules/mocking-modules.md) named through an alias that only Vite knows.

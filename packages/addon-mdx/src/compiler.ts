@@ -16,7 +16,7 @@ type Run = (...args: unknown[]) => unknown;
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const FILE_URL = /(?<q>["'])(?<url>file:\/\/[^"']+)\k<q>/gu;
+const FILE_URL = /(?<q>["'])(?<url>file:\/\/(?:(?!\k<q>)[^\n])+)\k<q>/gu;
 /** `import` / `export … from` statements at the start of a line. */
 const MODULE_SPEC = /^(?<head>(?:import|export)\b[^'";]*?)(?<q>["'])(?<spec>[^"'\n]+)\k<q>/gmu;
 const CONTENT_FN = '\nfunction _createMdxContent(';
@@ -61,9 +61,8 @@ function mdxJs(compile: Run, options: CompileOptions): MdxCompiler {
       baseUrl: pathToFileURL(file).href,
     });
     // baseUrl turns relative imports into file URLs; Bun's bundler wants plain paths.
-    return String(out).replaceAll(
-      FILE_URL,
-      (_m, q: string, url: string) => `${q}${fileURLToPath(url)}${q}`,
+    return String(out).replaceAll(FILE_URL, (_m, _q: string, url: string) =>
+      JSON.stringify(fileURLToPath(url)),
     );
   };
 }

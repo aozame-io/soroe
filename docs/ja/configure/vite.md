@@ -77,6 +77,8 @@ export default defineConfig({ viteConfigPath: false });
 - **`node_modules` のパッケージ**はプラグインに渡しません。ただし、エイリアスと、プラグインが生成するモジュールは使えます。
 - **フレームワークのプラグイン**（React Router、TanStack Start、Remix、Astro）は除外します。サーバーを含むアプリ全体をビルドするプラグインだからです。
   React Router、TanStack、SvelteKit、Next.js、Nuxt、Astro には[専用の対応](../get-started/frameworks/index.md)があります。Remix にはありません。
+- **ライブラリの型定義を書き出すプラグイン**（`vite-plugin-dts`、`unplugin-dts`）は除外します。型定義は Vite のバンドルと一緒に書き出されますが、
+  Soroe はそのバンドルを作りません。動かすと、ビルドのたびにプロジェクト全体の型を検査することになります。
 - **`bun test`** は Vite の設定を読みません。Vitest と `soroe test` は読みます。
 - `css.modules` の `localsConvention` 以外の設定、WebAssembly の `?init`、Vite だけが知っているエイリアスで指定した
   [モジュールのモック](../writing-stories/mocking-data-and-modules/mocking-modules.md)。
@@ -84,4 +86,4 @@ export default defineConfig({ viteConfigPath: false });
 Vite の設定を変えたら、開発サーバーを起動し直してください。`import.meta.glob()` に一致するファイルを新しく足したときは、その glob を
 書いたファイルを保存すると表示されます。
 
-<!-- translated from: d86c691c6851 -->
+<!-- translated from: 9532ac5c6770 -->

@@ -20,6 +20,18 @@ import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './stories
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
 const JSX_SOURCE = ownDir('#internal/client/mdx/jsx-runtime');
+/**
+ * The name the compiler is given for it. Not the folder itself: a compiler writes the name into
+ * the code as it is, and a space or a quote in the path of the project would break the import.
+ */
+const JSX_NAME = 'soroe-mdx-jsx';
+const JSX_IMPORT = new RegExp(`(?<q>["'])${JSX_NAME}/(?<file>jsx-(?:dev-)?runtime)\\k<q>`, 'gu');
+
+/** Points the imports of `JSX_NAME` in compiled MDX at the folder. */
+export const ownJsx = (js: string): string =>
+  js.replaceAll(JSX_IMPORT, (_m, _q: string, file: string) =>
+    JSON.stringify(`${JSX_SOURCE}/${file}`),
+  );
 const NAMESPACE_IMPORT =
   /import\s+\*\s+as\s+(?<name>[\w$]+)\s+from\s+(?<q>['"])(?<spec>[^'"]+)\k<q>/gu;
 const META = /<Meta\b(?<attrs>[^>]*?)\/?>/u;
@@ -258,8 +270,8 @@ async function compilePage(file: string, config: MdxConfig, seen: Set<string>): 
       const compiler = compilers.get(addon) ?? createCompiler(addon);
       compilers.set(addon, compiler);
       const compile = await compiler;
-      const js = await compile(source, { file, jsxImportSource: JSX_SOURCE });
-      return { contents: await resolveBareImports(js, dirname(file)), loader: 'js' };
+      const js = await compile(source, { file, jsxImportSource: JSX_NAME });
+      return { contents: await resolveBareImports(ownJsx(js), dirname(file)), loader: 'js' };
     },
   );
   const { code, pages } = importedPages(contents, (page) => targetOf(page, config));

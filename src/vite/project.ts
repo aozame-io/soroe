@@ -30,6 +30,12 @@ const LEFT_OUT =
 /** Plugins whose settings count, but whose work Bun or Soroe does itself. */
 const OWN_WORK =
   /^(?:vite:(?:react(?!-babel)|vue$|preact|prefresh)|prefresh|vite:legacy|vite-tsconfig-paths$)/u;
+/**
+ * Plugins that only write a library's type declarations (vite-plugin-dts, unplugin-dts). What they
+ * make is written with Vite's bundle, which never happens here, yet they type-check the whole
+ * project on the way: seconds for nothing.
+ */
+const DECLARATIONS = /^(?:vite:dts|unplugin-dts|vite-plugin-dts)$/u;
 /** Plugins that finish their work while Vite writes its bundle, which never happens here. */
 const NEEDS_BUNDLE: [prefix: string, advice: string][] = [
   ['unocss:', 'use @unocss/postcss in a PostCSS config'],
@@ -219,7 +225,8 @@ async function read(config: ResolvedConfig, mode: Mode): Promise<ViteProject | u
   // Vite's own plugins are in the resolved list too: only the project's are run here
   const own = new Set(plugins);
   const hooks = (Array.isArray(resolved['plugins']) ? resolved['plugins'] : []).filter(
-    (p): p is Plugin => isRecord(p) && own.has(p) && !OWN_WORK.test(nameOf(p)),
+    (p): p is Plugin =>
+      isRecord(p) && own.has(p) && !OWN_WORK.test(nameOf(p)) && !DECLARATIONS.test(nameOf(p)),
   );
   for (const [prefix, advice] of NEEDS_BUNDLE)
     if (hooks.some((p) => nameOf(p).startsWith(prefix)))

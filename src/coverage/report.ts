@@ -39,6 +39,12 @@ const DEFAULT_EXCLUDE = [
 ];
 
 /**
+ * A module that a bundler plugin made up (`namespace:path`, such as the templates and styles the
+ * Angular plugin turns into modules). It is no file on disk. A Windows drive (`C:`) is one letter.
+ */
+const VIRTUAL = /^[a-z][\w.+-]+:/iu;
+
+/**
  * Turns a source of a chunk's map into a path to report, if it counts. Bun writes the sources
  * relative to the working directory of the build (this process), not to the project.
  */
@@ -49,6 +55,7 @@ export function coverageFilter(
   const include = (filter.include ?? ['**']).map((g) => new Bun.Glob(g));
   const exclude = (filter.exclude ?? DEFAULT_EXCLUDE).map((g) => new Bun.Glob(g));
   return (source) => {
+    if (VIRTUAL.test(source)) return undefined;
     const path = resolve(source);
     const rel = relative(root, path);
     if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return undefined;

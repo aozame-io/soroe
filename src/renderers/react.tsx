@@ -44,21 +44,22 @@ function StoryRoot({ storyFn }: { storyFn: () => RenderResult }): ReactNode {
   throw new TypeError(`react renderer: story returned an unrenderable value (${typeof node})`);
 }
 
-type BoundaryProps = { children?: ReactNode; onError: (e: Error) => void };
+type BoundaryProps = { children?: ReactNode; onError: (e: unknown) => void };
 
-class ErrorBoundary extends Component<BoundaryProps, { error: Error | null }> {
-  override state: { error: Error | null } = { error: null };
+/** Whether something was thrown is kept apart from what: a story may throw `null` or nothing. */
+class ErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
+  override state = { failed: false };
 
-  static getDerivedStateFromError(error: Error): { error: Error } {
-    return { error };
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
   }
 
-  override componentDidCatch(error: Error): void {
+  override componentDidCatch(error: unknown): void {
     this.props.onError(error);
   }
 
   override render(): ReactNode {
-    return this.state.error === null ? this.props.children : null;
+    return this.state.failed ? null : this.props.children;
   }
 }
 

@@ -104,6 +104,9 @@ test('the filter keeps project files that are not stories, tests or dependencies
   expect(pathOf('node_modules/x/index.js')).toBeUndefined();
   expect(pathOf('../outside.ts')).toBeUndefined();
   expect(pathOf('.')).toBeUndefined();
+  // a module a bundler plugin made up (Angular's templates and styles) is no file of the project
+  expect(pathOf(`soroe-angular:template:${process.cwd()}/src/a.component.html`)).toBeUndefined();
+  expect(pathOf('soroe-angular:style:src/a.component.css')).toBeUndefined();
   const only = coverageFilter(process.cwd(), { include: ['lib/**'], exclude: [] });
   expect(only('lib/x.ts')).toBeDefined();
   expect(only('src/x.ts')).toBeUndefined();

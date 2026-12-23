@@ -48,11 +48,12 @@ const child = spawn(found.path, [cli, ...process.argv.slice(2)], {
   windowsHide: false,
 });
 
-// Ctrl-C は端末がプロセスグループごと送るので bun にも届く。こちらは bun の終わりを待つだけにする。
-// kill などで「このプロセスにだけ」届いたものは bun に渡す
+// kill やプロセスを束ねる道具（concurrently、テストランナーが起こすサーバーなど）からのシグナルは「このプロセスにだけ」
+// 届くので、bun に渡す。渡さないと、こちらは bun を待ち続け、サーバーがポートを握ったまま残る。
+// 端末の Ctrl-C はプロセスグループごと届くので bun には 2 回届くが、本体（src/cli.ts）は 2 回目でも同じように終わる
 for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
   process.on(signal, () => {
-    if (signal !== 'SIGINT') child.kill(signal);
+    child.kill(signal);
   });
 }
 
