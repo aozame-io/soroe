@@ -5,7 +5,8 @@
  */
 import { languageOf } from '../stories/language';
 import ja from './ja.md' with { type: 'text' };
-import { NAMES, TITLES } from './labels';
+import { NAMES } from './labels';
+import { TITLES } from './titles';
 import { PROPS_JA } from './propsJa';
 import { PROPS_ZH } from './propsZh';
 import zh from './zh.md' with { type: 'text' };

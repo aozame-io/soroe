@@ -18,7 +18,7 @@ import { directionOf } from './dates';
 import { linkOf, pageOf, type LinkClick } from './follow';
 import { providerStyles } from './providerStyles';
 import { tokenStyle, type Tokens } from './tokens';
-import { wordsFor, type WordsByLanguage } from './words';
+import { wordsFor, type WordsByLanguage } from './wordsFor';
 
 import s from './provider.module.css';
 

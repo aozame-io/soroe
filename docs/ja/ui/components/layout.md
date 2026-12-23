@@ -34,6 +34,47 @@ export default function Shop() {
 - 中身は `<main>` に入ります。Tab キーを最初に押すと、そこへ飛ぶリンクが出ます
 - `width="s"` と `center` で、ログインのフォームのような小さいもの 1 つを真ん中に置けます。`title`、`actions`、`nav` を書かなければ、バーは出ません
 
+### 終わりの側のサイドパネル {#a-side-panel-at-the-end}
+
+`aside` に渡したものは中身の横、窓の終わりの側（左から右へ書く言語では右）に並びます。選んだ行の詳細、設定、ページの見出しの一覧、チャットなどに
+使います。`asideLabel` はパネルの名前で、パネルのボタンと読み上げソフトが使います。
+
+```tsx file=src/Orders.tsx live
+import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '#orders', current: true },
+  { title: 'Products', href: '#products' },
+];
+
+export default function Orders() {
+  return (
+    <AppLayout
+      title="Coffee shop"
+      nav={<NavList label="Pages" items={PAGES} />}
+      aside={
+        <Stack>
+          <Heading level={2}>Order 1042</Heading>
+          <p>Two bags of the house blend.</p>
+          <Button>Print the label</Button>
+        </Stack>
+      }
+      asideLabel="Details"
+      asideResizable
+    >
+      <Heading level={1}>Orders</Heading>
+    </AppLayout>
+  );
+}
+```
+
+- バーの終わりのボタンで、パネルを閉じたり開いたりできます。閉じているあいだは、空いた場所を中身が使います
+- `asideResizable` を付けると、パネルの端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します
+- 狭い画面では、パネルは同じボタンで開く `Drawer` に入ります
+- 行を押したときなど、アプリの側から開くには、`asideOpen` を自分で持ち、`onAsideOpenChange` で変えます。狭い画面では同じ値で `Drawer` が開きます。幅も `asideWidth` と `onAsideWidthChange` で同じように持てるので、次に開いたときのために保存できます
+- `navCollapsible` を付けると、メニューのボタンが広い画面にも出ます。押すと横のメニューが隠れ、もう一度押すと戻ります
+- 広い画面での開け閉めにはブラウザーで動く JavaScript が要ります。hono でサーバーだけで描くときは、`asideOpen` をサーバーで決めます。たとえば URL から決められます
+
 <!-- props: AppLayout -->
 
 ## 横と縦に並べる {#beside-and-below}
@@ -191,4 +232,4 @@ export default function Cover() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: a3e3c4b1188f -->
+<!-- translated from: 3c30b39ac3f8 -->

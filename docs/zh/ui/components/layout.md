@@ -33,6 +33,47 @@ export default function Shop() {
 - 你的内容位于 `<main>` 中。第一次按 Tab 键时，会出现跳到那里的链接
 - `width="s"` 和 `center` 可以把一个小东西放在中间，例如登录表单。不写 `title`、`actions` 和 `nav` 时，不会出现顶部栏
 
+### 末端一侧的侧边栏 {#a-side-panel-at-the-end}
+
+`aside` 会放在内容旁边、窗口的末端一侧（从左到右书写的语言中是右侧）：所选行的详情、设置、页面的标题列表、聊天等。`asideLabel` 是它的名称，
+供它的按钮和屏幕阅读器使用。
+
+```tsx file=src/Orders.tsx live
+import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '#orders', current: true },
+  { title: 'Products', href: '#products' },
+];
+
+export default function Orders() {
+  return (
+    <AppLayout
+      title="Coffee shop"
+      nav={<NavList label="Pages" items={PAGES} />}
+      aside={
+        <Stack>
+          <Heading level={2}>Order 1042</Heading>
+          <p>Two bags of the house blend.</p>
+          <Button>Print the label</Button>
+        </Stack>
+      }
+      asideLabel="Details"
+      asideResizable
+    >
+      <Heading level={1}>Orders</Heading>
+    </AppLayout>
+  );
+}
+```
+
+- 顶部栏末端的按钮可以关闭和重新打开侧边栏。关闭期间，空出的位置归内容使用
+- 加上 `asideResizable` 后，可以拖动侧边栏的边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End
+- 在窄窗口中，侧边栏放进由同一个按钮打开的 `Drawer`
+- 要由应用来打开（例如点击某一行时），请自己保存 `asideOpen`，并在 `onAsideOpenChange` 中修改。在窄窗口中，同一个值会打开 `Drawer`。宽度也可以用 `asideWidth` 和 `onAsideWidthChange` 同样地保存，以便下次访问时使用
+- 加上 `navCollapsible` 后，菜单按钮在宽窗口中也会出现。按下它会隐藏页面列表，再按一次则恢复
+- 在宽窗口中关闭和打开需要浏览器里的 JavaScript。只用 hono 在服务器上渲染时，请在服务器上决定 `asideOpen`，例如根据网址决定
+
 <!-- props: AppLayout -->
 
 ## 横向和纵向排列 {#beside-and-below}
@@ -188,4 +229,4 @@ export default function Cover() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: a3e3c4b1188f -->
+<!-- translated from: 3c30b39ac3f8 -->

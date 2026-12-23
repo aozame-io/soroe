@@ -367,6 +367,21 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "フォームで送るときの、2 つの欄の名前。例: `['from', 'to']`。",
   'The page itself.': 'ページの中身。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
+    'メニューのボタンが広い画面にも出ます。押すとページの一覧が隠れ、もう一度押すと戻ります。',
+  'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
+    '中身の横、終わりの側に出すもの。選んだものの詳細、設定、ページの見出しの一覧、チャットなど。バーのボタンで閉じたり開いたりできます。小さい画面では `Drawer` に入ります。',
+  'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
+    '`aside` の名前。そのボタン、読み上げソフト、`Drawer` の題が使います。例: `Details`。',
+  'Whether `aside` is open, where the app keeps that: with `onAsideOpenChange`.':
+    '`aside` が開いているかどうか。アプリの側で持つときに、`onAsideOpenChange` と一緒に渡します。',
+  'Whether it is open at first, where the app does not keep that. Open unless this is `false`.':
+    'アプリの側で持たないときに、最初に開いているかどうか。`false` でなければ開いています。',
+  'The edge of `aside` can be dragged, and moved with the arrow keys: from 240px to 640px.':
+    '`aside` の端をドラッグするか矢印キーで動かして、幅を 240px から 640px のあいだで変えられます。',
+  'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
+    '`aside` の幅（px）。アプリの側で持つときに、`onAsideWidthChange` と一緒に渡します。',
+  'How wide it is at first: 320px.': '最初の幅。書かなければ 320px。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':

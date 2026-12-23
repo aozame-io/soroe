@@ -4,38 +4,6 @@
  */
 type Words = Readonly<Record<string, string>>;
 
-/** Parts of titles: groups and pages. */
-export const TITLES: Readonly<Record<string, Words>> = {
-  ja: {
-    Welcome: 'ようこそ',
-    Icons: 'アイコン',
-    'Design system': 'デザインシステム',
-    'All components': '部品の一覧',
-    Tokens: 'トークン',
-    Accessibility: 'アクセシビリティ',
-    Examples: '見本',
-    'Small app': '小さいアプリ',
-    'Manage a team': 'チームの管理',
-    'Change the look': '見た目を変える',
-    Components: '部品',
-    Charts: 'チャート',
-  },
-  zh: {
-    Welcome: '欢迎',
-    Icons: '图标',
-    'Design system': '设计系统',
-    'All components': '组件一览',
-    Tokens: '设计令牌',
-    Accessibility: '无障碍',
-    Examples: '示例',
-    'Small app': '小型应用',
-    'Manage a team': '团队管理',
-    'Change the look': '改变外观',
-    Components: '组件',
-    Charts: '图表',
-  },
-};
-
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
   ja: {
@@ -115,6 +83,10 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Menu: 'メニュー',
     Nested: '入れ子',
     Narrow: '狭い窓',
+    'Aside Narrow': '狭い窓のサイドパネル',
+    'Aside Resizable': '幅を変えられるサイドパネル',
+    'Nav Collapsible': 'しまえる行き先',
+    'With Aside': 'サイドパネル付き',
     'No Rows': '行が無いとき',
     Nothing: '見つからないとき',
     On: 'オン',
@@ -244,6 +216,10 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Menu: '菜单',
     Nested: '嵌套',
     Narrow: '窄窗口',
+    'Aside Narrow': '窄窗口中的侧边栏',
+    'Aside Resizable': '可调宽度的侧边栏',
+    'Nav Collapsible': '可收起的页面列表',
+    'With Aside': '带侧边栏',
     'No Rows': '没有行',
     Nothing: '没有找到',
     On: '开启',

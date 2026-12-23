@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useState } from '#jsx';
 
 import type { TokenStyle } from './tokens';
-import { en, type Words, type WordsByLanguage } from './words';
+import { en, type Words } from './words';
+import type { WordsByLanguage } from './wordsFor';
 
 /** `system` follows the setting of the device. */
 export type Theme = 'light' | 'dark' | 'system';

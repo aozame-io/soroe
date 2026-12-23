@@ -83,6 +83,10 @@ export type Words = {
   loading: string;
   loadMore: string;
   retry: string;
+  /** AppLayout: the part beside the content where the app gives it no name. */
+  sidePanel: string;
+  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+  resize: (label: string) => string;
 };
 
 export const en: Words = {
@@ -148,6 +152,8 @@ export const en: Words = {
   loading: 'Loading',
   loadMore: 'Load more',
   retry: 'Try again',
+  sidePanel: 'Side panel',
+  resize: (label) => `Resize ${label}`,
 };
 
 export const ja: Words = {
@@ -210,6 +216,8 @@ export const ja: Words = {
   loading: '読み込み中',
   loadMore: 'もっと見る',
   retry: 'やり直す',
+  sidePanel: 'サイドパネル',
+  resize: (label) => `${label}の幅を変える`,
 };
 
 export const zhHans: Words = {
@@ -272,25 +280,6 @@ export const zhHans: Words = {
   loading: '正在加载',
   loadMore: '加载更多',
   retry: '重试',
+  sidePanel: '侧边栏',
+  resize: (label) => `调整${label}的宽度`,
 };
-
-/** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
-export type WordsByLanguage = Partial<Record<string, Partial<Words>>>;
-
-const whole = new WeakMap<Partial<Words>, Words>();
-/** The words for a locale: `zh-CN` finds `zh-CN`, `zh-Hans` or `zh`, in this order. */
-export function wordsFor(locale: string | undefined, all: WordsByLanguage | undefined): Words {
-  if (locale === undefined || all === undefined) return en;
-  const { baseName, language, script } = new Intl.Locale(locale).maximize();
-  const { region = '' } = new Intl.Locale(baseName);
-  const own =
-    all[new Intl.Locale(locale).baseName] ??
-    all[`${language}-${region}`] ??
-    all[`${language}-${script ?? ''}`] ??
-    all[language];
-  if (own === undefined) return en;
-  // The same object as before, so that nothing is drawn again for it
-  const words = whole.get(own) ?? { ...en, ...own };
-  whole.set(own, words);
-  return words;
-}
