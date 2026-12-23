@@ -26,7 +26,7 @@ Yes. CSF 3, CSF 2 function stories and CSF Factories work, with the same ids and
 
 ## Which UI libraries are supported?
 
-React, Preact, Vue 3, Svelte 5, Lit, hono/jsx and plain HTML / Web Components, plus Next.js, Nuxt,
+React, Preact, Vue 3, Svelte 5, Lit, Angular, hono/jsx and plain HTML / Web Components, plus Next.js, Nuxt,
 SvelteKit and Astro projects ([Frameworks](./get-started/frameworks/index.md)). Others can be added with
 a [custom renderer](./api/renderer.md).
 

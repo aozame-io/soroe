@@ -212,6 +212,12 @@ export type GlobalType = {
 };
 
 /** Entry of the generated story index (`index.json`). */
+/**
+ * Which decorator of which mounted story a renderer's `decorated` is called for: `slot` is the same
+ * object at every render of that decorator, and the context says where the story is drawn.
+ */
+export type DecoratorPlace = { slot: object; context: StoryContext };
+
 export type IndexEntry = {
   id: string;
   title: string;
@@ -265,11 +271,20 @@ export type RendererModule = {
    * What a decorator returned, before it reaches the next decorator or the renderer. `story` renders
    * the inner story. Vue uses it to hand `<story />` to a decorator's template, as Storybook does.
    */
-  decorated?: ((result: RenderResult, story: () => RenderResult) => RenderResult) | undefined;
+  decorated?:
+    | ((result: RenderResult, story: () => RenderResult, place?: DecoratorPlace) => RenderResult)
+    | undefined;
+  /** The story's own render result, before any decorator. Angular fills in its template here. */
+  rendered?: ((result: RenderResult, context: StoryContext) => RenderResult) | undefined;
   /** React itself applies Bun's Fast Refresh updates (others get them from the preview). */
   fastRefresh?: boolean | undefined;
   /** After a hot update, mount anew: the renderer would leave an edited child component as it was. */
   remountOnUpdate?: boolean | undefined;
+  /**
+   * After a hot update, load the page anew. Angular keeps what it compiled by class, and a class
+   * that was loaded again is another class to it: modules made before would still hold the old one.
+   */
+  reloadOnUpdate?: boolean | undefined;
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** `defaultRender` makes JSX elements, so its args may hold `children` and a `key` (addons use it). */

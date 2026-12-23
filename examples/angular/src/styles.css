@@ -1,0 +1,8 @@
+/* The application's global styles (angular.json → build → options → styles). The catalog loads them too. */
+:root {
+  --app-accent: #c2185b;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+}

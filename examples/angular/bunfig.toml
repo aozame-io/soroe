@@ -1,0 +1,5 @@
+# Angular の部品を JIT で動かせる形にするプラグイン（input() などのシグナル API・templateUrl・styleUrl）。
+# dev サーバー（Bun）も `soroe build` もここを読む。
+# 利用者のプロジェクトでは "@soroe/soroe/plugins/angular" と書く。
+[serve.static]
+plugins = ["../../src/plugins/angular.ts"]

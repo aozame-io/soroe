@@ -48,7 +48,8 @@ export function piecesOf(parts: readonly Intl.DateTimeFormatPart[], hasEra = fal
     const part = numberOf(type);
     if (part !== undefined) return { part };
     if (type === 'dayPeriod' || (type === 'era' && hasEra)) return { part: type };
-    return { sign: value.replaceAll(/[\u200E\u200F]/gu, '') };
+    // The same sign wherever it is drawn: Node writes U+202F before AM, Chrome a plain space
+    return { sign: value.replaceAll(/[\u200E\u200F]/gu, '').replaceAll(/[\u202F\u00A0]/gu, ' ') };
   });
   const isNumberAt = (i: number): boolean => numberOf(parts[i]?.type ?? '') !== undefined;
   const first = pieces.findIndex((_piece, i) => isNumberAt(i));

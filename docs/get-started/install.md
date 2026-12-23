@@ -9,16 +9,16 @@ bunx soroe init
 
 `init` writes these files, and leaves any file that already exists alone:
 
-| File                              | Purpose                                                                                                          |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `soroe.config.ts`                 | Where stories live, which renderer to use, the catalog title ([reference](../api/main-config.md))                |
-| `.soroe/preview.ts`               | Settings shared by every story: parameters, decorators, global CSS ([reference](../api/preview.md))              |
-| `src/stories/Example.stories.tsx` | An example button with two stories, written for your renderer (`.ts` for Vue, Svelte, Lit, Astro and plain HTML) |
-| `src/stories/Button.vue`          | The component of the example, where components are files of their own (`Button.svelte`, `Button.astro`)          |
-| `bunfig.toml`                     | The plugin that compiles the component files. Only for Vue, Svelte and the frameworks below                      |
+| File                              | Purpose                                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `soroe.config.ts`                 | Where stories live, which renderer to use, the catalog title ([reference](../api/main-config.md))                         |
+| `.soroe/preview.ts`               | Settings shared by every story: parameters, decorators, global CSS ([reference](../api/preview.md))                       |
+| `src/stories/Example.stories.tsx` | An example button with two stories, written for your renderer (`.ts` for Vue, Svelte, Lit, Angular, Astro and plain HTML) |
+| `src/stories/Button.vue`          | The component of the example, where components are files of their own (`Button.svelte`, `Button.astro`)                   |
+| `bunfig.toml`                     | The plugin that compiles the component files. Only for Vue, Svelte, Angular and the frameworks below                      |
 
 The renderer is picked from your `package.json`: the first of React (`react` and `react-dom`),
-Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML when none is. Set
+Preact, Vue, Svelte, Lit, Angular and hono found in your dependencies, and plain HTML when none is. Set
 `renderer` in the config file to choose another one (see [Frameworks](./frameworks/index.md)).
 
 A Next.js, Nuxt, SvelteKit or Astro project (`next`, `nuxt`, `@sveltejs/kit` or `astro` in the dependencies)

@@ -174,7 +174,9 @@ export async function compileSfc(
       '_sfc_main.render = _sfc_render;',
     );
   }
-  parts.unshift(...styleImports(path, descriptor.styles));
+  const styles = styleImports(path, descriptor.styles);
+  parts.unshift(...styles.imports);
+  if (styles.modules !== undefined) parts.push(styles.modules);
   if (scoped) parts.push(`_sfc_main.__scopeId = ${JSON.stringify(`data-v-${id}`)};`);
   const docgen =
     descriptor.scriptSetup === null

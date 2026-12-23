@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState } from '#jsx';
 
 import type { TokenStyle } from './tokens';
-import { en, type Words } from './words';
+import { en, type Words, type WordsByLanguage } from './words';
 
 /** `system` follows the setting of the device. */
 export type Theme = 'light' | 'dark' | 'system';
@@ -26,9 +26,26 @@ export const NO_PROVIDER: Ui = {
 
 export const LocaleContext = /* @__PURE__ */ createContext<string | undefined>(undefined);
 export const WordsContext = /* @__PURE__ */ createContext<Words>(en);
+/** Only providers read it: the words of every language the app gave, for a provider inside. */
+export const AllWordsContext = /* @__PURE__ */ createContext<WordsByLanguage | undefined>(
+  undefined,
+);
 /** Only providers read it: a theme inside starts from the design system's own values again. */
 export const TokensContext = /* @__PURE__ */ createContext<TokenStyle | undefined>(undefined);
 export const UiContext = /* @__PURE__ */ createContext<Ui>(NO_PROVIDER);
+
+/**
+ * A locale as `Intl` takes it: `en_US` and `EN-us` are `en-US`. What is not a locale (`''`, a typo)
+ * is as if none was given, so that a wrong setting does not take the page down.
+ */
+export function localeTag(locale: string | undefined): string | undefined {
+  if (locale === undefined) return undefined;
+  try {
+    return Intl.getCanonicalLocales(locale.replaceAll('_', '-'))[0];
+  } catch {
+    return undefined;
+  }
+}
 
 /** The language and the theme of the app, and how to change them: for a switch in a header. */
 export const useUi = (): Ui => useContext(UiContext);
@@ -46,9 +63,9 @@ export const useGivenLocale = (): string | undefined => useContext(LocaleContext
 export function useLocale(own: string | undefined): string {
   const given = useGivenLocale();
   const [page, setPage] = useState<string | undefined>(undefined);
-  const known = own ?? given;
+  const known = localeTag(own) ?? given;
   useEffect(() => {
-    if (known === undefined) setPage(document.documentElement.lang || undefined);
+    if (known === undefined) setPage(localeTag(document.documentElement.lang));
   }, [known]);
   return known ?? page ?? 'en';
 }

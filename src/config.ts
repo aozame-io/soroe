@@ -7,6 +7,7 @@ import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type { AddonEntry, Features, TagsOptions, TestBuildOptions, UserConfig } from './define';
 import { detectRenderer } from './detectRenderer';
 import {
+  addonEntries,
   builderConfigPath,
   customElementsManifest,
   frameworkRenderer,
@@ -187,10 +188,7 @@ export async function loadConfig(
   const rendererPath = resolveRenderer(rendererName, abs);
   const addons = await resolveAddons(
     root,
-    [
-      ...(user.framework === undefined || fromFramework !== undefined ? [] : [user.framework]),
-      ...(user.addons ?? []),
-    ].filter(
+    addonEntries(user, fromFramework, rendererName, root).filter(
       (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
     ),
     user.features ?? {},

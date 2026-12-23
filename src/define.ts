@@ -8,7 +8,8 @@ import type { VisualSettings } from './visualSettings';
 /** One item of `addons` (Storybook's form). */
 export type AddonEntry = string | { name: string; options?: Record<string, unknown> | undefined };
 
-export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
+type ViewLibrary = 'react' | 'preact' | 'vue' | 'svelte' | 'lit' | 'angular';
+export type RendererName = ViewLibrary | 'vanilla' | 'hono';
 
 /**
  * One `stories` entry, as in Storybook's main.ts: a glob (relative to the root), or a folder with a

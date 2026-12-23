@@ -142,6 +142,26 @@ type Story = StoryObj<Args>;
 
 ${STORIES}`;
 
+/** A story with a template of its own: the args are what the template reads. */
+const ANGULAR = `import type { Meta, StoryObj } from '@soroe/soroe/angular';
+
+type Args = { label: string; primary: boolean };
+
+const meta: Meta<Args> = {
+  title: 'Example/Button',
+  tags: ['autodocs'],
+  render: (args) => ({
+    props: args,
+    template: \`<button [style.background]="primary ? '${DARK}' : '${LIGHT}'" [style.color]="primary ? '#fff' : '#1d2330'" style="${BOX}">{{ label }}</button>\`,
+  }),
+  args: { label: 'Button', primary: false },
+};
+export default meta;
+
+type Story = StoryObj<Args>;
+
+${STORIES}`;
+
 const DIR = 'src/stories';
 
 /** The files of the example, by their path in the project. */
@@ -173,6 +193,9 @@ export function exampleFiles(renderer: string): Record<string, string> {
         [`${DIR}/Button.astro`]: ASTRO,
         [`${DIR}/Example.stories.ts`]: componentStory('Button.astro'),
       };
+    }
+    case 'angular': {
+      return { [`${DIR}/Example.stories.ts`]: ANGULAR };
     }
     case 'lit': {
       return { [`${DIR}/Example.stories.ts`]: htmlStory(true) };

@@ -25,7 +25,7 @@ features:
     details: The dev server, bundler, TypeScript compiler and Markdown parser are Bun's own. Story files are indexed without running them.
     link: /get-started/install
   - title: Many renderers
-    details: React, Preact, Vue, Svelte, Lit, hono/jsx, plain HTML and Web Components, plus Next.js, Nuxt, SvelteKit and Astro projects.
+    details: React, Preact, Vue, Svelte, Lit, Angular, hono/jsx, plain HTML and Web Components, plus Next.js, Nuxt, SvelteKit and Astro projects.
     link: /get-started/frameworks/
   - title: Testing included
     details: Interaction, accessibility and visual tests in headless Chrome with one command, or through Vitest and bun test.
