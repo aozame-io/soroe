@@ -40,7 +40,7 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 
 | Storybook                                                                    | Soroe                                                           |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `soroe`                                                         |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `@soroe/soroe`                                                  |
 | `defineMeta`, `definePreview` in Svelte and SvelteKit projects               | `@soroe/soroe/svelte`                                           |
 | `storybook/test`                                                             | `@soroe/soroe/test`                                             |
 | `storybook/actions` (`action`, `actions`)                                    | `@soroe/soroe/actions`                                          |

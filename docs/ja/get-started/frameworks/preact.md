@@ -14,7 +14,7 @@ export default defineConfig({ renderer: 'preact' });
   "name": "preact-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "preact": "*", "soroe": "*" }
+  "devDependencies": { "preact": "*", "@soroe/soroe": "*" }
 }
 ```
 
@@ -67,4 +67,4 @@ export const Pair: Story = {
 
 フックの状態は args を変えても残ります。コンポーネントのファイルを保存すると、ストーリーがその場で更新されます。
 
-<!-- translated from: 71186ec4685a -->
+<!-- translated from: 2e62e90265ea -->

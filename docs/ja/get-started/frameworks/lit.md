@@ -15,7 +15,7 @@ export default defineConfig({ renderer: 'lit' });
   "name": "lit-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "lit": "*", "soroe": "*" }
+  "devDependencies": { "lit": "*", "@soroe/soroe": "*" }
 }
 ```
 
@@ -145,4 +145,4 @@ export const Default = {
 Lit のコンポーネントを保存すると、キャンバス全体を再読み込みします。カスタム要素は 2 回定義できず、その場で入れ替えられない
 ためです。
 
-<!-- translated from: 529be35bb20e -->
+<!-- translated from: 77512a599ebf -->

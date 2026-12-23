@@ -14,7 +14,7 @@ export default defineConfig({ renderer: 'preact' });
   "name": "preact-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "preact": "*", "soroe": "*" }
+  "devDependencies": { "preact": "*", "@soroe/soroe": "*" }
 }
 ```
 

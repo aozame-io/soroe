@@ -17,7 +17,7 @@
 
 | 导入                                                   | 内容                                                                                              | Storybook 中的对应项                  |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `soroe`                                                | `defineConfig`、`definePreview`、类型（`Meta`、`StoryObj`、`Preview` 等）、`composeStories`、`sb` | `storybook`、`@storybook/<framework>` |
+| `@soroe/soroe`                                         | `defineConfig`、`definePreview`、类型（`Meta`、`StoryObj`、`Preview` 等）、`composeStories`、`sb` | `storybook`、`@storybook/<framework>` |
 | `@soroe/soroe/test`                                    | `expect`、`fn`、`spyOn`、`userEvent`、`within`、`screen`、`waitFor`、查询方法、`mocked`           | `storybook/test`                      |
 | `@soroe/soroe/preview-api`                             | 预览 hook、`addons.getChannel()`                                                                  | `storybook/preview-api`               |
 | `@soroe/soroe/manager`                                 | 管理器 API、hook、UI 辅助函数                                                                     | `storybook/manager-api`               |
@@ -28,7 +28,7 @@
 | `@soroe/soroe/blocks`                                  | 用于 MDX 的文档块                                                                                 | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest 插件                                                                                       | `@storybook/addon-vitest`             |
 | `@soroe/soroe/bun-test`                                | `testAllStories`、`testStories`                                                                   | —                                     |
-| `soroe/<renderer>`                                     | `react`、`preact`、`vue`、`svelte`、`lit`、`hono`、`vanilla` 渲染器                               | `@storybook/<renderer>`               |
+| `@soroe/soroe/<renderer>`                              | `react`、`preact`、`vue`、`svelte`、`lit`、`hono`、`vanilla` 渲染器                               | `@storybook/<renderer>`               |
 | `@soroe/soroe/plugins/vue`、`/plugins/svelte`          | 处理 `.vue` 和 `.svelte` 的 Bun 插件                                                              | —                                     |
 | `@soroe/soroe/nextjs`、`/nuxt`、`/sveltekit`、`/astro` | 框架预设、插件和模拟                                                                              | `@storybook/nextjs` 等                |
 | `@soroe/soroe/addons/*`                                | 自带插件                                                                                          | 各插件包                              |
@@ -37,4 +37,4 @@
 `@soroe/soroe` 本身导出的 `fn`、`find`、`type`、`waitFor`、`assert` 和 `sleep` 是为兼容而保留的旧辅助函数。在新代码中，请像使用 `storybook/test` 一样，使用
 `@soroe/soroe/test` 中的函数。
 
-<!-- translated from: df03163eae25 -->
+<!-- translated from: 79d726eaaba6 -->
