@@ -197,6 +197,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Table to edit', have: 'DataGrid' },
     { title: 'Tree', have: 'Tree', aria: 'Tree', mantine: 'Tree' },
     { title: 'Place to drop files', have: 'DropZone', aria: 'DropZone', mantine: 'Dropzone' },
+    { title: 'Files that are being sent', have: 'UploadList' },
     { title: 'Drag to reorder', have: 'SortableList', aria: 'Drag and Drop' },
     { title: 'Row with actions behind it', have: 'SwipeActions' },
     { title: 'Cards in columns', have: 'Board' },

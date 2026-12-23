@@ -62,6 +62,12 @@ An entry of `series`:
 
 <!-- props: ChartSeries -->
 
+### Numbers that are on their way
+
+While the numbers are fetched, give the chart `loading`. With no rows yet, the words take the place of the plot and are as high as it, so nothing
+moves when the numbers come. Rows that are already there stay, and the words go below them. `error` says what did not come, with a button for
+`onRetry`, and `empty` is for when there is nothing to show.
+
 ## Bars
 
 `BarChart` compares amounts. Two or more series stand side by side in each group. Besides the props above it takes

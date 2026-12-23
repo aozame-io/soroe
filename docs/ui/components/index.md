@@ -13,7 +13,7 @@ also has a table of the props, made from the source.
 ## Type something
 
 - `TextField`, `TextArea`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`, `InlineEdit`: [Text and numbers](./text-fields.md)
-- `FileField`, `DropZone`: [Text and numbers](./text-fields.md#files)
+- `FileField`, `DropZone`, `UploadList`: [Text and numbers](./text-fields.md#files)
 - `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 - `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)

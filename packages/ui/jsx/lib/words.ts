@@ -119,6 +119,10 @@ export type Words = ChatWords &
     /** Lists and tables that load part by part */
     loading: string;
     loadMore: string;
+    /** UploadList: said when a file has arrived, and the names of its bar and of the button that stops it. */
+    uploaded: (name: string) => string;
+    uploading: (name: string) => string;
+    cancelUpload: (name: string) => string;
     /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
     frameFailed: string;
     frameOpen: string;
@@ -210,6 +214,9 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  uploaded: (name) => `${name} uploaded`,
+  uploading: (name) => `Uploading ${name}`,
+  cancelUpload: (name) => `Cancel the upload of ${name}`,
   frameFailed: 'This page did not load.',
   frameOpen: 'Open in a new tab',
   frameLoad: (title) => `Load ${title}`,

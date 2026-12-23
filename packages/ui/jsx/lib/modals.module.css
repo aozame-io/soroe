@@ -34,6 +34,12 @@ dialog.drawer.is-start {
   padding-inline-end: var(--soroe-control-l);
 }
 
+/* Always there, so that a screen reader hears what comes into it */
+.failed {
+  color: var(--soroe-danger);
+  overflow-wrap: anywhere;
+}
+
 @media (forced-colors: active) {
   dialog.drawer {
     border-inline-start-width: 1px;

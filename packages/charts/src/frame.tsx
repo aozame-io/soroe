@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useRef, type ReactElement } from '#jsx';
-import { useLocale } from '#soroe-ui';
+import { useEffect, useRef, type ReactElement, type ReactNode } from '#jsx';
+import { LoadError, Loading, useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
 import {
@@ -16,6 +16,7 @@ import {
   type ChartRow,
   type ChartSeries,
 } from './data';
+import { DataTable } from './dataTable';
 import { placeOf, type Scale } from './scale';
 
 // The chart colors, which are no class
@@ -48,69 +49,22 @@ export type ChartProps = {
   xLabel?: string;
   /** The words of the link to the table. Left out: "Data table", in English, Japanese or Chinese. */
   tableLabel?: string;
+  /**
+   * The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words
+   * are where the plot will be, as high as it. With some, they stay, and the words are below.
+   */
+  loading?: boolean | string | undefined;
+  /** The numbers could not be fetched: the sentence for the user. It counts before `loading`. */
+  error?: ReactNode;
+  /** Shows `Try again` beside the `error`, and is called when it is pressed. */
+  onRetry?: (() => void) | undefined;
+  /** What shows in place of the plot when there is no row, and nothing is loading or failed. */
+  empty?: ReactNode;
   /** A locale for the numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page. */
   locale?: string;
   /** For its place on the page, such as the width. */
   className?: string | undefined;
 };
-
-/** The numbers of the chart, for those who do not see the plot or want to read exact values. */
-function DataTable({
-  label,
-  xLabel,
-  names,
-  series,
-  values,
-  write,
-}: {
-  label: string;
-  xLabel: string | undefined;
-  names: readonly string[];
-  series: readonly ChartSeries[];
-  values: readonly (readonly (number | null)[])[];
-  write: (value: number) => string;
-}) {
-  return (
-    <table className={s['table']}>
-      <caption className={s['hidden']}>{label}</caption>
-      <thead>
-        <tr>
-          {xLabel === undefined ? (
-            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the corner above the names, when what they are is not said
-            <td className={cx(s['cell'], s['is-name'])} />
-          ) : (
-            <th scope="col" className={cx(s['cell'], s['is-name'], s['is-head'])}>
-              {xLabel}
-            </th>
-          )}
-          {series.map(({ key, label: name }) => (
-            <th key={key} scope="col" className={cx(s['cell'], s['is-head'])}>
-              {name}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {names.map((name, row) => (
-          // oxlint-disable-next-line react/no-array-index-key -- two rows may have the same name
-          <tr key={row}>
-            <th scope="row" className={cx(s['cell'], s['is-name'])}>
-              {name}
-            </th>
-            {series.map(({ key }, at) => {
-              const value = values[row]?.[at] ?? null;
-              return (
-                <td key={key} className={s['cell']}>
-                  {value === null ? '' : write(value)}
-                </td>
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
 
 export type FrameProps = Omit<ChartProps, 'min' | 'max'> & {
   scale: Scale;
@@ -122,6 +76,21 @@ export type FrameProps = Omit<ChartProps, 'min' | 'max'> & {
   renderColumn: (row: number) => ReactElement;
 };
 
+const isShown = (node: ReactNode): boolean =>
+  node !== undefined && node !== null && node !== false && node !== '';
+
+/** What there is to say of the numbers that are not there, or not all there. */
+function stateOf({ loading, error, onRetry }: ChartProps, isAlone: boolean): ReactNode {
+  if (isShown(error))
+    return (
+      <LoadError block={isAlone} onRetry={onRetry}>
+        {error}
+      </LoadError>
+    );
+  if (loading === undefined || loading === false) return null;
+  return <Loading block={isAlone}>{loading === true ? undefined : loading}</Loading>;
+}
+
 /** Up to this many names fit under a plot, and half of them under a narrow one. */
 const NAMES = 12;
 
@@ -129,25 +98,26 @@ const NAMES = 12;
  * Everything around the marks: the legend, the value axis, the names, the numbers on hover and the
  * table. The hover is CSS only, so a chart drawn on a server needs no script.
  */
-export function Frame({
-  label,
-  data,
-  x,
-  series,
-  format,
-  height = 200,
-  legend = series.length > 1,
-  table = true,
-  xLabel,
-  tableLabel,
-  className,
-  scale,
-  mark,
-  under,
-  renderColumn,
-  ...own
-}: FrameProps) {
-  const locale = useLocale(own.locale);
+export function Frame(props: FrameProps) {
+  const {
+    label,
+    data,
+    x,
+    series,
+    format,
+    height = 200,
+    legend = series.length > 1,
+    table = true,
+    xLabel,
+    tableLabel,
+    className,
+    scale,
+    mark,
+    under,
+    renderColumn,
+    empty,
+  } = props;
+  const locale = useLocale(props.locale);
   const figureRef = useRef<HTMLElement>(null);
   // What shows on hover has to go away without moving the pointer (WCAG 1.4.13)
   useEffect(() => {
@@ -165,6 +135,21 @@ export function Frame({
       figure.removeEventListener('pointerleave', show);
     };
   }, []);
+
+  const hasRows = data.length > 0;
+  const state = stateOf(props, !hasRows);
+  const about = {
+    className: cx(s['chart'], className),
+    'aria-label': label,
+    'aria-busy': isShown(props.loading) && !isShown(props.error) ? ('true' as const) : undefined,
+    style: styleOf({ '--plot-height': `${height}px` }),
+  };
+  if (!hasRows && (state !== null || isShown(empty)))
+    return (
+      <figure ref={figureRef} {...about}>
+        <div className={s['none']}>{state ?? empty}</div>
+      </figure>
+    );
 
   const write = writerOf(locale, format);
   const writeAxis = axisWriterOf(locale, format, scale);
@@ -192,12 +177,7 @@ export function Frame({
     />
   );
   return (
-    <figure
-      ref={figureRef}
-      className={cx(s['chart'], className)}
-      aria-label={label}
-      style={styleOf({ '--plot-height': `${height}px` })}
-    >
+    <figure ref={figureRef} {...about}>
       {legend ? (
         <ul className={s['legend']}>
           {series.map(({ key: id, label: name }, at) => (
@@ -279,6 +259,7 @@ export function Frame({
       ) : (
         <div className={s['hidden']}>{numbers}</div>
       )}
+      {state}
     </figure>
   );
 }

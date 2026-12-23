@@ -238,4 +238,13 @@ export const zhShow = {
   'Paying. Do not close this page.': '正在付款，请不要关闭此页面。',
   Profile: '个人资料',
   'Loading the profile': '正在加载个人资料',
+  'It could not be deleted. Try again.': '没能删除。请重试。',
+  'It could not be saved.': '没能保存。',
+  'The orders could not be loaded.': '没能加载订单。',
+  'The connection was lost.': '连接已断开。',
+  'Drop files here, or choose them': '把文件放到这里，或选择文件',
+  'Loading older messages': '正在加载更早的消息',
+  'The older messages could not be loaded.': '没能加载更早的消息。',
+  'Too large.': '文件太大。',
+  'Conversation with the team': '与团队的对话',
 };

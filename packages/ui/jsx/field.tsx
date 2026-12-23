@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useId, type ComponentProps, type ReactNode } from '#jsx';
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from '#jsx';
 
 import { checkedOf, cx } from '../src/dom';
 import { lookOf, type Look, type LookProps } from './look';
@@ -130,16 +130,54 @@ export type SwitchProps = Omit<
   LookProps & {
     /** The label. */
     children: ReactNode;
+    /**
+     * The change is being saved: its knob turns, and a press does nothing until that is over. It
+     * keeps the focus, which a `disabled` one loses.
+     */
+    busy?: boolean;
   };
 
 /** On or off, at once. In a form that is sent later, use a checkbox. */
-export function Switch({ children, id, size, accent, className, style, ...props }: SwitchProps) {
+export function Switch({
+  children,
+  id,
+  size,
+  accent,
+  className,
+  style,
+  busy = false,
+  ...props
+}: SwitchProps) {
   const ownId = useId();
   const inputId = id ?? ownId;
+  const labelRef = useRef<HTMLLabelElement>(null);
+  useEffect(() => {
+    const label = labelRef.current;
+    if (label === null) return undefined;
+    // On its way down, not as `onClick`: React takes a press for a change even if it was prevented,
+    // and then misses the first one after `busy`. There from the start: an effect of `busy` is late
+    const stop = (e: Event): void => {
+      if (label.querySelector('[aria-busy="true"]') === null) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    label.addEventListener('click', stop, true);
+    return () => label.removeEventListener('click', stop, true);
+  }, []);
   return (
-    <label {...lookOf(s['switch'], { size, accent, className, style })} htmlFor={inputId}>
-      {/* oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- チェックボックスは `checked` がそのまま aria-checked になる */}
-      <input {...props} id={inputId} type="checkbox" role="switch" />
+    <label
+      ref={labelRef}
+      {...lookOf(cx(s['switch'], busy && s['is-busy']), { size, accent, className, style })}
+      htmlFor={inputId}
+    >
+      <input
+        {...props}
+        {...(busy ? { 'aria-busy': 'true', 'aria-disabled': 'true' } : {})}
+        id={inputId}
+        type="checkbox"
+        // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- チェックボックスは `checked` がそのまま aria-checked になる
+        role="switch"
+      />
       <span className={s['switch-track']} />
       {children}
     </label>

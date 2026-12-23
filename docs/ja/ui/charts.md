@@ -60,6 +60,12 @@ Preact では `@soroe/charts/preact` から、hono/jsx では `@soroe/charts/hon
 
 <!-- props: ChartSeries -->
 
+### 数が届くまで {#numbers-that-are-on-their-way}
+
+数を取ってきている間は、チャートに `loading` を渡します。まだ行が無いときは、チャートが入る場所に同じ高さで言葉が出ます。数が届いても周りは
+動きません。すでに出ている行はそのまま残り、言葉はその下に出ます。取ってこられなかったときは、`error` にその文を渡します。`onRetry` を渡すと、
+やり直すボタンが出ます。見せるものが無いときの表示は `empty` に渡します。
+
 ## 棒 {#bars}
 
 `BarChart` は量を比べます。系列が 2 つ以上あれば、グループごとに横に並びます。上の props のほかに `stacked` を受け取ります。
@@ -240,4 +246,4 @@ export default function Profit() {
 
 散布図、円グラフ、地図、ズーム、値の軸が 2 本あるものはありません。そういうものにはチャートのライブラリを使い、上のチャートの色を渡してください。
 
-<!-- translated from: e820883f2031 -->
+<!-- translated from: 714506c834da -->

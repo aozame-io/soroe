@@ -241,4 +241,13 @@ export const jaShow = {
   'Paying. Do not close this page.': '支払い中です。このページを閉じないでください。',
   Profile: 'プロフィール',
   'Loading the profile': 'プロフィールを読み込んでいます',
+  'It could not be deleted. Try again.': '削除できませんでした。もう一度お試しください。',
+  'It could not be saved.': '保存できませんでした。',
+  'The orders could not be loaded.': '注文を読み込めませんでした。',
+  'The connection was lost.': '接続が切れました。',
+  'Drop files here, or choose them': 'ここにファイルを置くか、選んでください',
+  'Loading older messages': '古いメッセージを読み込んでいます',
+  'The older messages could not be loaded.': '古いメッセージを読み込めませんでした。',
+  'Too large.': '大きすぎます。',
+  'Conversation with the team': 'チームとの会話',
 };

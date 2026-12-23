@@ -250,6 +250,13 @@
   }
 }
 
+/* In place of the plot and its names, and as high as both, so that nothing jumps when the numbers come */
+.none {
+  display: grid;
+  place-content: center;
+  min-height: calc(var(--plot-height) + var(--soroe-control-l));
+}
+
 .summary {
   width: fit-content;
   cursor: pointer;

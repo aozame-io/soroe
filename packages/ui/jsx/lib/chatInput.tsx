@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { ArrowUpIcon, CloseIcon, PaperclipIcon, StopIcon } from '#icons';
+import { ArrowUpIcon, PaperclipIcon, StopIcon } from '#icons';
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -210,49 +210,5 @@ export function ChatInput({
         </button>
       </div>
     </form>
-  );
-}
-
-export type ChatAttachmentProps = {
-  /** The name of the file. */
-  name: string;
-  /** More about it: the size, or that it is still on its way. */
-  detail?: ReactNode;
-  /** A small picture of it. Without one, a paperclip shows. */
-  src?: string;
-  /** With it, a button takes the file away: before the message is sent. */
-  onRemove?: () => void;
-  /** A link to open or to save it: in a message that was sent. */
-  href?: string;
-};
-
-/** A file that goes with a message: in the field before it is sent, and in the message after. */
-export function ChatAttachment({ name, detail, src, onRemove, href }: ChatAttachmentProps) {
-  const words = useWords();
-  const title =
-    href === undefined ? (
-      <span className={s['file-name']}>{name}</span>
-    ) : (
-      <a className={s['file-name']} href={href}>
-        {name}
-      </a>
-    );
-  return (
-    <span className={s['file']}>
-      {src === undefined ? (
-        <span className={s['file-icon']}>
-          <Icon name={PaperclipIcon} />
-        </span>
-      ) : (
-        <img className={s['file-icon']} src={src} alt="" />
-      )}
-      <span className={s['file-text']}>
-        {title}
-        {detail === undefined ? null : <span className={s['file-detail']}>{detail}</span>}
-      </span>
-      {onRemove === undefined ? null : (
-        <IconButton icon={<CloseIcon />} label={words.remove(name)} onClick={onRemove} />
-      )}
-    </span>
   );
 }

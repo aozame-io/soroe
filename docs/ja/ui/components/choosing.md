@@ -35,6 +35,9 @@ export default function Settings() {
 }
 ```
 
+変更をすぐに保存し、それに時間がかかるときは `busy` を渡します。つまみの上で輪が回り、終わるまでは押しても何も起きません。`disabled` と違って、
+フォーカスは残ります。
+
 <!-- props: Switch -->
 
 ## ラジオボタンとチェックボックス {#radio-buttons-and-checkboxes}
@@ -388,4 +391,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-<!-- translated from: c7ee7b600d63 -->
+<!-- translated from: 72a9e29b93d3 -->

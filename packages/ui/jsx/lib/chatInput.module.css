@@ -157,3 +157,11 @@
 .file-detail {
   color: var(--soroe-text-muted);
 }
+
+.file.is-failed {
+  border-color: var(--soroe-danger);
+}
+
+.is-failed .file-detail {
+  color: var(--soroe-danger);
+}
