@@ -3,7 +3,9 @@
  * comes along; other languages are given to the provider: `words={{ ja, 'zh-Hans': zhHans }}`. An app
  * carries only the ones it names.
  */
-export type Words = {
+import { enChat, jaChat, zhHansChat, type ChatWords } from './wordsChat';
+
+export type Words = ChatWords & {
   /** Calendar */
   previousMonth: string;
   nextMonth: string;
@@ -70,22 +72,14 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
-  /** Chat */
-  send: string;
-  /** The button that ends a reply that is still coming in. */
-  stop: string;
-  attach: string;
-  attached: string;
-  /** The button that shows after scrolling away from the end, while more comes in. */
-  latest: string;
-  /** Said once when a reply starts to come in: `Soroe is writing`. */
-  writing: (name: string) => string;
-  /** A message of the person that is on its way, and the button for one that did not get there. */
-  sending: string;
-  retry: string;
+  /** AppLayout: the part beside the content where the app gives it no name. */
+  sidePanel: string;
+  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+  resize: (label: string) => string;
 };
 
 export const en: Words = {
+  ...enChat,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
@@ -139,17 +133,12 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
-  send: 'Send',
-  stop: 'Stop',
-  attach: 'Attach files',
-  attached: 'Attached files',
-  latest: 'Go to the latest',
-  writing: (name) => `${name} is writing`,
-  sending: 'Sending',
-  retry: 'Try again',
+  sidePanel: 'Side panel',
+  resize: (label) => `Resize ${label}`,
 };
 
 export const ja: Words = {
+  ...jaChat,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -200,17 +189,12 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
-  send: '送信',
-  stop: '止める',
-  attach: 'ファイルを添付',
-  attached: '添付したファイル',
-  latest: '最新のメッセージへ',
-  writing: (name) => `${name}が書いています`,
-  sending: '送信中',
-  retry: 'やり直す',
+  sidePanel: 'サイドパネル',
+  resize: (label) => `${label}の幅を変える`,
 };
 
 export const zhHans: Words = {
+  ...zhHansChat,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',
@@ -261,14 +245,8 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
-  send: '发送',
-  stop: '停止',
-  attach: '添加附件',
-  attached: '已添加的附件',
-  latest: '跳到最新消息',
-  writing: (name) => `${name}正在输入`,
-  sending: '发送中',
-  retry: '重试',
+  sidePanel: '侧边栏',
+  resize: (label) => `调整${label}的宽度`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
