@@ -1,7 +1,7 @@
 /** 機能の画面 1 枚の決め方と、一覧（features*.ts）が使う小さな道具。 */
 import type { Page } from '@playwright/test';
 
-import type { Region, Ui } from './ui';
+import type { Locale, Region, Ui } from './ui';
 
 export type Feature = {
   /** docs/images/<name>.webp（訳のページ用は docs/images/ja/ と docs/images/zh/ の同じ名前） */
@@ -12,6 +12,8 @@ export type Feature = {
   example?: string;
   /** ビルドしたカタログではなく、ショーケースの dev サーバー（scripts/screenshots/devShowcase.ts）で撮る */
   dev?: true;
+  /** 撮る言語。省くと 3 つとも */
+  locales?: readonly Locale[];
   colorScheme?: 'light' | 'dark';
   viewport?: { width: number; height: number };
   /** 切り出す範囲。省くと画面全体 */

@@ -6,7 +6,7 @@ draw 插件适用于一个人共享屏幕的在线评审。您可以用激光笔
 
 ![用画笔以红色圈出卡片上的数字，上方是绘图工具、颜色和线宽的工具栏](../../../images/zh/draw.webp)
 
-<video src="../../../images/draw.mp4" controls muted loop playsinline preload="metadata" aria-label="用画笔圈出数字，再用箭头指向它的视频"></video>
+<video src="../../../images/zh/draw.mp4" controls muted loop playsinline preload="metadata" aria-label="用画笔圈出数字，再用箭头指向它的视频"></video>
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

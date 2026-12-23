@@ -2,7 +2,7 @@
 
 给组件的故事加上 `autodocs` 标签，Soroe 就会为它生成文档页。该页面在侧边栏中排在组件下的第一位，名为“Docs”。
 
-![生成的文档页：组件名称、第一个故事以及 args 表](../../images/autodocs.png)
+![生成的文档页：组件名称、第一个故事以及 args 表](../../images/zh/autodocs.webp)
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';

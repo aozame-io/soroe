@@ -7,7 +7,7 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 ![用滑块比较的横幅：左侧是更改前，右侧是更改后，上方是视图按钮](../../images/zh/compare.webp)
 
-<video src="../../images/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="在横幅上拖动滑块，然后切换到“并排”和“差异”的视频"></video>
+<video src="../../images/zh/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="在横幅上拖动滑块，然后切换到“并排”和“差异”的视频"></video>
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

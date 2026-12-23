@@ -3,7 +3,7 @@
 コンポーネントのストーリーに `autodocs` タグを付けると、Soroe がドキュメントページを生成します。ページはサイドバーの
 コンポーネントのすぐ下に「Docs」という名前で出ます。
 
-![生成されたドキュメントページ。コンポーネントの名前、最初のストーリー、args の表がある](../../images/autodocs.png)
+![生成されたドキュメントページ。コンポーネントの名前、最初のストーリー、args の表がある](../../images/ja/autodocs.webp)
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';

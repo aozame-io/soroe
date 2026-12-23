@@ -4,7 +4,7 @@ _現在のソースにはありますが、まだ npm にはありません。_
 
 compose アドオンはすでにあるストーリーを並べて 1 つの画面を組み立てます。一覧から足し、ドラッグで置き、props を変えます。画面はファイルに保存され、そのファイルがカタログのストーリーになります。
 
-![3 枚のカードと一覧でできた画面。下に組み立てパネルがある](../../images/compose-screens.png)
+![3 枚のカードと一覧でできた画面。下に組み立てパネルがある](../../images/ja/compose-screens.webp)
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

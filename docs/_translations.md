@@ -23,9 +23,9 @@ Soroe UI のページ（`docs/ui/`）は Soroe とは別のサイトとして見
 - リンク先は、同じ言語のページを指す（`./faq.md` のまま）。`docs/` の外と開発者向けのページへは `../` が 1 つ増える
 - 画面の言葉（パネル・ボタン・メニューの名前）は、カタログの UI の訳（`src/client/locales/`）と同じ言葉にする。
   Storybook から来た人が探せるように、機能のページの題名には英語も添える（「コントロール（Controls）」）
-- 機能の画面写真（`docs/images/<名前>.webp`）は、その言語の画面で撮ったもの（`docs/images/ja/`・`docs/images/zh/` の同じ名前）を
-  指し、説明（alt）も訳す。動画（`.mp4`）と、前からある `.png` は英語の画面だけなので、原文と同じファイルを指す。
-  撮り直しは `mise run docs:screenshots -- features`（scripts/screenshots/features.ts）
+- 画面写真と動画は、その言語の画面で撮ったもの（`docs/images/ja/`・`docs/images/zh/` の同じ名前。画像は `.webp`、動画は `.mp4`）を
+  指し、説明（alt・aria-label）も訳す。英語のページが `.png` を指している画像も、訳のページでは同じ名前の `.webp` になる。
+  撮り直しは `mise run docs:screenshots -- features videos`（scripts/screenshots/features.ts・videos.ts）
 - 「Not yet supported:」「Differs from Storybook:」は、日本語では「**未対応**」「**Storybook との違い**」、
   中国語では「**尚未支持**」「**与 Storybook 的区别**」
 

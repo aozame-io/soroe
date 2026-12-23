@@ -7,6 +7,7 @@
 import { part } from '../../e2e/part';
 import { docs, story, type Feature } from './feature';
 import { ADDONS } from './featuresAddons';
+import { OLDER } from './featuresOlder';
 import { TOOLS } from './featuresTools';
 
 export type { Feature } from './feature';
@@ -133,4 +134,5 @@ export const FEATURES: Feature[] = [
       await panelBody.getByRole('textbox').first().fill('Buy now');
     },
   },
+  ...OLDER,
 ];

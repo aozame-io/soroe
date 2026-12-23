@@ -11,7 +11,7 @@ _已在当前源代码中，尚未发布到 npm。_
 | 新近可用 | 主要浏览器都已支持，但不足 30 个月 |
 | 广泛可用 | 主要浏览器都已支持 30 个月或更久   |
 
-![Baseline 面板把 text-wrap: pretty 列为“有限”，把 @supports 中的 corner-shape 列为“已有应对”](../../images/baseline.png)
+![Baseline 面板把 text-wrap: pretty 列为“有限”，把 @supports 中的 corner-shape 列为“已有应对”](../../images/zh/baseline.webp)
 
 ```sh
 bun add -d @soroe/addon-baseline

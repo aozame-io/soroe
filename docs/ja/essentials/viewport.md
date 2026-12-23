@@ -5,7 +5,7 @@
 
 ![幅 390 ピクセルで表示したショップのページ。上に大きさと、回転と端末の枠のボタンがある](../../images/ja/viewport.webp)
 
-<video src="../../images/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="ビューポートのメニューで Phone を選び、端末の枠を付けて回転させる動画"></video>
+<video src="../../images/ja/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="ビューポートのメニューで Phone を選び、端末の枠を付けて回転させる動画"></video>
 
 既定のメニューに並ぶのは、小さいモバイル（320×568）、大きいモバイル（414×896）、タブレット（834×1112）、デスクトップ（1280×1024）
 と、その下に並ぶ[実在の端末](#device-lists)です。`parameters.viewport.options` で置き換えられます。

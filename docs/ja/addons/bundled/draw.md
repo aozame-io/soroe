@@ -7,7 +7,7 @@ draw アドオンは、1 人が画面を共有しながら通話でレビュー�
 
 ![カードの数字をペンで赤く囲んだところ。上に書き込みの道具、色、線の太さのバーがある](../../../images/ja/draw.webp)
 
-<video src="../../../images/draw.mp4" controls muted loop playsinline preload="metadata" aria-label="数字をペンで囲み、矢印で指し示す動画"></video>
+<video src="../../../images/ja/draw.mp4" controls muted loop playsinline preload="metadata" aria-label="数字をペンで囲み、矢印で指し示す動画"></video>
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

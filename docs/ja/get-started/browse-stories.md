@@ -3,7 +3,7 @@
 カタログには 4 つの領域があります。左の**サイドバー**、中央の**キャンバス**、キャンバスの上の**ツールバー**、
 キャンバスの下（または右）の**アドオンパネル**です。
 
-![カタログ。コンポーネントのサイドバー、キャンバスに表示したダッシュボードのストーリー、その上のツールバー、下のコントロールパネル](../../images/overview-light.png)
+![カタログ。コンポーネントのサイドバー、キャンバスに表示したダッシュボードのストーリー、その上のツールバー、下のコントロールパネル](../../images/ja/overview-light.webp)
 
 ## サイドバー {#sidebar}
 
@@ -37,7 +37,7 @@
 
 ![「roast」と入力したサイドバー。ドキュメントのページから 2 件が見つかり、前後の文の中で語に印が付いている](../../images/ja/search.webp)
 
-<video src="../../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="検索欄に「roast」と入力して結果を開く動画。ドキュメントのページがその場所で開き、語に印が付く"></video>
+<video src="../../images/ja/search.mp4" controls muted loop playsinline preload="metadata" aria-label="検索欄に「roast」と入力して結果を開く動画。ドキュメントのページがその場所で開き、語に印が付く"></video>
 
 0.0.3 より後に追加。名前が一致したストーリーの下に、次の中から見つかった結果が並びます。
 
