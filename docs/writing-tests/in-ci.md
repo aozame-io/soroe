@@ -135,6 +135,16 @@ same with or without it. The exception is a Next.js catalog with `next/font/goog
 [fonts' stylesheets](../get-started/frameworks/nextjs.md#fonts) are kept there too, which saves fetching
 them again.
 
+The docgen of components that stories import from a package, such as a design system in
+`node_modules`, is kept there too in catalogs of React, Preact and hono/jsx. Before a kept result is
+used, Soroe reads every file the docgen had read, looks for every file it had looked for and not
+found, and resolves its imports again. If one answer differs, that component is read afresh. So a
+kept result is never out of date, whether a package was upgraded, patched or built again in the
+workspace. With 190 components of a design system, a build of 0.9 s becomes 0.6 s. The first build
+gains nothing, and neither does a CI that does not keep the folder: writing the file makes those
+builds about 5% slower. A catalog whose stories import the project's own components has nothing to
+keep.
+
 To keep it between CI runs, cache the folder:
 
 ```yaml

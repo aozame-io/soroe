@@ -59,15 +59,15 @@ soroe <command> [options]
 
 ## 環境変数 {#environment-variables}
 
-| 変数                  | 意味                                                                                                                 |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `BUN_CHROME_PATH`     | `test` が使う Chrome                                                                                                 |
-| `CI`                  | 設定されていると、`test --visual` は基準画像が無いときに失敗する                                                     |
-| `SOROE_BUN`           | 実行に使う Bun（npm・pnpm・Yarn で入れた場合）                                                                       |
-| `SOROE_CACHE_DIR`     | ダウンロードした Bun を置く場所（既定 `~/.cache/soroe`）                                                             |
-| `SOROE_COMPILE_CACHE` | `off` で、コンパイル済みの Vue / Svelte / MDX ファイルを再利用しない（[CI の速度](../writing-tests/in-ci.md#speed)） |
-| `SOROE_DEBUG`         | `1` で、どの Bun を選んだかを表示する                                                                                |
-| `SOROE_GOOGLE_FONTS`  | `off` で、`next/font/google` が Google Fonts を取得しない（[Next.js](../get-started/frameworks/nextjs.md#fonts)）    |
+| 変数                  | 意味                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BUN_CHROME_PATH`     | `test` が使う Chrome                                                                                                                                         |
+| `CI`                  | 設定されていると、`test --visual` は基準画像が無いときに失敗する                                                                                             |
+| `SOROE_BUN`           | 実行に使う Bun（npm・pnpm・Yarn で入れた場合）                                                                                                               |
+| `SOROE_CACHE_DIR`     | ダウンロードした Bun を置く場所（既定 `~/.cache/soroe`）                                                                                                     |
+| `SOROE_COMPILE_CACHE` | `off` で、コンパイル済みの Vue / Svelte / MDX ファイルと、パッケージのコンポーネントの docgen を再利用しない（[CI の速度](../writing-tests/in-ci.md#speed)） |
+| `SOROE_DEBUG`         | `1` で、どの Bun を選んだかを表示する                                                                                                                        |
+| `SOROE_GOOGLE_FONTS`  | `off` で、`next/font/google` が Google Fonts を取得しない（[Next.js](../get-started/frameworks/nextjs.md#fonts)）                                            |
 
 ## 設定フォルダ {#a-config-folder}
 
@@ -130,4 +130,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 1f2395c43bb2 -->
+<!-- translated from: 0216ddf6defb -->
