@@ -41,7 +41,7 @@ export function DeviceTools(props: DeviceToolsProps) {
         icon={<DevicesIcon />}
         label={t('Device frame')}
         onClick={onFramed}
-        active={framed}
+        pressed={framed}
       />
       {canTurn ? (
         <>
@@ -49,7 +49,7 @@ export function DeviceTools(props: DeviceToolsProps) {
             icon={<Rotate3dIcon />}
             label={t('Turn the device by dragging')}
             onClick={onTurning}
-            active={turning}
+            pressed={turning}
           />
           <ToolSelect
             label={t('Angle')}

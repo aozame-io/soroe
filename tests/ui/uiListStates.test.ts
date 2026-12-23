@@ -105,14 +105,14 @@ test('letters go round, and more of them may mean the same item', () => {
 });
 
 describe('a list box', () => {
-  const props = { label: 'Countries', items: ITEMS, selected: [] as string[], onChange: mock() };
+  const props = { label: 'Countries', items: ITEMS, selected: [] as string[], onSelect: mock() };
   const list = (): HTMLElement => one('[role="listbox"]');
   test('takes the keys that it knows, and leaves shortcuts and others', () => {
-    const onChange = mock();
-    draw(ui.ListBox, { ...props, onChange });
+    const onSelect = mock();
+    draw(ui.ListBox, { ...props, onSelect });
     expect(list().hasAttribute('aria-multiselectable')).toBe(false);
     expect(key(list(), ' ')).toEqual(TAKEN); // else the page scrolls
-    expect(onChange).not.toHaveBeenCalled(); // the keys are at no item yet
+    expect(onSelect).not.toHaveBeenCalled(); // the keys are at no item yet
     expect(key(list(), 'ArrowDown')).toEqual(TAKEN);
     expect(key(list(), 'Tab')).toEqual(LEFT);
     for (const more of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }])

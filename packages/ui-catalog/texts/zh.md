@@ -312,12 +312,7 @@
 由按钮打开的操作列表。
 
 - 位置以及打开和关闭（`hidden`、点击外部、Escape）由打开它的一方负责
-- 有开关状态的项目要传入 `checked`
-- 可以多选的项目用 `MenuCheckbox`，`<select>` 等输入框用 `MenuField`。给 `MenuBody` 加上 `role="group"` 和 `aria-label`
-
-## components-menu--fields
-
-包含输入框的菜单。选择后不会关闭，可以连续改变多项。
+- 有开关状态的项目要传入 `checked`。菜单保持打开，可以连续改变多项
 
 ## components-menubutton
 
@@ -606,9 +601,13 @@
 工具栏的组件。
 
 - `ToolButton` 只有图标。在 `label` 中也写上快捷键（`Zoom in [⌥ +]`）
-- 选择一个用 `ToolSelect`，选择多个用 `ToolMenu`
+- 选择一个用 `ToolSelect`，选择多个用 `ToolMenu`。用 `MenuField` 可以在复选框下方放输入框
 - 需要 `ToolButton` 没有的属性（`aria-expanded` 等）时用 `Tool`。大小相同，里面只放图标
 - 只在作用不同的分组之间放 `ToolSeparator`
+
+## components-toolbar--fields
+
+在复选框下方放输入框。选择后不会关闭，可以连续改变多项。
 
 ## components-toolbar--icon-only
 

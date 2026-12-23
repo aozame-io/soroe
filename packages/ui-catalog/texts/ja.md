@@ -312,12 +312,7 @@
 ボタンから開く操作の一覧です。
 
 - 位置と開け閉め（`hidden`・外側のクリック・Escape）は、開く側が持つ
-- 入・切のある項目には `checked` を渡す
-- いくつも選ぶ項目は `MenuCheckbox`、`<select>` などの欄は `MenuField`。`MenuBody` には `role="group"` と `aria-label` を付ける
-
-## components-menu--fields
-
-欄を並べるとき。選んでも閉じないので、いくつも続けて変えられる。
+- 入・切のある項目には `checked` を渡す。メニューは開いたままなので、いくつも続けて変えられる
 
 ## components-menubutton
 
@@ -606,9 +601,13 @@
 ツールバーの部品です。
 
 - `ToolButton` はアイコンだけ。`label` にはショートカットも添える（`Zoom in [⌥ +]`）
-- 1 つ選ぶなら `ToolSelect`、いくつも選ぶなら `ToolMenu`
+- 1 つ選ぶなら `ToolSelect`、いくつも選ぶなら `ToolMenu`。`MenuField` で、チェックボックスの下に欄を置ける
 - `ToolButton` に無い属性（`aria-expanded` など）が要るときは `Tool`。大きさは同じで、中身はアイコンだけ
 - 役割の違うまとまりの間にだけ `ToolSeparator` を置く
+
+## components-toolbar--fields
+
+チェックボックスの下に欄を並べるとき。選んでも閉じないので、いくつも続けて変えられる。
 
 ## components-toolbar--icon-only
 

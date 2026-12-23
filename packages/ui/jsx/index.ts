@@ -34,11 +34,10 @@ export { Kbd } from './kbd';
 export { Link, type LinkProps } from './link';
 export {
   MenuBody,
-  MenuCheckbox,
   MenuField,
   MenuItem,
   MenuSeparator,
-  type MenuCheckboxProps,
+  type MenuFieldProps,
   type MenuItemProps,
 } from './menu';
 export {

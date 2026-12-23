@@ -39,7 +39,12 @@ export function createBar(useState: UseState) {
           selected={tab}
           onSelect={setTab}
         />
-        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton
+          icon={<GridIcon />}
+          label="Grid"
+          pressed={grid}
+          onClick={() => setGrid(!grid)}
+        />
         <ToolButton
           icon={<CloseIcon />}
           label="Hide"

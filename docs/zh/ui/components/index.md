@@ -7,7 +7,7 @@
 - `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`：[按钮](./buttons.md)
 - `Menu`，打开操作列表的按钮：[菜单、对话框和弹出框](./overlays.md#a-list-of-actions)
 - `CommandPalette`，按名称查找所有操作：[菜单、对话框和弹出框](./overlays.md#all-actions-by-name)
-- `Tool`、`ToolButton`、`ToolMenu`、`ToolSeparator`：[工具栏](./toolbars.md)
+- `Tool`、`ToolButton`、`ToolMenu`、`ToolSelect`、`ToolSeparator`：[工具栏](./toolbars.md)
 
 ## 输入 {#type-something}
 
@@ -48,4 +48,4 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: 3d720b1fdc0a -->
+<!-- translated from: f7366ab0ed3b -->

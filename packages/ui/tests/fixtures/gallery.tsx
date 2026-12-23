@@ -119,7 +119,7 @@ export function createGallery(useState: UseState) {
           value={rich}
           onChange={setRich}
         />
-        <ListBox label="Listed" items={FRUITS} multiple selected={listed} onChange={setListed} />
+        <ListBox label="Listed" items={FRUITS} multiple selected={listed} onSelect={setListed} />
         <DatePicker aria-label="Day" {...calendar} value={day} onChange={setDay} />
         <DateRangePicker
           {...calendar}

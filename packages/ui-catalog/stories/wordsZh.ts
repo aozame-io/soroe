@@ -28,7 +28,7 @@ export const zh: Record<keyof typeof ja, string> = {
   Open: '未完成',
   'Send the invoice': '发送发票',
   Work: '工作',
-  Home: '家',
+  Home: '首页',
   Cancel: '取消',
   Delete: '删除',
   'Delete the done tasks?': '要删除已完成的任务吗？',

@@ -69,7 +69,7 @@ export function BackgroundTools({ app }: { app: App }) {
         icon={<GridIcon />}
         label={locked ? t('Set by this story (globals)') : t('Apply a grid to the preview')}
         onClick={() => set({ grid: !current.grid })}
-        active={current.grid}
+        pressed={current.grid}
         disabled={locked}
       />
     </>
@@ -85,7 +85,7 @@ export function OutlineTool({ app }: { app: App }) {
         locked ? t('Set by this story (globals)') : `${t('Apply outlines to the preview')} [alt O]`
       }
       onClick={() => toggleOutline(app)}
-      active={value === true}
+      pressed={value === true}
       disabled={locked}
     />
   );

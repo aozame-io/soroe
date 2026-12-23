@@ -19,14 +19,14 @@ export function toolButton(
   name: IconRef,
   title: string,
   onClick: () => void,
-  active = false,
+  pressed = false,
   disabled = false,
 ): HTMLButtonElement {
   return tool(
     {
       title,
       'aria-label': title,
-      'aria-pressed': String(active),
+      'aria-pressed': String(pressed),
       disabled,
       onClick,
     },

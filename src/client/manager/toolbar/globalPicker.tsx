@@ -46,7 +46,7 @@ export function GlobalPicker({ app, name, type }: { app: App; name: string; type
       title={locked ? t('Set by this story (globals)') : type.description}
       prefix={icon}
       iconOnly={icon !== undefined}
-      showLabel={title !== undefined}
+      labelled={title !== undefined}
       items={items.map((it) => ({ value: JSON.stringify(it.value), title: it.title }))}
       value={JSON.stringify(current)}
       disabled={locked}

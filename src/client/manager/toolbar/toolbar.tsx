@@ -105,7 +105,7 @@ function endItems(app: App): Item[] {
             icon={<CompareIcon />}
             label={storyOnly(t('Compare before and after'))}
             onClick={() => toggleCompare(app)}
-            active={state.compare !== undefined && !docs}
+            pressed={state.compare !== undefined && !docs}
             disabled={docs}
           />,
         )
@@ -134,7 +134,7 @@ function endItems(app: App): Item[] {
         icon={<ExpandIcon />}
         label={`${t('Go full screen')} [${shortcutLabel('fullScreen')}]`}
         onClick={() => toggleFullscreen(app)}
-        active={state.fullscreen}
+        pressed={state.fullscreen}
       />,
     ),
     ...core(
@@ -239,7 +239,7 @@ export function Toolbar({ app }: { app: App }) {
             icon={<PanelLeftIcon />}
             label={`${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`}
             onClick={() => toggleSidebar(app)}
-            active={!state.fullscreen && state.sidebarOpen}
+            pressed={!state.fullscreen && state.sidebarOpen}
           />
           <ToolSeparator />
         </span>
@@ -258,7 +258,7 @@ export function Toolbar({ app }: { app: App }) {
             icon={onRight() ? <PanelRightIcon /> : <PanelBottomIcon />}
             label={storyOnly(`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`)}
             onClick={() => togglePanel(app)}
-            active={!docs && state.panelOpen}
+            pressed={!docs && state.panelOpen}
             disabled={docs}
           />
         </span>

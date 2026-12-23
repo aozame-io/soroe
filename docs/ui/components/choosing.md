@@ -237,7 +237,7 @@ const VIEWS: ListItem[] = [
 
 export default function Views() {
   const [selected, setSelected] = useState(['list']);
-  return <ListBox label="View" items={VIEWS} selected={selected} onChange={setSelected} />;
+  return <ListBox label="View" items={VIEWS} selected={selected} onSelect={setSelected} />;
 }
 ```
 

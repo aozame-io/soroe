@@ -47,7 +47,7 @@ export default meta;
 
 function List({ selected: first, ...props }: ListBoxProps) {
   const [selected, setSelected] = useState(first);
-  return <ListBox {...props} selected={selected} onChange={setSelected} />;
+  return <ListBox {...props} selected={selected} onSelect={setSelected} />;
 }
 function Closed() {
   const [value, setValue] = useState<string | undefined>(undefined);

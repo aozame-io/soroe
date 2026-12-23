@@ -113,11 +113,13 @@ export default function SignUp() {
 
 Two kinds of controls:
 
-- **Like in HTML**: `TextField`, `TextArea`, `Select`, `Switch`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`
-  and `FileField` take the attributes of the element they are. Leave them alone and read a `FormData`, or
+- **Like in HTML**: `TextField`, `TextArea`, `Select`, `Switch`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`,
+  `TimeSelect` and `FileField` take the attributes of the element they are. Leave them alone and read a `FormData`, or
   hold the value yourself with `value` and an event
 - **With a value**: all others, such as `Choice`, `Slider`, `ComboBox` and `DatePicker`, take a `value` (or `checked`) and
   call `onChange` with the new value, not with an event
+- **With what is selected**: `SegmentedControl` and `ListBox` take `selected` and call `onSelect` with the new one,
+  as `Tabs`, `Tree` and `DataTable` do
 
 In React, listen to a text field with `onChange` or `onInput`. In Preact and hono/jsx use `onInput`.
 

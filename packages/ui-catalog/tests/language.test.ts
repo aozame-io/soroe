@@ -41,7 +41,7 @@ test('Preact gets the texts of props and lists, and nothing that is compared', (
   });
   expect(items[0]?.title).toBe('Open');
   // An option without a value has its text as the value
-  expect(propsOf(h('select', { value: 'Home' } as object))).toMatchObject({ value: '家' });
+  expect(propsOf(h('select', { value: 'Home' } as object))).toMatchObject({ value: 'ホーム' });
 });
 
 test('React gets the same texts, from its JSX runtime', () => {

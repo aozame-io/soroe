@@ -191,7 +191,7 @@ export function toolSelect(
     /** Tooltip, when it says more than the label. */
     title?: string | undefined;
     /** Shows the label before the value, for a tool without an icon. */
-    showLabel?: boolean;
+    labelled?: boolean;
     /** Shows only the icon (`prefix`); the value is still in the name and the tooltip. */
     iconOnly?: boolean;
   },
@@ -233,7 +233,7 @@ export function toolSelect(
     o.prefix ?? null,
     o.iconOnly === true
       ? null
-      : h('span', null, o.showLabel === true ? name : (chosen?.title ?? o.label)),
+      : h('span', null, o.labelled === true ? name : (chosen?.title ?? o.label)),
     drawIcon(CHEVRON, 's'),
   );
   // The toolbar was drawn again under an open list

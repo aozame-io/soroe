@@ -19,7 +19,12 @@ export default function PictureTools() {
         <ToolButton icon={<ZoomOutIcon />} label="Zoom out" onClick={() => setZoom(zoom - 10)} />
         <ToolButton icon={<ZoomInIcon />} label="Zoom in" onClick={() => setZoom(zoom + 10)} />
         <ToolSeparator />
-        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton
+          icon={<GridIcon />}
+          label="Grid"
+          pressed={grid}
+          onClick={() => setGrid(!grid)}
+        />
         <ToolMenu
           icon={<EyeIcon />}
           label="Layers"
@@ -38,9 +43,35 @@ export default function PictureTools() {
 ```
 
 - Every tool only has an icon, so its `label` is its name and its tooltip. Put the shortcut there, too: `Zoom in [+]`
-- Leave `active` out for a tool that only does something. With `active={false}`, a screen reader says that it can be turned on
+- Leave `pressed` out for a tool that only does something. With `pressed={false}`, a screen reader says that it can be turned on
+- `ToolMenu` turns several things on and off. A `MenuField` among its children puts a field, such as a `Select`, below the checkboxes
 - `Tool` is the plain button, for one with text or with something of your own in it
 
 The Tab key goes to each tool. A bar with many of them makes a long way for people who use the keyboard.
 
-<!-- props: ToolButton ToolMenu Tool -->
+<!-- props: ToolButton ToolMenu MenuField Tool -->
+
+## One value in a bar
+
+`ToolSelect` is a tool that shows the chosen value and opens the list of values. `ToolMenu` turns several things on and off.
+
+```tsx file=src/ZoomTool.tsx live=220
+import { ToolSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const SIZES = [
+  { value: '50', title: '50%' },
+  { value: '100', title: '100%' },
+  { value: '200', title: '200%' },
+];
+
+export default function ZoomTool() {
+  const [zoom, setZoom] = useState('100');
+  return <ToolSelect label="Zoom" items={SIZES} value={zoom} onChange={setZoom} labelled />;
+}
+```
+
+- With `labelled`, the label stands before the value: `Zoom: 100%`. Without it, only the value shows
+- With `iconOnly`, only the icon given as `prefix` shows. The value is still in the name and the tooltip
+
+<!-- props: ToolSelect -->

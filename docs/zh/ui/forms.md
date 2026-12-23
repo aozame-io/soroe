@@ -111,8 +111,9 @@ export default function SignUp() {
 
 控件分为两类：
 
-- **与 HTML 相同**：`TextField`、`TextArea`、`Select`、`Switch`、`NumberField`、`SearchField`、`PasswordField`、`CodeField` 和 `FileField` 接受对应元素的属性。可以不管它们，用 `FormData` 读取，也可以用 `value` 和事件自己保存值
+- **与 HTML 相同**：`TextField`、`TextArea`、`Select`、`Switch`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`TimeSelect` 和 `FileField` 接受对应元素的属性。可以不管它们，用 `FormData` 读取，也可以用 `value` 和事件自己保存值
 - **传入值**：其他组件，如 `Choice`、`Slider`、`ComboBox` 和 `DatePicker`，接受 `value`（或 `checked`），并用新的值而不是事件来调用 `onChange`
+- **传入已选项**：`SegmentedControl` 和 `ListBox` 接受 `selected`，并用新的已选项调用 `onSelect`，与 `Tabs`、`Tree` 和 `DataTable` 相同
 
 监听文本框时，React 中可以用 `onChange` 或 `onInput`，Preact 和 hono/jsx 中请用 `onInput`。
 
@@ -162,4 +163,4 @@ export default function Delivery() {
 
 只要能提供值、错误和通知变化的方法，任何库都可以使用。把错误传给 `FormField`，把值和处理函数传给控件。组件不会保存表单库必须知道的状态。
 
-<!-- translated from: 7180d76ecb7a -->
+<!-- translated from: f9bc2ef5563a -->

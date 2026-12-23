@@ -7,7 +7,7 @@
 - `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`: [ボタン](./buttons.md)
 - `Menu`（操作の一覧が開くボタン）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-list-of-actions)
 - `CommandPalette`（すべての操作を名前で探す）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#all-actions-by-name)
-- `Tool`、`ToolButton`、`ToolMenu`、`ToolSeparator`: [ツールバー](./toolbars.md)
+- `Tool`、`ToolButton`、`ToolMenu`、`ToolSelect`、`ToolSeparator`: [ツールバー](./toolbars.md)
 
 ## 入力する {#type-something}
 
@@ -49,4 +49,4 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: 3d720b1fdc0a -->
+<!-- translated from: f7366ab0ed3b -->
