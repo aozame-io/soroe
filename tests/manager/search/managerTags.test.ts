@@ -138,6 +138,11 @@ describe('sidebar', () => {
     button().click();
     button().click();
     expect($('.soroe-filter-panel').hidden).toBe(true);
+    // A press in the canvas is an event of its own document: here, the window loses the focus
+    button().click();
+    expect($('.soroe-filter-panel').hidden).toBe(false);
+    globalThis.dispatchEvent(new Event('blur'));
+    expect($('.soroe-filter-panel').hidden).toBe(true);
   });
 
   test('a tags= URL wins over the default selection (back / forward too)', async () => {

@@ -109,6 +109,11 @@ describe('row menu', () => {
     expect($$('.soroe-row-menu')).toEqual([]);
     expect(document.activeElement).toBe(button);
     expect(button?.getAttribute('aria-expanded')).toBe('false');
+    // A press in the canvas is an event of its own document: here, the window loses the focus
+    button?.click();
+    expect($$('.soroe-row-menu')).toHaveLength(1);
+    globalThis.dispatchEvent(new Event('blur'));
+    expect($$('.soroe-row-menu')).toEqual([]);
   });
 
   test('it takes the arrow keys only while it is open', () => {

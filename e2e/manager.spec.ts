@@ -192,6 +192,17 @@ test.describe('manager', () => {
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
     });
 
+    for (const name of ['Settings', 'Tag filters']) {
+      test(`closes what "${name}" opened when the canvas is pressed`, async ({ catalog }) => {
+        const button = catalog.page.getByRole('button', { name });
+        await button.click();
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+        // The press is an event of the canvas's document, which the manager does not see
+        await catalog.iframe().click();
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+      });
+    }
+
     test('focuses the search with Ctrl+K', async ({ catalog }) => {
       await catalog.page.locator('body').press('Control+k');
       await expect(catalog.search()).toBeFocused();

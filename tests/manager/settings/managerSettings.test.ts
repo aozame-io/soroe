@@ -223,6 +223,10 @@ describe('sidebar menu', () => {
     expect(isOpen()).toBe(true);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(isOpen()).toBe(false);
+    // A press in the canvas is an event of its own document: here, the window loses the focus
+    open();
+    globalThis.dispatchEvent(new Event('blur'));
+    expect(isOpen()).toBe(false);
   });
 });
 
