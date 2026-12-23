@@ -73,4 +73,8 @@ export const zhHans: Words = {
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
   loading: '正在加载',
   loadMore: '加载更多',
+  keyboard: '屏幕键盘',
+  backspace: '删除',
+  enter: '确定',
+  capitals: '大写',
 };

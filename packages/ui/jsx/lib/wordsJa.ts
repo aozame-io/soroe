@@ -73,4 +73,8 @@ export const ja: Words = {
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
   loading: '読み込み中',
   loadMore: 'もっと見る',
+  keyboard: '画面のキーボード',
+  backspace: '1 文字消す',
+  enter: '確定',
+  capitals: '大文字',
 };

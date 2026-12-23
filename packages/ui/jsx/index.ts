@@ -235,3 +235,13 @@ export { Rating, type RatingProps } from './lib/rating';
 export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export { Keyboard, type KeyboardProps } from './lib/keyboard';
+export {
+  decimalKeys,
+  latinKeys,
+  numberKeys,
+  type KeyboardKey,
+  type KeyboardKeyParts,
+  type KeyboardLayout,
+} from './lib/keyboardKeys';
+export { kanaKeys } from './lib/keyboardKana';

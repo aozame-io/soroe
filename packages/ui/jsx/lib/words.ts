@@ -101,6 +101,11 @@ export type Words = ChatWords & {
   /** Lists and tables that load part by part */
   loading: string;
   loadMore: string;
+  /** Keyboard: the keys on the screen, and those of them that are drawn as an icon. */
+  keyboard: string;
+  backspace: string;
+  enter: string;
+  capitals: string;
 };
 
 export const en: Words = {
@@ -177,6 +182,10 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  keyboard: 'On-screen keyboard',
+  backspace: 'Delete',
+  enter: 'Enter',
+  capitals: 'Capitals',
 };
 
 export { ja } from './wordsJa';

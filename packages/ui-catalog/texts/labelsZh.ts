@@ -146,4 +146,11 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Infinite Scroll': '无限滚动',
   'Load More Button': '“加载更多”按钮',
   'Sorted By You': '由你排序',
+  Amount: '金额',
+  'Any Field': '输入到有焦点的输入框',
+  Hiragana: '平假名',
+  'Own Layout': '自己的布局',
+  Pin: 'PIN 码',
+  Shuffled: '打乱顺序',
+  'Without Field': '不用输入框',
 };

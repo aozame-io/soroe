@@ -21,6 +21,8 @@ export const chevronsUpDown = 'M5 6l3-3 3 3M5 10l3 3 3-3';
 export const chevronsLeft = 'M12.5 4l-4 4 4 4M7.5 4l-4 4 4 4';
 export const chevronsRight = 'M3.5 4l4 4-4 4M8.5 4l4 4-4 4';
 export const cornerDownLeft = 'M13.5 3v4.5a2 2 0 0 1-2 2h-9M6 6 2.5 9.5 6 13';
+export const backspace =
+  'M6 3.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6L2 8ZM8.25 6.25l3 3M11.25 6.25l-3 3';
 export const undo = 'M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7';
 export const redo = 'M10.5 3l3 3-3 3M13.5 6h-7a4 4 0 0 0 0 8H9';
 export const reload = 'M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.5H11';

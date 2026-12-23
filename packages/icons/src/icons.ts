@@ -45,6 +45,8 @@ export const ChevronsLeftIcon: Icon = (props) => svg(d.chevronsLeft, props);
 export const ChevronsRightIcon: Icon = (props) => svg(d.chevronsRight, props);
 /** Enter, return, reply. */
 export const CornerDownLeftIcon: Icon = (props) => svg(d.cornerDownLeft, props);
+/** Delete the character before, erase, on-screen keyboard. */
+export const BackspaceIcon: Icon = (props) => svg(d.backspace, props, false, s.backspace);
 /** Back, revert. */
 export const UndoIcon: Icon = (props) => svg(d.undo, props);
 /** Again, repeat. */

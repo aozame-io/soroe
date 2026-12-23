@@ -48,6 +48,7 @@ also has a table of the props, made from the source.
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
 - `Image`: [Pictures and video](./media.md)
+- `Keyboard`: [On-screen keyboard](./keyboard.md)
 
 ## Arrange the page
 

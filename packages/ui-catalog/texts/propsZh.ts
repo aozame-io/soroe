@@ -730,4 +730,17 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  "The keys: `numberKeys`, `decimalKeys`, `latinKeys`, `kanaKeys`, or a layout of the app's own.":
+    '按键：`numberKeys`、`decimalKeys`、`latinKeys`、`kanaKeys`，或应用自己的布局。',
+  'The id of the field it types into. The keyboard of the device then stays away from that field. Without one it types into the field that has the focus, or had it last.':
+    '它输入到的输入框的 id。设备键盘不会在该输入框弹出。不传时，它输入到有焦点的输入框，或最后有过焦点的输入框。',
+  'What it is, for screen readers.': '说明它是什么，供屏幕阅读器使用。',
+  'The typing keys stand at other places each time, so that nobody reads a PIN from where the fingers go. Each key still says what it types.':
+    '输入字符的键每次都在不同的位置，别人就无法从手指的位置读出 PIN 码。每个键仍然会报出它输入的字符。',
+  'Lets the keyboard of the device come up too for the field named by `for`.':
+    '让设备键盘也在 `for` 指定的输入框弹出。',
+  'Hears every key, also where there is no field: a game, a pad of its own.':
+    '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
+  'What the enter key does in a one-line field. Without it the form of the field is sent.':
+    '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
 };
