@@ -58,7 +58,7 @@ draws, values that code computes, or the code of your stories. The texts are in
 
 ## See components side by side
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
 
 The grid button next to the catalog's name opens a page with all components, each drawn live from its
 first story. Click one to open the story; the browser's back button takes you back to the same place.
