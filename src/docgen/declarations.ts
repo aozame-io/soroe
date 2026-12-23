@@ -6,7 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { aliased, typesEntry } from './packageTypes';
+import { observeFile, type FileRead } from './observed';
+import { aliased, forgetTypesEntries, typesEntry } from './packageTypes';
 import { matching, skipTrivia, splitMembers, stripComments } from './source';
 
 /** A file being read; `parent`: the declaration whose members are read. */
@@ -35,7 +36,7 @@ const EXTENSIONS = [
 const SCRIPTS = ['.js', '.jsx', '.mjs', '/index.js'];
 
 /** Package files don't change while the process runs (dev watches the project only). */
-const packageFiles = new Map<string, string | null>();
+const packageFiles = new Map<string, FileRead>();
 
 /** Told of every project file docgen reads (the compile cache lists them with its entry). */
 let onRead: ((path: string) => void) | undefined;
@@ -51,11 +52,11 @@ export function recordingReads<T>(record: (path: string) => void, run: () => T):
   }
 }
 
-function readText(path: string): string | undefined {
+/** A file as docgen sees it (a package's file as it was when first read), with no note taken. */
+export function fileNow(path: string): FileRead {
   const inPackage = path.includes('/node_modules/');
-  if (!inPackage) onRead?.(path);
   const cached = inPackage ? packageFiles.get(path) : undefined;
-  if (cached !== undefined) return cached ?? undefined;
+  if (cached !== undefined) return cached;
   let text: string | undefined;
   try {
     // oxlint-disable-next-line node/no-sync -- 型をたどる処理は同期（宣言ファイルを数個読むだけ、パッケージのものはキャッシュ）
@@ -63,8 +64,16 @@ function readText(path: string): string | undefined {
   } catch {
     text = undefined;
   }
-  if (inPackage) packageFiles.set(path, text ?? null);
-  return text;
+  const read = { path, text };
+  if (inPackage) packageFiles.set(path, read);
+  return read;
+}
+
+function readText(path: string): string | undefined {
+  if (!path.includes('/node_modules/')) onRead?.(path);
+  const read = fileNow(path);
+  observeFile(read);
+  return read.text;
 }
 
 /**
@@ -80,20 +89,38 @@ export function readModule(fromPath: string, spec: string): FileCtx | undefined 
     return entry === undefined ? undefined : readFile(entry);
   }
   const base = join(dirname(fromPath), spec.replace(/\.(?:[cm]?js|[jt]sx?)$/u, ''));
-  const known = resolvedModules.get(base);
-  if (known !== undefined) return readFile(known);
   const inPackage = base.includes('/node_modules/');
-  for (const ext of inPackage ? EXTENSIONS : [...EXTENSIONS, ...SCRIPTS]) {
-    const src = readText(base + ext);
-    if (src === undefined) continue;
-    if (inPackage) resolvedModules.set(base, base + ext);
-    return { path: base + ext, src, depth: 0 };
+  const exts = inPackage ? EXTENSIONS : [...EXTENSIONS, ...SCRIPTS];
+  const known = resolvedModules.get(base);
+  if (known !== undefined) {
+    // the files that were looked for before this one count as looked at, for whoever is watching
+    for (const read of known.missed) observeFile(read);
+    return readFile(known.path);
+  }
+  const missed: FileRead[] = [];
+  for (const ext of exts) {
+    if (!inPackage) onRead?.(base + ext);
+    const read = fileNow(base + ext);
+    observeFile(read);
+    if (read.text === undefined) {
+      missed.push(read);
+      continue;
+    }
+    if (inPackage) resolvedModules.set(base, { path: read.path, missed });
+    return { path: read.path, src: read.text, depth: 0 };
   }
   return undefined;
 }
 
-/** Package module paths (without extension) → the file they resolved to. */
-const resolvedModules = new Map<string, string>();
+/** Package module paths (without extension) → the file they resolved to and the ones tried before it. */
+const resolvedModules = new Map<string, { path: string; missed: FileRead[] }>();
+
+/** Forgets what was read from packages, as a new process has (for tests that change packages). */
+export function forgetPackageFiles(): void {
+  packageFiles.clear();
+  resolvedModules.clear();
+  forgetTypesEntries();
+}
 
 /** Reads a file by path (the entry of a lookup). */
 export function readFile(path: string): FileCtx | undefined {
