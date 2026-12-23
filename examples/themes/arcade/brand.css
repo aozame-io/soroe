@@ -1,0 +1,16 @@
+/* The components in the colors of the catalog: the same design system, inside and around the canvas. */
+.app-root {
+  --c-bg: #14173d;
+  --c-fg: #f4f4ff;
+  --c-muted: #b4b9f5;
+  --c-border: #4a52c4;
+  --c-surface: #232866;
+  --c-primary: #ffd60a;
+  --c-on-primary: #0d0f2b;
+  --c-danger: #ffb4ab;
+  --c-success: #8fd9a8;
+  --c-warning: #ffd27a;
+  --radius: 0px;
+
+  font-family: "Pixelify Sans Variable", ui-monospace, SFMono-Regular, menlo, consolas, monospace;
+}

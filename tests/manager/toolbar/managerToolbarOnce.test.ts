@@ -39,3 +39,30 @@ test('a step that asks for nothing draws nothing, and one that fails still draws
   askForToolbar(() => void (drawn += 1));
   expect(drawn).toBe(2);
 });
+
+test('a tool that asks for the toolbar while it is drawn gets a second drawing after the first, not one inside it', () => {
+  const order: string[] = [];
+  let asked = false;
+  const draw = (): void => {
+    order.push('start');
+    // As the dark mode addon does when it sets the theme of the story it is first drawn for
+    if (!asked) {
+      asked = true;
+      askForToolbar(draw);
+    }
+    order.push('end');
+  };
+  askForToolbar(draw);
+  expect(order).toEqual(['start', 'end', 'start', 'end']);
+});
+
+test('a drawing that fails does not hold back the next one', () => {
+  let drawn = 0;
+  expect(() => {
+    askForToolbar(() => {
+      throw new Error('broken addon');
+    });
+  }).toThrow('broken addon');
+  askForToolbar(() => void (drawn += 1));
+  expect(drawn).toBe(1);
+});

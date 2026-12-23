@@ -20,6 +20,7 @@ export type Locale = {
     filter: string;
     openSource: string;
     samples: string;
+    themes: string;
     unofficial: string;
     /** `{count}` に数が入る */
     stories: string;
@@ -73,6 +74,7 @@ export const ENGLISH = {
     filter: 'Filter by name',
     openSource: 'Open-source projects',
     samples: 'Soroe examples',
+    themes: 'Themes for the catalog UI',
     unofficial: 'Unofficial build',
     stories: '{count} stories',
     source: 'Source',
@@ -120,6 +122,7 @@ export const LOCALES: Record<string, Locale> = {
       filter: '名前で絞り込む',
       openSource: 'オープンソースのプロジェクト',
       samples: 'Soroe の見本',
+      themes: 'カタログの画面のテーマ',
       unofficial: '非公式ビルド',
       stories: 'ストーリー {count} 個',
       source: 'ソース',
@@ -211,6 +214,7 @@ export const LOCALES: Record<string, Locale> = {
       filter: '按名称筛选',
       openSource: '开源项目',
       samples: 'Soroe 示例',
+      themes: '目录界面的主题',
       unofficial: '非官方构建',
       stories: '{count} 个故事',
       source: '源代码',

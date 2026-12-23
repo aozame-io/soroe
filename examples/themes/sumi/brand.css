@@ -1,0 +1,18 @@
+/* The components in the colors of the catalog: the same design system, inside and around the canvas. */
+.app-root {
+  --c-bg: #fbf9f4;
+  --c-fg: #22201c;
+  --c-muted: #555045;
+  --c-border: #c9bfa8;
+  --c-surface: #e4dccb;
+  --c-primary: #b7282e;
+  --c-on-primary: #fbf9f4;
+  --c-danger: #b3261e;
+  --c-success: #1d6b3a;
+  --c-warning: #8a5a00;
+  --radius: 2px;
+
+  font-family:
+    "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", "BIZ UDPMincho",
+    serif;
+}

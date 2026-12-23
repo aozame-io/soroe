@@ -63,3 +63,23 @@ requests are mocked with [MSW](./writing-stories/mocking-data-and-modules/mockin
 | [SvelteKit](https://aozame-io.github.io/soroe/demo/sveltekit/)   | [`examples/sveltekit`](../examples/sveltekit) | [SvelteKit](./get-started/frameworks/sveltekit.md) |
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../examples/tailwind)   | [Styling and CSS](./configure/styling-and-css.md)  |
+
+## Themes for the catalog UI
+
+The React shop admin again, ten times: each catalog gives Soroe's own screens another look with a
+[theme](./configure/theming.md). Every one sets all the variables of the theme, the logo or title, the favicon and the
+colors of the docs pages, and draws the components in the same colors. The Welcome page of each catalog lists the files
+that do it.
+
+| Catalog                                                                 | Source                                                      | What it changes                                                                   |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Terminal](https://aozame-io.github.io/soroe/demo/theme-terminal/)      | [`examples/themes/terminal`](../examples/themes/terminal)   | Green on black, one monospaced web font, square corners, entries named like files |
+| [Newsprint](https://aozame-io.github.io/soroe/demo/theme-newsprint/)    | [`examples/themes/newsprint`](../examples/themes/newsprint) | Serif web font, black rules, one red, the panel on the right                      |
+| [Neon](https://aozame-io.github.io/soroe/demo/theme-neon/)              | [`examples/themes/neon`](../examples/themes/neon)           | Violet surfaces, a magenta accent, cyan for tabs and switches, a logo image       |
+| [Blueprint](https://aozame-io.github.io/soroe/demo/theme-blueprint/)    | [`examples/themes/blueprint`](../examples/themes/blueprint) | White lines on blue, selection in white, entries in capitals                      |
+| [Matcha](https://aozame-io.github.io/soroe/demo/theme-matcha/)          | [`examples/themes/matcha`](../examples/themes/matcha)       | Tea greens, a rounded web font, large radii, taller controls                      |
+| [High contrast](https://aozame-io.github.io/soroe/demo/theme-contrast/) | [`examples/themes/contrast`](../examples/themes/contrast)   | Black, white and one color, light and dark, larger text                           |
+| [Sumi](https://aozame-io.github.io/soroe/demo/theme-sumi/)              | [`examples/themes/sumi`](../examples/themes/sumi)           | A Mincho typeface, paper colors, the UI and the sidebar entries in Japanese       |
+| [Harbor](https://aozame-io.github.io/soroe/demo/theme-harbor/)          | [`examples/themes/harbor`](../examples/themes/harbor)       | A company's design system: a logo, and a light and a dark theme of its own        |
+| [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../examples/themes/ember)         | Warm dark browns, an orange accent, a logo image                                  |
+| [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../examples/themes/arcade)       | A pixel web font, navy and yellow, larger text, no rounded corner anywhere        |

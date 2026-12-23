@@ -1,8 +1,9 @@
 # Gallery
 
 Catalogs to open and try, all built with Soroe. The first group holds the stories of well-known open-source
-projects, written for Storybook. The second is made from the [`examples/`](../examples) folder;
-[Live examples](./examples.md) lists every one of those.
+projects, written for Storybook. The second shows one catalog with ten [themes](./configure/theming.md) for Soroe's own
+screens. The third is made from the [`examples/`](../examples) folder; [Live examples](./examples.md) lists every one of
+those.
 
 ::: info Unofficial builds
 We built the open-source catalogs ourselves, from the public repositories, to show that their stories work in

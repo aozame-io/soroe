@@ -1,0 +1,16 @@
+/* The components in the colors of the catalog: the same design system, inside and around the canvas. */
+.app-root {
+  --c-bg: #0f4690;
+  --c-fg: #eef5ff;
+  --c-muted: #c4dbf7;
+  --c-border: #6ba3e6;
+  --c-surface: #1a57a8;
+  --c-primary: #fff;
+  --c-on-primary: #0b3a7a;
+  --c-danger: #ffb4ab;
+  --c-success: #8fd9a8;
+  --c-warning: #ffd27a;
+  --radius: 2px;
+
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+}

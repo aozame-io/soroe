@@ -1,0 +1,32 @@
+/** The theme of this catalog: the UI (./manager.ts) and the docs pages (./preview.tsx) use the same one. */
+import { create } from '@soroe/soroe/theming';
+
+export const theme = create({
+  base: 'light',
+  brandTitle: 'The Daily Component',
+  brandImage: './logo.svg',
+  fontBase: "'Lora Variable', georgia, 'Times New Roman', serif",
+  colorPrimary: '#b3261e',
+  colorSecondary: '#b3261e',
+  appBg: '#f4efe4',
+  appContentBg: '#fbf8f1',
+  appHoverBg: '#ebe4d4',
+  appPreviewBg: '#fbf8f1',
+  appBorderColor: '#1c1a17',
+  appBorderRadius: 0,
+  textColor: '#1c1a17',
+  textInverseColor: '#fbf8f1',
+  textMutedColor: '#5a544a',
+  barBg: '#f4efe4',
+  barTextColor: '#5a544a',
+  barHoverColor: '#1c1a17',
+  barSelectedColor: '#b3261e',
+  buttonBg: '#fbf8f1',
+  buttonBorder: '#1c1a17',
+  booleanBg: '#7a7264',
+  booleanSelectedBg: '#1c1a17',
+  inputBg: '#ffffff',
+  inputBorder: '#1c1a17',
+  inputTextColor: '#1c1a17',
+  inputBorderRadius: 0,
+});

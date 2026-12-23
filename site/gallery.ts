@@ -7,6 +7,7 @@
  * - ロゴは、持ち主の決まりがはっきり許していなければ使わない（いまのどれも許していない）
  */
 import type { SourceName } from '../bench/oss/sources';
+import { THEMES } from '../examples/themes/shared/themes';
 
 /** 公開プロジェクトのカタログを置くフォルダ。`<SITE>catalogs/<id>/` で開く。チャンネルには分けず、サイトに 1 つだけ */
 export const CATALOG_DIR = 'catalogs';
@@ -129,3 +130,11 @@ export const SAMPLES: SampleCatalog[] = [
     shot: 'path=/story/components-card--with-actions',
   },
 ];
+
+/** カタログの画面のテーマを作り込んだ例（examples/themes）。同じストーリーを、テーマごとのカタログで開く */
+export const THEMED: SampleCatalog[] = THEMES.map(({ id, name }) => ({
+  id: `theme-${id}`,
+  name,
+  renderer: 'React',
+  shot: 'path=/story/pages-dashboard--default',
+}));
