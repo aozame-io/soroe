@@ -12,7 +12,7 @@ export {
   textArea,
   textField,
 } from './field';
-export { icon, ICON_NAMES, type IconName, type IconRef, type IconSize } from './icons';
+export { drawing, icon, ICON_NAMES, type IconName, type IconRef, type IconSize } from './icons';
 export { menuAnchor, menuBody, menuCheckbox, menuDetails, menuField } from './menu';
 export { log, logName, logText, panelHead } from './panel';
 export { tabList } from './tabs';

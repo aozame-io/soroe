@@ -341,8 +341,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "フォームで送るときの、2 つの欄の名前。例: `['from', 'to']`。",
   'The page itself.': 'ページの中身。',
-  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
-    'メニューのボタンが広い画面にも出ます。押すとページの一覧が隠れ、もう一度押すと戻ります。',
   'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
     '中身の横、終わりの側に出すもの。選んだものの詳細、設定、ページの見出しの一覧、チャットなど。バーのボタンで閉じたり開いたりできます。小さい画面では `Drawer` に入ります。',
   'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
@@ -356,6 +354,17 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
     '`aside` の幅（px）。アプリの側で持つときに、`onAsideWidthChange` と一緒に渡します。',
   'How wide it is at first: 320px.': '最初の幅。書かなければ 320px。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again. With `rail` they are not hidden but become a narrow row of icons: give every item of the `NavList` an `icon`.':
+    'メニューのボタンが広い画面にも出ます。押すとページの一覧が隠れ、もう一度押すと戻ります。`rail` にすると、隠れる代わりにアイコンだけの細い列になります。`NavList` のどの項目にも `icon` を付けてください。',
+  'The edge of the pages can be dragged, and moved with the arrow keys: from 180px to 480px.':
+    'ページの一覧の端をドラッグするか矢印キーで動かして、幅を 180px から 480px のあいだで変えられます。',
+  'How wide the pages are, in px, where the app keeps that: with `onNavWidthChange`.':
+    'ページの一覧の幅（px）。アプリの側で持つときに、`onNavWidthChange` と一緒に渡します。',
+  'How wide they are at first: 220px.': '最初の幅。書かなければ 220px。',
+  'The name of the list, for screen readers: `Pages`.':
+    '一覧の名前。読み上げソフトが使います。例: `Pages`。',
+  'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
+    'アイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。アイコンの無い項目は、題の最初の 1 文字を見せます。ページを畳む `AppLayout`（`navCollapsible="rail"`）の中では、自動でこの形になります。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -589,8 +598,103 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
   'A light fill under the line.': '線の下を薄く塗ります。',
+  'The Markdown: CommonMark with the tables, task lists, ~~strikethrough~~ and bare links of GitHub.':
+    'Markdown の文章。CommonMark に、GitHub の表、タスクリスト、~~打ち消し線~~、記号なしのリンクを足したものを読みます。',
+  'The level a `#` gets in a page that has its own `<h1>`: with `2`, `#` is an `<h2>`. None goes past `<h6>`.':
+    '自分の `<h1>` があるページの中で `#` が何番目の見出しになるか。`2` なら `#` は `<h2>` です。`<h6>` より下にはなりません。',
+  'Every line end in a paragraph is a line break, as in a comment on GitHub or a chat.':
+    '段落の中の改行を全部そのまま改行にします。GitHub のコメントやチャットと同じです。',
+  '`false` loads no pictures: each is a link with its description. For a text from a stranger, who would learn who opened it.':
+    '`false` にすると画像を読み込まず、画像はその説明のリンクになります。知らない人の文章に使います。画像を読み込むと、誰が開いたかがその人に伝わるからです。',
+  'Links open in a new tab.': 'リンクを新しいタブで開きます。',
   'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
     'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
+  'With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt, Shift and an arrow key. Called with the event and its new times, which begin as before.':
+    'これがあると、予定を長く、または短くできます。下の端をポインターでつかむか、Alt と Shift と矢印キーで変えます。予定と新しい時刻が渡されます。始まりの時刻は変わりません。',
+  'Said after an event was moved or changed its length: `(title, when) => title + ", " + when`.':
+    '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'Where it is, in seconds.': '今の再生位置。秒で渡します。',
+  'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
+    '全体の長さ。秒で渡します。長さが分かるまで（0）と、終わりが無いときは、線を動かせません。',
+  'Up to which second it is loaded. Drawn on the line.': '何秒まで読み込んだか。線に描きます。',
+  'Called with the time to go to: once when a drag is let go, and for each press of a key. While it is dragged, only the line and the time beside it move.':
+    '移る先の時間を受けて呼ばれます。つかんで引いたときは離したときに 1 回、キーでは押すごとに呼ばれます。引いている間は、線と横の時間だけが動きます。',
+  'Its name for screen readers. Left out, `Seek` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「再生位置」になります。',
+  'How many seconds an arrow key moves it.': '矢印キーで動く秒数。',
+  'What is written at its right end: how long it is, how much is left (`-1:20`), or no times at all.':
+    '右の端に書くもの。全体の長さか、残りの時間（`-1:20`）か、時間を出さないかを選びます。',
+  'From 0 to 1.': '0 から 1 の値。',
+  'With it there is a button that turns the sound off and on again.':
+    '渡すと、音を消して戻すボタンが付きます。',
+  '`ChatMessages`, and a `ChatInput` below.': '`ChatMessages` と、その下の `ChatInput`。',
+  'What the conversation is, for screen readers: `Conversation with Soroe`.':
+    '何の会話か。読み上げソフト用です。例: `Conversation with Soroe`',
+  '`ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones.':
+    '`ChatMessage` を古い順に並べます。日付や、古いメッセージを読み込むボタンなども間に置けます。',
+  'The name of the button that goes back to the end: `Go to the latest`.':
+    '最後まで戻るボタンの名前。例: `Go to the latest`',
+  'Who wrote it: `You`, `Soroe`. Screen readers say it before the message.':
+    '書いた人。例: `You`、`Soroe`。読み上げソフトはメッセージの前に読みます。',
+  'Written by the person at the screen: at the other side, in the accent color.':
+    '画面の前の人が書いたメッセージです。反対側に、アクセントの色で出ます。',
+  'Shows the name above the message: where more than two people write.':
+    'メッセージの上に名前を出します。3 人以上が書く会話で使います。',
+  'An `Avatar` or an icon beside the message.': 'メッセージの横に置く `Avatar` かアイコン。',
+  'When it was written, as the app writes times: `10:42`, a `RelativeTime`.':
+    '書いた時刻。アプリの書き方で渡します。例: `10:42`、`RelativeTime`',
+  'The message is still coming in. Three dots show after what is there, and screen readers get the whole message once this is over, not every piece.':
+    'メッセージがまだ届いている途中です。届いた分の後ろに 3 つの点が出ます。読み上げソフトには、届くたびではなく、終わったときに全体が 1 回だけ伝わります。',
+  'No bubble around it: a long answer with headings, lists and code.':
+    '吹き出しで囲みません。見出しや箇条書きやコードのある長い答えに使います。',
+  "The person's own message is on its way. Said below it, once it takes more than a moment.":
+    '自分のメッセージを送っている途中です。少し時間がかかったときだけ、メッセージの下に送信中と出ます。',
+  'What went wrong with it, below the message, and what to do: `Not sent. Check the connection.`':
+    'うまくいかなかったことと、次にすること。メッセージの下に出ます。例: `Not sent. Check the connection.`',
+  'With an `error`, a button to try again shows beside it.':
+    '`error` があるとき、その横にやり直すボタンが出ます。',
+  '`ChatAttachment`s that came with it.': '一緒に届いた `ChatAttachment`。',
+  'Buttons below the message: copy, try again, a rating.':
+    'メッセージの下のボタン。コピー、やり直し、評価など。',
+  'The message. Text, or what the app draws from Markdown.':
+    'メッセージ。文字か、アプリが Markdown から描いたもの。',
+  'What they are, for screen readers: `Suggestions`.':
+    '何の並びか。読み上げソフト用です。例: `Suggestions`',
+  'Things to say, each short enough for a button.':
+    '言えること。どれもボタンに収まる長さにします。',
+  'Told the one that is pressed. Send it, or put it into the field.':
+    '押されたものが渡されます。そのまま送るか、入力欄に入れます。',
+  'What the field is, for screen readers: `Message`.':
+    '何の欄か。読み上げソフト用です。例: `Message`',
+  'Told the text, without the space around it, on Enter and on the button. The field is emptied. Not told for an empty text, unless there are `attachments`.':
+    'Enter を押したときとボタンを押したときに、前後の空白を除いた文字が渡されます。欄は空になります。文字が空のときは呼ばれません。`attachments` があるときは空でも呼ばれます。',
+  'The text, where the app keeps it: for a draft, or to fill it from a suggestion.':
+    '文字。アプリの側で持つときに渡します。下書きを残すときや、提案から欄に入れるときに使います。',
+  'Told every change of the text. With `value`, also the empty text after a message is sent.':
+    '文字が変わるたびに渡されます。`value` があるときは、送ったあとの空の文字も渡されます。',
+  'A reply is coming in: nothing is sent, and with `onStop` the button stops the reply.':
+    '返事が届いている途中です。この間は送れません。`onStop` があると、ボタンは返事を止めるボタンになります。',
+  '`enter`: Enter sends and Shift+Enter is a new line. `mod-enter`: Enter is a new line and Ctrl or ⌘ with Enter sends, for long texts. On a phone Enter is always a new line.':
+    '`enter`: Enter で送り、Shift+Enter で改行します。`mod-enter`: Enter で改行し、Ctrl か ⌘ と Enter で送ります。長い文章に向きます。スマートフォンでは Enter はいつも改行です。',
+  'Told the files that are chosen with the button, pasted or dropped. With it, the button shows.':
+    'ボタンで選んだファイル、貼り付けたファイル、ドロップしたファイルが渡されます。これがあるとボタンが出ます。',
+  'The kinds of files, as in HTML: `image/*,.pdf`.':
+    'ファイルの種類。HTML と同じ書き方です。例: `image/*,.pdf`',
+  'What is attached and not yet sent, above the field: `ChatAttachment`s.':
+    '添付して、まだ送っていないもの。欄の上に出ます。`ChatAttachment` を渡します。',
+  'More buttons beside the one for files: a microphone, a menu.':
+    'ファイルのボタンの横に置く、ほかのボタン。マイクやメニューなど。',
+  'The names of the buttons: `Send`, `Stop`, `Attach files`.':
+    'ボタンの名前。例: `Send`、`Stop`、`Attach files`',
+  'The name of the file.': 'ファイルの名前。',
+  'More about it: the size, or that it is still on its way.':
+    'ファイルについての補足。大きさや、まだ送っている途中であることなど。',
+  'A small picture of it. Without one, a paperclip shows.':
+    'ファイルの小さい画像。無ければクリップのアイコンが出ます。',
+  'With it, a button takes the file away: before the message is sent.':
+    'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
+  'A link to open or to save it: in a message that was sent.':
+    '開くか保存するためのリンク。送ったあとのメッセージで使います。',
 };

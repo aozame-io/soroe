@@ -34,8 +34,10 @@ test.describe('addon-a11y', () => {
 
   test('should not load axe while the tab is closed', async ({ catalog }) => {
     const axe: string[] = [];
+    // ファイル名が axe で始まるものだけを見る（axe-core/…、axe.min-<hash>.js）。「axe」を含むだけだと、
+    // manager-0xaxedj9.js のように、ハッシュにたまたま axe が入ったファイルまで拾う
     catalog.page.on('request', (r) => {
-      if (/axe/u.test(r.url())) axe.push(r.url());
+      if (/\/axe[.-]/u.test(new URL(r.url()).pathname)) axe.push(r.url());
     });
     await catalog.open('react', 'path=/story/components-button--primary');
     await catalog.viewAddonPanel('Controls');

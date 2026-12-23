@@ -32,4 +32,7 @@ export const theme = create({
   fontSize: 16,
   smallBorderRadius: 0,
   pillBorderRadius: 0,
+  // Icons: square ends and pointed corners, and a line as heavy as the pixels of the typeface
+  iconCorners: 'sharp',
+  iconStroke: 1.6,
 });

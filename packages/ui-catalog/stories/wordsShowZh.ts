@@ -139,4 +139,33 @@ export const zhShow = {
   Milk: '牛奶',
   Sugar: '糖',
   Stock: '库存',
+  'Ask anything': '随便问',
+  You: '你',
+  'Which button do I use to delete a file?': '删除文件该用哪个按钮？',
+  'Use a Button with the danger tone, and ask once more in a dialog before the file is gone.':
+    '使用 danger 色调的 Button，并在文件删除前用对话框再确认一次。',
+  'Here is a short answer that comes in piece by piece, as from a model.':
+    '这是一段像模型回答那样、一点一点到达的简短回答。',
+  'Conversation with Soroe': '与 Soroe 的对话',
+  'Try again': '重试',
+  'Good answer': '回答得好',
+  'Bad answer': '回答得不好',
+  Suggestions: '建议',
+  'Summarize this page': '总结这个页面',
+  'Write a reply': '写一封回复',
+  'Explain this error': '解释这个错误',
+  'Can you check the numbers on page 2?': '能帮我核对第 2 页的数字吗？',
+  'Design team': '设计团队',
+  'The new icons are in. Can someone look at them today?':
+    '新图标已经加进来了。今天有人能看一下吗？',
+  'I will, after lunch.': '午饭后我来看。',
+  'Thank you!': '谢谢！',
+  'Write to the team': '给团队写消息',
+  'How do I add a dark theme?': '怎样加入深色主题？',
+  'Put the provider around the app and give it the theme. Every component follows it, and nothing is drawn again when it changes.':
+    '用 provider 包住应用，并把主题传给它。所有组件都会跟随主题，切换时不会重新绘制。',
+  'Not sent. Check the connection.': '未发送。请检查网络连接。',
+  'And how do I change the accent color?': '那强调色怎么改？',
+  'Never mind, I found it.': '没事了，我找到了。',
+  Message: '消息',
 };

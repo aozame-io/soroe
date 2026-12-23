@@ -15,7 +15,7 @@ body:has(.app-layout) {
 }
 
 .app-layout.has-nav {
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 /* The last column is as wide as the part at the end, and nothing when that is closed */
@@ -24,7 +24,7 @@ body:has(.app-layout) {
 }
 
 .app-layout.has-nav.has-aside {
-  grid-template-columns: 220px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 .bar {
@@ -52,8 +52,11 @@ body:has(.app-layout) {
 }
 
 .side {
+  position: relative;
   box-sizing: border-box;
   grid-row: 2;
+  width: 220px;
+  max-width: 60vw;
   padding: var(--soroe-space-xl);
   padding-block-end: calc(var(--soroe-space-xl) + var(--soroe-safe-bottom));
   padding-inline-start: calc(var(--soroe-space-xl) + var(--soroe-safe-start));
@@ -89,8 +92,14 @@ body:has(.app-layout) {
   overflow: auto;
 }
 
-/* On the line at the start of the part, with more room around it to take hold of */
-.aside-handle {
+/* Folded to a row of icons */
+.side.is-rail {
+  width: auto;
+  padding: var(--soroe-space-xl) var(--soroe-space-m);
+}
+
+/* On the line at the inner edge of a side, with more room around it to take hold of */
+.handle {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -100,12 +109,22 @@ body:has(.app-layout) {
   cursor: col-resize;
 }
 
-.aside-handle:hover,
-.aside-handle:active {
+.handle.is-start {
+  inset-inline: auto 0;
+}
+
+.handle:hover,
+.handle:active {
   border-inline-start: 2px solid var(--soroe-accent-mark);
 }
 
-.aside-handle:focus-visible {
+.handle.is-start:hover,
+.handle.is-start:active {
+  border-inline: 0 solid var(--soroe-accent-mark);
+  border-inline-end-width: 2px;
+}
+
+.handle:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
 }

@@ -9,7 +9,7 @@ import { expect } from 'bun:test';
 
 import { boolean, integer, record } from 'fast-check';
 
-import { shifted } from '../../packages/ui/jsx/lib/scheduleMoves';
+import { shifted, stretched } from '../../packages/ui/jsx/lib/scheduleMoves';
 import { oracle } from './oracle';
 
 const MINUTE = 60_000;
@@ -61,5 +61,42 @@ oracle<Move>({
     const to = from + days * DAY + (isWhole ? 0 : (kept - start) * MINUTE);
     expect(moved).toEqual({ start: text(to, isWhole), end: text(to + span, isWhole) });
     expect(ms(moved.end) - ms(moved.start)).toBe(span);
+  },
+});
+
+oracle<Move>({
+  law: 'for every event and every change of its end, the event begins when it did and is that much longer, but never shorter than a quarter of an hour, or than one day for whole days, which change by days only',
+  authority:
+    'docs/ui/components/dates.md "Changing how long an event is"; the comment on `stretched`',
+  inputs: record({
+    day: integer({ min: 0, max: 800 }),
+    start: integer({ min: 0, max: 1439 }),
+    length: integer({ min: 0, max: 3000 }),
+    isWhole: boolean(),
+    days: integer({ min: -5, max: 5 }),
+    quarters: integer({ min: -96, max: 96 }),
+  }),
+  edges: [
+    { day: 355, start: 570, length: 30, isWhole: false, days: 0, quarters: 1 },
+    { day: 355, start: 570, length: 30, isWhole: false, days: 0, quarters: -1 },
+    { day: 355, start: 570, length: 30, isWhole: false, days: 0, quarters: -2 },
+    { day: 355, start: 570, length: 0, isWhole: false, days: 0, quarters: 0 },
+    { day: 355, start: 1425, length: 15, isWhole: false, days: 0, quarters: 1 },
+    { day: 364, start: 1380, length: 120, isWhole: false, days: 1, quarters: 0 },
+    { day: 357, start: 0, length: 1440, isWhole: true, days: -1, quarters: 4 },
+    { day: 357, start: 0, length: 1440, isWhole: true, days: -2, quarters: 0 },
+    { day: 357, start: 0, length: 0, isWhole: true, days: 3, quarters: 0 },
+  ],
+  check: async ({ day, start, length, isWhole, days, quarters }) => {
+    const from = FIRST + day * DAY + (isWhole ? 0 : start * MINUTE);
+    const span = isWhole ? Math.floor(length / 1440) * DAY : length * MINUTE;
+    const event = { start: text(from, isWhole), end: text(from + span, isWhole) };
+    const changed = stretched(event, { days, minutes: quarters * 15 });
+    const wanted = span + days * DAY + (isWhole ? 0 : quarters * 15 * MINUTE);
+    const least = isWhole ? 0 : 15 * MINUTE;
+    expect(changed).toEqual({
+      start: event.start,
+      end: text(from + Math.max(wanted, least), isWhole),
+    });
   },
 });

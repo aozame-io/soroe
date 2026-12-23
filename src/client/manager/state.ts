@@ -29,6 +29,8 @@ type ManagerConfig = {
   wsToken: string | undefined;
   /** The build has a list of the stories that a branch changed (`--review`). */
   review: boolean;
+  /** The lists of the catalogs of `compare` that have one of their own (id to file). The others show the first one's. */
+  reviews: Record<string, string>;
   /** An addon listens to the channel in the dev server. */
   serverChannel: boolean;
 };
@@ -58,6 +60,11 @@ function readConfig(): ManagerConfig {
     docsMode: c['docsMode'] === true,
     wsToken: stringOr(c['wsToken']),
     review: c['review'] === true,
+    reviews: Object.fromEntries(
+      Object.entries(isRecord(c['reviews']) ? c['reviews'] : {}).filter(
+        (e): e is [string, string] => typeof e[1] === 'string',
+      ),
+    ),
     serverChannel: c['serverChannel'] === true,
   };
 }

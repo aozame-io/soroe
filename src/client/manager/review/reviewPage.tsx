@@ -15,6 +15,7 @@ import { t } from '../../i18n';
 import { InlineMarkdown } from '../inlineMarkdown';
 import { ago } from '../relativeTime';
 import { copy } from '../ui';
+import { Points } from './compareView';
 
 import s from './review.module.css';
 
@@ -38,6 +39,8 @@ export type ReviewView = {
         seen: ReadonlySet<string>;
       }
     | undefined;
+  /** Chooses the point in the past whose changes are listed, when the catalog has several. */
+  points?: ((id: string) => void) | undefined;
   /** The list of changes is still on its way. */
   loading?: boolean;
   /** A newer review waits. */
@@ -242,6 +245,7 @@ function Review({ view, review }: { view: ReviewView; review: NonNullable<Review
         {changed === undefined ? (
           <Button onClick={() => void view.dismiss()}>{t('Dismiss')}</Button>
         ) : null}
+        {view.points === undefined ? null : <Points labelled onSource={view.points} />}
       </header>
       <Banner view={view} />
       <div class={s['review-summary']}>

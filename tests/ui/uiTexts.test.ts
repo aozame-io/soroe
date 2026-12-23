@@ -136,6 +136,12 @@ describe('how long ago', () => {
     }));
 });
 
+test('a player says where it is in each language', () => {
+  expect(en.timeOf('1 minute', '3 minutes')).toBe('1 minute of 3 minutes');
+  expect(ja.timeOf('1 分', '3 分')).toBe('3 分 のうち 1 分');
+  expect(zhHans.timeOf('1分钟', '3分钟')).toBe('1分钟，共 3分钟');
+});
+
 test('a rating and the people who are not shown have their words in each language', () => {
   expect([en.outOf(3, 5), en.more(2)]).toEqual(['3 of 5', '2 more']);
   expect([ja.outOf(3, 5), ja.more(2)]).toEqual(['5 のうち 3', 'ほか 2 人']);
@@ -164,5 +170,22 @@ test('a board and a schedule have their words in each language', () => {
   expect([ja.movedEvent('朝会', '12月22日'), zhHans.movedEvent('站会', '12月22日')]).toEqual([
     '朝会、12月22日',
     '站会，12月22日',
+  ]);
+});
+
+test('a chat has its words in each language', () => {
+  expect([en.send, en.stop, en.attach, en.attached, en.latest, en.sending, en.retry]).toEqual([
+    'Send',
+    'Stop',
+    'Attach files',
+    'Attached files',
+    'Go to the latest',
+    'Sending',
+    'Try again',
+  ]);
+  expect([en.writing('Soroe'), ja.writing('Soroe'), zhHans.writing('Soroe')]).toEqual([
+    'Soroe is writing',
+    'Soroeが書いています',
+    'Soroe正在输入',
   ]);
 });
