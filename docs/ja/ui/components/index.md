@@ -48,6 +48,7 @@
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 - `Image`: [画像と動画](./media.md)
+- `AvatarUpload`、`ImageCrop`、`useImageCrop`: [切り抜きとプロフィール画像](./cropping.md)
 
 ## ページを組み立てる {#arrange-the-page}
 
@@ -57,4 +58,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 
-<!-- translated from: 4e8ff42fa247 -->
+<!-- translated from: b978b9d2ac99 -->

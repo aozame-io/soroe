@@ -47,6 +47,7 @@
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `Image`：[图片和视频](./media.md)
+- `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
 
 ## 组织页面 {#arrange-the-page}
 
@@ -56,4 +57,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: 4e8ff42fa247 -->
+<!-- translated from: b978b9d2ac99 -->

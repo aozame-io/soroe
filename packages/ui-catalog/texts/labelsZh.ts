@@ -153,4 +153,12 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Kinds: '种类',
   'Part Of A Page': '页面的一部分',
   'Whole Window': '铺满窗口',
+  Camera: '相机',
+  File: '自己的文件',
+  Ratios: '选择框的形状',
+  Refused: '无法接收的文件',
+  Round: '圆形框',
+  Save: '导出',
+  'Save Fails': '保存失败时',
+  Square: '方形',
 };

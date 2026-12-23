@@ -281,6 +281,12 @@ export const EyedropperIcon: Icon = (props) => svg(d.eyedropper, props);
 export const RulerIcon: Icon = (props) => svg(d.ruler, props, false, s.ruler);
 /** Degrees, rotation, perspective. */
 export const AngleIcon: Icon = (props) => svg(d.angle, props);
+/** Turn, counterclockwise, quarter turn. */
+export const RotateLeftIcon: Icon = (props) => svg(d.rotateLeft, props);
+/** Turn, clockwise, quarter turn. */
+export const RotateRightIcon: Icon = (props) => svg(d.rotateRight, props);
+/** Mirror, reflect, left and right. */
+export const FlipHorizontalIcon: Icon = (props) => svg(d.flipHorizontal, props);
 /** Turn, orbit, spin. */
 export const Rotate3dIcon: Icon = (props) => svg(d.rotate3d, props, false, s.rotate3d);
 

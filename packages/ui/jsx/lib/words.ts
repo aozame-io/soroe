@@ -4,9 +4,13 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 
-export type Words = ChatWords & {
+/** The words of the parts that keep theirs in a file of their own. */
+type Apart = ChatWords & CropWords;
+
+export type Words = Apart & {
   /** Calendar */
   previousMonth: string;
   nextMonth: string;
@@ -110,6 +114,7 @@ export type Words = ChatWords & {
 
 export const en: Words = {
   ...enChat,
+  ...enCrop,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',

@@ -153,4 +153,12 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Kinds: '種類',
   'Part Of A Page': 'ページの一部',
   'Whole Window': '画面いっぱい',
+  Camera: 'カメラ',
+  File: '自分のファイル',
+  Ratios: '枠の形を選ぶ',
+  Refused: '受け取れないファイル',
+  Round: '丸い枠',
+  Save: '書き出す',
+  'Save Fails': '保存に失敗したとき',
+  Square: '四角',
 };
