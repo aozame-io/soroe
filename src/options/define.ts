@@ -190,9 +190,9 @@ export type UserConfig = {
   refs?: Record<string, RefConfig | { disable: boolean } | false> | undefined;
   /**
    * The same catalog from before a change (a build of the main branch, or the last release), as a url or
-   * `{ url, title }`. Adds a toolbar button that shows each story before and after the change. A list
-   * gives several points in the past to choose from in the comparison; the first is shown first.
-   * `--compare <url>` wins, and can be given several times.
+   * `{ url, title, ref }`. Adds a toolbar button that shows each story before and after the change. A list
+   * gives several points in the past to choose from; the first is shown first. `ref` is the git ref a catalog
+   * was built from, for `soroe build --review`. `--compare <url>` wins, and can be given several times.
    */
   compare?: string | CompareConfig | (string | CompareConfig)[] | undefined;
   /** Storybook's `security` options for the dev server. */

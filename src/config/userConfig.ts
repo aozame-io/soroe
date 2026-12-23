@@ -60,7 +60,9 @@ export function toUserConfig(value: unknown): UserConfig {
 function toCompareOne(value: unknown): string | CompareConfig | undefined {
   if (!isRecord(value)) return stringOr(value);
   const url = stringOr(value['url']);
-  return url === undefined ? undefined : { url, title: stringOr(value['title']) };
+  return url === undefined
+    ? undefined
+    : { url, title: stringOr(value['title']), ref: stringOr(value['ref']) };
 }
 
 function toCompare(value: unknown): UserConfig['compare'] {

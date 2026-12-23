@@ -2,6 +2,11 @@ dialog.drawer {
   width: min(360px, calc(100vw - var(--soroe-space-3xl)));
   height: 100dvh;
   max-height: none;
+
+  /* Not under the notch or the bar to swipe home, on the side where the drawer is */
+  padding-block: calc(var(--soroe-space-xl) + var(--soroe-safe-top))
+    calc(var(--soroe-space-xl) + var(--soroe-safe-bottom));
+  padding-inline-end: calc(var(--soroe-space-xl) + var(--soroe-safe-end));
   margin-block: 0;
   margin-inline: auto 0;
   border-width: 0;
@@ -9,13 +14,19 @@ dialog.drawer {
 }
 
 dialog.drawer.is-start {
+  padding-inline: calc(var(--soroe-space-xl) + var(--soroe-safe-start)) var(--soroe-space-xl);
   margin-inline: 0 auto;
 }
 
 /* Beside the title, which comes first for screen readers */
 .close {
   position: absolute;
-  inset-block-start: var(--soroe-space-l);
+  inset-block-start: calc(var(--soroe-space-l) + var(--soroe-safe-top));
+  inset-inline-end: calc(var(--soroe-space-l) + var(--soroe-safe-end));
+}
+
+/* The end of a drawer at the start is not an edge of the window */
+.is-start .close {
   inset-inline-end: var(--soroe-space-l);
 }
 

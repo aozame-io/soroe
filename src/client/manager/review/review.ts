@@ -22,11 +22,13 @@ import {
   changesOf,
   loadChangedStories,
   markSeen,
+  NO_LIST,
   reviewOf,
   seenStories,
 } from './changedStories';
 import { applyChanges } from './changes';
 import { startCompare } from './compare';
+import { chooseSource, nameOf, source, sources } from './compareSource';
 import { ReviewBar } from './reviewBar';
 import { ReviewPage, type ReviewView } from './reviewPage';
 
@@ -47,8 +49,10 @@ type Review = {
 type ReviewState = { current: Review | null; pending: Review | null };
 
 let review: ReviewState = { current: null, pending: null };
-/** The list of a catalog built with `--review`. */
-let changed: ChangedStories | undefined;
+/** The lists of a catalog built with `--review`, by their file. `null`: on its way, or missing. */
+const lists = new Map<string, ChangedStories | null>();
+/** The file whose stories the sidebar marks. `null`: the chosen catalog has none, and nothing is marked. */
+let marked: string | null | undefined;
 /** The place in the review of the story opened from it. */
 let slot: number | undefined;
 
@@ -56,7 +60,30 @@ function isReviewState(v: unknown): v is ReviewState {
   return isRecord(v) && 'current' in v && 'pending' in v;
 }
 
-const current = (): Review | null => (changed === undefined ? review.current : reviewOf(changed));
+/**
+ * The list of the catalog that is chosen to compare with: `review.json` for the first one, and `null`
+ * for another one that the build wrote no list for. The first one's would show the wrong changes.
+ */
+function listFile(): string | null | undefined {
+  if (!config.review) return undefined;
+  const chosen = source();
+  if (chosen === undefined || chosen === sources[0]) return 'review.json';
+  return config.reviews[chosen.id] ?? null;
+}
+
+function changedNow(): ChangedStories | undefined {
+  const file = listFile();
+  if (file === null) return NO_LIST;
+  return file === undefined ? undefined : (lists.get(file) ?? undefined);
+}
+
+function current(): Review | null {
+  const changed = changedNow();
+  const chosen = source();
+  return changed === undefined
+    ? review.current
+    : reviewOf(changed, chosen === undefined ? '' : nameOf(chosen));
+}
 
 /** Every story of the current review in order (a story in two collections comes twice). */
 function slots(): { storyId: string; collection: number }[] {
@@ -94,6 +121,7 @@ function openSlot(app: App, index: number): void {
   const target = slots()[index];
   if (target === undefined) return;
   slot = index;
+  const changed = changedNow();
   if (changed !== undefined) markSeen(changed, target.storyId);
   app.select(target.storyId);
 }
@@ -132,6 +160,7 @@ let appRef: App | undefined;
 
 /** The sidebar button and the bar over a story opened from the review (with the sidebar). */
 export function renderReviewChrome(app: App): void {
+  if (config.review) void showChanged();
   const count = slots().length;
   entryButton.hidden = current() === null && review.pending === null;
   toggleClass(entryButton, s['is-active'], state.page === REVIEW_PATH);
@@ -150,8 +179,17 @@ function renderReview(): void {
 }
 
 function view(app: App): ReviewView {
+  const changed = changedNow();
   return {
     review: current(),
+    points:
+      changed === undefined || sources.length < 2
+        ? undefined
+        : (id) => {
+            chooseSource(id);
+            syncUrl();
+            renderReview();
+          },
     changed:
       changed === undefined
         ? undefined
@@ -198,7 +236,7 @@ export function registerReview(app: App): void {
   );
   entryButton.addEventListener('click', () => openReview(app));
   if (config.dev) void loadReview();
-  else if (config.review) void loadChanged();
+  else if (config.review) void showChanged();
 }
 
 async function loadReview(): Promise<void> {
@@ -212,9 +250,22 @@ async function loadReview(): Promise<void> {
   }
 }
 
-async function loadChanged(): Promise<void> {
-  changed = await loadChangedStories();
-  if (changed !== undefined) applyChanges(changesOf(changed));
+/** Loads the list of the chosen catalog when it is first asked for, and marks its stories in the sidebar. */
+async function showChanged(): Promise<void> {
+  const file = listFile();
+  if (file === undefined || file === marked) return;
+  if (file !== null && !lists.has(file)) {
+    lists.set(file, null);
+    lists.set(file, (await loadChangedStories(file)) ?? null);
+    // Another catalog may have been chosen meanwhile
+    if (file !== listFile()) return;
+  }
+  const changed = file === null ? NO_LIST : lists.get(file);
+  if (changed === null || changed === undefined) return;
+  marked = file;
+  // The story opened from the other list has another place in this one, or none
+  slot = undefined;
+  applyChanges(changesOf(changed));
   renderReview();
 }
 

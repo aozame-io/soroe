@@ -55,12 +55,6 @@ test('should give the slide that shows its layout, and none to a slide without o
   expect(article().dataset['slideLayout']).toBeUndefined();
 });
 
-test('should not start a sheet of paper at an element that only names the layout', () => {
-  leave = showDeck('talk--docs');
-  const leads = [...document.querySelectorAll('article > [class*="lead"]')].map((el) => el.tagName);
-  expect(leads).toEqual(['H1', 'H2', 'BLOCKQUOTE', 'H2']);
-});
-
 test('should dress the slide in a theme that comes with the addon, and undress the next one', async () => {
   leave = showDeck('talk--docs');
   await loaded();
@@ -100,4 +94,76 @@ test('should use a theme that comes with the addon for the whole deck', async ()
   expect(background()).toBe('#23392f');
   next();
   expect(background()).toBe('#23392f');
+});
+
+const print = (type: 'beforeprint' | 'afterprint'): void => {
+  globalThis.dispatchEvent(new Event(type));
+};
+const sheets = (): HTMLElement[] => [
+  ...document.querySelectorAll<HTMLElement>('article > section'),
+];
+
+test('should print every slide as a sheet of its own, in its own theme and layout', async () => {
+  leave = showDeck('talk--docs');
+  await loaded();
+  print('beforeprint');
+  expect(sheets().map((s) => [s.dataset['slideTheme'], s.dataset['slideLayout']])).toEqual([
+    ['ink', 'cover'],
+    [undefined, undefined],
+    ['dark', 'quote'],
+    ['mine', undefined],
+  ]);
+  expect(sheets().map((s) => s.style.getPropertyValue('--slide-background'))).toEqual([
+    '#f7f3ea',
+    '',
+    '',
+    '',
+  ]);
+  expect(sheets().map((s) => s.querySelector('h1, h2, blockquote')?.textContent)).toEqual([
+    'Talk',
+    'Plain',
+    'Words',
+    'Own',
+  ]);
+  // The article only holds the sheets: it is no slide itself
+  expect(article().className).not.toContain('stage');
+  // And it wears nothing that would reach into the sheets
+  expect(article().dataset['slideTheme']).toBeUndefined();
+  expect(article().dataset['slideLayout']).toBeUndefined();
+  expect(background()).toBe('');
+});
+
+test('should put every element back where it was when the printing is over', async () => {
+  const before = article().innerHTML;
+  leave = showDeck('talk--docs');
+  await loaded();
+  next();
+  const during = article().innerHTML;
+  print('beforeprint');
+  expect(article().innerHTML).not.toBe(during);
+  print('afterprint');
+  expect(article().innerHTML).toBe(during);
+  expect(article().className).toContain('stage');
+  // Twice in a row (some browsers tell it so), and let go in the middle of printing
+  print('beforeprint');
+  print('beforeprint');
+  expect(sheets()).toHaveLength(4);
+  leave();
+  leave = () => undefined;
+  expect(sheets()).toHaveLength(0);
+  expect(article().innerHTML.replaceAll(' class=""', '')).toBe(before);
+});
+
+test('should keep only the sheet of the slide that shows on the screen while printing', () => {
+  leave = showDeck('talk--docs');
+  next();
+  print('beforeprint');
+  expect(sheets().map((s) => /away/u.test(s.className))).toEqual([true, false, true, true]);
+});
+
+test('should print a deck that is read as a page without sheets', () => {
+  leave = showDeck('talk--docs');
+  document.querySelector<HTMLElement>('button[aria-label="Read as a page"]')?.click();
+  print('beforeprint');
+  expect(sheets()).toHaveLength(0);
 });

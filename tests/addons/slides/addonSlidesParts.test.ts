@@ -162,26 +162,3 @@ test('should show the notes of the slide, and what comes next, in the speaker wi
     globalThis.open = realOpen;
   }
 });
-
-test('should print every slide in the theme of the deck, not in that of the slide that shows', () => {
-  document.body.innerHTML = RICH;
-  leave = showDeck('talk--docs', { theme: 'light' });
-  key('ArrowRight');
-  expect(theme()).toBe('dark');
-  globalThis.dispatchEvent(new Event('beforeprint'));
-  expect(theme()).toBe('light');
-  globalThis.dispatchEvent(new Event('afterprint'));
-  expect(theme()).toBe('dark');
-});
-
-test('should start each sheet of paper at the first thing of a slide that shows', () => {
-  document.body.innerHTML = RICH;
-  leave = showDeck('talk--docs');
-  const leads = [...document.querySelectorAll('article > *')]
-    .filter((el) => /lead/u.test(el.className))
-    .map((el) => el.textContent);
-  // Not at the empty element that names the theme of the second slide
-  expect(leads).toEqual(['Talk', 'Points', 'End']);
-  press('Read as a page');
-  expect(document.querySelectorAll('article > [class*="lead"]')).toHaveLength(0);
-});

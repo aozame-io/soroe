@@ -286,3 +286,10 @@ select.input:not([multiple]):hover:not(:disabled) {
     outline-color: GrayText;
   }
 }
+
+/* Safari on phones and tablets zooms the page into a field with smaller text, and stays there */
+@media (pointer: coarse) {
+  .input {
+    font-size: var(--soroe-text-l);
+  }
+}

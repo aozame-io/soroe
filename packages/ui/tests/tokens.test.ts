@@ -202,3 +202,25 @@ test.each(THEMES)('the %s theme of `@soroe/soroe/theming` has the same values', 
   ]);
   expect(Object.fromEntries(css)).toEqual(pairs);
 });
+
+describe('phones', () => {
+  test('the sizes for a finger come after the ordinary ones, and are larger', async () => {
+    const entry = await Bun.file(join(import.meta.dir, '../src/tokens.css')).text();
+    expect(entry.indexOf('tokens/touch.css')).toBeGreaterThan(entry.indexOf('tokens/purpose.css'));
+    const [coarse] = parseBlocks(await read('touch.css'));
+    const [sizes] = parseBlocks(purpose);
+    for (const size of ['s', 'm', 'l', 'xl']) {
+      const name = `--soroe-control-${size}`;
+      expect(Number.parseInt(coarse?.vars.get(name) ?? '', 10)).toBeGreaterThan(
+        Number.parseInt(sizes?.vars.get(name) ?? '', 10),
+      );
+    }
+  });
+
+  test('where lines go from right to left, the covered sides of the device change places', async () => {
+    const [sizes] = parseBlocks(purpose);
+    const rightToLeft = parseBlocks(await read('touch.css')).at(-1);
+    expect(rightToLeft?.vars.get('--soroe-safe-start')).toBe(sizes?.vars.get('--soroe-safe-end'));
+    expect(rightToLeft?.vars.get('--soroe-safe-end')).toBe(sizes?.vars.get('--soroe-safe-start'));
+  });
+});

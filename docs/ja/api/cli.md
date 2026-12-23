@@ -35,7 +35,7 @@ soroe <command> [options]
 | `--docs`                     | `dev`、`build`     | サイドバーにドキュメントページだけを出す（`docs.docsMode`）                                                                                                                                                                                                     |
 | `--preview-only`             | `dev`、`build`     | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                                                                                                                                                                               |
 | `--compare <url>`            | `dev`、`build`     | ストーリーを、このアドレスのカタログと変更前後で比べる。`<title>=<url>` の形で繰り返すと、[過去のいくつかの時点](../sharing/compare.md#several-points-in-the-past)から選べる（[変更前後の比較](../sharing/compare.md)）                                         |
-| `--review <ref>`             | `build`            | この git の ref から変わったストーリーを並べたページを付ける（[変更前後の比較](../sharing/compare.md#the-stories-that-changed)）                                                                                                                                |
+| `--review <ref>`             | `build`            | この git の ref から変わったストーリーを並べたページを付ける。`--compare` ごとに 1 つずつ繰り返すと、[時点ごとの一覧](../sharing/compare.md#what-changed-since-each-point)になる（[変更前後の比較](../sharing/compare.md#the-stories-that-changed)）            |
 | `--mcp <host>`               | `build`            | このホスティングで `/mcp` に応える関数を付ける。`cloudflare`（[MCP サーバー](../ai/mcp.md#a-built-catalog)）                                                                                                                                                    |
 | `--test`                     | `build`            | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）                                                                                                                                                                         |
 | `--check`                    | `build`            | カタログをビルドできるかだけを確かめ、出力は書かない（[下記](#check-the-build)）                                                                                                                                                                                |
@@ -133,4 +133,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: c9404232155b -->
+<!-- translated from: 58acac3aacab -->
