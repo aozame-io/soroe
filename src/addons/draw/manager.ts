@@ -2,14 +2,15 @@
  * Draw addon (manager): a toolbar button and the `D` shortcut that open a bar of drawing tools above the
  * canvas, for a review where one person shares their screen. The drawing itself is in the preview,
  * but for the grid and a comparison: several previews are on screen there, so the catalog's own page
- * holds the drawing over them.
+ * holds the drawing over them. So it does on a page without a canvas (the changed stories, the settings),
+ * where the toolbar is hidden too: the bar lies on the top of the page, and a button in its corner opens it.
  */
 import { pencil } from '#icons/drawings';
 
 import { t } from '../../client/i18n';
 import { state } from '../../client/manager/state';
 import { onGrid } from '../../client/manager/storyOnly';
-import { canvas, canvasBars, pageOverCanvas } from '../../client/manager/ui';
+import { canvas, canvasBars, pageOverCanvas, pageView } from '../../client/manager/ui';
 import { addons, toolButton, types } from '../../manager';
 import { type Bar, createBar } from './bar';
 import type { Board } from './board';
@@ -27,6 +28,8 @@ import {
   READY,
 } from './shared';
 
+import css from './bar.module.css';
+
 const PENCIL = { svg: `<path d="${pencil}"/>` };
 
 const title = (): string => `${t('Draw')} [D]`;
@@ -40,9 +43,43 @@ type OwnPage = { id: string; el: HTMLElement };
 
 function ownPage(): OwnPage | undefined {
   if (onGrid()) return { id: 'grid', el: pageOverCanvas };
+  if (state.page !== undefined) return { id: `page:${state.page}`, el: pageView };
   return state.compare !== undefined && state.viewMode === 'story'
     ? { id: `compare:${state.selectedId ?? ''}`, el: canvas }
     : undefined;
+}
+
+/* On a page without a canvas the toolbar is hidden: a button in the corner of the page opens the tools. */
+
+type PageButton = { show: (shown: boolean) => void };
+
+/** `create` makes the button anew each time, with the words of the language that is chosen then. */
+function pageDrawButton(page: HTMLElement, create: () => HTMLElement): PageButton {
+  let el: HTMLElement | undefined;
+  return {
+    show(shown) {
+      if (!shown) {
+        el?.remove();
+        el = undefined;
+        return;
+      }
+      if (el === undefined) {
+        el = document.createElement('div');
+        el.className = css['corner'] ?? '';
+        el.append(create());
+      }
+      const { right, bottom } = page.getBoundingClientRect();
+      el.style.right = `${String(innerWidth - right)}px`;
+      el.style.bottom = `${String(innerHeight - bottom)}px`;
+      if (!el.isConnected) page.parentElement?.append(el);
+    },
+  };
+}
+
+/** Tells when the page is shown, hidden, shows something else or gets another size. */
+function onResize(page: HTMLElement, tell: () => void): void {
+  new ResizeObserver(tell).observe(page);
+  new MutationObserver(tell).observe(page, { childList: true });
 }
 
 addons.register(ADDON_ID, (api) => {
@@ -55,13 +92,36 @@ addons.register(ADDON_ID, (api) => {
   /** Where the drawing is now: `preview`, or the id of a page of the catalog's own. */
   let shown: string | undefined;
 
-  /** The bar is in a row that the grid hides, and the grid starts under it. */
-  const fitGrid = (): void => {
+  /** The bar is in a row that the grid hides, and the grid starts under it. A page has it on its top. */
+  const fit = (): void => {
     const over = bar !== undefined && onGrid();
-    if (bar !== undefined) bar.el.style.visibility = over ? 'visible' : '';
+    const onPage = bar !== undefined && ownPage()?.el === pageView;
+    if (bar !== undefined) {
+      const home = onPage ? pageView.parentElement : canvasBars;
+      if (bar.el.parentElement !== home) home?.append(bar.el);
+      const { top, left, width } = pageView.getBoundingClientRect();
+      Object.assign(bar.el.style, {
+        visibility: over ? 'visible' : '',
+        position: onPage ? 'fixed' : '',
+        zIndex: onPage ? '11' : '',
+        boxSizing: onPage ? 'border-box' : '',
+        top: onPage ? `${String(top)}px` : '',
+        left: onPage ? `${String(left)}px` : '',
+        width: onPage ? `${String(width)}px` : '',
+      });
+    }
     pageOverCanvas.style.top = over ? `${String(canvasBars.offsetHeight)}px` : '';
+    pageView.style.paddingTop = onPage ? `${String(bar?.el.offsetHeight ?? 0)}px` : '';
+    button.show(bar === undefined && ownPage()?.el === pageView);
   };
   const drawHere = async (page: OwnPage): Promise<void> => {
+    const known = boards.get(page.el);
+    if (known !== undefined) {
+      // At once: a stroke that begins right after a tool was picked is not dropped
+      known.open(page.id);
+      known.take(pen);
+      return;
+    }
     const { createBoard } = await import('./board');
     if (bar === undefined || ownPage()?.id !== page.id) return; // closed or left meanwhile
     let board = boards.get(page.el);
@@ -86,7 +146,7 @@ addons.register(ADDON_ID, (api) => {
   const send = (): void => {
     const page = bar === undefined ? undefined : ownPage();
     shown = bar === undefined ? undefined : (page?.id ?? 'preview');
-    fitGrid();
+    fit();
     api.emit(PEN, bar === undefined || page !== undefined ? undefined : pen);
     for (const [el, board] of boards) if (el !== page?.el) board.take();
     if (page !== undefined) void drawHere(page);
@@ -120,6 +180,18 @@ addons.register(ADDON_ID, (api) => {
     api.refresh();
   };
 
+  const button = pageDrawButton(pageView, () => {
+    const el = toolButton(PENCIL, title(), toggle, false);
+    el.dataset['drawTool'] = '';
+    return el;
+  });
+  /** Another page since the last time: the drawing moves between the preview and the catalog's page. */
+  const moved = (): void => {
+    if (bar !== undefined && shown !== (ownPage()?.id ?? 'preview')) send();
+    else fit();
+  };
+  onResize(pageView, moved);
+
   api.on(READY, send);
   api.on(CAN, (next: Can) => {
     can = next;
@@ -145,8 +217,7 @@ addons.register(ADDON_ID, (api) => {
     type: types.TOOL,
     title: 'Draw',
     render: () => {
-      // Another page since the last time: the drawing moves between the preview and the catalog's page
-      if (bar !== undefined && shown !== (ownPage()?.id ?? 'preview')) send();
+      moved();
       const el = toolButton(PENCIL, title(), toggle, bar !== undefined);
       el.dataset['drawTool'] = '';
       return el;

@@ -14,6 +14,7 @@
  *   with a PostCSS config, as Vite does. soroe passes its own `resolve` and `load`, so the two
  *   packages postcss-import does that with are left out.
  * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
+ * - vendor/screenshot.js + .d.ts: modern-screenshot, loaded by the export addon when it saves a picture.
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
  * The libraries are devDependencies, so their versions come from bun.lock. vendor/ is not
@@ -34,6 +35,7 @@ const SPY_ENTRY = 'scripts/vendor/spy.ts';
 const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 const POSTCSS_ENTRY = 'scripts/vendor/postcssImport.ts';
 const PREACT_ENTRY = 'scripts/vendor/preact.ts';
+const SCREENSHOT_ENTRY = 'scripts/vendor/screenshot.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
 const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
@@ -67,6 +69,7 @@ async function stamp(): Promise<string> {
     MARKDOWN_ENTRY,
     POSTCSS_ENTRY,
     PREACT_ENTRY,
+    SCREENSHOT_ENTRY,
   ];
   for (const text of await Promise.all(files.map((file) => readFile(file)))) hash.update(text);
   return hash.digest('hex');
@@ -205,6 +208,7 @@ async function write(): Promise<void> {
   const markdown = await bundle([MARKDOWN_ENTRY]);
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
   const preact = await bundle([PREACT_ENTRY]);
+  const screenshot = await bundle([SCREENSHOT_ENTRY]);
   await writeFile(join(OUT, 'testing.d.ts'), types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
@@ -227,7 +231,12 @@ export declare function postcssImport(options: {
     join(OUT, 'preact.d.ts'),
     "export * from 'preact';\nexport * from 'preact/hooks';\nexport * from 'preact/jsx-runtime';\n",
   );
-  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact]);
+  // Only for this repository's own type check, as with Preact: users never read the addon's inner types
+  await writeFile(
+    join(OUT, 'screenshot.d.ts'),
+    "export { domToCanvas } from 'modern-screenshot';\n",
+  );
+  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...screenshot]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);

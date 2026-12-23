@@ -1,0 +1,48 @@
+import { Canvas } from '@soroe/soroe/blocks';
+
+import * as ButtonStories from '../../components/Button.stories';
+import * as CoffeeCardStories from '../../components/CoffeeCard.stories';
+import * as StatCardStories from '../../components/StatCard.stories';
+
+# 咖啡店的组件
+
+用 MDX 写的演讲。上面的组件都是真实的。
+
+---
+
+## 为什么在目录里放幻灯片
+
+- 幻灯片上的组件是**活的**：可以点击，也可以用 Tab 键切换
+- 它们不会过时：幻灯片展示的是故事本身，而不是它的截图
+- 一个文件既是演讲，也是可以阅读的页面
+
+---
+
+## 是按钮，不是截图
+
+<Canvas of={ButtonStories.Primary} />
+
+---
+
+## 一次放两个
+
+<div data-slide-columns>
+  <Canvas of={CoffeeCardStories.Default} sourceState="none" />
+  <Canvas of={StatCardStories.Up} sourceState="none" />
+</div>
+
+---
+
+## 代码仍然是代码
+
+```tsx
+export const Primary: Story = {
+  args: { children: 'Order now', variant: 'primary' },
+};
+```
+
+---
+
+## 谢谢
+
+按 <kbd>F</kbd> 进入全屏，按 <kbd>←</kbd> <kbd>→</kbd> 翻页。

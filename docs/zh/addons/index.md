@@ -71,6 +71,7 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/devtools`      | 所指元素的样式、深色模式等媒体特性、“控制台”面板（[DevTools](./bundled/devtools.md)）                                   |
 | `@soroe/soroe/addons/draw`          | 用于在线评审：在故事和文档页面上使用激光笔、画笔、图形和文字（[绘制](./bundled/draw.md)）                               |
 | `@soroe/soroe/addons/pin-notes`     | 针对故事元素的备注，可复制为 Markdown（[图钉备注](./bundled/pin-notes.md)）                                             |
+| `@soroe/soroe/addons/export`        | 把故事和文档页面保存为 PNG、WebP、SVG 或 PDF，把构建好的目录保存为 ZIP（[导出](./bundled/export.md)）                   |
 | `@soroe/soroe/addons/links`         | 故事之间的链接（[链接](./bundled/links.md)）                                                                            |
 | `@soroe/soroe/addons/design`        | 显示 Figma 画框或图片的“设计”面板（[设计稿](./bundled/design.md)）                                                      |
 | `@soroe/soroe/addons/tag-badges`    | 侧边栏和工具栏中的标签徽章（[标签徽章](./bundled/tag-badges.md)）                                                       |
@@ -115,4 +116,4 @@ Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自
 - [插件 API](./addons-api.md)：hook、管理器 API 和预览 API
 - [编写预设](./writing-presets.md)
 
-<!-- translated from: fa5659f9dd76 -->
+<!-- translated from: 356d19165d3a -->

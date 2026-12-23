@@ -234,3 +234,25 @@ test('should draw on the grid of components, and leave the toolbar to the pointe
   await bar(catalog).getByRole('button', { name: 'Close', exact: true }).click();
   await expect(own).toHaveCount(0);
 });
+
+test('should draw on a page without a toolbar, from the button in its corner', async ({
+  catalog,
+}) => {
+  const { page } = catalog;
+  await page.goto(`${catalog.url('addons')}/?path=/settings/about`);
+  // ツールバーの無いページでは、隅のボタンで開く
+  await page.getByRole('button', { name: 'Draw [D]' }).click();
+  const own = page.locator('[data-soroe-draw][data-within]');
+  await expect(own.locator('.glass')).toHaveAttribute('data-tool', 'pen');
+  await expect(bar(catalog)).toBeVisible();
+  const area = await boxOf(own.locator('.glass'));
+  await page.mouse.move(area.x + 120, area.y + 160);
+  await page.mouse.down();
+  await page.mouse.move(area.x + 260, area.y + 220, { steps: 4 });
+  await page.mouse.up();
+  await expect(own.locator('.board > *')).toHaveCount(1);
+  // バーはページの上に重なり、図形の下にならない
+  await bar(catalog).getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(own).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Draw [D]' })).toBeVisible();
+});

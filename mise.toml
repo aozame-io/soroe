@@ -94,6 +94,11 @@ description = "アイコン（packages/icons）を、npm に出す形（JS・型
 depends = ["setup"]
 run = "bun packages/icons/pack.ts dist/icons"
 
+[tasks."pack:charts"]
+description = "チャート（packages/charts）を、npm に出す形（JS・型・CSS）で dist/charts に書き出す"
+depends = ["setup"]
+run = "bun packages/charts/pack.ts dist/charts"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -262,7 +267,7 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。tsc は、型の宣言を作る declarations と、それを使う側として見る test:types だけが使う）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx と packages/icons は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
@@ -274,6 +279,8 @@ run = [
   "bun check --no-script -p packages/ui-catalog/tsconfig.react.json",
   "bun check --no-script -p packages/icons/tsconfig.react.json",
   "bun check --no-script -p packages/icons/tsconfig.hono.json",
+  "bun check --no-script -p packages/charts/tsconfig.react.json",
+  "bun check --no-script -p packages/charts/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
   "bun check --no-script -p examples/nextjs",
   "bun check --no-script -p examples/astro",
@@ -464,11 +471,6 @@ run = "bun scripts/visualAgainstBase.ts"
 description = "PR の変更ごとの「見る重さ」の点（0〜1）を、項目を書いた .json から表にする（.claude/skills/pr-review-notes）。引数: <.json> [比べる相手。既定は origin/main]"
 depends = ["setup"]
 run = "bun scripts/prRisk.ts"
-
-[tasks."pr:assets"]
-description = "PR に貼る画像を、画像だけのブランチ pr-assets に上げ、貼る Markdown を出す（.claude/skills/pr-review-notes）。引数: <PR の番号> <画像>..."
-depends = ["setup"]
-run = "bun scripts/prAssets.ts"
 
 [tasks."test:install"]
 description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"

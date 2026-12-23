@@ -36,6 +36,21 @@ const ADDED = ['src/components/QuantityPicker.stories.tsx'];
 /** 比べる相手の名前。一覧のページにこの名前が出る */
 const BASE = 'main';
 
+/**
+ * 「前」は一覧（soroe-files.json、export アドオンの ZIP の元）を書いたあとに中へ移すので、一覧に足す。
+ * 足さないと、ZIP から開いたカタログで比較の「前」が出ない。「前」自身の一覧は要らないので入れない。
+ */
+async function listBefore(out: string): Promise<void> {
+  const list = Bun.file(join(out, 'soroe-files.json'));
+  if (!(await list.exists())) return;
+  const read: unknown = await list.json();
+  if (!Array.isArray(read)) return;
+  const files = read.filter((file): file is string => typeof file === 'string');
+  const before = await Array.fromAsync(new Bun.Glob('before/**').scan({ cwd: out, dot: true }));
+  const added = before.filter((file) => file !== 'before/soroe-files.json').toSorted();
+  await list.write(JSON.stringify([...files, ...added]));
+}
+
 /** `out` にいまのショーケース、`out/before` に変更前のショーケースを作る。返すのは 2 つのフォルダ */
 export async function buildReviewedShowcase(root: string, out: string): Promise<string[]> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
@@ -77,6 +92,7 @@ export async function buildReviewedShowcase(root: string, out: string): Promise<
     await git('commit', '--quiet', '--message=now');
     await build(out, '--compare', './before/', '--review', BASE);
     await rename(beside, beforeOut);
+    await listBefore(out);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

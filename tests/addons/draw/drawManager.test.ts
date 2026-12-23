@@ -189,6 +189,37 @@ test('on the grid the catalog holds the drawing itself, and the preview is told 
   }
 });
 
+test('on a page without a toolbar a button in its corner opens the tools, and the bar lies on the page', async () => {
+  const { state } = await import('../../../src/client/manager/state');
+  const { pageView } = await import('../../../src/client/manager/ui');
+  const corner = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>('#app > div > [data-draw-tool]');
+  document.querySelector('#app')?.append(pageView);
+  state.page = '/review/';
+  try {
+    tool(); // the catalog draws its screen anew when a page opens
+    expect(corner()?.getAttribute('aria-label')).toBe('Draw [D]');
+    corner()?.click();
+    await settle();
+    expect(sent).toEqual([[PEN, undefined]]);
+    expect(glassTool()).toBe('pen');
+    expect([bar()?.parentElement, bar()?.style.position, corner()]).toEqual([
+      pageView.parentElement,
+      'fixed',
+      null,
+    ]);
+    // Back on a story: the bar is above the canvas again, and the pen goes to the preview
+    state.page = undefined;
+    tool();
+    expect(sent.at(-1)).toEqual([PEN, { tool: 'pen', color: '#e5232e', width: 4 }]);
+    expect([bar()?.style.position, ownLayer(), corner()]).toEqual(['', null, null]);
+  } finally {
+    state.page = undefined;
+    if (bar() !== null) shortcut?.();
+    pageView.remove();
+  }
+});
+
 test('in a comparison the catalog holds the drawing too: both versions lie under it', async () => {
   const { state } = await import('../../../src/client/manager/state');
   state.compare = 'slider';

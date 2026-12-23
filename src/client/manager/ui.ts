@@ -98,6 +98,8 @@ const toast = h('div', { class: s['toast'], role: 'status' });
 export const panel = h('section', { class: s['panel'], tabindex: -1 }, panelBar, panelBody);
 /** A page shown instead of the canvas, under the toolbar (./pages.ts). */
 export const pageOverCanvas = h('section', { class: s['over-canvas'], tabindex: -1 });
+/** Where a page that takes the place of the canvas and the toolbar is shown (settings/pages.ts). */
+export const pageView = h('section', { class: s['page'], tabindex: -1 });
 /** Above the canvas: the bars of a comparison, of the viewport and of an addon that draws on the canvas. */
 export const canvasBars = h('div', { class: s['canvas-bars'] }, compareBar, viewportBar);
 export const main = h(
