@@ -33,6 +33,13 @@ export type Heard = {
    * 見るのは `action` より後に読まれた文だけ。
    */
   after: (action: () => Promise<unknown>, ...words: RegExp[]) => Promise<void>;
+  /**
+   * `ms` のあいだ、何もしないで聞く。操作よりあとに来る知らせ（返事など）を聞くときに使う。
+   *
+   * Guidepup が記録するのは、キーを押してから、最後の文の 1 秒後まで。そのあとに読まれた文は、読まれていても
+   * 記録に残らない（チャットの返事がこれで落ちた）。なので、画面では何も起きない Shift を押して聞き直す。
+   */
+  wait: (ms: number) => Promise<void>;
 };
 
 export const test = screenReaderTest.extend<{ heard: Heard }>({
@@ -86,6 +93,17 @@ export const test = screenReaderTest.extend<{ heard: Heard }>({
               `not heard: ${words.map(String).join(' ')}\nheard instead:\n${all.slice(from + 1).join('\n')}`,
             );
           });
+      },
+      wait: async (ms) => {
+        // NVDA は、キーを押す前に声を止めるので、押し直すたびに聞き逃す。1 回だけ押して長く待つ
+        if (screenReader.name === 'NVDA') {
+          await screenReader.press('Shift', { captureOptions: { initialTimeout: ms } });
+          return;
+        }
+        // ほかは待つ長さを変えられないので、時間が来るまで押し直す
+        const end = Date.now() + ms;
+        /* oxlint-disable-next-line eslint/no-await-in-loop -- 1 回ずつ順に聞く */
+        while (Date.now() < end) await screenReader.press('Shift');
       },
     });
     await listen().catch(() => undefined);

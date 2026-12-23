@@ -12,16 +12,19 @@ import { srUrl } from './targets';
 /**
  * `embed=true`: the story's own interactions do not run, so the part is as it first shows.
  *
- * A button is put before the part. A screen reader may already be on the first thing of a page when it
- * enters it, and says little of it then: the way to the part starts one step before it. (Leaving the
- * page for the browser's buttons and coming back does not work: the keys go to the wrong place after.)
+ * A button and an empty space are put before the part. `navigateToWebContent` clicks the middle of the
+ * page, presses Tab, and presses Control+Home: without them that is done to the part itself. A slider
+ * went from 40 to 0, and a field had the focus before the test listened. The space takes the click, the
+ * button takes the focus, and the way to the part starts one step before it.
  */
 const open = async (page: Page, id: string): Promise<void> => {
   await page.goto(`${srUrl('ui')}/iframe.html?id=${id}&embed=true`);
   await page.evaluate(() => {
     const start = document.createElement('button');
     start.textContent = 'Start of the test';
-    document.body.prepend(start);
+    const space = document.createElement('div');
+    space.style.height = '200vh';
+    document.body.prepend(space, start);
   });
 };
 
@@ -63,7 +66,10 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
       /How do I cancel\?/u,
       /collapsed/iu,
     );
-    await heard.after(() => screenReader.press('Enter'), /expanded/iu);
+    await heard.after(async () => {
+      await screenReader.press('Enter');
+      await expect(page.locator('details').nth(1)).toHaveAttribute('open');
+    }, /expanded/iu);
   });
 
   test('should say that the text of a field is not valid', async ({
@@ -148,6 +154,14 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
   });
 
   test('should say the reply that comes into a chat', async ({ page, screenReader, heard }) => {
+    // The reply of the story is whole after about a second, as the reader's record of the key before it
+    // ends (`heard.wait`). Slowed down four times, it comes when the test listens again
+    await page.addInitScript(() => {
+      globalThis.setInterval = new Proxy(globalThis.setInterval, {
+        apply: (real, self, [run, ms]: [() => void, number]): unknown =>
+          Reflect.apply(real, self, [run, ms * 4]),
+      });
+    });
     await open(page, 'components-chat--default');
     const field = page.getByRole('textbox', { name: 'Message' });
     await expect(field).toBeVisible();
@@ -155,14 +169,8 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
 
     await heard.after(() => heard.keyTo(field), /Message/u);
     await screenReader.type('Hello');
+    await heard.after(() => screenReader.press('Enter'), /is writing/u);
     // The reply comes in piece by piece. It is said once, when it is whole
-    await heard.after(async () => {
-      await screenReader.press('Enter');
-      await expect(page.getByRole('status')).toContainText('Here is a short answer');
-      await page.waitForTimeout(2500);
-      // Orca's record only fills while a key is pressed through it: a key that does nothing there.
-      // Not in NVDA, where Shift stops the speech
-      if (screenReader.name !== 'NVDA') await screenReader.press('Shift');
-    }, /Here is a short answer/u);
+    await heard.after(() => heard.wait(8000), /Here is a short answer/u);
   });
 });
