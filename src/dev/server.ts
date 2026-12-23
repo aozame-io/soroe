@@ -1,9 +1,8 @@
-import { join, relative, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import type { Server, TLSOptions } from 'bun';
 
-import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from '../build/builder';
-import { addonManagers } from '../config/addonEntries';
+import { writeDevIframeHtml } from '../build/builder';
 import { loadConfig, type ConfigOverrides } from '../config/config';
 import { staticFile } from '../config/staticDirs';
 import { buildIndex } from '../indexer/indexer';
@@ -13,21 +12,19 @@ import { readableBy, type HostRules } from '../request/hosts';
 import { openJson } from '../request/openJson';
 import { reviewRoutes } from '../review/routes';
 import { serverLink } from '../status/serverChannel';
-import { refreshResources } from '../styles/angularResources';
-import { refreshStyles } from '../styles/dev';
 import { testWidget } from '../testWidget/controller';
 import { manifestRoutes } from '../tools/serveManifest';
-import { refreshVite, withVite } from '../vite';
+import { withVite } from '../vite';
 import { devProxy } from '../vite/devProxy';
 import { proxyRules } from '../vite/serverOptions';
 import { changeDetection } from './changeDetection';
 import { previewOnlyUrl } from './cliUrls';
 import { devHeaders, devManager, previewPage } from './devPages';
+import { rebuilder, type DevState } from './rebuild';
 import { actionRoutes, fallbackRefusal, guardRoutes, SOCKET_PATH, warnIfOpen } from './routes';
 import {
   htmlBundle,
   listen,
-  logIndexUpdate,
   openSockets,
   socketHandlers,
   type SocketData,
@@ -64,7 +61,8 @@ export type DevServer = {
  */
 export async function startDevServer(opts: DevServerOptions = {}): Promise<DevServer> {
   const { cwd, host, exactPort, tls, ...overrides } = opts;
-  let config = await withVite(await loadConfig(cwd, overrides), 'development');
+  const readConfig = async () => withVite(await loadConfig(cwd, overrides), 'development');
+  const config = await readConfig();
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
     log.warn('module mocks are ignored by this dev server: start it with `soroe dev`');
@@ -77,32 +75,36 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   }
 
   const first = await buildIndex(config);
-  let indexJson = JSON.stringify(first.index);
-  let { index } = first;
-  let { files } = first;
-  let indexErrors = first.errors;
-  const iframePath = await writeDevIframeHtml(config, files);
+  // What is served now. A rebuild (./rebuild.ts) replaces its parts; the routes read it anew each time.
+  const state: DevState = {
+    config,
+    index: first.index,
+    indexJson: JSON.stringify(first.index),
+    files: first.files,
+    indexErrors: first.errors,
+    rules: proxyRules(config.vite),
+    pending: undefined,
+  };
+  const iframePath = await writeDevIframeHtml(config, state.files);
   const iframe = htmlBundle(await import(iframePath));
   const token = crypto.randomUUID();
   const manager = await devManager(config, token);
-  const preview = previewPage(() => config);
+  const preview = previewPage(() => state.config);
 
   const { sockets, broadcast } = openSockets();
-  /** Set while files changed and the index is not rebuilt yet. */
-  let pending: PromiseWithResolvers<undefined> | undefined;
   const current = async () => {
-    await pending?.promise;
-    return { config, index };
+    await state.pending?.promise;
+    return { config: state.config, index: state.index };
   };
   // the test widget of the sidebar
   const tests = testWidget({ load: current, overrides, broadcast });
   await tests.restore();
   const { runForAgent: runTests } = tests;
   const manifests = manifestRoutes(() => ({
-    config,
-    index,
-    errors: indexErrors,
-    ready: pending?.promise,
+    config: state.config,
+    index: state.index,
+    errors: state.indexErrors,
+    ready: state.pending?.promise,
     host,
     runTests,
   }));
@@ -110,7 +112,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const link = serverLink(sockets, { tests: tests.receive });
   await Promise.all(config.addons.flatMap((addon) => addon.serverChannel?.(link.channel) ?? []));
   // Which requests are answered at all (src/request/hosts.ts). Read anew: the config can change.
-  const hosts = (): HostRules => ({ host, allowed: config.allowedHosts });
+  const hosts = (): HostRules => ({ host, allowed: state.config.allowedHosts });
   // the curated review of `soroe tools review create`, shown on the manager's review page
   const indexNow = async () => {
     const now = await current();
@@ -120,8 +122,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   // git change detection: new / modified / related stories in the sidebar
   const changes = changeDetection(current, broadcast);
 
-  let rules = proxyRules(config.vite);
-  const proxy = devProxy(() => rules);
+  const proxy = devProxy(() => state.rules);
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
     Bun.serve({
@@ -135,23 +136,23 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         '/': manager.respond,
         '/index.html': manager.respond,
         ...actionRoutes({
-          config: () => config,
+          config: () => state.config,
           hosts,
           // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
           current: async () => {
-            await pending?.promise;
-            return { root: config.root, index };
+            await state.pending?.promise;
+            return { root: state.config.root, index: state.index };
           },
         }),
         // Readable by pages of this machine so that another catalog can compose this one (`refs`).
         '/index.json': async (req) => {
-          await pending?.promise;
-          return openJson(indexJson, readableBy(req, hosts()));
+          await state.pending?.promise;
+          return openJson(state.indexJson, readableBy(req, hosts()));
         },
       }),
       async fetch(req, srv) {
         const url = new URL(req.url);
-        const refused = fallbackRefusal(req, url.pathname, config, hosts());
+        const refused = fallbackRefusal(req, url.pathname, state.config, hosts());
         if (refused !== undefined) return refused;
         if (url.pathname === SOCKET_PATH) {
           return upgrade(srv, req, { trusted: url.searchParams.get('token') === token });
@@ -169,12 +170,13 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         // The manager's hashed files change when it is rebuilt (addons, manager file).
         const asset = manager.asset(url.pathname.slice(1));
         if (asset !== undefined) return new Response(asset);
-        const file = await staticFile(config.staticDirs, url.pathname);
+        const file = await staticFile(state.config.staticDirs, url.pathname);
         if (file === undefined) return new Response('Not found', { status: 404 });
-        return new Response(file, { headers: devHeaders(config) });
+        return new Response(file, { headers: devHeaders(state.config) });
       },
       websocket: socketHandlers(sockets, proxy, link, (ws) => {
-        if (indexErrors.length > 0) ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
+        if (state.indexErrors.length > 0)
+          ws.send(JSON.stringify({ type: 'error', errors: state.indexErrors }));
         link.open(ws);
         ws.send(JSON.stringify(tests.message()));
       }),
@@ -184,90 +186,23 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
 
   // ---- watch: keep the index (and the list of lazy story importers) in sync ----
   const ignored = unwatched(config);
-  let changed = new Set<string>();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const waiters: (() => void)[] = [];
-
-  const flush = async (): Promise<void> => {
-    const batch = [...changed];
-    manifests.invalidate();
-    review.filesChanged();
-    changes.schedule();
-    changed = new Set();
-    // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
-    const made = [refreshStyles(config.root, batch), refreshResources(config.root, batch)];
-    await Promise.all([...made, refreshVite(config, batch)]);
-    const managerFiles = new Set([
-      config.manager,
-      ...config.addons.flatMap((a) => a.managerEntries),
-    ]);
-    const configChanged = config.configFile !== undefined && batch.includes(config.configFile);
-    const managerKey = (): string => [config.managerMode, ...addonManagers(config)].join('\0');
-    const managerBefore = managerKey();
-    if (configChanged) {
-      const before = JSON.stringify(config.mocks);
-      config = await withVite(await loadConfig(cwd, overrides), 'development');
-      rules = proxyRules(config.vite);
-      if (JSON.stringify(config.mocks) !== before)
-        log.warn('mocks changed: restart the dev server');
-      manager.refresh(config);
-      // The addon list may have changed: regenerate the preview entry so Bun hot-reloads it.
-      await writePreviewEntry(config, files);
-      log.info('config reloaded');
-    }
-    // The manager is not hot-reloaded: rebuild it and have the open pages reload.
-    if (managerKey() !== managerBefore || batch.some((f) => managerFiles.has(f))) {
-      invalidateManager();
-      await manager.rebuild(config);
-      broadcast({ type: 'reload' });
-    }
-    const startedAt = performance.now();
-    const res = await buildIndex(config);
-    const nextJson = JSON.stringify(res.index);
-    const indexChanged = nextJson !== indexJson;
-    indexJson = nextJson;
-    ({ index } = res);
-    indexErrors = res.errors;
-    if (res.files.join('\n') !== files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
-      ({ files } = res);
-      // Bun's dev server watches the entry too, so new/removed story files hot-reload the preview.
-      await writePreviewEntry(config, files);
-    }
-    if (indexErrors.length > 0) {
-      log.error(indexErrors.join('\n'));
-      broadcast({ type: 'error', errors: indexErrors });
-      return;
-    }
-    const changedFiles = batch.map((f) => relative(config.root, f));
-    if (indexChanged) logIndexUpdate(changedFiles, performance.now() - startedAt);
-    broadcast({ type: 'index', indexChanged, files: changedFiles });
-    void tests.filesChanged(batch);
-  };
-
-  const runFlush = async (): Promise<void> => {
-    const rebuilt = pending;
-    pending = undefined;
-    try {
-      await flush();
-    } catch (error) {
-      log.error(String(error));
-    } finally {
-      rebuilt?.resolve(undefined);
-      for (const fn of waiters.splice(0)) fn();
-    }
-  };
+  const rebuild = rebuilder(state, {
+    loadConfig: readConfig,
+    manager,
+    manifests,
+    review,
+    changes,
+    tests,
+    broadcast,
+  });
 
   void changes.start(config.root);
   const watcher = await watchProject(
     config.root,
-    (name) => isIgnored(config.root, ignored, name),
+    (name) => isIgnored(state.config.root, ignored, name),
     (filename) => {
-      if (isIgnored(config.root, ignored, filename)) return;
-      changed.add(join(config.root, filename));
-      // Index requests made from now on wait for this rebuild.
-      pending ??= Promise.withResolvers<undefined>();
-      clearTimeout(timer);
-      timer = setTimeout(() => void runFlush(), 25);
+      if (isIgnored(state.config.root, ignored, filename)) return;
+      rebuild.fileChanged(join(state.config.root, filename));
     },
   );
 
@@ -275,22 +210,18 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   warnIfOpen(hostname);
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
   const shown = config.previewOnly ? previewOnlyUrl(url) : url;
-  log.ready(shown, Math.round(performance.now() - t0), count, files.length);
+  log.ready(shown, Math.round(performance.now() - t0), count, state.files.length);
 
   return {
     url,
     server,
     errors: first.errors,
-    rebuild: async () => {
-      const next = Promise.withResolvers<undefined>();
-      waiters.push(() => next.resolve(undefined));
-      await next.promise;
-    },
+    rebuild: () => rebuild.next(),
     async close() {
       watcher.close();
       changes.close();
       link.close();
-      clearTimeout(timer);
+      rebuild.close();
       await tests.close();
       await server.stop(true);
     },
