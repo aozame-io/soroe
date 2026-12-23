@@ -28,6 +28,7 @@ export default defineConfig({
       ['All components', 'Tokens'],
       'Examples',
       'Components',
+      'Charts',
     ],
   },
 });

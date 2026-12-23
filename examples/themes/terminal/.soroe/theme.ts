@@ -1,0 +1,32 @@
+/** The theme of this catalog: the UI (./manager.ts) and the docs pages (./preview.tsx) use the same one. */
+import { create } from '@soroe/soroe/theming';
+
+export const theme = create({
+  base: 'dark',
+  brandTitle: 'shop-admin:~$',
+  fontBase: "'Fira Code Variable', ui-monospace, 'SFMono-Regular', menlo, consolas, monospace",
+  fontCode: "'Fira Code Variable', ui-monospace, 'SFMono-Regular', menlo, consolas, monospace",
+  colorPrimary: '#39ff88',
+  colorSecondary: '#39ff88',
+  appBg: '#050805',
+  appContentBg: '#0a0f0a',
+  appHoverBg: '#12261a',
+  appPreviewBg: '#0a0f0a',
+  appBorderColor: '#1f5c38',
+  appBorderRadius: 0,
+  textColor: '#b6ffcf',
+  textInverseColor: '#021006',
+  textMutedColor: '#6fcf97',
+  barBg: '#050805',
+  barTextColor: '#6fcf97',
+  barHoverColor: '#b6ffcf',
+  barSelectedColor: '#39ff88',
+  buttonBg: '#0a0f0a',
+  buttonBorder: '#1f5c38',
+  booleanBg: '#2f8f58',
+  booleanSelectedBg: '#39ff88',
+  inputBg: '#050805',
+  inputBorder: '#2f8f58',
+  inputTextColor: '#b6ffcf',
+  inputBorderRadius: 0,
+});

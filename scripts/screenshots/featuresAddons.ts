@@ -79,6 +79,16 @@ export const ADDONS: Feature[] = [
     },
   },
   {
+    name: 'export',
+    // 道具が多い showcase でも、ボタンが「ほかのツール」に畳まれない幅
+    viewport: { width: 1600, height: 800 },
+    query: story('components-statcard--up', '&panel=false'),
+    region: 'main',
+    async act({ tool }) {
+      await tool('Save as a file').click();
+    },
+  },
+  {
     name: 'design',
     query: story('components-button--primary'),
     region: 'main',

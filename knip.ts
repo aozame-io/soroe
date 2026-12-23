@@ -14,10 +14,11 @@ export default {
   // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
-  // packages/ui の `#jsx/*` は、JSX の変換が作る import だけが使う
+  // packages/ui・packages/charts の `#jsx/*` は、JSX の変換が作る import だけが使う
   ignoreIssues: {
     'package.json': ['subpaths'],
     'packages/ui/package.json': ['subpaths'],
+    'packages/charts/package.json': ['subpaths'],
     'packages/ui-catalog/package.json': ['subpaths'],
   },
   workspaces: {
@@ -45,6 +46,10 @@ export default {
         'examples/apps/*/soroe.config.ts',
         'examples/apps/*/.soroe/preview.{ts,tsx}',
         'examples/apps/*/src/**/*.stories.{ts,tsx}',
+        // 画面のテーマを作り込んだ例。置き場が 1 段深いだけで、読まれ方は上と同じ。CSS は preview と soroe.config.ts の managerHead から読まれる
+        'examples/themes/*/soroe.config.ts',
+        'examples/themes/*/.soroe/{preview.tsx,manager.ts}',
+        'examples/themes/*/{brand.css,public/manager.css}',
         // 組み込みアドオンの manager / preview 側。設定（src/config/addonResolve.ts）がパスで渡し、生成した入口から読まれる
         'src/addons/*/{manager,preview}.ts',
         'examples/*/addons/*/{manager,preview}.ts',
@@ -103,7 +108,14 @@ export default {
       // 例の bunfig.toml に書く Tailwind のプラグインと、
       // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
       // axe-core は packages/addon-a11y の依存。e2e/accessibility.spec.ts が同じものを読む
-      ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react', 'vue-router', 'axe-core'],
+      // @fontsource-variable/* は examples/themes の soroe.config.ts が staticDirs にパスで書くウェブフォント
+      ignoreDependencies: [
+        'bun-plugin-tailwind',
+        '@astrojs/react',
+        'vue-router',
+        'axe-core',
+        /^@fontsource-variable\//u,
+      ],
       // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する。
       // #app/*・#build/* と vue-router は、利用者のプロジェクトの Nuxt が持つ（型は types/nuxt.d.ts）
       ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components', /^#(?:app|build)\//u],
@@ -168,6 +180,11 @@ export default {
     // アイコン。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/icons': {
       entry: ['src/runtime.*.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
+    // チャート。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
+    'packages/charts': {
+      entry: ['src/runtime.*.ts', 'types.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける

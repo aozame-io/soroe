@@ -75,6 +75,7 @@ These ship with Soroe and are added only when listed, like their Storybook count
 | `@soroe/soroe/addons/devtools`      | Styles of the hovered element, dark mode and other media features, a Console panel ([DevTools](./bundled/devtools.md))               |
 | `@soroe/soroe/addons/draw`          | A laser pointer, pens, shapes and text over stories and docs pages, for live reviews ([Draw](./bundled/draw.md))                     |
 | `@soroe/soroe/addons/pin-notes`     | Notes on elements of stories, copied as Markdown ([Pin notes](./bundled/pin-notes.md))                                               |
+| `@soroe/soroe/addons/export`        | Stories and docs pages as PNG, WebP, SVG or PDF, and the built catalog as a ZIP ([Export](./bundled/export.md))                      |
 | `@soroe/soroe/addons/links`         | Links between stories ([Links](./bundled/links.md))                                                                                  |
 | `@soroe/soroe/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))                                                           |
 | `@soroe/soroe/addons/tag-badges`    | Badges for tags in the sidebar and toolbar ([Tag badges](./bundled/tag-badges.md))                                                   |

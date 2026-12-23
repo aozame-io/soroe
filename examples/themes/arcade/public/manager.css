@@ -1,0 +1,11 @@
+/*
+ * What the theme has no name for: the sizes of text. A pixel typeface needs them larger.
+ * These are tokens of Soroe UI (--soroe-*), set for the whole catalog UI.
+ */
+:root {
+  --soroe-text-s: 14px;
+  --soroe-text-m: 16px;
+  --soroe-text-l: 20px;
+  --soroe-radius-s: 0;
+  --soroe-radius-full: 0;
+}
