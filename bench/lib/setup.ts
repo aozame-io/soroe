@@ -14,7 +14,7 @@ import { basename, join } from 'node:path';
 //   sample      soroe's examples/react (15 stories)
 //   sample-300  sample + 300 generated copies of Button.stories.tsx (~1,800 stories)
 //   mantine     Mantine's own *.story.tsx (core/charts/dates) against the published @mantine/* packages
-// usage: WORK=<dir> bun lib/setup.ts   (run.ts, aot.ts and prebuilt.ts call it)
+// usage: WORK=<dir> bun lib/setup.ts   (run.ts and aot.ts call it)
 import { $ } from 'bun';
 
 import { MANTINE_REF, MANTINE_REPO } from '../versions';

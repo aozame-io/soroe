@@ -6,7 +6,7 @@ import { SegmentedControl, ToggleButton, ToolSelect } from '#ui/jsx';
 import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import type { CompareView } from '../state';
-import { nameOf, type SourceStatus } from './compareSource';
+import { nameOf, source, sources, type SourceStatus } from './compareSource';
 
 import shell from '../shell.module.css';
 import s from './compare.module.css';
@@ -14,30 +14,35 @@ import s from './compare.module.css';
 const STEP = 2;
 const BIG_STEP = 10;
 
-type Sources = { source: Ref; sources: readonly Ref[] };
-
 /** Chooses the point in the past to compare with, when the config has several. */
-function Point({ source, sources, onSource }: Sources & { onSource: (id: string) => void }) {
+export function Points({
+  onSource,
+  labelled,
+}: {
+  onSource: (id: string) => void;
+  labelled?: boolean;
+}) {
   return (
     <ToolSelect
       label={t('Compare with')}
+      labelled={labelled === true}
       items={sources.map((one) => ({
         value: one.id,
         title: nameOf(one),
         ...(one.title === '' ? {} : { description: one.url }),
       }))}
-      value={source.id}
+      value={source()?.id}
       onChange={onSource}
     />
   );
 }
 
 /** Why there is nothing to compare with. */
-function Notice({ source, status }: { source: Ref; status: SourceStatus }) {
-  const title = nameOf(source);
+function Notice({ of, status }: { of: Ref; status: SourceStatus }) {
+  const title = nameOf(of);
   const text = {
     loading: t('Loading “{title}”…', { title }),
-    failed: t('Could not load “{title}” from {url}.', { title, url: source.url }),
+    failed: t('Could not load “{title}” from {url}.', { title, url: of.url }),
     missing: t('This story is not in “{title}”: it is new, or was renamed.', { title }),
     ready: '',
   }[status];
@@ -74,7 +79,8 @@ function Side({ name, only, view, position, onPosition }: SideProps) {
   );
 }
 
-type BarProps = Sources & {
+type BarProps = {
+  source: Ref;
   status: SourceStatus;
   view: CompareView | undefined;
   position: number;
@@ -84,8 +90,7 @@ type BarProps = Sources & {
 };
 
 export function CompareBar({
-  source,
-  sources,
+  source: chosen,
   status,
   view = 'slider',
   position,
@@ -94,13 +99,13 @@ export function CompareBar({
   onSource,
 }: BarProps) {
   const several = sources.length > 1;
-  const point = several ? <Point source={source} sources={sources} onSource={onSource} /> : null;
+  const point = several ? <Points onSource={onSource} /> : null;
   // Another point may have the story: the choice stays
   if (status !== 'ready')
     return (
       <>
         {several ? <span class={s['start']}>{point}</span> : null}
-        <Notice source={source} status={status} />
+        <Notice of={chosen} status={status} />
       </>
     );
   const side = { view, position, onPosition };
@@ -112,7 +117,7 @@ export function CompareBar({
   // With several points, the list says which one, and the name says which side
   const before =
     view === 'diff' ? null : (
-      <Side name={several ? t('Before') : nameOf(source)} only={100} {...side} />
+      <Side name={several ? t('Before') : nameOf(chosen)} only={100} {...side} />
     );
   return (
     <>
