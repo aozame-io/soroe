@@ -1,6 +1,7 @@
 /**
- * An addon of this project's own: keeps the toolbar short. Every story shows the viewport menu and
- * the sun / moon button; a story asks for more with `parameters.tools`.
+ * An addon of this project's own: keeps the toolbar short. Every story shows the viewport menu,
+ * the sun / moon button and the vision simulator (the eye, which Storybook's accessibility addon
+ * also shows on every story); a story asks for more with `parameters.tools`.
  */
 import { DOCS_RENDERED, STORY_PREPARED } from '@soroe/soroe/core-events';
 import { addons } from '@soroe/soroe/manager';
@@ -20,7 +21,6 @@ const TOOLS = {
   remount: ['remount', 'renderTime'],
   rendering: ['soroe/devtools/rendering'],
   themes: ['storybook/themes/tool'],
-  vision: ['storybook/a11y/vision'],
   zoom: ['zoom', 'fullscreen'],
 } as const;
 
