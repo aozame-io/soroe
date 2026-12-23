@@ -24,3 +24,6 @@ site/.vitepress/catalogs
 # bench/: measured numbers stay out of git (rerun the scripts)
 bench/results*/
 bench/*/results*/
+
+# yomiyasu（.claude/skills/yomiyasu）の検査の記録
+.yomiyasu/
