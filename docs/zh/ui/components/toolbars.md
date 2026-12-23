@@ -44,4 +44,29 @@ Tab 键会停在每个工具上。工具很多时，对使用键盘的人来说�
 
 <!-- props: ToolButton ToolMenu Tool -->
 
-<!-- translated from: 666f74d0adf5 -->
+## 在工具栏中选一个值 {#one-value-in-a-bar}
+
+`ToolSelect` 是显示已选值并打开值列表的工具。要开关多项，请用 `ToolMenu`。
+
+```tsx file=src/ZoomTool.tsx live=220
+import { ToolSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const SIZES = [
+  { value: '50', title: '50%' },
+  { value: '100', title: '100%' },
+  { value: '200', title: '200%' },
+];
+
+export default function ZoomTool() {
+  const [zoom, setZoom] = useState('100');
+  return <ToolSelect label="Zoom" items={SIZES} value={zoom} onChange={setZoom} labelled />;
+}
+```
+
+- 加上 `labelled` 后，标签显示在值之前：`Zoom: 100%`。不加时只显示值
+- 加上 `iconOnly` 后，只显示作为 `prefix` 传入的图标。值仍在名称和提示中
+
+<!-- props: ToolSelect -->
+
+<!-- translated from: 5df6bd307755 -->

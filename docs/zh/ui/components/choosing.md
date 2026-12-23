@@ -237,7 +237,7 @@ const VIEWS: ListItem[] = [
 
 export default function Views() {
   const [selected, setSelected] = useState(['list']);
-  return <ListBox label="View" items={VIEWS} selected={selected} onChange={setSelected} />;
+  return <ListBox label="View" items={VIEWS} selected={selected} onSelect={setSelected} />;
 }
 ```
 
@@ -404,4 +404,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: e2a6ec566eaf -->
+<!-- translated from: 132e41107dc8 -->

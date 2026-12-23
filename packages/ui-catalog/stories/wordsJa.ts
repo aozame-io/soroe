@@ -26,7 +26,7 @@ export const ja = {
   Open: '未完了',
   'Send the invoice': '請求書を送る',
   Work: '仕事',
-  Home: '家',
+  Home: 'ホーム',
   Cancel: 'キャンセル',
   Delete: '削除',
   'Delete the done tasks?': '終わったものを消しますか？',

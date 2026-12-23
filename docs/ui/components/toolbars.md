@@ -44,3 +44,28 @@ export default function PictureTools() {
 The Tab key goes to each tool. A bar with many of them makes a long way for people who use the keyboard.
 
 <!-- props: ToolButton ToolMenu Tool -->
+
+## One value in a bar
+
+`ToolSelect` is a tool that shows the chosen value and opens the list of values. `ToolMenu` turns several things on and off.
+
+```tsx file=src/ZoomTool.tsx live=220
+import { ToolSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const SIZES = [
+  { value: '50', title: '50%' },
+  { value: '100', title: '100%' },
+  { value: '200', title: '200%' },
+];
+
+export default function ZoomTool() {
+  const [zoom, setZoom] = useState('100');
+  return <ToolSelect label="Zoom" items={SIZES} value={zoom} onChange={setZoom} labelled />;
+}
+```
+
+- With `labelled`, the label stands before the value: `Zoom: 100%`. Without it, only the value shows
+- With `iconOnly`, only the icon given as `prefix` shows. The value is still in the name and the tooltip
+
+<!-- props: ToolSelect -->

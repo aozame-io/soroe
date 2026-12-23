@@ -112,10 +112,12 @@ export default function SignUp() {
 
 部品は 2 種類に分かれます。
 
-- **HTML と同じもの**: `TextField`、`TextArea`、`Select`、`Switch`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`FileField` は、元の要素の属性を
+- **HTML と同じもの**: `TextField`、`TextArea`、`Select`、`Switch`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`TimeSelect`、`FileField` は、元の要素の属性を
   受け取ります。そのまま置いて `FormData` で読むか、`value` とイベントで自分で値を持ちます
 - **値を渡すもの**: `Choice`、`Slider`、`ComboBox`、`DatePicker` など、ほかの部品は `value`（か `checked`）を受け取ります。`onChange` には、イベントではなく
   新しい値が来ます
+- **選ばれているものを渡すもの**: `SegmentedControl` と `ListBox` は `selected` を受け取り、`onSelect` に新しいものが来ます。`Tabs`、`Tree`、`DataTable` と
+  同じです
 
 文字の欄の入力は React なら `onChange` でも `onInput` でも受け取れます。Preact と hono/jsx では `onInput` を使ってください。
 
@@ -168,4 +170,4 @@ export default function Delivery() {
 値、エラー、変更の通知を扱えるライブラリなら、どれとも組み合わせられます。エラーを `FormField` に、値とハンドラーを入力欄に
 渡してください。部品は、ライブラリが知らないと困るような状態を持ちません。
 
-<!-- translated from: 7180d76ecb7a -->
+<!-- translated from: f9bc2ef5563a -->

@@ -81,7 +81,7 @@ test('a choice says its label and value, and is highlighted when it can be reset
   select({ value: 'dark' });
   expect(said()).toEqual(['Dark', 'Theme: Dark', 'Theme: Dark', 'soroe-select', null]);
   const items = [{ value: '', title: 'Reset' }, ...ITEMS];
-  select({ value: 'dark', items, showLabel: true, title: 'Pick one', disabled: true });
+  select({ value: 'dark', items, labelled: true, title: 'Pick one', disabled: true });
   expect(said()).toEqual(['Theme: Dark', 'Theme: Dark', 'Pick one', 'soroe-select is-active', '']);
   select({ value: '', items });
   expect(said()).toEqual(['Theme', 'Theme', 'Theme', 'soroe-select', null]);

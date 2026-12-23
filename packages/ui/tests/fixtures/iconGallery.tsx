@@ -47,7 +47,7 @@ function Places({ id, icon }: { id: string; icon: IconLike }) {
         Text
       </Popover>
       <NavList label="Pages" items={[{ title: 'One', href: '#one', icon }]} />
-      <ListBox label="List" items={items} selected={['one']} onChange={nothing} />
+      <ListBox label="List" items={items} selected={['one']} onSelect={nothing} />
       <RichSelect
         placeholder="Choose one"
         aria-label="Select"

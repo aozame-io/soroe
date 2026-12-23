@@ -23,7 +23,7 @@ export type ListBoxProps = {
   items: readonly ListItem[];
   /** The ids of what is chosen. */
   selected: readonly string[];
-  onChange: (selected: string[]) => void;
+  onSelect: (selected: string[]) => void;
   /** Any number of them. Else choosing one lets the other go. */
   multiple?: boolean;
   /** Its name in a form that is sent. */
@@ -35,20 +35,20 @@ export type ListBoxProps = {
  * or Enter chooses. For a few plain ones use `Choices`, for a closed one `RichSelect`.
  */
 export function ListBox(props: ListBoxProps) {
-  const { label, items, selected, onChange, multiple = false, name } = props;
+  const { label, items, selected, onSelect, multiple = false, name } = props;
   const id = useId();
   const [active, setActive] = useState<string | undefined>(undefined);
   const typed = useRef(createTyped());
   const choose = (item: string): void => {
-    if (!multiple) onChange([item]);
-    else if (selected.includes(item)) onChange(selected.filter((other) => other !== item));
-    else onChange([...selected, item]);
+    if (!multiple) onSelect([item]);
+    else if (selected.includes(item)) onSelect(selected.filter((other) => other !== item));
+    else onSelect([...selected, item]);
   };
   const onKeyDown = (e: ListKeyEvent): void => {
     if (multiple && (e.ctrlKey || e.metaKey) && e.key === 'a') {
       takeKey(e);
       const on = items.filter((item) => item.disabled !== true).map((item) => item.id);
-      onChange(on.every((item) => selected.includes(item)) ? [] : on);
+      onSelect(on.every((item) => selected.includes(item)) ? [] : on);
       return;
     }
     if (e.altKey || e.ctrlKey || e.metaKey) return;

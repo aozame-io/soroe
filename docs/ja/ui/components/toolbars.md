@@ -45,4 +45,29 @@ Tab キーはツールごとに止まります。ツールが多いと、キー�
 
 <!-- props: ToolButton ToolMenu Tool -->
 
-<!-- translated from: 666f74d0adf5 -->
+## バーの中で値を 1 つ選ぶ {#one-value-in-a-bar}
+
+`ToolSelect` は、選ばれている値を見せて、値の一覧を開くツールです。いくつもオンとオフにするなら `ToolMenu` を使います。
+
+```tsx file=src/ZoomTool.tsx live=220
+import { ToolSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const SIZES = [
+  { value: '50', title: '50%' },
+  { value: '100', title: '100%' },
+  { value: '200', title: '200%' },
+];
+
+export default function ZoomTool() {
+  const [zoom, setZoom] = useState('100');
+  return <ToolSelect label="Zoom" items={SIZES} value={zoom} onChange={setZoom} labelled />;
+}
+```
+
+- `labelled` を付けると、値の前にラベルが出ます（`Zoom: 100%`）。付けないと値だけが出ます
+- `iconOnly` を付けると、`prefix` に渡したアイコンだけが出ます。値は名前とツールチップに入ります
+
+<!-- props: ToolSelect -->
+
+<!-- translated from: 5df6bd307755 -->

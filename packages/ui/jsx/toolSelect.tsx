@@ -28,7 +28,7 @@ export type ToolSelectProps = {
   /** Tooltip, when it says more than the label. */
   title?: string | undefined;
   /** Shows the label before the value, for a tool without an icon. */
-  showLabel?: boolean;
+  labelled?: boolean;
   /**
    * Shows only the icon (`prefix`), for a choice that is made now and then. The value is still in the
    * name and the tooltip, and a choice that can be reset is highlighted.
@@ -42,7 +42,7 @@ export type ToolSelectProps = {
  */
 export function ToolSelect(props: ToolSelectProps) {
   const { label, items, value, prefix, disabled = false, title } = props;
-  const { showLabel = false, iconOnly = false } = props;
+  const { labelled = false, iconOnly = false } = props;
   const chosen = items.find((item) => item.value === value && item.value !== '');
   const resettable = items.some((item) => item.value === '');
   const name = chosen === undefined ? label : `${label}: ${chosen.title}`;
@@ -74,7 +74,7 @@ export function ToolSelect(props: ToolSelectProps) {
       }}
     >
       {prefix}
-      {iconOnly ? null : <span>{showLabel ? name : (chosen?.title ?? label)}</span>}
+      {iconOnly ? null : <span>{labelled ? name : (chosen?.title ?? label)}</span>}
       <Icon name={ChevronRightIcon} size="s" />
     </button>
   );

@@ -8,7 +8,7 @@ also has a table of the props, made from the source.
 - `Button`, `ButtonLink`, `ButtonGroup`, `IconButton`, `ToggleButton`, `CopyButton`: [Buttons](./buttons.md)
 - `Menu`, a button with a list of actions: [Menus, dialogs and popovers](./overlays.md#a-list-of-actions)
 - `CommandPalette`, all actions by name: [Menus, dialogs and popovers](./overlays.md#all-actions-by-name)
-- `Tool`, `ToolButton`, `ToolMenu`, `ToolSeparator`: [Toolbars](./toolbars.md)
+- `Tool`, `ToolButton`, `ToolMenu`, `ToolSelect`, `ToolSeparator`: [Toolbars](./toolbars.md)
 
 ## Type something
 

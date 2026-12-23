@@ -107,7 +107,7 @@ describe('a list box', () => {
   const drawList = async (multiple: boolean): Promise<() => (string | null)[]> => {
     const App = () => {
       const [selected, setSelected] = useState<string[]>([]);
-      const props = { items: ITEMS, selected, onChange: setSelected, multiple };
+      const props = { items: ITEMS, selected, onSelect: setSelected, multiple };
       return jsx(ui.ListBox, { label: 'Countries', ...props });
     };
     await draw(jsx(App, {}));
