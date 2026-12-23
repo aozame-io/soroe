@@ -100,13 +100,15 @@ export const Animated: Story = { parameters: { visual: { disable: true } } };
 | `ignoreSelectors`         | CSS selectors whose area is left out of the comparison (still visible in the images)          |
 | `delay`                   | Extra milliseconds to wait before the screenshot                                              |
 | `cropToViewport`          | Capture the viewport instead of the story's content                                           |
+| `prefersColorScheme`      | Emulate `prefers-color-scheme`: `'light'` or `'dark'`. A mode can set its own                 |
 | `prefersReducedMotion`    | Emulate `prefers-reduced-motion`: `'reduce'` or `'no-preference'`                             |
 | `forcedColors`            | Emulate `forced-colors`: `'active'` or `'none'`                                               |
 | `media`                   | Emulate the CSS media type: `'print'` or `'screen'`                                           |
 | `disable`                 | `true` skips the screenshot (the story still renders, plays and is checked for accessibility) |
 
-`prefersReducedMotion`, `forcedColors` and `media` are applied before the screenshot, after the story
-rendered: CSS follows them, code that read `matchMedia` while rendering does not.
+`prefersColorScheme`, `prefersReducedMotion`, `forcedColors` and `media` are applied before the
+screenshot, after the story rendered: CSS follows them, code that read `matchMedia` while rendering does
+not. In a [mode](#modes) they are applied before the story renders, so both follow.
 
 Layout measured by JavaScript inside the story is not recomputed when the viewport changes between
 screenshots; CSS media queries are.
@@ -148,6 +150,12 @@ export const Secondary: Story = {
   parameters: { visual: { modes: { 'dark mobile': { disable: true } } } },
 };
 ```
+
+`prefersColorScheme: 'dark'` in a mode is not a global: the browser reports a dark color scheme, for
+components that follow the system (the `prefers-color-scheme` media query or `matchMedia`).
+
+Modes also count without screenshots: `soroe test` runs the play function and the
+[accessibility check](./accessibility-testing.md#dark-mode-themes-and-languages) in each of them.
 
 When a story has modes, `viewports` is not used: give a mode a `viewport` instead. A story's own
 `globals` win over a mode's, as they do in the toolbar.

@@ -72,6 +72,36 @@ export const LowContrast: Story = {
 };
 ```
 
+## Dark mode, themes and languages
+
+Text that is easy to read in the light theme can be too faint in the dark one. List the looks to check as
+[modes](./visual-testing.md#modes) and `soroe test` runs every story once as it is and once more in
+each mode, with its play function and accessibility check. No screenshots are needed for this.
+
+```tsx file=.soroe/preview.tsx project=modes
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    a11y: { test: 'error' },
+    visual: {
+      modes: {
+        light: { theme: 'light' },
+        dark: { theme: 'dark' },
+        // Not a global: the browser reports a dark color scheme
+        'system dark': { prefersColorScheme: 'dark' },
+        japanese: { locale: 'ja' },
+      },
+    },
+  },
+};
+
+export default preview;
+```
+
+A failure names the mode it happened in. Each mode adds about the time of one more run, so list the
+ones that differ. A story leaves a mode out with `disable: true`. Without modes, nothing changes.
+
 ## Configuring axe
 
 | Key            | Meaning                                                                                  |
