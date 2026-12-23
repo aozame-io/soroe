@@ -62,13 +62,23 @@ test.describe('addon-pin-notes', () => {
     catalog,
   }) => {
     const { page } = catalog;
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    // Not every engine lets a test read the clipboard: keep what is written to it
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: (text: string) => {
+            document.documentElement.dataset['copied'] = text;
+            return Promise.resolve();
+          },
+        },
+      });
+    });
     await catalog.useTool('Add a note');
     await button(catalog).click();
     await writeNote(page, 'More space');
     await catalog.panelContent().getByRole('button', { name: 'Copy as Markdown' }).click();
     await expect
-      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .poll(() => page.evaluate(() => document.documentElement.dataset['copied']))
       .toMatch(/^### Card \/ Plain\n\n`src\/Card\.stories\.tsx`\n\n1\. More space\n/u);
     await catalog.panelContent().getByRole('button', { name: 'Delete all' }).click();
     await expect(pins(catalog)).toHaveCount(1);
