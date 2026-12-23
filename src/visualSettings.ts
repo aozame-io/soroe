@@ -14,11 +14,17 @@ export const MISSING_MODES: readonly MissingBaseline[] = ['write', 'fail', 'skip
 
 export type Viewport = { width: number; height: number };
 
+export type ColorScheme = 'light' | 'dark';
+
 /**
  * One mode: globals to render the story with (`theme`, `locale`, `viewport`…), as in Chromatic.
- * `disable: true` turns off a mode inherited from the preview or the meta.
+ * `prefersColorScheme` is not a global: the browser itself reports that color scheme, so the media
+ * query and `matchMedia` follow. `disable: true` turns off a mode inherited from the preview or the meta.
  */
-export type VisualMode = Record<string, unknown> & { disable?: boolean | undefined };
+export type VisualMode = Record<string, unknown> & {
+  disable?: boolean | undefined;
+  prefersColorScheme?: ColorScheme | undefined;
+};
 
 export type VisualSettings = {
   /** Skip the screenshot (the story still renders, plays and runs a11y). Same as the `!visual` tag. */
@@ -43,6 +49,8 @@ export type VisualSettings = {
   ignoreSelectors?: string[] | undefined;
   /** Capture the viewport as is instead of the story's content plus a margin. */
   cropToViewport?: boolean | undefined;
+  /** Emulated `prefers-color-scheme`. A mode's own wins. */
+  prefersColorScheme?: ColorScheme | undefined;
   /** Emulated `prefers-reduced-motion`. */
   prefersReducedMotion?: 'reduce' | 'no-preference' | undefined;
   /** Emulated `forced-colors`. */
@@ -89,6 +97,9 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | und
   return allowed.find((a) => a === value);
 }
 
+export const toColorScheme = (value: unknown): ColorScheme | undefined =>
+  oneOf(value, ['light', 'dark']);
+
 function bool(value: unknown): boolean | undefined {
   return typeof value === 'boolean' ? value : undefined;
 }
@@ -118,6 +129,7 @@ export function toVisualSettings(value: unknown): VisualSettings {
     mask: stringArray(value['mask']),
     ignoreSelectors: stringArray(value['ignoreSelectors']),
     cropToViewport: bool(value['cropToViewport']),
+    prefersColorScheme: toColorScheme(value['prefersColorScheme']),
     prefersReducedMotion: oneOf(value['prefersReducedMotion'], ['reduce', 'no-preference']),
     forcedColors: oneOf(value['forcedColors'], ['active', 'none']),
     media: oneOf(value['media'], ['print', 'screen']),

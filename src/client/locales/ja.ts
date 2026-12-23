@@ -543,6 +543,21 @@ export const ja = {
   'They use something that changed.': '変わったものを使っています。',
   'What changed since `{ref}`.': '`{ref}` からの変更です。',
   '{i} of {n} seen': '{n} 件中 {i} 件を確認済み',
+  'Add a note': 'メモを付ける',
+  'Add note': 'メモを追加',
+  Canvas: 'キャンバス',
+  'Click to add a note. Esc cancels.': 'クリックでメモを付けます。Esc でやめます。',
+  'Copy as Markdown': 'Markdown でコピー',
+  'Delete all': 'すべて削除',
+  'Delete note': 'メモを削除',
+  'Really delete all?': '本当にすべて削除しますか？',
+  Element: '要素',
+  Note: 'メモ',
+  Notes: 'メモ',
+  'Notes copied': 'メモをコピーしました',
+  'Open the story': 'ストーリーを開く',
+  'Point at an element in the story and write what should change.':
+    'ストーリーの要素を指して、直したいことを書けます。',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

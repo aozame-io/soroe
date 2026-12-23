@@ -82,25 +82,26 @@ export const WithClock: Story = {
 export const Animated: Story = { parameters: { visual: { disable: true } } };
 ```
 
-| キー                      | 意味                                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）                        |
-| `viewports`               | ビューポートごとに 1 枚ずつ撮る。指定できるのは、幅、`{ width, height }`、`'375x667'` |
-| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`                             |
-| `maxDiffPixels`           | 違うピクセルがいくつまでなら合格とするか                                              |
-| `maxDiffPixelRatio`       | 違うピクセルの割合がどこまでなら合格とするか。0 から 1                                |
-| `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                            |
-| `mask`                    | 撮影の前に塗りつぶす CSS セレクター                                                   |
-| `ignoreSelectors`         | 比較から領域を外す CSS セレクター（画像には写る）                                     |
-| `delay`                   | 撮影の前に追加で待つミリ秒                                                            |
-| `cropToViewport`          | ストーリーの内容ではなく、ビューポートを撮る                                          |
-| `prefersReducedMotion`    | `prefers-reduced-motion` をエミュレートする: `'reduce'` か `'no-preference'`          |
-| `forcedColors`            | `forced-colors` をエミュレートする: `'active'` か `'none'`                            |
-| `media`                   | CSS のメディアタイプをエミュレートする: `'print'` か `'screen'`                       |
-| `disable`                 | `true` で撮影を飛ばす（描画、play、アクセシビリティ検査は行う）                       |
+| キー                      | 意味                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）                             |
+| `viewports`               | ビューポートごとに 1 枚ずつ撮る。指定できるのは、幅、`{ width, height }`、`'375x667'`      |
+| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`                                  |
+| `maxDiffPixels`           | 違うピクセルがいくつまでなら合格とするか                                                   |
+| `maxDiffPixelRatio`       | 違うピクセルの割合がどこまでなら合格とするか。0 から 1                                     |
+| `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                                 |
+| `mask`                    | 撮影の前に塗りつぶす CSS セレクター                                                        |
+| `ignoreSelectors`         | 比較から領域を外す CSS セレクター（画像には写る）                                          |
+| `delay`                   | 撮影の前に追加で待つミリ秒                                                                 |
+| `cropToViewport`          | ストーリーの内容ではなく、ビューポートを撮る                                               |
+| `prefersColorScheme`      | `prefers-color-scheme` をエミュレートする: `'light'` か `'dark'`。モードごとにも指定できる |
+| `prefersReducedMotion`    | `prefers-reduced-motion` をエミュレートする: `'reduce'` か `'no-preference'`               |
+| `forcedColors`            | `forced-colors` をエミュレートする: `'active'` か `'none'`                                 |
+| `media`                   | CSS のメディアタイプをエミュレートする: `'print'` か `'screen'`                            |
+| `disable`                 | `true` で撮影を飛ばす（描画、play、アクセシビリティ検査は行う）                            |
 
-`prefersReducedMotion`、`forcedColors`、`media` は、ストーリーの描画後、撮影の前に適用します。CSS には反映されますが、描画中に
-`matchMedia` を読んだコードには反映されません。
+`prefersColorScheme`、`prefersReducedMotion`、`forcedColors`、`media` は、ストーリーの描画後、撮影の前に適用します。CSS には反映されますが、描画中に
+`matchMedia` を読んだコードには反映されません。[モード](#modes)では描画の前に適用するので、どちらにも反映されます。
 
 撮影と撮影の間でビューポートが変わっても、ストーリーの中の JavaScript が測ったレイアウトは計算し直されません。CSS のメディアクエリは
 反映されます。
@@ -142,6 +143,12 @@ export const Secondary: Story = {
 };
 ```
 
+モードの `prefersColorScheme: 'dark'` は globals ではありません。ブラウザー自体がダークの配色を返すので、システムの設定に従う
+コンポーネント（メディアクエリの `prefers-color-scheme` や `matchMedia`）を確かめられます。
+
+モードはスクリーンショットを撮らないときも使います。`soroe test` は play 関数と
+[アクセシビリティの検査](./accessibility-testing.md#dark-mode-themes-and-languages)をモードごとに実行します。
+
 ストーリーにモードがあると、`viewports` は使われません。代わりに、モードに `viewport` を書いてください。ツールバーと同じく、
 ストーリー自身の `globals` はモードのものより優先されます。
 
@@ -181,4 +188,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 34373d5b9515 -->
+<!-- translated from: bb39ea838bd7 -->
