@@ -147,6 +147,21 @@ test('a rating and the people who are not shown have their words in each languag
   expect([ja.outOf(3, 5), ja.more(2)]).toEqual(['5 のうち 3', 'ほか 2 人']);
   expect([zhHans.outOf(3, 5), zhHans.more(2)]).toEqual(['3（满分 5）', '另外 2 人']);
   expect([en.levels(2), en.edit('Title')]).toEqual(['2 more levels', 'Edit Title']);
+  expect([en.goToSlide(2), ja.goToSlide(2), zhHans.goToSlide(2)]).toEqual([
+    'Slide 2',
+    'スライド 2',
+    '第 2 张',
+  ]);
+  expect([en.goTo('Talk'), ja.goTo('話'), zhHans.goTo('讲座')]).toEqual([
+    'Go to Talk',
+    '話へ移る',
+    '转到讲座',
+  ]);
+  expect([en.inSmallWindow('Talk'), ja.inSmallWindow('話'), zhHans.inSmallWindow('讲座')]).toEqual([
+    'Talk is in the small window',
+    '話は小さいウィンドウにあります',
+    '讲座在小窗口中',
+  ]);
   expect([ja.levels(2), ja.edit('題名')]).toEqual(['ほか 2 階層', '題名を編集']);
   expect([zhHans.levels(2), zhHans.edit('标题')]).toEqual(['另外 2 级', '编辑标题']);
   expect([en.resize('Details'), ja.resize('詳細'), zhHans.resize('详情')]).toEqual([
