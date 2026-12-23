@@ -14,6 +14,12 @@ export function patchArgs(args: Args, patch: Args): Args {
   );
 }
 
+/** `args` with all of them, or only `keys`, as they were at first. */
+export const resetArgs = (args: Args, initial: Args, keys?: readonly string[]): Args =>
+  keys === undefined
+    ? { ...initial }
+    : { ...args, ...Object.fromEntries(keys.map((k) => [k, initial[k]])) };
+
 /** The args changed on a docs page, by story: the same map as long as the same page is asked for. */
 export function createDocsEdits(): (pageId: string) => Map<string, Args> {
   let page: string | undefined;

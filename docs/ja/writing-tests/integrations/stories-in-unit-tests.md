@@ -1,7 +1,7 @@
 # 単体テストでストーリーを使う
 
-ポータブルストーリーを使うと、どのテストでもストーリーを再利用できます。`composeStories` は、各ストーリーを meta とプロジェクトの
-アノテーションにマージし、描画する関数を返します。普段のテストツールで使ってください。
+ポータブルストーリーを使うと、どのテストでもストーリーを再利用できます。`composeStories` は各ストーリーを meta とプロジェクトの
+アノテーションにマージし、描画する関数を返します。返した関数は、普段使っているテストツールで描画してください。
 
 ```tsx file=src/components/Button.test.tsx
 import { afterEach, expect, test } from 'bun:test';
@@ -67,13 +67,13 @@ const preview: Preview = { parameters: { layout: 'centered' } };
 export default preview;
 ```
 
-合成済みのストーリーは、追加の args を受け取り、レンダラーが描画するもの（ここでは React の要素）を返す関数で、`args`、
+合成済みのストーリーは追加の args を受け取り、レンダラーが描画するもの（ここでは React の要素）を返す関数で、`args`、
 `argTypes`、`parameters`、`tags`、`id`、`storyName`、`play` のプロパティを持ちます。`composeStory(story, meta)` は 1 つだけ合成します。
 
 - `defaultRender` は、`render` 関数の無いストーリーに必要です。レンダラーごとにエクスポートしています（`@soroe/soroe/react`、
   `@soroe/soroe/vue` など）。
-- ストーリーがアドオンのプレビューモジュールに依存しているなら、それも渡します:
-  `setProjectAnnotations([addonPreview, preview])`。
+- ストーリーがアドオンのプレビューモジュールに依存しているなら、
+  `setProjectAnnotations([addonPreview, preview])` のように、それも渡します。
 - `Primary.play({ canvasElement })` は、自分がマウントした要素に対して play 関数を実行します。
 
 ## ストーリー全体を実行する {#run-the-whole-story}

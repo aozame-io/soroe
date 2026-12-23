@@ -266,7 +266,7 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '項目が押されたか、その上で Enter か Space が押されました。',
   'The id of the chosen item.': '選んだ項目の id。',
   'What is in it. An empty list is a folder with nothing in it.':
-    '中に入っているもの。空の配列は、何も入っていないフォルダーです。',
+    '中に入っているもの。空の配列は、何も入っていないフォルダです。',
   'The height of each item, in pixels. All of them have the same.':
     '項目の高さ（ピクセル）。どれも同じです。',
   'The height of the part that shows, in pixels.': '見えている部分の高さ（ピクセル）。',
@@ -330,5 +330,5 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
     '押したことの途中です。印が回り、もう一度押しても何も起きません。`disabled` と違い、フォーカスは残ります。',
-  'What the form sends along, as hidden fields.': 'フォームで一緒に送るもの。隠しの欄で書きます。',
+  'What the form sends along, as hidden fields.': 'フォームで一緒に送るもの。非表示の欄で書きます。',
 };

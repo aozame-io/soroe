@@ -3,8 +3,8 @@
 - 操作の一覧: `Menu`
 - 先に進む前に、答えたり書いたりしてもらうこと: `Dialog`
 - 元に戻せないことの前の確認: `ConfirmDialog`
-- 詳しい情報や、小さい画面のメニュー: `Drawer`
-- ページを触れるままにして、設定や説明を出す: `Popover`
+- 詳しい情報や小さい画面のメニュー: `Drawer`
+- ページを操作できるまま、設定や説明を出す: `Popover`
 - 部品についての短い補足: `Tooltip`
 
 どれも Escape で閉じ、フォーカスは元の場所に戻ります。
@@ -29,8 +29,8 @@ export default function OrderMenu() {
 }
 ```
 
-`icon` を渡すと、ボタンにはアイコンが出て、ラベルは名前になります。例: `icon={<EllipsisIcon />}`。一覧の中では、何のメニューかを
-書いてください。例: `label={'Actions for ' + name}`
+`icon` を渡すと、ボタンにはアイコンが出て、ラベルはボタンの名前になります（例: `icon={<EllipsisIcon />}`）。一覧の中に置くときは、何のメニューかを
+ラベルに書いてください（例: `label={'Actions for ' + name}`）。
 
 `checked` のある項目はオンとオフを切り替え、メニューは開いたままです。値を選ぶなら [`Select`](./choosing.md) を使ってください。
 
@@ -71,8 +71,8 @@ export default function Rename() {
 ```
 
 - `method="dialog"` のフォームは、送るとダイアログを閉じます
-- `id` はページ全体で 1 つだけです。2 つのダイアログで同じものは使えません
-- メニューの項目を押したあとのように、コードから開くときは、要素を取ってブラウザーのメソッドを呼びます。次の例を見てください
+- `id` はページ全体で 1 つだけです。2 つのダイアログで同じ `id` は使えません
+- メニューの項目を押したあとのように、コードから開くときは、次の例のように、要素を取ってブラウザーのメソッドを呼びます
 - 先に進むボタンは、`DialogActions` の最後に置きます
 
 <!-- props: Dialog -->
@@ -107,7 +107,7 @@ export default function DeleteFile() {
 }
 ```
 
-元に戻せることなら、聞かないでください。実行してから、[`Toast`](./feedback.md#a-message-that-goes-away) で「元に戻す」を出します。
+元に戻せることなら、確認しないでください。実行してから、[`Toast`](./feedback.md#a-message-that-goes-away) で「元に戻す」を出します。
 
 `action` を渡すと、`onConfirm` の代わりにフォームを送ります。JavaScript を読み込む前でも動きます。React なら、`action` にサーバーアクションも渡せます。
 
@@ -191,7 +191,7 @@ export default function PublishHint() {
 
 ## すべての操作を名前で探す {#all-actions-by-name}
 
-`CommandPalette` は、打って操作を探します。ボタンと、アプリのショートカットで開けるようにします。
+`CommandPalette` では、名前を打って操作を探します。ボタンと、アプリのショートカットで開けるようにします。
 
 ```tsx file=src/Commands.tsx live=420
 import { MoonIcon, PlusIcon, SearchIcon } from '@soroe/icons/react';
@@ -232,7 +232,7 @@ export default function Commands() {
 }
 ```
 
-`keys` はショートカットを見せるだけです。キーを受け取るのはアプリの仕事です。ここにある操作は、ほかの方法でもできるようにしてください。
+`keys` はショートカットを見せるだけなので、キーはアプリで受け取ってください。ここにある操作は、ほかの方法でもできるようにしてください。
 
 <!-- props: CommandPalette Command -->
 

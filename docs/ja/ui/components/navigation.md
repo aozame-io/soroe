@@ -32,7 +32,7 @@ export default function Links() {
 
 ## アプリのページ {#the-pages-of-an-app}
 
-`NavList` はページを並べます。ページの下にページを置けます。開いているものには `current` を付けます。
+`NavList` はページへのリンクを並べ、ページの下に別のページを置くこともできます。開いているページには `current` を付けます。
 
 ```tsx file=src/MainMenu.tsx live
 import { FileTextIcon, SettingsIcon } from '@soroe/icons/react';
@@ -60,7 +60,7 @@ export default function MainMenu() {
 ```
 
 本文の前にメニューがあるなら、ページの先頭に `<SkipLink to="content">Skip to content</SkipLink>` を置き、`<main>` に `id="content"` を付けます。
-キーボードで操作しているときだけ見えます。
+このリンクは、キーボードで操作しているときだけ見えます。
 
 <!-- props: NavList NavItem SkipLink -->
 
@@ -87,7 +87,7 @@ export default function Crumbs() {
 
 ## 長い一覧のページ送り {#pages-of-a-long-list}
 
-`href` でページごとのアドレスを作るので、JavaScript より先にリンクが使えます。`onChange` を渡すと、アプリが自分でページを切り替えます。
+`href` でページごとのアドレスを作るので、JavaScript が読み込まれる前からリンクが使えます。`onChange` を渡すと、アプリが自分でページを切り替えます。
 
 ```tsx file=src/Pages.tsx live
 import { Pagination } from '@soroe/ui/react';
@@ -135,7 +135,7 @@ export default function Checkout() {
 
 ## 1 ページの中の切り替え {#views-of-one-page}
 
-`Tabs` の `id` と `TabPanel` の `tabs` は同じにします。これで中身とタブが結び付きます。
+`Tabs` の `id` と `TabPanel` の `tabs` を同じにすると、中身とタブが結び付きます。
 
 ```tsx file=src/OrderTabs.tsx live
 import { Stack, TabPanel, Tabs } from '@soroe/ui/react';
@@ -165,7 +165,7 @@ export default function OrderTabs() {
 
 ## 開閉 {#open-and-close}
 
-`Disclosure` は、読みたい人だけが読む詳しい話を隠します。`Accordion` はそれを並べます。`name` を同じにすると、開くのは 1 つだけになります。
+`Disclosure` は、読みたい人だけが読む詳しい説明を隠します。`Accordion` は `Disclosure` を並べます。`name` を同じにすると、開くのは 1 つだけになります。
 どちらも JavaScript が無くても動きます。
 
 ```tsx file=src/Questions.tsx live

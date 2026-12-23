@@ -9,7 +9,7 @@ import { I18nextProvider } from 'react-i18next';
 import { definePreviewAddon } from '../../addon';
 import { isRecord } from '../../guards';
 import { useEffect, useGlobals, useState } from '../../previewHooks';
-import type { Decorator } from '../../types';
+import type { Decorator, LoaderFunction } from '../../types';
 import i18nPreview from '../i18n/preview';
 
 /** The part of an i18next instance the decorator uses. */
@@ -91,7 +91,20 @@ const useI18nextDecorator: Decorator = (Story, context) => {
   return createElement(Fragment, { key }, provider);
 };
 
+/**
+ * Before the story renders, so that it starts in its language. Switching afterwards renders it anew
+ * (above), which would undo what its play function did by then.
+ */
+const inLocale: LoaderFunction = async ({ parameters, globals, viewMode }) => {
+  const i18n: unknown = parameters['i18n'];
+  const { locale } = globals;
+  if (viewMode === 'docs' || !isI18next(i18n) || typeof locale !== 'string' || locale === '')
+    return;
+  if (i18n.language !== undefined && i18n.language !== locale) await i18n.changeLanguage(locale);
+};
+
 export default definePreviewAddon({
+  loaders: [...(i18nPreview.loaders ?? []), inLocale],
   decorators: [
     ...(i18nPreview.decorators ?? []),
     (Story, context) => useI18nextDecorator(Story, context),

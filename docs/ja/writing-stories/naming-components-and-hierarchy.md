@@ -26,9 +26,9 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 
 ## 自動タイトル {#automatic-titles}
 
-`title` が無ければ、Storybook と同じ方法で、ファイルのパスを使います。一致した `stories` の項目のフォルダ
+`title` が無ければ、Storybook と同じ方法で、ファイルのパスから決めます。一致した `stories` の項目のフォルダ
 （`'src/**/*.stories.tsx'` のような glob なら、最初のワイルドカードより前の部分。ここでは `src/`）からの相対パスで、
-`.stories.*` の接尾辞を除き、大文字と小文字はそのままです。フォルダと同じ名前のファイルと `index` という名前のファイルは、
+`.stories.*` の接尾辞を除き、大文字と小文字はそのまま使います。フォルダと同じ名前のファイルと `index` という名前のファイルは、
 フォルダの名前になります。
 
 ```text
@@ -37,7 +37,7 @@ src/components/Card/Card.stories.tsx     → components/Card
 src/components/Button/index.stories.tsx  → components/Button
 ```
 
-サイドバーには、各部分が書かれたとおりに出ます（`Components` ではなく `components`）。別の表記にしたいときは `title` を書いて
+サイドバーには、パスの各部分が書かれたとおりに出ます（`Components` ではなく `components`）。別の表記にしたいときは `title` を書いて
 ください。フォルダのタイトルに共通の接頭辞を付けるには、Storybook と同じく、`stories` の項目をオブジェクトで書きます。
 
 ```ts file=soroe.config.ts
@@ -52,7 +52,7 @@ export default defineConfig({
 
 `src/components/Button.stories.tsx` のタイトルは `Design System/Button` になります。ファイルに書いたタイトルにも
 （`title: 'Button'` は `Design System/Button`）、MDX のページの `<Meta title>` にも接頭辞が付きます。`files` の既定は
-`'**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))'` です。ファイルに一致する最初の項目がタイトルを決めます。
+`'**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))'` です。ファイルのタイトルは、一致する最初の項目で決まります。
 
 ## ストーリーの名前 {#story-names}
 
@@ -75,16 +75,16 @@ export const Empty: StoryObj<typeof meta> = {
 
 ## id と URL {#ids-and-urls}
 
-どのストーリーにも、タイトルとエクスポート名を小文字にしてダッシュでつないだ id があります:
-`design-system-actions-button--primary`。サイドバーのリンクと `?path=/story/<id>` の URL がこれを使います。`name` で名前を
-変えても id は変わりませんが、エクスポート名やタイトルを変えると変わります。コンポーネントを移しても URL を保つには、meta に
+どのストーリーにも、`design-system-actions-button--primary` のように、
+タイトルとエクスポート名を小文字にしてダッシュでつないだ id があります。サイドバーのリンクと `?path=/story/<id>` の URL がこれを使います。`name` で名前を
+変えても id は変わりませんが、エクスポート名やタイトルを変えると変わります。コンポーネントを別の場所へ移しても URL を保つには、meta に
 `id` を書いてください。
 
-id の規則は、ASCII 以外のエクスポート名の扱いも含めて Storybook と同じなので、既存のリンクはそのまま使えます。
+id の規則は ASCII 以外のエクスポート名の扱いも含めて Storybook と同じなので、既存のリンクはそのまま使えます。
 
 ## ルート・グループ・並び順 {#roots-groups-and-order}
 
-タイトルの最初の区切りまでが**ルート**です。ルートは、節の見出しにも普通のフォルダにもでき（`sidebar.showRoots`）、サイドバーの
+タイトルの最初の区切りまでが**ルート**です。ルートは節の見出しにも普通のフォルダにもでき（`sidebar.showRoots`）、サイドバーの
 並び順は `storySort` で決められます。どちらも[サイドバーと URL](../configure/sidebar-and-urls.md)で説明しています。
 
 <!-- translated from: a4d58c238d65 -->

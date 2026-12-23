@@ -1,0 +1,61 @@
+/** Draws a docs page: an MDX file, a Markdown file, or the page generated from a component's stories. */
+import type { CsfModule, PreparedStory } from '../../compose';
+import { csfMeta } from '../../factoryTags';
+import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import type { ToManager } from '../channel';
+import { localeReady } from '../i18n';
+import { docsTimer, markdownArticle } from './controllerParts';
+import { renderDocs } from './docs';
+import { applyToDocs } from './docsGlobals';
+import { loadTitleModules } from './loader';
+import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
+
+type DocsView = {
+  index: StoryIndex;
+  preview: unknown;
+  renderer: RendererModule;
+  globals: Globals;
+  load: (importPath: string) => Promise<CsfModule>;
+  post: (msg: ToManager) => void;
+  container: HTMLElement;
+  /** The args changed on this page, by story. */
+  edits: Map<string, Args>;
+  withActions: (prepared: PreparedStory, args: Args) => Args;
+  /** Nothing else was opened meanwhile. */
+  isCurrent: () => boolean;
+};
+
+/** Returns what takes the page down again (nothing for a page without stories, or one no longer wanted). */
+export async function drawDocs(
+  entry: IndexEntry,
+  { post, isCurrent, ...view }: DocsView,
+): Promise<(() => void) | undefined> {
+  const { index, preview, globals, load, container } = view;
+  const options = {
+    ...view,
+    entry,
+    onNavigate: (id: string) => {
+      post({ type: 'navigate', id });
+    },
+  };
+  const timer = docsTimer(post);
+  let parameters = applyToDocs(globals, preview);
+  let cleanup: (() => void) | undefined;
+  if (isMdxEntry(entry)) {
+    cleanup = await renderMdxDocs({ ...options, onLoaded: timer.start });
+  } else if (entry.html === undefined) {
+    const [modules] = await Promise.all([loadTitleModules(index, entry, load), localeReady()]);
+    if (!isCurrent()) return undefined;
+    timer.start();
+    const mod = modules.get(entry.importPath) ?? {};
+    const meta = csfMeta(mod);
+    parameters = applyToDocs(globals, preview, meta);
+    // Storybook's `parameters.docs.page`: the project's own autodocs page
+    const page = docsPage(preview, meta);
+    cleanup = await (page === undefined
+      ? renderDocs({ ...options, mod, modules })
+      : renderMdxDocs({ ...options, page, onLoaded: timer.start }));
+  } else container.append(markdownArticle(entry.html));
+  timer.done(entry, parameters);
+  return cleanup;
+}

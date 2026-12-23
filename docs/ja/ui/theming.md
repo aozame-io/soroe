@@ -4,7 +4,7 @@ Soroe UI の色、大きさ、書体は、どれも `--soroe-` で始まる CSS 
 
 ## ライトとダーク {#light-and-dark}
 
-テーマはライトです。変えるときは `UiProvider` に `dark` か `system` を渡します。`system` は端末の設定に合わせます。
+何も渡さなければ、テーマはライトです。変えるときは `UiProvider` に `dark` か `system` を渡します。`system` は端末の設定に合わせます。
 中の部品からは `useUi` で変えられます。選んだものは `onChange` で保存します。
 
 ```tsx file=src/ThemedApp.tsx
@@ -45,12 +45,12 @@ export function ThemedApp() {
 </html>
 ```
 
-使う人がテーマを選べるなら、サーバーがそれを知っている必要があります。たとえば `onChange` でクッキーに保存します。`system` なら
-何も要りません。
+使う人がテーマを選べるなら、選んだテーマをサーバーが知っている必要があります。たとえば `onChange` でクッキーに保存します。`system` なら
+何もしなくてかまいません。
 
 ### ページの一部だけ {#a-part-of-the-page}
 
-`UiProvider` の中にもう 1 つ置くと、渡したものだけが変わります。背景は自分で塗ってください。
+`UiProvider` の中にもう 1 つ `UiProvider` を置くと、渡したものだけが変わります。背景は自分で塗ってください。
 
 ```tsx file=src/DarkPart.tsx live
 import { Button, Heading, Stack, Switch, UiProvider } from '@soroe/ui/react';
@@ -121,7 +121,7 @@ export default function OwnLook() {
 
 ### CSS で書く {#in-css}
 
-自分の CSS に変数を書くこともできます。ライトとダーク、使うなら `system` の分も書きます。自分の CSS はレイヤーに入っていないので、こちらが勝ちます。
+自分の CSS に変数を書くこともできます。ライトとダーク、使うなら `system` の分も書きます。自分の CSS はレイヤーに入っていないので、部品の CSS より優先されます。
 
 ```css
 :root,
@@ -143,13 +143,13 @@ export default function OwnLook() {
 }
 ```
 
-`:root` に書くだけでは足りません。`UiProvider` は自分の要素にテーマを付けるので、そちらの値のほうが近くなるからです。CSS で書くと、組になる色は計算されません。
+`:root` に書くだけでは足りません。`UiProvider` は自分の要素にテーマを付けるので、中の部品にはその要素の値が使われるからです。CSS で書くと、組になる色は計算されません。
 `--soroe-accent` の上の `--soroe-on-accent` と、`--soroe-bg` と `--soroe-surface` の上の `--soroe-accent-text`（書かなければアクセント色と同じ）が、4.5:1 以上あるかを
 確かめてください。
 
 ## 変数の一覧 {#the-variables}
 
-色:
+色の変数は次のとおりです。
 
 - `--soroe-bg`、`--soroe-surface`、`--soroe-surface-raised`、`--soroe-surface-hover`: ページ、その上に乗る面、さらに上に重なるカードやメニュー
   （ダークでは少し明るい）、ポインターの下の行
@@ -163,7 +163,7 @@ export default function OwnLook() {
 - `--soroe-button-bg`、`--soroe-button-border`、`--soroe-input-bg`、`--soroe-input-border`、`--soroe-input-text`、
   `--soroe-switch-on`、`--soroe-switch-off`、`--soroe-switch-knob`: 1 種類の部品だけの色
 
-大きさと文字（どちらのテーマでも同じ）:
+大きさと文字の変数は次のとおりです。どちらのテーマでも同じ値です。
 
 - `--soroe-space-2xs` から `--soroe-space-3xl`: 2、4、6、8、12、16、24、32px
 - `--soroe-text-s` から `--soroe-text-2xl`: 12、14、16、20、32px
@@ -177,11 +177,11 @@ export default function OwnLook() {
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)のトークンのページで、すべての変数と値を見られます。`--soroe-base-*` は、これらの
 名前の元になっている色です。予告なく変わるので、使わないでください。
 
-自分の CSS でも同じ変数を使うと、どちらのテーマでも部品となじみます。
+自分の CSS でも同じ変数を使うと、どちらのテーマでも見た目が部品とそろいます。
 
 ## 書体 {#fonts}
 
-はじめはシステムの書体です。自分の書体を使うときは、読み込んでから、[トークン](#your-own-colors)の `font` と
+何も指定しなければ、システムの書体を使います。自分の書体を使うときは、読み込んでから、[トークン](#your-own-colors)の `font` と
 `fontMono` に渡すか、変数を書きます。
 
 ```css
@@ -222,11 +222,11 @@ export default function OwnButtons() {
 }
 ```
 
-色の上の文字は、`tokens` と同じように自動で黒か白になります。`accent` は、ログインに使うサービスの色のように、何かを伝えるために使います。アプリ全体の見た目は `tokens` で
+色の上の文字は `tokens` と同じように自動で黒か白になります。`accent` は、ログインに使うサービスの色のように、何かを伝えるために使います。アプリ全体の見た目は `tokens` で
 決めてください。
 
 `className` と `style` は、幅など、ページの中での置き方のために使います。`accent` と一緒に使う `style` は、オブジェクトで書いてください。
 
-部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。中の作りの都合で付けた名前なので、どのバージョンでも変わることがあります。
+部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。内部の都合で付けた名前なので、どのバージョンでも変わることがあります。
 
 <!-- translated from: ca834e629003 -->

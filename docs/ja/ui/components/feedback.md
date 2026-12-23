@@ -2,7 +2,7 @@
 
 ## ページの中のお知らせ {#a-message-in-the-page}
 
-`Notice` は、見落としてほしくない文を、関係のある場所に出します。消えません。
+`Notice` は、見落としてほしくない文を関係のある場所に出します。時間がたっても消えません。
 
 ```tsx file=src/Notices.tsx live
 import { Button, Notice, Stack } from '@soroe/ui/react';
@@ -21,7 +21,7 @@ export default function Notices() {
 }
 ```
 
-欄 1 つの誤りには、[`FormField`](../forms.md) の `error` を使ってください。
+欄 1 つの誤りには[`FormField`](../forms.md) の `error` を使ってください。
 
 <!-- props: Notice -->
 
@@ -58,19 +58,19 @@ export default function Archive() {
 ```
 
 - 読み上げソフトがお知らせを読み上げます。フォーカスは動きません
-- ポインターかフォーカスが乗っている間は、時間が止まります
+- ポインターかフォーカスが乗っている間は、消えるまでの時間が止まります
 - `action` があるときと `tone="danger"` のときは、閉じるまで消えません。6 秒でボタンにたどり着ける人ばかりではないからです
-- あとで要ることは、ページにも書いてください
+- あとで必要になることは、ページにも書いてください
 
-お知らせの一覧を自分で持ちたいときは、`NoticeArea` の中に 1 つずつ `Toast` を出します。`NoticeArea` はアプリに 1 つ置き、空の間もそのままにして
-おきます。読み上げソフトが読むのは、前から知っている場所に現れたものだけです。
+お知らせの一覧を自分で持ちたいときは、`NoticeArea` の中に 1 つずつ `Toast` を出します。`NoticeArea` はアプリに 1 つ置き、空の間も
+消さずにおきます。読み上げソフトが読むのは、前からページにある場所に現れたものだけです。
 
 <!-- props: ToastOptions Toast NoticeArea -->
 
 ## 待っているとき {#waiting}
 
 - `Progress`: どこまで進んだかが分かる
-- `Spinner`: 分からない。1 秒かからないなら、何も出さないほうがよいです
+- `Spinner`: どこまで進んだかが分からない。1 秒かからないなら、何も出さないほうがよいです
 - `Skeleton`: ページやその一部を読み込んでいて、形が分かっている
 
 ```tsx file=src/Waiting.tsx live
@@ -96,7 +96,7 @@ export default function Waiting() {
 
 ## どれだけあるか {#how-much-there-is}
 
-`Meter` は、保存容量のように終わりのある量を表します。読み上げられるのは `text` なので、色が伝えていることも書いてください。
+`Meter` は、保存容量のように上限のある量を表します。読み上げられるのは `text` なので、色で伝えていることも `text` に書いてください。
 
 ```tsx file=src/Storage.tsx live
 import { Meter } from '@soroe/ui/react';
@@ -136,8 +136,8 @@ export default function States() {
 
 ## 空のときとエラー {#nothing-or-an-error}
 
-`Empty` は、一覧の代わりに置きます。何が出る場所なのか、どうすれば出るのかを書いてください。`ErrorBox` は、技術的なメッセージを改行も含めて全部
-見せます。コードを書かない人には、`Notice` に分かりやすい文で書くほうがよいです。
+`Empty` は、一覧に何も無いときに代わりに置きます。何が出る場所なのか、どうすれば出るのかを書いてください。`ErrorBox` は、技術的なメッセージを改行も含めて全部
+見せます。コードを書かない人には `Notice` に分かりやすい文で書くほうがよいです。
 
 ```tsx file=src/NoOrders.tsx live
 import { Button, Empty, ErrorBox, Stack } from '@soroe/ui/react';

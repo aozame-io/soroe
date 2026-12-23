@@ -1,6 +1,6 @@
 # TypeScript
 
-Soroe は TypeScript で書かれていて、Bun はストーリーファイルを TypeScript のまま実行します。設定するコンパイラーはありません。
+Soroe は TypeScript で書かれていて、Bun はストーリーファイルを TypeScript のまま実行します。コンパイラーを設定する必要はありません。
 ストーリーの型は `soroe` パッケージにあります。
 
 ## CSF 3 のストーリーに型を付ける {#typing-csf-3-stories}
@@ -27,7 +27,7 @@ export const Primary: Story = { args: { primary: true } };
 export const Wrong: Story = { args: { size: 'huge' } };
 ```
 
-型注釈での `Meta<typeof Button>`（`const meta: Meta<typeof Button> = …`）も使えますが、どの args を meta が渡しているかの情報は
+`Meta<typeof Button>` を型注釈として書くこと（`const meta: Meta<typeof Button> = …`）もできますが、どの args を meta が渡しているかの情報は
 失われます。
 
 ## コンポーネントの無いストーリー {#stories-without-a-component}
@@ -58,14 +58,14 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 | `Preview`                                      | `.soroe/preview.ts` のデフォルトエクスポート |
 | `Decorator`、`Loader` など（`LoaderFunction`） | ファイルの間で共有する関数                   |
 | `StoryContext`、`PlayContext`                  | render・デコレーター・play のコンテキスト    |
-| `ArgTypes`、`Args`、`Parameters`、`Globals`    | 部品になる型                                 |
+| `ArgTypes`、`Args`、`Parameters`、`Globals`    | それぞれの部分に使う型                       |
 | `UserConfig`                                   | `defineConfig()` が受け取るもの              |
 
 [CSF Factories](./csf-factories.md) では、これらをすべてプレビューから推論するので、注釈は要りません。
 
 ## 型検査 {#type-checking}
 
-普段の型検査（`tsc --noEmit`、Bun 1.5 なら `bun check`）を実行してください。`.vue` や `.svelte` のように、バンドラーの
+普段使っている型検査（`tsc --noEmit`、Bun 1.5 なら `bun check`）をそのまま実行してください。`.vue` や `.svelte` のように、バンドラーの
 プラグインがコンパイルするファイルには、モジュールの宣言が必要です。[Vue](../get-started/frameworks/vue.md) と
 [Svelte](../get-started/frameworks/svelte.md) のページを見てください。
 

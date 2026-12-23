@@ -1,8 +1,8 @@
 # Parameters
 
-parameters は、ストーリーに付ける、名前付きの静的な設定です。args と違い、コントロールには出ず、実行中に変わりません。組み込みの
-機能とアドオンが読みます。`layout` はストーリーの位置、`backgrounds` は背景色の一覧、`a11y` はアクセシビリティ検査の設定、
-`msw` はリクエストのハンドラー、といった具合です。
+parameters は、ストーリーに付ける名前付きの静的な設定です。args と違ってコントロールには出ず、実行中に変わることもありません。組み込みの
+機能とアドオンが読み取って使います。たとえば、`layout` はストーリーの位置、`backgrounds` は背景色の一覧、`a11y` はアクセシビリティ検査の設定、
+`msw` はリクエストのハンドラーです。
 
 ## ストーリー・meta・プロジェクトの parameters {#story-meta-and-project-parameters}
 
@@ -69,7 +69,7 @@ export const FullWidth: Story = {
 | `visual`      | `modes`、`viewports`、`mask`、`threshold` など（[ビジュアルテスト](../writing-tests/visual-testing.md)）                                           |
 | `highlight`   | `disable`（[Highlight](../essentials/highlight.md)）                                                                                               |
 
-アドオンも、`msw`、`i18n`、`pseudo`、`themes`、`design` や、フレームワークの parameters（`nextjs`、`nuxt`、`sveltekit`）のように、
-自分のものを足します。すべての一覧は [parameters のリファレンス](../api/parameters.md)にあります。
+アドオンの parameters（`msw`、`i18n`、`pseudo`、`themes`、`design`）や、フレームワークの parameters（`nextjs`、`nuxt`、`sveltekit`）も
+あります。すべての一覧は [parameters のリファレンス](../api/parameters.md)にあります。
 
 <!-- translated from: f2e92357b231 -->

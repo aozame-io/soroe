@@ -1,7 +1,7 @@
 # ESLint プラグイン
 
-`@soroe/eslint-plugin` は、ストーリーファイルにあるカタログが動かなくなる間違いを見つけます。デフォルトエクスポートが無い、
-`play` 関数で `await` を忘れている、インデクサーが読めない `title` になっている、といったものです。ルールと設定は Storybook の
+`@soroe/eslint-plugin` は、カタログが動かなくなるような、ストーリーファイルの間違いを見つけます。たとえば、デフォルトエクスポートが無い、
+`play` 関数で `await` を忘れている、インデクサーが読めない `title` になっている、といった間違いです。ルールと設定は Storybook の
 `eslint-plugin-storybook` と同じで、接頭辞だけが `storybook/` ではなく `soroe/` です。[ESLint](https://eslint.org/)、
 [oxlint](https://oxc.rs/docs/guide/usage/linter)、`bun lint` で動きます。依存パッケージはありません。
 
@@ -11,8 +11,8 @@ bun add -d @soroe/eslint-plugin
 
 ## ESLint {#eslint}
 
-`eslint.config.js` に設定を追加します。どの設定も `*.stories.*` と `*.story.*` のファイルに適用され、
-`no-uninstalled-addons` のためだけに `soroe.config.*` にも適用されます。
+`eslint.config.js` に設定を追加します。どの設定も `*.stories.*` と `*.story.*` のファイルに適用されます。
+`soroe.config.*` にも適用されますが、これは `no-uninstalled-addons` ルールのためだけです。
 
 ```js nocheck
 import soroe from '@soroe/eslint-plugin';
@@ -23,7 +23,7 @@ export default [
 ];
 ```
 
-ルールを変えるにはその後にストーリーファイル向けのブロックを足します。
+ルールを変えるには、その後にストーリーファイル向けのブロックを足します。
 
 ```js nocheck
 export default [
@@ -51,7 +51,7 @@ Storybook の設定と同じく、ストーリーファイルでは `react-hooks
 
 ## oxlint と bun lint {#oxlint-and-bun-lint}
 
-どちらも、`.oxlintrc.json` の `jsPlugins` でプラグインを読み込みます。`files` のパターンには、ESLint の `@(…)` ではなく
+どちらも `.oxlintrc.json` の `jsPlugins` でプラグインを読み込みます。`files` のパターンには ESLint の `@(…)` ではなく
 波括弧を使います。
 
 ```jsonc
@@ -82,7 +82,7 @@ Storybook の設定と同じく、ストーリーファイルでは `react-hooks
 }
 ```
 
-これは `flat/recommended` を書き下したものです。`oxlint` か `bun lint` をいつもどおり実行してください。
+この設定は、`flat/recommended` の内容をそのまま書いたものです。`oxlint` か `bun lint` をいつもどおり実行してください。
 
 ## ルール {#rules}
 
@@ -108,12 +108,12 @@ Storybook の設定と同じく、ストーリーファイルでは `react-hooks
 | [`use-storybook-testing-library`](#use-storybook-testing-library) | `@testing-library/*` からのインポート                                 | ✅  | 🔧 💡 |
 
 `@soroe/soroe/test`、`storybook/test`、`@storybook/test` はどれもテストライブラリとして扱うので、Storybook 向けに書いた
-ストーリーはそのまま通ります。
+ストーリーはそのままで構いません。
 
 ### await-interactions {#await-interactions}
 
 `userEvent.*`、`expect(…).toX()`、`waitFor`、`waitForElementToBeRemoved`、`canvas.findBy*`、`Other.play()` は Promise を
-返します。`await` が無いと、それらが終わる前に play 関数が終わり、失敗したアサーションが見えなくなります。自動修正は `await` を
+返します。`await` が無いと、呼び出しが終わる前に play 関数が終わり、アサーションが失敗しても分からなくなります。自動修正は `await` を
 足し、関数を `async` にします。Promise を return している呼び出しと、テストライブラリのものではない `userEvent` は対象外です。
 
 ### context-in-play-function {#context-in-play-function}
@@ -142,7 +142,7 @@ meta はデフォルトエクスポートです。CSF Factories のファイル�
 ### no-redundant-story-name {#no-redundant-story-name}
 
 `export const PrimaryButton = { name: 'Primary Button' }` は、`name` が無くても同じ名前になります。`meta.story({ name })` と
-`Primary.storyName = '…'` も対象です。
+`Primary.storyName = '…'` も報告します。
 
 ### no-renderer-packages {#no-renderer-packages}
 
@@ -160,8 +160,8 @@ Soroe では、`Meta`、`StoryObj`、`Preview` を `@soroe/soroe` からイン�
 ### no-uninstalled-addons {#no-uninstalled-addons}
 
 `soroe.config.*` の `addons`（`defineConfig({ addons })`、普通のオブジェクト、`export const addons`）を読み、それぞれの
-パッケージが `./package.json` の `dependencies` か `devDependencies` にあるかを確かめます。ローカルのパスは飛ばします。
-オプション:
+パッケージが `./package.json` の `dependencies` か `devDependencies` にあるかを確かめます。ローカルのパスは対象外です。
+次のオプションがあります。
 
 ```jsonc
 {
@@ -179,7 +179,7 @@ Soroe では、`Meta`、`StoryObj`、`Preview` を `@soroe/soroe` からイン�
 
 ### static-csf-properties {#static-csf-properties}
 
-Soroe はストーリーファイルを実行せずにインデックスするので、次のものは直接書く必要があります。
+Soroe はストーリーファイルを実行せずにインデックスするので、次のプロパティの値はファイルの中に直接書く必要があります。
 
 - `title` と `id`: 文字列リテラル
 - `tags`（meta とストーリー）: 文字列リテラルの配列
@@ -195,7 +195,7 @@ Soroe はストーリーファイルを実行せずにインデックスする�
 ### story-exports {#story-exports}
 
 ストーリーファイルには少なくとも 1 つのストーリーが必要です。`includeStories` / `excludeStories` がすべてを除いている
-ときは、メッセージにそう出ます。
+ときは、そのことがメッセージに出ます。
 
 ### use-storybook-expect {#use-storybook-expect}
 
@@ -208,7 +208,7 @@ Soroe はストーリーファイルを実行せずにインデックスする�
 
 ## eslint-plugin-storybook との違い {#differences-from-eslint-plugin-storybook}
 
-- 接頭辞は `soroe/` です。ルール名・設定・オプション・メッセージは同じで、Storybook が `storybook/test` と書く所が
+- 接頭辞は `soroe/` です。ルール名・設定・オプション・メッセージは同じで、Storybook のメッセージで `storybook/test` となっている所が
   `@soroe/soroe/test` になります。
 - `no-uninstalled-addons` は、`.storybook/main.*` ではなく `soroe.config.*` を調べます。比べるのはパッケージ名なので、
   `soroe` があれば `@soroe/soroe/addons/themes` は入っているものとして扱います。

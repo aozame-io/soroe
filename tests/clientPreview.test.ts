@@ -52,6 +52,8 @@ const entries: IndexEntry[] = [
   story('after-each', 'AfterEach'),
   story('empty', 'Empty'),
   story('portaled', 'Portaled'),
+  story('redrawn', 'Redrawn'),
+  story('redrawn-early', 'RedrawnEarly'),
   {
     id: 'guides-page--docs',
     title: 'Guides/Page',
@@ -154,6 +156,29 @@ const buttonStories: CsfModule = {
       dialog.textContent = 'in a portal';
       document.body.append(dialog);
       return document.createComment('portal');
+    },
+  },
+  /** Its play function changes an arg, as a controlled component does with `useArgs`. */
+  Redrawn: {
+    args: { label: 'before' },
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+      deliver({ type: 'updateArgs', args: { label: 'after' } });
+      await waitFor(() => canvasElement.textContent === 'after');
+      lifecycle.push('play went on');
+      throw new Error('the end of play');
+    },
+  },
+  /** Asks to be drawn again before it is on screen. */
+  RedrawnEarly: {
+    args: { label: 'before' },
+    loaders: [
+      () => {
+        if (lifecycle.at(-1) !== 'early') deliver({ type: 'updateArgs', args: { label: 'early' } });
+        lifecycle.push('early');
+      },
+    ],
+    play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+      lifecycle.push(`play sees ${canvasElement.textContent}`);
     },
   },
   Clickable: {
@@ -450,7 +475,7 @@ describe('preview runtime', () => {
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
     expect(docs.querySelector('[data-part="description"] strong')?.textContent).toBe('parameters');
     // the 3 stories that mount in play are left out, as in Storybook
-    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(14);
+    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(16);
     expect(docs.querySelector('.soroe-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 
@@ -696,6 +721,18 @@ describe('preview runtime', () => {
     expect(await runtime.test('button--after-each')).toMatchObject({ status: 'passed' });
     expect(lifecycle).toEqual(['afterEach without play', 'afterEach preview']);
   }, 15_000);
+
+  test('a story drawn again while play runs: play goes on, on the new story', async () => {
+    lifecycle.length = 0;
+    const result = await runtime.test('button--redrawn');
+    expect(lifecycle).toEqual(['play went on']);
+    expect(result).toMatchObject({ status: 'failed', play: 'failed', error: 'the end of play' });
+    expect(root().textContent).toBe('after');
+
+    const early = await runtime.test('button--redrawn-early');
+    expect(early).toMatchObject({ status: 'passed', play: 'passed' });
+    expect(lifecycle).toContain('play sees early');
+  });
 
   test('unhandled errors during play fail the story unless it ignores them', async () => {
     lifecycle.length = 0;

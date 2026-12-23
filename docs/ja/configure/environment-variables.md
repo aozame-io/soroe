@@ -2,7 +2,7 @@
 
 キャンバスのコードはブラウザーで動くので、`process.env` はありません。Storybook と同じく、名前が `STORYBOOK_` で始まる変数
 （シェルか `.env` ファイルのもの）は、ストーリーから `process.env.STORYBOOK_NAME` として読めます。`env` オプションで、
-ほかの変数も足せます。
+ほかの変数も読めるようにできます。
 
 ```ts file=soroe.config.ts project=env
 import { defineConfig } from '@soroe/soroe';
@@ -12,7 +12,7 @@ export default defineConfig({
 });
 ```
 
-`env` には名前と値のオブジェクトも渡せます。それ以外の式は、`soroe.config.ts` の `define` で置き換えます。値はコードとして
+`env` には名前と値のオブジェクトも渡せます。`process.env` 以外の式は `soroe.config.ts` の `define` で置き換えます。値はコードとして
 挿入されるので、文字列は JSON にしてください。
 
 ```ts file=soroe.config.ts
@@ -26,16 +26,16 @@ export default defineConfig({
 });
 ```
 
-設定ファイルは Bun で動きます。Bun は `.env` ファイルを読み込むので、`.env`、`.env.local`、シェルの値をここで使えます。
+設定ファイルは Bun で動きます。Bun は `.env` ファイルを読み込むので、`.env`、`.env.local`、シェルの値を設定ファイルの中で使えます。
 `process.env.NODE_ENV` は自動で設定されます。開発サーバーでは `development`、ビルドでは `production` です。
 
 フレームワークのプリセットもそれぞれの公開用の変数を同じように渡します。[Next.js](../get-started/frameworks/nextjs.md) は
 `NEXT_PUBLIC_*`、[Astro](../get-started/frameworks/astro.md) は `PUBLIC_*`、
 [SvelteKit](../get-started/frameworks/sveltekit.md) は `$env/*/public` です。
 
-`define` に書くのは、公開してよい値だけにしてください。ビルドした JavaScript に含まれます。
+`define` の値はビルドした JavaScript に含まれるので、公開してよい値だけを書いてください。
 
 開発サーバーでは、Bun のバンドラーが `define` を受け取らないため、`process.env.NAME` と単純な名前（`__APP_VERSION__`）は
-実行時に設定します。`import.meta.env.NAME` のようなほかの式はビルドでだけ置き換わります。
+実行時に設定します。`import.meta.env.NAME` のようなほかの式は、ビルドしたときだけ置き換わります。
 
 <!-- translated from: 0875545c5858 -->

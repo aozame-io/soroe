@@ -38,7 +38,7 @@ export default function Shop() {
 
 ## 横と縦に並べる {#beside-and-below}
 
-`Stack` は縦に、`row` を付けると横に並べます。どの部品も自分の余白（margin）を持たないので、間隔はいつもここで決まります。
+`Stack` は縦に、`row` を付けると横に並べます。どの部品も自分の余白（margin）を持たないので、間隔はいつも `Stack` で決まります。
 
 ```tsx file=src/PageHead.tsx live
 import { Button, Heading, Muted, Stack } from '@soroe/ui/react';
@@ -93,22 +93,22 @@ export default function Products() {
 
 ## 見出しと線 {#headings-and-lines}
 
-`Heading` の大きさは `level` で決まります。見た目の大きさではなく、ページの中での位置で選んでください。`level={1}` は 1 ページに 1 つで、
+`Heading` の大きさは `level` で決まります。`level` は、見た目の大きさではなくページの中での位置で選んでください。`level={1}` は 1 ページに 1 つで、
 途中を飛ばしません。
 
-`Separator` は 2 つの部分の間の線です。余白や見出しのほうがよいことも多いです。
+`Separator` は 2 つの部分の間に引く線です。余白や見出しのほうがよいことも多いです。
 
 <!-- props: Heading -->
 
 ## 補足の文字 {#supporting-text}
 
-`Muted` は、隣の文字を補う文字です。`VisuallyHidden` は、読み上げソフトだけが読み、画面には出ません。目で見れば場所や絵から分かることを、
+`Muted` は隣の文字を補う文字です。`VisuallyHidden` は、読み上げソフトだけが読み、画面には出ません。目で見れば場所や絵から分かることを、
 言葉にするときに使います。
 
 <!-- props: VisuallyHidden -->
 
 ## アイコン {#icons}
 
-アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と、部品での使い方は[アイコン](../icons.md)を見てください。
+アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と部品での使い方は[アイコン](../icons.md)を見てください。
 
 <!-- translated from: 8e65b1f01c7d -->
