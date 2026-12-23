@@ -65,6 +65,13 @@
   コミットの前にその手順で推敲する。頼まれるのを待たない。手順と、このリポジトリだけの決まりは docs/_translations.md の「日本語の推敲」。
 - `.claude/skills/yomiyasu` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）の写しなので、手で直さない。
 
+## マージの品質基準（docs/MERGE.md）
+
+- PR を main に入れてよい条件は docs/MERGE.md。マージする前に、1（機械が確かめる）と 2（読んで決める）を満たし、見る重さの段（低・中・高）ごとの条件も満たしているかを確かめる。
+- 緑にするために基準のほうを動かさない（試験を飛ばす、上限や除外の一覧に足す、CI のジョブを外すなど。一覧は docs/MERGE.md の「抜け道を使っていない」）。要るなら訳を PR に書く。
+- 点が「高」の PR は、書いたのと別のセッションか人が差分を全部読んでから入れる。見る重さの点だけで、止めも通しもしない。
+- 基準を満たさないまま入れるのは、あおきがその PR についてそう言ったときだけ。
+
 ## リリース（npm への公開）
 
 - 手順と仕組みは docs/RELEASE.md。版は `mise run release:version -- <patch|alpha|beta|rc|x.y.z>` で全パッケージ一緒に上げる。
