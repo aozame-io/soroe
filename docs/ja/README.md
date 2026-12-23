@@ -106,8 +106,8 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 - [アドオンを使う](./addons/index.md)
 - 同梱のアドオン: [ロケール](./addons/bundled/i18n.md)、[疑似状態](./addons/bundled/pseudo-states.md)、
-  [DevTools](./addons/bundled/devtools.md)、
-  [書き込み](./addons/bundled/draw.md)、
+  [DevTools](./addons/bundled/devtools.md)、[書き込み](./addons/bundled/draw.md)、
+  [ピン留めメモ](./addons/bundled/pin-notes.md)、
   [リンク](./addons/bundled/links.md)、[デザイン](./addons/bundled/design.md)、
   [タグバッジ](./addons/bundled/tag-badges.md)、[ダークモード](./addons/bundled/dark-mode.md)、
   [React Router](./addons/bundled/react-router.md)、
@@ -155,4 +155,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 5e57d58b862b -->
+<!-- translated from: 3891b6cfb584 -->
