@@ -210,15 +210,25 @@ export function mapArgs(args: UnknownArgs, argTypes: ArgTypes): UnknownArgs {
   return Object.fromEntries(entries);
 }
 
-/** Rows by `table.category`: those without one first, as in Storybook's tables. */
-export function groupByCategory(
+type Rows = [string, ArgType][];
+
+function groupBy(
   rows: readonly [string, ArgType][],
-): Map<string, [string, ArgType][]> {
-  const groups = new Map<string, [string, ArgType][]>([['', []]]);
+  key: 'category' | 'subcategory',
+): Map<string, Rows> {
+  const groups = new Map<string, Rows>([['', []]]);
   for (const entry of rows) {
-    const cat = entry[1].table?.category ?? '';
-    groups.set(cat, [...(groups.get(cat) ?? []), entry]);
+    const name = entry[1].table?.[key] ?? '';
+    groups.set(name, [...(groups.get(name) ?? []), entry]);
   }
   if (groups.get('')?.length === 0) groups.delete('');
   return groups;
 }
+
+/** Rows by `table.category`: those without one first, as in Storybook's tables. */
+export const groupByCategory = (rows: readonly [string, ArgType][]): Map<string, Rows> =>
+  groupBy(rows, 'category');
+
+/** The rows of one category by `table.subcategory`: those without one first. */
+export const groupBySubcategory = (rows: readonly [string, ArgType][]): Map<string, Rows> =>
+  groupBy(rows, 'subcategory');

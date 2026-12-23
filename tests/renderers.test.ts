@@ -30,7 +30,8 @@ describe('docs parts', () => {
       { a: 'hi', f: () => 1 },
     );
     const cells = [...table.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
-    expect(cells).toEqual(['a*Astring"hi"', 'b"x" | "y"—', 'cnumber42', 'dCustom—', 'ffn()', 'g—']);
+    // The default column is the component's default: an arg of the story is not shown there (Storybook)
+    expect(cells).toEqual(['a*Astring-', 'b"x" | "y"-', 'cnumber42', 'dCustom-', 'f-', 'g-']);
     expect(argsTable({ x: { table: { disable: true } } }, {}).childElementCount).toBe(0);
   });
 

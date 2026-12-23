@@ -16,14 +16,15 @@ Each arg gets a control based on its value:
 | number                         | number input                                  |
 | string                         | text input                                    |
 | string that looks like a color | color picker                                  |
-| `Date`                         | date picker                                   |
+| `Date`                         | date and time picker                          |
 | object or array                | JSON editor                                   |
 | function (`fn()` spies)        | none (logged in Actions)                      |
 | arg with `options`             | radio buttons up to 4 options, a select above |
 
 Like Storybook, Soroe also reads the props of the meta's `component` (docgen), so a prop with
 no value in `args` still gets a control from its type: a union of string literals such as
-`'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), `boolean` a toggle,
+`'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), and so do a TypeScript
+`enum` and a union that includes `null`, such as `boolean | null`. `boolean` becomes a toggle,
 `number` and `string` inputs, objects and arrays the JSON editor, and functions none. See
 [Docgen](../writing-docs/autodocs.md#docgen) for what is read. `argTypes` you write always win.
 
@@ -53,9 +54,12 @@ export const Playground: StoryObj<typeof meta> = {};
 
 Control types: `text`, `number`, `range` (with `min`, `max`, `step`), `boolean`, `color` (with
 `presetColors`), `date`, `object`, `select`, `multi-select`, `radio`, `inline-radio`, `check`,
-`inline-check`. `labels` renames options in the UI. `control: false` hides an arg's control.
+`inline-check`, `file` (with `accept`; the arg gets the picked files as an array of object URLs).
+`labels` renames options in the UI. `control: false` hides an arg's control.
 
-- **Groups**: `table.category` groups rows under a heading.
+- **Groups**: `table.category` groups rows under a heading, and `table.subcategory` adds a second
+  heading inside it.
+- **Read-only rows**: `table.readonly` shows the control and keeps it from being changed.
 - **Conditional rows**: `if: { arg: 'name' }` shows the control only when that arg is truthy; add
   `truthy: false`, `exists`, `eq` or `neq` to refine, or test a global with `{ global: 'theme', eq: 'dark' }`.
 - **Mapping**: `mapping` turns an option key into the value passed to the story (see

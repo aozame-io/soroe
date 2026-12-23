@@ -6,6 +6,8 @@ Storybook の最新版にある機能を洗い出し、Soroe でどうなって�
 - 調べた版: npm の `storybook` **11.0.7**（`latest`、2026-12-16 公開）。`next` は 11.1.0-alpha.2
 - 調べた所: 公式ドキュメント（リポジトリの `docs/`、タグ v11.0.7）と CHANGELOG（10.0〜11.0.7、11.1 の alpha）
 - 調べた日: 2026-12-21
+- 2026-12-23 に **11.1.0**（2026-12-22 公開）と並べ直した。同じ React のストーリー 35 個を両方でビルドし、索引・描画した HTML・
+  Controls・Docs・サイドバーを突き合わせた結果は、下の「11.1.0 と並べて見つけた違い」
 
 記号: ✅ ある / 🟡 一部ある / ❌ 無い / ➖ 入れない（理由つき）
 
@@ -230,6 +232,34 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
 | React で書いた自作の Docs ブロック・`parameters.docs.container`（`useOf` など）                                               | ✅   | Spectrum Web Components の 82 ページが全部出る（本文は Storybook の 92〜100%）。Docs ページの React はそのときだけ読む                                                              |
 | React モードで本物の `@storybook/addon-designs`                                                                               | ✅   | 13.0.0 のパネルと MDX のブロックを実機で確認。ライトモードは自前版                                                                                                                  |
 | 別名（`resolve.alias`）を Bun のプラグインで書く                                                                              | ➖   | Bun 1.5 はプラグインが解決したファイルにそのフォルダーの tsconfig を当てない（`experimentalDecorators` が効かない）。tsconfig の `paths` か `vite.config` の `resolve.alias` で書く |
+
+## 11.1.0 と並べて見つけた違い
+
+同じプロジェクト（React + TypeScript、ストーリー 35 個、MDX 2 ページ）を Storybook 11.1.0 と Soroe でビルドして比べた。
+ストーリーの id・名前・タグと、描画した HTML（play の後）は全部同じだった。違ったのは下の表。
+
+| Storybook の挙動                                                                                                                              | 状態 | メモ                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------ |
+| `control: 'file'`（`accept`）。知らない種類のコントロールがあっても表は出る                                                                   | ✅   | 前は `file` が 1 つあるだけで Controls パネル全体がエラーになった              |
+| `'a' \| 'b' \| null`・`boolean \| null` の props は `null` も選べるラジオボタン（11.1）                                                       | ✅   | 前はテキスト入力                                                               |
+| TypeScript の `enum` の props は値のラジオボタン、既定値 `Tone.Neutral` は `'neutral'`                                                        | ✅   | 前は型の名前のままでテキスト入力                                               |
+| JSDoc に `@ignore` と書いた props は表に出さない                                                                                              | ✅   |                                                                                |
+| `table.subcategory`・`table.readonly`                                                                                                         | ✅   |                                                                                |
+| 日付のコントロールは日付と時刻                                                                                                                | ✅   | 前は日付だけで、変えると時刻が 0 時になった                                    |
+| `<ArgTypes>` の既定値は部品のもの（無ければ `-`）。`if` に合わない行は出さない                                                                | ✅   | 前はストーリーの args の値を既定値の列に出していた                             |
+| `stories` の glob の順に並べる（MDX の glob が先なら MDX が先）                                                                               | ✅   | 前は `stories` に入れた MDX が最後になった                                     |
+| ドキュメントページだけのコンポーネント、同じ名前のストーリー 1 つだけのコンポーネントは、サイドバーで 1 行にまとめる（single story hoisting） | ✅   |                                                                                |
+| 値の無い arg は「Set boolean」などのボタンで、`undefined` と `false` を見分けられる                                                           | ❌   | Soroe は切ったトグルや空の入力欄を出す。`range` は値が無いとつまみが途中に出る |
+| オブジェクトのコントロールは木の形のエディター（RAW と切り替え）                                                                              | ❌   | Soroe は JSON のテキストだけ                                                   |
+| `<Canvas withToolbar>`・`<Source dark>`・`excludeDecorators`、MDX のコードブロックの色付け                                                    | ❌   |                                                                                |
+| Docs のコードは import 付きの形（`const Basic = () => <Widget … />`）。`<Source of>` も同じコード                                             | 🟡   | Soroe は JSX だけ。`<Source of>` はストーリーのファイルの文をそのまま出す      |
+| `parameters.htmlLang`・`parameters.docs.lang`                                                                                                 | ❌   |                                                                                |
+| `core.allowedHosts`（dev の Host ヘッダーの検査）・`core.crossOriginIsolated`                                                                 | ❌   |                                                                                |
+| `configureActions`（`limit`・`clearOnStoryChange`・`depth`）・`parameters.actions.expandLevel`                                                | ❌   |                                                                                |
+| `parameters.backgrounds.grid` の `cellAmount`・`offsetX`・`offsetY`・`opacity`                                                                | ❌   | `cellSize`・`opacity` はある                                                   |
+| 設定の `storySorts`（複数の並べ方を順に当てる）                                                                                               | ❌   | `storySort` はある                                                             |
+| `index.json` の `componentPath`                                                                                                               | ❌   |                                                                                |
+| Angular（`@storybook/angular`）                                                                                                               | ❌   | レンダラーが無い                                                               |
 
 ## 埋める順番
 
