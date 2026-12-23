@@ -3,8 +3,10 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { h, type VNode } from 'preact';
 
+import { closestLocale } from '../../../src/client/manager/settings/closestLocale';
 import { jsx, jsxs } from '../react/jsxRuntime';
 import { inEnglish, speak, translated } from '../stories/language';
+import { browserLanguage, LOCALES } from '../texts/locales';
 // oxlint-disable-next-line import/no-unassigned-import -- hooks into Preact
 import '../translated';
 
@@ -70,4 +72,28 @@ test('a play that looks for English texts runs in English only', async () => {
   await play({ globals: { locale: 'en-US' } });
   await play({ globals: {} });
   expect(runs).toBe(2);
+});
+
+test('the sidebar starts in the language the catalog is about to choose for the browser', () => {
+  expect(browserLanguage(['ja', 'en-US'])).toBe('ja');
+  expect(browserLanguage(['ja-JP'])).toBe('ja');
+  expect(browserLanguage(['zh-CN'])).toBe('zh');
+  expect(browserLanguage(['zh-Hans-SG'])).toBe('zh');
+  // Traditional Chinese is not served by the Simplified words: the next language the reader wants
+  expect(browserLanguage(['zh-TW', 'ja'])).toBe('ja');
+  expect(browserLanguage(['zh-HK'])).toBe('en');
+  // A language of the toolbar without words for the sidebar: the catalog chooses it, not the next one
+  expect(browserLanguage(['de', 'ja'])).toBe('de');
+  expect(browserLanguage(['fr', 'ja'])).toBe('ja');
+  expect(browserLanguage(['fr'])).toBe('en');
+  expect(browserLanguage(['not a tag', 'ja'])).toBe('ja');
+  expect(browserLanguage([])).toBe('en');
+});
+
+test('it is the language the catalog chooses', () => {
+  // The same answers as `closestLocale` of the catalog itself, for the languages of the toolbar
+  for (const wanted of [['ja'], ['zh-TW', 'ja'], ['de', 'ja'], ['en-GB'], ['fr'], ['zh-Hans']]) {
+    const chosen = closestLocale(wanted, Object.keys(LOCALES)) ?? 'en-US';
+    expect(browserLanguage(wanted)).toBe(chosen.slice(0, 2));
+  }
 });
