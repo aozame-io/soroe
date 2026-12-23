@@ -1,13 +1,14 @@
 /**
- * Makes the two maps of the world that `@soroe/maps` carries, from Natural Earth (public domain,
+ * Makes the maps that `@soroe/maps` carries, from Natural Earth (public domain,
  * https://www.naturalearthdata.com): `mise run maps:data`. Run it by hand when Natural
  * Earth has a new version; the files it writes (packages/maps/src/data/) are committed.
  *
  * - `light.ts`: the countries at 1:110m. The small countries that scale leaves out are added from
  *   1:50m, so every code is on the map.
  * - `detailed.ts`: the countries at 1:50m.
+ * - `japan.ts`: the prefectures of Japan at 1:10m (./maps/prefectures.ts says what is changed there).
  *
- * Nothing is redrawn: the borders are Natural Earth's "Admin 0 – Countries", which shows who controls
+ * Nothing is redrawn: the borders of the countries are Natural Earth's "Admin 0 – Countries", which shows who controls
  * an area (de facto). Three things are changed, none of them a border. The corners are rounded to a
  * hundredth of a degree. Shapes that Natural Earth cuts at 180° (Russia, Fiji, Antarctica) are joined
  * again, because the map can be drawn around any meridian. And each shape gets the code that an app
@@ -19,16 +20,17 @@ import { join } from 'node:path';
 
 import { encodeRings } from '../packages/maps/src/geo/codec';
 import type { MapData, MapShape } from '../packages/maps/src/geo/data';
+import { japanFile } from './maps/prefectures';
 import { joinAtSeam } from './maps/seam';
-import { readShapefile, type Feature, type Ring } from './maps/shapefile';
+import { readShapefile, sizeOf, type Feature } from './maps/shapefile';
 
 const VERSION = '5.1.1';
 const BUCKET = 'https://naturalearth.s3.amazonaws.com';
 const PRECISION = 2;
 const OUT = join(import.meta.dir, '../packages/maps/src/data');
 
-async function download(scale: '110m' | '50m'): Promise<Feature[]> {
-  const name = `ne_${scale}_admin_0_countries`;
+async function download(scale: '110m' | '50m' | '10m', what: string): Promise<Feature[]> {
+  const name = `ne_${scale}_${what}`;
   const dir = join(tmpdir(), `soroe-natural-earth-${VERSION}`, name);
   if (!(await Bun.file(join(dir, `${name}.shp`)).exists())) {
     await mkdir(dir, { recursive: true });
@@ -41,16 +43,6 @@ async function download(scale: '110m' | '50m'): Promise<Feature[]> {
   if (version.trim() !== VERSION)
     throw new Error(`${name} is version ${version.trim()}: read what changed, then set VERSION`);
   return readShapefile(join(dir, name));
-}
-
-/** Twice the area of a ring, in square degrees: enough to tell large from small. */
-function sizeOf(ring: Ring): number {
-  let sum = 0;
-  ring.forEach(([x, y], at) => {
-    const [nextX, nextY] = ring[(at + 1) % ring.length] ?? [x, y];
-    sum += x * nextY - nextX * y;
-  });
-  return Math.abs(sum);
 }
 
 const REGIONS: Record<string, string> = {
@@ -124,7 +116,11 @@ ${lines.join('\n')}
 `;
 }
 
-const [small, medium] = await Promise.all([download('110m'), download('50m')]);
+const [small, medium, parts] = await Promise.all([
+  download('110m', 'admin_0_countries'),
+  download('50m', 'admin_0_countries'),
+  download('10m', 'admin_1_states_provinces'),
+]);
 const owners = ownersOf(medium);
 const light = small.map((feature) => shapeOf(feature, owners));
 const known = new Set(light.map(({ id }) => id));
@@ -142,6 +138,7 @@ await Promise.all([
       shapes: [...light, ...added].toSorted(byId),
     }),
   ),
+  Bun.write(join(OUT, 'japan.ts'), japanFile(parts, VERSION)),
   Bun.write(
     join(OUT, 'detailed.ts'),
     fileOf('detailed', 'The countries of the world at 1:50m.', {

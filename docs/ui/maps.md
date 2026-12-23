@@ -182,6 +182,48 @@ Without `center`, the middle is that of `focus`, so a frame around the Pacific i
 For a map colored by numbers, keep `equal-earth`: on the others, a large country far north takes more of the color
 than it should.
 
+## The prefectures of Japan
+
+`japan` of `@soroe/maps/japan` is a map of the 47 prefectures. Give it to `map`, and name a prefecture by its
+ISO 3166-2 code: `JP-` and the two digits that Japan's own statistics use, from `JP-01` (Hokkaido) to `JP-47`
+(Okinawa). Everything else works as on the map of the world.
+
+```tsx file=src/Shops.tsx live=460
+import { japan } from '@soroe/maps/japan';
+import { WorldMap } from '@soroe/maps/react';
+
+const shops = [
+  { prefecture: 'JP-01', shops: 31 },
+  { prefecture: 'JP-13', shops: 96 },
+  { prefecture: 'JP-14', shops: 57 },
+  { prefecture: 'JP-23', shops: 46 },
+  { prefecture: 'JP-27', shops: 62 },
+  { prefecture: 'JP-40', shops: 33 },
+  { prefecture: 'JP-47', shops: 12 },
+];
+
+export default function Shops() {
+  return (
+    <WorldMap
+      label="Shops by prefecture"
+      map={japan}
+      data={shops}
+      country="prefecture"
+      value="shops"
+      valueLabel="Shops"
+    />
+  );
+}
+```
+
+- The names are in the data in English, Japanese and Chinese. Any other language gets the English ones.
+- Without `focus`, the frame has all of Japan. The islands south of 30° (Okinawa, Amami, Tokara) are drawn at the same
+  scale in a frame of their own in the Sea of Japan, and the islands of Tokyo that far south (Ogasawara, Iwo Jima,
+  Minamitorishima) are outside the frame. With `focus`, everything is where it really is.
+- `focus` also takes a region: `hokkaido`, `tohoku`, `kanto`, `chubu`, `kinki`, `chugoku`, `shikoku` or `kyushu`
+  (with Okinawa). `fit="main"` leaves the far islands out of the frame, which `kanto` needs because of Tokyo's.
+- Lakes are not cut out: Lake Biwa is a part of Shiga.
+
 ## Choosing and zooming
 
 With `onSelect`, the countries are options. A click, <kbd>Enter</kbd> or <kbd>Space</kbd> calls it with the code
@@ -209,16 +251,21 @@ A country that is too small to see has a dot when it has data: Singapore, Malta,
 
 ## The outlines
 
-The outlines are [Natural Earth](https://www.naturalearthdata.com/) 5.1.1, "Admin 0 – Countries". Natural Earth is
-in the public domain: no permission and no credit is needed. `map.source` has its name, if you want to say it.
+The outlines are [Natural Earth](https://www.naturalearthdata.com/) 5.1.1, "Admin 0 – Countries", and for
+Japan "Admin 1 – States, Provinces". Natural Earth is in the public domain: no permission and no credit is needed. `map.source` has its name, if you want to say it.
 
 | Import                               | Made from                | Shapes | Size   | Gzipped |
 | ------------------------------------ | ------------------------ | ------ | ------ | ------- |
 | `light` of `@soroe/maps/light`       | 1:110m, small ones 1:50m | 242    | 46 KB  | 30 KB   |
 | `detailed` of `@soroe/maps/detailed` | 1:50m                    | 242    | 231 KB | 152 KB  |
+| `japan` of `@soroe/maps/japan`       | 1:10m                    | 47     | 38 KB  | 26 KB   |
 
-`WorldMap` draws `light` unless you give `map`. An app that never imports `@soroe/maps/detailed` does not carry it.
+`WorldMap` draws `light` unless you give `map`. An app that never imports `@soroe/maps/detailed` or
+`@soroe/maps/japan` does not carry them.
 To load it only on the page that shows one country, import it there with `import()`.
+
+In Natural Earth's prefectures, eight islands of Kagoshima (Amami Oshima and those around it, Nagashima and
+Shishijima) are counted in Okinawa or Kumamoto. `japan` has them in Kagoshima.
 
 ### Where a border is disputed
 
@@ -233,13 +280,16 @@ borders by who controls an area in fact (_de facto_), not by what is claimed. So
 - Etorofu, Kunashiri and Shikotan are not drawn in `light`. In `detailed` they are drawn as part of Russia. The
   Habomai islands are too small for both maps.
 - Takeshima (Dokdo) and the Senkaku (Diaoyu) islands are too small for both maps and are not drawn.
+- On the map of the prefectures, `japan` leaves out Etorofu, Kunashiri, Shikotan and the Habomai islands, which
+  Russia controls and Japan claims. `japanWithNorthernTerritories`, from the same import, draws them as a part of
+  Hokkaido, as maps made in Japan do. Both have the Senkaku islands in Okinawa, and neither has Takeshima.
 
 If your app needs another view, give it a map of your own. Natural Earth publishes its 1:10m countries from the
 point of view of about thirty countries, each as a file of its own.
 
 ### Your own outlines
 
-`map` takes any shapes with a code: countries drawn another way, or the states, provinces or prefectures of one
+`map` takes any shapes with a code: countries drawn another way, or the states or provinces of one
 country. `mapFromGeoJson` makes the data from the features of a GeoJSON file in longitude and latitude:
 
 ```tsx nocheck
@@ -286,4 +336,4 @@ line:
 ## What is not here
 
 Cities, roads, rivers and anything else that a map of streets has; points and lines of your own on the map; states
-and provinces as data (give your own, as above). For a map to find your way on, take a map service.
+and provinces of countries other than Japan as data (give your own, as above). For a map to find your way on, take a map service.

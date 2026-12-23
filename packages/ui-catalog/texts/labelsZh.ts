@@ -171,5 +171,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'One Country': '单个国家',
   'Part Of The World': '世界的一部分',
   'Small Countries': '小国',
+  Prefectures: '日本的都道府县',
+  'Region Of Japan': '日本的一个地方',
   'Some Countries': '若干国家',
 };

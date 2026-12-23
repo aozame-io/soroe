@@ -5,6 +5,7 @@ import { useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
 import { light } from './data/light';
+import { insetsOf } from './geo/insets';
 import { drawShapes, type Box } from './geo/shapes';
 import { paintOf, writerOf, type MapRow } from './paint';
 import { DataTable, Legend, Tip, ZoomTools, type TipAt } from './parts';
@@ -12,8 +13,8 @@ import { Plot, type PlotShape } from './plot';
 import type { WorldMapProps } from './props';
 import { useMapEvents } from './useMapEvents';
 import { useView } from './useView';
-import { centerOf, frameBox, idsOf, regionOf } from './view';
-import { namerOf, wordsOf } from './words';
+import { centerOf, focusOn, frameBox, idsOf, regionOf } from './view';
+import { namerOf, textIn, wordsOf } from './words';
 
 // The chart colors, which are no class
 import './colors.module.css';
@@ -69,7 +70,7 @@ export function WorldMap({
   names,
   selected,
   onSelect,
-  focus,
+  focus: asked,
   fit = 'all',
   only = false,
   center,
@@ -95,8 +96,18 @@ export function WorldMap({
   const [isLive, setIsLive] = useState(false);
   useEffect(() => setIsLive(true), []);
 
+  const focus = focusOn(map, asked);
   const middle = centerOf(map, center, focus);
-  const drawn = useMemo(() => drawShapes(map, projection, middle), [map, projection, middle]);
+  const isWhole = asked === undefined;
+  // What the app puts in focus is where it really is
+  const insets = useMemo(
+    () => (isWhole ? insetsOf(map, projection, middle) : []),
+    [isWhole, map, projection, middle],
+  );
+  const drawn = useMemo(
+    () => drawShapes(map, projection, middle, insets),
+    [map, projection, middle, insets],
+  );
   const natural = frameBox(drawn, projection, middle, focus, fit);
   const frame = shaped(natural, aspect ?? Math.max(1, natural.width / natural.height));
   const view = useView(frame, maxZoom, zoom, svgRef);
@@ -123,7 +134,7 @@ export function WorldMap({
     .map((shape) => {
       const painted = paint.shapes.get(shape.id);
       const known = [painted?.kindText, painted?.valueText].filter((text) => text !== undefined);
-      const name = nameOf(shape.id, shape.name);
+      const name = nameOf(shape);
       const about = known.length === 0 && data.length > 0 ? [words.noData] : known;
       const said = [name, about.join(', ')].filter(Boolean).join(': ');
       const { id, region: part, path, pieces } = shape;
@@ -196,7 +207,7 @@ export function WorldMap({
     return [
       {
         id,
-        name: nameOf(id, byId.get(id)?.name ?? drawn.find((one) => one.id === id)?.name),
+        name: nameOf(drawn.find((one) => one.id === id) ?? { id }),
         value: painted.valueText ?? '',
         kind: painted.kindText ?? '',
       },
@@ -206,7 +217,8 @@ export function WorldMap({
     <DataTable
       label={label}
       heads={{
-        country: countryLabel ?? words.country,
+        country:
+          countryLabel ?? textIn(locale, map.heading) ?? map.heading?.['en'] ?? words.country,
         value: value === undefined ? undefined : (valueLabel ?? words.value),
         kind: category === undefined ? undefined : (categoryLabel ?? words.category),
       }}
@@ -237,6 +249,7 @@ export function WorldMap({
           <Plot
             label={label}
             shapes={shapes}
+            insets={insets.map((inset) => inset.box)}
             view={box}
             ringed={[focused, tip?.id].filter((id) => id !== null && id !== undefined)}
             selected={chosen}

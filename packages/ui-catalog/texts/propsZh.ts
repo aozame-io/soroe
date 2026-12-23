@@ -849,8 +849,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` takes away the legend.': '设为 `false` 时不显示图例。',
   '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
     '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
-  'The heading of the first column of the table. Left out: "Country".':
-    '表格第一列的表头。省略时为“国家”。',
+  'The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture").':
+    '表格第一列的表头。省略时为“国家”，或 `map` 中形状的称呼（“都道府县”）。',
   'What the numbers are, such as `Users`: the heading of their column.':
     '数值表示什么，例如 `Users`：数值一列的表头。',
   'What the kinds are, such as `Plan`: the heading of their column.':
@@ -860,8 +860,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
   'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
     '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
-  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
-    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整张地图。",
   'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
     '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
@@ -872,8 +872,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '把地球展平的方式。省略时为保持面积的 `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
-    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`、日本的都道府县（`@soroe/maps/japan` 的 `japan`），或你自己的数据。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':

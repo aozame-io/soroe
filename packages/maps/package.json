@@ -25,6 +25,7 @@
   "exports": {
     "./detailed": "./src/data/detailed.ts",
     "./hono": "./src/index.ts",
+    "./japan": "./src/data/japan.ts",
     "./light": "./src/data/light.ts",
     "./preact": "./src/index.ts",
     "./react": "./src/index.ts"

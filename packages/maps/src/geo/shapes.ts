@@ -1,7 +1,8 @@
 /** The shapes of a map as they are drawn: laid flat, as SVG paths, with where each one is. */
 import { decodeRings } from './codec';
 import { placeRing } from './cut';
-import type { MapData } from './data';
+import type { MapData, MapShape } from './data';
+import { shiftOf, type Inset } from './insets';
 import { projectionOf, type MapProjection } from './project';
 
 /** A rectangle on the sheet. */
@@ -13,6 +14,7 @@ export type Piece = { box: Box; size: number; middle: readonly [x: number, y: nu
 export type DrawnShape = {
   id: string;
   name: string | undefined;
+  names: MapShape['names'];
   region: string | undefined;
   /** The `d` of its path. */
   path: string;
@@ -32,14 +34,20 @@ export const boxAround = (boxes: readonly Box[]): Box | null => {
   };
 };
 
-/** A ring on the sheet as a part of a path, in whole numbers, each corner as the step from the last. */
-function draw(flat: readonly (readonly [number, number])[]): { path: string; piece: Piece } | null {
+/**
+ * A ring on the sheet as a part of a path, each corner as the step from the last. The corners are whole
+ * numbers of `1 / grid`.
+ */
+function draw(
+  flat: readonly (readonly [number, number])[],
+  grid: number,
+): { path: string; piece: Piece } | null {
   let path = '';
   let [lastX, lastY] = [0, 0];
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
   let [area, sumX, sumY, count] = [0, 0, 0, 0];
   flat.forEach(([rawX, rawY], at) => {
-    const [x, y] = [Math.round(rawX), Math.round(rawY)];
+    const [x, y] = [Math.round(rawX * grid), Math.round(rawY * grid)];
     const [nextX, nextY] = flat[(at + 1) % flat.length] ?? [rawX, rawY];
     const cross = rawX * nextY - nextX * rawY;
     area += cross;
@@ -50,7 +58,8 @@ function draw(flat: readonly (readonly [number, number])[]): { path: string; pie
     minY = Math.min(minY, rawY);
     maxY = Math.max(maxY, rawY);
     if (count > 0 && x === lastX && y === lastY) return;
-    path += count === 0 ? `M${x} ${y}` : `l${x - lastX} ${y - lastY}`;
+    path +=
+      count === 0 ? `M${x / grid} ${y / grid}` : `l${(x - lastX) / grid} ${(y - lastY) / grid}`;
     [lastX, lastY] = [x, y];
     count += 1;
   });
@@ -64,17 +73,36 @@ function draw(flat: readonly (readonly [number, number])[]): { path: string; pie
   return { path: `${path}z`, piece: { box, size: Math.abs(area) / 2, middle } };
 }
 
-/** Every shape of `map`, laid flat by `projection` around the meridian `center`. */
-export function drawShapes(map: MapData, projection: MapProjection, center: number): DrawnShape[] {
+/** Every shape of `map`, laid flat by `projection` around the meridian `center`, with `insets` moved. */
+export function drawShapes(
+  map: MapData,
+  projection: MapProjection,
+  center: number,
+  insets: readonly Inset[] = [],
+): DrawnShape[] {
   const flat = projectionOf(projection);
-  return map.shapes.map(({ id, name, region, rings }) => {
+  // A unit of the sheet is a twenty-fifth of a degree: enough for countries, too coarse for the parts
+  // of one, whose outlines are written with more decimals
+  const grid = 10 ** Math.max(0, map.precision - 2);
+  return map.shapes.map(({ id, name, names, region, rings }) => {
     const drawn = decodeRings(rings, map.precision)
-      .flatMap((ring) => placeRing(ring, center))
-      .map((piece) => draw(piece.map(([lon, lat]) => flat(lon, lat))))
+      .flatMap((ring) => {
+        const [dx, dy] = shiftOf(ring, insets);
+        return placeRing(ring, center).map((piece) =>
+          draw(
+            piece.map(([lon, lat]) => {
+              const [x, y] = flat(lon, lat);
+              return [x + dx, y + dy];
+            }),
+            grid,
+          ),
+        );
+      })
       .filter((ring) => ring !== null);
     return {
       id,
       name,
+      names,
       region,
       path: drawn.map(({ path }) => path).join(''),
       pieces: drawn.map(({ piece }) => piece).toSorted((a, b) => b.size - a.size),

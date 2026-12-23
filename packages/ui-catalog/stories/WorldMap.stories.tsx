@@ -1,5 +1,6 @@
 /** @jsxImportSource #jsx */
 import { detailed } from '@soroe/maps/detailed';
+import { japan } from '@soroe/maps/japan';
 import { WorldMap, type WorldMapProps } from '@soroe/maps/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, userEvent } from '@soroe/soroe/test';
@@ -7,7 +8,7 @@ import { expect, userEvent } from '@soroe/soroe/test';
 import { useState } from '#jsx';
 
 import { inEnglish } from './language';
-import { EUROPE, OFFICES, PLANS, STAGES, USERS } from './mapData';
+import { EUROPE, KINKI, OFFICES, PLANS, SHOPS, STAGES, TEAMS, USERS } from './mapData';
 
 /**
  * A map of the world whose countries are colored by what you know about them.
@@ -91,11 +92,11 @@ export const Select: StoryObj<WorldMapProps> = {
   args: USERS_SHOWN,
   render: (args) => <Choosing {...args} />,
   play: inEnglish(async ({ canvas }) => {
-    const japan = canvas.getByRole('option', { name: 'Japan: 12,900' });
-    await expect(japan).toHaveAttribute('aria-selected', 'true');
-    japan.focus();
+    const inJapan = canvas.getByRole('option', { name: 'Japan: 12,900' });
+    await expect(inJapan).toHaveAttribute('aria-selected', 'true');
+    inJapan.focus();
     await userEvent.keyboard('{ArrowRight}{Enter}');
-    await expect(japan).toHaveAttribute('aria-selected', 'false');
+    await expect(inJapan).toHaveAttribute('aria-selected', 'false');
     await expect(canvas.getByRole('option', { selected: true })).toHaveFocus();
   }),
 };
@@ -178,4 +179,45 @@ export const SmallCountries: StoryObj<WorldMapProps> = {
 /** `projection` lays the globe flat in another way: here Mercator, as on web maps. */
 export const Mercator: StoryObj<WorldMapProps> = {
   args: { ...USERS_SHOWN, projection: 'mercator' },
+};
+
+/**
+ * The 47 prefectures of Japan, with `japan` of `@soroe/maps/japan` as the `map`. A prefecture is named
+ * by its ISO 3166-2 code (`JP-13`), and all of Japan is in the frame without a `focus`.
+ */
+export const Prefectures: StoryObj<WorldMapProps> = {
+  args: {
+    label: 'Shops by prefecture',
+    data: SHOPS,
+    country: 'prefecture',
+    value: 'shops',
+    valueLabel: 'Shops',
+    map: japan,
+    zoom: true,
+  },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Tokyo: 96' })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'Okinawa: 12' })).toBeVisible();
+    const table = canvas.getByRole('table', { hidden: true });
+    await expect(table.querySelector('th')).toHaveTextContent('Prefecture');
+  }),
+};
+
+/**
+ * On the map of Japan, `focus` also takes the name of a region: `hokkaido`, `tohoku`, `kanto`, `chubu`,
+ * `kinki`, `chugoku`, `shikoku` or `kyushu`.
+ */
+export const RegionOfJapan: StoryObj<WorldMapProps> = {
+  args: {
+    label: 'Teams around Osaka',
+    data: KINKI,
+    country: 'prefecture',
+    category: 'team',
+    categories: TEAMS,
+    categoryLabel: 'Team in charge',
+    map: japan,
+    focus: 'kinki',
+    only: true,
+    patterns: true,
+  },
 };

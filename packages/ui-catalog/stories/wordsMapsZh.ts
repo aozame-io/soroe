@@ -20,4 +20,11 @@ export const zhMaps = {
   Berlin: '柏林',
   Austin: '奥斯汀',
   Singapore: '新加坡',
+  'Shops by prefecture': '各都道府县的门店数',
+  Shops: '门店',
+  'Teams around Osaka': '大阪及周边的负责团队',
+  'Team in charge': '负责团队',
+  East: '东',
+  West: '西',
+  South: '南',
 };

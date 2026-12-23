@@ -1128,3 +1128,11 @@
 ## maps-worldmap--mercator
 
 `projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
+
+## maps-worldmap--prefectures
+
+日本的 47 个都道府县：把 `@soroe/maps/japan` 的 `japan` 传给 `map`。都道府县用 ISO 3166-2 代码（`JP-13`）表示。不写 `focus` 时，画面里就是整个日本。
+
+## maps-worldmap--region-of-japan
+
+在日本地图上，`focus` 也可以写地方的名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`。

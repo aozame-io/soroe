@@ -170,6 +170,46 @@ export default function Pacific() {
 
 数で塗る地図では `equal-earth` のままにしてください。ほかの方法では、北のほうにある大きい国が本来より多くの色を占めます。
 
+## 日本の都道府県 {#the-prefectures-of-japan}
+
+`@soroe/maps/japan` の `japan` は 47 都道府県の地図です。`map` に渡し、都道府県を ISO 3166-2 のコードで指します。コードは `JP-` のあとに、
+日本の統計でも使う 2 桁の番号を付けたもので、`JP-01`（北海道）から `JP-47`（沖縄県）まであります。ほかの使い方は世界地図と同じです。
+
+```tsx file=src/Shops.tsx live=460
+import { japan } from '@soroe/maps/japan';
+import { WorldMap } from '@soroe/maps/react';
+
+const shops = [
+  { prefecture: 'JP-01', shops: 31 },
+  { prefecture: 'JP-13', shops: 96 },
+  { prefecture: 'JP-14', shops: 57 },
+  { prefecture: 'JP-23', shops: 46 },
+  { prefecture: 'JP-27', shops: 62 },
+  { prefecture: 'JP-40', shops: 33 },
+  { prefecture: 'JP-47', shops: 12 },
+];
+
+export default function Shops() {
+  return (
+    <WorldMap
+      label="Shops by prefecture"
+      map={japan}
+      data={shops}
+      country="prefecture"
+      value="shops"
+      valueLabel="Shops"
+    />
+  );
+}
+```
+
+- 都道府県の名前は英語、日本語、中国語でデータに入っています。ほかの言語では英語の名前が出ます。
+- `focus` が無ければ、日本の全体が枠に収まります。北緯 30 度より南の島（沖縄、奄美、トカラ）は、日本海に置いた別の枠に同じ縮尺で描きます。
+  同じくらい南にある東京都の島（小笠原、硫黄島、南鳥島）は枠の外です。`focus` を付けると、どの島も実際の場所に描きます。
+- `focus` には地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`（沖縄を含む）の 8 つです。
+  `fit="main"` を付けると、遠い島は枠に入りません。`kanto` には東京都の島があるので、付けないと枠が広くなります。
+- 湖はくり抜いていません。琵琶湖は滋賀県の一部として塗られます。
+
 ## 選ぶ、拡大する {#choosing-and-zooming}
 
 `onSelect` を付けると、国は選べる項目になります。クリックするか、<kbd>Enter</kbd> か <kbd>Space</kbd> を押すと、国のコードと行を渡して呼ばれます。
@@ -193,16 +233,22 @@ export default function Pacific() {
 
 ## 輪郭 {#the-outlines}
 
-輪郭は [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 の「Admin 0 – Countries」です。Natural Earth はパブリックドメインなので、
+輪郭は [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 の「Admin 0 – Countries」で、日本の都道府県は
+「Admin 1 – States, Provinces」です。Natural Earth はパブリックドメインなので、
 許可もクレジットも要りません。名前を出したいときは `map.source` に入っています。
 
 | import                               | 元のデータ               | 形の数 | 大きさ | gzip 後 |
 | ------------------------------------ | ------------------------ | ------ | ------ | ------- |
 | `@soroe/maps/light` の `light`       | 1:110m。小さい国は 1:50m | 242    | 46 KB  | 30 KB   |
 | `@soroe/maps/detailed` の `detailed` | 1:50m                    | 242    | 231 KB | 152 KB  |
+| `@soroe/maps/japan` の `japan`       | 1:10m                    | 47     | 38 KB  | 26 KB   |
 
-`map` を渡さなければ、`WorldMap` は `light` を描きます。`@soroe/maps/detailed` を import しないアプリには、細かい地図は入りません。
+`map` を渡さなければ、`WorldMap` は `light` を描きます。`@soroe/maps/detailed` や `@soroe/maps/japan` を import しないアプリには、
+それらの地図は入りません。
 1 つの国を見せるページでだけ読み込むには、そのページで `import()` を使って読み込みます。
+
+Natural Earth の都道府県では、鹿児島県の 8 つの島（奄美大島とその周りの島、長島、獅子島）が沖縄県か熊本県に入っています。
+`japan` では鹿児島県に直してあります。
 
 ### 国境に争いのある所 {#where-a-border-is-disputed}
 
@@ -215,12 +261,15 @@ Soroe はどの国境についても立場を取りません。輪郭は Natural
 - カシミールでは管理ラインが国境になっていて、シアチェン氷河は別の形です（`KAS`。`detailed` にあります）。
 - 択捉島、国後島、色丹島は `light` には描かれません。`detailed` ではロシアの一部として描かれます。歯舞群島は小さく、どちらの地図にもありません。
 - 竹島（独島）と尖閣諸島（釣魚島）は小さく、どちらの地図にも描かれません。
+- 都道府県の地図では、ロシアが治め、日本が領有を主張している択捉島、国後島、色丹島、歯舞群島を `japan` は描きません。
+  同じ所から import できる `japanWithNorthernTerritories` は日本で作られる地図と同じように北海道の一部として描きます。
+  尖閣諸島はどちらでも沖縄県に入っていて、竹島はどちらにもありません。
 
 別の見方が要るアプリでは、自分の地図を渡してください。Natural Earth は 1:10m の国のデータを、およそ 30 の国それぞれの見方で、別々のファイルとして出しています。
 
 ### 自分の輪郭 {#your-own-outlines}
 
-`map` にはコードの付いた形なら何でも渡せます。別の描き方の国でも、1 つの国の州や都道府県でもかまいません。`mapFromGeoJson` は、
+`map` にはコードの付いた形なら何でも渡せます。別の描き方の国でも、1 つの国の州や省でもかまいません。`mapFromGeoJson` は、
 経度と緯度で書かれた GeoJSON ファイルのフィーチャーからデータを作ります。
 
 ```tsx nocheck
@@ -263,7 +312,7 @@ export function Regions({ rows }) {
 
 ## ここに無いもの {#what-is-not-here}
 
-都市、道路、川など、街の地図にあるものはありません。地図の上に自分の点や線を置くこともできません。州や県のデータも入っていません（上のように自分のデータを渡します）。
+都市、道路、川など、街の地図にあるものはありません。地図の上に自分の点や線を置くこともできません。日本以外の国の州や省のデータも入っていません（上のように自分のデータを渡します）。
 道を調べるための地図には、地図のサービスを使ってください。
 
-<!-- translated from: 145048c1cce2 -->
+<!-- translated from: 6cc3446c9ea5 -->

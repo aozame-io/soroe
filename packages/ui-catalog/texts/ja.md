@@ -1129,3 +1129,12 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 ## maps-worldmap--mercator
 
 `projection` で地球を平らにする方法を変えます。ここではウェブの地図と同じメルカトル図法です。
+
+## maps-worldmap--prefectures
+
+日本の 47 都道府県の地図です。`map` に `@soroe/maps/japan` の `japan` を渡します。都道府県は ISO 3166-2 のコード（`JP-13`）で指します。
+`focus` を書かなくても、日本の全体が枠に収まります。
+
+## maps-worldmap--region-of-japan
+
+日本の地図では、`focus` に地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu` の 8 つです。

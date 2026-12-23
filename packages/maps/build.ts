@@ -6,9 +6,9 @@
  * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
  *   without a bundler. In hono's, `MapStyles` draws the CSS
  * - `styles.css`: all the CSS in one file, to link by hand
- * - `light.js`, `detailed.js`: the outlines of the world. They are the same for every framework, so
- *   there is one copy of each: the scripts above import `light.js`, and an app imports `detailed.js`
- *   when it wants it
+ * - `light.js`, `detailed.js`, `japan.js`: the outlines of the world, and of the prefectures of Japan.
+ *   They are the same for every framework, so there is one copy of each: the scripts above import
+ *   `light.js`, and an app imports the others when it wants them
  *
  * The framework and `@soroe/ui` stay imports: the app brings them, and the map read the locale from
  * the same provider as the app's other components.
@@ -25,7 +25,7 @@ type Styles = 'import' | 'component' | 'none';
 const SRC = join(import.meta.dir, 'src');
 
 /** The outlines, by the name an app imports them by. */
-export const DATA = ['light', 'detailed'] as const;
+export const DATA = ['light', 'detailed', 'japan'] as const;
 
 /**
  * `data` is where the outlines are, seen from the script that is written: beside it, or one folder up.
