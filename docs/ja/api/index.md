@@ -17,7 +17,7 @@
 
 | インポート                                             | 内容                                                                                              | Storybook で対応するもの              |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `soroe`                                                | `defineConfig`、`definePreview`、型（`Meta`、`StoryObj`、`Preview` など）、`composeStories`、`sb` | `storybook`、`@storybook/<framework>` |
+| `@soroe/soroe`                                         | `defineConfig`、`definePreview`、型（`Meta`、`StoryObj`、`Preview` など）、`composeStories`、`sb` | `storybook`、`@storybook/<framework>` |
 | `@soroe/soroe/test`                                    | `expect`、`fn`、`spyOn`、`userEvent`、`within`、`screen`、`waitFor`、クエリ、`mocked`             | `storybook/test`                      |
 | `@soroe/soroe/preview-api`                             | プレビューのフック、`addons.getChannel()`                                                         | `storybook/preview-api`               |
 | `@soroe/soroe/manager`                                 | マネージャー API、フック、UI のヘルパー                                                           | `storybook/manager-api`               |
@@ -28,7 +28,7 @@
 | `@soroe/soroe/blocks`                                  | MDX 用の Doc blocks                                                                               | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest プラグイン                                                                                 | `@storybook/addon-vitest`             |
 | `@soroe/soroe/bun-test`                                | `testAllStories`、`testStories`                                                                   | —                                     |
-| `soroe/<renderer>`                                     | `react`、`preact`、`vue`、`svelte`、`lit`、`hono`、`vanilla` のレンダラー                         | `@storybook/<renderer>`               |
+| `@soroe/soroe/<renderer>`                              | `react`、`preact`、`vue`、`svelte`、`lit`、`hono`、`vanilla` のレンダラー                         | `@storybook/<renderer>`               |
 | `@soroe/soroe/plugins/vue`、`/plugins/svelte`          | `.vue` と `.svelte` の Bun プラグイン                                                             | —                                     |
 | `@soroe/soroe/nextjs`、`/nuxt`、`/sveltekit`、`/astro` | フレームワークのプリセット・プラグイン・モック                                                    | `@storybook/nextjs` など              |
 | `@soroe/soroe/addons/*`                                | 同梱のアドオン                                                                                    | 各アドオンのパッケージ                |
@@ -37,4 +37,4 @@
 `@soroe/soroe` 自体がエクスポートする `fn`、`find`、`type`、`waitFor`、`assert`、`sleep` は、互換のために残している古い
 ヘルパーです。新しいコードでは、`storybook/test` を使うのと同じように `@soroe/soroe/test` のものを使ってください。
 
-<!-- translated from: df03163eae25 -->
+<!-- translated from: 79d726eaaba6 -->

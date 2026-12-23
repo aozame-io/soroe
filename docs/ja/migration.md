@@ -39,7 +39,7 @@ export default defineConfig({
 
 | Storybook                                                                     | Soroe                                                                        |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `@storybook/react`（`Meta`、`StoryObj`、`Preview`）、`@storybook/<framework>` | `soroe`                                                                      |
+| `@storybook/react`（`Meta`、`StoryObj`、`Preview`）、`@storybook/<framework>` | `@soroe/soroe`                                                               |
 | Svelte と SvelteKit のプロジェクトの `defineMeta`、`definePreview`            | `@soroe/soroe/svelte`                                                        |
 | `storybook/test`                                                              | `@soroe/soroe/test`                                                          |
 | `storybook/actions`（`action`、`actions`）                                    | `@soroe/soroe/actions`                                                       |
@@ -113,4 +113,4 @@ React が入っていれば、このプラグインにより、ドキュメン�
 `viteFinal` / `webpackFinal` に書いていたエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか tsconfig.json の
 `paths` に書き換えます。
 
-<!-- translated from: e7f3df79f8f2 -->
+<!-- translated from: 49fce79d8095 -->

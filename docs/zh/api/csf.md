@@ -1,6 +1,6 @@
 # CSF
 
-默认导出（meta）和故事对象的字段。类型为 `soroe` 的 `Meta`、`StoryObj` 和 `Story`。
+默认导出（meta）和故事对象的字段。类型为 `@soroe/soroe` 的 `Meta`、`StoryObj` 和 `Story`。
 
 ## Meta {#meta}
 
@@ -33,4 +33,4 @@
 建立索引时不会运行故事文件。要让侧边栏识别，以下内容必须写成字面量：`title`、`id`、`tags`、`name`、`includeStories` 和 `excludeStories`。其他内容都可以通过计算
 得出。
 
-<!-- translated from: 98b28deb7f87 -->
+<!-- translated from: 387e510817b8 -->
