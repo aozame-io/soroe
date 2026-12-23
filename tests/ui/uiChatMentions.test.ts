@@ -20,12 +20,12 @@ const field = (): HTMLTextAreaElement => {
   return el;
 };
 
-async function setup() {
+async function setup(shown: { name: string; detail?: string }[] = people) {
   const onSend = mock((_text: string) => undefined);
-  const onMention = mock((_person: { name: string }) => undefined);
+  const onMention = mock((_person: { name: string; detail?: string }) => undefined);
   draw(ui.ChatMentions, {
     label: 'People',
-    people,
+    people: shown,
     onMention,
     children: jsx(ui.ChatInput, { label: 'Message', onSend }),
   });
@@ -79,6 +79,21 @@ describe('mentions', () => {
     expect(options()).toEqual([]);
     await press('Enter');
     expect(onSend).toHaveBeenCalledWith('Hi @Grace Hopper');
+  });
+
+  test('two people with the same name are two: the arrows reach the second, and it is the one told', async () => {
+    const twins = [
+      { name: 'Ada Lovelace', detail: 'Development' },
+      { name: 'Ada Lovelace', detail: 'Sales' },
+    ];
+    const { onMention } = await setup(twins);
+    await write('@ada');
+    const ids = all('[role="option"]').map((el) => el.id);
+    expect(new Set(ids).size).toBe(2);
+    await press('ArrowDown');
+    expect(field().getAttribute('aria-activedescendant')).toBe(ids[1] ?? '');
+    await press('Enter');
+    expect(onMention.mock.calls.map(([person]) => person.detail)).toEqual(['Sales']);
   });
 
   test('Tab takes the first one, and the text after the caret stays', async () => {

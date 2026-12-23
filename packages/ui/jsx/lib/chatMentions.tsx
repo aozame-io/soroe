@@ -36,13 +36,22 @@ export type ChatMentionsProps = {
 };
 
 type Item = ListItem & { person: MentionPerson };
-const itemOf = (person: MentionPerson): Item => ({
-  id: person.name,
+const itemOf = (person: MentionPerson, id: string): Item => ({
+  id,
   title: person.name,
   person,
   ...(person.detail === undefined ? {} : { description: person.detail }),
   ...(person.keywords === undefined ? {} : { keywords: person.keywords }),
 });
+/** People can have the same name, so each is told apart by how many before them have it. */
+function itemsOf(people: readonly MentionPerson[]): Item[] {
+  const seen = new Map<string, number>();
+  return people.map((person) => {
+    const before = seen.get(person.name) ?? 0;
+    seen.set(person.name, before + 1);
+    return itemOf(person, `${person.name} ${before}`);
+  });
+}
 const picture = ({ person: { name, src } }: Item): ReactNode => (
   <Avatar name={name} size="s" isNamed {...(src === undefined ? {} : { src })} />
 );
@@ -61,7 +70,7 @@ export function ChatMentions({ label, people, onMention, children }: ChatMention
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Mention<Item> | undefined>(undefined);
   const [active, setActive] = useState<string | undefined>(undefined);
-  const items = useMemo(() => people.map(itemOf), [people]);
+  const items = useMemo(() => itemsOf(people), [people]);
   /** The sign whose list was closed with Escape: it stays closed for the rest of that name. */
   const closedRef = useRef<number | undefined>(undefined);
   const fieldOf = (): HTMLTextAreaElement | null => ref.current?.querySelector('textarea') ?? null;
