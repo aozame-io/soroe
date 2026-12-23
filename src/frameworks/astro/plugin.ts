@@ -13,7 +13,7 @@ import { basename, relative } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { setupSingleCopy } from '../singleCopy';
+import { setupSingleCopy } from '../../bundler/singleCopy';
 import { ASTRO_MARK } from './key';
 
 /** The id the server uses to find the file again: its path from the directory soroe runs in. */

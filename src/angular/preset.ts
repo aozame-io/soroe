@@ -4,7 +4,7 @@
  */
 import { join } from 'node:path';
 
-import type { StaticDirEntry } from '../staticDirs';
+import type { StaticDirEntry } from '../config/staticDirs';
 import { angularProject } from './project';
 
 type Options = { root?: unknown; project?: unknown };

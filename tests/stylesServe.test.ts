@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
-import { buildStatic } from '../src/static';
+import { buildStatic } from '../src/build/static';
 import { refreshStyles, serveStyle, styleModule } from '../src/styles/dev';
 import { setupStyles } from '../src/styles/plugin';
 import { BRAND, project, removeProjects } from './styleProject';

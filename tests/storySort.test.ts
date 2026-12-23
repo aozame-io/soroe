@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { sortEntries } from '../src/storySort';
+import { loadConfig } from '../src/config/config';
+import { sortEntries } from '../src/csf/storySort';
+import { buildIndex } from '../src/indexer/indexer';
 import type { IndexEntry } from '../src/types';
 
 const entry = (

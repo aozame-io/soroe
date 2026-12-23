@@ -46,8 +46,8 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
 7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui` と `packages/icons` は本体を読まない。
    別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
-8. **import を輪にしない**（cycles）。ファイルどうしの輪は 0 のまま保つ。`src/` の直下のフォルダどうしも、片方からだけ読む
-   （folders）。
+8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
+   （下の「層」の節）。ファイルどうしの import の輪は 0 のまま保つ（cycles）。
 9. **1 つのフォルダに直に置くのは 40 ファイルまで**（budgets）。超えたら、話題ごとのフォルダに分ける。
 
 ### `known`（いま破っている所）
@@ -55,35 +55,50 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 どの決まりにも、いま破っている所の一覧（`known`）がある。新しく破ると落ち、直したのに一覧に残っていても落ちる。
 **`known` には足さない。** 引っかかったら、決まりに合う置き場所か入口を選ぶ。フォルダの数の天井（`over`）も、下げるだけ。
 
+## 層
+
+`src/` のフォルダは下から上へ並んでいて、**上の層が下の層を読む。逆は読まない**（`import type` は数えない）。
+並びは `boundaries.ts` の `LAYERS.order` に 1 つずつ書いてある。大きくは次の 6 段。
+
+```text
+ 6  入口            cli  skills  dev  tools
+ 5  サーバー側の機能   testWidget  runner  saveStory  build  review  config  visual  manifest  coverage
+ 4  コンパイル        vite  frameworks  plugins  styles
+ 3  画面            compat  addons  client/manager  client/preview  client/mdx
+ 2  ストーリーを動かす  indexer  project  search  renderers  angular  svelteCsf  story  docgen
+ 1  土台            client  options  bundler  mocking  testing  request  status  csf
+    どこからでも読める   src/ の直下（types・guards・log・timeout・ownPaths と公開の入口）
+```
+
+| フォルダ                                        | 中身                                                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `csf`                                           | CSF の読み方（実行せずに文字として読む）、args と URL、並び順                             |
+| `status`・`request`・`testing`・`mocking`       | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック            |
+| `bundler`                                       | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台） |
+| `options`                                       | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）                            |
+| `story`                                         | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）   |
+| `docgen`・`svelteCsf`・`angular`・`renderers`   | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画            |
+| `indexer`・`project`・`search`                  | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                       |
+| `client/*`・`addons`・`compat`                  | 画面（マネージャー・プレビュー・MDX）、同梱のアドオン、Storybook のアドオン互換           |
+| `styles`・`plugins`・`frameworks`・`vite`       | Sass などと `.vue`・`.svelte` のコンパイル、メタフレームワーク、Vite の設定               |
+| `config`                                        | `soroe.config.*` を読んで、全部の機能の設定を 1 つにまとめる                              |
+| `build`・`runner`・`visual`・`coverage`         | 静的ビルド、`soroe test`、見た目の試験、カバレッジ                                        |
+| `manifest`・`review`・`saveStory`・`testWidget` | AI 向けのマニフェスト、変更の比較、ストーリーの保存、サイドバーからの試験                 |
+| `dev`・`tools`・`skills`・`cli`                 | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                |
+
 ## 新しいファイルの置き場所
 
-`src/` の直下には、もうファイルを足さない（数の天井で落ちる）。直下に残すのは、`package.json` の `exports` にある公開の入口と、
-どこからも読まれる `types.ts`・`guards.ts`・`ownPaths.ts`・`log.ts`・`timeout.ts` だけにしていく。
-
-話題のフォルダは、サーバー側と画面側の両方のファイルを持ってよい（`src/search`・`src/testWidget` がその形）。
-ただし画面の部品そのものは `src/client` に置く。
-
-| 話題                         | フォルダ       | いま直下にあって、ここへ移すファイル                                                                                                                                                                      |
-| ---------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI の入口と出力             | `src/cli/`     | `cli`・`cliOptions`・`cliUrls`・`init`・`initAddon`                                                                                                                                                       |
-| 設定を読む                   | `src/config/`  | `config`・`userConfig`・`define`・`storiesSpec`・`tagsOptions`・`frameworkOptions`・`detectRenderer`・`addonResolve`・`addonEntries`・`autoRefs`・`refs`・`docsStories`                                   |
-| CSF の読み方と URL           | `src/csf/`     | `csf*`・`factoryTags`・`annotations`・`argTypes`・`storySort`・`storyLinks`・`urlArgs`・`urlArgTypes`                                                                                                     |
-| 索引を作る                   | `src/indexer/` | `indexer`・`csfIndexer`・`customIndexer`・`markdownDocs`・`mdx`・`storySources`                                                                                                                           |
-| 静的ビルド                   | `src/build/`   | `builder`・`static`・`staticDirs`・`compileCache`・`buildError`・`assetUrls`・`managerHtml`・`iframe`・`axeFilePlugin`                                                                                    |
-| dev サーバー                 | `src/dev/`     | `server*`・`serveStatic`・`dev*`・`openInEditor`・`watch*`・`storyHot*`・`change*`                                                                                                                        |
-| ストーリーを組み立てて動かす | `src/story/`   | `compose`・`storyContext`・`mountUtils`・`previewHooks`・`projectAnnotations`・`portable`・`makeDecorator`・`simulatePageLoad`・`rendererOptions`・`storyRun`・`storyTest`・`litMarkup`・`addon`・`sb`    |
-| play の道具                  | `src/testing/` | `spy`・`fn`・`testExpect`・`testing`・`instrument`・`isVisualTest`                                                                                                                                        |
-| `soroe test`                 | `src/runner/`  | `runner*`・`timeout`                                                                                                                                                                                      |
-| 見た目の試験                 | `src/visual/`  | `visual*`・`imageDiff`・`png`                                                                                                                                                                             |
-| 状態（ステータス）           | `src/status/`  | `statusStore`・`statusPatch`                                                                                                                                                                              |
-| ほかの話題                   | 今あるフォルダ | `addons`・`angular`・`compat`・`coverage`・`docgen`・`frameworks`・`manifest`・`mocking`・`plugins`・`renderers`・`review`・`saveStory`・`search`・`skills`・`styles`・`svelteCsf`・`testWidget`・`tools` |
+- `src/` の直下にはファイルを足さない。直下は、`package.json` の `exports` にある公開の入口（`index`・`manager`・`previewApi`・
+  `test`・`cli` など）と、どこからも読まれる `types`・`guards`・`log`・`timeout`・`ownPaths` だけ。
+- 話題のフォルダは、サーバー側と画面側の両方のファイルを持ってよい。ただし画面の部品そのものは `src/client` に置く。
+- 新しいフォルダを作ったら、`LAYERS.order` の、読む相手より後ろ・読まれる相手より前に足す。
+- 下の層から上の層の部品が要るときは、その部品が小さければ下の層へ移す。大きければ、上の層から引数で渡す。
 
 ファイルを動かすときは `mise run move -- <今の場所> <新しい場所>` を使う。import、`package.json` の `exports`、設定、
 ドキュメントに書いたパスまで一緒に直す。
 
 ## これから直す所
 
-- `src/` の直下の約 100 ファイルを、上の表のフォルダへ移す。開いている PR とぶつかるので、まとめて 1 回で動かす
+- `LAYERS.known` に残っている逆向きの import（15 組）を減らす
 - `src/client/manager`（約 150 ファイル）を、サイドバー・パネル・試験・レビューなどのフォルダに分ける
-- `tests/`（約 310 ファイル）を、`src/` と同じ話題のフォルダに分ける
-- `known` に残っている逆向きの import を減らす
+- `tests/`（約 400 ファイル）を、`src/` と同じ話題のフォルダに分ける

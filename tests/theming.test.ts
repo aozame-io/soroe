@@ -3,8 +3,8 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { buildStatic } from '../src/static';
+import { buildStatic } from '../src/build/static';
+import { loadConfig } from '../src/config/config';
 import { create, themes, themeToCssVars, toTheme } from '../src/theming';
 
 const tmp = join(tmpdir(), `soroe-theming-${process.pid}`);

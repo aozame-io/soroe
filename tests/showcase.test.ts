@@ -3,9 +3,9 @@ import { expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
 
 import { translations } from '../examples/showcase/addons/try-this/translations';
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
 import { isRecord } from '../src/guards';
-import { buildIndex } from '../src/indexer';
+import { buildIndex } from '../src/indexer/indexer';
 
 const root = resolve(import.meta.dir, '../examples/showcase');
 

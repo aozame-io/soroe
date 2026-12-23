@@ -3,8 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { startDevServer, type DevServer } from '../src/dev/server';
 import { isRecord } from '../src/guards';
-import { startDevServer, type DevServer } from '../src/server';
 import { entryIds, fetchJson } from './helpers';
 
 let dir: string;

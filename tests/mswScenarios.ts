@@ -7,9 +7,9 @@ import { describe, expect, mock, test } from 'bun:test';
 
 import { type AnyHandler, http, HttpResponse } from 'msw';
 
-import { prepareStory, runBeforeEach } from '../src/compose';
-import { definePreview } from '../src/csfFactories';
-import { createContext, withLoaders } from '../src/storyContext';
+import { prepareStory, runBeforeEach } from '../src/story/compose';
+import { definePreview } from '../src/story/csfFactories';
+import { createContext, withLoaders } from '../src/story/storyContext';
 import type { LoaderFunction, Preview } from '../src/types';
 
 const ENDPOINT = 'http://api.test/user';

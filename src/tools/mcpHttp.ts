@@ -2,7 +2,7 @@
  * The HTTP side of the dev server's MCP endpoint, like Storybook 11's `@storybook/addon-mcp`: its
  * path (the addon's `endpoint` option), which requests it takes, and the page a browser gets.
  */
-import type { AddonEntry } from '../define';
+import type { AddonEntry } from '../options/define';
 import { isAddress, isLoopback } from '../request/hosts';
 import type { Tool } from './toolset';
 

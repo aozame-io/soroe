@@ -7,8 +7,8 @@ import { mkdir, mkdtemp, readdir, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { init } from '../src/init';
-import { runTests } from '../src/runner';
+import { init } from '../src/cli/init';
+import { runTests } from '../src/runner/runner';
 
 const repo = join(import.meta.dir, '..');
 const made: string[] = [];

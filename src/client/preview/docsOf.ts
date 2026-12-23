@@ -1,18 +1,18 @@
+import { GLOBALS_UPDATED, SET_GLOBALS } from '../../coreEvents';
 /**
  * Storybook's `useOf` and docs context on a docs page: the CSF files and stories in the shape
  * Storybook's doc blocks read (`resolvedOf.csfFile.stories`, `preparedMeta.parameters`, ...), so
  * a project's own React doc blocks work as they do on a Storybook docs page.
  */
-import { readAnnotations } from '../../annotations';
-import { deepMerge, prepareStory, type CsfModule, type PreparedStory } from '../../compose';
-import { GLOBALS_UPDATED, SET_GLOBALS } from '../../coreEvents';
-import { combineTags, DEFAULT_TAGS } from '../../csf';
-import { csfMeta } from '../../factoryTags';
+import { readAnnotations } from '../../csf/annotations';
+import { combineTags, DEFAULT_TAGS } from '../../csf/csf';
+import { csfMeta } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
-import { rendererOptions } from '../../rendererOptions';
+import { deepMerge, prepareStory, type CsfModule, type PreparedStory } from '../../story/compose';
+import { emit, off, on } from '../../story/hub';
+import { rendererOptions } from '../../story/rendererOptions';
 import type { Globals, IndexEntry, RendererModule } from '../../types';
 import type { Resolved } from '../mdx/scope';
-import { emit, off, on } from './hub';
 
 type OfFile = { importPath: string; mod: CsfModule; title: string; stories: IndexEntry[] };
 

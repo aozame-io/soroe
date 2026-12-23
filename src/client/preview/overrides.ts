@@ -1,8 +1,8 @@
+import { argsDelta, mergeArgs } from '../../csf/urlArgs';
+import { toArgTypes } from '../../csf/urlArgTypes';
 /** The args a story is shown with: its own, the user's changes on top, then the ones from the URL. */
-import type { PreparedStory } from '../../compose';
+import type { PreparedStory } from '../../story/compose';
 import type { Args, IndexEntry } from '../../types';
-import { argsDelta, mergeArgs } from '../../urlArgs';
-import { toArgTypes } from '../../urlArgTypes';
 import type { Overrides } from '../channel';
 
 /** The story on screen. */

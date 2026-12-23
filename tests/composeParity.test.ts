@@ -4,7 +4,7 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { composeStory } from '../src/portable';
+import { composeStory } from '../src/story/portable';
 import type { Args, StoryContext } from '../src/types';
 import { setupDom } from './dom';
 

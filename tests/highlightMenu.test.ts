@@ -9,8 +9,8 @@ import {
 } from '../src/client/preview/highlightBoxes';
 import { MENU_ID, renderMenu } from '../src/client/preview/highlightMenu';
 import { installHighlights } from '../src/client/preview/highlights';
-import { connectBridge, dispatch } from '../src/client/preview/hub';
 import { HIGHLIGHT, RESET_HIGHLIGHT, SCROLL_INTO_VIEW } from '../src/highlightApi';
+import { connectBridge, dispatch } from '../src/story/hub';
 import { setupDom } from './dom';
 
 setupDom('<div id="storybook-root"><button id="a">A</button><button id="b">B</button></div>');

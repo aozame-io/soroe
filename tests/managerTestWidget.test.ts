@@ -1,7 +1,7 @@
 /** The sidebar's test widget, the test section of the ⋯ menu, and the dot on the tab's icon. */
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import type { StatusValue } from '../src/statusStore';
+import type { StatusValue } from '../src/status/statusStore';
 import { INITIAL_STATE, type TestWidgetState } from '../src/testWidget/state';
 import { flush, setupDom } from './dom';
 import {

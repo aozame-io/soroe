@@ -4,8 +4,10 @@ import { parseArgs } from 'node:util';
 
 import type { TLSOptions } from 'bun';
 
-import { VERSION } from './builder';
-import { BuildError } from './buildError';
+import { VERSION } from './build/builder';
+import { serveDir, serverUrl } from './build/serveStatic';
+import { BuildError } from './bundler/buildError';
+import { encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
 import {
   applyLogLevel,
   HELP,
@@ -13,14 +15,12 @@ import {
   reportTests,
   testOptions,
   tlsOptions,
-} from './cliOptions';
-import { openBrowser, pageUrl } from './cliUrls';
-import { type ConfigOverrides, loadConfig } from './config';
-import { encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './devBunfig';
-import { buildIndex } from './indexer';
+} from './cli/cliOptions';
+import { type ConfigOverrides, loadConfig } from './config/config';
+import { openBrowser, pageUrl } from './dev/cliUrls';
+import { buildIndex } from './indexer/indexer';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
-import { serveDir, serverUrl } from './serveStatic';
 import { viteServe, withVite } from './vite';
 
 type Options = {
@@ -80,7 +80,7 @@ async function restartWithPlugins(o: Options): Promise<number | undefined> {
 async function dev(o: Options): Promise<void> {
   const exitCode = await restartWithPlugins(o);
   if (exitCode !== undefined) return process.exit(exitCode);
-  const { startDevServer } = await import('./server');
+  const { startDevServer } = await import('./dev/server');
   const srv = await startDevServer({
     cwd: o.cwd,
     host: o.host,
@@ -136,7 +136,7 @@ async function printIndex(o: Options): Promise<void> {
 const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   dev,
   build: async (o) => {
-    const { buildStatic } = await import('./static');
+    const { buildStatic } = await import('./build/static');
     const { cwd, statsJson, check, review, mcp } = o;
     await buildStatic({ cwd, statsJson, check, review, mcp, ...o.overrides });
   },
@@ -144,14 +144,14 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   index: printIndex,
   init: async (o) => {
     if (o.positionals[1] === 'addon') {
-      const { initAddon } = await import('./initAddon');
+      const { initAddon } = await import('./cli/initAddon');
       return initAddon(o.cwd, o.positionals[2]);
     }
-    const { init } = await import('./init');
+    const { init } = await import('./cli/init');
     return init(o.cwd);
   },
   test: async (o) => {
-    const { runTests } = await import('./runner');
+    const { runTests } = await import('./runner/runner');
     const { passed, failed, skipped, coverage } = await runTests({
       cwd: o.cwd,
       filter: o.positionals[1],

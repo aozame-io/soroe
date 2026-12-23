@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 
 import { decorators, loaders } from '../src/frameworks/nextjs/preview';
 import { render } from '../src/frameworks/nextjs/renderer';
-import { restoreAllMocks } from '../src/spy';
+import { restoreAllMocks } from '../src/testing/spy';
 import type { HookContext, StoryContext } from '../src/types';
 import { fakeWindow, flush, setupDom } from './dom';
 

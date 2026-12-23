@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import type { ViteProject } from '.';
-import { BuildError } from '../buildError';
-import { STORIES_ENV } from '../devBunfig';
+import { BuildError } from '../bundler/buildError';
+import { STORIES_ENV } from '../bundler/devBunfig';
 import { isRecord, stringArray } from '../guards';
 import { ownPath } from '../ownPaths';
 import { compileStyle } from '../styles/compile';

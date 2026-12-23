@@ -16,18 +16,18 @@
 import { describe, test } from 'bun:test';
 import { relative } from 'node:path';
 
-import { addonPreviews } from './addonEntries';
-import type { CsfModule } from './compose';
-import { loadConfig, type ResolvedConfig } from './config';
+import { addonPreviews } from './config/addonEntries';
+import { loadConfig, type ResolvedConfig } from './config/config';
 import { isRecord } from './guards';
+import { isDataFile, titleFor } from './indexer/storiesSpec';
 import { runtimeMockPlugin } from './mocking/modules';
-import { isDataFile, titleFor } from './storiesSpec';
+import type { CsfModule } from './story/compose';
 import {
   projectPreview,
   registerStoryTests,
   type StoryTestOptions,
   type TagFilter,
-} from './storyTest';
+} from './story/storyTest';
 import type { Globals } from './types';
 
 export type BunStoryTestOptions = {

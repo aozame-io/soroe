@@ -163,53 +163,67 @@ export function cycleProblems(graph: Graph, known: string[]): Problem[] {
   );
 }
 
-/** `base` の直下のフォルダどうしが、import で輪にならない。`known` の向きは無いものとして見る */
-export function folderProblems(
-  graph: Graph,
-  folders: { base: string; known: string[] },
-): Problem[] {
-  const folderOf = (file: string): string | undefined => {
-    if (!file.startsWith(`${folders.base}/`)) return undefined;
-    const rest = file.slice(folders.base.length + 1).split('/');
-    return rest.length > 1 ? rest[0] : undefined;
-  };
-  const edges = new Map<string, Set<string>>();
-  for (const [file, module] of graph) {
-    const from = folderOf(file);
-    if (from === undefined) continue;
-    for (const edge of module.edges) {
-      const to = folderOf(edge.to);
-      if (to === undefined || to === from || edge.dynamic) continue;
-      edges.set(from, (edges.get(from) ?? new Set()).add(to));
-    }
-  }
-  const skipped = new Set(stillThere(folders.known, edges));
-  const next = (folder: string): string[] =>
-    [...(edges.get(folder) ?? [])].filter((to) => !skipped.has(`${folder} -> ${to}`));
-  // 輪の中の向きも並べる（どの向きをやめるかを決められるように）
-  const cycles = cyclesOf([...edges.keys()].toSorted(), next).map((group) => {
-    const inside = group.flatMap((from) =>
-      next(from)
-        .filter((to) => group.includes(to))
-        .toSorted()
-        .map((to) => `${from} -> ${to}`),
-    );
-    return `${group.join(' ⇄ ')}（${inside.join('、')}）`;
-  });
-  return againstKnown(
-    'folders',
-    `${folders.base}/ のフォルダどうしが互いに import している。向きを決めて、片方からだけ読む`,
-    [...cycles, ...skipped],
-    folders.known,
-  );
+export type Layers = {
+  base: string;
+  /** 中のフォルダも 1 つの層として数えるフォルダ（`client` なら `client/manager` も層になる） */
+  nested: string[];
+  /** 下の層から順に。フォルダは、自分より前に書いたフォルダだけを import する */
+  order: string[];
+  /** いま上の層を読んでいる所（`下の層 -> 上の層`） */
+  known: string[];
+};
+
+/** `base` の下のファイルが入っている層。`base` に直に置いたファイルは層に入れない（どこからでも読める） */
+function layerOf(file: string, layers: Layers): string | undefined {
+  if (!file.startsWith(`${layers.base}/`)) return undefined;
+  const [first = '', second, third] = file.slice(layers.base.length + 1).split('/');
+  if (second === undefined) return undefined;
+  return layers.nested.includes(first) && third !== undefined ? `${first}/${second}` : first;
 }
 
-/** `known` のうち、いまも本当にある向き */
-function stillThere(list: string[], edges: Map<string, Set<string>>): string[] {
-  return list.filter((item) => {
-    const [from = '', to = ''] = item.split(' -> ');
-    return edges.get(from)?.has(to) === true;
-  });
+/** 層の向き。`order` で後ろのフォルダを、前のフォルダが import しない */
+export function layerProblems(graph: Graph, layers: Layers): Problem[] {
+  const rank = new Map(layers.order.map((name, at) => [name, at]));
+  const used = new Set<string>();
+  const upward = new Map<string, string[]>();
+  for (const [file, module] of graph) {
+    const from = layerOf(file, layers);
+    if (from === undefined) continue;
+    used.add(from);
+    for (const edge of module.edges) {
+      const to = layerOf(edge.to, layers);
+      if (to === undefined || to === from || edge.dynamic || !graph.has(edge.to)) continue;
+      const [low, high] = [rank.get(from), rank.get(to)];
+      // 並びに無いフォルダは、下で「並びに無い」と出す
+      if (low === undefined || high === undefined || low > high) continue;
+      upward.set(`${from} -> ${to}`, [
+        ...(upward.get(`${from} -> ${to}`) ?? []),
+        `${file} -> ${edge.to}`,
+      ]);
+    }
+  }
+  const allowed = new Set(layers.known);
+  const where = `scripts/architecture/boundaries.ts の LAYERS`;
+  return [
+    ...[...used]
+      .filter((name) => !rank.has(name))
+      .map(
+        (name) =>
+          `${layers.base}/${name}/ が層の並びに無い\n    ${where}.order の、読む相手より後ろ・読まれる相手より前に足す`,
+      ),
+    ...layers.order
+      .filter((name) => !used.has(name))
+      .map((name) => `${layers.base}/${name}/ はもう無い\n    ${where}.order から消す`),
+    ...[...upward]
+      .filter(([pair]) => !allowed.has(pair))
+      .map(
+        ([pair, edges]) =>
+          `${pair}（${edges.slice(0, 3).join('、')}${edges.length > 3 ? ` ほか ${String(edges.length - 3)} 件` : ''}）\n    下の層が上の層を読んでいる。読まれる部品を下の層へ移すか、上の層から渡す。層の並びは ${where}.order`,
+      ),
+    ...layers.known
+      .filter((pair) => !upward.has(pair))
+      .map((pair) => `${pair}\n    もう破っていない。${where}.known から消す`),
+  ].map((message) => ({ rule: 'layers', message }));
 }
 
 /** 1 つのフォルダに直に置くファイルの数の上限 */

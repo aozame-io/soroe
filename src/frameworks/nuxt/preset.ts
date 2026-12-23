@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import type { StaticDirEntry } from '../../staticDirs';
+import type { StaticDirEntry } from '../../config/staticDirs';
 import { hasNuxt, nuxtProject } from './project';
 
 /** `public/` of the project and its layers is served at the root, after the project's `staticDirs`. */

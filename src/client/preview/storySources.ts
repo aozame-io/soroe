@@ -3,7 +3,7 @@
  *
  * As in Storybook (its csf-plugin adds `parameters.docs.source.originalSource` while bundling), the
  * text travels with the story file's module, not in `index.json`: the bundler appends a line to each
- * story file that registers its stories' source here (src/storySources.ts), keyed by the file's
+ * story file that registers its stories' source here (src/indexer/storySources.ts), keyed by the file's
  * index path (`./src/Button.stories.tsx`) and export name.
  */
 import type { IndexEntry } from '../../types';

@@ -21,7 +21,7 @@ import {
   type MetaFactory,
   type PreviewFactory,
   type PreviewInput,
-} from '../csfFactories';
+} from '../story/csfFactories';
 import type { Args as AnyArgs, Meta, StoryContext } from '../types';
 import StoryComponent, { type StoryProps } from './Story.svelte';
 

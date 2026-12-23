@@ -28,7 +28,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { analyzeCsf } from '../../src/indexer';
+import { analyzeCsf } from '../../src/indexer/indexer';
 import { oracle } from './oracle';
 
 type Quote = 'single' | 'double' | 'escaped';

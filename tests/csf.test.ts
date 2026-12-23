@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 
-import { storiesOf } from '../src/compose';
 import {
   autoTitle,
   inNamedOrder,
@@ -8,8 +7,9 @@ import {
   sanitize,
   storyNameFromExport,
   toId,
-} from '../src/csf';
-import { titleFor, toTitleSpec } from '../src/storiesSpec';
+} from '../src/csf/csf';
+import { titleFor, toTitleSpec } from '../src/indexer/storiesSpec';
+import { storiesOf } from '../src/story/compose';
 
 describe('csf', () => {
   // Expected values were produced by Storybook 11.0.7's own `storyNameFromExport` / `toId`.

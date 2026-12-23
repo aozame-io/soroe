@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
 import { storyArgTypes } from '../src/client/preview/argTypesTables';
-import { prepareStory } from '../src/compose';
 /** Docs args tables: `parameters.docs.argTypes` and `subcomponents` tabs (Storybook's `<ArgTypes>`). */
 import { registerDocgen } from '../src/docgen/registry';
+import { prepareStory } from '../src/story/compose';
 import type { ArgTypes } from '../src/types';
 import { setupDom } from './dom';
 

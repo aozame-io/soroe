@@ -11,7 +11,7 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/astro/plugin`).
  */
-import type { UserConfig } from '../../define';
+import type { UserConfig } from '../../options/define';
 import { ownPath } from '../../ownPaths';
 import { publicEnv } from '../env';
 

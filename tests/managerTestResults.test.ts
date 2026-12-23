@@ -9,7 +9,7 @@ import type { App } from '../src/client/manager/app';
 import type { state as State } from '../src/client/manager/state';
 // oxlint-disable-next-line import/no-namespace -- bootManager の後に import() するモジュールの型
 import type * as Results from '../src/client/manager/testResults';
-import type { StatusValue } from '../src/statusStore';
+import type { StatusValue } from '../src/status/statusStore';
 import { INITIAL_STATE, type TestWidgetState } from '../src/testWidget/state';
 import { setupDom } from './dom';
 import { bootManager, devMessage, entry, managerConfigScript } from './managerBoot';

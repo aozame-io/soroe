@@ -16,7 +16,7 @@ import { runPlay } from '../src/client/preview/play/run';
 import { createPlaySession } from '../src/client/preview/play/session';
 import { DEVICE_VIEWPORTS } from '../src/client/viewportDevices';
 import { expect as sbExpect } from '../src/test';
-import { sleep, waitFor } from '../src/testing';
+import { sleep, waitFor } from '../src/testing/testing';
 import type { PlayFunction, StoryContext } from '../src/types';
 
 describe('backgrounds (Storybook 9 shape)', () => {

@@ -1,8 +1,8 @@
 /** Renders an MDX docs page: compiled MDX content + doc blocks, with stories mounted by the renderer. */
-import { readAnnotations } from '../../annotations';
-import type { CsfModule } from '../../compose';
-import { csfMeta } from '../../factoryTags';
+import { readAnnotations } from '../../csf/annotations';
+import { csfMeta } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
+import type { CsfModule } from '../../story/compose';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
 import { localeReady } from '../i18n';
 import { loadDocsReact } from '../mdx/docsReact';

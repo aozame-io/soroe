@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { runTests, type TestOptions } from '../src/runner';
+import { runTests, type TestOptions } from '../src/runner/runner';
 import { warmChrome } from './chrome';
 
 warmChrome();

@@ -7,14 +7,14 @@ import { mustFind } from '../src/client/preview/dom';
 import { createLoader, embeddedIndex, fetchIndex, shareIndex } from '../src/client/preview/loader';
 import { sourceFor } from '../src/client/preview/source';
 import { serializable, serializeArgTypes } from '../src/client/serialize';
-import { prepareStory } from '../src/compose';
-import { fn } from '../src/fn';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
 } from '../src/renderers/vanilla';
+import { prepareStory } from '../src/story/compose';
+import { fn } from '../src/testing/fn';
 import type { IndexEntry, RendererModule } from '../src/types';
 import { jsonFetch, ORIGIN, setupDom } from './dom';
 

@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 
-import { packageDir, resolveExports } from '../frameworks/singleCopy';
+import { packageDir, resolveExports } from '../bundler/singleCopy';
 import { isRecord, stringOr } from '../guards';
 
 export const isFile = (path: string): boolean =>

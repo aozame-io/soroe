@@ -8,15 +8,7 @@ import type { LoadedStory } from './client/preview/embedded/storyParts';
  * Events are plain names; prefix them with your addon id (`"msw/status"`) to avoid clashes.
  * Payloads cross `postMessage`, so they must be structured-cloneable (no functions or DOM nodes).
  */
-import {
-  emit,
-  hub,
-  off,
-  on,
-  onDocsRendered,
-  onStory,
-  type NavigateTarget,
-} from './client/preview/hub';
+import { emit, hub, off, on, onDocsRendered, onStory, type NavigateTarget } from './story/hub';
 import type {
   Annotations,
   Args,
@@ -28,11 +20,11 @@ import type {
 } from './types';
 
 export type { LoadedStory } from './client/preview/embedded/storyParts';
-export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
+export { emit, off, on, onDocsRendered, type NavigateTarget } from './story/hub';
 export type { PlayStop } from './client/preview/embedded/storyFrames';
 export { experimental_getStatusStore } from './client/preview/statuses';
-export { makeDecorator, type MakeDecoratorOptions } from './makeDecorator';
-export { simulateDOMContentLoaded, simulatePageLoad } from './simulatePageLoad';
+export { makeDecorator, type MakeDecoratorOptions } from './story/makeDecorator';
+export { simulateDOMContentLoaded, simulatePageLoad } from './story/simulatePageLoad';
 export {
   useArgs,
   useCallback,
@@ -45,7 +37,7 @@ export {
   useRef,
   useState,
   useStoryContext,
-} from './previewHooks';
+} from './story/previewHooks';
 
 type Listener = (...args: never[]) => void;
 

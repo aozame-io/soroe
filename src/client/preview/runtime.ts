@@ -3,14 +3,15 @@
  * composes stories and mounts them with the configured renderer.
  */
 import { i18nConfigOf } from '../../addons/i18n/shared';
-import { readAnnotations } from '../../annotations';
-import { runBeforeAll, storiesOf, type CsfModule } from '../../compose';
-import { setHiddenFromAutodocs } from '../../docsStories';
+import { readAnnotations } from '../../csf/annotations';
+import { resolveStoryId } from '../../csf/storyLinks';
+import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../csf/urlArgs';
 import { isRecord } from '../../guards';
-import { composeProjectAnnotations } from '../../projectAnnotations';
-import { resolveStoryId } from '../../storyLinks';
+import { setHiddenFromAutodocs } from '../../options/docsStories';
+import { runBeforeAll, storiesOf, type CsfModule } from '../../story/compose';
+import { connectBridge, dispatch, renderedContext } from '../../story/hub';
+import { composeProjectAnnotations } from '../../story/projectAnnotations';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
-import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
@@ -23,7 +24,6 @@ import { forwardShortcuts, mustFind, setFeatures } from './dom';
 import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
-import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';

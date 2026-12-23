@@ -1,3 +1,4 @@
+import { isRecord, stringOr } from '../../guards';
 /**
  * `@soroe/soroe/addons/themes`: switch a story between themes from the toolbar.
  *
@@ -16,8 +17,7 @@
  *
  * Register it in the config (`addons: ['@soroe/soroe/addons/themes']`) to get the toolbar picker.
  */
-import { emit } from '../../client/preview/hub';
-import { isRecord, stringOr } from '../../guards';
+import { emit } from '../../story/hub';
 import type { Decorator, RenderResult, StoryContext } from '../../types';
 import { THEME_GLOBAL, THEMES_EVENT, type ThemesConfig } from './shared';
 

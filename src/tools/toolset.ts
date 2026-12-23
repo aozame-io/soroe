@@ -2,10 +2,10 @@
  * Toolsets for AI agents: named tools with typed arguments that print Markdown (or JSON data).
  * The `soroe tools` command runs them; their names follow Storybook 11's `storybook tools`.
  */
-import type { Ref } from '../refs';
-import type { TestSummary } from '../runner';
+import type { Ref } from '../options/refs';
+import type { StoryGraph } from '../project/graph';
+import type { TestSummary } from '../runner/runner';
 import type { StoryIndex } from '../types';
-import type { StoryGraph } from './graph';
 import type { Catalog, Want } from './load';
 
 /** The project the tools look at: its story index, and the import graph of its stories. */

@@ -7,8 +7,8 @@
 import { resolve } from 'node:path';
 
 import { type Mode, withVite } from '.';
-import { BuildError, formatLog } from '../buildError';
-import { loadConfig } from '../config';
+import { BuildError, formatLog } from '../bundler/buildError';
+import { loadConfig } from '../config/config';
 import { isRecord, stringOr } from '../guards';
 import { vitePlugin } from './plugin';
 

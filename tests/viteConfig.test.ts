@@ -3,7 +3,7 @@ import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdir, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
 import { ownPath } from '../src/ownPaths';
 import { refreshVite, viteBundling, withVite } from '../src/vite';
 import { outside, project, removeProjects } from './styleProject';

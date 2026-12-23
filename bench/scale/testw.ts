@@ -1,4 +1,4 @@
-const { runTests } = await import(`${process.env.WC_DIR}/src/runner.ts`);
+const { runTests } = await import(`${process.env.WC_DIR}/src/runner/runner.ts`);
 const dir = process.argv[2];
 const w = Number(process.argv[3]);
 const origLog = console.log;

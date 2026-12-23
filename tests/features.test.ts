@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
-import { includeConditionalArg, mapArgs } from '../src/argTypes';
 import type { ToManager } from '../src/client/channel';
 import { createRecorder, EMPTY_STORY } from '../src/client/preview/recorder';
-import { createContext, prepareStory, runBeforeEach } from '../src/compose';
-import { combineTags, DEFAULT_TAGS } from '../src/csf';
-import { analyzeCsf } from '../src/indexer';
-import { selectStories } from '../src/runner';
+import { includeConditionalArg, mapArgs } from '../src/csf/argTypes';
+import { combineTags, DEFAULT_TAGS } from '../src/csf/csf';
+import { analyzeCsf } from '../src/indexer/indexer';
+import { selectStories } from '../src/runner/runner';
+import { createContext, prepareStory, runBeforeEach } from '../src/story/compose';
 import type { IndexEntry } from '../src/types';
 
 const entry = (

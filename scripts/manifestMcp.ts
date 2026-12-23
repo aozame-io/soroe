@@ -15,9 +15,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
+import { buildStatic } from '../src/build/static';
+import { startDevServer } from '../src/dev/server';
 import { isRecord } from '../src/guards';
-import { startDevServer } from '../src/server';
-import { buildStatic } from '../src/static';
 import { docsToolset } from '../src/tools/docs';
 import { loadCatalog } from '../src/tools/load';
 import type { ToolContext } from '../src/tools/toolset';

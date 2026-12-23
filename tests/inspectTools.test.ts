@@ -7,8 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
 import { runTools } from '../src/tools/cli';
 import { formatAxTree } from '../src/tools/inspectPage';
 import { mcpResponse } from '../src/tools/mcp';

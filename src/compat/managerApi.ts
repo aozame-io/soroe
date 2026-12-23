@@ -36,7 +36,7 @@ import {
   type Listener,
 } from '../client/manager/storybookApi';
 import { SHARED_STATE_CHANGED } from '../coreEvents';
-import type { StatusesByStoryIdAndTypeId } from '../statusStore';
+import type { StatusesByStoryIdAndTypeId } from '../status/statusStore';
 import { ThemeProvider } from './styled';
 import { managerTheme } from './theming';
 

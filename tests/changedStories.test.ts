@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cli } from '../src/cli';
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { changedStories, onlyChanged } from '../src/tools/changedStories';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
+import { changedStories, onlyChanged } from '../src/project/changedStories';
 import { warmChrome } from './chrome';
 
 warmChrome();

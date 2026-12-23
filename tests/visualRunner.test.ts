@@ -7,9 +7,9 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { runTests, type TestOptions } from '../src/runner';
+import { runTests, type TestOptions } from '../src/runner/runner';
 import { withTimeout } from '../src/timeout';
-import type { VisualResult } from '../src/visual';
+import type { VisualResult } from '../src/visual/visual';
 import { warmChrome } from './chrome';
 
 warmChrome();

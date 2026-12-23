@@ -2,7 +2,7 @@
  * Soroe's own plugins for the frameworks whose Vite plugins are left out (they take over the whole
  * build): what a component needs from them is done here, by plugins that run among the project's.
  */
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import type { Plugin } from './filter';
 
 export const isReactRouter = (name: string): boolean => /^react-router(?::|$)/u.test(name);

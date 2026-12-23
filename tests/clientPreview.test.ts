@@ -8,8 +8,8 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import type { ToManager } from '../src/client/channel';
 import type { StoryResult } from '../src/client/preview/recorder';
 import type { Preview } from '../src/client/preview/runtime';
-import type { CsfModule } from '../src/compose';
 import { storyFrame } from '../src/previewApi';
+import type { CsfModule } from '../src/story/compose';
 import type { IndexEntry, StoryContext } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 

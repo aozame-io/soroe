@@ -1,7 +1,7 @@
 /** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
 import { LOCALE_GLOBAL } from '../../addons/i18n/shared';
-import { refIframeUrl } from '../../refs';
-import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
+import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../csf/urlArgs';
+import { refIframeUrl } from '../../options/refs';
 import { followsBrowser } from './componentChoices';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';

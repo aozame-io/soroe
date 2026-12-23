@@ -4,9 +4,9 @@ import { mkdir, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
 import { isRecord } from '../src/guards';
-import { buildIndex } from '../src/indexer';
+import { buildIndex } from '../src/indexer/indexer';
 import { SAVE_STORY_ENDPOINT, saveStoryHandler } from '../src/saveStory/endpoint';
 
 const TARGET = `http://localhost:6006${SAVE_STORY_ENDPOINT}`;

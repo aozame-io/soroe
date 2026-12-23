@@ -7,7 +7,7 @@ import { afterEach, beforeAll } from 'bun:test';
 import { Meta } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
 import { renderMdxDocs } from '../src/client/preview/mdxDocs';
-import type { CsfModule } from '../src/compose';
+import type { CsfModule } from '../src/story/compose';
 import type { IndexEntry } from '../src/types';
 // (./docsPage sets up happy-dom)
 import { vanilla } from './docsPage';

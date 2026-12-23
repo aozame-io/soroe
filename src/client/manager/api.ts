@@ -7,8 +7,8 @@ import {
   UPDATE_GLOBALS,
   UPDATE_STORY_ARGS,
 } from '../../coreEvents';
+import { resolveStoryId } from '../../csf/storyLinks';
 import { isRecord, stringArray, stringOr } from '../../guards';
-import { resolveStoryId } from '../../storyLinks';
 import type { Args, Globals } from '../../types';
 import type { App } from './app';
 import { remount } from './autoplay';

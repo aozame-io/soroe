@@ -7,7 +7,7 @@
 import { dirname, isAbsolute, join } from 'node:path';
 
 import type { ViteProject } from '.';
-import { packageEntry } from '../frameworks/singleCopy';
+import { packageEntry } from '../bundler/singleCopy';
 import { isRecord, stringOr } from '../guards';
 import { isFile } from '../styles/resolve';
 import { hookContext, type Loaded } from './context';

@@ -22,14 +22,14 @@ import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
-import { cached } from '../compileCache';
+import { cached } from '../bundler/compileCache';
+import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
+import { packageDir, resolveExports, setupSingleCopy } from '../bundler/singleCopy';
 import { recordingReads } from '../docgen/declarations';
 import { svelteDocgen } from '../docgen/svelte';
 import { svelteInfo } from '../docgen/svelteInfo';
-import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
-import { packageDir, resolveExports, setupSingleCopy } from '../frameworks/singleCopy';
 import { isRecord } from '../guards';
-import { hotStory } from '../storyHot';
+import { hotStory } from '../indexer/storyHot';
 import { compileSource, type Style } from '../styles/compile';
 import { inlineAssets, serveStyle } from '../styles/dev';
 import { styleBlockSource } from '../styles/languages';

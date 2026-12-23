@@ -8,7 +8,7 @@
 import { useCallback } from 'react';
 
 import { isRecord } from '../../../guards';
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import {
   type CookieOptions,
   getState,

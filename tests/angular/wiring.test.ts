@@ -6,16 +6,16 @@ import { join, resolve } from 'node:path';
 
 import type { OnResolveCallback, PluginBuilder } from 'bun';
 
+import { setupSingleCopy } from '../../src/bundler/singleCopy';
+import { init } from '../../src/cli/init';
 import { reloadedFor } from '../../src/client/preview/storyUpdates';
 import { storybookCompat } from '../../src/compat/plugin';
-import { decorateStory } from '../../src/compose';
-import { loadConfig } from '../../src/config';
-import { detectRenderer } from '../../src/detectRenderer';
-import { angularPreset, frameworkRenderer } from '../../src/frameworkOptions';
+import { loadConfig } from '../../src/config/config';
+import { detectRenderer } from '../../src/config/detectRenderer';
 import { isBuiltinRenderer, resolveRenderer } from '../../src/frameworks/rendererPaths';
-import { setupSingleCopy } from '../../src/frameworks/singleCopy';
-import { init } from '../../src/init';
+import { angularPreset, frameworkRenderer } from '../../src/options/frameworkOptions';
 import { ownPath } from '../../src/ownPaths';
+import { decorateStory } from '../../src/story/compose';
 import type { StoryContext } from '../../src/types';
 import { setupDom } from '../dom';
 import { angularWorkspace } from './project';

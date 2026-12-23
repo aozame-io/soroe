@@ -1,5 +1,5 @@
 /** `'my story!'` → `MyStory`: the export name of a `<Story>` that has only a `name`. */
-import { sanitize } from '../csf';
+import { sanitize } from '../csf/csf';
 
 export function storyNameToExportName(name: string): string {
   return sanitize(name.replaceAll(/(?<cap>[A-Z])/gu, ' $<cap>').trim())

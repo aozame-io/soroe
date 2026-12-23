@@ -3,7 +3,7 @@
  * or a function `(el) => void | cleanup` for imperative mounting
  * (works for Web Components, Lit `html` via `render`, Svelte/Vue mount APIs...).
  */
-import { simulatePageLoad } from '../simulatePageLoad';
+import { simulatePageLoad } from '../story/simulatePageLoad';
 import type { Args, RenderResult, RendererModule } from '../types';
 
 type MountFn = (el: HTMLElement) => unknown;

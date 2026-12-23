@@ -9,7 +9,7 @@ import {
   OPEN_IN_EDITOR_ENDPOINT,
   openInEditorHandler,
   type EditorLookup,
-} from '../src/openInEditor';
+} from '../src/dev/openInEditor';
 
 const ROOT = join(import.meta.dir, '..');
 const ENDPOINT = `http://localhost:6006${OPEN_IN_EDITOR_ENDPOINT}`;

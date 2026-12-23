@@ -3,12 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import {
-  isOwnFile,
-  packageDir,
-  resolveExports,
-  setupSingleCopy,
-} from '../src/frameworks/singleCopy';
+import { isOwnFile, packageDir, resolveExports, setupSingleCopy } from '../src/bundler/singleCopy';
 
 describe('one copy of each framework', () => {
   test('リンクで入れたとき、soroe の中から読む vue はプロジェクトのものになる', async () => {

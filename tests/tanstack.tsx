@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 import { beforeEach, decorators } from '../src/frameworks/tanstack/preview';
 import { render, unmount } from '../src/frameworks/tanstack/renderer';
-import { restoreAllMocks } from '../src/spy';
+import { restoreAllMocks } from '../src/testing/spy';
 import type { HookContext, StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 

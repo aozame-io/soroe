@@ -9,7 +9,7 @@
 ## 構成の決まり（docs/ARCHITECTURE.md）
 
 - どこに何を置き、何が何を import してよいかは docs/ARCHITECTURE.md。`mise run lint:arch` が import を辿って確かめる（check と pre-push に入っている）。
-- `src/` の直下にはファイルを足さない。話題のフォルダ（`src/visual/` など。表は docs/ARCHITECTURE.md）に置く。
+- `src/` の直下にはファイルを足さない。話題のフォルダ（`src/visual/` など。表は docs/ARCHITECTURE.md）に置く。フォルダには層の並びがあり、下の層は上の層を import しない。
 - ブラウザーで動くコード（`src/client`・`src/renderers`・`src/addons`・`packages/ui`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
 - lint:arch で落ちたら、`scripts/architecture/boundaries.ts` の `known` や `over` に足さずに、置き場所か読み方を直す。`known` は、前からある違反を減らしていくための一覧。
 - ファイルやフォルダを動かすときは `mise run move -- <今の場所> <新しい場所>`。import・`#internal/...`・package.json の exports・設定・ドキュメントのパスまで直す。

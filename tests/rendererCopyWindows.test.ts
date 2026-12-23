@@ -6,7 +6,7 @@
 import { expect, test } from 'bun:test';
 import { posix, win32 } from 'node:path';
 
-import { pointedBack } from '../src/builder';
+import { pointedBack } from '../src/build/builder';
 
 const SOURCE = `import { isRecord } from '../guards';
 import { valueSource } from "./valueSource";

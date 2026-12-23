@@ -4,13 +4,13 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { bundlePreview, writePreviewHtml } from '../src/builder';
+import { bundlePreview, writePreviewHtml } from '../src/build/builder';
+import { buildStatic } from '../src/build/static';
+import { encodeStories, STORIES_ENV } from '../src/bundler/devBunfig';
 import { cli } from '../src/cli';
-import { loadConfig } from '../src/config';
-import { encodeStories, STORIES_ENV } from '../src/devBunfig';
-import { init } from '../src/init';
+import { init } from '../src/cli/init';
+import { loadConfig } from '../src/config/config';
 import { log } from '../src/log';
-import { buildStatic } from '../src/static';
 import { entryIds } from './helpers';
 
 let dir: string;

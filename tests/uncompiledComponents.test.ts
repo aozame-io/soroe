@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../src/static';
+import { buildStatic } from '../src/build/static';
 
 const repo = join(import.meta.dir, '..');
 const made: string[] = [];

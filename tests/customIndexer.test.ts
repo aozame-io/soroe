@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig, type ResolvedConfig } from '../src/config';
-import { applyIndexers, toIndexerHook } from '../src/customIndexer';
-import { buildIndex } from '../src/indexer';
+import { loadConfig, type ResolvedConfig } from '../src/config/config';
+import { applyIndexers, toIndexerHook } from '../src/indexer/customIndexer';
+import { buildIndex } from '../src/indexer/indexer';
 
 const roots: string[] = [];
 

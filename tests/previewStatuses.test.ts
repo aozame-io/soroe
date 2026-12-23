@@ -1,9 +1,9 @@
 /** `experimental_getStatusStore` in the preview: asks the manager for its state, sends changes, takes the manager's. */
 import { expect, test } from 'bun:test';
 
-import { connectBridge, dispatch, hub } from '../src/client/preview/hub';
 import { experimental_getStatusStore } from '../src/previewApi';
-import type { Status } from '../src/statusStore';
+import type { Status } from '../src/status/statusStore';
+import { connectBridge, dispatch, hub } from '../src/story/hub';
 
 const status = (storyId: string, typeId: string, value: Status['value']): Status => ({
   storyId,

@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
 import { argTypesFromDocgen, docgenDescription } from '../src/docgen/argTypes';
 import { manifestDeclaration } from '../src/docgen/cem';
 import { cemApiDescription } from '../src/docgen/cemApi';
@@ -20,7 +20,7 @@ import {
   setCustomElementsManifest,
 } from '../src/docgen/runtimeManifest';
 import { docgenImporter } from '../src/docgen/sidecar';
-import { buildIndex } from '../src/indexer';
+import { buildIndex } from '../src/indexer/indexer';
 import { buildManifests } from '../src/manifest/files';
 import { pick } from './helpers';
 

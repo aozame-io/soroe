@@ -2,7 +2,7 @@
  * Browser side of module mocking: builds the automocked exports and resets them before each story.
  * Imported by the generated wrapper modules (see `modules.ts`) and by the preview controller.
  */
-import { fn, type Mock } from '../fn';
+import { fn, type Mock } from '../testing/fn';
 
 const REGISTRY = Symbol.for('soroe.moduleMocks');
 

@@ -3,7 +3,7 @@
  * and `manifests/docs.json` point with `$ref` to the details under `services/` (each component's
  * docgen, its stories' snippets, the source of its MDX pages).
  */
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import type { StoryIndex } from '../types';
 import { collectManifest, type Collected, type DocPage } from './build';
 import { addAddonManifests } from './hook';

@@ -7,7 +7,7 @@ import {
   render as vanillaRender,
   unmount as vanillaUnmount,
 } from '../src/renderers/vanilla';
-import { find, type } from '../src/testing';
+import { find, type } from '../src/testing/testing';
 import type { RendererModule, StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 

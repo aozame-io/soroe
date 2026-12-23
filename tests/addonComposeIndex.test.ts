@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { experimental_serverChannel, save } from '../packages/addon-compose/src/preset';
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
 import type { ServerChannel } from '../src/coreServer';
-import { buildIndex } from '../src/indexer';
+import { buildIndex } from '../src/indexer/indexer';
 import { flush } from './dom';
 
 const roots: string[] = [];

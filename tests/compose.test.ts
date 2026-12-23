@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { inferControls } from '../src/argTypes';
-import { decorateStory, prepareStory } from '../src/compose';
-import { fn } from '../src/fn';
+import { inferControls } from '../src/csf/argTypes';
+import { decorateStory, prepareStory } from '../src/story/compose';
+import { fn } from '../src/testing/fn';
 import type { Decorator } from '../src/types';
 import { context, pick } from './helpers';
 

@@ -1,10 +1,10 @@
+import type { PreviewApi } from '../../previewApi';
 /**
  * Measure addon (preview): while the `measureEnabled` global is on, hovering an element in the
  * canvas draws its margin, border, padding and content boxes with their sizes, and rulers stand along
  * the canvas (./rulers.ts).
  */
-import { definePreviewAddon } from '../../addon';
-import type { PreviewApi } from '../../previewApi';
+import { definePreviewAddon } from '../../story/addon';
 import { type BoxSides, createHoverOverlay, formatSides, px } from './overlay';
 import type { Rulers } from './rulers';
 import { THICKNESS } from './rulerSize';

@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import type { API } from '../src/client/manager/storybookApi';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as Manager from '../src/manager';
-import type { Status } from '../src/statusStore';
+import type { Status } from '../src/status/statusStore';
 import { deliver, flush, setupDom } from './dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from './managerBoot';
 
