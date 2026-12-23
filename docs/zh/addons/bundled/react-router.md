@@ -9,6 +9,9 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({ addons: ['@soroe/soroe/addons/react-router'] });
 ```
 
+对于使用 React Router 框架模式的应用，路由模块也可以在故事中使用：参见
+[React Router](../../get-started/frameworks/react-router.md)。
+
 与原插件一样，`withRouter` 需要显式启用。请将它添加到需要路由器的故事、组件或整个项目，并在 `parameters.reactRouter` 中描述路由器：
 
 ```tsx file=src/UserPage.tsx
@@ -90,4 +93,4 @@ export const Default: StoryObj<typeof meta> = {};
 - `withRouter` 是普通的装饰器，因此在没有 Storybook 包的项目中也能使用。
 - 导航之后，面板中显示的是真实的 URL（`/users/42?tab=about`）。原插件会把 `?` 和 `#` 各重复一次。
 
-<!-- translated from: 14878ac41506 -->
+<!-- translated from: 9ddc0d180a0b -->

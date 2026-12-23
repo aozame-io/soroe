@@ -6,7 +6,6 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 // oxlint-disable-next-line import/no-namespace -- testStories はストーリーファイルの export をまとめて受け取る
 import * as AlertStories from '../examples/vanilla/src/Alert.stories';
 import { testAllStories, testStories } from '../src/bunTest';
-import { loadConfig } from '../src/config';
 import { fn, isMock } from '../src/fn';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
 import * as vanilla from '../src/renderers/vanilla';
@@ -23,7 +22,6 @@ import {
 } from '../src/storyTest';
 import { assert } from '../src/testing';
 import type { PlayFunction } from '../src/types';
-import { storyTestFooter, soroeTest } from '../src/vitest';
 
 // Rendering stories needs a DOM. happy-dom replaces globals such as fetch and Response,
 // so it is registered only while this file runs.
@@ -252,49 +250,4 @@ test('projectPreview: addons first, the same object for the same modules', () =>
   });
   expect(projectPreview([addon, named], user)).toBe(preview);
   expect(projectPreview([], undefined)).toMatchObject({ initialGlobals: {} });
-});
-
-describe('vitest plugin', () => {
-  test('points test.include at the stories globs and appends the footer to stories files', async () => {
-    const root = join(examples, 'react');
-    const plugin = soroeTest({
-      cwd: root,
-      tags: { skip: ['wip'] },
-      initialGlobals: { theme: 'dark' },
-    });
-    expect(plugin.transform('x', join(root, 'src/components/Button.stories.tsx'))).toBeUndefined();
-    const { test: settings, optimizeDeps } = await plugin.config({ root: examples });
-    // What Vite can't discover in browser mode, because a package imports it
-    expect(optimizeDeps.include).toContain('react-dom/client');
-    expect(optimizeDeps.include).toContain('@soroe/addon-a11y > axe-core');
-    expect(settings.include).toEqual(['react/src/**/*.stories.{ts,tsx}']);
-    const out = plugin.transform(
-      'const a = 1;',
-      `${join(root, 'src/components/Button.stories.tsx')}?v=1`,
-    );
-    expect(out?.code).toStartWith('const a = 1;\n');
-    expect(out?.code).toContain(`import * as __wcSelf from "./Button.stories.tsx?soroe-exports";`);
-    expect(out?.code).toContain('"title":"components/Button"');
-    expect(out?.code).toContain('"skip":["wip"]');
-    expect(out?.code).toContain('"initialGlobals":{"theme":"dark"}');
-    // Addon previews (a11y checks, locale decorators) are part of the preview
-    expect(out?.code).toContain('import * as __wcAddon0 from ');
-    // The copy the footer imports registers nothing, or browser mode would test every story twice
-    expect(
-      plugin.transform('x', join(root, 'src/components/Button.stories.tsx?soroe-exports')),
-    ).toBeUndefined();
-    expect(plugin.transform('x', join(root, 'src/components/Button.tsx'))).toBeUndefined();
-    expect(plugin.transform('x', join(root, 'node_modules/x/a.stories.tsx'))).toBeUndefined();
-    expect(plugin.transform('x', join(examples, 'vanilla/src/Alert.stories.ts'))).toBeUndefined();
-  });
-
-  test('uses the current directory when vite has no root, and works without a preview file', async () => {
-    const plugin = soroeTest();
-    const { test: settings } = await plugin.config(undefined);
-    expect(settings.include.length).toBeGreaterThan(0);
-    const config = await loadConfig(join(examples, 'lit'));
-    const footer = storyTestFooter(join(config.root, 'src/TagInput.stories.ts'), config);
-    expect(footer).toContain('const __wcUser = undefined;');
-    expect(footer).toContain('"title":"TagInput"');
-  });
 });

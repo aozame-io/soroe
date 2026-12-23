@@ -4,10 +4,16 @@
  */
 import { dirname, join, resolve } from 'node:path';
 
+import { isRecord, stringArray } from '../guards';
 import { missingCompiler, projectCompiler } from './compilers';
 import type { CompiledCss, StyleSource } from './languages';
+import { styleSettings, withAdditionalData } from './settings';
 
-type Renderer = { render: () => string; deps: () => string[] };
+type Renderer = {
+  render: () => string;
+  deps: () => string[];
+  define: (name: string, value: unknown) => void;
+};
 type Stylus = (source: string, options: Record<string, unknown>) => Renderer;
 
 const asStylus = (v: unknown): Stylus | undefined =>
@@ -27,7 +33,14 @@ export async function compileStylus(
   const stylus = await projectCompiler(['stylus'], root, asStylus);
   if (stylus === undefined) throw missingCompiler(file, 'Stylus', 'stylus');
   const dir = dirname(file);
-  const renderer = stylus(source, { filename: file, paths: [dir, ...packageFolders(dir)] });
+  const { additionalData, define, paths, ...options } = styleSettings(root).stylus ?? {};
+  const renderer = stylus(await withAdditionalData(source, file, additionalData), {
+    ...options,
+    filename: file,
+    paths: [dir, ...(stringArray(paths) ?? []), ...packageFolders(dir)],
+  });
+  for (const [name, value] of Object.entries(isRecord(define) ? define : {}))
+    renderer.define(name, value);
   const css = renderer.render();
   return { css, files: renderer.deps().map((path) => resolve(path)) };
 }

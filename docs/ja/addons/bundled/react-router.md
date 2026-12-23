@@ -10,6 +10,9 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({ addons: ['@soroe/soroe/addons/react-router'] });
 ```
 
+React Router のフレームワークモードのアプリでは、ルートモジュールもストーリーで使えます。
+[React Router](../../get-started/frameworks/react-router.md) を参照してください。
+
 元のアドオンと同じく、`withRouter` は自分で付けます。ルーターが必要なストーリー・コンポーネント・プロジェクト全体の
 どれかに追加し、`parameters.reactRouter` でルーターを設定します。
 
@@ -94,4 +97,4 @@ export const Default: StoryObj<typeof meta> = {};
 - `withRouter` は普通のデコレーターなので、Storybook のパッケージが無いプロジェクトでも動きます。
 - 画面を移ったあと、パネルには実際の URL（`/users/42?tab=about`）が出ます。元のアドオンでは `?` と `#` が 2 つずつ付きます。
 
-<!-- translated from: 14878ac41506 -->
+<!-- translated from: 9ddc0d180a0b -->

@@ -8,6 +8,8 @@ Vue 3 の単一ファイルコンポーネントは Bun のバンドラープラ
 plugins = ["@soroe/soroe/plugins/vue"]
 ```
 
+`vite.config.*` に `@vitejs/plugin-vue` があるプロジェクトでは、この設定は不要です（[Vite を使うプロジェクト](../../configure/vite.md)）。
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -110,4 +112,4 @@ export const WithTemplate: Story = {
 
 デコレーターは上の例のように、`<story />` のプレースホルダーを持つコンポーネントを返せます。
 
-<!-- translated from: d27c7a5c439d -->
+<!-- translated from: 1a9a5610645b -->

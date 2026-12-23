@@ -33,9 +33,10 @@ import { hotStory } from '../storyHot';
 import { compileSource, type Style } from '../styles/compile';
 import { inlineAssets, serveStyle } from '../styles/dev';
 import { styleBlockSource } from '../styles/languages';
-import { findPostcssConfig } from '../styles/postcssConfig';
+import { hasStyleSteps } from '../styles/postcssConfig';
 import { compileSvelteStories, isStoriesFile } from '../svelteCsf/compile';
 import { directImports } from './barrelImports';
+import { componentSteps } from './componentSteps';
 
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 
@@ -114,7 +115,7 @@ async function preprocessStyle(source: string, path: string, root: string): Prom
   let style: Style = { css: '', files: [], dirs: [] };
   if (!/<style[\s>]/u.test(source)) return { code: source, style };
   const plain = !/<style\s[^>]*\blang\b/u.test(source) && !source.includes('url(');
-  if (plain && findPostcssConfig(root) === undefined) return { code: source, style };
+  if (plain && !hasStyleSteps(root)) return { code: source, style };
   const { preprocess } = await import('svelte/compiler');
   const { code } = await preprocess(
     source,
@@ -184,13 +185,18 @@ export function setupSvelte(build: PluginBuilder): void {
   };
 
   build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {
-    const load = async (): Promise<Styled> =>
-      preprocessStyle(await Bun.file(path).text(), path, root);
+    const vite = componentSteps(root, path);
+    const finish = async (js: string): Promise<string> =>
+      hotStory((await vite.module?.(js, path)) ?? js, path);
+    const load = async (): Promise<Styled> => {
+      const written = await Bun.file(path).text();
+      return preprocessStyle((await vite.source?.(written, path)) ?? written, path, root);
+    };
     const first = await load();
     const { files, dirs } = first.style;
     if (!dev || files.length + dirs.length === 0) {
       const { js } = await compileFile(path, first.code);
-      return { contents: hotStory(js, path), loader: 'js' };
+      return { contents: await finish(js), loader: 'js' };
     }
     // Made from other files too (a Sass partial): the CSS is a module of its own, which is written
     // again when one of them changes
@@ -200,7 +206,7 @@ export function setupSvelte(build: PluginBuilder): void {
       const { css } = await compileFile(path, withEveryElement(latest.code), true);
       return { ...latest.style, css };
     });
-    return { contents: `${hotStory(js, path)}\n${style}`, loader: 'js' };
+    return { contents: `${await finish(js)}\n${style}`, loader: 'js' };
   });
   build.onLoad({ filter: /\.svelte\.[jt]s$/u }, async ({ path }) => {
     const source = await Bun.file(path).text();

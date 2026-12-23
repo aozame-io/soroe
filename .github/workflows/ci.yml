@@ -162,6 +162,8 @@ jobs:
       - run: mise run test:apps
       # 本物の Nuxt 4 / 3 を入れたプロジェクト（nuxt.config・レイヤー・モジュール・自動インポート）
       - run: mise run test:nuxt
+      # 本物の Vite 8 / 6 / 5 と Vitest を入れたプロジェクト（vite.config の別名・プラグイン・env・CSS）
+      - run: mise run test:vite
       # docs/ のコードサンプル（型チェック・ビルド・描画・play・単体テスト）
       - run: mise run test:docs
       # 基準画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の揺れが入らない）。
