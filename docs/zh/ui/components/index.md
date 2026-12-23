@@ -15,6 +15,7 @@
 - `FileField`、`DropZone`：[文本和数字](./text-fields.md#files)
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`：[日期和时间](./dates.md)
 - `FormField`、`Fieldset`、标签、提示和错误：[表单](../forms.md)
+- `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`：[聊天](./chat.md)
 
 ## 选择 {#choose-something}
 
@@ -53,4 +54,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: ed0380304a07 -->
+<!-- translated from: 4d0ca02fb49b -->

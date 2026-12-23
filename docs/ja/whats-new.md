@@ -76,7 +76,7 @@ npm view @soroe/soroe dist-tags
 - Soroe UI に大きめの部品が 3 つ増えました。列から列へカードを動かす [`Board`](./ui/components/data.md#cards-in-columns)、
   表計算のように編集できる表の [`DataGrid`](./ui/components/data.md#a-table-to-edit)、
   予定を月・週・日で見せる [`Schedule`](./ui/components/dates.md#a-schedule) です
-- `Schedule` の予定を[動かせる](./ui/components/dates.md#moving-an-event)ようになりました。マウスでつかむか、Shift と矢印キーで動かします
+- `Schedule` の予定を[動かせる](./ui/components/dates.md#moving-an-event)ようになりました。マウスでつかむか、指を少し置いてからつかむか、Shift と矢印キーで動かします。`onResize` を渡すと、予定の下の端をつかむか、Alt と Shift と矢印キーで[長さを変えられます](./ui/components/dates.md#changing-how-long-an-event-is)
 - Soroe UI の props が増えました。[`TextField` の中のアイコンや単位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、
   [`Card` の各部](./ui/components/layout.md#the-parts-of-a-card)、`Notice` のタイトルと閉じるボタン、`Avatar` の大きさ、
   `Breadcrumbs` の `max`、`Progress` の `text`、`Skeleton` の `shape`、`Tabs` の項目の `disabled` です
@@ -371,4 +371,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 86b79310035f -->
+<!-- translated from: 684d1d3903cd -->

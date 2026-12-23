@@ -1,0 +1,159 @@
+/* One frame around the files, the text and the buttons */
+.chat-input {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  padding: var(--soroe-space-s);
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+/* The focus line of the text, around all of it */
+.ring {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.field:focus + .ring {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -1px;
+}
+
+/* A file is over it */
+.chat-input.is-over {
+  background: var(--soroe-accent-soft);
+  border-color: var(--soroe-accent-text);
+  border-style: dashed;
+}
+
+.chat-input.is-off {
+  opacity: 0.5;
+}
+
+.attached {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-2xs);
+}
+
+/* Not below 16px: an iPhone zooms into a field with smaller text */
+.field {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--soroe-control-m);
+  max-height: 12lh;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  font: inherit;
+  /* stylelint-disable-next-line soroe/token-values -- iPhone は 16px より小さい文字の欄にズームするので、トークンの大きさより下げない */
+  font-size: max(1em, 16px);
+  line-height: 1.5;
+  color: inherit;
+  resize: none;
+  outline: none;
+  background: none;
+  border: 0;
+}
+
+.field::placeholder {
+  color: var(--soroe-text-muted);
+  opacity: 1;
+}
+
+/* The buttons stay beside the last line while the text grows */
+.row {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  align-items: flex-end;
+}
+
+.row > :where(button) {
+  flex: none;
+  margin-block-end: calc((var(--soroe-control-m) - var(--soroe-control-s)) / 2);
+}
+
+.send {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--soroe-control-m);
+  height: var(--soroe-control-m);
+  padding: 0;
+  margin: 0;
+  color: var(--soroe-on-accent);
+  cursor: pointer;
+  background: var(--soroe-accent);
+  border: 0;
+  border-radius: var(--soroe-radius-full);
+}
+
+.send:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.send[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.send.is-stop {
+  color: var(--soroe-bg);
+  background: var(--soroe-text);
+}
+
+.file {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--soroe-control-l);
+  padding: var(--soroe-space-2xs) var(--soroe-space-s);
+  color: var(--soroe-text);
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.file-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  color: var(--soroe-text-muted);
+  object-fit: cover;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-s);
+}
+
+.file-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--soroe-text-s);
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.file-name:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 1px;
+}
+
+.file-detail {
+  color: var(--soroe-text-muted);
+}

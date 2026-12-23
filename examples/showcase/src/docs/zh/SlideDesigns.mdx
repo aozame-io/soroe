@@ -1,0 +1,289 @@
+import { Canvas } from '@soroe/soroe/blocks';
+
+import * as SalesChartStories from '../../components/SalesChart.stories';
+
+# 幻灯片的设计
+
+幻灯片插件的十三个主题和十二种版式，每张幻灯片展示一个。按 <kbd>←</kbd> <kbd>→</kbd> 翻页。
+
+<aside data-slide-notes>
+
+每张幻灯片都在 MDX 文件里写明了主题或版式的名称：可以打开 src/docs/Designs.slides.mdx 对照着看。
+
+</aside>
+
+---
+
+<span data-slide-theme="ink" />
+
+## 主题: ink
+
+米色纸张、衬线字体、留白宽
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="chalk" />
+
+## 主题: chalk
+
+黑板：圆体字居中
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="blueprint" />
+
+## 主题: blueprint
+
+等宽大写字母，带细边框
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="sunrise" />
+
+## 主题: sunrise
+
+暖色渐变、粗白字
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="poster" />
+
+## 主题: poster
+
+白底黑字，标题很大
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="terminal" />
+
+## 主题: terminal
+
+黑底绿字，偏小而紧凑
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="forest" />
+
+## 主题: forest
+
+深绿底、衬线标题，侧边有色条
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="candy" />
+
+## 主题: candy
+
+浅粉底、圆体字，正文偏大
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="midnight" />
+
+## 主题: midnight
+
+渐深的藏青、细而亮的标题
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="kraft" />
+
+## 主题: kraft
+
+牛皮纸色、棕色衬线字，文字在底部
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="signal" />
+
+## 主题: signal
+
+黄底黑色大写字母，带边框
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="slate" />
+
+## 主题: slate
+
+灰蓝底、沉稳偏小的文字
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-theme="contrast" />
+
+## 主题: contrast
+
+黑底白字和黄字，正文偏大
+
+- 主题决定颜色、字体、大小和留白
+- **强调色**用在重要的地方
+
+---
+
+<span data-slide-layout="cover" />
+
+# 咖啡店 2027
+
+设计系统回顾 · `cover`
+
+---
+
+<span data-slide-layout="section" />
+
+## 第二部分
+
+按钮有哪些变化 · `section`
+
+---
+
+<span data-slide-layout="statement" />
+
+### 原则一 · `statement`
+
+每个页面只有一个主要操作。
+
+---
+
+<span data-slide-layout="number" />
+
+## 两个应用共用的组件 · `number`
+
+87%
+
+一年前是 61%
+
+---
+
+<span data-slide-layout="quote" />
+
+> 我不再问该用哪个按钮了，目录里都有答案。
+
+订单团队的一位设计师 · `quote`
+
+---
+
+<span data-slide-layout="image" />
+
+<p>
+  <svg
+    viewBox="0 0 1280 720"
+    preserveAspectRatio="xMidYMid slice"
+    role="img"
+    aria-label="黄昏的山丘"
+  >
+    <rect width="1280" height="720" fill="#27456b" />
+    <circle cx="960" cy="230" r="90" fill="#f3c969" />
+    <path d="M0 520 Q320 340 640 500 T1280 430 V720 H0Z" fill="#1c6b58" />
+    <path d="M0 600 Q400 470 800 610 T1280 560 V720 H0Z" fill="#134a3d" />
+  </svg>
+</p>
+
+## 黄昏的山丘 · `image`
+
+---
+
+<span data-slide-layout="compare" />
+
+## 之前与之后 · `compare`
+
+<div data-slide-columns>
+<div>
+
+### 之前
+
+四种按钮样式，凭习惯选择。
+
+</div>
+<div>
+
+### 之后
+
+一个主要、一个次要，按规则选择。
+
+</div>
+</div>
+
+---
+
+<span data-slide-layout="code" />
+
+## 一个故事只有几行 · `code`
+
+```tsx
+export const Primary: Story = {
+  args: { children: 'Order now', variant: 'primary' },
+};
+```
+
+---
+
+<span data-slide-layout="figure" />
+
+## 实时的销售图表 · `figure`
+
+<Canvas of={SalesChartStories.Bars} sourceState="none" />
+
+---
+
+<span data-slide-layout="summary" />
+
+## 要点 · `summary`
+
+- 故事就是标准
+- 拿不准就打开目录
+- 一个文件既是演讲也是讲义
+
+---
+
+<span data-slide-layout="agenda" />
+
+## 今天的内容 · `agenda`
+
+1. 过去的情况
+2. 我们的改动
+3. 下个季度的计划
+
+---
+
+<span data-slide-layout="center" />
+
+## 谢谢
+
+欢迎提问。 · `center`

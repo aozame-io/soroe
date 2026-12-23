@@ -64,6 +64,11 @@
 加上 `asideResizable` 后，可以拖动边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End。
 `onAsideWidthChange` 会告知宽度，可以保存下来供下次访问使用。
 
+## components-applayout--folded
+
+用 `navCollapsible="rail"` 时，菜单按钮不会隐藏页面列表，而是把它收成一列只有图标的窄栏。标题仍是图标的名称和提示，所以请给每一项加上 `icon`。
+加上 `navResizable` 后，可以像 `aside` 一样拖动页面列表的边缘，在 180px 到 480px 之间改变宽度。
+
 ## components-applayout--narrow
 
 手机的宽度。页面列表收在按钮里。
@@ -148,6 +153,31 @@
 ## components-calendar--some-days-off
 
 到年底为止，周末除外。
+
+## components-chat
+
+与助手或其他人的对话：消息列表，以及下方的输入框。
+
+- `Chat` 是外框，需要一个高度。`ChatMessages` 可以滚动，回复到达期间会停在末尾。读的人向上滚动后就不再移动，可用按钮回到末尾
+- 带 `streaming` 的 `ChatMessage` 还在陆续到达。屏幕阅读器会在整条消息到齐时读一次
+- 在 `ChatInput` 中，按 Enter 发送，Shift+Enter 换行。确认中文或日文输入的 Enter 不会发送。在手机上 Enter 是换行，用按钮发送
+- 组件不会向任何地方发送内容：`onSend` 把文字交给应用。Markdown 也由应用来绘制
+
+## components-chat--suggestions
+
+开始时还没有消息：用按钮告诉用户可以问什么。
+
+## components-chat--files
+
+传入 `onFiles` 后会显示文件按钮，也可以粘贴和拖放文件。文件由应用保存，并通过 `attachments` 显示。
+
+## components-chat--people
+
+多人对话时，用 `named` 显示是谁写的，还可以加上 `Avatar` 和时间。
+
+## components-chat--states
+
+不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
 
 ## components-choice
 
@@ -422,6 +452,10 @@
 - `label` 要能与页面中的其他 `nav` 区分。不需要写"导航"，因为它会作为角色读出来
 - `SkipLink` 放在 `body` 的最前面，在 `to` 中写正文的 `id`。它是按 Tab 键时最先出现的
 
+## components-navigation--icon-only
+
+加上 `compact` 后只显示图标，用于较窄的位置。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。
+
 ## components-navigation--folded
 
 层级多于 `max` 时，中间的层级会折叠成一个按钮。点击按钮会列出被折叠的层级，所以每一级都能到达。
@@ -512,7 +546,8 @@
 - 时间按墙上时钟显示的样子写成 `2026-12-22T09:30`，全天的日程写成 `2026-12-22`。由应用把时间换成要显示的时区
 - 时间相同的日程并排显示
 - `onOpen` 在按下日程时调用，`onCreate` 在按下某一天的按钮或空闲的时间时调用
-- 传入 `onMove` 后，可以用鼠标把日程拖到另一天或另一个时刻，也可以用 Shift 和方向键移动。由应用把新时间放进日程
+- 传入 `onMove` 后，可以把日程拖到另一天或另一个时刻，也可以用 Shift 和方向键移动。用手指时先在日程上停留片刻。由应用把新时间放进日程
+- 传入 `onResize` 后，可以拖动日程的下边缘来改变结束时间，也可以用 Alt、Shift 和方向键改变
 
 ## components-schedule--day
 
@@ -831,3 +866,19 @@
 ## charts-sparkline--in-stats
 
 放在 `Stat` 的数值下方的示例，每个都在 `Card` 里。
+
+## markdown-markdown
+
+以 Soroe UI 的外观显示用 Markdown 写的文本：CommonMark，加上 GitHub 的表格、任务列表、删除线和不加标记的链接。
+
+- 任何人写的文本都安全。文本中的 HTML 按原样显示，绝不运行；链接和图片只通向网络、邮件地址、电话号码或网站自身
+- 服务器写出的 HTML 本身就是完整的。在 React 中它是服务器组件
+- 它来自 `@soroe/markdown`，是 `@soroe/ui` 旁边的独立的包
+
+## markdown-markdown--table-and-tasks
+
+表格指定每一列的对齐方式，比所在位置更宽时就地滚动。任务的复选框显示是否完成；它不能点击。
+
+## markdown-markdown--from-anybody
+
+访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。

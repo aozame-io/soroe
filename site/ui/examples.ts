@@ -9,6 +9,7 @@ import { basename, extname, join } from 'node:path';
 
 import { buildCharts } from '../../packages/charts/build';
 import { buildIcons } from '../../packages/icons/build';
+import { buildMarkdown } from '../../packages/markdown/build';
 import { buildUi } from '../../packages/ui/build';
 import { parseBlocks } from '../../scripts/docsSnippets';
 import { exampleKey, EXAMPLES_DIR } from './markdown';
@@ -51,7 +52,8 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
   const ui = join(temp, 'ui');
   const icons = join(temp, 'icons');
   const charts = join(temp, 'charts');
-  await Promise.all([buildUi(ui), buildIcons(icons), buildCharts(charts)]);
+  const markdown = join(temp, 'markdown');
+  await Promise.all([buildUi(ui), buildIcons(icons), buildCharts(charts), buildMarkdown(markdown)]);
 
   const shown = new Map<string, string>();
   for await (const page of new Bun.Glob('ui/**/*.md').scan({ cwd: docs })) {
@@ -117,12 +119,15 @@ if (Example !== undefined && container !== null) {
           build.onResolve({ filter: /^@soroe\/charts\/\w+$/u }, ({ path }) => ({
             path: join(charts, `${basename(path)}.server.js`),
           }));
+          build.onResolve({ filter: /^@soroe\/markdown\/\w+$/u }, ({ path }) => ({
+            path: join(markdown, `${basename(path)}.server.js`),
+          }));
         },
       },
     ],
   });
   const styles = await Promise.all(
-    [ui, charts].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
+    [ui, charts, markdown].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
   );
   await Bun.write(join(outdir, 'styles.css'), styles.join('\n'));
   await Bun.write(join(outdir, 'index.html'), PAGE);

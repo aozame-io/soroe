@@ -1,7 +1,9 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
+import { jaChat } from './wordsChat';
 
 export const ja: Words = {
+  ...jaChat,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
