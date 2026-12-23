@@ -5,6 +5,10 @@ custom element's tag name: args become properties of the element, and callback a
 `onSomething` listen to the `something` event. Only the args that changed are written, so state the
 element keeps for itself survives a control change.
 
+As in Storybook, a template is drawn inside `<div id="root-inner">`. `render` may also return a string
+of HTML or a DOM node; those go straight into the story's root, with no element around them. So does
+the element of a story without `render`.
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

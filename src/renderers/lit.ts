@@ -1,6 +1,6 @@
 /**
- * Lit renderer. A story returns a `html` template (or anything Lit can render:
- * a string, a Node, an array...). Without a render function the meta's `component`
+ * Lit renderer. A story returns a `html` template, a string of HTML or a Node, as in
+ * Storybook (or anything else Lit can render: an array...). Without a render function the meta's `component`
  * is a custom element tag name and the args go onto it as properties: `onFoo`
  * functions listen to the `foo` event, booleans toggle attributes. Storybook 11's keys set the
  * rest of the element: `--color`, `header-slot`, `base-part`, `loading-state`, `change-event`.
@@ -25,11 +25,20 @@ import {
 } from './litMarkup';
 
 /**
- * Lit keeps its bookkeeping on the container, so each mount gets its own
- * `display: contents` box that is thrown away on unmount; whatever else touches
- * the canvas cannot leave Lit with stale markers.
+ * Where Lit draws, as Storybook: a template goes into `<div id="root-inner">`, and the element of
+ * the default render goes straight into the canvas. Lit keeps its bookkeeping on `holder`: the
+ * box, or a fragment whose nodes (Lit's marker first) were moved into the canvas. When something
+ * else has emptied the canvas, the next render starts over, so Lit never meets stale markers.
  */
-const roots = new WeakMap<HTMLElement, { box: HTMLElement; part: RootPart }>();
+type Root = {
+  bare: boolean;
+  holder: HTMLElement | DocumentFragment;
+  anchor: ChildNode;
+  part: RootPart;
+};
+const roots = new WeakMap<HTMLElement, Root>();
+/** What `defaultRender` returned: drawn without the box. */
+const bareResults = new WeakSet<object>();
 
 // `on*` args are whatever the story author put there: functions are taken at their word.
 const isListener = (v: unknown): v is EventListener => typeof v === 'function';
@@ -135,34 +144,59 @@ class SpreadArgs extends Directive {
 /** `<my-el ${spreadArgs(args)}>`: binds every arg to the element. */
 export const spreadArgs = directive(SpreadArgs);
 
-export const render: RendererModule['render'] = async (storyFn, el) => {
-  const result: unknown = storyFn();
-  let root = roots.get(el);
-  if (root === undefined || !el.contains(root.box)) {
-    const box = document.createElement('div');
-    box.style.display = 'contents';
-    el.replaceChildren(box);
-    root = { box, part: litRender(nothing, box) };
-    roots.set(el, root);
-  }
-  litRender(result, root.box);
-  // Lit elements render in a microtask after their properties change; wait for them.
+/** Lit elements render in a microtask after their properties change; wait for them. */
+async function settled(el: HTMLElement): Promise<void> {
   await Promise.all(
     [...el.querySelectorAll('*')].map(async (child) => {
       const done: unknown = Reflect.get(child, 'updateComplete');
       if (done instanceof Promise) await done;
     }),
   );
+}
+
+/**
+ * Storybook's cases: a string is the canvas's HTML, a node is its only child, and a template
+ * goes into the box. Anything else Lit can render (an array, `nothing`) goes into the box too.
+ */
+export const render: RendererModule['render'] = async (storyFn, el) => {
+  const result: unknown = storyFn();
+  if (typeof result === 'string' || result instanceof Node) {
+    unmount(el);
+    if (typeof result === 'string') el.innerHTML = result;
+    else if (el.firstChild !== result || el.childNodes.length !== 1) el.replaceChildren(result);
+    await settled(el);
+    return;
+  }
+  const bare = typeof result === 'object' && result !== null && bareResults.has(result);
+  let root = roots.get(el);
+  if (root?.bare !== bare || root.anchor.parentNode !== el) {
+    unmount(el);
+    root = open(el, bare);
+  }
+  litRender(result, root.holder);
+  await settled(el);
 };
 
-export const unmount: RendererModule['unmount'] = (el) => {
+function open(el: HTMLElement, bare: boolean): Root {
+  const holder = bare ? document.createDocumentFragment() : document.createElement('div');
+  if (holder instanceof HTMLElement) holder.id = 'root-inner';
+  const part = litRender(nothing, holder);
+  // a fragment hands its nodes over: Lit's marker becomes the canvas's first child
+  const anchor = holder instanceof HTMLElement ? holder : (holder.firstChild ?? new Comment());
+  el.replaceChildren(holder);
+  const root = { bare, holder, anchor, part };
+  roots.set(el, root);
+  return root;
+}
+
+export function unmount(el: HTMLElement): void {
   const root = roots.get(el);
   roots.delete(el);
   if (root === undefined) return;
   root.part.setConnected(false);
-  litRender(nothing, root.box);
-  root.box.remove();
-};
+  litRender(nothing, root.holder);
+  if (root.anchor.parentNode === el) root.anchor.remove();
+}
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (typeof component !== 'string' || !/^[a-z][\w.-]*-[\w.-]*$/u.test(component))
@@ -179,7 +213,9 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
     rules.length === 0
       ? nothing
       : staticHtml`<style>${`@scope {\n  ${rules.join('\n  ')}\n}`}</style>`;
-  return staticHtml`${style}<${tag} ${spreadArgs(args)}></${tag}>`;
+  const result = staticHtml`${style}<${tag} ${spreadArgs(args)}></${tag}>`;
+  bareResults.add(result);
+  return result;
 }
 
 /** The attribute a property of the element is set by, from its class (Lit's or a plain one). */
