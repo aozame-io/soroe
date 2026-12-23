@@ -24,7 +24,7 @@ import {
   namedFramework,
   strictMode,
 } from '../options/frameworkOptions';
-import { toCompareRef, toRefConfigs, toRefs, type Ref } from '../options/refs';
+import { toCompareRefs, toRefConfigs, toRefs, type Ref } from '../options/refs';
 import { mcpEndpoint } from '../request/mcpHttp';
 import { toVisualSettings, type VisualSettings } from '../visual/visualSettings';
 import { findViteConfig, type ViteProject } from '../vite';
@@ -111,7 +111,8 @@ export type ResolvedConfig = {
   indexers: IndexerHook[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
-  compare: Ref | undefined; // the title is empty when the config has none
+  /** The catalogs to compare with, the one shown first first. A title is empty when the config has none. */
+  compare: Ref[];
   /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
   mcpEndpoint: string;
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
@@ -261,7 +262,7 @@ export async function loadConfig(
     ],
     // As in Storybook, a catalog built for tests composes nothing
     refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
-    compare: test === true ? undefined : toCompareRef(user.compare),
+    compare: test === true ? [] : toCompareRefs(user.compare),
     mcpEndpoint: mcpEndpoint(user.addons ?? []),
     coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),

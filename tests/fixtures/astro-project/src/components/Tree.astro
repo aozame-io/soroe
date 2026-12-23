@@ -1,0 +1,5 @@
+---
+type Node = { name: string; children?: Node[] };
+const { node } = Astro.props as { node: Node };
+---
+<li class="node">{node.name}{node.children && <ul>{node.children.map((child) => <Astro.self node={child} />)}</ul>}</li>

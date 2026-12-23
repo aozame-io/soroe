@@ -1,0 +1,20 @@
+---
+import '~/styles/global.css';
+import { Image } from 'astro:assets';
+const site = import.meta.env.PUBLIC_SITE_NAME;
+const secret = import.meta.env.SECRET_TOKEN;
+const mode = import.meta.env.MODE;
+const data = await Promise.resolve({ n: 3 });
+const path = Astro.url.pathname;
+declare const __BUILD__: string;
+const build = typeof __BUILD__ === 'undefined' ? 'no-define' : __BUILD__;
+---
+<header class="hero p-4 text-[22px]">
+  <Image src="/logo.svg" alt="logo" width={40} height={40} />
+  <h1 class="site from-global">{site}</h1>
+  <p class="secret">{secret === undefined ? 'no-secret' : 'has-secret'}</p>
+  <p class="mode">{mode}</p>
+  <p class="n">{data.n}</p>
+  <p class="path">{path}</p>
+  <p class="build">{build}</p>
+</header>

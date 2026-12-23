@@ -357,6 +357,11 @@ description = "本物の SvelteKit（版は scripts/appProject.ts に固定）�
 depends = ["setup"]
 run = "bun scripts/appProject.ts sveltekit"
 
+[tasks."test:astro"]
+description = "本物の Astro（版は scripts/appProject.ts に固定）を一時フォルダーに入れ、実プロジェクトらしい設定（1 つの .astro に React・Vue・Svelte の島、名前つきスロット、scss と define:vars、astro.config の vite にある Tailwind のプラグインと define、グローバル CSS、tsconfig の別名、astro:assets・astro:transitions・astro:components、Astro.self）がストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+depends = ["setup"]
+run = "bun scripts/appProject.ts astro"
+
 [tasks."test:vite"]
 description = "本物の Vite（8・6・5）と Vitest（版は scripts/viteProject.ts に固定）を一時フォルダーに入れ、vite.config.ts の別名・プラグイン・define・.env・CSS の設定がストーリーに効くかを Chrome で、同じストーリーが Node の Vitest で通るかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]

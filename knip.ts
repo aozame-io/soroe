@@ -78,6 +78,7 @@ export default {
         // 同じく、本物の Next.js / SvelteKit を入れて動かすプロジェクト（mise の test:next・test:kit）
         '!tests/fixtures/next-project/**',
         '!tests/fixtures/sveltekit-project/**',
+        '!tests/fixtures/astro-project/**',
         // 公開する形のパッケージを入れて、使う側の tsc で見るプロジェクト（mise の test:types）。依存は試験が置く
         '!tests/fixtures/typecheck/**',
         // docgen の試験が node_modules に写して読むパッケージ
@@ -129,6 +130,7 @@ export default {
         '!tests/fixtures/vite-project/**',
         '!tests/fixtures/next-project/**',
         '!tests/fixtures/sveltekit-project/**',
+        '!tests/fixtures/astro-project/**',
         '!tests/fixtures/typecheck/**',
       ],
     },

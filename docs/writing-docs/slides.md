@@ -72,6 +72,88 @@ To put things side by side, wrap them in an element with `data-slide-columns`:
 </div>
 ```
 
+## Show a list one item at a time
+
+Wrap a list in an element with `data-slide-steps`. Its items come one by one:
+
+```mdx nocheck
+<div data-slide-steps>
+
+- A short label that starts with a verb
+- One primary button on a screen
+
+</div>
+```
+
+**Next slide** shows the next item, and moves to the next slide after the last one. **Previous slide** takes the last
+item away first. A slide you come back to, or jump to with <kbd>Home</kbd> or <kbd>End</kbd>, shows the
+whole list. Without a list in it, the element's own children come one by one. Read as a page and on paper,
+everything shows.
+
+## Speaker notes
+
+An element with `data-slide-notes` holds what you want to say on its slide. It shows neither on the slide
+nor on the page:
+
+```mdx nocheck
+# Our buttons
+
+<aside data-slide-notes>
+
+Greet the room. Say who the talk is for.
+
+</aside>
+```
+
+Press <kbd>N</kbd>, or the notes button in the bar, to open the speaker's window. It shows the notes of the
+current slide, the title of the next one and the time since it was opened, and it follows the deck. The
+arrow keys and its two buttons move the deck from there. Put the window on your own screen and the deck on
+the projector.
+
+The notes are part of the page that is sent to the browser. In a published catalog, anyone who opens the
+speaker's window, or looks at the page's source, can read them.
+
+## Themes
+
+A theme sets the colors and the font of the slides. Three come with the addon: `light`, `dark` and `accent`
+(the accent color fills the slide). Without a theme, a slide has the colors of the catalog.
+
+Set the theme of every deck in the preview's parameters:
+
+```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: { slides: { theme: 'dark' } },
+};
+export default preview;
+```
+
+Give one slide a theme of its own with an element that has `data-slide-theme`:
+
+```mdx nocheck
+---
+
+<span data-slide-theme="accent" />
+
+## Thank you
+```
+
+A theme of your own is a set of CSS variables under its name, in a style sheet the preview loads. A slide
+reads `--slide-background`, `--slide-color`, `--slide-muted`, `--slide-font`, `--slide-heading-font` and
+`--slide-heading-color`:
+
+```css
+[data-slide-theme='paper'] {
+  --slide-background: #fbf7ef;
+  --slide-color: #2b2118;
+  --slide-muted: #6b5d4f;
+  --slide-font: Georgia, serif;
+}
+```
+
+The stories on a slide keep their own colors: a theme changes the slide around them.
+
 ## Give the talk
 
 | Key                                                                 | What it does          |
@@ -80,6 +162,7 @@ To put things side by side, wrap them in an element with `data-slide-columns`:
 | <kbd>←</kbd> <kbd>↑</kbd> <kbd>Page Up</kbd> <kbd>Shift+Space</kbd> | Previous slide        |
 | <kbd>Home</kbd> <kbd>End</kbd>                                      | First and last slide  |
 | <kbd>F</kbd>                                                        | Full screen, and back |
+| <kbd>N</kbd>                                                        | Speaker notes         |
 
 The bar under the slide has the same as buttons. While the focus is on a control of a component (after you
 pressed its button, or typed in its field), the keys belong to the component. Click an empty part of the
@@ -107,6 +190,6 @@ other page.
 That tab shows the page alone, without the catalog around it. Every docs page can be opened this way, so
 a page written in MDX can be shown or sent as a document of its own.
 
-**Not yet supported:** speaker notes and a presenter view, steps inside a slide (showing a list item by
-item), transitions, and themes for decks. On paper a slide starts at the top of its sheet instead of being
-centered.
+**Not yet supported:** transitions between slides, and a presenter view with a picture of the next slide
+(the speaker's window shows its title). On paper a slide starts at the top of its sheet instead of being
+centered, and it prints in the colors of the catalog when the theme was set for one slide only.

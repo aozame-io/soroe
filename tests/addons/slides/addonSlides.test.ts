@@ -4,7 +4,15 @@ import { describe, expect, test } from 'bun:test';
 // By the package's name: what a project that uses the addon can import
 import { isDeck, slidesOf } from '@soroe/addon-slides';
 
-import { afterMove, clampSlide, fit, moveOf } from '../../../packages/addon-slides/src/slides';
+import {
+  afterMove,
+  afterStep,
+  clampSlide,
+  elapsed,
+  fit,
+  moveOf,
+  themeName,
+} from '../../../packages/addon-slides/src/slides';
 
 const el = (tagName: string) => ({ tagName });
 
@@ -113,5 +121,53 @@ describe('fit', () => {
   test('should not make the slide vanish in a room without size', () => {
     expect(fit({ width: 0, height: 0 }, stage)).toBe(1);
     expect(fit({ width: -10, height: 500 }, stage)).toBe(1);
+  });
+});
+
+describe('afterStep', () => {
+  const steps = [2, 0, 1];
+  test('should show the next step before the next slide', () => {
+    expect(afterStep('next', { slide: 0, step: 0 }, steps)).toEqual({ slide: 0, step: 1 });
+    expect(afterStep('next', { slide: 0, step: 2 }, steps)).toEqual({ slide: 1, step: 0 });
+    expect(afterStep('next', { slide: 2, step: 1 }, steps)).toEqual({ slide: 2, step: 1 });
+  });
+  test('should take the last step away before going back, to a slide with all of its steps', () => {
+    expect(afterStep('previous', { slide: 2, step: 1 }, steps)).toEqual({ slide: 2, step: 0 });
+    expect(afterStep('previous', { slide: 1, step: 0 }, steps)).toEqual({ slide: 0, step: 2 });
+    expect(afterStep('previous', { slide: 0, step: 0 }, steps)).toEqual({ slide: 0, step: 0 });
+  });
+  test('should show all the steps of a slide that is jumped to', () => {
+    expect(afterStep('last', { slide: 0, step: 0 }, steps)).toEqual({ slide: 2, step: 1 });
+    expect(afterStep('first', { slide: 2, step: 0 }, steps)).toEqual({ slide: 0, step: 2 });
+  });
+  test('should count from what the slide has when the place names more steps', () => {
+    expect(afterStep('previous', { slide: 2, step: 5 }, steps)).toEqual({ slide: 2, step: 0 });
+  });
+});
+
+describe('themeName', () => {
+  test('should take a plain name and nothing else', () => {
+    expect(themeName('dark')).toBe('dark');
+    expect(themeName('my-brand_2')).toBe('my-brand_2');
+    for (const no of ['', 'a b', '"]{}', 3, undefined, null]) expect(themeName(no)).toBeUndefined();
+  });
+});
+
+describe('elapsed', () => {
+  test('should write minutes and seconds, and hours from an hour on', () => {
+    expect(elapsed(0)).toBe('0:00');
+    expect(elapsed(425_999)).toBe('7:05');
+    expect(elapsed(3_723_000)).toBe('1:02:03');
+    expect(elapsed(-5)).toBe('0:00');
+    expect(elapsed(Number.NaN)).toBe('0:00');
+  });
+});
+
+describe('moveOf, speaker notes', () => {
+  test('should open the notes on N, in either case', () => {
+    const press = (key: string): unknown =>
+      moveOf({ key, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false }, false);
+    expect(press('n')).toBe('notes');
+    expect(press('N')).toBe('notes');
   });
 });

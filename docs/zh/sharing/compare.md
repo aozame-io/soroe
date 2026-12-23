@@ -32,6 +32,36 @@ export default defineConfig({
 另一个版本会得到相同的 args、全局变量（主题、语言等）、视口和缩放比例，两边也会一起滚动。在地址中加上 `compare=slider`、
 `compare=side` 或 `compare=diff` 会打开对应的视图，因此用**复制链接**就能让评审者看到与你完全相同的画面。
 
+## 过去的多个时间点 {#several-points-in-the-past}
+
+_在 0.0.5 之后添加（[新增内容](../whats-new.md)）。_
+
+要查看自某个版本或某次提交以来的变化，可以给 `compare` 一个列表。每一项是过去的一个目录：
+
+```ts file=soroe.config.ts project=points
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: [
+    { url: 'https://design.example.com/main', title: 'main' },
+    { url: 'https://design.example.com/v2.0', title: 'v2.0' },
+    { url: 'https://design.example.com/v1.0', title: 'v1.0' },
+  ],
+});
+```
+
+比较从第一项开始。**更改前**旁边的列表可以换成另一项；视图、args 和滚动位置保持不变。地址中的 `compareWith=`
+记下所选的一项，因此复制的链接会打开同一个时间点。地址中的名称由标题生成：`v2.0` 变为 `compareWith=v2-0`。
+
+在命令行中，重复 `--compare`，并把标题写在地址之前：
+
+```sh
+bunx soroe build -o review --compare main=./main --compare v2.0=./v2.0
+```
+
+Soroe 不会构建过去的目录：请像[用于 pull request](#for-a-pull-request)那样，从各自的标签或提交构建。每一个都是完整的目录，
+所以每增加一个时间点，要上传的文件夹就增大一次构建的大小。目录只在有人选择它时才加载。
+
 ## 用于 pull request {#for-a-pull-request}
 
 把基础分支和 pull request 构建到同一个文件夹中，并让其中一个指向另一个。`--compare` 可以在不修改配置的情况下设置地址，
@@ -77,4 +107,4 @@ git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请
 - 与你的目录同源的目录（例如上面的 `before` 文件夹）会与你的滚动同步移动；如果它是用 Soroe 构建的，切换到其他故事时也不会重新加载。
   位于其他源的目录会在每次切换故事时重新加载，滚动时也会稍晚一点跟上；这种情况下，一起滚动需要两边都使用此版本的 Soroe：与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: ea7376a1641f -->
+<!-- translated from: c9dcb17881e7 -->

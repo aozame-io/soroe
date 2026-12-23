@@ -63,15 +63,30 @@ export const Info: Story = {
 export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 ```
 
-Changing a control re-renders on the server, and saving an `.astro` file updates the story. A static
+Changing a control re-renders on the server, and saving an `.astro` file (or one it uses) updates
+the story. After a save of another module that a frontmatter imports, reload the page. A static
 build pre-renders the first args of each story into `astro/`. `import.meta.env.PUBLIC_*` values are
 read from `.env`.
+
+## What is read from the site
+
+- **Styles.** `<style lang="scss">` (Sass, Less, Stylus), `define:vars` and `is:global` work as in
+  Astro. A stylesheet that a frontmatter imports (`import '../styles/global.css'`) is loaded with
+  the story.
+- **The `vite` part of `astro.config`.** Its plugins (Tailwind's `@tailwindcss/vite`), `define`,
+  `resolve.alias` and `css` options apply to the catalog. The rest of the config (integrations,
+  `i18n`, adapters) is not read.
+- **Islands inside an `.astro` file.** React, Preact, Vue and Svelte components are drawn by the
+  integration the project has installed (`@astrojs/react`, `@astrojs/vue`, `@astrojs/svelte`).
+- **Astro's modules.** `astro:assets` (with `<Image>` rendered as a plain `<img>`),
+  `astro:components`, `astro:transitions`, `astro:prefetch` and `astro:middleware`.
 
 ## Limitations
 
 - Scripts inside `.astro` files and island hydration (`client:*`) do not run: islands show their
   server HTML only. Write stories for the island components themselves to test their behavior.
-- Virtual modules such as `astro:content` are not available. `astro:assets` is, with `<Image>`
-  rendered as a plain `<img>`.
+- Modules that need the whole site, such as `astro:content` and `astro:i18n`, are not available: the
+  story fails with a message that names the module. Pass what they give as props, or
+  [mock the module](../../writing-stories/mocking-data-and-modules/mocking-modules.md) that reads it.
 - Image imports in the frontmatter are not supported; use files from `public/`.
 - In a static build, controls cannot re-render `.astro` stories (there is no server).

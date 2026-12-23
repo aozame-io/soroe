@@ -71,4 +71,52 @@ test.describe('addon-slides', () => {
     await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next slide' })).toHaveCount(0);
   });
+
+  test('should show a stepped list item by item, on a slide with its own theme', async ({
+    catalog,
+  }) => {
+    await catalog.open('addons', TALK);
+    const page = catalog.preview();
+    const next = page.getByRole('button', { name: 'Next slide' });
+    await expect(page.locator('article')).not.toHaveAttribute('data-slide-theme');
+    await next.click();
+    await next.click();
+    await expect(page.getByRole('heading', { name: 'The end' })).toBeVisible();
+    await expect(page.locator('article')).toHaveAttribute('data-slide-theme', 'dark');
+    await expect(page.getByText('First point')).toBeHidden();
+    await next.click();
+    await expect(page.getByText('First point')).toBeVisible();
+    await expect(page.getByText('Second point')).toBeHidden();
+    await next.click();
+    await expect(page.getByText('Second point')).toBeVisible();
+    await expect(next).toBeDisabled();
+    // ページとして読むときは、全部出ていて、テーマも付かない
+    await page.getByRole('button', { name: 'Previous slide' }).click();
+    await page.getByRole('button', { name: 'Read as a page' }).click();
+    await expect(page.getByText('Second point')).toBeVisible();
+    await expect(page.locator('article')).not.toHaveAttribute('data-slide-theme');
+  });
+
+  test('should show the speaker notes in a window of their own, which follows the deck', async ({
+    catalog,
+  }) => {
+    await catalog.open('addons', TALK);
+    const page = catalog.preview();
+    // メモはスライドにもページにも出ない
+    await expect(page.getByText('Greet the room.')).toBeHidden();
+    const opening = catalog.page.waitForEvent('popup');
+    await page.getByRole('button', { name: 'Speaker notes' }).click();
+    const notes = await opening;
+    await expect(notes.getByText('Greet the room.')).toBeVisible();
+    await expect(notes.getByRole('status')).toHaveText('Slide 1 of 3');
+    await expect(notes.getByText('Next: A card that is alive')).toBeVisible();
+    // 発表者の窓から進めると、スライドも進む
+    await notes.getByRole('button', { name: 'Next slide' }).click();
+    await expect(page.getByRole('status')).toHaveText('Slide 2 of 3');
+    await expect(notes.getByText('No notes for this slide.')).toBeVisible();
+    await notes.keyboard.press('ArrowRight');
+    await expect(page.getByRole('status')).toHaveText('Slide 3 of 3');
+    await page.getByRole('button', { name: 'Read as a page' }).click();
+    await expect(page.getByText('Greet the room.')).toBeHidden();
+  });
 });
