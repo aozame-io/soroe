@@ -188,3 +188,53 @@ test('without storySort, entries follow the stories patterns, then each pattern 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+describe('storySorts in the config (Storybook 11.1)', () => {
+  const titlesWith = async (config: string): Promise<string[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'soroe-story-sorts-'));
+    try {
+      await Bun.write(
+        join(root, 'soroe.config.ts'),
+        `export default { renderer: 'vanilla', stories: ['src/**/*.stories.ts'], ${config} };`,
+      );
+      const files = { a: 'Zulu', b: 'Intro', c: 'Alpha', d: 'Mike' };
+      await Promise.all(
+        Object.entries(files).map(([file, title]) =>
+          Bun.write(
+            join(root, `src/${file}.stories.ts`),
+            `export default { title: '${title}' };\nexport const S = {};`,
+          ),
+        ),
+      );
+      const { index } = await buildIndex(await loadConfig(root));
+      return Object.values(index.entries).map((e) => e.title);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  };
+
+  test('each sorter orders what those before it leave equal', async () => {
+    const sorts = "storySorts: [{ order: ['Intro'] }, { method: 'alphabetical' }]";
+    expect(await titlesWith(sorts)).toEqual(['Intro', 'Alpha', 'Mike', 'Zulu']);
+  });
+
+  test('an order array and a function are sorters as well; what is not one is left out', async () => {
+    const sorts =
+      "storySorts: [['Mike'], 5, (a, b) => (a.title === 'Zulu' ? -1 : b.title === 'Zulu' ? 1 : 0)]";
+    expect(await titlesWith(sorts)).toEqual(['Mike', 'Zulu', 'Intro', 'Alpha']);
+  });
+
+  test('storySort comes first; a function is given it and returns the whole list', async () => {
+    const after = "storySort: ['Mike'], storySorts: [{ method: 'alphabetical' }]";
+    expect(await titlesWith(after)).toEqual(['Mike', 'Alpha', 'Intro', 'Zulu']);
+    const before =
+      "storySort: ['Mike'], storySorts: (existing) => [{ order: ['Zulu'] }, ...existing]";
+    expect(await titlesWith(before)).toEqual(['Zulu', 'Mike', 'Intro', 'Alpha']);
+    expect(await titlesWith("storySort: ['Mike'], storySorts: 'no'")).toEqual([
+      'Mike',
+      'Zulu',
+      'Intro',
+      'Alpha',
+    ]);
+  });
+});

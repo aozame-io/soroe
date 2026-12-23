@@ -4,6 +4,7 @@
  */
 import { action as named } from './frameworks/shared';
 
+export { configureActions, type ActionOptions } from './client/serialize';
 export { action } from './frameworks/shared';
 
 type Handler = ReturnType<typeof named>;

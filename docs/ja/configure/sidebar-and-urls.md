@@ -52,6 +52,20 @@ export default defineConfig({
   同じです。
 - インデックスの 2 つの項目を比べる関数 `(a, b) => number` も渡せます。
 
+`storySorts` には Storybook 11.1 と同じく、この並べ方を複数書けます。後ろの並べ方は、前の並べ方が同じ順位とした項目の順だけを決めます。
+次の設定では、`Introduction` が先頭になり、ほかはアルファベット順に並びます。
+
+```ts file=soroe.config.ts project=sorts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  storySorts: [{ order: ['Introduction'] }, { method: 'alphabetical' }],
+});
+```
+
+両方を書いたときは、`storySort` を先に使います。`storySorts` には、それまでの並べ方を受け取って全体のリストを返す関数も書けます
+（`(existing) => [{ order: ['Introduction'] }, ...existing]`）。
+
 ## 独自のラベル {#custom-labels}
 
 `sidebar.renderLabel({ id, name, type })` は、項目に表示する文字列を返します。並べ替えのために付けた番号を取り除くといった
@@ -102,4 +116,4 @@ id は Storybook の規則に従うので（[コンポーネントの名前](../
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: 09536cbf5948 -->
+<!-- translated from: 04001f161cfc -->

@@ -82,6 +82,38 @@ export function serializable(value: unknown, depth = 0, seen = new WeakSet<objec
   }
 }
 
+/** Storybook's `ActionOptions` (`configureActions`). */
+export type ActionOptions = {
+  /** How many entries the Actions panel keeps (default 50): the oldest go first. */
+  limit?: number | undefined;
+  /** `false` keeps the entries when another story is opened (default `true`). */
+  clearOnStoryChange?: boolean | undefined;
+  /** How deep the arguments of a call are read (default 10). */
+  depth?: number | undefined;
+};
+
+const actionOptions: ActionOptions = {};
+
+/** Sets how actions are logged, for the whole catalog. Call it in the preview file. */
+export function configureActions(options: ActionOptions = {}): void {
+  Object.assign(actionOptions, options);
+}
+
+/** The args of a call for the Actions panel, with what `configureActions` set for the panel. */
+export function actionLog(args: readonly unknown[]): {
+  args: unknown[];
+  limit?: number;
+  keep?: true;
+} {
+  const { limit, clearOnStoryChange, depth = 10 } = actionOptions;
+  return {
+    // Reading starts above the limit of `serializable` by as much as `depth` asks for
+    args: args.map((a) => serializable(a, MAX_DEPTH - depth)),
+    ...(typeof limit === 'number' && limit > 0 ? { limit } : {}),
+    ...(clearOnStoryChange === false ? { keep: true as const } : {}),
+  };
+}
+
 /** Serialize a record of args (keys preserved). */
 export function serializeArgs(args: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(args).map(([k, v]) => [k, serializable(v)]));

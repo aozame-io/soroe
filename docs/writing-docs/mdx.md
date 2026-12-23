@@ -168,5 +168,7 @@ satteri cannot run other plugins, or `remark-gfm` with options. MDX is then comp
 ## Notes
 
 - On the dev server, saving an MDX file recompiles that page alone and re-renders it.
+- A fenced code block that names its language (` ```tsx `) is highlighted and gets a copy button,
+  like a `<Source>`.
 - MDX pages work with every renderer: the page itself is rendered by Soroe, and stories inside it
   use your renderer.

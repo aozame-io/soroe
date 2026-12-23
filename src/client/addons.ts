@@ -87,11 +87,36 @@ export function backgroundColor(globals: Globals, parameters: Parameters): strin
   return key === undefined ? undefined : backgroundOptions(parameters)[key]?.value;
 }
 
-/** Grid cell size in px (`parameters.backgrounds.grid.cellSize`, default 20 like Storybook). */
-export function gridCellSize(parameters: Parameters): number {
-  const { grid } = section(parameters, 'backgrounds');
-  const size = isRecord(grid) ? grid['cellSize'] : undefined;
-  return typeof size === 'number' && size > 0 ? size : 20;
+export type GridSettings = {
+  cellSize: number;
+  cellAmount: number;
+  opacity: number;
+  offsetX: number;
+  offsetY: number;
+};
+
+const positive = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && v > 0 ? v : fallback;
+const numberOr = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+
+/**
+ * `parameters.backgrounds.grid`, with Storybook's defaults: cells of 20px, a stronger line every 5
+ * cells, opacity 0.5. The grid starts where the story does: 20px in on a docs page, 16px with the
+ * `padded` layout (also the default one), 0 otherwise.
+ */
+export function gridSettings(parameters: Parameters, docs = false): GridSettings {
+  const raw = section(parameters, 'backgrounds')['grid'];
+  const grid = isRecord(raw) ? raw : {};
+  const { layout } = parameters;
+  const offset = docs ? 20 : layout === undefined || layout === 'padded' ? 16 : 0;
+  return {
+    cellSize: positive(grid['cellSize'], 20),
+    cellAmount: positive(grid['cellAmount'], 5),
+    opacity: numberOr(grid['opacity'], 0.5),
+    offsetX: numberOr(grid['offsetX'], offset),
+    offsetY: numberOr(grid['offsetY'], offset),
+  };
 }
 
 export function viewportDisabled(parameters: Parameters): boolean {

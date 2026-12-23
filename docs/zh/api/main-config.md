@@ -32,6 +32,7 @@ export default defineConfig({
 | `preview`               | 预览文件的路径。默认 `.soroe/preview.ts(x)` 或 `catalog.preview.ts(x)`                                                                                 | [预览](./preview.md)                                                       |
 | `manager`               | 管理器文件的路径。默认 `.soroe/manager.ts(x)`                                                                                                          | [功能与行为](../configure/features-and-behavior.md)                        |
 | `storySort`             | `{ order, method, locales, includeNames }`、顺序数组或比较函数                                                                                         | [侧边栏与 URL](../configure/sidebar-and-urls.md)                           |
+| `storySorts`            | `storySort` 可接受的值的列表，或 `(existing) => 列表`：后面的排序方式只排列前面视为相等的条目                                                          | [侧边栏与 URL](../configure/sidebar-and-urls.md)                           |
 | `addons`                | 包名、路径或 `{ name, options }`                                                                                                                       | [插件](../addons/index.md)                                                 |
 | `experimental_indexers` | `(existing) => Indexer[]`：如何把其他格式的文件变为故事                                                                                                | [故事索引器](#story-indexers)                                              |
 | `typescript`            | `{ reactDocgen: false }` 关闭 docgen                                                                                                                   | [Docgen](../writing-docs/autodocs.md#docgen)                               |
@@ -152,4 +153,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 277ed91d5abd -->
+<!-- translated from: 0f7ffb4ed1f5 -->

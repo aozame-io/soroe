@@ -18,6 +18,12 @@ test.describe('addon-controls', () => {
     await catalog.controlRow('variant').getByRole('combobox').selectOption('danger');
     await expect(button).toHaveClass(/acme-btn--danger/u);
 
+    // Without a value there is a button first, as in Storybook: `undefined` is not `false`
+    await catalog
+      .controlRow('disabled')
+      .getByRole('button', { name: /Set boolean/u })
+      .click();
+    await expect(button).toBeEnabled();
     await catalog.controlRow('disabled').locator('label').click();
     await expect(button).toBeDisabled();
   });

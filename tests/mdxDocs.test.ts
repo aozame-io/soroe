@@ -161,7 +161,7 @@ describe('MDX runtime and doc blocks', () => {
     expect(out.querySelectorAll('.soroe-args-controls').length).toBe(1);
     expect(
       [...out.querySelectorAll('.soroe-docs-code-block pre')].map((c) => c.textContent),
-    ).toEqual(['{ args: { label: "P" } }', 'const x = 1;']);
+    ).toEqual(['<my-button label="P"></my-button>', 'const x = 1;']);
   });
 
   test('doc blocks explain what is missing', async () => {

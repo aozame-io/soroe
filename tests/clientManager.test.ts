@@ -501,8 +501,8 @@ describe('manager', () => {
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
     expect($('.soroe-head').textContent).toContain('4 calls');
-    for (let i = 0; i < 205; i += 1) action([i]);
-    expect($$('.soroe-log li')).toHaveLength(200);
+    for (let i = 0; i < 55; i += 1) action([i]);
+    expect($$('.soroe-log li')).toHaveLength(50);
     $('.soroe-head .soroe-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
   });

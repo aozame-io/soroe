@@ -495,7 +495,7 @@ describe('preview runtime', () => {
     deliver({ type: 'setGlobals', globals });
     await docsRendered(3);
     expect(box()?.dataset['soroeTheme']).toBe('dark');
-    expect(box()?.style.background).toBe('#333');
+    expect(box()?.style.backgroundColor).toBe('#333');
     expect(box()?.dataset['soroeGrid']).toBe('');
     // A story in a frame of its own (an addon's storyFrame()) gets the globals on screen in its URL
     const src = storyFrame('button--primary').getAttribute('src') ?? '';

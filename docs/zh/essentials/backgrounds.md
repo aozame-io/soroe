@@ -53,11 +53,14 @@ export const NoBackgroundTool: Story = {
 };
 ```
 
-| 参数                        | 含义                            |
-| --------------------------- | ------------------------------- |
-| `backgrounds.options`       | `{ [id]: { name, value } }`     |
-| `backgrounds.grid.cellSize` | 网格单元的大小（像素，默认 20） |
-| `backgrounds.grid.disable`  | 移除网格开关                    |
-| `backgrounds.disable`       | 对这些故事移除该工具            |
+| 参数                                  | 含义                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| `backgrounds.options`                 | `{ [id]: { name, value } }`                                             |
+| `backgrounds.grid.cellSize`           | 网格单元的大小（像素，默认 20）                                         |
+| `backgrounds.grid.cellAmount`         | 每隔多少条线加深一条（默认 5）                                          |
+| `backgrounds.grid.opacity`            | 线条的不透明度（默认 0.5）                                              |
+| `backgrounds.grid.offsetX`、`offsetY` | 网格的起始位置（像素。`padded` 布局默认 16，文档页面默认 20，其他为 0） |
+| `backgrounds.grid.disable`            | 移除网格开关                                                            |
+| `backgrounds.disable`                 | 对这些故事移除该工具                                                    |
 
-<!-- translated from: 11ea56cceb9b -->
+<!-- translated from: 611e72bda927 -->
