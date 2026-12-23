@@ -19,7 +19,9 @@ AI コーディングエージェントがソースを grep したり実在し�
 - **コンポーネント**: コンポーネントの id（ストーリーの id の `--` より前）ごとに 1 件。props は
   [ArgTypes ブロック](../writing-docs/autodocs.md#docgen)と同じ docgen から取ります（JSX のコンポーネントは
   `reactDocgenTypescript`、Vue は TypeScript での記述）。説明は meta の上の JSDoc、無ければコンポーネントのものです。
-  コンポーネントの `@summary` などの JSDoc タグも残ります。
+  コンポーネントの `@summary` などの JSDoc タグも残ります。meta の
+  [`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents) に書いたコンポーネントの情報も、同じ形で
+  そのコンポーネントの項目の中に入ります。
 - **ストーリー**: それぞれのストーリーと、args から作ったコード片。ストーリーを実行せずにソースから読みます。
 
   ```tsx nocheck
@@ -66,7 +68,10 @@ export default defineConfig({
 
 ## エージェントから使う {#using-them-from-an-agent}
 
-Storybook の MCP ライブラリ `@storybook/mcp` はこれらのファイルをそのまま読みます。`manifestProvider` を Soroe の
+Soroe の[ビルドしたカタログ向けの MCP サーバー](./mcp.md#a-built-catalog)は、これらのファイルを読みます。エージェントのマシンで
+`soroe mcp <url>` を動かすか、公開したファイルの隣に関数を置きます。
+
+Storybook の MCP ライブラリ `@storybook/mcp` もこれらのファイルをそのまま読みます。`manifestProvider` を Soroe の
 ビルド（または開発サーバー）から読むようにすれば、エージェントが `docs-list`・`docs-show`・`docs-show-story` ツールを使えます。
 公開済みのカタログでは、次のように書きます。
 
@@ -103,4 +108,4 @@ arg を、Soroe が描画するときと同じくリスナー（`@something=${�
 コード片の args は、整形し直さずにストーリーファイルに書かれたまま残します。Storybook の `template`（ライブコードに使う）は
 書き出しません。
 
-<!-- translated from: d375fd4b1192 -->
+<!-- translated from: 4758048c1f9a -->

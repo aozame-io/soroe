@@ -3,7 +3,7 @@
  * path (the addon's `endpoint` option), which requests it takes, and the page a browser gets.
  */
 import type { AddonEntry } from '../define';
-import { isAddress, isLoopback } from '../devRequest';
+import { isAddress, isLoopback } from '../request/hosts';
 import type { Tool } from './toolset';
 
 const DEFAULT_ENDPOINT = '/mcp';
@@ -49,12 +49,20 @@ export function refusal(req: Request, host: string | undefined): Response | unde
 export const wantsPage = (req: Request): boolean =>
   req.method === 'GET' && (req.headers.get('accept') ?? '').includes('text/html');
 
+/** Not `Bun.escapeHTML`: the page is also made where there is no Bun (a Worker). */
+const escapeHtml = (s: string): string =>
+  s
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+
 /** What a person sees who opens the endpoint in a browser: how to connect an agent, and the tools. */
 export function landingPage(url: string, tools: { name: string; tool: Tool }[]): Response {
   const rows = tools.map(
     ({ name, tool }) => `<tr><td><code>${name}</code></td><td>${tool.title}</td></tr>`,
   );
-  const address = Bun.escapeHTML(url);
+  const address = escapeHtml(url);
   return new Response(
     `<!doctype html>
 <html lang="en">

@@ -37,6 +37,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md),
   [modules](./writing-stories/mocking-data-and-modules/mocking-modules.md),
   [providers](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [Compose screens](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 

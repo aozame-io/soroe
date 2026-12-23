@@ -23,7 +23,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { hostRefusal } from '../../src/devRequest';
+import { hostRefusal } from '../../src/request/hosts';
 import { oracle } from './oracle';
 
 type Case = { host: string; answered: boolean };

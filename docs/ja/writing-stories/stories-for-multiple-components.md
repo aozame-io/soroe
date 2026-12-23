@@ -115,4 +115,7 @@ export const Default: StoryObj<typeof meta> = {};
 [`parameters.controls`](../essentials/controls.md#configuring-the-panel) と同じく `include`、`exclude`、`sort` を持ち、
 ドキュメントの表の内容を調整します。
 
-<!-- translated from: 0d38ddb80600 -->
+サブコンポーネントは [AI エージェント](../ai/tools.md)も読みます。`docs show` が、それぞれの props と説明を出力します。どのストーリーファイルの
+`component` にも `subcomponents` にも無いコンポーネントは、ストーリーが描画していてもエージェントには伝わりません。
+
+<!-- translated from: c88eefbf7c46 -->

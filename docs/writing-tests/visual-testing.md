@@ -42,6 +42,9 @@ differences is also added to the job summary. Change the folder with `--report` 
 - What a story renders outside its own element, such as a dialog or a menu in `<body>` (a portal), is captured too.
 - Before the screenshot, animations and transitions are finished, the text cursor is hidden, and fonts
   and images have loaded.
+- While something visible has `aria-busy="true"`, the story is still loading, and the screenshot waits for it,
+  for up to one second. A story that shows its loading state on purpose is not held up once it has its
+  baseline. For data that takes longer, set `delay`.
 - A screenshot that equals its baseline byte for byte passes at once. Otherwise more screenshots are
   taken until two in a row are the same, so a late request or a JavaScript animation does not decide
   the result. A page that never holds still fails with a note saying so.

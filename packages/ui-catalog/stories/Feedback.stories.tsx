@@ -10,7 +10,10 @@ import { Empty, ErrorBox, Kbd, Muted } from '@soroe/ui/preact';
  * - `Muted`: secondary text. Do not use `opacity` for that
  * - `Kbd`: a keyboard shortcut beside the action
  */
-const meta: Meta = { title: 'Components/Feedback' };
+const meta: Meta = {
+  title: 'Components/Feedback',
+  subcomponents: { Empty, ErrorBox, Kbd, Muted },
+};
 export default meta;
 
 export const Nothing: StoryObj = {

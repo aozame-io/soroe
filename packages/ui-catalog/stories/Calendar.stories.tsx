@@ -34,6 +34,7 @@ import { inEnglish } from './language';
 const meta: Meta<CalendarProps> = {
   title: 'Components/Calendar',
   component: Calendar,
+  subcomponents: { RangeCalendar },
   args: {
     today: '2026-12-22',
     value: '2026-12-10',

@@ -37,6 +37,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
   [ネットワークリクエスト](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、
   [モジュール](./writing-stories/mocking-data-and-modules/mocking-modules.md)、
   [プロバイダー](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [画面を組み立てる（Compose screens）](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -155,4 +156,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 3891b6cfb584 -->
+<!-- translated from: 53ed133e71c9 -->

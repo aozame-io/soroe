@@ -11,10 +11,10 @@ import type { loadRenderers as LoadRenderersFn } from 'astro/virtual-modules/con
 
 import type { ResolvedConfig } from '../../config';
 import { isVirtual } from '../../customIndexer';
-import { isOwnJsonRequest, type HostRules } from '../../devRequest';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
+import { isOwnJsonRequest, type HostRules } from '../../request/hosts';
 import { requestKey, STATIC_DIR, toRequest, type AstroRequest, type AstroResult } from './key';
 import { astroId } from './plugin';
 

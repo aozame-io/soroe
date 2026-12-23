@@ -7,9 +7,9 @@
 import { extname, resolve } from 'node:path';
 
 import { storyNameFromExport, toId } from '../csf';
-import { isOwnJsonRequest, type HostRules } from '../devRequest';
 import { isRecord } from '../guards';
 import { log } from '../log';
+import { isOwnJsonRequest, type HostRules } from '../request/hosts';
 import type { Args, IndexEntry, StoryIndex } from '../types';
 import { duplicateStory } from './duplicate';
 import { updateArgs } from './edit';

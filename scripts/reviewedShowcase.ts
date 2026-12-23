@@ -1,0 +1,84 @@
+/**
+ * サイトに載せるショーケースを、「PR の確認用」に見える形でビルドする（scripts/site.ts が呼ぶ）。
+ *
+ * 変更前後の比較（`--compare`）と、変更されたストーリーの一覧（`--review`）は、変更前のカタログと git の履歴が
+ * 無いと試せない。そこで、ショーケースの写しの中に小さな git リポジトリを作り、「前」（下の CHANGES を戻したもの）と
+ * 「いま」の 2 つのコミットを置く。本物の履歴で比べると、版を出した直後は何も変わっていないデモになってしまう。
+ */
+import { cp, rename, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+
+/** 「前」のファイル。書いてある `now` を `before` に戻す */
+const CHANGES = [
+  {
+    file: 'src/components/StatCard.tsx',
+    now: `      <p className="stat__label">{label}</p>
+      <p className="stat__value">{value}</p>
+`,
+    before: `      <p className="stat__value">{value}</p>
+      <p className="stat__label">{label}</p>
+`,
+  },
+  {
+    file: 'src/components/PromoBanner.tsx',
+    now: `      <p className="promo__audience">{audience.join(' · ')}</p>
+      <h2 className="promo__title">{title}</h2>
+      <p className="promo__discount">{\`\${String(discount)}% off\`}</p>
+`,
+    before: `      <h2 className="promo__title">{title}</h2>
+      <p>{\`\${String(discount)} percent off for \${audience.join(', ')}\`}</p>
+`,
+  },
+];
+/** 「前」には無かったファイル */
+const ADDED = ['src/components/QuantityPicker.stories.tsx'];
+
+/** 比べる相手の名前。一覧のページにこの名前が出る */
+const BASE = 'main';
+
+/** `out` にいまのショーケース、`out/before` に変更前のショーケースを作る。返すのは 2 つのフォルダ */
+export async function buildReviewedShowcase(root: string, out: string): Promise<string[]> {
+  // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
+  const dir = join(root, 'examples/.showcase-review');
+  const from = join(root, 'examples/showcase');
+  const beside = `${out}-before`;
+  const beforeOut = join(out, 'before');
+  const git = async (...args: string[]): Promise<void> => {
+    await Bun.$`git -c user.name=soroe -c user.email=soroe@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null ${args}`
+      .cwd(dir)
+      .quiet();
+  };
+  const build = async (to: string, ...args: string[]): Promise<void> => {
+    await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${to} ${args}`.cwd(root);
+  };
+
+  await rm(dir, { recursive: true, force: true });
+  try {
+    await cp(from, dir, { recursive: true });
+    for (const { file, now, before } of CHANGES) {
+      const source = Bun.file(join(dir, file));
+      // oxlint-disable-next-line no-await-in-loop -- 2 つだけ
+      const text = await source.text();
+      if (!text.includes(now)) {
+        throw new Error(`${file} が変わった。scripts/reviewedShowcase.ts の CHANGES も直す`);
+      }
+      // oxlint-disable-next-line no-await-in-loop -- 同じファイルを続けて書き換えることがある
+      await source.write(text.replace(now, () => before));
+    }
+    await Promise.all(ADDED.map((file) => rm(join(dir, file))));
+    await git('init', '--quiet', `--initial-branch=${BASE}`);
+    await git('add', '--all');
+    await git('commit', '--quiet', '--message=before');
+    // ビルドは出力先を空にするので、「前」は隣に作っておき、後から中に移す
+    await build(beside);
+    await git('switch', '--quiet', '--create=change');
+    await cp(from, dir, { recursive: true });
+    await git('add', '--all');
+    await git('commit', '--quiet', '--message=now');
+    await build(out, '--compare', './before/', '--review', BASE);
+    await rename(beside, beforeOut);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+  return [out, beforeOut];
+}

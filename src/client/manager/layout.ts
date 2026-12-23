@@ -12,6 +12,7 @@ import { syncNavValue } from './navSize';
 import { onRight, syncPanelValue } from './panelSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
+import { withoutStory } from './storyOnly';
 import {
   app as root,
   bottomBar,
@@ -109,10 +110,7 @@ function customised(key: 'showSidebar' | 'showToolbar' | 'showPanel', shown: boo
 export function shownParts(): { sidebar: boolean; panel: boolean; toolbar: boolean } {
   return {
     sidebar: customised('showSidebar', state.sidebarOpen && !state.fullscreen),
-    panel: customised(
-      'showPanel',
-      state.panelOpen && !state.fullscreen && state.viewMode !== 'docs',
-    ),
+    panel: customised('showPanel', state.panelOpen && !state.fullscreen && !withoutStory()),
     toolbar: customised('showToolbar', state.toolbarOpen),
   };
 }

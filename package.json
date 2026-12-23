@@ -124,6 +124,7 @@
     "#ui/jsx": "./packages/ui/jsx/soroe.ts",
     "#ui/*": "./packages/ui/src/*.ts",
     "#ui/*.css": "./packages/ui/src/*.css",
+    "#ui/*.woff2": "./packages/ui/src/*.woff2",
     "#vendor/*": "./vendor/*"
   },
   "files": [
@@ -285,6 +286,7 @@
     "@playwright/test": "1.66.1",
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-baseline": "workspace:*",
+    "@soroe/addon-compose": "workspace:*",
     "@soroe/addon-flow": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
     "@testing-library/dom": "10.4.2",
@@ -320,6 +322,7 @@
     "react-dom": "19.3.1",
     "react-i18next": "18.0.4",
     "react-router": "8.5.5",
+    "remark-gfm": "4.0.1",
     "sass": "2.2.0",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",

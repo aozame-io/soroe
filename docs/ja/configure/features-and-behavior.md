@@ -38,7 +38,7 @@ addons.setConfig({
 
 ツールバーの id は次のとおりです。`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、
 `storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、`copy`、`addons`、
-`renderTime` と、アドオンが追加したツールの id。
+`renderTime`、自分で定義した[グローバル](../essentials/toolbars-and-globals.md)のメニューを指す `global:<名前>` と、アドオンが追加したツールの id。
 
 ## 言語 {#language}
 
@@ -119,4 +119,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 63936c21fb8f -->
+<!-- translated from: 089827a86969 -->

@@ -7,8 +7,8 @@
  */
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import { isOwnJsonRequest, type HostRules } from './devRequest';
 import { isRecord } from './guards';
+import { isOwnJsonRequest, type HostRules } from './request/hosts';
 
 export const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
 

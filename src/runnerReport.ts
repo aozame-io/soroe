@@ -12,6 +12,7 @@ export function report(entry: IndexEntry, r: StoryResult): void {
   }
   console.log(`  ✗ ${log.bold(name)}`);
   if (r.error !== undefined) console.log(`      ${r.error}`);
+  for (const line of r.stack?.split('\n') ?? []) console.log(`        ${log.dim(line)}`);
   const failedStep = r.steps.find((s) => s.status === 'failed');
   if (failedStep !== undefined) console.log(`      play step: ${failedStep.label}`);
   if (r.a11yMode === 'error') {

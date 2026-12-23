@@ -97,7 +97,6 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
       propsType === undefined
         ? new Map<string, DocgenProp>()
         : propsOfTypeMap(propsType, src, path);
-    if (propsType === undefined && pattern === undefined) return;
     const defaults =
       pattern === undefined ? new Map<string, string>() : destructuredDefaults(pattern);
     for (const [k, value] of defaults) {

@@ -1,19 +1,19 @@
 /**
  * The dev server's routes that act on the user's machine or read the project, and the check every
- * route goes through first (src/devRequest.ts).
+ * route goes through first (src/request/hosts.ts).
  */
 import type { HTMLBundle, Server } from 'bun';
 
-import type { ResolvedConfig } from './config';
-import { hostRefusal, isLoopback, type HostRules } from './devRequest';
-import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
-import { RENDER_ENDPOINT } from './frameworks/astro/key';
-import { astroHandler } from './frameworks/astro/server';
-import { log } from './log';
-import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
-import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
-import type { SocketData } from './serverParts';
-import type { StoryIndex } from './types';
+import type { ResolvedConfig } from '../config';
+import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from '../docgen/packageEndpoint';
+import { RENDER_ENDPOINT } from '../frameworks/astro/key';
+import { astroHandler } from '../frameworks/astro/server';
+import { log } from '../log';
+import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from '../openInEditor';
+import { hostRefusal, isLoopback, type HostRules } from '../request/hosts';
+import { SAVE_STORY_ENDPOINT, saveStoryHandler } from '../saveStory/endpoint';
+import type { SocketData } from '../serverParts';
+import type { StoryIndex } from '../types';
 
 type Handler = (req: Request, server: Server<SocketData>) => Response | Promise<Response>;
 type Routes = Record<string, Handler | HTMLBundle>;
@@ -68,7 +68,7 @@ export function actionRoutes(o: {
 }
 
 /** Says what listening on a network means: the checks above do not keep other machines out. */
-export function warnWhenOpen(hostname: string): void {
+export function warnIfOpen(hostname: string): void {
   if (isLoopback(URL.parse(`http://${hostname}`)?.hostname ?? hostname)) return;
   log.warn(
     `--host ${hostname}: anyone who can reach this address can read the sources, run tests and write story files. Use it on a trusted network only.`,

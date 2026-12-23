@@ -1,5 +1,5 @@
 /**
- * Who the dev server answers (src/devRequest.ts): requests as a website would send them, by DNS
+ * Who the dev server answers (src/request/hosts.ts): requests as a website would send them, by DNS
  * rebinding (its own name in `Host`) or from its own page (its `Origin`).
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';

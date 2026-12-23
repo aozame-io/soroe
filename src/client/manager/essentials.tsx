@@ -14,6 +14,7 @@ import { listenToA11yHighlight, syncA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
 import { ControlsPanel } from './controlsPanel';
 import { BackgroundTools, OutlineTool, ViewportTools, VisionTool } from './essentialTools';
+import { resizeGrid } from './grid';
 import { setZoom } from './layout';
 import { toggleOutline } from './outline';
 import { A11yPanel } from './panelA11y';
@@ -21,6 +22,7 @@ import { ActionsPanel, CodePanel, InteractionsPanel } from './panelViews';
 import { addPanel, addShortcut, addTool } from './registry';
 import { keepLabels } from './sidebarLabels';
 import { feature, state } from './state';
+import { onGrid } from './storyOnly';
 
 function registerPanels(app: App): void {
   if (feature('controls')) {
@@ -87,14 +89,18 @@ function registerTools(app: App): void {
         <ToolButton
           icon={<ZoomInIcon />}
           label={t('Zoom in')}
-          onClick={() => setZoom(state.zoom * 1.25)}
+          onClick={() => (onGrid() ? resizeGrid(1) : setZoom(state.zoom * 1.25))}
         />
         <ToolButton
           icon={<ZoomOutIcon />}
           label={t('Zoom out')}
-          onClick={() => setZoom(state.zoom / 1.25)}
+          onClick={() => (onGrid() ? resizeGrid(-1) : setZoom(state.zoom / 1.25))}
         />
-        <ToolButton icon={<ResetIcon />} label={t('Reset zoom')} onClick={() => setZoom(1)} />
+        <ToolButton
+          icon={<ResetIcon />}
+          label={t('Reset zoom')}
+          onClick={() => (onGrid() ? resizeGrid(0) : setZoom(1))}
+        />
         <ToolSeparator />
       </>
     ),

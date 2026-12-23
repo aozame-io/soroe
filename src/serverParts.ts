@@ -86,7 +86,7 @@ export function logIndexUpdate(files: string[], ms: number): void {
 
 /**
  * JSON that another catalog may read to compose this one (`refs`). `readable` says which pages
- * (src/devRequest.ts `readableBy`).
+ * (src/request/hosts.ts `readableBy`).
  */
 export function openJson(body: string, readable: Record<string, string>): Response {
   return new Response(body, {

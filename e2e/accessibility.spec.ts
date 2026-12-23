@@ -114,6 +114,7 @@ const SCREENS: Record<string, Screen> = {
       await expect(catalog.page.getByRole('slider', { name: 'Turn the device' })).toBeVisible();
     },
   },
+  'the grid of components': { query: 'path=/grid/' },
   'the about page': { query: 'path=/settings/about' },
   'the shortcuts page': { query: 'path=/settings/shortcuts' },
   'the language page': { query: 'path=/settings/language' },
@@ -215,7 +216,7 @@ test.describe('in Japanese', () => {
   test('should say the language of its own words on an English docs page', async ({ catalog }) => {
     await catalog.open('react', 'path=/docs/components-button--docs');
     await expect(catalog.page.locator('html')).toHaveAttribute('lang', 'ja');
-    const words = catalog.preview().locator('summary, #primary, #stories, th:not(:has(*))');
+    const words = catalog.preview().locator('summary, #stories, th:not(:has(*))');
     await expect(words.first()).toBeVisible();
     expect([
       ...new Set(await words.evaluateAll((all) => all.map((e) => e.getAttribute('lang')))),

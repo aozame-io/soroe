@@ -7,13 +7,13 @@ import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from './buil
 import { changeDetection } from './changeDetection';
 import { previewOnlyUrl } from './cliUrls';
 import { loadConfig, type ConfigOverrides } from './config';
+import { actionRoutes, fallbackRefusal, guardRoutes, SOCKET_PATH, warnIfOpen } from './dev/routes';
 import { devManager, previewPage } from './devPages';
-import { readableBy, type HostRules } from './devRequest';
-import { actionRoutes, fallbackRefusal, guardRoutes, SOCKET_PATH, warnWhenOpen } from './devRoutes';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
+import { readableBy, type HostRules } from './request/hosts';
 import { reviewRoutes } from './review/routes';
 import { serverLink } from './serverChannel';
 import {
@@ -105,7 +105,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   // the channel and the statuses shared with the open pages (addons' `experimental_serverChannel`)
   const link = serverLink(sockets, { tests: tests.receive });
   await Promise.all(config.addons.flatMap((addon) => addon.serverChannel?.(link.channel) ?? []));
-  // Which requests are answered at all (src/devRequest.ts). Read anew: the config can change.
+  // Which requests are answered at all (src/request/hosts.ts). Read anew: the config can change.
   const hosts = (): HostRules => ({ host, allowed: config.allowedHosts });
   // the curated review of `soroe tools review create`, shown on the manager's review page
   const indexNow = async () => {
@@ -273,7 +273,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   );
 
   const url = `${tls === undefined ? 'http' : 'https'}://${hostname}:${String(server.port)}/`;
-  warnWhenOpen(hostname);
+  warnIfOpen(hostname);
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
   const shown = config.previewOnly ? previewOnlyUrl(url) : url;
   log.ready(shown, Math.round(performance.now() - t0), count, files.length);

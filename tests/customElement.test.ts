@@ -149,6 +149,10 @@ describe('finding an element', () => {
     expect(storyTags(FILES['src/card.stories.ts'] ?? '')).toEqual({
       component: 'x-card',
       tags: ['x-card', 'x-item', 'x-gone'],
+      subs: [
+        { name: 'Item', local: 'x-item' },
+        { name: 'Gone', local: 'x-gone' },
+      ],
     });
     expect(
       storyTags("const tag = 'x-a';\nexport default { component: tag as string };").component,

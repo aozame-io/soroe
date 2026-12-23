@@ -277,6 +277,16 @@ test('docs pages come from the autodocs tag, as in Storybook (preview, meta or s
     expect(await docsIds()).toEqual(['a--docs', 'c--docs']);
     const { index } = await buildIndex(await loadConfig(root));
     expect(index.entries['a--docs']?.tags).toEqual(['dev', 'test', 'manifest', 'autodocs']);
+    // CSF Factories のプレビューも、書き方によらず同じ
+    for (const code of [
+      "export default definePreview({ tags: ['autodocs'] });",
+      "const preview = definePreview({ tags: ['autodocs'] });\nexport default preview;",
+    ]) {
+      /* oxlint-disable no-await-in-loop -- 同じファイルを書き換えて読む */
+      await Bun.write(join(root, '.soroe/preview.ts'), code);
+      expect(await docsIds()).toEqual(['a--docs', 'c--docs']);
+      /* oxlint-enable no-await-in-loop */
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }

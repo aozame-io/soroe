@@ -2,7 +2,7 @@
  * The dev server's review endpoints: the manager reads the review and takes or dismisses it, and
  * `soroe tools review create` publishes one. Every change is pushed to the open managers.
  */
-import { isOwnJsonRequest, isOwnOrigin, LOCAL_ONLY, type HostRules } from '../devRequest';
+import { isOwnJsonRequest, isOwnOrigin, LOCAL_ONLY, type HostRules } from '../request/hosts';
 import type { StoryIndex } from '../types';
 import {
   createReviewStore,

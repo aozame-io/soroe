@@ -4,7 +4,7 @@
  * MCP endpoint whose tools read the same files, and the texts of the sidebar's search (src/search).
  */
 import type { ResolvedConfig } from '../config';
-import { readableBy } from '../devRequest';
+import { readableBy } from '../request/hosts';
 import { buildSearch } from '../search/build';
 import { SEARCH_FILE } from '../search/parts';
 import { openJson } from '../serverParts';

@@ -23,15 +23,7 @@ import {
   type SnapshotOptions,
   type VisualResult,
 } from './visual';
-import {
-  capture,
-  hasMedia,
-  planShots,
-  prepare,
-  setMedia,
-  stableShot,
-  type Shot,
-} from './visualCapture';
+import { hasMedia, planShots, setMedia, shoot, type Shot } from './visualCapture';
 import { countByStatus, percent, resetReport, summaryMarkdown, writeReport } from './visualReport';
 import { DEFAULT_VIEWPORT, type MissingBaseline, type VisualSettings } from './visualSettings';
 
@@ -72,10 +64,8 @@ export async function checkVisual(
         // oxlint-disable-next-line no-await-in-loop -- 同上
         const result = await withTimeout(
           (async () => {
-            const { area, ignore } = await prepare(view, settings);
-            if (settings.delay !== undefined) await Bun.sleep(settings.delay);
             const baseline = await readBaseline(run.snapshots, file);
-            const { png, note } = await stableShot(() => capture(view, area, viewport), baseline);
+            const { png, note, ignore } = await shoot(view, settings, viewport, baseline);
             return checkSnapshot(run.snapshots, file, png, settings, {
               ignore,
               baseline: baseline ?? null,

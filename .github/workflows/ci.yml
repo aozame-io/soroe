@@ -63,7 +63,7 @@ jobs:
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/nuxtProject.ts tests/fixtures/nuxt-project)
-          e2e=(src packages/ui packages/ui-catalog packages/addon-a11y packages/addon-baseline packages/addon-flow packages/addon-mdx e2e examples/react examples/hono examples/vanilla
+          e2e=(src packages/ui packages/ui-catalog packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx e2e examples/react examples/hono examples/vanilla
             ':!src/skills' ':!src/tools' ':!src/manifest' ':!src/frameworks' ':!src/coverage' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts' ':!src/renderers/preact.tsx')
           decide() {
@@ -112,6 +112,7 @@ jobs:
       - run: mise run lint:files
       - run: mise run lint:deps
       - run: mise run lint:unused
+      - run: mise run lint:arch
       - run: mise run typecheck
       - run: mise run build
       # 公開するサイト（ドキュメントと例のカタログ）。切れたリンクもここで落ちる

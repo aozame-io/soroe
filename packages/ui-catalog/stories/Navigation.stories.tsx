@@ -20,6 +20,7 @@ type Args = { items: readonly NavItem[] };
 const meta: Meta<Args> = {
   title: 'Components/Navigation',
   component: NavList,
+  subcomponents: { Breadcrumbs, SkipLink, Steps },
   args: {
     items: [
       { title: 'Home', href: '#home', icon: <ComponentIcon /> },

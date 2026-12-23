@@ -1,0 +1,174 @@
+/** The structure lint (`mise run lint:arch`, scripts/architecture): what it reports on a small project. */
+import { afterAll, expect, test } from 'bun:test';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { readGraph } from '../scripts/architecture/graph';
+import {
+  browserProblems,
+  budgetProblems,
+  cycleProblems,
+  folderProblems,
+  forbiddenProblems,
+  type Problem,
+} from '../scripts/architecture/rules';
+
+const dir = await realpath(await mkdtemp(join(tmpdir(), 'soroe-architecture-')));
+afterAll(async () => rm(dir, { recursive: true, force: true }));
+
+let count = 0;
+/** The graph of a project made of `files`. */
+async function project(files: Record<string, string>) {
+  count += 1;
+  const root = join(dir, String(count));
+  const all = {
+    'package.json': JSON.stringify({ name: 'p', imports: { '#internal/*': './src/*' } }),
+    ...files,
+  };
+  await Promise.all(Object.entries(all).map(async ([f, text]) => Bun.write(join(root, f), text)));
+  return readGraph(root, ['src/**/*.{ts,tsx}', 'packages/**/*.ts']);
+}
+
+/** The first line of each problem: what was found, without the advice. */
+const found = (problems: Problem[]): string[] =>
+  problems.map((p) => p.message.split('\n')[0] ?? '');
+
+test('reads imports that stay at runtime, through aliases, and leaves type imports out', async () => {
+  const graph = await project({
+    'src/a.tsx': `import type { T } from './types';
+import { type U, b } from '#internal/b';
+import './a.css';
+import { join } from 'node:path';
+import react from 'react';
+// Bun.file is only named in a comment
+export const a = async (t: T, u: U) => [b, join, react, <i />, await import('./lazy'), t, u];`,
+    'src/b.ts': 'export const b = typeof Bun === "undefined" ? 1 : Bun.version; export type U = 1;',
+    'src/types.ts': 'export type T = 1;',
+    'src/lazy.ts': 'export {};',
+    'src/a.css': 'a { color: red }',
+  });
+  expect(graph.get('src/a.tsx')).toEqual({
+    edges: [
+      { to: 'src/b.ts', spec: '#internal/b', dynamic: false },
+      { to: 'src/a.css', spec: './a.css', dynamic: false },
+      { to: 'src/lazy.ts', spec: './lazy', dynamic: true },
+    ],
+    externals: ['node:path', 'react'],
+    usesBun: false,
+  });
+  expect(graph.get('src/b.ts')?.usesBun).toBe(true);
+  expect([...graph.keys()]).toEqual(['src/a.tsx', 'src/b.ts', 'src/lazy.ts', 'src/types.ts']);
+});
+
+test('browser code must not reach a file that uses Node or Bun, however far', async () => {
+  const graph = await project({
+    'src/client/main.ts': "import '../shared';",
+    'src/shared.ts': "import './disk'; import './bunny';",
+    'src/disk.ts': "import { readFile } from 'node:fs/promises'; export { readFile };",
+    'src/bunny.ts': 'export const text = Bun.file("a").text();',
+    'src/server.ts': "import 'node:http'; import './disk';",
+  });
+  const roots = ['src/client/**'];
+  expect(found(browserProblems(graph, { roots, known: [] })).toSorted()).toEqual([
+    'src/bunny.ts <- src/shared.ts <- src/client/main.ts',
+    'src/disk.ts <- src/shared.ts <- src/client/main.ts',
+  ]);
+  const known = ['src/disk.ts <- src/shared.ts <- src/client/main.ts', 'src/gone.ts <- src/a.ts'];
+  expect(found(browserProblems(graph, { roots, known }))).toEqual([
+    'src/bunny.ts <- src/shared.ts <- src/client/main.ts',
+    'src/gone.ts <- src/a.ts',
+  ]);
+});
+
+test('import cycles are found; dynamic imports and type imports do not close one', async () => {
+  const graph = await project({
+    'src/a.ts': "import { b } from './b'; export const a = () => b;",
+    'src/b.ts': "import { c } from './c'; export const b = () => c;",
+    'src/c.ts': "import { a } from './a'; export const c = () => a;",
+    'src/d.ts': "import type { E } from './e'; export const d = (e: E) => e;",
+    'src/e.ts': "import { d } from './d'; export type E = 1; export const e = d;",
+    'src/f.ts': "import { g } from './g'; export const f = g;",
+    'src/g.ts': "export const g = () => import('./f');",
+  });
+  expect(found(cycleProblems(graph, []))).toEqual(['src/a.ts ⇄ src/b.ts ⇄ src/c.ts']);
+  expect(cycleProblems(graph, ['src/c.ts -> src/a.ts'])).toEqual([]);
+  expect(found(cycleProblems(graph, ['src/c.ts -> src/a.ts', 'src/x.ts -> src/y.ts']))).toEqual([
+    'src/x.ts -> src/y.ts',
+  ]);
+});
+
+test('a forbidden direction: by folder, only from server files, or unless through an entry', async () => {
+  const graph = await project({
+    'src/client/preview/p.ts': "import '../manager/m'; import '../shared';",
+    'src/client/manager/m.ts': 'export {};',
+    'src/client/shared.ts': 'export {};',
+    'src/build.ts': "import 'node:fs'; import './client/shared';",
+    'src/pure.ts': "import './client/shared';",
+    'src/api.ts': 'export {};',
+    'packages/x/a.ts': "import '#internal/api'; import '../../src/api';",
+  });
+  const rule = { why: 'why', known: [] };
+  const preview = {
+    ...rule,
+    name: 'a',
+    from: ['src/client/preview/**'],
+    to: ['src/client/manager/**'],
+  };
+  expect(forbiddenProblems(graph, [preview])).toEqual([
+    { rule: 'a', message: 'src/client/preview/p.ts -> src/client/manager/m.ts\n    why' },
+  ]);
+  const server = { ...rule, name: 'b', from: ['src/**'], to: ['src/client/**'], fromServer: true };
+  expect(found(forbiddenProblems(graph, [server]))).toEqual([
+    'src/build.ts -> src/client/shared.ts',
+  ]);
+  const entry = { ...rule, name: 'c', from: ['packages/**'], to: ['src/**'], allowSpec: /^#/u };
+  expect(found(forbiddenProblems(graph, [entry]))).toEqual(['packages/x/a.ts -> src/api.ts']);
+  const except = { ...server, fromServer: false, exceptFrom: ['src/client/**', 'src/pure.ts'] };
+  expect(found(forbiddenProblems(graph, [except]))).toEqual([
+    'src/build.ts -> src/client/shared.ts',
+  ]);
+  const entries = { ...server, fromServer: false, exceptTo: ['src/client/shared.ts'] };
+  expect(found(forbiddenProblems(graph, [entries]))).toEqual([
+    'src/client/preview/p.ts -> src/client/manager/m.ts',
+  ]);
+  // a listed place passes, and a listed place that is gone is reported
+  const known = ['src/client/preview/p.ts -> src/client/manager/m.ts', 'src/old.ts -> src/gone.ts'];
+  expect(found(forbiddenProblems(graph, [{ ...preview, known }]))).toEqual([
+    'src/old.ts -> src/gone.ts',
+  ]);
+});
+
+test('folders next to each other must not import each other', async () => {
+  const graph = await project({
+    'src/tools/t.ts': "import '../review/r'; import '../guards';",
+    'src/review/r.ts': "import '../tools/git'; import '../search/s';",
+    'src/tools/git.ts': 'export {};',
+    'src/search/s.ts': "import '../guards';",
+    'src/guards.ts': 'export {};',
+  });
+  expect(found(folderProblems(graph, { base: 'src', known: [] }))).toEqual([
+    'review ⇄ tools（review -> tools、tools -> review）',
+  ]);
+  expect(folderProblems(graph, { base: 'src', known: ['review -> tools'] })).toEqual([]);
+  const known = ['review -> tools', 'search -> tools'];
+  expect(found(folderProblems(graph, { base: 'src', known }))).toEqual(['search -> tools']);
+});
+
+test('a folder holds a limited number of files; a ceiling that is no longer needed is reported', () => {
+  const files = [
+    'src/a.ts',
+    'src/b.ts',
+    'src/c.ts',
+    'src/x/a.ts',
+    'src/x/b.ts',
+    'tests/a.ts',
+    'top.ts',
+  ];
+  const budgets = { base: ['src', 'src/**'], max: 2, over: {} };
+  expect(found(budgetProblems(files, budgets))).toEqual(['src/ に 3 ファイル（上限 2）']);
+  expect(budgetProblems(files, { ...budgets, over: { src: 3 } })).toEqual([]);
+  expect(found(budgetProblems(files, { ...budgets, over: { src: 3, 'src/x': 9 } }))).toEqual([
+    'src/x/ はもう 2 ファイル以下（上限 9 は要らない）',
+  ]);
+});
