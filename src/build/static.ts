@@ -1,6 +1,7 @@
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
+import { ADDON_NAME as EXPORT_ADDON, FILES_FILE } from '../addons/export/shared';
 import { BuildError } from '../bundler/buildError';
 import { pruneCompileCache } from '../bundler/compileCache';
 import { writeManagerEntry } from '../config/addonEntries';
@@ -73,6 +74,19 @@ function refuseSourceFolder({ outDir, root, staticDirs }: ResolvedConfig, files:
   throw new BuildError([
     `the output folder ${outDir} holds ${relative(root, held)}, and a build deletes its output folder first: choose another folder (-o)`,
   ]);
+}
+
+/**
+ * With the export addon, the catalog can hand itself out as an archive: for that it needs the names of
+ * all its files, those copied from `staticDirs` included.
+ */
+async function writeFileList(outDir: string): Promise<void> {
+  const all = await readdir(outDir, { recursive: true, withFileTypes: true });
+  const files = all
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(outDir, join(entry.parentPath, entry.name)).split(sep).join('/'));
+  // The list itself too: a copy of the catalog can then hand itself out again
+  await Bun.write(join(outDir, FILES_FILE), JSON.stringify([...files, FILES_FILE].toSorted()));
 }
 
 /** Replaces the output folder. */
@@ -172,6 +186,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...mcpFiles,
   ];
   if (check !== true) await writeOutput(config, output);
+  if (check !== true && config.addons.some((addon) => addon.id === EXPORT_ADDON))
+    await writeFileList(config.outDir);
 
   if (statsJson !== undefined && statsJson !== false) {
     const file = join(

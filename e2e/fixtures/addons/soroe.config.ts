@@ -21,5 +21,6 @@ export default defineConfig({
     '@soroe/soroe/addons/devtools',
     '@soroe/soroe/addons/draw',
     '@soroe/soroe/addons/pin-notes',
+    '@soroe/soroe/addons/export',
   ],
 });
