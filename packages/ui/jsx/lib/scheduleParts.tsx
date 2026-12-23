@@ -6,7 +6,8 @@ import type { ReactNode } from '#jsx';
 import type { Tone } from '../../src/badge';
 import { cx } from '../../src/dom';
 import { IconButton } from '../button';
-import type { ScheduleView, Times } from './scheduleTimes';
+import type { Moving } from './scheduleMoving';
+import { isWholeDay, type ScheduleView, type Times } from './scheduleTimes';
 
 import s from './schedule.module.css';
 
@@ -33,32 +34,64 @@ export type ViewProps<E extends ScheduleEvent> = {
   /** Shows a day alone. Undefined where the app has no other views. */
   goTo: ((day: string, view: ScheduleView) => void) | undefined;
   addLabel: (day: string) => string;
+  /** Undefined where the events stay where they are. */
+  moving: Moving<E> | undefined;
 };
 
 type ChipProps<E extends ScheduleEvent> = {
   event: E;
   onOpen: ((event: E) => void) | undefined;
+  moving: Moving<E> | undefined;
+  /** Whether up and down move it too: among the hours, and in the month. */
+  upDown?: boolean;
   className?: string | undefined;
   style?: Record<string, string>;
   children: ReactNode;
 };
 
-/** An event as it is drawn: a button where it can be opened. */
+type Key = Parameters<Moving<ScheduleEvent>['onKeyDown']>[0];
+type Press = Parameters<Moving<ScheduleEvent>['onPointerDown']>[0];
+const ARROWS_ASIDE = 'Shift+ArrowLeft Shift+ArrowRight';
+const ARROWS_ALL = `Shift+ArrowUp Shift+ArrowDown ${ARROWS_ASIDE}`;
+
+/** An event as it is drawn: a button where it can be opened or moved. */
 export function Chip<E extends ScheduleEvent>(props: ChipProps<E>) {
-  const { event, onOpen, style, children } = props;
+  const { event, onOpen, moving, children } = props;
   const { tone = 'accent' } = event;
-  const className = cx(s['event'], tone !== 'neutral' && s[`is-${tone}`], props.className);
-  return onOpen === undefined ? (
-    <div className={className} style={style}>
-      {children}
-    </div>
-  ) : (
+  const drag = moving?.dragged?.id === event.id ? moving.dragged : undefined;
+  const className = cx(
+    s['event'],
+    tone !== 'neutral' && s[`is-${tone}`],
+    moving !== undefined && s['is-movable'],
+    drag !== undefined && s['is-dragged'],
+    props.className,
+  );
+  const style = drag
+    ? { ...props.style, transform: `translate(${String(drag.x)}px, ${String(drag.y)}px)` }
+    : props.style;
+  if (onOpen === undefined && moving === undefined)
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    );
+  const keys = props.upDown === true || !isWholeDay(event) ? ARROWS_ALL : ARROWS_ASIDE;
+  return (
     <button
       className={className}
       style={style}
       type="button"
       data-event={event.id}
-      onClick={() => onOpen(event)}
+      aria-keyshortcuts={moving ? keys : undefined}
+      onClick={() => {
+        if (moving?.wasDrag() !== true) onOpen?.(event);
+      }}
+      {...(moving
+        ? {
+            onKeyDown: (e: Key) => moving.onKeyDown(e, event),
+            onPointerDown: (e: Press) => moving.onPointerDown(e, event),
+          }
+        : {})}
     >
       {children}
     </button>

@@ -7,6 +7,7 @@ import { jsx, render } from '#preact';
 import { toggleClass } from '#ui';
 
 import { parseArgsParam } from '../../../csf/urlArgs';
+import type { Ref } from '../../../options/refs';
 import { listenToPreview, send } from '../../channel';
 import { currentLocale } from '../../i18n';
 import { readScroll, sendScroll, type ScrollPosition } from '../../scroll';
@@ -18,7 +19,16 @@ import { waitsToRun } from '../toolbar/autoplay';
 import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
 import { scrollTogether } from './compareScroll';
-import { canCompare, comparing, loadSource, source, sourceStatus } from './compareSource';
+import {
+  canCompare,
+  comparing,
+  loadSource,
+  nameOf,
+  onThisOrigin,
+  source,
+  sources,
+  sourceStatus,
+} from './compareSource';
 import { messagesFor, type Shown } from './compareTold';
 import { CompareBar, CompareLayer } from './compareView';
 
@@ -41,6 +51,8 @@ let ahead = false;
 let unseen = false;
 /** Whoever drew the comparison last. */
 let drawer: App | undefined;
+/** The catalog the other frame shows. When the reader chooses another, its frame starts anew, where the canvas is scrolled to. */
+let from: Ref | undefined;
 
 const otherFrame = (): HTMLIFrameElement | null => compareLayer.querySelector('iframe');
 const otherWindow = (): Window | null | undefined => otherFrame()?.contentWindow;
@@ -49,33 +61,35 @@ const otherWindow = (): Window | null | undefined => otherFrame()?.contentWindow
  * A catalog on this origin is scrolled by this page itself, in the same frame of the screen as the
  * canvas. One on another origin can only be sent messages, which its own page follows.
  */
-const together =
-  source !== undefined && new URL(source.url, location.href).origin === location.origin
-    ? scrollTogether(() => [iframe.contentWindow, otherWindow()])
-    : undefined;
+const near = sources.some(onThisOrigin)
+  ? scrollTogether(() => [iframe.contentWindow, otherWindow()])
+  : undefined;
+const together = (): typeof near => (from !== undefined && onThisOrigin(from) ? near : undefined);
 
 function scrollBoth(to: ScrollPosition): void {
   scroll = to;
-  if (together === undefined) {
+  const both = together();
+  if (both === undefined) {
     for (const win of [iframe.contentWindow, otherWindow()]) if (win) sendScroll(win, to);
   } else {
-    together.to(to);
+    both.to(to);
   }
 }
 
 /** A frame has loaded while the two scroll together. */
 function scrollWith(win: Window): void {
   if (scroll === undefined) return;
-  if (together === undefined) {
+  const both = together();
+  if (both === undefined) {
     sendScroll(win, scroll);
   } else {
-    together.watch(win);
+    both.watch(win);
   }
 }
 
 function onMessage(ev: MessageEvent): void {
   const to = readScroll(ev.data);
-  if (scroll === undefined || to === undefined || to === null) return;
+  if (scroll === undefined || to === undefined || to === null || together() !== undefined) return;
   const other = otherWindow();
   const target = ev.source === other ? iframe.contentWindow : other;
   if (!target || (ev.source !== other && ev.source !== iframe.contentWindow)) return;
@@ -91,8 +105,8 @@ function loadAhead(e: Event): void {
   if (drawer !== undefined) renderCompare(drawer);
 }
 
-if (source !== undefined) {
-  if (together === undefined) globalThis.addEventListener('message', onMessage);
+if (sources.length > 0) {
+  if (!sources.every(onThisOrigin)) globalThis.addEventListener('message', onMessage);
   // The channel only hears this origin: a catalog on another one never says that it listens
   listenToPreview((msg, ev) => {
     const frame = otherFrame();
@@ -158,9 +172,12 @@ function load({ id, src }: Pick<Shown, 'id' | 'src'>): void {
 /** Decides what the other frame shows. Another story comes at once; changed args too, unless it has to load again for them. */
 function pointOther(app: App): void {
   clearTimeout(settle);
+  const to = source();
   // The globals are known once the canvas is ready
-  if (source === undefined || (!state.previewReady && shown === undefined)) return;
-  const src = `${source.url}/${iframeUrl()}${holds() ? '&embed=true' : ''}`;
+  if (to === undefined || (!state.previewReady && shown === undefined)) return;
+  if (from !== to) stop();
+  from = to;
+  const src = `${to.url}/${iframeUrl()}${holds() ? '&embed=true' : ''}`;
   if (src === shown?.src) return;
   const next = { id: state.selectedId, src };
   if (tell(next)) return;
@@ -173,18 +190,20 @@ function pointOther(app: App): void {
   }
   const first = shown === undefined;
   load(next);
-  if (first && iframe.contentWindow !== null) together?.watch(iframe.contentWindow);
+  if (first && iframe.contentWindow !== null) together()?.watch(iframe.contentWindow);
   scrollBoth(first ? currentScroll() : { x: 0, y: 0 });
 }
 
 function stop(): void {
   clearTimeout(settle);
-  if (together !== undefined) together.stop();
+  const both = together();
+  if (both !== undefined) both.stop();
   else if (scroll !== undefined && iframe.contentWindow !== null)
     sendScroll(iframe.contentWindow, null);
   scroll = undefined;
   shown = undefined;
   listening = undefined;
+  from = undefined;
 }
 
 async function showOnceLoaded(app: App): Promise<void> {
@@ -202,7 +221,8 @@ function loadsAhead(): boolean {
 
 /** Draws the comparison, or takes it away. Called whenever the toolbar or the panel is drawn. */
 export function renderCompare(app: App): void {
-  if (source === undefined) return;
+  const chosen = source();
+  if (chosen === undefined) return;
   drawer = app;
   const on = canCompare() && state.compare !== undefined;
   const view = comparing();
@@ -218,12 +238,14 @@ export function renderCompare(app: App): void {
   render(
     on
       ? jsx(CompareBar, {
-          source,
+          source: chosen,
+          sources,
           status: sourceStatus(),
           view: state.compare,
           position,
           onPosition: move,
           onView: (next: CompareView) => setView(app, next),
+          onSource: (id: string) => setSource(app, id),
         })
       : null,
     compareBar,
@@ -235,7 +257,7 @@ export function renderCompare(app: App): void {
     view === undefined && !unseen
       ? null
       : jsx(CompareLayer, {
-          source,
+          name: nameOf(chosen),
           view: view ?? lastView(),
           src: shown?.frame,
           position,
@@ -256,12 +278,19 @@ function setView(app: App, view: CompareView | undefined): void {
   app.renderToolbar();
 }
 
+/** Compares with another of the config's catalogs, in the same view and at the same place. */
+function setSource(app: App, id: string): void {
+  state.compareWith = id === sources[0]?.id ? undefined : id;
+  syncUrl();
+  app.renderToolbar();
+}
+
 const lastView = (): CompareView =>
   COMPARE_VIEWS.find((v) => v === store.get('compareView')) ?? 'slider';
 
 /** The next story opens in the comparison, when there is a catalog to compare with. */
 export function startCompare(): void {
-  if (source !== undefined) state.compare ??= lastView();
+  if (sources.length > 0) state.compare ??= lastView();
 }
 
 export function toggleCompare(app: App): void {

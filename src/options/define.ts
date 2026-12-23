@@ -190,10 +190,11 @@ export type UserConfig = {
   refs?: Record<string, RefConfig | { disable: boolean } | false> | undefined;
   /**
    * The same catalog from before a change (a build of the main branch, or the last release), as a url or
-   * `{ url, title }`. Adds a toolbar button that shows each story before and after the change.
-   * `--compare <url>` wins.
+   * `{ url, title }`. Adds a toolbar button that shows each story before and after the change. A list
+   * gives several points in the past to choose from in the comparison; the first is shown first.
+   * `--compare <url>` wins, and can be given several times.
    */
-  compare?: string | CompareConfig | undefined;
+  compare?: string | CompareConfig | (string | CompareConfig)[] | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
   /** Storybook's `core` options. `allowedHosts` and `crossOriginIsolated` have an effect. */

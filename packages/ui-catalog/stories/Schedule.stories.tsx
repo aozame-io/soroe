@@ -1,6 +1,6 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect, fn, waitFor } from '@soroe/soroe/test';
+import { expect, fn, waitFor, within } from '@soroe/soroe/test';
 import { Schedule, type ScheduleEvent, type ScheduleProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
@@ -48,6 +48,8 @@ const EVENTS: ScheduleEvent[] = [
  *   `2026-12-22`. The app turns them into the time zone it shows
  * - Events of the same time stand side by side
  * - `onOpen` is a press on an event. `onCreate` is a press on the button of a day, or on a free hour
+ * - With `onMove`, an event is dragged with a mouse to another day or hour, or moved with Shift and
+ *   an arrow key. The app puts the new times into the event
  */
 const meta: Meta<Args> = {
   title: 'Components/Schedule',
@@ -66,10 +68,28 @@ const meta: Meta<Args> = {
 };
 export default meta;
 
-function Shown({ day: firstDay, view: firstView, ...props }: Args) {
+function Shown({ day: firstDay, view: firstView, events: first, ...props }: Args) {
   const [day, setDay] = useState(firstDay);
   const [view, setView] = useState(firstView);
-  return <Schedule {...props} day={day} view={view} onDayChange={setDay} onViewChange={setView} />;
+  const [events, setEvents] = useState(first);
+  return (
+    <Schedule
+      {...props}
+      events={events}
+      day={day}
+      view={view}
+      onDayChange={setDay}
+      onViewChange={setView}
+      onMove={(moved, times) =>
+        setEvents(
+          events.with(
+            events.findIndex(({ id }) => id === moved.id),
+            { ...moved, ...times },
+          ),
+        )
+      }
+    />
+  );
 }
 
 function OneView({ day: first, ...props }: Args) {
@@ -95,6 +115,33 @@ export const Week: StoryObj<Args> = {
     await userEvent.click(canvas.getByRole('button', { name: '2 more' }));
     await waitFor(() => expect(canvas.getByText('Tuesday, December 22, 2026')).toBeVisible());
     await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
+    // Shift and an arrow move an event, and it keeps the focus
+    const standup = await canvas.findByRole('button', { name: /Standup/u });
+    standup.focus();
+    const focused = (name: RegExp) =>
+      waitFor(() => expect(canvas.getByRole('button', { name })).toHaveFocus());
+    await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+    await focused(/Standup\s*9:45/u);
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    await waitFor(() =>
+      expect(
+        within(canvas.getByRole('region', { name: 'Tuesday, December 22, 2026' })).getByRole(
+          'button',
+          { name: /Standup/u },
+        ),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Shift>}{ArrowUp}{/Shift}');
+    await focused(/Standup\s*9:30/u);
+    await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+    await waitFor(() =>
+      expect(
+        within(canvas.getByRole('region', { name: 'Monday, December 21, 2026' })).getByRole(
+          'button',
+          { name: /Standup/u },
+        ),
+      ).toHaveFocus(),
+    );
   }),
 };
 
