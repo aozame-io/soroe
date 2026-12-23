@@ -75,15 +75,19 @@ export type CoverageResult = {
   lines: number;
 };
 
-/** `lcov.info`, the format most coverage services and editors read. */
-export function toLcov(map: CoverageMap): string {
+/**
+ * `lcov.info`, the format most coverage services and editors read. Files are named from `root`,
+ * as in the lcov of Vitest (and so of Storybook's Vitest addon): services match those names
+ * against the repository, where a full path of the machine that ran the tests means nothing.
+ */
+export function toLcov(map: CoverageMap, root: string): string {
   return sorted(map)
     .map(([path, file]) => {
       const fns = [...file.functions.values()].toSorted((a, b) => a.line - b.line);
       const lines = [...file.lines].toSorted(([a], [b]) => a - b);
       const t = totalsOf(file);
       return [
-        `SF:${path}`,
+        `SF:${relative(root, path)}`,
         ...fns.map((f) => `FN:${String(f.line)},${f.name}`),
         ...fns.map((f) => `FNDA:${String(f.count)},${f.name}`),
         `FNF:${String(t.functions[1])}`,
@@ -158,7 +162,7 @@ export async function writeCoverage(
   html = false,
 ): Promise<CoverageResult> {
   await mkdir(dir, { recursive: true });
-  await Bun.write(join(dir, 'lcov.info'), toLcov(map));
+  await Bun.write(join(dir, 'lcov.info'), toLcov(map, root));
   await Bun.write(join(dir, 'coverage-storybook.json'), JSON.stringify(toIstanbul(map)));
   if (html) await writeCoverageHtml(map, dir, root);
   return { table: coverageTable(map, root), lines: Number(percent(allTotals(map).lines)) };

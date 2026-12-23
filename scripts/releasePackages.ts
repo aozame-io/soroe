@@ -56,22 +56,35 @@ export async function manifest(dir: string): Promise<Manifest> {
   return parseManifest(await Bun.file(path).text(), path);
 }
 
+/** packages/* のうち、package.json のあるもの */
+async function workspaceDirs(): Promise<string[]> {
+  const entries = await readdir('packages', { withFileTypes: true });
+  const dirs = entries
+    .filter((e) => e.isDirectory())
+    .map((e) => `packages/${e.name}`)
+    .toSorted();
+  const there = await Promise.all(dirs.map((dir) => Bun.file(`${dir}/package.json`).exists()));
+  return dirs.filter((_dir, i) => there[i] === true);
+}
+
 /** 公開するパッケージのディレクトリ。本体（.）を先頭に、packages/* のうち private でないものと、作ったフォルダを出すもの */
 export async function packages(): Promise<string[]> {
-  const entries = await readdir('packages', { withFileTypes: true });
-  const names = entries
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name)
-    .toSorted();
+  const dirs = await workspaceDirs();
   const found = await Promise.all(
-    names.map(async (name) => {
-      const dir = `packages/${name}`;
-      if (!(await Bun.file(`${dir}/package.json`).exists())) return undefined;
+    dirs.map(async (dir) => {
       const pkg = await manifest(dir);
       return pkg.private && pkg.output === undefined ? undefined : dir;
     }),
   );
   return ['.', ...found.filter((d) => d !== undefined)];
+}
+
+/**
+ * 版を一緒に上げるパッケージ。公開しないもの（private）も入る: 出さなくても、古い版のまま残ると、
+ * どれが今の版か分からなくなる。そろっているかの検査（packagesAligned）は公開するものだけを見る
+ */
+export async function versioned(): Promise<string[]> {
+  return ['.', ...(await workspaceDirs())];
 }
 
 /** そのパッケージの、npm に出すフォルダ */

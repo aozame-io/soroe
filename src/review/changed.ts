@@ -6,7 +6,7 @@
 import { resolve, sep } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
-import { changedFiles, git } from '../project/git';
+import { changedFiles, changedPath, git } from '../project/git';
 import { importGraph } from '../project/graph';
 import { listChanged } from '../project/listChanged';
 import type { Project } from '../tools/toolset';
@@ -65,7 +65,7 @@ export async function changedReview(
     git(config.root, ['rev-parse', 'HEAD']),
   ]);
   if (typeof found === 'string') throw new Error(`--review: ${found}`);
-  const absolute = (file: string): string => resolve(files.root, file);
+  const absolute = (file: string): string => changedPath(files, file);
   const isShared = (file: string): boolean =>
     common.has(absolute(file)) || globals.includes(absolute(file));
   const changed = [...files.changed, ...files.new].toSorted((a, b) => a.localeCompare(b));
