@@ -121,6 +121,7 @@
     "#ui/jsx": "./packages/ui/jsx/soroe.ts",
     "#ui/*": "./packages/ui/src/*.ts",
     "#ui/*.css": "./packages/ui/src/*.css",
+    "#ui/*.woff2": "./packages/ui/src/*.woff2",
     "#vendor/*": "./vendor/*"
   },
   "files": [

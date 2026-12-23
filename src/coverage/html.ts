@@ -6,7 +6,7 @@
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
-import { allTotals, percent, sorted, totalsOf, type Totals } from './report';
+import { allTotals, percent, sorted, totalsOf, type Totals } from './totals';
 import type { CoverageMap, FileCoverage } from './v8';
 
 const STYLE = `

@@ -238,6 +238,11 @@ run = [
 description = "GitHub Actions のワークフローの書き間違い（arbitre。run: のシェルは shellcheck で）と、Dependabot の設定も含めた危ない書き方（zizmor。ネットワークを使わない検査だけ）を調べる"
 run = ["arbitre", "zizmor --offline --min-severity=low .github/workflows .github/dependabot.yml"]
 
+[tasks."lint:arch"]
+description = "構成の決まり（docs/ARCHITECTURE.md）を確かめる。ブラウザーで動くコードにサーバー側が混ざっていないか、import の輪、層やパッケージの境界、1 つのフォルダに溜まったファイルの数"
+depends = ["setup"]
+run = "bun scripts/architecture.ts"
+
 [tasks."lint:unused"]
 description = "未使用のファイル・export・依存が無いか確かめる（knip）"
 depends = ["setup"]
@@ -318,7 +323,7 @@ depends = ["setup"]
 run = "bun scripts/manifestMcp.ts"
 
 [tasks."test:nuxt"]
-description = "本物の Nuxt（4 と 3。版は scripts/nuxtProject.ts に固定）を一時フォルダーに入れ、nuxt.config・レイヤー・モジュール・自動インポートがストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "本物の Nuxt（4 と 3。版は scripts/nuxtProject.ts に固定）を一時フォルダに入れ、nuxt.config・レイヤー・モジュール・自動インポートがストーリーに効くかを Chrome で確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
 run = "bun scripts/nuxtProject.ts"
 
@@ -511,6 +516,11 @@ description = "npm の依存をまとめて上げる（対話式）。上げた�
 depends = ["setup"]
 run = "bunx syncpack update -i"
 
+[tasks.move]
+description = "ファイルかフォルダを動かし、それを指している所（import・#internal/...・package.json の exports・設定・ドキュメント）をリポジトリ中で書き直す。`mise run move -- src/a.ts src/topic/a.ts`。置き場所の決まりは docs/ARCHITECTURE.md"
+depends = ["setup"]
+run = "bun scripts/move.ts"
+
 # --- 関門 ----------------------------------------------------------------------
 
 [tasks.check]
@@ -523,6 +533,7 @@ depends = [
   "lint:files",
   "lint:deps",
   "lint:unused",
+  "lint:arch",
   "lint:actions",
   "typecheck",
   "test:coverage",
@@ -538,6 +549,7 @@ depends = [
   "lint:md",
   "lint:files",
   "lint:deps",
+  "lint:arch",
   "typecheck",
   "test:changed",
 ]
