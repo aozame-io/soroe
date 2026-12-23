@@ -31,7 +31,11 @@ function registerPanels(app: App): void {
       title: t('Controls'),
       order: 10,
       paramKey: 'controls',
-      badge: (ctx) => Object.values(ctx.argTypes).filter((at) => at.table?.disable !== true).length,
+      // As in Storybook: the rows that have a control (not actions, events or disabled rows)
+      badge: (ctx) =>
+        Object.values(ctx.argTypes).filter(
+          (at) => at.control !== undefined && at.control !== false && at.table?.disable !== true,
+        ).length,
       render: () => <ControlsPanel app={app} />,
     });
   }

@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”或“0.1.0-alpha.3 之后新增”的章节需要 0.1.0-alpha.4 或更高版本；标有“0.1.0-alpha.4 之后新增”的章节需要 0.1.0-alpha.5 或更高版本。这些都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.3：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”或“0.1.0-alpha.3 之后新增”的章节需要 0.1.0-alpha.4 或更高版本；标有“0.1.0-alpha.4 之后新增”的章节需要 0.1.0-alpha.5 或更高版本；标有“0.1.0-alpha.5 之后新增”的章节需要 0.1.0-alpha.6 或更高版本。这些都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.3：
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.6
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -16,6 +16,53 @@ npm view @soroe/soroe dist-tags
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-alpha.6 {#010-alpha6}
+
+自 0.1.0-alpha.5 以来的新增内容：
+
+- 支持[使用 Vite 的项目](./configure/vite.md)：`soroe dev`、`build` 和 `test` 会读取项目的 `vite.config.*`，包括别名、`define`、`.env` 文件、CSS 设置和插件。`viteFinal` 的用法与 Storybook 相同
+- 框架模式的 [React Router](./get-started/frameworks/react-router.md)，以及 [TanStack Router 和 TanStack Start](./get-started/frameworks/tanstack-react.md)：路由模块可以在故事中运行，每个故事都有自己的路由器
+- [在 Node 上运行 Vitest](./configure/vite.md#vitest)：`@soroe/soroe/vitest` 可以直接用 `npx vitest` 运行
+- [并排查看组件](./get-started/browse-stories.md#see-components-side-by-side)：一个实时绘制所有组件的页面，跟随工具栏的主题、语言、背景和视口
+- [绘制](./addons/bundled/draw.md)：在共享屏幕的评审中，可在故事和文档页面上使用激光笔、画笔、图形、文字、橡皮擦以及撤销和重做
+- [图钉备注](./addons/bundled/pin-notes.md)：指向元素，写下需要更改的内容，并将备注复制为 Markdown，交给 pull request 或 AI 代理
+- [将设计稿叠加到故事上](./addons/bundled/design.md#laying-the-design-over-the-story)：以半透明或差异的方式，将图片或 Figma 画框叠加到组件上
+- 渲染菜单中的[放大文字和浏览器缩放](./addons/bundled/devtools.md#text-size-and-browser-zoom)，按浏览器和手机提供的档位模拟
+- `soroe test` 会在故事的[每个模式](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages)（例如深色或其他语言）下运行 play 函数和无障碍检查
+- 即使故事没有 play 函数，`soroe test` 也会因[未处理的错误](./writing-tests/interaction-testing.md#unhandled-errors)判定它失败
+- [视觉测试](./writing-tests/visual-testing.md#what-is-captured)会在可见元素带有 `aria-busy="true"` 时等待，并能发现大面积的细微颜色变化
+- [多语言的文档页面](./writing-docs/autodocs.md#in-more-than-one-language)：说明、标题和 MDX 页面会跟随工具栏的语言
+- 面向 AI 代理：[构建好的目录可以作为 MCP 服务器](./ai/mcp.md#a-built-catalog)，`docs show` 会列出子组件，[测试结果](./ai/tools.md#testing-stories)带有失败所在的文件和行，以及故事的控制台输出
+- Soroe UI 新增[应用外层的页面](./ui/components/layout.md#the-page-around-an-app)、[可在任何地方发出的提示消息](./ui/components/feedback.md#a-message-that-goes-away)、[经过你的路由器的链接](./ui/components/navigation.md)、`busy` 按钮，以及表单中每个控件的 `name`
+- 插件可以用 [`loadStory()` 和 `createElement()`](./addons/addons-api.md) 在一个故事中绘制另一个故事
+- 侧边栏的搜索框新增清除按钮
+- [`soroe test --changed`](./writing-tests/in-ci.md#only-what-changed) 只测试与你的更改有关的故事
+- [视觉测试报告](./writing-tests/visual-testing.md#reading-the-results)会放大显示细小的变化，并提供把基准图和新截图叠在一起比较的滑块
+- 包内附带[类型声明](./writing-stories/typescript.md#type-checking)，`tsconfig.json` 不再需要为 Soroe 做任何设置
+- [控件](./essentials/controls.md)更接近 Storybook 11.1：`control: 'file'`、为没有值的 arg 提供“Set boolean”一类的按钮、带时间的日期，以及 `table.subcategory` 和 `table.readonly`
+- [文档块](./writing-docs/doc-blocks.md)：`<Canvas withToolbar>` 和 `<Source>` 的更多选项
+- [Vue](./get-started/frameworks/vue.md)：用于安装 Pinia 等插件的 `setup()`、通过 args 传入的具名插槽，参数表中还会列出 `defineModel`、插槽和 `defineExpose`
+
+变更：
+
+- 开发服务器只响应 `localhost`、IP 地址和通过 `--host` 指定的名称。其他名称会得到 403：请把反向代理的名称写入 [`core.allowedHosts`](./api/main-config.md#security)。其他网站的页面无法读取它的 `index.json` 和清单
+- 输出文件夹包含项目或其中有故事文件时（例如 `-o .` 或 `-o src`），`soroe build` 会停止
+- `soroe test` 会[在故事之间还原页面](./writing-tests/interaction-testing.md#the-page-between-stories)：上一个故事留在 `<body>`、存储和滚动位置中的内容不会再影响下一个故事
+- `soroe test <文字>` 没有匹配的故事时以 1 退出；`soroe index` 在有故事文件无法索引时也以 1 退出
+- 标签、条件 args（`if`）、loader 的顺序和 `mapping` 的行为更接近 Storybook
+- 自动文档页面中，第一个故事上方不再有“Primary”标题，与 Storybook 一致
+
+修复：
+
+- 在构建好的目录中，参数表和代码面板现在显示组件的真实名称
+- 控件面板较窄时，参数名不再从中间断开
+- 以 `definePreview({ tags: ['autodocs'] })` 编写的预览，现在会为每个组件生成文档页面
+- 给 `soroe test --maxWorkers` 传入非数字的值时，不再出现一个故事都没运行却报告成功的情况。它接受数字或 `50%` 这样的比例
+- 名称类似 `ライト`、`ダーク` 的视觉测试模式不再共用同一个基准图文件。这些模式的基准图会使用新的文件名
+- 故事文件中的注释、字符串和 JSX 文字不再被当作代码读取（例如注释里的 `export const`）
+
+有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.5 {#010-alpha5}
 
@@ -44,8 +91,6 @@ npm view @soroe/soroe dist-tags
 - [属性表](./writing-docs/autodocs.md)现在能读取类型参数带默认值的 props
 - 重新加载目录后，[MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 的模拟始终生效。以前部分请求会发到真实网络
 - 文档页上也有[主题](./essentials/themes.md)菜单；在[伪类状态](./addons/bundled/pseudo-states.md)菜单中选择时，菜单不再关闭
-
-有两个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)和[页面流程图](./writing-docs/screen-flows.md)。
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -166,4 +211,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: df14e17df1cf -->
+<!-- translated from: 48fa90f561b2 -->

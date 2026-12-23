@@ -161,7 +161,7 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 
 ## 使用多种语言 {#in-more-than-one-language}
 
-_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。Storybook 没有类似功能。_
+_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。Storybook 没有类似功能。_
 
 `parameters.docs.translate` 可以把文档页面中的文字替换为工具栏所选语言的文字。切换语言时，页面会重新绘制。返回 `undefined` 则保留原文：
 
@@ -195,4 +195,4 @@ export default {
 
 侧边栏请参阅[自定义标签](../configure/sidebar-and-urls.md#custom-labels)，MDX 页面请参阅[多种语言的页面](./mdx.md#pages-in-more-than-one-language)。
 
-<!-- translated from: da0dd0ce3f28 -->
+<!-- translated from: 05a7dbf8875c -->

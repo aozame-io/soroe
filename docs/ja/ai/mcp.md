@@ -57,7 +57,7 @@ export default defineConfig({
 
 ## ビルドしたカタログ {#a-built-catalog}
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_
+_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）_
 
 ビルド済みのカタログも、公開するファイル（[マニフェスト](./manifests.md)、ストーリーのインデックス、検索用のテキスト）だけで
 エージェントに応えられます。ソースを読まず、ブラウザーも動かさないので、それらが必要なツール（`test-run`、`inspect-*`、`review-create`、
@@ -129,4 +129,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 `@storybook/mcp` に渡してください）、ビルドしたカタログが合成しているカタログ（`refs`）、ログインが必要な合成カタログへのサインイン。
 ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーのアドレスを返します。
 
-<!-- translated from: 8de9eeed00e4 -->
+<!-- translated from: 04fbbd323960 -->

@@ -73,7 +73,7 @@ addons.setConfig({
 });
 ```
 
-_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_ 全局变量改变时会重新绘制标签，因此标签可以跟随工具栏的语言：
+_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）_ 全局变量改变时会重新绘制标签，因此标签可以跟随工具栏的语言：
 
 ```ts nocheck
 import { addons } from '@soroe/soroe/manager';
@@ -107,4 +107,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: 04001f161cfc -->
+<!-- translated from: f61a444acd47 -->

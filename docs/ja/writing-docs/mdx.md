@@ -118,7 +118,7 @@ You can place a <Button label="real button" /> right in a paragraph.
 
 ## 複数の言語のページ {#pages-in-more-than-one-language}
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_
+_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）_
 
 ページはほかの MDX のページを読み込めます。訳のページを `translations` として export すると、グローバルの `locale` に合うものが
 表示されます（無ければ [i18n アドオン](../addons/bundled/i18n.md)の既定の言語）。`ja` は `ja-JP` のときにも使われます。
@@ -168,4 +168,4 @@ export default defineConfig({
 - 言語を書いたコードブロック（` ```tsx `）は、`<Source>` と同じく色分けされ、コピーのボタンが付きます。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーはプロジェクトのレンダラーが描画します。
 
-<!-- translated from: 294a82af7b6d -->
+<!-- translated from: 3d749c0ca04d -->

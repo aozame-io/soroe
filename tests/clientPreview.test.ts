@@ -652,6 +652,16 @@ describe('preview runtime', () => {
     document.body.append(input);
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
     input.remove();
+    // In a shadow root (a Lit component) the page sees the host as the target, and the input only
+    // as the first of the event's path. happy-dom does not retarget, so the event is made that way.
+    const host = document.createElement('div');
+    const inner = document.createElement('input');
+    host.attachShadow({ mode: 'open' }).append(inner);
+    document.body.append(host);
+    const typed = new KeyboardEvent('keydown', { key: 'm', bubbles: true });
+    typed.composedPath = () => [inner, host, document.body, document];
+    host.dispatchEvent(typed);
+    host.remove();
     expect(posted('shortcut')).toEqual([
       {
         soroe: true,

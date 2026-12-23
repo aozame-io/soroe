@@ -85,7 +85,7 @@ addons.setConfig({
 });
 ```
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md)):_ the labels are drawn again when a global changes, so they can
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md)):_ the labels are drawn again when a global changes, so they can
 follow the language of the toolbar:
 
 ```ts nocheck

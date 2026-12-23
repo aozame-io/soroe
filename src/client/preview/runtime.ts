@@ -19,7 +19,7 @@ import { createConsoleCapture } from './consoleCapture';
 import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
-import { isTyping, mustFind, setFeatures } from './dom';
+import { forwardShortcuts, mustFind, setFeatures } from './dom';
 import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
@@ -192,18 +192,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     }
   });
 
-  // Forward keyboard shortcuts to the manager when focus is inside the iframe.
-  document.addEventListener('keydown', (e) => {
-    if (isTyping(e.target)) return;
-    post({
-      type: 'shortcut',
-      key: e.key,
-      code: e.code,
-      shift: e.shiftKey,
-      alt: e.altKey,
-      meta: e.metaKey || e.ctrlKey,
-    });
-  });
+  forwardShortcuts(post);
 
   post({
     type: 'previewReady',

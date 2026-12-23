@@ -167,7 +167,16 @@ export function packageComponentDoc(
   fromDir: string,
   member?: string,
 ): ComponentDoc | undefined {
-  const entry = typesEntry(spec, fromDir);
+  return packageEntryDoc(typesEntry(spec, fromDir), spec, name, member);
+}
+
+/** `packageComponentDoc` once the import's declaration file (`entry`) is known. */
+export function packageEntryDoc(
+  entry: string | undefined,
+  spec: string,
+  name: string,
+  member?: string,
+): ComponentDoc | undefined {
   const file = entry === undefined ? undefined : readFile(entry);
   const found =
     file === undefined

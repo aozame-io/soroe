@@ -178,7 +178,7 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 
 ## 複数の言語で書く {#in-more-than-one-language}
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。Storybook には無い機能です。_
+_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。Storybook には無い機能です。_
 
 `parameters.docs.translate` を使うと、ドキュメントページの言葉を、ツールバーで選んだ言語のものに置き換えられます。言語を変えると
 ページは描き直されます。`undefined` を返した文字は元のまま表示します。
@@ -215,4 +215,4 @@ export default {
 サイドバーは[独自のラベル](../configure/sidebar-and-urls.md#custom-labels)、MDX のページは
 [複数の言語のページ](./mdx.md#pages-in-more-than-one-language)を見てください。
 
-<!-- translated from: da0dd0ce3f28 -->
+<!-- translated from: 05a7dbf8875c -->

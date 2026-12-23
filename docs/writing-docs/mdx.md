@@ -121,7 +121,7 @@ framework, so pass content to your components through props.
 
 ## Pages in more than one language
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
 
 A page can import other MDX pages. Export some of them as `translations`, and the page shows the one for the
 `locale` global (or the default locale of the [i18n addon](../addons/bundled/i18n.md)). `ja` is used for `ja-JP` too:

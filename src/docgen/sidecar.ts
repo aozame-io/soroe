@@ -10,6 +10,7 @@ import { dirname, extname, join, relative } from 'node:path';
 import type { ResolvedConfig } from '../config';
 import { ownPath } from '../ownPaths';
 import type { ElementFinder } from './elements';
+import { openPackageDocs, type PackageDocs } from './packageCache';
 import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
 import { packageComponentDoc } from './packages';
 import { componentDocs, reexportedDocs, type ComponentDoc } from './react';
@@ -58,6 +59,7 @@ async function storyDocgen(
   story: string,
   cache: Map<string, Promise<FileDocs>>,
   lazy: boolean,
+  kept?: PackageDocs,
 ): Promise<FileDocs[]> {
   const { imports, found, main } = await readStory(root, story);
   const dir = dirname(story);
@@ -66,6 +68,7 @@ async function storyDocgen(
   const out: FileDocs[] = [];
   let mainLocal: { file: string; exported: string } | undefined;
   const named = new Map<string, Map<string, string>>();
+  const read = kept?.doc ?? packageComponentDoc;
   for (const name of [main, ...found.subcomponents.map((s) => s.local)]) {
     const [local = '', member] = name?.split('.') ?? [];
     const binding = found.bindings.get(local);
@@ -94,7 +97,7 @@ async function storyDocgen(
     }
     const key = `${binding.spec}\0${binding.imported}\0${member ?? ''}`;
     if (!packageDocs.has(key))
-      packageDocs.set(key, packageComponentDoc(binding.spec, binding.imported, dir, member));
+      packageDocs.set(key, read(binding.spec, binding.imported, dir, member));
     const doc = packageDocs.get(key);
     if (doc !== undefined)
       out.push({
@@ -196,6 +199,8 @@ export async function writeDocgenModules(
 ): Promise<Map<string, string>> {
   const cache = new Map<string, Promise<FileDocs>>();
   const out = new Map<string, string>();
+  // a build reads the packages' components now: what an earlier run read is used where it still holds
+  const kept = linked && find === undefined ? await openPackageDocs(root) : undefined;
   // Every story file's docgen at once (most of it is reading files). Package types are cached as
   // they are read; that cache is filled the same way whoever asks first (docgen/types.ts).
   const docs = await Promise.all(
@@ -204,10 +209,11 @@ export async function writeDocgenModules(
       .map(async (story): Promise<[string, FileDocs[]]> => [
         story,
         await (find === undefined
-          ? storyDocgen(root, story, cache, !linked)
+          ? storyDocgen(root, story, cache, !linked, kept)
           : elementDocs(story, find)),
       ]),
   );
+  await kept?.save();
   await Promise.all(
     docs.map(async ([story, files]) => {
       if (files.length === 0) return;

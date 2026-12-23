@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 import { configureActions } from '../src/actions';
 import { actionLog } from '../src/client/serialize';
 import { deliver, flush, setupDom } from './dom';
-import { $, $$, bootManager, entry, managerConfigScript, type Boot } from './managerBoot';
+import { $, $$, bootManager, entry, managerConfigScript, path, type Boot } from './managerBoot';
 
 setupDom(managerConfigScript());
 
@@ -43,8 +43,13 @@ describe('configureActions in the preview', () => {
 
 describe('the Actions panel', () => {
   let booted: Boot;
+  /** The story on screen: the preview says which story an action comes from. */
+  const shown = (): string => path()?.split('/').at(-1) ?? '';
   const action = async (name: string, more: Record<string, unknown> = {}): Promise<void> => {
-    deliver({ type: 'action', name, args: [], time: Date.now(), ...more }, booted.preview.win);
+    deliver(
+      { type: 'action', id: shown(), name, args: [], time: Date.now(), ...more },
+      booted.preview.win,
+    );
     await flush();
   };
   const names = (): (string | null)[] => $$('.soroe-log-name').map((el) => el.textContent);
@@ -60,7 +65,10 @@ describe('the Actions panel', () => {
 
   test('keeps 50 entries, or as many as `limit` says: the oldest go first', async () => {
     for (let i = 0; i < 52; i += 1)
-      deliver({ type: 'action', name: `call${String(i)}`, args: [], time: i }, booted.preview.win);
+      deliver(
+        { type: 'action', id: shown(), name: `call${String(i)}`, args: [], time: i },
+        booted.preview.win,
+      );
     await flush();
     expect(names()).toHaveLength(50);
     expect(names().at(-1)).toBe('call2');

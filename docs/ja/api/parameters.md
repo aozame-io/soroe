@@ -34,11 +34,13 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `docs.extractArgTypes`                                   | docgen を置き換える `(component) => argTypes`                                                | [サブコンポーネント](../writing-stories/stories-for-multiple-components.md#subcomponents)                 |
 | `docs.page`、`docs.container`、`docs.components`         | React で書いた自前のページのテンプレート・コンテナー・コンポーネント（互換プラグインが要る） | [ドキュメントブロック](../writing-docs/doc-blocks.md#your-own-blocks-in-react)                            |
 | `docs.subtitle`                                          | ドキュメントページのタイトルの下に出す文                                                     | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
+| `componentSubtitle`                                      | `docs.subtitle` と同じ文。Storybook の古い名前で、両方あるときはこちらを使う                 | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `docs.toc`                                               | `true` か `{ headingSelector, title, … }`。ページの横に目次を出す                            | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }`            | [ビジュアルテスト](../writing-tests/visual-testing.md)                                                    |
 | `chromatic`                                              | `visual` より低い優先度で読む（`modes`、`diffThreshold`、`disableSnapshot` など）            | [ビジュアルテスト](../writing-tests/visual-testing.md#coming-from-chromatic)                              |
 | `msw`                                                    | `{ handlers }` か配列（msw アドオン）                                                        | [ネットワークリクエストのモック](../writing-stories/mocking-data-and-modules/mocking-network-requests.md) |
 | `i18n`                                                   | `{ locales, defaultLocale, dir }`                                                            | [ロケール](../addons/bundled/i18n.md)                                                                     |
+| `locale`                                                 | ストーリーを開いたときにカタログが切り替えるロケール                                         | [ロケール](../addons/bundled/i18n.md)                                                                     |
 | `themes`                                                 | `{ themeOverride, disable }`                                                                 | [Themes](../essentials/themes.md)                                                                         |
 | `pseudo`                                                 | `{ hover, focus, …, rootSelector }`                                                          | [疑似状態](../addons/bundled/pseudo-states.md)                                                            |
 | `design`                                                 | `{ type, url, name, accessToken }` か配列                                                    | [デザイン](../addons/bundled/design.md)                                                                   |
@@ -75,4 +77,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: d3a76b4416d2 -->
+<!-- translated from: a04065e30780 -->

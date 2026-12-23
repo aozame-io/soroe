@@ -3,12 +3,13 @@
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
 "Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
 0.1.0-alpha.2 or later. "Added after 0.0.3" and "Added after 0.1.0-alpha.3" need
-0.1.0-alpha.4 or later, and "Added after 0.1.0-alpha.4" needs 0.1.0-alpha.5 or later. These are pre-releases that
+0.1.0-alpha.4 or later, and "Added after 0.1.0-alpha.4" needs 0.1.0-alpha.5 or later, and
+"Added after 0.1.0-alpha.5" needs 0.1.0-alpha.6 or later. These are pre-releases that
 you install as `@alpha`. A plain install gives you 0.0.3:
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.6
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,6 +21,77 @@ npm view @soroe/soroe dist-tags
 
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.1.0-alpha.6
+
+Added since 0.1.0-alpha.5:
+
+- [Projects that use Vite](./configure/vite.md): `soroe dev`, `build` and `test` read the project's `vite.config.*`, with
+  its aliases, `define`, `.env` files, CSS settings and plugins. `viteFinal` works as in Storybook
+- [React Router](./get-started/frameworks/react-router.md) in framework mode, and
+  [TanStack Router and TanStack Start](./get-started/frameworks/tanstack-react.md): route modules work in stories, each
+  with a router of its own
+- [Vitest on Node](./configure/vite.md#vitest): `@soroe/soroe/vitest` works with a plain `npx vitest`
+- [Components side by side](./get-started/browse-stories.md#see-components-side-by-side): a page with every component
+  drawn live, which follows the toolbar's theme, language, background and viewport
+- [Draw](./addons/bundled/draw.md): a laser pointer, pens, shapes, text, an eraser, undo and redo over stories and docs
+  pages, for reviews on a shared screen
+- [Pin notes](./addons/bundled/pin-notes.md): point at an element, write what should change, and copy the notes as
+  Markdown for a pull request or an AI agent
+- [The design over the story](./addons/bundled/design.md#laying-the-design-over-the-story): lay an image or a Figma frame
+  over the component, faded or as the difference
+- [Larger text and browser zoom](./addons/bundled/devtools.md#text-size-and-browser-zoom) in the Rendering menu, in the
+  steps that browsers and phones offer
+- `soroe test` runs every story in [each of its modes](./writing-tests/accessibility-testing.md#dark-mode-themes-and-languages),
+  such as dark or another language, with its play function and accessibility check
+- `soroe test` fails a story on an [unhandled error](./writing-tests/interaction-testing.md#unhandled-errors), also when
+  the story has no play function
+- [Visual tests](./writing-tests/visual-testing.md#what-is-captured) wait while something visible has `aria-busy="true"`,
+  and catch a faint color change that covers an area
+- [Docs pages in more than one language](./writing-docs/autodocs.md#in-more-than-one-language): descriptions, titles and
+  MDX pages follow the language of the toolbar
+- For AI agents: [a built catalog as an MCP server](./ai/mcp.md#a-built-catalog), subcomponents in `docs show`, and
+  [test results](./ai/tools.md#testing-stories) with the file and line of a failure and the story's console output
+- Soroe UI has [the page around an app](./ui/components/layout.md#the-page-around-an-app),
+  [toasts from anywhere](./ui/components/feedback.md#a-message-that-goes-away), links that
+  [go through your router](./ui/components/navigation.md), a `busy` button, and a `name` for every control in a form
+- Addons can draw a story inside another one with [`loadStory()` and `createElement()`](./addons/addons-api.md)
+- The sidebar search has a button to clear it
+- [`soroe test --changed`](./writing-tests/in-ci.md#only-what-changed) runs only the stories that your changes concern
+- The [visual test report](./writing-tests/visual-testing.md#reading-the-results) shows a small change enlarged, and has
+  a slider that lays the baseline and the new screenshot over each other
+- The package ships its [type declarations](./writing-stories/typescript.md#type-checking), so your `tsconfig.json` needs
+  no settings for Soroe
+- [Controls](./essentials/controls.md) as in Storybook 11.1: `control: 'file'`, a "Set boolean" kind of button for an arg
+  without a value, date with time, `table.subcategory` and `table.readonly`
+- [Doc blocks](./writing-docs/doc-blocks.md): `<Canvas withToolbar>` and more options of `<Source>`
+- [Vue](./get-started/frameworks/vue.md): `setup()` for plugins such as Pinia, named slots from args, and `defineModel`,
+  slots and `defineExpose` in the args table
+
+Changed:
+
+- The dev server answers only to `localhost`, to addresses and to the name given with `--host`. Other names get a 403:
+  list the name of a reverse proxy in [`core.allowedHosts`](./api/main-config.md#security). Pages of other websites
+  cannot read its `index.json` and manifests
+- `soroe build` stops when the output folder contains the project or holds story files, as with `-o .` or `-o src`
+- `soroe test` [puts the page back between stories](./writing-tests/interaction-testing.md#the-page-between-stories): what
+  a story left in `<body>`, in storage or in the scroll position no longer reaches the next one
+- `soroe test <text>` exits 1 when the text matches no story, and `soroe index` when a story file cannot be indexed
+- Tags, conditional args (`if`), the order of loaders and `mapping` follow Storybook more closely
+- Automatic docs pages have no "Primary" heading over the first story, as in Storybook
+
+Fixed:
+
+- In a built catalog, the args table and the Code panel show the component's real name
+- The Controls panel no longer breaks arg names in the middle when it is narrow
+- A preview written as `definePreview({ tags: ['autodocs'] })` gives every component its docs page
+- `soroe test --maxWorkers` with a value that is not a number ran no story and still succeeded. It takes a number or a
+  share such as `50%`
+- Visual test modes with names such as `ライト` and `ダーク` shared one baseline file. Their baselines get new file names
+- Comments, strings and JSX text in a story file are no longer read as code, for example an `export const` in a comment
+
+Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.5
 
@@ -59,9 +131,6 @@ Fixed:
 - [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) mocks answer after every reload. Some requests reached the real network before
 - The [themes menu](./essentials/themes.md) is on docs pages too, and the
   [pseudo-states](./addons/bundled/pseudo-states.md) menu stays open while you choose
-
-Two addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md) and
-[screen flows](./writing-docs/screen-flows.md).
 
 ## 0.1.0-alpha.4
 

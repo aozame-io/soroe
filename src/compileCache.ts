@@ -155,6 +155,19 @@ export async function cached(
   return value;
 }
 
+/**
+ * A file of another cache that lives in the same folder (docgen/packageCache.ts), so that one folder
+ * holds everything a CI keeps between runs. `name` is kept when the folder is pruned.
+ */
+export function compileCacheFile(root: string, name: string): string | undefined {
+  if (process.env['SOROE_COMPILE_CACHE'] === 'off') return undefined;
+  const dir = compileCacheDir(root);
+  const keys = used.get(dir) ?? new Set<string>();
+  used.set(dir, keys);
+  keys.add(name);
+  return join(dir, `${name}.json`);
+}
+
 /** After a build: removes the entries of `root`'s cache that this process did not use. */
 export async function pruneCompileCache(root: string): Promise<void> {
   const dir = compileCacheDir(root);

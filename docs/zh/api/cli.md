@@ -59,15 +59,15 @@ soroe <command> [options]
 
 ## 环境变量 {#environment-variables}
 
-| 变量                  | 含义                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------- |
-| `BUN_CHROME_PATH`     | `test` 使用的 Chrome                                                                                    |
-| `CI`                  | 设置后，`test --visual` 在缺少基准图时失败                                                              |
-| `SOROE_BUN`           | 用于运行的 Bun 可执行文件（通过 npm、pnpm 或 Yarn 安装时）                                              |
-| `SOROE_CACHE_DIR`     | 存放所下载的 Bun 的位置（默认 `~/.cache/soroe`）                                                        |
-| `SOROE_COMPILE_CACHE` | `off` 停止重用已编译的 Vue / Svelte / MDX 文件（[CI 速度](../writing-tests/in-ci.md#speed)）            |
-| `SOROE_DEBUG`         | `1` 输出选用了哪个 Bun                                                                                  |
-| `SOROE_GOOGLE_FONTS`  | `off` 使 `next/font/google` 不获取 Google Fonts（[Next.js](../get-started/frameworks/nextjs.md#fonts)） |
+| 变量                  | 含义                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUN_CHROME_PATH`     | `test` 使用的 Chrome                                                                                                                          |
+| `CI`                  | 设置后，`test --visual` 在缺少基准图时失败                                                                                                    |
+| `SOROE_BUN`           | 用于运行的 Bun 可执行文件（通过 npm、pnpm 或 Yarn 安装时）                                                                                    |
+| `SOROE_CACHE_DIR`     | 存放所下载的 Bun 的位置（默认 `~/.cache/soroe`）                                                                                              |
+| `SOROE_COMPILE_CACHE` | `off` 停止重用已编译的 Vue / Svelte / MDX 文件以及包组件的 docgen；`on` 在 CI 中也写出该 docgen（[CI 速度](../writing-tests/in-ci.md#speed)） |
+| `SOROE_DEBUG`         | `1` 输出选用了哪个 Bun                                                                                                                        |
+| `SOROE_GOOGLE_FONTS`  | `off` 使 `next/font/google` 不获取 Google Fonts（[Next.js](../get-started/frameworks/nextjs.md#fonts)）                                       |
 
 ## 配置文件夹 {#a-config-folder}
 
@@ -124,4 +124,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: cd0cded13b53 -->
+<!-- translated from: b28fab88635e -->
