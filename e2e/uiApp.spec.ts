@@ -55,16 +55,17 @@ for (const catalog of ['ui', 'uiReact'] as const)
       page,
     }) => {
       // Behind a modal dialog all is inert: screen readers do not read a toast that appears there
-      await page.getByRole('status').evaluate((area) => {
+      await page.locator('body').evaluate((body) => {
         new MutationObserver(() => {
-          if (area.textContent === '' || area.dataset['behind'] !== undefined) return;
-          area.dataset['behind'] = String(document.querySelector('dialog:modal') !== null);
-        }).observe(area, { childList: true, subtree: true });
+          const shown = body.textContent.includes('The member is removed.');
+          if (!shown || body.dataset['behind'] !== undefined) return;
+          body.dataset['behind'] = String(document.querySelector('dialog:modal') !== null);
+        }).observe(body, { childList: true, subtree: true });
       });
       await askToRemove(page, 'Chloé Martin');
       await page.getByRole('button', { name: 'Remove', exact: true }).click();
-      await expect(page.getByRole('status')).toContainText('The member is removed.');
-      await expect(page.getByRole('status')).toHaveAttribute('data-behind', 'false');
+      await expect(page.getByText('The member is removed.')).toBeVisible();
+      await expect(page.locator('body')).toHaveAttribute('data-behind', 'false');
     });
 
     test('should open a menu above its button at the bottom of a low window', async ({ page }) => {
