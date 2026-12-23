@@ -197,3 +197,29 @@ test("pages written for Storybook import its doc blocks modules: they get soroe'
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('a page can import other pages: they are compiled too, also when only they changed', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-mdx-'));
+  try {
+    const config = { ...(await loadConfig(root)), root: dir, cacheDir: join(dir, '.cache') };
+    const outer = join(dir, 'Page.mdx');
+    await Bun.write(outer, `import Part from './parts/Part.mdx';\n\n# Page\n\n<Part />\n`);
+    // importing each other must not run forever
+    const part = join(dir, 'parts/Part.mdx');
+    await Bun.write(part, `import Page from '../Page.mdx';\n\nFirst text {typeof Page}\n`);
+
+    const target = await compileMdx(outer, config);
+    const imported = /from "(?<path>[^"]*Part\.mdx\.js)"/u.exec(await Bun.file(target).text());
+    const compiledPart = imported?.groups?.['path'] ?? '';
+    expect(await Bun.file(compiledPart).text()).toContain('First text');
+    expect(await Bun.file(compiledPart).text()).toContain(target);
+
+    // a package that is not there is left for the bundler to report
+    await Bun.write(part, `import { x } from 'no-such-package';\n\nSecond text {x}\n`);
+    await compileMdx(outer, config);
+    expect(await Bun.file(compiledPart).text()).toContain('Second text');
+    expect(await Bun.file(compiledPart).text()).toContain('"no-such-package"');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

@@ -10,7 +10,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Introduction](./get-started/index.md)
 - [Install](./get-started/install.md)
-- [What's new](./whats-new.md): what 0.1.0-alpha.4 adds to 0.0.3, and how to install it
+- [What's new](./whats-new.md): what 0.1.0-alpha.5 adds to 0.0.3, and how to install it
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
 - [Live examples](./examples.md)
@@ -106,7 +106,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Using addons](./addons/index.md)
 - Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md), [DevTools](./addons/bundled/devtools.md),
-  [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
+  [Pin notes](./addons/bundled/pin-notes.md), [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
   [Tag badges](./addons/bundled/tag-badges.md), [Dark mode](./addons/bundled/dark-mode.md),
   [React Router](./addons/bundled/react-router.md),
   [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md), [react-i18next](./addons/bundled/react-i18next.md),

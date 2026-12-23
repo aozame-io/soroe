@@ -121,7 +121,8 @@ export type ToManager =
       error?: string;
       stack?: string | undefined;
     }
-  | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }
+  /** With `argTypes` when the project translates their descriptions (`parameters.docs.translate`). */
+  | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource; argTypes?: ArgTypes }
   | { type: 'navigate'; id: string }
   | {
       type: 'shortcut';

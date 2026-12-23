@@ -19,5 +19,6 @@ export default defineConfig({
     '@soroe/soroe/addons/links',
     '@soroe/soroe/addons/design',
     '@soroe/soroe/addons/devtools',
+    '@soroe/soroe/addons/pin-notes',
   ],
 });

@@ -7,16 +7,19 @@ import { Button, ButtonLink, IconButton, type ButtonProps } from '@soroe/ui/prea
 import { inEnglish } from './language';
 
 /**
- * 操作のボタンです。ラベルは「何が起きるか」を動詞で書きます。
+ * A button for an action. Its label is a verb that says what will happen.
  *
- * - `tone="primary"` は、その画面でいちばんしてほしい操作に 1 つだけ。取り消せない操作は `danger`
- * - 並べて置くバーや、行の中では `quiet`（指すまで枠を出さない）。狭い行では `size="s"` も
- * - フォームを送るボタンには `type="submit"` を付ける（何も書かなければ `button`）
- * - ダイアログを開け閉めするときは、`onClick` ではなく `opens` / `closes` にダイアログの `id` を渡す
- * - 行や表の中など狭い所では `IconButton`。外へのリンクは `ButtonLink`
+ * - `tone="primary"` is for the one action that matters most in a view. `danger` is for what cannot
+ *   be undone
+ * - `quiet` is for bars and rows: no frame until it is pointed at. In a narrow row, add `size="s"`
+ * - A button that sends a form needs `type="submit"`. Without it, it is a `button`
+ * - To open or close a dialog, give `opens` / `closes` the `id` of the dialog instead of using
+ *   `onClick`
+ * - In tight places such as rows and tables, use `IconButton`. For a link that looks like a button,
+ *   use `ButtonLink`
  */
 const meta: Meta<ButtonProps> = {
-  title: '部品/Button',
+  title: 'Components/Button',
   component: Button,
   subcomponents: { ButtonLink, IconButton },
   args: {

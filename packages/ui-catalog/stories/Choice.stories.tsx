@@ -8,13 +8,13 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 選択肢です。1 つだけ選ぶなら `radio`、いくつでも選べるなら `checkbox`。
+ * Options to choose from: `radio` for exactly one, `checkbox` for any number.
  *
- * - `Choices` でまとめ、`label` に質問を書く。`radio` は同じ `name` を付ける
- * - 選択肢が 6 つを超えたら `Select`、押した時に効く入・切は `Switch`
+ * - Group them in `Choices` and write the question in `label`. Every `radio` gets the same `name`
+ * - For more than six options use `Select`; for on and off that works at once, `Switch`
  */
 const meta: Meta<ChoicesProps> = {
-  title: '部品/Choice',
+  title: 'Components/Choice',
   component: Choices,
   subcomponents: { Choice },
   args: { inline: false },

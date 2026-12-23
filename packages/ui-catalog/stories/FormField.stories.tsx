@@ -13,16 +13,18 @@ import {
 import { inEnglish } from './language';
 
 /**
- * フォームの 1 項目です。ラベル・説明・エラーを、入力欄と結びます。
+ * One item of a form. It connects the label, the hint and the error with the field.
  *
- * - `children` は入力欄を描く関数。渡される値を、そのまま入力欄に広げる
- * - `hint` は間違える前に読む説明、`error` は使えない理由と直し方。`error` があると、欄も赤くなる
- * - 必須の項目は、`required` にその言葉（「必須」など）を渡す。`*` だけにしない
- * - `error` は、出たときに読み上げられる。送って失敗したときは、最初に直す欄へフォーカスも移す
- * - 続けて並べるときは `Stack` に入れる
+ * - `children` is a function that draws the field: spread what it gets onto the field
+ * - `hint` is read before a mistake, `error` says what is wrong and how to fix it. With an `error`
+ *   the field turns red
+ * - For a required item, give `required` the word for it ("required"), not only a `*`
+ * - An `error` is read out when it appears. After a failed submit, also move the focus to the first
+ *   field to fix
+ * - Put items one below the other in a `Stack`
  */
 const meta: Meta<FormFieldProps> = {
-  title: '部品/FormField',
+  title: 'Components/FormField',
   component: FormField,
   subcomponents: { Select, TextArea },
   args: {

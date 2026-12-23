@@ -6,14 +6,14 @@ import { SearchField, type SearchFieldProps } from '@soroe/ui/preact';
 import { inEnglish } from './language';
 
 /**
- * 検索の言葉を入れる欄です。
+ * A field for words to search for.
  *
- * - 言葉があるときだけ、消すボタンが出る。Escape でも消える
- * - ダイアログの中では、言葉があるうちの Escape は欄だけが使い、ダイアログは閉じない
- * - 目に見えるラベルを置かないときは `aria-label` を書く。`placeholder` は名前の代わりにならない
+ * - With text in it, there is a button to clear it. Escape does the same
+ * - In a dialog, while there is text, Escape is for the field alone: the dialog stays open
+ * - Without a visible label, write an `aria-label`. A `placeholder` is not a name
  */
 const meta: Meta<SearchFieldProps> = {
-  title: '部品/SearchField',
+  title: 'Components/SearchField',
   component: SearchField,
   args: { 'aria-label': 'Search', placeholder: 'Find components' },
 };

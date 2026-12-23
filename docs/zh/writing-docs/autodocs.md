@@ -125,6 +125,7 @@ part 和 state。这些 arg 名称会设置元素的对应部分，参见 [Lit](
 | `docs.argTypes`              | MDX 中 `<ArgTypes>` 块的相同设置                                                           |
 | `docs.extractArgTypes`       | 代替 docgen，返回组件的 argTypes                                                           |
 | `docs.toc`                   | 页面旁边的目录（[文档块](./doc-blocks.md)）                                                |
+| `docs.translate`             | 用读者的语言显示标题、名称和说明（[见下文](#in-more-than-one-language)）                   |
 
 要自己编写页面，请创建一个 MDX 文件，用 `<Meta of={…} />` 指向同一批故事（[MDX](./mdx.md)）。它会替换生成的页面。
 
@@ -148,3 +149,41 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
 <!-- translated from: 9a09269ddc0c -->
+
+## 使用多种语言 {#in-more-than-one-language}
+
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。Storybook 没有类似功能。_
+
+`parameters.docs.translate` 可以把文档页面中的文字替换为工具栏所选语言的文字。切换语言时，页面会重新绘制。返回 `undefined` 则保留原文：
+
+```ts file=.soroe/preview.ts project=translate
+import type { Preview } from '@soroe/soroe';
+
+const JAPANESE: Record<string, string> = {
+  'components-button': 'A button, in Japanese',
+  'components-button--disabled': 'Its disabled state, in Japanese',
+};
+
+export default {
+  parameters: {
+    docs: {
+      translate: ({ id }: { id: string }, { globals }: { globals: Record<string, unknown> }) =>
+        globals['locale'] === 'ja' ? JAPANESE[id] : undefined,
+    },
+  },
+} satisfies Preview;
+```
+
+第一个参数包含以下值：
+
+| 键     | 值                                                                                                             |
+| ------ | -------------------------------------------------------------------------------------------------------------- |
+| `kind` | `'title'`（标题的一部分）、`'name'`（故事名称）、`'subtitle'`、`'component'`、`'story'`、`'arg'`（各自的说明） |
+| `id`   | 组件的 id、故事的 id；参数则为 `components-button--size`                                                       |
+| `text` | 没有译文时显示的文字。来自注释的说明是 HTML，因此请用 `id` 查找译文                                            |
+
+说明请以 Markdown 返回，可以使用 `**粗体**`、`` `代码` ``、链接和列表；参数表中不支持列表。“控件”面板也会显示翻译后的参数说明。
+
+侧边栏请参阅[自定义标签](../configure/sidebar-and-urls.md#custom-labels)，MDX 页面请参阅[多种语言的页面](./mdx.md#pages-in-more-than-one-language)。
+
+<!-- translated from: c9880d57ff5f -->

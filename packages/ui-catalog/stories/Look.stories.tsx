@@ -27,13 +27,16 @@ import { inEnglish } from './language';
 type Args = { size: 's' | 'm' | 'l'; accent: TokenColor };
 
 /**
- * 見た目は 2 つの所で変えられます。どちらも CSS の変数だけで効くので、変えても部品は描き直しません。
+ * The look can be changed in two places. Both work through CSS variables alone, so nothing is drawn
+ * again.
  *
- * - アプリ全体は `UiProvider` の `tokens`。色・角の丸み・文字と部品の大きさ・フォント。ライトとダークで別の色にできる
- * - 部品 1 つは `size` と `accent`。色の上の文字は、読めるほうの黒か白になる
+ * - For the whole app, `tokens` of `UiProvider`: colors, corners, the size of text and components,
+ *   and fonts. Light and dark can have colors of their own
+ * - For one component, `size` and `accent`. The text on the color is black or white, whichever is
+ *   easier to read
  */
 const meta: Meta<Args> = {
-  title: '見本/見た目を変える',
+  title: 'Examples/Change the look',
   args: { size: 'm', accent: '#0f7b4d' },
   argTypes: {
     size: { control: 'inline-radio', options: ['s', 'm', 'l'] },
@@ -91,7 +94,7 @@ export const Large: StoryObj<Args> = {
   }),
 };
 
-/** 明るい色では、上の文字が黒になります。 */
+/** On a light color the text becomes black. */
 export const LightAccent: StoryObj<Args> = { ...OneComponent, args: { accent: '#ffc800' } };
 
 const OWN: Tokens = {

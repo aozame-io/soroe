@@ -8,14 +8,15 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 終わったことを、少しの間だけ知らせます。`NoticeArea` の中に出します。
+ * Tells for a moment that something is done. It goes in a `NoticeArea`.
  *
- * - ポインターやフォーカスが乗っている間は、時間が止まる
- * - `actions` があるものと `danger` は、閉じるまで消えない。読み終える前や、ボタンに着く前に消えると困るから
- * - 見逃すと困ることは、画面にも残す
+ * - The time stops while the pointer or the focus is on it
+ * - With `actions`, or as `danger`, it stays until it is closed: it must not go away before people
+ *   have read it or reached the button
+ * - If missing it would be a problem, show it on the page too
  */
 const meta: Meta<ToastProps> = {
-  title: '部品/Toast',
+  title: 'Components/Toast',
   component: Toast,
   args: { children: 'Everything is saved.', tone: 'success', onClose: fn() },
   argTypes: { actions: { control: false } },

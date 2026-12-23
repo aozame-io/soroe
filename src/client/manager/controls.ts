@@ -14,6 +14,7 @@ import {
 import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes, uiLang } from '../i18n';
+import { inline } from '../inlineMarkdown';
 import { controlFor } from './controlInputs';
 
 import b from '#ui/button.module.css';
@@ -71,7 +72,8 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
       ? h(
           'td',
           { class: s['col-desc'] },
-          at.description ?? '',
+          // Markdown, as in Storybook
+          inline(h('span'), at.description ?? ''),
           type === '' ? null : h('div', { class: s['type'] }, h('code', null, type)),
         )
       : null,

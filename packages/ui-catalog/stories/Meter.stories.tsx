@@ -6,13 +6,14 @@ import { Meter, Skeleton, Spinner, Stack, type MeterProps } from '@soroe/ui/prea
 import { inEnglish } from './language';
 
 /**
- * 終わりのある量が、いまどれだけかを見せます。空き容量や、使った回数など。
+ * How much there is now of something that has an end, such as free space or calls used.
  *
- * - 作業の進み具合は `Progress`。`Meter` は、増えたり減ったりしながら続くもの
- * - 色だけに意味を持たせない。多すぎることは `text` にも書く
+ * - For the progress of a task use `Progress`. A `Meter` goes up and down for as long as it is
+ *   there
+ * - Color is never the only signal: write in `text` that it is too much
  */
 const meta: Meta<MeterProps> = {
-  title: '部品/Meter',
+  title: 'Components/Meter',
   component: Meter,
   subcomponents: { Skeleton, Spinner },
   args: { label: 'Storage', value: 3, max: 5, text: '3 of 5 GB' },
@@ -33,7 +34,10 @@ export const Full: StoryObj<MeterProps> = {
   args: { value: 5, text: '5 of 5 GB: full', tone: 'danger' },
 };
 
-/** 読み込む前の形です。読み上げは `Spinner` の `label` に任せます。 */
+/**
+ * The shape before the content is there. Leave the words for screen readers to the `label` of a
+ * `Spinner`.
+ */
 export const Loading: StoryObj<MeterProps> = {
   render: () => (
     <Stack>

@@ -8,14 +8,15 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * だいたいの値を選びます。ぴったりの値が要るときは `NumberField`。
+ * Choose a value that is about right. For an exact one use `NumberField`.
  *
- * - 単位は `format` で付ける。見える値と、読まれる値の両方が変わる
- * - 矢印・Page Up / Down・Home・End で動く。線を押しても動くので、つかんで引けない人も使える
- * - 2 つの値の間を選ぶのは `RangeSlider`。片方の端は、もう片方を越えない
+ * - Add the unit with `format`. It changes both what is seen and what is read out
+ * - Arrow keys, Page Up, Page Down, Home and End move it. So does pressing the line, for people who
+ *   cannot drag
+ * - `RangeSlider` chooses what is between two values. One end does not pass the other
  */
 const meta: Meta<SliderProps> = {
-  title: '部品/Slider',
+  title: 'Components/Slider',
   component: Slider,
   subcomponents: { RangeSlider },
   args: { value: 40, format: (value) => `${String(value)}%` },

@@ -18,12 +18,15 @@ import { SEARCH_FILE } from './search/parts';
 import { copyStaticDirs } from './staticDirs';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './tools/edge/build';
 import type { StoryIndex } from './types';
+import type { VisualSettings } from './visualSettings';
 
 export type BuildResult = {
   outDir: string;
   /** The project folder, and `test --coverage`'s file filter. */
   root: string;
   coverage: CoverageFilter;
+  /** `visual` of the config, whose modes the tests run in. */
+  visual: VisualSettings;
   index: StoryIndex;
   /** Paths in the output (with `check`: the ones a build would write). */
   files: string[];
@@ -179,6 +182,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     outDir: config.outDir,
     root: config.root,
     coverage: config.coverage,
+    visual: config.visual,
     index,
     files: output.map(([path]) => path).toSorted(),
     ms,

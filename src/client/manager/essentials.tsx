@@ -19,6 +19,7 @@ import { toggleOutline } from './outline';
 import { A11yPanel } from './panelA11y';
 import { ActionsPanel, CodePanel, InteractionsPanel } from './panelViews';
 import { addPanel, addShortcut, addTool } from './registry';
+import { keepLabels } from './sidebarLabels';
 import { feature, state } from './state';
 
 function registerPanels(app: App): void {
@@ -135,4 +136,5 @@ function registerTools(app: App): void {
 export function registerEssentials(app: App): void {
   registerPanels(app);
   registerTools(app);
+  keepLabels(app);
 }

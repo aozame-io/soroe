@@ -13,6 +13,8 @@ import { collectCoverage, startCoverage } from './coverage/collect';
 import type { CoverageResult } from './coverage/report';
 import { errorSource, located } from './errorSource';
 import { log } from './log';
+import { checkModes, settingsOf } from './modeRuns';
+import { isAborted, unlessAborted } from './runnerAbort';
 import { isHeld, runStory, waitForRuntime } from './runnerPage';
 import { report } from './runnerReport';
 import { serveDir, serverUrl } from './serveStatic';
@@ -141,23 +143,6 @@ export async function openView(
   return view;
 }
 
-/** (A function: the signal changes while a story is awaited, which narrowing does not know.) */
-const isAborted = (signal: AbortSignal | undefined): boolean => signal?.aborted === true;
-
-/** Rejects as soon as `signal` aborts, without waiting for the story on screen. */
-async function unlessAborted<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
-  if (signal === undefined) return work;
-  const { promise, reject } = Promise.withResolvers<never>();
-  const abort = (): void => reject(signal.reason);
-  signal.addEventListener('abort', abort, { once: true });
-  if (signal.aborted) abort();
-  try {
-    return await Promise.race([work, promise]);
-  } finally {
-    signal.removeEventListener('abort', abort);
-  }
-}
-
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const {
     filter,
@@ -248,11 +233,22 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
         // oxlint-disable-next-line no-await-in-loop -- 同上
         result = await located(result, source);
         const shot = result.status === 'passed';
-        const shots =
-          visualRun === undefined || !shot
-            ? []
-            : // oxlint-disable-next-line no-await-in-loop -- 同上
-              await checkVisual(view, entry, visualRun);
+        let shots: VisualResult[] = [];
+        if (shot) {
+          // oxlint-disable-next-line no-await-in-loop -- 同上
+          const settings = await settingsOf(view, built.visual);
+          if (visualRun !== undefined && settings.disable !== true) {
+            // oxlint-disable-next-line no-await-in-loop -- 同上
+            shots = await checkVisual(view, entry, visualRun, settings, a11y);
+          } else {
+            const flags = { visual: visualRun !== undefined, a11y };
+            // oxlint-disable-next-line no-await-in-loop -- 同上
+            const failed = await checkModes(view, entry, settings, timeout, flags);
+            if (failed.length > 0)
+              result = { ...result, status: 'failed', error: failed.join('\n      ') };
+          }
+          if (isAborted(signal)) return;
+        }
         const visualFailures = shots.filter((r) => isVisualFailure(r)).length;
         if (visualFailures > 0) {
           const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;

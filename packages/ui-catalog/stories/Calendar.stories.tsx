@@ -15,18 +15,24 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 1 か月から日を選びます。`RangeCalendar` は、ここからここまで。
+ * Choose a day in a month. `RangeCalendar` is for a period.
  *
- * - 日は `2026-12-22` の形の文字。時刻も時差も持たないので、誕生日がずれない
- * - 矢印で日、Home と End で週の端、Page Up と Page Down で月、Shift を足すと年を動く
- * - 言葉・数字・週の始まり・週末・右から左の並び・暦は `locale` に合う。どれもブラウザーが持っている
- * - ほかの暦で見せるときは `ja-JP-u-ca-japanese`（和暦）のように書く。渡す日と受け取る日は、いつも西暦の `2026-12-22`
- * - 祝日などは `noteOf` で渡す。点が付き、下に名前が出る。祝日の一覧は持っていない
- * - お店の時刻で今日を決めるなら `today={todayIn('Asia/Tokyo')}`
- * - 選べない日（`min`・`max`・`isOff`）にも、矢印では乗れる。何日が選べないかを耳でも分かるように
+ * - A day is a string such as `2026-12-22`. It has no time and no time zone, so a birthday never
+ *   moves
+ * - Arrow keys move by day, Home and End to the ends of the week, Page Up and Page Down by month,
+ *   and with Shift by year
+ * - Words, digits, first day of the week, weekend, direction and calendar follow `locale`. All of
+ *   them come from the browser
+ * - For another calendar, write for example `ja-JP-u-ca-japanese` (Japanese eras). The days you
+ *   pass and get are always Gregorian: `2026-12-22`
+ * - Pass holidays and the like with `noteOf`: the day gets a dot, and its name shows below. No list
+ *   of holidays is included
+ * - If the time of the shop decides what today is, use `today={todayIn('Asia/Tokyo')}`
+ * - Arrow keys also reach the days that cannot be chosen (`min`, `max`, `isOff`), so that everyone
+ *   can find out which they are
  */
 const meta: Meta<CalendarProps> = {
-  title: '部品/Calendar',
+  title: 'Components/Calendar',
   component: Calendar,
   subcomponents: { RangeCalendar },
   args: {
@@ -74,7 +80,7 @@ export const Default: StoryObj<CalendarProps> = {
     await waitFor(() => expect(canvas.getByRole('grid', { name: 'December 2026' })).toBeVisible());
   }),
 };
-/** 並びも数字も週末も国ごとに違う。下の 4 つは、西暦でない暦。 */
+/** Order, digits and weekends differ by country. The last four are not Gregorian. */
 export const Countries: StoryObj<CalendarProps> = {
   render: (args) => (
     <Grid column="l">
@@ -91,7 +97,10 @@ export const Countries: StoryObj<CalendarProps> = {
     await expect(canvas.getByRole('grid', { name: 'ธันวาคม 2569' })).toBeVisible();
   }),
 };
-/** 元号の変わり目。1 月 7 日までは昭和 64 年、8 日からは平成元年。題は、フォーカスのある日の元号になる。 */
+/**
+ * Where the era changes: until January 7 it is Shōwa 64, from the 8th it is Heisei 1. The title has
+ * the era of the focused day.
+ */
 export const EraChange: StoryObj<CalendarProps> = {
   args: {
     locale: 'ja-JP-u-ca-japanese',
@@ -112,7 +121,10 @@ const HOLIDAYS: Partial<Record<string, string>> = {
   '2026-05-05': 'こどもの日',
   '2026-05-06': '振替休日',
 };
-/** 祝日。日にフォーカスかポインターが来ると、下に名前が出る。耳では、日の名前のあとに読まれる。 */
+/**
+ * Holidays. The name shows below when a day has the focus or the pointer. Screen readers say it
+ * after the day.
+ */
 export const Holidays: StoryObj<CalendarProps> = {
   args: {
     locale: 'ja-JP',
@@ -129,7 +141,7 @@ export const Holidays: StoryObj<CalendarProps> = {
     await waitFor(() => expect(canvas.getByText('5月3日 憲法記念日')).toBeVisible());
   }),
 };
-/** 年末まで、週末をのぞく。 */
+/** Until the end of the year, without weekends. */
 export const SomeDaysOff: StoryObj<CalendarProps> = {
   args: {
     min: '2026-12-07',

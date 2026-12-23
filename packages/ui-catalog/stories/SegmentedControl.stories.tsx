@@ -9,14 +9,16 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 少ない中から 1 つを選び、すぐに効かせます。
+ * Choose one of a few, with an effect at once.
  *
- * - 中身はラジオボタン。Tab キーで選んだものに行き、矢印で選ぶ
- * - 画面を切り替えるのは `Tabs`、5 つより多いときは `Select`、送るまで効かないものは `Choice`
- * - 1 つだけの入・切は `ToggleButton`。ラベルは押す前も後も同じにする（「太字」。「太字を切る」にしない）
+ * - It is made of radio buttons: the Tab key goes to the chosen one, arrow keys choose
+ * - To switch views use `Tabs`, for more than five `Select`, and for what works only after sending
+ *   a form `Choice`
+ * - One thing that is on or off is a `ToggleButton`. Its label stays the same: "Bold", not "Turn
+ *   bold off"
  */
 const meta: Meta<SegmentedControlProps> = {
-  title: '部品/SegmentedControl',
+  title: 'Components/SegmentedControl',
   component: SegmentedControl,
   subcomponents: { ToggleButton },
   args: {

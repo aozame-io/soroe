@@ -111,6 +111,27 @@ You can place a <Button label="real button" /> right in a paragraph.
 
 写在组件标签之间的子内容是渲染成 DOM 的 Markdown，而不是你所用框架的元素，因此请通过 props 向组件传递内容。
 
+## 多种语言的页面 {#pages-in-more-than-one-language}
+
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_
+
+页面可以导入其他 MDX 页面。将译文页面导出为 `translations`，就会显示与全局变量 `locale` 对应的页面（没有时使用 [i18n 插件](../addons/bundled/i18n.md)的默认语言）。`ja` 也用于 `ja-JP`：
+
+```mdx nocheck
+import { Meta } from '@soroe/soroe/blocks';
+
+import Ja from './ja/Introduction.mdx';
+import Zh from './zh/Introduction.mdx';
+
+export const translations = { ja: Ja, zh: Zh };
+
+<Meta title="Introduction" />
+
+# Acme UI
+```
+
+译文页面不需要 `<Meta>`。请将它们排除在 [`docs` 的 glob](../configure/index.md) 之外，例如写成 `docs: ['docs/*.mdx']`，否则它们会作为单独的页面出现在侧边栏中。
+
 ## remark 和 rehype 插件 {#remark-and-rehype-plugins}
 
 与 Storybook 的 docs 插件一样，通过插件选项中的 `mdxPluginOptions` 传入。
@@ -139,4 +160,4 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 - 在开发服务器上保存 MDX 文件时，只重新编译并渲染该页面。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: e4a413ba56b0 -->
+<!-- translated from: fe4d6012fda6 -->

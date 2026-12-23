@@ -42,7 +42,7 @@
 
 ## 日本語の文章は yomiyasu で整える
 
-- `docs/ja/` のページと `site/ui/propsJa.ts` の説明を足す・直すときは、毎回 `yomiyasu` スキル（`.claude/skills/yomiyasu`）を読み、
+- `docs/ja/` のページと `packages/ui-catalog/texts/`（props の説明とカタログの説明文）の日本語を足す・直すときは、毎回 `yomiyasu` スキル（`.claude/skills/yomiyasu`）を読み、
   コミットの前にその手順で推敲する。頼まれるのを待たない。手順と、このリポジトリだけの決まりは docs/_translations.md の「日本語の推敲」。
 - `.claude/skills/yomiyasu` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）の写しなので、手で直さない。
 

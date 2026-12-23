@@ -8,14 +8,15 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 短い言葉の並びです。付いているラベルや、効いている絞り込みなど。
+ * A row of short words, such as labels or active filters.
  *
- * - `onRemove` を渡すと、1 つずつ外せる。外したあと、フォーカスは隣のボタンに移る
- * - `removeLabel` には、どれを外すかも入れる（「new を外す」）。全部が「外す」だと、聞いて区別できない
- * - 1 つだけの短い言葉は `Badge`
+ * - With `onRemove`, each can be removed. The focus then moves to the button beside it
+ * - Say in `removeLabel` which one is removed ("Remove new"). If all say "Remove", they sound the
+ *   same
+ * - For a single short word, use `Badge`
  */
 const meta: Meta<TagsProps> = {
-  title: '部品/Tags',
+  title: 'Components/Tags',
   component: Tags,
   args: {
     label: 'Filters',

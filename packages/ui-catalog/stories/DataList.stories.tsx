@@ -19,15 +19,15 @@ import {
 import { inEnglish } from './language';
 
 /**
- * 1 つのものについての、項目と値です。同じ種類のものをいくつもくらべるなら `Table`。
+ * Names and values of one thing. To compare many of the same kind, use `Table`.
  *
- * - `Avatar`: 隣に名前が書いてあるときは `isNamed`。同じ名前を 2 回読まずに済む
- * - `CopyButton`: 写したことを、言葉でも出して読み上げる
- * - `CodeBlock`: 横に長いと、キーボードでスクロールできる。`label` に何のコードかを書く
- * - `Grid`: 同じ幅の列に並べる。列の数は、入るだけ
+ * - `Avatar`: with the name written beside it, set `isNamed`, so that the name is not read twice
+ * - `CopyButton`: says that it copied, in words and to screen readers
+ * - `CodeBlock`: long lines can be scrolled with the keyboard. Say in `label` what the code is
+ * - `Grid`: columns of equal width, as many as fit
  */
 const meta: Meta<DataListProps> = {
-  title: '部品/DataList',
+  title: 'Components/DataList',
   component: DataList,
   subcomponents: { Avatar, Code, CodeBlock, CopyButton, Grid, Separator, VisuallyHidden },
   args: {

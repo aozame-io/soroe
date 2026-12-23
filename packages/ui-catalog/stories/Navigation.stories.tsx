@@ -9,14 +9,16 @@ import { inEnglish } from './language';
 type Args = { items: readonly NavItem[] };
 
 /**
- * ページの行き先と、いまいる場所です。
+ * Where people can go, and where they are now.
  *
- * - いまのページには `aria-current` が付き、色・太さと、読み上げの両方で分かる
- * - `label` は、ページの中のほかの `nav` と区別できる言葉にする。「ナビゲーション」は要らない（役割として読まれる）
- * - `SkipLink` は `body` の先頭に置き、`to` に本文の `id` を書く。Tab キーで最初に出てくる
+ * - The current page has `aria-current`: it can be seen by color and weight, and it is read out
+ * - `label` tells this `nav` from the others on the page. Leave out "navigation", which is read as
+ *   the role
+ * - `SkipLink` goes first in `body`, with the `id` of the main content in `to`. It is the first
+ *   thing the Tab key reaches
  */
 const meta: Meta<Args> = {
-  title: '部品/Navigation',
+  title: 'Components/Navigation',
   component: NavList,
   subcomponents: { Breadcrumbs, SkipLink, Steps },
   args: {

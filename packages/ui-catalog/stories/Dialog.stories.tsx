@@ -6,13 +6,15 @@ import { Button, Dialog, DialogActions, type DialogProps } from '@soroe/ui/preac
 import { inEnglish } from './language';
 
 /**
- * 続ける前に答えが要るときだけ使います。
+ * Only for when an answer is needed before going on.
  *
- * - 開くのは `<Button opens="id">`、閉じるのは `<Button closes="id">` か Escape。JavaScript が無くても動く
- * - 題は動詞で、これからすることを書く。ボタンは `DialogActions` に入れ、進むほうを最後に置く
+ * - `<Button opens="id">` opens it; `<Button closes="id">` or Escape closes it, even without
+ *   JavaScript
+ * - The title is a verb: what is about to happen. Put the buttons in `DialogActions`, the one that
+ *   goes on last
  */
 const meta: Meta<DialogProps> = {
-  title: '部品/Dialog',
+  title: 'Components/Dialog',
   component: Dialog,
   subcomponents: { DialogActions },
   args: {

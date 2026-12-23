@@ -14,9 +14,10 @@ import type { IndexEntry } from '../../types';
 import { dedent, highlightInto } from '../highlight';
 import { t } from '../i18n';
 import type { TableSettings } from '../preview/argTypesTables';
-import { componentDescription, sourceShown, subtitleOf } from '../preview/docs';
+import { componentDescription, sourceShown, storyDescription, subtitleOf } from '../preview/docs';
 import type { StoryFrame } from '../preview/docsFrame';
 import { type CanvasAction, copyButton, rendered } from '../preview/docsParts';
+import { componentIdOf } from '../preview/docsTranslate';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 
@@ -73,12 +74,16 @@ export const Title = block((props: { children?: unknown }): Node => {
   if (typeof props.children === 'string') h1.textContent = props.children;
   else {
     const r = scope.resolve(undefined);
-    h1.textContent = (r?.kind === 'csf' ? r.title : scope.entry.title).split('/').at(-1) ?? '';
+    const text = (r?.kind === 'csf' ? r.title : scope.entry.title).split('/').at(-1) ?? '';
+    const id = componentIdOf((r?.kind === 'csf' ? r.stories[0] : undefined)?.id ?? scope.entry.id);
+    h1.textContent = scope.translate({ kind: 'title', id, text }) ?? text;
   }
   return h1;
 });
 
-type MetaOf = { preparedMeta: { parameters: Record<string, unknown>; component?: unknown } };
+type MetaOf = {
+  preparedMeta: { id: string; parameters: Record<string, unknown>; component?: unknown };
+};
 
 /** The CSF file an `of` (or the page) is attached to, as `useOf` gives it; none on a page alone. */
 function metaOf(of: unknown): MetaOf | undefined {
@@ -90,13 +95,15 @@ function metaOf(of: unknown): MetaOf | undefined {
   }
 }
 
+const subtitle = (text = ''): Node => el('p', css['docs-subtitle'], text);
+
 /** The text given, else the meta's `componentSubtitle` / `docs.subtitle` (as Storybook). */
 export const Subtitle = block((props: Of & { children?: unknown }): Node => {
-  const text =
-    typeof props.children === 'string'
-      ? props.children
-      : subtitleOf(metaOf(props.of)?.preparedMeta.parameters ?? {});
-  return el('p', css['docs-subtitle'], text ?? '');
+  if (typeof props.children === 'string') return subtitle(props.children);
+  const { id = '', parameters = {} } = metaOf(props.of)?.preparedMeta ?? {};
+  const text = subtitleOf(parameters);
+  if (text === undefined) return subtitle();
+  return subtitle(activeScope().translate({ kind: 'subtitle', id, text }) ?? text);
 });
 
 /**
@@ -108,11 +115,12 @@ export const Description = block((props: Of): Node => {
   const r = scope.resolve(props.of);
   const meta = r?.kind === 'story' ? undefined : metaOf(props.of);
   if (meta !== undefined) {
-    const { parameters, component } = meta.preparedMeta;
-    return componentDescription(parameters, component, scope.entry.description) ?? rendered('');
+    const { id, parameters, component } = meta.preparedMeta;
+    const entry = { ...scope.entry, id };
+    return componentDescription(parameters, component, entry, scope.translate) ?? rendered('');
   }
-  const html = r?.kind === 'story' ? r.entry.description : scope.entry.description;
-  return rendered(html ?? '');
+  if (r?.kind !== 'story') return rendered(scope.entry.description ?? '');
+  return storyDescription({}, r.entry, scope.translate) ?? rendered('');
 });
 
 type CanvasProps = Of & {

@@ -6,11 +6,11 @@ import type { BunPlugin } from 'bun';
 const plugin: BunPlugin = {
   name: 'soroe-ui-react',
   setup(build) {
-    build.onResolve({ filter: /^#jsx(?:$|\/)/u }, async ({ path }) => ({
-      path:
-        path === '#jsx'
-          ? join(import.meta.dir, '../../ui/jsx/runtime.react.ts')
-          : await Bun.resolve(path.replace('#jsx', 'react'), import.meta.dir),
+    build.onResolve({ filter: /^#jsx(?:$|\/)/u }, ({ path }) => ({
+      path: join(
+        import.meta.dir,
+        path === '#jsx' ? '../../ui/jsx/runtime.react.ts' : 'jsxRuntime.ts',
+      ),
     }));
     build.onResolve({ filter: /^#icon-names$/u }, () => ({
       path: join(import.meta.dir, '../../ui/jsx/iconNames.library.ts'),

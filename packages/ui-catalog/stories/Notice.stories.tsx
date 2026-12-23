@@ -9,16 +9,16 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 見落としてほしくない 1 文です。関係のある場所の、すぐ上に置きます。
+ * One sentence that should not be missed, right above what it is about.
  *
- * - 色のほかに、絵でも種類が分かる
- * - 直し方があるときは `actions` にボタンを置く
- * - 「保存しました」のように少しの間だけ出すものは `NoticeArea` に入れる。`NoticeArea` は空のときも置いておく。
- *   消すのは使う側で、読む時間を残す（目安は 5 秒以上）
- * - 失敗の中身をそのまま見せるときは `ErrorBox`
+ * - An icon shows the kind, not only the color
+ * - If there is a way to fix it, put a button in `actions`
+ * - What shows for a moment, such as "Saved", goes in a `NoticeArea`. Keep the `NoticeArea` on the
+ *   page while it is empty. You remove the notice: leave time to read it, 5 seconds or more
+ * - To show the whole message of a failure, use `ErrorBox`
  */
 const meta: Meta<NoticeProps> = {
-  title: '部品/Notice',
+  title: 'Components/Notice',
   component: Notice,
   subcomponents: { NoticeArea },
   args: { tone: 'info', children: 'A new version is ready.' },
