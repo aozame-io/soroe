@@ -139,6 +139,28 @@
 
 列可以是空的：卡片可以像放进其他列一样放进去。
 
+## components-busyarea
+
+在用户的操作（保存、发送）结束之前，让表单或页面的一部分保持原样的组件。
+
+- 里面的内容不能修改也不能点击，所以不会重复发送。已输入的内容会保留，焦点留在按下的按钮上
+- `label` 会立即告知屏幕阅读器，0.3 秒后才显示在画面上。马上结束的操作什么也不显示
+- 结束后，用提示条或 `Notice` 告知结果。失败后一切都可以再次使用，已输入的内容也还在
+- 传入 `onCancel` 会显示一个停止按钮。`page` 会停住整个页面，只用于不能被打断的操作
+- 正在获取内容时，请使用 `loading` 或 `Loading`
+
+## components-busyarea--failure
+
+按下按钮后表单停住，得到回应后恢复。焦点仍在按钮上，失败后可以接着已输入的内容继续。
+
+## components-busyarea--whole-window
+
+加上 `page` 后，整个页面会像对话框那样停住，结束后焦点回到原处。按 Escape 等于按下停止按钮。没有 `onCancel` 就无法退出，所以只用于几秒内结束的操作。
+
+## components-busyarea--with-action
+
+传入 `onCancel` 后，提示中会出现一个按钮。停住期间只有这个按钮可以使用。
+
 ## components-button
 
 执行操作的按钮。用动词写明"会发生什么"。
@@ -182,6 +204,22 @@
 ## components-calendar--some-days-off
 
 到年底为止，周末除外。
+
+## components-carousel
+
+并排的幻灯片，滚动着一张张看。
+
+- 用手指或滚轮可以移动，按钮和圆点也可以；这一行获得焦点时，方向键也可以
+- 用于少量同类的内容。每个人都必须看到的内容不要放在第二张
+- 加上 `autoplay` 后会有一个停止按钮。指针或焦点在其中时它会等待；对在设备上要求减少动效的人，它不会自动开始
+
+## components-carousel--side-by-side
+
+`perView` 让几张并排显示。按钮每次移动一张。
+
+## components-carousel--autoplay
+
+加上 `autoplay` 后每隔几秒前进一张，第一个按钮可以让它停下。
 
 ## components-chat
 
@@ -509,6 +547,18 @@
 
 `css` 把 CSS 放进里面的页面，`theme` 把内嵌框架所在位置的颜色和尺寸作为 `--soroe-*` 属性交给那个页面：这段 HTML 没有自己的颜色，会跟随浅色和深色。
 
+## components-gallery
+
+排成网格的图片。
+
+- 每张图片都要有自己的 `alt`
+- 点击后放大显示一张。之后可以用按钮、左右方向键或手指切换到其他图片，按 Escape 或点击图片旁边即可关闭
+- `thumb` 指定网格中使用的较小文件，这样大文件只在需要时才加载
+
+## components-gallery--shape
+
+`column` 设定图片的最小宽度，`ratio` 设定形状。
+
 ## components-image
 
 图片。
@@ -609,6 +659,31 @@
 
 与 `useMedia` 一起使用：`<audio>` 由应用放置，钩子告诉你它的状态。曲子是在故事里生成的。
 
+## components-loading
+
+用于页面的一部分：内容还在路上，或者没有取到。
+
+- `Loading` 放在内容将要出现的位置。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。屏幕阅读器会立即读出
+- `LoadError` 说明哪些内容没有取到，并给出重试按钮。页面的其他部分照常可用。整个页面请用 `ErrorPage`
+- 显示所取内容的组件接受同样的三个 prop：`loading`、`error`、`onRetry`。已经显示的内容会保留，错误排在加载中之前
+- 对于用户所做的操作，例如保存，请用 `Button` 的 `busy`
+
+## components-loading--in-a-field
+
+在 `ComboBox` 中，这一行显示在列表里。焦点留在输入框中，所以方向键没有选中任何项时，按 Enter 即可重试。
+
+## components-loading--in-components
+
+每个组件的 prop 都相同。还没有任何内容时，这一行代替内容显示。已经有内容时，内容保持原样，这一行跟在后面。`empty` 只在既没有加载也没有出错时显示。
+
+## components-loading--shapes
+
+知道内容的形状时，用 `Skeleton` 占住位置，内容到达时周围就不会移动。`Skeleton` 不会被朗读，所以把文字放在旁边带 `status` 的 `VisuallyHidden` 里，整个组件只放一次。
+
+## components-loading--with-error
+
+加上 `block`，它会显示在还没有其他内容的卡片或面板中央。
+
 ## components-menu
 
 由按钮打开的操作列表。
@@ -643,6 +718,18 @@
 ## components-meter--shapes
 
 在文字行旁边，用圆形表示头像，用方块表示图片。
+
+## components-miniwindow
+
+向下滚动或打开其他页面时，让内容在角落里继续播放的组件。
+
+- 用 `MiniWindowHost` 把所有页面包起来（只用一次），用 `useMiniWindow().show()` 交给它要播放的内容，用 `MiniWindowSlot` 标出它在页面中的位置
+- 位置有一半在屏幕上时，内容就在那里。否则它移到角落，并带有放回原处、移到另一个角、变大和关闭的按钮
+- 内容只绘制一次，也不会在文档中被移动，所以视频不会从头开始
+
+## components-miniwindow--corner
+
+`corner` 是它最初所在的角。
 
 ## components-navigation
 

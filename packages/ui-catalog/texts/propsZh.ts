@@ -982,4 +982,71 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'How many lines high the field is at least. It grows with the text.':
     '编辑框的最小高度（行数）。它会随文本增高。',
   'The text can be read and selected, and not changed.': '文本可以阅读和选择，但不能更改。',
+  'What the slides are, for screen readers: `New products`.':
+    '这些幻灯片是什么，供屏幕阅读器使用：`New products`。',
+  'One for each stop: a picture, a card. Each needs a `key`.':
+    '每个停靠位置一个：图片、卡片。每个都需要 `key`。',
+  'How many show side by side. In a narrow place, give fewer.':
+    '并排显示的数量。在窄的地方请给更少。',
+  'Told the slide that shows, counted from 0, however it got there: a finger, the keys, a button.':
+    '收到当前显示的幻灯片的序号，从 0 开始计数。无论是用手指、按键还是按钮移动的，都会调用。',
+  'Goes on by itself after this many seconds, and starts over after the last. A button stops it, and it waits while the pointer or the focus is in it. Not for people who asked for less motion.':
+    '每隔这么多秒自动前进一张，最后一张之后回到开头。有按钮可以停止；指针或焦点在其中时会等待。对要求减少动效的人不会自动开始。',
+  'No row of dots below.': '不显示下方的一排圆点。',
+  'What the picture shows, in words. Every picture needs its own.':
+    '用文字说明图片里有什么。每张图片都要有自己的说明。',
+  'A line below the large picture.': '大图下方的一行文字。',
+  'A smaller file for the grid. Left out, `src` is shown there too.':
+    '网格中使用的较小文件。省略时网格中也显示 `src`。',
+  'The large picture in other formats, the best first, as in `Image`.':
+    '大图的其他格式，最好的排在前面，与 `Image` 相同。',
+  'What the pictures are, for screen readers: `Photos of the shop`.':
+    '这些图片是什么，供屏幕阅读器使用：`Photos of the shop`。',
+  'The least width of a picture in the grid: as many columns as fit.':
+    '网格中图片的最小宽度：能放下几列就排几列。',
+  'Width by height of each picture in the grid. They are cut to it.':
+    '网格中每张图片的宽高比。图片会按它裁剪。',
+  'The corner the small window starts in. The person can move it.':
+    '小窗口最初所在的角。使用者可以移动它。',
+  'The `name` of the content whose place this is.': '以这里为位置的内容的 `name`。',
+  'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
+  'What is here while that content is not shown: a button that starts it.':
+    '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
+    '内容正在获取时设置。`true` 显示 `Loading`，传入文字则显示该文字，例如 `Searching`。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。已经显示的内容会保留。',
+  'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
+    '内容没有取到时给用户看的句子。它代替内容显示，或者跟在已有内容的后面。',
+  'Shows `Try again` beside the `error`, and is called when it is pressed.':
+    '在 `error` 旁边显示 `Try again`，按下时调用。',
+  'Shown when there are no rows, and nothing is loading or failed: an `Empty`.':
+    '没有行，并且既没有加载也没有出错时显示的内容：一个 `Empty`。',
+  'What shows when there is no item, and nothing is loading or failed: `No members yet`.':
+    '没有项目，并且既没有加载也没有出错时显示的内容，例如 `No members yet`。',
+  'What is on its way, when `Loading` says too little: `Loading the members`.':
+    '`Loading` 说得不够时，写明正在获取什么，例如 `Loading the members`。',
+  'Shows at once. Else it waits 0.3 seconds, so that a quick answer does not flicker.':
+    '立即显示。否则等 0.3 秒，让很快返回的结果不闪烁。',
+  'In the middle of the room it has, for a card or a panel that has nothing else yet.':
+    '显示在可用空间的中央，用于还没有其他内容的卡片或面板。',
+  'What could not be fetched, for the user: `The members could not be loaded.`':
+    '告诉用户什么内容没有取到，例如 `The members could not be loaded.`',
+  'Shows the button that tries again, and is called when it is pressed.':
+    '显示重试按钮，按下时调用。',
+  'The words of that button: `Try again`.': '该按钮的文字，例如 `Try again`。',
+  'In the middle of the room it has.': '显示在可用空间的中央。',
+  'Interrupts a screen reader. Only when it is the answer to what the user just did.':
+    '打断屏幕阅读器。只在它是对用户刚才操作的回应时使用。',
+  'What the user did is under way: nothing in the area can be changed or pressed until it is over.':
+    '用户的操作正在进行时设置。结束之前，里面的内容不能修改也不能点击。',
+  'What is under way, said to screen readers at once and shown after 0.3 seconds: `Saving`. Left out, the area only stops, for where a `Button` with `busy` beside it already says it.':
+    '正在做什么，例如 `Saving`。会立即告知屏幕阅读器，0.3 秒后显示在画面上。省略时只停住区域，用于旁边带 `busy` 的 `Button` 已经说明的地方。',
+  'Shows a button that stops what is under way, and is called when it is pressed.':
+    '显示一个停止当前操作的按钮，按下时调用。',
+  'The words of that button: `Cancel`.': '该按钮的文字，例如 `Cancel`',
+  'Stops the whole page, with nothing inside it. Only for what must not be interrupted, such as a payment: give it `onCancel` whenever stopping is possible. Escape presses that button.':
+    '停住整个页面，里面不放任何内容。只用于付款这类不能被打断的操作。只要可以停止，就传入 `onCancel`。按 Escape 等于按下该按钮。',
+  'The form, or the part of the page, that waits. Not with `page`.':
+    '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
+  'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
+    '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
 };

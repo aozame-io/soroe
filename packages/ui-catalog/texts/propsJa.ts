@@ -1025,4 +1025,71 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '欄のいちばん低い高さを行数で書きます。文章が増えると欄も高くなります。',
   'The text can be read and selected, and not changed.':
     '文章を読むことと選ぶことはできますが、変えられません。',
+  'What the slides are, for screen readers: `New products`.':
+    '何のスライドか。読み上げソフト用です。例: `New products`',
+  'One for each stop: a picture, a card. Each needs a `key`.':
+    '止まる場所ごとに 1 つ。画像やカードを渡します。それぞれに `key` が要ります。',
+  'How many show side by side. In a narrow place, give fewer.':
+    '横に並べて見せる数。狭い場所では少なくします。',
+  'Told the slide that shows, counted from 0, however it got there: a finger, the keys, a button.':
+    '見えているスライドの番号が渡されます。0 から数えます。指、キー、ボタンのどれで動いたときも呼ばれます。',
+  'Goes on by itself after this many seconds, and starts over after the last. A button stops it, and it waits while the pointer or the focus is in it. Not for people who asked for less motion.':
+    'この秒数ごとに自動で次へ進み、最後の次は最初に戻ります。ボタンで止められ、ポインターかフォーカスが中にある間は待ちます。動きを減らす設定にしている人には始めません。',
+  'No row of dots below.': '下の点の列を出しません。',
+  'What the picture shows, in words. Every picture needs its own.':
+    '画像に何が写っているかを言葉で書きます。どの画像にも、その画像のものが要ります。',
+  'A line below the large picture.': '大きく表示した画像の下の 1 行。',
+  'A smaller file for the grid. Left out, `src` is shown there too.':
+    '格子用の小さいファイル。省くと、格子にも `src` が出ます。',
+  'The large picture in other formats, the best first, as in `Image`.':
+    '大きく表示する画像の別の形式。良いものから順に書きます。`Image` と同じです。',
+  'What the pictures are, for screen readers: `Photos of the shop`.':
+    '何の画像か。読み上げソフト用です。例: `Photos of the shop`',
+  'The least width of a picture in the grid: as many columns as fit.':
+    '格子の中の画像の最小の幅。入るだけの列ができます。',
+  'Width by height of each picture in the grid. They are cut to it.':
+    '格子の中の画像の横と縦の比。画像はこの形に切られます。',
+  'The corner the small window starts in. The person can move it.':
+    '小さいウィンドウを最初に置く隅。使う人が動かせます。',
+  'The `name` of the content whose place this is.': 'ここを置き場所にする中身の `name`。',
+  'The shape of the place, as `16 / 9`.': '置き場所の形。`16 / 9` のように書きます。',
+  'What is here while that content is not shown: a button that starts it.':
+    'その中身が出ていない間、ここに出すもの。再生を始めるボタンなどです。',
+  'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
+    '中身を取ってきている間に付けます。`true` なら `Loading` と出て、文字列ならその文が出ます。例: `Searching`。すぐ届いたときにちらつかないよう、0.3 秒たってから見えます。すでに出ているものは残ります。',
+  'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
+    '中身を取ってこられなかったときに、使う人に見せる文。中身の代わりに出るか、すでに出ているものの後ろに出ます。',
+  'Shows `Try again` beside the `error`, and is called when it is pressed.':
+    '`error` の横に `Try again` を出します。押されたときに呼ばれます。',
+  'Shown when there are no rows, and nothing is loading or failed: an `Empty`.':
+    '行が無く、読み込み中でもエラーでもないときに出すもの。`Empty` を入れます。',
+  'What shows when there is no item, and nothing is loading or failed: `No members yet`.':
+    '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No members yet`',
+  'What is on its way, when `Loading` says too little: `Loading the members`.':
+    '`Loading` だけでは足りないときに、何を取ってきているかを書きます。例: `Loading the members`',
+  'Shows at once. Else it waits 0.3 seconds, so that a quick answer does not flicker.':
+    'すぐに見せます。付けなければ、すぐ届いたときにちらつかないよう 0.3 秒待ちます。',
+  'In the middle of the room it has, for a card or a panel that has nothing else yet.':
+    '使える場所の真ん中に出します。まだほかに何も無いカードやパネルに使います。',
+  'What could not be fetched, for the user: `The members could not be loaded.`':
+    '何を取ってこられなかったかを、使う人に伝える文。例: `The members could not be loaded.`',
+  'Shows the button that tries again, and is called when it is pressed.':
+    'やり直すボタンを出します。押されたときに呼ばれます。',
+  'The words of that button: `Try again`.': 'そのボタンの文字。例: `Try again`',
+  'In the middle of the room it has.': '使える場所の真ん中に出します。',
+  'Interrupts a screen reader. Only when it is the answer to what the user just did.':
+    '読み上げに割り込みます。使う人が今した操作への答えのときにだけ使います。',
+  'What the user did is under way: nothing in the area can be changed or pressed until it is over.':
+    '使う人がした操作が続いている間に付けます。終わるまで、中のものは変えることも押すこともできません。',
+  'What is under way, said to screen readers at once and shown after 0.3 seconds: `Saving`. Left out, the area only stops, for where a `Button` with `busy` beside it already says it.':
+    '何をしているところかを書きます。例: `Saving`。読み上げソフトにはすぐ伝わり、画面には 0.3 秒たってから出ます。省くと止めるだけになります。横にある `busy` の `Button` がすでに伝えている所で使います。',
+  'Shows a button that stops what is under way, and is called when it is pressed.':
+    '続いている操作を止めるボタンを出します。押されたときに呼ばれます。',
+  'The words of that button: `Cancel`.': 'そのボタンの文字。例: `Cancel`',
+  'Stops the whole page, with nothing inside it. Only for what must not be interrupted, such as a payment: give it `onCancel` whenever stopping is possible. Escape presses that button.':
+    'ページ全体を止めます。中には何も入れません。支払いのように、途中で触られると困る操作にだけ使います。止められる操作なら `onCancel` を渡します。Escape はそのボタンを押します。',
+  'The form, or the part of the page, that waits. Not with `page`.':
+    '待たせるフォームやページの一部。`page` と一緒には使いません。',
+  'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
+    '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
 };

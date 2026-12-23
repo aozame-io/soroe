@@ -274,6 +274,152 @@ export default function OrdersFailed() {
 
 <!-- props: ErrorArt -->
 
+## 部品の中の読み込みと失敗 {#loading-and-failing-inside-a-component}
+
+サーバーから来る中身には 4 つの状態があります。届く途中、失敗、0 件、届いたあとです。それぞれを中身の入る場所で伝え、ページのほかの所は
+使えるままにします。
+
+- `Loading` は中身が入る場所に置きます。すぐ届いたときにちらつかないよう、0.3 秒たってから見えます。読み上げソフトにはすぐ伝わります
+- `LoadError` は何を読み込めなかったかを伝え、やり直すボタンを出します。ステータスコードではなく何が失敗したかを、使う人の言葉で書いてください
+- `Skeleton` は形が分かっている部分に使います。読み上げソフトには何も伝えないので、`Loading` か `aria-busy` を一緒に使います
+
+```tsx file=src/Members.tsx live=220
+import { Card, LoadError, Loading } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Members() {
+  const [state, setState] = useState<'loading' | 'failed'>('failed');
+  const again = () => {
+    setState('loading');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <Card title="Members">
+      {state === 'loading' ? (
+        <Loading block>Loading the members</Loading>
+      ) : (
+        <LoadError block onRetry={again}>
+          The members could not be loaded.
+        </LoadError>
+      )}
+    </Card>
+  );
+}
+```
+
+<!-- props: Loading LoadError -->
+
+取ってきた中身を見せる部品は同じ prop を受け取るので、まわりに何かを置く必要はありません。
+
+- `loading` には `true` か、伝える言葉を渡します。`error` には使う人に見せる文を渡します。`onRetry` を渡すと、エラーの横に `Try again` が出ます
+- まだ何も無いときは、中身の代わりに行が出ます。すでに出ているものがあれば、それはそのまま残り、行はその後ろに出ます。続きが届くまでの間に、
+  出ているものを消したり薄くしたりしません
+- エラーは読み込み中より先に出ます。やり直すときはエラーを外してください。`empty` が出るのは、読み込み中でもエラーでもないときだけです
+- 部品が `aria-busy` を付け、読み上げソフトには言葉を 1 回だけ伝えます。`ComboBox`・`RichSelect`・`CommandPalette` ではフォーカスが欄に
+  残り、矢印で選んでいるものが無い間は Enter でやり直せます
+
+```tsx file=src/MemberList.tsx
+import { ListBox, type ListItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Props = { members: ListItem[] | undefined; failed: boolean; reload: () => void };
+
+export function MemberList({ members, failed, reload }: Props) {
+  const [selected, setSelected] = useState<string[]>([]);
+  return (
+    <ListBox
+      label="Members"
+      items={members ?? []}
+      selected={selected}
+      onSelect={setSelected}
+      loading={members === undefined && !failed}
+      error={failed ? 'The members could not be loaded.' : undefined}
+      onRetry={reload}
+      empty="No members yet"
+    />
+  );
+}
+```
+
+どの部品でも、同じ名前は同じことを表します。
+
+| 起きていること                           | 場所                                                                                                                                                            | 伝え方                                    |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 中身が届く途中                           | `ListBox`、`RichSelect`、`ComboBox`、`MultiSelect`、`CommandPalette`、`DataGrid`、`Tree`、`TreeSelect`、`Board`、`Schedule`、`List`、`DataTable`、`VirtualList` | `loading`                                 |
+| 中身が届く途中                           | カード、パネル、自分で組むレイアウト                                                                                                                            | `Loading`。`Skeleton` を足してもよい      |
+| 中身を読み込めなかった                   | 上と同じ部品                                                                                                                                                    | `error` と `onRetry`                      |
+| 中身を読み込めなかった                   | カード、パネル、自分で組むレイアウト                                                                                                                            | `LoadError`                               |
+| ページを出せなかった                     | ページ全体か、その大きな一部                                                                                                                                    | `ErrorPage`                               |
+| 何も無い                                 | `ListBox`、`DataGrid`、`DataTable`                                                                                                                              | `empty`。多くは `Empty` を入れる          |
+| 何も見つからなかった                     | `ComboBox`、`MultiSelect`、`CommandPalette`                                                                                                                     | `countText`                               |
+| 使う人がした操作の途中                   | `Button`                                                                                                                                                        | `busy`                                    |
+| 使う人がした操作の途中                   | フォーム、ページの一部                                                                                                                                          | `BusyArea`                                |
+| メッセージを送っている途中、送れなかった | `ChatMessage`                                                                                                                                                   | `busy`、`error` と `onRetry`              |
+| 使う人がした操作が失敗した               | 操作した所の横                                                                                                                                                  | `alert` を付けた `Notice` か、トースト    |
+| 値が間違っている                         | 入力欄、`FormField`、`Fieldset`                                                                                                                                 | 欄に `invalid`、文は `error`              |
+| 画像が届かなかった                       | `Avatar`                                                                                                                                                        | 何もしなくてよい。頭文字が出る            |
+| 画像が届かなかった                       | `Image`                                                                                                                                                         | `fallback` と `onRetry`                   |
+| 続きの項目が届く途中                     | `List`、`DataTable`、`VirtualList`                                                                                                                              | `onLoadMore`。`loading` と `error` は同じ |
+
+`loading` は使う人がした操作には使わず、`busy` は取ってくるときには使いません。読み込み中の見せ方が違う部品が 2 つあります。カードがまだ 1 枚も
+無い `Board` は、列ごとにカード 1 枚分の形を出します。`Schedule` は日の並びが動かないように、言葉をタイトルの横に出します。
+
+中身を自分で書く部品はこれらの prop を受け取りません。`Card`、`Tabs`、`Accordion`、`Dialog`、`Table`、`DataList`、`Timeline`、`Stat` です。
+中に `Loading`、`LoadError`、`Skeleton` のどれかを置いてください。`Skeleton` は何も読み上げないので、横に `status` 付きの `VisuallyHidden` を
+1 つ置き、そこに言葉を入れます。
+
+## 保存している間のフォーム {#a-form-that-is-being-saved}
+
+使う人がした操作が続いている間は、フォームをそのままに保つ必要があります。もう一度押されると同じものが 2 回送られ、途中で変えた内容は消えるか、
+半分だけ送られるからです。`BusyArea` でフォームを囲みます。ページの一部を待たせるときは、その部分を囲みます。
+
+- `busy` の間は中のものを押すことも、入力することも、貼り付けることもできない。`disabled` と違い、フォーカスは押したボタンに残り、入力した内容も
+  残り、Tab で先へ進める
+- `label` には何をしているところかを書く。読み上げソフトにはすぐ伝わり、画面には 0.3 秒たってから出るので、すぐ終わる操作では何も出ない。
+  `busy` の `Button` がすでに伝えている所では省く
+- 終わったら結果を伝える。うまくいったときはトーストで、失敗したときはフォームの横に `alert` を付けた `Notice` で伝える。失敗したあとは全部が
+  また使え、入力した内容も残っている
+- `onCancel` を渡すと、止めるボタンが出る。止まっている間に使えるのは、このボタンだけになる
+- `page` を付けると、ダイアログと同じようにページ全体が止まり、終わるとフォーカスが元の場所に戻る。支払いのように、途中で触られると困る操作に
+  だけ使う。止められる操作なら `onCancel` を渡す。Escape はそのボタンを押す
+
+```tsx file=src/ProfileForm.tsx live=260
+import { BusyArea, Button, FormField, Notice, Stack, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function ProfileForm() {
+  const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing');
+  const save = () => {
+    setState('saving');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <Stack gap="l">
+      <BusyArea busy={state === 'saving'} label="Saving">
+        <Stack gap="l">
+          <FormField label="Name">
+            {(control) => <TextField {...control} defaultValue="Aoki" />}
+          </FormField>
+          <Button tone="primary" busy={state === 'saving'} onClick={save}>
+            Save
+          </Button>
+        </Stack>
+      </BusyArea>
+      {state === 'failed' ? (
+        <Notice tone="danger" alert>
+          It could not be saved. Your changes are still here: try again.
+        </Notice>
+      ) : null}
+    </Stack>
+  );
+}
+```
+
+<!-- props: BusyArea -->
+
+`BusyArea` が止めるのは、ページの中で使う人がする操作です。リクエストは止めません。別のウィンドウなど、ほかの方法でも送れるフォームでは、
+2 回目を断る処理がサーバーにも要ります。
+
 ## JavaScript の要らないエラーページ {#an-error-page-without-javascript}
 
 500 のページはアプリ自体が動かないときに送られ、オフラインのページは何も読み込めないときに出ます。どちらも、ほかに何も要らない 1 枚の HTML
@@ -306,4 +452,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 従います。ファイルは全部の部品のスタイルを含むので、100 KB ほどになります。500 のときはサーバーがこのファイルを送り、オフラインのときのためには
 サービスワーカーに持たせておきます。
 
-<!-- translated from: df67e7a39cd6 -->
+<!-- translated from: a156183aa839 -->

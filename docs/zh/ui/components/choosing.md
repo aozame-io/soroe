@@ -284,7 +284,7 @@ export default function Countries() {
 
 只能选择列表中的内容。焦点离开输入框后，其他文字会消失。要自由输入，请使用 `TextField`。
 
-如果列表在服务器上，就在服务器上搜索：每次变化时 `onSearch` 会给出输入的文字，`items` 接受你找到的内容，`loading` 表示仍在查找。请求服务器之前请稍等片刻，并忽略来得太晚的结果：
+如果列表在服务器上，就在服务器上搜索：每次变化时 `onSearch` 会给出输入的文字，`items` 接受你找到的内容，`loading` 表示仍在查找。请求服务器之前请稍等片刻，并忽略来得太晚的结果。搜索失败时，把给用户看的句子交给 `error`，把重新搜索的方法交给 `onRetry`：列表会显示这两者，按 Enter 也可以重试。详见[反馈](./feedback.md#loading-and-failing-inside-a-component)。
 
 ```tsx file=src/PersonField.tsx
 import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
@@ -385,4 +385,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-<!-- translated from: f499e8329f13 -->
+<!-- translated from: c7ee7b600d63 -->

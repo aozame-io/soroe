@@ -183,4 +183,8 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Lyrics Alone': '歌詞だけ',
   'Only The Player': 'プレイヤーだけ',
   Plain: '背景の色なし',
+  'Side By Side': '横に並べる',
+  Autoplay: '自動で進む',
+  Shape: '形',
+  Corner: '隅',
 };
