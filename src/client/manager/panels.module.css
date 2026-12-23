@@ -114,3 +114,19 @@
   text-align: right;
   user-select: none;
 }
+
+/* A call of the Actions tab: a tree beside its count and time */
+.call {
+  flex: 1;
+  align-self: flex-start;
+  min-width: 0;
+}
+
+/* The count and the time, beside the first row of the tree however many rows are open */
+.call-meta {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--soroe-control-m);
+}

@@ -10,6 +10,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `docs.lang`                                              | 言語タグ。ドキュメントページの説明文の `lang` になる                                         | [言語](#language)                                                                                         |
 | `docs.canvas.withToolbar`                                | `true` で、ドキュメントページのストーリーの上に拡大・縮小のボタンを出す                      | [Doc blocks](../writing-docs/doc-blocks.md)                                                               |
 | `actions.argTypesRegex`                                  | 文字列で書いた正規表現                                                                       | [アクション](../essentials/actions.md)                                                                    |
+| `actions.expandLevel`                                    | 記録した呼び出しを最初に何段目まで開いておくか（既定 `1`）                                   | [アクション](../essentials/actions.md#opening-the-arguments)                                              |
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                                  | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.grid`                                       | `{ cellSize?, cellAmount?, opacity?, offsetX?, offsetY?, disable? }`                         | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.disable`                                    | `true` でツールを消す                                                                        | [Backgrounds](../essentials/backgrounds.md)                                                               |
@@ -77,4 +78,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: a04065e30780 -->
+<!-- translated from: bca126bb557a -->
