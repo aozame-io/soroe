@@ -119,6 +119,15 @@ export {
 } from './lib/navigation';
 export { Pagination, type PaginationProps } from './lib/pagination';
 export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
+export { InlineEdit, type InlineEditProps } from './lib/inlineEdit';
+export { Splitter, type SplitterProps } from './lib/splitter';
+export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
+export {
+  MonthSelect,
+  TimeSelect,
+  type MonthSelectProps,
+  type TimeSelectProps,
+} from './lib/timeSelect';
 export { ContextMenu, type ContextMenuProps } from './lib/contextMenu';
 export { Skeleton, type SkeletonProps } from './lib/skeleton';
 export { Toast, type ToastProps } from './lib/toast';

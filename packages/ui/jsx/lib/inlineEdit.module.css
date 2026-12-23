@@ -1,0 +1,49 @@
+.inline-edit {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+/* The text looks like text, with a pencil that says it can be changed */
+.text {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--soroe-control-m);
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  margin-inline: calc(-1 * var(--soroe-space-m));
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: text;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--soroe-radius-input);
+}
+
+.text:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.text:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -1px;
+}
+
+.text > svg {
+  flex: none;
+  color: var(--soroe-text-muted);
+}
+
+.words {
+  overflow-wrap: anywhere;
+}
+
+.is-empty .words {
+  color: var(--soroe-text-muted);
+}
+
+/* As wide as its place, at the same spot as the text */
+.inline-edit .field {
+  margin-inline: calc(-1 * var(--soroe-space-m));
+}

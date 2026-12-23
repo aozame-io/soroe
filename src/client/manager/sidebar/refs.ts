@@ -92,7 +92,13 @@ export function refLogins(): { ref: Ref; loginUrl: string }[] {
   });
 }
 
-/** One that fails to load is left out of the sidebar. */
+/** Catalogs whose index could not be read. */
+const failed = new Set<string>();
+
+/** Composed catalogs that did not load, in config order: the sidebar says so, as Storybook does. */
+export const refFailures = (): Ref[] => refs.filter((ref) => failed.has(ref.id));
+
+/** One that fails to load has no entries in the tree; the sidebar names it below (./refLogin.tsx). */
 async function loadAll(): Promise<void> {
   const results = await Promise.all(
     refs.map(async (ref) => ({ ref, answer: await fetchRefIndex(ref) })),
@@ -100,8 +106,12 @@ async function loadAll(): Promise<void> {
   composed = [];
   lookup.clear();
   logins.clear();
+  failed.clear();
   for (const { ref, answer } of results) {
-    if (answer === undefined) continue;
+    if (answer === undefined) {
+      failed.add(ref.id);
+      continue;
+    }
     if ('loginUrl' in answer) {
       logins.set(ref.id, answer.loginUrl);
       continue;

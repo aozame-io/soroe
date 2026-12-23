@@ -50,6 +50,10 @@ export type Words = {
   outOf: (value: number, max: number) => string;
   /** AvatarGroup: the people that are not shown. */
   more: (count: number) => string;
+  /** Breadcrumbs: the button that shows the levels that are folded away. */
+  levels: (count: number) => string;
+  /** InlineEdit: the button that turns the text into a field. */
+  edit: (label: string) => string;
 };
 
 export const en: Words = {
@@ -91,6 +95,8 @@ export const en: Words = {
   moved: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
   outOf: (value, max) => `${String(value)} of ${String(max)}`,
   more: (count) => `${String(count)} more`,
+  levels: (count) => `${String(count)} more levels`,
+  edit: (label) => `Edit ${label}`,
 };
 
 export const ja: Words = {
@@ -129,6 +135,8 @@ export const ja: Words = {
   moved: (title, place, count) => `${title}、${String(count)} 件中 ${String(place)} 番目`,
   outOf: (value, max) => `${String(max)} のうち ${String(value)}`,
   more: (count) => `ほか ${String(count)} 人`,
+  levels: (count) => `ほか ${String(count)} 階層`,
+  edit: (label) => `${label}を編集`,
 };
 
 export const zhHans: Words = {
@@ -167,6 +175,8 @@ export const zhHans: Words = {
   moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
   outOf: (value, max) => `${String(value)}（满分 ${String(max)}）`,
   more: (count) => `另外 ${String(count)} 人`,
+  levels: (count) => `另外 ${String(count)} 级`,
+  edit: (label) => `编辑${label}`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

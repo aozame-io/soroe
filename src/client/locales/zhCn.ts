@@ -357,6 +357,8 @@ export const zhCn: Messages = {
   'Sidebar resize handle': '侧边栏宽度调整手柄',
   'Sign in': '登录',
   'Sign in to browse this catalog.': '登录后即可浏览此目录。',
+  'This catalog could not be loaded.': '无法加载此目录。',
+  'Try again': '重试',
   'Small mobile': '小屏手机',
   'Start all tests': '运行全部测试',
   'Start test run': '开始测试',

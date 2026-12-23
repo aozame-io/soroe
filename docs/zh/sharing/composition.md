@@ -23,7 +23,7 @@ export default defineConfig({
   允许。Soroe 的开发服务器允许本机的页面和[允许的主机](../api/main-config.md#security)上的页面。
 - 如果对方是 Soroe 构建，并且有无需登录即可读取的 `soroe-search.json`（0.0.3 之后新增），搜索也会查找其中的文档和说明。
 - 画布会加载 ref 自己的 `iframe.html`。控件等面板属于对方的目录，因此面板中会显示一个链接，用来在那里打开该故事。
-- 无法加载的 ref 不会出现在侧边栏中，浏览器控制台会显示警告。
+- 无法加载的 ref 在侧边栏中没有条目。与 Storybook 一样，树的下方会显示它的名称、地址和**重试**按钮；浏览器控制台会显示警告。
 
 - 没有 `title` 时，标签由键生成（`design-system` 变为“Design System”）。
 - `build --test` 和 `soroe test` 不包含组合进来的目录。
@@ -65,4 +65,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: e49de50d1138 -->
+<!-- translated from: c3b4fefd5a35 -->

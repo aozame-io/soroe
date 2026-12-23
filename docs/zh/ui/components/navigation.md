@@ -81,6 +81,8 @@ export default function Crumbs() {
 }
 ```
 
+层级多于 `max` 时，中间的层级会折叠成一个列出它们的按钮：`max={3}` 会显示最上层、按钮和最后两级。
+
 <!-- props: Breadcrumbs -->
 
 ## 长列表的分页 {#pages-of-a-long-list}
@@ -186,4 +188,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 7e3464d3dadd -->
+<!-- translated from: 7dfec19d8c2b -->

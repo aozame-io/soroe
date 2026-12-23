@@ -92,6 +92,35 @@ export default function Products() {
 
 <!-- props: Grid Card -->
 
+## Two parts with a line to drag
+
+`Splitter` puts a line between two parts that people drag to give one of them more room: a list and what is chosen in it, an editor and its preview. `value` is the share of the first part in percent, and the app keeps it.
+
+```tsx file=src/Mailbox.tsx live
+import { Splitter } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Mailbox() {
+  const [share, setShare] = useState(35);
+  return (
+    <Splitter
+      label="Messages"
+      value={share}
+      onChange={setShare}
+      min={20}
+      max={60}
+      style={{ height: '200px' }}
+      first={<p>The list of messages</p>}
+      second={<p>The message that is chosen</p>}
+    />
+  );
+}
+```
+
+The handle takes the focus: the arrow keys move it, Home and End go to `min` and `max`. `label` names it after the part it resizes. With `vertical`, one part is above the other, and the splitter needs a height. On a narrow screen there is no room for two parts: show one at a time there.
+
+<!-- props: Splitter -->
+
 ## The parts of a card
 
 `title`, `actions` and `footer` put the usual parts of a `Card` in their places. With `level`, the title is a heading.

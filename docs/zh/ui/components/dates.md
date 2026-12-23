@@ -51,6 +51,44 @@ export default function Booking() {
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
+## 从列表中选择时间或月份 {#a-time-or-a-month-from-a-list}
+
+`TimeSelect` 在浏览器的列表里列出从 `min` 到 `max`、每隔 `step` 分钟的时间，用于营业时间或预约时段。`MonthSelect` 是一个月份列表和一个年份列表，用于不含日期的月份，例如卡片的到期月份。
+
+```tsx file=src/Shop.tsx live
+import { FormField, MonthSelect, Stack, TimeSelect } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Shop() {
+  const [month, setMonth] = useState<string | undefined>(undefined);
+  return (
+    <Stack>
+      <FormField label="Opens at">
+        {(control) => (
+          <TimeSelect {...control} name="opens" min="07:00" max="11:00" defaultValue="09:00" />
+        )}
+      </FormField>
+      <FormField label="Card ends">
+        {(control) => (
+          <MonthSelect
+            {...control}
+            name="ends"
+            value={month}
+            onChange={setMonth}
+            min="2026-12"
+            max="2031-12"
+          />
+        )}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+无论哪种语言，值都是 `09:30` 和 `2026-03` 的形式，列表里的文字随语言环境变化。`MonthSelect` 的值在两个列表都选好之前是 undefined。两者都是浏览器的列表，所以在仅由 hono 在服务器上渲染的页面里也能用。
+
+<!-- props: TimeSelect MonthSelect -->
+
 ## 不能选择的日子 {#days-that-cannot-be-chosen}
 
 `min` 和 `max` 设置第一天和最后一天。`isOff` 可以关闭个别日子：
@@ -119,4 +157,4 @@ export default function Holidays() {
 - Page Up 和 Page Down：上个月和下个月；同时按 Shift 则为一年
 - Enter 或空格：选择这一天
 
-<!-- translated from: b957e4328d7e -->
+<!-- translated from: d0ec39fd58e8 -->

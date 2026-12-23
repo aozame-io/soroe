@@ -266,6 +266,18 @@
 - `error` は、出たときに読み上げられる。送って失敗したときは、最初に直す欄へフォーカスも移す
 - 続けて並べるときは `Stack` に入れる
 
+## components-inlineedit
+
+その場で入力欄に変わる文字です。ページの題や、行の中の名前に使います。
+
+- 押すか、フォーカスを置いて Enter を押すと始まる。Enter か、欄からフォーカスが出ると保存される。Escape は元の文字に戻す
+- `onSave` には新しい文字が渡る。アプリの状態に入れて、そこから送る
+- まとめて送るフォームでは `TextField` を使う
+
+## components-inlineedit--empty
+
+文字が無い間は `placeholder` がそこに何が入るかを伝える。
+
 ## components-layout
 
 並べ方と、まとまりです。
@@ -343,6 +355,10 @@
 - `label` は、ページの中のほかの `nav` と区別できる言葉にする。「ナビゲーション」は要らない（役割として読まれる）
 - `SkipLink` は `body` の先頭に置き、`to` に本文の `id` を書く。Tab キーで最初に出てくる
 
+## components-navigation--folded
+
+階層が `max` より多いと、途中の階層はボタンにたたまれる。ボタンを押すとたたまれた階層の一覧が出るので、どの階層にも行ける。
+
 ## components-notice
 
 見落としてほしくない 1 文です。関係のある場所の、すぐ上に置きます。
@@ -400,6 +416,10 @@
 
 すぐ横に「読み込み中」などの文字があるときは、`Spinner` の `label` を省きます。
 
+## components-progress--labelled
+
+`text` を渡すと、ラベルと言葉で書いた値がバーの上に出る。
+
 ## components-progress--circle
 
 文字の横に置く小さい輪と、真ん中に値を書ける大きい輪です。
@@ -448,6 +468,19 @@
 - 持ち手をつかんで動かす。Escape でやめる
 - 持ち手の上で、上下の矢印と Home・End
 - 持ち手を押すと出る、上と下のボタン（つかむのもキーも使えない人のため）
+
+## components-splitter
+
+2 つの部分と、その間のドラッグできる線です。一覧と、そこで選んだものを並べるときなどに使います。
+
+- `value` は最初の部分が取る広さ。パーセントで書く。アプリの状態に入れておく
+- キーでは矢印キーで線が動き、Home と End で `min` と `max` に行く
+- `label` には、線が広さを変える部分の名前を書く
+- 幅の狭い画面では、分けずに 1 つずつ見せる
+
+## components-splitter--vertical
+
+`vertical` を付けると上下に分かれる。このときは高さを決めておく。
 
 ## components-stat
 
@@ -539,6 +572,22 @@
 
 種類の違う出来事には点の中のアイコンと色を付けられます。
 
+## components-timeselect
+
+時刻、または年と月を、ブラウザーの一覧から選びます。
+
+- `TimeSelect` は `min` から `max` までの時刻を `step` 分おきに並べる。営業時間や予約の枠に使う。分単位で自由に決める時刻には `TimeField`
+- `MonthSelect` は月の一覧と年の一覧。カードの有効期限の月などに使う。日まで選ぶなら `DatePicker`
+- 値はどの言語でも `09:30` と `2026-03`。一覧の言葉は `locale` に合わせて変わる
+
+## components-timeselect--month
+
+`MonthSelect`。月と年の両方を選ぶまで、値は undefined になる。
+
+## components-timeselect--none-chosen
+
+`placeholder` を渡すと、最初は何も選ばれていない。
+
 ## components-toast
 
 終わったことを、少しの間だけ知らせます。`Toasts` でアプリを囲むと、中のどこからでも `useToast()` で出せます。
@@ -591,6 +640,19 @@
 - ページの行き先を並べるだけなら `NavList`
 - 行の中身は `children` で描ける。リンクやボタンを置くと、Enter で最初の 1 つが押される
 - 何千行あってもよい。見える分を先に出し、残りはすぐ後から足す。ページ内検索でも見つかる
+
+## components-treeselect
+
+ツリーから 1 つを選びます。ファイルの移動先のフォルダなどに使います。
+
+- ツリーは欄の下に開く。選ばれているものまでの道は開いた状態で出る
+- キーは `Tree` と同じ。矢印キーで動いて開き、Enter で選び、Escape で閉じる
+- `leavesOnly` を付けると、中にほかの項目を持つ項目は開閉するだけになる
+- 平らな一覧には `RichSelect` か `Select` を使う
+
+## components-treeselect--leaves-only
+
+まだ何も選ばれていない。選べるのは、中にほかの項目を持たない項目だけ。
 
 ## components-uiprovider
 

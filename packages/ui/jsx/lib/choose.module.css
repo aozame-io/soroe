@@ -42,6 +42,13 @@
   box-shadow: var(--soroe-shadow-m);
 }
 
+/* A tree to choose from (`TreeSelect`): the browser opens it */
+.popup.tree {
+  max-height: 300px;
+  padding: var(--soroe-space-xs);
+  overflow-y: auto;
+}
+
 .popup > [role="listbox"] {
   max-height: 260px;
 }

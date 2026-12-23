@@ -8,6 +8,7 @@
 - 最多约 7 项中选一项或多项，在表单中：`Choices` 和 `Choice`
 - 最多约 15 项中选一项，纯文本：`Select`
 - 选一项，带图标或第二行：`RichSelect`；如果列表要始终展开，用 `ListBox`
+- 从包含其他项的项中选一项：`TreeSelect`
 - 很多项中选一项：`ComboBox`
 - 很多项中选多项：`MultiSelect`
 - 大致的值即可：`Slider`、`RangeSlider`
@@ -178,6 +179,48 @@ export default function Plan() {
 ```
 
 <!-- props: Select RichSelect ListItem -->
+
+## 从树中选一项 {#one-out-of-a-tree}
+
+`TreeSelect` 是一个会打开树的输入框：例如要把文件移到的文件夹，或包含子分类的分类。通往已选项的路径是展开的，按键与 [`Tree`](./data.md#folders) 相同。加上 `leavesOnly` 后，包含其他项的项只会展开和收起。
+
+```tsx file=src/MoveTo.tsx live
+import { FolderIcon } from '@soroe/icons/react';
+import { FormField, TreeSelect, type TreeItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const FOLDERS: TreeItem[] = [
+  {
+    id: 'docs',
+    title: 'Docs',
+    icon: <FolderIcon />,
+    children: [
+      { id: 'guide', title: 'Guide', icon: <FolderIcon />, children: [] },
+      { id: 'drafts', title: 'Drafts', icon: <FolderIcon />, children: [] },
+    ],
+  },
+  { id: 'pictures', title: 'Pictures', icon: <FolderIcon />, children: [] },
+];
+
+export default function MoveTo() {
+  const [folder, setFolder] = useState<string | undefined>('guide');
+  return (
+    <FormField label="Move to">
+      {(field) => (
+        <TreeSelect
+          {...field}
+          items={FOLDERS}
+          value={folder}
+          onChange={setFolder}
+          placeholder="Choose a folder"
+        />
+      )}
+    </FormField>
+  );
+}
+```
+
+<!-- props: TreeSelect -->
 
 ## 始终展开的列表 {#a-list-that-is-always-open}
 
@@ -361,4 +404,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: 73edb6663c2a -->
+<!-- translated from: e2a6ec566eaf -->

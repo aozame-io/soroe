@@ -11,9 +11,9 @@
 
 ## 入力する {#type-something}
 
-- `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`: [文字と数](./text-fields.md)
+- `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`InlineEdit`: [文字と数](./text-fields.md)
 - `FileField`、`DropZone`: [文字と数](./text-fields.md#files)
-- `DateField`、`TimeField`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
+- `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
 
 ## 選ぶ {#choose-something}
@@ -21,7 +21,7 @@
 どれが合うかは、[選ぶ](./choosing.md)にまとめてあります。
 
 - `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`: 少しのものを、全部見せて選ぶ
-- `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`: 一覧から選ぶ
+- `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`、`TreeSelect`: 一覧やツリーから選ぶ
 - `Slider`、`RangeSlider`、`Rating`、`ColorPicker`: 値を選ぶ
 
 ## 知らせる {#tell-the-user-something}
@@ -47,6 +47,6 @@
 
 ## ページを組み立てる {#arrange-the-page}
 
-- `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
+- `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: d661da687efa -->
+<!-- translated from: 3d720b1fdc0a -->

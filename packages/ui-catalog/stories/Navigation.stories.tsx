@@ -60,6 +60,31 @@ export const Trail: StoryObj<Args> = {
     />
   ),
 };
+/**
+ * With more levels than `max`, those in the middle fold into a button. The button opens a list of
+ * them, so that every level stays in reach.
+ */
+export const Folded: StoryObj<Args> = {
+  render: () => (
+    <Breadcrumbs
+      label="Breadcrumbs"
+      max={3}
+      items={[
+        { title: 'Home', href: '#home' },
+        { title: 'Docs', href: '#docs' },
+        { title: 'Guide', href: '#guide' },
+        { title: 'Components', href: '#components' },
+        { title: 'Install' },
+      ]}
+    />
+  ),
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole('link', { name: 'Docs' })).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: '2 more levels' }));
+    await expect(canvas.getByRole('link', { name: 'Docs' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'Guide' })).toBeVisible();
+  }),
+};
 export const InSteps: StoryObj<Args> = {
   render: () => (
     <Steps

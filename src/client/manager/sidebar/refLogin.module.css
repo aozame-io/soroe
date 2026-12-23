@@ -13,4 +13,5 @@
   margin: 0 0 var(--soroe-space-m);
   font-size: var(--soroe-text-s);
   color: var(--soroe-text-muted);
+  overflow-wrap: anywhere;
 }

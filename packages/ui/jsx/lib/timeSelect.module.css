@@ -1,0 +1,14 @@
+.month-select {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+  max-width: 100%;
+}
+
+.month-select select {
+  width: auto;
+}
+
+.named {
+  display: contents;
+}

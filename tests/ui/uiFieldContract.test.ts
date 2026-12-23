@@ -48,6 +48,16 @@ const CONTROLS = {
     { items: ITEMS, placeholder: 'Choose', value: 'it', onChange: nothing },
     ['it'],
   ),
+  TreeSelect: control(
+    ui.TreeSelect,
+    {
+      items: [{ id: 'docs', title: 'Docs', children: [{ id: 'guide', title: 'Guide' }] }],
+      placeholder: 'Choose',
+      value: 'guide',
+      onChange: nothing,
+    },
+    ['guide'],
+  ),
   ComboBox: control(ui.ComboBox, { items: ITEMS, value: item(JAPAN), onChange: nothing }, ['ja']),
   MultiSelect: control(
     ui.MultiSelect,
@@ -60,6 +70,12 @@ const CONTROLS = {
   TimeField: control(ui.TimeField, { locale: 'en-GB', value: '09:30', onChange: nothing }, [
     '09:30',
   ]),
+  TimeSelect: control(ui.TimeSelect, { locale: 'en-GB', defaultValue: '09:30' }, ['09:30']),
+  MonthSelect: control(
+    ui.MonthSelect,
+    { locale: 'en-GB', min: '2026-01', max: '2027-12', value: '2026-12', onChange: nothing },
+    ['2026-12'],
+  ),
   DatePicker: control(ui.DatePicker, { locale: 'en-GB', value: '2026-12-22', onChange: nothing }, [
     '2026-12-22',
   ]),

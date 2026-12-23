@@ -8,6 +8,7 @@
 - 7 個くらいまでから 1 つか複数、フォームで送る: `Choices` と `Choice`
 - 15 個くらいまでから 1 つ、文字だけ: `Select`
 - 1 つ、アイコンや 2 行目がある: `RichSelect`。いつも開いておくなら `ListBox`
+- 中にほかの項目を持つ項目から 1 つ: `TreeSelect`
 - たくさんの中から 1 つ: `ComboBox`
 - たくさんの中からいくつも: `MultiSelect`
 - だいたいでよい値: `Slider`、`RangeSlider`
@@ -178,6 +179,48 @@ export default function Plan() {
 ```
 
 <!-- props: Select RichSelect ListItem -->
+
+## ツリーから 1 つ {#one-out-of-a-tree}
+
+`TreeSelect` は、ツリーを開いて選ぶ欄です。ファイルの移動先のフォルダや、中にカテゴリーを持つカテゴリーを選ぶときに使います。選ばれているものまでの道は開いた状態で出ます。キーは [`Tree`](./data.md#folders) と同じです。`leavesOnly` を付けると、中にほかの項目を持つ項目は開閉するだけになります。
+
+```tsx file=src/MoveTo.tsx live
+import { FolderIcon } from '@soroe/icons/react';
+import { FormField, TreeSelect, type TreeItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const FOLDERS: TreeItem[] = [
+  {
+    id: 'docs',
+    title: 'Docs',
+    icon: <FolderIcon />,
+    children: [
+      { id: 'guide', title: 'Guide', icon: <FolderIcon />, children: [] },
+      { id: 'drafts', title: 'Drafts', icon: <FolderIcon />, children: [] },
+    ],
+  },
+  { id: 'pictures', title: 'Pictures', icon: <FolderIcon />, children: [] },
+];
+
+export default function MoveTo() {
+  const [folder, setFolder] = useState<string | undefined>('guide');
+  return (
+    <FormField label="Move to">
+      {(field) => (
+        <TreeSelect
+          {...field}
+          items={FOLDERS}
+          value={folder}
+          onChange={setFolder}
+          placeholder="Choose a folder"
+        />
+      )}
+    </FormField>
+  );
+}
+```
+
+<!-- props: TreeSelect -->
 
 ## いつも開いている一覧 {#a-list-that-is-always-open}
 
@@ -362,4 +405,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: 73edb6663c2a -->
+<!-- translated from: e2a6ec566eaf -->

@@ -20,6 +20,10 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Button with an icon', have: 'IconButton', mantine: 'ActionIcon' },
     { title: 'Field with one line', have: 'TextField', aria: 'TextField', mantine: 'TextInput' },
     { title: 'Field with many lines', have: 'TextArea', aria: 'TextField', mantine: 'Textarea' },
+    { title: 'Text that turns into a field', have: 'InlineEdit' },
+    { title: 'One out of a tree', have: 'TreeSelect' },
+    { title: 'Time from a list', have: 'TimeSelect', mantine: 'TimePicker' },
+    { title: 'Month of a year', have: 'MonthSelect', mantine: 'MonthPickerInput' },
     { title: "Select (the browser's)", have: 'Select', mantine: 'NativeSelect' },
     { title: 'Label, hint and error', have: 'FormField', aria: 'TextField', mantine: 'Input' },
     { title: 'Checkbox and radio', have: 'Choice', aria: 'Checkbox', mantine: 'Checkbox' },
@@ -114,6 +118,7 @@ export const GROUPS: Record<string, Planned[]> = {
   ],
   '5. Showing things': [
     { title: 'Page around an app', have: 'AppLayout', mantine: 'AppShell' },
+    { title: 'Two parts with a line to drag', have: 'Splitter' },
     { title: 'Arranging', have: 'Stack', aria: 'Group', mantine: 'Stack / Group / Flex' },
     { title: 'Card', have: 'Card', mantine: 'Card / Paper' },
     { title: 'Heading', have: 'Heading', mantine: 'Title' },

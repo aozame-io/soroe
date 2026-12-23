@@ -266,6 +266,18 @@
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
 
+## components-inlineedit
+
+在原处变成输入框的文字，例如页面的标题或行里的名称。
+
+- 点击它，或聚焦后按 Enter 开始编辑。按 Enter 或焦点离开输入框时保存，按 Escape 恢复原来的文字
+- `onSave` 会收到新的文字。把它存到应用的状态里，再从那里发送
+- 在整体提交的表单里，请使用 `TextField`
+
+## components-inlineedit--empty
+
+没有文字时，`placeholder` 说明这里该填什么。
+
 ## components-layout
 
 排列与分组。
@@ -343,6 +355,10 @@
 - `label` 要能与页面中的其他 `nav` 区分。不需要写"导航"，因为它会作为角色读出来
 - `SkipLink` 放在 `body` 的最前面，在 `to` 中写正文的 `id`。它是按 Tab 键时最先出现的
 
+## components-navigation--folded
+
+层级多于 `max` 时，中间的层级会折叠成一个按钮。点击按钮会列出被折叠的层级，所以每一级都能到达。
+
 ## components-notice
 
 一句不希望用户错过的话。放在相关内容的正上方。
@@ -400,6 +416,10 @@
 
 旁边已经有"加载中"等文字时，省略 `Spinner` 的 `label`。
 
+## components-progress--labelled
+
+传入 `text` 后，标签和用文字表示的数值会显示在进度条上方。
+
 ## components-progress--circle
 
 放在文字旁边的小圆环，以及中间可以写数值的大圆环。
@@ -448,6 +468,19 @@
 - 拖动手柄。按 Escape 取消
 - 在手柄上按上下方向键和 Home、End
 - 按下手柄后出现的上移和下移按钮（为既不能拖动也不能用键盘的人准备）
+
+## components-splitter
+
+两个部分，中间有一条可以拖动的线，例如列表和其中选中的内容。
+
+- `value` 是第一部分所占的空间，用百分比表示。把它存到应用的状态里
+- 用键盘时，方向键移动这条线，Home 和 End 分别移到 `min` 和 `max`
+- `label` 用这条线调整的那部分来命名
+- 在窄屏幕上，改为一次只显示一个部分
+
+## components-splitter--vertical
+
+加上 `vertical` 后，两个部分上下排列。这时需要给它一个高度。
 
 ## components-stat
 
@@ -539,6 +572,22 @@
 
 不同种类的事件，可以在圆点中加图标并使用不同的颜色。
 
+## components-timeselect
+
+从浏览器的列表中选择时间，或者年份和月份。
+
+- `TimeSelect` 列出从 `min` 到 `max`、每隔 `step` 分钟的时间，用于营业时间或预约时段。需要精确到任意分钟时用 `TimeField`
+- `MonthSelect` 是一个月份列表和一个年份列表，例如卡片的到期月份。要选到某一天时用 `DatePicker`
+- 无论哪种语言，值都是 `09:30` 和 `2026-03`。列表里的文字随 `locale` 变化
+
+## components-timeselect--month
+
+`MonthSelect`：在月份和年份都选好之前，值是 undefined。
+
+## components-timeselect--none-chosen
+
+传入 `placeholder` 后，一开始不选中任何时间。
+
 ## components-toast
 
 短暂地告诉用户某件事已经完成。用 `Toasts` 包住应用后，在其中任何地方都可以用 `useToast()` 显示。
@@ -591,6 +640,19 @@
 - 如果只是排列页面的去处，用 `NavList`
 - 行的内容可以用 `children` 绘制。放入链接或按钮后，按 Enter 会触发第一个
 - 几千行也没问题。先显示可见的部分，其余的随后补上，所以用浏览器的页内查找也能找到
+
+## components-treeselect
+
+从树中选择一项，例如要把文件移到的文件夹。
+
+- 树在输入框下方打开，通往已选项的路径是展开的
+- 按键与 `Tree` 相同：方向键移动和展开，Enter 选择，Escape 关闭
+- 加上 `leavesOnly` 后，包含其他项的项只会展开和收起
+- 平铺的列表请用 `RichSelect` 或 `Select`
+
+## components-treeselect--leaves-only
+
+还没有选中任何项，而且只能选择不包含其他项的项。
 
 ## components-uiprovider
 

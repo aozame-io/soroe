@@ -11,9 +11,9 @@
 
 ## 输入 {#type-something}
 
-- `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`：[文本和数字](./text-fields.md)
+- `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`InlineEdit`：[文本和数字](./text-fields.md)
 - `FileField`、`DropZone`：[文本和数字](./text-fields.md#files)
-- `DateField`、`TimeField`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`：[日期和时间](./dates.md)
+- `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`：[日期和时间](./dates.md)
 - `FormField`、`Fieldset`、标签、提示和错误：[表单](../forms.md)
 
 ## 选择 {#choose-something}
@@ -21,7 +21,7 @@
 该用哪一个，请看[选择](./choosing.md)。
 
 - `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`：选项不多，全部可见
-- `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`：从列表中选择
+- `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`、`TreeSelect`：从列表或树中选择
 - `Slider`、`RangeSlider`、`Rating`、`ColorPicker`：选择一个值
 
 ## 告知用户 {#tell-the-user-something}
@@ -46,6 +46,6 @@
 
 ## 组织页面 {#arrange-the-page}
 
-- `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: d661da687efa -->
+<!-- translated from: 3d720b1fdc0a -->

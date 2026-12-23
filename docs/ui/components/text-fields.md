@@ -82,6 +82,28 @@ export default function Parcel() {
 
 Screen readers do not read them with the name of the field, so the label says the unit too. A small button can go in `after`, and keeps its own press.
 
+## Text that is changed where it stands
+
+`InlineEdit` shows text that turns into a field: the title of a page, a name in a row. A press or Enter starts. Enter or leaving the field saves, and Escape takes the old text back.
+
+```tsx file=src/Heading.tsx live
+import { Heading, InlineEdit } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function PageTitle() {
+  const [title, setTitle] = useState('Quarterly report');
+  return (
+    <Heading level={2}>
+      <InlineEdit label="Title" value={title} onSave={setTitle} placeholder="Add a title" />
+    </Heading>
+  );
+}
+```
+
+`onSave` gets the new text, and is not called when nothing changed. It needs JavaScript in the browser, so on a page that hono draws on the server alone, use a `TextField` in a form.
+
+<!-- props: InlineEdit -->
+
 ## Files
 
 `FileField` is the file field of the browser. `DropZone` is a larger place to drop files on, and has the button of the browser in it for people

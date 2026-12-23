@@ -81,6 +81,28 @@ export default function Parcel() {
 
 読み上げソフトはこれらを欄の名前と一緒に読みません。単位はラベルにも書いてください。`after` には小さなボタンも置けます。ボタンを押したときはボタンだけが働きます。
 
+## その場で書き換える文字 {#text-that-is-changed-where-it-stands}
+
+`InlineEdit` は入力欄に変わる文字です。ページの題や、行の中の名前に使います。押すか Enter を押すと始まります。Enter を押すか欄からフォーカスが出ると保存され、Escape を押すと元の文字に戻ります。
+
+```tsx file=src/Heading.tsx live
+import { Heading, InlineEdit } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function PageTitle() {
+  const [title, setTitle] = useState('Quarterly report');
+  return (
+    <Heading level={2}>
+      <InlineEdit label="Title" value={title} onSave={setTitle} placeholder="Add a title" />
+    </Heading>
+  );
+}
+```
+
+`onSave` には新しい文字が渡されます。何も変わっていないときは呼ばれません。ブラウザーで JavaScript が動いている必要があります。hono がサーバーだけで描くページでは、フォームの中の `TextField` を使ってください。
+
+<!-- props: InlineEdit -->
+
 ## ファイル {#files}
 
 `FileField` はブラウザーのファイルの欄です。`DropZone` はファイルをドロップできる広い場所です。ドラッグしない人のために、中にブラウザーのボタンも
@@ -121,4 +143,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 109e5a427e80 -->
+<!-- translated from: 420f934eb2b8 -->

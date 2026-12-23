@@ -90,6 +90,35 @@ export default function Products() {
 
 <!-- props: Grid Card -->
 
+## 用可拖动的线分开 {#two-parts-with-a-line-to-drag}
+
+`Splitter` 在两个部分之间放一条线，用户拖动它可以让其中一部分更宽：例如列表和其中选中的内容，编辑器和预览。`value` 是第一部分所占的百分比，由应用保存。
+
+```tsx file=src/Mailbox.tsx live
+import { Splitter } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Mailbox() {
+  const [share, setShare] = useState(35);
+  return (
+    <Splitter
+      label="Messages"
+      value={share}
+      onChange={setShare}
+      min={20}
+      max={60}
+      style={{ height: '200px' }}
+      first={<p>The list of messages</p>}
+      second={<p>The message that is chosen</p>}
+    />
+  );
+}
+```
+
+这条线可以获得焦点：方向键移动它，Home 和 End 分别移到 `min` 和 `max`。`label` 用它调整的那部分来命名。加上 `vertical` 后两个部分上下排列，这时需要给它一个高度。窄屏幕上放不下两个部分，请改为一次只显示一个。
+
+<!-- props: Splitter -->
+
 ## 卡片的各部分 {#the-parts-of-a-card}
 
 `title`、`actions`、`footer` 把 `Card` 常见的部分放在固定的位置。加上 `level` 后，标题成为标题元素。
@@ -159,4 +188,4 @@ export default function Cover() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: d66faa4e5fd8 -->
+<!-- translated from: a3e3c4b1188f -->
