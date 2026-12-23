@@ -151,4 +151,5 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Long File': '長いファイル',
   Thumbnails: 'ページの一覧',
   Search: '検索',
+  Links: 'リンク',
 };

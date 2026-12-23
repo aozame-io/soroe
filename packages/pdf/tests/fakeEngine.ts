@@ -1,5 +1,5 @@
 /** An engine that reads no PDF: pages of given sizes, and a record of what the viewer asked of it. */
-import type { PdfEngine, PdfFile, PdfPage, PdfSource, PdfTask } from '../src/engine';
+import type { PdfEngine, PdfFile, PdfLink, PdfPage, PdfSource, PdfTask } from '../src/engine';
 import type { PageSize } from '../src/layout';
 
 export type Fake = {
@@ -28,6 +28,8 @@ type Options = {
   bytes?: Uint8Array;
   /** What a page says, by its number. Left out, `Text of page 3`. */
   words?: (page: number) => string;
+  /** The links of a page, by its number. */
+  links?: (page: number) => PdfLink[];
 };
 
 /** Painting that never ends. */
@@ -81,6 +83,7 @@ export function fakeEngine(sizes: readonly PageSize[], options: Options = {}): F
         container.append(span);
       });
     },
+    links: () => Promise.resolve(options.links?.(number) ?? []),
     release() {
       fake.released.push(number);
     },

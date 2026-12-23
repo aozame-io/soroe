@@ -14,8 +14,14 @@ const CLASSES = {
   end: 'end',
   selecting: 'selecting',
   failed: 'failed',
+  links: 'links',
+  link: 'link',
 };
-const LABELS = { page: (page: number) => `Page ${page}`, failed: 'Not shown' };
+const LABELS = {
+  page: (page: number) => `Page ${page}`,
+  failed: 'Not shown',
+  link: (page: number) => `Go to page ${page}`,
+};
 
 type Stage = {
   scroller: HTMLElement;

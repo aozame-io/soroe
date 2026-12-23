@@ -4,12 +4,13 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { JAPANESE, manyPages, REPORT, samplePdf } from './samplePdf';
+import { JAPANESE, LINKED, manyPages, REPORT, samplePdf } from './samplePdf';
 
 // Made once: the viewer opens a file again when it is given other bytes
 const FILES = {
   report: samplePdf(REPORT),
   japanese: samplePdf(JAPANESE),
+  linked: samplePdf(LINKED),
   long: samplePdf(manyPages(500)),
   // The start of a PNG, under the name of a PDF
   broken: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
@@ -101,6 +102,23 @@ export const Search: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Find in the file' }));
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Text to find' }), 'report');
     await waitFor(() => expect(canvas.getByRole('search')).toHaveTextContent(/1 of \d+/u));
+  }),
+};
+
+/**
+ * The links of a file work: one to a page of the file goes there, one to a web or mail address opens
+ * in another tab. Other kinds of address, and what a link would run, are left out. `links={false}`
+ * leaves them all out.
+ */
+export const Links: Story = {
+  args: { src: FILES.linked, label: 'Quarterly report' },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('link', { name: 'Go to page 4' }));
+    await waitFor(() => expect(canvas.getByRole('textbox', { name: 'Page' })).toHaveValue('4'));
+    await expect(canvas.getByRole('link', { name: 'https://example.com/' })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
   }),
 };
 

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { JAPANESE, manyPages, REPORT, samplePdf } from '../../ui-catalog/stories/samplePdf';
+import { JAPANESE, LINKED, manyPages, REPORT, samplePdf } from '../../ui-catalog/stories/samplePdf';
 import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
 
 warmChrome();
@@ -17,6 +17,7 @@ const FILES: Record<string, Uint8Array<ArrayBuffer>> = {
   'report.pdf': samplePdf(REPORT),
   'ja.pdf': samplePdf(JAPANESE),
   'long.pdf': samplePdf(manyPages(500)),
+  'linked.pdf': samplePdf(LINKED),
   // A file that asks its reader to run a script when it is opened
   'script.pdf': samplePdf(REPORT, 'app.alert("ran"); this.print();'),
   'not-a.pdf': new TextEncoder().encode('<!doctype html><title>Sign in</title>'),
@@ -214,6 +215,29 @@ test('the small pictures are painted for the pages in the column, and a press go
   expect(
     await view.evaluate<string>(`document.querySelector('nav [aria-current]').dataset.thumb`),
   ).toBe('4');
+}, 60_000);
+
+test('a link of the file is over its words: a press goes to the page it names', async () => {
+  await open('react', 'file=linked.pdf');
+  await seen(PAINTED(1), '1');
+  const LINK = `document.querySelector('[data-page="1"] a[aria-label="Go to page 4"]')`;
+  await seen(`${LINK} !== null`, '1');
+  // What is under the pointer in the middle of the words is the link, not the text under it
+  const at = await view.evaluate<{ x: number; y: number; hit: boolean; words: boolean }>(`(() => {
+    const link = ${LINK};
+    const box = link.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const words = [...document.querySelectorAll('[data-page="1"] span')].find((span) => span.textContent === 'Orders by shop');
+    const line = words.getBoundingClientRect();
+    return { x, y, hit: document.elementFromPoint(x, y) === link, words: line.top < y && y < line.bottom && line.left < x };
+  })()`);
+  expect(at).toMatchObject({ hit: true, words: true });
+  await view.click(at.x, at.y);
+  expect(await seen<string>(`${FIELD} === '4'`, FIELD)).toBe('4');
+  const outside = await view.evaluate<string[]>(
+    `[...document.querySelectorAll('[data-page="1"] a[target="_blank"]')].map((link) => link.href + ' ' + link.rel)`,
+  );
+  expect(outside).toEqual(['https://example.com/ noopener noreferrer']);
 }, 60_000);
 
 test('Japanese text whose font is not in the file is read with pdf.js’s character maps, on a worker', async () => {

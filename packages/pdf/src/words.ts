@@ -1,6 +1,5 @@
 /** The words of the viewer, in English, Japanese and Chinese. `words` of the viewer replaces any of them. */
 import type { PdfErrorKind } from './engine';
-
 export type PdfWords = {
   /** The name of the bar of buttons. */
   tools: string;
@@ -36,6 +35,8 @@ export type PdfWords = {
   retry: string;
   /** In place of a page that could not be painted. */
   failedPage: string;
+  /** The name of a link in a page that leads to another page: `Go to page 3`. */
+  goToPage: (page: number) => string;
   /** Why the file could not be opened. */
   errors: Readonly<Record<PdfErrorKind, string>>;
 };
@@ -65,6 +66,7 @@ export const en: PdfWords = {
   loading: 'Loading the PDF…',
   retry: 'Try again',
   failedPage: 'This page could not be shown.',
+  goToPage: (page) => `Go to page ${page}`,
   errors: {
     missing: 'The PDF was not found.',
     network: 'The PDF could not be loaded. Check the connection and try again.',
@@ -100,6 +102,7 @@ export const ja: PdfWords = {
   loading: 'PDF を読み込んでいます…',
   retry: 'もう一度試す',
   failedPage: 'このページを表示できませんでした。',
+  goToPage: (page) => `${page} ページへ移動`,
   errors: {
     missing: 'PDF が見つかりません。',
     network: 'PDF を読み込めませんでした。接続を確かめて、もう一度試してください。',
@@ -135,6 +138,7 @@ export const zh: PdfWords = {
   loading: '正在加载 PDF…',
   retry: '重试',
   failedPage: '此页无法显示。',
+  goToPage: (page) => `前往第 ${page} 页`,
   errors: {
     missing: '未找到 PDF。',
     network: '无法加载 PDF。请检查网络连接后重试。',

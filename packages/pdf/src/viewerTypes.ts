@@ -29,6 +29,9 @@ export type ViewerClasses = {
   /** On the list, while text is being selected with the pointer. */
   selecting: string;
   failed: string;
+  /** Over the text of a page: the links, and each of them. */
+  links: string;
+  link: string;
 };
 
 /** The words of what the viewer adds to the page. */
@@ -37,6 +40,8 @@ export type ViewerLabels = {
   page: (number: number) => string;
   /** In place of a page that could not be painted. */
   failed: string;
+  /** The name of a link to a page of the file: `Go to page 3`. */
+  link: (page: number) => string;
 };
 
 export type ViewerOptions = {
@@ -48,6 +53,8 @@ export type ViewerOptions = {
   zoom: PdfZoom;
   classes: ViewerClasses;
   labels: ViewerLabels;
+  /** `false` leaves the links of the pages out. */
+  links?: boolean | undefined;
   onState: (state: ViewerState) => void;
   onError?: (error: PdfError) => void;
 };

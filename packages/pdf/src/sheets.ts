@@ -15,6 +15,7 @@ import {
   type PageSize,
   type Seen,
 } from './layout';
+import { linksLayer } from './links';
 import type { ViewerClasses, ViewerLabels } from './viewerTypes';
 
 /** How many pages past the window are painted ahead, and how many are kept before they are given up. */
@@ -56,6 +57,8 @@ type SheetOptions = {
   onText: (index: number, text: HTMLElement) => void;
   /** What a page showed is gone: it was given up, or is painted anew. */
   onGone: (index: number) => void;
+  /** A link on a page leads to a page of the file, from 1. Left out, the pages get no links. */
+  onLink: ((page: number) => void) | undefined;
 };
 
 const emptied = (canvas: HTMLCanvasElement | undefined): void => {
@@ -181,6 +184,18 @@ export function createSheets(
       end.className = classes.end;
       text.append(end);
       options.onText(index, text);
+      const { onLink } = options;
+      if (onLink === undefined) return;
+      const links = await page.links();
+      if (!current()) return;
+      const layer = linksLayer(doc, links, {
+        classes,
+        scale: live.scale,
+        pages: from.pages,
+        label: labels().link,
+        onPage: onLink,
+      });
+      if (layer !== undefined) boxes[index]?.append(layer);
     } catch {
       fail(index, live);
     }
@@ -227,6 +242,8 @@ export function createSheets(
         box.setAttribute('aria-label', labels().page(index + 1));
       for (const note of list.querySelectorAll(`.${classes.failed}`))
         note.textContent = labels().failed;
+      for (const link of list.querySelectorAll<HTMLElement>('a[data-to]'))
+        link.setAttribute('aria-label', labels().link(Number(link.dataset['to'])));
     },
     clear() {
       for (const index of lives.keys()) drop(index);

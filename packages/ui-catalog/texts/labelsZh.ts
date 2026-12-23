@@ -151,4 +151,5 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Long File': '长文件',
   Thumbnails: '页面列表',
   Search: '查找',
+  Links: '链接',
 };

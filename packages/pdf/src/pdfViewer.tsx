@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from '#jsx';
 import { Button, Spinner, useLocale } from '#soroe-ui';
 
+import { THUMB_CLASSES, VIEWER_CLASSES } from './classes';
 import { cx } from './cx';
 import type { PdfEngine, PdfError, PdfSource } from './engine';
 import { FindBar } from './findBar';
@@ -32,6 +33,8 @@ export type PdfViewerProps = {
   onZoomChange?: (zoom: PdfZoom) => void;
   /** A button that saves the file. A text is the name of the saved file. */
   download?: boolean | string;
+  /** `false` leaves out the links of the pages: those to an address open in another tab, those to a page go there. */
+  links?: boolean;
   /** `false` takes away the button that shows small pictures of the pages; `'open'` shows them from the start. */
   thumbnails?: boolean | 'open';
   /** `false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard. */
@@ -113,16 +116,13 @@ export function PdfViewer(props: PdfViewerProps) {
       withCredentials,
       page: now.props.page ?? 1,
       zoom: now.props.zoom ?? 'width',
-      classes: {
-        list: s['list'] ?? '',
-        page: s['page'] ?? '',
-        canvas: s['canvas'] ?? '',
-        text: s['text'] ?? '',
-        end: s['end'] ?? '',
-        selecting: s['is-selecting'] ?? '',
-        failed: s['failed'] ?? '',
+      classes: VIEWER_CLASSES,
+      links: now.props.links,
+      labels: {
+        page: now.words.pageName,
+        failed: now.words.failedPage,
+        link: now.words.goToPage,
       },
-      labels: { page: now.words.pageName, failed: now.words.failedPage },
       onState(next) {
         const before = now.state;
         now.state = next;
@@ -152,8 +152,9 @@ export function PdfViewer(props: PdfViewerProps) {
     if (zoom !== undefined) viewerRef.current?.setZoom(zoom);
   }, [zoom]);
   useEffect(() => {
-    viewerRef.current?.setLabels({ page: words.pageName, failed: words.failedPage });
-  }, [words.pageName, words.failedPage]);
+    const [named, failed, link] = [words.pageName, words.failedPage, words.goToPage];
+    viewerRef.current?.setLabels({ page: named, failed, link });
+  }, [words.pageName, words.failedPage, words.goToPage]);
 
   const ready = state.status === 'ready';
   // The pictures are made anew for another file, which has other pages
@@ -164,12 +165,7 @@ export function PdfViewer(props: PdfViewerProps) {
     const now = latestRef.current;
     const made = createThumbs(panel, {
       ...opened,
-      classes: {
-        list: s['thumb-list'] ?? '',
-        item: s['thumb'] ?? '',
-        picture: s['thumb-picture'] ?? '',
-        number: s['thumb-number'] ?? '',
-      },
+      classes: THUMB_CLASSES,
       label: now.words.pageName,
       current: now.state.page,
       onPick: (to) => viewerRef.current?.goTo(to),

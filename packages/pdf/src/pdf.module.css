@@ -132,6 +132,32 @@
   min-width: 0;
 }
 
+/* The links of a page, over its text: the text under a link is pressed, not selected */
+.links {
+  position: absolute;
+  inset: 0;
+  /* stylelint-disable-next-line soroe/token-values -- above the text of the same page only */
+  z-index: 2;
+  pointer-events: none;
+}
+
+.link {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: var(--soroe-radius-s);
+}
+
+.link:hover {
+  /* stylelint-disable-next-line soroe/token-values -- a wash over white paper, in both themes: see .page */
+  background: rgb(0 90 255 / 12%);
+}
+
+.link:focus-visible {
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes: see .page */
+  outline: 2px solid #1a4fd6;
+  outline-offset: 1px;
+}
+
 /* The column of small pictures of the pages */
 .thumbs {
   box-sizing: border-box;

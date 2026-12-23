@@ -78,6 +78,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     labels: () => labels,
     onText: finder.shown,
     onGone: finder.gone,
+    onLink: options.links === false ? undefined : goTo,
   });
 
   const windowSize = (): PageSize => ({

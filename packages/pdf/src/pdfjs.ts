@@ -19,6 +19,7 @@ import {
   type PdfSource,
   type PdfTask,
 } from './engine';
+import { linksOf } from './pdfjsLinks';
 
 /** Loaded when it is first needed, so an app that shows no PDF does not carry it. */
 const pdfjsModule = () => import('pdfjs-dist');
@@ -75,7 +76,7 @@ function taskOf(promise: Promise<unknown>, cancel: () => void): PdfTask {
   };
 }
 
-function pageOf(pdfjs: Pdfjs, page: PDFPageProxy): PdfPage {
+function pageOf(pdfjs: Pdfjs, file: PDFDocumentProxy, page: PDFPageProxy): PdfPage {
   const css = pdfjs.PixelsPerInch.PDF_TO_CSS_UNITS;
   const { width, height } = page.getViewport({ scale: css });
   return {
@@ -109,6 +110,7 @@ function pageOf(pdfjs: Pdfjs, page: PDFPageProxy): PdfPage {
         layer.cancel();
       });
     },
+    links: () => linksOf(file, page, css),
     release() {
       page.cleanup();
     },
@@ -118,7 +120,7 @@ function pageOf(pdfjs: Pdfjs, page: PDFPageProxy): PdfPage {
 function fileOf(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, file: PDFDocumentProxy): PdfFile {
   return {
     pages: file.numPages,
-    page: async (number) => pageOf(pdfjs, await file.getPage(number)),
+    page: async (number) => pageOf(pdfjs, file, await file.getPage(number)),
     async text(number) {
       const page = await file.getPage(number);
       const { items } = await page.getTextContent();

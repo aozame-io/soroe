@@ -210,3 +210,39 @@ describe('a page', () => {
     container.remove();
   });
 });
+
+describe('the links of a page', () => {
+  const linked = samplePdf([
+    {
+      title: 'Contents',
+      lines: ['The numbers', 'Our site', 'A trap', 'Nowhere'],
+      links: [
+        { line: 0, to: 3 },
+        { line: 1, to: 'https://example.com/shop?id=1' },
+        // oxlint-disable-next-line no-script-url -- what a PDF may name, and what must not become a link
+        { line: 2, to: 'javascript:alert(1)' },
+      ],
+    },
+    { title: 'Between', lines: [] },
+    { title: 'The numbers', lines: [], rotate: 90 },
+  ]);
+
+  test('are where the file puts them, and lead to a page or an address; a script is no address', async () => {
+    const file = await open(linked);
+    const page = await file.page(1);
+    const links = await page.links();
+    // pdf.js itself gives no address for `javascript:`; the viewer would refuse it too
+    expect(links.map(({ url, page: to }) => url ?? to)).toEqual([
+      3,
+      'https://example.com/shop?id=1',
+    ]);
+    const [first] = links;
+    // The line is 150 points under the top of the page and 56 from its left: in CSS pixels, 4/3 of that
+    expect(first?.left).toBeCloseTo((56 * 4) / 3, 3);
+    expect(first?.top).toBeCloseTo(((150 + 5 - 18) * 4) / 3, 3);
+    expect(first?.height).toBeCloseTo((18 * 4) / 3, 3);
+    expect(first?.width).toBeCloseTo(('The numbers'.length * 6 * 4) / 3, 3);
+    const second = await file.page(2);
+    expect(await second.links()).toEqual([]);
+  });
+});

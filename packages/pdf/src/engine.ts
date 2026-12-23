@@ -23,6 +23,19 @@ export class PdfError extends Error {
 /** Something under way that can be given up: a page that scrolls away is not drawn to the end. */
 export type PdfTask = { promise: Promise<void>; cancel: () => void };
 
+/** A place on a page that leads somewhere: to an address, or to a page of the file. */
+export type PdfLink = {
+  /** Where it is on the page at 100%, in CSS pixels from the top left of the page. */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** An address outside the file, as the file names it. The viewer makes a link of `http`, `https` and `mailto` only. */
+  url?: string;
+  /** A page of the file, from 1. */
+  page?: number;
+};
+
 export type PdfPage = {
   /** At 100%, in CSS pixels, turned as the file says. */
   width: number;
@@ -31,6 +44,8 @@ export type PdfPage = {
   draw: (canvas: HTMLCanvasElement, at: { scale: number; pixelRatio: number }) => PdfTask;
   /** Lays the text of the page over it, invisible, to select, copy and read aloud. */
   text: (container: HTMLElement, at: { scale: number }) => PdfTask;
+  /** The links on the page. Nothing a link would run: an engine tells where they lead, and no more. */
+  links: () => Promise<PdfLink[]>;
   /** Gives back what drawing the page took. */
   release: () => void;
 };

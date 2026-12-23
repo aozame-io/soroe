@@ -80,7 +80,11 @@ describe('when something fails', () => {
     const made = await open(fakeEngine(a4(3), { broken: [2] }));
     expect(painted()).toEqual([1]);
     expect(boxes()[1]?.textContent).toBe('Not shown');
-    made.setLabels({ page: (page) => `${page} ページ`, failed: '表示できません' });
+    made.setLabels({
+      page: (page) => `${page} ページ`,
+      failed: '表示できません',
+      link: (page) => `${page} ページへ移動`,
+    });
     expect(boxes()[1]?.textContent).toBe('表示できません');
     expect(boxes()[1]?.getAttribute('aria-label')).toBe('2 ページ');
   });
