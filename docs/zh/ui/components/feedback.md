@@ -114,6 +114,8 @@ export default function Waiting() {
 
 `Skeleton` 默认是文字行。`shape="circle"` 代表头像或图标，`shape="box"` 代表图片：`<Skeleton shape="box" height="120px" />`。
 
+给 `Progress` 传入 `text` 后，标签和用文字表示的数值会显示在进度条上方：`<Progress label="Upload" value={3} max={8} text="3 of 8" />`。
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## 环形进度 {#progress-as-a-ring}
@@ -202,4 +204,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: ca89e18d066d -->
+<!-- translated from: 78f18f89c074 -->

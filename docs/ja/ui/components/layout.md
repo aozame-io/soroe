@@ -91,6 +91,35 @@ export default function Products() {
 
 <!-- props: Grid Card -->
 
+## ドラッグできる線で分ける {#two-parts-with-a-line-to-drag}
+
+`Splitter` は 2 つの部分の間に線を置きます。使う人は線をドラッグして片方を広げられます。一覧とそこで選んだもの、エディターとプレビューのような組み合わせに使います。`value` は最初の部分が取る広さをパーセントで書いた値で、アプリの側で持ちます。
+
+```tsx file=src/Mailbox.tsx live
+import { Splitter } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Mailbox() {
+  const [share, setShare] = useState(35);
+  return (
+    <Splitter
+      label="Messages"
+      value={share}
+      onChange={setShare}
+      min={20}
+      max={60}
+      style={{ height: '200px' }}
+      first={<p>The list of messages</p>}
+      second={<p>The message that is chosen</p>}
+    />
+  );
+}
+```
+
+線にはフォーカスが移ります。矢印キーで線が動き、Home と End で `min` と `max` に行きます。`label` には、線が広さを変える部分の名前を書いてください。`vertical` を付けると上下に分かれます。このときは高さを決めておきます。幅の狭い画面には 2 つを並べる場所が無いので、1 つずつ見せてください。
+
+<!-- props: Splitter -->
+
 ## カードの部分 {#the-parts-of-a-card}
 
 `title`・`actions`・`footer` を渡すと、`Card` のよくある部分が決まった場所に置かれます。`level` を付けると題名が見出しになります。
@@ -162,4 +191,4 @@ export default function Cover() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: d66faa4e5fd8 -->
+<!-- translated from: a3e3c4b1188f -->

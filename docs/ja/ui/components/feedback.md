@@ -116,6 +116,8 @@ export default function Waiting() {
 
 `Skeleton` は文字の行の形です。`shape="circle"` は顔写真やアイコン、`shape="box"` は絵の代わりになります（例: `<Skeleton shape="box" height="120px" />`）。
 
+`Progress` に `text` を渡すと、ラベルと言葉で書いた値がバーの上に出ます（`<Progress label="Upload" value={3} max={8} text="3 of 8" />`）。
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## 輪で見せる進み具合 {#progress-as-a-ring}
@@ -205,4 +207,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: ca89e18d066d -->
+<!-- translated from: 78f18f89c074 -->

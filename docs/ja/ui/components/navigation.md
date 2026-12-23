@@ -83,6 +83,8 @@ export default function Crumbs() {
 }
 ```
 
+階層が `max` より多いと、途中の階層は一覧を出すボタンにたたまれます。`max={3}` なら、一番上とボタンと最後の 2 つが出ます。
+
 <!-- props: Breadcrumbs -->
 
 ## 長い一覧のページ送り {#pages-of-a-long-list}
@@ -189,4 +191,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 7e3464d3dadd -->
+<!-- translated from: 7dfec19d8c2b -->

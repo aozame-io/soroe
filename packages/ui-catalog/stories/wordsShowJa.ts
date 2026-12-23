@@ -105,4 +105,12 @@ export const jaShow = {
   'needs review': 'レビュー待ち',
   ready: '準備完了',
   later: 'あとで',
+  Components: '部品',
+  'Uploading pictures': '写真をアップロード中',
+  '12 of 30': '30 件中 12 件',
+  'Quarterly report': '四半期の報告',
+  'Add a title': '題を付ける',
+  Files: 'ファイル',
+  'The file that is chosen, in the rest of the room.': '選んだファイル。残りの広さに出ます。',
+  Editor: 'エディター',
 };

@@ -266,6 +266,18 @@
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
 
+## components-inlineedit
+
+在原处变成输入框的文字，例如页面的标题或行里的名称。
+
+- 点击它，或聚焦后按 Enter 开始编辑。按 Enter 或焦点离开输入框时保存，按 Escape 恢复原来的文字
+- `onSave` 会收到新的文字。把它存到应用的状态里，再从那里发送
+- 在整体提交的表单里，请使用 `TextField`
+
+## components-inlineedit--empty
+
+没有文字时，`placeholder` 说明这里该填什么。
+
 ## components-layout
 
 排列与分组。
@@ -343,6 +355,10 @@
 - `label` 要能与页面中的其他 `nav` 区分。不需要写"导航"，因为它会作为角色读出来
 - `SkipLink` 放在 `body` 的最前面，在 `to` 中写正文的 `id`。它是按 Tab 键时最先出现的
 
+## components-navigation--folded
+
+层级多于 `max` 时，中间的层级会折叠成一个按钮。点击按钮会列出被折叠的层级，所以每一级都能到达。
+
 ## components-notice
 
 一句不希望用户错过的话。放在相关内容的正上方。
@@ -400,6 +416,10 @@
 
 旁边已经有"加载中"等文字时，省略 `Spinner` 的 `label`。
 
+## components-progress--labelled
+
+传入 `text` 后，标签和用文字表示的数值会显示在进度条上方。
+
 ## components-progress--circle
 
 放在文字旁边的小圆环，以及中间可以写数值的大圆环。
@@ -448,6 +468,19 @@
 - 拖动手柄。按 Escape 取消
 - 在手柄上按上下方向键和 Home、End
 - 按下手柄后出现的上移和下移按钮（为既不能拖动也不能用键盘的人准备）
+
+## components-splitter
+
+两个部分，中间有一条可以拖动的线，例如列表和其中选中的内容。
+
+- `value` 是第一部分所占的空间，用百分比表示。把它存到应用的状态里
+- 用键盘时，方向键移动这条线，Home 和 End 分别移到 `min` 和 `max`
+- `label` 用这条线调整的那部分来命名
+- 在窄屏幕上，改为一次只显示一个部分
+
+## components-splitter--vertical
+
+加上 `vertical` 后，两个部分上下排列。这时需要给它一个高度。
 
 ## components-stat
 

@@ -30,3 +30,15 @@
 .menu > :first-child {
   top: 0;
 }
+
+/* a splitter takes the room it is given: a frame of a fixed height here */
+.split {
+  height: 200px;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.pad {
+  padding: var(--soroe-space-l);
+  margin: 0;
+}

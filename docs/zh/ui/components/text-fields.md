@@ -80,6 +80,28 @@ export default function Parcel() {
 
 屏幕阅读器不会把它们和输入框的名称一起读出，所以标签里也要写上单位。`after` 里还可以放一个小按钮，点击时只有按钮起作用。
 
+## 就地修改的文字 {#text-that-is-changed-where-it-stands}
+
+`InlineEdit` 显示会变成输入框的文字，例如页面的标题或行里的名称。点击或按 Enter 开始编辑。按 Enter 或焦点离开输入框时保存，按 Escape 恢复原来的文字。
+
+```tsx file=src/Heading.tsx live
+import { Heading, InlineEdit } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function PageTitle() {
+  const [title, setTitle] = useState('Quarterly report');
+  return (
+    <Heading level={2}>
+      <InlineEdit label="Title" value={title} onSave={setTitle} placeholder="Add a title" />
+    </Heading>
+  );
+}
+```
+
+`onSave` 会收到新的文字，没有改动时不会调用。它需要浏览器里的 JavaScript，所以在仅由 hono 在服务器上渲染的页面里，请使用表单中的 `TextField`。
+
+<!-- props: InlineEdit -->
+
 ## 文件 {#files}
 
 `FileField` 是浏览器自带的文件输入框。`DropZone` 是可以放入文件的较大区域，其中也有浏览器的按钮，供不使用拖放的人使用。
@@ -119,4 +141,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 109e5a427e80 -->
+<!-- translated from: 420f934eb2b8 -->

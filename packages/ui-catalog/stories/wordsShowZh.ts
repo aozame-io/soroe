@@ -104,4 +104,12 @@ export const zhShow = {
   'needs review': '待审查',
   ready: '就绪',
   later: '以后再说',
+  Components: '组件',
+  'Uploading pictures': '正在上传图片',
+  '12 of 30': '12 / 30',
+  'Quarterly report': '季度报告',
+  'Add a title': '添加标题',
+  Files: '文件',
+  'The file that is chosen, in the rest of the room.': '选中的文件，显示在其余空间里。',
+  Editor: '编辑器',
 };

@@ -83,6 +83,8 @@ export default function Crumbs() {
 }
 ```
 
+With more levels than `max`, those in the middle fold into a button that lists them: `max={3}` shows the top, the button and the last two.
+
 <!-- props: Breadcrumbs -->
 
 ## Pages of a long list

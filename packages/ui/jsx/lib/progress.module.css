@@ -21,6 +21,24 @@
   background: var(--soroe-accent-mark);
 }
 
+/* The label and the value in words over the bar */
+.with-text {
+  display: grid;
+  gap: var(--soroe-space-xs);
+}
+
+.words {
+  display: flex;
+  gap: var(--soroe-space-m);
+  justify-content: space-between;
+  font-size: var(--soroe-text-s);
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+}
+
 .spinner {
   display: inline-block;
   flex: none;
