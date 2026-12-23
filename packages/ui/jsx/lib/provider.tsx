@@ -3,12 +3,13 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import {
+  AllWordsContext,
   LocaleContext,
+  localeTag,
   NO_PROVIDER,
   TokensContext,
   UiContext,
   useUi,
-  useWords,
   WordsContext,
   type Theme,
   type Ui,
@@ -67,10 +68,13 @@ export function UiProvider({
   ...props
 }: UiProviderProps) {
   const outer = useUi();
-  const outerWords = useWords();
+  const outerAll = useContext(AllWordsContext);
   const outerStyle = useContext(TokensContext);
   const isOutermost = outer === NO_PROVIDER;
-  const given = { locale: props.locale ?? outer.locale, theme: props.theme ?? outer.theme };
+  const given = {
+    locale: localeTag(props.locale) ?? outer.locale,
+    theme: props.theme ?? outer.theme,
+  };
   /** What was chosen inside, until the app gives something else than it did then. */
   const [chosen, setChosen] = useState({ given, now: given });
   const locale = chosen.given.locale === given.locale ? chosen.now.locale : given.locale;
@@ -88,7 +92,7 @@ export function UiProvider({
     return {
       locale,
       theme,
-      setLocale: (next) => change({ locale: next, theme }),
+      setLocale: (next) => change({ locale: localeTag(next) ?? locale, theme }),
       setTheme: (next) => change({ locale, theme: next }),
     };
   }, [locale, theme, given.locale, given.theme]);
@@ -122,28 +126,35 @@ export function UiProvider({
     e.preventDefault();
     navigate?.(page);
   };
-  const ownWords = words === undefined ? outerWords : wordsFor(locale, words);
+  // A provider inside may have another language than the one the words outside were picked for
+  const allWords = useMemo(
+    () => (words === undefined ? outerAll : { ...outerAll, ...words }),
+    [outerAll, words],
+  );
+  const ownWords = wordsFor(locale, allWords);
   return (
     <UiContext.Provider value={ui}>
       <LocaleContext.Provider value={locale}>
-        <WordsContext.Provider value={ownWords}>
-          <TokensContext.Provider value={style}>
-            <div
-              className={s['provider']}
-              lang={locale}
-              dir={dir ?? (locale === undefined ? undefined : directionOf(locale))}
-              data-soroe-theme={theme}
-              style={style}
-              {...(navigate === undefined ? {} : { onClick: follow })}
-            >
-              {isOutermost && styles && providerStyles !== '' ? (
-                // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build
-                <style nonce={nonce} dangerouslySetInnerHTML={{ __html: providerStyles }} />
-              ) : null}
-              {children}
-            </div>
-          </TokensContext.Provider>
-        </WordsContext.Provider>
+        <AllWordsContext.Provider value={allWords}>
+          <WordsContext.Provider value={ownWords}>
+            <TokensContext.Provider value={style}>
+              <div
+                className={s['provider']}
+                lang={locale}
+                dir={dir ?? (locale === undefined ? undefined : directionOf(locale))}
+                data-soroe-theme={theme}
+                style={style}
+                {...(navigate === undefined ? {} : { onClick: follow })}
+              >
+                {isOutermost && styles && providerStyles !== '' ? (
+                  // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build
+                  <style nonce={nonce} dangerouslySetInnerHTML={{ __html: providerStyles }} />
+                ) : null}
+                {children}
+              </div>
+            </TokensContext.Provider>
+          </WordsContext.Provider>
+        </AllWordsContext.Provider>
       </LocaleContext.Provider>
     </UiContext.Provider>
   );

@@ -17,3 +17,5 @@ export type ComponentProps<T extends keyof JSX.IntrinsicElements> = OmitEach<
   JSX.IntrinsicElements[T],
   'className'
 > & { className?: string | undefined };
+/** Whether the `value` of a `<select>` reaches the HTML a server writes, as the chosen `<option>`. */
+export const WRITES_SELECT_VALUE = true as boolean;
