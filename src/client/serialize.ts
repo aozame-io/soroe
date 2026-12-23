@@ -25,6 +25,16 @@ function elementName(type: unknown): string {
   return 'Element';
 }
 
+/** What stands for a value that throws when it is read: a getter of a library, a revoked proxy. */
+const THROWS = '[Throws]';
+function reading(read: () => unknown): unknown {
+  try {
+    return read();
+  } catch {
+    return THROWS;
+  }
+}
+
 function serializeObject(
   obj: Record<string, unknown>,
   depth: number,
@@ -38,14 +48,19 @@ function serializeObject(
   const out = Object.fromEntries(
     Object.keys(obj)
       .slice(0, MAX_ITEMS)
-      .map((k) => [k, serializable(obj[k], depth + 1, seen)]),
+      .map((k) => [k, reading(() => serializable(obj[k], depth + 1, seen))]),
   );
   // `seen` holds the ancestors only: an object reached twice by different paths is not a cycle.
   seen.delete(obj);
   return out;
 }
 
+/** Never throws: logging a call must not break the component that made it. */
 export function serializable(value: unknown, depth = 0, seen = new WeakSet<object>()): unknown {
+  return reading(() => plain(value, depth, seen));
+}
+
+function plain(value: unknown, depth: number, seen: WeakSet<object>): unknown {
   switch (typeof value) {
     case 'string':
     case 'number':

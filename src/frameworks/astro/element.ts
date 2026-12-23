@@ -54,8 +54,13 @@ async function fetchResult(body: string, key: string): Promise<AstroResult> {
   const res = await request(body, key);
   if (!res.ok) throw new Error(`astro: render failed (${res.status})\n${await res.text()}`);
   const json: unknown = await res.json();
-  if (!isAstroResult(json)) throw new Error('astro: unexpected response from the render endpoint');
-  return json;
+  if (isAstroResult(json)) return json;
+  // A static build wrote the error of a story that threw while it was drawn
+  const failed: unknown =
+    typeof json === 'object' && json !== null ? Reflect.get(json, 'error') : undefined;
+  throw new Error(
+    typeof failed === 'string' ? failed : 'astro: unexpected response from the render endpoint',
+  );
 }
 
 function applyCss(css: string[]): void {
