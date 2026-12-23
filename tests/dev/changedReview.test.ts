@@ -118,6 +118,38 @@ describe('soroe build --review', () => {
     expect(await page('out-plain')).not.toContain('"review"');
   });
 
+  test('several points: each catalog of `compare` gets the list since its own ref', async () => {
+    await git('checkout', '-q', 'main');
+    await git('tag', 'v1.0');
+    await write('src/page.ts', "export { view } from './card';\n// after the release\n");
+    await commit('after the release');
+    await git('checkout', '-q', '-b', 'points', 'main');
+    await write('src/card.ts', `${CARD}// on the branch\n`);
+    await commit('points');
+    const outDir = join(root, 'out-points');
+    const compare = [
+      { url: './main', title: 'main' },
+      { url: './v1', title: 'v1.0', ref: 'v1.0' },
+      { url: './old', title: 'old' },
+    ];
+    const built = await buildStatic({ cwd: root, outDir, quiet: true, review: 'main', compare });
+    const read = (file: string): Promise<unknown> => Bun.file(join(outDir, file)).json();
+    // Since main: the card. Since the release: the page too, which main changed after it
+    expect(await read('review.json')).toMatchObject({
+      since: 'main',
+      modified: ['card--basic'],
+      affected: ['page--basic'],
+    });
+    expect(await read('review-v1-0.json')).toMatchObject({
+      since: 'v1.0',
+      modified: ['card--basic', 'page--basic'],
+      affected: [],
+    });
+    expect(built.files).not.toContain('review-old.json');
+    const page = await Bun.file(join(outDir, 'index.html')).text();
+    expect(page).toContain('"review":true,"reviews":{"v1-0":"review-v1-0.json"}');
+  });
+
   test('fails on a ref that git does not know, instead of showing an empty list', async () => {
     const outDir = join(root, 'out-unknown');
     const built = buildStatic({ cwd: root, outDir, quiet: true, review: 'nope' });

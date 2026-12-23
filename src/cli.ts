@@ -34,7 +34,7 @@ type Options = {
   initialPath: string | undefined;
   smokeTest: boolean;
   check: boolean;
-  review: string | undefined;
+  review: string[] | undefined;
   mcp: string | undefined;
   statsJson: string | boolean | undefined;
   tls: TLSOptions | undefined;
