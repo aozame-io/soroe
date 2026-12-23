@@ -4,8 +4,9 @@
  * browser downloads a font only when a page shows text in it, so not for stories, nor when a theme
  * has its own `fontBase` / `fontCode`. The same families as in packages/ui/src/tokens/fonts.css.
  */
-import mono from '../../packages/ui/src/fonts/soroe-mono.woff2';
-import sans from '../../packages/ui/src/fonts/soroe-sans.woff2';
+import mono from '#ui/fonts/soroe-mono.woff2';
+import sans from '#ui/fonts/soroe-sans.woff2';
+
 import { type Locale, setLocale } from './i18n';
 
 let isAdded = false;
