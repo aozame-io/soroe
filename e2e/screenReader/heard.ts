@@ -60,9 +60,6 @@ export const test = screenReaderTest.extend<{ heard: Heard }>({
           to.evaluateAll(
             (els) => document.hasFocus() && els.some((el) => el === document.activeElement),
           );
-        // もう目当てにいるなら、いちど出て入り直す。来たときに読まれる文を聞くため
-        // （ページに入るとき、読み上げソフトが最初の欄にフォーカスを置くことがある）
-        if (key === 'Tab' && (await isThere())) await screenReader.press('Shift+Tab');
         /* oxlint-disable eslint/no-await-in-loop -- キーは 1 つずつ順に押す */
         for (let i = 0; i < MAX_KEYS; i += 1) {
           if (await isThere()) return;

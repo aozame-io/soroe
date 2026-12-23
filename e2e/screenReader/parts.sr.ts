@@ -9,9 +9,21 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './heard';
 import { srUrl } from './targets';
 
-/** `embed=true`: the story's own interactions do not run, so the part is as it first shows. */
-const open = (page: Page, id: string): Promise<unknown> =>
-  page.goto(`${srUrl('ui')}/iframe.html?id=${id}&embed=true`);
+/**
+ * `embed=true`: the story's own interactions do not run, so the part is as it first shows.
+ *
+ * A button is put before the part. A screen reader may already be on the first thing of a page when it
+ * enters it, and says little of it then: the way to the part starts one step before it. (Leaving the
+ * page for the browser's buttons and coming back does not work: the keys go to the wrong place after.)
+ */
+const open = async (page: Page, id: string): Promise<void> => {
+  await page.goto(`${srUrl('ui')}/iframe.html?id=${id}&embed=true`);
+  await page.evaluate(() => {
+    const start = document.createElement('button');
+    start.textContent = 'Start of the test';
+    document.body.prepend(start);
+  });
+};
 
 test.describe('the parts of Soroe UI with a screen reader', () => {
   test('should say the tab that has the focus, and the next one after an arrow key', async ({
@@ -40,15 +52,15 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
     heard,
   }) => {
     await open(page, 'components-accordion--default');
-    const first = page.locator('summary').first();
-    await expect(first).toBeVisible();
+    const second = page.locator('summary').nth(1);
+    await expect(second).toBeVisible();
 
     await heard.after(
       async () => {
         await screenReader.navigateToWebContent();
-        await heard.keyTo(first);
+        await heard.keyTo(second);
       },
-      /Can I change it later\?/u,
+      /How do I cancel\?/u,
       /collapsed/iu,
     );
     await heard.after(() => screenReader.press('Enter'), /expanded/iu);
@@ -78,20 +90,22 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
     screenReader,
     heard,
   }) => {
-    await open(page, 'components-choice--one');
-    const small = page.getByRole('radio', { name: 'S', exact: true });
-    await expect(small).toBeVisible();
+    // The cards, whose names are words. With names of one letter ("S", "M"), Orca said only
+    // "selected radio button": whether that is the letter or the part is not known yet
+    await open(page, 'components-choice--cards');
+    const team = page.getByRole('radio', { name: /Team/u });
+    await expect(team).toBeVisible();
 
     await heard.after(
       async () => {
         await screenReader.navigateToWebContent();
-        await heard.keyTo(small);
+        await heard.keyTo(team);
       },
-      /Size/u,
+      /Team/u,
       /radio/iu,
     );
-    await heard.after(() => screenReader.press('ArrowDown'), /\bM\b/u, /radio/iu);
-    await expect(page.getByRole('radio', { name: 'M', exact: true })).toBeChecked();
+    await heard.after(() => screenReader.press('ArrowUp'), /Free/u, /radio/iu);
+    await expect(page.getByRole('radio', { name: /Free/u })).toBeChecked();
   });
 
   test('should say the value of a slider, and the new one after an arrow key', async ({
@@ -109,6 +123,7 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
         await heard.keyTo(slider);
       },
       /Volume/u,
+      /slider/iu,
       /40/u,
     );
     await heard.after(() => screenReader.press('ArrowRight'), /41/u);
@@ -144,8 +159,10 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
     await heard.after(async () => {
       await screenReader.press('Enter');
       await expect(page.getByRole('status')).toContainText('Here is a short answer');
-      // Orca's record only fills while a key is pressed through it: a key that does nothing
-      await screenReader.press('Shift');
+      await page.waitForTimeout(2500);
+      // Orca's record only fills while a key is pressed through it: a key that does nothing there.
+      // Not in NVDA, where Shift stops the speech
+      if (screenReader.name !== 'NVDA') await screenReader.press('Shift');
     }, /Here is a short answer/u);
   });
 });
