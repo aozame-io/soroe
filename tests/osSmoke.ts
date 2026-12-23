@@ -20,7 +20,7 @@
  *   bun tests/osSmoke.ts [段の名前 ...]   既定は全部。例: bun tests/osSmoke.ts init build
  */
 /* oxlint-disable no-await-in-loop -- 段は前の段が作ったものを使うので、1 つずつ順に走らせる */
-import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -232,8 +232,9 @@ const steps: Record<string, () => Promise<void>> = {
     );
     if (shots.length !== 1) throw new Error('見た目の基準の画像がありません');
     const lcov = await Bun.file(join(dir, 'coverage/storybook/lcov.info')).text();
-    // ファイルの名前は、その OS のパスで、プロジェクトの中を指す
-    if (!lcov.includes(`SF:${join(dir, 'src/stories/Tag.tsx')}`))
+    // ファイルの名前は、その OS のパスで、プロジェクトの中を指す。macOS の一時フォルダはリンクなので、実体のパスでもよい
+    const named = [dir, await realpath(dir)].map((d) => `SF:${join(d, 'src/stories/Tag.tsx')}`);
+    if (!named.some((line) => lcov.includes(line)))
       throw new Error(`lcov.info に Tag.tsx がありません: ${lcov.slice(0, 300)}`);
   },
   vue: () => renderer(['vue'], 'src/stories/Button.vue'),
