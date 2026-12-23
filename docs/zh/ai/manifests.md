@@ -15,7 +15,8 @@ grep 源代码或臆造 API。
 ## 包含的内容 {#what-goes-in}
 
 - **组件**：每个组件 id（故事 id 中 `--` 之前的部分）对应一个条目。props 来自与 [ArgTypes 块](../writing-docs/autodocs.md#docgen)相同的 docgen（JSX 组件为
-  `reactDocgenTypescript`，Vue 为 TypeScript 形式的描述）。说明取自 meta 上方的 JSDoc，没有时取自组件的 JSDoc；组件的 `@summary` 和其他 JSDoc 标签会保留。
+  `reactDocgenTypescript`，Vue 为 TypeScript 形式的描述）。说明取自 meta 上方的 JSDoc，没有时取自组件的 JSDoc；组件的 `@summary` 和其他 JSDoc 标签会保留。meta 的
+  [`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents) 也以同样的方式描述，放在该组件的条目中。
 - **故事**：每个故事附有根据其 args 生成的代码片段，直接从源代码读取，不会运行代码：
 
   ```tsx nocheck
@@ -60,7 +61,9 @@ export default defineConfig({
 
 ## 供代理使用 {#using-them-from-an-agent}
 
-Storybook 的 MCP 库 `@storybook/mcp` 可以原样读取这些文件：把它的 `manifestProvider` 指向 Soroe 的构建结果（或开发服务器），代理就能使用 `docs-list`、
+Soroe 自己的[面向已构建目录的 MCP 服务器](./mcp.md#a-built-catalog)会读取这些文件：在代理所在的机器上运行 `soroe mcp <url>`，或在已发布的文件旁边放一个函数。
+
+Storybook 的 MCP 库 `@storybook/mcp` 也可以原样读取这些文件：把它的 `manifestProvider` 指向 Soroe 的构建结果（或开发服务器），代理就能使用 `docs-list`、
 `docs-show` 和 `docs-show-story` 工具。对于已发布的目录：
 
 ```ts nocheck
@@ -93,4 +96,4 @@ Svelte 组件和自定义元素（`renderer: 'lit'`）以 TypeScript 接口和�
 运行 TypeScript 编译器的工具）。对于 Lit，`onSomething` 形式的 arg 显示为监听器（`@something=${…}`），这正是 Soroe 渲染的内容；Storybook 则显示为属性。代码片段
 保留故事文件中 args 的原有写法，不重新格式化。不会写出 Storybook 的 `template`（用于实时代码片段）。
 
-<!-- translated from: d375fd4b1192 -->
+<!-- translated from: 4758048c1f9a -->

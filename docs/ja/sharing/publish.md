@@ -65,4 +65,7 @@ globals（`&args=…&globals=…`）も、サイドバーのタグの絞り込�
 [コンポジション](./composition.md)を使えば、ほかのカタログのサイドバーに自分のカタログを含められます。`index.json` は
 そのために配信しています。
 
-<!-- translated from: 3c3d77777880 -->
+AI エージェントは、公開したカタログを MCP で読めます。エージェントのマシンで `soroe mcp <url>` を動かすか、`soroe build --mcp cloudflare` が
+出力に加える関数を使います（[MCP サーバー](../ai/mcp.md#a-built-catalog)）。
+
+<!-- translated from: 1f3902360055 -->

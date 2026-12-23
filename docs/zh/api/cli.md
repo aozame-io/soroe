@@ -13,6 +13,7 @@ soroe <command> [options]
 | `preview`                | 提供构建后的目录，并带有托管时应使用的缓存响应头                                                            |
 | `test [text]`            | 在无头 Chrome 中渲染所有故事，运行 play 函数和 a11y 检查；失败时以 1 退出。`text` 按故事 id 或标题筛选      |
 | `index`                  | 将故事索引（`index.json`）输出到标准输出                                                                    |
+| `mcp <url \| folder>`    | 面向已发布或已构建目录的 stdio MCP 服务器（[MCP 服务器](../ai/mcp.md#a-built-catalog)）                     |
 | `skills [id]`            | 输出供 AI 代理使用的技能；`skills install` 会写入技能和 `AGENTS.md` 中的一节（[代理技能](../ai/skills.md)） |
 | `tools [toolset] [tool]` | 供 AI 代理使用的工具：由故事生成的组件文档（[代理工具](../ai/tools.md)）                                    |
 | `init`                   | 写入配置、预览文件和一个示例故事                                                                            |
@@ -34,6 +35,7 @@ soroe <command> [options]
 | `--preview-only`             | `dev`、`build`   | 只有画布，没有目录界面（[见下文](#preview-only)）                                                               |
 | `--compare <url>`            | `dev`、`build`   | 将故事与该地址的目录进行前后比较（[比较更改前后](../sharing/compare.md)）                                       |
 | `--review <ref>`             | `build`          | 加上一个页面，列出自该 git ref 以来更改的故事（[比较更改前后](../sharing/compare.md#the-stories-that-changed)） |
+| `--mcp <host>`               | `build`          | 加上在该托管服务上回答 `/mcp` 的函数：`cloudflare`（[MCP 服务器](../ai/mcp.md#a-built-catalog)）                |
 | `--test`                     | `build`          | 省略文档页和 docgen，用于只运行测试的目录（配置中的 `build.test`）                                              |
 | `--check`                    | `build`          | 只检查目录能否构建，不写入输出（[见下文](#check-the-build)）                                                    |
 | `--ci`                       | `dev`、`preview` | CI 模式：从不打开浏览器                                                                                         |
@@ -125,4 +127,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: bf03f08e0fb1 -->
+<!-- translated from: bab2f2654c64 -->

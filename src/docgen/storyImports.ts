@@ -14,7 +14,7 @@ export function importedFiles(
 ): { files: string[]; fileOf: (spec: string) => string | undefined } {
   // Of the packages and aliases only those that a component comes from: resolving takes time
   const drawn = new Set(
-    [found.component, ...found.subcomponents, ...found.jsx].map(
+    [found.component, ...found.subcomponents.map((s) => s.local), ...found.jsx].map(
       (name) => found.bindings.get(name?.split('.')[0] ?? '')?.spec,
     ),
   );

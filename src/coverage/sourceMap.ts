@@ -1,6 +1,6 @@
 /**
- * Just enough of Source Map v3 for coverage: the inline map Bun appends to each chunk of a
- * `test --coverage` build, decoded into points (generated offset → original file and line).
+ * Just enough of Source Map v3 for coverage and the lines of errors: the map of each chunk of a test
+ * build (inline with `--coverage`), decoded into points (generated offset → original file and line).
  */
 import { isRecord } from '../guards';
 
@@ -66,8 +66,14 @@ export function decodeMappings(mappings: string, code: string): MappedPoint[] {
 /** The inline source map of a built chunk, or undefined when it has none. */
 export function inlineSourceMap(code: string): DecodedMap | undefined {
   const match = INLINE_MAP.exec(code);
-  if (match?.[1] === undefined) return undefined;
-  const map: unknown = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
+  return match?.[1] === undefined
+    ? undefined
+    : readSourceMap(Buffer.from(match[1], 'base64').toString('utf8'), code);
+}
+
+/** The source map `json` of the script `code`, or undefined when it is not one. */
+export function readSourceMap(json: string, code: string): DecodedMap | undefined {
+  const map: unknown = JSON.parse(json);
   if (!isRecord(map) || typeof map['mappings'] !== 'string' || !Array.isArray(map['sources']))
     return undefined;
   const sources = map['sources'].map((s: unknown) => (typeof s === 'string' ? s : ''));

@@ -28,6 +28,8 @@ export type RunResult = {
   a11yCount: { success: number; warning: number; error: number };
   /** Violations of the stories whose check found some, by story id. */
   a11yReports: Record<string, A11yViolation[]>;
+  /** Warnings and errors the stories wrote to the console, each with the stories that did. */
+  consoleOutput: { level: 'warning' | 'error'; text: string; storyIds: string[] }[];
   storyIds: string[];
 };
 
@@ -67,6 +69,9 @@ const A11Y_CHECK_FAILED = 'The accessibility check failed; see Accessibility Vio
 const A11Y_GUIDANCE =
   'Accessibility violations: fix only what your change caused, and report the rest. For visual ones such as color contrast, ask before changing the design.';
 
+const CONSOLE_GUIDANCE =
+  'Console output does not fail a story, but often shows a mistake: check the messages your change caused.';
+
 const violationCount = (reports: Record<string, A11yViolation[]>): number =>
   Object.values(reports).reduce((n, list) => n + list.length, 0);
 
@@ -92,6 +97,30 @@ function a11yViolationsSection(reports: Record<string, A11yViolation[]>): string
   return sections.length === 0
     ? undefined
     : `## Accessibility Violations\n\n${sections.join('\n\n')}`;
+}
+
+/** Different console messages printed, and stories named for each. */
+const MAX_CONSOLE = 20;
+const MAX_CONSOLE_STORIES = 5;
+
+/** soroe's own section: Storybook prints none of what a story writes to the console. */
+function consoleSection(output: RunResult['consoleOutput']): string | undefined {
+  if (output.length === 0) return undefined;
+  const items = output.slice(0, MAX_CONSOLE).map(({ level, text, storyIds }) => {
+    const more = storyIds.length - MAX_CONSOLE_STORIES;
+    const where = [
+      ...storyIds.slice(0, MAX_CONSOLE_STORIES),
+      ...(more > 0 ? [`${String(more)} more`] : []),
+    ].join(', ');
+    return `- **${level}** in ${where}:\n${text.replaceAll(/^/gmu, '  ')}`;
+  });
+  const left = output.length - MAX_CONSOLE;
+  return [
+    '## Console Output',
+    '',
+    ...items,
+    ...(left > 0 ? [`- ${String(left)} more messages are not shown.`] : []),
+  ].join('\n');
 }
 
 function a11yCounts(counts: RunResult['a11yCount'], enabled: boolean): string {
@@ -181,6 +210,7 @@ function resultSection(
     verdict,
     a11yResult(result, opts),
     ...(opts.a11y && violationCount(result.a11yReports) > 0 ? [A11Y_GUIDANCE] : []),
+    ...(result.consoleOutput.length > 0 ? [CONSOLE_GUIDANCE] : []),
   ];
   return `## Result\n\n${lines.join('\n')}`;
 }
@@ -213,6 +243,8 @@ function completed(
   }
   const violations = opts.a11y ? a11yViolationsSection(result.a11yReports) : undefined;
   if (violations !== undefined) sections.push(violations);
+  const written = consoleSection(result.consoleOutput);
+  if (written !== undefined) sections.push(written);
   sections.push(resultSection(result, opts, selection, notFound));
   return sections.join('\n\n');
 }

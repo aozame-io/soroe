@@ -62,4 +62,7 @@ jobs:
 
 其他目录可以通过[组合](./composition.md)把你的目录加入它们的侧边栏：提供 `index.json` 就是为了这个用途。
 
-<!-- translated from: 3c3d77777880 -->
+AI 代理可以通过 MCP 读取已发布的目录：在它们的机器上运行 `soroe mcp <url>`，或使用 `soroe build --mcp cloudflare` 加到输出中的函数
+（[MCP 服务器](../ai/mcp.md#a-built-catalog)）。
+
+<!-- translated from: 1f3902360055 -->

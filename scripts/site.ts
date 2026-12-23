@@ -8,7 +8,7 @@
 import { cp, exists } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { comparedWith, currentChannel } from '../site/channels';
+import { currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, readSidebar } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
 import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
@@ -17,6 +17,7 @@ import { PARTS, partOf } from '../site/parts';
 import { buildExamples } from '../site/ui/examples';
 import { EXAMPLES_DIR } from '../site/ui/markdown';
 import { headingProblems, inspectTranslations } from './docsTranslations';
+import { buildReviewedShowcase } from './reviewedShowcase';
 
 const root = resolve(import.meta.dir, '..');
 const docs = join(root, 'docs');
@@ -80,14 +81,13 @@ await buildExamples(
 );
 await writeJapaneseFont(root, dist);
 for (const [name, dir] of Object.entries(DEMOS)) {
-  const before = comparedWith(channel, name);
-  const compare = before === undefined ? [] : ['--compare', before];
-  // oxlint-disable-next-line no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
-  await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)} ${compare}`.cwd(
-    root,
-  );
-  // oxlint-disable-next-line no-await-in-loop -- 上のビルドの続き
-  await linkJapaneseFont(join(dist, DEMO_DIR, name), base);
+  const out = join(dist, DEMO_DIR, name);
+  let folders = [out];
+  /* oxlint-disable no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる */
+  if (name === 'showcase') folders = await buildReviewedShowcase(root, out);
+  else await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${out}`.cwd(root);
+  for (const catalog of folders) await linkJapaneseFont(catalog, base);
+  /* oxlint-enable no-await-in-loop */
 }
 // ギャラリーの公開プロジェクトのカタログ。公開するときは siteChannels.ts がサイトの直下に 1 つだけ置くので、手元で見るときだけ入れる
 const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);

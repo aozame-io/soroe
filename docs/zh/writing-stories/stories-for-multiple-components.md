@@ -112,4 +112,7 @@ export const Default: StoryObj<typeof meta> = {};
 组件自身的标签页照常使用故事的 argTypes。与 [`parameters.controls`](../essentials/controls.md#configuring-the-panel) 一样，
 `parameters.docs.argTypes` 接受 `include`、`exclude` 和 `sort`，用于调整文档中的表格。
 
-<!-- translated from: 0d38ddb80600 -->
+[AI 代理](../ai/tools.md)也会读取子组件：`docs show` 会输出每个子组件的 props 和说明。如果一个组件不在任何故事文件的 `component` 或 `subcomponents` 中，
+即使有故事渲染了它，代理也不会知道它的存在。
+
+<!-- translated from: c88eefbf7c46 -->

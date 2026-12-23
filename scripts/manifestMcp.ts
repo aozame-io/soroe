@@ -102,7 +102,11 @@ function ownTools(
 }
 
 /** The first line where two outputs differ, or undefined when they are the same. */
-function difference(theirs: string, ours: string): string | undefined {
+/** `docs list` names a component's subcomponents, which Storybook's leaves out. */
+const WITH = /^ {2}- with .+\n?/gmu;
+
+function difference(theirs: string, printed: string): string | undefined {
+  const ours = printed.startsWith('# Components\n') ? printed.replaceAll(WITH, '').trim() : printed;
   if (theirs === ours) return undefined;
   const a = theirs.split('\n');
   const b = ours.split('\n');
@@ -115,13 +119,15 @@ async function check(
   create: CreateHandler,
   outDir: string,
   devMcp: URL,
+  propless: boolean,
 ): Promise<{ problems: string[]; counted: string }> {
   const read = async (path: string): Promise<unknown> => {
     const data: unknown = await Bun.file(join(outDir, path)).json();
     return data;
   };
   const handler = await create({
-    manifestProvider: (_req, path) => Bun.file(join(outDir, path)).text(),
+    // a URL's path, decoded as a web server does (`部品-button.json`)
+    manifestProvider: (_req, path) => Bun.file(join(outDir, decodeURIComponent(path))).text(),
   });
   const mcp = await session(handler);
   const dev = await session((req) => fetch(devMcp, req));
@@ -155,8 +161,8 @@ async function check(
       problems.push(`docs-show ${id}: ${shown.slice(0, 200)}`);
       continue;
     }
-    // a custom element has attributes and properties instead
-    if (!/^## (?:Props|Attributes|Properties)$/mu.test(shown))
+    // a custom element has attributes and properties instead; a file may be about its parts only
+    if (!propless && !/^(?:## (?:Props|Attributes|Properties)|#### Props)$/mu.test(shown))
       problems.push(`docs-show ${id}: no props`);
     const storyIds = [...shown.matchAll(/^Story ID: (?<id>\S+)$/gmu)].map(
       (m) => m.groups?.['id'] ?? '',
@@ -221,17 +227,22 @@ async function sdkProblems(work: string, url: URL): Promise<string[]> {
 }
 
 const repo = resolve(import.meta.dir, '..');
+/** Has `subcomponents`, components of a package, and pages of stories about none (so without props). */
+const UI = join(repo, 'packages/ui-catalog');
 const catalogs =
   process.argv.length > 2
     ? process.argv.slice(2).map((d) => resolve(d))
     : [
-        'examples/apps/react',
-        'examples/apps/vue',
-        'examples/apps/preact',
-        'examples/apps/svelte',
-        'examples/apps/lit',
-        'examples/react',
-      ].map((d) => join(repo, d));
+        UI,
+        ...[
+          'examples/apps/react',
+          'examples/apps/vue',
+          'examples/apps/preact',
+          'examples/apps/svelte',
+          'examples/apps/lit',
+          'examples/react',
+        ].map((d) => join(repo, d)),
+      ];
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-mcp-'));
 try {
@@ -251,7 +262,7 @@ try {
     const devMcp = new URL('/mcp', server.url);
     let result: { problems: string[]; counted: string };
     try {
-      result = await check(create, outDir, devMcp);
+      result = await check(create, outDir, devMcp, dir === UI);
       result.problems.push(...(await sdkProblems(work, devMcp)));
     } finally {
       await server.close();

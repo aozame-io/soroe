@@ -64,6 +64,11 @@ export const Centered: Story = {
     showDeadline: false,
   },
 };
+/** The `experimental` tag keeps it out of the sidebar until the filter asks for it. */
+export const SplitTest: Story = {
+  tags: ['experimental'],
+  args: { title: 'Two bags, one price', discount: 50, backgroundColor: '#1f7a4d' },
+};
 /** Fixed on the phone viewport, whatever the toolbar says. */
 export const OnPhone: Story = {
   globals: { viewport: { value: 'phone', isRotated: false } },

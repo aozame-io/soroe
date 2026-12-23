@@ -6,7 +6,19 @@ const meta = {
   title: 'Components/StatCard',
   component: StatCard,
   args: { label: 'Revenue', value: '$2,418.00' },
-  parameters: { tools: ['zoom', 'link'] },
+  parameters: {
+    tools: ['zoom', 'link', 'notes'],
+    tryThis: {
+      feature: 'Notes for a design review',
+      steps: [
+        'Press N and click the figure, then write what should change.',
+        'Open another story and add a second note: the Notes panel lists them all.',
+        'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.',
+        'The notes stay in your browser. Nobody else sees them.',
+      ],
+      docs: 'addons/bundled/pin-notes',
+    },
+  },
 } satisfies Meta<typeof StatCard>;
 
 export default meta;

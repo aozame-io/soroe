@@ -4,7 +4,7 @@
  * Storybook 11 and soroe write, and the older inline one (no `$ref`s).
  */
 import { isRecord } from '../guards';
-import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/files';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/paths';
 
 export type Story = {
   id?: string | undefined;
@@ -23,6 +23,17 @@ export type DocEntry = {
   content?: string | undefined;
 };
 
+/** What a component's docgen says, for the parts named in `subcomponents` as for the component. */
+export type Subcomponent = Record<string, unknown> & {
+  name: string;
+  description?: string | undefined;
+  summary?: string | undefined;
+  import?: string | undefined;
+  apiDescription?: string | undefined;
+  jsDocTags?: Record<string, string[]> | undefined;
+  error?: { name: string; message: string } | undefined;
+};
+
 /** A component as the docs tools see it: its entry, docgen and stories in one object. */
 export type Component = Record<string, unknown> & {
   id: string;
@@ -33,6 +44,9 @@ export type Component = Record<string, unknown> & {
   apiDescription?: string | undefined;
   jsDocTags?: Record<string, string[]> | undefined;
   error?: { name: string; message: string } | undefined;
+  /** The components its stories show with it, by name; `docs show` reads their docgen too. */
+  subcomponentNames?: string[] | undefined;
+  subcomponents?: Record<string, Subcomponent> | undefined;
   stories: Story[];
   docs?: Record<string, DocEntry> | undefined;
 };
@@ -101,6 +115,25 @@ function tags(value: unknown): Record<string, string[]> | undefined {
   return out;
 }
 
+/** The parts of a component's docgen that the tools print, checked. */
+function described(value: unknown, name: string): Subcomponent {
+  const v = isRecord(value) ? value : {};
+  const { error } = v;
+  return {
+    ...v,
+    name: text(v['name']) ?? name,
+    description: text(v['description']),
+    summary: text(v['summary']),
+    import: text(v['import']),
+    apiDescription: text(v['apiDescription']),
+    jsDocTags: tags(v['jsDocTags']),
+    error:
+      isRecord(error) && typeof error['message'] === 'string'
+        ? { name: text(error['name']) ?? 'Error', message: error['message'] }
+        : undefined,
+  };
+}
+
 /** What to read of a catalog; everything by default. */
 export type Want = {
   /** The stories of every component. */
@@ -149,20 +182,15 @@ async function component(
       )
     : [];
   const found = pages.filter((p) => p !== undefined);
-  const { error } = merged;
+  const subs = isRecord(merged['subcomponents'])
+    ? Object.entries(merged['subcomponents']).map(([k, v]) => [k, described(v, k)] as const)
+    : [];
+  const names = merged['subcomponentNames'];
   return {
-    ...merged,
+    ...described(merged, value['id']),
     id: value['id'],
-    name: text(merged['name']) ?? value['id'],
-    description: text(merged['description']),
-    summary: text(merged['summary']),
-    import: text(merged['import']),
-    apiDescription: text(merged['apiDescription']),
-    jsDocTags: tags(merged['jsDocTags']),
-    error:
-      isRecord(error) && typeof error['message'] === 'string'
-        ? { name: text(error['name']) ?? 'Error', message: error['message'] }
-        : undefined,
+    subcomponentNames: Array.isArray(names) ? names.map(String) : subs.map(([name]) => name),
+    subcomponents: subs.length > 0 ? Object.fromEntries(subs) : undefined,
     stories: rawStories.map(story).filter((s) => s !== undefined),
     docs: found.length > 0 ? Object.fromEntries(found.map((d) => [d.id, d])) : undefined,
   };

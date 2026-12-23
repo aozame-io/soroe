@@ -1,9 +1,17 @@
-/** Tools that need one story on the canvas: on a docs page they stay in their place, disabled. */
+/** Tools that need one story on the canvas: on a docs page or the grid they stay in their place, disabled. */
 import { t } from '../i18n';
-import { state } from './state';
+import { isGrid, state } from './state';
 
-export const onDocsPage = (): boolean => state.viewMode === 'docs';
+export const onGrid = (): boolean => isGrid(state.page);
 
-/** The label of such a tool, which says on a docs page why it is disabled. */
+export const onDocsPage = (): boolean => state.viewMode === 'docs' && !onGrid();
+
+/** No single story is shown. */
+export const withoutStory = (): boolean => onDocsPage() || onGrid();
+
+/** The label of such a tool, which says there why it is disabled. */
 export const storyOnly = (label: string): string =>
-  onDocsPage() ? t('{tool} (on stories only)', { tool: label }) : label;
+  withoutStory() ? t('{tool} (on stories only)', { tool: label }) : label;
+
+/** The label of a tool that works on stories and on the grid, but not on docs pages. */
+export const notOnDocs = (label: string): string => (onDocsPage() ? storyOnly(label) : label);

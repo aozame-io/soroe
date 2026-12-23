@@ -15,6 +15,7 @@ import { inEnglish } from './language';
 const meta: Meta<MeterProps> = {
   title: 'Components/Meter',
   component: Meter,
+  subcomponents: { Skeleton, Spinner },
   args: { label: 'Storage', value: 3, max: 5, text: '3 of 5 GB' },
   argTypes: {
     tone: { options: ['neutral', 'warning', 'danger'], control: 'inline-radio' },

@@ -321,6 +321,7 @@
     "react-dom": "19.3.1",
     "react-i18next": "18.0.4",
     "react-router": "8.5.5",
+    "remark-gfm": "4.0.1",
     "sass": "2.2.0",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",

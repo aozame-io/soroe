@@ -215,10 +215,12 @@ async function dispatch(p: Parsed): Promise<Outcome> {
     return { code: 1, text: '`--input` must be a JSON object.' };
   // A string argument keeps the text as typed (`--id 123` is the id "123"); others are JSON.
   const typed = Object.fromEntries(
-    Object.entries(p.args).map(([k, v]) => [
-      k,
-      typeof v === 'string' && tool.args[k]?.type !== 'string' ? flagValue(v) : v,
-    ]),
+    Object.entries(p.args).map(([k, v]) => {
+      if (typeof v !== 'string' || tool.args[k]?.type === 'string') return [k, v];
+      const value = flagValue(v);
+      // `--files src/Button.stories.tsx`, as the bare argument
+      return [k, k === tool.positional && !Array.isArray(value) ? [v] : value];
+    }),
   );
   const bare =
     tool.positional === undefined || rest.length === 0 ? {} : { [tool.positional]: rest };

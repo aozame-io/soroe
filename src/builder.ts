@@ -149,8 +149,15 @@ export async function bundlePreview(
   config: ResolvedConfig,
   source: string,
   mode: Mode,
-  /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
-  coverage = false,
+  {
+    coverage = false,
+    sourceMaps = false,
+  }: {
+    /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
+    coverage?: boolean | undefined;
+    /** A source map beside each script (`<script>.map`), which nothing links to. */
+    sourceMaps?: boolean | undefined;
+  } = {},
 ): Promise<BuiltFiles> {
   const result = await Bun.build({
     entrypoints: [source],
@@ -170,7 +177,7 @@ export async function bundlePreview(
     minify: mode === 'production' && !coverage,
     // Coverage counts every function of a loaded file, as Istanbul does: unused exports stay.
     ...(coverage ? { treeShaking: false } : {}),
-    sourcemap: mode === 'production' && !coverage ? 'none' : 'inline',
+    sourcemap: coverage ? 'inline' : sourceMaps ? 'external' : 'none',
     metafile: true,
     root: config.root,
     naming: { entry: '[name].[ext]', chunk: HASHED, asset: HASHED },
