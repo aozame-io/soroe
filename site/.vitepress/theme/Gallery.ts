@@ -3,7 +3,7 @@ import { useData, withBase } from 'vitepress';
 import { computed, defineComponent, h, ref } from 'vue';
 
 import { SOURCES } from '../../../bench/oss/sources';
-import { CATALOG_DIR, OPEN_SOURCE, SAMPLES } from '../../gallery';
+import { CATALOG_DIR, OPEN_SOURCE, type SampleCatalog, SAMPLES, THEMED } from '../../gallery';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { BASE, DEMO_DIR, DEMOS, REPO } from '../../meta';
 
@@ -76,8 +76,8 @@ export const Gallery = defineComponent(() => {
       };
     });
 
-  const samples = (): Card[] =>
-    SAMPLES.map(({ id, name, renderer, shot }) => ({
+  const samples = (list: SampleCatalog[]): Card[] =>
+    list.map(({ id, name, renderer, shot }) => ({
       id,
       name,
       facts: ['Soroe', renderer],
@@ -95,7 +95,8 @@ export const Gallery = defineComponent(() => {
   return () => {
     const groups = [
       ...group(text.value.openSource, openSource()),
-      ...group(text.value.samples, samples()),
+      ...group(text.value.themes, samples(THEMED)),
+      ...group(text.value.samples, samples(SAMPLES)),
     ];
     return h('div', { class: 'soroe-gallery' }, [
       h('input', {

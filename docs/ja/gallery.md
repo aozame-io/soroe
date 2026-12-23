@@ -1,7 +1,8 @@
 # ギャラリー
 
-Soroe でビルドしたカタログを、実際に開いて試せます。前半はよく知られたオープンソースプロジェクトが Storybook 向けに
-書いたストーリーです。後半は [`examples/`](../../examples) フォルダのカタログで、すべての一覧は[実際に動く例](./examples.md)にあります。
+Soroe でビルドしたカタログを、実際に開いて試せます。最初はよく知られたオープンソースプロジェクトが Storybook 向けに
+書いたストーリーです。次に、同じカタログの Soroe 自身の画面を 10 通りの[テーマ](./configure/theming.md)で変えたものが並びます。
+最後は [`examples/`](../../examples) フォルダのカタログで、すべての一覧は[実際に動く例](./examples.md)にあります。
 
 ::: info 非公式のビルドです
 オープンソースのカタログは、ストーリーが Soroe で動くことを見せるために、公開リポジトリから私たちがビルドしたものです。
@@ -27,4 +28,4 @@ GitHub の [aozame-io](https://github.com/aozame-io) までご連絡ください
 プロジェクト側に必要だった[小さな修正](../../bench/oss/README.md#project-patches-applied-for-both-tools)も一緒に置いています。
 自分のプロジェクトで試すには、[Storybook からの移行](./migration.md)をご覧ください。
 
-<!-- translated from: cf9c49975a48 -->
+<!-- translated from: f6e329e58dce -->

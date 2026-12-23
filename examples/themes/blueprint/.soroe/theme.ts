@@ -1,0 +1,31 @@
+/** The theme of this catalog: the UI (./manager.ts) and the docs pages (./preview.tsx) use the same one. */
+import { create } from '@soroe/soroe/theming';
+
+export const theme = create({
+  base: 'dark',
+  brandTitle: 'SHOP-ADMIN / REV C',
+  fontBase: "'Space Grotesk Variable', system-ui, sans-serif",
+  colorPrimary: '#ffffff',
+  colorSecondary: '#ffffff',
+  appBg: '#0b3a7a',
+  appContentBg: '#0f4690',
+  appHoverBg: '#1a57a8',
+  appPreviewBg: '#0f4690',
+  appBorderColor: '#6ba3e6',
+  appBorderRadius: 2,
+  textColor: '#eef5ff',
+  textInverseColor: '#0b3a7a',
+  textMutedColor: '#c4dbf7',
+  barBg: '#0b3a7a',
+  barTextColor: '#c4dbf7',
+  barHoverColor: '#ffffff',
+  barSelectedColor: '#ffe27a',
+  buttonBg: '#0f4690',
+  buttonBorder: '#8dbcf0',
+  booleanBg: '#8dbcf0',
+  booleanSelectedBg: '#ffe27a',
+  inputBg: '#0b3a7a',
+  inputBorder: '#a9cdf5',
+  inputTextColor: '#ffffff',
+  inputBorderRadius: 0,
+});

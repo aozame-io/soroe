@@ -1,0 +1,32 @@
+import { Meta } from '@soroe/soroe/blocks';
+
+import { Welcome } from '../shared/Welcome';
+import { theme } from './.soroe/theme';
+
+<Meta title="Welcome" />
+
+<Welcome
+  id="matcha"
+  tagline="Soft and round: tea greens, a rounded typeface, large corner radii, and roomier controls."
+  themes={[theme]}
+  files={[
+    [
+      '.soroe/theme.ts',
+      'Every variable of the theme: colors, corner radii, fonts and the logo of the sidebar',
+    ],
+    ['.soroe/manager.ts', 'Gives the theme to the catalog UI'],
+    ['.soroe/preview.tsx', 'Gives the same theme to the docs pages (`parameters.docs.theme`)'],
+    [
+      'brand.css',
+      'Draws the components in the same colors, so the canvas and the UI around it match',
+    ],
+    [
+      'soroe.config.ts',
+      'Copies the web font and links it, links the favicon and a stylesheet for the catalog UI (`managerHead`, `previewHead`, `staticDirs`)',
+    ],
+    [
+      'public/manager.css',
+      'Rounds the small corners too and makes controls taller, with the tokens of Soroe UI',
+    ],
+  ]}
+/>

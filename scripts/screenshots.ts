@@ -20,7 +20,7 @@ import { basename, join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
 
 import { part } from '../e2e/part';
-import { CATALOG_DIR, OPEN_SOURCE, SAMPLES } from '../site/gallery';
+import { CATALOG_DIR, OPEN_SOURCE, SAMPLES, THEMED } from '../site/gallery';
 import { DEMOS } from '../site/meta';
 import { buildReviewedShowcase } from './reviewedShowcase';
 import { createCapture, type Capture } from './screenshots/capture';
@@ -111,7 +111,7 @@ const SHOTS: Shot[] = [
     waitFor: 'On the screen',
   },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
-  ...SAMPLES.map(({ id, shot }) => ({
+  ...[...SAMPLES, ...THEMED].map(({ id, shot }) => ({
     name: `gallery/${id}`,
     query: `${shot}&panel=false`,
     example: DEMOS[id] ?? EXAMPLE,

@@ -1,0 +1,16 @@
+/* The components in the colors of the catalog: the same design system, inside and around the canvas. */
+.app-root {
+  --c-bg: #fff;
+  --c-fg: #26331c;
+  --c-muted: #4f5f44;
+  --c-border: #cfdcb8;
+  --c-surface: #e0ead0;
+  --c-primary: #4a7a2a;
+  --c-on-primary: #fff;
+  --c-danger: #b3261e;
+  --c-success: #1d6b3a;
+  --c-warning: #8a5a00;
+  --radius: 14px;
+
+  font-family: "Nunito Variable", system-ui, sans-serif;
+}
