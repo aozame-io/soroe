@@ -54,6 +54,8 @@ if (changes !== undefined) {
 if (process.exitCode !== 1) {
   const browser = process.platform === 'linux' ? 'firefox' : 'chromium';
   await $`bunx --bun guidepup setup ${ci ? ['--ci'] : []}`;
-  await $`bunx --bun playwright install ${process.platform === 'linux' ? ['--with-deps'] : []} ${browser}`;
+  // Windows の Bun では、Playwright がブラウザを落とす子プロセスを起こせない（パスをパッケージ名として読む）ので、Node で動かす
+  const bunx = process.platform === 'win32' ? ['bunx'] : ['bunx', '--bun'];
+  await $`${bunx} playwright install ${process.platform === 'linux' ? ['--with-deps'] : []} ${browser}`;
   await $`bunx --bun guidepup install`;
 }

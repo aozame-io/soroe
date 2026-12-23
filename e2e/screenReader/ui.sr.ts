@@ -19,19 +19,14 @@ test.describe('Soroe UI with a screen reader', () => {
     await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
     await screenReader.navigateToWebContent();
 
-    const menu = page.getByLabel('Actions for Chloé Martin').first();
-    await heard.after(() => menu.focus(), /Actions for Chlo. Martin/u);
-    await menu.press('Enter');
-    await heard.after(
-      () => page.getByRole('menuitem', { name: 'Remove…' }).press('Enter'),
-      /Remove the member\?/u,
-      /Cancel/u,
-    );
+    const menu = page.getByLabel('Actions for Aoi Tanaka').first();
+    await heard.after(() => heard.keyTo(menu), /Actions for Aoi Tanaka/u);
+    await screenReader.press('Enter');
+    await heard.keyTo(page.getByRole('menuitem', { name: 'Remove…' }), 'ArrowDown');
+    await heard.after(() => screenReader.press('Enter'), /Remove the member\?/u, /Cancel/u);
+    await heard.keyTo(page.getByRole('button', { name: 'Remove', exact: true }));
     // The toast is not focused: only a live region makes it heard
-    await heard.after(
-      () => page.getByRole('button', { name: 'Remove', exact: true }).press('Enter'),
-      /The member is removed/u,
-    );
+    await heard.after(() => screenReader.press('Enter'), /The member is removed/u);
   });
 
   test('should say that a switch is on, and that it is off after a press', async ({
@@ -44,8 +39,9 @@ test.describe('Soroe UI with a screen reader', () => {
     await expect(field).toBeVisible();
     await screenReader.navigateToWebContent();
 
-    await heard.after(() => field.focus(), /Dark mode/u, /\bon\b/iu);
-    await heard.after(() => field.press('Space'), /\boff\b/iu);
+    await heard.after(() => heard.keyTo(field), /Dark mode/u, /\bon\b/iu);
+    await heard.after(() => screenReader.press('Space'), /\boff\b/iu);
+    await expect(field).not.toBeChecked();
   });
 
   test('should reach the heading of a page with the key for the next heading', async ({

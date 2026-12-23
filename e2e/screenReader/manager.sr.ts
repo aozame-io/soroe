@@ -16,20 +16,30 @@ test.describe('the catalog with a screen reader', () => {
 
   test('should say the name of a component in the sidebar and whether it is open', async ({
     page,
+    screenReader,
     heard,
   }) => {
-    const button = page.getByRole('treeitem', { name: 'Button', exact: true });
-    await heard.after(() => button.focus(), /Button/u, /expanded/iu);
-    await heard.after(() => page.keyboard.press('ArrowLeft'), /collapsed/iu);
-    await heard.after(() => page.keyboard.press('ArrowRight'), /expanded/iu);
+    await heard.after(
+      () => heard.keyTo(page.getByRole('treeitem', { selected: true })),
+      /Primary/u,
+      /selected/iu,
+    );
+    // Left on a story goes to its component, which is open
+    await heard.after(() => screenReader.press('ArrowLeft'), /Button/u, /expanded/iu);
+    await heard.after(() => screenReader.press('ArrowLeft'), /collapsed/iu);
+    await heard.after(() => screenReader.press('ArrowRight'), /expanded/iu);
   });
 
   test('should say the name of a button that is only an icon, and the menu it opens', async ({
     page,
+    screenReader,
     heard,
   }) => {
-    const settings = page.getByRole('button', { name: 'Settings' });
-    await heard.after(() => settings.focus(), /Settings/u, /button/iu);
-    await heard.after(() => page.keyboard.press('Enter'), /About soroe/u);
+    await heard.after(
+      () => heard.keyTo(page.getByRole('button', { name: 'Settings' })),
+      /Settings/u,
+      /button/iu,
+    );
+    await heard.after(() => screenReader.press('Enter'), /About soroe/u);
   });
 });
