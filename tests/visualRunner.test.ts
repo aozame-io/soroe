@@ -153,6 +153,42 @@ describe('soroe test --visual', () => {
     expect(summary.visual?.report).toBe(join(dir, 'catalog-visual-report/index.html'));
   });
 
+  test('waits for a story that says it is loading, and not for one that always is', async () => {
+    const loading = (ms: number, size: number) => `export default { title: 'Load' };
+const box = (text, size, busy) => '<p aria-busy="' + busy + '" style="margin:0;height:' + size + 'px">' + text + '</p>';
+export const Data = {
+  render: () => {
+    const el = document.createElement('div');
+    el.innerHTML = box('Loading', 20, true);
+    setTimeout(() => { el.innerHTML = box('Data', ${String(size)}, false); }, ${String(ms)});
+    return el;
+  },
+};
+export const Always = { render: () => box('Loading', 20, true) };
+export const Hidden = { render: () => '<p>shown</p><p aria-busy="true" hidden>never seen</p>' };`;
+    const height = async (file: string): Promise<number> => {
+      const png = await Bun.file(join(dir, 'loading', file)).bytes();
+      return new DataView(png.buffer).getUint32(20);
+    };
+    const file = join(dir, 'src/Shots.stories.js');
+    const run = () => runTests(options({ dir: join(dir, 'loading') }));
+    await Bun.write(file, loading(300, 90));
+    await run();
+    // The data is in the image, its size too, and not the loading text before it
+    expect(await height('load--data.png')).toBe(90);
+    expect(await height('load--always.png')).toBe(20);
+    const again = await run();
+    expect(again).toMatchObject({ passed: 3, failed: 0 });
+    // Still found when it is the data that changes
+    await Bun.write(file, loading(300, 91));
+    const changed = await run();
+    expect(statuses(changed.visual?.results)).toEqual({
+      'load--data.png': 'changed',
+      'load--always.png': 'passed',
+      'load--hidden.png': 'passed',
+    });
+  });
+
   test('a screenshot that takes too long is an error, not a hang', async () => {
     await Bun.write(
       join(dir, 'src/Shots.stories.js'),
