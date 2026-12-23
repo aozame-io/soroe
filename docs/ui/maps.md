@@ -210,6 +210,7 @@ export default function Globe() {
       value="users"
       projection="orthographic"
       center={[140, 20]}
+      zoom
       aspect={2}
     />
   );
@@ -217,8 +218,18 @@ export default function Globe() {
 ```
 
 `orthographic` leaves out the countries behind the globe: they cannot be pointed at or reached with the keyboard.
-Their rows are in the table. The globe does not turn by itself; give another `center` to turn it. A country across the
-rim is drawn up to the rim.
+Their rows are in the table. A country across the rim is drawn up to the rim.
+
+With `zoom`, the globe also turns by hand:
+
+- A drag with the mouse turns it, and it rolls on a little when you let go. On a touch screen, a finger that goes sideways
+  turns it, and one that goes up or down scrolls the page. Once the map is zoomed in, one finger turns it in every direction.
+- A click turns the globe to that place, for those who cannot drag.
+- With the keyboard, the country that you go to comes to the middle, so the arrow keys lead around the globe.
+
+`turn` says this apart from `zoom`: `turn` alone gives a globe that turns and does not zoom, `turn={false}` one that zooms and
+does not turn. With "reduce motion" on, the globe goes to its place at once and does not roll on. `detailed` has eight times as
+many corners as `light` and turns less smoothly.
 
 `azimuthal-equidistant` answers "how far from here?": with `center={[139.7, 35.7]}`, places on the same circle around
 Tokyo are equally far from it. The other side of the globe is stretched along the rim, so it is not a map to compare
@@ -231,7 +242,7 @@ and the row of the country. `selected` is the code that is chosen, or several; a
 
 With `zoom`, the map gets buttons to zoom in, to zoom out and to show everything again. The wheel zooms while
 <kbd>Ctrl</kbd> or <kbd>⌘</kbd> is held, which is also what a pinch on a trackpad does, and a drag moves the map.
-On a touch screen two fingers zoom and move. One finger scrolls the page while the whole map shows, and moves the
+This is the same in every projection, except that a drag turns a round map ([the globe](#the-globe)). On a touch screen two fingers zoom and move. One finger scrolls the page while the whole map shows, and moves the
 map once it is zoomed in. `maxZoom` says how many times closer it gets (8 when left out).
 
 A country that is too small to see has a dot when it has data: Singapore, Malta, most islands of the Pacific.

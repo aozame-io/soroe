@@ -92,6 +92,17 @@ function drawRound(
   };
 }
 
+const read = new WeakMap<MapData, Point[][][]>();
+
+/** The rings of each shape. They are read once for a map: a globe that turns is drawn many times. */
+function ringsOf(map: MapData): Point[][][] {
+  const known = read.get(map);
+  if (known !== undefined) return known;
+  const rings = map.shapes.map((shape) => decodeRings(shape.rings, map.precision));
+  read.set(map, rings);
+  return rings;
+}
+
 /**
  * Every shape of `map`, laid flat by `projection` around the meridian `center`; on a round map the
  * latitude `tilt` is in the middle too.
@@ -108,10 +119,9 @@ export function drawShapes(
     isRound
       ? [drawRound(ring, projection, center, tilt)]
       : placeRing(ring, center).map((piece) => draw(piece.map(([lon, lat]) => flat(lon, lat))));
-  return map.shapes.map(({ id, name, region, rings }) => {
-    const drawn = decodeRings(rings, map.precision)
-      .flatMap(drawRing)
-      .filter((ring) => ring !== null);
+  const rings = ringsOf(map);
+  return map.shapes.map(({ id, name, region }, at) => {
+    const drawn = (rings[at] ?? []).flatMap(drawRing).filter((ring) => ring !== null);
     return {
       id,
       name,

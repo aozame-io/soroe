@@ -63,6 +63,8 @@ export type WorldMapProps = {
   markers?: 'data' | 'all' | 'none';
   /** Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map. */
   zoom?: boolean;
+  /** On a round map, a drag with the mouse or a finger turns the globe, and a click turns it to that place. Left out, it does so with `zoom`. */
+  turn?: boolean;
   /** How many times closer the map can get. Left out, 8. */
   maxZoom?: number;
   /** A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page. */

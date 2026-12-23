@@ -51,15 +51,28 @@ type Disc = {
   radius: number;
   /** In degrees: 90 is half of the globe, 180 all of it. */
   reach: number;
-  /** How far from the middle a place is drawn, as a part of the radius, by its angle from there. */
-  far: (angle: number) => number;
+  /** How far from the middle a place is drawn, as a part of the radius, by the sine and the cosine of its angle from there. */
+  far: (sin: number, cos: number) => number;
+  /** The other way around: the angle, in radians, of what is drawn at this part of the radius. */
+  angleAt: (part: number) => number;
 };
 
 type Round = 'orthographic' | 'azimuthal-equidistant';
 
 const DISCS: Record<Round, Disc> = {
-  orthographic: { radius: WIDTH / 4, reach: 90, far: (angle) => Math.sin(angle) },
-  'azimuthal-equidistant': { radius: WIDTH / 2, reach: 180, far: (angle) => angle / Math.PI },
+  orthographic: {
+    radius: WIDTH / 4,
+    reach: 90,
+    // Behind the globe, on its rim
+    far: (sin, cos) => (cos < 0 ? 1 : sin),
+    angleAt: (part) => Math.asin(part),
+  },
+  'azimuthal-equidistant': {
+    radius: WIDTH / 2,
+    reach: 180,
+    far: (sin, cos) => Math.atan2(sin, cos) / Math.PI,
+    angleAt: (part) => part * Math.PI,
+  },
 };
 
 const isRound = (name: MapProjection): name is Round => name in DISCS;
@@ -78,16 +91,18 @@ const HAIR = 0.000314;
 export const oppositeOf = (tilt: number): Point => [180 - HAIR, -(tilt + HAIR)];
 
 /** A round map with the latitude `tilt` in its middle. What lies behind the globe is put on its rim. */
-const roundOf = ({ radius, reach, far }: Disc, tilt: number): Flat => {
+const roundOf = ({ radius, far }: Disc, tilt: number): Flat => {
   const [sin0, cos0] = [Math.sin((tilt + HAIR) * RAD), Math.cos((tilt + HAIR) * RAD)];
   return (lon, lat) => {
     const [sin, cos] = [Math.sin(lat * RAD), Math.cos(lat * RAD)];
     const turn = (lon + HAIR) * RAD;
-    const [x, y] = [cos * Math.sin(turn), cos0 * sin - sin0 * cos * Math.cos(turn)];
-    const side = Math.hypot(x, y);
-    const angle = Math.atan2(side, sin0 * sin + cos0 * cos * Math.cos(turn));
+    const cosTurn = Math.cos(turn);
+    const [x, y] = [cos * Math.sin(turn), cos0 * sin - sin0 * cos * cosTurn];
+    // oxlint-disable-next-line unicorn/prefer-modern-math-apis -- called for every corner of a globe that turns, where `Math.hypot` is far slower
+    const side = Math.sqrt(x * x + y * y);
     if (side === 0) return [0, 0];
-    const size = (radius * far(Math.min(angle, reach * RAD))) / side;
+    const front = sin0 * sin + cos0 * cos * cosTurn;
+    const size = (radius * far(side, front)) / side;
     return [x * size, -y * size];
   };
 };
@@ -126,6 +141,25 @@ const SHEETS: Record<Exclude<MapProjection, Round>, Flat> = {
 /** How a place is laid flat. `tilt` is the latitude in the middle, which only a round map has. */
 export const projectionOf = (name: MapProjection, tilt = 0): Flat =>
   isRound(name) ? roundOf(DISCS[name], tilt) : SHEETS[name];
+
+/** The place on the globe that a round map with `middle` in its middle has at `[x, y]`. Null beside the disc. */
+export function placeAt(
+  name: MapProjection,
+  middle: { lon: number; lat: number },
+  [x, y]: Point,
+): Point | null {
+  const disc = discOf(name);
+  const far = Math.hypot(x, y);
+  if (disc === undefined || far > disc.radius) return null;
+  if (far === 0) return [middle.lon, middle.lat];
+  const angle = disc.angleAt(far / disc.radius);
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  const [sin0, cos0] = [Math.sin(middle.lat * RAD), Math.cos(middle.lat * RAD)];
+  const up = -y / far;
+  const lat = Math.asin(Math.max(-1, Math.min(1, cos * sin0 + up * sin * cos0)));
+  const lon = Math.atan2((x / far) * sin, cos0 * cos - up * sin0 * sin);
+  return [middle.lon + lon / RAD, lat / RAD];
+}
 
 /** The latitudes that the whole-world view shows. Mercator leaves out what it stretches most. */
 export const latitudesOf = (name: MapProjection): [south: number, north: number] =>

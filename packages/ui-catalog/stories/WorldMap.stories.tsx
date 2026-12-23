@@ -3,7 +3,6 @@ import { detailed } from '@soroe/maps/detailed';
 import { withNorthernTerritories, WorldMap, type WorldMapProps } from '@soroe/maps/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, userEvent } from '@soroe/soroe/test';
-import { FormField, Slider } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
@@ -198,7 +197,7 @@ const CAPTIONED = {
  * `orthographic` and `azimuthal-equidistant` are round, around the place in `center`.
  */
 export const Projections: StoryObj<WorldMapProps> = {
-  args: { ...USERS_SHOWN, legend: false, table: false, aspect: 1.9 },
+  args: { ...USERS_SHOWN, legend: false, table: false, aspect: 1.9, zoom: true },
   render: (args) => (
     <div style={SIDE_BY_SIDE}>
       {PROJECTIONS.map((projection) => (
@@ -216,27 +215,18 @@ export const Mercator: StoryObj<WorldMapProps> = {
   args: { ...USERS_SHOWN, projection: 'mercator' },
 };
 
-function Turning(args: WorldMapProps) {
-  const [lon, setLon] = useState(140);
-  return (
-    <div style={{ display: 'grid', gap: 'var(--soroe-space-l)', maxWidth: 480 }}>
-      <WorldMap {...args} center={[lon, 20]} />
-      <FormField label="Longitude">
-        {({ id }) => (
-          <Slider id={id} value={lon} min={-180} max={180} step={10} onChange={setLon} />
-        )}
-      </FormField>
-    </div>
-  );
-}
-
 /**
- * The globe as it is seen from outside. `center` is the place in its middle, and one half of the
- * countries is on the map; the others are in the table. The slider sets another `center`.
+ * The globe as it is seen from outside, with `center` in its middle. With `zoom`, a drag of the mouse or
+ * a finger turns it, a click turns it to that place, and two fingers or the buttons zoom. The countries
+ * behind the globe are in the table.
  */
 export const Globe: StoryObj<WorldMapProps> = {
-  args: { ...USERS_SHOWN, projection: 'orthographic' },
-  render: (args) => <Turning {...args} />,
+  args: { ...USERS_SHOWN, projection: 'orthographic', center: [140, 20], zoom: true },
+  render: (args) => (
+    <div style={{ maxWidth: 480 }}>
+      <WorldMap {...args} />
+    </div>
+  ),
   play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Japan: 12,900' })).toBeVisible();
     // Brazil is behind the globe
@@ -253,6 +243,8 @@ export const FromOnePlace: StoryObj<WorldMapProps> = {
     ...USERS_SHOWN,
     projection: 'azimuthal-equidistant',
     center: [139.7, 35.7],
+    zoom: true,
+    turn: false,
   },
   render: (args) => (
     <div style={{ maxWidth: 560 }}>

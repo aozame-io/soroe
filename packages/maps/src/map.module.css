@@ -45,6 +45,20 @@
   background: none;
 }
 
+/* A finger that goes sideways turns the globe, one that goes up or down scrolls the page */
+.plot.is-round.is-turning {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.plot.is-round.is-turning:active {
+  cursor: grabbing;
+}
+
+.plot.is-round.is-turning.is-zoomed {
+  touch-action: none;
+}
+
 .globe {
   fill: color-mix(in srgb, var(--soroe-text) 4%, var(--soroe-surface));
 }

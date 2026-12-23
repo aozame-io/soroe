@@ -66,7 +66,7 @@ const frameOf = (focus: MapFocus | undefined): MapBox | null => {
 };
 
 /** A longitude as the same place between -180 and 180. */
-const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
+export const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
 
 /** How wide a frame is in degrees: all the way around when both ends are the same place. */
 const spanOf = ({ west, east }: MapBox): number => (((east - west) % 360) + 360) % 360 || 360;
@@ -232,4 +232,16 @@ export function frameBox(
     .flatMap((shape) => (fit === 'main' ? mainPieces(shape.pieces) : shape.pieces));
   const box = boxAround(pieces.map((piece) => piece.box));
   return box === null ? world : padded(box, world);
+}
+
+/** The frame made wider or higher, around its middle, until it has this shape. */
+export function shaped(frame: Box, aspect: number): Box {
+  const width = Math.max(frame.width, frame.height * aspect);
+  const height = width / aspect;
+  return {
+    x: frame.x - (width - frame.width) / 2,
+    y: frame.y - (height - frame.height) / 2,
+    width,
+    height,
+  };
 }

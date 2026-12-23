@@ -878,6 +878,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
     '用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。',
+  'On a round map, a drag with the mouse or a finger turns the globe, and a click turns it to that place. Left out, it does so with `zoom`.':
+    '在圆形地图上，用鼠标或手指拖动会转动地球仪，点击会转到那个地点。省略时与 `zoom` 相同。',
   'How many times closer the map can get. Left out, 8.': '地图最多能放大多少倍。省略时为 8。',
   'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
     '名称和数字使用的区域设置，例如 `de-DE`。省略时使用 `UiProvider` 的，再没有则使用页面的。',

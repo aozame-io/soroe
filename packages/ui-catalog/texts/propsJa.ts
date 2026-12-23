@@ -910,6 +910,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
     'ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で、地図を拡大したり動かしたりできます。',
+  'On a round map, a drag with the mouse or a finger turns the globe, and a click turns it to that place. Left out, it does so with `zoom`.':
+    '丸い地図で、マウスや指のドラッグで地球儀を回し、クリックした場所を真ん中に向ける。省くと `zoom` と同じ。',
   'How many times closer the map can get. Left out, 8.': '何倍まで拡大できるか。省くと 8。',
   'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
     '名前と数字のロケール（`de-DE` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
