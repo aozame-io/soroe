@@ -6,6 +6,7 @@
 #   - Firefox での画面の E2E（Chromium と Safari のエンジンは、PR の CI が見ている）
 #   - 実物の OSS のカタログのビルド（ビルドできるか、ストーリーが揃うか、時間の上限に収まるか）
 #   - dev サーバーを開いたまま置いたあと（メモリ、保存が届くか、起こし直し）
+#   - 公開するパッケージを全部いっしょに npm で入れて動かす
 name: Extended
 
 on:
@@ -17,6 +18,7 @@ on:
     paths:
       - '.github/workflows/extended.yml'
       - 'tests/devIdle.ts'
+      - 'tests/installAll.ts'
       - 'bench/oss/budget.*'
       - 'bench/oss/setup.ts'
       - 'e2e/playwright.config.ts'
@@ -80,6 +82,16 @@ jobs:
           # PR では短く。毎日の実行では 20 分置く
           IDLE_MINUTES: ${{ github.event_name == 'pull_request' && '1' || '20' }}
           IDLE_SAVES: '300'
+
+  install-all:
+    name: 公開するパッケージを全部いっしょに入れる
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *mise
+      # soroe test は、ランナーに入っている Chrome を使う
+      - run: mise run test:install:all
 
   oss:
     name: 実物の OSS のビルド（${{ matrix.repo }}）

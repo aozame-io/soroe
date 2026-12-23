@@ -81,6 +81,8 @@ if (has('swc')) {
   storybook(['yarn', 'exec', 'storybook', 'build', '-o', join(SB_OUT, 'swc-sb')], pkg, {
     NODE_ENV: 'production',
   });
+  // The project serves its test coverage report as a static folder; without a test run there is none
+  mkdirSync(join(pkg, 'coverage'), { recursive: true });
   overlay('swc', WORK, pkg);
   linkInto(pkg, WC_DIR);
 }

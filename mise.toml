@@ -520,6 +520,11 @@ description = "test:e2e:firefox が使う Firefox を入れる。Linux では --
 depends = ["setup"]
 run = "bunx --bun playwright install firefox"
 
+[tasks."test:install:all"]
+description = "公開するパッケージを全部いっしょに npm で入れ、アドオン・Soroe UI・アイコン・ESLint のプラグインを 1 つのプロジェクトで動かす（tests/installAll.ts）。毎日の実行が回す"
+depends = ["setup"]
+run = "bun tests/installAll.ts"
+
 [tasks."test:idle"]
 description = "dev サーバーを開いたまま置いたあとを確かめる（tests/devIdle.ts）。何百回もの保存でメモリとファイルが増えないか、置いたあと・閉じたあと・起こし直したあとの保存が画面に届くか。置く時間は IDLE_MINUTES（既定 1 分）"
 depends = ["setup"]
