@@ -78,6 +78,7 @@ vision simulator's filters) is taken from Storybook's a11y addon (`visionSimulat
 `@storybook/sveltekit`'s (`src/preview.ts`, `src/mocks/`, `static/app-state-mock.svelte.js`).
 `src/viewport.ts` has the devices of Storybook's viewport addon (`viewport/defaults.ts`).
 `src/svelteCsf/` follows the Svelte CSF of `@storybook/svelte` (`src/svelte-csf/`).
+`src/simulatePageLoad.ts` is ported from Storybook's `preview-api` (`preview-web/simulate-pageload.ts`).
 Source: <https://github.com/storybookjs/storybook>, MIT License, Copyright (c)
 2024 Storybook.
 
