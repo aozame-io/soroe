@@ -180,7 +180,9 @@ function screenshotPath(
     const file = resolve(root, path);
     // An agent over MCP acts on what it read, which may be someone else's text: it writes inside
     // the project only. On the command line the user chose the path.
-    if (ctx.transport !== 'cli' && !file.startsWith(root + sep)) return OUTSIDE;
+    // …and only an image file, so that it cannot replace a source file
+    if (ctx.transport !== 'cli' && !(file.startsWith(root + sep) && file.endsWith('.png')))
+      return OUTSIDE;
     return file;
   }
   return ctx.transport === 'cli' ? join(tmpdir(), 'soroe-screenshots', `${id}.png`) : undefined;
@@ -195,13 +197,14 @@ const screenshot: Tool = {
     ...STORY_ARGS,
     path: {
       type: 'string',
-      description: 'Where to save the PNG (relative to the project). Over MCP, only when given.',
+      description:
+        'Where to save the PNG (relative to the project). Over MCP, only when given, and only a `.png` inside the project.',
     },
   },
   run: async (input, ctx) => {
     const project = await ctx.project();
     if (screenshotPath(ctx, input['path'], '', project.root) === OUTSIDE) {
-      const markdown = `\`path\` must be a file inside the project, got \`${String(input['path'])}\`.`;
+      const markdown = `\`path\` must be a \`.png\` file inside the project, got \`${String(input['path'])}\`.`;
       return { ok: false, markdown, data: { error: markdown } };
     }
     return show(project, input, async (shown) => {

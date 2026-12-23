@@ -178,7 +178,14 @@ describe('inspect (headless Chrome)', () => {
     const { index } = await buildIndex(config);
     const sources = toolSources(() => Promise.resolve({ config, index }));
     const outside = join(tmpdir(), `soroe-outside-${String(Date.now())}.png`);
-    for (const path of [outside, '../outside.png', 'shots/../../outside.png', '.']) {
+    for (const path of [
+      outside,
+      '../outside.png',
+      'shots/../../outside.png',
+      '.',
+      'src/Form.stories.js',
+      'soroe.config.js',
+    ]) {
       const req = new Request('http://x/mcp', {
         method: 'POST',
         body: JSON.stringify({
@@ -196,6 +203,7 @@ describe('inspect (headless Chrome)', () => {
       expect(JSON.stringify(result)).toContain('inside the project');
     }
     expect(await Bun.file(outside).exists()).toBe(false);
+    expect(await Bun.file(join(root, 'src/Form.stories.js')).text()).toBe(STORIES);
     expect(await Bun.file(join(root, '../outside.png')).exists()).toBe(false);
   }, 60_000);
 
