@@ -184,8 +184,8 @@ async function loadIndex(own = fetchIndex()): Promise<void> {
 let awaited: { id: string; shown: string | undefined } | undefined;
 
 /** The reader closed the login window of a composed catalog. */
-async function onSignedIn(): Promise<void> {
-  await loadRefs();
+async function onSignedIn(load = loadRefs()): Promise<void> {
+  await load;
   await loadIndex();
   app.renderSidebar();
   // Go to the story of the link, unless the reader has moved on meanwhile
@@ -270,7 +270,7 @@ export async function boot(): Promise<void> {
   readUrl();
   applyUrlLayout(layoutParams(location.search));
   renderPage();
-  await loadRefs();
+  await loadRefs(() => void onSignedIn(Promise.resolve()));
   await loadIndex(index);
   // a page shown before the index came (the review names its stories from it) renders again
   if (state.page !== undefined) renderPage();

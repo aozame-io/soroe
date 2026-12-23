@@ -68,7 +68,7 @@ export async function bootManager(o: {
   url: string;
   entries: IndexEntry[];
   register?: (api: API) => void;
-  fetchOther?: (url: string, init?: RequestInit) => Response | undefined;
+  fetchOther?: (url: string, init?: RequestInit) => Response | Promise<Response> | undefined;
 }): Promise<Boot> {
   const index = { v: 5, entries: Object.fromEntries(o.entries.map((e) => [e.id, e])) };
   globalThis.fetch = Object.assign(
