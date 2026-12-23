@@ -183,8 +183,9 @@ Stories written for Chromatic keep working: `parameters.chromatic` is read as we
 `parameters.visual`. `modes`, `delay`, `diffThreshold` (the same as `threshold`),
 `diffIncludeAntiAliasing`, `disableSnapshot` (the same as `disable`), `ignoreSelectors`,
 `cropToViewport`, `prefersReducedMotion`, `forcedColors`, `media` and `viewports` mean the same.
-`isChromatic()` becomes `isVisualTest()`. What has no equivalent: the hosted review and approval UI,
-TurboSnap and other browsers than Chrome. Here a baseline is accepted by committing it.
+`isChromatic()` becomes `isVisualTest()`, and TurboSnap
+[`--changed`](./in-ci.md#only-what-changed). What has no equivalent: the hosted review and approval UI
+and other browsers than Chrome. Here a baseline is accepted by committing it.
 
 ## Comparing against the base branch instead
 

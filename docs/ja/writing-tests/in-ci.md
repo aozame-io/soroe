@@ -35,6 +35,44 @@ jobs:
 GitHub の Ubuntu ランナーには Chrome が入っています。ほかのイメージでは、Chrome か Chromium を入れて `BUN_CHROME_PATH` を
 設定してください。
 
+## 変更に関わるストーリーだけを試す {#only-what-changed}
+
+大きなカタログでも、1 回の変更に関わるストーリーはたいてい一部だけです。`--changed` を付けると、そのストーリーだけを実行します。
+`--visual` と一緒にも使えます。
+
+```sh
+bunx soroe test --changed               # stories that your uncommitted changes concern
+bunx soroe test --changed origin/main   # also what the branch committed since it forked from main
+```
+
+変更したファイルを、直接か、コンポーネント・スタイルシート・画像を通して読み込んでいるストーリーが対象です。すべてのストーリーに影響しうる
+変更なら、全部を実行します。設定ファイル、プレビューとそれが読み込むもの、ローカルのアドオン、`package.json` とロックファイル、
+`tsconfig.json`、静的ファイルのフォルダのほか、コードではなくどのストーリーも読み込んでいないプロジェクト内のファイル（フォントや JSON など）が
+当てはまります。理由になったファイルは出力に表示されます。
+
+見つけられない変更が 2 つあります。実行時に組み立てたパスで読み込むファイルと、ほかのコンポーネントにも当たるグローバルなスタイルです。
+そのため、プルリクエストでは `--changed` を使い、main ブランチではすべてのストーリーを試してください。
+
+```yaml
+name: UI tests
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the history, to compare with the base branch
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - if: github.event_name == 'pull_request'
+        run: bunx soroe test --changed "origin/$GITHUB_BASE_REF"
+      - if: github.event_name == 'push'
+        run: bunx soroe test
+```
+
 ## ビルドできるかを確かめる {#check-the-build}
 
 _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
@@ -114,4 +152,4 @@ Soroe は `.vue`、`.svelte`、`.mdx` ファイルのコンパイル結果を `n
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: a9df1f45e37f -->
+<!-- translated from: f688ae58b0e3 -->

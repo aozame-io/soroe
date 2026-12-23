@@ -11,10 +11,10 @@ import type { StoryIndex } from '../types';
 import { changedFiles } from './git';
 import { importGraph, storiesFor } from './graph';
 
-export type ChangedStories = {
+type ChangedStories = {
   /** Story ids. */
   ids: Set<string>;
-  /** The changed file (relative to the repository) that makes it every story. */
+  /** The changed file that makes it every story. */
   because?: string | undefined;
 };
 
@@ -44,11 +44,11 @@ function sharedFiles(config: ResolvedConfig): string[] {
 }
 
 /** The stories that `files` (absolute) concern, among those of `index`. */
-export async function storiesOfChange(
+async function storiesOfChange(
   config: ResolvedConfig,
   index: StoryIndex,
   files: string[],
-): Promise<{ ids: Set<string>; because?: string | undefined }> {
+): Promise<ChangedStories> {
   const stories = Object.values(index.entries).filter((e) => e.type === 'story');
   const fileOf = (importPath: string): string => resolve(config.root, importPath);
   const shared = sharedFiles(config);
