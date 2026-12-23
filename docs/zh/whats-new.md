@@ -25,6 +25,7 @@ npm view @soroe/soroe dist-tags
 自 0.1.0-alpha.6 以来的新增内容：
 
 - [`soroe test --shard 2/4`](./writing-tests/in-ci.md#several-machines) 可以把故事分到多台 CI 机器上同时测试
+- 设置 [`core.crossOriginIsolated`](./api/main-config.md) 后，开发服务器会发送 COOP 和 COEP 响应头，供需要 `SharedArrayBuffer` 的故事使用
 
 变更：
 
@@ -37,6 +38,7 @@ npm view @soroe/soroe dist-tags
 - 浏览器的后退和前进不再把 args 带到另一个故事
 - range 控件现在把带小数的初始值显示在正确的位置
 - `refs` 中的目录没有响应时，你自己的故事也会立即显示
+- `soroe init` 生成的示例现在在 Vue、Svelte、Astro、Lit、Preact 和 hono 中也能渲染，并把所需的插件和预设写入配置
 
 有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
@@ -232,4 +234,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f227127df6a0 -->
+<!-- translated from: 9c3e4e3a6fab -->

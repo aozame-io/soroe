@@ -30,6 +30,8 @@ Update from 0.0.3: its dev server answers to any host name, and pages of other w
 Added since 0.1.0-alpha.6:
 
 - [`soroe test --shard 2/4`](./writing-tests/in-ci.md#several-machines) tests the stories on several CI machines at once
+- [`core.crossOriginIsolated`](./api/main-config.md) makes the dev server send the COOP and COEP headers, for stories that
+  need `SharedArrayBuffer`
 
 Changed:
 
@@ -43,6 +45,8 @@ Fixed:
 - The browser's back and forward buttons no longer carry args over to another story
 - A range control shows an initial value with decimals at its place
 - When a catalog in `refs` does not answer, your own stories appear at once
+- `soroe init` writes a sample that also renders with Vue, Svelte, Astro, Lit, Preact and hono, and writes the plugins and
+  presets they need into the configuration
 
 Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
 [screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).

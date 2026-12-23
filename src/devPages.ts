@@ -19,13 +19,25 @@ const FRAME_ANCESTORS = [
 ].join(' ');
 
 /**
+ * Headers of the dev server's pages and static files: Storybook's `core.crossOriginIsolated` (the
+ * two headers that give a page `SharedArrayBuffer`), then `server.headers` of a Vite config.
+ */
+export const devHeaders = (config: ResolvedConfig): Record<string, string> => ({
+  ...(config.crossOriginIsolated
+    ? {
+        'cross-origin-opener-policy': 'same-origin',
+        'cross-origin-embedder-policy': 'require-corp',
+      }
+    : {}),
+  ...serverHeaders(config.vite),
+});
+
+/**
  * Keeps a website from showing the local catalog in a frame and driving it (Storybook's
  * `security.insecureRemoteIframeEmbed: true` allows it). Static builds are not restricted.
  */
 function restrictFraming(res: Response, config: ResolvedConfig): Response {
-  // `server.headers` of a Vite config (cross-origin isolation, for one)
-  for (const [name, value] of Object.entries(serverHeaders(config.vite)))
-    res.headers.set(name, value);
+  for (const [name, value] of Object.entries(devHeaders(config))) res.headers.set(name, value);
   if (!config.insecureRemoteIframeEmbed)
     res.headers.set('content-security-policy', `frame-ancestors ${FRAME_ANCESTORS}`);
   return res;

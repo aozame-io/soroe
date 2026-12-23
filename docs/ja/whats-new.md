@@ -30,6 +30,8 @@ npm view @soroe/soroe dist-tags
 0.1.0-alpha.6 から次のものが増えました。
 
 - [`soroe test --shard 2/4`](./writing-tests/in-ci.md#several-machines) で、ストーリーを複数の CI マシンに分けて試せます
+- [`core.crossOriginIsolated`](./api/main-config.md) を付けると、dev サーバーが COOP と COEP のヘッダーを送ります。
+  `SharedArrayBuffer` を使うストーリー向けです
 
 次の動作が変わりました。
 
@@ -43,6 +45,7 @@ npm view @soroe/soroe dist-tags
 - ブラウザーの戻る・進むで、args が別のストーリーに移っていた
 - range のコントロールが小数の初期値を正しい位置に出さなかった
 - `refs` のカタログが応答しないと、自分のストーリーもなかなか出なかった
+- `soroe init` の見本が Vue・Svelte・Astro・Lit・Preact・hono では描けなかった。必要なプラグインとプリセットも設定に書きます
 
 [Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
 [画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
@@ -279,4 +282,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f227127df6a0 -->
+<!-- translated from: 9c3e4e3a6fab -->

@@ -1,8 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
-import type { BunPlugin } from 'bun';
-
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
 import { resolveAssetUrls } from './assetUrls';
 import axeFilePlugin from './axeFilePlugin';
@@ -22,6 +20,8 @@ import {
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
+import { loadPlugins } from './plugins/load';
+import uncompiledPlugin from './plugins/uncompiled';
 import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
@@ -167,6 +167,7 @@ export async function bundlePreview(
       ...(await loadPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
       ...vite.plugins,
+      uncompiledPlugin, // after the project's plugins: a .vue or .svelte file none of them took
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
       axeFilePlugin, // axe-core is copied as it is instead of being bundled
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
@@ -206,22 +207,6 @@ async function writeIfChanged(file: string, data: string): Promise<void> {
     .text()
     .catch(() => '');
   if (prev !== data) await Bun.write(file, data);
-}
-
-const isPlugin = (v: unknown): v is BunPlugin =>
-  isRecord(v) && typeof v['name'] === 'string' && typeof v['setup'] === 'function';
-
-/** Imports the bunfig.toml plugins; each module must default-export a `BunPlugin`. */
-function loadPlugins(specs: string[]): Promise<BunPlugin[]> {
-  return Promise.all(
-    specs.map(async (spec) => {
-      const mod: unknown = await import(spec);
-      const plugin = isRecord(mod) && 'default' in mod ? mod['default'] : mod;
-      if (!isPlugin(plugin))
-        throw new BuildError([`${spec}: a bundler plugin must default-export { name, setup }`]);
-      return plugin;
-    }),
-  );
 }
 
 export type ManagerBundle = {
