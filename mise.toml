@@ -467,6 +467,11 @@ description = "PR の base の作業ツリー（引数）で撮った画像を�
 depends = ["setup"]
 run = "bun scripts/visualAgainstBase.ts"
 
+[tasks."report:dev"]
+description = "Soroe の開発レポート（PR・CI・リリースの数字を、Soroe UI の部品で 1 枚の HTML にする）を作る。引数: --out <フォルダ> --clone <クローン> --cache <フォルダ>。GitHub は gh か GITHUB_TOKEN で読む（scripts/devReport/README.md）"
+depends = ["pack:ui"]
+run = "bun scripts/devReport.ts"
+
 [tasks."pr:risk"]
 description = "PR の変更ごとの「見る重さ」の点（0〜1）を、項目を書いた .json から表にする（.claude/skills/pr-review-notes）。引数: <.json> [比べる相手。既定は origin/main]"
 depends = ["setup"]
