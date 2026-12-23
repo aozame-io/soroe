@@ -5,7 +5,7 @@
  * copy of the package (a nested `node_modules`) still talks to the same runtime.
  */
 import { DOCS_RENDERED, STORY_FINISHED, STORY_RENDERED } from '../../coreEvents';
-import type { IndexEntry, StoryContext } from '../../types';
+import type { IndexEntry, Parameters, StoryContext } from '../../types';
 
 export type NavigateTarget =
   | { storyId: string; viewMode?: 'story' | 'docs' | undefined }
@@ -15,7 +15,7 @@ export type Lifecycle = 'rendered' | 'finished' | 'cleanup';
 
 type Listener = (...args: never[]) => void;
 type StoryListener = (context: StoryContext) => unknown;
-type DocsListener = (entry: IndexEntry) => unknown;
+type DocsListener = (entry: IndexEntry, parameters: Parameters) => unknown;
 
 /** What the runtime plugs in once it has started. */
 type HubBridge = {
@@ -125,11 +125,11 @@ export async function runStoryHooks(phase: Lifecycle, context: StoryContext): Pr
   );
 }
 
-export function runDocsHooks(entry: IndexEntry): void {
+export function runDocsHooks(entry: IndexEntry, parameters: Parameters): void {
   dispatch(DOCS_RENDERED, [entry.id]);
   for (const fn of hub().docs) {
     try {
-      void fn(entry);
+      void fn(entry, parameters);
     } catch (error) {
       console.error('[soroe] addon docs hook failed', error);
     }

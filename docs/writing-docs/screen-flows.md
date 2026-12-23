@@ -78,6 +78,30 @@ of one node:
 { "epic": "Order", "x-screen": { "width": 1280, "height": 800 }, "nodes": [], "edges": [] }
 ```
 
+## Diagrams from interactions
+
+A component's generated docs page ends with an **Interaction flow** when its stories have
+[play functions](../writing-stories/play-function.md). There is nothing to write: the addon plays the stories, stopping
+after every interaction, and draws each new look of the page as a screen.
+
+![The checkout: a mistyped email leads to an error, a right one to the address and then to the thanks](../images/interaction-flow.png)
+
+- The arrows say what was typed and clicked, in the words on the page. Passwords are not shown.
+- Stories that pass the same screen share its box, so two of them become one diagram that branches.
+- The last screen of a story has the story's name.
+- Interactions that change nothing you can see, such as a check, add no screen. Without any new screen there is no diagram.
+
+The stories play when you scroll to the diagram, one after another. A play function stays inside its story, so arrows
+from one page of your app to another still need a `*.flow.json` file.
+
+`parameters.flow` sets the size of the screens, or turns the diagram off, for a component or in `preview.ts` for all:
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
+Without it, screens are 390 wide and as high as the story needs, up to 720.
+
 ## Other folders
 
 `flowGlob` says where the files are, from the project's root. The default is `src/**/*.flow.json`:

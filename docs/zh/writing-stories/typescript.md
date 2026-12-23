@@ -1,6 +1,6 @@
 # TypeScript
 
-Soroe 用 TypeScript 编写，Bun 直接以 TypeScript 运行故事文件，无需配置编译器。故事的类型来自 `soroe` 包。
+Soroe 用 TypeScript 编写，Bun 直接以 TypeScript 运行故事文件，无需配置编译器。故事的类型来自 `@soroe/soroe` 包。
 
 ## 为 CSF 3 故事添加类型 {#typing-csf-3-stories}
 
@@ -66,4 +66,4 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 照常运行你的类型检查器（`tsc --noEmit`，或 Bun 1.5 的 `bun check`）。由打包器插件编译的文件（如 `.vue` 和 `.svelte`）需要模块声明，参见
 [Vue](../get-started/frameworks/vue.md) 和 [Svelte](../get-started/frameworks/svelte.md) 页面。
 
-<!-- translated from: ff03cc87eaec -->
+<!-- translated from: ba34c66f44ed -->

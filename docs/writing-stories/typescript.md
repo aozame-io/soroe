@@ -1,7 +1,7 @@
 # TypeScript
 
 Soroe is written in TypeScript and Bun runs story files as TypeScript directly; there is no
-compiler to configure. Types for stories come from the `soroe` package.
+compiler to configure. Types for stories come from the `@soroe/soroe` package.
 
 ## Typing CSF 3 stories
 

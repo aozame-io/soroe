@@ -19,7 +19,7 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.{t
   "name": "svelte-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "svelte": "*", "soroe": "*" }
+  "devDependencies": { "svelte": "*", "@soroe/soroe": "*" }
 }
 ```
 
@@ -176,4 +176,4 @@ export const BigSteps: Story = {
 デコレーターも `{ Component, props }` を返せます。そのコンポーネントはストーリーを `children` スニペットとして受け取り、
 `{@render children()}` で配置します。
 
-<!-- translated from: 0c03608a3e8c -->
+<!-- translated from: 5ab84f514497 -->

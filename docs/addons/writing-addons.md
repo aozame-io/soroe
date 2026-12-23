@@ -162,7 +162,7 @@ Bun.
   "name": "acme-addon-element-count",
   "type": "module",
   "exports": { "./manager": "./src/manager.ts", "./preview": "./src/preview.ts" },
-  "peerDependencies": { "soroe": "*" }
+  "peerDependencies": { "@soroe/soroe": "*" }
 }
 ```
 

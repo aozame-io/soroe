@@ -16,7 +16,7 @@ export default defineConfig({ renderer: 'lit' });
   "name": "lit-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "lit": "*", "soroe": "*" }
+  "devDependencies": { "lit": "*", "@soroe/soroe": "*" }
 }
 ```
 
