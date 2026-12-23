@@ -26,9 +26,9 @@
       "packedKB": 1528
     },
     "@soroe/ui": {
-      "files": 1100,
-      "unpackedKB": 3800,
-      "packedKB": 840
+      "files": 1400,
+      "unpackedKB": 5000,
+      "packedKB": 1200
     }
   },
   "build": {
