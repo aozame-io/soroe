@@ -31,7 +31,9 @@
   font-family: var(--soroe-font-mono);
   font-size: var(--soroe-text-s);
   color: var(--soroe-text-muted);
-  overflow-wrap: anywhere;
+
+  /* Breaks between the words of a long value such as color-mix(), not after every few letters */
+  overflow-wrap: break-word;
 }
 
 .sample {
