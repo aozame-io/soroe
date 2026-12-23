@@ -176,7 +176,16 @@ export {
   type DatePickerProps,
   type DateRangePickerProps,
 } from './lib/datePicker';
-export { DataTable, type Column, type DataTableProps, type Sort } from './lib/dataTable';
+export { DataTable, type Column, type DataTableProps } from './lib/dataTable';
+export {
+  filterRows,
+  sortRows,
+  type CellValue,
+  type Filter,
+  type Filters,
+  type Sort,
+} from './lib/tableRows';
+export type { FilterOption } from './lib/tableFilter';
 export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';

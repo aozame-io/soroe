@@ -1,6 +1,6 @@
 # Data
 
-- Rows and columns: `Table`. To sort them or choose some: `DataTable`
+- Rows and columns: `Table`. To sort them, filter them or choose some: `DataTable`
 - The facts about one thing: `DataList`
 - Things inside of things: `Tree`
 - Thousands of rows: `VirtualList`
@@ -43,49 +43,69 @@ export default function Prices() {
 }
 ```
 
-`DataTable` takes the rows as data. It shows them in the order you give, and tells you what the user asks for. Sort them yourself, or let your server do it:
+`DataTable` takes the rows as data. Give a column a `value`, and the table sorts and filters the rows by it:
 
 ```tsx file=src/Orders.tsx live
-import { Badge, DataTable, Empty, type Column, type Sort } from '@soroe/ui/react';
+import { Badge, DataTable, Empty, type Column } from '@soroe/ui/react';
 import { useState } from 'react';
 
-type Order = { id: string; customer: string; total: number; paid: boolean };
+type Order = { id: string; customer: string; total: number; paid: boolean; day: string };
 
 const ORDERS: Order[] = [
-  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true },
-  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false },
-  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true },
+  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true, day: '2026-12-18' },
+  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false, day: '2026-12-20' },
+  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true, day: '2026-12-22' },
 ];
 
 const COLUMNS: Column<Order>[] = [
-  { id: 'customer', title: 'Customer', sortable: true, cell: ({ customer }) => customer },
-  { id: 'total', title: 'Total', sortable: true, end: true, cell: ({ total }) => `$${total}` },
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    value: ({ customer }) => customer,
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    value: ({ total }) => total,
+    cell: ({ total }) => `$${total}`,
+  },
   {
     id: 'paid',
     title: 'State',
+    filter: [
+      { id: 'paid', title: 'Paid' },
+      { id: 'waiting', title: 'Waiting' },
+    ],
+    value: ({ paid }) => (paid ? 'paid' : 'waiting'),
     cell: ({ paid }) => (
       <Badge tone={paid ? 'success' : 'warning'}>{paid ? 'Paid' : 'Waiting'}</Badge>
     ),
   },
+  {
+    id: 'day',
+    title: 'Ordered',
+    sortable: true,
+    filter: 'date',
+    nowrap: true,
+    value: ({ day }) => day,
+    cell: ({ day }) => day,
+  },
 ];
 
-function sorted({ column, direction }: Sort) {
-  const turn = direction === 'ascending' ? 1 : -1;
-  return ORDERS.toSorted((a, b) =>
-    column === 'total' ? turn * (a.total - b.total) : turn * a.customer.localeCompare(b.customer),
-  );
-}
-
 export default function Orders() {
-  const [sort, setSort] = useState<Sort>({ column: 'customer', direction: 'ascending' });
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <DataTable
       label="Orders"
       columns={COLUMNS}
-      rows={sorted(sort)}
-      sort={sort}
-      onSort={setSort}
+      rows={ORDERS}
+      defaultSort={{ column: 'customer', direction: 'ascending' }}
       selected={selected}
       onSelect={setSelected}
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
@@ -94,6 +114,80 @@ export default function Orders() {
   );
 }
 ```
+
+### Sorting and filtering
+
+`sortable` turns the title of a column into a button that sorts by it. `filter` puts a button beside the title that opens the filter of the column:
+
+| `filter`          | What the user gives                   | `value` of the column                    |
+| ----------------- | ------------------------------------- | ---------------------------------------- |
+| `'text'`          | Words. A row needs all of them        | A text                                   |
+| `'number'`        | A minimum, a maximum, or both         | A number                                 |
+| `'date'`          | A first day, a last day, or both      | A day as `2026-12-22`, a time may follow |
+| `'select'`        | Some of the values that the rows have | A text                                   |
+| `[{ id, title }]` | Some of the choices that you name     | The `id` of a choice                     |
+
+The table goes by these rules:
+
+- Numbers are sorted by their amount. Text is sorted in the order of the language, and `file2` comes before `file10`
+- Rows that are equal keep the order you gave them. Rows without a value come last in both directions
+- The ends of a range count: a minimum of 3 shows 3
+- A text filter does not mind capitals, full and half width, accents, or hiragana and katakana
+- A row is shown when it passes the filters of all columns. Below the table is how many rows are left, and a button that clears the filters. Screen readers hear the count and the new order
+- Choosing all rows takes the rows that are shown. What is chosen stays chosen while a filter hides it
+
+The language of the order is `locale`, else that of the provider. Japanese names in kanji are not sorted by how they are read: when that order matters, give `value` the reading in kana and show the name in `cell`.
+
+The table keeps the order and the filters that the user asks for. Start them with `defaultSort` and `defaultFilters`. To keep them yourself, for a link that can be shared or for a saved view, pass `sort` and `filters` and listen to `onSort` and `onFilter`.
+
+### When your server sorts and filters
+
+With pages or thousands of rows, the table has only some of them, and cannot sort or filter them. Leave `value` out: the table then shows `rows` as you give them, and tells you what the user asks for.
+
+```tsx file=src/ServerOrders.tsx
+import { DataTable, type Column, type Filters, type Sort } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string; total: number };
+
+const COLUMNS: Column<Order>[] = [
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    cell: ({ total }) => `$${total}`,
+  },
+];
+
+type Props = { load: (sort: Sort | null, filters: Filters) => Order[] };
+
+export default function ServerOrders({ load }: Props) {
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
+  return (
+    <DataTable
+      label="Orders"
+      columns={COLUMNS}
+      rows={load(sort, filters)}
+      sort={sort}
+      onSort={setSort}
+      filters={filters}
+      onFilter={setFilters}
+    />
+  );
+}
+```
+
+`sortRows` and `filterRows` are the same rules as functions, for rows that are shown by something else, such as a `DataGrid` or a list.
 
 With `onSelect`, always give the checkbox of each row a name with `selectLabel`. Rows that were chosen on another page
 stay in `selected`.

@@ -245,8 +245,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '各输入部分的名称。省略时使用浏览器在该语言中的说法。',
   "The names of the two fields: `['From', 'To']`.": "两个输入框的名称：`['From', 'To']`。",
   'The first one names the row.': '第一列是行的名称。',
-  'Already in their order: sorting is up to you, or to your server.':
-    '已经排好的行：排序由你或你的服务器完成。',
+  'The table sorts and filters them by the `value` of a column. For a column without one they are shown as given: sorting and filtering it is up to you, or to your server.':
+    '表格按列的 `value` 对它们排序和筛选。没有 `value` 的列按给出的样子显示：排序和筛选由你的应用或服务器完成。',
+  'Left out, the table keeps the order the user asks for. `null`: none, and you keep it.':
+    '省略时，表格会记住用户要求的顺序。`null`：没有顺序，并由你来保存。',
+  'The order at first, while the table keeps it.': '由表格保存顺序时的初始顺序。',
+  'Left out, the table keeps what the user filters by.': '省略时，表格会记住用户的筛选。',
+  'The filters at first, while the table keeps them.': '由表格保存筛选时的初始筛选。',
+  'The language whose order the text is sorted in: `ja`. Left out, it is that of the provider.':
+    '文本排序所用的语言：`ja`。省略时用 provider 的语言。',
+  'What the column is sorted and filtered by: a text, a number, or a day as `2026-12-22`. With it the table sorts and filters the rows itself. Leave it out when your server does it.':
+    '该列排序和筛选所依据的值：文本、数字，或形如 `2026-12-22` 的日期。有了它，表格会自己对行排序和筛选。由服务器完成时请省略。',
+  "Puts a filter in its head: for text, for a range of numbers or of days, or a few to tick. `'select'` offers the values that the rows have; `[{ id, title }]` names them yourself.":
+    "在列头放一个筛选：文本、数字范围、日期范围，或几个可勾选的选项。`'select'` 列出行中已有的值；`[{ id, title }]` 由你自己命名。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
   'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',

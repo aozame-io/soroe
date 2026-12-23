@@ -200,11 +200,20 @@
 
 ## components-datatable
 
-可以排序、可以选择行的表格。只是查看的话用 `Table`。
+可以排序、筛选和选择行的表格。只是查看的话用 `Table`。
 
-- 排序由你的应用或服务器完成。请传入已经排好顺序的 `rows`
+- 给列加上 `value`，表格就会按它排序和筛选。`filter` 会在列头放上筛选
+- 没有 `value` 时，由你的应用或服务器完成：监听 `onSort` 和 `onFilter`，并按要显示的样子传入 `rows`
 - 第一列是行的名称。数字列用 `end` 对齐到末尾
 - 分页时，在其他页面选中的内容会保持选中
+
+## components-datatable--filtered
+
+列的筛选从列头的按钮打开。表格下方显示剩下的行数。
+
+## components-datatable--sorted-by-you
+
+像服务器那样，由应用来排序：列没有 `value`。
 
 ## components-datepicker
 

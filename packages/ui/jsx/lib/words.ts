@@ -69,6 +69,15 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
+  filterBy: (column: string) => string;
+  filteredBy: (column: string) => string;
+  clearFilters: string;
+  /** The two ends of a range of numbers. */
+  minimum: string;
+  maximum: string;
+  /** What is said after the rows were sorted: `Name, ascending`. */
+  sortedBy: (column: string, direction: 'ascending' | 'descending') => string;
 };
 
 export const en: Words = {
@@ -124,6 +133,12 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  filterBy: (column) => `Filter by ${column}`,
+  filteredBy: (column) => `Filtered by ${column}`,
+  clearFilters: 'Clear filters',
+  minimum: 'Minimum',
+  maximum: 'Maximum',
+  sortedBy: (column, direction) => `${column}, ${direction}`,
 };
 
 export const ja: Words = {
@@ -176,6 +191,12 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  filterBy: (column) => `${column}で絞り込む`,
+  filteredBy: (column) => `${column}で絞り込み中`,
+  clearFilters: '絞り込みをやめる',
+  minimum: '最小',
+  maximum: '最大',
+  sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
 };
 
 export const zhHans: Words = {
@@ -228,6 +249,12 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  filterBy: (column) => `按${column}筛选`,
+  filteredBy: (column) => `已按${column}筛选`,
+  clearFilters: '清除筛选',
+  minimum: '最小值',
+  maximum: '最大值',
+  sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
