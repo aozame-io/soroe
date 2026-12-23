@@ -1,0 +1,285 @@
+import { Canvas, Meta } from '@soroe/soroe/blocks';
+
+import * as CardStories from './Card.stories';
+
+<Meta title="Guide/Slide designs" />
+
+# Slide designs
+
+Every theme and every layout of the slides addon, one slide each.
+
+---
+
+<span data-slide-theme="ink" />
+
+## Theme: ink
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="chalk" />
+
+## Theme: chalk
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="blueprint" />
+
+## Theme: blueprint
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="sunrise" />
+
+## Theme: sunrise
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="poster" />
+
+## Theme: poster
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="terminal" />
+
+## Theme: terminal
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="forest" />
+
+## Theme: forest
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="candy" />
+
+## Theme: candy
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="midnight" />
+
+## Theme: midnight
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="kraft" />
+
+## Theme: kraft
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="signal" />
+
+## Theme: signal
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="slate" />
+
+## Theme: slate
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-theme="contrast" />
+
+## Theme: contrast
+
+日本語の見出しと本文も、同じテーマで読めます。
+
+- A point with a **stressed** word
+- 二つ目の項目
+
+---
+
+<span data-slide-layout="cover" />
+
+# The coffee shop, 2027
+
+Design system review · 春の発表会
+
+---
+
+<span data-slide-layout="section" />
+
+## Part 2
+
+What changed in the buttons
+
+---
+
+<span data-slide-layout="center" />
+
+## Thank you
+
+Questions are welcome.
+
+---
+
+<span data-slide-layout="statement" />
+
+### Principle 1
+
+One primary action on every screen. 画面ごとに主役は一つ。
+
+---
+
+<span data-slide-layout="number" />
+
+## Components shared by both apps
+
+87%
+
+Up from 61% a year ago
+
+---
+
+<span data-slide-layout="quote" />
+
+> I stopped asking which button to use. The catalog answers it.
+
+A designer on the ordering team
+
+---
+
+<span data-slide-layout="image" />
+
+<p>
+  <svg
+    viewBox="0 0 1280 720"
+    preserveAspectRatio="xMidYMid slice"
+    role="img"
+    aria-label="Hills at dusk"
+  >
+    <rect width="1280" height="720" fill="#27456b" />
+    <circle cx="960" cy="230" r="90" fill="#f3c969" />
+    <path d="M0 520 Q320 340 640 500 T1280 430 V720 H0Z" fill="#1c6b58" />
+    <path d="M0 600 Q400 470 800 610 T1280 560 V720 H0Z" fill="#134a3d" />
+  </svg>
+</p>
+
+## Hills at dusk
+
+---
+
+<span data-slide-layout="compare" />
+
+## Before and after
+
+<div data-slide-columns>
+<div>
+
+### Before
+
+Four button styles, picked by habit.
+
+</div>
+<div>
+
+### After
+
+One primary, one quiet. Picked by rule.
+
+</div>
+</div>
+
+---
+
+<span data-slide-layout="code" />
+
+## A story is a few lines
+
+```tsx
+export const Primary: Story = {
+  args: { children: 'Order now', variant: 'primary' },
+};
+```
+
+---
+
+<span data-slide-layout="figure" />
+
+## The card, live
+
+<Canvas of={CardStories.Plain} sourceState="none" />
+
+---
+
+<span data-slide-layout="summary" />
+
+## To take home
+
+- Stories are the source of truth
+- 迷ったらカタログを見る
+- One file is talk and handout
+
+---
+
+<span data-slide-layout="agenda" />
+
+## Today
+
+1. Where we were
+2. What we changed
+3. 次の四半期の予定

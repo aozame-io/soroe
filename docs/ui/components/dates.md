@@ -203,4 +203,37 @@ The day that is shown and the view are in your state. Without `onViewChange` the
 
 The week shows the hours from 8 to 18, or those of `hours`, and more where an event is outside them. In a narrow place the month and the week scroll sideways.
 
+### Moving an event
+
+With `onMove`, the events can be moved. A mouse drags one to another day, and among the hours also to another time, in quarters of an hour. With the keyboard, Shift and an arrow key move the event that has the focus: left and right by a day, up and down by a quarter of an hour, or by a week in the month. Whole days only change their day. An event stays as long as it was.
+
+```tsx file=src/MovableSchedule.tsx live=560
+import { Schedule, type ScheduleEvent } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function MovableSchedule() {
+  const [day, setDay] = useState('2026-12-22');
+  const [events, setEvents] = useState<ScheduleEvent[]>([
+    { id: 'a', title: 'Standup', start: '2026-12-21T09:30', end: '2026-12-21T10:00' },
+    { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
+    { id: 'c', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
+  ]);
+  return (
+    <Schedule
+      label="Team"
+      events={events}
+      day={day}
+      onDayChange={setDay}
+      view="week"
+      today="2026-12-22"
+      onMove={(moved, times) =>
+        setEvents(events.map((event) => (event.id === moved.id ? { ...event, ...times } : event)))
+      }
+    />
+  );
+}
+```
+
+`onMove` gets the event and its new times. Your code puts them into the event, or leaves the event as it is to refuse the move. Escape ends a drag without a move. A finger does not drag an event, because it scrolls the days: for touch, and for people who cannot drag, let the form that `onOpen` opens change the times. The length of an event is changed in that form too.
+
 <!-- props: Schedule ScheduleEvent -->

@@ -31,9 +31,11 @@ test.each([
   [['test', '--missing'], "'--missing <value>' argument missing"],
   [['bulid'], "Unknown command 'bulid'. Did you mean `soroe build`?"],
   [['serve'], 'The dev server is `soroe dev`'],
+  [['figma'], 'The Figma command is `soroe figma pull`'],
+  [['figma', 'push'], 'The Figma command is `soroe figma pull`'],
   [
     ['launch-rockets'],
-    'The commands are dev, build, preview, index, init, test, tools, mcp, skills.',
+    'The commands are dev, build, preview, index, init, figma, test, tools, mcp, skills.',
   ],
   [['--cwd', '.', 'tools', 'docs', 'list'], 'Write the command first: soroe tools'],
 ])('soroe %p names the mistake and points at the help', async (args, text) => {
