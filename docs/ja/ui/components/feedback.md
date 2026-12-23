@@ -27,7 +27,7 @@ export default function Notices() {
 
 ## 消えるお知らせ {#a-message-that-goes-away}
 
-トーストは、終わったことを伝えます。`UiProvider` の中で `Toasts` でアプリを囲むと、中のどこからでも `useToast` で出せます。
+トーストは終わったことを伝えます。`UiProvider` の中に `Toasts` を置いてアプリを囲むと、中のどこからでも `useToast` で出せます。
 
 ```tsx file=src/Archive.tsx live=160
 import { Button, Toasts, useToast } from '@soroe/ui/react';
@@ -57,7 +57,7 @@ export default function Archive() {
 }
 ```
 
-- 読み上げソフトが読み上げます。フォーカスは動きません
+- 読み上げソフトがお知らせを読み上げます。フォーカスは動きません
 - ポインターかフォーカスが乗っている間は、時間が止まります
 - `action` があるときと `tone="danger"` のときは、閉じるまで消えません。6 秒でボタンにたどり着ける人ばかりではないからです
 - あとで要ることは、ページにも書いてください

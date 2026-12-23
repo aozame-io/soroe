@@ -109,7 +109,7 @@ export default function DeleteFile() {
 
 元に戻せることなら、聞かないでください。実行してから、[`Toast`](./feedback.md#a-message-that-goes-away) で「元に戻す」を出します。
 
-`action` を渡すと、代わりにフォームを送ります。JavaScript を読み込む前でも動きます。React なら、`action` にサーバーアクションも渡せます。
+`action` を渡すと、`onConfirm` の代わりにフォームを送ります。JavaScript を読み込む前でも動きます。React なら、`action` にサーバーアクションも渡せます。
 
 ```tsx nocheck
 <ConfirmDialog
@@ -148,7 +148,7 @@ export default function OrderDetails() {
 }
 ```
 
-中のリンクで移動すると閉じるので、アプリのメニューを入れられます。[`AppLayout`](./layout.md#the-page-around-an-app) には、はじめから入っています。
+中のリンクで移動すると閉じるので、アプリのメニューを入れられます。[`AppLayout`](./layout.md#the-page-around-an-app) にははじめから入っています。
 
 <!-- props: Drawer -->
 

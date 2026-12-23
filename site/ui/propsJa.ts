@@ -301,22 +301,22 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'At the end of the bar: a theme switch, a menu of the account.':
     'バーの終わりに置くもの。テーマの切り替えや、アカウントのメニューなど。',
   'Goes to another page of the app without loading it: `navigate={router.push}`. It gets the `href` of the links in it. Those to other sites, to a new tab or with `rel="external"` stay with the browser.':
-    'アプリの別のページへ、読み込み直さずに移動します。例: `navigate={router.push}`。中のリンクの `href` を受け取ります。ほかのサイトや新しいタブへのリンクと、`rel="external"` の付いたリンクは、ブラウザーに任せます。',
+    'アプリの別のページへ、読み込み直さずに移動します。例: `navigate={router.push}`。中のリンクの `href` を受け取ります。ほかのサイトや新しいタブへのリンクと、`rel="external"` の付いたリンクはブラウザーに任せます。',
   'How long it stays, in seconds.': '出ている長さ（秒）。',
   'How wide the content gets: 400px for a sign-in, 720px for a form or a text, 1100px, or all there is.':
-    '中身の幅の上限。ログインなら 400px、フォームや文章なら 720px、ほかに 1100px と、あるだけ全部。',
+    '中身の幅の上限。ログインなら 400px、フォームや文章なら 720px、ほかに 1100px か、画面の幅いっぱい。',
   'In the middle of the window, for a page with one small thing on it.':
-    'ウィンドウの真ん中に置きます。小さいものが 1 つだけのページのため。',
+    '中身をウィンドウの真ん中に置きます。小さいものが 1 つだけのページに使います。',
   'Its name in a form that is sent, with the `id` of what is chosen.':
     'フォームで送るときの名前。選んだものの `id` が送られます。',
   'Keeps it on one line. For short values, which a narrow window would break, Japanese ones most of all.':
-    '1 行のままにします。狭い画面で折り返されると困る短い値のため。日本語では特に役立ちます。',
+    '折り返さずに 1 行で見せます。狭い画面で折り返されると困る短い値に使います。日本語では特に役立ちます。',
   'Left out, the browser keeps it: read it from the form, and start it with `defaultChecked`.':
-    '書かなければ、ブラウザーが状態を持ちます。値はフォームから読み、はじめの状態は `defaultChecked` で渡します。',
+    '書かなければブラウザーが状態を持ちます。値はフォームから読み、はじめの状態は `defaultChecked` で渡します。',
   'Sends a form instead: the address it is posted to, which works without client JavaScript, or in React a server action.':
     '代わりにフォームを送ります。送り先のアドレスを書くと、クライアントの JavaScript が無くても動きます。React ではサーバーアクションも渡せます。',
   "The address of a page: `(page) => '/orders?page=' + page`, or `/orders?page={page}`, which a server component can give too. Links work before any client JavaScript, and in a new tab.":
-    "ページごとのアドレス。`(page) => '/orders?page=' + page` か、サーバーコンポーネントからも渡せる `/orders?page={page}`。リンクは、クライアントの JavaScript より先に使えて、新しいタブでも開けます。",
+    "ページごとのアドレス。`(page) => '/orders?page=' + page` か、サーバーコンポーネントからも渡せる `/orders?page={page}`。リンクはクライアントの JavaScript より先に使えて、新しいタブでも開けます。",
   'The id of a `Dialog` or a `Drawer` to open, as in `Button`.':
     '開く `Dialog` か `Drawer` の id。`Button` と同じです。',
   'The id of a `Dialog` to open, as in `Button`.': '開く `Dialog` の id。`Button` と同じです。',
@@ -329,6 +329,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
-    '押したことの途中です。印が回り、もう一度押しても何も起きません。`disabled` と違って、フォーカスはなくなりません。',
+    '押したことの途中です。印が回り、もう一度押しても何も起きません。`disabled` と違い、フォーカスは残ります。',
   'What the form sends along, as hidden fields.': 'フォームで一緒に送るもの。隠しの欄で書きます。',
 };

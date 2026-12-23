@@ -119,7 +119,7 @@ export default function SignUp() {
 
 文字の欄の入力は、React なら `onChange` でも `onInput` でも受け取れます。Preact と hono/jsx では `onInput` を使ってください。
 
-`FormData` で読むには、部品に `name` を付けます。一覧から選ぶ部品は、選んだものの `id` を送ります。`MultiSelect` は選んだ数だけ送り、
+`FormData` で読むには、部品に `name` を付けます。一覧から選ぶ部品は選んだものの `id` を送ります。`MultiSelect` は選んだ数だけ送り、
 `DateRangePicker` は `['from', 'to']` のように 2 つの `names` を受け取ります。
 
 `checked` を渡さない `Choice` は、HTML と同じように自分で状態を持ちます。はじめの値は `defaultChecked` で渡します。

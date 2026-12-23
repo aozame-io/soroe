@@ -7,7 +7,7 @@
 <UiProvider navigate={router.push}>
 ```
 
-ほかのサイトや新しいタブへのリンクと、`rel="external"` の付いたリンクは、ブラウザーに任せます。Next.js での書き方は[インストール](../install.md#nextjs-and-server-components)にあります。
+ほかのサイトや新しいタブへのリンクと、`rel="external"` の付いたリンクはブラウザーに任せます。Next.js での書き方は[インストール](../install.md#nextjs-and-server-components)にあります。
 
 ## リンク {#links}
 

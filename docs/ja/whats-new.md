@@ -43,7 +43,7 @@ npm view @soroe/soroe dist-tags
 - [Soroe UI の見た目を自分のものにする](./ui/theming.md#your-own-colors)。色・角の丸み・大きさ・書体を `UiProvider` の `tokens` で渡し、
   [部品 1 つだけ](./ui/theming.md#change-one-component)なら `size` と `accent` で変えます
 - Soroe UI に、[アプリの枠](./ui/components/layout.md#the-page-around-an-app)、[どこからでも出せるトースト](./ui/components/feedback.md#a-message-that-goes-away)、
-  [ルーターで移動するリンク](./ui/components/navigation.md)、待っている間のボタン（`busy`）が増えました。フォームの部品には、どれにも `name` を付けられます
+  [ルーターで移動するリンク](./ui/components/navigation.md)、待っている間のボタン（`busy`）が増えました。フォームの部品にはどれも `name` を付けられます
 - [インタラクションを自動で動かさない設定](./writing-tests/interaction-testing.md#choose-when-interactions-run)。
   インタラクションパネルのスイッチで切り替えます
 

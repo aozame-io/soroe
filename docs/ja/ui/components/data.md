@@ -97,7 +97,7 @@ export default function Orders() {
 `onSelect` を渡すなら、必ず `selectLabel` で行ごとのチェックボックスに名前を付けてください。ほかのページで選んだ行は、`selected` に
 残ります。
 
-日付や金額のように、短くて 1 行のままにしたい列には `nowrap` を付けます。入りきらないときは、表が横にスクロールします。
+日付や金額のように、短くて 1 行のままにしたい列には `nowrap` を付けます。入りきらないときは表が横にスクロールします。
 
 <!-- props: DataTable Column Sort Table -->
 
