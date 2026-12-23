@@ -16,7 +16,7 @@ const SCRIPT = /\.(?:[cm]?[jt]sx?)$/u;
 /** Style sheets, whose own imports are read with a regex too (only `importGraph` with `assets` gets here). */
 const STYLES = /\.(?:css|scss|sass|less|styl|pcss)$/u;
 const STYLE_IMPORT =
-  /@(?:import|use|forward)\s+(?:\([^)]*\)\s*)?(?:url\(\s*)?['"]?(?<at>[^'"\s;)]+)|\bcomposes:[^;}]*?\sfrom\s+['"](?<from>[^'"]+)['"]/gu;
+  /@(?:import|use|forward)\s+(?:\([^)]*\)\s*)?(?:url\(\s*)?['"]?(?<at>[^'"\s;)]+)|\bcomposes:[^;}]*?\sfrom\s+['"](?<from>[^'"]+)['"]|\burl\(\s*['"]?(?<url>[^'"()\s]+)/gu;
 /** Files whose imports are read with a regex: single-file components and MDX. */
 const MARKUP = /\.(?:vue|svelte|astro|mdx)$/u;
 const IMPORT_FROM =
@@ -50,7 +50,9 @@ async function importsOf(file: string): Promise<string[]> {
   if (STYLES.test(file)) {
     // `@import 'a.css'` means a file next to this one, or a package
     return [...source.matchAll(STYLE_IMPORT)].flatMap((m) => {
-      const spec = m.groups?.['at'] ?? m.groups?.['from'] ?? '';
+      const spec = m.groups?.['at'] ?? m.groups?.['from'] ?? m.groups?.['url'] ?? '';
+      // An image or font: `data:` and addresses are no files
+      if (/^(?:[a-z][\w+.-]*:|\/|#)/iu.test(spec)) return [];
       return spec.startsWith('.') ? [spec] : [`./${spec}`, spec];
     });
   }

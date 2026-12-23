@@ -46,6 +46,7 @@ soroe <command> [options]
 | `--debug`                    | すべて             | 出力を増やす（`--loglevel debug`）                                                                                                  |
 | `--browser <path>`           | `test`             | 使う Chrome か Chromium（既定は `BUN_CHROME_PATH` か自動検出）                                                                      |
 | `--maxWorkers <n>`           | `test`             | 同時にストーリーを実行するブラウザーのページ数（既定は CPU 数 − 1。CPU が 2 つなら 2）                                              |
+| `--changed [ref]`            | `test`             | 変更に関わるストーリーだけを試す（[詳しくは](../writing-tests/in-ci.md#only-what-changed)）                                         |
 | `--visual`                   | `test`             | スクリーンショットを基準画像とも比べる                                                                                              |
 | `-u, --update`               | `test`             | スクリーンショットを新しい基準画像として書く（`--visual` を含む）                                                                   |
 | `--snapshots <dir>`          | `test`             | 基準画像のフォルダ。指定したとおりに使う                                                                                            |
@@ -129,4 +130,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 9836ba43cc0d -->
+<!-- translated from: 1f2395c43bb2 -->

@@ -35,6 +35,44 @@ jobs:
 GitHub's Ubuntu runners include Chrome. On other images, install Chrome or Chromium and set
 `BUN_CHROME_PATH`.
 
+## Only what changed
+
+In a large catalog, most changes concern a few stories. `--changed` runs only those, with `--visual` too:
+
+```sh
+bunx soroe test --changed               # stories that your uncommitted changes concern
+bunx soroe test --changed origin/main   # also what the branch committed since it forked from main
+```
+
+A story is concerned when it imports a changed file, directly or through components, style sheets and
+images. Every story runs when the change can reach all of them: the config, the preview and what it
+imports, a local addon, `package.json` or a lockfile, `tsconfig.json`, a static folder, and any file in the
+project that is neither code nor imported by a story (a font, a JSON file). The output names the file.
+
+Two things are not seen: a file loaded by a path put together at run time, and a global style of one
+component that also hits another. So test pull requests with `--changed`, and every story on the main
+branch:
+
+```yaml
+name: UI tests
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the history, to compare with the base branch
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - if: github.event_name == 'pull_request'
+        run: bunx soroe test --changed "origin/$GITHUB_BASE_REF"
+      - if: github.event_name == 'push'
+        run: bunx soroe test
+```
+
 ## Check the build
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._

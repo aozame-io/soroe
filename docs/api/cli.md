@@ -46,6 +46,7 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `--debug`                    | all                | More output (`--loglevel debug`)                                                                                                       |
 | `--browser <path>`           | `test`             | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                                                                    |
 | `--maxWorkers <n>`           | `test`             | Browser pages that run stories at the same time (default: number of CPUs minus one, but 2 with two CPUs)                               |
+| `--changed [ref]`            | `test`             | Only the stories that your changes concern ([Only what changed](../writing-tests/in-ci.md#only-what-changed))                          |
 | `--visual`                   | `test`             | Also compare screenshots with the baselines                                                                                            |
 | `-u, --update`               | `test`             | Write screenshots as the new baselines (implies `--visual`)                                                                            |
 | `--snapshots <dir>`          | `test`             | Baseline folder, used as is                                                                                                            |
