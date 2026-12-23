@@ -187,13 +187,13 @@ function Talk() {
   const play = () =>
     mini.show({
       name: 'talk',
-      title: '港口讲座',
+      title: 'Harbor talk',
       ratio: '16 / 9',
-      content: <p style={{ margin: 'auto' }}>播放中</p>,
+      content: <p style={{ margin: 'auto' }}>Playing</p>,
     });
   return (
     <MiniWindowSlot name="talk">
-      <Button onClick={play}>播放</Button>
+      <Button onClick={play}>Play</Button>
     </MiniWindowSlot>
   );
 }

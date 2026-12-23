@@ -134,19 +134,35 @@ describe('a carousel that goes on by itself', () => {
     named('Start the slides').click();
     await waitFor(() => count() === '2 of 3');
   });
-  test('waits while the pointer or the focus is in it', async () => {
+  test('waits while the pointer or the focus is in it, also when the other one leaves', async () => {
     draw(ui.Carousel, { label: 'Places', slides: SLIDES, autoplay: 0.05 });
     await waitFor(() => all('[aria-label="Stop the slides"]').length === 1);
     laidOut('.soroe-track');
-    one('section').dispatchEvent(new Event('pointerenter'));
-    await flush(150);
-    expect(count()).toBe('1 of 3');
-    one('section').dispatchEvent(new Event('pointerleave'));
-    one('.soroe-track').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    await flush(150);
-    expect(count()).toBe('1 of 3');
-    one('.soroe-track').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-    await waitFor(() => count() === '2 of 3');
+    const pointer = (type: 'pointerenter' | 'pointerleave'): boolean =>
+      one('section').dispatchEvent(new Event(type));
+    const focus = (type: 'focusin' | 'focusout'): boolean =>
+      one('.soroe-track').dispatchEvent(new FocusEvent(type, { bubbles: true }));
+    const stays = async (): Promise<void> => {
+      const now = count();
+      await flush(250);
+      expect(count()).toBe(now);
+    };
+    const goesOn = async (): Promise<void> => {
+      const now = count();
+      await waitFor(() => count() !== now);
+    };
+    // It is really on its way before anything holds it
+    await goesOn();
+    pointer('pointerenter');
+    await stays();
+    focus('focusin');
+    pointer('pointerleave');
+    await stays();
+    pointer('pointerenter');
+    focus('focusout');
+    await stays();
+    pointer('pointerleave');
+    await goesOn();
   });
   test('does not start for people who asked for less motion, until they press', async () => {
     motion.less = true;

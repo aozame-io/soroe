@@ -34,7 +34,8 @@ export type CarouselProps = {
 function useAutoplay(seconds: number | undefined, next: () => void) {
   // Stopped until it is known that motion is fine: a server cannot ask
   const [isMoving, setIsMoving] = useState(false);
-  const heldRef = useRef(false);
+  // Two things hold it, each on its own: one may leave while the other is still in it
+  const heldRef = useRef({ pointer: false, focus: false });
   const nextRef = useRef(next);
   useEffect(() => {
     nextRef.current = next;
@@ -46,7 +47,7 @@ function useAutoplay(seconds: number | undefined, next: () => void) {
   useEffect(() => {
     if (seconds === undefined || !isMoving) return undefined;
     const timer = setInterval(() => {
-      if (!heldRef.current) nextRef.current();
+      if (!heldRef.current.pointer && !heldRef.current.focus) nextRef.current();
     }, seconds * 1000);
     return () => clearInterval(timer);
   }, [seconds, isMoving]);
@@ -55,17 +56,14 @@ function useAutoplay(seconds: number | undefined, next: () => void) {
   useEffect(() => {
     const root = rootRef.current;
     if (root === null || seconds === undefined) return undefined;
-    const hold = (): void => {
-      heldRef.current = true;
-    };
-    const release = (): void => {
-      heldRef.current = false;
+    const set = (by: 'pointer' | 'focus', isHeld: boolean) => (): void => {
+      heldRef.current[by] = isHeld;
     };
     const events = [
-      ['pointerenter', hold],
-      ['focusin', hold],
-      ['pointerleave', release],
-      ['focusout', release],
+      ['pointerenter', set('pointer', true)],
+      ['pointerleave', set('pointer', false)],
+      ['focusin', set('focus', true)],
+      ['focusout', set('focus', false)],
     ] as const;
     for (const [type, listener] of events) root.addEventListener(type, listener);
     return () => {
