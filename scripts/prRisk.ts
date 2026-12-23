@@ -9,6 +9,10 @@
  *   - 影響: 変えたファイルの場所で決まる（下の IMPACT。人は選ばない）
  *   - 起きやすさ・確かめの穴: 書く人が、決まった段から選ぶ（LIKELIHOOD・CHECKED）
  * 同じ変更に同じ段を選べば、だれが出しても同じ点になる。PR 全体の点は、項目の中で一番高い点。
+ * 人が選んだ段を、2 つの決まりが下から支える（どちらも、点を上げる向きにしか働かない）:
+ *   - 大きい変更は、起きやすさを低く書けない（SIZE_FLOORS。試験と lock ファイルの行は数えない）
+ *   - 影響が 1.0 の所は、どれだけ確かめても「低」にならない（CRITICAL_FLOOR）
+ * 決まりの出どころは .claude/skills/pr-review-notes/SOURCES.md。
  * どの項目にも入っていない変更ファイルは、「読んだだけ」の項目として最後に足す（書き忘れた変更を低く見せない）。
  */
 import { isRecord } from '../src/guards';
@@ -52,6 +56,29 @@ export const CHECKED = {
   none: [1, '確かめていない'],
 } as const;
 
+/**
+ * 変えた行数（足した行 + 消した行）がこの数以上なら、起きやすさをこの段より低くしない。
+ * 400: レビューで欠陥が一番よく見つかるのは 200〜400 行まで、という実測（SmartBear の Cisco の調査）の上の端。
+ * 200: 同じ実測の下の端。開発の指標のダッシュボードが「小さい PR」と呼ぶ上限でもある。
+ */
+export const SIZE_FLOORS: readonly (readonly [lines: number, level: keyof typeof LIKELIHOOD])[] = [
+  [400, 'wide'],
+  [200, 'local'],
+];
+
+/** 影響が 1.0 の項目の点は、これより下がらない（「中」の下の端）。大事な所は、小さく見えても人が見る */
+export const CRITICAL_FLOOR = 0.25;
+
+/** 段ごとに、レビューでどこまで見るか */
+export const DEPTH: readonly (readonly [band: string, what: string])[] = [
+  ['🔴 高', '差分を全部読み、手でも動かす'],
+  ['🟡 中', '「見てほしいこと」の所の差分を読む'],
+  ['🟢 低', 'この表と CI の結果で足りる'],
+];
+
+/** ファイルごとの、変えた行数。試験と lock ファイルは 0 行として数える（大きさを膨らませるだけで、読む量にならない） */
+export type Lines = ReadonlyMap<string, number>;
+
 export type Item = {
   title: string;
   files: string[];
@@ -61,7 +88,18 @@ export type Item = {
   look?: string;
 };
 
-export type Scored = Item & { impact: number; who: string; score: number; band: string };
+export type Scored = Item & {
+  impact: number;
+  who: string;
+  score: number;
+  band: string;
+  /** 項目のファイルの、変えた行数の合計 */
+  lines: number;
+  /** 点に使った起きやすさ（大きさで上がることがある） */
+  used: keyof typeof LIKELIHOOD;
+  /** 決まりが点を上げたときの、その訳 */
+  raised: string[];
+};
 
 export function impactOf(file: string): readonly [score: number, who: string] {
   const hit = IMPACT.find(([pattern]) => pattern.test(file));
@@ -73,16 +111,35 @@ export function band(score: number): string {
   return score >= 0.5 ? '🔴 高' : score >= 0.25 ? '🟡 中' : '🟢 低';
 }
 
-export function scoreItem(item: Item): Scored {
+/** 行数を数えないファイル */
+export const uncounted = (file: string): boolean =>
+  impactOf(file)[0] <= 0.1 || /(?:^|\/)bun\.lock$/u.test(file);
+
+export function scoreItem(item: Item, sizes: Lines = new Map()): Scored {
   let impact = 0;
   let who = 'ファイルなし';
   for (const file of item.files) {
     const [score, where] = impactOf(file);
     if (score > impact) [impact, who] = [score, where];
   }
-  const raw = (impact * (LIKELIHOOD[item.likelihood][0] + CHECKED[item.checked][0])) / 2;
-  const score = Math.round(raw * 100) / 100;
-  return { ...item, impact, who, score, band: band(score) };
+  const lines = item.files.reduce(
+    (sum, file) => sum + (uncounted(file) ? 0 : (sizes.get(file) ?? 0)),
+    0,
+  );
+  const raised: string[] = [];
+  let used = item.likelihood;
+  const floor = SIZE_FLOORS.find(([least]) => lines >= least);
+  if (floor !== undefined && LIKELIHOOD[floor[1]][0] > LIKELIHOOD[used][0]) {
+    [, used] = floor;
+    raised.push(`${String(floor[0])} 行以上なので、起きやすさを上げた`);
+  }
+  const raw = (impact * (LIKELIHOOD[used][0] + CHECKED[item.checked][0])) / 2;
+  let score = Math.round(raw * 100) / 100;
+  if (impact >= 1 && score < CRITICAL_FLOOR) {
+    score = CRITICAL_FLOOR;
+    raised.push('影響が 1.0 の所なので、「中」より下げない');
+  }
+  return { ...item, impact, who, score, band: band(score), lines, used, raised };
 }
 
 /** 項目に入っていない変更ファイルを 1 つの項目にまとめる（無ければ足さない） */
@@ -128,22 +185,34 @@ export function parseItems(json: unknown): Item[] {
 const cell = (s: string): string => s.replaceAll('|', String.raw`\|`).replaceAll('\n', ' ');
 
 /** PR に貼る Markdown。点の高い順 */
-export function riskMarkdown(items: readonly Item[]): string {
-  const scored = items.map(scoreItem).toSorted((a, b) => b.score - a.score);
+export function riskMarkdown(items: readonly Item[], sizes: Lines = new Map()): string {
+  const scored = items.map((item) => scoreItem(item, sizes)).toSorted((a, b) => b.score - a.score);
   const top = scored[0];
   if (top === undefined) return '### 🎯 見る重さ\n\n項目がありません。\n';
-  const rows = scored.map(
-    (r) =>
-      `| ${r.band} **${r.score.toFixed(2)}** | ${cell(r.title)} | ${r.impact.toFixed(1)} ${r.who} | ${LIKELIHOOD[r.likelihood][0].toFixed(1)} ${LIKELIHOOD[r.likelihood][1]} | ${CHECKED[r.checked][0].toFixed(1)} ${CHECKED[r.checked][1]} | ${cell(r.look ?? '')} |`,
-  );
+  const rows = scored.map((r) => {
+    const why = r.raised.length === 0 ? '' : `<br>⬆️ ${r.raised.join('。')}`;
+    return `| ${r.band} **${r.score.toFixed(2)}** | ${cell(r.title)}${why} | ${r.impact.toFixed(1)} ${r.who} | ${LIKELIHOOD[r.used][0].toFixed(1)} ${LIKELIHOOD[r.used][1]} | ${CHECKED[r.checked][0].toFixed(1)} ${CHECKED[r.checked][1]} | ${String(r.lines)} | ${cell(r.look ?? '')} |`;
+  });
+  const total = scored.reduce((sum, r) => sum + r.lines, 0);
+  const [[split] = [0]] = SIZE_FLOORS;
+  const tooBig =
+    total >= split && scored.length > 1
+      ? [
+          `読む行が ${String(total)} 行あります（試験と lock ファイルを除く）。${String(split)} 行を超えると見落としが増えるので、項目ごとに PR を分けられないかを見てください。`,
+          '',
+        ]
+      : [];
   return [
     `### 🎯 見る重さ: ${top.band} ${top.score.toFixed(2)}`,
     '',
     '0〜1 で、1 に近いほど念入りに見る所です。PR 全体の点は、一番高い項目の点です。',
     '',
-    '| 点 | 変更 | 影響 | 起きやすさ | 確かめの穴 | 見てほしいこと |',
-    '| --- | --- | --- | --- | --- | --- |',
+    '| 点 | 変更 | 影響 | 起きやすさ | 確かめの穴 | 行 | 見てほしいこと |',
+    '| --- | --- | --- | --- | --- | ---: | --- |',
     ...rows,
+    '',
+    ...tooBig,
+    `見る深さ: ${DEPTH.map(([name, what]) => `${name} = ${what}`).join(' ／ ')}`,
     '',
     '点 = 影響 ×（起きやすさ + 確かめの穴）÷ 2。影響はファイルの場所で決まります（付け方は .claude/skills/pr-review-notes）。',
     '',
@@ -151,19 +220,32 @@ export function riskMarkdown(items: readonly Item[]): string {
 }
 
 /** レビューのページに入れる形: 点の高い順。段は、点と目安の組にする */
-export function riskJson(items: readonly Item[]): string {
+export function riskJson(items: readonly Item[], sizes: Lines = new Map()): string {
   const rows = items
-    .map(scoreItem)
+    .map((item) => scoreItem(item, sizes))
     .toSorted((a, b) => b.score - a.score)
     .map((r) => ({
       title: r.title,
       score: r.score,
       impact: [r.impact, r.who],
-      likelihood: LIKELIHOOD[r.likelihood],
+      likelihood: LIKELIHOOD[r.used],
       checked: CHECKED[r.checked],
+      lines: r.lines,
+      raised: r.raised,
       look: r.look ?? '',
     }));
   return JSON.stringify(rows, null, 2);
+}
+
+/** `git diff --numstat` の出力を、ファイルごとの行数にする（バイナリーは 0 行） */
+export function parseNumstat(out: string): Map<string, number> {
+  const sizes = new Map<string, number>();
+  for (const line of out.split('\n')) {
+    const [added, deleted, ...name] = line.split('\t');
+    if (added === undefined || deleted === undefined || name.length === 0) continue;
+    sizes.set(name.join('\t'), (Number(added) || 0) + (Number(deleted) || 0));
+  }
+  return sizes;
 }
 
 export async function main(args: readonly string[], cwd = process.cwd()): Promise<number> {
@@ -182,14 +264,17 @@ export async function main(args: readonly string[], cwd = process.cwd()): Promis
     return 2;
   }
   // base と分かれた所からの変更（PR に出る差分と同じ）
-  const diff = await Bun.$`git diff --name-only ${`${base}...HEAD`}`.cwd(cwd).nothrow().quiet();
+  const diff = await Bun.$`git diff --numstat --no-renames ${`${base}...HEAD`}`
+    .cwd(cwd)
+    .nothrow()
+    .quiet();
   if (diff.exitCode !== 0) {
     console.error(`${base} との差を取れない: ${diff.stderr.toString().trim()}`);
     return 2;
   }
-  const changed = diff.stdout.toString().split('\n').filter(Boolean);
-  const all = withLeftovers(items, changed);
-  console.log(args.includes('--json') ? riskJson(all) : riskMarkdown(all));
+  const sizes = parseNumstat(diff.stdout.toString());
+  const all = withLeftovers(items, [...sizes.keys()]);
+  console.log(args.includes('--json') ? riskJson(all, sizes) : riskMarkdown(all, sizes));
   return 0;
 }
 

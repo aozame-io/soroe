@@ -161,4 +161,8 @@ test('a board and a schedule have their words in each language', () => {
     '牛奶，进行中，第 2 项，共 3 项',
   ]);
   expect([zhHans.addOn('12月22日'), zhHans.moreEvents(4)]).toEqual(['在12月22日添加', '另外 4 项']);
+  expect([ja.movedEvent('朝会', '12月22日'), zhHans.movedEvent('站会', '12月22日')]).toEqual([
+    '朝会、12月22日',
+    '站会，12月22日',
+  ]);
 });

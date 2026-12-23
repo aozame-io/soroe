@@ -20,6 +20,7 @@ type MonthViewProps<E extends ScheduleEvent> = ViewProps<E> & {
 /** The six weeks around a month, with the first events of each day. */
 export function MonthView<E extends ScheduleEvent>(props: MonthViewProps<E>) {
   const { locale, events, day: shown, weekStart, today, most, onOpen, onCreate, goTo } = props;
+  const { moving } = props;
   const calendar = calendarOf(locale);
   const weekend = weekendOf(locale);
   const format = formatsOf(locale);
@@ -70,7 +71,7 @@ export function MonthView<E extends ScheduleEvent>(props: MonthViewProps<E>) {
                   <ul className={s['list']}>
                     {all.slice(0, rest > 0 ? most - 1 : most).map((event) => (
                       <li key={event.id}>
-                        <Chip event={event} onOpen={onOpen}>
+                        <Chip event={event} onOpen={onOpen} moving={moving} upDown>
                           {isLong(event) || dayPart(event.start) !== day ? null : (
                             <span className={s['time']}>{format.time(event.start)} </span>
                           )}

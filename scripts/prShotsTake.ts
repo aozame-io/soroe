@@ -4,14 +4,16 @@
  *   PR_BODY=<PR の本文> PR_TITLE=<題> PR_URL=<URL> bun scripts/prShotsTake.ts <base のフォルダー> <PR のフォルダー> <写真の置き場>
  *
  * カタログごとに、両方のフォルダーで静的にビルドして `soroe preview` で配り、同じ場所を同じ大きさで撮る。
+ * 一覧に操作（steps）があれば、開いたあとにその順で動かしてから撮る。video を頼まれた画面は、その間を動画にも撮る。
  * base に無いカタログやビルドできないものは、変更後だけになる。結果は <置き場>/shots.json（scripts/prShots.ts が読む）。
  */
 import { mkdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
-import { chromium, type Browser } from '@playwright/test';
+import { chromium, type Browser, type Page } from '@playwright/test';
 
-import { parseRecipe, type Shot, type ShotResult, type Taken } from './prShots';
+import type { ShotResult, Taken } from './prShots';
+import { parseRecipe, type Shot, type Step } from './prShotsRecipe';
 
 type Side = 'before' | 'after';
 type Served = { url: string; stop: () => void };
@@ -19,6 +21,7 @@ type Served = { url: string; stop: () => void };
 /** ビルドと配信が始まるまでに待つ長さ */
 const BUILD_MS = 180_000;
 const READY_MS = 30_000;
+const STEP_MS = 10_000;
 
 async function serve(root: string, catalog: string, out: string, port: number): Promise<Served> {
   const cli = ['bun', 'src/cli.ts'];
@@ -50,20 +53,53 @@ async function serve(root: string, catalog: string, out: string, port: number): 
   throw new Error('配信が始まらなかった');
 }
 
-async function take(browser: Browser, base: string, shot: Shot, file: string): Promise<void> {
-  const page = await browser.newPage({
-    viewport: { width: shot.width, height: shot.height },
+async function act(page: Page, step: Step): Promise<void> {
+  if ('press' in step) await page.keyboard.press(step.press);
+  else if ('wait' in step) await page.waitForTimeout(step.wait);
+  else {
+    const root = step.frame ? page.locator('iframe').first().contentFrame() : page;
+    const target = root.locator('click' in step ? step.click : step.hover).first();
+    await ('click' in step
+      ? target.click({ timeout: STEP_MS })
+      : target.hover({ timeout: STEP_MS }));
+  }
+}
+
+/** 写真（と、頼まれていれば動画）を撮る。動画のファイルの名前を返す */
+async function take(
+  browser: Browser,
+  base: string,
+  shot: Shot,
+  file: string,
+): Promise<string | undefined> {
+  const viewport = { width: shot.width, height: shot.height };
+  const context = await browser.newContext({
+    viewport,
     colorScheme: shot.dark ? 'dark' : 'light',
     reducedMotion: 'reduce',
+    ...(shot.video ? { recordVideo: { dir: dirname(file), size: viewport } } : {}),
   });
+  const page = await context.newPage();
   try {
     await page.goto(base + shot.path, { waitUntil: 'networkidle' });
     // 中のフレーム（preview）が描き終わるのを少し待つ
     await page.waitForTimeout(500);
+    for (const step of shot.steps) {
+      // oxlint-disable-next-line no-await-in-loop -- 操作は書いた順に
+      await act(page, step);
+      // oxlint-disable-next-line no-await-in-loop -- 同上
+      await page.waitForTimeout(300);
+    }
     await page.screenshot({ path: file, fullPage: shot.fullPage });
   } finally {
-    await page.close();
+    await context.close();
   }
+  const video = page.video();
+  if (video === null) return undefined;
+  const name = file.replace(/\.png$/u, '.webm');
+  await video.saveAs(name);
+  await video.delete();
+  return basename(name);
 }
 
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -96,8 +132,9 @@ export async function main([baseArg, headArg, outArg]: readonly string[]): Promi
           for (const { r, i } of mine) {
             const file = `${side}-${String(i + 1)}.png`;
             // oxlint-disable-next-line no-await-in-loop -- 同じページを順に撮る
-            await take(browser, served.url, r, join(out, file));
+            const video = await take(browser, served.url, r, join(out, file));
             r[side] = file;
+            if (video !== undefined) r[side === 'before' ? 'videoBefore' : 'videoAfter'] = video;
           }
         } catch (error) {
           const word = side === 'before' ? '変更前' : '変更後';

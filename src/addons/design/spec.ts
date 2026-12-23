@@ -39,34 +39,4 @@ export function designsOf(parameters: Record<string, unknown>): DesignSpec[] {
   });
 }
 
-/** File key and node id of a Figma URL (`/file/<key>/…` or `/design/<key>/…`, `?node-id=1-2`). */
-export function figmaTarget(
-  url: string,
-): { fileKey: string; nodeId: string | undefined } | undefined {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return undefined;
-  }
-  if (!/(?:^|\.)figma\.com$/u.test(parsed.hostname)) return undefined;
-  const fileKey = /^\/(?:file|design|proto)\/(?<key>[\w-]+)/u.exec(parsed.pathname)?.groups?.[
-    'key'
-  ];
-  if (fileKey === undefined) return undefined;
-  const node = parsed.searchParams.get('node-id');
-  return { fileKey, nodeId: node === null || node === '' ? undefined : node.replaceAll('-', ':') };
-}
-
-/** Figma REST call that renders the node (or the file's first page) as an SVG image URL. */
-export function figmaImagesRequest(
-  target: { fileKey: string; nodeId: string | undefined },
-  accessToken: string,
-): { url: string; headers: Record<string, string> } | undefined {
-  if (target.nodeId === undefined) return undefined;
-  const q = new URLSearchParams({ ids: target.nodeId, format: 'svg' });
-  return {
-    url: `https://api.figma.com/v1/images/${target.fileKey}?${q.toString()}`,
-    headers: { 'X-Figma-Token': accessToken },
-  };
-}
+export { figmaImagesRequest, figmaTarget } from './shared';

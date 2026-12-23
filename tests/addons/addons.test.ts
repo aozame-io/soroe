@@ -184,6 +184,11 @@ describe('design parameters', () => {
       fileKey: 'K',
       nodeId: undefined,
     });
+    // a branch is a file of its own
+    expect(figmaTarget('https://www.figma.com/design/K/branch/Br/x?node-id=0-1')).toEqual({
+      fileKey: 'Br',
+      nodeId: '0:1',
+    });
     expect(figmaTarget('https://evil.example/design/K')).toBeUndefined();
     expect(figmaTarget('not a url')).toBeUndefined();
     expect(figmaTarget('https://www.figma.com/community/x')).toBeUndefined();
