@@ -83,15 +83,25 @@ async function onEach(
   return wrong;
 }
 
-/** The element with the focus, and whether a line of 2px or more shows it (on the switch, its track). */
+/**
+ * The element with the focus, and whether a line of 2px or more shows it (on the switch, its track;
+ * on a shape of a map, the line drawn along it).
+ */
 const FOCUSED = `(() => {
   const el = document.activeElement;
   if (el === null || el === document.body) return null;
-  const seen = [el, el.nextElementSibling].some((x) => {
+  const outlined = [el, el.nextElementSibling].some((x) => {
     if (x === null) return false;
     const { outlineStyle, outlineWidth } = getComputedStyle(x);
     return outlineStyle !== 'none' && parseFloat(outlineWidth) >= 2;
   });
+  // A shape of a map: an outline would be a box around it, so a line is drawn along the shape itself
+  const ring = el.ownerSVGElement?.querySelector('[data-ring="' + (el.dataset.id ?? '') + '"]') ?? null;
+  const ringed = ring !== null && (() => {
+    const { stroke, strokeWidth, vectorEffect } = getComputedStyle(ring);
+    return stroke !== 'none' && vectorEffect === 'non-scaling-stroke' && parseFloat(strokeWidth) >= 2;
+  })();
+  const seen = outlined || ringed;
   const box = el.getBoundingClientRect();
   const name = el.getAttribute('aria-label') ?? (el.textContent.trim() || el.id);
   el.dataset.seen = String(Number(el.dataset.seen ?? 0) + 1);

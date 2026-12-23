@@ -146,4 +146,12 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Infinite Scroll': '无限滚动',
   'Load More Button': '“加载更多”按钮',
   'Sorted By You': '由你排序',
+  'Around The Pacific': '以太平洋为中心',
+  Categories: '按类别着色',
+  Mercator: '墨卡托投影',
+  'One By One': '逐个指定颜色',
+  'One Country': '单个国家',
+  'Part Of The World': '世界的一部分',
+  'Small Countries': '小国',
+  'Some Countries': '若干国家',
 };

@@ -146,4 +146,12 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Infinite Scroll': '無限スクロール',
   'Load More Button': '「もっと見る」ボタン',
   'Sorted By You': '自分で並べ替える',
+  'Around The Pacific': '太平洋を真ん中に',
+  Categories: '種類で塗る',
+  Mercator: 'メルカトル図法',
+  'One By One': '国ごとに色を決める',
+  'One Country': '1 つの国',
+  'Part Of The World': '世界の一部',
+  'Small Countries': '小さい国',
+  'Some Countries': 'いくつかの国',
 };

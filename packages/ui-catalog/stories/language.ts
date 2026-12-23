@@ -2,6 +2,8 @@
 import { jaCharts } from './wordsChartsJa';
 import { zhCharts } from './wordsChartsZh';
 import { ja } from './wordsJa';
+import { jaMaps } from './wordsMapsJa';
+import { zhMaps } from './wordsMapsZh';
 import { jaMarkdown } from './wordsMarkdownJa';
 import { zhMarkdown } from './wordsMarkdownZh';
 import { jaShow } from './wordsShowJa';
@@ -9,8 +11,8 @@ import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown },
-  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown },
+  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMaps, ...jaMarkdown },
+  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMaps, ...zhMarkdown },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */
