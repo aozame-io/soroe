@@ -51,14 +51,15 @@ const RENDERERS = ownDir('#internal/renderers/vanilla');
 const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>/gu;
 
 /**
- * The relative imports of a file in `dir`, as whole paths. With forward slashes: a `\` of a Windows
- * path would be an escape in the string of the code.
+ * The relative imports of a file in `dir`, as whole paths. Written as a string of the code
+ * (`JSON.stringify`), so a quote in the folder's name does not end it, and with forward slashes:
+ * a `\\` of a Windows path would be an escape.
  */
 export function pointedBack(source: string, dir: string, toPath = resolve): string {
   return source.replaceAll(
     RELATIVE_IMPORT,
-    (_m, head: string, q: string, spec: string) =>
-      `${head}${q}${toPath(dir, spec).replaceAll('\\', '/')}${q}`,
+    (_m, head: string, _q: string, spec: string) =>
+      `${head}${JSON.stringify(toPath(dir, spec).replaceAll('\\', '/'))}`,
   );
 }
 

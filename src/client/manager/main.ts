@@ -42,6 +42,7 @@ import { firstEntryId, firstStoryId } from './sidebar/firstEntry';
 import { IndexErrors } from './sidebar/indexErrors';
 import { closeNarrowSidebar, listenToNarrow } from './sidebar/narrowSidebar';
 import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries } from './sidebar/refs';
+import { revealSelected } from './sidebar/reveal';
 import { RowMenuButton } from './sidebar/rowMenuButton';
 import { sidebarData } from './sidebar/sidebarData';
 import { drawSidebar } from './sidebar/sidebarDraw';
@@ -57,8 +58,6 @@ import { keepToolsInRow } from './toolbar/toolbarOverflow';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 import { layoutParams } from './urlParams';
-
-import row from './sidebar/tree.module.css';
 
 /** The story whose ancestors were last expanded in the sidebar. */
 let revealed: string | undefined;
@@ -149,9 +148,7 @@ function select(id: string, push: boolean): void {
   noteOpened(id);
   app.renderSidebar();
   app.renderPanel();
-  requestAnimationFrame(() =>
-    sidebarBody.querySelector(`.${row['is-selected']}`)?.scrollIntoView({ block: 'nearest' }),
-  );
+  revealSelected(sidebarBody, !push);
 }
 
 let renderTagFilter = (): void => undefined;
