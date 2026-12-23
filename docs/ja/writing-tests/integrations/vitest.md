@@ -2,7 +2,7 @@
 
 すべてのストーリーを、単体テストと一緒にテストケースとして実行します。ストーリーごとに、描画し、play 関数と `.test()` を実行し、
 `parameters.a11y.test: 'error'` ならアクセシビリティ検査もします。レンダラー、プレビューファイル、`stories` の glob は
-`soroe.config.ts` から取るので、カタログと同じように描画されます。`!test` タグの付いたストーリーは対象外です。
+`soroe.config.ts` のものを使うので、カタログと同じように描画されます。`!test` タグの付いたストーリーは対象外です。
 
 ## Vitest {#vitest}
 
@@ -19,14 +19,14 @@ export default defineConfig({
 ```
 
 Vitest は Bun で実行してください（`bunx --bun vitest`）。Soroe は TypeScript のまま配布しているため、設定を読み込むのに Bun が
-必要です。プラグインは `test.include` にストーリーを設定し、ファイルを変えずに、各ストーリーファイルの最後でテストを登録します。
+必要です。プラグインは `test.include` にストーリーを設定し、各ストーリーファイルの最後でテストを登録します。元のファイルは変更しません。
 結果は `src/Button.stories.tsx > Components/Button > Primary` のように出ます。
 
 ### テーマ・ロケール・ビューポートごとに実行する {#once-per-theme-locale-or-viewport}
 
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
-`initialGlobals` は、その実行のすべてのストーリーの [globals](../../essentials/toolbars-and-globals.md) を設定し、プレビュー
+`initialGlobals` は、その実行のすべてのストーリーの [globals](../../essentials/toolbars-and-globals.md) を設定します。この値はプレビュー
 ファイルのものより優先されます。すべてのストーリーをそれぞれの値でテストするには、値ごとに Vitest のプロジェクトを定義します。
 
 ```ts nocheck
@@ -50,13 +50,13 @@ export default defineConfig({
 ```
 
 `bunx --bun vitest --project dark` で、そのうちの 1 つを実行します。ストーリー自身の `globals` が最も優先されます。値は JSON として
-テストファイルに入るので、単純な値にしてください。
+テストファイルに書き込まれるので、単純な値にしてください。
 
 ### ブラウザーモード {#browser-mode}
 
-Vitest のブラウザーモード（Vitest 4 以降）では、ストーリーごとに、globals の `viewport` に合わせてページの大きさを変えます（例:
-`initialGlobals: { viewport: { value: 'mobile1' } }`）。無ければ 1200 × 900 です。happy-dom にはレイアウトが無いので、そこでは
-ビューポートを変えても何も変わりません。
+Vitest のブラウザーモード（Vitest 4 以降）では、ストーリーごとに globals の `viewport` に合わせてページの大きさを変えます
+（`initialGlobals: { viewport: { value: 'mobile1' } }` など）。`viewport` が無ければ 1200 × 900 です。happy-dom はレイアウトを計算しないので、
+ビューポートを変えても描画結果は変わりません。
 
 ## bun test {#bun-test}
 
@@ -82,7 +82,7 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 
 1 つのファイルだけをテストするには、`testStories(await import('./src/components/Button.stories'))` を使います。
 
-カタログと同じく、アドオンのプレビュー側はどちらでも適用されます。モジュールのモックが効くのは bun test です。MSW は
+カタログと同じく、アドオンのプレビュー側はどちらでも適用されます。モジュールのモックは bun test で適用されます。MSW は
 [ネットワークリクエストのモック](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md#in-bun-test)を見て
 ください。
 

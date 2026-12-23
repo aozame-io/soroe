@@ -68,13 +68,13 @@ export const Secondary: Story = {
 
 ## args の表 {#args-table}
 
-表には、各 arg の説明・型・既定値が、`table.category` でまとまって並びます。値は、コンポーネントの props
+表には各 arg の説明・型・既定値が、`table.category` ごとに分かれて並びます。これらの情報は、コンポーネントの props
 （[docgen](#docgen)）、`argTypes`、args 自体から取ります。推定された情報で足りなければ、`argTypes.<name>.description` と
 `table: { type: { summary }, defaultValue: { summary } }` で補ってください。行を隠すには `table: { disable: true }` を使います。
 
 コントロールは[コントロールパネル](../essentials/controls.md)と同じものです。値を変えると、ストーリーと「コードを表示」のコードが
 変わり、ページの中でそのストーリーを表示しているほかの場所も変わります。行のボタンはその arg だけを、表の見出しのボタンはすべての
-arg を元に戻します。変更はこのページの中だけのもので、URL には入りません。専用の iframe に表示するストーリー
+arg を元に戻します。変更はこのページの中だけに反映され、URL には入りません。専用の iframe に表示するストーリー
 （`docs.story.inline: false`）には反映されません。
 
 _ドキュメントページのコントロールは 0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
@@ -85,19 +85,19 @@ _ドキュメントページのコントロールは 0.1.0-alpha.1 より後に�
 
 ## Docgen {#docgen}
 
-Storybook と同じく、meta の `component`（と `subcomponents`）の props が argTypes になります。型、必須かどうか、JSDoc の説明
-（TypeScript の読み方と同じく、最初の `@tag` より前の文）、既定値（分割代入から。無ければ `@default` タグ）です。これらが
+Storybook と同じく、meta の `component`（と `subcomponents`）の props が argTypes になります。読み取るのは、型、必須かどうか、JSDoc の説明
+（TypeScript と同じく、最初の `@tag` より前の文）、既定値（分割代入から。無ければ `@default` タグ）です。これらが
 args の表とコントロールパネルに入り、meta に説明が無ければ、コンポーネント自体の JSDoc がページの説明になります。ストーリー・
 meta・プレビューに書いた `argTypes` が優先されます。
 
-meta に `component` が無いときは、Storybook と同じ規則で選びます。ストーリーファイルがインポートしている JSX コンポーネントの
-うち、タイトルに名前が含まれるもの（`title: 'Button'` と `<Button>`、`title: 'Radio'` なら `<Radio.Group>` も）で、複数あれば
-一番外側のものです。パッケージがエクスポートするコンポーネント（`node_modules` のデザインシステム）にも docgen が効き、
+meta に `component` が無いときは、Storybook と同じ規則で選びます。候補は、ストーリーファイルがインポートしている JSX コンポーネントの
+うち、タイトルに名前が含まれるもの（`title: 'Button'` と `<Button>`、`title: 'Radio'` なら `<Radio.Group>` も）です。複数あれば、
+一番外側のものを選びます。docgen は、パッケージがエクスポートするコンポーネント（`node_modules` のデザインシステム）にも対応し、
 パッケージの型宣言（`.d.ts`）から読みます。普通の関数、`FC` / `forwardRef` / `memo` の型、ポリモーフィックな型やファクトリーの
 コンポーネントの型、`Radio.Group` のような静的プロパティに対応しています。Storybook と同じく、30 個を超える props を持つ
 パッケージの型からまとめて入ってくる props（DOM の属性、スタイルの props）は、その型がコンポーネント自身の props の型で
-ない限り省き、`ref` は載せません。開発サーバーは、パッケージのコンポーネントの型宣言を、ストーリーが最初に必要とした
-ときに（残りは空き時間に）読むので、起動は待たされません。
+ない限り省き、`ref` は載せません。開発サーバーは、パッケージのコンポーネントの型宣言をストーリーが最初に必要とした
+ときに読み、残りは空き時間に読むので、起動が遅くなることはありません。
 
 | レンダラー              | 読み取る場所                                                                                                                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -108,15 +108,15 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 | HTML                    | Storybook と同じく、無し                                                                                                                                                                                  |
 
 `renderer: 'lit'` では、タグ名（meta の `component` と `subcomponents`）で要素を探します。`package.json` の `customElements` に
-[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) があればまずそこを、次にストーリー
-ファイルがインポートするソースを、最後にプレビューファイルがインポートするソースを調べます。行は Storybook と同じく、属性、
-プロパティ、イベント、メソッド、スロット、CSS カスタムプロパティ、part、state に分かれます。それぞれの arg 名は要素のその
+[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) があればまずそのファイルを、次にストーリー
+ファイルがインポートするソースを、最後にプレビューファイルがインポートするソースを調べます。表の行は Storybook と同じく、属性、
+プロパティ、イベント、メソッド、スロット、CSS カスタムプロパティ、part、state に分かれます。それぞれの arg は、要素の対応する
 部分を設定します（[Lit](../get-started/frameworks/lit.md#args)）。
 
 **未対応**: Storybook のフレームワークのオプション `customElementsManifest`（`package.json` に書いた場所以外のマニフェスト）。
 
-型は、TypeScript の型検査を動かさずに、ソースの文字列から読みます。そのため、ジェネリクスと条件型は展開せずに名前で
-表示し（Storybook が `Partial<Record<…>>` と表示する所は `ClassNames<ButtonFactory>`）、プロジェクトのコンポーネントがパッケージ
+型は、TypeScript の型検査を使わずにソースの文字列から読みます。そのため、ジェネリクスと条件型は展開せずに名前で
+表示し（Storybook が `Partial<Record<…>>` と表示する所では `ClassNames<ButtonFactory>`）、プロジェクトのコンポーネントがパッケージ
 から受け継ぐ props（例: `React.ButtonHTMLAttributes`）は省きます。開発サーバーは起動時に docgen を読むので、変更した props の
 型を表に出すには再起動してください。docgen を無効にするには、Storybook の `main.ts` と同じく、`soroe.config.ts` に
 `typescript: { reactDocgen: false }` を書きます。
@@ -134,8 +134,8 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 | `docs.theme`                 | ページのテーマ。例: `@soroe/soroe/theming` の `themes.dark`。無ければカタログの画面と同じライトかダーク |
 | `docs.disable`               | ページからストーリーを外す                                                                              |
 | `docs.controls`              | args の表の `include`、`exclude`、`sort`                                                                |
-| `docs.argTypes`              | MDX の `<ArgTypes>` ブロックの、同じ設定                                                                |
-| `docs.extractArgTypes`       | docgen の代わりに、コンポーネントの argTypes を返す                                                     |
+| `docs.argTypes`              | MDX の `<ArgTypes>` ブロックに対する同じ設定                                                            |
+| `docs.extractArgTypes`       | docgen の代わりにコンポーネントの argTypes を返す関数                                                   |
 | `docs.toc`                   | ページの横に置く目次（[Doc blocks](./doc-blocks.md)）                                                   |
 
 自分でページを書くには、同じストーリーに `<Meta of={…} />` を向けた MDX ファイルを作ります（[MDX](./mdx.md)）。生成された
@@ -144,8 +144,8 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 独自のページテンプレート（`parameters.docs.page`）は、React のブロックで使えます。
 [Doc blocks](./doc-blocks.md#your-own-blocks-in-react) を見てください。
 
-ページ全体が必要なストーリーには iframe を使います。`position: fixed` のオーバーレイ、メディアクエリ、ドキュメントページに
-漏れてしまうスタイルなどです。
+ページ全体を使うストーリーは iframe に表示します。`position: fixed` のオーバーレイ、メディアクエリ、ドキュメントページのほかの部分に
+影響するスタイルを使っている場合などです。
 
 ```tsx file=src/components/Button.stories.tsx project=iframe
 import type { Meta, StoryObj } from '@soroe/soroe';

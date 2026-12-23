@@ -1,8 +1,8 @@
 # Lit
 
 `renderer: 'lit'` では、ストーリーの `render` が Lit の `html` テンプレートを返します。`component` にカスタム要素のタグ名を
-書いても構いません。その場合、args は要素のプロパティになり、`onSomething` という名前のコールバックは `something`
-イベントを受け取ります。書き込むのは変わった args だけなので、要素が自分で持つ状態は、コントロールを変えても残ります。
+書くこともできます。その場合、args は要素のプロパティになり、`onSomething` という名前のコールバックは `something`
+イベントを受け取ります。変わった args だけを書き込むので、要素の内部の状態はコントロールを変えても残ります。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -78,8 +78,8 @@ export const Twice: Story = {
 
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
-arg は同じ名前の要素のプロパティを設定します。クラスが属性だけを監視している場合（`max-count`）は、属性を設定します。
-Storybook 11 と同じく、要素のほかの部分にはそれぞれ決まった形の arg 名があります。
+arg は同じ名前の要素のプロパティを設定します。クラスが属性だけを監視している場合（`max-count` など）は、属性を設定します。
+Storybook 11 と同じく、要素のほかの部分を設定する arg には、それぞれ決まった形の名前があります。
 
 | arg             | 設定するもの                                                    |
 | --------------- | --------------------------------------------------------------- |
@@ -90,7 +90,7 @@ Storybook 11 と同じく、要素のほかの部分にはそれぞれ決まっ�
 | `close-event`   | `close` を受け取る関数（`onClose` と同じ）                      |
 | `label-attr`    | 同じ名前のプロパティもある場合の、属性 `label`                  |
 
-[args の表](../../writing-docs/autodocs.md#docgen)とコントロールは要素のソースと JSDoc からこれらを一覧します。
+[args の表](../../writing-docs/autodocs.md#docgen)とコントロールには、要素のソースと JSDoc から読み取ったこれらの arg が並びます。
 
 ```ts file=src/components/info-card.ts
 import { html, LitElement } from 'lit';
@@ -142,7 +142,7 @@ export const Default = {
 
 ## コンポーネントを保存したとき {#saving-a-component}
 
-Lit のコンポーネントを保存すると、キャンバスを再読み込みします。カスタム要素は 2 回定義できず、その場で入れ替えられない
+Lit のコンポーネントを保存すると、キャンバス全体を再読み込みします。カスタム要素は 2 回定義できず、その場で入れ替えられない
 ためです。
 
 <!-- translated from: 529be35bb20e -->

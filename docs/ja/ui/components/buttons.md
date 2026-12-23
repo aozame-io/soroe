@@ -19,8 +19,8 @@ export default function Buttons() {
 
 - `primary` は、その画面でいちばんしてほしいこと 1 つに使います。2 つあると、どちらも目立ちません
 - `danger` は、元に戻せないことに使います。実行する前に [`ConfirmDialog`](./overlays.md#ask-before-you-delete) で確かめてください
-- 何が起きるかを書きます。「OK」ではなく「レポートを削除」です。先にダイアログが開くなら、最後に `…` を付けます
-- 押せないボタンは、理由を教えてくれません。押せるままにして、押したあとに足りないものを伝えるほうがよいことも多いです
+- ラベルには何が起きるかを書きます。「OK」ではなく「レポートを削除」です。先にダイアログが開くなら、最後に `…` を付けます
+- 押せないボタンでは、押せない理由が伝わりません。押せるままにして、押したあとに足りないものを伝えるほうがよいことも多いです
 
 `Button` は、`type="submit"` を付けない限りフォームを送りません。
 
@@ -46,7 +46,7 @@ export default function GetStarted() {
 
 ## オンとオフ {#on-and-off}
 
-`ToggleButton` は押したままになります。ラベルはどちらの状態でも同じにします。読み上げソフトが「太字、オン」のように状態を足します。
+`ToggleButton` は押したままになります。ラベルはどちらの状態でも同じにします。読み上げソフトは「太字、オン」のように状態を足して読みます。
 
 ```tsx file=src/Format.tsx live
 import { Stack, ToggleButton } from '@soroe/ui/react';
@@ -68,14 +68,14 @@ export default function Format() {
 }
 ```
 
-設定には [`Switch`](./choosing.md#on-or-off) を使います。いくつかから 1 つを選ぶなら
-[`SegmentedControl`](./choosing.md#one-of-a-few) です。
+設定には [`Switch`](./choosing.md#on-or-off)、いくつかの中から 1 つを選ぶなら
+[`SegmentedControl`](./choosing.md#one-of-a-few) を使います。
 
 <!-- props: ToggleButton -->
 
 ## コピー {#copy}
 
-`CopyButton` は文字列をクリップボードに入れて、コピーできたことを伝えます。ブラウザーが許すのは `https` と `localhost` だけです。
+`CopyButton` は文字列をクリップボードに入れて、コピーできたことを伝えます。ブラウザーがコピーを許すのは `https` と `localhost` のページだけです。
 
 ```tsx file=src/CopyLink.tsx live
 import { Code, CopyButton, Stack } from '@soroe/ui/react';

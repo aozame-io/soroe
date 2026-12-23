@@ -1,6 +1,6 @@
 # 複数のコンポーネントのストーリー
 
-`List` と `ListItem` の行、`Tabs` と `Tab` のパネルのように、組み合わせて初めて意味を持つコンポーネントがあります。親の
+`List` とその行の `ListItem`、`Tabs` とそのパネルの `Tab` のように、組み合わせて初めて意味を持つコンポーネントがあります。親の
 ストーリーを書き、`render` で子を描画してください。
 
 ```tsx file=src/components/List.stories.tsx
@@ -40,7 +40,7 @@ export const ManyItems: Story = {
 
 ## 子のストーリーを再利用する {#reusing-child-stories}
 
-子のコンポーネントに自分のストーリーがあれば、その args を再利用します。子を変えると、親のストーリーも一緒に変わります。
+子のコンポーネントにストーリーがあれば、その args を再利用します。子のストーリーを変えると、親のストーリーも一緒に変わります。
 
 ```tsx file=src/components/ListItem.stories.tsx project=main,reuse
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -77,9 +77,9 @@ export const Mixed: StoryObj<typeof meta> = {
 
 ## サブコンポーネント {#subcomponents}
 
-ドキュメントページ（`autodocs` タグ付き）の args の表には、コンポーネントのタブが 1 つと、`subcomponents` の項目ごとのタブが
-付きます。行は各コンポーネントの props（[docgen](../writing-docs/autodocs.md#docgen)）から作ります。コンポーネントを受け取って
-argTypes を返す関数 `parameters.docs.extractArgTypes` で置き換えられます。
+ドキュメントページ（`autodocs` タグ付き）の args の表には、コンポーネントのタブと、`subcomponents` の項目ごとのタブが
+付きます。表の行は各コンポーネントの props（[docgen](../writing-docs/autodocs.md#docgen)）から作ります。別の方法で作るには、コンポーネントを受け取って
+argTypes を返す関数を `parameters.docs.extractArgTypes` に渡します。
 
 ```tsx file=src/components/ListDocs.stories.tsx
 import type { ArgTypes, Meta, StoryObj } from '@soroe/soroe';
@@ -112,7 +112,7 @@ export const Default: StoryObj<typeof meta> = {};
 ```
 
 コンポーネント自身のタブはいつもどおりストーリーの argTypes を使います。`parameters.docs.argTypes` は、
-[`parameters.controls`](../essentials/controls.md#configuring-the-panel) と同じく `include`、`exclude`、`sort` を取り、
+[`parameters.controls`](../essentials/controls.md#configuring-the-panel) と同じく `include`、`exclude`、`sort` を持ち、
 ドキュメントの表の内容を調整します。
 
 <!-- translated from: 0d38ddb80600 -->

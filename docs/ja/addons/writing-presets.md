@@ -1,6 +1,6 @@
 # プリセットを書く
 
-プリセットは、アドオンが読み込むファイルを決めます。プロジェクトが `{ name, options }` で渡したオプションも使えます。
+プリセットは、アドオンのどのファイルを読み込むかを決めます。プロジェクトが `{ name, options }` で渡したオプションも使えます。
 `<addon>/preset` としてエクスポートします（`addons` にプリセットのファイルを直接書いても構いません）。
 
 ```ts file=addons/notes/preset.ts
@@ -53,7 +53,7 @@ export default defineConfig({
 _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 `experimental_serverChannel(channel, options)` は、Storybook と同じく、`soroe dev` の起動時に 1 回だけ実行されます。
-`channel` には `on`、`once`、`off`、`emit` があります。アドオンがカタログの UI で送ったイベントはここに届き、ここで
+`channel` には `on`、`once`、`off`、`emit` があります。アドオンがカタログの UI で送ったイベントは `channel` に届き、`channel` に
 送ったイベントは UI とキャンバスに届きます。最後にチャンネルを返してください。ビルドしたカタログにはサーバーが無いので、
 実行されません。
 
@@ -103,7 +103,7 @@ addons.register('acme/lint', (api) => {
 
 _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
-`experimental_indexers(existing, options)` は、Storybook と同じく、インデクサーのリストを返します。プロジェクトの設定の
+`experimental_indexers(existing, options)` は、Storybook と同じく、インデクサーのリストを返します。アドオンのインデクサーは、プロジェクトの設定の
 ものより先に実行されます。[ストーリーインデクサー](../api/main-config.md#story-indexers)を見てください。
 
 ```ts file=addons/labels/preset.ts
@@ -123,9 +123,9 @@ export const experimental_indexers = (existing: Indexer[]) => [...existing, labe
 
 _0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
 
-`experimental_manifests(existing, options)` は、Storybook と同じく、ビルドにデータを足します。それまでの
+`experimental_manifests(existing, options)` は、Storybook と同じく、ビルドにマニフェストのデータを足します。それまでの
 [マニフェスト](../ai/manifests.md)を名前ごとに受け取り、足したものと合わせてすべて返します。それぞれが `manifests/<name>.json` に
-書き出され、開発サーバーでは求められるたびに作り直します。`options` には、`manifestEntries`（`manifest` タグの付いた
+書き出され、開発サーバーではリクエストのたびに作り直します。`options` には、`manifestEntries`（`manifest` タグの付いた
 ストーリーとページ）、ストーリーの `index`、プロジェクトの `root` が入っています。
 
 ```ts file=addons/owners/preset.ts
@@ -137,13 +137,13 @@ export const experimental_manifests = async (
 ) => ({ ...existing, owners: { v: 1, files: await Bun.file(`${root}/owners.json`).json() } });
 ```
 
-アドオンのパネルやプレビューのファイルから `fetch` で読めます。関数が例外を投げると、エラーをログに出してビルドを続けます。
+足したデータは、アドオンのパネルやプレビューのファイルから `fetch` で読めます。関数が例外を投げると、エラーをログに出してビルドを続けます。
 
 ## MDX をコンパイルする {#compiling-mdx}
 
-プリセットは `mdxCompiler(options)` もエクスポートできます。`.mdx` のページを JS モジュールに変える関数
-`(source, { file, jsxImportSource }) => Promise<string>`（またはその Promise）を返します。相対インポートは絶対パスに
-してください。Soroe がこれを呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` は
-こうしたプリセットの 1 つです。
+プリセットは `mdxCompiler(options)` もエクスポートできます。`mdxCompiler` は、`.mdx` のページを JS モジュールに変える関数
+`(source, { file, jsxImportSource }) => Promise<string>`（またはその Promise）を返します。変換後のコードでは、相対パスのインポートを絶対パスに
+してください。Soroe が `mdxCompiler` を呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` も、
+この仕組みを使ったプリセットです。
 
 <!-- translated from: 944c2a6d454c -->

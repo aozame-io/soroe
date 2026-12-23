@@ -1,16 +1,16 @@
 # 実際に動く例
 
 [`examples/`](../../examples) フォルダから `soroe build` でビルドしたカタログです。コントロールパネルで args を
-変え、インタラクションパネルで play 関数を実行し、生成されたドキュメントページを見てみてください。
+変え、インタラクションパネルで play 関数を実行し、生成されたドキュメントページも見てみてください。
 
 ## まずはショーケースから {#start-here-the-showcase}
 
 **[ショーケースを開く](https://aozame-io.github.io/soroe/demo/showcase/)**。React で使える[アドオン](./addons/index.md)を有効にした、小さなコーヒー店のカタログです。
-ストーリーごとに、何を試すとよいかを **Try this** パネルが教えてくれます。
+ストーリーごとに、何を試すとよいかが **Try this** パネルに出ます。
 
 - いろいろな種類の[コントロール](./essentials/controls.md)、[アクション](./essentials/actions.md)、[ビューポート](./essentials/viewport.md)
 - [ブランドのテーマ](./essentials/themes.md)、[ダークモード](./addons/bundled/dark-mode.md)、右から左に書く言語を含む [3 つの言語](./addons/bundled/react-i18next.md)
-- 1 手ずつ進められる[フォームのテスト](./writing-tests/interaction-testing.md)と、違反のあるストーリーも入れた[アクセシビリティ検査](./writing-tests/accessibility-testing.md)
+- 1 ステップずつ進められる[フォームのテスト](./writing-tests/interaction-testing.md)と、違反のあるストーリーも入れた[アクセシビリティ検査](./writing-tests/accessibility-testing.md)
 - モックした[リクエスト](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[モジュール](./writing-stories/mocking-data-and-modules/mocking-modules.md)、[ルート](./addons/bundled/react-router.md)
 - [疑似状態](./addons/bundled/pseudo-states.md)、[デザイン](./addons/bundled/design.md)、[タグのバッジ](./addons/bundled/tag-badges.md)、[リンク](./addons/bundled/links.md)
 - [DevTools 風のツール](./addons/bundled/devtools.md)。ポインターを重ねた要素のスタイル、動きを減らす設定、コンソール
@@ -21,8 +21,8 @@
 ## Soroe UI {#soroe-ui}
 
 **[Soroe UI を開く](https://aozame-io.github.io/soroe/demo/ui/)**: Soroe 自身の画面を作っているコンポーネントと、
-Web アプリでよく使うコンポーネントを集めたカタログです。Preact・React・hono/jsx で使える形で作っています。トークン、
-コンポーネントの一覧、キー操作のテスト、アクセシビリティの検査まで、デザインシステム 1 つをまるごと Soroe に載せた例で、
+Web アプリでよく使うコンポーネントを集めたカタログです。Preact・React・hono/jsx で使えます。トークン、
+コンポーネントの一覧、キー操作のテスト、アクセシビリティの検査まで、1 つのデザインシステム全体を Soroe のカタログにした例で、
 ライトとダークの両方で見られます。ソースは [`packages/ui`](../../packages/ui) にあります。
 
 ## 1 つのアプリを 7 つのレンダラーで {#one-app-seven-renderers}

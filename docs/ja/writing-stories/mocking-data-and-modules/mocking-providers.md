@@ -1,7 +1,7 @@
 # プロバイダーのモック
 
-React のコンテキスト（テーマ、ストア、クエリクライアント、現在のユーザー）を読むコンポーネントは、上にプロバイダーが無いと
-正しく描画されないか、まったく描画されません。[デコレーター](../decorators.md)で渡してください。
+React のコンテキスト（テーマ、ストア、クエリクライアント、現在のユーザー）を読むコンポーネントは、プロバイダーで囲まれていないと
+正しく描画されないか、まったく描画されません。プロバイダーは[デコレーター](../decorators.md)で渡してください。
 
 ```tsx file=src/user.tsx
 import { createContext, useContext, type ReactNode } from 'react';
@@ -26,7 +26,7 @@ export function AdminBadge() {
 }
 ```
 
-プロバイダーの値を parameters で渡すと、デコレーターは 1 か所のまま、ストーリーごとに値を選べます。
+プロバイダーの値を parameters で渡すと、デコレーターは 1 つのまま、ストーリーごとに値を選べます。
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';

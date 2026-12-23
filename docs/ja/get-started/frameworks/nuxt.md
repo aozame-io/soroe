@@ -1,6 +1,6 @@
 # Nuxt
 
-Nuxt プロジェクトの Vue コンポーネントを、Nuxt の自動インポートと、モックしたアプリのコンテキスト付きで描画します。
+Nuxt プロジェクトの Vue コンポーネントを、Nuxt の自動インポートと、モックしたアプリのコンテキストを使って描画します。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -15,7 +15,7 @@ plugins = ["@soroe/soroe/nuxt/plugin"]
 ```
 
 [プロジェクトに `nuxt` が入っていれば](#your-projects-nuxt)、`nuxt.config`、モジュール、レイヤー、自動インポートがカタログにも
-適用されます。入っていなければ、プラグインが [Nuxt の代わりをします](#without-nuxt-installed)。
+適用されます。入っていなければ、プラグインが [Nuxt の代わりに自動インポートなどを用意します](#without-nuxt-installed)。
 
 ## プロジェクトの Nuxt を使う {#your-projects-nuxt}
 
@@ -34,7 +34,7 @@ export default defineNuxtConfig({
 });
 ```
 
-次のものは、プロジェクトのものを使います。
+次のものはプロジェクトのものを使います。
 
 - 自動インポートとコンポーネント: `imports`、`components` と、モジュールやレイヤーが追加するもの
 - `modules`、レイヤー（`extends` と `layers/`）、`plugins/`、`app.config.ts`、`srcDir`
@@ -47,20 +47,20 @@ export default defineNuxtConfig({
 
 次のものは、ストーリーがページを離れず、サーバーも要らないように置き換えます。
 
-- `$fetch` と `useFetch` は、`parameters.nuxt.fetch` から応答を返します
-- `navigateTo`、ルーターのメソッド、ほかのサイトへのリンクは、アクションパネルに出ます
+- `$fetch` と `useFetch` は `parameters.nuxt.fetch` から応答を返します
+- `navigateTo`、ルーターのメソッド、ほかのサイトへのリンクはアクションパネルに出ます
 - `useCookie` は、`parameters.nuxt.cookies` の値から始まります
 - ページのルートは残りますが、中身は表示されません。ルートミドルウェアは動きません
 - `@nuxt/image` は、外部のプロバイダーを設定していなければ元のファイルを使います。`@nuxt/icon` は、コードの中で
   見つけたアイコンをバンドルします
 
-`components/` や `composables/` などに追加したファイルは、`soroe dev` の実行中に反映されます。`nuxt.config` を変えたら
-再起動してください。Nuxt の読み込みで、`soroe` のコマンドは毎回最大 1 秒ほど長くかかります。モジュールが多いと、さらに
+`components/` や `composables/` などに追加したファイルは `soroe dev` の実行中に反映されます。`nuxt.config` を変えたら
+再起動してください。Nuxt を読み込むため、`soroe` のコマンドは毎回最大 1 秒ほど長くかかります。モジュールが多いと、さらに時間が
 かかります。
 
 ### モジュールを外す {#leave-a-module-out}
 
-カタログで動かないモジュールは、`modules` に書いた名前で外せます。
+カタログで動かないモジュールは `modules` に書いた名前で外せます。
 
 ```ts file=soroe.config.ts project=disabled
 import { defineConfig } from '@soroe/soroe';
@@ -73,19 +73,19 @@ export default defineConfig({ ...nuxt({ disabledModules: ['@nuxtjs/seo'] }) });
 
 ## Nuxt が入っていない場合 {#without-nuxt-installed}
 
-プラグインは `.vue` ファイルをコンパイルし、よく使う自動インポートを再現します。対象は、Vue の API、`useRoute`、`useRouter`、
+プラグインは `.vue` ファイルをコンパイルし、よく使う自動インポートを再現します。対象は Vue の API、`useRoute`、`useRouter`、
 `navigateTo`、`useFetch`、`useAsyncData`、`$fetch`、`useState`、`useCookie`、`useRuntimeConfig`、`useHead` など、
 `composables/` と `utils/` の関数、`components/` のコンポーネント（`product/ProductCard.vue` は `<ProductCard>`）です。
 `#imports`、`#app`、`#components`、`~/`、`@/`、`~~/`、`@@/` を解決し、`app/` があればソースのフォルダとして使います
 （Nuxt 4）。`<NuxtLink>`、`<ClientOnly>`、`<NuxtImg>`、`<NuxtPage>`、`<NuxtLayout>` も使えます。
 
-`nuxt.config`、モジュール、レイヤーは読みません。自動インポートは構文解析ではなく名前で判断するので、同じ名前のローカル変数が
+`nuxt.config`、モジュール、レイヤーは読みません。自動インポートの対象は構文解析ではなく名前で判断するので、同じ名前のローカル変数が
 あれば、そちらが使われます。
 
 ## データと parameters {#data-and-parameters}
 
 ストーリーは `<Suspense>` の中で描画されるので、`<script setup>` のトップレベルで `await useFetch()` をするコンポーネントも
-動きます。応答は parameters から返し、本物の API には決して接続しません。
+動きます。応答は parameters の値を返し、本物の API には決して接続しません。
 
 ```vue file=app/components/ProductList.vue
 <script setup lang="ts">
@@ -114,8 +114,8 @@ export const Default: Story = {
 export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': [] } } } };
 ```
 
-play 関数は、コンポーネントのデータが届く前に始まることがあります。確かめる前に、`findBy...` か
-[`waitFor`](../../writing-tests/interaction-testing.md) で、表示されるのを待ってください。
+play 関数は、コンポーネントのデータが届く前に始まることがあります。結果を確かめる前に、データを使った表示が出るのを `findBy...` か
+[`waitFor`](../../writing-tests/interaction-testing.md) で待ってください。
 
 | parameter            | 値                                                                 |
 | -------------------- | ------------------------------------------------------------------ |
@@ -126,7 +126,7 @@ play 関数は、コンポーネントのデータが届く前に始まること
 | `nuxt.runtimeConfig` | `useRuntimeConfig()`。`nuxt.config` の値に重ねる                   |
 | `nuxt.appConfig`     | `useAppConfig()`。`app.config` の値に重ねる                        |
 
-`navigateTo` とルーターのメソッドはスパイで、アクションパネルに出ます。play 関数からは、`@soroe/soroe/nuxt/app` の
+`navigateTo` とルーターのメソッドはスパイで、アクションパネルに出ます。play 関数からは `@soroe/soroe/nuxt/app` の
 `getRouter()` で使えます。
 
 完全なプロジェクトが [`examples/nuxt`](../../../../examples/nuxt) にあります。
@@ -134,9 +134,9 @@ play 関数は、コンポーネントのデータが届く前に始まること
 ## 制限 {#limitations}
 
 - **未対応**: コードを変換する Vite プラグイン、`vite` と `webpack` のほかのオプション、設定の中の関数
-  （`vue.compilerOptions.isCustomElement` や、Sass の `additionalData` に書いた関数など）。Vite プラグインについては、Nuxt 自身の
-  ファイルのために生成するモジュールだけを読みます。
-- **未対応**: `server/`（Nitro）。ルートは `parameters.nuxt.fetch` でモックしてください。サーバーコンポーネントはブラウザで
+  （`vue.compilerOptions.isCustomElement` や、Sass の `additionalData` に書いた関数など）。Vite プラグインについては Nuxt 自身の
+  ファイル向けに生成するモジュールだけを読みます。
+- **未対応**: `server/`（Nitro）。ルートは `parameters.nuxt.fetch` でモックしてください。サーバーコンポーネントはブラウザーで
   描画します。
 - **未対応**: `hydrate-on-*`。`<Lazy...>` コンポーネントはすぐに読み込みます。
 - `app.head` の `title`、`meta`、`script` は使いません。

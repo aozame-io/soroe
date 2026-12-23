@@ -13,7 +13,7 @@
 
 ### フック {#hooks}
 
-フックは、React と同じく、大文字で始まる関数の中で、毎回同じ順序で呼びます。
+フックは React と同じく、大文字で始まる関数の中で、毎回同じ順序で呼びます。
 
 | フック                                                      | 返すもの                                                                |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -28,7 +28,7 @@
 
 ### API {#api}
 
-`register` に渡され、`useStorybookApi()` が返す `api`:
+`register` に渡され、`useStorybookApi()` が返す `api` には、次のメソッドがあります。
 
 - **ストーリー**: `getCurrentStoryData`、`getCurrentParameter`、`getData`、`selectStory(idOrTitle, name?)`、
   `navigate(path)`
@@ -69,23 +69,23 @@ export default defineConfig({ addons: ['./addons/shortcut'] });
 ### ステータス {#statuses}
 
 Storybook と同じく、アドオンはストーリーにステータスを付けられます。サイドバーでは、ステータスのあるストーリーに
-アイコンが付き、そのコンポーネントとグループの行には、配下で最も重いステータスが出ます。エラーと警告は行の色も
+アイコンが付き、そのコンポーネントとグループの行には、その下にある項目のうち最も重いステータスが出ます。エラーと警告は行の色も
 変わります。`experimental_getStatusStore(typeId)` は 1 つの type id のストアを返します（アドオンの id を使ってください）。
 ストアには `set`、`unset(storyIds?)`、`getAll`、`onAllStatusChange`、`onSelect` があります。別の type id の
-ステータスを設定すると例外になります。`render` 関数の中では `experimental_useStatusStore(selector?)` で読め、
-`internal_fullStatusStore` にはすべての type が入っています。プレビューにも同じストアがあり、
+ステータスを設定すると例外になります。`render` 関数の中では、ステータスを `experimental_useStatusStore(selector?)` で読めます。
+`internal_fullStatusStore` には、すべての type id のステータスが入っています。プレビューにも同じストアがあり、
 `@soroe/soroe/preview-api` の `experimental_getStatusStore` で使えます。開発サーバーでも、
 `@soroe/soroe/core-server` から、[アドオンのサーバー側の部分](./writing-presets.md#running-in-the-dev-server)で使えます。
-どこで変更しても、ほかの場所に伝わります。
+UI、プレビュー、開発サーバーのどこで変更しても、ほかの場所に伝わります。
 
-値は `status-value:` に `pending`、`success`、`new`、`modified`、`affected`、`reviewing`、`warning`、`error`、
-`unknown` のどれかを続けたものです。フィルターパネルには、`storybook/change-detection` 型のステータスがある間は
-`new`・`modified`・`related`（`affected`）が、そのステータスのストーリーがある間は `reviewing` が出ます。
+ステータスの値は、`status-value:` に `pending`、`success`、`new`、`modified`、`affected`、`reviewing`、`warning`、`error`、
+`unknown` のどれかを続けたものです。フィルターパネルに出る項目は次のとおりです。`storybook/change-detection` 型のステータスがある間は
+`new`・`modified`・`related`（`affected`）が出ます。`reviewing` のストーリーがある間は `reviewing` も出ます。
 `api.addStatusFilters(values, excluded)`、`removeStatusFilters`、`setAllStatusFilters`、`resetStatusFilters` で
 フィルターを変えられます。URL には `statuses=new;!related` の形で残ります。
 
-エラーか警告のあるストーリーがある間、開発サーバーのサイドバーの下にバーが出て、それぞれのボタンが並びます。
-ボタンは件数を示し、押すとそのストーリーだけを表示します。最後のボタンは、`api.clearStatuses()` と同じく
+エラーか警告のあるストーリーがある間、開発サーバーのサイドバーの下にバーが出て、エラーと警告それぞれのボタンが並びます。
+ボタンは件数を示し、押すと、そのステータスのストーリーだけを表示します。最後のボタンは `api.clearStatuses()` と同じく
 ステータスを消します。変更検出とレビューのステータスは残ります。
 
 ```ts file=addons/lint-status/manager.ts
@@ -108,13 +108,13 @@ addons.register('acme/lint', () => {
 
 `render` 関数は DOM を返します。`h(tag, attributes, ...children)` で要素を作れます。`toolButton`、`toolSelect`（値の一覧を開くボタン）、
 `toolMenu`（チェックボックスの一覧）、`toolSeparator`、`icon` は、組み込みのツールバーと同じ見た目になります。
-フレームワークを使いたいときは、要素を作って自分でその中にマウントします。
+フレームワークを使いたいときは、要素を作り、その中に自分でマウントします。
 
 ## プレビュー {#preview}
 
 `@soroe/soroe/preview-api` からインポートします（Storybook では `storybook/preview-api`）。プレビューモジュールは、
-プレビューファイルと同じアノテーションをエクスポートします: `decorators`、`parameters`、`globalTypes`、
-`initialGlobals`、`loaders`、`beforeEach`、`afterEach`、`beforeAll`、`argTypes`、`tags`。
+プレビューファイルと同じアノテーションをエクスポートします。使えるのは、`decorators`、`parameters`、`globalTypes`、
+`initialGlobals`、`loaders`、`beforeEach`、`afterEach`、`beforeAll`、`argTypes`、`tags` です。
 
 - **フック**（デコレーターと render 関数で使用）: `useArgs`、`useGlobals`、`useParameter`、
   `useStoryContext`、`useChannel`、`useEffect`、`useMemo`、`useCallback`、`useRef`、`useState`、
@@ -126,18 +126,18 @@ addons.register('acme/lint', () => {
   プレビューの両方に届きます。ペイロードは構造化複製できるものに限ります（関数や DOM ノードは不可）。
 - ポータブルストーリーでアドオンのプレビューを使うには、`setProjectAnnotations([addonPreview, preview])` に渡します。
 
-`onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered`、`definePreviewAddon({ setup })` もありますが、
+`onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered`、`definePreviewAddon({ setup })` もありますが、これらは
 Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイベントを購読すれば同じことができ、Storybook でも動きます。
 
 ## イベント {#events}
 
-`@soroe/soroe/core-events` は、Storybook のイベント名を同じ値でエクスポートします: `STORY_CHANGED`、
+`@soroe/soroe/core-events` は、Storybook のイベント名を同じ値でエクスポートします。イベント名は、`STORY_CHANGED`、
 `STORY_PREPARED`、`STORY_RENDERED`、`STORY_FINISHED`、`STORY_ERRORED`、`DOCS_RENDERED`、
 `STORY_ARGS_UPDATED`、`GLOBALS_UPDATED`、`SET_GLOBALS`（プレビューの準備ができたときに 1 回、
 `{ globals, globalTypes }` 付きで）、`UPDATE_STORY_ARGS`、`RESET_STORY_ARGS`、`UPDATE_GLOBALS`、
-`FORCE_RE_RENDER`、`FORCE_REMOUNT`、`SELECT_STORY`、`SHARED_STATE_CHANGED`、`SHARED_STATE_SET`。
+`FORCE_RE_RENDER`、`FORCE_REMOUNT`、`SELECT_STORY`、`SHARED_STATE_CHANGED`、`SHARED_STATE_SET` です。
 
-自分のイベントには、アドオンの id を前に付けてください（`acme/notes/highlight`）。
+自分のイベントにはアドオンの id を前に付けてください（`acme/notes/highlight`）。
 
 ## Storybook との違い {#differences-from-storybook}
 

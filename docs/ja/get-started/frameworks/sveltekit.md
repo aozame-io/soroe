@@ -1,6 +1,6 @@
 # SvelteKit
 
-SvelteKit プロジェクトの Svelte コンポーネントを、モックした `$app/*` モジュール付きで描画します。
+SvelteKit プロジェクトの Svelte コンポーネントを、モックした `$app/*` モジュールを使って描画します。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -19,14 +19,14 @@ plugins = ["@soroe/soroe/sveltekit/plugin"]
 `'name/*': 'path/*'` の形を含む）を解決します。`$env/static/public` と `$env/dynamic/public` は `.env` の `PUBLIC_*` 変数から
 作ります。秘密の値がカタログに入らないように、`$env/*/private` をインポートするとビルドを失敗させます。
 
-SvelteKit 3 では、`$app/env/public` に、`src/env.ts` が `public` として宣言した変数が、その `schema` で検査された上で入ります。
-値はビルド時（または開発サーバーが最初に読んだとき）のものです。`$app/env/private` と `$app/server` はビルドを失敗させるので、
-それをインポートしているモジュールをモックしてください。
+SvelteKit 3 の `$app/env/public` には、`src/env.ts` で `public` として宣言した変数が、`schema` で検査された上で入ります。
+値はビルド時（または開発サーバーが最初に読んだとき）のものです。`$app/env/private` と `$app/server` をインポートするとビルドが失敗するので、
+インポートしているモジュールをモックしてください。
 
-`static/`（`kit.files.assets`）のファイルは、自分の `staticDirs` のものに続いて、ルートから配信されます。
+`static/`（`kit.files.assets`）のファイルは、カタログの設定の `staticDirs` のファイルに続いて、ルートから配信されます。
 
-Storybook 11 と同じく、モックはストーリーの `beforeEach` で用意し（`parameters.sveltekit` は無く、設定するとエラーになります）、
-すべてのモックは各ストーリーの前に既定に戻ります。
+Storybook 11 と同じく、モックはストーリーの `beforeEach` で用意します（`parameters.sveltekit` は無く、設定するとエラーになります）。
+すべてのモックは、各ストーリーの前に既定の状態に戻ります。
 
 - `$app/state` の `page`、`navigating`、`updated` には書き込めます。
 - `$app/navigation` の関数はすべてスパイで、アクションパネルに `$app/navigation::goto` のように出ます。リンクをクリックしても
@@ -102,8 +102,8 @@ export const Failure: Story = {
 
 ## ドキュメントページ {#docs-pages}
 
-ドキュメントページのストーリーは 1 つの document を共有し、`$app/*` のモックも 1 組を共有します。あるストーリーが `beforeEach` で
-モックを用意し、ページにほかのストーリーも出るときは、Storybook と同じく、間違った状態で表示されるストーリーの代わりに
+ドキュメントページのストーリーは 1 つの document を共有し、`$app/*` のモックも 1 組を共有します。`beforeEach` で
+モックを用意するストーリーがあり、ページにほかのストーリーも出るときは、Storybook と同じく、間違った状態で表示されてしまうストーリーの代わりに
 `SvelteKitMocksSharedOnDocsPageError` を表示します。そのファイルのストーリーを iframe で描画すれば、それぞれが自分のモックを
 持てます。
 
@@ -133,6 +133,6 @@ export const Newsletter: StoryObj<typeof meta> = {
 ## 制限 {#limitations}
 
 - `beforeNavigate`、`onNavigate`、`snapshot` はコールバックを受け取りますが、呼び出しません。
-- `$env/*/private` は意図的に拒否しています。
+- `$env/*/private` は意図的に使えないようにしています。
 
 <!-- translated from: d6193ac198a4 -->
