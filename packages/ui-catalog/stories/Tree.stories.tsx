@@ -103,7 +103,8 @@ export const OwnContent: StoryObj<TreeProps> = {
   },
 };
 
-const MANY: TreeItem[] = Array.from({ length: 500 }, (_, i) => ({
+/** Enough to be drawn in rounds. The accessibility check of all rows grows with their square: 5,500 took 12 seconds. */
+const MANY: TreeItem[] = Array.from({ length: 200 }, (_, i) => ({
   id: `c${String(i)}`,
   title: `Component ${String(i)}`,
   icon: <ComponentIcon />,
@@ -120,10 +121,10 @@ export const Thousands: StoryObj<TreeProps> = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await userEvent.keyboard('{End}');
-    // 5,500 rows: a busy machine takes longer than the usual second
+    // 2,200 rows: a busy machine takes longer than the usual second
     const slow = { timeout: 10_000 };
     const busy = (): boolean => canvas.getByRole('tree').hasAttribute('aria-busy');
-    await waitFor(() => expect(document.activeElement).toHaveTextContent('Story 499.9'), slow);
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Story 199.9'), slow);
     await waitFor(() => expect(busy()).toBe(false), slow);
   },
 };
