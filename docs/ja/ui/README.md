@@ -35,7 +35,8 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [データ](./components/data.md)
 - [チャット](./components/chat.md)
 - [レイアウト](./components/layout.md)
+- [画像と動画](./components/media.md)
 - [ツールバー](./components/toolbars.md)
 - [再生](./components/playback.md)
 
-<!-- translated from: 9ddbba192e19 -->
+<!-- translated from: 042e278ccf5f -->

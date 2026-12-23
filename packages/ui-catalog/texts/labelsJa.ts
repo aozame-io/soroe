@@ -136,4 +136,10 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Remaining: '残りの時間',
   Volume: '音量',
   'With Use Media': 'useMedia と使う',
+  Caption: '説明の行',
+  Failed: '読み込めないとき',
+  Fit: '収め方',
+  'Own Fallback': '代わりに出すもの',
+  'Own Shape': '元の形',
+  Zoom: '拡大',
 };
