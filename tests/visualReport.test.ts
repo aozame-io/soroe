@@ -46,6 +46,34 @@ describe('report', () => {
     expect(await Bun.file(emptyReport).text()).toContain('No visual changes.');
   });
 
+  test('a small change is enlarged, and two images get a slider', async () => {
+    const changed = (area: VisualResult['area'], actual?: string): VisualResult => ({
+      ...result('changed', 'B'),
+      area,
+      images: { baseline: 'images/a "b".png', ...(actual === undefined ? {} : { actual }) },
+    });
+    const html = async (r: VisualResult): Promise<string> =>
+      Bun.file(await writeReport(join(work, 'zoom'), [r])).text();
+    // 20×10 at (100, 50) with 8 px around it: 36×26 from (92, 42), and 320 / 36 is 8 times
+    const small = await html(changed({ x: 100, y: 50, width: 20, height: 10 }, 'images/c.png'));
+    expect(small).toContain('aria-label="actual, changed area ×8"');
+    expect(small).toContain('width:36px;height:26px;zoom:8;');
+    expect(small).toContain('url(&quot;images/a &quot;b&quot;.png&quot;) -92px -42px');
+    expect(small).toContain('<input type="range"');
+    // at the corner the margin does not leave the image
+    const corner = await html(changed({ x: 2, y: 0, width: 30, height: 30 }, 'images/c.png'));
+    expect(corner).toContain('width:40px;height:38px;zoom:8;');
+    expect(corner).toContain('-0px -0px');
+    // 200 px across cannot be doubled in 320: the three images are enough
+    const large = await html(changed({ x: 0, y: 0, width: 200, height: 40 }, 'images/c.png'));
+    expect(large).not.toContain('class="crop"');
+    expect(large).toContain('<input type="range"');
+    // without the new screenshot (a size error) there is nothing to compare
+    const alone = await html(changed({ x: 0, y: 0, width: 4, height: 4 }));
+    expect(alone).not.toContain('class="crop"');
+    expect(alone).not.toContain('<input type="range"');
+  });
+
   test('job summary in Markdown', () => {
     const md = summaryMarkdown(results, 'Visual (react)');
     expect(md).toContain('### Visual (react)');

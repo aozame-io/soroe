@@ -29,7 +29,8 @@ bunx soroe test -u         # accept the current look: rewrite the baselines, the
 
 違いがあると、`catalog-visual-report/index.html` に、基準画像、新しいスクリーンショット、差分が並びます。機械で読める
 `report.json` も一緒に出ます。差分では、変わったピクセルが赤、無視したアンチエイリアスのピクセルが黄、無視した領域が青です。
-GitHub Actions では、違いの表がジョブのサマリーにも出ます。フォルダは `--report` か `visual.reportDir` で変えられます。
+変わった範囲が小さいときは、その範囲を拡大した画像も並びます。「Slide between baseline and actual」を開くと 2 枚の画像が重なり、
+境目をドラッグして見比べられます。GitHub Actions では、違いの表がジョブのサマリーにも出ます。フォルダは `--report` か `visual.reportDir` で変えられます。
 
 ## 撮影する範囲 {#what-is-captured}
 
@@ -193,4 +194,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 7ee21da1d2f8 -->
+<!-- translated from: 63d671cd3ac7 -->

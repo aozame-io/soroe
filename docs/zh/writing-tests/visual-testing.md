@@ -23,7 +23,8 @@ bunx soroe test -u         # accept the current look: rewrite the baselines, the
 ## 查看结果 {#reading-the-results}
 
 出现差异时，`catalog-visual-report/index.html` 会显示基准图、新截图和差异图，旁边还有供机器读取的 `report.json`。在差异图中，变化的像素为红色，被
-忽略的抗锯齿像素为黄色，被忽略的区域为蓝色。在 GitHub Actions 中，差异表也会添加到任务摘要。用 `--report` 或 `visual.reportDir` 更改文件夹。
+忽略的抗锯齿像素为黄色，被忽略的区域为蓝色。变化的范围较小时，还会显示放大后的该范围；展开“Slide between baseline and actual”，两张图会叠在一起，可以拖动分界线来比较。
+在 GitHub Actions 中，差异表也会添加到任务摘要。用 `--report` 或 `visual.reportDir` 更改文件夹。
 
 ## 截取的范围 {#what-is-captured}
 
@@ -178,4 +179,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 7ee21da1d2f8 -->
+<!-- translated from: 63d671cd3ac7 -->
