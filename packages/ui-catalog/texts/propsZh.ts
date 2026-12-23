@@ -593,6 +593,41 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
+    "用文字说明图片里有什么：`Two cups on a table`。只有当它对旁边的文字没有任何补充时才写 `''`。",
+  'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
+    '方框的宽高比：`16 / 9`、`1`。图片加载时会保留这块空间。',
+  'In a box with a `ratio`: `cover` fills it and cuts the edges, `contain` shows all of the picture.':
+    '在带 `ratio` 的方框中：`cover` 填满并裁掉边缘，`contain` 显示整张图片。',
+  'The size of the file in pixels. With both, the room is kept without a `ratio`, and nothing is cut.':
+    '文件的像素尺寸。两者都有时，没有 `ratio` 也会保留空间，并且不会裁剪。',
+  'The same picture in other sizes, as in `<img srcset>`.':
+    '同一张图片的其他尺寸，写法与 `<img srcset>` 相同。',
+  'How wide it is shown, as in `<img sizes>`.': '显示的宽度，写法与 `<img sizes>` 相同。',
+  'Loads at once: for the main picture at the top of a page. The others load when they come near the window.':
+    '立即加载：用于页面顶部的主要图片。其他图片在接近窗口时才加载。',
+  'A line below the picture: where it is from, what to notice.':
+    '图片下方的一行文字：图片的来源、值得注意的地方。',
+  'A press shows the picture as large as the window allows. Escape, the button or a press beside it closes.':
+    '点击后，图片放大到窗口允许的大小。按 Escape、点击按钮或图片旁边即可关闭。',
+  'A larger file for that. It loads only when asked for.':
+    '放大时使用的更大的文件。只在需要时加载。',
+  'Shown in the box when the picture cannot be loaded. Left out, an icon and the `alt`.':
+    '图片无法加载时显示在方框中的内容。省略时显示图标和 `alt`。',
+  'The name of the button that shows it large: `Enlarge`.': '放大显示的按钮的名称：`Enlarge`。',
+  'The name of the button that closes the large picture: `Close`.':
+    '关闭大图的按钮的名称：`Close`。',
+  'With it, a button under the `alt` tries the same file again, and tells the app.':
+    '传入后，`alt` 下方会出现一个按钮，重新加载同一个文件，并通知应用。',
+  'The name of that button: `Try again`.': '该按钮的名称：`Try again`。',
+  "The same picture in other formats, the best first: `[{ src: 'hills.avif', type: 'image/avif' }]`. The browser takes the first it can show, and `src` when it knows none of them.":
+    "同一张图片的其他格式，最好的排在前面：`[{ src: 'hills.avif', type: 'image/avif' }]`。浏览器使用它能显示的第一个；都不能显示时使用 `src`。",
+  'One file, or several sizes as in `<source srcset>`.':
+    '一个文件，或按 `<source srcset>` 的写法给出的多个尺寸。',
+  'The format, which lets the browser skip a file it cannot show: `image/avif`, `image/webp`.':
+    '格式。写上后，浏览器会跳过它不能显示的文件：`image/avif`、`image/webp`。',
+  'Only for windows that match, as in `<source media>`: `(min-width: 600px)`.':
+    '只用于符合条件的窗口，写法与 `<source media>` 相同：`(min-width: 600px)`。',
   'Where it is, in seconds.': '当前位置，以秒为单位。',
   'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
     '总长度，以秒为单位。长度未知（0）或没有结尾时，滑轨不能移动。',

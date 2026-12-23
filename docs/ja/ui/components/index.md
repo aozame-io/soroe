@@ -46,6 +46,7 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
+- `Image`: [画像と動画](./media.md)
 
 ## ページを組み立てる {#arrange-the-page}
 
@@ -55,4 +56,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 
-<!-- translated from: 4d0ca02fb49b -->
+<!-- translated from: 3935e452ee1b -->

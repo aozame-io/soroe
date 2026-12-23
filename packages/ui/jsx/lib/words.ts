@@ -84,6 +84,11 @@ export type Words = ChatWords & {
   sidePanel: string;
   /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
   resize: (label: string) => string;
+  /** Image: the button that shows the picture large, and the name of a large picture that has no `alt`. */
+  enlarge: string;
+  picture: string;
+  /** The button that loads again what could not be loaded. */
+  retry: string;
 };
 
 export const en: Words = {
@@ -149,6 +154,9 @@ export const en: Words = {
   mute: 'Mute',
   sidePanel: 'Side panel',
   resize: (label) => `Resize ${label}`,
+  enlarge: 'Enlarge',
+  picture: 'Picture',
+  retry: 'Try again',
 };
 
 export { ja } from './wordsJa';

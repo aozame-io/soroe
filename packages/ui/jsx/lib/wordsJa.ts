@@ -62,4 +62,7 @@ export const ja: Words = {
   mute: 'ミュート',
   sidePanel: 'サイドパネル',
   resize: (label) => `${label}の幅を変える`,
+  enlarge: '拡大',
+  picture: '画像',
+  retry: 'やり直す',
 };

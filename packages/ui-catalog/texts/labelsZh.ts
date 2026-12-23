@@ -136,4 +136,10 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Remaining: '剩余时间',
   Volume: '音量',
   'With Use Media': '与 useMedia 一起使用',
+  Caption: '说明文字',
+  Failed: '无法加载',
+  Fit: '适应方式',
+  'Own Fallback': '自定义替代内容',
+  'Own Shape': '原始形状',
+  Zoom: '放大',
 };
