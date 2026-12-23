@@ -121,6 +121,7 @@ export function handlePreviewMessage(
     case 'argsUpdated': {
       if (msg.id !== state.selectedId) return;
       state.args = msg.args;
+      state.argTypes = msg.argTypes ?? state.argTypes;
       state.source = msg.source;
       syncUrl();
       app.renderPanel();

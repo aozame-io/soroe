@@ -6,12 +6,12 @@ import { Progress, Spinner, Stack, type ProgressProps } from '@soroe/ui/preact';
 import { inEnglish } from './language';
 
 /**
- * 待っている間に出します。どこまで進んだか分かるなら `Progress`、分からないなら `Spinner`。
+ * For waiting: `Progress` when it is known how far it is, `Spinner` when it is not.
  *
- * すぐ横に「読み込み中」などの文字があるときは、`Spinner` の `label` を省きます。
+ * With text such as "Loading" right beside it, leave out the `label` of the `Spinner`.
  */
 const meta: Meta<ProgressProps> = {
-  title: '部品/Progress',
+  title: 'Components/Progress',
   component: Progress,
   args: { label: 'Tests', value: 12, max: 30 },
 };

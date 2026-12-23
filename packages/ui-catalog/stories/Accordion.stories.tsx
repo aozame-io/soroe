@@ -8,13 +8,14 @@ import { inEnglish } from './language';
 type Args = { name?: string };
 
 /**
- * 同じ種類の `Disclosure` を並べます。よくある質問など。
+ * Several `Disclosure`s of the same kind, such as frequently asked questions.
  *
- * - 題は見出しにする（`level`）。読み上げソフトで、題から題へ飛べる
- * - 1 つだけ開くようにするなら、全部に同じ `name` を渡す。くらべたいものには使わない。片方が閉じてしまう
+ * - Each title is a heading (`level`), so screen reader users can jump from one to the next
+ * - To keep only one open, give all of them the same `name`. Do not do this where people compare:
+ *   opening one closes the other
  */
 const meta: Meta<Args> = {
-  title: '部品/Accordion',
+  title: 'Components/Accordion',
   component: Accordion,
   render: ({ name }) => (
     <Accordion>

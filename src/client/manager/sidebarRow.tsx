@@ -27,6 +27,8 @@ export type SidebarRows = {
   options?: SidebarOptions | undefined;
   tree: TreeNode[];
   matches: Set<string> | null;
+  /** Another object when `options.renderLabel` may give other labels. */
+  labelGlobals?: object | undefined;
   /** Status of each row that has one, by node key (`treeStatuses`). */
   statuses?: Map<string, RowStatus> | undefined;
   /** The modified filter is on: modified rows show their change icon. */

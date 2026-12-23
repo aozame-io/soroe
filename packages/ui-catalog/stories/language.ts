@@ -4,7 +4,8 @@ import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = { ja, zh };
 
-const languageOf = (globals: Record<string, unknown>): string =>
+/** `ja`, `zh`, …; `en` until a language is chosen. */
+export const languageOf = (globals: Record<string, unknown>): string =>
   typeof globals['locale'] === 'string' ? globals['locale'].slice(0, 2) : 'en';
 
 let words: Readonly<Record<string, string>> | undefined;

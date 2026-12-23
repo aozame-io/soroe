@@ -115,6 +115,29 @@ You can place a <Button label="real button" /> right in a paragraph.
 Children written between a component's tags are Markdown rendered to DOM, not elements of your
 framework, so pass content to your components through props.
 
+## Pages in more than one language
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+A page can import other MDX pages. Export some of them as `translations`, and the page shows the one for the
+`locale` global (or the default locale of the [i18n addon](../addons/bundled/i18n.md)). `ja` is used for `ja-JP` too:
+
+```mdx nocheck
+import { Meta } from '@soroe/soroe/blocks';
+
+import Ja from './ja/Introduction.mdx';
+import Zh from './zh/Introduction.mdx';
+
+export const translations = { ja: Ja, zh: Zh };
+
+<Meta title="Introduction" />
+
+# Acme UI
+```
+
+The translations need no `<Meta>`. Keep them out of the [`docs` globs](../configure/index.md), for example with
+`docs: ['docs/*.mdx']`, or they show up in the sidebar as pages of their own.
+
 ## remark and rehype plugins
 
 Pass plugins as you would to Storybook's docs addon, with `mdxPluginOptions` in the addon's options.

@@ -5,12 +5,12 @@ import { TextField, type TextFieldProps } from '@soroe/ui/preact';
 import { inEnglish } from './language';
 
 /**
- * 1 行の入力欄です。`<label>` と `id` で結ぶか、`aria-label` で名前を付けます。
+ * A field with one line. Name it with a `<label>` and an `id`, or with an `aria-label`.
  *
- * `invalid` は、使えない値のときに付けます。理由は、欄の近くに文字でも書きます。
+ * Set `invalid` when the value cannot be used, and say why in words near the field.
  */
 const meta: Meta<TextFieldProps> = {
-  title: '部品/TextField',
+  title: 'Components/TextField',
   component: TextField,
   args: { 'aria-label': 'Name', placeholder: 'Name', invalid: false, disabled: false },
 };

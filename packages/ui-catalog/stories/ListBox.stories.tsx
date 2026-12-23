@@ -28,14 +28,16 @@ const PLACES: ListItem[] = [
 ];
 
 /**
- * 絵・説明・まとまりのある一覧から選びます。
+ * Choose from a list with icons, descriptions and groups.
  *
- * - `ListBox`: いつも開いている一覧。`multiple` でいくつも選べる。Ctrl（⌘）+A で全部
- * - `RichSelect`: 閉じておく欄。文字だけの一覧なら、スマホで使いやすい `Select` にする
- * - どちらも、矢印・Home・End と、題の先頭の文字で動く
+ * - `ListBox`: a list that is always open. With `multiple`, any number can be chosen. Ctrl (⌘) + A
+ *   chooses all
+ * - `RichSelect`: a field that stays closed. For text alone, use `Select`, which is easier on
+ *   phones
+ * - In both, arrow keys, Home, End and the first letters of a title move
  */
 const meta: Meta<ListBoxProps> = {
-  title: '部品/ListBox',
+  title: 'Components/ListBox',
   component: ListBox,
   args: { label: 'Show', items: PLACES, selected: ['docs'] },
   argTypes: { items: { control: false } },
@@ -99,7 +101,7 @@ export const InAField: StoryObj<ListBoxProps> = {
     await expect(field).toHaveAttribute('aria-expanded', 'false');
   }),
 };
-/** 開いたままの見本。 */
+/** Shown open. */
 export const Open: StoryObj<ListBoxProps> = {
   render: () => <Closed />,
   play: inEnglish(async ({ canvas, userEvent }) => {

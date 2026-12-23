@@ -13,14 +13,15 @@ import {
 import { inEnglish } from './language';
 
 /**
- * 一緒に答える項目を、見える題でまとめます。中の欄に入ると、題も読まれます。
+ * Groups fields that are answered together under a visible title, which is read out on entering the
+ * first one.
  *
- * - `Choices` に見える質問を付けるときも、これで包む
- * - 1 つの欄だけの説明とエラーは `FormField`、いくつかの欄にまたがるものはここに書く
- * - ファイルは `FileField`。ボタンと言葉はブラウザーのもので、使う人の言語になる
+ * - Use it around `Choices` too, to give them a visible question
+ * - Text and errors for one field go in `FormField`, those for several fields here
+ * - `FileField` is for files. Its button and words are the browser's, in the language of the user
  */
 const meta: Meta<FieldsetProps> = {
-  title: '部品/Fieldset',
+  title: 'Components/Fieldset',
   component: Fieldset,
   args: {
     legend: 'Period',

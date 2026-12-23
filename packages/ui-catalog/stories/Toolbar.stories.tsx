@@ -19,15 +19,16 @@ import s from './layout.module.css';
 type Args = { onClick: () => void; onChange: (value: string) => void };
 
 /**
- * ツールバーの部品です。
+ * Parts of a toolbar.
  *
- * - `ToolButton` はアイコンだけ。`label` にはショートカットも添える（`Zoom in [⌥ +]`）
- * - 1 つ選ぶなら `ToolSelect`、いくつも選ぶなら `ToolMenu`
- * - `ToolButton` に無い属性（`aria-expanded` など）が要るときは `Tool`。大きさは同じで、中身はアイコンだけ
- * - 役割の違うまとまりの間にだけ `ToolSeparator` を置く
+ * - `ToolButton` is only an icon. Add the shortcut to its `label` (`Zoom in [⌥ +]`)
+ * - `ToolSelect` chooses one, `ToolMenu` several
+ * - For attributes that `ToolButton` does not have, such as `aria-expanded`, use `Tool`. It has the
+ *   same size and holds only an icon
+ * - `ToolSeparator` goes only between groups with different roles
  */
 const meta: Meta<Args> = {
-  title: '部品/Toolbar',
+  title: 'Components/Toolbar',
   args: { onClick: fn(), onChange: fn() },
 };
 export default meta;
@@ -74,7 +75,10 @@ export const Select: StoryObj<Args> = {
   }),
 };
 
-/** ときどき変えるだけのものは `iconOnly`。値は名前とツールチップにあり、選んでいる間は色が付く */
+/**
+ * `iconOnly` is for what changes now and then. The value is in the name and the tooltip, and the
+ * button is colored while something is chosen.
+ */
 export const IconOnly: StoryObj<Args> = {
   parameters: { docs: { story: { inline: false, height: '160px' } } },
   render: ({ onChange }) => (

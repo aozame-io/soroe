@@ -6,14 +6,14 @@ import { Button, Tooltip, type TooltipProps } from '@soroe/ui/preact';
 import { inEnglish } from './language';
 
 /**
- * 操作するものに、言葉を少し足します。ポインターを乗せるか、キーボードで行くと出ます。
+ * A few more words for something that can be used. They show on hover or keyboard focus.
  *
- * - 無くても使えることだけを書く。タッチの画面では出ないことがある
- * - 出た言葉の上へポインターを動かしても消えない。Escape で消える
- * - アイコンだけのボタンの名前は `IconButton` の `label` がそのまま出すので、これは要らない
+ * - Write only what people can do without: on touch screens it may never show
+ * - It stays while the pointer moves onto the words. Escape hides it
+ * - An icon button does not need it: `IconButton` shows its `label` this way already
  */
 const meta: Meta<TooltipProps> = {
-  title: '部品/Tooltip',
+  title: 'Components/Tooltip',
   component: Tooltip,
   args: {
     text: 'Everyone in the team sees it.',
@@ -37,7 +37,7 @@ export const Default: StoryObj<TooltipProps> = {
     await expect(tip).not.toBeVisible();
   }),
 };
-/** 出たままの見本。色やはみ出しを、自動の検査でも見る。 */
+/** Shown open. The automatic checks look at its colors and its edges too. */
 export const Open: StoryObj<TooltipProps> = {
   play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.tab();

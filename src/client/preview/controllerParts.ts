@@ -2,10 +2,12 @@
 import { prepareStory, type CsfModule, type PreparedStory } from '../../compose';
 import { csfMeta, storyExportFor } from '../../factoryTags';
 import { rendererOptions } from '../../rendererOptions';
-import type { Args, IndexEntry, Parameters, RendererModule } from '../../types';
+import type { Globals, IndexEntry, Parameters, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
+import { translateArgTypes, translator } from './docsTranslate';
 import { runDocsHooks } from './hub';
+import type { Current } from './overrides';
 import { sourceFor } from './source';
 
 import s from './docs.module.css';
@@ -56,18 +58,22 @@ export function prepareEntry(
 
 /** What the manager hears about the selected story (first time, or after its args changed). */
 export async function storyMessage(
-  c: { entry: IndexEntry; prepared: PreparedStory; args: Args },
+  c: Current,
   type: 'storyPrepared' | 'argsUpdated',
   renderer: RendererModule,
+  globals: Globals,
 ): Promise<ToManager> {
   const source = await sourceFor(c.prepared, c.entry, c.args, renderer);
   const base = { id: c.entry.id, args: serializeArgs(c.args), ...(source && { source }) };
-  if (type === 'argsUpdated') return { type, ...base };
+  const { argTypes: own, parameters } = c.prepared;
+  const translated = translateArgTypes(own, c.entry.id, translator(parameters, globals));
+  const argTypes = serializeArgTypes(translated);
+  if (type === 'argsUpdated') return { type, ...base, ...(translated !== own && { argTypes }) };
   return {
     type,
     ...base,
     initialArgs: serializeArgs(c.prepared.initialArgs),
-    argTypes: serializeArgTypes(c.prepared.argTypes),
+    argTypes,
     parameters: serializeArgs(c.prepared.parameters),
     storyGlobals: serializeArgs(c.prepared.storyGlobals),
   };

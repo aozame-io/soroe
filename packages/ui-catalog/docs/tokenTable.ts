@@ -1,8 +1,9 @@
-/** 「トークン」のページの表。値は CSS から読むので、トークンを変えてもこの表は直さなくてよい。 */
+/** The tables of the page "Tokens". The values come from the CSS, so they are never out of date. */
 import { h } from '@soroe/ui';
 
 import { resolveToken, tokensOf, type Theme } from './readTokens';
-import { TOKENS, type TokenGroup } from './tokenNames';
+import { TOKENS, type TokenGroup, type TokenName } from './tokenNames';
+import { USES } from './tokenUses';
 
 import baseCss from '../../ui/src/tokens/base.css' with { type: 'text' };
 import purposeCss from '../../ui/src/tokens/purpose.css' with { type: 'text' };
@@ -17,7 +18,7 @@ const text = (style: string): Node => h('span', { style }, 'Button 日本語 123
 const bar = (value: string): Node => h('span', { class: s['bar'], style: `width:${value}` });
 const box = (style: string): Node => h('span', { class: s['box'], style });
 
-/** 変数を 1 つ当てた見本。色の表と、絵にならないもの（重なり順・動き）には無い */
+/** A sample with one variable. Colors have a table of their own; layers and motion have nothing to see. */
 const SAMPLES: Partial<Record<TokenGroup, (value: string) => Node>> = {
   text: (value) => text(`font-size:${value}`),
   weight: (value) => text(`font-weight:${value}`),
@@ -45,13 +46,34 @@ const row = (cells: (Node | string | null)[]): Node =>
     cells.map((cell) => h('td', null, cell)),
   );
 
-/** 1 つのまとまりの表。色はライトとダークを並べる */
-export function tokenTable(group: TokenGroup): Node {
+const HEADS = {
+  en: {
+    name: 'Name',
+    use: 'Where it is used',
+    light: 'Light',
+    dark: 'Dark',
+    value: 'Value',
+    sample: 'Sample',
+  },
+  ja: {
+    name: '名前',
+    use: '使いどころ',
+    light: 'ライト',
+    dark: 'ダーク',
+    value: '値',
+    sample: '見本',
+  },
+  zh: { name: '名称', use: '用途', light: '浅色', dark: '深色', value: '值', sample: '示例' },
+};
+
+/** The table of one group. Colors are in light and dark, side by side. */
+export function tokenTable(group: TokenGroup, language: 'en' | 'ja' | 'zh' = 'en'): Node {
   const isColor = COLORS.has(group);
-  const heads = isColor
-    ? ['名前', '使いどころ', 'ライト', 'ダーク']
-    : ['名前', '使いどころ', '値', '見本'];
-  const rows = Object.entries(TOKENS[group]).map(([name, use]) => {
+  const { name: nameHead, use: useHead, light, dark, value, sample } = HEADS[language];
+  const heads = [nameHead, useHead, ...(isColor ? [light, dark] : [value, sample])];
+  const rows = Object.entries(TOKENS[group]).map(([name, english]) => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the keys of TOKENS are the names
+    const use = language === 'en' ? english : USES[language][name as TokenName];
     const code = h('span', { class: s['name'] }, name);
     return isColor
       ? row([code, use, colorCell('light', name), colorCell('dark', name)])
@@ -78,7 +100,7 @@ export function tokenTable(group: TokenGroup): Node {
   );
 }
 
-/** 元の色の一覧。`gray` のような系統ごとに、薄い順 */
+/** The base colors by family, such as `gray`, from light to dark. */
 export function basePalette(): { title: string; colors: Record<string, string> }[] {
   const families = new Map<string, Record<string, string>>();
   for (const [name, value] of BY_THEME.light) {

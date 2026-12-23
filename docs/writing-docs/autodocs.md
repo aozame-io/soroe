@@ -146,6 +146,7 @@ docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in
 | `docs.argTypes`              | The same for the `<ArgTypes>` block in MDX                                                                    |
 | `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                                                         |
 | `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))                                           |
+| `docs.translate`             | Titles, names and descriptions in the reader's language ([below](#in-more-than-one-language))                 |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.
@@ -170,3 +171,42 @@ export default meta;
 
 export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
+
+## In more than one language
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md)). Storybook has nothing like it._
+
+`parameters.docs.translate` replaces the words of the docs pages with those of the language chosen in the
+toolbar. The page is drawn again when the language changes. Return `undefined` to keep a text as it is:
+
+```ts file=.soroe/preview.ts project=translate
+import type { Preview } from '@soroe/soroe';
+
+const JAPANESE: Record<string, string> = {
+  'components-button': 'A button, in Japanese',
+  'components-button--disabled': 'Its disabled state, in Japanese',
+};
+
+export default {
+  parameters: {
+    docs: {
+      translate: ({ id }: { id: string }, { globals }: { globals: Record<string, unknown> }) =>
+        globals['locale'] === 'ja' ? JAPANESE[id] : undefined,
+    },
+  },
+} satisfies Preview;
+```
+
+The first argument is the text:
+
+| Key    | Value                                                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `kind` | `'title'` (one part of it), `'name'` (of a story), `'subtitle'`, `'component'`, `'story'` or `'arg'` (their description) |
+| `id`   | The component's id, the story's id, or for an arg `components-button--size`                                              |
+| `text` | The text without a translation. A description that comes from a comment is HTML, so look those up by `id`                |
+
+Return Markdown for descriptions. `**bold**`, `` `code` ``, links and lists work; in the args table lists do not.
+The Controls panel shows the translated descriptions of args too.
+
+For the sidebar, see [Custom labels](../configure/sidebar-and-urls.md#custom-labels), for pages in MDX
+[Pages in more than one language](./mdx.md#pages-in-more-than-one-language).

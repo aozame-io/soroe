@@ -7,6 +7,7 @@
 import type { IndexEntry } from '../../types';
 import type { TableSettings } from '../preview/argTypesTables';
 import type { SectionShow } from '../preview/docs';
+import type { Translate } from '../preview/docsTranslate';
 import type { Slugger } from './slugs';
 
 export type Resolved =
@@ -28,6 +29,8 @@ export type MdxScope = {
   mountComponent: (el: HTMLElement, render: () => unknown) => void;
   /** Heading ids of this page. */
   slugger: Slugger;
+  /** The project's `parameters.docs.translate`. */
+  translate: Translate;
   /** Work a block finishes after the render (the page waits for it before its table of contents). */
   pending: (work: Promise<void>) => void;
   /** Storybook's `useOf(of, validTypes)`: what an `of` points to, in Storybook's shape. */
