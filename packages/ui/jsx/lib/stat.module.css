@@ -1,0 +1,38 @@
+.stat {
+  display: grid;
+  gap: var(--soroe-space-2xs);
+  min-width: 0;
+}
+
+.label {
+  color: var(--soroe-text-muted);
+}
+
+.value {
+  font-size: var(--soroe-text-2xl);
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.change {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text-muted);
+}
+
+.change.is-success {
+  color: var(--soroe-success);
+}
+
+.change.is-danger {
+  color: var(--soroe-danger);
+}
+
+.hint {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}

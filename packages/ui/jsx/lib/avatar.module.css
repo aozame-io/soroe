@@ -20,3 +20,33 @@
   height: calc(2 * var(--soroe-control-m));
   font-size: var(--soroe-text-xl);
 }
+
+.avatar.is-s {
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  letter-spacing: -0.02em;
+}
+
+.avatar.is-square {
+  border-radius: var(--soroe-radius-m);
+}
+
+/* Each a little over the one before, with a line of the surface between them */
+.group {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.group > .avatar {
+  box-shadow: 0 0 0 2px var(--soroe-surface);
+}
+
+.group > .avatar:not(:first-child) {
+  margin-inline-start: calc(-1 * var(--soroe-space-s));
+}
+
+.avatar.more {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}

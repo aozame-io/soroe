@@ -5,7 +5,7 @@ also has a table of the props, made from the source.
 
 ## Do something
 
-- `Button`, `ButtonLink`, `IconButton`, `ToggleButton`, `CopyButton`: [Buttons](./buttons.md)
+- `Button`, `ButtonLink`, `ButtonGroup`, `IconButton`, `ToggleButton`, `CopyButton`: [Buttons](./buttons.md)
 - `Menu`, a button with a list of actions: [Menus, dialogs and popovers](./overlays.md#a-list-of-actions)
 - `CommandPalette`, all actions by name: [Menus, dialogs and popovers](./overlays.md#all-actions-by-name)
 - `Tool`, `ToolButton`, `ToolMenu`, `ToolSeparator`: [Toolbars](./toolbars.md)
@@ -23,12 +23,12 @@ also has a table of the props, made from the source.
 
 - `Choice`, `Choices`, `Switch`, `SegmentedControl`: a few things, all in sight
 - `Select`, `RichSelect`, `ListBox`, `ComboBox`, `MultiSelect`: out of a list
-- `Slider`, `RangeSlider`, `ColorPicker`: a value
+- `Slider`, `RangeSlider`, `Rating`, `ColorPicker`: a value
 
 ## Tell the user something
 
 - `Notice`, `Toasts`, `useToast`, `Toast`, `NoticeArea`, `ErrorBox`, `Empty`: [Feedback](./feedback.md)
-- `Progress`, `Spinner`, `Skeleton`, `Meter`: [Feedback](./feedback.md#waiting)
+- `Progress`, `ProgressCircle`, `Spinner`, `Skeleton`, `Meter`: [Feedback](./feedback.md#waiting)
 - `Badge`, `Dot`, `Tooltip`: [Feedback](./feedback.md#a-state-in-a-word) and
   [Menus, dialogs and popovers](./overlays.md#a-few-words-more)
 
@@ -43,9 +43,9 @@ also has a table of the props, made from the source.
 
 ## Show data
 
-- `Table`, `DataTable`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Tags`: [Data](./data.md)
-- `Avatar`, `Code`, `CodeBlock`, `Kbd`: [Data](./data.md#people-code-and-keys)
+- `Table`, `DataTable`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
+- `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
 
 ## Arrange the page
 
-- `AppLayout`, `Stack`, `Grid`, `Card`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
+- `AppLayout`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)

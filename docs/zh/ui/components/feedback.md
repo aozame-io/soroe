@@ -25,6 +25,27 @@ export default function Notices() {
 
 <!-- props: Notice -->
 
+## 较长的提示 {#a-longer-message}
+
+内容超过一句话时加上 `title`。传入 `onClose` 后会显示关闭按钮，按下时由你移除提示。必须先解决的问题不要传。
+
+```tsx file=src/PlanEnds.tsx live
+import { Notice } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function PlanEnds() {
+  const [shown, setShown] = useState(true);
+  if (!shown) return null;
+  return (
+    <Notice tone="warning" title="Your plan ends in 3 days" onClose={() => setShown(false)}>
+      After that, new members cannot be invited. What is already there stays as it is.
+    </Notice>
+  );
+}
+```
+
+<!-- props: Notice -->
+
 ## 会消失的消息 {#a-message-that-goes-away}
 
 轻提示（toast）告知某件事已完成。在 `UiProvider` 内用 `Toasts` 包住应用，就可以在其中任何地方调用 `useToast`：
@@ -93,6 +114,30 @@ export default function Waiting() {
 
 <!-- props: Progress Spinner Skeleton -->
 
+## 环形进度 {#progress-as-a-ring}
+
+`ProgressCircle` 是用于卡片或行内这类放不下进度条的地方的 `Progress`。大号的中间可以写几个字符。这些字符是给眼睛看的，
+屏幕阅读器得到的是数值本身。
+
+```tsx file=src/Uploading.tsx live
+import { ProgressCircle, Stack } from '@soroe/ui/react';
+
+export default function Uploading() {
+  return (
+    <Stack row gap="xl">
+      <Stack row gap="s">
+        <ProgressCircle label="Upload" value={7} max={10} /> 7 of 10 files
+      </Stack>
+      <ProgressCircle label="Upload" value={7} max={10} size="l">
+        70%
+      </ProgressCircle>
+    </Stack>
+  );
+}
+```
+
+<!-- props: ProgressCircle -->
+
 ## 有多少 {#how-much-there-is}
 
 `Meter` 用来度量有上限的东西，如存储空间。朗读的是 `text`，所以请把颜色表达的意思也写进去：
@@ -135,7 +180,8 @@ export default function States() {
 
 ## 空状态和错误 {#nothing-or-an-error}
 
-`Empty` 放在本应是列表的位置。请说明这里会有什么，以及如何得到它。`ErrorBox` 完整显示技术信息，包括换行。对不写代码的人来说，用 `Notice` 写一句通俗的话更好。
+`Empty` 放在本应是列表的位置。请说明这里会有什么，以及如何得到它：`title` 写缺少什么，正文写原因或该怎么做，执行这个操作的按钮放在 `actions` 中。
+上方的 `icon` 只是给眼睛看的。`ErrorBox` 完整显示技术信息，包括换行。对不写代码的人来说，用 `Notice` 写一句通俗的话更好。
 
 ```tsx file=src/NoOrders.tsx live
 import { Button, Empty, ErrorBox, Stack } from '@soroe/ui/react';
@@ -143,9 +189,8 @@ import { Button, Empty, ErrorBox, Stack } from '@soroe/ui/react';
 export default function NoOrders() {
   return (
     <Stack>
-      <Empty>
-        <p>No orders yet. They show here as soon as someone buys something.</p>
-        <Button>Open the shop</Button>
+      <Empty title="No orders yet" actions={<Button>Open the shop</Button>}>
+        They show here as soon as someone buys something.
       </Empty>
       <ErrorBox>{'TypeError: price is undefined\n    at total (cart.ts:12)'}</ErrorBox>
     </Stack>
@@ -155,4 +200,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: aa942cbdd630 -->
+<!-- translated from: fd6493da1d2d -->

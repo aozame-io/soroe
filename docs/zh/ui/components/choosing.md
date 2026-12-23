@@ -278,6 +278,30 @@ export default function Budget() {
 
 <!-- props: Slider RangeSlider -->
 
+## 评分 {#a-rating}
+
+`Rating` 是用星星打分的组件。每颗星都是一个单选按钮，所以可以用方向键更改，表单会以 `name` 提交它。加上 `readOnly` 后只显示别人给出的评分，
+3.5 这样的值也会原样画出。请在星星旁边写上数字。
+
+```tsx file=src/Review.tsx live
+import { Rating, Stack } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Review() {
+  const [stars, setStars] = useState(4);
+  return (
+    <Stack>
+      <Rating label="Your rating" value={stars} onChange={setStars} />
+      <Stack row gap="s">
+        <Rating label="Average rating" value={3.5} readOnly /> 3.5 (128)
+      </Stack>
+    </Stack>
+  );
+}
+```
+
+<!-- props: Rating -->
+
 ## 颜色 {#colors}
 
 ```tsx file=src/BrandColor.tsx live
@@ -298,4 +322,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: e959073e1b93 -->
+<!-- translated from: dd19ffe19858 -->

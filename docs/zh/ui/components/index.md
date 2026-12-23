@@ -4,7 +4,7 @@
 
 ## 执行操作 {#do-something}
 
-- `Button`、`ButtonLink`、`IconButton`、`ToggleButton`、`CopyButton`：[按钮](./buttons.md)
+- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`：[按钮](./buttons.md)
 - `Menu`，打开操作列表的按钮：[菜单、对话框和弹出框](./overlays.md#a-list-of-actions)
 - `CommandPalette`，按名称查找所有操作：[菜单、对话框和弹出框](./overlays.md#all-actions-by-name)
 - `Tool`、`ToolButton`、`ToolMenu`、`ToolSeparator`：[工具栏](./toolbars.md)
@@ -22,12 +22,12 @@
 
 - `Choice`、`Choices`、`Switch`、`SegmentedControl`：选项不多，全部可见
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`：从列表中选择
-- `Slider`、`RangeSlider`、`ColorPicker`：选择一个值
+- `Slider`、`RangeSlider`、`Rating`、`ColorPicker`：选择一个值
 
 ## 告知用户 {#tell-the-user-something}
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
-- `Progress`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
+- `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
 ## 在页面上方打开 {#open-something-over-the-page}
@@ -41,11 +41,11 @@
 
 ## 显示数据 {#show-data}
 
-- `Table`、`DataTable`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Tags`：[数据](./data.md)
-- `Avatar`、`Code`、`CodeBlock`、`Kbd`：[数据](./data.md#people-code-and-keys)
+- `Table`、`DataTable`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 
 ## 组织页面 {#arrange-the-page}
 
-- `AppLayout`、`Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: e2081dffaecd -->
+<!-- translated from: 156368a9106b -->

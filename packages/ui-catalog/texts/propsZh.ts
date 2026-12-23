@@ -145,7 +145,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '补充的几个字。触摸屏可能不显示，所以不要写用户必须知道的内容。',
   'Draws the control: `(control) => <Button {...control}>Save</Button>`.':
     '绘制控件：`(control) => <Button {...control}>Save</Button>`。',
-  'The picture. Without one, the first letters of the name show.': '图片。没有时显示名字的首字母。',
   'The name is written beside it: screen readers do not have to say it twice.':
     '名字就写在旁边：屏幕阅读器不必读两遍。',
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
@@ -316,4 +315,83 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
     '正在执行：显示转动的标记，再次按下不会有任何作用。与 `disabled` 不同，它会保留焦点。',
   'What the form sends along, as hidden fields.': '随表单一起发送的内容，写成隐藏字段。',
+  'A few words in bold above the text, when the text is longer than a sentence.':
+    '文字上方加粗的几个词。内容超过一句话时使用。',
+  'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved.':
+    '传入后会显示关闭按钮，按下时被调用。通知由应用移除；必须留到问题解决为止的通知不要传。',
+  'A drawing above the words: `<SearchIcon />`. It says nothing by itself.':
+    '文字上方的图标，例如 `<SearchIcon />`。它本身不表达任何意思。',
+  'What is missing, in a few words: `No results`.': '用几个词说明缺少什么，例如 `No results`。',
+  'Why, or how to get something here. Alone, it is the whole message.':
+    '原因，或者怎样才能有内容。只传它时，它就是全部信息。',
+  'Below the words: the `Button` that brings the first thing here.':
+    '放在文字下方：用来添加第一项内容的 `Button`。',
+  'What the box holds, in bold at its top. With `level` it is a heading.':
+    '盒子里是什么，以粗体显示在顶部。加上 `level` 后成为标题。',
+  'Makes the title a heading, so that screen readers can go from one card to the next.':
+    '把标题变成标题元素，屏幕阅读器可以从一张卡片跳到下一张。',
+  'Beside the title, at the end of its line: a `Button`, a `Badge`.':
+    '放在标题行的末尾：`Button`、`Badge` 等。',
+  'Below a line at the bottom: what goes on from here, or when it was changed.':
+    '放在底部分隔线下方：后续的操作，或修改的时间。',
+  'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
+    '图片。没有或无法加载时，显示名字的首字母。',
+  '`s` for a row of a table or a line of text.': '`s` 用于表格的行或文字行内。',
+  'With corners: a team, a project or a company, where a circle is a person.':
+    '带角的形状：用于团队、项目或公司，圆形则表示人。',
+  'Who they are, for screen readers: `Members`.': '这些人是谁，供屏幕阅读器使用，例如 `Members`。',
+  'The people, the most important first.': '人员列表，最重要的排在前面。',
+  'How many are shown. The rest is a number: `+3`.': '显示多少人。其余的显示为数字，例如 `+3`。',
+  'What the buttons have in common, for screen readers: `Text style`.':
+    '这些按钮的共同用途，供屏幕阅读器使用，例如 `Text style`。',
+  '`Button`s, `ButtonLink`s, `ToggleButton`s or a `MenuButton`.':
+    '放入 `Button`、`ButtonLink`、`ToggleButton` 或 `MenuButton`。',
+  'For its place on the page.': '用于它在页面中的位置。',
+  'Width by height: `16 / 9`, `1`.': '宽除以高，例如 `16 / 9`、`1`。',
+  'One picture, video, map or frame. It fills the box, and is cut where it does not fit.':
+    '一张图片、一个视频、地图或框架。它会填满盒子，放不下的部分被裁掉。',
+  'The text, as plain text.': '文字内容，纯文本。',
+  'What was looked for: one word or several. Upper and lower case are the same.':
+    '搜索的词，一个或多个。不区分大小写。',
+  'What is rated, for screen readers: `Your rating`.':
+    '评的是什么，供屏幕阅读器使用，例如 `Your rating`。',
+  'How many stars are chosen. In a view that only shows it, halves and the like are drawn too.':
+    '选中了几颗星。仅供显示时，半颗星之类的值也会画出。',
+  'The stars it starts with, where the browser keeps the value: a form without client JavaScript.':
+    '初始的星数，用于由浏览器保存值的场合：没有客户端 JavaScript 的表单。',
+  'How many stars there are.': '一共有几颗星。',
+  'The name it is sent under in a form. Without one it is not sent.':
+    '在表单中提交时使用的名称。没有则不会提交。',
+  'Only shows a rating, as one picture with its value in words.':
+    '只显示评分：作为一张图，并用文字给出数值。',
+  'The moment: a `Date`, a time in milliseconds, or text that `Date` reads (ISO 8601).':
+    '时刻：`Date`、毫秒数，或 `Date` 能读取的文字（ISO 8601）。',
+  "The moment to count from. With it the words never change by themselves, and a server writes the same as the browser. Without it, the browser's clock is used and the words keep up with it.":
+    '起算的时刻。传入后文字不会自行变化，服务器与浏览器写出的内容相同。不传则使用浏览器的时钟，文字随时间更新。',
+  'Left out, the language of the provider or of the page.': '省略时使用 provider 或页面的语言。',
+  'What the number is: `Orders today`.': '这个数字是什么，例如 `Orders today`。',
+  "The number, already in the form of the reader's country: `1,204`, `¥3,400`.":
+    '数字，已按读者所在国家的格式写好，例如 `1,204`、`¥3,400`。',
+  'How it changed, in words that say the direction themselves: `12% more than last week`.':
+    '变化情况，文字本身要说明方向，例如 `12% more than last week`。',
+  'An arrow in front of `change`. It is not read: the words say it.':
+    '`change` 前面的箭头。不会被读出：方向由文字说明。',
+  'Whether the change is good or bad. Up is not always good, so it is yours to say.':
+    '变化是好是坏。上升不一定是好事，所以由你来决定。',
+  'Small, below everything: where the number comes from, or when.':
+    '显示在最下方的小字：数字的来源或时间。',
+  'What the list is of, for screen readers: `History of the order`.':
+    '这是什么的列表，供屏幕阅读器使用，例如 `History of the order`。',
+  '`TimelineItem`s, in the order they happened or will happen.':
+    '按发生或将要发生的顺序放入 `TimelineItem`。',
+  'What happened, in a few words.': '用几个词说明发生了什么。',
+  'When, as text: a `RelativeTime`, a date.': '时间，以文字表示：`RelativeTime` 或日期。',
+  'In the dot on the line: `<CheckIcon />`. It says nothing by itself.':
+    '线上圆点中的图标，例如 `<CheckIcon />`。它本身不表达任何意思。',
+  'The color of the dot. Never the only sign: the title says the same.':
+    '圆点的颜色。不能是唯一的标志：标题要表达同样的意思。',
+  'More about it, below the title.': '标题下方的详细说明。',
+  '`l` has room for a few characters in its middle.': '`l` 的中间可以写几个字符。',
+  'In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself.':
+    '显示在 `l` 中间、给眼睛看的文字，例如 `70%`。屏幕阅读器得到的是数值本身。',
 };

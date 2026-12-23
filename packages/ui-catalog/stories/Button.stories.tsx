@@ -2,7 +2,7 @@
 import { ResetIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
-import { Button, ButtonLink, IconButton, type ButtonProps } from '@soroe/ui/preact';
+import { Button, ButtonGroup, ButtonLink, IconButton, type ButtonProps } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
 
@@ -18,11 +18,13 @@ import { inEnglish } from './language';
  * - While people wait after a press, `busy`: the focus stays, and another press does nothing
  * - In tight places such as rows and tables, use `IconButton`. For a link that looks like a button,
  *   use `ButtonLink`
+ * - Buttons for one thing, such as back and forward, can be joined in a `ButtonGroup`. Give it a
+ *   `label` that says what they share
  */
 const meta: Meta<ButtonProps> = {
   title: 'Components/Button',
   component: Button,
-  subcomponents: { ButtonLink, IconButton },
+  subcomponents: { ButtonLink, IconButton, ButtonGroup },
   args: {
     children: 'Save',
     tone: 'neutral',
@@ -66,4 +68,19 @@ export const IconOnly: StoryObj<ButtonProps> = {
 };
 export const Link: StoryObj<ButtonProps> = {
   render: () => <ButtonLink href="https://aozame-io.github.io/soroe/">Documentation</ButtonLink>,
+};
+
+/** Joined into one shape, with one line between two buttons. Screen readers hear the `label` once. */
+export const Group: StoryObj<ButtonProps> = {
+  render: () => (
+    <ButtonGroup label="History">
+      <Button>Undo</Button>
+      <Button>Redo</Button>
+      <Button disabled>Reset</Button>
+    </ButtonGroup>
+  ),
+  play: inEnglish(async ({ canvas }) => {
+    const group = canvas.getByRole('group', { name: 'History' });
+    await expect(group.querySelectorAll('button')).toHaveLength(3);
+  }),
 };

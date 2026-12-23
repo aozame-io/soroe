@@ -1,0 +1,132 @@
+/** The texts Soroe UI writes itself: words that were searched for, and how long ago something was. */
+import { afterEach, describe, expect, test } from 'bun:test';
+
+import { flush, setupDom, waitFor } from './dom';
+import { all, clear, draw, one } from './stage';
+
+setupDom();
+const ui = await import('../packages/ui/jsx/index');
+const { distanceOf, nextLook } = await import('../packages/ui/jsx/lib/relativeParts');
+const { partsOf } = await import('../packages/ui/jsx/lib/highlightParts');
+const { en, ja, zhHans } = await import('../packages/ui/jsx/lib/words');
+
+afterEach(clear);
+
+const texts = (selector: string): string[] => all(selector).map((el) => el.textContent);
+
+describe('words that were searched for', () => {
+  test('are marked whatever their case, the longer word first', () => {
+    expect(partsOf('A Button', 'button')).toEqual([
+      { text: 'A ', hit: false },
+      { text: 'Button', hit: true },
+    ]);
+    expect(partsOf('aaa', ['a', 'aa']).map((part) => part.text)).toEqual(['aa', 'a']);
+    expect(partsOf('a.b', '.').map((part) => part.hit)).toEqual([false, true, false]);
+  });
+  test('nothing to look for leaves the text whole, and no text leaves nothing', () => {
+    expect(partsOf('abc', '')).toEqual([{ text: 'abc', hit: false }]);
+    expect(partsOf('abc', [])).toEqual([{ text: 'abc', hit: false }]);
+    expect(partsOf('', 'a')).toEqual([]);
+    expect(partsOf('', [])).toEqual([]);
+  });
+  test('the component writes a mark for each', () => {
+    draw(ui.Highlight, { query: ['save', 'file'], children: 'Save the file now' });
+    expect(texts('mark')).toEqual(['Save', 'file']);
+    expect(one('mark').parentElement?.textContent).toBe('Save the file now');
+  });
+});
+
+describe('how long ago', () => {
+  const NOW = Date.UTC(2026, 11, 22, 12);
+  const S = 1000;
+  const MIN = 60 * S;
+  const H = 60 * MIN;
+  const D = 24 * H;
+  test.each([
+    [0, 0, 'second'],
+    [-44 * S, 0, 'second'],
+    [-45 * S, -1, 'minute'],
+    [-3 * MIN, -3, 'minute'],
+    [44 * MIN, 44, 'minute'],
+    [-45 * MIN, -1, 'hour'],
+    [-21 * H, -21, 'hour'],
+    [-22 * H, -1, 'day'],
+    [25 * D, 25, 'day'],
+    [-26 * D, -1, 'month'],
+    [70 * D, 2, 'month'],
+    [-340 * D, -1, 'year'],
+    [800 * D, 2, 'year'],
+  ] as const)('%d ms from now is %d %s', (diff, value, unit) => {
+    const got = distanceOf(NOW + diff, NOW);
+    expect([got.value + 0, got.unit]).toEqual([value, unit]);
+  });
+  test('the words are looked at again sooner while they change by the minute', () => {
+    expect(nextLook('second')).toBe(nextLook('minute'));
+    expect(nextLook('minute')).toBeLessThan(nextLook('hour'));
+    expect(nextLook('hour')).toBe(nextLook('year'));
+  });
+  test('from a given moment, the words and the exact time are there at once', () => {
+    draw(ui.RelativeTime, { date: NOW - 3 * MIN, now: NOW, locale: 'en' });
+    expect(one('time').textContent).toBe('3 minutes ago');
+    expect(one('time').getAttribute('datetime')).toBe('2026-12-22T11:57:00.000Z');
+    draw(ui.RelativeTime, { date: '2026-12-23T12:00:00Z', now: new Date(NOW), locale: 'ja' });
+    expect(one('time').textContent).toBe('明日');
+  });
+  test('what is not a date shows nothing', () => {
+    draw(ui.RelativeTime, { date: 'soon', now: NOW });
+    expect(all('time')).toEqual([]);
+  });
+  /** The timers that run while `body` does, and what each one calls. */
+  const withTimers = async (body: (running: Map<unknown, () => void>) => Promise<void>) => {
+    const real = { set: globalThis.setInterval, clear: globalThis.clearInterval };
+    const running = new Map<unknown, () => void>();
+    globalThis.setInterval = ((tick: () => void, ms?: number) => {
+      const timer = real.set(tick, ms);
+      running.set(timer, tick);
+      return timer;
+    }) as typeof setInterval;
+    globalThis.clearInterval = ((timer: Parameters<typeof clearInterval>[0]) => {
+      running.delete(timer);
+      real.clear(timer);
+    }) as typeof clearInterval;
+    try {
+      await body(running);
+    } finally {
+      globalThis.setInterval = real.set;
+      globalThis.clearInterval = real.clear;
+    }
+  };
+  test('without one, it is the day until the clock of the browser is read, and no timer is left', () =>
+    withTimers(async (running) => {
+      const then = Date.now() - 2 * H;
+      draw(ui.RelativeTime, { date: then, locale: 'en' });
+      expect([one('time').textContent, one('time').title]).toEqual([
+        new Date(then).toISOString().slice(0, 10),
+        '',
+      ]);
+      await waitFor(() => one('time').title !== '');
+      expect(one('time').textContent).toBe('2 hours ago');
+      await waitFor(() => running.size === 1);
+      clear();
+      await waitFor(() => running.size === 0);
+      await flush(60);
+      expect(running.size).toBe(0);
+    }));
+  test('without one, the words follow the clock', () =>
+    withTimers(async (running) => {
+      // 100 ms before it is 45 seconds ago, where `now` becomes a minute
+      draw(ui.RelativeTime, { date: Date.now() - 45_000 + 100, locale: 'en' });
+      await waitFor(() => one('time').textContent === 'now');
+      await waitFor(() => running.size === 1);
+      await flush(150);
+      expect(one('time').textContent).toBe('now');
+      for (const tick of running.values()) tick();
+      await waitFor(() => one('time').textContent === '1 minute ago');
+    }));
+});
+
+test('a rating and the people who are not shown have their words in each language', () => {
+  expect([en.outOf(3, 5), en.more(2)]).toEqual(['3 of 5', '2 more']);
+  expect([ja.outOf(3, 5), ja.more(2)]).toEqual(['5 のうち 3', 'ほか 2 人']);
+  expect([zhHans.outOf(3, 5), zhHans.more(2)]).toEqual(['3（满分 5）', '另外 2 人']);
+});

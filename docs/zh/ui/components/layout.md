@@ -90,6 +90,57 @@ export default function Products() {
 
 <!-- props: Grid Card -->
 
+## 卡片的各部分 {#the-parts-of-a-card}
+
+`title`、`actions`、`footer` 把 `Card` 常见的部分放在固定的位置。加上 `level` 后，标题成为标题元素。
+
+```tsx file=src/Members.tsx live
+import { Badge, Button, Card } from '@soroe/ui/react';
+
+export default function Members() {
+  return (
+    <Card
+      title="Members"
+      level={2}
+      actions={
+        <>
+          <Badge>3</Badge>
+          <Button size="s">Invite…</Button>
+        </>
+      }
+      footer="Changed 2 days ago"
+    >
+      Everyone here can edit this project.
+    </Card>
+  );
+}
+```
+
+<!-- props: Card -->
+
+## 保持形状的盒子 {#a-box-that-keeps-its-shape}
+
+`AspectRatio` 在任何宽度下都保持图片、视频或地图的形状，内容加载出来时页面不会跳动。里面的内容会填满盒子，超出的部分被裁掉。
+
+```tsx file=src/Cover.tsx live
+import { AspectRatio } from '@soroe/ui/react';
+
+export default function Cover() {
+  return (
+    <div style={{ maxWidth: 320 }}>
+      <AspectRatio ratio={16 / 9}>
+        <svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hills">
+          <rect width="40" height="40" fill="#bcd7f5" />
+          <path d="M0 30 Q10 16 20 28 T40 24 V40 H0Z" fill="#3f8f6b" />
+        </svg>
+      </AspectRatio>
+    </div>
+  );
+}
+```
+
+<!-- props: AspectRatio -->
+
 ## 标题和线条 {#headings-and-lines}
 
 `Heading` 的大小由 `level` 决定。请根据它在页面中的位置选择级别，而不是想要的大小。每个页面一个 `level={1}`，并且不要跳级。
@@ -108,4 +159,4 @@ export default function Products() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: 8e65b1f01c7d -->
+<!-- translated from: d66faa4e5fd8 -->

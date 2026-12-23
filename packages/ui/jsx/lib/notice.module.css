@@ -1,45 +1,67 @@
+/*
+ * A light wash of the tone over the surface, so that it stands out from the cards around it. The
+ * wash is see-through, and a notice may lie over the page: the surface goes under it.
+ */
 .notice {
+  --tone: var(--soroe-accent-mark);
+  --wash: var(--soroe-accent-soft);
+
   display: flex;
   gap: var(--soroe-space-m);
-  align-items: center;
+  align-items: start;
   padding: var(--soroe-space-m) var(--soroe-space-l);
-  background: var(--soroe-surface-raised);
-  border: 1px solid var(--soroe-accent-mark);
+  background: linear-gradient(var(--wash), var(--wash)), var(--soroe-surface-raised);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--soroe-surface-raised));
+  border-inline-start: 3px solid var(--tone);
   border-radius: var(--soroe-radius-m);
 }
 
+/* On the first line of the text, however many lines there are */
 .notice > svg {
-  color: var(--soroe-accent-text);
+  flex: none;
+  margin-block: calc((1lh - var(--soroe-icon-m)) / 2);
+  color: var(--tone);
 }
 
 .notice.is-success {
-  border-color: var(--soroe-success);
-}
-
-.notice.is-success > svg {
-  color: var(--soroe-success);
+  --tone: var(--soroe-success);
+  --wash: color-mix(in srgb, var(--soroe-success-soft) 45%, transparent);
 }
 
 .notice.is-warning {
-  border-color: var(--soroe-warning);
-}
-
-.notice.is-warning > svg {
-  color: var(--soroe-warning);
+  --tone: var(--soroe-warning);
+  --wash: color-mix(in srgb, var(--soroe-warning-soft) 45%, transparent);
 }
 
 .notice.is-danger {
-  border-color: var(--soroe-danger);
-}
-
-.notice.is-danger > svg {
-  color: var(--soroe-danger);
+  --tone: var(--soroe-danger);
+  --wash: color-mix(in srgb, var(--soroe-danger-soft) 45%, transparent);
 }
 
 .text {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.title {
+  display: block;
+  font-weight: var(--soroe-weight-medium);
+}
+
+/* Buttons are higher than a line of text: the text stays on their middle while it is one line */
+.notice > .actions {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  margin-block: calc((1lh - var(--soroe-control-s)) / 2);
+}
+
+@media (forced-colors: active) {
+  .notice {
+    border-color: CanvasText;
+  }
 }
 
 /* Clicks go through where there is no notice */

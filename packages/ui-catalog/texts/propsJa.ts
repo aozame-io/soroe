@@ -151,8 +151,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '短い補足。タッチ画面では出ないことがあるので、知らないと困ることは書きません。',
   'Draws the control: `(control) => <Button {...control}>Save</Button>`.':
     '部品を描きます。例: `(control) => <Button {...control}>Save</Button>`',
-  'The picture. Without one, the first letters of the name show.':
-    '写真。無ければ、名前の頭文字が出ます。',
   'The name is written beside it: screen readers do not have to say it twice.':
     '隣に名前が書いてあります。読み上げソフトが 2 回読まずに済みます。',
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
@@ -332,4 +330,86 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '押したことの途中です。印が回り、もう一度押しても何も起きません。`disabled` と違い、フォーカスは残ります。',
   'What the form sends along, as hidden fields.':
     'フォームで一緒に送るもの。非表示の欄で書きます。',
+  'A few words in bold above the text, when the text is longer than a sentence.':
+    '文の上に太字で出す短い言葉。文が 1 文より長いときに付けます。',
+  'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved.':
+    '渡すと閉じるボタンが出て、押されたときに呼ばれます。通知を消すのは使う側です。解決するまで残すものには渡しません。',
+  'A drawing above the words: `<SearchIcon />`. It says nothing by itself.':
+    '言葉の上に出す絵。例: `<SearchIcon />`。絵だけでは何も伝えません。',
+  'What is missing, in a few words: `No results`.': '何が無いのかを短く書きます。例: `No results`',
+  'Why, or how to get something here. Alone, it is the whole message.':
+    '無い理由か、どうすれば出るか。これだけを渡すと、これが全文になります。',
+  'Below the words: the `Button` that brings the first thing here.':
+    '言葉の下に置くもの。最初の 1 つを作る `Button` など。',
+  'What the box holds, in bold at its top. With `level` it is a heading.':
+    '箱の中身の名前。上に太字で出ます。`level` を付けると見出しになります。',
+  'Makes the title a heading, so that screen readers can go from one card to the next.':
+    '題名を見出しにします。読み上げソフトでカードからカードへ移れます。',
+  'Beside the title, at the end of its line: a `Button`, a `Badge`.':
+    '題名の行の終わりに置くもの。`Button` や `Badge` など。',
+  'Below a line at the bottom: what goes on from here, or when it was changed.':
+    '下の線の下に置くもの。この先の操作や、変更した日など。',
+  'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
+    '写真。無いときと読み込めないときは、名前の頭文字が出ます。',
+  '`s` for a row of a table or a line of text.': '`s` は表の行や文の中に置くとき。',
+  'With corners: a team, a project or a company, where a circle is a person.':
+    '角のある形にします。チーム・プロジェクト・会社に使い、丸は人に使います。',
+  'Who they are, for screen readers: `Members`.': '誰なのか。読み上げソフト用です。例: `Members`',
+  'The people, the most important first.': '人の一覧。大事な人を先に書きます。',
+  'How many are shown. The rest is a number: `+3`.':
+    '何人まで見せるか。残りは `+3` のような数になります。',
+  'What the buttons have in common, for screen readers: `Text style`.':
+    'ボタンに共通すること。読み上げソフト用です。例: `Text style`',
+  '`Button`s, `ButtonLink`s, `ToggleButton`s or a `MenuButton`.':
+    '`Button`・`ButtonLink`・`ToggleButton`・`MenuButton` を入れます。',
+  'For its place on the page.': 'ページの中での置き方のため。',
+  'Width by height: `16 / 9`, `1`.': '幅を高さで割った値。例: `16 / 9`、`1`',
+  'One picture, video, map or frame. It fills the box, and is cut where it does not fit.':
+    '写真・動画・地図・フレームのどれか 1 つ。箱いっぱいに広がり、収まらない分は切れます。',
+  'The text, as plain text.': '文。文字だけで渡します。',
+  'What was looked for: one word or several. Upper and lower case are the same.':
+    '探した言葉。1 つでもいくつでも渡せます。大文字と小文字は区別しません。',
+  'What is rated, for screen readers: `Your rating`.':
+    '何の評価か。読み上げソフト用です。例: `Your rating`',
+  'How many stars are chosen. In a view that only shows it, halves and the like are drawn too.':
+    '選ばれている星の数。見せるだけのときは、半分などの値もそのまま描きます。',
+  'The stars it starts with, where the browser keeps the value: a form without client JavaScript.':
+    '最初の星の数。値をブラウザーに任せるとき（クライアントの JavaScript が無いフォーム）に使います。',
+  'How many stars there are.': '星の数。',
+  'The name it is sent under in a form. Without one it is not sent.':
+    'フォームで送るときの名前。無ければ送られません。',
+  'Only shows a rating, as one picture with its value in words.':
+    '評価を見せるだけにします。値を言葉で持つ 1 枚の絵になります。',
+  'The moment: a `Date`, a time in milliseconds, or text that `Date` reads (ISO 8601).':
+    '時刻。`Date`、ミリ秒の数、`Date` が読める文字（ISO 8601）のどれかで渡します。',
+  "The moment to count from. With it the words never change by themselves, and a server writes the same as the browser. Without it, the browser's clock is used and the words keep up with it.":
+    '数え始める時刻。渡すと言葉はひとりでに変わらず、サーバーとブラウザーが同じ文字を書きます。渡さないとブラウザーの時計から数え、時間が経つと言葉も変わります。',
+  'Left out, the language of the provider or of the page.':
+    '省くと、プロバイダーかページの言語になります。',
+  'What the number is: `Orders today`.': '何の数字か。例: `Orders today`',
+  "The number, already in the form of the reader's country: `1,204`, `¥3,400`.":
+    '数字。読む人の国の書き方にしてから渡します。例: `1,204`、`¥3,400`',
+  'How it changed, in words that say the direction themselves: `12% more than last week`.':
+    'どう変わったか。向きが言葉で分かるように書きます。例: `12% more than last week`',
+  'An arrow in front of `change`. It is not read: the words say it.':
+    '`change` の前の矢印。読み上げません。向きは言葉で伝えます。',
+  'Whether the change is good or bad. Up is not always good, so it is yours to say.':
+    '変化が良いか悪いか。増えるのがいつも良いとは限らないので、使う側が決めます。',
+  'Small, below everything: where the number comes from, or when.':
+    'いちばん下に小さく出すもの。数字の出どころや、いつの数字かなど。',
+  'What the list is of, for screen readers: `History of the order`.':
+    '何の一覧か。読み上げソフト用です。例: `History of the order`',
+  '`TimelineItem`s, in the order they happened or will happen.':
+    '`TimelineItem` を、起きた順か起きる順に入れます。',
+  'What happened, in a few words.': '起きたことを短く書きます。',
+  'When, as text: a `RelativeTime`, a date.':
+    'いつのことか。文字で渡します。`RelativeTime` や日付など。',
+  'In the dot on the line: `<CheckIcon />`. It says nothing by itself.':
+    '線の上の点に入れる絵。例: `<CheckIcon />`。絵だけでは何も伝えません。',
+  'The color of the dot. Never the only sign: the title says the same.':
+    '点の色。色だけに意味を持たせず、同じことを題名でも伝えます。',
+  'More about it, below the title.': '題名の下に出す詳しい話。',
+  '`l` has room for a few characters in its middle.': '`l` は真ん中に数文字を書けます。',
+  'In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself.':
+    '`l` の真ん中に出す文字。目で見るためのものです。例: `70%`。読み上げソフトには値そのものが伝わります。',
 };

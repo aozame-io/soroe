@@ -1,0 +1,17 @@
+.aspect {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-m);
+}
+
+.aspect > * {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}

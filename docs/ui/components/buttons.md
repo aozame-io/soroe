@@ -93,3 +93,23 @@ export default function CopyLink() {
 ```
 
 <!-- props: CopyButton -->
+
+## Buttons that belong together
+
+`ButtonGroup` joins buttons for one thing into one shape, such as back and forward. `label` says what they share. To choose one of
+several, use a [`SegmentedControl`](./choosing.md#one-of-a-few).
+
+```tsx file=src/History.tsx live
+import { Button, ButtonGroup } from '@soroe/ui/react';
+
+export default function History() {
+  return (
+    <ButtonGroup label="History">
+      <Button>Undo</Button>
+      <Button>Redo</Button>
+    </ButtonGroup>
+  );
+}
+```
+
+<!-- props: ButtonGroup -->

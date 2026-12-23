@@ -254,3 +254,124 @@ An `Avatar` without a picture shows the first letters of the name. With `isNamed
 beside it. `CodeBlock` shows code as it is, without colors.
 
 <!-- props: Avatar CodeBlock Kbd Code -->
+
+## Several people
+
+`AvatarGroup` shows several people in little room. Past `max`, the rest is a number, which screen readers hear in words. An `Avatar`
+whose picture cannot be loaded shows the letters, and `square` is for a team or a project.
+
+```tsx file=src/Team.tsx live
+import { Avatar, AvatarGroup, Stack } from '@soroe/ui/react';
+
+const people = [
+  { name: 'Aoi Tanaka' },
+  { name: 'Ben Okafor' },
+  { name: 'Chloé Martin' },
+  { name: 'Dai Nguyen' },
+  { name: 'Eva Novak' },
+];
+
+export default function Team() {
+  return (
+    <Stack row>
+      <Avatar name="Design team" square />
+      <AvatarGroup label="Members" people={people} max={3} />
+    </Stack>
+  );
+}
+```
+
+<!-- props: AvatarGroup -->
+
+## Numbers that matter
+
+`Stat` shows one number with its name and how it changed. Write `value` in the form of the reader's country. The arrow of `trend`
+is not read, so `change` says the direction in words. Up is not always good: `tone` says whether the change is good or bad.
+
+```tsx file=src/Today.tsx live
+import { Card, Grid, Stat } from '@soroe/ui/react';
+
+export default function Today() {
+  return (
+    <Grid>
+      <Card>
+        <Stat
+          label="Orders today"
+          value="1,204"
+          change="12% more than yesterday"
+          trend="up"
+          tone="success"
+        />
+      </Card>
+      <Card>
+        <Stat
+          label="Failed payments"
+          value="18"
+          change="5 more than yesterday"
+          trend="up"
+          tone="danger"
+        />
+      </Card>
+    </Grid>
+  );
+}
+```
+
+<!-- props: Stat -->
+
+## What happened, and when
+
+`Timeline` is an ordered list of what happened, along a line. `tone` and `icon` are for the eye, so the `title` says the same in
+words. `RelativeTime` writes a moment as its distance from now, in the words of the language, and shows the exact time when it is
+pointed at. With `now` it counts from that moment, and a server writes the same as the browser; without it, it follows the clock.
+
+```tsx file=src/OrderHistory.tsx live
+import { RelativeTime, Timeline, TimelineItem } from '@soroe/ui/react';
+
+const now = '2026-12-22T12:00:00Z';
+
+export default function OrderHistory() {
+  return (
+    <Timeline label="History of the order">
+      <TimelineItem
+        title="Order received"
+        time={<RelativeTime date="2026-12-20T09:12:00Z" now={now} />}
+      />
+      <TimelineItem title="Paid" time={<RelativeTime date="2026-12-20T09:13:00Z" now={now} />}>
+        By card ending in 4242.
+      </TimelineItem>
+      <TimelineItem
+        title="Sent"
+        time={<RelativeTime date="2026-12-22T11:20:00Z" now={now} />}
+        tone="accent"
+      />
+    </Timeline>
+  );
+}
+```
+
+<!-- props: Timeline TimelineItem RelativeTime -->
+
+## Words that were searched for
+
+`Highlight` marks the words of a search in a text. Upper and lower case are the same.
+
+```tsx file=src/Results.tsx live
+import { Highlight, Stack } from '@soroe/ui/react';
+
+const titles = ['Button with an icon', 'Buttons joined together', 'Radio button'];
+
+export default function Results() {
+  return (
+    <Stack gap="s">
+      {titles.map((title) => (
+        <span key={title}>
+          <Highlight query="button">{title}</Highlight>
+        </span>
+      ))}
+    </Stack>
+  );
+}
+```
+
+<!-- props: Highlight -->
