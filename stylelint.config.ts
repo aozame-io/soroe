@@ -37,7 +37,7 @@ export default {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui-catalog/dom/docs/Rules.mdx）。
       // 例（examples/）と利用者のプロジェクトには効かせない
       files: [
-        'packages/{ui,ui-catalog,addon-baseline,addon-compose,addon-flow}/**/*.css',
+        'packages/{ui,ui-catalog,addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
         'src/**/*.css',
       ],
       rules: {
