@@ -57,4 +57,6 @@ sleep 180 && echo "茶泡好了"
   Comment: '评论',
   'Markdown works here.': '这里可以写 Markdown。',
   'Write a comment first.': '请先写评论。',
+  'Lists and links work here.': '这里可以用列表和链接。',
+  'Write here': '写在这里',
 };

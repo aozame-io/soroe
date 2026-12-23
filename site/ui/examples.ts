@@ -5,7 +5,7 @@
  * サイトの CSS と混ざらないように iframe で出す。1 枚の HTML（`?show=<ページ>-<名前>`）を全部の見本で使う。
  */
 import { rm } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 
 import { buildCharts } from '../../packages/charts/build';
 import { buildIcons } from '../../packages/icons/build';
@@ -121,6 +121,10 @@ if (Example !== undefined && container !== null) {
           }));
           build.onResolve({ filter: /^@soroe\/markdown\/\w+$/u }, ({ path }) => ({
             path: join(markdown, `${basename(path)}.server.js`),
+          }));
+          // リッチテキストのエディターは別の入口（編集のエンジンが入る）
+          build.onResolve({ filter: /^@soroe\/markdown\/\w+\/rich$/u }, ({ path }) => ({
+            path: join(markdown, `${basename(dirname(path))}.rich.server.js`),
           }));
         },
       },

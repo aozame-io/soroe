@@ -1015,4 +1015,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'プレビューが文章をどう読むか。`Markdown` の props を、あとで文章を表示する場所と同じに書きます。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     'ボタンの言葉を差し替えます。省くと、ロケールに合わせて英語、日本語、中国語のどれかになります。',
+  'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
+    '欄の id。`FormField` の中では `(control) => <RichTextEditor {...control} />` と書けば渡され、欄に名前も付きます。',
+  'The name for screen readers, where no `FormField` names the field.':
+    'スクリーンリーダーが読む名前。`FormField` で名前を付けないときに書きます。',
+  'Called with the whole text as Markdown at every change.':
+    '文章が変わるたびに、文章の全体を Markdown で渡して呼ばれます。',
+  'How many lines high the field is at least. It grows with the text.':
+    '欄のいちばん低い高さを行数で書きます。文章が増えると欄も高くなります。',
+  'The text can be read and selected, and not changed.':
+    '文章を読むことと選ぶことはできますが、変えられません。',
 };

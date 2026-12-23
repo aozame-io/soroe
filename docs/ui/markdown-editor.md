@@ -149,7 +149,8 @@ export default function Notiz() {
 
 ## What it does not do
 
-- It does not show the text formatted while it is typed: the field shows Markdown, the preview shows the result
+- It does not show the text formatted while it is typed: the field shows Markdown, the preview shows the result.
+  The [rich text editor](./rich-text-editor.md) does, and gives the same Markdown
 - It does not upload pictures or files. A picture is written as `![description](address)`
 - It does not color the signs
 - It writes no table. One typed by hand is read by `Markdown`
