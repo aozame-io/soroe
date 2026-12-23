@@ -13,7 +13,7 @@ export default {
   ignoreBinaries: ['lint'],
   // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
-  // （使われているかは tests/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
+  // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
   // packages/ui の `#jsx/*` は、JSX の変換が作る import だけが使う
   ignoreIssues: {
     'package.json': ['subpaths'],

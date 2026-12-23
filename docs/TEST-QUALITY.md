@@ -30,7 +30,7 @@
   - 直した後、WebKit で 60 回中 0 回
 - **PR で E2E を飛ばす条件が、E2E が動かすコードまで外していた**（`src/tools`・`src/manifest`・`src/coverage`・
   `src/skills`・`src/frameworks` の共通部分・Preact のレンダラー）。飛ばしたジョブは必須チェックを通る。
-  `tests/ciPaths.test.ts` が、外した場所を外のファイルが import していないかを見張る。
+  `tests/repo/ciPaths.test.ts` が、外した場所を外のファイルが import していないかを見張る。
 - **カバレッジの下限が、`packages/` の TypeScript を見ていなかった**（約 140 ファイル）。見るようにした。90% 未満は無かった。
 - **`mise run test:manifest-mcp` が、どのワークフローでも回っていなかった。** ストーリーの試験のジョブに足したら、
   最初の 1 回でバグを見つけた（次の節）。
@@ -75,7 +75,7 @@
 - CI の導入の試験を、6 つの包み全部に広げること。
 - main の CI は、次の push が来ると前の回が取り消される（47 回中 12 回）。その回の結果は残らない。
 - `部品/Tree › Thousands` が 15 秒の制限で 1 回落ちた（47 回中 1 回）。再現していない。
-- `tests/sveltekitDocs.test.ts` の 1 本は、何も確かめていない。
+- `tests/frameworks/sveltekitDocs.test.ts` の 1 本は、何も確かめていない。
 - 測っただけで試験を足していないもの: `preview/controller`・`draw/layer`・`draw/hands`・`preview/docs`・`imageDiff`・
   `manager/review` など。
 - 触っていないもの: 本物の Safari と iPhone、画面を組み立てるアドオン、レビューのページ。
@@ -131,7 +131,7 @@
 | `src/addons/reactRouter/hooks/useRouteObjectsDecorator.ts` | 18/25 | 23/25 | 入れ子のルートと、後から読むルート                            |
 
 点検の途中で main に入った `packages/addon-baseline` も測った（11 ファイル、208/263 = 79%）。弱かった `checkStory.ts` は
-16/25 → 21/25、`lookup.ts` は 10/15 → 13/15 になった（`tests/addonBaselineStory.test.ts`）。上のまとめの数には入れていない。
+16/25 → 21/25、`lookup.ts` は 10/15 → 13/15 になった（`tests/addons/addonBaselineStory.test.ts`）。上のまとめの数には入れていない。
 
 残した穴は、同じ動きになる変異（すでに空のものを片付ける、早い return）と、見た目の値が多い。
 
@@ -298,7 +298,7 @@
 - ミューテーション: [bench/mutation/](../bench/mutation/mutate.ts)。ファイルごとに演算子や真偽値・条件・戻り値などを 1 か所だけ変え
   （乱数は種固定で 25 体まで）、そのファイルを（src 経由も含め）読む試験だけを `--bail` で回す。
   Stryker は bun test 用のランナーが無く、全試験（約 90 秒）を変異ごとに回すことになるので使わなかった。
-  `tests/runner.test.ts`（約 1 分）は runner 以外では外した。
+  `tests/runner/runner.test.ts`（約 1 分）は runner 以外では外した。
 
 ```sh
 bun bench/mutation/mutate.ts src/csf/storySort.ts src/visual/png.ts   # 結果は bench/mutation/results/
@@ -339,16 +339,16 @@ bun bench/mutation/mutate.ts src/csf/storySort.ts src/visual/png.ts   # 結果�
 
 ユニットテスト
 
-- `tests/configDefaults.test.ts`（新規）: 設定が何も無いときの既定値、package.json からの renderer 判別（6 種・devDependencies・
+- `tests/build/configDefaults.test.ts`（新規）: 設定が何も無いときの既定値、package.json からの renderer 判別（6 種・devDependencies・
   React が preact/compat より先・react-dom が無ければ React ではない）、manager ファイルの 4 候補、
   `tags` と `stories` の読み取り（型の違う値を捨てる）。
-- `tests/features.test.ts`: `storySort` に 4 本（`*` の無い order、前方一致のタイトル、親と子の並び、method の違い）、
+- `tests/indexer/features.test.ts`: `storySort` に 4 本（`*` の無い order、前方一致のタイトル、親と子の並び、method の違い）、
   `argTypes.if` の `eq` / `neq` の不一致と、`false` に一致する場合。
-- `tests/png.test.ts`: フィルタの試験画像を一次関数でない値にした（Paeth の誤りが見えるように）。片方にしか無い領域を、
+- `tests/runner/png.test.ts`: フィルタの試験画像を一次関数でない値にした（Paeth の誤りが見えるように）。片方にしか無い領域を、
   黒や透明でも差分として数えること。
-- `tests/nextjsMocks.test.ts`: `mise run check`（ほかのタスクと並んで回る）で 1 回、試験の後に React の scheduler が
+- `tests/frameworks/nextjsMocks.test.ts`: `mise run check`（ほかのタスクと並んで回る）で 1 回、試験の後に React の scheduler が
   `window is not defined` を出して落ちた。happy-dom を外す前に React の残りの仕事を待つ（`compat*.test.ts` と同じ形）。
-- `tests/docgenPackages.test.ts`: 1.1 秒の固定 `sleep` の後に「キューが空」と確かめていたのを、空になるまで待つ形に
+- `tests/docgen/docgenPackages.test.ts`: 1.1 秒の固定 `sleep` の後に「キューが空」と確かめていたのを、空になるまで待つ形に
   （キューは 1 秒後に動き出すので、遅い CI では 0.1 秒の余裕しか無かった）。
 
 E2E

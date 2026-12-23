@@ -36,7 +36,7 @@ export type Content = Node | string | null | undefined;
 
 /**
  * A Preact element, which Soroe's own tools and panels return. Its type is not named here: addon authors' type
- * checks read this file, and they have no Preact (tests/managerTypes.test.ts).
+ * checks read this file, and they have no Preact (tests/manager/managerTypes.test.ts).
  */
 export type OwnView = { type: unknown; props: object; key: unknown };
 

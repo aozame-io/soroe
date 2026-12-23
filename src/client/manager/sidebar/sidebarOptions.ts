@@ -1,6 +1,6 @@
 /**
  * What a project can change in the sidebar. Addon authors' type checks read this file, so it and
- * what it imports stay free of JSX (tests/managerTypes.test.ts).
+ * what it imports stay free of JSX (tests/manager/managerTypes.test.ts).
  */
 import type { TreeNode } from './sidebarTree';
 

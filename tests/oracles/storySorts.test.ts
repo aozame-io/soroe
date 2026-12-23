@@ -9,7 +9,7 @@
  * at), then its file and its place in the file, and the rows of numbers are put in order.
  *
  * Not covered: what one sorter does on its own (nested `order`, `*`, `includeNames`), which
- * tests/storySort.test.ts checks with examples.
+ * tests/indexer/storySort.test.ts checks with examples.
  */
 import { expect } from 'bun:test';
 

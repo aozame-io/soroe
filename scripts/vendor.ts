@@ -222,7 +222,7 @@ export declare function postcssImport(options: {
 `,
   );
   // Only for this repository's own type check: no type that users read refers to Preact
-  // (tests/managerTypes.test.ts), so its declarations are not copied
+  // (tests/manager/managerTypes.test.ts), so its declarations are not copied
   await writeFile(
     join(OUT, 'preact.d.ts'),
     "export * from 'preact';\nexport * from 'preact/hooks';\nexport * from 'preact/jsx-runtime';\n",

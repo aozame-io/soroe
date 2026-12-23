@@ -15,7 +15,7 @@
  *
  * The package is tried in node_modules and as a built package of the workspace that node_modules
  * links to. Not covered here: a `package.json` that points somewhere else (Bun's resolver remembers
- * it for the whole process, so tests/docgenPackageCache.test.ts starts a process for each build), and
+ * it for the whole process, so tests/docgen/docgenPackageCache.test.ts starts a process for each build), and
  * a workspace package that exports its sources, which docgen reads as project files and never keeps.
  */
 import { afterAll, afterEach, beforeEach, expect } from 'bun:test';

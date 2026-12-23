@@ -4,7 +4,7 @@
  *
  * bin/fetchBun.js downloads one of them at first run when no bun is installed, and refuses a
  * tarball whose hash is not the one written here. Re-run this after changing bun in mise.toml
- * (tests/fetchBun.test.ts fails until the versions match).
+ * (tests/repo/fetchBun.test.ts fails until the versions match).
  */
 import { writeFile } from 'node:fs/promises';
 

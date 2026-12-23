@@ -50,7 +50,7 @@ const ROOT = resolve(import.meta.dir, '../..');
 const OUT = join(import.meta.dir, 'results');
 const MAX = Number(process.env['MAX'] ?? 25);
 // The slowest file (about a minute) is left out unless the module is its subject
-const SLOW = new Set(['tests/runner.test.ts']);
+const SLOW = new Set(['tests/runner/runner.test.ts']);
 
 type Mutant = { start: number; end: number; text: string; desc: string; line: number };
 

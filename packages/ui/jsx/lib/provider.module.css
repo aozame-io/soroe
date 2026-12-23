@@ -9,7 +9,7 @@
 
 /*
  * `system`: the dark theme where the device is dark. The same lines as in src/tokens/purpose.css,
- * which tests/uiProvider.test.ts checks. Here, as only an app with a provider needs them.
+ * which tests/ui/uiProvider.test.ts checks. Here, as only an app with a provider needs them.
  */
 [data-soroe-theme="system"] {
   color-scheme: light dark;

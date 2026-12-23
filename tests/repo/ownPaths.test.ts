@@ -1,0 +1,62 @@
+import { describe, expect, test } from 'bun:test';
+import { realpathSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+import { ownDir, ownPath, PACKAGE_JSON, PACKAGE_ROOT } from '../../src/ownPaths';
+
+const ROOT = realpathSync(resolve(import.meta.dir, '../..'));
+
+describe('ownPaths', () => {
+  test('resolves own modules through the imports map, picking the extension', () => {
+    expect(ownPath('#internal/client/manager/main')).toBe(join(ROOT, 'src/client/manager/main.ts'));
+    expect(ownPath('#internal/renderers/react')).toBe(join(ROOT, 'src/renderers/react.tsx'));
+    expect(ownPath('#internal/frameworks/sveltekit/mocks/state.svelte.ts')).toBe(
+      join(ROOT, 'src/frameworks/sveltekit/mocks/state.svelte.ts'),
+    );
+    expect(ownPath('#internal/client/preview/styles.css')).toBe(
+      join(ROOT, 'src/client/preview/styles.css'),
+    );
+  });
+
+  test('ownDir is the folder of the module', () => {
+    expect(ownDir('#internal/client/mdx/jsx-runtime')).toBe(join(ROOT, 'src/client/mdx'));
+  });
+
+  test('package root and package.json', () => {
+    expect(PACKAGE_ROOT).toBe(ROOT);
+    expect(PACKAGE_JSON).toBe(join(ROOT, 'package.json'));
+  });
+
+  test('a module that does not exist fails loudly', () => {
+    expect(() => ownPath('#internal/nope/missing')).toThrow();
+  });
+
+  test('every #internal specifier written in src resolves to a file', async () => {
+    const specs = new Set<string>();
+    for await (const file of new Bun.Glob('src/**/*.{ts,tsx}').scan(ROOT)) {
+      const code = await Bun.file(join(ROOT, file)).text();
+      for (const m of code.matchAll(/'(#internal\/[^'`$]+)'/gu)) specs.add(m[1] ?? '');
+    }
+    expect(specs.size).toBeGreaterThan(20);
+    const exists = await Promise.all(
+      [...specs].map((spec) => Bun.file(ownPath(spec as `#internal/${string}`)).exists()),
+    );
+    expect(exists.every(Boolean)).toBe(true);
+  });
+
+  test('template specifiers (mock tables) resolve too', async () => {
+    const { default: nextPlugin } = await import('../../src/frameworks/nextjs/plugin');
+    expect(nextPlugin.name).toBe('soroe:nextjs');
+    for (const name of ['image', 'link', 'navigation', 'router', 'head', 'script', 'dynamic'])
+      expect(ownPath(`#internal/frameworks/nextjs/mocks/${name}`)).toMatch(/\.tsx?$/u);
+    for (const name of [
+      'navigation',
+      'stores.svelte.ts',
+      'environment',
+      'paths',
+      'forms',
+      'state.svelte.ts',
+    ])
+      expect(ownPath(`#internal/frameworks/sveltekit/mocks/${name}`)).toMatch(/\.ts$/u);
+  });
+});

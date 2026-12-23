@@ -1,0 +1,11 @@
+/** @soroe/addon-compose in a Preact catalog (see composeScreen.ts). */
+import { h } from 'preact';
+import { useState } from 'preact/hooks';
+
+import { screenCases } from '../composeScreen';
+
+screenCases('Preact', {
+  renderer: () => import('../../src/renderers/preact'),
+  h: h as never,
+  useState,
+});

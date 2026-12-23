@@ -5,7 +5,16 @@
  * import が輪になっていないか、層やパッケージの境界を逆向きに越えていないか、1 つのフォルダにファイルが
  * 溜まっていないか。`bun lint` は 1 ファイルずつ見るので、ここは自前で import を辿る。
  */
-import { BROWSER, BUDGETS, CYCLES, FILES, FORBIDDEN, LAYERS } from './architecture/boundaries';
+import {
+  BROWSER,
+  BUDGETS,
+  CYCLES,
+  FILES,
+  FORBIDDEN,
+  LAYERS,
+  PLACES,
+  TEST_BUDGETS,
+} from './architecture/boundaries';
 import { readGraph } from './architecture/graph';
 import {
   browserProblems,
@@ -13,11 +22,13 @@ import {
   cycleProblems,
   forbiddenProblems,
   layerProblems,
+  placeProblems,
 } from './architecture/rules';
 
 const root = process.cwd();
 const graph = await readGraph(root, FILES);
 const all = await Array.fromAsync(new Bun.Glob('src/**/*').scan({ cwd: root }));
+const tests = await Array.fromAsync(new Bun.Glob('tests/{*,*/*}').scan({ cwd: root }));
 
 const problems = [
   ...browserProblems(graph, BROWSER),
@@ -25,6 +36,11 @@ const problems = [
   ...forbiddenProblems(graph, FORBIDDEN),
   ...layerProblems(graph, LAYERS),
   ...budgetProblems(all, BUDGETS),
+  ...placeProblems(tests, PLACES),
+  ...budgetProblems(
+    tests.filter((file) => !file.startsWith('tests/fixtures/')),
+    TEST_BUDGETS,
+  ),
 ];
 
 for (const { rule, message } of problems) console.error(`✗ ${rule}: ${message}\n`);

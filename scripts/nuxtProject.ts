@@ -4,7 +4,7 @@
  * stories in Chrome. Their `play` functions look for the project's config, layer, module, plugin
  * and auto-imports on the page.
  *
- * Needs the network (npm). The unit tests (tests/nuxtProject.test.ts) use a stand-in for Nuxt.
+ * Needs the network (npm). The unit tests (tests/frameworks/nuxtProject.test.ts) use a stand-in for Nuxt.
  *
  * usage: bun scripts/nuxtProject.ts [nuxt version...]
  */

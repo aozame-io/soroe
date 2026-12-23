@@ -244,6 +244,18 @@ export function layerProblems(graph: Graph, layers: Layers): Problem[] {
   ].map((message) => ({ rule: 'layers', message }));
 }
 
+/** 置いてはいけない場所にあるファイル（`files` は glob、`why` は置き場所の決まり） */
+export function placeProblems(
+  files: string[],
+  places: { files: string[]; why: string }[],
+): Problem[] {
+  return places.flatMap((place) =>
+    files
+      .filter((file) => matches(file, place.files))
+      .map((file) => ({ rule: 'places', message: `${file}\n    ${place.why}` })),
+  );
+}
+
 /** 1 つのフォルダに直に置くファイルの数の上限 */
 export function budgetProblems(
   files: string[],

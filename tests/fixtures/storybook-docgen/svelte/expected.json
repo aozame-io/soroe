@@ -1,5 +1,5 @@
 {
-  "_source": "Storybook 11.0.7 (@storybook/svelte): what its docgen server and story docs report for these files. Left out: rows where Soroe says more or prints the type as written (tests/docgenParity.test.ts)",
+  "_source": "Storybook 11.0.7 (@storybook/svelte): what its docgen server and story docs report for these files. Left out: rows where Soroe says more or prints the type as written (tests/docgen/docgenParity.test.ts)",
   "components": {
     "Generic": {
       "file": "Generic.svelte",
