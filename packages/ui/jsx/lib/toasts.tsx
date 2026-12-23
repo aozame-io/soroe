@@ -13,6 +13,9 @@ type Shown = ToastOptions & { id: number; text: ReactNode };
  * The modal dialog that is open now. All behind it is inert: screen readers do not read what appears
  * there, and its buttons cannot be pressed.
  */
+/** How long after a dialog closes a toast shows, in milliseconds. */
+const AFTER_DIALOG = 300;
+
 function openModal(): Element | null {
   try {
     return document.querySelector('dialog:modal');
@@ -37,10 +40,16 @@ export function Toasts({ children }: { children?: ReactNode }) {
           shown: [...shown, { ...options, id: last + 1, text }],
         }));
       // The button that confirms in a dialog runs its `onClick` before the dialog closes. A toast
-      // shown then would be behind the dialog, so it waits until the dialog is closed
+      // shown then would be behind the dialog, so it waits until the dialog is closed, and a moment
+      // more: a screen reader has to see the page again first, to notice that something appears
       const modal = openModal();
       if (modal === null) add();
-      else modal.addEventListener('close', add, { once: true });
+      else {
+        const later = (): void => {
+          setTimeout(add, AFTER_DIALOG);
+        };
+        modal.addEventListener('close', later, { once: true });
+      }
     },
     [],
   );
