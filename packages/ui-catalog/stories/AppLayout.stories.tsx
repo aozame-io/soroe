@@ -26,6 +26,8 @@ import { inEnglish } from './language';
  * - `width` is how wide the content may get. For one small thing such as signing in, `width="s"`
  *   and `center`
  * - Without `title`, `actions` and `nav`, there is no bar
+ * - `aside` is a second side at the end, beside the content: details, settings, a chat. Its button
+ *   in the bar closes and opens it, and `asideLabel` names it
  */
 const meta: Meta<AppLayoutProps> = {
   title: 'Components/AppLayout',
@@ -56,6 +58,9 @@ const meta: Meta<AppLayoutProps> = {
     actions: { control: false },
     nav: { control: false },
     children: { control: false },
+    aside: { control: false },
+    asideOpen: { control: false },
+    asideWidth: { control: false },
     width: { options: ['s', 'm', 'l', 'full'], control: 'inline-radio' },
   },
 };
@@ -73,6 +78,70 @@ export const Default: StoryObj<AppLayoutProps> = {
 /** As wide as a phone. The pages are behind a button. */
 export const Narrow: StoryObj<AppLayoutProps> = {
   globals: { viewport: { value: 'mobile1' } },
+};
+/** In a narrow window the sides are in drawers, and the buttons of a wide window are not there. */
+const isNarrow = (): boolean => matchMedia('(width <= 760px)').matches;
+const details = (
+  <Stack>
+    <Heading level={2}>Order 1042</Heading>
+    <p>Two bags of the house blend, to be sent on Friday.</p>
+    <Button>Print the label</Button>
+  </Stack>
+);
+/**
+ * `aside` is beside the content, at the end. The button at the end of the bar closes it and opens
+ * it again, and the content takes the room. It stays in the window while the content is scrolled.
+ */
+export const WithAside: StoryObj<AppLayoutProps> = {
+  args: { aside: details, asideLabel: 'Details' },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    if (isNarrow()) {
+      await userEvent.click(canvas.getByRole('button', { name: 'Details' }));
+      await expect(canvas.getByRole('dialog', { name: 'Details' })).toBeVisible();
+      return;
+    }
+    const side = canvas.getByRole('complementary', { name: 'Details' });
+    const button = canvas.getByRole('button', { name: 'Details', expanded: true });
+    await userEvent.click(button);
+    await expect(side).not.toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(button);
+    await expect(side).toBeVisible();
+  }),
+};
+/**
+ * With `asideResizable` the edge can be dragged, from 240px to 640px. With the keys: Tab to the
+ * edge, then the arrows, Home and End. `onAsideWidthChange` tells the width, to keep it for the
+ * next visit.
+ */
+export const AsideResizable: StoryObj<AppLayoutProps> = {
+  args: { aside: details, asideLabel: 'Details', asideResizable: true, defaultAsideWidth: 360 },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    if (isNarrow()) return;
+    const edge = canvas.getByRole('separator', { name: 'Resize Details' });
+    edge.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(edge).toHaveAttribute('aria-valuenow', '376');
+    await userEvent.keyboard('{Home}');
+    await expect(edge).toHaveAttribute('aria-valuenow', '240');
+  }),
+};
+/** As wide as a phone. `aside` is in a `Drawer` that the same button opens. */
+export const AsideNarrow: StoryObj<AppLayoutProps> = {
+  args: { aside: details, asideLabel: 'Details' },
+  globals: { viewport: { value: 'mobile1' } },
+};
+/** With `navCollapsible` the button of the menu is in a wide window too, and puts the pages away. */
+export const NavCollapsible: StoryObj<AppLayoutProps> = {
+  args: { navCollapsible: true },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    if (isNarrow()) return;
+    const button = canvas.getByRole('button', { name: 'Menu', expanded: true });
+    await userEvent.click(button);
+    await expect(canvas.queryByRole('navigation', { name: 'Pages' })).toBeNull();
+    await userEvent.click(button);
+    await expect(canvas.getByRole('navigation', { name: 'Pages' })).toBeVisible();
+  }),
 };
 export const SignIn: StoryObj<AppLayoutProps> = {
   // Only what is on the page: no bar, no pages

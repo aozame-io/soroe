@@ -7,6 +7,7 @@ body:has(.app-layout) {
 .app-layout {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
   font: var(--soroe-text-m) / 1.45 var(--soroe-font);
   color: var(--soroe-text);
@@ -15,6 +16,15 @@ body:has(.app-layout) {
 
 .app-layout.has-nav {
   grid-template-columns: 220px minmax(0, 1fr);
+}
+
+/* The last column is as wide as the part at the end, and nothing when that is closed */
+.app-layout.has-aside {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.app-layout.has-nav.has-aside {
+  grid-template-columns: 220px minmax(0, 1fr) auto;
 }
 
 .bar {
@@ -45,6 +55,60 @@ body:has(.app-layout) {
   border-inline-end: 1px solid var(--soroe-border);
 }
 
+.side.is-closed,
+.aside.is-closed {
+  display: none;
+}
+
+/* Stays in the window while the content is scrolled, below the bar, and scrolls by itself */
+.aside {
+  position: sticky;
+  top: 48px;
+  box-sizing: border-box;
+  grid-row: 2;
+  grid-column: -2 / -1;
+  align-self: start;
+  min-width: 0;
+  max-width: 60vw;
+  height: calc(100dvh - 48px);
+  background: var(--soroe-surface);
+  border-inline-start: 1px solid var(--soroe-border);
+}
+
+/* What is in it scrolls; the handle at its edge stays */
+.aside-body {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--soroe-space-xl);
+  overflow: auto;
+}
+
+/* On the line at the start of the part, with more room around it to take hold of */
+.aside-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--soroe-layer-raised);
+  width: var(--soroe-space-m);
+  touch-action: none;
+  cursor: col-resize;
+}
+
+.aside-handle:hover,
+.aside-handle:active {
+  border-inline-start: 2px solid var(--soroe-accent-mark);
+}
+
+.aside-handle:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+/* The picture shows the part at the right: turned where it is at the left */
+.aside-button:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
 .content {
   box-sizing: border-box;
   grid-row: 2;
@@ -59,6 +123,10 @@ body:has(.app-layout) {
 /* The focus comes here only from the link that skips the menu */
 .content:focus {
   outline: none;
+}
+
+.has-aside > .content {
+  grid-column: -3 / -2;
 }
 
 .content.is-s {
@@ -79,21 +147,29 @@ body:has(.app-layout) {
 
 @media (width > 760px) {
   .opener,
+  .narrow-only,
   .bar.is-menu-only {
     display: none;
   }
 }
 
 @media (width <= 760px) {
-  .app-layout.has-nav {
+  .app-layout.has-nav,
+  .app-layout.has-aside {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .side {
+  .side,
+  .aside,
+  .wide-only {
     display: none;
   }
 
   .content {
     padding: var(--soroe-space-xl);
+  }
+
+  .has-aside > .content {
+    grid-column: 1 / -1;
   }
 }

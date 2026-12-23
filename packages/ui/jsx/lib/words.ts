@@ -70,6 +70,10 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** AppLayout: the part beside the content where the app gives it no name. */
+  sidePanel: string;
+  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+  resize: (label: string) => string;
   /** Image: the button that shows the picture large, and the name of a large picture that has no `alt`. */
   enlarge: string;
   picture: string;
@@ -131,6 +135,8 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  sidePanel: 'Side panel',
+  resize: (label) => `Resize ${label}`,
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
@@ -187,6 +193,8 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  sidePanel: 'サイドパネル',
+  resize: (label) => `${label}の幅を変える`,
   enlarge: '拡大',
   picture: '画像',
   retry: 'やり直す',
@@ -243,6 +251,8 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  sidePanel: '侧边栏',
+  resize: (label) => `调整${label}的宽度`,
   enlarge: '放大',
   picture: '图片',
   retry: '重试',

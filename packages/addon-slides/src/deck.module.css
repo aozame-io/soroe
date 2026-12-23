@@ -14,7 +14,7 @@
 }
 
 /* One slide: laid out for a window of 1280 × 720, then made to fit the room above the bar */
-article.stage {
+:is(article, section).stage {
   position: fixed;
   top: calc(50% - 28px);
   left: 50%;
@@ -493,6 +493,13 @@ article.stage {
   margin: 0;
 }
 
+/* While the printing goes on, the screen keeps the sheet of the slide that showed */
+@media screen {
+  .away {
+    display: none;
+  }
+}
+
 @media print {
   .backdrop,
   .progress,
@@ -500,39 +507,41 @@ article.stage {
     display: none;
   }
 
-  article.stage {
-    position: static;
+  /*
+   * Paper shows every slide: each is a sheet of its own (see paper.ts), laid out as on the screen,
+   * and the article is no more than what holds the sheets.
+   */
+  .paper {
     display: block;
-    height: auto;
-    padding-block: 0;
-    overflow: visible;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  section.stage.sheet {
+    /* Not fixed to the window as on the screen, but still what a picture that fills the slide fills */
+    position: relative;
+    inset: auto;
+
+    /* A theme is its background too: it prints without the dialog's "background graphics" being ticked */
+    print-color-adjust: exact;
     border-radius: 0;
     box-shadow: none;
     transform: none;
     page: slide;
   }
 
-  .waiting {
-    visibility: visible;
+  section.sheet:not(:first-of-type) {
+    break-before: page;
   }
 
-  .stage > .off:not(hr, .note) {
+  .sheet > .off:not(.note) {
     /* Undoes `.off`: paper shows every slide */
     display: revert !important;
   }
 
-  .stage > * + * {
-    margin-top: var(--soroe-space-2xl);
-  }
-
-  /* The first element of a slide brings the room at the top of its sheet */
-  .stage > .lead {
-    padding-top: calc(2 * var(--soroe-space-3xl));
-    margin-top: 0;
-  }
-
-  .stage > .lead:not(.is-title) {
-    break-before: page;
+  .waiting {
+    visibility: visible;
   }
 
   /*
