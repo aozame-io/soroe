@@ -46,8 +46,8 @@ test('--coverage writes lcov and Istanbul JSON for the files the stories ran', a
   await cli(['test', '--cwd', dir, '--coverage']);
   expect(process.exitCode ?? 0).toBe(0);
   const lcov = await Bun.file(join(dir, 'coverage/storybook/lcov.info')).text();
-  const math = join(dir, 'src/math.js');
-  expect(lcov).toContain(`SF:${math}`);
+  // As Vitest's lcov: relative to the project, in the OS's own spelling
+  expect(lcov).toContain(`SF:${join('src', 'math.js')}\n`);
   // Stories are left out by default.
   expect(lcov).not.toContain('Cov.stories');
   expect(lcov).toContain('FNDA:1,add');
@@ -57,7 +57,7 @@ test('--coverage writes lcov and Istanbul JSON for the files the stories ran', a
   const json: unknown = await Bun.file(
     join(dir, 'coverage/storybook/coverage-storybook.json'),
   ).json();
-  expect(Object.keys(json as object)).toEqual([math]);
+  expect(Object.keys(json as object)).toEqual([join(dir, 'src/math.js')]);
   const printed = out.join('\n');
   expect(printed).toContain('src/math.js');
   expect(printed).toContain('coverage written to coverage/storybook');

@@ -4,10 +4,15 @@
  * Deleted files (and the old names of moved ones) are apart. Paths are relative to the repository root.
  */
 import { realpath } from 'node:fs/promises';
-import { isAbsolute, relative, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export type ChangedFiles = {
   root: string;
+  /**
+   * The project folder when it is a link straight to a folder inside the repository: no `root`
+   * spells both, so the files under `real` are named under `as` ({@link changedPath}).
+   */
+  linked?: { real: string; as: string } | undefined;
   changed: Set<string>;
   new: Set<string>;
   deleted: Set<string>;
@@ -24,13 +29,32 @@ export async function rootSpelledAs(cwd: string, top: string): Promise<string> {
   );
   const inside = relative(realTop ?? top, realCwd ?? cwd);
   if (inside === '') return cwd;
-  if (inside.startsWith('..') || isAbsolute(inside)) return top;
+  if (outside(inside)) return top;
   const tail = sep + inside;
   const same =
     process.platform === 'win32'
       ? cwd.toLowerCase().endsWith(tail.toLowerCase())
       : cwd.endsWith(tail);
   return same ? cwd.slice(0, -tail.length) : top;
+}
+
+const outside = (inside: string): boolean => inside.startsWith('..') || isAbsolute(inside);
+
+/** The project folder, when `root` cannot name the files in it the way `cwd` does. */
+async function linkedProject(cwd: string, root: string): Promise<ChangedFiles['linked']> {
+  const real = await realpath(cwd).catch(() => cwd);
+  if (real === cwd || !outside(relative(root, cwd)) || outside(relative(root, real))) {
+    return undefined;
+  }
+  return { real, as: cwd };
+}
+
+/** A changed file by its full path, spelled the way the project folder is. */
+export function changedPath(files: ChangedFiles, file: string): string {
+  const full = resolve(files.root, file);
+  if (files.linked === undefined) return full;
+  const inside = relative(files.linked.real, full);
+  return outside(inside) ? full : join(files.linked.as, inside);
 }
 
 /** Runs git without its optional locks, so that reading never writes to `.git` (which is watched). */
@@ -52,6 +76,7 @@ export async function changedFiles(cwd: string, since?: string): Promise<Changed
   if (!top.ok) return 'Change detection needs git: this project is not in a git repository.';
   const gitRoot = top.out.trim();
   const root = await rootSpelledAs(cwd, gitRoot);
+  const linked = await linkedProject(cwd, root);
   const list = async (args: string[]): Promise<string[]> => {
     const { out } = await git(gitRoot, args);
     return files(out);
@@ -75,6 +100,7 @@ export async function changedFiles(cwd: string, since?: string): Promise<Changed
     ]);
     return {
       root,
+      linked,
       changed: new Set(changed),
       new: new Set([...added, ...others]),
       deleted: new Set(deleted),
@@ -91,6 +117,7 @@ export async function changedFiles(cwd: string, since?: string): Promise<Changed
   ]);
   return {
     root,
+    linked,
     changed: new Set([...staged, ...unstaged]),
     new: new Set([...added, ...intent, ...others]),
     deleted: new Set(deleted),

@@ -209,3 +209,28 @@ test.describe('addon-draw', () => {
     await expect.poll(async () => Math.abs((await above()) - before)).toBeLessThan(2);
   });
 });
+
+test('should draw on the grid of components, and leave the toolbar to the pointer', async ({
+  catalog,
+}) => {
+  const { page } = catalog;
+  await page.goto(`${catalog.url('addons')}/?path=/grid/`);
+  await expect(page.getByRole('heading', { name: 'All components' })).toBeVisible();
+  await catalog.useTool('Draw');
+  // 並べた画面では、カタログ自身のページが絵を持つ
+  const own = page.locator('[data-soroe-draw][data-within]');
+  await expect(own.locator('.glass')).toHaveAttribute('data-tool', 'pen');
+  const area = await boxOf(own.locator('.glass'));
+  await page.mouse.move(area.x + 80, area.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(area.x + 200, area.y + 160, { steps: 4 });
+  await page.mouse.up();
+  await expect(own.locator('.board > *')).toHaveCount(1);
+  // バーは並べた画面の上に出て、キーでも元に戻せる
+  await expect(bar(catalog)).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(own.locator('.board > *')).toHaveCount(0);
+  // ペンを持ったままでも、ツールバーは押せる
+  await bar(catalog).getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(own).toHaveCount(0);
+});

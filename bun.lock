@@ -162,7 +162,7 @@
     },
     "packages/addon-baseline": {
       "name": "@soroe/addon-baseline",
-      "version": "0.1.0-alpha.4",
+      "version": "0.0.5",
       "dependencies": {
         "css-tree": "^3.2.1",
         "web-features": "^3.51.0",
@@ -176,7 +176,7 @@
     },
     "packages/addon-compose": {
       "name": "@soroe/addon-compose",
-      "version": "0.1.0-alpha.4",
+      "version": "0.0.5",
       "peerDependencies": {
         "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4",
       },
@@ -186,7 +186,7 @@
     },
     "packages/addon-flow": {
       "name": "@soroe/addon-flow",
-      "version": "0.1.0-alpha.4",
+      "version": "0.0.5",
       "dependencies": {
         "@dagrejs/dagre": "^3.1.5",
       },
@@ -264,7 +264,7 @@
     },
     "packages/ui-catalog": {
       "name": "@soroe/ui-catalog",
-      "version": "0.0.3",
+      "version": "0.0.5",
       "devDependencies": {
         "@soroe/addon-a11y": "workspace:*",
         "@soroe/addon-mdx": "workspace:*",

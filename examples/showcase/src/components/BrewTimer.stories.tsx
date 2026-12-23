@@ -6,8 +6,6 @@ const meta = {
   title: 'Components/BrewTimer',
   component: BrewTimer,
   parameters: {
-    tools: ['rendering'],
-    devtools: { disable: false },
     tryThis: {
       feature: 'Slow motion, media features and the console',
       steps: [
