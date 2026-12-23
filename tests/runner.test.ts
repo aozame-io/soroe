@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cli } from '../src/cli';
+import { parseWorkers } from '../src/cliOptions';
 import { defaultWorkers, runTests } from '../src/runner';
 import { warmChrome } from './chrome';
 
@@ -42,6 +43,13 @@ export const Skipped = { tags: ['!test'], render: () => '' };
 
 test('one page fewer than the CPUs, but both CPUs of a small machine', () => {
   expect([1, 2, 3, 4, 8].map((cpus) => defaultWorkers(cpus))).toEqual([1, 2, 2, 3, 7]);
+});
+
+test('--maxWorkers: a number of pages or a share of the CPUs, nothing else', () => {
+  expect(['1', '4', ' 12 ', '0'].map((text) => parseWorkers(text, 8))).toEqual([1, 4, 12, 1]);
+  expect(['50%', '100%', '1%', '0%'].map((text) => parseWorkers(text, 8))).toEqual([4, 8, 1, 1]);
+  for (const text of ['abc', '', '2.5', '-1', '50 %', '%', '1e2', 'NaN'])
+    expect(() => parseWorkers(text, 8)).toThrow('--maxWorkers');
 });
 
 /** In a file of its own, so that the CLI test (default timeout, 15 s) can leave it out. */
@@ -143,4 +151,36 @@ test('the CLI filters stories and sets the exit code', async () => {
   await cli(['test', 'Runner', '--cwd', dir, '--renderer', 'vanilla']);
   expect(process.exitCode).toBe(1);
   expect(out.at(-1)).toContain('1 skipped');
+}, 60_000);
+
+test('a --maxWorkers that is no number is refused, not run with no page at all', async () => {
+  for (const value of ['abc', 'NaN']) {
+    out.length = 0;
+    process.exitCode = 0;
+    // oxlint-disable-next-line no-await-in-loop -- 同じ出力と終了コードを順に見る
+    await cli(['test', 'pass', '--cwd', dir, '--renderer', 'vanilla', '--maxWorkers', value]);
+    expect(process.exitCode).toBe(1);
+    expect(out.join('\n')).toContain('--maxWorkers');
+    expect(out.join('\n')).not.toContain('passed');
+  }
+  out.length = 0;
+  process.exitCode = 0;
+  await cli(['test', 'pass', '--cwd', dir, '--renderer', 'vanilla', '--maxWorkers', '50%']);
+  expect(process.exitCode).toBe(0);
+  expect(out.join('\n')).toContain('1 passed, 0 failed');
+  await expect(
+    runTests({ cwd: dir, renderer: 'vanilla', filter: 'pass', maxWorkers: Number.NaN }),
+  ).rejects.toThrow('maxWorkers');
+}, 60_000);
+
+test('a filter that matches no story fails instead of passing with nothing tested', async () => {
+  out.length = 0;
+  await cli(['test', 'no-such-story', '--cwd', dir, '--renderer', 'vanilla']);
+  expect(process.exitCode).toBe(1);
+  expect(out.join('\n')).toContain('no story matches "no-such-story"');
+  // Stories that are only skipped did match
+  out.length = 0;
+  process.exitCode = 0;
+  await cli(['test', 'runner--skipped', '--cwd', dir, '--renderer', 'vanilla']);
+  expect(process.exitCode).toBe(0);
 }, 60_000);

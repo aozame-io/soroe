@@ -176,7 +176,15 @@ export async function checkSnapshot(
 
   if (sameBytes(baselineBytes, png))
     return { status: 'passed', diffPixels: 0, diffRatio: 0, images: {} };
-  const [baseline, actual] = await Promise.all([decodePng(baselineBytes), decodePng(png)]);
+  const [baseline, actual] = await Promise.all([
+    // `--update` is how a baseline that no longer reads (a merge conflict, a cut-off download) is replaced
+    o.update ? decodePng(baselineBytes).catch(() => undefined) : decodePng(baselineBytes),
+    decodePng(png),
+  ]);
+  if (baseline === undefined) {
+    await save(baselinePath, png);
+    return { status: 'updated', message: extras.note, images: {} };
+  }
   const options = {
     threshold: settings.threshold,
     includeAntiAliasing: settings.diffIncludeAntiAliasing,

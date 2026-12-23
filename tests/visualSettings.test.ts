@@ -100,7 +100,11 @@ describe('visual settings', () => {
     expect(toViewport('mobile1')).toBeUndefined();
     expect(toViewport({ width: 10.6, height: 0.2 })).toEqual({ width: 11, height: 1 });
     expect(modeSlug('Dark Mobile (RTL)')).toBe('dark-mobile-rtl');
-    expect(modeSlug('日本語')).toBe('mode');
+    // Names in other scripts keep their letters: as `mode`, two such modes shared one baseline
+    expect(modeSlug('ライト')).toBe('ライト');
+    expect(modeSlug('ダーク (小)')).toBe('ダーク-小');
+    expect(modeSlug('Été 2')).toBe('été-2');
+    expect(modeSlug('!?')).toBe('mode');
   });
 
   test('config: defaults, folders relative to the root', async () => {
