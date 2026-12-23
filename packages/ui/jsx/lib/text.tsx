@@ -1,6 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronRightIcon } from '#icons';
 import type { ReactNode } from '#jsx';
+
+import { Icon } from '../icon';
 
 import s from './text.module.css';
 
@@ -21,6 +24,7 @@ export function Disclosure({ title, level, name, open = false, children }: Discl
   return (
     <details className={s['disclosure']} name={name} open={open}>
       <summary>
+        <Icon name={ChevronRightIcon} />
         <Title>{title}</Title>
       </summary>
       <div>{children}</div>

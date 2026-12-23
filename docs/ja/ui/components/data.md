@@ -256,4 +256,125 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 211e2b1ab94a -->
+## 何人かの人 {#several-people}
+
+`AvatarGroup` は何人かを狭い所に並べます。`max` を超えた分は数になり、読み上げソフトには言葉で伝わります。写真を読み込めなかった `Avatar` には
+頭文字が出ます。`square` はチームやプロジェクトに使います。
+
+```tsx file=src/Team.tsx live
+import { Avatar, AvatarGroup, Stack } from '@soroe/ui/react';
+
+const people = [
+  { name: 'Aoi Tanaka' },
+  { name: 'Ben Okafor' },
+  { name: 'Chloé Martin' },
+  { name: 'Dai Nguyen' },
+  { name: 'Eva Novak' },
+];
+
+export default function Team() {
+  return (
+    <Stack row>
+      <Avatar name="Design team" square />
+      <AvatarGroup label="Members" people={people} max={3} />
+    </Stack>
+  );
+}
+```
+
+<!-- props: AvatarGroup -->
+
+## 大事な数字 {#numbers-that-matter}
+
+`Stat` は数字を 1 つ、名前と変化と一緒に見せます。`value` は読む人の国の書き方で書きます。`trend` の矢印は読み上げないので、向きは `change` の
+言葉で伝えます。増えるのがいつも良いとは限らないので、変化が良いか悪いかは `tone` で伝えます。
+
+```tsx file=src/Today.tsx live
+import { Card, Grid, Stat } from '@soroe/ui/react';
+
+export default function Today() {
+  return (
+    <Grid>
+      <Card>
+        <Stat
+          label="Orders today"
+          value="1,204"
+          change="12% more than yesterday"
+          trend="up"
+          tone="success"
+        />
+      </Card>
+      <Card>
+        <Stat
+          label="Failed payments"
+          value="18"
+          change="5 more than yesterday"
+          trend="up"
+          tone="danger"
+        />
+      </Card>
+    </Grid>
+  );
+}
+```
+
+<!-- props: Stat -->
+
+## 起きたことと、その時刻 {#what-happened-and-when}
+
+`Timeline` は起きたことを線に沿って並べる、順序のあるリストです。`tone` と `icon` は目で見るためのものなので、同じことを `title` の言葉でも伝えます。
+`RelativeTime` はある時刻を今からどれだけ離れているかで書きます。言葉はその言語のもので、指すと正確な日時が出ます。`now` を渡すとその時刻から数え、
+サーバーとブラウザーが同じ文字を書きます。渡さないと時計に合わせて変わります。
+
+```tsx file=src/OrderHistory.tsx live
+import { RelativeTime, Timeline, TimelineItem } from '@soroe/ui/react';
+
+const now = '2026-12-22T12:00:00Z';
+
+export default function OrderHistory() {
+  return (
+    <Timeline label="History of the order">
+      <TimelineItem
+        title="Order received"
+        time={<RelativeTime date="2026-12-20T09:12:00Z" now={now} />}
+      />
+      <TimelineItem title="Paid" time={<RelativeTime date="2026-12-20T09:13:00Z" now={now} />}>
+        By card ending in 4242.
+      </TimelineItem>
+      <TimelineItem
+        title="Sent"
+        time={<RelativeTime date="2026-12-22T11:20:00Z" now={now} />}
+        tone="accent"
+      />
+    </Timeline>
+  );
+}
+```
+
+<!-- props: Timeline TimelineItem RelativeTime -->
+
+## 検索した言葉 {#words-that-were-searched-for}
+
+`Highlight` は文の中の検索した言葉に印を付けます。大文字と小文字は区別しません。
+
+```tsx file=src/Results.tsx live
+import { Highlight, Stack } from '@soroe/ui/react';
+
+const titles = ['Button with an icon', 'Buttons joined together', 'Radio button'];
+
+export default function Results() {
+  return (
+    <Stack gap="s">
+      {titles.map((title) => (
+        <span key={title}>
+          <Highlight query="button">{title}</Highlight>
+        </span>
+      ))}
+    </Stack>
+  );
+}
+```
+
+<!-- props: Highlight -->
+
+<!-- translated from: d08009c88d71 -->

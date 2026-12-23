@@ -4,7 +4,7 @@
 
 ## 何かをする {#do-something}
 
-- `Button`、`ButtonLink`、`IconButton`、`ToggleButton`、`CopyButton`: [ボタン](./buttons.md)
+- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`: [ボタン](./buttons.md)
 - `Menu`（操作の一覧が開くボタン）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-list-of-actions)
 - `CommandPalette`（すべての操作を名前で探す）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#all-actions-by-name)
 - `Tool`、`ToolButton`、`ToolMenu`、`ToolSeparator`: [ツールバー](./toolbars.md)
@@ -22,12 +22,12 @@
 
 - `Choice`、`Choices`、`Switch`、`SegmentedControl`: 少しのものを、全部見せて選ぶ
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`: 一覧から選ぶ
-- `Slider`、`RangeSlider`、`ColorPicker`: 値を選ぶ
+- `Slider`、`RangeSlider`、`Rating`、`ColorPicker`: 値を選ぶ
 
 ## 知らせる {#tell-the-user-something}
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
-- `Progress`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
+- `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
 
@@ -42,11 +42,11 @@
 
 ## データを見せる {#show-data}
 
-- `Table`、`DataTable`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Tags`: [データ](./data.md)
-- `Avatar`、`Code`、`CodeBlock`、`Kbd`: [データ](./data.md#people-code-and-keys)
+- `Table`、`DataTable`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
+- `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 
 ## ページを組み立てる {#arrange-the-page}
 
-- `AppLayout`、`Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
+- `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: e2081dffaecd -->
+<!-- translated from: 156368a9106b -->

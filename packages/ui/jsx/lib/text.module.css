@@ -1,8 +1,40 @@
 .disclosure > summary {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
   width: fit-content;
   min-height: var(--soroe-control-s);
   font-weight: var(--soroe-weight-medium);
   cursor: pointer;
+  list-style: none;
+  border-radius: var(--soroe-radius-s);
+}
+
+/* Our own arrow, as in the menus and the tree, in place of the browser's triangle */
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary > svg {
+  flex: none;
+  color: var(--soroe-text-muted);
+  transition: rotate var(--soroe-motion-fast);
+}
+
+.disclosure > summary:hover > svg {
+  color: var(--soroe-accent-text);
+}
+
+.disclosure > summary:dir(rtl) > svg {
+  scale: -1 1;
+}
+
+.disclosure[open] > summary > svg {
+  rotate: 90deg;
+}
+
+.disclosure[open] > summary:dir(rtl) > svg {
+  rotate: -90deg;
 }
 
 .disclosure > summary:focus-visible {
@@ -10,8 +42,8 @@
   outline-offset: 2px;
 }
 
-/* On the line of the triangle, whatever a heading looks like on the page */
-.disclosure > summary > * {
+/* On the line of the arrow, whatever a heading looks like on the page */
+.disclosure > summary > :not(svg) {
   display: inline;
   margin: 0;
   font: inherit;
@@ -31,5 +63,6 @@
 }
 
 .disclosure > div {
+  padding-inline-start: calc(var(--soroe-icon-m) + var(--soroe-space-s));
   padding-top: var(--soroe-space-m);
 }

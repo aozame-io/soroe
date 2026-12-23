@@ -279,6 +279,30 @@ export default function Budget() {
 
 <!-- props: Slider RangeSlider -->
 
+## 評価 {#a-rating}
+
+`Rating` は星で付ける評価です。星は 1 つずつがラジオボタンなので、矢印キーで変えられ、フォームでは `name` の名前で送られます。`readOnly` を付けると、
+ほかの人が付けた評価を見せるだけになり、3.5 のような値もそのまま描きます。数字は星の横に書いてください。
+
+```tsx file=src/Review.tsx live
+import { Rating, Stack } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Review() {
+  const [stars, setStars] = useState(4);
+  return (
+    <Stack>
+      <Rating label="Your rating" value={stars} onChange={setStars} />
+      <Stack row gap="s">
+        <Rating label="Average rating" value={3.5} readOnly /> 3.5 (128)
+      </Stack>
+    </Stack>
+  );
+}
+```
+
+<!-- props: Rating -->
+
 ## 色 {#colors}
 
 ```tsx file=src/BrandColor.tsx live
@@ -299,4 +323,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: e959073e1b93 -->
+<!-- translated from: dd19ffe19858 -->

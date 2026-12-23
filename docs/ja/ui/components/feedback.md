@@ -25,6 +25,28 @@ export default function Notices() {
 
 <!-- props: Notice -->
 
+## 長めの知らせ {#a-longer-message}
+
+1 文より長い知らせには `title` を付けます。`onClose` を渡すと閉じるボタンが出るので、押されたら使う側で知らせを消します。先に解決が要る知らせには
+渡しません。
+
+```tsx file=src/PlanEnds.tsx live
+import { Notice } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function PlanEnds() {
+  const [shown, setShown] = useState(true);
+  if (!shown) return null;
+  return (
+    <Notice tone="warning" title="Your plan ends in 3 days" onClose={() => setShown(false)}>
+      After that, new members cannot be invited. What is already there stays as it is.
+    </Notice>
+  );
+}
+```
+
+<!-- props: Notice -->
+
 ## 消えるお知らせ {#a-message-that-goes-away}
 
 トーストは終わったことを伝えます。`UiProvider` の中に `Toasts` を置いてアプリを囲むと、中のどこからでも `useToast` で出せます。
@@ -94,6 +116,30 @@ export default function Waiting() {
 
 <!-- props: Progress Spinner Skeleton -->
 
+## 輪で見せる進み具合 {#progress-as-a-ring}
+
+`ProgressCircle` はカードや行のように棒を置く幅が無い所で使う `Progress` です。大きいものは真ん中に数文字を書けます。この文字は目で見るための
+もので、読み上げソフトには値そのものが伝わります。
+
+```tsx file=src/Uploading.tsx live
+import { ProgressCircle, Stack } from '@soroe/ui/react';
+
+export default function Uploading() {
+  return (
+    <Stack row gap="xl">
+      <Stack row gap="s">
+        <ProgressCircle label="Upload" value={7} max={10} /> 7 of 10 files
+      </Stack>
+      <ProgressCircle label="Upload" value={7} max={10} size="l">
+        70%
+      </ProgressCircle>
+    </Stack>
+  );
+}
+```
+
+<!-- props: ProgressCircle -->
+
 ## どれだけあるか {#how-much-there-is}
 
 `Meter` は、保存容量のように上限のある量を表します。読み上げられるのは `text` なので、色で伝えていることも `text` に書いてください。
@@ -136,7 +182,8 @@ export default function States() {
 
 ## 空のときとエラー {#nothing-or-an-error}
 
-`Empty` は、一覧に何も無いときに代わりに置きます。何が出る場所なのか、どうすれば出るのかを書いてください。`ErrorBox` は、技術的なメッセージを改行も含めて全部
+`Empty` は、一覧に何も無いときに代わりに置きます。何が出る場所なのか、どうすれば出るのかを書いてください。`title` には何が無いのかを、文には理由かすることを書き、
+それをするボタンは `actions` に置きます。上に出す `icon` は目で見るためだけのものです。`ErrorBox` は、技術的なメッセージを改行も含めて全部
 見せます。コードを書かない人には `Notice` に分かりやすい文で書くほうがよいです。
 
 ```tsx file=src/NoOrders.tsx live
@@ -145,9 +192,8 @@ import { Button, Empty, ErrorBox, Stack } from '@soroe/ui/react';
 export default function NoOrders() {
   return (
     <Stack>
-      <Empty>
-        <p>No orders yet. They show here as soon as someone buys something.</p>
-        <Button>Open the shop</Button>
+      <Empty title="No orders yet" actions={<Button>Open the shop</Button>}>
+        They show here as soon as someone buys something.
       </Empty>
       <ErrorBox>{'TypeError: price is undefined\n    at total (cart.ts:12)'}</ErrorBox>
     </Stack>
@@ -157,4 +203,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: aa942cbdd630 -->
+<!-- translated from: fd6493da1d2d -->

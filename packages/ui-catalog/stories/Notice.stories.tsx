@@ -1,8 +1,7 @@
 /** @jsxImportSource #jsx */
-import { CloseIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
-import { Button, IconButton, Notice, NoticeArea, Stack, type NoticeProps } from '@soroe/ui/preact';
+import { Button, Notice, NoticeArea, Stack, type NoticeProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
@@ -13,6 +12,8 @@ import { inEnglish } from './language';
  *
  * - An icon shows the kind, not only the color
  * - If there is a way to fix it, put a button in `actions`
+ * - More than a sentence gets a `title`. With `onClose` it has a button to close it; what has to be
+ *   solved first gets none
  * - What shows for a moment, such as "Saved", goes in a `NoticeArea`. Keep the `NoticeArea` on the
  *   page while it is empty. You remove the notice: leave time to read it, 5 seconds or more
  * - To show the whole message of a failure, use `ErrorBox`
@@ -53,6 +54,20 @@ export const WithAction: StoryObj<NoticeProps & { onReload: () => void }> = {
   }),
 };
 
+/** A `title` over a longer text, and a button to close it. You take the notice away in `onClose`. */
+export const WithTitle: StoryObj<NoticeProps & { onClose: () => void }> = {
+  args: { onClose: fn() },
+  render: ({ onClose }) => (
+    <Notice tone="warning" title="Your plan ends in 3 days" onClose={onClose}>
+      After that, new members cannot be invited. What is already there stays as it is.
+    </Notice>
+  ),
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
+    await expect(args.onClose).toHaveBeenCalledOnce();
+  }),
+};
+
 function Saving() {
   const [shown, setShown] = useState(false);
   return (
@@ -60,12 +75,7 @@ function Saving() {
       <Button onClick={() => setShown(true)}>Save</Button>
       <NoticeArea>
         {shown ? (
-          <Notice
-            tone="success"
-            actions={
-              <IconButton icon={<CloseIcon />} label="Close" onClick={() => setShown(false)} />
-            }
-          >
+          <Notice tone="success" onClose={() => setShown(false)}>
             Everything is saved.
           </Notice>
         ) : null}

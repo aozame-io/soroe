@@ -94,4 +94,24 @@ export default function CopyLink() {
 
 <!-- props: CopyButton -->
 
-<!-- translated from: 1a1569d2f79e -->
+## ひとまとまりのボタン {#buttons-that-belong-together}
+
+`ButtonGroup` は戻ると進むのように 1 つのことのためのボタンを 1 つの形につなげます。`label` には、何のボタンかを書きます。いくつかから 1 つを選ぶなら
+[`SegmentedControl`](./choosing.md#one-of-a-few) を使います。
+
+```tsx file=src/History.tsx live
+import { Button, ButtonGroup } from '@soroe/ui/react';
+
+export default function History() {
+  return (
+    <ButtonGroup label="History">
+      <Button>Undo</Button>
+      <Button>Redo</Button>
+    </ButtonGroup>
+  );
+}
+```
+
+<!-- props: ButtonGroup -->
+
+<!-- translated from: 93039131e09e -->

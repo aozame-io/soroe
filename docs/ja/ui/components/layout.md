@@ -91,6 +91,57 @@ export default function Products() {
 
 <!-- props: Grid Card -->
 
+## カードの部分 {#the-parts-of-a-card}
+
+`title`・`actions`・`footer` を渡すと、`Card` のよくある部分が決まった場所に置かれます。`level` を付けると題名が見出しになります。
+
+```tsx file=src/Members.tsx live
+import { Badge, Button, Card } from '@soroe/ui/react';
+
+export default function Members() {
+  return (
+    <Card
+      title="Members"
+      level={2}
+      actions={
+        <>
+          <Badge>3</Badge>
+          <Button size="s">Invite…</Button>
+        </>
+      }
+      footer="Changed 2 days ago"
+    >
+      Everyone here can edit this project.
+    </Card>
+  );
+}
+```
+
+<!-- props: Card -->
+
+## 形を保つ箱 {#a-box-that-keeps-its-shape}
+
+`AspectRatio` は写真・動画・地図の形をどの幅でも保ちます。読み込んだときにページが動きません。中のものは箱いっぱいに広がり、はみ出た分は切れます。
+
+```tsx file=src/Cover.tsx live
+import { AspectRatio } from '@soroe/ui/react';
+
+export default function Cover() {
+  return (
+    <div style={{ maxWidth: 320 }}>
+      <AspectRatio ratio={16 / 9}>
+        <svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hills">
+          <rect width="40" height="40" fill="#bcd7f5" />
+          <path d="M0 30 Q10 16 20 28 T40 24 V40 H0Z" fill="#3f8f6b" />
+        </svg>
+      </AspectRatio>
+    </div>
+  );
+}
+```
+
+<!-- props: AspectRatio -->
+
 ## 見出しと線 {#headings-and-lines}
 
 `Heading` の大きさは `level` で決まります。`level` は、見た目の大きさではなくページの中での位置で選んでください。`level={1}` は 1 ページに 1 つで、
@@ -111,4 +162,4 @@ export default function Products() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: 8e65b1f01c7d -->
+<!-- translated from: d66faa4e5fd8 -->
