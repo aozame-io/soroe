@@ -13,16 +13,23 @@ const SLACK = 4;
 
 /**
  * Follows a pointer that went down on a handle, until it comes up. On the window, because the rows
- * may be drawn again under it. Returns what stops it.
+ * may be drawn again under it. Returns what stops it. With `startX`, a move to the side is a drag
+ * too: for cards that go from one column to another.
  */
 export function followDrag(
   startY: number,
-  on: { move: (y: number) => void; drop: (y: number) => void; stop: () => void },
+  on: {
+    move: (y: number, x: number) => void;
+    drop: (y: number, x: number) => void;
+    stop: () => void;
+  },
+  startX?: number,
 ): () => void {
   let isDrag = false;
   const move = (e: PointerEvent): void => {
-    isDrag ||= Math.abs(e.clientY - startY) > SLACK;
-    if (isDrag) on.move(e.clientY);
+    const aside = startX === undefined ? 0 : Math.abs(e.clientX - startX);
+    isDrag ||= Math.max(Math.abs(e.clientY - startY), aside) > SLACK;
+    if (isDrag) on.move(e.clientY, e.clientX);
   };
   const stop = (): void => {
     removeEventListener('pointermove', move);
@@ -32,7 +39,7 @@ export function followDrag(
     on.stop();
   };
   const up = (e: PointerEvent): void => {
-    if (isDrag) on.drop(e.clientY);
+    if (isDrag) on.drop(e.clientY, e.clientX);
     stop();
   };
   const key = (e: KeyboardEvent): void => {

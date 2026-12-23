@@ -42,3 +42,16 @@
   padding: var(--soroe-space-l);
   margin: 0;
 }
+
+/* a card of a board with more than its title */
+.ticket {
+  display: grid;
+  gap: var(--soroe-space-s);
+}
+
+.about {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  justify-content: space-between;
+}

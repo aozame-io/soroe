@@ -1,0 +1,125 @@
+/* Columns stand next to each other while there is room, and go below each other in a narrow place */
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: flex-start;
+}
+
+.column {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: var(--soroe-space-s);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.column.is-over {
+  border-color: var(--soroe-accent-mark);
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-s);
+  padding-inline: var(--soroe-space-xs);
+  margin-bottom: var(--soroe-space-s);
+}
+
+.title {
+  min-width: 0;
+  font-weight: var(--soroe-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+  min-height: var(--soroe-control-l);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* An empty column shows where a card would go */
+.cards.is-into {
+  border-top: 2px solid var(--soroe-accent-mark);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: flex-start;
+  padding: var(--soroe-space-xs);
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+  box-shadow: var(--soroe-shadow-s);
+}
+
+.card.is-dragged {
+  background: var(--soroe-surface-hover);
+}
+
+/* Where it goes when it is let go: in the middle of the space between two cards */
+.card.is-before::before,
+.card.is-after::after {
+  position: absolute;
+  inset-inline: 0;
+  content: "";
+  border-top: 2px solid var(--soroe-accent-mark);
+}
+
+.card.is-before::before {
+  top: calc(var(--soroe-space-s) / -2 - 2px);
+}
+
+.card.is-after::after {
+  bottom: calc(var(--soroe-space-s) / -2 - 2px);
+}
+
+button.handle {
+  flex: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle[aria-pressed="true"] {
+  color: var(--soroe-accent-text);
+  background: var(--soroe-accent-soft);
+}
+
+.content {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card.is-dragged > .content {
+  opacity: 0.5;
+}
+
+.buttons {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+
+.aside:dir(rtl) > svg {
+  transform: scaleX(-1);
+}
