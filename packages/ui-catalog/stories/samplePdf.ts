@@ -12,6 +12,8 @@ export type SamplePage = {
   size?: readonly [width: number, height: number];
   /** Turns the page when it is shown, as a scanner writes it: 90, 180 or 270. */
   rotate?: number;
+  /** Links over lines, counted from 0: to an address, or to a page of the file from 1. */
+  links?: readonly { line: number; to: string | number }[];
 };
 
 /** A text as a PDF writes it for the Latin font: in brackets, with its own brackets escaped. */
@@ -94,11 +96,20 @@ export function samplePdf(pages: readonly SamplePage[], script?: string): Uint8A
   ];
   for (const [index, page] of pages.entries()) {
     const size = page.size ?? [595, 842];
+    const notes = (page.links ?? []).map(({ line, to }) => {
+      // About as wide as the line is in 12 point Helvetica, from under it to over it
+      const [below, wide] = [size[1] - 150 - line * 22 - 5, (page.lines[line]?.length ?? 0) * 6];
+      const leads =
+        typeof to === 'number'
+          ? `/Dest [${FIRST_PAGE + (to - 1) * 2} 0 R /Fit]`
+          : `/A << /S /URI /URI ${latin(to).slice(0, -3)} >>`;
+      return `<< /Type /Annot /Subtype /Link /Rect [56 ${below} ${56 + wide} ${below + 18}] /Border [0 0 0] ${leads} >>`;
+    });
     const content = contentOf(page, index + 1, size);
     objects.push(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size[0]} ${size[1]}]${
         page.rotate === undefined ? '' : ` /Rotate ${page.rotate}`
-      } /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${FIRST_PAGE + index * 2 + 1} 0 R >>`,
+      }${notes.length === 0 ? '' : ` /Annots [${notes.join(' ')}]`} /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${FIRST_PAGE + index * 2 + 1} 0 R >>`,
       `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
     );
   }
@@ -140,6 +151,21 @@ export const REPORT: readonly SamplePage[] = [
     title: 'Next steps',
     lines: ['Open a second warehouse.', 'Answer every return within two days.'],
   },
+];
+
+/** The report behind a page of contents, whose lines are links: to pages of the file, and to a site. */
+export const LINKED: readonly SamplePage[] = [
+  {
+    title: 'Contents',
+    lines: ['Orders by month', 'Orders by shop', 'Next steps', 'More at https://example.com/'],
+    links: [
+      { line: 0, to: 3 },
+      { line: 1, to: 4 },
+      { line: 2, to: 5 },
+      { line: 3, to: 'https://example.com/' },
+    ],
+  },
+  ...REPORT,
 ];
 
 /** A file in Japanese, whose font is not inside it. */

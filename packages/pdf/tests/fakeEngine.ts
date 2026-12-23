@@ -1,5 +1,5 @@
 /** An engine that reads no PDF: pages of given sizes, and a record of what the viewer asked of it. */
-import type { PdfEngine, PdfFile, PdfPage, PdfSource, PdfTask } from '../src/engine';
+import type { PdfEngine, PdfFile, PdfLink, PdfPage, PdfSource, PdfTask } from '../src/engine';
 import type { PageSize } from '../src/layout';
 
 export type Fake = {
@@ -26,6 +26,10 @@ type Options = {
   /** Painting never ends: the pages stay as they are. */
   slow?: boolean;
   bytes?: Uint8Array;
+  /** What a page says, by its number. Left out, `Text of page 3`. */
+  words?: (page: number) => string;
+  /** The links of a page, by its number. */
+  links?: (page: number) => PdfLink[];
 };
 
 /** Painting that never ends. */
@@ -60,6 +64,7 @@ export function fakeEngine(sizes: readonly PageSize[], options: Options = {}): F
       fake.cancelled.push(number);
     },
   });
+  const wordsOf = (number: number): string => options.words?.(number) ?? `Text of page ${number}`;
   const pageOf = (number: number, size: PageSize): PdfPage => ({
     ...size,
     draw(canvas, { scale, pixelRatio }) {
@@ -74,10 +79,11 @@ export function fakeEngine(sizes: readonly PageSize[], options: Options = {}): F
     text(container) {
       return task(number, () => {
         const span = container.ownerDocument.createElement('span');
-        span.textContent = `Text of page ${number}`;
+        span.textContent = wordsOf(number);
         container.append(span);
       });
     },
+    links: () => Promise.resolve(options.links?.(number) ?? []),
     release() {
       fake.released.push(number);
     },
@@ -85,6 +91,7 @@ export function fakeEngine(sizes: readonly PageSize[], options: Options = {}): F
   const file: PdfFile = {
     pages: sizes.length,
     page: (number) => Promise.resolve(pageOf(number, sizes[number - 1] ?? { width: 0, height: 0 })),
+    text: (number) => Promise.resolve(wordsOf(number)),
     data: () => Promise.resolve(options.bytes ?? new Uint8Array([37, 80, 68, 70])),
     close() {
       fake.closed += 1;

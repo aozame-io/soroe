@@ -69,7 +69,7 @@ The guide is at <https://aozame-io.github.io/soroe/ui/pdf>.
 
 ## What is not here
 
-Searching in the file, small pictures of the pages, links inside a PDF, forms, notes and printing.
+Forms, notes, the outline of a file (its bookmarks) and printing.
 A file behind a password opens when the app passes `password`; the viewer does not ask for it.
 
 ## Licence
