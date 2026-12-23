@@ -1,0 +1,250 @@
+# Charts
+
+`@soroe/charts` draws numbers in the look of Soroe UI: a bar chart, side by side or stacked, a line chart and a
+sparkline. It is a package of its own, so an app without charts carries none of it.
+
+> `@soroe/charts` is not on npm yet. It comes with the first version after its name is registered; until then it is
+> in the repository, in `packages/charts`.
+
+```sh
+bun add @soroe/charts @soroe/ui
+```
+
+```tsx file=src/Orders.tsx live=330
+import { BarChart } from '@soroe/charts/react';
+
+const months = [
+  { month: 'Jan', orders: 420, returns: 31 },
+  { month: 'Feb', orders: 380, returns: 24 },
+  { month: 'Mar', orders: 510, returns: 40 },
+  { month: 'Apr', orders: 560, returns: 38 },
+  { month: 'May', orders: 610, returns: 52 },
+  { month: 'Jun', orders: 590, returns: 47 },
+];
+
+export default function Orders() {
+  return (
+    <BarChart
+      label="Orders and returns by month"
+      data={months}
+      x="month"
+      xLabel="Month"
+      series={[
+        { key: 'orders', label: 'Orders' },
+        { key: 'returns', label: 'Returns' },
+      ]}
+    />
+  );
+}
+```
+
+For Preact import from `@soroe/charts/preact`, for hono/jsx from `@soroe/charts/hono`. The charts read the locale and
+the theme from the [`UiProvider`](./install.md) of your app.
+
+- **Small.** There is no chart library underneath and no canvas. The plot is HTML and CSS, with one SVG path for each
+  line.
+- **Complete in the HTML.** Nothing is measured in the browser. A server writes the whole chart, and it follows the
+  width of its place. The numbers on hover are CSS, so a page that is only HTML, such as a report, shows them
+  without any script.
+- **Read without seeing it.** Every chart has its numbers as a table, and series are named in a legend.
+
+## Data
+
+Both charts take the same data: one object for each place along the horizontal axis, in order. `x` is the key of its
+name, and each entry of `series` names the key of one row of numbers. A row without a number for a series, or with
+`null`, has no bar there and leaves a gap in the line. Nothing is made up for it.
+
+`BarChart` and `LineChart` take these props:
+
+<!-- props: ChartProps -->
+
+An entry of `series`:
+
+<!-- props: ChartSeries -->
+
+## Bars
+
+`BarChart` compares amounts. Two or more series stand side by side in each group. Besides the props above it takes
+`stacked`.
+
+### Stacked bars
+
+With `stacked`, the series of a row are parts of one bar. The height of a bar is the sum of its series; numbers below
+zero go down from the zero line. Use it when the sum means something, such as orders by where they came from.
+
+```tsx file=src/Sources.tsx live=330
+import { BarChart } from '@soroe/charts/react';
+
+const months = [
+  { month: 'Jan', online: 240, store: 130, phone: 50 },
+  { month: 'Feb', online: 230, store: 110, phone: 40 },
+  { month: 'Mar', online: 320, store: 150, phone: 40 },
+  { month: 'Apr', online: 370, store: 150, phone: 40 },
+];
+
+export default function Sources() {
+  return (
+    <BarChart
+      label="Orders by month and by where they came from"
+      data={months}
+      x="month"
+      stacked
+      series={[
+        { key: 'online', label: 'Online' },
+        { key: 'store', label: 'Store' },
+        { key: 'phone', label: 'Phone' },
+      ]}
+    />
+  );
+}
+```
+
+## Lines
+
+`LineChart` shows how numbers change along an order, most often time. The numbers of all series show for the place
+the pointer is at. Besides the props above it takes `area`: a light fill down to zero, which is best with one
+series.
+
+```tsx file=src/Visits.tsx live=330
+import { LineChart } from '@soroe/charts/react';
+
+const days = [
+  { day: 'Mon', visits: 1240, signups: 96 },
+  { day: 'Tue', visits: 1310, signups: 110 },
+  { day: 'Wed', visits: 1180, signups: 92 },
+  { day: 'Thu', visits: null, signups: null },
+  { day: 'Fri', visits: 1420, signups: 131 },
+  { day: 'Sat', visits: 980, signups: 70 },
+  { day: 'Sun', visits: 1020, signups: 74 },
+];
+
+export default function Visits() {
+  return (
+    <LineChart
+      label="Visits and sign-ups by day"
+      data={days}
+      x="day"
+      series={[
+        { key: 'visits', label: 'Visits' },
+        { key: 'signups', label: 'Sign-ups' },
+      ]}
+    />
+  );
+}
+```
+
+Two measures of different size, such as visits and a rate in percent, are two charts. There is one value axis, on
+purpose: with two, where the lines cross depends on how the axes were chosen and says nothing about the numbers.
+
+## Sparkline
+
+`Sparkline` is the shape of a row of numbers, as small as a word. Put it beside the number of now, in a
+[`Stat`](./components/data.md) or a table cell. It has no axis and no hover, and it goes from its smallest value to
+its largest, so it shows the direction and not the size. Say in `label` what it shows: that is all screen readers get.
+
+```tsx file=src/Week.tsx live
+import { Sparkline } from '@soroe/charts/react';
+import { Card, Stat } from '@soroe/ui/react';
+
+const weeks = [120, 132, 128, 141, 150, 147, 139, 158, 163, 160, 171, 176];
+
+export default function Week() {
+  return (
+    <Card>
+      <Stat
+        label="Orders this week"
+        value="176"
+        change="5 more than last week"
+        trend="up"
+        tone="success"
+        hint={<Sparkline label="Orders in the last 12 weeks: up from 120 to 176" values={weeks} />}
+      />
+    </Card>
+  );
+}
+```
+
+<!-- props: SparklineProps -->
+
+## The value axis
+
+The axis starts and ends on a line, and the lines are 1, 2 or 5 times a power of ten apart: 0, 200, 400, 600. It has
+zero on it, so the heights of bars can be compared. `min` and `max` move its ends, for a line chart of numbers that
+are far from zero, or for a share that should go up to 100%.
+
+`format` says how the numbers are written. Give it the options of `Intl.NumberFormat`, and the chart writes them for
+the locale of `UiProvider`:
+
+```tsx file=src/Profit.tsx live=330
+import { BarChart } from '@soroe/charts/react';
+
+const quarters = [
+  { quarter: 'Q1', profit: 12_400 },
+  { quarter: 'Q2', profit: -3200 },
+  { quarter: 'Q3', profit: 8100 },
+  { quarter: 'Q4', profit: -900 },
+];
+
+export default function Profit() {
+  return (
+    <BarChart
+      label="Profit by quarter"
+      data={quarters}
+      x="quarter"
+      series={[{ key: 'profit', label: 'Profit', color: 3 }]}
+      format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}
+    />
+  );
+}
+```
+
+Along the axis, numbers from ten thousand are written short (`$15K`); on hover and in the table they are written in
+full. With many rows only some names are written under the axis, and fewer still in a narrow place.
+
+## Colors
+
+The series take the eight chart colors in order: the first series is 1, the second 2. The order is chosen so that
+neighbors stay apart for people who see colors differently, and each color is clear enough on the surface of the
+light and of the dark theme (3:1). A ninth series starts again at the first, so put the small ones together as
+"Other" before that.
+
+| Token             | Light     | Dark      |
+| ----------------- | --------- | --------- |
+| `--soroe-chart-1` | `#5b5bd6` | `#8f8ff0` |
+| `--soroe-chart-2` | `#d9541e` | `#e76624` |
+| `--soroe-chart-3` | `#00907a` | `#00a888` |
+| `--soroe-chart-4` | `#a87400` | `#d28e05` |
+| `--soroe-chart-5` | `#d6478a` | `#e24d8b` |
+| `--soroe-chart-6` | `#008a17` | `#0aac23` |
+| `--soroe-chart-7` | `#257de0` | `#338ced` |
+| `--soroe-chart-8` | `#e03a3c` | `#eb6263` |
+
+A series keeps its color when you say it: `color: 3` is the third chart color, and any CSS color works too, also as
+`{ light, dark }`. Say it when a filter can take series away, so that the ones that stay are not painted anew. To
+change a color everywhere, set its token in your own CSS, as for the [other tokens](./theming.md).
+
+Red and green do not mean bad and good here. They are two series like the others.
+
+## Without seeing the chart
+
+- Under each chart, "Data table" opens its numbers as a table. That table is what screen readers read; the plot is
+  hidden from them. `table={false}` takes the link away and keeps the table for screen readers.
+- `label` is the name of the chart and the caption of the table. `xLabel` is the heading of its first column.
+- The numbers on hover are the same as in the table. <kbd>Esc</kbd> puts them away while the pointer stays.
+- A sparkline is one picture: its `label` says what it shows.
+
+## Styles
+
+The styles come with the charts when a bundler builds your app, as for the components of Soroe UI. Two cases need
+one line:
+
+- A page that hono/jsx draws on a server without a bundler for CSS puts `<ChartStyles />` on the page once, inside
+  `UiProvider`. It takes the `nonce` of a strict Content-Security-Policy.
+- A page without a build at all links `@soroe/charts/styles.css` after `@soroe/ui/styles.css`.
+
+<!-- props: ChartStylesProps -->
+
+## What is not here
+
+Scatter plots, pies, maps, zooming, and anything with two value axes. For those, take a chart library and give it
+the chart colors above.

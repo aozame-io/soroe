@@ -1,0 +1,49 @@
+/* A chart as small as a word: it sits in a line of text, a table cell or a tile of numbers */
+.sparkline {
+  position: relative;
+  display: inline-block;
+  width: 96px;
+  max-width: 100%;
+  height: 24px;
+  vertical-align: middle;
+}
+
+/* The stroke and the dot are not cut where the line touches the top or the bottom */
+.sparkline-plot {
+  position: absolute;
+  inset: 4px;
+}
+
+.sparkline-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sparkline-line {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sparkline-area {
+  opacity: 0.1;
+  fill: var(--mark);
+}
+
+/* The number of now */
+.sparkline-end {
+  position: absolute;
+  width: var(--soroe-space-s);
+  height: var(--soroe-space-s);
+  margin-block-end: calc(var(--soroe-space-s) / -2);
+  margin-inline-start: calc(var(--soroe-space-s) / -2);
+  background: var(--mark);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--soroe-surface);
+}

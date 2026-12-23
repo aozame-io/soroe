@@ -1,5 +1,5 @@
 /**
- * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx）の型・既定値・コメントから作るので、
+ * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx と packages/charts/src）の型・既定値・コメントから作るので、
  * ページには `<!-- props: Button IconButton -->` とだけ書く。GitHub ではただのコメントなので見えない。
  * 説明の訳は packages/ui-catalog/texts/ の propsJa.ts・propsZh.ts にあり、無いものは英語のまま出る。
  */
@@ -7,7 +7,10 @@ import { dirname, join, resolve } from 'node:path';
 
 import ts from 'typescript';
 
-const UI = resolve(import.meta.dirname, '../../packages/ui');
+/** 部品のあるパッケージ。それぞれの types.ts が、出しているものの入口 */
+const PACKAGES = ['ui', 'charts'].map((name) =>
+  resolve(import.meta.dirname, '../../packages', name),
+);
 
 export type Prop = {
   name: string;
@@ -38,7 +41,7 @@ function describe(symbol: ts.Symbol, checker: ts.TypeChecker): string {
 }
 
 const isOwn = (node: ts.Node): boolean =>
-  resolve(node.getSourceFile().fileName).startsWith(UI) &&
+  PACKAGES.some((dir) => resolve(node.getSourceFile().fileName).startsWith(`${dir}/`)) &&
   !node.getSourceFile().fileName.includes('node_modules');
 
 /** 型の名前が指すもの。import した名前は、出している所までたどる */
@@ -134,8 +137,8 @@ function fallbacks(component: ts.FunctionDeclaration): Map<string, string> {
 
 /** 出している部品と型を、名前で引けるようにする。React の型で読む */
 export function describeUi(): Map<string, Described> {
-  const entry = join(UI, 'types.ts');
-  const program = ts.createProgram([entry], {
+  const entries = PACKAGES.map((dir) => join(dir, 'types.ts'));
+  const program = ts.createProgram(entries, {
     target: ts.ScriptTarget.ESNext,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -147,12 +150,14 @@ export function describeUi(): Map<string, Described> {
     types: [],
   });
   const checker = program.getTypeChecker();
-  const source = program.getSourceFile(entry);
-  const module = source === undefined ? undefined : checker.getSymbolAtLocation(source);
-  if (module === undefined) throw new Error(`${dirname(entry)} を読めない`);
+  const all = entries.flatMap((entry) => {
+    const source = program.getSourceFile(entry);
+    const module = source === undefined ? undefined : checker.getSymbolAtLocation(source);
+    if (module === undefined) throw new Error(`${dirname(entry)} を読めない`);
+    return checker.getExportsOfModule(module);
+  });
 
   const described = new Map<string, Described>();
-  const all = checker.getExportsOfModule(module);
   const names = new Set(all.map(({ name }) => name.replace(/<.*/u, '')));
   for (const exported of all) {
     const symbol =

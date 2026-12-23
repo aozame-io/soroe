@@ -7,6 +7,7 @@
 import { rm } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 
+import { buildCharts } from '../../packages/charts/build';
 import { buildIcons } from '../../packages/icons/build';
 import { buildUi } from '../../packages/ui/build';
 import { parseBlocks } from '../../scripts/docsSnippets';
@@ -49,7 +50,8 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
   await Promise.all([outdir, temp].map((dir) => rm(dir, { recursive: true, force: true })));
   const ui = join(temp, 'ui');
   const icons = join(temp, 'icons');
-  await Promise.all([buildUi(ui), buildIcons(icons)]);
+  const charts = join(temp, 'charts');
+  await Promise.all([buildUi(ui), buildIcons(icons), buildCharts(charts)]);
 
   const shown = new Map<string, string>();
   for await (const page of new Bun.Glob('ui/**/*.md').scan({ cwd: docs })) {
@@ -111,11 +113,18 @@ if (Example !== undefined && container !== null) {
           build.onResolve({ filter: /^@soroe\/icons\/\w+$/u }, ({ path }) => ({
             path: join(icons, `${basename(path)}.js`),
           }));
+          // 同じく CSS を読み込まないほう。中の `@soroe/ui/react` は、上の決まりで同じ 1 つになる
+          build.onResolve({ filter: /^@soroe\/charts\/\w+$/u }, ({ path }) => ({
+            path: join(charts, `${basename(path)}.server.js`),
+          }));
         },
       },
     ],
   });
-  await Bun.write(join(outdir, 'styles.css'), Bun.file(join(ui, 'styles.css')));
+  const styles = await Promise.all(
+    [ui, charts].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
+  );
+  await Bun.write(join(outdir, 'styles.css'), styles.join('\n'));
   await Bun.write(join(outdir, 'index.html'), PAGE);
   return [...shown.keys()];
 }
