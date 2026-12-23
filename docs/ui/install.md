@@ -186,14 +186,16 @@ export default app;
 With a strict Content-Security-Policy, give it the nonce of your `style-src`: `<UiProvider nonce={nonce}>`.
 
 This page has no client JavaScript, and the dialog still opens and closes: the browser does it. The same
-goes for `Disclosure`, `Accordion`, links and plain form controls. Components with state, such as `ComboBox` and
-`Calendar`, need `hono/jsx/dom` in the browser.
+goes for `Disclosure`, `Accordion`, links and plain form controls. Components with state, such as `ComboBox`,
+`Calendar` and `DatePicker`, need `hono/jsx/dom` in the browser.
 
 Two things differ from the other frameworks:
 
 - `hydrateRoot` of hono/jsx draws again what the server sent. A dialog that was opened, or text that was typed,
   before that is lost. Keep the interactive parts small, each with a root of its own
 - The server does not write the `value` of a `Select` into the HTML. Put `selected` on the `<option>` instead
+- `defaultValue` and `defaultChecked` do nothing in hono/jsx, on the server and in the browser: the field starts empty
+  or unchecked. Use `value` and `checked`
 
 ## Pages without a bundler
 
