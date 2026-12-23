@@ -4,6 +4,7 @@ import { muted } from '#ui/feedback';
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
+import { objectTree } from './objectTree';
 import { dateInput, fileInput, type Input, type Set } from './pickers';
 import { unsetButton } from './unset';
 
@@ -215,7 +216,7 @@ const INPUTS: Record<ControlConfig['type'], (input: Input) => HTMLElement> = {
   'inline-radio': optionsInput,
   check: optionsInput,
   'inline-check': optionsInput,
-  object: objectInput,
+  object: (input) => objectTree(input, objectInput),
   text: textInput,
   file: fileInput,
 };

@@ -23,9 +23,9 @@ describe('an arg without a value', () => {
   const cases: [ArgType, string, unknown, string][] = [
     [{ control: 'boolean' }, 'Set boolean', false, 'input[type=checkbox]'],
     [{ control: 'number' }, 'Set number', 0, 'input[type=number]'],
-    [{ control: 'object' }, 'Set object', {}, 'textarea'],
-    [{ control: 'object', type: { name: 'array' } }, 'Set array', [], 'textarea'],
-    [{ control: 'object', type: 'array' }, 'Set array', [], 'textarea'],
+    [{ control: 'object' }, 'Set object', {}, 'button[aria-expanded]'],
+    [{ control: 'object', type: { name: 'array' } }, 'Set array', [], 'button[aria-expanded]'],
+    [{ control: 'object', type: 'array' }, 'Set array', [], 'button[aria-expanded]'],
   ];
   test.each(cases)('%j has a "%s" button', (at, words, first, field) => {
     const { el, sets } = control(at, undefined);
@@ -36,7 +36,7 @@ describe('an arg without a value', () => {
     button?.click();
     expect(sets).toEqual([first]);
     // The input takes the button's place, with the first value, and the focus
-    expect(el.querySelector('button')).toBeNull();
+    expect(el.querySelector('[id^="set-"]')).toBeNull();
     expect(el.querySelector(field)).not.toBeNull();
     expect(document.activeElement).toBe(el.querySelector(field));
   });
@@ -44,7 +44,9 @@ describe('an arg without a value', () => {
   test('false, 0 and {} are values: they get the input', () => {
     expect(control({ control: 'boolean' }, false).el.querySelector('button')).toBeNull();
     expect(control({ control: 'number' }, 0).el.querySelector('input')?.value).toBe('0');
-    expect(control({ control: 'object' }, {}).el.querySelector('textarea')?.value).toBe('{}');
+    expect(
+      control({ control: 'object' }, {}).el.querySelector('button[aria-expanded]')?.textContent,
+    ).toBe('flag : {');
     // null is a value as well (Storybook shows the input)
     expect(control({ control: 'boolean' }, null).el.querySelector('button')).toBeNull();
   });

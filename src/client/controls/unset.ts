@@ -43,7 +43,7 @@ export function unsetButton(
       onClick: () => {
         const real = build({ ...input, value });
         button.replaceWith(real);
-        real.querySelector<HTMLElement>('input,textarea')?.focus();
+        real.querySelector<HTMLElement>('input,textarea,button')?.focus();
         input.set(value);
       },
     },

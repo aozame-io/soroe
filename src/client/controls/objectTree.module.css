@@ -1,0 +1,107 @@
+/* The control of an object or array arg: a tree, and the button that switches to the JSON text */
+.object {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: flex-start;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree,
+.list {
+  padding: 0;
+  margin: 0;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  list-style: none;
+}
+
+.list {
+  padding-inline-start: var(--soroe-space-xl);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  min-height: var(--soroe-control-s);
+}
+
+.key {
+  color: var(--soroe-accent-text);
+}
+
+.toggle,
+.value {
+  min-height: var(--soroe-control-s);
+  padding: 0 var(--soroe-space-xs);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.toggle {
+  display: inline-flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  color: var(--soroe-accent-text);
+}
+
+.value {
+  word-break: break-all;
+  cursor: text;
+}
+
+.toggle:hover,
+.value:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.toggle:focus-visible,
+.value:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.arrow {
+  display: inline-flex;
+  color: var(--soroe-text-muted);
+}
+
+.arrow:dir(rtl) {
+  rotate: 180deg;
+}
+
+.toggle[aria-expanded="true"] .arrow {
+  rotate: 90deg;
+}
+
+.close {
+  padding-inline-start: var(--soroe-space-xs);
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-accent-text);
+}
+
+.edit {
+  flex: 1 1 80px;
+  width: auto;
+  min-width: 80px;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding-block: var(--soroe-space-xs);
+  font-family: var(--soroe-font);
+}
