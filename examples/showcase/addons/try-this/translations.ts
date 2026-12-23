@@ -187,6 +187,8 @@ export const translations: Record<string, Record<string, string>> = {
       'メモはブラウザーの中だけに保存され、ほかの人には見えません。',
     'Press D to draw over the story while you share your screen: a pen, arrows, text and a laser pointer. The drawing is gone when the page is loaded again.':
       '画面を共有しながら D キーを押すと、ストーリーの上に書き込めます。ペン、矢印、文字、ポインターがあります。書いたものは、ページを読み込み直すと消えます。',
+    'Save as a file, in the toolbar: this story as a PNG, WebP, SVG or PDF, and under This catalog the whole built catalog as a ZIP archive.':
+      'ツールバーの「ファイルに保存」で、このストーリーを PNG、WebP、SVG、PDF にできます。「このカタログ」の下では、ビルドしたカタログ全体を ZIP ファイルにできます。',
     'Rendering once more: set Browser zoom to 200% and pick a larger Text size, as people do on their own devices.':
       '同じメニューで「ブラウザーのズーム」を 200% にし、「文字サイズ」を大きくします。利用者が自分の端末でする設定と同じです。',
   },
@@ -366,6 +368,8 @@ export const translations: Record<string, Record<string, string>> = {
       '备注只保存在你的浏览器中，其他人看不到。',
     'Press D to draw over the story while you share your screen: a pen, arrows, text and a laser pointer. The drawing is gone when the page is loaded again.':
       '共享屏幕时按 D 键，就能在故事上标注：有画笔、箭头、文字和激光笔。重新加载页面后，标注会消失。',
+    'Save as a file, in the toolbar: this story as a PNG, WebP, SVG or PDF, and under This catalog the whole built catalog as a ZIP archive.':
+      '工具栏中的“保存为文件”可以把这个故事保存为 PNG、WebP、SVG 或 PDF。在“此目录”下，可以把构建好的整个目录保存为 ZIP 压缩包。',
     'Rendering once more: set Browser zoom to 200% and pick a larger Text size, as people do on their own devices.':
       '同一菜单：把“浏览器缩放”设为 200%，并选择更大的“文字大小”，就像用户在自己的设备上设置的那样。',
   },
