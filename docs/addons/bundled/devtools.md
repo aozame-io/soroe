@@ -3,8 +3,8 @@
 _Added after 0.1.0-alpha.1 ([what's new](../../whats-new.md))._
 
 The devtools addon brings a few things from the browser's DevTools into the catalog: styles of the
-element under the pointer, media features such as dark mode and reduced motion, slower animations, and
-the console. They work for people who never open DevTools, and a link carries the settings along.
+element under the pointer, media features such as dark mode and reduced motion, larger text, browser
+zoom, slower animations, and the console. They work for people who never open DevTools, and a link carries the settings along.
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -32,13 +32,15 @@ one on turns the other off.
 
 The **Rendering** menu shows the story under other conditions:
 
-| Choice          | `globals.rendering`                | What it changes                             |
-| --------------- | ---------------------------------- | ------------------------------------------- |
-| Color scheme    | `colorScheme: 'light'` or `'dark'` | `prefers-color-scheme` and `light-dark()`   |
-| Reduced motion  | `reducedMotion: 'reduce'`          | `prefers-reduced-motion`                    |
-| More contrast   | `contrast: 'more'`                 | `prefers-contrast`                          |
-| Print styles    | `media: 'print'`                   | `@media print` and `@media screen`          |
-| Animation speed | `animationSpeed: 0.1` (`0` stops)  | CSS animations, transitions, `el.animate()` |
+| Choice          | `globals.rendering`                  | What it changes                                                 |
+| --------------- | ------------------------------------ | --------------------------------------------------------------- |
+| Color scheme    | `colorScheme: 'light'` or `'dark'`   | `prefers-color-scheme` and `light-dark()`                       |
+| Reduced motion  | `reducedMotion: 'reduce'`            | `prefers-reduced-motion`                                        |
+| More contrast   | `contrast: 'more'`                   | `prefers-contrast`                                              |
+| Print styles    | `media: 'print'`                     | `@media print` and `@media screen`                              |
+| Animation speed | `animationSpeed: 0.1` (`0` stops)    | CSS animations, transitions, `el.animate()`                     |
+| Browser zoom    | `browserZoom: 1.25`                  | The width of the page, and the size of everything on it         |
+| Text size       | `textScale: 1.25` or `textZoom: 1.3` | The size of the text (see [below](#text-size-and-browser-zoom)) |
 
 The choices are in the URL, so a copied link opens the story the same way. A story can also fix them:
 
@@ -57,18 +59,70 @@ export const Calm: Story = { globals: { rendering: { reducedMotion: 'reduce' } }
 
 This also works in `soroe test`, and as globals of a [visual test mode](../../writing-tests/visual-testing.md).
 
+### Text size and browser zoom
+
+People who need larger text set it in different places, and a page reacts differently to each. The menu
+offers the steps that browsers and devices have:
+
+| Setting                                                                           | Global        | What grows                                                                  |
+| --------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------- |
+| Zoom in Chrome, Edge, Firefox or Safari                                           | `browserZoom` | Everything. The page gets narrower in CSS pixels, so media queries switch   |
+| System text size on Android, in Chrome                                            | `browserZoom` | The same: Chrome turns the setting into zoom                                |
+| Font size in Chrome or Edge (9 to 24px)                                           | `textScale`   | What is sized in `rem`, `em`, `%` or a keyword such as `medium`. `px` stays |
+| Text size on iPhone and iPad                                                      | `textScale`   | The same, but only on a page whose root uses `font: -apple-system-body`     |
+| System text size on Android, in Firefox and in apps that show web pages (WebView) | `textZoom`    | All text, `px` included                                                     |
+
+Unlike the zoom buttons of the toolbar, which make the preview larger to look at, `browserZoom` keeps a
+device chosen in the [viewport](../../essentials/viewport.md) at its size: a phone of 402px at 200% gives
+the page 201px.
+
+To check that nothing is cut off, add the sizes as [modes](../../writing-tests/visual-testing.md). WCAG 2.2 asks for text at 200%, and for no scrolling sideways at 400% zoom in a window of 1280px:
+
+```tsx file=src/components/Button.stories.tsx project=sizes
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button' },
+  parameters: {
+    visual: {
+      modes: {
+        default: {},
+        'large text': { rendering: { textZoom: 2 } },
+        'browser zoom': { viewport: '1280x1024', rendering: { browserZoom: 4 } },
+      },
+    },
+  },
+} satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {};
+```
+
+In a visual test, `browserZoom` lays the page out as zoomed, but the screenshot is not enlarged.
+
+The addon does not read your page's setup: the iPhone sizes also have an effect on a page without
+`-apple-system-body`, where a real iPhone would change nothing.
+
 ### How it works, and its limits
 
 A page cannot change what the browser reports, as DevTools does. The addon changes the page instead: it
-rewrites the media queries of the style sheets, answers `matchMedia()` itself, and sets the speed of
-running animations. So these are not covered:
+rewrites the media queries and font sizes of the style sheets, answers `matchMedia()` itself, and sets
+the speed of running animations. So these are not covered:
 
 - style sheets from another origin, which the browser does not let the page read;
 - rules a library adds with `insertRule()` after the story rendered, until it renders again;
 - `matchMedia()` called at the top level of the preview file, which runs before the addon starts;
 - `color-scheme: light dark` on an element other than the root;
 - animations driven by JavaScript timers or `requestAnimationFrame`;
-- docs pages, where all stories share one page.
+- docs pages, where all stories share one page;
+- text drawn on a canvas, and SVG text sized by an attribute;
+- `env(preferred-text-scale)`, `window.devicePixelRatio` and `resolution` media queries.
+
+With `textZoom`, spacing written in `em` or `rem` grows along with the text. A real browser may leave it.
 
 Slowing down the CPU or the network needs DevTools itself. For slow responses, use `delay()` in an
 [MSW handler](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md).

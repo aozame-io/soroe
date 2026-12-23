@@ -10,6 +10,8 @@ const NEVER = '(max-width: -1px)';
 
 const FEATURE =
   /\(\s*prefers-(?<name>color-scheme|reduced-motion|contrast)\s*(?::\s*(?<value>[\w-]+)\s*)?\)/giu;
+/** `(min-width: 40em)` counts in the browser's font size, whatever the root element says. */
+const FONT_LENGTH = /(?<![\w.-])(?<n>\d*\.?\d+)(?<unit>r?em)\b/giu;
 /** A media type stands at the start of a query, after an optional `not` / `only`. */
 const MEDIA_TYPE =
   /(?<before>^|,)(?<modifier>\s*(?:(?:not|only)\s+)?)(?<type>print|screen)(?![\w-])/giu;
@@ -20,7 +22,15 @@ export function emulateQuery(query: string, rendering: Rendering): string {
     'reduced-motion': rendering.reducedMotion,
     contrast: rendering.contrast,
   };
-  const features = query.replaceAll(FEATURE, (whole, name: string, value: string | undefined) => {
+  const { textScale } = rendering;
+  const sized =
+    textScale === undefined
+      ? query
+      : query.replaceAll(
+          FONT_LENGTH,
+          (_whole, n: string, unit: string) => `${String(Number(n) * textScale)}${unit}`,
+        );
+  const features = sized.replaceAll(FEATURE, (whole, name: string, value: string | undefined) => {
     const now = emulated[name.toLowerCase()];
     if (now === undefined) return whole;
     // Without a value (`(prefers-reduced-motion)`) it asks for any preference, and there is one.

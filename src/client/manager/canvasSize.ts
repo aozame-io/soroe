@@ -2,6 +2,7 @@
 import { jsx, render } from '#preact';
 import { toggleClass } from '#ui';
 
+import { RENDERING_GLOBAL, renderingOf } from '../../addons/devtools/shared';
 import { viewportGlobal } from '../addons';
 import { comparing } from './compareSource';
 import { type DeviceShape, deviceShape, fitScale, type Insets, slab } from './deviceFrame';
@@ -72,12 +73,20 @@ function layOutDevice(): void {
   frameWrap.style.borderRadius = device === undefined ? '' : device.corners.map(px).join(' ');
 }
 
+/**
+ * The browser's zoom to show the story under. Unlike the toolbar's zoom, a device keeps its size on
+ * screen and its page gets narrower. Docs pages show the stories as they are.
+ */
+const browserZoom = (): number =>
+  state.viewMode === 'docs' ? 1 : (renderingOf(globalOf(RENDERING_GLOBAL).value).browserZoom ?? 1);
+
 export function sizeCanvas(size: Size | undefined, picked: string | undefined): void {
   const { zoom } = state;
   const side = comparing() === 'side';
   const columns = side ? 2 : 1;
   placeDevice(size, picked);
   scale = zoom * fit;
+  const page = browserZoom();
   let width: string;
   let height: string;
   toggleClass(canvas, s['is-fixed'], size !== undefined);
@@ -85,14 +94,14 @@ export function sizeCanvas(size: Size | undefined, picked: string | undefined): 
     // Side by side, each frame keeps the width of the whole canvas and is drawn at half the size, so
     // that media queries see the same width as without the comparison
     scale = zoom / columns;
-    width = `${100 / zoom}%`;
-    height = `${100 / scale}%`;
+    width = `${100 / (zoom * page)}%`;
+    height = `${100 / (scale * page)}%`;
     frameWrap.style.width = '';
     frameWrap.style.height = '';
   } else {
     if (side) scale *= Math.min(1, roomInCanvas().w / (size.w * columns));
-    width = `${size.w}px`;
-    height = `${size.h}px`;
+    width = `${size.w / page}px`;
+    height = `${size.h / page}px`;
     frameWrap.style.width = `${size.w * scale * columns}px`;
     frameWrap.style.height = `${size.h * scale}px`;
   }
@@ -100,7 +109,7 @@ export function sizeCanvas(size: Size | undefined, picked: string | undefined): 
   for (const frame of frameWrap.querySelectorAll('iframe')) {
     frame.style.width = width;
     frame.style.height = height;
-    frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
+    frame.style.transform = scale * page === 1 ? '' : `scale(${scale * page})`;
   }
   layOutDevice();
 }

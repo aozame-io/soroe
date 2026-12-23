@@ -27,6 +27,15 @@ describe('emulateQuery', () => {
     expect(emulateQuery('(prefers-contrast: less)', { contrast: 'more' })).toBe(NEVER);
   });
 
+  test('font-relative widths follow the browser font size', () => {
+    const large = { textScale: 1.25 };
+    expect(emulateQuery('(min-width: 40em) and (width < 80.5rem)', large)).toBe(
+      '(min-width: 50em) and (width < 100.625rem)',
+    );
+    expect(emulateQuery('(min-width: 640px)', large)).toBe('(min-width: 640px)');
+    expect(emulateQuery('(min-width: 40em)', { textZoom: 1.3 })).toBe('(min-width: 40em)');
+  });
+
   test('print swaps the media types, but not words inside conditions', () => {
     const print = { media: 'print' } as const;
     expect(emulateQuery('print', print)).toBe('screen');
@@ -50,6 +59,14 @@ test('renderingOf keeps known values only', () => {
     media: 'print',
   });
   expect(renderingOf({ animationSpeed: -1 })).toEqual({});
+  expect(renderingOf({ browserZoom: 1.2, textScale: 1.25, textZoom: 1.3 })).toEqual({
+    browserZoom: 1.2,
+    textScale: 1.25,
+    textZoom: 1.3,
+  });
+  // 100%, and what no browser offers
+  expect(renderingOf({ browserZoom: 1, textScale: 0, textZoom: 50 })).toEqual({});
+  expect(renderingOf({ browserZoom: '2' })).toEqual({});
 });
 
 describe('formatMessage', () => {
