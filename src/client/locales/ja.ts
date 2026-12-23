@@ -332,6 +332,7 @@ export const ja = {
   'Set array': '配列を設定',
   'Set boolean': '真偽値を設定',
   'Set number': '数値を設定',
+  'Set string': '文字列を設定',
   'Set object': 'オブジェクトを設定',
   'Set by this story (globals)': 'このストーリーの globals で固定されています',
   Settings: '設定',

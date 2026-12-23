@@ -7,6 +7,7 @@
  * a new component object per render (the usual `render: (args) => ({ ... })`) remounts it.
  */
 import {
+  camelize,
   createApp,
   defineComponent,
   h,
@@ -33,6 +34,28 @@ flags['__VUE_PROD_HYDRATION_MISMATCH_DETAILS__'] ??= false;
 export type Prepared = { mounted: () => void; unmounted: () => void };
 /** Sets up a story's app before it is mounted (plugins, `provide`...). */
 type Prepare = (app: App, el: HTMLElement, context: StoryContext) => Promise<Prepared>;
+
+/** What {@link setup} takes: it gets every story's app before the app is mounted. */
+export type SetupFunction = (app: App, context?: StoryContext) => unknown;
+
+// Kept where Storybook's Vue renderer keeps them, so that two copies of this module share them
+const SETUPS = 'PLUGINS_SETUP_FUNCTIONS';
+function setups(): Set<SetupFunction> {
+  const known: unknown = Reflect.get(globalThis, SETUPS);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じ置き場所で、入れるのは setup() だけ
+  if (known instanceof Set) return known as Set<SetupFunction>;
+  const made = new Set<SetupFunction>();
+  Reflect.set(globalThis, SETUPS, made);
+  return made;
+}
+
+/**
+ * Storybook's `setup()` of `@storybook/vue3`: call it in the preview file to install plugins on
+ * the app of every story (`setup((app) => app.use(createPinia()))`).
+ */
+export function setup(fn: SetupFunction): void {
+  setups().add(fn);
+}
 
 type State = {
   app: App;
@@ -74,20 +97,22 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
   function mount(el: HTMLElement, context: StoryContext): State {
     const state = createState();
     roots.set(el, state);
-    if (prepare === undefined) {
+    const installs = [...setups()];
+    if (prepare === undefined && installs.length === 0) {
       state.app.mount(el);
       return state;
     }
     state.ready = (async () => {
-      const prepared = await prepare(state.app, el, context);
+      const prepared = await prepare?.(state.app, el, context);
+      await Promise.all(installs.map((fn) => fn(state.app, context)));
       // The story was left in the meantime
       if (roots.get(el) !== state) {
-        prepared.unmounted();
+        prepared?.unmounted();
         return;
       }
       state.prepared = prepared;
       state.app.mount(el);
-      prepared.mounted();
+      prepared?.mounted();
       state.ready = undefined;
     })();
     return state;
@@ -139,14 +164,38 @@ export const decorated: NonNullable<RendererModule['decorated']> = (result, stor
   return { ...result, components: { ...(isRecord(components) ? components : {}), story: inner } };
 };
 
+/** The props a component declares (`props: ['a']` or `props: { a: … }`), in camel case. */
+function declaredProps(component: unknown): Set<string> {
+  const props: unknown = isComponent(component) ? Reflect.get(component, 'props') : undefined;
+  const names = Array.isArray(props) ? props : Object.keys(isRecord(props) ? props : {});
+  return new Set(names.filter((n) => typeof n === 'string').map((n) => camelize(n)));
+}
+
+const isFn = (v: unknown): v is (...args: unknown[]) => unknown => typeof v === 'function';
+
+/** A slot from an arg: a function gets the slot's scope, anything else is the content. */
+function slotFn(value: unknown): (...scope: unknown[]) => unknown {
+  if (isFn(value)) return (...scope) => value(...scope);
+  const content = isVNode(value) || typeof value === 'string' ? value : JSON.stringify(value);
+  return () => content;
+}
+
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (!isComponent(component) && typeof component !== 'string')
     throw new TypeError('vue renderer: `component` must be a Vue component or a tag name');
-  // A `default` arg fills the default slot, the way Storybook's Vue renderer maps slot args
-  const { default: slot, ...props }: Record<string, unknown> = args;
-  if (slot === undefined || slot === null) return h(component, props);
-  const content = isVNode(slot) || typeof slot === 'string' ? slot : JSON.stringify(slot);
-  return h(component, props, { default: () => content });
+  // As in Storybook's Vue renderer, an arg that is neither a declared prop nor a listener (`onX`)
+  // fills the slot of its name: `default`, and named slots such as `footer`
+  const declared = declaredProps(component);
+  const props: Record<string, unknown> = {};
+  const slots: Record<string, (...scope: unknown[]) => unknown> = {};
+  for (const [key, value] of Object.entries(args)) {
+    const slot = !declared.has(camelize(key)) && !/^on[A-Z]/u.test(key);
+    // What can also be an attribute (`class`, `id`, `aria-label`) still goes to the component
+    const attribute = key !== 'default' && typeof value !== 'function' && !isVNode(value);
+    if (!slot || attribute) props[key] = value;
+    if (slot && value !== undefined && value !== null) slots[key] = slotFn(value);
+  }
+  return Object.keys(slots).length === 0 ? h(component, props) : h(component, props, slots);
 }
 
 function componentName(c: unknown): string | undefined {
@@ -172,14 +221,28 @@ function propSource(k: string, v: unknown): string {
   return `:${k}='${JSON.stringify(v)}'`;
 }
 
+/** The names of the component's slots, as its docgen lists them. */
+function slotNames(component: unknown): string[] {
+  const info: unknown = isComponent(component) ? Reflect.get(component, '__docgenInfo') : undefined;
+  const slots = isRecord(info) ? info['slots'] : undefined;
+  return isRecord(slots) ? Object.keys(slots) : [];
+}
+
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
   const tag = componentName(component);
   if (tag === undefined) return undefined;
   const { default: slot, ...rest }: Record<string, unknown> = args;
+  // Text given to a named slot is written as `<template #name>`
+  const named = slotNames(component).filter((name) => typeof rest[name] === 'string');
   const props = Object.entries(rest)
-    .filter(([, v]) => v !== undefined && v !== false)
+    .filter(([k, v]) => v !== undefined && v !== false && !named.includes(k))
     .map(([k, v]) => propSource(k, v));
   const attrs = props.length > 0 ? ` ${props.join(' ')}` : '';
+  if (named.length > 0) {
+    const lines = named.map((name) => `  <template #${name}>${String(rest[name])}</template>`);
+    if (typeof slot === 'string') lines.unshift(`  ${slot}`);
+    return [`<${tag}${attrs}>`, ...lines, `</${tag}>`].join('\n');
+  }
   if (typeof slot !== 'string') return `<${tag}${attrs} />`;
   return `<${tag}${attrs}>${slot}</${tag}>`;
 }

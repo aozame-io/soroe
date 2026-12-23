@@ -49,8 +49,21 @@ describe('an arg without a value', () => {
     expect(control({ control: 'boolean' }, null).el.querySelector('button')).toBeNull();
   });
 
+  test('a string without a value: "Set string" gives it the empty string', () => {
+    const { el, sets } = control({ control: 'text' }, undefined);
+    expect(el.querySelector('button')?.textContent).toBe('Set string');
+    expect(el.querySelector('input')).toBeNull();
+    el.querySelector('button')?.click();
+    expect(sets).toEqual(['']);
+    expect(el.querySelector('input')?.value).toBe('');
+    // The empty string is a value: no button
+    expect(control({ control: 'text' }, '').el.querySelector('button')).toBeNull();
+  });
+
   test('other controls have no such button', () => {
-    expect(control({ control: 'text' }, undefined).el.querySelector('button')).toBeNull();
+    expect(
+      control({ control: 'select', options: ['a'] }, undefined).el.querySelector('button'),
+    ).toBeNull();
     expect(control({ control: 'color' }, undefined).el.querySelector('input')).not.toBeNull();
   });
 

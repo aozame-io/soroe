@@ -2,7 +2,7 @@ import { h } from '#ui/dom';
 
 /**
  * An arg without a value, as in Storybook: a "Set boolean" button instead of a switch that looks
- * turned off, so that `undefined` and `false` (or `0`, `{}`) can be told apart. Pressing it gives the
+ * turned off, so that `undefined` and `false` (or `0`, `''`, `{}`) can be told apart. Pressing it gives the
  * arg its first value and puts the real input in its place.
  */
 import type { ArgType } from '../../../types';
@@ -18,6 +18,7 @@ const isArray = (type: ArgType['type']): boolean =>
 function seedOf(kind: string, type: ArgType['type']): [string, unknown] | undefined {
   if (kind === 'boolean') return [t('Set boolean'), false];
   if (kind === 'number') return [t('Set number'), 0];
+  if (kind === 'text') return [t('Set string'), ''];
   if (kind !== 'object') return undefined;
   return isArray(type) ? [t('Set array'), []] : [t('Set object'), {}];
 }

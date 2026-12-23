@@ -27,6 +27,7 @@ export {
   type ComposedStories,
   type ComposedStory,
 } from './portable';
+export { getCustomElementsManifest, setCustomElementsManifest } from './docgen/runtimeManifest';
 export { sanitize, toId, storyNameFromExport } from './csf';
 export { assert, find, sleep, type, waitFor, type WaitForOptions } from './testing';
 export { definePreviewAddon } from './addon';

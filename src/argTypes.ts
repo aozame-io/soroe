@@ -91,13 +91,16 @@ const TYPE_CONTROLS: Record<string, ControlConfig | false> = {
   object: { type: 'object' },
   array: { type: 'object' },
   function: false,
+  symbol: false,
 };
 
 function inferControl(at: ArgType, value: unknown): ControlConfig | false {
   if (at.options !== undefined) return { type: at.options.length <= 4 ? 'inline-radio' : 'select' };
   if (at.action !== undefined && at.action !== false) return false;
-  const declared = typeof at.type === 'object' ? TYPE_CONTROLS[at.type.name] : undefined;
-  if (value === undefined && declared !== undefined) return declared;
+  // A declared type that is none of the above (a named interface, a union, a node) gets the object
+  // control, as in Storybook; with a value, the value decides below
+  if (value === undefined && typeof at.type === 'object')
+    return TYPE_CONTROLS[at.type.name] ?? { type: 'object' };
   switch (typeName(value)) {
     case 'boolean': {
       return { type: 'boolean' };

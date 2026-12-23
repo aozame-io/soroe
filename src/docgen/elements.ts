@@ -1,10 +1,11 @@
 /**
  * Finds the declaration of the custom elements a story file documents, as Storybook 11 looks for
- * them: first in the project's own Custom Elements Manifest (`customElements` in package.json),
+ * them: first in the project's own Custom Elements Manifest (the framework's
+ * `customElementsManifest`, else `customElements` in package.json),
  * then in the source files the story file imports (and what those import), then in the ones the
  * preview file does.
  */
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { objectMembers, topLevelProps } from '../csfObject';
 import { extractMetaSource } from '../csfSource';
@@ -31,16 +32,21 @@ async function readJson(path: string): Promise<unknown> {
   }
 }
 
-/** The manifest package.json names in `customElements`, or undefined. */
-async function projectManifest(root: string): Promise<unknown> {
+/** The manifest at `own` (the framework's `customElementsManifest`), else the one package.json names in `customElements`. */
+async function projectManifest(root: string, own?: string): Promise<unknown> {
+  if (own !== undefined) return readJson(resolve(root, own));
   const pkg = await readJson(join(root, 'package.json'));
   const path = isRecord(pkg) ? pkg['customElements'] : undefined;
   return typeof path === 'string' ? readJson(join(root, path)) : undefined;
 }
 
 /** Looks elements up for one build: every source file is read once. */
-export async function elementFinder(root: string, preview?: string): Promise<ElementFinder> {
-  const manifest = await projectManifest(root);
+export async function elementFinder(
+  root: string,
+  preview?: string,
+  manifestPath?: string,
+): Promise<ElementFinder> {
+  const manifest = await projectManifest(root, manifestPath);
   const files = new Map<string, SourceFile | undefined>();
   const declarations = new Map<string, CemDeclaration | undefined>();
 
