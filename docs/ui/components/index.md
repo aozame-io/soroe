@@ -60,3 +60,4 @@ also has a table of the props, made from the source.
 ## Play something
 
 - `useMedia`, `MediaSeek`, `MediaVolume`, `formatTime`: [Playback](./playback.md)
+- `usePlayer`, `PlayerBar`, `NowPlaying`, `TrackList`, `Lyrics`, `AlbumCard`, `Cover`, `useCoverBackdrop`, `parseLyrics`: [Music](./music.md)

@@ -894,4 +894,83 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '一到三个，最常用的放在最后：它在边上。',
   'The row itself.': '行本身。',
+  'What `usePlayer` gives.': '`usePlayer` 返回的值。',
+  'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
+    '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',
+  'With it, the cover and the title are a button: to open `NowPlaying`, or the page of the album.':
+    '传入后，封面和曲名成为按钮：用来打开 `NowPlaying` 或专辑的页面。',
+  'At its end, before the volume: a button for the queue, one to like the track.':
+    '放在末端、音量之前：打开播放队列的按钮、收藏曲子的按钮。',
+  'Said in place of "This track cannot be played." when the file cannot be read.':
+    '文件无法读取时，代替“无法播放这首曲子。”显示的文字。',
+  'Without the volume, as on a phone, which has its own buttons for it.':
+    '不显示音量，用于手机：手机本身有音量键。',
+  'The name of the list for screen readers: the title of the album or the playlist.':
+    '供屏幕阅读器使用的列表名称：专辑或播放列表的标题。',
+  'The id of the track that is the one in the player.': '播放器里那首曲子的 id。',
+  'Whether that track is playing: its sign moves, and a screen reader hears "Now playing".':
+    '那首曲子是否正在播放：播放时标记会动，屏幕阅读器会读出“正在播放”。',
+  'Called when a track is pressed.': '按下一首曲子时调用。',
+  'Small covers in place of the numbers: for a playlist of tracks from many albums.':
+    '用小封面代替序号：适合由多张专辑的曲子组成的播放列表。',
+  'At the end of each row: a menu, a button to like it.': '放在每一行的末端：菜单、收藏按钮。',
+  'The tracks are being fetched: `true`, or the text to say. With tracks there, they stay.':
+    '正在获取曲目：传 `true` 或要说的文字。已有的曲目会保留。',
+  'They could not be fetched: the message for the user.': '无法获取时给用户看的说明。',
+  'With `error`, a button to try again.': '与 `error` 一起传入时，显示重试按钮。',
+  'Shown when there are no tracks.': '没有曲目时显示的内容。',
+  'The address of the picture. Without one, or when it cannot be read, a note is drawn.':
+    '图片的地址。没有或无法读取时画一个音符。',
+  'Its side, in any CSS length. Left out, as wide as its place.':
+    '边长，可用任意 CSS 长度。省略时与所在位置同宽。',
+  'Round, for an artist.': '圆形，用于艺人。',
+  'Its name for screen readers. Left out, `Now playing` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言的“正在播放”。',
+  'With it, a button at the top closes the view: the way back to the page.':
+    '传入后，顶部有一个关闭画面的按钮：回到页面的途径。',
+  'The words of the track with their times. They follow the song, and a line can be pressed.':
+    '带时间的歌词。它们跟随歌曲前进，每一行都可以按。',
+  'A dark color behind it, such as what `useCoverBackdrop` makes from the cover. With it the view wears the dark theme, in a light app too, so that the text stays readable.':
+    '铺在后面的深色，例如 `useCoverBackdrop` 从封面生成的颜色。传入后，即使在浅色的应用里，画面也使用深色主题，以保证文字清晰可读。',
+  'Beside the title: a button to like the track, a menu.': '放在曲名旁边：收藏曲子的按钮、菜单。',
+  'Without the list of what plays next.': '不显示接下来播放的列表。',
+  'Takes all of the screen: as tall as what holds it, with square corners. Left out, the corners are round.':
+    '占满整个屏幕：与所在容器一样高，四角为直角。省略时四角为圆角。',
+  'The lines with their times: what `parseLyrics` reads from an `.lrc` file.':
+    '带时间的各行：`parseLyrics` 从 `.lrc` 文件读出的内容。',
+  'Where the track is, in seconds.': '曲子当前的位置，以秒为单位。',
+  'With it, a line can be pressed to go to its time.': '传入后，可以按某一行跳到它的时间。',
+  'Its name for screen readers. Left out, `Lyrics` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言的“歌词”。',
+  'The name of the album, the playlist or the artist.': '专辑、播放列表或艺人的名称。',
+  'Under the title: the artist, the year, how many tracks.': '标题下方：艺人、年份、曲目数量。',
+  'The address of the cover.': '封面的地址。',
+  'Where the title leads: the page of the album.': '标题指向的地址：专辑的页面。',
+  'Called when the title is pressed, where there is no `href`.': '没有 `href` 时，按下标题会调用。',
+  'With it, a button on the cover plays the album, or pauses it while `playing`.':
+    '传入后，封面上有一个播放专辑的按钮；`playing` 时则是暂停。',
+  'Whether this album is the one playing: the button stays and shows the sign for pausing.':
+    '这张专辑是否正在播放：播放时按钮一直显示，并变成暂停的标记。',
+  'A round cover, for an artist.': '圆形封面，用于艺人。',
+  'The id of the text field, for a `<label>`. A `FormField` gives it: `(control) => <MarkdownEditor {...control} />`.':
+    '文本框的 id，供 `<label>` 使用。`FormField` 会给出它：`(control) => <MarkdownEditor {...control} />`。',
+  'The name for screen readers, where no `<label>` or `FormField` names the field.':
+    '供屏幕阅读器使用的名称，用于没有 `<label>` 或 `FormField` 为文本框命名的情况。',
+  'Marks a text that cannot be used, for the eye and for screen readers.':
+    '标记无法使用的文本，对视觉和屏幕阅读器都有效。',
+  'The name the text is sent under in a `<form>`.': '文本在 `<form>` 中提交时使用的名称。',
+  'The Markdown, kept by the app. Left out, the editor keeps it, beginning with `defaultValue`.':
+    '由应用保存的 Markdown。省略时由编辑器保存，从 `defaultValue` 开始。',
+  'Called with the whole text at every change: typing, a button, a shortcut.':
+    '每次更改时以全文调用：输入、按钮、快捷键。',
+  'How many lines high the field is at first. The user can drag it higher.':
+    '文本框最初的高度（行数）。用户可以把它拖得更高。',
+  'The text can be read, selected and previewed, and not changed.':
+    '文本可以阅读、选择和预览，但不能更改。',
+  '`false` leaves out the button that shows the text as it will be read.':
+    '`false` 时不显示按阅读效果显示文本的按钮。',
+  'How the preview reads the text: the props of `Markdown`, the same as where the text is shown later.':
+    '预览如何读取文本：`Markdown` 的 props，与之后显示文本的地方相同。',
+  'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
+    '按钮的其他文字。省略时按区域设置使用英语、日语或中文。',
 };

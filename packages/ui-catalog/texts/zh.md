@@ -674,6 +674,33 @@
 
 较长文字上方的 `title`，以及关闭按钮。通知由你在 `onClose` 中移除。
 
+## components-nowplaying
+
+音乐播放器的大画面，从播放条打开。
+
+- 没有播放时，封面略微变小
+- `lyrics` 显示歌词。正在唱的那一行变亮并停在中间，按某一行会跳到它的时间。`parseLyrics` 读取 `.lrc` 文件的文字
+- `backdrop` 是铺在后面的深色。`useCoverBackdrop` 从封面生成一种足够深、文字清晰可读的颜色。传入颜色后，即使在浅色的应用里，画面也使用深色主题
+- 列出接下来播放的曲目，按其中一首即可播放
+- `usePlayer` 还会把正在播放的内容告诉设备，这样锁屏界面和耳机的按键可以播放、暂停和切换曲目
+- `AlbumCard` 是专辑、播放列表或艺人的卡片，带有播放按钮
+
+## components-nowplaying--album-cards
+
+把 `AlbumCard` 排成网格：专辑、正在播放的专辑，以及用于艺人的圆形。
+
+## components-nowplaying--lyrics-alone
+
+单独使用 `Lyrics`，放在自定高度的框里。按一行，它就成为正在唱的那一行。
+
+## components-nowplaying--only-the-player
+
+没有歌词，也没有接下来播放的列表时，只有一列。
+
+## components-nowplaying--plain
+
+不传背景色时，使用应用的颜色。
+
 ## components-numberfield
 
 输入数量的输入框。可以直接输入，也可以用按钮或上下方向键增减。
@@ -696,6 +723,32 @@
 - 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
 - 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
 - 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+
+## components-playerbar
+
+音乐播放器的播放条，一直留在应用的底部。曲目的顺序和应用的 `<audio>` 由 `usePlayer` 保管，播放条显示它给出的值。
+
+- 一首曲子播完后，按随机播放和循环的设置播放下一首。循环按钮每按一次，依次切换为关闭、全部曲目、单曲
+- 上一首按钮回到曲子的开头。曲子开始后的 3 秒内，则跳到上一首
+- 宽度窄时只显示曲名、播放和下一首，上方的细线表示播放进度。在窄的地方使用时请传入 `onOpen`，以便打开带有其余操作的大画面
+- 曲子等待数据时，播放按钮的边缘有一个圆环转动。无法播放的曲子会显示说明和重试按钮
+- `Cover` 是曲目或专辑的方形封面。没有图片时画一个音符
+
+## components-playerbar--cannot-play
+
+文件无法读取时。文字是播放条自带的，或者应用传给 `error` 的。
+
+## components-playerbar--covers
+
+单独使用 `Cover`：有图片时、没有图片时，以及用于艺人的圆形。
+
+## components-playerbar--narrow
+
+在手机上的样子：曲名、播放和下一首。按封面和曲名会打开大画面。
+
+## components-playerbar--with-track-list
+
+上方放了 `TrackList` 的专辑页面示例：按一首曲子，就在播放条里播放。
 
 ## components-popover
 
@@ -994,6 +1047,32 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-tracklist
+
+专辑或播放列表的曲目列表。
+
+- 按一首曲子或按 Enter 键即可播放。指针移到上面时，序号变成播放的标记
+- `current` 标出播放器里的那首曲子。传入 `playing` 后标记的竖条会动，屏幕阅读器会读出“正在播放”
+- `disabled` 的曲子会显示，但不能按。用于尚未发布的曲子
+- `covers` 用小封面代替序号，适合由多张专辑的曲子组成的播放列表
+- `loading`、`error` 和 `onRetry`、`empty` 表示的状态与其他列表相同
+
+## components-tracklist--covers
+
+用小封面代替序号。
+
+## components-tracklist--empty
+
+还没有曲子的播放列表。
+
+## components-tracklist--failed
+
+无法获取曲目时。
+
+## components-tracklist--loading
+
+正在获取曲目时。线条稍等片刻才出现，所以很快得到回应时什么也不显示。
+
 ## components-tree
 
 像文件夹那样层层嵌套的内容。
@@ -1117,6 +1196,23 @@
 ## markdown-markdown--from-anybody
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## markdown-markdowneditor
+
+用来书写 Markdown 的文本框，预览由 `Markdown` 绘制。
+
+- 它是普通的文本框：日语、中文和其他任何输入法都像在别的文本框里一样工作，撤销、拼写检查和语音输入也一样
+- 按钮在选中内容的两侧或各行的开头写上 Markdown 的符号，再按一次则去掉。粗体、斜体、代码和链接有快捷键
+- 在列表中按 Enter 开始下一项；在空的项上按 Enter 结束列表
+- 这一排按钮对 Tab 键来说只是一站：方向键、Home 和 End 在按钮之间移动
+
+## markdown-markdowneditor--preview
+
+预览按 `Markdown` 之后显示的样子显示文本：给 `viewer` 传入与那里相同的 props。预览打开时文本框被隐藏，已输入的内容会保留。
+
+## markdown-markdowneditor--in-a-form
+
+放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让文本随表单一起提交。
 
 ## pdf-pdfviewer
 

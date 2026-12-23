@@ -83,15 +83,23 @@ async function onEach(
   return wrong;
 }
 
-/** The element with the focus, and whether a line of 2px or more shows it (on the switch, its track). */
+/** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), or on a field's frame only while focused. */
 const FOCUSED = `(() => {
   const el = document.activeElement;
   if (el === null || el === document.body) return null;
-  const seen = [el, el.nextElementSibling].some((x) => {
-    if (x === null) return false;
+  const lined = (x) => {
+    if (x === null || x === undefined) return false;
     const { outlineStyle, outlineWidth } = getComputedStyle(x);
     return outlineStyle !== 'none' && parseFloat(outlineWidth) >= 2;
-  });
+  };
+  const up = el.matches('textarea, [role="textbox"]') ? [el.parentElement, el.parentElement?.parentElement] : [];
+  const frame = up.find(lined);
+  let seen = lined(el) || lined(el.nextElementSibling);
+  if (!seen && frame !== undefined) {
+    el.blur();
+    seen = !lined(frame);
+  }
+  el.focus();
   const box = el.getBoundingClientRect();
   const name = el.getAttribute('aria-label') ?? (el.textContent.trim() || el.id);
   el.dataset.seen = String(Number(el.dataset.seen ?? 0) + 1);
