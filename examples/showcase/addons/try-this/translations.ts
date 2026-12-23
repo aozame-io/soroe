@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- 1 行 1 文言の辞書
 /** The panel's texts in the other languages of Soroe's own screens. English stands in the stories. */
 export const translations: Record<string, Record<string, string>> = {
   ja: {
@@ -36,11 +37,8 @@ export const translations: Record<string, Record<string, string>> = {
       'Loading・Server Error・Empty は、返ってくる答えだけが違う同じコンポーネントです。',
     'As manager: the session module is replaced, so another role is signed in.':
       'As Manager: セッションのモジュールを差し替えて、別の役割でログインした状態にしています。',
-    'Color blindness and backgrounds': '色覚の違いと背景',
     'Vision simulator in the toolbar: the words still tell the states apart.':
       'ツールバーの視覚フィルター: 色が見分けにくくても、言葉で状態がわかります。',
-    'Background menu: see it on paper, mint or night.':
-      '背景のメニュー: Paper・Mint・Night の上に置いて見比べられます。',
     'Pages that need a router': 'ルーターが必要なページ',
     'Click Delivery: the page navigates, inside the story.':
       'Delivery を押すと、ストーリーの中でページが移動します。',
@@ -53,8 +51,6 @@ export const translations: Record<string, Record<string, string>> = {
       '太陽・月のボタン: カタログと店の画面が一緒に暗くなります。',
     'Locale menu: Japanese, Chinese, or Arabic, which also turns the page right to left.':
       'ロケールのメニュー: 日本語・中国語・アラビア語に変えられます。アラビア語ではページが右から左になります。',
-    'Viewport menu: look at it on a phone, and rotate it.':
-      'ビューポートのメニュー: スマートフォンの大きさで見たり、回転させたりできます。',
     'Accessibility checks': 'アクセシビリティのチェック',
     'Too faint: open Accessibility. The violation names the element and the rule.':
       'Too Faint: アクセシビリティを開くと、違反した要素とルールの名前が出ます。',
@@ -120,6 +116,73 @@ export const translations: Record<string, Record<string, string>> = {
     'Links between stories': 'ストーリーどうしのリンク',
     'Click the button: it opens the Checkout page, like a click-through prototype.':
       'ボタンを押すと、クリックで進むプロトタイプのように Checkout のページが開きます。',
+    'With M on, drag across the table to measure any distance, or click a ruler to leave a guide line.':
+      'M をオンにしたまま表の上をドラッグすると、好きな距離を測れます。定規をクリックすると、ガイド線が残ります。',
+    'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.':
+      'M をオンにしたままセルにポインターを置き、Alt を押しながら別のセルへ動かすと、2 つの間隔が出ます。',
+    'Density menu: a menu this project adds to the toolbar itself.':
+      'Density のメニュー: このプロジェクトがツールバーに足した、独自のメニューです。',
+    'Colors, contrast and backgrounds': '色とコントラストと背景',
+    'Press C and click the badge, then its text: the CSS variable of the color, and the contrast.':
+      'C キーを押してバッジをクリックし、もう一度押して文字をクリックすると、色の CSS 変数とコントラストが出ます。',
+    'Background menu: see it on paper, mint or night, or with a grid.':
+      '背景のメニュー: Paper・Mint・Night の上に置いたり、グリッドを重ねたりできます。',
+    'Turn off "Run when a story opens" in the panel: stories then wait until you press Run.':
+      'パネルの「ストーリーを開いたら実行」をオフにすると、「実行」を押すまでストーリーが待ちます。',
+    'Docs, above the stories: every screen the tests pass through, drawn as a flow.':
+      'ストーリーの上にあるドキュメントには、テストが通る画面が流れ図で並びます。',
+    'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.':
+      'ビューポートのメニュー: スマートフォンの大きさで見たり、「自由なサイズ」を選んで端をドラッグしたりできます。',
+    'In a device, from any side': '端末の枠に入れて、好きな角度から',
+    'Device button above the canvas: puts the shop in a phone.':
+      'キャンバスの上にある「端末の枠」のボタンを押すと、店の画面がスマートフォンに入ります。',
+    'With the frame on, turn the device by dragging, or pick an angle. The shop keeps working.':
+      '枠を付けたまま、ドラッグするか角度を選ぶと、端末の向きが変わります。店の画面はそのまま操作できます。',
+    'Open Default to choose real devices, from phones to monitors, in the Viewport menu.':
+      'Default を開くと、ビューポートのメニューから、スマートフォンやモニターなど実在の端末を選べます。',
+    'More to try: Guide, Everything to try, at the end of the sidebar.':
+      'ほかの機能は、サイドバーの最後にある Guide の Everything to try にまとめてあります。',
+    'Stories that change their own args': '自分の args を変えるストーリー',
+    'Press "One more" and look at Controls: value follows. Drag value there: the picker follows.':
+      '「1 つ増やす」を押すと、コントロールの value も変わります。value をドラッグすると、部品のほうも変わります。',
+    'Open the arrow of Default in the sidebar: its tests are listed below it.':
+      'サイドバーで Default の矢印を開くと、付いているテストが並びます。',
+    'Click a test, then open Interactions to see what it did.':
+      'テストを選んでインタラクションを開くと、何をしたかがわかります。',
+    'Slow motion, media features and the console': 'スローモーションと表示環境とコンソール',
+    'Rendering in the toolbar: play the animation at a tenth of its speed.':
+      'ツールバーの表示環境: アニメーションを 10 分の 1 の速さで再生できます。',
+    'Rendering again: with reduced motion the ring stands still, with more contrast it gets darker.':
+      '同じメニューで動きを減らすと輪が止まり、コントラストを強くすると輪の色が濃くなります。',
+    'Print styles: the button is not on paper.':
+      '印刷用のスタイルにすると、紙に出さないボタンが消えます。',
+    'Press the button, then open Console: the messages of the story, without the browser tools.':
+      'ボタンを押してコンソールを開くと、ブラウザーの開発者ツールを使わずに、ストーリーの出力を読めます。',
+    'Baseline checks': 'Baseline の確認',
+    'New CSS: open Baseline. It lists what some browsers do not support yet.':
+      'New CSS: Baseline を開くと、まだ対応していないブラウザーがある機能が並びます。',
+    'Show on the canvas outlines the elements that use a feature.':
+      '「キャンバスに表示」を押すと、その機能を使っている要素が枠で囲まれます。',
+    'corner-shape is under "covered", because it stands inside @supports.':
+      'corner-shape は @supports の中にあるので、「対策済み」に入ります。',
+    'Widely Available: nothing to report. With `test: "error"`, `soroe test` keeps it that way.':
+      'Widely Available: 指摘はありません。`test: "error"` を付けると、指摘が出たときに `soroe test` が失敗します。',
+    'When a test fails': 'テストが失敗したとき',
+    'Open Interactions: the failed check shows the expected and the received value.':
+      'インタラクションを開くと、失敗した確認に、期待した値と実際の値が出ます。',
+    'Step back to just before it and look at the canvas.':
+      '失敗の直前までステップを戻して、キャンバスを見てください。',
+    'The picker shows 2, because nobody keeps the new number. That is the mistake.':
+      '新しい数をどこにも保存していないので、2 のままです。これが失敗の原因です。',
+    'Notes for a design review': 'デザインレビューのメモ',
+    'Press N and click the figure, then write what should change.':
+      'N キーを押して数字をクリックし、直したい点を書きます。',
+    'Open another story and add a second note: the Notes panel lists them all.':
+      '別のストーリーを開いて 2 つ目のメモを付けると、メモのパネルに全部が並びます。',
+    'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.':
+      '「Markdown でコピー」で、メモをプルリクエストや Issue、AI エージェントとのチャットに貼れます。',
+    'The notes stay in your browser. Nobody else sees them.':
+      'メモはブラウザーの中だけに保存され、ほかの人には見えません。',
   },
   'zh-CN': {
     'Try this': '试一试',
@@ -155,11 +218,8 @@ export const translations: Record<string, Record<string, string>> = {
       'Loading、Server Error 和 Empty 是同一个组件，只是收到的应答不同。',
     'As manager: the session module is replaced, so another role is signed in.':
       'As Manager：会话模块被替换，因此以另一种角色登录。',
-    'Color blindness and backgrounds': '色觉障碍与背景',
     'Vision simulator in the toolbar: the words still tell the states apart.':
       '工具栏中的视觉滤镜：即使颜色难以分辨，文字仍能区分各个状态。',
-    'Background menu: see it on paper, mint or night.':
-      '背景菜单：在 Paper、Mint 或 Night 背景上查看。',
     'Pages that need a router': '需要路由的页面',
     'Click Delivery: the page navigates, inside the story.': '点击 Delivery：页面在故事内部导航。',
     'Open the React Router panel: the loader call and each navigation are listed.':
@@ -170,7 +230,6 @@ export const translations: Record<string, Record<string, string>> = {
       '太阳 / 月亮按钮：目录和店铺页面会一起变暗。',
     'Locale menu: Japanese, Chinese, or Arabic, which also turns the page right to left.':
       '区域设置菜单：日语、中文或阿拉伯语，其中阿拉伯语会让页面从右到左排列。',
-    'Viewport menu: look at it on a phone, and rotate it.': '视口菜单：以手机尺寸查看，并可旋转。',
     'Accessibility checks': '无障碍检查',
     'Too faint: open Accessibility. The violation names the element and the rule.':
       'Too Faint：打开“无障碍”，违规项会指出元素和规则。',
@@ -231,5 +290,70 @@ export const translations: Record<string, Record<string, string>> = {
     'Links between stories': '故事之间的链接',
     'Click the button: it opens the Checkout page, like a click-through prototype.':
       '点击按钮：像可点击的原型一样打开 Checkout 页面。',
+    'With M on, drag across the table to measure any distance, or click a ruler to leave a guide line.':
+      '开启 M 后，在表格上拖动即可测量任意距离；点击标尺可留下参考线。',
+    'Still with M: point at one cell, hold Alt and move to another. You see the gap between them.':
+      '保持 M 开启：指向一个单元格，按住 Alt 再移到另一个，即可看到两者的间距。',
+    'Density menu: a menu this project adds to the toolbar itself.':
+      'Density 菜单：由本项目自行添加到工具栏的菜单。',
+    'Colors, contrast and backgrounds': '颜色、对比度与背景',
+    'Press C and click the badge, then its text: the CSS variable of the color, and the contrast.':
+      '按 C 键后点击徽章，再按一次并点击文字：查看颜色对应的 CSS 变量和对比度。',
+    'Background menu: see it on paper, mint or night, or with a grid.':
+      '背景菜单：在 Paper、Mint 或 Night 背景上查看，也可以显示网格。',
+    'Turn off "Run when a story opens" in the panel: stories then wait until you press Run.':
+      '在面板中关闭“打开故事时运行”：故事会等到您按下“运行”才开始。',
+    'Docs, above the stories: every screen the tests pass through, drawn as a flow.':
+      '故事上方的文档：以流程图展示测试经过的每个界面。',
+    'Viewport menu: look at it on a phone, or choose Custom size and drag the edges.':
+      '视口菜单：以手机尺寸查看，或选择“自定义尺寸”并拖动边缘。',
+    'In a device, from any side': '放进设备，从任意角度查看',
+    'Device button above the canvas: puts the shop in a phone.':
+      '画布上方的“设备边框”按钮：把店铺放进手机里。',
+    'With the frame on, turn the device by dragging, or pick an angle. The shop keeps working.':
+      '显示边框时，可以拖动来转动设备，或选择一个角度。店铺仍可操作。',
+    'Open Default to choose real devices, from phones to monitors, in the Viewport menu.':
+      '打开 Default，可在视口菜单中选择从手机到显示器的真实设备。',
+    'More to try: Guide, Everything to try, at the end of the sidebar.':
+      '更多功能：见侧边栏末尾 Guide 中的 Everything to try。',
+    'Stories that change their own args': '会修改自身 args 的故事',
+    'Press "One more" and look at Controls: value follows. Drag value there: the picker follows.':
+      '点击“增加一个”并查看控件：value 会随之变化。拖动 value，组件也会随之变化。',
+    'Open the arrow of Default in the sidebar: its tests are listed below it.':
+      '展开侧边栏中 Default 的箭头：其下列出了它的测试。',
+    'Click a test, then open Interactions to see what it did.':
+      '点击一个测试，然后打开“交互”查看它做了什么。',
+    'Slow motion, media features and the console': '慢动作、媒体特性与控制台',
+    'Rendering in the toolbar: play the animation at a tenth of its speed.':
+      '工具栏中的呈现环境：以十分之一的速度播放动画。',
+    'Rendering again: with reduced motion the ring stands still, with more contrast it gets darker.':
+      '同一菜单：减少动态效果时圆环静止，提高对比度时圆环颜色变深。',
+    'Print styles: the button is not on paper.': '打印样式：按钮不会出现在纸上。',
+    'Press the button, then open Console: the messages of the story, without the browser tools.':
+      '点击按钮，然后打开“控制台”：无需浏览器开发者工具即可查看故事的输出。',
+    'Baseline checks': 'Baseline 检查',
+    'New CSS: open Baseline. It lists what some browsers do not support yet.':
+      'New CSS：打开 Baseline，列出部分浏览器尚不支持的特性。',
+    'Show on the canvas outlines the elements that use a feature.':
+      '“在画布中显示”会标出使用该特性的元素。',
+    'corner-shape is under "covered", because it stands inside @supports.':
+      'corner-shape 位于 @supports 之内，因此列在“已有应对”中。',
+    'Widely Available: nothing to report. With `test: "error"`, `soroe test` keeps it that way.':
+      'Widely Available：没有问题。设置 `test: "error"` 后，一旦出现问题 `soroe test` 就会失败。',
+    'When a test fails': '测试失败时',
+    'Open Interactions: the failed check shows the expected and the received value.':
+      '打开“交互”：失败的检查会显示期望值和实际值。',
+    'Step back to just before it and look at the canvas.': '后退到失败前一步，查看画布。',
+    'The picker shows 2, because nobody keeps the new number. That is the mistake.':
+      '组件仍显示 2，因为没有任何地方保存新的数字。这就是错误所在。',
+    'Notes for a design review': '设计评审备注',
+    'Press N and click the figure, then write what should change.':
+      '按 N 键后点击数字，然后写下需要修改的地方。',
+    'Open another story and add a second note: the Notes panel lists them all.':
+      '打开另一个故事并添加第二条备注：备注面板会列出所有备注。',
+    'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.':
+      '“复制为 Markdown”：把备注粘贴到拉取请求、Issue 或与 AI 代理的对话中。',
+    'The notes stay in your browser. Nobody else sees them.':
+      '备注只保存在你的浏览器中，其他人看不到。',
   },
 };
