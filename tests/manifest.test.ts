@@ -5,12 +5,8 @@ import { join } from 'node:path';
 
 import { loadConfig } from '../src/config';
 import { buildIndex } from '../src/indexer';
-import {
-  buildManifests,
-  COMPONENTS_MANIFEST,
-  DOCS_MANIFEST,
-  MANIFEST_DEBUGGER,
-} from '../src/manifest/files';
+import { buildManifests } from '../src/manifest/files';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from '../src/manifest/paths';
 import { startDevServer } from '../src/server';
 import { buildStatic } from '../src/static';
 import { pick } from './helpers';

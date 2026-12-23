@@ -7,6 +7,8 @@ Svelte 5 组件（runes）和 `.svelte.ts` 模块由项目 `bunfig.toml` 中的 
 plugins = ["@soroe/soroe/plugins/svelte"]
 ```
 
+如果项目的 `vite.config.*` 中有 `@sveltejs/vite-plugin-svelte`，则不需要这项配置（[使用 Vite 的项目](../../configure/vite.md)）。
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -164,4 +166,4 @@ export const BigSteps: Story = {
 
 装饰器也可以返回 `{ Component, props }`。该组件以 `children` snippet 的形式接收故事，用 `{@render children()}` 放置它。
 
-<!-- translated from: 5ab84f514497 -->
+<!-- translated from: 8f93047e3253 -->

@@ -25,6 +25,8 @@ export type Reading = {
   code: string;
   /** The component's name in the story file, and where that name is imported from. */
   local: string | undefined;
+  /** `local` is one of the meta's `subcomponents`, not the component the file is about. */
+  sub?: boolean;
   spec: string | undefined;
   cache: Map<string, Promise<FileDocs>>;
   find: ElementFinder | undefined;
@@ -44,7 +46,12 @@ export const docgenMembers = ({ props, events = {} }: DocgenInfo): ComponentDocs
 
 async function jsxDocs(r: Reading): Promise<Documented> {
   const documented = r.config.docgen
-    ? await documentedComponent(r.config.root, r.file, r.cache)
+    ? await documentedComponent(
+        r.config.root,
+        r.file,
+        r.cache,
+        r.sub === true ? r.local : undefined,
+      )
     : undefined;
   const snippet = (exportName: string): StorySnippet => jsxSnippet(r.code, exportName, r.local);
   if (documented === undefined) return { docs: {}, snippet };

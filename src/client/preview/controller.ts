@@ -154,7 +154,7 @@ export function createController(o: ControllerOptions) {
       let failed = false;
       if (play === undefined) await runAfterEach(prepared, fullContext);
       else if (mine === token) {
-        const unhandled = watchUnhandledErrors(prepared.parameters);
+        const unhandled = watchUnhandledErrors(() => prepared.parameters);
         const send = (msg: ToManager) => {
           if (msg.type === 'playStatus') failed = msg.status === 'failed';
           if (mine === token) post(unhandled.addTo(msg));

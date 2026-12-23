@@ -12,7 +12,7 @@ import { isDevServer } from '../frameworks/pluginRoot';
 import { compileSource, type Style } from '../styles/compile';
 import { serveStyle } from '../styles/dev';
 import { blockLanguage, styleBlockSource, type StyleSource } from '../styles/languages';
-import { findPostcssConfig } from '../styles/postcssConfig';
+import { hasStyleSteps } from '../styles/postcssConfig';
 
 const STYLE_NAMESPACE = 'soroe-vue-style';
 const STYLE_PREFIX = 'vue-style:';
@@ -74,7 +74,7 @@ export function setupVueStyles(build: PluginBuilder, root: string): void {
     namespace: STYLE_NAMESPACE,
   }));
   const dev = isDevServer(build);
-  const postcss = findPostcssConfig(root) !== undefined;
+  const postcss = hasStyleSteps(root);
   build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
     const [file = '', name = ''] = path.split('?');
     const index = Number.parseInt(name, 10);

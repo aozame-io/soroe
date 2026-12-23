@@ -70,8 +70,7 @@ _0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
 </style>
 ```
 
-不会读取 `vite.config` 的设置（`css.preprocessorOptions`）和 `svelte.config.js` 的 `preprocess` 选项：依赖 `additionalData` 的文件必须用 `@use` 或 `@import` 导入
-所需的内容。
+`vite.config.*` 的 `css` 设置（例如带 `additionalData` 的 `css.preprocessorOptions`）同样有效（[使用 Vite 的项目](./vite.md)）。不会读取 `svelte.config.js` 的 `preprocess` 选项。
 
 ## PostCSS {#postcss}
 
@@ -142,4 +141,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要加载网络字体或向画布的 `<head>` 添加标签，参见[图片、字体和资源](./images-and-assets.md)。
 
-<!-- translated from: 0f300af75ba8 -->
+<!-- translated from: cf12a36c22fc -->

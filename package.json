@@ -33,7 +33,10 @@
     "./vanilla": "./src/renderers/vanilla.ts",
     "./hono": "./src/renderers/hono.tsx",
     "./bun-test": "./src/bunTest.ts",
-    "./vitest": "./src/vitest.ts",
+    "./vitest": {
+      "types": "./src/vitest.ts",
+      "default": "./bin/vitest.js"
+    },
     "./preact": "./src/renderers/preact.tsx",
     "./vue": "./src/renderers/vue.ts",
     "./svelte": "./src/renderers/svelte.ts",
@@ -102,6 +105,9 @@
     "./sveltekit/plugin": "./src/frameworks/sveltekit/plugin.ts",
     "./sveltekit/navigation.mock": "./src/frameworks/sveltekit/mocks/navigation.ts",
     "./sveltekit/forms.mock": "./src/frameworks/sveltekit/mocks/forms.ts",
+    "./tanstack-react": "./src/frameworks/tanstack/index.ts",
+    "./tanstack-react/react-router": "./src/frameworks/tanstack/mocks/reactRouter.ts",
+    "./tanstack-react/start": "./src/frameworks/tanstack/mocks/start.ts",
     "./addons/i18n": "./src/addons/i18n/index.ts",
     "./addons/i18n/manager": "./src/addons/i18n/manager.ts",
     "./addons/i18n/preview": "./src/addons/i18n/preview.ts",
@@ -124,6 +130,7 @@
     "#ui/jsx": "./packages/ui/jsx/soroe.ts",
     "#ui/*": "./packages/ui/src/*.ts",
     "#ui/*.css": "./packages/ui/src/*.css",
+    "#ui/*.woff2": "./packages/ui/src/*.woff2",
     "#vendor/*": "./vendor/*"
   },
   "files": [
@@ -156,6 +163,8 @@
     "react": ">=18",
     "react-dom": ">=18",
     "react-router": ">=7.0.2",
+    "@tanstack/react-router": ">=1.168.10",
+    "@tanstack/react-start": ">=1.167.16",
     "i18next": ">=27.0.1",
     "react-i18next": ">=18",
     "msw": ">=2.8",
@@ -192,6 +201,12 @@
       "optional": true
     },
     "react-router": {
+      "optional": true
+    },
+    "@tanstack/react-router": {
+      "optional": true
+    },
+    "@tanstack/react-start": {
       "optional": true
     },
     "i18next": {
@@ -285,8 +300,11 @@
     "@playwright/test": "1.66.1",
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-baseline": "workspace:*",
+    "@soroe/addon-compose": "workspace:*",
     "@soroe/addon-flow": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/user-event": "14.6.15",
@@ -320,6 +338,7 @@
     "react-dom": "19.3.1",
     "react-i18next": "18.0.4",
     "react-router": "8.5.5",
+    "remark-gfm": "4.0.1",
     "sass": "2.2.0",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",
@@ -328,6 +347,7 @@
     "svelte": "5.63.0",
     "syncpack": "15.6.0",
     "tailwindcss": "4.3.5",
+    "vite": "8.4.4",
     "vue": "3.5.48"
   },
   "overrides": {

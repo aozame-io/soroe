@@ -39,14 +39,17 @@ plugins = ["bun-plugin-tailwind"]
 `soroe dev` は、プロジェクトのプラグインに Soroe のプラグイン（変更の反映、モジュールのモック）を加えた `bunfig.toml` を生成し、それを
 使って起動し直します。どのフォルダからでも起動でき、元の `bunfig.toml` は変更されません。
 
+`vite.config.*` のあるプロジェクトでは、Vite のプラグインをそのまま使えます。[Vite を使うプロジェクト](./vite.md)を参照してください。
+
 ## 項目 {#topics}
 
 - [スタイルと CSS](./styling-and-css.md)
 - [画像・フォント・アセット](./images-and-assets.md)
 - [環境変数](./environment-variables.md)
+- [Vite を使うプロジェクト](./vite.md)
 - [ストーリーのレイアウトと描画](./story-layout.md)
 - [サイドバーと URL](./sidebar-and-urls.md)
 - [機能と動作](./features-and-behavior.md)
 - [テーマ](./theming.md)
 
-<!-- translated from: 342e7e2ab46a -->
+<!-- translated from: e22c7f2f6870 -->

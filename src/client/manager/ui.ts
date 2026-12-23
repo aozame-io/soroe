@@ -92,13 +92,15 @@ export const showSidebar = h(
 export const liveText = h('div', { class: s['live'], role: 'status' });
 const toast = h('div', { class: s['toast'], role: 'status' });
 export const panel = h('section', { class: s['panel'], tabindex: -1 }, panelBar, panelBody);
+/** A page shown instead of the canvas, under the toolbar (./pages.ts). */
+export const pageOverCanvas = h('section', { class: s['over-canvas'], tabindex: -1 });
 /** Above the canvas: the bars of a comparison, of the viewport and of an addon that draws on the canvas. */
 export const canvasBars = h('div', { class: s['canvas-bars'] }, compareBar, viewportBar);
 export const main = h(
   'main',
   { class: s['main'] },
   toolbar,
-  h('div', { class: s['canvas-area'] }, canvasBars, canvas, banner),
+  h('div', { class: s['canvas-area'] }, canvasBars, canvas, pageOverCanvas, banner),
   resizer,
   panel,
 );

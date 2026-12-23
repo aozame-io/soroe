@@ -1,6 +1,6 @@
 /** Measure addon (manager): a toolbar toggle and the `M` shortcut for the `measureEnabled` global. */
 import { t } from '../../client/i18n';
-import { onDocsPage, storyOnly } from '../../client/manager/storyOnly';
+import { storyOnly, withoutStory } from '../../client/manager/storyOnly';
 import { addons, toolButton, types, useGlobals } from '../../manager';
 import { INSPECT_GLOBAL } from '../devtools/shared';
 import { MEASURE_GLOBAL } from './shared';
@@ -14,8 +14,8 @@ function MeasureTool(toggle: () => void): HTMLElement {
     'ruler',
     storyOnly(`${t('Rulers and measure')} [M]`),
     toggle,
-    globals[MEASURE_GLOBAL] === true && !onDocsPage(),
-    locked || onDocsPage(),
+    globals[MEASURE_GLOBAL] === true && !withoutStory(),
+    locked || withoutStory(),
   );
 }
 

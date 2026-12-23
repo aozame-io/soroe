@@ -16,6 +16,9 @@ import { ownPath } from './ownPaths';
 /** Set on the dev server process started with the generated bunfig: the story globs for storyHot.ts. */
 export const STORIES_ENV = 'SOROE_STORIES';
 
+/** Where the dev server's Vite plugin finds the project: `{ root, configDir }` (vite/servePlugin.ts). */
+export const VITE_ENV = 'SOROE_VITE';
+
 export function encodeStories(root: string, globs: string[]): string {
   return JSON.stringify({ root, globs });
 }
@@ -48,6 +51,18 @@ function fromProject(spec: string, root: string): string {
   }
 }
 
+/** What a Vite config adds: loaders of components, `define` and the source of JSX. */
+export type ViteServe = {
+  plugins: readonly string[];
+  define: Record<string, string>;
+  jsxImportSource: string | undefined;
+};
+
+const defineLine = (define: Record<string, string>): string =>
+  `define = { ${Object.entries(define)
+    .map(([key, code]) => `${JSON.stringify(key)} = ${JSON.stringify(code)}`)
+    .join(', ')} }`;
+
 /** A top-level `jsx = ...` (before any table) in the project's bunfig. */
 const TOP_JSX = /^jsx\s*=/mu;
 
@@ -62,6 +77,7 @@ export function serveBunfig(
   root: string,
   mocks: boolean,
   automaticJsx = false,
+  vite?: ViteServe,
 ): string {
   const ownPlugins = (section: string): string[] => {
     const list = PLUGINS.exec(section)?.groups?.['list'] ?? '';
@@ -79,13 +95,22 @@ export function serveBunfig(
   const plugins = [
     ...(mocks ? [ownPath('#internal/mocking/servePlugin')] : []),
     ...ownPlugins(body),
+    ...(vite === undefined ? [] : [...vite.plugins, ownPath('#internal/vite/servePlugin')]),
     ownPath('#internal/styles/plugin'),
     ownPath('#internal/axeFilePlugin'),
     ownPath('#internal/storyHotPlugin'),
   ];
   const line = `plugins = [${plugins.map((p) => JSON.stringify(p)).join(', ')}]`;
   const kept = body.replace(PLUGINS, '').trim();
-  const section = ['[serve.static]', line, ...(kept === '' ? [] : [kept])].join('\n');
-  const jsx = automaticJsx && !TOP_JSX.test(before) ? 'jsx = "react-jsx"' : '';
+  const define = vite === undefined || /^define\s*=/mu.test(kept) ? [] : [defineLine(vite.define)];
+  const section = ['[serve.static]', line, ...define, ...(kept === '' ? [] : [kept])].join('\n');
+  const source = vite?.jsxImportSource;
+  const jsx =
+    (automaticJsx || source !== undefined) && !TOP_JSX.test(before)
+      ? [
+          'jsx = "react-jsx"',
+          ...(source === undefined ? [] : [`jsxImportSource = ${JSON.stringify(source)}`]),
+        ].join('\n')
+      : '';
   return `${[jsx, before.trimEnd(), section, after.trimEnd()].filter((s) => s !== '').join('\n\n')}\n`;
 }

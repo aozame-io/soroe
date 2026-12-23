@@ -26,6 +26,7 @@ type Args = { onClick: () => void };
  */
 const meta: Meta<Args> = {
   title: 'Components/Menu',
+  subcomponents: { MenuBody, MenuCheckbox, MenuField, MenuItem, MenuSeparator },
   args: { onClick: fn() },
   render: ({ onClick }) => (
     <div className={s['menu']}>

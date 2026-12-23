@@ -16,6 +16,8 @@ const meta = {
         'Open Interactions: every click and check of the play function is listed, in steps.',
         'Step back and forward through them and watch the form change.',
         'Run it again with the rerun button. `soroe test` runs the same in CI.',
+        'Turn off "Run when a story opens" in the panel: stories then wait until you press Run.',
+        'Docs, above the stories: every screen the tests pass through, drawn as a flow.',
         'Rendering in the toolbar: ask for reduced motion, more contrast or print styles.',
       ],
       docs: 'writing-tests/interaction-testing',

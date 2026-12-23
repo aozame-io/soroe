@@ -8,6 +8,8 @@ project's `bunfig.toml`:
 plugins = ["@soroe/soroe/plugins/svelte"]
 ```
 
+A project whose `vite.config.*` has `@sveltejs/vite-plugin-svelte` does not need it ([Projects that use Vite](../../configure/vite.md)).
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

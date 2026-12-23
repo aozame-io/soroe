@@ -27,12 +27,14 @@ export default defineConfig({ renderer: 'react' });
 アプリケーションフレームワーク向けに書いたコンポーネントにはプリセットを使います。レンダラー、モジュールのモック（ルーター、
 ヘッダー、画像など）、そのフレームワークのパスのエイリアスをプリセットが用意します。フレームワーク自体は起動しません。
 
-| フレームワーク | プリセット               | ページ                      |
-| -------------- | ------------------------ | --------------------------- |
-| Next.js        | `@soroe/soroe/nextjs`    | [Next.js](./nextjs.md)      |
-| Nuxt           | `@soroe/soroe/nuxt`      | [Nuxt](./nuxt.md)           |
-| SvelteKit      | `@soroe/soroe/sveltekit` | [SvelteKit](./sveltekit.md) |
-| Astro          | `@soroe/soroe/astro`     | [Astro](./astro.md)         |
+| フレームワーク                       | プリセット                    | ページ                                                   |
+| ------------------------------------ | ----------------------------- | -------------------------------------------------------- |
+| Next.js                              | `@soroe/soroe/nextjs`         | [Next.js](./nextjs.md)                                   |
+| Nuxt                                 | `@soroe/soroe/nuxt`           | [Nuxt](./nuxt.md)                                        |
+| SvelteKit                            | `@soroe/soroe/sveltekit`      | [SvelteKit](./sveltekit.md)                              |
+| Astro                                | `@soroe/soroe/astro`          | [Astro](./astro.md)                                      |
+| React Router（フレームワークモード） | なし。Vite の設定から見つける | [React Router](./react-router.md)                        |
+| TanStack Router / Start              | `@soroe/soroe/tanstack-react` | [TanStack Router と TanStack Start](./tanstack-react.md) |
 
 ## 独自のレンダラー {#your-own-renderer}
 
@@ -44,4 +46,4 @@ export default defineConfig({ renderer: 'react' });
 Angular、Solid、Ember、React Native には対応していません。Solid 2 の JSX には、Bun プラグインとして動くコンパイラーが
 まだありません。
 
-<!-- translated from: c3d47fdc1a51 -->
+<!-- translated from: b6d7f7ab4180 -->

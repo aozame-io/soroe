@@ -25,6 +25,7 @@ import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
 import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
+import { viteBundling } from './vite';
 import { watchedDir } from './watchedDir';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
@@ -33,7 +34,6 @@ const REFRESH = ownPath('#internal/client/preview/refresh');
 const HOT = ownPath('#internal/client/preview/hot');
 const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
 export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0') : '0.0.0';
-
 export type Mode = 'development' | 'production';
 
 /** Production names: content-hashed `assets/` (cacheable forever), but the pages and index.json. */
@@ -150,36 +150,41 @@ export async function bundlePreview(
   config: ResolvedConfig,
   source: string,
   mode: Mode,
-  /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
-  coverage = false,
+  {
+    coverage = false,
+    sourceMaps = false,
+  }: {
+    /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
+    coverage?: boolean | undefined;
+    /** A source map beside each script (`<script>.map`), which nothing links to. */
+    sourceMaps?: boolean | undefined;
+  } = {},
 ): Promise<BuiltFiles> {
+  const vite = await viteBundling(config, mode === 'production' && !coverage && !sourceMaps);
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [
       ...(await loadPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
+      ...vite.plugins,
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
       axeFilePlugin, // axe-core is copied as it is instead of being bundled
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
     ],
     target: 'browser',
     format: 'esm',
-    // Storybook's React builders use the automatic JSX runtime whatever tsconfig says (`"jsx": "react"`)
-    ...(config.renderer === 'react' ? { jsx: { runtime: 'automatic' as const } } : {}),
     splitting: true,
     // small shared modules join a chunk that is loaded with them: each chunk is a request of the story
     minChunkSize: 16_384,
     minify: mode === 'production' && !coverage,
     // Coverage counts every function of a loaded file, as Istanbul does: unused exports stay.
     ...(coverage ? { treeShaking: false } : {}),
-    sourcemap: mode === 'production' && !coverage ? 'none' : 'inline',
+    sourcemap: coverage ? 'inline' : sourceMaps ? 'external' : 'none',
+    ...vite.options, // JSX, and for a build `build.sourcemap` and `build.minify: false`
     metafile: true,
     root: config.root,
     naming: { entry: '[name].[ext]', chunk: HASHED, asset: HASHED },
-    define: {
-      'process.env.NODE_ENV': JSON.stringify(mode),
-      ...config.define,
-    },
+    define: { 'process.env.NODE_ENV': JSON.stringify(mode), ...config.define },
     throw: false,
   });
   if (!result.success) {

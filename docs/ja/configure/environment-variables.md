@@ -33,9 +33,12 @@ export default defineConfig({
 `NEXT_PUBLIC_*`、[Astro](../get-started/frameworks/astro.md) は `PUBLIC_*`、
 [SvelteKit](../get-started/frameworks/sveltekit.md) は `$env/*/public` です。
 
+Vite の設定があるプロジェクトでは、`import.meta.env` と Vite の `define` が、開発サーバーでも Vite と同じ値になります
+（[Vite を使うプロジェクト](./vite.md)）。
+
 `define` の値はビルドした JavaScript に含まれるので、公開してよい値だけを書いてください。
 
-開発サーバーでは、Bun のバンドラーが `define` を受け取らないため、`process.env.NAME` と単純な名前（`__APP_VERSION__`）は
+開発サーバーでは、`soroe.config.ts` の `define` をバンドラーに渡さず、`process.env.NAME` と単純な名前（`__APP_VERSION__`）は
 実行時に設定します。`import.meta.env.NAME` のようなほかの式は、ビルドしたときだけ置き換わります。
 
-<!-- translated from: 0875545c5858 -->
+<!-- translated from: bb5dfd8f2ab8 -->

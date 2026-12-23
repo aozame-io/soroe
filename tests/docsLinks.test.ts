@@ -74,6 +74,13 @@ describe('links on docs pages', () => {
     expect(asked).toEqual([]);
   });
 
+  test('a link to the whole window keeps what the address says beside the page', () => {
+    const link = '<a target="_top" href="?path=/story/a--b&compare=slider">x</a>';
+    expect(click(link)).toBe(false);
+    expect([asked, href()]).toEqual([[], './?path=/story/a--b&compare=slider']);
+    expect(click(link.replace('_top', '_self'))).toBe(true);
+  });
+
   test('without the manager around it, the page goes to the manager’s address', () => {
     embedded = false;
     expect(click('<a href="?path=/docs/a--docs">x</a>')).toBe(false);

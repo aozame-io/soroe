@@ -20,8 +20,9 @@ server needs to run, except `stories preview` and `review create`, which talk to
 ## Testing stories
 
 `test run` takes story files as bare words, and prints Markdown that an agent can act on: the
-passing stories, each failing story with its error, the accessibility violations (with
-`@soroe/addon-a11y`) and a result. It exits with code 1 when a component test or an accessibility
+passing stories, each failing story with its error and the lines of your files it came from, the
+accessibility violations (with `@soroe/addon-a11y`), the warnings and errors that stories wrote to the
+console, and a result. It exits with code 1 when a component test or an accessibility
 check with `parameters.a11y.test: 'error'` fails, or when a story you named does not exist.
 
 ```sh
@@ -43,27 +44,41 @@ bunx soroe tools test run --a11y false                 # every story, without th
 
 expected "Delete" to be in the document
 
+at src/components/Button.stories.tsx:24
+
+## Console Output
+
+- **error** in components-button--danger:
+  Each child in a list should have a unique "key" prop.
+
 ## Result
 
 1 story file matches `Button`: selected 2 stories.
 Failed: 1 component test failed.
 Accessibility: 1 story checked, no violations. Stories with a failing component test get no accessibility result.
+Console output does not fail a story, but often shows a mistake: check the messages your change caused.
 ```
+
+The stories run with the development code of React and other libraries, as in the dev server, so their
+warnings about mistakes show up here: a missing `key`, or a prop that the element does not know.
+`soroe test` runs the production code that a build publishes. Neither checks types: run your type check
+too.
 
 ## Tools
 
-| Tool                        | Arguments                                                                             | Prints                                                                                                                                                                                                                                               |
-| --------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs list`                 | `--withStoryIds true` to list each component's stories too                            | Every component (with its summary) and docs page, with the ids the other tools take                                                                                                                                                                  |
-| `docs show`                 | `--id <id>` (required)                                                                | A component's description, JSDoc tags, props as a TypeScript interface and its first 3 stories with code; the other stories by id; its attached docs pages. For a docs page id, the page's source                                                    |
-| `stories find-by-component` | `--componentPaths '["src/Button.tsx"]'` (required), `--maxDistance <n>` (default 3)   | The stories that render each file, by import distance: 0 = the story file itself, 1 = a story file imports it, 2 and more = through other files. A barrel (`Button/index.ts`) stands for its component (`Button/Button.tsx`) and the other way round |
-| `stories preview`           | `--stories '[{"storyId":"…","props":{…},"globals":{…}}]'` (required)                  | Links to the stories in the running dev server, with the args and globals in the URL. Needs `bunx soroe dev` (`-p` for another port)                                                                                                                 |
-| `stories changed`           | `--since <ref>` to add what the branch committed since it forked from that ref        | The stories that git changes make new, modified or related, plus changed config files and changed files no story reaches                                                                                                                             |
-| `docs show-story`           | `--storyId <id>`, or `--componentId <id> --storyName <name>`                          | The code of one story, with the component's import                                                                                                                                                                                                   |
-| `test run`                  | Story files (bare words or `--files`), `--stories`, `--changed [ref]`, `--a11y false` | The stories' test results and accessibility violations, as above                                                                                                                                                                                     |
-| `review create`             | `--title`, `--description`, `--collections`, `--changedFiles` (all required)          | Puts a review on the dev server's review page, see below, and the lines the agent ends its answer with                                                                                                                                               |
+| Tool                        | Arguments                                                                             | Prints                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs list`                 | `--withStoryIds true` to list each component's stories too                            | Every component (with its summary and the names of its `subcomponents`) and docs page, with the ids the other tools take                                                                                                                                                                                            |
+| `docs show`                 | `--id <id>` (required)                                                                | A component's description, JSDoc tags, props as a TypeScript interface, the same for each of its [`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents), and its first 3 stories with code; the other stories by id; its attached docs pages. For a docs page id, the page's source |
+| `stories find-by-component` | `--componentPaths '["src/Button.tsx"]'` (required), `--maxDistance <n>` (default 3)   | The stories that render each file, by import distance: 0 = the story file itself, 1 = a story file imports it, 2 and more = through other files. A barrel (`Button/index.ts`) stands for its component (`Button/Button.tsx`) and the other way round                                                                |
+| `stories preview`           | `--stories '[{"storyId":"…","props":{…},"globals":{…}}]'` (required)                  | Links to the stories in the running dev server, with the args and globals in the URL. Needs `bunx soroe dev` (`-p` for another port)                                                                                                                                                                                |
+| `stories changed`           | `--since <ref>` to add what the branch committed since it forked from that ref        | The stories that git changes make new, modified or related, plus changed config files and changed files no story reaches                                                                                                                                                                                            |
+| `docs show-story`           | `--storyId <id>`, or `--componentId <id> --storyName <name>`                          | The code of one story, with the component's import                                                                                                                                                                                                                                                                  |
+| `test run`                  | Story files (bare words or `--files`), `--stories`, `--changed [ref]`, `--a11y false` | The stories' test results and accessibility violations, as above                                                                                                                                                                                                                                                    |
+| `review create`             | `--title`, `--description`, `--collections`, `--changedFiles` (all required)          | Puts a review on the dev server's review page, see below, and the lines the agent ends its answer with                                                                                                                                                                                                              |
 
-An id that does not exist prints the closest ids and exits with code 1.
+An id that does not exist prints the closest ids and exits with code 1. The name of a subcomponent
+(`list-item`) leads to the component it is documented with.
 
 ## Reviewing a change
 
@@ -146,6 +161,7 @@ the project themselves (`--port` only says where the dev server runs).
 The `stories` tools follow the static imports of the
 story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph. The
 review lives in the dev server's memory, so restarting `soroe dev` clears it.
+`docs list` names each component's subcomponents; Storybook's shows them only in `docs show`.
 `test run` runs the stories with soroe's own runner (headless Chrome) instead of Vitest, so it
-has no coverage summary or unhandled-error section, and its accessibility violations show axe's
+has no coverage summary or unhandled-error section, it prints the console output, and its accessibility violations show axe's
 `help` text and the violation's impact, without the per-element message.

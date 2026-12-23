@@ -15,7 +15,7 @@ export async function resolveAssetUrls(outputs: BuildArtifact[]): Promise<Map<st
   const files = new Map<string, Blob>(outputs.map((o) => [outputPath(o.path), o]));
   const assets = new Set(
     outputs
-      .filter((o) => o.kind === 'asset' && !/\.(?:css|html)$/u.test(o.path))
+      .filter((o) => o.kind === 'asset' && !/\.(?:css|html|map)$/u.test(o.path))
       .map((o) => basename(o.path)),
   );
   if (assets.size === 0) return files;

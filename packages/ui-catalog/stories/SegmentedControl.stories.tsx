@@ -20,6 +20,7 @@ import { inEnglish } from './language';
 const meta: Meta<SegmentedControlProps> = {
   title: 'Components/SegmentedControl',
   component: SegmentedControl,
+  subcomponents: { ToggleButton },
   args: {
     label: 'Size',
     items: [

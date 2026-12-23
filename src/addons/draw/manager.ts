@@ -5,6 +5,7 @@
 import { pencil } from '#icons/drawings';
 
 import { t } from '../../client/i18n';
+import { onGrid } from '../../client/manager/storyOnly';
 import { canvasBars } from '../../client/manager/ui';
 import { addons, toolButton, types } from '../../manager';
 import { type Bar, createBar } from './bar';
@@ -36,6 +37,8 @@ addons.register(ADDON_ID, (api) => {
 
   const send = (): void => api.emit(PEN, bar === undefined ? undefined : pen);
   const toggle = (): void => {
+    // The grid shows many stories, and its previews cannot be drawn on
+    if (onGrid()) return;
     if (bar === undefined) {
       bar = createBar({
         take: (next) => {
@@ -84,7 +87,7 @@ addons.register(ADDON_ID, (api) => {
     type: types.TOOL,
     title: 'Draw',
     render: () => {
-      const el = toolButton(PENCIL, title(), toggle, bar !== undefined);
+      const el = toolButton(PENCIL, title(), toggle, bar !== undefined && !onGrid(), onGrid());
       el.dataset['drawTool'] = '';
       return el;
     },

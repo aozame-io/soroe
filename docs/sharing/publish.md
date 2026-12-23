@@ -65,3 +65,6 @@ to exactly what you see. The "copy link" button in the toolbar (`⌥ ⇧ L`) cop
 
 Other catalogs can include yours in their sidebar through [composition](./composition.md): `index.json`
 is served for that.
+
+AI agents can read a published catalog over MCP: with `soroe mcp <url>` on their machine, or with the function
+that `soroe build --mcp cloudflare` adds to the output ([MCP server](../ai/mcp.md#a-built-catalog)).

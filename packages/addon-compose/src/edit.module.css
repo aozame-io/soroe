@@ -1,0 +1,22 @@
+/* Over the components of the project: fixed, and never in the way of the pointer */
+.ring,
+.line {
+  position: fixed;
+  /* stylelint-disable-next-line soroe/token-values -- over whatever the project puts on the page */
+  z-index: 2147483000;
+  pointer-events: none;
+}
+
+.ring {
+  outline: 2px solid var(--soroe-accent);
+}
+
+.line {
+  background: var(--soroe-accent);
+  border-radius: var(--soroe-radius-s);
+}
+
+.ring[hidden],
+.line[hidden] {
+  display: none;
+}

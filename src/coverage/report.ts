@@ -8,7 +8,8 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import type { AddonEntry } from '../define';
 import { isRecord, stringArray } from '../guards';
 import { writeCoverageHtml } from './html';
-import type { CoverageMap, FileCoverage } from './v8';
+import { allTotals, percent, sorted, totalsOf } from './totals';
+import type { CoverageMap } from './v8';
 
 /** The options of `@storybook/addon-coverage` that apply here (`istanbul.include` / `exclude`). */
 export type CoverageFilter = { include?: string[] | undefined; exclude?: string[] | undefined };
@@ -67,24 +68,6 @@ export type CoverageResult = {
   lines: number;
 };
 
-export type Totals = { lines: [number, number]; functions: [number, number] };
-
-export function totalsOf(file: FileCoverage): Totals {
-  const lines = [...file.lines.values()];
-  const functions = [...file.functions.values()];
-  return {
-    lines: [lines.filter((c) => c > 0).length, lines.length],
-    functions: [functions.filter((f) => f.count > 0).length, functions.length],
-  };
-}
-
-export function percent([hit, found]: [number, number]): string {
-  return found === 0 ? '100.00' : ((hit / found) * 100).toFixed(2);
-}
-
-export const sorted = (map: CoverageMap): [string, FileCoverage][] =>
-  [...map].toSorted(([a], [b]) => a.localeCompare(b));
-
 /** `lcov.info`, the format most coverage services and editors read. */
 export function toLcov(map: CoverageMap): string {
   return sorted(map)
@@ -139,19 +122,6 @@ export function toIstanbul(map: CoverageMap): Record<string, unknown> {
     }),
   );
 }
-
-/** Both numbers of all files together. */
-export const allTotals = (map: CoverageMap): Totals =>
-  sorted(map).reduce<Totals>(
-    (sum, [, file]) => {
-      const t = totalsOf(file);
-      return {
-        lines: [sum.lines[0] + t.lines[0], sum.lines[1] + t.lines[1]],
-        functions: [sum.functions[0] + t.functions[0], sum.functions[1] + t.functions[1]],
-      };
-    },
-    { lines: [0, 0], functions: [0, 0] },
-  );
 
 /** The terminal table: each file's line and function coverage, then all files. */
 export function coverageTable(map: CoverageMap, root: string): string {

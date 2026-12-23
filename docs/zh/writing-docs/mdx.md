@@ -95,6 +95,9 @@ See the [Button page](?path=/docs/components-button--docs) or
 [its disabled state](?path=/story/components-button--disabled).
 ```
 
+这样的链接只会打开页面或故事，地址中的其他部分不起作用。如果地址中还有其他内容（例如 `&compare=slider`），或者指向的既不是页面也不是故事，请写成
+`<a href="./?path=…" target="_top">`：浏览器会加载该地址。
+
 ## 使用自己的组件 {#using-your-own-components}
 
 MDX 可以导入并渲染你的组件（React 或 hono/jsx）：
@@ -160,4 +163,4 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 - 在开发服务器上保存 MDX 文件时，只重新编译并渲染该页面。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: fe4d6012fda6 -->
+<!-- translated from: 4bb1327049da -->

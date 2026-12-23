@@ -15,10 +15,13 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
 import { setUpAddons } from './addonSetup';
+import { createConsoleCapture } from './consoleCapture';
 import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
 import { isTyping, mustFind, setFeatures } from './dom';
+import { frameUrl } from './embedded/storyFrames';
+import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
@@ -28,7 +31,8 @@ import { revealing } from './reveal';
 import { shareScroll } from './scroll';
 import { followStoryUpdates } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
-import { endCapture, prepareCapture } from './visual';
+import { unhandledDuring } from './unhandledErrors';
+import { endCapture, prepareCapture, untilLoaded } from './visual';
 
 export type PreviewOptions = {
   renderer: RendererModule;
@@ -130,11 +134,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     rerender: () => void run(() => controller.rerender()),
     context: renderedContext,
     entries: () => entries,
-    storyUrl: (storyId) => {
-      const over = buildArgsParam(globals, controller.globals());
-      const id = encodeURIComponent(storyId);
-      return `iframe.html?viewMode=story&id=${id}${over === '' ? '' : `&globals=${over}`}`;
-    },
+    storyUrl: (storyId) => frameUrl(storyId, buildArgsParam(globals, controller.globals())),
+    parts: storyParts({ entries: () => index.entries, load: loader.load, renderer }),
   });
   if (options.features?.['highlight'] !== false) installHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);
@@ -230,6 +231,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
 
   // Expose for automation / test runners.
   let testGlobals: Record<string, unknown> = globals;
+  const captureConsole = createConsoleCapture();
   Object.assign(globalThis, {
     __SOROE__: {
       index,
@@ -244,13 +246,16 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       test: async (storyId: string, modeGlobals: Record<string, unknown> = {}, args: Args = {}) => {
         controller.a11yOn();
         recorder.reset(storyId);
+        const written = captureConsole();
         // Globals merge, so keys an earlier mode added are cleared before the new ones go on.
         const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
         for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
         testGlobals = { ...cleared, ...globals, ...modeGlobals };
-        await controller.select(storyId, 'story', { args }, testGlobals);
+        const parameters = () => controller.current?.prepared.parameters ?? {};
+        const show = () => controller.select(storyId, 'story', { args }, testGlobals);
+        recorder.unhandled(storyId, await unhandledDuring(show, parameters));
         if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
-        return recorder.result(storyId);
+        return { ...recorder.result(storyId), console: [...written] };
       },
       /**
        * For `soroe test --visual`: `parameters.visual` of the story on screen. The
@@ -275,6 +280,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         return testViewport(all, prepared.parameters, own, plain);
       },
       prepareCapture,
+      untilLoaded,
       endCapture,
     },
   });

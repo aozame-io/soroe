@@ -19,8 +19,11 @@ export default defineConfig({
 });
 ```
 
-Run Vitest with Bun (`bunx --bun vitest`): Soroe is distributed as TypeScript, which the config
-loader needs Bun to read. The plugin sets `test.include` to your stories and registers the tests at
+Run it as you run Vitest already, on Node (`npx vitest`) or on Bun (`bunx --bun vitest`). On Node the plugin asks Bun
+for the catalog's config, and finds or downloads Bun as the `soroe` command does. In an app that uses Vite, keep the
+plugins and aliases of your `vite.config.ts` in the Vitest config (one file for both, or `mergeConfig`).
+
+Vitest leaves CSS out by default: set `test.css: true` if play functions check computed styles. The plugin sets `test.include` to your stories and registers the tests at
 the end of each stories file, without changing the file. Results read like
 `src/Button.stories.tsx > Components/Button > Primary`.
 
@@ -51,7 +54,7 @@ export default defineConfig({
 });
 ```
 
-`bunx --bun vitest --project dark` runs one of them. A story's own `globals` still win. The values end
+`npx vitest --project dark` runs one of them. A story's own `globals` still win. The values end
 up in the test files as JSON, so keep them plain.
 
 ### Browser mode

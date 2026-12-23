@@ -622,6 +622,24 @@
   display: block;
 }
 
+/* the grid: under the toolbar, in the place of the canvas */
+.over-canvas {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: auto;
+  background: var(--soroe-surface);
+}
+
+.app.is-over-canvas .over-canvas {
+  display: block;
+}
+
+.app.is-over-canvas .canvas,
+.app.is-over-canvas .canvas-bars {
+  visibility: hidden;
+}
+
 /* For fingers: a line of a few pixels cannot be caught, so the handles reach over their neighbors */
 @media (pointer: coarse) {
   .app {

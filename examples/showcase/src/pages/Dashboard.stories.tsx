@@ -36,6 +36,7 @@ const meta = {
         'Locale menu: the same page in Japanese, Chinese or Arabic.',
         'Viewport menu: the same page on a phone.',
         'The stock at the end of the page comes from a mocked server.',
+        'More to try: Guide, Everything to try, at the end of the sidebar.',
       ],
       docs: 'essentials/controls',
     },

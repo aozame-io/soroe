@@ -20,7 +20,11 @@ export type CaptureOptions = {
   cropToViewport?: boolean | undefined;
 };
 
-export type Capture = CaptureArea & { ignore: CaptureArea[] };
+export type Capture = CaptureArea & {
+  ignore: CaptureArea[];
+  /** Something on the page says that it is still loading (`aria-busy`). */
+  busy: boolean;
+};
 
 function validSelectors(selectors: string[]): string[] {
   return selectors.filter((s) => {
@@ -50,6 +54,16 @@ const nextFrame = async (): Promise<void> => {
   });
 };
 
+const isBusy = (): boolean =>
+  [...document.querySelectorAll('[aria-busy="true"]')].some((el) => el.checkVisibility());
+
+/** Waits until nothing visible is `aria-busy` any more, for at most `ms`. */
+export async function untilLoaded(ms: number): Promise<void> {
+  const end = performance.now() + ms;
+  // oxlint-disable-next-line no-await-in-loop -- 1 フレームずつ待つ
+  while (isBusy() && performance.now() < end) await nextFrame();
+}
+
 /** Apply the freeze / mask styles, wait for fonts and images, and return the area to capture. */
 export async function prepareCapture(o: CaptureOptions = {}): Promise<Capture> {
   const { mask = [], ignore = [], cropToViewport = false } = o;
@@ -75,7 +89,7 @@ export async function prepareCapture(o: CaptureOptions = {}): Promise<Capture> {
   // synchronously, and the screenshot itself paints a fresh frame.
   await nextFrame();
   const area = cropToViewport ? viewportArea() : captureArea(root);
-  return { ...area, ignore: ignoredAreas(ignore, area) };
+  return { ...area, ignore: ignoredAreas(ignore, area), busy: isBusy() };
 }
 
 function viewportArea(): CaptureArea {

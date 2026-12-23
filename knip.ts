@@ -28,6 +28,8 @@ export default {
         // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
         'src/client/preview/runtime.ts',
         'src/client/manager/main.ts',
+        // `build --mcp cloudflare` が束ねる関数。src/tools/edge/build.ts が作る入口からだけ読まれる
+        'src/tools/edge/cloudflare.ts',
         // *.stories.svelte を変換した結果（src/svelteCsf/compile.ts）から読まれる
         'src/svelteCsf/runtime.ts',
         // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
@@ -52,6 +54,9 @@ export default {
         'src/client/mdx/jsx-runtime.ts',
         // モジュールモック。dev が生成する bunfig の plugins から読まれる plugin と、import を差し替える先の __mocks__
         'src/mocking/servePlugin.ts',
+        // Vite の設定。dev が生成する bunfig の plugins から読まれる plugin と、別プロセスで起こす worker の束ね役
+        'src/vite/servePlugin.ts',
+        'src/vite/workerBuild.ts',
         'examples/**/__mocks__/*.{ts,tsx}',
         // mise の test:coverage タスクから直接実行する
         'scripts/*.ts',
@@ -59,6 +64,8 @@ export default {
         'scripts/vendor/*.ts',
         // 試験が一時プロジェクトの入口から絶対パスで読む
         'tests/fixtures/**/*.ts',
+        // 自分の node_modules を入れて動かすプロジェクト（mise の test:vite）。依存はここには無い
+        '!tests/fixtures/vite-project/**',
         // docgen の試験が node_modules に写して読むパッケージ
         'tests/fixtures/docgen-package/**',
         // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
@@ -98,6 +105,7 @@ export default {
         'e2e/**/*.{ts,tsx,mdx}',
         'scripts/**/*.ts',
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass,less,styl,stylus}',
+        '!tests/fixtures/vite-project/**',
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む
@@ -108,6 +116,8 @@ export default {
     // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）
     // soroe は使う側が入れている（peerDependencies）
     'packages/addon-baseline': { ignoreDependencies: ['@soroe/soroe'] },
+    // 画面を組み立てるアドオン。screen.ts は、preset が書くストーリーのファイルがパスで読む
+    'packages/addon-compose': { entry: ['src/screen.ts'], ignoreDependencies: ['@soroe/soroe'] },
     // 画面遷移図のアドオン。page.ts は、preset が書くストーリーのファイルがパスで読む
     'packages/addon-flow': { entry: ['src/page.ts'], ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）

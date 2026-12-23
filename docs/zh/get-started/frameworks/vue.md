@@ -7,6 +7,8 @@ Vue 3 单文件组件由 Bun 打包器插件编译。请将它添加到项目根
 plugins = ["@soroe/soroe/plugins/vue"]
 ```
 
+如果项目的 `vite.config.*` 中有 `@vitejs/plugin-vue`，则不需要这项配置（[使用 Vite 的项目](../../configure/vite.md)）。
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -107,4 +109,4 @@ export const WithTemplate: Story = {
 
 如上所示，装饰器可以返回带有 `<story />` 占位符的组件。
 
-<!-- translated from: d27c7a5c439d -->
+<!-- translated from: 1a9a5610645b -->
