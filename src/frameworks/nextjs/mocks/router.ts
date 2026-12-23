@@ -12,7 +12,7 @@
  */
 import { createElement, type ComponentType } from 'react';
 
-import { fn, type MockInstance } from '../../../spy';
+import { fn, type MockInstance } from '../../../testing/spy';
 import { action } from '../../shared';
 import { NextjsRouterMocksNotAvailableError, type Href, type Query } from './state';
 

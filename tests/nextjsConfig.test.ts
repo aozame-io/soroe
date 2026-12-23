@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
+import { buildStatic } from '../src/build/static';
 import { nextjs } from '../src/frameworks/nextjs';
 import getConfig, { setConfig } from '../src/frameworks/nextjs/mocks/config';
 import { addBasePath, normalizePath } from '../src/frameworks/nextjs/mocks/link';
@@ -27,7 +28,6 @@ import {
   setupStyledJsx,
   usesStyledJsx,
 } from '../src/frameworks/nextjs/styledJsx';
-import { buildStatic } from '../src/static';
 
 const dirs: string[] = [];
 async function project(files: Record<string, string>, parent = tmpdir()): Promise<string> {

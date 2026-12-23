@@ -4,7 +4,7 @@
  * **`known` は「いま破っている所」の一覧で、増やさない。** 直したら、その行を消す（残っていると lint が落ちる）。
  * 新しいコードが引っかかったら、`known` に足さずに、決まりに合う置き場所か入口を選ぶ。
  */
-import type { Forbidden } from './rules';
+import type { Forbidden, Layers } from './rules';
 
 /** 見るコード。試験・例・ビルド用のスクリプトは、どこからでも読めるので入れない */
 export const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx}/**/*.{ts,tsx,js}'];
@@ -50,9 +50,8 @@ export const FORBIDDEN: Forbidden[] = [
     to: ['src/client/**'],
     fromServer: true,
     known: [
-      'src/runnerPage.ts -> src/client/preview/a11y.ts',
-      'src/storyHot.ts -> src/client/preview/hot.ts',
-      'src/storySources.ts -> src/client/preview/storySources.ts',
+      'src/indexer/storyHot.ts -> src/client/preview/hot.ts',
+      'src/indexer/storySources.ts -> src/client/preview/storySources.ts',
     ],
   },
   {
@@ -72,7 +71,7 @@ export const FORBIDDEN: Forbidden[] = [
     // 同梱のアドオンがいま使っている、画面の中の部品。増やさず、入口（src の直下）に寄せていく
     exceptTo: [
       'src/client/manager/{ui,store,state,registry,storyOnly,componentChoices,modeLabel}.ts',
-      'src/client/preview/hub.ts',
+      'src/story/hub.ts',
       'src/client/mdx/{jsx-runtime,scope}.ts',
     ],
     known: [],
@@ -110,23 +109,83 @@ export const FORBIDDEN: Forbidden[] = [
 ];
 
 /**
- * src/ の直下のフォルダどうしは、互いに import しない（片方からだけ読む）。
- * `known` は、いま逆向きにも読んでいる所。直すときは、読まれている小さい部品を、読む側より下のフォルダへ移す。
+ * src/ の層。**フォルダは、自分より前に書いたフォルダだけを import する**（`import type` は数えない）。
+ * src/ に直に置いたファイル（公開の入口と types・guards・log など）は層に入らず、どこからでも読める。
+ *
+ * 大きく 4 段ある: 土台（どちら側でも動く、小さい部品）→ ストーリーを動かす仕組み → 画面 →
+ * サーバー側（索引・設定・ビルド・試験・dev・CLI）。新しいフォルダは、読む相手より後ろに足す。
+ * `known` は、いま上の層を読んでいる所。読まれる部品を下へ移して減らす。
  */
-export const FOLDERS = {
+export const LAYERS: Layers = {
   base: 'src',
+  nested: ['client'],
+  order: [
+    // 土台: Node も DOM も使わない
+    'csf',
+    'status',
+    'request',
+    'testing',
+    'mocking',
+    'bundler',
+    'options',
+    'client/locales',
+    'client',
+    // ストーリーを組み立てて動かす
+    'docgen',
+    'story',
+    'svelteCsf',
+    'renderers',
+    'search',
+    'project',
+    'indexer',
+    // 画面
+    'client/mdx',
+    'client/preview',
+    'client/manager',
+    'addons',
+    'compat',
+    // コンパイルとフレームワーク
+    'styles',
+    'plugins',
+    'frameworks',
+    'vite',
+    // サーバー側の機能
+    'coverage',
+    'manifest',
+    'visual',
+    'config',
+    'review',
+    'build',
+    'saveStory',
+    'runner',
+    'testWidget',
+    'tools',
+    'dev',
+    'skills',
+    'cli',
+  ],
   known: [
-    // 本体がテーマと言語のアドオンの決まり（shared.ts）を読んでいる（上の core-addons と同じ所）
-    'client -> addons',
-    // バンドラーのプラグインの部品（pluginRoot・singleCopy）が frameworks/ にある
-    'plugins -> frameworks',
-    'styles -> frameworks',
-    // import のグラフ・git・MCP の部品が、AI 向けの道具（tools/）にある
-    'manifest -> tools',
+    // 本体がテーマ・言語・表示環境のアドオンの決まり（shared.ts）を読んでいる
+    'client/manager -> addons',
+    'client/preview -> addons',
+    // 試験の状態の形（testWidget/state.ts）を画面も使う
+    'client/manager -> testWidget',
+    // ドキュメントの部品が、MDX の側と preview の側で互いに読んでいる
+    'client/mdx -> client/preview',
+    // Controls の表を、ドキュメントのページがマネージャーから借りている
+    'client/preview -> client/manager',
+    // ストーリーを動かす仕組みが、preview の中の注釈の束ね方を読んでいる
+    'story -> client/preview',
+    // 生成するコードと画面で分け合う名前が、画面の側にある
+    'indexer -> client/preview',
+    // MDX の変換がアドオンの解決を読んでいる
+    'indexer -> config',
+    'config -> tools',
+    'vite -> config',
+    'build -> tools',
     'review -> tools',
-    'testWidget -> tools',
-    // マニフェストを配る所（manifest/serve.ts）が、検索の索引も配っている
-    'manifest -> search',
+    'testWidget -> dev',
+    'tools -> dev',
   ],
 };
 
@@ -138,7 +197,6 @@ export const BUDGETS = {
   base: ['src', 'src/**'],
   max: 40,
   over: {
-    src: 112,
     'src/client/manager': 155,
     'src/client/preview': 54,
   },

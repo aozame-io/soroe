@@ -12,9 +12,9 @@ import {
   pruneCompileCache,
   resetCompileCache,
   type Compiled,
-} from '../src/compileCache';
-import { loadConfig } from '../src/config';
-import { compileMdx } from '../src/mdx';
+} from '../src/bundler/compileCache';
+import { loadConfig } from '../src/config/config';
+import { compileMdx } from '../src/indexer/mdx';
 import sveltePlugin from '../src/plugins/svelte';
 import vuePlugin from '../src/plugins/vue';
 

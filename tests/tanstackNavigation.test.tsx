@@ -11,7 +11,7 @@ import {
   keepNavigationOnStoryRoute,
   onNavigate,
 } from '../src/frameworks/tanstack/routing/navigation';
-import { restoreAllMocks } from '../src/spy';
+import { restoreAllMocks } from '../src/testing/spy';
 import { flush } from './dom';
 import { appTree, setupBrowser, show } from './tanstack';
 

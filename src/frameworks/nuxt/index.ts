@@ -13,7 +13,7 @@
  */
 import { relative, sep } from 'node:path';
 
-import type { UserConfig } from '../../define';
+import type { UserConfig } from '../../options/define';
 import { ownPath } from '../../ownPaths';
 import { hasNuxt, nuxtProject } from './project';
 

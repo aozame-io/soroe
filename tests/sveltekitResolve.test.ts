@@ -2,11 +2,11 @@ import { afterEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
+import { buildStatic } from '../src/build/static';
+import { loadConfig } from '../src/config/config';
 import { kitConfig } from '../src/frameworks/sveltekit/kitConfig';
 import { explicitEnvModule } from '../src/frameworks/sveltekit/publicEnv';
 import { publicEnvModule } from '../src/frameworks/sveltekit/readEnv';
-import { buildStatic } from '../src/static';
 
 const examples = join(import.meta.dir, '../examples');
 

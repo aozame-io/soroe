@@ -11,7 +11,7 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/nextjs/plugin`).
  */
-import type { UserConfig } from '../../define';
+import type { UserConfig } from '../../options/define';
 import { ownPath } from '../../ownPaths';
 import { publicEnv } from '../env';
 import { configEnv, nextConfig, setNextSettings, type ImageFilter } from './nextConfig';

@@ -3,7 +3,7 @@
 /** What a comparison adds to the canvas: the bar above it, the other version, and the slider. */
 import { SegmentedControl, ToggleButton } from '#ui/jsx';
 
-import type { Ref } from '../../refs';
+import type { Ref } from '../../options/refs';
 import { t } from '../i18n';
 import type { SourceStatus } from './compareSource';
 import type { CompareView } from './state';

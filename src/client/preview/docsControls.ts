@@ -1,10 +1,10 @@
+import { isRecord } from '../../guards';
 /**
  * The args table with controls of a docs page, as Storybook's `<Controls>` block: an edit renders the
  * story again on the page. `parameters.docs.controls` (or the block's props) has `include`, `exclude`
  * and `sort`; subcomponents get a (read-only) tab each.
  */
-import type { PreparedStory } from '../../compose';
-import { isRecord } from '../../guards';
+import type { PreparedStory } from '../../story/compose';
 import type { ArgTypes } from '../../types';
 import { keepWhileTyping, renderControls, type ControlsProps } from '../manager/controls';
 import { serializeArgs, serializeArgTypes } from '../serialize';

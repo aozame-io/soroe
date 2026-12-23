@@ -4,11 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { changeBaseline } from '../src/changeBaseline';
-import { changeDetection, scanChanges, type ChangesMessage } from '../src/changeDetection';
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { startDevServer, type DevServer } from '../src/server';
+import { loadConfig } from '../src/config/config';
+import { changeBaseline } from '../src/dev/changeBaseline';
+import { changeDetection, scanChanges, type ChangesMessage } from '../src/dev/changeDetection';
+import { startDevServer, type DevServer } from '../src/dev/server';
+import { buildIndex } from '../src/indexer/indexer';
 import type { StoryIndex } from '../src/types';
 import { pick } from './helpers';
 

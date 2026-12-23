@@ -1,7 +1,7 @@
 /** The module of each renderer: a built-in one by name, or one of the project's. */
 import { isAbsolute } from 'node:path';
 
-import type { RendererName } from '../define';
+import type { RendererName } from '../options/define';
 import { ownPath } from '../ownPaths';
 
 const BUILTIN_RENDERERS: Record<RendererName, string> = {

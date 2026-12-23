@@ -7,8 +7,8 @@ import { dirname, join } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
+import { packageDir } from '../../bundler/singleCopy';
 import { isRecord } from '../../guards';
-import { packageDir } from '../singleCopy';
 
 const USES = /<style\b[^>]*\sjsx\b|\bstyled-jsx\/(?:css|macro)\b/u;
 

@@ -1,6 +1,6 @@
 /** A story's args and render function as written, read from the story file's text. */
-import { objectMembers, topLevelProps, type ObjectMember } from '../csfObject';
-import { extractMetaSource, extractStorySource, storyObject } from '../csfSource';
+import { objectMembers, topLevelProps, type ObjectMember } from '../csf/csfObject';
+import { extractMetaSource, extractStorySource, storyObject } from '../csf/csfSource';
 import { matching } from '../docgen/source';
 
 /** Prettier's default line width, which Storybook's snippets are formatted to. */

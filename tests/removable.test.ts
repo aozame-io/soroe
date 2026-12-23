@@ -3,8 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { assertRemovable } from '../src/removable';
-import { buildStatic } from '../src/static';
+import { assertRemovable } from '../src/build/removable';
+import { buildStatic } from '../src/build/static';
 
 test('a folder that holds the project is never emptied', () => {
   const keep = ['/work/app/catalog'];

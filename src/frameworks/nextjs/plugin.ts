@@ -16,12 +16,12 @@ import { dirname, join, resolve, sep } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { pluginRoot } from '../../bundler/pluginRoot';
+import { setupSingleCopy } from '../../bundler/singleCopy';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath, PACKAGE_ROOT } from '../../ownPaths';
 import { setSassOptions } from '../../styles/sass';
-import { pluginRoot } from '../pluginRoot';
-import { setupSingleCopy } from '../singleCopy';
 import {
   familyOf,
   googleFontCalls,

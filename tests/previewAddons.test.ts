@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { ToManager } from '../src/client/channel';
-import type { CsfModule } from '../src/compose';
+import type { CsfModule } from '../src/story/compose';
 import type { IndexEntry } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 

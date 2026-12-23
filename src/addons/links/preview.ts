@@ -1,6 +1,6 @@
-/** Links addon (preview): clicks on elements with link attributes open the target story. */
-import { definePreviewAddon } from '../../addon';
 import type { PreviewApi } from '../../previewApi';
+/** Links addon (preview): clicks on elements with link attributes open the target story. */
+import { definePreviewAddon } from '../../story/addon';
 
 const SELECTOR = '[data-soroe-title], [data-soroe-story], [data-sb-kind], [data-sb-story]';
 

@@ -2,8 +2,8 @@
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
+import { buildStatic } from '../src/build/static';
 import { isRecord } from '../src/guards';
-import { buildStatic } from '../src/static';
 import stylesPlugin from '../src/styles/plugin';
 import { vitePlugin } from '../src/vite/plugin';
 import { answer, buildWorker } from '../src/vite/workerBuild';

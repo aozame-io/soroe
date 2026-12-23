@@ -7,7 +7,7 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, extname, join, relative } from 'node:path';
 
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import { ownPath } from '../ownPaths';
 import type { ElementFinder } from './elements';
 import { openPackageDocs, type PackageDocs } from './packageCache';

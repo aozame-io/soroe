@@ -8,7 +8,7 @@
  *
  * DOM-free except `applyLocale`, which only touches `document.documentElement`.
  */
-import { unwrapFactory } from '../../factoryTags';
+import { unwrapFactory } from '../../csf/factoryTags';
 import { isRecord, stringOr } from '../../guards';
 
 /** The global the toolbar menu sets and stories read. */

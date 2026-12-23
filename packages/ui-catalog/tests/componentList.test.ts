@@ -2,8 +2,8 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../../src/config';
-import { buildIndex } from '../../../src/indexer';
+import { loadConfig } from '../../../src/config/config';
+import { buildIndex } from '../../../src/indexer/indexer';
 import { collectManifest } from '../../../src/manifest/build';
 import { GROUPS } from '../docs/componentList';
 

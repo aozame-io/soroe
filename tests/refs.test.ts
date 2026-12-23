@@ -3,10 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { autoRefs } from '../src/autoRefs';
-import { buildManager } from '../src/builder';
-import { loadConfig } from '../src/config';
-import { managerHtml } from '../src/managerHtml';
+import { buildManager } from '../src/build/builder';
+import { managerHtml } from '../src/build/managerHtml';
+import { serveDir, serverUrl } from '../src/build/serveStatic';
+import { autoRefs } from '../src/config/autoRefs';
+import { loadConfig } from '../src/config/config';
 import {
   composeRefIndex,
   indexUrls,
@@ -16,8 +17,7 @@ import {
   refIframeUrl,
   toRefs,
   type Ref,
-} from '../src/refs';
-import { serveDir, serverUrl } from '../src/serveStatic';
+} from '../src/options/refs';
 import type { StoryIndex } from '../src/types';
 
 const design: Ref = {

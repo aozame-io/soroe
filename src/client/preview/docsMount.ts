@@ -1,7 +1,7 @@
-/** Renders the stories of a docs page into their places, and again when their args change. */
-import { createContext, runBeforeEach, withLoaders } from '../../compose';
 import { resetModuleMocks } from '../../mocking/runtime';
-import { cleanupHooks, redrawWith, runEffects } from '../../previewHooks';
+/** Renders the stories of a docs page into their places, and again when their args change. */
+import { createContext, runBeforeEach, withLoaders } from '../../story/compose';
+import { cleanupHooks, redrawWith, runEffects } from '../../story/previewHooks';
 import { cleanupSlot } from './controllerParts';
 import type { DocsPage, Section } from './docs';
 import { h } from './docsParts';

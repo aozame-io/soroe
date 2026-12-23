@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import type { flowPage as FlowPage } from '../packages/addon-flow/src/page';
-import { hub } from '../src/client/preview/hub';
+import { hub } from '../src/story/hub';
 import type { IndexEntry } from '../src/types';
 import { setupDom } from './dom';
 

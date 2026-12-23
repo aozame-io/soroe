@@ -3,7 +3,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as StateModule from '../src/client/manager/state';
-import { mergeArgs } from '../src/urlArgs';
+import { mergeArgs } from '../src/csf/urlArgs';
 import { setupDom } from './dom';
 
 // A broken config script: the manager falls back to its defaults.

@@ -7,9 +7,9 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { buildStatic } from '../src/static';
+import { buildStatic } from '../src/build/static';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
 import { cloudflareWorker } from '../src/tools/edge/cloudflare';
 import { mcpResponse } from '../src/tools/mcp';
 import { toolSources } from '../src/tools/sources';

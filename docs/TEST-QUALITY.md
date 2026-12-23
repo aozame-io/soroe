@@ -171,19 +171,19 @@
 | `src/styles/postcssConfig.ts`       | 17/25 | 23/25 | ワークスペースの根で探すのを止めること、`true` / `false` / 名前付き export の設定、プラグインが持つ PostCSS |
 | `src/styles/resolve.ts`             | 14/25 | 20/25 | フレームワークと tsconfig の別名、`.import.sass` / `.css` の順                                              |
 | `src/styles/sass.ts`                | 14/25 | 18/25 | `.css` は CSS として読むこと、`sass-embedded` を先に使うこと                                                |
-| `src/portable.ts`                   | 20/25 | 23/25 | 前の `run()` の呼び出しの記録を忘れること、要素を渡さない描画                                               |
+| `src/story/portable.ts`             | 20/25 | 23/25 | 前の `run()` の呼び出しの記録を忘れること、要素を渡さない描画                                               |
 | `src/manifest/documented.ts`        | 13/25 | 19/25 | Vue の `<script setup>` の説明とスニペット                                                                  |
 | `src/client/manager/testResults.ts` | 13/25 | 25/25 | 結果ごとの印・件数・言葉、押したときに開くストーリーとパネル、カバレッジの円                                |
 | `src/client/manager/testWidget.ts`  | 18/25 | 22/25 | 実行中の印、絞り込みが終わる条件、a11y のエラーの読み上げ                                                   |
 | `src/client/manager/saveStory.ts`   | 16/25 | 21/25 | 入れ子・壊れた日付、データでない値を断ること                                                                |
 | `src/client/manager/rowMenu.ts`     | 14/25 | 16/25 | 矢印キーを取るのは開いている間だけ。残りはキー操作の細部                                                    |
 | `src/addons/tagBadges/badge.ts`     | 13/25 | 19/25 | 吹き出しの位置、ボタンになる条件、短い表示。残りは見た目の値                                                |
-| `src/changeDetection.ts`            | 18/25 | 20/25 | 走査中に来た変更はもう 1 回だけ走査すること、閉じた後は送らないこと                                         |
+| `src/dev/changeDetection.ts`        | 18/25 | 20/25 | 走査中に来た変更はもう 1 回だけ走査すること、閉じた後は送らないこと                                         |
 | `src/testWidget/controller.ts`      | 16/25 | 22/25 | 見張り中・一部だけの実行・取り消しでのカバレッジの扱い                                                      |
 | `src/docgen/svelteSource.ts`        | 16/25 | 22/25 | 既定値、推論した型、`@typedef`                                                                              |
 | `src/svelteCsf/runtime.ts`          | 16/25 | 20/25 | 前の値に戻った状態も送ること、説明と parameters の合成                                                      |
-| `src/serverChannel.ts`              | 19/25 | 21/25 | テスト画面のメッセージがサーバーに届くこと                                                                  |
-| `src/csfIndexer.ts`                 | 20/25 | 22/25 | `.test()` の項目のタグと親                                                                                  |
+| `src/dev/serverChannel.ts`          | 19/25 | 21/25 | テスト画面のメッセージがサーバーに届くこと                                                                  |
+| `src/indexer/csfIndexer.ts`         | 20/25 | 22/25 | `.test()` の項目のタグと親                                                                                  |
 | `src/coverage/html.ts`              | 8/18  | 17/18 | 行ごとの番号・回数・色、古いページを消すこと                                                                |
 | `src/tools/inspect.ts`              | 17/25 | 18/25 | globals を渡すこと。残りは文言と後片付け                                                                    |
 
@@ -194,9 +194,9 @@
 | `src/frameworks/nuxt/projectPlugin.ts`                               | 12/25     | 本物の Nuxt で回す `mise run test:nuxt`（CI）が通る道で、ユニットの点数には出ない |
 | `src/frameworks/nuxt/project.ts`                                     | 16/25     | 同上。残りは読み直しの間隔（20 ms）など                                           |
 | `src/docgen/classMembers.ts` / `customElement.ts` / `cemArgTypes.ts` | 17〜18/25 | 省けるはずの早い return と、書き方の違いの細部                                    |
-| `src/tools/graph.ts`                                                 | 18/25     | 拡張子の一覧とキャッシュ                                                          |
+| `src/project/graph.ts`                                               | 18/25     | 拡張子の一覧とキャッシュ                                                          |
 | `src/styles/compile.ts`                                              | 18/25     | キャッシュと警告のログ                                                            |
-| `src/frameworks/nextjs/nextConfig.ts` / `src/devPages.ts`            | 19/25     | 失敗したときの伝え方、HTTPS の中継                                                |
+| `src/frameworks/nextjs/nextConfig.ts` / `src/dev/devPages.ts`        | 19/25     | 失敗したときの伝え方、HTTPS の中継                                                |
 
 そのほかのファイルは 72〜96%（18〜24/25）だった。
 
@@ -230,7 +230,7 @@
   `tests/runner.test.ts`（約 1 分）は runner 以外では外した。
 
 ```sh
-bun bench/mutation/mutate.ts src/storySort.ts src/png.ts   # 結果は bench/mutation/results/
+bun bench/mutation/mutate.ts src/csf/storySort.ts src/visual/png.ts   # 結果は bench/mutation/results/
 ```
 
 「生き残った」変異は、試験の穴か、結果が変わらない変更（キャッシュの上限、速い道と遅い道が同じ答えになるなど）のどちらか。
@@ -246,20 +246,20 @@ bun bench/mutation/mutate.ts src/storySort.ts src/png.ts   # 結果は bench/mut
 
 | ファイル                           | 検出     | 生き残りの主な中身                                                                                                        |
 | ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `src/tagsOptions.ts`               | 10/20    | 型の違う値を捨てる処理がまったく試されていなかった → **直した**                                                           |
-| `src/imageDiff.ts`                 | 13/25    | 片方にしか無い領域（色が一致すると見逃す）→ **直した**。アンチエイリアス判定の細部、速い道                                |
-| `src/builder.ts`                   | 16/25    | `managerMode: 'react'` でのプラグインの選び分け、出力が無いときのエラー                                                   |
+| `src/options/tagsOptions.ts`       | 10/20    | 型の違う値を捨てる処理がまったく試されていなかった → **直した**                                                           |
+| `src/visual/imageDiff.ts`          | 13/25    | 片方にしか無い領域（色が一致すると見逃す）→ **直した**。アンチエイリアス判定の細部、速い道                                |
+| `src/build/builder.ts`             | 16/25    | `managerMode: 'react'` でのプラグインの選び分け、出力が無いときのエラー                                                   |
 | `src/client/preview/controller.ts` | 16/25    | `runEffects`・beforeEach の片付けの保存（E2E では通る。ユニットでは見ていない）                                           |
-| `src/storySort.ts`                 | 13/20    | `*` の無い order、短いタイトルが先、親のストーリーと子コンポーネントの並び → **直した**                                   |
+| `src/csf/storySort.ts`             | 13/20    | `*` の無い order、短いタイトルが先、親のストーリーと子コンポーネントの並び → **直した**                                   |
 | `src/client/manager/api.ts`        | 17/25    | `togglePanel` などの切り替え、`resetArgs` の引数、`once`                                                                  |
-| `src/spy.ts`                       | 14/20    | 配列の引数への追加を見張る処理                                                                                            |
-| `src/server.ts`                    | 18/25    | 空いているポートを「次の番号」から探すこと（試験は「大きい」しか見ていない）、監視から外すフォルダ                        |
-| `src/csfFactories.ts`              | 19/25    | `.extend()` で args / globals がレコードでないとき                                                                        |
-| `src/config.ts`                    | 20/25    | `managerMode` の既定値、renderer の自動判別（vue など）、manager ファイルの候補 → **直した**                              |
-| `src/indexer.ts`                   | 20/25    | ストーリーのソースの取り出し（`sources`）、`docs.defaultName` の細部                                                      |
-| `src/compose.ts`                   | 16/20    | `Untitled` の既定タイトル、`parameters.actions` がレコードでないとき                                                      |
-| `src/argTypes.ts`                  | 22/25    | `if: { eq }` が一致しない場合 → **直した**                                                                                |
-| `src/png.ts`                       | 23/25    | Paeth フィルタの左上の画素（試験の画像が一次関数で、どの予測でも同じ値になっていた）→ **直した**                          |
+| `src/testing/spy.ts`               | 14/20    | 配列の引数への追加を見張る処理                                                                                            |
+| `src/dev/server.ts`                | 18/25    | 空いているポートを「次の番号」から探すこと（試験は「大きい」しか見ていない）、監視から外すフォルダ                        |
+| `src/story/csfFactories.ts`        | 19/25    | `.extend()` で args / globals がレコードでないとき                                                                        |
+| `src/config/config.ts`             | 20/25    | `managerMode` の既定値、renderer の自動判別（vue など）、manager ファイルの候補 → **直した**                              |
+| `src/indexer/indexer.ts`           | 20/25    | ストーリーのソースの取り出し（`sources`）、`docs.defaultName` の細部                                                      |
+| `src/story/compose.ts`             | 16/20    | `Untitled` の既定タイトル、`parameters.actions` がレコードでないとき                                                      |
+| `src/csf/argTypes.ts`              | 22/25    | `if: { eq }` が一致しない場合 → **直した**                                                                                |
+| `src/visual/png.ts`                | 23/25    | Paeth フィルタの左上の画素（試験の画像が一次関数で、どの予測でも同じ値になっていた）→ **直した**                          |
 | そのほか 10 ファイル               | 84〜100% | `csf`・`csfSource`・`mdx`・`storiesSpec`・`serialize`・`annotations`・`statusStore`・`refs`・`staticDirs`・`storyContext` |
 
 直した後に同じ変異を当て直し、上で「直した」としたものはすべて落ちることを確かめた（`tagsOptions` は 6/6 など）。

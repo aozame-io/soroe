@@ -12,7 +12,7 @@
  *
  * `set` / `delete` calls also show in the Actions panel. Both start empty again before every story (./preview.ts calls `resetHeaders`).
  */
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import { reported } from '../../shared';
 
 const spied = <T extends (...args: never[]) => unknown>(method: string, impl: T) =>

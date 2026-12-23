@@ -8,7 +8,7 @@
  */
 import { onMount } from 'svelte';
 
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import { action } from '../../shared';
 import { noteConfiguration, noteMockSet } from './docsIsolation';
 

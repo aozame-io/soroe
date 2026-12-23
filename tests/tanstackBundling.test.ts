@@ -9,13 +9,13 @@ import { join } from 'node:path';
 // oxlint-disable-next-line import/no-namespace -- プロジェクトの Vite を、モジュールの形のまま渡す
 import * as realVite from 'vite';
 
-import { loadConfig } from '../src/config';
-import { isTanstack, namedFramework } from '../src/frameworkOptions';
+import { loadConfig } from '../src/config/config';
 import { TANSTACK_PRESET, tanstackReact } from '../src/frameworks/tanstack';
 import { previewAnnotations } from '../src/frameworks/tanstack/preset';
 import { MAY_HAVE_SERVER_CODE, withoutServerCode } from '../src/frameworks/tanstack/serverCode';
 import { mockOf, tanstackPlugins } from '../src/frameworks/tanstack/vitePlugins';
 import { isRecord } from '../src/guards';
+import { isTanstack, namedFramework } from '../src/options/frameworkOptions';
 import { parseModule } from '../src/plugins/ast';
 import { vitePlugin } from '../src/vite/plugin';
 import { project, removeProjects } from './styleProject';

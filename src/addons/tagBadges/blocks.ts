@@ -5,8 +5,8 @@
  */
 import { block } from '../../client/mdx/jsx-runtime';
 import { activeScope } from '../../client/mdx/scope';
-import { emit, on } from '../../client/preview/hub';
 import { isRecord, stringArray } from '../../guards';
+import { emit, on } from '../../story/hub';
 import { renderBadge } from './badge';
 import { BADGES_REQUEST, BADGES_RESPONSE, type Badge } from './shared';
 

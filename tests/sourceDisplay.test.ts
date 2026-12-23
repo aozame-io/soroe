@@ -2,7 +2,7 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 
 import { sourceFor } from '../src/client/preview/source';
-import { prepareStory } from '../src/compose';
+import { prepareStory } from '../src/story/compose';
 import type { IndexEntry, RendererModule } from '../src/types';
 
 const renderer = { sourceSnippet: () => '<Button label="Hi" />' } as unknown as RendererModule;

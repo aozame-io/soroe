@@ -6,11 +6,9 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 // oxlint-disable-next-line import/no-namespace -- testStories はストーリーファイルの export をまとめて受け取る
 import * as AlertStories from '../examples/vanilla/src/Alert.stories';
 import { testAllStories, testStories } from '../src/bunTest';
-import { prepareStory } from '../src/compose';
-import { fn, isMock } from '../src/fn';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
 import * as vanilla from '../src/renderers/vanilla';
-import { spyOn } from '../src/spy';
+import { prepareStory } from '../src/story/compose';
 import {
   prepareStories,
   projectPreview,
@@ -20,8 +18,10 @@ import {
   toPreview,
   toRenderer,
   type TestApi,
-} from '../src/storyTest';
-import { assert } from '../src/testing';
+} from '../src/story/storyTest';
+import { fn, isMock } from '../src/testing/fn';
+import { spyOn } from '../src/testing/spy';
+import { assert } from '../src/testing/testing';
 import type { PlayFunction } from '../src/types';
 
 // Rendering stories needs a DOM. happy-dom replaces globals such as fetch and Response,

@@ -5,9 +5,9 @@
  */
 import { resolve, sep } from 'node:path';
 
-import type { ResolvedConfig } from '../config';
-import { changedFiles, git } from '../tools/git';
-import { importGraph } from '../tools/graph';
+import type { ResolvedConfig } from '../config/config';
+import { changedFiles, git } from '../project/git';
+import { importGraph } from '../project/graph';
 import { listChanged } from '../tools/stories';
 import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';

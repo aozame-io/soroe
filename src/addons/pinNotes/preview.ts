@@ -1,6 +1,6 @@
-/** Pin notes addon (preview): picks the element for a note, and shows the pins of the story. */
-import { definePreviewAddon } from '../../addon';
 import type { PreviewApi } from '../../previewApi';
+/** Pin notes addon (preview): picks the element for a note, and shows the pins of the story. */
+import { definePreviewAddon } from '../../story/addon';
 import { PICK, PICKED, type Pin, READY, SHOW } from './shared';
 
 export default definePreviewAddon({

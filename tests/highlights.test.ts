@@ -9,7 +9,6 @@ import {
   normalizeOptions,
 } from '../src/client/preview/highlightBoxes';
 import { installHighlights } from '../src/client/preview/highlights';
-import { cleanupRendered, connectBridge, dispatch, storyRendered } from '../src/client/preview/hub';
 import { applyVision } from '../src/client/preview/vision';
 import {
   HIGHLIGHT,
@@ -18,6 +17,7 @@ import {
   RESET_HIGHLIGHT,
   SCROLL_INTO_VIEW,
 } from '../src/highlightApi';
+import { cleanupRendered, connectBridge, dispatch, storyRendered } from '../src/story/hub';
 import type { StoryContext } from '../src/types';
 import { setupDom } from './dom';
 

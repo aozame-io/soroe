@@ -5,7 +5,7 @@ import { forwardShortcuts } from '../src/client/preview/dom';
 import { playRunning } from '../src/client/preview/play/going';
 import { runPlay } from '../src/client/preview/play/run';
 import { createPlaySession } from '../src/client/preview/play/session';
-import { interaction } from '../src/instrument';
+import { interaction } from '../src/testing/instrument';
 import type { PlayFunction, StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 

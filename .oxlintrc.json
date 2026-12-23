@@ -1057,9 +1057,9 @@
       "files": [
         "src/cli.ts",
         "src/log.ts",
-        "src/runner.ts",
-        "src/runnerReport.ts",
-        "src/visualRunner.ts"
+        "src/runner/runner.ts",
+        "src/runner/runnerReport.ts",
+        "src/runner/visualRunner.ts"
       ],
       "rules": {
         "no-console": "off",

@@ -7,8 +7,8 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { errorSource } from '../src/errorSource';
-import { runTests, type TestSummary } from '../src/runner';
+import { errorSource } from '../src/runner/errorSource';
+import { runTests, type TestSummary } from '../src/runner/runner';
 import { runTools } from '../src/tools/cli';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-error-source-'));

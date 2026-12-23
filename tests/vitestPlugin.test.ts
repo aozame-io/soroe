@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { soroeTest } from '../bin/vitest';
 import { askBun } from '../bin/vitestSettings';
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
 import { storyTestFooter, vitestSettings } from '../src/vitest';
 import { project, removeProjects } from './styleProject';
 

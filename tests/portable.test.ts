@@ -5,9 +5,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 // oxlint-disable-next-line import/no-namespace -- composeStories はストーリーファイルの export をまとめて受け取る API
 import * as ButtonStories from '../examples/react/src/components/Button.stories';
-import { isMock } from '../src/fn';
-import { composeStories, composeStory } from '../src/portable';
 import { defaultRender } from '../src/renderers/react';
+import { composeStories, composeStory } from '../src/story/portable';
+import { isMock } from '../src/testing/fn';
 
 const { Primary, Danger, AllVariants } = composeStories(ButtonStories, { defaultRender });
 

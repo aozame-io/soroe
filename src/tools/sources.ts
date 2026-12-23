@@ -2,10 +2,10 @@
  * What the tools read, made once and only when a tool asks for it: the catalog (from the
  * manifests) and the project (story index and import graph).
  */
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import { buildManifests, type ManifestFiles } from '../manifest/files';
+import { storyGraph } from '../project/graph';
 import type { StoryIndex } from '../types';
-import { storyGraph } from './graph';
 import { loadCatalog } from './load';
 import type { Project, ToolContext } from './toolset';
 

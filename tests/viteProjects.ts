@@ -1,5 +1,5 @@
 /** Projects with a Vite config, for the tests of src/vite. They use the repository's Vite. */
-import { loadConfig, type ResolvedConfig } from '../src/config';
+import { loadConfig, type ResolvedConfig } from '../src/config/config';
 import { withVite, type Mode, type ViteProject } from '../src/vite';
 import { type Container, containerOf } from '../src/vite/container';
 import { project } from './styleProject';

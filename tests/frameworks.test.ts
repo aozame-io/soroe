@@ -3,11 +3,12 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { writePreviewEntry } from '../src/builder';
-import { bunfigPlugins, loadConfig } from '../src/config';
+import { writePreviewEntry } from '../src/build/builder';
+import { buildStatic } from '../src/build/static';
+import { bunfigPlugins } from '../src/config/bunfigPlugins';
+import { loadConfig } from '../src/config/config';
 import { sourceSnippet as preactSnippet } from '../src/renderers/preact';
 import { sourceSnippet as vueSnippet } from '../src/renderers/vue';
-import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
 const examples = join(import.meta.dir, '../examples');

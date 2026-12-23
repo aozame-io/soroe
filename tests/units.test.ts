@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
-import { createContext, prepareStory, withLoaders } from '../src/compose';
-import { fn, isMock } from '../src/fn';
 import { isPlainObject, stringArray, stringOr, stringRecord } from '../src/guards';
-import { composeStory, setProjectAnnotations } from '../src/portable';
 import {
   defaultRender as reactRender,
   sourceSnippet as reactSnippet,
 } from '../src/renderers/react';
 import { sourceSnippet as vanillaSnippet } from '../src/renderers/vanilla';
-import { assert, sleep, waitFor } from '../src/testing';
+import { createContext, prepareStory, withLoaders } from '../src/story/compose';
+import { composeStory, setProjectAnnotations } from '../src/story/portable';
+import { fn, isMock } from '../src/testing/fn';
+import { assert, sleep, waitFor } from '../src/testing/testing';
 import { pick } from './helpers';
 
 const placeholder = {} as HTMLElement;

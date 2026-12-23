@@ -4,13 +4,13 @@ import { describe, expect, test } from 'bun:test';
 import { Fragment, append, block, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
 import { activeScope, showScope, withScope, type MdxScope } from '../src/client/mdx/scope';
 import { renderMdxDocs } from '../src/client/preview/mdxDocs';
-import type { CsfModule } from '../src/compose';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
 } from '../src/renderers/vanilla';
+import type { CsfModule } from '../src/story/compose';
 import type { IndexEntry, RendererModule } from '../src/types';
 import { setupDom } from './dom';
 

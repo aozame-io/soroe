@@ -1,6 +1,6 @@
+import { csfMeta } from '../../csf/factoryTags';
 /** Draws a docs page: an MDX file, a Markdown file, or the page generated from a component's stories. */
-import type { CsfModule, PreparedStory } from '../../compose';
-import { csfMeta } from '../../factoryTags';
+import type { CsfModule, PreparedStory } from '../../story/compose';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { ToManager } from '../channel';
 import { localeReady } from '../i18n';

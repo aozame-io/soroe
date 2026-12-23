@@ -1,9 +1,9 @@
+import type { PreviewAddon } from '../../previewApi';
 /**
  * `@soroe/soroe/addons/msw`: Mock Service Worker in stories, the same API as `msw-storybook-addon`
  * (ported from it) without installing Storybook, which that package requires. Needs `msw` 2.8 or later, or 3.
  */
-import { definePreviewAddon } from '../../addon';
-import type { PreviewAddon } from '../../previewApi';
+import { definePreviewAddon } from '../../story/addon';
 import { createPreviewAnnotations } from './annotations';
 import type { SetupFunction } from './types';
 

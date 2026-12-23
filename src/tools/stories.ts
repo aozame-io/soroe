@@ -5,8 +5,8 @@
  */
 import { basename, normalize, resolve, sep } from 'node:path';
 
-import { changedFiles, type ChangedFiles } from './git';
-import { storiesFor, withBarrel } from './graph';
+import { changedFiles, type ChangedFiles } from '../project/git';
+import { storiesFor, withBarrel } from '../project/graph';
 import { previewTool } from './preview';
 import type { Project, Toolset } from './toolset';
 

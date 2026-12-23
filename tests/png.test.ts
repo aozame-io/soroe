@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 
-import { colourDelta, compareImages, isAntiAliased } from '../src/imageDiff';
-import { decodePng, encodePng } from '../src/png';
+import { colourDelta, compareImages, isAntiAliased } from '../src/visual/imageDiff';
+import { decodePng, encodePng } from '../src/visual/png';
 import { solid } from './helpers';
 
 /** Hand-made PNG: one filter type per row, so every unfilter path is exercised. */

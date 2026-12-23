@@ -24,11 +24,11 @@ import { basename, dirname, join } from 'node:path';
 import type { BindingMetadata, registerTS } from '@vue/compiler-sfc';
 import type { BunPlugin, PluginBuilder } from 'bun';
 
-import { cached } from '../compileCache';
+import { cached } from '../bundler/compileCache';
+import { pluginRoot } from '../bundler/pluginRoot';
+import { packageDir } from '../bundler/singleCopy';
 import { recordingReads } from '../docgen/declarations';
 import { vueDocgen } from '../docgen/vue';
-import { pluginRoot } from '../frameworks/pluginRoot';
-import { packageDir } from '../frameworks/singleCopy';
 import { componentSteps } from './componentSteps';
 import { scopeId, setupVueStyles, styleImports } from './vueStyles';
 

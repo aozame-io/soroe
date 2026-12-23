@@ -10,12 +10,12 @@ import { isAbsolute, join, sep } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
+import { isOwnFile, packageEntry, setupSingleCopy } from '../../bundler/singleCopy';
 import { isRecord } from '../../guards';
+import { hotStory } from '../../indexer/storyHot';
 import { ownPath } from '../../ownPaths';
 import { fullBuild, setupVue } from '../../plugins/vue';
-import { hotStory } from '../../storyHot';
 import { setSassOptions } from '../../styles/sass';
-import { isOwnFile, packageEntry, setupSingleCopy } from '../singleCopy';
 import { currentProject, nuxtProject, type NuxtManifest } from './project';
 import { componentImport, transformOf } from './transform';
 import { NITRO_ALIASES } from './viteParts';

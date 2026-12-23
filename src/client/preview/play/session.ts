@@ -1,5 +1,5 @@
 /** The Interactions debugger's session: the current run plus what earlier runs left. */
-import { ensureTestApi, loadedTestApi } from '../../../instrument';
+import { ensureTestApi, loadedTestApi } from '../../../testing/instrument';
 import type { Args, Parameters, PlayFunction } from '../../../types';
 import type { PlayStep, ToManager, ToPreview } from '../../channel';
 import { interactionsSettled } from './going';

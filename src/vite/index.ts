@@ -6,8 +6,8 @@ import { join, resolve } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import type { ResolvedConfig } from '../config';
-import type { ViteServe } from '../devBunfig';
+import type { ViteServe } from '../bundler/devBunfig';
+import type { ResolvedConfig } from '../config/config';
 import { log } from '../log';
 import { isFile } from '../styles/resolve';
 import type { Plugin } from './filter';
@@ -108,7 +108,7 @@ export async function viteBundling(
   };
 }
 
-/** What the dev server's bunfig takes from the Vite config (src/devBunfig.ts). */
+/** What the dev server's bunfig takes from the Vite config (src/bundler/devBunfig.ts). */
 export const viteServe = (vite: ViteProject | undefined): ViteServe | undefined =>
   vite === undefined
     ? undefined

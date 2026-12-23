@@ -1,8 +1,8 @@
 const WC = process.argv[2];
 const out = process.argv[3];
 const dirs = process.argv.slice(4);
-const { loadConfig } = await import(`${WC}/src/config.ts`);
-const { buildIndex } = await import(`${WC}/src/indexer.ts`);
+const { loadConfig } = await import(`${WC}/src/config/config.ts`);
+const { buildIndex } = await import(`${WC}/src/indexer/indexer.ts`);
 const res: Record<string, unknown> = {};
 for (const d of dirs) {
   try {

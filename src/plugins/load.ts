@@ -1,7 +1,7 @@
 /** The bundler plugins a project names in its bunfig.toml (`[serve.static] plugins`). */
 import type { BunPlugin } from 'bun';
 
-import { BuildError } from '../buildError';
+import { BuildError } from '../bundler/buildError';
 import { isRecord } from '../guards';
 
 const isPlugin = (v: unknown): v is BunPlugin =>

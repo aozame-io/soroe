@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 
 import type { Server, ServerWebSocket } from 'bun';
 
-import type { SocketData } from '../serverParts';
+import type { SocketData } from '../dev/serverParts';
 
 export type ProxyRule = {
   /** True for a path (with its query) that this rule takes. */

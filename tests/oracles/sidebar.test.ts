@@ -13,8 +13,8 @@ import {
 } from 'fast-check';
 
 import { filterEntries, leafOrder } from '../../src/client/manager/sidebarTree';
-import { analyzeCsf } from '../../src/csfIndexer';
-import { sortEntries, type StorySortOrder } from '../../src/storySort';
+import { sortEntries, type StorySortOrder } from '../../src/csf/storySort';
+import { analyzeCsf } from '../../src/indexer/csfIndexer';
 import type { IndexEntry, StoryIndex } from '../../src/types';
 import { oracle } from './oracle';
 

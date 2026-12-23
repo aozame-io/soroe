@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 import { Empty, Link } from '#ui/jsx';
 
-import type { RefEntry } from '../../refs';
+import type { RefEntry } from '../../options/refs';
 import { t } from '../i18n';
 
 /** The addon panel for an entry of a composed catalog: controls etc. live in that catalog. */

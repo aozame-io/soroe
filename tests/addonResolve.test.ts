@@ -3,8 +3,8 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BUILTIN_ADDONS, type ResolvedAddon, resolveAddons } from '../src/addonResolve';
-import { loadConfig } from '../src/config';
+import { BUILTIN_ADDONS, type ResolvedAddon, resolveAddons } from '../src/config/addonResolve';
+import { loadConfig } from '../src/config/config';
 
 const tmp = join(tmpdir(), `soroe-addon-resolve-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));

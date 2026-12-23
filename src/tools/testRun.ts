@@ -5,7 +5,7 @@
  */
 import { resolve, sep } from 'node:path';
 
-import { runTests, type TestOptions, type TestSummary } from '../runner';
+import { runTests, type TestOptions, type TestSummary } from '../runner/runner';
 import { a11yOutcome, testFailed } from '../testWidget/state';
 import type { IndexEntry } from '../types';
 import { listChanged } from './stories';

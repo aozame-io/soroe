@@ -1,7 +1,7 @@
 /** The sidebar's entries as the items of a `Tree`, and which of them are open. */
 import type { TreeItem } from '#ui/jsx';
 
-import { sanitize } from '../../csf';
+import { sanitize } from '../../csf/csf';
 import type { SidebarOptions } from './sidebarOptions';
 import { isRoot, type RootRules, type TreeNode } from './sidebarTree';
 

@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cli } from '../src/cli';
-import { parseShard, parseWorkers } from '../src/cliOptions';
-import { defaultWorkers, runTests } from '../src/runner';
+import { parseShard, parseWorkers } from '../src/cli/cliOptions';
+import { defaultWorkers, runTests } from '../src/runner/runner';
 import { warmChrome } from './chrome';
 
 warmChrome();

@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { designsOf, figmaImagesRequest, figmaTarget } from '../src/addons/design/spec';
 import { rewriteSelector, splitSelectors, statesIn } from '../src/addons/pseudoStates/rewrite';
 import { pickTheme, withTheme } from '../src/addons/themes/index';
-import { createContext, prepareStory } from '../src/compose';
-import { composeStory, setProjectAnnotations } from '../src/portable';
-import { composeProjectAnnotations } from '../src/projectAnnotations';
-import { resolveStoryId } from '../src/storyLinks';
+import { resolveStoryId } from '../src/csf/storyLinks';
+import { createContext, prepareStory } from '../src/story/compose';
+import { composeStory, setProjectAnnotations } from '../src/story/portable';
+import { composeProjectAnnotations } from '../src/story/projectAnnotations';
 import type { Decorator, IndexEntry, StoryContext } from '../src/types';
 
 const tmp = join(tmpdir(), `soroe-addons-${process.pid}`);

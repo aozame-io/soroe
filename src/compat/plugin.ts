@@ -33,7 +33,7 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/addon-actions': '#internal/actions',
   'storybook/test': '#internal/test',
   '@storybook/test': '#internal/test',
-  // Doc blocks in the project's own React components (MDX files get the DOM blocks from src/mdx.ts)
+  // Doc blocks in the project's own React components (MDX files get the DOM blocks from src/indexer/mdx.ts)
   '@storybook/addon-docs/blocks': '#internal/client/mdx/reactBlocks',
   '@storybook/blocks': '#internal/client/mdx/reactBlocks',
   'storybook/preview-api': '#internal/previewApi',

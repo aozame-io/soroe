@@ -4,7 +4,7 @@
  */
 import { resolve } from 'node:path';
 
-import { sanitize, storyNameFromExport } from '../csf';
+import { sanitize, storyNameFromExport } from '../csf/csf';
 import { isRecord } from '../guards';
 import type { IndexEntry } from '../types';
 

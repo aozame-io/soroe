@@ -1,7 +1,7 @@
 /** @soroe/addon-a11y: soroe checks nothing without it; with its preview loaded, axe runs with Storybook's a11y parameters. */
 import { describe, expect, test } from 'bun:test';
 
-import { a11yMode, checkA11y } from '../src/client/preview/a11y';
+import { a11yMode, checkA11y } from '../src/story/a11y';
 import { setupDom } from './dom';
 
 setupDom();

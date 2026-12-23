@@ -1,5 +1,5 @@
 /** Wraps function args (and `action` arg types) so every call is reported to the Actions panel. */
-import type { PreparedStory } from '../../compose';
+import type { PreparedStory } from '../../story/compose';
 import type { Args } from '../../types';
 import { actionLog } from '../serialize';
 

@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
 import { buildManifests } from '../src/manifest/files';
 import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../src/manifest/paths';
 import { runTools } from '../src/tools/cli';

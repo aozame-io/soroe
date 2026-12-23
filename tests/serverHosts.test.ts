@@ -8,7 +8,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startDevServer, type DevServer } from '../src/server';
+import { startDevServer, type DevServer } from '../src/dev/server';
 
 let dir: string;
 let srv: DevServer;

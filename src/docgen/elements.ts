@@ -7,8 +7,8 @@
  */
 import { join, resolve } from 'node:path';
 
-import { objectMembers, topLevelProps } from '../csfObject';
-import { extractMetaSource } from '../csfSource';
+import { objectMembers, topLevelProps } from '../csf/csfObject';
+import { extractMetaSource } from '../csf/csfSource';
 import { isRecord } from '../guards';
 import { manifestDeclaration, type CemDeclaration } from './cem';
 import { cemArgTypes } from './cemArgTypes';

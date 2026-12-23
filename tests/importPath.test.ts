@@ -3,10 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { writePreviewEntry } from '../src/builder';
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { importPathOf } from '../src/storiesSpec';
+import { writePreviewEntry } from '../src/build/builder';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
+import { importPathOf } from '../src/indexer/storiesSpec';
 
 test("stories outside the project get Storybook's importPath (`../lib/...`) and a matching importer", async () => {
   const dir = await mkdtemp(join(tmpdir(), 'soroe-outside-'));

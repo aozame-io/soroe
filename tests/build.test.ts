@@ -3,8 +3,8 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { serveDir, serverUrl } from '../src/serveStatic';
-import { buildStatic } from '../src/static';
+import { serveDir, serverUrl } from '../src/build/serveStatic';
+import { buildStatic } from '../src/build/static';
 import { entryIds, readJson } from './helpers';
 
 const outDir = join(tmpdir(), `soroe-build-${process.pid}`);
@@ -168,8 +168,8 @@ test('bunfig.toml plugins are used by the static build (Tailwind CSS v4)', async
 test('built-in renderers are bundled from the project, so react resolves to its copy', async () => {
   const root = join(import.meta.dir, '../examples/react');
   const copy = join(root, 'node_modules/.cache/soroe/renderers/react.tsx');
-  const { writePreviewEntry } = await import('../src/builder');
-  const { loadConfig } = await import('../src/config');
+  const { writePreviewEntry } = await import('../src/build/builder');
+  const { loadConfig } = await import('../src/config/config');
   const entry = await writePreviewEntry(await loadConfig(root), []);
   expect(await Bun.file(entry).text()).toContain(copy);
   const code = await Bun.file(copy).text();
@@ -178,7 +178,7 @@ test('built-in renderers are bundled from the project, so react resolves to its 
 });
 
 test('dropRepeatedCss drops only the sheets whose every source is in the sheets of the page', async () => {
-  const { dropRepeatedCss } = await import('../src/iframe');
+  const { dropRepeatedCss } = await import('../src/build/iframe');
   const sheets = {
     'assets/iframe-1.css': ['base.css', 'button.css'],
     'assets/Button.stories-1.css': ['button.css'],
@@ -206,7 +206,7 @@ test('dropRepeatedCss drops only the sheets whose every source is in the sheets 
 });
 
 test('finishIframeHtml links story CSS, preloads static imports and appends previewHead', async () => {
-  const { finishIframeHtml } = await import('../src/iframe');
+  const { finishIframeHtml } = await import('../src/build/iframe');
   const html =
     '<head><link rel="stylesheet" crossorigin href="./assets/iframe-a.css"><script type="module" crossorigin src="./assets/iframe-b.js"></script></head>';
   const files = new Map<string, Blob>([
@@ -245,7 +245,7 @@ test('finishIframeHtml links story CSS, preloads static imports and appends prev
 });
 
 test('staticImports ignores malformed metafiles', async () => {
-  const { staticImports } = await import('../src/iframe');
+  const { staticImports } = await import('../src/build/iframe');
   const html = '<script src="./a.js"></script>';
   expect(staticImports({}, html)).toEqual([]);
   expect(staticImports({ outputs: { './a.js': 1 } }, html)).toEqual([]);
@@ -256,7 +256,7 @@ test('staticImports ignores malformed metafiles', async () => {
 });
 
 test('bundler errors and bad plugins surface as a BuildError with the location', async () => {
-  const { BuildError } = await import('../src/buildError');
+  const { BuildError } = await import('../src/bundler/buildError');
   const root = join(tmpdir(), `soroe-broken-${process.pid}`);
   try {
     await Bun.write(
@@ -282,7 +282,7 @@ test('bundler errors and bad plugins surface as a BuildError with the location',
 });
 
 test('the dev page writes previewHead from the browser, so Bun never tries to bundle it', async () => {
-  const { devPreviewHead } = await import('../src/iframe');
+  const { devPreviewHead } = await import('../src/build/iframe');
   expect(devPreviewHead('')).toBe('');
   const head = '<link rel="stylesheet" href="/fonts.css"><script>window.x = "</script>"</script>';
   const tag = devPreviewHead(head);

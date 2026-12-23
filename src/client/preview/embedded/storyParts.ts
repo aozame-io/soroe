@@ -2,17 +2,17 @@
  * Stories as parts of a screen, for an addon that draws several of them in one render
  * (`loadStory()` and `createElement()` of the preview API).
  */
-import { readAnnotations } from '../../../annotations';
-import { storyArgs } from '../../../argTypes';
+import { readAnnotations } from '../../../csf/annotations';
+import { storyArgs } from '../../../csf/argTypes';
+import { csfMeta, storyExportFor } from '../../../csf/factoryTags';
 import {
   deepMerge,
   prepareStory,
   runBeforeEach,
   withLoaders,
   type CsfModule,
-} from '../../../compose';
-import { csfMeta, storyExportFor } from '../../../factoryTags';
-import { rendererOptions } from '../../../rendererOptions';
+} from '../../../story/compose';
+import { rendererOptions } from '../../../story/rendererOptions';
 import type {
   Args,
   ArgTypes,

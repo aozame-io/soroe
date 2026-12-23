@@ -1,7 +1,7 @@
 /** What the index reads from the text of a story file: assignments, comments, `.test()` calls. */
 import { describe, expect, test } from 'bun:test';
 
-import { analyzeCsf } from '../src/indexer';
+import { analyzeCsf } from '../src/indexer/indexer';
 
 describe('analyzeCsf lookups that are found once per file', () => {
   // The answers are Storybook's (11.1): it reads `storyName`, and only on the story itself

@@ -8,12 +8,12 @@
  */
 import { resolve } from 'node:path';
 
-import type { ResolvedConfig } from '../config';
-import { exportPosition, jsDocBefore, metaPosition } from '../csfSource';
-import { isVirtual } from '../customIndexer';
+import type { ResolvedConfig } from '../config/config';
+import { exportPosition, jsDocBefore, metaPosition } from '../csf/csfSource';
 import { litElements, type FileDocs } from '../docgen/sidecar';
 import { mainComponent, storyComponents, type StoryComponents } from '../docgen/storyComponents';
 import type { DocgenInfo } from '../docgen/types';
+import { isVirtual } from '../indexer/customIndexer';
 import type { IndexEntry, StoryIndex } from '../types';
 import { documentedBy, rendererKind, type Reading } from './documented';
 import { snippetImports } from './snippets';

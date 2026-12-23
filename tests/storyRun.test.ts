@@ -4,14 +4,14 @@ import { afterEach, describe, expect, test } from 'bun:test';
 // oxlint-disable-next-line import/no-namespace -- composeStories はストーリーファイルの export をまとめて受け取る API
 import * as ButtonStories from '../examples/react/src/components/Button.stories';
 import rtlPreview from '../src/addons/rtl/preview';
-import { definePreview } from '../src/csfFactories';
-import { fn, isMock } from '../src/fn';
-import { composeStories, composeStory, setProjectAnnotations } from '../src/portable';
-import { useEffect } from '../src/previewHooks';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す
 import * as react from '../src/renderers/react';
 // oxlint-disable-next-line import/no-namespace -- 同上
 import * as vanilla from '../src/renderers/vanilla';
+import { definePreview } from '../src/story/csfFactories';
+import { composeStories, composeStory, setProjectAnnotations } from '../src/story/portable';
+import { useEffect } from '../src/story/previewHooks';
+import { fn, isMock } from '../src/testing/fn';
 import type { Decorator, PlayContext, StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 

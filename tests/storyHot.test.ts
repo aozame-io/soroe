@@ -1,4 +1,4 @@
-/** Hot updates of story files in the dev server (src/storyHot.ts, src/devBunfig.ts, client/preview/hot.ts). */
+/** Hot updates of story files in the dev server (src/indexer/storyHot.ts, src/bundler/devBunfig.ts, client/preview/hot.ts). */
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -6,9 +6,9 @@ import { join } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
+import { decodeStories, encodeStories, serveBunfig, STORIES_ENV } from '../src/bundler/devBunfig';
 import { HOT_HOOK, hotUpdates } from '../src/client/preview/hot';
-import { decodeStories, encodeStories, serveBunfig, STORIES_ENV } from '../src/devBunfig';
-import { hotStory, storyFilter, storyHotPlugin, withSelfAccept } from '../src/storyHot';
+import { hotStory, storyFilter, storyHotPlugin, withSelfAccept } from '../src/indexer/storyHot';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-story-hot-'));
 afterAll(() => rm(root, { recursive: true, force: true }));
@@ -118,7 +118,7 @@ describe('the bunfig of the dev server', () => {
 
   test('the plugin module reads them', async () => {
     process.env[STORIES_ENV] = encodeStories(root, ['src/**/*.stories.ts']);
-    const { default: plugin } = await import('../src/storyHotPlugin');
+    const { default: plugin } = await import('../src/indexer/storyHotPlugin');
     Reflect.deleteProperty(process.env, STORIES_ENV);
     expect(plugin.name).toBe('soroe:story-hot');
   });

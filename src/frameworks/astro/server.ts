@@ -9,9 +9,9 @@ import { dirname, join, resolve, sep } from 'node:path';
 import type { experimental_AstroContainer } from 'astro/container';
 import type { loadRenderers as LoadRenderersFn } from 'astro/virtual-modules/container.js';
 
-import type { ResolvedConfig } from '../../config';
-import { isVirtual } from '../../customIndexer';
+import type { ResolvedConfig } from '../../config/config';
 import { isRecord } from '../../guards';
+import { isVirtual } from '../../indexer/customIndexer';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
 import { isOwnJsonRequest, type HostRules } from '../../request/hosts';
@@ -184,7 +184,7 @@ export function astroHandler(
 }
 
 async function storyRequests(file: string): Promise<AstroRequest[]> {
-  const { composeStories } = await import('../../portable');
+  const { composeStories } = await import('../../story/portable');
   const mod: unknown = await import(file);
   if (!isRecord(mod)) return [];
   const stories = composeStories(mod, {

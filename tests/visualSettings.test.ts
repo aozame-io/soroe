@@ -2,8 +2,13 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { mergeVisualSettings, modeSlug, toViewport, toVisualSettings } from '../src/visualSettings';
+import { loadConfig } from '../src/config/config';
+import {
+  mergeVisualSettings,
+  modeSlug,
+  toViewport,
+  toVisualSettings,
+} from '../src/visual/visualSettings';
 
 describe('visual settings', () => {
   test('keeps valid values and drops the rest', () => {

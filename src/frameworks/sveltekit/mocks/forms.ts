@@ -4,7 +4,7 @@
  * of the request to the server. Set the result in `beforeEach`:
  * `formAction.mockResolvedValue({ type: 'failure', status: 400, data: { error: 'Invalid email' } })`.
  */
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import { action } from '../../shared';
 import { noteConfiguration } from './docsIsolation';
 import { goto, refreshAll } from './navigation';

@@ -4,10 +4,10 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { combineTags, storyNameFromExport, toId } from '../../src/csf';
-import { titleOf } from '../../src/csfIndexer';
-import { toTitleSpec } from '../../src/storiesSpec';
-import { sortEntries } from '../../src/storySort';
+import { combineTags, storyNameFromExport, toId } from '../../src/csf/csf';
+import { sortEntries } from '../../src/csf/storySort';
+import { titleOf } from '../../src/indexer/csfIndexer';
+import { toTitleSpec } from '../../src/indexer/storiesSpec';
 import type { IndexEntry } from '../../src/types';
 import type { Answers } from './storybookAnswers';
 

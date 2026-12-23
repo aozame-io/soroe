@@ -20,7 +20,7 @@ import {
   statusValueShortName,
   type StatusesByStoryIdAndTypeId,
   type StatusValue,
-} from '../../statusStore';
+} from '../../status/statusStore';
 import type { TreeNode } from './sidebarTree';
 import { storyStatus } from './statusApi';
 

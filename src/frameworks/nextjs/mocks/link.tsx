@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import { settings } from './settings';
 import { formatHref, type Href } from './state';
 
