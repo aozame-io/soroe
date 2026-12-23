@@ -41,11 +41,12 @@
 
 ## 显示数据 {#show-data}
 
-- `Table`、`DataTable`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 
 ## 组织页面 {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: f7366ab0ed3b -->
+<!-- translated from: ee09584c728c -->

@@ -144,3 +144,16 @@ test('a rating and the people who are not shown have their words in each languag
   expect([ja.levels(2), ja.edit('題名')]).toEqual(['ほか 2 階層', '題名を編集']);
   expect([zhHans.levels(2), zhHans.edit('标题')]).toEqual(['另外 2 级', '编辑标题']);
 });
+
+test('a board and a schedule have their words in each language', () => {
+  expect([ja.moveTo('作業中'), ja.movedTo('牛乳', '作業中', 2, 3)]).toEqual([
+    '作業中へ移動',
+    '牛乳、作業中、3 件中 2 番目',
+  ]);
+  expect([ja.addOn('12月22日'), ja.moreEvents(4)]).toEqual(['12月22日に追加', 'ほか 4 件']);
+  expect([zhHans.moveTo('进行中'), zhHans.movedTo('牛奶', '进行中', 2, 3)]).toEqual([
+    '移到进行中',
+    '牛奶，进行中，第 2 项，共 3 项',
+  ]);
+  expect([zhHans.addOn('12月22日'), zhHans.moreEvents(4)]).toEqual(['在12月22日添加', '另外 4 项']);
+});
