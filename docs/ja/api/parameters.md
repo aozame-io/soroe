@@ -8,7 +8,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `layout`                                                 | `'padded'`（既定）、`'centered'`、`'fullscreen'`                                             | [ストーリーのレイアウト](../configure/story-layout.md)                                                    |
 | `htmlLang`                                               | `'de'` のような言語タグ。ストーリーの `lang` になる                                          | [言語](#language)                                                                                         |
 | `docs.lang`                                              | 言語タグ。ドキュメントページの説明文の `lang` になる                                         | [言語](#language)                                                                                         |
-| `docs.canvas.withToolbar`                                | `true` で、ドキュメントページのストーリーの上に拡大・縮小のボタンを出す                      | [Doc blocks](../writing-docs/doc-blocks.md)                                                               |
+| `docs.canvas.withToolbar`                                | `true` で、ドキュメントページのストーリーの上に拡大・縮小と描き直しのボタンを出す            | [Doc blocks](../writing-docs/doc-blocks.md)                                                               |
 | `actions.argTypesRegex`                                  | 文字列で書いた正規表現                                                                       | [アクション](../essentials/actions.md)                                                                    |
 | `actions.expandLevel`                                    | 記録した呼び出しを最初に何段目まで開いておくか（既定 `1`）                                   | [アクション](../essentials/actions.md#opening-the-arguments)                                              |
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                                  | [Backgrounds](../essentials/backgrounds.md)                                                               |
@@ -78,4 +78,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: bca126bb557a -->
+<!-- translated from: f16c615e599a -->
