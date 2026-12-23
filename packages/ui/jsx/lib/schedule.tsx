@@ -9,6 +9,8 @@ import { calendarOf } from './calendars';
 import { useLocale, useWords } from './context';
 import { dateOf, directionOf, localToday, weekStartOf, type Weekday } from './dates';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 import { formatsOf } from './scheduleFormats';
 import { MonthView } from './scheduleMonth';
 import { useMoving } from './scheduleMoving';
@@ -21,7 +23,7 @@ import s from './schedule.module.css';
 export type { ScheduleEvent } from './scheduleParts';
 export type { ScheduleView } from './scheduleTimes';
 
-export type ScheduleProps<E extends ScheduleEvent> = {
+export type ScheduleProps<E extends ScheduleEvent> = LoadProps & {
   /** Whose schedule it is, for screen readers. */
   label: string;
   events: readonly E[];
@@ -90,6 +92,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
   const { hours = DEFAULT_HOURS, todayLabel = words.today, viewLabel = words.view } = props;
   const { allDayLabel = words.allDay, addLabel = words.addOn, moreText = words.moreEvents } = props;
   const titleId = useId();
+  const state = loadState(words, props);
   const calendar = calendarOf(locale);
   const format = formatsOf(locale);
   const days = view === 'month' ? [] : daysShown(view, day, weekStart);
@@ -166,6 +169,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
         <span className={s['title']} id={titleId} aria-live="polite">
           {title()}
         </span>
+        {state.isLoading ? <LoadLine state={state} inline /> : null}
         {onViewChange === undefined ? null : (
           <SegmentedControl
             label={viewLabel}
@@ -175,10 +179,12 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
           />
         )}
       </div>
+      {state.isFailed ? <LoadLine state={state} onRetry={props.onRetry} /> : null}
       <div
         className={s['scroll']}
         role="group"
         aria-labelledby={titleId}
+        aria-busy={state.busy}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 横に長い予定表を、キーボードでも動かせるように
         tabIndex={0}
         ref={scrollRef}
@@ -190,6 +196,10 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
         )}
       </div>
       {moving ? <VisuallyHidden status>{moving.said}</VisuallyHidden> : null}
+      {/* There from the start for an app that loads, so that the words are heard when they come */}
+      {props.loading === undefined && props.error === undefined ? null : (
+        <VisuallyHidden status>{state.said}</VisuallyHidden>
+      )}
     </div>
   );
 }

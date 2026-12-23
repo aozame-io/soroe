@@ -1003,4 +1003,41 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
   'What is here while that content is not shown: a button that starts it.':
     '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
+    '内容正在获取时设置。`true` 显示 `Loading`，传入文字则显示该文字，例如 `Searching`。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。已经显示的内容会保留。',
+  'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
+    '内容没有取到时给用户看的句子。它代替内容显示，或者跟在已有内容的后面。',
+  'Shows `Try again` beside the `error`, and is called when it is pressed.':
+    '在 `error` 旁边显示 `Try again`，按下时调用。',
+  'Shown when there are no rows, and nothing is loading or failed: an `Empty`.':
+    '没有行，并且既没有加载也没有出错时显示的内容：一个 `Empty`。',
+  'What shows when there is no item, and nothing is loading or failed: `No members yet`.':
+    '没有项目，并且既没有加载也没有出错时显示的内容，例如 `No members yet`。',
+  'What is on its way, when `Loading` says too little: `Loading the members`.':
+    '`Loading` 说得不够时，写明正在获取什么，例如 `Loading the members`。',
+  'Shows at once. Else it waits 0.3 seconds, so that a quick answer does not flicker.':
+    '立即显示。否则等 0.3 秒，让很快返回的结果不闪烁。',
+  'In the middle of the room it has, for a card or a panel that has nothing else yet.':
+    '显示在可用空间的中央，用于还没有其他内容的卡片或面板。',
+  'What could not be fetched, for the user: `The members could not be loaded.`':
+    '告诉用户什么内容没有取到，例如 `The members could not be loaded.`',
+  'Shows the button that tries again, and is called when it is pressed.':
+    '显示重试按钮，按下时调用。',
+  'The words of that button: `Try again`.': '该按钮的文字，例如 `Try again`。',
+  'In the middle of the room it has.': '显示在可用空间的中央。',
+  'Interrupts a screen reader. Only when it is the answer to what the user just did.':
+    '打断屏幕阅读器。只在它是对用户刚才操作的回应时使用。',
+  'What the user did is under way: nothing in the area can be changed or pressed until it is over.':
+    '用户的操作正在进行时设置。结束之前，里面的内容不能修改也不能点击。',
+  'What is under way, said to screen readers at once and shown after 0.3 seconds: `Saving`. Left out, the area only stops, for where a `Button` with `busy` beside it already says it.':
+    '正在做什么，例如 `Saving`。会立即告知屏幕阅读器，0.3 秒后显示在画面上。省略时只停住区域，用于旁边带 `busy` 的 `Button` 已经说明的地方。',
+  'Shows a button that stops what is under way, and is called when it is pressed.':
+    '显示一个停止当前操作的按钮，按下时调用。',
+  'The words of that button: `Cancel`.': '该按钮的文字，例如 `Cancel`',
+  'Stops the whole page, with nothing inside it. Only for what must not be interrupted, such as a payment: give it `onCancel` whenever stopping is possible. Escape presses that button.':
+    '停住整个页面，里面不放任何内容。只用于付款这类不能被打断的操作。只要可以停止，就传入 `onCancel`。按 Escape 等于按下该按钮。',
+  'The form, or the part of the page, that waits. Not with `page`.':
+    '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
+  'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
+    '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
 };
