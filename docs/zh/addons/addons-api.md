@@ -120,6 +120,10 @@ addons.register('acme/lint', () => {
 `storyFrame(id, { until: 2 })` 会让 play 函数在两个交互之后停下。`walkPlay(iframe, id, visit)` 在页面上的 iframe 中运行故事的 play 函数，
 在第一个交互之前以及每个交互之后调用 `visit`，并传入已运行交互的标签（`done`）和故事的 `document`。
 
+`loadStory(id)` 同样是 Soroe 特有的，它加载一个故事，让另一个故事可以把它作为自身的一部分来渲染。结果中有该故事的 `component`、`args`、`argTypes` 和 `parameters`，
+以及 `prepare(context)`（运行它的加载器和 `beforeEach`）和 `render(changes, context, loaded)`（带上它的装饰器，并把 `changes` 覆盖在它的 args 上进行渲染）。
+`createElement(type, props)` 用目录自己的 JSX 渲染器创建元素（React、Preact 或 hono/jsx；其他渲染器会抛出错误）。[compose 插件](../writing-stories/compose-screens.md)就是基于这两个函数构建的。
+
 ## 事件 {#events}
 
 `@soroe/soroe/core-events` 导出 Storybook 的事件名称，值也相同：`STORY_CHANGED`、`STORY_PREPARED`、`STORY_RENDERED`、`STORY_FINISHED`、
@@ -135,4 +139,4 @@ addons.register('acme/lint', () => {
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: 973b3f3ea2bf -->
+<!-- translated from: 98732f58a2a4 -->

@@ -78,10 +78,10 @@ export function deepMerge(...objs: Record<string, unknown>[]): Record<string, un
 export function decorateStory(
   storyFn: StoryFn,
   decorators: Decorator[],
-  decorated?: RendererModule['decorated'],
+  { decorated, hookScope = '' }: Pick<PrepareOptions, 'decorated' | 'hookScope'> = {},
 ): (context: StoryContext) => RenderResult {
   const base = (context: StoryContext): RenderResult =>
-    withHooks('render', context, () => storyFn(context.args, context));
+    withHooks(`${hookScope}render`, context, () => storyFn(context.args, context));
   return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator, i) => {
     const ref: { current?: StoryContext; last?: RenderResult } = {};
     const Story = (update?: { args?: Args }) => {
@@ -97,7 +97,9 @@ export function decorateStory(
     return (context) => {
       ref.current = context;
       ref.last = undefined;
-      const result = withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      const result = withHooks(`${hookScope}decorator-${String(i)}`, context, () =>
+        decorator(Story, context),
+      );
       // A decorator that returns `Story()` as is needs no wrapping.
       return decorated === undefined || result === ref.last
         ? result
@@ -110,6 +112,8 @@ export type PrepareOptions = {
   defaultRender?: ((component: unknown, args: Args) => RenderResult) | undefined;
   extractArgTypes?: RendererModule['extractArgTypes'];
   decorated?: RendererModule['decorated'];
+  /** Keeps the preview hooks of this story apart from those of others on the same screen. */
+  hookScope?: string | undefined;
 };
 
 function toRegex(v: unknown): RegExp | undefined {
@@ -196,8 +200,8 @@ export function prepareStory(
     argTypes,
     parameters,
     tags: [...new Set(layers.flatMap((l) => l.tags))],
-    unboundStoryFn: decorateStory(render, decorators, options.decorated),
-    decorate: (other) => decorateStory(other, decorators, options.decorated),
+    unboundStoryFn: decorateStory(render, decorators, options),
+    decorate: (other) => decorateStory(other, decorators, options),
     loaders: layers.flatMap((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
     afterEach: layers.flatMap((l) => l.afterEach),
