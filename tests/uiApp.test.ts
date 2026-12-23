@@ -167,3 +167,18 @@ test('a checkbox without `checked` is kept by the browser', () => {
   draw(ui.Choice, { type: 'checkbox' as const, name: 'gift', children: 'Still a gift' });
   expect(box.checked).toBe(true);
 });
+
+test('a drawer closes when a link in it is followed, and stays for anything else', async () => {
+  draw(ui.Drawer, { id: 'pages', title: 'Pages', children: 'Orders' });
+  await flush();
+  const drawer = one('dialog') as HTMLDialogElement;
+  drawer.showModal();
+  const a = document.createElement('a');
+  a.href = '#orders';
+  drawer.append(a);
+  drawer.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  a.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+  expect(drawer.open).toBe(true);
+  a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  expect(drawer.open).toBe(false);
+});
