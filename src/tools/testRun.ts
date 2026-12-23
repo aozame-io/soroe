@@ -150,9 +150,26 @@ async function pick(project: Project, input: Input): Promise<Picked | RunData> {
   return { ids: new Set(ids), selection, notFound };
 }
 
+/** A story file with a syntax error has no stories: says so, not only that nothing was found. */
+const whyMissing = (
+  data: Extract<RunData, { status: 'no-stories' }>,
+  { unreadable }: Project,
+): RunData =>
+  unreadable.length === 0
+    ? data
+    : {
+        ...data,
+        notFoundMessages: [
+          ...data.notFoundMessages,
+          'These story files could not be read, so their stories are missing:',
+          ...unreadable.map((e) => `- ${e}`),
+        ],
+      };
+
 async function testRun(project: Project, input: Input): Promise<RunData> {
   const picked = await pick(project, input);
-  if ('status' in picked) return picked;
+  if ('status' in picked)
+    return picked.status === 'no-stories' ? whyMissing(picked, project) : picked;
   try {
     const summary =
       project.runTests === undefined
