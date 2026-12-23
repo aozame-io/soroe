@@ -116,7 +116,7 @@ You can place a <Button label="real button" /> right in a paragraph.
 
 ## 多种语言的页面 {#pages-in-more-than-one-language}
 
-_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_
+_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）_
 
 页面可以导入其他 MDX 页面。将译文页面导出为 `translations`，就会显示与全局变量 `locale` 对应的页面（没有时使用 [i18n 插件](../addons/bundled/i18n.md)的默认语言）。`ja` 也用于 `ja-JP`：
 
@@ -164,4 +164,4 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 - 写明语言的代码块（` ```tsx `）会像 `<Source>` 一样高亮，并带有复制按钮。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: 294a82af7b6d -->
+<!-- translated from: 3d749c0ca04d -->

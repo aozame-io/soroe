@@ -92,8 +92,8 @@ export function refLogins(): { ref: Ref; loginUrl: string }[] {
   });
 }
 
-/** Loads every ref. One that fails to load is left out of the sidebar. */
-export async function loadRefs(): Promise<void> {
+/** One that fails to load is left out of the sidebar. */
+async function loadAll(): Promise<void> {
   const results = await Promise.all(
     refs.map(async (ref) => ({ ref, answer: await fetchRefIndex(ref) })),
   );
@@ -111,6 +111,31 @@ export async function loadRefs(): Promise<void> {
     for (const [id, entry] of refEntries) lookup.set(id, entry);
     if (ref.expanded && entries.length > 0) state.expanded.add(ref.title);
   }
+}
+
+/** How long the first screen waits for the composed catalogs before it shows the reader's own stories. */
+const REFS_GRACE = 1000;
+
+/**
+ * Loads every ref. With `joined` (the first screen) it gives up waiting after a moment, so that a
+ * catalog that does not answer cannot keep the reader's own stories off the screen; `joined` runs
+ * when the catalogs come after that.
+ */
+export async function loadRefs(joined?: () => void, grace = REFS_GRACE): Promise<void> {
+  if (joined === undefined) return loadAll();
+  if (refs.length === 0) return;
+  let gaveUp = false;
+  const load = async (): Promise<void> => {
+    await loadAll();
+    if (gaveUp) joined();
+  };
+  const wait = async (): Promise<void> => {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, grace);
+    });
+    gaveUp = true;
+  };
+  await Promise.race([load(), wait()]);
 }
 
 /** Titles of the composed catalogs (their top-level group in the sidebar). */

@@ -477,12 +477,30 @@ describe('manager', () => {
     expect(location.search).toContain('args=');
   });
 
+  /** The story the sidebar has selected: the preview speaks about that one. */
+  const onScreen = (): string => $('.soroe-leaf.is-selected').dataset['id'] ?? '';
+
   test('Actions tab collapses repeated calls and can be cleared', () => {
     tab('Actions').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
     const action = (args: unknown[]): void => {
-      fromPreview({ type: 'action', id: 'x', name: 'onClick', args, time: 1000 });
+      fromPreview({ type: 'action', id: onScreen(), name: 'onClick', args, time: 1000 });
     };
+    // The story that was shown before may still be running (a play function): not this story's
+    fromPreview({
+      type: 'action',
+      id: 'components-button--primary',
+      name: 'onLate',
+      args: [],
+      time: 1,
+    });
+    fromPreview({
+      type: 'playStatus',
+      id: 'components-button--primary',
+      status: 'failed',
+      steps: [],
+    });
+    expect($('.soroe-panel-body').textContent).toContain('No actions yet');
     action([{ __event: 'click', target: 'button' }]);
     expect($('.soroe-head').textContent).toContain('1 call');
     expect($('.soroe-head').textContent).not.toContain('1 calls');
@@ -512,7 +530,7 @@ describe('manager', () => {
     expect($('.soroe-panel-body').textContent).toContain('has no play function');
     fromPreview({
       type: 'playStatus',
-      id: 'x',
+      id: onScreen(),
       status: 'failed',
       steps: [
         { label: 'click', status: 'passed', ms: 3 },
@@ -528,7 +546,7 @@ describe('manager', () => {
     expect($$('.soroe-play > .soroe-error')).toHaveLength(0);
     fromPreview({
       type: 'playStatus',
-      id: 'x',
+      id: onScreen(),
       status: 'failed',
       steps: [],
       error: 'outside a step',
@@ -540,7 +558,7 @@ describe('manager', () => {
     // The step debugger: paused in the middle, every control and every step can be used.
     fromPreview({
       type: 'playStatus',
-      id: 'x',
+      id: onScreen(),
       status: 'paused',
       steps: [
         { label: 'click', status: 'passed', ms: 1 },
@@ -564,7 +582,7 @@ describe('manager', () => {
     // While it runs, steps cannot be jumped to.
     fromPreview({
       type: 'playStatus',
-      id: 'x',
+      id: onScreen(),
       status: 'running',
       steps: [{ label: 'a', status: 'pending' }],
     });
@@ -1019,6 +1037,38 @@ describe('manager', () => {
     history.pushState(null, '', '?args=not-json');
     globalThis.dispatchEvent(new PopStateEvent('popstate'));
     expect(document.title).toContain('Primary');
+  });
+
+  test('browser back to another story leaves what the panels held of the one that was left', () => {
+    const secondary = 'components-button--secondary';
+    history.pushState(null, '', `?path=/story/${secondary}`);
+    globalThis.dispatchEvent(new PopStateEvent('popstate'));
+    fromPreview({
+      type: 'storyPrepared',
+      id: secondary,
+      args: { label: 'Hi' },
+      initialArgs: { label: 'Hi' },
+      argTypes: { label: { control: 'text' } },
+      parameters: {},
+      storyGlobals: {},
+    });
+    fromPreview({ type: 'argsUpdated', id: secondary, args: { label: 'Edited' } });
+    fromPreview({ type: 'action', id: secondary, name: 'onClick', args: [], time: 1 });
+    expect(location.search).toContain('args=label:Edited');
+    // "Back" in the browser: the address is already the one of the other story
+    history.pushState(null, '', '?path=/story/components-button--primary');
+    globalThis.dispatchEvent(new PopStateEvent('popstate'));
+    expect(document.title).toContain('Primary');
+    expect(location.search).not.toContain('args=');
+    tab('Actions').click();
+    expect($('.soroe-panel-body').textContent).toContain('No actions yet');
+    // "Forward" to an address with args: those are the story's again
+    history.pushState(null, '', `?path=/story/${secondary}&args=label:Edited`);
+    globalThis.dispatchEvent(new PopStateEvent('popstate'));
+    expect(postsOf('selectStory').at(-1)).toMatchObject({
+      id: secondary,
+      urlArgs: { label: 'Edited' },
+    });
   });
 
   test('panel buttons: move to the right / bottom, and hide', () => {

@@ -12,7 +12,8 @@ import {
 } from '../src/client/addons';
 import type { PlayStatus, PlayStep, ToManager } from '../src/client/channel';
 import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcuts';
-import { createPlaySession, runPlay } from '../src/client/preview/play';
+import { runPlay } from '../src/client/preview/play/run';
+import { createPlaySession } from '../src/client/preview/play/session';
 import { DEVICE_VIEWPORTS } from '../src/client/viewportDevices';
 import { expect as sbExpect } from '../src/test';
 import { sleep, waitFor } from '../src/testing';

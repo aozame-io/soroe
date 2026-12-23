@@ -235,7 +235,7 @@ export function mocked<T>(item: T): MaybeMocked<T> {
   return item as MaybeMocked<T>;
 }
 
-// ---------- hooks for the preview (see src/client/preview/play.ts) ----------
+// ---------- hooks for the preview (see src/client/preview/play/run.ts) ----------
 
 /**
  * Before each render, like Storybook's `parameters.test`: `restoreMocks` (default), `clearMocks`
