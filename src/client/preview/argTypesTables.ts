@@ -7,6 +7,7 @@ import { filterArgTypes, sortArgTypes, toSort } from '../../argTypes';
 import type { PreparedStory } from '../../compose';
 import { csfMeta, unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
+import { componentName } from '../../renderers/componentName';
 import type { ArgTypes, Args, Parameters, RendererModule } from '../../types';
 import { t, uiLang } from '../i18n';
 import { argsTable, h } from './docsParts';
@@ -20,13 +21,13 @@ function descriptor(value: unknown): Descriptor {
   return Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : undefined;
 }
 
-/** Storybook's getComponentName: `displayName`, then `name`; a custom element is named by its tag. */
-function componentName(component: unknown): string | undefined {
-  if (typeof component === 'string' && component.includes('-')) return component;
-  if (typeof component !== 'function' && !isRecord(component)) return undefined;
-  const { displayName, name } = component as { displayName?: unknown; name?: unknown };
-  if (typeof displayName === 'string' && displayName !== '') return displayName;
-  return typeof name === 'string' && name !== '' ? name : undefined;
+/**
+ * Storybook's getComponentName: `displayName`, then `name`; a custom element is named by its tag. In a
+ * built catalog `name` is a letter, so the name of the source (from docgen) comes before it.
+ */
+function tabName(component: unknown): string | undefined {
+  if (typeof component === 'string') return component.includes('-') ? component : undefined;
+  return componentName(component);
 }
 
 type Extract = RendererModule['extractArgTypes'];
@@ -107,7 +108,7 @@ export function argTypesTabs(
   const subs = isRecord(subcomponents) ? Object.entries(subcomponents) : [];
   if (subs.length === 0) return main;
   return tabs([
-    [componentName(prepared.component) ?? t('Main'), main],
+    [tabName(prepared.component) ?? t('Main'), main],
     ...subs.map(([name, c]): [string, HTMLElement] => [
       name,
       table(extracted(prepared.parameters, c, extractArgTypes), {}, settings),
