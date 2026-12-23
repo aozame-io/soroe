@@ -144,6 +144,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Box that keeps its shape', have: 'AspectRatio', mantine: 'AspectRatio' },
     { title: 'Words that were searched for', have: 'Highlight', mantine: 'Highlight' },
     { title: 'How long ago', have: 'RelativeTime' },
+    { title: 'Line of a player', have: 'MediaSeek' },
+    { title: 'Volume of a player', have: 'MediaVolume' },
   ],
   '6. The hard ones': [
     { title: 'Select with icons and text', have: 'RichSelect', aria: 'Select', mantine: 'Select' },

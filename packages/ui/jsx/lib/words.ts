@@ -3,7 +3,7 @@
  * comes along; other languages are given to the provider: `words={{ ja, 'zh-Hans': zhHans }}`. An app
  * carries only the ones it names.
  */
-import { enChat, jaChat, zhHansChat, type ChatWords } from './wordsChat';
+import { enChat, type ChatWords } from './wordsChat';
 
 export type Words = ChatWords & {
   /** Calendar */
@@ -72,6 +72,14 @@ export type Words = ChatWords & {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** Players: the name of the line that shows where a sound or a video is, and of its volume. */
+  seek: string;
+  /** Where it is, of how long it is: `1 minute, 5 seconds of 3 minutes, 20 seconds`. */
+  timeOf: (time: string, total: string) => string;
+  play: string;
+  pause: string;
+  volume: string;
+  mute: string;
   /** AppLayout: the part beside the content where the app gives it no name. */
   sidePanel: string;
   /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
@@ -133,121 +141,18 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  seek: 'Seek',
+  timeOf: (time, total) => `${time} of ${total}`,
+  play: 'Play',
+  pause: 'Pause',
+  volume: 'Volume',
+  mute: 'Mute',
   sidePanel: 'Side panel',
   resize: (label) => `Resize ${label}`,
 };
 
-export const ja: Words = {
-  ...jaChat,
-  previousMonth: '前の月',
-  nextMonth: '次の月',
-  openCalendar: 'カレンダーを開く',
-  chooseFirstDay: '最初の日を選んでください',
-  chooseLastDay: '最後の日を選んでください',
-  from: '開始',
-  to: '終了',
-  previousPage: '前のページ',
-  nextPage: '次のページ',
-  openList: '一覧を開く',
-  found: (count) => (count === 0 ? '見つかりません' : `${String(count)} 件`),
-  chosen: '選んだもの',
-  selectAll: 'すべて選ぶ',
-  remove: (title) => `${title}を外す`,
-  clear: '消す',
-  showPassword: 'パスワードを表示',
-  decrease: '減らす',
-  increase: '増やす',
-  hue: '色相',
-  saturation: '彩度',
-  brightness: '明るさ',
-  colorCode: 'カラーコード',
-  close: '閉じる',
-  menu: 'メニュー',
-  skipToContent: '本文へ移動',
-  cancel: 'キャンセル',
-  copy: 'コピー',
-  copied: 'コピーしました',
-  done: '完了',
-  move: (title) => `${title}を移動`,
-  moveUp: '上へ',
-  moveDown: '下へ',
-  moved: (title, place, count) => `${title}、${String(count)} 件中 ${String(place)} 番目`,
-  moveTo: (column) => `${column}へ移動`,
-  movedTo: (title, column, place, count) =>
-    `${title}、${column}、${String(count)} 件中 ${String(place)} 番目`,
-  today: '今日',
-  previousWeek: '前の週',
-  nextWeek: '次の週',
-  previousDay: '前の日',
-  nextDay: '次の日',
-  view: '表示',
-  allDay: '終日',
-  addOn: (day) => `${day}に追加`,
-  moreEvents: (count) => `ほか ${String(count)} 件`,
-  movedEvent: (title, when) => `${title}、${when}`,
-  outOf: (value, max) => `${String(max)} のうち ${String(value)}`,
-  more: (count) => `ほか ${String(count)} 人`,
-  levels: (count) => `ほか ${String(count)} 階層`,
-  edit: (label) => `${label}を編集`,
-  sidePanel: 'サイドパネル',
-  resize: (label) => `${label}の幅を変える`,
-};
-
-export const zhHans: Words = {
-  ...zhHansChat,
-  previousMonth: '上个月',
-  nextMonth: '下个月',
-  openCalendar: '打开日历',
-  chooseFirstDay: '请选择开始日期',
-  chooseLastDay: '请选择结束日期',
-  from: '从',
-  to: '到',
-  previousPage: '上一页',
-  nextPage: '下一页',
-  openList: '展开列表',
-  found: (count) => (count === 0 ? '没有结果' : `${String(count)} 条结果`),
-  chosen: '已选择',
-  selectAll: '全选',
-  remove: (title) => `移除${title}`,
-  clear: '清除',
-  showPassword: '显示密码',
-  decrease: '减少',
-  increase: '增加',
-  hue: '色相',
-  saturation: '饱和度',
-  brightness: '亮度',
-  colorCode: '颜色代码',
-  close: '关闭',
-  menu: '菜单',
-  skipToContent: '跳到正文',
-  cancel: '取消',
-  copy: '复制',
-  copied: '已复制',
-  done: '已完成',
-  move: (title) => `移动${title}`,
-  moveUp: '上移',
-  moveDown: '下移',
-  moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
-  moveTo: (column) => `移到${column}`,
-  movedTo: (title, column, place, count) =>
-    `${title}，${column}，第 ${String(place)} 项，共 ${String(count)} 项`,
-  today: '今天',
-  previousWeek: '上一周',
-  nextWeek: '下一周',
-  previousDay: '前一天',
-  nextDay: '后一天',
-  view: '视图',
-  allDay: '全天',
-  addOn: (day) => `在${day}添加`,
-  moreEvents: (count) => `另外 ${String(count)} 项`,
-  movedEvent: (title, when) => `${title}，${when}`,
-  outOf: (value, max) => `${String(value)}（满分 ${String(max)}）`,
-  more: (count) => `另外 ${String(count)} 人`,
-  levels: (count) => `另外 ${String(count)} 级`,
-  edit: (label) => `编辑${label}`,
-  sidePanel: '侧边栏',
-  resize: (label) => `调整${label}的宽度`,
-};
+export { ja } from './wordsJa';
+export { zhHans } from './wordsZhHans';
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
 export type WordsByLanguage = Partial<Record<string, Partial<Words>>>;

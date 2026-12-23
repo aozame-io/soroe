@@ -108,6 +108,17 @@ export {
 } from './lib/textFields';
 export { Meter, type MeterProps } from './lib/meter';
 export {
+  useMedia,
+  type Media,
+  type MediaControls,
+  type MediaErrorKind,
+  type MediaState,
+  type MediaTarget,
+} from './lib/media';
+export { MediaSeek, type MediaSeekProps } from './lib/mediaSeek';
+export { formatTime } from './lib/mediaTime';
+export { MediaVolume, type MediaVolumeProps } from './lib/mediaVolume';
+export {
   Breadcrumbs,
   NavList,
   SkipLink,
