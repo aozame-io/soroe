@@ -3,7 +3,7 @@
  * (`loadStory()` and `createElement()` of the preview API).
  */
 import { readAnnotations } from '../../../annotations';
-import { mapArgs } from '../../../argTypes';
+import { storyArgs } from '../../../argTypes';
 import {
   deepMerge,
   prepareStory,
@@ -67,17 +67,20 @@ async function loadStory(
   });
   const { title, component, argTypes, parameters, initialArgs } = prepared;
   // The id stays the one of the screen: preview hooks start over when it changes
-  const contextOf = (context: StoryContext, args: Args): StoryContext => ({
-    ...context,
-    title,
-    name: prepared.name,
-    component,
-    argTypes,
-    initialArgs,
-    parameters: deepMerge(context.parameters, parameters),
-    globals: { ...context.globals, ...prepared.storyGlobals },
-    args: mapArgs(args, argTypes),
-  });
+  const contextOf = (context: StoryContext, args: Args): StoryContext => {
+    const globals = { ...context.globals, ...prepared.storyGlobals };
+    return {
+      ...context,
+      title,
+      name: prepared.name,
+      component,
+      argTypes,
+      initialArgs,
+      parameters: deepMerge(context.parameters, parameters),
+      globals,
+      args: storyArgs(args, argTypes, globals),
+    };
+  };
   return {
     id: entry.id,
     title,

@@ -5,7 +5,7 @@
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { filterArgTypes, inferArgTypes, inferControls } from './argTypes';
 import { latestComponent } from './client/preview/refresh';
-import { inNamedOrder, isExportStory, storyNameFromExport, toId } from './csf';
+import { combineTags, inNamedOrder, isExportStory, storyNameFromExport, toId } from './csf';
 import { componentArgTypes } from './docgen/argTypes';
 import { inferredComponent } from './docgen/registry';
 import { csfMeta } from './factoryTags';
@@ -44,12 +44,16 @@ export type PreparedStory = {
   storyGlobals: Globals;
   argTypes: ArgTypes;
   parameters: Parameters;
+  /** Storybook's rule: `dev` and `test`, then preview, meta and story; `!tag` removes a tag. */
   tags: string[];
+  /** Tags whose last mention is `!tag` (`visual` after `tags: ['!visual']`). */
+  tagsOff: string[];
   /** Renders the story with all decorators applied. */
   unboundStoryFn: (context: StoryContext) => RenderResult;
   /** The same decorators around another render function (`mount(ui)` renders `ui` this way). */
   decorate: (render: StoryFn) => (context: StoryContext) => RenderResult;
-  loaders: LoaderFunction[];
+  /** Those of the preview, of the meta and of the story: run in this order, each group together. */
+  loaders: LoaderFunction[][];
   beforeEach: BeforeEach[];
   /** Preview → meta → story order; run reversed (story first), as in Storybook. */
   afterEach: AfterEach[];
@@ -63,6 +67,8 @@ export function deepMerge(...objs: Record<string, unknown>[]): Record<string, un
   return objs.reduce<Record<string, unknown>>((out, o) => {
     Object.entries(o).forEach(([k, v]) => {
       const prev = out[k];
+      // As Storybook's `combineParameters`: `undefined` does not take a value away
+      if (v === undefined && prev !== undefined) return;
       out[k] = isPlainObject(v) && isPlainObject(prev) ? deepMerge(prev, v) : v;
     });
     return out;
@@ -189,6 +195,7 @@ export function prepareStory(
 
   const decorators = [...story.decorators, ...meta.decorators, ...preview.decorators];
   const play = story.play ?? meta.play;
+  const ownTags = layers.flatMap((l) => l.tags);
   return {
     id: toId(meta.id ?? title, storyNameFromExport(exportName)),
     name: story.name ?? storyNameFromExport(exportName),
@@ -199,10 +206,13 @@ export function prepareStory(
     storyGlobals: { ...meta.globals, ...story.globals },
     argTypes,
     parameters,
-    tags: [...new Set(layers.flatMap((l) => l.tags))],
+    tags: combineTags('dev', 'test', ...ownTags),
+    tagsOff: [...new Set(ownTags.filter((t) => t.startsWith('!')).map((t) => t.slice(1)))].filter(
+      (t) => !combineTags(...ownTags).includes(t),
+    ),
     unboundStoryFn: decorateStory(render, decorators, options),
     decorate: (other) => decorateStory(other, decorators, options),
-    loaders: layers.flatMap((l) => l.loaders),
+    loaders: layers.map((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
     afterEach: layers.flatMap((l) => l.afterEach),
     play,

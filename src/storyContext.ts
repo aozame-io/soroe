@@ -1,5 +1,5 @@
 /** The `StoryContext` a prepared story renders and plays with (Storybook's story context). */
-import { mapArgs } from './argTypes';
+import { storyArgs } from './argTypes';
 import type { PreparedStory } from './compose';
 import { isRecord } from './guards';
 import type { Args, Globals, HookContext, StoryContext } from './types';
@@ -11,13 +11,14 @@ export function createContext(
   canvasElement: HTMLElement,
   viewMode: 'story' | 'docs' = 'story',
 ): StoryContext {
+  const merged = { ...globals, ...prepared.storyGlobals };
   return {
     id: prepared.id,
     name: prepared.name,
     title: prepared.title,
-    args: mapArgs(args, prepared.argTypes),
+    args: storyArgs(args, prepared.argTypes, merged),
     argTypes: prepared.argTypes,
-    globals: { ...globals, ...prepared.storyGlobals },
+    globals: merged,
     parameters: prepared.parameters,
     viewMode,
     canvasElement,
@@ -39,18 +40,23 @@ export function hookContext(context: StoryContext): HookContext {
   return context as HookContext;
 }
 
-/** Runs every loader in parallel and returns the context with `loaded` filled in. */
+/**
+ * Runs the loaders and returns the context with `loaded` filled in. As in Storybook, those of the
+ * preview run first, then the meta's, then the story's; the loaders of one of them run together.
+ * A later one wins where two return the same key.
+ */
 export async function withLoaders(
   prepared: PreparedStory,
   context: StoryContext,
 ): Promise<StoryContext> {
-  if (prepared.loaders.length === 0) return context;
-  const results: Record<string, unknown>[] = await Promise.all(
-    prepared.loaders.map(async (loader) => {
-      // A loader may return nothing (it only sets something up, like msw-storybook-addon's)
-      const loaded: unknown = await loader(hookContext(context));
-      return isRecord(loaded) ? loaded : {};
-    }),
-  );
-  return { ...context, loaded: results.reduce((acc, r) => Object.assign(acc, r), {}) };
+  const loaded: Record<string, unknown> = {};
+  for (const group of prepared.loaders) {
+    // oxlint-disable-next-line no-await-in-loop -- 順に動かすのが決まり（preview → meta → story）
+    const results: unknown[] = await Promise.all(
+      group.map((loader) => loader(hookContext(context))),
+    );
+    // A loader may return nothing (it only sets something up, like msw-storybook-addon's)
+    for (const result of results) if (isRecord(result)) Object.assign(loaded, result);
+  }
+  return { ...context, loaded };
 }
