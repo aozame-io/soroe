@@ -6,6 +6,7 @@
  */
 import { DOCS_RENDERED, STORY_FINISHED, STORY_RENDERED } from '../../coreEvents';
 import type { IndexEntry, Parameters, StoryContext } from '../../types';
+import type { StoryParts } from './embedded/storyParts';
 
 export type NavigateTarget =
   | { storyId: string; viewMode?: 'story' | 'docs' | undefined }
@@ -25,6 +26,8 @@ type HubBridge = {
   context: () => StoryContext | undefined;
   entries: () => IndexEntry[];
   storyUrl: (id: string) => string;
+  /** Loads and draws stories as parts of another (`loadStory`, `createElement`). */
+  parts?: StoryParts;
 };
 
 export type Hub = {

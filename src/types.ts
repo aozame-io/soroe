@@ -288,6 +288,8 @@ export type RendererModule = {
   remountOnUpdate?: boolean | undefined;
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
   defaultRender?: (component: unknown, args: Args) => RenderResult;
+  /** `defaultRender` makes JSX elements, so its args may hold `children` and a `key` (addons use it). */
+  jsx?: boolean | undefined;
   /** Optional source snippet generator for the docs/source panel. */
   sourceSnippet?: (c: unknown, args: Args, name: string, p?: Parameters) => string | undefined;
   /**

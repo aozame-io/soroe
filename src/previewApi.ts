@@ -1,3 +1,5 @@
+import { lazyFrame, type PlayStop, walkFrame } from './client/preview/embedded/storyFrames';
+import type { LoadedStory } from './client/preview/embedded/storyParts';
 /**
  * `@soroe/soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
  *
@@ -15,11 +17,19 @@ import {
   onStory,
   type NavigateTarget,
 } from './client/preview/hub';
-import { lazyFrame, type PlayStop, walkFrame } from './client/preview/storyFrames';
-import type { Annotations, Globals, GlobalType, IndexEntry, StoryContext } from './types';
+import type {
+  Annotations,
+  Args,
+  Globals,
+  GlobalType,
+  IndexEntry,
+  RenderResult,
+  StoryContext,
+} from './types';
 
+export type { LoadedStory } from './client/preview/embedded/storyParts';
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
-export type { PlayStop } from './client/preview/storyFrames';
+export type { PlayStop } from './client/preview/embedded/storyFrames';
 export { experimental_getStatusStore } from './client/preview/statuses';
 export { makeDecorator, type MakeDecoratorOptions } from './makeDecorator';
 export { simulateDOMContentLoaded, simulatePageLoad } from './simulatePageLoad';
@@ -135,6 +145,21 @@ export function walkPlay(
   return walkFrame(frame, urlOf(storyId), visit);
 }
 
+/**
+ * Loads a story, to draw it as a part of another one: its component, args and arg types, and functions
+ * that prepare and render it. `scope` is a name for this use of it, since the same story may be there twice.
+ */
+export function loadStory(id: string, scope = id): Promise<LoadedStory | undefined> {
+  return hub().bridge?.parts?.loadStory(id, scope) ?? Promise.resolve(undefined);
+}
+
+/** Makes an element with the catalog's own JSX renderer (React, Preact or hono/jsx). `props` may hold a `key`. */
+export function createElement(type: unknown, props: Args): RenderResult {
+  const parts = hub().bridge?.parts;
+  if (parts === undefined) throw new Error('createElement() is only available in the canvas.');
+  return parts.createElement(type, props);
+}
+
 export type PreviewApi = {
   emit: typeof emit;
   on: typeof on;
@@ -148,6 +173,8 @@ export type PreviewApi = {
   indexEntries: typeof indexEntries;
   storyFrame: typeof storyFrame;
   walkPlay: typeof walkPlay;
+  loadStory: typeof loadStory;
+  createElement: typeof createElement;
 };
 
 export const previewApi: PreviewApi = {
@@ -163,6 +190,8 @@ export const previewApi: PreviewApi = {
   indexEntries,
   storyFrame,
   walkPlay,
+  loadStory,
+  createElement,
 };
 
 /**

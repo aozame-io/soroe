@@ -134,6 +134,12 @@ shows a story with the globals on screen; `storyFrame(id, { until: 2 })` stops i
 interactions. `walkPlay(iframe, id, visit)` plays a story in an iframe of your page and calls `visit` before the first
 interaction and after each, with the labels of what has run (`done`) and the story's `document`.
 
+`loadStory(id)`, specific to Soroe as well, loads a story so that another story can draw it as a part of itself. It
+resolves to the story's `component`, `args`, `argTypes` and `parameters`, with `prepare(context)`, which runs its
+loaders and `beforeEach`, and `render(changes, context, loaded)`, which draws it with its decorators and `changes`
+over its args. `createElement(type, props)` makes an element with the catalog's own JSX renderer (React, Preact or
+hono/jsx; it throws with any other). The [compose addon](../writing-stories/compose-screens.md) is built on the two.
+
 ## Events
 
 `@soroe/soroe/core-events` exports Storybook's event names, with the same values: `STORY_CHANGED`,

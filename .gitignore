@@ -12,6 +12,7 @@ lefthook-local.yml
 # scripts/reviewedShowcase.ts がビルドのあいだだけ作る写し
 examples/.showcase-review
 e2e/.hmr
+e2e/.compose
 e2e/.out
 test-results
 playwright-report
