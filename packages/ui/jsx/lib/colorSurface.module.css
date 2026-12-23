@@ -1,0 +1,105 @@
+.area {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+
+  /* The face takes the pointer, not the corners of the square around a round shape */
+  pointer-events: none;
+}
+
+.area.is-inside {
+  width: 72%;
+}
+
+.area.is-triangle.is-inside {
+  width: 100%;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+  forced-color-adjust: none;
+  border-radius: var(--soroe-radius-m);
+  box-shadow: inset 0 0 0 1px var(--soroe-input-border);
+}
+
+.is-disc > .face,
+.is-ring > .face {
+  border-radius: var(--soroe-radius-full);
+}
+
+.is-ring > .face {
+  /* The width of the ring is RING in colorShapes.ts. A mask takes any color that is all there */
+  mask: radial-gradient(closest-side, transparent calc(76% - 1px), var(--soroe-text) 76%);
+}
+
+.is-triangle > .face {
+  border-radius: 0;
+  box-shadow: none;
+
+  /* The corners of the triangle in colorShapes.ts */
+  clip-path: polygon(50% 0, 6.7% 75%, 93.3% 75%);
+}
+
+/* Read and moved with the keys; the face shows it */
+.axis {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* A ring in the two colors of the page, so that one of them shows on any color */
+.thumb,
+.halo {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  pointer-events: none;
+  border-radius: var(--soroe-radius-full);
+  translate: -50% -50%;
+}
+
+.thumb {
+  forced-color-adjust: none;
+  border: 3px solid var(--soroe-surface);
+  box-shadow:
+    0 0 0 2px var(--soroe-text),
+    var(--soroe-shadow-s);
+}
+
+.axis:focus-visible + .thumb,
+.axis:focus-visible + .halo {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 4px;
+}
+
+.hole {
+  position: absolute;
+  inset: 14%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.wheel {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+@media (forced-colors: active) {
+  .thumb {
+    border-color: Canvas;
+    box-shadow: 0 0 0 2px CanvasText;
+  }
+}

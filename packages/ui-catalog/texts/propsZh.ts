@@ -641,6 +641,41 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'As `#5b5bd6`. With `alpha` also `#5b5bd680`, where the last two digits say how much shows.':
+    '形如 `#5b5bd6`。加上 `alpha` 后也可以是 `#5b5bd680`，最后两位表示颜色的不透明程度。',
+  'The parts, in any order and with any layout between them.':
+    '放在里面的部件，顺序和它们之间的布局都可以自由安排。',
+  'Lets the color be see-through. Put a `ColorSlider channel="alpha"` in for it.':
+    '允许选择半透明的颜色。为此在里面放一个 `ColorSlider channel="alpha"`。',
+  'Only for a part outside of a `ColorGroup`: the color, as `#5b5bd6`.':
+    '仅在 `ColorGroup` 之外单独使用时指定：颜色，形如 `#5b5bd6`。',
+  'Only for a part outside of a `ColorGroup`.': '仅在 `ColorGroup` 之外单独使用时指定。',
+  'Its name for screen readers, in place of the names of what it changes: `Hue`, `Saturation`.':
+    '供屏幕阅读器使用的名称。省略时为它所改变的值的名称（`Hue`、`Saturation` 等）。',
+  'What goes into the middle: a `ColorPlane`, a `ColorTriangle`, a `ColorSample`.':
+    '放在圆环中间的内容：`ColorPlane`、`ColorTriangle`、`ColorSample` 等。',
+  'What it changes.': '它改变的值。',
+  'Its name for screen readers, in place of the name of the channel.':
+    '供屏幕阅读器使用的名称。省略时为该值的名称。',
+  'Says what the sample shows, in place of the code of the color: `New color`.':
+    '说明样本显示的是什么颜色，例如 `New color`。省略时朗读颜色代码。',
+  'A color to show beside it, to compare with: the one from before.':
+    '并排显示、用来比较的颜色，例如修改前的颜色。',
+  'What the colors are for, or what they are: `Label color`, `Brand colors`.':
+    '这些颜色的用途，或它们是什么：`Label color`、`Brand colors`。',
+  "The colors, each with a name that is said and shown on hover: `{ value: '#0f7b4d', title: 'Green' }`.":
+    "要排列的颜色，每种都有名称，名称会被朗读，悬停时也会显示：`{ value: '#0f7b4d', title: 'Green' }`。",
+  'Its name for screen readers, in place of `Color code`.':
+    '供屏幕阅读器使用的名称。省略时为 `Color code`。',
+  'How the color is written: `#5b5bd6`, `rgb(91 91 214)`, `hsl(240 60% 59.8%)`, `oklch(…)`.':
+    '颜色的写法：`#5b5bd6`、`rgb(91 91 214)`、`hsl(240 60% 59.8%)`、`oklch(…)`。',
+  "More than one shows a list to choose the format from: `['hex', 'rgb', 'hsl', 'oklch']`.":
+    "多于一种时会显示选择写法的列表：`['hex', 'rgb', 'hsl', 'oklch']`。",
+  'Its name, in place of `Pick a color from the screen`.':
+    '按钮的名称。省略时为 `Pick a color from the screen`。',
+  'Shows the label on the button, before the color. Else it is only said.':
+    '在按钮上、颜色之前显示标签。否则只会被朗读。',
+  'The side of the button that the panel lines up with.': '面板与按钮的哪一侧对齐。',
   "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
     "用文字说明图片里有什么：`Two cups on a table`。只有当它对旁边的文字没有任何补充时才写 `''`。",
   'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':

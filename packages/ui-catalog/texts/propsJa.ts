@@ -666,6 +666,41 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'As `#5b5bd6`. With `alpha` also `#5b5bd680`, where the last two digits say how much shows.':
+    '`#5b5bd6` の形。`alpha` を付けると `#5b5bd680` の形も使えます。最後の 2 桁が、どれだけ透けないかを表します。',
+  'The parts, in any order and with any layout between them.':
+    '中に置くパーツ。順番も、間のレイアウトも自由です。',
+  'Lets the color be see-through. Put a `ColorSlider channel="alpha"` in for it.':
+    '透ける色も選べるようにします。選ぶためのつまみとして `ColorSlider channel="alpha"` を中に置きます。',
+  'Only for a part outside of a `ColorGroup`: the color, as `#5b5bd6`.':
+    '`ColorGroup` の外で単体で使うときだけ指定します。`#5b5bd6` の形の色。',
+  'Only for a part outside of a `ColorGroup`.': '`ColorGroup` の外で単体で使うときだけ指定します。',
+  'Its name for screen readers, in place of the names of what it changes: `Hue`, `Saturation`.':
+    '読み上げソフト用の名前。省くと、変える値の名前（`Hue`、`Saturation` など）になります。',
+  'What goes into the middle: a `ColorPlane`, a `ColorTriangle`, a `ColorSample`.':
+    '輪の中に置くもの。`ColorPlane`、`ColorTriangle`、`ColorSample` など。',
+  'What it changes.': '変える値。',
+  'Its name for screen readers, in place of the name of the channel.':
+    '読み上げソフト用の名前。省くと、変える値の名前になります。',
+  'Says what the sample shows, in place of the code of the color: `New color`.':
+    '見本が何の色かを表す言葉。例: `New color`。省くと色のコードが読まれます。',
+  'A color to show beside it, to compare with: the one from before.':
+    '比べるために隣に並べる色。変える前の色など。',
+  'What the colors are for, or what they are: `Label color`, `Brand colors`.':
+    '何のための色か、またはどんな色の集まりか。例: `Label color`、`Brand colors`',
+  "The colors, each with a name that is said and shown on hover: `{ value: '#0f7b4d', title: 'Green' }`.":
+    "並べる色。それぞれに名前を付けます。名前は読み上げられ、ポインターを載せると出ます。例: `{ value: '#0f7b4d', title: 'Green' }`",
+  'Its name for screen readers, in place of `Color code`.':
+    '読み上げソフト用の名前。省くと `Color code` になります。',
+  'How the color is written: `#5b5bd6`, `rgb(91 91 214)`, `hsl(240 60% 59.8%)`, `oklch(…)`.':
+    '色の書き方。`#5b5bd6`、`rgb(91 91 214)`、`hsl(240 60% 59.8%)`、`oklch(…)` のどれか。',
+  "More than one shows a list to choose the format from: `['hex', 'rgb', 'hsl', 'oklch']`.":
+    "2 つ以上を渡すと、書き方を選ぶ一覧が出ます。例: `['hex', 'rgb', 'hsl', 'oklch']`",
+  'Its name, in place of `Pick a color from the screen`.':
+    'ボタンの名前。省くと `Pick a color from the screen` になります。',
+  'Shows the label on the button, before the color. Else it is only said.':
+    'ラベルをボタンの上にも、色の前に出します。付けなければ読み上げられるだけです。',
+  'The side of the button that the panel lines up with.': 'パネルをボタンのどちら側にそろえるか。',
   "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
     "画像に何が写っているかを言葉で書きます。例: `Two cups on a table`。`''` にするのは、横の文章に何も足さないときだけです。",
   'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
