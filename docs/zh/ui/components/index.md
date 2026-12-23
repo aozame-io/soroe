@@ -49,7 +49,7 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
-- `Image`：[图片和视频](./media.md)
+- `Image`、`Gallery`、`Carousel`、`MiniWindowHost`：[图片和视频](./media.md)
 
 ## 组织页面 {#arrange-the-page}
 
@@ -61,4 +61,4 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`：[音乐](./music.md)
 
-<!-- translated from: ac9890da30f7 -->
+<!-- translated from: af32f4e5b9a9 -->

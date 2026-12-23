@@ -142,7 +142,7 @@ export {
 export { Pagination, type PaginationProps } from './lib/pagination';
 export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
 export { InlineEdit, type InlineEditProps } from './lib/inlineEdit';
-export { Image, type ImageProps, type ImageSource } from './lib/image';
+export * from './lib/indexMedia';
 export {
   Chat,
   ChatMessage,

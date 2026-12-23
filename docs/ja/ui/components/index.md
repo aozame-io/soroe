@@ -50,7 +50,7 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
-- `Image`: [画像と動画](./media.md)
+- `Image`、`Gallery`、`Carousel`、`MiniWindowHost`: [画像と動画](./media.md)
 
 ## ページを組み立てる {#arrange-the-page}
 
@@ -62,4 +62,4 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`: [音楽](./music.md)
 
-<!-- translated from: ac9890da30f7 -->
+<!-- translated from: af32f4e5b9a9 -->

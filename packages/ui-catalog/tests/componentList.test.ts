@@ -11,18 +11,15 @@ const catalog = join(import.meta.dir, '..');
 const ui = join(catalog, '../ui');
 const all = Object.values(GROUPS).flat();
 
-/** A file and those it gives out whole (`export * from './lib/indexFrame'`). */
-async function withParts(file: string): Promise<string> {
-  const text = await Bun.file(join(ui, 'jsx', file)).text();
-  const parts = [...text.matchAll(/^export \* from '\.\/(?<part>[^']+)';$/gmu)];
-  const texts = await Promise.all(
-    parts.map((m) => Bun.file(join(ui, 'jsx', `${m.groups?.['part'] ?? ''}.ts`)).text()),
-  );
-  return [text, ...texts].join('\n');
-}
-
 test('each component that the list has is exported', async () => {
-  const texts = await Promise.all(['index.ts', 'soroe.ts'].map(withParts));
+  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
+  // The index hands on whole files too, where it has no room for their names
+  const parts = [...index.matchAll(/^export \* from '\.\/(?<file>[\w/]+)';$/gmu)].map(
+    (found) => `jsx/${found.groups?.['file'] ?? ''}.ts`,
+  );
+  const texts = await Promise.all(
+    ['jsx/index.ts', 'jsx/soroe.ts', ...parts].map((file) => Bun.file(join(ui, file)).text()),
+  );
   const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
   const have = all.flatMap((part) => part.have ?? []);
   expect(have.length).toBeGreaterThan(20);
@@ -39,7 +36,7 @@ test('the page shows every group, and no title twice', async () => {
 });
 
 async function publicNames(): Promise<string[]> {
-  const index = await withParts('index.ts');
+  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
   return [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
     (m.groups?.['list'] ?? '')
       .split(',')
