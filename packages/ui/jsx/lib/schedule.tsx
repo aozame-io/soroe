@@ -1,17 +1,19 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ChevronLeftIcon, ChevronRightIcon } from '#icons';
-import { useId } from '#jsx';
+import { useId, useRef } from '#jsx';
 
 import { Button, IconButton } from '../button';
 import { SegmentedControl } from '../toggle';
 import { calendarOf } from './calendars';
 import { useLocale, useWords } from './context';
 import { dateOf, directionOf, localToday, weekStartOf, type Weekday } from './dates';
+import { VisuallyHidden } from './layout';
 import { formatsOf } from './scheduleFormats';
 import { MonthView } from './scheduleMonth';
+import { useMoving } from './scheduleMoving';
 import type { ScheduleEvent } from './scheduleParts';
-import { daysShown, stepped, type ScheduleView } from './scheduleTimes';
+import { daysShown, isWholeDay, stepped, type ScheduleView, type Times } from './scheduleTimes';
 import { WeekView } from './scheduleWeek';
 
 import s from './schedule.module.css';
@@ -33,6 +35,11 @@ export type ScheduleProps<E extends ScheduleEvent> = {
   onOpen?: (event: E) => void;
   /** A press on the button of a day, or on a free hour: add an event at these times, or ask for the rest first. */
   onCreate?: (times: { start: string; end: string }) => void;
+  /**
+   * With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the
+   * event and its new times, as long as before: put them into the event, or leave it to refuse.
+   */
+  onMove?: (event: E, times: { start: string; end: string }) => void;
   /** The language and the country: the words, the day a week begins with, 12 or 24 hours. */
   locale?: string;
   /** The day a week begins with, 0 for Sunday. Else as usual in the country. */
@@ -59,6 +66,8 @@ export type ScheduleProps<E extends ScheduleEvent> = {
   addLabel?: (day: string) => string;
   /** The events of a day that the month does not show: `(count) => count + " more"`. */
   moreText?: (count: number) => string;
+  /** Said after a move: `(title, when) => title + ", " + when`. */
+  movedText?: (title: string, when: string) => string;
 };
 
 const VIEWS = ['month', 'week', 'day'] as const;
@@ -104,7 +113,26 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
       onDayChange(to);
       onViewChange(next);
     });
-  const shared = { locale, events, today, onOpen, onCreate, goTo, addLabel };
+  const scrollRef = useRef<HTMLDivElement>(null);
+  /** The days and the times as they are read out: `Tuesday, December 22, 2026, 9:30 – 10:00 AM`. */
+  const when = (times: Times): string => {
+    const isWhole = isWholeDay(times);
+    const [from, to] = [times.start, times.end].map(
+      (at) => new Date(isWhole ? `${at}T00:00:00Z` : `${at}:00Z`),
+    );
+    return format
+      .intlOf({ dateStyle: 'full', ...(isWhole ? {} : { timeStyle: 'short' }) })
+      .formatRange(from ?? 0, to ?? 0);
+  };
+  const moving = useMoving({
+    events,
+    view,
+    onMove: props.onMove,
+    onShow: onDayChange,
+    say: (event, times) => (props.movedText ?? words.movedEvent)(event.title, when(times)),
+    root: () => scrollRef.current,
+  });
+  const shared = { locale, events, today, onOpen, onCreate, goTo, addLabel, moving };
   return (
     <div
       className={s['schedule']}
@@ -141,14 +169,21 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
           />
         )}
       </div>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 横に長い予定表を、キーボードでも動かせるように */}
-      <div className={s['scroll']} role="group" aria-labelledby={titleId} tabIndex={0}>
+      <div
+        className={s['scroll']}
+        role="group"
+        aria-labelledby={titleId}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 横に長い予定表を、キーボードでも動かせるように
+        tabIndex={0}
+        ref={scrollRef}
+      >
         {view === 'month' ? (
           <MonthView {...shared} day={day} weekStart={weekStart} most={most} moreText={moreText} />
         ) : (
           <WeekView {...shared} days={days} hours={hours} now={now} allDayLabel={allDayLabel} />
         )}
       </div>
+      {moving ? <VisuallyHidden status>{moving.said}</VisuallyHidden> : null}
     </div>
   );
 }

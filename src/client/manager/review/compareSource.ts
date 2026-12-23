@@ -1,38 +1,60 @@
-/** The catalog this one is compared with (`compare` in the config), and what is known about it. */
+/**
+ * The catalogs this one is compared with (`compare` in the config), the one that is chosen, and what
+ * is known about each.
+ */
 import { isRecord } from '../../../guards';
-import { composeRefIndex, toCompareRef, type Ref } from '../../../options/refs';
+import { composeRefIndex, toCompareRefs, type Ref } from '../../../options/refs';
+import { t } from '../../i18n';
 import { fetchRefIndex, refEntryOf } from '../sidebar/refs';
 import { type CompareView, state } from '../state';
 
-function readSource(): Ref | undefined {
+function readSources(): Ref[] {
   try {
     const parsed: unknown = JSON.parse(document.querySelector('#soroe-config')?.textContent ?? '');
-    return isRecord(parsed) ? toCompareRef(parsed['compare']) : undefined;
+    return isRecord(parsed) ? toCompareRefs(parsed['compare']) : [];
   } catch {
-    return undefined;
+    return [];
   }
 }
 
-export const source = readSource();
+/** In the order of the config: the first is the one a comparison opens with. */
+export const sources = readSources();
 
-/** The ids of its stories, once loaded. */
-let stories: Set<string> | 'loading' | 'failed' | undefined;
+/** The catalog the comparison shows: the one the address names (`compareWith=`), else the first. */
+export const source = (): Ref | undefined =>
+  sources.find((s) => s.id === state.compareWith) ?? sources[0];
 
-/** Loads the list of its stories when first asked, and says whether it did: a catalog nobody compares is not loaded. */
+/** What the UI calls a catalog. Without a title, one of several is known by its address. */
+export function nameOf(one: Ref): string {
+  if (one.title !== '') return one.title;
+  return sources.length > 1 ? one.url : t('Before');
+}
+
+/** Whether this page may reach into the catalog's frame: to scroll it, and to tell it what to show. */
+export const onThisOrigin = (ref: Ref): boolean =>
+  new URL(ref.url, location.href).origin === location.origin;
+
+/** The ids of each catalog's stories, once loaded. */
+const stories = new Map<Ref, Set<string> | 'loading' | 'failed'>();
+
+/** Loads the list of the chosen catalog's stories when first asked, and says whether it did: a catalog nobody compares is not loaded. */
 export async function loadSource(): Promise<boolean> {
-  if (source === undefined || stories !== undefined) return false;
-  stories = 'loading';
-  const answer = await fetchRefIndex(source);
-  stories =
+  const from = source();
+  if (from === undefined || stories.has(from)) return false;
+  stories.set(from, 'loading');
+  const answer = await fetchRefIndex(from);
+  stories.set(
+    from,
     answer !== undefined && 'data' in answer
-      ? new Set([...composeRefIndex(source, answer.data).refEntries.values()].map((e) => e.id))
-      : 'failed';
+      ? new Set([...composeRefIndex(from, answer.data).refEntries.values()].map((e) => e.id))
+      : 'failed',
+  );
   return true;
 }
 
 /** Only stories of this catalog: composed ones have no earlier version there. */
 export const canCompare = (): boolean =>
-  source !== undefined &&
+  sources.length > 0 &&
   state.viewMode === 'story' &&
   state.selectedId !== undefined &&
   refEntryOf(state.selectedId) === undefined;
@@ -40,9 +62,11 @@ export const canCompare = (): boolean =>
 export type SourceStatus = 'loading' | 'failed' | 'missing' | 'ready';
 
 export function sourceStatus(): SourceStatus {
-  if (stories === undefined || stories === 'loading') return 'loading';
-  if (stories === 'failed') return 'failed';
-  return state.selectedId !== undefined && stories.has(state.selectedId) ? 'ready' : 'missing';
+  const from = source();
+  const known = from === undefined ? undefined : stories.get(from);
+  if (known === undefined || known === 'loading') return 'loading';
+  if (known === 'failed') return 'failed';
+  return state.selectedId !== undefined && known.has(state.selectedId) ? 'ready' : 'missing';
 }
 
 /** The view on screen now: nothing while the other catalog has no such story. */

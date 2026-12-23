@@ -29,7 +29,7 @@ import { openSelectedInEditor, selectedFile } from '../openInEditor';
 import { onRight } from '../panels/panelSize';
 import { getConfig, visibleTools, type ToolSpec } from '../registry';
 import { toggleCompare } from '../review/compare';
-import { canCompare, source } from '../review/compareSource';
+import { canCompare, sources } from '../review/compareSource';
 import { shortcutLabel } from '../settings/shortcuts';
 import { feature, state } from '../state';
 import { onDocsPage, onGrid, storyOnly, withoutStory } from '../storyOnly';
@@ -102,7 +102,7 @@ function endItems(app: App): Item[] {
           </span>,
         )),
     ...registered(app, 'end'),
-    ...(canCompare() || (docs && source !== undefined)
+    ...(canCompare() || (docs && sources.length > 0)
       ? core(
           'compare',
           <ToolButton

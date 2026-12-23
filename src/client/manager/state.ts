@@ -131,6 +131,8 @@ export type State = {
   previewReady: boolean;
   /** Comparing with the catalog of the config's `compare` (`compare=` in the URL). */
   compare: CompareView | undefined;
+  /** Which of the config's catalogs, by id (`compareWith=` in the URL). The first one when it names none. */
+  compareWith: string | undefined;
   urlArgs: Args | undefined;
   /** URL of the addon page shown instead of the canvas (`types.experimental_PAGE`). */
   page: string | undefined;
@@ -176,6 +178,7 @@ export const state: State = {
   zoom: 1,
   previewReady: false,
   compare: undefined,
+  compareWith: undefined,
   urlArgs: undefined,
   page: undefined,
   tagFilters: { included: [], excluded: [] },
