@@ -736,9 +736,15 @@ describe('manager', () => {
     }
   });
 
-  test('render time, errors without controls', () => {
+  test('render time, errors without controls', async () => {
+    const { getConfig, setConfig } = await import('../../src/client/manager/registry');
+    const toolbarBefore = getConfig().toolbar ?? {};
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
-    expect($('.soroe-badge').textContent).toBe('12 ms');
+    // Off until the project turns it on
+    expect($$('[title="Render time"]')).toEqual([]);
+    setConfig({ toolbar: { ...toolbarBefore, renderTime: { hidden: false } } });
+    fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
+    expect($('[title="Render time"]').textContent).toBe('12 ms');
     fromPreview({ type: 'storyError', id: 'components-button--secondary', message: 'kaboom' });
     expect($('.soroe-controls')).toBeDefined();
     const prepared = {
@@ -780,6 +786,7 @@ describe('manager', () => {
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
     fromPreview({ type: 'docsRendered', id: 'components-button--docs', ms: 34 });
     expect($('[title="Render time"]').textContent).toBe('12 ms');
+    setConfig({ toolbar: toolbarBefore });
   });
 
   test('toolbar: zoom, background, grid, outline, viewport, rotate', () => {

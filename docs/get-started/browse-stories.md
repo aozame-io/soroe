@@ -102,8 +102,8 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 - the accessibility vision simulator;
 - the [rulers and measure](../essentials/measure-and-outline.md) tool and the [color picker](../essentials/color-picker.md);
 - toolbar menus from your [globals](../essentials/toolbars-and-globals.md), such as a theme or locale;
-- on the right: the render time in milliseconds, of the story or of the whole docs page with its stories. The time to
-  load the code is not included;
+- on the right: the [render time](../configure/features-and-behavior.md#render-time) in milliseconds, when the catalog
+  turns it on;
 - also on the right: reload the story (remount), full screen, open the canvas in a new tab, copy the story link and,
   on the dev server, open the story file in your editor.
 

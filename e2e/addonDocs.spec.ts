@@ -11,13 +11,17 @@ test.describe('addon-docs', () => {
     await expect(docs).toContainText('Something went wrong.');
   });
 
-  test('should show the render time of the page in the toolbar, as for a story', async ({
+  test('should show the render time in the toolbar of a catalog that asks for it', async ({
     catalog,
   }) => {
-    await catalog.open('vanilla', 'path=/docs/html-alert--docs');
+    await catalog.open('hono', 'path=/docs/hono-toggle--docs');
     await expect(catalog.page.getByTitle('Render time of the whole page')).toHaveText(/^\d+ ms$/u);
-    await catalog.navigateToStory('html-alert--error');
+    await catalog.navigateToStory('hono-toggle--off');
     await expect(catalog.page.getByTitle('Render time', { exact: true })).toHaveText(/^\d+ ms$/u);
+    // Off unless the catalog turns it on
+    await catalog.open('vanilla', 'path=/story/html-alert--error');
+    await expect(catalog.tool('Remount component')).toBeVisible();
+    await expect(catalog.page.getByTitle('Render time', { exact: true })).toHaveCount(0);
   });
 
   test('should edit the args of the primary story on the page', async ({ catalog }) => {

@@ -80,6 +80,8 @@ export const translations: Record<string, Record<string, string>> = {
       '再実行のボタンでもう一度動かせます。CI では `soroe test` が同じものを動かします。',
     'Rendering in the toolbar: ask for reduced motion, more contrast or print styles.':
       'ツールバーの表示環境: 動きを減らす設定、強いコントラスト、印刷用のスタイルを試せます。',
+    'The number at the right of the toolbar is the render time. A catalog turns it on in its settings.':
+      'ツールバーの右側の数字は描画時間です。カタログの設定でオンにすると出ます。',
     'Measure and inspect': '寸法を測って、要素を調べる',
     'Press M and hover a cell: its margin, border, padding and size.':
       'M キーを押してセルにポインターを重ねると、マージン・枠線・パディング・大きさが出ます。',
@@ -261,6 +263,8 @@ export const translations: Record<string, Record<string, string>> = {
       '用重新运行按钮再执行一次。在 CI 中，`soroe test` 会运行同样的内容。',
     'Rendering in the toolbar: ask for reduced motion, more contrast or print styles.':
       '工具栏中的呈现环境：可模拟减少动态效果、提高对比度或打印样式。',
+    'The number at the right of the toolbar is the render time. A catalog turns it on in its settings.':
+      '工具栏右侧的数字是渲染时间，在目录的设置中开启后显示。',
     'Measure and inspect': '测量与检查',
     'Press M and hover a cell: its margin, border, padding and size.':
       '按 M 键并将指针移到单元格上：查看外边距、边框、内边距和尺寸。',
