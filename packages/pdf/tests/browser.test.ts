@@ -192,6 +192,30 @@ test('the search counts the places in the whole file, colors them and brings the
   expect(await view.evaluate<string>(FIELD)).toBe('250');
 }, 60_000);
 
+test('the small pictures are painted for the pages in the column, and a press goes to the page', async () => {
+  await open('hono', 'file=long.pdf');
+  await seen(PAINTED(1), '1');
+  await view.evaluate(click('Pages'));
+  const PICTURES = `document.querySelectorAll('nav canvas').length`;
+  const shown = await seen<number>(`${PICTURES} > 2`, PICTURES);
+  // 500 buttons, and pictures only for the few in the column and just below it
+  expect(await view.evaluate<number>(`document.querySelectorAll('nav button').length`)).toBe(500);
+  expect(shown).toBeLessThan(20);
+  // A picture is the page: not blank, and as tall as the page is to its width
+  const picture = await view.evaluate<{ ink: boolean; shape: number }>(`(() => {
+    const canvas = document.querySelector('nav canvas');
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    return { ink: pixels.some((value, at) => at % 4 !== 3 && value < 128), shape: canvas.height / canvas.width };
+  })()`);
+  expect(picture.ink).toBe(true);
+  expect(picture.shape).toBeCloseTo(842 / 595, 1);
+  await view.evaluate(`document.querySelector('nav button[data-thumb="4"]').click()`);
+  expect(await seen<string>(`${FIELD} === '4'`, FIELD)).toBe('4');
+  expect(
+    await view.evaluate<string>(`document.querySelector('nav [aria-current]').dataset.thumb`),
+  ).toBe('4');
+}, 60_000);
+
 test('Japanese text whose font is not in the file is read with pdf.js’s character maps, on a worker', async () => {
   app.asked.length = 0;
   await open('react', 'file=ja.pdf&worker');

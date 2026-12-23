@@ -11,6 +11,7 @@ import type { PdfZoom } from './layout';
 import { PdfBar } from './pdfBar';
 import { pdfjsEngine } from './pdfjs';
 import { saveBytes } from './save';
+import { createThumbs, type Thumbs } from './thumbs';
 import { createViewer, type Viewer, type ViewerState } from './viewer';
 import { fileNameOf, percentOf, wordsOf, type PdfOwnWords } from './words';
 
@@ -31,6 +32,8 @@ export type PdfViewerProps = {
   onZoomChange?: (zoom: PdfZoom) => void;
   /** A button that saves the file. A text is the name of the saved file. */
   download?: boolean | string;
+  /** `false` takes away the button that shows small pictures of the pages; `'open'` shows them from the start. */
+  thumbnails?: boolean | 'open';
   /** `false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard. */
   search?: boolean;
   /** The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens. */
@@ -87,6 +90,9 @@ export function PdfViewer(props: PdfViewerProps) {
   const words = wordsOf(locale, props.words);
   const [state, setState] = useState<ViewerState>(START);
   const [finding, setFinding] = useState(false);
+  const [listing, setListing] = useState(props.thumbnails === 'open');
+  const panelRef = useRef<HTMLElement>(null);
+  const thumbsRef = useRef<Thumbs | undefined>(undefined);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | undefined>(undefined);
   // What the viewer calls later is what the app passes now
@@ -150,6 +156,36 @@ export function PdfViewer(props: PdfViewerProps) {
   }, [words.pageName, words.failedPage]);
 
   const ready = state.status === 'ready';
+  // The pictures are made anew for another file, which has other pages
+  const shown = listing && ready && props.thumbnails !== false ? state.pages : 0;
+  useEffect(() => {
+    const [panel, opened] = [panelRef.current, viewerRef.current?.opened()];
+    if (shown === 0 || panel === null || opened === undefined) return undefined;
+    const now = latestRef.current;
+    const made = createThumbs(panel, {
+      ...opened,
+      classes: {
+        list: s['thumb-list'] ?? '',
+        item: s['thumb'] ?? '',
+        picture: s['thumb-picture'] ?? '',
+        number: s['thumb-number'] ?? '',
+      },
+      label: now.words.pageName,
+      current: now.state.page,
+      onPick: (to) => viewerRef.current?.goTo(to),
+    });
+    thumbsRef.current = made;
+    return () => {
+      made.destroy();
+      thumbsRef.current = undefined;
+    };
+  }, [shown]);
+  useEffect(() => {
+    thumbsRef.current?.setCurrent(state.page);
+  }, [state.page]);
+  useEffect(() => {
+    thumbsRef.current?.setLabel(words.pageName);
+  }, [words.pageName]);
   const save = async (): Promise<void> => {
     const bytes = await viewerRef.current?.data();
     if (bytes !== undefined) saveBytes(bytes, fileNameOf(download, src));
@@ -177,6 +213,10 @@ export function PdfViewer(props: PdfViewerProps) {
         locale={locale}
         download={download !== false}
         finding={searchable ? finding : undefined}
+        listing={props.thumbnails === false ? undefined : listing}
+        onList={() => {
+          setListing(!listing);
+        }}
         pageNow={() => latestRef.current.state.page}
         onGoTo={(to) => viewerRef.current?.goTo(to)}
         onZoom={(to) => viewerRef.current?.setZoom(to)}
@@ -199,35 +239,46 @@ export function PdfViewer(props: PdfViewerProps) {
         />
       ) : null}
       <div className={s['body']}>
-        {/* The pages are put in here by viewer.ts: nothing is drawn inside */}
-        <div
-          ref={scrollerRef}
-          className={s['pages']}
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- what scrolls has to take the keyboard: the arrow keys and Page Down move the pages
-          tabIndex={0}
-          role="group"
-          aria-label={words.document}
-          aria-busy={state.status === 'loading' ? 'true' : undefined}
+        <nav
+          ref={panelRef}
+          className={s['thumbs']}
+          aria-label={words.thumbnails}
+          hidden={shown === 0}
         />
-        <div className={s['cover']} hidden={ready}>
-          <p
-            className={cx(s['status'], state.status === 'error' ? s['is-error'] : s['is-loading'])}
-            role="status"
-          >
-            {state.status === 'loading' ? <Spinner /> : null}
-            {state.status === 'loading' ? (
-              <span>
-                {words.loading}
-                {state.progress === undefined || state.progress >= 1
-                  ? ''
-                  : ` ${percentOf(state.progress, locale)}`}
-              </span>
+        <div className={s['main']}>
+          {/* The pages are put in here by viewer.ts: nothing is drawn inside */}
+          <div
+            ref={scrollerRef}
+            className={s['pages']}
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- what scrolls has to take the keyboard: the arrow keys and Page Down move the pages
+            tabIndex={0}
+            role="group"
+            aria-label={words.document}
+            aria-busy={state.status === 'loading' ? 'true' : undefined}
+          />
+          <div className={s['cover']} hidden={ready}>
+            <p
+              className={cx(
+                s['status'],
+                state.status === 'error' ? s['is-error'] : s['is-loading'],
+              )}
+              role="status"
+            >
+              {state.status === 'loading' ? <Spinner /> : null}
+              {state.status === 'loading' ? (
+                <span>
+                  {words.loading}
+                  {state.progress === undefined || state.progress >= 1
+                    ? ''
+                    : ` ${percentOf(state.progress, locale)}`}
+                </span>
+              ) : null}
+              {state.status === 'error' ? words.errors[state.error ?? 'unknown'] : null}
+            </p>
+            {state.status === 'error' && state.error !== 'password' ? (
+              <Button onClick={() => viewerRef.current?.retry()}>{words.retry}</Button>
             ) : null}
-            {state.status === 'error' ? words.errors[state.error ?? 'unknown'] : null}
-          </p>
-          {state.status === 'error' && state.error !== 'password' ? (
-            <Button onClick={() => viewerRef.current?.retry()}>{words.retry}</Button>
-          ) : null}
+          </div>
         </div>
       </div>
     </section>

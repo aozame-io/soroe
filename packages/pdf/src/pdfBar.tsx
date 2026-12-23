@@ -4,6 +4,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   DownloadIcon,
+  PanelLeftIcon,
   SearchIcon,
   ZoomInIcon,
   ZoomOutIcon,
@@ -38,6 +39,9 @@ export type PdfBarProps = {
   words: PdfWords;
   locale: string;
   download: boolean;
+  /** Whether the small pictures of the pages are shown; left out, there is no button for them. */
+  listing: boolean | undefined;
+  onList: () => void;
   /** Whether the search is open; left out, there is no button for it. */
   finding: boolean | undefined;
   /** The page of this very moment, which a draw may not have shown yet. */
@@ -51,8 +55,8 @@ export type PdfBarProps = {
 
 /** The bar of the viewer: the page, the zoom, the search and the button that saves the file. */
 export function PdfBar(props: PdfBarProps) {
-  const { state, words, locale, download, finding, pageNow } = props;
-  const { onGoTo, onZoom, onZoomStep, onSave, onFind } = props;
+  const { state, words, locale, download, finding, listing, pageNow } = props;
+  const { onGoTo, onZoom, onZoomStep, onSave, onFind, onList } = props;
   const numberRef = useRef<HTMLInputElement>(null);
   const scalesRef = useRef<HTMLSelectElement>(null);
   // The two fields are the browser's own: what they show is set here, not drawn, so that typing a
@@ -78,6 +82,16 @@ export function PdfBar(props: PdfBarProps) {
 
   return (
     <div className={s['bar']} role="group" aria-label={words.tools}>
+      {listing === undefined ? null : (
+        <ToolButton
+          icon={<PanelLeftIcon />}
+          label={words.thumbnails}
+          pressed={listing}
+          disabled={!ready}
+          onClick={onList}
+        />
+      )}
+      {listing === undefined ? null : <ToolSeparator />}
       <ToolButton
         icon={<ChevronUpIcon />}
         label={words.previous}

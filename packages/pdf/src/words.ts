@@ -15,6 +15,8 @@ export type PdfWords = {
   fitWidth: string;
   fitPage: string;
   download: string;
+  /** The button that shows the small pictures of the pages, and the name of their column. */
+  thumbnails: string;
   /** The button that opens the search, and the name of its row. */
   find: string;
   /** The name of the field of the search, and what it says while it is empty. */
@@ -49,6 +51,7 @@ export const en: PdfWords = {
   fitWidth: 'Fit width',
   fitPage: 'Fit page',
   download: 'Download',
+  thumbnails: 'Pages',
   find: 'Find in the file',
   findField: 'Text to find',
   findPrevious: 'Previous match',
@@ -83,6 +86,7 @@ export const ja: PdfWords = {
   fitWidth: '幅に合わせる',
   fitPage: 'ページ全体',
   download: 'ダウンロード',
+  thumbnails: 'ページの一覧',
   find: 'ファイル内を検索',
   findField: '検索する文字',
   findPrevious: '前の結果',
@@ -117,6 +121,7 @@ export const zh: PdfWords = {
   fitWidth: '适合宽度',
   fitPage: '适合页面',
   download: '下载',
+  thumbnails: '页面列表',
   find: '在文件中查找',
   findField: '要查找的文字',
   findPrevious: '上一个结果',

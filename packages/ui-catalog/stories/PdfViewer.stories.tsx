@@ -78,6 +78,32 @@ export const Japanese: Story = { args: { src: FILES.japanese, label: '四半期�
 /** Five hundred pages. The page number takes you anywhere at once. */
 export const LongFile: Story = { args: { src: FILES.long, label: 'A long book', page: 250 } };
 
+/**
+ * The button at the start of the bar shows a column of small pictures of the pages; `thumbnails="open"`
+ * shows it from the start. A press goes to the page, and the arrow keys go through the column.
+ */
+export const Thumbnails: Story = {
+  args: { src: FILES.long, label: 'A long book', thumbnails: 'open' },
+  play: inEnglish(async ({ canvas }) => {
+    const pages = await canvas.findByRole('navigation', { name: 'Pages' });
+    await waitFor(() => expect(pages.querySelector('canvas')).not.toBeNull());
+    await expect(pages.querySelectorAll('button')).toHaveLength(500);
+  }),
+};
+
+/**
+ * The magnifying glass, or Ctrl+F and ⌘F inside the viewer, searches the whole file, also the pages
+ * that are not painted. Enter goes to the next place and Shift+Enter to the one before.
+ */
+export const Search: Story = {
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await waitFor(() => expect(canvas.getByRole('textbox', { name: 'Page' })).toHaveValue('1'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find in the file' }));
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Text to find' }), 'report');
+    await waitFor(() => expect(canvas.getByRole('search')).toHaveTextContent(/1 of \d+/u));
+  }),
+};
+
 /** While the file is on its way. Nothing is shown in the first 0.3 seconds: a file that is there at once does not flash. */
 export const Loading: Story = { args: { engine: WAITING } };
 

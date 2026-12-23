@@ -241,6 +241,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
       labels = next;
       sheets.relabel();
     },
+    opened: () => (file === undefined ? undefined : { file, first: sheets.first() }),
     find: finder.search,
     findStep: finder.step,
     retry() {

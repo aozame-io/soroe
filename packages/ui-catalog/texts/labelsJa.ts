@@ -149,4 +149,6 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Download: '保存のボタン',
   'Whole Page': 'ページ全体',
   'Long File': '長いファイル',
+  Thumbnails: 'ページの一覧',
+  Search: '検索',
 };

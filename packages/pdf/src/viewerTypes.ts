@@ -1,7 +1,7 @@
 /** What the viewer is given, what it reports and what it can be asked to do. */
-import type { PdfEngine, PdfError, PdfErrorKind, PdfSource } from './engine';
+import type { PdfEngine, PdfError, PdfErrorKind, PdfFile, PdfSource } from './engine';
 import type { Found } from './finder';
-import type { PdfZoom } from './layout';
+import type { PageSize, PdfZoom } from './layout';
 
 export type ViewerState = {
   status: 'loading' | 'ready' | 'error';
@@ -62,6 +62,8 @@ export type Viewer = {
   find: (query: string) => void;
   /** To the next place the text was found, or with -1 to the one before. */
   findStep: (by: 1 | -1) => void;
+  /** The open file and the size of its first page, for the small pictures of the pages. */
+  opened: () => { file: PdfFile; first: PageSize } | undefined;
   /** Opens the file again, after a failure. */
   retry: () => void;
   /** The bytes of the file, to save it. */
