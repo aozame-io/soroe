@@ -54,3 +54,16 @@
     display: none;
   }
 }
+
+/* on a page without a toolbar: the button that opens the bar */
+.corner {
+  position: fixed;
+  /* stylelint-disable-next-line soroe/token-values -- one above the layer of the drawing (10, src/addons/draw/layer.ts), below the menus */
+  z-index: 11;
+  margin: var(--soroe-space-m);
+  color: var(--soroe-bar-text);
+  background: var(--soroe-bar-bg);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}

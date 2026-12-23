@@ -1,0 +1,48 @@
+import { Canvas } from '@soroe/soroe/blocks';
+
+import * as ButtonStories from '../../components/Button.stories';
+import * as CoffeeCardStories from '../../components/CoffeeCard.stories';
+import * as StatCardStories from '../../components/StatCard.stories';
+
+# コーヒー店のコンポーネント
+
+MDX で書いた発表です。載っているコンポーネントは本物です。
+
+---
+
+## カタログの中にスライドを置く理由
+
+- スライドの上のコンポーネントは**動きます**。押すことも、Tab で移ることもできます
+- 古くなりません。スライドが見せるのは、ストーリーの写真ではなくストーリーそのものです
+- 1 つのファイルが、発表にも、読むページにもなります
+
+---
+
+## スクリーンショットではなく、本物のボタン
+
+<Canvas of={ButtonStories.Primary} />
+
+---
+
+## 2 つ並べる
+
+<div data-slide-columns>
+  <Canvas of={CoffeeCardStories.Default} sourceState="none" />
+  <Canvas of={StatCardStories.Up} sourceState="none" />
+</div>
+
+---
+
+## コードはコードのまま
+
+```tsx
+export const Primary: Story = {
+  args: { children: 'Order now', variant: 'primary' },
+};
+```
+
+---
+
+## ありがとうございました
+
+<kbd>F</kbd> で全画面にし、<kbd>←</kbd> <kbd>→</kbd> で前後に移ります。

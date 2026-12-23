@@ -37,7 +37,7 @@ export default preview;
 適用されるモードは、ユーザーがボタンか設定ページで選んだもの、`current`、OS の設定（変わったらそれに従う）の順で決まります。
 選択は `localStorage` に保存されます。
 
-ドキュメントページも UI のモードに従います。`stylePreview` か `useDarkMode()` を使うストーリーでは、スタイルで背景色を付けて
+ドキュメントページも UI のモードに従い、そのモードに渡したテーマの色になります。`stylePreview` か `useDarkMode()` を使うストーリーでは、スタイルで背景色を付けて
 いなければ、ストーリーの後ろのページも UI のモードに従います。
 
 ストーリーは UI のモードに従います。ストーリーだけ別のモードにするには、設定ページの**コンポーネントのライト / ダーク**で
@@ -81,4 +81,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 `UPDATE_DARK_MODE` を送ると、モードが切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
-<!-- translated from: e4ebace66a2e -->
+<!-- translated from: fda5bc918f92 -->

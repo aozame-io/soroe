@@ -184,6 +184,22 @@ Chromatic 向けに書いたストーリーはそのまま使えます。`parame
 `test --visual --snapshots <tmp> --missing skip` を実行します。どちらのスクリーンショットも同じ OS とフォントで撮るので、実際の
 変化だけが出ます。意図した変化も不具合と同じように見えるので、ジョブを失敗させるのではなく、違いを報告するだけにしてください。
 
+同じことは手元のマシンでもできます。まだコミットしていない変更で見た目がどう変わったかを確かめられます。前もって撮っておくものは無く、
+何もコミットしません。手順は次のとおりです。
+
+```sh
+git worktree add --detach /tmp/base HEAD
+ln -s "$PWD/node_modules" /tmp/base/node_modules
+(cd /tmp/base && bunx soroe test -u --snapshots /tmp/base-shots)
+bunx soroe test --visual --snapshots /tmp/base-shots
+git worktree remove --force /tmp/base
+```
+
+2 回目の実行は見た目が変わったストーリーを `changed`、最後のコミットに無いストーリーを `new` と表示します。画像は
+[レポート](#reading-the-results)にあります。リポジトリのルートで実行してください。カタログがサブフォルダにあるときは、`/tmp/base` の
+同じサブフォルダに `cd` し、そのフォルダの `node_modules` もリンクしてください。ブランチを比べるときは、`HEAD` の代わりにそのベース
+（`origin/main`）を書いてください。
+
 ## どのマシンでも同じ画像にする {#same-pixels-on-every-machine}
 
 OS や入っているフォントが違うと、スクリーンショットは少しずつ変わります。どのマシンでも一致する基準画像にするには、同じコンテナで作り、
@@ -194,4 +210,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 63d671cd3ac7 -->
+<!-- translated from: 635e0473f2a0 -->

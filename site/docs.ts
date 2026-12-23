@@ -21,6 +21,7 @@ export const EXCLUDED = [
   'ACCESSIBILITY.md',
   'AI-AGENTS.md',
   'ARCHITECTURE.md',
+  'MERGE.md',
   'PLAN.md',
   'RELEASE.md',
   'STORYBOOK-PARITY.md',

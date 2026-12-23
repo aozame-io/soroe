@@ -198,6 +198,22 @@ the pull request. Both sets of screenshots come from the same OS and fonts, so o
 up. Report the differences rather than failing the job, since intended changes look the same as
 regressions.
 
+The same works on your own machine, to see what your uncommitted changes did to the look. Nothing has
+to be captured beforehand and nothing is committed:
+
+```sh
+git worktree add --detach /tmp/base HEAD
+ln -s "$PWD/node_modules" /tmp/base/node_modules
+(cd /tmp/base && bunx soroe test -u --snapshots /tmp/base-shots)
+bunx soroe test --visual --snapshots /tmp/base-shots
+git worktree remove --force /tmp/base
+```
+
+The second run lists each story that looks different as `changed`, and each story that the last commit
+does not have as `new`. The pictures are in the [report](#reading-the-results). Run it from the root of
+the repository; when the catalog is in a subfolder, `cd` into the same subfolder of `/tmp/base` and link
+that folder's `node_modules` too. For a branch, write its base (`origin/main`) in place of `HEAD`.
+
 ## Same pixels on every machine
 
 Screenshots made on different operating systems, or with different fonts installed, differ slightly.

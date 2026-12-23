@@ -12,6 +12,8 @@ import { currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, readSidebar } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
 import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
+import { LLMS_FILE, llmsPages, llmsText } from '../site/llms';
+import { ENGLISH } from '../site/locales';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { PARTS, partOf } from '../site/parts';
 import { buildExamples } from '../site/ui/examples';
@@ -52,6 +54,20 @@ async function problems(): Promise<string[]> {
   ];
 }
 
+/** llms.txt と、そこから行く Markdown（docs/ のページそのまま）を出力に置く。AI は HTML よりこちらを読む */
+async function writeLlms(home: string): Promise<void> {
+  const parts = await Promise.all(
+    PARTS.map(async (part) => ({
+      title: part === '' ? 'Soroe' : 'Soroe UI',
+      sections: await readSidebar(docs, part),
+    })),
+  );
+  await Bun.write(join(dist, LLMS_FILE), llmsText(home, ENGLISH.description, parts));
+  await Promise.all(
+    llmsPages(parts).map((page) => Bun.write(join(dist, page), Bun.file(join(docs, page)))),
+  );
+}
+
 function stopOn(found: readonly string[]): void {
   if (found.length === 0) return;
   console.error(found.join('\n'));
@@ -80,6 +96,7 @@ await buildExamples(
   join(root, 'site/.vitepress/cache/ui-examples'),
 );
 await writeJapaneseFont(root, dist);
+await writeLlms(SITE + channel.path);
 for (const [name, dir] of Object.entries(DEMOS)) {
   const out = join(dist, DEMO_DIR, name);
   let folders = [out];
