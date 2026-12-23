@@ -5,13 +5,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  attachments,
   commentBody,
+  inlineBody,
   main,
   MARKER,
   pageHtml,
-  parseRecipe,
   type Taken,
 } from '../../scripts/prShots';
+import { parseRecipe } from '../../scripts/prShotsRecipe';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-pr-shots-test-'));
 afterAll(() => rm(work, { recursive: true, force: true }));
@@ -39,6 +41,8 @@ describe('the list of screens in the PR description', () => {
         height: 720,
         dark: false,
         fullPage: false,
+        steps: [],
+        video: false,
       },
       {
         name: '狭い',
@@ -48,6 +52,8 @@ describe('the list of screens in the PR description', () => {
         height: 844,
         dark: true,
         fullPage: true,
+        steps: [],
+        video: false,
       },
     ]);
   });
@@ -68,6 +74,35 @@ describe('the list of screens in the PR description', () => {
     expect(() => parseRecipe(recipe(json))).toThrow(word);
   });
 
+  test('steps before the picture, and a video of them', () => {
+    const [shot] = parseRecipe(
+      recipe(
+        '[{"name":"a","catalog":"examples/react","path":"/","video":true,"steps":[{"click":"role=button[name=Settings]"},{"hover":"button","frame":true},{"press":"Control+K"},{"wait":300}]}]',
+      ),
+    );
+    expect(shot?.video).toBe(true);
+    expect(shot?.steps).toEqual([
+      { click: 'role=button[name=Settings]', frame: false },
+      { hover: 'button', frame: true },
+      { press: 'Control+K' },
+      { wait: 300 },
+    ]);
+  });
+
+  test.each([
+    '[{"evaluate":"fetch(1)"}]',
+    '[{"click":""}]',
+    '[{"press":"a; rm"}]',
+    '[{"wait":60000}]',
+    '["click"]',
+    '{"click":"a"}',
+    JSON.stringify(Array.from({ length: 11 }, () => ({ wait: 1 }))),
+  ])('refuses the steps %s', (steps) => {
+    expect(() =>
+      parseRecipe(recipe(`[{"name":"a","catalog":"examples/react","path":"/","steps":${steps}}]`)),
+    ).toThrow('steps');
+  });
+
   test('refuses a list that is not closed, and one that is too long', () => {
     expect(() => parseRecipe('<!-- soroe-shots\n[]')).toThrow('-->');
     const many = Array.from({ length: 13 }, () => ({
@@ -86,6 +121,8 @@ const shot = {
   height: 720,
   dark: false,
   fullPage: false,
+  steps: [],
+  video: false,
 };
 const taken: Taken = {
   title: '画面写真: <b>題</b>',
@@ -136,6 +173,62 @@ describe('the page and the comment', () => {
   });
 });
 
+describe('the comment that shows the pictures itself', () => {
+  const withVideo: Taken = {
+    ...taken,
+    results: [
+      {
+        ...shot,
+        name: '開いたメニュー',
+        steps: [{ click: 'button', frame: false }],
+        video: true,
+        before: 'before-1.png',
+        after: 'after-1.png',
+        videoBefore: 'before-1.webm',
+        videoAfter: 'after-1.webm',
+      },
+      { ...shot, name: '新しい画面', after: 'after-2.png', note: '変更前: ビルドできなかった' },
+    ],
+  };
+
+  test('pictures are named by their files, for gh to replace; videos come last, in the order told', () => {
+    const body = inlineBody(withVideo, 'https://example.com/page');
+    expect(body.startsWith(MARKER)).toBe(true);
+    expect(body).toContain(
+      '| ![開いたメニュー（変更前）](./before-1.png) | ![開いたメニュー（変更後）](./after-1.png) |',
+    );
+    expect(body).toContain('（操作 1 つのあと）');
+    expect(body).toContain('| 撮れなかった | ![新しい画面（変更後）](./after-2.png) |');
+    expect(body).toContain('（変更前: ビルドできなかった）');
+    expect(body).toContain('[1 枚のページ](https://example.com/page)');
+    expect(body).toContain('開いたメニュー（変更前）、開いたメニュー（変更後）');
+    expect(body).not.toContain('.webm');
+    expect(attachments(withVideo)).toEqual([
+      'before-1.png',
+      'after-1.png',
+      'after-2.png',
+      'before-1.webm',
+      'after-1.webm',
+    ]);
+  });
+
+  test('without a page and without videos, nothing is said about them', () => {
+    const body = inlineBody(taken);
+    expect(body).not.toContain('1 枚のページ');
+    expect(body).not.toContain('動画');
+  });
+
+  test('the page plays the videos from itself', async () => {
+    await Promise.all(
+      ['before-1.png', 'after-1.png', 'after-2.png', 'before-1.webm', 'after-1.webm'].map((f) =>
+        Bun.write(join(work, 'v', f), PNG),
+      ),
+    );
+    const html = await pageHtml(join(work, 'v'), withVideo);
+    expect(html.match(/<video controls muted src="data:video\/webm;base64,/gu)).toHaveLength(2);
+  });
+});
+
 describe('the command', () => {
   test('writes the page, and the comment for the next job', async () => {
     await Bun.write(join(work, 'shots.json'), JSON.stringify(taken));
@@ -148,6 +241,8 @@ describe('the command', () => {
     const written = await Bun.file(output).text();
     expect(written).toMatch(/^body<<END_[\w-]+\n<!-- soroe-review-shots -->/u);
     expect(written).toContain('(https://example.com/a)');
+    expect(written).toMatch(/\ninline<<END_[\w-]+\n<!-- soroe-review-shots -->/u);
+    expect(written).toContain('\nfiles=before-1.png after-1.png after-2.png before-3.png\n');
   });
 
   test('prints the comment without a file for outputs; says how to call it; refuses another shape', async () => {

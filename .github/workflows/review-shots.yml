@@ -1,6 +1,6 @@
 # PR の画面写真（変更前と変更後）を CI が撮り、1 枚の HTML にして成果物に上げ、PR のコメントから開けるようにする。
 #
-# 撮る画面は、PR の本文に書く（書き方は scripts/prShots.ts の parseRecipe と .claude/skills/pr-review-notes）。
+# 撮る画面は、PR の本文に書く（書き方は scripts/prShotsRecipe.ts と .claude/skills/pr-review-notes）。
 #   <!-- soroe-shots
 #   [{ "name": "部品の一覧", "catalog": "examples/react", "path": "/?path=/grid" }]
 #   -->
@@ -8,6 +8,10 @@
 #
 # 写真は、リポジトリにもブランチにも置かない。成果物は zip にしない形（archive: false）で上げるので、
 # GitHub にログインしていればブラウザーでそのまま開ける。30 日で消える。
+#
+# **シークレット REVIEW_SHOTS_TOKEN（人のトークン）があれば、写真と動画をコメントの中にそのまま出す**（gh 2.99.0 からの
+# `gh pr comment --attach`）。添付を上げられるのは人のトークンだけで、Actions の GITHUB_TOKEN では上げられない
+# （cli/cli の issue 14309）。無いとき・上げられなかったときは、ページへのリンクだけのコメントにする。
 # **必須チェックにはしない。** 撮れなくても PR は止めない。
 name: Review shots
 
@@ -35,6 +39,8 @@ jobs:
     timeout-minutes: 15
     outputs:
       comment: ${{ steps.comment.outputs.body }}
+      inline: ${{ steps.comment.outputs.inline }}
+      files: ${{ steps.comment.outputs.files }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,6 +98,17 @@ jobs:
           archive: false
           retention-days: 30
           if-no-files-found: ignore
+      - name: 写真と動画を、コメントを書くジョブに渡す
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-shots-files
+          path: |
+            ${{ runner.temp }}/shots/*.png
+            ${{ runner.temp }}/shots/*.webm
+          retention-days: 1
+          if-no-files-found: ignore
       - name: PR のコメントの文を作る
         id: comment
         if: ${{ !cancelled() }}
@@ -99,27 +116,52 @@ jobs:
           PAGE_URL: ${{ steps.page.outputs.artifact-url }}
         run: bun scripts/prShots.ts comment "$RUNNER_TEMP/shots" "$PAGE_URL"
 
-  # PR に書く権限は、PR のコードも npm から入れたものも動かさないこのジョブだけが持つ（shots ジョブには渡さない）
+  # PR に書く権限と人のトークンは、PR のコードも npm から入れたものも動かさないこのジョブだけが持つ（shots ジョブには渡さない）。
+  # checkout もしないので、段は .ts に切り出さずにここに書く
   comment:
     needs: shots
     if: ${{ !cancelled() && needs.shots.outputs.comment != '' && github.actor != 'dependabot[bot]' }}
-    name: 画面写真のリンクを PR に書く
+    name: 画面写真を PR に書く
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     permissions:
       pull-requests: write
+      # 写真と動画を、同じ実行の成果物から取る
+      actions: read
     steps:
-      - name: コメントを書き換える（無ければ付ける）
+      - name: コメントを書く（前のものは 1 つに保つ）
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          # 人のトークン。添付を上げるコマンドにだけ渡す
+          ATTACH_TOKEN: ${{ secrets.REVIEW_SHOTS_TOKEN }}
           BODY: ${{ needs.shots.outputs.comment }}
+          INLINE: ${{ needs.shots.outputs.inline }}
+          FILES: ${{ needs.shots.outputs.files }}
           PR: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          mine='map(select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- soroe-review-shots -->")))) | .[0].id // empty'
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq "$mine")
-          if [[ -n $id ]]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$BODY" --silent
+          old=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq 'map(select(.body | startswith("<!-- soroe-review-shots -->"))) | .[].id')
+          attached=false
+          # 添付は gh 2.99.0 から。ランナーの gh が古ければ、リンクだけのコメントにする
+          help=$(gh pr comment --help)
+          if [[ -n $ATTACH_TOKEN && -n $FILES && $help == *--attach* ]]; then
+            gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n review-shots-files -D shots
+            args=()
+            # 名前は shots ジョブが付けたもの（before-1.png の形）だけを通す
+            for f in $FILES; do [[ $f =~ ^(before|after)-[0-9]+\.(png|webm)$ && -f shots/$f ]] && args+=(--attach "$f"); done
+            if (cd shots && GH_TOKEN=$ATTACH_TOKEN gh pr comment "$PR_URL" --body "$INLINE" "${args[@]}"); then attached=true; fi
+          fi
+          if [[ $attached == true ]]; then
+            # 新しいコメントが付いたので、前のものを消す（自分のものは自分の鍵で、人のトークンで付けたものはそのトークンで）
+            for id in $old; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$id" --silent || GH_TOKEN=$ATTACH_TOKEN gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$id" --silent || true
+            done
           else
-            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" --silent
+            mine=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq 'map(select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- soroe-review-shots -->")))) | .[0].id // empty')
+            if [[ -n $mine ]]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$mine" -f body="$BODY" --silent
+            else
+              gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" --silent
+            fi
           fi

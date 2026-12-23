@@ -91,7 +91,9 @@ PR 全体の点は、項目の中で一番高い点（平均にすると、危�
 <!-- soroe-shots
 [
   { "name": "ボタン", "catalog": "examples/react", "path": "/?path=/story/components-button--primary" },
-  { "name": "ボタン（狭い画面・ダーク）", "catalog": "examples/react", "path": "/?path=/story/components-button--primary", "width": 390, "height": 844, "dark": true }
+  { "name": "ボタン（狭い画面・ダーク）", "catalog": "examples/react", "path": "/?path=/story/components-button--primary", "width": 390, "height": 844, "dark": true },
+  { "name": "設定のメニュー", "catalog": "examples/react", "path": "/", "video": true,
+    "steps": [{ "click": "role=button[name=/settings/i]" }, { "wait": 300 }] }
 ]
 -->
 ```
@@ -102,9 +104,13 @@ PR 全体の点は、項目の中で一番高い点（平均にすると、危�
 - `catalog` はカタログのフォルダー（`examples/…`・`packages/…`・`e2e/fixtures/…`）、`path` はその中の場所。
   `width`・`height`（既定は 1280×720）、`dark`、`fullPage` を足せる。12 枚まで。本文を直すと撮り直す。
 - base に無い画面は「変更後だけ」になる。書き方が違うとジョブが落ちる（PR は止めない）。
-- **CI で撮れない画面**（クリックしたあとの状態、dev サーバーでしか出ない画面、端末の出力）は、写真を貼らない。
-  どこがどう変わったかを手引きのコメントに文で書き、出力は ` ```diff ` で貼る。手元で撮った写真は、確かめには
-  使ってよいが、公開の場所には上げない。
+- **開いたあとの操作**は `steps` に書く（10 個まで）: `{ "click": セレクター }`、`{ "hover": セレクター }`、
+  `{ "press": "Control+K" }`、`{ "wait": ミリ秒 }`。セレクターは Playwright の書き方。ストーリーの中を相手にするときは
+  `"frame": true` を足す。`"video": true` で、その間を動画にも撮る。
+- シークレット `REVIEW_SHOTS_TOKEN` があるときは、写真と動画がコメントの中にそのまま出る（`gh pr comment --attach`）。
+  無いときは、ページへのリンクだけになる。**公開のリポジトリなので、写すのはデモの画面だけにする。**
+- **それでも CI で撮れない画面**（dev サーバーでしか出ない画面、端末の出力）は、写真を貼らない。どこがどう変わったかを
+  手引きのコメントに文で書き、出力は ` ```diff ` で貼る。手元で撮った写真は、確かめには使ってよいが、公開の場所には上げない。
 - 人が PR を出すときは、ブラウザーで PR の欄に画像を落として貼ってもよい。
 
 ## レビューのページ（Claude のアーティファクト）
