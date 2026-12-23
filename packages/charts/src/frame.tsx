@@ -207,9 +207,9 @@ export function Frame({
         </div>
       </div>
       {marks.map(({ label: name, value }) => (
-        <p key={`${name} ${value}`} className={s['hidden']}>
+        <div key={`${name} ${value}`} className={s['hidden']}>
           {`${name}: ${write(value)}`}
-        </p>
+        </div>
       ))}
       <Numbers
         isOpenable={table}

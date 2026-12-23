@@ -82,10 +82,15 @@ export const Editing: StoryObj<Args> = {
       expect(canvas.getByRole('button', { name: 'Move Failed payments' })).toHaveFocus(),
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Move Failed payments' }));
-    await userEvent.click(await canvas.findByRole('button', { name: 'Taller' }));
-    await waitFor(() =>
-      expect(canvas.getByRole('status')).toHaveTextContent('Failed payments, 1 wide, 2 high'),
-    );
+    await expect(canvas.getByRole('button', { name: 'Move earlier' })).toBeVisible();
+    // On a phone there is one column, and nothing to resize
+    const taller = canvas.queryByRole('button', { name: 'Taller' });
+    if (taller !== null) {
+      await userEvent.click(taller);
+      await waitFor(() =>
+        expect(canvas.getByRole('status')).toHaveTextContent('Failed payments, 1 wide, 2 high'),
+      );
+    }
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Average wait' }));
     await waitFor(() => expect(titles()).not.toContain('Average wait'));
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove Notes' })).toHaveFocus());

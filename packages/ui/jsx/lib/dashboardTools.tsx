@@ -81,22 +81,22 @@ export function WidgetTools<T extends DashboardItem>({
 }
 
 function Step({
-  name,
+  step,
   label,
   icon,
   act,
 }: {
-  name: string;
+  step: string;
   label: string;
   icon: IconLike;
   act: (() => void) | undefined;
 }) {
   return (
     <IconButton
-      className={name === 'earlier' || name === 'later' ? s['aside'] : s['size']}
+      className={step === 'earlier' || step === 'later' ? s['aside'] : s['size']}
       icon={icon}
       label={label}
-      data-step={name}
+      data-step={step}
       aria-disabled={act === undefined ? 'true' : undefined}
       onClick={act}
     />
@@ -115,26 +115,26 @@ function WidgetButtons<T extends DashboardItem>({ item, at, count, board }: Tool
   return (
     <div className={s['buttons']}>
       <Step
-        name="earlier"
+        step="earlier"
         label={words.moveEarlier}
         icon={<ChevronLeftIcon />}
         act={place(at - 1, 'earlier')}
       />
       <Step
-        name="later"
+        step="later"
         label={words.moveLater}
         icon={<ChevronRightIcon />}
         act={place(at + 1, 'later')}
       />
       <Step
-        name="narrower"
+        step="narrower"
         label={words.narrower}
         icon={<ArrowLeftIcon />}
         act={to({ width: -1 })}
       />
-      <Step name="wider" label={words.wider} icon={<ArrowRightIcon />} act={to({ width: 1 })} />
-      <Step name="shorter" label={words.shorter} icon={<ArrowUpIcon />} act={to({ height: -1 })} />
-      <Step name="taller" label={words.taller} icon={<ArrowDownIcon />} act={to({ height: 1 })} />
+      <Step step="wider" label={words.wider} icon={<ArrowRightIcon />} act={to({ width: 1 })} />
+      <Step step="shorter" label={words.shorter} icon={<ArrowUpIcon />} act={to({ height: -1 })} />
+      <Step step="taller" label={words.taller} icon={<ArrowDownIcon />} act={to({ height: 1 })} />
     </div>
   );
 }

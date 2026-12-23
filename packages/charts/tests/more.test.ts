@@ -158,7 +158,7 @@ describe('marks and broken lines', () => {
       'bottom: 100%;',
       'bottom: 20%; --mark: var(--soroe-chart-8);',
     ]);
-    expect(texts('p')).toEqual(['Goal: 100', 'Least: 20']);
+    expect(texts('.soroe-chart > div.soroe-hidden')).toEqual(['Goal: 100', 'Least: 20']);
     draw(charts.BarChart, { ...line, marks: [{ value: 200, label: 'Goal' }] });
     expect(texts('.soroe-tick').at(-1)).toBe('200');
   });
