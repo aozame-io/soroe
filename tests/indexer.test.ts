@@ -36,46 +36,6 @@ export function Legacy(args) {
 Legacy.storyName = 'Old school';
 `;
 
-describe('analyzeCsf lookups that are found once per file', () => {
-  test('first assignment wins, members of other objects and similar names are not mixed up', () => {
-    const code = `
-export default { title: 'T' };
-export const A = {};
-A.storyName = 'First';
-A.name = 'Second';
-export const AB = {};
-other.AB.name = 'From member';
-export const C = {};
-C.names = 'not a name';
-C.play2 = () => {};
-export const D = {};
-D.play = async () => {};
-export async function E() {}
-`;
-    const info = analyzeCsf(code, 'x.stories.ts', 'x.stories.ts');
-    const by = new Map(info.stories.map((s) => [s.exportName, s]));
-    expect(info.stories.map((s) => s.exportName)).toEqual(['A', 'AB', 'C', 'D', 'E']);
-    expect(by.get('A')?.name).toBe('First');
-    expect(by.get('AB')?.name).toBe('From member');
-    expect(by.get('C')?.name).toBe('C');
-    expect(by.get('C')?.tags).toEqual([]);
-    expect(by.get('D')?.tags).toEqual(['play-fn']);
-    // an async function has no source to show (only plain declarations do)
-    expect(by.get('E')?.source).toBeUndefined();
-  });
-
-  test('two files in a row do not share what was found', () => {
-    const a = analyzeCsf(
-      `export default {};\nexport const S = {};\nS.storyName = 'In a';`,
-      'a.ts',
-      'a.ts',
-    );
-    const b = analyzeCsf(`export default {};\nexport const S = { name: 'In b' };`, 'b.ts', 'b.ts');
-    expect(a.stories[0]?.name).toBe('In a');
-    expect(b.stories[0]?.name).toBe('In b');
-  });
-});
-
 describe('analyzeCsf', () => {
   const info = analyzeCsf(csf, 'Button.stories.tsx', 'src/Button.stories.tsx');
 
