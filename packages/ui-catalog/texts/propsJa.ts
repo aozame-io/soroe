@@ -574,4 +574,72 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
   'A light fill under the line.': '線の下を薄く塗ります。',
+  '`ChatMessages`, and a `ChatInput` below.': '`ChatMessages` と、その下の `ChatInput`。',
+  'What the conversation is, for screen readers: `Conversation with Soroe`.':
+    '何の会話か。読み上げソフト用です。例: `Conversation with Soroe`',
+  '`ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones.':
+    '`ChatMessage` を古い順に並べます。日付や、古いメッセージを読み込むボタンなども間に置けます。',
+  'The name of the button that goes back to the end: `Go to the latest`.':
+    '最後まで戻るボタンの名前。例: `Go to the latest`',
+  'Who wrote it: `You`, `Soroe`. Screen readers say it before the message.':
+    '書いた人。例: `You`、`Soroe`。読み上げソフトはメッセージの前に読みます。',
+  'Written by the person at the screen: at the other side, in the accent color.':
+    '画面の前の人が書いたメッセージです。反対側に、アクセントの色で出ます。',
+  'Shows the name above the message: where more than two people write.':
+    'メッセージの上に名前を出します。3 人以上が書く会話で使います。',
+  'An `Avatar` or an icon beside the message.': 'メッセージの横に置く `Avatar` かアイコン。',
+  'When it was written, as the app writes times: `10:42`, a `RelativeTime`.':
+    '書いた時刻。アプリの書き方で渡します。例: `10:42`、`RelativeTime`',
+  'The message is still coming in. Three dots show after what is there, and screen readers get the whole message once this is over, not every piece.':
+    'メッセージがまだ届いている途中です。届いた分の後ろに 3 つの点が出ます。読み上げソフトには、届くたびではなく、終わったときに全体が 1 回だけ伝わります。',
+  'No bubble around it: a long answer with headings, lists and code.':
+    '吹き出しで囲みません。見出しや箇条書きやコードのある長い答えに使います。',
+  "The person's own message is on its way. Said below it, once it takes more than a moment.":
+    '自分のメッセージを送っている途中です。少し時間がかかったときだけ、メッセージの下に送信中と出ます。',
+  'What went wrong with it, below the message, and what to do: `Not sent. Check the connection.`':
+    'うまくいかなかったことと、次にすること。メッセージの下に出ます。例: `Not sent. Check the connection.`',
+  'With an `error`, a button to try again shows beside it.':
+    '`error` があるとき、その横にやり直すボタンが出ます。',
+  '`ChatAttachment`s that came with it.': '一緒に届いた `ChatAttachment`。',
+  'Buttons below the message: copy, try again, a rating.':
+    'メッセージの下のボタン。コピー、やり直し、評価など。',
+  'The message. Text, or what the app draws from Markdown.':
+    'メッセージ。文字か、アプリが Markdown から描いたもの。',
+  'What they are, for screen readers: `Suggestions`.':
+    '何の並びか。読み上げソフト用です。例: `Suggestions`',
+  'Things to say, each short enough for a button.':
+    '言えること。どれもボタンに収まる長さにします。',
+  'Told the one that is pressed. Send it, or put it into the field.':
+    '押されたものが渡されます。そのまま送るか、入力欄に入れます。',
+  'What the field is, for screen readers: `Message`.':
+    '何の欄か。読み上げソフト用です。例: `Message`',
+  'Told the text, without the space around it, on Enter and on the button. The field is emptied. Not told for an empty text, unless there are `attachments`.':
+    'Enter を押したときとボタンを押したときに、前後の空白を除いた文字が渡されます。欄は空になります。文字が空のときは呼ばれません。`attachments` があるときは空でも呼ばれます。',
+  'The text, where the app keeps it: for a draft, or to fill it from a suggestion.':
+    '文字。アプリの側で持つときに渡します。下書きを残すときや、提案から欄に入れるときに使います。',
+  'Told every change of the text. With `value`, also the empty text after a message is sent.':
+    '文字が変わるたびに渡されます。`value` があるときは、送ったあとの空の文字も渡されます。',
+  'A reply is coming in: nothing is sent, and with `onStop` the button stops the reply.':
+    '返事が届いている途中です。この間は送れません。`onStop` があると、ボタンは返事を止めるボタンになります。',
+  '`enter`: Enter sends and Shift+Enter is a new line. `mod-enter`: Enter is a new line and Ctrl or ⌘ with Enter sends, for long texts. On a phone Enter is always a new line.':
+    '`enter`: Enter で送り、Shift+Enter で改行します。`mod-enter`: Enter で改行し、Ctrl か ⌘ と Enter で送ります。長い文章に向きます。スマートフォンでは Enter はいつも改行です。',
+  'Told the files that are chosen with the button, pasted or dropped. With it, the button shows.':
+    'ボタンで選んだファイル、貼り付けたファイル、ドロップしたファイルが渡されます。これがあるとボタンが出ます。',
+  'The kinds of files, as in HTML: `image/*,.pdf`.':
+    'ファイルの種類。HTML と同じ書き方です。例: `image/*,.pdf`',
+  'What is attached and not yet sent, above the field: `ChatAttachment`s.':
+    '添付して、まだ送っていないもの。欄の上に出ます。`ChatAttachment` を渡します。',
+  'More buttons beside the one for files: a microphone, a menu.':
+    'ファイルのボタンの横に置く、ほかのボタン。マイクやメニューなど。',
+  'The names of the buttons: `Send`, `Stop`, `Attach files`.':
+    'ボタンの名前。例: `Send`、`Stop`、`Attach files`',
+  'The name of the file.': 'ファイルの名前。',
+  'More about it: the size, or that it is still on its way.':
+    'ファイルについての補足。大きさや、まだ送っている途中であることなど。',
+  'A small picture of it. Without one, a paperclip shows.':
+    'ファイルの小さい画像。無ければクリップのアイコンが出ます。',
+  'With it, a button takes the file away: before the message is sent.':
+    'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
+  'A link to open or to save it: in a message that was sent.':
+    '開くか保存するためのリンク。送ったあとのメッセージで使います。',
 };

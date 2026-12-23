@@ -157,3 +157,20 @@ test('a board and a schedule have their words in each language', () => {
   ]);
   expect([zhHans.addOn('12月22日'), zhHans.moreEvents(4)]).toEqual(['在12月22日添加', '另外 4 项']);
 });
+
+test('a chat has its words in each language', () => {
+  expect([en.send, en.stop, en.attach, en.attached, en.latest, en.sending, en.retry]).toEqual([
+    'Send',
+    'Stop',
+    'Attach files',
+    'Attached files',
+    'Go to the latest',
+    'Sending',
+    'Try again',
+  ]);
+  expect([en.writing('Soroe'), ja.writing('Soroe'), zhHans.writing('Soroe')]).toEqual([
+    'Soroe is writing',
+    'Soroeが書いています',
+    'Soroe正在输入',
+  ]);
+});

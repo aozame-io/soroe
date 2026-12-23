@@ -69,6 +69,19 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** Chat */
+  send: string;
+  /** The button that ends a reply that is still coming in. */
+  stop: string;
+  attach: string;
+  attached: string;
+  /** The button that shows after scrolling away from the end, while more comes in. */
+  latest: string;
+  /** Said once when a reply starts to come in: `Soroe is writing`. */
+  writing: (name: string) => string;
+  /** A message of the person that is on its way, and the button for one that did not get there. */
+  sending: string;
+  retry: string;
 };
 
 export const en: Words = {
@@ -124,6 +137,14 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach files',
+  attached: 'Attached files',
+  latest: 'Go to the latest',
+  writing: (name) => `${name} is writing`,
+  sending: 'Sending',
+  retry: 'Try again',
 };
 
 export const ja: Words = {
@@ -176,6 +197,14 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  send: '送信',
+  stop: '止める',
+  attach: 'ファイルを添付',
+  attached: '添付したファイル',
+  latest: '最新のメッセージへ',
+  writing: (name) => `${name}が書いています`,
+  sending: '送信中',
+  retry: 'やり直す',
 };
 
 export const zhHans: Words = {
@@ -228,6 +257,14 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  send: '发送',
+  stop: '停止',
+  attach: '添加附件',
+  attached: '已添加的附件',
+  latest: '跳到最新消息',
+  writing: (name) => `${name}正在输入`,
+  sending: '发送中',
+  retry: '重试',
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
