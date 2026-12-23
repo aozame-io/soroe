@@ -167,6 +167,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Kinds: '种类',
   'Part Of A Page': '页面的一部分',
   'Whole Window': '铺满窗口',
+  'Whole Window Locked': '铺满窗口（不能取消）',
   'Plane And Hue': '面板与色相',
   'Wheel With Plane': '色相环与方形',
   'Wheel With Triangle': '色相环与三角',

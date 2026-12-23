@@ -129,16 +129,20 @@ export const WithAction: StoryObj<BusyAreaProps> = {
   }),
 };
 
-function Paying() {
+function Paying({ hasCancel = true, time = 3000 }: { hasCancel?: boolean; time?: number }) {
   const [isBusy, setIsBusy] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const stop = () => {
+    clearTimeout(timerRef.current);
+    setIsBusy(false);
+  };
   return (
     <>
       <Button
         tone="primary"
         onClick={() => {
           setIsBusy(true);
-          timerRef.current = setTimeout(() => setIsBusy(false), 3000);
+          timerRef.current = setTimeout(() => setIsBusy(false), time);
         }}
       >
         Pay
@@ -147,10 +151,7 @@ function Paying() {
         page
         busy={isBusy}
         label="Paying. Do not close this page."
-        onCancel={() => {
-          clearTimeout(timerRef.current);
-          setIsBusy(false);
-        }}
+        onCancel={hasCancel ? stop : undefined}
       />
     </>
   );
@@ -169,4 +170,9 @@ export const WholeWindow: StoryObj<BusyAreaProps> = {
     await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(pay).toHaveFocus());
   }),
+};
+
+/** Without `onCancel` nothing closes it: not Escape, however often, and not the back button of a phone. */
+export const WholeWindowLocked: StoryObj<BusyAreaProps> = {
+  render: () => <Paying hasCancel={false} time={8000} />,
 };

@@ -157,6 +157,10 @@
 
 加上 `page` 后，整个页面会像对话框那样停住，结束后焦点回到原处。按 Escape 等于按下停止按钮。没有 `onCancel` 就无法退出，所以只用于几秒内结束的操作。
 
+## components-busyarea--whole-window-locked
+
+没有 `onCancel` 时，什么都不能关闭它：无论按多少次 Escape，还是按手机的返回键，都一样。
+
 ## components-busyarea--with-action
 
 传入 `onCancel` 后，提示中会出现一个按钮。停住期间只有这个按钮可以使用。
