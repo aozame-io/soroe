@@ -1,7 +1,13 @@
 /** The parts at the sides of an `AppLayout`: open or closed, how wide, and where the focus goes. */
 import { useEffect, useRef, useState } from '#jsx';
 
-import { holdAsideWidth, widthWithin, type AsideLimits, type AsideSize } from './asideWidth';
+import {
+  holdSideWidth,
+  widthWithin,
+  type Side,
+  type SideSize,
+  type WidthLimits,
+} from './sideWidth';
 
 /** Up to this width the sides are in a `Drawer`. The same number as in appLayout.module.css. */
 const NARROW = '(width <= 760px)';
@@ -20,6 +26,8 @@ export function useSide<T extends HTMLElement>(
   given: boolean | undefined,
   initial: boolean,
   tell?: (isOpen: boolean) => void,
+  /** Closed, it is still there to be used, as a narrow row of icons: the focus stays in it. */
+  staysUsable = false,
 ) {
   const [isOwnOpen, setIsOwnOpen] = useState(initial);
   const isOpen = given ?? isOwnOpen;
@@ -35,10 +43,10 @@ export function useSide<T extends HTMLElement>(
     return () => document.removeEventListener('focusin', onFocus);
   }, []);
   useEffect(() => {
-    if (isOpen || !isInsideRef.current) return;
+    if (isOpen || staysUsable || !isInsideRef.current) return;
     isInsideRef.current = false;
     buttonRef.current?.querySelector('button')?.focus();
-  }, [isOpen]);
+  }, [isOpen, staysUsable]);
   const setOpen = (next: boolean): void => {
     setIsOwnOpen(next);
     tell?.(next);
@@ -90,24 +98,28 @@ export function useSideDrawer(id: string, isOpen: boolean, setOpen: (isOpen: boo
   useDrawerClosedWhenWide(id);
 }
 
-export const ASIDE_LIMITS: AsideLimits = { min: 240, max: 640 };
-const ASIDE_WIDTH = 320;
+export type SideShape = { side: Side; limits: WidthLimits; width: number };
+/** The part beside the content, and the pages: where they are, and how wide they are and may get. */
+export const ASIDE: SideShape = { side: 'end', limits: { min: 240, max: 640 }, width: 320 };
+export const PAGES: SideShape = { side: 'start', limits: { min: 180, max: 480 }, width: 220 };
 
-/** The width of the side at the end, and the handle that changes it. */
-export function useAsideWidth(
+/** The width of a side, kept here where the app does not keep it, and the handle that changes it. */
+export function useSideWidth(
+  shape: SideShape,
   given: number | undefined,
   initial: number | undefined,
   tell: ((width: number) => void) | undefined,
   isResizable: boolean,
 ) {
-  const [ownWidth, setOwnWidth] = useState(initial ?? ASIDE_WIDTH);
-  const width = widthWithin(given ?? ownWidth, ASIDE_LIMITS);
+  const [ownWidth, setOwnWidth] = useState(initial ?? shape.width);
+  const width = widthWithin(given ?? ownWidth, shape.limits);
   const handleRef = useRef<HTMLDivElement>(null);
   // The listeners stay; they read what is drawn last
-  const sizeRef = useRef<AsideSize & { tell: (width: number) => void }>(undefined);
+  const sizeRef = useRef<SideSize & { tell: (width: number) => void }>(undefined);
   useEffect(() => {
     sizeRef.current = {
-      ...ASIDE_LIMITS,
+      ...shape.limits,
+      side: shape.side,
       width,
       tell: (next) => {
         setOwnWidth(next);
@@ -116,10 +128,11 @@ export function useAsideWidth(
     };
   });
   useEffect(() => {
-    const read = (): AsideSize => sizeRef.current ?? { ...ASIDE_LIMITS, width: ASIDE_WIDTH };
+    const read = (): SideSize =>
+      sizeRef.current ?? { ...shape.limits, side: shape.side, width: shape.width };
     return handleRef.current === null
       ? undefined
-      : holdAsideWidth(handleRef.current, read, (next) => sizeRef.current?.tell(next));
-  }, [isResizable]);
+      : holdSideWidth(handleRef.current, read, (next) => sizeRef.current?.tell(next));
+  }, [isResizable, shape]);
   return { width, handleRef };
 }

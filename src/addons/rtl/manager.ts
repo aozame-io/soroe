@@ -1,5 +1,6 @@
 /** RTL addon (manager): the toolbar button that switches `globals.addonRtl`. */
 import { textLtr, textRtl } from '#icons/drawings';
+import { drawing } from '#ui';
 
 import { t } from '../../client/i18n';
 import { addons, toolButton, types, useGlobals } from '../../manager';
@@ -9,8 +10,8 @@ const ADDON_ID = 'storybook/rtl';
 
 /** A long arrow in the current direction above a short one in the other. */
 const ICONS = {
-  ltr: `<path d="${textLtr}"/>`,
-  rtl: `<path d="${textRtl}"/>`,
+  ltr: drawing(textLtr),
+  rtl: drawing(textRtl),
 } as const;
 
 function RtlTool(): HTMLElement {
@@ -18,7 +19,7 @@ function RtlTool(): HTMLElement {
   const direction = directionOf(globals);
   const rtl = direction === 'rtl';
   return toolButton(
-    { svg: ICONS[direction] },
+    ICONS[direction],
     rtl ? t('Switch direction to left-to-right') : t('Switch direction to right-to-left'),
     () => {
       updateGlobals({ [RTL_GLOBAL]: rtl ? 'ltr' : 'rtl' });

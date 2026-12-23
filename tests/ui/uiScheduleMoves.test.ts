@@ -7,6 +7,8 @@ import {
   minutesFor,
   shifted,
   stepForKey,
+  stretched,
+  stretchForKey,
 } from '../../packages/ui/jsx/lib/scheduleMoves';
 
 describe('moving an event', () => {
@@ -63,6 +65,45 @@ describe('moving an event', () => {
       minutes: 0,
     });
     expect(stepForKey('Enter', week)).toBeUndefined();
+  });
+  test('its end goes on or back, and it stays a quarter of an hour or a day long at least', () => {
+    const standup = { start: '2026-12-22T09:30', end: '2026-12-22T10:00' };
+    expect(stretched(standup, { days: 0, minutes: 45 })).toEqual({
+      start: '2026-12-22T09:30',
+      end: '2026-12-22T10:45',
+    });
+    expect(stretched(standup, { days: 0, minutes: -15 }).end).toBe('2026-12-22T09:45');
+    expect(stretched(standup, { days: 0, minutes: -60 }).end).toBe('2026-12-22T09:45');
+    expect(stretched(standup, { days: 0, minutes: 840 }).end).toBe('2026-12-23T00:00');
+    expect(stretched(standup, { days: 1, minutes: 15 }).end).toBe('2026-12-23T10:15');
+    const night = { start: '2026-12-31T23:00', end: '2027-01-01T01:00' };
+    expect(stretched(night, { days: 0, minutes: -90 }).end).toBe('2026-12-31T23:30');
+    const holiday = { start: '2026-12-24', end: '2026-12-25' };
+    expect(stretched(holiday, { days: 7, minutes: 30 })).toEqual({
+      start: '2026-12-24',
+      end: '2027-01-01',
+    });
+    expect(stretched(holiday, { days: -1, minutes: 0 }).end).toBe('2026-12-24');
+    expect(stretched(holiday, { days: -3, minutes: 0 }).end).toBe('2026-12-24');
+  });
+  test('the arrows for the end are up and down among the hours, and to the side for whole days', () => {
+    const week = { view: 'week', isRtl: false, isWhole: false } as const;
+    expect(stretchForKey('ArrowDown', week)).toEqual({ days: 0, minutes: 15 });
+    expect(stretchForKey('ArrowUp', { ...week, view: 'day' })).toEqual({ days: 0, minutes: -15 });
+    expect(stretchForKey('ArrowRight', week)).toBeUndefined();
+    expect(stretchForKey('ArrowDown', { ...week, view: 'month' })).toBeUndefined();
+    const whole = { ...week, isWhole: true };
+    expect(stretchForKey('ArrowRight', whole)).toEqual({ days: 1, minutes: 0 });
+    expect(stretchForKey('ArrowLeft', { ...whole, view: 'month' })).toEqual({
+      days: -1,
+      minutes: 0,
+    });
+    expect(stretchForKey('ArrowLeft', { ...whole, isRtl: true })).toEqual({ days: 1, minutes: 0 });
+    expect(stretchForKey('ArrowRight', { ...whole, isRtl: true })).toEqual({
+      days: -1,
+      minutes: 0,
+    });
+    expect(stretchForKey('ArrowDown', whole)).toBeUndefined();
   });
   test('a pointer moves it by quarters of an hour, and to the day it is over', () => {
     // Ten hours are 600 pixels high: a pixel is a minute

@@ -101,7 +101,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const theirs = await icons('#theirs path[d="M4 12h16"]');
     expect(theirs).toEqual(
       await icons(
-        '#ours path[d="M6 5h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1ZM3 10.5V2.5h8"]',
+        '#ours path[d="M6 5h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1Z"]',
       ),
     );
     expect(theirs).toHaveLength(11);

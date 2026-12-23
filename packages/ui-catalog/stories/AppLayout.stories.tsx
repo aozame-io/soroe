@@ -1,5 +1,5 @@
 /** @jsxImportSource #jsx */
-import { SettingsIcon } from '@soroe/icons';
+import { ComponentIcon, FileTextIcon, SettingsIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import {
@@ -59,6 +59,8 @@ const meta: Meta<AppLayoutProps> = {
     nav: { control: false },
     children: { control: false },
     aside: { control: false },
+    navWidth: { control: false },
+    navCollapsible: { options: [false, true, 'rail'], control: 'inline-radio' },
     asideOpen: { control: false },
     asideWidth: { control: false },
     width: { options: ['s', 'm', 'l', 'full'], control: 'inline-radio' },
@@ -141,6 +143,35 @@ export const NavCollapsible: StoryObj<AppLayoutProps> = {
     await expect(canvas.queryByRole('navigation', { name: 'Pages' })).toBeNull();
     await userEvent.click(button);
     await expect(canvas.getByRole('navigation', { name: 'Pages' })).toBeVisible();
+  }),
+};
+const pagesWithIcons = (
+  <NavList
+    label="Pages"
+    items={[
+      { title: 'Orders', href: '#orders', icon: <FileTextIcon />, current: true },
+      { title: 'Products', href: '#products', icon: <ComponentIcon /> },
+    ]}
+  />
+);
+/**
+ * With `navCollapsible="rail"` the button of the menu folds the pages to a row of icons instead of
+ * hiding them. The titles stay as the names and the tooltips of the icons, so give every item an
+ * `icon`. With `navResizable` the edge of the pages can be dragged, from 180px to 480px, as that of
+ * `aside`.
+ */
+export const Folded: StoryObj<AppLayoutProps> = {
+  args: { nav: pagesWithIcons, navCollapsible: 'rail', navResizable: true },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    if (isNarrow()) return;
+    const edge = canvas.getByRole('separator', { name: 'Resize Menu' });
+    edge.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(edge).toHaveAttribute('aria-valuenow', '236');
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu', expanded: true }));
+    const link = canvas.getByRole('link', { name: 'Products' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('title', 'Products');
   }),
 };
 export const SignIn: StoryObj<AppLayoutProps> = {

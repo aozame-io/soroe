@@ -24,6 +24,7 @@
     "@soroe/addon-mdx": "workspace:*",
     "@soroe/charts": "workspace:*",
     "@soroe/icons": "workspace:*",
+    "@soroe/markdown": "workspace:*",
     "@soroe/soroe": "workspace:*",
     "@soroe/ui": "workspace:*",
     "hono": "5.0.3",

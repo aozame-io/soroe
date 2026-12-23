@@ -145,6 +145,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Picture', have: 'Image', mantine: 'Image' },
     { title: 'Words that were searched for', have: 'Highlight', mantine: 'Highlight' },
     { title: 'How long ago', have: 'RelativeTime' },
+    { title: 'Line of a player', have: 'MediaSeek' },
+    { title: 'Volume of a player', have: 'MediaVolume' },
   ],
   '6. The hard ones': [
     { title: 'Select with icons and text', have: 'RichSelect', aria: 'Select', mantine: 'Select' },
@@ -183,6 +185,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Place to drop files', have: 'DropZone', aria: 'DropZone', mantine: 'Dropzone' },
     { title: 'Drag to reorder', have: 'SortableList', aria: 'Drag and Drop' },
     { title: 'Cards in columns', have: 'Board' },
+    { title: 'Conversation', have: 'Chat' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'Very long list', have: 'VirtualList', aria: 'Virtualizer' },
     { title: 'Color picker', have: 'ColorPicker', aria: 'ColorPicker', mantine: 'ColorPicker' },

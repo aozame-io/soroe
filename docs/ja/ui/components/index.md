@@ -15,6 +15,7 @@
 - `FileField`、`DropZone`: [文字と数](./text-fields.md#files)
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
+- `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
 
 ## 選ぶ {#choose-something}
 
@@ -51,4 +52,8 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: 40f9b767b6dd -->
+## 再生する {#play-something}
+
+- `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
+
+<!-- translated from: 3935e452ee1b -->

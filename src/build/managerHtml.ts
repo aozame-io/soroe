@@ -23,6 +23,8 @@ export function managerHtml(
     wsToken?: string;
     /** The build has a `review.json` (`--review`). */
     review?: boolean;
+    /** The catalogs of `compare` that have a list of their own: id to file. */
+    reviews?: Record<string, string>;
   } = {},
 ): string {
   const cfg = JSON.stringify({
@@ -36,6 +38,7 @@ export function managerHtml(
     docsMode: config.docsMode,
     wsToken: more.wsToken,
     review: more.review === true ? true : undefined,
+    reviews: Object.keys(more.reviews ?? {}).length > 0 ? more.reviews : undefined,
     serverChannel: config.addons.some((a) => a.serverChannel !== undefined),
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>

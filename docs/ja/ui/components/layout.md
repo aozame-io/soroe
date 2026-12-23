@@ -72,7 +72,8 @@ export default function Orders() {
 - `asideResizable` を付けると、パネルの端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します
 - 狭い画面では、パネルは同じボタンで開く `Drawer` に入ります
 - 行を押したときなど、アプリの側から開くには、`asideOpen` を自分で持ち、`onAsideOpenChange` で変えます。狭い画面では同じ値で `Drawer` が開きます。幅も `asideWidth` と `onAsideWidthChange` で同じように持てるので、次に開いたときのために保存できます
-- `navCollapsible` を付けると、メニューのボタンが広い画面にも出ます。押すと横のメニューが隠れ、もう一度押すと戻ります
+- `navCollapsible` を付けると、メニューのボタンが広い画面にも出ます。押すと横のメニューが隠れ、もう一度押すと戻ります。`navCollapsible="rail"` にすると、隠れる代わりにアイコンだけの細い列になります。`NavList` のどの項目にも `icon` を付けてください。題はアイコンの名前とツールチップになります
+- `navResizable` を付けると、横のメニューの端も同じようにドラッグして、幅を 180px から 480px のあいだで変えられます。幅を持つには `navWidth` と `onNavWidthChange` を使います
 - 広い画面での開け閉めにはブラウザーで動く JavaScript が要ります。hono でサーバーだけで描くときは、`asideOpen` をサーバーで決めます。たとえば URL から決められます
 
 <!-- props: AppLayout -->
@@ -232,4 +233,4 @@ export default function Cover() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: 3c30b39ac3f8 -->
+<!-- translated from: 845b6e926074 -->

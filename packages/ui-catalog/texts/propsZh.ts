@@ -327,8 +327,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "发送表单时两个字段的名称：`['from', 'to']`。",
   'The page itself.': '页面的内容。',
-  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
-    '菜单按钮在宽窗口中也会出现，按下它可以隐藏页面列表，再按一次则恢复。',
   'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
     '显示在内容旁边的末端一侧：所选项的详情、设置、页面的标题列表、聊天等。栏里的按钮可以关闭和打开它。在小屏幕上它放进 `Drawer`。',
   'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
@@ -342,6 +340,17 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
     '`aside` 的宽度（px）。由应用自己保存时，与 `onAsideWidthChange` 一起使用。',
   'How wide it is at first: 320px.': '最初的宽度。不写时为 320px。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again. With `rail` they are not hidden but become a narrow row of icons: give every item of the `NavList` an `icon`.':
+    '菜单按钮在宽窗口中也会出现，按下它可以隐藏页面列表，再按一次则恢复。用 `rail` 时不隐藏，而是收成一列只有图标的窄栏：请给 `NavList` 的每一项加上 `icon`。',
+  'The edge of the pages can be dragged, and moved with the arrow keys: from 180px to 480px.':
+    '可以拖动页面列表的边缘，或用方向键移动它，在 180px 到 480px 之间改变宽度。',
+  'How wide the pages are, in px, where the app keeps that: with `onNavWidthChange`.':
+    '页面列表的宽度（px）。由应用自己保存时，与 `onNavWidthChange` 一起使用。',
+  'How wide they are at first: 220px.': '最初的宽度。不写时为 220px。',
+  'The name of the list, for screen readers: `Pages`.':
+    '列表的名称，供屏幕阅读器使用。例如 `Pages`。',
+  'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
+    '只显示图标。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。在会收起页面列表的 `AppLayout`（`navCollapsible="rail"`）中，会自动变成这种形式。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     '页面列表（`NavList`）：显示在侧边，在小屏幕上则收进由按钮打开的 `Drawer`。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -567,8 +576,21 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '用编号指定 8 种图表颜色之一，或任意 CSS 颜色。省略时为第 1 种。',
   'A light fill under the line.': '线下方的浅色填充。',
+  'The Markdown: CommonMark with the tables, task lists, ~~strikethrough~~ and bare links of GitHub.':
+    'Markdown 文本：CommonMark，加上 GitHub 的表格、任务列表、~~删除线~~和不加标记的链接。',
+  'The level a `#` gets in a page that has its own `<h1>`: with `2`, `#` is an `<h2>`. None goes past `<h6>`.':
+    '在已有自己的 `<h1>` 的页面中，`#` 得到的级别：为 `2` 时，`#` 是 `<h2>`。不会超过 `<h6>`。',
+  'Every line end in a paragraph is a line break, as in a comment on GitHub or a chat.':
+    '段落中的每个换行都是换行，就像 GitHub 的评论或聊天中那样。',
+  '`false` loads no pictures: each is a link with its description. For a text from a stranger, who would learn who opened it.':
+    '`false` 不加载任何图片：每张图片都是带有其描述的链接。用于陌生人写的文本，否则对方会知道谁打开了它。',
+  'Links open in a new tab.': '链接在新标签页中打开。',
   'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
     '有它时日程可以移动：用鼠标拖动，或按 Shift 和方向键。调用时传入日程和它的新时间（长度不变）：把新时间放进日程；让日程保持原样即可拒绝。',
+  'With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt, Shift and an arrow key. Called with the event and its new times, which begin as before.':
+    '有它时日程可以变长或变短：用指针拖动下边缘，或按 Alt、Shift 和方向键。调用时传入日程和它的新时间，开始时间不变。',
+  'Said after an event was moved or changed its length: `(title, when) => title + ", " + when`.':
+    '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
   "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
@@ -606,4 +628,82 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '格式。写上后，浏览器会跳过它不能显示的文件：`image/avif`、`image/webp`。',
   'Only for windows that match, as in `<source media>`: `(min-width: 600px)`.':
     '只用于符合条件的窗口，写法与 `<source media>` 相同：`(min-width: 600px)`。',
+  'Where it is, in seconds.': '当前位置，以秒为单位。',
+  'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
+    '总长度，以秒为单位。长度未知（0）或没有结尾时，滑轨不能移动。',
+  'Up to which second it is loaded. Drawn on the line.': '已加载到第几秒，会画在滑轨上。',
+  'Called with the time to go to: once when a drag is let go, and for each press of a key. While it is dragged, only the line and the time beside it move.':
+    '调用时传入要跳到的时间：拖动时在松开时调用一次，按键时每按一次调用一次。拖动途中只有滑轨和旁边的时间在动。',
+  'Its name for screen readers. Left out, `Seek` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“播放位置”。',
+  'How many seconds an arrow key moves it.': '方向键每次移动的秒数。',
+  'What is written at its right end: how long it is, how much is left (`-1:20`), or no times at all.':
+    '右端显示的内容：总长度、剩余时间（`-1:20`），或者不显示时间。',
+  'From 0 to 1.': '0 到 1 的值。',
+  'With it there is a button that turns the sound off and on again.':
+    '传入后会出现一个关闭并重新打开声音的按钮。',
+  '`ChatMessages`, and a `ChatInput` below.': '`ChatMessages`，以及它下方的 `ChatInput`。',
+  'What the conversation is, for screen readers: `Conversation with Soroe`.':
+    '这是什么对话，供屏幕阅读器使用：`Conversation with Soroe`。',
+  '`ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones.':
+    '按从旧到新排列的 `ChatMessage`。中间也可以放别的内容，例如日期、加载更早消息的按钮。',
+  'The name of the button that goes back to the end: `Go to the latest`.':
+    '回到末尾的按钮的名称：`Go to the latest`。',
+  'Who wrote it: `You`, `Soroe`. Screen readers say it before the message.':
+    '谁写的：`You`、`Soroe`。屏幕阅读器会在消息之前读出。',
+  'Written by the person at the screen: at the other side, in the accent color.':
+    '由屏幕前的人写的消息：显示在另一侧，使用强调色。',
+  'Shows the name above the message: where more than two people write.':
+    '在消息上方显示名字，用于两人以上的对话。',
+  'An `Avatar` or an icon beside the message.': '消息旁边的 `Avatar` 或图标。',
+  'When it was written, as the app writes times: `10:42`, a `RelativeTime`.':
+    '写下的时间，按应用自己的写法：`10:42`、`RelativeTime`。',
+  'The message is still coming in. Three dots show after what is there, and screen readers get the whole message once this is over, not every piece.':
+    '消息还在陆续到达。已到达的内容后面会显示三个点；屏幕阅读器不会逐段朗读，而是在结束时一次读出整条消息。',
+  'No bubble around it: a long answer with headings, lists and code.':
+    '不带气泡，用于包含标题、列表和代码的长回答。',
+  "The person's own message is on its way. Said below it, once it takes more than a moment.":
+    '自己的消息正在发送。只有耗时稍长时，才会在消息下方显示。',
+  'What went wrong with it, below the message, and what to do: `Not sent. Check the connection.`':
+    '出了什么问题，以及该怎么做，显示在消息下方：`Not sent. Check the connection.`',
+  'With an `error`, a button to try again shows beside it.': '有 `error` 时，旁边会显示重试按钮。',
+  '`ChatAttachment`s that came with it.': '随消息一起的 `ChatAttachment`。',
+  'Buttons below the message: copy, try again, a rating.': '消息下方的按钮：复制、重试、评价。',
+  'The message. Text, or what the app draws from Markdown.':
+    '消息内容。可以是文字，也可以是应用根据 Markdown 绘制的内容。',
+  'What they are, for screen readers: `Suggestions`.':
+    '这些是什么，供屏幕阅读器使用：`Suggestions`。',
+  'Things to say, each short enough for a button.': '可以说的话，每条都要短到能放进按钮。',
+  'Told the one that is pressed. Send it, or put it into the field.':
+    '会收到被按下的那一条。可以直接发送，也可以填入输入框。',
+  'What the field is, for screen readers: `Message`.':
+    '这个输入框是什么，供屏幕阅读器使用：`Message`。',
+  'Told the text, without the space around it, on Enter and on the button. The field is emptied. Not told for an empty text, unless there are `attachments`.':
+    '按 Enter 或按钮时，会收到去掉首尾空白的文字，输入框随即清空。文字为空时不会调用，除非有 `attachments`。',
+  'The text, where the app keeps it: for a draft, or to fill it from a suggestion.':
+    '文字，由应用保存时传入：用于草稿，或用建议填入输入框。',
+  'Told every change of the text. With `value`, also the empty text after a message is sent.':
+    '文字每次变化时都会收到。有 `value` 时，发送后的空文字也会收到。',
+  'A reply is coming in: nothing is sent, and with `onStop` the button stops the reply.':
+    '回复正在到达：此时不会发送；有 `onStop` 时，按钮用来停止回复。',
+  '`enter`: Enter sends and Shift+Enter is a new line. `mod-enter`: Enter is a new line and Ctrl or ⌘ with Enter sends, for long texts. On a phone Enter is always a new line.':
+    '`enter`：按 Enter 发送，Shift+Enter 换行。`mod-enter`：按 Enter 换行，Ctrl 或 ⌘ 加 Enter 发送，适合长文本。在手机上 Enter 始终是换行。',
+  'Told the files that are chosen with the button, pasted or dropped. With it, the button shows.':
+    '会收到用按钮选择、粘贴或拖放的文件。有它时才显示按钮。',
+  'The kinds of files, as in HTML: `image/*,.pdf`.':
+    '文件的种类，写法与 HTML 相同：`image/*,.pdf`。',
+  'What is attached and not yet sent, above the field: `ChatAttachment`s.':
+    '已添加但尚未发送的附件，显示在输入框上方：传入 `ChatAttachment`。',
+  'More buttons beside the one for files: a microphone, a menu.':
+    '文件按钮旁边的其他按钮：麦克风、菜单。',
+  'The names of the buttons: `Send`, `Stop`, `Attach files`.':
+    '按钮的名称：`Send`、`Stop`、`Attach files`。',
+  'The name of the file.': '文件的名称。',
+  'More about it: the size, or that it is still on its way.':
+    '关于文件的补充：大小，或仍在上传中。',
+  'A small picture of it. Without one, a paperclip shows.': '文件的小图片。没有时显示回形针图标。',
+  'With it, a button takes the file away: before the message is sent.':
+    '有它时会显示移除文件的按钮，用于消息发送之前。',
+  'A link to open or to save it: in a message that was sent.':
+    '用于打开或保存文件的链接，用在已发送的消息里。',
 };

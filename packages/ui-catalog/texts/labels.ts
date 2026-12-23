@@ -2,8 +2,8 @@
  * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
  * are names in the code, and stay as they are.
  */
-import { NAMES_JA } from './namesJa';
-import { NAMES_ZH } from './namesZh';
+import { NAMES_JA } from './labelsJa';
+import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
 

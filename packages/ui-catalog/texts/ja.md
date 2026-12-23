@@ -12,7 +12,11 @@
 
 ## icons--props
 
-大きさ・色・線の太さ・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+大きさ・色・線の太さ・塗る濃さ（`tone`）・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+
+## icons--styles
+
+同じアイコンの 4 つのスタイルです。どれも、囲む要素の CSS で変えます。ソリッドは `--soroe-icon-solid: 1`、2 トーンは `--soroe-icon-tone: 0.2`、シャープは `--soroe-icon-cap: square` と `--soroe-icon-join: miter` です。テーマでは `iconStyle` と `iconCorners` で選びます。1 つだけソリッドにするには `<HeartIcon solid />` と書きます。
 
 ## icons--in-a-theme
 
@@ -63,6 +67,11 @@
 
 `asideResizable` を付けると、端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します。
 `onAsideWidthChange` が幅を知らせるので、次に開いたときのために保存できます。
+
+## components-applayout--folded
+
+`navCollapsible="rail"` にすると、メニューのボタンで行き先が消えずに、アイコンだけの細い列になります。題はアイコンの名前とツールチップに残るので、
+どの項目にも `icon` を付けます。`navResizable` を付けると、`aside` と同じように行き先の端をドラッグして幅を 180px から 480px のあいだで変えられます。
 
 ## components-applayout--narrow
 
@@ -148,6 +157,31 @@
 ## components-calendar--some-days-off
 
 年末まで、週末をのぞく。
+
+## components-chat
+
+アシスタントやほかの人との会話です。メッセージの一覧と、その下の入力欄でできています。
+
+- `Chat` は枠で、高さを決めておく。`ChatMessages` がスクロールし、返事が届いている間は最後を見せ続ける。読む人が上にスクロールすると動かなくなり、ボタンで最後に戻れる
+- `streaming` を付けた `ChatMessage` は、まだ届いている途中。読み上げソフトには、全体が届いたときに 1 回だけ伝わる
+- `ChatInput` では Enter で送り、Shift+Enter で改行する。日本語や中国語の変換を確定する Enter では送らない。スマートフォンでは Enter は改行で、ボタンで送る
+- 部品はどこにも送らない。`onSend` で文字がアプリに渡る。Markdown を描くのもアプリの側
+
+## components-chat--suggestions
+
+始めはメッセージが無い。何を聞けるかをボタンで見せる。
+
+## components-chat--files
+
+`onFiles` を渡すとファイルのボタンが出て、貼り付けとドロップでもファイルを受け取る。ファイルはアプリが持ち、`attachments` で見せる。
+
+## components-chat--people
+
+何人かで話すときは、`named` で書いた人の名前を出す。`Avatar` と時刻も添えられる。
+
+## components-chat--states
+
+吹き出しの無い長い答え（`plain`）、届かなかったメッセージ（`error`。`onRetry` があるとやり直すボタンが出る）、送っている途中のメッセージ（`busy`）、届いている途中の返事。
 
 ## components-choice
 
@@ -386,6 +420,32 @@
 
 開いたままの見本。
 
+## components-mediaseek
+
+プレイヤーの線です。音や動画が今どこにあるかを示し、動かせます。`MediaVolume` は音量です。どちらも `useMedia` の値を受け取ります。`useMedia` は、アプリが置いた `<audio>` や `<video>` の状態を伝えます。
+
+- つかんで引いている間は、線と横の時間だけが動く。`onTimeChange` は離したときに 1 回だけ呼ばれるので、途中で音が途切れない
+- 矢印キーは `step` 秒（5 秒）ずつ動かす。Home と End は両端へ行く
+- 読み上げソフトには時間を言葉で伝える。例: 「3 分 20 秒 のうち 1 分 5 秒」
+- 長さが分かるまでは線を動かせず、時間は `-:--` と出る
+- `buffered` はファイルをどこまで読み込んだかを線に描く
+
+## components-mediaseek--not-known-yet
+
+長さが分かる前です。場所は同じだけ取るので、ファイルを読んだときに周りが動きません。
+
+## components-mediaseek--remaining
+
+右の端に残りの時間を出します。音楽のプレイヤーでよく使う形です。
+
+## components-mediaseek--volume
+
+ミュートの間は線が 0 になります。音を戻すと、前の音量に戻ります。
+
+## components-mediaseek--with-use-media
+
+`useMedia` と使う例です。`<audio>` はアプリが置き、何が起きたかはフックが伝えます。曲はストーリーの中で作っています。
+
 ## components-menu
 
 ボタンから開く操作の一覧です。
@@ -428,6 +488,11 @@
 - いまのページには `aria-current` が付き、色・太さと、読み上げの両方で分かる
 - `label` は、ページの中のほかの `nav` と区別できる言葉にする。「ナビゲーション」は要らない（役割として読まれる）
 - `SkipLink` は `body` の先頭に置き、`to` に本文の `id` を書く。Tab キーで最初に出てくる
+
+## components-navigation--icon-only
+
+`compact` を付けると、細い場所のためにアイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。
+アイコンの無い項目は、題の最初の 1 文字を見せます。
 
 ## components-navigation--folded
 
@@ -519,7 +584,8 @@
 - 時刻は壁の時計に見えるとおりに `2026-12-22T09:30` と書き、終日の予定は `2026-12-22` と書く。見せたいタイムゾーンの時刻にはアプリで直す
 - 同じ時間の予定は横に並ぶ
 - `onOpen` は予定を押したとき、`onCreate` は日のボタンか空いている時間を押したときに呼ばれる
-- `onMove` を渡すと、予定をマウスでつかんで別の日や時刻へ動かせる。Shift と矢印キーでも動かせる。新しい時刻はアプリで予定に入れる
+- `onMove` を渡すと、予定をつかんで別の日や時刻へ動かせる。Shift と矢印キーでも動かせる。指では、予定の上に少し指を置いてから動かす。新しい時刻はアプリで予定に入れる
+- `onResize` を渡すと、予定の下の端をつかんで終わりの時刻を変えられる。Alt と Shift と矢印キーでも変えられる
 
 ## components-schedule--day
 
@@ -838,3 +904,19 @@
 ## charts-sparkline--in-stats
 
 `Stat` の数字の下に置いた見本。それぞれ `Card` に入れています。
+
+## markdown-markdown
+
+Markdown で書いた文章を Soroe UI の見た目で表示します。CommonMark に加えて、GitHub の表、タスクリスト、打ち消し線、記号なしのリンクを読みます。
+
+- 誰が書いた文章でも安全。文章の中の HTML は書いたとおりに出て、実行されない。リンクと画像の行き先は、ウェブ、メールアドレス、電話番号、自分のサイトだけ
+- サーバーが書いた HTML だけで出来上がる。React ではサーバーコンポーネント
+- `@soroe/ui` とは別のパッケージ `@soroe/markdown` に入っている
+
+## markdown-markdown--table-and-tasks
+
+表は列ごとの揃え方を指定でき、置かれた場所より広いとその場でスクロールします。タスクのチェックボックスは済んだかどうかを示します。押せません。
+
+## markdown-markdown--from-anybody
+
+訪れた人が書いたコメントの見本。`headingLevel` を付けると、コメントの `#` はページの見出しより下の見出しになります。`breaks` を付けると改行がそのまま残り、`images={false}` にすると画像はリンクだけになり、`newTab` を付けるとリンクを開いてもページが残ります。スクリプト、スクリプトを動かそうとする画像、`javascript:` へのリンクは文字になるだけです。

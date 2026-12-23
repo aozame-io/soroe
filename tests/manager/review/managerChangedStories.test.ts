@@ -85,6 +85,6 @@ test('a story opens in the comparison, and counts as seen', async () => {
   expect($('.soroe-review-meta').textContent).toBe('2 of 3 seen');
   expect($$('.soroe-review-seen')).toHaveLength(2);
   expect(localStorage.getItem('soroe:reviewSeen')).toBe(
-    '{"head":"abc","ids":["button--primary","button--secondary"]}',
+    '{"head":"abc","since":"origin/main","ids":["button--primary","button--secondary"]}',
   );
 });
