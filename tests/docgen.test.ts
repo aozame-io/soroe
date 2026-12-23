@@ -146,6 +146,17 @@ export function B(props: { /** Left | right */ a: 1 } | { /** Other */ a: 2 }) {
     expect(propsOf(src, 'B')['a']?.description).toBe('Left | right');
   });
 
+  test('a props type whose parameters have defaults', () => {
+    const src = `
+export type TagsProps<Id extends string = string> = { items: readonly Id[]; onRemove?: (id: Id) => void };
+export function Tags<Id extends string>({ items }: TagsProps<Id>) { return null; }
+type ListProps<T extends Map<string, () => void> = Map<string, () => void>> = { of: T };
+export function List({ of }: ListProps) { return null; }
+`;
+    expect(Object.keys(propsOf(src, 'Tags'))).toEqual(['items', 'onRemove']);
+    expect(Object.keys(propsOf(src, 'List'))).toEqual(['of']);
+  });
+
   describe('types imported from other files', () => {
     let dir = '';
     beforeAll(async () => {

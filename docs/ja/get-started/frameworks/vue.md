@@ -19,7 +19,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
   "name": "vue-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "@vue/compiler-sfc": "*", "vue": "*", "soroe": "*" }
+  "devDependencies": { "@vue/compiler-sfc": "*", "vue": "*", "@soroe/soroe": "*" }
 }
 ```
 
@@ -110,4 +110,4 @@ export const WithTemplate: Story = {
 
 デコレーターは上の例のように、`<story />` のプレースホルダーを持つコンポーネントを返せます。
 
-<!-- translated from: 4abbf8aeaaf3 -->
+<!-- translated from: d27c7a5c439d -->

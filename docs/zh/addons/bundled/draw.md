@@ -1,6 +1,6 @@
 # 绘制（Draw）
 
-_在 0.1.0-alpha.4 之后添加（[新功能](../../whats-new.md)）。_
+_在 0.1.0-alpha.5 之后添加（[新功能](../../whats-new.md)）。_
 
 draw 插件适用于一个人共享屏幕的在线评审。您可以用激光笔指向故事或文档页面，在上面绘图，并在旁边写字。
 
@@ -50,4 +50,4 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - 当元素被替换时（例如关闭故事后又重新打开），其上的图形会停留在最后的位置。
 - 不能在[比较](../../sharing/compare.md)中的另一个版本上绘制。
 
-<!-- translated from: 858c7c1c8bbf -->
+<!-- translated from: a2ea45a90b49 -->

@@ -14,6 +14,8 @@ export type Project = {
   /** `--config-dir`, for the tools that build the catalog. */
   configDir?: string | undefined;
   index: StoryIndex;
+  /** Why each story file that could not be read is missing from the index. */
+  unreadable: string[];
   graph: () => Promise<StoryGraph>;
   /** The config and preview files (absolute): a change to them can affect every story. */
   configFiles: string[];

@@ -1,7 +1,7 @@
 # TypeScript
 
 Soroe は TypeScript で書かれていて、Bun はストーリーファイルを TypeScript のまま実行します。コンパイラーを設定する必要はありません。
-ストーリーの型は `soroe` パッケージにあります。
+ストーリーの型は `@soroe/soroe` パッケージにあります。
 
 ## CSF 3 のストーリーに型を付ける {#typing-csf-3-stories}
 
@@ -69,4 +69,4 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 プラグインがコンパイルするファイルには、モジュールの宣言が必要です。[Vue](../get-started/frameworks/vue.md) と
 [Svelte](../get-started/frameworks/svelte.md) のページを見てください。
 
-<!-- translated from: ff03cc87eaec -->
+<!-- translated from: ba34c66f44ed -->

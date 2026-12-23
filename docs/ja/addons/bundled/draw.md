@@ -1,6 +1,6 @@
 # 書き込み（Draw）
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../../whats-new.md)）。_
+_0.1.0-alpha.5 より後に追加（[新着情報](../../whats-new.md)）。_
 
 draw アドオンは、1 人が画面を共有しながら通話でレビューするときに使います。ストーリーやドキュメントページをポインターで
 指したり、上に線や図形を描いたり、文字を書いたりできます。
@@ -56,4 +56,4 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - ストーリーを開き直したときなど、要素が新しいものに置き換わると、図形は最後にあった位置に残ります。
 - [比較](../../sharing/compare.md)の相手側には描けません。
 
-<!-- translated from: 858c7c1c8bbf -->
+<!-- translated from: a2ea45a90b49 -->

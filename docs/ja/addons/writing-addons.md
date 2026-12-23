@@ -160,7 +160,7 @@ export const Default: StoryObj<typeof meta> = {};
   "name": "acme-addon-element-count",
   "type": "module",
   "exports": { "./manager": "./src/manager.ts", "./preview": "./src/preview.ts" },
-  "peerDependencies": { "soroe": "*" }
+  "peerDependencies": { "@soroe/soroe": "*" }
 }
 ```
 
@@ -173,4 +173,4 @@ export const Default: StoryObj<typeof meta> = {};
 API は同じで、描画だけが違います（Storybook では React 要素、Soroe では DOM を返します）。id とキーは共有の定数ファイルに置き、
 `render` だけをそれぞれ別に書いてください。
 
-<!-- translated from: 1e8d40a39ee8 -->
+<!-- translated from: 6a2b53035cef -->

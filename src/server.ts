@@ -100,6 +100,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const manifests = manifestRoutes(() => ({
     config,
     index,
+    errors: indexErrors,
     ready: pending?.promise,
     host,
     runTests,

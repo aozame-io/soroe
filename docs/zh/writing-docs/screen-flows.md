@@ -72,6 +72,27 @@ export default defineConfig({
 { "epic": "Order", "x-screen": { "width": 1280, "height": 800 }, "nodes": [], "edges": [] }
 ```
 
+## 由交互生成的图 {#diagrams-from-interactions}
+
+如果组件的故事有 [play 函数](../writing-stories/play-function.md)，自动生成的文档页末尾会出现**交互流程**。无需编写任何内容：插件运行这些故事，在每个交互之后停下，页面外观每次变化都画成一个页面。
+
+![结账流程：邮箱填错时出现错误，填对后进入地址页，最后是致谢页](../../images/interaction-flow.png)
+
+- 箭头用页面上的文字说明输入和点击了什么。密码不会显示。
+- 经过同一页面的故事共用一个方框，因此两个故事会合成一张带分支的图。
+- 故事的最后一个页面以该故事的名称命名。
+- 看不出变化的交互（例如检查）不会增加页面。没有任何新页面时，就不会有图。
+
+滚动到图的位置时，故事会依次运行。play 函数只在自己的故事内运行，因此应用中从一个页面到另一个页面的箭头仍需写在 `*.flow.json` 文件里。
+
+`parameters.flow` 可以设置页面的大小，也可以关闭该图；既可以针对单个组件，也可以写在 `preview.ts` 中对全部生效：
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
+不设置时，页面宽 390，高度随故事而定，最高 720。
+
 ## 其他文件夹 {#other-folders}
 
 `flowGlob` 指定文件的位置，从项目根目录算起。默认是 `src/**/*.flow.json`：
@@ -83,4 +104,4 @@ addons: [{ name: '@soroe/addon-flow', options: { flowGlob: 'flows/*.flow.json' }
 **与 Storybook 的区别**：Storybook 本身没有这样的页面。文件格式与插件
 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) 相同，因此同一个文件两边都能用。它的功能中，覆盖率颜色、标签、状态、触发元素高亮和布局编辑在这里没有。
 
-<!-- translated from: ded5240e2b44 -->
+<!-- translated from: 84dc397bf85d -->

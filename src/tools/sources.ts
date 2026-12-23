@@ -12,6 +12,7 @@ import type { Project, ToolContext } from './toolset';
 type Loaded = {
   config: ResolvedConfig;
   index: StoryIndex;
+  errors?: string[] | undefined;
   runTests?: Project['runTests'];
 };
 
@@ -33,11 +34,12 @@ export function toolSources(
       return buildManifests(config, index);
     });
   const project = once(async (): Promise<Project> => {
-    const { config, index, runTests } = await loaded();
+    const { config, index, errors = [], runTests } = await loaded();
     return {
       root: config.root,
       configDir: config.configDir,
       index,
+      unreadable: errors,
       graph: once(() => storyGraph(config.root, index)),
       configFiles: [config.configFile, config.preview].filter((f) => f !== undefined),
       a11y: config.features.a11y !== false,

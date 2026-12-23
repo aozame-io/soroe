@@ -31,6 +31,8 @@ type Shot = {
   panel?: string;
   /** 撮る前に出そろうのを待つ文字（パネルの中） */
   waitFor?: string;
+  /** ドキュメントのページで、上端に合わせる見出し。その節の iframe が出そろうまで待つ */
+  heading?: string;
 };
 
 /** 撮るカタログ（実アプリ風の例） */
@@ -83,6 +85,12 @@ const SHOTS: Shot[] = [
     example: 'examples/showcase',
     query: 'path=/docs/pages-order-flow--docs',
   },
+  {
+    name: 'interaction-flow',
+    example: 'examples/showcase',
+    query: 'path=/docs/pages-checkout--docs',
+    heading: 'Interaction flow',
+  },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
   ...SAMPLES.map(({ id, shot }) => ({
     name: `gallery/${id}`,
@@ -123,6 +131,19 @@ async function settle(page: Page, shot: Shot): Promise<void> {
     if (activeElement instanceof HTMLElement) activeElement.blur();
     body.ownerDocument.defaultView?.scrollTo(0, 0);
   });
+  if (shot.heading === undefined) return;
+  const heading = preview.getByRole('heading', { name: shot.heading });
+  await heading.evaluate((el) => {
+    el.scrollIntoView();
+  });
+  const section = preview.locator('section', { has: heading });
+  await section.getByRole('status').waitFor({ state: 'detached' });
+  await heading.evaluate((el) => {
+    el.scrollIntoView();
+  });
+  // 図の箱は 1 つずつ順に動く
+  await section.locator('iframe:not([src])').first().waitFor({ state: 'detached' });
+  await page.waitForLoadState('networkidle');
 }
 
 const folderOf = ({ built, example = EXAMPLE }: Shot): string => basename(built ?? example);

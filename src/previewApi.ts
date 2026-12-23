@@ -15,10 +15,11 @@ import {
   onStory,
   type NavigateTarget,
 } from './client/preview/hub';
-import { lazyFrame } from './client/preview/storyFrames';
+import { lazyFrame, type PlayStop, walkFrame } from './client/preview/storyFrames';
 import type { Annotations, Globals, GlobalType, IndexEntry, StoryContext } from './types';
 
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
+export type { PlayStop } from './client/preview/storyFrames';
 export { experimental_getStatusStore } from './client/preview/statuses';
 export { makeDecorator, type MakeDecoratorOptions } from './makeDecorator';
 export { simulateDOMContentLoaded, simulatePageLoad } from './simulatePageLoad';
@@ -104,16 +105,34 @@ export function indexEntries(): IndexEntry[] {
   return hub().bridge?.entries() ?? [];
 }
 
+const urlOf = (storyId: string): string =>
+  hub().bridge?.storyUrl(storyId) ?? `iframe.html?viewMode=story&id=${storyId}`;
+
 /**
  * An iframe that shows a story on its own, with the globals of the canvas. It loads when it comes near
- * the visible part of the page; stories with a play function load one after another.
+ * the visible part of the page; stories with a play function load one after another. `until` stops the
+ * play function for good after that many interactions (0: before the first).
  */
-export function storyFrame(storyId: string): HTMLIFrameElement {
+export function storyFrame(
+  storyId: string,
+  { until }: { until?: number | undefined } = {},
+): HTMLIFrameElement {
   const entry = indexEntries().find((e) => e.id === storyId);
-  const src = hub().bridge?.storyUrl(storyId) ?? `iframe.html?viewMode=story&id=${storyId}`;
-  const frame = lazyFrame(src, entry?.tags.includes('play-fn') === true);
+  const frame = lazyFrame(urlOf(storyId), entry?.tags.includes('play-fn') === true, until);
   frame.title = entry === undefined ? storyId : `${entry.title}: ${entry.name}`;
   return frame;
+}
+
+/**
+ * Plays a story in `frame`, an empty iframe on the page, and calls `visit` before the first interaction
+ * and after each. Resolves when the play function has ended.
+ */
+export function walkPlay(
+  frame: HTMLIFrameElement,
+  storyId: string,
+  visit: (stop: PlayStop) => void,
+): Promise<void> {
+  return walkFrame(frame, urlOf(storyId), visit);
 }
 
 export type PreviewApi = {
@@ -128,6 +147,7 @@ export type PreviewApi = {
   currentContext: typeof currentContext;
   indexEntries: typeof indexEntries;
   storyFrame: typeof storyFrame;
+  walkPlay: typeof walkPlay;
 };
 
 export const previewApi: PreviewApi = {
@@ -142,6 +162,7 @@ export const previewApi: PreviewApi = {
   currentContext,
   indexEntries,
   storyFrame,
+  walkPlay,
 };
 
 /**
