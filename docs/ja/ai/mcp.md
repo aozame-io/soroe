@@ -80,7 +80,8 @@ claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 ```
 
 同じマニフェストを公開している Storybook 11 のビルドも読めます（`docs-search` は使えません）。フォルダを渡したときは、リンク先の
-アドレスが無いので `stories-preview` を出しません。
+アドレスが無いので `stories-preview` を出しません。`soroe mcp` が取得するのは、渡したアドレスの下にあるファイルだけです。
+リダイレクトはたどらないので、カタログの最終的なアドレスを渡してください。
 
 **`soroe preview`** は `/mcp` で応えます。ホスティングでの応答を手元で試せます。
 
@@ -127,4 +128,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 `@storybook/mcp` に渡してください）、ビルドしたカタログが合成しているカタログ（`refs`）、ログインが必要な合成カタログへのサインイン。
 ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーのアドレスを返します。
 
-<!-- translated from: b09de70e2736 -->
+<!-- translated from: 975c69d68c14 -->
