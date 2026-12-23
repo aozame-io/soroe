@@ -3,6 +3,7 @@
 import type { ComponentProps } from '#jsx';
 
 import { cx } from '../src/dom';
+import { command } from './command';
 import { Icon, type IconLike } from './icon';
 import { lookOf, type Look } from './look';
 
@@ -26,14 +27,15 @@ export type ButtonProps = ComponentProps<'button'> &
     opens?: string;
     /** The id of a `Dialog` to close, in the same way. */
     closes?: string;
+    /**
+     * What it does is going on: it turns, and another press does nothing. It keeps the focus, which a
+     * `disabled` one loses.
+     */
+    busy?: boolean;
   };
 
-/** Attributes of the browser's invoker commands. React has no types for them yet. */
-function command(opens?: string, closes?: string): Record<string, string> {
-  if (opens !== undefined) return { command: 'show-modal', commandfor: opens };
-  if (closes !== undefined) return { command: 'close', commandfor: closes };
-  return {};
-}
+/** A press that does nothing, and does not send the form either. */
+const ignore = (e: { preventDefault: () => void }): void => e.preventDefault();
 
 /** A button with a label. In a form that it should send, give it `type="submit"`. */
 export function Button({
@@ -45,14 +47,17 @@ export function Button({
   style,
   opens,
   closes,
+  busy = false,
   ...props
 }: ButtonProps) {
+  const base = cx(baseClass(tone, quiet), busy && s['is-busy']);
   return (
     <button
       type="button"
       {...command(opens, closes)}
       {...props}
-      {...lookOf(baseClass(tone, quiet), { size, accent, className, style })}
+      {...(busy ? { 'aria-busy': 'true', 'aria-disabled': 'true', onClick: ignore } : {})}
+      {...lookOf(base, { size, accent, className, style })}
     />
   );
 }
@@ -82,6 +87,10 @@ export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> &
     icon: IconLike;
     /** The accessible name and the tooltip. */
     label: string;
+    /** The id of a `Dialog` or a `Drawer` to open, as in `Button`. */
+    opens?: string;
+    /** The id of one to close. */
+    closes?: string;
   };
 
 /** A small button with only an icon, inside a row or a table. */
@@ -92,11 +101,14 @@ export function IconButton({
   accent,
   className,
   style,
+  opens,
+  closes,
   ...props
 }: IconButtonProps) {
   return (
     <button
       type="button"
+      {...command(opens, closes)}
       title={label}
       aria-label={label}
       {...props}

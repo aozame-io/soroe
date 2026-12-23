@@ -1,4 +1,4 @@
-/* At the end of a row: the list grows to the other side */
-.is-end {
+/* At the end of a row: the list grows to the other side. Wins over the menu, whichever CSS comes first */
+details > .is-end {
   inset-inline: auto 0;
 }

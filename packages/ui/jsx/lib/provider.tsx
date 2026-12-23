@@ -14,6 +14,7 @@ import {
   type Ui,
 } from './context';
 import { directionOf } from './dates';
+import { linkOf, pageOf, type LinkClick } from './follow';
 import { providerStyles } from './providerStyles';
 import { tokenStyle, type Tokens } from './tokens';
 import { wordsFor, type WordsByLanguage } from './words';
@@ -36,6 +37,11 @@ export type UiProviderProps = {
   words?: WordsByLanguage | undefined;
   /** Called when the app changed one with `useUi`, to keep it for the next visit. */
   onChange?: (chosen: { locale: string | undefined; theme: Theme }) => void;
+  /**
+   * Goes to another page of the app without loading it: `navigate={router.push}`. It gets the `href` of the
+   * links in it. Those to other sites, to a new tab or with `rel="external"` stay with the browser.
+   */
+  navigate?: ((href: string) => void) | undefined;
   /** For a page with a strict Content-Security-Policy: the nonce of its `style-src`. */
   nonce?: string;
   /** `false` leaves the styles out, for a page that links `@soroe/ui/styles.css`. */
@@ -54,6 +60,7 @@ export function UiProvider({
   tokens,
   words,
   onChange,
+  navigate,
   nonce,
   styles = true,
   children,
@@ -108,6 +115,13 @@ export function UiProvider({
       for (const name of Object.keys(style)) page.removeProperty(name);
     };
   }, [isOutermost, style]);
+  const follow = (e: LinkClick & Pick<MouseEvent, 'defaultPrevented' | 'preventDefault'>): void => {
+    const link = e.defaultPrevented ? undefined : linkOf(e);
+    const page = link === undefined ? undefined : pageOf(link);
+    if (page === undefined) return;
+    e.preventDefault();
+    navigate?.(page);
+  };
   const ownWords = words === undefined ? outerWords : wordsFor(locale, words);
   return (
     <UiContext.Provider value={ui}>
@@ -120,6 +134,7 @@ export function UiProvider({
               dir={dir ?? (locale === undefined ? undefined : directionOf(locale))}
               data-soroe-theme={theme}
               style={style}
+              {...(navigate === undefined ? {} : { onClick: follow })}
             >
               {isOutermost && styles && providerStyles !== '' ? (
                 // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build

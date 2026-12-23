@@ -12,6 +12,11 @@
   border-collapse: collapse;
 }
 
+/* The browser centers a `<th>`, whatever the table says. No more than an element, so that `end` wins */
+:where(.table) th {
+  text-align: start;
+}
+
 .table th,
 .table td {
   padding: var(--soroe-space-m) var(--soroe-space-l);

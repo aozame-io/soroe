@@ -27,7 +27,7 @@ export type MenuProps = {
 export function Menu({ label, icon, align = 'start', children }: MenuProps) {
   const name = icon === undefined ? undefined : label;
   return (
-    <MenuDetails>
+    <MenuDetails floats={align}>
       <summary
         className={icon === undefined ? b['btn'] : b['icon-btn']}
         title={name}

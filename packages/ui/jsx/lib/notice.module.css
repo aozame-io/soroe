@@ -4,7 +4,7 @@
   align-items: center;
   padding: var(--soroe-space-m) var(--soroe-space-l);
   background: var(--soroe-surface-raised);
-  border: 1px solid var(--soroe-accent);
+  border: 1px solid var(--soroe-accent-mark);
   border-radius: var(--soroe-radius-m);
 }
 

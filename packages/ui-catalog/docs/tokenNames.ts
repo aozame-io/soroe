@@ -19,6 +19,10 @@ export const TOKENS = {
     '--soroe-on-accent': 'Text and icons on the accent color',
     '--soroe-accent-lightness':
       "How light the app's own accent is as text. For the components only",
+    '--soroe-accent-mark':
+      'What shows by the accent color alone: switch, slider, progress. Darker when the app chose a pale color',
+    '--soroe-on-accent-mark': 'Text and icons on it',
+    '--soroe-accent-mark-lightness': 'How light the two above are made. For the components only',
     '--soroe-danger': 'Failed, broken, or a mistake in a field',
     '--soroe-danger-soft': 'Behind the text of a failure',
     '--soroe-on-danger': 'Text on a button filled with the danger color',

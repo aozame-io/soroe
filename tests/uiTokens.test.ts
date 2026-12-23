@@ -28,10 +28,13 @@ test('what belongs to a color comes with it, unless the app gives it', () => {
   const style = tokenStyle({ accent: '#0f7b4d', onAccent: '#fff', iconStroke: 2 });
   expect(Object.keys(style).toSorted()).toEqual([
     '--soroe-accent',
+    '--soroe-accent-mark',
     '--soroe-accent-soft',
     '--soroe-accent-text',
     '--soroe-icon-stroke',
     '--soroe-on-accent',
+    '--soroe-on-accent-mark',
+    '--soroe-switch-knob',
   ]);
   expect(style['--soroe-on-accent']).toBe('#fff');
   expect(style['--soroe-icon-stroke']).toBe('2');

@@ -8,6 +8,7 @@ import { TextField } from '../field';
 import type { ListItem } from '../listNav';
 import { lookOf, type LookProps } from '../look';
 import { useWords } from './context';
+import { FormValue } from './formValue';
 import { VisuallyHidden } from './layout';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
@@ -25,6 +26,8 @@ type FieldProps<T extends ListItem> = LookProps & {
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  /** Its name in a form that is sent, with the `id` of what is chosen. */
+  name?: string;
   /** What there is to choose. With `onSearch`, what was found for the words so far. */
   items: readonly T[];
   /** Finds the items elsewhere, such as on a server. Called for each change of the words. */
@@ -89,6 +92,11 @@ function Field<T extends ListItem>(
           }}
         />
       </span>
+      <FormValue
+        name={props.name}
+        value={props.multiple === true ? selected : (selected[0] ?? '')}
+        disabled={disabled}
+      />
       <div {...MANUAL} ref={popup} className={s['popup']}>
         <Options
           {...combo.list}
@@ -176,7 +184,9 @@ export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
             label={chosenLabel}
             items={value}
             removeLabel={removeLabel ?? words.remove}
-            onRemove={(id) => onChange(without(id))}
+            {...(field.disabled === true
+              ? {}
+              : { onRemove: (id: string) => onChange(without(id)) })}
           />
         )}
       </span>

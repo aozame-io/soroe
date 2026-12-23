@@ -97,6 +97,8 @@ export default function Orders() {
 `onSelect` を渡すなら、必ず `selectLabel` で行ごとのチェックボックスに名前を付けてください。ほかのページで選んだ行は、`selected` に
 残ります。
 
+日付や金額のように、短くて 1 行のままにしたい列には `nowrap` を付けます。入りきらないときは表が横にスクロールします。
+
 <!-- props: DataTable Column Sort Table -->
 
 ## 1 つのものの項目と値 {#facts-about-one-thing}
@@ -254,4 +256,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 2e8291cb2a01 -->
+<!-- translated from: 27643b393899 -->

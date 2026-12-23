@@ -11,6 +11,7 @@ export default function Buttons() {
       <Button>Cancel</Button>
       <Button tone="danger">Delete…</Button>
       <Button disabled>Publish</Button>
+      <Button busy>Sending</Button>
       <IconButton icon={<SettingsIcon />} label="Settings" />
     </Stack>
   );
@@ -21,6 +22,7 @@ export default function Buttons() {
 - `danger` is for what cannot be undone. Ask before you do it, with a [`ConfirmDialog`](./overlays.md#ask-before-you-delete)
 - Say what happens: "Delete the report", not "OK". End with `…` when a dialog comes first
 - A disabled button does not say why. Often it is better to leave it on, and to explain what is missing after the press
+- `busy` is for the time after the press. The button keeps the focus and does nothing when it is pressed again
 
 A `Button` does not send a form unless it has `type="submit"`.
 

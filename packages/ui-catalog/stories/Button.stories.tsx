@@ -15,6 +15,7 @@ import { inEnglish } from './language';
  * - A button that sends a form needs `type="submit"`. Without it, it is a `button`
  * - To open or close a dialog, give `opens` / `closes` the `id` of the dialog instead of using
  *   `onClick`
+ * - While people wait after a press, `busy`: the focus stays, and another press does nothing
  * - In tight places such as rows and tables, use `IconButton`. For a link that looks like a button,
  *   use `ButtonLink`
  */
@@ -27,6 +28,7 @@ const meta: Meta<ButtonProps> = {
     quiet: false,
     size: 'm',
     disabled: false,
+    busy: false,
     onClick: fn(),
   },
   argTypes: {
@@ -47,6 +49,15 @@ export const Danger: StoryObj<ButtonProps> = { args: { tone: 'danger', children:
 export const Quiet: StoryObj<ButtonProps> = { args: { quiet: true, children: 'Run tests' } };
 export const Small: StoryObj<ButtonProps> = { args: { size: 's', children: 'Exclude' } };
 export const Disabled: StoryObj<ButtonProps> = { args: { disabled: true } };
+export const Busy: StoryObj<ButtonProps> = {
+  args: { busy: true, tone: 'primary' },
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
+    const button = canvas.getByRole('button', { name: 'Save' });
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+    await expect(button).toHaveFocus();
+  }),
+};
 export const IconOnly: StoryObj<ButtonProps> = {
   render: ({ onClick }) => (
     <IconButton icon={<ResetIcon />} label="Reset all controls" onClick={onClick} />

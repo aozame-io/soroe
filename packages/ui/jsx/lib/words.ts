@@ -34,6 +34,9 @@ export type Words = {
   colorCode: string;
   /** Dialogs, notices and the rest */
   close: string;
+  /** The button that opens the pages of the app on a small screen, and their list. */
+  menu: string;
+  skipToContent: string;
   cancel: string;
   copy: string;
   copied: string;
@@ -72,6 +75,8 @@ export const en: Words = {
   brightness: 'Brightness',
   colorCode: 'Color code',
   close: 'Close',
+  menu: 'Menu',
+  skipToContent: 'Skip to the content',
   cancel: 'Cancel',
   copy: 'Copy',
   copied: 'Copied',
@@ -106,6 +111,8 @@ export const ja: Words = {
   brightness: '明るさ',
   colorCode: 'カラーコード',
   close: '閉じる',
+  menu: 'メニュー',
+  skipToContent: '本文へ移動',
   cancel: 'キャンセル',
   copy: 'コピー',
   copied: 'コピーしました',
@@ -140,6 +147,8 @@ export const zhHans: Words = {
   brightness: '亮度',
   colorCode: '颜色代码',
   close: '关闭',
+  menu: '菜单',
+  skipToContent: '跳到正文',
   cancel: '取消',
   copy: '复制',
   copied: '已复制',
