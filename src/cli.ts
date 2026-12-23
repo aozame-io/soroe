@@ -6,17 +6,19 @@ import type { TLSOptions } from 'bun';
 
 import { VERSION } from './build/builder';
 import { serveDir, serverUrl } from './build/serveStatic';
-import { BuildError } from './bundler/buildError';
+import { BuildError, UsageError } from './bundler/buildError';
 import { encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
 import {
   applyLogLevel,
   HELP,
+  OPTIONS,
   optionalValue,
   reportTests,
   testOptions,
   tlsOptions,
   isUsageError,
 } from './cli/cliOptions';
+import { refusedOption, unknownCommand, unknownOption } from './cli/usageHints';
 import { type ConfigOverrides, loadConfig } from './config/config';
 import { openBrowser, pageUrl } from './dev/cliUrls';
 import { buildIndex } from './indexer/indexer';
@@ -169,6 +171,9 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   },
 };
 
+/** The commands that read their own arguments, so they have to come first. */
+const OWN_ARGS = ['tools', 'mcp', 'skills'];
+
 async function main(args: string[]): Promise<void> {
   if (args[0] === 'tools') {
     const { runTools } = await import('./tools/cli');
@@ -188,49 +193,7 @@ async function main(args: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
     args: optionalValue(optionalValue(args, '--stats-json'), '--changed'),
     allowPositionals: true,
-    options: {
-      cwd: { type: 'string' },
-      'config-dir': { type: 'string', short: 'c' },
-      port: { type: 'string', short: 'p' },
-      host: { type: 'string' },
-      out: { type: 'string', short: 'o' },
-      'output-dir': { type: 'string' }, // Storybook's name for --out
-      renderer: { type: 'string' },
-      browser: { type: 'string' },
-      maxWorkers: { type: 'string' },
-      changed: { type: 'string' },
-      shard: { type: 'string' },
-      visual: { type: 'boolean', default: false },
-      update: { type: 'boolean', short: 'u', default: false },
-      snapshots: { type: 'string' },
-      report: { type: 'string' },
-      missing: { type: 'string' },
-      coverage: { type: 'boolean', default: false },
-      'coverage-directory': { type: 'string' },
-      open: { type: 'boolean', default: false },
-      'no-open': { type: 'boolean', default: false },
-      'initial-path': { type: 'string' },
-      compare: { type: 'string' },
-      review: { type: 'string' },
-      mcp: { type: 'string' },
-      'exact-port': { type: 'boolean', default: false },
-      https: { type: 'boolean', default: false },
-      'ssl-cert': { type: 'string' },
-      'ssl-key': { type: 'string' },
-      'ssl-ca': { type: 'string' },
-      ci: { type: 'boolean', default: false },
-      docs: { type: 'boolean', default: false },
-      'preview-only': { type: 'boolean', default: false },
-      test: { type: 'boolean', default: false },
-      check: { type: 'boolean', default: false },
-      'smoke-test': { type: 'boolean', default: false },
-      'stats-json': { type: 'string' },
-      loglevel: { type: 'string' },
-      quiet: { type: 'boolean', default: false },
-      debug: { type: 'boolean', default: false },
-      help: { type: 'boolean', short: 'h', default: false },
-      version: { type: 'boolean', short: 'v', default: false },
-    },
+    options: OPTIONS,
   });
   if (values.help) {
     console.log(HELP);
@@ -243,11 +206,12 @@ async function main(args: string[]): Promise<void> {
     console.log(VERSION);
     return;
   }
-  const run = COMMANDS[positionals[0] ?? 'dev'];
+  const command = positionals[0] ?? 'dev';
+  const run = COMMANDS[command];
   if (run === undefined) {
-    console.log(HELP);
-    process.exitCode = 1;
-    return;
+    if (OWN_ARGS.includes(command))
+      throw new UsageError(`Write the command first: soroe ${command} ...`);
+    throw new UsageError(unknownCommand(command, [...Object.keys(COMMANDS), ...OWN_ARGS]));
   }
   await run({
     cwd: resolve(values.cwd ?? process.cwd()),
@@ -289,8 +253,12 @@ export async function cli(args: string[]): Promise<void> {
     await main(args);
   } catch (error) {
     if (error instanceof BuildError) log.error(error.messages.join('\n'));
-    else if (isUsageError(error)) log.error(`${error.message}\nSee "soroe --help".`);
-    else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+    else if (isUsageError(error)) {
+      const option = refusedOption(error);
+      const said =
+        option === undefined ? error.message : unknownOption(option, Object.keys(OPTIONS));
+      log.error(`${said}\nSee "soroe --help".`);
+    } else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
     process.exitCode = 1;
   }
 }

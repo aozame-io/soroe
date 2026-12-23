@@ -204,7 +204,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
         : `built ${count} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
     );
     if (check === true)
-      log.info(log.dim('soroe test makes this check too: a CI job needs only one'));
+      log.info(log.dim('the tests make this check too (soroe test): a CI job needs only one'));
   }
   return {
     outDir: config.outDir,
