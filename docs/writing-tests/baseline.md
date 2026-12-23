@@ -1,6 +1,6 @@
 # Baseline checks
 
-_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+_In the current source, not on npm yet._
 
 [Baseline](https://web.dev/baseline) says how widely browsers support a feature of the web platform.
 The Baseline addon looks at the HTML and CSS of the story on screen, and lists the

@@ -1,6 +1,6 @@
 # Pin notes
 
-_Added after 0.1.0-alpha.4 ([what's new](../../whats-new.md))._
+_Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
 
 The pin notes addon is for looking through a design: point at an element in a story, write what should
 change, and copy all notes as Markdown for a pull request, an issue or an AI agent.

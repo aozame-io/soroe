@@ -56,7 +56,7 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 
 > [!NOTE]
 > Soroe is young and can change from one release to the next. This
-> documentation describes 0.1.0-alpha.4, a pre-release: install `@soroe/soroe@alpha` to use
+> documentation describes 0.1.0-alpha.5, a pre-release: install `@soroe/soroe@alpha` to use
 > everything in it. The commands above install 0.0.3. [What's new](docs/whats-new.md) lists what each adds.
 
 ## Write a story
@@ -96,13 +96,12 @@ Each export is a story. The Controls panel edits its args, and the play function
 
 ## Packages
 
-| Package                                                                        | What it is                                                    |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                   | The catalog, the `soroe` command and the bundled addons       |
-| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)         | Accessibility checks with axe-core                            |
-| [`@soroe/addon-baseline`](https://www.npmjs.com/package/@soroe/addon-baseline) | How widely browsers support the HTML and CSS in use           |
-| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)           | Documentation pages in MDX                                    |
-| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin)   | Lint rules for story files, for ESLint, oxlint and `bun lint` |
+| Package                                                                      | What it is                                                    |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                 | The catalog, the `soroe` command and the bundled addons       |
+| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)       | Accessibility checks with axe-core                            |
+| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | Documentation pages in MDX                                    |
+| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | Lint rules for story files, for ESLint, oxlint and `bun lint` |
 
 Only the first one is required. To add an addon, install it and list it in `soroe.config.ts`:
 

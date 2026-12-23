@@ -1,6 +1,6 @@
 # ピン留めメモ（Pin notes）
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../../whats-new.md)）。_
+_0.1.0-alpha.5 より後に追加（[新着情報](../../whats-new.md)）。_
 
 pin-notes アドオンはデザインを確認するときに使います。ストーリーの要素を指して直したいことを書き、すべてのメモを
 Markdown でコピーして、プルリクエストや issue、AI エージェントに渡せます。
@@ -51,4 +51,4 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/pin-notes'] });
 - メモを付けられるのは、今のストーリーの要素だけです。ドキュメントページの要素と、[比較](../../sharing/compare.md)で並べた
   もう一方のバージョンの要素には付けられません。
 
-<!-- translated from: 778ab94ce53e -->
+<!-- translated from: 38c8114538ac -->

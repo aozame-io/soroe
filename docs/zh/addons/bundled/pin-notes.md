@@ -1,6 +1,6 @@
 # 图钉备注（Pin notes）
 
-_0.1.0-alpha.4 之后新增（[更新内容](../../whats-new.md)）。_
+_0.1.0-alpha.5 之后新增（[更新内容](../../whats-new.md)）。_
 
 pin-notes 插件用于查看设计：指向故事中的元素，写下需要更改的内容，然后将所有备注复制为 Markdown，交给 pull request、issue 或 AI 代理。
 
@@ -42,4 +42,4 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/pin-notes'] });
 - 图钉按元素在故事中的位置查找元素：如果有唯一的 `id` 或 `data-testid` 就使用它，否则使用元素的排列顺序。标记更改后，图钉可能会落在其他元素上。找不到元素时，图钉会隐藏。
 - 只能指向当前故事中的元素，不能指向文档页，也不能指向[比较](../../sharing/compare.md)中的另一个版本。
 
-<!-- translated from: 778ab94ce53e -->
+<!-- translated from: 38c8114538ac -->

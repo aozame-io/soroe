@@ -1,6 +1,8 @@
 {
   "name": "@soroe/addon-baseline",
   "version": "0.1.0-alpha.4",
+  "//private": "まだ npm に出していない。名前を作って信頼を設定したら private を外す（docs/RELEASE.md の「パッケージを足すとき」）",
+  "private": true,
   "description": "Baseline checks for Soroe: which HTML and CSS features each story uses, and how widely browsers support them",
   "license": "MIT",
   "type": "module",
@@ -33,9 +35,9 @@
     "css-tree": "^3.2.1",
     "web-features": "^3.51.0"
   },
-  "//peerDependencies": "データを作る experimental_manifests を読めるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "//peerDependencies": "データを作る experimental_manifests を読めるのは 0.1.0-alpha.5 から。soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
-    "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4"
+    "@soroe/soroe": ">=0.1.0-alpha.5"
   },
   "peerDependenciesMeta": {
     "@soroe/soroe": {
