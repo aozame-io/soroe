@@ -126,9 +126,10 @@ export type Shot = {
 async function pageViewport(
   view: Bun.WebView,
   globals: Record<string, unknown> = {},
+  own?: Viewport,
 ): Promise<Viewport | undefined> {
   const raw: unknown = await view.evaluate(
-    `globalThis.__SOROE__.visualViewport(${JSON.stringify(globals)})`,
+    `globalThis.__SOROE__.visualViewport(${[globals, own ?? null, DEFAULT_VIEWPORT].map((v) => JSON.stringify(v)).join(', ')})`,
   );
   return toViewport(raw);
 }
@@ -148,7 +149,7 @@ export async function planShots(view: Bun.WebView, s: VisualSettings): Promise<S
     const own = toViewport(globals['viewport']);
     if (own !== undefined) delete globals['viewport'];
     // oxlint-disable-next-line no-await-in-loop -- モードごとにプレビューへ問い合わせる
-    const viewport = own ?? (await pageViewport(view, globals)) ?? storyViewport;
+    const viewport = (await pageViewport(view, globals, own)) ?? storyViewport;
     shots.push({ mode, globals, prefersColorScheme, viewport });
   }
   return shots;

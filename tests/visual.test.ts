@@ -112,6 +112,19 @@ describe('snapshots', () => {
     expect(await status(o, 'a.png', dotted, { maxDiffPixelRatio: 0.1 })).toBe('passed');
   });
 
+  test('a faint change of a whole area fails, unless a threshold or a tolerance allows it', async () => {
+    const o = options();
+    const before = await encodePng(solid(20, 20, [0x5b, 0x5b, 0xd6, 255]));
+    const after = await encodePng(solid(20, 20, [0x6b, 0x5b, 0xd6, 255]));
+    await checkSnapshot(o, 'a.png', before, {});
+    const r = await checkSnapshot(o, 'a.png', after, {});
+    expect(r).toMatchObject({ status: 'changed', diffPixels: 324 });
+    expect(r.message).toBe('324 px differ (81.00%): a faint color change');
+    expect(await status(o, 'a.png', after, { threshold: 0.1 })).toBe('passed');
+    expect(await status(o, 'a.png', after, { maxDiffPixels: 324 })).toBe('passed');
+    expect(await status(o, 'a.png', after, { maxDiffPixels: 323 })).toBe('changed');
+  });
+
   test('a size change always fails', async () => {
     const o = options();
     await checkSnapshot(o, 'a.png', white, {});

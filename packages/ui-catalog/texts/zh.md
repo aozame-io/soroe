@@ -33,12 +33,30 @@
 
 在浅色上，文字会变成黑色。
 
+## examples-manage-a-team
+
+一个有两个页面的小型应用。它把外框（`AppLayout`）、页面跳转（`navigate`）、表格中的菜单、对话框中的表单和轻提示组合在一起，
+没有写任何 CSS。键盘和指针的操作由 `e2e/uiApp.spec.ts` 在真实的浏览器中验证。
+
 ## components-accordion
 
 把同类的 `Disclosure` 排在一起，例如常见问题。
 
 - 标题是真正的标题元素（`level`），屏幕阅读器用户可以在标题之间跳转
 - 如果只允许打开一个，给它们相同的 `name`。需要对比内容时不要这样做，因为打开一个会关闭另一个
+
+## components-applayout
+
+应用的外框。在 `UiProvider` 中放一个，就有了背景、文字、顶部的栏和侧边的页面列表，不写 CSS 也能开始。
+
+- 窗口较窄时（760px 以下），页面列表放进用按钮打开的 `Drawer`。通过链接跳转后它会关闭
+- 内容放在 `<main>` 中。第一次按 Tab 键时，会出现跳到那里的链接
+- `width` 是内容宽度的上限。像登录这样只有一个小内容时，用 `width="s"` 和 `center`
+- 不写 `title`、`actions` 和 `nav` 时，不显示栏
+
+## components-applayout--narrow
+
+手机的宽度。页面列表收在按钮里。
 
 ## components-badge
 
@@ -54,6 +72,7 @@
 - 工具栏和行内用 `quiet`（指向之前不显示边框）。行很窄时再加上 `size="s"`
 - 提交表单的按钮要写 `type="submit"`（不写则是 `button`）
 - 打开或关闭对话框时，不用 `onClick`，而是把对话框的 `id` 传给 `opens` / `closes`
+- 按下后需要等待时用 `busy`。焦点保持不动，再按一次也不会发生任何事
 - 在行或表格等狭小的地方用 `IconButton`。看起来像按钮的链接用 `ButtonLink`
 
 ## components-calendar
@@ -410,11 +429,16 @@
 
 ## components-toast
 
-短暂地告诉用户某件事已经完成。放在 `NoticeArea` 中显示。
+短暂地告诉用户某件事已经完成。用 `Toasts` 包住应用后，在其中任何地方都可以用 `useToast()` 显示。
+想自己管理列表时，把 `Toast` 放在 `NoticeArea` 中。
 
 - 指针或焦点停在上面时，计时会暂停
 - 带有 `actions` 的和 `danger` 会一直显示到被关闭，因为在读完或到达按钮之前消失会造成困扰
 - 错过会有问题的内容，也要保留在页面上
+
+## components-toast--from-anywhere
+
+从任何地方显示。一个应用只放一个 `Toasts`。
 
 ## components-toolbar
 

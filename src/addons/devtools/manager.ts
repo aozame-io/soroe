@@ -18,6 +18,7 @@ import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
 import { onDocsPage, storyOnly } from '../../client/manager/storyOnly';
 import { STORY_CHANGED } from '../../coreEvents';
+import { isRecord } from '../../guards';
 import { addons, type API, h, icon, toolButton, toolMenu, types, useGlobals } from '../../manager';
 import { MEASURE_GLOBAL } from '../measure/shared';
 import { createStayOpen } from '../stayOpen';
@@ -32,6 +33,7 @@ import {
   RENDERING_GLOBAL,
   renderingOf,
 } from './shared';
+import { textOptions, textSizeOf, zoomOptions } from './sizeSteps';
 
 const INSPECT_ICON = { svg: `<path d="${inspect}"/>` };
 const RENDERING_ICON = { svg: `<path d="${sliders}"/>` };
@@ -55,13 +57,25 @@ const TOGGLES: readonly Toggle[] = [
   { id: 'media', title: 'Print styles', on: { media: 'print' } },
 ];
 
+type Option = readonly [value: unknown, title: string];
+type Group = { label: string; options: readonly Option[] };
+
 /** A `<select>` row of the menu. Values are JSON, `null` for "as the browser says". */
 function choice(
   label: string,
-  current: string | number | undefined,
-  options: readonly [value: string | number | null, title: string][],
+  current: unknown,
+  options: readonly (Option | Group)[],
   onPick: (value: unknown) => void,
 ): HTMLElement {
+  const wanted = JSON.stringify(current ?? null);
+  // Two browsers may offer the same step: the first one is shown as chosen
+  let found = false;
+  const option = ([value, title]: Option): HTMLElement => {
+    const json = JSON.stringify(value);
+    const selected = !found && json === wanted;
+    found ||= selected;
+    return h('option', { value: json, selected }, title);
+  };
   return menuField(
     label,
     h(
@@ -71,8 +85,10 @@ function choice(
           if (e.target instanceof HTMLSelectElement) onPick(JSON.parse(e.target.value));
         },
       },
-      options.map(([value, title]) =>
-        h('option', { value: JSON.stringify(value), selected: value === (current ?? null) }, title),
+      options.map((item) =>
+        'label' in item
+          ? h('optgroup', { label: item.label }, item.options.map(option))
+          : option(item),
       ),
     ),
   );
@@ -127,6 +143,12 @@ function RenderingTool(stayOpen: (menu: HTMLElement) => void): HTMLElement {
           update({ animationSpeed });
         },
       ),
+      choice(t('Browser zoom'), current.browserZoom, zoomOptions(current), (browserZoom) => {
+        update({ browserZoom });
+      }),
+      choice(t('Text size'), textSizeOf(current), textOptions(current), (picked) => {
+        update({ textScale: undefined, textZoom: undefined, ...(isRecord(picked) ? picked : {}) });
+      }),
     ),
   });
   const active = Object.keys(current).length > 0;

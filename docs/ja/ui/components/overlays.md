@@ -84,19 +84,14 @@ export default function Rename() {
 ```tsx file=src/DeleteFile.tsx live=260
 import { TrashIcon } from '@soroe/icons/react';
 import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 export default function DeleteFile() {
   const [deleted, setDeleted] = useState(false);
-  const around = useRef<HTMLDivElement>(null);
   return (
-    <Stack ref={around}>
+    <Stack>
       <Menu label="Report.pdf">
-        <MenuItem
-          title="Delete…"
-          icon={<TrashIcon />}
-          onClick={() => around.current?.querySelector('dialog')?.showModal()}
-        />
+        <MenuItem title="Delete…" icon={<TrashIcon />} opens="delete-file" />
       </Menu>
       {deleted ? <Notice>Report.pdf is deleted.</Notice> : null}
       <ConfirmDialog
@@ -113,6 +108,19 @@ export default function DeleteFile() {
 ```
 
 元に戻せることなら、確認しないでください。実行してから、[`Toast`](./feedback.md#a-message-that-goes-away) で「元に戻す」を出します。
+
+`action` を渡すと、`onConfirm` の代わりにフォームを送ります。JavaScript を読み込む前でも動きます。React なら、`action` にサーバーアクションも渡せます。
+
+```tsx nocheck
+<ConfirmDialog
+  id="delete-file"
+  title="Delete “Report.pdf”?"
+  confirmLabel="Delete"
+  action="/files/delete"
+>
+  <input type="hidden" name="id" value="42" />
+</ConfirmDialog>
+```
 
 <!-- props: ConfirmDialog -->
 
@@ -139,6 +147,8 @@ export default function OrderDetails() {
   );
 }
 ```
+
+中のリンクで移動すると閉じるので、アプリのメニューを入れられます。[`AppLayout`](./layout.md#the-page-around-an-app) にははじめから入っています。
 
 <!-- props: Drawer -->
 
@@ -226,4 +236,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 134f78f2fe87 -->
+<!-- translated from: bb2a23e96e69 -->

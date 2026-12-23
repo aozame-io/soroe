@@ -3,7 +3,7 @@
 _0.1.0-alpha.1 より後に追加（[新着情報](../../whats-new.md)）。_
 
 devtools アドオンは、ブラウザーの DevTools の機能をいくつかカタログに加えます。ポインターを重ねた要素のスタイルの表示、ダークモードや
-動きを減らす設定などのメディア特性の切り替え、アニメーションの減速、コンソールの表示ができます。DevTools を開いたことがない人でも使え、設定は
+動きを減らす設定などのメディア特性の切り替え、文字の拡大、ブラウザーのズーム、アニメーションの減速、コンソールの表示ができます。DevTools を開いたことがない人でも使え、設定は
 リンクに含めて共有できます。
 
 ```ts file=soroe.config.ts
@@ -31,13 +31,15 @@ globals の名前は `inspect` です。検査と[計測（Measure）](../../ess
 
 **表示環境**メニューで、別の条件でストーリーを表示します。
 
-| 項目                 | `globals.rendering`                 | 変わるもの                                         |
-| -------------------- | ----------------------------------- | -------------------------------------------------- |
-| 配色                 | `colorScheme: 'light'` か `'dark'`  | `prefers-color-scheme` と `light-dark()`           |
-| 動きを減らす         | `reducedMotion: 'reduce'`           | `prefers-reduced-motion`                           |
-| コントラストを上げる | `contrast: 'more'`                  | `prefers-contrast`                                 |
-| 印刷用のスタイル     | `media: 'print'`                    | `@media print` と `@media screen`                  |
-| アニメーションの速さ | `animationSpeed: 0.1`（`0` で停止） | CSS アニメーション、トランジション、`el.animate()` |
+| 項目                 | `globals.rendering`                  | 変わるもの                                                    |
+| -------------------- | ------------------------------------ | ------------------------------------------------------------- |
+| 配色                 | `colorScheme: 'light'` か `'dark'`   | `prefers-color-scheme` と `light-dark()`                      |
+| 動きを減らす         | `reducedMotion: 'reduce'`            | `prefers-reduced-motion`                                      |
+| コントラストを上げる | `contrast: 'more'`                   | `prefers-contrast`                                            |
+| 印刷用のスタイル     | `media: 'print'`                     | `@media print` と `@media screen`                             |
+| アニメーションの速さ | `animationSpeed: 0.1`（`0` で停止）  | CSS アニメーション、トランジション、`el.animate()`            |
+| ブラウザーのズーム   | `browserZoom: 1.25`                  | ページの幅と、ページにあるすべてのものの大きさ                |
+| 文字サイズ           | `textScale: 1.25` か `textZoom: 1.3` | 文字の大きさ（[下の説明](#text-size-and-browser-zoom)を参照） |
 
 選んだ内容は URL に入るので、コピーしたリンクを開くと同じ状態でストーリーが表示されます。ストーリー側で固定することもできます。
 
@@ -56,10 +58,59 @@ export const Calm: Story = { globals: { rendering: { reducedMotion: 'reduce' } }
 
 固定した内容は `soroe test` でも使われます。[ビジュアルテストのモード](../../writing-tests/visual-testing.md)の globals としても使えます。
 
+### 文字サイズとブラウザーのズーム {#text-size-and-browser-zoom}
+
+文字を大きくする設定は端末やブラウザーによって場所が違い、ページへの効き方も違います。メニューには、実際のブラウザーと端末にある
+段階が並びます。
+
+| 設定                                                                   | globals       | 大きくなるもの                                                                       |
+| ---------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------ |
+| Chrome・Edge・Firefox・Safari のズーム                                 | `browserZoom` | すべて。CSS ピクセルで数えたページの幅が狭くなるので、メディアクエリも切り替わります |
+| Android の文字サイズ（Chrome）                                         | `browserZoom` | 同上。Chrome がこの設定をズームに換算します                                          |
+| Chrome・Edge のフォントサイズ（9〜24px）                               | `textScale`   | `rem`・`em`・`%` と、`medium` などのキーワードで書いた大きさ。`px` は変わりません    |
+| iPhone・iPad の文字サイズ                                              | `textScale`   | 同上。ただし、ルートに `font: -apple-system-body` を指定したページだけです           |
+| Android の文字サイズ（Firefox と、アプリ内でページを表示する WebView） | `textZoom`    | `px` も含むすべての文字                                                              |
+
+ツールバーの拡大・縮小ボタンは、プレビューを見やすい大きさにするためのものです。`browserZoom` では、
+[ビューポート](../../essentials/viewport.md)で選んだ端末の大きさは変わりません。幅 402px のスマートフォンを 200% にすると、
+ページの幅は 201px になります。
+
+文字やボタンが途中で切れないかを確かめるには、これらの大きさを[モード](../../writing-tests/visual-testing.md)に加えます。WCAG 2.2 は、文字を
+200% にしても使えることと、幅 1280px のウィンドウを 400% にズームしても横スクロールが要らないことを求めています。
+
+```tsx file=src/components/Button.stories.tsx project=sizes
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button' },
+  parameters: {
+    visual: {
+      modes: {
+        default: {},
+        'large text': { rendering: { textZoom: 2 } },
+        'browser zoom': { viewport: '1280x1024', rendering: { browserZoom: 4 } },
+      },
+    },
+  },
+} satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {};
+```
+
+ビジュアルテストの `browserZoom` では、ページのレイアウトはズームしたときと同じになりますが、画像は拡大されません。
+
+アドオンはページの設定を調べません。そのため、`-apple-system-body` を使っていないページでも iPhone の文字サイズが効きますが、実際の
+iPhone では何も変わりません。
+
 ### 仕組みと制限 {#how-it-works-and-its-limits}
 
 DevTools と違い、ページの中で動くアドオンからは、ブラウザーが返す値を変えられません。そこで、アドオンはページのほうを変えます。スタイルシートの
-メディアクエリを書き換え、`matchMedia()` の結果を差し替え、実行中のアニメーションの速さを設定します。そのため、次のものには
+メディアクエリと文字の大きさを書き換え、`matchMedia()` の結果を差し替え、実行中のアニメーションの速さを設定します。そのため、次のものには
 効果がありません。
 
 - 別のオリジンのスタイルシート。ブラウザーがページからの読み取りを許可しません
@@ -68,6 +119,10 @@ DevTools と違い、ページの中で動くアドオンからは、ブラウ�
 - ルート以外の要素の `color-scheme: light dark`
 - JavaScript のタイマーや `requestAnimationFrame` で動かすアニメーション
 - ドキュメントページ。すべてのストーリーが 1 つのページを共有しているためです
+- canvas に描いた文字と、属性で大きさを指定した SVG の文字
+- `env(preferred-text-scale)`、`window.devicePixelRatio`、`resolution` のメディアクエリ
+
+`textZoom` では、`em` や `rem` で書いた余白も文字と一緒に大きくなります。実際のブラウザーでは、余白が変わらないことがあります。
 
 CPU やネットワークを遅くするには、DevTools そのものが必要です。遅い応答を試すには、
 [MSW のハンドラー](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md)で `delay()` を使ってください。
@@ -82,4 +137,4 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 `parameters: { devtools: { disable: true } }` で、2 つのツールとパネルを隠します。
 
-<!-- translated from: 76662a6e6a28 -->
+<!-- translated from: 4d5d5b6e9aee -->

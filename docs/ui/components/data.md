@@ -96,6 +96,8 @@ export default function Orders() {
 With `onSelect`, always give the checkbox of each row a name with `selectLabel`. Rows that were chosen on another page
 stay in `selected`.
 
+Give a column `nowrap` when its values are short and must stay on one line, such as dates and amounts. The table scrolls sideways when there is no room.
+
 <!-- props: DataTable Column Sort Table -->
 
 ## Facts about one thing

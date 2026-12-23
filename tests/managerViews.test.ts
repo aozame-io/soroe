@@ -131,7 +131,9 @@ describe('the Interactions panel', () => {
 
   test('steps are indented by their depth, and can be jumped to unless it runs', async () => {
     await show('running');
-    expect(all('li').map((li) => li.style.paddingLeft)).toEqual(['0px', '16px', '16px']);
+    expect(all('li').map((li) => li.style.paddingLeft)).toEqual(
+      [0, 16, 16].map((px) => `calc(var(--soroe-space-l) + ${String(px)}px)`),
+    );
     all('li')[1]?.click();
     expect(calls).toEqual([]);
     await show('failed');

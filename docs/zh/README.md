@@ -105,7 +105,8 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 
 - [使用插件](./addons/index.md)
 - 自带插件：[区域设置](./addons/bundled/i18n.md)、[伪类状态](./addons/bundled/pseudo-states.md)、
-  [DevTools](./addons/bundled/devtools.md)、[图钉备注](./addons/bundled/pin-notes.md)、
+  [DevTools](./addons/bundled/devtools.md)、[绘制](./addons/bundled/draw.md)、
+  [图钉备注](./addons/bundled/pin-notes.md)、
   [链接](./addons/bundled/links.md)、[设计稿](./addons/bundled/design.md)、
   [标签徽章](./addons/bundled/tag-badges.md)、[深色模式](./addons/bundled/dark-mode.md)、
   [React Router](./addons/bundled/react-router.md)、
@@ -154,4 +155,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 21088b8a4728 -->
+<!-- translated from: 19018103f17a -->

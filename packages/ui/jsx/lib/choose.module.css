@@ -10,6 +10,9 @@
   gap: var(--soroe-space-m);
   align-items: center;
   text-align: start;
+}
+
+.choose .button:enabled {
   cursor: pointer;
 }
 

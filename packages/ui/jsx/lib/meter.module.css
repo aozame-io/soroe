@@ -12,7 +12,7 @@
   background: var(--soroe-surface-hover);
   border: 1px solid var(--soroe-input-border);
   border-radius: var(--soroe-radius-full);
-  fill: var(--soroe-accent);
+  fill: var(--soroe-accent-mark);
 }
 
 .bar:dir(rtl) {

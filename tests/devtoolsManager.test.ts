@@ -106,6 +106,43 @@ test('Rendering: every choice goes into one global; the menu stays open, with it
   expect(last.open).toBe(false);
 });
 
+test('Rendering: zoom and text size offer the steps of real browsers and devices', () => {
+  const row = (label: string): HTMLSelectElement => {
+    const field = [...tool('rendering').querySelectorAll('label')].find((el) =>
+      el.textContent.startsWith(label),
+    );
+    const select = field?.querySelector('select');
+    if (!(select instanceof HTMLSelectElement)) throw new Error(`no ${label}`);
+    return select;
+  };
+  const choose = (label: string, group: string, title: string): void => {
+    const select = row(label);
+    const option = [...select.querySelectorAll('optgroup')]
+      .find((el) => el.label.startsWith(group))
+      ?.querySelectorAll('option');
+    const found = [...(option ?? [])].find((el) => el.textContent === title);
+    if (found === undefined) throw new Error(`no ${title} for ${group}`);
+    select.value = found.value;
+    select.dispatchEvent(new Event('change'));
+  };
+  const titles = (label: string): string[] =>
+    [...row(label).querySelectorAll('option')].map((el) => el.textContent);
+  choose('Browser zoom', 'Firefox', '120%');
+  choose('Text size', 'Chrome', '125% (20px)');
+  expect(globals['rendering']).toEqual({ browserZoom: 1.2, textScale: 1.25 });
+  // One way of enlarging text takes the place of the other
+  choose('Text size', 'Android', '200%');
+  expect(globals['rendering']).toEqual({ browserZoom: 1.2, textZoom: 2 });
+  choose('Text size', 'iPhone', '312% (53pt)');
+  expect(globals['rendering']).toEqual({ browserZoom: 1.2, textScale: 3.1176 });
+  // A size that only a link or a story gives is offered too
+  expect(titles('Text size')).not.toContain('160%');
+  globals = { rendering: { browserZoom: 1.5, textZoom: 1.6 } };
+  expect(titles('Text size').slice(0, 2)).toEqual(['100%', '160%']);
+  expect(titles('Browser zoom').slice(0, 2)).toEqual(['100%', '25%']);
+  globals = {};
+});
+
 test('Console: lists messages, counts repeats, clears by button and with the story', () => {
   const panel = () =>
     registry.visiblePanels(ctx).find((p) => p.id === 'soroe/devtools/panel') ??

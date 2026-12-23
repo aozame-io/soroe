@@ -11,6 +11,7 @@ export default function Buttons() {
       <Button>Cancel</Button>
       <Button tone="danger">Delete…</Button>
       <Button disabled>Publish</Button>
+      <Button busy>Sending</Button>
       <IconButton icon={<SettingsIcon />} label="Settings" />
     </Stack>
   );
@@ -21,6 +22,7 @@ export default function Buttons() {
 - `danger` 用于无法撤销的操作。执行之前请用 [`ConfirmDialog`](./overlays.md#ask-before-you-delete) 确认
 - 写明会发生什么：“删除报告”，而不是“确定”。如果会先打开对话框，请以 `…` 结尾
 - 禁用的按钮不会说明原因。往往更好的做法是保持可用，在按下后说明缺少什么
+- `busy` 用于按下之后的等待。按钮保留焦点，再次按下不会有任何作用
 
 除非写了 `type="submit"`，`Button` 不会发送表单。
 
@@ -91,4 +93,4 @@ export default function CopyLink() {
 
 <!-- props: CopyButton -->
 
-<!-- translated from: db9d77fabe9d -->
+<!-- translated from: 1a1569d2f79e -->

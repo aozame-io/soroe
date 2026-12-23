@@ -42,7 +42,11 @@ describe('addon resolution', () => {
         [join(src, 'pseudoStates/preview.ts')],
       ],
       ['@soroe/soroe/addons/links', [], [join(src, 'links/preview.ts')]],
-      ['@soroe/soroe/addons/design', [join(src, 'design/manager.ts')], []],
+      [
+        '@soroe/soroe/addons/design',
+        [join(src, 'design/manager.ts')],
+        [join(src, 'design/preview.ts')],
+      ],
     ]);
   });
 

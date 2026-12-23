@@ -18,6 +18,8 @@ export type Column<Row> = {
   sortable?: boolean;
   /** For numbers: at the end, so that the digits stand under each other. */
   end?: boolean;
+  /** Keeps it on one line. For short values, which a narrow window would break, Japanese ones most of all. */
+  nowrap?: boolean;
 };
 
 export type Sort = { column: string; direction: 'ascending' | 'descending' };
@@ -78,10 +80,13 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
     const isTurned = sort?.column === column && sort.direction === 'ascending';
     onSort?.({ column, direction: isTurned ? 'descending' : 'ascending' });
   };
-  const head = ({ id, title, sortable, end }: Column<Row>): ReactNode => {
+  const cellClass = ({ end, nowrap }: Column<Row>): string | undefined =>
+    cx(end === true && s['is-end'], nowrap === true && s['is-nowrap']);
+  const head = (column: Column<Row>): ReactNode => {
+    const { id, title, sortable } = column;
     const direction = sort?.column === id ? sort.direction : undefined;
     return (
-      <th key={id} scope="col" aria-sort={direction} className={cx(end === true && s['is-end'])}>
+      <th key={id} scope="col" aria-sort={direction} className={cellClass(column)}>
         {sortable === true ? (
           <button className={s['sort']} type="button" onClick={() => sortBy(id)}>
             {title}
@@ -129,14 +134,14 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
                   />
                 </td>
               )}
-              {columns.map(({ id, cell, end }, i) =>
+              {columns.map((column, i) =>
                 i === 0 ? (
-                  <th key={id} scope="row">
-                    {cell(row)}
+                  <th key={column.id} scope="row" className={cellClass(column)}>
+                    {column.cell(row)}
                   </th>
                 ) : (
-                  <td key={id} className={cx(end === true && s['is-end'])}>
-                    {cell(row)}
+                  <td key={column.id} className={cellClass(column)}>
+                    {column.cell(row)}
                   </td>
                 ),
               )}

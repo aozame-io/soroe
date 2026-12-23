@@ -114,9 +114,8 @@ export default function OwnLook() {
 - 中に置いた `UiProvider` にも引き継がれ、そこで渡したトークンだけが変わります。
 - トークンを変えても、中の部品は描き直しません。オブジェクトは、コンポーネントの外か state に置いてください。
 
-スイッチやスライダーのように色だけが目印になる所では、ページの背景と 3:1 以上の差が必要です。明るい黄色で足りるのはダークテーマだけなので、
-ライトには濃い色を渡してください。Soroe の[カラーピッカー](../essentials/color-picker.md)と[アクセシビリティテスト](../writing-tests/accessibility-testing.md)で
-確かめられます。
+スイッチやスライダーのように色だけが目印になる所では、ページの背景と 3:1 以上の差が必要です。明るい黄色はライトテーマでは足りないので、こうした
+部品では少し暗くして使います。ダークテーマでは、暗い色を少し明るくします。ボタンは渡した色のままです。
 
 トークンは `style` 属性に書き出されます。Content-Security-Policy で禁止しているときは、CSS で書いてください。
 
@@ -158,6 +157,7 @@ export default function OwnLook() {
 - `--soroe-border`: 線と箱の縁
 - `--soroe-accent`、`--soroe-accent-soft`、`--soroe-on-accent`、`--soroe-accent-text`: 主な色、文字の後ろに敷く薄い色、主な色の上の文字、
   文字に使う主な色（変えなければ主な色と同じ）
+- `--soroe-accent-mark`、`--soroe-on-accent-mark`: チェックボックスのように色だけが目印になる所の主な色と、その上のもの
 - `--soroe-success`、`--soroe-warning`、`--soroe-danger` と、それぞれの `-soft`: 状態の色。飾りには使いません。`--soroe-on-danger` は
   `--soroe-danger` の上の文字です
 - `--soroe-button-bg`、`--soroe-button-border`、`--soroe-input-bg`、`--soroe-input-border`、`--soroe-input-text`、
@@ -229,4 +229,4 @@ export default function OwnButtons() {
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。内部の都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: 99746fed3bc2 -->
+<!-- translated from: ca834e629003 -->

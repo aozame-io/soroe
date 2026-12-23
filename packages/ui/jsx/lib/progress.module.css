@@ -14,11 +14,11 @@
 }
 
 .progress::-webkit-progress-value {
-  background: var(--soroe-accent);
+  background: var(--soroe-accent-mark);
 }
 
 .progress::-moz-progress-bar {
-  background: var(--soroe-accent);
+  background: var(--soroe-accent-mark);
 }
 
 .spinner {
@@ -27,7 +27,7 @@
   width: var(--soroe-icon-m);
   height: var(--soroe-icon-m);
   border: 2px solid var(--soroe-border);
-  border-top-color: var(--soroe-accent);
+  border-top-color: var(--soroe-accent-mark);
   border-radius: var(--soroe-radius-full);
   animation: turn var(--soroe-motion-loop) linear infinite;
 }

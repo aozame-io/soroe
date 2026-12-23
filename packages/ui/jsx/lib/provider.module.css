@@ -28,6 +28,7 @@
     --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 14%, transparent);
     --soroe-on-accent: var(--soroe-base-gray-1000);
     --soroe-accent-lightness: max(l, 0.72);
+    --soroe-accent-mark-lightness: max(l, 0.66);
     --soroe-danger: var(--soroe-base-red-300);
     --soroe-danger-soft: var(--soroe-base-red-900);
     --soroe-on-danger: var(--soroe-base-gray-1000);

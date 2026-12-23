@@ -75,8 +75,8 @@
 }
 
 .day.is-end {
-  color: var(--soroe-on-accent);
-  background: var(--soroe-accent);
+  color: var(--soroe-on-accent-mark);
+  background: var(--soroe-accent-mark);
 }
 
 .day[aria-disabled] {

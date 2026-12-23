@@ -46,7 +46,29 @@ export const WithSpecs: Story = {
 | `image`   | An image                                                |
 | `link`    | A link that opens in a new tab                          |
 
-An array shows one tab per entry. URLs must be absolute (`https:`) or start with `/` or `.`.
+An array shows the designs one below the other. URLs must be absolute (`https:`) or start with `/` or `.`.
+
+## Laying the design over the story
+
+_Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
+
+Turn on **Lay over the story** above an `image` or a `figspec` frame to put it on top of the component:
+
+- **Opacity** fades the design in and out.
+- **Difference** turns everything that is the same black, so what is left does not match.
+- **Exported at** is the scale of the image: choose `2x` for one that was exported at twice its size. Your
+  browser remembers the choice.
+- **X** and **Y** move the design, in pixels. It starts at the top left corner of the component, which is the first
+  element of the story. If a decorator adds a space around the component, move the design by that much.
+
+Give the story the width of the frame, with a [viewport](../../essentials/viewport.md) or a decorator: the design is never
+stretched to fit. Browsers and design tools draw letters a little differently, so the edges of text always
+stay visible in the difference.
+
+Figma's embed and other pages cannot be laid over a story, because they have their own zoom and scroll position. Use
+`figspec`, or export the frame as an image.
+
+## Tokens
 
 **A `figspec` token ends up in the built catalog's JavaScript.** For a catalog others can open, use a
 read-only token that expires, or the `figma` type.

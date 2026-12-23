@@ -63,6 +63,7 @@ export const GROUPS: Record<string, Planned[]> = {
       aria: 'Toast',
       mantine: 'Notifications system',
     },
+    { title: 'Notices from anywhere', have: 'Toasts', mantine: 'Notifications system' },
     { title: 'Meter for an amount', have: 'Meter', aria: 'Meter', mantine: 'Progress' },
     { title: 'Shape while loading', have: 'Skeleton', mantine: 'Skeleton' },
   ],
@@ -96,6 +97,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Dialog to confirm', have: 'ConfirmDialog', aria: 'Modal', mantine: 'Modals manager' },
   ],
   '5. Showing things': [
+    { title: 'Page around an app', have: 'AppLayout', mantine: 'AppShell' },
     { title: 'Arranging', have: 'Stack', aria: 'Group', mantine: 'Stack / Group / Flex' },
     { title: 'Card', have: 'Card', mantine: 'Card / Paper' },
     { title: 'Heading', have: 'Heading', mantine: 'Title' },

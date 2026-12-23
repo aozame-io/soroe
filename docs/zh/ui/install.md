@@ -38,7 +38,7 @@ createRoot(document.querySelector('#root')!).render(
 
 <!-- props: UiProvider -->
 
-组件不会设置页面的文字和背景，请写在你自己的 CSS 中：
+页面本身可以使用 [`AppLayout`](./components/layout.md#the-page-around-an-app)，它带有顶部栏和侧边的页面列表，也会设置文字和背景。不使用它时，请写在你自己的 CSS 中：
 
 ```css file=src/app.css
 body {
@@ -76,18 +76,35 @@ export default function Hello() {
 
 React 组件带有 `'use client'`，所以服务器组件可以直接渲染这些组件。不过，函数不能从服务器组件传给客户端组件，`onClick` 以及 `FormField` 和 `Tooltip` 作为子元素接收的函数也是如此。请把它们放到以 `'use client'` 开头的你自己的文件里。
 
-请把 `UiProvider` 放在根布局 `app/layout.tsx` 中：
+所以 `UiProvider` 也放在自己的文件 `app/providers.tsx` 中。传入 `navigate` 后，组件中的链接切换页面时不会重新加载：
 
 ```tsx nocheck
-import { UiProvider } from '@soroe/ui/react';
+'use client';
 
+import { Toasts, UiProvider } from '@soroe/ui/react';
+import { useRouter } from 'next/navigation';
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  return (
+    <UiProvider navigate={router.push}>
+      <Toasts>{children}</Toasts>
+    </UiProvider>
+  );
+}
+```
+
+请把它放在根布局 `app/layout.tsx` 中：
+
+```tsx nocheck
 import './app.css';
+import { Providers } from './providers';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <UiProvider>{children}</UiProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
@@ -186,4 +203,4 @@ export default app;
 
 渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明缺少样式：使用 Hono 时请检查 `UiProvider`，其他情况请检查打包工具能否处理包所导入的 CSS。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
 
-<!-- translated from: 9bddf4345e78 -->
+<!-- translated from: 5bcff218e1f0 -->

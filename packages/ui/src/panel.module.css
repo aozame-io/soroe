@@ -2,11 +2,18 @@
   position: sticky;
   top: 0;
   display: flex;
+  gap: var(--soroe-space-m);
   align-items: center;
   justify-content: space-between;
   padding: var(--soroe-space-m) var(--soroe-space-l);
   background: var(--soroe-surface);
   border-bottom: 1px solid var(--soroe-border);
+}
+
+/* What is shown takes the room, so the actions stay together at the end however many there are */
+.head > :first-child:not(:only-child) {
+  flex: 1;
+  min-width: 0;
 }
 
 .log {

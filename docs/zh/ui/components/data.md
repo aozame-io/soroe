@@ -95,6 +95,8 @@ export default function Orders() {
 
 使用 `onSelect` 时，务必用 `selectLabel` 为每一行的复选框命名。在其他页选中的行会保留在 `selected` 中。
 
+对于日期、金额等应保持在一行的短值，请给列加上 `nowrap`。空间不足时，表格会横向滚动。
+
 <!-- props: DataTable Column Sort Table -->
 
 ## 一件东西的信息 {#facts-about-one-thing}
@@ -250,4 +252,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 2e8291cb2a01 -->
+<!-- translated from: 27643b393899 -->

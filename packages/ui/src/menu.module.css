@@ -62,7 +62,7 @@
 
 .menu-item input {
   margin: 0;
-  accent-color: var(--soroe-accent);
+  accent-color: var(--soroe-accent-mark);
 }
 
 /* The browser draws an empty one in its own gray, which is another gray than ours in the dark */

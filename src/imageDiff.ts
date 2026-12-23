@@ -14,6 +14,11 @@ export type CompareOptions = {
   threshold?: number | undefined;
   /** Count anti-aliased pixels (edges of text and shapes) as differences too. Default: ignore them. */
   includeAntiAliasing?: boolean | undefined;
+  /**
+   * Also count color changes below `threshold` where they fill a flat area (a background, a button):
+   * a slightly wrong brand color. Text, edges and gradients never count.
+   */
+  faintAreas?: boolean | undefined;
   /** Areas left out of the comparison (`ignoreSelectors`). */
   ignore?: Area[] | undefined;
   /** Also paint the diff image (only needed when the comparison fails). */
@@ -23,6 +28,8 @@ export type CompareOptions = {
 export type DiffResult = {
   /** Pixels whose colours differ by more than `threshold` (including area that only one image has). */
   diffPixels: number;
+  /** How many of `diffPixels` are there because of `faintAreas`. */
+  faintPixels: number;
   /** `diffPixels` divided by the pixels of the larger canvas. */
   diffRatio: number;
   /** Differing pixels that were ignored because they look like anti-aliasing. */
@@ -34,6 +41,13 @@ export type DiffResult = {
 
 /** Largest YIQ distance between two colours (black vs white). */
 const MAX_DELTA = 35_215;
+/**
+ * The threshold for `faintAreas`. Blending noise between two runs stays below it, while a shade off in
+ * one channel (#5b5bd6 → #6b5bd6) is above it.
+ */
+const FAINT_THRESHOLD = 0.0225;
+/** From this many pixels (10 × 10) on, a faint change is an area. */
+const FAINT_AREA = 100;
 const DIFF_COLOUR = [255, 0, 64] as const;
 const AA_COLOUR = [255, 200, 0] as const;
 const IGNORED_COLOUR = [140, 170, 255] as const;
@@ -72,6 +86,16 @@ function delta(a: Uint8Array, i: number, b: Uint8Array, j: number): number {
 /** Squared YIQ distance of two RGB colours (opaque). */
 export function colourDelta(a: [number, number, number], b: [number, number, number]): number {
   return delta(Uint8Array.of(...a, 255), 0, Uint8Array.of(...b, 255), 0);
+}
+
+/** Whether (x, y) and all 8 pixels around it have one color. */
+function isFlat(img: RgbaImage, x: number, y: number): boolean {
+  if (x === 0 || y === 0 || x >= img.width - 1 || y >= img.height - 1) return false;
+  const i = (y * img.width + x) * 4;
+  for (let ny = y - 1; ny <= y + 1; ny += 1)
+    for (let nx = x - 1; nx <= x + 1; nx += 1)
+      if (!samePixel(img.data, i, (ny * img.width + nx) * 4)) return false;
+  return true;
 }
 
 function samePixel(d: Uint8Array, i: number, j: number): boolean {
@@ -167,15 +191,24 @@ export function compareImages(
   actual: RgbaImage,
   options: CompareOptions = {},
 ): DiffResult {
-  const { threshold = 0.1, includeAntiAliasing = false, ignore = [], diffImage = false } = options;
+  const {
+    threshold = 0.1,
+    includeAntiAliasing = false,
+    faintAreas = false,
+    ignore = [],
+    diffImage = false,
+  } = options;
   const width = Math.max(baseline.width, actual.width);
   const height = Math.max(baseline.height, actual.height);
   const total = width * height;
   const sameSize = baseline.width === actual.width && baseline.height === actual.height;
   if (sameSize && !diffImage && sameBytes(baseline.data, actual.data))
-    return { diffPixels: 0, diffRatio: 0, antiAliasedPixels: 0, sameSize };
+    return { diffPixels: 0, faintPixels: 0, diffRatio: 0, antiAliasedPixels: 0, sameSize };
 
   const limit = MAX_DELTA * threshold * threshold;
+  const faintLimit = faintAreas ? MAX_DELTA * FAINT_THRESHOLD ** 2 : Infinity;
+  /** Byte offsets of the faintly changed flat pixels, which count only when there are enough of them. */
+  const faint: number[] = [];
   const ignored = ignoredMask(width, height, ignore);
   const out = diffImage ? new Uint8Array(total * 4) : undefined;
   const paint = (o: number, colour: readonly [number, number, number]): void => {
@@ -202,7 +235,8 @@ export function compareImages(
       }
       const i = (y * baseline.width + x) * 4;
       const j = (y * actual.width + x) * 4;
-      if (delta(baseline.data, i, actual.data, j) > limit) {
+      const distance = delta(baseline.data, i, actual.data, j);
+      if (distance > limit) {
         if (
           !includeAntiAliasing &&
           (isAntiAliased(baseline, x, y, actual) || isAntiAliased(actual, x, y, baseline))
@@ -213,15 +247,22 @@ export function compareImages(
           diffPixels += 1;
           paint(o, DIFF_COLOUR);
         }
-      } else if (out !== undefined) {
+        continue;
+      }
+      if (distance > faintLimit && isFlat(baseline, x, y) && isFlat(actual, x, y)) faint.push(o);
+      if (out !== undefined) {
         // Faded grey of the baseline, so the red stands out but the layout stays readable.
         const grey = blend(brightness(baseline.data, i), 25);
         paint(o, [grey, grey, grey]);
       }
     }
   }
+  const faintPixels = faint.length >= FAINT_AREA ? faint.length : 0;
+  if (faintPixels > 0) for (const o of faint) paint(o, DIFF_COLOUR);
+  diffPixels += faintPixels;
   return {
     diffPixels,
+    faintPixels,
     diffRatio: total === 0 ? 0 : diffPixels / total,
     antiAliasedPixels,
     sameSize,

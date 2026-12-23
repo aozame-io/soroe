@@ -40,6 +40,11 @@ td.is-end {
   text-align: end;
 }
 
+th.is-nowrap,
+td.is-nowrap {
+  white-space: nowrap;
+}
+
 table th.box,
 table td.box {
   width: var(--soroe-control-s);
@@ -51,7 +56,7 @@ table td.box {
   height: var(--soroe-icon-l);
   margin: var(--soroe-space-2xs);
   vertical-align: middle;
-  accent-color: var(--soroe-accent);
+  accent-color: var(--soroe-accent-mark);
 }
 
 /* The browser draws an empty one in its own gray, which is another gray than ours in the dark */

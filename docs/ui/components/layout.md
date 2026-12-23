@@ -1,5 +1,41 @@
 # Layout
 
+## The page around an app
+
+`AppLayout` goes around the whole app, once, inside `UiProvider`. It brings the background, the text, a bar on top and the pages at the
+side, so an app can start without any CSS.
+
+```tsx file=src/Shop.tsx live
+import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '#orders', current: true },
+  { title: 'Products', href: '#products' },
+  { title: 'Settings', href: '#settings' },
+];
+
+export default function Shop() {
+  return (
+    <AppLayout
+      title="Coffee shop"
+      actions={<Button size="s">Sign out</Button>}
+      nav={<NavList label="Pages" items={PAGES} />}
+    >
+      <Stack>
+        <Heading level={1}>Orders</Heading>
+        <p>Nothing to send today.</p>
+      </Stack>
+    </AppLayout>
+  );
+}
+```
+
+- In a narrow window the pages move behind a menu button. Following a link closes the menu
+- Your content is in `<main>`. The first press of Tab offers a link that skips to it
+- `width="s"` and `center` put one small thing in the middle, such as a form to sign in. Leave `title`, `actions` and `nav` out, and there is no bar
+
+<!-- props: AppLayout -->
+
 ## Beside and below
 
 `Stack` puts things below each other, and with `row` beside each other. No component has a margin of its own, so the space

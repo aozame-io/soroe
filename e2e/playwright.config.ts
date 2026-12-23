@@ -18,6 +18,8 @@ const modes: Mode[] = only === 'dev' || only === 'build' ? [only] : ['dev', 'bui
 const webkit = process.env['E2E_BROWSER'] === 'webkit';
 /** e2e/fixtures/hmr を使う spec。ファイルを書き換えて dev サーバーが追いつくかを見るものなので、dev でだけ回す */
 const HMR = ['**/hmr.spec.ts', '**/managerFirstVisit.spec.ts'];
+/** Soroe UI の部品の試験。カタログの立て方では変わらないので、ビルドでだけ回す */
+const UI = '**/uiApp.spec.ts';
 const chrome = process.env['BUN_CHROME_PATH'];
 
 /**
@@ -26,7 +28,9 @@ const chrome = process.env['BUN_CHROME_PATH'];
  */
 function specsOf(mode: Mode): { testIgnore?: string[]; testMatch?: string[] } {
   if (mode === 'build') return { testIgnore: HMR };
-  return webkit && only !== 'dev' ? { testMatch: [...HMR, '**/testWidget.spec.ts'] } : {};
+  return webkit && only !== 'dev'
+    ? { testMatch: [...HMR, '**/testWidget.spec.ts'] }
+    : { testIgnore: [UI] };
 }
 
 export default defineConfig<CatalogOptions>({

@@ -84,19 +84,14 @@ export default function Rename() {
 ```tsx file=src/DeleteFile.tsx live=260
 import { TrashIcon } from '@soroe/icons/react';
 import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 export default function DeleteFile() {
   const [deleted, setDeleted] = useState(false);
-  const around = useRef<HTMLDivElement>(null);
   return (
-    <Stack ref={around}>
+    <Stack>
       <Menu label="Report.pdf">
-        <MenuItem
-          title="Delete…"
-          icon={<TrashIcon />}
-          onClick={() => around.current?.querySelector('dialog')?.showModal()}
-        />
+        <MenuItem title="Delete…" icon={<TrashIcon />} opens="delete-file" />
       </Menu>
       {deleted ? <Notice>Report.pdf is deleted.</Notice> : null}
       <ConfirmDialog
@@ -113,6 +108,19 @@ export default function DeleteFile() {
 ```
 
 If you can undo it, do not ask. Do it, and offer "Undo" in a [`Toast`](./feedback.md#a-message-that-goes-away).
+
+With `action` the dialog sends a form instead, also before your JavaScript has loaded. In React, `action` can be a server action:
+
+```tsx nocheck
+<ConfirmDialog
+  id="delete-file"
+  title="Delete “Report.pdf”?"
+  confirmLabel="Delete"
+  action="/files/delete"
+>
+  <input type="hidden" name="id" value="42" />
+</ConfirmDialog>
+```
 
 <!-- props: ConfirmDialog -->
 
@@ -139,6 +147,8 @@ export default function OrderDetails() {
   );
 }
 ```
+
+It closes when a link in it is followed, so it can hold the pages of your app. [`AppLayout`](./layout.md#the-page-around-an-app) does that for you.
 
 <!-- props: Drawer -->
 

@@ -33,12 +33,30 @@
 
 明るい色では、上の文字が黒になります。
 
+## examples-manage-a-team
+
+2 ページの小さいアプリです。枠（`AppLayout`）、ページの移動（`navigate`）、表の中のメニュー、ダイアログの中のフォーム、
+トーストを、CSS を書かずに組み合わせています。キーとポインターでの操作は `e2e/uiApp.spec.ts` が本物のブラウザーで確かめます。
+
 ## components-accordion
 
 同じ種類の `Disclosure` を並べます。よくある質問など。
 
 - 題は見出しにする（`level`）。読み上げソフトで、題から題へ飛べる
 - 1 つだけ開くようにするなら、全部に同じ `name` を渡す。くらべたいものには使わない。片方が閉じてしまう
+
+## components-applayout
+
+アプリの枠です。`UiProvider` の中に 1 つ置くと、背景・文字・上のバー・横の行き先が付くので、CSS を書かずに始められます。
+
+- 狭い窓（760px まで）では、行き先はボタンで開く `Drawer` に入る。リンクで移動すると閉じる
+- 中身は `<main>` に入る。Tab キーを最初に押すと、そこへ飛ぶリンクが出る
+- `width` は中身の幅の上限。ログインのように小さいもの 1 つなら、`width="s"` と `center`
+- `title`・`actions`・`nav` を書かなければ、バーは出ない
+
+## components-applayout--narrow
+
+スマートフォンの幅。行き先はボタンの中に入ります。
 
 ## components-badge
 
@@ -54,6 +72,7 @@
 - 並べて置くバーや、行の中では `quiet`（指すまで枠を出さない）。狭い行では `size="s"` も
 - フォームを送るボタンには `type="submit"` を付ける（何も書かなければ `button`）
 - ダイアログを開け閉めするときは、`onClick` ではなく `opens` / `closes` にダイアログの `id` を渡す
+- 押したあとに待つ間は `busy`。フォーカスはそのままで、もう一度押しても何も起きない
 - 行や表の中など狭い所では `IconButton`。外へのリンクは `ButtonLink`
 
 ## components-calendar
@@ -410,11 +429,16 @@
 
 ## components-toast
 
-終わったことを、少しの間だけ知らせます。`NoticeArea` の中に出します。
+終わったことを、少しの間だけ知らせます。`Toasts` でアプリを囲むと、中のどこからでも `useToast()` で出せます。
+一覧を自分で持つときは、`NoticeArea` の中に `Toast` を並べます。
 
 - ポインターやフォーカスが乗っている間は、時間が止まる
 - `actions` があるものと `danger` は、閉じるまで消えない。読み終える前や、ボタンに着く前に消えると困るから
 - 見逃すと困ることは、画面にも残す
+
+## components-toast--from-anywhere
+
+どこからでも出す。`Toasts` はアプリに 1 つだけ置きます。
 
 ## components-toolbar
 

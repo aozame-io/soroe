@@ -1,20 +1,22 @@
 /**
  * Shows the canvas under other conditions (dark color scheme, reduced motion, more contrast, print,
- * slower animations), like the Rendering and Animations tabs of the browser's DevTools.
+ * slower animations, larger text), like the Rendering and Animations tabs of the browser's DevTools.
  *
  * DevTools tells the browser what to report; a page cannot, so this changes the page instead: the
- * media queries of its style sheets, `matchMedia`, `color-scheme` on the root element, and the
- * playback rate of its animations. Everything is put back when the conditions are turned off.
+ * media queries of its style sheets, `matchMedia`, `color-scheme` on the root element, the playback
+ * rate of its animations, and the font sizes in its styles. Everything is put back when the
+ * conditions are turned off. The browser's zoom is not here: the manager sizes the canvas for it.
  */
 import { emulatedMatchMedia } from './matchMedia';
 import { emulateQuery } from './mediaQuery';
 import type { Rendering } from './shared';
 import { innerRules, rulesOf, sheetsOf, styleRoots } from './styleSheets';
+import { createTextSizer } from './textSize';
 
 export type Emulator = { apply: (rendering: Rendering) => void };
 
 /** Media queries of the page as they were written, for those that were changed. */
-function createMediaRewriter() {
+function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
   // Held strongly while in use: the browser may otherwise make a new object for the same list.
   const lists = new Map<MediaList, string>();
   const sources = new Map<Element, string>();
@@ -27,6 +29,7 @@ function createMediaRewriter() {
   };
 
   const rewriteSheet = (sheet: CSSStyleSheet, rendering: Rendering): void => {
+    if (text.ownsSheet(sheet)) return;
     rewriteList(sheet.media, rendering);
     rewriteRules(rulesOf(sheet), rendering);
   };
@@ -38,6 +41,8 @@ function createMediaRewriter() {
         rewriteList(rule.media, rendering);
         if (rule.styleSheet !== null) rewriteSheet(rule.styleSheet, rendering);
       }
+      if ('style' in rule && rule.style instanceof CSSStyleDeclaration)
+        text.rule(rule.style, rule instanceof CSSStyleRule ? rule.selectorText : undefined);
       rewriteRules(innerRules(rule), rendering);
     }
   };
@@ -120,20 +125,24 @@ const bringsStyles = (node: Node): boolean =>
 
 export function createEmulator(): Emulator {
   let current: Rendering = {};
-  const media = createMediaRewriter();
+  const text = createTextSizer();
+  const media = createMediaRewriter(text);
   const setScheme = createSchemeOverride();
   const setSpeed = createAnimationSpeed();
-  const query = emulatedMatchMedia(globalThis.matchMedia.bind(globalThis), (text) =>
-    emulateQuery(text, current),
+  const query = emulatedMatchMedia(globalThis.matchMedia.bind(globalThis), (asked) =>
+    emulateQuery(asked, current),
   );
   globalThis.matchMedia = query.matchMedia;
 
   const isOn = (): boolean =>
+    text.isOn() ||
     [current.colorScheme, current.reducedMotion, current.contrast, current.media].some(
       (v) => v !== undefined,
     );
   const rewrite = (): void => {
-    if (isOn()) media.rewrite(current);
+    if (!isOn()) return;
+    text.page();
+    media.rewrite(current);
   };
   // Styles that arrive while the story is on screen (lazy components, CSS-in-JS, hot updates)
   const observer = new MutationObserver((records) => {
@@ -147,6 +156,7 @@ export function createEmulator(): Emulator {
     apply(rendering) {
       const changed = JSON.stringify(rendering) !== JSON.stringify(current);
       current = rendering;
+      if (changed) text.set(rendering);
       // Called before and after each render: the second time finds the styles the story brought.
       rewrite();
       if (!changed) return;
