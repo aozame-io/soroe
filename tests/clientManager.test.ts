@@ -415,6 +415,8 @@ describe('manager', () => {
     // The focus is still in the table, so its inputs stayed: they know about the edit before
     expect(updates()).toEqual({ checks: ['c2'] });
 
+    // An object opens as a tree: the JSON text is behind its button
+    row('data').querySelector<HTMLElement>('button[aria-pressed]')?.click();
     const data = row('data').querySelector('textarea') as HTMLTextAreaElement;
     data.value = '{"b":2}';
     change(data);

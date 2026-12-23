@@ -264,6 +264,8 @@ describe('controls', () => {
   test('text that is not JSON is refused with words, not only a color', () => {
     const el = draw({ control: 'object' }, { a: 1 });
     drawn.push(el);
+    // An object opens as a tree: the JSON text is behind its button
+    el.querySelector<HTMLElement>('button[aria-pressed]')?.click();
     const area = el.querySelector('textarea');
     if (area === null) throw new Error('no textarea');
     values.length = 0;

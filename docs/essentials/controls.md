@@ -17,7 +17,7 @@ Each arg gets a control based on its value:
 | string                         | text input                                    |
 | string that looks like a color | color picker                                  |
 | `Date`                         | date and time picker                          |
-| object or array                | JSON editor                                   |
+| object or array                | tree editor, with a button for the JSON text  |
 | function (`fn()` spies)        | none (logged in Actions)                      |
 | arg with `options`             | radio buttons up to 4 options, a select above |
 
@@ -25,8 +25,13 @@ Like Storybook, Soroe also reads the props of the meta's `component` (docgen), s
 no value in `args` still gets a control from its type: a union of string literals such as
 `'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), and so do a TypeScript
 `enum` and a union that includes `null`, such as `boolean | null`. `boolean` becomes a toggle,
-`number` and `string` inputs, objects and arrays the JSON editor, and functions none. See
+`number` and `string` inputs, objects and arrays the tree editor, and functions none. See
 [Docgen](../writing-docs/autodocs.md#docgen) for what is read. `argTypes` you write always win.
+
+An object or an array is shown as a tree, as in Storybook. Click a value to edit it in place: what you
+type is read as JSON (`41`, `true`, `null`, `["a"]`), and as text where it is not JSON. The **+** button
+of an object or array adds an entry, the bin button removes one, and the pencil button switches to the
+whole value as JSON text and back.
 
 ## Choosing controls with argTypes
 
