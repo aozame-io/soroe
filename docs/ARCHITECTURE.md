@@ -139,4 +139,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                               |
 | `fixtures`                           | 試験が読むファイル                                                |
 
+`manager` と `addons` は数が多いので、中をもう 1 段分けてある（`tests/manager/sidebar`、`tests/addons/compose` など。
+`src/client/manager` のフォルダ、アドオンの名前と同じ）。1 つのフォルダは 45 ファイルまで。
+
 試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。

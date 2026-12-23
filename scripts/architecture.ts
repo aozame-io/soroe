@@ -28,7 +28,7 @@ import {
 const root = process.cwd();
 const graph = await readGraph(root, FILES);
 const all = await Array.fromAsync(new Bun.Glob('src/**/*').scan({ cwd: root }));
-const tests = await Array.fromAsync(new Bun.Glob('tests/{*,*/*}').scan({ cwd: root }));
+const tests = await Array.fromAsync(new Bun.Glob('tests/{*,*/*,*/*/*}').scan({ cwd: root }));
 
 const problems = [
   ...browserProblems(graph, BROWSER),

@@ -131,7 +131,7 @@
 | `src/addons/reactRouter/hooks/useRouteObjectsDecorator.ts` | 18/25 | 23/25 | 入れ子のルートと、後から読むルート                            |
 
 点検の途中で main に入った `packages/addon-baseline` も測った（11 ファイル、208/263 = 79%）。弱かった `checkStory.ts` は
-16/25 → 21/25、`lookup.ts` は 10/15 → 13/15 になった（`tests/addons/addonBaselineStory.test.ts`）。上のまとめの数には入れていない。
+16/25 → 21/25、`lookup.ts` は 10/15 → 13/15 になった（`tests/addons/baseline/addonBaselineStory.test.ts`）。上のまとめの数には入れていない。
 
 残した穴は、同じ動きになる変異（すでに空のものを片付ける、早い return）と、見た目の値が多い。
 

@@ -191,4 +191,4 @@ export const PLACES = [
 ];
 
 /** 試験のフォルダ（fixtures の中は数えない）に直に置くファイルの数 */
-export const TEST_BUDGETS = { base: ['tests', 'tests/*'], max: 60, over: {} };
+export const TEST_BUDGETS = { base: ['tests', 'tests/*', 'tests/*/*'], max: 45, over: {} };
