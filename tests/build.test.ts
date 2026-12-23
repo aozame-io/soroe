@@ -79,6 +79,14 @@ test('static build produces a self-contained catalog', async () => {
   expect(chunk).toContain('description:"Visual style of the button"');
   expect(chunk).toContain(`raw:'"small" | "medium" | "large"'`);
   expect(chunk).toContain(`defaultValue:{value:"'medium'"}`);
+  // axe-core is the package's own minified file, copied as it is and read for the first check only:
+  // its address is next to the script that asks for it, wherever the catalog is hosted
+  const axe = res.files.find((f) => /^assets\/axe\.min-\w+\.js$/u.test(f)) ?? '';
+  const shipped = join(import.meta.dir, '../node_modules/axe-core/axe.min.js');
+  expect(await Bun.file(join(outDir, axe)).text()).toBe(await Bun.file(shipped).text());
+  const asked = `new URL("./${axe.slice('assets/'.length)}",import.meta.url).href`;
+  expect(chunks.filter((c) => c.includes(asked))).toHaveLength(1);
+  expect(iframe).not.toContain(axe);
 });
 
 test('a rebuild of unchanged sources gives the same file names', async () => {
