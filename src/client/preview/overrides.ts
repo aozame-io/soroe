@@ -1,12 +1,15 @@
 /** The args a story is shown with: its own, the user's changes on top, then the ones from the URL. */
 import type { PreparedStory } from '../../compose';
-import type { Args } from '../../types';
+import type { Args, IndexEntry } from '../../types';
 import { argsDelta, mergeArgs } from '../../urlArgs';
 import { toArgTypes } from '../../urlArgTypes';
 import type { Overrides } from '../channel';
 
+/** The story on screen. */
+export type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
+
 /** What the user changed in the story on screen, to select it again with. */
-export function editsOf(current: { prepared: PreparedStory; args: Args }): Overrides {
+export function editsOf(current: Current): Overrides {
   return { args: argsDelta(current.prepared.initialArgs, current.args) };
 }
 

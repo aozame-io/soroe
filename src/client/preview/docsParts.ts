@@ -2,6 +2,7 @@
 import { groupByCategory } from '../../argTypes';
 import type { ArgType, Args } from '../../types';
 import { t, uiLang } from '../i18n';
+import { inline } from '../inlineMarkdown';
 
 import a from './argsTable.module.css';
 import s from './docs.module.css';
@@ -91,31 +92,16 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   );
 }
 
-const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/gu;
-const LINK = /^\[(?<label>[^\]]+)\]\((?<href>[^)]+)\)$/u;
-
-function inlineNode(tok: string): Node | string {
-  if (tok.startsWith('`')) return h('code', {}, tok.slice(1, -1));
-  if (tok.startsWith('**')) return h('strong', {}, tok.slice(2, -2));
-  const groups = LINK.exec(tok)?.groups;
-  const label = groups?.['label'];
-  const href = groups?.['href'];
-  if (label === undefined || href === undefined) return tok;
-  return h('a', { href, target: '_blank', rel: 'noopener' }, label);
-}
-
-/** Tiny safe markdown for runtime strings: paragraphs, `code`, **bold**, [links](https://...). */
+/** Tiny safe markdown for runtime strings: paragraphs, `- ` lists, `code`, **bold**, [links](https://...). */
 export function markdownish(text: string): HTMLElement {
   const wrap = h('div', { 'data-part': 'description' });
   for (const para of text.trim().split(/\n{2,}/u)) {
-    const p = h('p');
-    let last = 0;
-    for (const m of para.matchAll(INLINE)) {
-      p.append(para.slice(last, m.index), inlineNode(m[0]));
-      last = m.index + m[0].length;
-    }
-    p.append(para.slice(last));
-    wrap.append(p);
+    const items = para.split(/^[-*] /mu);
+    wrap.append(
+      items.length > 1 && items[0] === ''
+        ? h('ul', {}, ...items.slice(1).map((item) => inline(h('li'), item.trimEnd())))
+        : inline(h('p'), para),
+    );
   }
   return wrap;
 }

@@ -11,14 +11,14 @@ import s from './layout.module.css';
 type Args = MenuProps & { onDuplicate: () => void };
 
 /**
- * 押すと操作の一覧が開くボタンです。開け閉めもキー操作も、この部品が持ちます。
+ * A button that opens a list of actions. It does the opening, the closing and the keys by itself.
  *
- * - 項目を選ぶと閉じる。`checked` のある項目は、続けて選べるように開いたまま
- * - 矢印・Home・End・頭文字で動き、Escape か外側のクリックで閉じる
- * - アイコンだけにするときも、`label` に名前を書く
+ * - Choosing an item closes it. With `checked` items it stays open, to choose more
+ * - Arrow keys, Home, End and first letters move. Escape or a click outside closes
+ * - With only an icon, still write the name in `label`
  */
 const meta: Meta<Args> = {
-  title: '部品/Menu（ボタン付き）',
+  title: 'Components/MenuButton',
   component: Menu,
   args: { label: 'Actions', align: 'start', onDuplicate: fn() },
   argTypes: { children: { control: false }, icon: { control: false } },

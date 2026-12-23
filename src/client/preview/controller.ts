@@ -18,9 +18,10 @@ import { createActions } from './actions';
 import { cleanupSlot, prepareEntry, storyMessage } from './controllerParts';
 import { createDocsEdits, patchArgs, resetArgs } from './docsArgs';
 import { drawDocs } from './docsPage';
+import { isTranslated } from './docsTranslate';
 import { applyGlobals, mustFind, showError, startPage } from './dom';
 import { cleanupRendered, storyFinished, storyRendered } from './hub';
-import { editsOf, overriddenArgs } from './overrides';
+import { editsOf, overriddenArgs, type Current } from './overrides';
 import { createPlaySession, type PlayAction } from './play';
 import { createRedraws, type Redraws } from './redraws';
 import { watchUnhandledErrors } from './unhandledErrors';
@@ -34,7 +35,6 @@ export type ControllerOptions = {
   post: (msg: ToManager) => void;
 };
 
-type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
 export type Controller = ReturnType<typeof createController>;
 
 export function createController(o: ControllerOptions) {
@@ -78,6 +78,10 @@ export function createController(o: ControllerOptions) {
     docsId = undefined;
     docsRoot.replaceChildren();
   }
+
+  const tell = async (c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> => {
+    post(await storyMessage(c, type, renderer, globals));
+  };
 
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
     clear();
@@ -199,7 +203,7 @@ export function createController(o: ControllerOptions) {
     const c: Current = { entry, prepared, args: overriddenArgs(prepared, over) };
     current = c;
     startPage('story', entry.id, prepared.parameters['layout']);
-    post(await storyMessage(c, 'storyPrepared', renderer));
+    await tell(c, 'storyPrepared');
     if (mine !== token) return;
     const held = over.autoplay === false && prepared.play !== undefined;
     // A play that renders the story itself runs up to its first interaction
@@ -241,17 +245,18 @@ export function createController(o: ControllerOptions) {
     async updateArgs(patch: Args): Promise<void> {
       if (current === undefined) return;
       current.args = patchArgs(current.args, patch);
-      post(await storyMessage(current, 'argsUpdated', renderer));
+      await tell(current, 'argsUpdated');
       await rerender();
     },
     async resetArgs(keys?: string[]): Promise<void> {
       if (current === undefined) return;
       current.args = resetArgs(current.args, current.prepared.initialArgs, keys);
-      post(await storyMessage(current, 'argsUpdated', renderer));
+      await tell(current, 'argsUpdated');
       await rerender();
     },
     async setGlobals(patch: Globals): Promise<void> {
       globals = { ...globals, ...patch };
+      if (current && isTranslated(current.prepared.parameters)) await tell(current, 'argsUpdated');
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
     },
     /** Render again with the same args and globals, without remounting or replaying `play`. */

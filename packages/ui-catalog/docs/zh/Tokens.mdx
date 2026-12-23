@@ -1,0 +1,73 @@
+import { ColorItem, ColorPalette } from '@soroe/soroe/blocks';
+
+import { basePalette, tokenTable } from '../tokenTable';
+
+# 设计令牌
+
+`packages/ui/src/tokens/` 中的 CSS 变量。表格由 CSS 生成，所以始终是当前的值。组件和界面只使用下面这些表示用途的名称。
+
+主题（`addons.setConfig({ theme })`）会替换按用途命名的变量。哪个设置对应哪个变量，写在 `src/theming.ts` 中。
+
+## 颜色
+
+{tokenTable('color', 'zh')}
+
+## 各组件的颜色
+
+名称中带有组件名，这样主题可以单独改变它们。只有对应的组件会使用。
+
+{tokenTable('part', 'zh')}
+
+## 代码的颜色
+
+{tokenTable('code', 'zh')}
+
+## 文字大小
+
+{tokenTable('text', 'zh')}
+
+## 文字粗细
+
+{tokenTable('weight', 'zh')}
+
+## 字体
+
+{tokenTable('font', 'zh')}
+
+## 间距
+
+{tokenTable('space', 'zh')}
+
+## 图标大小
+
+{tokenTable('icon', 'zh')}
+
+## 组件高度
+
+{tokenTable('control', 'zh')}
+
+## 圆角
+
+{tokenTable('radius', 'zh')}
+
+## 阴影
+
+{tokenTable('shadow', 'zh')}
+
+## 层级
+
+{tokenTable('layer', 'zh')}
+
+## 动画时长
+
+{tokenTable('motion', 'zh')}
+
+## 基础颜色
+
+按用途命名的变量所指向的颜色。数字越大颜色越深。如果在组件中直接使用，Stylelint 会报错。
+
+<ColorPalette>
+  {basePalette().map(({ title, colors }) => (
+    <ColorItem key={title} title={title} subtitle={`--soroe-base-${title}-*`} colors={colors} />
+  ))}
+</ColorPalette>

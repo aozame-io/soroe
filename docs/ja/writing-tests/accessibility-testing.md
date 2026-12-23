@@ -71,6 +71,36 @@ export const LowContrast: Story = {
 };
 ```
 
+## ダークモード・テーマ・言語ごとの検査 {#dark-mode-themes-and-languages}
+
+ライトテーマでは読みやすい文字も、ダークテーマでは薄すぎることがあります。検査したい見た目を
+[モード](./visual-testing.md#modes)として並べると、`soroe test` はどのストーリーもそのままで 1 回、さらにモードごとに 1 回ずつ
+実行します。play 関数とアクセシビリティの検査も毎回行います。スクリーンショットは要りません。
+
+```tsx file=.soroe/preview.tsx project=modes
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    a11y: { test: 'error' },
+    visual: {
+      modes: {
+        light: { theme: 'light' },
+        dark: { theme: 'dark' },
+        // Not a global: the browser reports a dark color scheme
+        'system dark': { prefersColorScheme: 'dark' },
+        japanese: { locale: 'ja' },
+      },
+    },
+  },
+};
+
+export default preview;
+```
+
+失敗すると、どのモードで起きたかが表示されます。モードを 1 つ足すと、およそ 1 回分の実行時間が増えます。見た目が変わるものだけを
+並べてください。ストーリーでモードを外すには `disable: true` と書きます。モードを書かなければ何も変わりません。
+
 ## axe を設定する {#configuring-axe}
 
 | キー           | 意味                                                                                 |
@@ -98,4 +128,4 @@ Storybook と同じく、検査の対象は、Soroe 自身の要素を除いた�
 ストーリーで `globals: { vision: 'deuteranopia' }` と書いて固定できます。ドキュメントのページでは、
 ストーリーの部分だけ見え方が変わり、まわりの文章は変わりません。
 
-<!-- translated from: 680c504794da -->
+<!-- translated from: 30e10db0c8a8 -->

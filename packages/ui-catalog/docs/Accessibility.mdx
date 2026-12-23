@@ -1,69 +1,74 @@
 import { Meta } from '@soroe/soroe/blocks';
 
-<Meta title="デザインシステム/アクセシビリティ" />
+import Ja from './ja/Accessibility.mdx';
+import Zh from './zh/Accessibility.mdx';
 
-# アクセシビリティ
+export const translations = { ja: Ja, zh: Zh };
 
-目標は **WCAG 2.2 の AA を全部**と、AAA のうち次の 4 つです。
+<Meta title="Design system/Accessibility" />
 
-- **1.4.6 文字の濃さ**: 読む文字は 7:1 以上。Soroe の紫（`--soroe-accent`）で書くリンク・選んだタブ・主なボタンだけは、
-  色を変えないために AA の 4.5:1
-- **2.1.3 キーボード**: 例外なく、全部の操作がキーボードでできる
-- **2.4.13 フォーカスの見え方**: 2px 以上の線で囲み、まわりと 3:1 以上の差を付ける
-- **2.3.3 操作に伴う動き**: 動きを減らす設定の人には、何も動かさない
+# Accessibility
 
-AAA を全部は目指しません。WCAG 自身も、サイト全体の目標にはすすめていません。押せる大きさは AAA の 44px ではなく、
-AA の 24px にしています。道具の画面は、1 画面に多くのものを並べるからです。
+The goal is **all of WCAG 2.2 AA**, and these four of AAA:
 
-## 部品が持っていること
+- **1.4.6 Contrast**: text to read has 7:1 or more. Only links, selected tabs and primary buttons in Soroe's purple
+  (`--soroe-accent`) have the 4.5:1 of AA, so that the color can stay as it is
+- **2.1.3 Keyboard**: every action works with the keyboard, without exception
+- **2.4.13 Focus appearance**: a line of 2px or more goes around what has the focus, with 3:1 or more to what is around it
+- **2.3.3 Animation from interactions**: nothing moves for people who asked for less motion
 
-- **タブ**: Tab キーで行くのは選んだタブだけ。左右の矢印・Home・End でほかのタブを選ぶ
-- **メニュー**: 矢印・Home・End・頭文字で動く。Escape で閉じて、フォーカスはボタンに戻る。Tab で抜けても閉じる
-- **ツールチップ**: ポインターでもフォーカスでも出る。上に乗っても消えず、Escape で消える
-- **消えるお知らせ**: 乗っている間は時間が止まる。ボタンのあるものと失敗は、閉じるまで消えない
-- **ダイアログ**: 開いている間は外に出られない。題と説明が読まれ、閉じるとフォーカスは元のボタンに戻る
-- **入力欄**: ラベル・説明・エラーが結ばれている。エラーは出たときに読まれる
-- **お知らせ**: `NoticeArea` に入れたものは、フォーカスを動かさずに読まれる
-- **ハイコントラスト**: 背景と影が消えても、スイッチの入・切や選んだタブが分かる
+All of AAA is not the goal, and WCAG itself does not recommend it for whole sites. Targets are 24px as in AA, not the 44px
+of AAA, because the screens of a tool put many things in one view.
 
-## 使う側が守ること
+## What the components do
 
-- ラベルと名前は、部品の引数で必ず渡す。アイコンだけのボタンにも `label` を書く
-- 送って失敗したら、最初に直す欄へフォーカスを移す
-- 消えるお知らせは 5 秒以上出し、大事なことは画面にも残す
-- 見出しは `level` を飛ばさない。ページに `level={1}` は 1 つ
-- 新しいタブで開くリンク（`target="_blank"`）は、そうなることと行き先が分かる言葉にする
-- キーを足すときは、そのキーを画面のショートカットに渡さない（`stopPropagation`）
+- **Tabs**: the Tab key goes to the selected tab only. Left and right arrows, Home and End choose another
+- **Menus**: arrow keys, Home, End and first letters move. Escape closes and gives the focus back to the button. Leaving with Tab closes too
+- **Tooltips**: they show on hover and on focus. They stay when the pointer moves onto them, and Escape hides them
+- **Notices that go away**: the time stops while the pointer or the focus is on them. Those with a button, and failures, stay until they are closed
+- **Dialogs**: the focus stays inside while they are open. Title and description are read out, and closing gives the focus back to the button
+- **Fields**: label, hint and error are connected. An error is read out when it appears
+- **Notices**: what is put in a `NoticeArea` is read out without moving the focus
+- **High contrast**: without backgrounds and shadows, a switch still shows on and off, and a tab still shows that it is selected
 
-## 自動で確かめていること
+## What you do
 
-- **axe**: 全部のストーリー。24px の大きさも見る … **mise run test:stories**
-- **キー操作**: 部品ごとのストーリーの `play` … **mise run test:stories**
-- **色の濃さ**: 文字 7:1、紫の文字 4.5:1、枠線・スイッチ・フォーカスの線 3:1。ライトとダークの両方 … **tokens.test.ts**
-- **ダークとハイコントラスト**: 全部のストーリーを Tab キーで進み、2px の線が出るかを見る … **a11y.test.ts**
-- **幅 320px と広い字間**: 文字が切れない、横にはみ出さない … **a11y.test.ts**
-- **3 つのフレームワーク**: メニュー・タブ・フォームのキー操作とフォーカス … **jsx.test.ts**
+- Always pass labels and names as props. An icon button needs a `label` too
+- When sending a form fails, move the focus to the first field to fix
+- Show a notice that goes away for 5 seconds or more, and keep what matters on the page too
+- Do not skip a heading `level`. A page has one `level={1}`
+- A link that opens a new tab (`target="_blank"`) says so, and says where it goes
+- If you add a key, keep it from the shortcuts of the page (`stopPropagation`)
 
-## 人が確かめること
+## What is checked automatically
 
-自動の検査で見つかるのは、問題の一部だけです。次は、本物の読み上げソフトと人の目が要ります。まだ誰も確かめていません。
+- **axe**: every story, with the 24px targets … **mise run test:stories**
+- **Keys**: the `play` of each component's stories … **mise run test:stories**
+- **Contrast**: text 7:1, purple text 4.5:1, frames, switches and the focus line 3:1, in light and dark … **tokens.test.ts**
+- **Dark and high contrast**: the Tab key goes through every story, looking for the 2px line … **a11y.test.ts**
+- **A width of 320px and wide letter spacing**: no text is cut off, nothing sticks out … **a11y.test.ts**
+- **Three frameworks**: keys and focus of menus, tabs and forms … **jsx.test.ts**
 
-- NVDA（Windows の Chrome と Firefox）と VoiceOver（macOS と iOS の Safari）で、次を耳だけで使えるか
-  - メニューのボタン。`<summary>` で作っているので、「メニュー」「閉じている」の読まれ方がソフトごとに違うかもしれない
-  - `ToolSelect`。選んだ値と、一覧の何番目かが読まれるか
-  - `FormField` のエラー。2 回読まれてうるさくないか
-  - `NoticeArea` と `Toast`。続けて出したときに、全部読まれるか
-  - `RangeSlider`。どちらの端を動かしているかが分かるか
-  - `ComboBox` と `MultiSelect`。矢印で動いた先の項目と、見つかった数が読まれるか（iOS の VoiceOver は特に）
-  - `RichSelect`。閉じているときに、選んだものが読まれるか
-  - `Calendar`。矢印で動いたとき、日・曜日・選べるかどうかが読まれるか。月が変わったことが分かるか
-  - `DateField`。年月日のどこにいるかと、欄の名前が読まれるか。打ち終わって次へ進んだことが分かるか
-  - `DataTable`。並べ替えたときに向きが読まれるか。`Tree` の深さと何番目かが読まれるか
-  - `VirtualList`。読み上げソフトの矢印で、見えていない行まで進めるか
-  - `SortableList`。動かしたあと、新しい場所が読まれるか
-  - `ColorPicker`。何の色か分からないまま動かすことにならないか
-  - `Tags`。外したあと、次にどこにいるかが分かるか
-- Windows の本物のハイコントラスト（明るいテーマも）で、見た目が崩れないか
-- 音声操作（「Save をクリック」）で、見えている言葉のとおりに押せるか
-- ブラウザの拡大 200% と 400% で、使いにくい所が無いか
-- Safari と Firefox。自動の試験は Chrome だけ
+## What people have to check
+
+Automatic checks find only a part of the problems. The following needs real screen readers and human eyes. Nobody has checked it yet.
+
+- With NVDA (Chrome and Firefox on Windows) and VoiceOver (Safari on macOS and iOS), can these be used by ear alone?
+  - The button of a menu. It is a `<summary>`, so screen readers may differ in how they say "menu" and "collapsed"
+  - `ToolSelect`: are the chosen value and the position in the list read out?
+  - Errors of `FormField`: are they read twice, which would be tiring?
+  - `NoticeArea` and `Toast`: are all of them read when several come one after the other?
+  - `RangeSlider`: is it clear which end is moving?
+  - `ComboBox` and `MultiSelect`: are the item under the arrow keys and the number of results read out (above all with VoiceOver on iOS)?
+  - `RichSelect`: is the choice read out while it is closed?
+  - `Calendar`: are the day, the day of the week and whether it can be chosen read out? Is it clear that the month changed?
+  - `DateField`: are the part and the name of the field read out? Is it clear that typing moved on to the next part?
+  - `DataTable`: is the direction read out after sorting? In a `Tree`, are the depth and the position?
+  - `VirtualList`: can the arrow keys of a screen reader reach the rows that are not visible?
+  - `SortableList`: is the new place read out after moving?
+  - `ColorPicker`: do people have to move it without knowing which color it is?
+  - `Tags`: after removing one, is it clear where the focus is?
+- Does it look right in the real high contrast of Windows, also with a light theme?
+- Does voice control ("click Save") work with the words that are visible?
+- Is anything hard to use at a browser zoom of 200% and 400%?
+- Safari and Firefox: the automatic tests run in Chrome only

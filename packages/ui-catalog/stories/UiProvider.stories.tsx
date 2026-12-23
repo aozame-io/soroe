@@ -25,18 +25,22 @@ import { inEnglish } from './language';
 import surface from './surface.module.css';
 
 /**
- * アプリのいちばん外に 1 つ置きます。中の部品ぜんぶに、言葉・国・テーマが届きます。
+ * One goes around the whole app. Language, country and theme reach every component in it.
  *
- * - 中から変えるときは `useUi()`。`{ locale, theme, setLocale, setTheme }` が返る
- * - テーマは CSS の変数だけで変わるので、部品は描き直さない。言葉は、使っている部品だけを描き直す
- * - `words` は部品が自分で言う言葉（「閉じる」「次の月」）。英語は入っていて、ほかは `{ ja, 'zh-Hans': zhHans }` のように要るものだけ渡す
- * - 用意のない言葉は、同じ形で書いて渡す（`{ fr: { close: 'Fermer' } }`）。足りないところは英語になる
- * - 選んだものを次も使うなら、`onChange` で受けて保存し、次に `locale` と `theme` で渡す
- * - `theme="system"` は、端末の設定に合わせる
- * - 中にもう 1 つ置くと、そこだけ変えられる。置かなくても部品は動く（ライトで、言葉はページの `lang`）
+ * - To change them from inside, use `useUi()`: it returns `{ locale, theme, setLocale, setTheme }`
+ * - A theme changes CSS variables only, so no component is drawn again. A language draws again only
+ *   the components that use words
+ * - `words` are what the components say themselves, such as "Close" and "Next month". English is
+ *   built in. Pass only the others you need: `{ ja, 'zh-Hans': zhHans }`
+ * - For any other language, write them in the same form (`{ fr: { close: 'Fermer' } }`). What is
+ *   missing is in English
+ * - To remember a choice, save it in `onChange` and pass it as `locale` and `theme` next time
+ * - `theme="system"` follows the device
+ * - Put another one inside to change a part. Without any, components work too: light, in the `lang`
+ *   of the page
  */
 const meta: Meta<UiProviderProps> = {
-  title: '部品/UiProvider',
+  title: 'Components/UiProvider',
   component: UiProvider,
   args: {
     locale: 'ja-JP',
@@ -111,7 +115,10 @@ export const Default: StoryObj<UiProviderProps> = {
     await waitFor(() => expect(canvas.getByRole('button', { name: '次の月' })).toBeVisible());
   }),
 };
-/** 中にもう 1 つ。渡した国だけが変わり、テーマは外のまま。向きも国に合わせて右からになる。 */
+/**
+ * One inside another. Only the country it is given changes, and the theme stays that of the outer
+ * one. The direction follows the country: right to left.
+ */
 export const Nested: StoryObj<UiProviderProps> = {
   render: (args) => (
     <UiProvider {...args}>

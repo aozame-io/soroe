@@ -6,11 +6,11 @@ import { Disclosure, Link, type DisclosureProps } from '@soroe/ui/preact';
 import { inEnglish } from './language';
 
 /**
- * - `Link`: 文や一覧の中のリンク。ボタンのように見せるなら `ButtonLink`
- * - `Disclosure`: 読みたい人だけが開く詳しい話。無いと困ることは入れない
+ * - `Link`: a link in a sentence or a list. To make it look like a button, use `ButtonLink`
+ * - `Disclosure`: details for those who want them. Nothing that people need goes in here
  */
 const meta: Meta<DisclosureProps> = {
-  title: '部品/Text',
+  title: 'Components/Text',
   component: Disclosure,
   args: { title: 'Details', open: false, children: 'It ran on Chrome 141.' },
 };
