@@ -18,12 +18,23 @@ afterAll(async () => {
 });
 
 /**
+ * The name of the project folder: a space, quotes and what means something in a URL or a regular
+ * expression. Its path is written into generated code (entries, plugins, compiled files), where a
+ * path used raw broke builds three times. Windows allows no `"` in a name.
+ */
+const NO_QUOTE = "a b'c#d (e)+[f]";
+const AWKWARD = process.platform === 'win32' ? NO_QUOTE : `a b'c"d#e (f)+[g]`;
+
+/**
  * A project folder whose `node_modules` has Soroe and `deps`, as after an install. `named` are in
  * its `package.json` only: Soroe's presets stand in for the framework, and never load it.
  */
 async function project(deps: string[], named: string[] = []): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'soroe-init-'));
-  made.push(dir);
+  const base = await mkdtemp(join(tmpdir(), 'soroe-init-'));
+  made.push(base);
+  // @astrojs/compiler writes the file's path between `"` as it is: no `"` there (Astro itself breaks too)
+  const dir = join(base, deps.includes('astro') ? NO_QUOTE : AWKWARD);
+  await mkdir(dir);
   await Bun.write(
     join(dir, 'package.json'),
     JSON.stringify({ dependencies: Object.fromEntries([...deps, ...named].map((d) => [d, '*'])) }),

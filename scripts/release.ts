@@ -37,6 +37,7 @@ import {
   registryStatus,
   syncSourceVersion,
   unregistered,
+  versioned,
   waitForRegistry,
 } from './releasePackages';
 import {
@@ -149,7 +150,7 @@ async function bump(how: string | undefined): Promise<number> {
     console.error(`${how} で上げられる版が無い（決まりは docs/RELEASE.md の「版の上げ方」）`);
     return 2;
   }
-  for (const dir of await packages()) {
+  for (const dir of await versioned()) {
     await npmVersion([next, '--allow-same-version'], dir);
     await syncSourceVersion(dir, next);
   }
