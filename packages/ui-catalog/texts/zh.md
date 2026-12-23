@@ -250,12 +250,57 @@
 
 `Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
 
+## components-colorgroup
+
+用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
+
+- `ColorPicker` 是由三条滑块组成的现成形式；需要不同的外观或选法时使用这些部件
+- 每种形状都可以用方向键移动，并向屏幕阅读器报出数值
+- 需要精确的颜色时，再放一个 `ColorInput`：只靠形状很难对准
+- 给色板起名称：对分辨不出颜色的人来说，只有颜色什么也说明不了
+
+## components-colorgroup--channels-and-formats
+
+红、绿、蓝三条滑块，以及可以选择写法的输入框。
+
+## components-colorgroup--compact
+
+点击后打开选择器的小按钮。`ColorPopover` 代替了组。
+
+## components-colorgroup--disc-and-brightness
+
+在一个圆盘上选色相和饱和度，亮度用旁边的滑块。
+
+## components-colorgroup--full
+
+全部放在一起：面板、滑块、取色器（仅限支持的浏览器）和色板。
+
+## components-colorgroup--plane-and-hue
+
+选择饱和度和亮度的方形，下面是色相滑块。
+
+## components-colorgroup--swatches-only
+
+只从几种固定的颜色中选择。这个部件不放在组里也能用。
+
+## components-colorgroup--wheel-with-plane
+
+环形的色相，里面是方形。
+
+## components-colorgroup--wheel-with-triangle
+
+环形的色相，里面是三角形：顶部是色相的颜色，下面是白和黑。
+
+## components-colorgroup--with-opacity
+
+能透出后面内容的颜色：给组加上 `alpha`，并放一条对应的滑块。
+
 ## components-colorpicker
 
 通过色相、饱和度和亮度，或颜色代码，选择任意颜色。
 
 - 如果只从几种固定的颜色中选择，用 `ListBox` 或 `Choices`，并写出颜色的名称
-- 没有提供在平面上拖动选色的方式，因为用键盘和屏幕阅读器很难操作
+- 需要色相环、可以点选的方形、只有色板或半透明颜色时，把部件放进 `ColorGroup`
 - 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
 
 ## components-combobox
@@ -378,6 +423,39 @@
 - 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
 - 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-errorpage
+
+整个页面或页面的一部分无法显示时的画面。
+
+- `kind` 决定插图和文字。文字按 `UiProvider` 的语言显示，写了 `title` 和里面的文字就会替换它们
+- 写清楚接下来该做什么，并在 `actions` 中放一个出口：重试、返回、登录等
+- 不要责怪读者。代码和堆栈信息不要写进正文：`code` 和 `details` 是给报告和排查的人看的
+- 不需要客户端 JavaScript。出现 500 时服务器可以直接发送，离线时 Service Worker 也可以显示
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` 只有插图，用于您自己的布局。它不会向屏幕阅读器传达任何内容，所以要把文字放在旁边。
+
+## components-errorpage--kinds
+
+每种 `kind` 的插图和文字。在工具栏切换语言，可以阅读其他语言的文字。
+
+## components-errorpage--own-content
+
+什么时候恢复、该问谁，这些只有您的应用知道的事，用自己的文字来写。文字里可以放链接。
+
+## components-errorpage--part-of-a-page
+
+`compact` 用于页面的一部分。页面的其他地方还能用，所以标题的 `level` 要比页面的标题低一级。如果它出现在用户的操作之后，加上 `alert`，出现时就会被读出来。
+
+## components-errorpage--whole-window
+
+加上 `fill` 后，它和窗口一样高，文字位于正中。
+
+## components-errorpage--details
+
+`details` 用来放技术信息。它默认折叠，所以页面对每个人读起来都一样；报告错误的人可以展开并复制。
 
 ## components-feedback
 
@@ -1020,3 +1098,48 @@
 ## markdown-markdown--from-anybody
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## pdf-pdfviewer
+
+在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
+
+- 它来自 `@soroe/pdf`，是 `@soroe/ui` 之外的独立包。文件由 pdf.js 读取：应用一并安装 `pdfjs-dist`，它在第一个查看器出现时才加载
+- 在 `label` 中写明这是什么文件。页面的文字是真正的文字，读屏软件可以读出
+- 用 `className` 给它一个高度。只绘制看得见的页面，所以长文件和短文件一样轻
+- PDF 里的脚本绝不会运行，表单也不能填写
+
+## pdf-pdfviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` 一次显示整页；数字是比例，1 为 100%。
+
+## pdf-pdfviewer--japanese
+
+一个没有内嵌字体的日文文件。它需要 pdf.js 的 `cmaps/`，由 `assets` 指明位置，并用读者设备上的日文字体绘制。
+
+## pdf-pdfviewer--long-file
+
+五百页。输入页码可以立刻跳到任何一页。
+
+## pdf-pdfviewer--thumbnails
+
+工具栏的第一个按钮会显示一列页面的小图；`thumbnails="open"` 让它从一开始就显示。按一下就到那一页，方向键在这一列里移动。
+
+## pdf-pdfviewer--search
+
+放大镜，或者在查看器里按 Ctrl+F 和 ⌘F，会查找整个文件，包括没有绘制的页面。Enter 到下一处，Shift+Enter 到上一处。
+
+## pdf-pdfviewer--links
+
+文件里的链接可以使用：指向文件中某一页的链接会到那一页，指向网页地址或邮件地址的链接在另一个标签页中打开。其他种类的地址，以及链接会执行的东西，都会去掉。`links={false}` 会去掉所有链接。
+
+## pdf-pdfviewer--loading
+
+文件还在路上时的样子。最初的 0.3 秒什么都不显示：立刻就到的文件不会闪一下。
+
+## pdf-pdfviewer--failure
+
+一个不是 PDF 的文件，带有重试的按钮。

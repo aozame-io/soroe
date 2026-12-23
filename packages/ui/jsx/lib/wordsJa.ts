@@ -1,6 +1,7 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { errorsJa } from './wordsErrors';
 import { jaTime } from './wordsTime';
 
 export const ja: Words = {
@@ -28,6 +29,12 @@ export const ja: Words = {
   saturation: '彩度',
   brightness: '明るさ',
   colorCode: 'カラーコード',
+  opacity: '不透明度',
+  red: '赤',
+  green: '緑',
+  blue: '青',
+  colorFormat: '書き方',
+  pickFromScreen: '画面から色を取る',
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',
@@ -56,6 +63,8 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  errors: errorsJa,
+  details: '詳細',
   seek: '再生位置',
   timeOf: (time, total) => `${total} のうち ${time}`,
   play: '再生',

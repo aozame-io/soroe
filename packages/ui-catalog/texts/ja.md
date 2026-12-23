@@ -250,12 +250,57 @@
 
 `Countdown` はある時点までの残りを見せます。単位の名前はアプリの言語で出ます。
 
+## components-colorgroup
+
+好きなパーツを中に置いて作る色選びです。中のパーツはどれも同じ 1 つの色を表し、どれかを動かすとほかも一緒に動きます。色相環の中に四角、円盤とつまみ、色見本と入力欄のように、どう組み合わせても使えます。
+
+- `ColorPicker` は 3 本のつまみでできた出来合いの形。見た目や選び方を変えたいときにパーツを使う
+- どの形も矢印キーで動かせて、読み上げソフトには値が読まれる
+- 正確な色が要るなら `ColorInput` も入れる。形だけでは細かく合わせにくい
+- 色見本には名前を付ける。色の見分けがつきにくい人には、色だけでは伝わらない
+
+## components-colorgroup--channels-and-formats
+
+赤・緑・青のつまみと、書き方を選べる入力欄。
+
+## components-colorgroup--compact
+
+押すとピッカーが開く小さいボタン。`ColorPopover` がグループの代わりになる。
+
+## components-colorgroup--disc-and-brightness
+
+色相と彩度を 1 枚の円盤で選び、明るさは横のつまみで選ぶ。
+
+## components-colorgroup--full
+
+全部を入れた形。面、つまみ、スポイト（使えるブラウザーだけ）、色見本。
+
+## components-colorgroup--plane-and-hue
+
+彩度と明るさを選ぶ四角と、その下に色相のつまみ。
+
+## components-colorgroup--swatches-only
+
+決まった数色から選ぶだけの形。このパーツはグループなしでも使える。
+
+## components-colorgroup--wheel-with-plane
+
+輪になった色相と、その中の四角。
+
+## components-colorgroup--wheel-with-triangle
+
+輪になった色相と、その中の三角。三角は上が色相の色、下が白と黒。
+
+## components-colorgroup--with-opacity
+
+後ろが透ける色。グループに `alpha` を付け、そのためのつまみを置く。
+
 ## components-colorpicker
 
 色相・あざやかさ・明るさ、または色の番号で、好きな色を選びます。
 
 - 決まった数色から選ぶだけなら `ListBox` か `Choices` にし、色の名前も書く
-- 平らな面をつまんで選ぶ形はキーボードと読み上げで使いにくいので作っていない
+- 色相環や、指して選ぶ四角、色見本だけ、透ける色にしたいときは、`ColorGroup` にパーツを置く
 - 選んだ色の上に文字を置くなら、読める濃さかどうかも確かめる
 
 ## components-combobox
@@ -378,6 +423,39 @@
 - 落とされたものは `accept` で確かめる。合わないものは `onRefuse` に来るので、`Notice` で伝える
 - サーバーでも必ず確かめる。種類はファイルの名前から決まるだけ
 - 場所が無いなら `FileField`。そこにも落とせる
+
+## components-errorpage
+
+ページ全体、またはページの一部を出せないときの画面です。
+
+- `kind` で絵と文が決まる。文は `UiProvider` の言語で出て、`title` と中の文を書けばそちらに替わる
+- 次に何をすればよいかを書き、`actions` に出口を置く。やり直す、戻る、サインインするなど
+- 読む人のせいにしない。コードやスタックトレースは文に入れず、`code` と `details` に分ける。報告する人と調べる人のためのもの
+- クライアントの JavaScript が要らない。500 ならサーバーがそのまま送れ、オフラインならサービスワーカーが出せる
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` は絵だけの部品で、自分で組むレイアウトに使います。読み上げソフトには何も伝えないので、横に文を置きます。
+
+## components-errorpage--kinds
+
+`kind` ごとの絵と文です。ツールバーで言語を変えると、ほかの言語の文を読めます。
+
+## components-errorpage--own-content
+
+いつ戻るか、誰に聞けばよいかなど、アプリだけが知っていることは自分の文で書きます。文の中にリンクを置いてもかまいません。
+
+## components-errorpage--part-of-a-page
+
+`compact` はページの一部に使います。ページのほかの所は動いているので、題の `level` はページの題より下にします。使う人の操作のあとに出るなら `alert` を付けると、出たときに読み上げられます。
+
+## components-errorpage--whole-window
+
+`fill` を付けると画面の高さいっぱいになり、文が真ん中に来ます。
+
+## components-errorpage--details
+
+`details` に技術的なメッセージを入れます。畳んだまま出るので、画面は誰にとっても同じに読めます。エラーを報告する人は開いて写せます。
 
 ## components-feedback
 
@@ -1021,3 +1099,48 @@ Markdown で書いた文章を Soroe UI の見た目で表示します。CommonM
 ## markdown-markdown--from-anybody
 
 訪れた人が書いたコメントの見本。`headingLevel` を付けると、コメントの `#` はページの見出しより下の見出しになります。`breaks` を付けると改行がそのまま残り、`images={false}` にすると画像はリンクだけになり、`newTab` を付けるとリンクを開いてもページが残ります。スクリプト、スクリプトを動かそうとする画像、`javascript:` へのリンクは文字になるだけです。
+
+## pdf-pdfviewer
+
+PDF をページの中に、アプリの見た目で表示します。ページをスクロールし、めくり、拡大でき、文字を選んでコピーできます。ファイルを保存するボタンも付けられます。
+
+- `@soroe/ui` とは別のパッケージ `@soroe/pdf` に入っている。ファイルを読むのは pdf.js で、アプリが `pdfjs-dist` を一緒にインストールする。pdf.js は最初のビューアーが現れたときに読み込まれる
+- `label` に何のファイルかを書く。ページの文字は本物の文字なので、読み上げソフトが読む
+- 高さは `className` で決める。描くのは見えているページだけなので、長いファイルも短いファイルと同じくらい軽い
+- PDF の中のスクリプトは決して動かない。フォームにも入力できない
+
+## pdf-pdfviewer--download
+
+`download` を付けると、ファイルを保存するボタンが出ます。文字列を渡すと、保存するファイルの名前になります。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` にすると、1 ページ全体が一度に見えます。数を渡すと倍率になり、1 が 100% です。
+
+## pdf-pdfviewer--japanese
+
+フォントを埋め込んでいない日本語のファイルです。pdf.js の `cmaps/` が要るので、`assets` でその場所を渡しています。文字は読者の端末にある日本語のフォントで描きます。
+
+## pdf-pdfviewer--long-file
+
+500 ページのファイルです。ページ番号を入れると、どのページにもすぐに移動できます。
+
+## pdf-pdfviewer--thumbnails
+
+バーの最初のボタンを押すと、ページの小さな絵が並んだ列が出ます。`thumbnails="open"` なら列は最初から出ています。絵を押すとそのページへ移動し、矢印キーで列の中を移動できます。
+
+## pdf-pdfviewer--search
+
+虫めがねのボタンか、ビューアーの中での Ctrl+F と ⌘F で、ファイル全体を検索します。描いていないページも検索します。Enter で次の場所へ、Shift+Enter で前の場所へ進みます。
+
+## pdf-pdfviewer--links
+
+ファイルの中のリンクは使えます。ファイルの中のページへのリンクはそのページへ移動し、Web のアドレスとメールのアドレスへのリンクは別のタブで開きます。ほかの種類のアドレスと、リンクが実行するものは外します。`links={false}` ですべてのリンクを外せます。
+
+## pdf-pdfviewer--loading
+
+ファイルが届くまでの表示です。最初の 0.3 秒は何も出しません。すぐに届くファイルで表示が一瞬だけ出るのを避けるためです。
+
+## pdf-pdfviewer--failure
+
+PDF ではないファイルです。「もう一度試す」ボタンが出ます。

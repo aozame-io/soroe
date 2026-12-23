@@ -272,6 +272,31 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     "見出しに絞り込みを付けます。文字、数の範囲、日の範囲、いくつかにチェックを付けるものがあります。`'select'` は行にある値を並べ、`[{ id, title }]` は選択肢に自分で名前を付けます。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '選んだ行の id。`onSelect` があると、行ごとにチェックボックスが付きます。',
+  'What went wrong. It picks the drawing, and the words when you give none: `notFound` (404), `forbidden` (403), `signedOut` (401), `serverError` (500), `maintenance` (503), `offline`, `busy` (429) or `loadFailed`.':
+    '何が起きたか。絵と、文を渡さないときの文が決まります。`notFound`（404）、`forbidden`（403）、`signedOut`（401）、`serverError`（500）、`maintenance`（503）、`offline`、`busy`（429）、`loadFailed` のどれかです。',
+  'A code above the title, for those who report it: `404`.':
+    '題の上に出すコード。報告する人のためのものです。例は `404`。',
+  'What happened, in a few words. Left out, the words of the `kind`.':
+    '何が起きたかを短く。省くと `kind` の文が出ます。',
+  'What to do next. Left out, the words of the `kind`.':
+    '次に何をすればよいか。省くと `kind` の文が出ます。',
+  'The way out: a `Button` that tries again, a link back. Always give at least one.':
+    '出口。やり直す `Button` や、戻るリンクを置きます。必ず 1 つは渡します。',
+  'The technical message, for whoever looks into it. It stays folded until asked for.':
+    '調べる人のための技術的なメッセージ。開くまで畳んであります。',
+  'The line that opens `details`: `Details`.': '`details` を開く行の文。既定は `Details`。',
+  'In place of the drawing of the `kind`. `null` shows none.':
+    '`kind` の絵の代わりに出すもの。`null` なら絵を出しません。',
+  'Where the title is in the outline. `1` for a page of its own, `2` or `3` inside a page.':
+    '題が見出しの何段目か。1 枚のページなら `1`、ページの中なら `2` か `3`。',
+  'Smaller, for a part of a page that failed: a card, a panel.':
+    '小さく出します。カードやパネルなど、ページの一部が失敗したときに使います。',
+  'As high as the window, with the message in the middle: for a page that shows nothing else.':
+    '画面の高さいっぱいにして、文を真ん中に置きます。ほかに何も出さないページで使います。',
+  'The drawing of a kind of error. Only for the eye: the words beside it say what happened.':
+    'エラーの種類ごとの絵。見るためだけのもので、何が起きたかは横の文が伝えます。',
+  'What went wrong, as far as the drawing and the words go.':
+    '何が起きたか。絵と文は、これで決まります。',
   'Shown when there are no rows: an `Empty`.': '行が無いときに出すもの。`Empty` を渡します。',
   'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
     '続きがあるときに渡します。終わりが見えたときか、ボタンが押されたときに呼ばれます。届いた項目は、すでにある項目に足してください。続きがなくなったら省きます。',
@@ -641,6 +666,41 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'As `#5b5bd6`. With `alpha` also `#5b5bd680`, where the last two digits say how much shows.':
+    '`#5b5bd6` の形。`alpha` を付けると `#5b5bd680` の形も使えます。最後の 2 桁が、どれだけ透けないかを表します。',
+  'The parts, in any order and with any layout between them.':
+    '中に置くパーツ。順番も、間のレイアウトも自由です。',
+  'Lets the color be see-through. Put a `ColorSlider channel="alpha"` in for it.':
+    '透ける色も選べるようにします。選ぶためのつまみとして `ColorSlider channel="alpha"` を中に置きます。',
+  'Only for a part outside of a `ColorGroup`: the color, as `#5b5bd6`.':
+    '`ColorGroup` の外で単体で使うときだけ指定します。`#5b5bd6` の形の色。',
+  'Only for a part outside of a `ColorGroup`.': '`ColorGroup` の外で単体で使うときだけ指定します。',
+  'Its name for screen readers, in place of the names of what it changes: `Hue`, `Saturation`.':
+    '読み上げソフト用の名前。省くと、変える値の名前（`Hue`、`Saturation` など）になります。',
+  'What goes into the middle: a `ColorPlane`, a `ColorTriangle`, a `ColorSample`.':
+    '輪の中に置くもの。`ColorPlane`、`ColorTriangle`、`ColorSample` など。',
+  'What it changes.': '変える値。',
+  'Its name for screen readers, in place of the name of the channel.':
+    '読み上げソフト用の名前。省くと、変える値の名前になります。',
+  'Says what the sample shows, in place of the code of the color: `New color`.':
+    '見本が何の色かを表す言葉。例: `New color`。省くと色のコードが読まれます。',
+  'A color to show beside it, to compare with: the one from before.':
+    '比べるために隣に並べる色。変える前の色など。',
+  'What the colors are for, or what they are: `Label color`, `Brand colors`.':
+    '何のための色か、またはどんな色の集まりか。例: `Label color`、`Brand colors`',
+  "The colors, each with a name that is said and shown on hover: `{ value: '#0f7b4d', title: 'Green' }`.":
+    "並べる色。それぞれに名前を付けます。名前は読み上げられ、ポインターを載せると出ます。例: `{ value: '#0f7b4d', title: 'Green' }`",
+  'Its name for screen readers, in place of `Color code`.':
+    '読み上げソフト用の名前。省くと `Color code` になります。',
+  'How the color is written: `#5b5bd6`, `rgb(91 91 214)`, `hsl(240 60% 59.8%)`, `oklch(…)`.':
+    '色の書き方。`#5b5bd6`、`rgb(91 91 214)`、`hsl(240 60% 59.8%)`、`oklch(…)` のどれか。',
+  "More than one shows a list to choose the format from: `['hex', 'rgb', 'hsl', 'oklch']`.":
+    "2 つ以上を渡すと、書き方を選ぶ一覧が出ます。例: `['hex', 'rgb', 'hsl', 'oklch']`",
+  'Its name, in place of `Pick a color from the screen`.':
+    'ボタンの名前。省くと `Pick a color from the screen` になります。',
+  'Shows the label on the button, before the color. Else it is only said.':
+    'ラベルをボタンの上にも、色の前に出します。付けなければ読み上げられるだけです。',
+  'The side of the button that the panel lines up with.': 'パネルをボタンのどちら側にそろえるか。',
   "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
     "画像に何が写っているかを言葉で書きます。例: `Two cups on a table`。`''` にするのは、横の文章に何も足さないときだけです。",
   'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
@@ -795,4 +855,42 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
   'Called once when the moment comes while the page is open.':
     'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
+  // PdfViewer
+  'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
+  'What the file is, in a few words: the name of the viewer for screen readers.':
+    '何のファイルかを短く書きます。スクリーンリーダーが読むビューアーの名前になります。',
+  'The page to show, from 1. When it changes, the viewer goes there. Left out, the first.':
+    '表示するページ。1 から数えます。変わると、ビューアーがそのページに移動します。省くと最初のページ。',
+  'The page that fills most of the viewer changed, by scrolling or by the buttons.':
+    'ビューアーをいちばん広く占めるページが、スクロールかボタンで変わったときに呼ばれます。',
+  '`width` fills the width, `page` shows a whole page, a number is a scale (1 is 100%). Left out, `width`.':
+    '`width` は幅いっぱい、`page` は 1 ページ全体、数は倍率（1 が 100%）。省くと `width`。',
+  'The reader chose another scale or fit.': '読者が別の倍率か合わせ方を選んだときに呼ばれます。',
+  'A button that saves the file. A text is the name of the saved file.':
+    'ファイルを保存するボタン。文字列を渡すと、保存するファイルの名前になります。',
+  "The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens.":
+    'pdf.js の `pdf.worker.min.mjs` のコピーのアドレス。省くと、大きなファイルを開くあいだ画面が止まります。',
+  'The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`.':
+    '`pdfjs-dist` の `cmaps/`・`standard_fonts/`・`wasm/`・`iccs/` のコピーを置いたフォルダのアドレス。',
+  'For a file that is protected by a password.': 'パスワードで保護されたファイルに使います。',
+  "Sends the app's cookies along when the file is on another origin.":
+    'ファイルが別のオリジンにあるときに、アプリの Cookie も一緒に送ります。',
+  'The file is open: how many pages it has.':
+    'ファイルが開いたときに呼ばれます。ページの数が渡されます。',
+  'The file could not be opened. `error.kind` says why: `missing`, `network`, `invalid`, `password`…':
+    'ファイルを開けなかったときに呼ばれます。理由は `error.kind` に入ります（`missing`、`network`、`invalid`、`password` など）。',
+  'What reads the PDF. Left out, pdf.js (`pdfjs-dist`, which the app installs).':
+    'PDF を読むもの。省くと pdf.js（アプリがインストールする `pdfjs-dist`）。',
+  'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と数字のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  '`false` leaves out the links of the pages: those to an address open in another tab, those to a page go there.':
+    '`false` でページのリンクを外します。付けたままなら、アドレスへのリンクは別のタブで開き、ページへのリンクはそのページへ移動します。',
+  "`false` takes away the button that shows small pictures of the pages; `'open'` shows them from the start.":
+    "`false` でページの小さな絵を出すボタンを外します。`'open'` なら最初から絵の列が出ます。",
+  '`false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard.':
+    '`false` で検索を外します。ボタンと、ビューアーにキーボードがあるあいだの Ctrl+F の両方が無くなります。',
+  "Words of your own in place of ours: `{ download: 'Save' }`.":
+    "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
+  'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
 };
