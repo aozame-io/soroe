@@ -174,10 +174,10 @@ function toolsetHelp(set: Toolset): string {
 async function loadProject({
   cwd,
   configDir,
-}: Parsed): Promise<{ config: ResolvedConfig; index: StoryIndex }> {
+}: Parsed): Promise<{ config: ResolvedConfig; index: StoryIndex; errors: string[] }> {
   const config = await loadConfig(cwd, { configDir });
-  const { index } = await buildIndex(config);
-  return { config, index };
+  const { index, errors } = await buildIndex(config);
+  return { config, index, errors };
 }
 
 type Outcome = { code: number; text: string };

@@ -55,6 +55,7 @@ export async function changedReview(
     configDir: config.configDir,
     index,
     graph: () => Promise.resolve(graph),
+    unreadable: [],
     configFiles: globals,
     a11y: false,
     port: config.port,

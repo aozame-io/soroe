@@ -8,7 +8,7 @@ function tokens(value: string): Set<string> {
   const words = value
     .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2')
     .toLowerCase()
-    .split(/[^a-z0-9]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
   const runs = new Set<string>();
   for (let start = 0; start < words.length; start += 1)
@@ -31,7 +31,7 @@ export function suggest(id: string, entries: Named[]): Named[] {
   const rare = [...wanted].filter((t) => (seen.get(t) ?? 0) <= Math.max(2, entries.length / 4));
   const score = (e: Named): number => {
     const own = new Set([...tokens(e.id), ...tokens(e.name)]);
-    const joined = e.name.toLowerCase().replaceAll(/[^a-z0-9]/gu, '');
+    const joined = e.name.toLowerCase().replaceAll(/[^\p{L}\p{M}\p{N}]/gu, '');
     return rare.filter((t) => own.has(t)).length + (wanted.has(joined) ? 2 : 0);
   };
   const tier = (e: Named): number => (e.id === id ? 0 : e.id === componentId ? 1 : 2);
