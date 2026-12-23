@@ -6,6 +6,7 @@
  * where the toolbar is hidden too: the bar lies on the top of the page, and a button in its corner opens it.
  */
 import { pencil } from '#icons/drawings';
+import { drawing } from '#ui';
 
 import { t } from '../../client/i18n';
 import { state } from '../../client/manager/state';
@@ -30,7 +31,7 @@ import {
 
 import css from './bar.module.css';
 
-const PENCIL = { svg: `<path d="${pencil}"/>` };
+const PENCIL = drawing(pencil);
 
 const title = (): string => `${t('Draw')} [D]`;
 

@@ -1,5 +1,12 @@
 /** @jsxImportSource #jsx */
-import { BellIcon, CopyIcon, HeartIcon, SettingsIcon, type IconProps } from '@soroe/icons';
+import {
+  BellIcon,
+  CopyIcon,
+  HeartIcon,
+  InfoIcon,
+  SettingsIcon,
+  type IconProps,
+} from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, spyOn } from '@soroe/soroe/test';
 import { Button, IconButton, NavList } from '@soroe/ui/preact';
@@ -83,22 +90,24 @@ export const InComponents: StoryObj = {
 };
 
 /**
- * Size, color, stroke width and accessible name are props of each icon. Without them it follows the
+ * Size, color, stroke width, fill (`tone`) and accessible name are props of each icon. Without them it follows the
  * text around it.
  */
-export const Props: StoryObj<Pick<IconProps, 'color' | 'label' | 'size' | 'strokeWidth'>> = {
-  args: { size: 32, color: 'var(--soroe-accent)', strokeWidth: 1.3, label: 'Favorite' },
-  argTypes: {
-    size: { control: { type: 'range', min: 12, max: 96 } },
-    color: { control: 'color' },
-    strokeWidth: { control: { type: 'range', min: 0.8, max: 2.4, step: 0.1 } },
-    label: { control: 'text' },
-  },
-  render: (args) => <HeartIcon {...args} />,
-  play: inEnglish(async ({ canvas }) => {
-    await expect(canvas.getByRole('img', { name: 'Favorite' })).toBeVisible();
-  }),
-};
+export const Props: StoryObj<Pick<IconProps, 'color' | 'label' | 'size' | 'strokeWidth' | 'tone'>> =
+  {
+    args: { size: 32, color: 'var(--soroe-accent)', strokeWidth: 1.3, tone: 0, label: 'Favorite' },
+    argTypes: {
+      size: { control: { type: 'range', min: 12, max: 96 } },
+      color: { control: 'color' },
+      strokeWidth: { control: { type: 'range', min: 0.8, max: 2.4, step: 0.1 } },
+      tone: { control: { type: 'range', min: 0, max: 1, step: 0.1 } },
+      label: { control: 'text' },
+    },
+    render: (args) => <HeartIcon {...args} />,
+    play: inEnglish(async ({ canvas }) => {
+      await expect(canvas.getByRole('img', { name: 'Favorite' })).toBeVisible();
+    }),
+  };
 /**
  * To change many at once, use CSS on an element around them: `color` for the color,
  * `--soroe-icon-stroke` for the lines.
@@ -111,6 +120,29 @@ export const InATheme: StoryObj = {
           <BellIcon /> <SettingsIcon /> <HeartIcon />
         </span>
       ))}
+    </div>
+  ),
+};
+/**
+ * The same icons in four styles. Each is CSS on an element around the icons: `--soroe-icon-solid: 1`,
+ * `--soroe-icon-tone: 0.2`, and `--soroe-icon-cap: square` with `--soroe-icon-join: miter`. A theme
+ * has them as `iconStyle` and `iconCorners`. One icon is solid with `<HeartIcon solid />`.
+ */
+export const Styles: StoryObj = {
+  render: () => (
+    <div className={s['row']}>
+      <span className={lines['theme']}>
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
+      </span>
+      <span className={[lines['theme'], lines['is-solid']].join(' ')}>
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
+      </span>
+      <span className={[lines['theme'], lines['is-duotone']].join(' ')}>
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
+      </span>
+      <span className={[lines['theme'], lines['is-sharp']].join(' ')}>
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
+      </span>
     </div>
   ),
 };

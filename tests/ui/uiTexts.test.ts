@@ -136,6 +136,12 @@ describe('how long ago', () => {
     }));
 });
 
+test('a player says where it is in each language', () => {
+  expect(en.timeOf('1 minute', '3 minutes')).toBe('1 minute of 3 minutes');
+  expect(ja.timeOf('1 分', '3 分')).toBe('3 分 のうち 1 分');
+  expect(zhHans.timeOf('1分钟', '3分钟')).toBe('1分钟，共 3分钟');
+});
+
 test('a rating and the people who are not shown have their words in each language', () => {
   expect([en.outOf(3, 5), en.more(2)]).toEqual(['3 of 5', '2 more']);
   expect([ja.outOf(3, 5), ja.more(2)]).toEqual(['5 のうち 3', 'ほか 2 人']);
@@ -147,6 +153,15 @@ test('a rating and the people who are not shown have their words in each languag
     'Resize Details',
     '詳細の幅を変える',
     '调整详情的宽度',
+  ]);
+});
+
+test('a frame has its words in each language', () => {
+  expect([en.frameFailed, en.frameOpen]).toEqual(['This page did not load.', 'Open in a new tab']);
+  expect([en.frameLoad('the map'), ja.frameLoad('地図'), zhHans.frameLoad('地图')]).toEqual([
+    'Load the map',
+    '地図を読み込む',
+    '加载地图',
   ]);
 });
 

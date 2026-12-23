@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 import { VirtualList, type VirtualListProps } from '@soroe/ui/preact';
 
+import { useState } from '#jsx';
+
 import { inEnglish } from './language';
 
 type Line = { id: string };
@@ -31,5 +33,36 @@ export const Default: StoryObj<VirtualListProps<Line>> = {
     const line = await canvas.findByText('Line 5001');
     await waitFor(() => expect(line).toBeVisible());
     await expect(line).toHaveAttribute('aria-posinset', '5001');
+  }),
+};
+
+function Growing(props: VirtualListProps<Line>) {
+  const [count, setCount] = useState(50);
+  const [isLoading, setIsLoading] = useState(false);
+  const load = (): void => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setCount(count + 50);
+      setIsLoading(false);
+    }, 300);
+  };
+  return (
+    <VirtualList
+      {...props}
+      items={props.items.slice(0, count)}
+      loading={isLoading}
+      onLoadMore={count < 200 ? load : undefined}
+      noMore="No more lines"
+    />
+  );
+}
+
+/** More lines come when the end of the list is in sight. */
+export const InfiniteScroll: StoryObj<VirtualListProps<Line>> = {
+  render: (args) => <Growing {...args} />,
+  play: inEnglish(async ({ canvas }) => {
+    const box = canvas.getByRole('region', { name: 'Lines' });
+    box.scrollTop = box.scrollHeight;
+    await waitFor(() => expect(box.scrollHeight).toBeGreaterThan(32 * 60));
   }),
 };

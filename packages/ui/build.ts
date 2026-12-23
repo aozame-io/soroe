@@ -8,6 +8,8 @@
  *   them without a bundler and cannot import CSS, such as Node.js. In hono's, `UiProvider` draws all
  *   the CSS; Preact and React get theirs from the app's bundle for the browser
  * - `styles.css`: all the CSS in one file, to link by hand
+ * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
+ *   The page inside takes it alone
  *
  * pack.ts says which of them an app gets.
  *
@@ -45,6 +47,8 @@ export function fixNames(file: string, css: string): { css: string; names: Map<s
 type Styles = 'import' | 'provider' | 'none';
 
 const JSX = join(import.meta.dir, 'jsx');
+/** What `@soroe/ui/frame` is made from: it imports no framework. */
+export const FRAME_ENTRY = 'lib/frameChannel.ts';
 
 const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlugin => ({
   name: 'compiled-ui',
@@ -148,6 +152,10 @@ export async function buildUi(outdir: string): Promise<void> {
       plugins: [compiled(framework, styles, allCss)],
       splitting: files.length > 0,
       naming: '[name].[ext]',
+      // Without the spaces and with shorter syntax, the scripts are a fifth smaller to install. The names
+      // stay: a component keeps its name in the framework's developer tools and in a stack trace. The
+      // app's own bundler shortens them.
+      minify: { whitespace: true, syntax: true, identifiers: false },
     });
   // The components have hooks and handlers: in a React framework with server components, they are for
   // the browser. A plain function (`todayIn`) stays one that a server component can call.
@@ -164,19 +172,27 @@ export async function buildUi(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
+    outputs({ entrypoints: [join(JSX, FRAME_ENTRY)] }).then((files) =>
+      write('frame.js', files.get('frameChannel.js') ?? ''),
+    ),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, framework === 'hono' ? 'provider' : 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
-      compile(framework, 'import', ...sources).then((files) =>
-        Promise.all(
+      compile(framework, 'import', ...sources).then((files) => {
+        const index = indexOf(files);
+        // Each source file is an entry of the build, so that its code lands in a chunk of its own. The
+        // entry itself is only read through index.js: one that index.js does not name is never loaded.
+        const reached = (name: string): boolean =>
+          name.startsWith('chunk-') || index.includes(`'./${name}'`);
+        return Promise.all(
           // One text for each name: the build's own index.js must not be written too
-          Array.from(new Map([...files, ['index.js', indexOf(files)]]), ([name, js]) =>
-            write(`${framework}/${name}`, marked(framework, name, js)),
-          ),
-        ),
-      ),
+          [...new Map([...files, ['index.js', index]])]
+            .filter(([name]) => name === 'index.js' || reached(name))
+            .map(([name, js]) => write(`${framework}/${name}`, marked(framework, name, js))),
+        );
+      }),
     ]),
   ]);
 }

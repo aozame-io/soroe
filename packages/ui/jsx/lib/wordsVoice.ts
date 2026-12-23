@@ -8,8 +8,6 @@ export type VoiceWords = {
   recorded: (time: string) => string;
   recordAgain: string;
   deleteRecording: string;
-  play: string;
-  pause: string;
   /** Why the microphone gave nothing, and what to do next. */
   micDenied: string;
   micMissing: string;
@@ -24,8 +22,6 @@ export const enVoice: VoiceWords = {
   recorded: (time) => `Recorded, ${time}`,
   recordAgain: 'Record again',
   deleteRecording: 'Delete the recording',
-  play: 'Play',
-  pause: 'Pause',
   micDenied:
     'The microphone is not allowed. Allow it for this site in the settings of the browser, then try again.',
   micMissing: 'No microphone was found. Connect one, then try again.',
@@ -40,8 +36,6 @@ export const jaVoice: VoiceWords = {
   recorded: (time) => `録音しました。${time}`,
   recordAgain: '録音し直す',
   deleteRecording: '録音を消す',
-  play: '再生',
-  pause: '一時停止',
   micDenied:
     'マイクが許可されていません。ブラウザーの設定でこのサイトのマイクを許可してから、もう一度試してください。',
   micMissing: 'マイクが見つかりません。マイクをつないでから、もう一度試してください。',
@@ -58,8 +52,6 @@ export const zhHansVoice: VoiceWords = {
   recorded: (time) => `已录音，${time}`,
   recordAgain: '重新录音',
   deleteRecording: '删除录音',
-  play: '播放',
-  pause: '暂停',
   micDenied: '麦克风未获允许。请在浏览器设置中允许此网站使用麦克风，然后重试。',
   micMissing: '未找到麦克风。请连接麦克风后重试。',
   micBusy: '无法使用麦克风。请关闭正在使用麦克风的其他应用，然后重试。',

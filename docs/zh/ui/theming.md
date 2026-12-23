@@ -107,7 +107,7 @@ export default function OwnLook() {
 ```
 
 - 与颜色配套的颜色会自动得出：它上面的文字（黑或白，取对比度更高的一个）、文字背后的浅色，以及 `accentText`，即调整到可以作为文字阅读的主色。如果你自己传入，则使用你的值。
-- `radius`、`controlHeight` 和 `fontSize` 的单位是 px，更小和更大的一级会随之改变。`iconStroke` 是[图标](./icons.md)的线条粗细。
+- `radius`、`controlHeight` 和 `fontSize` 的单位是 px，更小和更大的一级会随之改变。`iconStyle` 是[图标的样式](./icons.md#styles)：`'line'`、`'solid'` 或 `'duotone'`。`iconCorners: 'sharp'` 让图标变成锐角，`iconStroke` 是线条粗细，`iconTone` 是双色调的填充浓度，在 0.2 不合适时才写。
 - 内部的 `UiProvider` 会继承它们，只改变你传给它的令牌。
 - 更改令牌不会重新绘制内部的组件。请把对象放在组件之外或 state 中。
 
@@ -232,4 +232,4 @@ export default function OwnButtons() {
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: 24f92391fc46 -->
+<!-- translated from: 089aad55817f -->

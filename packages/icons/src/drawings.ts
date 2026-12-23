@@ -40,11 +40,11 @@ export const minus = 'M3 8h10';
 export const close = 'M4 4l8 8M12 4l-8 8';
 export const check = 'M3 8.5l3 3 7-7';
 export const checkCheck = 'M1.5 8.5l3 3 7-7M8.2 11.5l6.3-7';
-export const pencil = 'M10.5 2.5l3 3-8 8h-3v-3zM9 4l3 3';
+export const pencil = 'M10.5 2.5l3 3-8 8h-3v-3ZM9 4l3 3';
 export const eraser = 'M8.5 3 13 7.5 7.5 13h-3l-2-2a1.4 1.4 0 0 1 0-2ZM5.5 6l4.5 4.5M7.5 13h6';
 export const line = 'M3 13 13 3';
 export const laserPointer =
-  'M2.5 13.5 8 8M10.5 2v2M14 5.5h-2M13.2 2.8 11.8 4.2M10.5 5.3h.4v.4h-.4Z';
+  'M10.5 5.3h.4v.4h-.4ZM2.5 13.5 8 8M10.5 2v2M14 5.5h-2M13.2 2.8 11.8 4.2';
 export const trash = 'M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5';
 export const copy =
   'M6 5h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1ZM3 10.5V2.5h8';
@@ -62,9 +62,9 @@ export const link =
   'M6.5 9.5 9.5 6.5M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1';
 export const unlink =
   'M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1M2.5 2.5l11 11';
-export const filter = 'M2 3.5h12l-4.5 5.5v4.5l-3-1.5v-3z';
+export const filter = 'M2 3.5h12l-4.5 5.5v4.5l-3-1.5v-3Z';
 export const sliders =
-  'M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6M12 4.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM8 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z';
+  'M12 4.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM8 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6';
 export const settings =
   'M6.7 3.3 6.9 1.3H9.1L9.3 3.3 11.5 4.5 13.2 3.8 14.3 5.6 12.7 6.7V9.3L14.3 10.4 13.2 12.2 11.5 11.5 9.3 12.7 9.1 14.7H6.9L6.7 12.7 4.5 11.5 2.8 12.2 1.7 10.4 3.3 9.3V6.7L1.7 5.6 2.8 3.8 4.5 4.5ZM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z';
 export const menu = 'M2.5 4h11M2.5 8h11M2.5 12h11';
@@ -83,7 +83,7 @@ export const unlock =
 export const logIn = 'M9.5 2.5h4v11h-4M2.5 8h7M6.5 5l3 3-3 3';
 export const logOut = 'M6.5 2.5h-4v11h4M6.5 8h7M10.5 5l3 3-3 3';
 export const power = 'M8 1.5v6M4.8 3.7a5.5 5.5 0 1 0 6.4 0';
-export const printer = 'M4.5 6V2h7v4M4.5 11.5h-2.5V6h12v5.5h-2.5M4.5 9.5h7V14h-7Z';
+export const printer = 'M4.5 9.5h7V14h-7ZM4.5 6V2h7v4M4.5 11.5h-2.5V6h12v5.5h-2.5';
 export const pin = 'M5.5 1.5h5M6.5 1.5v5L4 9.5h8L9.5 6.5v-5M8 9.5v5';
 
 // Status
@@ -105,7 +105,7 @@ export const ring = 'M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z';
 export const square =
   'M4 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5Z';
 export const squareDashed =
-  'M2 4.5V3a1 1 0 0 1 1-1h1.5M7 2h2M11.5 2H13a1 1 0 0 1 1 1v1.5M14 7v2M14 11.5V13a1 1 0 0 1-1 1h-1.5M9 14H7M4.5 14H3a1 1 0 0 1-1-1v-1.5M2 9V7M5.5 5.5h5v5h-5Z';
+  'M5.5 5.5h5v5h-5ZM2 4.5V3a1 1 0 0 1 1-1h1.5M7 2h2M11.5 2H13a1 1 0 0 1 1 1v1.5M14 7v2M14 11.5V13a1 1 0 0 1-1 1h-1.5M9 14H7M4.5 14H3a1 1 0 0 1-1-1v-1.5M2 9V7';
 export const squareCheck =
   'M4 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5ZM5.3 8.2l2 2 3.5-4';
 export const loader =
@@ -147,7 +147,7 @@ export const file = 'M3.5 2h6l3 3v9h-9ZM9.5 2v3h3';
 export const fileText = 'M3.5 2h6l3 3v9h-9ZM9.5 2v3h3M5.8 7.5h4.4M5.8 9.5h4.4M5.8 11.5h2.4';
 export const filePlus = 'M3.5 2h6l3 3v9h-9ZM9.5 2v3h3M8 7.5v4M6 9.5h4';
 export const folder = 'M2 4.5V12.5h12V5.5H8L6.5 4H2Z';
-export const folderOpen = 'M2 12.5V3.5h4.5L8 5h4.5v2M2 12.5 4 7h11l-2.2 5.5Z';
+export const folderOpen = 'M2 12.5 4 7h11l-2.2 5.5ZM2 12.5V3.5h4.5L8 5h4.5v2';
 export const folderPlus = 'M2 4.5V12.5h12V5.5H8L6.5 4H2ZM8 7.2v3.6M6.2 9h3.6';
 export const archive = 'M1.5 2.5h13v3.5h-13ZM2.5 6v7.5h11V6M6.5 8.5h3';
 export const paperclip =
@@ -165,7 +165,7 @@ export const bookOpen =
 export const tag = 'M2 2h5.5l6.5 6.5L8.5 14 2 7.5ZM5.7 5a.7 .7 0 1 1-1.4 0 .7 .7 0 0 1 1.4 0Z';
 export const hash = 'M6.5 2 5 14M11 2 9.5 14M2.5 5.5h11M2.5 10.5h11';
 export const list =
-  'M6 4h7.5M6 8h7.5M6 12h7.5M2.8 3.8h.4v.4h-.4ZM2.8 7.8h.4v.4h-.4ZM2.8 11.8h.4v.4h-.4Z';
+  'M2.8 3.8h.4v.4h-.4ZM2.8 7.8h.4v.4h-.4ZM2.8 11.8h.4v.4h-.4ZM6 4h7.5M6 8h7.5M6 12h7.5';
 export const listChecks = 'M8 4.5h5.5M8 11.5h5.5M2 4.5 3.5 6 6 3M2 11.5 3.5 13 6 10';
 export const alignLeft = 'M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7';
 export const alignCenter = 'M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7';
@@ -180,15 +180,15 @@ export const quote = 'M6.5 7.5h-4V4h4v4.5A3 3 0 0 1 4 11.5M13.5 7.5h-4V4h4v4.5a3
 export const palette =
   'M8 2a6 6 0 1 0 0 12c1 0 1.4-.7 1-1.5-.5-1 .1-2 1.2-2H12a2 2 0 0 0 2-2A6 6 0 0 0 8 2ZM5.8 7a.8 .8 0 1 1-1.6 0 .8 .8 0 0 1 1.6 0ZM8.3 4.8a.8 .8 0 1 1-1.6 0 .8 .8 0 0 1 1.6 0ZM11.3 5.5a.8 .8 0 1 1-1.6 0 .8 .8 0 0 1 1.6 0Z';
 export const eyedropper =
-  'M9 4.5l2.5 2.5L6 12.5l-3 1 1-3zM8 3.5l4.5 4.5M10.2 5.8l2-2a1.2 1.2 0 0 0-1.7-1.7L8.5 4';
-export const ruler = 'M2 11l9-9 3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5M4 10l.8.8';
+  'M9 4.5l2.5 2.5L6 12.5l-3 1 1-3ZM8 3.5l4.5 4.5M10.2 5.8l2-2a1.2 1.2 0 0 0-1.7-1.7L8.5 4';
+export const ruler = 'M2 11l9-9 3 3-9 9ZM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5M4 10l.8.8';
 export const angle = 'M3 2.5v11h11M3 8a5.5 5.5 0 0 1 5.5 5.5M3 13.5l8-8';
 export const rotate3d =
   'M14.5 8c0 1.5-2.9 2.8-6.5 2.8S1.5 9.5 1.5 8 4.4 5.2 8 5.2 14.5 6.5 14.5 8ZM8 1.5c1.6 0 2.8 2.9 2.8 6.5S9.6 14.5 8 14.5 5.2 11.6 5.2 8 6.4 1.5 8 1.5Z';
 
 // Layout
 export const home = 'M2 7.5 8 2l6 5.5M3.5 6.2V13.5h9V6.2M6.5 13.5V9.5h3v4';
-export const grid = 'M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12';
+export const grid = 'M2 2h12v12H2ZM6 2v12M10 2v12M2 6h12M2 10h12';
 export const apps =
   'M3 2.5h3.5a.5 .5 0 0 1 .5 .5v3.5a.5 .5 0 0 1-.5 .5h-3.5a.5 .5 0 0 1-.5-.5v-3.5a.5 .5 0 0 1 .5-.5ZM9.5 2.5h3.5a.5 .5 0 0 1 .5 .5v3.5a.5 .5 0 0 1-.5 .5h-3.5a.5 .5 0 0 1-.5-.5v-3.5a.5 .5 0 0 1 .5-.5ZM3 9h3.5a.5 .5 0 0 1 .5 .5v3.5a.5 .5 0 0 1-.5 .5h-3.5a.5 .5 0 0 1-.5-.5v-3.5a.5 .5 0 0 1 .5-.5ZM9.5 9h3.5a.5 .5 0 0 1 .5 .5v3.5a.5 .5 0 0 1-.5 .5h-3.5a.5 .5 0 0 1-.5-.5v-3.5a.5 .5 0 0 1 .5-.5Z';
 export const table =
@@ -217,14 +217,14 @@ export const laptop =
 export const smartphone =
   'M5.5 1.5h5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-10a1.5 1.5 0 0 1 1.5-1.5ZM7 12.5h2';
 export const devices =
-  'M3 10.5v-7h10V6M1.5 10.5h7v2h-6zM11.5 7.5h2a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4.5a1 1 0 0 1 1-1Z';
+  'M1.5 10.5h7v2h-6ZM11.5 7.5h2a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4.5a1 1 0 0 1 1-1ZM3 10.5v-7h10V6';
 export const rotateDevice =
   'M5 2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM1.5 8a6.5 6.5 0 0 0 1 3.5M14.5 8a6.5 6.5 0 0 0-1-3.5';
-export const pointer = 'M4 2.5v10l2.6-2.4 1.9 4 1.7-.8-1.9-3.9h3.5z';
+export const pointer = 'M4 2.5v10l2.6-2.4 1.9 4 1.7-.8-1.9-3.9h3.5Z';
 export const inspect =
-  'M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V6M7.5 7.5 9.8 14 11.2 11.2 14 9.8Z';
+  'M7.5 7.5 9.8 14 11.2 11.2 14 9.8ZM6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V6';
 export const keyboard =
-  'M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM4.5 10h7M4.1 6.3h.4v.4h-.4ZM6.6 6.3h.4v.4h-.4ZM9.1 6.3h.4v.4h-.4ZM11.6 6.3h.4v.4h-.4Z';
+  'M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM4.1 6.3h.4v.4h-.4ZM6.6 6.3h.4v.4h-.4ZM9.1 6.3h.4v.4h-.4ZM11.6 6.3h.4v.4h-.4ZM4.5 10h7';
 export const terminal =
   'M2.5 2.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM4.5 6l2 2-2 2M8.5 10.2h3';
 export const code = 'M5 4 1.5 8 5 12M11 4l3.5 4L11 12M9.2 2.8 6.8 13.2';
@@ -239,7 +239,7 @@ export const server =
 export const cloud = 'M4.5 12.5a3 3 0 0 1-.4-6A4.2 4.2 0 0 1 12.2 7a2.8 2.8 0 0 1-.7 5.5Z';
 export const wifi =
   'M1.5 6.3a9.5 9.5 0 0 1 13 0M4 9a6 6 0 0 1 8 0M6.2 11.4a2.7 2.7 0 0 1 3.6 0M8 13.4v.1';
-export const plug = 'M5.5 1.5V5M10.5 1.5V5M3.5 5h9v2.5a4.5 4.5 0 0 1-9 0ZM8 12v2.5';
+export const plug = 'M3.5 5h9v2.5a4.5 4.5 0 0 1-9 0ZM5.5 1.5V5M10.5 1.5V5M8 12v2.5';
 export const key =
   'M8 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM7.1 8.9 13.5 2.5M10.5 5.5l2 2M12.3 3.7l1.5 1.5';
 export const flask =
@@ -281,15 +281,15 @@ export const moon = 'M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z';
 
 // Business
 export const cart =
-  'M1.5 2h2l1.7 8.5h7.3L14 4.5H4M7 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM12.5 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z';
+  'M7 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM12.5 13a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM1.5 2h2l1.7 8.5h7.3L14 4.5H4';
 export const bag = 'M3 5h10l.7 9H2.3ZM5.5 7V4a2.5 2.5 0 0 1 5 0v3';
 export const creditCard =
   'M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1ZM1.5 6.3h13M4 10.2h3';
 export const receipt = 'M3.5 1.5h9v13l-2.2-1.5-2.3 1.5-2.3-1.5-2.2 1.5ZM6 5h4M6 8h4';
 export const truck =
-  'M1.5 3.5h8v8h-8ZM9.5 6.5h2.8l2.2 2.5v2.5h-5M6 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM13 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z';
+  'M1.5 3.5h8v8h-8ZM6 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM13 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM9.5 6.5h2.8l2.2 2.5v2.5h-5';
 export const gift =
-  'M2.5 7.5h11v6.5h-11ZM1.5 4.5h13v3h-13ZM8 4.5V14M8 4.5C5 4.5 4 3.5 4.3 2.4 4.8 1 7.5 1.2 8 4.5ZM8 4.5c3 0 4-1 3.7-2.1C11.2 1 8.5 1.2 8 4.5Z';
+  'M2.5 7.5h11v6.5h-11ZM1.5 4.5h13v3h-13ZM8 4.5C5 4.5 4 3.5 4.3 2.4 4.8 1 7.5 1.2 8 4.5ZM8 4.5c3 0 4-1 3.7-2.1C11.2 1 8.5 1.2 8 4.5ZM8 4.5V14';
 export const briefcase =
   'M2.5 4.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM5.5 4.5v-2h5v2M1.5 8.5h13';
 export const building = 'M3.5 14.5v-13h9v13ZM6.5 14.5v-3h3v3M6 4.5h1M9 4.5h1M6 8h1M9 8h1';
