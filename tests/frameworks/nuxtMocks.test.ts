@@ -74,8 +74,8 @@ describe('nuxt renderer', () => {
     const text = await show(() => '<i>html</i>');
     expect(text.innerHTML).toContain('<i>html</i>');
     nuxt.unmount(el);
-    expect(nuxt.defaultRender?.('div', {})).toMatchObject({ type: 'div' });
-    expect(nuxt.sourceSnippet?.('div', {}, '')).toBe('<div />');
+    expect(nuxt.defaultRender('div', {})).toMatchObject({ type: 'div' });
+    expect(nuxt.sourceSnippet('div', {})).toBe('<div />');
   });
 });
 

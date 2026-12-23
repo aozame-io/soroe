@@ -2,6 +2,7 @@ import { goto } from '$app/navigation';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, userEvent, within } from '@soroe/soroe/test';
 
+import Frame from './Frame.svelte';
 import PostCard from './PostCard.svelte';
 
 /** `goto` は記録だけしてページを移らない（Actions に出る）。`$env/static/public` は .env の PUBLIC_* から。 */
@@ -25,5 +26,15 @@ export const Default: Story = {
     await expect(canvas.getByText(/support@example\.com/u)).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: '続きを読む' }));
     await expect(goto).toHaveBeenCalledWith('/blog/hello-bun');
+  },
+};
+
+/** デコレーターが返す枠（`{ Component }`）の中に、ストーリーが children として描かれる。 */
+export const Framed: Story = {
+  decorators: [() => ({ Component: Frame })],
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector('[data-frame]');
+    await expect(frame).not.toBeNull();
+    await expect(frame?.querySelector('button')).not.toBeNull();
   },
 };

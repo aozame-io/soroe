@@ -34,3 +34,11 @@ export const WithBackLink: Story = {
   render: (args) =>
     h('div', [h(ProductCard, args), h(NuxtLink, { to: '/products' }, () => '一覧へ戻る')]),
 };
+
+/** デコレーターのテンプレートに書いた `<story />` の所に、ストーリーが描かれる。 */
+export const Framed: Story = {
+  decorators: [() => ({ template: '<div data-frame style="padding: 12px"><story /></div>' })],
+  play: ({ canvasElement }) => {
+    assert(canvasElement.querySelector('[data-frame] a') !== null, '枠の中にカードが無い');
+  },
+};

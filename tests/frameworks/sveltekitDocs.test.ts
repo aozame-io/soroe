@@ -44,7 +44,7 @@ describe('stories that share a docs page', () => {
   const render = async ({ canvas }: Docs, id: string): Promise<void> => {
     const ctx = { canvasElement: canvas, id, parameters: {}, viewMode: 'docs' };
     await kit.render(
-      () => kit.defaultRender?.(component, {}),
+      () => kit.defaultRender(component, {}),
       canvas,
       ctx as unknown as StoryContext,
     );
