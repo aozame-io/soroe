@@ -54,3 +54,10 @@
 .settings input[type="number"] {
   width: 5em;
 }
+
+.pulled {
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
