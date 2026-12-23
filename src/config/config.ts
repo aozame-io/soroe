@@ -24,7 +24,7 @@ import {
   namedFramework,
   strictMode,
 } from '../options/frameworkOptions';
-import { toCompareRefs, toRefConfigs, toRefs, type Ref } from '../options/refs';
+import { toCompareRefs, toRefConfigs, toRefs, type CompareRef, type Ref } from '../options/refs';
 import { mcpEndpoint } from '../request/mcpHttp';
 import { toVisualSettings, type VisualSettings } from '../visual/visualSettings';
 import { findViteConfig, type ViteProject } from '../vite';
@@ -112,7 +112,7 @@ export type ResolvedConfig = {
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
   /** The catalogs to compare with, the one shown first first. A title is empty when the config has none. */
-  compare: Ref[];
+  compare: CompareRef[];
   /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
   mcpEndpoint: string;
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
@@ -165,6 +165,8 @@ export type ConfigOverrides = Partial<UserConfig> & {
   configDir?: string | undefined;
 };
 
+let reads = 0;
+
 export async function loadConfig(
   rootArg = process.cwd(),
   { docsMode, test, previewOnly, configDir, ...overrides }: ConfigOverrides = {},
@@ -175,9 +177,11 @@ export async function loadConfig(
   const configFile = await firstExisting(dir, CONFIG_FILES);
   if (!inRoot && configFile === undefined)
     throw new Error(`No soroe.config.ts (or .tsx, .js, .mjs) in ${dir} (--config-dir)`);
-  // cache-bust so that `dev` can reload the config
+  // cache-bust so that `dev` can reload the config. Counted, not timed: two reads in one millisecond
+  // would get the same module, and the second would miss what was written in between
+  reads += 1;
   const mod: unknown =
-    configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
+    configFile === undefined ? {} : await import(`${configFile}?t=${String(reads)}`);
   const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
   const user = namedFramework({ ...fromFile, ...stripUndefined(overrides) });
   if (user.logLevel !== undefined) setLogLevel(user.logLevel, 'config');

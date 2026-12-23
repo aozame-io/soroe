@@ -37,6 +37,10 @@
   fill: var(--soroe-accent-mark);
 }
 
+.loaded {
+  fill: var(--soroe-text-muted);
+}
+
 .input {
   position: absolute;
   inset: 0;
@@ -117,6 +121,10 @@
 
   .fill {
     fill: Highlight;
+  }
+
+  .loaded {
+    fill: ButtonText;
   }
 
   .input::-webkit-slider-thumb {

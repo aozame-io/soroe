@@ -1,6 +1,7 @@
 // Opens every story of both static builds (soroe: catalog-static, Storybook: sb-static) at the
 // same viewport, records whether it rendered and whether its play function passed, screenshots the
-// canvas after play and pixel-diffs the two. Docs pages: rendered or not, plus visible text length.
+// canvas after play and pixel-diffs the two, and compares the story's DOM (differing pairs go to
+// <out-dir>/dom). Docs pages: rendered or not, plus visible text length.
 // usage: NODE_PATH=<playwright, pixelmatch, pngjs> node compare.cjs <wc-static> <sb-static> <out-dir>
 const { chromium } = require('playwright');
 const { PNG } = require('pngjs');
@@ -16,7 +17,60 @@ const TIMEOUT = 20_000;
 const VIEW = { width: 1000, height: 750 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(path.join(outDir, 'img'), { recursive: true });
+fs.mkdirSync(path.join(outDir, 'dom'), { recursive: true });
 
+// The story's DOM as text, without what differs from one load to the next: generated ids (React's
+// useId, counters of the libraries), hashes of scoped styles, and the names of classes.
+const DOM = () => {
+  const root = document.querySelector('#storybook-root');
+  if (root === null) return '';
+  const generated = (v) =>
+    v
+      .replace(/[:«_]r[0-9a-z]+[:»_]/g, '«id»')
+      .replace(/\b(radix|react-aria|headlessui|ark|sp|lit)[-:]?[-:«»\w]*\d[-:«»\w]*/g, '$1-«id»')
+      .replace(/\b(svelte|astro|s)-[0-9a-z]{6,}\b/g, '$1-«hash»')
+      .replace(/-[0-9a-f]{8}\b/g, '-«id»')
+      .replace(/\b\d{6,}\b/g, '«n»');
+  // Class names are numbered in the order they first appear: the two tools name the classes of CSS
+  // Modules and scoped styles in their own ways, and only the same structure is asked for.
+  const names = new Map();
+  const named = (name) => {
+    if (!names.has(name)) names.set(name, `c${names.size + 1}`);
+    return names.get(name);
+  };
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const out = [];
+  const walk = (node) => {
+    if (node.nodeType === 3) {
+      const text = node.data.replace(/\s+/g, ' ').trim();
+      if (text !== '') out.push(escape(generated(text)));
+      return;
+    }
+    if (node.nodeType !== 1 || /^(script|style|link)$/i.test(node.localName)) return;
+    // In the order of the names: which attribute was set first is a matter of timing
+    const attrs = [...node.attributes]
+      .filter((attr) => !/^data-v-[0-9a-f]+$/.test(attr.name))
+      .sort((x, y) => x.name.localeCompare(y.name))
+      .map((attr) => {
+        const value =
+          attr.name === 'class'
+            ? attr.value.split(/\s+/).filter(Boolean).map(named).join(' ')
+            : generated(attr.value);
+        return ` ${attr.name}="${value.replace(/"/g, '&quot;')}"`;
+      });
+    out.push(`<${node.localName}${attrs.join('')}>`);
+    // The shadow tree of a web component is part of what the story drew
+    if (node.shadowRoot !== null) {
+      out.push('<#shadow>');
+      for (const child of node.shadowRoot.childNodes) walk(child);
+      out.push('</#shadow>');
+    }
+    for (const child of node.childNodes) walk(child);
+    out.push(`</${node.localName}>`);
+  };
+  for (const child of root.childNodes) walk(child);
+  return out.join('\n');
+};
 const SB_HOOK = () => {
   window.__ev = [];
   let ch;
@@ -187,6 +241,12 @@ async function wcOpen(page, port, e) {
               D = new PNG({ width: A.width, height: A.height });
             const n = pixelmatch(A.data, B.data, D.data, A.width, A.height, { threshold: 0.1 });
             r.diffPct = Math.round((n / (A.width * A.height)) * 10_000) / 100;
+            const [domWc, domSb] = await Promise.all([pw.evaluate(DOM), ps.evaluate(DOM)]);
+            r.domSame = domWc === domSb;
+            if (!r.domSame) {
+              fs.writeFileSync(path.join(outDir, 'dom', `${id}.wc.html`), `${domWc}\n`);
+              fs.writeFileSync(path.join(outDir, 'dom', `${id}.sb.html`), `${domSb}\n`);
+            }
             if (r.diffPct > 0.5) {
               const f = path.join(outDir, 'img', id);
               fs.writeFileSync(`${f}.wc.png`, a);
@@ -224,6 +284,7 @@ async function wcOpen(page, port, e) {
     sbPassed: ok('sb'),
     bothPassed: st.filter((r) => r.wc.status === 'passed' && r.sb.status === 'passed').length,
     same: st.filter((r) => r.diffPct !== undefined && r.diffPct <= 0.5).length,
+    sameDom: st.filter((r) => r.domSame === true).length,
     docs: res.filter((r) => r.type === 'docs' && r.wc).length,
     docsWcOk: res.filter((r) => r.type === 'docs' && r.wc?.status === 'passed').length,
     docsSbOk: res.filter((r) => r.type === 'docs' && r.sb?.status === 'passed').length,

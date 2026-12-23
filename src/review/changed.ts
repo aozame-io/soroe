@@ -12,8 +12,6 @@ import { listChanged } from '../project/listChanged';
 import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';
 
-export const REVIEW_FILE = 'review.json';
-
 export type ChangedReview = {
   /** The ref the branch is compared with, as given. */
   since: string;
@@ -32,14 +30,8 @@ export type ChangedReview = {
 
 const STYLE_SHEET = /\.(?:css|scss|sass|less|styl|pcss)$/u;
 
-/** Throws when git cannot say what changed, or a review would look empty by mistake. */
-export async function changedReview(
-  config: ResolvedConfig,
-  index: StoryIndex,
-  since: string,
-): Promise<ChangedReview> {
-  const files = await changedFiles(config.root, since);
-  if (typeof files === 'string') throw new Error(`--review: ${files}`);
+/** What a build looks at for every list: the stories, and what they and the preview import. */
+async function reviewProject(config: ResolvedConfig, index: StoryIndex) {
   const entries = Object.values(index.entries).filter((e) => e.type === 'story');
   const globals = [config.configFile, config.preview].filter((f) => f !== undefined);
   // Style sheets count too: they are most of what a design review looks at
@@ -60,6 +52,16 @@ export async function changedReview(
     a11y: false,
     port: config.port,
   };
+  return { project, graph, common, globals };
+}
+
+async function changedSince(
+  config: ResolvedConfig,
+  { project, graph, common, globals }: Awaited<ReturnType<typeof reviewProject>>,
+  since: string,
+): Promise<ChangedReview> {
+  const files = await changedFiles(config.root, since);
+  if (typeof files === 'string') throw new Error(`--review: ${files}`);
   const [found, head] = await Promise.all([
     listChanged(project, since),
     git(config.root, ['rev-parse', 'HEAD']),
@@ -84,4 +86,51 @@ export async function changedReview(
       (f) => !isShared(f) && absolute(f).startsWith(config.root + sep),
     ),
   };
+}
+
+/**
+ * One list for each point, in their order. The imports are read once for all of them. Throws when
+ * git cannot say what changed, or a review would look empty by mistake.
+ */
+export async function changedReviews(
+  config: ResolvedConfig,
+  index: StoryIndex,
+  points: readonly { since: string }[],
+): Promise<ChangedReview[]> {
+  const project = await reviewProject(config, index);
+  return Promise.all(points.map(({ since }) => changedSince(config, project, since)));
+}
+
+/** The list of the first catalog of `compare`, and of a build that compares with none. */
+const REVIEW_FILE = 'review.json';
+
+export type ReviewPoint = {
+  /** The file the list is written to. */
+  file: string;
+  /** The catalog of `compare` it belongs to. Without one, it is the list every catalog shows. */
+  id?: string;
+  /** The git ref the stories are compared with. */
+  since: string;
+};
+
+/**
+ * `given` are the refs of `--review`, which go with the catalogs in their order. A catalog without
+ * one uses the `ref` of its config, and gets no list of its own when it has none either. Nothing is
+ * written unless `--review` was given: the lists need the git history, which not every build has.
+ */
+export function reviewPoints(
+  compare: readonly { id: string; ref?: string }[],
+  given: readonly string[],
+): ReviewPoint[] {
+  const [first, ...more] = given;
+  if (first === undefined) return [];
+  if (given.length > Math.max(compare.length, 1))
+    throw new Error(
+      `--review: ${String(given.length)} refs, but ${String(compare.length)} catalogs to compare with (\`compare\` or --compare). Each ref goes with one catalog, in their order.`,
+    );
+  const others = compare.slice(1).flatMap(({ id, ref }, i): ReviewPoint[] => {
+    const since = more[i] ?? ref;
+    return since === undefined ? [] : [{ file: `review-${id}.json`, id, since }];
+  });
+  return [{ file: REVIEW_FILE, since: first }, ...others];
 }

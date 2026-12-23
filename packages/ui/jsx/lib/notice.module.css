@@ -67,8 +67,8 @@
 /* Clicks go through where there is no notice */
 .notices {
   position: fixed;
-  inset-inline-end: var(--soroe-space-xl);
-  bottom: var(--soroe-space-xl);
+  inset-inline-end: calc(var(--soroe-space-xl) + var(--soroe-safe-end));
+  bottom: calc(var(--soroe-space-xl) + var(--soroe-safe-bottom));
   z-index: var(--soroe-layer-popup);
   display: grid;
   gap: var(--soroe-space-m);

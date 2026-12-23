@@ -5,14 +5,21 @@
 import { useData } from 'vitepress';
 import { computed, defineComponent, h, ref } from 'vue';
 
-import { findIcons, importLine } from '../../../packages/icons/search';
+import { parts } from '../../../packages/icons/parts';
+import { findIcons, importLine, STYLES, type Style } from '../../../packages/icons/search';
+import { styleWords } from '../../iconStyles';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { data as icons } from './icons.data';
 
 const FRAMEWORKS = { react: 'React', preact: 'Preact', hono: 'hono/jsx' };
 
-const drawing = (d: string) =>
-  h(
+/** As the components draw it (packages/icons/src/svg.ts), in the chosen style. */
+function drawing(icon: { d: string; solid: string }, style: Style) {
+  const isSolid = style === 'solid';
+  const isSharp = style === 'sharp';
+  const { shapes, lines } = parts(isSolid ? icon.solid : icon.d);
+  const tone = { solid: 1, duotone: 0.2, line: 0, sharp: 0 }[style];
+  return h(
     'svg',
     {
       viewBox: '0 0 16 16',
@@ -20,26 +27,39 @@ const drawing = (d: string) =>
       height: 24,
       fill: 'none',
       stroke: 'currentColor',
-      'stroke-width': 1.3,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
+      'stroke-width': isSolid ? 1.6 : 1.3,
+      'stroke-linecap': isSharp ? 'square' : 'round',
+      'stroke-linejoin': isSharp ? 'miter' : 'round',
       'aria-hidden': 'true',
     },
-    [h('path', { d })],
+    [
+      shapes === ''
+        ? null
+        : h('path', {
+            d: shapes,
+            fill: 'currentColor',
+            'fill-opacity': tone,
+            'fill-rule': 'evenodd',
+          }),
+      lines === '' ? null : h('path', { d: lines }),
+    ],
   );
+}
 
 export const IconList = defineComponent(() => {
   const { page } = useData();
   const search = ref('');
   const framework = ref('react');
+  const style = ref<Style>('line');
   const said = ref('');
   const text = computed(
     () => (LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH).icons,
   );
+  const styles = computed(() => styleWords(translationOf(page.value.relativePath)?.code));
   const found = computed(() => findIcons(icons, search.value));
 
   const copy = async (name: string): Promise<void> => {
-    const line = importLine(name, framework.value);
+    const line = importLine(name, framework.value, style.value);
     const { copied, refused } = text.value;
     said.value = await navigator.clipboard.writeText(line).then(
       () => copied.replace('{line}', line),
@@ -71,6 +91,19 @@ export const IconList = defineComponent(() => {
         },
         Object.entries(FRAMEWORKS).map(([value, name]) => h('option', { value }, name)),
       ),
+      h(
+        'select',
+        {
+          class: 'soroe-icons-framework',
+          'aria-label': styles.value.label,
+          value: style.value,
+          onChange: ({ target }: Event) => {
+            const chosen = target instanceof HTMLSelectElement ? target.value : '';
+            style.value = STYLES.find((one) => one === chosen) ?? 'line';
+          },
+        },
+        STYLES.map((value) => h('option', { value }, styles.value[value])),
+      ),
     ]);
 
   return () => {
@@ -88,10 +121,10 @@ export const IconList = defineComponent(() => {
         h(
           'ul',
           { key: `${group} icons` },
-          all.map(({ name, words, d }) =>
+          all.map(({ name, words, ...icon }) =>
             h('li', { key: name }, [
               h('button', { type: 'button', title: words, onClick: () => void copy(name) }, [
-                drawing(d),
+                drawing(icon, style.value),
                 name,
               ]),
             ]),

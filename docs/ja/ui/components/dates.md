@@ -218,6 +218,8 @@ export default function MovableSchedule() {
     { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
     { id: 'c', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
   ]);
+  const take = (changed: ScheduleEvent, times: { start: string; end: string }) =>
+    setEvents(events.map((event) => (event.id === changed.id ? { ...event, ...times } : event)));
   return (
     <Schedule
       label="Team"
@@ -226,16 +228,21 @@ export default function MovableSchedule() {
       onDayChange={setDay}
       view="week"
       today="2026-12-22"
-      onMove={(moved, times) =>
-        setEvents(events.map((event) => (event.id === moved.id ? { ...event, ...times } : event)))
-      }
+      onMove={take}
+      onResize={take}
     />
   );
 }
 ```
 
-`onMove` には予定とその新しい時刻が渡されます。アプリのコードで予定に入れます。予定をそのままにすれば、動かすのを断れます。つかんでいる間に Escape を押すと、動かさずに終わります。指では予定を動かせません。指は日をスクロールするからです。タッチの画面を使う人と、つかんで動かせない人のために、`onOpen` で開くフォームでも時刻を変えられるようにしてください。予定の長さもそのフォームで変えます。
+`onMove` には予定とその新しい時刻が渡されます。アプリのコードで予定に入れます。予定をそのままにすれば、動かすのを断れます。つかんでいる間に Escape を押すと、動かさずに終わります。予定の上に少しのあいだ指を置くと、予定が持ち上がり、そのまま動かせます。すぐに指を動かすと、日がスクロールします。つかんで動かせない人のために、`onOpen` で開くフォームでも時刻を変えられるようにしてください。
+
+### 予定の長さを変える {#changing-how-long-an-event-is}
+
+`onResize` を渡すと、時間の中の予定の下の端をマウスか指でつかめます。終わりの時刻が 15 分きざみで前後に動き、始まりの時刻は変わりません。キーボードではフォーカスのある予定の終わりを Alt と Shift と上下の矢印キーで動かします。終日の予定は Alt と Shift と左右の矢印キーで 1 日ずつ短く、または長くなります。予定は 15 分より短くならず、終日の予定は 1 日より短くなりません。
+
+`onResize` には、`onMove` と同じく予定とその新しい時刻が渡されます。アプリのコードで予定に入れます。上のサンプルは、どちらも同じ関数で受けています。下の端は細いので、`onOpen` で開くフォームでも終わりの時刻を変えられるようにしてください。
 
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: 8c67c9707046 -->
+<!-- translated from: 4422f2c54641 -->

@@ -1,0 +1,63 @@
+/** What the viewer is given, what it reports and what it can be asked to do. */
+import type { PdfEngine, PdfError, PdfErrorKind, PdfSource } from './engine';
+import type { PdfZoom } from './layout';
+
+export type ViewerState = {
+  status: 'loading' | 'ready' | 'error';
+  /** How much of the file has arrived, from 0 to 1, where that is known. */
+  progress: number | undefined;
+  error: PdfErrorKind | undefined;
+  pages: number;
+  /** The page that fills most of the window, from 1. */
+  page: number;
+  zoom: PdfZoom;
+  /** The scale the zoom comes to: 1 is 100%. */
+  scale: number;
+};
+
+/** The class names of what the viewer adds to the page. */
+export type ViewerClasses = {
+  list: string;
+  page: string;
+  canvas: string;
+  text: string;
+  /** After the text of a page: what the pointer is over where a page has no text. */
+  end: string;
+  /** On the list, while text is being selected with the pointer. */
+  selecting: string;
+  failed: string;
+};
+
+/** The words of what the viewer adds to the page. */
+export type ViewerLabels = {
+  /** The name of a page for screen readers: `Page 3`. */
+  page: (number: number) => string;
+  /** In place of a page that could not be painted. */
+  failed: string;
+};
+
+export type ViewerOptions = {
+  engine: PdfEngine;
+  source: PdfSource;
+  password?: string | undefined;
+  withCredentials?: boolean | undefined;
+  page: number;
+  zoom: PdfZoom;
+  classes: ViewerClasses;
+  labels: ViewerLabels;
+  onState: (state: ViewerState) => void;
+  onError?: (error: PdfError) => void;
+};
+
+export type Viewer = {
+  goTo: (page: number) => void;
+  setZoom: (zoom: PdfZoom) => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  setLabels: (labels: ViewerLabels) => void;
+  /** Opens the file again, after a failure. */
+  retry: () => void;
+  /** The bytes of the file, to save it. */
+  data: () => Promise<Uint8Array>;
+  destroy: () => void;
+};

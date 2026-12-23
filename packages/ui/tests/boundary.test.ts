@@ -26,7 +26,7 @@ test('imports only its own files and the drawings of the icons, and keeps nothin
     [
       ...[...text.matchAll(/from '(?<spec>[^']+)'/gu)]
         .map((m) => m.groups?.['spec'] ?? '')
-        .filter((spec) => !/^(?:\.\/[\w.]+|#icons\/drawings)$/u.test(spec)),
+        .filter((spec) => !/^(?:\.\/[\w.]+|#icons\/drawings(?:\/solid)?)$/u.test(spec)),
       ...(bare(text).match(/\b(?:localStorage|sessionStorage|fetch)\b/gu) ?? []),
     ].map((found) => `${file}: ${found}`),
   );
@@ -44,7 +44,7 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
       .map((m) => m.groups?.['spec'] ?? '')
       .filter(
         (spec) =>
-          !/^(?:#jsx|#icons|#icon-names|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|(?:\.\.\/)+src\/(?:badge|dom|icons|keys|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+          !/^(?:#jsx|#icons|#icon-names|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|(?:\.\.\/)+src\/(?:badge|dom|errorArt|icons|keys|toolbar|toolSelect|\w+\.module\.css))$/u.test(
             spec,
           ),
       )

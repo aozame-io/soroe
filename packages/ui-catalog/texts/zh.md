@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
+
+## components-list
+
+把同一类项目从上到下排列。有 `onLoadMore` 时，项目分批到达。
+
+- 在末尾自动加载，或用按钮加载（`more="button"`）：后面有页脚时请用按钮
+- `loading` 和 `error` 时，已有的项目会保留，提示显示在末尾
+- 没有更多时请省略 `onLoadMore`。用 `noMore` 说明
+- 屏幕阅读器会读出正在加载，以及到达了多少个
+
+## components-list--infinite-scroll
+
+末尾进入视野时，下一批就会到达。
+
+## components-list--load-more-button
+
+按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-virtuallist--infinite-scroll
+
+列表末尾进入视野时，更多的行就会到达。
+
 ## icons
 
 `@soroe/icons` 的全部图标。用英文单词搜索，点击即可复制它的 import 语句。
@@ -12,7 +37,11 @@
 
 ## icons--props
 
-大小、颜色、线条粗细和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+大小、颜色、线条粗细、填充浓度（`tone`）和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+
+## icons--styles
+
+同一组图标的四种样式。每一种都是外层元素上的 CSS：实心是 `--soroe-icon-solid: 1`，双色调是 `--soroe-icon-tone: 0.2`，锐角是 `--soroe-icon-cap: square` 加 `--soroe-icon-join: miter`。在主题里用 `iconStyle` 和 `iconCorners` 选择。只让一个图标变成实心，写 `<HeartIcon solid />`。
 
 ## icons--in-a-theme
 
@@ -63,6 +92,11 @@
 
 加上 `asideResizable` 后，可以拖动边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End。
 `onAsideWidthChange` 会告知宽度，可以保存下来供下次访问使用。
+
+## components-applayout--folded
+
+用 `navCollapsible="rail"` 时，菜单按钮不会隐藏页面列表，而是把它收成一列只有图标的窄栏。标题仍是图标的名称和提示，所以请给每一项加上 `icon`。
+加上 `navResizable` 后，可以像 `aside` 一样拖动页面列表的边缘，在 180px 到 480px 之间改变宽度。
 
 ## components-applayout--narrow
 
@@ -148,6 +182,31 @@
 ## components-calendar--some-days-off
 
 到年底为止，周末除外。
+
+## components-chat
+
+与助手或其他人的对话：消息列表，以及下方的输入框。
+
+- `Chat` 是外框，需要一个高度。`ChatMessages` 可以滚动，回复到达期间会停在末尾。读的人向上滚动后就不再移动，可用按钮回到末尾
+- 带 `streaming` 的 `ChatMessage` 还在陆续到达。屏幕阅读器会在整条消息到齐时读一次
+- 在 `ChatInput` 中，按 Enter 发送，Shift+Enter 换行。确认中文或日文输入的 Enter 不会发送。在手机上 Enter 是换行，用按钮发送
+- 组件不会向任何地方发送内容：`onSend` 把文字交给应用。Markdown 也由应用来绘制
+
+## components-chat--suggestions
+
+开始时还没有消息：用按钮告诉用户可以问什么。
+
+## components-chat--files
+
+传入 `onFiles` 后会显示文件按钮，也可以粘贴和拖放文件。文件由应用保存，并通过 `attachments` 显示。
+
+## components-chat--people
+
+多人对话时，用 `named` 显示是谁写的，还可以加上 `Avatar` 和时间。
+
+## components-chat--states
+
+不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
 
 ## components-choice
 
@@ -264,11 +323,20 @@
 
 ## components-datatable
 
-可以排序、可以选择行的表格。只是查看的话用 `Table`。
+可以排序、筛选和选择行的表格。只是查看的话用 `Table`。
 
-- 排序由你的应用或服务器完成。请传入已经排好顺序的 `rows`
+- 给列加上 `value`，表格就会按它排序和筛选。`filter` 会在列头放上筛选
+- 没有 `value` 时，由你的应用或服务器完成：监听 `onSort` 和 `onFilter`，并按要显示的样子传入 `rows`
 - 第一列是行的名称。数字列用 `end` 对齐到末尾
 - 分页时，在其他页面选中的内容会保持选中
+
+## components-datatable--filtered
+
+列的筛选从列头的按钮打开。表格下方显示剩下的行数。
+
+## components-datatable--sorted-by-you
+
+像服务器那样，由应用来排序：列没有 `value`。
 
 ## components-datepicker
 
@@ -326,6 +394,39 @@
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
 - 没有空间时用 `FileField`，它也可以接收拖放
 
+## components-errorpage
+
+整个页面或页面的一部分无法显示时的画面。
+
+- `kind` 决定插图和文字。文字按 `UiProvider` 的语言显示，写了 `title` 和里面的文字就会替换它们
+- 写清楚接下来该做什么，并在 `actions` 中放一个出口：重试、返回、登录等
+- 不要责怪读者。代码和堆栈信息不要写进正文：`code` 和 `details` 是给报告和排查的人看的
+- 不需要客户端 JavaScript。出现 500 时服务器可以直接发送，离线时 Service Worker 也可以显示
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` 只有插图，用于您自己的布局。它不会向屏幕阅读器传达任何内容，所以要把文字放在旁边。
+
+## components-errorpage--kinds
+
+每种 `kind` 的插图和文字。在工具栏切换语言，可以阅读其他语言的文字。
+
+## components-errorpage--own-content
+
+什么时候恢复、该问谁，这些只有您的应用知道的事，用自己的文字来写。文字里可以放链接。
+
+## components-errorpage--part-of-a-page
+
+`compact` 用于页面的一部分。页面的其他地方还能用，所以标题的 `level` 要比页面的标题低一级。如果它出现在用户的操作之后，加上 `alert`，出现时就会被读出来。
+
+## components-errorpage--whole-window
+
+加上 `fill` 后，它和窗口一样高，文字位于正中。
+
+## components-errorpage--details
+
+`details` 用来放技术信息。它默认折叠，所以页面对每个人读起来都一样；报告错误的人可以展开并复制。
+
 ## components-feedback
 
 说明当前状况的组件。
@@ -356,6 +457,39 @@
 - 必填项要把对应的文字（例如"必填"）传给 `required`，不要只用 `*`
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
+
+## components-image
+
+图片。
+
+- `alt` 必须写：用简短的文字说明图片里有什么。只有当图片对旁边的文字没有任何补充时才写 `''`
+- 传入 `ratio`，或文件的 `width` 和 `height`，这样图片到达时页面不会跳动
+- 加载时方框是灰色的，无法加载时那里显示 `alt`
+- 加上 `zoom` 后，点击会放大显示。按 Escape、点击关闭按钮或图片旁边即可关闭
+
+## components-image--own-shape
+
+传入文件的 `width` 和 `height` 后，图片保持自己的形状，不会被裁剪。
+
+## components-image--fit
+
+`cover` 填满方框并裁掉边缘；`contain` 显示整张图片。
+
+## components-image--caption
+
+`caption` 是图片下方的一行文字。它不能代替 `alt`。
+
+## components-image--zoom
+
+点击后，图片会放大到窗口允许的大小。
+
+## components-image--failed
+
+图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
+
+## components-image--own-fallback
+
+`fallback` 可以在那里放别的内容，例如重试按钮。
 
 ## components-inlineedit
 
@@ -397,6 +531,32 @@
 ## components-listbox--open
 
 展开状态的示例。
+
+## components-mediaseek
+
+播放器的滑轨：显示声音或视频播放到哪里，并可以移动。`MediaVolume` 是音量。两者都接收 `useMedia` 的值，`useMedia` 监听应用放置的 `<audio>` 或 `<video>`。
+
+- 拖动时只有滑轨和旁边的时间在动。`onTimeChange` 只在松开时调用一次，所以途中声音不会卡顿
+- 方向键每次移动 `step` 秒（5 秒）。Home 和 End 跳到两端
+- 屏幕阅读器听到的是用文字表示的时间：“1分钟5秒钟，共 3分钟20秒钟”
+- 在长度未知之前，滑轨不能移动，时间显示为 `-:--`
+- `buffered` 在滑轨上画出文件已加载到哪里
+
+## components-mediaseek--not-known-yet
+
+长度未知之前。它占的位置不变，所以读取文件后周围不会移动。
+
+## components-mediaseek--remaining
+
+右端倒数剩余时间，音乐播放器常用这种形式。
+
+## components-mediaseek--volume
+
+静音时滑轨在 0。重新打开声音后，回到原来的音量。
+
+## components-mediaseek--with-use-media
+
+与 `useMedia` 一起使用：`<audio>` 由应用放置，钩子告诉你它的状态。曲子是在故事里生成的。
 
 ## components-menu
 
@@ -440,6 +600,10 @@
 - 当前页面带有 `aria-current`，通过颜色、粗细和读屏都能知道
 - `label` 要能与页面中的其他 `nav` 区分。不需要写"导航"，因为它会作为角色读出来
 - `SkipLink` 放在 `body` 的最前面，在 `to` 中写正文的 `id`。它是按 Tab 键时最先出现的
+
+## components-navigation--icon-only
+
+加上 `compact` 后只显示图标，用于较窄的位置。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。
 
 ## components-navigation--folded
 
@@ -531,7 +695,8 @@
 - 时间按墙上时钟显示的样子写成 `2026-12-22T09:30`，全天的日程写成 `2026-12-22`。由应用把时间换成要显示的时区
 - 时间相同的日程并排显示
 - `onOpen` 在按下日程时调用，`onCreate` 在按下某一天的按钮或空闲的时间时调用
-- 传入 `onMove` 后，可以用鼠标把日程拖到另一天或另一个时刻，也可以用 Shift 和方向键移动。由应用把新时间放进日程
+- 传入 `onMove` 后，可以把日程拖到另一天或另一个时刻，也可以用 Shift 和方向键移动。用手指时先在日程上停留片刻。由应用把新时间放进日程
+- 传入 `onResize` 后，可以拖动日程的下边缘来改变结束时间，也可以用 Alt、Shift 和方向键改变
 
 ## components-schedule--day
 
@@ -850,3 +1015,52 @@
 ## charts-sparkline--in-stats
 
 放在 `Stat` 的数值下方的示例，每个都在 `Card` 里。
+
+## markdown-markdown
+
+以 Soroe UI 的外观显示用 Markdown 写的文本：CommonMark，加上 GitHub 的表格、任务列表、删除线和不加标记的链接。
+
+- 任何人写的文本都安全。文本中的 HTML 按原样显示，绝不运行；链接和图片只通向网络、邮件地址、电话号码或网站自身
+- 服务器写出的 HTML 本身就是完整的。在 React 中它是服务器组件
+- 它来自 `@soroe/markdown`，是 `@soroe/ui` 旁边的独立的包
+
+## markdown-markdown--table-and-tasks
+
+表格指定每一列的对齐方式，比所在位置更宽时就地滚动。任务的复选框显示是否完成；它不能点击。
+
+## markdown-markdown--from-anybody
+
+访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## pdf-pdfviewer
+
+在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
+
+- 它来自 `@soroe/pdf`，是 `@soroe/ui` 之外的独立包。文件由 pdf.js 读取：应用一并安装 `pdfjs-dist`，它在第一个查看器出现时才加载
+- 在 `label` 中写明这是什么文件。页面的文字是真正的文字，读屏软件可以读出
+- 用 `className` 给它一个高度。只绘制看得见的页面，所以长文件和短文件一样轻
+- PDF 里的脚本绝不会运行，表单也不能填写
+
+## pdf-pdfviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` 一次显示整页；数字是比例，1 为 100%。
+
+## pdf-pdfviewer--japanese
+
+一个没有内嵌字体的日文文件。它需要 pdf.js 的 `cmaps/`，由 `assets` 指明位置，并用读者设备上的日文字体绘制。
+
+## pdf-pdfviewer--long-file
+
+五百页。输入页码可以立刻跳到任何一页。
+
+## pdf-pdfviewer--loading
+
+文件还在路上时的样子。最初的 0.3 秒什么都不显示：立刻就到的文件不会闪一下。
+
+## pdf-pdfviewer--failure
+
+一个不是 PDF 的文件，带有重试的按钮。

@@ -89,9 +89,10 @@ describe('sizes', () => {
 
   test('scales go up', () => {
     for (const group of ['text', 'weight', 'space', 'icon', 'control', 'layer'] as const) {
-      const sizes = Object.keys(TOKENS[group]).map((n) =>
-        Number.parseInt(all.light.get(n) ?? '', 10),
-      );
+      // The fill, the style and the ends of the icons are no sizes
+      const sizes = Object.keys(TOKENS[group])
+        .filter((n) => !/^--soroe-icon-(?:tone|solid|cap|join)$/u.test(n))
+        .map((n) => Number.parseInt(all.light.get(n) ?? '', 10));
       expect(sizes).toEqual(sizes.toSorted((a, b) => a - b));
     }
   });
@@ -201,4 +202,26 @@ test.each(THEMES)('the %s theme of `@soroe/soroe/theming` has the same values', 
     long(over(resolveToken(all[theme], name), '')),
   ]);
   expect(Object.fromEntries(css)).toEqual(pairs);
+});
+
+describe('phones', () => {
+  test('the sizes for a finger come after the ordinary ones, and are larger', async () => {
+    const entry = await Bun.file(join(import.meta.dir, '../src/tokens.css')).text();
+    expect(entry.indexOf('tokens/touch.css')).toBeGreaterThan(entry.indexOf('tokens/purpose.css'));
+    const [coarse] = parseBlocks(await read('touch.css'));
+    const [sizes] = parseBlocks(purpose);
+    for (const size of ['s', 'm', 'l', 'xl']) {
+      const name = `--soroe-control-${size}`;
+      expect(Number.parseInt(coarse?.vars.get(name) ?? '', 10)).toBeGreaterThan(
+        Number.parseInt(sizes?.vars.get(name) ?? '', 10),
+      );
+    }
+  });
+
+  test('where lines go from right to left, the covered sides of the device change places', async () => {
+    const [sizes] = parseBlocks(purpose);
+    const rightToLeft = parseBlocks(await read('touch.css')).at(-1);
+    expect(rightToLeft?.vars.get('--soroe-safe-start')).toBe(sizes?.vars.get('--soroe-safe-end'));
+    expect(rightToLeft?.vars.get('--soroe-safe-end')).toBe(sizes?.vars.get('--soroe-safe-start'));
+  });
 });
