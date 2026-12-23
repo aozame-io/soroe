@@ -2,10 +2,11 @@
 import { expect, test } from 'bun:test';
 
 import { warmChrome } from '../../../tests/chrome';
-import { corners, outline } from '../cut';
+import { corners, outline, printed } from '../cut';
 import { listIcons, solidName } from '../list';
 import { parts } from '../parts';
 // oxlint-disable import/no-namespace -- 全部のアイコンを見るため
+import * as everything from '../src/all';
 import * as drawings from '../src/drawings';
 import * as solidDrawings from '../src/drawings.solid';
 import * as icons from '../src/icons';
@@ -46,6 +47,10 @@ test('each icon has a solid one, and a drawing has its closed shapes first', asy
   const listed = await listIcons();
   expect(Object.keys(solidIcons).toSorted()).toEqual(
     listed.map(({ name }) => solidName(name)).toSorted(),
+  );
+  // What the package gives for a framework is both, and nothing else
+  expect(Object.keys(everything).toSorted()).toEqual(
+    [...Object.keys(icons), ...Object.keys(solidIcons)].toSorted(),
   );
   const lines = new Map(Object.entries(drawings));
   const filled = new Map(Object.entries(solidDrawings));
@@ -119,6 +124,10 @@ test('the helper for gaps writes the outline around a line, half its width beyon
   // A line down from 5 to 8.5, 2.6 wide: 1.3 to each side and beyond each end
   expect(outline('M8 5v3.5')).toBe('M6.7 3.7L6.7 9.8L9.3 9.8L9.3 3.7Z');
   expect(outline('M8 5v3.5', 2, 0)).toBe('M7 5L7 8.5L9 8.5L9 5Z');
+  // The command takes the same three as words
+  expect(printed(['M8 5v3.5', '2', '0'])).toBe('M7 5L7 8.5L9 8.5L9 5Z');
+  expect(printed(['M8 5v3.5'])).toBe(outline('M8 5v3.5'));
+  expect(() => printed([])).toThrow('usage');
   // A right corner is where the two sides meet
   expect(outline('M4 4h4v4', 2, 0)).toBe('M4 5L7 5L7 8L9 8L9 3L4 3Z');
 });

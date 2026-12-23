@@ -62,14 +62,14 @@ export function outline(d: string, width = 2.6, beyond = width / 2): string {
     .replaceAll('L-', 'L-');
 }
 
-if (import.meta.main) {
-  const [d, width, beyond] = process.argv.slice(2);
+/** What the command prints for its arguments: the line, and the width and the reach if they are given. */
+export function printed([d, width, beyond]: readonly string[]): string {
   if (d === undefined) throw new Error("usage: bun packages/icons/cut.ts '<d>' [width] [beyond]");
-  process.stdout.write(
-    outline(
-      d,
-      width === undefined ? undefined : Number(width),
-      beyond === undefined ? undefined : Number(beyond),
-    ),
+  return outline(
+    d,
+    width === undefined ? undefined : Number(width),
+    beyond === undefined ? undefined : Number(beyond),
   );
 }
+
+if (import.meta.main) process.stdout.write(`${printed(process.argv.slice(2))}\n`);
