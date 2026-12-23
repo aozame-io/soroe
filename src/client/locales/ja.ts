@@ -521,6 +521,23 @@ export const ja = {
   'Viewport width': 'ビューポートの幅',
   'Viewport width handle': 'ビューポートの幅のつまみ',
   W: '幅',
+  'Changed stories': '変わったストーリー',
+  'Every story uses these changed files, so look through the others too:':
+    '次のファイルはすべてのストーリーに関わります。ほかのストーリーも確認してください:',
+  'Look through the stories that changed': '変わったストーリーを順に見る',
+  'Modified stories': '変更されたストーリー',
+  'New stories': '新しいストーリー',
+  'No story changed since `{ref}`.': '`{ref}` から変わったストーリーはありません。',
+  'No story uses these changed files:':
+    '変更された次のファイルは、どのストーリーでも使われていません:',
+  'Related stories': '関係するストーリー',
+  Seen: '確認済み',
+  'Their component, its styles or the story file changed.':
+    'コンポーネントかそのスタイル、またはストーリーのファイルが変わりました。',
+  'Their story files were added.': 'ストーリーのファイルが追加されました。',
+  'They use something that changed.': '変わったものを使っています。',
+  'What changed since `{ref}`.': '`{ref}` からの変更です。',
+  '{i} of {n} seen': '{n} 件中 {i} 件を確認済み',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

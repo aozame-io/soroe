@@ -128,6 +128,7 @@ addons.register('acme/lint', () => {
 
 `onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered`、`definePreviewAddon({ setup })` もありますが、これらは
 Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイベントを購読すれば同じことができ、Storybook でも動きます。
+`storyFrame(id)` も Soroe 独自で、現在の globals でストーリーを表示する iframe を返します。
 
 ## イベント {#events}
 
@@ -147,4 +148,4 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: a50f694cafab -->
+<!-- translated from: 0af6f8badb2f -->

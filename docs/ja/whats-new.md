@@ -24,6 +24,8 @@ npm view @soroe/soroe dist-tags
 
 次の変更は、まだ npm にはありません。
 
+- [プルリクエストで変わったストーリーを並べたページ](./sharing/compare.md#the-stories-that-changed)。`soroe build --review <ref>` で、
+  ビルドしたカタログに付きます
 - ビューポートで端末を選んでいる間は、サイズが変わりません。[変えたいとき](./essentials/viewport.md#any-size)は**自由なサイズ**を選びます
 - [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときの言語を、
   `componentLocale: 'browser'` で合わせます
@@ -172,4 +174,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2a06f92d1415 -->
+<!-- translated from: eb3d2f9932a9 -->

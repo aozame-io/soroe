@@ -23,7 +23,7 @@ import { A11Y_ADDON } from './addonResolve';
 import { loadConfig, type ResolvedConfig } from './config';
 import { isRecord } from './guards';
 import { ownPath } from './ownPaths';
-import { titleFor } from './storiesSpec';
+import { DATA_STORY_FILES, titleFor } from './storiesSpec';
 import type { TagFilter } from './storyTest';
 import type { Globals } from './types';
 
@@ -155,7 +155,7 @@ export function soroeTest(options: SoroeTestOptions = {}): SoroeVitePlugin {
           include: config.stories.map((p) => (base === '' ? p : join(base, p))),
           // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
           // to a component without story exports.
-          exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte'],
+          exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte', DATA_STORY_FILES],
         },
         optimizeDeps: { include: await browserDeps(config) },
       };
