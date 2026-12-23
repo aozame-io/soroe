@@ -206,3 +206,102 @@ export default function NoOrders() {
 ```
 
 <!-- props: Empty ErrorBox -->
+
+## A page that cannot be shown
+
+`ErrorPage` stands for a whole page that cannot be shown: the address leads nowhere, the reader may not see it, the server failed, the
+connection is gone. `kind` picks the drawing and the words, and the words come in the language of the `UiProvider`.
+
+```tsx file=src/Missing.tsx live=420
+import { ButtonLink, ErrorPage } from '@soroe/ui/react';
+
+export default function Missing() {
+  return (
+    <ErrorPage
+      kind="notFound"
+      code="404"
+      actions={
+        <ButtonLink href="/" tone="primary">
+          Back to the start
+        </ButtonLink>
+      }
+    />
+  );
+}
+```
+
+- `notFound` (404): the address leads nowhere
+- `forbidden` (403): the reader is signed in and may not see the page
+- `signedOut` (401): the session has ended
+- `serverError` (500): the server failed. This is the kind when you give none
+- `maintenance` (503): closed on purpose, for a while
+- `offline`: the device has no connection
+- `busy` (429): too many requests at once
+- `loadFailed`: something the page needs did not arrive
+
+Your own `title` and text replace the words of the kind. Say what happened in the reader's words, then what to do next, and do not blame the
+reader. Always give a way out in `actions`: try again, go back, sign in. A `code` above the title and the technical message in `details` are for
+those who report the error or look into it. `details` stay folded until someone opens them.
+
+<!-- props: ErrorPage -->
+
+## A part of a page that failed
+
+When only one part fails, the rest of the page still works. Keep the rest, and put a `compact` `ErrorPage` where the part would be. Its title is
+a `level` below the title of the page. With `alert`, a screen reader reads it when it appears: use that when it follows something the user did.
+
+```tsx file=src/OrdersFailed.tsx live=300
+import { Button, Card, ErrorPage } from '@soroe/ui/react';
+
+export default function OrdersFailed() {
+  return (
+    <Card>
+      <ErrorPage
+        kind="loadFailed"
+        compact
+        level={2}
+        title="The orders could not be loaded"
+        actions={<Button>Try again</Button>}
+        details="GET /api/orders 502"
+      />
+    </Card>
+  );
+}
+```
+
+`ErrorArt` is the drawing alone, for a layout of your own: `<ErrorArt kind="offline" />`. It says nothing to screen readers, so put the words
+beside it.
+
+<!-- props: ErrorArt -->
+
+## An error page without JavaScript
+
+The page for a 500 is sent when the app itself is broken, and the page for being offline is shown when nothing can be loaded. Both have to be
+one HTML file that needs nothing else. `ErrorPage` uses no client JavaScript, so you can write such a file when you build: with
+[hono/jsx](../install.md#honojsx), `UiProvider` puts the styles into the page.
+
+```tsx nocheck
+/** @jsxImportSource hono/jsx */
+import { ButtonLink, ErrorPage, UiProvider } from '@soroe/ui/hono';
+
+const page = (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>Offline</title>
+    </head>
+    <body style="margin:0">
+      <UiProvider theme="system">
+        <ErrorPage kind="offline" fill actions={<ButtonLink href="">Try again</ButtonLink>} />
+      </UiProvider>
+    </body>
+  </html>
+);
+
+await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
+```
+
+`fill` makes the page as high as the window and paints its background. `theme="system"` follows the light or dark setting of the device, without
+JavaScript. The file is about 100 KB, as it carries the styles of all components. Let your server send it for a 500, and let your service worker
+keep it for when the device is offline.

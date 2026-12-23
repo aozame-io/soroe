@@ -78,6 +78,7 @@ export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
 export { Card, type CardProps } from './lib/card';
 export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
+export { ErrorArt, ErrorPage, type ErrorKind, type ErrorPageProps } from './lib/errorPage';
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';
 export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/notice';

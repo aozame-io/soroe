@@ -260,6 +260,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     "在列头放一个筛选：文本、数字范围、日期范围，或几个可勾选的选项。`'select'` 列出行中已有的值；`[{ id, title }]` 由你自己命名。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
+  'What went wrong. It picks the drawing, and the words when you give none: `notFound` (404), `forbidden` (403), `signedOut` (401), `serverError` (500), `maintenance` (503), `offline`, `busy` (429) or `loadFailed`.':
+    '出了什么问题。它决定插图，以及没有给出文字时显示的文字：`notFound`（404）、`forbidden`（403）、`signedOut`（401）、`serverError`（500）、`maintenance`（503）、`offline`、`busy`（429）或 `loadFailed`。',
+  'A code above the title, for those who report it: `404`.':
+    '标题上方的代码，给报告问题的人看：`404`。',
+  'What happened, in a few words. Left out, the words of the `kind`.':
+    '用几个词说明发生了什么。省略时显示 `kind` 的文字。',
+  'What to do next. Left out, the words of the `kind`.':
+    '接下来该做什么。省略时显示 `kind` 的文字。',
+  'The way out: a `Button` that tries again, a link back. Always give at least one.':
+    '出口：重试的 `Button`、返回的链接。至少要给一个。',
+  'The technical message, for whoever looks into it. It stays folded until asked for.':
+    '给排查问题的人看的技术信息。展开之前保持折叠。',
+  'The line that opens `details`: `Details`.': '展开 `details` 的那一行文字：`Details`。',
+  'In place of the drawing of the `kind`. `null` shows none.':
+    '代替 `kind` 的插图。`null` 表示不显示插图。',
+  'Where the title is in the outline. `1` for a page of its own, `2` or `3` inside a page.':
+    '标题在大纲中的层级。独立的页面用 `1`，页面内部用 `2` 或 `3`。',
+  'Smaller, for a part of a page that failed: a card, a panel.':
+    '更小的样式，用于页面中失败的一部分，例如卡片、面板。',
+  'As high as the window, with the message in the middle: for a page that shows nothing else.':
+    '和窗口一样高，文字位于正中：用于不显示其他内容的页面。',
+  'The drawing of a kind of error. Only for the eye: the words beside it say what happened.':
+    '每种错误的插图。只给眼睛看：发生了什么由旁边的文字说明。',
+  'What went wrong, as far as the drawing and the words go.': '出了什么问题。插图和文字由它决定。',
   'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',
   'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
     '还有更多时传入：末尾进入视野或按下按钮时会被调用。请把到达的项目加到已有的项目后面。没有更多时请省略。',
@@ -730,6 +754,43 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  // PdfViewer
+  'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
+  'What the file is, in a few words: the name of the viewer for screen readers.':
+    '用几个词说明这是什么文件：屏幕阅读器读出的查看器名称。',
+  'The page to show, from 1. When it changes, the viewer goes there. Left out, the first.':
+    '要显示的页，从 1 开始。它变化时，查看器会跳到那一页。省略时为第一页。',
+  'The page that fills most of the viewer changed, by scrolling or by the buttons.':
+    '占据查看器最多的页因滚动或按钮而改变时调用。',
+  '`width` fills the width, `page` shows a whole page, a number is a scale (1 is 100%). Left out, `width`.':
+    '`width` 占满宽度，`page` 显示整页，数字是比例（1 为 100%）。省略时为 `width`。',
+  'The reader chose another scale or fit.': '读者选择了别的比例或适应方式时调用。',
+  'A button that saves the file. A text is the name of the saved file.':
+    '保存文件的按钮。传入文字时，它是保存的文件名。',
+  "The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens.":
+    'pdf.js 的 `pdf.worker.min.mjs` 副本的地址。省略时，打开大文件会让页面停顿。',
+  'The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`.':
+    '存放 `pdfjs-dist` 的 `cmaps/`、`standard_fonts/`、`wasm/` 和 `iccs/` 副本的文件夹地址。',
+  'For a file that is protected by a password.': '用于受密码保护的文件。',
+  "Sends the app's cookies along when the file is on another origin.":
+    '文件在另一个源上时，一并发送应用的 Cookie。',
+  'The file is open: how many pages it has.': '文件已打开时调用，并给出页数。',
+  'The file could not be opened. `error.kind` says why: `missing`, `network`, `invalid`, `password`…':
+    '文件无法打开时调用。原因在 `error.kind` 中：`missing`、`network`、`invalid`、`password` 等。',
+  'What reads the PDF. Left out, pdf.js (`pdfjs-dist`, which the app installs).':
+    '读取 PDF 的引擎。省略时为 pdf.js（由应用安装的 `pdfjs-dist`）。',
+  'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字和数字使用的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  '`false` leaves out the links of the pages: those to an address open in another tab, those to a page go there.':
+    '`false` 去掉页面上的链接。保留时，指向地址的链接在另一个标签页中打开，指向页面的链接会到那一页。',
+  "`false` takes away the button that shows small pictures of the pages; `'open'` shows them from the start.":
+    "`false` 去掉显示页面小图的按钮；`'open'` 让小图从一开始就显示。",
+  '`false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard.':
+    '`false` 去掉查找：按钮，以及键盘在查看器里时的 Ctrl+F。',
+  "Words of your own in place of ours: `{ download: 'Save' }`.":
+    "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
+  'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
   'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
     '用几个词写出地图显示的内容：屏幕阅读器读出的名称，也是表格的标题。',
   'One row for each country you know something about: its code, and what you know, under keys of your choice.':

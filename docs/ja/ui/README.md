@@ -19,6 +19,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [チャート](./charts.md)
 - [地図](./maps.md)
 - [Markdown](./markdown.md)
+- [PDF ビューアー](./pdf.md)
 - [言語と国](./languages.md)
 - [アクセシビリティ](./accessibility.md)
 - [スマホとタブレット](./phones.md)
@@ -40,4 +41,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [ツールバー](./components/toolbars.md)
 - [再生](./components/playback.md)
 
-<!-- translated from: 77e2f3e3a475 -->
+<!-- translated from: b4b67b56cb1e -->

@@ -1124,6 +1124,7 @@
         "packages/charts/src/**/*.tsx",
         "packages/maps/src/**/*.tsx",
         "packages/markdown/src/**/*.tsx",
+        "packages/pdf/src/**/*.tsx",
         "packages/ui-catalog/**/*.tsx"
       ],
       "rules": {
