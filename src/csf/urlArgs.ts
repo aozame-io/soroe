@@ -9,6 +9,8 @@
  * like Storybook: keys and strings of letters, digits, space, `_` and `-`, numbers, booleans,
  * null / undefined, dates, hex and rgb / hsl colors.
  */
+import { isPlainObject } from '../guards';
+
 type Plain = Record<string, unknown>;
 
 const VALIDATION = /^[a-zA-Z0-9 _-]*$/u;
@@ -18,12 +20,6 @@ const EXPONENT = /^-?[0-9](?:\.[0-9]+)?e[+-][0-9]+$/u;
 const HEX = /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/iu;
 const COLOR =
   /^(?<space>rgba?|hsla?)\((?<a>[0-9]{1,3}),\s?(?<b>[0-9]{1,3})%?,\s?(?<c>[0-9]{1,3})%?,?\s?(?<alpha>[0-9](?:\.[0-9]{1,2})?)?\)$/iu;
-
-function isPlainObject(v: unknown): v is Plain {
-  if (typeof v !== 'object' || v === null) return false;
-  const proto: unknown = Object.getPrototypeOf(v);
-  return proto === Object.prototype || proto === null;
-}
 
 function validate(key: string, value: unknown): boolean {
   if (key === '' || !VALIDATION.test(key)) return false;

@@ -3,29 +3,23 @@
  * debugger). Each component with its props, stories, snippets and the problems met reading them,
  * then the docs pages. A static page: no script, styled to follow the system's light or dark mode.
  */
+import { escapeHtml } from '../request/escapeHtml';
 import type { ComponentDocs, ComponentInfo, DocPage } from './build';
 
-const esc = (s: string): string =>
-  s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-
 function props(c: ComponentInfo): string {
-  if (c.apiDescription !== undefined) return `<pre>${esc(c.apiDescription)}</pre>`;
+  if (c.apiDescription !== undefined) return `<pre>${escapeHtml(c.apiDescription)}</pre>`;
   const rows = Object.entries(c.reactDocgenTypescript?.props ?? {}).map(
     ([name, p]) =>
-      `<tr><td><code>${esc(name)}${p.required ? '' : '?'}</code></td><td><code>${esc(p.type.raw ?? p.type.name)}</code></td><td>${esc(p.defaultValue?.value ?? '')}</td><td>${esc(p.description)}</td></tr>`,
+      `<tr><td><code>${escapeHtml(name)}${p.required ? '' : '?'}</code></td><td><code>${escapeHtml(p.type.raw ?? p.type.name)}</code></td><td>${escapeHtml(p.defaultValue?.value ?? '')}</td><td>${escapeHtml(p.description)}</td></tr>`,
   );
   if (rows.length === 0) return '<p class="muted">No props found.</p>';
   return `<table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 /** A part that the component's stories show with it (the meta's `subcomponents`). */
-const subcomponent = (name: string, c: ComponentInfo): string => `<h4>${esc(name)}</h4>
-${c.error === undefined ? '' : `<pre class="bad">${esc(`${c.error.name}: ${c.error.message}`)}</pre>`}
-${c.description === undefined ? '' : `<p>${esc(c.description)}</p>`}
+const subcomponent = (name: string, c: ComponentInfo): string => `<h4>${escapeHtml(name)}</h4>
+${c.error === undefined ? '' : `<pre class="bad">${escapeHtml(`${c.error.name}: ${c.error.message}`)}</pre>`}
+${c.description === undefined ? '' : `<p>${escapeHtml(c.description)}</p>`}
 ${props(c)}`;
 
 function component(c: ComponentDocs): string {
@@ -39,21 +33,21 @@ function component(c: ComponentDocs): string {
   const stories = c.stories
     .map(
       (s) =>
-        `<li><b>${esc(s.name)}</b> <code class="muted">${esc(s.id)}</code>${s.warning === undefined ? '' : `<div class="warn">${esc(s.warning)}</div>`}${s.snippet === undefined ? '' : `<pre>${esc(s.snippet)}</pre>`}</li>`,
+        `<li><b>${escapeHtml(s.name)}</b> <code class="muted">${escapeHtml(s.id)}</code>${s.warning === undefined ? '' : `<div class="warn">${escapeHtml(s.warning)}</div>`}${s.snippet === undefined ? '' : `<pre>${escapeHtml(s.snippet)}</pre>`}</li>`,
     )
     .join('');
-  return `<details><summary><b>${esc(c.name)}</b> <code class="muted">${esc(c.id)}</code> ${badges}</summary>
-<p class="muted">${esc(c.path)}</p>
-${c.error === undefined ? '' : `<pre class="bad">${esc(`${c.error.name}: ${c.error.message}`)}</pre>`}
-${c.summary === undefined ? '' : `<p><i>${esc(c.summary)}</i></p>`}
-${c.description === undefined ? '' : `<p>${esc(c.description)}</p>`}
-${c.import === undefined ? '' : `<pre>${esc(c.import)}</pre>`}
+  return `<details><summary><b>${escapeHtml(c.name)}</b> <code class="muted">${escapeHtml(c.id)}</code> ${badges}</summary>
+<p class="muted">${escapeHtml(c.path)}</p>
+${c.error === undefined ? '' : `<pre class="bad">${escapeHtml(`${c.error.name}: ${c.error.message}`)}</pre>`}
+${c.summary === undefined ? '' : `<p><i>${escapeHtml(c.summary)}</i></p>`}
+${c.description === undefined ? '' : `<p>${escapeHtml(c.description)}</p>`}
+${c.import === undefined ? '' : `<pre>${escapeHtml(c.import)}</pre>`}
 ${props(c)}
 ${Object.entries(c.subcomponents ?? {})
   .map(([name, sub]) => subcomponent(name, sub))
   .join('')}
 <ul>${stories}</ul>
-${c.docs.map((d) => `<p>Docs: <b>${esc(d.title)}</b> <code class="muted">${esc(d.id)}</code></p>`).join('')}
+${c.docs.map((d) => `<p>Docs: <b>${escapeHtml(d.title)}</b> <code class="muted">${escapeHtml(d.id)}</code></p>`).join('')}
 </details>`;
 }
 
@@ -61,7 +55,7 @@ export function componentsHtml(components: ComponentDocs[], docs: DocPage[]): st
   const doc = docs
     .map(
       (d) =>
-        `<details><summary><b>${esc(d.title)}</b> <code class="muted">${esc(d.id)}</code></summary><p class="muted">${esc(d.path)}</p><pre>${esc(d.content)}</pre></details>`,
+        `<details><summary><b>${escapeHtml(d.title)}</b> <code class="muted">${escapeHtml(d.id)}</code></summary><p class="muted">${escapeHtml(d.path)}</p><pre>${escapeHtml(d.content)}</pre></details>`,
     )
     .join('\n');
   return `<!doctype html>
