@@ -1,6 +1,6 @@
 # Baseline の確認
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
+_現在のソースにはありますが、まだ npm にはありません。_
 
 [Baseline](https://web.dev/baseline) は、Web の機能がどのくらい多くのブラウザーで使えるかを示す目安です。Baseline アドオンは
 表示中のストーリーの HTML と CSS を調べ、使う人のブラウザーで動かないかもしれない機能を並べます。
@@ -79,4 +79,4 @@ Vitest と bun test では、この確認は動きません。確認に使うデ
 
 **Storybook との違い**: Storybook 自身には、この確認はありません。
 
-<!-- translated from: 1eced7b0a1cc -->
+<!-- translated from: 1e385597d78a -->
