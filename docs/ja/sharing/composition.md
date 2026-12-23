@@ -27,7 +27,8 @@ export default defineConfig({
   説明の中も検索できます。
 - キャンバスは ref 自身の `iframe.html` を読み込みます。コントロールなどのパネルは相手のカタログの側にあるので、自分のカタログのパネルには
   相手のカタログでストーリーを開くリンクが出ます。
-- 読み込めない ref はサイドバーに出ず、ブラウザーのコンソールに警告が出ます。
+- 読み込めない ref の項目はサイドバーに並びません。Storybook と同じく、木の下にその ref の名前とアドレス、**もう一度試す**ボタンが出ます。
+  ブラウザーのコンソールには警告が出ます。
 
 - `title` が無ければ、キーからラベルを作ります（`design-system` は「Design System」）。
 - `build --test` と `soroe test` は合成したカタログを対象にしません。
@@ -73,4 +74,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: e49de50d1138 -->
+<!-- translated from: c3b4fefd5a35 -->

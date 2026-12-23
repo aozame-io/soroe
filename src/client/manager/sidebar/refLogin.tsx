@@ -4,13 +4,16 @@
  * Private composed catalogs in the sidebar, as in Storybook: a catalog that answers with a `loginUrl`
  * shows a "Sign in" button, which opens that page in a window of its own. When the window closes,
  * the catalog is loaded again (Storybook reloads the whole page).
+ *
+ * A catalog that could not be loaded is named here too, with where it was looked for and a button
+ * to try again (Storybook: "Oh no! Something went wrong loading this Storybook").
  */
 import { LockIcon } from '#icons';
-import { Button, Icon } from '#ui/jsx';
+import { Button, Icon, Link } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import { notify } from '../ui';
-import { refLogins } from './refs';
+import { refFailures, refLogins } from './refs';
 
 import s from './refLogin.module.css';
 
@@ -30,16 +33,29 @@ function signIn(id: string, loginUrl: string, onClosed: () => void): void {
   }, POLL_MS);
 }
 
-/** One block for each catalog that needs a login. */
+/** One block for each catalog that needs a login, and for each that could not be loaded. */
 export function RefLogins({ onSignedIn }: { onSignedIn: () => void }) {
-  return refLogins().map(({ ref, loginUrl }) => (
-    <section key={ref.id} class={s['ref-login']} aria-label={ref.title}>
-      <h3>{ref.title}</h3>
-      <p>{t('Sign in to browse this catalog.')}</p>
-      <Button onClick={() => signIn(ref.id, loginUrl, onSignedIn)}>
-        <Icon name={LockIcon} />
-        {t('Sign in')}
-      </Button>
-    </section>
-  ));
+  return (
+    <>
+      {refLogins().map(({ ref, loginUrl }) => (
+        <section key={ref.id} class={s['ref-login']} aria-label={ref.title}>
+          <h3>{ref.title}</h3>
+          <p>{t('Sign in to browse this catalog.')}</p>
+          <Button onClick={() => signIn(ref.id, loginUrl, onSignedIn)}>
+            <Icon name={LockIcon} />
+            {t('Sign in')}
+          </Button>
+        </section>
+      ))}
+      {refFailures().map((ref) => (
+        <section key={ref.id} class={s['ref-login']} aria-label={ref.title}>
+          <h3>{ref.title}</h3>
+          <p>
+            {t('This catalog could not be loaded.')} <Link href={ref.url}>{ref.url}</Link>
+          </p>
+          <Button onClick={onSignedIn}>{t('Try again')}</Button>
+        </section>
+      ))}
+    </>
+  );
 }
