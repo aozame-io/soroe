@@ -18,7 +18,7 @@ export default defineConfig({
 
 ## 开始一个页面 {#start-a-screen}
 
-在 `src/` 中放一个内容为 `{}` 的 `*.screen.json` 文件。侧边栏中会多出一个名为 **Screen** 的故事，标题和故事文件一样由所在位置决定（`src/pages/weekly.screen.json` 就是 Pages/Weekly），写了 `title` 则以它为准。打开这个故事和它的**搭建**面板：
+在 `src/` 中放一个内容为 `{}` 的 `*.screen.json` 文件。侧边栏中会多出一个名为 **Screen** 的故事，标题和故事文件一样由所在位置决定（`src/pages/weekly.screen.json` 就是 pages/weekly），写了 `title` 则以它为准。打开这个故事和它的**搭建**面板：
 
 - **组件**列出布局（纵向排列、横向排列、网格、标题、文本）和侧边栏中的所有故事。点击即可添加：如果选中的部件可以容纳其他部件，就加到它里面，否则加到它后面。也可以拖到画布上，会有一条线标出位置。
 - 在画布上，点击可以选中部件，拖动可以把它移到别处。
@@ -136,4 +136,4 @@ export default defineConfig({
 
 页面就是故事，所以 `soroe test`、视觉测试和无障碍检查会像对待其他故事一样覆盖它。它带有 `screen` 标签，不会出现在文档页面中，也不会出现在告知 AI 代理的组件列表中。
 
-<!-- translated from: 36f7eeeaccaa -->
+<!-- translated from: adcf7387b965 -->

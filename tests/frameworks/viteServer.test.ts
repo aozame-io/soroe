@@ -118,7 +118,8 @@ describe('build.sourcemap and build.minify', () => {
   test('soroe build writes the maps and leaves the code readable', async () => {
     const config = await readProject({
       'vite.config.js': viteConfig('{}', '{ sourcemap: true, minify: false }'),
-      'src/a.stories.ts': "export const longNameOfAStory = { render: () => '<p>a</p>' };",
+      'src/a.stories.ts':
+        "export default {};\nexport const longNameOfAStory = { render: () => '<p>a</p>' };",
     });
     const { outDir } = await buildStatic({ cwd: config.root, quiet: true });
     const assets = await readdir(join(outDir, 'assets'));

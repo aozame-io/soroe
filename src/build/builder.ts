@@ -27,6 +27,7 @@ import {
   finishIframeHtml,
   iframeHtml,
 } from './iframe';
+import { withOddNames } from './oddNames';
 import { linksFrom } from './pageLinks';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
@@ -208,7 +209,8 @@ export async function bundlePreview(
   const { previewHead, previewBody } = config;
   const bundled = await page.text();
   dropRepeatedCss(bundled, files, result.metafile);
-  const html = finishIframeHtml(bundled, files, result.metafile, previewHead, previewBody);
+  const respell = await withOddNames(files);
+  const html = respell(finishIframeHtml(bundled, files, result.metafile, previewHead, previewBody));
   return { files, html, metafile: result.metafile };
 }
 

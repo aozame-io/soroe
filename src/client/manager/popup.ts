@@ -47,6 +47,10 @@ export function popup(
   document.addEventListener('pointerdown', (e) => {
     if (open && e.target instanceof Node && !el.contains(e.target)) setOpen(false);
   });
+  // A press in the canvas is an event of its document, not of this one: the window loses the focus
+  globalThis.addEventListener('blur', () => {
+    if (open) setOpen(false);
+  });
   draw();
   return { el, draw };
 }

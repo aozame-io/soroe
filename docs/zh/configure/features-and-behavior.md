@@ -30,7 +30,7 @@ addons.setConfig({
 | `showNav`、`showPanel`、`showToolbar` | 初始是否显示。用户在 UI 中的选择优先                                                  |
 | `enableShortcuts`                     | `false` 关闭键盘快捷键                                                                |
 | `selectedPanel`                       | 启动时选中的面板的 id                                                                 |
-| `toolbar.<id>.hidden`                 | 隐藏工具栏中的某个工具                                                                |
+| `toolbar.<id>.hidden`                 | 隐藏工具栏中的某个工具。`renderTime` 在设为 `false` 之前不显示（见下文）              |
 | `sidebar`                             | `showRoots`、`collapsedRoots`、`renderLabel`（[侧边栏与 URL](./sidebar-and-urls.md)） |
 | `theme`                               | UI 主题（[界面主题](./theming.md)）                                                   |
 | `locale`                              | UI 的语言：`'en'`、`'ja'` 或 `'zh-CN'`（见下文）                                      |
@@ -38,6 +38,18 @@ addons.setConfig({
 
 工具栏 id：`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、`storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、
 `copy`、`addons`、`renderTime`、表示自定义[全局变量](../essentials/toolbars-and-globals.md)菜单的 `global:<名称>`，以及插件的工具 id。
+
+## 渲染时间 {#render-time}
+
+工具栏可以以毫秒显示故事的渲染时间。默认关闭，用以下设置开启：
+
+```ts file=.soroe/manager.ts project=render-time
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ toolbar: { renderTime: { hidden: false } } });
+```
+
+在文档页面中，显示的是包括其中所有故事在内的整个页面的时间。不含加载代码的时间。
 
 ## 语言 {#language}
 
@@ -107,4 +119,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 0d81e4d059fb -->
+<!-- translated from: 84ecfa932488 -->

@@ -13,6 +13,7 @@ lefthook-local.yml
 examples/.showcase-review
 examples/.showcase-dev
 e2e/.hmr
+e2e/.idle
 e2e/.compose
 e2e/.out
 test-results

@@ -14,6 +14,7 @@ export const CATALOGS = [
   'compose',
   'ui',
   'uiReact',
+  'refs',
 ] as const;
 export type Catalog = (typeof CATALOGS)[number];
 
@@ -38,6 +39,8 @@ export const SERVERS: Record<Catalog, Server> = {
   // Soroe UI の部品（uiApp.spec.ts）。見るのは部品なので、ビルドだけでよい
   ui: { cwd: 'packages/ui-catalog', port: { dev: 0, build: 6315 } },
   uiReact: { cwd: 'packages/ui-catalog/react', port: { dev: 0, build: 6316 } },
+  // 合成（refs.spec.ts）。ほかのカタログは vanilla のビルドなので、ビルドだけ
+  refs: { cwd: 'e2e/fixtures/refs', port: { dev: 0, build: 6318 } },
 };
 
 export function urlOf(catalog: Catalog, mode: Mode): string {

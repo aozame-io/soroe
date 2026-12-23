@@ -52,12 +52,21 @@ export function connectDevServer(
     const patch = source === 'server' ? undefined : diffStatuses(before, after);
     if (patch !== undefined) post({ type: 'statuses', patch });
   });
+  // True once a socket of this page has closed: the next one that opens is a reconnection
+  let lost = false;
   const connect = (): void => {
     const url = new URL('/__soroe/ws', location.href);
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     if (config.wsToken !== undefined) url.searchParams.set('token', config.wsToken);
     socket = new WebSocket(url.href);
     socket.addEventListener('open', () => {
+      // Back after the server was away. It may be another one (restarted): its token is new, so
+      // this page could not send to it, and the preview's HMR socket does not come back by itself.
+      // Loading the page again gets all of that, as Vite's client does; the URL keeps the story.
+      if (lost) {
+        location.reload();
+        return;
+      }
       // What addons set before the socket was there
       const patch = diffStatuses({}, sharedStatuses.getState());
       if (patch !== undefined) post({ type: 'statuses', patch });
@@ -66,7 +75,14 @@ export function connectDevServer(
       const msg: unknown = JSON.parse(String(ev.data));
       if (isRecord(msg) && !onSharedMessage(app, msg)) onMessage(msg);
     });
-    socket.addEventListener('close', () => void setTimeout(connect, 1000), { once: true });
+    socket.addEventListener(
+      'close',
+      () => {
+        lost = true;
+        setTimeout(connect, 1000);
+      },
+      { once: true },
+    );
   };
   connect();
 }

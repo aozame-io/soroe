@@ -736,9 +736,15 @@ describe('manager', () => {
     }
   });
 
-  test('render time, errors without controls', () => {
+  test('render time, errors without controls', async () => {
+    const { getConfig, setConfig } = await import('../../src/client/manager/registry');
+    const toolbarBefore = getConfig().toolbar ?? {};
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
-    expect($('.soroe-badge').textContent).toBe('12 ms');
+    // Off until the project turns it on
+    expect($$('[title="Render time"]')).toEqual([]);
+    setConfig({ toolbar: { ...toolbarBefore, renderTime: { hidden: false } } });
+    fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
+    expect($('[title="Render time"]').textContent).toBe('12 ms');
     fromPreview({ type: 'storyError', id: 'components-button--secondary', message: 'kaboom' });
     expect($('.soroe-controls')).toBeDefined();
     const prepared = {
@@ -780,6 +786,7 @@ describe('manager', () => {
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
     fromPreview({ type: 'docsRendered', id: 'components-button--docs', ms: 34 });
     expect($('[title="Render time"]').textContent).toBe('12 ms');
+    setConfig({ toolbar: toolbarBefore });
   });
 
   test('toolbar: zoom, background, grid, outline, viewport, rotate', () => {
@@ -1139,10 +1146,18 @@ describe('manager', () => {
     localIndex = indexOf([...ENTRIES, entry('New', 'One')]);
     await send({ type: 'update', indexChanged: true });
     expect($$('.soroe-branch').map((b) => b.textContent)).toContain('New');
-    // Reconnects after the socket closes.
+    // Reconnects after the socket closes. The first socket's opening loaded nothing again
+    const reload = spyOn(location, 'reload').mockImplementation(() => undefined);
+    socket?.listeners.get('open')?.({ data: undefined });
+    expect(reload).not.toHaveBeenCalled();
     socket?.listeners.get('close')?.({ data: undefined });
     await flush(1100);
     expect(sockets).toHaveLength(2);
+    // The server it reaches again may be a new one (restarted), whose pages and HMR socket this
+    // page does not have: it loads itself again, as Vite's client does.
+    sockets[1]?.listeners.get('open')?.({ data: undefined });
+    expect(reload).toHaveBeenCalledTimes(1);
+    reload.mockRestore();
   });
 
   test('composed catalogs (refs): sidebar, canvas and panel', async () => {

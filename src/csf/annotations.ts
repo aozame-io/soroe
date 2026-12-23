@@ -63,8 +63,20 @@ function toHooks<T extends BeforeEach | AfterEach | BeforeAll | Decorator | Load
   return list.filter((f): f is T => typeof f === 'function');
 }
 
-function isArgTypes(v: unknown): v is ArgTypes {
-  return isRecord(v) && Object.values(v).every((at) => isRecord(at));
+/**
+ * The argTypes as written, without what cannot be one: an entry that is not an object, and
+ * `options` that is not a list. One bad entry does not take the others away.
+ */
+function toArgTypes(v: unknown): ArgTypes {
+  if (!isRecord(v)) return {};
+  return Object.fromEntries(
+    Object.entries(v).flatMap(([key, at]): [string, ArgTypes[string]][] => {
+      if (!isRecord(at)) return [];
+      if (at['options'] === undefined || Array.isArray(at['options'])) return [[key, at]];
+      const { options: _dropped, ...rest } = at;
+      return [[key, rest]];
+    }),
+  );
 }
 
 function toFilter(v: unknown): StoryFilter {
@@ -87,7 +99,7 @@ export function readAnnotations(value: unknown): NormalizedAnnotations {
     component: src['component'],
     args: isRecord(src['args']) ? src['args'] : {},
     globals: isRecord(src['globals']) ? src['globals'] : {},
-    argTypes: isArgTypes(src['argTypes']) ? src['argTypes'] : {},
+    argTypes: toArgTypes(src['argTypes']),
     parameters: isRecord(src['parameters']) ? src['parameters'] : {},
     decorators: toHooks<Decorator>(src['decorators']),
     loaders: toHooks<LoaderFunction>(src['loaders']),

@@ -1,0 +1,7 @@
+{
+  "ark-react": { "stories": 611, "seconds": 6 },
+  "ark-vue": { "stories": 600, "seconds": 15 },
+  "ark-svelte": { "stories": 596, "seconds": 20 },
+  "radix": { "stories": 315, "seconds": 4 },
+  "swc": { "stories": 418, "seconds": 12 }
+}

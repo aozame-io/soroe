@@ -5,6 +5,7 @@
  */
 import { basename, dirname, isAbsolute, normalize, resolve, sep } from 'node:path';
 
+import { UsageError } from '../bundler/buildError';
 import type { ResolvedConfig } from '../config/config';
 import { log } from '../log';
 import type { StoryIndex } from '../types';
@@ -86,7 +87,11 @@ export async function changedStories(
   since: string | undefined,
 ): Promise<ChangedStories> {
   const files = await changedFiles(config.root, since);
-  if (typeof files === 'string') throw new Error(`--changed: ${files}`);
+  if (typeof files === 'string')
+    // `--changed Button` reads "Button" as the ref: a story filter goes in front of the option
+    throw new UsageError(
+      `--changed: ${files}${files.includes('is not a git ref') ? ' To filter stories as well, write the filter first: soroe test <filter> --changed.' : ''}`,
+    );
   const all = [...files.changed, ...files.new, ...files.deleted];
   const { ids, because } = await storiesOfChange(
     config,

@@ -37,6 +37,7 @@ npm view @soroe/soroe dist-tags
 - [Lit](./get-started/frameworks/lit.md)：模板与 Storybook 一样渲染在 `<div id="root-inner">` 中
 - 包中的文件减少了约 320 个：不再包含使用方代码不会读取的类型声明
 - Vite 配置中有 `vite-plugin-dts` 时，构建不再对整个项目做类型检查
+- 工具栏的[渲染时间](./configure/features-and-behavior.md#render-time)仅在目录的设置中开启后显示
 
 修复：
 
@@ -273,4 +274,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 269fd8728328 -->
+<!-- translated from: 33adb156eedd -->

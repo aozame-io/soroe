@@ -54,6 +54,7 @@ npm view @soroe/soroe dist-tags
 - [Lit](./get-started/frameworks/lit.md) のテンプレートを、Storybook と同じく `<div id="root-inner">` の中に描きます
 - パッケージのファイルが約 320 個減りました。使う側のコードが読まない型の宣言を入れなくなったためです
 - Vite の設定に `vite-plugin-dts` があっても、ビルドがプロジェクト全体の型検査をしなくなりました
+- ツールバーの[描画時間](./configure/features-and-behavior.md#render-time)は、カタログの設定でオンにしたときだけ出るようになりました
 
 次の不具合を直しました。
 
@@ -339,4 +340,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 269fd8728328 -->
+<!-- translated from: 33adb156eedd -->

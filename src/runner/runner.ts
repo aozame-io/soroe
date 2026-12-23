@@ -170,7 +170,10 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
 
     signal?.throwIfAborted();
     onStart?.(run.length);
-    if (!quiet) log.info(`the catalog builds, testing ${log.bold(String(run.length))} stories`);
+    if (!quiet)
+      log.info(
+        `the catalog builds, testing ${log.bold(String(run.length))} ${run.length === 1 ? 'story' : 'stories'}`,
+      );
     const done: StoryCheck[] = [];
     let reported = 0;
     // Results are printed in index order, whichever page finished first.
