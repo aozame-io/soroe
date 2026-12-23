@@ -85,10 +85,9 @@ test.describe('keyboard', () => {
   test('should show the focus on every stop, in the window', async ({ catalog }) => {
     const { page } = catalog;
     await catalog.open('react', STORY);
-    const hidden: string[] = [];
-    for (let i = 0; i < 40; i += 1) {
-      await page.keyboard.press('Tab');
-      const stop = await page.evaluate(() => {
+    /** フォーカスのある要素に輪が見えず、または窓の外にあれば、その要素（の先頭）。 */
+    const lost = (): Promise<string | undefined> =>
+      page.evaluate(() => {
         const el = document.activeElement;
         if (el === null || el === document.body || el instanceof HTMLIFrameElement)
           return undefined;
@@ -104,6 +103,12 @@ test.describe('keyboard', () => {
         const inside = x + width > 0 && y + height > 0 && x < innerWidth && y < innerHeight;
         return ring && inside ? undefined : el.outerHTML.slice(0, 160);
       });
+    const hidden: string[] = [];
+    for (let i = 0; i < 40; i += 1) {
+      await page.keyboard.press('Tab');
+      // WebKit は、フォーカスした要素を見える所まで送るのを少し後に回す。キーの直後に 1 回だけ見ると、
+      // 送る前の位置を見ることがある（CI で 39 回に 7 回）。送り終わるまで待ち、それでも外なら数える
+      const stop = await expect.poll(lost, { timeout: 2000 }).toBeUndefined().then(lost, lost);
       if (stop !== undefined) hidden.push(stop);
     }
     expect(hidden).toEqual([]);
