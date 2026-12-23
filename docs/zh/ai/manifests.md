@@ -61,7 +61,9 @@ export default defineConfig({
 
 ## 供代理使用 {#using-them-from-an-agent}
 
-Storybook 的 MCP 库 `@storybook/mcp` 可以原样读取这些文件：把它的 `manifestProvider` 指向 Soroe 的构建结果（或开发服务器），代理就能使用 `docs-list`、
+Soroe 自己的[面向已构建目录的 MCP 服务器](./mcp.md#a-built-catalog)会读取这些文件：在代理所在的机器上运行 `soroe mcp <url>`，或在已发布的文件旁边放一个函数。
+
+Storybook 的 MCP 库 `@storybook/mcp` 也可以原样读取这些文件：把它的 `manifestProvider` 指向 Soroe 的构建结果（或开发服务器），代理就能使用 `docs-list`、
 `docs-show` 和 `docs-show-story` 工具。对于已发布的目录：
 
 ```ts nocheck
@@ -94,4 +96,4 @@ Svelte 组件和自定义元素（`renderer: 'lit'`）以 TypeScript 接口和�
 运行 TypeScript 编译器的工具）。对于 Lit，`onSomething` 形式的 arg 显示为监听器（`@something=${…}`），这正是 Soroe 渲染的内容；Storybook 则显示为属性。代码片段
 保留故事文件中 args 的原有写法，不重新格式化。不会写出 Storybook 的 `template`（用于实时代码片段）。
 
-<!-- translated from: f66f0179c388 -->
+<!-- translated from: 4758048c1f9a -->

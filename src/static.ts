@@ -16,6 +16,7 @@ import { changedReview, REVIEW_FILE } from './review/changed';
 import { buildSearch } from './search/build';
 import { SEARCH_FILE } from './search/parts';
 import { copyStaticDirs } from './staticDirs';
+import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './tools/edge/build';
 import type { StoryIndex } from './types';
 
 export type BuildResult = {
@@ -44,7 +45,17 @@ export type BuildOptions = ConfigOverrides & {
   check?: boolean | undefined;
   /** `--review <ref>`: adds a review page of the stories changed since the branch forked from this git ref. */
   review?: string | undefined;
+  /** `--mcp <host>`: adds the function that answers `/mcp` on that host (src/tools/edge/build.ts). */
+  mcp?: string | undefined;
 };
+
+/** The entry of `--mcp <host>`'s function; refuses what the function could not serve. */
+function mcpEntryFor(config: ResolvedConfig, host: string): Promise<string> {
+  if (!isMcpHost(host)) throw new Error(`--mcp must be one of: ${MCP_HOSTS.join(', ')}`);
+  if (config.features.componentsManifest === false)
+    throw new Error('--mcp needs the manifests: remove `features.componentsManifest: false`');
+  return writeMcpEntry(config);
+}
 
 /** Replaces the output folder. */
 async function writeOutput(
@@ -74,6 +85,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     mode = 'production',
     check,
     review,
+    mcp,
     ...overrides
   } = opts;
   if (check === true && statsJson === true)
@@ -88,6 +100,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
   const page = await writePreviewHtml(config, files);
   if (!config.previewOnly) await writeManagerEntry(config);
+  const mcpEntry = mcp === undefined ? undefined : await mcpEntryFor(config, mcp);
   // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`) and
   // those of addons, read from the sources while Bun bundles
   const collected =
@@ -100,7 +113,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
       : (async () => buildSearch(config, index, await collected))();
   const changed =
     review === undefined || config.previewOnly ? undefined : changedReview(config, index, review);
-  const [preview, manager, astro, reviewed] = await Promise.all([
+  const [preview, manager, astro, reviewed, mcpFiles] = await Promise.all([
     bundlePreview(config, page, mode, { coverage, sourceMaps }),
     config.previewOnly ? undefined : buildManager(config),
     // Astro stories need a bundler plugin of the project's: without one there is nothing to load
@@ -108,6 +121,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
       ? []
       : import('./frameworks/astro/server').then((m) => m.prerenderAstro(config, files)),
     changed,
+    mcpEntry === undefined ? [] : mcpFunction(mcpEntry),
   ]);
 
   // the compile cache keeps what this build used (edits would otherwise pile up in it)
@@ -132,6 +146,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
       ? []
       : [[REVIEW_FILE, JSON.stringify(reviewed)] as [string, string]]),
     ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
+    ...mcpFiles,
   ];
   if (check !== true) await writeOutput(config, output);
 

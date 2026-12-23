@@ -8,10 +8,7 @@ import type { StoryIndex } from '../types';
 import { collectManifest, type Collected, type DocPage } from './build';
 import { addAddonManifests } from './hook';
 import { componentsHtml } from './html';
-
-export const COMPONENTS_MANIFEST = 'manifests/components.json';
-export const DOCS_MANIFEST = 'manifests/docs.json';
-export const MANIFEST_DEBUGGER = 'manifests/components.html';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST, MANIFEST_DEBUGGER } from './paths';
 
 /** Output path (from the catalog's root) → file contents. */
 export type ManifestFiles = Map<string, string>;

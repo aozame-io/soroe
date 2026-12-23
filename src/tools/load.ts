@@ -4,7 +4,7 @@
  * Storybook 11 and soroe write, and the older inline one (no `$ref`s).
  */
 import { isRecord } from '../guards';
-import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/files';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/paths';
 
 export type Story = {
   id?: string | undefined;

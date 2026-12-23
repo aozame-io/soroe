@@ -68,7 +68,10 @@ export default defineConfig({
 
 ## Using them from an agent
 
-Storybook's MCP library, `@storybook/mcp`, reads these files as they are: point its
+Soroe's own [MCP server for a built catalog](./mcp.md#a-built-catalog) reads these files: `soroe mcp <url>`
+on the agent's machine, or a function next to the published files.
+
+Storybook's MCP library, `@storybook/mcp`, also reads them as they are: point its
 `manifestProvider` at a Soroe build (or at the dev server) to give agents the `docs-list`, `docs-show`
 and `docs-show-story` tools. For a published catalog:
 

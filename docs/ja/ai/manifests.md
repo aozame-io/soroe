@@ -68,7 +68,10 @@ export default defineConfig({
 
 ## エージェントから使う {#using-them-from-an-agent}
 
-Storybook の MCP ライブラリ `@storybook/mcp` はこれらのファイルをそのまま読みます。`manifestProvider` を Soroe の
+Soroe の[ビルドしたカタログ向けの MCP サーバー](./mcp.md#a-built-catalog)は、これらのファイルを読みます。エージェントのマシンで
+`soroe mcp <url>` を動かすか、公開したファイルの隣に関数を置きます。
+
+Storybook の MCP ライブラリ `@storybook/mcp` もこれらのファイルをそのまま読みます。`manifestProvider` を Soroe の
 ビルド（または開発サーバー）から読むようにすれば、エージェントが `docs-list`・`docs-show`・`docs-show-story` ツールを使えます。
 公開済みのカタログでは、次のように書きます。
 
@@ -105,4 +108,4 @@ arg を、Soroe が描画するときと同じくリスナー（`@something=${�
 コード片の args は、整形し直さずにストーリーファイルに書かれたまま残します。Storybook の `template`（ライブコードに使う）は
 書き出しません。
 
-<!-- translated from: f66f0179c388 -->
+<!-- translated from: 4758048c1f9a -->

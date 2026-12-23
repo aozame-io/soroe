@@ -13,6 +13,7 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `preview`                | Serves a built catalog, with the cache headers a host should use                                                                     |
 | `test [text]`            | Renders every story in headless Chrome, runs play functions and a11y checks; exits 1 on failure. `text` filters by story id or title |
 | `index`                  | Prints the story index (`index.json`) to stdout                                                                                      |
+| `mcp <url \| folder>`    | An MCP server over stdio for a published or built catalog ([MCP server](../ai/mcp.md#a-built-catalog))                               |
 | `skills [id]`            | Prints the skills for AI agents; `skills install` writes them and an `AGENTS.md` section ([Agent skills](../ai/skills.md))           |
 | `tools [toolset] [tool]` | Tools for AI agents: component docs from the stories ([Agent tools](../ai/tools.md))                                                 |
 | `init`                   | Writes a config, a preview file and an example story                                                                                 |
@@ -34,6 +35,7 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `--preview-only`             | `dev`, `build`   | The canvas without the catalog UI ([below](#preview-only))                                                          |
 | `--compare <url>`            | `dev`, `build`   | Compares stories with the catalog at this address, before and after ([Compare](../sharing/compare.md))              |
 | `--review <ref>`             | `build`          | Adds a page with the stories changed since this git ref ([Compare](../sharing/compare.md#the-stories-that-changed)) |
+| `--mcp <host>`               | `build`          | Adds the function that answers `/mcp` on this host: `cloudflare` ([MCP server](../ai/mcp.md#a-built-catalog))       |
 | `--test`                     | `build`          | Leaves docs pages and docgen out, for a catalog that only runs tests (`build.test` in the config)                   |
 | `--check`                    | `build`          | Reports whether the catalog builds, and writes no output ([below](#check-the-build))                                |
 | `--ci`                       | `dev`, `preview` | CI mode: never opens a browser                                                                                      |

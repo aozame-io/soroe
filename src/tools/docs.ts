@@ -115,7 +115,7 @@ export const docsToolset: Toolset = {
         const withIds = withStoryIds === true;
         const sources = await docsSources(ctx);
         if (sources.length === 1) {
-          const catalog = await ctx.catalog();
+          const catalog = await ctx.catalog({ stories: withIds });
           const data = { withStoryIds: withIds, manifests: listed(catalog, withIds) };
           return { ok: true, markdown: formatList(catalog, withIds), data };
         }

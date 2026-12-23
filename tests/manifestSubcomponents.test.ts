@@ -6,7 +6,8 @@ import { join } from 'node:path';
 
 import { loadConfig } from '../src/config';
 import { buildIndex } from '../src/indexer';
-import { buildManifests, COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../src/manifest/files';
+import { buildManifests } from '../src/manifest/files';
+import { COMPONENTS_MANIFEST, MANIFEST_DEBUGGER } from '../src/manifest/paths';
 import { runTools } from '../src/tools/cli';
 import { loadCatalog } from '../src/tools/load';
 import { pick } from './helpers';

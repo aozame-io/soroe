@@ -13,6 +13,7 @@ soroe <command> [options]
 | `preview`                | ビルドしたカタログを、ホスティングで使うべきキャッシュヘッダー付きで配信する                                                                          |
 | `test [text]`            | すべてのストーリーをヘッドレス Chrome で描画し、play 関数と a11y の検査を実行する。失敗したら 1 で終了。`text` はストーリーの id かタイトルで絞り込む |
 | `index`                  | ストーリーの index（`index.json`）を標準出力に出す                                                                                                    |
+| `mcp <url \| folder>`    | 公開済みまたはビルド済みのカタログ向けの、stdio の MCP サーバー（[MCP サーバー](../ai/mcp.md#a-built-catalog)）                                       |
 | `skills [id]`            | AI エージェント向けのスキルを出力する。`skills install` は、スキルと `AGENTS.md` の節を書き出す（[エージェントスキル](../ai/skills.md)）              |
 | `tools [toolset] [tool]` | AI エージェント向けのツール: ストーリーから作ったコンポーネントのドキュメント（[エージェント向けツール](../ai/tools.md)）                             |
 | `init`                   | 設定・プレビューファイル・例のストーリーを書き出す                                                                                                    |
@@ -34,6 +35,7 @@ soroe <command> [options]
 | `--preview-only`             | `dev`、`build`   | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                                                |
 | `--compare <url>`            | `dev`、`build`   | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)）                                |
 | `--review <ref>`             | `build`          | この git の ref から変わったストーリーを並べたページを付ける（[変更前後の比較](../sharing/compare.md#the-stories-that-changed)） |
+| `--mcp <host>`               | `build`          | このホスティングで `/mcp` に応える関数を付ける。`cloudflare`（[MCP サーバー](../ai/mcp.md#a-built-catalog)）                     |
 | `--test`                     | `build`          | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）                                          |
 | `--check`                    | `build`          | カタログをビルドできるかだけを確かめ、出力は書かない（[下記](#check-the-build)）                                                 |
 | `--ci`                       | `dev`、`preview` | CI モード。ブラウザーを決して開かない                                                                                            |
@@ -131,4 +133,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: bf03f08e0fb1 -->
+<!-- translated from: bab2f2654c64 -->
