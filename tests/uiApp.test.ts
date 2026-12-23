@@ -170,15 +170,18 @@ test('a checkbox without `checked` is kept by the browser', () => {
 
 test('a drawer closes when a link in it is followed, and stays for anything else', async () => {
   draw(ui.Drawer, { id: 'pages', title: 'Pages', children: 'Orders' });
-  await flush();
   const drawer = one('dialog') as HTMLDialogElement;
-  drawer.showModal();
   const a = document.createElement('a');
   a.href = '#orders';
   drawer.append(a);
-  drawer.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  a.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
-  expect(drawer.open).toBe(true);
-  a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-  expect(drawer.open).toBe(false);
+  const press = (on: Element, init: MouseEventInit = {}): boolean => {
+    if (!drawer.open) drawer.showModal();
+    on.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
+    return drawer.open;
+  };
+  // It listens from the first effect on, which has no fixed time
+  for (let i = 0; i < 50 && press(a); i += 1) await flush(); // oxlint-disable-line no-await-in-loop -- one try after another
+  expect(press(a)).toBe(false);
+  expect(press(drawer)).toBe(true);
+  expect(press(a, { ctrlKey: true })).toBe(true);
 });
