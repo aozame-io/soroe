@@ -3,3 +3,5 @@
 
 *.png binary
 *.woff2 binary
+# 外から写したスキル（yomiyasu）。上流と 1 バイトも変えず、言語の統計と PR の差分から外す
+.claude/skills/yomiyasu/** -text linguist-vendored linguist-generated

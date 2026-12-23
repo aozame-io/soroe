@@ -47,6 +47,7 @@ beforeAll(() => {
     rerender: () => undefined,
     context: () => undefined,
     entries: () => [],
+    storyUrl: (id) => id,
   });
 });
 

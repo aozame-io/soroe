@@ -44,6 +44,8 @@ ${log.bold('Options')}
   --ci               No browser opening (CI mode)
   --docs             dev / build: docs pages only in the sidebar (docs.docsMode)
   --compare <url>    dev / build: compare stories with this catalog, before and after (compare)
+  --review <ref>     build: add a review page of the stories changed since this git ref (e.g.
+                     origin/main)
   --preview-only     dev / build: the canvas (iframe.html) without the catalog UI
   --test             build: leave docs pages out, for test runs (build.test)
   --check            build: report whether the catalog builds (exit code 0 or 1), write no output

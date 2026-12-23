@@ -284,6 +284,7 @@ export function createController(o: ControllerOptions) {
     a11yOn(): void {
       a11yEnabled = true;
     },
+    globals: (): Globals => globals,
     get current(): Current | undefined {
       return current;
     },

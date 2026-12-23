@@ -10,7 +10,7 @@ import { isRecord } from '../../guards';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
-import { parseArgsParam, urlGlobalsOver } from '../../urlArgs';
+import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { showLocale } from '../fonts';
@@ -130,6 +130,11 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     rerender: () => void run(() => controller.rerender()),
     context: renderedContext,
     entries: () => entries,
+    storyUrl: (storyId) => {
+      const over = buildArgsParam(globals, controller.globals());
+      const id = encodeURIComponent(storyId);
+      return `iframe.html?viewMode=story&id=${id}${over === '' ? '' : `&globals=${over}`}`;
+    },
   });
   if (options.features?.['highlight'] !== false) installHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);

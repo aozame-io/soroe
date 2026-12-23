@@ -18,8 +18,12 @@ export function managerHtml(
   config: ResolvedConfig,
   dev: boolean,
   bundle: ManagerBundle,
-  /** Lets this page send to the dev server (other sites' pages cannot read it). */
-  wsToken?: string,
+  more: {
+    /** Lets this page send to the dev server (other sites' pages cannot read it). */
+    wsToken?: string;
+    /** The build has a `review.json` (`--review`). */
+    review?: boolean;
+  } = {},
 ): string {
   const cfg = JSON.stringify({
     title: config.title,
@@ -30,7 +34,8 @@ export function managerHtml(
     refs: config.refs,
     compare: config.compare,
     docsMode: config.docsMode,
-    wsToken,
+    wsToken: more.wsToken,
+    review: more.review === true ? true : undefined,
     serverChannel: config.addons.some((a) => a.serverChannel !== undefined),
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>

@@ -3,6 +3,9 @@
  * it, the manager shows it on its page (`?path=/review/`, ./reviewPage.tsx), and a story opened from
  * it gets a bar to go back and step through the others. A newer review waits until the person
  * takes it; one made before files changed is marked stale.
+ *
+ * A catalog built with `--review` has no server: its review is the list of the stories that the branch
+ * changed (./changedStories.ts).
  */
 import { jsx, render } from '#preact';
 import { h, icon, toggleClass } from '#ui';
@@ -10,6 +13,16 @@ import { h, icon, toggleClass } from '#ui';
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
 import type { App } from './app';
+import {
+  type ChangedStories,
+  changesOf,
+  loadChangedStories,
+  markSeen,
+  reviewOf,
+  seenStories,
+} from './changedStories';
+import { applyChanges } from './changes';
+import { startCompare } from './compare';
 import { addPage, showPage } from './pages';
 import { ReviewBar } from './reviewBar';
 import { ReviewPage, type ReviewView } from './reviewPage';
@@ -34,6 +47,8 @@ type Review = {
 type ReviewState = { current: Review | null; pending: Review | null };
 
 let review: ReviewState = { current: null, pending: null };
+/** The list of a catalog built with `--review`. */
+let changed: ChangedStories | undefined;
 /** The place in the review of the story opened from it. */
 let slot: number | undefined;
 
@@ -41,9 +56,11 @@ function isReviewState(v: unknown): v is ReviewState {
   return isRecord(v) && 'current' in v && 'pending' in v;
 }
 
+const current = (): Review | null => (changed === undefined ? review.current : reviewOf(changed));
+
 /** Every story of the current review in order (a story in two collections comes twice). */
 function slots(): { storyId: string; collection: number }[] {
-  return (review.current?.collections ?? []).flatMap((c, collection) =>
+  return (current()?.collections ?? []).flatMap((c, collection) =>
     c.storyIds.map((storyId) => ({ storyId, collection })),
   );
 }
@@ -77,6 +94,7 @@ function openSlot(app: App, index: number): void {
   const target = slots()[index];
   if (target === undefined) return;
   slot = index;
+  if (changed !== undefined) markSeen(changed, target.storyId);
   app.select(target.storyId);
 }
 
@@ -115,7 +133,7 @@ let appRef: App | undefined;
 /** The sidebar button and the bar over a story opened from the review (with the sidebar). */
 export function renderReviewChrome(app: App): void {
   const count = slots().length;
-  entryButton.hidden = review.current === null && review.pending === null;
+  entryButton.hidden = current() === null && review.pending === null;
   toggleClass(entryButton, s['is-active'], state.page === REVIEW_PATH);
   entryButton.lastElementChild?.replaceChildren(
     count > 0 ? `${t('Review')} · ${String(count)}` : t('Review'),
@@ -133,10 +151,23 @@ function renderReview(): void {
 
 function view(app: App): ReviewView {
   return {
-    review: review.current,
+    review: current(),
+    changed:
+      changed === undefined
+        ? undefined
+        : {
+            shared: changed.shared,
+            unreachable: changed.unreachable,
+            seen: seenStories(changed),
+          },
+    loading: config.review && changed === undefined,
     pending: review.pending !== null,
     index: state.index,
-    open: (index) => openSlot(app, index),
+    open: (index) => {
+      // To see what changed, not only how it looks now
+      if (changed !== undefined) startCompare();
+      openSlot(app, index);
+    },
     close: () => {
       slot = undefined;
       const back = state.selectedId;
@@ -159,12 +190,15 @@ function view(app: App): ReviewView {
 /** The review page, the sidebar button and the server's review (dev server only). */
 export function registerReview(app: App): void {
   appRef = app;
-  entryButton.title = t('Open the curated review to spot-check your changes');
+  entryButton.title = config.review
+    ? t('Look through the stories that changed')
+    : t('Open the curated review to spot-check your changes');
   addPage('review', { url: REVIEW_PATH, title: t('Review') }, () =>
     jsx(ReviewPage, { view: view(app) }),
   );
   entryButton.addEventListener('click', () => openReview(app));
   if (config.dev) void loadReview();
+  else if (config.review) void loadChanged();
 }
 
 async function loadReview(): Promise<void> {
@@ -176,6 +210,12 @@ async function loadReview(): Promise<void> {
   } catch {
     // no review endpoint (an older server): nothing to show
   }
+}
+
+async function loadChanged(): Promise<void> {
+  changed = await loadChangedStories();
+  if (changed !== undefined) applyChanges(changesOf(changed));
+  renderReview();
 }
 
 /** A `review` message of the dev server: the review changed. */

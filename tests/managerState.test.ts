@@ -20,6 +20,7 @@ describe('manager state', () => {
       tags: {},
       docsMode: false,
       wsToken: undefined,
+      review: false,
       serverChannel: false,
     });
   });

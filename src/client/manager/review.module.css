@@ -137,6 +137,28 @@
   border-radius: var(--soroe-radius-m);
 }
 
+.review-files p {
+  margin: var(--soroe-space-m) 0 var(--soroe-space-xs);
+}
+
+.review-files ul {
+  padding-inline-start: var(--soroe-space-xl);
+  margin: 0;
+}
+
+.review-files code {
+  overflow-wrap: anywhere;
+}
+
+.review-seen {
+  display: inline-flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  margin-inline-start: var(--soroe-space-s);
+  vertical-align: bottom;
+  color: var(--soroe-text-muted);
+}
+
 .review-collection {
   padding: var(--soroe-space-l);
   background: var(--soroe-surface);

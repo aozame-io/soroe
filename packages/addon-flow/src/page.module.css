@@ -1,0 +1,214 @@
+/* As wide as the window: the text column of docs pages is too narrow for a map */
+.flow {
+  /* stylelint-disable-next-line soroe/token-values -- the width of the window, not a space */
+  margin-inline: calc(50% - 50vw + var(--soroe-space-3xl));
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-text);
+}
+
+.title {
+  margin: 0 0 var(--soroe-space-l);
+  font-size: var(--soroe-text-2xl);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m) var(--soroe-space-xl);
+  align-items: center;
+  margin-bottom: var(--soroe-space-m);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+}
+
+.percent {
+  min-width: 4ch;
+  font-size: var(--soroe-text-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+  text-align: center;
+}
+
+.button {
+  min-width: 28px;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  font: inherit;
+  color: var(--soroe-text);
+  cursor: pointer;
+  background: var(--soroe-button-bg);
+  border: 1px solid var(--soroe-button-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.button:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.button[aria-pressed="true"] {
+  color: var(--soroe-accent);
+  border-color: var(--soroe-accent);
+}
+
+.view {
+  max-height: max(360px, calc(100vh - 220px));
+  overflow: auto;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.sized {
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.map {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+}
+
+.line {
+  fill: none;
+  stroke: var(--soroe-text-muted);
+  stroke-width: 1.5;
+}
+
+.line.is-planned {
+  stroke-dasharray: 5 4;
+}
+
+.arrow {
+  fill: var(--soroe-text-muted);
+}
+
+.box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  height: 32px;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--soroe-weight-medium);
+  color: inherit;
+  white-space: nowrap;
+}
+
+.pick {
+  max-width: 50%;
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-button-bg);
+  border: 1px solid var(--soroe-button-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  outline: 1px solid var(--soroe-border);
+  background: var(--soroe-surface);
+  border-radius: var(--soroe-radius-m);
+}
+
+.frame iframe {
+  border: 0;
+  transform-origin: 0 0;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+}
+
+.cover:hover {
+  box-shadow: inset 0 0 0 2px var(--soroe-accent);
+}
+
+.frame.is-empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--soroe-space-l);
+  color: var(--soroe-text-muted);
+  text-align: center;
+  outline: 0;
+  border: 1px dashed var(--soroe-text-muted);
+}
+
+.decision {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--soroe-space-2xl);
+  text-align: center;
+}
+
+.decision svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.diamond {
+  fill: var(--soroe-surface);
+  stroke: var(--soroe-text-muted);
+  stroke-width: 1.5;
+}
+
+.decision p {
+  position: relative;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.label {
+  position: absolute;
+  padding: var(--soroe-space-2xs) var(--soroe-space-s);
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+  transform: translate(-50%, -50%);
+}
+
+.is-off {
+  opacity: 0.2;
+}
+
+.list {
+  margin-top: var(--soroe-space-l);
+}
+
+.list summary {
+  cursor: pointer;
+}

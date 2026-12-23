@@ -128,7 +128,8 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 
 `onStoryRendered`, `onStoryFinished`, `onStoryCleanup`, `onDocsRendered` and
 `definePreviewAddon({ setup })` also exist; they are specific to Soroe. Listening to the
-`STORY_RENDERED` and similar events on the channel does the same and also works in Storybook.
+`STORY_RENDERED` and similar events on the channel does the same and also works in Storybook. `storyFrame(id)`,
+also specific to Soroe, returns an iframe that shows a story with the globals on screen.
 
 ## Events
 
