@@ -60,8 +60,6 @@ declare module '*.svelte' {
 
 ## 用 Svelte 编写故事 {#writing-stories-in-svelte}
 
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
-
 故事可以在 `*.stories.svelte` 文件中用 Svelte 标记编写，语法与 Storybook 11 的 Svelte CSF 相同。`<script module>` 中的 `defineMeta()` 描述组件并返回 `Story`，每个 `<Story>` 元素就是一个故事：
 
 ```svelte file=src/components/CounterMarkup.stories.svelte
@@ -164,4 +162,4 @@ export const BigSteps: Story = {
 
 装饰器也可以返回 `{ Component, props }`。该组件以 `children` snippet 的形式接收故事，用 `{@render children()}` 放置它。
 
-<!-- translated from: 5ab84f514497 -->
+<!-- translated from: fc32e06315ac -->

@@ -68,8 +68,6 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 
 ## A config folder
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 By default the config is `soroe.config.*` in the project root, with the preview and manager files in
 `.soroe/`. `--config-dir` reads all three from one folder instead, for a project with several catalogs:
 
@@ -88,8 +86,6 @@ The folder is relative to the project root (`--cwd`), and several catalogs can r
 project root, not at the config folder. `testAllStories` and `soroeTest` take the folder as `configDir`.
 
 ## Preview only
-
-_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 `--preview-only` skips the catalog UI. `dev` then serves `iframe.html` alone, and
 `iframe.html?navigator=true` shows a plain list of the stories beside the canvas; `--open` opens that

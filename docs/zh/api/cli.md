@@ -68,8 +68,6 @@ soroe <command> [options]
 
 ## 配置文件夹 {#a-config-folder}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 默认情况下，配置是项目根目录中的 `soroe.config.*`，预览文件和管理器文件位于 `.soroe/`。`--config-dir` 改为从同一个文件夹读取这三者，适用于拥有多个目录的项目：
 
 ```text
@@ -86,8 +84,6 @@ bunx soroe dev --config-dir .catalogs/product
 文件夹。`testAllStories` 和 `soroeTest` 通过 `configDir` 接收该文件夹。
 
 ## 仅预览 {#preview-only}
-
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 `--preview-only` 跳过目录界面。此时 `dev` 只提供 `iframe.html`，`iframe.html?navigator=true` 会在画布旁显示简单的故事列表；`--open` 会打开该页面。`build` 写出除
 `index.html` 及其资源以外的所有内容，足以用于[嵌入的故事](../sharing/embed.md)和测试。
@@ -125,4 +121,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: c64fe487cf60 -->
+<!-- translated from: 37c80e7427ad -->

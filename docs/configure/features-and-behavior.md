@@ -43,8 +43,6 @@ Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `s
 
 ## Language
 
-_Added after 0.0.2_
-
 The catalog UI is available in English, Japanese and Simplified Chinese. The first of these that applies
 is used:
 

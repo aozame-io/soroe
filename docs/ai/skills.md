@@ -1,7 +1,5 @@
 # Agent skills
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 Skills tell AI coding agents how to work with your catalog: look up the components to reuse, write
 stories the way this project does, run the story tests and show a review of a change. Soroe serves
 the same skills as Storybook 11 (`component-docs`, `write-stories`, `test-stories`, `ui-review`,

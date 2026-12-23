@@ -1,7 +1,5 @@
 # MCP 服务器
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 开发服务器像 Storybook 11 的 `@storybook/addon-mcp` 一样，在 `/mcp` 响应 MCP（Model Context Protocol）请求。连接到它的代理无需运行命令就能使用文档工具。
 
 ```sh
@@ -60,4 +58,4 @@ export default defineConfig({
 **尚未支持**：静态构建或 `soroe preview` 中的 `/mcp`（请改为把构建结果中的[清单](./manifests.md)提供给 `@storybook/mcp`），以及登录需要身份验证的组合目录。
 对于后者，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 06774c138f90 -->
+<!-- translated from: 76eb44011131 -->

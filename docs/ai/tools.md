@@ -1,7 +1,5 @@
 # Agent tools
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 `soroe tools` gives AI coding agents the component documentation of your catalog on the command
 line. It has the same tools, arguments and output as Storybook 11's `storybook tools`, so agent
 instructions written for one work with the other.

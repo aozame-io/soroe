@@ -1,7 +1,5 @@
 # 代理技能
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 技能（skill）告诉 AI 编程代理如何使用你的目录：查找可以重用的组件、按照本项目的方式编写故事、运行故事测试，并展示对更改的审查。Soroe 提供与 Storybook 11 相同
 的技能（`component-docs`、`write-stories`、`test-stories`、`ui-review`、`setup`），内容针对 soroe 的命令编写。
 
@@ -46,4 +44,4 @@ bunx soroe skills ui-review --mcp  # naming the dev server's MCP tools instead o
 **与 Storybook 的区别**：Storybook 用 `skills` 包从 `storybookjs/skills` 仓库安装技能；Soroe 则自己写出。`setup` 用 `soroe tools test run` 检查故事，而不是添加
 Vitest 插件，并且不链接在线文档。
 
-<!-- translated from: b56623fc77ba -->
+<!-- translated from: 92b7608efb70 -->

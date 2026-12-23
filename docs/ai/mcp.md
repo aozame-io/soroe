@@ -1,7 +1,5 @@
 # MCP server
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 The dev server answers MCP (Model Context Protocol) requests at `/mcp`, like Storybook 11's
 `@storybook/addon-mcp`. Agents that connect to it get the docs tools without running commands.
 

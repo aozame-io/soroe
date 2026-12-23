@@ -89,8 +89,6 @@ export default preview;
 
 ## 未处理的错误 {#unhandled-errors}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 play 函数运行期间，如果出现未被捕获的错误（在事件处理程序或定时器中抛出，或 Promise 被拒绝），即使所有断言都通过，故事也会失败。
 “交互”面板会列出这些错误。对于预期会出现此类错误的故事，请设置 `parameters.test.dangerouslyIgnoreUnhandledErrors: true`。Vitest 会自行报告
 未处理的错误，并有自己的 `dangerouslyIgnoreUnhandledErrors` 选项。
@@ -99,4 +97,4 @@ play 函数运行期间，如果出现未被捕获的错误（在事件处理程
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: 14105df50cc7 -->
+<!-- translated from: 80ff0e924389 -->

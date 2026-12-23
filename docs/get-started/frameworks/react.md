@@ -46,8 +46,6 @@ export const InAToolbar: Story = {
 
 ## Strict mode
 
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
-
 To render every story inside React's `<StrictMode>`, set the option Storybook has under `framework`:
 
 ```ts file=soroe.config.ts project=strict

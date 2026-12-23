@@ -68,8 +68,6 @@ soroe <command> [options]
 
 ## 設定フォルダ {#a-config-folder}
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 既定では、設定はプロジェクトのルートの `soroe.config.*` から、プレビューとマネージャーのファイルは `.soroe/` から読みます。
 `--config-dir` を使うと、3 つとも 1 つのフォルダから読みます。1 つのプロジェクトに複数のカタログがあるときに使います。
 
@@ -88,8 +86,6 @@ bunx soroe dev --config-dir .catalogs/product
 プロジェクトのルートからの相対パスです。`testAllStories` と `soroeTest` には `configDir` としてフォルダを渡します。
 
 ## プレビューだけ {#preview-only}
-
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 `--preview-only` はカタログの UI を省きます。`dev` は `iframe.html` だけを配信し、`iframe.html?navigator=true` では
 キャンバスの横にストーリーの簡単な一覧が出ます。`--open` を付けると、この一覧のあるページが開きます。`build` は、`index.html` とそのアセット
@@ -131,4 +127,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: c64fe487cf60 -->
+<!-- translated from: 37c80e7427ad -->

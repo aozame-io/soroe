@@ -26,8 +26,6 @@ CSS, its PostCSS plugin works as in Next.js, or add `"bun-plugin-tailwind"` to t
 
 ## next.config
 
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
-
 `next.config.js`, `.mjs`, `.ts` or `.mts` is read at start (an object, a function or an async
 function), without starting Next.js. These settings have an effect:
 

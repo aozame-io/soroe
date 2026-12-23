@@ -32,8 +32,6 @@ export default defineConfig({
 
 ## 私有目录 {#private-catalogs}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
-
 另一个目录由浏览器直接加载，因此只要你的浏览器有权查看，需要登录的目录也可以使用：
 
 - **Cookie**：目录拒绝请求时，会带上读者在该站点的 Cookie 再次请求。此时服务器必须在 `access-control-allow-origin` 中返回你的目录的地址
@@ -44,8 +42,6 @@ _0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
   故事本身显示在 iframe 中，由浏览器自行询问密码。任何能打开你的目录的人都能从页面中读到这个密码，因此不要使用在其他地方也有效的密码。
 
 ## 依赖包的目录 {#catalogs-of-your-dependencies}
-
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 包可以在自己的 `package.json` 中注明其目录的发布地址：
 
@@ -69,4 +65,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: bbcf21919d2c -->
+<!-- translated from: e8646ef7b701 -->

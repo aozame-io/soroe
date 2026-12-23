@@ -1,7 +1,5 @@
 # MCP サーバー
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 開発サーバーは、Storybook 11 の `@storybook/addon-mcp` と同じく、`/mcp` で MCP（Model Context Protocol）のリクエストに
 応えます。接続したエージェントはコマンドを実行せずにドキュメントのツールを使えます。
 
@@ -65,4 +63,4 @@ export default defineConfig({
 渡してください）と、ログインが必要な合成カタログへのサインイン。ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーの
 アドレスを返します。
 
-<!-- translated from: 06774c138f90 -->
+<!-- translated from: 76eb44011131 -->

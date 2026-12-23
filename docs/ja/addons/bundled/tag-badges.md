@@ -93,8 +93,6 @@ addons.setConfig({
 
 ## ツールチップ {#tooltips}
 
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
-
 `tooltip` のあるバッジはツールバーと MDX ページではボタンになります。文字列なら、ホバーかフォーカスの間だけ表示します。
 オブジェクトなら、クリックで開くツールチップになり、`title`、`desc`、`links`（`{ title, href?, onClick? }` のリスト）を指定できます。
 サイドバーのバッジにはツールチップがありません。
@@ -108,8 +106,6 @@ tooltip: {
 ```
 
 ## MDX ページで使う {#in-mdx-pages}
-
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
 `MDXBadges` はストーリーファイルやストーリーのタグのバッジを、`CustomBadge` は自分で決めたバッジを表示します。
 
@@ -131,4 +127,4 @@ import * as ButtonStories from './Button.stories';
 （ストーリーファイル）と `story` を指定できます。バッジの設定はカタログの UI にあり、ページはそこからバッジを受け取るので、単独で開いた
 ページ（`iframe.html`）には出ません。`onClick` だけのリンクは省かれます。
 
-<!-- translated from: 45a2d303c852 -->
+<!-- translated from: 918331248857 -->

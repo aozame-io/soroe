@@ -108,8 +108,6 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 
 ## 在测试中运行故事 {#running-a-story-in-a-test}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
-
 `<Story>.run()` 渲染故事并运行到底：加载器、`beforeEach`、play 函数、`afterEach`。它需要 DOM 和渲染器，渲染器只需传入一次：
 
 ```ts file=src/components/Alert.test.ts
@@ -136,4 +134,4 @@ test('a failure says so', async () => {
 工厂写法的故事和 CSF 3 对象写法的故事可以共存于同一项目，但每个文件只用一种写法。从 CSF 3 迁移文件只需机械替换：把
 `satisfies Meta<…>` 和默认导出换成 `preview.meta(…)`，把每个 `export const X: Story = {…}` 换成 `export const X = meta.story({…})`。
 
-<!-- translated from: 15655cc3c7e9 -->
+<!-- translated from: d82cdfe80922 -->

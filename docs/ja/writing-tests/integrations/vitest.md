@@ -24,8 +24,6 @@ Vitest は Bun で実行してください（`bunx --bun vitest`）。Soroe は 
 
 ### テーマ・ロケール・ビューポートごとに実行する {#once-per-theme-locale-or-viewport}
 
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
-
 `initialGlobals` は、その実行のすべてのストーリーの [globals](../../essentials/toolbars-and-globals.md) を設定します。この値はプレビュー
 ファイルのものより優先されます。すべてのストーリーをそれぞれの値でテストするには、値ごとに Vitest のプロジェクトを定義します。
 
@@ -99,4 +97,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` でアクセシビリティ検査を無効にする                       |
 | `initialGlobals` | その実行のすべてのストーリーの globals。プレビューのものより優先 |
 
-<!-- translated from: 554e936b1434 -->
+<!-- translated from: f1eae3452bef -->

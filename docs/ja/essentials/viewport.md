@@ -97,8 +97,6 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 ## 端末の一覧 {#device-lists}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
-
 `@soroe/soroe/viewport` は次の一覧をエクスポートします。
 
 - `DEVICE_VIEWPORTS`: 既定のメニューに並ぶ実在の端末です。iPhone 18 Pro や Pixel 11 から、iPad、折りたたみ、MacBook、
@@ -121,4 +119,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 2fb660e586f3 -->
+<!-- translated from: 9d56b86b1a91 -->

@@ -43,8 +43,6 @@ export const InAToolbar: Story = {
 
 ## Strict モード {#strict-mode}
 
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
-
 すべてのストーリーを React の `<StrictMode>` の中で描画するには、Storybook の `framework` にあるのと同じオプションを
 設定します。
 
@@ -65,4 +63,4 @@ export default defineConfig({
 カタログの外の単体テスト向けに、`@soroe/soroe/react` が [`composeStories`](../../api/portable-stories.md) に必要な React の
 `defaultRender` をエクスポートしています。
 
-<!-- translated from: 60601c993df4 -->
+<!-- translated from: bbcb07cdac78 -->

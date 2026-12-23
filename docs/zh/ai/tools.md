@@ -1,7 +1,5 @@
 # 代理工具
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 `soroe tools` 在命令行中向 AI 编程代理提供目录的组件文档。它的工具、参数和输出与 Storybook 11 的 `storybook tools` 相同，因此为其中一个编写的代理说明也适用于
 另一个。
 
@@ -131,4 +129,4 @@ bunx soroe tools docs show --id button --storybookId design
 无需开发服务器），而 Storybook 使用 Vite 的模块图。审查保存在开发服务器的内存中，因此重新启动 `soroe dev` 会将其清除。`test run` 用 soroe 自己的运行器（无头
 Chrome）而不是 Vitest 运行故事，因此没有覆盖率摘要和未处理错误的部分；其无障碍违规显示 axe 的 `help` 文本和违规的影响程度，不包含每个元素的消息。
 
-<!-- translated from: 9d9e3c6c3cf7 -->
+<!-- translated from: 19dc6281c314 -->

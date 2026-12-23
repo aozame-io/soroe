@@ -22,13 +22,13 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
   title puts them.
 - **Tests** written with `.test()` appear under their story (see
   [CSF Factories](../writing-stories/csf-factories.md#tests-attached-to-a-story)).
-- **Changed stories** (dev server in a git repository, added after 0.0.2): stories of files you changed since the last
+- **Changed stories** (dev server in a git repository): stories of files you changed since the last
   commit get a mark. A **+** marks a new story (a new story file, or a story that was not in the catalog when the dev server started or at the last commit), and a **Show new and modified stories** button under
   the search shows only the new stories and those of the files you edited (marked with a dot while
   it is on). Stories that only import a changed file count as related: the status filter lists
   them, without a mark in the tree. The marks follow your edits and commits as you work.
 - **Tests** run from the [testing widget](../writing-tests/index.md#the-testing-widget) at the bottom
-  (dev server only, added after 0.1.0-alpha.1).
+  (dev server only).
 - The gear menu next to the title opens the **About** page, the **Keyboard shortcuts** page, the
   [**Language**](../configure/features-and-behavior.md#language) and
   [**Theme**](../configure/features-and-behavior.md#theme) of the UI and of your components, and the layout toggles.
@@ -125,11 +125,9 @@ is always visible.
 
 ## The row menu
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 In the dev server, the ⋯ button of a sidebar row opens a menu: open the file in your editor, copy the
-name of the story, and expand or collapse everything in a section. With versions after 0.1.0-alpha.1 it also runs the tests of the
-stories in the row.
+name of the story, and expand or collapse everything in a section. It also runs the tests of the stories in
+the row.
 
 ## Keyboard shortcuts
 

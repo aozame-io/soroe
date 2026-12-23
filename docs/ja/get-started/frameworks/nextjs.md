@@ -25,8 +25,6 @@ env = "NEXT_PUBLIC_*"
 
 ## next.config {#nextconfig}
 
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
-
 `next.config.js`、`.mjs`、`.ts`、`.mts` は、Next.js を起動せずに、Soroe の起動時に読みます（オブジェクト、関数、非同期関数のどれでも構いません）。効果が
 あるのは次の設定です。
 
@@ -237,4 +235,4 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 
 TypeScript では、`next` を入れてその型を使うか、`tsconfig.json` の `paths` で `next/*` をモックに向けてください。
 
-<!-- translated from: ea44a8916125 -->
+<!-- translated from: ecceb22cc314 -->

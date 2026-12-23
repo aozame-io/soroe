@@ -23,8 +23,6 @@ env = "NEXT_PUBLIC_*"
 
 ## next.config {#nextconfig}
 
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
-
 启动时会读取 `next.config.js`、`.mjs`、`.ts` 或 `.mts`（对象、函数或异步函数），而不启动 Next.js。以下设置有效：
 
 | 设置                                           | 效果                                                                   |
@@ -222,4 +220,4 @@ export function Logo() {
 
 使用 TypeScript 时，请安装 `next` 以使用它自己的类型，或在 `tsconfig.json` 中用 `paths` 让 `next/*` 模块指向模拟模块。
 
-<!-- translated from: ea44a8916125 -->
+<!-- translated from: ecceb22cc314 -->

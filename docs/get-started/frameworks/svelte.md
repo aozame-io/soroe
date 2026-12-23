@@ -65,8 +65,6 @@ declare module '*.svelte' {
 
 ## Writing stories in Svelte
 
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
-
 Stories can be written as Svelte markup in `*.stories.svelte` files, with the same syntax as
 Storybook 11's Svelte CSF. `defineMeta()` in `<script module>` describes the component and returns
 `Story`; every `<Story>` element is a story:

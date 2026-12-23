@@ -1,7 +1,5 @@
 # DevTools
 
-_0.1.0-alpha.1 之后新增（[更新内容](../../whats-new.md)）。_
-
 devtools 插件把浏览器 DevTools 的一些功能带入目录：指针所指元素的样式、深色模式和减少动态效果等媒体特性、放大文字、浏览器缩放、放慢动画，以及控制台。
 从未打开过 DevTools 的人也能使用，而且设置会随链接一起分享。
 
@@ -129,4 +127,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: 4d5d5b6e9aee -->
+<!-- translated from: cc5ee3068b21 -->

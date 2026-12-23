@@ -22,8 +22,6 @@ export default defineConfig({
 
 ### 按主题、区域设置或视口分别运行 {#once-per-theme-locale-or-viewport}
 
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
-
 `initialGlobals` 为本次运行的所有故事设置 [globals](../../essentials/toolbars-and-globals.md)，并优先于预览文件中的设置。要用每个值测试所有故事，
 请为每个值定义一个 Vitest 项目：
 
@@ -93,4 +91,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` 关闭无障碍检查                               |
 | `initialGlobals` | 应用于本次运行所有故事的 globals，优先于预览中的设置 |
 
-<!-- translated from: 554e936b1434 -->
+<!-- translated from: f1eae3452bef -->

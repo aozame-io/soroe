@@ -1,7 +1,5 @@
 # エージェントスキル
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 スキルは AI コーディングエージェントにカタログの扱い方を伝えます。伝えるのは、再利用するコンポーネントを探す、このプロジェクトの
 やり方でストーリーを書く、ストーリーのテストを実行する、変更のレビューを見せるといった作業の手順です。Soroe は
 Storybook 11 と同じスキル（`component-docs`、`write-stories`、`test-stories`、`ui-review`、`setup`）を、soroe のコマンド
@@ -53,4 +51,4 @@ CSF Factories を、TypeScript なら普通の `Meta` / `StoryObj` 型を使い�
 スキルを自分で書き出します。`setup` は、Vitest アドオンを足す代わりに `soroe tools test run` でストーリーを確かめ、オンラインの
 ドキュメントにはリンクしません。
 
-<!-- translated from: b56623fc77ba -->
+<!-- translated from: 92b7608efb70 -->

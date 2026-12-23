@@ -26,8 +26,6 @@
 
 ## ストーリーを実行する {#running-a-story}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
-
 `await story.run(context?)` は、カタログと同じ流れでストーリー全体を実行します。ローダー、`beforeEach`、描画、play 関数、
 `afterEach` と、`parameters.a11y.test` が `'error'` ならアクセシビリティの検査です。play 関数には、カタログと同じもの
 （`canvas`、`userEvent`、`mount`、`step` など）がすべて渡ります。どれかが失敗すると、`run()` が返す Promise は reject されます。
@@ -51,4 +49,4 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 `options.renderer` は、以降に合成・実行するすべてのストーリーのレンダラーになります。戻り値は合成済みのアノテーションで、
 `beforeAll` を呼ぶときなどに使えます。
 
-<!-- translated from: 344bbd798e73 -->
+<!-- translated from: c5c989999666 -->
