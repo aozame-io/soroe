@@ -38,8 +38,8 @@ ${log.bold('Options')}
   -o, --out <dir>    Output directory for build
   --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
-  --initial-path <p> dev: the page --open shows first (e.g. /docs/intro--docs)
-  --exact-port       dev / preview: fail when the port is taken (default: try the next ones)
+  --initial-path <p> dev / preview: the page --open shows first (e.g. /docs/intro--docs)
+  --exact-port       dev: fail when the port is taken (default: try the next ones)
   --https            dev / preview: serve over HTTPS with --ssl-cert, --ssl-key (and --ssl-ca)
   --ci               No browser opening (CI mode)
   --docs             dev / build: docs pages only in the sidebar (docs.docsMode)

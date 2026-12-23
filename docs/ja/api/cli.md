@@ -18,41 +18,41 @@ soroe <command> [options]
 | `init`                   | 設定・プレビューファイル・例のストーリーを書き出す                                                                                                    |
 | `init addon [name]`      | ローカルのアドオンを `addons/<name>/` に書き出す                                                                                                      |
 
-| オプション                   | 対象             | 意味                                                                                                                             |
-| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `--cwd <dir>`                | すべて           | プロジェクトのルート（既定は現在のフォルダ）                                                                                     |
-| `-c, --config-dir <dir>`     | `init` 以外      | `soroe.config.*`・`preview.*`・`manager.*` のあるフォルダ（[下記](#a-config-folder)）                                            |
-| `-p, --port <n>`             | `dev`、`preview` | ポート（既定は 6006 か、設定の `port`）                                                                                          |
-| `--host <host>`              | `dev`、`preview` | 待ち受けるホスト名（既定 `localhost`）                                                                                           |
-| `-o, --out <dir>`            | `build`          | 出力フォルダ                                                                                                                     |
-| `--renderer <name>`          | すべて           | `renderer` を上書きする                                                                                                          |
-| `--open`                     | `dev`、`preview` | ブラウザーを開く                                                                                                                 |
-| `--initial-path <path>`      | `dev`、`preview` | `--open` が最初に開くページ。例: `/docs/intro--docs`                                                                             |
-| `--exact-port`               | `dev`            | ポートが使用中なら失敗する（既定では次の空きポートを使う）                                                                       |
-| `--https`                    | `dev`、`preview` | HTTPS で配信する。`--ssl-cert <file>` と `--ssl-key <file>`（必要なら `--ssl-ca <file>`）を付ける                                |
-| `--docs`                     | `dev`、`build`   | サイドバーにドキュメントページだけを出す（`docs.docsMode`）                                                                      |
-| `--preview-only`             | `dev`、`build`   | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                                                |
-| `--compare <url>`            | `dev`、`build`   | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)）                                |
-| `--review <ref>`             | `build`          | この git の ref から変わったストーリーを並べたページを付ける（[変更前後の比較](../sharing/compare.md#the-stories-that-changed)） |
-| `--test`                     | `build`          | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）                                          |
-| `--check`                    | `build`          | カタログをビルドできるかだけを確かめ、出力は書かない（[下記](#check-the-build)）                                                 |
-| `--ci`                       | `dev`、`preview` | CI モード。ブラウザーを決して開かない                                                                                            |
-| `--smoke-test`               | `dev`            | サーバーが起動したら終了する。0、またはストーリーの index に失敗したら 1                                                         |
-| `--stats-json [dir]`         | `build`          | プレビューの Bun のバンドルメタファイルを `preview-stats.json` に書く（既定は出力フォルダ）                                      |
-| `--loglevel <level>`         | すべて           | `trace`、`debug`、`info`（既定）、`warn`、`error`、`silent`。設定の `logLevel` でも可                                            |
-| `--quiet`                    | すべて           | 警告とエラーだけ（`--loglevel warn`）。`dev` のアドレスは表示される                                                              |
-| `--debug`                    | すべて           | 出力を増やす（`--loglevel debug`）                                                                                               |
-| `--browser <path>`           | `test`           | 使う Chrome か Chromium（既定は `BUN_CHROME_PATH` か自動検出）                                                                   |
-| `--maxWorkers <n>`           | `test`           | 同時にストーリーを実行するブラウザーのページ数（既定は CPU 数 − 1。CPU が 2 つなら 2）                                           |
-| `--visual`                   | `test`           | スクリーンショットを基準画像とも比べる                                                                                           |
-| `-u, --update`               | `test`           | スクリーンショットを新しい基準画像として書く（`--visual` を含む）                                                                |
-| `--snapshots <dir>`          | `test`           | 基準画像のフォルダ。指定したとおりに使う                                                                                         |
-| `--report <dir>`             | `test`           | ビジュアルテストのレポートのフォルダ（既定 `catalog-visual-report`）                                                             |
-| `--missing <mode>`           | `test`           | 基準画像がまだ無いとき: `write`、`fail`、`skip`（既定は CI で `fail`、それ以外で `write`）                                       |
-| `--coverage`                 | `test`           | カバレッジレポートを書く（[テストカバレッジ](../writing-tests/test-coverage.md)）                                                |
-| `--coverage-directory <dir>` | `test`           | カバレッジレポートのフォルダ（既定 `coverage/storybook`）                                                                        |
-| `-h, --help`                 |                  | ヘルプを表示する                                                                                                                 |
-| `-v, --version`              |                  | バージョンを表示する                                                                                                             |
+| オプション                   | 対象               | 意味                                                                                                                             |
+| ---------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <dir>`                | すべて             | プロジェクトのルート（既定は現在のフォルダ）                                                                                     |
+| `-c, --config-dir <dir>`     | `init` 以外        | `soroe.config.*`・`preview.*`・`manager.*` のあるフォルダ（[下記](#a-config-folder)）                                            |
+| `-p, --port <n>`             | `dev`、`preview`   | ポート（既定は 6006 か、設定の `port`）                                                                                          |
+| `--host <host>`              | `dev`、`preview`   | 待ち受けるホスト名（既定 `localhost`）                                                                                           |
+| `-o, --out <dir>`            | `build`、`preview` | 出力フォルダ。`build` が書き出し、`preview` が配信する（既定は `catalog-static` か、設定の `outDir`）                            |
+| `--renderer <name>`          | すべて             | `renderer` を上書きする                                                                                                          |
+| `--open`                     | `dev`、`preview`   | ブラウザーを開く                                                                                                                 |
+| `--initial-path <path>`      | `dev`、`preview`   | `--open` が最初に開くページ。例: `/docs/intro--docs`                                                                             |
+| `--exact-port`               | `dev`              | ポートが使用中なら失敗する（既定では次の空きポートを使う）                                                                       |
+| `--https`                    | `dev`、`preview`   | HTTPS で配信する。`--ssl-cert <file>` と `--ssl-key <file>`（必要なら `--ssl-ca <file>`）を付ける                                |
+| `--docs`                     | `dev`、`build`     | サイドバーにドキュメントページだけを出す（`docs.docsMode`）                                                                      |
+| `--preview-only`             | `dev`、`build`     | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                                                |
+| `--compare <url>`            | `dev`、`build`     | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)）                                |
+| `--review <ref>`             | `build`            | この git の ref から変わったストーリーを並べたページを付ける（[変更前後の比較](../sharing/compare.md#the-stories-that-changed)） |
+| `--test`                     | `build`            | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）                                          |
+| `--check`                    | `build`            | カタログをビルドできるかだけを確かめ、出力は書かない（[下記](#check-the-build)）                                                 |
+| `--ci`                       | `dev`、`preview`   | CI モード。ブラウザーを決して開かない                                                                                            |
+| `--smoke-test`               | `dev`              | サーバーが起動したら終了する。0、またはストーリーの index に失敗したら 1                                                         |
+| `--stats-json [dir]`         | `build`            | プレビューの Bun のバンドルメタファイルを `preview-stats.json` に書く（既定は出力フォルダ）                                      |
+| `--loglevel <level>`         | すべて             | `trace`、`debug`、`info`（既定）、`warn`、`error`、`silent`。設定の `logLevel` でも可                                            |
+| `--quiet`                    | すべて             | 警告とエラーだけ（`--loglevel warn`）。`dev` のアドレスは表示される                                                              |
+| `--debug`                    | すべて             | 出力を増やす（`--loglevel debug`）                                                                                               |
+| `--browser <path>`           | `test`             | 使う Chrome か Chromium（既定は `BUN_CHROME_PATH` か自動検出）                                                                   |
+| `--maxWorkers <n>`           | `test`             | 同時にストーリーを実行するブラウザーのページ数（既定は CPU 数 − 1。CPU が 2 つなら 2）                                           |
+| `--visual`                   | `test`             | スクリーンショットを基準画像とも比べる                                                                                           |
+| `-u, --update`               | `test`             | スクリーンショットを新しい基準画像として書く（`--visual` を含む）                                                                |
+| `--snapshots <dir>`          | `test`             | 基準画像のフォルダ。指定したとおりに使う                                                                                         |
+| `--report <dir>`             | `test`             | ビジュアルテストのレポートのフォルダ（既定 `catalog-visual-report`）                                                             |
+| `--missing <mode>`           | `test`             | 基準画像がまだ無いとき: `write`、`fail`、`skip`（既定は CI で `fail`、それ以外で `write`）                                       |
+| `--coverage`                 | `test`             | カバレッジレポートを書く（[テストカバレッジ](../writing-tests/test-coverage.md)）                                                |
+| `--coverage-directory <dir>` | `test`             | カバレッジレポートのフォルダ（既定 `coverage/storybook`）                                                                        |
+| `-h, --help`                 |                    | ヘルプを表示する                                                                                                                 |
+| `-v, --version`              |                    | バージョンを表示する                                                                                                             |
 
 ## 環境変数 {#environment-variables}
 
@@ -131,4 +131,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: bf03f08e0fb1 -->
+<!-- translated from: c64fe487cf60 -->
