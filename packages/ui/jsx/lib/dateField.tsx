@@ -3,7 +3,7 @@
 import { cx } from '../../src/dom';
 import { TextField } from '../field';
 import { calendarOf } from './calendars';
-import { useGivenLocale } from './context';
+import { localeTag, useGivenLocale } from './context';
 import { typedDate, typedLocale } from './dateParts';
 import { inputOf, keepTyped, type FieldEvent } from './input';
 import { PartsField, type PartsProps } from './partsField';
@@ -68,7 +68,7 @@ const BIRTHDAY = { year: 'bday-year', month: 'bday-month', day: 'bday-day' };
 export function DateField(all: DateFieldProps) {
   const { locale: own, native = false, autoComplete = 'off', ...props } = all;
   const given = useGivenLocale();
-  const locale = own ?? given;
+  const locale = localeTag(own) ?? given;
   if (native || locale === undefined)
     return <BrowserField {...props} type="date" autoComplete={autoComplete} />;
   const typed = typedLocale(locale);
@@ -100,7 +100,7 @@ export type TimeFieldProps = PartsProps & {
 export function TimeField(all: TimeFieldProps) {
   const { locale: own, native = false, step, ...props } = all;
   const given = useGivenLocale();
-  const locale = own ?? given;
+  const locale = localeTag(own) ?? given;
   if (native || locale === undefined) return <BrowserField {...props} type="time" step={step} />;
   const hasSeconds = step !== undefined && step < 60;
   const parts = once(`time ${String(hasSeconds)} ${locale}`, locale, () =>

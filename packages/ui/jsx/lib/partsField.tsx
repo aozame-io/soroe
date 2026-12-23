@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useId, useRef, useState } from '#jsx';
+import { useEffect, useId, useRef, useState, WRITES_SELECT_VALUE } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { takeKey, type ListKeyEvent } from '../listNav';
@@ -87,20 +87,37 @@ export function PartsField(props: OwnProps) {
   const id = given ?? ownId;
   const groupRef = useRef<HTMLSpanElement>(null);
   /** What is typed so far, and the value it comes to. Another value from outside takes its place. */
-  const [typed, setTyped] = useState<{ value: string | undefined; texts: Texts }>({
+  const [typed, setTyped] = useState<{ value: string | undefined; texts: Texts; isPast?: true }>({
     value: undefined,
     texts: {},
   });
   /** While something is typed, an unfinished date is not yet a wrong one. */
   const [isLeft, setIsLeft] = useState(true);
-  const texts =
-    typed.value === value ? typed.texts : value === undefined ? {} : typing.textsOf(value);
+  // What was typed before another value came from outside does not come back with its value. Only
+  // a value that changes counts: hono draws the typed texts first and the new value after
+  // (Seen while drawing, not after: by then the next key may have been typed.)
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    if (typed.value !== value)
+      setTyped((now) =>
+        now.value === value || now.isPast === true ? now : { ...now, isPast: true },
+      );
+  }
+  const isOwn = typed.value === value && typed.isPast !== true;
+  const texts = isOwn ? typed.texts : value === undefined ? {} : typing.textsOf(value);
   const wordOf = (part: PartName): string =>
     texts[part] ?? (part === 'dayPeriod' ? 'am' : typing.start[part]) ?? '';
+  /** The part the typing went on to. Its text stays selected until something is typed there. */
+  const nextRef = useRef<Control | undefined>(undefined);
   useEffect(() => {
     // hono/jsx does not write the value of a <select>
     for (const el of controlsIn(groupRef.current))
       if (el instanceof HTMLSelectElement) el.value = wordOf(partOf(el));
+    // hono/jsx draws twice after a part is typed, and writing the value again drops the selection:
+    // the next digit would then be put after the old ones, and thrown away
+    const next = nextRef.current;
+    if (next instanceof HTMLInputElement && next === document.activeElement) next.select();
   });
 
   const names = new Intl.DisplayNames(locale, { type: 'dateTimeField' });
@@ -115,12 +132,15 @@ export function PartsField(props: OwnProps) {
   };
   const go = (from: Control, by: 1 | -1): void => {
     const all = controlsIn(groupRef.current);
-    all[all.indexOf(from) + by]?.focus();
+    const to = all[all.indexOf(from) + by];
+    to?.focus();
+    nextRef.current = to;
   };
 
   const type = (e: FieldEvent, isDone: boolean): void => {
     const input = controlOf(e);
     if (input === undefined) return;
+    nextRef.current = undefined;
     const limits = typing.limits[partOf(input)];
     if (limits === undefined || !isDone) {
       if (limits === undefined) report();
@@ -211,7 +231,12 @@ export function PartsField(props: OwnProps) {
           onChange={(e: FieldEvent) => type(e, true)}
         >
           {choices.map((choice) => (
-            <option key={choice.id} value={choice.id}>
+            <option
+              key={choice.id}
+              value={choice.id}
+              // React and Preact mark it themselves, and React warns when a caller does
+              selected={WRITES_SELECT_VALUE ? undefined : choice.id === wordOf(part)}
+            >
               {choice.title}
             </option>
           ))}

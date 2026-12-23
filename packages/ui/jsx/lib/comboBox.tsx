@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ChevronDownIcon } from '#icons';
-import { useEffect, useRef, type ReactNode } from '#jsx';
+import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
 import { TextField } from '../field';
@@ -59,6 +59,17 @@ function Field<T extends ListItem>(
   const popup = useRef<HTMLDivElement>(null);
   const { open } = combo;
   useEffect(() => (open ? showBeside(popup.current, field.current) : undefined), [open]);
+  // The list has the name of the field. Without `aria-label` that is a `<label>` of the page, such
+  // as the one of a `FormField`, which only the page knows
+  const ownLabel = props['aria-label'];
+  const [labelOf, setLabelOf] = useState<{ id?: string; text?: string }>({});
+  useEffect(() => {
+    const label =
+      ownLabel === undefined ? field.current?.querySelector('input')?.labels?.[0] : undefined;
+    const next =
+      label === undefined ? {} : label.id === '' ? { text: label.textContent } : { id: label.id };
+    setLabelOf((now) => (now.id === next.id && now.text === next.text ? now : next));
+  }, [ownLabel, id]);
   const count = combo.shown.length;
   const status = loading ?? countText(count);
   const isEmpty = loading !== undefined || count === 0;
@@ -70,7 +81,7 @@ function Field<T extends ListItem>(
           {...combo.input}
           {...(id === undefined ? {} : { id })}
           className={s['input']}
-          aria-label={props['aria-label']}
+          aria-label={ownLabel}
           aria-describedby={props['aria-describedby']}
           invalid={invalid}
           required={required}
@@ -100,7 +111,10 @@ function Field<T extends ListItem>(
       <div {...MANUAL} ref={popup} className={s['popup']}>
         <Options
           {...combo.list}
-          aria-label={props['aria-label'] ?? openLabel}
+          aria-label={
+            labelOf.id === undefined ? (ownLabel ?? labelOf.text ?? openLabel) : undefined
+          }
+          aria-labelledby={labelOf.id}
           aria-multiselectable={props.multiple === true ? 'true' : undefined}
           aria-busy={loading === undefined ? undefined : 'true'}
           selected={selected}
