@@ -34,6 +34,47 @@ export default function Shop() {
 - Your content is in `<main>`. The first press of Tab offers a link that skips to it
 - `width="s"` and `center` put one small thing in the middle, such as a form to sign in. Leave `title`, `actions` and `nav` out, and there is no bar
 
+### A side panel at the end
+
+`aside` puts a second side beside the content, at the end of the window: the details of the row that is chosen, settings, the headings
+of the page, a chat. `asideLabel` says what it is, for its button and for screen readers.
+
+```tsx file=src/Orders.tsx live
+import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '#orders', current: true },
+  { title: 'Products', href: '#products' },
+];
+
+export default function Orders() {
+  return (
+    <AppLayout
+      title="Coffee shop"
+      nav={<NavList label="Pages" items={PAGES} />}
+      aside={
+        <Stack>
+          <Heading level={2}>Order 1042</Heading>
+          <p>Two bags of the house blend.</p>
+          <Button>Print the label</Button>
+        </Stack>
+      }
+      asideLabel="Details"
+      asideResizable
+    >
+      <Heading level={1}>Orders</Heading>
+    </AppLayout>
+  );
+}
+```
+
+- A button at the end of the bar closes the panel and opens it again. While it is closed, the content has its room
+- With `asideResizable` the edge of the panel can be dragged, from 240px to 640px. With the keys: Tab to the edge, then the arrow keys, Home and End
+- In a narrow window the panel is in a `Drawer` that the same button opens
+- To open it from the app, for a row that was pressed, keep `asideOpen` yourself and change it in `onAsideOpenChange`. In a narrow window the same value opens the drawer. `asideWidth` and `onAsideWidthChange` do the same for the width, to keep it for the next visit
+- `navCollapsible` puts the button of the menu in a wide window too. It hides the pages and shows them again
+- Closing and opening in a wide window needs JavaScript in the browser. Where hono draws on the server alone, decide `asideOpen` there, for example from the address
+
 <!-- props: AppLayout -->
 
 ## Beside and below

@@ -327,6 +327,21 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "发送表单时两个字段的名称：`['from', 'to']`。",
   'The page itself.': '页面的内容。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
+    '菜单按钮在宽窗口中也会出现，按下它可以隐藏页面列表，再按一次则恢复。',
+  'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
+    '显示在内容旁边的末端一侧：所选项的详情、设置、页面的标题列表、聊天等。栏里的按钮可以关闭和打开它。在小屏幕上它放进 `Drawer`。',
+  'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
+    '`aside` 的名称，供它的按钮、屏幕阅读器和 `Drawer` 的标题使用。例如 `Details`。',
+  'Whether `aside` is open, where the app keeps that: with `onAsideOpenChange`.':
+    '`aside` 是否打开。由应用自己保存时，与 `onAsideOpenChange` 一起使用。',
+  'Whether it is open at first, where the app does not keep that. Open unless this is `false`.':
+    '应用不自己保存时，最初是否打开。不是 `false` 就是打开的。',
+  'The edge of `aside` can be dragged, and moved with the arrow keys: from 240px to 640px.':
+    '可以拖动 `aside` 的边缘，或用方向键移动它，在 240px 到 640px 之间改变宽度。',
+  'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
+    '`aside` 的宽度（px）。由应用自己保存时，与 `onAsideWidthChange` 一起使用。',
+  'How wide it is at first: 320px.': '最初的宽度。不写时为 320px。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     '页面列表（`NavList`）：显示在侧边，在小屏幕上则收进由按钮打开的 `Drawer`。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':

@@ -149,6 +149,11 @@ test('a rating and the people who are not shown have their words in each languag
   expect([en.levels(2), en.edit('Title')]).toEqual(['2 more levels', 'Edit Title']);
   expect([ja.levels(2), ja.edit('題名')]).toEqual(['ほか 2 階層', '題名を編集']);
   expect([zhHans.levels(2), zhHans.edit('标题')]).toEqual(['另外 2 级', '编辑标题']);
+  expect([en.resize('Details'), ja.resize('詳細'), zhHans.resize('详情')]).toEqual([
+    'Resize Details',
+    '詳細の幅を変える',
+    '调整详情的宽度',
+  ]);
 });
 
 test('a board and a schedule have their words in each language', () => {

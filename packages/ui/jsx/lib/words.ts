@@ -78,6 +78,10 @@ export type Words = {
   pause: string;
   volume: string;
   mute: string;
+  /** AppLayout: the part beside the content where the app gives it no name. */
+  sidePanel: string;
+  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+  resize: (label: string) => string;
 };
 
 export const en: Words = {
@@ -140,6 +144,8 @@ export const en: Words = {
   pause: 'Pause',
   volume: 'Volume',
   mute: 'Mute',
+  sidePanel: 'Side panel',
+  resize: (label) => `Resize ${label}`,
 };
 
 export { ja } from './wordsJa';

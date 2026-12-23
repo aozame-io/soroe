@@ -58,4 +58,6 @@ export const zhHans: Words = {
   pause: '暂停',
   volume: '音量',
   mute: '静音',
+  sidePanel: '侧边栏',
+  resize: (label) => `调整${label}的宽度`,
 };
