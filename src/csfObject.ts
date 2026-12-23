@@ -1,53 +1,18 @@
 /** Object literals of a CSF file, read from their text without executing it. */
 
-const QUOTES = new Set(['"', "'", '`']);
+import { codeMask } from './csf/codeMask';
 
-/** Index just past the string literal that starts at `start` (which must be a quote). */
-function skipString(code: string, start: number): number {
-  const quote = code[start];
-  let i = start + 1;
-  while (i < code.length && code[i] !== quote) i += code[i] === '\\' ? 2 : 1;
-  return i + 1;
-}
-
-/**
- * Index just past the comment that starts at `start`, or `start` when none does. Comments are
- * skipped like strings: an apostrophe in `// it's` would otherwise open a string.
- */
-function skipComment(code: string, start: number): number {
-  if (code[start] !== '/') return start;
-  if (code[start + 1] === '/') {
-    const end = code.indexOf('\n', start + 2);
-    return end === -1 ? code.length : end;
-  }
-  if (code[start + 1] === '*') {
-    const end = code.indexOf('*/', start + 2);
-    return end === -1 ? code.length : end + 2;
-  }
-  return start;
-}
-
-/** Source of the bracketed expression that starts at `start` (an opening `{`), quotes respected. */
+/** Source of the bracketed expression that starts at `start` (an opening `{`): to its own `}`. */
 export function balanced(code: string, start: number): string {
+  const mask = codeMask(code);
   let depth = 0;
-  let i = start;
-  while (i < code.length) {
-    const c = code[i] ?? '';
-    if (QUOTES.has(c)) {
-      i = skipString(code, i);
-      continue;
-    }
-    const afterComment = skipComment(code, i);
-    if (afterComment !== i) {
-      i = afterComment;
-      continue;
-    }
+  for (let i = start; i < mask.length; i += 1) {
+    const c = mask[i];
     if (c === '{') depth += 1;
-    if (c === '}') {
+    else if (c === '}') {
       depth -= 1;
       if (depth === 0) return code.slice(start, i + 1);
     }
-    i += 1;
   }
   return code.slice(start);
 }
@@ -55,32 +20,23 @@ export function balanced(code: string, start: number): string {
 const OPEN = new Set(['{', '[', '(']);
 const CLOSE = new Set(['}', ']', ')']);
 
-/** Splits `body` at top-level commas (ignores commas inside brackets and strings). */
+/** Splits `body` at its top-level commas: not those inside brackets, strings or comments. */
 function splitTopLevel(body: string): string[] {
+  const mask = codeMask(body);
   const segments: string[] = [];
   let depth = 0;
   let segStart = 0;
-  let i = 0;
-  while (i < body.length) {
-    const c = body[i] ?? '';
-    if (QUOTES.has(c)) {
-      i = skipString(body, i);
-      continue;
-    }
-    const afterComment = skipComment(body, i);
-    if (afterComment !== i) {
-      i = afterComment;
-      continue;
-    }
+  for (let i = 0; i < mask.length; i += 1) {
+    const c = mask[i] ?? '';
     if (OPEN.has(c)) depth += 1;
     else if (CLOSE.has(c)) depth -= 1;
     else if (c === ',' && depth === 0) {
       segments.push(body.slice(segStart, i));
       segStart = i + 1;
     }
-    i += 1;
   }
-  segments.push(body.slice(segStart));
+  // A comment behind the last value is not part of it (`title: 'A' // note`)
+  segments.push(body.slice(segStart, Math.max(segStart, mask.trimEnd().length)));
   return segments;
 }
 
