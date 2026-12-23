@@ -13,7 +13,9 @@ import { outputPath } from './iframe';
 export async function resolveAssetUrls(outputs: BuildArtifact[]): Promise<Map<string, Blob>> {
   const files = new Map<string, Blob>(outputs.map((o) => [outputPath(o.path), o]));
   const assets = new Set(
-    [...files.keys()].filter((path) => !/\.(?:js|css|html)$/u.test(path)).map((p) => basename(p)),
+    [...files.keys()]
+      .filter((path) => !/\.(?:js|css|html|map)$/u.test(path))
+      .map((p) => basename(p)),
   );
   if (assets.size === 0) return files;
   const scripts = [...files].filter(([path]) => path.endsWith('.js'));

@@ -113,7 +113,14 @@ export type ToManager =
    */
   | { type: 'docsRendered'; id: string; ms: number; parameters?: Parameters }
   | { type: 'action'; id: string; name: string; args: unknown[]; time: number }
-  | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
+  | {
+      type: 'playStatus';
+      id: string;
+      status: PlayStatus;
+      steps: PlayStep[];
+      error?: string;
+      stack?: string | undefined;
+    }
   | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }
   | { type: 'navigate'; id: string }
   | {

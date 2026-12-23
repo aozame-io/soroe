@@ -36,6 +36,10 @@ export type BuildOptions = ConfigOverrides & {
   statsJson?: string | boolean | undefined;
   /** Build for `test --coverage` (see `bundlePreview`). */
   coverage?: boolean | undefined;
+  /** Write a source map beside each script of the preview, for the lines of a test's errors. */
+  sourceMaps?: boolean | undefined;
+  /** Bundle the development code of React and others, which warns of mistakes (default: `production`). */
+  mode?: 'development' | 'production' | undefined;
   /** `--check`: the same build, but nothing is written and the output folder stays as it is. */
   check?: boolean | undefined;
   /** `--review <ref>`: adds a review page of the stories changed since the branch forked from this git ref. */
@@ -61,7 +65,17 @@ async function writeOutput(
 
 /** Build a fully static catalog (deployable to any static host). */
 export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
-  const { cwd, quiet, statsJson, coverage, check, review, ...overrides } = opts;
+  const {
+    cwd,
+    quiet,
+    statsJson,
+    coverage,
+    sourceMaps,
+    mode = 'production',
+    check,
+    review,
+    ...overrides
+  } = opts;
   if (check === true && statsJson === true)
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
@@ -87,7 +101,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const changed =
     review === undefined || config.previewOnly ? undefined : changedReview(config, index, review);
   const [preview, manager, astro, reviewed] = await Promise.all([
-    bundlePreview(config, page, 'production', coverage === true),
+    bundlePreview(config, page, mode, { coverage, sourceMaps }),
     config.previewOnly ? undefined : buildManager(config),
     // Astro stories need a bundler plugin of the project's: without one there is nothing to load
     config.plugins.length === 0
