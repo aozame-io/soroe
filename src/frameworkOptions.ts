@@ -59,6 +59,23 @@ export function angularPreset(
   return [{ name: ownPath('#internal/angular/preset'), options: { root, project } }];
 }
 
+/**
+ * The addons of a project, in the order they load: its framework when that is a preset of its own
+ * (not the name of a built-in renderer), what its renderer brings, then the ones it lists.
+ */
+export function addonEntries(
+  user: { framework?: AddonEntry | undefined; addons?: AddonEntry[] | undefined },
+  builtin: string | undefined,
+  renderer: string,
+  root: string,
+): AddonEntry[] {
+  return [
+    ...(user.framework === undefined || builtin !== undefined ? [] : [user.framework]),
+    ...angularPreset(renderer, root, user.framework),
+    ...(user.addons ?? []),
+  ];
+}
+
 const TANSTACK_PRESET = ownPath('#internal/frameworks/tanstack/preset');
 
 const nameOf = (framework: AddonEntry | undefined): string | undefined =>

@@ -51,6 +51,8 @@ describe('recognising an Angular project', () => {
       expect(story).toContain("from '@soroe/soroe/angular'");
       expect(story).toContain('props: args,');
       expect(story).toContain('{{ label }}</button>`');
+      const bunfig = await Bun.file(join(dir, 'bunfig.toml')).text();
+      expect(bunfig).toContain('plugins = ["@soroe/soroe/plugins/angular"]');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

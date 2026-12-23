@@ -163,10 +163,13 @@ function toSecurity(value: unknown): UserConfig['security'] {
 function toCore(value: unknown): UserConfig['core'] {
   if (!isRecord(value)) return undefined;
   const allowed = value['allowedHosts'];
-  if (allowed === true) return { allowedHosts: true };
-  return Array.isArray(allowed)
-    ? { allowedHosts: allowed.filter((v): v is string => typeof v === 'string' && v !== '') }
+  const hosts = Array.isArray(allowed)
+    ? allowed.filter((v): v is string => typeof v === 'string' && v !== '')
     : undefined;
+  return {
+    allowedHosts: allowed === true ? true : hosts,
+    crossOriginIsolated: value['crossOriginIsolated'] === true,
+  };
 }
 
 function toBuild(value: unknown): UserConfig['build'] {

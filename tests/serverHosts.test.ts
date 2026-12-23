@@ -180,3 +180,42 @@ test('core.allowedHosts names the hosts of a proxy; true stops the check', async
     await rm(project, { recursive: true, force: true });
   }
 });
+
+test('core.crossOriginIsolated sends COOP and COEP with the pages and static files', async () => {
+  const project = await mkdtemp(join(tmpdir(), 'soroe-dev-isolated-'));
+  await Bun.write(
+    join(project, 'src/A.stories.ts'),
+    'export default {};\nexport const One = {};\n',
+  );
+  await Bun.write(join(project, 'public/file.txt'), 'static');
+  await Bun.write(
+    join(project, 'on/soroe.config.ts'),
+    'export default { core: { crossOriginIsolated: true } };\n',
+  );
+  await Bun.write(join(project, 'off/soroe.config.ts'), 'export default { core: {} };\n');
+  const start = (configDir: string): Promise<DevServer> =>
+    startDevServer({ cwd: project, configDir, renderer: 'vanilla', port: 0 });
+  const headers = async (dev: DevServer, path: string): Promise<(string | null)[]> => {
+    const res = await fetch(`${dev.url}${path}`);
+    await res.text();
+    return [
+      res.headers.get('cross-origin-opener-policy'),
+      res.headers.get('cross-origin-embedder-policy'),
+    ];
+  };
+  const on = await start('on');
+  const off = await start('off');
+  try {
+    const paths = ['', 'iframe.html', 'file.txt'];
+    expect(await Promise.all(paths.map((path) => headers(on, path)))).toEqual(
+      paths.map(() => ['same-origin', 'require-corp']),
+    );
+    expect(await Promise.all(paths.map((path) => headers(off, path)))).toEqual(
+      paths.map(() => [null, null]),
+    );
+  } finally {
+    await on.close();
+    await off.close();
+    await rm(project, { recursive: true, force: true });
+  }
+});
