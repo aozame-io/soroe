@@ -58,9 +58,9 @@ const STORY_CALL = new RegExp(String.raw`=\s*(?<name>${IDENTIFIER})\.story\(`, '
 
 /**
  * Optional CSF Factory call in front of an object literal: `preview.meta({`, `meta.story({`,
- * `Primary.extend({` (Storybook's CSF 4). Stops at `;` / `=` so it never runs into the next statement.
+ * `Primary.extend({`, and `definePreview({` of the preview file (Storybook's CSF 4). Stops at `;` / `=` so it never runs into the next statement.
  */
-const FACTORY_CALL = String.raw`(?:[^;=]*?\.(?:meta|story|extend)\(\s*)?`;
+const FACTORY_CALL = String.raw`(?:(?:[^;=]*?\.(?:meta|story|extend)|definePreview)\(\s*)?`;
 
 /**
  * Best-effort: find the object literal of `export default {...}`, `const meta = {...}` or

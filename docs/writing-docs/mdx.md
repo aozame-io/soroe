@@ -98,6 +98,10 @@ See the [Button page](?path=/docs/components-button--docs) or
 [its disabled state](?path=/story/components-button--disabled).
 ```
 
+Such a link opens the page or the story, and nothing else of the address counts. For an address with more in it, such
+as `&compare=slider`, or one that is not a page or a story, write `<a href="./?path=…" target="_top">`: the browser
+then loads that address.
+
 ## Using your own components
 
 MDX can import and render your components (React or hono/jsx):

@@ -9,6 +9,7 @@ import { addons } from '@soroe/soroe/manager';
 const TOOLS = {
   backgrounds: ['storybook/background'],
   color: ['soroe/color-picker/tool'],
+  density: ['global:density'],
   inspect: ['soroe/devtools/inspect'],
   link: ['copy', 'eject'],
   locale: ['soroe/i18n/tool'],

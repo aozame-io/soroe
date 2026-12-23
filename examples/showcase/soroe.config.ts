@@ -1,4 +1,5 @@
 import { defineConfig } from '@soroe/soroe';
+import remarkGfm from 'remark-gfm';
 
 /** Everything Soroe can show in a static build, in one catalog: the first one the website points to. */
 export default defineConfig({
@@ -11,8 +12,13 @@ export default defineConfig({
     // Another one, which keeps the toolbar short (addons/tools)
     './addons/tools',
     '@soroe/addon-a11y',
-    '@soroe/addon-mdx',
+    // Tables in MDX pages, as with Storybook's docs addon
+    {
+      name: '@soroe/addon-mdx',
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
     '@soroe/addon-flow',
+    '@soroe/addon-baseline',
     '@soroe/soroe/addons/themes',
     '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/react-i18next',
@@ -25,6 +31,8 @@ export default defineConfig({
     '@soroe/soroe/addons/msw',
   ],
   staticDirs: ['public', '../apps/shared/public'],
+  // Left out of the sidebar until someone asks for it in the filter next to the search
+  tags: { experimental: { defaultFilterSelection: 'exclude' } },
   // The address without a story opens the first entry: the dashboard
   storySort: {
     order: [
@@ -34,7 +42,7 @@ export default defineConfig({
       ['Button', ['Overview', '*'], '*'],
       'Quality',
       'Guide',
-      ['Welcome', '*'],
+      ['Welcome', 'Everything to try', '*'],
     ],
     includeNames: true,
   },

@@ -388,6 +388,11 @@ body.dark #docs-root {
   padding-inline-start: 0;
 }
 
+/* The Density menu (.soroe/preview.tsx) */
+[data-density="compact"] :is(.orders th, .orders td) {
+  padding-block: 2px;
+}
+
 /* On a phone the status matters more than the day */
 @media (width < 480px) {
   .orders tr > :nth-child(3) {
@@ -726,8 +731,64 @@ body.dark #docs-root {
   color: #b6bcc6;
 }
 
+/* Quantity and timer */
+
+.quantity {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.quantity output {
+  min-width: 3ch;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.timer {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+.timer__cup {
+  width: 96px;
+  height: 96px;
+  border: 8px solid var(--line);
+  border-block-start-color: var(--brand);
+  border-radius: 50%;
+}
+
+.timer__cup--running {
+  animation: spin 2s linear infinite;
+}
+
+.timer__buttons {
+  display: flex;
+  gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button__spinner {
     animation-duration: 4s;
+  }
+
+  .timer__cup--running {
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .timer__cup {
+    border-color: var(--muted);
+    border-block-start-color: var(--text);
+  }
+}
+
+@media print {
+  .timer__buttons {
+    display: none;
   }
 }

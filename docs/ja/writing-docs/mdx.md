@@ -96,6 +96,9 @@ See the [Button page](?path=/docs/components-button--docs) or
 [its disabled state](?path=/story/components-button--disabled).
 ```
 
+`?path=` から書いたリンクはページかストーリーを開くだけで、アドレスのほかの部分は使われません。`&compare=slider` のような指定を付けたアドレスや、
+ページでもストーリーでもないアドレスへは、`<a href="./?path=…" target="_top">` と書きます。ブラウザーがそのアドレスを読み込みます。
+
 ## 自分のコンポーネントを使う {#using-your-own-components}
 
 MDX では、自分のコンポーネント（React か hono/jsx）をインポートして描画できます。
@@ -141,4 +144,4 @@ export default defineConfig({
 - 開発サーバーで MDX ファイルを保存すると、そのページだけをコンパイルし直して描画します。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーはプロジェクトのレンダラーが描画します。
 
-<!-- translated from: e4a413ba56b0 -->
+<!-- translated from: 75cc7c75e3f6 -->

@@ -39,7 +39,7 @@ addons.setConfig({
 
 Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `storybook/outline`,
 `storybook/viewport`, `storybook/measure-addon/tool`, `soroe/color-picker/tool`, `fullscreen`, `eject`, `copy`, `addons`,
-`renderTime`, and those of addons.
+`renderTime`, `global:<name>` for a menu of your own [globals](../essentials/toolbars-and-globals.md), and those of addons.
 
 ## Language
 

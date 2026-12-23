@@ -78,6 +78,7 @@ const globalPickers = (app: App): Item[] =>
           id: `global:${isLanguageGlobal(name) ? 'locale' : name}`,
           content: <GlobalPicker app={app} name={name} type={type} />,
         }))
+        .filter(({ id }) => !isHidden(id))
     : [];
 
 /** What stands at the end of the row, before the button of the panel. */
