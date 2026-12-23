@@ -1,0 +1,23 @@
+---
+import { shout } from '~/lib/format';
+import nav from '~/data/nav.json';
+import Badge from '@components/Badge.astro';
+type Props = { title: string; accent?: string; raw?: string; active?: boolean };
+const { title, accent = 'rgb(200, 0, 0)', raw = '<em>raw</em>', active = false } = Astro.props;
+const hasFooter = Astro.slots.has('footer');
+---
+<article class:list={['card', { active }, hasFooter && 'with-footer']}>
+  <h2>{shout(title)}</h2>
+  <Badge label={nav.items.join('|')} />
+  <div class="raw" set:html={raw} />
+  <slot />
+  {hasFooter && <footer><slot name="footer" /></footer>}
+  <Fragment set:html={`<i class='frag'>fragment</i>`} />
+</article>
+<style lang="scss" define:vars={{ accent }}>
+  $pad: 12px;
+  .card { padding: $pad; h2 { color: var(--accent); } }
+</style>
+<style is:global>
+  .frag { text-decoration: underline; }
+</style>

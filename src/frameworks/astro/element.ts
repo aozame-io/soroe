@@ -10,8 +10,10 @@ import {
   isAstroResult,
   RENDER_ENDPOINT,
   requestKey,
+  SAVES,
   STATIC_DIR,
   toRequest,
+  UNREAD_FILE,
   type AstroResult,
   type AstroStub,
 } from './key';
@@ -36,6 +38,17 @@ function prerendered(): Promise<Set<string> | undefined> {
   return manifest;
 }
 
+/** Why the build could not read the stories of some files. */
+async function unreadFiles(): Promise<string[]> {
+  try {
+    const res = await fetch(`./${STATIC_DIR}/${UNREAD_FILE}`);
+    const list: unknown = res.ok ? await res.json() : [];
+    return Array.isArray(list) ? list.filter((text) => typeof text === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 async function request(body: string, key: string): Promise<Response> {
   const keys = await prerendered();
   if (keys === undefined)
@@ -45,6 +58,9 @@ async function request(body: string, key: string): Promise<Response> {
       headers: { 'content-type': 'application/json' },
     });
   if (keys.has(key)) return fetch(`./${STATIC_DIR}/${key}.json`);
+  const unread = await unreadFiles();
+  if (unread.length > 0)
+    throw new Error(`astro: the build could not read these stories.\n${unread.join('\n')}`);
   throw new Error(
     "astro: a static build only has each story's initial args. Change args of .astro stories in `soroe dev`.",
   );
@@ -73,10 +89,17 @@ function applyCss(css: string[]): void {
   if (prev === null) document.head.append(el);
 }
 
+/** How often a stand-in of an `.astro` file has run: again after each save of one (dev). */
+function astroSaves(): number {
+  const count: unknown = Reflect.get(globalThis, Symbol.for(SAVES));
+  return typeof count === 'number' ? count : 0;
+}
+
 export class AstroElement extends HTMLElement {
   #component: AstroStub | undefined;
   #props: Record<string, unknown> = {};
   #last = '';
+  #saves = 0;
   /** Settles when the latest HTML is in place (the renderer awaits it before `play`). */
   ready: Promise<void> = Promise.resolve();
 
@@ -103,8 +126,11 @@ export class AstroElement extends HTMLElement {
     if (stub === undefined) return;
     const req = toRequest(stub.id, this.#props);
     const body = JSON.stringify(req);
-    if (body === this.#last) return;
+    // After a save of an `.astro` file the same request gives other HTML
+    const saves = astroSaves();
+    if (body === this.#last && saves === this.#saves) return;
     this.#last = body;
+    this.#saves = saves;
     this.ready = this.#show(body, requestKey(req));
   }
 
@@ -112,9 +138,11 @@ export class AstroElement extends HTMLElement {
     // `component` and `props` are set one after the other: ask only for what is left once both are in
     // (a static build has no HTML for the component without its args).
     await Promise.resolve();
-    if (this.#last !== body) return;
+    const saves = this.#saves;
+    const latest = (): boolean => this.#last === body && this.#saves === saves;
+    if (!latest()) return;
     const result = await fetchResult(body, key);
-    if (this.#last !== body) return;
+    if (!latest()) return;
     applyCss(result.css);
     // The HTML comes from this project's own dev server or static build (the component's own output)
     this.innerHTML = result.html;
