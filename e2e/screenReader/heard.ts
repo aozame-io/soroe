@@ -54,11 +54,18 @@ export const test = screenReaderTest.extend<{ heard: Heard }>({
     };
     await provide({
       keyTo: async (to, key = 'Tab') => {
+        // evaluateAll は待たない。目当てが今は画面に無くてもよい（検索欄にいる間、サイドバーの木は消える）。
+        // hasFocus も見る: フォーカスがブラウザーのツールバーへ出ても、activeElement は元のまま残る
+        const isThere = (): Promise<boolean> =>
+          to.evaluateAll(
+            (els) => document.hasFocus() && els.some((el) => el === document.activeElement),
+          );
+        // もう目当てにいるなら、いちど出て入り直す。来たときに読まれる文を聞くため
+        // （ページに入るとき、読み上げソフトが最初の欄にフォーカスを置くことがある）
+        if (key === 'Tab' && (await isThere())) await screenReader.press('Shift+Tab');
         /* oxlint-disable eslint/no-await-in-loop -- キーは 1 つずつ順に押す */
         for (let i = 0; i < MAX_KEYS; i += 1) {
-          // evaluateAll は待たない。目当てが今は画面に無くてもよい（検索欄にいる間、サイドバーの木は消える）
-          if (await to.evaluateAll((els) => els.some((el) => el === document.activeElement)))
-            return;
+          if (await isThere()) return;
           await screenReader.press(key);
         }
         /* oxlint-enable eslint/no-await-in-loop */

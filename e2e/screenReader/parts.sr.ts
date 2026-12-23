@@ -141,6 +141,11 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
     await heard.after(() => heard.keyTo(field), /Message/u);
     await screenReader.type('Hello');
     // The reply comes in piece by piece. It is said once, when it is whole
-    await heard.after(() => screenReader.press('Enter'), /Here is a short answer/u);
+    await heard.after(async () => {
+      await screenReader.press('Enter');
+      await expect(page.getByRole('status')).toContainText('Here is a short answer');
+      // Orca's record only fills while a key is pressed through it: a key that does nothing
+      await screenReader.press('Shift');
+    }, /Here is a short answer/u);
   });
 });
