@@ -4,7 +4,7 @@
  * story's initial args (static build). `astro` and `@astrojs/compiler` load only when the
  * project lists the Astro plugin in bunfig.toml.
  */
-import { dirname, join, resolve, sep } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 import type { experimental_AstroContainer } from 'astro/container';
 import type { loadRenderers as LoadRenderersFn } from 'astro/virtual-modules/container.js';
@@ -15,10 +15,12 @@ import { isVirtual } from '../../indexer/customIndexer';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
 import { isOwnJsonRequest, type HostRules } from '../../request/hosts';
+import { css, mtimes, register } from './compile';
 import {
   requestKey,
   STATIC_DIR,
   toRequest,
+  UNREAD_FILE,
   type AstroFailure,
   type AstroRequest,
   type AstroResult,
@@ -33,62 +35,13 @@ export function usesAstro(config: ResolvedConfig): boolean {
   return config.plugins.some((p) => resolve(p) === PLUGIN);
 }
 
-const css = new Map<string, string[]>();
-const mtimes = new Map<string, number>();
-let registered = false;
+const isOwn = (path: string, root: string): boolean =>
+  path.startsWith(root + sep) && !path.includes(`${sep}node_modules${sep}`);
 
 /**
- * `@astrojs/compiler`. Astro itself no longer brings it (Astro 7 compiles with
- * `@astrojs/compiler-rs`), so a project that only has `astro` gets told what to install.
+ * Drops the project's modules after an edit, so the next import reads them again. What an `.astro`
+ * file imports (a helper, a data file) counts too: {@link remember} notes when each was read.
  */
-export async function astroCompiler<T>(load: () => Promise<T>): Promise<T> {
-  try {
-    return await load();
-  } catch (error) {
-    throw new Error(
-      'Stories of .astro files need the package @astrojs/compiler, which Astro does not install. Add it with "bun add -d @astrojs/compiler".',
-      { cause: error },
-    );
-  }
-}
-
-/** Compiles `.astro` files when the server imports them (once per process). */
-function register(): void {
-  if (registered) return;
-  registered = true;
-  Bun.plugin({
-    name: 'soroe:astro-server',
-    setup(build) {
-      build.onResolve({ filter: /^astro:assets$/u }, () => ({
-        path: ownPath('#internal/frameworks/astro/mocks/assets'),
-      }));
-      build.onLoad({ filter: /\.astro$/u }, async ({ path }) => {
-        const { transform } = await astroCompiler(() => import('@astrojs/compiler'));
-        const file = Bun.file(path);
-        mtimes.set(path, file.lastModified);
-        const result = await transform(await file.text(), {
-          filename: path,
-          internalURL: 'astro/runtime/server/index.js',
-          resolvePath: (s) => Promise.resolve(s),
-        });
-        const errors = result.diagnostics.filter(
-          (d) => (d.severity as number) === 1 /* DiagnosticSeverity.Error */,
-        );
-        if (errors.length > 0) throw new Error(`${path}: ${errors.map((d) => d.text).join('\n')}`);
-        css.set(path, result.css);
-        // Tag the component with its file so prerendering can name it like the browser does
-        const code = result.code.replace(
-          /^export default (\$\$\w+);$/mu,
-          (_, name: string) =>
-            `${name}[Symbol.for('soroe.astro.file')] = ${JSON.stringify(path)};\nexport default ${name};`,
-        );
-        return { contents: code, loader: 'ts', resolveDir: dirname(path) };
-      });
-    },
-  });
-}
-
-/** Drops compiled `.astro` modules (and the project modules that import them) after an edit. */
 function invalidate(root: string): void {
   const stale = [...mtimes].some(([path, t]) => Bun.file(path).lastModified !== t);
   if (!stale) return;
@@ -98,9 +51,16 @@ function invalidate(root: string): void {
   // oxlint-disable-next-line unicorn/prefer-module -- Bun のモジュールキャッシュはここからしか消せない
   const { cache } = require;
   for (const key of Object.keys(cache))
-    if (key.startsWith(root + sep) && !key.includes(`${sep}node_modules${sep}`))
+    if (isOwn(key, root))
       // oxlint-disable-next-line typescript/no-dynamic-delete -- キャッシュのキーはファイルのパス。消すこと自体が目的
       delete cache[key];
+}
+
+/** Notes the project's modules that a render brought in, for {@link invalidate}. */
+function remember(root: string): void {
+  // oxlint-disable-next-line unicorn/prefer-module -- Bun のモジュールキャッシュはここからしか読めない
+  for (const key of Object.keys(require.cache))
+    if (isOwn(key, root) && !mtimes.has(key)) mtimes.set(key, Bun.file(key).lastModified);
 }
 
 type Container = experimental_AstroContainer;
@@ -122,11 +82,12 @@ function isRenderer(v: unknown): v is AstroRenderer {
 }
 
 /** The container renderers of the Astro integrations the project has installed. */
-async function containerRenderers(): Promise<AstroRenderer[]> {
+async function containerRenderers(root: string): Promise<AstroRenderer[]> {
   const found = await Promise.all(
     INTEGRATIONS.map(async (name) => {
       try {
-        const mod: unknown = await import(`${name}/container-renderer`);
+        // Looked for from the project: they are its packages, not Soroe's
+        const mod: unknown = await import(await Bun.resolve(`${name}/container-renderer`, root));
         const get: unknown = isRecord(mod) ? mod['getContainerRenderer'] : undefined;
         const renderer: unknown =
           typeof get === 'function' ? Reflect.apply(get, undefined, []) : undefined;
@@ -141,16 +102,31 @@ async function containerRenderers(): Promise<AstroRenderer[]> {
 
 let container: Promise<Container> | undefined;
 
-function getContainer(): Promise<Container> {
+type ContainerModule = { experimental_AstroContainer: typeof experimental_AstroContainer };
+type RenderersModule = { loadRenderers: typeof LoadRenderersFn };
+
+const isContainerModule = (v: unknown): v is ContainerModule =>
+  isRecord(v) && typeof v['experimental_AstroContainer'] === 'function';
+const isRenderersModule = (v: unknown): v is RenderersModule =>
+  isRecord(v) && typeof v['loadRenderers'] === 'function';
+
+/** A module of Astro, from the project: its renderers load the project's integrations from there. */
+async function ofProject(spec: string, root: string): Promise<unknown> {
+  const mod: unknown = await import(await Bun.resolve(spec, root));
+  return mod;
+}
+
+function getContainer(root: string): Promise<Container> {
   container ??= (async (): Promise<Container> => {
-    const [{ experimental_AstroContainer: AstroContainer }, { loadRenderers }, found] =
-      await Promise.all([
-        import('astro/container'),
-        import('astro/virtual-modules/container.js'),
-        containerRenderers(),
-      ]);
-    const renderers = await loadRenderers(found);
-    return AstroContainer.create({ renderers });
+    const [containers, loaders, found] = await Promise.all([
+      ofProject('astro/container', root),
+      ofProject('astro/virtual-modules/container.js', root),
+      containerRenderers(root),
+    ]);
+    if (!isContainerModule(containers) || !isRenderersModule(loaders))
+      throw new Error('astro: this version of Astro has no Container API');
+    const renderers = await loaders.loadRenderers(found);
+    return containers.experimental_AstroContainer.create({ renderers });
   })();
   return container;
 }
@@ -161,7 +137,7 @@ async function importComponent(file: string): Promise<unknown> {
 }
 
 async function renderAstro(root: string, req: AstroRequest): Promise<AstroResult> {
-  register();
+  register(root);
   invalidate(root);
   const file = resolve(process.cwd(), req.id);
   if (!file.endsWith('.astro') || !file.startsWith(root + sep))
@@ -169,11 +145,12 @@ async function renderAstro(root: string, req: AstroRequest): Promise<AstroResult
   const component = await importComponent(file);
   if (!isComponentFactory(component))
     throw new Error(`astro: ${req.id} does not default-export a component`);
-  const astro = await getContainer();
+  const astro = await getContainer(root);
   const html = await astro.renderToString(component, {
     props: req.props,
     slots: req.slots,
   });
+  remember(root);
   return { html, css: [...css.values()].flat() };
 }
 
@@ -205,9 +182,18 @@ export function astroHandler(
   };
 }
 
-async function storyRequests(file: string): Promise<AstroRequest[]> {
+async function storyRequests(file: string, unread: string[]): Promise<AstroRequest[]> {
   const { composeStories } = await import('../../story/portable');
-  const mod: unknown = await import(file);
+  let mod: unknown;
+  try {
+    mod = await import(file);
+  } catch (error) {
+    // The stories of this file show the error in the catalog: the other files are still built
+    const message = `${file}: ${error instanceof Error ? error.message : String(error)}`;
+    log.warn(`astro: could not read ${message}`);
+    unread.push(message);
+    return [];
+  }
   if (!isRecord(mod)) return [];
   const stories = composeStories(mod, {
     defaultRender: (component, args) => ({ component, args }),
@@ -236,11 +222,12 @@ export async function prerenderAstro(
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   if (!usesAstro(config)) return out;
-  register();
+  register(config.root);
   const storyFiles = modules.filter((f) => !isVirtual(f));
   const sources = await Promise.all(storyFiles.map((f) => Bun.file(f).text()));
   const files = storyFiles.filter((_, i) => sources[i]?.includes('.astro') === true);
-  const perFile = await Promise.all(files.map((f) => storyRequests(f)));
+  const unread: string[] = [];
+  const perFile = await Promise.all(files.map((f) => storyRequests(f, unread)));
   const requests = perFile.flat();
   // One story that throws is shown as its error in the catalog: the others are still built
   const results = await Promise.all(
@@ -260,5 +247,6 @@ export async function prerenderAstro(
   // The list tells the preview it runs from a static build (no render endpoint to ask)
   const keys = [...out.keys()].map((p) => p.slice(STATIC_DIR.length + 1, -'.json'.length));
   out.set(join(STATIC_DIR, 'index.json'), JSON.stringify(keys));
+  out.set(join(STATIC_DIR, UNREAD_FILE), JSON.stringify(unread));
   return out;
 }
