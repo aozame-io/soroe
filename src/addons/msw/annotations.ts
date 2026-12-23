@@ -38,6 +38,24 @@ const workerUrl = (): string =>
     ? './mockServiceWorker.js'
     : '/mockServiceWorker.js';
 
+/** A worker that is there answers in a few milliseconds. */
+const ANSWER_MS = 1000;
+const TRIES = 4;
+
+/** Whether it has finished before a worker that is there would have answered. */
+function answered(starting: Promise<unknown>): Promise<boolean> {
+  const done = async (): Promise<boolean> => {
+    await starting;
+    return true;
+  };
+  return Promise.race([
+    done(),
+    new Promise<boolean>((resolve) => {
+      setTimeout(resolve, ANSWER_MS, false);
+    }),
+  ]);
+}
+
 const withoutQuery = (url: string): string => url.replace(/\?.*$/u, '');
 
 /** The address of the worker that is registered for this page already, if it is MSW's. */
@@ -59,7 +77,7 @@ async function registeredUrl(url: string): Promise<string | undefined> {
  */
 export const defaultSetup: SetupFunction = async () => {
   const { setupWorker } = await import('msw/browser');
-  const worker = setupWorker();
+  let worker = setupWorker();
   const url = workerUrl();
   const start = (address: string): Promise<unknown> =>
     worker.start({ ...startOptions, serviceWorker: { url: address } });
@@ -69,14 +87,21 @@ export const defaultSetup: SetupFunction = async () => {
   }
   await navigator.locks.request('soroe/msw', async () => {
     const registered = await registeredUrl(url);
-    await start(registered ?? url);
+    let isStarted = await answered(start(registered ?? url));
     // When a catalog is reloaded, the old page has the worker unregister itself while the new page
     // starts. The new page may then be given that same worker, and as a worker only takes over pages
     // when it is new, every request would go to the real network. Another address makes it a new one.
     // (With a worker registered and no control, the page was reloaded past it: MSW reloads it again.)
-    if (registered === undefined && navigator.serviceWorker.controller === null) {
+    let isNew = registered !== undefined || navigator.serviceWorker.controller !== null;
+    // While the old worker is on its way out, a start may never be answered, and every canvas behind
+    // this lock would wait with it: it is given up and tried again.
+    for (let n = 0; !(isStarted && isNew) && n < TRIES; n += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one after another: each replaces the one before
       await worker.stop();
-      await start(`${url}?new`);
+      worker = setupWorker();
+      // oxlint-disable-next-line no-await-in-loop -- the same
+      isStarted = await answered(start(`${url}?new${n === 0 ? '' : String(Date.now())}`));
+      isNew = true;
     }
   });
   return worker;
