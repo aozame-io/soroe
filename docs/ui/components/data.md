@@ -244,7 +244,7 @@ export default function Small() {
       <p>
         Press <Kbd>Esc</Kbd> to close, or call <Code>close()</Code>.
       </p>
-      <CodeBlock label="Install">bun add @soroe/ui@alpha</CodeBlock>
+      <CodeBlock label="Install">bun add @soroe/ui</CodeBlock>
     </Stack>
   );
 }

@@ -1,15 +1,11 @@
 # 新着情報
 
-このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
-書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
-0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」と
-「0.1.0-alpha.3 より後に追加」の節には 0.1.0-alpha.4 以降が、
-「0.1.0-alpha.4 より後に追加」の節には 0.1.0-alpha.5 以降が、
-「0.1.0-alpha.5 より後に追加」の節には 0.1.0-alpha.6 以降が必要です。どれも `@alpha` で入れるプレリリースです。普通に入れると 0.0.3 になります。
+このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
+「0.0.2 より後に追加」「0.0.3 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
+「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.4 に入っています。普通に入れると 0.0.4 になります。
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.6
+bun add -d @soroe/soroe
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -19,8 +15,37 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)）。
+リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.4 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.4/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.0.4 {#004}
+
+プレリリースの [0.1.0-alpha.4](#010-alpha4)、[0.1.0-alpha.5](#010-alpha5)、[0.1.0-alpha.6](#010-alpha6) で増えたもの
+（下の一覧）が、すべて既定のバージョンに入りました。[Soroe UI](./ui/index.md) と[アイコン](./ui/icons.md)も入っているので、
+`@soroe/ui` と `@soroe/icons` は `@alpha` を付けずに入れられます。
+
+0.0.3 を使っている場合は更新してください。0.0.3 の dev サーバーはどのホスト名にも応答し、ほかの Web サイトのページが
+`index.json` とマニフェストを読めます。変わった点は [0.1.0-alpha.6](#010-alpha6) の「次の動作が変わりました」にあります。
+
+0.1.0-alpha.6 から次のものが増えました。
+
+- [`soroe test --shard 2/4`](./writing-tests/in-ci.md#several-machines) で、ストーリーを複数の CI マシンに分けて試せます
+
+次の動作が変わりました。
+
+- デザインシステムのような[パッケージのコンポーネントの docgen を、ビルドが残します](./writing-tests/in-ci.md#speed)。
+  そうしたコンポーネントの多いカタログでは、2 回目からのビルドが 3 割ほど短くなります
+- コントロールタブの数字がコントロールのある行の数になりました。Storybook と同じです
+
+次の不具合を直しました。
+
+- play 関数を取り消してもすぐに止まらず、play 関数が押したキーがカタログのショートカットとして働いていた
+- ブラウザーの戻る・進むで、args が別のストーリーに移っていた
+- range のコントロールが小数の初期値を正しい位置に出さなかった
+- `refs` のカタログが応答しないと、自分のストーリーもなかなか出なかった
+
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.6 {#010-alpha6}
 
@@ -87,9 +112,6 @@ npm view @soroe/soroe dist-tags
 - `soroe test --maxWorkers` に数値でない値を渡すと、ストーリーを 1 つも実行せずに成功していた。渡せるのは数値か、`50%` のような割合です
 - `ライト` や `ダーク` のような名前のビジュアルテストのモードが、1 つのベースラインのファイルを共有していた。これらのモードのベースラインは、新しいファイル名になります
 - ストーリーファイルのコメント、文字列、JSX の文字を、コードとして読んでいた（コメントの中の `export const` など）
-
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.5 {#010-alpha5}
 
@@ -257,4 +279,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 48fa90f561b2 -->
+<!-- translated from: f227127df6a0 -->

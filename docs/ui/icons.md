@@ -4,7 +4,7 @@
 each around 0.1 KB, and there are no dependencies, styles or settings. It works without Soroe UI, too.
 
 ```sh
-bun add @soroe/icons@alpha
+bun add @soroe/icons
 ```
 
 ```tsx file=src/Signature.tsx live

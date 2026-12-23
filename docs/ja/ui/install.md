@@ -1,12 +1,10 @@
 # Soroe UI のインストール
 
-Soroe UI はプレリリースなので、`alpha` を付けて入れます。
-
 ```sh
-bun add @soroe/ui@alpha
+bun add @soroe/ui
 ```
 
-npm、pnpm、Yarn でも入ります（例: `npm install @soroe/ui@alpha`）。
+npm、pnpm、Yarn でも入ります（例: `npm install @soroe/ui`）。
 
 読み込み元はフレームワークごとに分かれています。使うフレームワークのものだけを読み込んでください。
 
@@ -216,4 +214,4 @@ React や Preact をサーバーだけで描き、ブラウザー向けのバン
 `Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルが入っていません。Hono なら `UiProvider` があるか、
 ほかのフレームワークなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
 
-<!-- translated from: 84fb0daf2728 -->
+<!-- translated from: e5aa77a8817b -->
