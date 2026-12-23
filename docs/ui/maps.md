@@ -281,10 +281,11 @@ borders by who controls an area in fact (_de facto_), not by what is claimed. So
 - Crimea is drawn as part of Russia.
 - Taiwan, Kosovo, Palestine and Western Sahara are shapes of their own (`TW`, `XK`, `PS`, `EH`). Northern Cyprus
   and Somaliland are too; they have no ISO code and are named `CYN` and `SOL`.
-- In Kashmir the lines of control are the borders, and the Siachen Glacier is a shape of its own (`KAS`, in
-  `detailed`).
-- Etorofu, Kunashiri, Shikotan and the Habomai islands are not drawn in `light`. In `detailed` they are drawn as part of
-  Russia, with three of the Habomai islands; the others are too small. The next section draws them as part of Japan.
+- In Kashmir the lines of control are the borders, and the Siachen Glacier is a shape of its own (`KAS`),
+  in both maps.
+- Etorofu, Kunashiri, Shikotan and the Habomai islands are not drawn in `light`. In `detailed` the first three
+  and three of the Habomai islands are drawn as part of Russia; the other Habomai islands are too small. The next
+  section draws them as part of Japan.
 - Takeshima (Dokdo) and the Senkaku (Diaoyu) islands are too small for both maps and are not drawn.
 
 If your app needs another view, give it a map of your own. Natural Earth publishes its 1:10m countries from the

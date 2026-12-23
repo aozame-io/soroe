@@ -132,26 +132,48 @@ export function drawShapes(
   });
 }
 
+/** The area of the pieces of a ring, in square degrees. */
+const areaOf = (pieces: readonly (readonly Point[])[]): number =>
+  pieces.reduce((total, piece) => {
+    let [sum, before] = [0, piece.at(-1)];
+    for (const corner of piece) {
+      if (before !== undefined) sum += before[0] * corner[1] - corner[0] * before[1];
+      before = corner;
+    }
+    return total + Math.abs(sum) / 2;
+  }, 0);
+
+/** The largest ring of a shape, and its pieces on a map around its first corner. */
+function largestRing(map: MapData, id: string): { ring: Point[]; pieces: Point[][] } | null {
+  const shape = map.shapes.find((one) => one.id === id);
+  let largest = -1;
+  let found: { ring: Point[]; pieces: Point[][] } | null = null;
+  // A map of someone's own may have its rings in any order
+  for (const ring of shape === undefined ? [] : decodeRings(shape.rings, map.precision)) {
+    const pieces = placeRing(ring, ring[0]?.[0] ?? 0);
+    const area = areaOf(pieces);
+    if (pieces.length > 0 && area > largest) [largest, found] = [area, { ring, pieces }];
+  }
+  return found;
+}
+
 /** The latitudes a shape lies between, from its largest ring. */
 export function latitudesIn(map: MapData, id: string): [south: number, north: number] | null {
-  const shape = map.shapes.find((one) => one.id === id);
-  const [ring] = shape === undefined ? [] : decodeRings(shape.rings, map.precision);
-  if (ring === undefined) return null;
-  const lats = ring.map(([, lat]) => lat);
+  const found = largestRing(map, id);
+  if (found === null) return null;
+  let [south, north] = [Infinity, -Infinity];
+  for (const [, lat] of found.ring) [south, north] = [Math.min(south, lat), Math.max(north, lat)];
   // A shape around a pole reaches to that pole
-  if (unwrap(ring).turns !== 0) return Math.min(...lats) < 0 ? [-90, -90] : [90, 90];
-  return [Math.min(...lats), Math.max(...lats)];
+  if (unwrap(found.ring).turns !== 0) return south < 0 ? [-90, -90] : [90, 90];
+  return [south, north];
 }
 
 /** The longitudes a shape lies between, as one stretch (it may go past 180), from its largest ring. */
 export function longitudesOf(map: MapData, id: string): [west: number, east: number] | null {
-  const shape = map.shapes.find((one) => one.id === id);
-  if (shape === undefined) return null;
-  // The rings are written largest first
-  const [ring] = decodeRings(shape.rings, map.precision);
-  if (ring === undefined) return null;
-  const lons = placeRing(ring, ring[0]?.[0] ?? 0)
-    .flat()
-    .map(([x]) => x + (ring[0]?.[0] ?? 0));
-  return [Math.min(...lons), Math.max(...lons)];
+  const found = largestRing(map, id);
+  if (found === null) return null;
+  const from = found.ring[0]?.[0] ?? 0;
+  let [west, east] = [Infinity, -Infinity];
+  for (const [x] of found.pieces.flat()) [west, east] = [Math.min(west, x), Math.max(east, x)];
+  return [west + from, east + from];
 }
