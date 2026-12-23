@@ -759,4 +759,29 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'The label. Left out only where something else names it, as the title of a `SettingRow`.':
+    'ラベル。省くのは、`SettingRow` の題名のように、ほかのものが名前を付けるときだけです。',
+  'What the setting is, in a few words.': '何の設定かを短い言葉で書きます。',
+  'What it changes, and for whom, below the title.':
+    '何が、だれにとって変わるか。題名の下に出ます。',
+  'At the end of the row: a `Button`, a `Badge`. A control that needs a label is drawn by a function, and the title becomes its label: `(control) => <Switch {...control} />`.':
+    '行の終わりに置くもの。`Button` や `Badge` など。ラベルの要る操作は関数で描き、題名がそのラベルになります。例: `(control) => <Switch {...control} />`',
+  'The control goes below the text and takes the whole width: a text field, a list of choices.':
+    '操作を文の下に置き、幅いっぱいに広げます。入力欄や選択肢の一覧に使います。',
+  'Whether something is changed and not saved. The bar is on the page only then.':
+    '保存していない変更があるかどうか。帯がページに出るのはそのときだけです。',
+  'What the bar says: `You have unsaved changes`.':
+    '帯に出す文。省くと `You have unsaved changes` です。',
+  'Called by the button that saves. Left out, the button sends the form the bar is in, or `form`.':
+    '保存のボタンが呼びます。省くと、ボタンは帯が入っているフォームか `form` のフォームを送ります。',
+  'Called by the button that puts the saved values back.': '保存してある値に戻すボタンが呼びます。',
+  'The id of the form the button sends, where the bar is not inside it.':
+    '帯がフォームの外にあるときに、ボタンが送るフォームの id。',
+  'While it is saved: the button that saves waits, and the other one cannot be pressed.':
+    '保存している間に付けます。保存のボタンは待っている表示になり、もう 1 つのボタンは押せません。',
+  'Why it could not be saved, in place of the text. It is read at once.':
+    '保存できなかった理由。帯の文の代わりに出て、すぐに読み上げられます。',
+  'The name of the button that saves: `Save`.': '保存のボタンの名前。省くと `Save` です。',
+  'The name of the button that puts the saved values back: `Reset`.':
+    '保存してある値に戻すボタンの名前。省くと `Reset` です。',
 };

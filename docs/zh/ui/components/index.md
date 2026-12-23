@@ -50,9 +50,10 @@
 ## 组织页面 {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `SettingRow`、`UnsavedBar`：[设置页面](../screens/settings.md#a-row-for-each-setting)
 
 ## 播放 {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: 3935e452ee1b -->
+<!-- translated from: 06b289c21dbf -->

@@ -128,8 +128,8 @@ export type SwitchProps = Omit<
   'type' | 'role' | 'className' | 'size' | 'style'
 > &
   LookProps & {
-    /** The label. */
-    children: ReactNode;
+    /** The label. Left out only where something else names it, as the title of a `SettingRow`. */
+    children?: ReactNode;
   };
 
 /** On or off, at once. In a form that is sent later, use a checkbox. */
