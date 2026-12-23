@@ -29,9 +29,11 @@ article.stage {
   padding: calc(2 * var(--soroe-space-3xl)) calc(3 * var(--soroe-space-3xl));
   margin: 0;
   overflow: hidden;
+  font-family: var(--slide-font, inherit);
   font-size: calc(2 * var(--soroe-text-m));
   line-height: 1.5;
-  background: var(--soroe-surface);
+  color: var(--slide-color, var(--soroe-text));
+  background: var(--slide-background, var(--soroe-surface));
   border-radius: var(--soroe-radius-m);
   box-shadow: var(--soroe-shadow-m);
   transform: translate(-50%, -50%) scale(var(--slide-scale, 1));
@@ -50,8 +52,9 @@ article.stage {
 .stage > :is(h1, h2, h3):not(:global(.sb-unstyled *)) {
   padding: 0;
   margin: 0;
+  font-family: var(--slide-heading-font, inherit);
   line-height: 1.2;
-  color: var(--soroe-text);
+  color: var(--slide-heading-color, inherit);
   text-transform: none;
   letter-spacing: -0.01em;
   border: 0;
@@ -83,7 +86,50 @@ article.stage {
 
 .stage > p.is-title {
   font-size: var(--soroe-text-2xl);
-  color: var(--soroe-text-muted);
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+/*
+ * Themes: a slide's colors and fonts come from the `--slide-*` variables, and a theme is a set of them
+ * under its name (`parameters.slides.theme` for the deck, `data-slide-theme` on an element for one slide).
+ * A project adds a theme of its own the same way, in its own style sheet.
+ */
+/* stylelint-disable soroe/known-tokens -- these two stay light or dark whatever the catalog shows, and the purpose tokens follow the catalog's theme */
+.stage[data-slide-theme="light"] {
+  --slide-background: var(--soroe-base-gray-0);
+  --slide-color: var(--soroe-base-gray-900);
+  --slide-muted: var(--soroe-base-gray-600);
+}
+
+.stage[data-slide-theme="dark"] {
+  --slide-background: var(--soroe-base-gray-950);
+  --slide-color: var(--soroe-base-gray-150);
+  --slide-muted: var(--soroe-base-gray-400);
+}
+
+/* stylelint-enable soroe/known-tokens */
+
+/* The accent color fills the slide: for a title or the start of a chapter */
+.stage[data-slide-theme="accent"] {
+  --slide-background: var(--soroe-accent);
+  --slide-color: var(--soroe-on-accent);
+  --slide-muted: var(--slide-color);
+}
+
+/* An element that only names the theme of its slide takes no room */
+.stage > [data-slide-theme]:empty {
+  display: none;
+}
+
+/* A step that has not come yet keeps its room, so that nothing moves when it comes */
+.waiting {
+  visibility: hidden;
+}
+
+/* A speaker's note shows in the speaker's window, not on the page */
+.note {
+  /* Wins over whatever the page gives the element */
+  display: none !important;
 }
 
 /* `<div data-slide-columns>`: its children side by side */
@@ -217,7 +263,11 @@ article.stage {
     page: slide;
   }
 
-  .stage > .off:not(hr) {
+  .waiting {
+    visibility: visible;
+  }
+
+  .stage > .off:not(hr, .note) {
     /* Undoes `.off`: paper shows every slide */
     display: revert !important;
   }
@@ -227,13 +277,12 @@ article.stage {
   }
 
   /* The first element of a slide brings the room at the top of its sheet */
-  .stage > :first-child,
-  .stage > hr + * {
+  .stage > .lead {
     padding-top: calc(2 * var(--soroe-space-3xl));
     margin-top: 0;
   }
 
-  .stage > hr + * {
+  .stage > .lead:not(.is-title) {
     break-before: page;
   }
 
