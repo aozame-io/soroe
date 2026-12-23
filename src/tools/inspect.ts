@@ -6,7 +6,7 @@
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 import type { StoryResult } from '../client/preview/recorder';
 import { isRecord } from '../guards';
@@ -168,13 +168,23 @@ const a11yTree: Tool = {
     }),
 };
 
+const OUTSIDE = Symbol('outside the project');
+
 function screenshotPath(
   ctx: ToolContext,
   path: unknown,
   id: string,
   root: string,
-): string | undefined {
-  if (typeof path === 'string') return resolve(root, path);
+): string | typeof OUTSIDE | undefined {
+  if (typeof path === 'string') {
+    const file = resolve(root, path);
+    // An agent over MCP acts on what it read, which may be someone else's text: it writes inside
+    // the project only. On the command line the user chose the path.
+    // …and only an image file, so that it cannot replace a source file
+    if (ctx.transport !== 'cli' && !(file.startsWith(root + sep) && file.endsWith('.png')))
+      return OUTSIDE;
+    return file;
+  }
   return ctx.transport === 'cli' ? join(tmpdir(), 'soroe-screenshots', `${id}.png`) : undefined;
 }
 
@@ -187,16 +197,22 @@ const screenshot: Tool = {
     ...STORY_ARGS,
     path: {
       type: 'string',
-      description: 'Where to save the PNG (relative to the project). Over MCP, only when given.',
+      description:
+        'Where to save the PNG (relative to the project). Over MCP, only when given, and only a `.png` inside the project.',
     },
   },
   run: async (input, ctx) => {
     const project = await ctx.project();
+    if (screenshotPath(ctx, input['path'], '', project.root) === OUTSIDE) {
+      const markdown = `\`path\` must be a \`.png\` file inside the project, got \`${String(input['path'])}\`.`;
+      return { ok: false, markdown, data: { error: markdown } };
+    }
     return show(project, input, async (shown) => {
       const { area } = await prepare(shown.view, {});
       const png = await capture(shown.view, area, shown.viewport);
       await shown.view.evaluate('globalThis.__SOROE__.endCapture()');
-      const file = screenshotPath(ctx, input['path'], shown.entry.id, project.root);
+      const found = screenshotPath(ctx, input['path'], shown.entry.id, project.root);
+      const file = found === OUTSIDE ? undefined : found;
       if (file !== undefined) {
         await mkdir(resolve(file, '..'), { recursive: true });
         await Bun.write(file, png);

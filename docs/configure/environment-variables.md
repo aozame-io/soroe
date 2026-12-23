@@ -34,8 +34,11 @@ The framework presets expose their public variables the same way: `NEXT_PUBLIC_*
 [Next.js](../get-started/frameworks/nextjs.md), `PUBLIC_*` for [Astro](../get-started/frameworks/astro.md)
 and `$env/*/public` for [SvelteKit](../get-started/frameworks/sveltekit.md).
 
+In a project with a Vite config, `import.meta.env` and Vite's `define` have the values Vite gives them, on the dev server too
+([Projects that use Vite](./vite.md)).
+
 Only put values in `define` that may be public: they end up in the built JavaScript.
 
-On the dev server, Bun's bundler takes no `define`, so `process.env.NAME` and plain names
+On the dev server, `define` of `soroe.config.ts` is not given to the bundler: `process.env.NAME` and plain names
 (`__APP_VERSION__`) are set at run time instead; other expressions, such as `import.meta.env.NAME`,
 are replaced in builds only.

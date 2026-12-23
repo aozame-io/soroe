@@ -11,9 +11,12 @@
   margin: 0;
 }
 
+/* The page ends at the window's edge, so the list keeps its own room there */
 .toc {
+  box-sizing: content-box;
   flex: none;
   width: 10rem;
+  padding-right: var(--soroe-space-xl);
 }
 
 .toc nav {

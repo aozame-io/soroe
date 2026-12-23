@@ -18,6 +18,8 @@ export default defineConfig({
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     '@soroe/addon-flow',
+    // Screens put together from the stories (src/pages/*.screen.json)
+    '@soroe/addon-compose',
     '@soroe/addon-baseline',
     '@soroe/soroe/addons/themes',
     '@soroe/soroe/addons/dark-mode',

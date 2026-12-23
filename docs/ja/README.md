@@ -20,7 +20,9 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
   [Svelte](./get-started/frameworks/svelte.md)、[Lit](./get-started/frameworks/lit.md)、
   [hono/jsx](./get-started/frameworks/hono.md)、[HTML と Web Components](./get-started/frameworks/html.md)、
   [Next.js](./get-started/frameworks/nextjs.md)、[Nuxt](./get-started/frameworks/nuxt.md)、
-  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)
+  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)、
+  [React Router](./get-started/frameworks/react-router.md)、
+  [TanStack Router と TanStack Start](./get-started/frameworks/tanstack-react.md)
 
 ## ストーリーを書く
 
@@ -37,6 +39,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
   [ネットワークリクエスト](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、
   [モジュール](./writing-stories/mocking-data-and-modules/mocking-modules.md)、
   [プロバイダー](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [画面を組み立てる（Compose screens）](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -96,6 +99,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [スタイルと CSS](./configure/styling-and-css.md)
 - [画像・フォント・アセット](./configure/images-and-assets.md)
 - [環境変数](./configure/environment-variables.md)
+- [Vite を使うプロジェクト](./configure/vite.md)
 - [ストーリーのレイアウトと描画](./configure/story-layout.md)
 - [サイドバーと URL](./configure/sidebar-and-urls.md)
 - [機能と動作](./configure/features-and-behavior.md)
@@ -155,4 +159,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 3891b6cfb584 -->
+<!-- translated from: 3a7cf710c84a -->

@@ -26,14 +26,14 @@ export default defineConfig({
 
 ## 2. 設定ファイルを移す {#2-move-the-config-files}
 
-| Storybook                      | Soroe                                                                                                                                                                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.storybook/main.ts`           | `soroe.config.ts`（[オプション](./api/main-config.md#compared-with-storybooks-maints)）                                                                                                                                                                             |
-| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`。インポート以外はそのまま                                                                                                                                                                                                                    |
-| `.storybook/manager.ts`        | `.soroe/manager.ts`。`addons.setConfig` を呼ぶだけのもの（`storybook/theming` の `themes` を含む）はそのまま動く                                                                                                                                                    |
-| `.storybook/preview-head.html` | 設定の `previewHead`                                                                                                                                                                                                                                                |
-| `staticDirs: ['public']`       | `staticDirs: ['public']`（`public/` は自動で使われるので、書かなくてもよい）                                                                                                                                                                                        |
-| `viteFinal` / `webpackFinal`   | `bunfig.toml` の Bun プラグイン（[設定](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` は tsconfig の `paths` に書く。Bun 1.5 では、プラグインが解決したファイルに、そのフォルダの tsconfig（`experimentalDecorators` など）が適用されないため |
+| Storybook                      | Soroe                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/main.ts`           | `soroe.config.ts`（[オプション](./api/main-config.md#compared-with-storybooks-maints)）                                                                                                                                                                                                                                                                                     |
+| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`。インポート以外はそのまま                                                                                                                                                                                                                                                                                                                            |
+| `.storybook/manager.ts`        | `.soroe/manager.ts`。`addons.setConfig` を呼ぶだけのもの（`storybook/theming` の `themes` を含む）はそのまま動く                                                                                                                                                                                                                                                            |
+| `.storybook/preview-head.html` | 設定の `previewHead`                                                                                                                                                                                                                                                                                                                                                        |
+| `staticDirs: ['public']`       | `staticDirs: ['public']`（`public/` は自動で使われるので、書かなくてもよい）                                                                                                                                                                                                                                                                                                |
+| `viteFinal` / `webpackFinal`   | `viteFinal`。`vite.config.*` も読む（[Vite を使うプロジェクト](./configure/vite.md)）。webpack の場合は `bunfig.toml` の Bun プラグイン（[設定](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` は tsconfig の `paths` に書く。Bun 1.5 では、プラグインが解決したファイルに、そのフォルダの tsconfig（`experimentalDecorators` など）が適用されないため |
 
 ## 3. インポートを書き換える {#3-rewrite-imports}
 
@@ -110,7 +110,7 @@ React が入っていれば、このプラグインにより、ドキュメン�
 `parameters.docs.page` / `container` / `components` も使えます
 （[Doc blocks](./writing-docs/doc-blocks.md#your-own-blocks-in-react)）。
 
-`viteFinal` / `webpackFinal` に書いていたエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか tsconfig.json の
-`paths` に書き換えます。
+`webpackFinal` に書いていたエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか tsconfig.json の
+`paths` に書き換えます。`viteFinal` のエイリアスはそのまま使えます。
 
-<!-- translated from: 49fce79d8095 -->
+<!-- translated from: dc9ddc8c9ce1 -->

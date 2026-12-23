@@ -11,6 +11,9 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({ addons: ['@soroe/soroe/addons/react-router'] });
 ```
 
+For an app in React Router's framework mode, route modules work in stories too: see
+[React Router](../../get-started/frameworks/react-router.md).
+
 `withRouter` is opt-in, as in the original. Add it to the stories, the components or the whole
 project that need a router, and describe the router in `parameters.reactRouter`:
 

@@ -18,7 +18,12 @@ export function serveDir(
     ...rest,
     ...(tls === undefined ? {} : { tls }),
     async fetch(req) {
-      const path = decodeURIComponent(new URL(req.url).pathname);
+      let path: string;
+      try {
+        path = decodeURIComponent(new URL(req.url).pathname);
+      } catch {
+        return new Response('Bad request', { status: 400 });
+      }
       if (mcp !== undefined && path === '/mcp') return mcp(req);
       const full = resolve(root, `.${path.endsWith('/') ? `${path}index.html` : path}`);
       if (full !== root && !full.startsWith(root + sep))

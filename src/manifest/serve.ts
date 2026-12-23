@@ -4,6 +4,7 @@
  * MCP endpoint whose tools read the same files, and the texts of the sidebar's search (src/search).
  */
 import type { ResolvedConfig } from '../config';
+import { readableBy } from '../request/hosts';
 import { buildSearch } from '../search/build';
 import { SEARCH_FILE } from '../search/parts';
 import { openJson } from '../serverParts';
@@ -76,7 +77,9 @@ export function manifestRoutes(
         }, manifests);
         return mcpResponse(req, sources);
       }
-      if (pathname === `/${SEARCH_FILE}`) return openJson(await texts());
+      const { config, host } = current();
+      const readable = readableBy(req, { host, allowed: config.allowedHosts });
+      if (pathname === `/${SEARCH_FILE}`) return openJson(await texts(), readable);
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
       const all = await manifests();
@@ -90,7 +93,7 @@ export function manifestRoutes(
             : 'application/json; charset=utf-8',
           'cache-control': 'no-store',
           // read by agents and by catalogs that compose this one
-          'access-control-allow-origin': '*',
+          ...readable,
         },
       });
     },

@@ -1,8 +1,14 @@
+/* The same bar as the built-in panels have: what is shown, then its action, and it stays while scrolling */
 .head {
+  position: sticky;
+  top: 0;
   display: flex;
   gap: var(--soroe-space-m);
   align-items: center;
-  padding: var(--soroe-space-m);
+  justify-content: space-between;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
 }
 
 .note {
@@ -11,7 +17,7 @@
 }
 
 .section {
-  padding: 0 var(--soroe-space-m) var(--soroe-space-m);
+  padding: var(--soroe-space-m) var(--soroe-space-l);
 }
 
 .section h3 {

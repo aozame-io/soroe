@@ -27,6 +27,8 @@ export default defineConfig({
 | `docs`                  | glob。默认 `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`。也可以是 Storybook 的 `{ defaultName, docsMode }`（使用默认 glob）            | [编写文档](../writing-docs/index.md)                                       |
 | `renderer`              | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` 或模块路径。默认根据 `package.json` 检测                                    | [框架](../get-started/frameworks/index.md)                                 |
 | `framework`             | `{ name: 'react', options: { strictMode: true } }`：带选项的渲染器，或 `@storybook/react-vite` 等 Storybook 框架包。由框架预设设置                     | [React](../get-started/frameworks/react.md#strict-mode)                    |
+| `viteConfigPath`        | Vite 配置文件的路径，`false` 表示不读取。默认为配置文件旁边的 `vite.config.*`                                                                          | [使用 Vite 的项目](../configure/vite.md)                                   |
+| `viteFinal`             | `(config, { configType }) => config`：修改目录使用的 Vite 配置                                                                                         | [使用 Vite 的项目](../configure/vite.md#for-the-catalog-only)              |
 | `preview`               | 预览文件的路径。默认 `.soroe/preview.ts(x)` 或 `catalog.preview.ts(x)`                                                                                 | [预览](./preview.md)                                                       |
 | `manager`               | 管理器文件的路径。默认 `.soroe/manager.ts(x)`                                                                                                          | [功能与行为](../configure/features-and-behavior.md)                        |
 | `storySort`             | `{ order, method, locales, includeNames }`、顺序数组或比较函数                                                                                         | [侧边栏与 URL](../configure/sidebar-and-urls.md)                           |
@@ -49,6 +51,7 @@ export default defineConfig({
 | `outDir`                | 构建输出文件夹。默认 `catalog-static`                                                                                                                  | [发布](../sharing/publish.md)                                              |
 | `logLevel`              | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`。默认 `'info'`；`--loglevel` / `--quiet` 优先                                          | [CLI](./cli.md)                                                            |
 | `security`              | `{ insecureRemoteIframeEmbed: true }` 允许任何网站嵌入开发服务器（[见下文](#security)）                                                                | [嵌入](../sharing/embed.md)                                                |
+| `core`                  | `{ allowedHosts: ['catalog.example.com'] }`：开发服务器额外响应的主机名（[见下文](#security)）                                                         | [CLI](./cli.md)                                                            |
 | `build`                 | `{ test: { disableMDXEntries, disableAutoDocs, disableDocgen, disabledAddons } }`：`build --test` 省略的内容（前三项默认为 `true`）                    | [CLI](./cli.md)                                                            |
 | `visual`                | `parameters.visual` 的默认值，以及 `dir` 和 `reportDir`                                                                                                | [视觉测试](../writing-tests/visual-testing.md)                             |
 
@@ -60,6 +63,17 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 与 Storybook 一样，只有开发服务器自己的页面和 `localhost` 上的页面才能在 frame 中显示它，这样你访问的网站就无法在隐藏的 frame 中打开你的本地目录。如果需要让其他
 地方的页面嵌入它，请设置 `security: { insecureRemoteIframeEmbed: true }`。构建后的目录没有任何限制。
+
+开发服务器会读取源码、运行测试并写入故事文件，因此它只响应自己的页面：
+
+- 请求必须用 `localhost`、`127.0.0.1` 这样的地址，或传给 `--host` 的名称来指向服务器。其他名称会得到 `403`。这样网站就无法把自己的域名指向你的
+  机器（DNS 重绑定）。如果要用其他名称访问服务器，例如放在反向代理之后，请把它列出来：`core: { allowedHosts: ['catalog.example.com'] }`。
+  `.example.com` 也包含所有子域名。`allowedHosts: true` 会关闭这项检查，这并不安全。
+- 会改动内容的请求（保存故事、在编辑器中打开、评审）和开发用的 socket，如果来自其他网站的页面，就会被拒绝。
+- `index.json`、清单和搜索文本可以被本机的页面读取，这样本机的另一个目录就能[组合](../sharing/composition.md)它；允许的主机上的页面也可以读取。
+  其他网站无法读取。
+
+这些措施并不能挡住其他机器。使用 `--host 0.0.0.0`（或你所在网络的地址）时，任何能访问服务器的人都能做目录页面能做的事。请只在你信任的网络中使用。
 
 **与 Storybook 的区别**：`insecureIframeMessaging` 会被接受，但不起作用。目录界面和画布始终位于同一个源，并忽略来自其他源的消息；显示
 [组合的目录](../sharing/composition.md)时也不交换消息。
@@ -135,10 +149,11 @@ export default labelsPlugin;
 | `docs`（`defaultName`、`docsMode`）、`build.test`、`logLevel` | 相同                                                                                               |
 | `env`                                                         | `env`（其他表达式使用 `define`）                                                                   |
 | `typescript.reactDocgen: false`                               | `typescript.reactDocgen: false`（忽略其他 `typescript` 选项）                                      |
-| `viteFinal`、`webpackFinal`、`swc`、`babel`、`core.builder`   | 不需要：TypeScript 由 Bun 编译；打包器插件写在 `bunfig.toml` 中                                    |
+| `viteFinal`，以及构建器选项中的 `viteConfigPath`              | 相同（[使用 Vite 的项目](../configure/vite.md)）                                                   |
+| `webpackFinal`、`swc`、`babel`、`core.builder`                | 不需要：TypeScript 由 Bun 编译；打包器插件写在 `bunfig.toml` 中                                    |
 | `experimental_indexers`                                       | 相同                                                                                               |
 | `core.disableTelemetry`                                       | 不需要：不收集任何数据                                                                             |
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 9a5011edc877 -->
+<!-- translated from: d4a79fb7f011 -->

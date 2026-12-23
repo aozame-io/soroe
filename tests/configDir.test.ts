@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { soroeTest } from '../bin/vitest';
 import { cli } from '../src/cli';
 import { loadConfig } from '../src/config';
 import { setLogLevel } from '../src/log';
@@ -11,7 +12,7 @@ import { startDevServer } from '../src/server';
 import { skillsCommand } from '../src/skills/cli';
 import { buildStatic } from '../src/static';
 import { runTools } from '../src/tools/cli';
-import { soroeTest, storyTestFooter } from '../src/vitest';
+import { storyTestFooter } from '../src/vitest';
 import { entryIds, fetchJson } from './helpers';
 
 let dir: string;

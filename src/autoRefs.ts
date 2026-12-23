@@ -7,7 +7,7 @@
 import { dirname, join } from 'node:path';
 
 import { isRecord, stringOr } from './guards';
-import type { RefConfig } from './refs';
+import { isRefUrl, type RefConfig } from './refs';
 
 async function readText(file: string): Promise<string | undefined> {
   try {
@@ -57,7 +57,9 @@ export async function autoRefs(root: string): Promise<Record<string, RefConfig>>
       const manifest = parse(text);
       const info = manifest['storybook'];
       const url = isRecord(info) ? stringOr(info['url']) : undefined;
-      if (!isRecord(info) || url === undefined) return [];
+      // another package's text: only a web address is taken from it
+      if (!isRecord(info) || url === undefined || !/^https?:\/\//iu.test(url) || !isRefUrl(url))
+        return [];
       return [[stringOr(manifest['name'], name), { url, title: stringOr(info['title']) }]];
     }),
   );

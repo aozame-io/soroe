@@ -19,43 +19,43 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `init`                   | Writes a config, a preview file and an example story                                                                                 |
 | `init addon [name]`      | Writes a local addon into `addons/<name>/`                                                                                           |
 
-| Option                       | Applies to       | Meaning                                                                                                                                                              |
-| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--cwd <dir>`                | all              | Project root (default: the current directory)                                                                                                                        |
-| `-c, --config-dir <dir>`     | all but `init`   | Folder with `soroe.config.*`, `preview.*` and `manager.*` ([below](#a-config-folder))                                                                                |
-| `-p, --port <n>`             | `dev`, `preview` | Port (default 6006, or `port` in the config)                                                                                                                         |
-| `--host <host>`              | `dev`, `preview` | Host name to listen on (default `localhost`)                                                                                                                         |
-| `-o, --out <dir>`            | `build`          | Output folder                                                                                                                                                        |
-| `--renderer <name>`          | all              | Overrides `renderer`                                                                                                                                                 |
-| `--open`                     | `dev`, `preview` | Opens a browser                                                                                                                                                      |
-| `--initial-path <path>`      | `dev`, `preview` | The page `--open` shows first, for example `/docs/intro--docs`                                                                                                       |
-| `--exact-port`               | `dev`            | Fails when the port is taken (by default the next free port is used)                                                                                                 |
-| `--https`                    | `dev`, `preview` | Serves over HTTPS, with `--ssl-cert <file>` and `--ssl-key <file>` (and `--ssl-ca <file>`)                                                                           |
-| `--docs`                     | `dev`, `build`   | Only docs pages in the sidebar (`docs.docsMode`)                                                                                                                     |
-| `--preview-only`             | `dev`, `build`   | The canvas without the catalog UI ([below](#preview-only))                                                                                                           |
-| `--compare <url>`            | `dev`, `build`   | Compares stories with the catalog at this address, before and after ([Compare](../sharing/compare.md))                                                               |
-| `--review <ref>`             | `build`          | Adds a page with the stories changed since this git ref ([Compare](../sharing/compare.md#the-stories-that-changed))                                                  |
-| `--mcp <host>`               | `build`          | Adds the function that answers `/mcp` on this host: `cloudflare` ([MCP server](../ai/mcp.md#a-built-catalog))                                                        |
-| `--test`                     | `build`          | Leaves docs pages and docgen out, for a catalog that only runs tests (`build.test` in the config)                                                                    |
-| `--check`                    | `build`          | Reports whether the catalog builds, and writes no output ([below](#check-the-build))                                                                                 |
-| `--ci`                       | `dev`, `preview` | CI mode: never opens a browser                                                                                                                                       |
-| `--smoke-test`               | `dev`            | Exits once the server has started: 0, or 1 when stories failed to index                                                                                              |
-| `--stats-json [dir]`         | `build`          | Writes Bun's bundle metafile of the preview as `preview-stats.json` (default: the output folder)                                                                     |
-| `--loglevel <level>`         | all              | `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. Also `logLevel` in the config                                                                       |
-| `--quiet`                    | all              | Only warnings and errors (`--loglevel warn`); `dev` still prints its address                                                                                         |
-| `--debug`                    | all              | More output (`--loglevel debug`)                                                                                                                                     |
-| `--browser <path>`           | `test`           | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                                                                                                  |
-| `--maxWorkers <n>`           | `test`           | Browser pages that run stories at the same time (default: number of CPUs minus one, but 2 with two CPUs)                                                             |
-| `--changed [ref]`            | `test`           | Only the stories that uncommitted changes concern; with a git ref, also what the branch committed ([Only what changed](../writing-tests/in-ci.md#only-what-changed)) |
-| `--visual`                   | `test`           | Also compare screenshots with the baselines                                                                                                                          |
-| `-u, --update`               | `test`           | Write screenshots as the new baselines (implies `--visual`)                                                                                                          |
-| `--snapshots <dir>`          | `test`           | Baseline folder, used as is                                                                                                                                          |
-| `--report <dir>`             | `test`           | Visual report folder (default `catalog-visual-report`)                                                                                                               |
-| `--missing <mode>`           | `test`           | No baseline yet: `write`, `fail` or `skip` (default `fail` on CI, `write` elsewhere)                                                                                 |
-| `--coverage`                 | `test`           | Writes a coverage report ([Test coverage](../writing-tests/test-coverage.md))                                                                                        |
-| `--coverage-directory <dir>` | `test`           | Coverage report folder (default `coverage/storybook`)                                                                                                                |
-| `-h, --help`                 |                  | Shows help                                                                                                                                                           |
-| `-v, --version`              |                  | Shows the version                                                                                                                                                    |
+| Option                       | Applies to       | Meaning                                                                                                                                |
+| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--cwd <dir>`                | all              | Project root (default: the current directory)                                                                                          |
+| `-c, --config-dir <dir>`     | all but `init`   | Folder with `soroe.config.*`, `preview.*` and `manager.*` ([below](#a-config-folder))                                                  |
+| `-p, --port <n>`             | `dev`, `preview` | Port (default 6006, or `port` in the config)                                                                                           |
+| `--host <host>`              | `dev`, `preview` | Host name to listen on (default `localhost`). Other machines that reach it can do what you can ([security](./main-config.md#security)) |
+| `-o, --out <dir>`            | `build`          | Output folder                                                                                                                          |
+| `--renderer <name>`          | all              | Overrides `renderer`                                                                                                                   |
+| `--open`                     | `dev`, `preview` | Opens a browser                                                                                                                        |
+| `--initial-path <path>`      | `dev`, `preview` | The page `--open` shows first, for example `/docs/intro--docs`                                                                         |
+| `--exact-port`               | `dev`            | Fails when the port is taken (by default the next free port is used)                                                                   |
+| `--https`                    | `dev`, `preview` | Serves over HTTPS, with `--ssl-cert <file>` and `--ssl-key <file>` (and `--ssl-ca <file>`)                                             |
+| `--docs`                     | `dev`, `build`   | Only docs pages in the sidebar (`docs.docsMode`)                                                                                       |
+| `--preview-only`             | `dev`, `build`   | The canvas without the catalog UI ([below](#preview-only))                                                                             |
+| `--compare <url>`            | `dev`, `build`   | Compares stories with the catalog at this address, before and after ([Compare](../sharing/compare.md))                                 |
+| `--review <ref>`             | `build`          | Adds a page with the stories changed since this git ref ([Compare](../sharing/compare.md#the-stories-that-changed))                    |
+| `--mcp <host>`               | `build`          | Adds the function that answers `/mcp` on this host: `cloudflare` ([MCP server](../ai/mcp.md#a-built-catalog))                          |
+| `--test`                     | `build`          | Leaves docs pages and docgen out, for a catalog that only runs tests (`build.test` in the config)                                      |
+| `--check`                    | `build`          | Reports whether the catalog builds, and writes no output ([below](#check-the-build))                                                   |
+| `--ci`                       | `dev`, `preview` | CI mode: never opens a browser                                                                                                         |
+| `--smoke-test`               | `dev`            | Exits once the server has started: 0, or 1 when stories failed to index                                                                |
+| `--stats-json [dir]`         | `build`          | Writes Bun's bundle metafile of the preview as `preview-stats.json` (default: the output folder)                                       |
+| `--loglevel <level>`         | all              | `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. Also `logLevel` in the config                                         |
+| `--quiet`                    | all              | Only warnings and errors (`--loglevel warn`); `dev` still prints its address                                                           |
+| `--debug`                    | all              | More output (`--loglevel debug`)                                                                                                       |
+| `--browser <path>`           | `test`           | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                                                                    |
+| `--maxWorkers <n>`           | `test`           | Browser pages that run stories at the same time (default: number of CPUs minus one, but 2 with two CPUs)                               |
+| `--changed [ref]`            | `test`           | Only the stories that your changes concern ([Only what changed](../writing-tests/in-ci.md#only-what-changed))                          |
+| `--visual`                   | `test`           | Also compare screenshots with the baselines                                                                                            |
+| `-u, --update`               | `test`           | Write screenshots as the new baselines (implies `--visual`)                                                                            |
+| `--snapshots <dir>`          | `test`           | Baseline folder, used as is                                                                                                            |
+| `--report <dir>`             | `test`           | Visual report folder (default `catalog-visual-report`)                                                                                 |
+| `--missing <mode>`           | `test`           | No baseline yet: `write`, `fail` or `skip` (default `fail` on CI, `write` elsewhere)                                                   |
+| `--coverage`                 | `test`           | Writes a coverage report ([Test coverage](../writing-tests/test-coverage.md))                                                          |
+| `--coverage-directory <dir>` | `test`           | Coverage report folder (default `coverage/storybook`)                                                                                  |
+| `-h, --help`                 |                  | Shows help                                                                                                                             |
+| `-v, --version`              |                  | Shows the version                                                                                                                      |
 
 ## Environment variables
 
