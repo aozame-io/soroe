@@ -300,6 +300,7 @@
     "@playwright/test": "1.66.1",
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-baseline": "workspace:*",
+    "@soroe/addon-compose": "workspace:*",
     "@soroe/addon-flow": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
     "@tanstack/react-router": "1.171.0",

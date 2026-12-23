@@ -116,6 +116,8 @@ export default {
     // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）
     // soroe は使う側が入れている（peerDependencies）
     'packages/addon-baseline': { ignoreDependencies: ['@soroe/soroe'] },
+    // 画面を組み立てるアドオン。screen.ts は、preset が書くストーリーのファイルがパスで読む
+    'packages/addon-compose': { entry: ['src/screen.ts'], ignoreDependencies: ['@soroe/soroe'] },
     // 画面遷移図のアドオン。page.ts は、preset が書くストーリーのファイルがパスで読む
     'packages/addon-flow': { entry: ['src/page.ts'], ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）

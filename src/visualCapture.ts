@@ -58,20 +58,21 @@ export const hasMedia = (s: VisualSettings): boolean =>
   s.prefersReducedMotion !== undefined ||
   s.forcedColors !== undefined;
 
+type Frame = { area: Area; ignore: Area[]; busy: boolean };
+
 /** Freeze the page and measure what to capture: the story's box (or the viewport) and ignored areas. */
-export async function prepare(
-  view: Bun.WebView,
-  s: VisualSettings,
-): Promise<{ area: Area; ignore: Area[] }> {
+export async function prepare(view: Bun.WebView, s: VisualSettings): Promise<Frame> {
   const options = { mask: s.mask, ignore: s.ignoreSelectors, cropToViewport: s.cropToViewport };
   const raw: unknown = await view.evaluate(
     `globalThis.__SOROE__.prepareCapture(${JSON.stringify(options)})`,
   );
   const ignore: unknown = isRecord(raw) ? raw['ignore'] : undefined;
   if (!isArea(raw)) throw new Error('the preview did not report the area to capture');
+  if (s.delay !== undefined) await Bun.sleep(s.delay);
   return {
     area: { x: raw.x, y: raw.y, width: raw.width, height: raw.height },
     ignore: Array.isArray(ignore) ? ignore.filter((a) => isRelativeArea(a)) : [],
+    busy: Reflect.get(raw, 'busy') === true,
   };
 }
 
@@ -114,6 +115,30 @@ export async function stableShot(
     png,
     note: `the screenshot kept changing over ${String(MAX_SHOTS)} captures (animation or late data?)`,
   };
+}
+
+/**
+ * How long (ms) a page that is loading (`aria-busy`) may take. Stories that always show their loading
+ * state wait this long too, but only while their screenshot differs from the baseline.
+ */
+const MAX_LOADING = 1000;
+
+/** The screenshot of the story on screen, once it has loaded and holds still. */
+export async function shoot(
+  view: Bun.WebView,
+  s: VisualSettings,
+  viewport: Viewport,
+  baseline: Uint8Array | undefined,
+): Promise<{ png: Uint8Array; note?: string | undefined; ignore: Area[] }> {
+  let frame = await prepare(view, s);
+  if (frame.busy) {
+    const png = await capture(view, frame.area, viewport);
+    if (baseline !== undefined && sameBytes(png, baseline)) return { png, ignore: frame.ignore };
+    await view.evaluate(`globalThis.__SOROE__.untilLoaded(${String(MAX_LOADING)})`);
+    frame = await prepare(view, s);
+  }
+  const { area, ignore } = frame;
+  return { ...(await stableShot(() => capture(view, area, viewport), baseline)), ignore };
 }
 
 export type Shot = {

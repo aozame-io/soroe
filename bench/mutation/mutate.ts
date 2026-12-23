@@ -25,6 +25,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import packageJson from '../../package.json';
 import addonA11y from '../../packages/addon-a11y/package.json';
 import addonBaseline from '../../packages/addon-baseline/package.json';
+import addonCompose from '../../packages/addon-compose/package.json';
 import addonFlow from '../../packages/addon-flow/package.json';
 import addonMdx from '../../packages/addon-mdx/package.json';
 
@@ -131,6 +132,7 @@ const DIRS = [
   'packages/ui',
   'packages/addon-a11y',
   'packages/addon-baseline',
+  'packages/addon-compose',
   'packages/addon-flow',
   'packages/addon-mdx',
 ];
@@ -148,6 +150,7 @@ const IMPORTS = [
   ...exportsOf(packageJson.name, '.', packageJson.exports),
   ...exportsOf(addonA11y.name, 'packages/addon-a11y', addonA11y.exports),
   ...exportsOf(addonBaseline.name, 'packages/addon-baseline', addonBaseline.exports),
+  ...exportsOf(addonCompose.name, 'packages/addon-compose', addonCompose.exports),
   ...exportsOf(addonFlow.name, 'packages/addon-flow', addonFlow.exports),
   ...exportsOf(addonMdx.name, 'packages/addon-mdx', addonMdx.exports),
 ];

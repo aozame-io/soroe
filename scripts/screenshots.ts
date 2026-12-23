@@ -91,6 +91,13 @@ const SHOTS: Shot[] = [
     query: 'path=/docs/pages-checkout--docs',
     heading: 'Interaction flow',
   },
+  {
+    name: 'compose-screens',
+    example: 'examples/showcase',
+    query: 'path=/story/pages-overview--screen',
+    panel: 'Compose',
+    waitFor: 'On the screen',
+  },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
   ...SAMPLES.map(({ id, shot }) => ({
     name: `gallery/${id}`,
