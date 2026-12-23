@@ -261,9 +261,9 @@ describe('interactions debugger', () => {
     };
     expect(session.control('back')).toBeUndefined();
     await session.start('s', play, context, report);
-    expect(session.control('back')).toBe(3);
-    expect(session.control('start')).toBe(0);
-    expect(session.control('goto', 2)).toBe(2);
+    expect(session.control('back')).toEqual({ pauseAt: 3 });
+    expect(session.control('start')).toEqual({ pauseAt: 0 });
+    expect(session.control('goto', 2)).toEqual({ pauseAt: 2 });
 
     const paused = session.start('s', play, context, report, 0);
     await until(() => reports.at(-1)?.status === 'paused');

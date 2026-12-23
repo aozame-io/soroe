@@ -10,6 +10,7 @@ import {
 import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
+import { isHeld } from './autoplay';
 import { drawDevice } from './canvasSize';
 import { startingGlobals } from './componentSettings';
 import { applyViewport, syncA11y } from './layout';
@@ -33,6 +34,7 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     viewMode: state.viewMode,
     args: includeDiff ? diffArgs() : {},
     ...(urlArgs === undefined ? {} : { urlArgs }),
+    ...(state.autoplay ? {} : { autoplay: false }),
     globals: state.globals,
     locale: currentLocale(),
     colorMode: uiTheme().mode,
@@ -147,8 +149,11 @@ export function handlePreviewMessage(
       break;
     }
     case 'playStatus': {
+      const waited = isHeld();
       state.play = { status: msg.status, steps: msg.steps, error: msg.error };
       app.renderPanel();
+      // Its button to run the interactions
+      if (isHeld() !== waited) app.renderToolbar();
       break;
     }
     case 'a11yResults': {

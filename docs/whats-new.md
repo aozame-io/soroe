@@ -42,6 +42,8 @@ Not on npm yet:
   and a `size` and an `accent` for [one component](./ui/theming.md#change-one-component)
 - Soroe UI has [the page around an app](./ui/components/layout.md#the-page-around-an-app), [toasts from anywhere](./ui/components/feedback.md#a-message-that-goes-away),
   links that [go through your router](./ui/components/navigation.md), a `busy` button, and a `name` for every control in a form
+- [Stories that wait](./writing-tests/interaction-testing.md#choose-when-interactions-run) for you to run their
+  interactions, with a switch in the Interactions panel
 
 ## 0.1.0-alpha.4
 

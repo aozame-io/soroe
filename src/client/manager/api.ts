@@ -11,6 +11,7 @@ import { isRecord, stringArray, stringOr } from '../../guards';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, Globals } from '../../types';
 import type { App } from './app';
+import { remount } from './autoplay';
 import { managerContext } from './context';
 import { sendToServer } from './devServer';
 import { registerEssentials } from './essentials';
@@ -70,7 +71,7 @@ function handleCoreEvent(api: API, ops: Ops, event: string, payload: unknown): b
     }
     case FORCE_RE_RENDER:
     case FORCE_REMOUNT: {
-      ops.post({ type: 'rerun' });
+      remount(ops);
       return true;
     }
     case SELECT_STORY: {

@@ -20,6 +20,7 @@ const app = {
   setGlobals: (globals: unknown) => calls.push(globals),
   context: () => ({}),
   renderPanel: () => calls.push('renderPanel'),
+  renderToolbar: () => calls.push('renderToolbar'),
 } as unknown as App;
 
 let state: typeof State;
@@ -138,6 +139,33 @@ describe('the Interactions panel', () => {
     expect(calls).toEqual([{ type: 'playControl', action: 'goto', index: 1 }]);
     // an error that no step has is told below them
     expect(one('.soroe-play > :last-child').textContent).toBe('boom');
+  });
+
+  test('a story that waits has a button to run it; the choice is kept', async () => {
+    const { store } = await import('../src/client/manager/store');
+    const toggle = (): HTMLInputElement => one('input[role="switch"]') as HTMLInputElement;
+    const words = (): string[] => all('button').map((b) => b.textContent);
+    await show('paused');
+    expect(toggle().checked).toBe(true);
+    // stopped by the debugger, not by the setting
+    expect(words()).toContain('Rerun');
+    toggle().click();
+    expect([state.autoplay, store.get('autoplay')]).toEqual([false, false]);
+    expect(calls).toEqual(['renderPanel', 'renderToolbar']);
+
+    calls.length = 0;
+    await show('paused');
+    expect(words()).not.toContain('Rerun');
+    all('button')
+      .find((b) => b.textContent === 'Run')
+      ?.click();
+    expect(calls).toEqual([{ type: 'playControl', action: 'end' }]);
+
+    // turned on again, the story on screen does not have to wait any longer
+    calls.length = 0;
+    toggle().click();
+    expect(state.autoplay).toBe(true);
+    expect(calls[0]).toEqual({ type: 'playControl', action: 'end' });
   });
 });
 

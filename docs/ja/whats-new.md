@@ -41,6 +41,8 @@ npm view @soroe/soroe dist-tags
   [部品 1 つだけ](./ui/theming.md#change-one-component)なら `size` と `accent` で変えます
 - Soroe UI に、[アプリの枠](./ui/components/layout.md#the-page-around-an-app)、[どこからでも出せるトースト](./ui/components/feedback.md#a-message-that-goes-away)、
   [ルーターで移動するリンク](./ui/components/navigation.md)、待っている間のボタン（`busy`）が増えました。フォームの部品には、どれにも `name` を付けられます
+- [インタラクションを自動で動かさない設定](./writing-tests/interaction-testing.md#choose-when-interactions-run)。
+  インタラクションパネルのスイッチで切り替えます
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -172,4 +174,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d9dccb1eb356 -->
+<!-- translated from: 0c64b098d5ea -->
