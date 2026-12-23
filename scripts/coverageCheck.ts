@@ -49,10 +49,10 @@ async function typeOnly(path: string, code: string): Promise<boolean> {
  * - bin/cli.js is the Node entry of the npm package: it only finds bun and re-runs src/cli.ts, and
  *   runs under Node in tests/install.ts (`mise run test:install`). Its logic lives in
  *   bin/locateBun.js and what that uses, which are counted.
- * - The design system, the icons and the charts are written once and bundled for React, Preact and
- *   hono/jsx (packages/ui/pack.ts, packages/icons/pack.ts, packages/charts/pack.ts). What differs per framework is in these few
+ * - The design system, the icons, the charts and the Markdown parts are written once and bundled for React, Preact and
+ *   hono/jsx (packages/ui/pack.ts, packages/icons/pack.ts, packages/charts/pack.ts, packages/markdown/pack.ts). What differs per framework is in these few
  *   lines of names. The tests of the packed packages (packages/ui/tests/pack.test.ts and
- *   jsx.test.ts, packages/icons/tests/icons.test.ts, packages/charts/tests/pack.test.ts) bundle them and run the result for each
+ *   jsx.test.ts, packages/icons/tests/icons.test.ts, packages/charts/tests/pack.test.ts, packages/markdown/tests/pack.test.ts) bundle them and run the result for each
  *   framework, in Chrome or in another process, where the coverage does not look.
  * - packages/addon-a11y/src/index.ts is one line that passes on `runAxe` (src/run.ts, counted).
  */
@@ -65,6 +65,9 @@ const NOT_COUNTED = new Set([
   'packages/icons/src/runtime.hono.ts',
   'packages/icons/src/runtime.preact.ts',
   'packages/icons/src/runtime.react.ts',
+  'packages/markdown/src/runtime.hono.ts',
+  'packages/markdown/src/runtime.preact.ts',
+  'packages/markdown/src/runtime.react.ts',
   'packages/ui/jsx/iconNames.library.ts',
   'packages/ui/jsx/runtime.hono.ts',
   'packages/ui/jsx/runtime.preact.ts',

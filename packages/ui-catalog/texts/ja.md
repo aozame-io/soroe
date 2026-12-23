@@ -785,3 +785,19 @@
 ## charts-sparkline--in-stats
 
 `Stat` の数字の下に置いた見本。それぞれ `Card` に入れています。
+
+## markdown-markdown
+
+Markdown で書いた文章を Soroe UI の見た目で表示します。CommonMark に加えて、GitHub の表、タスクリスト、打ち消し線、記号なしのリンクを読みます。
+
+- 誰が書いた文章でも安全。文章の中の HTML は書いたとおりに出て、実行されない。リンクと画像の行き先は、ウェブ、メールアドレス、電話番号、自分のサイトだけ
+- サーバーが書いた HTML だけで出来上がる。React ではサーバーコンポーネント
+- `@soroe/ui` とは別のパッケージ `@soroe/markdown` に入っている
+
+## markdown-markdown--table-and-tasks
+
+表は列ごとの揃え方を指定でき、置かれた場所より広いとその場でスクロールします。タスクのチェックボックスは済んだかどうかを示します。押せません。
+
+## markdown-markdown--from-anybody
+
+訪れた人が書いたコメントの見本。`headingLevel` を付けると、コメントの `#` はページの見出しより下の見出しになります。`breaks` を付けると改行がそのまま残り、`images={false}` にすると画像はリンクだけになり、`newTab` を付けるとリンクを開いてもページが残ります。スクリプト、スクリプトを動かそうとする画像、`javascript:` へのリンクは文字になるだけです。
