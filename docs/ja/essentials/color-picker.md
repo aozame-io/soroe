@@ -10,6 +10,8 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 - 白の上、黒の上、1 つ前に取った色の上でのコントラスト比と、満たしている WCAG のレベル。文字のコントラストを確かめるときは、先に背景、
   次に文字の色を取ってください
 
+![バッジをクリックしたあとのカラーピッカー。文字の色の HEX・RGB・OKLCH、CSS 変数 --good、白と黒の上でのコントラストが出ている](../../images/ja/color-picker.webp)
+
 AA は 4.5:1 以上です。大きな文字（24px、太字なら 18.66px）と、入力欄などの UI 部品は 3:1 以上です。AAA は 7:1 以上です。
 
 ## ブラウザー {#browsers}
@@ -31,4 +33,4 @@ Firefox と Safari、それに `http` のアドレスでは、代わりにキャ
 [コントロール](./controls.md)のページにあります。要素のスタイルをその場で見るには、
 [DevTools アドオン](../addons/bundled/devtools.md)の Inspect を使ってください。
 
-<!-- translated from: 85d61268c7b5 -->
+<!-- translated from: 5f50ad751c44 -->

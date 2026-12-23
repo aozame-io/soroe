@@ -3,6 +3,8 @@
 dark-mode 插件会在工具栏中添加一个按钮，用于在浅色和深色主题之间切换目录界面。它会记住你的选择，并通知你的故事。它读取的 parameters 与社区插件
 `storybook-dark-mode`（及其分支 `@vueless/storybook-dark-mode`）相同。
 
+![以深色模式显示的商店页面；工具栏的月亮按钮变成了太阳](../../../images/zh/dark-mode.webp)
+
 没有它时，UI 跟随操作系统设置，或[设置页面](../../configure/features-and-behavior.md#theme)中的选择。
 
 ```ts file=soroe.config.ts
@@ -73,4 +75,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 每次应用故事的模式时，插件都会在通道上发送 `DARK_MODE`（深色时为 `true`）；当故事发送 `UPDATE_DARK_MODE`（带有 `'light'`、`'dark'`，或不带参数表示切换）时，
 插件会切换模式。这两个名称以 `DARK_MODE_EVENT_NAME` 和 `UPDATE_DARK_MODE_EVENT_NAME` 导出。
 
-<!-- translated from: abc6bd27fb9d -->
+<!-- translated from: e4ebace66a2e -->

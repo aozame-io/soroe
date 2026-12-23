@@ -6,6 +6,10 @@
   示されます。キャンバスの端の[ルーラー](#rulers)も使えます。globals の名前は `measureEnabled` です。
 - **Outline**: すべての要素を枠で囲み、入れ子と位置の揃いを見やすくします。globals の名前は `outline` です。
 
+![表で寸法を測っているところ。上と左にルーラーが出て、ポインターの下のバッジの大きさ、margin、padding がラベルに出ている](../../images/ja/measure.webp)
+
+![同じ表で枠線を表示したところ。すべての要素に細い枠が付いている](../../images/ja/outline.webp)
+
 フォント、色、コントラスト、CSS 変数も見るには、[DevTools アドオン](../addons/bundled/devtools.md)を追加してください。
 
 ## ルーラー {#rulers}
@@ -48,4 +52,4 @@ export const Outlined: StoryObj<typeof meta> = { globals: { outline: true } };
 
 無効にするには `features: { measure: false, outline: false }` を使います。
 
-<!-- translated from: 45393d2c03fc -->
+<!-- translated from: 678817185673 -->

@@ -39,6 +39,10 @@ export const Submits: Story = {
 
 ## カタログでデバッグする {#debugging-in-the-catalog}
 
+<video src="../../images/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="購入ページのテストを再実行する動画。フォームが 1 ステップずつ入力され、インタラクションパネルにステップが並んでいく"></video>
+
+![失敗したテストのインタラクションパネル。失敗したステップが赤くなり、その下に期待した値と実際の値が出ている](../../images/ja/failing-test.webp)
+
 **インタラクション**パネルには、すべてのクエリ、ユーザー操作、アサーションが引数付きで、`step()` のラベルの下に入れ子になって
 並びます。失敗したアサーションには、期待した値と実際の値が出ます。ボタンで、最初に戻る、1 つ戻る、1 つ進む、最後まで実行する、
 といった操作ができ、行をクリックするとそこまで巻き戻ります。巻き戻すと、ストーリーを再マウントし、その時点までの呼び出しを
@@ -118,4 +122,4 @@ play 関数の実行中に、どこでも処理されなかったエラー（イ
 すべてのストーリーを Chrome で実行するには [`soroe test`](./in-ci.md) を、単体テストと一緒に実行するには
 [Vitest / bun test](./integrations/vitest.md) を使います。
 
-<!-- translated from: 667e6c9caa22 -->
+<!-- translated from: 9a93a112d46b -->

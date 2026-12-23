@@ -3,6 +3,8 @@
 アドオンパネルの**コード**タブと、ドキュメントページのストーリーの下の「コードを表示」は、ストーリーのソースを色分けと
 行番号付きで表示します。
 
+![ボタンのストーリーの下のコードパネル。ストーリーの JSX と「コピー」ボタンがある](../../images/ja/code-panel.webp)
+
 ## 表示される内容 {#what-is-shown}
 
 既定（`type: 'auto'`）では、`render` 関数を持たないストーリーには、現在の args から生成したマークアップ
@@ -52,4 +54,4 @@ export const HandWritten: Story = {
 
 コードタブを出さないようにするには、ストーリー・meta・プレビューで `parameters.docs.codePanel: false` を設定します。
 
-<!-- translated from: 50be6694d77f -->
+<!-- translated from: 755c13d4b31f -->

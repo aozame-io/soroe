@@ -3,6 +3,8 @@
 The design addon adds a **Design** panel that shows the design next to the story: a Figma frame, an
 image, any page in an iframe, or a plain link.
 
+![The Design panel under a button story: the spec drawing of the button with its sizes, and a checkbox to lay it over the story](../../images/design.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

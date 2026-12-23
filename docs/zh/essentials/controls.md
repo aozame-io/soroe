@@ -5,6 +5,8 @@
 
 ![Button 故事的“控件”面板：label 为文本输入框，variant 为单选按钮，size 为下拉选择](../../images/controls.png)
 
+<video src="../../images/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="在控件面板中输入新标签并选择其他 variant 的视频：按钮立即变化"></video>
+
 ## 推断的控件 {#inferred-controls}
 
 每个 arg 根据其值获得控件：
@@ -28,6 +30,8 @@
 不是 JSON 时则作为文本。对象或数组的 **+** 按钮添加一项，垃圾桶按钮删除一项，铅笔按钮可在树和整个值的 JSON 文本之间切换。
 
 ## 用 argTypes 选择控件 {#choosing-controls-with-argtypes}
+
+![放在右侧的横幅控件面板：文本框、滑块、复选框、对象编辑器、带色板的颜色、单选按钮、开关和日期输入框，分为三组](../../images/zh/controls-kinds.webp)
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -112,6 +116,8 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## 将更改保存到故事文件 {#saving-changes-to-the-story-file}
 
+![在控件面板中更改值后，底部的栏提供“更新故事”“新建故事”和“重置”](../../images/zh/save-story.webp)
+
 在 `soroe dev` 中，只要有值与故事的 args 不同，面板底部就会出现一个栏：
 
 - **更新故事**把更改的值写入文件中该故事的 `args`。
@@ -125,4 +131,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要隐藏该栏，请对故事、组件，或在预览文件中对整个目录，将 `parameters.controls.disableSaveFromUI` 设为 `true`。构建后的目录中不会显示该栏。
 
-<!-- translated from: 3ac70b5e7bc1 -->
+<!-- translated from: 87aab25d927b -->

@@ -11,6 +11,7 @@ examples/*/__visual__
 lefthook-local.yml
 # scripts/reviewedShowcase.ts がビルドのあいだだけ作る写し
 examples/.showcase-review
+examples/.showcase-dev
 e2e/.hmr
 e2e/.compose
 e2e/.out

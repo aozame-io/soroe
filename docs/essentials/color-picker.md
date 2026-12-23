@@ -10,6 +10,8 @@ Press the **Pick a color** button in the toolbar (shortcut `C`) and click anywhe
 - its contrast on white, on black and on the color you picked before, with the WCAG level it reaches. To
   check a text, pick its background first and then the text.
 
+![The color picker after a click on a badge: the text color as HEX, RGB and OKLCH, the CSS variable --good, and its contrast on white and on black](../images/color-picker.webp)
+
 AA asks for 4.5:1, and for 3:1 with large text (24px, or 18.66px in bold) and the parts of controls. AAA
 asks for 7:1.
 

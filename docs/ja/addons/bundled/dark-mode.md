@@ -4,6 +4,8 @@ dark-mode アドオンは、カタログの UI をライトとダークのテー
 ストーリーにも伝えます。parameters は、コミュニティ製アドオン `storybook-dark-mode`（とそのフォーク
 `@vueless/storybook-dark-mode`）と同じものを読みます。
 
+![ダークモードで表示したショップのページ。ツールバーの月のボタンが太陽に変わっている](../../../images/ja/dark-mode.webp)
+
 このアドオンが無い場合、UI は OS の設定か、[設定ページ](../../configure/features-and-behavior.md#theme)で選んだものに従います。
 
 ```ts file=soroe.config.ts
@@ -79,4 +81,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 `UPDATE_DARK_MODE` を送ると、モードが切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
-<!-- translated from: abc6bd27fb9d -->
+<!-- translated from: e4ebace66a2e -->

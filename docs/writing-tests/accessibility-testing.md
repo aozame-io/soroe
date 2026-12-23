@@ -118,6 +118,8 @@ is off (a story is not a whole page).
 
 ## Seeing the problem
 
+![The vision filter menu with Deuteranopia chosen: the green and red badges of a dashboard look alike](../images/vision-filter.webp)
+
 The panel has three lists: **Violations**, **Passes** (rules every element met) and **Inconclusive** (axe
 could not decide, so look at those yourself; contrast over a background image is a common one). Only
 violations count in tests.

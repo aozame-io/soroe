@@ -54,6 +54,8 @@ export default preview;
 
 ## 按标签筛选 {#filtering-by-tag}
 
+![在搜索框旁打开的标签筛选器：内置筛选项和项目的标签，各自带有数量和“排除”按钮](../../images/zh/tag-filter.webp)
+
 侧边栏搜索框旁边的按钮会列出所有标签。点击某个标签只显示带有它的条目，也可以排除该标签来隐藏这些条目。内置筛选项“Documentation”“Play”和
 “Testing”分别选取文档页、带有 play 函数的故事和测试。所选内容会写入 URL（`tags=stable;!experimental`）。
 
@@ -84,4 +86,4 @@ export default defineConfig({
 测试也可以按标签筛选：`@soroe/soroe/vitest` 和 `@soroe/soroe/bun-test` 接受 `tags: { include, exclude, skip }`（参见
 [Vitest 和 bun test](../writing-tests/integrations/vitest.md)）。
 
-<!-- translated from: 0f7c142a3433 -->
+<!-- translated from: a86b1df2e5ca -->

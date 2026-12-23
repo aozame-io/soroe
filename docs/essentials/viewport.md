@@ -3,6 +3,10 @@
 The viewport tool shows a story at the size of a device, or at any size you drag or type, so you can
 check responsive layouts. The settings follow Storybook's shape.
 
+![A shop page shown 390 pixels wide, with the size and the rotate and device frame buttons above it](../images/viewport.webp)
+
+<video src="../images/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="Choosing Phone in the viewport menu, turning the device frame on and rotating it"></video>
+
 By default the menu offers small mobile (320×568), large mobile (414×896), tablet (834×1112) and desktop
 (1280×1024), and below them [real devices](#device-lists). Replace the list with
 `parameters.viewport.options`:
@@ -69,6 +73,8 @@ The kept ratio is not. The size is locked in a story that sets the viewport itse
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._
 
+![The same page inside the frame of a phone, with the angle menu next to the frame button](../images/device-frame.webp)
+
 The device button above the canvas draws a device around the story: a phone, a tablet, a laptop or a
 monitor, whichever fits the viewport. Rotating the viewport turns the phone or the tablet with it.
 
@@ -99,6 +105,8 @@ This shows the shape of the screen in perspective. It does not show how a real p
 change at an angle.
 
 ## Device lists
+
+![The viewport menu: Phone, Tablet and Desktop, then a list of iPhones with their sizes](../images/viewport-menu.webp)
 
 `@soroe/soroe/viewport` exports these lists:
 

@@ -34,6 +34,8 @@ By default, `src/**/*.mdx` and `docs/**/*.{md,mdx}` are picked up; change it wit
 
 ## A component page
 
+![An MDX page for Button: the title with badges, a live story with a Show code link, text and a table of props](../images/mdx.webp)
+
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
 

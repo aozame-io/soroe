@@ -8,6 +8,10 @@ Two toolbar tools help check spacing and layout:
 - **Outline**: draws an outline around every element, to see how they nest and line up. It
   is the `outline` global.
 
+![Measure on a table: rulers along the top and the left, and a label with the size, margin and padding of the badge under the pointer](../images/measure.webp)
+
+![Outline on the same table: every element has a thin border](../images/outline.webp)
+
 To see fonts, colors, contrast and CSS variables as well, add the
 [DevTools addon](../addons/bundled/devtools.md).
 

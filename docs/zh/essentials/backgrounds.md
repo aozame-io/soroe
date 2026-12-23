@@ -2,6 +2,8 @@
 
 工具栏中的 backgrounds 工具可以更改故事背后的颜色，并绘制用于检查对齐的网格。在文档页面中，背景位于每个故事的后面。设置的格式与 Storybook 9 相同。
 
+![显示网格的故事，以及打开的背景颜色菜单，列出 Paper、Mint 和 Night](../../images/zh/backgrounds.webp)
+
 这里更改的只是颜色。如果组件有深色模式，请使用[主题](./themes.md)或[深色模式插件](../addons/bundled/dark-mode.md)。没有设置自己的 `options` 时，菜单中有浅灰色和深灰色。
 
 ## 选项 {#options}
@@ -63,4 +65,4 @@ export const NoBackgroundTool: Story = {
 | `backgrounds.grid.disable`            | 移除网格开关                                                            |
 | `backgrounds.disable`                 | 对这些故事移除该工具                                                    |
 
-<!-- translated from: 611e72bda927 -->
+<!-- translated from: f1066569a8d5 -->

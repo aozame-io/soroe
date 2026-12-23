@@ -5,9 +5,15 @@
  * 静的ビルドで撮るのは、dev だけの表示（git の変更の印など）が手元の状態しだいで写り込むのを防ぐため。
  * OS とフォントで画素が変わるので CI では回さない。UI の見た目を変えたら手で撮り直してコミットする。
  * ギャラリーの画面写真（site/gallery/*.jpg）も撮る。公開プロジェクトの分は、先に `mise run site:catalogs` でビルドしておく。
- * 使い方: bun scripts/screenshots.ts [撮る画像の名前...]（省くと全部。gallery/<id> か、まとめて gallery）
+ *
+ * 機能ごとの画面（scripts/screenshots/features.ts）は、ガイドの 3 つの言語で撮る（docs/images/<名前>.webp と、
+ * docs/images/ja/・docs/images/zh/ の同じ名前）。動画（scripts/screenshots/videos.ts）は docs/images/<名前>.mp4 で、
+ * 英語の画面だけ。動画を撮るときだけ、PATH に ffmpeg が要る。
+ *
+ * 使い方: bun scripts/screenshots.ts [--locale en|ja|zh] [撮る画像の名前...]
+ * 名前を省くと全部。gallery/<id> か、まとめて gallery・features・videos でも選べる
  */
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
@@ -16,6 +22,12 @@ import { chromium, type Browser, type Page } from '@playwright/test';
 import { part } from '../e2e/part';
 import { CATALOG_DIR, OPEN_SOURCE, SAMPLES } from '../site/gallery';
 import { DEMOS } from '../site/meta';
+import { buildReviewedShowcase } from './reviewedShowcase';
+import { createCapture, type Capture } from './screenshots/capture';
+import { SHOWCASE_EXAMPLE, type Feature } from './screenshots/feature';
+import { FEATURES } from './screenshots/features';
+import { LOCALES, type Locale } from './screenshots/ui';
+import { record, VIDEOS, type Video } from './screenshots/videos';
 
 type Shot = {
   /** docs/images/<name>.png。`gallery/<id>` は site/gallery/<id>.jpg（一覧に小さく並べる） */
@@ -42,7 +54,7 @@ const DASHBOARD = 'path=/story/pages-dashboard--default';
 
 /** サイトのトップと README の先頭に出す、機能を盛ったカタログ */
 const SHOWCASE = {
-  example: 'examples/showcase',
+  example: SHOWCASE_EXAMPLE,
   query: DASHBOARD,
   panel: 'Controls',
 };
@@ -112,12 +124,33 @@ const SHOTS: Shot[] = [
 ];
 
 const root = resolve(import.meta.dir, '..');
-const only = process.argv.slice(2);
-const isWanted = ({ name }: Shot): boolean =>
-  only.includes(name) || only.includes(name.split('/')[0] ?? name);
-const shots = only.length === 0 ? SHOTS : SHOTS.filter(isWanted);
-if (shots.length === 0) {
-  console.error(`撮れる画像: ${SHOTS.map((s) => s.name).join(', ')}`);
+const args = process.argv.slice(2);
+const localeAt = args.indexOf('--locale');
+const onlyLocale = localeAt === -1 ? undefined : args[localeAt + 1];
+if (onlyLocale !== undefined && !Object.keys(LOCALES).includes(onlyLocale)) {
+  console.error(`--locale は ${Object.keys(LOCALES).join(' | ')}`);
+  process.exit(2);
+}
+const locales = Object.keys(LOCALES).filter(
+  (locale): locale is Locale => onlyLocale === undefined || locale === onlyLocale,
+);
+const only = args.filter((_, index) => localeAt === -1 || index < localeAt || index > localeAt + 1);
+/** 撮り方を直している間だけ使う。ビルド済みのカタログを配っているアドレス（下に showcase/ などが並ぶ）で撮り、ビルドを省く */
+const served = process.env['SCREENSHOTS_BASE'];
+const pick = <T extends { name: string }>(all: T[], group?: string): T[] =>
+  only.length === 0
+    ? all
+    : all.filter(
+        ({ name }) =>
+          only.includes(name) ||
+          only.includes(group ?? name.split('/')[0] ?? name) ||
+          (group !== undefined && only.includes(`${group}/${name}`)),
+      );
+const shots = pick(SHOTS);
+const features = pick(FEATURES, 'features');
+const videos = pick(VIDEOS, 'videos');
+if (shots.length + features.length + videos.length === 0) {
+  console.error(`撮れる画像: ${[...SHOTS, ...FEATURES, ...VIDEOS].map((s) => s.name).join(', ')}`);
   process.exit(2);
 }
 
@@ -188,23 +221,29 @@ function serve(dir: string): Bun.Server<undefined> {
   });
 }
 
+const failed: string[] = [];
+let capture: Capture | undefined;
 const work = await mkdtemp(join(tmpdir(), 'soroe-screenshots-'));
 const chrome = process.env['BUN_CHROME_PATH'];
 const browser = await chromium.launch(
   chrome === undefined || chrome === '' ? {} : { executablePath: chrome },
 );
-try {
-  const examples = new Set(
-    shots.flatMap(({ built, example }) => (built === undefined ? [example ?? EXAMPLE] : [])),
-  );
+/** 撮るカタログをビルドして `work` に並べる。 */
+async function build(): Promise<void> {
+  const examples = new Set([
+    ...shots.flatMap(({ built, example }) => (built === undefined ? [example ?? EXAMPLE] : [])),
+    ...[...features, ...videos].map(({ example }: Feature | Video) => example ?? SHOWCASE_EXAMPLE),
+  ]);
   // ショーケースのサイドバーには、隣に置いた Vue と Svelte のカタログも並ぶ（refs）
-  if (examples.has(SHOWCASE.example)) examples.add('examples/apps/vue').add('examples/apps/svelte');
+  if (examples.has(SHOWCASE_EXAMPLE)) examples.add('examples/apps/vue').add('examples/apps/svelte');
   await Promise.all(
-    [...examples].map((example) =>
-      Bun.$`bun src/cli.ts build --cwd ${example} -o ${join(work, basename(example))}`
-        .cwd(root)
-        .quiet(),
-    ),
+    [...examples].map(async (example) => {
+      const out = join(work, basename(example));
+      // ショーケースは、サイトに載せるのと同じ「PR の確認用」の形にする（変更前後の比較と、変更の一覧が出る）
+      await (example === SHOWCASE_EXAMPLE
+        ? buildReviewedShowcase(root, out)
+        : Bun.$`bun src/cli.ts build --cwd ${example} -o ${out}`.cwd(root).quiet());
+    }),
   );
   await Promise.all(
     shots.flatMap(({ built }) =>
@@ -213,11 +252,47 @@ try {
         : [cp(join(root, built), join(work, basename(built)), { recursive: true })],
     ),
   );
+}
+
+try {
+  if (served === undefined) await build();
+  await Promise.all(
+    locales.map((locale) =>
+      mkdir(join(root, 'docs/images', locale === 'en' ? '' : locale), { recursive: true }),
+    ),
+  );
   const server = serve(work);
+  const base = served ?? `http://localhost:${String(server.port)}`;
+  capture = createCapture(browser, base, root);
   /* oxlint-disable no-await-in-loop -- 1 枚ずつ撮る（並べると描画の待ちが揺れる） */
-  for (const shot of shots) await take(browser, `http://localhost:${String(server.port)}`, shot);
+  for (const shot of shots) await take(browser, base, shot);
+  for (const feature of features) {
+    for (const locale of locales) {
+      // 1 枚でつまずいても残りは撮る。操作が UI に合わなくなった所を、まとめて見られる
+      try {
+        console.log(await capture.take(feature, locale));
+      } catch (error) {
+        failed.push(`${feature.name} (${locale})`);
+        console.error(`${feature.name} (${locale}) を撮れなかった:`, error);
+      }
+    }
+  }
+  for (const video of videos) {
+    try {
+      console.log(await record(browser, base, video, root));
+    } catch (error) {
+      failed.push(video.name);
+      console.error(`${video.name} を撮れなかった:`, error);
+    }
+  }
+  /* oxlint-enable no-await-in-loop */
   await server.stop(true);
+  if (failed.length > 0) {
+    console.error(`撮れなかった画像: ${failed.join(', ')}`);
+    process.exitCode = 1;
+  }
 } finally {
+  await capture?.close();
   await browser.close();
   await rm(work, { recursive: true, force: true });
 }

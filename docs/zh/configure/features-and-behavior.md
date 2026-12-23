@@ -41,6 +41,8 @@ addons.setConfig({
 
 ## 语言 {#language}
 
+![侧边栏的齿轮菜单：关于、键盘快捷键、语言、主题以及布局开关](../../images/zh/settings-menu.webp)
+
 目录界面提供英文、日文和简体中文。使用以下各项中最先适用的一项：
 
 1. 用户在设置菜单的**语言**中为目录界面选择的语言
@@ -105,4 +107,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 032729b878bf -->
+<!-- translated from: 0d81e4d059fb -->

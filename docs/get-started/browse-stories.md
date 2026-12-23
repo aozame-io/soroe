@@ -7,6 +7,8 @@ The catalog has four areas: the **sidebar** on the left, the **canvas** in the m
 
 ## Sidebar
 
+![The sidebar showing only new and modified stories: QuantityPicker with a plus, StatCard with dots on its stories](../images/changed-stories.webp)
+
 The sidebar lists every component and its stories, grouped by the slashes in their titles
 (`Components/Forms/TextField`). Top-level groups can be shown as section headings ("roots") or as
 folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
@@ -37,6 +39,10 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 ## Search in docs and descriptions
 
+![The sidebar after typing "roast": two results from docs pages, with the word marked in the text around it](../images/search.webp)
+
+<video src="../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing &quot;roast&quot; in the search field and opening a result: the docs page opens at that place with the word marked"></video>
+
 Added after 0.0.3. Below the stories whose names match, the search lists what it found in:
 
 - Markdown and MDX pages, section by section;
@@ -61,6 +67,8 @@ draws, values that code computes, or the code of your stories. The texts are in
 ## See components side by side
 
 _Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._
+
+![The grid page: small previews of every component, grouped as in the sidebar, with size buttons at the top](../images/grid.webp)
 
 The grid button next to the catalog's name opens a page with all components, each drawn live from its
 first story. Click one to open the story; the browser's back button takes you back to the same place.
@@ -139,6 +147,8 @@ and the size. To start every reader with the panel on the right, set
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._
 
+![The catalog on a phone: the story fills the screen, and a bar at the bottom opens the sidebar and the addon panel](../images/mobile.webp)
+
 On a phone, or in any window up to 760 pixels wide, the sidebar and the addon panel start closed so that
 you see the story first. A bar at the bottom shows the name of the story:
 
@@ -159,6 +169,8 @@ name of the story, and expand or collapse everything in a section. It also runs 
 the row.
 
 ## Keyboard shortcuts
+
+![The Keyboard shortcuts page, with a field for each command](../images/shortcuts.webp)
 
 The defaults follow Storybook's. On macOS they use ⌥ and ⌘, elsewhere Alt and Ctrl.
 

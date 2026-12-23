@@ -4,6 +4,8 @@ Globals are values that apply to every story, rather than to one: a theme, a loc
 them with `globalTypes` in the preview file, and each one with a `toolbar` gets a menu in the toolbar.
 Stories read the current value from `context.globals`, typically in a decorator.
 
+![A toolbar menu of the project, Density, open with Comfortable and Compact](../images/toolbar-globals.webp)
+
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
 

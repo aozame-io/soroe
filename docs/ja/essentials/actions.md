@@ -3,6 +3,8 @@
 アクションパネルは `onClick` や `onChange` のように、ストーリーが受け取るコールバックの args の呼び出しを引数付きで
 並べます。コンポーネントが操作に応じてイベントを発行しているかを確かめるのに使います。
 
+![ボタンを 2 回クリックしたあとのアクションパネル。onClick の行が 1 つあり、回数が 2 になっている](../../images/ja/actions.webp)
+
 ## スパイの args {#spy-args}
 
 コールバックの args には `fn()` で作ったスパイを渡します。
@@ -120,4 +122,4 @@ export default {};
 | `clearOnStoryChange` | `false` で、ほかのストーリーを開いても記録を残す（既定 `true`） |
 | `depth`              | 呼び出しの引数を読み取る深さ（既定 10）                         |
 
-<!-- translated from: 87524ff2321a -->
+<!-- translated from: af70cb35fe3a -->

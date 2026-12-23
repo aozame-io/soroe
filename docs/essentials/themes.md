@@ -4,6 +4,8 @@ The themes addon adds a tool to the toolbar that switches the theme your compone
 button for a light and a dark theme, a menu for more. Enable it in the config, then choose a decorator for the way your styles switch themes. While a
 theme called `dark` is picked, the page behind the story is dark too, unless your styles color it.
 
+![The theme menu in the toolbar with Indigo, Forest and Sunset, above a shop page](../images/themes.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

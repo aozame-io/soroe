@@ -4,6 +4,8 @@ The pseudo-states addon shows components in states that normally need a pointer 
 `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:visited`, `:link` and `:target`.
 Toggle them from the toolbar, or fix them in a story:
 
+![The Pseudo states menu with Hover, Active, Focus visible and the others, over a sheet of buttons in every state](../../images/pseudo-states.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

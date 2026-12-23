@@ -2,6 +2,8 @@
 
 “操作”面板列出对故事所接收的回调 args（如 `onClick` 或 `onChange`）的调用及其参数。可以用它确认与组件交互时，组件是否会报告事件。
 
+![点击按钮两次后的操作面板：一行 onClick，次数为 2](../../images/zh/actions.webp)
+
 ## 间谍函数 args {#spy-args}
 
 给回调 args 传入用 `fn()` 创建的间谍函数：
@@ -115,4 +117,4 @@ export default {};
 | `clearOnStoryChange` | `false` 在打开其他故事时保留记录（默认 `true`） |
 | `depth`              | 读取调用参数的深度（默认 10）                   |
 
-<!-- translated from: 87524ff2321a -->
+<!-- translated from: af70cb35fe3a -->

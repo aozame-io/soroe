@@ -43,6 +43,8 @@ Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `s
 
 ## Language
 
+![The gear menu of the sidebar: About, Keyboard shortcuts, Language, Theme and the layout toggles](../images/settings-menu.webp)
+
 The catalog UI is available in English, Japanese and Simplified Chinese. The first of these that applies
 is used:
 

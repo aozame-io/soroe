@@ -38,6 +38,10 @@ export const Submits: Story = {
 
 ## 在目录中调试 {#debugging-in-the-catalog}
 
+<video src="../../images/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="重新运行结账页面测试的视频：表单被逐步填写，步骤依次出现在交互面板中"></video>
+
+![失败测试的交互面板：失败的步骤显示为红色，下方是期望值和实际值](../../images/zh/failing-test.webp)
+
 **交互**面板列出每个查询、用户事件和断言及其参数，并嵌套在 `step()` 的标签下。失败的断言会显示期望值和实际值。用按钮可以回到开头、
 后退一步、前进一步或运行到末尾；点击某一行会回退到该处。回退时会重新挂载故事，并重放到那一步为止的调用。
 
@@ -108,4 +112,4 @@ play 函数运行期间，如果出现未被捕获的错误（在事件处理程
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: 667e6c9caa22 -->
+<!-- translated from: 9a93a112d46b -->
