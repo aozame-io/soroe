@@ -98,3 +98,61 @@ export function createRecorder() {
     },
   };
 }
+
+/**
+ * `soroe test` runs many stories on one page. What a story left behind (an element its play function
+ * appended to `<body>`, a storage entry, the scroll position) would change what the next story shows,
+ * and so its screenshot and its accessibility check. So the page goes back to how the first story
+ * found it, each time another story is about to render. Style sheets and scripts stay: libraries put
+ * them into `<body>` once and rely on them.
+ */
+type Stored = { storage: Storage; entries: [string, string][] };
+
+/** A page that blocks storage (a sandboxed frame) throws on reading the property itself. */
+function stored(): Stored[] {
+  const found: Stored[] = [];
+  for (const name of ['localStorage', 'sessionStorage'] as const) {
+    try {
+      const storage = globalThis[name];
+      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i) ?? '');
+      found.push({ storage, entries: keys.map((key) => [key, storage.getItem(key) ?? '']) });
+    } catch {
+      // nothing to put back
+    }
+  }
+  return found;
+}
+
+function restore({ storage, entries }: Stored): void {
+  try {
+    storage.clear();
+    for (const [key, value] of entries) storage.setItem(key, value);
+  } catch {
+    // a full or blocked storage: the story that needs it reports that itself
+  }
+}
+
+/**
+ * Returns what puts the page back. Call it when the story before is unmounted and the next one is not
+ * rendered yet (a library removing its own portal from `<body>` afterwards would not find it). The
+ * first call only remembers the page: `beforeAll` may have added a portal root or signed in by then.
+ */
+function keepPage(): () => void {
+  let first: { body: Set<Element>; stores: Stored[] } | undefined;
+  return () => {
+    const doc = document;
+    if (first === undefined) {
+      first = { body: new Set(doc.body.children), stores: stored() };
+      return;
+    }
+    const { body } = first;
+    // (A copy: the list changes while elements are removed.)
+    const left = [...doc.body.children].filter((el) => !body.has(el));
+    for (const el of left) if (shows(el)) el.remove();
+    for (const store of first.stores) restore(store);
+    doc.defaultView?.scrollTo(0, 0);
+  };
+}
+
+/** One per page: a page has one preview. */
+export const resetPage = keepPage();
