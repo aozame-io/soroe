@@ -108,9 +108,10 @@ describe('the texts of a catalog', () => {
     const dev = await startDevServer({ ...options, cwd: root, port: 0 });
     try {
       const read = async (): Promise<string[]> => {
-        const res = await fetch(`${dev.url}${SEARCH_FILE}`);
-        // another catalog may compose this one
-        expect(res.headers.get('access-control-allow-origin')).toBe('*');
+        const local = 'http://localhost:7007';
+        const res = await fetch(`${dev.url}${SEARCH_FILE}`, { headers: { origin: local } });
+        // another catalog on this machine may compose this one
+        expect(res.headers.get('access-control-allow-origin')).toBe(local);
         return lines(await res.text());
       };
       expect(await read()).toEqual(everything);

@@ -1,8 +1,9 @@
-/** Docs args tables: `parameters.docs.argTypes` and `subcomponents` tabs (Storybook's `<ArgTypes>`). */
 import { describe, expect, test } from 'bun:test';
 
 import { storyArgTypes } from '../src/client/preview/argTypesTables';
 import { prepareStory } from '../src/compose';
+/** Docs args tables: `parameters.docs.argTypes` and `subcomponents` tabs (Storybook's `<ArgTypes>`). */
+import { registerDocgen } from '../src/docgen/registry';
 import type { ArgTypes } from '../src/types';
 import { setupDom } from './dom';
 
@@ -114,6 +115,12 @@ describe('docs args tables', () => {
     expect(tabsOf({ name: 'Named', displayName: '' })).toBe('Named');
     expect(tabsOf('div')).toBe('Main');
     expect(tabsOf({})).toBe('Main');
+    // ビルドしたカタログでは関数名が 1 文字になる。docgen が書いたソースの名前を出す
+    const d = (): null => null;
+    registerDocgen({ default: { component: d } }, [
+      [{ Button: d }, 'Button', { displayName: 'Button', description: '', props: {} }, true],
+    ]);
+    expect(tabsOf(d)).toBe('Button');
   });
 
   test('a story of a CSF module reads subcomponents from its meta', () => {

@@ -14,6 +14,7 @@ import { isVirtual } from '../../customIndexer';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
+import { isOwnJsonRequest, type HostRules } from '../../request/hosts';
 import { requestKey, STATIC_DIR, toRequest, type AstroRequest, type AstroResult } from './key';
 import { astroId } from './plugin';
 
@@ -159,12 +160,17 @@ function isRequest(v: unknown): v is AstroRequest {
 }
 
 /** `POST /__soroe/astro` of the dev server (404 unless the project uses the Astro plugin). */
-export function astroHandler(config: () => ResolvedConfig): (req: Request) => Promise<Response> {
+export function astroHandler(
+  config: () => ResolvedConfig,
+  hosts?: () => HostRules,
+): (req: Request) => Promise<Response> {
   return async (req) => {
     const { root } = config();
     if (!usesAstro(config())) return new Response('Not found', { status: 404 });
     if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-    const body: unknown = await req.json();
+    // rendering runs the project's components on this machine: only for the catalog's own page
+    if (!isOwnJsonRequest(req, hosts?.())) return new Response('Forbidden', { status: 403 });
+    const body: unknown = await req.json().catch(() => undefined);
     if (!isRequest(body)) return new Response('Bad request', { status: 400 });
     try {
       return Response.json(await renderAstro(root, body));

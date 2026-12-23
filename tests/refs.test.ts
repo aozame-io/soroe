@@ -197,7 +197,7 @@ describe('refs of dependencies (package.json storybook.url)', () => {
       join(dir, 'package.json'),
       JSON.stringify({
         dependencies: { '@acme/design-system': '1', plain: '1', missing: '1' },
-        devDependencies: { icons: '1', addon: '1' },
+        devDependencies: { icons: '1', addon: '1', script: '1', relative: '1' },
       }),
     );
     await Promise.all([
@@ -208,6 +208,9 @@ describe('refs of dependencies (package.json storybook.url)', () => {
       pkg('addon', { displayName: 'Addon' }),
       // installed, but not a dependency of the project itself
       pkg('transitive', { url: 'https://no.example' }),
+      // a package's own text is not trusted with more than a web address
+      pkg('script', { url: ['java', 'script:alert(document.domain)//'].join('') }),
+      pkg('relative', { url: '/admin' }),
     ]);
   });
   afterAll(() => rm(dir, { recursive: true, force: true }));

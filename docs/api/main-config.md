@@ -52,6 +52,7 @@ export default defineConfig({
 | `outDir`                | Build output folder. Default `catalog-static`                                                                                                                               | [Publish](../sharing/publish.md)                                                  |
 | `logLevel`              | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`. Default `'info'`; `--loglevel` / `--quiet` win                                                             | [CLI](./cli.md)                                                                   |
 | `security`              | `{ insecureRemoteIframeEmbed: true }` lets any website embed the dev server ([below](#security))                                                                            | [Embed](../sharing/embed.md)                                                      |
+| `core`                  | `{ allowedHosts: ['catalog.example.com'] }`: more names the dev server answers to ([below](#security))                                                                      | [CLI](./cli.md)                                                                   |
 | `build`                 | `{ test: { disableMDXEntries, disableAutoDocs, disableDocgen, disabledAddons } }`: what `build --test` leaves out (the first three default to `true`)                       | [CLI](./cli.md)                                                                   |
 | `visual`                | Default `parameters.visual`, plus `dir` and `reportDir`                                                                                                                     | [Visual tests](../writing-tests/visual-testing.md)                                |
 
@@ -66,6 +67,23 @@ As in Storybook, the dev server can only be shown in a frame by its own pages an
 `localhost`, so that a website you visit cannot open your local catalog in a hidden frame. Set
 `security: { insecureRemoteIframeEmbed: true }` if a page elsewhere has to embed it. Built catalogs
 are never restricted.
+
+The dev server reads your sources, runs tests and writes story files, so it answers only its own
+page:
+
+- A request must name the server as `localhost`, as an address such as `127.0.0.1`, or as the name
+  given to `--host`. Any other name gets `403`. This stops a website from pointing a name of its own at
+  your machine (DNS rebinding). To reach the server under another name, for example behind a reverse
+  proxy, list it: `core: { allowedHosts: ['catalog.example.com'] }`. `.example.com` also covers every
+  subdomain. `allowedHosts: true` turns the check off, which is insecure.
+- Requests that change something (saving a story, opening the editor, a review) and the dev socket
+  are refused when another site's page sends them.
+- `index.json`, the manifests and the search texts can be read by pages on this machine, so that a local
+  catalog can [compose](../sharing/composition.md) this one, and by pages of the allowed hosts. Other
+  websites cannot read them.
+
+None of this keeps out other machines. With `--host 0.0.0.0` (or any address of your network), whoever
+can reach the server can do what the catalog's page can. Use it on a network you trust.
 
 **Differs from Storybook:** `insecureIframeMessaging` is accepted but does nothing. The catalog UI and the
 canvas are always on one origin and ignore messages from any other, and a

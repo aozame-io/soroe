@@ -24,7 +24,7 @@ soroe <command> [options]
 | `--cwd <dir>`                | 全部             | 项目根目录（默认为当前文件夹）                                                                                  |
 | `-c, --config-dir <dir>`     | 除 `init` 外全部 | 存放 `soroe.config.*`、`preview.*` 和 `manager.*` 的文件夹（[见下文](#a-config-folder)）                        |
 | `-p, --port <n>`             | `dev`、`preview` | 端口（默认 6006，或配置中的 `port`）                                                                            |
-| `--host <host>`              | `dev`、`preview` | 监听的主机名（默认 `localhost`）                                                                                |
+| `--host <host>`              | `dev`、`preview` | 监听的主机名（默认 `localhost`）。能访问它的其他机器可以做你能做的事（[安全](./main-config.md#security)）       |
 | `-o, --out <dir>`            | `build`          | 输出文件夹                                                                                                      |
 | `--renderer <name>`          | 全部             | 覆盖 `renderer`                                                                                                 |
 | `--open`                     | `dev`、`preview` | 打开浏览器                                                                                                      |
@@ -127,4 +127,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: bab2f2654c64 -->
+<!-- translated from: 9b2e74e12b1c -->
