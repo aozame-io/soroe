@@ -144,6 +144,8 @@ jobs:
       - run: mise run test:install
       # 公開する形のパッケージを入れたふつうのプロジェクトで、使う側の tsc が通るか（Soroe のソースではなく型の宣言を読むか）
       - run: mise run test:types
+      # 配る大きさと、ビルドが読む量が上限（tests/budget.json）を超えていないか。増えたことに、増やした PR で気づくため
+      - run: mise run test:budget
 
   stories:
     needs: changes

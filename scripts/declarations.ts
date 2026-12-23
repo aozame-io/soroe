@@ -15,12 +15,13 @@
  * `.d.ts` は入口ごとに 1 つに束ねず、ソースと同じ並びのまま `dts/` に置く。入口は 80 以上あり、束ねると同じ型
  * （`Meta` など）が入口の数だけ別の型として写されるうえ、使う側が読まない入口の分まで読むことになる。
  *
- * 書き出したあと、相対パスに拡張子を書き、宣言がソースを読んでいないかを確かめる（scripts/declarationImports.ts）。
+ * 書き出したあと、相対パスに拡張子を書き、入口の型からたどれない宣言を消し（tsc は実装が使うだけのファイルの分も書き出す。
+ * 約 500 個のうち使う側が読むのは約 200 個）、宣言がソースを読んでいないかを確かめる（scripts/declarationImports.ts）。
  */
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
-import { unclosed, withExtensions } from './declarationImports';
+import { prune, unclosed, withExtensions } from './declarationImports';
 import { entries, isRecord, TYPES_DIR, type Json } from './publishManifest';
 import { manifest, packages } from './releasePackages';
 
@@ -147,6 +148,8 @@ export async function declarations(): Promise<string[]> {
   const out = await emit(dirs);
   await distribute(out, dirs);
   await rm(WORK, { recursive: true, force: true });
+  // 入口からたどれないものは配らない（消したあとで、残りが閉じているかを確かめる）
+  await Promise.all(dirs.map(prune));
   const found = await Promise.all(dirs.map(unclosed));
   const bad = found.flat();
   if (bad.length > 0)
