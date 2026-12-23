@@ -183,3 +183,18 @@ test('a tool that throws is left out, and said in the console', () => {
   expect(all('span').some((el) => el.textContent === 'mine')).toBe(true);
   expect(names()).toContain('Copy link');
 });
+
+test('a line stands before the first tool of another kind, wherever the addons were registered', () => {
+  registry.addTool({ id: 'storybook/outline', render: () => document.createTextNode('outline') });
+  registry.addTool({ id: 'storybook/viewport', render: () => document.createTextNode('viewport') });
+  registry.addTool({ id: 'storybook/dark-mode', render: () => document.createTextNode('dark') });
+  bar();
+  const slots = all('[data-slot]').map((el) => el.dataset['slot']);
+  const at = (id: string): number => slots.indexOf(id);
+  expect(at('storybook/viewport')).toBeLessThan(at('storybook/dark-mode'));
+  expect(at('storybook/dark-mode')).toBeLessThan(at('storybook/outline'));
+  const line = (id: string): boolean =>
+    one(`[data-slot="${id}"]`).firstElementChild?.childNodes.length === 0;
+  expect(line('storybook/dark-mode')).toBe(false);
+  expect(line('storybook/outline')).toBe(true);
+});

@@ -6,7 +6,7 @@
  * addons use the public `addons.add()` on top of the same registry.
  */
 import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#icons';
-import { ToolButton, ToolSeparator } from '#ui/jsx';
+import { ToolButton } from '#ui/jsx';
 
 import { isRecord } from '../../../guards';
 import { t } from '../../i18n';
@@ -105,7 +105,6 @@ function registerTools(app: App): void {
           label={t('Reset zoom')}
           onClick={() => (onGrid() ? resizeGrid(0) : setZoom(1))}
         />
-        <ToolSeparator />
       </>
     ),
   });
