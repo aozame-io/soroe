@@ -56,6 +56,33 @@ draws, values that code computes, or the code of your stories. The texts are in
 
 **Differs from Storybook:** Storybook's search looks at names only.
 
+## See components side by side
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+The grid button next to the catalog's name opens a page with all components, each drawn live from its
+first story. Click one to open the story; the browser's back button takes you back to the same place.
+
+The toolbar works on all of them at once: change the theme, the language, the background or the
+[viewport](../essentials/viewport.md), and every component follows. Tools that need one story, such as
+the rulers, are disabled there.
+
+At the top of the page, choose:
+
+- one group of the sidebar, or all of them;
+- **Components**, or **Stories** to see every story under its component;
+- the size of the cells. The zoom buttons of the toolbar change it, too.
+
+A component that does not fit into its cell is drawn smaller, and one that is much larger shows its top. The page shows
+what the [tag and status filters](#sidebar) of the sidebar leave, and its address (`?path=/grid/`, or
+`?path=/grid/Components` for one group) can be shared with the globals in it.
+
+Play functions do not run in the grid. Only the components near the visible part are drawn, so a
+catalog with hundreds of them opens as fast as a small one. Stories of
+[composed catalogs](../sharing/composition.md) are not in it.
+
+**Differs from Storybook:** Storybook has no such page.
+
 ## Canvas
 
 The canvas is an iframe that renders the selected story. It is the same page you can open on its own

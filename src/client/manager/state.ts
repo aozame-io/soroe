@@ -180,9 +180,15 @@ export const state: State = {
   testFilters: new Set(),
 };
 
+/** The page with many components (./grid.ts); the path of a group follows. */
+export const GRID_PATH = '/grid/';
+
+export const isGrid = (page: string | undefined): boolean => page?.startsWith(GRID_PATH) === true;
+
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */
 export function globalOf(key: string): { value: unknown; locked: boolean } {
-  const locked = Object.hasOwn(state.storyGlobals, key);
+  // On the grid each story keeps its own
+  const locked = !isGrid(state.page) && Object.hasOwn(state.storyGlobals, key);
   return { value: locked ? state.storyGlobals[key] : state.globals[key], locked };
 }
 

@@ -85,6 +85,8 @@ export const showSidebar = h(
 export const liveText = h('div', { class: s['live'], role: 'status' });
 const toast = h('div', { class: s['toast'], role: 'status' });
 export const panel = h('section', { class: s['panel'], tabindex: -1 }, panelBar, panelBody);
+/** A page shown instead of the canvas, under the toolbar (./pages.ts). */
+export const pageOverCanvas = h('section', { class: s['over-canvas'], tabindex: -1 });
 export const main = h(
   'main',
   { class: s['main'] },
@@ -94,6 +96,7 @@ export const main = h(
     { class: s['canvas-area'] },
     h('div', { class: s['canvas-bars'] }, compareBar, viewportBar),
     canvas,
+    pageOverCanvas,
     banner,
   ),
   resizer,

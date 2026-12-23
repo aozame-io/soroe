@@ -114,6 +114,7 @@ const SCREENS: Record<string, Screen> = {
       await expect(catalog.page.getByRole('slider', { name: 'Turn the device' })).toBeVisible();
     },
   },
+  'the grid of components': { query: 'path=/grid/' },
   'the about page': { query: 'path=/settings/about' },
   'the shortcuts page': { query: 'path=/settings/shortcuts' },
   'the language page': { query: 'path=/settings/language' },

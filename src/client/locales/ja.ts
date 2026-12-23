@@ -538,6 +538,19 @@ export const ja = {
   'They use something that changed.': '変わったものを使っています。',
   'What changed since `{ref}`.': '`{ref}` からの変更です。',
   '{i} of {n} seen': '{n} 件中 {i} 件を確認済み',
+  'All components': 'すべてのコンポーネント',
+  'All stories': 'すべてのストーリー',
+  Group: 'グループ',
+  'All groups': 'すべてのグループ',
+  Show: '表示するもの',
+  Components: 'コンポーネント',
+  Size: '大きさ',
+  Small: '小',
+  Medium: '中',
+  Large: '大',
+  'No stories to show. Check the filters of the sidebar.':
+    '表示できるストーリーがありません。サイドバーのフィルターを確認してください。',
+  'Show all components in a grid': 'コンポーネントを並べて表示',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

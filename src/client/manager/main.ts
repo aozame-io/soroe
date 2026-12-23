@@ -15,6 +15,8 @@ import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { renderCompare } from './compare';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
+import { firstEntryId, firstStoryId } from './firstEntry';
+import { postToGrid, registerGrid, renderGrid, restartGrid } from './grid';
 import { IndexErrors } from './indexErrors';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
@@ -26,7 +28,7 @@ import { renderPage } from './pages';
 import { renderPanel } from './panel';
 import { listenToResizer } from './panelResizer';
 import { keepTabsInRow } from './panelTabsOverflow';
-import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
+import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { RowMenuButton } from './rowMenuButton';
@@ -36,9 +38,8 @@ import { sidebarData } from './sidebarData';
 import { drawSidebar } from './sidebarDraw';
 import { installSidebarMenu, installTagFilter } from './sidebarPopups';
 import { listenToSidebarResizer } from './sidebarResizer';
-import { ancestorKeys, leafOrder } from './sidebarTree';
+import { ancestorKeys } from './sidebarTree';
 import { config, state, store } from './state';
-import { sidebarIndex } from './tagFilter';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
 import { refreshTexts } from './textResults';
@@ -58,6 +59,7 @@ let revealed: string | undefined;
 const app: App = {
   post: (msg) => {
     if (iframe.contentWindow !== null) send(iframe.contentWindow, msg);
+    postToGrid(msg);
   },
   select: (id, push = true) => {
     drawToolbarOnce(() => {
@@ -77,6 +79,7 @@ const app: App = {
     renderTagFilter();
     renderReviewChrome(app);
     renderChangesButton(app);
+    renderGrid(app);
     renderTestWidget(app);
     const data = sidebarData();
     const below = belowTree(app, data.index, () => void onSignedIn());
@@ -142,16 +145,6 @@ function select(id: string, push: boolean): void {
   );
 }
 
-/** What the bare URL opens: the first entry, docs pages included (Storybook's `*` selection). */
-const firstEntryId = (): string | undefined => leafOrder(state.index, rootRules())[0]?.id;
-
-function firstStoryId(): string | undefined {
-  const visible = leafOrder(sidebarIndex(), rootRules());
-  // everything filtered out: still open something
-  const leaves = visible.length > 0 ? visible : leafOrder(state.index, rootRules());
-  return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
-}
-
 let renderTagFilter = (): void => undefined;
 
 installKeyboard(app);
@@ -159,8 +152,12 @@ installKeyboard(app);
 globalThis.addEventListener('popstate', () => {
   readUrl();
   renderPage();
-  if (state.page === undefined && state.selectedId !== undefined)
-    app.select(state.selectedId, false);
+  if (state.page === undefined) {
+    if (state.selectedId !== undefined) app.select(state.selectedId, false);
+  } else {
+    applyLayout(app);
+    app.renderSidebar();
+  }
 });
 
 listenToSearch(app);
@@ -175,6 +172,8 @@ listenToPreview((msg, ev) => {
     handlePreviewMessage(app, msg, (s) => {
       handleShortcut(app, s);
     });
+    // Only now the theme and the language to start with are known
+    if (msg.type === 'previewReady') restartGrid();
   });
 });
 
@@ -243,6 +242,7 @@ async function startUi(): Promise<void> {
   labelUi();
   keepTabsInRow();
   keepToolsInRow(app);
+  registerGrid(app);
   installSidebarMenu(app);
   listenToNarrow(app);
   renderTagFilter = installTagFilter(app);
