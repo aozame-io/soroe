@@ -2,7 +2,7 @@
 import type { ResolvedConfig } from '../config';
 import type { ElementFinder } from '../docgen/elements';
 import { documentedComponent, type FileDocs } from '../docgen/sidecar';
-import type { DocgenInfo } from '../docgen/types';
+import type { DocgenInfo, DocgenType } from '../docgen/types';
 import type { ComponentDocs } from './build';
 import { jsxSnippet, type StorySnippet } from './snippets';
 
@@ -44,6 +44,24 @@ export const docgenMembers = ({ props, events = {} }: DocgenInfo): ComponentDocs
     description,
   }));
 
+/**
+ * A type as react-docgen-typescript writes it: only an enum has `value` (its members), and a type that
+ * is one of several is named by its text. Storybook's MCP library prints `value` as members.
+ */
+const asWritten = (type: DocgenType): DocgenType =>
+  type.name === 'union' && type.raw !== undefined ? { name: type.raw, raw: type.raw } : type;
+
+/** The docgen for the manifest (the props table reads the members of a union, the manifest does not). */
+const writtenDocgen = (info: DocgenInfo): DocgenInfo => ({
+  ...info,
+  props: Object.fromEntries(
+    Object.entries(info.props).map(([name, prop]) => [
+      name,
+      { ...prop, type: asWritten(prop.type) },
+    ]),
+  ),
+});
+
 async function jsxDocs(r: Reading): Promise<Documented> {
   const documented = r.config.docgen
     ? await documentedComponent(
@@ -59,7 +77,7 @@ async function jsxDocs(r: Reading): Promise<Documented> {
   return {
     docs: {
       name: info.displayName,
-      reactDocgenTypescript: info,
+      reactDocgenTypescript: writtenDocgen(info),
       members: docgenMembers(info),
       jsDocTags: jsDocTags ?? {},
       ...(info.description === '' ? {} : { description: info.description }),

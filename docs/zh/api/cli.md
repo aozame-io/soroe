@@ -46,6 +46,7 @@ soroe <command> [options]
 | `--debug`                    | 全部               | 输出更多信息（`--loglevel debug`）                                                                                                                                                                              |
 | `--browser <path>`           | `test`             | 要使用的 Chrome 或 Chromium（默认为 `BUN_CHROME_PATH` 或自动检测）                                                                                                                                              |
 | `--maxWorkers <n>`           | `test`             | 同时运行故事的浏览器页面数：填数字，或填 `50%` 这样的 CPU 数占比（默认为 CPU 数减 1；只有 2 个 CPU 时为 2）                                                                                                     |
+| `--changed [ref]`            | `test`             | 只测试改动所涉及的故事（[只测试有变化的部分](../writing-tests/in-ci.md#only-what-changed)）                                                                                                                     |
 | `--visual`                   | `test`             | 同时将截图与基准图比较                                                                                                                                                                                          |
 | `-u, --update`               | `test`             | 将截图写为新的基准图（隐含 `--visual`）                                                                                                                                                                         |
 | `--snapshots <dir>`          | `test`             | 基准图文件夹，按指定路径原样使用                                                                                                                                                                                |
@@ -123,4 +124,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 57301b38e347 -->
+<!-- translated from: cd0cded13b53 -->

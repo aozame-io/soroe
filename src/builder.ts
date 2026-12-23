@@ -5,6 +5,7 @@ import type { BunPlugin } from 'bun';
 
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
 import { resolveAssetUrls } from './assetUrls';
+import axeFilePlugin from './axeFilePlugin';
 import { BuildError, formatLog } from './buildError';
 import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
@@ -33,7 +34,6 @@ const REFRESH = ownPath('#internal/client/preview/refresh');
 const HOT = ownPath('#internal/client/preview/hot');
 const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
 export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0') : '0.0.0';
-
 export type Mode = 'development' | 'production';
 
 /** Production names: content-hashed `assets/` (cacheable forever), but the pages and index.json. */
@@ -168,6 +168,7 @@ export async function bundlePreview(
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
       ...vite.plugins,
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
+      axeFilePlugin, // axe-core is copied as it is instead of being bundled
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
     ],
     target: 'browser',

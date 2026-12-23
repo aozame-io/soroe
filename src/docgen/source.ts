@@ -267,9 +267,14 @@ export function describeType(text: string): DocgenType {
   const parts = splitTop(all, '|').filter((p) => p !== 'undefined');
   const raw = parts.join(' | ');
   if (parts.length > 1) {
-    if (parts.every((p) => LITERAL.test(p)))
+    // `null` stays one of the choices (`'a' | 'b' | null`, `boolean | null`), as in Storybook 11.1
+    const chosen = parts.filter((p) => p !== 'null');
+    const nullable = chosen.length < parts.length;
+    if (chosen.length > 0 && chosen.every((p) => LITERAL.test(p)))
       return { name: 'enum', raw, value: parts.map((value) => ({ value })) };
     if (parts.every((p) => p === 'true' || p === 'false')) return { name: 'boolean', raw };
+    if (nullable && chosen.every((p) => p === 'boolean' || p === 'true' || p === 'false'))
+      return { name: 'enum', raw, value: ['true', 'false', 'null'].map((value) => ({ value })) };
     return { name: 'union', raw, value: parts.map((p) => describeType(p)) };
   }
   const t = (parts[0] ?? raw).replace(/^\((?<inner>[\s\S]*)\)$/u, (whole, inner: string) =>

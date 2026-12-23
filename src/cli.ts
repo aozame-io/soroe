@@ -10,9 +10,8 @@ import {
   applyLogLevel,
   HELP,
   optionalValue,
-  parseWorkers,
   reportTests,
-  screenshotOptions,
+  testOptions,
   tlsOptions,
 } from './cliOptions';
 import { openBrowser, pageUrl } from './cliUrls';
@@ -38,6 +37,7 @@ type Options = {
   tls: TLSOptions | undefined;
   browser: string | undefined;
   maxWorkers: number | undefined;
+  changed: true | string | undefined;
   screenshots: ScreenshotOptions | undefined;
   coverageDir: string | undefined;
   host: string | undefined;
@@ -133,8 +133,7 @@ async function printIndex(o: Options): Promise<void> {
   const { index, errors } = await buildIndex(config);
   for (const e of errors) log.warn(e);
   console.log(JSON.stringify(index, null, 2));
-  // The stories of a file that does not read are missing from the index: a script must notice
-  if (errors.length > 0) process.exitCode = 1;
+  if (errors.length > 0) process.exitCode = 1; // its stories are missing: a script must notice
 }
 
 const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
@@ -161,6 +160,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       filter: o.positionals[1],
       browser: o.browser,
       maxWorkers: o.maxWorkers,
+      changed: o.changed,
       screenshots: o.screenshots,
       coverageDir: o.coverageDir,
       ...o.overrides,
@@ -190,7 +190,7 @@ async function main(args: string[]): Promise<void> {
     return;
   }
   const { values, positionals } = parseArgs({
-    args: optionalValue(args, '--stats-json'),
+    args: optionalValue(optionalValue(args, '--stats-json'), '--changed'),
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
@@ -202,6 +202,7 @@ async function main(args: string[]): Promise<void> {
       renderer: { type: 'string' },
       browser: { type: 'string' },
       maxWorkers: { type: 'string' },
+      changed: { type: 'string' },
       visual: { type: 'boolean', default: false },
       update: { type: 'boolean', short: 'u', default: false },
       snapshots: { type: 'string' },
@@ -255,8 +256,7 @@ async function main(args: string[]): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
-    maxWorkers: values.maxWorkers === undefined ? undefined : parseWorkers(values.maxWorkers),
-    screenshots: screenshotOptions(values),
+    ...testOptions(values),
     coverageDir: values.coverage
       ? resolve(
           values['coverage-directory'] ??

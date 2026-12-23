@@ -1,6 +1,7 @@
 /** Runs one story on a page of `soroe test`, also when the page reloads under it. */
 import { SKIP_A11Y_FLAG } from './client/preview/a11y';
 import type { StoryResult } from './client/preview/recorder';
+import { startCoverage } from './coverage/collect';
 import { isRecord } from './guards';
 import { VISUAL_TEST_FLAG } from './isVisualTest';
 import { timeoutMessage, withTimeout } from './timeout';
@@ -130,4 +131,49 @@ async function runOne(
       a11yMode: 'off',
     };
   }
+}
+
+function backend(browser: string | undefined): Bun.WebView.Backend {
+  const path = browser ?? process.env['BUN_CHROME_PATH'];
+  // Containers / CI usually run as root, where Chrome refuses to start sandboxed.
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  return path === undefined || path === ''
+    ? { type: 'chrome', url: false, argv }
+    : { type: 'chrome', url: false, path, argv };
+}
+
+/**
+ * Starts the browser while the catalog builds: that takes a few hundred milliseconds, most of them
+ * outside this process. Whatever goes wrong here is reported when the stories' own pages open, after
+ * the build, so a broken build is still the first thing said.
+ */
+export function startBrowser(browser: string | undefined): { close: () => void } {
+  let view: Bun.WebView | undefined;
+  const start = async (): Promise<void> => {
+    try {
+      view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+      await view.navigate('about:blank');
+    } catch {
+      // see above
+    }
+  };
+  void start();
+  return { close: () => view?.close() };
+}
+
+export async function openView(
+  url: string,
+  browser: string | undefined,
+  timeout: number,
+  coverage = false,
+): Promise<Bun.WebView> {
+  const view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+  if (coverage) {
+    // Recording has to start before the catalog's scripts load.
+    await view.navigate('about:blank');
+    await startCoverage(view);
+  }
+  await view.navigate(url);
+  await waitForRuntime(view, timeout);
+  return view;
 }

@@ -18,6 +18,7 @@ import {
   bodyStart,
   declarationRes,
 } from './declarations';
+import { enumType } from './enums';
 import { describeType, jsDoc, matching, splitMembers, splitTop, stripComments } from './source';
 
 export type DocgenType = {
@@ -222,7 +223,7 @@ function unionProps(branches: readonly (Props | undefined)[]): Props | undefined
 function resolveAlias(type: DocgenType, ctx: FileCtx): DocgenType {
   if (type.raw !== type.name || !/^[A-Z][\w$]*$/u.test(type.name)) return type;
   const text = aliasText(type.name, ctx);
-  if (text === undefined) return type;
+  if (text === undefined) return enumType(type, ctx);
   const resolved = describeType(text);
   return resolved.name === 'enum' ? resolved : type;
 }
@@ -244,6 +245,8 @@ function members(body: string, ctx: FileCtx): Props {
     const doc = jsDoc(part, at === -1 ? lead : at);
     // `@default x` is the default when destructuring gives none (TypeScript reads it the same way)
     const fallback = doc.tags['default']?.[0];
+    // As react-docgen-typescript: a prop marked `@ignore` is not documented
+    if (doc.tags['ignore'] !== undefined) continue;
     props.set(name, {
       ...(ctx.parent === undefined ? {} : { source: ctx.path, parent: ctx.parent }),
       required: m.groups['opt'] === undefined,

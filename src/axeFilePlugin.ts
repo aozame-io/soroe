@@ -1,6 +1,7 @@
 /**
- * In the dev server, @soroe/addon-a11y loads axe-core as a file of its own (its axeFile.ts), so that
- * a page without accessibility checks does not read it. `soroe build` and `soroe test` split it off.
+ * @soroe/addon-a11y loads axe-core as a file of its own (its axeFile.ts): the package's minified
+ * file, which the page reads for its first accessibility check. The dev server would otherwise put
+ * axe-core into the page's one script, and a build would parse and minify its 1.5 MB every time.
  */
 import type { BunPlugin } from 'bun';
 

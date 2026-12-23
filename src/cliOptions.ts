@@ -63,6 +63,8 @@ ${log.bold('Options')}
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
   --maxWorkers <n>   test: browser pages running stories at once, a number or a share of
                      the CPUs such as 50% (default: CPUs - 1, at least 2 with 2 CPUs)
+  --changed [ref]    test: only stories that uncommitted changes concern; with a git ref (e.g.
+                     origin/main) also what the branch committed since it forked from it
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
@@ -110,6 +112,25 @@ export function tlsOptions(values: {
     cert: Bun.file(resolve(cert)),
     key: Bun.file(resolve(key)),
     ...(ca === undefined ? {} : { ca: Bun.file(resolve(ca)) }),
+  };
+}
+
+/** `--maxWorkers`, `--changed` and the screenshot flags of `soroe test`. */
+export function testOptions(
+  values: Parameters<typeof screenshotOptions>[0] & {
+    maxWorkers?: string | undefined;
+    changed?: string | undefined;
+  },
+): {
+  maxWorkers: number | undefined;
+  changed: string | true | undefined;
+  screenshots: ScreenshotOptions | undefined;
+} {
+  return {
+    maxWorkers: values.maxWorkers === undefined ? undefined : parseWorkers(values.maxWorkers),
+    // `--changed` alone: against the uncommitted changes
+    changed: values.changed === '' ? true : values.changed,
+    screenshots: screenshotOptions(values),
   };
 }
 
