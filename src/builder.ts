@@ -5,6 +5,7 @@ import type { BunPlugin } from 'bun';
 
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
 import { resolveAssetUrls } from './assetUrls';
+import axeFilePlugin from './axeFilePlugin';
 import { BuildError, formatLog } from './buildError';
 import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
@@ -158,6 +159,7 @@ export async function bundlePreview(
       ...(await loadPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
+      axeFilePlugin, // axe-core is copied as it is instead of being bundled
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
     ],
     target: 'browser',

@@ -1,4 +1,4 @@
-/** In the dev server axe-core is a file of its own, which a page reads for its first check only. */
+/** In the dev server and in builds axe-core is a file of its own, which a page reads for its first check only. */
 import { expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
