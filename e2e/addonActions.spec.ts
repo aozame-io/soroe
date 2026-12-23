@@ -12,10 +12,25 @@ test.describe('addon-actions', () => {
     await catalog.previewRoot().getByRole('button').click();
     const item = catalog
       .panelContent()
-      .locator(`${part('log')} li`)
+      .locator(`${part('log')} > li`)
       .first();
-    await expect(item.locator(part('log-name'))).toHaveText('onClick');
-    await expect(item.locator(part('log-text'))).toContainText('clickEvent');
+    await expect(item.getByRole('treeitem').first()).toContainText('onClick: clickEvent');
+  });
+
+  test('should open the arguments level by level', async ({ catalog }) => {
+    await catalog.previewRoot().getByRole('button').click();
+    const rows = catalog
+      .panelContent()
+      .locator(`${part('log')} > li`)
+      .getByRole('treeitem');
+    // As in Storybook, the first level is open: one row for each argument
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toHaveAttribute('aria-expanded', 'true');
+    await expect(rows.nth(1)).toHaveAttribute('aria-expanded', 'false');
+    await rows.nth(1).click();
+    await expect(rows.nth(2)).toContainText('target:');
+    await rows.nth(0).click();
+    await expect(rows).toHaveCount(1);
   });
 
   test('should count repeated calls and show the count on the tab', async ({ catalog }) => {
@@ -35,7 +50,7 @@ test.describe('addon-actions', () => {
 
   test('should start empty on the next story', async ({ catalog }) => {
     await catalog.previewRoot().getByRole('button').click();
-    await expect(catalog.panelContent().locator(`${part('log')} li`)).toHaveCount(1);
+    await expect(catalog.panelContent().locator(`${part('log')} > li`)).toHaveCount(1);
     await catalog.navigateToStory('components-button--secondary');
     await expect(catalog.panelContent()).toContainText('No actions yet');
   });

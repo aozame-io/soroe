@@ -14,7 +14,7 @@ test.describe('framework-hono', () => {
 
     await catalog.viewAddonPanel('Actions');
     await catalog.previewRoot().getByRole('switch').click();
-    await expect(catalog.panelContent().locator(part('log-name')).first()).toHaveText('onToggle');
+    await expect(catalog.panelContent().getByRole('tree').first()).toHaveAccessibleName('onToggle');
   });
 
   test('should run the play function', async ({ catalog }) => {
@@ -67,6 +67,6 @@ test.describe('framework-vanilla', () => {
     await expect(counter).toContainText('10');
     await counter.getByRole('button').click();
     await expect(counter).toContainText('15');
-    await expect(catalog.panelContent().locator(part('log-name')).first()).toHaveText('onChange');
+    await expect(catalog.panelContent().getByRole('tree').first()).toHaveAccessibleName('onChange');
   });
 });

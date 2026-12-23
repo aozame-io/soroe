@@ -25,6 +25,28 @@ export const Default: StoryObj<typeof meta> = {};
 ボタンをクリックすると、パネルに `onClick` が出ます。同じスパイを play 関数で検証できます
 （`await expect(args.onClick).toHaveBeenCalled()`）。
 
+## 引数を開く {#opening-the-arguments}
+
+Storybook と同じく、1 件の記録は木の形で出ます。最初は 1 段目が開いていて、呼び出しの引数が 1 行ずつ並びます。
+矢印のある行をクリックすると、その中のオブジェクトや配列が開きます。最初に開いておく段数は
+`parameters.actions.expandLevel` で決めます（既定は `1`。`0` にすると 1 行だけが出ます）。
+
+```tsx file=src/components/Button.stories.tsx project=expand
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Click me', onClick: fn() },
+  parameters: { actions: { expandLevel: 2 } },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
 ## 名前のパターンで指定する {#matching-arg-names}
 
 1 つずつ書かずに、名前がパターンに一致するすべての args を記録するには、`parameters.actions.argTypesRegex` を設定します。
@@ -98,4 +120,4 @@ export default {};
 | `clearOnStoryChange` | `false` で、ほかのストーリーを開いても記録を残す（既定 `true`） |
 | `depth`              | 呼び出しの引数を読み取る深さ（既定 10）                         |
 
-<!-- translated from: 02bd86a87e85 -->
+<!-- translated from: 87524ff2321a -->
