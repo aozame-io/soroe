@@ -61,6 +61,7 @@ export const GROUPS: Record<string, Planned[]> = {
       mantine: 'Button.Group',
     },
     { title: 'Rating in stars', have: 'Rating', mantine: 'Rating' },
+    { title: 'Emoji picker', have: 'EmojiPicker' },
   ],
   '2. Telling': [
     { title: 'Notice', have: 'Notice', mantine: 'Alert' },

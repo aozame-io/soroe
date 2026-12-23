@@ -235,3 +235,7 @@ export { Rating, type RatingProps } from './lib/rating';
 export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export { EmojiButton, type EmojiButtonProps } from './lib/emojiButton';
+export { EmojiPicker, type EmojiChoice, type EmojiPickerProps } from './lib/emojiPicker';
+export type { EmojiTone } from './lib/emojiList';
+export { insertAtCaret } from './lib/insertAtCaret';

@@ -759,4 +759,26 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '選ばれた絵文字で呼ばれます。設定されている肌の色が付いています。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Emoji` になります。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名前と検索の言語。日本語と中国語のほかは英語になります。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肌の色。0 は絵文字そのまま、1（薄い）から 5（濃い）まで。渡すときは `onToneChange` で変えます。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使った絵文字。新しいものが先です。渡すときは `onRecentChange` に来る一覧を持っておきます。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '選んだあとに新しい一覧で呼ばれます。ブラウザーやサーバーに保存するために使います。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    'ピッカーが表示されたときに検索欄へフォーカスを置きます。アプリが自分で作るポップアップで使います。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    'ボタンとピッカーの名前。無ければアプリの言語での `Emoji` になります。`Add a reaction` のように、何のためのボタンかを書きます。',
+  'The side of the button that the picker lines up with.':
+    'ピッカーをボタンのどちら側にそろえるか。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
 };

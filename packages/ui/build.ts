@@ -8,6 +8,8 @@
  *   them without a bundler and cannot import CSS, such as Node.js. In hono's, `UiProvider` draws all
  *   the CSS; Preact and React get theirs from the app's bundle for the browser
  * - `styles.css`: all the CSS in one file, to link by hand
+ * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
+ *   scripts above import them only when a picker shows
  *
  * pack.ts says which of them an app gets.
  *
@@ -55,6 +57,11 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
       external: true,
     }));
     build.onResolve({ filter: /^\.\.\/styles\//u }, ({ path }) => ({ path, external: true }));
+    // The data of the emoji picker is one copy for all frameworks, loaded when a picker first shows
+    build.onResolve({ filter: /^\.\/emojiData\//u }, ({ path }) => ({
+      path: `${styles === 'import' ? '..' : '.'}/emoji/${basename(path)}.js`,
+      external: true,
+    }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
       const file = basename(path, '.module.css');
       const { names } = fixNames(file, await Bun.file(path).text());
@@ -90,6 +97,17 @@ async function find(...globs: string[]): Promise<string[]> {
     globs.map((glob) => Array.fromAsync(new Bun.Glob(glob).scan({ cwd: JSX }))),
   );
   return found.flat();
+}
+
+const EMOJI = join(JSX, 'lib/emojiData');
+
+/**
+ * The data of the emoji picker, as scripts that the components import when they need them. The files
+ * have nothing that is not JavaScript, and go out as they are: a build would write each emoji as escapes.
+ */
+async function emoji(): Promise<[name: string, text: Blob][]> {
+  const files = await Array.fromAsync(new Bun.Glob('*.{ts,txt}').scan({ cwd: EMOJI }));
+  return files.map((file) => [file.replace(/\.ts$/u, '.js'), Bun.file(join(EMOJI, file))]);
 }
 
 /** Everything of the design system is in one layer, so the app's own CSS wins. */
@@ -133,7 +151,11 @@ function indexOf(files: ReadonlyMap<string, string>): string {
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources] = await Promise.all([pieces(), find('*.tsx', 'lib/*.{ts,tsx}')]);
+  const [css, sources, data] = await Promise.all([
+    pieces(),
+    find('*.tsx', 'lib/*.{ts,tsx}'),
+    emoji(),
+  ]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
   const compile = (
@@ -164,6 +186,7 @@ export async function buildUi(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
+    ...data.map(([name, text]) => Bun.write(join(outdir, 'emoji', name), text)),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, framework === 'hono' ? 'provider' : 'none').then((files) =>

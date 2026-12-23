@@ -135,6 +135,7 @@ export async function packUi(outdir: string): Promise<void> {
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
       'styles',
       'styles.css',
+      'emoji',
       'fonts',
       'fonts.css',
       ...TEXTS,
@@ -158,6 +159,7 @@ export async function packUi(outdir: string): Promise<void> {
     // for its own files instead, which all bundlers read.
     ...FRAMEWORKS.map((f) => write(`${f}/package.json`, { type: 'module', sideEffects: false })),
     write('styles/package.json', { sideEffects: true }),
+    write('emoji/package.json', { type: 'module', sideEffects: false }),
   ]);
 }
 

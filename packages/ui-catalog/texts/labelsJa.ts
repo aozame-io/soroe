@@ -146,4 +146,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Infinite Scroll': '無限スクロール',
   'Load More Button': '「もっと見る」ボタン',
   'Sorted By You': '自分で並べ替える',
+  'As A Reaction': 'リアクションとして',
+  'In A Chat Field': 'チャットの入力欄で',
+  'Recent And Tone': '最近使ったものと肌の色',
 };
