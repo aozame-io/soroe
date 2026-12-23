@@ -59,15 +59,15 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 
 ## Environment variables
 
-| Variable              | Meaning                                                                                                                                  |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `BUN_CHROME_PATH`     | Chrome used by `test`                                                                                                                    |
-| `CI`                  | When set, `test --visual` fails on missing baselines                                                                                     |
-| `SOROE_BUN`           | Bun executable to run with (installs through npm, pnpm or Yarn)                                                                          |
-| `SOROE_CACHE_DIR`     | Where a downloaded Bun is kept (default `~/.cache/soroe`)                                                                                |
-| `SOROE_COMPILE_CACHE` | `off` stops reusing compiled Vue / Svelte / MDX files and the docgen of package components ([CI speed](../writing-tests/in-ci.md#speed)) |
-| `SOROE_DEBUG`         | `1` prints which Bun was chosen                                                                                                          |
-| `SOROE_GOOGLE_FONTS`  | `off` keeps `next/font/google` from fetching Google Fonts ([Next.js](../get-started/frameworks/nextjs.md#fonts))                         |
+| Variable              | Meaning                                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUN_CHROME_PATH`     | Chrome used by `test`                                                                                                                                                        |
+| `CI`                  | When set, `test --visual` fails on missing baselines                                                                                                                         |
+| `SOROE_BUN`           | Bun executable to run with (installs through npm, pnpm or Yarn)                                                                                                              |
+| `SOROE_CACHE_DIR`     | Where a downloaded Bun is kept (default `~/.cache/soroe`)                                                                                                                    |
+| `SOROE_COMPILE_CACHE` | `off` stops reusing compiled Vue / Svelte / MDX files and the docgen of package components; `on` also writes that docgen in CI ([CI speed](../writing-tests/in-ci.md#speed)) |
+| `SOROE_DEBUG`         | `1` prints which Bun was chosen                                                                                                                                              |
+| `SOROE_GOOGLE_FONTS`  | `off` keeps `next/font/google` from fetching Google Fonts ([Next.js](../get-started/frameworks/nextjs.md#fonts))                                                             |
 
 ## A config folder
 

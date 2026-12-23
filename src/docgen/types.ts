@@ -19,6 +19,7 @@ import {
   bodyStart,
   declarationRes,
 } from './declarations';
+import { enumType } from './enums';
 import { observing, seenAgain, type Seen } from './observed';
 import { describeType, jsDoc, matching, splitMembers, splitTop, stripComments } from './source';
 
@@ -84,15 +85,12 @@ function declaredHere(name: string, here: FileCtx, args: readonly string[]): Pro
   return props;
 }
 
-/** Package declarations read so far (they don't change): a copy is handed out. */
-const packageProps = new Map<string, Props | undefined>();
-/** What reading each of them looked at (observed.ts). */
-const packagePropsSeen = new Map<string, Seen>();
+/** Package declarations read so far (a copy is handed out), with what reading each looked at. */
+const packageProps = new Map<string, { props?: Props | undefined; seen?: Seen }>();
 
 /** Forgets everything read from packages, as a new process has (for tests that change packages). */
 export function forgetPackages(): void {
   packageProps.clear();
-  packagePropsSeen.clear();
   forgetPackageFiles();
 }
 
@@ -105,16 +103,16 @@ function declaredProps(
   return locate(name, ctx, (n, c) => {
     if (!c.path.includes('/node_modules/')) return declaredHere(n, c, args);
     const key = `${c.path}\0${n}\0${args.join('\0')}`;
-    if (packageProps.has(key)) seenAgain(packagePropsSeen.get(key));
-    else {
+    const known = packageProps.get(key);
+    let props = known?.props;
+    if (known === undefined) {
       // Read from depth 0, so the result doesn't depend on how deep the first asker was; a type
       // that refers back to itself while being read finds nothing (the entry set first).
-      packageProps.set(key, undefined);
+      packageProps.set(key, {});
       const read = observing(() => declaredHere(n, { ...c, depth: 0 }, args));
-      packageProps.set(key, read.value);
-      packagePropsSeen.set(key, read.seen);
-    }
-    const props = packageProps.get(key);
+      packageProps.set(key, { props: read.value, seen: read.seen });
+      props = read.value;
+    } else seenAgain(known.seen);
     return props === undefined ? undefined : new Map(props);
   });
 }
@@ -236,7 +234,7 @@ function unionProps(branches: readonly (Props | undefined)[]): Props | undefined
 function resolveAlias(type: DocgenType, ctx: FileCtx): DocgenType {
   if (type.raw !== type.name || !/^[A-Z][\w$]*$/u.test(type.name)) return type;
   const text = aliasText(type.name, ctx);
-  if (text === undefined) return type;
+  if (text === undefined) return enumType(type, ctx);
   const resolved = describeType(text);
   return resolved.name === 'enum' ? resolved : type;
 }
@@ -258,6 +256,8 @@ function members(body: string, ctx: FileCtx): Props {
     const doc = jsDoc(part, at === -1 ? lead : at);
     // `@default x` is the default when destructuring gives none (TypeScript reads it the same way)
     const fallback = doc.tags['default']?.[0];
+    // As react-docgen-typescript: a prop marked `@ignore` is not documented
+    if (doc.tags['ignore'] !== undefined) continue;
     props.set(name, {
       ...(ctx.parent === undefined ? {} : { source: ctx.path, parent: ctx.parent }),
       required: m.groups['opt'] === undefined,

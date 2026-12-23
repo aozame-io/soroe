@@ -90,7 +90,7 @@ component ([Subcomponents](../writing-stories/stories-for-multiple-components.md
 As in Storybook, the props of the meta's `component` (and of `subcomponents`) become argTypes: their
 type, whether they are required, their JSDoc description (the text before the first `@tag`, as
 TypeScript reads it) and their default value (from destructuring, else a `@default` tag). They fill the args
-table and the Controls panel, and the component's own JSDoc is the page description when the meta has
+table and the Controls panel (a prop whose JSDoc has `@ignore` is left out), and the component's own JSDoc is the page description when the meta has
 none. `argTypes` written in stories, metas or the preview take precedence.
 
 When the meta has no `component`, Storybook's rule picks one: the JSX component the story file

@@ -15,13 +15,13 @@
 | 数值                    | 数字输入框                               |
 | 字符串                  | 文本输入框                               |
 | 看起来像颜色的字符串    | 颜色选择器                               |
-| `Date`                  | 日期选择器                               |
+| `Date`                  | 日期和时间选择器                         |
 | 对象或数组              | JSON 编辑器                              |
 | 函数（`fn()` 间谍函数） | 无（记录在“操作”面板中）                 |
 | 带有 `options` 的 arg   | 4 个选项以内为单选按钮，更多则为下拉选择 |
 
 与 Storybook 一样，Soroe 还会读取 meta 的 `component` 的 props（docgen），因此 `args` 中没有值的 prop 也会根据其类型获得控件：`'sm' | 'md' | 'lg'` 这样的字符串字面量
-联合类型为单选按钮（5 个值以内，更多则为下拉选择），`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 JSON 编辑器，函数则没有控件。读取的内容参见
+联合类型为单选按钮（5 个值以内，更多则为下拉选择），TypeScript 的 `enum` 以及 `boolean | null` 这样包含 `null` 的联合类型也是如此，`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 JSON 编辑器，函数则没有控件。读取的内容参见
 [Docgen](../writing-docs/autodocs.md#docgen)。你写的 `argTypes` 始终优先。
 
 ## 用 argTypes 选择控件 {#choosing-controls-with-argtypes}
@@ -49,9 +49,10 @@ export const Playground: StoryObj<typeof meta> = {};
 ```
 
 控件类型：`text`、`number`、`range`（带 `min`、`max`、`step`）、`boolean`、`color`（带 `presetColors`）、`date`、`object`、`select`、`multi-select`、`radio`、`inline-radio`、
-`check`、`inline-check`。`labels` 更改选项在 UI 中的名称。`control: false` 隐藏某个 arg 的控件。
+`check`、`inline-check`、`file`（带 `accept`；arg 得到的是所选文件的对象 URL 数组）。`labels` 更改选项在 UI 中的名称。`control: false` 隐藏某个 arg 的控件。
 
-- **分组**：`table.category` 把各行归到一个标题下。
+- **分组**：`table.category` 把各行归到一个标题下，`table.subcategory` 在其中再加一级标题。
+- **只读行**：`table.readonly` 显示控件，但不允许修改。
 - **条件行**：`if: { arg: 'name' }` 仅在该 arg 为真值时显示控件；可以加上 `truthy: false`、`exists`、`eq` 或 `neq` 细化条件，或用 `{ global: 'theme', eq: 'dark' }` 判断
   globals。
 - **映射**：`mapping` 把选项的键转换为传给故事的值（参见 [Args](../writing-stories/args.md#mapping-to-complex-values)）。
@@ -119,4 +120,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要隐藏该栏，请对故事、组件，或在预览文件中对整个目录，将 `parameters.controls.disableSaveFromUI` 设为 `true`。构建后的目录中不会显示该栏。
 
-<!-- translated from: c25433d0e29d -->
+<!-- translated from: e9ec0577df5c -->

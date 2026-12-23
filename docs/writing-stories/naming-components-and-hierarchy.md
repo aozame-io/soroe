@@ -90,3 +90,7 @@ The id rules match Storybook's, including for non-ASCII export names, so existin
 The first segment of a title is a **root**. Roots can be shown as section headings or as ordinary
 folders (`sidebar.showRoots`), and the sidebar order can be set with `storySort`. Both are covered in
 [Sidebar & URLs](../configure/sidebar-and-urls.md).
+
+As in Storybook, a component that holds only a docs page, or only one story with the component's
+own name (`Button` in `Components/Button`), is shown in the sidebar as that page or story, without
+a level of its own.

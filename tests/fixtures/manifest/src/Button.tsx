@@ -4,6 +4,8 @@ export type ButtonProps = {
   variant?: 'primary' | 'secondary';
   disabled?: boolean;
   onClick?: () => void;
+  /** Where the button leads: an address, or how to make one. */
+  href?: string | ((page: number) => string);
 };
 
 /**

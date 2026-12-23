@@ -15,12 +15,16 @@ import { forgetPackages } from '../src/docgen/types';
 
 const dirs: string[] = [];
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))));
-// the other test files run without the cache (tests/noCompileCache.ts); this one turns it on
+// the other test files run without the cache (tests/noCompileCache.ts); this one turns it on,
+// as on a developer's machine (a CI writes the file only when asked to)
+const { CI } = process.env;
 beforeEach(() => {
   delete process.env['SOROE_COMPILE_CACHE'];
+  delete process.env['CI'];
 });
 afterEach(() => {
   process.env['SOROE_COMPILE_CACHE'] = 'off';
+  if (CI !== undefined) process.env['CI'] = CI;
   resetCompileCache();
 });
 
@@ -162,6 +166,23 @@ test('SOROE_COMPILE_CACHE=off reads everything and writes nothing', async () => 
   expect(await Bun.file(file).exists()).toBe(false);
 });
 
+test('a CI uses a file that is there, and writes one only when asked to', async () => {
+  const { root, pkg, file } = await project();
+  process.env['CI'] = 'true';
+  expect(await build(root)).toEqual([CARD]);
+  expect(await Bun.file(file).exists()).toBe(false);
+  process.env['SOROE_COMPILE_CACHE'] = 'on';
+  expect(await build(root)).toEqual([CARD]);
+  await mark(file);
+  delete process.env['SOROE_COMPILE_CACHE'];
+  expect(await build(root)).toEqual([{ ...CARD, description: 'from the cache' }]);
+  // what changed is read again, and the file stays as it was
+  await Bun.write(join(pkg, 'base.d.ts'), 'export interface Base { tint: string }\n');
+  const before = await Bun.file(file).text();
+  expect(await build(root)).toEqual([{ description: 'A card.', props: ['title', 'tint'] }]);
+  expect(await Bun.file(file).text()).toBe(before);
+});
+
 test('a folder that cannot be written only costs the next read', async () => {
   const { root } = await project();
   // a file where the cache folder would be
@@ -201,7 +222,7 @@ async function buildInProcess(root: string): Promise<unknown> {
     const doc = docs.doc('@acme/ui', 'Card', ${JSON.stringify(root)});
     await docs.save();
     console.log(JSON.stringify(Object.keys(doc?.info.props ?? {})));`;
-  const { SOROE_COMPILE_CACHE: _, ...env } = process.env;
+  const { SOROE_COMPILE_CACHE: _, CI: __, ...env } = process.env;
   const run = Bun.spawn([process.execPath, '-e', code], { env, stdout: 'pipe', stderr: 'inherit' });
   const text = await new Response(run.stdout).text();
   expect(await run.exited).toBe(0);

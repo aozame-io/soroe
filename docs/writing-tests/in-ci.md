@@ -141,9 +141,10 @@ used, Soroe reads every file the docgen had read, looks for every file it had lo
 found, and resolves its imports again. If one answer differs, that component is read afresh. So a
 kept result is never out of date, whether a package was upgraded, patched or built again in the
 workspace. With 190 components of a design system, a build of 0.9 s becomes 0.6 s. The first build
-gains nothing, and neither does a CI that does not keep the folder: writing the file makes those
-builds about 5% slower. A catalog whose stories import the project's own components has nothing to
-keep.
+gains nothing: writing the file makes it about 5% slower. A CI that does not keep the folder would pay
+that on every run, so where the `CI` variable is set, Soroe uses a file that is there and writes one
+only with `SOROE_COMPILE_CACHE=on`. Set it on the build step when you cache the folder as below. A
+catalog whose stories import the project's own components has nothing to keep.
 
 To keep it between CI runs, cache the folder:
 
@@ -154,6 +155,8 @@ To keep it between CI runs, cache the folder:
     key: soroe-compile-${{ github.sha }}
     restore-keys: soroe-compile-
 - run: bunx soroe build
+  env:
+    SOROE_COMPILE_CACHE: 'on'
 ```
 
 A build removes the entries it did not use, so the folder stays the size of one build. Set

@@ -231,7 +231,10 @@ export async function buildIndex(
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
     }
   }
-  const fileOrder = [...found, ...docFiles].map((f) => importPathOf(relative(config.root, f)));
+  // A file that both `stories` and `docs` find keeps its place in `stories` (the first one counts)
+  const fileOrder = [...new Set([...found, ...docFiles])].map((f) =>
+    importPathOf(relative(config.root, f)),
+  );
   const ordered = sortEntries([...entries.values()], config.storySort, fileOrder);
   return {
     index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },

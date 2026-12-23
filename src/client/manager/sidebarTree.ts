@@ -136,8 +136,30 @@ function treeOf(index: StoryIndex): TreeNode[] {
       children: [],
     });
   }
-  for (const n of root.children) hoistTags(n);
-  return root.children;
+  const top = hoistSingles(root.children, undefined);
+  for (const n of top) hoistTags(n);
+  return top;
+}
+
+/** As Storybook compares a story's name with its component's: spaces and hyphens don't count. */
+const plainName = (name: string): string => name.replaceAll(/[-\s]/gu, '');
+
+/**
+ * Storybook's single story hoisting: a component that holds only a docs page, or only one story that
+ * has the component's name, is shown as that page or story, under the component's name.
+ */
+function hoistSingles(nodes: TreeNode[], parent: string | undefined): TreeNode[] {
+  return nodes.map((n) => {
+    if (n.kind === 'group') return { ...n, children: hoistSingles(n.children, n.key) };
+    const [only, ...others] = n.children;
+    const single =
+      n.kind === 'component' &&
+      only !== undefined &&
+      others.length === 0 &&
+      (only.kind === 'docs' ||
+        (only.kind === 'story' && plainName(only.label) === plainName(n.label)));
+    return single ? { ...only, label: n.label, parent } : n;
+  });
 }
 
 /** Lower-case words (full-width letters as normal ones); a slash in a title separates words too. */

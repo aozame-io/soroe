@@ -93,12 +93,16 @@ function after(f: Files, step: Step): Files {
 
 const dirs: string[] = [];
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))));
-// the other test files run without the cache (tests/noCompileCache.ts); this one turns it on
+// the other test files run without the cache (tests/noCompileCache.ts); this one turns it on,
+// as on a developer's machine (a CI writes the file only when asked to)
+const { CI } = process.env;
 beforeEach(() => {
   delete process.env['SOROE_COMPILE_CACHE'];
+  delete process.env['CI'];
 });
 afterEach(() => {
   process.env['SOROE_COMPILE_CACHE'] = 'off';
+  if (CI !== undefined) process.env['CI'] = CI;
   resetCompileCache();
 });
 

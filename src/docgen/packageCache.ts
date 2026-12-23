@@ -81,6 +81,16 @@ async function ownVersion(): Promise<string> {
   return `${version} ${Bun.version} ${Bun.hash(texts.join('\0')).toString(36)}`;
 }
 
+/**
+ * Whether this run writes the file. A CI (`CI` is set) that does not keep the folder would write it
+ * for nothing on every run, so there it is written only when asked for (`SOROE_COMPILE_CACHE=on`); a
+ * file that is there is used either way.
+ */
+function writes(): boolean {
+  const ci = process.env['CI'] ?? '';
+  return process.env['SOROE_COMPILE_CACHE'] === 'on' || ci === '' || ci === 'false' || ci === '0';
+}
+
 /** The cache of the project at `root` (without one, `SOROE_COMPILE_CACHE=off`, everything is read). */
 export async function openPackageDocs(root: string): Promise<PackageDocs> {
   const file = compileCacheFile(root, 'docgen-packages');
@@ -88,6 +98,8 @@ export async function openPackageDocs(root: string): Promise<PackageDocs> {
   const read: unknown = await Bun.file(file)
     .json()
     .catch(() => undefined);
+  const writing = writes();
+  if (read === undefined && !writing) return plain;
   // without a file there is nothing to compare the version with until one is written
   const version = read === undefined ? undefined : await ownVersion();
   const stored = version !== undefined && isStored(read, version) ? read : undefined;
@@ -138,12 +150,15 @@ export async function openPackageDocs(root: string): Promise<PackageDocs> {
         used.set(key, { doc, seen: node });
         return doc ?? undefined;
       }
+      // what is not written down is not watched either
+      if (!writing) return packageEntryDoc(entry, spec, name, member);
       const { value, seen } = observing(() => packageEntryDoc(entry, spec, name, member));
       used.set(key, { doc: value ?? null, seen });
       isNew = true;
       return value;
     },
     async save() {
+      if (!writing) return;
       if (!isNew && Object.keys(stored?.entries ?? {}).length === used.size) return;
       const next: Stored = {
         version: version ?? (await ownVersion()),
