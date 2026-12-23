@@ -1,6 +1,6 @@
 # Storybook のアドオン
 
-既定のカタログ UI は React を含まないので、gzip で約 87 KB と小さく収まっています。Storybook 向けのアドオンのパッケージは、
+既定のカタログ UI は React を含まないので、gzip で約 90 KB と小さく収まっています。Storybook 向けのアドオンのパッケージは、
 UI の中で React コンポーネントを描画するので、**React 互換モード**が必要です。React 互換モードは、そうしたパッケージをそのまま使いたいときに
 有効にします。
 
@@ -22,7 +22,7 @@ plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
 プロジェクトに `react` と `react-dom` が必要です。UI とアドオンはプロジェクトの React を共有します。このモードの UI は
-約 293 KB です。
+gzip で約 160 KB です。
 
 ## 用意されているもの {#what-is-provided}
 
@@ -51,4 +51,4 @@ plugins = ["@soroe/soroe/storybook-compat"]
   ありません。これらを使うアドオンは動きません。
 - React 19 を前提にしています。ref は `forwardRef` ではなく props として渡されます。
 
-<!-- translated from: b94933a2ab3d -->
+<!-- translated from: b0df086af16f -->

@@ -47,6 +47,7 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `--browser <path>`           | `test`             | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                                                                                                                                                                                                                 |
 | `--maxWorkers <n>`           | `test`             | Browser pages that run stories at the same time: a number, or a share of the CPUs such as `50%` (default: number of CPUs minus one, but 2 with two CPUs)                                                                                                                            |
 | `--changed [ref]`            | `test`             | Only the stories that your changes concern ([Only what changed](../writing-tests/in-ci.md#only-what-changed))                                                                                                                                                                       |
+| `--shard <part>/<parts>`     | `test`             | Only one part of the stories, to spread a run over several machines ([Several machines](../writing-tests/in-ci.md#several-machines))                                                                                                                                                |
 | `--visual`                   | `test`             | Also compare screenshots with the baselines                                                                                                                                                                                                                                         |
 | `-u, --update`               | `test`             | Write screenshots as the new baselines (implies `--visual`)                                                                                                                                                                                                                         |
 | `--snapshots <dir>`          | `test`             | Baseline folder, used as is                                                                                                                                                                                                                                                         |
@@ -59,15 +60,15 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 
 ## Environment variables
 
-| Variable              | Meaning                                                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `BUN_CHROME_PATH`     | Chrome used by `test`                                                                                            |
-| `CI`                  | When set, `test --visual` fails on missing baselines                                                             |
-| `SOROE_BUN`           | Bun executable to run with (installs through npm, pnpm or Yarn)                                                  |
-| `SOROE_CACHE_DIR`     | Where a downloaded Bun is kept (default `~/.cache/soroe`)                                                        |
-| `SOROE_COMPILE_CACHE` | `off` stops reusing compiled Vue / Svelte / MDX files ([CI speed](../writing-tests/in-ci.md#speed))              |
-| `SOROE_DEBUG`         | `1` prints which Bun was chosen                                                                                  |
-| `SOROE_GOOGLE_FONTS`  | `off` keeps `next/font/google` from fetching Google Fonts ([Next.js](../get-started/frameworks/nextjs.md#fonts)) |
+| Variable              | Meaning                                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUN_CHROME_PATH`     | Chrome used by `test`                                                                                                                                                        |
+| `CI`                  | When set, `test --visual` fails on missing baselines                                                                                                                         |
+| `SOROE_BUN`           | Bun executable to run with (installs through npm, pnpm or Yarn)                                                                                                              |
+| `SOROE_CACHE_DIR`     | Where a downloaded Bun is kept (default `~/.cache/soroe`)                                                                                                                    |
+| `SOROE_COMPILE_CACHE` | `off` stops reusing compiled Vue / Svelte / MDX files and the docgen of package components; `on` also writes that docgen in CI ([CI speed](../writing-tests/in-ci.md#speed)) |
+| `SOROE_DEBUG`         | `1` prints which Bun was chosen                                                                                                                                              |
+| `SOROE_GOOGLE_FONTS`  | `off` keeps `next/font/google` from fetching Google Fonts ([Next.js](../get-started/frameworks/nextjs.md#fonts))                                                             |
 
 ## A config folder
 

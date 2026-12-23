@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { isRecord } from '../guards';
+import { observe } from './observed';
+import { packageMemos } from './packageMemos';
 
 /** Specifiers that are a path alias by convention (`$lib/types`, `@/types`, `~/types`, `#types`). */
 const ALIAS = /^(?:\$|@\/|~|#)/u;
@@ -10,6 +12,13 @@ const ALIAS = /^(?:\$|@\/|~|#)/u;
 /** The project file a tsconfig `paths` alias or a package import (`#types`) stands for. */
 export function aliased(spec: string, fromDir: string): string | undefined {
   if (!ALIAS.test(spec)) return undefined;
+  const found = aliasedNow(spec, fromDir);
+  observe('alias', `${fromDir}\0${spec}`, found ?? null);
+  return found;
+}
+
+/** `aliased`, with no note taken. */
+export function aliasedNow(spec: string, fromDir: string): string | undefined {
   try {
     // oxlint-disable-next-line node/no-sync -- 型の import を 1 つずつ解決するだけ
     const path = Bun.resolveSync(spec, fromDir);
@@ -44,10 +53,19 @@ function readJson(path: string): Record<string, unknown> | undefined {
 
 const entries = new Map<string, string | undefined>();
 
+packageMemos.push(entries);
+
 /** The declaration file `spec` (a package import) resolves to from `fromDir`. */
 export function typesEntry(spec: string, fromDir: string): string | undefined {
   const key = `${fromDir}\0${spec}`;
-  if (entries.has(key)) return entries.get(key);
+  if (!entries.has(key)) entries.set(key, typesEntryNow(spec, fromDir));
+  const found = entries.get(key);
+  observe('types', key, found ?? null);
+  return found;
+}
+
+/** `typesEntry` as the files say now, with no note taken and nothing kept. */
+export function typesEntryNow(spec: string, fromDir: string): string | undefined {
   let found: string | undefined;
   try {
     // oxlint-disable-next-line node/no-sync -- ストーリーの import を 1 つずつ解決するだけ
@@ -78,6 +96,5 @@ export function typesEntry(spec: string, fromDir: string): string | undefined {
   } catch {
     found = undefined;
   }
-  entries.set(key, found);
   return found;
 }

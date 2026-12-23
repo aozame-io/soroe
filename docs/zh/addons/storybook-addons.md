@@ -1,6 +1,6 @@
 # Storybook 插件
 
-默认的目录界面不包含 React，因此体积很小（gzip 后约 87 KB）。为 Storybook 编写的插件包会在其 UI 中渲染 React 组件，因此需要 **React 兼容模式**。要原样使用这类包时，
+默认的目录界面不包含 React，因此体积很小（gzip 后约 90 KB）。为 Storybook 编写的插件包会在其 UI 中渲染 React 组件，因此需要 **React 兼容模式**。要原样使用这类包时，
 请启用它：
 
 ```ts nocheck
@@ -19,7 +19,7 @@ export default defineConfig({
 plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
-项目需要有 `react` 和 `react-dom`，UI 和插件共用项目的 React。在此模式下 UI 约为 293 KB。
+项目需要有 `react` 和 `react-dom`，UI 和插件共用项目的 React。在此模式下 UI 经 gzip 后约为 160 KB。
 
 ## 提供的内容 {#what-is-provided}
 
@@ -46,4 +46,4 @@ Storybook 模块时，构建会停止，并提示使用该设置。
 - 上面没有列出的组件（如 `TooltipProvider` 或 `PopoverProvider`）以及此模式下侧边栏的 `renderLabel` 均未提供，使用它们的插件无法运行。
 - 以 React 19 为前提：ref 作为 props 传递，而不使用 `forwardRef`。
 
-<!-- translated from: b94933a2ab3d -->
+<!-- translated from: b0df086af16f -->

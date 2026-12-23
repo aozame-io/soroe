@@ -73,6 +73,33 @@ jobs:
         run: bunx soroe test
 ```
 
+## 複数のマシンに分ける {#several-machines}
+
+ストーリーが数千個あるカタログは、複数のマシンで同時に試せます。`--shard <part>/<parts>` はストーリーの一部だけを実行します。
+Vitest や Storybook の test-runner にある同じ名前のフラグと同じです。
+
+```yaml
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { part: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe test --shard ${{ matrix.part }}/4
+```
+
+どのストーリーもちょうど 1 つの部分に入り、部分ごとのストーリーの数の差は 1 個以内です。ストーリーは順番に 1 個ずつ配るので、
+重いコンポーネントのストーリーはすべての部分に散らばります。絞り込みの文字列と `--changed` が先にストーリーを選び、選ばれたものを
+部分に分けます。ストーリーが 1,260 個あると、19 秒の実行が 4 台のそれぞれで 6 秒になります。インストールとビルドはマシンごとに
+行うので、数秒で試し終わるカタログは速くなりません。
+
+それぞれの部分は自分のストーリーだけを報告します。`--visual` では、どのストーリーも使わない基準画像を報告しません。
+`--coverage` に入るのは、その部分が実行した分だけです。
+
 ## ビルドできるかを確かめる {#check-the-build}
 
 _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
@@ -134,6 +161,16 @@ Soroe は `.vue`、`.svelte`、`.mdx` ファイルのコンパイル結果を `n
 ビルド時間はキャッシュがあっても無くても同じです。例外は `next/font/google` を使う Next.js のカタログです。
 [フォントのスタイルシート](../get-started/frameworks/nextjs.md#fonts)もここに残るので、取得し直さずに済みます。
 
+React、Preact、hono/jsx のカタログでは、ストーリーがパッケージ（`node_modules` のデザインシステムなど）から import する
+コンポーネントの docgen もここに残ります。残した結果を使う前に、Soroe は docgen が読んだファイルをすべて読み直し、探して
+見つからなかったファイルをすべて探し直し、import を解決し直します。1 つでも前と違えば、そのコンポーネントを読み直します。
+そのため、パッケージを更新しても、パッチを当てても、ワークスペースでビルドし直しても、残した結果が古くなることはありません。
+デザインシステムのコンポーネントが 190 個あると、0.9 秒のビルドが 0.6 秒になります。最初のビルドは速くなりません。ファイルを
+書き出す分だけ 5% ほど遅くなります。フォルダを残さない CI では毎回この分だけ遅くなるので、環境変数 `CI` があるときは、
+すでにあるファイルは使い、書き出すのは `SOROE_COMPILE_CACHE=on` のときだけです。下のようにフォルダをキャッシュするときは、
+ビルドのステップに設定してください。ストーリーがプロジェクト自身のコンポーネントを import するカタログには、残すものが
+ありません。
+
 コンパイル結果を次の CI の実行でも使うには、フォルダをキャッシュします。
 
 ```yaml
@@ -143,6 +180,8 @@ Soroe は `.vue`、`.svelte`、`.mdx` ファイルのコンパイル結果を `n
     key: soroe-compile-${{ github.sha }}
     restore-keys: soroe-compile-
 - run: bunx soroe build
+  env:
+    SOROE_COMPILE_CACHE: 'on'
 ```
 
 ビルドは使わなかった項目を取り除くので、フォルダの大きさは増え続けず、ビルド 1 回分に収まります。キャッシュ無しでビルドするには、
@@ -152,4 +191,4 @@ Soroe は `.vue`、`.svelte`、`.mdx` ファイルのコンパイル結果を `n
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: f688ae58b0e3 -->
+<!-- translated from: a474fcdfc841 -->

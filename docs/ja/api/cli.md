@@ -47,6 +47,7 @@ soroe <command> [options]
 | `--browser <path>`           | `test`             | 使う Chrome か Chromium（既定は `BUN_CHROME_PATH` か自動検出）                                                                                                                                                                                                  |
 | `--maxWorkers <n>`           | `test`             | 同時にストーリーを実行するブラウザーのページ数。数か、`50%` のような CPU 数に対する割合で書く（既定は CPU 数 − 1。CPU が 2 つなら 2）                                                                                                                           |
 | `--changed [ref]`            | `test`             | 変更に関わるストーリーだけを試す（[詳しくは](../writing-tests/in-ci.md#only-what-changed)）                                                                                                                                                                     |
+| `--shard <part>/<parts>`     | `test`             | ストーリーの一部だけを試し、実行を複数のマシンに分ける（[詳しくは](../writing-tests/in-ci.md#several-machines)）                                                                                                                                                |
 | `--visual`                   | `test`             | スクリーンショットを基準画像とも比べる                                                                                                                                                                                                                          |
 | `-u, --update`               | `test`             | スクリーンショットを新しい基準画像として書く（`--visual` を含む）                                                                                                                                                                                               |
 | `--snapshots <dir>`          | `test`             | 基準画像のフォルダ。指定したとおりに使う                                                                                                                                                                                                                        |
@@ -59,15 +60,15 @@ soroe <command> [options]
 
 ## 環境変数 {#environment-variables}
 
-| 変数                  | 意味                                                                                                                 |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `BUN_CHROME_PATH`     | `test` が使う Chrome                                                                                                 |
-| `CI`                  | 設定されていると、`test --visual` は基準画像が無いときに失敗する                                                     |
-| `SOROE_BUN`           | 実行に使う Bun（npm・pnpm・Yarn で入れた場合）                                                                       |
-| `SOROE_CACHE_DIR`     | ダウンロードした Bun を置く場所（既定 `~/.cache/soroe`）                                                             |
-| `SOROE_COMPILE_CACHE` | `off` で、コンパイル済みの Vue / Svelte / MDX ファイルを再利用しない（[CI の速度](../writing-tests/in-ci.md#speed)） |
-| `SOROE_DEBUG`         | `1` で、どの Bun を選んだかを表示する                                                                                |
-| `SOROE_GOOGLE_FONTS`  | `off` で、`next/font/google` が Google Fonts を取得しない（[Next.js](../get-started/frameworks/nextjs.md#fonts)）    |
+| 変数                  | 意味                                                                                                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUN_CHROME_PATH`     | `test` が使う Chrome                                                                                                                                                                                 |
+| `CI`                  | 設定されていると、`test --visual` は基準画像が無いときに失敗する                                                                                                                                     |
+| `SOROE_BUN`           | 実行に使う Bun（npm・pnpm・Yarn で入れた場合）                                                                                                                                                       |
+| `SOROE_CACHE_DIR`     | ダウンロードした Bun を置く場所（既定 `~/.cache/soroe`）                                                                                                                                             |
+| `SOROE_COMPILE_CACHE` | `off` で、コンパイル済みの Vue / Svelte / MDX ファイルと、パッケージのコンポーネントの docgen を再利用しない。`on` で、CI でもその docgen を書き出す（[CI の速度](../writing-tests/in-ci.md#speed)） |
+| `SOROE_DEBUG`         | `1` で、どの Bun を選んだかを表示する                                                                                                                                                                |
+| `SOROE_GOOGLE_FONTS`  | `off` で、`next/font/google` が Google Fonts を取得しない（[Next.js](../get-started/frameworks/nextjs.md#fonts)）                                                                                    |
 
 ## 設定フォルダ {#a-config-folder}
 
@@ -130,4 +131,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: cd0cded13b53 -->
+<!-- translated from: 63eca39bda69 -->

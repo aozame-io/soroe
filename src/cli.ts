@@ -21,7 +21,6 @@ import { buildIndex } from './indexer';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
-import type { ScreenshotOptions } from './visualRunner';
 import { viteServe, withVite } from './vite';
 
 type Options = {
@@ -36,9 +35,7 @@ type Options = {
   statsJson: string | boolean | undefined;
   tls: TLSOptions | undefined;
   browser: string | undefined;
-  maxWorkers: number | undefined;
-  changed: true | string | undefined;
-  screenshots: ScreenshotOptions | undefined;
+  test: ReturnType<typeof testOptions>;
   coverageDir: string | undefined;
   host: string | undefined;
   open: boolean;
@@ -159,9 +156,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       cwd: o.cwd,
       filter: o.positionals[1],
       browser: o.browser,
-      maxWorkers: o.maxWorkers,
-      changed: o.changed,
-      screenshots: o.screenshots,
+      ...o.test,
       coverageDir: o.coverageDir,
       ...o.overrides,
     });
@@ -203,6 +198,7 @@ async function main(args: string[]): Promise<void> {
       browser: { type: 'string' },
       maxWorkers: { type: 'string' },
       changed: { type: 'string' },
+      shard: { type: 'string' },
       visual: { type: 'boolean', default: false },
       update: { type: 'boolean', short: 'u', default: false },
       snapshots: { type: 'string' },
@@ -256,7 +252,7 @@ async function main(args: string[]): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
-    ...testOptions(values),
+    test: testOptions(values),
     coverageDir: values.coverage
       ? resolve(
           values['coverage-directory'] ??
