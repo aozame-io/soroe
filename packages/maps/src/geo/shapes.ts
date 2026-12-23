@@ -1,8 +1,9 @@
 /** The shapes of a map as they are drawn: laid flat, as SVG paths, with where each one is. */
-import { decodeRings } from './codec';
-import { placeRing } from './cut';
+import { decodeRings, type Point } from './codec';
+import { placeRing, unwrap } from './cut';
 import type { MapData } from './data';
-import { projectionOf, type MapProjection } from './project';
+import { discOf, projectionOf, type MapProjection } from './project';
+import { placeOnDisc, rimOf } from './round';
 
 /** A rectangle on the sheet. */
 export type Box = { x: number; y: number; width: number; height: number };
@@ -32,8 +33,10 @@ export const boxAround = (boxes: readonly Box[]): Box | null => {
   };
 };
 
+type Drawn = { path: string; piece: Piece };
+
 /** A ring on the sheet as a part of a path, in whole numbers, each corner as the step from the last. */
-function draw(flat: readonly (readonly [number, number])[]): { path: string; piece: Piece } | null {
+function draw(flat: readonly (readonly [number, number])[]): Drawn | null {
   let path = '';
   let [lastX, lastY] = [0, 0];
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -64,13 +67,50 @@ function draw(flat: readonly (readonly [number, number])[]): { path: string; pie
   return { path: `${path}z`, piece: { box, size: Math.abs(area) / 2, middle } };
 }
 
-/** Every shape of `map`, laid flat by `projection` around the meridian `center`. */
-export function drawShapes(map: MapData, projection: MapProjection, center: number): DrawnShape[] {
+/** A ring on a round map. Where its shape goes on to the rim, the rim is a part of it. */
+function drawRound(
+  ring: readonly Point[],
+  projection: MapProjection,
+  center: number,
+  tilt: number,
+): Drawn | null {
+  const placed = placeOnDisc(ring, projection, center, tilt);
+  const drawn = placed === null ? null : draw(placed.corners);
+  const radius = discOf(projection)?.radius ?? 0;
+  if (placed === null || drawn === null || !placed.isOutside) return drawn;
+  const near = Math.min(...placed.corners.map(([x, y]) => Math.hypot(x, y)));
+  const [x, y] = placed.corners.find((corner) => Math.hypot(...corner) === near) ?? [0, 0];
+  // Halfway from its nearest corner to the rim: a place that is on the shape
+  const out = (near + radius) / 2 / Math.max(1, near);
+  return {
+    path: rimOf(projection) + drawn.path,
+    piece: {
+      box: { x: -radius, y: -radius, width: 2 * radius, height: 2 * radius },
+      size: Math.PI * radius ** 2 - drawn.piece.size,
+      middle: [x * out, y * out],
+    },
+  };
+}
+
+/**
+ * Every shape of `map`, laid flat by `projection` around the meridian `center`; on a round map the
+ * latitude `tilt` is in the middle too.
+ */
+export function drawShapes(
+  map: MapData,
+  projection: MapProjection,
+  center: number,
+  tilt = 0,
+): DrawnShape[] {
   const flat = projectionOf(projection);
+  const isRound = discOf(projection) !== undefined;
+  const drawRing = (ring: readonly Point[]): (Drawn | null)[] =>
+    isRound
+      ? [drawRound(ring, projection, center, tilt)]
+      : placeRing(ring, center).map((piece) => draw(piece.map(([lon, lat]) => flat(lon, lat))));
   return map.shapes.map(({ id, name, region, rings }) => {
     const drawn = decodeRings(rings, map.precision)
-      .flatMap((ring) => placeRing(ring, center))
-      .map((piece) => draw(piece.map(([lon, lat]) => flat(lon, lat))))
+      .flatMap(drawRing)
       .filter((ring) => ring !== null);
     return {
       id,
@@ -80,6 +120,17 @@ export function drawShapes(map: MapData, projection: MapProjection, center: numb
       pieces: drawn.map(({ piece }) => piece).toSorted((a, b) => b.size - a.size),
     };
   });
+}
+
+/** The latitudes a shape lies between, from its largest ring. */
+export function latitudesIn(map: MapData, id: string): [south: number, north: number] | null {
+  const shape = map.shapes.find((one) => one.id === id);
+  const [ring] = shape === undefined ? [] : decodeRings(shape.rings, map.precision);
+  if (ring === undefined) return null;
+  const lats = ring.map(([, lat]) => lat);
+  // A shape around a pole reaches to that pole
+  if (unwrap(ring).turns !== 0) return Math.min(...lats) < 0 ? [-90, -90] : [90, 90];
+  return [Math.min(...lats), Math.max(...lats)];
 }
 
 /** The longitudes a shape lies between, as one stretch (it may go past 180), from its largest ring. */

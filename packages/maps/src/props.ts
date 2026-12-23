@@ -2,7 +2,7 @@
 import type { MapData } from './geo/data';
 import type { MapProjection } from './geo/project';
 import type { MapCategory, MapColor, MapFormat, MapRow } from './paint';
-import type { MapFocus } from './view';
+import type { MapFocus, MapPlace } from './view';
 
 export type WorldMapProps = {
   /** What the map shows, in a few words: its name for screen readers, and the caption of its table. */
@@ -51,9 +51,9 @@ export type WorldMapProps = {
   fit?: 'all' | 'main';
   /** Draws only what is in focus: the countries named, or the countries of that part of the world. */
   only?: boolean;
-  /** The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich. */
-  center?: number | string;
-  /** How the globe is laid flat. Left out, `equal-earth`, which keeps the areas. */
+  /** What is in the middle of the map: a longitude (`150`), the code of a country (`JP`), or a place (`[139.7, 35.7]`: longitude, latitude). A flat map takes the meridian and is cut open on the other side of the globe; a round one has the place itself in its middle. Left out: the middle of `focus`, or Greenwich. */
+  center?: number | string | MapPlace;
+  /** How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, `equal-earth`, which keeps the areas. */
   projection?: MapProjection;
   /** The width of the map divided by its height. Left out, that of what is in the frame, at least 1. */
   aspect?: number;

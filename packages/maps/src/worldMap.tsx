@@ -5,6 +5,8 @@ import { useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
 import { light } from './data/light';
+import { discOf } from './geo/project';
+import { rimOf } from './geo/round';
 import { drawShapes, type Box } from './geo/shapes';
 import { paintOf, writerOf, type MapRow } from './paint';
 import { DataTable, Legend, Tip, ZoomTools, type TipAt } from './parts';
@@ -12,7 +14,7 @@ import { Plot, type PlotShape } from './plot';
 import type { WorldMapProps } from './props';
 import { useMapEvents } from './useMapEvents';
 import { useView } from './useView';
-import { centerOf, frameBox, idsOf, regionOf } from './view';
+import { centerOf, frameBox, idsOf, regionOf, tiltOf } from './view';
 import { namerOf, wordsOf } from './words';
 
 // The chart colors, which are no class
@@ -96,8 +98,13 @@ export function WorldMap({
   useEffect(() => setIsLive(true), []);
 
   const middle = centerOf(map, center, focus);
-  const drawn = useMemo(() => drawShapes(map, projection, middle), [map, projection, middle]);
-  const natural = frameBox(drawn, projection, middle, focus, fit);
+  const tilt = tiltOf(map, center, focus);
+  const drawn = useMemo(
+    () => drawShapes(map, projection, middle, tilt),
+    [map, projection, middle, tilt],
+  );
+  const natural = frameBox(drawn, projection, middle, focus, fit, tilt);
+  const isRound = discOf(projection) !== undefined;
   const frame = shaped(natural, aspect ?? Math.max(1, natural.width / natural.height));
   const view = useView(frame, maxZoom, zoom, svgRef);
 
@@ -225,7 +232,12 @@ export function WorldMap({
         />
       ) : null}
       <div
-        className={cx(s['plot'], zoom && s['is-zoomable'], view.isZoomed && s['is-zoomed'])}
+        className={cx(
+          s['plot'],
+          isRound && s['is-round'],
+          zoom && s['is-zoomable'],
+          view.isZoomed && s['is-zoomed'],
+        )}
         style={styleOf({ '--aspect': (frame.width / frame.height).toFixed(4) })}
       >
         <svg
@@ -234,6 +246,9 @@ export function WorldMap({
           viewBox={[box.x, box.y, box.width, box.height].map((n) => n.toFixed(1)).join(' ')}
           data-plot={view.isZoomed ? 'zoomed' : ''}
         >
+          {isRound ? (
+            <path d={rimOf(projection)} className={s['globe']} aria-hidden="true" />
+          ) : null}
           <Plot
             label={label}
             shapes={shapes}
@@ -247,6 +262,7 @@ export function WorldMap({
             markers={markers}
             hasTitles={!isLive}
           />
+          {isRound ? <path d={rimOf(projection)} className={s['rim']} aria-hidden="true" /> : null}
         </svg>
         {tip === null || tipShape === undefined ? null : (
           <Tip

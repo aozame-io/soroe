@@ -137,6 +137,7 @@ export default function Japan() {
 ## 国を真ん中に置く {#a-country-in-the-middle}
 
 `center` で、どの経線を地図の真ん中に置くかを決めます。経度（`150`）か国のコード（`"JP"`）を書き、コードならその国が真ん中に来ます。
+場所（`[139.7, 35.7]`）も書けて、平らな地図はその経度を使います。
 地図は地球の反対側で切り開かれます。紙の端をまたぐ国は両側に描かれ、引き伸ばされも途中で切れもしません。グリニッジが真ん中ならロシアとフィジー、
 日本が真ん中ならブラジルとグリーンランドがそうです。
 
@@ -160,15 +161,55 @@ export default function Pacific() {
 
 `center` が無いと、真ん中は `focus` の真ん中になります。太平洋を囲む枠も切れずに描かれます。
 
-`projection` で、地球を平らにする方法を決めます。
+## 地球を平らにする方法 {#how-the-globe-is-laid-flat}
 
-| `projection`      | 変わらないもの                                         |
-| ----------------- | ------------------------------------------------------ |
-| `equal-earth`     | 面積。国は地図の上でも地球の上と同じ広さになる。既定   |
-| `equirectangular` | 度。経度と緯度がそのまま格子になる                     |
-| `mercator`        | 角度。ウェブの地図と同じ。極に近い国は大きくなりすぎる |
+平らな地図は、地球のすべてをそのまま写すことができません。何をそのままにするかを `projection` で選びます。
 
-数で塗る地図では `equal-earth` のままにしてください。ほかの方法では、北のほうにある大きい国が本来より多くの色を占めます。
+| `projection`            | 変わらないもの                                                 |
+| ----------------------- | -------------------------------------------------------------- |
+| `equal-earth`           | 面積。国は地図の上でも地球の上と同じ広さになる。既定           |
+| `mollweide`             | これも面積。だ円の地図（モルワイデ図法）                       |
+| `winkel-tripel`         | 正確なものは無いが、どれも大きくはずれない。地図帳でよく見る形 |
+| `equirectangular`       | 度。経度と緯度がそのまま格子になる                             |
+| `mercator`              | 角度。ウェブの地図と同じ。極に近い国は大きくなりすぎる         |
+| `orthographic`          | 地球を外から見た形。地図に出るのは地球の半分                   |
+| `azimuthal-equidistant` | 真ん中からの距離と方角。世界の全体が円に入る（正距方位図法）   |
+
+数で塗る地図では `equal-earth` か `mollweide` にしてください。ほかの方法では、北のほうにある大きい国が本来より多くの色を占めます。
+
+### 地球儀 {#the-globe}
+
+表の下の 2 つは丸い地図で、真ん中に 1 つの場所が来ます。`center` に経度と緯度か、国のコードを書きます。
+`center` が無いと `focus` の真ん中、`focus` も無ければ赤道とグリニッジの経線が交わる所になります。
+
+```tsx file=src/Globe.tsx live=480
+import { WorldMap } from '@soroe/maps/react';
+
+const users = [
+  { country: 'JP', users: 12_900 },
+  { country: 'IN', users: 6900 },
+  { country: 'AU', users: 3900 },
+];
+
+export default function Globe() {
+  return (
+    <WorldMap
+      label="Users by country"
+      data={users}
+      value="users"
+      projection="orthographic"
+      center={[140, 20]}
+      aspect={2}
+    />
+  );
+}
+```
+
+`orthographic` では、地球の裏側にある国は描かれません。ポインターを載せることも、キーボードで選ぶこともできませんが、行は表に出ます。
+地球儀はひとりでには回りません。回すには `center` を変えます。縁にかかる国は、縁まで描かれます。
+
+`azimuthal-equidistant` は、ここからどれだけ遠いかを見る地図です。`center={[139.7, 35.7]}` なら、東京を中心にした同じ円の上にある場所は、
+どれも東京から同じ距離にあります。地球の反対側は縁に沿って引き伸ばされるので、広さを比べるのには向きません。
 
 ## 選ぶ、拡大する {#choosing-and-zooming}
 
@@ -213,10 +254,30 @@ Soroe はどの国境についても立場を取りません。輪郭は Natural
 - 台湾、コソボ、パレスチナ、西サハラは、それぞれ別の形です（`TW`、`XK`、`PS`、`EH`）。北キプロスとソマリランドも別の形です。
   この 2 つには ISO のコードが無く、`CYN` と `SOL` という名前になっています。
 - カシミールでは管理ラインが国境になっていて、シアチェン氷河は別の形です（`KAS`。`detailed` にあります）。
-- 択捉島、国後島、色丹島は `light` には描かれません。`detailed` ではロシアの一部として描かれます。歯舞群島は小さく、どちらの地図にもありません。
+- 択捉島、国後島、色丹島、歯舞群島は `light` には描かれません。`detailed` ではロシアの一部として描かれます。歯舞群島のうち描かれるのは 3 つの島で、
+  ほかの島は小さいため入っていません。日本の一部として描く方法は次の節にあります。
 - 竹島（独島）と尖閣諸島（釣魚島）は小さく、どちらの地図にも描かれません。
 
 別の見方が要るアプリでは、自分の地図を渡してください。Natural Earth は 1:10m の国のデータを、およそ 30 の国それぞれの見方で、別々のファイルとして出しています。
+
+### 北方領土を日本の一部として描く {#the-northern-territories-as-part-of-japan}
+
+`withNorthernTerritories` は、日本で作られる地図と同じように、択捉島、国後島、色丹島、歯舞群島を日本の一部として描いた地図を作ります。
+`light` にも `detailed` にも使えて、地図のほかの所は変わりません。コンポーネントの外で 1 回だけ呼んでください。
+
+```tsx file=src/JapanWithIslands.tsx live=420
+import { detailed } from '@soroe/maps/detailed';
+import { withNorthernTerritories, WorldMap } from '@soroe/maps/react';
+
+const map = withNorthernTerritories(detailed);
+
+export default function JapanWithIslands() {
+  return <WorldMap label="Japan" map={map} focus="JP" only aspect={4 / 3} />;
+}
+```
+
+輪郭は Natural Earth の 1:50m のもので、`detailed` と同じです。Natural Earth が出している日本の見方のファイルでも、この島々は日本の一部です。
+そのファイルではクリミアや西サハラなどの描き方も違いますが、`withNorthernTerritories` はそこを変えません。
 
 ### 自分の輪郭 {#your-own-outlines}
 
@@ -266,4 +327,4 @@ export function Regions({ rows }) {
 都市、道路、川など、街の地図にあるものはありません。地図の上に自分の点や線を置くこともできません。州や県のデータも入っていません（上のように自分のデータを渡します）。
 道を調べるための地図には、地図のサービスを使ってください。
 
-<!-- translated from: 145048c1cce2 -->
+<!-- translated from: fc121aff6f33 -->
