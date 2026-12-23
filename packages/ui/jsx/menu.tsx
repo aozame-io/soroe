@@ -13,8 +13,8 @@ import { Kbd } from './kbd';
 import s from '../src/menu.module.css';
 
 /**
- * The box of a popup menu. Whoever opens it places it and sets `hidden`. A box of checkboxes
- * (`MenuCheckbox`) is a labelled `group`: a `menu` may only hold menu items.
+ * The box of a popup menu. Whoever opens it places it and sets `hidden`. A box of checkboxes and
+ * fields, as in `ToolMenu`, is a labelled `group`: a `menu` may only hold menu items.
  */
 export function MenuBody({ className, ...props }: ComponentProps<'div'>) {
   return <div role="menu" {...props} className={cx(s['menu-body'], className)} />;
@@ -72,7 +72,10 @@ export type MenuCheckboxProps = {
   onChange: (checked: boolean) => void;
 };
 
-/** A menu item that holds a checkbox: the menu stays open while several are ticked. */
+/**
+ * A row of a `ToolMenu` that holds a checkbox. Not exported: in a menu, a `MenuItem` with `checked`
+ * turns something on and off.
+ */
 export function MenuCheckbox({ title, checked, onChange }: MenuCheckboxProps) {
   return (
     <label className={s['menu-item']}>
@@ -86,8 +89,18 @@ export function MenuCheckbox({ title, checked, onChange }: MenuCheckboxProps) {
   );
 }
 
-/** A menu item that holds a field, such as a `<select>`, with its label before it. */
-export function MenuField({ label, children }: { label: string; children: ReactNode }) {
+export type MenuFieldProps = {
+  /** Shown before the field, and its name. */
+  label: string;
+  /** The field: a `Select`, for example. */
+  children: ReactNode;
+};
+
+/**
+ * A row with a field and its label before it, below the checkboxes of a `ToolMenu`. It is not for
+ * a `Menu`, which may only hold `MenuItem`s.
+ */
+export function MenuField({ label, children }: MenuFieldProps) {
   return (
     <label className={s['menu-item']}>
       <span className={s['menu-title']}>{label}</span>

@@ -19,7 +19,12 @@ export default function PictureTools() {
         <ToolButton icon={<ZoomOutIcon />} label="Zoom out" onClick={() => setZoom(zoom - 10)} />
         <ToolButton icon={<ZoomInIcon />} label="Zoom in" onClick={() => setZoom(zoom + 10)} />
         <ToolSeparator />
-        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton
+          icon={<GridIcon />}
+          label="Grid"
+          pressed={grid}
+          onClick={() => setGrid(!grid)}
+        />
         <ToolMenu
           icon={<EyeIcon />}
           label="Layers"
@@ -38,12 +43,13 @@ export default function PictureTools() {
 ```
 
 - Every tool only has an icon, so its `label` is its name and its tooltip. Put the shortcut there, too: `Zoom in [+]`
-- Leave `active` out for a tool that only does something. With `active={false}`, a screen reader says that it can be turned on
+- Leave `pressed` out for a tool that only does something. With `pressed={false}`, a screen reader says that it can be turned on
+- `ToolMenu` turns several things on and off. A `MenuField` among its children puts a field, such as a `Select`, below the checkboxes
 - `Tool` is the plain button, for one with text or with something of your own in it
 
 The Tab key goes to each tool. A bar with many of them makes a long way for people who use the keyboard.
 
-<!-- props: ToolButton ToolMenu Tool -->
+<!-- props: ToolButton ToolMenu MenuField Tool -->
 
 ## One value in a bar
 

@@ -48,7 +48,7 @@ export function BottomBar({ app }: { app: App }) {
           icon={onRight() ? <PanelRightIcon /> : <PanelBottomIcon />}
           label={`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`}
           onClick={() => togglePanel(app)}
-          active={shownParts().panel}
+          pressed={shownParts().panel}
         />
       ) : null}
     </>

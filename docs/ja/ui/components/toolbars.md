@@ -19,7 +19,12 @@ export default function PictureTools() {
         <ToolButton icon={<ZoomOutIcon />} label="Zoom out" onClick={() => setZoom(zoom - 10)} />
         <ToolButton icon={<ZoomInIcon />} label="Zoom in" onClick={() => setZoom(zoom + 10)} />
         <ToolSeparator />
-        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton
+          icon={<GridIcon />}
+          label="Grid"
+          pressed={grid}
+          onClick={() => setGrid(!grid)}
+        />
         <ToolMenu
           icon={<EyeIcon />}
           label="Layers"
@@ -38,12 +43,13 @@ export default function PictureTools() {
 ```
 
 - どのツールもアイコンだけなので、`label` が名前とツールチップになります。ショートカットも `label` に書きます（例: `Zoom in [+]`）
-- 何かをするだけのツールには `active` を付けません。`active={false}` にすると、読み上げソフトは「オンにできる」と伝えます
+- 何かをするだけのツールには `pressed` を付けません。`pressed={false}` にすると、読み上げソフトは「オンにできる」と伝えます
+- `ToolMenu` は、いくつものものをオンとオフにします。子に `MenuField` を渡すと、チェックボックスの下に `Select` などの欄を置けます
 - `Tool` は素のボタンです。文字や、自分で描いたものを入れるときに使います
 
 Tab キーはツールごとに止まります。ツールが多いと、キーボードで操作する人は何度も Tab キーを押すことになります。
 
-<!-- props: ToolButton ToolMenu Tool -->
+<!-- props: ToolButton ToolMenu MenuField Tool -->
 
 ## バーの中で値を 1 つ選ぶ {#one-value-in-a-bar}
 
@@ -70,4 +76,4 @@ export default function ZoomTool() {
 
 <!-- props: ToolSelect -->
 
-<!-- translated from: 5df6bd307755 -->
+<!-- translated from: a6e76dbf9472 -->

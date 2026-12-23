@@ -29,7 +29,7 @@ test('a tool is highlighted while what it opens is on, and pressed when it is a 
     null,
   ]);
   expect(all('svg.is-l')).toHaveLength(1);
-  draw(ui.ToolButton, { ...button, active: false, disabled: true });
+  draw(ui.ToolButton, { ...button, pressed: false, disabled: true });
   expect(has('aria-pressed', 'disabled')).toEqual(['false', '']);
 });
 

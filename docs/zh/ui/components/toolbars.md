@@ -18,7 +18,12 @@ export default function PictureTools() {
         <ToolButton icon={<ZoomOutIcon />} label="Zoom out" onClick={() => setZoom(zoom - 10)} />
         <ToolButton icon={<ZoomInIcon />} label="Zoom in" onClick={() => setZoom(zoom + 10)} />
         <ToolSeparator />
-        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton
+          icon={<GridIcon />}
+          label="Grid"
+          pressed={grid}
+          onClick={() => setGrid(!grid)}
+        />
         <ToolMenu
           icon={<EyeIcon />}
           label="Layers"
@@ -37,12 +42,13 @@ export default function PictureTools() {
 ```
 
 - 每个工具都只有图标，所以 `label` 就是它的名称和工具提示。快捷键也写在这里：`Zoom in [+]`
-- 只执行操作的工具不要写 `active`。写了 `active={false}`，屏幕阅读器会说它可以打开
+- 只执行操作的工具不要写 `pressed`。写了 `pressed={false}`，屏幕阅读器会说它可以打开
+- `ToolMenu` 可以开关多项。在它的子元素中放 `MenuField`，就能在复选框下方放 `Select` 等输入框
 - `Tool` 是普通按钮，用于带文字或自定义内容的工具
 
 Tab 键会停在每个工具上。工具很多时，对使用键盘的人来说路程会很长。
 
-<!-- props: ToolButton ToolMenu Tool -->
+<!-- props: ToolButton ToolMenu MenuField Tool -->
 
 ## 在工具栏中选一个值 {#one-value-in-a-bar}
 
@@ -69,4 +75,4 @@ export default function ZoomTool() {
 
 <!-- props: ToolSelect -->
 
-<!-- translated from: 5df6bd307755 -->
+<!-- translated from: a6e76dbf9472 -->

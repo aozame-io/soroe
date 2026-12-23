@@ -32,7 +32,7 @@ export type ToolButtonProps = {
   label: string;
   onClick: () => void;
   /** On or off, for a tool that stays pressed. Leave it out for one that only does something. */
-  active?: boolean | undefined;
+  pressed?: boolean | undefined;
   disabled?: boolean;
   className?: string | undefined;
 };
@@ -42,7 +42,7 @@ export function ToolButton({
   icon,
   label,
   onClick,
-  active,
+  pressed,
   disabled = false,
   className,
 }: ToolButtonProps) {
@@ -50,7 +50,7 @@ export function ToolButton({
     <Tool
       title={label}
       aria-label={label}
-      aria-pressed={active === undefined ? undefined : ariaBool(active)}
+      aria-pressed={pressed === undefined ? undefined : ariaBool(pressed)}
       disabled={disabled}
       className={className}
       onClick={onClick}
@@ -71,7 +71,7 @@ export type ToolMenuProps = {
   items: readonly ToolMenuItem[];
   onToggle: (id: string, checked: boolean) => void;
   disabled?: boolean;
-  /** Below the checkboxes. */
+  /** Below the checkboxes: `MenuField`s. */
   children?: ReactNode;
 };
 

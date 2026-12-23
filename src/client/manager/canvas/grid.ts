@@ -135,7 +135,7 @@ export function renderGrid(app: App): void {
     jsx(ToolButton, {
       icon: jsx(AppsIcon, {}),
       label: t('Show all components in a grid'),
-      active: onGrid(),
+      pressed: onGrid(),
       onClick: () => openGrid(app),
     }),
     button,

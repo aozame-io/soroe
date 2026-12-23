@@ -35,12 +35,10 @@ export { Link, type LinkProps } from './link';
 export {
   MenuAnchor,
   MenuBody,
-  MenuCheckbox,
   MenuDetails,
   MenuField,
   MenuItem,
   MenuSeparator,
-  type MenuCheckboxProps,
   type MenuItemProps,
 } from './menu';
 export { Log, LogName, LogText, PanelHead } from './panel';
