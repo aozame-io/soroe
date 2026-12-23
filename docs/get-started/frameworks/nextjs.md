@@ -224,6 +224,10 @@ export function Logo() {
 `parameters.nextjs.image` gives default props to every `<Image>` of a story, as in Storybook (for
 example `{ loading: 'eager' }`).
 
+A path from the root, such as `<Image src="/logo.svg" />`, is a file of `public/`. Where the catalog
+is served under a folder, as on GitHub Pages, `<Image>` reads it from the folder of the catalog. A
+`loader` and `overrideSrc` give the address as it is.
+
 ## Server components
 
 Async server components render in the browser, as the story's `component` or nested inside other
