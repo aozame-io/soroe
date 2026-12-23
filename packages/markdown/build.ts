@@ -22,12 +22,25 @@ import { fixNames, FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
 type Styles = 'import' | 'component' | 'none';
 
 const SRC = join(import.meta.dir, 'src');
+/** The files with state or events in them. */
+const CLIENT = new Set(['markdownEditor.js']);
+
+/**
+ * The editor keeps what is typed and listens to keys: in a React framework with server components it
+ * is for the browser. `Markdown` alone stays a part a server can draw.
+ */
+const marked = (framework: Framework, name: string, js: string): string =>
+  framework === 'react' && CLIENT.has(name) ? `'use client';\n${js}` : js;
 
 const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlugin => ({
   name: 'compiled-markdown',
   setup(build) {
     build.onResolve({ filter: /^#jsx\/./u }, ({ path }) => ({
       path: path.replace('#jsx', SOURCES[framework]),
+      external: true,
+    }));
+    build.onResolve({ filter: /^#soroe-ui$/u }, () => ({
+      path: `@soroe/ui/${framework}`,
       external: true,
     }));
     // One copy of the reader for the three folders; a file for a server carries its own
@@ -109,7 +122,7 @@ export async function buildMarkdown(outdir: string): Promise<void> {
   ): Promise<Map<string, string>> =>
     outputs({
       entrypoints: ['index.ts', ...files].map((file) => join(SRC, file)),
-      external: FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
+      external: [...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]), '@soroe/ui', '@soroe/ui/*'],
       conditions: [framework],
       plugins: [compiled(framework, styles, allCss)],
       splitting: files.length > 0,
@@ -132,7 +145,7 @@ export async function buildMarkdown(outdir: string): Promise<void> {
       compile(framework, 'import', ...sources).then((files) =>
         Promise.all(
           Array.from(new Map([...files, ['index.js', indexOf(files)]]), ([name, js]) =>
-            write(`${framework}/${name}`, js),
+            write(`${framework}/${name}`, marked(framework, name, js)),
           ),
         ),
       ),

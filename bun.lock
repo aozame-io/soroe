@@ -273,6 +273,7 @@
       "name": "@soroe/markdown",
       "version": "0.0.5",
       "devDependencies": {
+        "@soroe/ui": "workspace:*",
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
         "marked": "18.4.2",
