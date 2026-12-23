@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { loadConfig } from '../config/config';
 import { log } from '../log';
 import { exampleFiles } from './initExample';
-import { projectSetup, runCommand } from './initProject';
+import { addPackages, installCommand, projectSetup, runCommand } from './initProject';
 
 export async function init(cwd: string): Promise<void> {
   const config = await loadConfig(cwd);
@@ -13,6 +13,7 @@ export async function init(cwd: string): Promise<void> {
     config: configFile,
     bunfig,
     example,
+    packages = {},
   } = await projectSetup(cwd, config.renderer, config.viteConfig);
   const files: Record<string, string> = {
     'soroe.config.ts': configFile,
@@ -46,5 +47,10 @@ export default preview;
       log.info(`created ${rel}`);
     }),
   );
-  log.info(`done. Run ${log.bold(runCommand(process.env['npm_config_user_agent']))}`);
+  const agent = process.env['npm_config_user_agent'];
+  const added = await addPackages(cwd, packages);
+  if (added.length > 0) {
+    log.info(`added ${added.join(', ')} to devDependencies of package.json`);
+    log.info(`done. Run ${log.bold(installCommand(agent))}, then ${log.bold(runCommand(agent))}`);
+  } else log.info(`done. Run ${log.bold(runCommand(agent))}`);
 }

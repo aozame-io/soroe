@@ -37,6 +37,7 @@ import { copy } from '../ui';
 import { iframeUrl } from '../url';
 import { isHeld, remount, runInteractions } from './autoplay';
 import { GlobalPicker } from './globalPicker';
+import { afterLine, byKind } from './toolbarGroups';
 import { openToolBox, overflow } from './toolbarOverflow';
 
 import s from '../shell.module.css';
@@ -182,10 +183,11 @@ const THEME_SWITCHES = new Set([
 const boxOnly = (items: readonly Item[]): Set<string> =>
   new Set(items.some(({ id }) => THEME_SWITCHES.has(id)) ? ['storybook/background'] : []);
 
-/** `toolbarOverflow.ts` measures it by `data-slot`. */
-function Slot({ id, content }: Item) {
+/** `toolbarOverflow.ts` measures it by `data-slot`, with the line before another kind of tool (`line`). */
+function Slot({ id, content, line = false }: Item & { line?: boolean }) {
   return (
-    <span class={s['tool-slot']} data-slot={id}>
+    <span class={s['tool-slot']} data-slot={id} data-line={line ? '' : undefined}>
+      {line ? <ToolSeparator /> : null}
       {content}
     </span>
   );
@@ -228,12 +230,14 @@ export function Toolbar({ app }: { app: App }) {
   const docs = withoutStory();
   // The bar at the bottom has the buttons of the sidebar and the panel
   const bar = hasBottomBar();
-  const start = [...registered(app, 'start'), ...globalPickers(app)];
+  const start = byKind([...registered(app, 'start'), ...globalPickers(app)]);
   const end = endItems(app);
   const only = boxOnly([...start, ...end]);
   const inBox = ({ id }: Item): boolean => only.has(id) || overflow.boxed.has(id);
   const inRow = (item: Item): boolean => !inBox(item);
   const boxed = [...start, ...end].filter(inBox);
+  const row = start.filter(inRow);
+  const lines = afterLine(row);
   return (
     <>
       {bar || isHidden('sidebar') ? null : (
@@ -247,8 +251,8 @@ export function Toolbar({ app }: { app: App }) {
           <ToolSeparator />
         </span>
       )}
-      {start.filter(inRow).map((item) => (
-        <Slot key={item.id} {...item} />
+      {row.map((item) => (
+        <Slot key={item.id} {...item} line={lines.has(item.id)} />
       ))}
       <span class={s['spacer']} />
       {end.filter(inRow).map((item) => (

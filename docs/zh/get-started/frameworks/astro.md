@@ -15,7 +15,7 @@ export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir
 plugins = ["@soroe/soroe/astro/plugin"]
 ```
 
-请在项目中安装 `astro` 和 `@astrojs/compiler`。为 TypeScript 声明 `.astro` 的导入：
+请在项目中安装 `astro` 和 `@astrojs/compiler`（Astro 7 不再自带这个编译器；缺少时 `soroe init` 会把它加到 `devDependencies`）。为 TypeScript 声明 `.astro` 的导入：
 
 ```ts file=src/env.d.ts
 declare module '*.astro' {
@@ -70,4 +70,4 @@ export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 - 不支持在 frontmatter 中导入图片；请使用 `public/` 中的文件。
 - 在静态构建中，控件无法重新渲染 `.astro` 故事（因为没有服务器）。
 
-<!-- translated from: 5e2f0010a8ff -->
+<!-- translated from: a1ff074dc402 -->

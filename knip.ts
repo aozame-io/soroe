@@ -143,6 +143,8 @@ export default {
     'packages/addon-compose': { entry: ['src/screen.ts'], ignoreDependencies: ['@soroe/soroe'] },
     // 画面遷移図のアドオン。page.ts は、preset が書くストーリーのファイルがパスで読む
     'packages/addon-flow': { entry: ['src/page.ts'], ignoreDependencies: ['@soroe/soroe'] },
+    // スライドのアドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
+    'packages/addon-slides': { ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
     // デザインシステム。src は本体の画面が使う部品なので、外から使う入口は index.ts だけ

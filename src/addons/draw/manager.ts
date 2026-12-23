@@ -1,18 +1,23 @@
 /**
  * Draw addon (manager): a toolbar button and the `D` shortcut that open a bar of drawing tools above the
- * canvas, for a review where one person shares their screen. The drawing itself is in the preview.
+ * canvas, for a review where one person shares their screen. The drawing itself is in the preview,
+ * but for the grid and a comparison: several previews are on screen there, so the catalog's own page
+ * holds the drawing over them.
  */
 import { pencil } from '#icons/drawings';
 
 import { t } from '../../client/i18n';
+import { state } from '../../client/manager/state';
 import { onGrid } from '../../client/manager/storyOnly';
-import { canvasBars } from '../../client/manager/ui';
+import { canvas, canvasBars, pageOverCanvas } from '../../client/manager/ui';
 import { addons, toolButton, types } from '../../manager';
 import { type Bar, createBar } from './bar';
+import type { Board } from './board';
 import {
   ACT,
   ADDON_ID,
   CAN,
+  type Act,
   type Can,
   CLOSE,
   COLORS,
@@ -30,15 +35,68 @@ const isTyping = (target: EventTarget | null): boolean =>
   target instanceof Element &&
   target.closest('input, textarea, select, [contenteditable]') !== null;
 
+/** A page that the catalog draws on itself: the name of its drawing, and the part of the screen it covers. */
+type OwnPage = { id: string; el: HTMLElement };
+
+function ownPage(): OwnPage | undefined {
+  if (onGrid()) return { id: 'grid', el: pageOverCanvas };
+  return state.compare !== undefined && state.viewMode === 'story'
+    ? { id: `compare:${state.selectedId ?? ''}`, el: canvas }
+    : undefined;
+}
+
 addons.register(ADDON_ID, (api) => {
   let pen: Pen = { tool: 'pen', color: COLORS[0][1], width: 4 };
   let can: Can = { undo: false, redo: false, clear: false };
   let bar: Bar | undefined;
 
-  const send = (): void => api.emit(PEN, bar === undefined ? undefined : pen);
+  /** One for each part of the catalog's page that is drawn on. */
+  const boards = new Map<HTMLElement, Board>();
+  /** Where the drawing is now: `preview`, or the id of a page of the catalog's own. */
+  let shown: string | undefined;
+
+  /** The bar is in a row that the grid hides, and the grid starts under it. */
+  const fitGrid = (): void => {
+    const over = bar !== undefined && onGrid();
+    if (bar !== undefined) bar.el.style.visibility = over ? 'visible' : '';
+    pageOverCanvas.style.top = over ? `${String(canvasBars.offsetHeight)}px` : '';
+  };
+  const drawHere = async (page: OwnPage): Promise<void> => {
+    const { createBoard } = await import('./board');
+    if (bar === undefined || ownPage()?.id !== page.id) return; // closed or left meanwhile
+    let board = boards.get(page.el);
+    if (board === undefined) {
+      board = createBoard(
+        {
+          can: (next) => {
+            can = next;
+            bar?.update(pen, can);
+          },
+          close: () => {
+            if (bar !== undefined) toggle();
+          },
+        },
+        page.el,
+      );
+      boards.set(page.el, board);
+    }
+    board.open(page.id);
+    board.take(pen);
+  };
+  const send = (): void => {
+    const page = bar === undefined ? undefined : ownPage();
+    shown = bar === undefined ? undefined : (page?.id ?? 'preview');
+    fitGrid();
+    api.emit(PEN, bar === undefined || page !== undefined ? undefined : pen);
+    for (const [el, board] of boards) if (el !== page?.el) board.take();
+    if (page !== undefined) void drawHere(page);
+  };
+  const act = (what: Act): void => {
+    const page = ownPage();
+    if (page === undefined) api.emit(ACT, what);
+    else boards.get(page.el)?.act(what);
+  };
   const toggle = (): void => {
-    // The grid shows many stories, and its previews cannot be drawn on
-    if (onGrid()) return;
     if (bar === undefined) {
       bar = createBar({
         take: (next) => {
@@ -46,7 +104,7 @@ addons.register(ADDON_ID, (api) => {
           bar?.update(pen, can);
           send();
         },
-        act: (act) => api.emit(ACT, act),
+        act,
         close: () => {
           toggle();
           document.querySelector<HTMLElement>('[data-draw-tool]')?.focus({ preventScroll: true });
@@ -71,10 +129,10 @@ addons.register(ADDON_ID, (api) => {
     if (bar !== undefined) toggle();
   });
   document.addEventListener('keydown', (e) => {
-    const act = bar === undefined || isTyping(e.target) ? undefined : historyKey(e);
-    if (act === undefined) return;
+    const key = bar === undefined || isTyping(e.target) ? undefined : historyKey(e);
+    if (key === undefined) return;
     e.preventDefault();
-    api.emit(ACT, act);
+    act(key);
   });
   void api.setAddonShortcut('draw', {
     label: title(),
@@ -87,7 +145,9 @@ addons.register(ADDON_ID, (api) => {
     type: types.TOOL,
     title: 'Draw',
     render: () => {
-      const el = toolButton(PENCIL, title(), toggle, bar !== undefined && !onGrid(), onGrid());
+      // Another page since the last time: the drawing moves between the preview and the catalog's page
+      if (bar !== undefined && shown !== (ownPage()?.id ?? 'preview')) send();
+      const el = toolButton(PENCIL, title(), toggle, bar !== undefined);
       el.dataset['drawTool'] = '';
       return el;
     },

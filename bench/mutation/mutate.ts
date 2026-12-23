@@ -28,6 +28,7 @@ import addonBaseline from '../../packages/addon-baseline/package.json';
 import addonCompose from '../../packages/addon-compose/package.json';
 import addonFlow from '../../packages/addon-flow/package.json';
 import addonMdx from '../../packages/addon-mdx/package.json';
+import addonSlides from '../../packages/addon-slides/package.json';
 
 const WORK = process.env['WORK'] ?? '/tmp/soroe-mutation';
 
@@ -134,6 +135,7 @@ const DIRS = [
   'packages/addon-baseline',
   'packages/addon-compose',
   'packages/addon-flow',
+  'packages/addon-slides',
   'packages/addon-mdx',
 ];
 const filesIn = (glob: string): string[] =>
@@ -165,6 +167,7 @@ const IMPORTS = [
   ...exportsOf(addonBaseline.name, 'packages/addon-baseline', addonBaseline.exports),
   ...exportsOf(addonCompose.name, 'packages/addon-compose', addonCompose.exports),
   ...exportsOf(addonFlow.name, 'packages/addon-flow', addonFlow.exports),
+  ...exportsOf(addonSlides.name, 'packages/addon-slides', addonSlides.exports),
   ...exportsOf(addonMdx.name, 'packages/addon-mdx', addonMdx.exports),
 ];
 

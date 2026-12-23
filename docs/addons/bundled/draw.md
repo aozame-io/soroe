@@ -61,4 +61,7 @@ moves along when the page scrolls or when the canvas gets another size.
 - Drawings are not saved. They are gone when you reload the catalog.
 - When an element is replaced, for example because the story was closed and opened again, the shapes on it
   stay where they were last.
-- You cannot draw on the other version in a [comparison](../../sharing/compare.md).
+- In a [comparison](../../sharing/compare.md) and on the [page with all components](../../get-started/browse-stories.md#see-components-side-by-side), one drawing lies
+  over the whole view: over both versions, or over all components. A shape there follows the frame or the cell
+  below it, not the elements inside. The arrow keys do not draw there.
+- The page of [the stories that changed](../../sharing/compare.md#the-stories-that-changed) cannot be drawn on.

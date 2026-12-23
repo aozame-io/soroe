@@ -38,6 +38,24 @@ const workerUrl = (): string =>
     ? './mockServiceWorker.js'
     : '/mockServiceWorker.js';
 
+/** MSW waits a second for a worker that has just been registered: one that answers does so by then. */
+const ANSWER_MS = 2000;
+const TRIES = 4;
+
+/** Whether it has finished before a worker that is there would have answered. */
+function answered(starting: Promise<unknown>): Promise<boolean> {
+  const done = async (): Promise<boolean> => {
+    await starting;
+    return true;
+  };
+  return Promise.race([
+    done(),
+    new Promise<boolean>((resolve) => {
+      setTimeout(resolve, ANSWER_MS, false);
+    }),
+  ]);
+}
+
 const withoutQuery = (url: string): string => url.replace(/\?.*$/u, '');
 
 /** The address of the worker that is registered for this page already, if it is MSW's. */
@@ -74,9 +92,15 @@ export const defaultSetup: SetupFunction = async () => {
     // starts. The new page may then be given that same worker, and as a worker only takes over pages
     // when it is new, every request would go to the real network. Another address makes it a new one.
     // (With a worker registered and no control, the page was reloaded past it: MSW reloads it again.)
-    if (registered === undefined && navigator.serviceWorker.controller === null) {
+    if (registered !== undefined || navigator.serviceWorker.controller !== null) return;
+    // While the old worker is on its way out, the new start may never be answered, and every canvas
+    // behind this lock would wait with it: it is given up and tried again at an address nothing has used.
+    let isStarted = false;
+    for (let n = 0; !isStarted && n < TRIES; n += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one after another: each replaces the one before
       await worker.stop();
-      await start(`${url}?new`);
+      // oxlint-disable-next-line no-await-in-loop -- the same
+      isStarted = await answered(start(`${url}?new${n === 0 ? '' : String(Date.now())}`));
     }
   });
   return worker;

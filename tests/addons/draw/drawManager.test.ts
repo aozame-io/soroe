@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, expect, test } from 'bun:test';
 import { ACT, CAN, CLOSE, PEN, READY } from '../../../src/addons/draw/shared';
 import type { ManagerContext, visibleTools } from '../../../src/client/manager/registry';
 import type { API } from '../../../src/manager';
-import { setupDom } from '../../dom';
+import { flush, setupDom } from '../../dom';
 
 setupDom('<div id="app"></div>');
 
@@ -160,18 +160,52 @@ test('the colors and widths open in a narrow bar', () => {
   ]);
 });
 
-test('on the grid of components the button is disabled, and the shortcut does nothing', async () => {
+const ownLayer = (): HTMLElement | null => document.querySelector('[data-soroe-draw][data-within]');
+const glassTool = (): string | undefined =>
+  ownLayer()?.shadowRoot?.querySelector<HTMLElement>('.glass')?.dataset['tool'];
+const settle = async (): Promise<void> => {
+  await import('../../../src/addons/draw/board');
+  await flush();
+};
+
+test('on the grid the catalog holds the drawing itself, and the preview is told to put the pen away', async () => {
   const { state } = await import('../../../src/client/manager/state');
   const before = state.page;
   state.page = '/grid/';
   try {
-    expect((tool() as HTMLButtonElement).disabled).toBe(true);
+    expect((tool() as HTMLButtonElement).disabled).toBe(false);
     shortcut?.();
-    expect([bar(), sent]).toEqual([null, []]);
+    await settle();
+    expect(sent).toEqual([[PEN, undefined]]);
+    expect(glassTool()).toBe('pen');
+    // Leaving the grid: the pen goes to the preview, and the catalog's own layer is put away
+    state.page = before;
+    tool();
+    expect(sent.at(-1)).toEqual([PEN, { tool: 'pen', color: '#e5232e', width: 4 }]);
+    expect(ownLayer()).toBeNull();
   } finally {
     state.page = before;
+    if (bar() !== null) shortcut?.();
   }
-  expect((tool() as HTMLButtonElement).disabled).toBe(false);
+});
+
+test('in a comparison the catalog holds the drawing too: both versions lie under it', async () => {
+  const { state } = await import('../../../src/client/manager/state');
+  state.compare = 'slider';
+  state.viewMode = 'story';
+  try {
+    shortcut?.();
+    await settle();
+    expect(sent).toEqual([[PEN, undefined]]);
+    expect(glassTool()).toBe('pen');
+    button('Undo').click();
+    expect(sent.filter(([event]) => event === ACT)).toEqual([]);
+    key(document.body, { key: 'Escape' });
+    expect([bar(), ownLayer()]).toEqual([null, null]);
+  } finally {
+    state.compare = undefined;
+    if (bar() !== null) shortcut?.();
+  }
 });
 
 test('every tool has its name, and choosing it tells the preview which one', () => {

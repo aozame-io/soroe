@@ -7,7 +7,6 @@ const meta = {
   component: StatusBadge,
   args: { status: 'paid' },
   parameters: {
-    tools: ['backgrounds', 'color'],
     tryThis: {
       feature: 'Colors, contrast and backgrounds',
       steps: [
