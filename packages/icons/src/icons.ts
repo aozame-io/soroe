@@ -76,6 +76,12 @@ export const CheckIcon: Icon = (props) => svg(d.check, props);
 export const CheckCheckIcon: Icon = (props) => svg(d.checkCheck, props);
 /** Edit, write. */
 export const PencilIcon: Icon = (props) => svg(d.pencil, props);
+/** Rub out, delete, drawing. */
+export const EraserIcon: Icon = (props) => svg(d.eraser, props);
+/** Straight, stroke, drawing. */
+export const LineIcon: Icon = (props) => svg(d.line, props);
+/** Present, point, highlight. */
+export const LaserPointerIcon: Icon = (props) => svg(d.laserPointer, props);
 /** Delete, remove, clear, bin. */
 export const TrashIcon: Icon = (props) => svg(d.trash, props);
 /** Duplicate. */
