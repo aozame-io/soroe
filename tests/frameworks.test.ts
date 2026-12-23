@@ -5,7 +5,8 @@ import { join, resolve } from 'node:path';
 
 import { writePreviewEntry } from '../src/build/builder';
 import { buildStatic } from '../src/build/static';
-import { bunfigPlugins, loadConfig } from '../src/config/config';
+import { bunfigPlugins } from '../src/config/bunfigPlugins';
+import { loadConfig } from '../src/config/config';
 import { sourceSnippet as preactSnippet } from '../src/renderers/preact';
 import { sourceSnippet as vueSnippet } from '../src/renderers/vue';
 import { entryIds, readJson } from './helpers';

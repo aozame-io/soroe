@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { bunfigPlugins } from '../src/config/config';
+import { bunfigPlugins } from '../src/config/bunfigPlugins';
 
 const root = join(tmpdir(), `soroe-plugins-${process.pid}`);
 afterAll(() => rm(root, { recursive: true, force: true }));

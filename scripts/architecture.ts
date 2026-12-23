@@ -5,14 +5,14 @@
  * import が輪になっていないか、層やパッケージの境界を逆向きに越えていないか、1 つのフォルダにファイルが
  * 溜まっていないか。`bun lint` は 1 ファイルずつ見るので、ここは自前で import を辿る。
  */
-import { BROWSER, BUDGETS, CYCLES, FILES, FOLDERS, FORBIDDEN } from './architecture/boundaries';
+import { BROWSER, BUDGETS, CYCLES, FILES, FORBIDDEN, LAYERS } from './architecture/boundaries';
 import { readGraph } from './architecture/graph';
 import {
   browserProblems,
   budgetProblems,
   cycleProblems,
-  folderProblems,
   forbiddenProblems,
+  layerProblems,
 } from './architecture/rules';
 
 const root = process.cwd();
@@ -23,7 +23,7 @@ const problems = [
   ...browserProblems(graph, BROWSER),
   ...cycleProblems(graph, CYCLES),
   ...forbiddenProblems(graph, FORBIDDEN),
-  ...folderProblems(graph, FOLDERS),
+  ...layerProblems(graph, LAYERS),
   ...budgetProblems(all, BUDGETS),
 ];
 

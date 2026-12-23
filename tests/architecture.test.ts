@@ -9,8 +9,8 @@ import {
   browserProblems,
   budgetProblems,
   cycleProblems,
-  folderProblems,
   forbiddenProblems,
+  layerProblems,
   type Problem,
 } from '../scripts/architecture/rules';
 
@@ -139,20 +139,33 @@ test('a forbidden direction: by folder, only from server files, or unless throug
   ]);
 });
 
-test('folders next to each other must not import each other', async () => {
+test('layers: a folder imports only the folders listed before it', async () => {
   const graph = await project({
-    'src/tools/t.ts': "import '../review/r'; import '../guards';",
-    'src/review/r.ts': "import '../tools/git'; import '../search/s';",
-    'src/project/git.ts': 'export {};',
-    'src/search/s.ts': "import '../guards';",
-    'src/guards.ts': 'export {};',
+    'src/csf/read.ts': "import '../guards'; import '../story/run';",
+    'src/story/run.ts':
+      "import '../csf/read'; import '../client/manager/ui'; import '../client/channel';",
+    'src/client/channel.ts': 'export {};',
+    'src/client/manager/ui.ts':
+      "import '../channel'; export const lazy = () => import('../../tools/t');",
+    'src/tools/t.ts': "import '../story/run';",
+    'src/guards.ts': "import './tools/t';",
   });
-  expect(found(folderProblems(graph, { base: 'src', known: [] }))).toEqual([
-    'review ⇄ tools（review -> tools、tools -> review）',
+  const layers = { base: 'src', nested: ['client'], known: [] };
+  const order = ['csf', 'client', 'story', 'client/manager', 'tools'];
+  expect(found(layerProblems(graph, { ...layers, order }))).toEqual([
+    'csf -> story（src/csf/read.ts -> src/story/run.ts）',
+    'story -> client/manager（src/story/run.ts -> src/client/manager/ui.ts）',
   ]);
-  expect(folderProblems(graph, { base: 'src', known: ['review -> tools'] })).toEqual([]);
-  const known = ['review -> tools', 'search -> tools'];
-  expect(found(folderProblems(graph, { base: 'src', known }))).toEqual(['search -> tools']);
+  const known = ['csf -> story', 'story -> client/manager', 'csf -> tools'];
+  expect(found(layerProblems(graph, { ...layers, order, known }))).toEqual(['csf -> tools']);
+  // a folder that is not in the order, and a name in the order that has no files
+  expect(
+    found(layerProblems(graph, { ...layers, order: ['old', 'csf', 'client', 'story', 'tools'] })),
+  ).toEqual([
+    'src/client/manager/ が層の並びに無い',
+    'src/old/ はもう無い',
+    'csf -> story（src/csf/read.ts -> src/story/run.ts）',
+  ]);
 });
 
 test('a folder holds a limited number of files; a ceiling that is no longer needed is reported', () => {

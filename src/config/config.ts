@@ -3,7 +3,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { coverageOptions, type CoverageFilter } from '../coverage/report';
 import type { StorySort } from '../csf/storySort';
 import { isBuiltinRenderer, resolveRenderer } from '../frameworks/rendererPaths';
-import { isRecord, stringArray } from '../guards';
+import { isRecord } from '../guards';
 import { toIndexerHook, type IndexerHook } from '../indexer/customIndexer';
 import { storySpecsOf, type TitleSpec, toTitleSpec } from '../indexer/storiesSpec';
 import { setLogLevel, type LogLevel } from '../log';
@@ -30,6 +30,7 @@ import { toVisualSettings, type VisualSettings } from '../visual/visualSettings'
 import { findViteConfig, type ViteProject } from '../vite';
 import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
 import { autoRefs } from './autoRefs';
+import { bunfigPlugins } from './bunfigPlugins';
 import { detectRenderer } from './detectRenderer';
 import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
 import { envDefines, resolveHtml, toUserConfig } from './userConfig';
@@ -280,23 +281,6 @@ const testBuild = (o: TestBuildOptions | undefined): ResolvedConfig['testBuild']
 });
 
 const addonName = (a: AddonEntry): string => (typeof a === 'string' ? a : a.name);
-
-/** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
-export async function bunfigPlugins(root: string): Promise<string[]> {
-  const file = Bun.file(join(root, 'bunfig.toml'));
-  if (!(await file.exists())) return [];
-  const toml: unknown = Bun.TOML.parse(await file.text());
-  const serve = isRecord(toml) ? toml['serve'] : undefined;
-  const statics = isRecord(serve) ? serve['static'] : undefined;
-  const specs = isRecord(statics) ? stringArray(statics['plugins']) : undefined;
-  return Promise.all(
-    (specs ?? []).map((spec) =>
-      spec.startsWith('.') || isAbsolute(spec)
-        ? Promise.resolve(resolve(root, spec))
-        : Bun.resolve(spec, root),
-    ),
-  );
-}
 
 function stripUndefined(o: Partial<UserConfig>): Partial<UserConfig> {
   const entries: [string, unknown][] = Object.entries(o);
