@@ -1,0 +1,145 @@
+/** What `soroe init` reads off the project: the bundler plugin it needs, and how its commands are run. */
+
+import { join } from 'node:path';
+
+import { isRecord } from '../guards';
+
+type Bunfig = { name: string; file: string };
+
+export type Setup = {
+  /** The content of `soroe.config.ts`. */
+  config: string;
+  /** The `bunfig.toml` the project needs, if any: the name of its plugin, and the whole file. */
+  bunfig: Bunfig | undefined;
+  /** Which example to write (`exampleFiles`). */
+  example: string;
+};
+
+const bunfig = (name: string, more = ''): Bunfig => ({
+  name,
+  file: `[serve.static]\nplugins = ["${name}"]\n${more}`,
+});
+
+const preset = (name: string, call: string): string => `import { defineConfig } from '@soroe/soroe';
+import { ${name} } from '@soroe/soroe/${name}';
+
+export default defineConfig({ ...${call}, title: 'My Catalog' });
+`;
+
+/** The frameworks that have a preset, by the dependency that tells them. The first found wins. */
+const FRAMEWORKS: [dep: string, setup: (renderer: string) => Setup][] = [
+  [
+    'next',
+    () => ({
+      config: preset('nextjs', 'nextjs({ root: import.meta.dir })'),
+      bunfig: bunfig(
+        '@soroe/soroe/nextjs/plugin',
+        '# On the dev server, inline process.env.NEXT_PUBLIC_* (soroe build reads .env itself)\nenv = "NEXT_PUBLIC_*"\n',
+      ),
+      example: 'react',
+    }),
+  ],
+  [
+    'nuxt',
+    () => ({
+      config: preset('nuxt', 'nuxt()'),
+      bunfig: bunfig('@soroe/soroe/nuxt/plugin'),
+      example: 'vue',
+    }),
+  ],
+  [
+    '@sveltejs/kit',
+    () => ({
+      config: preset('sveltekit', 'sveltekit()'),
+      bunfig: bunfig('@soroe/soroe/sveltekit/plugin'),
+      example: 'svelte',
+    }),
+  ],
+  [
+    'astro',
+    (renderer) => {
+      // Components of a UI framework (islands) can have stories next to those of `.astro` files
+      const islands = ['react', 'preact', 'vue'].includes(renderer) ? renderer : undefined;
+      const options = islands === undefined ? '' : `islands: '${islands}', `;
+      return {
+        config: preset('astro', `astro({ ${options}root: import.meta.dir })`),
+        bunfig: bunfig('@soroe/soroe/astro/plugin'),
+        example: 'astro',
+      };
+    },
+  ],
+];
+
+/** The plugins that compile component files, by renderer, and the Vite plugin that makes them needless. */
+const PLUGINS: Record<string, { name: string; vite?: string }> = {
+  vue: { name: '@soroe/soroe/plugins/vue', vite: '@vitejs/plugin-vue' },
+  svelte: { name: '@soroe/soroe/plugins/svelte', vite: '@sveltejs/vite-plugin-svelte' },
+  angular: { name: '@soroe/soroe/plugins/angular' },
+};
+
+/**
+ * The `bunfig.toml` a Vue, Svelte or Angular project needs for its components. None for other
+ * renderers, and none when the project's Vite config has the plugin (Soroe reads it there).
+ */
+async function componentPlugin(
+  renderer: string,
+  viteConfig: string | undefined,
+): Promise<Bunfig | undefined> {
+  const plugin = PLUGINS[renderer];
+  if (plugin === undefined) return undefined;
+  const vite = viteConfig === undefined ? '' : await Bun.file(viteConfig).text();
+  if (plugin.vite !== undefined && vite.includes(plugin.vite)) return undefined;
+  return bunfig(plugin.name);
+}
+
+async function dependencies(root: string): Promise<Record<string, unknown>> {
+  const file = Bun.file(join(root, 'package.json'));
+  if (!(await file.exists())) return {};
+  const pkg: unknown = await file.json();
+  if (!isRecord(pkg)) return {};
+  return {
+    ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
+    ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
+  };
+}
+
+/**
+ * What to write for the project in `root`: the preset of its framework (Next.js, Nuxt, SvelteKit,
+ * Astro) when its `package.json` has one, and otherwise the renderer alone.
+ */
+export async function projectSetup(
+  root: string,
+  renderer: string,
+  viteConfig: string | undefined,
+): Promise<Setup> {
+  const deps = await dependencies(root);
+  const framework = FRAMEWORKS.find(([dep]) => dep in deps);
+  if (framework !== undefined) return framework[1](renderer);
+  const extensions = renderer === 'svelte' ? 'ts,tsx,js,jsx,svelte' : 'ts,tsx,js,jsx';
+  return {
+    config: `import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  stories: ['src/**/*.stories.{${extensions}}'],
+  renderer: '${renderer}',
+  title: 'My Catalog',
+});
+`,
+    bunfig: await componentPlugin(renderer, viteConfig),
+    example: renderer,
+  };
+}
+
+const RUNNERS: [agent: string, command: string][] = [
+  ['pnpm', 'pnpm exec soroe dev'],
+  ['yarn', 'yarn soroe dev'],
+  ['npm', 'npx soroe dev'],
+];
+
+/**
+ * The command that starts the catalog, for the package manager that ran `init`
+ * (`npm_config_user_agent`, e.g. `pnpm/10.1.0 npm/? node/v24.0.0 linux x64`).
+ */
+export function runCommand(userAgent = ''): string {
+  return RUNNERS.find(([name]) => userAgent.startsWith(`${name}/`))?.[1] ?? 'bunx soroe dev';
+}

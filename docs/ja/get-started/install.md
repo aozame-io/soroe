@@ -7,24 +7,26 @@ bun add -d @soroe/soroe
 bunx soroe init
 ```
 
-`init` は 3 つのファイルを書き出します。すでにあるファイルには触れません。
+`init` は次のファイルを書き出します。すでにあるファイルには触れません。
 
-| ファイル                          | 役割                                                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `soroe.config.ts`                 | ストーリーの場所、使うレンダラー、カタログのタイトル（[リファレンス](../api/main-config.md)）                   |
-| `.soroe/preview.ts`               | すべてのストーリーで共有する設定: parameters、デコレーター、グローバル CSS（[リファレンス](../api/preview.md)） |
-| `src/stories/Example.stories.tsx` | 2 つのストーリーを持つ例のコンポーネント（React を使わないプロジェクトでは `.ts`）                              |
+| ファイル                          | 役割                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `soroe.config.ts`                 | ストーリーの場所、使うレンダラー、カタログのタイトル（[リファレンス](../api/main-config.md)）                                  |
+| `.soroe/preview.ts`               | すべてのストーリーで共有する設定: parameters、デコレーター、グローバル CSS（[リファレンス](../api/preview.md)）                |
+| `src/stories/Example.stories.tsx` | 2 つのストーリーを持つ例のボタン。レンダラーに合わせて書きます（Vue、Svelte、Lit、Angular、Astro、プレーンな HTML では `.ts`） |
+| `src/stories/Button.vue`          | 例のコンポーネント。コンポーネントを別のファイルに書くレンダラーだけです（`Button.svelte`、`Button.astro`）                    |
+| `bunfig.toml`                     | コンポーネントのファイルをコンパイルするプラグイン。Vue、Svelte、Angular と、下のフレームワークだけです                        |
 
-レンダラーは `package.json` から選びます。React（`react` と `react-dom`）、Preact、Vue、Svelte、Lit、hono のうち、依存パッケージで
+レンダラーは `package.json` から選びます。React（`react` と `react-dom`）、Preact、Vue、Svelte、Lit、Angular、hono のうち、依存パッケージで
 最初に見つかったものを使い、どれも無ければプレーンな HTML にします。別のレンダラーを使うには、設定ファイルで `renderer` を指定します
 （[フレームワーク](./frameworks/index.md)）。
 
-`init` が用意するのはここまでです。次のプロジェクトではコンポーネントを描画する前にもう 1 つ設定が要ります。
+Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージに `next`、`nuxt`、`@sveltejs/kit`、`astro` のどれかがある）では、
+`init` が設定に `renderer` の代わりにフレームワークのプリセットを書きます（[フレームワーク](./frameworks/index.md#meta-frameworks)）。
 
-- **Vue と Svelte**: `.vue` や `.svelte` のファイルをコンパイルするプラグインを `bunfig.toml` に足します
-  （[Vue](./frameworks/vue.md)、[Svelte](./frameworks/svelte.md)）。
-- **Next.js、Nuxt、SvelteKit、Astro**: `init` が設定するのはレンダラーだけです。設定には `renderer` の代わりに
-  フレームワークのプリセットを書きます（[フレームワーク](./frameworks/index.md#meta-frameworks)）。
+プロジェクトにすでにある `bunfig.toml` は書き換えず、足す行を表示します。Vue や Svelte のプロジェクトで、`vite.config.*` に
+コンポーネント用の Vite のプラグインがあれば、Soroe がそこからプラグインを読むので `bunfig.toml` は書きません
+（[Vite を使うプロジェクト](../configure/vite.md)）。
 
 ## パッケージ {#packages}
 
@@ -43,7 +45,7 @@ bunx soroe init
 ### プレリリース {#pre-releases}
 
 正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-alpha.6 も
-その 1 つで、「0.0.3 より後に追加」や「0.1.0-alpha.5 より後に追加」と書かれた機能が入っています。プレリリースはいつもあるとは限りません。
+その 1 つで、その中身はすべて 0.0.4 に入っています。プレリリースはいつもあるとは限りません。
 `npm view @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
 
 ```sh
@@ -100,4 +102,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: fc55186d00dd -->
+<!-- translated from: cab6ccc96d28 -->

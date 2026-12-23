@@ -103,6 +103,55 @@ describe('<Canvas withToolbar>', () => {
   });
 });
 
+describe('"Reload story" of <Canvas withToolbar>', () => {
+  const reload = (out: HTMLElement): void => {
+    out.querySelector<HTMLElement>('button[aria-label="Reload story"]')?.click();
+  };
+
+  test('renders the story from the start', async () => {
+    let renders = 0;
+    const mod: CsfModule = {
+      default: { title: 'Comp/Button' },
+      Primary: {
+        render: () => {
+          renders += 1;
+          const button = document.createElement('button');
+          button.textContent = 'fresh';
+          return button;
+        },
+      },
+    };
+    const out = await pageOf(mod, () => [jsx(Canvas, { of: mod['Primary'], withToolbar: true })]);
+    const shown = (): Element | null => out.querySelector('.docs-story button');
+    const first = shown();
+    if (first !== null) first.textContent = 'touched';
+    expect(renders).toBe(1);
+    reload(out);
+    await flush();
+    expect(renders).toBe(2);
+    expect(shown()?.textContent).toBe('fresh');
+    expect(shown()).not.toBe(first);
+  });
+
+  test('a story in an iframe loads its page again', async () => {
+    const mod = csf({ docs: { story: { inline: false } } });
+    const out = await pageOf(mod, () => [jsx(Canvas, { of: mod['Primary'], withToolbar: true })]);
+    const frame = out.querySelector('iframe');
+    let reloads = 0;
+    Object.defineProperty(frame, 'contentWindow', {
+      value: {
+        location: {
+          reload: () => {
+            reloads += 1;
+          },
+        },
+      },
+    });
+    reload(out);
+    expect(reloads).toBe(1);
+  });
+});
+
 describe('fenced code of an MDX page', () => {
   const fence = (className: string | undefined, text: string): unknown =>
     jsx('pre', { children: jsx('code', { className, children: text }) });

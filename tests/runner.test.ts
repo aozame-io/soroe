@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cli } from '../src/cli';
-import { parseWorkers } from '../src/cliOptions';
+import { parseShard, parseWorkers } from '../src/cliOptions';
 import { defaultWorkers, runTests } from '../src/runner';
 import { warmChrome } from './chrome';
 
@@ -50,6 +50,17 @@ test('--maxWorkers: a number of pages or a share of the CPUs, nothing else', () 
   expect(['50%', '100%', '1%', '0%'].map((text) => parseWorkers(text, 8))).toEqual([4, 8, 1, 1]);
   for (const text of ['abc', '', '2.5', '-1', '50 %', '%', '1e2', 'NaN'])
     expect(() => parseWorkers(text, 8)).toThrow('--maxWorkers');
+});
+
+test('--shard: a part and the number of parts, nothing else', () => {
+  expect(['1/1', '2/3', ' 3/3 ', '10/12'].map((text) => parseShard(text))).toEqual([
+    { index: 1, count: 1 },
+    { index: 2, count: 3 },
+    { index: 3, count: 3 },
+    { index: 10, count: 12 },
+  ]);
+  for (const text of ['0/3', '4/3', '1/0', '2', '1/2/3', 'a/b', '1.5/3', '-1/3', ''])
+    expect(() => parseShard(text)).toThrow('--shard takes <part>/<parts>');
 });
 
 /** In a file of its own, so that the CLI test (default timeout, 15 s) can leave it out. */
@@ -121,6 +132,20 @@ test('runs every story and reports render errors, play failures and a11y errors'
   expect(printed).toContain('a11y: ');
   expect(printed).toContain('play step: look for a button');
   expect(printed).toContain('(image-alt)');
+}, 60_000);
+
+test('--shard: the parts run every story once between them', async () => {
+  const whole = ['runner--pass', 'runner--axe-todo', 'runner--skipped'];
+  const parts = await Promise.all(
+    [1, 2].map((index) =>
+      runTests({ cwd: dir, renderer: 'vanilla', filter: 'runner--', shard: { index, count: 2 } }),
+    ),
+  );
+  const ids = parts.flatMap((p) => p.results.map((r) => r.id));
+  expect(ids.toSorted()).toEqual([...new Set(ids)].toSorted());
+  for (const id of whole.slice(0, 2)) expect(ids).toContain(id);
+  expect(ids).not.toContain('runner--skipped');
+  expect(parts.reduce((sum, p) => sum + p.skipped, 0)).toBe(1);
 }, 60_000);
 
 test('a catalog UI that does not build fails the tests, as it fails build --check', async () => {

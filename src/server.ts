@@ -3,12 +3,13 @@ import { join, relative, resolve } from 'node:path';
 import type { Server, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
+import { refreshResources } from './angular/resources';
 import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
 import { changeDetection } from './changeDetection';
 import { previewOnlyUrl } from './cliUrls';
 import { loadConfig, type ConfigOverrides } from './config';
 import { actionRoutes, fallbackRefusal, guardRoutes, SOCKET_PATH, warnIfOpen } from './dev/routes';
-import { devManager, previewPage } from './devPages';
+import { devHeaders, devManager, previewPage } from './devPages';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { manifestRoutes } from './manifest/serve';
@@ -32,7 +33,7 @@ import { refreshStyles } from './styles/dev';
 import { testWidget } from './testWidget/controller';
 import { refreshVite, withVite } from './vite';
 import { devProxy } from './vite/devProxy';
-import { proxyRules, serverHeaders } from './vite/serverOptions';
+import { proxyRules } from './vite/serverOptions';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
@@ -170,7 +171,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         if (asset !== undefined) return new Response(asset);
         const file = await staticFile(config.staticDirs, url.pathname);
         if (file === undefined) return new Response('Not found', { status: 404 });
-        return new Response(file, { headers: serverHeaders(config.vite) });
+        return new Response(file, { headers: devHeaders(config) });
       },
       websocket: socketHandlers(sockets, proxy, link, (ws) => {
         if (indexErrors.length > 0) ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
@@ -194,7 +195,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     changes.schedule();
     changed = new Set();
     // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
-    await Promise.all([refreshStyles(config.root, batch), refreshVite(config, batch)]);
+    const made = [refreshStyles(config.root, batch), refreshResources(config.root, batch)];
+    await Promise.all([...made, refreshVite(config, batch)]);
     const managerFiles = new Set([
       config.manager,
       ...config.addons.flatMap((a) => a.managerEntries),

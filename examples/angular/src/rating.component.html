@@ -1,0 +1,15 @@
+<div class="rating" [class]="size()">
+  <span class="label">{{ label() }}</span>
+  @for (star of stars(); track star) {
+    <button
+      type="button"
+      [attr.aria-label]="star + ' of ' + max()"
+      [attr.aria-pressed]="star <= value()"
+      [disabled]="readonly()"
+      (click)="pick(star)"
+    >
+      {{ star <= value() ? '★' : '☆' }}
+    </button>
+  }
+  <output>{{ value() }} / {{ max() }}</output>
+</div>

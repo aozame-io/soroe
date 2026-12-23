@@ -1,12 +1,10 @@
 # 安装 Soroe UI
 
-Soroe UI 是预发布版本，所以请安装 `alpha` 版：
-
 ```sh
-bun add @soroe/ui@alpha
+bun add @soroe/ui
 ```
 
-也可以使用 npm、pnpm 和 Yarn：`npm install @soroe/ui@alpha`。
+也可以使用 npm、pnpm 和 Yarn：`npm install @soroe/ui`。
 
 每个框架有各自的入口，请只从你使用的那个导入：
 
@@ -176,12 +174,13 @@ export default app;
 
 如果 Content-Security-Policy 较严格，请传入 `style-src` 的 nonce：`<UiProvider nonce={nonce}>`。
 
-这个页面没有客户端 JavaScript，但对话框仍然可以打开和关闭，因为这由浏览器完成。`Disclosure`、`Accordion`、链接和普通的表单控件也一样。`ComboBox`、`Calendar` 等有状态的组件则需要在浏览器中使用 `hono/jsx/dom`。
+这个页面没有客户端 JavaScript，但对话框仍然可以打开和关闭，因为这由浏览器完成。`Disclosure`、`Accordion`、链接和普通的表单控件也一样。`ComboBox`、`Calendar`、`DatePicker` 等有状态的组件则需要在浏览器中使用 `hono/jsx/dom`。
 
 与其他框架有两点不同：
 
 - hono/jsx 的 `hydrateRoot` 会重新绘制服务器发送的内容，在那之前打开的对话框或输入的文字会丢失。请把可交互的部分拆小，各自使用一个根节点
 - 服务器不会把 `Select` 的 `value` 写进 HTML。请改为在 `<option>` 上写 `selected`
+- 在 hono/jsx 中，无论在服务器还是浏览器，`defaultValue` 和 `defaultChecked` 都不起作用：字段一开始是空的或未选中。请使用 `value` 和 `checked`
 
 ## 不经过打包工具的页面 {#pages-without-a-bundler}
 
@@ -203,4 +202,4 @@ export default app;
 
 渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明缺少样式：使用 Hono 时请检查 `UiProvider`，其他情况请检查打包工具能否处理包所导入的 CSS。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
 
-<!-- translated from: 5bcff218e1f0 -->
+<!-- translated from: e5aa77a8817b -->

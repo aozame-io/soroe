@@ -3,7 +3,7 @@
 Icons for Preact, React and hono/jsx. One component each, so your app gets only the icons it imports.
 
 ```sh
-npm install @soroe/icons@alpha
+npm install @soroe/icons
 ```
 
 ```tsx

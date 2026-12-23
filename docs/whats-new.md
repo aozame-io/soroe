@@ -1,15 +1,11 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
-0.1.0-alpha.2 or later. "Added after 0.0.3" and "Added after 0.1.0-alpha.3" need
-0.1.0-alpha.4 or later, and "Added after 0.1.0-alpha.4" needs 0.1.0-alpha.5 or later, and
-"Added after 0.1.0-alpha.5" needs 0.1.0-alpha.6 or later. These are pre-releases that
-you install as `@alpha`. A plain install gives you 0.0.3:
+These pages describe the current source, which can be ahead of the versions on npm. 0.0.4 has everything that
+these pages mark with "Added after 0.0.2", "Added after 0.0.3", and "Added after 0.1.0-alpha.1" to
+"Added after 0.1.0-alpha.5". A plain install gives you 0.0.4:
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.6
+bun add -d @soroe/soroe
 ```
 
 To see which version you have, and which ones npm has:
@@ -19,8 +15,41 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
+To read the documentation of a released version, open its tag: [docs for 0.0.4](https://github.com/aozame-io/soroe/tree/v0.0.4/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.0.4
+
+Everything that came in the pre-releases [0.1.0-alpha.4](#010-alpha4), [0.1.0-alpha.5](#010-alpha5) and
+[0.1.0-alpha.6](#010-alpha6), listed below, is now in the default version. [Soroe UI](./ui/index.md) and its
+[icons](./ui/icons.md) are part of it: `@soroe/ui` and `@soroe/icons` install without `@alpha`.
+
+Update from 0.0.3: its dev server answers to any host name, and pages of other websites can read its
+`index.json` and manifests. What changed is under "Changed" in [0.1.0-alpha.6](#010-alpha6).
+
+Added since 0.1.0-alpha.6:
+
+- [`soroe test --shard 2/4`](./writing-tests/in-ci.md#several-machines) tests the stories on several CI machines at once
+- [`core.crossOriginIsolated`](./api/main-config.md) makes the dev server send the COOP and COEP headers, for stories that
+  need `SharedArrayBuffer`
+
+Changed:
+
+- Builds [keep the docgen of components that come from a package](./writing-tests/in-ci.md#speed), such as a design
+  system. From the second build on, a catalog with many of them builds in about a third less time
+- The number on the Controls tab counts the rows that have a control, as in Storybook
+
+Fixed:
+
+- A play function that is cancelled stops at once, and the keys it presses no longer work as shortcuts of the catalog
+- The browser's back and forward buttons no longer carry args over to another story
+- A range control shows an initial value with decimals at its place
+- When a catalog in `refs` does not answer, your own stories appear at once
+- `soroe init` writes a sample that also renders with Vue, Svelte, Astro, Lit, Preact and hono, and writes the plugins and
+  presets they need into the configuration
+
+Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.6
 
@@ -89,9 +118,6 @@ Fixed:
   share such as `50%`
 - Visual test modes with names such as `ライト` and `ダーク` shared one baseline file. Their baselines get new file names
 - Comments, strings and JSX text in a story file are no longer read as code, for example an `export const` in a comment
-
-Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.5
 

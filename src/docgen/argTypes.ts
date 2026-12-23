@@ -19,7 +19,7 @@ function literal(text: string): unknown {
 }
 
 /** Storybook's SBType for a docgen type. */
-function sbType(t: DocgenType): { name: string; value?: unknown } {
+export function sbType(t: DocgenType): { name: string; value?: unknown } {
   switch (t.name) {
     case 'string':
     case 'number':

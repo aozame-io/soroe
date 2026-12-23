@@ -46,7 +46,10 @@ test('a button keeps the focus while new calls come in', async () => {
   const clear = $('.soroe-panel-body button');
   clear.focus();
   await action('onInput');
-  expect($$('.soroe-log-name').map((el) => el.textContent)).toEqual(['onInput', 'onClick']);
+  expect($$('.soroe-log [role="tree"]').map((el) => el.getAttribute('aria-label'))).toEqual([
+    'onInput',
+    'onClick',
+  ]);
   expect(document.activeElement).toBe(clear);
 });
 
@@ -63,7 +66,7 @@ test('an addon’s node takes the place of what Soroe drew, stays, and goes agai
   await openPanel('actions');
   expect(node.isConnected).toBe(false);
   expect(body().textContent).not.toContain('only text');
-  expect($$('.soroe-log-name')).toHaveLength(4);
+  expect($$('.soroe-log > li')).toHaveLength(4);
 });
 
 test('a panel that throws shows why, and works again when it is mended', async () => {

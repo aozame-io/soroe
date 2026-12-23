@@ -68,8 +68,15 @@ export function Month(props: MonthProps & OwnProps) {
   const calendar = calendarOf(locale);
   const weekend = weekendOf(locale);
   const titleId = useId();
-  const [moved, setMoved] = useState<string | undefined>(undefined);
-  const at = moved ?? within(props.first ?? today, min, max);
+  /** Where the reader went, and the `first` it was left from: another one from outside wins. */
+  const [went, setWent] = useState<{ day: string; from: string | undefined } | undefined>(
+    undefined,
+  );
+  const setMoved = (day: string): void => setWent({ day, from: props.first });
+  const at =
+    went !== undefined && went.from === props.first
+      ? went.day
+      : within(props.first ?? today, min, max);
   const [pointed, setPointed] = useState<string | undefined>(undefined);
   const gridRef = useRef<HTMLTableElement>(null);
   /** The day the keys went to. Its cell gets the focus once it is drawn. */

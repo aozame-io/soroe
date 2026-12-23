@@ -12,23 +12,23 @@ export default defineConfig({
 });
 ```
 
-| 块              | 渲染内容                                                                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<Meta>`        | 不渲染任何内容。`of` 将页面关联到故事文件；`title` 为独立页面命名                                                                                                                           |
-| `<Title>`       | 组件名称，或其子元素                                                                                                                                                                        |
-| `<Subtitle>`    | 子元素；没有时使用 `parameters.componentSubtitle` 或 `docs.subtitle`                                                                                                                        |
-| `<Description>` | `docs.description.component`、meta 或组件的 JSDoc 注释；或 `of` 所指故事的说明                                                                                                              |
-| `<Primary>`     | 关联文件中的第一个故事，带“显示代码”                                                                                                                                                        |
-| `<Canvas>`      | 带“显示代码”的单个故事。`sourceState`：`"shown"` 展开，`"none"` 移除；`additionalActions` 添加按钮；`story` 接受 `<Story>` 的 props；`withToolbar` 添加缩放按钮和在新标签页中打开故事的链接 |
-| `<Story>`       | 单个故事，只渲染。`inline={false}` 使用 iframe，`height` 设置高度（默认为 `docs.story`）                                                                                                    |
-| `<Stories>`     | 除第一个以外的所有故事，每个都有标题。`includePrimary` 包含第一个；`title` 更改标题                                                                                                         |
-| `<ArgTypes>`    | 只读的 args 表。`include`、`exclude`、`sort` 默认取自 `parameters.docs.argTypes`                                                                                                            |
-| `<Controls>`    | 带控件的 args 表：编辑后，页面上任何位置的该故事都会重新渲染。`include`、`exclude`、`sort` 默认取自 `parameters.docs.controls`                                                              |
-| `<Source>`      | 故事的代码（与 `<Canvas>` 下方显示的相同）或你传入的 `code`，带高亮和复制按钮。`language`、`type`、`format`、`transform` 和 `dark` 优先于 `parameters.docs.source`                          |
-| `<Heading>`     | `<h2>`，id 由其文本生成（`disableAnchor` 不生成 id）。`<Subheading>` 是 `<h3>`                                                                                                              |
-| `<Anchor>`      | 子元素，放在故事链接（`#anchor--<story id>`）滚动到的元素中                                                                                                                                 |
-| `<Markdown>`    | Markdown 字符串（GitHub 风格），例如以文本形式导入的 README                                                                                                                                 |
-| `<Unstyled>`    | 不应用文档页排版样式的子元素；`<Wrapper>` 将子元素设为无衬线字体                                                                                                                            |
+| 块              | 渲染内容                                                                                                                                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Meta>`        | 不渲染任何内容。`of` 将页面关联到故事文件；`title` 为独立页面命名                                                                                                                                                       |
+| `<Title>`       | 组件名称，或其子元素                                                                                                                                                                                                    |
+| `<Subtitle>`    | 子元素；没有时使用 `parameters.componentSubtitle` 或 `docs.subtitle`                                                                                                                                                    |
+| `<Description>` | `docs.description.component`、meta 或组件的 JSDoc 注释；或 `of` 所指故事的说明                                                                                                                                          |
+| `<Primary>`     | 关联文件中的第一个故事，带“显示代码”                                                                                                                                                                                    |
+| `<Canvas>`      | 带“显示代码”的单个故事。`sourceState`：`"shown"` 展开，`"none"` 移除；`additionalActions` 添加按钮；`story` 接受 `<Story>` 的 props；`withToolbar` 添加缩放按钮、从头重新渲染故事的按钮，以及在新标签页中打开故事的链接 |
+| `<Story>`       | 单个故事，只渲染。`inline={false}` 使用 iframe，`height` 设置高度（默认为 `docs.story`）                                                                                                                                |
+| `<Stories>`     | 除第一个以外的所有故事，每个都有标题。`includePrimary` 包含第一个；`title` 更改标题                                                                                                                                     |
+| `<ArgTypes>`    | 只读的 args 表。`include`、`exclude`、`sort` 默认取自 `parameters.docs.argTypes`                                                                                                                                        |
+| `<Controls>`    | 带控件的 args 表：编辑后，页面上任何位置的该故事都会重新渲染。`include`、`exclude`、`sort` 默认取自 `parameters.docs.controls`                                                                                          |
+| `<Source>`      | 故事的代码（与 `<Canvas>` 下方显示的相同）或你传入的 `code`，带高亮和复制按钮。`language`、`type`、`format`、`transform` 和 `dark` 优先于 `parameters.docs.source`                                                      |
+| `<Heading>`     | `<h2>`，id 由其文本生成（`disableAnchor` 不生成 id）。`<Subheading>` 是 `<h3>`                                                                                                                                          |
+| `<Anchor>`      | 子元素，放在故事链接（`#anchor--<story id>`）滚动到的元素中                                                                                                                                                             |
+| `<Markdown>`    | Markdown 字符串（GitHub 风格），例如以文本形式导入的 README                                                                                                                                                             |
+| `<Unstyled>`    | 不应用文档页排版样式的子元素；`<Wrapper>` 将子元素设为无衬线字体                                                                                                                                                        |
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -201,4 +201,4 @@ export const Overview = () => {
 没有 `TableOfContents` 组件本身（请使用 `parameters.docs.toc`）。`unsafeTocbotOptions` 会被忽略。
 没有兼容插件时，`useOf` 可以在 MDX 页面中使用，但 React 组件由项目的渲染器挂载。
 
-<!-- translated from: 288f36054925 -->
+<!-- translated from: be2f73c24914 -->

@@ -96,7 +96,9 @@ export default defineConfig({
 为了保持与 Storybook 兼容，除导入路径外，故事无需任何改动。迁移期间，两个工具可以继续使用同一批文件：仅类型的导入
 （`import type { Meta } from '@storybook/react-vite'`）不需要处理，兼容插件会把 `storybook/test`、`storybook/preview-api` 等
 Storybook 模块映射到 Soroe 的模块，其中也包括预览文件从渲染器包调用的函数：`@storybook/vue3` 的 `setup` 和
-`@storybook/web-components` 的 `setCustomElementsManifest`（各自的 `-vite` 包也一样）。
+`@storybook/web-components` 的 `setCustomElementsManifest`（各自的 `-vite` 包也一样）。导入 `@storybook/angular` 装饰器（`moduleMetadata`、
+`applicationConfig`、`componentWrapperDecorator`、`argsToTemplate`）的故事文件也以同样的方式运行
+（[Angular](./get-started/frameworks/angular.md)）。
 
 ```toml file=bunfig.toml
 [serve.static]
@@ -108,4 +110,4 @@ plugins = ["@soroe/soroe/storybook-compat"]
 
 `webpackFinal` 中的别名（`resolve.alias`）可以改成同一列表中的一个小型 Bun 插件，或 tsconfig.json 中的 `paths`。`viteFinal` 中的别名保持不变。
 
-<!-- translated from: a2fb3b22b19d -->
+<!-- translated from: 53228b7981b9 -->

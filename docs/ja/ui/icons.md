@@ -4,7 +4,7 @@
 約 0.1 KB です。依存パッケージも、スタイルも、設定もありません。Soroe UI を使わないアプリでも使えます。
 
 ```sh
-bun add @soroe/icons@alpha
+bun add @soroe/icons
 ```
 
 ```tsx file=src/Signature.tsx live
@@ -138,4 +138,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: ce2114ec0d6f -->
+<!-- translated from: e5c7ccdbbc3f -->

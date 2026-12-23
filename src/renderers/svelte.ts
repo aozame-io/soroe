@@ -9,10 +9,11 @@
 import { createRawSnippet, mount, tick, unmount as svelteUnmount, type Component } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
+import { registeredName } from '../csf/componentNames';
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import { svelteCsfSnippet } from '../svelteCsf/source';
-import type { Args, Parameters, RenderResult, RendererModule } from '../types';
+import type { Args, DecoratorPlace, Parameters, RenderResult, RendererModule } from '../types';
 
 export { defineMeta, definePreview } from '../svelteCsf';
 export type { Args, StoryContext, SvelteMeta, SveltePreview } from '../svelteCsf';
@@ -62,6 +63,45 @@ function sync(map: SvelteMap<string | symbol, unknown>, next: Record<string, unk
   for (const [key, value] of Object.entries(next)) if (map.get(key) !== value) map.set(key, value);
 }
 
+/**
+ * The story inside a decorator's wrapper. It is mounted once, by a snippet that stays the same, so
+ * later renders update its props in place and the wrapper has no new `children` to draw.
+ */
+type Inner = {
+  story: () => RenderResult;
+  children?: ReturnType<typeof createRawSnippet>;
+  mounted?: (Mounted & { node: Element }) | undefined;
+};
+/** By the element the story is drawn in, then by the decorator's own slot. */
+const inners = new WeakMap<HTMLElement, Map<object, Inner>>();
+
+function innerAt(place: DecoratorPlace | undefined): Inner | undefined {
+  const el = place?.context.canvasElement;
+  if (place === undefined || el === undefined) return undefined;
+  const slots = inners.get(el) ?? new Map<object, Inner>();
+  inners.set(el, slots);
+  const inner = slots.get(place.slot) ?? { story: () => null };
+  slots.set(place.slot, inner);
+  return inner;
+}
+
+function mountInner(inner: Inner, node: Element): void {
+  const { Component, props } = toStory(inner.story());
+  const map = new SvelteMap<string | symbol, unknown>(Object.entries(props));
+  const instance = mount(Component, { target: node, props: reactiveProps(map) });
+  inner.mounted = { component: Component, instance, props: map, node };
+}
+
+function updateInner(inner: Inner, mounted: NonNullable<Inner['mounted']>): void {
+  const { Component, props } = toStory(inner.story());
+  if (mounted.component === Component) {
+    sync(mounted.props, props);
+    return;
+  }
+  void svelteUnmount(mounted.instance);
+  mountInner(inner, mounted.node);
+}
+
 function remove(el: HTMLElement): void {
   const mounted = roots.get(el);
   if (mounted !== undefined) void svelteUnmount(mounted.instance);
@@ -88,6 +128,7 @@ export const remountOnUpdate = true;
 
 export const unmount: RendererModule['unmount'] = (el) => {
   remove(el);
+  inners.delete(el);
   el.replaceChildren();
 };
 
@@ -95,17 +136,22 @@ export const unmount: RendererModule['unmount'] = (el) => {
  * Storybook's Svelte decorators return a wrapper `{ Component, props }` that renders the story as
  * its `children` (`{@render children()}`): hand it a snippet that mounts the inner story.
  */
-export const decorated: NonNullable<RendererModule['decorated']> = (result, story) => {
+export const decorated: NonNullable<RendererModule['decorated']> = (result, story, place) => {
   const wrapper = toStory(result);
-  const children = createRawSnippet(() => ({
+  const inner = innerAt(place) ?? { story };
+  inner.story = story;
+  if (inner.mounted !== undefined) updateInner(inner, inner.mounted);
+  inner.children ??= createRawSnippet(() => ({
     render: () => '<div style="display: contents"></div>',
     setup(node) {
-      const inner = toStory(story());
-      const instance = mount(inner.Component, { target: node, props: inner.props });
-      return () => void svelteUnmount(instance);
+      mountInner(inner, node);
+      return () => {
+        if (inner.mounted !== undefined) void svelteUnmount(inner.mounted.instance);
+        inner.mounted = undefined;
+      };
     },
   }));
-  return { Component: wrapper.Component, props: { ...wrapper.props, children } };
+  return { Component: wrapper.Component, props: { ...wrapper.props, children: inner.children } };
 };
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
@@ -116,6 +162,8 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
 
 function componentName(c: unknown): string | undefined {
   if (!isComponent(c)) return undefined;
+  const given = registeredName(c);
+  if (given !== undefined) return given;
   // Compiled components are named after their file (`Button.svelte` -> `Button`)
   const { name } = c;
   return name === '' ? undefined : name.replaceAll(/^\$+|\$+$/gu, '');

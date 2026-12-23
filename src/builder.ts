@@ -1,8 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
-import type { BunPlugin } from 'bun';
-
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
 import { resolveAssetUrls } from './assetUrls';
 import axeFilePlugin from './axeFilePlugin';
@@ -22,6 +20,8 @@ import {
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
+import { loadPlugins } from './plugins/load';
+import uncompiledPlugin from './plugins/uncompiled';
 import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
@@ -51,6 +51,18 @@ const RENDERERS = ownDir('#internal/renderers/vanilla');
 const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>/gu;
 
 /**
+ * The relative imports of a file in `dir`, as whole paths. With forward slashes: a `\` of a Windows
+ * path would be an escape in the string of the code.
+ */
+export function pointedBack(source: string, dir: string, toPath = resolve): string {
+  return source.replaceAll(
+    RELATIVE_IMPORT,
+    (_m, head: string, q: string, spec: string) =>
+      `${head}${q}${toPath(dir, spec).replaceAll('\\', '/')}${q}`,
+  );
+}
+
+/**
  * Built-in renderers import `react`, `react-dom` or `hono` by name, which from soroe's folder
  * resolve to a *second* copy when soroe is linked (workspaces, `npm link`, `file:`): two
  * Reacts → "Invalid hook call". So the renderer is copied into the project's cache dir, where the
@@ -58,11 +70,7 @@ const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>
  */
 async function localRenderer(config: ResolvedConfig): Promise<string> {
   if (dirname(config.rendererPath) !== RENDERERS) return config.rendererPath;
-  const source = await Bun.file(config.rendererPath).text();
-  const code = source.replaceAll(
-    RELATIVE_IMPORT,
-    (_m, head: string, q: string, spec: string) => `${head}${q}${resolve(RENDERERS, spec)}${q}`,
-  );
+  const code = pointedBack(await Bun.file(config.rendererPath).text(), RENDERERS);
   const target = join(config.cacheDir, 'renderers', basename(config.rendererPath));
   await writeIfChanged(target, code);
   return target;
@@ -167,6 +175,7 @@ export async function bundlePreview(
       ...(await loadPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
       ...vite.plugins,
+      uncompiledPlugin, // after the project's plugins: a .vue or .svelte file none of them took
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
       axeFilePlugin, // axe-core is copied as it is instead of being bundled
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
@@ -206,22 +215,6 @@ async function writeIfChanged(file: string, data: string): Promise<void> {
     .text()
     .catch(() => '');
   if (prev !== data) await Bun.write(file, data);
-}
-
-const isPlugin = (v: unknown): v is BunPlugin =>
-  isRecord(v) && typeof v['name'] === 'string' && typeof v['setup'] === 'function';
-
-/** Imports the bunfig.toml plugins; each module must default-export a `BunPlugin`. */
-function loadPlugins(specs: string[]): Promise<BunPlugin[]> {
-  return Promise.all(
-    specs.map(async (spec) => {
-      const mod: unknown = await import(spec);
-      const plugin = isRecord(mod) && 'default' in mod ? mod['default'] : mod;
-      if (!isPlugin(plugin))
-        throw new BuildError([`${spec}: a bundler plugin must default-export { name, setup }`]);
-      return plugin;
-    }),
-  );
 }
 
 export type ManagerBundle = {

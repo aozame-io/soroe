@@ -245,7 +245,7 @@ export default function Small() {
       <p>
         Press <Kbd>Esc</Kbd> to close, or call <Code>close()</Code>.
       </p>
-      <CodeBlock label="Install">bun add @soroe/ui@alpha</CodeBlock>
+      <CodeBlock label="Install">bun add @soroe/ui</CodeBlock>
     </Stack>
   );
 }
@@ -256,4 +256,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 27643b393899 -->
+<!-- translated from: 211e2b1ab94a -->

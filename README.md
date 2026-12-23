@@ -18,7 +18,7 @@ isolation, with the stories you already write for Storybook.
   same rules.
 - **Built on Bun**: the dev server, bundler, TypeScript compiler and Markdown parser are Bun's own.
   Story files are indexed without running them ([speed](#speed)).
-- **Many renderers**: React 18/19, Preact, Vue 3, Svelte 5, Lit, hono/jsx, plain HTML and Web
+- **Many renderers**: React 18/19, Preact, Vue 3, Svelte 5, Lit, Angular, hono/jsx, plain HTML and Web
   Components, plus Next.js, Nuxt, SvelteKit and Astro projects. Or bring your own renderer.
 - **Light to install**: the catalog UI is small, and it and the testing libraries are bundled in the
   package, so installing it adds no dependencies.
@@ -56,8 +56,8 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 
 > [!NOTE]
 > Soroe is young and can change from one release to the next. This
-> documentation describes 0.1.0-alpha.6, a pre-release: install `@soroe/soroe@alpha` to use
-> everything in it. The commands above install 0.0.3. [What's new](docs/whats-new.md) lists what each adds.
+> documentation describes 0.0.4, the version the commands above install.
+> [What's new](docs/whats-new.md) lists what it adds to 0.0.3.
 
 ## Write a story
 

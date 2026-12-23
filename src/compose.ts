@@ -84,10 +84,17 @@ export function deepMerge(...objs: Record<string, unknown>[]): Record<string, un
 export function decorateStory(
   storyFn: StoryFn,
   decorators: Decorator[],
-  { decorated, hookScope = '' }: Pick<PrepareOptions, 'decorated' | 'hookScope'> = {},
+  {
+    decorated,
+    rendered,
+    hookScope = '',
+  }: Pick<PrepareOptions, 'decorated' | 'rendered' | 'hookScope'> = {},
 ): (context: StoryContext) => RenderResult {
   const base = (context: StoryContext): RenderResult =>
-    withHooks(`${hookScope}render`, context, () => storyFn(context.args, context));
+    withHooks(`${hookScope}render`, context, () => {
+      const result = storyFn(context.args, context);
+      return rendered === undefined ? result : rendered(result, context);
+    });
   return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator, i) => {
     const ref: { current?: StoryContext; last?: RenderResult } = {};
     const Story = (update?: { args?: Args }) => {
@@ -107,9 +114,13 @@ export function decorateStory(
         decorator(Story, context),
       );
       // A decorator that returns `Story()` as is needs no wrapping.
-      return decorated === undefined || result === ref.last
-        ? result
-        : decorated(result, () => Story());
+      if (decorated === undefined || result === ref.last) return result;
+      // Drawn later by the renderer, maybe after the story was drawn in another place: with this context
+      const story = (): RenderResult => {
+        ref.current = context;
+        return Story();
+      };
+      return decorated(result, story, { slot: ref, context });
     };
   }, base);
 }
@@ -118,6 +129,7 @@ export type PrepareOptions = {
   defaultRender?: ((component: unknown, args: Args) => RenderResult) | undefined;
   extractArgTypes?: RendererModule['extractArgTypes'];
   decorated?: RendererModule['decorated'];
+  rendered?: RendererModule['rendered'];
   /** Keeps the preview hooks of this story apart from those of others on the same screen. */
   hookScope?: string | undefined;
 };

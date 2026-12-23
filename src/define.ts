@@ -8,7 +8,8 @@ import type { VisualSettings } from './visualSettings';
 /** One item of `addons` (Storybook's form). */
 export type AddonEntry = string | { name: string; options?: Record<string, unknown> | undefined };
 
-export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
+type ViewLibrary = 'react' | 'preact' | 'vue' | 'svelte' | 'lit' | 'angular';
+export type RendererName = ViewLibrary | 'vanilla' | 'hono';
 
 /**
  * One `stories` entry, as in Storybook's main.ts: a glob (relative to the root), or a folder with a
@@ -195,7 +196,7 @@ export type UserConfig = {
   compare?: string | CompareConfig | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
-  /** Storybook's `core` options. Only `allowedHosts` has an effect. */
+  /** Storybook's `core` options. `allowedHosts` and `crossOriginIsolated` have an effect. */
   core?: CoreOptions | undefined;
   /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
@@ -214,6 +215,8 @@ type CoreOptions = {
    * could then reach the dev server under a name of its own.
    */
   allowedHosts?: string[] | true | undefined;
+  /** The dev server sends the two headers that give its pages `SharedArrayBuffer` (COOP and COEP). */
+  crossOriginIsolated?: boolean | undefined;
 };
 
 /** Storybook's `security` in main.ts. */

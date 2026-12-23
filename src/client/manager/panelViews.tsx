@@ -21,8 +21,6 @@ import {
   Icon,
   IconButton,
   Log,
-  LogName,
-  LogText,
   Muted,
   PanelHead,
   Switch,
@@ -34,33 +32,24 @@ import { highlightInto } from '../highlight';
 import { t, tNodes } from '../i18n';
 import type { App } from './app';
 import { isHeld, runInteractions, setAutoplay } from './autoplay';
+import { CallTree } from './panels/callTree';
 import { PLAY_TONES } from './playTones';
 import { state } from './state';
 import { copy } from './ui';
 
 import s from './panels.module.css';
 
-const MAX_PREVIEW = 200;
-
-/** Pretty-prints serialized action args (events and elements are sent as markers by the preview). */
-function formatValue(v: unknown): string {
-  if (isRecord(v)) {
-    const { __event: event, __element: element, ...rest } = v;
-    if (typeof event === 'string') {
-      const extra = Object.keys(rest).length > 0 ? ` ${JSON.stringify(rest)}` : '';
-      return `${event}Event${extra}`;
-    }
-    if (typeof element === 'string') return `<${element} />`;
-  }
-  if (v === undefined) return 'undefined';
-  if (typeof v === 'function' || typeof v === 'symbol') return 'fn()';
-  const json = JSON.stringify(v);
-  return json.length > MAX_PREVIEW ? `${json.slice(0, MAX_PREVIEW)}…` : json;
+/** Storybook's `parameters.actions.expandLevel`: how many levels of a call are open at first. */
+function expandLevel(): number {
+  const { actions } = state.parameters;
+  const level = isRecord(actions) ? actions['expandLevel'] : undefined;
+  return typeof level === 'number' ? level : 1;
 }
 
 export function ActionsPanel({ app }: { app: App }) {
   const { actions } = state;
   const calls = actions.reduce((n, a) => n + a.count, 0);
+  const open = expandLevel();
   return (
     <div>
       <PanelHead>
@@ -79,12 +68,15 @@ export function ActionsPanel({ app }: { app: App }) {
         <Log>
           {actions.toReversed().map((a) => (
             <li key={a.id}>
-              <LogName>{a.name}</LogName>
-              <LogText>{a.args.map((x) => formatValue(x)).join(', ')}</LogText>
-              {a.count > 1 ? <Badge>{`×${String(a.count)}`}</Badge> : null}
-              <Muted>
-                <time>{new Date(a.time).toLocaleTimeString()}</time>
-              </Muted>
+              <div class={s['call']}>
+                <CallTree name={a.name} args={a.args} open={open} />
+              </div>
+              <div class={s['call-meta']}>
+                {a.count > 1 ? <Badge>{`×${String(a.count)}`}</Badge> : null}
+                <Muted>
+                  <time>{new Date(a.time).toLocaleTimeString()}</time>
+                </Muted>
+              </div>
             </li>
           ))}
         </Log>

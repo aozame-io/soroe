@@ -73,6 +73,33 @@ jobs:
         run: bunx soroe test
 ```
 
+## 複数のマシンに分ける {#several-machines}
+
+ストーリーが数千個あるカタログは、複数のマシンで同時に試せます。`--shard <part>/<parts>` はストーリーの一部だけを実行します。
+Vitest や Storybook の test-runner にある同じ名前のフラグと同じです。
+
+```yaml
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { part: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe test --shard ${{ matrix.part }}/4
+```
+
+どのストーリーもちょうど 1 つの部分に入り、部分ごとのストーリーの数の差は 1 個以内です。ストーリーは順番に 1 個ずつ配るので、
+重いコンポーネントのストーリーはすべての部分に散らばります。絞り込みの文字列と `--changed` が先にストーリーを選び、選ばれたものを
+部分に分けます。ストーリーが 1,260 個あると、19 秒の実行が 4 台のそれぞれで 6 秒になります。インストールとビルドはマシンごとに
+行うので、数秒で試し終わるカタログは速くなりません。
+
+それぞれの部分は自分のストーリーだけを報告します。`--visual` では、どのストーリーも使わない基準画像を報告しません。
+`--coverage` に入るのは、その部分が実行した分だけです。
+
 ## ビルドできるかを確かめる {#check-the-build}
 
 _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
@@ -164,4 +191,4 @@ React、Preact、hono/jsx のカタログでは、ストーリーがパッケー
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: 94b5819347de -->
+<!-- translated from: a474fcdfc841 -->

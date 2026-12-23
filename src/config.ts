@@ -7,6 +7,7 @@ import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type { AddonEntry, Features, TagsOptions, TestBuildOptions, UserConfig } from './define';
 import { detectRenderer } from './detectRenderer';
 import {
+  addonEntries,
   builderConfigPath,
   customElementsManifest,
   frameworkRenderer,
@@ -56,8 +57,9 @@ export type ResolvedConfig = {
   tanstack?: boolean | undefined;
   /** Storybook's `framework.options.customElementsManifest` (web components), from the root. */
   customElementsManifest: string | undefined;
-  /** Storybook's `security.insecureRemoteIframeEmbed` and `core.allowedHosts` (dev server). */
+  /** Storybook's `security.insecureRemoteIframeEmbed` and `core` options (dev server). */
   insecureRemoteIframeEmbed: boolean;
+  crossOriginIsolated: boolean;
   allowedHosts: readonly string[] | true;
   /** Absolute path to the renderer module. */
   rendererPath: string;
@@ -186,10 +188,7 @@ export async function loadConfig(
   const rendererPath = resolveRenderer(rendererName, abs);
   const addons = await resolveAddons(
     root,
-    [
-      ...(user.framework === undefined || fromFramework !== undefined ? [] : [user.framework]),
-      ...(user.addons ?? []),
-    ].filter(
+    addonEntries(user, fromFramework, rendererName, root).filter(
       (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
     ),
     user.features ?? {},
@@ -235,6 +234,7 @@ export async function loadConfig(
     customElementsManifest: customElementsManifest(user.framework),
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     allowedHosts: user.core?.allowedHosts ?? [],
+    crossOriginIsolated: user.core?.crossOriginIsolated === true,
     define: { ...envDefines(root, user.env), ...user.define },
     storySorts: Array.isArray(user.storySorts) ? user.storySorts : [],
     mocks: await resolveMocks(root, user.mocks ?? [], preview),

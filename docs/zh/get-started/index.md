@@ -10,12 +10,12 @@ Soroe 是一个工作台，用于在你的应用之外单独构建和审查 UI �
 
 ## 接下来 {#where-to-go-next}
 
-| 页面                               | 你将了解                                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [安装](./install.md)               | 把 Soroe 添加到项目并启动开发服务器                                                                 |
-| [什么是故事？](./whats-a-story.md) | 编写最初的故事，了解 args 如何变成渲染结果                                                          |
-| [浏览故事](./browse-stories.md)    | 熟悉目录：侧边栏、画布、工具栏和面板                                                                |
-| [框架](./frameworks/index.md)      | 设置 React、Preact、Vue、Svelte、Lit、hono/jsx 或纯 HTML，以及 Next.js、Nuxt、SvelteKit、Astro 项目 |
+| 页面                               | 你将了解                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [安装](./install.md)               | 把 Soroe 添加到项目并启动开发服务器                                                                          |
+| [什么是故事？](./whats-a-story.md) | 编写最初的故事，了解 args 如何变成渲染结果                                                                   |
+| [浏览故事](./browse-stories.md)    | 熟悉目录：侧边栏、画布、工具栏和面板                                                                         |
+| [框架](./frameworks/index.md)      | 设置 React、Preact、Vue、Svelte、Lit、Angular、hono/jsx 或纯 HTML，以及 Next.js、Nuxt、SvelteKit、Astro 项目 |
 
 之后，[编写故事](../writing-stories/index.md)深入介绍故事格式，[编写文档](../writing-docs/index.md)把故事变成文档，[编写测试](../writing-tests/index.md)说明如何把同样的故事变成测试。
 
@@ -25,4 +25,4 @@ Soroe 是一个工作台，用于在你的应用之外单独构建和审查 UI �
 - 某个受支持的 UI 库，或者完全不使用库（也可以使用纯 HTML 字符串、DOM 节点和 Web Components）。
 - Chrome 或 Chromium，仅 `soroe test`（以无头方式渲染所有故事）需要。
 
-<!-- translated from: c607f0bcf59f -->
+<!-- translated from: 31c907ebcbc0 -->

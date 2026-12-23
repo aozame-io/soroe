@@ -10,7 +10,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Introduction](./get-started/index.md)
 - [Install](./get-started/install.md)
-- [What's new](./whats-new.md): what 0.1.0-alpha.6 adds to 0.0.3, and how to install it
+- [What's new](./whats-new.md): what 0.0.4 adds to 0.0.3
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
 - [Live examples](./examples.md)
@@ -18,6 +18,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),
   [Preact](./get-started/frameworks/preact.md), [Vue](./get-started/frameworks/vue.md),
   [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),
+  [Angular](./get-started/frameworks/angular.md),
   [hono/jsx](./get-started/frameworks/hono.md), [HTML & Web Components](./get-started/frameworks/html.md),
   [Next.js](./get-started/frameworks/nextjs.md), [Nuxt](./get-started/frameworks/nuxt.md),
   [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md),

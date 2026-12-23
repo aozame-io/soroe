@@ -48,8 +48,15 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
   // hono/jsx/dom commits synchronously and runs effects in a microtask; wait one frame.
   const frame = Promise.withResolvers<undefined>();
   requestAnimationFrame(() => {
-    if (state.failed === undefined) frame.resolve(undefined);
-    else frame.reject(state.failed);
+    if (state.failed === undefined) {
+      frame.resolve(undefined);
+      return;
+    }
+    // hono/jsx keeps what was drawn before the error: the error is shown in its place, not beside it
+    state.root.unmount();
+    roots.delete(el);
+    el.replaceChildren();
+    frame.reject(state.failed);
   });
   await frame.promise;
 };

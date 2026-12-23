@@ -6,3 +6,5 @@ export { createContext, useContext, useEffect, useId, useMemo, useRef, useState 
 export type ReactNode = Child;
 export type ReactElement = JSX.Element;
 export type ComponentProps<T extends keyof JSX.IntrinsicElements> = JSX.IntrinsicElements[T];
+/** Whether the `value` of a `<select>` reaches the HTML a server writes, as the chosen `<option>`. */
+export const WRITES_SELECT_VALUE = false as boolean;

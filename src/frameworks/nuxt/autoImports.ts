@@ -6,6 +6,7 @@
  * with `const` / `let` / `var` / `function` / `import` in the same file.
  */
 import { existsSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 
 import { ownPath } from '../../ownPaths';
@@ -28,10 +29,14 @@ function exportsOf(file: string, code: string): string[] {
   }
 }
 
+/** `Chart.client.vue`, `Chart.server.vue`, `Icon.global.vue`: where Nuxt runs or registers the component. */
+const MODE = /\.(?:client|server|global)$/u;
+
 /** `components/base/BaseButton.vue` → `BaseButton`; `components/form/Input.vue` → `FormInput`. */
 export function componentName(componentsDir: string, file: string): string {
   const parts = relative(componentsDir, file)
     .slice(0, -extname(file).length)
+    .replace(MODE, '')
     .split(sep)
     .flatMap((p) => p.split(/[-_]/u))
     .filter((p) => p !== '' && p !== 'index')
@@ -67,13 +72,26 @@ export async function buildTable(root: string): Promise<ImportTable> {
     add(exportsOf(file, sources[i] ?? ''), file);
   });
   const componentsDir = join(src, 'components');
+  // A project without components of its own has no such folder, and a scan of it would throw
+  if (!(await isDir(componentsDir))) return table;
   for await (const rel of new Bun.Glob('**/*.vue').scan({ cwd: componentsDir })) {
     const file = join(componentsDir, rel);
     const name = componentName(componentsDir, file);
+    // Of a `.client` / `.server` pair the browser gets the client one, whichever is found first
+    if (table.get(name)?.from.endsWith('.client.vue') === true) continue;
     table.set(name, { from: file, name: 'default' });
     table.set(`Lazy${name}`, { from: file, name: 'default' });
   }
   return table;
+}
+
+async function isDir(path: string): Promise<boolean> {
+  try {
+    const info = await stat(path);
+    return info.isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 const IDENT = /[$A-Z_a-z][\w$]*/gu;

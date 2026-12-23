@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { observeFile, type FileRead } from './observed';
-import { aliased, forgetTypesEntries, typesEntry } from './packageTypes';
+import { packageMemos } from './packageMemos';
+import { aliased, typesEntry } from './packageTypes';
 import { matching, skipTrivia, splitMembers, stripComments } from './source';
 
 /** A file being read; `parent`: the declaration whose members are read. */
@@ -115,12 +116,7 @@ export function readModule(fromPath: string, spec: string): FileCtx | undefined 
 /** Package module paths (without extension) → the file they resolved to and the ones tried before it. */
 const resolvedModules = new Map<string, { path: string; missed: FileRead[] }>();
 
-/** Forgets what was read from packages, as a new process has (for tests that change packages). */
-export function forgetPackageFiles(): void {
-  packageFiles.clear();
-  resolvedModules.clear();
-  forgetTypesEntries();
-}
+packageMemos.push(packageFiles, resolvedModules);
 
 /** Reads a file by path (the entry of a lookup). */
 export function readFile(path: string): FileCtx | undefined {
@@ -166,7 +162,7 @@ export const escapeRe = (s: string): string => s.replaceAll(/[$.]/gu, String.raw
 const NAMED = /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/gu;
 const STAR = /export\s+(?:type\s+)?\*\s+from\s*['"]([^'"]+)['"]/gu;
 const DECLARED =
-  /(?:^|\n)[ \t]*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:interface|type|const|let|var|function|class|enum|namespace)\s+([\w$]+)/gu;
+  /(?:^|\n)[ \t]*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:interface|type|const|let|var|function|class|enum|namespace)\s+([\w$]+)/gu;
 
 /** What a module declares, imports and re-exports (kept per file for package files). */
 type ModuleNames = {
