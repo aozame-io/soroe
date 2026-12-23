@@ -330,5 +330,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
     '押したことの途中です。印が回り、もう一度押しても何も起きません。`disabled` と違い、フォーカスは残ります。',
-  'What the form sends along, as hidden fields.': 'フォームで一緒に送るもの。非表示の欄で書きます。',
+  'What the form sends along, as hidden fields.':
+    'フォームで一緒に送るもの。非表示の欄で書きます。',
 };
