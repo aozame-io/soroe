@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  // 型チェックは `bun check`（`mise run typecheck`）。TypeScript 本体は入れていない。
+  // 型チェックは `bun check`（`mise run typecheck`）。TypeScript 本体（tsc）は、公開物に入れる型の宣言を作るとき
+  // （scripts/declarations.ts）と、それを使う側として検査するとき（tests/types.ts）だけ使う。
   "compilerOptions": {
     "target": "ES2026",
     "lib": ["ES2026", "DOM", "DOM.Iterable"],
@@ -88,6 +89,10 @@
     "tests/fixtures/nuxt-project",
     // 本物の Vite で動かすプロジェクト（同じく、プラグインが入って初めて型が付く）
     "tests/fixtures/vite-project",
+    // 公開物に入れる型の宣言（scripts/declarations.ts の出力）と、それを使う側の tsconfig で検査するプロジェクト（tests/types.ts）
+    "dts",
+    "packages/*/dts",
+    "tests/fixtures/typecheck",
     // msw の生成物（npx msw init）
     "**/mockServiceWorker.js"
   ]

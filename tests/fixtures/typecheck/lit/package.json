@@ -1,0 +1,12 @@
+{
+  "name": "typecheck-lit",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "lit": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@soroe/soroe": "*"
+  }
+}

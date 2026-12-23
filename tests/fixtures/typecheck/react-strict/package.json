@@ -1,0 +1,16 @@
+{
+  "name": "typecheck-react-strict",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "*",
+    "react-dom": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@types/bun": "*",
+    "@types/react": "*",
+    "@types/react-dom": "*",
+    "@soroe/soroe": "*"
+  }
+}
