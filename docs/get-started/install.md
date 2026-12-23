@@ -35,7 +35,7 @@ Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML whe
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX pages](../writing-docs/mdx.md)                                             |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | [Lint rules](../configure/integration/eslint-plugin.md) for story files         |
 
-Only the first one is required. Every release publishes all four with the same version, so keep them
+Only the first one is required. Every release publishes all of them with the same version, so keep them
 on the same one. [`@soroe/ui`](../ui/index.md), the component library, is separate: a catalog does not need it. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
 lists what each release adds.
 

@@ -35,7 +35,7 @@ bunx soroe init
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX のページ](../writing-docs/mdx.md)                                           |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)    |
 
-必須なのは最初の 1 つだけです。4 つは毎回同じバージョンでリリースされるので、バージョンを揃えてください。コンポーネントライブラリの
+必須なのは最初の 1 つだけです。どれも毎回同じバージョンでリリースされるので、バージョンを揃えてください。コンポーネントライブラリの
 [`@soroe/ui`](../ui/index.md) は別のパッケージで、カタログには要りません。0.1.0 までは、
 どのリリースでも動作が変わる可能性があります。各リリースで追加された機能は [新着情報](../whats-new.md)に
 まとめています。
@@ -100,4 +100,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: c9c725ccfa97 -->
+<!-- translated from: acc390c510f2 -->
