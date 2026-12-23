@@ -188,7 +188,7 @@ field?.addEventListener('change', () => void parent.remote.save(field.value));
 
 - 它不能让你无法控制的页面作出回答。对方的页面必须调用 `connectParent`
 - 没有 `allow-same-origin` 的 sandbox 中的内嵌框架没有可供检查的来源。这时你的页面只知道回答来自这个内嵌框架的窗口，不知道里面是哪个网站。
-  不要向这样的内嵌框架发送任何秘密的内容
+  内嵌框架里跳转到的页面同样可以打招呼。不要向这样的内嵌框架发送任何秘密的内容，`methods` 里只列出里面的任何人都可以调用的函数
 - 任何一方写 `origin: '*'` 都会关闭来源检查。只在谁都可以调用你所列函数的页面上使用
 
 不用 `Frame` 组件时，`@soroe/ui/frame` 的 `connectFrame(iframe, options)` 可以为页面上已有的 `<iframe>` 建立同样的连接。
@@ -268,4 +268,4 @@ connectParent({ origin: 'https://app.example', takes: ['css', 'theme'] });
 - 字符串里的 TypeScript 不会在浏览器里被转成 JavaScript。请把函数写在应用里
 - 不能把组件画进里面的页面
 
-<!-- translated from: 45116ab57851 -->
+<!-- translated from: 7275c221af03 -->
