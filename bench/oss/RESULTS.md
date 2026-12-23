@@ -57,3 +57,26 @@ Machine: cloud container, 4 cores. Builds: 1 cold round each (no caches either s
 
 - Ark React re-exports function stories (`export { Basic } from './examples/basic.tsx'`): editing basic.tsx doesn't update either tool (Fast Refresh has no mounted `Basic`). Verified on Storybook 11 dev.
 - ark-svelte cold build is dominated by compiling ~1,700 lucide icon components (compile cache makes rebuilds 1.26 s).
+
+## The DOM of every story (2026-12-23, main after PR 345)
+
+`compare.cjs` now also compares what each story drew: the DOM under `#storybook-root`, with the
+shadow trees of web components, after `play`. Left out is what differs from one load to the next
+(generated ids, the names of classes, the order of attributes). `rac-*` was not run this time.
+
+| name       | stories | same DOM | what differs                                                                      |
+| ---------- | ------- | -------- | --------------------------------------------------------------------------------- |
+| radix      | 315     | 315      |                                                                                   |
+| ark-react  | 611     | 607      | 2 attribute order (before attributes were sorted), 1 scroll area, 1 function text |
+| ark-vue    | 600     | 597      | 1 scope id of a scoped style, 2 stack trace / function text                       |
+| ark-svelte | 596     | 594      | 1 prints the page's address, 1 function text                                      |
+| swc        | 418     | 403      | 13 tooltip / menu open or closed, 1 random id, 1 animation caught mid-way         |
+
+- None of the differences comes from how soroe draws a story.
+- Function text: a story prints a function's source, and Storybook's build minifies names (`(e,t)`), Bun keeps other ones.
+- swc tooltips and menus: the project patches its Storybook so that `play` does not run when a story opens
+  (`parameters.autoplay`, on only under Chromatic). soroe runs `play`, so they are open.
+- ark-react was compared before the attributes were sorted; with the sorting, 2 of its 4 go away (not run again).
+- swc docs: the preview imports `DocumentTemplate.mdx` for `parameters.docs.page`. It was the address of the
+  file, so pages without an MDX file of their own fell back to the generated page (`ai-button`: 45% of
+  Storybook's text). `.mdx` files that a module imports are compiled now: 104% there.
