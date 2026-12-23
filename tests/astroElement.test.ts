@@ -137,6 +137,22 @@ describe('<soroe-astro> in a static build', () => {
     await expect(el.ready).rejects.toThrow("a static build only has each story's initial args");
   });
 
+  test('a story that threw while the build drew it shows that error', async () => {
+    const { AstroElement } = await elementCopy('failed');
+    const { requestKey, toRequest } = await import('../src/frameworks/astro/key');
+    customElements.define('soroe-astro-failed', AstroElement);
+    const key = requestKey(toRequest('src/Card.astro', {}));
+    route = (url) => {
+      if (url === './astro/index.json') return Response.json([key]);
+      if (url === `./astro/${key}.json`) return Response.json({ error: 'no such author' });
+      return new Response('', { status: 404 });
+    };
+    const el = document.createElement('soroe-astro-failed') as InstanceType<typeof AstroElement>;
+    document.body.append(el);
+    el.component = stub('src/Card.astro');
+    await expect(el.ready).rejects.toThrow('no such author');
+  });
+
   test('a broken or missing manifest means the dev server', async () => {
     const cases = [
       {

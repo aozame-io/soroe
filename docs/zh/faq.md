@@ -22,7 +22,7 @@
 
 ## 支持哪些 UI 库？ {#which-ui-libraries-are-supported}
 
-支持 React、Preact、Vue 3、Svelte 5、Lit、hono/jsx 和纯 HTML / Web Components，以及 Next.js、Nuxt、SvelteKit 和 Astro 项目（[框架](./get-started/frameworks/index.md)）。其他库可以
+支持 React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx 和纯 HTML / Web Components，以及 Next.js、Nuxt、SvelteKit 和 Astro 项目（[框架](./get-started/frameworks/index.md)）。其他库可以
 通过[自定义渲染器](./api/renderer.md)添加。
 
 ## 为什么某个 prop 没有控件？ {#why-does-a-prop-have-no-control}
@@ -55,4 +55,4 @@
 
 安全问题请不要提交 issue，而是按照 [SECURITY.md](../../SECURITY.md) 中的说明私下报告。
 
-<!-- translated from: 7e8c935448c9 -->
+<!-- translated from: 6d6e770aacf6 -->

@@ -105,7 +105,9 @@ While migrating, you can keep both tools working on the same files: type-only im
 (`import type { Meta } from '@storybook/react-vite'`) need nothing, and the compatibility plugin maps
 `storybook/test`, `storybook/preview-api` and the other Storybook modules to Soroe's. That includes
 what a preview file calls from a renderer package: `setup` of `@storybook/vue3` and
-`setCustomElementsManifest` of `@storybook/web-components` (and their `-vite` packages):
+`setCustomElementsManifest` of `@storybook/web-components` (and their `-vite` packages). Story files
+that import the decorators of `@storybook/angular` (`moduleMetadata`, `applicationConfig`,
+`componentWrapperDecorator`, `argsToTemplate`) work the same way ([Angular](./get-started/frameworks/angular.md)):
 
 ```toml file=bunfig.toml
 [serve.static]

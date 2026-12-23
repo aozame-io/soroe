@@ -44,6 +44,8 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/vue3-vite': '#internal/renderers/vue',
   '@storybook/web-components': '#internal/index',
   '@storybook/web-components-vite': '#internal/index',
+  '@storybook/angular': '#internal/renderers/angular',
+  '@storybook/angular-vite': '#internal/renderers/angular',
 };
 
 /**

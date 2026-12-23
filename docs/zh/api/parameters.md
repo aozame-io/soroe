@@ -7,8 +7,9 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `layout`                                                 | `'padded'`（默认）、`'centered'`、`'fullscreen'`                                  | [故事布局](../configure/story-layout.md)                                                |
 | `htmlLang`                                               | 语言标签，例如 `'de'`：故事的 `lang`                                              | [语言](#language)                                                                       |
 | `docs.lang`                                              | 语言标签：文档页面中说明文字的 `lang`                                             | [语言](#language)                                                                       |
-| `docs.canvas.withToolbar`                                | `true` 在文档页面的故事上方添加缩放按钮                                           | [Doc blocks](../writing-docs/doc-blocks.md)                                             |
+| `docs.canvas.withToolbar`                                | `true` 在文档页面的故事上方添加缩放和重新加载按钮                                 | [Doc blocks](../writing-docs/doc-blocks.md)                                             |
 | `actions.argTypesRegex`                                  | 字符串形式的正则表达式                                                            | [操作](../essentials/actions.md)                                                        |
+| `actions.expandLevel`                                    | 记录的调用一开始展开几层（默认 `1`）                                              | [操作](../essentials/actions.md#opening-the-arguments)                                  |
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                       | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `backgrounds.grid`                                       | `{ cellSize?, cellAmount?, opacity?, offsetX?, offsetY?, disable? }`              | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `backgrounds.disable`                                    | `true` 移除该工具                                                                 | [Backgrounds](../essentials/backgrounds.md)                                             |
@@ -74,4 +75,4 @@ export const German: StoryObj<typeof meta> = {
 };
 ```
 
-<!-- translated from: a04065e30780 -->
+<!-- translated from: f16c615e599a -->

@@ -71,6 +71,7 @@
     "packages/ui/tests/fixtures/reactApp",
     "packages/ui/tests/fixtures/*.tsx",
     "examples/hono",
+    "examples/angular",
     "examples/preact",
     "examples/nextjs",
     "examples/astro",

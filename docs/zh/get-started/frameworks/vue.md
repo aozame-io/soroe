@@ -24,7 +24,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
 }
 ```
 
-支持 `<script setup>`、`<script lang="ts">`、选项式 API 和 `<style scoped>`。`defineProps<Props>()` 可以使用从其他文件导入的类型；与 `@vitejs/plugin-vue` 一样，项目中安装了 `typescript` 时，还可以
+支持 `<script setup>`、`<script lang="ts">`、选项式 API、`<style scoped>` 和 `<style module>`（`$style`、`useCssModule()`）。`defineProps<Props>()` 可以使用从其他文件导入的类型；与 `@vitejs/plugin-vue` 一样，项目中安装了 `typescript` 时，还可以
 `extends` 包中的类型。安装相应的编译器后，可以使用 `<style lang="scss">` 等[样式语言](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)。
 
 ```vue file=src/components/AppButton.vue
@@ -129,4 +129,4 @@ export default preview;
 
 使用 [`storybook-compat` 插件](../../migration.md)时，从 `@storybook/vue3` 或 `@storybook/vue3-vite` 导入 `setup` 的预览文件无需修改即可运行。
 
-<!-- translated from: 134e4aa61563 -->
+<!-- translated from: 5478b37846df -->

@@ -149,5 +149,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(((await days()) as unknown[]).at(-1)).toBeNull();
     await press('1', '1');
     expect(((await days()) as unknown[]).at(-1)).toBe('2026-11-15');
+    // Eight digits over a date that is there give that date, from one part to the next
+    await part('month Day');
+    await press('0', '2', '2', '9', '2', '0', '2', '8');
+    expect(((await days()) as unknown[])[0]).toBe('2028-02-29');
   });
 });

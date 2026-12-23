@@ -4,6 +4,7 @@ import { resetModuleMocks } from '../../mocking/runtime';
 import { cleanupHooks, redrawWith, runEffects } from '../../previewHooks';
 import { cleanupSlot } from './controllerParts';
 import type { DocsPage, Section } from './docs';
+import { REMOUNT } from './docsBlocks/toolbar';
 import { h } from './docsParts';
 import { toError } from './dom';
 import { plainText } from './plainText';
@@ -60,6 +61,15 @@ async function mountStory(
     });
   };
   o.args.onChange(prepared.id, again);
+  // "Reload story" of the toolbar: the component starts over, with the args as they are now
+  mount.addEventListener(REMOUNT, () => {
+    void o.args.inOrder(async () => {
+      if (gone) return;
+      cleanupHooks(mount);
+      o.renderer.unmount(mount);
+      await draw();
+    });
+  });
   // `useState` in a decorator draws this story again, not the one of the canvas
   redrawWith(mount, again);
   await o.args.inOrder(draw);

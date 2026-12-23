@@ -42,14 +42,17 @@ test('React and hono/jsx give the same HTML on the server, and the stylesheet ha
   const seen = (['react', 'hono'] as const).map((framework) => {
     // The order of the attributes is up to the framework
     const tags: string[] = [];
+    let isPart = false;
     new HTMLRewriter()
       .on('*', {
         element: (el) => {
           // Only hono's provider writes the styles into the page
           if (el.tagName === 'style') return;
-          // The chosen <option>: hono/jsx only says it on the <select>, which a browser ignores
+          // hono/jsx says the value on the <select>, which a browser ignores. The parts of a date
+          // mark their own <option>; in a `Select`, the options are the caller's
+          if (el.tagName === 'select') isPart = [...el.attributes].some(([k]) => k === 'data-part');
           const own = [...el.attributes].filter(
-            ([k]) => !(el.tagName === 'select' && k === 'value') && k !== 'selected',
+            ([k]) => !(el.tagName === 'select' && k === 'value') && (isPart || k !== 'selected'),
           );
           const attributes = own.map(([k, v]) => `${k}=${v.replace(OWN_ID, 'id')}`).toSorted();
           tags.push([el.tagName, ...attributes].join(' '));
@@ -84,6 +87,18 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       expect(await open()).toBe(false);
     },
   );
+
+  test('the page behind an open dialog does not scroll', async () => {
+    await load();
+    const page = () =>
+      view.evaluate<string>('getComputedStyle(document.documentElement).overflowY');
+    expect(await page()).toBe('visible');
+    await view.click('#open');
+    expect(await open()).toBe(true);
+    expect(await page()).toBe('hidden');
+    await view.press('Escape');
+    expect(await page()).toBe('visible');
+  });
 
   test('hydrated, fields and buttons report what the user does', async () => {
     await load();

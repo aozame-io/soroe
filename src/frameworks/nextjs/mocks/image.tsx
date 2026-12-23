@@ -48,6 +48,16 @@ function staticData(src: ImageProps['src']): StaticImageData {
   return src;
 }
 
+/**
+ * `/logo.svg` is a file of `public/`, which is in the folder of the catalog. Where the catalog is
+ * served under a folder (GitHub Pages), that is not the root of the site.
+ */
+function fromCatalog(given: ImageProps['src'], src: string): string {
+  if (typeof given !== 'string' || !src.startsWith('/') || src.startsWith('//')) return src;
+  const { pathname } = globalThis.location;
+  return pathname.slice(0, pathname.lastIndexOf('/')) + src;
+}
+
 const FILL: CSSProperties = {
   position: 'absolute',
   inset: 0,
@@ -80,7 +90,7 @@ export function getImageProps(props: ImageProps): { props: ImgHTMLAttributes<HTM
   const h = height === undefined ? data.height : Number(height);
   const src =
     loader === undefined || unoptimized === true
-      ? data.src
+      ? fromCatalog(rawSrc, data.src)
       : loader({ src: data.src, width: w ?? 0, quality });
   const eager = priority === true || preload === true;
   return {

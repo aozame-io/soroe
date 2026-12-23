@@ -52,7 +52,8 @@ describe('the Actions panel', () => {
     );
     await flush();
   };
-  const names = (): (string | null)[] => $$('.soroe-log-name').map((el) => el.textContent);
+  const names = (): (string | null)[] =>
+    $$('.soroe-log [role="tree"]').map((el) => el.getAttribute('aria-label'));
 
   beforeAll(async () => {
     booted = await bootManager({
