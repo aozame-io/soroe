@@ -85,6 +85,8 @@ claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 
 It also reads a Storybook 11 build, which publishes the same manifests (without `docs-search`).
 For a folder, `stories-preview` is left out, because there is no address to link to.
+`soroe mcp` fetches only files under the address it was given and does not follow redirects, so give it
+the catalog's final address.
 
 **In `soroe preview`**, at `/mcp`, to try what a host will answer.
 

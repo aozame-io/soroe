@@ -8,6 +8,8 @@ root of your project; the dev server and `soroe build` both read it there:
 plugins = ["@soroe/soroe/plugins/vue"]
 ```
 
+A project whose `vite.config.*` has `@vitejs/plugin-vue` does not need it ([Projects that use Vite](../../configure/vite.md)).
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

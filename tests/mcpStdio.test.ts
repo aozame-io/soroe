@@ -110,6 +110,50 @@ describe('soroe preview and soroe mcp', () => {
     expect(out.some((m) => text(m).includes('<Button'))).toBe(true);
   });
 
+  test('soroe mcp reads nothing but the catalog it was given, whatever the catalog says', async () => {
+    const asked: string[] = [];
+    const secret = { components: { x: { description: 'SECRET' } } };
+    const other = Bun.serve({
+      port: 0,
+      fetch(req) {
+        asked.push(req.url);
+        return Response.json(secret);
+      },
+    });
+    const entry = (id: string, ref: string): object => ({
+      id,
+      name: id,
+      docgen: { $ref: `${ref}#/components/x` },
+    });
+    const catalog = Bun.serve({
+      port: 0,
+      fetch(req) {
+        const { pathname } = new URL(req.url);
+        if (pathname === '/cat/manifests/components.json')
+          return Response.json({
+            v: 1,
+            components: {
+              // decoded, these leave the catalog: another host, and a folder above it
+              host: entry('host', `/%2F%2F${other.url.host}/secret.json`),
+              above: entry('above', '..%2F..%2Fsecret.json'),
+              slash: entry('slash', '%5C%5Cevil.example%5Cx'),
+            },
+          });
+        if (pathname === '/cat/manifests/docs.json') return Response.redirect(other.url.href, 302);
+        if (pathname !== '/secret.json') return new Response('', { status: 404 });
+        asked.push(req.url);
+        return Response.json(secret);
+      },
+    });
+    const { out } = await stdio(
+      [new URL('/cat/', catalog.url).href],
+      ['host', 'above', 'slash'].map((id) => callOf('docs-show', { id })),
+    );
+    await Promise.all([other.stop(true), catalog.stop(true)]);
+    expect(asked).toEqual([]);
+    expect(out.map((m) => text(m)).join('\n')).not.toContain('SECRET');
+  });
+
   test('soroe mcp reads a build folder; without a URL there are no links', async () => {
     const { out } = await stdio(
       [outDir],

@@ -74,8 +74,8 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 </style>
 ```
 
-`vite.config` の設定（`css.preprocessorOptions`）と、`svelte.config.js` の `preprocess` オプションは読みません。
-`additionalData` を前提にしているファイルでは、必要なものを `@use` か `@import` で読み込んでください。
+`vite.config.*` の `css` の設定（`additionalData` を含む `css.preprocessorOptions` など）は、カタログにも適用されます
+（[Vite を使うプロジェクト](./vite.md)）。`svelte.config.js` の `preprocess` オプションは読みません。
 
 ## PostCSS {#postcss}
 
@@ -152,4 +152,4 @@ export const Default: StoryObj<typeof meta> = {};
 Web フォントを読み込んだり、キャンバスの `<head>` にタグを足したりする方法は、
 [画像・フォント・アセット](./images-and-assets.md)にあります。
 
-<!-- translated from: 0f300af75ba8 -->
+<!-- translated from: cf12a36c22fc -->

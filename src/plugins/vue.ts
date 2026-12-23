@@ -29,6 +29,7 @@ import { recordingReads } from '../docgen/declarations';
 import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
+import { componentSteps } from './componentSteps';
 import { scopeId, setupVueStyles, styleImports } from './vueStyles';
 
 /**
@@ -228,7 +229,9 @@ export function setupVue(
   setupVueFullBuild(build);
   const root = pluginRoot(build);
   build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
-    const raw = await Bun.file(path).text();
+    const vite = componentSteps(root, path);
+    const written = await Bun.file(path).text();
+    const raw = (await vite.source?.(written, path)) ?? written;
     // a wrapping plugin's transform (Nuxt's auto-imports) reads more than this file: not cached
     if (transform !== undefined || finish !== undefined) {
       const sfc = await compileSfc(path, (await transform?.(raw, path)) ?? raw);
@@ -237,10 +240,12 @@ export function setupVue(
       return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
     }
     const { version } = await import('@vue/compiler-sfc');
-    return cached(root, ['vue', version, path, raw], async (read) => {
+    const compiled = await cached(root, ['vue', version, path, raw], async (read) => {
       const { code, ts } = await compileSfc(path, raw, read);
       return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
     });
+    const contents = await vite.module?.(compiled.contents, path);
+    return contents === undefined ? compiled : { ...compiled, contents };
   });
   setupVueStyles(build, root);
 }

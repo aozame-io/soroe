@@ -15,14 +15,15 @@ import {
   screenshotOptions,
   tlsOptions,
 } from './cliOptions';
-import { openBrowser, previewOnlyUrl, withInitialPath } from './cliUrls';
+import { openBrowser, pageUrl } from './cliUrls';
 import { type ConfigOverrides, loadConfig } from './config';
-import { encodeStories, serveBunfig, STORIES_ENV } from './devBunfig';
+import { encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './devBunfig';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
 import type { ScreenshotOptions } from './visualRunner';
+import { viteServe, withVite } from './vite';
 
 type Options = {
   cwd: string;
@@ -51,11 +52,13 @@ type Options = {
  */
 async function restartWithPlugins(o: Options): Promise<number | undefined> {
   if (process.env[STORIES_ENV] !== undefined) return undefined;
-  const config = await loadConfig(o.cwd, o.overrides);
+  const config = await withVite(await loadConfig(o.cwd, o.overrides), 'development');
+  const { vite } = config;
   const userBunfig = Bun.file(join(o.cwd, 'bunfig.toml'));
   const text = (await userBunfig.exists()) ? await userBunfig.text() : '';
   const bunfig = join(config.cacheDir, 'bunfig.toml');
-  const code = serveBunfig(text, o.cwd, config.mocks.length > 0, config.renderer === 'react');
+  const react = config.renderer === 'react';
+  const code = serveBunfig(text, o.cwd, config.mocks.length > 0, react, viteServe(vite));
   const prev = await Bun.file(bunfig)
     .text()
     .catch(() => '');
@@ -65,6 +68,8 @@ async function restartWithPlugins(o: Options): Promise<number | undefined> {
     ...process.env,
     [STORIES_ENV]: encodeStories(config.root, config.stories),
   };
+  if (vite !== undefined)
+    env[VITE_ENV] = JSON.stringify({ root: config.root, configDir: o.overrides.configDir });
   if (config.mocks.length > 0) env[MOCKS_ENV] = encodeMocks(config.mocks, config.cacheDir);
   const child = Bun.spawn([process.execPath, ...args], {
     cwd: o.cwd,
@@ -122,9 +127,6 @@ async function servePreview(o: Options): Promise<void> {
   log.info(`serving ${root} at ${log.bold(pageUrl(url, undefined, previewOnly))}`);
   if (o.open) openBrowser(pageUrl(url, o.initialPath, previewOnly));
 }
-
-const pageUrl = (url: string, path: string | undefined, previewOnly: boolean): string =>
-  previewOnly ? previewOnlyUrl(url, path) : withInitialPath(url, path);
 
 async function printIndex(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
@@ -196,8 +198,7 @@ async function main(args: string[]): Promise<void> {
       port: { type: 'string', short: 'p' },
       host: { type: 'string' },
       out: { type: 'string', short: 'o' },
-      // Storybook's name for it, so that a migrated script keeps working
-      'output-dir': { type: 'string' },
+      'output-dir': { type: 'string' }, // Storybook's name for --out
       renderer: { type: 'string' },
       browser: { type: 'string' },
       maxWorkers: { type: 'string' },
