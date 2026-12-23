@@ -282,13 +282,36 @@
 
 .failed {
   display: grid;
+  gap: var(--soroe-space-m);
   place-items: center;
+  align-content: center;
   height: 100%;
   padding: var(--soroe-space-l);
   margin: 0;
   /* stylelint-disable-next-line soroe/token-values -- ink on the white sheet, in both themes */
   color: #1c1f24;
   text-align: center;
+}
+
+.failed p {
+  margin: 0;
+}
+
+/* On the white sheet in both themes, so it takes the ink of the note and not the colors of the theme */
+.failed button {
+  min-height: var(--soroe-control-s);
+  padding: 0 var(--soroe-space-m);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px solid currentcolor;
+  border-radius: var(--soroe-radius-m);
+}
+
+.failed button:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
 }
 
 /*

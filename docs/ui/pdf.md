@@ -29,7 +29,8 @@ one of 500 pages.
 
 `src` is the address of the file, or its bytes (`Uint8Array`, `ArrayBuffer` or `Blob`), for a file that the user
 picked or that the app fetched itself. Keep the same object while the file is the same: a new one opens the file
-again.
+again. Two things may be made anew every time the app draws: a `URL` with the same address, and a `Uint8Array`
+over the same memory.
 
 ```tsx file=src/Picked.tsx
 import { PdfViewer } from '@soroe/pdf/react';
@@ -84,7 +85,9 @@ export default function Japanese() {
 - `worker`: with it, a file is read on another thread and the page stays quick meanwhile. Without it, a large
   file holds the page up for a moment while it opens.
 
-Copy them again when you update `pdfjs-dist`: the worker has to be of the same version.
+Copy them again when you update `pdfjs-dist`: the worker has to be of the same version. `worker` sets pdf.js's
+`GlobalWorkerOptions.workerSrc`, of which a page has one: if your app uses pdf.js itself as well, both use that
+worker.
 
 ## Long files
 
@@ -201,7 +204,8 @@ one of these:
 | `engine`   | pdf.js could not be loaded (is `pdfjs-dist` installed?) |
 | `unknown`  | Anything else                                           |
 
-A page that cannot be painted says so in its place, and the other pages stay.
+A page that cannot be painted says so in its place, with a button that tries that page once more, and the other
+pages stay.
 
 ## Nothing in a PDF runs
 

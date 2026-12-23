@@ -130,9 +130,19 @@ export function createSheets(
 
   const fail = (index: number, live: Live): void => {
     if (lives.get(index) !== live) return;
-    const note = doc.createElement('p');
+    const note = doc.createElement('div');
     note.className = classes.failed;
-    note.textContent = labels().failed;
+    const [said, again] = [doc.createElement('p'), doc.createElement('button')];
+    said.textContent = labels().failed;
+    again.type = 'button';
+    again.textContent = labels().retry;
+    // The file itself is open: only this page is tried again
+    again.addEventListener('click', () => {
+      if (lives.get(index) !== live || file === undefined) return;
+      lives.delete(index);
+      void paint(index, file);
+    });
+    note.append(said, again);
     options.onGone(index);
     boxes[index]?.replaceChildren(note);
     [live.canvas, live.text] = [undefined, undefined];
@@ -153,7 +163,7 @@ export function createSheets(
   };
 
   /** Paints a page at the scale of now. What was painted before stays until the new is ready. */
-  const paint = async (index: number, from: PdfFile): Promise<void> => {
+  async function paint(index: number, from: PdfFile): Promise<void> {
     const before = lives.get(index);
     if (before?.scale === scale) return;
     const live: Live = before ?? { scale: 0, tasks: [], canvas: undefined, text: undefined };
@@ -206,7 +216,7 @@ export function createSheets(
     } catch {
       fail(index, live);
     }
-  };
+  }
 
   return {
     tops: () => tops,
@@ -248,8 +258,11 @@ export function createSheets(
     relabel() {
       for (const [index, box] of boxes.entries())
         box.setAttribute('aria-label', labels().page(index + 1));
-      for (const note of list.querySelectorAll(`.${classes.failed}`))
-        note.textContent = labels().failed;
+      for (const note of list.querySelectorAll(`.${classes.failed}`)) {
+        const [said, again] = [note.firstElementChild, note.lastElementChild];
+        if (said !== null) said.textContent = labels().failed;
+        if (again !== null) again.textContent = labels().retry;
+      }
       for (const link of list.querySelectorAll<HTMLElement>('a[data-to]'))
         link.setAttribute('aria-label', labels().link(Number(link.dataset['to'])));
     },

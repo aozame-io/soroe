@@ -79,14 +79,37 @@ describe('when something fails', () => {
   test('a page that cannot be painted says so in its place, and the others are painted', async () => {
     const made = await open(fakeEngine(a4(3), { broken: [2] }));
     expect(painted()).toEqual([1]);
-    expect(boxes()[1]?.textContent).toBe('Not shown');
+    expect(boxes()[1]?.querySelector('p')?.textContent).toBe('Not shown');
+    expect(boxes()[1]?.querySelector('button')?.textContent).toBe('Again');
     made.setLabels({
       page: (page) => `${page} ページ`,
       failed: '表示できません',
+      retry: 'もう一度',
       link: (page) => `${page} ページへ移動`,
     });
-    expect(boxes()[1]?.textContent).toBe('表示できません');
+    expect(boxes()[1]?.querySelector('p')?.textContent).toBe('表示できません');
+    expect(boxes()[1]?.querySelector('button')?.textContent).toBe('もう一度');
     expect(boxes()[1]?.getAttribute('aria-label')).toBe('2 ページ');
+  });
+
+  test('the button of a page that could not be painted paints that page once more, and only that page', async () => {
+    const broken = [2];
+    const fake = fakeEngine(a4(3), { broken });
+    await open(fake);
+    expect(painted()).toEqual([1]);
+    // Still broken: it says so again
+    boxes()[1]?.querySelector('button')?.click();
+    await flush();
+    expect(painted()).toEqual([1]);
+    expect(boxes()[1]?.querySelector('p')?.textContent).toBe('Not shown');
+    // What was wrong is over (the connection is back, say)
+    broken.length = 0;
+    boxes()[1]?.querySelector('button')?.click();
+    await flush();
+    expect(painted()).toEqual([1, 2]);
+    expect(boxes()[1]?.querySelector('button')).toBeNull();
+    expect(fake.opened).toHaveLength(1);
+    expect(fake.drawn.filter((page) => page === 1)).toHaveLength(1);
   });
 
   test('there is no file to save before one is open', async () => {

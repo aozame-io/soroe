@@ -40,6 +40,8 @@ export type ViewerLabels = {
   page: (number: number) => string;
   /** In place of a page that could not be painted. */
   failed: string;
+  /** The button under it, which paints that page once more. */
+  retry: string;
   /** The name of a link to a page of the file: `Go to page 3`. */
   link: (page: number) => string;
 };

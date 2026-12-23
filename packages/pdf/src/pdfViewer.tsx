@@ -12,6 +12,7 @@ import type { PdfZoom } from './layout';
 import { PdfBar } from './pdfBar';
 import { pdfjsEngine } from './pdfjs';
 import { saveBytes } from './save';
+import { sameAs } from './source';
 import { createThumbs, type Thumbs } from './thumbs';
 import { createViewer, type Viewer, type ViewerState } from './viewer';
 import { fileNameOf, percentOf, wordsOf, type PdfOwnWords } from './words';
@@ -105,13 +106,14 @@ export function PdfViewer(props: PdfViewerProps) {
     latestRef.current.words = words;
   });
 
+  const [where, from, length] = sameAs(src);
   useEffect(() => {
     const element = scrollerRef.current;
     if (element === null) return undefined;
     const now = latestRef.current;
     const made = createViewer(element, {
       engine: engine ?? pdfjsEngine({ worker, assets }),
-      source: src,
+      source: now.props.src,
       password,
       withCredentials,
       page: now.props.page ?? 1,
@@ -122,6 +124,7 @@ export function PdfViewer(props: PdfViewerProps) {
         page: now.words.pageName,
         failed: now.words.failedPage,
         link: now.words.goToPage,
+        retry: now.words.retry,
       },
       onState(next) {
         const before = now.state;
@@ -143,7 +146,7 @@ export function PdfViewer(props: PdfViewerProps) {
       viewerRef.current = undefined;
       now.state = START;
     };
-  }, [src, engine, worker, assets, password, withCredentials]);
+  }, [where, from, length, engine, worker, assets, password, withCredentials]);
 
   useEffect(() => {
     if (page !== undefined) viewerRef.current?.goTo(page);
@@ -153,8 +156,8 @@ export function PdfViewer(props: PdfViewerProps) {
   }, [zoom]);
   useEffect(() => {
     const [named, failed, link] = [words.pageName, words.failedPage, words.goToPage];
-    viewerRef.current?.setLabels({ page: named, failed, link });
-  }, [words.pageName, words.failedPage, words.goToPage]);
+    viewerRef.current?.setLabels({ page: named, failed, link, retry: words.retry });
+  }, [words.pageName, words.failedPage, words.goToPage, words.retry]);
 
   const ready = state.status === 'ready';
   // The pictures are made anew for another file, which has other pages

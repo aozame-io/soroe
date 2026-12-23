@@ -23,7 +23,7 @@ export default function Report() {
 ## 文件 {#the-file}
 
 `src` 是文件的地址，或者文件的字节（`Uint8Array`、`ArrayBuffer` 或 `Blob`）。字节用于用户选择的文件，或应用自己取来的文件。
-文件不变时，请传入同一个对象：传入新的对象会重新打开文件。
+文件不变时，请传入同一个对象：传入新的对象会重新打开文件。有两种可以在应用每次绘制时重新创建：地址相同的 `URL`，以及指向同一块内存的 `Uint8Array`。
 
 ```tsx file=src/Picked.tsx
 import { PdfViewer } from '@soroe/pdf/react';
@@ -75,7 +75,7 @@ export default function Japanese() {
 - `assets`：日文、中文和韩文的文字需要 `cmaps/`。没有内嵌字体的文件需要 `standard_fonts/`。部分扫描的页面需要 `wasm/`，部分颜色需要 `iccs/`。
 - `worker`：传入后，文件在另一个线程中读取，这期间页面保持流畅。不传入时，打开大文件会让页面停顿片刻。
 
-更新 `pdfjs-dist` 之后请重新复制：worker 必须是同一个版本。
+更新 `pdfjs-dist` 之后请重新复制：worker 必须是同一个版本。`worker` 设置的是 pdf.js 的 `GlobalWorkerOptions.workerSrc`，一个页面只有一个：如果你的应用自己也使用 pdf.js，两者会用同一个 worker。
 
 ## 长文件 {#long-files}
 
@@ -174,7 +174,7 @@ Tab 依次经过工具栏中的按钮和输入框，工具栏是一个有名称�
 | `engine`   | 无法加载 pdf.js（安装 `pdfjs-dist` 了吗？） |
 | `unknown`  | 其他情况                                    |
 
-无法绘制的页面会在它的位置上说明，其他页面保持不变。
+无法绘制的页面会在它的位置上说明，并带有一个只重试这一页的按钮，其他页面保持不变。
 
 ## PDF 里的东西不会运行 {#nothing-in-a-pdf-runs}
 
@@ -198,4 +198,4 @@ Tab 依次经过工具栏中的按钮和输入框，工具栏是一个有名称�
 
 <!-- props: PdfViewerProps -->
 
-<!-- translated from: 4af0197f988a -->
+<!-- translated from: 5ddea9dbaf7e -->

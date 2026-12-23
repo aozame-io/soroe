@@ -27,6 +27,7 @@ export default function Report() {
 
 `src` にはファイルのアドレスか、ファイルのバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）を渡します。バイト列は、利用者が選んだファイルや、アプリが自分で取ってきたファイルに使います。
 ファイルが同じあいだは同じオブジェクトを渡してください。新しいオブジェクトを渡すと、ファイルを開き直します。
+同じアドレスの `URL` と、同じメモリーを見る `Uint8Array` の 2 つは、アプリが描くたびに作り直してもかまいません。
 
 ```tsx file=src/Picked.tsx
 import { PdfViewer } from '@soroe/pdf/react';
@@ -80,6 +81,7 @@ export default function Japanese() {
 - `worker`: 渡すと、ファイルを別のスレッドで読むので、そのあいだも画面は軽いままです。渡さないと、大きなファイルを開くあいだ画面が少し止まります。
 
 `pdfjs-dist` を更新したら、もう一度コピーしてください。worker は `pdfjs-dist` と同じバージョンでなければなりません。
+`worker` は pdf.js の `GlobalWorkerOptions.workerSrc` を設定します。この設定はページに 1 つなので、アプリが自分でも pdf.js を使っている場合はどちらも同じ worker を使います。
 
 ## 長いファイル {#long-files}
 
@@ -180,7 +182,7 @@ Web のアドレスとメールのアドレス（`http`、`https`、`mailto`）�
 | `engine`   | pdf.js を読み込めなかった（`pdfjs-dist` は入っていますか） |
 | `unknown`  | そのほか                                                   |
 
-描けないページはその場所にそのことを表示し、ほかのページはそのまま残ります。
+描けないページはその場所にそのことを表示し、そのページだけをもう一度試すボタンを出します。ほかのページはそのまま残ります。
 
 ## PDF の中のものは動かない {#nothing-in-a-pdf-runs}
 
@@ -206,4 +208,4 @@ Web のアドレスとメールのアドレス（`http`、`https`、`mailto`）�
 
 <!-- props: PdfViewerProps -->
 
-<!-- translated from: 4af0197f988a -->
+<!-- translated from: 5ddea9dbaf7e -->

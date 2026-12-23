@@ -20,6 +20,7 @@ const CLASSES = {
 const LABELS = {
   page: (page: number) => `Page ${page}`,
   failed: 'Not shown',
+  retry: 'Again',
   link: (page: number) => `Go to page ${page}`,
 };
 
