@@ -44,7 +44,8 @@ must be a plain string, not a computed value.
 
 ## A Vue or Svelte file does not compile
 
-Add the plugin to the `bunfig.toml` in your project folder: `@soroe/soroe/plugins/vue` or
+The catalog builds, but the story fails with `The tag name provided ('…/AppButton-….vue') is not a valid name` or
+`` `component` must be a Svelte component ``: the file was not compiled. Add the plugin to the `bunfig.toml` in your project folder: `@soroe/soroe/plugins/vue` or
 `@soroe/soroe/plugins/svelte` ([Vue](./get-started/frameworks/vue.md), [Svelte](./get-started/frameworks/svelte.md)).
 
 ## Does Soroe collect telemetry?

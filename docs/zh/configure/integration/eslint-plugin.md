@@ -1,7 +1,7 @@
 # ESLint 插件
 
 `@soroe/eslint-plugin` 检查故事文件中会导致目录出错的问题：缺少默认导出、`play` 函数忘记 `await`、索引器无法读取的 `title` 等。它的规则和配置与 Storybook 的
-`eslint-plugin-storybook` 相同，前缀为 `soroe/` 而不是 `storybook/`，可用于 [ESLint](https://eslint.org/)、
+`eslint-plugin-storybook` 相同，前缀为 `@soroe/` 而不是 `storybook/`，可用于 [ESLint](https://eslint.org/)、
 [oxlint](https://oxc.rs/docs/guide/usage/linter) 和 `bun lint`。它没有任何依赖。
 
 ```sh
@@ -42,7 +42,7 @@ export default [
 | `flat/csf`                                               | CSF 规则                                                       |
 | `flat/csf-strict`                                        | `flat/csf` 加上 `no-stories-of` 和 `no-title-property-in-meta` |
 | `flat/addon-interactions`                                | play 函数规则                                                  |
-| `recommended`、`csf`、`csf-strict`、`addon-interactions` | 内容相同，用于 `.eslintrc`（ESLint 8 和 9）                    |
+| `recommended`、`csf`、`csf-strict`、`addon-interactions` | 内容相同，用于 `.eslintrc`（ESLint 9）                         |
 
 与 Storybook 的配置一样，这些配置还会对故事文件关闭 `react-hooks/rules-of-hooks` 和 `import-x/no-anonymous-default-export`，因为 `render` 函数不是组件。
 
@@ -192,10 +192,10 @@ Soroe 建立索引时不会运行故事文件，因此以下内容必须直接�
 
 ## 与 eslint-plugin-storybook 的区别 {#differences-from-eslint-plugin-storybook}
 
-- 前缀为 `soroe/`；规则名称、配置、选项和消息都相同，只是 Storybook 中写作 `storybook/test` 的地方为 `@soroe/soroe/test`。
+- 前缀为 `@soroe/`；规则名称、配置、选项和消息都相同，只是 Storybook 中写作 `storybook/test` 的地方为 `@soroe/soroe/test`。
 - `no-uninstalled-addons` 检查 `soroe.config.*` 而不是 `.storybook/main.*`，并按包名比较，因此安装了 `@soroe/soroe` 就视为已安装 `@soroe/soroe/addons/themes`。
 - `await-interactions` 在所有故事文件中报告。Storybook 的规则只在文件的最后一个导入从其测试库引入 `userEvent` 或 `expect` 时运行。
 - `static-csf-properties` 以 Soroe 的索引器为准（见上文）。
 - 与 Storybook 一样，不对 MDX 文件进行 lint。
 
-<!-- translated from: b736fc9abb29 -->
+<!-- translated from: 0ee25a222bb2 -->

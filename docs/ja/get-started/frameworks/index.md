@@ -43,7 +43,7 @@ export default defineConfig({ renderer: 'react' });
 
 ## まだ対応していないもの {#not-supported-yet}
 
-Angular、Solid、Ember、React Native には対応していません。Solid 2 の JSX には、Bun プラグインとして動くコンパイラーが
-まだありません。
+Angular、Solid、Ember には対応していません。Solid 2 の JSX には、Bun プラグインとして動くコンパイラーが
+まだありません。React Native に対応する予定はありません。
 
-<!-- translated from: b6d7f7ab4180 -->
+<!-- translated from: a48c1a04a5d1 -->

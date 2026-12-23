@@ -65,8 +65,6 @@ declare module '*.svelte' {
 
 ## Svelte でストーリーを書く {#writing-stories-in-svelte}
 
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
-
 `*.stories.svelte` ファイルには、Svelte のマークアップでストーリーを書けます。構文は Storybook 11 の Svelte CSF と同じです。
 `<script module>` の `defineMeta()` がコンポーネントを記述して `Story` を返し、`<Story>` 要素の 1 つ 1 つがストーリーになります。
 
@@ -178,4 +176,4 @@ export const BigSteps: Story = {
 デコレーターも `{ Component, props }` を返せます。そのコンポーネントはストーリーを `children` スニペットとして受け取り、
 `{@render children()}` で配置します。
 
-<!-- translated from: 8f93047e3253 -->
+<!-- translated from: f3ac49199935 -->

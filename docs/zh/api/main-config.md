@@ -59,8 +59,6 @@ export default defineConfig({
 
 ## 安全 {#security}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 与 Storybook 一样，只有开发服务器自己的页面和 `localhost` 上的页面才能在 frame 中显示它，这样你访问的网站就无法在隐藏的 frame 中打开你的本地目录。如果需要让其他
 地方的页面嵌入它，请设置 `security: { insecureRemoteIframeEmbed: true }`。构建后的目录没有任何限制。
 
@@ -79,8 +77,6 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 [组合的目录](../sharing/composition.md)时也不交换消息。
 
 ## 故事索引器 {#story-indexers}
-
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 索引器读取路径与 `test` 匹配的文件，并返回侧边栏的条目。要把不是 CSF 的文件变为故事，请添加一个索引器。这些文件还必须与 `stories` 匹配。
 `experimental_indexers` 接收目前为止的索引器（先是内置的，然后是插件预设的），在它返回的列表中，由第一个 `test` 匹配的索引器读取该文件：
@@ -156,4 +152,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: d4a79fb7f011 -->
+<!-- translated from: 277ed91d5abd -->

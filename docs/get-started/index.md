@@ -15,12 +15,12 @@ stories work without changes (see [Migrate from Storybook](../migration.md)).
 
 ## Where to go next
 
-| Page                                  | What you learn                                                     |
-| ------------------------------------- | ------------------------------------------------------------------ |
-| [Install](./install.md)               | Add Soroe to a project and start the dev server                    |
-| [What's a story?](./whats-a-story.md) | Write your first stories and see how args turn into renders        |
-| [Browse stories](./browse-stories.md) | Find your way around the catalog: sidebar, canvas, toolbar, panels |
-| [Frameworks](./frameworks/index.md)   | Set up React, Preact, Vue, Svelte, Lit, hono/jsx or plain HTML     |
+| Page                                  | What you learn                                                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Install](./install.md)               | Add Soroe to a project and start the dev server                                                                |
+| [What's a story?](./whats-a-story.md) | Write your first stories and see how args turn into renders                                                    |
+| [Browse stories](./browse-stories.md) | Find your way around the catalog: sidebar, canvas, toolbar, panels                                             |
+| [Frameworks](./frameworks/index.md)   | Set up React, Preact, Vue, Svelte, Lit, hono/jsx or plain HTML, or a Next.js, Nuxt, SvelteKit or Astro project |
 
 After that, [Writing stories](../writing-stories/index.md) covers the story format in depth,
 [Writing docs](../writing-docs/index.md) turns stories into documentation, and

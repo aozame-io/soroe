@@ -44,7 +44,8 @@ React、Preact、Vue 3、Svelte 5、Lit、hono/jsx、プレーンな HTML と We
 
 ## Vue や Svelte のファイルがコンパイルされません {#a-vue-or-svelte-file-does-not-compile}
 
-プロジェクトのフォルダの `bunfig.toml` に、プラグイン `@soroe/soroe/plugins/vue` か `@soroe/soroe/plugins/svelte` を
+カタログはビルドできるのに、ストーリーが `The tag name provided ('…/AppButton-….vue') is not a valid name` や
+`` `component` must be a Svelte component `` で失敗するなら、ファイルがコンパイルされていません。プロジェクトのフォルダの `bunfig.toml` に、プラグイン `@soroe/soroe/plugins/vue` か `@soroe/soroe/plugins/svelte` を
 追加してください（[Vue](./get-started/frameworks/vue.md)、[Svelte](./get-started/frameworks/svelte.md)）。
 
 ## 利用状況を収集していますか？ {#does-soroe-collect-telemetry}
@@ -65,4 +66,4 @@ UI は英語・日本語・簡体字中国語に対応していて、ブラウ�
 
 セキュリティの問題は issue に書かず、[SECURITY.md](../../SECURITY.md) に書いた方法で、非公開で報告してください。
 
-<!-- translated from: a6c6c8375eb0 -->
+<!-- translated from: e877e479d6ed -->

@@ -96,8 +96,6 @@ sets unless your manager file sets its own `renderLabel`. Call the addon's `rend
 
 ## Tooltips
 
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
-
 A badge with a `tooltip` is a button in the toolbar and in MDX pages. A string shows while the badge is
 hovered or focused. An object opens with a click: `title`, `desc` and `links`, a list of
 `{ title, href?, onClick? }`. Sidebar badges have no tooltip.
@@ -111,8 +109,6 @@ tooltip: {
 ```
 
 ## In MDX pages
-
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
 
 `MDXBadges` shows the badges for the tags of a stories file or of a story, and `CustomBadge` a badge of
 your own:

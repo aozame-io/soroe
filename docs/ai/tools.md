@@ -1,7 +1,5 @@
 # Agent tools
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 `soroe tools` gives AI coding agents the component documentation of your catalog on the command
 line. It has the same tools, arguments and output as Storybook 11's `storybook tools`, so agent
 instructions written for one work with the other.
@@ -105,7 +103,7 @@ story id that is not a story of the index (a docs page, or a guess) is refused, 
 
 ## Inspecting a story
 
-The `inspect` tools are soroe's own (Storybook has no such tools). Each renders one story in
+The `inspect` tools are Soroe's own (Storybook has no such tools). Each renders one story in
 headless Chrome, as `soroe test` does (loaders and `play` included), and shows what came out, so an
 agent can check its work without a person looking at the screen:
 
@@ -159,9 +157,9 @@ tell agents when to run these tools.
 **Differs from Storybook:** there is no `--attach` option: the tools always read
 the project themselves (`--port` only says where the dev server runs).
 The `stories` tools follow the static imports of the
-story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph. The
+story files (read by Soroe, no dev server needed) where Storybook asks Vite's module graph. The
 review lives in the dev server's memory, so restarting `soroe dev` clears it.
 `docs list` names each component's subcomponents; Storybook's shows them only in `docs show`.
-`test run` runs the stories with soroe's own runner (headless Chrome) instead of Vitest, so it
+`test run` runs the stories with Soroe's own runner (headless Chrome) instead of Vitest, so it
 has no coverage summary or unhandled-error section, it prints the console output, and its accessibility violations show axe's
 `help` text and the violation's impact, without the per-element message.

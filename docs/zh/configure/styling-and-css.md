@@ -26,8 +26,6 @@ export default preview;
 
 ## Sass {#sass}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 `.scss` 和 `.sass` 文件用项目自己的编译器编译，在开发服务器和构建中都是如此：
 
 ```sh
@@ -37,8 +35,6 @@ bun add -d sass          # or sass-embedded
 `@use` 可以找到 partial、包中的文件（`@use 'pkg/theme'`，也可以写 `~pkg/theme`）以及 `tsconfig.json` 的 `paths` 别名。更改 partial 时，画布无需重新加载即可更新。
 
 ## Less 和 Stylus {#less-and-stylus}
-
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
 
 `.less`、`.styl` 和 `.stylus` 文件同样用项目自己的编译器编译：
 
@@ -50,8 +46,6 @@ Less 查找 `@import` 的方式与 Sass 相同，包括包和 `tsconfig.json` �
 如果某个文件被另一个文件导入，其中的 `url()` 相对于执行导入的文件。
 
 ## Vue 和 Svelte 组件中的样式 {#styles-in-vue-and-svelte-components}
-
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
 
 `.vue` 和 `.svelte` 文件中的 `<style lang="scss">` 用同样的编译器编译。`lang` 可以是 `scss`、`sass`、`less`、`styl`、`stylus` 或 `postcss`。无论是否有 `lang`，
 项目的 [PostCSS 配置](#postcss)也会作用于这些样式。
@@ -73,8 +67,6 @@ _0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
 `vite.config.*` 的 `css` 设置（例如带 `additionalData` 的 `css.preprocessorOptions`）同样有效（[使用 Vite 的项目](./vite.md)）。不会读取 `svelte.config.js` 的 `preprocess` 选项。
 
 ## PostCSS {#postcss}
-
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 与使用 Vite 的 Storybook 一样，项目中有 PostCSS 配置时就会使用它：`postcss.config.js`（或 `.mjs`、`.cjs`、`.ts` 等）、`.postcssrc`（JSON 或 YAML），或 `package.json` 中的
 `postcss`，查找范围从项目文件夹向上直到工作区根目录。`postcss` 本身和插件使用项目中的版本。
@@ -141,4 +133,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要加载网络字体或向画布的 `<head>` 添加标签，参见[图片、字体和资源](./images-and-assets.md)。
 
-<!-- translated from: cf12a36c22fc -->
+<!-- translated from: 454aa6536e14 -->

@@ -75,8 +75,6 @@ export const Twice: Story = {
 
 ## Args {#args}
 
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
-
 arg 会设置元素上同名的 property；如果该类只监听 attribute（如 `max-count`），则设置 attribute。与 Storybook 11 一样，元素的其他部分有各自的 arg 名称：
 
 | Arg             | 设置的内容                                            |
@@ -142,4 +140,4 @@ export const Default = {
 
 保存 Lit 组件时画布会重新加载：自定义元素不能重复定义，因此无法就地替换。
 
-<!-- translated from: 77512a599ebf -->
+<!-- translated from: 733059357934 -->

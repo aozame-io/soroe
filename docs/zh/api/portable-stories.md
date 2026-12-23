@@ -25,8 +25,6 @@
 
 ## 运行故事 {#running-a-story}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
-
 `await story.run(context?)` 像目录一样运行整个故事：加载器、`beforeEach`、渲染、play 函数、`afterEach`，以及 `parameters.a11y.test` 为
 `'error'` 时的无障碍检查。play 函数能得到它在目录中得到的一切（`canvas`、`userEvent`、`mount`、`step` 等）。其中任何一步失败，`run()` 都会
 reject。
@@ -47,4 +45,4 @@ reject。
 `definePreview()` 的结果可以原样传入。
 `options.renderer` 是之后合成或运行的所有故事的渲染器。返回合成后的注解，例如可用来调用其中的 `beforeAll`。
 
-<!-- translated from: 344bbd798e73 -->
+<!-- translated from: c5c989999666 -->

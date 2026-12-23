@@ -78,8 +78,6 @@ export default preview;
 
 ## ストーリー全体を実行する {#run-the-whole-story}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../../whats-new.md)）。_
-
 レンダラーを渡すと、合成済みのストーリーは自分で描画できます。`run()` は、ローダー、`beforeEach`、play 関数（`canvas`、
 `userEvent`、`mount` なども使える）、`afterEach` を順に実行し、どれかが失敗すると reject します。
 
@@ -104,4 +102,4 @@ test('primary button', async () => {
 詳しくは[ポータブルストーリーのリファレンス](../../api/portable-stories.md#running-a-story)を見てください。テストを書かずに
 プロジェクトのすべてのストーリーを実行するには、[Vitest か bun test](./vitest.md) を使います。
 
-<!-- translated from: 44f279d85533 -->
+<!-- translated from: 4e333eab8681 -->

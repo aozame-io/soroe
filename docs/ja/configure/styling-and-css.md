@@ -27,8 +27,6 @@ CSS Modules（`*.module.css` と、`*.module.scss`・`.less`・`.styl`）も使�
 
 ## Sass {#sass}
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 `.scss` と `.sass` のファイルは、開発サーバーでもビルドでも、プロジェクトのコンパイラーでコンパイルします。
 
 ```sh
@@ -39,8 +37,6 @@ bun add -d sass          # or sass-embedded
 エイリアスを解決します。パーシャルを変更すると、再読み込みせずにキャンバスが更新されます。
 
 ## Less と Stylus {#less-and-stylus}
-
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 
 `.less`、`.styl`、`.stylus` のファイルも、同じようにプロジェクトのコンパイラーでコンパイルします。
 
@@ -53,8 +49,6 @@ Less の `@import` はパッケージと `tsconfig.json` のエイリアスも�
 ファイルの `url()` は、Vite と同じく、インポートした側のファイルからの相対パスになります。
 
 ## Vue と Svelte のコンポーネントのスタイル {#styles-in-vue-and-svelte-components}
-
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 
 `.vue` と `.svelte` のファイルの `<style lang="scss">` も同じコンパイラーでコンパイルします。`lang` には `scss`、`sass`、
 `less`、`styl`、`stylus`、`postcss` を指定できます。プロジェクトの [PostCSS の設定](#postcss)は、`lang` の有無にかかわらず、
@@ -78,8 +72,6 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 （[Vite を使うプロジェクト](./vite.md)）。`svelte.config.js` の `preprocess` オプションは読みません。
 
 ## PostCSS {#postcss}
-
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 Vite を使う Storybook と同じく、プロジェクトに PostCSS の設定があれば使います。`postcss.config.js`（`.mjs`、`.cjs`、`.ts` なども
 可）、`.postcssrc`（JSON か YAML）、`package.json` の `postcss` を、プロジェクトのフォルダからワークスペースのルートまで
@@ -152,4 +144,4 @@ export const Default: StoryObj<typeof meta> = {};
 Web フォントを読み込んだり、キャンバスの `<head>` にタグを足したりする方法は、
 [画像・フォント・アセット](./images-and-assets.md)にあります。
 
-<!-- translated from: cf12a36c22fc -->
+<!-- translated from: 454aa6536e14 -->

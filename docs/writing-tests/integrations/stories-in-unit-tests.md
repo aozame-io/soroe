@@ -79,8 +79,6 @@ and `play`. `composeStory(story, meta)` composes a single one.
 
 ## Run the whole story
 
-_Added after 0.1.0-alpha.1 ([what's new](../../whats-new.md))._
-
 With the renderer, a composed story can render itself: `run()` goes through loaders, `beforeEach`, the
 play function (with `canvas`, `userEvent`, `mount` and the rest) and `afterEach`, and rejects when one of
 them fails.

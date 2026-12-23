@@ -19,8 +19,6 @@ auto-imports apply to the catalog. Without it, the plugin [stands in for Nuxt](#
 
 ## Your project's Nuxt
 
-_Added after 0.1.0-alpha.1 ([what's new](../../whats-new.md))._
-
 Soroe loads Nuxt 3 or 4 from your `node_modules`, as `nuxi prepare` does, and builds the catalog from
 what it finds. Vite does not run. Each story gets a Nuxt app of its own, with the project's plugins.
 

@@ -75,8 +75,6 @@ export default preview;
 
 ## 运行整个故事 {#run-the-whole-story}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../../whats-new.md)）。_
-
 有了渲染器，合成后的故事可以自行渲染：`run()` 依次执行加载器、`beforeEach`、play 函数（可使用 `canvas`、`userEvent`、`mount` 等）和
 `afterEach`，其中任何一个失败都会 reject。
 
@@ -101,4 +99,4 @@ test('primary button', async () => {
 详细说明见[可移植故事参考](../../api/portable-stories.md#running-a-story)。要在不编写测试的情况下运行项目的所有故事，请使用
 [Vitest 或 bun test](./vitest.md)。
 
-<!-- translated from: 44f279d85533 -->
+<!-- translated from: 4e333eab8681 -->

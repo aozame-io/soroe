@@ -100,8 +100,6 @@ change at an angle.
 
 ## Device lists
 
-_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
-
 `@soroe/soroe/viewport` exports these lists:
 
 - `DEVICE_VIEWPORTS`: the real devices of the default menu, from the iPhone 18 Pro and the Pixel 11 to

@@ -2,7 +2,7 @@
 
 `@soroe/eslint-plugin` は、カタログが動かなくなるような、ストーリーファイルの間違いを見つけます。たとえば、デフォルトエクスポートが無い、
 `play` 関数で `await` を忘れている、インデクサーが読めない `title` になっている、といった間違いです。ルールと設定は Storybook の
-`eslint-plugin-storybook` と同じで、接頭辞だけが `storybook/` ではなく `soroe/` です。[ESLint](https://eslint.org/)、
+`eslint-plugin-storybook` と同じで、接頭辞だけが `storybook/` ではなく `@soroe/` です。[ESLint](https://eslint.org/)、
 [oxlint](https://oxc.rs/docs/guide/usage/linter)、`bun lint` で動きます。依存パッケージはありません。
 
 ```sh
@@ -44,7 +44,7 @@ export default [
 | `flat/csf`                                               | CSF のルール                                                |
 | `flat/csf-strict`                                        | `flat/csf` と、`no-stories-of`、`no-title-property-in-meta` |
 | `flat/addon-interactions`                                | play 関数のルール                                           |
-| `recommended`、`csf`、`csf-strict`、`addon-interactions` | 同じもの。`.eslintrc` 用（ESLint 8 と 9）                   |
+| `recommended`、`csf`、`csf-strict`、`addon-interactions` | 同じもの。`.eslintrc` 用（ESLint 9）                        |
 
 Storybook の設定と同じく、ストーリーファイルでは `react-hooks/rules-of-hooks` と `import-x/no-anonymous-default-export` も
 無効にします。`render` 関数はコンポーネントではないためです。
@@ -208,7 +208,7 @@ Soroe はストーリーファイルを実行せずにインデックスする�
 
 ## eslint-plugin-storybook との違い {#differences-from-eslint-plugin-storybook}
 
-- 接頭辞は `soroe/` です。ルール名・設定・オプション・メッセージは同じで、Storybook のメッセージで `storybook/test` となっている所が
+- 接頭辞は `@soroe/` です。ルール名・設定・オプション・メッセージは同じで、Storybook のメッセージで `storybook/test` となっている所が
   `@soroe/soroe/test` になります。
 - `no-uninstalled-addons` は、`.storybook/main.*` ではなく `soroe.config.*` を調べます。比べるのはパッケージ名なので、
   `@soroe/soroe` があれば `@soroe/soroe/addons/themes` は入っているものとして扱います。
@@ -217,4 +217,4 @@ Soroe はストーリーファイルを実行せずにインデックスする�
 - `static-csf-properties` は、上に書いたとおり Soroe のインデクサーに合わせています。
 - Storybook と同じく、MDX ファイルは対象外です。
 
-<!-- translated from: b736fc9abb29 -->
+<!-- translated from: 0ee25a222bb2 -->
