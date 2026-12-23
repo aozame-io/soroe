@@ -116,6 +116,8 @@ export default function Waiting() {
 
 A `Skeleton` is lines of text. With `shape="circle"` it stands for a face or an icon, with `shape="box"` for a picture: `<Skeleton shape="box" height="120px" />`.
 
+With `text`, a `Progress` shows its label and the value in words over the bar: `<Progress label="Upload" value={3} max={8} text="3 of 8" />`.
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## Progress as a ring

@@ -12,7 +12,7 @@ also has a table of the props, made from the source.
 
 ## Type something
 
-- `TextField`, `TextArea`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`: [Text and numbers](./text-fields.md)
+- `TextField`, `TextArea`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`, `InlineEdit`: [Text and numbers](./text-fields.md)
 - `FileField`, `DropZone`: [Text and numbers](./text-fields.md#files)
 - `DateField`, `TimeField`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
@@ -48,4 +48,4 @@ also has a table of the props, made from the source.
 
 ## Arrange the page
 
-- `AppLayout`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
+- `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)

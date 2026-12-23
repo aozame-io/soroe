@@ -80,6 +80,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Interrupts a screen reader when it appears. Only for what cannot wait.':
     '出现时会打断屏幕阅读器。只用于不能等待的内容。',
   'What is going on, for screen readers.': '正在进行什么，供屏幕阅读器使用。',
+  'What is going on, for screen readers. With `text`, it is also shown over the bar.':
+    '正在进行什么，供屏幕阅读器使用。有 `text` 时也会显示在进度条上方。',
+  'The value in words, shown over the bar beside the label: `12 of 30`, `40%`.':
+    '用文字表示的数值，显示在进度条上方、标签旁边：`12 of 30`、`40%`。',
   'Side by side, on to the next line when there is no room.': '横向排列，空间不足时换行。',
   'The space between: tokens.': '间距，取自令牌。',
   'In a row: where what is in it goes. `between` pushes the first and the last to the edges.':
@@ -116,6 +120,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The name of this part of the page: `Breadcrumbs`.': '页面这一部分的名称：`Breadcrumbs`。',
   'From the top to the page itself, which needs no `href`.':
     '从最上层到当前页面。当前页面不需要 `href`。',
+  'With more levels than this, those in the middle fold into a button that lists them. At least 2.':
+    '层级多于这个数时，中间的层级会折叠成一个列出它们的按钮。最少为 2。',
+  'The name of that button: `(count) => count + " more levels"`.':
+    '该按钮的名称：`(count) => count + " more levels"`。',
   'Said after the title of a step that is behind: `Done`.':
     '在已完成步骤的标题之后朗读的文字：`Done`。',
   'The page that is shown.': '当前显示的页面。',
@@ -423,4 +431,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Of a `box`.': '`box` 的高度。',
   'A tab with `disabled` is in the row, and can be neither chosen nor reached with the keys.':
     '带 `disabled` 的标签页仍在这一行中，但不能选择，也不能用按键到达。',
+  'What the text is, for screen readers: `Title`.': '这段文字是什么，供屏幕阅读器使用：`Title`。',
+  'Told the new text on Enter and when the focus leaves the field. Not on Escape, nor when nothing changed.':
+    '按 Enter 或焦点离开输入框时，会收到新的文字。按 Escape 或没有改动时不会调用。',
+  'Shown while there is no text: `Add a title`.': '没有文字时显示的内容：`Add a title`。',
+  'The name of the button that starts it: `(label) => "Edit " + label`.':
+    '开始编辑的按钮的名称：`(label) => "Edit " + label`。',
+  'What the handle resizes, for screen readers: `Sidebar`.':
+    '这条线调整的那部分的名称，供屏幕阅读器使用：`Sidebar`。',
+  'How much of the room the first part takes, in percent.': '第一部分所占的空间，用百分比表示。',
+  'The least and the most the first part takes, in percent.':
+    '第一部分所占空间的下限和上限，用百分比表示。',
+  'One part above the other.': '两个部分上下排列。',
+  'The first part: at the start, or at the top.': '第一部分：在起始一侧，或在上方。',
+  'The second part, which takes the rest.': '第二部分，占据其余空间。',
 };

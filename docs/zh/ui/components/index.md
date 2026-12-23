@@ -11,7 +11,7 @@
 
 ## 输入 {#type-something}
 
-- `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`：[文本和数字](./text-fields.md)
+- `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`InlineEdit`：[文本和数字](./text-fields.md)
 - `FileField`、`DropZone`：[文本和数字](./text-fields.md#files)
 - `DateField`、`TimeField`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`：[日期和时间](./dates.md)
 - `FormField`、`Fieldset`、标签、提示和错误：[表单](../forms.md)
@@ -46,6 +46,6 @@
 
 ## 组织页面 {#arrange-the-page}
 
-- `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: d661da687efa -->
+<!-- translated from: b94901a0d3f0 -->

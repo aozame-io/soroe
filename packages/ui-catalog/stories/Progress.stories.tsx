@@ -25,6 +25,14 @@ export const Default: StoryObj<ProgressProps> = {
     await expect(canvas.getByRole('progressbar', { name: 'Tests' })).toHaveValue(12);
   }),
 };
+/** With `text`, the label and the value in words show over the bar. */
+export const Labelled: StoryObj<ProgressProps> = {
+  args: { label: 'Uploading pictures', text: '12 of 30' },
+  play: inEnglish(async ({ canvas }) => {
+    const bar = canvas.getByRole('progressbar', { name: 'Uploading pictures' });
+    await expect(bar).toHaveAttribute('aria-valuetext', '12 of 30');
+  }),
+};
 export const Unknown: StoryObj<ProgressProps> = { render: () => <Spinner label="Loading" /> };
 export const WithText: StoryObj<ProgressProps> = {
   render: () => (

@@ -8,15 +8,28 @@ import { lookOf, type LookProps } from '../look';
 import s from './progress.module.css';
 
 export type ProgressProps = Omit<LookProps, 'size'> & {
-  /** What is going on, for screen readers. */
+  /** What is going on, for screen readers. With `text`, it is also shown over the bar. */
   label: string;
   value: number;
   max: number;
+  /** The value in words, shown over the bar beside the label: `12 of 30`, `40%`. */
+  text?: string;
 };
 
 /** How much is done, when that is known. Else use `Spinner`. */
-export function Progress({ label, value, max, ...look }: ProgressProps) {
-  return <progress {...lookOf(s['progress'], look)} aria-label={label} value={value} max={max} />;
+export function Progress({ label, value, max, text, ...look }: ProgressProps) {
+  const bar = { 'aria-label': label, value, max };
+  if (text === undefined) return <progress {...lookOf(s['progress'], look)} {...bar} />;
+  return (
+    <div {...lookOf(s['with-text'], look)}>
+      {/* The bar says both to screen readers */}
+      <span className={s['words']} aria-hidden="true">
+        <span>{label}</span>
+        <span className={s['amount']}>{text}</span>
+      </span>
+      <progress className={s['progress']} {...bar} aria-valuetext={text} />
+    </div>
+  );
 }
 
 export type ProgressCircleProps = Omit<LookProps, 'size'> & {

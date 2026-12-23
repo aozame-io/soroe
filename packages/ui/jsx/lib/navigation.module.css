@@ -26,10 +26,31 @@
   flex-wrap: wrap;
 }
 
-.crumbs li + li::before {
+.crumbs > li + li::before {
   margin: 0 var(--soroe-space-m);
   color: var(--soroe-text-muted);
   content: "/" / "";
+}
+
+.crumbs .folded {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The levels that are folded away, below their button */
+.levels {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--soroe-space-m));
+  padding: var(--soroe-space-xs);
+  margin: 0;
+  color: var(--soroe-text);
+  list-style: none;
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
 }
 
 .crumbs a {
@@ -122,6 +143,18 @@
 .crumbs a:focus-visible,
 .nav a:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
+}
+
+.crumbs .levels a {
+  display: block;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  color: var(--soroe-text);
+  text-decoration: none;
+  border-radius: var(--soroe-radius-s);
+}
+
+.crumbs .levels a:hover {
+  background: var(--soroe-surface-hover);
 }
 
 @media (forced-colors: active) {
