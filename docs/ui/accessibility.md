@@ -13,7 +13,7 @@ Components can only do a part of it. A page made of accessible components can st
   [ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/). The Tab key goes to a group once, not to each of its items
 - **Focus**: a dialog keeps it inside, and gives it back to the button that opened it
 - **Messages**: errors, toasts and the number of results are read out without moving the focus
-- **Size**: everything that can be pressed is at least 24px wide and high
+- **Size**: everything that can be pressed is at least 24px wide and high, and larger on [touch screens](./phones.md)
 - **High contrast**: what is on, chosen or focused is still visible when the system takes the colors away
 
 ## What you do
