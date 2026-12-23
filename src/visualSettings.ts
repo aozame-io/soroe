@@ -155,12 +155,15 @@ export function mergeVisualSettings(...layers: VisualSettings[]): VisualSettings
   return out;
 }
 
-/** Folder-safe name of a mode: `Dark mobile` → `dark-mobile`. */
+/**
+ * Folder-safe name of a mode: `Dark mobile` → `dark-mobile`. Letters and digits of every script are
+ * kept: with ASCII only, `ライト` and `ダーク` both became `mode` and shared one baseline file.
+ */
 export function modeSlug(name: string): string {
   return (
     name
       .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/gu, '-')
+      .replaceAll(/[^\p{L}\p{N}]+/gu, '-')
       .replaceAll(/^-|-$/gu, '') || 'mode'
   );
 }
