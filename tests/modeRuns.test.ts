@@ -43,6 +43,16 @@ export const Play = {
     if (text !== 'undefined 1024 false') throw new Error('saw ' + text);
   },
 };
+// A first mode that differs from the plain run in one thing only: each of them has to be run
+export const OnlyDark = { render: () => text, parameters: { visual: { modes: { dark: { prefersColorScheme: 'dark' } } } } };
+const never = (what) => ({
+  render: (_args, { globals }) => '<p>' + String(globals.theme) + ' ' + innerWidth + '</p>',
+  play: ({ canvasElement }) => {
+    if (canvasElement.textContent.includes(what)) throw new Error('saw ' + canvasElement.textContent);
+  },
+});
+export const OnlyTheme = { ...never('sunset'), parameters: { visual: { modes: { themed: { theme: 'sunset' } } } } };
+export const OnlyPhone = { ...never('320'), parameters: { visual: { modes: { phone: { viewport: '320x480' } } } } };
 export const After = {
   render: () => '<p>' + innerWidth + ' ' + matchMedia('(prefers-color-scheme: dark)').matches + '</p>',
   play: (({ canvasElement }) => {
@@ -98,9 +108,12 @@ test('a story fails for what is wrong in one of its modes only', async () => {
   expect(play[0]).toContain('saw sunset 320 false');
   expect(play[1]).toContain('night: ');
   expect(play[1]).toContain('saw undefined 1024 true');
+  expect(errorOf(summary, 'only-dark')).toMatch(/^dark: .*\(color-contrast\)$/u);
+  expect(errorOf(summary, 'only-theme')).toMatch(/^themed: .*saw sunset 1024$/u);
+  expect(errorOf(summary, 'only-phone')).toMatch(/^phone: .*saw undefined 320$/u);
   // The next story on the page starts without any of it
   expect(errorOf(summary, 'after')).toBeUndefined();
-  expect(summary).toMatchObject({ passed: 3, failed: 3 });
+  expect(summary).toMatchObject({ passed: 3, failed: 6 });
 });
 
 test('with --visual the same modes fail, the ones without a screenshot too', async () => {
@@ -110,7 +123,7 @@ test('with --visual the same modes fail, the ones without a screenshot too', asy
     missing: 'write' as const,
   };
   const summary = await run({ screenshots });
-  expect(summary).toMatchObject({ passed: 3, failed: 3 });
+  expect(summary).toMatchObject({ passed: 3, failed: 6 });
   expect(errorOf(summary, 'not-captured')).toContain('dark: ');
   const shots = summary.visual?.results.filter((r) => r.id === 'modes--dark');
   expect(shots?.map((r) => [r.mode, r.status])).toEqual([
@@ -123,5 +136,6 @@ test('with --visual the same modes fail, the ones without a screenshot too', asy
 test('without the accessibility checks only the play function counts', async () => {
   const summary = await run({ a11y: false });
   expect(errorOf(summary, 'dark')).toBeUndefined();
-  expect(summary).toMatchObject({ passed: 5, failed: 1 });
+  expect(errorOf(summary, 'only-dark')).toBeUndefined();
+  expect(summary).toMatchObject({ passed: 6, failed: 3 });
 });

@@ -158,6 +158,37 @@ test('the laser pointer has a tail that fades, and leaves no drawing', async () 
   expect(shapes()).toHaveLength(0);
 });
 
+test('the tail of the laser is thinner and fainter the older it is, and a hand held still grows none', async () => {
+  take('laser');
+  const number = (line: Element, name: string): number => Number(line.getAttribute(name));
+  point('pointermove', { x: 10, y: 10 });
+  point('pointermove', { x: 10.4, y: 10.4 });
+  await Bun.sleep(40);
+  // Less than a pixel apart: the dot follows, and there is nothing to draw between the two
+  expect(only('[data-laser] circle').getAttribute('transform')).toBe('translate(10.4 10.4)');
+  expect(all('[data-laser] line')).toHaveLength(0);
+
+  point('pointermove', { x: 30, y: 10 });
+  await Bun.sleep(60);
+  point('pointermove', { x: 60, y: 10 });
+  await waitFor(() => all('[data-laser] line').length === 2);
+  const [older, newer] = all('[data-laser] line');
+  if (older === undefined || newer === undefined) throw new Error('no tail');
+  expect([number(older, 'x1'), number(older, 'x2')]).toEqual([10, 30]);
+  expect([number(newer, 'x1'), number(newer, 'x2')]).toEqual([30, 60]);
+  const size = number(only('[data-laser] circle'), 'r');
+  for (const name of ['stroke-width', 'stroke-opacity']) {
+    expect(number(older, name)).toBeGreaterThan(0);
+    expect(number(older, name)).toBeLessThan(number(newer, name));
+  }
+  // Never wider than the dot, never as strong as the dot
+  expect(number(newer, 'stroke-width')).toBeLessThanOrEqual(size * 2);
+  expect(number(newer, 'stroke-width')).toBeGreaterThan(size);
+  expect(number(newer, 'stroke-opacity')).toBeLessThan(1);
+  document.documentElement.dispatchEvent(new PointerEvent('pointerleave'));
+  expect(all('[data-laser]')).toHaveLength(0);
+});
+
 test('a shape goes along with its element, and hides with it', async () => {
   const save = document.querySelector<HTMLElement>('#save');
   if (save === null) throw new Error('no button');

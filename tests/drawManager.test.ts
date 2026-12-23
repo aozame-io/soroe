@@ -173,3 +173,34 @@ test('on the grid of components the button is disabled, and the shortcut does no
   }
   expect((tool() as HTMLButtonElement).disabled).toBe(false);
 });
+
+test('every tool has its name, and choosing it tells the preview which one', () => {
+  tool().click();
+  const names = [...(bar()?.querySelectorAll('[aria-label="Tools"] button') ?? [])].map((el) =>
+    el.getAttribute('aria-label'),
+  );
+  const ids = ['none', 'laser', 'pen', 'line', 'arrow', 'rectangle', 'ellipse', 'text', 'eraser'];
+  expect(names).toEqual([
+    'Use the page',
+    'Laser pointer',
+    'Pen',
+    'Line',
+    'Arrow',
+    'Rectangle',
+    'Ellipse',
+    'Text',
+    'Eraser',
+  ]);
+  for (const [i, name] of names.entries()) {
+    sent = [];
+    button(name ?? '').click();
+    expect(sent).toEqual([[PEN, { tool: ids[i], color: '#e5232e', width: 4 }]]);
+    expect(pressed()).toEqual([name, 'Red', 'Medium']);
+  }
+});
+
+test('the buttons that do something once are not on or off', () => {
+  tool().click();
+  for (const name of ['Undo', 'Redo', 'Erase everything', 'Color and thickness'])
+    expect(button(name).hasAttribute('aria-pressed')).toBe(false);
+});

@@ -5,6 +5,8 @@ import { find } from './selector';
 import type { Pin } from './shared';
 
 const SIZE = 20;
+/** How far the pins of one element are apart, in pins: they overlap a little, and each number shows. */
+const STEP = 0.8;
 
 function marker(number: number): HTMLElement {
   const el = document.createElement('div');
@@ -42,16 +44,21 @@ export function showPins(pins: readonly Pin[]): () => void {
 
   const place = (): void => {
     const size = SIZE / canvasScale(); // as large in a small canvas
+    /** How many pins each element has so far: the next one goes beside them, or it would cover them. */
+    const pinned = new Map<Element, number>();
     for (const { el, selector } of markers) {
       const target = find(selector);
       el.style.display = target === undefined ? 'none' : 'grid';
       if (target === undefined) continue;
+      const before = pinned.get(target) ?? 0;
+      pinned.set(target, before + 1);
       const { right, top } = target.getBoundingClientRect();
+      const corner = right - size / 2 - before * size * STEP;
       Object.assign(el.style, {
         width: `${String(size)}px`,
         height: `${String(size)}px`,
         fontSize: `${String((11 * size) / SIZE)}px`,
-        left: `${String(Math.max(0, Math.min(right - size / 2, innerWidth - size)))}px`,
+        left: `${String(Math.max(0, Math.min(corner, innerWidth - size)))}px`,
         top: `${String(Math.max(0, top - size / 2))}px`,
       });
     }

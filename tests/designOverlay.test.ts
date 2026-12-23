@@ -195,3 +195,54 @@ test('the preview puts the image on the corner of the component, in the size of 
   await Bun.sleep(5);
   expect(laid()).toEqual([]);
 });
+
+test('to show the difference, the page gets a color of its own until the image goes, unless the story has one', async () => {
+  const { documentElement: page, body } = document;
+  // happy-dom does not take the system color `Canvas`, so the style of the page is a plain object here
+  const style = { backgroundColor: '' };
+  Object.defineProperty(page, 'style', { configurable: true, get: () => style });
+  const overlay: Overlay = {
+    src: '/a.png',
+    scale: 1,
+    opacity: 1,
+    difference: true,
+    x: 0,
+    y: 0,
+  };
+  /** The color of the page while the image is over it. */
+  const during = async (shown: Overlay): Promise<string> => {
+    show?.(shown);
+    await waitFor(() => laid().length === 1);
+    const now = style.backgroundColor;
+    // Before the image has arrived, its size is not known
+    expect(laid()[0]?.style.width).toBe('');
+    show?.();
+    return now;
+  };
+  try {
+    // Without the difference, the image only covers: the page stays as it is
+    expect(await during({ ...overlay, difference: false })).toBe('');
+    // Colors blend with what the page paints, and a bare page paints nothing
+    expect(await during(overlay)).toBe('Canvas');
+    expect(style.backgroundColor).toBe('');
+    // What the page had in its own style comes back
+    style.backgroundColor = 'inherit';
+    expect(await during(overlay)).toBe('Canvas');
+    expect(style.backgroundColor).toBe('inherit');
+    style.backgroundColor = '';
+
+    // The story paints the page itself, with a color or with an image
+    for (const [property, value] of [
+      ['backgroundColor', 'rgb(10, 20, 30)'],
+      ['backgroundImage', 'linear-gradient(red, blue)'],
+      ['backgroundImage', 'url("/paper.png")'],
+    ] as const) {
+      body.style[property] = value;
+      // oxlint-disable-next-line no-await-in-loop -- one case after the other, on the same page
+      expect([value, await during(overlay)]).toEqual([value, '']);
+      body.style[property] = '';
+    }
+  } finally {
+    Reflect.deleteProperty(page, 'style');
+  }
+});
