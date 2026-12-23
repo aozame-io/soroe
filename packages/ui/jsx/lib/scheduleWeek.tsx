@@ -33,7 +33,7 @@ const percent = (share: number): string => `${String(Math.round(share * 1000) / 
 
 /** Days side by side, each with its whole days on top and its hours below. */
 export function WeekView<E extends ScheduleEvent>(props: WeekViewProps<E>) {
-  const { locale, events, days, today, now, onOpen, onCreate, goTo, allDayLabel } = props;
+  const { locale, events, days, today, now, onOpen, onCreate, goTo, allDayLabel, moving } = props;
   const format = formatsOf(locale);
   const weekend = weekendOf(locale);
   const timed = days.map((day) => segmentsOn(events, day));
@@ -100,7 +100,7 @@ export function WeekView<E extends ScheduleEvent>(props: WeekViewProps<E>) {
                 .filter(isWholeDay)
                 .map((event) => (
                   <li key={event.id}>
-                    <Chip event={event} onOpen={onOpen}>
+                    <Chip event={event} onOpen={onOpen} moving={moving}>
                       {event.title}
                     </Chip>
                   </li>
@@ -109,6 +109,7 @@ export function WeekView<E extends ScheduleEvent>(props: WeekViewProps<E>) {
             <ul
               className={cx(s['hours'], onCreate !== undefined && s['is-free'])}
               style={height}
+              data-minutes={count * 60}
               {...(onCreate === undefined ? {} : { onClick: (e: Click) => onSlot(e, day) })}
             >
               {marks.map((hour) => (
@@ -124,6 +125,7 @@ export function WeekView<E extends ScheduleEvent>(props: WeekViewProps<E>) {
                     <Chip
                       event={event}
                       onOpen={onOpen}
+                      moving={moving}
                       className={cx(s['is-timed'], laid.to - laid.from < 60 && s['is-short'])}
                       style={{
                         top: percent(box.top),

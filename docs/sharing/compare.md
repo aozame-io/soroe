@@ -38,6 +38,39 @@ The other version gets the same args, globals (theme, locale and so on), viewpor
 scroll together. `compare=slider`, `compare=side` or `compare=diff` in the address opens a view, so
 **Copy link** gives reviewers exactly what you see.
 
+## Several points in the past
+
+_Added after 0.0.5 ([what's new](../whats-new.md))._
+
+To see what changed since a release, or since a commit, give `compare` a list. Each entry is one catalog
+from the past:
+
+```ts file=soroe.config.ts project=points
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: [
+    { url: 'https://design.example.com/main', title: 'main' },
+    { url: 'https://design.example.com/v2.0', title: 'v2.0' },
+    { url: 'https://design.example.com/v1.0', title: 'v1.0' },
+  ],
+});
+```
+
+The comparison opens with the first one. A list next to **Before** chooses another; the view, the args and
+the scroll position stay. `compareWith=` in the address names the choice, so a copied link opens the same
+point. The name in the address is made of the title: `v2.0` becomes `compareWith=v2-0`.
+
+On the command line, repeat `--compare`, with the title before the address:
+
+```sh
+bunx soroe build -o review --compare main=./main --compare v2.0=./v2.0
+```
+
+Soroe does not build the catalogs from before: build each one from its tag or commit, as in
+[For a pull request](#for-a-pull-request). Each is a whole catalog, so the folder to upload grows by the
+size of one build for each point. A catalog is loaded only when someone chooses it.
+
 ## For a pull request
 
 Build the base branch and the pull request into one folder, and point one at the other. `--compare`

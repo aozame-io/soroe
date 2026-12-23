@@ -1,6 +1,6 @@
 # PR の画面写真（変更前と変更後）を CI が撮り、1 枚の HTML にして成果物に上げ、PR のコメントから開けるようにする。
 #
-# 撮る画面は、PR の本文に書く（書き方は scripts/prShots.ts の parseRecipe と .claude/skills/pr-review-notes）。
+# 撮る画面は、PR の本文に書く（書き方は scripts/prShotsRecipe.ts と .claude/skills/pr-review-notes）。
 #   <!-- soroe-shots
 #   [{ "name": "部品の一覧", "catalog": "examples/react", "path": "/?path=/grid" }]
 #   -->

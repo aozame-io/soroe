@@ -62,15 +62,29 @@ export const Info: Story = {
 export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 ```
 
-コントロールを変えるとサーバーで描画し直し、`.astro` ファイルを保存するとストーリーが更新されます。静的ビルドは各ストーリーの
-最初の args での描画結果を `astro/` に書き出します。`import.meta.env.PUBLIC_*` の値は `.env` から読みます。
+コントロールを変えるとサーバーで描画し直します。`.astro` ファイル（そのファイルが使う `.astro` も含みます）を保存すると、
+ストーリーが更新されます。フロントマターがインポートするほかのモジュールを保存したときは、ページを再読み込みしてください。
+静的ビルドは各ストーリーの最初の args での描画結果を `astro/` に書き出します。`import.meta.env.PUBLIC_*` の値は `.env` から読みます。
+
+## サイトから読み込むもの {#what-is-read-from-the-site}
+
+- **スタイル。** `<style lang="scss">`（Sass、Less、Stylus）、`define:vars`、`is:global` は Astro と同じように使えます。
+  フロントマターでインポートしたスタイルシート（`import '../styles/global.css'`）は、ストーリーと一緒に読み込まれます。
+- **`astro.config` の `vite`。** そこに書いたプラグイン（Tailwind の `@tailwindcss/vite`）、`define`、`resolve.alias`、`css` の
+  オプションはカタログにも適用されます。設定のほかの部分（インテグレーション、`i18n`、アダプター）は読みません。
+- **`.astro` ファイルの中のアイランド。** React、Preact、Vue、Svelte のコンポーネントはプロジェクトに入っている
+  インテグレーション（`@astrojs/react`、`@astrojs/vue`、`@astrojs/svelte`）が描画します。
+- **Astro のモジュール。** `astro:assets`（`<Image>` は普通の `<img>` として描画されます）、`astro:components`、
+  `astro:transitions`、`astro:prefetch`、`astro:middleware` が使えます。
 
 ## 制限 {#limitations}
 
 - `.astro` ファイルの中のスクリプトと、アイランドのハイドレーション（`client:*`）は動きません。アイランドには、サーバーが出した
   HTML だけが表示されます。動作をテストするには、アイランドのコンポーネント自体のストーリーを書いてください。
-- `astro:content` などの仮想モジュールは使えません。`astro:assets` は使え、`<Image>` は普通の `<img>` として描画されます。
+- `astro:content` や `astro:i18n` のように、サイト全体が要るモジュールは使えません。ストーリーはそのモジュールの名前を示す
+  メッセージを出して失敗します。モジュールから得る値を props として渡すか、それを読むモジュールを
+  [モックして](../../writing-stories/mocking-data-and-modules/mocking-modules.md)ください。
 - フロントマターでの画像のインポートには対応していません。`public/` のファイルを使ってください。
 - 静的ビルドにはサーバーが無いので、コントロールで `.astro` のストーリーを描画し直すことはできません。
 
-<!-- translated from: a1ff074dc402 -->
+<!-- translated from: 0fc2ddfd79f0 -->

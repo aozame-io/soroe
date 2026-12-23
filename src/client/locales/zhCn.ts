@@ -4,6 +4,7 @@ import type { Messages } from './ja';
 
 export const zhCn: Messages = {
   'Compare before and after': '比较更改前后',
+  'Compare with': '比较基准',
   Before: '更改前',
   After: '更改后',
   Slider: '滑块',
@@ -182,8 +183,8 @@ export const zhCn: Messages = {
   'Failed to dismiss review': '无法忽略审查',
   'Failed to open in editor — {error}': '无法在编辑器中打开 — {error}',
   'Failed to save story — {error}': '无法保存故事 — {error}',
-  'figspec needs a Figma URL with ?node-id= and an accessToken.':
-    'figspec 需要带 ?node-id= 的 Figma URL 和 accessToken。',
+  'figspec needs a Figma URL with ?node-id=, and the frame saved by `soroe figma pull` or an accessToken.':
+    'figspec 需要带 ?node-id= 的 Figma URL，以及用 `soroe figma pull` 保存的画框或 accessToken。',
   'Filter main navigation to show {n} tests with errors': '筛选导航，显示 {n} 个有错误的测试',
   'Filter main navigation to show {n} tests with warnings': '筛选导航，显示 {n} 个有警告的测试',
   'Filter sidebar to show {n} tests with errors': '筛选侧边栏，显示 {n} 个有错误的测试',
@@ -329,6 +330,7 @@ export const zhCn: Messages = {
   'Same as the catalog UI': '与目录界面相同',
   'Save changes': '保存更改',
   'Save changes to story': '将更改保存到故事',
+  'Saved from Figma on {date}': '{date} 从 Figma 保存',
   'Search stories': '搜索故事',
   'Select all': '全选',
   'Set array': '设置数组',

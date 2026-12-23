@@ -202,6 +202,39 @@ export default function TeamSchedule() {
 
 周视图显示 8 点到 18 点，或 `hours` 指定的时间；这之外有日程时，会延长到那个时间。在较窄的地方，月视图和周视图可以横向滚动。
 
+### 移动日程 {#moving-an-event}
+
+传入 `onMove` 后，日程可以移动。用鼠标可以把日程拖到另一天；在时间中还可以拖到另一个时刻，以 15 分钟为单位。用键盘时，按 Shift 和方向键移动有焦点的日程：左右移动一天，上下移动 15 分钟，在月视图中上下移动一周。全天的日程只改变日期。日程的长度不变。
+
+```tsx file=src/MovableSchedule.tsx live=560
+import { Schedule, type ScheduleEvent } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function MovableSchedule() {
+  const [day, setDay] = useState('2026-12-22');
+  const [events, setEvents] = useState<ScheduleEvent[]>([
+    { id: 'a', title: 'Standup', start: '2026-12-21T09:30', end: '2026-12-21T10:00' },
+    { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
+    { id: 'c', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
+  ]);
+  return (
+    <Schedule
+      label="Team"
+      events={events}
+      day={day}
+      onDayChange={setDay}
+      view="week"
+      today="2026-12-22"
+      onMove={(moved, times) =>
+        setEvents(events.map((event) => (event.id === moved.id ? { ...event, ...times } : event)))
+      }
+    />
+  );
+}
+```
+
+`onMove` 会收到日程和它的新时间。由应用的代码把新时间放进日程；让日程保持原样即可拒绝移动。拖动时按 Escape 会取消移动。手指不能拖动日程，因为手指用来滚动日期：请让 `onOpen` 打开的表单也能修改时间，供使用触摸屏的人和不能拖动的人使用。日程的长度也在那个表单里修改。
+
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: be94764b0bba -->
+<!-- translated from: 8c67c9707046 -->
