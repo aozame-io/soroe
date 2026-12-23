@@ -97,7 +97,8 @@ export default preview;
 _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 play 関数の実行中に、どこでも処理されなかったエラー（イベントハンドラーやタイマーで投げられたもの、拒否された Promise）が
-あると、すべてのアサーションが通っていてもストーリーは失敗になります。エラーの一覧はインタラクションパネルに出ます。そうしたエラーが起きるのが
+あると、すべてのアサーションが通っていてもストーリーは失敗になります。エラーの一覧はインタラクションパネルに出ます。`soroe test` では、play 関数の
+無いストーリーも、試験が終わるまでにこうしたエラーが起きれば失敗になります。エラーが起きるのが
 正しいストーリーでは、`parameters.test.dangerouslyIgnoreUnhandledErrors: true` を設定します。Vitest は処理されなかったエラーを
 自分で報告し、同じ名前の `dangerouslyIgnoreUnhandledErrors` オプションを持っています。
 
@@ -106,4 +107,4 @@ play 関数の実行中に、どこでも処理されなかったエラー（イ
 すべてのストーリーを Chrome で実行するには [`soroe test`](./in-ci.md) を、単体テストと一緒に実行するには
 [Vitest / bun test](./integrations/vitest.md) を使います。
 
-<!-- translated from: 14105df50cc7 -->
+<!-- translated from: d1cff8175d94 -->

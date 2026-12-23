@@ -282,7 +282,6 @@ export const ja = {
   Play: 'Play',
   'Previous component or page': '前のコンポーネントまたはページ',
   'Previous story': '前のストーリー',
-  Primary: 'メイン',
   'Print styles': '印刷用のスタイル',
   'Prompt copied': 'プロンプトをコピーしました',
   Protanopia: '1 型 2 色覚',
