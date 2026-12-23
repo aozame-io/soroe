@@ -12,10 +12,6 @@ function data(el: Element, key: string): string | undefined {
 /** A speaker's note is on no slide. */
 const isNote = (el: Element): boolean => data(el, 'slideNotes') !== undefined;
 
-/** An element that names the theme or the layout of its slide. */
-const isMark = (el: Element): boolean =>
-  data(el, 'slideTheme') !== undefined || data(el, 'slideLayout') !== undefined;
-
 /** The parts of a slide that come one by one: the items of the lists in an element with `data-slide-steps`. */
 function stepsOf(slide: readonly Element[]): Element[] {
   const steps: Element[] = [];
@@ -47,8 +43,6 @@ export type DeckParts = {
   themes: (string | undefined)[];
   /** What each slide is for (`data-slide-layout`): a name the style sheet knows, or one of the project's. */
   layouts: (string | undefined)[];
-  /** The first thing of each slide that shows: on paper it starts the sheet. */
-  leads: (Element | undefined)[];
 };
 
 export function readDeck(article: Element, deckTheme: string | undefined): DeckParts {
@@ -67,9 +61,6 @@ export function readDeck(article: Element, deckTheme: string | undefined): DeckP
     ),
     layouts: slides.map((slide) =>
       themeName(slide.map((el) => data(el, 'slideLayout')).find((v) => v !== undefined)),
-    ),
-    leads: slides.map((slide) =>
-      slide.find((el) => !isNote(el) && !(isMark(el) && el.childNodes.length === 0)),
     ),
   };
 }
