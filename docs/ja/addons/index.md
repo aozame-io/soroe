@@ -73,6 +73,7 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/i18n`          | ロケールメニュー（[ロケール](./bundled/i18n.md)）                                                                                                 |
 | `@soroe/soroe/addons/pseudo-states` | `:hover`、`:focus` などの状態でストーリーを表示する（[疑似状態](./bundled/pseudo-states.md)）                                                     |
 | `@soroe/soroe/addons/devtools`      | ポインターを重ねた要素のスタイル、ダークモードなどのメディア特性、コンソールパネル（[DevTools](./bundled/devtools.md)）                           |
+| `@soroe/soroe/addons/draw`          | 画面を共有するレビューで、ストーリーやドキュメントページを指したり、線、図形、文字を書き込んだりする道具（[書き込み](./bundled/draw.md)）         |
 | `@soroe/soroe/addons/pin-notes`     | ストーリーの要素に付けるメモ。Markdown でコピーできる（[ピン留めメモ](./bundled/pin-notes.md)）                                                   |
 | `@soroe/soroe/addons/links`         | ストーリー間のリンク（[リンク](./bundled/links.md)）                                                                                              |
 | `@soroe/soroe/addons/design`        | Figma のフレームや画像を出すデザインパネル（[デザイン](./bundled/design.md)）                                                                     |
@@ -111,4 +112,4 @@ Storybook の React 製 UI 向けに書かれたアドオンのパッケージ�
 - [アドオン API](./addons-api.md): フック、マネージャー API、プレビュー API
 - [プリセットを書く](./writing-presets.md)
 
-<!-- translated from: 7be00a20623b -->
+<!-- translated from: 8dd0daccddf1 -->

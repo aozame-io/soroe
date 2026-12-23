@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- 1 行 1 アイコンの一覧。分けると、どこに何があるか探しにくくなる */
 /**
  * What each icon draws, on a 16×16 grid with a line of 1.3: the `d` of one `<path>`, so that an app
  * needs no inner HTML. Drawn for Soroe; do not copy the icons of other products.
@@ -40,6 +41,10 @@ export const close = 'M4 4l8 8M12 4l-8 8';
 export const check = 'M3 8.5l3 3 7-7';
 export const checkCheck = 'M1.5 8.5l3 3 7-7M8.2 11.5l6.3-7';
 export const pencil = 'M10.5 2.5l3 3-8 8h-3v-3zM9 4l3 3';
+export const eraser = 'M8.5 3 13 7.5 7.5 13h-3l-2-2a1.4 1.4 0 0 1 0-2ZM5.5 6l4.5 4.5M7.5 13h6';
+export const line = 'M3 13 13 3';
+export const laserPointer =
+  'M2.5 13.5 8 8M10.5 2v2M14 5.5h-2M13.2 2.8 11.8 4.2M10.5 5.3h.4v.4h-.4Z';
 export const trash = 'M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5';
 export const copy =
   'M6 5h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1ZM3 10.5V2.5h8';
