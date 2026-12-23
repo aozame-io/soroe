@@ -37,6 +37,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
   ja: {
+    Card: 'カード',
     'Card Parts': 'カードの部分',
     Circle: '輪',
     Dashboard: 'ダッシュボード',
@@ -47,8 +48,12 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Ratio: '縦横の比',
     'Read Only': '見せるだけ',
     Times: '時刻',
+    'With Icon': 'アイコン付き',
     'With Icons': 'アイコン付き',
+    'Before And After': '前と後ろ',
     'With Title': '題名付き',
+    'Right Click': '右クリック',
+    Shapes: '形',
     All: '全部',
     Busy: '待っている間',
     Buttons: 'ボタン',
@@ -139,6 +144,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'With Text': '文字と一緒に',
   },
   zh: {
+    Card: '卡片',
     'Card Parts': '卡片的各部分',
     Circle: '圆环',
     Dashboard: '仪表盘',
@@ -149,8 +155,12 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Ratio: '宽高比',
     'Read Only': '仅供显示',
     Times: '时刻',
+    'With Icon': '带图标',
     'With Icons': '带图标',
+    'Before And After': '前后',
     'With Title': '带标题',
+    'Right Click': '右键点击',
+    Shapes: '形状',
     All: '全部',
     Busy: '等待中',
     Buttons: '按钮',

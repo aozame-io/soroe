@@ -114,6 +114,8 @@ export default function Waiting() {
 }
 ```
 
+A `Skeleton` is lines of text. With `shape="circle"` it stands for a face or an icon, with `shape="box"` for a picture: `<Skeleton shape="box" height="120px" />`.
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## Progress as a ring
@@ -176,7 +178,7 @@ export default function States() {
 }
 ```
 
-A `Dot` is only a color, so there is always a word next to it.
+A `Dot` is only a color, so there is always a word next to it. `icon` puts an icon before the words of a `Badge`: `<Badge tone="success" icon={<CheckIcon />}>`.
 
 <!-- props: Badge Dot -->
 

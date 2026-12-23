@@ -3,6 +3,8 @@
 import { CloseIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
+import type { Tone } from '../../src/badge';
+import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { useWords } from './context';
 
@@ -11,7 +13,8 @@ import s from './tags.module.css';
 export type TagsProps<Id extends string = string> = {
   /** What they are, for screen readers. */
   label: string;
-  items: readonly { id: Id; title: string }[];
+  /** `tone` colors one of them, as a `Badge`: a label that says a state. */
+  items: readonly { id: Id; title: string; tone?: Tone }[];
   /** Makes each of them removable. */
   onRemove?: (id: Id) => void;
   /** The name of the button that removes one: `(title) => "Remove " + title`. */
@@ -36,8 +39,8 @@ export function Tags<Id extends string>({
   const words = useWords();
   return (
     <ul className={s['tags']} aria-label={label} tabIndex={-1}>
-      {items.map(({ id, title }) => (
-        <li key={id} className={s['tag']}>
+      {items.map(({ id, title, tone = 'neutral' }) => (
+        <li key={id} className={cx(s['tag'], tone !== 'neutral' && s[`is-${tone}`])}>
           <span className={s['title']}>{title}</span>
           {onRemove === undefined ? null : (
             <IconButton

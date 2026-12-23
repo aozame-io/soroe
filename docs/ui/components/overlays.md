@@ -6,6 +6,8 @@
 - Details, or a menu on a small screen: `Drawer`
 - Some settings or an explanation, while the page stays in reach: `Popover`
 - A few words about a control: `Tooltip`
+- A preview of what a link leads to: `HoverCard`
+- The actions of a row or a card, on a right click: `ContextMenu`
 
 Escape closes all of them, and the focus goes back to where it was.
 
@@ -35,6 +37,37 @@ With `icon`, the button shows the icon and the label is its name: `icon={<Ellips
 An item with `checked` turns something on and off, and leaves the menu open. To choose a value, use a [`Select`](./choosing.md).
 
 <!-- props: Menu MenuItem -->
+
+## The same actions on a right click
+
+`ContextMenu` opens a list of `MenuItem`s where the context menu is asked for: a right click, a long press, Shift+F10 or the menu key.
+
+```tsx file=src/FileCard.tsx live=200
+import { CopyIcon, PencilIcon } from '@soroe/icons/react';
+import { Card, ContextMenu, MenuItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function FileCard() {
+  const [last, setLast] = useState('nothing yet');
+  return (
+    <ContextMenu
+      label="Actions for report.pdf"
+      menu={
+        <>
+          <MenuItem title="Duplicate" icon={<CopyIcon />} onClick={() => setLast('Duplicate')} />
+          <MenuItem title="Rename" icon={<PencilIcon />} onClick={() => setLast('Rename')} />
+        </>
+      }
+    >
+      <Card title="report.pdf">Right-click here. Last action: {last}</Card>
+    </ContextMenu>
+  );
+}
+```
+
+Not everybody looks for actions there, and a touch screen may not have a long press for it. Keep the same actions in sight too, for example in a `Menu` on the row.
+
+<!-- props: ContextMenu -->
 
 ## A dialog
 
@@ -188,6 +221,37 @@ export default function PublishHint() {
 Touch screens may not show it, so nothing in it can be essential. An `IconButton` shows its `label` as a tooltip by itself.
 
 <!-- props: Tooltip -->
+
+## A card below a link
+
+`HoverCard` shows a card while the pointer or the keyboard focus is on a link: who a person is, what a page is about.
+
+```tsx file=src/OwnerLink.tsx live=160
+import { Avatar, HoverCard, Link, Stack } from '@soroe/ui/react';
+
+export default function OwnerLink() {
+  return (
+    <HoverCard
+      card={
+        <Stack row gap="m">
+          <Avatar name="Ada Lovelace" />
+          <span>
+            <strong>Ada Lovelace</strong>
+            <br />
+            Design, Tokyo
+          </span>
+        </Stack>
+      }
+    >
+      <Link href="#ada">Ada</Link>
+    </HoverCard>
+  );
+}
+```
+
+Touch screens do not show it, and a screen reader goes straight on to the link. So everything in the card is also on the page that the link leads to, and nothing in it is to be pressed. For that, use a [`Popover`](#a-small-panel).
+
+<!-- props: HoverCard -->
 
 ## All actions by name
 

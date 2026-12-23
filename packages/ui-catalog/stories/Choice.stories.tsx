@@ -1,7 +1,7 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
-import { Choice, Choices, type ChoicesProps } from '@soroe/ui/preact';
+import { Choice, ChoiceCard, Choices, type ChoicesProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
@@ -12,11 +12,12 @@ import { inEnglish } from './language';
  *
  * - Group them in `Choices` and write the question in `label`. Every `radio` gets the same `name`
  * - For more than six options use `Select`; for on and off that works at once, `Switch`
+ * - `ChoiceCard` is the same as a card, for a few choices that need a line of explanation each
  */
 const meta: Meta<ChoicesProps> = {
   title: 'Components/Choice',
   component: Choices,
-  subcomponents: { Choice },
+  subcomponents: { Choice, ChoiceCard },
   args: { inline: false },
   argTypes: { children: { control: false } },
 };
@@ -80,5 +81,42 @@ export const Several: StoryObj<ChoicesProps> = {
       await canvas.findByRole('checkbox', { name: 'stable', checked: true }),
     ).toBeVisible();
     await expect(canvas.getByRole('checkbox', { name: 'new' })).toBeChecked();
+  }),
+};
+
+const PLANS = [
+  { id: 'free', title: 'Free', more: 'Three projects, one member.' },
+  { id: 'team', title: 'Team', more: 'Any number of projects, ten members.' },
+  { id: 'company', title: 'Company', more: 'Single sign-on and an audit log.' },
+];
+function Plans() {
+  const [plan, setPlan] = useState('team');
+  return (
+    <Choices role="radiogroup" label="Plan" inline>
+      {PLANS.map(({ id, title, more }) => (
+        <ChoiceCard
+          key={id}
+          type="radio"
+          name="plan"
+          value={id}
+          title={title}
+          checked={plan === id}
+          disabled={id === 'company'}
+          onChange={() => setPlan(id)}
+        >
+          {more}
+        </ChoiceCard>
+      ))}
+    </Choices>
+  );
+}
+/** As cards: the whole card can be pressed, and the keys are those of radio buttons. */
+export const Cards: StoryObj<ChoicesProps> = {
+  render: () => <Plans />,
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole('radio', { name: /Team/u })).toBeChecked();
+    await userEvent.click(canvas.getByText('Three projects, one member.'));
+    await expect(await canvas.findByRole('radio', { name: /Free/u, checked: true })).toBeVisible();
+    await expect(canvas.getByRole('radio', { name: /Company/u })).toBeDisabled();
   }),
 };

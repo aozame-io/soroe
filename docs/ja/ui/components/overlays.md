@@ -6,6 +6,8 @@
 - 詳しい情報や小さい画面のメニュー: `Drawer`
 - ページを操作できるまま、設定や説明を出す: `Popover`
 - 部品についての短い補足: `Tooltip`
+- リンク先の予告: `HoverCard`
+- 行やカードの操作を右クリックで出す: `ContextMenu`
 
 どれも Escape で閉じ、フォーカスは元の場所に戻ります。
 
@@ -35,6 +37,37 @@ export default function OrderMenu() {
 `checked` のある項目はオンとオフを切り替え、メニューは開いたままです。値を選ぶなら [`Select`](./choosing.md) を使ってください。
 
 <!-- props: Menu MenuItem -->
+
+## 同じ操作を右クリックで {#the-same-actions-on-a-right-click}
+
+`ContextMenu` は、コンテキストメニューを求めた場所に `MenuItem` の一覧を開きます。右クリック、長押し、Shift+F10、メニューキーで開きます。
+
+```tsx file=src/FileCard.tsx live=200
+import { CopyIcon, PencilIcon } from '@soroe/icons/react';
+import { Card, ContextMenu, MenuItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function FileCard() {
+  const [last, setLast] = useState('nothing yet');
+  return (
+    <ContextMenu
+      label="Actions for report.pdf"
+      menu={
+        <>
+          <MenuItem title="Duplicate" icon={<CopyIcon />} onClick={() => setLast('Duplicate')} />
+          <MenuItem title="Rename" icon={<PencilIcon />} onClick={() => setLast('Rename')} />
+        </>
+      }
+    >
+      <Card title="report.pdf">Right-click here. Last action: {last}</Card>
+    </ContextMenu>
+  );
+}
+```
+
+そこに操作があると思わない人もいます。タッチの画面には、そのための長押しが無いこともあります。同じ操作を見える所にも置いてください。たとえば行の `Menu` に置きます。
+
+<!-- props: ContextMenu -->
 
 ## ダイアログ {#a-dialog}
 
@@ -189,6 +222,37 @@ export default function PublishHint() {
 
 <!-- props: Tooltip -->
 
+## リンクの下のカード {#a-card-below-a-link}
+
+`HoverCard` は、ポインターかキーボードのフォーカスがリンクにある間、カードを出します。どんな人か、何のページかを書きます。
+
+```tsx file=src/OwnerLink.tsx live=160
+import { Avatar, HoverCard, Link, Stack } from '@soroe/ui/react';
+
+export default function OwnerLink() {
+  return (
+    <HoverCard
+      card={
+        <Stack row gap="m">
+          <Avatar name="Ada Lovelace" />
+          <span>
+            <strong>Ada Lovelace</strong>
+            <br />
+            Design, Tokyo
+          </span>
+        </Stack>
+      }
+    >
+      <Link href="#ada">Ada</Link>
+    </HoverCard>
+  );
+}
+```
+
+タッチの画面には出ません。読み上げソフトはそのままリンクへ進みます。そのため、カードの中身はどれもリンク先のページにも置き、押すものは入れないでください。押すものを入れたいときは [`Popover`](#a-small-panel) を使ってください。
+
+<!-- props: HoverCard -->
+
 ## すべての操作を名前で探す {#all-actions-by-name}
 
 `CommandPalette` では、名前を打って操作を探します。ボタンと、アプリのショートカットで開けるようにします。
@@ -236,4 +300,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: bb2a23e96e69 -->
+<!-- translated from: f151ed76d9a5 -->

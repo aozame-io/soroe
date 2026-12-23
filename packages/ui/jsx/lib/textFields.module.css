@@ -46,16 +46,19 @@ input.code {
   letter-spacing: 0.25em;
 }
 
+/* One control: the field, with its two buttons joined to its end */
 .number {
   display: inline-flex;
-  gap: var(--soroe-space-xs);
-  align-items: center;
+  align-items: stretch;
   max-width: 100%;
 }
 
 .number .number-input {
+  z-index: var(--soroe-layer-raised); /* its focus line over the button beside it */
   width: 8em;
   appearance: textfield;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
 .number-input::-webkit-inner-spin-button {
@@ -63,8 +66,22 @@ input.code {
 }
 
 button.step {
+  width: var(--soroe-control-m);
+  height: auto;
+  margin-inline-start: -1px;
   color: var(--soroe-text);
+  background: var(--soroe-input-bg);
   border: 1px solid var(--soroe-input-border);
+  border-radius: 0;
+}
+
+button.step:last-child {
+  border-start-end-radius: var(--soroe-radius-input);
+  border-end-end-radius: var(--soroe-radius-input);
+}
+
+button.step:focus-visible {
+  z-index: var(--soroe-layer-raised);
 }
 
 input.file {

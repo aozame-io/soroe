@@ -6,6 +6,8 @@
 - 详细信息，或小屏幕上的菜单：`Drawer`
 - 一些设置或说明，同时仍可操作页面：`Popover`
 - 关于控件的几个字：`Tooltip`
+- 链接所指内容的预览：`HoverCard`
+- 右键点击时显示某一行或某张卡片的操作：`ContextMenu`
 
 按 Escape 可以关闭所有这些，焦点会回到原来的位置。
 
@@ -34,6 +36,37 @@ export default function OrderMenu() {
 带有 `checked` 的项目用于开关，并让菜单保持打开。要选择一个值，请使用 [`Select`](./choosing.md)。
 
 <!-- props: Menu MenuItem -->
+
+## 右键点击时的同样操作 {#the-same-actions-on-a-right-click}
+
+`ContextMenu` 在请求上下文菜单的位置打开一个 `MenuItem` 列表：右键点击、长按、Shift+F10 或菜单键。
+
+```tsx file=src/FileCard.tsx live=200
+import { CopyIcon, PencilIcon } from '@soroe/icons/react';
+import { Card, ContextMenu, MenuItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function FileCard() {
+  const [last, setLast] = useState('nothing yet');
+  return (
+    <ContextMenu
+      label="Actions for report.pdf"
+      menu={
+        <>
+          <MenuItem title="Duplicate" icon={<CopyIcon />} onClick={() => setLast('Duplicate')} />
+          <MenuItem title="Rename" icon={<PencilIcon />} onClick={() => setLast('Rename')} />
+        </>
+      }
+    >
+      <Card title="report.pdf">Right-click here. Last action: {last}</Card>
+    </ContextMenu>
+  );
+}
+```
+
+不是每个人都会去那里找操作，触摸屏也可能没有对应的长按。请把同样的操作也放在看得见的地方，例如这一行的 `Menu` 里。
+
+<!-- props: ContextMenu -->
 
 ## 对话框 {#a-dialog}
 
@@ -188,6 +221,37 @@ export default function PublishHint() {
 
 <!-- props: Tooltip -->
 
+## 链接下方的卡片 {#a-card-below-a-link}
+
+指针或键盘焦点位于链接上时，`HoverCard` 会显示一张卡片：这个人是谁，这个页面讲什么。
+
+```tsx file=src/OwnerLink.tsx live=160
+import { Avatar, HoverCard, Link, Stack } from '@soroe/ui/react';
+
+export default function OwnerLink() {
+  return (
+    <HoverCard
+      card={
+        <Stack row gap="m">
+          <Avatar name="Ada Lovelace" />
+          <span>
+            <strong>Ada Lovelace</strong>
+            <br />
+            Design, Tokyo
+          </span>
+        </Stack>
+      }
+    >
+      <Link href="#ada">Ada</Link>
+    </HoverCard>
+  );
+}
+```
+
+触摸屏不会显示它，屏幕阅读器会直接进入链接。所以卡片里的内容在链接指向的页面上也都要有，并且不要放可点击的东西。需要可点击的内容时，请使用 [`Popover`](#a-small-panel)。
+
+<!-- props: HoverCard -->
+
 ## 按名称查找所有操作 {#all-actions-by-name}
 
 `CommandPalette` 通过输入查找操作。请用按钮和应用的快捷键打开它：
@@ -235,4 +299,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: bb2a23e96e69 -->
+<!-- translated from: f151ed76d9a5 -->

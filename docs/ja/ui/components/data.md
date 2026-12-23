@@ -227,7 +227,7 @@ export default function Filters() {
 }
 ```
 
-`onRemove` が無ければ、タグは表示されるだけです。1 つだけなら [`Badge`](./feedback.md#a-state-in-a-word) を使ってください。
+`onRemove` が無ければ、タグは表示されるだけです。`tone` を付けた項目は `Badge` と同じ色になります。状態を表すラベルに使ってください。1 つだけなら [`Badge`](./feedback.md#a-state-in-a-word) を使ってください。
 
 <!-- props: Tags -->
 
@@ -377,4 +377,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: d08009c88d71 -->
+<!-- translated from: ad6f2cdb29e5 -->

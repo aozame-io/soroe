@@ -23,6 +23,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: "Select (the browser's)", have: 'Select', mantine: 'NativeSelect' },
     { title: 'Label, hint and error', have: 'FormField', aria: 'TextField', mantine: 'Input' },
     { title: 'Checkbox and radio', have: 'Choice', aria: 'Checkbox', mantine: 'Checkbox' },
+    { title: 'Choice as a card', have: 'ChoiceCard', mantine: 'Checkbox.Card' },
     {
       title: 'A group of them',
       have: 'Choices',
@@ -100,6 +101,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Dialog', have: 'Dialog', aria: 'Modal', mantine: 'Modal' },
     { title: 'Menu', have: 'Menu', aria: 'Menu', mantine: 'Menu' },
     { title: 'Tooltip', have: 'Tooltip', aria: 'Tooltip', mantine: 'Tooltip' },
+    { title: 'Card below a link', have: 'HoverCard', mantine: 'HoverCard' },
+    { title: 'Menu on a right click', have: 'ContextMenu' },
     {
       title: 'Small surface beside a button',
       have: 'Popover',

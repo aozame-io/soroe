@@ -72,6 +72,45 @@ export default function Toppings() {
 
 <!-- props: Choice Choices -->
 
+## 卡片形式的选项 {#choices-as-cards}
+
+`ChoiceCard` 是卡片形式的单选按钮或复选框，用于数量不多、每个都需要一行说明的选择。整张卡片都可以点击，按键与其中的控件相同。
+
+```tsx file=src/Plans.tsx live
+import { ChoiceCard, Choices, Fieldset } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const PLANS = [
+  { id: 'free', title: 'Free', more: 'Three projects, one member.' },
+  { id: 'team', title: 'Team', more: 'Any number of projects, ten members.' },
+];
+
+export default function Plans() {
+  const [plan, setPlan] = useState('team');
+  return (
+    <Fieldset legend="Plan">
+      <Choices inline>
+        {PLANS.map(({ id, title, more }) => (
+          <ChoiceCard
+            key={id}
+            type="radio"
+            name="plan"
+            value={id}
+            title={title}
+            checked={plan === id}
+            onChange={() => setPlan(id)}
+          >
+            {more}
+          </ChoiceCard>
+        ))}
+      </Choices>
+    </Fieldset>
+  );
+}
+```
+
+<!-- props: ChoiceCard -->
+
 ## 几项中选一项 {#one-of-a-few}
 
 ```tsx file=src/Period.tsx live
@@ -322,4 +361,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: dd19ffe19858 -->
+<!-- translated from: 73edb6663c2a -->

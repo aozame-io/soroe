@@ -226,7 +226,7 @@ export default function Filters() {
 }
 ```
 
-Without `onRemove`, they only show. For a single one, use a [`Badge`](./feedback.md#a-state-in-a-word).
+Without `onRemove`, they only show. An item with a `tone` takes the color of a `Badge`, for labels that say a state. For a single one, use a [`Badge`](./feedback.md#a-state-in-a-word).
 
 <!-- props: Tags -->
 

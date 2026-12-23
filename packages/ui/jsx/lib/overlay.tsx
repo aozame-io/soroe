@@ -34,6 +34,38 @@ export function Tooltip({ text, children }: TooltipProps) {
   );
 }
 
+export type HoverCardProps = {
+  /**
+   * A preview of what the link leads to: a person, a page. Nothing that is only here, and nothing to
+   * press: a touch screen does not show it, and a screen reader goes on to the link.
+   */
+  card: ReactNode;
+  /** The side of the link that the card lines up with. */
+  align?: 'start' | 'center' | 'end';
+  /** The link, or the name that the card says more about. */
+  children: ReactNode;
+};
+
+/**
+ * A card that shows below a link while the pointer or the focus is on it. The pointer can go on to it,
+ * and Escape takes it away. For a few words use `Tooltip`; for what can be pressed, `Popover`.
+ */
+export function HoverCard({ card, align = 'start', children }: HoverCardProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () => (ref.current === null ? undefined : holdTooltip(ref.current, { side: 'below', align })),
+    [align],
+  );
+  return (
+    <span ref={ref} className={s['anchor']}>
+      {children}
+      <span {...MANUAL} className={s['card']}>
+        {card}
+      </span>
+    </span>
+  );
+}
+
 export type PopoverProps = {
   /** The text of the button. */
   label: string;

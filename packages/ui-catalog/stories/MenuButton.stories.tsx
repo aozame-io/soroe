@@ -2,7 +2,7 @@
 import { CopyIcon, EllipsisIcon, PencilIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
-import { Menu, MenuItem, MenuSeparator, type MenuProps } from '@soroe/ui/preact';
+import { Card, ContextMenu, Menu, MenuItem, MenuSeparator, type MenuProps } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
 
@@ -16,11 +16,12 @@ type Args = MenuProps & { onDuplicate: () => void };
  * - Choosing an item closes it. With `checked` items it stays open, to choose more
  * - Arrow keys, Home, End and first letters move. Escape or a click outside closes
  * - With only an icon, still write the name in `label`
+ * - `ContextMenu` opens the same list where the context menu is asked for, such as with a right click
  */
 const meta: Meta<Args> = {
   title: 'Components/MenuButton',
   component: Menu,
-  subcomponents: { MenuItem, MenuSeparator },
+  subcomponents: { MenuItem, MenuSeparator, ContextMenu },
   args: { label: 'Actions', align: 'start', onDuplicate: fn() },
   argTypes: { children: { control: false }, icon: { control: false } },
   render: ({ onDuplicate, ...args }) => (
@@ -64,3 +65,46 @@ export const Keyboard: StoryObj<Args> = {
   }),
 };
 export const IconOnly: StoryObj<Args> = { args: { icon: <EllipsisIcon /> } };
+
+/**
+ * The same actions on a right click, a long press, Shift+F10 or the menu key. Not everybody looks
+ * for them there: keep a `Menu` in sight too.
+ */
+export const RightClick: StoryObj<Args> = {
+  render: ({ onDuplicate }) => (
+    <div className={s['menu']}>
+      <ContextMenu
+        label="Actions for the file"
+        menu={
+          <>
+            <MenuItem title="Duplicate" icon={<CopyIcon />} onClick={onDuplicate} />
+            <MenuItem title="Rename" icon={<PencilIcon />} onClick={onDuplicate} />
+          </>
+        }
+      >
+        <Card title="report.pdf">Right-click this card.</Card>
+      </ContextMenu>
+    </div>
+  ),
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
+    const card = canvas.getByText('Right-click this card.');
+    const item = canvas.getByRole('menuitem', { name: 'Duplicate', hidden: true });
+    await expect(item).not.toBeVisible();
+    const at = card.getBoundingClientRect();
+    card.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        button: 2,
+        clientX: at.left + 40,
+        clientY: at.top + 4,
+      }),
+    );
+    await waitFor(() => expect(item).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(canvas.getByRole('menuitem', { name: 'Rename' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onDuplicate).toHaveBeenCalledOnce();
+    await waitFor(() => expect(item).not.toBeVisible());
+  }),
+};

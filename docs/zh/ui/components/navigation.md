@@ -159,6 +159,8 @@ export default function OrderTabs() {
 
 如果每个视图都应该有自己的地址，那它们就是页面，请使用 `NavList`。
 
+带有 `disabled: true` 的项目仍在这一行中，但不能选择，方向键会跳过它。
+
 <!-- props: Tabs TabPanel -->
 
 ## 展开和收起 {#open-and-close}
@@ -184,4 +186,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 7c642b448f42 -->
+<!-- translated from: 7e3464d3dadd -->

@@ -49,3 +49,16 @@ export const Remove: StoryObj<TagsProps> = {
     await expect(canvas.getByRole('list', { name: 'Filters' })).toHaveFocus();
   }),
 };
+/** `tone` on an item colors it, as a `Badge`. The word says the state; the color only repeats it. */
+export const Tones: StoryObj<TagsProps> = {
+  args: {
+    label: 'Labels',
+    items: [
+      { id: 'bug', title: 'bug', tone: 'danger' },
+      { id: 'review', title: 'needs review', tone: 'warning' },
+      { id: 'ready', title: 'ready', tone: 'success' },
+      { id: 'docs', title: 'docs', tone: 'accent' },
+      { id: 'later', title: 'later' },
+    ],
+  },
+};

@@ -72,6 +72,45 @@ export default function Toppings() {
 
 <!-- props: Choice Choices -->
 
+## Choices as cards
+
+`ChoiceCard` is a radio button or a checkbox as a card, for a few choices that need a line of explanation each. The whole card can be pressed, and the keys are those of the control in it.
+
+```tsx file=src/Plans.tsx live
+import { ChoiceCard, Choices, Fieldset } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const PLANS = [
+  { id: 'free', title: 'Free', more: 'Three projects, one member.' },
+  { id: 'team', title: 'Team', more: 'Any number of projects, ten members.' },
+];
+
+export default function Plans() {
+  const [plan, setPlan] = useState('team');
+  return (
+    <Fieldset legend="Plan">
+      <Choices inline>
+        {PLANS.map(({ id, title, more }) => (
+          <ChoiceCard
+            key={id}
+            type="radio"
+            name="plan"
+            value={id}
+            title={title}
+            checked={plan === id}
+            onChange={() => setPlan(id)}
+          >
+            {more}
+          </ChoiceCard>
+        ))}
+      </Choices>
+    </Fieldset>
+  );
+}
+```
+
+<!-- props: ChoiceCard -->
+
 ## One of a few
 
 ```tsx file=src/Period.tsx live

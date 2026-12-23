@@ -161,6 +161,8 @@ export default function OrderTabs() {
 
 それぞれに別のアドレスが要るなら、それはページです。`NavList` を使ってください。
 
+`disabled: true` の項目は並びに残りますが、選べません。矢印キーはその項目を飛ばします。
+
 <!-- props: Tabs TabPanel -->
 
 ## 開閉 {#open-and-close}
@@ -187,4 +189,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 7c642b448f42 -->
+<!-- translated from: 7e3464d3dadd -->

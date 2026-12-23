@@ -118,10 +118,19 @@ export {
   type StepsProps,
 } from './lib/navigation';
 export { Pagination, type PaginationProps } from './lib/pagination';
+export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
+export { ContextMenu, type ContextMenuProps } from './lib/contextMenu';
 export { Skeleton, type SkeletonProps } from './lib/skeleton';
 export { Toast, type ToastProps } from './lib/toast';
 export { ConfirmDialog, Drawer, type ConfirmDialogProps, type DrawerProps } from './lib/modals';
-export { Popover, Tooltip, type PopoverProps, type TooltipProps } from './lib/overlay';
+export {
+  HoverCard,
+  Popover,
+  Tooltip,
+  type HoverCardProps,
+  type PopoverProps,
+  type TooltipProps,
+} from './lib/overlay';
 export { Avatar, AvatarGroup, type AvatarGroupProps, type AvatarProps } from './lib/avatar';
 export {
   Code,

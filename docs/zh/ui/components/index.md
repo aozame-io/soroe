@@ -20,7 +20,7 @@
 
 该用哪一个，请看[选择](./choosing.md)。
 
-- `Choice`、`Choices`、`Switch`、`SegmentedControl`：选项不多，全部可见
+- `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`：选项不多，全部可见
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`：从列表中选择
 - `Slider`、`RangeSlider`、`Rating`、`ColorPicker`：选择一个值
 
@@ -32,7 +32,7 @@
 
 ## 在页面上方打开 {#open-something-over-the-page}
 
-- `Dialog`、`ConfirmDialog`、`Drawer`、`Popover`：[菜单、对话框和弹出框](./overlays.md)
+- `Dialog`、`ConfirmDialog`、`Drawer`、`Popover`、`HoverCard`、`ContextMenu`：[菜单、对话框和弹出框](./overlays.md)
 
 ## 前往别处 {#go-somewhere}
 
@@ -48,4 +48,4 @@
 
 - `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: 156368a9106b -->
+<!-- translated from: d661da687efa -->

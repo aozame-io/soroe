@@ -86,7 +86,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Side by side, on to the next line when there is no room.':
     '横に並べます。入りきらなければ次の行に折り返します。',
   'The space between: tokens.': '間隔。トークンの大きさです。',
-  'In a row: where what is in it goes.': '横に並べたときの、中身の寄せ方。',
+  'In a row: where what is in it goes. `between` pushes the first and the last to the edges.':
+    '横に並べたときの中身の寄せ方。`between` は最初と最後を両端に寄せます。',
   'What the rows are, for screen readers.': '何の行か。読み上げソフト用です。',
   '`<thead>` and `<tbody>`. The first cell of a row is a `<th scope="row">` when it names the row.':
     '`<thead>` と `<tbody>`。行の名前になる最初のセルは `<th scope="row">` にします。',
@@ -165,6 +166,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What changes in it is read at once. Keep it on the page while it is empty.':
     '中身が変わると、すぐに読み上げられます。空の間もページに置いておきます。',
   'What they are, for screen readers.': '何のタグか。読み上げソフト用です。',
+  '`tone` colors one of them, as a `Badge`: a label that says a state.':
+    '`tone` を付けた項目は `Badge` と同じ色になります。状態を表すラベルに使います。',
+  'Before the words, in their color: `<CheckIcon />`.':
+    '言葉の前に置くアイコン。色は言葉と同じです。例: `<CheckIcon />`',
+  'In the field, before the text: an icon, or a few characters such as `$` or `https://`.':
+    '欄の中の、文字の前に置くもの。アイコンや、`$`、`https://` のような数文字です。',
+  'In the field, after the text: a unit such as `kg`, an icon, or a small button.':
+    '欄の中の、文字の後ろに置くもの。`kg` のような単位、アイコン、小さなボタンです。',
   'Makes each of them removable.': '1 つずつ外せるようにします。',
   'The name of the button that removes one: `(title) => "Remove " + title`.':
     '外すボタンの名前。例: `(title) => "Remove " + title`',
@@ -334,6 +343,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '文の上に太字で出す短い言葉。文が 1 文より長いときに付けます。',
   'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved.':
     '渡すと閉じるボタンが出て、押されたときに呼ばれます。通知を消すのは使う側です。解決するまで残すものには渡しません。',
+  'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved. Take it out of the `NoticeArea`: its time is over, or the user closed it.':
+    '閉じるボタンが出て、押されたときに呼ばれます。ここで `NoticeArea` から取り除きます。時間が過ぎたときにも呼ばれます。',
   'A drawing above the words: `<SearchIcon />`. It says nothing by itself.':
     '言葉の上に出す絵。例: `<SearchIcon />`。絵だけでは何も伝えません。',
   'What is missing, in a few words: `No results`.': '何が無いのかを短く書きます。例: `No results`',
@@ -412,4 +423,24 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`l` has room for a few characters in its middle.': '`l` は真ん中に数文字を書けます。',
   'In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself.':
     '`l` の真ん中に出す文字。目で見るためのものです。例: `70%`。読み上げソフトには値そのものが伝わります。',
+  'A preview of what the link leads to: a person, a page. Nothing that is only here, and nothing to press: a touch screen does not show it, and a screen reader goes on to the link.':
+    'リンク先の予告。人やページのあらましを書きます。ここにしか無いことと、押すものは入れません。タッチの画面には出ず、読み上げソフトはそのままリンクへ進みます。',
+  'The side of the link that the card lines up with.': 'カードをリンクのどちら側にそろえるか。',
+  'The link, or the name that the card says more about.':
+    'リンク。または、カードが詳しく説明する名前。',
+  'What the actions are for, for screen readers: `Actions for the file`.':
+    '何に対する操作かを、読み上げソフトに伝える名前。例: `Actions for the file`。',
+  'What the menu belongs to: a row, a card, a picture.':
+    'このメニューの持ち主。行、カード、絵など。',
+  'The choice, in a few words.': '選択肢を数語で。',
+  'What choosing it means: a price, what comes with it.':
+    '選ぶとどうなるか。値段や、付いてくるものを書きます。',
+  'Before the words: an icon, a picture.': '言葉の前に置くアイコンや絵。',
+  '`circle` for a face or an icon, `box` for a picture or a card. Left out, lines of text.':
+    '`circle` は顔写真やアイコン、`box` は絵やカードの形。省くと文字の行になります。',
+  'Of a `circle` or a `box`, in any CSS length: `40px`, `100%`. A circle is as high as it is wide.':
+    '`circle` と `box` の幅。CSS の長さで書きます。例: `40px`、`100%`。丸の高さは幅と同じになります。',
+  'Of a `box`.': '`box` の高さ。',
+  'A tab with `disabled` is in the row, and can be neither chosen nor reached with the keys.':
+    '`disabled` を付けたタブは並びには出ますが、選べず、キーでも行けません。',
 };

@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { CheckIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { Badge, Dot, type BadgeProps } from '@soroe/ui/preact';
 
@@ -43,3 +44,5 @@ export const Dots: StoryObj<BadgeProps> = {
     </div>
   ),
 };
+/** `icon` puts an icon before the words, in their color. The words still say it all. */
+export const WithIcon: StoryObj<BadgeProps> = { args: { icon: <CheckIcon /> } };

@@ -27,3 +27,28 @@
   padding: 0 var(--soroe-space-m);
   overflow-wrap: anywhere;
 }
+
+/* The colors of a `Badge`, with a line of the same color around */
+.tag.is-accent {
+  color: var(--soroe-accent-text);
+  background: var(--soroe-accent-soft);
+  border-color: color-mix(in srgb, currentcolor 30%, transparent);
+}
+
+.tag.is-success {
+  color: var(--soroe-success);
+  background: var(--soroe-success-soft);
+  border-color: color-mix(in srgb, currentcolor 30%, transparent);
+}
+
+.tag.is-warning {
+  color: var(--soroe-warning);
+  background: var(--soroe-warning-soft);
+  border-color: color-mix(in srgb, currentcolor 30%, transparent);
+}
+
+.tag.is-danger {
+  color: var(--soroe-danger);
+  background: var(--soroe-danger-soft);
+  border-color: color-mix(in srgb, currentcolor 30%, transparent);
+}

@@ -82,7 +82,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What is going on, for screen readers.': '正在进行什么，供屏幕阅读器使用。',
   'Side by side, on to the next line when there is no room.': '横向排列，空间不足时换行。',
   'The space between: tokens.': '间距，取自令牌。',
-  'In a row: where what is in it goes.': '横向排列时内容的对齐方式。',
+  'In a row: where what is in it goes. `between` pushes the first and the last to the edges.':
+    '横向排列时内容的对齐方式。`between` 会把第一个和最后一个推到两端。',
   'What the rows are, for screen readers.': '这些行是什么，供屏幕阅读器使用。',
   '`<thead>` and `<tbody>`. The first cell of a row is a `<th scope="row">` when it names the row.':
     '`<thead>` 和 `<tbody>`。当一行的第一个单元格是该行的名称时，使用 `<th scope="row">`。',
@@ -158,6 +159,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What changes in it is read at once. Keep it on the page while it is empty.':
     '内容变化时会立即朗读。为空时也请保留在页面上。',
   'What they are, for screen readers.': '这些是什么，供屏幕阅读器使用。',
+  '`tone` colors one of them, as a `Badge`: a label that says a state.':
+    '带 `tone` 的项会用和 `Badge` 一样的颜色，用于表示状态的标签。',
+  'Before the words, in their color: `<CheckIcon />`.':
+    '放在文字前的图标，颜色与文字相同：`<CheckIcon />`。',
+  'In the field, before the text: an icon, or a few characters such as `$` or `https://`.':
+    '输入框内、文字之前的内容：图标，或 `$`、`https://` 这样的几个字符。',
+  'In the field, after the text: a unit such as `kg`, an icon, or a small button.':
+    '输入框内、文字之后的内容：`kg` 这样的单位、图标或小按钮。',
   'Makes each of them removable.': '让每一项都可以移除。',
   'The name of the button that removes one: `(title) => "Remove " + title`.':
     '移除按钮的名称：`(title) => "Remove " + title`。',
@@ -319,6 +328,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '文字上方加粗的几个词。内容超过一句话时使用。',
   'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved.':
     '传入后会显示关闭按钮，按下时被调用。通知由应用移除；必须留到问题解决为止的通知不要传。',
+  'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved. Take it out of the `NoticeArea`: its time is over, or the user closed it.':
+    '会显示关闭按钮，按下时被调用。在这里把它从 `NoticeArea` 中移除；时间已到时也会调用。',
   'A drawing above the words: `<SearchIcon />`. It says nothing by itself.':
     '文字上方的图标，例如 `<SearchIcon />`。它本身不表达任何意思。',
   'What is missing, in a few words: `No results`.': '用几个词说明缺少什么，例如 `No results`。',
@@ -394,4 +405,22 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`l` has room for a few characters in its middle.': '`l` 的中间可以写几个字符。',
   'In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself.':
     '显示在 `l` 中间、给眼睛看的文字，例如 `70%`。屏幕阅读器得到的是数值本身。',
+  'A preview of what the link leads to: a person, a page. Nothing that is only here, and nothing to press: a touch screen does not show it, and a screen reader goes on to the link.':
+    '链接所指内容的预览：一个人、一个页面。不要放只在这里才有的内容，也不要放可点击的东西：触摸屏不会显示它，屏幕阅读器会直接进入链接。',
+  'The side of the link that the card lines up with.': '卡片与链接的哪一侧对齐。',
+  'The link, or the name that the card says more about.': '链接，或者卡片要进一步说明的名称。',
+  'What the actions are for, for screen readers: `Actions for the file`.':
+    '这些操作针对什么，供屏幕阅读器使用：`Actions for the file`。',
+  'What the menu belongs to: a row, a card, a picture.':
+    '菜单所属的对象：一行、一张卡片、一张图片。',
+  'The choice, in a few words.': '用几个词说明选项。',
+  'What choosing it means: a price, what comes with it.': '选择它意味着什么：价格、附带的内容。',
+  'Before the words: an icon, a picture.': '放在文字前面：图标、图片。',
+  '`circle` for a face or an icon, `box` for a picture or a card. Left out, lines of text.':
+    '`circle` 用于头像或图标，`box` 用于图片或卡片。省略时为文字行。',
+  'Of a `circle` or a `box`, in any CSS length: `40px`, `100%`. A circle is as high as it is wide.':
+    '`circle` 或 `box` 的宽度，可用任何 CSS 长度：`40px`、`100%`。圆形的高度与宽度相同。',
+  'Of a `box`.': '`box` 的高度。',
+  'A tab with `disabled` is in the row, and can be neither chosen nor reached with the keys.':
+    '带 `disabled` 的标签页仍在这一行中，但不能选择，也不能用按键到达。',
 };

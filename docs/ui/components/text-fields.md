@@ -55,6 +55,33 @@ Set `autoComplete` wherever the browser may know the answer: `name`, `email`, `s
 
 <!-- props: TextField TextArea NumberField SearchField PasswordField CodeField -->
 
+## An icon or a unit in the field
+
+`before` and `after` of a `TextField` put an icon, a unit or a few characters into the field. A press on them goes to the field.
+
+```tsx file=src/Parcel.tsx live
+import { MailIcon } from '@soroe/icons/react';
+import { FormField, Stack, TextField } from '@soroe/ui/react';
+
+export default function Parcel() {
+  return (
+    <Stack>
+      <FormField label="Mail address">
+        {(control) => <TextField {...control} name="mail" type="email" before={<MailIcon />} />}
+      </FormField>
+      <FormField label="Weight (kg)">
+        {(control) => <TextField {...control} name="weight" inputMode="decimal" after="kg" />}
+      </FormField>
+      <FormField label="Site">
+        {(control) => <TextField {...control} name="site" before="https://" />}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+Screen readers do not read them with the name of the field, so the label says the unit too. A small button can go in `after`, and keeps its own press.
+
 ## Files
 
 `FileField` is the file field of the browser. `DropZone` is a larger place to drop files on, and has the button of the browser in it for people

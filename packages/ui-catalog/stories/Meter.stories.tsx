@@ -46,3 +46,21 @@ export const Loading: StoryObj<MeterProps> = {
     </Stack>
   ),
 };
+
+/** A circle for a face and a box for a picture, beside the lines of text. */
+export const Shapes: StoryObj<MeterProps> = {
+  render: () => (
+    <Stack>
+      <Stack row gap="m">
+        <Skeleton shape="circle" width="40px" />
+        <div style={{ flex: 1 }}>
+          <Skeleton lines={2} />
+        </div>
+      </Stack>
+      <Skeleton shape="box" height="96px" />
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('[aria-hidden="true"]')).toHaveLength(3);
+  },
+};

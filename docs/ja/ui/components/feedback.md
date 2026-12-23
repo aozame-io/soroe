@@ -114,6 +114,8 @@ export default function Waiting() {
 }
 ```
 
+`Skeleton` は文字の行の形です。`shape="circle"` は顔写真やアイコン、`shape="box"` は絵の代わりになります（例: `<Skeleton shape="box" height="120px" />`）。
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## 輪で見せる進み具合 {#progress-as-a-ring}
@@ -176,7 +178,7 @@ export default function States() {
 }
 ```
 
-`Dot` は色だけなので、必ず隣に言葉を置きます。
+`Dot` は色だけなので、必ず隣に言葉を置きます。`Badge` の `icon` は言葉の前にアイコンを置きます（`<Badge tone="success" icon={<CheckIcon />}>`）。
 
 <!-- props: Badge Dot -->
 
@@ -203,4 +205,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: fd6493da1d2d -->
+<!-- translated from: ca89e18d066d -->

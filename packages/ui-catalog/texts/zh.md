@@ -64,6 +64,10 @@
 
 不要只靠颜色传达信息：`Dot` 旁边一定要有表达同样意思的文字。
 
+## components-badge--with-icon
+
+用 `icon` 在文字前放一个图标，颜色与文字相同。即使没有图标，只看文字也要能明白。
+
 ## components-button
 
 执行操作的按钮。用动词写明"会发生什么"。
@@ -114,6 +118,11 @@
 
 - 用 `Choices` 归为一组，在 `label` 中写问题。`radio` 要使用相同的 `name`
 - 选项超过 6 个时用 `Select`，立即生效的开关用 `Switch`
+- `ChoiceCard` 是卡片形式的同一种选项，用于数量不多、每个都需要一行说明的选择
+
+## components-choice--cards
+
+卡片形式：整张卡片都可以点击，按键与单选按钮相同。
 
 ## components-colorpicker
 
@@ -305,6 +314,11 @@
 - 选择项目后关闭。带有 `checked` 的项目会保持打开，以便继续选择
 - 用方向键、Home、End 和首字母移动，用 Escape 或点击外部关闭
 - 只显示图标时，也要在 `label` 中写名称
+- `ContextMenu` 在请求上下文菜单的位置（例如右键点击处）打开同样的列表
+
+## components-menubutton--right-click
+
+右键点击、长按、Shift+F10 或菜单键打开同样的操作。不是每个人都会去那里找，所以也要在看得见的地方放一个 `Menu`。
 
 ## components-meter
 
@@ -316,6 +330,10 @@
 ## components-meter--loading
 
 内容加载之前的占位形状。给屏幕阅读器的提示交给 `Spinner` 的 `label`。
+
+## components-meter--shapes
+
+在文字行旁边，用圆形表示头像，用方块表示图片。
 
 ## components-navigation
 
@@ -463,6 +481,10 @@
 - Tab 键只会到达已选的标签。用左右方向键、Home、End 选择其他标签
 - 宽度不够时横向滚动
 
+## components-tabs--disabled
+
+有一个现在不能选的标签页。方向键会跳过它。
+
 ## components-tabs--own
 
 `Tabs` 的 props 不够用时，用 `TabList` 和 `Tab` 自己组合。
@@ -474,6 +496,10 @@
 - 传入 `onRemove` 后可以逐个移除。移除后，焦点会移到旁边的按钮
 - `removeLabel` 要写明移除哪一个（"移除 new"）。如果全部都是"移除"，听起来就无法区分
 - 只有一个简短的词时用 `Badge`
+
+## components-tags--tones
+
+给某一项加上 `tone`，它就会用和 `Badge` 一样的颜色。状态由文字表达，颜色只是再说一遍。
 
 ## components-text
 
@@ -495,6 +521,10 @@
 单行输入框。用 `<label>` 和 `id` 关联，或用 `aria-label` 命名。
 
 值不可用时加上 `invalid`，并在输入框附近用文字写明原因。
+
+## components-textfield--before-and-after
+
+用 `before` 和 `after` 在输入框里放图标、单位或几个字符。点击它们也会让输入框获得焦点。屏幕阅读器不会把单位和输入框的名称一起读出，所以名称里也要写上单位。
 
 ## components-timeline
 
@@ -542,6 +572,11 @@
 - 只写没有它也能使用的内容。在触摸屏上可能不会显示
 - 指针移到显示的文字上也不会消失。按 Escape 消失
 - 只有图标的按钮不需要它：`IconButton` 会直接这样显示自己的 `label`
+- `HoverCard` 以同样的方式在链接下方显示卡片：预览链接指向的内容
+
+## components-tooltip--card
+
+显示在链接下方的预览。触摸屏和屏幕阅读器不会显示卡片，所以其中的内容在链接指向的页面上也都有。
 
 ## components-tooltip--open
 

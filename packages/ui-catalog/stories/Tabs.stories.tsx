@@ -92,3 +92,20 @@ export const Own: StoryObj<TabsProps> = {
     );
   }),
 };
+
+/** One that cannot be chosen now. The arrow keys pass it. */
+export const Disabled: StoryObj<TabsProps> = {
+  args: {
+    items: [
+      { id: 'controls', title: 'Controls' },
+      { id: 'actions', title: 'Actions', disabled: true },
+      { id: 'tests', title: 'Tests' },
+    ],
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole('tab', { name: 'Actions' })).toBeDisabled();
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(canvas.getByRole('tab', { name: 'Tests' })).toHaveFocus();
+  }),
+};

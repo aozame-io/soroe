@@ -72,6 +72,45 @@ export default function Toppings() {
 
 <!-- props: Choice Choices -->
 
+## カードの形の選択肢 {#choices-as-cards}
+
+`ChoiceCard` は、ラジオボタンやチェックボックスをカードの形にしたものです。数が少なく、それぞれに 1 行の説明が要る選択肢に使います。カードのどこを押しても選べます。キーは中にある部品のキーと同じです。
+
+```tsx file=src/Plans.tsx live
+import { ChoiceCard, Choices, Fieldset } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const PLANS = [
+  { id: 'free', title: 'Free', more: 'Three projects, one member.' },
+  { id: 'team', title: 'Team', more: 'Any number of projects, ten members.' },
+];
+
+export default function Plans() {
+  const [plan, setPlan] = useState('team');
+  return (
+    <Fieldset legend="Plan">
+      <Choices inline>
+        {PLANS.map(({ id, title, more }) => (
+          <ChoiceCard
+            key={id}
+            type="radio"
+            name="plan"
+            value={id}
+            title={title}
+            checked={plan === id}
+            onChange={() => setPlan(id)}
+          >
+            {more}
+          </ChoiceCard>
+        ))}
+      </Choices>
+    </Fieldset>
+  );
+}
+```
+
+<!-- props: ChoiceCard -->
+
 ## 少しの中から 1 つ {#one-of-a-few}
 
 ```tsx file=src/Period.tsx live
@@ -323,4 +362,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: dd19ffe19858 -->
+<!-- translated from: 73edb6663c2a -->
