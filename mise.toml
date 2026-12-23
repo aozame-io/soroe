@@ -566,6 +566,17 @@ description = "test:e2e:firefox が使う Firefox を入れる。Linux では --
 depends = ["setup"]
 run = "bunx --bun playwright install firefox"
 
+[tasks."test:sr"]
+description = "本物の読み上げソフトでの試験（Windows は NVDA、macOS は VoiceOver、Linux は Orca）。先に test:sr:install。毎日の実行（.github/workflows/screen-reader.yml）が回す"
+depends = ["setup"]
+# 引数はそのまま Playwright に渡る（例: `mise run test:sr -- manager`）
+run = "bun e2e/screenReader/run.ts"
+
+[tasks."test:sr:install"]
+description = "test:sr の用意。OS の読み上げソフトと、それで読むブラウザを入れる。macOS と Linux では OS に加える変更を先に出して止まるので、読んでから `-- --yes` を付ける"
+depends = ["setup"]
+run = "bun e2e/screenReader/install.ts"
+
 [tasks."test:install:all"]
 description = "公開するパッケージを全部いっしょに npm で入れ、アドオン・Soroe UI・アイコン・ESLint のプラグインを 1 つのプロジェクトで動かす（tests/installAll.ts）。毎日の実行が回す"
 depends = ["setup"]
