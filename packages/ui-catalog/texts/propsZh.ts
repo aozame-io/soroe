@@ -328,6 +328,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '文字上方加粗的几个词。内容超过一句话时使用。',
   'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved.':
     '传入后会显示关闭按钮，按下时被调用。通知由应用移除；必须留到问题解决为止的通知不要传。',
+  'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved. Take it out of the `NoticeArea`: its time is over, or the user closed it.':
+    '会显示关闭按钮，按下时被调用。在这里把它从 `NoticeArea` 中移除；时间已到时也会调用。',
   'A drawing above the words: `<SearchIcon />`. It says nothing by itself.':
     '文字上方的图标，例如 `<SearchIcon />`。它本身不表达任何意思。',
   'What is missing, in a few words: `No results`.': '用几个词说明缺少什么，例如 `No results`。',

@@ -1,14 +1,14 @@
 /** What opens where it is asked for or pointed at: the context menu and the card of a link. */
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
-import { open, standInForPopovers } from './chooseLists';
-import { flush, setupDom, waitFor } from './dom';
-import { all, clear, draw, one } from './stage';
+import { open, standInForPopovers } from '../chooseLists';
+import { flush, setupDom, waitFor } from '../dom';
+import { all, clear, draw, one } from '../stage';
 
 setupDom();
 const { jsx } = await import('#preact');
-const ui = await import('../packages/ui/jsx/index');
-const { placeAt } = await import('../packages/ui/jsx/lib/menuAt');
+const ui = await import('../../packages/ui/jsx/index');
+const { placeAt } = await import('../../packages/ui/jsx/lib/menuAt');
 
 beforeEach(() => {
   standInForPopovers();

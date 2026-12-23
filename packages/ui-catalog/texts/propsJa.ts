@@ -343,6 +343,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '文の上に太字で出す短い言葉。文が 1 文より長いときに付けます。',
   'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved.':
     '渡すと閉じるボタンが出て、押されたときに呼ばれます。通知を消すのは使う側です。解決するまで残すものには渡しません。',
+  'Shows a button to close it, and is called when it is pressed. The app takes the notice away: leave it out for what has to stay until it is solved. Take it out of the `NoticeArea`: its time is over, or the user closed it.':
+    '閉じるボタンが出て、押されたときに呼ばれます。ここで `NoticeArea` から取り除きます。時間が過ぎたときにも呼ばれます。',
   'A drawing above the words: `<SearchIcon />`. It says nothing by itself.':
     '言葉の上に出す絵。例: `<SearchIcon />`。絵だけでは何も伝えません。',
   'What is missing, in a few words: `No results`.': '何が無いのかを短く書きます。例: `No results`',

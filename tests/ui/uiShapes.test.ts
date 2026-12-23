@@ -1,12 +1,12 @@
 /** Choices as cards, the shapes of what is loading, and a tab that cannot be chosen. */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
-import { setupDom } from './dom';
-import { all, clear, draw, one } from './stage';
+import { setupDom } from '../dom';
+import { all, clear, draw, one } from '../stage';
 
 setupDom();
 const { jsx } = await import('#preact');
-const ui = await import('../packages/ui/jsx/index');
+const ui = await import('../../packages/ui/jsx/index');
 
 afterEach(clear);
 
