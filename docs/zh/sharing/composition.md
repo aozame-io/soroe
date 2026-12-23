@@ -19,8 +19,8 @@ export default defineConfig({
 - 键（`design`）是一个简短的 id。ref 中故事的 id 形如 `design_button--primary`，与 Storybook 的格式相同，因此指向
   `?path=/story/design_button--primary` 的链接可以使用。
 - `expanded: false` 让 ref 在侧边栏中默认折叠。
-- 对方的目录必须允许对其 `index.json`（Storybook 6 为 `stories.json`）的跨源请求。Soroe 的开发服务器和 `soroe preview` 默认已经
-  允许。
+- 对方的目录必须允许对其 `index.json`（Storybook 6 为 `stories.json`）的跨源请求。`soroe preview` 默认已经
+  允许。Soroe 的开发服务器允许本机的页面和[允许的主机](../api/main-config.md#security)上的页面。
 - 如果对方是 Soroe 构建，并且有无需登录即可读取的 `soroe-search.json`（0.0.3 之后新增），搜索也会查找其中的文档和说明。
 - 画布会加载 ref 自己的 `iframe.html`。控件等面板属于对方的目录，因此面板中会显示一个链接，用来在那里打开该故事。
 - 无法加载的 ref 不会出现在侧边栏中，浏览器控制台会显示警告。
@@ -69,4 +69,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: bbcf21919d2c -->
+<!-- translated from: b6983fed08ab -->

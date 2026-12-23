@@ -158,8 +158,9 @@ describe('astro', () => {
       title: 'Hi',
       tone: 'danger',
     });
+    const json = { 'content-type': 'application/json' };
     const res = await handle(
-      new Request('http://x/', { method: 'POST', body: JSON.stringify(body) }),
+      new Request('http://x/', { method: 'POST', headers: json, body: JSON.stringify(body) }),
     );
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('本文がありません');
@@ -167,9 +168,26 @@ describe('astro', () => {
     expect(get.status).toBe(405);
     const bad = { ...body, id: '../../package.json' };
     const denied = await handle(
-      new Request('http://x/', { method: 'POST', body: JSON.stringify(bad) }),
+      new Request('http://x/', { method: 'POST', headers: json, body: JSON.stringify(bad) }),
     );
     expect(denied.status).toBe(500);
+    // rendering runs the project's code: not for a form of another website (which cannot send JSON)
+    const form = await handle(
+      new Request('http://x/', { method: 'POST', body: JSON.stringify(body) }),
+    );
+    expect(form.status).toBe(403);
+    const foreign = await handle(
+      new Request('http://x/', {
+        method: 'POST',
+        headers: { ...json, origin: 'https://evil.example' },
+        body: JSON.stringify(body),
+      }),
+    );
+    expect(foreign.status).toBe(403);
+    const broken = await handle(
+      new Request('http://x/', { method: 'POST', headers: json, body: '{' }),
+    );
+    expect(broken.status).toBe(400);
     const other = await loadConfig(join(examples, 'react'));
     const missing = await astroHandler(() => other)(new Request('http://x/'));
     expect(missing.status).toBe(404);

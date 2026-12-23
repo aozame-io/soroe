@@ -7,7 +7,7 @@
  */
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import { isOwnJsonRequest } from './devRequest';
+import { isOwnJsonRequest, type HostRules } from './devRequest';
 import { isRecord } from './guards';
 
 export const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
@@ -79,10 +79,11 @@ export function openInEditorHandler(
   root: () => string,
   open: typeof Bun.openInEditor = Bun.openInEditor,
   lookup: EditorLookup = defaultLookup,
+  hosts?: () => HostRules,
 ): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return reply({}, 'Use POST', 405);
-    if (!isOwnJsonRequest(req)) return reply({}, 'Forbidden', 403);
+    if (!isOwnJsonRequest(req, hosts?.())) return reply({}, 'Forbidden', 403);
     const payload = readPayload(await req.json().catch(() => undefined));
     if (payload === undefined) return reply({}, 'No file was provided to open', 400);
     const path = resolve(root(), payload.file);

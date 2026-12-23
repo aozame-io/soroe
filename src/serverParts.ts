@@ -84,14 +84,13 @@ export function logIndexUpdate(files: string[], ms: number): void {
   log.info(`${log.dim(label)} index updated in ${log.bold(`${String(Math.round(ms))}ms`)}`);
 }
 
-/** JSON that pages of other origins may read. */
-export function openJson(body: string): Response {
+/**
+ * JSON that another catalog may read to compose this one (`refs`). `readable` says which pages
+ * (src/devRequest.ts `readableBy`).
+ */
+export function openJson(body: string, readable: Record<string, string>): Response {
   return new Response(body, {
-    headers: {
-      'content-type': 'application/json',
-      'cache-control': 'no-store',
-      'access-control-allow-origin': '*',
-    },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...readable },
   });
 }
 

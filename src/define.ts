@@ -175,12 +175,25 @@ export type UserConfig = {
   compare?: string | CompareConfig | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
+  /** Storybook's `core` options. Only `allowedHosts` has an effect. */
+  core?: CoreOptions | undefined;
   /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
   /** Storybook's `build` options: `test` is what `build --test` leaves out (all on by default). */
   build?: { test?: TestBuildOptions | undefined } | undefined;
   /** How much the CLI prints (Storybook's `logLevel`): `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. `--loglevel` and `--quiet` win. */
   logLevel?: LogLevel | undefined;
+};
+
+/** Storybook's `core` in main.ts. */
+type CoreOptions = {
+  /**
+   * More names the dev server answers to, such as the name a reverse proxy serves it under.
+   * `.example.com` also covers every subdomain. This machine's own names (`localhost`), addresses and
+   * the `--host` name are always allowed. `true` turns the check off (insecure): a website you visit
+   * could then reach the dev server under a name of its own.
+   */
+  allowedHosts?: string[] | true | undefined;
 };
 
 /** Storybook's `security` in main.ts. */

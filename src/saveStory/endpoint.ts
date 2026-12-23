@@ -7,7 +7,7 @@
 import { extname, resolve } from 'node:path';
 
 import { storyNameFromExport, toId } from '../csf';
-import { isOwnJsonRequest } from '../devRequest';
+import { isOwnJsonRequest, type HostRules } from '../devRequest';
 import { isRecord } from '../guards';
 import { log } from '../log';
 import type { Args, IndexEntry, StoryIndex } from '../types';
@@ -126,10 +126,11 @@ const failure = (error: string, status: number): Response =>
 
 export function saveStoryHandler(
   current: () => Promise<{ root: string; index: StoryIndex }>,
+  hosts?: () => HostRules,
 ): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return failure('Use POST', 405);
-    if (!isOwnJsonRequest(req)) return failure('Forbidden', 403);
+    if (!isOwnJsonRequest(req, hosts?.())) return failure('Forbidden', 403);
     const payload = readPayload(await req.json().catch(() => undefined));
     if (payload === undefined) return failure('Invalid request', 400);
     try {
