@@ -35,6 +35,38 @@ addons.setConfig({
 
 `@soroe/soroe/theming` 的 `themes.light` 和 `themes.dark` 是两个完整的基础主题，`themes.normal` 则跟随操作系统（默认）。
 
+## 尺寸 {#sizes}
+
+主题还可以设置目录界面的尺寸，单位是像素。没有写的项保持默认值：
+
+```ts file=.soroe/manager.ts project=sizes
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'light',
+    fontSize: 16,
+    spacing: 5,
+    controlHeight: 36,
+    smallBorderRadius: 8,
+    pillBorderRadius: 8,
+  }),
+});
+```
+
+| 变量                | 默认值 | 用途                                                                       |
+| ------------------- | ------ | -------------------------------------------------------------------------- |
+| `fontSize`          | 14     | 普通文字。较小和较大的文字按与它的比例变化                                 |
+| `spacing`           | 4      | 间距的步长，所有间隙和内边距都是它的倍数                                   |
+| `controlHeight`     | 28     | 按钮和输入框的高度。不设置时随 `fontSize` 变化：文字每大 1 像素，高 2 像素 |
+| `smallBorderRadius` | 4      | 小部件的圆角：菜单的行、标签、代码                                         |
+| `pillBorderRadius`  | 999    | 胶囊形部件、开关和徽章的圆角。设为 `0` 则变成方角                          |
+
+在手机和平板上，按钮和输入框仍然高出 8 像素，与没有主题时一样。这些尺寸只用于目录界面：文档页面和你的故事保持各自的尺寸。
+
+**与 Storybook 的区别**：Storybook 的主题没有尺寸变量。这五个是 Soroe 自己的。
+
 ## 字体 {#fonts}
 
 目录界面自带用于拉丁字母的 Geist 和 Geist Mono，名称为 `"Soroe Sans"` 和 `"Soroe Mono"`。中文、日文等文字使用系统字体。可以用 `fontBase` 和 `fontCode` 替换它们，主题中没有写到的字体不会被下载。故事不受影响，仍使用项目自己的样式。
@@ -88,7 +120,7 @@ body {
 
 ## 文档页 {#docs-pages}
 
-文档页面与目录界面一样，为浅色或深色。故事背后的方框保持浅色，因为没有深色模式的组件会在深色背景上显示黑色文字；为组件选择名为 `dark` 的[主题](../essentials/themes.md)时，方框也会变为深色。如果要让页面使用自己的主题，不受目录界面影响，请设置 `parameters.docs.theme`：
+文档页面使用目录界面的颜色、圆角和字体：即目录的主题，并按当前显示的浅色或深色。故事背后的方框保持浅色，因为没有深色模式的组件会在深色背景上显示黑色文字；为组件选择名为 `dark` 的[主题](../essentials/themes.md)时，方框也会变为深色。如果要让页面使用自己的主题，不受目录界面影响，请设置 `parameters.docs.theme`：
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -105,13 +137,29 @@ export default preview;
 
 ## 浅色和深色两套主题 {#a-light-and-a-dark-theme}
 
-一个主题只有一个 `base`，所以目录一开始按这种配色显示。用户在设置页面选了另一种配色时，主题的品牌和字体会保留，
-颜色则换成那种配色的基础主题。要为两种配色都指定颜色，不要设置 `theme`，把两套主题作为 `parameters.darkMode.light` 和
-`parameters.darkMode.dark` 交给[深色模式插件](../addons/bundled/dark-mode.md)：工具栏上的按钮会在两者之间切换。
+一个主题只有一个 `base`，所以目录一开始按这种配色显示。用户在设置页面选了另一种配色时，主题的品牌、字体、圆角和尺寸会保留，
+颜色则换成那种配色的基础主题。要为两种配色都指定颜色，请为每种配色各传一个主题：
+
+```ts file=.soroe/manager.ts project=pair
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: {
+    light: create({ base: 'light', brandTitle: 'Acme UI', colorSecondary: '#3d4fd6' }),
+    dark: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#9aa5ff' }),
+  },
+});
+```
+
+目录会显示用户所选配色的那一个，没有选择时按操作系统的设置，文档页面也随之变化。使用[深色模式插件](../addons/bundled/dark-mode.md)时，
+请改为把两套主题作为 `parameters.darkMode.light` 和 `parameters.darkMode.dark` 交给它：工具栏上的按钮会在两者之间切换。
+
+**与 Storybook 的区别**：在 Storybook 中，`theme` 只能是一个主题。
 
 ## 示例 {#examples}
 
-[十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、文档页面，
+[十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: b16821649b05 -->
+<!-- translated from: e395f66e8067 -->

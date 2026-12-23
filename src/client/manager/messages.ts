@@ -14,7 +14,7 @@ import { drawDevice } from './canvas/canvasSize';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
-import { uiTheme } from './settings/uiMode';
+import { docsColors } from './settings/uiMode';
 import { diffArgs, state } from './state';
 import { isHeld } from './toolbar/autoplay';
 import { setCanvasLoading } from './ui';
@@ -29,6 +29,7 @@ let keepActions = false;
 export function requestSelected(app: App, includeDiff: boolean): void {
   if (state.selectedId === undefined) return;
   const { urlArgs, reveal } = state;
+  const colors = docsColors();
   state.urlArgs = undefined;
   state.reveal = undefined;
   app.post({
@@ -40,7 +41,8 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     ...(state.autoplay ? {} : { autoplay: false }),
     globals: state.globals,
     locale: currentLocale(),
-    colorMode: uiTheme().mode,
+    colorMode: colors.mode,
+    ...(colors.theme === undefined ? {} : { colorTheme: colors.theme }),
     ...(reveal?.id === state.selectedId ? { reveal } : {}),
   });
 }

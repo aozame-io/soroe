@@ -38,7 +38,7 @@ export default preview;
 Which mode applies: the one the user picked with the button or on the settings page; else `current`; else the OS setting
 (followed while it changes). The choice is saved in `localStorage`.
 
-Docs pages follow the UI's mode, and so does the page behind a story that uses `stylePreview` or `useDarkMode()`, unless your styles
+Docs pages follow the UI's mode, with the colors of the theme you gave for it, and so does the page behind a story that uses `stylePreview` or `useDarkMode()`, unless your styles
 color it.
 
 Your stories follow the UI's mode. To give them one of their own, pick it under **Light or dark

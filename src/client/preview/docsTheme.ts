@@ -20,31 +20,37 @@ const THEME_VARS = Object.keys(
 /** `parameters.docs.theme` of the page shown. */
 let own: ThemeVars | undefined;
 let uiMode: ColorMode = 'light';
+/** The theme of the catalog UI, when it has colors of its own. */
+let ui: ThemeVars | undefined;
 
 function draw(): void {
   const el = mustFind('#docs-root');
   for (const k of THEME_VARS) el.style.removeProperty(k);
-  const mode = own?.base ?? uiMode;
+  const theme = own ?? ui;
+  const mode = theme?.base ?? uiMode;
   // Light and nothing set: the project's own page shows
-  if (own === undefined && mode === 'light') delete el.dataset['soroeTheme'];
+  if (theme === undefined && mode === 'light') delete el.dataset['soroeTheme'];
   else el.dataset['soroeTheme'] = mode;
-  if (own !== undefined)
-    for (const [k, v] of Object.entries(themeToCssVars(own))) el.style.setProperty(k, v);
-  el.style.colorScheme = own === undefined && mode === 'light' ? '' : mode;
+  if (theme !== undefined)
+    for (const [k, v] of Object.entries(themeToCssVars(theme))) el.style.setProperty(k, v);
+  el.style.colorScheme = theme === undefined && mode === 'light' ? '' : mode;
 }
 
 /**
  * `parameters.docs.theme` (a theme from `@soroe/soroe/theming`) colors docs pages; later layers win.
- * Without one they are light or dark as the catalog UI is. (Storybook leaves them light.)
+ * Without one they have the colors of the catalog UI: its theme (`addons.setConfig({ theme })`, or the
+ * dark mode addon's), light or dark as it is shown. (Storybook leaves them light.)
  */
 export const docsTheme = {
   apply(...layers: unknown[]): void {
     own = toTheme(layers.map((l) => docsThemeOf(l)).findLast((t) => t !== undefined));
     draw();
   },
-  follow(mode: ColorMode): void {
-    if (mode === uiMode) return;
+  follow(mode: ColorMode, theme?: unknown): void {
+    const next = toTheme(theme);
+    if (mode === uiMode && JSON.stringify(next) === JSON.stringify(ui)) return;
     uiMode = mode;
+    ui = next;
     // The page of an error is Soroe's own too
     mustFind('#error-display').dataset['soroeTheme'] = mode;
     draw();

@@ -1,9 +1,16 @@
 /**
  * Light or dark for the UI itself: the user's choice on the settings pages, else the project's
- * `setConfig({ theme })`, else the OS setting. With the dark mode addon, its saved mode is the one
+ * `setConfig({ theme })` (a pair of themes leaves it open), else the OS setting. With the dark mode addon, its saved mode is the one
  * that counts (`registry().uiMode`), so its toolbar button and the settings show the same.
  */
-import { type ColorMode, themes, type ThemeVars, toTheme } from '../../../theming';
+import {
+  type ColorMode,
+  inMode,
+  isPlain,
+  type ThemeVars,
+  toTheme,
+  toThemePair,
+} from '../../../theming';
 import { getConfig, registry } from '../registry';
 import { store } from '../store';
 
@@ -32,24 +39,26 @@ export function chooseMode(mode: ColorMode | undefined): void {
   else uiMode.choose(mode);
 }
 
-/** The project's theme in the mode to show. In the mode it was not made for, only its brand and fonts are kept. */
+/**
+ * The project's theme in the mode to show. Of a pair, the one for that mode. One theme keeps its brand,
+ * fonts and sizes in the mode it was not made for, and gets that mode's colors.
+ */
 export function uiTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
-  const theme = toTheme(getConfig().theme);
+  const config = getConfig().theme;
   // The addon has put its mode into the config already
   const chosen = registry().uiMode === undefined ? chosenMode() : undefined;
-  if (theme === undefined || chosen === undefined || chosen === theme.base)
-    return { mode: chosen ?? theme?.base ?? osMode(), theme };
-  const { brandTitle, brandUrl, brandImage, brandTarget, fontBase, fontCode } = theme;
-  return {
-    mode: chosen,
-    theme: {
-      ...themes[chosen],
-      brandTitle,
-      brandUrl,
-      brandImage,
-      brandTarget,
-      fontBase,
-      fontCode,
-    },
-  };
+  const pair = toThemePair(config);
+  if (pair !== undefined) {
+    const mode = chosen ?? osMode();
+    return { mode, theme: pair[mode] };
+  }
+  const theme = toTheme(config);
+  const mode = chosen ?? theme?.base ?? osMode();
+  return { mode, theme: theme === undefined ? undefined : inMode(theme, mode) };
+}
+
+/** What docs pages are told: the mode, and the theme when it has colors of its own. */
+export function docsColors(): { mode: ColorMode; theme?: ThemeVars } {
+  const { mode, theme } = uiTheme();
+  return theme === undefined || isPlain(theme) ? { mode } : { mode, theme };
 }
