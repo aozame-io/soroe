@@ -178,7 +178,6 @@ export const BUDGETS = {
   base: ['src', 'src/**'],
   max: 40,
   over: {
-    'src/client/manager': 155,
     'src/client/preview': 54,
   },
 };

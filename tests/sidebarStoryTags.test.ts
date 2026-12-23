@@ -1,7 +1,7 @@
 /** `storyTags` of the sidebar tree: a component's and a group's tags as Storybook 11 has them. */
 import { expect, test } from 'bun:test';
 
-import { buildTree } from '../src/client/manager/sidebarTree';
+import { buildTree } from '../src/client/manager/sidebar/sidebarTree';
 import type { IndexEntry } from '../src/types';
 import { entry } from './managerBoot';
 

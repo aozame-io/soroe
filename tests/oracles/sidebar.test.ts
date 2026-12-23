@@ -12,7 +12,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { filterEntries, leafOrder } from '../../src/client/manager/sidebarTree';
+import { filterEntries, leafOrder } from '../../src/client/manager/sidebar/sidebarTree';
 import { sortEntries, type StorySortOrder } from '../../src/csf/storySort';
 import { analyzeCsf } from '../../src/indexer/csfIndexer';
 import type { IndexEntry, StoryIndex } from '../../src/types';

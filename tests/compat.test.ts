@@ -237,7 +237,7 @@ describe('React addons in the manager (happy-dom)', () => {
     if (document.querySelector('#app') === null)
       document.body.append(document.createElement('div'));
     document.body.lastElementChild?.setAttribute('id', 'app');
-    const { renderPage, isPage } = await import('../src/client/manager/pages');
+    const { renderPage, isPage } = await import('../src/client/manager/settings/pages');
     const seen: unknown[] = [];
     function Probe(): ReactNode {
       const state = m.useStorybookState();

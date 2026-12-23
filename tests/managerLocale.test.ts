@@ -47,7 +47,7 @@ describe('manager in Japanese', () => {
     if (automatic === undefined || chinese === undefined) throw new Error('no radios');
     chinese.click();
     await flush();
-    const { uiLocale } = await import('../src/client/manager/locale');
+    const { uiLocale } = await import('../src/client/manager/settings/locale');
     expect(uiLocale()).toBe('zh-CN');
     automatic.click();
     await flush();

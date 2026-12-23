@@ -4,7 +4,7 @@
  */
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
-import { refEntryOf } from './refs';
+import { refEntryOf } from './sidebar/refs';
 import { config, state } from './state';
 import { notify } from './ui';
 

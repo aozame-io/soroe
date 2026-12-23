@@ -1005,7 +1005,7 @@ describe('manager', () => {
   });
 
   test('shortcut labels follow the platform', async () => {
-    const { shortcutLabel } = await import('../src/client/manager/shortcuts');
+    const { shortcutLabel } = await import('../src/client/manager/settings/shortcuts');
     expect(shortcutLabel('search', true)).toBe('⌘ K');
     expect(shortcutLabel('openInIsolation', true)).toBe('⌥ ⇧ I');
     expect(shortcutLabel('prevStory', false)).toBe('Alt ←');

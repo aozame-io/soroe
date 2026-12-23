@@ -1,8 +1,8 @@
 /** The grid page's sections, and how a story is fitted into a cell. */
 import { describe, expect, test } from 'bun:test';
 
-import { gridEntries, gridGroups, gridSections } from '../src/client/manager/gridEntries';
-import { type Box, fitContent, fitViewport } from '../src/client/manager/gridFit';
+import { gridEntries, gridGroups, gridSections } from '../src/client/manager/grid/gridEntries';
+import { type Box, fitContent, fitViewport } from '../src/client/manager/grid/gridFit';
 import { entry } from './managerBoot';
 
 const entries = [

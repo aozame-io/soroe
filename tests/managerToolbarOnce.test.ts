@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { askForToolbar, drawToolbarOnce } from '../src/client/manager/toolbarOnce';
+import { askForToolbar, drawToolbarOnce } from '../src/client/manager/toolbar/toolbarOnce';
 
 test('outside a step the toolbar is drawn at once, each time', () => {
   let drawn = 0;

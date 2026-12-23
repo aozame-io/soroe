@@ -9,8 +9,8 @@ import type { ColorMode } from '../../theming';
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
 import type { ManagerConfig } from './managerConfig';
-import { matchShortcut, type KeyCollection, type KeyEventLike } from './shortcut';
-import { keysOf } from './shortcuts';
+import { matchShortcut, type KeyCollection, type KeyEventLike } from './settings/shortcut';
+import { keysOf } from './settings/shortcuts';
 
 export type { ManagerConfig } from './managerConfig';
 

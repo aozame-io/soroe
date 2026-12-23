@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as Overflow from '../src/client/manager/toolbarOverflow';
+import type * as Overflow from '../src/client/manager/toolbar/toolbarOverflow';
 import { flush, setupDom } from './dom';
 import { $, $$, bootManager, entry, key, managerConfigScript } from './managerBoot';
 
@@ -30,7 +30,7 @@ async function resize(width: number): Promise<void> {
 
 beforeAll(async () => {
   await bootManager({ url: '/?path=/story/card--basic', entries: [entry('Card', 'Basic')] });
-  ({ toolsForBox } = await import('../src/client/manager/toolbarOverflow'));
+  ({ toolsForBox } = await import('../src/client/manager/toolbar/toolbarOverflow'));
   Object.defineProperty($('[role="toolbar"]'), 'clientWidth', { get: () => room });
   spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 28));
 });

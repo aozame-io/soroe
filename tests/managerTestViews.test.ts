@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import type { App } from '../src/client/manager/app';
-import type { TestScope } from '../src/client/manager/testScope';
+import type { TestScope } from '../src/client/manager/testing/testScope';
 import { INITIAL_STATE, type TestWidgetState } from '../src/status/testWidgetState';
 import { setupDom } from './dom';
 import { managerConfigScript } from './managerBoot';
@@ -21,7 +21,7 @@ afterEach(clear);
 const titles = (): string[] => all('[title]').map((el) => el.title);
 
 test('the bar says what its buttons do now', async () => {
-  const { TestBar } = await import('../src/client/manager/testBar');
+  const { TestBar } = await import('../src/client/manager/testing/testBar');
   const bar = (running: boolean, collapsed: boolean, counts: Record<string, number>): void => {
     draw(TestBar, {
       app,
@@ -56,8 +56,8 @@ test('the bar says what its buttons do now', async () => {
 });
 
 test('the title, the time and the buttons of a run', async () => {
-  const { TestView } = await import('../src/client/manager/testView');
-  const { onTestsMessage } = await import('../src/client/manager/testState');
+  const { TestView } = await import('../src/client/manager/testing/testView');
+  const { onTestsMessage } = await import('../src/client/manager/testing/testState');
   const show = (state: Partial<TestWidgetState>, scope?: TestScope): void => {
     onTestsMessage({ type: 'tests', state: { ...INITIAL_STATE, ...state } });
     draw(TestView, { app, scope });
@@ -95,7 +95,7 @@ test('the title, the time and the buttons of a run', async () => {
 });
 
 test('a crash is told once when its stack starts with the message', async () => {
-  const { TestError } = await import('../src/client/manager/testError');
+  const { TestError } = await import('../src/client/manager/testing/testError');
   const error = (message: string, stack?: string): string => {
     draw(TestError, {
       error: stack === undefined ? { message } : { message, stack },

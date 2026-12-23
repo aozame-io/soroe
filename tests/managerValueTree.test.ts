@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { App } from '../src/client/manager/app';
 import type { childrenOf as ChildrenOf } from '../src/client/manager/panels/callText';
-import type { ActionsPanel as Panel } from '../src/client/manager/panelViews';
+import type { ActionsPanel as Panel } from '../src/client/manager/panels/panelViews';
 import type { state as State } from '../src/client/manager/state';
 import { setupDom, waitFor } from './dom';
 import { managerConfigScript } from './managerBoot';
@@ -24,7 +24,7 @@ let childrenOf: typeof ChildrenOf;
 
 beforeAll(async () => {
   ({ state } = await import('../src/client/manager/state'));
-  ({ ActionsPanel } = await import('../src/client/manager/panelViews'));
+  ({ ActionsPanel } = await import('../src/client/manager/panels/panelViews'));
   ({ childrenOf } = await import('../src/client/manager/panels/callText'));
 });
 afterEach(() => {

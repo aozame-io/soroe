@@ -5,7 +5,7 @@ import type { App } from '../src/client/manager/app';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as Registry from '../src/client/manager/registry';
 import type { state as State } from '../src/client/manager/state';
-import type { Toolbar as ToolbarType } from '../src/client/manager/toolbar';
+import type { Toolbar as ToolbarType } from '../src/client/manager/toolbar/toolbar';
 import { setupDom } from './dom';
 import { entry, managerConfigScript } from './managerBoot';
 import { all, clear, draw, named, one } from './stage';
@@ -29,7 +29,7 @@ const starting = (name: string): HTMLElement => one(`[aria-label^="${name}"]`);
 beforeAll(async () => {
   ({ state } = await import('../src/client/manager/state'));
   registry = await import('../src/client/manager/registry');
-  ({ Toolbar } = await import('../src/client/manager/toolbar'));
+  ({ Toolbar } = await import('../src/client/manager/toolbar/toolbar'));
 });
 beforeEach(() => {
   const story = entry('Button', 'One');

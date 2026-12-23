@@ -95,6 +95,22 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `manifest`・`review`・`saveStory`・`testWidget` | AI 向けのマニフェスト、変更の比較、ストーリーの保存、サイドバーからの試験                             |
 | `dev`・`tools`・`skills`・`cli`                 | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                            |
 
+### マネージャーの中（`src/client/manager`）
+
+マネージャーは、画面の場所ごとのフォルダに分ける。直下は、全部の場所が使う土台だけ（起動、状態、URL、アドオンの登録、API）。
+
+| フォルダ   | 中身                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| `sidebar`  | サイドバーの木、行のメニュー、refs、ストーリーを作るダイアログ   |
+| `search`   | 検索、本文の検索の結果、タグの絞り込み                           |
+| `toolbar`  | ツールバーと、そこに並ぶ道具                                     |
+| `canvas`   | ストーリーを映す枠（ビューポート、デバイスの枠、グリッド、輪郭） |
+| `panels`   | 下のパネル（タブ、Controls、Interactions、a11y、保存）           |
+| `testing`  | サイドバーからの試験と、その結果                                 |
+| `review`   | 変更の一覧、前後の比較、レビュー                                 |
+| `grid`     | コンポーネントを並べて見るページ                                 |
+| `settings` | 設定のページ、ショートカット、言語、テーマ                       |
+
 ## 新しいファイルの置き場所
 
 - `src/` の直下にはファイルを足さない。直下は、`package.json` の `exports` にある公開の入口（`index`・`manager`・`previewApi`・
@@ -108,5 +124,4 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ## これから直す所
 
-- `src/client/manager`（約 150 ファイル）を、サイドバー・パネル・試験・レビューなどのフォルダに分ける
 - `tests/`（約 400 ファイル）を、`src/` と同じ話題のフォルダに分ける

@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
-import type * as TagFilter from '../src/client/manager/tagFilter';
+import type * as TagFilter from '../src/client/manager/search/tagFilter';
 import { flush, setupDom } from './dom';
 import { $, $$, bootManager, entry, managerConfigScript } from './managerBoot';
 
@@ -53,7 +53,7 @@ const click = (sel: string): void => {
 let logic: typeof TagFilter;
 
 beforeAll(async () => {
-  logic = await import('../src/client/manager/tagFilter');
+  logic = await import('../src/client/manager/search/tagFilter');
   await bootManager({ url: '/?path=/story/button--primary', entries: ENTRIES });
 });
 

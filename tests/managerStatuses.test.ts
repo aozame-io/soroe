@@ -108,7 +108,7 @@ describe('statuses in the sidebar', () => {
 describe('status filters', () => {
   test('the URL is read at start and written back', async () => {
     expect(initial).toBe('new;!related');
-    const { parseStatusesParam } = await import('../src/client/manager/statuses');
+    const { parseStatusesParam } = await import('../src/client/manager/sidebar/statuses');
     expect(parseStatusesParam('new;!related;bogus;')).toEqual({
       included: ['status-value:new'],
       excluded: ['status-value:affected'],

@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:te
 import type { PlayStep } from '../src/client/channel';
 import type { App } from '../src/client/manager/app';
 import type { PanelSpec } from '../src/client/manager/registry';
-import type { ReviewView } from '../src/client/manager/reviewPage';
+import type { ReviewView } from '../src/client/manager/review/reviewPage';
 import type { state as State } from '../src/client/manager/state';
 import { setupDom } from './dom';
 import { entry, managerConfigScript } from './managerBoot';
@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 test('the review bar tells the place in the review, and stops at its ends', async () => {
-  const { ReviewBar } = await import('../src/client/manager/reviewBar');
+  const { ReviewBar } = await import('../src/client/manager/review/reviewBar');
   const at = (index: number, known = true): void => {
     draw(ReviewBar, {
       storyId: 'a--one',
@@ -68,7 +68,7 @@ test('the review bar tells the place in the review, and stops at its ends', asyn
 });
 
 test('a review of one story, which the index no longer has, and of an unknown time', async () => {
-  const { ReviewPage } = await import('../src/client/manager/reviewPage');
+  const { ReviewPage } = await import('../src/client/manager/review/reviewPage');
   const collections = [{ title: 'A', rationale: 'r', storyIds: ['gone--one'] }];
   const view = {
     review: { title: 'T', description: 'd', collections },
@@ -84,7 +84,7 @@ test('a review of one story, which the index no longer has, and of an unknown ti
 });
 
 test('the changes button says what it shows, in every combination', async () => {
-  const { ChangesButton } = await import('../src/client/manager/changesButton');
+  const { ChangesButton } = await import('../src/client/manager/review/changesButton');
   const label = (active: boolean, added: boolean, modified: boolean): string => {
     draw(ChangesButton, {
       active,
@@ -116,7 +116,7 @@ describe('the Interactions panel', () => {
     { label: 'later', status: 'pending', depth: 1 },
   ];
   const show = async (status: 'running' | 'paused' | 'passed' | 'failed'): Promise<string> => {
-    const { InteractionsPanel } = await import('../src/client/manager/panelViews');
+    const { InteractionsPanel } = await import('../src/client/manager/panels/panelViews');
     state.play = { status, steps, error: status === 'failed' ? 'boom' : undefined };
     draw(InteractionsPanel, { app });
     return BUTTONS.map((name) => (isDisabled(name) ? '-' : 'x')).join('');
@@ -173,7 +173,7 @@ describe('the Interactions panel', () => {
 
 describe('the tools', () => {
   test('a story that sets the globals locks its tools and says so', async () => {
-    const tools = await import('../src/client/manager/essentialTools');
+    const tools = await import('../src/client/manager/toolbar/essentialTools');
     state.storyGlobals = {
       backgrounds: { value: 'dark', grid: true },
       viewport: { value: 'mobile1' },
@@ -192,7 +192,8 @@ describe('the tools', () => {
   });
 
   test('`disable` in the parameters takes them away', async () => {
-    const { BackgroundTools, ViewportTools } = await import('../src/client/manager/essentialTools');
+    const { BackgroundTools, ViewportTools } =
+      await import('../src/client/manager/toolbar/essentialTools');
     for (const Tools of [BackgroundTools, ViewportTools]) {
       state.parameters = {};
       draw(Tools, { app });
@@ -204,7 +205,8 @@ describe('the tools', () => {
   });
 
   test('the grid keeps the color, another size keeps the rotation, and a reset ends it', async () => {
-    const { BackgroundTools, ViewportTools } = await import('../src/client/manager/essentialTools');
+    const { BackgroundTools, ViewportTools } =
+      await import('../src/client/manager/toolbar/essentialTools');
     state.globals = {
       backgrounds: { value: 'dark', grid: false },
       viewport: { value: 'mobile1', isRotated: true },
@@ -225,7 +227,7 @@ describe('the tools', () => {
 });
 
 test('a panel tab: a title that is a function, its count and its status', async () => {
-  const { PanelTabs } = await import('../src/client/manager/panelTabs');
+  const { PanelTabs } = await import('../src/client/manager/panels/panelTabs');
   const { store } = await import('../src/client/manager/state');
   const none = (): undefined => undefined;
   const panels: PanelSpec[] = [
@@ -243,7 +245,7 @@ test('a panel tab: a title that is a function, its count and its status', async 
 });
 
 test('the controls change the args at once, and reset one or all of them', async () => {
-  const { ControlsPanel } = await import('../src/client/manager/controlsPanel');
+  const { ControlsPanel } = await import('../src/client/manager/panels/controlsPanel');
   state.args = { label: 'new', size: 2 };
   state.initialArgs = { label: 'old', size: 1 };
   state.argTypes = Object.fromEntries(

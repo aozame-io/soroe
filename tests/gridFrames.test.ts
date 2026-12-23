@@ -1,8 +1,8 @@
 /** The previews of the grid: which cells get one, and what they are told (happy-dom, without layout). */
 import { afterEach, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-import type { gridFrames as GridFramesOf, GridFrames } from '../src/client/manager/gridFrames';
-import type { inkOf as InkOf } from '../src/client/manager/gridInk';
+import type { gridFrames as GridFramesOf, GridFrames } from '../src/client/manager/grid/gridFrames';
+import type { inkOf as InkOf } from '../src/client/manager/grid/gridInk';
 import { isRecord } from '../src/guards';
 import { fakeWindow, flush, deliver, setupDom } from './dom';
 
@@ -67,8 +67,8 @@ beforeAll(async () => {
     clientWidth: { get: () => 280 },
     clientHeight: { get: () => 210 },
   });
-  ({ gridFrames } = await import('../src/client/manager/gridFrames'));
-  ({ inkOf } = await import('../src/client/manager/gridInk'));
+  ({ gridFrames } = await import('../src/client/manager/grid/gridFrames'));
+  ({ inkOf } = await import('../src/client/manager/grid/gridInk'));
 });
 
 const previewOf = (frame: HTMLIFrameElement): ReturnType<typeof fakeWindow> =>

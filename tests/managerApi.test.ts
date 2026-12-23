@@ -8,7 +8,7 @@ import {
   visibleTools,
   type ManagerContext,
 } from '../src/client/manager/registry';
-import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcut';
+import { matchShortcut, shortcutLabel } from '../src/client/manager/settings/shortcut';
 import { setPageHandler } from '../src/client/manager/storybookApi';
 import { SHARED_STATE_CHANGED, STORY_CHANGED } from '../src/coreEvents';
 import {

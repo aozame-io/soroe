@@ -1,4 +1,4 @@
-/** What stays and what goes when the addons panel is drawn again (src/client/manager/panel.ts). */
+/** What stays and what goes when the addons panel is drawn again (src/client/manager/panels/panel.ts). */
 import { beforeAll, expect, test } from 'bun:test';
 
 import { addPanel } from '../src/client/manager/registry';

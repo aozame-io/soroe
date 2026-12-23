@@ -3,7 +3,7 @@ import { describe, expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, record } from 'fast-check';
 
-import { textSearch, type Piece } from '../../src/client/manager/textSearch';
+import { textSearch, type Piece } from '../../src/client/manager/search/textSearch';
 import type { SearchPart } from '../../src/search/parts';
 import type { IndexEntry, StoryIndex } from '../../src/types';
 import { oracle } from './oracle';

@@ -82,7 +82,7 @@ describe('the grid page', () => {
   });
 
   test('a cell in view is drawn without its interactions, and without the rulers', async () => {
-    const { postToGrid } = await import('../src/client/manager/grid');
+    const { postToGrid } = await import('../src/client/manager/canvas/grid');
     const cell = $('.soroe-grid-picture');
     see([{ target: cell, isIntersecting: true }]);
     deliver({ type: 'previewReady', globalTypes: {}, initialGlobals: {} }, boot.preview.win);
@@ -140,7 +140,7 @@ describe('the grid page', () => {
   test('follows the filters of the sidebar', async () => {
     const { state } = await import('../src/client/manager/state');
     state.tagFilters = { included: ['new'], excluded: [] };
-    const { renderGrid } = await import('../src/client/manager/grid');
+    const { renderGrid } = await import('../src/client/manager/canvas/grid');
     renderGrid({} as never);
     await flush();
     expect(names()).toEqual(['Basic']);

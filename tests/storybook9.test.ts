@@ -11,7 +11,7 @@ import {
   viewportSize,
 } from '../src/client/addons';
 import type { PlayStatus, PlayStep, ToManager } from '../src/client/channel';
-import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcuts';
+import { matchShortcut, shortcutLabel } from '../src/client/manager/settings/shortcuts';
 import { runPlay } from '../src/client/preview/play/run';
 import { createPlaySession } from '../src/client/preview/play/session';
 import { DEVICE_VIEWPORTS } from '../src/client/viewportDevices';

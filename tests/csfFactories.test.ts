@@ -6,8 +6,8 @@ import { describe, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { SidebarProps } from '../src/client/manager/sidebar';
-import { buildTree } from '../src/client/manager/sidebarTree';
+import type { SidebarProps } from '../src/client/manager/sidebar/sidebar';
+import { buildTree } from '../src/client/manager/sidebar/sidebarTree';
 import {
   csfMeta,
   isTagged,

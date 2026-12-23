@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { viewportSize } from '../src/client/addons';
-import { type DeviceShape, deviceShape, fitScale } from '../src/client/manager/deviceFrame';
+import { type DeviceShape, deviceShape, fitScale } from '../src/client/manager/canvas/deviceFrame';
 import { DEVICE_VIEWPORTS } from '../src/viewport';
 
 const shapeOf = (value: string, isRotated = false, picked?: string): DeviceShape => {

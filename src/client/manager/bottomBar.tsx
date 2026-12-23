@@ -11,8 +11,8 @@ import { t } from '../i18n';
 import type { App } from './app';
 import { revealSidebar, shownParts, togglePanel } from './layout';
 import { hasBottomBar } from './narrow';
-import { onRight } from './panelSize';
-import { shortcutLabel } from './shortcuts';
+import { onRight } from './panels/panelSize';
+import { shortcutLabel } from './settings/shortcuts';
 import { state } from './state';
 
 import s from './shell.module.css';
