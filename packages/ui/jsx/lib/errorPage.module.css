@@ -1,0 +1,111 @@
+.error-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  padding: var(--soroe-space-3xl) var(--soroe-space-2xl);
+  font-family: var(--soroe-font);
+  font-size: var(--soroe-text-m);
+  line-height: 1.6;
+  color: var(--soroe-text);
+  text-align: center;
+}
+
+.error-page.is-fill {
+  box-sizing: border-box;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  /* It is the whole page then, so it paints it: also where nothing else does (a file of its own) */
+  background: var(--soroe-bg);
+}
+
+/* The lines of the drawing take the color of the text beside the title */
+.art {
+  flex: none;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: var(--soroe-space-m);
+  color: var(--soroe-text-muted);
+}
+
+.is-compact .art {
+  width: 112px;
+  margin-bottom: 0;
+}
+
+.code {
+  margin: 0;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  letter-spacing: 0.08em;
+}
+
+.title {
+  max-width: 30em;
+
+  /* Japanese breaks between phrases where the browser can, and not in the middle of a word */
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 34em;
+  margin: 0;
+  color: var(--soroe-text-muted);
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  justify-content: center;
+  margin-top: var(--soroe-space-l);
+}
+
+.is-compact .actions {
+  margin-top: var(--soroe-space-xs);
+}
+
+.details {
+  width: 100%;
+  max-width: 44em;
+  margin-top: var(--soroe-space-l);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.details summary {
+  width: fit-content;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  margin: 0 auto;
+  cursor: pointer;
+  border-radius: var(--soroe-radius-m);
+}
+
+.details summary:hover {
+  color: var(--soroe-text);
+  background: var(--soroe-surface-hover);
+}
+
+.details summary:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.details pre {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  margin: var(--soroe-space-m) 0 0;
+  font-family: var(--soroe-font-mono);
+  color: var(--soroe-text);
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-m);
+}

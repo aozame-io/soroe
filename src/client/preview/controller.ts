@@ -20,7 +20,7 @@ import { cleanupSlot, prepareEntry, storyMessage } from './controllerParts';
 import { createDocsEdits, patchArgs, resetArgs } from './docsArgs';
 import { drawDocs } from './docsPage';
 import { isTranslated } from './docsTranslate';
-import { applyGlobals, mustFind, showError, startPage } from './dom';
+import { applyGlobals, mustFind, showError, startPage, StoryNotFoundError } from './dom';
 import { editsOf, overriddenArgs, type Current } from './overrides';
 import { createPlaySession, type PlayAction } from './play/session';
 import { createRedraws, type Redraws } from './redraws';
@@ -226,8 +226,7 @@ export function createController(o: ControllerOptions) {
     errorEl.hidden = true;
     const entry = index.entries[id];
     try {
-      if (entry === undefined)
-        throw new Error(`Story "${id}" not found. It may have been renamed or removed.`);
+      if (entry === undefined) throw new StoryNotFoundError(id);
       await (entry.type === 'docs' || viewMode === 'docs'
         ? showDocs(entry, mine)
         : showStory(entry, mine, overrides));

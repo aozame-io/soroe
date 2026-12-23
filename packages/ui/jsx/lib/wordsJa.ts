@@ -1,6 +1,7 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { errorsJa } from './wordsErrors';
 
 export const ja: Words = {
   ...jaChat,
@@ -54,6 +55,8 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  errors: errorsJa,
+  details: '詳細',
   seek: '再生位置',
   timeOf: (time, total) => `${total} のうち ${time}`,
   play: '再生',

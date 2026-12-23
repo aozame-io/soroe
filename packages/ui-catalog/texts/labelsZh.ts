@@ -149,4 +149,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Download: '保存按钮',
   'Whole Page': '整页',
   'Long File': '长文件',
+  'Drawing Alone': '只用插图',
+  Kinds: '种类',
+  'Part Of A Page': '页面的一部分',
+  'Whole Window': '铺满窗口',
 };

@@ -4,6 +4,7 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { errorsEn, type ErrorWords } from './wordsErrors';
 
 export type Words = ChatWords & {
   /** Calendar */
@@ -72,6 +73,10 @@ export type Words = ChatWords & {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** ErrorPage: what each kind of error says when the app gives no words of its own. */
+  errors: ErrorWords;
+  /** ErrorPage: the line that opens the technical message. */
+  details: string;
   /** Players: the name of the line that shows where a sound or a video is, and of its volume. */
   seek: string;
   /** Where it is, of how long it is: `1 minute, 5 seconds of 3 minutes, 20 seconds`. */
@@ -158,6 +163,8 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  errors: errorsEn,
+  details: 'Details',
   seek: 'Seek',
   timeOf: (time, total) => `${time} of ${total}`,
   play: 'Play',
