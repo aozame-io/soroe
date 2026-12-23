@@ -68,10 +68,16 @@
   border-end-end-radius: inherit;
 }
 
-/* On the field itself, below the buttons: that is where the typing goes */
-.text:focus {
+/* The field draws no ring of its own: inside the frame its corners would be square under the buttons */
+.text:focus,
+.editor [role="textbox"]:focus {
+  outline: none;
+}
+
+/* While the text has the focus the ring is on the whole frame, so it has the frame's round corners */
+.editor:has(.text:focus, [role="textbox"]:focus) {
   outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
+  outline-offset: -1px;
 }
 
 .text::placeholder {
