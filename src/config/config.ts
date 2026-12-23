@@ -24,7 +24,7 @@ import {
   namedFramework,
   strictMode,
 } from '../options/frameworkOptions';
-import { toCompareRefs, toRefConfigs, toRefs, type Ref } from '../options/refs';
+import { toCompareRefs, toRefConfigs, toRefs, type CompareRef, type Ref } from '../options/refs';
 import { mcpEndpoint } from '../request/mcpHttp';
 import { toVisualSettings, type VisualSettings } from '../visual/visualSettings';
 import { findViteConfig, type ViteProject } from '../vite';
@@ -112,7 +112,7 @@ export type ResolvedConfig = {
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
   /** The catalogs to compare with, the one shown first first. A title is empty when the config has none. */
-  compare: Ref[];
+  compare: CompareRef[];
   /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
   mcpEndpoint: string;
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */

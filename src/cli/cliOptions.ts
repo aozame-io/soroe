@@ -67,7 +67,7 @@ ${log.bold('Options')}
   --compare <url>    dev / build: compare stories with this catalog, before and after (compare).
                      Several, as <title>=<url>, give points in the past to choose from
   --review <ref>     build: add a review page of the stories changed since this git ref (e.g.
-                     origin/main)
+                     origin/main). Several go with the --compare catalogs, in their order
   --mcp <host>       build: add the function that answers /mcp on this host from the built
                      files (cloudflare)
   --preview-only     dev / build: the canvas (iframe.html) without the catalog UI
@@ -122,7 +122,7 @@ export const OPTIONS = {
   'no-open': { type: 'boolean', default: false },
   'initial-path': { type: 'string' },
   compare: { type: 'string', multiple: true },
-  review: { type: 'string' },
+  review: { type: 'string', multiple: true },
   mcp: { type: 'string' },
   'exact-port': { type: 'boolean', default: false },
   https: { type: 'boolean', default: false },

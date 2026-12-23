@@ -119,13 +119,23 @@ export type CompareConfig = {
   url: string;
   /** What the UI calls it. Default: "Before". */
   title?: string | undefined;
+  /**
+   * The git ref (a tag, branch or commit) this catalog was built from. With `soroe build --review`,
+   * the catalog gets a list of the stories changed since that ref, shown when this catalog is chosen.
+   */
+  ref?: string | undefined;
 };
 
+/** A catalog of `compare` after validation. */
+export type CompareRef = Ref & { ref?: string };
+
 /** Validates one catalog of `compare` (a url, or `{ url, title }`). The title is empty when there is none. */
-export function toCompareRef(value: unknown): Ref | undefined {
+export function toCompareRef(value: unknown): CompareRef | undefined {
   const raw = typeof value === 'string' ? { url: value } : value;
   if (!isRecord(raw)) return undefined;
-  return toRefs({ compare: { ...raw, title: stringOr(raw['title'], '') } })[0];
+  const ref = toRefs({ compare: { ...raw, title: stringOr(raw['title'], '') } })[0];
+  const from = stringOr(raw['ref'], '');
+  return ref === undefined || from === '' ? ref : { ...ref, ref: from };
 }
 
 /**
@@ -133,7 +143,7 @@ export function toCompareRef(value: unknown): Ref | undefined {
  * address (`compareWith=`), made of its title; a catalog without a title, or with a title that leaves
  * nothing, is `compare`. The same id a second time gets `-2`, and so on.
  */
-export function toCompareRefs(value: unknown): Ref[] {
+export function toCompareRefs(value: unknown): CompareRef[] {
   const taken = new Set<string>();
   return (Array.isArray(value) ? value : [value]).flatMap((raw: unknown) => {
     const ref = toCompareRef(raw);

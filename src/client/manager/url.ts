@@ -69,7 +69,7 @@ export function syncUrl(replace = true): void {
       : [`tags=${encodeURIComponent(tags).replaceAll('%3B', ';').replaceAll('%24', '$')}`]),
     ...(state.compare === undefined ? [] : [`compare=${state.compare}`]),
     // The first catalog needs no name: links from before there were several stay as they are
-    ...(state.compare === undefined || state.compareWith === undefined
+    ...(state.compareWith === undefined
       ? []
       : [`compareWith=${encodeURIComponent(state.compareWith)}`]),
     ...(statuses === undefined ? [] : [`statuses=${statuses}`]),

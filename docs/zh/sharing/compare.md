@@ -59,8 +59,48 @@ export default defineConfig({
 bunx soroe build -o review --compare main=./main --compare v2.0=./v2.0
 ```
 
-Soroe 不会构建过去的目录：请像[用于 pull request](#for-a-pull-request)那样，从各自的标签或提交构建。每一个都是完整的目录，
-所以每增加一个时间点，要上传的文件夹就增大一次构建的大小。目录只在有人选择它时才加载。
+第一个 `=` 之前的部分是标题，除非其中有 `/`、`:`、`?` 或 `#`。本身带有 `=` 的相对地址请以 `./` 开头。
+
+目录只在有人选择它时才加载。
+
+### 自各个时间点以来的变化 {#what-changed-since-each-point}
+
+[更改的故事列表](#the-stories-that-changed)也随所选的时间点变化。用配置中的 `ref` 说明每个目录是从哪个 git ref 构建的，
+或者按相同的顺序，为每个 `--compare` 写一个 `--review`：
+
+```ts file=soroe.config.ts project=refs
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: [
+    { url: './main', title: 'main' },
+    { url: './v2.0', title: 'v2.0', ref: 'v2.0' },
+  ],
+});
+```
+
+这样，`soroe build --review origin/main` 会为每个有 ref 的目录写出一个列表：第一个是自 `origin/main` 以来更改的故事，
+第二个是自 `v2.0` 以来更改的故事。审查页面上有与比较相同的时间点列表，侧边栏标记所选时间点的故事，从页面打开的故事
+会与该时间点比较。没有 ref 的目录显示第一个目录的列表。列表需要 git 历史，所以只在使用 `--review` 时写出。
+
+### 构建过去的目录 {#building-the-catalogs-from-before}
+
+Soroe 不会构建它们：每个目录都需要其提交对应的依赖。如果每次发布都已经公开了目录，把这些地址写进 `compare`，
+就什么都不用构建。否则，把每个 ref 检出到各自的文件夹并在那里构建；要先构建当前分支，因为构建会清空输出文件夹：
+
+```sh
+bunx soroe build -o review \
+  --compare main=./main --review origin/main \
+  --compare v2.0=./v2.0 --review v2.0
+for ref in origin/main v2.0; do
+  git worktree add "../at-${ref##*/}" "$ref"
+  (cd "../at-${ref##*/}" && bun install && bunx soroe build -o "$OLDPWD/review/${ref##*/}")
+done
+bunx soroe preview -o review
+```
+
+每一个都是完整的目录，所以每增加一个时间点，要上传的文件夹就增大一次构建的大小。标签不会改变：在 CI 中，
+把标签的目录放进以提交为键的缓存，就只需重新构建当前分支和 `main`。
 
 ## 用于 pull request {#for-a-pull-request}
 
@@ -107,4 +147,4 @@ git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请
 - 与你的目录同源的目录（例如上面的 `before` 文件夹）会与你的滚动同步移动；如果它是用 Soroe 构建的，切换到其他故事时也不会重新加载。
   位于其他源的目录会在每次切换故事时重新加载，滚动时也会稍晚一点跟上；这种情况下，一起滚动需要两边都使用此版本的 Soroe：与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: c9dcb17881e7 -->
+<!-- translated from: 7dedced62988 -->

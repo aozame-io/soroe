@@ -6,7 +6,6 @@ import { isRecord, stringArray, stringOr } from '../../../guards';
 import { t } from '../../i18n';
 import { store } from '../store';
 
-const FILE = 'review.json';
 const SEEN = 'reviewSeen';
 
 export type ChangedStories = {
@@ -29,9 +28,9 @@ type Review = {
 const strings = (v: unknown): string[] => stringArray(v) ?? [];
 
 /** Nothing when the file is missing, for example because the host did not get it. */
-export async function loadChangedStories(): Promise<ChangedStories | undefined> {
+export async function loadChangedStories(file: string): Promise<ChangedStories | undefined> {
   try {
-    const res = await fetch(FILE);
+    const res = await fetch(file);
     const v: unknown = await res.json();
     if (!res.ok || !isRecord(v)) return undefined;
     return {
@@ -87,12 +86,18 @@ export const changesOf = (list: ChangedStories): Record<string, string> =>
     ),
   );
 
-/** The stories opened from the review. The next commit starts anew: they may have changed again. */
-export function seenStories({ head }: ChangedStories): ReadonlySet<string> {
+/**
+ * The stories opened from the review. The next commit starts anew: they may have changed again. So
+ * does another point to compare with: the same story was seen beside another version.
+ */
+export function seenStories({ head, since }: ChangedStories): ReadonlySet<string> {
   const saved = store.get(SEEN);
-  return new Set(isRecord(saved) && saved['head'] === head ? strings(saved['ids']) : []);
+  // Marks from before there were several points name no point
+  const same = isRecord(saved) && saved['head'] === head && (saved['since'] ?? since) === since;
+  return new Set(same ? strings(saved['ids']) : []);
 }
 
 export function markSeen(list: ChangedStories, id: string): void {
-  store.set(SEEN, { head: list.head, ids: [...new Set([...seenStories(list), id])] });
+  const ids = [...new Set([...seenStories(list), id])];
+  store.set(SEEN, { head: list.head, since: list.since, ids });
 }
