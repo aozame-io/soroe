@@ -1,0 +1,61 @@
+/* "Recently opened", in place of the tree while the search box is focused and empty (./recentList.tsx) */
+.recent ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--soroe-space-xs) 0 var(--soroe-space-m);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+}
+
+/* Stronger than Link's own class, whichever stylesheet comes first */
+.recent .item {
+  display: flex;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  color: var(--soroe-text);
+  text-decoration: none;
+  border-radius: var(--soroe-radius-s);
+}
+
+.recent .item:hover,
+.recent .item.is-active {
+  background: var(--soroe-surface-hover);
+}
+
+/* Where the arrow keys in the search box are */
+.recent .is-active {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -2px;
+}
+
+.item > svg {
+  flex: none;
+  margin-top: var(--soroe-space-2xs);
+  color: var(--soroe-text-muted);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  gap: var(--soroe-space-2xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.path {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}

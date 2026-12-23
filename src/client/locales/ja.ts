@@ -499,6 +499,8 @@ export const ja = {
   '{n} result': '{n} 件見つかりました',
   '{n} results': '{n} 件見つかりました',
   'In docs and descriptions': 'ドキュメントと説明の中',
+  'Recently opened': '最近開いた項目',
+  'Clear recently opened items': '最近開いた項目を消す',
   'Searching docs and descriptions…': 'ドキュメントと説明を検索中…',
   'Show more': 'もっと見る',
   'Docs page': 'ドキュメント',

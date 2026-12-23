@@ -30,6 +30,7 @@ import { dispatchEvent, getConfig, onConfig } from './registry';
 import { loadChanges, onChangesMessage, renderChangesButton } from './review/changes';
 import { renderCompare } from './review/compare';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review/review';
+import { noteOpened } from './search/recent';
 import { listenToSearch } from './search/search';
 import { refreshTexts } from './search/textResults';
 import { handleShortcut, installKeyboard } from './settings/keyboard';
@@ -110,7 +111,7 @@ const app: App = {
           app.renderSidebar();
         },
       },
-      below.after,
+      below,
     );
   },
   renderPanel: () => {
@@ -145,6 +146,7 @@ function select(id: string, push: boolean): void {
   syncUrl(!push);
   applyLayout(app);
   if (changed) dispatchEvent(STORY_CHANGED, [id]);
+  noteOpened(id);
   app.renderSidebar();
   app.renderPanel();
   requestAnimationFrame(() =>

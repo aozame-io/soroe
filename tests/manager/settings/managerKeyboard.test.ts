@@ -194,6 +194,8 @@ describe('popups', () => {
     button.click();
     $('.soroe-search').focus();
     expect(expanded(button)).toBe('false');
+    // focused and empty, the box shows what was opened last in place of the tree
+    $('.soroe-search').blur();
   });
 
   test('the row menu gives the focus back to the row it was opened from', async () => {

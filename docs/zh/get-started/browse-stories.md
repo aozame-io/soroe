@@ -9,7 +9,7 @@
 侧边栏列出所有组件及其故事，按标题中的斜杠分组（`Components/Forms/TextField`）。最上层的分组可以显示为区域标题（“根”），也可以显示为文件夹，参见
 [侧边栏与 URL](../configure/sidebar-and-urls.md)。
 
-- **搜索**：按 `⌘ K` / `Ctrl K`。可以匹配标题和故事名称：输入的每个词都必须出现，顺序不限（`forms button`、`Forms/Button`）。也可以搜索[文档和说明中的文字](#search-in-docs-and-descriptions)。
+- **搜索**：按 `⌘ K` / `Ctrl K`。可以匹配标题和故事名称：输入的每个词都必须出现，顺序不限（`forms button`、`Forms/Button`）。也可以搜索[文档和说明中的文字](#search-in-docs-and-descriptions)。搜索框获得焦点且为空时，侧边栏会像 Storybook 一样列出最近打开的项目，每个组件一行。可以用方向键和 `Enter` 选择一行，也可以点击。垃圾桶按钮可清除列表。
 - **按标签筛选**：使用搜索框旁边的按钮。可以包含或排除标签，也可以使用针对文档页、带有 play 函数的故事和测试的内置筛选项。所选内容保留在 URL 中（`tags=`），因此可以分享筛选后的
   视图。
 - 如果组件有**文档页**，它会显示为组件的第一个条目（参见 [Autodocs](../writing-docs/autodocs.md)）；独立的 Markdown 或 MDX 页面则显示在其标题所决定的位置。
@@ -142,4 +142,4 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: 36d4794148d6 -->
+<!-- translated from: 19ea745b2bf5 -->

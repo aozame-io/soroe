@@ -5,13 +5,19 @@ import { render, type ComponentChildren } from '#preact';
 
 import { Sidebar, type SidebarProps } from './sidebar';
 
-/** Draws the tree in `body`, with `after` below it. */
-export function drawSidebar(body: HTMLElement, p: SidebarProps, after?: ComponentChildren): void {
+/** Draws the tree in `body`, with `after` below it; or `instead`, where there is one. */
+export function drawSidebar(
+  body: HTMLElement,
+  p: SidebarProps,
+  { after, instead }: { after?: ComponentChildren; instead?: ComponentChildren } = {},
+): void {
   render(
-    <>
-      <Sidebar p={p} />
-      {after}
-    </>,
+    instead ?? (
+      <>
+        <Sidebar p={p} />
+        {after}
+      </>
+    ),
     body,
   );
 }
