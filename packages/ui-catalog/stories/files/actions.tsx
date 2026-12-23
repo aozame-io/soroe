@@ -19,7 +19,7 @@ export type Doing = {
   isTrash: boolean;
   toTrash: (files: Files) => void;
   restore: (files: Files) => void;
-  download: () => void;
+  download: (files: Files) => void;
   star: (files: Files, on: boolean) => void;
   setRenaming: (id: string) => void;
   /** Says which files the dialog that opens is about. */
@@ -53,7 +53,7 @@ export function FileActions({ files, isTrash, ...doing }: ActionsProps) {
       {isAlone ? (
         <MenuItem title="Share…" icon={<ShareIcon />} opens="files-share" onClick={ask} />
       ) : null}
-      <MenuItem title="Download" icon={<DownloadIcon />} onClick={download} />
+      <MenuItem title="Download" icon={<DownloadIcon />} onClick={() => download(files)} />
       <MenuItem
         title={isStarred ? 'Remove the star' : 'Add a star'}
         icon={<StarIcon />}
@@ -91,7 +91,7 @@ export function ChosenActions({ files, isTrash, ...doing }: ActionsProps) {
     </>
   ) : (
     <>
-      <Button {...quiet} onClick={download}>
+      <Button {...quiet} onClick={() => download(files)}>
         Download
       </Button>
       <Button {...quiet} opens="files-move" onClick={ask}>

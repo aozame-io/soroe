@@ -95,7 +95,8 @@ cannot be opened or moved.
 ## What is chosen
 
 `SelectionBar` says how many are chosen, and has the actions for them. Leave it there while nothing is chosen: it keeps
-its height, so the list does not jump, and `idle` stands in it. It works with a `DataTable` too.
+its height, so the list does not jump, and `idle` stands in it. It works with a `DataTable` too. On a
+phone only two short actions fit in the line, and more of them make it higher: put the others in a `Menu`.
 
 ```tsx file=src/ChosenFiles.tsx live=160
 import { Button, FileBrowser, SelectionBar, type FileItem } from '@soroe/ui/react';

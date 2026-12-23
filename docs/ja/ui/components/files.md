@@ -86,7 +86,7 @@ export default function Upload({ files, send }: Props) {
 
 ## 選んだもの {#what-is-chosen}
 
-`SelectionBar` には、選んだ数と、選んだものにできる操作が出ます。何も選んでいない間も置いたままにします。高さが変わらないのでリストが動かず、その間は `idle` が出ます。`DataTable` とも一緒に使えます。
+`SelectionBar` には、選んだ数と、選んだものにできる操作が出ます。何も選んでいない間も置いたままにします。高さが変わらないのでリストが動かず、その間は `idle` が出ます。`DataTable` とも一緒に使えます。スマホで 1 行に入るのは短い操作 2 つくらいで、それより多いとバーが高くなります。残りは `Menu` に入れます。
 
 ```tsx file=src/ChosenFiles.tsx live=160
 import { Button, FileBrowser, SelectionBar, type FileItem } from '@soroe/ui/react';
@@ -178,4 +178,4 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 カタログに、ここの部品で作った見本の画面があります。上のフォルダへのリンク、アップロード、共有、移動、ゴミ箱、プレビューがそろっています。[ファイルをコピーし](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)、サーバーへのリクエストを `useStorage.ts` に書きます。
 
-<!-- translated from: a8d30a8f1136 -->
+<!-- translated from: e74758aa2dbb -->

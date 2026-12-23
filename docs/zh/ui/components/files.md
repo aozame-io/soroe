@@ -86,7 +86,7 @@ export default function Upload({ files, send }: Props) {
 
 ## 所选内容 {#what-is-chosen}
 
-`SelectionBar` 显示选择了多少个，以及可以对它们做的操作。没有选择时也请保留它：高度不变，列表就不会跳动，这时里面显示 `idle`。它也可以和 `DataTable` 一起使用。
+`SelectionBar` 显示选择了多少个，以及可以对它们做的操作。没有选择时也请保留它：高度不变，列表就不会跳动，这时里面显示 `idle`。它也可以和 `DataTable` 一起使用。在手机上一行只放得下两个简短的操作，再多就会变高，其余的请放进 `Menu`。
 
 ```tsx file=src/ChosenFiles.tsx live=160
 import { Button, FileBrowser, SelectionBar, type FileItem } from '@soroe/ui/react';
@@ -178,4 +178,4 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 组件目录里有一个用这些组件搭建的示例：带有上级链接的文件夹、上传、共享、移动、回收站和预览。[复制它的文件](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)，并把你的请求写进 `useStorage.ts`。
 
-<!-- translated from: a8d30a8f1136 -->
+<!-- translated from: e74758aa2dbb -->

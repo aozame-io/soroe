@@ -128,7 +128,7 @@ export function FileRow<T extends FileItem>(props: FileRowProps<T>) {
         </span>
         <span className={s['text']}>
           {props.isRenaming ? (
-            <FileRename name={name} className={s['rename']} onEnd={props.onRename} />
+            <FileRename name={name} onEnd={props.onRename} />
           ) : (
             <span className={s['line']}>
               {open === undefined ? (

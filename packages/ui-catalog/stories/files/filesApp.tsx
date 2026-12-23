@@ -29,7 +29,7 @@ import { pathTo, type Stored } from './data';
 import { Details } from './details';
 import { insideOf } from './inside';
 import { MoveDialog } from './move';
-import { Marks, Nothing, Pages } from './parts';
+import { DownloadBar, DownloadProgress, Marks, Nothing, Pages } from './parts';
 import { ShareDialog } from './share';
 import { useStorage, type Storage } from './useStorage';
 
@@ -74,7 +74,7 @@ type BrowserProps = Omit<FilesProps, 'files' | 'page'> & {
 };
 
 function Browser({ page, onPage, storage, ...first }: BrowserProps) {
-  const { files, change, remove, addFolder, upload } = storage;
+  const { files, change, remove, addFolder, upload, downloading } = storage;
   const toast = useToast();
   const { locale } = useUi();
   const [, section = 'files', folder = null] = page.split('/');
@@ -126,7 +126,10 @@ function Browser({ page, onPage, storage, ...first }: BrowserProps) {
     setSelected([]);
     toast('Restored.');
   };
-  const download = (): void => toast('Your app starts the download here.');
+  const download = (some: readonly Stored[]): void => {
+    const name = some.length === 1 ? (some[0]?.name ?? '') : 'Chosen files';
+    storage.download(name, () => toast('Downloaded.'));
+  };
   const star = (some: readonly Stored[], starred: boolean): void => {
     change(idsOf(some), { starred });
   };
@@ -234,17 +237,24 @@ function Browser({ page, onPage, storage, ...first }: BrowserProps) {
             : {})}
         />
       </Stack>
+      {downloading === undefined ? null : (
+        <DownloadBar now={downloading} onCancel={storage.cancelDownload} />
+      )}
       {/* In the order of the list, so that the next file is the one below */}
       <FilePreview
         items={sortFiles(items, sort, locale, OWN)}
         current={shown}
         onCurrent={setShown}
         // oxlint-disable-next-line react/no-unstable-nested-components -- called as a function, not drawn as a component
-        actions={() => (
-          <Button quiet onClick={download}>
-            Download
-          </Button>
-        )}
+        actions={(file) =>
+          downloading === undefined ? (
+            <Button quiet onClick={() => download([file])}>
+              Download
+            </Button>
+          ) : (
+            <DownloadProgress {...downloading} />
+          )
+        }
       >
         {insideOf}
       </FilePreview>

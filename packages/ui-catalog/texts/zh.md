@@ -124,6 +124,10 @@
 
 正在上传的文件会立即出现在列表中。
 
+## examples-file-storage--downloading
+
+用进度条显示下载进度。切换到其他文件夹后也会一直显示，直到完成或取消。
+
 ## examples-file-storage--no-preview
 
 应用无法显示的文件：显示其图标，以及下载的方法。

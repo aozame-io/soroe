@@ -200,4 +200,5 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'No Files': '没有文件时',
   'Every Kind': '所有种类',
   'Nothing Chosen': '未选中时',
+  Downloading: '下载中',
 };

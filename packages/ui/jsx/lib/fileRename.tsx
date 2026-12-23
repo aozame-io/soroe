@@ -10,13 +10,12 @@ import { inputOf, type FieldEvent, type FieldKeyEvent } from './input';
 
 export type FileRenameProps = {
   name: string;
-  className?: string | undefined;
   /** The new name, or undefined to leave it. `isByKey`: the focus goes back to the file. */
   onEnd: (name: string | undefined, isByKey: boolean) => void;
 };
 
 /** The field a name turns into. What is before the ending is chosen, to type over it. */
-export function FileRename({ name, className, onEnd }: FileRenameProps) {
+export function FileRename({ name, onEnd }: FileRenameProps) {
   const words = useWords();
   const boxRef = useRef<HTMLSpanElement>(null);
   const isEndedRef = useRef(false);
@@ -38,7 +37,7 @@ export function FileRename({ name, className, onEnd }: FileRenameProps) {
     onEnd(text === '' || text === name ? undefined : text, isByKey);
   };
   return (
-    <span ref={boxRef} className={className}>
+    <span ref={boxRef}>
       <TextField
         aria-label={words.fileName}
         autoComplete="off"

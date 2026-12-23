@@ -200,4 +200,5 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'No Files': 'ファイルがないとき',
   'Every Kind': '全部の種類',
   'Nothing Chosen': '選んでいないとき',
+  Downloading: 'ダウンロード中',
 };

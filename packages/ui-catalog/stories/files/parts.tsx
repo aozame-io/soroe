@@ -7,11 +7,21 @@ import {
   TrashIcon,
   UsersIcon,
 } from '@soroe/icons';
-import { Empty, Meter, NavList, Stack, VisuallyHidden } from '@soroe/ui/preact';
+import {
+  Button,
+  Card,
+  Empty,
+  Meter,
+  NavList,
+  Progress,
+  Stack,
+  VisuallyHidden,
+} from '@soroe/ui/preact';
 
 import type { ReactElement } from '#jsx';
 
 import type { Stored } from './data';
+import type { Download } from './useStorage';
 
 import s from './filesApp.module.css';
 
@@ -55,6 +65,30 @@ export function Nothing({ section, isSearching }: { section: string; isSearching
     <Empty icon={<FolderOpenIcon />} title="This folder is empty">
       Drop files here, or press “Upload”.
     </Empty>
+  );
+}
+
+/** How far a download is, at the bottom of the window: it stays there in every folder. */
+export function DownloadBar({ now, onCancel }: { now: Download; onCancel: () => void }) {
+  return (
+    <Card className={s['download']}>
+      <DownloadProgress {...now} />
+      <Button quiet size="s" onClick={onCancel}>
+        Cancel
+      </Button>
+    </Card>
+  );
+}
+
+export function DownloadProgress({ name, progress }: Download) {
+  return (
+    <Progress
+      className={s['progress']}
+      label={name}
+      value={progress}
+      max={1}
+      text={`${String(Math.round(progress * 100))}%`}
+    />
   );
 }
 

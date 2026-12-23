@@ -56,6 +56,16 @@ export const Uploading: Story = {
     ],
   },
 };
+/** A bar says how far a download is, in every folder, until it is there or is cancelled. */
+export const Downloading: Story = {
+  args: { selected: ['report', 'logo'] },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Download' }));
+    await expect(await canvas.findByRole('progressbar', { name: 'Chosen files' })).toBeVisible();
+    await expect(await canvas.findByText('Downloaded.', {}, { timeout: 5000 })).toBeVisible();
+    await expect(canvas.queryByRole('progressbar', { name: 'Chosen files' })).toBeNull();
+  }),
+};
 export const Preview: Story = { args: { preview: 'hills' } };
 /** A file that the app cannot show: its sign, and a way to download it. */
 export const NoPreview: Story = { args: { preview: 'logo' } };
