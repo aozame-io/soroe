@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import nextPlugin from '../../src/frameworks/nextjs/plugin';
-import uncompiledPlugin from '../../src/plugins/uncompiled';
 
 const repo = resolve(import.meta.dir, '../..');
 let dir = '';
@@ -35,22 +34,16 @@ const build = (plugins: Bun.BunPlugin[]) =>
     throw: false,
   });
 
-test('should say what is missing when the project has no MDX compiler', async () => {
-  const built = await build([nextPlugin, uncompiledPlugin]);
-  expect(built.success).toBe(false);
-  expect(built.logs.map(String).join('\n')).toContain('@mdx-js/loader');
-});
-
-test('should say that no plugin compiles it outside Next.js', async () => {
-  const built = await build([uncompiledPlugin]);
-  expect(built.success).toBe(false);
-  expect(built.logs.map(String).join('\n')).toContain('guide.mdx: no plugin compiles .mdx files');
+test('should leave it as a file when the project has no MDX compiler', async () => {
+  const built = await build([nextPlugin]);
+  expect(built.success).toBe(true);
+  expect(await built.outputs[0]?.text()).toContain('.mdx"');
 });
 
 test("should compile it with the project's @mdx-js/mdx and mdx-components", async () => {
   await mkdir(join(dir, 'node_modules/@mdx-js'), { recursive: true });
   await symlink(join(repo, 'node_modules/@mdx-js/mdx'), join(dir, 'node_modules/@mdx-js/mdx'));
-  const built = await build([nextPlugin, uncompiledPlugin]);
+  const built = await build([nextPlugin]);
   expect(built.logs.map(String)).toEqual([]);
   const code = await built.outputs[0]?.text();
   expect(code).toContain('"Guide"');

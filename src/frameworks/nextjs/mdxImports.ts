@@ -21,18 +21,15 @@ const PROVIDERS = ['', 'src/'].flatMap((dir) =>
   ['tsx', 'ts', 'jsx', 'js'].map((ext) => `${dir}mdx-components.${ext}`),
 );
 
-const compilers = new Map<string, Promise<Compile>>();
+const compilers = new Map<string, Promise<Compile | undefined>>();
 
-async function loadCompiler(root: string): Promise<Compile> {
+/** `undefined` when the project has no MDX compiler. */
+async function loadCompiler(root: string): Promise<Compile | undefined> {
   const froms = [root, ...HOLDERS.map((name) => packageDir(name, root))];
   const dir = froms
     .map((from) => (from === undefined ? undefined : packageDir('@mdx-js/mdx', from)))
     .find((found) => found !== undefined);
-  if (dir === undefined) {
-    throw new Error(
-      'a component imports a .mdx file, which needs an MDX compiler: install "@mdx-js/loader" in this project, as @next/mdx asks',
-    );
-  }
+  if (dir === undefined) return undefined;
   const mod: unknown = await import(join(dir, 'index.js'));
   const compile = isRecord(mod) ? mod['compile'] : undefined;
   if (typeof compile !== 'function') throw new Error(`${dir} has no compile()`);
@@ -40,16 +37,13 @@ async function loadCompiler(root: string): Promise<Compile> {
   return compile as Compile;
 }
 
-async function compilerOf(root: string): Promise<Compile> {
+/** Looked for once per project; again after it was missing, in case it was installed since. */
+async function compilerOf(root: string): Promise<Compile | undefined> {
   const compiler = compilers.get(root) ?? loadCompiler(root);
   compilers.set(root, compiler);
-  try {
-    return await compiler;
-  } catch (error) {
-    // Asked again after the package is installed, without a restart of the dev server
-    compilers.delete(root);
-    throw error;
-  }
+  const found = await compiler;
+  if (found === undefined) compilers.delete(root);
+  return found;
 }
 
 /** The project's `mdx-components` file, which Next.js reads the same way. */
@@ -62,6 +56,8 @@ async function mdxProvider(root: string): Promise<string | undefined> {
 export function setupMdxImports(build: PluginBuilder, root: string): void {
   build.onLoad({ filter: /\.mdx$/u }, async ({ path }) => {
     const compile = await compilerOf(root);
+    // Without a compiler the file stays what it was before: an asset, as for any unknown extension
+    if (compile === undefined) return undefined;
     const compiled = await compile(await Bun.file(path).text(), {
       jsxImportSource: 'react',
       providerImportSource: await mdxProvider(root),
