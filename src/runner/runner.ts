@@ -16,19 +16,13 @@ import type { CoverageResult } from '../coverage/report';
 import { log } from '../log';
 import { onlyChanged } from '../project/changedStories';
 import type { IndexEntry } from '../types';
-import { isVisualFailure, type VisualResult } from '../visual/visual';
-import { errorSource, located } from './errorSource';
-import { checkModes, settingsOf } from './modeRuns';
+import type { VisualResult } from '../visual/visual';
+import { errorSource } from './errorSource';
 import { isAborted, unlessAborted } from './runnerAbort';
-import { isHeld, openView, runStory, startBrowser } from './runnerPage';
+import { isHeld, openView, startBrowser } from './runnerPage';
 import { report } from './runnerReport';
-import {
-  checkVisual,
-  finishVisual,
-  prepareVisual,
-  reportVisual,
-  type ScreenshotOptions,
-} from './visualRunner';
+import { checkStory, type StoryCheck } from './storyCheck';
+import { finishVisual, prepareVisual, reportVisual, type ScreenshotOptions } from './visualRunner';
 
 export type TestOptions = ConfigOverrides & {
   cwd?: string | undefined;
@@ -177,8 +171,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     signal?.throwIfAborted();
     onStart?.(run.length);
     if (!quiet) log.info(`the catalog builds, testing ${log.bold(String(run.length))} stories`);
-    const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[]; shot: boolean }[] =
-      [];
+    const done: StoryCheck[] = [];
     let reported = 0;
     // Results are printed in index order, whichever page finished first.
     const flush = (): void => {
@@ -188,6 +181,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
         reported += 1;
       }
     };
+    const ctx = { timeout, a11y, visualRun, visual: built.visual, source, signal };
     let cursor = 0;
     // Each page runs one story at a time (mocks and globals are page-wide); the pages share the queue.
     const work = async (first: Bun.WebView): Promise<void> => {
@@ -208,37 +202,10 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
           }
         }
         // oxlint-disable-next-line no-await-in-loop -- 同上
-        let result = await runStory(view, entry, timeout, {
-          visual: visualRun !== undefined,
-          a11y,
-        });
-        if (isAborted(signal)) return;
-        // oxlint-disable-next-line no-await-in-loop -- 同上
-        result = await located(result, source);
-        const shot = result.status === 'passed';
-        let shots: VisualResult[] = [];
-        if (shot) {
-          // oxlint-disable-next-line no-await-in-loop -- 同上
-          const settings = await settingsOf(view, built.visual);
-          if (visualRun !== undefined && settings.disable !== true) {
-            // oxlint-disable-next-line no-await-in-loop -- 同上
-            shots = await checkVisual(view, entry, visualRun, settings, a11y);
-          } else {
-            const flags = { visual: visualRun !== undefined, a11y };
-            // oxlint-disable-next-line no-await-in-loop -- 同上
-            const failed = await checkModes(view, entry, settings, timeout, flags);
-            if (failed.length > 0)
-              result = { ...result, status: 'failed', error: failed.join('\n      ') };
-          }
-          if (isAborted(signal)) return;
-        }
-        const visualFailures = shots.filter((r) => isVisualFailure(r)).length;
-        if (visualFailures > 0) {
-          const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;
-          result = { ...result, status: 'failed', error };
-        }
-        done[i] = { entry, result, shots, shot };
-        onResult?.(result);
+        const checked = await checkStory(view, entry, ctx);
+        if (checked === undefined) return;
+        done[i] = checked;
+        onResult?.(checked.result);
         flush();
       }
     };
