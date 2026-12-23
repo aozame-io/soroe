@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, expect, mock, test } from 'bun:test';
 
 import { SAVE, SAVED } from '../../../src/addons/export/shared';
 import type { PreviewApi } from '../../../src/previewApi';
-import { flush } from '../../dom';
+import { flush, waitFor } from '../../dom';
 import { drawn, find, look, page, place, root, writes } from '../../exportPage';
 
 /** What the library was asked to draw. */
@@ -77,6 +77,9 @@ afterEach(() => {
 
 async function save(format: string, target: string): Promise<unknown> {
   listeners[SAVE]?.({ format, target, name: 'a--b' });
+  // The first save loads the code that draws, which takes longer than a fixed wait on a slow machine
+  await waitFor(() => sent.length > 0);
+  // And then for the text of the file, or for a second answer that should not come
   await flush();
   expect(sent).toHaveLength(1);
   expect(sent[0]?.[0]).toBe(SAVED);
