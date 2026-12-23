@@ -41,6 +41,8 @@ describe('a notice', () => {
     const onClose = mock();
     draw(ui.Notice, { title: 'Almost full', children: '4.6 of 5 GB', onClose });
     expect(texts('strong.soroe-title')).toEqual(['Almost full']);
+    // A screen reader that reads the notice as it appears reads a `title` after the name
+    expect(named('Close').hasAttribute('title')).toBe(false);
     named('Close').click();
     expect(onClose).toHaveBeenCalledTimes(1);
     draw(ui.Notice, { children: 'x', onClose, closeLabel: 'Hide' });
@@ -52,10 +54,9 @@ describe('a notice', () => {
       actions: jsx(ui.Button, { children: 'Undo' }),
       onClose: () => undefined,
     });
-    expect(all('.soroe-actions button').map((el) => el.textContent || el.title)).toEqual([
-      'Undo',
-      'Close',
-    ]);
+    expect(
+      all('.soroe-actions button').map((el) => el.textContent || el.getAttribute('aria-label')),
+    ).toEqual(['Undo', 'Close']);
   });
 });
 

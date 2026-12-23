@@ -47,6 +47,8 @@ for (const catalog of ['ui', 'uiReact'] as const)
       await askToRemove(page, 'Chloé Martin');
       await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
       await expect(page.getByRole('rowheader', { name: 'Chloé Martin' })).toHaveCount(0);
+      // Its button went with the row: the focus goes to a row that is left, not to the top of the page
+      await expect(menuOf(page, 'Ben Okafor')).toBeFocused();
       await page.getByRole('button', { name: 'Undo' }).click();
       await expect(page.getByRole('rowheader', { name: 'Chloé Martin' })).toBeVisible();
     });
