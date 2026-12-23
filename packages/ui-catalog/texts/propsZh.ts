@@ -571,4 +571,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时日程可以移动：用鼠标拖动，或按 Shift 和方向键。调用时传入日程和它的新时间（长度不变）：把新时间放进日程；让日程保持原样即可拒绝。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
+  '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
+  'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
+    '显示操作的按钮的名称，要说明是哪一项的操作：`Actions for Buy milk`。',
+  'One to three, the most used one last: it is at the edge.':
+    '一到三个，最常用的放在最后：它在边上。',
+  'The row itself.': '行本身。',
 };

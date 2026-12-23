@@ -14,6 +14,48 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 - **设备的边缘**：`Drawer`、轻提示和 `AppLayout` 的横条会避开刘海和返回主屏幕的横条，
   见[下文](#the-edges-of-the-device)
 
+## 行背后的操作 {#actions-behind-a-row}
+
+手机应用把对列表中一行的操作放在这一行的背后：用手指把行推到一边就会出现。`SwipeActions` 就是这样的行：
+
+```tsx file=src/Inbox.tsx live=260
+import { ArchiveIcon, TrashIcon } from '@soroe/icons/react';
+import { SwipeActions } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Inbox() {
+  const [mails, setMails] = useState(['Invoice for May', 'Lunch on Friday?', 'Your ticket']);
+  const take = (mail: string) => setMails(mails.filter((one) => one !== mail));
+  return (
+    <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+      {mails.map((mail) => (
+        <li key={mail} style={{ borderBottom: '1px solid var(--soroe-border)' }}>
+          <SwipeActions
+            label={`Actions for ${mail}`}
+            actions={[
+              { label: 'Archive', icon: <ArchiveIcon />, onPress: () => take(mail) },
+              { label: 'Delete', icon: <TrashIcon />, tone: 'danger', onPress: () => take(mail) },
+            ]}
+          >
+            <div style={{ padding: 'var(--soroe-space-l) var(--soroe-space-m)' }}>{mail}</div>
+          </SwipeActions>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+- 把行推向行首的方向会显示操作，推回去则隐藏。上下移动时页面照常滚动
+- 行尾的按钮也能显示操作，按 Escape 行回到原位。所以鼠标、键盘和屏幕阅读器不需要滑动。`label` 是这个按钮的名称：
+  请写明是哪一行的操作
+- 一到三个操作，每个都带文字。最后一个在边上，最先够得着
+- `onPress` 立刻执行。不能撤销的事，先用 [`ConfirmDialog`](./components/overlays.md#ask-before-you-delete) 询问，
+  或者先执行并在 `Toast` 里提供“撤销”
+- 滑到底也不会自动执行操作：只是显示它们
+
+<!-- props: SwipeActions -->
+
 ## 自己决定高度 {#your-own-height}
 
 [令牌](./theming.md#your-own-colors)的 `controlHeight` 在所有设备上都是同一个高度。只想改触屏设备的高度时，
@@ -61,4 +103,4 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 
 **尚未检查：** 真正的 iPhone 和 Android 手机。没有真机就无法试设备的边缘和屏幕键盘。
 
-<!-- translated from: 0b4e04d09eb5 -->
+<!-- translated from: 1e8a640b9baa -->

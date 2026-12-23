@@ -196,3 +196,4 @@ export { Rating, type RatingProps } from './lib/rating';
 export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';

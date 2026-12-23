@@ -230,4 +230,9 @@ export const ja = {
   'Order 1042': '注文 1042',
   'Two bags of the house blend, to be sent on Friday.': 'ハウスブレンド 2 袋。金曜日に送ります。',
   'Print the label': '送り状を印刷',
+  Archive: 'アーカイブ',
+  'Archived.': 'アーカイブしました。',
+  'Actions for Buy milk': '「牛乳を買う」の操作',
+  'Actions for Water the plants': '「植物に水をやる」の操作',
+  'Actions for Call Ada': '「エイダに電話する」の操作',
 };
