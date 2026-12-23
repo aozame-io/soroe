@@ -1,0 +1,56 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  container-type: inline-size;
+  color: var(--soroe-bar-text);
+  background: var(--soroe-bar-bg);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.group {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+}
+
+.more {
+  display: none;
+}
+
+.color {
+  width: 16px;
+  height: 16px;
+  forced-color-adjust: none;
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-full);
+}
+
+.width {
+  width: 16px;
+  background: currentcolor;
+  border-radius: var(--soroe-radius-full);
+}
+
+/* One row of colors and widths fewer, until they are asked for */
+@container (width < 640px) {
+  .more {
+    display: flex;
+  }
+
+  .style {
+    display: none;
+    order: 1;
+  }
+
+  .bar[data-open] .style {
+    display: flex;
+  }
+
+  /* the lines between the groups */
+  .style > span {
+    display: none;
+  }
+}

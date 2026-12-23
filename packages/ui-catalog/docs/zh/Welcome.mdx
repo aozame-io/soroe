@@ -1,0 +1,24 @@
+import { Canvas } from '@soroe/soroe/blocks';
+
+import * as AppStories from '../../stories/App.stories';
+
+# Soroe UI
+
+构成 Soroe 自身界面的组件，以及日常 Web 应用中使用的组件。同一份源代码可在 **Preact、React 和 hono/jsx** 中使用，没有任何依赖。下面的小型应用只用这些组件搭建：
+
+<Canvas of={AppStories.Default} />
+
+## 从哪里看起
+
+- [组件一览](?path=/docs/design-system-all-components--docs)：完整列表，并列出它们在 React Aria 和 Mantine 中的名称
+- [设计令牌](?path=/docs/design-system-tokens--docs)：颜色、文字和间距，包括浅色和深色
+- [图标](?path=/docs/icons--docs)：`@soroe/icons` 的全部图标，可以搜索并复制 import 语句
+- [无障碍](?path=/docs/design-system-accessibility--docs)：目标是 WCAG 2.2 AA，以及还需要人工确认的内容
+
+## 可以试试
+
+- 点击工具栏中的**月亮**，整个目录和所有组件都会变成深色
+- 旁边的**语言**会改变组件的文字、日期和书写方向，以及本目录的说明（说明有中文、英文和日文）
+- 用**视口**以手机尺寸查看
+- 用**伪类状态**查看悬停、焦点和按下的样子，不需要移动指针
+- 用**交互**逐步运行键盘和表单测试；**无障碍**会列出 axe 检查的内容

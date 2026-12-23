@@ -11,14 +11,14 @@ type Task = { id: string; title: string };
 type Args = SortableListProps<Task>;
 
 /**
- * 使う人が並べ替える一覧です。やり方は 3 つあります。
+ * A list that people put in their own order, in three ways.
  *
- * - 持ち手をつかんで動かす。Escape でやめる
- * - 持ち手の上で、上下の矢印と Home・End
- * - 持ち手を押すと出る、上と下のボタン（つかむのもキーも使えない人のため）
+ * - Drag the handle. Escape cancels
+ * - On the handle, up and down arrows, Home and End
+ * - Press the handle for buttons that move it up and down, for people who can use neither
  */
 const meta: Meta<Args> = {
-  title: '部品/SortableList',
+  title: 'Components/SortableList',
   component: SortableList,
   args: {
     label: 'Tasks',

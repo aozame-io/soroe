@@ -51,7 +51,7 @@ Claude Code なら `/yomiyasu docs/ja/faq.md` で呼べる。ほかのエージ�
 ## Soroe UI の props の表
 
 `docs/ui/` の `<!-- props: … -->` は、部品のソースのコメント（英語）から表になる。印は原文のまま残し、説明の訳は
-`site/ui/propsJa.ts` と `site/ui/propsZh.ts` に、英語の説明をキーにして書く。無い説明は英語のまま出て、
+`packages/ui-catalog/texts/` の `propsJa.ts` と `propsZh.ts` に、英語の説明をキーにして書く（カタログの表も使う）。無い説明は英語のまま出て、
 `mise run docs:translated` に並ぶ。
 
 ## 言語を足すとき

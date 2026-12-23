@@ -34,6 +34,7 @@ const isSame = (a: SidebarProps, b: SidebarProps): boolean =>
   a.statuses === b.statuses &&
   a.matches === b.matches &&
   a.options === b.options &&
+  a.labelGlobals === b.labelGlobals &&
   a.modifiedFilter === b.modifiedFilter;
 
 function drawnFrom(p: SidebarProps): Drawn {

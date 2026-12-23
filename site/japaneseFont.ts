@@ -24,8 +24,12 @@ const TEXTS = [
   'site/*.ts',
   'src/client/locales/ja.ts',
   'packages/{ui,ui-catalog}/**/*.{ts,tsx,mdx}',
+  'packages/ui-catalog/texts/ja.md',
   'examples/**/*.{ts,tsx,js,jsx,vue,svelte,astro,mdx,json,html}',
 ];
+
+/** 中国語だけのファイル。中国語の画面は、この書体を使わない */
+const CHINESE = /\/zh\/|Zh\.ts$/u;
 
 /** これより前は英字と記号。英語の画面にも出るので、この書体では受け持たない */
 const FIRST = 0x2e_80;
@@ -47,7 +51,7 @@ async function usedCharacters(root: string): Promise<Set<number>> {
   const texts = await Promise.all(
     files
       .flat()
-      .filter((file) => !file.includes('node_modules'))
+      .filter((file) => !file.includes('node_modules') && !CHINESE.test(file))
       .map((file) => Bun.file(join(root, file)).text()),
   );
   const found = texts.flatMap((text) => text.match(JAPANESE) ?? []);

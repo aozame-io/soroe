@@ -28,6 +28,13 @@ const PAGE = `<!doctype html>
         color: var(--soroe-text);
         background: var(--soroe-bg);
       }
+      /* \`AppLayout\` は窓いっぱいになる。枠は中身に合わせて伸びるので、窓の高さのままだと伸び続ける */
+      body:has(> #root .soroe-appLayout-app-layout) {
+        padding: 0;
+      }
+      .soroe-appLayout-app-layout {
+        min-height: 300px;
+      }
     </style>
   </head>
   <body>

@@ -183,6 +183,20 @@ test('a picked color should have no WCAG 2.2 AA violation', async ({ catalog }) 
   expect(await violations(catalog.page)).toEqual([]);
 });
 
+test('the drawing tools and a text should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.open('addons', 'path=/story/parts-card--plain');
+  await catalog.useTool('Draw');
+  const bar = catalog.page.getByRole('group', { name: 'Drawing tools' });
+  await bar.getByRole('button', { name: 'Text' }).click();
+  // このカタログのツリーの行には、タグのバッジの字も入る。見るのはバー
+  const found = await violations(catalog.page);
+  expect(found.filter(({ id }) => id !== 'label-content-name-mismatch')).toEqual([]);
+  await expect(catalog.preview().locator('.glass')).toHaveAttribute('data-tool', 'text');
+  await catalog.previewRoot().click({ force: true });
+  await expect(catalog.preview().getByRole('textbox', { name: 'Text' })).toBeFocused();
+  expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
+});
+
 test('the rulers and a guide should have no WCAG 2.2 AA violation', async ({ catalog }) => {
   await catalog.open('react', STORY);
   await catalog.page.keyboard.press('m');

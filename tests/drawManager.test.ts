@@ -1,0 +1,175 @@
+/** The draw addon in the manager: the button, the bar and what they tell the preview (happy-dom). */
+import { beforeAll, beforeEach, expect, test } from 'bun:test';
+
+import { ACT, CAN, CLOSE, PEN, READY } from '../src/addons/draw/shared';
+import type { ManagerContext, visibleTools } from '../src/client/manager/registry';
+import type { API } from '../src/manager';
+import { setupDom } from './dom';
+
+setupDom('<div id="app"></div>');
+
+type Listener = (value?: unknown) => void;
+const listeners: Record<string, Listener> = {};
+let sent: unknown[][] = [];
+let shortcut: (() => void) | undefined;
+const api = {
+  setAddonShortcut: async (_id: string, s: { action: () => void }) => {
+    shortcut = s.action;
+  },
+  on: (event: string, fn: Listener) => {
+    listeners[event] = fn;
+  },
+  emit: (...args: unknown[]) => {
+    sent.push(args);
+  },
+  refresh: () => undefined,
+} as unknown as API;
+
+const ctx = { storyId: 'a--b', viewMode: 'docs', parameters: {} } as unknown as ManagerContext;
+let tools: typeof visibleTools;
+
+beforeAll(async () => {
+  ({ visibleTools: tools } = await import('../src/client/manager/registry'));
+  const { loadAddons } = await import('../src/client/manager/storybookApi');
+  await import('../src/addons/draw/manager');
+  loadAddons(api);
+});
+
+const bar = (): HTMLElement | null => document.querySelector('[aria-label="Drawing tools"]');
+const tool = (): HTMLElement => {
+  const el = tools(ctx, 'start')
+    .find(({ id }) => id === 'soroe/draw/tool')
+    ?.render(ctx);
+  if (!(el instanceof HTMLElement)) throw new Error('no tool');
+  return el;
+};
+const button = (name: string): HTMLButtonElement => {
+  const el = bar()?.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+  if (!el) throw new Error(`no button ${name}`);
+  return el;
+};
+const pressed = (): (string | null)[] =>
+  [...(bar()?.querySelectorAll('[aria-pressed="true"]') ?? [])].map((el) =>
+    el.getAttribute('aria-label'),
+  );
+const key = (el: Element, init: KeyboardEventInit): KeyboardEvent => {
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+  el.dispatchEvent(event);
+  return event;
+};
+
+beforeEach(() => {
+  if (bar() !== null) listeners[CLOSE]?.();
+  sent = [];
+});
+
+test('the button works on a docs page too: it opens the bar with a red pen, and closes it', () => {
+  expect(tool().getAttribute('aria-pressed')).toBe('false');
+  tool().click();
+  expect(sent).toEqual([[PEN, { tool: 'pen', color: '#e5232e', width: 4 }]]);
+  expect(tool().getAttribute('aria-pressed')).toBe('true');
+  expect(pressed()).toEqual(['Pen', 'Red', 'Medium']);
+  sent = [];
+  shortcut?.();
+  expect(bar()).toBeNull();
+  expect(sent).toEqual([[PEN, undefined]]);
+});
+
+test('the bar changes one thing of the pen at a time, and keeps its buttons', () => {
+  tool().click();
+  const line = button('Line');
+  line.click();
+  button('Blue').click();
+  button('Thick').click();
+  expect(sent.at(-1)).toEqual([PEN, { tool: 'line', color: '#1a73e8', width: 8 }]);
+  expect(pressed()).toEqual(['Line', 'Blue', 'Thick']);
+  expect(button('Line')).toBe(line);
+  // A preview that started anew is told again
+  sent = [];
+  listeners[READY]?.();
+  expect(sent).toEqual([[PEN, { tool: 'line', color: '#1a73e8', width: 8 }]]);
+  button('Pen').click();
+  button('Red').click();
+  button('Medium').click();
+});
+
+test('undo, redo and erasing everything go to the preview, and show whether they can', () => {
+  tool().click();
+  expect(button('Undo').getAttribute('aria-disabled')).toBe('true');
+  listeners[CAN]?.({ undo: true, redo: false, clear: true });
+  expect(
+    ['Undo', 'Redo', 'Erase everything'].map((name) => button(name).getAttribute('aria-disabled')),
+  ).toEqual(['false', 'true', 'false']);
+  sent = [];
+  button('Undo').click();
+  button('Redo').click();
+  button('Erase everything').click();
+  expect(sent).toEqual([
+    [ACT, 'undo'],
+    [ACT, 'redo'],
+    [ACT, 'clear'],
+  ]);
+});
+
+test('the keys for undo work while drawing, but not in a field', () => {
+  expect(key(document.body, { key: 'z', ctrlKey: true }).defaultPrevented).toBe(false);
+  tool().click();
+  sent = [];
+  expect(key(document.body, { key: 'z', ctrlKey: true }).defaultPrevented).toBe(true);
+  key(document.body, { key: 'Z', metaKey: true, shiftKey: true });
+  key(document.body, { key: 'y', ctrlKey: true });
+  key(document.body, { key: 'z' });
+  key(document.body, { key: 'z', ctrlKey: true, altKey: true });
+  const field = document.createElement('input');
+  document.body.append(field);
+  key(field, { key: 'z', ctrlKey: true });
+  field.remove();
+  expect(sent).toEqual([
+    [ACT, 'undo'],
+    [ACT, 'redo'],
+    [ACT, 'redo'],
+  ]);
+});
+
+test('Escape in the bar closes it and gives the focus back to the button', () => {
+  const el = tool();
+  document.body.append(el);
+  el.click();
+  const event = key(button('Pen'), { key: 'Escape' });
+  expect(event.defaultPrevented).toBe(true);
+  expect(bar()).toBeNull();
+  expect(document.activeElement).toBe(el);
+  key(document.body, { key: 'Escape' });
+  el.remove();
+});
+
+test('the colors and widths open in a narrow bar', () => {
+  tool().click();
+  key(button('Pen'), { key: 'Enter' });
+  const more = button('Color and thickness');
+  expect(more.getAttribute('aria-expanded')).toBe('false');
+  more.click();
+  expect([more.getAttribute('aria-expanded'), bar()?.matches('[data-open]')]).toEqual([
+    'true',
+    true,
+  ]);
+  more.click();
+  expect([more.getAttribute('aria-expanded'), bar()?.matches('[data-open]')]).toEqual([
+    'false',
+    false,
+  ]);
+});
+
+test('on the grid of components the button is disabled, and the shortcut does nothing', async () => {
+  const { state } = await import('../src/client/manager/state');
+  const before = state.page;
+  state.page = '/grid/';
+  try {
+    expect((tool() as HTMLButtonElement).disabled).toBe(true);
+    shortcut?.();
+    expect([bar(), sent]).toEqual([null, []]);
+  } finally {
+    state.page = before;
+  }
+  expect((tool() as HTMLButtonElement).disabled).toBe(false);
+});

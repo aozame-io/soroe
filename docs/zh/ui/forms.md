@@ -116,26 +116,9 @@ export default function SignUp() {
 
 监听文本框时，React 中可以用 `onChange` 或 `onInput`，Preact 和 hono/jsx 中请用 `onInput`。
 
-要用 `FormData` 读取，请给控件加上 `name`。`ComboBox`、`MultiSelect`、`ListBox`、`ColorPicker` 和 `DateRangePicker` 没有 `name`，请为它们添加一个隐藏字段：
+要用 `FormData` 读取控件，请给它加上 `name`。列表类组件会发送所选项的 `id`，`MultiSelect` 为每一项发送一个条目，`DateRangePicker` 接受两个 `names`，例如 `['from', 'to']`。
 
-```tsx file=src/CountryField.tsx
-import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
-import { useState } from 'react';
-
-export function CountryField({ countries }: { countries: ListItem[] }) {
-  const [country, setCountry] = useState<ListItem>();
-  return (
-    <>
-      <FormField label="Country">
-        {(control) => (
-          <ComboBox {...control} items={countries} value={country} onChange={setCountry} />
-        )}
-      </FormField>
-      <input type="hidden" name="country" value={country?.id ?? ''} />
-    </>
-  );
-}
-```
+不传 `checked` 的 `Choice` 会像 HTML 中一样自己保存状态。初始值用 `defaultChecked` 设置。
 
 ## 一个问题，多个控件 {#several-controls-one-question}
 
@@ -179,4 +162,4 @@ export default function Delivery() {
 
 只要能提供值、错误和通知变化的方法，任何库都可以使用。把错误传给 `FormField`，把值和处理函数传给控件。组件不会保存表单库必须知道的状态。
 
-<!-- translated from: 238e4e4eec54 -->
+<!-- translated from: 7180d76ecb7a -->

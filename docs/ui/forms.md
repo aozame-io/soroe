@@ -121,27 +121,10 @@ Two kinds of controls:
 
 In React, listen to a text field with `onChange` or `onInput`. In Preact and hono/jsx use `onInput`.
 
-In a `FormData`, give the control a `name`. `ComboBox`, `MultiSelect`, `ListBox`, `ColorPicker` and `DateRangePicker` have none. Add a
-hidden field for them:
+To read a control from a `FormData`, give it a `name`. Lists send the `id` of what is chosen, `MultiSelect` one entry for each, and
+`DateRangePicker` takes two `names`, such as `['from', 'to']`.
 
-```tsx file=src/CountryField.tsx
-import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
-import { useState } from 'react';
-
-export function CountryField({ countries }: { countries: ListItem[] }) {
-  const [country, setCountry] = useState<ListItem>();
-  return (
-    <>
-      <FormField label="Country">
-        {(control) => (
-          <ComboBox {...control} items={countries} value={country} onChange={setCountry} />
-        )}
-      </FormField>
-      <input type="hidden" name="country" value={country?.id ?? ''} />
-    </>
-  );
-}
-```
+A `Choice` without `checked` keeps its state itself, as in HTML. Start it with `defaultChecked`.
 
 ## Several controls, one question
 

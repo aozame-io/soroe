@@ -70,6 +70,7 @@
   --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 8%, transparent);
   --soroe-on-accent: var(--soroe-base-gray-0);
   --soroe-accent-lightness: min(l, 0.52);
+  --soroe-accent-mark-lightness: min(l, 0.54);
   --soroe-danger: var(--soroe-base-red-600);
   --soroe-danger-soft: var(--soroe-base-red-100);
   --soroe-on-danger: var(--soroe-base-gray-0);
@@ -101,6 +102,7 @@
   --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 14%, transparent);
   --soroe-on-accent: var(--soroe-base-gray-1000);
   --soroe-accent-lightness: max(l, 0.72);
+  --soroe-accent-mark-lightness: max(l, 0.66);
   --soroe-danger: var(--soroe-base-red-300);
   --soroe-danger-soft: var(--soroe-base-red-900);
   --soroe-on-danger: var(--soroe-base-gray-1000);
@@ -124,6 +126,8 @@
 :root,
 [data-soroe-theme] {
   --soroe-accent-text: var(--soroe-accent);
+  --soroe-accent-mark: var(--soroe-accent);
+  --soroe-on-accent-mark: var(--soroe-on-accent);
   --soroe-bar-bg: var(--soroe-surface);
   --soroe-bar-text: var(--soroe-text-muted);
   --soroe-bar-hover: var(--soroe-text);
@@ -131,7 +135,7 @@
   --soroe-button-bg: var(--soroe-surface-raised);
   --soroe-button-border: var(--soroe-border);
   --soroe-switch-off: var(--soroe-base-gray-500);
-  --soroe-switch-on: var(--soroe-accent);
+  --soroe-switch-on: var(--soroe-accent-mark);
   --soroe-switch-knob: var(--soroe-on-accent);
   --soroe-input-bg: var(--soroe-surface);
   --soroe-input-border: var(--soroe-base-gray-500);

@@ -25,7 +25,7 @@
   position: absolute;
   inset-inline: 0;
   content: "";
-  border-top: 2px solid var(--soroe-accent);
+  border-top: 2px solid var(--soroe-accent-mark);
 }
 
 .row.is-before::before {

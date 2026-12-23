@@ -15,15 +15,17 @@ import { COUNTRIES } from './countries';
 import { inEnglish } from './language';
 
 /**
- * 長い一覧から、打って探して選ぶ欄です。いくつも選ぶなら `MultiSelect`。
+ * A field to choose from a long list by typing. To choose several, use `MultiSelect`.
  *
- * - 全角・半角、大文字・小文字は区別しない。日本語の変換を決める Enter では選ばれない
- * - 一覧に無い言葉は残らない。欄を離れると、選んだものに戻る。自由に書けるようにするなら `TextField`
- * - サーバーで探すときは `onSearch` で受け取り、待っている間は `loading` に言葉を渡す
- * - 数が少ないなら `Select` のほうが早い
+ * - Full-width and half-width, capital and small letters are the same. The Enter that ends Japanese
+ *   input does not choose
+ * - Words that are not in the list do not stay: on leaving the field, the last choice comes back.
+ *   For free text use `TextField`
+ * - To search on a server, use `onSearch`, and give `loading` some words while it works
+ * - For a short list, `Select` is faster
  */
 const meta: Meta<ComboBoxProps> = {
-  title: '部品/ComboBox',
+  title: 'Components/ComboBox',
   component: ComboBox,
   args: { items: COUNTRIES, placeholder: 'Type to find' },
   argTypes: { items: { control: false } },
@@ -94,7 +96,7 @@ export const Default: StoryObj<ComboBoxProps> = {
     await waitFor(() => expect(field).toHaveValue('Japan'));
   }),
 };
-/** 開いたままの見本。 */
+/** Shown open. */
 export const Open: StoryObj<ComboBoxProps> = {
   args: { value: COUNTRIES[1] },
   render: (args) => <Country {...args} />,

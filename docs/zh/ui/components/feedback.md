@@ -27,40 +27,44 @@ export default function Notices() {
 
 ## 会消失的消息 {#a-message-that-goes-away}
 
-`Toast` 告知某件事已完成。请把它显示在浮于页面之上的 `NoticeArea` 中：
+轻提示（toast）告知某件事已完成。在 `UiProvider` 内用 `Toasts` 包住应用，就可以在其中任何地方调用 `useToast`：
 
 ```tsx file=src/Archive.tsx live=160
-import { Button, NoticeArea, Stack, Toast } from '@soroe/ui/react';
-import { useState } from 'react';
+import { Button, Toasts, useToast } from '@soroe/ui/react';
+
+function ArchiveButton() {
+  const toast = useToast();
+  return (
+    <Button
+      onClick={() =>
+        toast('The order is archived.', {
+          tone: 'success',
+          action: { label: 'Undo', onPress: () => toast('The order is back.') },
+        })
+      }
+    >
+      Archive
+    </Button>
+  );
+}
 
 export default function Archive() {
-  const [archived, setArchived] = useState(false);
   return (
-    <>
-      <Stack row>
-        <Button onClick={() => setArchived(true)}>Archive</Button>
-      </Stack>
-      <NoticeArea>
-        {archived ? (
-          <Toast
-            actions={<Button onClick={() => setArchived(false)}>Undo</Button>}
-            onClose={() => setArchived(false)}
-          >
-            The order is archived.
-          </Toast>
-        ) : null}
-      </NoticeArea>
-    </>
+    <Toasts>
+      <ArchiveButton />
+    </Toasts>
   );
 }
 ```
 
-- 应用中放一个 `NoticeArea`，为空时也保留在页面上。屏幕阅读器只朗读出现在它已知区域中的内容
+- 屏幕阅读器会朗读它，焦点不会移动
 - 指针或焦点在消息上时，计时会停止
-- 带有 `actions` 或 `tone="danger"` 时，会一直显示到被关闭。没有人能保证在 6 秒内够到按钮
+- 带有 `action` 或 `tone="danger"` 时，会一直显示到被关闭。没有人能保证在 6 秒内够到按钮
 - 用户之后还需要的内容，也要写在页面里
 
-<!-- props: Toast NoticeArea -->
+如果想自己保存消息列表，请在 `NoticeArea` 中为每条消息显示一个 `Toast`。应用中放一个 `NoticeArea`，为空时也保留在页面上：屏幕阅读器只朗读出现在它已知区域中的内容。
+
+<!-- props: ToastOptions Toast NoticeArea -->
 
 ## 等待 {#waiting}
 
@@ -151,4 +155,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: b076f26f3ee2 -->
+<!-- translated from: aa942cbdd630 -->

@@ -9,14 +9,14 @@ import { inEnglish } from './language';
 type Args = CommandPaletteProps & { onRun: () => void };
 
 /**
- * アプリでできることを、名前で探して動かします。
+ * Find anything the app can do by its name, and run it.
  *
- * - 開くのは `<Button opens={id}>`。ショートカット（⌘K など）では、アプリが `showModal()` を呼ぶ
- * - ここにしか無い操作を作らない。メニューやボタンでもできることを、早くするためのもの
- * - `keywords` に、使う人が打ちそうなほかの言い方を入れる
+ * - `<Button opens={id}>` opens it. For a shortcut such as ⌘K, the app calls `showModal()`
+ * - Do not put actions only here. It is a faster way to what menus and buttons do too
+ * - Put other words that people may type in `keywords`
  */
 const meta: Meta<Args> = {
-  title: '部品/CommandPalette',
+  title: 'Components/CommandPalette',
   component: CommandPalette,
   args: {
     id: 'commands',
@@ -60,7 +60,7 @@ export const Default: StoryObj<Args> = {
     await waitFor(() => expect(button).toHaveFocus());
   }),
 };
-/** 開いたままの見本。 */
+/** Shown open. */
 export const Open: StoryObj<Args> = {
   play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Commands…' }));

@@ -2,6 +2,7 @@
   display: inline-flex;
   gap: var(--soroe-space-s);
   align-items: center;
+  justify-content: center;
   min-height: var(--soroe-control-m);
   padding: var(--soroe-space-2xs) var(--soroe-space-m);
   font: inherit;
@@ -90,4 +91,40 @@
   color: var(--soroe-on-danger);
   background: color-mix(in srgb, var(--soroe-danger) 88%, var(--soroe-text));
   border-color: transparent;
+}
+
+/* The label stays, so that the button keeps its size and its name, but cannot be seen */
+.btn.is-busy,
+.btn.is-busy:hover:not(:disabled) {
+  position: relative;
+  color: transparent;
+  cursor: default;
+}
+
+.btn.is-busy::after {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--soroe-icon-m);
+  height: var(--soroe-icon-m);
+  content: "";
+  border: 2px solid var(--soroe-text);
+  border-top-color: transparent;
+  border-radius: var(--soroe-radius-full);
+  animation: soroe-busy var(--soroe-motion-loop) linear infinite;
+}
+
+.btn.is-busy.is-primary::after {
+  border-color: var(--soroe-on-accent);
+  border-top-color: transparent;
+}
+
+.btn.is-busy.is-danger::after {
+  border-color: var(--soroe-on-danger);
+  border-top-color: transparent;
+}
+
+@keyframes soroe-busy {
+  to {
+    transform: rotate(1turn);
+  }
 }

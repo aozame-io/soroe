@@ -27,7 +27,7 @@ also has a table of the props, made from the source.
 
 ## Tell the user something
 
-- `Notice`, `NoticeArea`, `Toast`, `ErrorBox`, `Empty`: [Feedback](./feedback.md)
+- `Notice`, `Toasts`, `useToast`, `Toast`, `NoticeArea`, `ErrorBox`, `Empty`: [Feedback](./feedback.md)
 - `Progress`, `Spinner`, `Skeleton`, `Meter`: [Feedback](./feedback.md#waiting)
 - `Badge`, `Dot`, `Tooltip`: [Feedback](./feedback.md#a-state-in-a-word) and
   [Menus, dialogs and popovers](./overlays.md#a-few-words-more)
@@ -48,4 +48,4 @@ also has a table of the props, made from the source.
 
 ## Arrange the page
 
-- `Stack`, `Grid`, `Card`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
+- `AppLayout`, `Stack`, `Grid`, `Card`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
