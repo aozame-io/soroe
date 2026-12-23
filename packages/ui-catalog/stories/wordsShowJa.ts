@@ -66,6 +66,16 @@ export const jaShow = {
   'Changed 2 days ago': '2 日前に変更',
   'Everyone here can edit this project.': 'ここにいる全員がこのプロジェクトを編集できます。',
   '3.5 (128)': '3.5（128 件）',
+  'Back to the start': '最初のページへ',
+  'Back at 6:00': '6:00 に戻ります',
+  'Look again': 'もう一度見る',
+  'We are moving the shop to a faster server. Orders you have placed are safe. News is on':
+    'お店をもっと速いサーバーへ移しています。済んだ注文はそのまま残ります。お知らせは',
+  'the status page': '稼働状況のページ',
+  'Try again': 'やり直す',
+  'The orders could not be loaded': '注文を読み込めませんでした',
+  'You are offline. Changes are kept on this device until you are back.':
+    'オフラインです。変更は、つながるまでこの端末に残ります。',
   'Orders today': '今日の注文',
   '12% more than yesterday': '昨日より 12% 多い',
   'Failed payments': '失敗した支払い',

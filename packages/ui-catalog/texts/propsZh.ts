@@ -249,6 +249,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '已经排好的行：排序由你或你的服务器完成。',
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
+  'What went wrong. It picks the drawing, and the words when you give none: `notFound` (404), `forbidden` (403), `signedOut` (401), `serverError` (500), `maintenance` (503), `offline`, `busy` (429) or `loadFailed`.':
+    '出了什么问题。它决定插图，以及没有给出文字时显示的文字：`notFound`（404）、`forbidden`（403）、`signedOut`（401）、`serverError`（500）、`maintenance`（503）、`offline`、`busy`（429）或 `loadFailed`。',
+  'A code above the title, for those who report it: `404`.':
+    '标题上方的代码，给报告问题的人看：`404`。',
+  'What happened, in a few words. Left out, the words of the `kind`.':
+    '用几个词说明发生了什么。省略时显示 `kind` 的文字。',
+  'What to do next. Left out, the words of the `kind`.':
+    '接下来该做什么。省略时显示 `kind` 的文字。',
+  'The way out: a `Button` that tries again, a link back. Always give at least one.':
+    '出口：重试的 `Button`、返回的链接。至少要给一个。',
+  'The technical message, for whoever looks into it. It stays folded until asked for.':
+    '给排查问题的人看的技术信息。展开之前保持折叠。',
+  'The line that opens `details`: `Details`.': '展开 `details` 的那一行文字：`Details`。',
+  'In place of the drawing of the `kind`. `null` shows none.':
+    '代替 `kind` 的插图。`null` 表示不显示插图。',
+  'Where the title is in the outline. `1` for a page of its own, `2` or `3` inside a page.':
+    '标题在大纲中的层级。独立的页面用 `1`，页面内部用 `2` 或 `3`。',
+  'Smaller, for a part of a page that failed: a card, a panel.':
+    '更小的样式，用于页面中失败的一部分，例如卡片、面板。',
+  'As high as the window, with the message in the middle: for a page that shows nothing else.':
+    '和窗口一样高，文字位于正中：用于不显示其他内容的页面。',
+  'The drawing of a kind of error. Only for the eye: the words beside it say what happened.':
+    '每种错误的插图。只给眼睛看：发生了什么由旁边的文字说明。',
+  'What went wrong, as far as the drawing and the words go.': '出了什么问题。插图和文字由它决定。',
   'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',
   'Its title becomes a button that sorts by it.': '它的标题会成为按该列排序的按钮。',
   'For numbers: at the end, so that the digits stand under each other.':

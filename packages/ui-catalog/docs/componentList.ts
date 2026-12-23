@@ -68,6 +68,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Sign of waiting', have: 'Spinner', aria: 'ProgressBar', mantine: 'Loader' },
     { title: 'Nothing here', have: 'Empty', mantine: 'EmptyState' },
     { title: 'Box for an error', have: 'ErrorBox' },
+    { title: 'Error page', have: 'ErrorPage' },
     { title: 'Badge', have: 'Badge', mantine: 'Badge' },
     {
       title: 'Notice that goes away',

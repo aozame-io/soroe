@@ -1,3 +1,5 @@
+import { errorsEn, errorsJa, errorsZhHans, type ErrorWords } from './wordsErrors';
+
 /**
  * The words the components say themselves, such as the name of a button with only an icon. English
  * comes along; other languages are given to the provider: `words={{ ja, 'zh-Hans': zhHans }}`. An app
@@ -69,6 +71,10 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** ErrorPage: what each kind of error says when the app gives no words of its own. */
+  errors: ErrorWords;
+  /** ErrorPage: the line that opens the technical message. */
+  details: string;
 };
 
 export const en: Words = {
@@ -124,6 +130,8 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  errors: errorsEn,
+  details: 'Details',
 };
 
 export const ja: Words = {
@@ -176,6 +184,8 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  errors: errorsJa,
+  details: '詳細',
 };
 
 export const zhHans: Words = {
@@ -228,6 +238,8 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  errors: errorsZhHans,
+  details: '详情',
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
