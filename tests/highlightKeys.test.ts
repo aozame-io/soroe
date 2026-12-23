@@ -2,8 +2,8 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 
 import { installHighlights } from '../src/client/preview/highlights';
-import { dispatch } from '../src/client/preview/hub';
 import { HIGHLIGHT, RESET_HIGHLIGHT } from '../src/highlightApi';
+import { dispatch } from '../src/story/hub';
 import { setupDom } from './dom';
 
 setupDom('<div id="storybook-root"><button id="b">B</button><p>P</p></div>');

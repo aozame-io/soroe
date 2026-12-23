@@ -2,19 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect as bunExpect, test } f
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
-import { fn as legacyFn, mocked as legacyMocked } from '../src/fn';
 import { action } from '../src/frameworks/shared';
-import {
-  callLabel,
-  describeValue,
-  ensureTestApi,
-  instantInteraction,
-  interaction,
-  type Instrument,
-  loadedTestApi,
-  playExtras,
-  setInstrument,
-} from '../src/instrument';
 import { automock } from '../src/mocking/runtime';
 import {
   clearAllMocks,
@@ -32,6 +20,18 @@ import {
   waitFor,
   within,
 } from '../src/test';
+import { fn as legacyFn, mocked as legacyMocked } from '../src/testing/fn';
+import {
+  callLabel,
+  describeValue,
+  ensureTestApi,
+  instantInteraction,
+  interaction,
+  type Instrument,
+  loadedTestApi,
+  playExtras,
+  setInstrument,
+} from '../src/testing/instrument';
 
 /** Records what a play function would show in the Interactions panel. */
 function recorder(): { labels: string[]; hook: Instrument } {

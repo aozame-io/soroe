@@ -14,11 +14,11 @@
 
 import type { BunPlugin } from 'bun';
 
+import { pluginRoot } from '../../bundler/pluginRoot';
+import { setupSingleCopy } from '../../bundler/singleCopy';
+import { hotStory } from '../../indexer/storyHot';
 import { ownPath } from '../../ownPaths';
 import { setupVue } from '../../plugins/vue';
-import { hotStory } from '../../storyHot';
-import { pluginRoot } from '../pluginRoot';
-import { setupSingleCopy } from '../singleCopy';
 import {
   buildTable,
   injectIntoModule,

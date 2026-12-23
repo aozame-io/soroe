@@ -1,10 +1,10 @@
+import { buildArgsParam } from '../csf/urlArgs';
 /**
  * The tools that only the server of a published catalog has (./published.ts): a search in the
  * catalog's texts, and links to its stories. soroe's own; Storybook has neither.
  */
 import { isRecord } from '../guards';
 import { compose, fold, SEARCH_FILE, toParts, type SearchPart } from '../search/parts';
-import { buildArgsParam } from '../urlArgs';
 import type { ManifestReader } from './load';
 import type { Tool, ToolContext } from './toolset';
 

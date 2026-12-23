@@ -1,5 +1,5 @@
 /** DOM building blocks for the auto-generated docs page. */
-import { groupByCategory, groupBySubcategory, includeConditionalArg } from '../../argTypes';
+import { groupByCategory, groupBySubcategory, includeConditionalArg } from '../../csf/argTypes';
 import type { ArgType, Args } from '../../types';
 import { t, uiLang } from '../i18n';
 import { inline } from '../inlineMarkdown';

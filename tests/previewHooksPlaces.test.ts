@@ -6,9 +6,9 @@ import { describe, expect, test } from 'bun:test';
 
 import type { DocsPage } from '../src/client/preview/docs';
 import { mountStories } from '../src/client/preview/docsMount';
-import { prepareStory } from '../src/compose';
 import { useEffect, useState } from '../src/previewApi';
-import { cleanupHooks, runEffects, withHooks } from '../src/previewHooks';
+import { prepareStory } from '../src/story/compose';
+import { cleanupHooks, runEffects, withHooks } from '../src/story/previewHooks';
 import type { RendererModule, StoryContext } from '../src/types';
 import { setupDom, waitFor } from './dom';
 

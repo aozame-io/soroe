@@ -4,9 +4,9 @@
  * process), and a run that hangs can be stopped without taking the dev server along.
  */
 import type { StoryResult } from '../client/preview/recorder';
-import type { ConfigOverrides } from '../config';
+import type { ConfigOverrides } from '../config/config';
 import { isRecord } from '../guards';
-import { runTests, type TestSummary } from '../runner';
+import { runTests, type TestSummary } from '../runner/runner';
 
 export type WorkerOptions = {
   cwd: string;

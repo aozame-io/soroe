@@ -8,8 +8,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { prepareStory } from '../src/compose';
-import type { ResolvedConfig } from '../src/config';
+import type { ResolvedConfig } from '../src/config/config';
 import {
   argTypesFromDocgen,
   componentArgTypes,
@@ -19,7 +18,8 @@ import {
 import { docgenOf, registerDocgen, type DocgenRow } from '../src/docgen/registry';
 import { DOCGEN_IMPORT, docgenImporter, writeDocgenModules } from '../src/docgen/sidecar';
 import type { DocgenInfo } from '../src/docgen/types';
-import { rendererOptions } from '../src/rendererOptions';
+import { prepareStory } from '../src/story/compose';
+import { rendererOptions } from '../src/story/rendererOptions';
 
 const info = (
   displayName: string,

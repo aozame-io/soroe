@@ -59,7 +59,7 @@ Before docgen landed, 50,000 built in 2.0 s.
   only cover per-file compiles (Vue, Svelte, MDX, docgen) and key on compiler version + options.
 - Storybook's Vite builders keep no build cache; its webpack builder caches in `node_modules/.cache`.
 
-## After: faster docgen + the compile cache (`src/compileCache.ts`)
+## After: faster docgen + the compile cache (`src/bundler/compileCache.ts`)
 
 Same machine, median of 3, interleaved. "before" = main + this page's scripts (no cache, old
 docgen); "cold" = new code, empty `node_modules/.cache`; "warm" = new code, cache from the previous build.

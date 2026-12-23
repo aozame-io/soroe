@@ -1,0 +1,210 @@
+import { mkdir, rm } from 'node:fs/promises';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+
+import { BuildError } from '../bundler/buildError';
+import { pruneCompileCache } from '../bundler/compileCache';
+import { writeManagerEntry } from '../config/addonEntries';
+import { loadConfig, type ConfigOverrides, type ResolvedConfig } from '../config/config';
+import { copyStaticDirs } from '../config/staticDirs';
+import type { CoverageFilter } from '../coverage/report';
+import { buildIndex } from '../indexer/indexer';
+import { log } from '../log';
+import { collectManifest } from '../manifest/build';
+import { buildManifests } from '../manifest/files';
+import { buildSearch } from '../manifest/searchBuild';
+import { changedReview, REVIEW_FILE } from '../review/changed';
+import { SEARCH_FILE } from '../search/parts';
+import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from '../tools/edge/build';
+import type { StoryIndex } from '../types';
+import type { VisualSettings } from '../visual/visualSettings';
+import { withVite } from '../vite';
+import { buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { managerHtml } from './managerHtml';
+import { assertRemovable } from './removable';
+
+export type BuildResult = {
+  outDir: string;
+  /** The project folder, and `test --coverage`'s file filter. */
+  root: string;
+  coverage: CoverageFilter;
+  /** `visual` of the config, whose modes the tests run in. */
+  visual: VisualSettings;
+  index: StoryIndex;
+  /** Paths in the output (with `check`: the ones a build would write). */
+  files: string[];
+  ms: number;
+};
+
+export type BuildOptions = ConfigOverrides & {
+  cwd?: string | undefined;
+  quiet?: boolean | undefined;
+  /** `--stats-json [dir]`: writes Bun's metafile of the preview as `preview-stats.json` (`true`: into the output). */
+  statsJson?: string | boolean | undefined;
+  /** Build for `test --coverage` (see `bundlePreview`). */
+  coverage?: boolean | undefined;
+  /** Write a source map beside each script of the preview, for the lines of a test's errors. */
+  sourceMaps?: boolean | undefined;
+  /** Bundle the development code of React and others, which warns of mistakes (default: `production`). */
+  mode?: 'development' | 'production' | undefined;
+  /** `--check`: the same build, but nothing is written and the output folder stays as it is. */
+  check?: boolean | undefined;
+  /** `--review <ref>`: adds a review page of the stories changed since the branch forked from this git ref. */
+  review?: string | undefined;
+  /** `--mcp <host>`: adds the function that answers `/mcp` on that host (src/tools/edge/build.ts). */
+  mcp?: string | undefined;
+};
+
+/** The entry of `--mcp <host>`'s function; refuses what the function could not serve. */
+function mcpEntryFor(config: ResolvedConfig, host: string): Promise<string> {
+  if (!isMcpHost(host)) throw new Error(`--mcp must be one of: ${MCP_HOSTS.join(', ')}`);
+  if (config.features.componentsManifest === false)
+    throw new Error('--mcp needs the manifests: remove `features.componentsManifest: false`');
+  return writeMcpEntry(config);
+}
+
+/**
+ * The build empties its output folder first, so one that holds what the build reads is refused:
+ * `-o src` deleted the stories, and then reported success. (`assertRemovable` refuses the project.)
+ */
+function refuseSourceFolder({ outDir, root, staticDirs }: ResolvedConfig, files: string[]): void {
+  const sources = [...staticDirs.map((dir) => dir.from), ...files];
+  const held = sources.find((path) => path === outDir || path.startsWith(outDir + sep));
+  if (held === undefined) return;
+  throw new BuildError([
+    `the output folder ${outDir} holds ${relative(root, held)}, and a build deletes its output folder first: choose another folder (-o)`,
+  ]);
+}
+
+/** Replaces the output folder. */
+async function writeOutput(
+  { outDir, staticDirs, root }: ResolvedConfig,
+  output: [path: string, data: Blob | string][],
+): Promise<void> {
+  assertRemovable(outDir, [root, process.cwd()], '`outDir` or `-o`');
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+  await copyStaticDirs(staticDirs, outDir);
+  await Promise.all(
+    output.map(async ([path, data]) => {
+      const full = join(outDir, path);
+      await mkdir(dirname(full), { recursive: true });
+      await Bun.write(full, data);
+    }),
+  );
+}
+
+/** Build a fully static catalog (deployable to any static host). */
+export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
+  const {
+    cwd,
+    quiet,
+    statsJson,
+    coverage,
+    sourceMaps,
+    mode = 'production',
+    check,
+    review,
+    mcp,
+    ...overrides
+  } = opts;
+  if (check === true && statsJson === true)
+    throw new Error('--check writes no output: give --stats-json a folder');
+  const t0 = performance.now();
+  const config = await withVite(await loadConfig(cwd, overrides), 'production');
+  // before any work: the answer does not depend on the build
+  if (check !== true)
+    assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');
+  const { index, files, errors } = await buildIndex(config);
+  if (errors.length > 0) throw new BuildError(errors);
+  if (check !== true) refuseSourceFolder(config, files);
+
+  // Bun caches directory listings for the whole process, and both bundles look into the cache dir.
+  // Every generated file has to exist before either bundle starts: otherwise the one that starts
+  // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
+  const page = await writePreviewHtml(config, files);
+  if (!config.previewOnly) await writeManagerEntry(config);
+  const mcpEntry = mcp === undefined ? undefined : await mcpEntryFor(config, mcp);
+  // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`) and
+  // those of addons, read from the sources while Bun bundles
+  const collected =
+    config.features.componentsManifest === false ? undefined : collectManifest(config, index);
+  const manifests = buildManifests(config, index, collected);
+  // What the sidebar's search finds in docs pages and descriptions (nobody searches a test build)
+  const search =
+    config.previewOnly || config.testBuild !== undefined
+      ? undefined
+      : (async () => buildSearch(config, index, await collected))();
+  const changed =
+    review === undefined || config.previewOnly ? undefined : changedReview(config, index, review);
+  const [preview, manager, astro, reviewed, mcpFiles] = await Promise.all([
+    bundlePreview(config, page, mode, { coverage, sourceMaps }),
+    config.previewOnly ? undefined : buildManager(config),
+    // Astro stories need a bundler plugin of the project's: without one there is nothing to load
+    config.plugins.length === 0
+      ? []
+      : import('../frameworks/astro/server').then((m) => m.prerenderAstro(config, files)),
+    changed,
+    mcpEntry === undefined ? [] : mcpFunction(mcpEntry),
+  ]);
+
+  // the compile cache keeps what this build used (edits would otherwise pile up in it)
+  await pruneCompileCache(config.root);
+
+  const output: [path: string, data: Blob | string][] = [
+    ...(manager === undefined
+      ? []
+      : [
+          [
+            'index.html',
+            managerHtml(config, false, manager, { review: reviewed !== undefined }),
+          ] as [string, string],
+        ]),
+    ['iframe.html', preview.html],
+    ['index.json', JSON.stringify(index)],
+    ...(manager?.files ?? []),
+    ...preview.files,
+    ...astro,
+    ...(await manifests),
+    ...(reviewed === undefined
+      ? []
+      : [[REVIEW_FILE, JSON.stringify(reviewed)] as [string, string]]),
+    ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
+    ...mcpFiles,
+  ];
+  if (check !== true) await writeOutput(config, output);
+
+  if (statsJson !== undefined && statsJson !== false) {
+    const file = join(
+      statsJson === true ? config.outDir : resolve(statsJson),
+      'preview-stats.json',
+    );
+    await mkdir(dirname(file), { recursive: true });
+    await Bun.write(file, JSON.stringify(preview.metafile, null, 2));
+    log.info(`preview stats written to ${relative(process.cwd(), file)}`);
+  }
+
+  const ms = Math.round(performance.now() - t0);
+  if (quiet !== true) {
+    const stories = Object.values(index.entries).filter((e) => e.type === 'story').length;
+    const total = output.reduce((sum, [, data]) => sum + new Blob([data]).size, 0);
+    const detail = log.dim(`(${(total / 1024).toFixed(0)} KB, ${ms} ms)`);
+    const out = relative(process.cwd(), config.outDir);
+    const count = log.bold(String(stories));
+    log.info(
+      check === true
+        ? `checked ${count} stories: the catalog builds, nothing written ${detail}`
+        : `built ${count} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
+    );
+    if (check === true)
+      log.info(log.dim('soroe test makes this check too: a CI job needs only one'));
+  }
+  return {
+    outDir: config.outDir,
+    root: config.root,
+    coverage: config.coverage,
+    visual: config.visual,
+    index,
+    files: output.map(([path]) => path).toSorted(),
+    ms,
+  };
+}

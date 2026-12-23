@@ -7,8 +7,8 @@ import { dirname } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
-import { cached } from '../compileCache';
-import { isDevServer } from '../frameworks/pluginRoot';
+import { cached } from '../bundler/compileCache';
+import { isDevServer } from '../bundler/pluginRoot';
 import { compileSource, type Style } from '../styles/compile';
 import { serveStyle } from '../styles/dev';
 import { blockLanguage, styleBlockSource, type StyleSource } from '../styles/languages';

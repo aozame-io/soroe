@@ -12,7 +12,7 @@ import {
   type AttributeName,
   type MarkupArg,
   type Primitive,
-} from '../litMarkup';
+} from '../renderers/litMarkup';
 import type { StorySnippet } from './snippets';
 import { asFunction, customRender, storyArgs, stringText, type Arg } from './storySource';
 

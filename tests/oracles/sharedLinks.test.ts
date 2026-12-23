@@ -30,8 +30,8 @@ import {
 } from 'fast-check';
 
 import type { ToManager } from '../../src/client/channel';
+import { argsDelta, buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../src/csf/urlArgs';
 import type { ArgTypes, Args, Globals, IndexEntry, RendererModule } from '../../src/types';
-import { argsDelta, buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../src/urlArgs';
 import { setupDom } from '../dom';
 import { oracle } from './oracle';
 

@@ -1,12 +1,12 @@
+import { csfMeta, storyExportFor } from '../../csf/factoryTags';
 /** Small pieces of the preview controller. */
-import { prepareStory, type CsfModule, type PreparedStory } from '../../compose';
-import { csfMeta, storyExportFor } from '../../factoryTags';
-import { rendererOptions } from '../../rendererOptions';
+import { prepareStory, type CsfModule, type PreparedStory } from '../../story/compose';
+import { runDocsHooks } from '../../story/hub';
+import { rendererOptions } from '../../story/rendererOptions';
 import type { Globals, IndexEntry, Parameters, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { translateArgTypes, translator } from './docsTranslate';
-import { runDocsHooks } from './hub';
 import type { Current } from './overrides';
 import { sourceFor } from './source';
 

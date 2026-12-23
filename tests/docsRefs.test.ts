@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { Ref } from '../src/refs';
-import { startDevServer, type DevServer } from '../src/server';
+import { startDevServer, type DevServer } from '../src/dev/server';
+import type { Ref } from '../src/options/refs';
 import type { Catalog } from '../src/tools/load';
 import { mcpResponse } from '../src/tools/mcp';
 import { mcpEndpoint, refusal } from '../src/tools/mcpHttp';

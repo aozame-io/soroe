@@ -5,12 +5,12 @@
  */
 import { join, resolve } from 'node:path';
 
-import { cached } from '../../compileCache';
-import { STORIES_ENV } from '../../devBunfig';
+import { cached } from '../../bundler/compileCache';
+import { STORIES_ENV } from '../../bundler/devBunfig';
+import { packageDir } from '../../bundler/singleCopy';
 import { matching } from '../../docgen/source';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
-import { packageDir } from '../singleCopy';
 import { googleFontsUrl, type FontOptions } from './mocks/font';
 
 /** Google picks the file format from the browser: this one, also sent by Next.js, gets woff2. */

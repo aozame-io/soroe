@@ -5,7 +5,7 @@
  */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { decorateStory } from '../src/compose';
+import { decorateStory } from '../src/story/compose';
 import type { Args, Decorator, StoryContext, StoryFn } from '../src/types';
 import { flush, setupDom } from './dom';
 import { useSvelteClient } from './svelteClient';

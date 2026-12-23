@@ -1,7 +1,7 @@
 /**
  * The name a story file gives its component (`component: Button` in the meta), kept for the code
  * shown to the reader. A built catalog is minified, so the function's own `name` is a letter there;
- * the bundler appends a line to each story file that tells the name here (src/storySources.ts).
+ * the bundler appends a line to each story file that tells the name here (src/indexer/storySources.ts).
  */
 
 /** `globalThis[Symbol.for(COMPONENT_NAMES)]`: component → its name in the story file. */

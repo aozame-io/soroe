@@ -1,7 +1,7 @@
-/** A ref's url becomes a frame's address, so it must be a web address or a path (src/refs.ts). */
+/** A ref's url becomes a frame's address, so it must be a web address or a path (src/options/refs.ts). */
 import { expect, test } from 'bun:test';
 
-import { isRefUrl, toRefs } from '../src/refs';
+import { isRefUrl, toRefs } from '../src/options/refs';
 
 /** Written in two parts: the linter (rightly) refuses script urls in code. */
 const SCRIPT = ['java', 'script:'].join('');

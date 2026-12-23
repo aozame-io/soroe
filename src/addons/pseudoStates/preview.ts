@@ -1,3 +1,5 @@
+import { isRecord } from '../../guards';
+import type { PreviewApi } from '../../previewApi';
 /**
  * Pseudo-states addon (preview). Forces `:hover`, `:focus`, … without a real pointer:
  *
@@ -8,9 +10,7 @@
  * Works by adding class-based copies of every CSS rule that uses a pseudo-class (same-origin
  * stylesheets only; rules inside shadow roots are not rewritten).
  */
-import { definePreviewAddon } from '../../addon';
-import { isRecord } from '../../guards';
-import type { PreviewApi } from '../../previewApi';
+import { definePreviewAddon } from '../../story/addon';
 import type { StoryContext } from '../../types';
 import { PSEUDO_STATES, rewriteSelector, type PseudoState } from './rewrite';
 import { PSEUDO_GLOBAL, PSEUDO_KEYS } from './shared';

@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { renderBadge } from '../src/addons/tagBadges/badge';
 import { CustomBadge, MDXBadges } from '../src/addons/tagBadges/blocks';
 import type { TagBadgeParameters } from '../src/addons/tagBadges/shared';
-import { connectBridge, dispatch } from '../src/client/preview/hub';
-import type { CsfModule } from '../src/compose';
+import type { CsfModule } from '../src/story/compose';
+import { connectBridge, dispatch } from '../src/story/hub';
 import { csf, index, mdx } from './docsPage';
 import { fake } from './managerFake';
 

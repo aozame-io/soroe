@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { runTests } from '../src/runner';
+import { runTests } from '../src/runner/runner';
 
 const repo = join(import.meta.dir, '..');
 const made: string[] = [];

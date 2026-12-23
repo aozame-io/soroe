@@ -4,13 +4,13 @@ import { join } from 'node:path';
 
 import { compile } from 'svelte/compiler';
 
-import { type PreparedStory, prepareStory } from '../src/compose';
 import { UPDATE_STORY_ARGS } from '../src/coreEvents';
-import { csfMeta } from '../src/factoryTags';
+import { csfMeta } from '../src/csf/factoryTags';
 import { isRecord } from '../src/guards';
 import { on } from '../src/previewApi';
-import { rendererOptions } from '../src/rendererOptions';
-import { createContext } from '../src/storyContext';
+import { type PreparedStory, prepareStory } from '../src/story/compose';
+import { rendererOptions } from '../src/story/rendererOptions';
+import { createContext } from '../src/story/storyContext';
 import { compileSvelteStories, isStoriesFile } from '../src/svelteCsf/compile';
 import { svelteCsfSnippet } from '../src/svelteCsf/source';
 import { flush, setupDom } from './dom';
@@ -83,7 +83,7 @@ describe('snippets', () => {
   });
 
   test('mocks go by their name', async () => {
-    const { fn } = await import('../src/fn');
+    const { fn } = await import('../src/testing/fn');
     const nameless = Object.defineProperty(() => 1, 'name', { value: '' });
     expect(svelteCsfSnippet('{f(args.a, args.b)}', { a: fn(), b: nameless })).toBe(
       '{f(fn(), () => {})}',

@@ -13,7 +13,7 @@ import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
 import { Icon, IconButton } from '#ui/jsx';
 
-import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../statusStore';
+import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../status/statusStore';
 import { t } from '../i18n';
 import type { SidebarItem, SidebarOptions } from './sidebarOptions';
 import { statusIcons, statusRowClass, type RowStatus } from './sidebarStatus';

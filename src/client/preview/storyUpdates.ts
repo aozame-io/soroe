@@ -4,8 +4,8 @@
  */
 import { RESET_STORY_ARGS, UPDATE_GLOBALS, UPDATE_STORY_ARGS } from '../../coreEvents';
 import { isRecord, stringArray } from '../../guards';
+import { on } from '../../story/hub';
 import type { Controller } from './controller';
-import { on } from './hub';
 
 export function followStoryUpdates(
   controller: Controller,

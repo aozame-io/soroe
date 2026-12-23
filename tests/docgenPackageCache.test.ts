@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, readdir, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { compileCacheDir, pruneCompileCache, resetCompileCache } from '../src/compileCache';
+import { compileCacheDir, pruneCompileCache, resetCompileCache } from '../src/bundler/compileCache';
 import { openPackageDocs } from '../src/docgen/packageCache';
 import { forgetPackages } from '../src/docgen/packageMemos';
 import { writeDocgenModules } from '../src/docgen/sidecar';

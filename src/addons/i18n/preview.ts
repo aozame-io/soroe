@@ -1,10 +1,10 @@
+import { isRecord, stringOr } from '../../guards';
 /**
  * i18n addon (preview): keeps `<html lang dir>` in step with `globals.locale` before each render. On a
  * docs page, where stories of several locales are shown together, it is the story's own element.
  */
-import { definePreviewAddon } from '../../addon';
-import { isRecord, stringOr } from '../../guards';
-import { useEffect, useGlobals } from '../../previewHooks';
+import { definePreviewAddon } from '../../story/addon';
+import { useEffect, useGlobals } from '../../story/previewHooks';
 import { directionOf, LOCALE_GLOBAL } from './shared';
 
 /** Mirrors `globals.locale` onto `lang` and `dir` so CSS logical properties and `:dir()` follow it. */

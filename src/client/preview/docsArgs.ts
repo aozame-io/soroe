@@ -4,8 +4,8 @@
  */
 import { RESET_STORY_ARGS, UPDATE_STORY_ARGS } from '../../coreEvents';
 import { isRecord, stringOr } from '../../guards';
+import { on } from '../../story/hub';
 import type { Args } from '../../types';
-import { on } from './hub';
 
 /** `args` with a change; an arg changed to `undefined` goes away. */
 export function patchArgs(args: Args, patch: Args): Args {

@@ -7,8 +7,8 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
 import { runTools } from '../src/tools/cli';
 import { mcpResponse } from '../src/tools/mcp';
 import { toolSources } from '../src/tools/sources';

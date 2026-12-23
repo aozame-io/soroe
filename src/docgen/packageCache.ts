@@ -11,7 +11,7 @@
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { compileCacheFile } from '../compileCache';
+import { compileCacheFile } from '../bundler/compileCache';
 import { isRecord } from '../guards';
 import { ownDir, PACKAGE_JSON } from '../ownPaths';
 import { fileNow } from './declarations';

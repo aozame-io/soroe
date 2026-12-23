@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { encodePng } from '../src/png';
+import { encodePng } from '../src/visual/png';
 import {
   checkSnapshot,
   defaultMissing,
@@ -12,7 +12,7 @@ import {
   sameBytes,
   snapshotFile,
   type SnapshotOptions,
-} from '../src/visual';
+} from '../src/visual/visual';
 import { solid } from './helpers';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-visual-'));

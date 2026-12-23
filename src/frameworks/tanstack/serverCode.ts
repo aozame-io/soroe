@@ -161,6 +161,8 @@ export function withoutServerCode(code: string, root: Node): string | undefined 
   if (!edits.changed) return undefined;
   removeDeadCode(root, edits);
   if (made.spies)
-    edits.append(`import { fn as ${SPY} } from ${JSON.stringify(ownPath('#internal/spy'))};`);
+    edits.append(
+      `import { fn as ${SPY} } from ${JSON.stringify(ownPath('#internal/testing/spy'))};`,
+    );
   return edits.toString();
 }

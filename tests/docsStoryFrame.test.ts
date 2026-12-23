@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { Canvas, Meta, Story } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
-import type { CsfModule } from '../src/compose';
+import type { CsfModule } from '../src/story/compose';
 import { csf, mdx } from './docsPage';
 
 /** The page's stories, from `<Story>`s and `<Canvas>`es with these props. */

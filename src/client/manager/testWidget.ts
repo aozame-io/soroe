@@ -6,7 +6,7 @@
 import { jsx, render } from '#preact';
 import { cx, h } from '#ui';
 
-import type { StatusValue } from '../../statusStore';
+import type { StatusValue } from '../../status/statusStore';
 import {
   A11Y_TYPE_ID,
   COMPONENT_TEST_TYPE_ID,

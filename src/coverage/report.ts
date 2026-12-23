@@ -5,7 +5,7 @@
 import { mkdir } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import type { AddonEntry } from '../define';
+import type { AddonEntry } from '../options/define';
 import { isRecord, stringArray } from '../guards';
 import { writeCoverageHtml } from './html';
 import { allTotals, percent, sorted, totalsOf } from './totals';

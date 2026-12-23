@@ -9,7 +9,7 @@ import type * as Nav from '../src/frameworks/sveltekit/mocks/navigation';
 import type * as State from '../src/frameworks/sveltekit/mocks/state.svelte';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
 import type * as Preview from '../src/frameworks/sveltekit/preview';
-import { restoreAllMocks } from '../src/spy';
+import { restoreAllMocks } from '../src/testing/spy';
 import { fakeWindow, flush, setupDom } from './dom';
 import { useSvelteClient } from './svelteClient';
 

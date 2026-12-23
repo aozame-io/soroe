@@ -1,8 +1,8 @@
 /** Which stories to test again after files changed, for the test widget's watch mode. */
 import { resolve } from 'node:path';
 
-import type { ResolvedConfig } from '../config';
-import { importGraph, storiesFor } from '../tools/graph';
+import type { ResolvedConfig } from '../config/config';
+import { importGraph, storiesFor } from '../project/graph';
 import type { StoryIndex } from '../types';
 
 /**

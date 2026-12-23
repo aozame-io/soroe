@@ -7,7 +7,7 @@ import { storyMessage } from '../src/client/preview/controllerParts';
 import { prepareDocsStory, renderDocs } from '../src/client/preview/docs';
 import { createDocsArgs } from '../src/client/preview/docsArgs';
 import { translateArgTypes, translator, type DocsText } from '../src/client/preview/docsTranslate';
-import type { CsfModule } from '../src/compose';
+import type { CsfModule } from '../src/story/compose';
 import type { Globals } from '../src/types';
 import { cleanups, index, mdx, page, vanilla } from './docsPage';
 

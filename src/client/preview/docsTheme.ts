@@ -1,5 +1,5 @@
 /** The colors of docs pages. */
-import { unwrapFactory } from '../../factoryTags';
+import { unwrapFactory } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
 import { type ColorMode, themes, themeToCssVars, type ThemeVars, toTheme } from '../../theming';
 import type { Globals } from '../../types';

@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { COMPONENT_NAMES, registeredName } from '../src/csf/componentNames';
+import { componentRegistration } from '../src/indexer/storySources';
 import { componentName } from '../src/renderers/componentName';
-import { runTests } from '../src/runner';
-import { componentRegistration } from '../src/storySources';
+import { runTests } from '../src/runner/runner';
 
 const repo = join(import.meta.dir, '..');
 const made: string[] = [];

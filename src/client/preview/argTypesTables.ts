@@ -3,11 +3,11 @@
  * (`include`, `exclude`, `sort`) and one tab per `subcomponents` entry next to the component.
  * A subcomponent's rows come from its docgen (`parameters.docs.extractArgTypes`, else the renderer's).
  */
-import { filterArgTypes, sortArgTypes, toSort } from '../../argTypes';
-import type { PreparedStory } from '../../compose';
-import { csfMeta, unwrapFactory } from '../../factoryTags';
+import { filterArgTypes, sortArgTypes, toSort } from '../../csf/argTypes';
+import { csfMeta, unwrapFactory } from '../../csf/factoryTags';
 import { isRecord } from '../../guards';
 import { componentName } from '../../renderers/componentName';
+import type { PreparedStory } from '../../story/compose';
 import type { ArgTypes, Args, Parameters, RendererModule } from '../../types';
 import { t, uiLang } from '../i18n';
 import { argsTable, h } from './docsParts';

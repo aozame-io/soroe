@@ -13,7 +13,7 @@ const { createRoot } = await import('react-dom/client');
 const { default: i18next } = await import('i18next');
 const { useTranslation } = await import('react-i18next');
 const addon = await import('../src/addons/reactI18next/index');
-const { runEffects, withHooks } = await import('../src/previewHooks');
+const { runEffects, withHooks } = await import('../src/story/previewHooks');
 
 const i18n = i18next.createInstance();
 await i18n.init({

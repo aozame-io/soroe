@@ -5,9 +5,9 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { VERSION } from '../../builder';
-import { BuildError } from '../../buildError';
-import type { ResolvedConfig } from '../../config';
+import { VERSION } from '../../build/builder';
+import { BuildError } from '../../bundler/buildError';
+import type { ResolvedConfig } from '../../config/config';
 import { ownPath } from '../../ownPaths';
 
 export const MCP_HOSTS = ['cloudflare'] as const;

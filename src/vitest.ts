@@ -19,14 +19,14 @@
  */
 import { basename, join, relative } from 'node:path';
 
-import { addonPreviews } from './addonEntries';
-import { A11Y_ADDON } from './addonResolve';
-import { loadConfig, type ResolvedConfig } from './config';
+import { addonPreviews } from './config/addonEntries';
+import { A11Y_ADDON } from './config/addonResolve';
+import { loadConfig, type ResolvedConfig } from './config/config';
 import { isRecord, stringOr } from './guards';
+import { DATA_STORY_FILES, titleFor } from './indexer/storiesSpec';
+import { storyFilter } from './indexer/storyHot';
 import { ownPath } from './ownPaths';
-import { DATA_STORY_FILES, titleFor } from './storiesSpec';
-import { storyFilter } from './storyHot';
-import type { TagFilter } from './storyTest';
+import type { TagFilter } from './story/storyTest';
 import type { Globals } from './types';
 
 export type SoroeTestOptions = {
@@ -62,7 +62,7 @@ export type SoroeVitePlugin = {
   transform: (code: string, id: string) => Promise<{ code: string; map: null } | undefined>;
 };
 
-const RUNTIME = ownPath('#internal/storyTest');
+const RUNTIME = ownPath('#internal/story/storyTest');
 
 const json = (v: string | object): string => JSON.stringify(v);
 /**

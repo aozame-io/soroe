@@ -7,10 +7,10 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { buildStatic } from '../src/build/static';
+import { init } from '../src/cli/init';
 import { requestKey, toRequest } from '../src/frameworks/astro/key';
 import { astroId } from '../src/frameworks/astro/plugin';
-import { init } from '../src/init';
-import { buildStatic } from '../src/static';
 
 const repo = join(import.meta.dir, '..');
 const made: string[] = [];

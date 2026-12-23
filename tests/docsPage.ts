@@ -2,13 +2,13 @@
 import { afterEach } from 'bun:test';
 
 import { renderMdxDocs } from '../src/client/preview/mdxDocs';
-import type { CsfModule } from '../src/compose';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
 } from '../src/renderers/vanilla';
+import type { CsfModule } from '../src/story/compose';
 import type { Globals, IndexEntry, RendererModule } from '../src/types';
 import { setupDom } from './dom';
 

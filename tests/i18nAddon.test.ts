@@ -104,8 +104,8 @@ test('preview: the decorator mirrors globals.locale onto <html lang dir>', async
   const { default: addon } = await import('../src/addons/i18n/preview');
   const decorator = addon.decorators?.[0];
   if (decorator === undefined) throw new Error('no decorator');
-  const { runEffects, withHooks } = await import('../src/previewHooks');
-  const { on } = await import('../src/client/preview/hub');
+  const { runEffects, withHooks } = await import('../src/story/previewHooks');
+  const { on } = await import('../src/story/hub');
   const updates: unknown[] = [];
   on(UPDATE_GLOBALS, (payload: never) => {
     updates.push(payload);

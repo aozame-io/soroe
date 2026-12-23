@@ -1,6 +1,6 @@
 /** The descriptions written in a story file's objects: `argTypes` and `parameters.docs`. */
-import { topLevelProps } from '../csfObject';
-import { extractMetaSource, storyObject } from '../csfSource';
+import { topLevelProps } from '../csf/csfObject';
+import { extractMetaSource, storyObject } from '../csf/csfSource';
 
 /** `'text'`, `"text"` or a template without `${…}`, also several joined with `+`. */
 const STRINGS =

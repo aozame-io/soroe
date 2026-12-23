@@ -4,7 +4,7 @@
  * which one story sets the mocks and another one is shown stops with an error, instead of showing
  * every story with the setup of the story that ran last.
  */
-import type { MockInstance } from '../../../spy';
+import type { MockInstance } from '../../../testing/spy';
 
 type Render = { storyId: string; settingUp: boolean };
 

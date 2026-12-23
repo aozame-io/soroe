@@ -3,10 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
-import { docsStories } from '../src/docsStories';
-import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer';
-import { toTitleSpec } from '../src/storiesSpec';
+import { loadConfig } from '../src/config/config';
+import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer/indexer';
+import { toTitleSpec } from '../src/indexer/storiesSpec';
+import { docsStories } from '../src/options/docsStories';
 
 const csf = `
 import { Button } from './Button';

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildStatic } from '../src/static';
+import { buildStatic } from '../src/build/static';
 import { themes, themeToCssVars } from '../src/theming';
 
 const out = await mkdtemp(join(tmpdir(), 'soroe-fonts-'));

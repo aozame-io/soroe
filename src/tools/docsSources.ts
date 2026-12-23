@@ -3,7 +3,7 @@
  * the manifests it publishes, as Storybook 11 does. A composed catalog is read lazily: its list,
  * then only the files of the entry a tool shows.
  */
-import { refHeaders, type Ref } from '../refs';
+import { refHeaders, type Ref } from '../options/refs';
 import { loadCatalog, type Catalog, type Component, type DocEntry } from './load';
 import type { ToolContext } from './toolset';
 

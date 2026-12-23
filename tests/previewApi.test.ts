@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import { definePreviewAddon } from '../src/addon';
 import { hrefTo, linkTo, withLinks } from '../src/addons/links/index';
 import { withThemeByClassName, withThemeByDataAttribute } from '../src/addons/themes/index';
-import { dispatch, hub, runDocsHooks, runStoryHooks } from '../src/client/preview/hub';
 import { previewApi } from '../src/previewApi';
+import { definePreviewAddon } from '../src/story/addon';
+import { dispatch, hub, runDocsHooks, runStoryHooks } from '../src/story/hub';
 import type { IndexEntry, StoryContext } from '../src/types';
 
 const ctx = (globals: Record<string, unknown>) =>

@@ -13,7 +13,7 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, option, record } from 'fast-check';
 
-import { selectStories } from '../../src/runner';
+import { selectStories } from '../../src/runner/runner';
 import type { IndexEntry } from '../../src/types';
 import { oracle } from './oracle';
 

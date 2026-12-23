@@ -7,7 +7,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import { STORIES_ENV } from '../../devBunfig';
+import { STORIES_ENV } from '../../bundler/devBunfig';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';

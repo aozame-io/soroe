@@ -3,9 +3,9 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { buildStatic } from '../src/build/static';
+import { startDevServer } from '../src/dev/server';
 import { log } from '../src/log';
-import { startDevServer } from '../src/server';
-import { buildStatic } from '../src/static';
 import { devProxy, targetUrl, type ProxyRule } from '../src/vite/devProxy';
 import { buildOptions, proxyRules, serverHeaders } from '../src/vite/serverOptions';
 import { removeProjects } from './styleProject';

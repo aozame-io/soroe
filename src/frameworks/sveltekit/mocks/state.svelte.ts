@@ -5,7 +5,7 @@
  * `beforeEach` (../preview.ts) resets them before every story. Compiled as a rune module by the
  * SvelteKit plugin.
  */
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import { noteConfiguration, noteMockSet } from './docsIsolation';
 
 export type Page = {

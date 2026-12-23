@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { BaselineManifest } from '../packages/addon-baseline/src/shared';
-import { resolveAddons } from '../src/addonResolve';
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
+import { resolveAddons } from '../src/config/addonResolve';
+import { loadConfig } from '../src/config/config';
+import { buildIndex } from '../src/indexer/indexer';
 import { buildManifests } from '../src/manifest/files';
 
 const tmp = join(tmpdir(), `soroe-baseline-${process.pid}`);

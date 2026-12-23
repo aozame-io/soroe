@@ -1,6 +1,6 @@
 /** The catalog this one is compared with (`compare` in the config), and what is known about it. */
 import { isRecord } from '../../guards';
-import { composeRefIndex, toCompareRef, type Ref } from '../../refs';
+import { composeRefIndex, toCompareRef, type Ref } from '../../options/refs';
 import { fetchRefIndex, refEntryOf } from './refs';
 import { type CompareView, state } from './state';
 

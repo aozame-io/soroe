@@ -23,7 +23,7 @@ export {
   componentWrapperDecorator,
   moduleMetadata,
 } from '../angular/decorators';
-export { definePreview } from '../csfFactories';
+export { definePreview } from '../story/csfFactories';
 export type * from '../angular/types';
 
 export const render: RendererModule['render'] = async (storyFn, el, context) => {

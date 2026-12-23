@@ -3,7 +3,7 @@
  * channel events of addons with a server part and the statuses.
  */
 import { isRecord } from '../../guards';
-import { applyPatch, diffStatuses, toStatusPatch } from '../../statusPatch';
+import { applyPatch, diffStatuses, toStatusPatch } from '../../status/statusPatch';
 import type { TestCommand } from '../../testWidget/state';
 import type { App } from './app';
 import { dispatchEvent } from './registry';

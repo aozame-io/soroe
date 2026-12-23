@@ -2,8 +2,8 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import type { StaticDirEntry } from '../../config/staticDirs';
 import { ownPath } from '../../ownPaths';
-import type { StaticDirEntry } from '../../staticDirs';
 import { kitConfig } from './kitConfig';
 
 export const previewAnnotations = [ownPath('#internal/frameworks/sveltekit/preview')];

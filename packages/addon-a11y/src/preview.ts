@@ -6,6 +6,6 @@
  */
 import { runAxe } from './run';
 
-/** The key soroe reads the runner from (src/client/preview/a11y.ts in soroe). */
+/** The key soroe reads the runner from (src/story/a11y.ts in soroe). */
 const RUNNER = Symbol.for('soroe.a11y.run');
 Reflect.set(globalThis, RUNNER, runAxe);

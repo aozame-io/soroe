@@ -1,4 +1,4 @@
-import { fn, type MockInstance } from '../../../spy';
+import { fn, type MockInstance } from '../../../testing/spy';
 /**
  * `next/navigation` for the catalog, and `@soroe/soroe/nextjs/navigation.mock` (Storybook's
  * `@storybook/nextjs-vite/navigation.mock`). Like Storybook, it works for stories with

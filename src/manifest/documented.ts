@@ -1,5 +1,5 @@
 /** What each renderer's docgen says of the component a story file documents, and its snippets. */
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import type { ElementFinder } from '../docgen/elements';
 import { documentedComponent, type FileDocs } from '../docgen/sidecar';
 import type { DocgenInfo, DocgenType } from '../docgen/types';

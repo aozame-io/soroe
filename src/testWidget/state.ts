@@ -4,7 +4,7 @@
  */
 import type { StoryResult } from '../client/preview/recorder';
 import { isRecord, stringArray } from '../guards';
-import type { Status, StatusValue } from '../statusStore';
+import type { Status, StatusValue } from '../status/statusStore';
 
 /** Storybook's status types of the Vitest addon, so that addons which read them work here too. */
 export const COMPONENT_TEST_TYPE_ID = 'storybook/component-test';

@@ -4,7 +4,7 @@
  * comments count, what each story's source is) follow the Svelte CSF built into Storybook 11
  * (`@storybook/svelte`, MIT, see THIRD_PARTY_NOTICES.md).
  */
-import { jsDocBefore } from '../csfSource';
+import { jsDocBefore } from '../csf/csfSource';
 import { isRecord } from '../guards';
 import {
   child,

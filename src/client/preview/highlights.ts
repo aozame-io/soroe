@@ -11,6 +11,7 @@ import {
   RESET_HIGHLIGHT,
   SCROLL_INTO_VIEW,
 } from '../../highlightApi';
+import { emit, on, onStory, renderedContext } from '../../story/hub';
 import { scrollMotion } from '../jump';
 import {
   type Box,
@@ -27,7 +28,6 @@ import {
 } from './highlightBoxes';
 import { markBox, pointUnder } from './highlightKeys';
 import { MENU_ID, renderMenu, showPopover } from './highlightMenu';
-import { emit, on, onStory, renderedContext } from './hub';
 
 const ROOT_ID = 'storybook-highlights-root';
 const SCROLL_ID = 'scrollIntoView-highlight';

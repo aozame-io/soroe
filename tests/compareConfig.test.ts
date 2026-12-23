@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cli } from '../src/cli';
-import { loadConfig } from '../src/config';
-import { toCompareRef } from '../src/refs';
+import { loadConfig } from '../src/config/config';
+import { toCompareRef } from '../src/options/refs';
 
 let dir: string;
 beforeAll(async () => {

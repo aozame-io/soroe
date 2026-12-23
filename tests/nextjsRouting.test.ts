@@ -12,7 +12,7 @@ import * as nav from '../src/frameworks/nextjs/mocks/navigation';
 // oxlint-disable-next-line import/no-namespace -- next/router のモックをモジュールの形のまま確かめる
 import * as pages from '../src/frameworks/nextjs/mocks/router';
 import { loaders } from '../src/frameworks/nextjs/preview';
-import { restoreAllMocks } from '../src/spy';
+import { restoreAllMocks } from '../src/testing/spy';
 import type { HookContext } from '../src/types';
 import { actions, enter, show } from './nextjs';
 

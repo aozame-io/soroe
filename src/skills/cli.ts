@@ -5,9 +5,9 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { BUILTIN_ADDONS } from '../addonResolve';
-import { VERSION } from '../builder';
-import { loadConfig } from '../config';
+import { VERSION } from '../build/builder';
+import { BUILTIN_ADDONS } from '../config/addonResolve';
+import { loadConfig } from '../config/config';
 import { setLogLevel } from '../log';
 import { isSkillId, SKILL_BLURBS, SKILL_IDS, skillInputs, skillText } from './content';
 import { installSkills } from './install';

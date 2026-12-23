@@ -7,7 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { STORIES_ENV } from '../src/devBunfig';
+import { buildStatic } from '../src/build/static';
+import { STORIES_ENV } from '../src/bundler/devBunfig';
 import {
   familyOf,
   googleFontCalls,
@@ -15,7 +16,6 @@ import {
   stylesheetModule,
   stylesheetUrl,
 } from '../src/frameworks/nextjs/googleFonts';
-import { buildStatic } from '../src/static';
 
 const MOCKS = 'NEXT_FONT_GOOGLE_MOCKED_RESPONSES';
 const LINKS = 'SOROE_GOOGLE_FONTS';

@@ -15,7 +15,7 @@ import {
   toRefs,
   type Ref,
   type RefEntry,
-} from '../../refs';
+} from '../../options/refs';
 import type { SearchPart } from '../../search/parts';
 import type { IndexEntry } from '../../types';
 import { getConfig } from './registry';

@@ -8,7 +8,7 @@ import type {
   Entry,
   Report,
 } from '../packages/addon-baseline/src/shared';
-import type { dispatch as Dispatch, runStoryHooks as RunHooks } from '../src/client/preview/hub';
+import type { dispatch as Dispatch, runStoryHooks as RunHooks } from '../src/story/hub';
 import type { StoryContext } from '../src/types';
 import { flush, ORIGIN, setupDom, urlOf, waitFor } from './dom';
 
@@ -52,7 +52,7 @@ beforeAll(async () => {
     return Response.json(manifest);
   };
   globalThis.fetch = Object.assign(answer, { preconnect: () => undefined });
-  const hub = await import('../src/client/preview/hub');
+  const hub = await import('../src/story/hub');
   ({ dispatch, runStoryHooks } = hub);
   ({ afterEach } = await import('../packages/addon-baseline/src/preview'));
   hub.on('soroe/baseline/result', (_id: string, result: Report | string) => {

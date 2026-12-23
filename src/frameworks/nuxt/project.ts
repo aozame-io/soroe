@@ -7,12 +7,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { packageDir } from '../../bundler/singleCopy';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
 import { POSTCSS_CONFIG_ENV } from '../../styles/postcssConfig';
 import { setStyleAliases } from '../../styles/resolve';
-import { packageDir } from '../singleCopy';
 
 export type NuxtSettings = {
   /** Modules of `nuxt.config` that the catalog leaves out. */

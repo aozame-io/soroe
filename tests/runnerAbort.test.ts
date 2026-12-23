@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { isAborted, unlessAborted } from '../src/runnerAbort';
+import { isAborted, unlessAborted } from '../src/runner/runnerAbort';
 
 test('a stopped run rejects at once, without waiting for the story on screen', async () => {
   const never = new Promise<string>(() => {});

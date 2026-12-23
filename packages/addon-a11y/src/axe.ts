@@ -1,4 +1,4 @@
-/** Loads axe-core. In soroe's dev server and builds axeFile.ts takes this file's place (src/axeFilePlugin.ts of soroe). */
+/** Loads axe-core. In soroe's dev server and builds axeFile.ts takes this file's place (src/build/axeFilePlugin.ts of soroe). */
 import type axe from 'axe-core';
 
 export async function loadAxe(): Promise<typeof axe> {

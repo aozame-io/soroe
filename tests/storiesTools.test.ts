@@ -3,8 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { changedFiles } from '../src/project/git';
 import { runTools } from '../src/tools/cli';
-import { changedFiles } from '../src/tools/git';
 import { pick } from './helpers';
 
 /**

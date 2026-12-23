@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startDevServer, type DevServer } from '../src/server';
+import { startDevServer, type DevServer } from '../src/dev/server';
 import { warmChrome } from './chrome';
 
 warmChrome();

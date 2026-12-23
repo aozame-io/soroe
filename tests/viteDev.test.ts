@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import type { OnLoadCallback, PluginBuilder } from 'bun';
 
-import { serveBunfig, VITE_ENV } from '../src/devBunfig';
+import { serveBunfig, VITE_ENV } from '../src/bundler/devBunfig';
 import { refreshVite } from '../src/vite';
 import servePlugin from '../src/vite/servePlugin';
 import { warmChrome } from './chrome';

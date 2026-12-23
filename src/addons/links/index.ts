@@ -7,9 +7,9 @@
  * Plain HTML works too: `<a data-soroe-title="Inputs/Button" data-soroe-story="Second">` (Storybook's
  * `data-sb-kind` / `data-sb-story` are understood as well).
  */
-import { toId } from '../../csf';
+import { toId } from '../../csf/csf';
+import { resolveStoryId } from '../../csf/storyLinks';
 import { indexEntries, navigate } from '../../previewApi';
-import { resolveStoryId } from '../../storyLinks';
 import type { Decorator } from '../../types';
 
 type Part = string | ((...args: unknown[]) => string);

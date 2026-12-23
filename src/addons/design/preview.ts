@@ -1,6 +1,6 @@
-/** Design addon (preview): lays the image of a design over the story, to compare the two. */
-import { definePreviewAddon } from '../../addon';
 import type { PreviewApi } from '../../previewApi';
+/** Design addon (preview): lays the image of a design over the story, to compare the two. */
+import { definePreviewAddon } from '../../story/addon';
 import { OVERLAY, type Overlay, READY } from './shared';
 
 export default definePreviewAddon({

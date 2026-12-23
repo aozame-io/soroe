@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 
-import { hub } from '../src/client/preview/hub';
-import { decorateStory } from '../src/compose';
 import { RESET_STORY_ARGS, UPDATE_GLOBALS, UPDATE_STORY_ARGS } from '../src/coreEvents';
 import {
   addons,
@@ -17,7 +15,9 @@ import {
   useState,
   useStoryContext,
 } from '../src/previewApi';
-import { cleanupHooks, runEffects, withHooks } from '../src/previewHooks';
+import { decorateStory } from '../src/story/compose';
+import { hub } from '../src/story/hub';
+import { cleanupHooks, runEffects, withHooks } from '../src/story/previewHooks';
 import type { Decorator, StoryContext } from '../src/types';
 
 const story = (id: string) =>

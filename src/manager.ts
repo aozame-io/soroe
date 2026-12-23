@@ -70,6 +70,6 @@ export {
   type StatusStoreByTypeId,
   type StatusTypeId,
   type StatusValue,
-} from './statusStore';
+} from './status/statusStore';
 export type { SidebarItem, SidebarOptions } from './client/manager/sidebarOptions';
 export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';

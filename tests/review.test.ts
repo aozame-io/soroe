@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { startDevServer, type DevServer } from '../src/dev/server';
 import { createReviewStore, reviewProblems, type Review } from '../src/review/store';
-import { startDevServer, type DevServer } from '../src/server';
 import { runTools } from '../src/tools/cli';
 import { pick } from './helpers';
 

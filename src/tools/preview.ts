@@ -1,9 +1,9 @@
+import { buildArgsParam } from '../csf/urlArgs';
 /**
  * `stories preview`: links that open stories in the running dev server, with args and globals in
  * the URL. Same arguments and output as Storybook 11's.
  */
 import { isRecord } from '../guards';
-import { buildArgsParam } from '../urlArgs';
 import { findStoryIds, isStoryInput } from './storyIds';
 import type { Tool, ToolContext } from './toolset';
 

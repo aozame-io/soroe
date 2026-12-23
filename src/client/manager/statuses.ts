@@ -2,7 +2,7 @@
  * The status filters of the sidebar (`statuses=` in the URL, as in Storybook: `error;!success`,
  * with `related` for `affected`). The store itself is in statusApi.ts.
  */
-import { statusValueShortName, toStatusValue, type StatusValue } from '../../statusStore';
+import { statusValueShortName, toStatusValue, type StatusValue } from '../../status/statusStore';
 import type { IndexEntry } from '../../types';
 import { state } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
