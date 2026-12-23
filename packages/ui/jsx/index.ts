@@ -66,7 +66,6 @@ export {
   type ToolProps,
 } from './toolbar';
 export { ToolSelect, type ToolSelectProps } from './toolSelect';
-export { Tree, type TreeProps } from './lib/treeLoad';
 export type { TreeRow } from './tree';
 export type { TreeItem } from './treeNav';
 export type { ListItem } from './listNav';
@@ -79,13 +78,9 @@ export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
 export { Card, type CardProps } from './lib/card';
 export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
-export { ErrorArt, ErrorPage, type ErrorKind, type ErrorPageProps } from './lib/errorPage';
-export { BusyArea, type BusyAreaProps } from './lib/busyArea';
-export { LoadError, Loading, type LoadErrorProps, type LoadingProps } from './lib/loadParts';
-export type { LoadProps } from './lib/loadState';
+export * from './lib/indexStates';
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';
-export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/notice';
 export {
   Progress,
   ProgressCircle,

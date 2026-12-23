@@ -1,6 +1,7 @@
 /** What the components that show fetched content share: the names, and what counts before what. */
 import type { ReactNode } from '#jsx';
 
+import { isShown } from './moreParts';
 import type { Words } from './words';
 
 /** What every component that shows fetched content takes, under the same names. */
@@ -19,7 +20,12 @@ export type LoadProps = {
   onRetry?: (() => void) | undefined;
 };
 
-const isShown = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false;
+/**
+ * What Enter does while nothing is under the arrows: tries again, but only after a failure. An
+ * `error` of `null`, `false` or `''` is none, as in `loadState`.
+ */
+export const retryOf = ({ error, onRetry }: LoadProps): (() => void) | undefined =>
+  isShown(error) ? onRetry : undefined;
 
 /**
  * What a component does with its `loading` and `error`. An error counts before loading: while a new

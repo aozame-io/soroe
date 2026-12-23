@@ -11,7 +11,7 @@ import { useWords } from './context';
 import { FormValue } from './formValue';
 import { VisuallyHidden } from './layout';
 import { LoadLine } from './loadParts';
-import { loadState, type LoadProps } from './loadState';
+import { loadState, retryOf, type LoadProps } from './loadState';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
 import { Tags } from './tags';
@@ -154,7 +154,7 @@ export function ComboBox<T extends ListItem>({ value, onChange, ...props }: Comb
   const combo = useCombo<T>({
     items: props.items,
     onSearch: props.onSearch,
-    onNone: props.error === undefined ? undefined : props.onRetry,
+    onNone: retryOf(props),
     onChoose: onChange,
     onEmptied: () => {
       if (value !== undefined) onChange(undefined);
@@ -186,7 +186,7 @@ export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
   const combo = useCombo<T>({
     items: field.items,
     onSearch: field.onSearch,
-    onNone: field.error === undefined ? undefined : field.onRetry,
+    onNone: retryOf(field),
     keepOpen: true,
     onChoose: (item) => {
       const others = without(item.id);

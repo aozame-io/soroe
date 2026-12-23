@@ -11,10 +11,29 @@ const catalog = join(import.meta.dir, '..');
 const ui = join(catalog, '../ui');
 const all = Object.values(GROUPS).flat();
 
-test('each component that the list has is exported', async () => {
-  const texts = await Promise.all(
-    ['jsx/index.ts', 'jsx/soroe.ts'].map((file) => Bun.file(join(ui, file)).text()),
+/** The files that `jsx/index.ts` hands on whole, because it has no room for their names. */
+async function partFiles(): Promise<string[]> {
+  const files = await Array.fromAsync(new Bun.Glob('lib/index*.ts').scan(join(ui, 'jsx')));
+  return files.toSorted();
+}
+
+/** The text of the index and of its parts. */
+async function indexText(): Promise<string> {
+  const files = ['index.ts', ...(await partFiles())];
+  const texts = await Promise.all(files.map((file) => Bun.file(join(ui, 'jsx', file)).text()));
+  return texts.join('\n');
+}
+
+test('the index hands on each of its parts, and they are all named `lib/index….ts`', async () => {
+  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
+  const handedOn = [...index.matchAll(/^export \* from '\.\/(?<file>[^']+)'/gmu)].map(
+    (found) => `${found.groups?.['file'] ?? ''}.ts`,
   );
+  expect(handedOn.toSorted()).toEqual(await partFiles());
+});
+
+test('each component that the list has is exported', async () => {
+  const texts = [await indexText(), await Bun.file(join(ui, 'jsx/soroe.ts')).text()];
   const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
   const have = all.flatMap((part) => part.have ?? []);
   expect(have.length).toBeGreaterThan(20);
@@ -31,7 +50,7 @@ test('the page shows every group, and no title twice', async () => {
 });
 
 async function publicNames(): Promise<string[]> {
-  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
+  const index = await indexText();
   return [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
     (m.groups?.['list'] ?? '')
       .split(',')
