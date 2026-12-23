@@ -28,6 +28,8 @@ export default defineConfig({
 | `docs`                  | glob。既定は `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`。Storybook の `{ defaultName, docsMode }` でも可（glob は既定のまま）                                                    | [ドキュメントを書く](../writing-docs/index.md)                                       |
 | `renderer`              | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` かモジュールのパス。既定は `package.json` から検出                                                                      | [フレームワーク](../get-started/frameworks/index.md)                                 |
 | `framework`             | `{ name: 'react', options: { strictMode: true } }`: オプション付きのレンダラー、または `@storybook/react-vite` のような Storybook のフレームワークパッケージ。フレームワークのプリセットが設定する | [React](../get-started/frameworks/react.md#strict-mode)                              |
+| `viteConfigPath`        | Vite の設定ファイルのパス。`false` なら読まない。既定は設定ファイルの隣の `vite.config.*`                                                                                                          | [Vite を使うプロジェクト](../configure/vite.md)                                      |
+| `viteFinal`             | `(config, { configType }) => config`。カタログで使う Vite の設定を変える                                                                                                                           | [Vite を使うプロジェクト](../configure/vite.md#for-the-catalog-only)                 |
 | `preview`               | プレビューファイルのパス。既定は `.soroe/preview.ts(x)` か `catalog.preview.ts(x)`                                                                                                                 | [プレビュー](./preview.md)                                                           |
 | `manager`               | マネージャーファイルのパス。既定は `.soroe/manager.ts(x)`                                                                                                                                          | [機能と動作](../configure/features-and-behavior.md)                                  |
 | `storySort`             | `{ order, method, locales, includeNames }`、order の配列、または比較関数                                                                                                                           | [サイドバーと URL](../configure/sidebar-and-urls.md)                                 |
@@ -140,11 +142,12 @@ export default labelsPlugin;
 | `docs`（`defaultName`、`docsMode`）、`build.test`、`logLevel`       | 同じ                                                                                                                   |
 | `env`                                                               | `env`（ほかの式には `define`）                                                                                         |
 | `typescript.reactDocgen: false`                                     | `typescript.reactDocgen: false`（ほかの `typescript` オプションは無視される）                                          |
-| `viteFinal`、`webpackFinal`、`swc`、`babel`、`core.builder`         | 不要。TypeScript は Bun がコンパイルし、バンドラーのプラグインは `bunfig.toml` に書く                                  |
+| `viteFinal`、ビルダーのオプションの `viteConfigPath`                | 同じ（[Vite を使うプロジェクト](../configure/vite.md)）                                                                |
+| `webpackFinal`、`swc`、`babel`、`core.builder`                      | 不要。TypeScript は Bun がコンパイルし、バンドラーのプラグインは `bunfig.toml` に書く                                  |
 | `experimental_indexers`                                             | 同じ                                                                                                                   |
 | `core.disableTelemetry`                                             | 不要。何も収集しない                                                                                                   |
 
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 8545bb82122d -->
+<!-- translated from: 3178692a223d -->

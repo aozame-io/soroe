@@ -21,6 +21,7 @@ import { isCssModule } from './languages';
 import { findPostcssConfig } from './postcssConfig';
 import { externalPublicUrls } from './publicUrls';
 import { rewriteUrls } from './resolve';
+import { classNames } from './settings';
 
 const VIRTUAL = 'soroe-style';
 
@@ -125,7 +126,7 @@ export async function serveStyle(
   const target = moduleFile(path, root);
   await write(target, { path, root, compile });
   const from = JSON.stringify(target);
-  return isCssModule(path) ? `export { default } from ${from};\n` : `import ${from};\n`;
+  return isCssModule(path) ? classNames(from, root) : `import ${from};\n`;
 }
 
 function madeFrom({ path, style }: Entry, file: string): boolean {

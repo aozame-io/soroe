@@ -15,8 +15,9 @@ import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
 import { PACKAGE_ROOT } from '../ownPaths';
 import type { Style } from './compile';
 import { isCssModule, PREPROCESSED, STYLESHEET } from './languages';
-import { findPostcssConfig } from './postcssConfig';
+import { hasStyleSteps } from './postcssConfig';
 import { externalPublicUrls } from './publicUrls';
+import { classNames, styleSettings } from './settings';
 
 const CSS = /\.css$/u;
 const COMPILED_NAMESPACE = 'soroe-compiled-css';
@@ -76,7 +77,7 @@ function setupBuild(build: PluginBuilder, root: string): void {
       `${COMPILED_NAMESPACE}:${path}${isCssModule(path) ? '.module.css' : '.css'}`,
     );
     return {
-      contents: isCssModule(path) ? `export { default } from ${from};` : `import ${from};`,
+      contents: isCssModule(path) ? classNames(from, root) : `import ${from};`,
       loader: 'js',
     };
   });
@@ -89,10 +90,22 @@ function setupBuild(build: PluginBuilder, root: string): void {
 
 export function setupStyles(build: PluginBuilder): void {
   const root = pluginRoot(build);
-  const postcss = findPostcssConfig(root) !== undefined;
+  const postcss = hasStyleSteps(root);
   if (postcss) keepTextImports(build);
   if (!isDevServer(build)) {
     setupBuild(build, root);
+    if (styleSettings(root).localsConvention !== undefined)
+      build.onLoad({ filter: /\.module\.css$/u }, ({ path }) =>
+        isOwn(path)
+          ? undefined
+          : {
+              contents: classNames(
+                JSON.stringify(`${COMPILED_NAMESPACE}:${path}.module.css`),
+                root,
+              ),
+              loader: 'js',
+            },
+      );
     if (!postcss) return;
     build.onLoad({ filter: CSS }, async ({ path }) => {
       if (isOwn(path)) return undefined;

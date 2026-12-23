@@ -3,7 +3,7 @@
  * Sass, Less or Stylus, then (in projects with a PostCSS config) `@import`s inlined and the project's PostCSS
  * plugins. Bun does the rest: CSS Modules, `url()` assets, browser prefixes, minifying.
  */
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { postcssImport } from '#vendor/postcssImport.js';
 
@@ -14,6 +14,7 @@ import { compileLess } from './less';
 import { findPostcssConfig, loadPostcssConfig, type PostcssConfig } from './postcssConfig';
 import { findCss, rebaseUrls } from './resolve';
 import { compileSass } from './sass';
+import { styleSettings } from './settings';
 import { compileStylus } from './stylus';
 
 /** A folder a stylesheet was made from (Tailwind: every file whose class names it read). */
@@ -32,13 +33,18 @@ const COMPILERS: Record<StyleSource['lang'], Compiler> = {
 /** The style as plain CSS. */
 export const preprocess: Compiler = (style, root) => COMPILERS[style.lang](style, root);
 
+const SOURCES = '**/*.{html,js,jsx,md,mdx,svelte,ts,tsx,vue}';
+
 const configs = new Map<string, Promise<PostcssConfig | undefined>>();
 
 function postcssConfig(root: string): Promise<PostcssConfig | undefined> {
   let config = configs.get(root);
   if (config === undefined) {
+    const { postcss } = styleSettings(root);
     const file = findPostcssConfig(root);
-    config = file === undefined ? Promise.resolve(undefined) : loadPostcssConfig(file, root);
+    if (typeof postcss === 'object')
+      config = loadPostcssConfig(join(root, 'vite.config'), root, postcss);
+    else config = file === undefined ? Promise.resolve(undefined) : loadPostcssConfig(file, root);
     configs.set(root, config);
   }
   return config;
@@ -110,12 +116,21 @@ async function runPostcss(
 }
 
 /** The CSS of a stylesheet, or of a component's `<style>`, in the project at `root`. */
-export async function compileSource(source: StyleSource, root: string): Promise<Style> {
+export async function compileSource(written: StyleSource, root: string): Promise<Style> {
+  const early = await styleSettings(root).transform?.(written);
+  const source = early === undefined ? written : { ...written, source: early.source };
   const plain = await preprocess(source, root);
+  const files = [...(early?.files ?? []), ...plain.files];
+  // Made from the class names in the sources (Tailwind): a new file counts too
+  const dirs = early?.readsSources === true ? [{ dir: root, glob: SOURCES }] : [];
   const config = await postcssConfig(root);
-  if (config === undefined) return { ...plain, dirs: [] };
+  if (config === undefined) return { css: plain.css, files, dirs };
   const style = await runPostcss(plain.css, source.file, root, config);
-  return { ...style, files: [...new Set([...plain.files, ...style.files])] };
+  return {
+    css: style.css,
+    files: [...new Set([...files, ...style.files])],
+    dirs: [...dirs, ...style.dirs],
+  };
 }
 
 /** The CSS of the stylesheet at `file` in the project at `root`. */

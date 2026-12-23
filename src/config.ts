@@ -4,20 +4,19 @@ import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
 import { autoRefs } from './autoRefs';
 import { coverageOptions, type CoverageFilter } from './coverage/report';
 import { toIndexerHook, type IndexerHook } from './customIndexer';
-import type {
-  AddonEntry,
-  Features,
-  RendererName,
-  TagsOptions,
-  TestBuildOptions,
-  UserConfig,
-} from './define';
+import type { AddonEntry, Features, TagsOptions, TestBuildOptions, UserConfig } from './define';
 import { detectRenderer } from './detectRenderer';
-import { frameworkRenderer, strictMode } from './frameworkOptions';
+import {
+  builderConfigPath,
+  frameworkRenderer,
+  isTanstack,
+  namedFramework,
+  strictMode,
+} from './frameworkOptions';
+import { isBuiltinRenderer, resolveRenderer } from './frameworks/rendererPaths';
 import { isRecord, stringArray } from './guards';
 import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
-import { ownPath } from './ownPaths';
 import { toCompareRef, toRefConfigs, toRefs, type Ref } from './refs';
 import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
 import { storySpecsOf, type TitleSpec, toTitleSpec } from './storiesSpec';
@@ -25,6 +24,7 @@ import type { StorySort } from './storySort';
 import { mcpEndpoint } from './tools/mcpHttp';
 import { envDefines, resolveHtml, toUserConfig } from './userConfig';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
+import { findViteConfig, type ViteProject } from './vite';
 
 export type ResolvedConfig = {
   root: string;
@@ -35,6 +35,8 @@ export type ResolvedConfig = {
   /** Manager UI file (`addons.setConfig`), like `.storybook/manager.ts`. */
   manager?: string | undefined;
   staticDirs: StaticDir[];
+  /** No `staticDirs` in the config: a Vite config may name another folder than `public/`. */
+  defaultStaticDirs?: boolean | undefined;
   previewHead: string;
   previewBody: string;
   managerHead: string;
@@ -49,6 +51,8 @@ export type ResolvedConfig = {
   previewOnly: boolean;
   /** Storybook's `framework.options.strictMode` (React). */
   strictMode: boolean;
+  /** The TanStack framework (`tanstackReact()`, or `framework: '@storybook/tanstack-react'`). */
+  tanstack?: boolean | undefined;
   /** Storybook's `security.insecureRemoteIframeEmbed` (dev server). */
   insecureRemoteIframeEmbed: boolean;
   /** Absolute path to the renderer module. */
@@ -59,6 +63,11 @@ export type ResolvedConfig = {
    * them from there itself; `build` passes them to `Bun.build`.
    */
   plugins: string[];
+  /** The project's `vite.config.*`, and Storybook's `viteFinal`; read by `withVite` (src/vite). */
+  viteConfig?: string | undefined;
+  viteFinal?: UserConfig['viteFinal'];
+  /** What they say, once `withVite` has read them. */
+  vite?: ViteProject | undefined;
   /** Working directory for generated files. */
   cacheDir: string;
   stories: string[];
@@ -119,20 +128,6 @@ const PREVIEW_FILES = [
 
 const DEFAULT_DOCS = ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
 
-const BUILTIN_RENDERERS: Record<RendererName, string> = {
-  react: ownPath('#internal/renderers/react'),
-  vanilla: ownPath('#internal/renderers/vanilla'),
-  hono: ownPath('#internal/renderers/hono'),
-  preact: ownPath('#internal/renderers/preact'),
-  vue: ownPath('#internal/renderers/vue'),
-  svelte: ownPath('#internal/renderers/svelte'),
-  lit: ownPath('#internal/renderers/lit'),
-};
-
-function isBuiltinRenderer(name: string): name is RendererName {
-  return Object.hasOwn(BUILTIN_RENDERERS, name);
-}
-
 async function firstExisting(root: string, names: string[]): Promise<string | undefined> {
   const found = await Promise.all(
     names.map(async (n) => ((await Bun.file(join(root, n)).exists()) ? n : undefined)),
@@ -170,7 +165,7 @@ export async function loadConfig(
   const mod: unknown =
     configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
   const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
-  const user: UserConfig = { ...fromFile, ...stripUndefined(overrides) };
+  const user = namedFramework({ ...fromFile, ...stripUndefined(overrides) });
   if (user.logLevel !== undefined) setLogLevel(user.logLevel, 'config');
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
@@ -218,6 +213,9 @@ export async function loadConfig(
     preview,
     manager,
     staticDirs,
+    defaultStaticDirs: user.staticDirs === undefined,
+    viteConfig: findViteConfig(root, user.viteConfigPath ?? builderConfigPath(user.framework)),
+    viteFinal: user.viteFinal,
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Soroe',
     port: user.port ?? 6006,
@@ -229,6 +227,7 @@ export async function loadConfig(
     testBuild: test === true ? testBuild(user.build?.test) : undefined,
     previewOnly: previewOnly === true,
     strictMode: strictMode(user.framework),
+    tanstack: isTanstack(user.framework),
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,
@@ -271,11 +270,6 @@ function testBuild(o: TestBuildOptions | undefined): ResolvedConfig['testBuild']
 }
 
 const addonName = (a: AddonEntry): string => (typeof a === 'string' ? a : a.name);
-
-function resolveRenderer(name: string, abs: (p: string) => string): string {
-  if (isBuiltinRenderer(name)) return BUILTIN_RENDERERS[name];
-  return name.startsWith('.') || isAbsolute(name) ? abs(name) : name;
-}
 
 /** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
 export async function bunfigPlugins(root: string): Promise<string[]> {

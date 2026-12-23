@@ -30,9 +30,11 @@ export default defineConfig({
 框架预设以同样的方式公开各自的公共变量：[Next.js](../get-started/frameworks/nextjs.md) 为 `NEXT_PUBLIC_*`，[Astro](../get-started/frameworks/astro.md) 为
 `PUBLIC_*`，[SvelteKit](../get-started/frameworks/sveltekit.md) 为 `$env/*/public`。
 
+在有 Vite 配置的项目中，`import.meta.env` 和 Vite 的 `define` 与 Vite 给出的值相同，在开发服务器上也是如此（[使用 Vite 的项目](./vite.md)）。
+
 `define` 中只能放可以公开的值，因为它们会出现在构建后的 JavaScript 中。
 
-在开发服务器上，Bun 的打包器不接受 `define`，因此 `process.env.NAME` 和普通名称（`__APP_VERSION__`）改为在运行时设置；`import.meta.env.NAME` 等其他表达式只在
+在开发服务器上，`soroe.config.ts` 的 `define` 不会交给打包器： `process.env.NAME` 和普通名称（`__APP_VERSION__`）改为在运行时设置；`import.meta.env.NAME` 等其他表达式只在
 构建时替换。
 
-<!-- translated from: 0875545c5858 -->
+<!-- translated from: bb5dfd8f2ab8 -->

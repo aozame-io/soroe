@@ -64,8 +64,7 @@ Less 查找 `@import` 的方式与 Sass 相同，包括包和 `tsconfig.json` �
 </style>
 ```
 
-不会读取 `vite.config` 的设置（`css.preprocessorOptions`）和 `svelte.config.js` 的 `preprocess` 选项：依赖 `additionalData` 的文件必须用 `@use` 或 `@import` 导入
-所需的内容。
+`vite.config.*` 的 `css` 设置（例如带 `additionalData` 的 `css.preprocessorOptions`）同样有效（[使用 Vite 的项目](./vite.md)）。不会读取 `svelte.config.js` 的 `preprocess` 选项。
 
 ## PostCSS {#postcss}
 
@@ -134,4 +133,4 @@ export const Default: StoryObj<typeof meta> = {};
 
 要加载网络字体或向画布的 `<head>` 添加标签，参见[图片、字体和资源](./images-and-assets.md)。
 
-<!-- translated from: 919e4f5fa43a -->
+<!-- translated from: 454aa6536e14 -->

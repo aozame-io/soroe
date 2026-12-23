@@ -20,7 +20,9 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),
   [hono/jsx](./get-started/frameworks/hono.md), [HTML & Web Components](./get-started/frameworks/html.md),
   [Next.js](./get-started/frameworks/nextjs.md), [Nuxt](./get-started/frameworks/nuxt.md),
-  [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md)
+  [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md),
+  [React Router](./get-started/frameworks/react-router.md),
+  [TanStack Router and Start](./get-started/frameworks/tanstack-react.md)
 
 ## Writing stories
 
@@ -97,6 +99,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Styling and CSS](./configure/styling-and-css.md)
 - [Images, fonts and assets](./configure/images-and-assets.md)
 - [Environment variables](./configure/environment-variables.md)
+- [Projects that use Vite](./configure/vite.md)
 - [Story layout and rendering](./configure/story-layout.md)
 - [Sidebar & URLs](./configure/sidebar-and-urls.md)
 - [Features and behavior](./configure/features-and-behavior.md)

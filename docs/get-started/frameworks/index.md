@@ -30,12 +30,14 @@ For components written for an application framework, a preset adds the renderer,
 (router, headers, images...) and the path aliases that framework uses. The framework itself is not
 started.
 
-| Framework | Preset                   | Page                        |
-| --------- | ------------------------ | --------------------------- |
-| Next.js   | `@soroe/soroe/nextjs`    | [Next.js](./nextjs.md)      |
-| Nuxt      | `@soroe/soroe/nuxt`      | [Nuxt](./nuxt.md)           |
-| SvelteKit | `@soroe/soroe/sveltekit` | [SvelteKit](./sveltekit.md) |
-| Astro     | `@soroe/soroe/astro`     | [Astro](./astro.md)         |
+| Framework                | Preset                         | Page                                             |
+| ------------------------ | ------------------------------ | ------------------------------------------------ |
+| Next.js                  | `@soroe/soroe/nextjs`          | [Next.js](./nextjs.md)                           |
+| Nuxt                     | `@soroe/soroe/nuxt`            | [Nuxt](./nuxt.md)                                |
+| SvelteKit                | `@soroe/soroe/sveltekit`       | [SvelteKit](./sveltekit.md)                      |
+| Astro                    | `@soroe/soroe/astro`           | [Astro](./astro.md)                              |
+| React Router (framework) | None: found in the Vite config | [React Router](./react-router.md)                |
+| TanStack Router / Start  | `@soroe/soroe/tanstack-react`  | [TanStack Router and Start](./tanstack-react.md) |
 
 ## Your own renderer
 

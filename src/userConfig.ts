@@ -30,6 +30,8 @@ export function toUserConfig(value: unknown): UserConfig {
     managerHead: toHtmlOption(value['managerHead']),
     env: toEnv(value['env']),
     define: stringRecord(value['define']),
+    viteConfigPath: value['viteConfigPath'] === false ? false : stringOr(value['viteConfigPath']),
+    viteFinal: toViteFinal(value['viteFinal']),
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
@@ -102,6 +104,11 @@ function toHtmlOption(value: unknown): HtmlOption | undefined {
 function toEnv(value: unknown): UserConfig['env'] {
   if (typeof value !== 'function') return stringRecord(value);
   return (env) => stringRecord(Reflect.apply(value, undefined, [env])) ?? {};
+}
+
+function toViteFinal(value: unknown): UserConfig['viteFinal'] {
+  if (typeof value !== 'function') return undefined;
+  return (config, options): unknown => Reflect.apply(value, undefined, [config, options]);
 }
 
 function toDocs(value: unknown): UserConfig['docs'] {

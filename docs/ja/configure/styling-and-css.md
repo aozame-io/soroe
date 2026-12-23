@@ -68,8 +68,8 @@ Less の `@import` はパッケージと `tsconfig.json` のエイリアスも�
 </style>
 ```
 
-`vite.config` の設定（`css.preprocessorOptions`）と、`svelte.config.js` の `preprocess` オプションは読みません。
-`additionalData` を前提にしているファイルでは、必要なものを `@use` か `@import` で読み込んでください。
+`vite.config.*` の `css` の設定（`additionalData` を含む `css.preprocessorOptions` など）は、カタログにも適用されます
+（[Vite を使うプロジェクト](./vite.md)）。`svelte.config.js` の `preprocess` オプションは読みません。
 
 ## PostCSS {#postcss}
 
@@ -144,4 +144,4 @@ export const Default: StoryObj<typeof meta> = {};
 Web フォントを読み込んだり、キャンバスの `<head>` にタグを足したりする方法は、
 [画像・フォント・アセット](./images-and-assets.md)にあります。
 
-<!-- translated from: 919e4f5fa43a -->
+<!-- translated from: 454aa6536e14 -->

@@ -18,8 +18,12 @@ export default defineConfig({
 });
 ```
 
-Vitest は Bun で実行してください（`bunx --bun vitest`）。Soroe は TypeScript のまま配布しているため、設定を読み込むのに Bun が
-必要です。プラグインは `test.include` にストーリーを設定し、各ストーリーファイルの最後でテストを登録します。元のファイルは変更しません。
+Vitest は、Node（`npx vitest`）でも Bun（`bunx --bun vitest`）でも、いつもの方法で実行できます。Node で実行すると、
+プラグインはカタログの設定を Bun に読ませます。Bun は `soroe` コマンドと同じ手順で探し、なければダウンロードします。
+Vite を使うアプリでは、`vite.config.ts` のプラグインとエイリアスを Vitest の設定でも使ってください（1 つのファイルにまとめるか、
+`mergeConfig` を使います）。
+
+Vitest は既定では CSS を処理しません。play 関数で計算後のスタイルを確かめるときは、`test.css: true` を指定します。プラグインは `test.include` にストーリーを設定し、各ストーリーファイルの最後でテストを登録します。元のファイルは変更しません。
 結果は `src/Button.stories.tsx > Components/Button > Primary` のように出ます。
 
 ### テーマ・ロケール・ビューポートごとに実行する {#once-per-theme-locale-or-viewport}
@@ -47,7 +51,7 @@ export default defineConfig({
 });
 ```
 
-`bunx --bun vitest --project dark` で、そのうちの 1 つを実行します。ストーリー自身の `globals` が最も優先されます。値は JSON として
+`npx vitest --project dark` で、そのうちの 1 つを実行します。ストーリー自身の `globals` が最も優先されます。値は JSON として
 テストファイルに書き込まれるので、単純な値にしてください。
 
 ### ブラウザーモード {#browser-mode}
@@ -97,4 +101,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` でアクセシビリティ検査を無効にする                       |
 | `initialGlobals` | その実行のすべてのストーリーの globals。プレビューのものより優先 |
 
-<!-- translated from: f1eae3452bef -->
+<!-- translated from: 77b18519268d -->

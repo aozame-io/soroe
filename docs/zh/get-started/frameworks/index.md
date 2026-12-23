@@ -24,12 +24,14 @@ export default defineConfig({ renderer: 'react' });
 
 对于为应用框架编写的组件，预设会添加该框架所用的渲染器、模块模拟（路由器、请求头、图片等）和路径别名。框架本身不会启动。
 
-| 框架      | 预设                     | 页面                        |
-| --------- | ------------------------ | --------------------------- |
-| Next.js   | `@soroe/soroe/nextjs`    | [Next.js](./nextjs.md)      |
-| Nuxt      | `@soroe/soroe/nuxt`      | [Nuxt](./nuxt.md)           |
-| SvelteKit | `@soroe/soroe/sveltekit` | [SvelteKit](./sveltekit.md) |
-| Astro     | `@soroe/soroe/astro`     | [Astro](./astro.md)         |
+| 框架                     | 预设                          | 页面                                                     |
+| ------------------------ | ----------------------------- | -------------------------------------------------------- |
+| Next.js                  | `@soroe/soroe/nextjs`         | [Next.js](./nextjs.md)                                   |
+| Nuxt                     | `@soroe/soroe/nuxt`           | [Nuxt](./nuxt.md)                                        |
+| SvelteKit                | `@soroe/soroe/sveltekit`      | [SvelteKit](./sveltekit.md)                              |
+| Astro                    | `@soroe/soroe/astro`          | [Astro](./astro.md)                                      |
+| React Router（框架模式） | 无：从 Vite 配置中识别        | [React Router](./react-router.md)                        |
+| TanStack Router / Start  | `@soroe/soroe/tanstack-react` | [TanStack Router 和 TanStack Start](./tanstack-react.md) |
 
 ## 自己的渲染器 {#your-own-renderer}
 
@@ -39,4 +41,4 @@ export default defineConfig({ renderer: 'react' });
 
 不支持 Angular、Solid 和 Ember。对于 Solid 2 的 JSX，目前还没有能作为 Bun 插件运行的编译器。没有支持 React Native 的计划。
 
-<!-- translated from: 631e9079eb4d -->
+<!-- translated from: a48c1a04a5d1 -->

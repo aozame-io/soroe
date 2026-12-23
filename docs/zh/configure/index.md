@@ -37,14 +37,17 @@ plugins = ["bun-plugin-tailwind"]
 任何默认导出为 Bun 插件的模块都可以使用。路径从项目文件夹解析。`soroe dev` 会生成一个 `bunfig.toml`，在你的插件之外加上自己的插件（实时更新、模块模拟），并用它
 重新启动自己，因此可以从任何位置启动；你的文件不会被更改。
 
+有 `vite.config.*` 的项目可以把 Vite 插件留在那里：参见[使用 Vite 的项目](./vite.md)。
+
 ## 主题列表 {#topics}
 
 - [样式与 CSS](./styling-and-css.md)
 - [图片、字体和资源](./images-and-assets.md)
 - [环境变量](./environment-variables.md)
+- [使用 Vite 的项目](./vite.md)
 - [故事布局与渲染](./story-layout.md)
 - [侧边栏与 URL](./sidebar-and-urls.md)
 - [功能与行为](./features-and-behavior.md)
 - [界面主题](./theming.md)
 
-<!-- translated from: 342e7e2ab46a -->
+<!-- translated from: e22c7f2f6870 -->
