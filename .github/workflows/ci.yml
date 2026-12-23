@@ -63,7 +63,7 @@ jobs:
         # 外す所は tests/repo/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
-          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/nuxtProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/vite-project)
+          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/vite-project)
           e2e=(src packages/ui packages/ui-catalog packages/icons packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx e2e examples/react examples/hono examples/vanilla
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
@@ -153,6 +153,10 @@ jobs:
     name: ストーリーの試験（描画・play・a11y・見た目の差分・docs のサンプル）
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      # PR に付けるコメント（visual-comment ジョブが書く）。fresh は、コメントがまだ無い PR にも付けるか
+      comment: ${{ steps.comment.outputs.body }}
+      fresh: ${{ steps.comment.outputs.fresh }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -195,6 +199,59 @@ jobs:
           path: visual-report/
           retention-days: 7
           if-no-files-found: ignore
+      # zip にしない成果物（archive: false）は 1 ファイルだけで、GitHub にログインしていればブラウザーでそのまま開ける。
+      # 開けるのは外の CSS・JS・画像を読まない HTML なので、例ごとのレポートを、画像を埋めた 1 つの HTML にまとめる
+      - name: 見た目の差分を 1 つの HTML にまとめる
+        id: single
+        if: github.event_name == 'pull_request' && steps.visual.outcome == 'failure'
+        continue-on-error: true
+        run: bun scripts/visualPr.ts html visual-report "$RUNNER_TEMP/visual-report.html"
+      - name: まとめた HTML を残す（zip にしない。PR のコメントから開く）
+        id: report
+        if: steps.single.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # archive: false のときは、ファイルの名前が成果物の名前になる（visual-report.html）
+          path: ${{ runner.temp }}/visual-report.html
+          archive: false
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: PR のコメントの文を作る
+        id: comment
+        if: github.event_name == 'pull_request' && steps.visual.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: bun scripts/visualPr.ts comment visual-report "$REPORT_URL"
+
+  # 見た目の差分を PR のコメントに書く（1 つの PR に 1 つ。push のたびに書き換える）。
+  # PR に書く権限は、PR のコードも npm から入れたものも動かさないこのジョブだけが持つ（stories ジョブには渡さない）。
+  # 必須チェックにはしない。書けなくても（Dependabot やフォークの PR は鍵が読み取りだけ）PR は止めない
+  visual-comment:
+    needs: stories
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.stories.outputs.comment != '' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    name: 見た目の差分を PR に書く
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - name: コメントを書き換える（無ければ、差分のあるときだけ付ける）
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ needs.stories.outputs.comment }}
+          FRESH: ${{ needs.stories.outputs.fresh }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          mine='map(select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- soroe-visual-report -->")))) | .[0].id // empty'
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq "$mine")
+          if [[ -n $id ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$BODY" --silent
+          elif [[ $FRESH == true ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" --silent
+          fi
 
   e2e:
     needs: changes
