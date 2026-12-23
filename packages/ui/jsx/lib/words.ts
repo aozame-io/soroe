@@ -3,7 +3,9 @@
  * comes along; other languages are given to the provider: `words={{ ja, 'zh-Hans': zhHans }}`. An app
  * carries only the ones it names.
  */
-export type Words = {
+import { enChat, jaChat, zhHansChat, type ChatWords } from './wordsChat';
+
+export type Words = ChatWords & {
   /** Calendar */
   previousMonth: string;
   nextMonth: string;
@@ -77,6 +79,7 @@ export type Words = {
 };
 
 export const en: Words = {
+  ...enChat,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
@@ -135,6 +138,7 @@ export const en: Words = {
 };
 
 export const ja: Words = {
+  ...jaChat,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -190,6 +194,7 @@ export const ja: Words = {
 };
 
 export const zhHans: Words = {
+  ...zhHansChat,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',

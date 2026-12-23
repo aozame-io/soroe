@@ -129,4 +129,6 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Error': 'エラー',
   'With Keyboard': 'キーボードで',
   'With Text': '文字と一緒に',
+  States: '状態',
+  Suggestions: '提案',
 };

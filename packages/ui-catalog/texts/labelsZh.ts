@@ -129,4 +129,6 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'With Error': '错误',
   'With Keyboard': '用键盘操作',
   'With Text': '带文字',
+  States: '状态',
+  Suggestions: '建议',
 };
