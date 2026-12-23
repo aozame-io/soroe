@@ -4,6 +4,7 @@
  * then the docs pages. A static page: no script, styled to follow the system's light or dark mode.
  */
 import { escapeHtml } from '../request/escapeHtml';
+import { REPORT_BASE_CSS } from '../request/reportStyle';
 import type { ComponentDocs, ComponentInfo, DocPage } from './build';
 
 function props(c: ComponentInfo): string {
@@ -65,16 +66,16 @@ export function componentsHtml(components: ComponentDocs[], docs: DocPage[]): st
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manifests</title>
 <style>
-:root { color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif; }
-body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
-details { border: 1px solid #8884; border-radius: 6px; padding: .5rem .75rem; margin: .5rem 0; }
+${REPORT_BASE_CSS}
+body { max-width: 960px; margin: 0 auto; }
+details { border: 1px solid var(--soroe-border); border-radius: var(--soroe-radius-m); background: var(--soroe-surface); padding: 8px 12px; margin: 8px 0; }
 summary { cursor: pointer; }
-pre { background: #8881; padding: .5rem; border-radius: 4px; overflow: auto; }
-table { border-collapse: collapse; width: 100%; }
-td, th { border-bottom: 1px solid #8884; padding: .25rem .5rem; text-align: left; vertical-align: top; }
-.muted { opacity: .7; }
-.warn { color: #b26b00; }
-.bad { color: #c62828; }
+pre { background: var(--soroe-surface-hover); padding: 8px; border-radius: var(--soroe-radius-s); overflow: auto; }
+table { width: 100%; }
+td, th { border-bottom: 1px solid var(--soroe-border); padding: 4px 8px; text-align: left; vertical-align: top; }
+.muted { color: var(--soroe-text-muted); }
+.warn { color: var(--soroe-warning); }
+.bad { color: var(--soroe-danger); }
 </style>
 </head>
 <body>
