@@ -68,6 +68,10 @@ export function syncUrl(replace = true): void {
       ? []
       : [`tags=${encodeURIComponent(tags).replaceAll('%3B', ';').replaceAll('%24', '$')}`]),
     ...(state.compare === undefined ? [] : [`compare=${state.compare}`]),
+    // The first catalog needs no name: links from before there were several stay as they are
+    ...(state.compare === undefined || state.compareWith === undefined
+      ? []
+      : [`compareWith=${encodeURIComponent(state.compareWith)}`]),
     ...(statuses === undefined ? [] : [`statuses=${statuses}`]),
     ...customParams(location.search),
   ].join('&')}`;
@@ -92,6 +96,7 @@ export function readUrl(): void {
   urlGlobals = parseArgsParam(params.get('globals'));
   applyUrlGlobals();
   state.compare = COMPARE_VIEWS.find((v) => v === params.get('compare'));
+  state.compareWith = params.get('compareWith') ?? undefined;
   readTagsParam(location.search);
   state.statusFilters = parseStatusesParam(params.get('statuses'));
 }

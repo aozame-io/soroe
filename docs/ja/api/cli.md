@@ -6,18 +6,19 @@ soroe <command> [options]
 
 `bunx soroe`、`npx soroe`、`pnpm exec soroe`、`yarn soroe` のどれかで実行します。
 
-| コマンド                 | 働き                                                                                                                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `dev`                    | 変更をその場で反映する開発サーバーを起動する（既定のコマンド）                                                                                                                                         |
-| `build`                  | 静的なカタログを `--out`（既定 `catalog-static`）にビルドする                                                                                                                                          |
-| `preview`                | ビルドしたカタログを、ホスティングで使うべきキャッシュヘッダー付きで配信する                                                                                                                           |
-| `test [text]`            | すべてのストーリーをヘッドレス Chrome で描画し、play 関数と a11y の検査を実行する。失敗したら 1 で終了。`text` はストーリーの id かタイトルで絞り込む。どのストーリーにも当たらない `text` も 1 で終了 |
-| `index`                  | ストーリーの index（`index.json`）を標準出力に出す                                                                                                                                                     |
-| `mcp <url \| folder>`    | 公開済みまたはビルド済みのカタログ向けの、stdio の MCP サーバー（[MCP サーバー](../ai/mcp.md#a-built-catalog)）                                                                                        |
-| `skills [id]`            | AI エージェント向けのスキルを出力する。`skills install` は、スキルと `AGENTS.md` の節を書き出す（[エージェントスキル](../ai/skills.md)）                                                               |
-| `tools [toolset] [tool]` | AI エージェント向けのツール: ストーリーから作ったコンポーネントのドキュメント（[エージェント向けツール](../ai/tools.md)）                                                                              |
-| `init`                   | 設定・プレビューファイル・例のストーリーを書き出す                                                                                                                                                     |
-| `init addon [name]`      | ローカルのアドオンを `addons/<name>/` に書き出す                                                                                                                                                       |
+| コマンド                 | 働き                                                                                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev`                    | 変更をその場で反映する開発サーバーを起動する（既定のコマンド）                                                                                                                                               |
+| `build`                  | 静的なカタログを `--out`（既定 `catalog-static`）にビルドする                                                                                                                                                |
+| `preview`                | ビルドしたカタログを、ホスティングで使うべきキャッシュヘッダー付きで配信する                                                                                                                                 |
+| `test [text]`            | すべてのストーリーをヘッドレス Chrome で描画し、play 関数と a11y の検査を実行する。失敗したら 1 で終了。`text` はストーリーの id かタイトルで絞り込む。どのストーリーにも当たらない `text` も 1 で終了       |
+| `index`                  | ストーリーの index（`index.json`）を標準出力に出す                                                                                                                                                           |
+| `figma pull`             | ストーリーに書かれた Figma のフレームを、デザインパネル用の SVG ファイルとして静的フォルダに保存する。`-o <dir>` でフォルダを指定する（[デザイン](../addons/bundled/design.md#frames-saved-in-the-catalog)） |
+| `mcp <url \| folder>`    | 公開済みまたはビルド済みのカタログ向けの、stdio の MCP サーバー（[MCP サーバー](../ai/mcp.md#a-built-catalog)）                                                                                              |
+| `skills [id]`            | AI エージェント向けのスキルを出力する。`skills install` は、スキルと `AGENTS.md` の節を書き出す（[エージェントスキル](../ai/skills.md)）                                                                     |
+| `tools [toolset] [tool]` | AI エージェント向けのツール: ストーリーから作ったコンポーネントのドキュメント（[エージェント向けツール](../ai/tools.md)）                                                                                    |
+| `init`                   | 設定・プレビューファイル・例のストーリーを書き出す                                                                                                                                                           |
+| `init addon [name]`      | ローカルのアドオンを `addons/<name>/` に書き出す                                                                                                                                                             |
 
 | オプション                   | 対象               | 意味                                                                                                                                                                                                                                                            |
 | ---------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +34,7 @@ soroe <command> [options]
 | `--https`                    | `dev`、`preview`   | HTTPS で配信する。`--ssl-cert <file>` と `--ssl-key <file>`（必要なら `--ssl-ca <file>`）を付ける                                                                                                                                                               |
 | `--docs`                     | `dev`、`build`     | サイドバーにドキュメントページだけを出す（`docs.docsMode`）                                                                                                                                                                                                     |
 | `--preview-only`             | `dev`、`build`     | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                                                                                                                                                                               |
-| `--compare <url>`            | `dev`、`build`     | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)）                                                                                                                                                               |
+| `--compare <url>`            | `dev`、`build`     | ストーリーを、このアドレスのカタログと変更前後で比べる。`<title>=<url>` の形で繰り返すと、[過去のいくつかの時点](../sharing/compare.md#several-points-in-the-past)から選べる（[変更前後の比較](../sharing/compare.md)）                                         |
 | `--review <ref>`             | `build`            | この git の ref から変わったストーリーを並べたページを付ける（[変更前後の比較](../sharing/compare.md#the-stories-that-changed)）                                                                                                                                |
 | `--mcp <host>`               | `build`            | このホスティングで `/mcp` に応える関数を付ける。`cloudflare`（[MCP サーバー](../ai/mcp.md#a-built-catalog)）                                                                                                                                                    |
 | `--test`                     | `build`            | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）                                                                                                                                                                         |
@@ -64,6 +65,7 @@ soroe <command> [options]
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BUN_CHROME_PATH`     | `test` が使う Chrome                                                                                                                                                                                 |
 | `CI`                  | 設定されていると、`test --visual` は基準画像が無いときに失敗する                                                                                                                                     |
+| `FIGMA_ACCESS_TOKEN`  | `figma pull` がフレームの取得に使う Figma のトークン（[デザイン](../addons/bundled/design.md#frames-saved-in-the-catalog)）                                                                          |
 | `SOROE_BUN`           | 実行に使う Bun（npm・pnpm・Yarn で入れた場合）                                                                                                                                                       |
 | `SOROE_CACHE_DIR`     | ダウンロードした Bun を置く場所（既定 `~/.cache/soroe`）                                                                                                                                             |
 | `SOROE_COMPILE_CACHE` | `off` で、コンパイル済みの Vue / Svelte / MDX ファイルと、パッケージのコンポーネントの docgen を再利用しない。`on` で、CI でもその docgen を書き出す（[CI の速度](../writing-tests/in-ci.md#speed)） |
@@ -131,4 +133,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 63eca39bda69 -->
+<!-- translated from: c9404232155b -->

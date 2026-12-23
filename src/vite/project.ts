@@ -66,7 +66,12 @@ async function importVite(from: string): Promise<Record<string, unknown>> {
   try {
     path = await Bun.resolve('vite', from);
   } catch {
-    throw new Error('Vite is not installed in this project');
+    try {
+      // Astro brings Vite, and a strict package manager keeps it out of the project's own reach
+      path = await Bun.resolve('vite', dirname(await Bun.resolve('astro/package.json', from)));
+    } catch {
+      throw new Error('Vite is not installed in this project');
+    }
   }
   const mod: unknown = await import(path);
   return record(mod);

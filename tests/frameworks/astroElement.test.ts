@@ -69,6 +69,29 @@ describe('<soroe-astro> under the dev server', () => {
     expect(requests.filter(({ body }) => body !== undefined)).toHaveLength(1);
   });
 
+  test('after a save of an .astro file the same request is made again', async () => {
+    route = devServer;
+    const { AstroElement } = await elementCopy('saved');
+    const { SAVES } = await import('../../src/frameworks/astro/key');
+    customElements.define('soroe-astro-saved', class extends AstroElement {});
+    const el = document.createElement('soroe-astro-saved') as AstroElementClass;
+    const card = stub('saved');
+    const posts = (): number => requests.filter(({ body }) => body !== undefined).length;
+    requests.length = 0;
+    el.component = card;
+    await el.ready;
+    // The story drawn again with nothing new: no request
+    el.component = card;
+    await el.ready;
+    expect(posts()).toBe(1);
+    // The stand-in of a saved file (this one, or one inside it) runs again and counts
+    const count: unknown = Reflect.get(globalThis, Symbol.for(SAVES));
+    Reflect.set(globalThis, Symbol.for(SAVES), (typeof count === 'number' ? count : 0) + 1);
+    el.component = card;
+    await el.ready;
+    expect(posts()).toBe(2);
+  });
+
   test('renders on demand, applies CSS once, reports errors', async () => {
     route = devServer;
     const { render, unmount, defaultRender, sourceSnippet } =
@@ -135,6 +158,23 @@ describe('<soroe-astro> in a static build', () => {
     expect(el.innerHTML).toBe('<b>static</b>');
     el.props = { title: 'changed' };
     await expect(el.ready).rejects.toThrow("a static build only has each story's initial args");
+  });
+
+  test('stories that the build could not read are named', async () => {
+    const { AstroElement } = await elementCopy('unread');
+    customElements.define('soroe-astro-unread', AstroElement);
+    route = (url) => {
+      if (url === './astro/index.json') return Response.json([]);
+      if (url === './astro/unread.json')
+        return Response.json(['src/Post.stories.ts: "astro:content" needs the whole Astro site']);
+      return new Response('', { status: 404 });
+    };
+    const el = document.createElement('soroe-astro-unread') as InstanceType<typeof AstroElement>;
+    document.body.append(el);
+    el.component = stub('src/Post.astro');
+    await expect(el.ready).rejects.toThrow(
+      'astro: the build could not read these stories.\nsrc/Post.stories.ts: "astro:content"',
+    );
   });
 
   test('a story that threw while the build drew it shows that error', async () => {

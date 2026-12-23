@@ -12,6 +12,7 @@ import {
   LIKELIHOOD,
   main,
   parseItems,
+  parseNumstat,
   riskMarkdown,
   scoreItem,
   withLeftovers,
@@ -112,6 +113,75 @@ test('the table: highest first, the whole pull request takes the highest', () =>
   expect(riskMarkdown([])).toContain('項目がありません');
 });
 
+describe('rules that hold the chosen levels up', () => {
+  const file = 'src/coverage/report.ts';
+
+  test('a large change cannot be called unlikely to break: 200 lines and 400 lines raise the level', () => {
+    const small = scoreItem(item({ likelihood: 'trivial' }), new Map([[file, 199]]));
+    expect([small.used, small.raised, small.lines]).toEqual(['trivial', [], 199]);
+    const middle = scoreItem(item({ likelihood: 'trivial' }), new Map([[file, 200]]));
+    expect(middle.used).toBe('local');
+    expect(middle.raised).toEqual(['200 行以上なので、起きやすさを上げた']);
+    const large = scoreItem(item({ likelihood: 'local' }), new Map([[file, 400]]));
+    expect(large.used).toBe('wide');
+    // (0.8 + 0.1) / 2 × 0.7
+    expect(large.score).toBe(0.32);
+    // a level already as high is left alone
+    expect(scoreItem(item({ likelihood: 'wide' }), new Map([[file, 5000]])).raised).toEqual([]);
+  });
+
+  test('lines of tests and of the lock file are not counted', () => {
+    const sizes = new Map([
+      ['tests/repo/a.test.ts', 900],
+      ['bun.lock', 5000],
+      [file, 10],
+    ]);
+    const scored = scoreItem(item({ files: [file, 'tests/repo/a.test.ts', 'bun.lock'] }), sizes);
+    expect(scored.lines).toBe(10);
+    expect(scored.raised).toEqual([]);
+  });
+
+  test('a change where the reach is 1.0 never falls below the middle band', () => {
+    const scored = scoreItem(
+      item({ files: ['scripts/release.ts'], likelihood: 'trivial', checked: 'both' }),
+    );
+    // 1.0 × (0.2 + 0.1) / 2 = 0.15 without the rule
+    expect(scored.score).toBe(0.25);
+    expect(scored.band).toBe('🟡 中');
+    expect(scored.raised).toEqual(['影響が 1.0 の所なので、「中」より下げない']);
+    // the rules only ever raise
+    expect(scoreItem(item({ files: ['scripts/release.ts'], checked: 'none' })).score).toBe(0.75);
+  });
+
+  test('the table says why a score was raised, how deep to look, and when to split', () => {
+    const text = riskMarkdown(
+      [item({ likelihood: 'trivial' }), item({ title: 'Other', files: ['src/visual/visual.ts'] })],
+      new Map([
+        [file, 250],
+        ['src/visual/visual.ts', 150],
+      ]),
+    );
+    expect(text).toContain('| A change<br>⬆️ 200 行以上なので、起きやすさを上げた |');
+    expect(text).toContain('| 250 |');
+    expect(text).toContain('読む行が 400 行あります');
+    expect(text).toContain('🔴 高 = 差分を全部読み、手でも動かす');
+    // one item cannot be split by item
+    expect(riskMarkdown([item()], new Map([[file, 900]]))).not.toContain('分けられないか');
+  });
+
+  test('line counts come from git: added plus deleted, nothing for binaries', () => {
+    expect(
+      parseNumstat('12\t3\tsrc/a.ts\n-\t-\tdocs/a.png\n0\t7\tname with\ttab.ts\n\nbroken\n'),
+    ).toEqual(
+      new Map([
+        ['src/a.ts', 15],
+        ['docs/a.png', 0],
+        ['name with\ttab.ts', 7],
+      ]),
+    );
+  });
+});
+
 test('the items file is checked before it is scored', () => {
   expect(parseItems([item()])).toEqual([item()]);
   expect(() => parseItems({})).toThrow('配列');
@@ -143,6 +213,8 @@ test('the command', async () => {
         impact: [0.7, '使う人のだれもが通る所'],
         likelihood: [0.5, '1 つのモジュールの中のロジック'],
         checked: [0.1, '変更前と変更後を動かして比べた。試験もある'],
+        lines: 0,
+        raised: [],
         look: '',
       },
     ]);

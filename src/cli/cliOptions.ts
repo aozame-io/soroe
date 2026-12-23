@@ -45,6 +45,9 @@ ${log.bold('Commands')}
   mcp <url | dir>
                MCP server over stdio for a published or built catalog (soroe mcp --help)
   skills [id]  Instructions for AI agents (soroe skills install: SKILL.md files + AGENTS.md)
+  figma pull   Save the Figma frames that stories name (parameters.design) as SVG files into
+               a static folder, for the Design panel (needs FIGMA_ACCESS_TOKEN; -o <dir>:
+               another folder)
   init         Create a config, preview file and an example story
   init addon [name]
                Create a local addon in addons/<name>/ (manager + preview)
@@ -64,7 +67,8 @@ ${log.bold('Options')}
   --https            dev / preview: serve over HTTPS with --ssl-cert, --ssl-key (and --ssl-ca)
   --ci               No browser opening (CI mode)
   --docs             dev / build: docs pages only in the sidebar (docs.docsMode)
-  --compare <url>    dev / build: compare stories with this catalog, before and after (compare)
+  --compare <url>    dev / build: compare stories with this catalog, before and after (compare).
+                     Several, as <title>=<url>, give points in the past to choose from
   --review <ref>     build: add a review page of the stories changed since this git ref (e.g.
                      origin/main)
   --mcp <host>       build: add the function that answers /mcp on this host from the built
@@ -120,7 +124,7 @@ export const OPTIONS = {
   open: { type: 'boolean', default: false },
   'no-open': { type: 'boolean', default: false },
   'initial-path': { type: 'string' },
-  compare: { type: 'string' },
+  compare: { type: 'string', multiple: true },
   review: { type: 'string' },
   mcp: { type: 'string' },
   'exact-port': { type: 'boolean', default: false },

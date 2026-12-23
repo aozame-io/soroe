@@ -54,6 +54,10 @@ export function requestKey(req: AstroRequest): string {
 
 export const RENDER_ENDPOINT = '/__soroe/astro';
 export const STATIC_DIR = 'astro';
+/** In a static build: why the stories of some files could not be read (one text per file). */
+export const UNREAD_FILE = 'unread.json';
+/** Name of the global count of stand-in modules that ran (see element.ts). */
+export const SAVES = 'soroe.astro.saves';
 
 export type AstroResult = { html: string; css: string[] };
 

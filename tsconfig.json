@@ -90,6 +90,7 @@
     "tests/fixtures/nuxt-project",
     "tests/fixtures/next-project",
     "tests/fixtures/sveltekit-project",
+    "tests/fixtures/astro-project",
     // 本物の Vite で動かすプロジェクト（同じく、プラグインが入って初めて型が付く）
     "tests/fixtures/vite-project",
     // 公開物に入れる型の宣言（scripts/declarations.ts の出力）と、それを使う側の tsconfig で検査するプロジェクト（tests/types.ts）

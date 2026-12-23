@@ -583,4 +583,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`false` loads no pictures: each is a link with its description. For a text from a stranger, who would learn who opened it.':
     '`false` にすると画像を読み込まず、画像はその説明のリンクになります。知らない人の文章に使います。画像を読み込むと、誰が開いたかがその人に伝わるからです。',
   'Links open in a new tab.': 'リンクを新しいタブで開きます。',
+  'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
+    'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
+  'Said after a move: `(title, when) => title + ", " + when`.':
+    '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
 };
