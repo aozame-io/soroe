@@ -24,6 +24,22 @@
   overflow-wrap: anywhere;
 }
 
+/* The list of points, when there are several, stays while the notice says that one has no such story */
+.start + .notice {
+  grid-column: 2 / -1;
+  text-align: start;
+}
+
+/* The name of the side from before, and the list of points to compare with */
+.start {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .name {
   justify-self: start;
   max-width: 100%;

@@ -37,6 +37,38 @@ export default defineConfig({
 アドレスに `compare=slider`、`compare=side`、`compare=diff` を付けるとその見方で開くので、**リンクをコピー**を使えば、
 見ているとおりの画面をレビューする人に渡せます。
 
+## 過去のいくつかの時点と比べる {#several-points-in-the-past}
+
+_0.0.5 より後に追加（[新着情報](../whats-new.md)）。_
+
+あるリリースやコミットから何が変わったかを見るには、`compare` にリストを書きます。項目 1 つが過去のカタログ 1 つです。
+
+```ts file=soroe.config.ts project=points
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: [
+    { url: 'https://design.example.com/main', title: 'main' },
+    { url: 'https://design.example.com/v2.0', title: 'v2.0' },
+    { url: 'https://design.example.com/v1.0', title: 'v1.0' },
+  ],
+});
+```
+
+比較は最初の項目で開きます。**変更前**の隣のリストでほかの時点に切り替えられます。見方、args、スクロールの位置は
+そのままです。選んだ時点はアドレスの `compareWith=` に入るので、コピーしたリンクは同じ時点で開きます。アドレスに入る名前は
+タイトルから作られ、`v2.0` は `compareWith=v2-0` になります。
+
+コマンドラインでは `--compare` を繰り返し、アドレスの前にタイトルを書きます。
+
+```sh
+bunx soroe build -o review --compare main=./main --compare v2.0=./v2.0
+```
+
+過去のカタログを Soroe がビルドすることはありません。[プルリクエストで使う](#for-a-pull-request)と同じように、タグやコミットごとに
+ビルドしてください。どれもカタログ 1 つ分なので、アップロードするフォルダは時点 1 つにつきビルド 1 回分だけ大きくなります。
+カタログは選ばれたときに初めて読み込まれます。
+
 ## プルリクエストで使う {#for-a-pull-request}
 
 ベースブランチとプルリクエストを 1 つのフォルダにビルドし、プルリクエストのほうからベースブランチのほうを指します。`--compare` を使うと、設定を変えずに
@@ -92,4 +124,4 @@ git には、ブランチが分かれたところまでの履歴が必要です�
   この場合に一緒にスクロールするには、両方のカタログがこのバージョンの Soroe のものである必要があります。古いバージョンや Storybook のビルドとは、
   別々にスクロールします。ストーリーの中にあるスクロール領域は、いつも別々に動きます。
 
-<!-- translated from: ea7376a1641f -->
+<!-- translated from: c9dcb17881e7 -->

@@ -2,6 +2,7 @@
 /** Japanese texts of the catalog UI, by the English text. This is also the list of every message (`MessageKey`). */
 export const ja = {
   'Compare before and after': '変更前後を比較',
+  'Compare with': '比較元',
   Before: '変更前',
   After: '変更後',
   Slider: 'スライダー',

@@ -1,12 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What a comparison adds to the canvas: the bar above it, the other version, and the slider. */
-import { SegmentedControl, ToggleButton } from '#ui/jsx';
+import { SegmentedControl, ToggleButton, ToolSelect } from '#ui/jsx';
 
 import type { Ref } from '../../../options/refs';
 import { t } from '../../i18n';
 import type { CompareView } from '../state';
-import type { SourceStatus } from './compareSource';
+import { nameOf, type SourceStatus } from './compareSource';
 
 import shell from '../shell.module.css';
 import s from './compare.module.css';
@@ -14,7 +14,23 @@ import s from './compare.module.css';
 const STEP = 2;
 const BIG_STEP = 10;
 
-const nameOf = (source: Ref): string => (source.title === '' ? t('Before') : source.title);
+type Sources = { source: Ref; sources: readonly Ref[] };
+
+/** Chooses the point in the past to compare with, when the config has several. */
+function Point({ source, sources, onSource }: Sources & { onSource: (id: string) => void }) {
+  return (
+    <ToolSelect
+      label={t('Compare with')}
+      items={sources.map((one) => ({
+        value: one.id,
+        title: nameOf(one),
+        ...(one.title === '' ? {} : { description: one.url }),
+      }))}
+      value={source.id}
+      onChange={onSource}
+    />
+  );
+}
 
 /** Why there is nothing to compare with. */
 function Notice({ source, status }: { source: Ref; status: SourceStatus }) {
@@ -58,33 +74,52 @@ function Side({ name, only, view, position, onPosition }: SideProps) {
   );
 }
 
-type BarProps = {
-  source: Ref;
+type BarProps = Sources & {
   status: SourceStatus;
   view: CompareView | undefined;
   position: number;
   onPosition: (position: number) => void;
   onView: (view: CompareView) => void;
+  onSource: (id: string) => void;
 };
 
 export function CompareBar({
   source,
+  sources,
   status,
   view = 'slider',
   position,
   onPosition,
   onView,
+  onSource,
 }: BarProps) {
-  if (status !== 'ready') return <Notice source={source} status={status} />;
+  const several = sources.length > 1;
+  const point = several ? <Point source={source} sources={sources} onSource={onSource} /> : null;
+  // Another point may have the story: the choice stays
+  if (status !== 'ready')
+    return (
+      <>
+        {several ? <span class={s['start']}>{point}</span> : null}
+        <Notice source={source} status={status} />
+      </>
+    );
   const side = { view, position, onPosition };
   const views = [
     { id: 'slider', title: t('Slider') },
     { id: 'side', title: t('Side by side') },
     { id: 'diff', title: t('Difference') },
   ] as const;
+  // With several points, the list says which one, and the name says which side
+  const before =
+    view === 'diff' ? null : (
+      <Side name={several ? t('Before') : nameOf(source)} only={100} {...side} />
+    );
   return (
     <>
-      {view === 'diff' ? <span /> : <Side name={nameOf(source)} only={100} {...side} />}
+      <span class={s['start']}>
+        {before}
+        {point}
+      </span>
       <SegmentedControl
         label={t('Compare before and after')}
         items={views}
@@ -170,13 +205,14 @@ function Slider({ position, onPosition }: SliderProps) {
 }
 
 type LayerProps = SliderProps & {
-  source: Ref;
+  /** What the UI calls the other catalog. */
+  name: string;
   view: CompareView;
   src: string | undefined;
   onLoad: (win: Window) => void;
 };
 
-export function CompareLayer({ source, view, src, position, onPosition, onLoad }: LayerProps) {
+export function CompareLayer({ name, view, src, position, onPosition, onLoad }: LayerProps) {
   const slider = view === 'slider';
   return (
     <>
@@ -191,7 +227,7 @@ export function CompareLayer({ source, view, src, position, onPosition, onLoad }
             key={src}
             class={shell['iframe']}
             src={src}
-            title={`${nameOf(source)}: ${t('Story preview')}`}
+            title={`${name}: ${t('Story preview')}`}
             onLoad={(e) => {
               const win = e.currentTarget.contentWindow;
               if (win !== null) onLoad(win);
