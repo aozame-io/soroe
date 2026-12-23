@@ -2,10 +2,12 @@
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
 「0.0.2 より後に追加」「0.0.3 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
-「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.4 に入っています。普通に入れると 0.0.4 になります。
+「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.4 に入っています。
+「0.0.4 より後に追加」の節には 0.1.0-alpha.7 以降が必要です。これは `@alpha` で入れるプレリリースです。普通に入れると 0.0.4 になります。
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.4
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.7
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -17,6 +19,64 @@ npm view @soroe/soroe dist-tags
 
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.4 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.4/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-alpha.7 {#010-alpha7}
+
+0.0.4 から次のものが増えました。
+
+- [Angular](./get-started/frameworks/angular.md) に対応しました。Angular のコンポーネントのストーリーを、引数の表、デコレーター、
+  ワークスペースの設定と一緒に使えます
+- Windows で `soroe build`・`dev`・`test` が動きます。`soroe test --changed` も Windows で変更のあったストーリーを見つけます
+- [コントロールのオブジェクトと配列](./essentials/controls.md)が、Storybook と同じ木の形になりました。値をその場で書き換え、
+  項目を足したり消したりできます。JSON の文字に切り替えることもできます
+- アクションパネルで、[呼び出しの引数を木の形で開けます](./essentials/actions.md#opening-the-arguments)。開く深さは
+  `parameters.actions.expandLevel` で決めます
+- サイドバーの検索欄が空のとき、[最近開いた項目](./get-started/browse-stories.md)が並びます
+- 読み込めなかった [`refs` のカタログ](./sharing/composition.md)がサイドバーのツリーの下に出ます。**Try again** ボタンも付きます
+- [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) に、ストーリーを最初から描き直すボタンが付きました
+- Soroe UI に部品が 17 個増えました。[`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together)、
+  [`ChoiceCard`](./ui/components/choosing.md#choices-as-cards)、[`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree)、
+  [`Rating`](./ui/components/choosing.md#a-rating)、[`TimeSelect` と `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list)、
+  [`AvatarGroup`](./ui/components/data.md#several-people)、[`Stat`](./ui/components/data.md#numbers-that-matter)、
+  [`Timeline` と `RelativeTime`](./ui/components/data.md#what-happened-and-when)、[`Highlight`](./ui/components/data.md#words-that-were-searched-for)、
+  [`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、
+  [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、
+  [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)、[`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)です
+- Soroe UI の props が増えました。[`TextField` の中のアイコンや単位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、
+  [`Card` の各部](./ui/components/layout.md#the-parts-of-a-card)、`Notice` のタイトルと閉じるボタン、`Avatar` の大きさ、
+  `Breadcrumbs` の `max`、`Progress` の `text`、`Skeleton` の `shape`、`Tabs` の項目の `disabled` です
+
+次の動作が変わりました。
+
+- Soroe UI で、同じものを同じ名前で呼ぶようにしました。`ListBox` は `onChange` の代わりに `onSelect` を、`ToolSelect` は
+  `showLabel` の代わりに `labelled` を、`ToolButton` は `active` の代わりに `pressed` を受け取ります。`MenuCheckbox` は
+  無くなりました。`MenuItem` に `checked` を付けてください
+- [Lit](./get-started/frameworks/lit.md) のテンプレートを、Storybook と同じく `<div id="root-inner">` の中に描きます
+- パッケージのファイルが約 320 個減りました。使う側のコードが読まない型の宣言を入れなくなったためです
+- Vite の設定に `vite-plugin-dts` があっても、ビルドがプロジェクト全体の型検査をしなくなりました
+
+次の不具合を直しました。
+
+- Vue と Svelte で、コントロールを変えるとコンポーネントの中の状態が消えていた
+- ビルドしたカタログで、ストーリーのコードにコンポーネントの名前が正しく出なかった
+- Vue の `<style module>` と、Nuxt の `.client.vue`・`.server.vue` を読めなかった
+- Next.js で、設定していない `process.env.X` が `undefined` にならなかった。フォルダの下で配信したカタログでは
+  [`<Image src="/logo.svg" />`](./get-started/frameworks/nextjs.md) も読めなかった
+- Next.js、TanStack、Nuxt、SvelteKit のレンダラーで、元にしているレンダラーの働きの一部が抜けていた
+- 読むと例外を投げる引数があると、アクションの記録がコンポーネントを壊していた
+- hono/jsx で、エラーの横に前のストーリーが残っていた。Astro では、1 つのストーリーが失敗するとビルドが止まっていた
+- Soroe UI で、日付の欄とカレンダーが外から変えた値に従わなかった。hono/jsx で日付を打ち直せなかった。`TimeField` が
+  ハイドレーションのエラーを出していた。内側の `UiProvider` が自分の言語の言葉を使わなかった。開いた `Dialog` の後ろが
+  スクロールしていた
+- [ピン留めのメモ](./addons/bundled/pin-notes.md)で、同じ要素に付けた 2 つ目のピンが 1 つ目に重なっていた
+- 名前に空白や引用符のあるフォルダのプロジェクトをビルドできなかった
+- プロセスマネージャーのように `soroe` の起動役だけにシグナルを送ると、dev サーバーが残っていた
+- 長いサイドバーの下のほうにあるストーリーへのリンクを開くと、その行が見えなかった
+- `null` や `undefined` を投げるストーリーがすぐ失敗せずにタイムアウトしていた
+- MDX のページのコード例が Vite のエイリアスで import していると、ビルドが失敗していた
+
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.0.4 {#004}
 
@@ -46,9 +106,6 @@ npm view @soroe/soroe dist-tags
 - range のコントロールが小数の初期値を正しい位置に出さなかった
 - `refs` のカタログが応答しないと、自分のストーリーもなかなか出なかった
 - `soroe init` の見本が Vue・Svelte・Astro・Lit・Preact・hono では描けなかった。必要なプラグインとプリセットも設定に書きます
-
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.6 {#010-alpha6}
 
@@ -282,4 +339,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9c3e4e3a6fab -->
+<!-- translated from: 269fd8728328 -->

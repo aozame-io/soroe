@@ -1,9 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.4 中。普通安装得到的是 0.0.4：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.4 中。标有“0.0.4 之后新增”的章节需要 0.1.0-alpha.7 或更高版本，这是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.4：
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.4
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.7
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -15,6 +16,46 @@ npm view @soroe/soroe dist-tags
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.4 的文档](https://github.com/aozame-io/soroe/tree/v0.0.4/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-alpha.7 {#010-alpha7}
+
+自 0.0.4 以来的新增内容：
+
+- 支持 [Angular](./get-started/frameworks/angular.md)：可以为 Angular 组件编写故事，包括参数表、装饰器和工作区的设置
+- Windows：`soroe build`、`dev` 和 `test` 可以在 Windows 上运行，`soroe test --changed` 也能在 Windows 上找到有变更的故事
+- [控件中的对象和数组](./essentials/controls.md)与 Storybook 一样以树形显示：可以就地编辑值、添加和删除条目，或切换为 JSON 文本
+- 动作面板可以[以树形展开调用的参数](./essentials/actions.md#opening-the-arguments)，展开的层数由 `parameters.actions.expandLevel` 决定
+- 侧边栏的搜索框为空时，会列出[最近打开的条目](./get-started/browse-stories.md)
+- 无法加载的 [`refs` 目录](./sharing/composition.md)会显示在侧边栏的树下方，并带有 **Try again** 按钮
+- [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) 新增了从头重新渲染故事的按钮
+- Soroe UI 新增 17 个组件：[`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together)、[`ChoiceCard`](./ui/components/choosing.md#choices-as-cards)、[`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree)、[`Rating`](./ui/components/choosing.md#a-rating)、[`TimeSelect` 和 `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list)、[`AvatarGroup`](./ui/components/data.md#several-people)、[`Stat`](./ui/components/data.md#numbers-that-matter)、[`Timeline` 和 `RelativeTime`](./ui/components/data.md#what-happened-and-when)、[`Highlight`](./ui/components/data.md#words-that-were-searched-for)、[`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、[`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、[`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)和 [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
+- Soroe UI 新增了一些 props：[`TextField` 中的图标或单位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、[`Card` 的各个部分](./ui/components/layout.md#the-parts-of-a-card)、`Notice` 的标题和关闭按钮、`Avatar` 的尺寸、`Breadcrumbs` 的 `max`、`Progress` 的 `text`、`Skeleton` 的 `shape`，以及 `Tabs` 条目的 `disabled`
+
+变更：
+
+- Soroe UI 对相同的东西使用相同的名称：`ListBox` 用 `onSelect` 代替 `onChange`，`ToolSelect` 用 `labelled` 代替 `showLabel`，`ToolButton` 用 `pressed` 代替 `active`。不再导出 `MenuCheckbox`：请使用带 `checked` 的 `MenuItem`
+- [Lit](./get-started/frameworks/lit.md)：模板与 Storybook 一样渲染在 `<div id="root-inner">` 中
+- 包中的文件减少了约 320 个：不再包含使用方代码不会读取的类型声明
+- Vite 配置中有 `vite-plugin-dts` 时，构建不再对整个项目做类型检查
+
+修复：
+
+- Vue 和 Svelte 组件在更改控件时会保留自身的状态
+- 在构建好的目录中，故事的代码现在显示组件的名称
+- 现在可以使用 Vue 的 `<style module>`，以及 Nuxt 的 `.client.vue` 和 `.server.vue` 文件
+- Next.js：未设置的 `process.env.X` 现在是 `undefined`；目录部署在子文件夹下时，[`<Image src="/logo.svg" />`](./get-started/frameworks/nextjs.md) 也能加载
+- Next.js、TanStack、Nuxt 和 SvelteKit 的渲染器不再遗漏其基础渲染器的部分功能
+- 读取时会抛出异常的参数不再在记录动作时破坏组件
+- hono/jsx：错误旁边不再残留上一个故事。Astro：某个故事失败后构建会继续
+- Soroe UI：日期字段和日历会跟随从外部更改的值；在 hono/jsx 中可以重新输入日期；`TimeField` 不再出现水合错误；内层的 `UiProvider` 使用自己语言的文字；打开的 `Dialog` 后面的页面不再滚动
+- [图钉备注](./addons/bundled/pin-notes.md)：同一元素上的第二个图钉不再盖住第一个
+- 文件夹名称中带有空格或引号的项目现在可以构建
+- 像进程管理器那样只向 `soroe` 启动器发送信号时，开发服务器现在会停止
+- 打开指向长侧边栏下方故事的链接时，该行会保持可见
+- 抛出 `null` 或 `undefined` 的故事会立即失败，而不是超时
+- MDX 页面中的代码示例通过 Vite 别名导入时，不再导致构建失败
+
+有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.0.4 {#004}
 
@@ -39,8 +80,6 @@ npm view @soroe/soroe dist-tags
 - range 控件现在把带小数的初始值显示在正确的位置
 - `refs` 中的目录没有响应时，你自己的故事也会立即显示
 - `soroe init` 生成的示例现在在 Vue、Svelte、Astro、Lit、Preact 和 hono 中也能渲染，并把所需的插件和预设写入配置
-
-有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.6 {#010-alpha6}
 
@@ -234,4 +273,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9c3e4e3a6fab -->
+<!-- translated from: 269fd8728328 -->
