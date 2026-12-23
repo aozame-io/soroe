@@ -64,7 +64,7 @@ import { Button } from './Button';
 
 const meta = {
   component: Button,
-  // このコンポーネントの説明文は日本語で書いてある
+  // The descriptions of this component are written in Japanese
   parameters: { docs: { lang: 'ja' } },
 } satisfies Meta<typeof Button>;
 export default meta;
