@@ -244,31 +244,6 @@ async function urls(out: Rewriter, id: string, container: Container): Promise<vo
   }
 }
 
-const SPECIFIER = /(?<head>\bfrom\s*|\bimport\s*\(?\s*)(?<quote>["'])(?<spec>[^"'\n]+)\k<quote>/gu;
-
-/**
- * Imports through an alias of the Vite config name their file. A resolver would find it too, but a
- * file that a plugin resolved loses the settings of its tsconfig.json in Bun 1.5, and the dev server
- * sends it again with every hot update of its importer. What Bun finds by itself (the same alias
- * in tsconfig `paths`) stays as written.
- */
-export function directAliases(
-  code: string,
-  id: string,
-  container: Container,
-  native: (spec: string, dir: string) => string | undefined,
-): string {
-  if (container.project.aliases.length === 0) return code;
-  const dir = isAbsolute(id) ? dirname(id) : container.project.root;
-  return code.replaceAll(SPECIFIER, (whole: string, head: string, _quote: string, spec: string) => {
-    if (container.alias(spec) === undefined) return whole;
-    const file = container.file(spec, dir);
-    return file === undefined || file === native(spec, dir)
-      ? whole
-      : head + JSON.stringify(slashes(file));
-  });
-}
-
 const VITE_ONLY = /\bimport\.meta\.(?:glob|url)\b|\bimport\([^)'"]*`/u;
 
 /** The module `id` with Vite's own syntax written out. */

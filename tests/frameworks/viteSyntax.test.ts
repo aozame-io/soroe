@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { build } from 'vite';
 
 import { isRecord } from '../../src/guards';
-import { directAliases, plainSyntax } from '../../src/vite/syntax';
+import { directAliases } from '../../src/vite/aliasImports';
+import { plainSyntax } from '../../src/vite/syntax';
 import { removeProjects } from '../styleProject';
 import { type Opened, openVite } from '../viteProjects';
 
@@ -219,4 +220,20 @@ test('imports through an alias name their file, unless Bun finds the same one', 
     "import '@/gone';",
   ]);
   expect(directAliases("import '@/a'", '\0virtual', container, () => undefined)).toContain('a.js');
+});
+
+test('an import that is only text (a code sample in a string) stays as written', () => {
+  const { container, root } = opened;
+  // What an MDX page with a code block compiles to: rewritten, the path's quotes would end the string
+  const code = [
+    String.raw`const sample = "import a from '@/a';\nimport('@/a')";`,
+    String.raw`const one = 'say \'hi\' from "@/a"';`,
+    'const many = `',
+    "import a from '@/a';",
+    '`;',
+    "import a from '@/a';",
+  ];
+  const out = directAliases(code.join('\n'), id(), container, () => undefined).split('\n');
+  expect(out.slice(0, 5)).toEqual(code.slice(0, 5));
+  expect(out[5]).toBe(`import a from "${root}/src/a.js";`);
 });

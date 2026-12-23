@@ -14,6 +14,7 @@ import type { ViteProject } from '.';
 import { isDevServer } from '../bundler/pluginRoot';
 import { isOwnFile, setupSingleCopy } from '../bundler/singleCopy';
 import { hotStory } from '../indexer/storyHot';
+import { directAliases } from './aliasImports';
 import {
   containerOf,
   type Container,
@@ -25,7 +26,7 @@ import {
 } from './container';
 import type { Loaded } from './context';
 import { type Catalog, queryModule } from './query';
-import { directAliases, plainSyntax } from './syntax';
+import { plainSyntax } from './syntax';
 
 const NAMESPACE = 'soroe-vite';
 const PROJECT = String.raw`^(?!.*[\\/]node_modules[\\/]).*`;
