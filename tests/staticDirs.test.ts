@@ -64,6 +64,11 @@ describe('staticDirs', () => {
     expect(await text('/static/deep/a.txt')).toBe('a');
     expect(await text('/missing.txt')).toBeUndefined();
     expect(await text('/%2E%2E/secret.txt')).toBeUndefined();
+    expect(await text('/static/%2E%2E/%2E%2E/secret.txt')).toBeUndefined();
+    expect(await text('/..%2Fsecret.txt')).toBeUndefined();
+    // `%` that encodes nothing is no file, not an error
+    expect(await text('/%E0%A4%A')).toBeUndefined();
+    expect(await text('/%')).toBeUndefined();
   });
 
   test('copies every folder to its place; earlier folders win', async () => {

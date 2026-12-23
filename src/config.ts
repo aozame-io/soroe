@@ -53,8 +53,9 @@ export type ResolvedConfig = {
   strictMode: boolean;
   /** The TanStack framework (`tanstackReact()`, or `framework: '@storybook/tanstack-react'`). */
   tanstack?: boolean | undefined;
-  /** Storybook's `security.insecureRemoteIframeEmbed` (dev server). */
+  /** Storybook's `security.insecureRemoteIframeEmbed` and `core.allowedHosts` (dev server). */
   insecureRemoteIframeEmbed: boolean;
+  allowedHosts: readonly string[] | true;
   /** Absolute path to the renderer module. */
   rendererPath: string;
   /**
@@ -229,6 +230,7 @@ export async function loadConfig(
     strictMode: strictMode(user.framework),
     tanstack: isTanstack(user.framework),
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
+    allowedHosts: user.core?.allowedHosts ?? [],
     define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
@@ -262,12 +264,10 @@ export async function loadConfig(
 
 const hashOf = (dir: string): string => `config-${Bun.hash(dir).toString(36)}`;
 
-function testBuild(o: TestBuildOptions | undefined): ResolvedConfig['testBuild'] {
-  return {
-    disableMDXEntries: o?.disableMDXEntries ?? true,
-    disableAutoDocs: o?.disableAutoDocs ?? true,
-  };
-}
+const testBuild = (o: TestBuildOptions | undefined): ResolvedConfig['testBuild'] => ({
+  disableMDXEntries: o?.disableMDXEntries ?? true,
+  disableAutoDocs: o?.disableAutoDocs ?? true,
+});
 
 const addonName = (a: AddonEntry): string => (typeof a === 'string' ? a : a.name);
 

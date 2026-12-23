@@ -2,6 +2,7 @@
  * The dev server's review endpoints: the manager reads the review and takes or dismisses it, and
  * `soroe tools review create` publishes one. Every change is pushed to the open managers.
  */
+import { isOwnJsonRequest, isOwnOrigin, LOCAL_ONLY, type HostRules } from '../request/hosts';
 import type { StoryIndex } from '../types';
 import {
   createReviewStore,
@@ -21,6 +22,7 @@ const json = (body: unknown, status = 200): Response =>
 export function reviewRoutes(
   index: () => Promise<StoryIndex>,
   broadcast: (msg: ReviewMessage) => void,
+  hosts?: () => HostRules,
 ) {
   const store = createReviewStore();
   const changed = (): Response => {
@@ -34,6 +36,8 @@ export function reviewRoutes(
       if (pathname === REVIEW_ENDPOINT) {
         if (req.method === 'GET') return json(store.state());
         if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+        // a review is shown to the user as the agent's: no website may write one
+        if (!isOwnJsonRequest(req, hosts?.())) return new Response('Forbidden', { status: 403 });
         const body: unknown = await req.json().catch(() => undefined);
         if (!isReview(body)) return json({ problems: reviewProblems(body) }, 400);
         const unknownIds = unknownStoryIds(body, await index());
@@ -42,6 +46,9 @@ export function reviewRoutes(
         return changed();
       }
       if (req.method !== 'POST') return undefined;
+      const action = pathname.startsWith(`${REVIEW_ENDPOINT}/`);
+      if (action && !isOwnOrigin(req, hosts?.() ?? LOCAL_ONLY))
+        return new Response('Forbidden', { status: 403 });
       if (pathname === `${REVIEW_ENDPOINT}/accept`) {
         store.accept();
         return changed();

@@ -3,6 +3,7 @@
  * path (the addon's `endpoint` option), which requests it takes, and the page a browser gets.
  */
 import type { AddonEntry } from '../define';
+import { isAddress, isLoopback } from '../request/hosts';
 import type { Tool } from './toolset';
 
 const DEFAULT_ENDPOINT = '/mcp';
@@ -22,13 +23,6 @@ export function mcpEndpoint(addons: readonly AddonEntry[]): string {
     );
   return endpoint;
 }
-
-const isAddress = (host: string): boolean => host.startsWith('[') || /^[\d.]+$/u.test(host);
-const isLoopback = (host: string): boolean =>
-  host === 'localhost' ||
-  host.endsWith('.localhost') ||
-  host === '[::1]' ||
-  (isAddress(host) && host.startsWith('127.'));
 
 /**
  * Why a request is refused. The tools run tests and write files, so another website open in the

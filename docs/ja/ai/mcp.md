@@ -32,7 +32,8 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                                |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上と、PNG の保存もする `path`（文字列）                                           |
 
-`inspect-screenshot` は、テキストと一緒に画像を MCP の画像コンテンツとして返します。
+`inspect-screenshot` は、テキストと一緒に画像を MCP の画像コンテンツとして返します。`path` に書けるのは、プロジェクトの中の
+`.png` ファイルだけです。
 
 `stories-preview` と `review-create` のリンクは、エージェントが `/mcp` に接続したアドレスを指します。
 
@@ -130,4 +131,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 `@storybook/mcp` に渡してください）、ビルドしたカタログが合成しているカタログ（`refs`）、ログインが必要な合成カタログへのサインイン。
 ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーのアドレスを返します。
 
-<!-- translated from: 2cdb35082daa -->
+<!-- translated from: e02bd6e524a2 -->

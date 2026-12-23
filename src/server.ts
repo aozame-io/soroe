@@ -7,17 +7,14 @@ import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from './buil
 import { changeDetection } from './changeDetection';
 import { previewOnlyUrl } from './cliUrls';
 import { loadConfig, type ConfigOverrides } from './config';
+import { actionRoutes, fallbackRefusal, guardRoutes, SOCKET_PATH, warnIfOpen } from './dev/routes';
 import { devManager, previewPage } from './devPages';
-import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
-import { RENDER_ENDPOINT } from './frameworks/astro/key';
-import { astroHandler } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
-import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
+import { readableBy, type HostRules } from './request/hosts';
 import { reviewRoutes } from './review/routes';
-import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
 import { serverLink } from './serverChannel';
 import {
   htmlBundle,
@@ -111,11 +108,14 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   // the channel and the statuses shared with the open pages (addons' `experimental_serverChannel`)
   const link = serverLink(sockets, { tests: tests.receive });
   await Promise.all(config.addons.flatMap((addon) => addon.serverChannel?.(link.channel) ?? []));
+  // Which requests are answered at all (src/request/hosts.ts). Read anew: the config can change.
+  const hosts = (): HostRules => ({ host, allowed: config.allowedHosts });
   // the curated review of `soroe tools review create`, shown on the manager's review page
-  const review = reviewRoutes(async () => {
+  const indexNow = async () => {
     const now = await current();
     return now.index;
-  }, broadcast);
+  };
+  const review = reviewRoutes(indexNow, broadcast, hosts);
   // git change detection: new / modified / related stories in the sidebar
   const changes = changeDetection(current, broadcast);
 
@@ -128,32 +128,31 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       hostname,
       ...(tls === undefined ? {} : { tls }),
       development: { hmr: true, console: true },
-      routes: {
+      routes: guardRoutes(hosts, {
         [preview.bundlePath]: iframe,
         '/iframe.html': preview.respond,
         '/': manager.respond,
         '/index.html': manager.respond,
-        // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
-        // Astro projects: the preview asks the server for the HTML of `.astro` components
-        [RENDER_ENDPOINT]: astroHandler(() => config),
-        // "Open in editor" of the manager (Storybook's tool / Alt+Shift+E)
-        [OPEN_IN_EDITOR_ENDPOINT]: openInEditorHandler(() => config.root),
-        // "Update story" / "Create new story" of the Controls panel
-        [SAVE_STORY_ENDPOINT]: saveStoryHandler(async () => {
-          await pending?.promise;
-          return { root: config.root, index };
+        ...actionRoutes({
+          config: () => config,
+          hosts,
+          // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
+          current: async () => {
+            await pending?.promise;
+            return { root: config.root, index };
+          },
         }),
-        // Docgen of package components, read when a story needs it (src/docgen/packageEndpoint.ts)
-        [PACKAGE_DOCGEN_ENDPOINT]: packageDocgenHandler(() => config.root),
-        // Readable from other origins so that another catalog can compose this one (`refs`).
-        '/index.json': async () => {
+        // Readable by pages of this machine so that another catalog can compose this one (`refs`).
+        '/index.json': async (req) => {
           await pending?.promise;
-          return openJson(indexJson);
+          return openJson(indexJson, readableBy(req, hosts()));
         },
-      },
+      }),
       async fetch(req, srv) {
         const url = new URL(req.url);
-        if (url.pathname === '/__soroe/ws') {
+        const refused = fallbackRefusal(req, url.pathname, config, hosts());
+        if (refused !== undefined) return refused;
+        if (url.pathname === SOCKET_PATH) {
           return upgrade(srv, req, { trusted: url.searchParams.get('token') === token });
         }
         const proxied = proxy.respond(req, srv);
@@ -271,6 +270,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   );
 
   const url = `${tls === undefined ? 'http' : 'https'}://${hostname}:${String(server.port)}/`;
+  warnIfOpen(hostname);
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
   const shown = config.previewOnly ? previewOnlyUrl(url) : url;
   log.ready(shown, Math.round(performance.now() - t0), count, files.length);
