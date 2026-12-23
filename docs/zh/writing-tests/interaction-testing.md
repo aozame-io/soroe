@@ -3,7 +3,7 @@
 交互测试渲染一个故事，像用户一样操作它，并对结果进行断言。在 Soroe 中，交互测试就是 [play 函数](../writing-stories/play-function.md)，以及用
 [`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story) 附加的测试。
 
-![“交互”面板列出登录表单测试的各个步骤，全部通过，并有后退和前进按钮](../../images/interactions.png)
+![“交互”面板列出登录表单测试的各个步骤，全部通过，并有后退和前进按钮](../../images/zh/interactions.webp)
 
 ```tsx file=src/components/LoginForm.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -38,7 +38,7 @@ export const Submits: Story = {
 
 ## 在目录中调试 {#debugging-in-the-catalog}
 
-<video src="../../images/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="重新运行结账页面测试的视频：表单被逐步填写，步骤依次出现在交互面板中"></video>
+<video src="../../images/zh/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="重新运行结账页面测试的视频：表单被逐步填写，步骤依次出现在交互面板中"></video>
 
 ![失败测试的交互面板：失败的步骤显示为红色，下方是期望值和实际值](../../images/zh/failing-test.webp)
 

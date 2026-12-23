@@ -3,9 +3,9 @@
 “控件”面板显示故事 args 的表单。更改值后，故事会用新值重新渲染，而不会重新挂载，并且该值会记录在 URL 中。可以用它尝试各种边界情况（空标签、很长的标签），
 而不必为每种情况编写故事。
 
-![Button 故事的“控件”面板：label 为文本输入框，variant 为单选按钮，size 为下拉选择](../../images/controls.png)
+![Button 故事的“控件”面板：label 为文本输入框，variant 为单选按钮，size 为下拉选择](../../images/zh/controls.webp)
 
-<video src="../../images/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="在控件面板中输入新标签并选择其他 variant 的视频：按钮立即变化"></video>
+<video src="../../images/zh/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="在控件面板中输入新标签并选择其他 variant 的视频：按钮立即变化"></video>
 
 ## 推断的控件 {#inferred-controls}
 

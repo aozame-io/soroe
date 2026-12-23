@@ -4,7 +4,7 @@ _当前源码中已有，但尚未发布到 npm。_
 
 compose 插件用你已有的故事拼出一个页面：从列表中添加，拖到合适的位置，修改属性。页面保存为一个文件，这个文件就是目录中的一个故事。
 
-![由三张卡片和一个列表组成的页面，下方是搭建面板](../../images/compose-screens.png)
+![由三张卡片和一个列表组成的页面，下方是搭建面板](../../images/zh/compose-screens.webp)
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

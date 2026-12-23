@@ -4,7 +4,7 @@
 [play 関数](../writing-stories/play-function.md)と、[`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story) で
 付けたテストがこれに当たります。
 
-![インタラクションパネル。ログインフォームのテストのステップがすべて合格し、前後に進むボタンがある](../../images/interactions.png)
+![インタラクションパネル。ログインフォームのテストのステップがすべて合格し、前後に進むボタンがある](../../images/ja/interactions.webp)
 
 ```tsx file=src/components/LoginForm.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -39,7 +39,7 @@ export const Submits: Story = {
 
 ## カタログでデバッグする {#debugging-in-the-catalog}
 
-<video src="../../images/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="購入ページのテストを再実行する動画。フォームが 1 ステップずつ入力され、インタラクションパネルにステップが並んでいく"></video>
+<video src="../../images/ja/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="購入ページのテストを再実行する動画。フォームが 1 ステップずつ入力され、インタラクションパネルにステップが並んでいく"></video>
 
 ![失敗したテストのインタラクションパネル。失敗したステップが赤くなり、その下に期待した値と実際の値が出ている](../../images/ja/failing-test.webp)
 

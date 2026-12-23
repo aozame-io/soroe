@@ -8,7 +8,7 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 ![スライダーで比べているバナー。左が変更前、右が変更後で、上に表示の切り替えボタンがある](../../images/ja/compare.webp)
 
-<video src="../../images/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="バナーの上でスライダーを動かし、「並べる」と「差分」に切り替える動画"></video>
+<video src="../../images/ja/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="バナーの上でスライダーを動かし、「並べる」と「差分」に切り替える動画"></video>
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

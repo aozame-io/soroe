@@ -2,7 +2,7 @@
 
 目录有四个区域：左侧的**侧边栏**、中间的**画布**、画布上方的**工具栏**，以及画布下方（或右侧）的**插件面板**。
 
-![目录：组件侧边栏、画布中的仪表盘故事、上方的工具栏和下方的“控件”面板](../../images/overview-light.png)
+![目录：组件侧边栏、画布中的仪表盘故事、上方的工具栏和下方的“控件”面板](../../images/zh/overview-light.webp)
 
 ## 侧边栏 {#sidebar}
 
@@ -26,7 +26,7 @@
 
 ![输入“roast”后的侧边栏：在文档页面中找到两条结果，并在上下文中标出该词](../../images/zh/search.webp)
 
-<video src="../../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="在搜索框中输入“roast”并打开一条结果的视频：文档页面在对应位置打开，并标出该词"></video>
+<video src="../../images/zh/search.mp4" controls muted loop playsinline preload="metadata" aria-label="在搜索框中输入“roast”并打开一条结果的视频：文档页面在对应位置打开，并标出该词"></video>
 
 0.0.3 之后新增。在名称匹配的故事下方，会列出在以下内容中找到的结果：
 

@@ -3,9 +3,9 @@
 コントロールパネルはストーリーの args のフォームを表示します。値を変えると、ストーリーをマウントし直さずにその値で描画し直し、URL にも
 残します。ラベルが空のときやとても長いときのような極端な場合を、1 つずつストーリーを書かなくても試せます。
 
-![Button のストーリーのコントロールパネル。ラベルのテキスト入力、variant のラジオボタン、size のセレクトがある](../../images/controls.png)
+![Button のストーリーのコントロールパネル。ラベルのテキスト入力、variant のラジオボタン、size のセレクトがある](../../images/ja/controls.webp)
 
-<video src="../../images/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="コントロールパネルでラベルを書き換え、variant を選び直す動画。ボタンがすぐに変わる"></video>
+<video src="../../images/ja/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="コントロールパネルでラベルを書き換え、variant を選び直す動画。ボタンがすぐに変わる"></video>
 
 ## 推定されるコントロール {#inferred-controls}
 

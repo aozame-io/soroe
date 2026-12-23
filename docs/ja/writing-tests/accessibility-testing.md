@@ -4,7 +4,7 @@
 [axe-core](https://github.com/dequelabs/axe-core) で検査します。違反は該当する要素とルールの説明へのリンク付きで、
 **アクセシビリティ**パネルに出ます。
 
-![アクセシビリティパネル。テキスト入力欄にラベルが無いことを報告している](../../images/accessibility.png)
+![アクセシビリティパネル。テキスト入力欄にラベルが無いことを報告している](../../images/ja/accessibility.webp)
 
 Storybook の a11y アドオンと同じく、検査はアドオン `@soroe/addon-a11y` で使えるようになります。
 

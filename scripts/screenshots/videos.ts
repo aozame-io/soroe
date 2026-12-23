@@ -3,7 +3,7 @@
  *
  * Chrome が画面の変わるたびに送ってくるこま（screencast）をためて、ffmpeg でどのブラウザーでも再生できる MP4（H.264）に
  * する。Playwright の録画（recordVideo）は、Playwright が自分で落とす ffmpeg が要るうえ、読み込み中から撮れてしまう。
- * 画面は英語だけ。3 つの言語のページが同じ動画を使う。
+ * 機能の画面と同じく、ガイドの 3 つの言語の画面で撮る（英語は docs/images/、ほかは docs/images/<言語>/）。
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ import { basename, join } from 'node:path';
 import type { Browser, Locator, Page } from '@playwright/test';
 
 import { SHOWCASE_EXAMPLE } from './feature';
-import { createUi, waitForPreview, type Ui } from './ui';
+import { createUi, LOCALES, waitForPreview, type Locale, type Ui } from './ui';
 
 /** 動画の中での、人の手らしい動き */
 type Hand = {
@@ -29,7 +29,7 @@ type Hand = {
 };
 
 export type Video = {
-  /** docs/images/<name>.mp4 */
+  /** docs/images/<name>.mp4（訳のページ用は docs/images/ja/ と docs/images/zh/ の同じ名前） */
   name: string;
   /** カタログの URL の `?` より後ろ */
   query: string;
@@ -133,15 +133,18 @@ function createHand(page: Page): Hand {
 
 const story = (id: string, more = ''): string => `path=/story/${id}${more}`;
 
+/** コントロールに打ち込むラベル。画面の言葉と同じ言語で書く */
+const LABEL = { en: 'Buy two bags', ja: '2 袋まとめて買う', zh: '一次买两袋' } as const;
+
 export const VIDEOS: Video[] = [
   {
     name: 'controls',
     query: story('components-button--primary'),
-    async act({ page, panelBody }, hand) {
+    async act({ page, panelBody, locale }, hand) {
       const label = panelBody.getByRole('textbox').first();
       await hand.click(label);
       await page.keyboard.press('ControlOrMeta+A');
-      await hand.type('Buy two bags');
+      await hand.type(LABEL[locale]);
       await hand.pause(500);
       await hand.click(panelBody.getByRole('radio', { name: 'danger' }));
       await hand.pause(500);
@@ -154,7 +157,7 @@ export const VIDEOS: Video[] = [
   {
     name: 'compare',
     query: story('components-promobanner--playground', '&compare=slider&panel=false'),
-    async act({ page }, hand) {
+    async act({ page, t }, hand) {
       const handle = page.getByRole('slider').first();
       const box = await handle.boundingBox();
       if (box === null) throw new Error('スライダーが無い');
@@ -167,9 +170,9 @@ export const VIDEOS: Video[] = [
         { x, y },
       ]);
       await hand.pause(400);
-      await hand.click(page.getByText('Side by side', { exact: true }));
+      await hand.click(page.getByText(t('Side by side'), { exact: true }));
       await hand.pause(1200);
-      await hand.click(page.getByText('Difference', { exact: true }));
+      await hand.click(page.getByText(t('Difference'), { exact: true }));
       await hand.pause(1500);
     },
   },
@@ -189,8 +192,8 @@ export const VIDEOS: Video[] = [
   {
     name: 'search',
     query: story('pages-dashboard--default'),
-    async act({ page, preview }, hand) {
-      await hand.click(page.getByPlaceholder('Find components'));
+    async act({ page, preview, t }, hand) {
+      await hand.click(page.getByPlaceholder(t('Find components')));
       await hand.type('roast');
       const result = page.locator('aside section[aria-labelledby="soroe-text-results"] a').last();
       await hand.pause(700);
@@ -202,7 +205,7 @@ export const VIDEOS: Video[] = [
   {
     name: 'draw',
     query: story('components-statcard--down', '&panel=false'),
-    async act({ page, preview, tool, pointIn }, hand) {
+    async act({ preview, tool, button, pointIn }, hand) {
       await hand.click(tool('Draw'));
       const { x, y } = await pointIn(preview.locator('.stat__value').first());
       const circle = Array.from({ length: 25 }, (_, step) => {
@@ -211,7 +214,7 @@ export const VIDEOS: Video[] = [
       });
       await hand.drag(circle);
       await hand.pause(300);
-      await hand.click(page.getByRole('button', { name: 'Arrow', exact: true }));
+      await hand.click(button('Arrow'));
       await hand.drag([
         { x: x + 260, y: y - 120 },
         { x: x + 110, y: y - 30 },
@@ -237,14 +240,15 @@ export async function record(
   base: string,
   video: Video,
   root: string,
+  locale: Locale,
 ): Promise<string> {
   const work = await mkdtemp(join(tmpdir(), 'soroe-video-'));
-  const context = await browser.newContext({ viewport: SIZE, locale: 'en-US' });
+  const context = await browser.newContext({ viewport: SIZE, locale: LOCALES[locale].browser });
   try {
     await context.addInitScript(drawPointer);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
-    const ui = createUi(page, 'en');
+    const ui = createUi(page, locale);
     await page.goto(`${base}/${basename(video.example ?? SHOWCASE_EXAMPLE)}/?${video.query}`);
     await waitForPreview(ui);
     await ui.settle();
@@ -278,7 +282,7 @@ export async function record(
     // concat は、最後のこまの長さを読まない。同じこまをもう 1 度置く
     list.push(`file '${String(frames.length - 1)}.jpg'`);
     await Bun.write(join(work, 'frames.txt'), list.join('\n'));
-    const file = `docs/images/${video.name}.mp4`;
+    const file = `docs/images/${locale === 'en' ? '' : `${locale}/`}${video.name}.mp4`;
     await Bun.$`ffmpeg -y -loglevel error -f concat -safe 0 -i ${join(work, 'frames.txt')} -an -vf fps=25 -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart ${join(root, file)}`;
     return file;
   } finally {
