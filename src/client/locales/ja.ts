@@ -365,6 +365,8 @@ export const ja = {
   'Sidebar resize handle': 'サイドバーの幅を変えるハンドル',
   'Sign in': 'サインイン',
   'Sign in to browse this catalog.': 'このカタログを見るにはサインインしてください。',
+  'This catalog could not be loaded.': 'このカタログを読み込めませんでした。',
+  'Try again': 'もう一度試す',
   'Small mobile': 'モバイル（小）',
   'Start all tests': 'すべてのテストを実行',
   'Start test run': 'テストを開始',

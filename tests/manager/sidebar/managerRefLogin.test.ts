@@ -1,4 +1,7 @@
-/** A composed catalog that needs a login: the sidebar's "Sign in", and loading it afterwards. */
+/**
+ * A composed catalog that needs a login: the sidebar's "Sign in", and loading it afterwards.
+ * And one that does not load: the sidebar says so, and can try again.
+ */
 import { beforeAll, expect, spyOn, test } from 'bun:test';
 
 import { setupDom, waitFor } from '../../dom';
@@ -22,6 +25,7 @@ const refIndex = (): Response =>
   });
 const refused = (): Response => new Response('no', { status: 401 });
 let signedIn = false;
+let back = false;
 const asked: string[] = [];
 
 function answer(url: string, init?: RequestInit): Response | undefined {
@@ -31,6 +35,7 @@ function answer(url: string, init?: RequestInit): Response | undefined {
   if (url === 'https://cookie.example/index.json') return cookies ? refIndex() : refused();
   if (url === 'https://private.example/index.json')
     return signedIn && cookies ? refIndex() : Response.json({ loginUrl: LOGIN }, { status: 401 });
+  if (back && url === 'https://gone.example/index.json') return refIndex();
   return url.startsWith('https://gone.example/') ? refused() : new Response('', { status: 404 });
 }
 
@@ -54,8 +59,11 @@ test('asks without cookies first, then with them', () => {
   expect(branches()).toContain('Cookie');
 });
 
-test('only a catalog that says where to sign in has a button', () => {
-  expect(block()).toEqual(['PrivateSign in to browse this catalog.Sign in']);
+const GONE = 'GoneThis catalog could not be loaded. https://gone.exampleTry again';
+
+test('a catalog that says where to sign in has a button; one that did not load is named with its address', () => {
+  expect(block()).toEqual(['PrivateSign in to browse this catalog.Sign in', GONE]);
+  expect($('.soroe-ref-login a').getAttribute('href')).toBe('https://gone.example');
   expect(branches()).not.toContain('Private');
   expect(branches()).not.toContain('Gone');
 });
@@ -77,7 +85,17 @@ test('loads the catalog once the login window closes, and goes to the story of t
   signedIn = true;
   child.closed = true;
   await waitFor(() => branches().includes('Private'));
-  expect(block()).toEqual([]);
+  expect(block()).toEqual([GONE]);
   expect(path()).toBe('/story/private_card--basic');
   open.mockRestore();
+});
+
+test('"Try again" loads a catalog that is back', async () => {
+  $('.soroe-ref-login button').click();
+  await waitFor(() => asked.filter((a) => a.includes('gone.example/index.json')).length >= 4);
+  expect(block()).toEqual([GONE]);
+  back = true;
+  $('.soroe-ref-login button').click();
+  await waitFor(() => branches().includes('Gone'));
+  expect(block()).toEqual([]);
 });
