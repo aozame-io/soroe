@@ -9,11 +9,12 @@ import { dirname, join, relative } from 'node:path';
 
 import { cached } from '../bundler/compileCache';
 import { watchedDir } from '../bundler/watchedDir';
-import { MDX_ADDON, type ResolvedAddon } from '../config/addonResolve';
+import type { ResolvedAddon } from '../config/addonResolve';
 import { combineTags, sanitize, toId } from '../csf/csf';
 import { log } from '../log';
 import { ownDir } from '../ownPaths';
 import type { IndexEntry } from '../types';
+import { MDX_ADDON } from './mdxAddon';
 import { importedPages, resolveBareImports } from './mdxImports';
 import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 

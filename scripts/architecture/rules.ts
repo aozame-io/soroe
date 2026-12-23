@@ -171,6 +171,10 @@ export type Layers = {
   order: string[];
   /** いま上の層を読んでいる所（`下の層 -> 上の層`） */
   known: string[];
+  /** どの層からも読める、層どうしの約束のファイル（アドオンの `shared.ts`） */
+  shared?: string[];
+  /** 別のプロセスやプラグインとして起こす入口のファイル。上の層を読める（誰からも import されないこと） */
+  entries?: string[];
 };
 
 /** `base` の下のファイルが入っている層。`base` に直に置いたファイルは層に入れない（どこからでも読める） */
@@ -186,13 +190,18 @@ export function layerProblems(graph: Graph, layers: Layers): Problem[] {
   const rank = new Map(layers.order.map((name, at) => [name, at]));
   const used = new Set<string>();
   const upward = new Map<string, string[]>();
+  const [shared, entries] = [layers.shared ?? [], layers.entries ?? []];
+  const imported = new Set<string>();
   for (const [file, module] of graph) {
+    for (const edge of module.edges) imported.add(edge.to);
     const from = layerOf(file, layers);
     if (from === undefined) continue;
     used.add(from);
+    if (matches(file, entries)) continue;
     for (const edge of module.edges) {
       const to = layerOf(edge.to, layers);
       if (to === undefined || to === from || edge.dynamic || !graph.has(edge.to)) continue;
+      if (matches(edge.to, shared)) continue;
       const [low, high] = [rank.get(from), rank.get(to)];
       // 並びに無いフォルダは、下で「並びに無い」と出す
       if (low === undefined || high === undefined || low > high) continue;
@@ -223,6 +232,15 @@ export function layerProblems(graph: Graph, layers: Layers): Problem[] {
     ...layers.known
       .filter((pair) => !upward.has(pair))
       .map((pair) => `${pair}\n    もう破っていない。${where}.known から消す`),
+    ...entries
+      .filter((file) => !graph.has(file))
+      .map((file) => `${file} はもう無い\n    ${where}.entries から消す`),
+    ...entries
+      .filter((file) => imported.has(file))
+      .map(
+        (file) =>
+          `${file} は入口なのに import されている\n    入口は誰からも import しない。読まれる部品は別のファイルに分ける`,
+      ),
   ].map((message) => ({ rule: 'layers', message }));
 }
 

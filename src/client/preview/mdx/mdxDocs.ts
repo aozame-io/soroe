@@ -1,27 +1,27 @@
 /** Renders an MDX docs page: compiled MDX content + doc blocks, with stories mounted by the renderer. */
-import { readAnnotations } from '../../csf/annotations';
-import { csfMeta } from '../../csf/factoryTags';
-import { isRecord } from '../../guards';
-import type { CsfModule } from '../../story/compose';
-import type { IndexEntry, RendererModule, StoryContext } from '../../types';
-import { localeReady } from '../i18n';
-import { loadDocsReact } from '../mdx/docsReact';
-import { append, reactIslands } from '../mdx/jsx-runtime';
-import { showScope, withScope, type MdxScope, type Resolved } from '../mdx/scope';
-import { createSlugger } from '../mdx/slugs';
-import { highlightFences } from '../mdx/textBlocks';
-import { storyArgTypes } from './argTypesTables';
-import { prepareDocsStory, section, type DocsOptions, type DocsPage } from './docs';
-import { createDocsArgs } from './docsArgs';
-import { storyControls } from './docsControls';
-import { mountStories, type Mounted } from './docsMount';
-import { createUseOf, docsContext } from './docsOf';
-import { translatedContent, translator } from './docsTranslate';
-import { toError } from './dom';
-import { sourceFor } from './source';
-import { addTableOfContents, tocParameters } from './toc';
+import { readAnnotations } from '../../../csf/annotations';
+import { csfMeta } from '../../../csf/factoryTags';
+import { isRecord } from '../../../guards';
+import type { CsfModule } from '../../../story/compose';
+import type { IndexEntry, RendererModule, StoryContext } from '../../../types';
+import { localeReady } from '../../i18n';
+import { append, reactIslands } from '../../mdx/jsx-runtime';
+import { showScope, withScope, type MdxScope, type Resolved } from '../../mdx/scope';
+import { createSlugger } from '../../mdx/slugs';
+import { storyArgTypes } from '../argTypesTables';
+import { prepareDocsStory, section, type DocsOptions, type DocsPage } from '../docs';
+import { createDocsArgs } from '../docsArgs';
+import { storyControls } from '../docsControls';
+import { mountStories, type Mounted } from '../docsMount';
+import { createUseOf, docsContext } from '../docsOf';
+import { translatedContent, translator } from '../docsTranslate';
+import { toError } from '../dom';
+import { sourceFor } from '../source';
+import { addTableOfContents, tocParameters } from '../toc';
+import { loadDocsReact } from './docsReact';
+import { highlightFences } from './textBlocks';
 
-import css from './docs.module.css';
+import css from '../docs.module.css';
 
 export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
   load: (importPath: string) => Promise<CsfModule>;

@@ -1,14 +1,14 @@
 /** Doc blocks for text: Heading, Subheading, Anchor and Markdown, as in Storybook. */
-import { dedent, highlightInto } from '../highlight';
-import { t } from '../i18n';
-import { jumpTo } from '../jump';
-import { copyButton } from '../preview/docsParts';
-import { toError } from '../preview/dom';
-import { append, block } from './jsx-runtime';
-import { activeScope } from './scope';
-import { slugHeadings, type Slugger } from './slugs';
+import { dedent, highlightInto } from '../../highlight';
+import { t } from '../../i18n';
+import { jumpTo } from '../../jump';
+import { append, block } from '../../mdx/jsx-runtime';
+import { activeScope } from '../../mdx/scope';
+import { slugHeadings, type Slugger } from '../../mdx/slugs';
+import { copyButton } from '../docsParts';
+import { toError } from '../dom';
 
-import s from '../preview/docs.module.css';
+import s from '../docs.module.css';
 
 type HeadingProps = { children?: unknown; disableAnchor?: boolean };
 

@@ -6,10 +6,8 @@
  * story file that registers its stories' source here (src/indexer/storySources.ts), keyed by the file's
  * index path (`./src/Button.stories.tsx`) and export name.
  */
+import { STORY_SOURCES } from '../../story/hookNames';
 import type { IndexEntry } from '../../types';
-
-/** `globalThis[Symbol.for(STORY_SOURCES)]`: index path → export name → source. */
-export const STORY_SOURCES = 'soroe.storySources';
 
 type Registry = Map<string, Record<string, string>>;
 

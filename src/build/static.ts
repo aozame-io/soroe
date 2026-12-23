@@ -14,11 +14,11 @@ import { buildManifests } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
 import { changedReview, REVIEW_FILE } from '../review/changed';
 import { SEARCH_FILE } from '../search/parts';
-import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from '../tools/edge/build';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
 import { withVite } from '../vite';
 import { buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './edge';
 import { managerHtml } from './managerHtml';
 import { assertRemovable } from './removable';
 
@@ -50,7 +50,7 @@ export type BuildOptions = ConfigOverrides & {
   check?: boolean | undefined;
   /** `--review <ref>`: adds a review page of the stories changed since the branch forked from this git ref. */
   review?: string | undefined;
-  /** `--mcp <host>`: adds the function that answers `/mcp` on that host (src/tools/edge/build.ts). */
+  /** `--mcp <host>`: adds the function that answers `/mcp` on that host (src/build/edge.ts). */
   mcp?: string | undefined;
 };
 

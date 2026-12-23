@@ -1,8 +1,8 @@
 /** `<Source>` of a story, `dark`, `<Canvas withToolbar>` and the fenced code of MDX pages (happy-dom). */
 import { describe, expect, test } from 'bun:test';
 
-import { Canvas, Controls, Meta, Source } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
+import { Canvas, Controls, Meta, Source } from '../src/client/preview/mdx/blocks';
 import type { CsfModule } from '../src/story/compose';
 import { csf, mdx } from './docsPage';
 import { flush } from './dom';

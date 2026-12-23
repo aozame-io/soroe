@@ -8,7 +8,7 @@ import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
 import { Button, ButtonLink } from '#ui/jsx';
 
-import { A11Y_TYPE_ID, isFullRun, type TestWidgetState } from '../../testWidget/state';
+import { A11Y_TYPE_ID, isFullRun, type TestWidgetState } from '../../status/testWidgetState';
 import { t } from '../i18n';
 import type { MessageKey } from '../locales/ja';
 import type { App } from './app';

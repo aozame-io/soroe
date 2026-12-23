@@ -1,6 +1,10 @@
 /** The manager's copy of the test widget's state, which the dev server holds (src/testWidget/). */
 import { isRecord } from '../../guards';
-import { INITIAL_STATE, type TestCommand, type TestWidgetState } from '../../testWidget/state';
+import {
+  INITIAL_STATE,
+  type TestCommand,
+  type TestWidgetState,
+} from '../../status/testWidgetState';
 import { sendTestCommand } from './devServer';
 import { config } from './state';
 

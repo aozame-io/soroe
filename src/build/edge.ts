@@ -5,10 +5,10 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { VERSION } from '../../build/builder';
-import { BuildError } from '../../bundler/buildError';
-import type { ResolvedConfig } from '../../config/config';
-import { ownPath } from '../../ownPaths';
+import { BuildError } from '../bundler/buildError';
+import type { ResolvedConfig } from '../config/config';
+import { ownPath } from '../ownPaths';
+import { VERSION } from './builder';
 
 export const MCP_HOSTS = ['cloudflare'] as const;
 export type McpHost = (typeof MCP_HOSTS)[number];

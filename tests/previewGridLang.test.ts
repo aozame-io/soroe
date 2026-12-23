@@ -1,9 +1,9 @@
 /** The grid of the backgrounds tool, `parameters.htmlLang` and `parameters.docs.lang` (happy-dom). */
 import { describe, expect, test } from 'bun:test';
 
-import { ArgTypes, Canvas, Description, Meta } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
 import { applyDocsGlobals, applyGlobals, setFeatures } from '../src/client/preview/dom';
+import { ArgTypes, Canvas, Description, Meta } from '../src/client/preview/mdx/blocks';
 import type { CsfModule } from '../src/story/compose';
 import { csf, mdx } from './docsPage';
 

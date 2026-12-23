@@ -5,9 +5,9 @@
 import { STORY_PREPARED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import type { Args } from '../../types';
+import { isChanged } from '../controls/controls';
 import { t } from '../i18n';
 import type { App } from './app';
-import { isChanged } from './controls';
 import { refEntryOf } from './refs';
 import { listen } from './registry';
 import { config, state } from './state';

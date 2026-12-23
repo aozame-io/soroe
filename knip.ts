@@ -28,7 +28,7 @@ export default {
         // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
         'src/client/preview/runtime.ts',
         'src/client/manager/main.ts',
-        // `build --mcp cloudflare` が束ねる関数。src/tools/edge/build.ts が作る入口からだけ読まれる
+        // `build --mcp cloudflare` が束ねる関数。src/build/edge.ts が作る入口からだけ読まれる
         'src/tools/edge/cloudflare.ts',
         // Angular: プリセット（設定がパスで渡す）と、プラグインが変換結果の末尾に足す import の先
         'src/angular/{preset,reflect}.ts',

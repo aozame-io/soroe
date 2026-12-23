@@ -34,8 +34,8 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   'storybook/test': '#internal/test',
   '@storybook/test': '#internal/test',
   // Doc blocks in the project's own React components (MDX files get the DOM blocks from src/indexer/mdx.ts)
-  '@storybook/addon-docs/blocks': '#internal/client/mdx/reactBlocks',
-  '@storybook/blocks': '#internal/client/mdx/reactBlocks',
+  '@storybook/addon-docs/blocks': '#internal/client/preview/mdx/reactBlocks',
+  '@storybook/blocks': '#internal/client/preview/mdx/reactBlocks',
   'storybook/preview-api': '#internal/previewApi',
   'storybook/internal/preview-api': '#internal/previewApi',
   '@storybook/preview-api': '#internal/previewApi',
@@ -139,9 +139,9 @@ export function storybookCompat(root: string): BunPlugin {
       }
       // Docs pages render the project's own doc components with React, as Storybook's do
       if (installed('react', root) && installed('react-dom', root)) {
-        build.onResolve({ filter: /^\.\.\/mdx\/docsReact$/u }, (args) =>
-          args.importer === ownPath('#internal/client/preview/mdxDocs')
-            ? { path: ownPath('#internal/client/mdx/docsReactLoad') }
+        build.onResolve({ filter: /^\.\/docsReact$/u }, (args) =>
+          args.importer === ownPath('#internal/client/preview/mdx/mdxDocs')
+            ? { path: ownPath('#internal/client/preview/mdx/docsReactLoad') }
             : undefined,
         );
       }

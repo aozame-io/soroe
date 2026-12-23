@@ -23,7 +23,7 @@ import {
 import { createPortal, flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 
-import { setIslands } from './jsx-runtime';
+import { setIslands } from '../../mdx/jsx-runtime';
 
 type Props = Record<string, unknown>;
 type Pending = { el: HTMLElement; type: unknown; props: Props };

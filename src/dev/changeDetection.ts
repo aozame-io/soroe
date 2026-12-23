@@ -7,8 +7,8 @@ import { watch, type FSWatcher } from 'node:fs';
 import { resolve } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
+import { listChanged } from '../project/listChanged';
 import { toolSources } from '../tools/sources';
-import { listChanged } from '../tools/stories';
 import type { StoryIndex } from '../types';
 import { changeBaseline } from './changeBaseline';
 

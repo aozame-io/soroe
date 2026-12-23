@@ -1,13 +1,4 @@
 import { viewportSize } from '../client/addons';
-/**
- * Stories as tests, independent of the test framework: every story of a CSF module becomes one
- * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
- * runs its `play` function and, with `parameters.a11y.test: 'error'`, checks accessibility.
- *
- * Used by the Vitest plugin (`@soroe/soroe/vitest`) and by `@soroe/soroe/bun-test`.
- * Needs a DOM: a real browser (Vitest browser mode) or happy-dom / jsdom.
- */
-import { initialGlobalsOf } from '../client/preview/previewAnnotations';
 import { readAnnotations } from '../csf/annotations';
 import { csfMeta, isTagged, storyTests } from '../csf/factoryTags';
 import { isRecord } from '../guards';
@@ -25,6 +16,15 @@ import {
   type PreparedStory,
 } from './compose';
 import { createMounter, NoStoryMountedError } from './mountUtils';
+/**
+ * Stories as tests, independent of the test framework: every story of a CSF module becomes one
+ * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
+ * runs its `play` function and, with `parameters.a11y.test: 'error'`, checks accessibility.
+ *
+ * Used by the Vitest plugin (`@soroe/soroe/vitest`) and by `@soroe/soroe/bun-test`.
+ * Needs a DOM: a real browser (Vitest browser mode) or happy-dom / jsdom.
+ */
+import { initialGlobalsOf } from './previewAnnotations';
 import { composeProjectAnnotations } from './projectAnnotations';
 import { rendererOptions } from './rendererOptions';
 import { checkAccessibility, runPlayFunction, toRenderer, withSpies } from './storyRun';

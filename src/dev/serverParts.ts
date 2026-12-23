@@ -7,7 +7,7 @@ import type { ResolvedConfig } from '../config/config';
 import { isRecord } from '../guards';
 import { log } from '../log';
 import type { ReviewMessage } from '../review/routes';
-import type { TestWidgetMessage } from '../testWidget/state';
+import type { TestWidgetMessage } from '../status/testWidgetState';
 import type { DevProxy } from '../vite/devProxy';
 import type { ChangesMessage } from './changeDetection';
 
@@ -87,16 +87,6 @@ export function html(body: string): Response {
 export function logIndexUpdate(files: string[], ms: number): void {
   const label = files.length === 1 ? (files[0] ?? '') : `${String(files.length)} files`;
   log.info(`${log.dim(label)} index updated in ${log.bold(`${String(Math.round(ms))}ms`)}`);
-}
-
-/**
- * JSON that another catalog may read to compose this one (`refs`). `readable` says which pages
- * (src/request/hosts.ts `readableBy`).
- */
-export function openJson(body: string, readable: Record<string, string>): Response {
-  return new Response(body, {
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...readable },
-  });
 }
 
 /** Bun's HTML import: `import page from './x.html'` yields an HTMLBundle with an `index` path. */

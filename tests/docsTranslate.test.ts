@@ -1,12 +1,12 @@
 /** `parameters.docs.translate` and the translations of an MDX page. */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { Description, Meta, Subtitle, Title } from '../src/client/mdx/blocks';
 import { jsx } from '../src/client/mdx/jsx-runtime';
 import { storyMessage } from '../src/client/preview/controllerParts';
 import { prepareDocsStory, renderDocs } from '../src/client/preview/docs';
 import { createDocsArgs } from '../src/client/preview/docsArgs';
 import { translateArgTypes, translator, type DocsText } from '../src/client/preview/docsTranslate';
+import { Description, Meta, Subtitle, Title } from '../src/client/preview/mdx/blocks';
 import type { CsfModule } from '../src/story/compose';
 import type { Globals } from '../src/types';
 import { cleanups, index, mdx, page, vanilla } from './docsPage';

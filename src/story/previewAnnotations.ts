@@ -1,8 +1,8 @@
-import { i18nConfigOf } from '../../addons/i18n/shared';
-import { unwrapFactory } from '../../csf/factoryTags';
+import { i18nConfigOf } from '../addons/i18n/shared';
+import { unwrapFactory } from '../csf/factoryTags';
 /** Reads the user's preview file (global decorators, parameters, toolbar globals) without trusting its shape. */
-import { isRecord } from '../../guards';
-import type { Globals, GlobalType } from '../../types';
+import { isRecord } from '../guards';
+import type { Globals, GlobalType } from '../types';
 
 function isGlobalType(v: unknown): v is GlobalType {
   return (

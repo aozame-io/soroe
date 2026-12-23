@@ -6,9 +6,9 @@ import { join } from 'node:path';
 
 import { startDevServer, type DevServer } from '../src/dev/server';
 import type { Ref } from '../src/options/refs';
+import { mcpEndpoint, refusal } from '../src/request/mcpHttp';
 import type { Catalog } from '../src/tools/load';
 import { mcpResponse } from '../src/tools/mcp';
-import { mcpEndpoint, refusal } from '../src/tools/mcpHttp';
 import { pick } from './helpers';
 
 const local: Catalog = {

@@ -4,8 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { originalSource, STORY_SOURCES } from '../src/client/preview/storySources';
+import { originalSource } from '../src/client/preview/storySources';
 import { withStorySources } from '../src/indexer/storySources';
+import { STORY_SOURCES } from '../src/story/hookNames';
 
 const dir = await mkdtemp(join(tmpdir(), 'soroe-story-sources-'));
 afterAll(() => rm(dir, { recursive: true, force: true }));

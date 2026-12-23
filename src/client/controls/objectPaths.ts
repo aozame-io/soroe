@@ -1,5 +1,5 @@
 /** Changes to one place inside an object or array arg. Nothing is changed in place. */
-import { isRecord } from '../../../guards';
+import { isRecord } from '../../guards';
 
 /** The keys and indexes that lead from the arg to a value in it. */
 export type Path = readonly (string | number)[];

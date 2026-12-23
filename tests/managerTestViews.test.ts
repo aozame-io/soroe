@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import type { App } from '../src/client/manager/app';
 import type { TestScope } from '../src/client/manager/testScope';
-import { INITIAL_STATE, type TestWidgetState } from '../src/testWidget/state';
+import { INITIAL_STATE, type TestWidgetState } from '../src/status/testWidgetState';
 import { setupDom } from './dom';
 import { managerConfigScript } from './managerBoot';
 import { all, clear, draw, named, one } from './stage';

@@ -5,8 +5,7 @@
  * for one save, so the modules of one update are handed to the preview together, once.
  */
 
-/** Where the story files' own accept finds us (`globalThis[Symbol.for(HOT_HOOK)]`). */
-export const HOT_HOOK = 'soroe.hot';
+import { HOT_HOOK } from '../../story/hookNames';
 
 type Apply = (updated: Record<string, unknown>) => void;
 

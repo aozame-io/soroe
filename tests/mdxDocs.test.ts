@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { Fragment, append, block, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
 import { activeScope, showScope, withScope, type MdxScope } from '../src/client/mdx/scope';
-import { renderMdxDocs } from '../src/client/preview/mdxDocs';
+import { renderMdxDocs } from '../src/client/preview/mdx/mdxDocs';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
@@ -123,7 +123,7 @@ describe('MDX runtime and doc blocks', () => {
   });
 
   test('doc blocks attached with <Meta of>', async () => {
-    const blocks = await import('../src/client/mdx/blocks');
+    const blocks = await import('../src/client/preview/mdx/blocks');
     const out = await render(() =>
       jsxs(Fragment, {
         children: [
@@ -165,7 +165,7 @@ describe('MDX runtime and doc blocks', () => {
   });
 
   test('doc blocks explain what is missing', async () => {
-    const blocks = await import('../src/client/mdx/blocks');
+    const blocks = await import('../src/client/preview/mdx/blocks');
     const sameMeta = { ...csf };
     const out = await render(() =>
       jsxs(Fragment, {

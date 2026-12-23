@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import type { PluginBuilder } from 'bun';
 
 import { decodeStories, encodeStories, serveBunfig, STORIES_ENV } from '../src/bundler/devBunfig';
-import { HOT_HOOK, hotUpdates } from '../src/client/preview/hot';
+import { hotUpdates } from '../src/client/preview/hot';
 import { hotStory, storyFilter, storyHotPlugin, withSelfAccept } from '../src/indexer/storyHot';
+import { HOT_HOOK } from '../src/story/hookNames';
 
 const root = await mkdtemp(join(tmpdir(), 'soroe-story-hot-'));
 afterAll(() => rm(root, { recursive: true, force: true }));

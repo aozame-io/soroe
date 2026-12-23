@@ -10,10 +10,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 
 import { log } from '../log';
-import { compileStyle, type Style } from '../styles/compile';
-import { inlineAssets } from '../styles/dev';
-import { PREPROCESSED } from '../styles/languages';
-import { hasStyleSteps } from '../styles/postcssConfig';
+import { compileStyle, type Style } from './compile';
+import { inlineAssets } from './dev';
+import { PREPROCESSED } from './languages';
+import { hasStyleSteps } from './postcssConfig';
 
 export type ResourceKind = 'template' | 'style';
 type Made = Pick<Style, 'files' | 'dirs'> & { text: string };

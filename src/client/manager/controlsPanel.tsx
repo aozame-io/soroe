@@ -2,8 +2,8 @@
 /** @jsxImportSource #preact */
 import { ErrorBox } from '#ui/jsx';
 
+import { keepWhileTyping, renderControls } from '../controls/controls';
 import type { App } from './app';
-import { keepWhileTyping, renderControls } from './controls';
 import { SaveBar } from './saveBar';
 import { canSave } from './saveStory';
 import { state } from './state';
