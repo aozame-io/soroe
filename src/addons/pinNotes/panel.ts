@@ -1,6 +1,7 @@
 /** The Notes panel: the form for a new note, and the notes by story. */
 import { pin, trash } from '#icons/drawings';
-import { button, empty, h, icon, muted, panelHead } from '#ui';
+import { pin as solidPin, trash as solidTrash } from '#icons/drawings/solid';
+import { button, drawing, empty, h, icon, muted, panelHead } from '#ui';
 
 import { t } from '../../client/i18n';
 import { byStory, type Note, type Place } from './notes';
@@ -71,7 +72,7 @@ const line = (note: Note, { remove }: PanelActions): HTMLElement =>
           title: t('Delete note'),
           onClick: () => remove(note),
         },
-        icon({ svg: `<path d="${trash}"/>` }),
+        icon(drawing(trash, solidTrash)),
       ),
     ),
   );
@@ -102,11 +103,7 @@ export function notesPanel(
   storyId: string | undefined,
   actions: PanelActions,
 ): HTMLElement {
-  const add = button(
-    { onClick: actions.pick },
-    icon({ svg: `<path d="${pin}"/>` }),
-    t('Add a note'),
-  );
+  const add = button({ onClick: actions.pick }, icon(drawing(pin, solidPin)), t('Add a note'));
   if (notes.length === 0 && form === undefined)
     return empty(
       h('p', null, t('Point at an element in the story and write what should change.')),

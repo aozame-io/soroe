@@ -55,3 +55,9 @@
   align-items: center;
   justify-content: space-between;
 }
+
+/* A conversation needs a height: the messages scroll in it */
+.chat {
+  max-width: 640px;
+  height: 420px;
+}

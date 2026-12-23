@@ -11,6 +11,7 @@ import { DEMO_DIR } from '../../meta';
 import { partOf } from '../../parts';
 import type { ThemeConfig } from '../config';
 import { Gallery } from './Gallery';
+import { NotFound } from './NotFound';
 import { UiExample } from './UiExample';
 
 import './style.css';
@@ -88,6 +89,7 @@ const Layout = defineComponent(() => {
       'home-hero-before': () => [channelNotice(), outdated()],
       'home-hero-after': screenshot,
       'doc-before': () => [channelNotice(), outdated()],
+      'not-found': () => h(NotFound),
     });
 });
 

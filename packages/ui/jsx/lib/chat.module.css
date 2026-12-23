@@ -1,0 +1,264 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--soroe-text);
+}
+
+/* Takes the room that the field leaves */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.messages:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-l);
+  padding: var(--soroe-space-l);
+}
+
+/* Over the end of the list, in the middle */
+.latest {
+  position: absolute;
+  inset-block-end: var(--soroe-space-m);
+  inset-inline-start: 50%;
+  z-index: var(--soroe-layer-raised);
+  display: inline-flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  min-height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-l);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-full);
+  box-shadow: var(--soroe-shadow-m);
+  translate: -50% 0;
+}
+
+.latest:dir(rtl) {
+  translate: 50% 0;
+}
+
+.latest:hover {
+  color: var(--soroe-accent-text);
+  border-color: var(--soroe-accent-text);
+}
+
+.latest:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 1px;
+}
+
+.message {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.message.is-mine {
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  align-items: flex-start;
+  min-width: 0;
+  max-width: min(100%, 44em);
+}
+
+.is-mine > .body {
+  align-items: flex-end;
+}
+
+.is-plain > .body {
+  flex: 1;
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: baseline;
+  font-size: var(--soroe-text-s);
+}
+
+/* Nothing to see in it: it takes no line */
+.head:not(:has(.name, .time)) {
+  display: contents;
+}
+
+.name {
+  font-weight: var(--soroe-weight-medium);
+}
+
+.time {
+  color: var(--soroe-text-muted);
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+}
+
+.bubble {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  overflow-wrap: anywhere;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-m);
+}
+
+.is-mine .bubble {
+  color: var(--soroe-on-accent);
+  background: var(--soroe-accent);
+}
+
+.is-plain .bubble {
+  align-self: stretch;
+  padding: 0;
+  background: none;
+}
+
+/* Plain text keeps its lines; what the app draws from Markdown has its own blocks */
+.text {
+  white-space: pre-wrap;
+}
+
+.text > :first-child {
+  margin-block-start: 0;
+}
+
+.text > :last-child {
+  margin-block-end: 0;
+}
+
+.dots {
+  display: inline-flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  height: 1lh;
+}
+
+.text:not(:empty) + .dots {
+  margin-block-start: var(--soroe-space-xs);
+}
+
+.dots > span:empty {
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+  border-radius: var(--soroe-radius-full);
+  opacity: 0.35;
+  animation: soroe-chat-dot calc(var(--soroe-motion-loop) * 1.2) ease-in-out infinite;
+}
+
+.dots > span:nth-child(2) {
+  animation-delay: calc(var(--soroe-motion-loop) * 0.2);
+}
+
+.dots > span:nth-child(3) {
+  animation-delay: calc(var(--soroe-motion-loop) * 0.4);
+}
+
+@keyframes soroe-chat-dot {
+  30% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 0.35;
+  }
+}
+
+/* On its way: said only once it takes more than a moment, so that it does not flash */
+.sending {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  animation: soroe-chat-late 0s var(--soroe-motion-slow) both;
+}
+
+@keyframes soroe-chat-late {
+  from {
+    visibility: hidden;
+  }
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs) var(--soroe-space-s);
+  align-items: center;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-danger);
+}
+
+.is-mine .error {
+  justify-content: flex-end;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+}
+
+.suggestion {
+  min-height: var(--soroe-control-m);
+  padding: var(--soroe-space-2xs) var(--soroe-space-l);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  text-align: start;
+  cursor: pointer;
+  background: var(--soroe-button-bg);
+  border: 1px solid var(--soroe-button-border);
+  border-radius: var(--soroe-radius-full);
+}
+
+.suggestion:hover {
+  color: var(--soroe-accent-text);
+  border-color: var(--soroe-accent-text);
+}
+
+.suggestion:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 1px;
+}
