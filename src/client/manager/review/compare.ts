@@ -7,7 +7,6 @@ import { jsx, render } from '#preact';
 import { toggleClass } from '#ui';
 
 import { parseArgsParam } from '../../../csf/urlArgs';
-import type { Args, Globals } from '../../../types';
 import { listenToPreview, send } from '../../channel';
 import { currentLocale } from '../../i18n';
 import { readScroll, sendScroll, type ScrollPosition } from '../../scroll';
@@ -20,6 +19,7 @@ import { canvas, compareBar, compareLayer, iframe, toolbar } from '../ui';
 import { iframeUrl, syncUrl } from '../url';
 import { scrollTogether } from './compareScroll';
 import { canCompare, comparing, loadSource, source, sourceStatus } from './compareSource';
+import { messagesFor, type Shown } from './compareTold';
 import { CompareBar, CompareLayer } from './compareView';
 
 import s from './compare.module.css';
@@ -27,20 +27,6 @@ import s from './compare.module.css';
 /** How long the args must stay the same before the other version gets them, when it has to load again for them. */
 const SETTLE_MS = 300;
 const MIDDLE = 50;
-
-/** What the other frame was last asked to show. */
-type Shown = {
-  id: string | undefined;
-  /** The address that shows it. */
-  src: string;
-  /** The address the frame loaded: it stays while the frame can be told what to show. */
-  frame: string;
-  /** The args that differ from the story's own, and the globals. */
-  args: Args;
-  globals: Globals;
-  /** The story waits for the user before its play function. */
-  held: boolean;
-};
 
 /** How much of the width shows the version from before, in percent. */
 let position = MIDDLE;
@@ -51,6 +37,8 @@ let scroll: ScrollPosition | undefined;
 let listening: HTMLIFrameElement | undefined;
 /** The pointer or the focus reached the button that opens the comparison: the other version loads ahead, unseen. */
 let ahead = false;
+/** The other version is loaded and not shown yet. */
+let unseen = false;
 /** Whoever drew the comparison last. */
 let drawer: App | undefined;
 
@@ -108,8 +96,10 @@ if (source !== undefined) {
   // The channel only hears this origin: a catalog on another one never says that it listens
   listenToPreview((msg, ev) => {
     const frame = otherFrame();
-    if (msg.type === 'previewReady' && frame !== null && ev.source === frame.contentWindow)
-      listening = frame;
+    if (msg.type !== 'previewReady' || frame === null || ev.source !== frame.contentWindow) return;
+    listening = frame;
+    // What changed while it loaded can be told now
+    if (drawer !== undefined) renderCompare(drawer);
   });
   toolbar.addEventListener('pointerover', loadAhead);
   toolbar.addEventListener('focusin', loadAhead);
@@ -129,11 +119,11 @@ function currentScroll(): ScrollPosition {
   return { x: win?.scrollX ?? 0, y: win?.scrollY ?? 0 };
 }
 
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
-
-/** The entries of `now` that `before` does not have with the same value. */
-const changed = (before: Args, now: Args): Args =>
-  Object.fromEntries(Object.entries(now).filter(([key, value]) => !same(before[key], value)));
+/**
+ * Whether the other version waits before its play function: as the canvas does, and while nobody
+ * sees it. Typing in a frame takes the focus, also from the story that the reader does see.
+ */
+const holds = (): boolean => waitsToRun() || (unseen && state.play !== undefined);
 
 /**
  * Tells the other frame what to show, as the canvas is told, and says whether it could: both then
@@ -143,26 +133,10 @@ function tell(next: Pick<Shown, 'id' | 'src'>): boolean {
   const frame = otherFrame();
   const win = frame?.contentWindow;
   if (shown === undefined || next.id === undefined || !win || frame !== listening) return false;
-  const now = { args: diffArgs(), globals: { ...state.globals }, held: waitsToRun() };
-  if (next.id !== shown.id || now.held !== shown.held) {
-    send(win, {
-      type: 'selectStory',
-      id: next.id,
-      viewMode: 'story',
-      args: now.args,
-      ...(now.held ? { autoplay: false } : {}),
-      globals: now.globals,
-      locale: currentLocale(),
-      colorMode: uiTheme().mode,
-    });
-  } else {
-    const reset = Object.keys(shown.args).filter((key) => !(key in now.args));
-    const args = changed(shown.args, now.args);
-    const globals = changed(shown.globals, now.globals);
-    if (reset.length > 0) send(win, { type: 'resetArgs', keys: reset });
-    if (Object.keys(args).length > 0) send(win, { type: 'updateArgs', args });
-    if (Object.keys(globals).length > 0) send(win, { type: 'setGlobals', globals });
-  }
+  const now = { args: diffArgs(), globals: { ...state.globals }, held: holds() };
+  const locale = currentLocale();
+  for (const msg of messagesFor(shown, next.id, now, { locale, colorMode: uiTheme().mode }))
+    send(win, msg);
   if (next.id !== shown.id) scrollBoth({ x: 0, y: 0 });
   shown = { ...shown, ...next, ...now };
   return true;
@@ -186,7 +160,7 @@ function pointOther(app: App): void {
   clearTimeout(settle);
   // The globals are known once the canvas is ready
   if (source === undefined || (!state.previewReady && shown === undefined)) return;
-  const src = `${source.url}/${iframeUrl()}${waitsToRun() ? '&embed=true' : ''}`;
+  const src = `${source.url}/${iframeUrl()}${holds() ? '&embed=true' : ''}`;
   if (src === shown?.src) return;
   const next = { id: state.selectedId, src };
   if (tell(next)) return;
@@ -232,7 +206,7 @@ export function renderCompare(app: App): void {
   drawer = app;
   const on = canCompare() && state.compare !== undefined;
   const view = comparing();
-  const unseen = view === undefined && loadsAhead();
+  unseen = view === undefined && loadsAhead();
   if ((on || ahead) && sourceStatus() === 'loading') void showOnceLoaded(app);
   if (view === undefined && !unseen) stop();
   else pointOther(app);

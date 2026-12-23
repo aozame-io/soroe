@@ -142,3 +142,26 @@ test('closing the comparison unloads the other version, also one that was loaded
   await flush();
   expect(frame()).toBeNull();
 });
+
+test('a story with a play function waits while it is loaded ahead, and plays once it is shown', async () => {
+  prepared('card--basic', 'Save');
+  deliver(
+    { type: 'playStatus', id: 'card--basic', status: 'passed', steps: [] },
+    booted.preview.win,
+  );
+  compareButton().dispatchEvent(new Event('pointerover', { bubbles: true }));
+  await flush();
+  const loaded = frame();
+  // typing in a frame nobody sees would take the focus from the canvas
+  expect(loaded?.src).toContain('id=card--basic&viewMode=story');
+  expect(loaded?.src).toEndWith('&embed=true');
+  ready();
+  await flush();
+  clear();
+  compareButton().click();
+  await flush();
+  expect(frame()).toBe(loaded);
+  const told = sent('selectStory').at(-1);
+  expect(told?.['id']).toBe('card--basic');
+  expect(told?.['autoplay']).toBeUndefined();
+});
