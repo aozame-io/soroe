@@ -8,6 +8,7 @@ import { warmChrome } from '../../../tests/chrome';
 import { packIcons } from '../../icons/pack';
 import { info, search } from '../../icons/src/drawings';
 import { packUi } from '../pack';
+import { openView, TWICE } from './packedPage';
 
 warmChrome();
 
@@ -149,21 +150,36 @@ test('hono/jsx on a server without a bundler: the provider writes the styles, on
   expect(plain).not.toContain('<style');
 });
 
-/** The rules of the page that are there more than once. */
-const TWICE = `(() => {
-  const seen = new Map();
-  const walk = (rules, around) => {
-    for (const rule of rules) {
-      const inner = around + (rule.conditionText ?? rule.name ?? '');
-      if (rule.selectorText !== undefined) {
-        const key = inner + rule.cssText;
-        seen.set(key, (seen.get(key) ?? 0) + 1);
-      } else if (rule.cssRules) walk(rule.cssRules, inner);
-    }
-  };
-  for (const sheet of document.styleSheets) walk(sheet.cssRules, '');
-  return JSON.stringify([seen.size, [...seen].filter(([, n]) => n > 1).map(([key]) => key)]);
-})()`;
+test('Node.js, which cannot import CSS, draws the components of each framework', async () => {
+  // Bun reads CSS where Node.js stops, so this has to run in Node.js itself
+  await Bun.write(
+    join(app, 'node.mjs'),
+    `import { jsx } from 'hono/jsx';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import * as hono from '@soroe/ui/hono';
+import * as preact from '@soroe/ui/preact';
+import * as react from '@soroe/ui/react';
+const page = (h, ui) => h(ui.UiProvider, null, h(ui.Button, { tone: 'primary' }, 'Go'));
+console.log(JSON.stringify([
+  renderToString(page(createElement, react)),
+  String(page(jsx, hono)),
+  [preact, react, hono].map((ui) => Object.keys(ui).length),
+]));
+`,
+  );
+  const [react, hono, [first, ...others]] = (await Bun.$`node node.mjs`.cwd(app).json()) as [
+    string,
+    string,
+    number[],
+  ];
+  expect(react).toContain('class="soroe-button-btn soroe-button-is-primary"');
+  // React gets its CSS from the app's bundle for the browser, hono from the provider
+  expect(react).not.toContain('<style');
+  expect(hono).toContain('.soroe-button-btn {');
+  expect(first).toBeGreaterThan(100);
+  expect(others).toEqual([first ?? 0, first ?? 0]);
+});
 
 test('a small app works: a form, a menu, a notice and the dark theme', async () => {
   const built = await Bun.build({
@@ -179,16 +195,7 @@ test('a small app works: a form, a menu, a notice and the dark theme', async () 
       return new Response(Bun.file(join(app, 'out', pathname === '/' ? 'index.html' : pathname)));
     },
   });
-  const path = process.env['BUN_CHROME_PATH'];
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  const page = new Bun.WebView({
-    backend:
-      path === undefined || path === ''
-        ? { type: 'chrome', url: false, argv }
-        : { type: 'chrome', url: false, path, argv },
-    width: 800,
-    height: 600,
-  });
+  const page = openView();
   view = page;
   await page.navigate(server.url.href);
   // The provider and the bundler do not both bring the styles
@@ -250,16 +257,7 @@ test('the page of the guide without a build step works with the packed files', a
       return new Response(Bun.file(join(app, 'node_modules', pathname.replace('/cdn/', ''))));
     },
   });
-  const path = process.env['BUN_CHROME_PATH'];
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  const page = new Bun.WebView({
-    backend:
-      path === undefined || path === ''
-        ? { type: 'chrome', url: false, argv }
-        : { type: 'chrome', url: false, path, argv },
-    width: 800,
-    height: 600,
-  });
+  const page = openView();
   try {
     await page.navigate(own.url.href);
     const settle = (): Promise<unknown> =>
