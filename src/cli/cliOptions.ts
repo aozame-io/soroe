@@ -22,6 +22,15 @@ ${log.bold('soroe')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catal
 ${log.bold('Usage')}
   soroe <command> [options]
 
+${log.bold('For coding agents')}
+  These finish and print their result. No dev server is needed.
+  soroe tools docs list             the components and docs pages, with their ids
+  soroe tools docs show --id <id>   props and example stories of one component
+  soroe tools test run --changed    test the stories your changes affect (render, play, a11y)
+  soroe tools inspect screenshot --storyId <id>
+                                    a PNG of one story, to see how a change looks
+  soroe skills install              write how to use these into the project (AGENTS.md)
+
 ${log.bold('Commands')}
   dev          Start the dev server with live reload (default)
   build        Build a static catalog into --out (default: catalog-static)
@@ -85,6 +94,51 @@ ${log.bold('Options')}
   -h, --help         Show help
   -v, --version      Show version
 `;
+
+/** Every option of `soroe <command>`; `tools`, `mcp` and `skills` read their own. */
+export const OPTIONS = {
+  cwd: { type: 'string' },
+  'config-dir': { type: 'string', short: 'c' },
+  port: { type: 'string', short: 'p' },
+  host: { type: 'string' },
+  out: { type: 'string', short: 'o' },
+  'output-dir': { type: 'string' }, // Storybook's name for --out
+  renderer: { type: 'string' },
+  browser: { type: 'string' },
+  maxWorkers: { type: 'string' },
+  changed: { type: 'string' },
+  shard: { type: 'string' },
+  visual: { type: 'boolean', default: false },
+  update: { type: 'boolean', short: 'u', default: false },
+  snapshots: { type: 'string' },
+  report: { type: 'string' },
+  missing: { type: 'string' },
+  coverage: { type: 'boolean', default: false },
+  'coverage-directory': { type: 'string' },
+  open: { type: 'boolean', default: false },
+  'no-open': { type: 'boolean', default: false },
+  'initial-path': { type: 'string' },
+  compare: { type: 'string' },
+  review: { type: 'string' },
+  mcp: { type: 'string' },
+  'exact-port': { type: 'boolean', default: false },
+  https: { type: 'boolean', default: false },
+  'ssl-cert': { type: 'string' },
+  'ssl-key': { type: 'string' },
+  'ssl-ca': { type: 'string' },
+  ci: { type: 'boolean', default: false },
+  docs: { type: 'boolean', default: false },
+  'preview-only': { type: 'boolean', default: false },
+  test: { type: 'boolean', default: false },
+  check: { type: 'boolean', default: false },
+  'smoke-test': { type: 'boolean', default: false },
+  'stats-json': { type: 'string' },
+  loglevel: { type: 'string' },
+  quiet: { type: 'boolean', default: false },
+  debug: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+  version: { type: 'boolean', short: 'v', default: false },
+} as const;
 
 /** `--stats-json` with no value (Storybook's `[dir]`): an empty value, which means "the output". */
 export function optionalValue(args: string[], flag: string): string[] {
