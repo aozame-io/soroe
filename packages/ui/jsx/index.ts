@@ -72,8 +72,7 @@ export type { ListItem } from './listNav';
 export { UiProvider, type UiProviderProps } from './lib/provider';
 export type { Tokens } from './lib/tokens';
 export { useLocale, useUi, type Theme, type Ui } from './lib/context';
-export { en, ja, zhHans, type Words } from './lib/words';
-export type { WordsByLanguage } from './lib/wordsFor';
+export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
 export { AppLayout, type AppLayoutProps } from './lib/appLayout';
 export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
@@ -109,17 +108,46 @@ export {
 } from './lib/textFields';
 export { Meter, type MeterProps } from './lib/meter';
 export {
+  useMedia,
+  type Media,
+  type MediaControls,
+  type MediaErrorKind,
+  type MediaState,
+  type MediaTarget,
+} from './lib/media';
+export { MediaSeek, type MediaSeekProps } from './lib/mediaSeek';
+export { formatTime } from './lib/mediaTime';
+export { MediaVolume, type MediaVolumeProps } from './lib/mediaVolume';
+export {
   Breadcrumbs,
   NavList,
   SkipLink,
   Steps,
   type BreadcrumbsProps,
   type NavItem,
+  type NavListProps,
   type StepsProps,
 } from './lib/navigation';
 export { Pagination, type PaginationProps } from './lib/pagination';
 export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
 export { InlineEdit, type InlineEditProps } from './lib/inlineEdit';
+export { Image, type ImageProps, type ImageSource } from './lib/image';
+export {
+  Chat,
+  ChatMessage,
+  ChatMessages,
+  ChatSuggestions,
+  type ChatMessageProps,
+  type ChatMessagesProps,
+  type ChatProps,
+  type ChatSuggestionsProps,
+} from './lib/chat';
+export {
+  ChatAttachment,
+  ChatInput,
+  type ChatAttachmentProps,
+  type ChatInputProps,
+} from './lib/chatInput';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
 export {

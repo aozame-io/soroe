@@ -10,8 +10,7 @@ import { flush, setupDom } from '../dom';
 setupDom();
 const { jsx, render } = await import('#preact');
 const ui = await import('../../packages/ui/jsx/index');
-const { en } = await import('../../packages/ui/jsx/lib/words');
-const { wordsFor } = await import('../../packages/ui/jsx/lib/wordsFor');
+const { en, wordsFor } = await import('../../packages/ui/jsx/lib/words');
 
 afterEach(() => {
   render(null, document.body);

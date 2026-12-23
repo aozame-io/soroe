@@ -110,7 +110,7 @@ export default function OwnLook() {
 - 色を 1 つ決めると、組になる色も決まります。その色の上の文字（黒と白のうち、コントラストが高いほう）、文字の後ろに敷く薄い色、
   文字として読める明るさにした `accentText` です。自分で渡せば、そちらを使います。
 - `radius`、`controlHeight`、`fontSize` は px です。1 段小さいものと大きいものも合わせて変わります。
-  `iconStroke` は[アイコン](./icons.md)の線の太さです。
+  `iconStyle` は[アイコンのスタイル](./icons.md#styles)で、`'line'`・`'solid'`・`'duotone'` から選びます。`iconCorners: 'sharp'` にするとシャープになります。`iconStroke` は線の太さです。`iconTone` は 2 トーンの塗りの濃さで、0.2 が合わないときに書きます。
 - 中に置いた `UiProvider` にも引き継がれ、そこで渡したトークンだけが変わります。
 - トークンを変えても、中の部品は描き直しません。オブジェクトは、コンポーネントの外か state に置いてください。
 
@@ -247,4 +247,4 @@ export default function OwnButtons() {
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。内部の都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: 24f92391fc46 -->
+<!-- translated from: 089aad55817f -->

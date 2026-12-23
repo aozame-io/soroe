@@ -84,6 +84,12 @@ export const TOKENS = {
   },
   icon: {
     '--soroe-icon-stroke': 'Width of the lines, on a grid of 16×16. It grows with the icon',
+    '--soroe-icon-tone':
+      'How strongly closed shapes are filled, from 0 to 1. 0.2 makes two-tone icons',
+    '--soroe-icon-solid':
+      '1 makes the icons solid: filled, with a heavier line. 0 keeps the line icons',
+    '--soroe-icon-cap': 'Ends of the lines: round, or square for sharp icons',
+    '--soroe-icon-join': 'Corners of the lines: round, or miter for sharp icons',
     '--soroe-icon-s': 'In a button with a label',
     '--soroe-icon-m': 'Alone, or in a row',
     '--soroe-icon-l': 'In a large component',
@@ -93,6 +99,13 @@ export const TOKENS = {
     '--soroe-control-m': 'Height of buttons, fields and rows',
     '--soroe-control-l': 'Height of toolbar buttons',
     '--soroe-control-xl': 'Height of buttons and fields with `size="l"`',
+  },
+  safe: {
+    '--soroe-safe-top':
+      'What a phone covers at the top: the notch. Zero unless the page has `viewport-fit=cover`',
+    '--soroe-safe-bottom': 'At the bottom: the bar to swipe home',
+    '--soroe-safe-start': 'At the side where a line starts, with the phone on its side',
+    '--soroe-safe-end': 'At the side where a line ends',
   },
   radius: {
     '--soroe-radius-s': 'Buttons and rows',

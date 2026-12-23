@@ -16,6 +16,7 @@ also has a table of the props, made from the source.
 - `FileField`, `DropZone`: [Text and numbers](./text-fields.md#files)
 - `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
+- `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)
 
 ## Choose something
 
@@ -46,7 +47,12 @@ also has a table of the props, made from the source.
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
+- `Image`: [Pictures and video](./media.md)
 
 ## Arrange the page
 
 - `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
+
+## Play something
+
+- `useMedia`, `MediaSeek`, `MediaVolume`, `formatTime`: [Playback](./playback.md)

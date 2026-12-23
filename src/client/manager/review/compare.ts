@@ -21,6 +21,7 @@ import { iframeUrl, syncUrl } from '../url';
 import { scrollTogether } from './compareScroll';
 import {
   canCompare,
+  chooseSource,
   comparing,
   loadSource,
   nameOf,
@@ -239,13 +240,17 @@ export function renderCompare(app: App): void {
     on
       ? jsx(CompareBar, {
           source: chosen,
-          sources,
           status: sourceStatus(),
           view: state.compare,
           position,
           onPosition: move,
           onView: (next: CompareView) => setView(app, next),
-          onSource: (id: string) => setSource(app, id),
+          // Another catalog, in the same view and at the same place. The sidebar marks what changed since it
+          onSource: (id: string) => {
+            chooseSource(id);
+            setView(app, state.compare);
+            app.renderSidebar();
+          },
         })
       : null,
     compareBar,
@@ -274,13 +279,6 @@ export function renderCompare(app: App): void {
 function setView(app: App, view: CompareView | undefined): void {
   state.compare = view;
   if (view !== undefined) store.set('compareView', view);
-  syncUrl();
-  app.renderToolbar();
-}
-
-/** Compares with another of the config's catalogs, in the same view and at the same place. */
-function setSource(app: App, id: string): void {
-  state.compareWith = id === sources[0]?.id ? undefined : id;
   syncUrl();
   app.renderToolbar();
 }

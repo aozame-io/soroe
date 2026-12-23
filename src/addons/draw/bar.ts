@@ -14,7 +14,8 @@ import {
   type as letter,
   undo,
 } from '#icons/drawings';
-import { cx, h } from '#ui';
+import { trash as solidTrash } from '#icons/drawings/solid';
+import { cx, drawing, h } from '#ui';
 
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
@@ -35,10 +36,10 @@ const TOOLS: readonly [Tool, MessageKey, string][] = [
   ['eraser', 'Eraser', eraser],
 ];
 
-const ACTS: readonly [Act, MessageKey, string][] = [
+const ACTS: readonly [Act, MessageKey, string, filled?: string][] = [
   ['undo', 'Undo', undo],
   ['redo', 'Redo', redo],
-  ['clear', 'Erase everything', trash],
+  ['clear', 'Erase everything', trash, solidTrash],
 ];
 
 type Options = { take: (pen: Partial<Pen>) => void; act: (act: Act) => void; close: () => void };
@@ -48,11 +49,13 @@ export type Bar = { el: HTMLElement; update: (pen: Pen, can: Can) => void };
 const group = (label: string, ...children: Node[]): HTMLElement =>
   h('div', { class: s['group'], role: 'group', 'aria-label': label }, ...children);
 
-const drawing = (d: string): { svg: string } => ({ svg: `<path d="${d}"/>` });
-
 /** A button that does something, and is not on or off. */
-function actButton(d: string, label: string, onClick: () => void): HTMLButtonElement {
-  const el = toolButton(drawing(d), label, onClick);
+function actButton(
+  d: readonly [line: string, filled?: string],
+  label: string,
+  onClick: () => void,
+): HTMLButtonElement {
+  const el = toolButton(drawing(...d), label, onClick);
   el.removeAttribute('aria-pressed');
   return el;
 }
@@ -81,7 +84,7 @@ export function createBar({ take, act, close: onClose }: Options): Bar {
       take({ width }),
     ),
   }));
-  const acts = ACTS.map(([what, name, d]) => ({
+  const acts = ACTS.map(([what, name, ...d]) => ({
     what,
     el: actButton(d, t(name), () => act(what)),
   }));
@@ -110,7 +113,7 @@ export function createBar({ take, act, close: onClose }: Options): Bar {
       group(t('Thickness'), ...widths.map((x) => x.el)),
       toolSeparator(),
     ),
-    group(t('Drawing'), ...acts.map((x) => x.el), actButton(close, t('Close'), onClose)),
+    group(t('Drawing'), ...acts.map((x) => x.el), actButton([close], t('Close'), onClose)),
   );
   el.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

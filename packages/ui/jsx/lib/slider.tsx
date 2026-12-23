@@ -6,6 +6,7 @@ import { cx } from '../../src/dom';
 import { lookOf, type LookProps } from '../look';
 import { useLocale, useWords } from './context';
 import { inputOf, type FieldEvent } from './input';
+import { percent } from './percent';
 
 import s from './slider.module.css';
 
@@ -33,11 +34,12 @@ type RangeProps = Omit<
     format?: (value: number) => string;
   };
 
-/** The line, and the part of it that is chosen. */
-function Track({ from, to }: { from: number; to: number }) {
+/** The line, and the part of it that is chosen. `loaded` is how far a player has its data. */
+export function Track({ from, to, loaded = 0 }: { from: number; to: number; loaded?: number }) {
   return (
     <svg className={s['track']} viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
       <rect width="100" height="1" />
+      {loaded > to ? <rect className={s['loaded']} x={to} width={loaded - to} height="1" /> : null}
       <rect className={s['fill']} x={from} width={Math.max(0, to - from)} height="1" />
     </svg>
   );
@@ -48,9 +50,6 @@ function useFormat(own: RangeProps['format']): (value: number) => string {
   const locale = useLocale(undefined);
   return own ?? ((value) => value.toLocaleString(locale));
 }
-
-const percent = (value: number, min: number, max: number): number =>
-  max <= min ? 0 : (Math.min(Math.max(value, min), max) - min) / ((max - min) / 100);
 
 export type SliderProps = RangeProps & {
   value: number;

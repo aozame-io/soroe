@@ -7,8 +7,7 @@ import { buildIndex } from '../../../src/indexer/indexer';
 import { collectManifest } from '../../../src/manifest/build';
 import { GROUPS } from '../docs/componentList';
 import { COMPONENT_TITLES } from '../docs/componentTitles';
-import { NAMES } from '../texts/labels';
-import { TITLES } from '../texts/titles';
+import { NAMES, TITLES } from '../texts/labels';
 import { DESCRIPTIONS, sectionsOf, translate } from '../texts/translate';
 
 const catalog = join(import.meta.dir, '..');

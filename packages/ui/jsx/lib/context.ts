@@ -2,8 +2,7 @@
 import { createContext, useContext, useEffect, useState } from '#jsx';
 
 import type { TokenStyle } from './tokens';
-import { en, type Words } from './words';
-import type { WordsByLanguage } from './wordsFor';
+import { en, type Words, type WordsByLanguage } from './words';
 
 /** `system` follows the setting of the device. */
 export type Theme = 'light' | 'dark' | 'system';
@@ -33,6 +32,8 @@ export const AllWordsContext = /* @__PURE__ */ createContext<WordsByLanguage | u
 );
 /** Only providers read it: a theme inside starts from the design system's own values again. */
 export const TokensContext = /* @__PURE__ */ createContext<TokenStyle | undefined>(undefined);
+/** Set by an `AppLayout` whose pages are folded to a row of icons: a `NavList` in it is `compact`. */
+export const NavCompactContext = /* @__PURE__ */ createContext(false);
 export const UiContext = /* @__PURE__ */ createContext<Ui>(NO_PROVIDER);
 
 /**
