@@ -3,6 +3,8 @@
 RTL アドオンはストーリーの表示を左から右と右から左で切り替えるボタンをツールバーに追加します。コミュニティのアドオン
 `storybook-addon-rtl` と同じ働きをし、使う globals も同じです。`addons` に `storybook-addon-rtl` と書いても、このアドオンが読み込まれます。
 
+![アラビア語で、右から左に並べて表示したショップのページ](../../../images/ja/rtl.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -39,4 +41,4 @@ CSF Next では、`@soroe/soroe/addons/rtl` から `addonRtl` をインポート
 言語に合わせてコンポーネントも変わる場合は、代わりに [i18n アドオン](./i18n.md)を使ってください。ロケールメニューが `<html>` の
 `lang` と `dir` を設定します。
 
-<!-- translated from: 7d0ff79c5a39 -->
+<!-- translated from: 236d77cef376 -->

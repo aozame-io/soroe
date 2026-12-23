@@ -4,6 +4,8 @@ tag-badges アドオンは[タグ](../../writing-stories/tags.md)をバッジで
 ストーリーやドキュメントページのツールバーに出ます。設定は、コミュニティ製アドオン `storybook-addon-tag-badges` と
 同じものを読みます。
 
+![Button の Legacy ストーリーの横に Deprecated のバッジが付いたサイドバー](../../../images/ja/tag-badges.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -127,4 +129,4 @@ import * as ButtonStories from './Button.stories';
 （ストーリーファイル）と `story` を指定できます。バッジの設定はカタログの UI にあり、ページはそこからバッジを受け取るので、単独で開いた
 ページ（`iframe.html`）には出ません。`onClick` だけのリンクは省かれます。
 
-<!-- translated from: 918331248857 -->
+<!-- translated from: 61de3f787b9e -->

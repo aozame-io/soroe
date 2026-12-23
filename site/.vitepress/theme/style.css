@@ -132,6 +132,21 @@ h1:lang(ja),
   outline: 2px solid var(--vp-c-brand-2);
 }
 
+/* Screenshots and short videos in the guide: most have a white ground, so a line shows where they end */
+.vp-doc p > img,
+.vp-doc video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.vp-doc video {
+  width: 100%;
+  margin: 16px 0;
+}
+
 .vp-doc .soroe-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));

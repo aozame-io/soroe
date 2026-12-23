@@ -1,0 +1,104 @@
+/** ツールバーの基本のツールの画面（features.ts が並べる）。 */
+import { story, TOOL_STARTS, type Feature } from './feature';
+
+export const TOOLS: Feature[] = [
+  {
+    name: 'controls-kinds',
+    query: story('components-promobanner--playground', '&panel=right'),
+    region: 'main',
+    viewport: { width: 1440, height: 800 },
+  },
+  {
+    name: 'actions',
+    query: story('components-button--primary'),
+    region: 'main',
+    async act({ preview, openPanel }) {
+      await openPanel('actions');
+      const button = preview.getByRole('button').first();
+      await button.click();
+      await button.click();
+    },
+  },
+  {
+    name: 'backgrounds',
+    query: story('components-statusbadge--paid'),
+    region: 'main',
+    async act({ tool }) {
+      // 背景とグリッドは、ツールバーの右の「…」に入っている
+      await tool('More tools').click();
+      await tool('Apply a grid to the preview').click();
+      if (!(await tool('Background color').isVisible())) await tool('More tools').click();
+      await tool('Background color').click();
+    },
+  },
+  { name: 'viewport', query: story('pages-storefront--phone', '&panel=false'), region: 'main' },
+  {
+    name: 'device-frame',
+    query: story('pages-storefront--phone', '&panel=false'),
+    region: 'main',
+    async act({ button }) {
+      await button('Device frame').click();
+    },
+  },
+  {
+    name: 'viewport-menu',
+    query: story('pages-storefront--default'),
+    region: 'main',
+    async act({ tool }) {
+      await tool('Viewport').click();
+    },
+  },
+  {
+    name: 'themes',
+    query: story('pages-storefront--default'),
+    region: 'main',
+    async act({ tool }) {
+      await tool('Theme').click();
+    },
+  },
+  {
+    name: 'toolbar-globals',
+    query: story('components-orderstable--default'),
+    region: 'main',
+    async act({ page }) {
+      await page.getByRole('toolbar').locator('button[aria-label^="Density"]').click();
+    },
+  },
+  {
+    name: 'measure',
+    query: story('components-orderstable--default'),
+    region: 'main',
+    async act({ page, preview, tool, pointIn }) {
+      await tool('Rulers and measure').click();
+      await page.waitForTimeout(TOOL_STARTS);
+      const { x, y } = await pointIn(preview.locator('.badge--paid').first());
+      await page.mouse.move(x, y);
+    },
+  },
+  {
+    name: 'outline',
+    query: story('components-orderstable--default'),
+    region: 'main',
+    async act({ tool }) {
+      await tool('Apply outlines to the preview').click();
+    },
+  },
+  {
+    name: 'color-picker',
+    query: story('components-statusbadge--paid'),
+    region: 'main',
+    // Chrome のスポイトは OS の画面なので、ヘッドレスでは開かない。要素を指す方（Firefox や Safari での動き）で撮る
+    async prepare(page) {
+      await page.addInitScript(() => {
+        Reflect.deleteProperty(globalThis, 'EyeDropper');
+      });
+    },
+    async act({ page, preview, tool, pointIn }) {
+      await tool('Pick a color').click();
+      await page.waitForTimeout(TOOL_STARTS);
+      const { x, y } = await pointIn(preview.locator('.badge--paid').first());
+      await page.mouse.move(x, y);
+      await page.mouse.click(x, y);
+    },
+  },
+];

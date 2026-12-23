@@ -4,6 +4,8 @@
 サイドバーに並び、検索でき、自分のカタログのキャンバスで開きます。デザインシステムをそれを使うアプリと並べて見たり、複数のチームの
 カタログを 1 か所で見たりするのに使います。Soroe のビルドと Storybook のビルド（バージョン 6 以降）に対応しています。
 
+![React のショーケースのサイドバーから開いた Vue カタログのストーリー。パネルに、どのカタログのものかと、そのカタログで開くリンクが出ている](../../images/ja/composition.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -74,4 +76,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: c3b4fefd5a35 -->
+<!-- translated from: fc2ccc4216ba -->

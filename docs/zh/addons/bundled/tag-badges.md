@@ -3,6 +3,8 @@
 tag-badges 插件以徽章形式显示[标签](../../writing-stories/tags.md)：在侧边栏中显示在条目旁边，在工具栏中显示所打开的故事或文档页的标签。它读取的配置与
 社区插件 `storybook-addon-tag-badges` 相同。
 
+![侧边栏中 Button 的 Legacy 故事旁带有 Deprecated 徽章](../../../images/zh/tag-badges.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -119,4 +121,4 @@ import * as ButtonStories from './Button.stories';
 没有 `of` 时，`MDXBadges` 使用页面所关联的文件。`display` 的 `mdx` 条件接受 `component`（故事文件）和 `story`。徽章来自持有配置的目录界面，因此单独打开的
 页面（`iframe.html`）不会显示徽章，只有 `onClick` 的链接也会被省略。
 
-<!-- translated from: 918331248857 -->
+<!-- translated from: 61de3f787b9e -->

@@ -2,6 +2,8 @@
 
 插件面板的**代码**标签页，以及文档页中故事下方的“显示代码”，会显示故事的源代码，带有语法高亮和行号。
 
+![按钮故事下方的代码面板，显示故事的 JSX 和“复制”按钮](../../images/zh/code-panel.webp)
+
 ## 显示的内容 {#what-is-shown}
 
 默认情况下（`type: 'auto'`），没有自己的 `render` 函数的故事显示为根据当前 args 生成的标记（例如
@@ -50,4 +52,4 @@ export const HandWritten: Story = {
 
 在故事、meta 或预览中设置 `parameters.docs.codePanel: false`，可以去掉“代码”标签页。
 
-<!-- translated from: 50be6694d77f -->
+<!-- translated from: 755c13d4b31f -->

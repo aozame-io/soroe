@@ -84,6 +84,8 @@ Styles live in a separate file:
 
 ## 样式指南 {#style-guides}
 
+![用文档块制作的 Foundations 页面：调色板列出每种颜色的名称和值](../../images/zh/doc-blocks.webp)
+
 `<ColorPalette>`、`<IconGallery>` 和 `<Typeset>` 用于记录设计令牌。它们不需要故事，因此只有 `<Meta title="…" />` 的页面也能使用。
 
 | 块               | 渲染内容                                                                                                      |
@@ -201,4 +203,4 @@ export const Overview = () => {
 没有 `TableOfContents` 组件本身（请使用 `parameters.docs.toc`）。`unsafeTocbotOptions` 会被忽略。
 没有兼容插件时，`useOf` 可以在 MDX 页面中使用，但 React 组件由项目的渲染器挂载。
 
-<!-- translated from: be2f73c24914 -->
+<!-- translated from: ac726bf38e6a -->

@@ -54,6 +54,8 @@ addons.setConfig({ toolbar: { renderTime: { hidden: false } } });
 
 ## 言語 {#language}
 
+![サイドバーの歯車のメニュー。このツールについて、キーボードショートカット、言語、テーマと、レイアウトの切り替えが並んでいる](../../images/ja/settings-menu.webp)
+
 カタログの UI は英語・日本語・簡体字中国語で表示できます。言語は、次の順に見て最初に当てはまるものを使います。
 
 1. ユーザーが設定メニューの**言語**で、カタログの画面の言語として選んだもの
@@ -129,4 +131,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: f5a993d76e75 -->
+<!-- translated from: 84ecfa932488 -->

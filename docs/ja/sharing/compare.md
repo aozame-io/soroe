@@ -6,6 +6,10 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 クリックや入力をしたり、大きさを変えたりできます。変更前の同じカタログ（たとえば main ブランチをビルドしたもの）の
 アドレスを指定します。
 
+![スライダーで比べているバナー。左が変更前、右が変更後で、上に表示の切り替えボタンがある](../../images/ja/compare.webp)
+
+<video src="../../images/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="バナーの上でスライダーを動かし、「並べる」と「差分」に切り替える動画"></video>
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -18,6 +22,8 @@ export default defineConfig({
 ツールバーに**変更前後を比較**ボタンが出ます。
 
 ## 3 つの見方 {#the-three-views}
+
+![同じバナーを並べて表示したところ。左が変更前、右が変更後](../../images/ja/compare-side-by-side.webp)
 
 - **スライダー**: 2 つを重ねて表示します。線をドラッグするか、線にフォーカスして矢印キーで動かします（Shift で大きく、
   Home と End で端まで）。**変更前**か**変更後**をクリックすると、そちらだけを表示します。
@@ -51,6 +57,8 @@ bunx soroe preview -o review
 
 _0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
 
+![「変わったストーリー」のページ。新しいストーリーの小さなプレビューが並び、その下に変更されたストーリーが続く](../../images/ja/review.webp)
+
 `soroe build --review <ref>` を使うと、その git の ref から分かれたあとにブランチで変わったストーリーを並べたレビューページが
 カタログの `?path=/review/` に付きます。プルリクエストからこのページにリンクしてください。
 
@@ -82,4 +90,4 @@ git には、ブランチが分かれたところまでの履歴が必要です�
 - 一緒にスクロールするには、両方のカタログがこのバージョンの Soroe のものである必要があります。古いバージョンや Storybook のビルドとは、
   別々にスクロールします。ストーリーの中にあるスクロール領域は、いつも別々に動きます。
 
-<!-- translated from: 0c2be18ecaac -->
+<!-- translated from: f0b83944ecd1 -->

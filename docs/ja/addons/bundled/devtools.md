@@ -14,6 +14,8 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## 要素を検査する（Inspect） {#inspect}
 
+![商品カードを検査しているところ。ポインターの下の要素に印が付き、大きさ、フォント、色、CSS 変数が箱に出ている](../../../images/ja/inspect.webp)
+
 ツールバーの**検査**ボタン（ショートカット `I`）を押して、要素にポインターを重ねます。大きさと margin・border・padding の
 隣に、次のものが表示されます。
 
@@ -26,6 +28,8 @@ globals の名前は `inspect` です。検査と[計測（Measure）](../../ess
 片方をオンにすると、もう片方はオフになります。
 
 ## 表示環境（Rendering） {#rendering}
+
+![表示環境のメニュー。動きを減らす、コントラストを上げる、印刷用のスタイル、配色、アニメーションの速さ、ブラウザーのズーム、文字サイズが並んでいる](../../../images/ja/rendering.webp)
 
 **表示環境**メニューで、別の条件でストーリーを表示します。
 
@@ -129,6 +133,8 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 ## コンソール（Console） {#console}
 
+![コンソールパネル。ストーリーが出した info のメッセージと警告が 1 件ずつ並んでいる](../../../images/ja/console.webp)
+
 **コンソール**パネルには、表示中のストーリーが `console.log()`、`info()`、`warn()`、`error()`、`debug()` で書いた内容と、
 どこでも処理されなかったエラーが並びます。残るのは最新の 200 件で、ストーリーを切り替えると空になります。メッセージは
 ブラウザーのコンソールにも出ますが、出力元にはアドオンが表示されます。
@@ -137,4 +143,4 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 `parameters: { devtools: { disable: true } }` で、2 つのツールとパネルを隠します。
 
-<!-- translated from: f739fd32c3da -->
+<!-- translated from: 4d4901c54c02 -->

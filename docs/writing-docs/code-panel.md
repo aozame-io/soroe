@@ -3,6 +3,8 @@
 The **Code** tab of the addon panel, and the "Show code" toggle under stories on docs pages, show the
 story's source with syntax highlighting and line numbers.
 
+![The Code panel under a button story, with the JSX of the story and a Copy button](../images/code-panel.webp)
+
 ## What is shown
 
 By default (`type: 'auto'`), a story without its own `render` function is shown as markup generated

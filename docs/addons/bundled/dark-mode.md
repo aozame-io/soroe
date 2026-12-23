@@ -4,6 +4,8 @@ The dark-mode addon adds a toolbar button that switches the catalog UI between i
 themes, remembers the choice, and tells your stories about it. It reads the same parameters as the
 community addon `storybook-dark-mode` (and its fork `@vueless/storybook-dark-mode`).
 
+![A shop page in dark mode; the moon button of the toolbar has become a sun](../../images/dark-mode.webp)
+
 Without it, the UI follows the OS setting or the choice
 [on the settings page](../../configure/features-and-behavior.md#theme).
 

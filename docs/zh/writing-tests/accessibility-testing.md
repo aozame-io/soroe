@@ -113,6 +113,8 @@ export default preview;
 
 ## 查看问题所在 {#seeing-the-problem}
 
+![选择了绿色盲的视觉滤镜菜单：仪表板上的绿色和红色徽章看起来很相似](../../images/zh/vision-filter.webp)
+
 面板中有三个列表：**违规**、**通过**（所有元素都满足的规则）和**无法判定**（axe 无法得出结论，请自行查看；背景图片上的对比度就是常见的
 例子）。测试中只有违规会计入结果。
 
@@ -122,4 +124,4 @@ export default preview;
 工具栏中的**视觉模拟器**以低视力或色觉异常者可能看到的样子显示故事：模糊、对比度降低、绿色盲、红色盲、蓝色盲、全色盲和灰度。它设置的是
 globals 中的 `vision`，因此可以在故事中用 `globals: { vision: 'deuteranopia' }` 固定。在文档页中，只有故事会改变，周围的文字不变。
 
-<!-- translated from: 30e10db0c8a8 -->
+<!-- translated from: c101b1d1ffe5 -->

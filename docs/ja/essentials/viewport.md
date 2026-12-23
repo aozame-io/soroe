@@ -3,6 +3,10 @@
 ビューポートツールは、端末の大きさや、ドラッグか数値で決めた好きな大きさでストーリーを表示します。レスポンシブな
 レイアウトを確かめるのに使います。設定の形は Storybook と同じです。
 
+![幅 390 ピクセルで表示したショップのページ。上に大きさと、回転と端末の枠のボタンがある](../../images/ja/viewport.webp)
+
+<video src="../../images/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="ビューポートのメニューで Phone を選び、端末の枠を付けて回転させる動画"></video>
+
 既定のメニューに並ぶのは、小さいモバイル（320×568）、大きいモバイル（414×896）、タブレット（834×1112）、デスクトップ（1280×1024）
 と、その下に並ぶ[実在の端末](#device-lists)です。`parameters.viewport.options` で置き換えられます。
 
@@ -67,6 +71,8 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
+![同じページをスマートフォンの枠の中に表示したところ。枠のボタンの横に角度のメニューがある](../../images/ja/device-frame.webp)
+
 キャンバスの上にある**端末の枠**ボタンを押すと、ストーリーのまわりに端末の絵が付きます。付くのは、スマートフォン、タブレット、
 ノートパソコン、モニターのうち、ビューポートの大きさに合うものです。ビューポートを回転すると、スマートフォンとタブレットは
 枠も一緒に回ります。
@@ -97,6 +103,8 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 ## 端末の一覧 {#device-lists}
 
+![ビューポートのメニュー。Phone、Tablet、Desktop の下に、iPhone の一覧が大きさ付きで並んでいる](../../images/ja/viewport-menu.webp)
+
 `@soroe/soroe/viewport` は次の一覧をエクスポートします。
 
 - `DEVICE_VIEWPORTS`: 既定のメニューに並ぶ実在の端末です。iPhone 18 Pro や Pixel 11 から、iPad、折りたたみ、MacBook、
@@ -119,4 +127,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 9d56b86b1a91 -->
+<!-- translated from: f7d564af8f6a -->

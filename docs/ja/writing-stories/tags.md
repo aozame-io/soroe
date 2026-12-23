@@ -56,6 +56,8 @@ export default preview;
 
 ## タグで絞り込む {#filtering-by-tag}
 
+![検索欄の横で開いたタグのフィルター。組み込みのフィルターとプロジェクトのタグが、件数と「除外」ボタン付きで並んでいる](../../images/ja/tag-filter.webp)
+
 サイドバーの検索の隣のボタンに、すべてのタグが並びます。タグをクリックするとそのタグの付いた項目だけが表示され、除外すると
 その項目が隠れます。組み込みの絞り込み「ドキュメント」「Play」「テスト」は、ドキュメントページ、play 関数のあるストーリー、
 テストを選びます。選択は URL に書かれます（`tags=stable;!experimental`）。
@@ -87,4 +89,4 @@ export default defineConfig({
 テストもタグで絞り込めます。`@soroe/soroe/vitest` と `@soroe/soroe/bun-test` は `tags: { include, exclude, skip }` を取ります
 （[Vitest と bun test](../writing-tests/integrations/vitest.md)）。
 
-<!-- translated from: 0f7c142a3433 -->
+<!-- translated from: a86b1df2e5ca -->
