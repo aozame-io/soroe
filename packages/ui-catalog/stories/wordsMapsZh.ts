@@ -21,6 +21,8 @@ export const zhMaps = {
   Austin: '奥斯汀',
   Singapore: '新加坡',
   'Shops by prefecture': '各都道府县的门店数',
+  'Customers by state': '各州的顾客数',
+  Customers: '顾客',
   Shops: '门店',
   'Teams around Osaka': '大阪及周边的负责团队',
   'Team in charge': '负责团队',

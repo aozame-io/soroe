@@ -156,11 +156,12 @@ export default function Pacific() {
 
 `projection` 指定把地球展平的方式：
 
-| `projection`      | 保持什么                                     |
-| ----------------- | -------------------------------------------- |
-| `equal-earth`     | 面积。国家在地图上和在地球上一样大。默认值   |
-| `equirectangular` | 度数：经度和纬度是一张简单的网格             |
-| `mercator`        | 角度，和网络地图一样。靠近两极的国家大得过分 |
+| `projection`      | 保持什么                                                                 |
+| ----------------- | ------------------------------------------------------------------------ |
+| `equal-earth`     | 面积。国家在地图上和在地球上一样大。默认值                               |
+| `equirectangular` | 度数：经度和纬度是一张简单的网格                                         |
+| `mercator`        | 角度，和网络地图一样。靠近两极的国家大得过分                             |
+| `conic`           | 面积，以及单个国家的大致形状。它按单个国家地图的纬度调整，不适合整个世界 |
 
 按数值着色的地图请保留 `equal-earth`：用其他方式时，靠北的大国占的颜色比应有的多。
 
@@ -204,6 +205,53 @@ export default function Shops() {
   `fit="main"` 不把远处的岛屿放进画面；`kanto` 包含东京都的岛屿，所以需要它。
 - 湖泊没有挖空：琵琶湖是滋贺县的一部分。
 
+## 其他国家的州和省 {#the-states-and-provinces-of-other-countries}
+
+还有五个国家有像日本那样的地图，每个国家各自导入，应用只会带上用到的那些。
+
+| `map`                                           | 形状                                       | 代码                                | `focus` 还接受                                                                                              |
+| ----------------------------------------------- | ------------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `@soroe/maps/united-states` 的 `unitedStates`   | 50 个州和华盛顿哥伦比亚特区                | ISO 3166-2：`US-CA`                 | `northeast`、`midwest`、`south`、`west`                                                                     |
+| `@soroe/maps/china` 的 `china`                  | 31 个省、自治区、直辖市以及香港、澳门      | ISO 3166-2：`CN-GD`                 | `north-china`、`northeast-china`、`east-china`、`south-central-china`、`southwest-china`、`northwest-china` |
+| `@soroe/maps/united-kingdom` 的 `unitedKingdom` | 苏格兰、威尔士、北爱尔兰和英格兰的九个地区 | 英国国家统计局：`E12000007`（伦敦） | `england`                                                                                                   |
+| `@soroe/maps/france` 的 `france`                | 18 个大区                                  | ISO 3166-2：`FR-IDF`                | `metropolitan`（本土）、`overseas`（海外）                                                                  |
+| `@soroe/maps/germany` 的 `germany`              | 16 个州                                    | ISO 3166-2：`DE-BY`                 |                                                                                                             |
+
+```tsx file=src/States.tsx live=460
+import { WorldMap } from '@soroe/maps/react';
+import { unitedStates } from '@soroe/maps/united-states';
+
+const customers = [
+  { state: 'US-CA', customers: 3900 },
+  { state: 'US-TX', customers: 3050 },
+  { state: 'US-FL', customers: 2250 },
+  { state: 'US-NY', customers: 1960 },
+  { state: 'US-WA', customers: 780 },
+  { state: 'US-HI', customers: 140 },
+  { state: 'US-AK', customers: 70 },
+];
+
+export default function States() {
+  return (
+    <WorldMap
+      label="Customers by state"
+      map={unitedStates}
+      data={customers}
+      country="state"
+      value="customers"
+      valueLabel="Customers"
+    />
+  );
+}
+```
+
+- 名称有英语、日语和中文，法国和德国还有本国语言的名称。
+- 这些地图用 `conic` 投影绘制，除了面积，也基本保持国家的形状。可以用 `projection` 更改。
+- 在给出 `focus` 之前，相距很远的部分画在单独的框里：阿拉斯加（比例尺不到三分之一）和夏威夷，以及法国的五个海外大区，它们的比例尺各不相同。
+  不要在不同的框之间比较面积。
+- 波多黎各、关岛等美国领土，以及新喀里多尼亚和法属波利尼西亚有自己的国家代码，不在这些地图上。马恩岛和海峡群岛不是英国的一部分。
+- 五大湖已从周围的州中挖空，较小的湖没有。
+
 ## 选择与缩放 {#choosing-and-zooming}
 
 有了 `onSelect`，国家成为选项。点击、按 <kbd>Enter</kbd> 或 <kbd>Space</kbd> 会用国家的代码和行来调用它。
@@ -226,21 +274,29 @@ export default function Shops() {
 
 ## 轮廓 {#the-outlines}
 
-轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 的“Admin 0 – Countries”，日本的都道府县来自
+轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 的“Admin 0 – Countries”，单个国家的州和省来自
 “Admin 1 – States, Provinces”。Natural Earth 属于公有领域：
 不需要许可，也不需要署名。想写出它的名称时，`map.source` 里有。
 
-| 导入                                 | 数据来源             | 形状数 | 大小   | Gzip 后 |
-| ------------------------------------ | -------------------- | ------ | ------ | ------- |
-| `@soroe/maps/light` 的 `light`       | 1:110m，小国用 1:50m | 242    | 46 KB  | 30 KB   |
-| `@soroe/maps/detailed` 的 `detailed` | 1:50m                | 242    | 231 KB | 152 KB  |
-| `@soroe/maps/japan` 的 `japan`       | 1:10m                | 47     | 38 KB  | 26 KB   |
+| 导入                                            | 数据来源             | 形状数 | 大小   | Gzip 后 |
+| ----------------------------------------------- | -------------------- | ------ | ------ | ------- |
+| `@soroe/maps/light` 的 `light`                  | 1:110m，小国用 1:50m | 242    | 46 KB  | 30 KB   |
+| `@soroe/maps/detailed` 的 `detailed`            | 1:50m                | 242    | 231 KB | 152 KB  |
+| `@soroe/maps/japan` 的 `japan`                  | 1:10m                | 47     | 38 KB  | 26 KB   |
+| `@soroe/maps/united-states` 的 `unitedStates`   | 1:10m                | 51     | 51 KB  | 36 KB   |
+| `@soroe/maps/china` 的 `china`                  | 1:10m                | 33     | 45 KB  | 31 KB   |
+| `@soroe/maps/united-kingdom` 的 `unitedKingdom` | 1:10m                | 12     | 17 KB  | 12 KB   |
+| `@soroe/maps/france` 的 `france`                | 1:10m                | 18     | 18 KB  | 12 KB   |
+| `@soroe/maps/germany` 的 `germany`              | 1:10m                | 16     | 15 KB  | 11 KB   |
 
-不传 `map` 时，`WorldMap` 绘制 `light`。从不导入 `@soroe/maps/detailed` 或 `@soroe/maps/japan` 的应用不会带上它们。
+不传 `map` 时，`WorldMap` 绘制 `light`。其他地图只有导入了才会进入应用。
 要只在显示单个国家的页面加载它，请在那个页面用 `import()` 导入。
 
 在 Natural Earth 的都道府县中，鹿儿岛县的八个岛（奄美大岛及其周围的岛、长岛、狮子岛）被算在冲绳县或熊本县。
 `japan` 把它们放回了鹿儿岛县。
+
+其他国家的地图比 Natural Earth 的点更少，相邻的州仍然共用同一条边界。各个形状的面积都与官方数字比较过。
+没有韩国，是因为它没有通过这项检查：在 Natural Earth 中，釜山和光州的面积不到实际的一半。
 
 ### 边界有争议的地方 {#where-a-border-is-disputed}
 
@@ -256,6 +312,8 @@ Soroe 对任何边界都不持立场。轮廓原样使用 Natural Earth 的数�
 - 在都道府县地图上，`japan` 不绘制由俄罗斯控制、日本主张主权的择捉岛、国后岛、色丹岛和齿舞群岛。
   从同一处导入的 `japanWithNorthernTerritories` 像日本出版的地图那样，把它们画为北海道的一部分。
   尖阁诸岛（钓鱼岛）在两者中都属于冲绳县，竹岛（独岛）在两者中都没有。
+- 在中国地图上，`china` 不绘制中华人民共和国主张主权但并未控制的台湾。从同一处导入的 `chinaWithTaiwan` 像中国出版的地图那样，
+  把它画为 `CN-TW`。在两者中，阿克赛钦都属于中国，阿鲁纳恰尔邦都不属于；南海诸岛太小，都没有绘制。
 
 如果你的应用需要另一种视角，请传入自己的地图。Natural Earth 按大约三十个国家各自的视角发布 1:10m 的国家数据，每个视角一个文件。
 
@@ -304,7 +362,7 @@ export function Regions({ rows }) {
 
 ## 这里没有的 {#what-is-not-here}
 
-城市、道路、河流以及街道地图上的其他内容；在地图上放自己的点和线；日本以外各国的州和省的数据（如上所述，请传入自己的数据）。
+城市、道路、河流以及街道地图上的其他内容；在地图上放自己的点和线；上面没有列出的国家的州和省的数据（请传入自己的数据）。
 要找路的地图，请使用地图服务。
 
-<!-- translated from: 6cc3446c9ea5 -->
+<!-- translated from: 3caaf228478b -->

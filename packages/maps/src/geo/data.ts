@@ -1,4 +1,5 @@
 /** What a map is made of: shapes with a code, as data that an app can replace with its own. */
+import type { MapProjection } from './project';
 
 /** One country, or any other area with a code of its own. */
 export type MapShape = {
@@ -26,13 +27,16 @@ export type MapData = {
   source: string;
   /** The corners of the outlines are whole numbers: degrees times ten to this. */
   precision: number;
+  /** How the map is laid flat when the app does not say it (`projection`). Left out, `equal-earth`. */
+  projection?: MapProjection;
   /** What is in the frame when the app does not say it (`focus`). Left out, the whole world. */
   frame?: MapBox;
   /**
    * Parts that lie far from the rest, and where they are drawn instead: the place of the north-west
-   * corner. They are moved only while the app gives no `focus`.
+   * corner, and how large (`scale`: 0.5 is half as large as the rest; left out, 1). They are moved only
+   * while the app gives no `focus`.
    */
-  insets?: readonly { from: MapBox; to: readonly [lon: number, lat: number] }[];
+  insets?: readonly { from: MapBox; to: readonly [lon: number, lat: number]; scale?: number }[];
   /**
    * What a shape is, by language: `{ en: 'Prefecture', ja: '都道府県' }`. It is the heading of the first
    * column of the table. Left out, `Country`.

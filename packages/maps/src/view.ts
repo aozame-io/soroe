@@ -1,6 +1,6 @@
 /** What part of the map is in the frame: the whole world, a part of it, or one country. */
 import type { MapBox, MapData } from './geo/data';
-import { latitudesOf, projectionOf, type MapProjection } from './geo/project';
+import { latitudesOf, projectionOf, type MapProjection, type Parallels } from './geo/project';
 import { boxAround, longitudesOf, type Box, type DrawnShape, type Piece } from './geo/shapes';
 
 export type MapRegion =
@@ -106,8 +106,13 @@ export function centerOf(
 }
 
 /** A frame in degrees as a rectangle on the sheet: the box around its edges, which may be curved. */
-function boxOf(frame: MapBox, projection: MapProjection, center: number): Box | null {
-  const flat = projectionOf(projection);
+function boxOf(
+  frame: MapBox,
+  projection: MapProjection,
+  center: number,
+  parallels?: Parallels,
+): Box | null {
+  const flat = projectionOf(projection, parallels);
   const span = spanOf(frame);
   // Where the frame would go over the edge of the sheet, it ends there
   const west = span === 360 ? -180 : wrap(frame.west - center);
@@ -150,10 +155,10 @@ export function mainPieces(pieces: readonly Piece[]): Piece[] {
 }
 
 /** The whole world on the sheet. */
-export function worldBox(projection: MapProjection): Box {
+export function worldBox(projection: MapProjection, parallels?: Parallels): Box {
   const [south, north] = latitudesOf(projection);
   return (
-    boxOf({ west: -180, south, east: 180, north }, projection, 0) ?? {
+    boxOf({ west: -180, south, east: 180, north }, projection, 0, parallels) ?? {
       x: 0,
       y: 0,
       width: 1,
@@ -180,11 +185,12 @@ export function frameBox(
   center: number,
   focus: MapFocus | undefined,
   fit: 'all' | 'main',
+  parallels?: Parallels,
 ): Box {
-  const world = worldBox(projection);
+  const world = worldBox(projection, parallels);
   const frame = frameOf(focus);
   if (frame !== null) {
-    const box = boxOf(frame, projection, center);
+    const box = boxOf(frame, projection, center, parallels);
     return box === null || (spanOf(frame) === 360 && frame.north - frame.south >= 150)
       ? world
       : padded(box, world);

@@ -1,12 +1,24 @@
 /** @jsxImportSource #jsx */
+import { china } from '@soroe/maps/china';
 import { detailed } from '@soroe/maps/detailed';
+import { france } from '@soroe/maps/france';
+import { germany } from '@soroe/maps/germany';
 import { japan } from '@soroe/maps/japan';
 import { WorldMap, type WorldMapProps } from '@soroe/maps/preact';
+import { unitedKingdom } from '@soroe/maps/united-kingdom';
+import { unitedStates } from '@soroe/maps/united-states';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, userEvent } from '@soroe/soroe/test';
 
 import { useState } from '#jsx';
 
+import {
+  CHINA_CUSTOMERS,
+  FRANCE_CUSTOMERS,
+  GERMANY_CUSTOMERS,
+  UK_CUSTOMERS,
+  US_CUSTOMERS,
+} from './countryData';
 import { inEnglish } from './language';
 import { EUROPE, KINKI, OFFICES, PLANS, SHOPS, STAGES, TEAMS, USERS } from './mapData';
 
@@ -220,4 +232,61 @@ export const RegionOfJapan: StoryObj<WorldMapProps> = {
     only: true,
     patterns: true,
   },
+};
+
+/** Colored by the customers of a shop, on the map of one country. */
+const CUSTOMERS = {
+  label: 'Customers by state',
+  country: 'state',
+  value: 'customers',
+  valueLabel: 'Customers',
+  zoom: true,
+};
+
+/**
+ * The 50 states and the District of Columbia, with `unitedStates` of `@soroe/maps/united-states`. Alaska
+ * and Hawaii are in frames of their own, and Alaska is drawn smaller than the rest.
+ */
+export const UnitedStates: StoryObj<WorldMapProps> = {
+  args: {
+    ...CUSTOMERS,
+    map: unitedStates,
+    data: US_CUSTOMERS,
+    steps: [0, 250, 500, 1000, 2000, 4000],
+  },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'California: 3,900' })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'Alaska: 70' })).toBeVisible();
+    const table = canvas.getByRole('table', { hidden: true });
+    await expect(table.querySelector('th')).toHaveTextContent('State');
+  }),
+};
+
+/**
+ * The provinces of the mainland of China, Hong Kong and Macau, with `china` of `@soroe/maps/china`.
+ * `chinaWithTaiwan`, from the same import, has Taiwan too.
+ */
+export const China: StoryObj<WorldMapProps> = {
+  args: { ...CUSTOMERS, map: china, data: CHINA_CUSTOMERS, tone: 2 },
+};
+
+/**
+ * Scotland, Wales, Northern Ireland and the nine regions of England, with `unitedKingdom` of
+ * `@soroe/maps/united-kingdom`. They are named by the codes of the Office for National Statistics.
+ */
+export const UnitedKingdom: StoryObj<WorldMapProps> = {
+  args: { ...CUSTOMERS, map: unitedKingdom, data: UK_CUSTOMERS },
+};
+
+/**
+ * The 18 regions, with `france` of `@soroe/maps/france`. The five overseas are in frames of their own,
+ * each at a scale of its own.
+ */
+export const France: StoryObj<WorldMapProps> = {
+  args: { ...CUSTOMERS, map: france, data: FRANCE_CUSTOMERS, tone: 3 },
+};
+
+/** The 16 states, with `germany` of `@soroe/maps/germany`. On a page in German they have their German names. */
+export const Germany: StoryObj<WorldMapProps> = {
+  args: { ...CUSTOMERS, map: germany, data: GERMANY_CUSTOMERS },
 };

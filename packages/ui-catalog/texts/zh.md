@@ -1136,3 +1136,23 @@
 ## maps-worldmap--region-of-japan
 
 在日本地图上，`focus` 也可以写地方的名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`。
+
+## maps-worldmap--united-states
+
+美国 50 个州和华盛顿哥伦比亚特区的地图：把 `@soroe/maps/united-states` 的 `unitedStates` 传给 `map`。阿拉斯加和夏威夷画在单独的框里，其中阿拉斯加的比例尺更小。
+
+## maps-worldmap--china
+
+中国大陆的省、自治区、直辖市以及香港、澳门的地图：把 `@soroe/maps/china` 的 `china` 传给 `map`。同一个导入里的 `chinaWithTaiwan` 还包含台湾。
+
+## maps-worldmap--united-kingdom
+
+苏格兰、威尔士、北爱尔兰和英格兰九个地区的地图：把 `@soroe/maps/united-kingdom` 的 `unitedKingdom` 传给 `map`。地区用英国国家统计局的代码表示。
+
+## maps-worldmap--france
+
+法国 18 个大区的地图：把 `@soroe/maps/france` 的 `france` 传给 `map`。五个海外大区画在单独的框里，每个框的比例尺各不相同。
+
+## maps-worldmap--germany
+
+德国 16 个州的地图：把 `@soroe/maps/germany` 的 `germany` 传给 `map`。在德语页面上，州名以德语显示。

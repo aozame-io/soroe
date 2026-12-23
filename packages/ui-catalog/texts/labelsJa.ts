@@ -173,5 +173,10 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Small Countries': '小さい国',
   Prefectures: '日本の都道府県',
   'Region Of Japan': '日本の 1 つの地方',
+  'United States': 'アメリカ',
+  China: '中国',
+  'United Kingdom': 'イギリス',
+  France: 'フランス',
+  Germany: 'ドイツ',
   'Some Countries': 'いくつかの国',
 };

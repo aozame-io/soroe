@@ -1138,3 +1138,23 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 ## maps-worldmap--region-of-japan
 
 日本の地図では、`focus` に地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu` の 8 つです。
+
+## maps-worldmap--united-states
+
+アメリカの 50 州とワシントン D.C. の地図です。`map` に `@soroe/maps/united-states` の `unitedStates` を渡します。アラスカとハワイは別の枠に描き、アラスカだけは縮尺を小さくしてあります。
+
+## maps-worldmap--china
+
+中国本土の省、自治区、直轄市と、香港、マカオの地図です。`map` に `@soroe/maps/china` の `china` を渡します。同じ import にある `chinaWithTaiwan` には台湾も入っています。
+
+## maps-worldmap--united-kingdom
+
+スコットランド、ウェールズ、北アイルランドと、イングランドの 9 つの地域の地図です。`map` に `@soroe/maps/united-kingdom` の `unitedKingdom` を渡します。地域は、イギリス国家統計局のコードで指します。
+
+## maps-worldmap--france
+
+フランスの 18 の地域圏の地図です。`map` に `@soroe/maps/france` の `france` を渡します。海外の 5 つは別の枠に描き、縮尺は枠ごとに違います。
+
+## maps-worldmap--germany
+
+ドイツの 16 州の地図です。`map` に `@soroe/maps/germany` の `germany` を渡します。ドイツ語のページでは、州の名前がドイツ語で出ます。

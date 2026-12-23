@@ -53,11 +53,11 @@ export type WorldMapProps = {
   only?: boolean;
   /** The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich. */
   center?: number | string;
-  /** How the globe is laid flat. Left out, `equal-earth`, which keeps the areas. */
+  /** How the globe is laid flat. Left out, that of `map`, or `equal-earth`, which keeps the areas. */
   projection?: MapProjection;
   /** The width of the map divided by its height. Left out, that of what is in the frame, at least 1. */
   aspect?: number;
-  /** The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own. */
+  /** The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the parts of one country (`japan` of `@soroe/maps/japan`), or your own. */
   map?: MapData;
   /** A dot on each country that is too small to see: on those with data, on `all`, or on `none`. */
   markers?: 'data' | 'all' | 'none';

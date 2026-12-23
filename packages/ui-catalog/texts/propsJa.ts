@@ -900,12 +900,12 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '`focus` に書いたものだけを描きます。名前を挙げた国か、その地域の国です。',
   'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
     '地図の真ん中に来る経線。経度（`150`）か国のコード（`JP`）で書きます。地図は地球の反対側で切り開かれます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
-  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
-    '地球を平らにする方法。省くと、面積が変わらない `equal-earth`。',
+  'How the globe is laid flat. Left out, that of `map`, or `equal-earth`, which keeps the areas.':
+    '地球を平らにする方法。省くと `map` の図法。それも無ければ、面積が変わらない `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
-    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed`、日本の都道府県（`@soroe/maps/japan` の `japan`）、自分のデータも渡せます。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the parts of one country (`japan` of `@soroe/maps/japan`), or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed`、1 つの国の州や県（`@soroe/maps/japan` の `japan` など）、自分のデータも渡せます。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
