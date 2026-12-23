@@ -66,4 +66,10 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 照常运行你的类型检查器（`tsc --noEmit`，或 Bun 1.5 的 `bun check`）。由打包器插件编译的文件（如 `.vue` 和 `.svelte`）需要模块声明，参见
 [Vue](../get-started/frameworks/vue.md) 和 [Svelte](../get-started/frameworks/svelte.md) 页面。
 
-<!-- translated from: ba34c66f44ed -->
+你的 `tsconfig.json` 不需要为 Soroe 做任何设置。Bun 直接运行 Soroe 的 TypeScript 源码，但包里也带有类型声明（`.d.ts`），类型检查器读取的是这些声明。
+`lib` 和 `target` 可以是任意值，`moduleResolution` 可以是 `bundler`、`node16` 或 `nodenext`，编写故事也不需要 `@types/bun`。
+
+_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_ 在 0.1.0-alpha.5 及之前，类型检查器读取的是源码本身，在 `lib` 早于 `ES2024` 或没有安装
+`@types/bun` 的项目里，会报告 `node_modules/@soroe/soroe` 内部的错误。
+
+<!-- translated from: 5d62ba82a346 -->

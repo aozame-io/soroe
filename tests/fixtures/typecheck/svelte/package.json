@@ -1,0 +1,12 @@
+{
+  "name": "typecheck-svelte",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "svelte": "*"
+  },
+  "devDependencies": {
+    "typescript": "*",
+    "@soroe/soroe": "*"
+  }
+}

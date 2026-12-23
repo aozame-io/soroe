@@ -127,7 +127,7 @@ jobs:
         with:
           version: 2026.12.13
           # node は npm 11.5.1 以上のため（Trusted Publishing）。bun は mise の postinstall が依存を入れ、
-          # 同梱物（package.json の files にある生成物）を書き出すため
+          # 同梱物（package.json の files にある生成物）を書き出すため。型の宣言を作る tsc も依存から
           install_args: node bun
           # 公開するジョブではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
@@ -141,6 +141,8 @@ jobs:
             dir=${pack%/pack.ts}
             bun "$pack" "dist/${dir##*/}"
           done
+          # ソースを出すパッケージ（本体とアドオン）に入れる型の宣言（dts/）。publish が package.json の exports に足す
+          bun scripts/declarations.ts
           bun scripts/release.ts publish
           # 古い版を指す dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が、出た正式版より古い beta を入れないように）
           bun scripts/release.ts retag

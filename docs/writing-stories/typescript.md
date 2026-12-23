@@ -69,3 +69,12 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 Run your usual checker (`tsc --noEmit`, or `bun check` on Bun 1.5). Files compiled by bundler
 plugins, such as `.vue` and `.svelte`, need a module declaration; see the
 [Vue](../get-started/frameworks/vue.md) and [Svelte](../get-started/frameworks/svelte.md) pages.
+
+Your `tsconfig.json` needs no settings for Soroe. Bun runs Soroe from its TypeScript sources, but
+the packages also ship type declarations (`.d.ts`), and those are what your checker reads. It
+works with any `lib` and `target`, with `moduleResolution` set to `bundler`, `node16` or
+`nodenext`, and writing stories does not need `@types/bun`.
+
+_Added after 0.1.0-alpha.5 ([what's new](../whats-new.md))._ Up to 0.1.0-alpha.5 the checker read
+the sources themselves, and reported errors inside `node_modules/@soroe/soroe` in projects whose
+`lib` was older than `ES2024` or that had no `@types/bun`.
