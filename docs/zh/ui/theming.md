@@ -169,7 +169,25 @@ export default function OwnLook() {
 
 ## 字体 {#fonts}
 
-默认使用系统字体。要使用自己的字体，请先加载，再在[令牌](#your-own-colors)中作为 `font` 和 `fontMono` 传入，或者设置变量：
+默认使用系统字体。
+
+### Soroe UI 的字体 {#the-typeface-of-soroe-ui}
+
+_0.0.5 之后新增（[更新内容](../whats-new.md)）_
+
+Soroe UI 带有自己的字体，与 Soroe 界面所用的相同：Geist 和 Geist Mono，只含拉丁字母，两者合计 43 KB。
+在应用的任意位置导入一次：
+
+```ts nocheck
+import '@soroe/ui/fonts.css';
+```
+
+`--soroe-font` 和 `--soroe-font-mono` 把这些字体排在最前面，所以不需要再改别的。日文和中文仍使用系统字体，或你自己加载的字体。
+不导入这个文件的应用不会带上任何字体。
+
+### 自己的字体 {#your-own-fonts}
+
+要使用自己的字体，请先加载，再在[令牌](#your-own-colors)中作为 `font` 和 `fontMono` 传入，或者设置变量：
 
 ```css
 :root {
@@ -214,4 +232,4 @@ export default function OwnButtons() {
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: ca834e629003 -->
+<!-- translated from: 24f92391fc46 -->

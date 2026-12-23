@@ -181,7 +181,25 @@ Use the same variables in your own CSS, and your parts fit in with the component
 
 ## Fonts
 
-By default the font is the one of the system. To use your own, load it and give it as `font` and `fontMono` in the [tokens](#your-own-colors), or set the variables:
+By default the font is the one of the system.
+
+### The typeface of Soroe UI
+
+_Added after 0.0.5 ([what's new](../whats-new.md))._
+
+Soroe UI has a typeface of its own, the one of Soroe's screens: Geist and Geist Mono, with the Latin letters only, 43 KB for
+both. Import it once, anywhere in your app:
+
+```ts nocheck
+import '@soroe/ui/fonts.css';
+```
+
+`--soroe-font` and `--soroe-font-mono` name these fonts first, so nothing else changes. Japanese and Chinese text stays in the
+font of the system, or in a font that you load. An app that never imports the file carries no font.
+
+### Your own fonts
+
+To use your own, load it and give it as `font` and `fontMono` in the [tokens](#your-own-colors), or set the variables:
 
 ```css
 :root {
