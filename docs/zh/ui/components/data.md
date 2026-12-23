@@ -1,8 +1,9 @@
 # 数据（Data）
 
-- 行和列：`Table`。要排序或选择行：`DataTable`
+- 行和列：`Table`。要排序、筛选或选择行：`DataTable`
 - 关于一件东西的信息：`DataList`
 - 层层嵌套的内容：`Tree`
+- 从上到下排列的项目，也可以分批加载：`List`
 - 成千上万行：`VirtualList`
 - 像电子表格一样使用的表格：`DataGrid`
 - 由用户决定的顺序：`SortableList`
@@ -43,49 +44,69 @@ export default function Prices() {
 }
 ```
 
-`DataTable` 以数据的形式接受行。它按你给出的顺序显示，并告诉你用户想要什么。请自己排序，或交给服务器：
+`DataTable` 以数据的形式接受行。给列加上 `value`，表格就会按它对行排序和筛选：
 
 ```tsx file=src/Orders.tsx live
-import { Badge, DataTable, Empty, type Column, type Sort } from '@soroe/ui/react';
+import { Badge, DataTable, Empty, type Column } from '@soroe/ui/react';
 import { useState } from 'react';
 
-type Order = { id: string; customer: string; total: number; paid: boolean };
+type Order = { id: string; customer: string; total: number; paid: boolean; day: string };
 
 const ORDERS: Order[] = [
-  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true },
-  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false },
-  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true },
+  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true, day: '2026-12-18' },
+  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false, day: '2026-12-20' },
+  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true, day: '2026-12-22' },
 ];
 
 const COLUMNS: Column<Order>[] = [
-  { id: 'customer', title: 'Customer', sortable: true, cell: ({ customer }) => customer },
-  { id: 'total', title: 'Total', sortable: true, end: true, cell: ({ total }) => `$${total}` },
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    value: ({ customer }) => customer,
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    value: ({ total }) => total,
+    cell: ({ total }) => `$${total}`,
+  },
   {
     id: 'paid',
     title: 'State',
+    filter: [
+      { id: 'paid', title: 'Paid' },
+      { id: 'waiting', title: 'Waiting' },
+    ],
+    value: ({ paid }) => (paid ? 'paid' : 'waiting'),
     cell: ({ paid }) => (
       <Badge tone={paid ? 'success' : 'warning'}>{paid ? 'Paid' : 'Waiting'}</Badge>
     ),
   },
+  {
+    id: 'day',
+    title: 'Ordered',
+    sortable: true,
+    filter: 'date',
+    nowrap: true,
+    value: ({ day }) => day,
+    cell: ({ day }) => day,
+  },
 ];
 
-function sorted({ column, direction }: Sort) {
-  const turn = direction === 'ascending' ? 1 : -1;
-  return ORDERS.toSorted((a, b) =>
-    column === 'total' ? turn * (a.total - b.total) : turn * a.customer.localeCompare(b.customer),
-  );
-}
-
 export default function Orders() {
-  const [sort, setSort] = useState<Sort>({ column: 'customer', direction: 'ascending' });
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <DataTable
       label="Orders"
       columns={COLUMNS}
-      rows={sorted(sort)}
-      sort={sort}
-      onSort={setSort}
+      rows={ORDERS}
+      defaultSort={{ column: 'customer', direction: 'ascending' }}
       selected={selected}
       onSelect={setSelected}
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
@@ -94,6 +115,80 @@ export default function Orders() {
   );
 }
 ```
+
+### 排序和筛选 {#sorting-and-filtering}
+
+`sortable` 会把列标题变成按该列排序的按钮。`filter` 会在标题旁边放一个按钮，用来打开该列的筛选：
+
+| `filter`          | 用户输入的内容             | 列的 `value`                             |
+| ----------------- | -------------------------- | ---------------------------------------- |
+| `'text'`          | 词语。行必须包含所有词语   | 文本                                     |
+| `'number'`        | 最小值、最大值，或两者     | 数字                                     |
+| `'date'`          | 开始日期、结束日期，或两者 | 形如 `2026-12-22` 的日期，后面可以带时间 |
+| `'select'`        | 行中已有的值里的几个       | 文本                                     |
+| `[{ id, title }]` | 你自己命名的选项里的几个   | 选项的 `id`                              |
+
+表格遵循以下规则：
+
+- 数字按大小排序。文本按该语言的顺序排序，`file2` 排在 `file10` 之前
+- 值相同的行保持你给出的顺序。没有值的行，无论升序还是降序都排在最后
+- 范围包含两端：最小值为 3 时，3 会显示
+- 文本筛选不区分大小写、全角和半角、重音符号，以及平假名和片假名
+- 只有通过所有列的筛选的行才会显示。表格下方会显示剩下的行数，以及清除筛选的按钮。屏幕阅读器会读出行数和新的顺序
+- 全选会选中正在显示的行。已选中的行被筛选隐藏时，仍然保持选中
+
+排序所用的语言是 `locale`，没有时用 provider 的语言。用汉字写的日语名字不会按读音排序：需要按读音排序时，请把假名读音交给 `value`，在 `cell` 中显示名字。
+
+表格会记住用户要求的顺序和筛选。用 `defaultSort` 和 `defaultFilters` 设置初始状态。如果要自己保存它们，例如用于可分享的链接或保存的视图，请传入 `sort` 和 `filters`，并监听 `onSort` 和 `onFilter`。
+
+### 由服务器排序和筛选时 {#when-your-server-sorts-and-filters}
+
+分页或有成千上万行时，表格只有其中一部分行，无法排序或筛选。这时不要传 `value`：表格会按你给出的样子显示 `rows`，并告诉你用户想要什么。
+
+```tsx file=src/ServerOrders.tsx
+import { DataTable, type Column, type Filters, type Sort } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string; total: number };
+
+const COLUMNS: Column<Order>[] = [
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    cell: ({ total }) => `$${total}`,
+  },
+];
+
+type Props = { load: (sort: Sort | null, filters: Filters) => Order[] };
+
+export default function ServerOrders({ load }: Props) {
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
+  return (
+    <DataTable
+      label="Orders"
+      columns={COLUMNS}
+      rows={load(sort, filters)}
+      sort={sort}
+      onSort={setSort}
+      filters={filters}
+      onFilter={setFilters}
+    />
+  );
+}
+```
+
+`sortRows` 和 `filterRows` 是把同样的规则做成的函数，用于由其他组件显示的行，例如 `DataGrid` 或列表。
 
 使用 `onSelect` 时，务必用 `selectLabel` 为每一行的复选框命名。在其他页选中的行会保留在 `selected` 中。
 
@@ -211,6 +306,81 @@ export default function Files() {
 要在行里放链接、徽标等更多内容，请用 `children` 来绘制（0.1.0-alpha.4 之后新增）。在行上按 Enter 会按下其中第一个链接或按钮。有几千个项目也没问题：先显示看得见的部分，其余随后补上，所以浏览器的查找也能找到全部项目。
 
 <!-- props: Tree TreeItem -->
+
+## 列表，以及分批加载的项目 {#a-list-and-items-that-come-part-by-part}
+
+`List` 把同一类项目从上到下排列。给它 `onLoadMore`，当列表末尾进入视野时，它就会请求下一批：
+
+```tsx file=src/OrderList.tsx
+import { Empty, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string };
+type Page = { orders: Order[]; next: string | undefined };
+type Props = { first: Page; load: (next: string) => Promise<Page> };
+
+export default function OrderList({ first, load }: Props) {
+  const [orders, setOrders] = useState(first.orders);
+  const [next, setNext] = useState(first.next);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function more() {
+    if (next === undefined || loading) return;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const page = await load(next);
+      setOrders((now) => [...now, ...page.orders]);
+      setNext(page.next);
+    } catch {
+      setError('The orders did not load.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <List
+      label="Orders"
+      items={orders}
+      loading={loading}
+      error={error}
+      onRetry={more}
+      onLoadMore={next === undefined ? undefined : more}
+      noMore="No more orders"
+      empty={<Empty>No orders yet.</Empty>}
+    >
+      {({ customer }) => customer}
+    </List>
+  );
+}
+```
+
+`DataTable` 和 `VirtualList` 接受同样的 props：
+
+| props        | 用途                                                         |
+| ------------ | ------------------------------------------------------------ |
+| `onLoadMore` | 还有更多。最后一批到达后请省略                               |
+| `more`       | `'scroll'` 在末尾自动请求，`'button'` 显示一个用来请求的按钮 |
+| `loading`    | 下一批正在加载：`true`，或你自己的说法                       |
+| `error`      | 没有加载成功的原因。有 `onRetry` 时会出现重试按钮            |
+| `noMore`     | 没有更多时，在末尾显示的文字                                 |
+
+组件遵循以下规则：
+
+- 加载中和加载失败时，已有的项目都会保留。加载中的提示和失败的原因显示在末尾
+- 还没有项目时，`loading` 显示几个项目的轮廓，`error` 会代替 `empty`
+- 很快到达的一批，中间不会显示加载图标
+- 一批没有填满窗口时，会接着请求下一批，直到窗口填满或没有更多
+- 屏幕阅读器会读出正在加载，以及到达了多少个项目
+
+自动加载会让用户永远到不了列表后面的内容。后面有页脚或链接时，请用 `more="button"`：按钮会保持焦点，键盘可以从原来的位置继续。
+
+请把已经到达的项目保存在显示它们的组件之外，放在页面的状态或缓存里。这样，用户从某个项目返回时，列表会立刻恢复原来的长度，浏览器也会回到原来滚动的位置。
+
+只有一部分行的表格无法排序或筛选：请[交给服务器](#when-your-server-sorts-and-filters)，并在顺序或筛选改变时从第一批重新开始。
+
+<!-- props: List -->
 
 ## 成千上万行 {#thousands-of-rows}
 

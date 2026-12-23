@@ -62,6 +62,9 @@ export default function MainMenu() {
 本文の前にメニューがあるなら、ページの先頭に `<SkipLink to="content">Skip to content</SkipLink>` を置き、`<main>` に `id="content"` を付けます。
 このリンクは、キーボードで操作しているときだけ見えます。
 
+場所が狭いときは、`compact` を付けるとアイコンだけになります。題はアイコンの名前とツールチップに残り、下の階層のページは出ません。
+ページを畳む [`AppLayout`](./layout.md#a-side-panel-at-the-end) の中では自動でこの形になります。
+
 <!-- props: NavList NavItem SkipLink -->
 
 ## 今いる場所 {#where-the-page-is}
@@ -191,4 +194,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 7dfec19d8c2b -->
+<!-- translated from: 0628d0f70fca -->

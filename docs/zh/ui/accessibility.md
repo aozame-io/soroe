@@ -10,7 +10,7 @@ Soroe UI 的目标是 **WCAG 2.2 AA 级**，以及 AAA 级中的四项：文字�
 - **按键**：方向键、Home、End、Enter、空格和 Escape 的行为与 [ARIA 模式](https://www.w3.org/WAI/ARIA/apg/patterns/)一致。Tab 键在一组控件上只停一次，不会逐项停留
 - **焦点**：对话框会把焦点保持在内部，关闭后还给打开它的按钮
 - **消息**：错误、提示消息和结果数量会被朗读，而不移动焦点
-- **大小**：所有可以按的东西宽高至少为 24px
+- **大小**：所有可以按的东西宽高至少为 24px，在[触屏](./phones.md)上更大
 - **高对比度**：当系统去掉颜色时，开启、选中和获得焦点的项目仍然可以分辨
 
 ## 你负责的部分 {#what-you-do}
@@ -35,4 +35,4 @@ Soroe UI 的目标是 **WCAG 2.2 AA 级**，以及 AAA 级中的四项：文字�
 
 为每个界面编写故事，让 Soroe 对它运行 axe。请看[无障碍测试](../writing-tests/accessibility-testing.md)。按键和焦点请用 [play 函数](../writing-stories/play-function.md)检查。
 
-<!-- translated from: b54fe83c0161 -->
+<!-- translated from: bc1d6c8576f5 -->

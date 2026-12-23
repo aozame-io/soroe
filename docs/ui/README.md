@@ -18,8 +18,11 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Forms](./forms.md)
 - [Icons](./icons.md)
 - [Charts](./charts.md)
+- [Markdown](./markdown.md)
+- [PDF viewer](./pdf.md)
 - [Languages and countries](./languages.md)
 - [Accessibility](./accessibility.md)
+- [Phones and tablets](./phones.md)
 
 ## Components
 
@@ -27,11 +30,15 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Buttons](./components/buttons.md)
 - [Text and numbers](./components/text-fields.md)
 - [Choosing](./components/choosing.md)
+- [Colors](./components/colors.md)
 - [Dates and times](./components/dates.md)
 - [Feedback](./components/feedback.md)
 - [Menus, dialogs and popovers](./components/overlays.md)
 - [Navigation](./components/navigation.md)
 - [Data](./components/data.md)
+- [Chat](./components/chat.md)
 - [Layout](./components/layout.md)
 - [Frames](./components/frames.md)
+- [Pictures and video](./components/media.md)
 - [Toolbars](./components/toolbars.md)
+- [Playback](./components/playback.md)

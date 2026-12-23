@@ -3,7 +3,7 @@
  * picture or as a PDF, and, in a built catalog, the catalog itself as a ZIP archive or into a folder.
  */
 import { download as downloadIcon } from '#icons/drawings';
-import { icon, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
+import { drawing, icon, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
 
 import { t } from '../../client/i18n';
 import { config } from '../../client/manager/state';
@@ -23,7 +23,7 @@ import {
   type Target,
 } from './shared';
 
-const ICON = { svg: `<path d="${downloadIcon}"/>` };
+const ICON = drawing(downloadIcon);
 
 const formatTitle = (format: Format): string =>
   ({

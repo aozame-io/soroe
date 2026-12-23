@@ -76,6 +76,13 @@ contract, a Bun plugin instead of the Angular CLI builder), so that Angular stor
 there. Source: <https://github.com/storybookjs/storybook/tree/next/code/frameworks/angular>, MIT
 License, Copyright (c) 2024 Storybook.
 
+## PDF.js
+
+The rules of the text layer in `packages/pdf/src/pdf.module.css` (how the text of a page is laid over its
+picture so that it can be selected) follow the text layer rules in `web/pdf_viewer.css` of PDF.js, which the text layer of
+`pdfjs-dist` needs. PDF.js itself is not bundled: an app installs `pdfjs-dist` beside `@soroe/pdf`.
+Source: <https://github.com/mozilla/pdf.js>, Apache License 2.0, Copyright (c) Mozilla Foundation.
+
 ## Storybook
 
 `src/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's

@@ -28,7 +28,7 @@ export function FrameCover({
     return (
       <div className={cx(s['cover'], s['is-loading'])} role="status">
         <Spinner />
-        {words.frameLoading}
+        {words.loading}
       </div>
     );
   if (phase !== 'failed') return null;
@@ -37,7 +37,7 @@ export function FrameCover({
       <div role="status">{fallback ?? words.frameFailed}</div>
       <div className={s['actions']}>
         <Button size="s" onClick={onRetry}>
-          {words.frameRetry}
+          {words.retry}
         </Button>
         {isWeb(src) ? (
           <Link href={src} target="_blank" rel="noopener noreferrer">

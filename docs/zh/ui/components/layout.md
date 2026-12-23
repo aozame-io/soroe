@@ -71,7 +71,8 @@ export default function Orders() {
 - 加上 `asideResizable` 后，可以拖动侧边栏的边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End
 - 在窄窗口中，侧边栏放进由同一个按钮打开的 `Drawer`
 - 要由应用来打开（例如点击某一行时），请自己保存 `asideOpen`，并在 `onAsideOpenChange` 中修改。在窄窗口中，同一个值会打开 `Drawer`。宽度也可以用 `asideWidth` 和 `onAsideWidthChange` 同样地保存，以便下次访问时使用
-- 加上 `navCollapsible` 后，菜单按钮在宽窗口中也会出现。按下它会隐藏页面列表，再按一次则恢复
+- 加上 `navCollapsible` 后，菜单按钮在宽窗口中也会出现。按下它会隐藏页面列表，再按一次则恢复。用 `navCollapsible="rail"` 时，它不隐藏页面列表，而是把它收成一列图标：请给 `NavList` 的每一项加上 `icon`，标题会成为图标的名称和提示
+- 加上 `navResizable` 后，页面列表的边缘也可以同样地拖动，在 180px 到 480px 之间改变宽度；用 `navWidth` 和 `onNavWidthChange` 保存宽度
 - 在宽窗口中关闭和打开需要浏览器里的 JavaScript。只用 hono 在服务器上渲染时，请在服务器上决定 `asideOpen`，例如根据网址决定
 
 <!-- props: AppLayout -->
@@ -229,4 +230,4 @@ export default function Cover() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: 3c30b39ac3f8 -->
+<!-- translated from: 845b6e926074 -->

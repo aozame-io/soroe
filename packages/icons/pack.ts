@@ -1,6 +1,7 @@
 /**
  * Writes the package that npm gets: `bun packages/icons/pack.ts <folder>`. For each framework one
  * script and its types. The icons are plain functions, so bundlers drop the ones an app leaves out.
+ * `<framework>/solid` gives the solid icons under the plain names, for an app that uses only those.
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,14 +9,14 @@ import { join } from 'node:path';
 import { generateDtsBundle } from 'dts-bundle-generator';
 
 import { buildIcons, FRAMEWORKS, type Framework } from './build';
-import { listIcons, picture } from './list';
+import { listIcons, picture, solidName } from './list';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
 /** The types, with the picture of each icon in its comment: editors show it. */
 async function declarations(framework: Framework, temp: string): Promise<string> {
   const config = join(temp, `${framework}.json`);
-  const entry = join(HERE, 'src/icons.ts');
+  const entry = join(HERE, 'src/all.ts');
   await Bun.write(
     config,
     JSON.stringify({
@@ -45,13 +46,26 @@ async function declarations(framework: Framework, temp: string): Promise<string>
   );
   if (dts === undefined) throw new Error(`no declarations for ${framework}`);
   const icons = await listIcons();
+  // The solid icons have no comment in their file: they get the words of the line icon
   return icons.reduce((text, icon) => {
-    const comment = `/** ${icon.words} */\n`;
-    const at = text.indexOf(`${comment}export declare const ${icon.name}:`);
-    if (at === -1) throw new Error(`${framework}.d.ts has no ${icon.name}`);
-    const url = `data:image/svg+xml;base64,${btoa(picture(icon.d))}`;
-    return `${text.slice(0, at)}/** ![](${url}) ${icon.words} */\n${text.slice(at + comment.length)}`;
+    const line = `/** ${icon.words} */\nexport declare const ${icon.name}:`;
+    const solid = `export declare const ${solidName(icon.name)}:`;
+    if (!text.includes(line)) throw new Error(`${framework}.d.ts has no ${icon.name}`);
+    if (!text.includes(solid)) throw new Error(`${framework}.d.ts has no ${solidName(icon.name)}`);
+    const shown = (d: string, isSolid: boolean): string =>
+      `/** ![](data:image/svg+xml;base64,${btoa(picture(d, isSolid))}) ${icon.words} */\n`;
+    return text
+      .replace(line, `${shown(icon.d, false)}export declare const ${icon.name}:`)
+      .replace(solid, `${shown(icon.solid, true)}${solid}`);
   }, dts);
+}
+
+/** `StarSolidIcon as StarIcon` for every icon: what `<framework>/solid` gives. */
+async function solidOnly(framework: Framework): Promise<{ js: string; dts: string }> {
+  const icons = await listIcons();
+  const names = icons.map(({ name }) => `  ${solidName(name)} as ${name},`).join('\n');
+  const js = `export {\n${names}\n} from '../${framework}.js';\n`;
+  return { js, dts: `export type { Icon, IconProps } from '../${framework}.js';\n${js}` };
 }
 
 export async function packIcons(outdir: string): Promise<void> {
@@ -63,6 +77,9 @@ export async function packIcons(outdir: string): Promise<void> {
     for (const framework of FRAMEWORKS) {
       // oxlint-disable no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
+      const { js, dts } = await solidOnly(framework);
+      await Bun.write(join(outdir, framework, 'solid.js'), js);
+      await Bun.write(join(outdir, framework, 'solid.d.ts'), dts);
       // oxlint-enable no-await-in-loop
     }
   } finally {
@@ -84,7 +101,10 @@ export async function packIcons(outdir: string): Promise<void> {
     type: 'module',
     sideEffects: false,
     exports: Object.fromEntries(
-      FRAMEWORKS.map((f) => [`./${f}`, { types: `./${f}.d.ts`, default: `./${f}.js` }]),
+      FRAMEWORKS.flatMap((f) => [
+        [`./${f}`, { types: `./${f}.d.ts`, default: `./${f}.js` }],
+        [`./${f}/solid`, { types: `./${f}/solid.d.ts`, default: `./${f}/solid.js` }],
+      ]),
     ),
     publishConfig: { access: 'public' },
     peerDependencies: Object.fromEntries(

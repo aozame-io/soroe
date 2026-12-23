@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行を少しずつ読み込む表です。ここではボタンで読み込みます。こういう表の並べ替えと絞り込みは、サーバーでします。
+
+## components-list
+
+同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、少しずつ読み込みます。
+
+- 終わりで自動で読み込むか、ボタン（`more="button"`）で読み込む。フッターが続くならボタンにする
+- `loading` と `error` では、すでにある項目が残り、表示は終わりに出る
+- 続きがなくなったら `onLoadMore` を渡さない。`noMore` でそれを伝える
+- スクリーンリーダーは、読み込み中であることと、届いた数を読み上げる
+
+## components-list--infinite-scroll
+
+終わりが見えると、次の分が届きます。
+
+## components-list--load-more-button
+
+ボタンを押すと次の分が届きます。下のフッターにも届きます。
+
+## components-virtuallist--infinite-scroll
+
+リストの終わりが見えると、続きの行が届きます。
+
 ## icons
 
 `@soroe/icons` のアイコン全部です。英語の言葉で探して、押すと import の 1 行をコピーします。
@@ -12,7 +37,11 @@
 
 ## icons--props
 
-大きさ・色・線の太さ・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+大きさ・色・線の太さ・塗る濃さ（`tone`）・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+
+## icons--styles
+
+同じアイコンの 4 つのスタイルです。どれも、囲む要素の CSS で変えます。ソリッドは `--soroe-icon-solid: 1`、2 トーンは `--soroe-icon-tone: 0.2`、シャープは `--soroe-icon-cap: square` と `--soroe-icon-join: miter` です。テーマでは `iconStyle` と `iconCorners` で選びます。1 つだけソリッドにするには `<HeartIcon solid />` と書きます。
 
 ## icons--in-a-theme
 
@@ -63,6 +92,11 @@
 
 `asideResizable` を付けると、端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します。
 `onAsideWidthChange` が幅を知らせるので、次に開いたときのために保存できます。
+
+## components-applayout--folded
+
+`navCollapsible="rail"` にすると、メニューのボタンで行き先が消えずに、アイコンだけの細い列になります。題はアイコンの名前とツールチップに残るので、
+どの項目にも `icon` を付けます。`navResizable` を付けると、`aside` と同じように行き先の端をドラッグして幅を 180px から 480px のあいだで変えられます。
 
 ## components-applayout--narrow
 
@@ -149,6 +183,31 @@
 
 年末まで、週末をのぞく。
 
+## components-chat
+
+アシスタントやほかの人との会話です。メッセージの一覧と、その下の入力欄でできています。
+
+- `Chat` は枠で、高さを決めておく。`ChatMessages` がスクロールし、返事が届いている間は最後を見せ続ける。読む人が上にスクロールすると動かなくなり、ボタンで最後に戻れる
+- `streaming` を付けた `ChatMessage` は、まだ届いている途中。読み上げソフトには、全体が届いたときに 1 回だけ伝わる
+- `ChatInput` では Enter で送り、Shift+Enter で改行する。日本語や中国語の変換を確定する Enter では送らない。スマートフォンでは Enter は改行で、ボタンで送る
+- 部品はどこにも送らない。`onSend` で文字がアプリに渡る。Markdown を描くのもアプリの側
+
+## components-chat--suggestions
+
+始めはメッセージが無い。何を聞けるかをボタンで見せる。
+
+## components-chat--files
+
+`onFiles` を渡すとファイルのボタンが出て、貼り付けとドロップでもファイルを受け取る。ファイルはアプリが持ち、`attachments` で見せる。
+
+## components-chat--people
+
+何人かで話すときは、`named` で書いた人の名前を出す。`Avatar` と時刻も添えられる。
+
+## components-chat--states
+
+吹き出しの無い長い答え（`plain`）、届かなかったメッセージ（`error`。`onRetry` があるとやり直すボタンが出る）、送っている途中のメッセージ（`busy`）、届いている途中の返事。
+
 ## components-choice
 
 選択肢です。1 つだけ選ぶなら `radio`、いくつでも選べるなら `checkbox`。
@@ -161,12 +220,57 @@
 
 カードの形。カードのどこを押しても選べる。キーはラジオボタンと同じ。
 
+## components-colorgroup
+
+好きなパーツを中に置いて作る色選びです。中のパーツはどれも同じ 1 つの色を表し、どれかを動かすとほかも一緒に動きます。色相環の中に四角、円盤とつまみ、色見本と入力欄のように、どう組み合わせても使えます。
+
+- `ColorPicker` は 3 本のつまみでできた出来合いの形。見た目や選び方を変えたいときにパーツを使う
+- どの形も矢印キーで動かせて、読み上げソフトには値が読まれる
+- 正確な色が要るなら `ColorInput` も入れる。形だけでは細かく合わせにくい
+- 色見本には名前を付ける。色の見分けがつきにくい人には、色だけでは伝わらない
+
+## components-colorgroup--channels-and-formats
+
+赤・緑・青のつまみと、書き方を選べる入力欄。
+
+## components-colorgroup--compact
+
+押すとピッカーが開く小さいボタン。`ColorPopover` がグループの代わりになる。
+
+## components-colorgroup--disc-and-brightness
+
+色相と彩度を 1 枚の円盤で選び、明るさは横のつまみで選ぶ。
+
+## components-colorgroup--full
+
+全部を入れた形。面、つまみ、スポイト（使えるブラウザーだけ）、色見本。
+
+## components-colorgroup--plane-and-hue
+
+彩度と明るさを選ぶ四角と、その下に色相のつまみ。
+
+## components-colorgroup--swatches-only
+
+決まった数色から選ぶだけの形。このパーツはグループなしでも使える。
+
+## components-colorgroup--wheel-with-plane
+
+輪になった色相と、その中の四角。
+
+## components-colorgroup--wheel-with-triangle
+
+輪になった色相と、その中の三角。三角は上が色相の色、下が白と黒。
+
+## components-colorgroup--with-opacity
+
+後ろが透ける色。グループに `alpha` を付け、そのためのつまみを置く。
+
 ## components-colorpicker
 
 色相・あざやかさ・明るさ、または色の番号で、好きな色を選びます。
 
 - 決まった数色から選ぶだけなら `ListBox` か `Choices` にし、色の名前も書く
-- 平らな面をつまんで選ぶ形はキーボードと読み上げで使いにくいので作っていない
+- 色相環や、指して選ぶ四角、色見本だけ、透ける色にしたいときは、`ColorGroup` にパーツを置く
 - 選んだ色の上に文字を置くなら、読める濃さかどうかも確かめる
 
 ## components-combobox
@@ -219,11 +323,20 @@
 
 ## components-datatable
 
-並べ替えたり、行を選んだりできる表です。見るだけなら `Table`。
+並べ替え、絞り込み、行の選択ができる表です。見るだけなら `Table`。
 
-- 並べ替えは使う側かサーバーでする。`rows` は並べ終わったものを渡す
+- 列に `value` を渡すと、表がその値で並べ替えて絞り込む。`filter` を付けると、列の見出しに絞り込みが出る
+- `value` が無ければ、使う側かサーバーでする。`onSort` と `onFilter` で受け取り、`rows` は表示するとおりに渡す
 - 最初の列が行の名前になる。数の列は `end` で右にそろえる
 - ページを分けたとき、ほかのページで選んだものは選んだまま残る
+
+## components-datatable--filtered
+
+列の絞り込みは、見出しのボタンから開きます。表の下に、残った行の数が出ます。
+
+## components-datatable--sorted-by-you
+
+サーバーがするように、アプリが並べ替える例です。列に `value` はありません。
 
 ## components-datepicker
 
@@ -281,6 +394,39 @@
 - サーバーでも必ず確かめる。種類はファイルの名前から決まるだけ
 - 場所が無いなら `FileField`。そこにも落とせる
 
+## components-errorpage
+
+ページ全体、またはページの一部を出せないときの画面です。
+
+- `kind` で絵と文が決まる。文は `UiProvider` の言語で出て、`title` と中の文を書けばそちらに替わる
+- 次に何をすればよいかを書き、`actions` に出口を置く。やり直す、戻る、サインインするなど
+- 読む人のせいにしない。コードやスタックトレースは文に入れず、`code` と `details` に分ける。報告する人と調べる人のためのもの
+- クライアントの JavaScript が要らない。500 ならサーバーがそのまま送れ、オフラインならサービスワーカーが出せる
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` は絵だけの部品で、自分で組むレイアウトに使います。読み上げソフトには何も伝えないので、横に文を置きます。
+
+## components-errorpage--kinds
+
+`kind` ごとの絵と文です。ツールバーで言語を変えると、ほかの言語の文を読めます。
+
+## components-errorpage--own-content
+
+いつ戻るか、誰に聞けばよいかなど、アプリだけが知っていることは自分の文で書きます。文の中にリンクを置いてもかまいません。
+
+## components-errorpage--part-of-a-page
+
+`compact` はページの一部に使います。ページのほかの所は動いているので、題の `level` はページの題より下にします。使う人の操作のあとに出るなら `alert` を付けると、出たときに読み上げられます。
+
+## components-errorpage--whole-window
+
+`fill` を付けると画面の高さいっぱいになり、文が真ん中に来ます。
+
+## components-errorpage--details
+
+`details` に技術的なメッセージを入れます。畳んだまま出るので、画面は誰にとっても同じに読めます。エラーを報告する人は開いて写せます。
+
 ## components-feedback
 
 状況を伝える部品です。
@@ -331,7 +477,7 @@ HTML を独立したページとして、その高さのまま見せる。
 
 時間内（`timeout`）に届かないページはそう伝えて、もう一度試せるようにする。ここではフレームが中のページのつながるのを待っている（`awaitLink`）が、この HTML はつながらない。
 
-## components-frame--fit
+## components-frame--fit-height
 
 `fit` を付けると、フレームは中のページの高さに付いていく。別のオリジンのページは `@soroe/ui/frame` の `connectParent` を呼んで自分の高さを伝える。`minHeight` と `maxHeight` で範囲を決められる。
 
@@ -362,6 +508,39 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-frame--themed
 
 `css` は中のページに CSS を入れる。`theme` は、フレームのある場所の色と大きさを `--soroe-*` のプロパティとして中のページに渡す。この HTML は自分の色を持たず、ライトとダークに付いていく。
+
+## components-image
+
+画像です。
+
+- `alt` は必ず書く。画像に何が写っているかを短い言葉で書く。`''` にするのは、横の文章に画像が何も足さないときだけ
+- `ratio` か、ファイルの `width` と `height` を渡す。画像が届いたときにページが動かない
+- 読み込み中は箱が灰色になり、読み込めなかったときは `alt` がそこに出る
+- `zoom` を付けると、押したときに大きく表示される。Escape、閉じるボタン、画像の外を押すと閉じる
+
+## components-image--own-shape
+
+ファイルの `width` と `height` を渡すと、画像は元の形のまま出て、どこも切れない。
+
+## components-image--fit
+
+`cover` は箱いっぱいに広げて端を切る。`contain` は画像の全体を見せる。
+
+## components-image--caption
+
+`caption` は画像の下の 1 行。`alt` の代わりにはならない。
+
+## components-image--zoom
+
+押すと、窓に入る大きさまで画像が大きく表示される。
+
+## components-image--failed
+
+画像を読み込めなかったときは、その場所に `alt` が出る。`onRetry` を渡すと、もう一度試すボタンも出る。
+
+## components-image--own-fallback
+
+`fallback` を渡すと、代わりに別のものを置ける。もう一度試すボタンなどに使う。
 
 ## components-inlineedit
 
@@ -403,6 +582,32 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-listbox--open
 
 開いたままの見本。
+
+## components-mediaseek
+
+プレイヤーの線です。音や動画が今どこにあるかを示し、動かせます。`MediaVolume` は音量です。どちらも `useMedia` の値を受け取ります。`useMedia` は、アプリが置いた `<audio>` や `<video>` の状態を伝えます。
+
+- つかんで引いている間は、線と横の時間だけが動く。`onTimeChange` は離したときに 1 回だけ呼ばれるので、途中で音が途切れない
+- 矢印キーは `step` 秒（5 秒）ずつ動かす。Home と End は両端へ行く
+- 読み上げソフトには時間を言葉で伝える。例: 「3 分 20 秒 のうち 1 分 5 秒」
+- 長さが分かるまでは線を動かせず、時間は `-:--` と出る
+- `buffered` はファイルをどこまで読み込んだかを線に描く
+
+## components-mediaseek--not-known-yet
+
+長さが分かる前です。場所は同じだけ取るので、ファイルを読んだときに周りが動きません。
+
+## components-mediaseek--remaining
+
+右の端に残りの時間を出します。音楽のプレイヤーでよく使う形です。
+
+## components-mediaseek--volume
+
+ミュートの間は線が 0 になります。音を戻すと、前の音量に戻ります。
+
+## components-mediaseek--with-use-media
+
+`useMedia` と使う例です。`<audio>` はアプリが置き、何が起きたかはフックが伝えます。曲はストーリーの中で作っています。
 
 ## components-menu
 
@@ -446,6 +651,11 @@ HTML を独立したページとして、その高さのまま見せる。
 - いまのページには `aria-current` が付き、色・太さと、読み上げの両方で分かる
 - `label` は、ページの中のほかの `nav` と区別できる言葉にする。「ナビゲーション」は要らない（役割として読まれる）
 - `SkipLink` は `body` の先頭に置き、`to` に本文の `id` を書く。Tab キーで最初に出てくる
+
+## components-navigation--icon-only
+
+`compact` を付けると、細い場所のためにアイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。
+アイコンの無い項目は、題の最初の 1 文字を見せます。
 
 ## components-navigation--folded
 
@@ -537,7 +747,8 @@ HTML を独立したページとして、その高さのまま見せる。
 - 時刻は壁の時計に見えるとおりに `2026-12-22T09:30` と書き、終日の予定は `2026-12-22` と書く。見せたいタイムゾーンの時刻にはアプリで直す
 - 同じ時間の予定は横に並ぶ
 - `onOpen` は予定を押したとき、`onCreate` は日のボタンか空いている時間を押したときに呼ばれる
-- `onMove` を渡すと、予定をマウスでつかんで別の日や時刻へ動かせる。Shift と矢印キーでも動かせる。新しい時刻はアプリで予定に入れる
+- `onMove` を渡すと、予定をつかんで別の日や時刻へ動かせる。Shift と矢印キーでも動かせる。指では、予定の上に少し指を置いてから動かす。新しい時刻はアプリで予定に入れる
+- `onResize` を渡すと、予定の下の端をつかんで終わりの時刻を変えられる。Alt と Shift と矢印キーでも変えられる
 
 ## components-schedule--day
 
@@ -607,6 +818,18 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-stat--dashboard
 
 `Card` に 1 つずつ入れて並べます。エラーが増えるのは、矢印が上を向いていても悪い変化です。
+
+## components-swipeactions
+
+操作が後ろにあるリストの行。スマホのアプリでよく見る形です。
+
+- 指で行を横へ押すと操作が出る。行の終わりのボタンでも出るので、マウス、キーボード、スクリーンリーダーではスワイプしなくてよい。Escape で行が元に戻る
+- 操作は 1 つから 3 つで、言葉を付ける。取り消せないことは、操作のあとでも `ConfirmDialog` で先に聞く
+- 行は、自分のリストの `<li>` に 1 つずつ入れる
+
+## components-swipeactions--open
+
+操作を出したままの見本。色を、自動の検査でも見る。
 
 ## components-switch
 
@@ -856,3 +1079,64 @@ HTML を独立したページとして、その高さのまま見せる。
 ## charts-sparkline--in-stats
 
 `Stat` の数字の下に置いた見本。それぞれ `Card` に入れています。
+
+## markdown-markdown
+
+Markdown で書いた文章を Soroe UI の見た目で表示します。CommonMark に加えて、GitHub の表、タスクリスト、打ち消し線、記号なしのリンクを読みます。
+
+- 誰が書いた文章でも安全。文章の中の HTML は書いたとおりに出て、実行されない。リンクと画像の行き先は、ウェブ、メールアドレス、電話番号、自分のサイトだけ
+- サーバーが書いた HTML だけで出来上がる。React ではサーバーコンポーネント
+- `@soroe/ui` とは別のパッケージ `@soroe/markdown` に入っている
+
+## markdown-markdown--table-and-tasks
+
+表は列ごとの揃え方を指定でき、置かれた場所より広いとその場でスクロールします。タスクのチェックボックスは済んだかどうかを示します。押せません。
+
+## markdown-markdown--from-anybody
+
+訪れた人が書いたコメントの見本。`headingLevel` を付けると、コメントの `#` はページの見出しより下の見出しになります。`breaks` を付けると改行がそのまま残り、`images={false}` にすると画像はリンクだけになり、`newTab` を付けるとリンクを開いてもページが残ります。スクリプト、スクリプトを動かそうとする画像、`javascript:` へのリンクは文字になるだけです。
+
+## pdf-pdfviewer
+
+PDF をページの中に、アプリの見た目で表示します。ページをスクロールし、めくり、拡大でき、文字を選んでコピーできます。ファイルを保存するボタンも付けられます。
+
+- `@soroe/ui` とは別のパッケージ `@soroe/pdf` に入っている。ファイルを読むのは pdf.js で、アプリが `pdfjs-dist` を一緒にインストールする。pdf.js は最初のビューアーが現れたときに読み込まれる
+- `label` に何のファイルかを書く。ページの文字は本物の文字なので、読み上げソフトが読む
+- 高さは `className` で決める。描くのは見えているページだけなので、長いファイルも短いファイルと同じくらい軽い
+- PDF の中のスクリプトは決して動かない。フォームにも入力できない
+
+## pdf-pdfviewer--download
+
+`download` を付けると、ファイルを保存するボタンが出ます。文字列を渡すと、保存するファイルの名前になります。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` にすると、1 ページ全体が一度に見えます。数を渡すと倍率になり、1 が 100% です。
+
+## pdf-pdfviewer--japanese
+
+フォントを埋め込んでいない日本語のファイルです。pdf.js の `cmaps/` が要るので、`assets` でその場所を渡しています。文字は読者の端末にある日本語のフォントで描きます。
+
+## pdf-pdfviewer--long-file
+
+500 ページのファイルです。ページ番号を入れると、どのページにもすぐに移動できます。
+
+## pdf-pdfviewer--thumbnails
+
+バーの最初のボタンを押すと、ページの小さな絵が並んだ列が出ます。`thumbnails="open"` なら列は最初から出ています。絵を押すとそのページへ移動し、矢印キーで列の中を移動できます。
+
+## pdf-pdfviewer--search
+
+虫めがねのボタンか、ビューアーの中での Ctrl+F と ⌘F で、ファイル全体を検索します。描いていないページも検索します。Enter で次の場所へ、Shift+Enter で前の場所へ進みます。
+
+## pdf-pdfviewer--links
+
+ファイルの中のリンクは使えます。ファイルの中のページへのリンクはそのページへ移動し、Web のアドレスとメールのアドレスへのリンクは別のタブで開きます。ほかの種類のアドレスと、リンクが実行するものは外します。`links={false}` ですべてのリンクを外せます。
+
+## pdf-pdfviewer--loading
+
+ファイルが届くまでの表示です。最初の 0.3 秒は何も出しません。すぐに届くファイルで表示が一瞬だけ出るのを避けるためです。
+
+## pdf-pdfviewer--failure
+
+PDF ではないファイルです。「もう一度試す」ボタンが出ます。

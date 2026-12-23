@@ -207,4 +207,103 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: 78f18f89c074 -->
+## 出せないページ {#a-page-that-cannot-be-shown}
+
+`ErrorPage` は、ページ全体を出せないときに代わりに出します。アドレスの先に何も無い、読む人に見る権限が無い、サーバーが失敗した、接続が切れた、
+といった場合です。`kind` で絵と文が決まり、文は `UiProvider` の言語で出ます。
+
+```tsx file=src/Missing.tsx live=420
+import { ButtonLink, ErrorPage } from '@soroe/ui/react';
+
+export default function Missing() {
+  return (
+    <ErrorPage
+      kind="notFound"
+      code="404"
+      actions={
+        <ButtonLink href="/" tone="primary">
+          Back to the start
+        </ButtonLink>
+      }
+    />
+  );
+}
+```
+
+- `notFound`（404）: アドレスの先に何も無い
+- `forbidden`（403）: サインインしているが、このページを見る権限が無い
+- `signedOut`（401）: セッションが終わった
+- `serverError`（500）: サーバーが失敗した。`kind` を渡さないとこれになる
+- `maintenance`（503）: しばらくの間、わざと閉じている
+- `offline`: 端末がネットワークにつながっていない
+- `busy`（429）: 一度に来るリクエストが多すぎる
+- `loadFailed`: ページに要るものが届かなかった
+
+自分で `title` と文を書くと、`kind` の文の代わりに出ます。何が起きたかを読む人の言葉で書き、次に何をすればよいかを続けます。読む人のせいには
+しません。`actions` には必ず出口を置いてください。やり直す、戻る、サインインするなどです。題の上の `code` と、`details` の技術的なメッセージは、
+エラーを報告する人と調べる人のためのものです。`details` は誰かが開くまで畳んであります。
+
+<!-- props: ErrorPage -->
+
+## ページの一部が失敗したとき {#a-part-of-a-page-that-failed}
+
+一部だけが失敗したなら、ページのほかの所は動いています。ほかの所は残し、失敗した部分の場所に `compact` の `ErrorPage` を置きます。題の `level` は
+ページの題より 1 つ下にします。`alert` を付けると、出たときに読み上げソフトが読み上げます。使う人の操作のあとに出るときに付けてください。
+
+```tsx file=src/OrdersFailed.tsx live=300
+import { Button, Card, ErrorPage } from '@soroe/ui/react';
+
+export default function OrdersFailed() {
+  return (
+    <Card>
+      <ErrorPage
+        kind="loadFailed"
+        compact
+        level={2}
+        title="The orders could not be loaded"
+        actions={<Button>Try again</Button>}
+        details="GET /api/orders 502"
+      />
+    </Card>
+  );
+}
+```
+
+`ErrorArt` は絵だけの部品で、自分で組むレイアウトに使います（`<ErrorArt kind="offline" />`）。読み上げソフトには何も伝えないので、横に文を
+置いてください。
+
+<!-- props: ErrorArt -->
+
+## JavaScript の要らないエラーページ {#an-error-page-without-javascript}
+
+500 のページはアプリ自体が動かないときに送られ、オフラインのページは何も読み込めないときに出ます。どちらも、ほかに何も要らない 1 枚の HTML
+ファイルでなければなりません。`ErrorPage` はクライアントの JavaScript を使わないので、ビルドのときにそのファイルを書き出せます。
+[hono/jsx](../install.md#honojsx) なら `UiProvider` がスタイルをページに入れます。
+
+```tsx nocheck
+/** @jsxImportSource hono/jsx */
+import { ButtonLink, ErrorPage, UiProvider } from '@soroe/ui/hono';
+
+const page = (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>Offline</title>
+    </head>
+    <body style="margin:0">
+      <UiProvider theme="system">
+        <ErrorPage kind="offline" fill actions={<ButtonLink href="">Try again</ButtonLink>} />
+      </UiProvider>
+    </body>
+  </html>
+);
+
+await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
+```
+
+`fill` を付けると、ページが画面の高さいっぱいになり、背景も塗られます。`theme="system"` は、JavaScript 無しで端末のライト・ダークの設定に
+従います。ファイルは全部の部品のスタイルを含むので、100 KB ほどになります。500 のときはサーバーがこのファイルを送り、オフラインのときのためには
+サービスワーカーに持たせておきます。
+
+<!-- translated from: df67e7a39cd6 -->

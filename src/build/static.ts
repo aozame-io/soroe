@@ -12,7 +12,7 @@ import { log } from '../log';
 import { collectManifest } from '../manifest/build';
 import { buildManifests } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
-import { changedReview, REVIEW_FILE } from '../review/changed';
+import { changedReviews, reviewPoints } from '../review/changed';
 import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
@@ -48,8 +48,11 @@ export type BuildOptions = ConfigOverrides & {
   mode?: 'development' | 'production' | undefined;
   /** `--check`: the same build, but nothing is written and the output folder stays as it is. */
   check?: boolean | undefined;
-  /** `--review <ref>`: adds a review page of the stories changed since the branch forked from this git ref. */
-  review?: string | undefined;
+  /**
+   * `--review <ref>`: adds a review page of the stories changed since the branch forked from this git
+   * ref. Several refs go with the catalogs of `compare`, in their order (src/review/changed.ts).
+   */
+  review?: string | string[] | undefined;
   /** `--mcp <host>`: adds the function that answers `/mcp` on that host (src/build/edge.ts). */
   mcp?: string | undefined;
 };
@@ -137,8 +140,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     config.previewOnly || config.testBuild !== undefined
       ? undefined
       : (async () => buildSearch(config, index, await collected))();
-  const changed =
-    review === undefined || config.previewOnly ? undefined : changedReview(config, index, review);
+  const points = config.previewOnly ? [] : reviewPoints(config.compare, [review ?? []].flat());
+  const changed = points.length === 0 ? undefined : changedReviews(config, index, points);
   const [preview, manager, astro, reviewed, mcpFiles] = await Promise.all([
     bundlePreview(config, page, mode, { coverage, sourceMaps }),
     config.previewOnly ? undefined : buildManager(config),
@@ -159,7 +162,12 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
       : [
           [
             'index.html',
-            managerHtml(config, false, manager, { review: reviewed !== undefined }),
+            managerHtml(config, false, manager, {
+              review: reviewed !== undefined,
+              reviews: Object.fromEntries(
+                points.flatMap((p) => (p.id === undefined ? [] : [[p.id, p.file]])),
+              ),
+            }),
           ] as [string, string],
         ]),
     ['iframe.html', preview.html],
@@ -168,9 +176,9 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...preview.files,
     ...astro,
     ...(await manifests),
-    ...(reviewed === undefined
-      ? []
-      : [[REVIEW_FILE, JSON.stringify(reviewed)] as [string, string]]),
+    ...(reviewed ?? []).map(
+      (list, i) => [points[i]?.file ?? '', JSON.stringify(list)] as [string, string],
+    ),
     ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
     ...mcpFiles,
   ];

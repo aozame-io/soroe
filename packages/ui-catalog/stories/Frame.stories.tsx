@@ -68,7 +68,7 @@ export const Ratio: StoryObj<FrameProps> = {
  * With `fit` the frame follows the height of the page inside. A page of another origin tells its height
  * itself: it calls `connectParent` from `@soroe/ui/frame`. `minHeight` and `maxHeight` keep it in bounds.
  */
-export const Fit: StoryObj<FrameProps> = {
+export const FitHeight: StoryObj<FrameProps> = {
   args: {
     title: 'A page that grows',
     src: INSIDE,

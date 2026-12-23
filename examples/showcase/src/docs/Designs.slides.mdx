@@ -1,0 +1,295 @@
+import { Canvas, Meta } from '@soroe/soroe/blocks';
+
+import * as SalesChartStories from '../components/SalesChart.stories';
+import Ja from './ja/SlideDesigns.mdx';
+import Zh from './zh/SlideDesigns.mdx';
+
+export const translations = { ja: Ja, zh: Zh };
+
+<Meta title="Guide/Slide designs" />
+
+# Slide designs
+
+Thirteen themes and twelve layouts of the slides addon, one slide each. Move with <kbd>←</kbd> <kbd>→</kbd>.
+
+<aside data-slide-notes>
+
+Each slide names its theme or layout in the MDX file: open src/docs/Designs.slides.mdx beside this deck.
+
+</aside>
+
+---
+
+<span data-slide-theme="ink" />
+
+## Theme: ink
+
+Cream paper, a serif, wide margins
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="chalk" />
+
+## Theme: chalk
+
+A blackboard: round letters in the middle
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="blueprint" />
+
+## Theme: blueprint
+
+Fixed-width capitals inside a thin frame
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="sunrise" />
+
+## Theme: sunrise
+
+A warm slope of color, heavy white letters
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="poster" />
+
+## Theme: poster
+
+Black on white, very large headings
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="terminal" />
+
+## Theme: terminal
+
+Green letters on black, small and dense
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="forest" />
+
+## Theme: forest
+
+Dark green, serif headings, a bar down the side
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="candy" />
+
+## Theme: candy
+
+Soft pink, round letters, larger text
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="midnight" />
+
+## Theme: midnight
+
+Navy that deepens, thin light headings
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="kraft" />
+
+## Theme: kraft
+
+Tan paper, a brown serif, words at the bottom
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="signal" />
+
+## Theme: signal
+
+Black capitals on yellow, inside a frame
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="slate" />
+
+## Theme: slate
+
+Gray-blue, smaller calm text, one blue bar
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-theme="contrast" />
+
+## Theme: contrast
+
+White and yellow on black, larger text
+
+- A theme sets colors, fonts, sizes and room
+- The **accent** marks what matters
+
+---
+
+<span data-slide-layout="cover" />
+
+# The coffee shop, 2027
+
+Design system review · `cover`
+
+---
+
+<span data-slide-layout="section" />
+
+## Part 2
+
+What changed in the buttons · `section`
+
+---
+
+<span data-slide-layout="statement" />
+
+### Principle 1 · `statement`
+
+One primary action on every screen.
+
+---
+
+<span data-slide-layout="number" />
+
+## Components shared by both apps · `number`
+
+87%
+
+Up from 61% a year ago
+
+---
+
+<span data-slide-layout="quote" />
+
+> I stopped asking which button to use. The catalog answers it.
+
+A designer on the ordering team · `quote`
+
+---
+
+<span data-slide-layout="image" />
+
+<p>
+  <svg
+    viewBox="0 0 1280 720"
+    preserveAspectRatio="xMidYMid slice"
+    role="img"
+    aria-label="Hills at dusk"
+  >
+    <rect width="1280" height="720" fill="#27456b" />
+    <circle cx="960" cy="230" r="90" fill="#f3c969" />
+    <path d="M0 520 Q320 340 640 500 T1280 430 V720 H0Z" fill="#1c6b58" />
+    <path d="M0 600 Q400 470 800 610 T1280 560 V720 H0Z" fill="#134a3d" />
+  </svg>
+</p>
+
+## Hills at dusk · `image`
+
+---
+
+<span data-slide-layout="compare" />
+
+## Before and after · `compare`
+
+<div data-slide-columns>
+<div>
+
+### Before
+
+Four button styles, picked by habit.
+
+</div>
+<div>
+
+### After
+
+One primary, one quiet. Picked by rule.
+
+</div>
+</div>
+
+---
+
+<span data-slide-layout="code" />
+
+## A story is a few lines · `code`
+
+```tsx
+export const Primary: Story = {
+  args: { children: 'Order now', variant: 'primary' },
+};
+```
+
+---
+
+<span data-slide-layout="figure" />
+
+## Sales, live · `figure`
+
+<Canvas of={SalesChartStories.Bars} sourceState="none" />
+
+---
+
+<span data-slide-layout="summary" />
+
+## To take home · `summary`
+
+- Stories are the source of truth
+- When in doubt, open the catalog
+- One file is talk and handout
+
+---
+
+<span data-slide-layout="agenda" />
+
+## Today · `agenda`
+
+1. Where we were
+2. What we changed
+3. What comes next quarter
+
+---
+
+<span data-slide-layout="center" />
+
+## Thank you
+
+Questions are welcome. · `center`

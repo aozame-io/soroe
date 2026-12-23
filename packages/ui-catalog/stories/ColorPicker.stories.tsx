@@ -12,7 +12,8 @@ import { inEnglish } from './language';
  *
  * - To choose from a few fixed colors, use `ListBox` or `Choices`, and write the names of the
  *   colors
- * - There is no flat area to drag in, because it is hard to use with a keyboard or a screen reader
+ * - For a wheel, a square to point in, swatches alone or a see-through color, put the parts into a
+ *   `ColorGroup`
  * - If text goes on the color, check that it can be read
  */
 const meta: Meta<ColorPickerProps> = {

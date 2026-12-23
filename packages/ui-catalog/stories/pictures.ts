@@ -1,0 +1,36 @@
+/** Small drawings for the stories of pictures, made here: no file, no network, no one else's work. */
+const picture = (width: number, height: number, body: string): string =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">${body}</svg>`,
+  )}`;
+
+/** Green hills under a pale sun, 640 by 360. */
+export const HILLS = picture(
+  640,
+  360,
+  '<rect width="640" height="360" fill="#bcd7f5"/><circle cx="500" cy="96" r="44" fill="#fff3c4"/>' +
+    '<path d="M0 250 Q150 120 320 230 T640 190 V360 H0Z" fill="#6fb38f"/>' +
+    '<path d="M0 300 Q200 210 380 290 T640 270 V360 H0Z" fill="#3f8f6b"/>',
+);
+
+/** A cup of coffee seen from above, 400 by 400. */
+export const CUP = picture(
+  400,
+  400,
+  '<rect width="400" height="400" fill="#f1e4d3"/><circle cx="200" cy="200" r="130" fill="#fffaf2"/>' +
+    '<circle cx="200" cy="200" r="100" fill="#6b4630"/><path d="M150 190 Q200 150 250 200 Q200 250 170 220Z" fill="#c9a27e"/>' +
+    '<rect x="318" y="180" width="60" height="40" rx="20" fill="#fffaf2"/>',
+);
+
+/** A tall lighthouse at night, 300 by 500. */
+export const LIGHTHOUSE = picture(
+  300,
+  500,
+  '<rect width="300" height="500" fill="#1f2a44"/><circle cx="70" cy="80" r="3" fill="#fff"/><circle cx="230" cy="50" r="2" fill="#fff"/>' +
+    '<path d="M150 150 L0 110 V190Z" fill="#ffe9a3" opacity=".5"/><path d="M125 170 H175 L190 430 H110Z" fill="#f4f4f4"/>' +
+    '<rect x="120" y="130" width="60" height="40" fill="#ffd257"/><path d="M112 130 H188 L150 95Z" fill="#c8483b"/>' +
+    '<path d="M119 260 H181 L184 310 H116Z" fill="#c8483b"/><rect y="430" width="300" height="70" fill="#31503f"/>',
+);
+
+/** An address that gives no picture, without asking the network. */
+export const MISSING = 'data:image/png;base64,AAAA';

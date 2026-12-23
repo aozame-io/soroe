@@ -176,6 +176,24 @@ button.event:hover {
   user-select: none;
 }
 
+/* The lower edge of an event, which a pointer takes to make it longer or shorter */
+.grip {
+  position: absolute;
+  z-index: var(--soroe-layer-raised);
+  height: var(--soroe-space-s);
+  touch-action: none;
+  cursor: ns-resize;
+  transform: translateY(-100%);
+}
+
+/* A finger needs more to take hold of. Most of it is below the event: a short event stays one to lift */
+@media (pointer: coarse) {
+  .grip {
+    height: var(--soroe-space-l);
+    transform: translateY(calc(-1 * var(--soroe-space-xs)));
+  }
+}
+
 .event.is-dragged {
   z-index: var(--soroe-layer-raised);
   pointer-events: none;

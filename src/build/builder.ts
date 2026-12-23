@@ -10,6 +10,7 @@ import { DOCGEN_IMPORT, docgenImporter } from '../docgen/sidecar';
 import { isRecord, stringOr } from '../guards';
 import { isVirtual } from '../indexer/customIndexer';
 import { compileMdx, isMdx } from '../indexer/mdx';
+import { mdxImportPlugin } from '../indexer/mdxImportPlugin';
 import { importPathOf } from '../indexer/storiesSpec';
 import { storyHotPlugin } from '../indexer/storyHot';
 import { mockPlugin } from '../mocking/modules';
@@ -179,6 +180,7 @@ export async function bundlePreview(
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
       ...vite.plugins,
       uncompiledPlugin, // after the project's plugins: a .vue or .svelte file none of them took
+      mdxImportPlugin(() => config), // after them too: an .mdx file that a module imports
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
       axeFilePlugin, // axe-core is copied as it is instead of being bundled
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source

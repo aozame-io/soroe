@@ -35,7 +35,9 @@ Set `PW_CHROMIUM=/path/to/chrome` when Playwright's own browser is not installed
 
 `compare.cjs`: per story, soroe via `__SOROE__.test(id)` (render, play, a11y per
 `parameters.a11y.test`), Storybook via its channel events (`storyRendered`/`playFunctionThrewException`...);
-screenshots 1000x750 diffed with pixelmatch (threshold 0.1), >0.5% differing pixels saved to `img/`.
+screenshots 1000x750 diffed with pixelmatch (threshold 0.1), >0.5% differing pixels saved to `img/`;
+the DOM under `#storybook-root` (with shadow trees, without generated ids and class names) compared as
+text, differing pairs saved to `dom/`.
 Docs entries: page rendered text on both sides.
 
 HMR edits (`dev/<name>.json`) change a component the story renders as a component. Ark React's

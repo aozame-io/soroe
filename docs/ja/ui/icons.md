@@ -65,8 +65,60 @@ export default function Ratings() {
 ダークモードなどのテーマのために、ほかにすることはありません。アイコンの色は文字と一緒に変わり、描き直しも起きません。`className`、`style`、`id` など、
 ほかに渡したものは `<svg>` に付きます。
 
-選んだ星のように、閉じた形を塗るときは `fill="currentColor"` を渡します。右から左に読む言語でも、矢印は自動では反転しません。CSS の
+選んだ星のように、閉じた形を塗るときは `fill="currentColor"` か `tone={1}` を渡します。右から左に読む言語でも、矢印は自動では反転しません。CSS の
 `:dir(rtl)` で `scale: -1 1` を付けてください。
+
+## スタイル {#styles}
+
+どのアイコンにも、線、ソリッド、2 トーン、シャープがあります。どれも同じアイコンに CSS を当てるだけなので、テーマの 1 か所でアプリ全体のアイコンを
+変えられ、1 つだけ別のスタイルにもできます。
+
+| スタイル   | 要素の中のアイコンをまとめて変える                       | 1 つだけ変える |
+| ---------- | -------------------------------------------------------- | -------------- |
+| 線         | そのまま                                                 |                |
+| ソリッド   | `--soroe-icon-solid: 1`                                  | `solid`        |
+| 2 トーン   | `--soroe-icon-tone: 0.2`                                 | `tone={0.2}`   |
+| シャープ   | `--soroe-icon-cap: square` と `--soroe-icon-join: miter` |                |
+| 細い・太い | `--soroe-icon-stroke`                                    | `strokeWidth`  |
+
+```tsx file=src/Styles.tsx live
+import { BellIcon, StarIcon } from '@soroe/icons/react';
+
+export default function Styles() {
+  return (
+    <p style={{ fontSize: 24 }}>
+      <BellIcon /> <BellIcon tone={0.2} /> <BellIcon solid /> <StarIcon /> <StarIcon tone={0.2} />{' '}
+      <StarIcon solid />
+    </p>
+  );
+}
+```
+
+変数はどの要素にも書けて、その中のアイコンが従います。次のように書くと、アプリのアイコンが全部ソリッドになり、ページの一部だけ 2 トーンでシャープになります。
+
+```css
+:root {
+  --soroe-icon-solid: 1;
+}
+
+.brand {
+  --soroe-icon-solid: 0;
+  --soroe-icon-tone: 0.2;
+  --soroe-icon-cap: square;
+  --soroe-icon-join: miter;
+}
+```
+
+Soroe UI では、[テーマ](./theming.md#your-own-colors)の `iconStyle`（`'line'`・`'solid'`・`'duotone'`）と `iconCorners` と `iconStroke` で同じことができ、
+部品の中のアイコンも従います。`<UiProvider tokens={{ iconStyle: 'solid' }}>` と書きます。
+
+- **ソリッド**は選んでいるタブやお気に入りのような状態を見せるのにも使えます。`<StarIcon solid={isFavorite} />` と書くか、選ばれたタブに
+  `--soroe-icon-solid: 1` を書きます。アイコンの中の模様は抜きになり、線は 0.3 太くなります。矢印のように線だけのアイコンが隣の塗ったアイコンと
+  同じ重さに見えるようにするためです。ソリッドのテーマの中で 1 つだけ線のままにするには `solid={false}` と書きます
+- **2 トーン**はアイコンの閉じた形を薄く塗ります。濃さは 0（塗らない）から 1（塗りつぶす）です。線だけのアイコンは変わりません
+- **アプリに入るのは import したアイコンだけ**です。ソリッド用に描き直したアイコン（198 個のうち 76 個）には絵が 2 つ入り、1 個につき 0.1 kB ほど増えます。
+  全部をソリッドにするアプリは、線の絵を入れずに済みます。`@soroe/icons/react/solid` から元の名前のまま読み込むか、`StarSolidIcon` のように
+  名前で選びます。この 2 つはいつもソリッドで、線の太さは 1.6（`--soroe-icon-solid-stroke`）です
 
 ## アクセシビリティ {#accessibility}
 
@@ -138,4 +190,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: e5c7ccdbbc3f -->
+<!-- translated from: 3119a903a830 -->

@@ -65,9 +65,52 @@ export default defineConfig({
 bunx soroe build -o review --compare main=./main --compare v2.0=./v2.0
 ```
 
-過去のカタログを Soroe がビルドすることはありません。[プルリクエストで使う](#for-a-pull-request)と同じように、タグやコミットごとに
-ビルドしてください。どれもカタログ 1 つ分なので、アップロードするフォルダは時点 1 つにつきビルド 1 回分だけ大きくなります。
+最初の `=` の前がタイトルになります。ただし `/`・`:`・`?`・`#` のどれかを含むときはタイトルになりません。`=` を含む相対アドレスは
+`./` で始めてください。
+
 カタログは選ばれたときに初めて読み込まれます。
+
+### それぞれの時点から変わったストーリー {#what-changed-since-each-point}
+
+[変わったストーリーの一覧](#the-stories-that-changed)も選んだ時点に合わせて変わります。それぞれのカタログがどの git の ref から
+ビルドされたかを、設定の `ref` で指定します。`--compare` と同じ順に `--review` を 1 つずつ書いても指定できます。
+
+```ts file=soroe.config.ts project=refs
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: [
+    { url: './main', title: 'main' },
+    { url: './v2.0', title: 'v2.0', ref: 'v2.0' },
+  ],
+});
+```
+
+この設定で `soroe build --review origin/main` を実行すると、ref のあるカタログごとに一覧が 1 つ書き出されます。1 つ目は
+`origin/main` から、2 つ目は `v2.0` から変わったストーリーの一覧です。レビューのページには比較と同じ時点のリストが出ます。
+サイドバーは選んだ時点のストーリーに印を付け、ページから開いたストーリーはその時点と比べられます。ref の無いカタログを選ぶと、
+一覧が無いことがページに出ます。一覧には git の履歴が要るので、書き出すのは `--review` を付けたときだけです。
+
+### 過去のカタログをビルドする {#building-the-catalogs-from-before}
+
+過去のカタログを Soroe がビルドすることはありません。カタログごとに、そのコミットの依存関係が要るためです。リリースのたびに
+カタログを公開しているなら、そのアドレスを `compare` に書けば、何もビルドせずに済みます。公開していないなら、ref ごとに
+別のフォルダへ取り出して、そこでビルドします。ビルドは出力先のフォルダを空にするので、今のブランチを先にビルドします。
+
+```sh
+bunx soroe build -o review \
+  --compare main=./main --review origin/main \
+  --compare v2.0=./v2.0 --review v2.0
+for ref in origin/main v2.0; do
+  git worktree add "../at-${ref##*/}" "$ref"
+  (cd "../at-${ref##*/}" && bun install && bunx soroe build -o "$OLDPWD/review/${ref##*/}")
+done
+bunx soroe preview -o review
+```
+
+どれもカタログ 1 つ分なので、アップロードするフォルダは時点 1 つにつきビルド 1 回分だけ大きくなります。タグの中身は
+変わりません。CI ではタグのカタログをコミットをキーにしたキャッシュに置くと、ビルドし直すのは今のブランチと `main` だけに
+なります。
 
 ## プルリクエストで使う {#for-a-pull-request}
 
@@ -124,4 +167,4 @@ git には、ブランチが分かれたところまでの履歴が必要です�
   この場合に一緒にスクロールするには、両方のカタログがこのバージョンの Soroe のものである必要があります。古いバージョンや Storybook のビルドとは、
   別々にスクロールします。ストーリーの中にあるスクロール領域は、いつも別々に動きます。
 
-<!-- translated from: c9dcb17881e7 -->
+<!-- translated from: 555d8133453f -->

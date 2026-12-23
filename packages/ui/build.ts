@@ -152,6 +152,10 @@ export async function buildUi(outdir: string): Promise<void> {
       plugins: [compiled(framework, styles, allCss)],
       splitting: files.length > 0,
       naming: '[name].[ext]',
+      // Without the spaces and with shorter syntax, the scripts are a fifth smaller to install. The names
+      // stay: a component keeps its name in the framework's developer tools and in a stack trace. The
+      // app's own bundler shortens them.
+      minify: { whitespace: true, syntax: true, identifiers: false },
     });
   // The components have hooks and handlers: in a React framework with server components, they are for
   // the browser. A plain function (`todayIn`) stays one that a server component can call.
