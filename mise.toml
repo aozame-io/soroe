@@ -468,6 +468,12 @@ depends = ["setup"]
 # 1 つだけ試すなら `mise run test:types -- react`
 run = "bun tests/types.ts"
 
+[tasks."test:budget"]
+description = "配る大きさ（tarball ごとのファイルの数・大きさ）と、ビルドが読むモジュール・書き出すファイルの量を、上限（tests/budget.json）と比べる。増えたことに、増やした PR で気づくため"
+depends = ["setup"]
+# 要る増加で上限を上げるなら `mise run test:budget -- --update`（理由を PR に書く）
+run = "bun tests/budget.ts"
+
 [tasks."test:e2e"]
 description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"
 depends = ["setup"]

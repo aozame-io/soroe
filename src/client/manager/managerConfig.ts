@@ -1,7 +1,7 @@
 import type { ThemeVars } from '../../theming';
 import type { IndexEntry } from '../../types';
 import type { Locale } from '../i18n';
-import type { SidebarOptions } from './sidebarOptions';
+import type { SidebarOptions } from './sidebar/sidebarOptions';
 
 /** What `layoutCustomisations` functions get (the part of Storybook's `State` they use). */
 export type LayoutState = {

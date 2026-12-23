@@ -71,5 +71,5 @@ export {
   type StatusTypeId,
   type StatusValue,
 } from './status/statusStore';
-export type { SidebarItem, SidebarOptions } from './client/manager/sidebarOptions';
-export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
+export type { SidebarItem, SidebarOptions } from './client/manager/sidebar/sidebarOptions';
+export { controlOrMetaKey, type KeyCollection } from './client/manager/settings/shortcut';

@@ -12,7 +12,7 @@ import type {
   StorySource,
   ViewMode,
 } from '../channel';
-import type { StatusSelection } from './statuses';
+import type { StatusSelection } from './sidebar/statuses';
 import { store } from './store';
 
 type ManagerConfig = {

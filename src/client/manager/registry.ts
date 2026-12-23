@@ -9,8 +9,8 @@ import type { ColorMode } from '../../theming';
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
 import type { ManagerConfig } from './managerConfig';
-import { matchShortcut, type KeyCollection, type KeyEventLike } from './shortcut';
-import { keysOf } from './shortcuts';
+import { matchShortcut, type KeyCollection, type KeyEventLike } from './settings/shortcut';
+import { keysOf } from './settings/shortcuts';
 
 export type { ManagerConfig } from './managerConfig';
 
@@ -36,7 +36,7 @@ export type Content = Node | string | null | undefined;
 
 /**
  * A Preact element, which Soroe's own tools and panels return. Its type is not named here: addon authors' type
- * checks read this file, and they have no Preact (tests/managerTypes.test.ts).
+ * checks read this file, and they have no Preact (tests/manager/managerTypes.test.ts).
  */
 export type OwnView = { type: unknown; props: object; key: unknown };
 

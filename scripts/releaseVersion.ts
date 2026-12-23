@@ -1,5 +1,5 @@
 /**
- * 版の形と進み方の決まり（scripts/release.ts から使う。試験は tests/releaseVersion.test.ts）。
+ * 版の形と進み方の決まり（scripts/release.ts から使う。試験は tests/repo/releaseVersion.test.ts）。
  * 入出力を持たない計算だけをここに置く。
  */
 

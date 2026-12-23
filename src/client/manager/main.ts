@@ -10,17 +10,11 @@ import { currentLocale, setLocale } from '../i18n';
 import { fetchIndex, shareIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
-import { belowTree } from './belowTree';
-import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
-import { renderCompare } from './compare';
+import { postToGrid, registerGrid, renderGrid, restartGrid } from './canvas/grid';
+import { listenToViewport } from './canvas/viewportResize';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
-import { firstEntryId, firstStoryId } from './firstEntry';
-import { postToGrid, registerGrid, renderGrid, restartGrid } from './grid';
-import { IndexErrors } from './indexErrors';
-import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
-import { uiLocale } from './locale';
 import { applyManagerConfig, applyUrlLayout } from './managerLayout';
 import {
   arrivedAt,
@@ -29,35 +23,41 @@ import {
   requestSelected,
   resetStoryState,
 } from './messages';
-import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
-import { renderPage } from './pages';
-import { renderPanel } from './panel';
-import { listenToResizer } from './panelResizer';
-import { keepTabsInRow } from './panelTabsOverflow';
-import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries } from './refs';
+import { renderPanel } from './panels/panel';
+import { listenToResizer } from './panels/panelResizer';
+import { keepTabsInRow } from './panels/panelTabsOverflow';
 import { dispatchEvent, getConfig, onConfig } from './registry';
-import { onReviewMessage, registerReview, renderReviewChrome } from './review';
-import { RowMenuButton } from './rowMenuButton';
-import { listenToSearch } from './search';
-import { registerSettings } from './settings';
-import { sidebarData } from './sidebarData';
-import { drawSidebar } from './sidebarDraw';
-import { installSidebarMenu, installTagFilter } from './sidebarPopups';
-import { listenToSidebarResizer } from './sidebarResizer';
-import { ancestorKeys } from './sidebarTree';
+import { loadChanges, onChangesMessage, renderChangesButton } from './review/changes';
+import { renderCompare } from './review/compare';
+import { onReviewMessage, registerReview, renderReviewChrome } from './review/review';
+import { listenToSearch } from './search/search';
+import { refreshTexts } from './search/textResults';
+import { handleShortcut, installKeyboard } from './settings/keyboard';
+import { uiLocale } from './settings/locale';
+import { renderPage } from './settings/pages';
+import { registerSettings } from './settings/settings';
+import { belowTree } from './sidebar/belowTree';
+import { firstEntryId, firstStoryId } from './sidebar/firstEntry';
+import { IndexErrors } from './sidebar/indexErrors';
+import { closeNarrowSidebar, listenToNarrow } from './sidebar/narrowSidebar';
+import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries } from './sidebar/refs';
+import { RowMenuButton } from './sidebar/rowMenuButton';
+import { sidebarData } from './sidebar/sidebarData';
+import { drawSidebar } from './sidebar/sidebarDraw';
+import { installSidebarMenu, installTagFilter } from './sidebar/sidebarPopups';
+import { listenToSidebarResizer } from './sidebar/sidebarResizer';
+import { ancestorKeys } from './sidebar/sidebarTree';
 import { config, state, store } from './state';
-import { onTestsMessage } from './testState';
-import { installTestWidget, renderTestWidget } from './testWidget';
-import { refreshTexts } from './textResults';
-import { renderToolbar } from './toolbarDraw';
-import { drawToolbarOnce } from './toolbarOnce';
-import { keepToolsInRow } from './toolbarOverflow';
+import { onTestsMessage } from './testing/testState';
+import { installTestWidget, renderTestWidget } from './testing/testWidget';
+import { renderToolbar } from './toolbar/toolbarDraw';
+import { drawToolbarOnce } from './toolbar/toolbarOnce';
+import { keepToolsInRow } from './toolbar/toolbarOverflow';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 import { layoutParams } from './urlParams';
-import { listenToViewport } from './viewportResize';
 
-import row from './tree.module.css';
+import row from './sidebar/tree.module.css';
 
 /** The story whose ancestors were last expanded in the sidebar. */
 let revealed: string | undefined;

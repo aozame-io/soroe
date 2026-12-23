@@ -3,11 +3,11 @@ import { LOCALE_GLOBAL } from '../../addons/i18n/shared';
 import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../csf/urlArgs';
 import { refIframeUrl } from '../../options/refs';
 import { followsBrowser } from './componentChoices';
-import { isPage } from './pages';
-import { refEntryOf } from './refs';
+import { readTagsParam, tagsParam } from './search/tagFilter';
+import { isPage } from './settings/pages';
+import { refEntryOf } from './sidebar/refs';
+import { parseStatusesParam, statusesParam } from './sidebar/statuses';
 import { COMPARE_VIEWS, state } from './state';
-import { parseStatusesParam, statusesParam } from './statuses';
-import { readTagsParam, tagsParam } from './tagFilter';
 import { customParams } from './urlParams';
 
 const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
