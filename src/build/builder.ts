@@ -51,6 +51,18 @@ const RENDERERS = ownDir('#internal/renderers/vanilla');
 const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>/gu;
 
 /**
+ * The relative imports of a file in `dir`, as whole paths. With forward slashes: a `\` of a Windows
+ * path would be an escape in the string of the code.
+ */
+export function pointedBack(source: string, dir: string, toPath = resolve): string {
+  return source.replaceAll(
+    RELATIVE_IMPORT,
+    (_m, head: string, q: string, spec: string) =>
+      `${head}${q}${toPath(dir, spec).replaceAll('\\', '/')}${q}`,
+  );
+}
+
+/**
  * Built-in renderers import `react`, `react-dom` or `hono` by name, which from soroe's folder
  * resolve to a *second* copy when soroe is linked (workspaces, `npm link`, `file:`): two
  * Reacts → "Invalid hook call". So the renderer is copied into the project's cache dir, where the
@@ -58,11 +70,7 @@ const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>
  */
 async function localRenderer(config: ResolvedConfig): Promise<string> {
   if (dirname(config.rendererPath) !== RENDERERS) return config.rendererPath;
-  const source = await Bun.file(config.rendererPath).text();
-  const code = source.replaceAll(
-    RELATIVE_IMPORT,
-    (_m, head: string, q: string, spec: string) => `${head}${q}${resolve(RENDERERS, spec)}${q}`,
-  );
+  const code = pointedBack(await Bun.file(config.rendererPath).text(), RENDERERS);
   const target = join(config.cacheDir, 'renderers', basename(config.rendererPath));
   await writeIfChanged(target, code);
   return target;

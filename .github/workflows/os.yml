@@ -1,0 +1,54 @@
+# Windows と macOS で、Soroe の一通り（init・index・build・dev・test）が動くかを見る（tests/osSmoke.ts）。
+#
+# **PR の CI は増やさない。** ふだんの検査（ci.yml）は Linux だけで回し、ここは 1 日 1 回と、手で起こしたときに走る。
+# 必須チェックにもしない。落ちたら、次の日までに直す。
+# PR で走るのは、このワークフローか試験そのものを変えたときだけ（変えたものが動くかを、マージの前に見るため）。
+#
+# リポジトリが公開なので、Windows と macOS のランナーに料金はかからない。
+name: OS
+
+on:
+  schedule:
+    # 毎日 18:17 UTC（日本の 3:17）。毎時 0 分は混むので外す
+    - cron: '17 18 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/os.yml'
+      - 'tests/osSmoke.ts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # mise が GitHub の API を叩くときの制限を緩める（ツールの版の解決）
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  smoke:
+    name: 一通り動くか（${{ matrix.os }}）
+    strategy:
+      # 片方が落ちても、もう片方は最後まで見る
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 鍵（GITHUB_TOKEN）を .git に残さない（zizmor の artipacked）
+          persist-credentials: false
+      - name: mise（bun と依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.13
+          # 検査のツール（gitleaks など）は要らない。bun だけ入れる。依存関係は mise.toml の postinstall が入れる
+          install_args: bun
+          cache: true
+      - run: bun tests/osSmoke.ts

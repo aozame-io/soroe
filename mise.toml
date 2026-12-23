@@ -456,6 +456,12 @@ depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
 run = "bun tests/install.ts"
 
+[tasks."test:os"]
+description = "小さいプロジェクトで init・index・build・dev・test を順に起こし、いまの OS で一通り動くか確かめる（Windows と macOS のランナーが毎日回す。.github/workflows/os.yml）"
+depends = ["setup"]
+# 段を選ぶなら `mise run test:os -- init build`
+run = "bun tests/osSmoke.ts"
+
 [tasks."test:types"]
 description = "公開するのと同じ形の tarball を、フレームワークごとのふつうの tsconfig のプロジェクト（tests/fixtures/typecheck）に入れ、tsc が通るか、Soroe のソースではなく型の宣言だけを読むかを確かめる"
 depends = ["setup"]

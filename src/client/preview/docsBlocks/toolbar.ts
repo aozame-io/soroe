@@ -1,8 +1,8 @@
 /**
  * Storybook's `<Canvas withToolbar>` (`parameters.docs.canvas.withToolbar`): buttons over a story of
- * a docs page that zoom it, and a link that opens it alone in a new tab.
+ * a docs page that zoom it and render it anew, and a link that opens it alone in a new tab.
  */
-import { external, reset, zoomIn, zoomOut } from '#icons/drawings';
+import { external, reload, reset, zoomIn, zoomOut } from '#icons/drawings';
 
 import { t, uiLang } from '../../i18n';
 import { h } from '../docsParts';
@@ -11,6 +11,16 @@ import css from '../docs.module.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const STEP = 1.25;
+
+/** Sent to a story's place by "Reload story": the docs page mounts the story anew. */
+export const REMOUNT = 'soroe:remount';
+
+/** Renders the story from the start: a story in an iframe loads its page again. */
+function remount(mount: HTMLElement): void {
+  const frame = mount.querySelector('iframe');
+  if (frame === null) mount.dispatchEvent(new Event(REMOUNT));
+  else frame.contentWindow?.location.reload();
+}
 
 function drawing(d: string): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
@@ -67,6 +77,9 @@ export function canvasToolbar(mount: HTMLElement, storyId: string): HTMLElement 
     }),
     button(t('Reset zoom'), reset, () => {
       zoom(1);
+    }),
+    button(t('Reload story'), reload, () => {
+      remount(mount);
     }),
     open,
   );
