@@ -19,7 +19,9 @@ AI コーディングエージェントがソースを grep したり実在し�
 - **コンポーネント**: コンポーネントの id（ストーリーの id の `--` より前）ごとに 1 件。props は
   [ArgTypes ブロック](../writing-docs/autodocs.md#docgen)と同じ docgen から取ります（JSX のコンポーネントは
   `reactDocgenTypescript`、Vue は TypeScript での記述）。説明は meta の上の JSDoc、無ければコンポーネントのものです。
-  コンポーネントの `@summary` などの JSDoc タグも残ります。
+  コンポーネントの `@summary` などの JSDoc タグも残ります。meta の
+  [`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents) に書いたコンポーネントの情報も、同じ形で
+  そのコンポーネントの項目の中に入ります。
 - **ストーリー**: それぞれのストーリーと、args から作ったコード片。ストーリーを実行せずにソースから読みます。
 
   ```tsx nocheck
@@ -103,4 +105,4 @@ arg を、Soroe が描画するときと同じくリスナー（`@something=${�
 コード片の args は、整形し直さずにストーリーファイルに書かれたまま残します。Storybook の `template`（ライブコードに使う）は
 書き出しません。
 
-<!-- translated from: d375fd4b1192 -->
+<!-- translated from: f66f0179c388 -->

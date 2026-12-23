@@ -19,7 +19,9 @@ Storybook 11.0 writes (`"v": 1`).
 - **Components**: one entry per component id (the part of a story id before `--`). The props come from
   the same docgen as the [ArgTypes block](../writing-docs/autodocs.md#docgen) (`reactDocgenTypescript`
   for JSX components, a TypeScript description for Vue). The description is the JSDoc above the meta,
-  or else the component's; `@summary` and other JSDoc tags of the component are kept.
+  or else the component's; `@summary` and other JSDoc tags of the component are kept. The meta's
+  [`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents) are described the
+  same way, inside the component's entry.
 - **Stories**: each story with a code snippet made from its args, read from the source without running it:
 
   ```tsx nocheck
