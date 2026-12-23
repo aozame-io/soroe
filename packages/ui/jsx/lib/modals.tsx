@@ -8,22 +8,41 @@ import { Button, IconButton } from '../button';
 import { Dialog, DialogActions, type DialogProps } from '../dialog';
 import { useWords } from './context';
 import { linkOf } from './follow';
+import { aboveKeyboard, pullToClose } from './sheet';
 
 import s from './modals.module.css';
 
 export type DrawerProps = DialogProps & {
-  side?: 'start' | 'end';
+  /**
+   * `bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and
+   * pulling its handle down closes it, as the close button does.
+   */
+  side?: 'start' | 'end' | 'bottom';
   /** The name of the button that closes it: `Close`. */
   closeLabel?: string;
 };
 
 /**
- * A `Dialog` at the side of the window, for a menu on small screens or the details of a row. Following
- * a link in it closes it, as the page may change without being loaded.
+ * A `Dialog` at an edge of the window, for a menu on small screens, the details of a row, or at the
+ * bottom the choices of a phone app. Following a link in it closes it, as the page may change without
+ * being loaded.
  */
 export function Drawer({ side = 'end', closeLabel, className, children, ...props }: DrawerProps) {
   const words = useWords();
   const closeRef = useRef<HTMLSpanElement>(null);
+  const handleRef = useRef<HTMLSpanElement>(null);
+  const isSheet = side === 'bottom';
+  useEffect(() => {
+    const handle = handleRef.current;
+    const dialog = handle?.closest('dialog');
+    if (handle === null || dialog === null || dialog === undefined) return undefined;
+    const stopPull = pullToClose(handle, dialog);
+    const stopKeyboard = aboveKeyboard(dialog);
+    return () => {
+      stopPull();
+      stopKeyboard();
+    };
+  }, [isSheet]);
   useEffect(() => {
     const dialog = closeRef.current?.closest('dialog');
     if (dialog === null || dialog === undefined) return undefined;
@@ -34,7 +53,17 @@ export function Drawer({ side = 'end', closeLabel, className, children, ...props
     return () => dialog.removeEventListener('click', onClick);
   }, []);
   return (
-    <Dialog {...props} className={cx(s['drawer'], side === 'start' && s['is-start'], className)}>
+    <Dialog
+      {...props}
+      className={cx(
+        s['drawer'],
+        side === 'start' && s['is-start'],
+        isSheet && s['is-bottom'],
+        className,
+      )}
+    >
+      {/* Only for a finger or the mouse: the button beside it closes the sheet for everyone */}
+      {isSheet ? <span ref={handleRef} className={s['handle']} aria-hidden="true" /> : null}
       <span ref={closeRef} className={s['close']}>
         <IconButton icon={<CloseIcon />} label={closeLabel ?? words.close} closes={props.id} />
       </span>

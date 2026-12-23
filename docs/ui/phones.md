@@ -15,6 +15,40 @@ your page has to do.
 - **The edges of the device**: `Drawer`, the toasts and the bar of `AppLayout` stay out of the notch and of the bar to
   swipe home; see [below](#the-edges-of-the-device)
 
+## A sheet from the bottom
+
+`<Drawer side="bottom">` comes up from the bottom of the window, where the thumb is. It is as high as what is in it, and
+what is too long scrolls inside.
+
+```tsx file=src/SortSheet.tsx live=320
+import { Button, Drawer, NavList } from '@soroe/ui/react';
+
+export default function SortSheet() {
+  return (
+    <>
+      <Button opens="sort">Sort…</Button>
+      <Drawer id="sort" title="Sort the orders" side="bottom">
+        <NavList
+          label="Sort the orders"
+          items={[
+            { title: 'Newest first', href: '?sort=new', current: true },
+            { title: 'Oldest first', href: '?sort=old' },
+            { title: 'By total', href: '?sort=total' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+- It closes with its close button, with Escape, or by pulling its handle down. Pulled down by more than three tenths of
+  its height it closes, however slowly; a short pull that is held still, or a pull upwards, lets it go back. A quick flick
+  down closes it too
+- The pull is an extra for fingers. Nothing in a sheet should work by swiping only
+- When a field in it has the focus, the sheet stays above the keyboard on the screen
+- On a wide window it is at most 560px wide, in the middle. For a desktop, a `Dialog` or a `Popover` is often the better choice
+
 ## Actions behind a row
 
 A phone app keeps what you do with a row of a list behind the row: a finger pushes the row aside. `SwipeActions` is such a
