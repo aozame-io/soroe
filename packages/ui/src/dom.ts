@@ -43,12 +43,17 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs ?? {})) {
-    if (v === undefined || v === null || v === false) continue;
+    if (v === undefined || v === null || v === false || k === 'value') continue;
     if (typeof v === 'function') {
       if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
     } else setProp(el, k, v);
   }
   append(el, children);
+  // Last: an input fits its value to the type, min, max and step it has at that moment, and a
+  // select picks among the options it has
+  const value = attrs?.['value'];
+  if (value !== undefined && value !== null && value !== false && typeof value !== 'function')
+    setProp(el, 'value', value);
   return el;
 }
 

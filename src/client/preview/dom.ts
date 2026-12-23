@@ -2,8 +2,9 @@
 import { THEME_GLOBAL } from '../../addons/themes/shared';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridSettings } from '../addons';
-import type { ViewMode } from '../channel';
+import type { ToManager, ViewMode } from '../channel';
 import { plainText } from './plainText';
+import { playRunning } from './play/going';
 import { applyVision } from './vision';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
@@ -146,7 +147,27 @@ export function startPage(view: ViewMode, id: string, layout: unknown): void {
 
 const TYPING = /^(?:INPUT|TEXTAREA|SELECT)$/u;
 
-/** Keys pressed there are text, not shortcuts. */
-export function isTyping(target: EventTarget | null): boolean {
+/**
+ * The key was pressed where text is written, so it is no shortcut. Inside a shadow root the event
+ * reaches the page with the host as its target: the first of its path is the element itself.
+ */
+function isTyping(event: Event): boolean {
+  const target = event.composedPath()[0] ?? event.target;
   return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
+}
+
+/** Forwards keyboard shortcuts to the manager when the focus is inside the iframe. */
+export function forwardShortcuts(post: (msg: ToManager) => void): void {
+  document.addEventListener('keydown', (e) => {
+    // Keys that a play function presses are part of the story, not the user's shortcuts
+    if (isTyping(e) || (!e.isTrusted && playRunning())) return;
+    post({
+      type: 'shortcut',
+      key: e.key,
+      code: e.code,
+      shift: e.shiftKey,
+      alt: e.altKey,
+      meta: e.metaKey || e.ctrlKey,
+    });
+  });
 }

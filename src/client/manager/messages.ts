@@ -13,12 +13,12 @@ import type { App } from './app';
 import { isHeld } from './autoplay';
 import { drawDevice } from './canvasSize';
 import { startingGlobals } from './componentSettings';
-import { applyViewport, syncA11y } from './layout';
+import { applyLayout, applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
 import { setCanvasLoading } from './ui';
 import { uiTheme } from './uiMode';
-import { applyUrlGlobals, syncUrl, urlArgsApplied } from './url';
+import { applyUrlGlobals, readUrl, syncUrl, urlArgsApplied } from './url';
 
 /** Storybook's default for `configureActions({ limit })`. */
 const MAX_ACTIONS = 50;
@@ -149,11 +149,14 @@ export function handlePreviewMessage(
       break;
     }
     case 'action': {
+      // A story that was left may still be running (its play function): not this story's
+      if (msg.id !== state.selectedId) return;
       logAction(msg);
       app.renderPanel();
       break;
     }
     case 'playStatus': {
+      if (msg.id !== state.selectedId) return;
       const waited = isHeld();
       state.play = { status: msg.status, steps: msg.steps, error: msg.error };
       app.renderPanel();
@@ -192,4 +195,35 @@ export function handlePreviewMessage(
       break;
     }
   }
+}
+
+let arrived: string | undefined;
+
+/** Whether back or forward has just led to this story (asked once). */
+export function arrivedAt(id: string): boolean {
+  const yes = arrived === id;
+  arrived = undefined;
+  return yes;
+}
+
+/** Back and forward in the browser. */
+export function listenToHistory(app: App, renderPage: () => void): void {
+  globalThis.addEventListener('popstate', () => {
+    const was = state.selectedId;
+    readUrl();
+    if (state.selectedId !== was) {
+      // Another story: what the panels held of the one that was left goes (its args would be
+      // written to this address). That also drops the args of the address, so it is read again.
+      resetStoryState();
+      readUrl();
+      arrived = state.selectedId;
+    }
+    renderPage();
+    if (state.page === undefined) {
+      if (state.selectedId !== undefined) app.select(state.selectedId, false);
+    } else {
+      applyLayout(app);
+      app.renderSidebar();
+    }
+  });
 }
