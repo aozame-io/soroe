@@ -117,6 +117,18 @@ Google Fonts からフォントを読み込めるので、ページはそのま�
 - **フォームの送り先がありません。** `onSubmit` をページの中で受け、`event.preventDefault()` を呼びます
 - **ほかのホストへは通信できません。** ページに出すデータはページの中に書きます
 
+### Claude Docs の文書の中で {#in-a-claude-doc}
+
+Claude Docs の文書の見た目は決まっていて、本文とグラフに Soroe UI の部品や色は使えません。文章は文書に書き、動く部分（並べ替える表、フォーム、
+ダッシュボード）は Soroe UI でアーティファクトにして、文書の中に出します。アーティファクトのリンクだけを 1 つの段落に置き、`live=1` を付けます。
+
+```md
+[Orders this week](https://claude.ai/artifact/…?live=1)
+```
+
+アーティファクトは文書の中のリンクの下で動きます。Safari、iPhone、iPad と書き出したファイルでは、リンクだけが出ます。文書を読む人には、
+アーティファクトを開く権限も必要です。
+
 ### Claude に使わせる {#tell-claude-to-use-it}
 
 Claude は何も言われなければ Soroe UI を知りません。次の文を依頼か、プロジェクトの指示か、スキルに入れてください。
@@ -143,4 +155,4 @@ Build this page with Soroe UI (@soroe/ui), in one HTML file without a build step
 - **オフライン。** ページは開くたびに CDN を必要とします
 - **型。** 書いた props は何にも検査されません。間違った prop はエラーにならずに無視されます
 
-<!-- translated from: 182e4110144d -->
+<!-- translated from: 8a256e067a4c -->

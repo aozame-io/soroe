@@ -113,6 +113,17 @@ Artifact 有三点特别之处：
 - **表单无处提交。** 在页面中处理 `onSubmit`，并调用 `event.preventDefault()`
 - **不能请求其他主机。** 把页面要显示的数据写在页面里
 
+### 在 Claude Docs 文档中 {#in-a-claude-doc}
+
+Claude Docs 文档有自己固定的外观：正文和图表不能使用 Soroe UI 的组件或颜色。文字写在文档里，会动的部分（可排序的表格、表单、
+仪表盘）用 Soroe UI 做成 Artifact，再显示在文档中。把 Artifact 的链接单独放在一个段落里，并加上 `live=1`：
+
+```md
+[Orders this week](https://claude.ai/artifact/…?live=1)
+```
+
+Artifact 会在文档中链接的下方运行。Safari、iPhone、iPad 和导出的文件只显示链接。阅读文档的人也需要有打开该 Artifact 的权限。
+
 ### 让 Claude 使用它 {#tell-claude-to-use-it}
 
 Claude 本身并不了解 Soroe UI。请把下面这段文字放进你的请求、项目指令或技能中：
@@ -139,4 +150,4 @@ Build this page with Soroe UI (@soroe/ui), in one HTML file without a build step
 - **离线。** 页面每次打开都需要 CDN
 - **类型。** 没有任何东西检查你写的 props。写错的 prop 会被忽略，不会报错
 
-<!-- translated from: 182e4110144d -->
+<!-- translated from: 8a256e067a4c -->

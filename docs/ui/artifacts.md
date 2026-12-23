@@ -116,6 +116,19 @@ Claude can publish a page like the one above as an artifact. An artifact may loa
 - **Nowhere to send a form.** Handle `onSubmit` in the page, with `event.preventDefault()`
 - **No requests to other hosts.** Put the data the page shows into the page
 
+### In a Claude Doc
+
+A Claude Doc keeps its own look: its text and charts cannot take the components or the colors of Soroe UI. Write the text in the
+Doc, build the part that moves (a table to sort, a form, a dashboard) as an artifact with Soroe UI, and show it in the Doc. The
+link of the artifact goes alone in a paragraph, with `live=1`:
+
+```md
+[Orders this week](https://claude.ai/artifact/…?live=1)
+```
+
+The artifact then runs in the Doc, below the link. Safari, iPhones, iPads and exported files show only the link. Everyone who
+reads the Doc needs access to the artifact, too.
+
 ### Tell Claude to use it
 
 Claude does not know Soroe UI by itself. Put this into your request, your project instructions or a skill:
