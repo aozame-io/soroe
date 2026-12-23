@@ -10,7 +10,6 @@ import {
   aliasText,
   deeper,
   escapeRe,
-  forgetPackageFiles,
   locate,
   readModule,
   substitute,
@@ -21,6 +20,7 @@ import {
 } from './declarations';
 import { enumType } from './enums';
 import { observing, seenAgain, type Seen } from './observed';
+import { packageMemos } from './packageMemos';
 import { describeType, jsDoc, matching, splitMembers, splitTop, stripComments } from './source';
 
 export type DocgenType = {
@@ -90,12 +90,7 @@ function declaredHere(name: string, here: FileCtx, args: readonly string[]): Pro
 
 /** Package declarations read so far (a copy is handed out), with what reading each looked at. */
 const packageProps = new Map<string, { props?: Props | undefined; seen?: Seen }>();
-
-/** Forgets everything read from packages, as a new process has (for tests that change packages). */
-export function forgetPackages(): void {
-  packageProps.clear();
-  forgetPackageFiles();
-}
+packageMemos.push(packageProps);
 
 /** The props of the type `name<args>`, declared here or in a module it comes from. */
 function declaredProps(

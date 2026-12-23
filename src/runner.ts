@@ -41,6 +41,8 @@ export type TestOptions = ConfigOverrides & {
    * committed since it forked from it (`--changed [ref]`).
    */
   changed?: true | string | undefined;
+  /** Only run this part of the stories (`--shard 2/3`). */
+  shard?: Shard | undefined;
   /** Print nothing: the caller reports the summary itself. */
   quiet?: boolean | undefined;
   /** Chrome / Chromium executable. Defaults to `BUN_CHROME_PATH` or Bun's auto-detection. */
@@ -86,15 +88,29 @@ export function selectStories(
   entries: IndexEntry[],
   filter?: string,
   only?: ReadonlySet<string>,
+  shard?: Shard,
 ): { run: IndexEntry[]; skipped: number } {
   const stories = entries.filter((e) => e.type === 'story' && (only?.has(e.id) ?? true));
-  const matching =
+  const matching = shardStories(
     filter === undefined
       ? stories
-      : stories.filter((e) => e.id.includes(filter) || e.title.includes(filter));
+      : stories.filter((e) => e.id.includes(filter) || e.title.includes(filter)),
+    shard,
+  );
   const run = matching.filter((e) => e.tags.includes('test'));
   return { run, skipped: matching.length - run.length };
 }
+
+/** Part `index` of `count` (from 1), as in Vitest's and Jest's `--shard`. */
+export type Shard = { index: number; count: number };
+
+/**
+ * The stories of one part. Every story is in exactly one part, in the order of the catalog, and
+ * they are dealt out in turn: the parts differ by one story at most (the skipped ones counted),
+ * and the stories of a heavy component are spread over all of them.
+ */
+const shardStories = <T>(run: readonly T[], shard?: Shard): T[] =>
+  shard === undefined ? [...run] : run.filter((_, i) => i % shard.count === shard.index - 1);
 
 /**
  * Like Storybook's test-runner (Jest): one fewer than the CPUs. But two on two CPUs (small CI
@@ -109,6 +125,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     filter,
     only: chosen,
     changed,
+    shard,
     quiet = false,
     browser,
     timeout = 15_000,
@@ -148,7 +165,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     const source = errorSource(outDir, built.root);
     const config = (): ReturnType<typeof loadConfig> => loadConfig(opts.cwd, buildOptions);
     const only = await onlyChanged(changed, chosen, index, config);
-    const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
+    const { run, skipped } = selectStories(Object.values(index.entries), filter, only, shard);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
     const open = () => openView(url, browser, timeout, coverage);
@@ -247,9 +264,9 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
             ),
     };
     if (visualRun === undefined) return summary;
-    // Every story was screenshotted (no text filter, none failed before): unused baselines are obsolete.
+    // Every story was screenshotted (no filter, not one part of them, none failed before): unused baselines are obsolete.
     const all = done.length === run.length && done.every((d) => d.shot);
-    const complete = filter === undefined && only === undefined && all;
+    const complete = filter === undefined && only === undefined && shard === undefined && all;
     return {
       ...summary,
       visual: { results: visual, report: await finishVisual(visualRun, visual, complete) },
