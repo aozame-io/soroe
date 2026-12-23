@@ -12,7 +12,11 @@
 
 ## icons--props
 
-大きさ・色・線の太さ・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+大きさ・色・線の太さ・塗る濃さ（`tone`）・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+
+## icons--styles
+
+同じアイコンの 4 つのスタイルです。どれも、囲む要素の CSS で変えます。ソリッドは `--soroe-icon-solid: 1`、2 トーンは `--soroe-icon-tone: 0.2`、シャープは `--soroe-icon-cap: square` と `--soroe-icon-join: miter` です。テーマでは `iconStyle` と `iconCorners` で選びます。1 つだけソリッドにするには `<HeartIcon solid />` と書きます。
 
 ## icons--in-a-theme
 

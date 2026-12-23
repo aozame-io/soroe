@@ -180,9 +180,10 @@ export default {
       ignoreDependencies: ['@soroe/addon-a11y', '@soroe/addon-mdx'],
       project: ['**/*.{ts,tsx}'],
     },
-    // アイコン。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
+    // アイコン。pack.ts が src/all.ts をフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
+    // cut.ts はソリッドの絵を描くときにコマンドで使う
     'packages/icons': {
-      entry: ['src/runtime.*.ts'],
+      entry: ['src/runtime.*.ts', 'src/all.ts', 'cut.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // チャート。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）

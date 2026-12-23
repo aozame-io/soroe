@@ -61,7 +61,53 @@ export default function Ratings() {
 
 深色模式和其他主题不需要额外设置：图标随文字一起变化，不会重新渲染。传入的其他内容（`className`、`style`、`id` 等）都会加到 `<svg>` 上。
 
-要填充闭合的形状（例如选中的星形），请传入 `fill="currentColor"`。在从右向左阅读的语言中，箭头不会自动翻转，请在 CSS 中配合 `:dir(rtl)` 使用 `scale: -1 1`。
+要填充闭合的形状（例如选中的星形），请传入 `fill="currentColor"` 或 `tone={1}`。在从右向左阅读的语言中，箭头不会自动翻转，请在 CSS 中配合 `:dir(rtl)` 使用 `scale: -1 1`。
+
+## 样式 {#styles}
+
+每个图标都有线条、实心、双色调和锐角四种样式。它们都只是加在同一个图标上的 CSS，所以在主题的一处就能改变整个应用的图标，也可以只让一个图标不同。
+
+| 样式   | 更改元素内的所有图标                                     | 只改一个图标  |
+| ------ | -------------------------------------------------------- | ------------- |
+| 线条   | 保持原样                                                 |               |
+| 实心   | `--soroe-icon-solid: 1`                                  | `solid`       |
+| 双色调 | `--soroe-icon-tone: 0.2`                                 | `tone={0.2}`  |
+| 锐角   | `--soroe-icon-cap: square` 和 `--soroe-icon-join: miter` |               |
+| 细或粗 | `--soroe-icon-stroke`                                    | `strokeWidth` |
+
+```tsx file=src/Styles.tsx live
+import { BellIcon, StarIcon } from '@soroe/icons/react';
+
+export default function Styles() {
+  return (
+    <p style={{ fontSize: 24 }}>
+      <BellIcon /> <BellIcon tone={0.2} /> <BellIcon solid /> <StarIcon /> <StarIcon tone={0.2} />{' '}
+      <StarIcon solid />
+    </p>
+  );
+}
+```
+
+变量可以写在任何元素上，里面的图标都会跟随。下面的写法让应用的图标全部变成实心，只有页面的某一部分是双色调加锐角：
+
+```css
+:root {
+  --soroe-icon-solid: 1;
+}
+
+.brand {
+  --soroe-icon-solid: 0;
+  --soroe-icon-tone: 0.2;
+  --soroe-icon-cap: square;
+  --soroe-icon-join: miter;
+}
+```
+
+使用 Soroe UI 时，[主题](./theming.md#your-own-colors)的 `iconStyle`（`'line'`、`'solid'` 或 `'duotone'`）、`iconCorners` 和 `iconStroke` 做的是同一件事，组件内部的图标也会跟随：`<UiProvider tokens={{ iconStyle: 'solid' }}>`。
+
+- **实心**也可以用来表示状态，比如当前所在的标签页或收藏：写 `<StarIcon solid={isFavorite} />`，或者在选中的标签页上写 `--soroe-icon-solid: 1`。图标内部的细节会变成镂空，线条会加粗 0.3，这样像箭头这种只有线条的图标，和旁边填充的图标看起来一样重。在实心主题里想让某一个图标保持线条，写 `solid={false}`
+- **双色调**会给图标的闭合形状淡淡地填色，浓度从 0（不填）到 1（填满）。只有线条的图标保持不变
+- **应用只会包含它导入的图标。**为实心重新绘制过的图标（198 个中的 76 个）会带上两个图形，每个大约多 0.1 kB。全部使用实心图标的应用可以不带线条的图形：从 `@soroe/icons/react/solid` 按原来的名字导入，或者按名字选 `StarSolidIcon`。这两种始终是实心，线条粗细为 1.6（`--soroe-icon-solid-stroke`）
 
 ## 无障碍 {#accessibility}
 
@@ -129,4 +175,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: e5c7ccdbbc3f -->
+<!-- translated from: 3119a903a830 -->

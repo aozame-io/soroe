@@ -10,7 +10,10 @@
  * Without a theme the UI follows the OS (`prefers-color-scheme`), like Storybook's "normal" theme.
  * The palettes are this project's own. Browser-safe and DOM-free.
  */
+import { themeSizeVars } from './client/themeSizes';
 import { isRecord } from './guards';
+
+export { themeSizeVars } from './client/themeSizes';
 
 export type ColorMode = 'light' | 'dark';
 
@@ -61,6 +64,15 @@ export type ThemeVars = {
   smallBorderRadius?: number | undefined;
   /** Corners of pills, switches and badges (999: fully round). */
   pillBorderRadius?: number | undefined;
+  /**
+   * The icons of the catalog UI. Soroe's own. `solid` fills them, `duotone` fills them lightly behind
+   * their lines; unset keeps the line icons.
+   */
+  iconStyle?: 'line' | 'solid' | 'duotone' | undefined;
+  /** `sharp` gives the icons square ends and pointed corners. */
+  iconCorners?: 'round' | 'sharp' | undefined;
+  /** The line width of the icons, on their grid of 16 (1.3). */
+  iconStroke?: number | undefined;
 };
 
 /** One theme for each mode: the catalog UI shows the one of the user's choice, else of the OS. */
@@ -161,7 +173,13 @@ const NUMBER_KEYS = new Set<string>([
   'appBorderRadius',
   'inputBorderRadius',
   'gridCellSize',
+  'iconStroke',
   ...SIZE_KEYS,
+]);
+/** The keys that take one of a few words. */
+const WORD_KEYS = new Map<string, readonly unknown[]>([
+  ['iconStyle', ['line', 'solid', 'duotone']],
+  ['iconCorners', ['round', 'sharp']],
 ]);
 const STRING_KEYS = new Set([
   ...Object.keys(light).filter((k) => !NUMBER_KEYS.has(k)),
@@ -178,7 +196,8 @@ export function toTheme(value: unknown): ThemeVars | undefined {
     Object.entries(value).filter(
       ([k, v]) =>
         (STRING_KEYS.has(k) && typeof v === 'string') ||
-        (NUMBER_KEYS.has(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0),
+        (NUMBER_KEYS.has(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0) ||
+        WORD_KEYS.get(k)?.includes(v) === true,
     ),
   );
   return create({ ...picked, base: value['base'] });
@@ -252,41 +271,4 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
     '--soroe-input-text': t.inputTextColor,
     '--soroe-radius-input': px(t.inputBorderRadius),
   };
-}
-
-const TEXT = { s: 12, m: 14, l: 16, xl: 20, '2xl': 32 };
-const SPACE = { '2xs': 0.5, xs: 1, s: 1.5, m: 2, l: 3, xl: 4, '2xl': 6, '3xl': 8 };
-const CONTROL = { s: -4, m: 0, l: 4, xl: 12 };
-const CONTROL_M = 28;
-/** What packages/ui/src/tokens/touch.css adds where the finger is the pointer. */
-const TOUCH = 8;
-
-const round = (n: number): number => Math.round(n * 10) / 10;
-
-/**
- * CSS custom properties for the sizes a theme sets (`fontSize`, `spacing`, `controlHeight`,
- * `smallBorderRadius`, `pillBorderRadius`); nothing for those it leaves alone. They are for the catalog
- * UI: on a docs page they would reach into the stories. `touch`: controls keep the extra height
- * they have on phones and tablets.
- */
-export function themeSizeVars(t: ThemeVars, touch = false): Record<string, string> {
-  const vars: Record<string, string> = {};
-  if (t.fontSize !== undefined)
-    for (const [name, size] of Object.entries(TEXT))
-      vars[`--soroe-text-${name}`] = px(Math.round((t.fontSize * size) / TEXT.m));
-  if (t.spacing !== undefined)
-    for (const [name, steps] of Object.entries(SPACE))
-      vars[`--soroe-space-${name}`] = px(round(t.spacing * steps));
-  // Larger text needs taller controls: two px for each px of text
-  const control =
-    t.controlHeight ??
-    (t.fontSize === undefined ? undefined : CONTROL_M + 2 * (t.fontSize - TEXT.m));
-  if (control !== undefined)
-    for (const [name, more] of Object.entries(CONTROL))
-      vars[`--soroe-control-${name}`] = px(
-        Math.max(16, round(control + more + (touch ? TOUCH : 0))),
-      );
-  if (t.smallBorderRadius !== undefined) vars['--soroe-radius-s'] = px(t.smallBorderRadius);
-  if (t.pillBorderRadius !== undefined) vars['--soroe-radius-full'] = px(t.pillBorderRadius);
-  return vars;
 }
