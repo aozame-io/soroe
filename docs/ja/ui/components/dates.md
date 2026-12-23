@@ -203,6 +203,39 @@ export default function TeamSchedule() {
 
 週の表示は 8 時から 18 時までか、`hours` で決めた時間を見せます。その外に予定があれば、その時間まで広げます。幅の狭い場所では、月と週の表示は横にスクロールします。
 
+### 予定を動かす {#moving-an-event}
+
+`onMove` を渡すと、予定を動かせます。マウスでは予定をつかんで別の日へ動かします。時間の中では、別の時刻へも 15 分きざみで動かせます。キーボードではフォーカスのある予定を Shift と矢印キーで動かします。左右は 1 日、上下は 15 分です。月の表示では、上下は 1 週間です。終日の予定は日だけが変わります。予定の長さは変わりません。
+
+```tsx file=src/MovableSchedule.tsx live=560
+import { Schedule, type ScheduleEvent } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function MovableSchedule() {
+  const [day, setDay] = useState('2026-12-22');
+  const [events, setEvents] = useState<ScheduleEvent[]>([
+    { id: 'a', title: 'Standup', start: '2026-12-21T09:30', end: '2026-12-21T10:00' },
+    { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
+    { id: 'c', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
+  ]);
+  return (
+    <Schedule
+      label="Team"
+      events={events}
+      day={day}
+      onDayChange={setDay}
+      view="week"
+      today="2026-12-22"
+      onMove={(moved, times) =>
+        setEvents(events.map((event) => (event.id === moved.id ? { ...event, ...times } : event)))
+      }
+    />
+  );
+}
+```
+
+`onMove` には予定とその新しい時刻が渡されます。アプリのコードで予定に入れます。予定をそのままにすれば、動かすのを断れます。つかんでいる間に Escape を押すと、動かさずに終わります。指では予定を動かせません。指は日をスクロールするからです。タッチの画面を使う人と、つかんで動かせない人のために、`onOpen` で開くフォームでも時刻を変えられるようにしてください。予定の長さもそのフォームで変えます。
+
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: be94764b0bba -->
+<!-- translated from: 8c67c9707046 -->
