@@ -114,6 +114,7 @@ export {
   Steps,
   type BreadcrumbsProps,
   type NavItem,
+  type NavListProps,
   type StepsProps,
 } from './lib/navigation';
 export { Pagination, type PaginationProps } from './lib/pagination';

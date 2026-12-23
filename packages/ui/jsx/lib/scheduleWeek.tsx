@@ -12,6 +12,7 @@ import {
   hoursFor,
   inLanes,
   isWholeDay,
+  lastDayOf,
   minutesOf,
   segmentsOn,
   slotAt,
@@ -27,6 +28,7 @@ type WeekViewProps<E extends ScheduleEvent> = ViewProps<E> & {
   allDayLabel: string;
 };
 
+type Press = Parameters<NonNullable<ViewProps<ScheduleEvent>['moving']>['onGripDown']>[0];
 type Click = { target: EventTarget | null; currentTarget: EventTarget | null; clientY: number };
 
 const percent = (share: number): string => `${String(Math.round(share * 1000) / 1000)}%`;
@@ -120,6 +122,12 @@ export function WeekView<E extends ScheduleEvent>(props: WeekViewProps<E>) {
                 const box = boxOf(laid, hours);
                 const from = dayPart(event.start) === day ? format.time(event.start) : '';
                 const to = dayPart(event.end) === day ? format.time(event.end) : '';
+                const across = {
+                  insetInlineStart: percent((lane / lanes) * 100),
+                  width: percent(100 / lanes),
+                };
+                const grown = moving?.resized?.id === event.id ? moving.resized.y : 0;
+                const isLast = lastDayOf(event) === day;
                 return (
                   <li key={event.id}>
                     <Chip
@@ -129,14 +137,24 @@ export function WeekView<E extends ScheduleEvent>(props: WeekViewProps<E>) {
                       className={cx(s['is-timed'], laid.to - laid.from < 60 && s['is-short'])}
                       style={{
                         top: percent(box.top),
-                        height: percent(box.height),
-                        insetInlineStart: percent((lane / lanes) * 100),
-                        width: percent(100 / lanes),
+                        height:
+                          grown === 0
+                            ? percent(box.height)
+                            : `calc(${percent(box.height)} + ${String(grown)}px)`,
+                        ...across,
                       }}
                     >
                       <span className={s['name']}>{event.title} </span>
                       <span className={s['time']}>{`${from} – ${to}`.trim()}</span>
                     </Chip>
+                    {moving?.canResize === true && isLast ? (
+                      <div
+                        className={s['grip']}
+                        style={{ top: percent(box.top + box.height), ...across }}
+                        aria-hidden="true"
+                        onPointerDown={(e: Press) => moving.onGripDown(e, event)}
+                      />
+                    ) : undefined}
                   </li>
                 );
               })}

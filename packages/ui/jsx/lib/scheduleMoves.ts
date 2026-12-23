@@ -45,6 +45,28 @@ export function shifted(event: Times, { days, minutes }: Step): Times {
   };
 }
 
+/**
+ * The times of an event that ends that much later, or earlier. It begins when it did, and stays a
+ * quarter of an hour long at least; whole days stay one day at least, and only change by days.
+ */
+export function stretched(event: Times, { days, minutes }: Step): Times {
+  const { start } = event;
+  if (isWholeDay(event)) {
+    const end = addDays(event.end, days);
+    return { start, end: end < start ? start : end };
+  }
+  const length =
+    (daysBetween(dayPart(start), dayPart(event.end)) + days) * A_DAY +
+    minutesOf(event.end) -
+    minutesOf(start) +
+    minutes;
+  const to = minutesOf(start) + Math.max(length, SNAP);
+  return {
+    start,
+    end: atMinutes(addDays(dayPart(start), Math.floor(to / A_DAY)), to % A_DAY),
+  };
+}
+
 type Where = { view: ScheduleView; isRtl: boolean; isWhole: boolean };
 
 /**
@@ -58,6 +80,19 @@ export function stepForKey(key: string, { view, isRtl, isWhole }: Where): Step |
   if (down === undefined) return undefined;
   if (view === 'month') return { days: down * 7, minutes: 0 };
   return isWhole ? undefined : { days: 0, minutes: down * SNAP };
+}
+
+/**
+ * What an arrow key does to the end of an event: a day to the side for whole days, a quarter of an
+ * hour up and down among the hours.
+ */
+export function stretchForKey(key: string, { view, isRtl, isWhole }: Where): Step | undefined {
+  if (isWhole) {
+    const aside = { ArrowLeft: isRtl ? 1 : -1, ArrowRight: isRtl ? -1 : 1 }[key];
+    return aside === undefined ? undefined : { days: aside, minutes: 0 };
+  }
+  const down = { ArrowUp: -1, ArrowDown: 1 }[key];
+  return down === undefined || view === 'month' ? undefined : { days: 0, minutes: down * SNAP };
 }
 
 /** The minutes a pointer went down the hours, to the quarter of an hour. */
