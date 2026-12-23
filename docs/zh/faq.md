@@ -37,9 +37,8 @@
 
 ## Vue 或 Svelte 文件无法编译 {#a-vue-or-svelte-file-does-not-compile}
 
-如果目录可以构建，但故事因 `The tag name provided ('…/AppButton-….vue') is not a valid name` 或
-`` `component` must be a Svelte component `` 而失败，说明文件没有被编译。请在项目文件夹的 `bunfig.toml` 中添加插件：`@soroe/soroe/plugins/vue` 或 `@soroe/soroe/plugins/svelte`（[Vue](./get-started/frameworks/vue.md)、
-[Svelte](./get-started/frameworks/svelte.md)）。
+如果构建因 `no plugin compiles .vue files`（或 `.svelte`）而停止，说明没有设置编译这些文件的插件。请在项目文件夹的 `bunfig.toml` 中添加插件：`@soroe/soroe/plugins/vue` 或 `@soroe/soroe/plugins/svelte`（[Vue](./get-started/frameworks/vue.md)、
+[Svelte](./get-started/frameworks/svelte.md)）。新项目中，`soroe init` 会写入这个文件。
 
 ## Soroe 会收集遥测数据吗？ {#does-soroe-collect-telemetry}
 
@@ -56,4 +55,4 @@
 
 安全问题请不要提交 issue，而是按照 [SECURITY.md](../../SECURITY.md) 中的说明私下报告。
 
-<!-- translated from: e877e479d6ed -->
+<!-- translated from: 7e8c935448c9 -->

@@ -6,6 +6,7 @@
  * with `const` / `let` / `var` / `function` / `import` in the same file.
  */
 import { existsSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 
 import { ownPath } from '../../ownPaths';
@@ -67,6 +68,8 @@ export async function buildTable(root: string): Promise<ImportTable> {
     add(exportsOf(file, sources[i] ?? ''), file);
   });
   const componentsDir = join(src, 'components');
+  // A project without components of its own has no such folder, and a scan of it would throw
+  if (!(await isDir(componentsDir))) return table;
   for await (const rel of new Bun.Glob('**/*.vue').scan({ cwd: componentsDir })) {
     const file = join(componentsDir, rel);
     const name = componentName(componentsDir, file);
@@ -74,6 +77,15 @@ export async function buildTable(root: string): Promise<ImportTable> {
     table.set(`Lazy${name}`, { from: file, name: 'default' });
   }
   return table;
+}
+
+async function isDir(path: string): Promise<boolean> {
+  try {
+    const info = await stat(path);
+    return info.isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 const IDENT = /[$A-Z_a-z][\w$]*/gu;

@@ -96,6 +96,7 @@ export function serveBunfig(
     ...(mocks ? [ownPath('#internal/mocking/servePlugin')] : []),
     ...ownPlugins(body),
     ...(vite === undefined ? [] : [...vite.plugins, ownPath('#internal/vite/servePlugin')]),
+    ownPath('#internal/plugins/uncompiled'),
     ownPath('#internal/styles/plugin'),
     ownPath('#internal/axeFilePlugin'),
     ownPath('#internal/storyHotPlugin'),
