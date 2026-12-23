@@ -29,7 +29,10 @@ export default defineConfig({
     '@soroe/soroe/addons/links',
     '@soroe/soroe/addons/react-router',
     '@soroe/soroe/addons/msw',
+    '@soroe/soroe/addons/pin-notes',
   ],
+  // Not src/docs/ja/ and src/docs/zh/: the English pages show those
+  docs: ['src/docs/*.mdx', 'src/components/*.mdx', 'docs/**/*.md'],
   staticDirs: ['public', '../apps/shared/public'],
   // Left out of the sidebar until someone asks for it in the filter next to the search
   tags: { experimental: { defaultFilterSelection: 'exclude' } },

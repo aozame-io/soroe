@@ -174,6 +174,15 @@ export const translations: Record<string, Record<string, string>> = {
       '失敗の直前までステップを戻して、キャンバスを見てください。',
     'The picker shows 2, because nobody keeps the new number. That is the mistake.':
       '新しい数をどこにも保存していないので、2 のままです。これが失敗の原因です。',
+    'Notes for a design review': 'デザインレビューのメモ',
+    'Press N and click the figure, then write what should change.':
+      'N キーを押して数字をクリックし、直したい点を書きます。',
+    'Open another story and add a second note: the Notes panel lists them all.':
+      '別のストーリーを開いて 2 つ目のメモを付けると、メモのパネルに全部が並びます。',
+    'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.':
+      '「Markdown でコピー」で、メモをプルリクエストや Issue、AI エージェントとのチャットに貼れます。',
+    'The notes stay in your browser. Nobody else sees them.':
+      'メモはブラウザーの中だけに保存され、ほかの人には見えません。',
   },
   'zh-CN': {
     'Try this': '试一试',
@@ -337,5 +346,14 @@ export const translations: Record<string, Record<string, string>> = {
     'Step back to just before it and look at the canvas.': '后退到失败前一步，查看画布。',
     'The picker shows 2, because nobody keeps the new number. That is the mistake.':
       '组件仍显示 2，因为没有任何地方保存新的数字。这就是错误所在。',
+    'Notes for a design review': '设计评审备注',
+    'Press N and click the figure, then write what should change.':
+      '按 N 键后点击数字，然后写下需要修改的地方。',
+    'Open another story and add a second note: the Notes panel lists them all.':
+      '打开另一个故事并添加第二条备注：备注面板会列出所有备注。',
+    'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.':
+      '“复制为 Markdown”：把备注粘贴到拉取请求、Issue 或与 AI 代理的对话中。',
+    'The notes stay in your browser. Nobody else sees them.':
+      '备注只保存在你的浏览器中，其他人看不到。',
   },
 };

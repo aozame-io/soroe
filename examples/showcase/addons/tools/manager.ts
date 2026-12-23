@@ -14,6 +14,7 @@ const TOOLS = {
   link: ['copy', 'eject'],
   locale: ['soroe/i18n/tool'],
   measure: ['storybook/measure-addon/tool', 'storybook/outline'],
+  notes: ['soroe/pin-notes/tool'],
   pseudo: ['storybook/pseudo-states/tool'],
   remount: ['remount', 'renderTime'],
   rendering: ['soroe/devtools/rendering'],
