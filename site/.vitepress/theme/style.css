@@ -315,3 +315,62 @@ h1:lang(ja),
 .vp-doc .soroe-icons-said:empty {
   visibility: hidden;
 }
+
+/* 無いページ（NotFound.ts）。絵の色は、このサイトの明暗に合わせて言い直す */
+.soroe-not-found {
+  --soroe-accent: var(--vp-c-brand-2);
+  --soroe-surface-hover: var(--vp-c-bg-soft);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 64px 24px 96px;
+  text-align: center;
+}
+
+.soroe-not-found-art {
+  width: 200px;
+  max-width: 100%;
+  margin-bottom: 12px;
+  color: var(--vp-c-text-2);
+}
+
+.soroe-not-found-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.soroe-not-found-code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+  letter-spacing: 0.08em;
+}
+
+.soroe-not-found-title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.soroe-not-found-text {
+  max-width: 34em;
+  margin: 0;
+  color: var(--vp-c-text-2);
+}
+
+.soroe-not-found-link {
+  padding: 6px 18px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vp-c-white);
+  background: var(--vp-c-brand-3);
+  border-radius: 20px;
+}
+
+.soroe-not-found-link:hover {
+  background: var(--vp-c-brand-2);
+}

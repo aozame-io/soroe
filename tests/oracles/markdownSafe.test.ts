@@ -21,6 +21,7 @@ import { array, constantFrom, oneof, string, tuple } from 'fast-check';
 import { setupDom } from '../dom';
 import { clear, draw, one } from '../stage';
 import { oracle } from './oracle';
+import { address, text } from './unsafeTexts';
 
 setupDom();
 const { Markdown } = await import('../../packages/markdown/src/index');
@@ -63,82 +64,8 @@ const PICTURES = ['http:', 'https:'];
 const SITE = 'https://site.example/page';
 
 /** Where the browser goes for this address, on a page of the site: its scheme, or none when it is no address. */
-const schemeOf = (address: string): string | undefined =>
-  URL.canParse(address, SITE) ? new URL(address, SITE).protocol : undefined;
-
-const SCHEMES = constantFrom(
-  'javascript:',
-  'JaVaScRiPt:',
-  'java\tscript:',
-  'java&#x73;cript:',
-  'java&Tab;script:',
-  ' javascript:',
-  '\u0001javascript:',
-  'vbscript:',
-  'data:text/html,',
-  'data:image/svg+xml,',
-  'blob:',
-  'file:///',
-  'https://',
-  'http://',
-  'mailto:',
-  'tel:',
-  '//',
-  '/',
-  '#',
-  '',
-);
-const REST = constantFrom(
-  'alert(1)',
-  'a.example/x.png',
-  'a@b.example',
-  '<svg onload=alert(1)>',
-  'x" onerror="alert(1)',
-  "x' onmouseover='alert(1)",
-  '%0Ajavascript:alert(1)',
-);
-const address = tuple(SCHEMES, REST).map(([scheme, rest]) => scheme + rest);
-
-/** Pieces a text is made of: the marks of Markdown, HTML that would run, and anything else. */
-const piece = oneof(
-  address.map((to) => `[link](${to})`),
-  address.map((to) => `[link](<${to}>)`),
-  address.map((to) => `![picture](${to} "title")`),
-  address.map((to) => `<${to}>`),
-  address.map((to) => `[ref]\n\n[ref]: ${to}\n\n`),
-  address.map((to) => `<a href="${to}">x</a>`),
-  constantFrom(
-    '<script>alert(1)</script>',
-    '<img src=x onerror=alert(1)>',
-    '<iframe src="javascript:alert(1)"></iframe>',
-    '<svg><script>alert(1)</script></svg>',
-    '<style>*{display:none}</style>',
-    '<form action="https://evil.example"><input name=q></form>',
-    '<details open ontoggle=alert(1)>',
-    '<!--<script>-->',
-    '<![CDATA[<script>]]>',
-    '&lt;script&gt;alert(1)&lt;/script&gt;',
-    '&#60;script&#62;',
-    '\n\n',
-    '\n',
-    '# ',
-    '> ',
-    '- [x] ',
-    '1. ',
-    '| a | b |\n| - | - |\n| ',
-    ' | ',
-    '```html\n',
-    '\n```\n',
-    '`',
-    '**',
-    '*',
-    '~~',
-    '\\',
-    '    ',
-  ),
-  string({ unit: 'binary', maxLength: 12 }),
-);
-const text = array(piece, { maxLength: 12 }).map((pieces) => pieces.join(''));
+const schemeOf = (written: string): string | undefined =>
+  URL.canParse(written, SITE) ? new URL(written, SITE).protocol : undefined;
 
 const options = constantFrom(
   {},

@@ -12,6 +12,7 @@
 - 很多项中选一项：`ComboBox`
 - 很多项中选多项：`MultiSelect`
 - 大致的值即可：`Slider`、`RangeSlider`
+- 颜色：`ColorPicker`，或放在 `ColorGroup` 里的部件（[颜色](./colors.md)）
 
 如果两个都合适，请选更朴素的那个。每个人都知道 `Select` 怎么用，手机也会为它显示自己的列表。
 
@@ -283,7 +284,7 @@ export default function Countries() {
 
 只能选择列表中的内容。焦点离开输入框后，其他文字会消失。要自由输入，请使用 `TextField`。
 
-如果列表在服务器上，就在服务器上搜索：每次变化时 `onSearch` 会给出输入的文字，`items` 接受你找到的内容，`loading` 表示仍在查找。请求服务器之前请稍等片刻，并忽略来得太晚的结果：
+如果列表在服务器上，就在服务器上搜索：每次变化时 `onSearch` 会给出输入的文字，`items` 接受你找到的内容，`loading` 表示仍在查找。请求服务器之前请稍等片刻，并忽略来得太晚的结果。搜索失败时，把给用户看的句子交给 `error`，把重新搜索的方法交给 `onRetry`：列表会显示这两者，按 Enter 也可以重试。详见[反馈](./feedback.md#loading-and-failing-inside-a-component)。
 
 ```tsx file=src/PersonField.tsx
 import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
@@ -384,24 +385,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-## 颜色 {#colors}
-
-```tsx file=src/BrandColor.tsx live
-import { ColorPicker } from '@soroe/ui/react';
-import { useState } from 'react';
-
-const SWATCHES = [
-  { value: '#5b5bd6', title: 'Indigo' },
-  { value: '#0f7b4d', title: 'Green' },
-  { value: '#c2410c', title: 'Orange' },
-];
-
-export default function BrandColor() {
-  const [color, setColor] = useState('#5b5bd6');
-  return <ColorPicker label="Brand color" value={color} onChange={setColor} swatches={SWATCHES} />;
-}
-```
-
-<!-- props: ColorPicker -->
-
-<!-- translated from: 132e41107dc8 -->
+<!-- translated from: c7ee7b600d63 -->

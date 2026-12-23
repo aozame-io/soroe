@@ -256,6 +256,13 @@ export const stop =
   'M5.2 4h5.6A1.2 1.2 0 0 1 12 5.2v5.6a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 10.8V5.2A1.2 1.2 0 0 1 5.2 4Z';
 export const skipBack = 'M12.5 3v10L5 8ZM3.5 3v10';
 export const skipForward = 'M3.5 3v10L11 8ZM12.5 3v10';
+export const shuffle =
+  'M2 4.5h2c3.2 0 4.3 7 7.5 7H14M12 9.5l2 2-2 2M2 11.5h2c1.1 0 2-.8 2.7-1.9M9 6.4c.7-1.1 1.6-1.9 2.5-1.9H14M12 2.5l2 2-2 2';
+export const repeat =
+  'M3 7.5V6a2 2 0 0 1 2-2h8M11 2l2 2-2 2M13 8.5V10a2 2 0 0 1-2 2H3M5 14l-2-2 2-2';
+export const repeatOne =
+  'M3 7.5V6a2 2 0 0 1 2-2h8M11 2l2 2-2 2M13 8.5V10a2 2 0 0 1-2 2H3M5 14l-2-2 2-2M7.2 7.2l1.1-.8v3.4';
+export const queue = 'M11 9.5v4l3.2-2ZM2 4h11M2 8h6.5M2 12h5';
 export const volume = 'M2 6h2.5L8 3v10l-3.5-3H2ZM10.5 5.8a3 3 0 0 1 0 4.4M12.3 3.8a6 6 0 0 1 0 8.4';
 export const volumeOff = 'M2 6h2.5L8 3v10l-3.5-3H2ZM10.8 6.2l3.6 3.6M14.4 6.2l-3.6 3.6';
 export const mic =

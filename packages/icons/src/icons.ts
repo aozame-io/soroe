@@ -367,6 +367,14 @@ export const StopIcon: Icon = (props) => svg(d.stop, props);
 export const SkipBackIcon: Icon = (props) => svg(d.skipBack, props);
 /** Next, track. */
 export const SkipForwardIcon: Icon = (props) => svg(d.skipForward, props);
+/** Random, mix, order. */
+export const ShuffleIcon: Icon = (props) => svg(d.shuffle, props);
+/** Loop, again, all. */
+export const RepeatIcon: Icon = (props) => svg(d.repeat, props);
+/** Loop, again, single. */
+export const RepeatOneIcon: Icon = (props) => svg(d.repeatOne, props);
+/** Up next, playlist, list. */
+export const QueueIcon: Icon = (props) => svg(d.queue, props);
 /** Sound, audio, speaker. */
 export const VolumeIcon: Icon = (props) => svg(d.volume, props);
 /** Mute, sound, audio. */

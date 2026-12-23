@@ -204,4 +204,234 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: 78f18f89c074 -->
+## 无法显示的页面 {#a-page-that-cannot-be-shown}
+
+整个页面无法显示时，用 `ErrorPage` 代替：地址没有对应的内容、读者无权查看、服务器出错、连接断开。`kind` 决定插图和文字，文字按 `UiProvider` 的语言显示。
+
+```tsx file=src/Missing.tsx live=420
+import { ButtonLink, ErrorPage } from '@soroe/ui/react';
+
+export default function Missing() {
+  return (
+    <ErrorPage
+      kind="notFound"
+      code="404"
+      actions={
+        <ButtonLink href="/" tone="primary">
+          Back to the start
+        </ButtonLink>
+      }
+    />
+  );
+}
+```
+
+- `notFound`（404）：地址没有对应的内容
+- `forbidden`（403）：读者已登录，但无权查看这个页面
+- `signedOut`（401）：会话已结束
+- `serverError`（500）：服务器出错。不传 `kind` 时就是它
+- `maintenance`（503）：有意关闭一段时间
+- `offline`：设备没有连接网络
+- `busy`（429）：同时到来的请求太多
+- `loadFailed`：页面需要的内容没有送达
+
+您自己写的 `title` 和文字会代替 `kind` 的文字。用读者的话说明发生了什么，再说明接下来该做什么，不要责怪读者。一定要在 `actions` 中给出一个出口：重试、返回、登录。
+标题上方的 `code` 和 `details` 中的技术信息，是给报告错误和排查错误的人看的。`details` 在有人展开之前保持折叠。
+
+<!-- props: ErrorPage -->
+
+## 页面的一部分失败时 {#a-part-of-a-page-that-failed}
+
+只有一部分失败时，页面的其他地方仍然可用。保留其他地方，在失败部分的位置放一个 `compact` 的 `ErrorPage`。它的标题 `level` 比页面的标题低一级。
+加上 `alert` 后，它出现时屏幕阅读器会读出来：当它出现在用户的操作之后时使用。
+
+```tsx file=src/OrdersFailed.tsx live=300
+import { Button, Card, ErrorPage } from '@soroe/ui/react';
+
+export default function OrdersFailed() {
+  return (
+    <Card>
+      <ErrorPage
+        kind="loadFailed"
+        compact
+        level={2}
+        title="The orders could not be loaded"
+        actions={<Button>Try again</Button>}
+        details="GET /api/orders 502"
+      />
+    </Card>
+  );
+}
+```
+
+`ErrorArt` 只有插图，用于您自己的布局：`<ErrorArt kind="offline" />`。它不会向屏幕阅读器传达任何内容，所以要把文字放在旁边。
+
+<!-- props: ErrorArt -->
+
+## 组件内部的加载与失败 {#loading-and-failing-inside-a-component}
+
+来自服务器的内容有四种状态：还在路上、失败、没有、已经到达。请在内容所在的位置说明每一种状态，并让页面的其他部分照常可用。
+
+- `Loading` 放在内容将要出现的位置。它等 0.3 秒才显示，所以很快返回的结果不会闪烁。屏幕阅读器会立即读出
+- `LoadError` 说明哪些内容没有加载成功，并给出重试按钮。请用用户的话写明什么失败了，而不是状态码
+- `Skeleton` 用于形状已知的部分。它不会向屏幕阅读器传达任何内容，所以要和 `Loading` 或 `aria-busy` 一起使用
+
+```tsx file=src/Members.tsx live=220
+import { Card, LoadError, Loading } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Members() {
+  const [state, setState] = useState<'loading' | 'failed'>('failed');
+  const again = () => {
+    setState('loading');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <Card title="Members">
+      {state === 'loading' ? (
+        <Loading block>Loading the members</Loading>
+      ) : (
+        <LoadError block onRetry={again}>
+          The members could not be loaded.
+        </LoadError>
+      )}
+    </Card>
+  );
+}
+```
+
+<!-- props: Loading LoadError -->
+
+显示所取内容的组件接受相同的 prop，所以不需要在它们外面再包一层：
+
+- `loading`：`true`，或者要说的文字。`error`：给用户看的句子。`onRetry`：在错误旁边显示 `Try again`
+- 还没有任何内容时，这一行代替内容显示。已经有内容时，内容保持原样，这一行跟在后面：更多内容到来之前，不会移除或淡化任何内容
+- 错误排在加载中之前：重试时请去掉错误。`empty` 只在既没有加载也没有出错时显示
+- 组件会设置 `aria-busy`，并把文字向屏幕阅读器说一次。在 `ComboBox`、`RichSelect` 和 `CommandPalette` 中，焦点留在输入框里，方向键没有选中任何项时按 Enter 即可重试
+
+```tsx file=src/MemberList.tsx
+import { ListBox, type ListItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Props = { members: ListItem[] | undefined; failed: boolean; reload: () => void };
+
+export function MemberList({ members, failed, reload }: Props) {
+  const [selected, setSelected] = useState<string[]>([]);
+  return (
+    <ListBox
+      label="Members"
+      items={members ?? []}
+      selected={selected}
+      onSelect={setSelected}
+      loading={members === undefined && !failed}
+      error={failed ? 'The members could not be loaded.' : undefined}
+      onRetry={reload}
+      empty="No members yet"
+    />
+  );
+}
+```
+
+在所有组件中，同一个名称表示同一件事：
+
+| 发生了什么               | 位置                                                                                                                                                            | 做法                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 内容还在路上             | `ListBox`、`RichSelect`、`ComboBox`、`MultiSelect`、`CommandPalette`、`DataGrid`、`Tree`、`TreeSelect`、`Board`、`Schedule`、`List`、`DataTable`、`VirtualList` | `loading`                               |
+| 内容还在路上             | 卡片、面板、你自己的布局                                                                                                                                        | `Loading`，也可以加上 `Skeleton`        |
+| 内容没有加载成功         | 与上面相同的组件                                                                                                                                                | `error` 和 `onRetry`                    |
+| 内容没有加载成功         | 卡片、面板、你自己的布局                                                                                                                                        | `LoadError`                             |
+| 页面无法显示             | 整个页面，或其中很大的一部分                                                                                                                                    | `ErrorPage`                             |
+| 什么都没有               | `ListBox`、`DataGrid`、`DataTable`                                                                                                                              | `empty`，通常放一个 `Empty`             |
+| 什么都没找到             | `ComboBox`、`MultiSelect`、`CommandPalette`                                                                                                                     | `countText`                             |
+| 用户的操作正在进行       | `Button`                                                                                                                                                        | `busy`                                  |
+| 用户的操作正在进行       | 表单、页面的一部分                                                                                                                                              | `BusyArea`                              |
+| 消息正在发送，或没有发出 | `ChatMessage`                                                                                                                                                   | `busy`、`error` 和 `onRetry`            |
+| 用户的操作失败了         | 操作位置的旁边                                                                                                                                                  | 带 `alert` 的 `Notice`，或提示消息      |
+| 值有误                   | 输入框、`FormField`、`Fieldset`                                                                                                                                 | 输入框上的 `invalid`，句子用 `error`    |
+| 图片没有到达             | `Avatar`                                                                                                                                                        | 什么都不用做：会显示首字母              |
+| 图片没有到达             | `Image`                                                                                                                                                         | `fallback` 和 `onRetry`                 |
+| 后续的项目还在路上       | `List`、`DataTable`、`VirtualList`                                                                                                                              | `onLoadMore`，`loading` 和 `error` 相同 |
+
+`loading` 不用于用户的操作，`busy` 不用于获取内容。有两个组件用自己的方式显示加载：还没有任何卡片的 `Board` 会在每一列显示一张卡片的形状；`Schedule`
+把文字放在标题旁边，这样日期的排列不会移动。
+
+内容由你自己编写的组件不接受这些 prop：`Card`、`Tabs`、`Accordion`、`Dialog`、`Table`、`DataList`、`Timeline`、`Stat`。请在里面放一个 `Loading`、
+`LoadError` 或 `Skeleton`。`Skeleton` 不会被朗读，所以在旁边放一个带 `status` 的 `VisuallyHidden` 来说出文字。
+
+## 正在保存的表单 {#a-form-that-is-being-saved}
+
+用户的操作正在进行时，表单必须保持原样：再按一次不能发送两次，这时做的修改要么丢失，要么只发送一半。用 `BusyArea` 包住表单，或包住页面中需要等待的部分。
+
+- 设置了 `busy` 时，区域内不能点击、输入或粘贴。与 `disabled` 不同，焦点留在按下的按钮上，已输入的内容会保留，Tab 仍然可以向前移动
+- `label` 说明正在做什么。屏幕阅读器会立即读到，画面上 0.3 秒后才显示，所以马上结束的操作什么也不显示。带 `busy` 的 `Button` 已经说明时可以省略
+- 结束后要告知结果：成功时用提示消息，失败时在表单旁边用带 `alert` 的 `Notice`。失败后一切都可以再次使用，已输入的内容也还在
+- 传入 `onCancel` 会显示一个停止按钮，它是区域内唯一还能使用的东西
+- `page` 会像对话框那样停住整个页面，结束后把焦点还回去。只用于付款这类不能被打断的操作；只要可以停止，就传入 `onCancel`：按 Escape 等于按下该按钮
+
+```tsx file=src/ProfileForm.tsx live=260
+import { BusyArea, Button, FormField, Notice, Stack, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function ProfileForm() {
+  const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing');
+  const save = () => {
+    setState('saving');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <Stack gap="l">
+      <BusyArea busy={state === 'saving'} label="Saving">
+        <Stack gap="l">
+          <FormField label="Name">
+            {(control) => <TextField {...control} defaultValue="Aoki" />}
+          </FormField>
+          <Button tone="primary" busy={state === 'saving'} onClick={save}>
+            Save
+          </Button>
+        </Stack>
+      </BusyArea>
+      {state === 'failed' ? (
+        <Notice tone="danger" alert>
+          It could not be saved. Your changes are still here: try again.
+        </Notice>
+      ) : null}
+    </Stack>
+  );
+}
+```
+
+<!-- props: BusyArea -->
+
+`BusyArea` 停住的是用户在页面中的操作，并不会停住请求。如果表单还能用其他方式发送（例如从另一个窗口），服务器仍然需要拒绝第二份。
+
+## 不需要 JavaScript 的错误页面 {#an-error-page-without-javascript}
+
+500 的页面是在应用本身出问题时发送的，离线的页面是在什么都加载不了时显示的。两者都必须是不依赖其他任何东西的单个 HTML 文件。`ErrorPage` 不使用客户端
+JavaScript，所以可以在构建时写出这样的文件：使用 [hono/jsx](../install.md#honojsx) 时，`UiProvider` 会把样式写进页面。
+
+```tsx nocheck
+/** @jsxImportSource hono/jsx */
+import { ButtonLink, ErrorPage, UiProvider } from '@soroe/ui/hono';
+
+const page = (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>Offline</title>
+    </head>
+    <body style="margin:0">
+      <UiProvider theme="system">
+        <ErrorPage kind="offline" fill actions={<ButtonLink href="">Try again</ButtonLink>} />
+      </UiProvider>
+    </body>
+  </html>
+);
+
+await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
+```
+
+加上 `fill` 后，页面和窗口一样高，并且会绘制背景。`theme="system"` 不需要 JavaScript 就能跟随设备的浅色或深色设置。这个文件包含所有组件的样式，
+大约 100 KB。出现 500 时让服务器发送它，并让 Service Worker 保存它，以便设备离线时使用。
+
+<!-- translated from: a156183aa839 -->

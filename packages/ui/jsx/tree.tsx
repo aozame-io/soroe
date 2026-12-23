@@ -124,7 +124,9 @@ function rowView<T extends TreeItem>(
  * close. For two levels that always show, a `NavList` with headings is easier. Thousands of items
  * are fine: those in sight come first, and the others right after.
  */
-export function Tree<T extends TreeItem>(props: TreeProps<T>) {
+export function Tree<T extends TreeItem>(
+  props: TreeProps<T> & { 'aria-busy'?: 'true' | undefined },
+) {
   const { label, items, expanded, onExpand, selected, onSelect, letters = true } = props;
   const { children, nameId, className } = props;
   const treeRef = useRef<HTMLUListElement>(null);
@@ -240,7 +242,7 @@ export function Tree<T extends TreeItem>(props: TreeProps<T>) {
       className={cx(s['tree'], className)}
       role="tree"
       aria-label={label}
-      aria-busy={isWhole ? undefined : 'true'}
+      aria-busy={isWhole ? props['aria-busy'] : 'true'}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >

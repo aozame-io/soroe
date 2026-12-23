@@ -4,9 +4,16 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
+import { enMedia, type MediaWords } from './wordsMedia';
+import { enMusic, type MusicWords } from './wordsMusic';
+import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  VoiceWords &
+  MusicWords &
+  MediaWords &
   KeyboardWords & {
     /** Calendar */
     previousMonth: string;
@@ -36,6 +43,13 @@ export type Words = ChatWords &
     saturation: string;
     brightness: string;
     colorCode: string;
+    /** The parts of a color picker */
+    opacity: string;
+    red: string;
+    green: string;
+    blue: string;
+    colorFormat: string;
+    pickFromScreen: string;
     /** Dialogs, notices and the rest */
     close: string;
     /** The button that opens the pages of the app on a small screen, and their list. */
@@ -74,6 +88,10 @@ export type Words = ChatWords &
     levels: (count: number) => string;
     /** InlineEdit: the button that turns the text into a field. */
     edit: (label: string) => string;
+    /** ErrorPage: what each kind of error says when the app gives no words of its own. */
+    errors: ErrorWords;
+    /** ErrorPage: the line that opens the technical message. */
+    details: string;
     /** Players: the name of the line that shows where a sound or a video is, and of its volume. */
     seek: string;
     /** Where it is, of how long it is: `1 minute, 5 seconds of 3 minutes, 20 seconds`. */
@@ -103,10 +121,17 @@ export type Words = ChatWords &
     /** Lists and tables that load part by part */
     loading: string;
     loadMore: string;
+    /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
+    frameFailed: string;
+    frameOpen: string;
+    frameLoad: (title: string) => string;
   };
 
 export const en: Words = {
   ...enChat,
+  ...enVoice,
+  ...enMusic,
+  ...enMedia,
   ...enKeyboard,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
@@ -133,6 +158,12 @@ export const en: Words = {
   saturation: 'Saturation',
   brightness: 'Brightness',
   colorCode: 'Color code',
+  opacity: 'Opacity',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  colorFormat: 'Format',
+  pickFromScreen: 'Pick a color from the screen',
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
@@ -161,6 +192,8 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  errors: errorsEn,
+  details: 'Details',
   seek: 'Seek',
   timeOf: (time, total) => `${time} of ${total}`,
   play: 'Play',
@@ -180,6 +213,9 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  frameFailed: 'This page did not load.',
+  frameOpen: 'Open in a new tab',
+  frameLoad: (title) => `Load ${title}`,
 };
 
 export { ja } from './wordsJa';
