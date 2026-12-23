@@ -27,7 +27,7 @@ export async function listIcons(): Promise<ListedIcon[]> {
   let group = '';
   const icons: ListedIcon[] = [];
   const entries =
-    /^\/\/ (?<group>.+)$|^\/\*\* (?<words>.+) \*\/\nexport const (?<name>\w+): Icon = \(props\) => svg\(d\.(?<key>\w+), props\);$/gmu;
+    /^\/\/ (?<group>.+)$|^\/\*\* (?<words>.+) \*\/\nexport const (?<name>\w+): Icon = \(props\) => svg\(d\.(?<key>\w+), props(?:, false, s\.\k<key>)?\);$/gmu;
   for (const { groups } of source.matchAll(entries)) {
     const { name, words, key } = groups ?? {};
     if (name === undefined || words === undefined || key === undefined) {

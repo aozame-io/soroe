@@ -29,4 +29,6 @@ export const theme = create({
   inputBorder: '#9a6b59',
   inputTextColor: '#fdeee6',
   inputBorderRadius: 10,
+  // Icons: filled, as warm and heavy as the rest
+  iconStyle: 'solid',
 });

@@ -16,7 +16,7 @@
 
 ## icons--styles
 
-同一组图标的四种样式。双色调和锐角是外层元素上的 CSS：`--soroe-icon-tone: 0.2`，以及 `--soroe-icon-cap: square` 加 `--soroe-icon-join: miter`。实心图标是为填充而重新绘制的，所以要换一个导入：`HeartSolidIcon`，或 `@soroe/icons/react/solid` 的 `HeartIcon`。
+同一组图标的四种样式。每一种都是外层元素上的 CSS：实心是 `--soroe-icon-solid: 1`，双色调是 `--soroe-icon-tone: 0.2`，锐角是 `--soroe-icon-cap: square` 加 `--soroe-icon-join: miter`。在主题里用 `iconStyle` 和 `iconCorners` 选择。只让一个图标变成实心，写 `<HeartIcon solid />`。
 
 ## icons--in-a-theme
 

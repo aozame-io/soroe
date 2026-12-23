@@ -2,7 +2,9 @@
   flex: none;
   fill: none;
   stroke: currentcolor;
-  stroke-width: var(--soroe-icon-stroke);
+
+  /* In a solid theme the line is heavier, as @soroe/icons draws it */
+  stroke-width: calc(var(--soroe-icon-stroke) + 0.3 * var(--soroe-icon-solid));
   stroke-linecap: var(--soroe-icon-cap);
   stroke-linejoin: var(--soroe-icon-join);
 }

@@ -174,6 +174,21 @@ test('the tools that addons make without JSX say the same', () => {
     'true',
     '0 0 16 16',
   ]);
+  // The grid has a drawing of its own for a solid theme, the search icon has none: one more set of
+  // paths, seen only there
+  const inSolid = 'var(--soroe-icon-solid, 0)';
+  const seen = (svg: SVGSVGElement): (string | null)[] =>
+    [...svg.querySelectorAll('path')].map((path) => path.getAttribute('opacity'));
+  expect(new Set(seen(icon))).toEqual(new Set([`calc(1 - ${inSolid})`, inSolid]));
+  expect(new Set(seen(dom.icon('check')))).toEqual(new Set([null]));
+  expect(icon.getAttribute('stroke-width')).toBe(
+    `calc(var(--soroe-icon-stroke, 1.3) + 0.3 * ${inSolid})`,
+  );
+  // An addon's own drawing goes the same way
+  const own = dom.icon(dom.drawing('M2 2H6V6H2ZM8 8l4 4', 'M2 2H8V8H2Z'));
+  expect(own.innerHTML).toBe(
+    `<path d="M2 2H6V6H2Z" fill="currentColor" fill-opacity="max(var(--soroe-icon-tone, 0), ${inSolid})" fill-rule="evenodd" opacity="calc(1 - ${inSolid})"></path><path d="M8 8l4 4" opacity="calc(1 - ${inSolid})"></path><path d="M2 2H8V8H2Z" fill="currentColor" fill-opacity="1" fill-rule="evenodd" opacity="${inSolid}"></path>`,
+  );
 });
 
 test('Home and End go to the ends of the list, a letter to the next that starts with it', () => {

@@ -65,42 +65,49 @@ export default function Ratings() {
 
 ## 样式 {#styles}
 
-每个图标都有线条、实心、双色调和锐角四种样式。双色调、锐角和线条粗细只是加在同一个图标上的 CSS，所以主题可以改变整个应用，也不会多出图形。实心图标是为填充而重新绘制的，所以要换一个导入。
+每个图标都有线条、实心、双色调和锐角四种样式。它们都只是加在同一个图标上的 CSS，所以在主题的一处就能改变整个应用的图标，也可以只让一个图标不同。
 
-| 样式   | 只改一个图标                                                 | 更改元素内的所有图标                                     |
-| ------ | ------------------------------------------------------------ | -------------------------------------------------------- |
-| 线条   | 保持原样                                                     |                                                          |
-| 双色调 | `tone={0.2}`                                                 | `--soroe-icon-tone: 0.2`                                 |
-| 锐角   |                                                              | `--soroe-icon-cap: square` 和 `--soroe-icon-join: miter` |
-| 细或粗 | `strokeWidth`                                                | `--soroe-icon-stroke`                                    |
-| 实心   | `StarSolidIcon`，或 `@soroe/icons/react/solid` 的 `StarIcon` | 导入                                                     |
+| 样式   | 更改元素内的所有图标                                     | 只改一个图标  |
+| ------ | -------------------------------------------------------- | ------------- |
+| 线条   | 保持原样                                                 |               |
+| 实心   | `--soroe-icon-solid: 1`                                  | `solid`       |
+| 双色调 | `--soroe-icon-tone: 0.2`                                 | `tone={0.2}`  |
+| 锐角   | `--soroe-icon-cap: square` 和 `--soroe-icon-join: miter` |               |
+| 细或粗 | `--soroe-icon-stroke`                                    | `strokeWidth` |
 
 ```tsx file=src/Styles.tsx live
-import { BellIcon, BellSolidIcon, StarIcon, StarSolidIcon } from '@soroe/icons/react';
+import { BellIcon, StarIcon } from '@soroe/icons/react';
 
 export default function Styles() {
   return (
     <p style={{ fontSize: 24 }}>
-      <BellIcon /> <BellIcon tone={0.2} /> <BellSolidIcon /> <StarIcon /> <StarIcon tone={0.2} />{' '}
-      <StarSolidIcon />
+      <BellIcon /> <BellIcon tone={0.2} /> <BellIcon solid /> <StarIcon /> <StarIcon tone={0.2} />{' '}
+      <StarIcon solid />
     </p>
   );
 }
 ```
 
-样式可以组合。下面的写法让页面某一部分的图标变成双色调加锐角：
+变量可以写在任何元素上，里面的图标都会跟随。下面的写法让应用的图标全部变成实心，只有页面的某一部分是双色调加锐角：
 
 ```css
+:root {
+  --soroe-icon-solid: 1;
+}
+
 .brand {
+  --soroe-icon-solid: 0;
   --soroe-icon-tone: 0.2;
   --soroe-icon-cap: square;
   --soroe-icon-join: miter;
 }
 ```
 
-- **双色调**会给图标的闭合形状淡淡地填色，浓度从 0（不填）到 1（填满）。像箭头这样只有线条的图标保持不变
-- **实心**图标的名字相同，只是多了 `Solid`。全部使用实心图标的应用，从 `@soroe/icons/react/solid` 按原来的名字导入即可，其他都不用改。图标内部的细节会变成镂空，只有线条的图标线条会更粗：1.6，可以用 `--soroe-icon-solid-stroke` 更改
-- **应用只会包含它导入的内容**，每种样式都一样：实心图标不会带上线条图标，其他样式用的是同一个图形
+使用 Soroe UI 时，[主题](./theming.md#your-own-colors)的 `iconStyle`（`'line'`、`'solid'` 或 `'duotone'`）、`iconCorners` 和 `iconStroke` 做的是同一件事，组件内部的图标也会跟随：`<UiProvider tokens={{ iconStyle: 'solid' }}>`。
+
+- **实心**也可以用来表示状态，比如当前所在的标签页或收藏：写 `<StarIcon solid={isFavorite} />`，或者在选中的标签页上写 `--soroe-icon-solid: 1`。图标内部的细节会变成镂空，线条会加粗 0.3，这样像箭头这种只有线条的图标，和旁边填充的图标看起来一样重。在实心主题里想让某一个图标保持线条，写 `solid={false}`
+- **双色调**会给图标的闭合形状淡淡地填色，浓度从 0（不填）到 1（填满）。只有线条的图标保持不变
+- **应用只会包含它导入的图标。**为实心重新绘制过的图标（198 个中的 76 个）会带上两个图形，每个大约多 0.1 kB。全部使用实心图标的应用可以不带线条的图形：从 `@soroe/icons/react/solid` 按原来的名字导入，或者按名字选 `StarSolidIcon`。这两种始终是实心，线条粗细为 1.6（`--soroe-icon-solid-stroke`）
 
 ## 无障碍 {#accessibility}
 
@@ -168,4 +175,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: a65f063e3ccc -->
+<!-- translated from: 3119a903a830 -->

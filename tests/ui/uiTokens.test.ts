@@ -44,4 +44,19 @@ test('what belongs to a color comes with it, unless the app gives it', () => {
     '--soroe-icon-cap': 'square',
     '--soroe-icon-join': 'miter',
   });
+  // One word for the style of all icons; a strength of its own for two-tone stays
+  expect(tokenStyle({ iconStyle: 'solid' })).toEqual({
+    '--soroe-icon-solid': '1',
+    '--soroe-icon-tone': '0',
+  });
+  expect(tokenStyle({ iconStyle: 'duotone' })).toEqual({
+    '--soroe-icon-solid': '0',
+    '--soroe-icon-tone': '0.2',
+  });
+  expect(tokenStyle({ iconStyle: 'duotone', iconTone: 0.4 })['--soroe-icon-tone']).toBe('0.4');
+  // `line` says so, to undo the style of a provider around it
+  expect(tokenStyle({ iconStyle: 'line' })).toEqual({
+    '--soroe-icon-solid': '0',
+    '--soroe-icon-tone': '0',
+  });
 });

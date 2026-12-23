@@ -1,6 +1,5 @@
 /** @jsxImportSource #jsx */
 import { BellIcon, CopyIcon, HeartIcon, SettingsIcon, type IconProps } from '@soroe/icons';
-import { BellSolidIcon, HeartSolidIcon, SettingsSolidIcon } from '@soroe/icons/solid';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, spyOn } from '@soroe/soroe/test';
 import { Button, IconButton, NavList } from '@soroe/ui/preact';
@@ -118,10 +117,9 @@ export const InATheme: StoryObj = {
   ),
 };
 /**
- * The same icons in four styles. Two-tone and sharp are CSS on an element around the icons:
- * `--soroe-icon-tone: 0.2`, and `--soroe-icon-cap: square` with `--soroe-icon-join: miter`. Solid icons
- * are drawn again to be filled, so they are another import: `HeartSolidIcon`, or `HeartIcon` from
- * `@soroe/icons/react/solid`.
+ * The same icons in four styles. Each is CSS on an element around the icons: `--soroe-icon-solid: 1`,
+ * `--soroe-icon-tone: 0.2`, and `--soroe-icon-cap: square` with `--soroe-icon-join: miter`. A theme
+ * has them as `iconStyle` and `iconCorners`. One icon is solid with `<HeartIcon solid />`.
  */
 export const Styles: StoryObj = {
   render: () => (
@@ -129,8 +127,8 @@ export const Styles: StoryObj = {
       <span className={lines['theme']}>
         <BellIcon /> <SettingsIcon /> <HeartIcon />
       </span>
-      <span className={lines['theme']}>
-        <BellSolidIcon /> <SettingsSolidIcon /> <HeartSolidIcon />
+      <span className={[lines['theme'], lines['is-solid']].join(' ')}>
+        <BellIcon /> <SettingsIcon /> <HeartIcon />
       </span>
       <span className={[lines['theme'], lines['is-duotone']].join(' ')}>
         <BellIcon /> <SettingsIcon /> <HeartIcon />

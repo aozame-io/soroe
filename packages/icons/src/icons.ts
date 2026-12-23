@@ -3,10 +3,15 @@
  * One component for each drawing. The comment has the words people may look for: an editor shows it
  * with a picture of the icon, and the list in the guide is searched by it.
  *
+ * An icon with a drawing of its own for solid (drawings.solid.ts) takes both, and a theme or the
+ * `solid` prop says which one is seen.
+ *
  * Plain functions with nothing around them, so that a bundler drops the ones an app does not import.
  */
-// oxlint-disable-next-line import/no-namespace -- 全部の名前を 2 回書かない。束ねるときは、使った絵だけが残る
+// oxlint-disable import/no-namespace -- 全部の名前を 2 回書かない。束ねるときは、使った絵だけが残る
 import * as d from './drawings';
+import * as s from './drawings.solid';
+// oxlint-enable import/no-namespace
 import { svg, type Icon } from './svg';
 
 export type { Icon, IconProps } from './svg';
@@ -59,11 +64,11 @@ export const ShrinkIcon: Icon = (props) => svg(d.shrink, props);
 
 // Actions
 /** Find, look, magnifier. */
-export const SearchIcon: Icon = (props) => svg(d.search, props);
+export const SearchIcon: Icon = (props) => svg(d.search, props, false, s.search);
 /** Magnify, larger. */
-export const ZoomInIcon: Icon = (props) => svg(d.zoomIn, props);
+export const ZoomInIcon: Icon = (props) => svg(d.zoomIn, props, false, s.zoomIn);
 /** Smaller. */
-export const ZoomOutIcon: Icon = (props) => svg(d.zoomOut, props);
+export const ZoomOutIcon: Icon = (props) => svg(d.zoomOut, props, false, s.zoomOut);
 /** Add, new, create. */
 export const PlusIcon: Icon = (props) => svg(d.plus, props);
 /** Remove, subtract. */
@@ -83,15 +88,15 @@ export const LineIcon: Icon = (props) => svg(d.line, props);
 /** Present, point, highlight. */
 export const LaserPointerIcon: Icon = (props) => svg(d.laserPointer, props);
 /** Delete, remove, clear, bin. */
-export const TrashIcon: Icon = (props) => svg(d.trash, props);
+export const TrashIcon: Icon = (props) => svg(d.trash, props, false, s.trash);
 /** Duplicate. */
 export const CopyIcon: Icon = (props) => svg(d.copy, props);
 /** Paste. */
-export const ClipboardIcon: Icon = (props) => svg(d.clipboard, props);
+export const ClipboardIcon: Icon = (props) => svg(d.clipboard, props, false, s.clipboard);
 /** Cut. */
 export const ScissorsIcon: Icon = (props) => svg(d.scissors, props);
 /** Floppy disk, store. */
-export const SaveIcon: Icon = (props) => svg(d.save, props);
+export const SaveIcon: Icon = (props) => svg(d.save, props, false, s.save);
 /** Save, get. */
 export const DownloadIcon: Icon = (props) => svg(d.download, props);
 /** Send, import. */
@@ -133,33 +138,33 @@ export const LogOutIcon: Icon = (props) => svg(d.logOut, props);
 /** On, off, shut down. */
 export const PowerIcon: Icon = (props) => svg(d.power, props);
 /** Print, paper. */
-export const PrinterIcon: Icon = (props) => svg(d.printer, props);
+export const PrinterIcon: Icon = (props) => svg(d.printer, props, false, s.printer);
 /** Keep, fix, attach. */
-export const PinIcon: Icon = (props) => svg(d.pin, props);
+export const PinIcon: Icon = (props) => svg(d.pin, props, false, s.pin);
 
 // Status
 /** Success, pass, done. */
-export const CircleCheckIcon: Icon = (props) => svg(d.circleCheck, props);
+export const CircleCheckIcon: Icon = (props) => svg(d.circleCheck, props, false, s.circleCheck);
 /** Error, fail, cancel. */
-export const CircleXIcon: Icon = (props) => svg(d.circleX, props);
+export const CircleXIcon: Icon = (props) => svg(d.circleX, props, false, s.circleX);
 /** Add, new. */
-export const CirclePlusIcon: Icon = (props) => svg(d.circlePlus, props);
+export const CirclePlusIcon: Icon = (props) => svg(d.circlePlus, props, false, s.circlePlus);
 /** Remove. */
-export const CircleMinusIcon: Icon = (props) => svg(d.circleMinus, props);
+export const CircleMinusIcon: Icon = (props) => svg(d.circleMinus, props, false, s.circleMinus);
 /** Error, attention, important. */
-export const CircleAlertIcon: Icon = (props) => svg(d.circleAlert, props);
+export const CircleAlertIcon: Icon = (props) => svg(d.circleAlert, props, false, s.circleAlert);
 /** About, details. */
-export const InfoIcon: Icon = (props) => svg(d.info, props);
+export const InfoIcon: Icon = (props) => svg(d.info, props, false, s.info);
 /** Question, support. */
-export const HelpIcon: Icon = (props) => svg(d.help, props);
+export const HelpIcon: Icon = (props) => svg(d.help, props, false, s.help);
 /** Alert, caution, triangle. */
-export const WarningIcon: Icon = (props) => svg(d.warning, props);
+export const WarningIcon: Icon = (props) => svg(d.warning, props, false, s.warning);
 /** Forbidden, block, not allowed. */
-export const BanIcon: Icon = (props) => svg(d.ban, props);
+export const BanIcon: Icon = (props) => svg(d.ban, props, false, s.ban);
 /** Empty, radio. */
 export const CircleIcon: Icon = (props) => svg(d.circle, props);
 /** Point, unread, changed. */
-export const DotIcon: Icon = (props) => svg(d.dot, props);
+export const DotIcon: Icon = (props) => svg(d.dot, props, false, s.dot);
 /** Small circle, affected, related. */
 export const RingIcon: Icon = (props) => svg(d.ring, props);
 /** Checkbox, empty, shape. */
@@ -167,27 +172,27 @@ export const SquareIcon: Icon = (props) => svg(d.square, props);
 /** Outline, selection, border. */
 export const SquareDashedIcon: Icon = (props) => svg(d.squareDashed, props);
 /** Checkbox, task, todo. */
-export const SquareCheckIcon: Icon = (props) => svg(d.squareCheck, props);
+export const SquareCheckIcon: Icon = (props) => svg(d.squareCheck, props, false, s.squareCheck);
 /** Loading, spinner, wait, busy. */
 export const LoaderIcon: Icon = (props) => svg(d.loader, props);
 /** Security, protect, safe. */
 export const ShieldIcon: Icon = (props) => svg(d.shield, props);
 /** Security, verified, safe. */
-export const ShieldCheckIcon: Icon = (props) => svg(d.shieldCheck, props);
+export const ShieldCheckIcon: Icon = (props) => svg(d.shieldCheck, props, false, s.shieldCheck);
 /** Notification, alert. */
 export const BellIcon: Icon = (props) => svg(d.bell, props);
 /** Mute, notification. */
-export const BellOffIcon: Icon = (props) => svg(d.bellOff, props);
+export const BellOffIcon: Icon = (props) => svg(d.bellOff, props, false, s.bellOff);
 
 // People and messages
 /** Person, account, profile. */
-export const UserIcon: Icon = (props) => svg(d.user, props);
+export const UserIcon: Icon = (props) => svg(d.user, props, false, s.user);
 /** People, team, group, members. */
-export const UsersIcon: Icon = (props) => svg(d.users, props);
+export const UsersIcon: Icon = (props) => svg(d.users, props, false, s.users);
 /** Invite, add, member. */
-export const UserPlusIcon: Icon = (props) => svg(d.userPlus, props);
+export const UserPlusIcon: Icon = (props) => svg(d.userPlus, props, false, s.userPlus);
 /** Email, envelope, letter. */
-export const MailIcon: Icon = (props) => svg(d.mail, props);
+export const MailIcon: Icon = (props) => svg(d.mail, props, false, s.mail);
 /** Chat, comment, talk. */
 export const MessageIcon: Icon = (props) => svg(d.message, props);
 /** Chat, conversation, comments. */
@@ -195,7 +200,7 @@ export const MessagesIcon: Icon = (props) => svg(d.messages, props);
 /** Paper plane, submit. */
 export const SendIcon: Icon = (props) => svg(d.send, props);
 /** Tray, mail. */
-export const InboxIcon: Icon = (props) => svg(d.inbox, props);
+export const InboxIcon: Icon = (props) => svg(d.inbox, props, false, s.inbox);
 /** Call, telephone, contact. */
 export const PhoneIcon: Icon = (props) => svg(d.phone, props);
 /** Like, love, favorite. */
@@ -205,43 +210,43 @@ export const StarIcon: Icon = (props) => svg(d.star, props);
 /** Save, read later. */
 export const BookmarkIcon: Icon = (props) => svg(d.bookmark, props);
 /** Like, good, approve. */
-export const ThumbsUpIcon: Icon = (props) => svg(d.thumbsUp, props);
+export const ThumbsUpIcon: Icon = (props) => svg(d.thumbsUp, props, false, s.thumbsUp);
 /** Dislike, bad, reject. */
-export const ThumbsDownIcon: Icon = (props) => svg(d.thumbsDown, props);
+export const ThumbsDownIcon: Icon = (props) => svg(d.thumbsDown, props, false, s.thumbsDown);
 /** Emoji, happy, reaction. */
-export const SmileIcon: Icon = (props) => svg(d.smile, props);
+export const SmileIcon: Icon = (props) => svg(d.smile, props, false, s.smile);
 /** Mention, email address. */
 export const AtSignIcon: Icon = (props) => svg(d.atSign, props);
 
 // Files and content
 /** Document, page. */
-export const FileIcon: Icon = (props) => svg(d.file, props);
+export const FileIcon: Icon = (props) => svg(d.file, props, false, s.file);
 /** Document, page, docs, article. */
-export const FileTextIcon: Icon = (props) => svg(d.fileText, props);
+export const FileTextIcon: Icon = (props) => svg(d.fileText, props, false, s.fileText);
 /** New, document, add. */
-export const FilePlusIcon: Icon = (props) => svg(d.filePlus, props);
+export const FilePlusIcon: Icon = (props) => svg(d.filePlus, props, false, s.filePlus);
 /** Directory. */
 export const FolderIcon: Icon = (props) => svg(d.folder, props);
 /** Directory. */
 export const FolderOpenIcon: Icon = (props) => svg(d.folderOpen, props);
 /** New, directory, add. */
-export const FolderPlusIcon: Icon = (props) => svg(d.folderPlus, props);
+export const FolderPlusIcon: Icon = (props) => svg(d.folderPlus, props, false, s.folderPlus);
 /** Box, store. */
-export const ArchiveIcon: Icon = (props) => svg(d.archive, props);
+export const ArchiveIcon: Icon = (props) => svg(d.archive, props, false, s.archive);
 /** Attach, attachment, file. */
 export const PaperclipIcon: Icon = (props) => svg(d.paperclip, props);
 /** Picture, photo. */
-export const ImageIcon: Icon = (props) => svg(d.image, props);
+export const ImageIcon: Icon = (props) => svg(d.image, props, false, s.image);
 /** Photo, picture. */
 export const CameraIcon: Icon = (props) => svg(d.camera, props);
 /** Movie, film, record. */
-export const VideoIcon: Icon = (props) => svg(d.video, props);
+export const VideoIcon: Icon = (props) => svg(d.video, props, false, s.video);
 /** Read, guide, documentation. */
-export const BookIcon: Icon = (props) => svg(d.book, props);
+export const BookIcon: Icon = (props) => svg(d.book, props, false, s.book);
 /** Read, guide, documentation. */
-export const BookOpenIcon: Icon = (props) => svg(d.bookOpen, props);
+export const BookOpenIcon: Icon = (props) => svg(d.bookOpen, props, false, s.bookOpen);
 /** Label, price, category. */
-export const TagIcon: Icon = (props) => svg(d.tag, props);
+export const TagIcon: Icon = (props) => svg(d.tag, props, false, s.tag);
 /** Number, channel, topic. */
 export const HashIcon: Icon = (props) => svg(d.hash, props);
 /** Bullets, items. */
@@ -259,7 +264,7 @@ export const TextLtrIcon: Icon = (props) => svg(d.textLtr, props);
 /** Text, direction, right to left, Arabic, Hebrew. */
 export const TextRtlIcon: Icon = (props) => svg(d.textRtl, props);
 /** Text, format, strong. */
-export const BoldIcon: Icon = (props) => svg(d.bold, props);
+export const BoldIcon: Icon = (props) => svg(d.bold, props, false, s.bold);
 /** Text, format, emphasis. */
 export const ItalicIcon: Icon = (props) => svg(d.italic, props);
 /** Text, format. */
@@ -267,45 +272,45 @@ export const UnderlineIcon: Icon = (props) => svg(d.underline, props);
 /** Text, font, letter. */
 export const TypeIcon: Icon = (props) => svg(d.type, props);
 /** Citation, text. */
-export const QuoteIcon: Icon = (props) => svg(d.quote, props);
+export const QuoteIcon: Icon = (props) => svg(d.quote, props, false, s.quote);
 /** Color, theme, design. */
-export const PaletteIcon: Icon = (props) => svg(d.palette, props);
+export const PaletteIcon: Icon = (props) => svg(d.palette, props, false, s.palette);
 /** Color, pick. */
 export const EyedropperIcon: Icon = (props) => svg(d.eyedropper, props);
 /** Measure, size. */
-export const RulerIcon: Icon = (props) => svg(d.ruler, props);
+export const RulerIcon: Icon = (props) => svg(d.ruler, props, false, s.ruler);
 /** Degrees, rotation, perspective. */
 export const AngleIcon: Icon = (props) => svg(d.angle, props);
 /** Turn, orbit, spin. */
-export const Rotate3dIcon: Icon = (props) => svg(d.rotate3d, props);
+export const Rotate3dIcon: Icon = (props) => svg(d.rotate3d, props, false, s.rotate3d);
 
 // Layout
 /** House, start, top. */
-export const HomeIcon: Icon = (props) => svg(d.home, props);
+export const HomeIcon: Icon = (props) => svg(d.home, props, false, s.home);
 /** Table, cells. */
-export const GridIcon: Icon = (props) => svg(d.grid, props);
+export const GridIcon: Icon = (props) => svg(d.grid, props, false, s.grid);
 /** Grid, tiles, dashboard, cards. */
 export const AppsIcon: Icon = (props) => svg(d.apps, props);
 /** Rows, spreadsheet, data. */
-export const TableIcon: Icon = (props) => svg(d.table, props);
+export const TableIcon: Icon = (props) => svg(d.table, props, false, s.table);
 /** Split, two. */
-export const ColumnsIcon: Icon = (props) => svg(d.columns, props);
+export const ColumnsIcon: Icon = (props) => svg(d.columns, props, false, s.columns);
 /** Template, design, page. */
-export const LayoutIcon: Icon = (props) => svg(d.layout, props);
+export const LayoutIcon: Icon = (props) => svg(d.layout, props, false, s.layout);
 /** Proportion, width, height, size. */
-export const AspectRatioIcon: Icon = (props) => svg(d.aspectRatio, props);
+export const AspectRatioIcon: Icon = (props) => svg(d.aspectRatio, props, false, s.aspectRatio);
 /** Sidebar, navigation. */
-export const PanelLeftIcon: Icon = (props) => svg(d.panelLeft, props);
+export const PanelLeftIcon: Icon = (props) => svg(d.panelLeft, props, false, s.panelLeft);
 /** Sidebar, details. */
-export const PanelRightIcon: Icon = (props) => svg(d.panelRight, props);
+export const PanelRightIcon: Icon = (props) => svg(d.panelRight, props, false, s.panelRight);
 /** Drawer, console. */
-export const PanelBottomIcon: Icon = (props) => svg(d.panelBottom, props);
+export const PanelBottomIcon: Icon = (props) => svg(d.panelBottom, props, false, s.panelBottom);
 /** Stack, levels. */
 export const LayersIcon: Icon = (props) => svg(d.layers, props);
 /** Diff, before, after. */
 export const CompareIcon: Icon = (props) => svg(d.compare, props);
 /** Cube, package, box, block. */
-export const ComponentIcon: Icon = (props) => svg(d.component, props);
+export const ComponentIcon: Icon = (props) => svg(d.component, props, false, s.component);
 
 // Devices and code
 /** Desktop, screen, display. */
@@ -313,7 +318,7 @@ export const MonitorIcon: Icon = (props) => svg(d.monitor, props);
 /** Computer, notebook. */
 export const LaptopIcon: Icon = (props) => svg(d.laptop, props);
 /** Mobile, phone, device. */
-export const SmartphoneIcon: Icon = (props) => svg(d.smartphone, props);
+export const SmartphoneIcon: Icon = (props) => svg(d.smartphone, props, false, s.smartphone);
 /** Responsive, screens. */
 export const DevicesIcon: Icon = (props) => svg(d.devices, props);
 /** Orientation, portrait, landscape. */
@@ -323,9 +328,9 @@ export const PointerIcon: Icon = (props) => svg(d.pointer, props);
 /** Pick an element, select, developer tools. */
 export const InspectIcon: Icon = (props) => svg(d.inspect, props);
 /** Keys, shortcut, type. */
-export const KeyboardIcon: Icon = (props) => svg(d.keyboard, props);
+export const KeyboardIcon: Icon = (props) => svg(d.keyboard, props, false, s.keyboard);
 /** Console, command, shell. */
-export const TerminalIcon: Icon = (props) => svg(d.terminal, props);
+export const TerminalIcon: Icon = (props) => svg(d.terminal, props, false, s.terminal);
 /** Source, developer. */
 export const CodeIcon: Icon = (props) => svg(d.code, props);
 /** Version, fork. */
@@ -333,9 +338,9 @@ export const GitBranchIcon: Icon = (props) => svg(d.gitBranch, props);
 /** Error, issue, insect. */
 export const BugIcon: Icon = (props) => svg(d.bug, props);
 /** Storage, data, sql. */
-export const DatabaseIcon: Icon = (props) => svg(d.database, props);
+export const DatabaseIcon: Icon = (props) => svg(d.database, props, false, s.database);
 /** Hosting, backend, rack. */
-export const ServerIcon: Icon = (props) => svg(d.server, props);
+export const ServerIcon: Icon = (props) => svg(d.server, props, false, s.server);
 /** Storage, weather. */
 export const CloudIcon: Icon = (props) => svg(d.cloud, props);
 /** Network, internet, signal. */
@@ -343,9 +348,9 @@ export const WifiIcon: Icon = (props) => svg(d.wifi, props);
 /** Connect, integration, extension. */
 export const PlugIcon: Icon = (props) => svg(d.plug, props);
 /** Password, access, token. */
-export const KeyIcon: Icon = (props) => svg(d.key, props);
+export const KeyIcon: Icon = (props) => svg(d.key, props, false, s.key);
 /** Test, experiment, lab. */
-export const FlaskIcon: Icon = (props) => svg(d.flask, props);
+export const FlaskIcon: Icon = (props) => svg(d.flask, props, false, s.flask);
 /** Ai, magic, new, generate. */
 export const SparklesIcon: Icon = (props) => svg(d.sparkles, props);
 
@@ -353,7 +358,7 @@ export const SparklesIcon: Icon = (props) => svg(d.sparkles, props);
 /** Start, run. */
 export const PlayIcon: Icon = (props) => svg(d.play, props);
 /** Wait, hold. */
-export const PauseIcon: Icon = (props) => svg(d.pause, props);
+export const PauseIcon: Icon = (props) => svg(d.pause, props, false, s.pause);
 /** End, cancel, halt. */
 export const StopIcon: Icon = (props) => svg(d.stop, props);
 /** Previous, track. */
@@ -371,23 +376,23 @@ export const MusicIcon: Icon = (props) => svg(d.music, props);
 
 // Time and places
 /** Date, schedule, day. */
-export const CalendarIcon: Icon = (props) => svg(d.calendar, props);
+export const CalendarIcon: Icon = (props) => svg(d.calendar, props, false, s.calendar);
 /** Time, hour. */
-export const ClockIcon: Icon = (props) => svg(d.clock, props);
+export const ClockIcon: Icon = (props) => svg(d.clock, props, false, s.clock);
 /** Recent, past, log. */
 export const HistoryIcon: Icon = (props) => svg(d.history, props);
 /** World, web, internet. */
-export const GlobeIcon: Icon = (props) => svg(d.globe, props);
+export const GlobeIcon: Icon = (props) => svg(d.globe, props, false, s.globe);
 /** Language, locale, translate: 文 and A. */
 export const LanguageIcon: Icon = (props) => svg(d.language, props);
 /** Location, place, address. */
-export const MapPinIcon: Icon = (props) => svg(d.mapPin, props);
+export const MapPinIcon: Icon = (props) => svg(d.mapPin, props, false, s.mapPin);
 /** Location, directions. */
-export const MapIcon: Icon = (props) => svg(d.map, props);
+export const MapIcon: Icon = (props) => svg(d.map, props, false, s.map);
 /** Compass, direction, location. */
 export const NavigationIcon: Icon = (props) => svg(d.navigation, props);
 /** Report, goal, country. */
-export const FlagIcon: Icon = (props) => svg(d.flag, props);
+export const FlagIcon: Icon = (props) => svg(d.flag, props, false, s.flag);
 /** Light, theme, day, weather. */
 export const SunIcon: Icon = (props) => svg(d.sun, props);
 /** Dark, theme, night. */
@@ -395,23 +400,23 @@ export const MoonIcon: Icon = (props) => svg(d.moon, props);
 
 // Business
 /** Shopping, buy, shop. */
-export const CartIcon: Icon = (props) => svg(d.cart, props);
+export const CartIcon: Icon = (props) => svg(d.cart, props, false, s.cart);
 /** Shopping, buy, shop. */
 export const BagIcon: Icon = (props) => svg(d.bag, props);
 /** Payment, pay, billing. */
-export const CreditCardIcon: Icon = (props) => svg(d.creditCard, props);
+export const CreditCardIcon: Icon = (props) => svg(d.creditCard, props, false, s.creditCard);
 /** Invoice, bill, payment. */
-export const ReceiptIcon: Icon = (props) => svg(d.receipt, props);
+export const ReceiptIcon: Icon = (props) => svg(d.receipt, props, false, s.receipt);
 /** Delivery, shipping. */
-export const TruckIcon: Icon = (props) => svg(d.truck, props);
+export const TruckIcon: Icon = (props) => svg(d.truck, props, false, s.truck);
 /** Present, reward. */
-export const GiftIcon: Icon = (props) => svg(d.gift, props);
+export const GiftIcon: Icon = (props) => svg(d.gift, props, false, s.gift);
 /** Work, job, business. */
-export const BriefcaseIcon: Icon = (props) => svg(d.briefcase, props);
+export const BriefcaseIcon: Icon = (props) => svg(d.briefcase, props, false, s.briefcase);
 /** Company, office, organization. */
-export const BuildingIcon: Icon = (props) => svg(d.building, props);
+export const BuildingIcon: Icon = (props) => svg(d.building, props, false, s.building);
 /** Graph, statistics, analytics, report. */
-export const ChartBarIcon: Icon = (props) => svg(d.chartBar, props);
+export const ChartBarIcon: Icon = (props) => svg(d.chartBar, props, false, s.chartBar);
 /** Graph, statistics, analytics, trend. */
 export const ChartLineIcon: Icon = (props) => svg(d.chartLine, props);
 /** Graph, statistics, share. */

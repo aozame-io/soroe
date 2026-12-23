@@ -21,7 +21,7 @@
       "packedKB": 123
     },
     "@soroe/soroe": {
-      "files": 1148,
+      "files": 1186,
       "unpackedKB": 5653,
       "packedKB": 1528
     },
@@ -32,7 +32,7 @@
     }
   },
   "build": {
-    "modules": 141,
+    "modules": 147,
     "sourceKB": 663,
     "outputFiles": 55,
     "outputKB": 2595

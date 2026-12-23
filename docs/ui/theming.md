@@ -110,7 +110,7 @@ export default function OwnLook() {
 
 - What belongs to a color comes with it: the text on it (black or white, whichever has more contrast), the pale one behind text, and
   `accentText`, the accent dark or light enough to be read as text. Give one of them too, and yours is used.
-- `radius`, `controlHeight` and `fontSize` are in px. The smaller and larger ones follow. `iconStroke` is the line width of the [icons](./icons.md), `iconTone` fills them (0.2 for two-tone), and `iconCorners: 'sharp'` makes them sharp.
+- `radius`, `controlHeight` and `fontSize` are in px. The smaller and larger ones follow. `iconStyle` is the [style of the icons](./icons.md#styles): `'line'`, `'solid'` or `'duotone'`. `iconCorners: 'sharp'` makes them sharp, `iconStroke` is the width of their line, and `iconTone` is how strongly two-tone icons are filled, where 0.2 is not right.
 - A `UiProvider` inside keeps them, and changes only the tokens you give it.
 - New tokens draw none of the components inside again. Keep the object outside the component, or in its state.
 

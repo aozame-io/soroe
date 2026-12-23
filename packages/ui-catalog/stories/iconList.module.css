@@ -68,7 +68,12 @@
   --soroe-icon-stroke: 1.8;
 }
 
-/* The styles that are only CSS: a theme sets the same variables for a whole app */
+/* The styles are only CSS: a theme sets the same variables for a whole app */
+.theme.is-solid {
+  /* stylelint-disable-next-line soroe/known-tokens -- テーマでの変え方の見本 */
+  --soroe-icon-solid: 1;
+}
+
 .is-duotone,
 .theme.is-duotone {
   /* stylelint-disable-next-line soroe/known-tokens -- テーマでの変え方の見本 */

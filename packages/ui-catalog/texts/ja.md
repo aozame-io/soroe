@@ -16,7 +16,7 @@
 
 ## icons--styles
 
-同じアイコンの 4 つのスタイルです。2 トーンとシャープは、囲む要素の CSS で変えます。2 トーンは `--soroe-icon-tone: 0.2`、シャープは `--soroe-icon-cap: square` と `--soroe-icon-join: miter` です。ソリッドは塗るために描き直した絵なので、import が別です。`HeartSolidIcon` か、`@soroe/icons/react/solid` の `HeartIcon` を使います。
+同じアイコンの 4 つのスタイルです。どれも、囲む要素の CSS で変えます。ソリッドは `--soroe-icon-solid: 1`、2 トーンは `--soroe-icon-tone: 0.2`、シャープは `--soroe-icon-cap: square` と `--soroe-icon-join: miter` です。テーマでは `iconStyle` と `iconCorners` で選びます。1 つだけソリッドにするには `<HeartIcon solid />` と書きます。
 
 ## icons--in-a-theme
 

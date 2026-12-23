@@ -16,10 +16,14 @@ import { chrome } from './page';
 
 warmChrome();
 
-type Path = { props: { d: string; fill?: string } };
-/** The two paths that a component has drawn, as `parts` gives them. */
-function shown(children: unknown): { shapes: string; lines: string } {
-  const paths = (Array.isArray(children) ? children : [children]) as Path[];
+type Path = { props: { d: string; fill?: string; opacity?: string } };
+/** What is seen in a solid theme alone. */
+const IN_SOLID = 'var(--soroe-icon-solid, 0)';
+/** The two paths that a component has drawn, as `parts` gives them: those of the line, or of a solid theme. */
+function shown(children: unknown, inSolid = false): { shapes: string; lines: string } {
+  const paths = (Array.isArray(children) ? children : [children])
+    .map((child) => child as Path)
+    .filter(({ props }) => (props.opacity === IN_SOLID) === inSolid);
   return {
     shapes: paths.find(({ props }) => props.fill !== undefined)?.props.d ?? '',
     lines: paths.find(({ props }) => props.fill === undefined)?.props.d ?? '',
@@ -71,6 +75,7 @@ test('each icon has a solid one, and a drawing has its closed shapes first', asy
 
 test('each component draws its own drawing, also with the Preact of Soroe itself', () => {
   const paths = new Map(Object.entries(drawings));
+  const filled = new Map(Object.entries(solidDrawings));
   for (const [name, icon] of Object.entries(icons)) {
     const { type, props } = icon({ style: 'color:red' });
     expect(type).toBe('svg');
@@ -78,9 +83,10 @@ test('each component draws its own drawing, also with the Preact of Soroe itself
       'aria-hidden': 'true',
       style: 'vertical-align:-0.125em;color:red',
     });
-    expect(shown(props.children), name).toEqual(
-      parts(paths.get(name.charAt(0).toLowerCase() + name.slice(1, -4)) ?? ''),
-    );
+    const key = name.charAt(0).toLowerCase() + name.slice(1, -4);
+    expect(shown(props.children), name).toEqual(parts(paths.get(key) ?? ''));
+    // For a solid theme it has the drawing that is made to be filled, where there is one
+    expect(shown(props.children, true), name).toEqual(parts(filled.get(key) ?? ''));
     expect(icon({}).props).toMatchObject({ style: { verticalAlign: '-0.125em' } });
   }
 });

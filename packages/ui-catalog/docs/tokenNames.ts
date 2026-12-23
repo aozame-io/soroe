@@ -86,6 +86,8 @@ export const TOKENS = {
     '--soroe-icon-stroke': 'Width of the lines, on a grid of 16×16. It grows with the icon',
     '--soroe-icon-tone':
       'How strongly closed shapes are filled, from 0 to 1. 0.2 makes two-tone icons',
+    '--soroe-icon-solid':
+      '1 makes the icons solid: filled, with a heavier line. 0 keeps the line icons',
     '--soroe-icon-cap': 'Ends of the lines: round, or square for sharp icons',
     '--soroe-icon-join': 'Corners of the lines: round, or miter for sharp icons',
     '--soroe-icon-s': 'In a button with a label',

@@ -70,48 +70,59 @@ language that is read from the right: use `scale: -1 1` in CSS with `:dir(rtl)`.
 
 ## Styles
 
-Every icon comes as a line, solid, two-tone and sharp. Two-tone, sharp and the width of the line are CSS on the same icon, so a
-theme changes them for a whole app, and no drawing is added. Solid icons are drawn again to be filled, so they are another
-import.
+Every icon comes as a line, solid, two-tone and sharp. All of them are CSS on the same icon, so a theme changes the icons of a
+whole app in one place, and one icon can differ from the rest.
 
-| Style        | One icon                                                       | For all icons in an element                               |
-| ------------ | -------------------------------------------------------------- | --------------------------------------------------------- |
-| Line         | As it is                                                       |                                                           |
-| Two-tone     | `tone={0.2}`                                                   | `--soroe-icon-tone: 0.2`                                  |
-| Sharp        |                                                                | `--soroe-icon-cap: square` and `--soroe-icon-join: miter` |
-| Thin or bold | `strokeWidth`                                                  | `--soroe-icon-stroke`                                     |
-| Solid        | `StarSolidIcon`, or `StarIcon` from `@soroe/icons/react/solid` | The import                                                |
+| Style        | For all icons in an element                               | One icon      |
+| ------------ | --------------------------------------------------------- | ------------- |
+| Line         | As it is                                                  |               |
+| Solid        | `--soroe-icon-solid: 1`                                   | `solid`       |
+| Two-tone     | `--soroe-icon-tone: 0.2`                                  | `tone={0.2}`  |
+| Sharp        | `--soroe-icon-cap: square` and `--soroe-icon-join: miter` |               |
+| Thin or bold | `--soroe-icon-stroke`                                     | `strokeWidth` |
 
 ```tsx file=src/Styles.tsx live
-import { BellIcon, BellSolidIcon, StarIcon, StarSolidIcon } from '@soroe/icons/react';
+import { BellIcon, StarIcon } from '@soroe/icons/react';
 
 export default function Styles() {
   return (
     <p style={{ fontSize: 24 }}>
-      <BellIcon /> <BellIcon tone={0.2} /> <BellSolidIcon /> <StarIcon /> <StarIcon tone={0.2} />{' '}
-      <StarSolidIcon />
+      <BellIcon /> <BellIcon tone={0.2} /> <BellIcon solid /> <StarIcon /> <StarIcon tone={0.2} />{' '}
+      <StarIcon solid />
     </p>
   );
 }
 ```
 
-The styles work together. This makes the icons of a part of a page two-tone and sharp:
+The variables go on any element, and the icons inside follow. This makes all icons of an app solid, and those of one part
+two-tone and sharp:
 
 ```css
+:root {
+  --soroe-icon-solid: 1;
+}
+
 .brand {
+  --soroe-icon-solid: 0;
   --soroe-icon-tone: 0.2;
   --soroe-icon-cap: square;
   --soroe-icon-join: miter;
 }
 ```
 
-- **Two-tone** fills the closed shapes of an icon lightly, from 0 (empty) to 1 (filled). An icon of lines alone, such as an arrow,
-  stays as it is
-- **Solid** icons have the same names with `Solid` in them. An app that uses solid icons everywhere imports them under the
-  plain names from `@soroe/icons/react/solid`, and changes nothing else. Details inside an icon become gaps, and icons of lines
-  alone get a heavier line: 1.6, or `--soroe-icon-solid-stroke`
-- **An app gets only what it imports** in every style: a solid icon does not bring the line icon, and the other styles are the
-  same drawing
+With Soroe UI, the [theme](./theming.md#your-own-colors) has the same under `iconStyle` (`'line'`, `'solid'` or `'duotone'`),
+`iconCorners` and `iconStroke`, and the icons inside its components follow too:
+`<UiProvider tokens={{ iconStyle: 'solid' }}>`.
+
+- **Solid** is also a way to show a state, such as the page a tab is on or a favorite: `<StarIcon solid={isFavorite} />`, or
+  `--soroe-icon-solid: 1` on the selected tab. Details inside an icon become gaps, and the line gets heavier by 0.3, so that an
+  icon of lines alone, such as an arrow, is as heavy as a filled one next to it. `solid={false}` keeps one icon a line icon in
+  a solid theme
+- **Two-tone** fills the closed shapes of an icon lightly, from 0 (empty) to 1 (filled). An icon of lines alone stays as it is
+- **An app gets only the icons it imports.** An icon that is drawn again for solid (76 of the 198) brings both drawings, about
+  0.1 kB each. An app that is solid everywhere can leave the line drawings out: `@soroe/icons/react/solid` has the solid icons
+  under the plain names, and `StarSolidIcon` is one of them by name. These are always solid, with a line of 1.6
+  (`--soroe-icon-solid-stroke`)
 
 ## Accessibility
 

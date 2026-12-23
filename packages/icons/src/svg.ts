@@ -36,6 +36,12 @@ export type IconProps = Omit<
    * else 0. A `fill` fills them with that color. The solid icons are always filled.
    */
   tone?: number | string;
+  /**
+   * Draws the icon filled, as its solid drawing: `<StarIcon solid={isFavorite} />`. Left out, it is
+   * `--soroe-icon-solid` (0 or 1), which a theme can set for all icons in an element, or else 0.
+   * `false` keeps the line drawing in a solid theme.
+   */
+  solid?: boolean;
   style?: Style;
 };
 
@@ -47,6 +53,12 @@ const ALIGN = '-0.125em';
 
 /** A variable in an attribute works like one in CSS, but any CSS of the app wins over it. */
 const LINE = 'var(--soroe-icon-stroke, 1.3)';
+/** 1 where a theme asks for solid icons, 0 elsewhere. All that changes with it is counted from it. */
+const SOLID = 'var(--soroe-icon-solid, 0)';
+/** In a solid theme the line is as much heavier as that of a solid icon. */
+const THEMED_LINE = `calc(${LINE} + 0.3 * ${SOLID})`;
+/** Of an icon with a drawing of its own for solid, one of the two is seen. */
+const UNLESS_SOLID = `calc(1 - ${SOLID})`;
 /** Solid icons have a stronger line, so that an arrow is as heavy as a filled shape next to it. */
 const SOLID_LINE = 'var(--soroe-icon-solid-stroke, 1.6)';
 const TONE = 'var(--soroe-icon-tone, 0)';
@@ -60,42 +72,74 @@ const JOIN = 'var(--soroe-icon-join, round)';
  */
 const FORCED = 'auto';
 
-const styled = (style: Style | undefined, hasColor: boolean): string | object =>
-  typeof style === 'string'
-    ? `vertical-align:${ALIGN};${hasColor ? `forced-color-adjust:${FORCED};` : ''}${style}`
+const SOLID_NAME = '--soroe-icon-solid';
+
+function styled(
+  style: Style | undefined,
+  hasColor: boolean,
+  solid: boolean | undefined,
+): string | object {
+  // As text: hono would write a number as pixels
+  const on = solid === undefined ? undefined : String(Number(solid));
+  return typeof style === 'string'
+    ? `vertical-align:${ALIGN};${hasColor ? `forced-color-adjust:${FORCED};` : ''}${on === undefined ? '' : `${SOLID_NAME}:${on};`}${style}`
     : {
         verticalAlign: ALIGN,
         ...(hasColor ? { forcedColorAdjust: FORCED } : {}),
+        ...(on === undefined ? {} : { [SOLID_NAME]: on }),
         // oxlint-disable-next-line typescript/no-misused-spread -- Preact の CSSProperties は Iterable にも見えるが、書かれるのはただのオブジェクト
         ...style,
       };
+}
 
 /**
  * A drawing has its closed shapes first: all up to the last `Z` can be filled, the lines after it
- * never are. `solid` is for the drawings that are made to be filled.
+ * never are.
  */
-export function svg(
-  d: string,
-  { size = '1em', label, strokeWidth, tone = TONE, fill, style, ...props }: IconProps,
-  solid = false,
-): Drawn {
+function paths(d: string, fill: unknown, tone: unknown, opacity?: string): Drawn[] {
   const end = d.lastIndexOf('Z') + 1;
-  const paths = [
+  const seen = opacity === undefined ? {} : { opacity };
+  return [
     ...(end > 0
       ? [
           draw('path', {
             d: d.slice(0, end),
             fill: fill ?? 'currentColor',
-            [STROKE.tone]: solid || fill !== undefined ? 1 : tone,
+            [STROKE.tone]: tone,
             [STROKE.rule]: 'evenodd',
+            ...seen,
           }),
         ]
       : []),
-    ...(end < d.length ? [draw('path', { d: d.slice(end) })] : []),
+    ...(end < d.length ? [draw('path', { d: d.slice(end), ...seen })] : []),
   ];
+}
+
+/**
+ * `always` is for the icons that are solid whatever the theme says. `filled` is the drawing that a
+ * line icon shows in a solid theme, where it has one that is made to be filled; without it, the line
+ * drawing is filled.
+ */
+export function svg(
+  d: string,
+  { size = '1em', label, strokeWidth, tone = TONE, fill, solid, style, ...props }: IconProps,
+  always = false,
+  filled?: string,
+): Drawn {
+  const all = always
+    ? paths(d, fill, 1)
+    : [
+        ...paths(
+          d,
+          fill,
+          fill === undefined ? `max(${String(tone)}, ${SOLID})` : 1,
+          filled === undefined ? undefined : UNLESS_SOLID,
+        ),
+        ...(filled === undefined ? [] : paths(filled, fill, 1, SOLID)),
+      ];
   const name = label ?? props['aria-label'] ?? '';
   const isNamed = name !== '' || props['aria-labelledby'] !== undefined;
-  return (paths.length > 1 ? drawAll : draw)('svg', {
+  return (all.length > 1 ? drawAll : draw)('svg', {
     xmlns: 'http://www.w3.org/2000/svg',
     width: size,
     height: size,
@@ -103,14 +147,14 @@ export function svg(
     // A `fill` is for the shapes alone: the lines would close and fill themselves
     fill: 'none',
     stroke: 'currentColor',
-    [STROKE.width]: strokeWidth ?? (solid ? SOLID_LINE : LINE),
+    [STROKE.width]: strokeWidth ?? (always ? SOLID_LINE : THEMED_LINE),
     [STROKE.cap]: CAP,
     [STROKE.join]: JOIN,
     ...props,
     ...(isNamed
       ? { role: 'img', ...(name === '' ? {} : { 'aria-label': name }) }
       : { 'aria-hidden': 'true' }),
-    style: styled(style, props.color !== undefined),
-    children: paths.length > 1 ? paths : paths[0],
+    style: styled(style, props.color !== undefined, always ? undefined : solid),
+    children: all.length > 1 ? all : all[0],
   });
 }
