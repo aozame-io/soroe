@@ -6,14 +6,16 @@ import { Button, ConfirmDialog, Drawer, NavList, type ConfirmDialogProps } from 
 import { inEnglish } from './language';
 
 /**
- * `Dialog` の仲間です。開くのは `<Button opens={id}>`。
+ * Relatives of `Dialog`. `<Button opens={id}>` opens them.
  *
- * - `Drawer`: 窓の端から出る。小さい画面の行き先や、選んだ行のくわしい中身に使う
- * - `ConfirmDialog`: 取り消せないことの前に聞く。題に何のことか、ボタンに何をするかを書く（「OK」にしない）。
- *   取り消せることなら、聞かずにして、`Toast` に「元に戻す」を置くほうがよい
+ * - `Drawer`: comes from the edge of the window. For navigation on small screens, or the details of
+ *   a row
+ * - `ConfirmDialog`: asks before something that cannot be undone. Say in the title what it is
+ *   about, and on the button what it does, not "OK". If it can be undone, do not ask: a `Toast`
+ *   with "Undo" is better
  */
 const meta: Meta<ConfirmDialogProps> = {
-  title: '部品/Drawer',
+  title: 'Components/Drawer',
   component: ConfirmDialog,
   args: {
     id: 'confirm',
@@ -25,7 +27,7 @@ const meta: Meta<ConfirmDialogProps> = {
 };
 export default meta;
 
-/** 開いたままの見本。 */
+/** Shown open. */
 export const ConfirmOpen: StoryObj<ConfirmDialogProps> = {
   render: (args) => (
     <>
@@ -63,7 +65,7 @@ export const Side: StoryObj<ConfirmDialogProps> = {
     await expect(button).toHaveFocus();
   }),
 };
-/** 開いたままの見本。色やはみ出しを、自動の検査でも見る。 */
+/** Shown open. The automatic checks look at its colors and its edges too. */
 export const Open: StoryObj<ConfirmDialogProps> = {
   render: () => (
     <>

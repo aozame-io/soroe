@@ -7,7 +7,9 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({
   title: 'Soroe UI',
   renderer: 'preact',
-  stories: ['docs/**/*.mdx', 'stories/**/*.stories.tsx'],
+  stories: ['stories/**/*.stories.tsx'],
+  // Not docs/ja/ and docs/zh/: the English pages show those
+  docs: ['docs/*.mdx'],
   addons: [
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
@@ -19,6 +21,13 @@ export default defineConfig({
   // The stories paint their own background, light or dark as the UI is
   features: { backgrounds: false },
   storySort: {
-    order: ['Welcome', 'アイコン', 'デザインシステム', ['部品の一覧', 'トークン'], '見本', '部品'],
+    order: [
+      'Welcome',
+      'Icons',
+      'Design system',
+      ['All components', 'Tokens'],
+      'Examples',
+      'Components',
+    ],
   },
 });

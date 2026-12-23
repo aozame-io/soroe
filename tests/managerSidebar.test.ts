@@ -1,6 +1,7 @@
 /** What a click in the sidebar redraws: rows stay in place, and the keyboard focus stays on its row. */
 import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
+import { setConfig } from '../src/client/manager/registry';
 import type { API } from '../src/client/manager/storybookApi';
 import { flush, setupDom } from './dom';
 import { $, $$, bootManager, entry, managerConfigScript } from './managerBoot';
@@ -149,5 +150,24 @@ describe('sidebar', () => {
     storeOf('acme/lint').unset();
     await flush();
     expect(document.activeElement).toBe($('.soroe-test-toggle'));
+  });
+
+  test('labels that depend on the globals follow them, on a row that stays where it is', async () => {
+    let globals = (): Record<string, unknown> => ({});
+    const label = ({ name }: { name: string }) =>
+      name === 'Basic' && globals()['locale'] === 'ja' ? '基本' : undefined;
+    setConfig({ sidebar: { renderLabel: label } });
+    globals = () => api.getGlobals();
+    await flush();
+    const row = leaf('card--basic');
+    expect(row.textContent).toBe('Basic');
+    api.updateGlobals({ locale: 'ja' });
+    await flush();
+    expect(leaf('card--basic')).toBe(row);
+    expect(row.textContent).toBe('基本');
+    api.updateGlobals({ locale: 'en' });
+    await flush();
+    expect(row.textContent).toBe('Basic');
+    setConfig({ sidebar: {} });
   });
 });

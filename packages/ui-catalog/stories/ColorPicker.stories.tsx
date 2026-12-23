@@ -8,14 +8,15 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 色相・あざやかさ・明るさ、または色の番号で、好きな色を選びます。
+ * Choose any color by hue, saturation and lightness, or by its code.
  *
- * - 決まった数色から選ぶだけなら `ListBox` か `Choices` にし、色の名前も書く
- * - 平らな面をつまんで選ぶ形は、キーボードと読み上げで使いにくいので作っていない
- * - 選んだ色の上に文字を置くなら、読める濃さかどうかも確かめる
+ * - To choose from a few fixed colors, use `ListBox` or `Choices`, and write the names of the
+ *   colors
+ * - There is no flat area to drag in, because it is hard to use with a keyboard or a screen reader
+ * - If text goes on the color, check that it can be read
  */
 const meta: Meta<ColorPickerProps> = {
-  title: '部品/ColorPicker',
+  title: 'Components/ColorPicker',
   component: ColorPicker,
   args: {
     label: 'Accent color',

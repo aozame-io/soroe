@@ -9,15 +9,15 @@ type Line = { id: string };
 const LINES: Line[] = Array.from({ length: 10_000 }, (_, i) => ({ id: `Line ${String(i + 1)}` }));
 
 /**
- * 何千件もの一覧を、見えている分だけ描きます。
+ * Draws only the visible part of a list with thousands of items.
  *
- * - 高さはどの行も同じ（`itemHeight`）
- * - ブラウザーのページ内検索では、見えていない行が見つからない。絞り込む欄を付ける
- * - 数百件までなら、ふつうの一覧のほうがよい
- * - 何件のうちの何番目かは、読み上げソフトに伝わる
+ * - All rows have the same height (`itemHeight`)
+ * - Find in page does not see the other rows: add a field to filter
+ * - Up to a few hundred items, a plain list is better
+ * - Screen readers hear which item of how many it is
  */
 const meta: Meta<VirtualListProps<Line>> = {
-  title: '部品/VirtualList',
+  title: 'Components/VirtualList',
   component: VirtualList,
   args: { label: 'Lines', items: LINES, itemHeight: 32, height: 200, children: ({ id }) => id },
   argTypes: { items: { control: false } },

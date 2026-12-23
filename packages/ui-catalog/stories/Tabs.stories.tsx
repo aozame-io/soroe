@@ -8,14 +8,14 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 同じ場所で表示を切り替えます。いつも 1 つだけ選ばれています。
+ * Switch what is shown in one place. One of them is always selected.
  *
- * - 選んだタブの中身は `TabPanel` に入れ、`Tabs` の `id` を `tabs` に渡して結ぶ
- * - Tab キーで行くのは選んだタブだけ。左右の矢印・Home・End で、ほかのタブを選ぶ
- * - 幅が足りなければ横にスクロールする
+ * - Put the content of the selected tab in a `TabPanel`, and give its `tabs` the `id` of the `Tabs`
+ * - The Tab key goes to the selected tab only. Left and right arrows, Home and End choose another
+ * - Without room, they scroll sideways
  */
 const meta: Meta<TabsProps> = {
-  title: '部品/Tabs',
+  title: 'Components/Tabs',
   component: Tabs,
   args: {
     label: 'Addons',
@@ -80,7 +80,7 @@ function OwnTabs() {
     </TabList>
   );
 }
-/** `Tabs` の引数で足りないときは、`TabList` と `Tab` で組む。 */
+/** When the props of `Tabs` are not enough, build it from `TabList` and `Tab`. */
 export const Own: StoryObj<TabsProps> = {
   render: () => <OwnTabs />,
   play: inEnglish(async ({ canvas, userEvent }) => {
