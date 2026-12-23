@@ -44,6 +44,8 @@ export function nextjs(options: NextjsOptions = {}): UserConfig {
     docs: ['{app,src,components,ui,docs}/**/*.mdx', 'docs/**/*.md'],
     // `soroe build` inlines NEXT_PUBLIC_* like `next build`; dev uses `env` in bunfig.toml
     define: {
+      // A variable that is not set is `undefined`, as in Next.js: a browser has no `process`
+      'process.env': '{}',
       ...publicEnv(root, 'NEXT_PUBLIC_', (k) => `process.env.${k}`),
       ...configEnv(nextConfig(root)),
     },

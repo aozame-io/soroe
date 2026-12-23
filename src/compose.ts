@@ -107,9 +107,13 @@ export function decorateStory(
         decorator(Story, context),
       );
       // A decorator that returns `Story()` as is needs no wrapping.
-      return decorated === undefined || result === ref.last
-        ? result
-        : decorated(result, () => Story());
+      if (decorated === undefined || result === ref.last) return result;
+      // Drawn later by the renderer, maybe after the story was drawn in another place: with this context
+      const story = (): RenderResult => {
+        ref.current = context;
+        return Story();
+      };
+      return decorated(result, story, { slot: ref, context });
     };
   }, base);
 }

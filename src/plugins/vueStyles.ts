@@ -61,12 +61,45 @@ async function compileStyleBlock(path: string, index: number, root: string): Pro
   return { ...style, css: await compileSfcStyle(style.css, path, block.scoped) };
 }
 
-/** The imports of a component's styles, in their order in the file. */
-export const styleImports = (path: string, styles: { lang?: string }[]): string[] =>
-  styles.map(
-    ({ lang }, i) =>
-      `import ${JSON.stringify(`${STYLE_PREFIX}${path}?${i}.${extensionOf(lang)}`)};`,
-  );
+type StyleTag = { lang?: string; module?: string | boolean };
+
+/**
+ * The name of a `<style>`'s module after the component's path: its index, its language when a
+ * preprocessor reads it first, and `.module.css` for `<style module>` (Bun then answers with the
+ * class names, as for a CSS Module in a file).
+ */
+function styleName({ lang, module }: StyleTag, index: number): string {
+  const extension = extensionOf(lang);
+  const isModule = module !== undefined && module !== false;
+  if (!isModule) return `${index}.${extension}`;
+  return extension === 'css' ? `${index}.module.css` : `${index}.${extension}.module.css`;
+}
+
+/** The language in a name `styleName` made. */
+function languageOf(name: string): string {
+  const parts = name.split('.');
+  return (name.endsWith('.module.css') ? parts.at(-3) : parts.at(-1)) ?? 'css';
+}
+
+/**
+ * The imports of a component's styles, in their order in the file, and then the class names of its
+ * `<style module>`s as Vue looks for them (`$style`, `useCssModule()`): `__cssModules`.
+ */
+export function styleImports(
+  path: string,
+  styles: StyleTag[],
+): { imports: string[]; modules?: string } {
+  const named: string[] = [];
+  const imports = styles.map((style, i) => {
+    const from = JSON.stringify(`${STYLE_PREFIX}${path}?${styleName(style, i)}`);
+    if (style.module === undefined || style.module === false) return `import ${from};`;
+    const key = style.module === true ? '$style' : style.module;
+    named.push(`${JSON.stringify(key)}: _style_${i}`);
+    return `import _style_${i} from ${from};`;
+  });
+  if (named.length === 0) return { imports };
+  return { imports, modules: `_sfc_main.__cssModules = { ${named.join(', ')} };` };
+}
 
 export function setupVueStyles(build: PluginBuilder, root: string): void {
   build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
@@ -79,7 +112,7 @@ export function setupVueStyles(build: PluginBuilder, root: string): void {
     const [file = '', name = ''] = path.split('?');
     const index = Number.parseInt(name, 10);
     const resolveDir = dirname(file);
-    if (postcss || !name.endsWith('.css')) {
+    if (postcss || languageOf(name) !== 'css') {
       // Not cached: made from more than this file
       const compile = (): Promise<Style> => compileStyleBlock(file, index, root);
       if (dev) return { contents: await serveStyle(path, root, compile), loader: 'js' };

@@ -3,8 +3,8 @@
  * component (`{ components, setup, template }`, the Storybook Vue 3 shape).
  * Single-file components (`.vue`) need the `@soroe/soroe/plugins/vue` bundler plugin.
  *
- * Returning the same component with new args patches it in place (state survives);
- * a new component object per render (the usual `render: (args) => ({ ... })`) remounts it.
+ * New args reach the component that is mounted, so its state survives: a VNode is patched, and a
+ * component (also one a decorator returns) is mounted once and reads reactive args (vueKept.ts).
  */
 import {
   camelize,
@@ -15,7 +15,6 @@ import {
   nextTick,
   shallowRef,
   type App,
-  type Component,
   type ShallowRef,
   type VNode,
 } from 'vue';
@@ -23,6 +22,7 @@ import {
 import { vueArgTypes } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule, StoryContext } from '../types';
+import { forget, isComponent, keptStory, type Kept } from './vueKept';
 
 // Vue's esm-bundler builds read these flags, which bundlers usually define; unset, Vue warns in dev.
 const flags: Record<string, unknown> = globalThis;
@@ -64,26 +64,24 @@ type State = {
   /** Until the app is mounted, where mounting has to wait. */
   ready: Promise<void> | undefined;
   prepared: Prepared | undefined;
+  kept: Kept;
 };
 
 /** Read through a function: the error handler sets it while `render` awaits. */
 const failure = (state: State): Error | undefined => state.failed;
 
-// Options objects and functional components are both components to Vue; it reports anything else.
-const isComponent = (v: unknown): v is Component => typeof v === 'function' || isRecord(v);
-
-function toVNode(result: unknown): VNode | null {
-  if (result === null || result === undefined || result === false) return null;
-  if (isVNode(result)) return result;
-  if (typeof result === 'string') return h('div', { innerHTML: result });
-  if (isComponent(result)) return h(result);
-  throw new TypeError(`vue renderer: story returned an unrenderable value (${typeof result})`);
-}
-
-function createState(): State {
+function createState(el: HTMLElement, context: StoryContext): State {
   const node = shallowRef<VNode | null>(null);
   const app = createApp(defineComponent({ name: 'StoryRoot', setup: () => () => node.value }));
-  const state: State = { app, node, failed: undefined, ready: undefined, prepared: undefined };
+  const kept = keptStory(el, context);
+  const state: State = {
+    app,
+    node,
+    failed: undefined,
+    ready: undefined,
+    prepared: undefined,
+    kept,
+  };
   app.config.errorHandler = (error) => {
     state.failed = error instanceof Error ? error : new Error(String(error));
   };
@@ -95,7 +93,7 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
   const roots = new WeakMap<HTMLElement, State>();
 
   function mount(el: HTMLElement, context: StoryContext): State {
-    const state = createState();
+    const state = createState(el, context);
     roots.set(el, state);
     const installs = [...setups()];
     if (prepare === undefined && installs.length === 0) {
@@ -118,8 +116,19 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
     return state;
   }
 
+  function leave(el: HTMLElement): void {
+    const state = roots.get(el);
+    roots.delete(el);
+    forget(el);
+    if (state === undefined || state.ready !== undefined) return;
+    state.app.unmount();
+    state.prepared?.unmounted();
+  }
+
   return {
     render: async (storyFn, el, context) => {
+      // Another story in the same place does not take over the component of the one before
+      if (roots.get(el) !== undefined && roots.get(el)?.kept.story !== context.id) leave(el);
       const state = roots.get(el) ?? mount(el, context);
       if (state.ready !== undefined) {
         try {
@@ -131,7 +140,7 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
         if (roots.get(el) !== state) return;
       }
       state.failed = undefined;
-      state.node.value = toVNode(storyFn());
+      state.node.value = state.kept.draw(context, storyFn);
       await nextTick();
       const failed = failure(state);
       if (failed !== undefined) {
@@ -140,29 +149,14 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
         throw failed;
       }
     },
-    unmount: (el) => {
-      const state = roots.get(el);
-      roots.delete(el);
-      if (state === undefined || state.ready !== undefined) return;
-      state.app.unmount();
-      state.prepared?.unmounted();
-    },
+    unmount: leave,
   };
 }
 
 export const { render, unmount } = vueRenderer();
 export const remountOnUpdate = true;
 
-/**
- * Storybook's Vue decorators return a component whose template places the story with `<story />`
- * (`{ template: '<div class="wrap"><story /></div>' }`): register the inner story as `story`.
- */
-export const decorated: NonNullable<RendererModule['decorated']> = (result, story) => {
-  if (!isRecord(result) || isVNode(result)) return result;
-  const components: unknown = result['components'];
-  const inner = defineComponent({ name: 'Story', setup: () => () => toVNode(story()) });
-  return { ...result, components: { ...(isRecord(components) ? components : {}), story: inner } };
-};
+export { decorated } from './vueKept';
 
 /** The props a component declares (`props: ['a']` or `props: { a: … }`), in camel case. */
 function declaredProps(component: unknown): Set<string> {
