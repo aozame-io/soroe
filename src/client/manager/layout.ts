@@ -1,7 +1,7 @@
 /** Theme, viewport, zoom and the sidebar / panel / fullscreen toggles. */
 import { toggleClass } from '#ui';
 
-import { themeToCssVars } from '../../theming';
+import { themeSizeVars, themeToCssVars } from '../../theming';
 import { viewportSize } from '../addons';
 import { addFonts } from '../fonts';
 import { t } from '../i18n';
@@ -11,7 +11,7 @@ import type { LayoutState } from './managerConfig';
 import { hasBottomBar, isNarrow, storeOpen } from './narrow';
 import { onRight, syncPanelValue } from './panels/panelSize';
 import { getConfig } from './registry';
-import { DARK, uiTheme } from './settings/uiMode';
+import { DARK, docsColors, uiTheme } from './settings/uiMode';
 import { syncNavValue } from './sidebar/navSize';
 import { config, state, store } from './state';
 import { withoutStory } from './storyOnly';
@@ -44,10 +44,12 @@ export function applyTheme(app: App): void {
   html.dataset['soroeTheme'] = mode;
   // For the first paint of the next visit (../../managerHtml.ts)
   store.set('shownMode', mode);
-  // Docs pages follow
-  app.post({ type: 'setColorMode', mode });
+  // Docs pages follow: the mode, and of a pair of themes the one shown
+  app.post({ type: 'setColorMode', ...docsColors() });
   if (theme !== undefined) {
-    for (const [k, v] of Object.entries(themeToCssVars(theme))) {
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const vars = { ...themeToCssVars(theme), ...themeSizeVars(theme, touch) };
+    for (const [k, v] of Object.entries(vars)) {
       html.style.setProperty(k, v);
       themed.push(k);
     }

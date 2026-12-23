@@ -21,20 +21,20 @@
       "packedKB": 63
     },
     "@soroe/soroe": {
-      "files": 1180,
-      "unpackedKB": 5679,
-      "packedKB": 1536
+      "files": 1145,
+      "unpackedKB": 5653,
+      "packedKB": 1528
     },
     "@soroe/ui": {
-      "files": 797,
-      "unpackedKB": 2432,
-      "packedKB": 545
+      "files": 793,
+      "unpackedKB": 2383,
+      "packedKB": 544
     }
   },
   "build": {
-    "modules": 146,
-    "sourceKB": 659,
+    "modules": 141,
+    "sourceKB": 663,
     "outputFiles": 55,
-    "outputKB": 2611
+    "outputKB": 2595
   }
 }

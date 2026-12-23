@@ -13,7 +13,6 @@ export default defineConfig({
     '@soroe/soroe/addons/dark-mode',
   ],
   staticDirs: ['public', '../../apps/shared/public'],
-  managerHead:
-    '<link rel="icon" href="./favicon.svg" /><link rel="stylesheet" href="./manager.css" />',
+  managerHead: '<link rel="icon" href="./favicon.svg" />',
   storySort: { order: ['Welcome', 'Pages', 'Components'] },
 });

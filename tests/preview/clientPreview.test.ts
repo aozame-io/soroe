@@ -10,6 +10,7 @@ import type { StoryResult } from '../../src/client/preview/recorder';
 import type { Preview } from '../../src/client/preview/runtime';
 import { storyFrame } from '../../src/previewApi';
 import type { CsfModule } from '../../src/story/compose';
+import { themes } from '../../src/theming';
 import type { IndexEntry, StoryContext } from '../../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from '../dom';
 
@@ -506,6 +507,28 @@ describe('preview runtime', () => {
     deliver({ type: 'setGlobals', globals: { theme: undefined, backgrounds: undefined } });
     deliver({ type: 'setColorMode', mode: 'light' });
     await docsRendered(4);
+    expect(docs.dataset['soroeTheme']).toBeUndefined();
+
+    // A theme of the UI with colors of its own colors the page too, but not its sizes: those would
+    // reach into the stories. The box of a story stays as its components are.
+    const acme = { ...themes.dark, appContentBg: '#012345', fontSize: 18 };
+    deliver({ type: 'setColorMode', mode: 'dark', theme: acme });
+    expect(docs.dataset['soroeTheme']).toBe('dark');
+    expect(docs.style.getPropertyValue('--soroe-surface')).toBe('#012345');
+    expect(docs.style.getPropertyValue('--soroe-text-m')).toBe('');
+    expect(box()?.dataset['soroeTheme']).toBe('light');
+    // Told again with the story: the same
+    deliver({
+      type: 'selectStory',
+      id: 'button--docs',
+      viewMode: 'docs',
+      colorMode: 'dark',
+      colorTheme: acme,
+    });
+    await flush();
+    expect(docs.style.getPropertyValue('--soroe-surface')).toBe('#012345');
+    deliver({ type: 'setColorMode', mode: 'light' });
+    expect(docs.style.getPropertyValue('--soroe-surface')).toBe('');
     expect(docs.dataset['soroeTheme']).toBeUndefined();
 
     // "Open ↗" asks the manager to navigate.

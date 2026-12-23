@@ -1,6 +1,6 @@
 /** postMessage protocol between the manager (parent) and preview (iframe). Both are served from one origin. */
 import { isRecord } from '../guards';
-import type { ColorMode } from '../theming';
+import type { ColorMode, ThemeVars } from '../theming';
 import type { ArgTypes, Args, Globals, GlobalType, Parameters } from '../types';
 import type { Locale } from './i18n';
 
@@ -31,13 +31,15 @@ export type ToPreview =
       locale?: Locale;
       /** Light or dark, as the UI is, for docs pages without a theme of their own (default light). */
       colorMode?: ColorMode;
+      /** The theme of the UI in that mode, when the project gave one for each, for the same pages. */
+      colorTheme?: ThemeVars;
       reveal?: Reveal;
     })
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
-  /** The UI was switched to light or dark. */
-  | { type: 'setColorMode'; mode: ColorMode }
+  /** The UI was switched to light or dark, or got another theme (`theme`: of a pair, for docs pages). */
+  | { type: 'setColorMode'; mode: ColorMode; theme?: ThemeVars }
   | { type: 'rerun'; autoplay?: boolean }
   /** The dev server has a new index. */
   | { type: 'indexChanged' }

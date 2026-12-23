@@ -1,4 +1,4 @@
-import type { ThemeVars } from '../../theming';
+import type { ThemePair, ThemeVars } from '../../theming';
 import type { IndexEntry } from '../../types';
 import type { Locale } from '../i18n';
 import type { SidebarOptions } from './sidebar/sidebarOptions';
@@ -23,8 +23,12 @@ type Customisation = (state: LayoutState, defaultValue: boolean) => boolean | un
 
 /** Options of `addons.setConfig()` (same names as Storybook's manager config). */
 export type ManagerConfig = {
-  /** A complete theme from `create()` or `themes.*`. Unset: follow the OS, like Storybook's `themes.normal`. */
-  theme?: ThemeVars | undefined;
+  /**
+   * A complete theme from `create()` or `themes.*`, or one for each mode: `{ light, dark }` (Soroe's own),
+   * of which the user's choice of light or dark, else the OS, picks one. Unset: follow the OS, like
+   * Storybook's `themes.normal`.
+   */
+  theme?: ThemeVars | ThemePair | undefined;
   /**
    * Language of the catalog UI. Unset: the browser's. A user's own choice (settings, Language) wins.
    */
