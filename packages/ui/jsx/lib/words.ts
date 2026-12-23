@@ -46,6 +46,21 @@ export type Words = {
   moveUp: string;
   moveDown: string;
   moved: (title: string, place: number, count: number) => string;
+  /** Board: the buttons that take a card to the column beside, and what is said after a move. */
+  moveTo: (column: string) => string;
+  movedTo: (title: string, column: string, place: number, count: number) => string;
+  /** Schedule */
+  today: string;
+  previousWeek: string;
+  nextWeek: string;
+  previousDay: string;
+  nextDay: string;
+  view: string;
+  allDay: string;
+  /** The button that adds an event to a day: `Add on Tuesday, December 22, 2026`. */
+  addOn: (day: string) => string;
+  /** The events of a day that have no room: `2 more`. */
+  moreEvents: (count: number) => string;
   /** Rating: `3 of 5`. Also a rating that is only shown, which may be `4.5`. */
   outOf: (value: number, max: number) => string;
   /** AvatarGroup: the people that are not shown. */
@@ -93,6 +108,18 @@ export const en: Words = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   moved: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
+  moveTo: (column) => `Move to ${column}`,
+  movedTo: (title, column, place, count) =>
+    `${title}, ${column}, ${String(place)} of ${String(count)}`,
+  today: 'Today',
+  previousWeek: 'Previous week',
+  nextWeek: 'Next week',
+  previousDay: 'Previous day',
+  nextDay: 'Next day',
+  view: 'View',
+  allDay: 'All day',
+  addOn: (day) => `Add on ${day}`,
+  moreEvents: (count) => `${String(count)} more`,
   outOf: (value, max) => `${String(value)} of ${String(max)}`,
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
@@ -133,6 +160,18 @@ export const ja: Words = {
   moveUp: '上へ',
   moveDown: '下へ',
   moved: (title, place, count) => `${title}、${String(count)} 件中 ${String(place)} 番目`,
+  moveTo: (column) => `${column}へ移動`,
+  movedTo: (title, column, place, count) =>
+    `${title}、${column}、${String(count)} 件中 ${String(place)} 番目`,
+  today: '今日',
+  previousWeek: '前の週',
+  nextWeek: '次の週',
+  previousDay: '前の日',
+  nextDay: '次の日',
+  view: '表示',
+  allDay: '終日',
+  addOn: (day) => `${day}に追加`,
+  moreEvents: (count) => `ほか ${String(count)} 件`,
   outOf: (value, max) => `${String(max)} のうち ${String(value)}`,
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
@@ -173,6 +212,18 @@ export const zhHans: Words = {
   moveUp: '上移',
   moveDown: '下移',
   moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
+  moveTo: (column) => `移到${column}`,
+  movedTo: (title, column, place, count) =>
+    `${title}，${column}，第 ${String(place)} 项，共 ${String(count)} 项`,
+  today: '今天',
+  previousWeek: '上一周',
+  nextWeek: '下一周',
+  previousDay: '前一天',
+  nextDay: '后一天',
+  view: '视图',
+  allDay: '全天',
+  addOn: (day) => `在${day}添加`,
+  moreEvents: (count) => `另外 ${String(count)} 项`,
   outOf: (value, max) => `${String(value)}（满分 ${String(max)}）`,
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,

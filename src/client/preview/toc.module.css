@@ -72,3 +72,10 @@
     display: none;
   }
 }
+
+/* On paper the list leads nowhere, and takes room from the page */
+@media print {
+  .toc {
+    display: none;
+  }
+}

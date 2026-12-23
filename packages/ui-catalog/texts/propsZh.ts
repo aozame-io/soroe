@@ -469,6 +469,52 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Shown while nothing is chosen: `Choose a folder`.': '未选择时显示的文字：`Choose a folder`。',
   'The tree to choose from. An item with `children` holds others.':
     '可供选择的树。带有 `children` 的项包含其他项。',
+  'What is on it, for screen readers.': '上面放的是什么，供屏幕阅读器朗读。',
+  'From the first step to the last.': '从第一步到最后一步的各列。',
+  'The cards of all columns. Those of one column are in their order.':
+    '所有列的卡片。同一列的卡片按此顺序排列。',
+  'Called with all cards, the moved one in its new column and place, and with where that is.':
+    '调用时传入全部卡片（被移动的那张已在新的列和位置），以及这个位置。',
+  'The buttons that take a card to another column: `(column) => "Move to " + column`.':
+    '把卡片移到另一列的按钮的名称：`(column) => "Move to " + column`。',
+  'Said after a move: `(title, column, place, count) => title + ", " + column + ", " + place + " of " + count`.':
+    '移动后朗读的文字：`(title, column, place, count) => title + ", " + column + ", " + place + " of " + count`。',
+  'What shows of a card. Else its title.': '卡片上显示的内容。没有时显示标题。',
+  'A cell was changed: put the text into the row, or refuse it by leaving the row as it is.':
+    '单元格被修改时调用：把文字放进行里；让行保持原样即可拒绝修改。',
+  'The text of the cell: what is edited, and what is handed back changed.':
+    '单元格的文字：被编辑的和修改后传回的都是它。',
+  'What shows of it while it is not edited, such as a `Badge`. Else the text.':
+    '未编辑时显示的内容，例如 `Badge`。没有时显示文字。',
+  'How it is edited: as text, as a number, or as one of a few (`[{ id, title }]`, where `value` gives the id). Without it the cells are only read.':
+    '编辑方式：文字、数字，或几个选项之一（`[{ id, title }]`，此时 `value` 返回 id）。没有时单元格只读。',
+  'Whose schedule it is, for screen readers.': '这是谁的日程表，供屏幕阅读器朗读。',
+  'A day that is shown, `2026-12-22`: with its month, with its week, or alone.':
+    '要显示的日期，如 `2026-12-22`：显示它所在的月、所在的周，或只显示这一天。',
+  'With it, there is a switch between the views, and the number of a day leads to that day.':
+    '有它时会出现视图切换，按日期的数字会进入那一天。',
+  'A press on an event: open it, in a `Dialog` for one.':
+    '按下日程时调用：打开它，例如用 `Dialog`。',
+  'A press on the button of a day, or on a free hour: add an event at these times, or ask for the rest first.':
+    '按下某一天的按钮或空闲的时间时调用：在这些时间添加日程，或先询问其余内容。',
+  'The language and the country: the words, the day a week begins with, 12 or 24 hours.':
+    '语言和国家：决定文字、一周从星期几开始、12 小时制还是 24 小时制。',
+  'The time it is, `2026-12-22T09:30`: a line marks it in the hours. Without it there is no line.':
+    '现在的时刻，如 `2026-12-22T09:30`：在时间中用一条线标出。没有时不画线。',
+  'The first and the last hour of a day that always show. Events outside them add their hours.':
+    '一天中始终显示的第一个和最后一个小时。这之外有日程时，也会显示那些小时。',
+  'How many events of a day the month shows before it counts the rest.':
+    '月视图中一天显示多少个日程，其余的只显示数量。',
+  '`Previous month`, or week, or day.': '`Previous month`，或上一周、前一天。',
+  '`Next month`, or week, or day.': '`Next month`，或下一周、后一天。',
+  'The name of the switch between the views: `View`.': '视图切换的名称：`View`。',
+  'The button of a day that adds an event: `(day) => "Add on " + day`.':
+    '在某一天添加日程的按钮的名称：`(day) => "Add on " + day`。',
+  'The events of a day that the month does not show: `(count) => count + " more"`.':
+    '月视图中未显示的日程的说法：`(count) => count + " more"`。',
+  '`2026-12-22T09:30`, as the clock on the wall shows it, or `2026-12-22` for whole days. Both ends are written the same way.':
+    '`2026-12-22T09:30`，按墙上时钟显示的样子写；全天的日程写成 `2026-12-22`。开始和结束用同一种写法。',
+  'When it is over. For whole days the last of them.': '结束的时间。全天的日程则是最后一天。',
   'What the chart shows, in a few words: its name for screen readers, and the caption of its table.':
     '用几个词说明图表展示什么：它是读屏软件读出的名称，也是表格的标题。',
   'One row for each place along the horizontal axis, in order.':

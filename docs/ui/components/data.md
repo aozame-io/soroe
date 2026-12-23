@@ -4,7 +4,9 @@
 - The facts about one thing: `DataList`
 - Things inside of things: `Tree`
 - Thousands of rows: `VirtualList`
+- A table to work in as in a spreadsheet: `DataGrid`
 - An order that the user decides: `SortableList`
+- Cards that go from one column to another: `Board`
 - Short words that belong to something: `Tags`
 
 ## Tables
@@ -99,6 +101,55 @@ stay in `selected`.
 Give a column `nowrap` when its values are short and must stay on one line, such as dates and amounts. The table scrolls sideways when there is no room.
 
 <!-- props: DataTable Column Sort Table -->
+
+## A table to edit
+
+`DataGrid` is a table to work in as in a spreadsheet. The arrow keys go from cell to cell. Enter, F2, a double click or simply typing edits a cell. Enter keeps the change and goes down, Tab goes on beside it, Escape drops it.
+
+```tsx file=src/StockGrid.tsx live=240
+import { DataGrid, type GridColumn } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Item = { id: string; name: string; count: string; price: string };
+
+const columns: GridColumn<Item>[] = [
+  { id: 'name', title: 'Name', value: ({ name }) => name, edit: 'text' },
+  { id: 'count', title: 'Count', value: ({ count }) => count, edit: 'number', end: true },
+  { id: 'price', title: 'Price', value: ({ price }) => price, edit: 'number', end: true },
+  {
+    id: 'total',
+    title: 'Total',
+    value: ({ count, price }) => String(Number(count) * Number(price)),
+    end: true,
+  },
+];
+
+export default function StockGrid() {
+  const [rows, setRows] = useState<Item[]>([
+    { id: 'a', name: 'Coffee beans', count: '12', price: '8' },
+    { id: 'b', name: 'Paper filters', count: '40', price: '3' },
+    { id: 'c', name: 'Milk', count: '6', price: '2' },
+  ]);
+  return (
+    <DataGrid
+      label="Stock"
+      columns={columns}
+      rows={rows}
+      onEdit={(row, column, value) => {
+        // A count that is not a number is not kept
+        if (column !== 'name' && !/^\d+$/.test(value)) return;
+        setRows(rows.map((other) => (other.id === row.id ? { ...other, [column]: value } : other)));
+      }}
+    />
+  );
+}
+```
+
+A column says with `edit` how its cells are edited: `'text'`, `'number'`, or a list of choices as `[{ id, title }]`. Without `edit` its cells are only read, such as a total. The values are texts. `onEdit` gets the new one, and your code checks it and puts it into the rows. A value that it does not put there is not kept.
+
+To only show, sort and choose rows, use `DataTable`. With an input method, such as the one for Japanese, press Enter or F2 before typing: a word that is typed on the cell itself does not start the editing.
+
+<!-- props: DataGrid GridColumn -->
 
 ## Facts about one thing
 
@@ -204,6 +255,34 @@ export default function Playlist() {
 There are three ways to move an item: drag the handle, press the arrow keys on it, or press it and use the two buttons that show up.
 
 <!-- props: SortableList -->
+
+## Cards in columns
+
+`Board` shows cards in columns, such as tasks by their state. The cards are one list in your state, each with the id of its column. Those of one column are in their order.
+
+```tsx file=src/TaskBoard.tsx live=280
+import { Board } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const columns = [
+  { id: 'todo', title: 'To do' },
+  { id: 'doing', title: 'Doing' },
+  { id: 'done', title: 'Done' },
+];
+
+export default function TaskBoard() {
+  const [tasks, setTasks] = useState([
+    { id: 'a', title: 'Write the plan', column: 'todo' },
+    { id: 'b', title: 'Book a room', column: 'todo' },
+    { id: 'c', title: 'Invite the team', column: 'doing' },
+  ]);
+  return <Board label="Tasks" columns={columns} items={tasks} onMove={setTasks} />;
+}
+```
+
+A card moves in three ways: drag its handle, press the arrow keys on it, or press it and use the buttons that show up. The left and right arrows go to the column beside. `onMove` gets all cards with the moved one in its new place. Its second argument says which card went where, for your server. `children` draws a card with more than its title. In a narrow place the columns go below each other.
+
+<!-- props: Board BoardColumn -->
 
 ## Tags
 

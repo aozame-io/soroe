@@ -68,6 +68,24 @@
 
 用 `icon` 在文字前放一个图标，颜色与文字相同。即使没有图标，只看文字也要能明白。
 
+## components-board
+
+把卡片分列排放，例如按状态划分的任务。移动卡片有三种方法。
+
+- 拖动手柄，也可以拖到另一列。按 Escape 取消
+- 在手柄上按方向键：上下在列内移动，左右移到相邻的列
+- 按下手柄后出现的按钮（为既不能拖动也不能用键盘的人准备）
+
+卡片在应用的状态里是一个列表，每张卡片写明所在列的 id。`onMove` 会收到整个列表。
+
+## components-board--cards
+
+用 `children` 绘制卡片：这里还显示了负责人和类别。
+
+## components-board--empty-column
+
+列可以是空的：卡片可以像放进其他列一样放进去。
+
 ## components-button
 
 执行操作的按钮。用动词写明"会发生什么"。
@@ -156,6 +174,15 @@
 ## components-commandpalette--open
 
 展开状态的示例。
+
+## components-datagrid
+
+像电子表格一样使用的表格。
+
+- 方向键在单元格之间移动。Home 和 End 移到行的两端，同时按 Ctrl 则移到第一个和最后一个单元格
+- 按 Enter、F2、双击，或者直接输入文字，都可以编辑单元格。Enter 保留修改并移到下方，Tab 移到旁边，Escape 放弃修改。Delete 清空单元格
+- 列用 `edit` 说明如何编辑：文字、数字，或几个选项之一。没有 `edit` 的列，单元格只能读，例如合计
+- 值都是字符串。`onEdit` 会收到新的值，由应用检查后放进行里
 
 ## components-datalist
 
@@ -431,6 +458,27 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-schedule
+
+把日程显示在对应的日期和时间上，可以看一个月、一周或一天。
+
+- 显示的日期和视图保存在应用的状态里。没有 `onViewChange` 时只有一种视图，也没有切换按钮
+- 时间按墙上时钟显示的样子写成 `2026-12-22T09:30`，全天的日程写成 `2026-12-22`。由应用把时间换成要显示的时区
+- 时间相同的日程并排显示
+- `onOpen` 在按下日程时调用，`onCreate` 在按下某一天的按钮或空闲的时间时调用
+
+## components-schedule--day
+
+只显示一天，有足够的宽度并排显示同一时间的日程。
+
+## components-schedule--japanese
+
+`locale` 决定文字、一周从星期几开始、哪几天休息，以及用 12 小时制还是 24 小时制。这里是日本的一周，只有一种视图。
+
+## components-schedule--month
+
+显示每天的前几个日程。按日期的数字或其余日程的数量，会进入那一天。
 
 ## components-searchfield
 
