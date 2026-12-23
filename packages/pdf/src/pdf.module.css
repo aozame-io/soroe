@@ -238,6 +238,9 @@
 
   /* A drag over the text selects it; it does not pull the page along */
   overscroll-behavior: contain;
+
+  /* One finger scrolls. Two zoom the pages (gestures.ts), not the whole screen of the app */
+  touch-action: pan-x pan-y;
   background: var(--soroe-surface-hover);
 }
 

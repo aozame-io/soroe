@@ -116,12 +116,11 @@ describe('a viewer with an open file', () => {
     const { engine } = fakeEngine(a4(12));
     const props = { src: SRC, label: 'Quarterly report', engine };
     draw(PdfViewer, { ...props, page: 3, zoom: 2 });
-    await flush();
-    expect(field().value).toBe('3');
+    // Not a fixed wait: beside the tests in Chrome, the file opens later than usual
+    await waitFor(() => field().value === '3');
     expect(list().value).toBe('2');
     draw(PdfViewer, { ...props, page: 9, zoom: 'width' as const });
-    await flush();
-    expect(field().value).toBe('9');
+    await waitFor(() => field().value === '9');
     expect(list().value).toBe('width');
   });
 
