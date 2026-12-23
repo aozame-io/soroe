@@ -1,10 +1,9 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.4 中。标有“0.0.4 之后新增”的章节需要 0.1.0-alpha.7 或更高版本，这是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.4：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。普通安装得到的是 0.0.5：
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.4
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.7
+bun add -d @soroe/soroe
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -14,8 +13,36 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-要阅读某个已发布版本的文档，请打开对应的标签：[0.0.4 的文档](https://github.com/aozame-io/soroe/tree/v0.0.4/docs)。各版本的发布说明见
+要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.0.5 {#005}
+
+预发布版本 [0.1.0-alpha.7](#010-alpha7) 中的全部新增内容（见下文列表），现已包含在默认版本中。它可以在 Windows 上运行，并包含 [Angular](./get-started/frameworks/angular.md) 和 Soroe UI 的新组件。
+
+如果你的应用在使用 Soroe UI 0.0.4，有些 props 改了名称：见 [0.1.0-alpha.7](#010-alpha7) 的“变更”。
+
+自 0.1.0-alpha.7 以来的新增内容：
+
+- [并排显示所有组件的页面](./get-started/browse-stories.md#see-components-side-by-side)现在也跟随 Rendering 菜单中的[浏览器缩放](./addons/bundled/devtools.md#text-size-and-browser-zoom)，此前它已跟随文字大小
+- 指南中可以看到各项功能的画面：新增 42 张英文、日文和中文的截图，以及 6 段短视频
+
+变更：
+
+- 工具栏的[渲染时间](./configure/features-and-behavior.md#render-time)仅在目录的设置中开启后显示
+
+修复：
+
+- 文件名中带有 `#`、`?` 或 `%` 的故事文件现在可以在构建好的目录中加载
+- `argTypes` 中一个格式错误的条目不再使其他条目消失；`options` 不是列表时不再破坏控件面板
+- 没有默认导出的故事文件会报告为错误，与 Storybook 一致。索引中的语法错误会给出行号和列号
+- 错误的 CLI 选项只用一行报告，不再输出堆栈跟踪
+- 对屏幕阅读器来说，插件面板现在是所选标签页的标签面板
+- 开发服务器重启后，一直开着的页面会自行重新加载，并收到之后的保存
+- 点击故事时，侧边栏的菜单会关闭
+- 目录打开的瞬间，侧边栏不再短暂显示“未找到故事”
+
+有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.7 {#010-alpha7}
 
@@ -37,7 +64,6 @@ npm view @soroe/soroe dist-tags
 - [Lit](./get-started/frameworks/lit.md)：模板与 Storybook 一样渲染在 `<div id="root-inner">` 中
 - 包中的文件减少了约 320 个：不再包含使用方代码不会读取的类型声明
 - Vite 配置中有 `vite-plugin-dts` 时，构建不再对整个项目做类型检查
-- 工具栏的[渲染时间](./configure/features-and-behavior.md#render-time)仅在目录的设置中开启后显示
 
 修复：
 
@@ -55,8 +81,6 @@ npm view @soroe/soroe dist-tags
 - 打开指向长侧边栏下方故事的链接时，该行会保持可见
 - 抛出 `null` 或 `undefined` 的故事会立即失败，而不是超时
 - MDX 页面中的代码示例通过 Vite 别名导入时，不再导致构建失败
-
-有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.0.4 {#004}
 
@@ -274,4 +298,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 33adb156eedd -->
+<!-- translated from: 5cc63f1af1f8 -->
