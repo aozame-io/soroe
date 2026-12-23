@@ -17,3 +17,5 @@ export {
   type JSX,
 } from '../../../vendor/preact';
 export type { ComponentProps, ReactElement, ReactNode } from './runtime.preact';
+/** Whether the `value` of a `<select>` reaches the HTML a server writes, as the chosen `<option>`. */
+export const WRITES_SELECT_VALUE = true as boolean;

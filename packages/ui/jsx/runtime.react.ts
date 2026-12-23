@@ -11,3 +11,5 @@ export {
   type ReactElement,
   type ReactNode,
 } from 'react';
+/** Whether the `value` of a `<select>` reaches the HTML a server writes, as the chosen `<option>`. */
+export const WRITES_SELECT_VALUE = true as boolean;
