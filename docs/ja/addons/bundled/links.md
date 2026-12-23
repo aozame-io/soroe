@@ -31,8 +31,8 @@ export const Payment: Story = {
 ```
 
 - `linkTo(title, name?)` はハンドラーを返します。title と name にはハンドラーの引数を受け取る関数も渡せます。
-- `hrefTo(title, name)` は、ストーリーのカタログ URL に解決されます。`<a href>` に使います。
-- プレーンな HTML では、`<a data-sb-kind="Flows/Checkout" data-sb-story="Payment">` が同じリンクになります
+- `hrefTo(title, name)` は、カタログでそのストーリーを開く URL に解決されます。`<a href>` に使います。
+- プレーンな HTML では `<a data-sb-kind="Flows/Checkout" data-sb-story="Payment">` が同じ働きのリンクになります
   （`data-soroe-title` と `data-soroe-story` でも動きます）。
 
 <!-- translated from: 8219483c345b -->

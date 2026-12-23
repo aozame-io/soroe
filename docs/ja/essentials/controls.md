@@ -1,7 +1,7 @@
 # コントロール（Controls）
 
-コントロールパネルはストーリーの args のフォームを表示します。値を変えると、マウントし直さずにその値で描画し直し、URL にも
-残します。空のラベルや長いラベルといった極端な場合を、それぞれのストーリーを書かずに試せます。
+コントロールパネルはストーリーの args のフォームを表示します。値を変えると、ストーリーをマウントし直さずにその値で描画し直し、URL にも
+残します。ラベルが空のときやとても長いときのような極端な場合を、1 つずつストーリーを書かなくても試せます。
 
 ![Button のストーリーのコントロールパネル。ラベルのテキスト入力、variant のラジオボタン、size のセレクトがある](../../images/controls.png)
 
@@ -50,17 +50,17 @@ export default meta;
 export const Playground: StoryObj<typeof meta> = {};
 ```
 
-コントロールの種類: `text`、`number`、`range`（`min`、`max`、`step`）、`boolean`、`color`（`presetColors`）、`date`、`object`、
-`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`。`labels` は UI での選択肢の名前を変えます。
+コントロールの種類は、`text`、`number`、`range`（`min`、`max`、`step`）、`boolean`、`color`（`presetColors`）、`date`、`object`、
+`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check` です。`labels` は UI での選択肢の名前を変えます。
 `control: false` は、その arg のコントロールを隠します。
 
 - **グループ**: `table.category` を書くと、見出しの下に行をまとめます。
 - **条件付きの行**: `if: { arg: 'name' }` は、その arg が truthy のときだけコントロールを表示します。`truthy: false`、`exists`、
   `eq`、`neq` で条件を細かくでき、`{ global: 'theme', eq: 'dark' }` で globals も調べられます。
-- **マッピング**: `mapping` は、選択肢のキーをストーリーに渡す値に変えます
+- **マッピング**: `mapping` は選択肢のキーをストーリーに渡す値に変えます
   （[Args](../writing-stories/args.md#mapping-to-complex-values)）。
 
-`argTypes` のすべてのフィールドは[ArgTypes のリファレンス](../api/arg-types.md)にあります。
+`argTypes` のすべてのフィールドは [ArgTypes のリファレンス](../api/arg-types.md)にあります。
 
 ## パネルを設定する {#configuring-the-panel}
 
@@ -114,19 +114,19 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 `soroe dev` では、値がストーリーの args と違う状態になると、パネルの下にバーが出ます。
 
-- **ストーリーを更新**は、変更した値を、ファイルにあるそのストーリーの `args` に書きます。
-- **新しいストーリーを作成**は、エクスポート名を尋ね、表示中の値を持つストーリーのコピーを同じファイルの最後に足します。
-  その後、カタログがそのストーリーを開きます。
-- **リセット**は、ファイルにある値に戻します。
+- **ストーリーを更新**は変更した値を、ファイルにあるそのストーリーの `args` に書きます。
+- **新しいストーリーを作成**を押すとエクスポート名を尋ねられ、表示中の値を持つストーリーのコピーを同じファイルの最後に足します。
+  足した後、カタログがそのストーリーを開きます。
+- **リセット**はファイルにある値に戻します。
 
 書き換えるのは args だけです。ストーリーのコメント、JSX、`fn()` のスパイはそのまま残ります。プロジェクトに
 [Prettier](https://prettier.io) とその設定があれば、それでファイルを整形します。
 
-対象外のストーリーもあり、その理由はメッセージに出ます。たとえば、`args` はストーリーの中に直接書いたオブジェクトで
-なければなりません（`args: Primary.args` は不可）。新しいストーリーを作れるのは、CSF 2 の関数からではなく、ストーリーの
-オブジェクトからだけです。関数と要素はコントロールに入力できないので、書き込まれることはありません。
+保存できないストーリーもあり、その理由はメッセージに出ます。たとえば、`args` はストーリーの中に直接書いたオブジェクトで
+なければなりません（`args: Primary.args` は不可）。新しいストーリーは、ストーリーの
+オブジェクトからだけ作れます（CSF 2 の関数からは作れません）。関数と要素はコントロールに入力できないので、書き込まれることはありません。
 
-バーを隠すには、ストーリーかコンポーネント、またはカタログ全体ならプレビューファイルで、
-`parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログには出ません。
+バーを隠すには、ストーリーかコンポーネント（カタログ全体で隠すならプレビューファイル）で
+`parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログにはバーは出ません。
 
 <!-- translated from: 1faad82d8d10 -->

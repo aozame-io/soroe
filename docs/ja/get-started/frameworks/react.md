@@ -1,6 +1,6 @@
 # React
 
-React 18 と 19 に対応しています。プロジェクトに `react` と `react-dom` を入れてください。Soroe はそれを使います。
+React 18 と 19 に対応しています。プロジェクトに `react` と `react-dom` を入れてください。Soroe はプロジェクトに入っているものを使います。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -37,15 +37,15 @@ export const InAToolbar: Story = {
 - Storybook の React ビルダーと同じく、JSX には React の自動ランタイムを使います。tsconfig が `"jsx": "react"` でも、
   `import React` は要りません。tsconfig の `jsxImportSource` と `/** @jsxImportSource ... */` のプラグマには従います。
 - `render` 関数とデコレーターでフックを使えます。
-- コンポーネントのファイルを保存すると、React Fast Refresh が適用され、状態を保ったままストーリーが更新されます。
-- 非同期のサーバーコンポーネントは、ストーリーの `component` にすれば描画できます（[Next.js](./nextjs.md)）。
+- コンポーネントのファイルを保存すると、React Fast Refresh により、状態を保ったままストーリーが更新されます。
+- 非同期のサーバーコンポーネントはストーリーの `component` にすれば描画できます（[Next.js](./nextjs.md)）。
 - [ドキュメントページ](../../writing-docs/mdx.md)の MDX では React コンポーネントを直接使えます。
 
 ## Strict モード {#strict-mode}
 
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
-すべてのストーリーを React の `<StrictMode>` の中で描画するには、Storybook が `framework` に持つのと同じオプションを
+すべてのストーリーを React の `<StrictMode>` の中で描画するには、Storybook の `framework` にあるのと同じオプションを
 設定します。
 
 ```ts file=soroe.config.ts project=strict
@@ -56,13 +56,13 @@ export default defineConfig({
 });
 ```
 
-`main.ts` から写した `framework: { name: '@storybook/react-vite', options }` も使え、Next.js のプリセットには
-`nextjs({ strictMode: true })` があります。React の追加の検査が動くのは開発時だけです。`soroe dev`、`bun test`、Vitest では
+`main.ts` から写した `framework: { name: '@storybook/react-vite', options }` も使えます。Next.js のプリセットには
+`nextjs({ strictMode: true })` があります。React の追加の検査が動くのは開発時だけなので、`soroe dev`、`bun test`、Vitest では
 動き、ビルドしたカタログでは動きません。
 
 ## ポータブルストーリー {#portable-stories}
 
-カタログの外の単体テスト向けに、`@soroe/soroe/react` が、[`composeStories`](../../api/portable-stories.md) に必要な React の
+カタログの外の単体テスト向けに、`@soroe/soroe/react` が [`composeStories`](../../api/portable-stories.md) に必要な React の
 `defaultRender` をエクスポートしています。
 
 <!-- translated from: 60601c993df4 -->

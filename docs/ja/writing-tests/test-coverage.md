@@ -1,8 +1,8 @@
 # テストカバレッジ
 
 `soroe test --coverage` は、ストーリーが自分のコードのどの行と関数を実行したかを計測します。Storybook の test-runner が
-`@storybook/addon-coverage` でするのと同じことを、コードに計測用の処理を埋め込まずに行います。ストーリーの実行中に Chrome が
-カバレッジを記録し（V8 の precise coverage）、ビルドのソースマップで、それぞれの数を元のソースファイルに対応付けます。
+`@storybook/addon-coverage` を使って計測するのと同じことを、コードに計測用の処理を埋め込まずに行います。ストーリーの実行中に Chrome が
+カバレッジを記録し（V8 の precise coverage）、ビルドのソースマップで、記録した回数を元のソースファイルに対応付けます。
 
 ```sh
 bunx soroe test --coverage
@@ -15,7 +15,7 @@ bunx soroe test --coverage
 | `lcov.info`               | LCOV。Codecov、Coveralls、SonarQube、エディターのプラグインが読む                                |
 | `coverage-storybook.json` | Istanbul の JSON。Storybook の test-runner が書くファイルと同じで、`nyc report` で HTML にできる |
 
-別のフォルダにするには `--coverage-directory <dir>` を使います。
+別のフォルダに書き出すには `--coverage-directory <dir>` を使います。
 
 ## カタログの中で {#in-the-catalog}
 
@@ -49,7 +49,7 @@ export default defineConfig({
 
 ## Storybook との違い {#differs-from-storybook}
 
-- 計測するのは行と関数で、分岐と文は計測しません（V8 が数えるのは範囲で、Istanbul の文ではありません）。JSON では 1 行が 1 つの文に
+- 計測するのは行と関数で、分岐と文は計測しません（V8 が数えるのはコードの範囲で、Istanbul のような文の単位ではありません）。JSON では 1 行が 1 つの文に
   なり、`branchMap` は空です。
 - 自動モックに置き換えたモジュールは、ストーリーが本物のファイルを読み込まないので、実行されなかったものとして数えます。
 - アドオンのほかの `istanbul` オプション（`extension`、`cwd`、`nycrcPath` など）は無視します。

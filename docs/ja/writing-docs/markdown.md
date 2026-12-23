@@ -14,7 +14,7 @@ docs/getting-started.md       → "getting-started"
 ```
 
 ストーリーと同じく、glob の最初のワイルドカードより前のフォルダ（`src/`、`docs/`）はタイトルに入りません。サイドバーでの
-ページの名前は、最初の見出しになります。
+ページの名前は最初の見出しになります。
 
 glob は `soroe.config.ts` の `docs` で変えられます。
 
@@ -26,6 +26,6 @@ export default defineConfig({
 });
 ```
 
-Markdown のページではストーリーやコンポーネントを描画できません。それには [MDX](./mdx.md) を使ってください。
+Markdown のページではストーリーやコンポーネントを描画できません。描画したいときは [MDX](./mdx.md) を使ってください。
 
 <!-- translated from: a03645523a81 -->

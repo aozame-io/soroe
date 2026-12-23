@@ -1,11 +1,11 @@
 # ストーリーの書き方
 
-ストーリーファイルは、デフォルトエクスポート（meta）と、ストーリーごとの名前付きエクスポートを持つ ES モジュールです。この
-ページでは、ファイルの各部分を順に説明します。それぞれの機能の詳細は、下に挙げるページにあります。
+ストーリーファイルはデフォルトエクスポート（meta）と、ストーリーごとの名前付きエクスポートを持つ ES モジュールです。この
+ページでは、ファイルの各部分を順に説明します。それぞれの機能の詳細は下に挙げるページにあります。
 
 ## ストーリーファイルの置き場所 {#where-story-files-go}
 
-既定では、`src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}` と `stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}` を探します。
+既定では `src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}` と `stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}` を探します。
 glob は `soroe.config.ts` の `stories` で変えられます。
 
 ```ts file=soroe.config.ts
@@ -96,7 +96,7 @@ export const Basic: Story<ButtonProps> = (args) => <Button {...args} />;
 Basic.args = { label: 'Function story' };
 ```
 
-プレビューファイルからストーリーを組み立て、型もそこから決まるファクトリー形式もあります。
+プレビューファイルからストーリーを組み立て、型もプレビューから決まるファクトリー形式もあります。
 [CSF Factories](./csf-factories.md) を見てください。
 
 ## ほかのストーリーで使う {#using-one-story-in-another}
@@ -128,7 +128,7 @@ export const Toolbar: Story = {
 
 - [Args](./args.md): 入力、合成、URL の形式
 - [Parameters](./parameters.md): 機能とアドオンの静的な設定
-- [デコレーター](./decorators.md): 包む要素、プロバイダー、コンテキスト
+- [デコレーター](./decorators.md): ストーリーを包む要素、プロバイダー、コンテキスト
 - [play 関数](./play-function.md): スクリプトによる操作
 - [ローダー](./loaders.md): 描画前の非同期データ
 - [タグ](./tags.md): ストーリーが出る場所

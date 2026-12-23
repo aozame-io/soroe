@@ -1,6 +1,6 @@
 # ArgTypes
 
-`argTypes` は args を記述します。コントロールパネルでの編集方法と、ドキュメントページでの表示を決めます。meta・ストーリー・
+`argTypes` は args についての記述で、コントロールパネルでの編集方法と、ドキュメントページでの表示を決めます。meta・ストーリー・
 プレビューのどれにでも書け、arg ごと・フィールドごとにマージされます。
 
 | フィールド                   | 意味                                                                                           |
@@ -18,8 +18,8 @@
 | `table.defaultValue.summary` | 表に出す既定値                                                                                 |
 | `table.disable`              | 行を隠す                                                                                       |
 
-コントロールの種類: `text`、`number`、`range`、`boolean`、`color`、`date`、`object`、`select`、
-`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`。
+コントロールの種類は、`text`、`number`、`range`、`boolean`、`color`、`date`、`object`、`select`、
+`multi-select`、`radio`、`inline-radio`、`check`、`inline-check` です。
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -45,8 +45,8 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
 
-コンポーネントの props は自動で argTypes になり（[Docgen](../writing-docs/autodocs.md#docgen)）、それが無い arg のコントロールは
-値から決まります（[コントロール](../essentials/controls.md#inferred-controls)）。これらで足りない分を書いてください。自分で書いた
+コンポーネントの props は自動で argTypes になり（[Docgen](../writing-docs/autodocs.md#docgen)）、対応する props の無い arg のコントロールは
+値から決まります（[コントロール](../essentials/controls.md#inferred-controls)）。`argTypes` には、自動で決まる内容で足りない分を書いてください。自分で書いた
 `argTypes` が優先されます。
 
 <!-- translated from: 8ead9fdb5995 -->

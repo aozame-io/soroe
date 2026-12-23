@@ -1,7 +1,7 @@
 # ローダー
 
 ローダーはストーリーを描画する前に動く非同期関数です。返した値は `context.loaded` にマージされ、`render`、デコレーター、`play`
-から読めます。最初の描画より前に、非同期で取得・計算しておくデータに使います。
+から読めます。最初の描画より前に非同期で取得・計算しておきたいデータに使います。
 
 ```tsx file=src/components/UserList.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -31,14 +31,14 @@ export const Loaded: Story = {
 };
 ```
 
-ローダーは、プレビューファイル、meta、ストーリーに書けます。すべてがこの順に実行され、結果はマージされます（後のキーが優先）。
-[リクエストのモック](./mocking-data-and-modules/mocking-network-requests.md)を用意した後に動くので、ローダーの中の `fetch` には
+ローダーはプレビューファイル、meta、ストーリーに書けます。すべてがこの順に実行され、結果はマージされます（後のキーが優先）。
+[リクエストのモック](./mocking-data-and-modules/mocking-network-requests.md)を用意した後にローダーが動くので、ローダーの中の `fetch` には
 ストーリーのハンドラーが応答します。
 
 ## ローダーと args の使い分け {#loaders-or-args}
 
-できるだけ args を使ってください。コントロールで見て編集でき、URL で共有できます。ローダーは、非同期でしか作れない値や、args に
-書くには大きすぎる値のためのものです。コンポーネントが自分で取得するデータは、先に読み込むのではなく、リクエストをモックして
+できるだけ args を使ってください。args はコントロールで見て編集でき、URL で共有できます。ローダーは、非同期でしか作れない値や、args に
+書くには大きすぎる値のためのものです。コンポーネントが自分で取得するデータは、ローダーで先に読み込むのではなく、リクエストをモックして
 ください（[ネットワークリクエストのモック](./mocking-data-and-modules/mocking-network-requests.md)）。
 
 <!-- translated from: cf0cf495307b -->

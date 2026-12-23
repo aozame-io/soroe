@@ -62,7 +62,7 @@ export const Info: Story = {
 export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 ```
 
-コントロールを変えるとサーバーで描画し直し、`.astro` ファイルを保存するとストーリーが更新されます。静的ビルドは、各ストーリーの
+コントロールを変えるとサーバーで描画し直し、`.astro` ファイルを保存するとストーリーが更新されます。静的ビルドは各ストーリーの
 最初の args での描画結果を `astro/` に書き出します。`import.meta.env.PUBLIC_*` の値は `.env` から読みます。
 
 ## 制限 {#limitations}

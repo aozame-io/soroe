@@ -43,11 +43,11 @@ export default function Fields() {
 ```
 
 - `TextField`: 1 行の文字。`type` を `email`、`url`、`tel` にすると、スマートフォンで合ったキーボードが出ます
-- `TextArea`: 何行もの文字。`code` を付けると等幅になります
-- `NumberField`: 量。電話番号や郵便番号のように、数字でできた名前には使いません。そちらは `inputMode="numeric"` を付けた
-  `TextField` です
+- `TextArea`: 複数行の文字。`code` を付けると等幅になります
+- `NumberField`: 数量。電話番号や郵便番号のように、数字で書いても数量ではないものには使いません。`inputMode="numeric"` を付けた
+  `TextField` を使ってください
 - `SearchField`: Escape で空になります
-- `PasswordField`: ボタンで、打った文字が見えます。パスワードマネージャーが働けるように、`autoComplete` を付けてください
+- `PasswordField`: ボタンを押すと、打った文字が見えます。パスワードマネージャーが働けるように、`autoComplete` を付けてください
 - `CodeField`: メールやメッセージで届いた数字。欄は 1 つなので、貼り付けも自動入力もできます
 
 ブラウザーが答えを知っていそうな欄には、`autoComplete` を付けてください（`name`、`email`、`street-address` など）。打つ手間が減りますし、WCAG でも求められています。
@@ -56,7 +56,7 @@ export default function Fields() {
 
 ## ファイル {#files}
 
-`FileField` はブラウザーのファイルの欄です。`DropZone` はファイルを落とせる広い場所で、ドラッグしない人のために、中にブラウザーのボタンが
+`FileField` はブラウザーのファイルの欄です。`DropZone` はファイルをドロップできる広い場所です。ドラッグしない人のために、中にブラウザーのボタンも
 あります。
 
 ```tsx file=src/Pictures.tsx live

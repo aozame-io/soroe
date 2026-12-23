@@ -1,7 +1,7 @@
 # アクション（Actions）
 
-アクションパネルは、`onClick` や `onChange` のように、ストーリーが受け取るコールバックの args の呼び出しを、引数付きで
-並べます。操作したときにコンポーネントがイベントを知らせているかを確かめるのに使います。
+アクションパネルは `onClick` や `onChange` のように、ストーリーが受け取るコールバックの args の呼び出しを引数付きで
+並べます。コンポーネントが操作に応じてイベントを発行しているかを確かめるのに使います。
 
 ## スパイの args {#spy-args}
 
@@ -25,10 +25,10 @@ export const Default: StoryObj<typeof meta> = {};
 ボタンをクリックすると、パネルに `onClick` が出ます。同じスパイを play 関数で検証できます
 （`await expect(args.onClick).toHaveBeenCalled()`）。
 
-## 名前で一致させる {#matching-arg-names}
+## 名前のパターンで指定する {#matching-arg-names}
 
 1 つずつ書かずに、名前がパターンに一致するすべての args を記録するには、`parameters.actions.argTypesRegex` を設定します。
-値の無い args に、記録用の関数が渡されます。
+パターンに一致し、値の無い args に、記録用の関数が渡されます。
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -77,7 +77,7 @@ export const Default: StoryObj = {
 };
 ```
 
-`actions('onOpen', 'onClose')` は、名前ごとに 1 つずつ返します。`@soroe/soroe/storybook-compat` プラグインがあれば、
-`storybook/actions` のインポートはここに解決されます。
+`actions('onOpen', 'onClose')` は、名前ごとに 1 つずつハンドラーを返します。`@soroe/soroe/storybook-compat` プラグインがあれば、
+`storybook/actions` のインポートも Soroe のものに解決されます。
 
 <!-- translated from: c8b79616ebc4 -->
