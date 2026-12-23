@@ -576,6 +576,15 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '用编号指定 8 种图表颜色之一，或任意 CSS 颜色。省略时为第 1 种。',
   'A light fill under the line.': '线下方的浅色填充。',
+  'The Markdown: CommonMark with the tables, task lists, ~~strikethrough~~ and bare links of GitHub.':
+    'Markdown 文本：CommonMark，加上 GitHub 的表格、任务列表、~~删除线~~和不加标记的链接。',
+  'The level a `#` gets in a page that has its own `<h1>`: with `2`, `#` is an `<h2>`. None goes past `<h6>`.':
+    '在已有自己的 `<h1>` 的页面中，`#` 得到的级别：为 `2` 时，`#` 是 `<h2>`。不会超过 `<h6>`。',
+  'Every line end in a paragraph is a line break, as in a comment on GitHub or a chat.':
+    '段落中的每个换行都是换行，就像 GitHub 的评论或聊天中那样。',
+  '`false` loads no pictures: each is a link with its description. For a text from a stranger, who would learn who opened it.':
+    '`false` 不加载任何图片：每张图片都是带有其描述的链接。用于陌生人写的文本，否则对方会知道谁打开了它。',
+  'Links open in a new tab.': '链接在新标签页中打开。',
   'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
     '有它时日程可以移动：用鼠标拖动，或按 Shift 和方向键。调用时传入日程和它的新时间（长度不变）：把新时间放进日程；让日程保持原样即可拒绝。',
   'With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt, Shift and an arrow key. Called with the event and its new times, which begin as before.':
