@@ -5,8 +5,8 @@
  */
 import { isRecord } from '../guards';
 import { log } from '../log';
-import { applyPatch, diffStatuses, toStatusPatch, type StatusPatch } from '../status/statusPatch';
-import { createSharedStatuses, type SharedStatuses } from '../status/statusStore';
+import { applyPatch, diffStatuses, toStatusPatch, type StatusPatch } from './statusPatch';
+import { createSharedStatuses, type SharedStatuses } from './statusStore';
 
 type Listener = (...args: never[]) => void;
 

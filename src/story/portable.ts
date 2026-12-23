@@ -1,4 +1,3 @@
-import { initialGlobalsOf } from '../client/preview/previewAnnotations';
 /**
  * Portable stories: reuse stories in unit tests (bun:test, vitest, jest).
  *
@@ -24,6 +23,7 @@ import {
 } from './compose';
 import type { PreviewFactory } from './csfFactories';
 import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
+import { initialGlobalsOf } from './previewAnnotations';
 import { cleanupHooks, runEffects } from './previewHooks';
 import { composeProjectAnnotations } from './projectAnnotations';
 import { rendererOptions } from './rendererOptions';

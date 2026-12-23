@@ -20,11 +20,11 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 本体のコードは、動く場所が 3 つに分かれる。**どこで動くファイルかを、置き場所で分かるようにする。**
 
-| 動く場所                     | 何をするか                                                         | 主な置き場所                                                                     |
-| ---------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| サーバー側（Bun のプロセス） | CLI、設定、索引、ビルド、dev サーバー、`soroe test`、AI 向けの道具 | `src/` の話題のフォルダ                                                          |
-| マネージャー（外枠の画面）   | サイドバー、ツールバー、パネル                                     | `src/client/manager`、アドオンの `manager.ts`                                    |
-| プレビュー（iframe の中）    | ストーリーを描く、play を動かす、ドキュメントのページ              | `src/client/preview`・`src/client/mdx`・`src/renderers`、アドオンの `preview.ts` |
+| 動く場所                     | 何をするか                                                         | 主な置き場所                                                   |
+| ---------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| サーバー側（Bun のプロセス） | CLI、設定、索引、ビルド、dev サーバー、`soroe test`、AI 向けの道具 | `src/` の話題のフォルダ                                        |
+| マネージャー（外枠の画面）   | サイドバー、ツールバー、パネル                                     | `src/client/manager`、アドオンの `manager.ts`                  |
+| プレビュー（iframe の中）    | ストーリーを描く、play を動かす、ドキュメントのページ              | `src/client/preview`・`src/renderers`、アドオンの `preview.ts` |
 
 両方で動くもの（CSF の読み方、URL の args、状態の入れ物など）は、`node:*` も `document` も使わない小さいファイルにする。
 
@@ -70,21 +70,30 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
     どこからでも読める   src/ の直下（types・guards・log・timeout・ownPaths と公開の入口）
 ```
 
-| フォルダ                                        | 中身                                                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `csf`                                           | CSF の読み方（実行せずに文字として読む）、args と URL、並び順                             |
-| `status`・`request`・`testing`・`mocking`       | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック            |
-| `bundler`                                       | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台） |
-| `options`                                       | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）                            |
-| `story`                                         | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）   |
-| `docgen`・`svelteCsf`・`angular`・`renderers`   | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画            |
-| `indexer`・`project`・`search`                  | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                       |
-| `client/*`・`addons`・`compat`                  | 画面（マネージャー・プレビュー・MDX）、同梱のアドオン、Storybook のアドオン互換           |
-| `styles`・`plugins`・`frameworks`・`vite`       | Sass などと `.vue`・`.svelte` のコンパイル、メタフレームワーク、Vite の設定               |
-| `config`                                        | `soroe.config.*` を読んで、全部の機能の設定を 1 つにまとめる                              |
-| `build`・`runner`・`visual`・`coverage`         | 静的ビルド、`soroe test`、見た目の試験、カバレッジ                                        |
-| `manifest`・`review`・`saveStory`・`testWidget` | AI 向けのマニフェスト、変更の比較、ストーリーの保存、サイドバーからの試験                 |
-| `dev`・`tools`・`skills`・`cli`                 | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                |
+層の向きには、例外が 2 つだけある。どちらも `LAYERS` に名前で書く。
+
+- **アドオンの `shared.ts`**（`LAYERS.shared`）は、本体とアドオンの約束なので、どの層からも読める。
+  `shared.ts` には、名前・型・小さい関数だけを置く。
+- **別のプロセスで起こす入口**（`LAYERS.entries`。dev サーバーのプラグイン `vite/servePlugin.ts` と、ビルドのワーカー
+  `vite/workerBuild.ts`）は、設定を自分で読むので、上の層を読める。入口は、ほかのファイルから import しない。
+
+いま、逆向きの import は 0 件（`LAYERS.known` は空）。
+
+| フォルダ                                        | 中身                                                                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `csf`                                           | CSF の読み方（実行せずに文字として読む）、args と URL、並び順                                         |
+| `status`・`request`・`testing`・`mocking`       | 状態の入れ物、リクエストの検査、play の道具（spy・expect）、モジュールのモック                        |
+| `bundler`                                       | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台）             |
+| `options`                                       | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）                                        |
+| `story`                                         | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）               |
+| `docgen`・`svelteCsf`・`angular`・`renderers`   | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画                        |
+| `indexer`・`project`・`search`                  | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                                   |
+| `client/*`・`addons`・`compat`                  | 画面（マネージャー・プレビュー・Controls の表・MDX の JSX）、同梱のアドオン、Storybook のアドオン互換 |
+| `styles`・`plugins`・`frameworks`・`vite`       | Sass などと `.vue`・`.svelte` のコンパイル、メタフレームワーク、Vite の設定                           |
+| `config`                                        | `soroe.config.*` を読んで、全部の機能の設定を 1 つにまとめる                                          |
+| `build`・`runner`・`visual`・`coverage`         | 静的ビルド、`soroe test`、見た目の試験、カバレッジ                                                    |
+| `manifest`・`review`・`saveStory`・`testWidget` | AI 向けのマニフェスト、変更の比較、ストーリーの保存、サイドバーからの試験                             |
+| `dev`・`tools`・`skills`・`cli`                 | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                            |
 
 ## 新しいファイルの置き場所
 
@@ -99,6 +108,5 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ## これから直す所
 
-- `LAYERS.known` に残っている逆向きの import（15 組）を減らす
 - `src/client/manager`（約 150 ファイル）を、サイドバー・パネル・試験・レビューなどのフォルダに分ける
 - `tests/`（約 400 ファイル）を、`src/` と同じ話題のフォルダに分ける

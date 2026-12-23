@@ -8,7 +8,7 @@ import { docsTimer, markdownArticle } from './controllerParts';
 import { renderDocs } from './docs';
 import { applyToDocs } from './docsGlobals';
 import { loadTitleModules } from './loader';
-import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
+import { docsPage, isMdxEntry, renderMdxDocs } from './mdx/mdxDocs';
 
 type DocsView = {
   index: StoryIndex;

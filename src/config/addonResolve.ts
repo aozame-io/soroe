@@ -12,14 +12,15 @@
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ServerChannel } from '../dev/serverChannel';
 import { isRecord, stringArray } from '../guards';
 import { toIndexerHook, type IndexerHook } from '../indexer/customIndexer';
+import { MDX_ADDON } from '../indexer/mdxAddon';
 import { type StoriesHook, toStoriesHook } from '../indexer/storiesSpec';
 import { log } from '../log';
 import { type ManifestsHook, manifestsHook } from '../manifest/hook';
 import type { AddonEntry, Features } from '../options/define';
 import { ownPath, PACKAGE_ROOT } from '../ownPaths';
+import type { ServerChannel } from '../status/serverChannel';
 import { type StaticDirsHook, toStaticDirsHook } from './staticDirs';
 
 export type ResolvedAddon = {
@@ -62,8 +63,6 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
   },
 ];
 
-/** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
-export const MDX_ADDON = '@soroe/addon-mdx';
 /** The accessibility addon (a separate package, like Storybook's a11y addon): axe-core is large. */
 export const A11Y_ADDON = '@soroe/addon-a11y';
 

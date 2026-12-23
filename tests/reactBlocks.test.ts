@@ -3,6 +3,8 @@ import { describe, expect, test } from 'bun:test';
 
 import { createElement, Fragment as ReactFragment, type ReactNode } from 'react';
 
+import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
+import { activeScope } from '../src/client/mdx/scope';
 import {
   AnchorMdx as DomAnchorMdx,
   Canvas as DomCanvas,
@@ -12,8 +14,7 @@ import {
   Source as DomSource,
   Subtitle as DomSubtitle,
   Title as DomTitle,
-} from '../src/client/mdx/blocks';
-import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
+} from '../src/client/preview/mdx/blocks';
 import {
   AnchorMdx,
   anchorBlockIdFromId,
@@ -26,8 +27,7 @@ import {
   PRIMARY_STORY,
   Subtitle,
   Title,
-} from '../src/client/mdx/reactBlocks';
-import { activeScope } from '../src/client/mdx/scope';
+} from '../src/client/preview/mdx/reactBlocks';
 import { flush } from './dom';
 import { attached, autodocs, cleanups, csf, page } from './reactDocsPage';
 

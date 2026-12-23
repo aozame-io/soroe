@@ -6,7 +6,8 @@
  */
 import { createElement, useMemo, type ReactNode } from 'react';
 
-import { jumpTo } from '../jump';
+import { jumpTo } from '../../jump';
+import { jsx } from '../../mdx/jsx-runtime';
 import {
   Meta as domMeta,
   Title as domTitle,
@@ -31,7 +32,6 @@ import {
   Anchor as domAnchor,
   Markdown as domMarkdown,
 } from './blocks';
-import { jsx } from './jsx-runtime';
 import { DomNode } from './reactIslands';
 
 type Props = Record<string, unknown>;

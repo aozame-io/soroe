@@ -26,16 +26,16 @@ import type { BunPlugin, PluginBuilder } from 'bun';
 import { angularDocgen } from '../angular/docgen';
 import { jitSource, RESOURCE } from '../angular/jit';
 import { angularProject } from '../angular/project';
+import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
+import { setupSingleCopy } from '../bundler/singleCopy';
+import { hotStory } from '../indexer/storyHot';
+import { ownPath } from '../ownPaths';
 import {
   resourceModule,
   resourceText,
   serveResource,
   type ResourceKind,
-} from '../angular/resources';
-import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
-import { setupSingleCopy } from '../bundler/singleCopy';
-import { hotStory } from '../indexer/storyHot';
-import { ownPath } from '../ownPaths';
+} from '../styles/angularResources';
 import { setSassOptions } from '../styles/sass';
 
 const NAMESPACE = 'soroe-angular';

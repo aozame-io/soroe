@@ -4,10 +4,10 @@
  */
 import { relative } from 'node:path';
 
-import { STORY_SOURCES } from '../client/preview/storySources';
 import { COMPONENT_NAMES } from '../csf/componentNames';
 import { topLevelProps } from '../csf/csfObject';
 import { extractMetaSource } from '../csf/csfSource';
+import { STORY_SOURCES } from '../story/hookNames';
 import { analyzeCsf, cachedStorySources } from './indexer';
 import { importPathOf } from './storiesSpec';
 

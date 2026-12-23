@@ -4,9 +4,9 @@
  */
 import { afterEach, beforeAll } from 'bun:test';
 
-import { Meta } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
-import { renderMdxDocs } from '../src/client/preview/mdxDocs';
+import { Meta } from '../src/client/preview/mdx/blocks';
+import { renderMdxDocs } from '../src/client/preview/mdx/mdxDocs';
 import type { CsfModule } from '../src/story/compose';
 import type { IndexEntry } from '../src/types';
 // (./docsPage sets up happy-dom)
@@ -53,7 +53,7 @@ export const csf = (parameters: Record<string, unknown> = {}): CsfModule => ({
 
 // Storybook's blocks for React turn React on for docs pages
 beforeAll(async () => {
-  await import('../src/client/mdx/reactBlocks');
+  await import('../src/client/preview/mdx/reactBlocks');
 });
 
 /** The CSF file pages load unless a test gives its own. */

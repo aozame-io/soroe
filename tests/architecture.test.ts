@@ -168,6 +168,35 @@ test('layers: a folder imports only the folders listed before it', async () => {
   ]);
 });
 
+test('layers: a shared file is readable from below, and an entry file may read upward', async () => {
+  const graph = await project({
+    'src/csf/read.ts': "import '../addons/themes/shared'; import '../addons/themes/panel';",
+    'src/addons/themes/shared.ts': 'export {};',
+    'src/addons/themes/panel.ts': 'export {};',
+    'src/vite/worker.ts': "import '../config/load';",
+    'src/vite/plugin.ts': "import '../config/load'; import './used';",
+    'src/vite/used.ts': 'export {};',
+    'src/config/load.ts': 'export {};',
+  });
+  const layers = {
+    base: 'src',
+    nested: [],
+    order: ['csf', 'vite', 'config', 'addons'],
+    known: [],
+    shared: ['src/addons/*/shared.ts'],
+  };
+  expect(found(layerProblems(graph, { ...layers, entries: ['src/vite/worker.ts'] }))).toEqual([
+    'csf -> addons（src/csf/read.ts -> src/addons/themes/panel.ts）',
+    'vite -> config（src/vite/plugin.ts -> src/config/load.ts）',
+  ]);
+  // an entry that is gone, and one that something imports
+  const entries = ['src/vite/gone.ts', 'src/vite/used.ts'];
+  expect(found(layerProblems(graph, { ...layers, entries })).slice(2)).toEqual([
+    'src/vite/gone.ts はもう無い',
+    'src/vite/used.ts は入口なのに import されている',
+  ]);
+});
+
 test('a folder holds a limited number of files; a ceiling that is no longer needed is reported', () => {
   const files = [
     'src/a.ts',

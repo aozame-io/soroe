@@ -3,8 +3,8 @@
  * path (the addon's `endpoint` option), which requests it takes, and the page a browser gets.
  */
 import type { AddonEntry } from '../options/define';
-import { isAddress, isLoopback } from '../request/hosts';
-import type { Tool } from './toolset';
+import type { Tool } from '../tools/toolset';
+import { isAddress, isLoopback } from './hosts';
 
 const DEFAULT_ENDPOINT = '/mcp';
 

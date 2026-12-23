@@ -4,6 +4,9 @@
 書くこともできます。その場合、args は要素のプロパティになり、`onSomething` という名前のコールバックは `something`
 イベントを受け取ります。変わった args だけを書き込むので、要素の内部の状態はコントロールを変えても残ります。
 
+Storybook と同じく、テンプレートは `<div id="root-inner">` の中に描きます。`render` は HTML の文字列や DOM のノードも返せます。
+どちらも包む要素なしでストーリーのルートにそのまま入ります。`render` の無いストーリーの要素も同じです。
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -143,4 +146,4 @@ export const Default = {
 Lit のコンポーネントを保存すると、キャンバス全体を再読み込みします。カスタム要素は 2 回定義できず、その場で入れ替えられない
 ためです。
 
-<!-- translated from: 733059357934 -->
+<!-- translated from: efb8df40ff43 -->

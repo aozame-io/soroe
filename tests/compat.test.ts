@@ -49,7 +49,7 @@ describe('import paths', () => {
     expect(res.success).toBe(true);
   });
   test("docs pages load React for the project's doc components only when it is installed", async () => {
-    const code = `import { renderMdxDocs } from ${JSON.stringify(join(root, 'src/client/preview/mdxDocs.ts'))}; console.log(renderMdxDocs);`;
+    const code = `import { renderMdxDocs } from ${JSON.stringify(join(root, 'src/client/preview/mdx/mdxDocs.ts'))}; console.log(renderMdxDocs);`;
     const text = async (dir: string): Promise<string> => {
       const { outputs } = await bundle(code, storybookCompat(dir));
       const texts = await Promise.all(outputs.map((o) => o.text()));

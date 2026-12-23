@@ -45,7 +45,7 @@
     "./plugins/vue": "./src/plugins/vue.ts",
     "./plugins/svelte": "./src/plugins/svelte.ts",
     "./plugins/angular": "./src/plugins/angular.ts",
-    "./blocks": "./src/client/mdx/blocks.ts",
+    "./blocks": "./src/client/preview/mdx/blocks.ts",
     "./manager": "./src/manager.ts",
     "./preview-api": "./src/previewApi.ts",
     "./core-events": "./src/coreEvents.ts",

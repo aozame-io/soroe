@@ -4,7 +4,7 @@
  * catalog (./published.ts), so it must run without Bun (in a Worker) and import nothing of the build.
  */
 import { isRecord } from '../guards';
-import { landingPage, wantsPage } from './mcpHttp';
+import { landingPage, wantsPage } from '../request/mcpHttp';
 import {
   argProblems,
   withComposedArgs,

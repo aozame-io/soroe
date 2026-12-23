@@ -6,7 +6,7 @@ import { h, toggleClass } from '#ui/dom';
 import { textField } from '#ui/field';
 import { icon } from '#ui/icons';
 
-import { t, uiLang } from '../../i18n';
+import { t, uiLang } from '../i18n';
 import {
   addAt,
   entriesOf,

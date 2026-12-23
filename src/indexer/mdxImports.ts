@@ -19,7 +19,7 @@ export async function resolveBareImports(code: string, fromDir: string): Promise
           [
             spec,
             STORYBOOK_BLOCKS.has(spec)
-              ? ownPath('#internal/client/mdx/blocks')
+              ? ownPath('#internal/client/preview/mdx/blocks')
               : await Bun.resolve(spec, fromDir).catch(() => spec),
           ] as const,
       ),

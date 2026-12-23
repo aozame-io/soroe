@@ -5,10 +5,10 @@
  */
 import { resolve, sep } from 'node:path';
 
+import { listChanged } from '../project/listChanged';
 import { runTests, type TestOptions, type TestSummary } from '../runner/runner';
-import { a11yOutcome, testFailed } from '../testWidget/state';
+import { a11yOutcome, testFailed } from '../status/testWidgetState';
 import type { IndexEntry } from '../types';
-import { listChanged } from './stories';
 import { findStoryIds, isStoryInput } from './storyIds';
 import {
   formatTestRun,

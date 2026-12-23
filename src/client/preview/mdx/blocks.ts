@@ -1,4 +1,4 @@
-import type { IndexEntry } from '../../types';
+import type { IndexEntry } from '../../../types';
 /**
  * Doc blocks for MDX pages, named like Storybook's (`import { Meta, Canvas } from '@soroe/soroe/blocks'`).
  *
@@ -11,23 +11,19 @@ import type { IndexEntry } from '../../types';
  * <ArgTypes of={ButtonStories} />
  * ```
  */
-import { dedent, highlightInto } from '../highlight';
-import { t } from '../i18n';
-import type { TableSettings } from '../preview/argTypesTables';
-import { sourceShown } from '../preview/docs';
-import {
-  componentDescription,
-  storyDescription,
-  subtitleOf,
-} from '../preview/docsBlocks/description';
-import type { StoryFrame } from '../preview/docsFrame';
-import { type CanvasAction, copyButton, rendered } from '../preview/docsParts';
-import { componentIdOf } from '../preview/docsTranslate';
-import type { SourceInfo } from '../preview/source';
-import { block } from './jsx-runtime';
-import { activeScope, type Resolved } from './scope';
+import { dedent, highlightInto } from '../../highlight';
+import { t } from '../../i18n';
+import { block } from '../../mdx/jsx-runtime';
+import { activeScope, type Resolved } from '../../mdx/scope';
+import type { TableSettings } from '../argTypesTables';
+import { sourceShown } from '../docs';
+import { componentDescription, storyDescription, subtitleOf } from '../docsBlocks/description';
+import type { StoryFrame } from '../docsFrame';
+import { type CanvasAction, copyButton, rendered } from '../docsParts';
+import { componentIdOf } from '../docsTranslate';
+import type { SourceInfo } from '../source';
 
-import css from '../preview/docs.module.css';
+import css from '../docs.module.css';
 
 type Of = { of?: unknown };
 
@@ -256,4 +252,4 @@ export {
   Markdown,
   Subheading,
 } from './textBlocks';
-export type { TocParameters } from '../preview/toc';
+export type { TocParameters } from '../toc';

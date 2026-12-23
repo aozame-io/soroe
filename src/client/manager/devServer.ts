@@ -4,7 +4,7 @@
  */
 import { isRecord } from '../../guards';
 import { applyPatch, diffStatuses, toStatusPatch } from '../../status/statusPatch';
-import type { TestCommand } from '../../testWidget/state';
+import type { TestCommand } from '../../status/testWidgetState';
 import type { App } from './app';
 import { dispatchEvent } from './registry';
 import { config } from './state';

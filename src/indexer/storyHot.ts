@@ -18,7 +18,7 @@ import { relative } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { HOT_HOOK } from '../client/preview/hot';
+import { HOT_HOOK } from '../story/hookNames';
 import { withStorySources } from './storySources';
 
 /** What closes an extglob group (`@(a|b)`, `?(…)`, `*(…)`, `+(…)`, `!(…)`) in the expression. */

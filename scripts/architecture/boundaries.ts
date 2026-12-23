@@ -34,7 +34,7 @@ export const FORBIDDEN: Forbidden[] = [
     why: 'プレビュー（iframe の中）は、マネージャー（外枠の画面）のファイルを読まない。両方で使うものは src/client の直下か、話題のフォルダに置く',
     from: ['src/client/preview/**', 'src/client/mdx/**'],
     to: ['src/client/manager/**'],
-    known: ['src/client/preview/docsControls.ts -> src/client/manager/controls.ts'],
+    known: [],
   },
   {
     name: 'manager-preview',
@@ -49,10 +49,7 @@ export const FORBIDDEN: Forbidden[] = [
     from: ['src/**'],
     to: ['src/client/**'],
     fromServer: true,
-    known: [
-      'src/indexer/storyHot.ts -> src/client/preview/hot.ts',
-      'src/indexer/storySources.ts -> src/client/preview/storySources.ts',
-    ],
+    known: [],
   },
   {
     name: 'core-addons',
@@ -130,6 +127,7 @@ export const LAYERS: Layers = {
     'options',
     'client/locales',
     'client',
+    'client/controls',
     // ストーリーを組み立てて動かす
     'docgen',
     'story',
@@ -165,31 +163,11 @@ export const LAYERS: Layers = {
     'skills',
     'cli',
   ],
-  known: [
-    // 本体がテーマ・言語・表示環境のアドオンの決まり（shared.ts）を読んでいる
-    'client/manager -> addons',
-    'client/preview -> addons',
-    // 試験の状態の形（testWidget/state.ts）を画面も使う
-    'client/manager -> testWidget',
-    // ドキュメントの部品が、MDX の側と preview の側で互いに読んでいる
-    'client/mdx -> client/preview',
-    // Controls の表を、ドキュメントのページがマネージャーから借りている
-    'client/preview -> client/manager',
-    // ストーリーを動かす仕組みが、preview の中の注釈の束ね方を読んでいる
-    'story -> client/preview',
-    // 生成するコードと画面で分け合う名前が、画面の側にある
-    'indexer -> client/preview',
-    // Angular のフォルダに、描画の部品と、スタイルをコンパイルするサーバー側の部品（resources.ts）が同居している
-    'angular -> styles',
-    // MDX の変換がアドオンの解決を読んでいる
-    'indexer -> config',
-    'config -> tools',
-    'vite -> config',
-    'build -> tools',
-    'review -> tools',
-    'testWidget -> dev',
-    'tools -> dev',
-  ],
+  known: [],
+  // アドオンの決まり（shared.ts）は、本体とアドオンの約束。どの層からも読める
+  shared: ['src/addons/*/shared.ts'],
+  // 別のプロセスで起こす入口（dev サーバーのプラグイン、ビルドのワーカー）。設定を自分で読む
+  entries: ['src/vite/servePlugin.ts', 'src/vite/workerBuild.ts'],
 };
 
 /**

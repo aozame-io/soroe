@@ -1,7 +1,7 @@
 /** A docs page (MDX or generated) rendered in happy-dom with the vanilla renderer, for docs tests. */
 import { afterEach } from 'bun:test';
 
-import { renderMdxDocs } from '../src/client/preview/mdxDocs';
+import { renderMdxDocs } from '../src/client/preview/mdx/mdxDocs';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,

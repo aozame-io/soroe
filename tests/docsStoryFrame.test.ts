@@ -1,8 +1,8 @@
 /** `parameters.docs.story` (`inline`, `height`) and the same props of `<Story>` / `<Canvas>`. */
 import { describe, expect, test } from 'bun:test';
 
-import { Canvas, Meta, Story } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
+import { Canvas, Meta, Story } from '../src/client/preview/mdx/blocks';
 import type { CsfModule } from '../src/story/compose';
 import { csf, mdx } from './docsPage';
 

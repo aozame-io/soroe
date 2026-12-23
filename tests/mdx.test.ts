@@ -3,10 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { MDX_ADDON, resolveAddons, type ResolvedAddon } from '../src/config/addonResolve';
+import { resolveAddons, type ResolvedAddon } from '../src/config/addonResolve';
 import { loadConfig } from '../src/config/config';
 import { buildIndex } from '../src/indexer/indexer';
 import { analyzeMdx, compileMdx, mdxAddon } from '../src/indexer/mdx';
+import { MDX_ADDON } from '../src/indexer/mdxAddon';
 import { log } from '../src/log';
 
 const root = join(import.meta.dir, '../examples/react');
@@ -82,7 +83,7 @@ test('compiles with the addon to JS that imports the DOM JSX runtime by absolute
     const out = await compileMdx(page, config);
     const code = await Bun.file(out).text();
     expect(code).toContain('/src/client/mdx/jsx-runtime');
-    expect(code).toContain('/src/client/mdx/blocks.ts');
+    expect(code).toContain('/src/client/preview/mdx/blocks.ts');
     expect(code).toContain(join(root, 'src/components/Badge.stories'));
     expect(code).not.toContain('file://');
     expect(code).toContain('ステータスの見せ方');
@@ -192,7 +193,9 @@ test("pages written for Storybook import its doc blocks modules: they get soroe'
     const out = await compileMdx(file, { root: dir, cacheDir: join(dir, '.cache'), addons });
     const code = await Bun.file(out).text();
     expect(code).not.toContain('@storybook/');
-    expect(code.match(/\/src\/client\/mdx\/blocks\.ts/gu)?.length).toBeGreaterThanOrEqual(2);
+    expect(code.match(/\/src\/client\/preview\/mdx\/blocks\.ts/gu)?.length).toBeGreaterThanOrEqual(
+      2,
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

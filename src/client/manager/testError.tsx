@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 import { Button, Dialog, DialogActions, ErrorBox } from '#ui/jsx';
 
-import type { TestWidgetState } from '../../testWidget/state';
+import type { TestWidgetState } from '../../status/testWidgetState';
 import { t } from '../i18n';
 
 import s from './testWidget.module.css';
