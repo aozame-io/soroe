@@ -272,6 +272,31 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     "見出しに絞り込みを付けます。文字、数の範囲、日の範囲、いくつかにチェックを付けるものがあります。`'select'` は行にある値を並べ、`[{ id, title }]` は選択肢に自分で名前を付けます。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '選んだ行の id。`onSelect` があると、行ごとにチェックボックスが付きます。',
+  'What went wrong. It picks the drawing, and the words when you give none: `notFound` (404), `forbidden` (403), `signedOut` (401), `serverError` (500), `maintenance` (503), `offline`, `busy` (429) or `loadFailed`.':
+    '何が起きたか。絵と、文を渡さないときの文が決まります。`notFound`（404）、`forbidden`（403）、`signedOut`（401）、`serverError`（500）、`maintenance`（503）、`offline`、`busy`（429）、`loadFailed` のどれかです。',
+  'A code above the title, for those who report it: `404`.':
+    '題の上に出すコード。報告する人のためのものです。例は `404`。',
+  'What happened, in a few words. Left out, the words of the `kind`.':
+    '何が起きたかを短く。省くと `kind` の文が出ます。',
+  'What to do next. Left out, the words of the `kind`.':
+    '次に何をすればよいか。省くと `kind` の文が出ます。',
+  'The way out: a `Button` that tries again, a link back. Always give at least one.':
+    '出口。やり直す `Button` や、戻るリンクを置きます。必ず 1 つは渡します。',
+  'The technical message, for whoever looks into it. It stays folded until asked for.':
+    '調べる人のための技術的なメッセージ。開くまで畳んであります。',
+  'The line that opens `details`: `Details`.': '`details` を開く行の文。既定は `Details`。',
+  'In place of the drawing of the `kind`. `null` shows none.':
+    '`kind` の絵の代わりに出すもの。`null` なら絵を出しません。',
+  'Where the title is in the outline. `1` for a page of its own, `2` or `3` inside a page.':
+    '題が見出しの何段目か。1 枚のページなら `1`、ページの中なら `2` か `3`。',
+  'Smaller, for a part of a page that failed: a card, a panel.':
+    '小さく出します。カードやパネルなど、ページの一部が失敗したときに使います。',
+  'As high as the window, with the message in the middle: for a page that shows nothing else.':
+    '画面の高さいっぱいにして、文を真ん中に置きます。ほかに何も出さないページで使います。',
+  'The drawing of a kind of error. Only for the eye: the words beside it say what happened.':
+    'エラーの種類ごとの絵。見るためだけのもので、何が起きたかは横の文が伝えます。',
+  'What went wrong, as far as the drawing and the words go.':
+    '何が起きたか。絵と文は、これで決まります。',
   'Shown when there are no rows: an `Empty`.': '行が無いときに出すもの。`Empty` を渡します。',
   'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
     '続きがあるときに渡します。終わりが見えたときか、ボタンが押されたときに呼ばれます。届いた項目は、すでにある項目に足してください。続きがなくなったら省きます。',

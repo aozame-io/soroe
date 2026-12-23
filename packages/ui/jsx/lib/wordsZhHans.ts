@@ -1,6 +1,7 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { errorsZhHans } from './wordsErrors';
 
 export const zhHans: Words = {
   ...zhHansChat,
@@ -54,6 +55,8 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  errors: errorsZhHans,
+  details: '详情',
   seek: '播放位置',
   timeOf: (time, total) => `${time}，共 ${total}`,
   play: '播放',

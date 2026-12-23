@@ -1,4 +1,6 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
+import { errorArtSvg } from '#ui/errorArt';
+
 import { THEME_GLOBAL } from '../../addons/themes/shared';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridSettings } from '../addons';
@@ -17,14 +19,49 @@ export function toError(e: unknown): Error {
   return e instanceof Error ? e : new Error(String(e));
 }
 
+/** The link names a story that the catalog does not have (any more). Nothing broke, so it shows no stack. */
+export class StoryNotFoundError extends Error {
+  override name = 'StoryNotFoundError';
+  constructor(id: string) {
+    super(`Story "${id}" not found. It may have been renamed or removed.`);
+  }
+}
+
+/** What the screen says above the message, for a story that is missing and for one that threw. */
+const ERROR_SCREENS = {
+  missing: {
+    art: 'notFound',
+    title: 'Story not found',
+    hint: 'Choose another one in the sidebar, or check the id in the address.',
+  },
+  thrown: {
+    art: 'serverError',
+    title: 'Failed to render story',
+    hint: 'The story threw this error while it was drawn. Fix it and save: the page draws it again.',
+  },
+} as const;
+
 /** Shows the error in place of the story, and returns what it shows. */
 export function showError(errorEl: HTMLElement, e: unknown): { message: string; stack: string } {
   const err = toError(e);
   const message = plainText(err.message);
   const stack = plainText(err.stack ?? '');
+  const isMissing = err instanceof StoryNotFoundError;
+  const screen = ERROR_SCREENS[isMissing ? 'missing' : 'thrown'];
   errorEl.hidden = false;
+  if (isMissing) errorEl.dataset['missing'] = '';
+  else delete errorEl.dataset['missing'];
+  // A page of a project (`--preview-url`) or of an older build may have only the two boxes
+  const art = errorEl.querySelector('#error-art');
+  if (art !== null) art.innerHTML = errorArtSvg(screen.art);
+  const title = errorEl.querySelector('h1');
+  if (title !== null) title.textContent = screen.title;
+  const hint = errorEl.querySelector('#error-hint');
+  if (hint !== null) hint.textContent = screen.hint;
   mustFind('#error-message', errorEl).textContent = message;
-  mustFind('#error-stack', errorEl).textContent = stack;
+  const stackEl = mustFind('#error-stack', errorEl);
+  stackEl.textContent = stack;
+  stackEl.hidden = isMissing || stack === '';
   return { message, stack };
 }
 

@@ -152,4 +152,8 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Thumbnails: 'ページの一覧',
   Search: '検索',
   Links: 'リンク',
+  'Drawing Alone': '絵だけ',
+  Kinds: '種類',
+  'Part Of A Page': 'ページの一部',
+  'Whole Window': '画面いっぱい',
 };

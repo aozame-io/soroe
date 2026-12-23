@@ -66,6 +66,15 @@ export const zhShow = {
   'Changed 2 days ago': '2 天前修改',
   'Everyone here can edit this project.': '这里的每个人都可以编辑此项目。',
   '3.5 (128)': '3.5（128 条）',
+  'Back to the start': '回到首页',
+  'Back at 6:00': '6:00 恢复',
+  'Look again': '再看一次',
+  'We are moving the shop to a faster server. Orders you have placed are safe. News is on':
+    '我们正在把商店迁移到更快的服务器。已下的订单不受影响。最新消息请看',
+  'the status page': '状态页面',
+  'The orders could not be loaded': '无法加载订单',
+  'You are offline. Changes are kept on this device until you are back.':
+    '您处于离线状态。在恢复连接之前，更改会保存在这台设备上。',
   'Orders today': '今日订单',
   '12% more than yesterday': '比昨天多 12%',
   'Failed payments': '支付失败',

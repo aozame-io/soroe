@@ -152,4 +152,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Thumbnails: '页面列表',
   Search: '查找',
   Links: '链接',
+  'Drawing Alone': '只用插图',
+  Kinds: '种类',
+  'Part Of A Page': '页面的一部分',
+  'Whole Window': '铺满窗口',
 };
