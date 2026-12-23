@@ -9,6 +9,8 @@ const GRID = 'path=/grid/';
 /** 並んでいる preview のうち、描画の済んだもの（隠れているものは含めない）。 */
 const previews = (page: Page) => page.locator(part('grid-preview')).filter({ visible: true });
 
+const frameOf = (of: Page) => of.locator(part('grid-frame')).first();
+
 test.describe('grid of components', () => {
   test('should show each component live, and change them all with the toolbar', async ({
     catalog,
@@ -69,25 +71,36 @@ test.describe('grid of components', () => {
 
   test('should zoom every component as a zoomed browser does', async ({ catalog }) => {
     const { page } = catalog;
-    await page.goto(`${catalog.url('react')}/?${GRID}`);
-    const frame = page.locator(part('grid-frame')).first();
-    await expect(previews(page).first()).toBeVisible();
-    const width = (): Promise<number> =>
-      frame
+    const width = (of: Page): Promise<number> =>
+      frameOf(of)
         .contentFrame()
         .locator('body')
         .evaluate(() => innerWidth);
-    const usual = await width();
-    await page.goto(`${catalog.url('react')}/?${GRID}&globals=rendering.browserZoom:2`);
+    await page.goto(`${catalog.url('react')}/?${GRID}`);
     await expect(previews(page).first()).toBeVisible();
+    const usual = await width(page);
+    // In a tab of its own: opening it over a page that has only just started is the test below
+    const zoomed = await page.context().newPage();
+    await zoomed.goto(`${catalog.url('react')}/?${GRID}&globals=rendering.browserZoom:2`);
+    await expect(previews(zoomed).first()).toBeVisible();
     // The page of a cell is half as wide, and fills the cell as before
-    await expect.poll(width).toBe(Math.round(usual / 2));
+    await expect.poll(() => width(zoomed)).toBe(Math.round(usual / 2));
     const [box, cell] = await Promise.all([
-      frame.boundingBox(),
-      page.locator(part('grid-preview')).first().boundingBox(),
+      frameOf(zoomed).boundingBox(),
+      zoomed.locator(part('grid-preview')).first().boundingBox(),
     ]);
     // Half a pixel of the page is one on screen
     expect(Math.abs((box?.width ?? 0) - (cell?.width ?? 0))).toBeLessThanOrEqual(2);
+  });
+
+  test('should show the components when it is opened again at once', async ({ catalog }) => {
+    const { page } = catalog;
+    await page.goto(`${catalog.url('react')}/?${GRID}`);
+    await expect(previews(page).first()).toBeVisible();
+    // The Service Worker of the mocks (MSW) is on its way out with the page before while every cell
+    // starts it again: a start that gets no answer then is given up and made again, which takes seconds
+    await page.goto(`${catalog.url('react')}/?${GRID}&globals=rendering.browserZoom:2`);
+    await expect(previews(page).first()).toBeVisible({ timeout: 20_000 });
   });
 
   test('should fit a phone without scrolling sideways', async ({ catalog }) => {

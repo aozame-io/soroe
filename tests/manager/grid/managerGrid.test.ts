@@ -59,6 +59,19 @@ describe('the grid page', () => {
     expect($('.soroe-grid-count').textContent).toBe('2');
   });
 
+  test('marks no row of the sidebar, because no story is on screen', async () => {
+    // Open the groups down to the stories
+    for (let level = 0; level < 3; level += 1) {
+      for (const row of $$('nav [role="treeitem"][aria-expanded="false"] > :first-child')) {
+        if (row instanceof HTMLElement) row.click();
+      }
+      // oxlint-disable-next-line no-await-in-loop -- 1 段ずつ開く
+      await flush();
+    }
+    expect($$('nav [role="treeitem"]').length).toBeGreaterThan(4);
+    expect($$('nav [aria-selected="true"]')).toHaveLength(0);
+  });
+
   test('tools for one story are disabled there, and what a story fixes is not', async () => {
     deliver({ type: 'previewReady', globalTypes: {}, initialGlobals: {} }, boot.preview.win);
     deliver(

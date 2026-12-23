@@ -121,6 +121,18 @@ test('should turn into the page and back, on the same slide', () => {
   expect(titles()).toEqual(['Second']);
 });
 
+test('should mark the page as a handout for paper, and what stands beside it', () => {
+  leave = showDeck('talk--docs');
+  expect($('article').className).not.toMatch(/handout/u);
+  expect($('#toc').className).toMatch(/beside/u);
+  press('Read as a page');
+  expect($('article').className).toMatch(/handout/u);
+  expect($('article').className).not.toMatch(/stage/u);
+  // Shown on screen, left out on paper
+  expect(shown($('#toc'))).toBe(true);
+  expect($('#toc').className).toMatch(/beside/u);
+});
+
 test('should open where it was left, after the page is drawn again', () => {
   leave = showDeck('talk--docs');
   press('Next slide');

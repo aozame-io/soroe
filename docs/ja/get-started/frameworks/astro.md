@@ -16,7 +16,7 @@ export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir
 plugins = ["@soroe/soroe/astro/plugin"]
 ```
 
-プロジェクトに `astro` と `@astrojs/compiler` を入れてください。TypeScript 向けに `.astro` のインポートを宣言します。
+プロジェクトに `astro` と `@astrojs/compiler` を入れてください（Astro 7 にはこのコンパイラーが付いてきません。無いときは `soroe init` が `devDependencies` に足します）。TypeScript 向けに `.astro` のインポートを宣言します。
 
 ```ts file=src/env.d.ts
 declare module '*.astro' {
@@ -73,4 +73,4 @@ export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 - フロントマターでの画像のインポートには対応していません。`public/` のファイルを使ってください。
 - 静的ビルドにはサーバーが無いので、コントロールで `.astro` のストーリーを描画し直すことはできません。
 
-<!-- translated from: 5e2f0010a8ff -->
+<!-- translated from: a1ff074dc402 -->

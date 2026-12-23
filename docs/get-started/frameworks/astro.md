@@ -16,7 +16,8 @@ export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir
 plugins = ["@soroe/soroe/astro/plugin"]
 ```
 
-Install `astro` and `@astrojs/compiler` in the project. Declare `.astro` imports for TypeScript:
+Install `astro` and `@astrojs/compiler` in the project (Astro 7 no longer brings the compiler;
+`soroe init` adds it to `devDependencies` when it is missing). Declare `.astro` imports for TypeScript:
 
 ```ts file=src/env.d.ts
 declare module '*.astro' {

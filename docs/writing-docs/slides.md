@@ -101,6 +101,11 @@ other page.
 - To link to one slide, open the deck on its own (the **Open canvas in new tab** button of the toolbar) and
   copy the address: it ends with the number of the slide, as in `#3`.
 - To make a PDF, print that tab with the browser. Every slide becomes a sheet of its own.
+- To hand it out as a document, choose **Read as a page** in that tab and print then. The deck prints on
+  ordinary sheets, without the table of contents, and a component or a code block is not cut in two.
+
+That tab shows the page alone, without the catalog around it. Every docs page can be opened this way, so
+a page written in MDX can be shown or sent as a document of its own.
 
 **Not yet supported:** speaker notes and a presenter view, steps inside a slide (showing a list item by
 item), transitions, and themes for decks. On paper a slide starts at the top of its sheet instead of being

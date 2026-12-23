@@ -5,7 +5,7 @@
 import { basename, resolve, sep } from 'node:path';
 
 import type { StoryIndex } from '../types';
-import { changedFiles, type ChangedFiles } from './git';
+import { changedFiles, changedPath, type ChangedFiles } from './git';
 import { storiesFor, type StoryGraph } from './graph';
 
 /** What this needs of the project the tools look at (src/tools/toolset.ts `Project`). */
@@ -50,7 +50,7 @@ async function changedStories(
   const config: string[] = [];
   const inProject = (abs: string): boolean => abs.startsWith(project.root + sep);
   for (const file of new Set([...files.changed, ...files.new])) {
-    const absolute = resolve(files.root, file);
+    const absolute = changedPath(files, file);
     const hits = storiesFor(graph, [absolute]);
     if (project.configFiles.includes(absolute)) config.push(file);
     if (hits.length === 0) {
@@ -73,8 +73,7 @@ async function changedStories(
   }
   // the project's own files first: they are the likeliest to be components
   unreachable.sort(
-    (a, b) =>
-      Number(!inProject(resolve(files.root, a))) - Number(!inProject(resolve(files.root, b))),
+    (a, b) => Number(!inProject(changedPath(files, a))) - Number(!inProject(changedPath(files, b))),
   );
   return { statuses, unreachable, config };
 }

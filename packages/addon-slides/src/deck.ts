@@ -109,6 +109,8 @@ export function showDeck(pageId: string): () => void {
 
   let now = clampSlide(remembered(pageId), slides.length);
   let asPage = slides.length === 0;
+  /** The deck was let go: the page gets back what it had. */
+  let gone = false;
 
   const backdrop = document.createElement('div');
   backdrop.className = cls('backdrop');
@@ -130,9 +132,13 @@ export function showDeck(pageId: string): () => void {
   function draw(): void {
     if (article === null) return;
     article.classList.toggle(cls('stage'), !asPage);
+    article.classList.toggle(cls('handout'), asPage && !gone);
     backdrop.hidden = asPage;
     bar.classList.toggle(cls('is-page'), asPage);
-    for (const el of others) el.classList.toggle(cls('off'), !asPage);
+    for (const el of others) {
+      el.classList.toggle(cls('off'), !asPage);
+      el.classList.toggle(cls('beside'), !gone);
+    }
     for (const el of lines) el.classList.toggle(cls('off'), !asPage);
     for (const [i, slide] of slides.entries())
       for (const el of slide) {
@@ -220,6 +226,7 @@ export function showDeck(pageId: string): () => void {
     document.removeEventListener('fullscreenchange', onFull);
     removeEventListener('resize', place);
     asPage = true;
+    gone = true;
     draw();
     for (const el of [backdrop, progress, bar]) el.remove();
     article.style.removeProperty('--slide-scale');

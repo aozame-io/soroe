@@ -1,8 +1,9 @@
 # Windows と macOS で、Soroe の一通り（init・index・build・dev・test）が動くかを見る（tests/osSmoke.ts）。
 #
-# **PR の CI は増やさない。** ふだんの検査（ci.yml）は Linux だけで回し、ここは 1 日 1 回と、手で起こしたときに走る。
-# 必須チェックにもしない。落ちたら、次の日までに直す。
-# PR で走るのは、このワークフローか試験そのものを変えたときだけ（変えたものが動くかを、マージの前に見るため）。
+# 毎日 1 回と、手で起こしたときは、Windows と macOS の両方で走る。
+# PR では、src/ かこのワークフローか試験そのものを変えたときに、Windows だけで走る（3 分ほど）。Windows でしか出ないバグが
+# 2 度あった（生成したコードに書いたパスの `\`、git の返すパスの綴り）。macOS だけで落ちたことは無い。
+# **必須チェックにはしない。** PR はこれを待たずにマージできる。落ちたら、次の日までに直す。
 #
 # リポジトリが公開なので、Windows と macOS のランナーに料金はかからない。
 name: OS
@@ -16,6 +17,7 @@ on:
     paths:
       - '.github/workflows/os.yml'
       - 'tests/osSmoke.ts'
+      - 'src/**'
 
 permissions:
   contents: read
@@ -35,7 +37,7 @@ jobs:
       # 片方が落ちても、もう片方は最後まで見る
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-2025"]' || '["windows-2025", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
