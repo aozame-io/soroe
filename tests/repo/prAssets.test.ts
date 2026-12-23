@@ -23,6 +23,9 @@ const cwd = join(work, 'clone');
 await Bun.$`git init --quiet --bare ${remote}`;
 await Bun.$`git init --quiet ${cwd}`;
 await Bun.$`git remote add origin ${remote}`.cwd(cwd);
+// a runner has no committer of its own
+await Bun.$`git config user.name Tester`.cwd(cwd);
+await Bun.$`git config user.email tester@example.com`.cwd(cwd);
 await Bun.write(
   join(cwd, 'package.json'),
   JSON.stringify({ repository: { url: 'git+https://github.com/owner/name.git' } }),
