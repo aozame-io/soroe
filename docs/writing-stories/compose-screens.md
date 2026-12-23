@@ -20,7 +20,7 @@ It works in catalogs drawn with React, Preact or hono/jsx.
 ## Start a screen
 
 Put a `*.screen.json` file in `src/`, with `{}` in it. It shows up in the sidebar as a story called **Screen**, titled
-after its place like a story file (`src/pages/weekly.screen.json` is Pages/Weekly), or as its `title` says. Open the
+after its place like a story file (`src/pages/weekly.screen.json` is pages/weekly), or as its `title` says. Open the
 story and its **Compose** panel:
 
 - **Parts** lists the layouts (Column, Row, Grid, Heading, Text) and every story of the sidebar. Click one to add it:

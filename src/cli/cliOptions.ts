@@ -5,10 +5,16 @@ import { resolve } from 'node:path';
 import type { TLSOptions } from 'bun';
 
 import { VERSION } from '../build/builder';
+import { UsageError } from '../bundler/buildError';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from '../log';
 import type { Shard } from '../runner/runner';
 import type { ScreenshotOptions } from '../runner/visualRunner';
 import { MISSING_MODES } from '../visual/visualSettings';
+
+/** A wrong option: ours, or one `parseArgs` refused (unknown option, missing value). */
+export const isUsageError = (error: unknown): error is Error =>
+  error instanceof UsageError ||
+  (error instanceof TypeError && String(Reflect.get(error, 'code')).startsWith('ERR_PARSE_ARGS'));
 
 export const HELP = `
 ${log.bold('soroe')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -40,7 +46,7 @@ ${log.bold('Options')}
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build (--output-dir is the same)
-  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | angular | path to a renderer module
   --open             Open the browser after start
   --initial-path <p> dev / preview: the page --open shows first (e.g. /docs/intro--docs)
   --exact-port       dev: fail when the port is taken (default: try the next ones)
@@ -95,7 +101,7 @@ export function applyLogLevel(values: {
 }): void {
   if (values.loglevel !== undefined) {
     if (!isLogLevel(values.loglevel))
-      throw new Error(`--loglevel must be one of ${LOG_LEVELS.join(', ')}`);
+      throw new UsageError(`--loglevel must be one of ${LOG_LEVELS.join(', ')}`);
     setLogLevel(values.loglevel);
   } else if (values.debug) setLogLevel('debug');
   else if (values.quiet) setLogLevel('warn');
@@ -109,7 +115,7 @@ export function tlsOptions(values: {
   const cert = values['ssl-cert'];
   const key = values['ssl-key'];
   if (cert === undefined || key === undefined)
-    throw new Error('--https needs --ssl-cert and --ssl-key');
+    throw new UsageError('--https needs --ssl-cert and --ssl-key');
   const ca = values['ssl-ca'];
   return {
     cert: Bun.file(resolve(cert)),
@@ -150,7 +156,7 @@ export function screenshotOptions(values: {
   if (!values.visual && !values.update) return undefined;
   const missing = MISSING_MODES.find((m) => m === values.missing);
   if (values.missing !== undefined && missing === undefined)
-    throw new Error(`--missing must be one of ${MISSING_MODES.join(', ')}`);
+    throw new UsageError(`--missing must be one of ${MISSING_MODES.join(', ')}`);
   return {
     update: values.update,
     dir: values.snapshots === undefined ? undefined : resolve(values.snapshots),
@@ -166,7 +172,7 @@ export function screenshotOptions(values: {
 export function parseWorkers(text: string, cpus = availableParallelism()): number {
   const match = /^(\d+)(%?)$/u.exec(text.trim());
   if (match === null)
-    throw new Error(
+    throw new UsageError(
       `--maxWorkers takes a number of pages or a share of the CPUs such as 50% (got "${text}")`,
     );
   const value = Number(match[1]);
@@ -178,7 +184,7 @@ export function parseShard(text: string): Shard {
   const match = /^(\d+)\/(\d+)$/u.exec(text.trim());
   const [index, count] = [Number(match?.[1]), Number(match?.[2])];
   if (match === null || count < 1 || index < 1 || index > count)
-    throw new Error(
+    throw new UsageError(
       `--shard takes <part>/<parts> with 1 <= part <= parts, such as 2/3 (got "${text}")`,
     );
   return { index, count };

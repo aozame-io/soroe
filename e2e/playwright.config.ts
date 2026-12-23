@@ -3,7 +3,8 @@
  *
  * - プロジェクトは `dev` と `build` の 2 本。同じ spec を、dev サーバーと静的ビルドの配信の両方に当てる。
  *   片方だけ回すときは `E2E_MODE=dev` / `E2E_MODE=build`（立てるサーバーも減る）。
- * - ブラウザは Chromium。`E2E_BROWSER=webkit`（`mise run test:e2e:webkit`）で Safari のエンジン（WebKit）に替わる。
+ * - ブラウザは Chromium。`E2E_BROWSER=webkit`（`mise run test:e2e:webkit`）で Safari のエンジン（WebKit）に、
+ *   `E2E_BROWSER=firefox`（`mise run test:e2e:firefox`）で Firefox に替わる。
  * - Chrome は Playwright が入れたもの。別の Chromium を使うときは BUN_CHROME_PATH
  *   （`soroe test` と同じ変数）にパスを入れる。
  */
@@ -16,21 +17,26 @@ const ci = process.env['CI'] !== undefined;
 const only = process.env['E2E_MODE'];
 const modes: Mode[] = only === 'dev' || only === 'build' ? [only] : ['dev', 'build'];
 const webkit = process.env['E2E_BROWSER'] === 'webkit';
+const firefox = process.env['E2E_BROWSER'] === 'firefox';
+/** Chromium でないエンジン。Chromium の回が見たものは繰り返さない */
+const other = webkit || firefox;
 /** e2e/fixtures/hmr を使う spec。ファイルを書き換えて dev サーバーが追いつくかを見るものなので、dev でだけ回す */
 const HMR = ['**/hmr.spec.ts', '**/managerFirstVisit.spec.ts'];
 /** Soroe UI の部品の試験。カタログの立て方では変わらないので、ビルドでだけ回す */
 const UI = '**/uiApp.spec.ts';
+/** 合成（refs）の試験。並べる相手がビルドしたカタログなので、ビルドでだけ回す */
+const REFS = '**/refs.spec.ts';
 const chrome = process.env['BUN_CHROME_PATH'];
 
 /**
- * WebKit では、画面の試験はビルドにだけ当て、dev では dev にしか無いもの（HMR とテストの実行）だけを見る。
+ * WebKit と Firefox では、画面の試験はビルドにだけ当て、dev では dev にしか無いもの（HMR とテストの実行）だけを見る。
  * dev とビルドの食い違いは Chromium の回で拾えるので、CI の時間を倍にしない。`E2E_MODE=dev` なら全部回す。
  */
 function specsOf(mode: Mode): { testIgnore?: string[]; testMatch?: string[] } {
   if (mode === 'build') return { testIgnore: HMR };
-  return webkit && only !== 'dev'
+  return other && only !== 'dev'
     ? { testMatch: [...HMR, '**/testWidget.spec.ts'] }
-    : { testIgnore: [UI] };
+    : { testIgnore: [UI, REFS] };
 }
 
 export default defineConfig<CatalogOptions>({
@@ -51,9 +57,9 @@ export default defineConfig<CatalogOptions>({
     : 'list',
   outputDir: '../test-results',
   use: {
-    ...devices[webkit ? 'Desktop Safari' : 'Desktop Chrome'],
+    ...devices[webkit ? 'Desktop Safari' : firefox ? 'Desktop Firefox' : 'Desktop Chrome'],
     trace: 'retain-on-failure',
-    ...(webkit || chrome === undefined || chrome === ''
+    ...(other || chrome === undefined || chrome === ''
       ? {}
       : { launchOptions: { executablePath: chrome } }),
   },

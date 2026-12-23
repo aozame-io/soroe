@@ -71,7 +71,13 @@ export function analyzeCsf(
   titleSpecs: readonly TitleSpec[] = [],
 ): CsfFileInfo {
   const { exports } = transpilerFor(file).scan(code);
-  const metaSrc = extractMetaSource(code) ?? '{}';
+  const found = extractMetaSource(code);
+  // As Storybook (NoMetaError). CSF Factories have no default export: their meta is found above
+  if (found === undefined && !exports.includes('default'))
+    throw new Error(
+      'CSF: missing default export. A stories file needs `export default { … }` (the meta).',
+    );
+  const metaSrc = found ?? '{}';
   const metaFilter = {
     includeStories: matchStoryFilter(metaSrc, 'includeStories'),
     excludeStories: matchStoryFilter(metaSrc, 'excludeStories'),

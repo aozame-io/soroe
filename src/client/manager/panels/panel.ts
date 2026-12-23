@@ -9,7 +9,7 @@ import { RefPanel } from '../sidebar/refPanel';
 import { refEntryOf } from '../sidebar/refs';
 import { slot } from '../slot';
 import { state } from '../state';
-import { panelBody, panelTabs } from '../ui';
+import { panelBody, panelTabs, tabId } from '../ui';
 import { PanelTabs } from './panelTabs';
 
 const body = slot(panelBody);
@@ -22,6 +22,15 @@ export function renderPanel(app: App): void {
   state.activePanel = active?.id;
   applyLayout(app);
   const ref = refEntryOf(state.selectedId);
+  // The body is the tab panel of the selected tab, while it shows that tab's content
+  const tabbed = ref === undefined && active !== undefined;
+  if (tabbed) {
+    panelBody.setAttribute('role', 'tabpanel');
+    panelBody.setAttribute('aria-labelledby', tabId(active.id));
+  } else {
+    panelBody.removeAttribute('role');
+    panelBody.removeAttribute('aria-labelledby');
+  }
   if (ref !== undefined) {
     body.show(jsx(RefPanel, { entry: ref }));
     return;

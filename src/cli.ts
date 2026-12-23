@@ -15,6 +15,7 @@ import {
   reportTests,
   testOptions,
   tlsOptions,
+  isUsageError,
 } from './cli/cliOptions';
 import { type ConfigOverrides, loadConfig } from './config/config';
 import { openBrowser, pageUrl } from './dev/cliUrls';
@@ -288,6 +289,7 @@ export async function cli(args: string[]): Promise<void> {
     await main(args);
   } catch (error) {
     if (error instanceof BuildError) log.error(error.messages.join('\n'));
+    else if (isUsageError(error)) log.error(`${error.message}\nSee "soroe --help".`);
     else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
     process.exitCode = 1;
   }

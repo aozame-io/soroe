@@ -1,0 +1,127 @@
+# PR の CI に入れるには遅い検査を、毎日まとめて回す。
+#
+# **PR の CI は増やさない。** ここは 1 日 1 回と、手で起こしたときに走る。必須チェックにもしない。
+# 落ちたら、次の日までに直す。PR で走るのは、このワークフローか、ここだけが動かす試験を変えたときだけ。
+#
+#   - Firefox での画面の E2E（Chromium と Safari のエンジンは、PR の CI が見ている）
+#   - 実物の OSS のカタログのビルド（ビルドできるか、ストーリーが揃うか、時間の上限に収まるか）
+#   - dev サーバーを開いたまま置いたあと（メモリ、保存が届くか、起こし直し）
+#   - 公開するパッケージを全部いっしょに npm で入れて動かす
+name: Extended
+
+on:
+  schedule:
+    # 毎日 19:23 UTC（日本の 4:23）。OS のワークフロー（18:17）とずらす
+    - cron: '23 19 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/extended.yml'
+      - 'tests/devIdle.ts'
+      - 'tests/installAll.ts'
+      - 'bench/oss/budget.*'
+      - 'bench/oss/setup.ts'
+      - 'e2e/playwright.config.ts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # mise が GitHub の API を叩くときの制限を緩める（ツールの版の解決）
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  e2e-firefox:
+    name: 画面の E2E（Firefox）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 鍵（GITHUB_TOKEN）を .git に残さない（zizmor の artipacked）
+          persist-credentials: false
+      - &mise
+        name: mise（bun と依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.13
+          # 検査のツール（gitleaks など）は要らない。bun だけ入れる。依存関係は mise.toml の postinstall が入れる
+          install_args: bun
+          cache: true
+      - name: Playwright の Firefox（と OS のライブラリ）
+        run: mise run test:e2e:firefox:install -- --with-deps
+      - run: mise run test:e2e:firefox
+      - name: 落ちたときは Playwright のレポートとトレースを残す
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ github.job }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  dev-idle:
+    name: dev サーバーを置いたあと
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *mise
+      - name: Playwright の Chromium（と OS のライブラリ）
+        run: mise run test:e2e:install -- --with-deps
+      - run: mise run test:idle
+        env:
+          # PR では短く。毎日の実行では 20 分置く
+          IDLE_MINUTES: ${{ github.event_name == 'pull_request' && '1' || '20' }}
+          IDLE_SAVES: '300'
+
+  install-all:
+    name: 公開するパッケージを全部いっしょに入れる
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *mise
+      # soroe test は、ランナーに入っている Chrome を使う
+      - run: mise run test:install:all
+
+  oss:
+    name: 実物の OSS のビルド（${{ matrix.repo }}）
+    strategy:
+      # 1 つが落ちても、ほかは最後まで見る
+      fail-fast: false
+      matrix:
+        include:
+          - repo: ark
+            projects: ark-react ark-vue ark-svelte
+          - repo: radix
+            projects: radix
+          - repo: swc
+            projects: swc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *mise
+      # Radix は pnpm、Spectrum Web Components は yarn。版はそれぞれの package.json の packageManager
+      - name: pnpm と yarn（corepack）
+        run: corepack enable
+      - name: OSS を取ってきて依存関係を入れる（Storybook のビルドは省く）
+        working-directory: bench/oss
+        run: bun setup.ts "$REPO_NAME"
+        env:
+          SKIP_SB: '1'
+          REPO_NAME: ${{ matrix.repo }}
+      - name: ビルドして、ストーリーの数と時間を上限と比べる
+        run: mise run test:oss
+        env:
+          # 空白で区切った名前の並び（bench/oss/budget.ts が読む）
+          OSS_PROJECTS: ${{ matrix.projects }}

@@ -244,7 +244,8 @@ describe('test run without a browser', () => {
       const { out, code } = await tools('test', 'run', 'Broken');
       expect(code).toBe(1);
       expect(out).toContain('These story files could not be read, so their stories are missing:');
-      expect(out).toContain('- src/Broken.stories.js: ');
+      // With the line and column of the error
+      expect(out).toMatch(/- src\/Broken\.stories\.js:1:\d+: /u);
     } finally {
       await rm(broken);
     }

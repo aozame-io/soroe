@@ -51,3 +51,17 @@ test('lists the tabs that do not fit, and brings the chosen one into the row', a
   expect(inRow()).toEqual(['controls', id]);
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
+
+test('the panel is the tab panel of the chosen tab (WCAG 4.1.2)', async () => {
+  room = 2000;
+  for (const id of ['actions', 'controls']) {
+    tab(id).click();
+    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ選ぶ
+    await flush();
+    const panel = $('[role="tabpanel"]');
+    expect(tab(id).getAttribute('aria-controls')).toBe(panel.id);
+    expect(panel.getAttribute('aria-labelledby')).toBe(tab(id).id);
+    expect(tab(id).getAttribute('aria-selected')).toBe('true');
+  }
+  expect(new Set($$(TABS).map((el) => el.id)).size).toBe($$(TABS).length);
+});

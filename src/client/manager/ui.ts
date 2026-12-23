@@ -72,7 +72,11 @@ export const panelTabs = tabList({ class: s['panel-tabs'] });
 export const panelTools = h('div', { class: s['panel-tools'] });
 /** The row of the tabs and the buttons. */
 export const panelBar = h('div', { class: s['panel-bar'] }, panelTabs, panelTools);
-export const panelBody = h('div', { class: s['panel-body'] });
+/** The one panel all the tabs show their content in (`aria-controls` of each tab). */
+export const PANEL_BODY_ID = 'soroe-panel-body';
+/** The id of a panel's tab: the panel body names it as its label. */
+export const tabId = (panel: string): string => `soroe-panel-tab-${panel}`;
+export const panelBody = h('div', { class: s['panel-body'], id: PANEL_BODY_ID });
 export const resizer = h('div', { class: s['resizer'], role: 'separator', tabindex: 0 });
 /** Handle on the edge of the sidebar (./sidebarResizer.ts). */
 export const sidebarResizer = h('div', {
