@@ -156,6 +156,15 @@ test('a rating and the people who are not shown have their words in each languag
   ]);
 });
 
+test('a frame has its words in each language', () => {
+  expect([en.frameFailed, en.frameOpen]).toEqual(['This page did not load.', 'Open in a new tab']);
+  expect([en.frameLoad('the map'), ja.frameLoad('地図'), zhHans.frameLoad('地图')]).toEqual([
+    'Load the map',
+    '地図を読み込む',
+    '加载地图',
+  ]);
+});
+
 test('a board and a schedule have their words in each language', () => {
   expect([ja.moveTo('作業中'), ja.movedTo('牛乳', '作業中', 2, 3)]).toEqual([
     '作業中へ移動',

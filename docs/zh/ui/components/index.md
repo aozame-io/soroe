@@ -52,9 +52,10 @@
 ## 组织页面 {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
 
 ## 播放 {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: 7bca8f785bb2 -->
+<!-- translated from: 330de26b2982 -->

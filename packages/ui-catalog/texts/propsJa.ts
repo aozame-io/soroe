@@ -666,6 +666,48 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'What is in the frame, for screen readers: `Map of the office`.':
+    'フレームの中身。読み上げソフト用です。例: `Map of the office`',
+  'The address of the page to show.': '見せるページのアドレス。',
+  'HTML to show instead of an address, as a page of its own: a mail, a preview. Its scripts do not run and it cannot reach the page around it, unless `sandbox` says so.':
+    'アドレスの代わりに見せる HTML。メールやプレビューなどを、独立したページとして見せます。`sandbox` で許さない限り、スクリプトは動かず、外側のページに手が届きません。',
+  'The height in pixels, or any CSS length. With `fit`: the height until the page inside has said its own.':
+    '高さ。ピクセルの数か、CSS の長さで書きます。`fit` があるときは、中のページが自分の高さを伝えるまでの高さです。',
+  'Width by height, instead of a height: `16 / 9`.':
+    '高さの代わりに書く、幅と高さの比率。例: `16 / 9`',
+  'As tall as the page inside, also when that changes. Works by itself for `html` and for a page of the same origin; a page of another origin has to call `connectParent` (`@soroe/ui/frame`).':
+    '中のページと同じ高さにします。高さが変わったときも付いていきます。`html` と同じオリジンのページではそのまま働き、別のオリジンのページは `connectParent`（`@soroe/ui/frame`）を呼ぶ必要があります。',
+  'With `fit`: never lower than this, in pixels.':
+    '`fit` があるとき、これより低くなりません。ピクセルで書きます。',
+  'With `fit`: never taller than this, in pixels. The page inside then scrolls.':
+    '`fit` があるとき、これより高くなりません。ピクセルで書きます。それより高い中のページはスクロールします。',
+  'The width the page inside is laid out at, in pixels: `1280`. Where the frame is narrower, the page is shown smaller instead of being squeezed.':
+    '中のページをレイアウトする幅。ピクセルで書きます。例: `1280`。フレームのほうが狭い所では、ページを押し縮めずに小さく見せます。',
+  "What the page inside may do. Without it, a page of another origin runs its scripts and forms as itself, and cannot take the page around it elsewhere, open windows or start downloads; a page of the app's own origin runs them, but not as itself; `html` may do nothing. `false` takes the sandbox away. A page of the app's own origin can take off a sandbox that has both `allow-scripts` and `allow-same-origin`: say `false` for one that the app trusts.":
+    '中のページにできること。書かないと、別のオリジンのページはそのページ自身としてスクリプトとフォームを動かしますが、外側のページを別の場所へ移す、ウィンドウを開く、ダウンロードを始める、はできません。アプリと同じオリジンのページは、スクリプトとフォームを動かしますが、そのページ自身としては動きません。`html` は何もできません。`false` は sandbox を外します。アプリと同じオリジンのページは、`allow-scripts` と `allow-same-origin` の両方がある sandbox を外せます。アプリが信頼するページには `false` と書きます。',
+  'The device features the page inside may use, as the `allow` attribute: `fullscreen; clipboard-write`.':
+    '中のページが使ってよい端末の機能。`allow` 属性と同じ書き方です。例: `fullscreen; clipboard-write`',
+  '`eager` loads it with the page. Otherwise it loads when it comes near the screen.':
+    '`eager` はページと一緒に読み込みます。それ以外は画面に近づいたときに読み込みます。',
+  'Shown until the user asks for the frame: nothing is loaded before, so the other site learns nothing about the visit. A picture, or `true` for the button alone.':
+    '利用者がフレームを頼むまで見せるもの。それまで何も読み込まないので、相手のサイトは訪問について何も知りません。絵を渡すか、ボタンだけにするなら `true` を渡します。',
+  'After this many milliseconds without the page, the frame says so and offers to try again. `0` waits for ever. It cannot see a site that refuses to be framed: use `awaitLink` for that.':
+    'このミリ秒の間にページが届かないと、フレームはそう伝え、もう一度試せるようにします。`0` はいつまでも待ちます。埋め込みを断るサイトは見分けられません。それには `awaitLink` を使います。',
+  'The link to the page inside, from `useFrameLink`.':
+    '中のページとのリンク。`useFrameLink` で作ります。',
+  'The page counts as there only once it has connected (`connectParent` inside). This is the one way to notice a page that the browser did not show.':
+    'ページがつながって（中で `connectParent` を呼んで）初めて、届いたものとして扱います。ブラウザーが表示しなかったページに気づく方法は、これだけです。',
+  "The words when the page did not come, instead of the frame's own.":
+    'ページが届かなかったときの言葉。フレーム自身の言葉の代わりに出ます。',
+  'The page did not come in time.': 'ページが時間内に届かなかったときに呼ばれます。',
+  'The user asked to try again. The frame loads the page again by itself.':
+    '利用者がもう一度試すよう頼んだときに呼ばれます。ページはフレームが自分で読み込み直します。',
+  "CSS for the page inside. It gets into `html`, into a page the app can read, and into a page that takes it (`connectParent({ takes: ['css'] })`). No other page can be given any.":
+    "中のページ用の CSS。`html`、アプリが読めるページ、CSS を受け取るページ（`connectParent({ takes: ['css'] })`）に入ります。ほかのページには入れられません。",
+  "Gives the page inside the theme of where the frame is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use. For the same pages as `css` (`takes: ['theme']`).":
+    "中のページに、フレームのある場所のテーマを渡します。ライトかダークかと、色と大きさが `--soroe-*` のプロパティとして渡り、中のページの CSS で使えます。渡せるページは `css` と同じです（`takes: ['theme']`）。",
+  "Functions to run in the page inside when it has come, each made by `frameScript(fn, ...args)`. In `html` they run only where `sandbox` has `allow-scripts`; a page of another origin has to take them (`takes: ['scripts']`).":
+    "中のページが届いたときに、そこで動かす関数。それぞれ `frameScript(fn, ...args)` で作ります。`html` では `sandbox` に `allow-scripts` があるときだけ動きます。別のオリジンのページは受け取ると書いている必要があります（`takes: ['scripts']`）。",
   'As `#5b5bd6`. With `alpha` also `#5b5bd680`, where the last two digits say how much shows.':
     '`#5b5bd6` の形。`alpha` を付けると `#5b5bd680` の形も使えます。最後の 2 桁が、どれだけ透けないかを表します。',
   'The parts, in any order and with any layout between them.':

@@ -120,6 +120,7 @@ export const GROUPS: Record<string, Planned[]> = {
   '5. Showing things': [
     { title: 'Page around an app', have: 'AppLayout', mantine: 'AppShell' },
     { title: 'Two parts with a line to drag', have: 'Splitter' },
+    { title: 'Another page in a frame', have: 'Frame' },
     { title: 'Arranging', have: 'Stack', aria: 'Group', mantine: 'Stack / Group / Flex' },
     { title: 'Card', have: 'Card', mantine: 'Card / Paper' },
     { title: 'Heading', have: 'Heading', mantine: 'Title' },

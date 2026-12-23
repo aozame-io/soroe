@@ -82,4 +82,7 @@ export const zhHans: Words = {
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
   loading: '正在加载',
   loadMore: '加载更多',
+  frameFailed: '页面未能加载。',
+  frameOpen: '在新标签页中打开',
+  frameLoad: (title) => `加载${title}`,
 };

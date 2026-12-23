@@ -113,6 +113,10 @@ export type Words = ChatWords & {
   /** Lists and tables that load part by part */
   loading: string;
   loadMore: string;
+  /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
+  frameFailed: string;
+  frameOpen: string;
+  frameLoad: (title: string) => string;
 };
 
 export const en: Words = {
@@ -197,6 +201,9 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  frameFailed: 'This page did not load.',
+  frameOpen: 'Open in a new tab',
+  frameLoad: (title) => `Load ${title}`,
 };
 
 export { ja } from './wordsJa';
