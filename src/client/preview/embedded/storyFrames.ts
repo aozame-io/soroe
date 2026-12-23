@@ -162,3 +162,9 @@ export function walkFrame(
     }
   });
 }
+
+/** The address of a story on a page of its own, with the globals that differ (`over`, as in the address bar). */
+export function frameUrl(storyId: string, over: string): string {
+  const id = encodeURIComponent(storyId);
+  return `iframe.html?viewMode=story&id=${id}${over === '' ? '' : `&globals=${over}`}`;
+}

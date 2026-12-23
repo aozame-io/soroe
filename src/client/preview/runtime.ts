@@ -20,6 +20,7 @@ import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
 import { isTyping, mustFind, setFeatures } from './dom';
+import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
@@ -133,11 +134,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     rerender: () => void run(() => controller.rerender()),
     context: renderedContext,
     entries: () => entries,
-    storyUrl: (storyId) => {
-      const over = buildArgsParam(globals, controller.globals());
-      const id = encodeURIComponent(storyId);
-      return `iframe.html?viewMode=story&id=${id}${over === '' ? '' : `&globals=${over}`}`;
-    },
+    storyUrl: (storyId) => frameUrl(storyId, buildArgsParam(globals, controller.globals())),
     parts: storyParts({ entries: () => index.entries, load: loader.load, renderer }),
   });
   if (options.features?.['highlight'] !== false) installHighlights();
