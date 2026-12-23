@@ -197,6 +197,10 @@ export function includeConditionalArg(at: ArgType, args: UnknownArgs, globals: G
   return matches(cond, value);
 }
 
+/** An object's keys are text, so `1` and `true` find the keys `1` and `true`, as in Storybook. */
+const keyed = (v: unknown): v is string | number | boolean =>
+  typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+
 /** `argTypes.x.mapping`: replace option keys with the values the story receives. */
 export function mapArgs(args: UnknownArgs, argTypes: ArgTypes): UnknownArgs {
   const types: Record<string, ArgType | undefined> = argTypes;
@@ -204,10 +208,25 @@ export function mapArgs(args: UnknownArgs, argTypes: ArgTypes): UnknownArgs {
     const mapping = types[key]?.mapping;
     if (mapping === undefined) return [key, value];
     const map = (v: unknown): unknown =>
-      typeof v === 'string' && Object.hasOwn(mapping, v) ? mapping[v] : v;
+      keyed(v) && Object.hasOwn(mapping, String(v)) ? mapping[String(v)] : v;
     return [key, Array.isArray(value) ? value.map(map) : map(value)];
   });
   return Object.fromEntries(entries);
+}
+
+/**
+ * The args a story receives: mapped, and without those whose `if` does not hold for the mapped
+ * args and the globals (Storybook's `prepareContext`).
+ */
+export function storyArgs(args: UnknownArgs, argTypes: ArgTypes, globals: Globals): UnknownArgs {
+  const types: Record<string, ArgType | undefined> = argTypes;
+  const mapped = mapArgs(args, argTypes);
+  return Object.fromEntries(
+    Object.entries(mapped).filter(([key]) => {
+      const type = types[key];
+      return type === undefined || includeConditionalArg(type, mapped, globals);
+    }),
+  );
 }
 
 type Rows = [string, ArgType][];

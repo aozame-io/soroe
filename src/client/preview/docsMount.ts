@@ -1,6 +1,7 @@
 /** Renders the stories of a docs page into their places, and again when their args change. */
 import { createContext, runBeforeEach, withLoaders } from '../../compose';
 import { resetModuleMocks } from '../../mocking/runtime';
+import { cleanupHooks, redrawWith, runEffects } from '../../previewHooks';
 import { cleanupSlot } from './controllerParts';
 import type { DocsPage, Section } from './docs';
 import { h } from './docsParts';
@@ -32,6 +33,7 @@ async function mountStory(
       undo.set(await runBeforeEach(prepared, full));
       failure?.remove();
       await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
+      runEffects(mount);
       // Let effects that run right after mounting (data fetching) start while these mocks are active.
       await new Promise((resolve) => {
         setTimeout(resolve, 0);
@@ -48,7 +50,7 @@ async function mountStory(
     }
   };
   let waiting = false;
-  o.args.onChange(prepared.id, () => {
+  const again = (): void => {
     // Typing changes args faster than a story renders: the render that waits takes them all
     if (waiting) return;
     waiting = true;
@@ -56,12 +58,16 @@ async function mountStory(
       waiting = false;
       return draw();
     });
-  });
+  };
+  o.args.onChange(prepared.id, again);
+  // `useState` in a decorator draws this story again, not the one of the canvas
+  redrawWith(mount, again);
   await o.args.inOrder(draw);
   return {
     mount,
     cleanup: () => {
       gone = true;
+      cleanupHooks(mount);
       return undo.run();
     },
   };

@@ -258,13 +258,13 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       },
       /**
        * For `soroe test --visual`: `parameters.visual` of the story on screen. The
-       * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
+       * `!visual` tag is read here: combined tags only say which tags are left, not which were removed.
        */
       visualParameters: () => {
         const prepared = controller.current?.prepared;
         const visual: unknown = serializable(prepared?.parameters['visual']);
         const chromatic: unknown = serializable(prepared?.parameters['chromatic']);
-        if (prepared?.tags.includes('!visual') !== true) return { visual, chromatic };
+        if (prepared?.tagsOff.includes('visual') !== true) return { visual, chromatic };
         return { visual: { ...(isRecord(visual) ? visual : {}), disable: true }, chromatic };
       },
       /** The story's own globals win, as on screen; then the mode's; then the preview's. */

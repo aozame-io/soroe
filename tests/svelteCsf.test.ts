@@ -167,7 +167,15 @@ describe('rendering', () => {
     expect(html(child.el)).toBe(
       '<section class="accent"><h2>Base</h2><p>base children</p></section><div></div>',
     );
-    expect(child.prepared.tags).toEqual(['meta', 'base', 'play-fn', 'svelte-csf-v5', 'kid']);
+    expect(child.prepared.tags).toEqual([
+      'dev',
+      'test',
+      'meta',
+      'base',
+      'play-fn',
+      'svelte-csf-v5',
+      'kid',
+    ]);
     await child.play();
     // `play` runs against the component on screen, whose count starts at 1
     expect(child.el.dataset['played']).toBe('2');
