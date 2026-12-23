@@ -7,20 +7,24 @@
 import {
   defaultRender as reactDefaultRender,
   render as reactRender,
-  sourceSnippet as reactSourceSnippet,
   unmount as reactUnmount,
 } from '../../renderers/react';
 import type { Args, RenderResult } from '../../types';
 import { withFramework } from '../shared';
 import { asyncElement, isAsyncComponent } from './asyncComponents';
 
-export { configure, fastRefresh } from '../../renderers/react';
+// Everything the React renderer has, with its own `render` and `defaultRender`
+// (tests/renderers/rendererContract.test.ts)
+export {
+  configure,
+  extractArgTypes,
+  fastRefresh,
+  jsx,
+  sourceSnippet,
+  unmount,
+} from '../../renderers/react';
 
-export const { render, unmount, sourceSnippet } = withFramework({
-  render: reactRender,
-  unmount: reactUnmount,
-  sourceSnippet: reactSourceSnippet,
-});
+export const { render } = withFramework({ render: reactRender, unmount: reactUnmount });
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (isAsyncComponent(component)) return asyncElement(component, args);

@@ -66,7 +66,7 @@ const textOf =
 
 async function show(el: HTMLElement, id: string, text: () => string): Promise<void> {
   const ctx = { canvasElement: el, id, parameters: {} } as unknown as StoryContext;
-  await kit.render(() => kit.defaultRender?.(textOf(text), {}), el, ctx);
+  await kit.render(() => kit.defaultRender(textOf(text), {}), el, ctx);
 }
 
 describe('framework beforeEach', () => {
@@ -195,14 +195,14 @@ describe('$app/navigation', () => {
       id: 'kit--nav',
       parameters: {},
     } as unknown as StoryContext;
-    await kit.render(() => kit.defaultRender?.(component, {}), canvas, ctx);
+    await kit.render(() => kit.defaultRender(component, {}), canvas, ctx);
     await flush();
     expect(seen).toEqual([['link', '/search', false]]);
     kit.unmount(canvas);
     cleanup();
     // reset by the next story's beforeEach
     const next = enter();
-    await kit.render(() => kit.defaultRender?.(component, {}), next.canvas, ctx);
+    await kit.render(() => kit.defaultRender(component, {}), next.canvas, ctx);
     await flush();
     expect(seen.at(-1)).toEqual(['enter', undefined, false]);
     kit.unmount(next.canvas);

@@ -122,7 +122,7 @@ describe('next.js renderer', () => {
     // A plain component goes to the React renderer.
     const Plain = (): ReactNode => 'plain';
     expect(next.defaultRender(Plain, {})).toMatchObject({ type: Plain });
-    expect(next.sourceSnippet?.(Plain, {}, '')).toBe('<Plain />');
+    expect(next.sourceSnippet(Plain, {})).toBe('<Plain />');
     expect(isAsyncComponent(Plain)).toBe(false);
   });
 });

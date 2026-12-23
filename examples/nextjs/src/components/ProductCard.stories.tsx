@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect } from '@soroe/soroe/test';
 
 import { ProductCard } from './ProductCard';
 
@@ -16,3 +17,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const SoldOut: Story = { args: { soldOut: true } };
+
+/** argTypes を書かなくても、コンポーネントの props の型から Controls が出る。 */
+export const PropsFromTypes: Story = {
+  play: async ({ argTypes }) => {
+    await expect(Object.keys(argTypes)).toEqual(
+      expect.arrayContaining(['id', 'name', 'price', 'image', 'soldOut']),
+    );
+    await expect(argTypes.soldOut?.table?.defaultValue?.summary).toBe('false');
+  },
+};
