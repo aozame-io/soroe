@@ -51,8 +51,21 @@ type ChipProps<E extends ScheduleEvent> = {
 
 type Key = Parameters<Moving<ScheduleEvent>['onKeyDown']>[0];
 type Press = Parameters<Moving<ScheduleEvent>['onPointerDown']>[0];
-const ARROWS_ASIDE = 'Shift+ArrowLeft Shift+ArrowRight';
-const ARROWS_ALL = `Shift+ArrowUp Shift+ArrowDown ${ARROWS_ASIDE}`;
+const UP_DOWN = ['ArrowUp', 'ArrowDown'];
+const ASIDE = ['ArrowLeft', 'ArrowRight'];
+
+/** The keys that change an event, for `aria-keyshortcuts`. `inMonth`: its chip is in a month. */
+function shortcuts(
+  { canMove, canResize }: Pick<Moving<ScheduleEvent>, 'canMove' | 'canResize'>,
+  isWhole: boolean,
+  inMonth: boolean,
+): string | undefined {
+  const move = canMove ? [...(isWhole && !inMonth ? [] : UP_DOWN), ...ASIDE] : [];
+  const stretch = isWhole ? ASIDE : UP_DOWN;
+  const length = canResize && (isWhole || !inMonth) ? stretch : [];
+  const all = [...move.map((key) => `Shift+${key}`), ...length.map((key) => `Alt+Shift+${key}`)];
+  return all.length > 0 ? all.join(' ') : undefined;
+}
 
 /** An event as it is drawn: a button where it can be opened or moved. */
 export function Chip<E extends ScheduleEvent>(props: ChipProps<E>) {
@@ -62,7 +75,7 @@ export function Chip<E extends ScheduleEvent>(props: ChipProps<E>) {
   const className = cx(
     s['event'],
     tone !== 'neutral' && s[`is-${tone}`],
-    moving !== undefined && s['is-movable'],
+    moving?.canMove === true && s['is-movable'],
     drag !== undefined && s['is-dragged'],
     props.className,
   );
@@ -75,14 +88,14 @@ export function Chip<E extends ScheduleEvent>(props: ChipProps<E>) {
         {children}
       </div>
     );
-  const keys = props.upDown === true || !isWholeDay(event) ? ARROWS_ALL : ARROWS_ASIDE;
+  const keys = moving ? shortcuts(moving, isWholeDay(event), props.upDown === true) : undefined;
   return (
     <button
       className={className}
       style={style}
       type="button"
       data-event={event.id}
-      aria-keyshortcuts={moving ? keys : undefined}
+      aria-keyshortcuts={keys}
       onClick={() => {
         if (moving?.wasDrag() !== true) onOpen?.(event);
       }}

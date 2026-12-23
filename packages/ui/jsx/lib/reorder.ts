@@ -11,6 +11,34 @@ export function withMoved<T>(items: readonly T[], from: number, to: number): T[]
 /** How far the pointer goes before a press is a drag. */
 const SLACK = 4;
 
+/** How long a finger rests before it has lifted what is under it, in milliseconds. */
+const HOLD = 400;
+
+/**
+ * Waits for a finger that went down to rest: then it has lifted what is under it, and `lift` is
+ * called. A finger that moves first, or goes up, scrolls or presses as usual. Returns what stops
+ * the wait.
+ */
+export function afterHold(start: { x: number; y: number }, lift: () => void): () => void {
+  const stop = (): void => {
+    clearTimeout(timer);
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', stop);
+    removeEventListener('pointercancel', stop);
+  };
+  const move = (e: PointerEvent): void => {
+    if (Math.max(Math.abs(e.clientX - start.x), Math.abs(e.clientY - start.y)) > SLACK) stop();
+  };
+  const timer = setTimeout(() => {
+    stop();
+    lift();
+  }, HOLD);
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', stop);
+  addEventListener('pointercancel', stop);
+  return stop;
+}
+
 /**
  * Follows a pointer that went down on a handle, until it comes up. On the window, because the rows
  * may be drawn again under it. Returns what stops it. With `startX`, a move to the side is a drag
