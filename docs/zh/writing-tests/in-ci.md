@@ -68,6 +68,29 @@ jobs:
         run: bunx soroe test
 ```
 
+## 分到多台机器 {#several-machines}
+
+有数千个故事的目录可以同时在多台机器上测试。`--shard <part>/<parts>` 只运行其中一部分故事，与 Vitest 和 Storybook 的 test-runner 中同名的标志相同：
+
+```yaml
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { part: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe test --shard ${{ matrix.part }}/4
+```
+
+每个故事恰好属于一个部分，各部分的故事数量最多相差一个。故事是依次轮流分配的，所以一个较重的组件的故事会分散到所有部分。过滤条件和 `--changed`
+先选出故事，再把选出的故事分成几部分。如果有 1,260 个故事，19 秒的运行在四台机器上各为 6 秒。每台机器都要自己安装和构建，所以几秒就能测试完的目录不会变快。
+
+每个部分只报告自己的故事：使用 `--visual` 时，一个部分不会报告没有故事使用的基准图；`--coverage` 只包含该部分运行过的内容。
+
 ## 检查能否构建 {#check-the-build}
 
 _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
@@ -149,4 +172,4 @@ Soroe 会重新读取 docgen 读过的每个文件，重新查找它找过但没
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: 94b5819347de -->
+<!-- translated from: a474fcdfc841 -->

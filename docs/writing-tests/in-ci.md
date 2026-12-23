@@ -73,6 +73,35 @@ jobs:
         run: bunx soroe test
 ```
 
+## Several machines
+
+A catalog with thousands of stories can be tested on several machines at once. `--shard <part>/<parts>`
+runs one part of the stories, as the flag of the same name does in Vitest and in Storybook's
+test-runner:
+
+```yaml
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { part: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe test --shard ${{ matrix.part }}/4
+```
+
+Every story is in exactly one part, and the parts differ by one story at most. The stories are dealt
+out in turn, so those of one heavy component are spread over all the parts. A filter and `--changed`
+choose the stories first, and the parts are made of what they chose. With 1,260 stories, a run of
+19 s becomes 6 s on each of four machines. Every machine installs and builds for itself, so a catalog
+that is tested in a few seconds gains nothing.
+
+Each part reports only its own stories: with `--visual` a part does not report the baselines that no
+story uses, and `--coverage` covers what that part ran.
+
 ## Check the build
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._

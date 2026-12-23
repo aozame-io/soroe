@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { isRecord } from '../guards';
 import { observe } from './observed';
+import { packageMemos } from './packageMemos';
 
 /** Specifiers that are a path alias by convention (`$lib/types`, `@/types`, `~/types`, `#types`). */
 const ALIAS = /^(?:\$|@\/|~|#)/u;
@@ -52,8 +53,7 @@ function readJson(path: string): Record<string, unknown> | undefined {
 
 const entries = new Map<string, string | undefined>();
 
-/** Forgets the declaration files found so far (declarations.ts `forgetPackageFiles`). */
-export const forgetTypesEntries = (): void => entries.clear();
+packageMemos.push(entries);
 
 /** The declaration file `spec` (a package import) resolves to from `fromDir`. */
 export function typesEntry(spec: string, fromDir: string): string | undefined {

@@ -10,8 +10,8 @@ import { join } from 'node:path';
 
 import { compileCacheDir, pruneCompileCache, resetCompileCache } from '../src/compileCache';
 import { openPackageDocs } from '../src/docgen/packageCache';
+import { forgetPackages } from '../src/docgen/packageMemos';
 import { writeDocgenModules } from '../src/docgen/sidecar';
-import { forgetPackages } from '../src/docgen/types';
 
 const dirs: string[] = [];
 afterAll(() => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))));

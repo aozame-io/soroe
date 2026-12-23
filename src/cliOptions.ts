@@ -6,6 +6,7 @@ import type { TLSOptions } from 'bun';
 
 import { VERSION } from './builder';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from './log';
+import type { Shard } from './runner';
 import type { ScreenshotOptions } from './visualRunner';
 import { MISSING_MODES } from './visualSettings';
 
@@ -65,6 +66,8 @@ ${log.bold('Options')}
                      the CPUs such as 50% (default: CPUs - 1, at least 2 with 2 CPUs)
   --changed [ref]    test: only stories that uncommitted changes concern; with a git ref (e.g.
                      origin/main) also what the branch committed since it forked from it
+  --shard <i>/<n>    test: only part i of n equal parts of the stories (1/3, 2/3, 3/3), to
+                     spread a run over several machines
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
@@ -115,21 +118,24 @@ export function tlsOptions(values: {
   };
 }
 
-/** `--maxWorkers`, `--changed` and the screenshot flags of `soroe test`. */
+/** `--maxWorkers`, `--changed`, `--shard` and the screenshot flags of `soroe test`. */
 export function testOptions(
   values: Parameters<typeof screenshotOptions>[0] & {
     maxWorkers?: string | undefined;
     changed?: string | undefined;
+    shard?: string | undefined;
   },
 ): {
   maxWorkers: number | undefined;
   changed: string | true | undefined;
+  shard: Shard | undefined;
   screenshots: ScreenshotOptions | undefined;
 } {
   return {
     maxWorkers: values.maxWorkers === undefined ? undefined : parseWorkers(values.maxWorkers),
     // `--changed` alone: against the uncommitted changes
     changed: values.changed === '' ? true : values.changed,
+    shard: values.shard === undefined ? undefined : parseShard(values.shard),
     screenshots: screenshotOptions(values),
   };
 }
@@ -165,6 +171,17 @@ export function parseWorkers(text: string, cpus = availableParallelism()): numbe
     );
   const value = Number(match[1]);
   return Math.max(1, match[2] === '%' ? Math.floor((cpus * value) / 100) : value);
+}
+
+/** `--shard 2/3`: part 2 of 3, written as Vitest and Jest write it. */
+export function parseShard(text: string): Shard {
+  const match = /^(\d+)\/(\d+)$/u.exec(text.trim());
+  const [index, count] = [Number(match?.[1]), Number(match?.[2])];
+  if (match === null || count < 1 || index < 1 || index > count)
+    throw new Error(
+      `--shard takes <part>/<parts> with 1 <= part <= parts, such as 2/3 (got "${text}")`,
+    );
+  return { index, count };
 }
 
 /** The last line of `soroe test`, and its exit code. */

@@ -148,6 +148,9 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
       featureStories.replace(/export const Viewport[^\n]*\n/u, ''),
     );
     await Bun.write(join(fdir, 'shots/features--gone.png'), new Uint8Array([1]));
+    // one part of the stories cannot tell: the other parts may have made it
+    const part = await run({ maxWorkers: 1, shard: { index: 1, count: 1 } });
+    expect(JSON.stringify(part.visual?.results)).not.toContain('obsolete');
     const summary = await run({ maxWorkers: 1 });
     const s = statuses(summary.visual?.results);
     expect(s['features--gone.png']).toBeUndefined();
