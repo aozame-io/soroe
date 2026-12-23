@@ -23,6 +23,27 @@ export const Default: StoryObj<typeof meta> = {};
 
 点击按钮后，面板中会出现一条 `onClick` 记录。同一个间谍函数可以在 play 函数中断言（`await expect(args.onClick).toHaveBeenCalled()`）。
 
+## 展开参数 {#opening-the-arguments}
+
+与 Storybook 一样，每条记录都是一棵树。第一层默认展开：调用的每个参数占一行。点击带箭头的行，可以展开其中的对象或数组。
+`parameters.actions.expandLevel` 决定一开始展开几层（默认 `1`；`0` 只显示一行）：
+
+```tsx file=src/components/Button.stories.tsx project=expand
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Click me', onClick: fn() },
+  parameters: { actions: { expandLevel: 2 } },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
 ## 按名称匹配 args {#matching-arg-names}
 
 要记录名称符合某个模式的所有 args，而不必逐个列出，请设置 `parameters.actions.argTypesRegex`。没有值的 args 会得到一个用于记录的函数：
@@ -94,4 +115,4 @@ export default {};
 | `clearOnStoryChange` | `false` 在打开其他故事时保留记录（默认 `true`） |
 | `depth`              | 读取调用参数的深度（默认 10）                   |
 
-<!-- translated from: 02bd86a87e85 -->
+<!-- translated from: 87524ff2321a -->

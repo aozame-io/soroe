@@ -514,14 +514,15 @@ describe('manager', () => {
       'x'.repeat(300),
     ]);
     action([1]);
-    const items = $$('.soroe-log li');
+    const items = $$('.soroe-log > li');
     expect(items).toHaveLength(3);
-    expect(items[2]?.textContent).toContain('clickEvent {"target":"button"}×2');
+    expect(items[2]?.textContent).toContain('onClick: clickEvent {"target":"button"}');
+    expect(items[2]?.textContent).toContain('×2');
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
     expect($('.soroe-head').textContent).toContain('4 calls');
     for (let i = 0; i < 55; i += 1) action([i]);
-    expect($$('.soroe-log li')).toHaveLength(50);
+    expect($$('.soroe-log > li')).toHaveLength(50);
     $('.soroe-head .soroe-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
   });

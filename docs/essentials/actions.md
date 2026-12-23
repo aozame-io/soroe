@@ -25,6 +25,28 @@ export const Default: StoryObj<typeof meta> = {};
 Click the button and an `onClick` entry appears in the panel. The same spy can be asserted in a play
 function (`await expect(args.onClick).toHaveBeenCalled()`).
 
+## Opening the arguments
+
+Each entry is a tree, as in Storybook. Its first level is open: one row for each argument of the
+call. Click a row with an arrow to open the object or array inside. `parameters.actions.expandLevel`
+sets how many levels are open at first (default `1`; `0` shows the one line only):
+
+```tsx file=src/components/Button.stories.tsx project=expand
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Click me', onClick: fn() },
+  parameters: { actions: { expandLevel: 2 } },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
 ## Matching arg names
 
 To log every arg whose name matches a pattern, without listing each one, set
