@@ -552,6 +552,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '用编号指定 8 种图表颜色之一，或任意 CSS 颜色。省略时为第 1 种。',
   'A light fill under the line.': '线下方的浅色填充。',
+  'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
+    '有它时日程可以移动：用鼠标拖动，或按 Shift 和方向键。调用时传入日程和它的新时间（长度不变）：把新时间放进日程；让日程保持原样即可拒绝。',
+  'Said after a move: `(title, when) => title + ", " + when`.':
+    '移动后朗读的文字：`(title, when) => title + ", " + when`。',
   "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
     "用文字说明图片里有什么：`Two cups on a table`。只有当它对旁边的文字没有任何补充时才写 `''`。",
   'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
