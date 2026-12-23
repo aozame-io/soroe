@@ -122,7 +122,14 @@ test('captures the content plus a margin, clamped to the root, in page coordinat
     child(box(450, 350, 80, 20)),
     child(box(0, 0, 0, 0)),
   ];
-  expect(await prepareCapture()).toEqual({ x: 384, y: 294, width: 162, height: 102, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 384,
+    y: 294,
+    width: 162,
+    height: 102,
+    ignore: [],
+    busy: false,
+  });
 });
 
 test('content overflowing the root is kept; the margin is not added past the root', async () => {
@@ -130,16 +137,37 @@ test('content overflowing the root is kept; the margin is not added past the roo
   root.rect = box(0, 0, 300, 100);
   root.children = [child(box(0, 0, 280, 90)), child(box(200, 50, 200, 120))];
   // left/top clamp to the root, right/bottom reach the overflowing popover without extra margin
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 400, height: 170, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 0,
+    y: 10,
+    width: 400,
+    height: 170,
+    ignore: [],
+    busy: false,
+  });
 });
 
 test('content outside the root at the top or left is kept, unless it was moved off the page', async () => {
   const { prepareCapture } = await import('../src/client/preview/visual');
   root.rect = box(50, 60, 300, 100);
   root.children = [child(box(60, 70, 100, 30)), child(box(20, 40, 200, 20))];
-  expect(await prepareCapture()).toEqual({ x: 20, y: 50, width: 216, height: 76, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 20,
+    y: 50,
+    width: 216,
+    height: 76,
+    ignore: [],
+    busy: false,
+  });
   root.children = [child(box(60, 70, 100, 30)), child(box(-9999, 70, 100, 30))];
-  expect(await prepareCapture()).toEqual({ x: 50, y: 70, width: 126, height: 56, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 50,
+    y: 70,
+    width: 126,
+    height: 56,
+    ignore: [],
+    busy: false,
+  });
 });
 
 test('what the story put beside its root (a dialog in <body>) is captured too', async () => {
@@ -154,21 +182,49 @@ test('what the story put beside its root (a dialog in <body>) is captured too', 
   const own = child(box(0, 0, 800, 600));
   own.id = 'error-display';
   beside.push(root, dialog, announcer, own);
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 616, height: 380, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 0,
+    y: 10,
+    width: 616,
+    height: 380,
+    ignore: [],
+    busy: false,
+  });
 });
 
 test('fullscreen stories capture the whole viewport, empty ones the root', async () => {
   const { prepareCapture } = await import('../src/client/preview/visual');
   dataset['layout'] = 'fullscreen';
   root.children = [child(box(10, 10, 20, 20))];
-  expect(await prepareCapture()).toEqual({ x: 0, y: 0, width: 1024, height: 778, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 0,
+    y: 0,
+    width: 1024,
+    height: 778,
+    ignore: [],
+    busy: false,
+  });
   root.rect = box(0, -10, 800, 20);
-  expect(await prepareCapture()).toEqual({ x: 0, y: 0, width: 800, height: 600, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 0,
+    y: 0,
+    width: 800,
+    height: 600,
+    ignore: [],
+    busy: false,
+  });
   delete dataset['layout'];
   root.children = [];
   root.rect = box(0, 0, 0, 0);
   root.scrollHeight = 0;
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 1, height: 1, ignore: [] });
+  expect(await prepareCapture()).toEqual({
+    x: 0,
+    y: 10,
+    width: 1,
+    height: 1,
+    ignore: [],
+    busy: false,
+  });
 });
 
 test('freezes motion, paints masks, skips bad selectors, waits for images, cleans up', async () => {
@@ -216,6 +272,7 @@ test('cropToViewport captures the viewport; ignored elements come back relative 
     width: 800,
     height: 600,
     ignore: [{ x: 410, y: 305, width: 20, height: 10 }],
+    busy: false,
   });
   const fitted = await prepareCapture({ ignore: ['.ad', '.clock'] });
   expect(fitted.ignore).toEqual([{ x: 26, y: 21, width: 20, height: 10 }]);

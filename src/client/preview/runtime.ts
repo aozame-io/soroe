@@ -30,7 +30,7 @@ import { shareScroll } from './scroll';
 import { followStoryUpdates } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { unhandledDuring } from './unhandledErrors';
-import { endCapture, prepareCapture } from './visual';
+import { endCapture, prepareCapture, untilLoaded } from './visual';
 
 export type PreviewOptions = {
   renderer: RendererModule;
@@ -281,6 +281,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         return testViewport(all, prepared.parameters, own, plain);
       },
       prepareCapture,
+      untilLoaded,
       endCapture,
     },
   });
