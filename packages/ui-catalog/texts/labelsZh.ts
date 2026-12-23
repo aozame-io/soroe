@@ -40,6 +40,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'From Anybody': '任何人写的文本',
   Preview: '预览',
   'In A Form': '在表单中',
+  'Kept As Written': '按原样保留的 Markdown',
   Details: '详细内容',
   Disabled: '不可用',
   Docs: '文档',

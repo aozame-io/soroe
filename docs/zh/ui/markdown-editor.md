@@ -124,9 +124,9 @@ export default function Notiz() {
 
 ## 它不做的事 {#what-it-does-not-do}
 
-- 输入时不显示带格式的效果：文本框显示 Markdown，预览显示结果
+- 输入时不显示带格式的效果：文本框显示 Markdown，预览显示结果。[富文本编辑器](./rich-text-editor.md)会显示，并给出同样的 Markdown
 - 不上传图片或文件。图片写成 `![描述](地址)`
 - 不给符号上色
 - 没有写表格的按钮。手写的表格由 `Markdown` 读取
 
-<!-- translated from: 529ae6c9cecf -->
+<!-- translated from: 1acebabcfe7f -->
