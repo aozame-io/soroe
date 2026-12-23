@@ -83,9 +83,29 @@ const entry = (framework: Framework): Record<string, string> => {
 };
 
 const TEXTS = ['README.md', 'LICENSE'];
+/** The typeface: `fonts.css` names the files beside it. The license of the fonts goes with them. */
+const FONTS = ['soroe-sans.woff2', 'soroe-mono.woff2', 'OFL.txt'];
+
+/**
+ * `fonts.css` as an app links it: the two families that `--soroe-font` and `--soroe-font-mono` name first.
+ * It is a file of its own, so that an app with its own typeface does not carry these.
+ */
+async function fonts(outdir: string): Promise<void> {
+  const css = await Bun.file(join(HERE, 'src/tokens/fonts.css')).text();
+  await Promise.all([
+    Bun.write(
+      join(outdir, 'fonts.css'),
+      css.replace(/\/\*[\s\S]*?\*\/\n/u, '').replaceAll('url("../fonts/', 'url("./fonts/'),
+    ),
+    ...FONTS.map((name) =>
+      Bun.write(join(outdir, 'fonts', name), Bun.file(join(HERE, 'src/fonts', name))),
+    ),
+  ]);
+}
 
 export async function packUi(outdir: string): Promise<void> {
   await buildUi(outdir);
+  await fonts(outdir);
   // Not there until something is installed for this package alone
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
@@ -115,12 +135,15 @@ export async function packUi(outdir: string): Promise<void> {
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
       'styles',
       'styles.css',
+      'fonts',
+      'fonts.css',
       ...TEXTS,
     ],
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
       './styles.css': './styles.css',
+      './fonts.css': './fonts.css',
       './package.json': './package.json',
     },
     peerDependencies: Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),

@@ -1,0 +1,125 @@
+# PR の画面写真（変更前と変更後）を CI が撮り、1 枚の HTML にして成果物に上げ、PR のコメントから開けるようにする。
+#
+# 撮る画面は、PR の本文に書く（書き方は scripts/prShots.ts の parseRecipe と .claude/skills/pr-review-notes）。
+#   <!-- soroe-shots
+#   [{ "name": "部品の一覧", "catalog": "examples/react", "path": "/?path=/grid" }]
+#   -->
+# 本文に印が無い PR では、ジョブごと飛ばす（分数を使わない）。本文を直したとき（edited）にも撮り直す。
+#
+# 写真は、リポジトリにもブランチにも置かない。成果物は zip にしない形（archive: false）で上げるので、
+# GitHub にログインしていればブラウザーでそのまま開ける。30 日で消える。
+# **必須チェックにはしない。** 撮れなくても PR は止めない。
+name: Review shots
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # mise が GitHub の API を叩くときの制限を緩める（ツールの版の解決）
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  shots:
+    # フォークの PR では撮らない（外からの PR は受けていない。コメントを書く鍵も無い）
+    if: ${{ contains(github.event.pull_request.body, '<!-- soroe-shots') && github.event.pull_request.head.repo.full_name == github.repository }}
+    name: 画面写真を撮る（変更前と変更後）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      comment: ${{ steps.comment.outputs.body }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # PR の checkout は「base に PR を取り込んだ commit」。その 1 つ前（HEAD^1）が base
+          fetch-depth: 2
+      - name: bun のパッケージをキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.13
+          cache: true
+      - name: Playwright の Chromium をキャッシュ
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Playwright の Chromium（と OS のライブラリ）
+        run: bun scripts/retry.ts 240 3 mise run test:e2e:install -- --with-deps
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+      - name: OS のライブラリだけ（Chromium はキャッシュから）
+        run: bun scripts/retry.ts 180 3 bunx --bun playwright install-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+      - name: base を別のフォルダーに取り出して、依存関係を入れる
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base"
+          bun install --frozen-lockfile --ignore-scripts
+          bun scripts/vendor.ts
+      - name: 両方で撮る
+        env:
+          # 本文は env で渡す（run: の中に直に書くと、本文がシェルのコマンドとして読まれる）
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: bun scripts/prShotsTake.ts "$RUNNER_TEMP/base" . "$RUNNER_TEMP/shots"
+      - name: 1 枚の HTML にまとめる
+        if: ${{ !cancelled() }}
+        run: bun scripts/prShots.ts page "$RUNNER_TEMP/shots" "$RUNNER_TEMP/review-shots.html"
+      - name: HTML を残す（zip にしない。PR のコメントから開く）
+        id: page
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # archive: false のときは、ファイルの名前が成果物の名前になる（review-shots.html）
+          path: ${{ runner.temp }}/review-shots.html
+          archive: false
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: PR のコメントの文を作る
+        id: comment
+        if: ${{ !cancelled() }}
+        env:
+          PAGE_URL: ${{ steps.page.outputs.artifact-url }}
+        run: bun scripts/prShots.ts comment "$RUNNER_TEMP/shots" "$PAGE_URL"
+
+  # PR に書く権限は、PR のコードも npm から入れたものも動かさないこのジョブだけが持つ（shots ジョブには渡さない）
+  comment:
+    needs: shots
+    if: ${{ !cancelled() && needs.shots.outputs.comment != '' && github.actor != 'dependabot[bot]' }}
+    name: 画面写真のリンクを PR に書く
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - name: コメントを書き換える（無ければ付ける）
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ needs.shots.outputs.comment }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          mine='map(select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- soroe-review-shots -->")))) | .[0].id // empty'
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq "$mine")
+          if [[ -n $id ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$BODY" --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" --silent
+          fi

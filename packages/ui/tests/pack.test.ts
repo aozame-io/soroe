@@ -211,3 +211,77 @@ test('a small app works: a form, a menu, a notice and the dark theme', async () 
   await settle();
   expect(await background()).not.toBe(light);
 }, 30_000);
+
+/** Where the page of the guide loads from, and the folder that stands in for it here. */
+const CDN =
+  /https:\/\/cdn\.jsdelivr\.net\/npm\/(?<name>@soroe\/ui|@soroe\/icons|preact)@\d[\w.-]*\//gu;
+
+test('the page of the guide without a build step works with the packed files', async () => {
+  const guide = await Bun.file(join(import.meta.dir, '../../../docs/ui/artifacts.md')).text();
+  const html = /```html\n(?<page>[\s\S]*?)\n```/u.exec(guide)?.groups?.['page'] ?? '';
+  expect(html).toContain('<script type="importmap">');
+  // Every version is written out, and nothing comes from anywhere else
+  // The typeface is one more link, which the guide shows beside the page
+  const typeface = /<link rel="stylesheet" href="(?<href>[^"]+\/fonts\.css)" \/>/u.exec(guide);
+  const local = html
+    .replace(
+      '</head>',
+      `<link rel="stylesheet" href="${typeface?.groups?.['href'] ?? ''}" /></head>`,
+    )
+    .replaceAll(CDN, '/cdn/$<name>/')
+    .replace('https://cdn.jsdelivr.net/npm/@soroe/ui@VERSION/', '/cdn/@soroe/ui/');
+  expect(local).toContain('href="/cdn/@soroe/ui/fonts.css"');
+  expect(local).not.toContain('https://');
+  const own = Bun.serve({
+    port: 0,
+    fetch: (request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname === '/')
+        return new Response(local, { headers: { 'content-type': 'text/html' } });
+      return new Response(Bun.file(join(app, 'node_modules', pathname.replace('/cdn/', ''))));
+    },
+  });
+  const path = process.env['BUN_CHROME_PATH'];
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  const page = new Bun.WebView({
+    backend:
+      path === undefined || path === ''
+        ? { type: 'chrome', url: false, argv }
+        : { type: 'chrome', url: false, path, argv },
+    width: 800,
+    height: 600,
+  });
+  try {
+    await page.navigate(own.url.href);
+    const settle = (): Promise<unknown> =>
+      page.evaluate('new Promise((r) => setTimeout(() => requestAnimationFrame(() => r(1)), 50))');
+    await settle();
+    expect(await page.evaluate<string>('document.querySelector("h1")?.textContent ?? ""')).toBe(
+      'Orders',
+    );
+    // The stylesheet of the page is the one the components of the single file are written for
+    expect(await page.evaluate<string>('document.querySelector("button").className')).toBe(
+      'soroe-button-btn soroe-button-is-primary',
+    );
+    expect(
+      await page.evaluate<string>(
+        'getComputedStyle(document.querySelector("button")).borderRadius',
+      ),
+    ).not.toBe('0px');
+    expect(await page.evaluate<number>('document.querySelectorAll("button svg").length')).toBe(1);
+    await page.click('button');
+    await settle();
+    expect(await page.evaluate<string>('document.body.innerText')).toContain(
+      'Everything is saved.',
+    );
+    // The font files come from beside fonts.css, and the page is drawn with them
+    expect(
+      await page.evaluate<boolean>(
+        'document.fonts.ready.then(() => [...document.fonts].some((f) => f.family.includes("Soroe Sans") && f.status === "loaded"))',
+      ),
+    ).toBe(true);
+  } finally {
+    page.close();
+    await own.stop(true);
+  }
+}, 30_000);
