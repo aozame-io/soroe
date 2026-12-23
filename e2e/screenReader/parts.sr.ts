@@ -101,7 +101,7 @@ test.describe('the parts of Soroe UI with a screen reader', () => {
     heard,
   }) => {
     // The cards, whose names are words. With names of one letter ("S", "M"), Orca said only
-    // "selected radio button": whether that is the letter or the part is not known yet
+    // "selected radio button", also of plain HTML radios without Soroe UI (PR 390)
     await open(page, 'components-choice--cards');
     const team = page.getByRole('radio', { name: /Team/u });
     await expect(team).toBeVisible();
