@@ -8,6 +8,7 @@ Which one fits depends on how many things there are, and on when the choice take
 - One or more of up to about 7, in a form: `Choices` with `Choice`
 - One of up to about 15, plain text: `Select`
 - One, with icons or a second line: `RichSelect`, or `ListBox` when the list should always be open
+- One out of items that hold others: `TreeSelect`
 - One of many: `ComboBox`
 - Several of many: `MultiSelect`
 - About right is enough: `Slider`, `RangeSlider`
@@ -178,6 +179,48 @@ export default function Plan() {
 ```
 
 <!-- props: Select RichSelect ListItem -->
+
+## One out of a tree
+
+`TreeSelect` is a field that opens a tree: a folder to move a file to, a category with categories in it. The way to what is chosen is open, and the keys are those of [`Tree`](./data.md#folders). With `leavesOnly`, an item that holds others only opens and closes.
+
+```tsx file=src/MoveTo.tsx live
+import { FolderIcon } from '@soroe/icons/react';
+import { FormField, TreeSelect, type TreeItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const FOLDERS: TreeItem[] = [
+  {
+    id: 'docs',
+    title: 'Docs',
+    icon: <FolderIcon />,
+    children: [
+      { id: 'guide', title: 'Guide', icon: <FolderIcon />, children: [] },
+      { id: 'drafts', title: 'Drafts', icon: <FolderIcon />, children: [] },
+    ],
+  },
+  { id: 'pictures', title: 'Pictures', icon: <FolderIcon />, children: [] },
+];
+
+export default function MoveTo() {
+  const [folder, setFolder] = useState<string | undefined>('guide');
+  return (
+    <FormField label="Move to">
+      {(field) => (
+        <TreeSelect
+          {...field}
+          items={FOLDERS}
+          value={folder}
+          onChange={setFolder}
+          placeholder="Choose a folder"
+        />
+      )}
+    </FormField>
+  );
+}
+```
+
+<!-- props: TreeSelect -->
 
 ## A list that is always open
 

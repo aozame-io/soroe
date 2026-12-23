@@ -572,6 +572,22 @@
 
 不同种类的事件，可以在圆点中加图标并使用不同的颜色。
 
+## components-timeselect
+
+从浏览器的列表中选择时间，或者年份和月份。
+
+- `TimeSelect` 列出从 `min` 到 `max`、每隔 `step` 分钟的时间，用于营业时间或预约时段。需要精确到任意分钟时用 `TimeField`
+- `MonthSelect` 是一个月份列表和一个年份列表，例如卡片的到期月份。要选到某一天时用 `DatePicker`
+- 无论哪种语言，值都是 `09:30` 和 `2026-03`。列表里的文字随 `locale` 变化
+
+## components-timeselect--month
+
+`MonthSelect`：在月份和年份都选好之前，值是 undefined。
+
+## components-timeselect--none-chosen
+
+传入 `placeholder` 后，一开始不选中任何时间。
+
 ## components-toast
 
 短暂地告诉用户某件事已经完成。用 `Toasts` 包住应用后，在其中任何地方都可以用 `useToast()` 显示。
@@ -624,6 +640,19 @@
 - 如果只是排列页面的去处，用 `NavList`
 - 行的内容可以用 `children` 绘制。放入链接或按钮后，按 Enter 会触发第一个
 - 几千行也没问题。先显示可见的部分，其余的随后补上，所以用浏览器的页内查找也能找到
+
+## components-treeselect
+
+从树中选择一项，例如要把文件移到的文件夹。
+
+- 树在输入框下方打开，通往已选项的路径是展开的
+- 按键与 `Tree` 相同：方向键移动和展开，Enter 选择，Escape 关闭
+- 加上 `leavesOnly` 后，包含其他项的项只会展开和收起
+- 平铺的列表请用 `RichSelect` 或 `Select`
+
+## components-treeselect--leaves-only
+
+还没有选中任何项，而且只能选择不包含其他项的项。
 
 ## components-uiprovider
 

@@ -113,4 +113,10 @@ export const jaShow = {
   Files: 'ファイル',
   'The file that is chosen, in the rest of the room.': '選んだファイル。残りの広さに出ます。',
   Editor: 'エディター',
+  'Opens at': '開店時刻',
+  'Choose a time': '時刻を選ぶ',
+  'Card ends': 'カードの有効期限',
+  'Choose both.': '両方を選んでください。',
+  'Move to': '移動先',
+  'Choose a folder': 'フォルダを選ぶ',
 };
