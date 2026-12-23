@@ -3,7 +3,7 @@
 `@soroe/icons` 提供应用中常用的图标，每个图标是一个组件。应用只包含所导入的图标，每个约 0.1 KB，没有依赖、样式或设置。不使用 Soroe UI 的应用也可以使用。
 
 ```sh
-bun add @soroe/icons@alpha
+bun add @soroe/icons
 ```
 
 ```tsx file=src/Signature.tsx live
@@ -129,4 +129,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: ce2114ec0d6f -->
+<!-- translated from: e5c7ccdbbc3f -->

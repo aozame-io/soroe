@@ -1,10 +1,9 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”或“0.1.0-alpha.3 之后新增”的章节需要 0.1.0-alpha.4 或更高版本；标有“0.1.0-alpha.4 之后新增”的章节需要 0.1.0-alpha.5 或更高版本；标有“0.1.0-alpha.5 之后新增”的章节需要 0.1.0-alpha.6 或更高版本。这些都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.3：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.4 中。普通安装得到的是 0.0.4：
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.6
+bun add -d @soroe/soroe
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -14,8 +13,34 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
+要阅读某个已发布版本的文档，请打开对应的标签：[0.0.4 的文档](https://github.com/aozame-io/soroe/tree/v0.0.4/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.0.4 {#004}
+
+预发布版本 [0.1.0-alpha.4](#010-alpha4)、[0.1.0-alpha.5](#010-alpha5) 和 [0.1.0-alpha.6](#010-alpha6) 中的全部新增内容（见下文列表），现已包含在默认版本中。[Soroe UI](./ui/index.md) 及其[图标](./ui/icons.md)也在其中：安装 `@soroe/ui` 和 `@soroe/icons` 时不需要加 `@alpha`。
+
+如果你在使用 0.0.3，请更新：0.0.3 的开发服务器会响应任意主机名，其他网站的页面可以读取它的 `index.json` 和清单。具体变化见 [0.1.0-alpha.6](#010-alpha6) 的“变更”。
+
+自 0.1.0-alpha.6 以来的新增内容：
+
+- [`soroe test --shard 2/4`](./writing-tests/in-ci.md#several-machines) 可以把故事分到多台 CI 机器上同时测试
+- 设置 [`core.crossOriginIsolated`](./api/main-config.md) 后，开发服务器会发送 COOP 和 COEP 响应头，供需要 `SharedArrayBuffer` 的故事使用
+
+变更：
+
+- 构建会[保留来自包的组件的 docgen](./writing-tests/in-ci.md#speed)，例如设计系统的组件。这类组件较多的目录，从第二次构建起大约缩短三分之一的时间
+- 控件标签页上的数字现在统计带有控件的行数，与 Storybook 一致
+
+修复：
+
+- 取消 play 函数后会立即停止，它按下的按键不再触发目录的快捷键
+- 浏览器的后退和前进不再把 args 带到另一个故事
+- range 控件现在把带小数的初始值显示在正确的位置
+- `refs` 中的目录没有响应时，你自己的故事也会立即显示
+- `soroe init` 生成的示例现在在 Vue、Svelte、Astro、Lit、Preact 和 hono 中也能渲染，并把所需的插件和预设写入配置
+
+有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.6 {#010-alpha6}
 
@@ -61,8 +86,6 @@ npm view @soroe/soroe dist-tags
 - 给 `soroe test --maxWorkers` 传入非数字的值时，不再出现一个故事都没运行却报告成功的情况。它接受数字或 `50%` 这样的比例
 - 名称类似 `ライト`、`ダーク` 的视觉测试模式不再共用同一个基准图文件。这些模式的基准图会使用新的文件名
 - 故事文件中的注释、字符串和 JSX 文字不再被当作代码读取（例如注释里的 `export const`）
-
-有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
 ## 0.1.0-alpha.5 {#010-alpha5}
 
@@ -211,4 +234,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 48fa90f561b2 -->
+<!-- translated from: 9c3e4e3a6fab -->

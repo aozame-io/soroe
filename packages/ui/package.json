@@ -1,6 +1,6 @@
 {
   "name": "@soroe/ui",
-  "version": "0.1.0-alpha.6",
+  "version": "0.0.4",
   "private": true,
   "description": "The design system of Soroe's own UI: tokens, icons and components, without a framework",
   "//": "npm に出すのは、ここではなく pack.ts が作るフォルダ（publishConfig.directory。mise run pack:ui）。private は、ソースのほうを間違って出さないため。src/ は Soroe 自身の画面のための部品、jsx/ はそれを Preact・React・hono/jsx で使うための部品。依存は持たず、本体（src/）は読まない（tests/boundary.test.ts）。preact・react・hono は jsx/ の型と試験のためだけに要る。カタログとストーリーは packages/ui-catalog",

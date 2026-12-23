@@ -1,6 +1,6 @@
 # Angular
 
-_0.1.0-alpha.6 より後に追加（[新着情報](../../whats-new.md)）。_
+_0.0.4 より後に追加（[新着情報](../../whats-new.md)）。_
 
 Angular のコンポーネントは、Bun のバンドラープラグインがソースを整えたあと、ブラウザーの中で Angular 自身の JIT コンパイラーが
 コンパイルします。プラグインをプロジェクトのルートの `bunfig.toml` に追加してください。開発サーバーも `soroe build` も
@@ -196,4 +196,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   Storybook は、省略可能でないメンバーすべてに印を付けます。
 - private と protected のメンバー、ライフサイクルのフック（`ngOnInit` など）は、引数の表に出しません。
 
-<!-- translated from: 1bbffcc77dcf -->
+<!-- translated from: 06926268de30 -->

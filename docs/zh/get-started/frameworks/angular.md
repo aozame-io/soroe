@@ -1,6 +1,6 @@
 # Angular
 
-_0.1.0-alpha.6 之后新增（[更新内容](../../whats-new.md)）。_
+_0.0.4 之后新增（[更新内容](../../whats-new.md)）。_
 
 Angular 组件先由 Bun 打包器插件处理源码，再由 Angular 自己的 JIT 编译器在浏览器中编译。请将插件添加到项目根目录的 `bunfig.toml`，
 开发服务器和 `soroe build` 都从那里读取：
@@ -186,4 +186,4 @@ plugins = ["@soroe/soroe/plugins/angular", "@soroe/soroe/storybook-compat"]
   非可选成员都标为必填。
 - 私有和受保护的成员以及生命周期钩子（`ngOnInit` 等）不出现在参数表中。
 
-<!-- translated from: 1bbffcc77dcf -->
+<!-- translated from: 06926268de30 -->

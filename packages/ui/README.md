@@ -6,7 +6,7 @@ hono/jsx. One package, no dependencies, and the same props and CSS in all three.
 This is an early version: names and props can still change.
 
 ```sh
-bun add @soroe/ui@alpha   # or npm i, pnpm add, yarn add
+bun add @soroe/ui   # or npm i, pnpm add, yarn add
 ```
 
 Import the components from the entry of your framework. Their styles come with them:
