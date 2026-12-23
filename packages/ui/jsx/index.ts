@@ -107,6 +107,7 @@ export {
   type SearchFieldProps,
 } from './lib/textFields';
 export { Meter, type MeterProps } from './lib/meter';
+export { PasswordStrength, type PasswordStrengthProps } from './lib/passwordStrength';
 export {
   useMedia,
   type Media,
@@ -183,6 +184,7 @@ export {
   Separator,
   VisuallyHidden,
   type GridProps,
+  type SeparatorProps,
   type VisuallyHiddenProps,
 } from './lib/layout';
 export { Tags, type TagsProps } from './lib/tags';

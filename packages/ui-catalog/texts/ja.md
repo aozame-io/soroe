@@ -568,6 +568,11 @@
 - 貼り付けと、パスワード管理ソフトを止めない（WCAG 3.3.8）。`autoComplete` に、今のものなら `current-password`、新しく決めるなら `new-password` を書く
 - 決まり（長さなど）は間違える前に `FormField` の `hint` で伝える
 - メールや電話に届く番号は `CodeField`。1 つの欄なので、貼り付けも自動入力もできる
+- 新しいパスワードでは、`hint` に入れた `PasswordStrength` が、入力している間の強さを見せる。点数はアプリが出す
+
+## components-passwordfield--strength
+
+新しいパスワードの強さを、言葉と 4 つの段で見せます。言葉が変わると読み上げソフトが読みます。欄はヒントで説明されているので、欄と一緒にも読みます。
 
 ## components-popover
 
@@ -954,3 +959,131 @@ Markdown で書いた文章を Soroe UI の見た目で表示します。CommonM
 ## markdown-markdown--from-anybody
 
 訪れた人が書いたコメントの見本。`headingLevel` を付けると、コメントの `#` はページの見出しより下の見出しになります。`breaks` を付けると改行がそのまま残り、`images={false}` にすると画像はリンクだけになり、`newTab` を付けるとリンクを開いてもページが残ります。スクリプト、スクリプトを動かそうとする画像、`javascript:` へのリンクは文字になるだけです。
+
+## examples-sign-in-sign-in
+
+コピーして使う画面の見本です。Soroe UI の部品だけで組んであり、CSS は書いていません。実際のログインの処理はしません。
+元のコードは `packages/ui-catalog/stories/auth/` にあります。
+
+- `autoComplete` は `username` と `current-password` なので、パスワード管理ソフトが両方を入力できる。貼り付けも止めない（WCAG 3.3.8）
+- メールアドレスが違うときも、パスワードが違うときも、同じ文を出す。誰がアカウントを持っているかは、この文からは分からない
+- 送信中は欄を読めるが変えられない。ボタンは回る
+- 外部サービスの絵はアプリが渡す。Soroe UI には 1 つも入っていない
+
+## examples-sign-in-sign-in--other-ways
+
+フォームの下に、外部サービスとパスキーを並べます。
+
+## examples-sign-in-sign-in--mistakes
+
+入力していない欄はそれぞれの欄の下で伝えます。フォーカスはその最初の欄に移ります。
+
+## examples-sign-in-sign-in--refused
+
+サーバーが断ったときです。2 つのどちらが違ったのかは伝えません。
+
+## examples-sign-in-sign-in--too-many-tries
+
+何度も間違えたあとです。どれだけ待つかを伝え、待たずに済む方法も示します。
+
+## examples-sign-in-sign-in--try-it
+
+全部の画面をつなげたものです。サーバーは作りものです。`aoi@example.com` とパスワード `correct horse` でログインし、
+コード `123456` を入力してください。
+
+## examples-sign-in-sign-up
+
+新しいアカウントを作る流れを、フォームから最初の質問まで並べます。登録、メールを待つ画面かコードの入力、招待からの参加、最初の設定です。
+
+- すでにアカウントがあるアドレスも、フォームでは断らない。次の画面は同じで、メールがそのことを伝える
+- `autoComplete` は `name`、`email`、`new-password`
+- 利用規約は、利用者が自分で入れるチェックボックスにする。先に入れておかない
+
+## examples-sign-in-sign-up--check-your-email
+
+メールのリンクが押されるのを待つ画面です。
+
+## examples-sign-in-sign-up--email-code
+
+メールのコードをここに入力する形です。メールを別の端末で読むアプリに向きます。
+
+## examples-sign-in-two-step-verification
+
+ログインの 2 つ目の確認です。アカウントが持てる方法を全部並べます。認証アプリのコード、SMS やメールのコード、
+パスキーやセキュリティキー、予備のコードです。
+
+- コードは `autoComplete="one-time-code"` の付いた 1 つの欄。スマートフォンがメッセージのコードを出し、貼り付けもできる。覚えることも、写して打つことも要らない（WCAG 3.3.8）
+- どの画面にも別の方法へ進む道があり、その先にアカウントを取り戻す道がある
+- 「この端末では求めない」は、利用者が入れるまで外れている
+- QR コードと予備のコードで 2 段階認証を有効にするのは、設定の画面
+
+## examples-sign-in-two-step-verification--default
+
+認証アプリのコードです。
+
+## examples-sign-in-two-step-verification--text-message
+
+SMS で送ったときです。送り先は番号の大部分を隠して示し、もう一度送るボタンを付けます。
+
+## examples-sign-in-two-step-verification--wrong-code
+
+コードが違うか、古かったときです。欄は空に戻り、フォーカスがあります。
+
+## examples-sign-in-two-step-verification--passkey-failed
+
+ブラウザーのウィンドウを閉じたときと、キーがこのアカウントのものではないときです。
+
+## examples-sign-in-two-step-verification--choose-a-way
+
+このアカウントが設定した方法だけを出します。
+
+## examples-sign-in-company-sign-in
+
+会社のログインページを通るログイン（シングルサインオン）です。会社のメールアドレスからそのページへ行き、戻ってくるまでを並べます。
+
+- どこへ進むかはアドレスだけで決まるので、アドレスを先に聞く
+- 会社が自社のページだけを認めているときは、試せるパスワードの欄を出さない
+- 会社のページがログインさせずに利用者を戻したとき、利用者が自分で直せることはほとんどない。画面は誰に聞けばよいかを伝え、会社のページの答えを管理者のために残す
+
+## examples-sign-in-company-sign-in--email-first-of-all
+
+最初はアドレスだけを聞きます。そのあとサーバーがパスワードへ進むか会社へ進むかを決めます。
+
+## examples-sign-in-company-sign-in--only-through-company
+
+アドレスが、自社のページからのログインだけを認める会社のものだったときです。
+
+## examples-sign-in-password-reset
+
+パスワードの再設定を、頼むところから終わりまで並べます。頼む、メールを送った、新しいパスワードを決める、終わった、
+リンクがもう使えない、の 5 つです。
+
+- 「メールを送りました」はどのアドレスにも同じ文を出す。そうしないと、頼むだけで誰が利用者かを調べられる
+- 新しいパスワードは 1 回だけ入力する。欄の中のボタンで見られる
+- 欄は `new-password` で、アドレスも `username` としてフォームに入っている。パスワード管理ソフトは新しいパスワードを作ると申し出て、正しいアカウントに保存する
+- 決まりは長さだけで、間違える前に伝える。強さは入力している間に出る
+
+## examples-sign-in-password-reset--new-one-refused
+
+サーバーが断ったときです。短すぎるか、流出したものとして知られています。
+
+## examples-sign-in-password-reset--link-expired
+
+リンクが使用済みか、1 時間より古いときです。新しいリンクを頼むフォームの上で伝えます。
+
+## examples-sign-in-accounts-and-sessions
+
+1 つの端末に複数のアカウントがあるときの画面と、セッションに起きることの画面です。アカウントを選ぶ、一覧から外す、
+ログインしたまま切り替える、チームを選ぶ、もう一度ログインする、ログアウトした、止められた、を並べます。
+
+- 一覧のアドレスは大部分を隠す。ほかの人も使うパソコンで、次の人に誰が使ったかを読ませないため。端末を共有するのがふつうの場所では、一覧を残さない
+- 行のボタンは 1 つで、名前に人が入る。「続ける 田中 葵」のように読み上げる
+- もう一度ログインするときはパスワードだけを聞き、作業の内容が残っていることを伝える
+
+## examples-sign-in-accounts-and-sessions--switch
+
+アプリの中です。バーにあるアカウントのメニューから、ログアウトせずに別のアカウントへ移ります。
+
+## examples-sign-in-accounts-and-sessions--sign-in-once-more
+
+しばらく操作がなくて、ログアウトしたあとです。
