@@ -58,6 +58,9 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
   スクリーンショットを撮ってください。
 - 書き込みは保存されません。カタログを再読み込みすると消えます。
 - ストーリーを開き直したときなど、要素が新しいものに置き換わると、図形は最後にあった位置に残ります。
-- [比較](../../sharing/compare.md)の相手側には描けません。
+- [比較](../../sharing/compare.md)の画面と、[コンポーネントを並べた画面](../../get-started/browse-stories.md#see-components-side-by-side)では、1 つの書き込みが画面全体に重なります。
+  比較では変更前と変更後の両方に、並べた画面ではすべてのコンポーネントに重なります。図形は下にある枠やセルに付いて動き、
+  その中の要素には付いていきません。この 2 つの画面では矢印キーで描けません。
+- [変わったストーリー](../../sharing/compare.md#the-stories-that-changed)の一覧には描けません。
 
-<!-- translated from: 3eb46ab3218e -->
+<!-- translated from: ab44b06afcf5 -->

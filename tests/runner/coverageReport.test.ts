@@ -136,15 +136,15 @@ test('lcov, Istanbul JSON and the table', () => {
     ],
     ['/p/a.ts', { lines: new Map(), functions: new Map() }],
   ]);
-  expect(toLcov(map)).toBe(
+  expect(toLcov(map, '/p')).toBe(
     [
-      'SF:/p/a.ts',
+      'SF:a.ts',
       'FNF:0',
       'FNH:0',
       'LF:0',
       'LH:0',
       'end_of_record',
-      'SF:/p/b.ts',
+      'SF:b.ts',
       'FN:1,g',
       'FNDA:0,g',
       'FNF:1',

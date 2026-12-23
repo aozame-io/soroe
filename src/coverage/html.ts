@@ -6,21 +6,18 @@
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
+import { REPORT_BASE_CSS } from '../request/reportStyle';
 import { allTotals, percent, sorted, totalsOf, type Totals } from './totals';
 import type { CoverageMap, FileCoverage } from './v8';
 
-const STYLE = `
-:root { color-scheme: light dark; }
-body { margin: 2rem; font: 14px/1.5 system-ui, sans-serif; }
-h1 { font-size: 1.25rem; }
-table { border-collapse: collapse; }
-.files th, .files td { padding: .35rem 1rem .35rem 0; text-align: left; border-bottom: 1px solid #8884; }
+const STYLE = `${REPORT_BASE_CSS}
+.files th, .files td { padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px solid var(--soroe-border); }
 .files td + td { font-variant-numeric: tabular-nums; }
-.source { width: 100%; font: 12px/1.5 ui-monospace, monospace; }
-.source td { padding: 0 .75rem; white-space: pre; }
-.source td:nth-child(-n+2) { width: 1%; color: #888; text-align: right; user-select: none; }
-.hit { background: #1f9d5522; }
-.miss { background: #d6334b33; }
+.source { width: 100%; font: 12px/1.5 var(--soroe-font-mono); background: var(--soroe-surface); border: 1px solid var(--soroe-border); }
+.source td { padding: 0 12px; white-space: pre; }
+.source td:nth-child(-n+2) { width: 1%; color: var(--soroe-text-muted); text-align: right; user-select: none; }
+.hit { background: var(--soroe-success-soft); }
+.miss { background: var(--soroe-danger-soft); }
 `;
 
 const page = (title: string, body: string): string => `<!doctype html>

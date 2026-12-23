@@ -9,7 +9,7 @@ import { UsageError } from '../bundler/buildError';
 import type { ResolvedConfig } from '../config/config';
 import { log } from '../log';
 import type { StoryIndex } from '../types';
-import { changedFiles } from './git';
+import { changedFiles, changedPath } from './git';
 import { importGraph, storiesFor } from './graph';
 
 type ChangedStories = {
@@ -96,9 +96,9 @@ export async function changedStories(
   const { ids, because } = await storiesOfChange(
     config,
     index,
-    all.map((f) => resolve(files.root, f)),
+    all.map((f) => changedPath(files, f)),
   );
-  return { ids, because: all.find((f) => resolve(files.root, f) === because) };
+  return { ids, because: all.find((f) => changedPath(files, f) === because) };
 }
 
 /** The stories `--changed` leaves of those chosen already (all of them, unless `chosen` says). */

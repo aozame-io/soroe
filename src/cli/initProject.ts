@@ -13,6 +13,8 @@ export type Setup = {
   bunfig: Bunfig | undefined;
   /** Which example to write (`exampleFiles`). */
   example: string;
+  /** Packages the preset needs and the framework does not bring: name and range, for `devDependencies`. */
+  packages?: Record<string, string>;
 };
 
 const bunfig = (name: string, more = ''): Bunfig => ({
@@ -65,6 +67,8 @@ const FRAMEWORKS: [dep: string, setup: (renderer: string) => Setup][] = [
         config: preset('astro', `astro({ ${options}root: import.meta.dir })`),
         bunfig: bunfig('@soroe/soroe/astro/plugin'),
         example: 'astro',
+        // Astro 7 compiles with @astrojs/compiler-rs and no longer brings this one
+        packages: { '@astrojs/compiler': '^4.0.0' },
       };
     },
   ],
@@ -128,6 +132,46 @@ export default defineConfig({
     bunfig: await componentPlugin(renderer, viteConfig),
     example: renderer,
   };
+}
+
+/**
+ * Adds to the `devDependencies` of the project those of `packages` that it neither names nor has
+ * installed. Returns the names added. The file keeps its indentation.
+ */
+export async function addPackages(
+  root: string,
+  packages: Record<string, string>,
+): Promise<string[]> {
+  const file = Bun.file(join(root, 'package.json'));
+  if (!(await file.exists())) return [];
+  const text = await file.text();
+  const pkg: unknown = JSON.parse(text);
+  if (!isRecord(pkg)) return [];
+  const named = await dependencies(root);
+  const there = await Promise.all(
+    Object.keys(packages).map((name) =>
+      Bun.file(join(root, 'node_modules', name, 'package.json')).exists(),
+    ),
+  );
+  const missing = Object.entries(packages).filter(
+    ([name], i) => !(name in named) && there[i] !== true,
+  );
+  if (missing.length === 0) return [];
+  const dev = isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {};
+  const sorted = Object.entries({ ...dev, ...Object.fromEntries(missing) }).toSorted(([a], [b]) =>
+    a < b ? -1 : 1,
+  );
+  const indent = /^(?<indent>[ \t]+)"/mu.exec(text)?.groups?.['indent'] ?? '  ';
+  const next = { ...pkg, devDependencies: Object.fromEntries(sorted) };
+  await Bun.write(file, `${JSON.stringify(next, null, indent)}\n`);
+  return missing.map(([name]) => name);
+}
+
+const INSTALLERS = ['pnpm', 'yarn', 'npm'];
+
+/** The command that installs what `package.json` names, for the package manager that ran `init`. */
+export function installCommand(userAgent = ''): string {
+  return `${INSTALLERS.find((name) => userAgent.startsWith(`${name}/`)) ?? 'bun'} install`;
 }
 
 const RUNNERS: [agent: string, command: string][] = [

@@ -49,7 +49,7 @@ import { drawSidebar } from './sidebar/sidebarDraw';
 import { installSidebarMenu, installTagFilter } from './sidebar/sidebarPopups';
 import { listenToSidebarResizer } from './sidebar/sidebarResizer';
 import { ancestorKeys } from './sidebar/sidebarTree';
-import { config, state, store } from './state';
+import { config, isGrid, state, store } from './state';
 import { onTestsMessage } from './testing/testState';
 import { installTestWidget, renderTestWidget } from './testing/testWidget';
 import { renderToolbar } from './toolbar/toolbarDraw';
@@ -98,7 +98,7 @@ const app: App = {
         options: getConfig().sidebar,
         plainGroups: refTitles(),
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
-        selectedId: state.selectedId,
+        selectedId: isGrid(state.page) ? undefined : state.selectedId,
         expanded: state.expanded,
         rowMenu: (n, isRoot, current) => jsx(RowMenuButton, { app, n, isRoot, current }),
         onSelect: (id) => {

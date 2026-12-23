@@ -17,7 +17,7 @@ const preview = definePreview({
     density: 'comfortable',
     locales: { en: 'English', ja: '日本語', 'zh-CN': '简体中文', ar: 'العربية' },
   },
-  // A menu of this project's own; addons/tools shows it where a story has a use for it
+  // A menu of this project's own
   globalTypes: {
     density: {
       description: 'Room between the rows',
@@ -37,7 +37,6 @@ const preview = definePreview({
     darkMode: { stylePreview: true },
     a11y: { test: 'error' },
     // Panels that only some stories need
-    devtools: { disable: true },
     reactRouter: { disable: true },
     baseline: { disable: true },
     controls: { presetColors: ['#5b5bd6', '#1f7a4d', '#b8420f', '#23262f'] },

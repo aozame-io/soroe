@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { linksFrom } from '../../src/build/pageLinks';
-import { changedFiles, rootSpelledAs } from '../../src/project/git';
+import { changedFiles, changedPath, rootSpelledAs } from '../../src/project/git';
 
 const made: string[] = [];
 afterAll(async () => {
@@ -69,4 +69,23 @@ test('a page links files by paths that hold from where the page really is', asyn
   expect(css).toBe('../../apps/web/src/styles.css');
   // a file that is not written yet is named as it was given
   expect(missing).toStartWith('..');
+});
+
+test('changed files of a project opened through a link to a folder inside the repository', async () => {
+  const { real } = await linked();
+  await Bun.write(join(real, 'apps/web/src/a.ts'), 'export const a = 1;\n');
+  await Bun.write(join(real, 'shared.ts'), 'export const s = 1;\n');
+  await git(real, 'init', '--quiet');
+  await git(real, 'add', '--all');
+  await git(real, 'commit', '--quiet', '--message', 'first');
+  await Bun.write(join(real, 'apps/web/src/a.ts'), 'export const a = 2;\n');
+  await Bun.write(join(real, 'shared.ts'), 'export const s = 2;\n');
+  // The link points straight at the project: no root spells both names
+  const project = join(real, '../../web-link');
+  await symlink(join(real, 'apps/web'), project, 'junction');
+  const files = await changedFiles(project);
+  if (typeof files === 'string') throw new Error(files);
+  expect([...files.changed].map((file) => changedPath(files, file)).toSorted()).toEqual(
+    [join(project, 'src/a.ts'), join(real, 'shared.ts')].toSorted(),
+  );
 });
