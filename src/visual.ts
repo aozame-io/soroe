@@ -180,6 +180,8 @@ export async function checkSnapshot(
   const options = {
     threshold: settings.threshold,
     includeAntiAliasing: settings.diffIncludeAntiAliasing,
+    // A threshold of the project's own says how much a color may differ
+    faintAreas: settings.threshold === undefined,
     ignore: extras.ignore,
   };
   const result = compareImages(baseline, actual, options);
@@ -201,12 +203,14 @@ export async function checkSnapshot(
   const size = result.sameSize
     ? ''
     : ` (baseline ${String(baseline.width)}×${String(baseline.height)}, screenshot ${String(actual.width)}×${String(actual.height)})`;
+  const faint =
+    result.faintPixels > 0 && result.faintPixels === diffPixels ? ': a faint color change' : '';
   const note = extras.note === undefined ? '' : `; ${extras.note}`;
   return {
     status: 'changed',
     diffPixels,
     diffRatio,
-    message: `${String(diffPixels)} px differ (${percent(diffRatio)})${size}${note}`,
+    message: `${String(diffPixels)} px differ (${percent(diffRatio)})${size}${faint}${note}`,
     images: {
       baseline: evidence('baseline'),
       actual: evidence('actual'),
