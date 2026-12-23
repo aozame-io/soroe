@@ -66,25 +66,6 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 
 ## Type checking
 
-Run your usual checker (`tsc --noEmit`, or `bun check` on Bun 1.5).
-
-Soroe ships its TypeScript source, so the checker reads that source with the options of your project. It needs
-the newest library types, the types of Bun (`bun add -d @types/bun`) and the module resolution of a bundler:
-
-```json
-{
-  "compilerOptions": {
-    "lib": ["ESNext", "DOM"],
-    "types": ["bun"],
-    "module": "ESNext",
-    "moduleResolution": "bundler"
-  }
-}
-```
-
-With an older `lib` such as `ES2022`, or without `@types/bun`, the checker reports errors in files under
-`node_modules/@soroe/soroe`, and `skipLibCheck` does not hide them.
-
-Files compiled by bundler
+Run your usual checker (`tsc --noEmit`, or `bun check` on Bun 1.5). Files compiled by bundler
 plugins, such as `.vue` and `.svelte`, need a module declaration; see the
 [Vue](../get-started/frameworks/vue.md) and [Svelte](../get-started/frameworks/svelte.md) pages.

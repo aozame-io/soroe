@@ -63,24 +63,7 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 
 ## 类型检查 {#type-checking}
 
-照常运行你的类型检查器（`tsc --noEmit`，或 Bun 1.5 的 `bun check`）。
-
-Soroe 以 TypeScript 源码发布，因此类型检查器会按你项目的选项读取这些源码。它需要最新的库类型、Bun 的类型（`bun add -d @types/bun`）以及面向打包器的模块解析：
-
-```json
-{
-  "compilerOptions": {
-    "lib": ["ESNext", "DOM"],
-    "types": ["bun"],
-    "module": "ESNext",
-    "moduleResolution": "bundler"
-  }
-}
-```
-
-如果 `lib` 较旧（如 `ES2022`），或者没有 `@types/bun`，检查器会在 `node_modules/@soroe/soroe` 下的文件中报错，`skipLibCheck` 也无法隐藏这些错误。
-
-由打包器插件编译的文件（如 `.vue` 和 `.svelte`）需要模块声明，参见
+照常运行你的类型检查器（`tsc --noEmit`，或 Bun 1.5 的 `bun check`）。由打包器插件编译的文件（如 `.vue` 和 `.svelte`）需要模块声明，参见
 [Vue](../get-started/frameworks/vue.md) 和 [Svelte](../get-started/frameworks/svelte.md) 页面。
 
-<!-- translated from: 552d87aaac28 -->
+<!-- translated from: ba34c66f44ed -->
