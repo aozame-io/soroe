@@ -196,7 +196,11 @@ describe('addon preview halves', () => {
     );
     const runtime = Reflect.get(globalThis, '__SOROE__') as {
       visualParameters: () => unknown;
-      visualViewport: (globals?: Record<string, unknown>) => unknown;
+      visualViewport: (
+        globals?: Record<string, unknown>,
+        own?: { width: number; height: number } | null,
+        plain?: { width: number; height: number },
+      ) => unknown;
     };
     expect(runtime.visualParameters()).toEqual({
       visual: { threshold: 0.5, disable: true },
@@ -205,5 +209,18 @@ describe('addon preview halves', () => {
     // viewport globals resolve against parameters.viewport.options (Storybook's defaults here)
     expect(runtime.visualViewport()).toBeNull();
     expect(runtime.visualViewport({ viewport: 'mobile1' })).toEqual({ width: 320, height: 568 });
+    // Under a browser zoom the page is that much smaller, whatever its size comes from
+    const zoomed = { rendering: { browserZoom: 2 } };
+    const plain = { width: 1024, height: 768 };
+    expect(runtime.visualViewport({ ...zoomed, viewport: 'mobile1' }, null, plain)).toEqual({
+      width: 160,
+      height: 284,
+    });
+    expect(runtime.visualViewport(zoomed, { width: 390, height: 844 }, plain)).toEqual({
+      width: 195,
+      height: 422,
+    });
+    expect(runtime.visualViewport(zoomed, null, plain)).toEqual({ width: 512, height: 384 });
+    expect(runtime.visualViewport({}, null, plain)).toBeNull();
   });
 });
