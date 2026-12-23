@@ -1,6 +1,6 @@
 /**
- * Checks the Next.js and SvelteKit support against the frameworks themselves, in projects set up
- * the way real ones are (`mise run test:next`, `mise run test:kit`): copies the fixture to a
+ * Checks the Next.js, SvelteKit and Astro support against the frameworks themselves, in projects set
+ * up the way real ones are (`mise run test:next`, `test:kit`, `test:astro`): copies the fixture to a
  * temporary folder, installs the packages below, and runs its stories in Chrome. Their `play`
  * functions look on the page for what the project's config promises.
  *
@@ -11,8 +11,12 @@
  * - tests/fixtures/sveltekit-project: `vitePreprocess`, runes, snippets, `<style lang="scss">` with
  *   the `css` options of vite.config, Tailwind's Vite plugin, `define`, `kit.alias`, `$lib`,
  *   `$env/*`, the `$app/*` mocks, a `*.stories.svelte` file.
+ * - tests/fixtures/astro-project: React, Vue and Svelte islands in one `.astro` file, named slots,
+ *   `<style lang="scss">` with `define:vars`, a global stylesheet and Tailwind's Vite plugin from
+ *   the `vite` part of astro.config, `define`, aliases of tsconfig, `astro:assets`,
+ *   `astro:transitions`, `astro:components`, `Astro.self`, `.env`.
  *
- * Needs the network (npm). usage: bun scripts/appProject.ts <next|sveltekit>
+ * Needs the network (npm). usage: bun scripts/appProject.ts <next|sveltekit|astro>
  */
 import { cp, mkdir, mkdtemp, rename, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -44,6 +48,24 @@ const PROJECTS: Record<string, { fixture: string; packages: string[]; stories: n
       '@sveltejs/vite-plugin-svelte@7.4.0',
       '@sveltejs/adapter-auto@10.0.0',
       'vite@8.4.5',
+      'sass@2.3.0',
+      'tailwindcss@4.3.5',
+      '@tailwindcss/vite@4.3.5',
+    ],
+  },
+  astro: {
+    fixture: 'astro-project',
+    stories: 8,
+    packages: [
+      'astro@7.5.3',
+      '@astrojs/compiler@4.0.0',
+      '@astrojs/react@7.1.11',
+      '@astrojs/vue@7.1.7',
+      '@astrojs/svelte@9.1.7',
+      'react@19.3.1',
+      'react-dom@19.3.1',
+      'vue@3.5.48',
+      'svelte@5.63.0',
       'sass@2.3.0',
       'tailwindcss@4.3.5',
       '@tailwindcss/vite@4.3.5',

@@ -210,3 +210,21 @@ test('should fill the screen on F, and open a tab of its own where it may not', 
   globalThis.open = open;
   expect(calls).toEqual(['full', '/iframe.html?viewMode=docs&id=talk--docs#2']);
 });
+
+test('should still work, from the first slide, where the page may not use storage', () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    get: () => {
+      throw new DOMException('denied', 'SecurityError');
+    },
+  });
+  try {
+    leave = showDeck('talk--docs');
+    expect(status()).toBe('Slide 1 of 3');
+    key('ArrowRight');
+    expect(status()).toBe('Slide 2 of 3');
+  } finally {
+    if (real !== undefined) Object.defineProperty(globalThis, 'sessionStorage', real);
+  }
+});
