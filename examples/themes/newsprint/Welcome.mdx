@@ -1,0 +1,31 @@
+import { Meta } from '@soroe/soroe/blocks';
+
+import { Welcome } from '../shared/Welcome';
+import { theme } from './.soroe/theme';
+
+<Meta title="Welcome" />
+
+<Welcome
+  id="newsprint"
+  tagline="Ink on paper: a serif typeface, black rules instead of gray borders, one red for what is selected, and the panel beside the story like a second column."
+  themes={[theme]}
+  files={[
+    [
+      '.soroe/theme.ts',
+      'Every variable of the theme: colors, corner radii, fonts and the logo of the sidebar',
+    ],
+    [
+      '.soroe/manager.ts',
+      'Gives the theme to the catalog UI, and puts the panel on the right (`panelPosition`)',
+    ],
+    ['.soroe/preview.tsx', 'Gives the same theme to the docs pages (`parameters.docs.theme`)'],
+    [
+      'brand.css',
+      'Draws the components in the same colors, so the canvas and the UI around it match',
+    ],
+    [
+      'soroe.config.ts',
+      'Copies the web font and links it, links the favicon (`managerHead`, `previewHead`, `staticDirs`)',
+    ],
+  ]}
+/>

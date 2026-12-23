@@ -1,0 +1,29 @@
+/* The components in the colors of the catalog: the same design system, inside and around the canvas. */
+.app-root {
+  --c-bg: #fff;
+  --c-fg: #0f2240;
+  --c-muted: #4a5b76;
+  --c-border: #d5dde8;
+  --c-surface: #e6edf6;
+  --c-primary: #0b5cad;
+  --c-on-primary: #fff;
+  --c-danger: #b3261e;
+  --c-success: #1d6b3a;
+  --c-warning: #8a5a00;
+  --radius: 8px;
+}
+
+/* The dark mode addon puts this class on the canvas's <body> (stylePreview) */
+body.dark .app-root {
+  --c-bg: #10213a;
+  --c-fg: #e8eef7;
+  --c-muted: #a9b9d0;
+  --c-border: #2b4468;
+  --c-surface: #1a3152;
+  --c-primary: #6fb1ff;
+  --c-on-primary: #06101e;
+  --c-danger: #ffb4ab;
+  --c-success: #8fd9a8;
+  --c-warning: #ffd27a;
+  --radius: 8px;
+}

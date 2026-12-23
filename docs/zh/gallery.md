@@ -1,7 +1,7 @@
 # 目录展示
 
-这里的目录都用 Soroe 构建，可以直接打开试用。第一组是知名开源项目为 Storybook 编写的故事。第二组来自
-[`examples/`](../../examples) 文件夹，完整列表见[在线示例](./examples.md)。
+这里的目录都用 Soroe 构建，可以直接打开试用。第一组是知名开源项目为 Storybook 编写的故事。第二组是同一个目录，
+用十种[主题](./configure/theming.md)改变了 Soroe 自身界面的样子。第三组来自 [`examples/`](../../examples) 文件夹，完整列表见[在线示例](./examples.md)。
 
 ::: info 非官方构建
 这些开源目录由我们从公开仓库自行构建，用来展示它们的故事可以在 Soroe 中运行。这些项目并未使用、审阅或认可 Soroe。
@@ -25,4 +25,4 @@
 配置位于 [`bench/oss/overlays`](../../bench/oss/overlays)，项目所需的[少量修正](../../bench/oss/README.md#project-patches-applied-for-both-tools)也在一起。
 要在自己的项目中尝试，请参阅[从 Storybook 迁移](./migration.md)。
 
-<!-- translated from: cf9c49975a48 -->
+<!-- translated from: f6e329e58dce -->

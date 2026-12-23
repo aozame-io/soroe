@@ -5,6 +5,7 @@
 - `DateRangePicker`：从某天到某天
 - `TimeField`：一天中的时间
 - `Calendar` 和 `RangeCalendar`：始终展开的一个月
+- `Schedule`：显示在日期和时间上的日程
 
 ```tsx file=src/Booking.tsx live=460
 import {
@@ -157,4 +158,50 @@ export default function Holidays() {
 - Page Up 和 Page Down：上个月和下个月；同时按 Shift 则为一年
 - Enter 或空格：选择这一天
 
-<!-- translated from: d0ec39fd58e8 -->
+## 日程表 {#a-schedule}
+
+`Schedule` 把日程显示在对应的日期和时间上，可以看一个月、一周或一天。时间相同的日程并排显示。
+
+```tsx file=src/TeamSchedule.tsx live=620
+import { Schedule, type ScheduleEvent, type ScheduleView } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const events: ScheduleEvent[] = [
+  { id: 'a', title: 'Standup', start: '2026-12-21T09:30', end: '2026-12-21T10:00' },
+  { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
+  {
+    id: 'c',
+    title: 'Call Ada',
+    start: '2026-12-22T10:30',
+    end: '2026-12-22T11:00',
+    tone: 'warning',
+  },
+  { id: 'd', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
+];
+
+export default function TeamSchedule() {
+  const [day, setDay] = useState('2026-12-22');
+  const [view, setView] = useState<ScheduleView>('week');
+  return (
+    <Schedule
+      label="Team"
+      events={events}
+      day={day}
+      onDayChange={setDay}
+      view={view}
+      onViewChange={setView}
+      today="2026-12-22"
+    />
+  );
+}
+```
+
+显示的日期和视图保存在应用的状态里。没有 `onViewChange` 时只有一种视图，也没有切换按钮。时间按墙上时钟显示的样子写成 `2026-12-22T09:30`，全天的日程写成 `2026-12-22`，其 `end` 是最后一天。`Schedule` 不处理时区：由应用的代码把时间换成要显示的时区。
+
+`onOpen` 在按下日程时调用，`onCreate` 在按下某一天的按钮或空闲的时间时调用。两者都只是通知应用的代码，由它打开 `Dialog` 或添加日程。`locale` 决定文字、一周从星期几开始、哪几天休息，以及用 12 小时制还是 24 小时制。传入 `now` 时，会在该时刻画一条线。
+
+周视图显示 8 点到 18 点，或 `hours` 指定的时间；这之外有日程时，会延长到那个时间。在较窄的地方，月视图和周视图可以横向滚动。
+
+<!-- props: Schedule ScheduleEvent -->
+
+<!-- translated from: be94764b0bba -->

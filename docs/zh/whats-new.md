@@ -56,6 +56,7 @@ npm view @soroe/soroe dist-tags
 - 无法加载的 [`refs` 目录](./sharing/composition.md)会显示在侧边栏的树下方，并带有 **Try again** 按钮
 - [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) 新增了从头重新渲染故事的按钮
 - Soroe UI 新增 17 个组件：[`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together)、[`ChoiceCard`](./ui/components/choosing.md#choices-as-cards)、[`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree)、[`Rating`](./ui/components/choosing.md#a-rating)、[`TimeSelect` 和 `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list)、[`AvatarGroup`](./ui/components/data.md#several-people)、[`Stat`](./ui/components/data.md#numbers-that-matter)、[`Timeline` 和 `RelativeTime`](./ui/components/data.md#what-happened-and-when)、[`Highlight`](./ui/components/data.md#words-that-were-searched-for)、[`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、[`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、[`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)和 [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
+- Soroe UI 新增三个较大的组件：在列之间移动卡片的 [`Board`](./ui/components/data.md#cards-in-columns)、像电子表格一样编辑的表格 [`DataGrid`](./ui/components/data.md#a-table-to-edit)、按月、周、日显示日程的 [`Schedule`](./ui/components/dates.md#a-schedule)
 - Soroe UI 新增了一些 props：[`TextField` 中的图标或单位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、[`Card` 的各个部分](./ui/components/layout.md#the-parts-of-a-card)、`Notice` 的标题和关闭按钮、`Avatar` 的尺寸、`Breadcrumbs` 的 `max`、`Progress` 的 `text`、`Skeleton` 的 `shape`，以及 `Tabs` 条目的 `disabled`
 
 变更：
@@ -298,4 +299,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5cc63f1af1f8 -->
+<!-- translated from: ecb9d15522ec -->

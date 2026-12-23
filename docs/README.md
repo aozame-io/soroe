@@ -112,7 +112,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Using addons](./addons/index.md)
 - Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md), [DevTools](./addons/bundled/devtools.md),
-  [Draw](./addons/bundled/draw.md), [Pin notes](./addons/bundled/pin-notes.md),
+  [Draw](./addons/bundled/draw.md), [Pin notes](./addons/bundled/pin-notes.md), [Export](./addons/bundled/export.md),
   [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
   [Tag badges](./addons/bundled/tag-badges.md), [Dark mode](./addons/bundled/dark-mode.md),
   [React Router](./addons/bundled/react-router.md),

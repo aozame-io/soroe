@@ -1,0 +1,16 @@
+/* The components in the colors of the catalog: the same design system, inside and around the canvas. */
+.app-root {
+  --c-bg: #0a0f0a;
+  --c-fg: #b6ffcf;
+  --c-muted: #6fcf97;
+  --c-border: #1f5c38;
+  --c-surface: #12261a;
+  --c-primary: #39ff88;
+  --c-on-primary: #021006;
+  --c-danger: #ffb4ab;
+  --c-success: #8fd9a8;
+  --c-warning: #ffd27a;
+  --radius: 0px;
+
+  font-family: "Fira Code Variable", ui-monospace, SFMono-Regular, menlo, consolas, monospace;
+}

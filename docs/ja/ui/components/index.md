@@ -42,11 +42,12 @@
 
 ## データを見せる {#show-data}
 
-- `Table`、`DataTable`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
+- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
+- `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 
 ## ページを組み立てる {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: f7366ab0ed3b -->
+<!-- translated from: ee09584c728c -->

@@ -8,6 +8,7 @@ const ids = (list: readonly { id: string }[]): string[] => list.map(({ id }) => 
 
 test('tools stand kind by kind: size, conditions, a closer look, a review', () => {
   const mixed = tools(
+    'soroe/export/tool',
     'soroe/draw/tool',
     'storybook/outline',
     'storybook/dark-mode',
@@ -24,6 +25,7 @@ test('tools stand kind by kind: size, conditions, a closer look, a review', () =
     'storybook/outline',
     'soroe/pin-notes/tool',
     'soroe/draw/tool',
+    'soroe/export/tool',
   ]);
 });
 

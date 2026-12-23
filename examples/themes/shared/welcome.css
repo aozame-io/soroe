@@ -1,0 +1,68 @@
+/* The welcome page of the themed catalogs. Colors come from the docs theme (--soroe-*), so it follows each catalog. */
+.tw-kicker {
+  margin: 0;
+  font-size: 12px;
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.tw-title {
+  margin: 4px 0 0;
+  font-size: 56px;
+  line-height: 1.05;
+  color: var(--soroe-accent);
+}
+
+.tw-tagline {
+  max-width: 60ch;
+  font-size: 18px;
+}
+
+.tw-palette {
+  padding: 16px 20px;
+  margin: 16px 0;
+  border: 1px solid;
+}
+
+.tw-palette-title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tw-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 16px;
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 12px;
+  list-style: none;
+}
+
+.tw-swatches li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tw-name {
+  font-weight: 700;
+}
+
+.tw-swatch {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
+.tw-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 0;
+  list-style: none;
+}

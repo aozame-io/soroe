@@ -103,4 +103,15 @@ export default preview;
 
 如果要切换的是组件而不是目录的主题，参见[主题](../essentials/themes.md)。
 
-<!-- translated from: 428182bc3cdf -->
+## 浅色和深色两套主题 {#a-light-and-a-dark-theme}
+
+一个主题只有一个 `base`，所以目录一开始按这种配色显示。用户在设置页面选了另一种配色时，主题的品牌和字体会保留，
+颜色则换成那种配色的基础主题。要为两种配色都指定颜色，不要设置 `theme`，把两套主题作为 `parameters.darkMode.light` 和
+`parameters.darkMode.dark` 交给[深色模式插件](../addons/bundled/dark-mode.md)：工具栏上的按钮会在两者之间切换。
+
+## 示例 {#examples}
+
+[十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、文档页面，
+以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
+
+<!-- translated from: b16821649b05 -->
