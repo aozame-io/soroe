@@ -1,10 +1,11 @@
 /** Less, compiled with the project's own `less`, as Vite does for Storybook. */
 import { dirname } from 'node:path';
 
-import { isRecord, stringOr } from '../guards';
+import { isRecord, stringArray, stringOr } from '../guards';
 import { missingCompiler, projectCompiler } from './compilers';
 import type { CompiledCss, StyleSource } from './languages';
 import { findLess } from './resolve';
+import { styleSettings, withAdditionalData } from './settings';
 
 type LoadedFile = { filename: string; contents: string };
 type LoadFile = (
@@ -22,6 +23,8 @@ type Less = {
     options: Record<string, unknown>,
   ) => Promise<{ css: string; imports: string[] }>;
 };
+
+const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 const asLess = (v: unknown): Less | undefined =>
   isRecord(v) && typeof v['render'] === 'function' && typeof v['FileManager'] === 'function'
@@ -58,20 +61,26 @@ export async function compileLess(
 ): Promise<CompiledCss> {
   const less = await projectCompiler(['less'], root, asLess);
   if (less === undefined) throw missingCompiler(file, 'Less', 'less');
+  const { additionalData, plugins: own, paths, ...options } = styleSettings(root).less ?? {};
   try {
-    const { css, imports } = await less.render(source, {
-      filename: file,
-      paths: [dirname(file), root],
-      // `url()`s of imported files are relative to their own file: make them so to `file`
-      rewriteUrls: 'all',
-      plugins: [
-        {
-          install: (_: unknown, plugins: PluginManager) => {
-            plugins.addFileManager(fileManager(less));
+    const { css, imports } = await less.render(
+      await withAdditionalData(source, file, additionalData),
+      {
+        ...options,
+        filename: file,
+        paths: [dirname(file), root, ...(stringArray(paths) ?? [])],
+        // `url()`s of imported files are relative to their own file: make them so to `file`
+        rewriteUrls: 'all',
+        plugins: [
+          ...listOf(own),
+          {
+            install: (_: unknown, plugins: PluginManager) => {
+              plugins.addFileManager(fileManager(less));
+            },
           },
-        },
-      ],
-    });
+        ],
+      },
+    );
     return { css, files: imports };
   } catch (error) {
     throw lessError(error, file);

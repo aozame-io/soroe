@@ -1,5 +1,6 @@
 /** Storybook's `framework` in main.ts when it stands for a renderer, and `framework.options`. */
 import type { AddonEntry, RendererName } from './define';
+import { isRecord, stringOr } from './guards';
 
 /** Storybook's framework packages and the renderer that takes their place. */
 const STORYBOOK_FRAMEWORKS: Readonly<Record<string, RendererName>> = {
@@ -23,6 +24,12 @@ export function frameworkRenderer(
   if (framework === undefined) return undefined;
   const name = typeof framework === 'string' ? framework : framework.name;
   return isRenderer(name) ? name : STORYBOOK_FRAMEWORKS[name];
+}
+
+/** `framework.options.builder.viteConfigPath`, where Storybook's Vite frameworks take the path. */
+export function builderConfigPath(framework: AddonEntry | undefined): string | undefined {
+  const builder = typeof framework === 'object' ? framework.options?.['builder'] : undefined;
+  return isRecord(builder) ? stringOr(builder['viteConfigPath']) : undefined;
 }
 
 /** `framework.options.strictMode`: React stories render inside `<StrictMode>`. */

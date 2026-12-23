@@ -10,20 +10,22 @@
  *     test: { environment: 'happy-dom' }, // or browser mode
  *   });
  *
- * Run it with `bunx --bun vitest` (soroe ships TypeScript and reads its config with Bun).
+ * Vitest runs in Node or in Bun. This file is the half that runs in Bun: it reads the catalog's
+ * config. The plugin itself is plain JavaScript (bin/vitest.js), which Node can load.
  *
  * The plugin points `test.include` at the catalog's `stories` globs and appends a few lines to
  * each stories file that register one test per story. Renderer and preview file come from
  * `soroe.config.*`, so a story renders the same way as in the catalog.
  */
-import { basename, join, relative, resolve } from 'node:path';
+import { basename, join, relative } from 'node:path';
 
 import { addonPreviews } from './addonEntries';
 import { A11Y_ADDON } from './addonResolve';
 import { loadConfig, type ResolvedConfig } from './config';
-import { isRecord } from './guards';
+import { isRecord, stringOr } from './guards';
 import { ownPath } from './ownPaths';
 import { titleFor } from './storiesSpec';
+import { storyFilter } from './storyHot';
 import type { TagFilter } from './storyTest';
 import type { Globals } from './types';
 
@@ -49,10 +51,15 @@ export type SoroeVitePlugin = {
   name: string;
   enforce: 'post';
   config: (user: unknown) => Promise<{
-    test: { include: string[]; exclude: string[] };
+    test: {
+      include: string[];
+      exclude: string[];
+      server: { deps: { inline: RegExp[] } };
+    };
     optimizeDeps: { include: string[] };
+    resolve?: { conditions: string[] };
   }>;
-  transform: (code: string, id: string) => { code: string; map: null } | undefined;
+  transform: (code: string, id: string) => Promise<{ code: string; map: null } | undefined>;
 };
 
 const RUNTIME = ownPath('#internal/storyTest');
@@ -84,24 +91,14 @@ async function browserDeps(config: ResolvedConfig): Promise<string[]> {
   return [...(RENDERER_DEPS[renderer] ?? []), ...(a11y ? [`${A11Y_ADDON} > axe-core`] : [])];
 }
 
-const noStoryFiles = (): boolean => false;
-
-/** Stories files are matched by the config's globs, relative to the catalog root. */
-function matcher(config: ResolvedConfig): (file: string) => boolean {
-  const globs = config.stories.map((p) => new Bun.Glob(p));
-  return (file) => {
-    if (file.includes('/node_modules/')) return false;
-    const rel = relative(config.root, file);
-    return !rel.startsWith('..') && globs.some((g) => g.match(rel));
-  };
-}
-
 /**
  * The stories file as imported by its own footer. That copy gets no footer: in browser mode Vitest
  * loads the test file under another URL, so the import is a second module, and with a footer there
  * too every story would be tested twice.
  */
 const EXPORTS_QUERY = 'soroe-exports';
+/** Goes before the settings on stdout, where the project's config may print too. */
+const SETTINGS_MARK = '\n__SOROE_SETTINGS__';
 
 /** Lines appended to a stories file. The file imports itself to read its own exports. */
 export function storyTestFooter(
@@ -137,34 +134,57 @@ export function storyTestFooter(
   ].join('\n');
 }
 
-export function soroeTest(options: SoroeTestOptions = {}): SoroeVitePlugin {
-  let config: ResolvedConfig | undefined;
-  let isStoryFile: (file: string) => boolean = noStoryFiles;
+/** What the plugin needs to know of the catalog (it may run in Node, without Soroe's own code). */
+export type VitestSettings = {
+  /** `test.include`, from Vite's root. */
+  include: string[];
+  /** `optimizeDeps.include`. */
+  deps: string[];
+  /** `resolve.conditions`, where Vite's own are not enough. */
+  conditions?: string[] | undefined;
+  /** Source of an expression that every stories file matches (others may too). */
+  filter: string;
+  /** What to append to each stories file, by its path. */
+  footers: Record<string, string>;
+};
+
+/** Reads the catalog's config for a Vitest project with its root at `viteRoot`. */
+export async function vitestSettings(
+  viteRoot: string,
+  options: SoroeTestOptions = {},
+): Promise<VitestSettings> {
+  const config = await loadConfig(options.cwd ?? viteRoot, { configDir: options.configDir });
+  const base = relative(viteRoot, config.root);
+  const files = new Set<string>();
+  for (const pattern of config.stories)
+    for await (const name of new Bun.Glob(pattern.replace(/^\.\//u, '')).scan({ cwd: config.root }))
+      if (!/(?:^|[\\/])node_modules[\\/]/u.test(name)) files.add(join(config.root, name));
   return {
-    name: 'soroe:test',
-    // After other plugins (JSX, TypeScript) so the footer is appended to plain JavaScript.
-    enforce: 'post',
-    async config(user) {
-      const root = isRecord(user) && typeof user['root'] === 'string' ? user['root'] : undefined;
-      const viteRoot = resolve(root ?? process.cwd());
-      config = await loadConfig(options.cwd ?? viteRoot, { configDir: options.configDir });
-      isStoryFile = matcher(config);
-      const base = relative(viteRoot, config.root);
-      return {
-        test: {
-          include: config.stories.map((p) => (base === '' ? p : join(base, p))),
-          // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
-          // to a component without story exports.
-          exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte'],
-        },
-        optimizeDeps: { include: await browserDeps(config) },
-      };
-    },
-    transform(code, id) {
-      const [file = id, query = ''] = id.split('?');
-      if (config === undefined || !isStoryFile(file) || query.includes(EXPORTS_QUERY))
-        return undefined;
-      return { code: `${code}\n${storyTestFooter(file, config, options)}`, map: null };
-    },
+    include: config.stories.map((p) => (base === '' ? p : join(base, p))),
+    deps: await browserDeps(config),
+    // Without a browser Vitest picks Svelte's server half, which renders nothing
+    conditions:
+      config.renderer === 'svelte' ? ['module', 'browser', 'development|production'] : undefined,
+    filter: storyFilter(config.stories).source,
+    footers: Object.fromEntries(
+      [...files].map((file) => [
+        file.replaceAll('\\', '/'),
+        storyTestFooter(file, config, options),
+      ]),
+    ),
   };
+}
+
+/** The plugin (bin/vitest.js). */
+export declare function soroeTest(options?: SoroeTestOptions): SoroeVitePlugin;
+
+// Started by the plugin when Vitest runs in Node: answers on stdout
+if (import.meta.main) {
+  const input: unknown = JSON.parse(process.argv[2] ?? '{}');
+  const { root, options } = isRecord(input) ? input : {};
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 渡すのは bin/vitest.js だけ
+  const settings = await vitestSettings(stringOr(root, process.cwd()), options as SoroeTestOptions);
+  await Bun.write(Bun.stdout, `${SETTINGS_MARK}${JSON.stringify(settings)}`);
+  // oxlint-disable-next-line unicorn/no-process-exit -- 設定が開いたままにしたものがあっても終わる
+  process.exit(0);
 }

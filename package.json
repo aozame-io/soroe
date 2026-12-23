@@ -33,7 +33,10 @@
     "./vanilla": "./src/renderers/vanilla.ts",
     "./hono": "./src/renderers/hono.tsx",
     "./bun-test": "./src/bunTest.ts",
-    "./vitest": "./src/vitest.ts",
+    "./vitest": {
+      "types": "./src/vitest.ts",
+      "default": "./bin/vitest.js"
+    },
     "./preact": "./src/renderers/preact.tsx",
     "./vue": "./src/renderers/vue.ts",
     "./svelte": "./src/renderers/svelte.ts",
@@ -322,6 +325,7 @@
     "svelte": "5.63.0",
     "syncpack": "15.6.0",
     "tailwindcss": "4.3.5",
+    "vite": "8.4.4",
     "vue": "3.5.48"
   },
   "overrides": {

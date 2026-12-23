@@ -24,6 +24,7 @@ import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
 import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
+import { viteBundling } from './vite';
 import { watchedDir } from './watchedDir';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
@@ -152,18 +153,19 @@ export async function bundlePreview(
   /** `test --coverage`: unminified, with inline source maps, so coverage maps back to the sources. */
   coverage = false,
 ): Promise<BuiltFiles> {
+  const vite = await viteBundling(config);
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [
       ...(await loadPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
+      ...vite.plugins,
       stylesPlugin, // after the project's plugins, which may take CSS files themselves
       storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
     ],
     target: 'browser',
     format: 'esm',
-    // Storybook's React builders use the automatic JSX runtime whatever tsconfig says (`"jsx": "react"`)
-    ...(config.renderer === 'react' ? { jsx: { runtime: 'automatic' as const } } : {}),
+    ...vite.jsx,
     splitting: true,
     // small shared modules join a chunk that is loaded with them: each chunk is a request of the story
     minChunkSize: 16_384,

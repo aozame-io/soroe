@@ -317,6 +317,11 @@ description = "本物の Nuxt（4 と 3。版は scripts/nuxtProject.ts に固�
 depends = ["setup"]
 run = "bun scripts/nuxtProject.ts"
 
+[tasks."test:vite"]
+description = "本物の Vite（8・6・5）と Vitest（版は scripts/viteProject.ts に固定）を一時フォルダーに入れ、vite.config.ts の別名・プラグイン・define・.env・CSS の設定がストーリーに効くかを Chrome で、同じストーリーが Node の Vitest で通るかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+depends = ["setup"]
+run = "bun scripts/viteProject.ts"
+
 [tasks."test:apps"]
 description = "実アプリ風のカタログ（ショップ管理画面。7 フレームワークで同じ 10 部品・45 ストーリー・play 15 本・msw）を、キャッシュ無しの初回ビルドから全ストーリー描画・play・a11y まで確かめる"
 depends = ["setup"]

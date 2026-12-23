@@ -51,6 +51,8 @@
     "tests/fixtures/storybook-docgen/lit",
     // 本物の Nuxt で動かすプロジェクト（自動インポートの名前は、ここでは未定義に見える）
     "tests/fixtures/nuxt-project",
+    // 本物の Vite で動かすプロジェクト（同じく自動インポートと、プラグインが作るモジュール）
+    "tests/fixtures/vite-project",
     // 計測スクリプト。依存（Storybook・Playwright など）は計測時に $WORK へ入れるので、ここでは型付きの lint が回せない。
     // 整形（oxfmt）はかける
     "bench"

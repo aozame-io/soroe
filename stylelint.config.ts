@@ -71,7 +71,7 @@ export default {
     },
     {
       // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す
-      files: ['examples/tailwind/**/*.css'],
+      files: ['examples/tailwind/**/*.css', 'tests/fixtures/vite-project/**/*.css'],
       rules: {
         'import-notation': 'string',
         'at-rule-no-unknown': [

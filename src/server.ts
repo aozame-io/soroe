@@ -33,6 +33,7 @@ import {
 import { staticFile } from './staticDirs';
 import { refreshStyles } from './styles/dev';
 import { testWidget } from './testWidget/controller';
+import { refreshVite, withVite } from './vite';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
@@ -63,7 +64,7 @@ export type DevServer = {
  */
 export async function startDevServer(opts: DevServerOptions = {}): Promise<DevServer> {
   const { cwd, host, exactPort, tls, ...overrides } = opts;
-  let config = await loadConfig(cwd, overrides);
+  let config = await withVite(await loadConfig(cwd, overrides), 'development');
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
     log.warn('module mocks are ignored by this dev server: start it with `soroe dev`');
@@ -199,6 +200,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     changed = new Set();
     // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
     await refreshStyles(config.root, batch);
+    await refreshVite(config, batch);
     const managerFiles = new Set([
       config.manager,
       ...config.addons.flatMap((a) => a.managerEntries),
@@ -208,7 +210,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const managerBefore = managerKey();
     if (configChanged) {
       const before = JSON.stringify(config.mocks);
-      config = await loadConfig(cwd, overrides);
+      config = await withVite(await loadConfig(cwd, overrides), 'development');
       if (JSON.stringify(config.mocks) !== before)
         log.warn('mocks changed: restart the dev server');
       manager.refresh(config);

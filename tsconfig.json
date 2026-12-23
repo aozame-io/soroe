@@ -41,7 +41,7 @@
     "paths": {
       "soroe": ["./src/index.ts"],
       "@soroe/soroe/bun-test": ["./src/bunTest.ts"],
-      "@soroe/soroe/vitest": ["./src/vitest.ts"]
+      "@soroe/soroe/vitest": ["./bin/vitest.js"]
     }
   },
   "include": [
@@ -85,6 +85,8 @@
     "tests/fixtures/storybook-docgen/lit",
     // 本物の Nuxt で動かすプロジェクト（自動インポートの名前は Nuxt が入って初めて型が付く）
     "tests/fixtures/nuxt-project",
+    // 本物の Vite で動かすプロジェクト（同じく、プラグインが入って初めて型が付く）
+    "tests/fixtures/vite-project",
     // msw の生成物（npx msw init）
     "**/mockServiceWorker.js"
   ]

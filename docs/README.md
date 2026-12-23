@@ -95,6 +95,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Styling and CSS](./configure/styling-and-css.md)
 - [Images, fonts and assets](./configure/images-and-assets.md)
 - [Environment variables](./configure/environment-variables.md)
+- [Projects that use Vite](./configure/vite.md)
 - [Story layout and rendering](./configure/story-layout.md)
 - [Sidebar & URLs](./configure/sidebar-and-urls.md)
 - [Features and behavior](./configure/features-and-behavior.md)

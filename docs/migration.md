@@ -27,14 +27,14 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 
 ## 2. Move the config files
 
-| Storybook                      | Soroe                                                                                                                                                                                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.storybook/main.ts`           | `soroe.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))                                                                                                                                                           |
-| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`, unchanged apart from imports                                                                                                                                                                                          |
-| `.storybook/manager.ts`        | `.soroe/manager.ts`. One that only calls `addons.setConfig` (with `themes` from `storybook/theming`) works unchanged                                                                                                                          |
-| `.storybook/preview-head.html` | `previewHead` in the config                                                                                                                                                                                                                   |
-| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                                                                                                                                                                        |
-| `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml)). Write `resolve.alias` as tsconfig `paths`: a file a plugin resolves loses its folder's tsconfig in Bun 1.5 (`experimentalDecorators` and others) |
+| Storybook                      | Soroe                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/main.ts`           | `soroe.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))                                                                                                                                                                                                                                                                           |
+| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`, unchanged apart from imports                                                                                                                                                                                                                                                                                                          |
+| `.storybook/manager.ts`        | `.soroe/manager.ts`. One that only calls `addons.setConfig` (with `themes` from `storybook/theming`) works unchanged                                                                                                                                                                                                                                          |
+| `.storybook/preview-head.html` | `previewHead` in the config                                                                                                                                                                                                                                                                                                                                   |
+| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                                                                                                                                                                                                                                                                                        |
+| `viteFinal` / `webpackFinal`   | `viteFinal`, and your `vite.config.*` is read too ([Projects that use Vite](./configure/vite.md)). For webpack: Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml)); write `resolve.alias` as tsconfig `paths`: a file a plugin resolves loses its folder's tsconfig in Bun 1.5 (`experimentalDecorators` and others) |
 
 ## 3. Rewrite imports
 
@@ -114,5 +114,5 @@ With React installed, the plugin also lets docs pages use your own React doc blo
 `parameters.docs.page` / `container` / `components` (see
 [Doc blocks](./writing-docs/doc-blocks.md#your-own-blocks-in-react)).
 
-Aliases from `viteFinal` / `webpackFinal` (`resolve.alias`) become a small Bun plugin in the same
-list, or `paths` in tsconfig.json.
+Aliases from `webpackFinal` (`resolve.alias`) become a small Bun plugin in the same list, or `paths` in
+tsconfig.json. `viteFinal` keeps its own.
