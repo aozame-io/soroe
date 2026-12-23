@@ -758,6 +758,12 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '读取 PDF 的引擎。省略时为 pdf.js（由应用安装的 `pdfjs-dist`）。',
   'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
     '文字和数字使用的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  '`false` leaves out the links of the pages: those to an address open in another tab, those to a page go there.':
+    '`false` 去掉页面上的链接。保留时，指向地址的链接在另一个标签页中打开，指向页面的链接会到那一页。',
+  "`false` takes away the button that shows small pictures of the pages; `'open'` shows them from the start.":
+    "`false` 去掉显示页面小图的按钮；`'open'` 让小图从一开始就显示。",
+  '`false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard.':
+    '`false` 去掉查找：按钮，以及键盘在查看器里时的 Ctrl+F。',
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',

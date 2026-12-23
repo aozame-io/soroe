@@ -61,6 +61,9 @@ type SheetOptions = {
   onLink: ((page: number) => void) | undefined;
 };
 
+/** How many viewers were made on this page: the ids of their pages must differ. */
+let made = 0;
+
 const emptied = (canvas: HTMLCanvasElement | undefined): void => {
   // A canvas keeps its memory until it is collected, unless it is made empty
   if (canvas !== undefined) [canvas.width, canvas.height] = [0, 0];
@@ -87,6 +90,9 @@ export function createSheets(
   let sizes: PageSize[] = [];
   let tops: number[] = [GAP];
   let boxes: HTMLElement[] = [];
+  made += 1;
+  const prefix = `soroe-pdf-${made}-page-`;
+  const idOf = (page: number): string => `${prefix}${page}`;
   const loaded = new Map<number, Promise<PdfPage>>();
   const lives = new Map<number, Live>();
 
@@ -192,6 +198,7 @@ export function createSheets(
         classes,
         scale: live.scale,
         pages: from.pages,
+        idOf,
         label: labels().link,
         onPage: onLink,
       });
@@ -219,6 +226,7 @@ export function createSheets(
         box.setAttribute('role', 'group');
         box.setAttribute('aria-label', labels().page(index + 1));
         box.dataset['page'] = String(index + 1);
+        box.id = idOf(index + 1);
         return box;
       });
       list.replaceChildren(...boxes);

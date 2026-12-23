@@ -1,7 +1,7 @@
 # PDF viewer
 
-`@soroe/pdf` shows a PDF in the look of Soroe UI: pages to scroll, turn and zoom, text to select and copy, and a
-button that saves the file. It is a package of its own, so an app without PDFs carries none of it.
+`@soroe/pdf` shows a PDF in the look of Soroe UI: pages to scroll, turn and zoom, text to select, copy and
+search, small pictures of the pages, and a button that saves the file. It is a package of its own, so an app without PDFs carries none of it.
 
 > `@soroe/pdf` is not on npm yet. It comes with the first version after its name is registered; until then it is
 > in the repository, in `packages/pdf`.
@@ -121,13 +121,16 @@ with pages of several sizes is read.
 
 The place you are reading stays at the top when the scale changes, and when the viewer gets wider or narrower.
 
-| With                                         | What happens                         |
-| -------------------------------------------- | ------------------------------------ |
-| The buttons and the list                     | One step, or the chosen scale or fit |
-| `+` and `-` on the pages                     | One step                             |
-| Ctrl and the wheel, or a pinch on a trackpad | Zooms little by little               |
+| With                                         | What happens                                                  |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| The buttons and the list                     | One step, or the chosen scale or fit                          |
+| `+` and `-` on the pages                     | One step                                                      |
+| Ctrl and the wheel, or a pinch on a trackpad | Zooms little by little; what is under the pointer stays there |
+| Two fingers on a touch screen                | Zooms by as much as the fingers move apart or together        |
 
-`Ctrl` with `+` stays the browser's own zoom. `onZoomChange` tells the app what the reader chose.
+`Ctrl` with `+` stays the browser's own zoom. Two fingers on the pages zoom the pages only, and what is between
+the fingers stays between them; outside the pages they zoom the screen as always. `onZoomChange` tells the app
+what the reader chose.
 
 ## Text, keyboard and screen readers
 
@@ -137,6 +140,46 @@ page without text is a picture only.
 Tab goes through the buttons and fields of the bar, which is a named group. The pages are one more stop for Tab
 and scroll with the arrow keys, Page Up, Page Down, Home and End. `label` is the name of the viewer, and
 each page is named ("Page 3").
+
+## Search
+
+The magnifying glass in the bar opens a row that searches the whole file, also the pages that are not painted.
+Inside the viewer, Ctrl+F and ⌘F open it too, since the browser's own search finds only the pages in sight. With
+the row open, the same keys reach the browser's search.
+
+- The row says how many places were found and which one you are at ("3 of 12"). Every place on the painted pages
+  is colored, and the one you are at in a stronger color.
+- Enter goes to the next place and Shift+Enter to the one before; after the last comes the first. Escape closes
+  the row.
+- Capital and small letters are the same, and so are full-width and half-width letters and digits (`ＡＢＣ` finds
+  `abc`). The end of a line counts as a space. Inside Japanese, Chinese or Korean it counts as nothing, so a
+  word that goes on in the next line is found.
+- A scanned page without text has nothing to find.
+
+`search={false}` takes the search away.
+
+## Small pictures of the pages
+
+The first button of the bar shows a column with a small picture of every page. A press goes to the page, and the
+page you are on is marked. `thumbnails="open"` shows the column from the start, and `thumbnails={false}` takes
+the button away.
+
+Like the pages, only the pictures in the column are painted. With the keyboard, Tab stops once in the column, on
+the page you are on; the arrow keys, Page Up, Page Down, Home and End go through it, and Enter goes to the page.
+
+The column takes 120 pixels of the width, so on a phone it is best opened for a moment and closed again.
+
+## Links
+
+Links in a file work. One that leads to a page of the file goes there. One that leads to a web or mail address
+(`http`, `https`, `mailto`) opens in another tab, which gets no hold of your app and is not told where the
+reader came from.
+
+Any other kind of address (`javascript:`, `data:`, `file:` and the rest) is not a link, and neither is a link
+that would run an action of the file. `links={false}` leaves all links out.
+
+A screen reader reads a link by where it leads ("Go to page 3", or the address): the words under it are in the
+text of the page.
 
 ## Saving the file
 
@@ -163,8 +206,9 @@ A page that cannot be painted says so in its place, and the other pages stay.
 ## Nothing in a PDF runs
 
 Scripts inside a file are never executed: the parts of pdf.js that run them are not loaded. Forms cannot be
-filled in, and links inside a file are not links yet. A PDF from a stranger is shown as pictures and text,
-nothing more.
+filled in. Of a link, the viewer reads only where it is and where it leads, and it follows only the kinds of
+address named under [Links](#links). A PDF from a stranger is shown as pictures, text and those links, nothing
+more.
 
 ## Words and language
 
@@ -179,9 +223,8 @@ bundler for CSS puts `<PdfStyles />` on the page once. A page without a build li
 
 ## Not here yet
 
-Searching in the file, small pictures of the pages, links inside a PDF, pinching with two fingers on a touch
-screen, forms, notes and printing. A file behind a password opens when the app passes `password`; the viewer does
-not ask for it.
+Forms, notes, the outline of a file (its bookmarks) and printing. A file behind a password opens when the app
+passes `password`; the viewer does not ask for it.
 
 ## Props
 

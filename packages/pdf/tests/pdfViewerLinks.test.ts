@@ -30,6 +30,10 @@ describe('the links of the pages', () => {
       'https://example.com/shop',
     ]);
     expect(shown()[1]?.target).toBe('_blank');
+    // The link to a page names the element of that page
+    const to = shown()[0]?.getAttribute('href') ?? '';
+    expect(to).toMatch(/^#soroe-pdf-\d+-page-9$/u);
+    expect(document.querySelector(to)?.getAttribute('aria-label')).toBe('Page 9');
     // After the canvas and the text, so that a press reaches the link
     const page = shown()[0]?.closest('[data-page]');
     expect(page?.lastElementChild?.contains(shown()[0] ?? null)).toBe(true);

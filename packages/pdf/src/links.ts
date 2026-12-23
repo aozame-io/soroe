@@ -20,6 +20,8 @@ export type LinkOptions = {
   scale: number;
   /** How many pages the file has: a link to a page past the end leads nowhere. */
   pages: number;
+  /** The id of the box of a page: a link to a page is a link to that element, as a link in a page is. */
+  idOf: (page: number) => string;
   /** The name of a link to a page for screen readers: `Go to page 3`. */
   label: (page: number) => string;
   onPage: (page: number) => void;
@@ -37,7 +39,7 @@ function linkOf(doc: Document, link: PdfLink, options: LinkOptions): HTMLAnchorE
     anchor.setAttribute('aria-label', address);
   } else if (link.page !== undefined && link.page >= 1 && link.page <= options.pages) {
     const to = link.page;
-    anchor.href = `#page=${to}`;
+    anchor.href = `#${options.idOf(to)}`;
     anchor.dataset['to'] = String(to);
     anchor.setAttribute('aria-label', options.label(to));
     anchor.addEventListener('click', (event) => {

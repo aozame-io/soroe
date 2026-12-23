@@ -15,6 +15,7 @@ const options = (more: Partial<LinkOptions> = {}): LinkOptions => ({
   classes: { links: 'links', link: 'link' },
   scale: 1,
   pages: 10,
+  idOf: (page) => `file-page-${page}`,
   label: (page) => `Go to page ${page}`,
   onPage: () => undefined,
   ...more,
@@ -68,6 +69,8 @@ describe('the links over a page', () => {
     const onPage = mock<(page: number) => void>();
     const [link] = anchors([{ ...BOX, page: 7 }], { onPage });
     expect(link?.getAttribute('aria-label')).toBe('Go to page 7');
+    // A link to the element of the page, as a link inside a page is: it leads somewhere without script too
+    expect(link?.getAttribute('href')).toBe('#file-page-7');
     const press = new MouseEvent('click', { bubbles: true, cancelable: true });
     link?.dispatchEvent(press);
     expect(press.defaultPrevented).toBe(true);

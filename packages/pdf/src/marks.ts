@@ -37,9 +37,8 @@ function placeOf(pieces: readonly Piece[], at: number): [node: Text, offset: num
 /** A range for each place the query is found on a painted page, in the order of the text. */
 export function rangesOf(element: HTMLElement, query: string): Range[] {
   const { text, pieces } = piecesOf(element);
-  const { length } = query;
-  return findAll(text, query).flatMap((start) => {
-    const [from, to] = [placeOf(pieces, start), placeOf(pieces, start + length)];
+  return findAll(text, query).flatMap(([start, end]) => {
+    const [from, to] = [placeOf(pieces, start), placeOf(pieces, end)];
     if (from === undefined || to === undefined) return [];
     const range = element.ownerDocument.createRange();
     range.setStart(...from);

@@ -18,9 +18,28 @@ describe('comparing texts', () => {
   });
 
   test('every place is found, without overlap', () => {
-    expect(findAll('Banana BANANA', 'ana')).toEqual([1, 8]);
-    expect(findAll('四半期の報告。四半期ごと', '四半期')).toEqual([0, 7]);
-    expect(findAll('last\nquarter', 'last quarter')).toEqual([0]);
+    expect(findAll('Banana BANANA', 'ana')).toEqual([
+      [1, 4],
+      [8, 11],
+    ]);
+    expect(findAll('四半期の報告。四半期ごと', '四半期')).toEqual([
+      [0, 3],
+      [7, 10],
+    ]);
+    expect(findAll('last\nquarter', 'last quarter')).toEqual([[0, 12]]);
+  });
+
+  test('Japanese that goes on in the next line is one text: there is no space where the line ends', () => {
+    // 0 東 1 京 2 \n 3 都 4 の 5 \n 6 人 7 口
+    expect(findAll('東京\n都の\n人口', '東京都')).toEqual([[0, 4]]);
+    expect(findAll('東京\n都の\n人口', '都の人')).toEqual([[3, 7]]);
+    expect(findAll('東京\n都の\n人口', '京都')).toEqual([[1, 4]]);
+    // Between Latin words the end of a line is a space, also beside Japanese
+    expect(findAll('東京\nTokyo', '東京tokyo')).toEqual([]);
+    expect(findAll('東京\nTokyo', '東京 tokyo')).toEqual([[0, 8]]);
+    expect(findAll('to\nkyo', 'tokyo')).toEqual([]);
+    // A line that ends the text, or starts it, changes nothing
+    expect(findAll('\n東京\n', '東京')).toEqual([[1, 3]]);
   });
 
   test('nothing is found for nothing', () => {
