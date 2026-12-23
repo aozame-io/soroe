@@ -37,9 +37,16 @@ test.describe('Soroe UI with a screen reader', () => {
     await page.goto(story('components-switch--on'));
     const field = page.getByRole('switch', { name: 'Dark mode' });
     await expect(field).toBeVisible();
-    await screenReader.navigateToWebContent();
 
-    await heard.after(() => heard.keyTo(field), /Dark mode/u, /\bon\b/iu);
+    // The switch is all there is on the page, so going to the content may already read it
+    await heard.after(
+      async () => {
+        await screenReader.navigateToWebContent();
+        await heard.keyTo(field);
+      },
+      /Dark mode/u,
+      /\bon\b/iu,
+    );
     await heard.after(() => screenReader.press('Space'), /\boff\b/iu);
     await expect(field).not.toBeChecked();
   });

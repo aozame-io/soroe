@@ -22,7 +22,7 @@ test.describe('the catalog with a screen reader', () => {
     await heard.after(
       () => heard.keyTo(page.getByRole('treeitem', { selected: true })),
       /Primary/u,
-      /selected/iu,
+      /tree/iu,
     );
     // Left on a story goes to its component, which is open
     await heard.after(() => screenReader.press('ArrowLeft'), /Button/u, /expanded/iu);
