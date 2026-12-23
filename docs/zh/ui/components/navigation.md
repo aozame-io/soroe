@@ -60,6 +60,9 @@ export default function MainMenu() {
 
 如果内容之前有菜单，请在页面最前面放 `<SkipLink to="content">Skip to content</SkipLink>`，并在 `<main>` 上写 `id="content"`。它只在使用键盘时可见。
 
+位置较窄时，加上 `compact` 就只显示图标。标题仍是图标的名称和提示，下一级的页面不显示。在会收起页面列表的
+[`AppLayout`](./layout.md#a-side-panel-at-the-end) 中，它会自动变成这种形式。
+
 <!-- props: NavList NavItem SkipLink -->
 
 ## 当前位置 {#where-the-page-is}
@@ -188,4 +191,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 7dfec19d8c2b -->
+<!-- translated from: 0628d0f70fca -->

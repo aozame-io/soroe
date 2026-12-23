@@ -14,7 +14,8 @@ const attributes = (el: Element, ...names: string[]): (string | null)[] =>
   names.map((name) => el.getAttribute(name));
 /** The icon in an element, as its name: what it draws is compared, not how. */
 const shows = (el: Element, icon: 'check' | 'copy'): boolean =>
-  el.querySelector('svg path')?.getAttribute('d') === drawings[icon];
+  [...el.querySelectorAll('svg path')].map((path) => path.getAttribute('d')).join('') ===
+  drawings[icon];
 
 describe('a person', () => {
   test('as letters it is one picture with a name, and only a large one is large', () => {

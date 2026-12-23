@@ -95,6 +95,26 @@
   background: var(--soroe-accent-soft);
 }
 
+/* Only the icons: as wide as they are high, with the title for screen readers and as a tooltip */
+.nav.is-compact a {
+  justify-content: center;
+  width: var(--soroe-control-m);
+  padding: 0;
+}
+
+.nav-letter {
+  font-weight: var(--soroe-weight-medium);
+}
+
+.nav-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .steps {
   display: flex;
   flex-wrap: wrap;

@@ -99,6 +99,11 @@ description = "チャート（packages/charts）を、npm に出す形（JS・�
 depends = ["setup"]
 run = "bun packages/charts/pack.ts dist/charts"
 
+[tasks."pack:markdown"]
+description = "Markdown の部品（packages/markdown）を、npm に出す形（JS・型・CSS）で dist/markdown に書き出す"
+depends = ["setup"]
+run = "bun packages/markdown/pack.ts dist/markdown"
+
 [tasks."pack:pdf"]
 description = "PDF ビューアー（packages/pdf）を、npm に出す形（JS・型・CSS）で dist/pdf に書き出す"
 depends = ["setup"]
@@ -272,7 +277,7 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。tsc は、型の宣言を作る declarations と、それを使う側として見る test:types だけが使う）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts・packages/pdf は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts・packages/markdown・packages/pdf は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
@@ -286,6 +291,8 @@ run = [
   "bun check --no-script -p packages/icons/tsconfig.hono.json",
   "bun check --no-script -p packages/charts/tsconfig.react.json",
   "bun check --no-script -p packages/charts/tsconfig.hono.json",
+  "bun check --no-script -p packages/markdown/tsconfig.react.json",
+  "bun check --no-script -p packages/markdown/tsconfig.hono.json",
   "bun check --no-script -p packages/pdf/tsconfig.react.json",
   "bun check --no-script -p packages/pdf/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",

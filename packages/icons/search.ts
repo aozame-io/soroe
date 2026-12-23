@@ -20,6 +20,10 @@ export function findIcons(
   return Map.groupBy(found, ({ group }) => group);
 }
 
+/** The styles that the lists show. Only `solid` is another import: the others are CSS. */
+export const STYLES = ['line', 'solid', 'duotone', 'sharp'] as const;
+export type Style = (typeof STYLES)[number];
+
 /** The line that the lists copy. */
-export const importLine = (name: string, framework: string): string =>
-  `import { ${name} } from '@soroe/icons/${framework}';`;
+export const importLine = (name: string, framework: string, style: Style = 'line'): string =>
+  `import { ${name} } from '@soroe/icons/${framework}${style === 'solid' ? '/solid' : ''}';`;

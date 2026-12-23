@@ -30,6 +30,15 @@ export type Tokens = Partial<Record<ColorName, TokenColor>> & {
   fontMono?: string;
   /** The line width of the icons of `@soroe/icons`, on their grid of 16. */
   iconStroke?: number;
+  /**
+   * `solid` fills the icons, `duotone` fills them lightly behind their lines, `line` is the default.
+   * For the icons of `@soroe/icons` and those inside the components.
+   */
+  iconStyle?: 'line' | 'solid' | 'duotone';
+  /** How strongly the icons are filled, from 0 to 1, for another strength than `duotone` has (0.2). */
+  iconTone?: number;
+  /** `sharp` gives the icons square ends and pointed corners. */
+  iconCorners?: 'round' | 'sharp';
   /** The height of buttons and fields in px, else 28. Those with another `size` go by it. */
   controlHeight?: number;
   /** The size of the text in px, else 14. */
@@ -63,7 +72,7 @@ const variable = (name: string): string =>
 
 /** What belongs to a color comes with it, unless the app gives it too. */
 export function tokenStyle(tokens: Tokens): TokenStyle {
-  const { radius, controlHeight, fontSize, ...given } = tokens;
+  const { radius, controlHeight, fontSize, iconCorners, iconStyle, ...given } = tokens;
   const style: Record<string, string> = {};
   for (const name of ['accent', 'danger', 'success', 'warning'] as const) {
     if (given[name] !== undefined) style[`--soroe-${name}-soft`] = softOf(name);
@@ -79,6 +88,15 @@ export function tokenStyle(tokens: Tokens): TokenStyle {
   }
   for (const [name, value] of Object.entries(given)) {
     style[variable(name)] = typeof value === 'number' ? String(value) : inTheme(value);
+  }
+  if (iconStyle !== undefined) {
+    style['--soroe-icon-solid'] = iconStyle === 'solid' ? '1' : '0';
+    // A strength of its own (`iconTone`) is already there
+    style['--soroe-icon-tone'] ??= iconStyle === 'duotone' ? '0.2' : '0';
+  }
+  if (iconCorners !== undefined) {
+    style['--soroe-icon-cap'] = iconCorners === 'sharp' ? 'square' : 'round';
+    style['--soroe-icon-join'] = iconCorners === 'sharp' ? 'miter' : 'round';
   }
   if (radius !== undefined) {
     style['--soroe-radius-s'] = px(radius);

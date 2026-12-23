@@ -89,9 +89,10 @@ describe('sizes', () => {
 
   test('scales go up', () => {
     for (const group of ['text', 'weight', 'space', 'icon', 'control', 'layer'] as const) {
-      const sizes = Object.keys(TOKENS[group]).map((n) =>
-        Number.parseInt(all.light.get(n) ?? '', 10),
-      );
+      // The fill, the style and the ends of the icons are no sizes
+      const sizes = Object.keys(TOKENS[group])
+        .filter((n) => !/^--soroe-icon-(?:tone|solid|cap|join)$/u.test(n))
+        .map((n) => Number.parseInt(all.light.get(n) ?? '', 10));
       expect(sizes).toEqual(sizes.toSorted((a, b) => a - b));
     }
   });

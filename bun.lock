@@ -269,6 +269,17 @@
         "react": "19.3.1",
       },
     },
+    "packages/markdown": {
+      "name": "@soroe/markdown",
+      "version": "0.0.5",
+      "devDependencies": {
+        "dts-bundle-generator": "10.0.0",
+        "hono": "5.0.3",
+        "marked": "18.4.2",
+        "preact": "11.3.0",
+        "react": "19.3.1",
+      },
+    },
     "packages/pdf": {
       "name": "@soroe/pdf",
       "version": "0.0.5",
@@ -302,6 +313,7 @@
         "@soroe/addon-mdx": "workspace:*",
         "@soroe/charts": "workspace:*",
         "@soroe/icons": "workspace:*",
+        "@soroe/markdown": "workspace:*",
         "@soroe/pdf": "workspace:*",
         "@soroe/soroe": "workspace:*",
         "@soroe/ui": "workspace:*",
@@ -927,6 +939,8 @@
     "@soroe/eslint-plugin": ["@soroe/eslint-plugin@workspace:packages/eslint-plugin"],
 
     "@soroe/icons": ["@soroe/icons@workspace:packages/icons"],
+
+    "@soroe/markdown": ["@soroe/markdown@workspace:packages/markdown"],
 
     "@soroe/pdf": ["@soroe/pdf@workspace:packages/pdf"],
 

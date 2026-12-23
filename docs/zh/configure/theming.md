@@ -67,6 +67,33 @@ addons.setConfig({
 
 **与 Storybook 的区别**：Storybook 的主题没有尺寸变量。这五个是 Soroe 自己的。
 
+## 图标 {#icons}
+
+主题可以选择目录界面图标的样式：侧边栏、工具栏、面板和插件工具的图标都会改变。
+
+```ts file=.soroe/manager.ts project=icons
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'light',
+    iconStyle: 'solid',
+    iconCorners: 'sharp',
+  }),
+});
+```
+
+| 变量          | 默认值    | 用途                                                     |
+| ------------- | --------- | -------------------------------------------------------- |
+| `iconStyle`   | `'line'`  | `'solid'` 会填充图标。`'duotone'` 会在线条后面淡淡地填色 |
+| `iconCorners` | `'round'` | `'sharp'` 让线条的末端变方、拐角变尖                     |
+| `iconStroke`  | 1.3       | 线条粗细，以图标的 16×16 网格计。实心图标会再粗 0.3      |
+
+三个变量可以组合使用。目录界面的图标由 [`@soroe/icons`](../ui/icons.md#styles) 绘制，样式也与它相同。和尺寸一样，文档页面和你的故事不受影响。
+
+**与 Storybook 的区别**：Storybook 的主题没有图标变量。这三个是 Soroe 自己的。
+
 ## 字体 {#fonts}
 
 目录界面自带用于拉丁字母的 Geist 和 Geist Mono，名称为 `"Soroe Sans"` 和 `"Soroe Mono"`。中文、日文等文字使用系统字体。可以用 `fontBase` 和 `fontCode` 替换它们，主题中没有写到的字体不会被下载。故事不受影响，仍使用项目自己的样式。
@@ -162,4 +189,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: 2673b9e8f6ad -->
+<!-- translated from: 63f6271c7eb7 -->

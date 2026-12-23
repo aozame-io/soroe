@@ -29,4 +29,6 @@ export const theme = create({
   inputBorder: '#7a5bd6',
   inputTextColor: '#f2eaff',
   inputBorderRadius: 8,
+  // Icons: lightly filled behind their lines, like the glow of a tube
+  iconStyle: 'duotone',
 });
