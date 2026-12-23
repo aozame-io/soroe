@@ -14,7 +14,6 @@ import { canvas, canvasBars, pageOverCanvas, pageView } from '../../client/manag
 import { addons, toolButton, types } from '../../manager';
 import { type Bar, createBar } from './bar';
 import type { Board } from './board';
-import { onResize, pageDrawButton } from './onPage';
 import {
   ACT,
   ADDON_ID,
@@ -28,6 +27,8 @@ import {
   PEN,
   READY,
 } from './shared';
+
+import css from './bar.module.css';
 
 const PENCIL = { svg: `<path d="${pencil}"/>` };
 
@@ -46,6 +47,39 @@ function ownPage(): OwnPage | undefined {
   return state.compare !== undefined && state.viewMode === 'story'
     ? { id: `compare:${state.selectedId ?? ''}`, el: canvas }
     : undefined;
+}
+
+/* On a page without a canvas the toolbar is hidden: a button in the corner of the page opens the tools. */
+
+type PageButton = { show: (shown: boolean) => void };
+
+/** `create` makes the button anew each time, with the words of the language that is chosen then. */
+function pageDrawButton(page: HTMLElement, create: () => HTMLElement): PageButton {
+  let el: HTMLElement | undefined;
+  return {
+    show(shown) {
+      if (!shown) {
+        el?.remove();
+        el = undefined;
+        return;
+      }
+      if (el === undefined) {
+        el = document.createElement('div');
+        el.className = css['corner'] ?? '';
+        el.append(create());
+      }
+      const { right, bottom } = page.getBoundingClientRect();
+      el.style.right = `${String(innerWidth - right)}px`;
+      el.style.bottom = `${String(innerHeight - bottom)}px`;
+      if (!el.isConnected) page.parentElement?.append(el);
+    },
+  };
+}
+
+/** Tells when the page is shown, hidden, shows something else or gets another size. */
+function onResize(page: HTMLElement, tell: () => void): void {
+  new ResizeObserver(tell).observe(page);
+  new MutationObserver(tell).observe(page, { childList: true });
 }
 
 addons.register(ADDON_ID, (api) => {
