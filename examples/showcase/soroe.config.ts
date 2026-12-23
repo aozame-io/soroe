@@ -18,6 +18,8 @@ export default defineConfig({
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     '@soroe/addon-flow',
+    // Talks: a page named *.slides.mdx is shown one slide at a time
+    '@soroe/addon-slides',
     // Screens put together from the stories (src/pages/*.screen.json)
     '@soroe/addon-compose',
     '@soroe/addon-baseline',

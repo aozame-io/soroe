@@ -1,0 +1,50 @@
+import { Canvas, Meta } from '@soroe/soroe/blocks';
+
+import * as ButtonStories from '../components/Button.stories';
+import * as CoffeeCardStories from '../components/CoffeeCard.stories';
+import * as StatCardStories from '../components/StatCard.stories';
+
+<Meta title="Guide/Slides" />
+
+# The coffee shop's components
+
+A talk written in MDX. The components on it are the real ones.
+
+---
+
+## Why slides in a catalog
+
+- The components on a slide are **live**: press them, tab through them
+- They never go out of date: a slide shows the story, not a picture of it
+- One file is both the talk and a page to read
+
+---
+
+## A button, not a screenshot
+
+<Canvas of={ButtonStories.Primary} />
+
+---
+
+## Two at a time
+
+<div data-slide-columns>
+  <Canvas of={CoffeeCardStories.Default} sourceState="none" />
+  <Canvas of={StatCardStories.Up} sourceState="none" />
+</div>
+
+---
+
+## Code stays code
+
+```tsx
+export const Primary: Story = {
+  args: { children: 'Order now', variant: 'primary' },
+};
+```
+
+---
+
+## Thank you
+
+Press <kbd>F</kbd> for full screen, <kbd>←</kbd> <kbd>→</kbd> to move.
