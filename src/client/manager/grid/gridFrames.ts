@@ -7,8 +7,8 @@ import { isRecord } from '../../../guards';
 import type { Globals, Parameters } from '../../../types';
 import { viewportSize } from '../../addons';
 import { listenToPreview, send, type ToManager, type ToPreview } from '../../channel';
-import { type Fit, fitContent, fitViewport } from './gridFit';
-import { type Ink, inkOf } from './gridInk';
+import { type Fit, browserZoomOf, fitContent, fitViewport, fitZoomed } from './gridFit';
+import { centered, inkOf } from './gridInk';
 
 import s from './componentGrid.module.css';
 
@@ -17,13 +17,6 @@ const MAX_LOADING = 4;
 /** One that has not answered by then is broken, and keeps the others waiting no more. */
 const LOADING_MS = 10_000;
 const SETTLE_MS = 80;
-
-/** Moves a story that starts in the corner to the middle of its page. */
-function centered(ink: Ink, { w, h }: Fit): string {
-  const x = Math.max(0, (w - ink.left - ink.right) / 2);
-  const y = Math.max(0, (h - ink.top - ink.bottom) / 2);
-  return `${String(Math.round(x))}px ${String(Math.round(y))}px`;
-}
 
 type Preview = {
   box: HTMLElement;
@@ -111,27 +104,35 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
     const { box, frame, parameters, storyGlobals } = p;
     const cell = { w: box.clientWidth, h: box.clientHeight };
     if (cell.w === 0 || cell.h === 0) return;
-    const size = viewportSize({ ...globals(), ...storyGlobals }, parameters);
+    const all = { ...globals(), ...storyGlobals };
+    const browserZoom = browserZoomOf(all);
+    const size = viewportSize(all, parameters);
     if (size !== undefined) {
-      applyFit(p, fitViewport(cell, size));
+      const page = { w: size.w / browserZoom, h: size.h / browserZoom };
+      applyFit(
+        p,
+        fitZoomed(cell, browserZoom, (room) => fitViewport(room, page)),
+      );
       return;
     }
     const page = frame.contentDocument?.documentElement;
     const story = page?.querySelector<HTMLElement>('#storybook-root') ?? undefined;
     const { layout } = parameters;
     const within = (isPage: boolean): Fit =>
-      fitContent(cell, isPage, ({ w, h }) => {
-        if (!drawn) return { w: 0, h: 0 };
-        frame.style.width = `${String(w)}px`;
-        frame.style.height = `${String(h)}px`;
-        return { w: page?.scrollWidth ?? 0, h: page?.scrollHeight ?? 0 };
-      });
+      fitZoomed(cell, browserZoom, (room) =>
+        fitContent(room, isPage, ({ w, h }) => {
+          if (!drawn) return { w: 0, h: 0 };
+          frame.style.width = `${String(w)}px`;
+          frame.style.height = `${String(h)}px`;
+          return { w: page?.scrollWidth ?? 0, h: page?.scrollHeight ?? 0 };
+        }),
+      );
     if (story !== undefined) story.style.translate = '';
     let found = within(layout === 'fullscreen');
     if (drawn && story !== undefined) {
       const ink = inkOf(story, found.h);
       // Not a page after all, only a component that has the whole page for itself
-      if (layout === 'fullscreen' && ink !== undefined && ink.bottom <= cell.h)
+      if (layout === 'fullscreen' && ink !== undefined && ink.bottom <= cell.h / browserZoom)
         found = within(false);
       if (ink !== undefined && (layout === undefined || layout === 'padded'))
         story.style.translate = centered(ink, found);

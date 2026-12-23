@@ -2,6 +2,9 @@
  * Fits a story into a cell of the grid. A component is drawn in its real size while it fits. A larger
  * one gets a larger page, drawn smaller, as long as it stays recognizable.
  */
+import { RENDERING_GLOBAL, renderingOf } from '../../../addons/devtools/shared';
+import type { Globals } from '../../../types';
+
 export type Box = { w: number; h: number };
 
 /** The page in the frame, how much smaller it is drawn, and where it stands in the cell. */
@@ -21,6 +24,20 @@ export function fitViewport(cell: Box, page: Box): Fit {
     x: (cell.w - page.w * scale) / 2,
     y: (cell.h - page.h * scale) / 2,
   };
+}
+
+/** The browser zoom to show the stories under (devtools addon), `1` for none. */
+export const browserZoomOf = (globals: Globals): number =>
+  renderingOf(globals[RENDERING_GLOBAL]).browserZoom ?? 1;
+
+/**
+ * The same under a browser zoom (devtools addon): the cell is that much smaller in the page's own
+ * pixels, and the page is drawn that much larger. `fit` gets the cell as the page sees it.
+ */
+export function fitZoomed(cell: Box, zoom: number, fit: (cell: Box) => Fit): Fit {
+  if (zoom === 1) return fit(cell);
+  const found = fit({ w: cell.w / zoom, h: cell.h / zoom });
+  return { ...found, scale: found.scale * zoom, x: found.x * zoom, y: found.y * zoom };
 }
 
 /** `contentAt` lays the story out in a page of the size and says how much room it takes. */

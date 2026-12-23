@@ -53,3 +53,10 @@ export function inkOf(story: Element, pageHeight: number): Ink | undefined {
     bottom: Math.max(...seen.map((r) => r.bottom)),
   };
 }
+
+/** Moves a story that starts in the corner to the middle of its page. */
+export function centered(ink: Ink, { w, h }: { w: number; h: number }): string {
+  const x = Math.max(0, (w - ink.left - ink.right) / 2);
+  const y = Math.max(0, (h - ink.top - ink.bottom) / 2);
+  return `${String(Math.round(x))}px ${String(Math.round(y))}px`;
+}
