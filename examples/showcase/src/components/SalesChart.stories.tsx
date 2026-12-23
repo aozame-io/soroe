@@ -12,7 +12,7 @@ const meta = {
     color: { control: 'color' },
   },
   parameters: {
-    tools: ['themes', 'vision'],
+    tools: ['themes'],
     tryThis: {
       feature: 'Live props',
       steps: [
