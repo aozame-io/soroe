@@ -46,6 +46,7 @@
 ## 显示数据 {#show-data}
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `FileBrowser`、`FilePreview`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `Image`、`Gallery`、`Carousel`、`MiniWindowHost`：[图片和视频](./media.md)
@@ -60,4 +61,4 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`：[音乐](./music.md)
 
-<!-- translated from: c42769921c55 -->
+<!-- translated from: f4b5b988a650 -->

@@ -1,3 +1,5 @@
+import { jaFiles } from './files/wordsJa';
+import { zhFiles } from './files/wordsZh';
 /** The language chosen in the toolbar, for the text of the stories (../translated.ts). */
 import { jaCharts } from './wordsChartsJa';
 import { zhCharts } from './wordsChartsZh';
@@ -9,8 +11,8 @@ import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown },
-  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown },
+  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaFiles },
+  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhFiles },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

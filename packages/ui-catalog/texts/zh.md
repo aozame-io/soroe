@@ -2,6 +2,55 @@
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
 
+## components-filebrowser
+
+以行或平铺方式排列存储中的文件和文件夹。
+
+- 点击即可选择文件。按住 Shift、Ctrl 或 Cmd 可以选择多个。点击名称、双击、按 Enter 或轻触即可打开
+- 所有操作都可以用键盘完成：方向键、空格、F2、Delete、Ctrl+A，以及名称的开头几个字符
+- 传入 `onMove` 后可以把文件拖进文件夹，传入 `onFiles` 后可以从电脑拖入文件。并非每个人都能拖动，请在 `menu` 和按钮里也提供同样的操作
+- 它不保存文件，也不发送任何内容。这些由你的应用完成，再传入新的 `items`
+
+## components-filebrowser--tiles
+
+适合图片和视频。方向键可以向四个方向移动。
+
+## components-filebrowser--own-column
+
+`'modified'` 和 `'size'` 是现成的。自定义列的写法与 `DataTable` 相同。
+
+## components-filebrowser--on-their-way
+
+正在上传的文件会立即出现在列表中，带有 `busy` 和 `progress`。
+
+## components-filebrowser--first-load
+
+第一批文件到达之前的 `loading`。
+
+## components-filebrowser--no-files
+
+用 `empty` 说明在这里可以做什么。
+
+## components-filepreview
+
+在整个窗口中显示文件，并可以切换到下一个。
+
+- 用按钮和左右方向键依次查看 `items`。文件夹会被跳过。按 Escape 关闭
+- 组件只绘制外框。文件的内容由你的应用按种类提供：`Image`、`Video`、`PdfViewer`
+- 无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。请在 `actions` 里提供下载的方法
+
+## components-filethumbnail
+
+代表文件的小图片，或其种类的图标。
+
+- 种类根据名称末尾的扩展名判断。文件夹必须写 `kind="folder"`
+- 没有 `src`，或图片无法加载时，显示图标
+- 屏幕阅读器会读出种类。请在旁边写上名称
+
+## components-filethumbnail--every-kind
+
+图片、文件夹，以及每个种类的图标。
+
 ## components-list
 
 把同一类项目从上到下排列。有 `onLoadMore` 时，项目分批到达。
@@ -18,6 +67,18 @@
 ## components-list--load-more-button
 
 按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-selectionbar
+
+显示选择了多少行或文件，以及可以对它们做什么。
+
+- 放在 `FileBrowser` 或 `DataTable` 上方，选择 0 个时也保留：高度不变，下面的内容不会跳动。这时显示 `idle`
+- 所选数量变化时，屏幕阅读器会读出
+- 两三个操作用 `quiet` 按钮，其余放进 `Menu`
+
+## components-selectionbar--nothing-chosen
+
+没有选择任何内容时显示 `idle`。
 
 ## components-virtuallist--infinite-scroll
 
@@ -46,6 +107,30 @@
 ## icons--in-a-theme
 
 想一次改变多个图标时，在外层元素上用 CSS：颜色用 `color`，线条用 `--soroe-icon-stroke`。
+
+## examples-file-storage
+
+只用组件搭建的文件存储界面：文件夹、上传、预览、共享和回收站。复制 `stories/files/` 里的文件，并把你的请求写进 `useStorage.ts`。这个示例不会发送任何内容。
+
+## examples-file-storage--open-folder
+
+打开文件夹，再用上方的链接返回。
+
+## examples-file-storage--chosen
+
+列表上方的栏里显示可以对所选文件做的操作。
+
+## examples-file-storage--uploading
+
+正在上传的文件会立即出现在列表中。
+
+## examples-file-storage--no-preview
+
+应用无法显示的文件：显示其图标，以及下载的方法。
+
+## examples-file-storage--move
+
+不用拖动也能移动：从菜单或上方的栏里操作。
 
 ## examples-small-app
 

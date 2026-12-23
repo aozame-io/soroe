@@ -232,14 +232,14 @@ button.name:hover {
   z-index: var(--soroe-layer-raised);
 }
 
-.tiles .has-menu .text {
-  padding-inline-end: var(--soroe-control-m);
-}
-
+/* On the picture, so that the name and the size have the whole width */
 .tiles .more {
   position: absolute;
-  inset-block-end: var(--soroe-space-s);
-  inset-inline-end: var(--soroe-space-xs);
+  inset-block-start: var(--soroe-space-s);
+  inset-inline-end: var(--soroe-space-s);
+  z-index: var(--soroe-layer-raised);
+  background: var(--soroe-surface);
+  border-radius: var(--soroe-radius-m);
 }
 
 /* Folders and files whose menus nobody can point at keep them in sight: on a phone, always */

@@ -5,6 +5,17 @@
   overflow-wrap: anywhere;
 }
 
+.role {
+  flex: none;
+  width: auto;
+}
+
+.email {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
 .pdf {
   width: min(900px, calc(100vw - 2 * var(--soroe-space-xl)));
   height: calc(100dvh - 180px);

@@ -47,7 +47,7 @@ export type FilesProps = {
 const OWN: readonly Column<Stored>[] = [
   {
     id: 'owner',
-    title: 'Owner',
+    title: 'Owned by',
     sortable: true,
     value: ({ owner }) => owner,
     cell: ({ owner }) => owner,

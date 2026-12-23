@@ -33,7 +33,7 @@ export function Details({ files, shareId, onShare }: DetailsProps) {
       <Heading level={2}>{file.name}</Heading>
       <DataList
         items={[
-          { name: 'Owner', value: file.owner },
+          { name: 'Owned by', value: file.owner },
           { name: 'Modified', value: date(file.modified) },
           ...(file.size === undefined
             ? []

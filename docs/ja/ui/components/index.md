@@ -47,6 +47,7 @@
 ## データを見せる {#show-data}
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
+- `FileBrowser`、`FilePreview`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 - `Image`、`Gallery`、`Carousel`、`MiniWindowHost`: [画像と動画](./media.md)
@@ -61,4 +62,4 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`: [音楽](./music.md)
 
-<!-- translated from: c42769921c55 -->
+<!-- translated from: f4b5b988a650 -->

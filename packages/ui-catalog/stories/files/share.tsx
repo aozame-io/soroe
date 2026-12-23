@@ -70,6 +70,7 @@ export function ShareDialog({ id, file, onPeople }: ShareProps) {
                 <TextField
                   {...control}
                   type="email"
+                  className={s['email']}
                   autoComplete="off"
                   value={email}
                   onInput={(e: Value) => setEmail(valueOf(e))}
@@ -88,9 +89,10 @@ export function ShareDialog({ id, file, onPeople }: ShareProps) {
                 <Muted>{person.email}</Muted>
               </Stack>
               {person.role === 'owner' ? (
-                <Muted>Owner</Muted>
+                <Muted>File owner</Muted>
               ) : (
                 <Select
+                  className={s['role']}
                   aria-label={person.name}
                   value={person.role}
                   onChange={(e: Value) => {

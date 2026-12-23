@@ -76,7 +76,6 @@ export function FileRow<T extends FileItem>(props: FileRowProps<T>) {
         isSelected === true && s['is-selected'],
         props.isDragged && s['is-dragged'],
         props.isOver && s['is-over'],
-        onMenu !== undefined && s['has-menu'],
       )}
       tabIndex={isHere ? 0 : -1}
       aria-selected={isSelected === undefined ? undefined : ariaBool(isSelected)}
@@ -84,8 +83,12 @@ export function FileRow<T extends FileItem>(props: FileRowProps<T>) {
       onFocus={props.onHere}
       onClick={onClick}
       onKeyDown={(e: RowKeyEvent) => {
-        // Not the keys of the box, the button or the field in it
-        if (e.target === e.currentTarget) props.onKey(e);
+        // A press leaves the focus on the box or the name, and the keys go on from there. Only what
+        // presses these themselves is theirs, and the button and the field keep all their keys
+        const isOnPart =
+          e.target instanceof Element && e.target.matches('[type="checkbox"], [title]');
+        const isPress = e.key === ' ' || e.key === 'Enter';
+        if (e.target === e.currentTarget || (isOnPart && !isPress)) props.onKey(e);
       }}
       onPointerDown={(e: PressEvent) => {
         pointerRef.current = e.pointerType;

@@ -1003,4 +1003,59 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
   'What is here while that content is not shown: a button that starts it.':
     '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '打开的地址：`/files`、`/files/photos`、`/starred` 或 `/trash`。',
+  'The file that the preview shows at first.': '最初在预览中显示的文件。',
+  'What is in the storage at first.': '最初存有的文件。',
+  'What the files are, for screen readers: the name of the folder.':
+    '这些文件是什么，供屏幕阅读器使用：填写文件夹的名称。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "打开的文件夹里的内容：文件，以及其中的文件夹（`kind: 'folder'`）。",
+  'Rows with columns, or tiles with pictures.': '带有列的行，或带图片的平铺。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    '文件或文件夹被打开时：点击名称、双击、按 Enter 或轻触都会调用。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '所选文件的 id。传入 `onSelect` 后，每个文件都有复选框。',
+  'The columns of the list after the name.': '列表中名称之后的列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省略时由组件记住使用者选择的顺序。`null` 表示不排序，按 `items` 的顺序显示。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '由组件记住顺序时的初始顺序。省略时按名称排序。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    '文件的操作：由 `MenuItem` 组成。用行尾的按钮或右键点击打开。如果文件是多个所选文件之一，`items` 就是所有所选文件。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    '文件被拖入列表中的文件夹时。并非每个人都能拖动，请在 `menu` 里也提供同样的操作。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    '从电脑拖来的文件被放到列表或其中的文件夹上时。如果放下的是文件夹，其中的文件会逐个列出，并带有它们在文件夹里的路径。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    '文件有了新名称时。传入后，按 F2 会把名称变成输入框。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名称当前为输入框的文件的 id，用于从 `menu` 开始重命名。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名称输入框打开时（传入该文件的 id）和结束时（`undefined`）调用。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '在所选文件上按下 Delete 键时。请先确认，或提供撤销的方法。',
+  'Shown when there are no files: an `Empty`.': '没有文件时显示的内容：传入 `Empty`。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日期、大小和排序所用的语言，例如 `ja`。省略时使用 `UiProvider` 的语言。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '依次查看的文件，顺序与列表相同。文件夹会被跳过。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '要显示的文件的 id。省略时预览处于关闭状态。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '切换到其他文件时收到它的 id；关闭时为 `undefined`。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    '文件的内容，按种类返回 `Image`、`Video`、`PdfViewer` 等。无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。',
+  'The buttons at the top, such as to download and to share.': '顶部的按钮，例如下载和共享。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省略时根据名称末尾的扩展名判断。文件夹必须写 `folder`。',
+  'A small picture of what is in it.': '表示内容的小图片。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` 适合一行文字，`m` 适合列表的行，`l` 像平铺那样占满可用宽度。',
+  'How many are chosen. With 0 the bar shows `idle`.': '所选的数量。为 0 时显示 `idle`。',
+  'Lets go of all of them.': '取消全部选择时调用。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '可以对它们做的操作：使用 `quiet` 的 `Button`，放不下的放进 `Menu`。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '没有选择任何内容时在同一位置显示的内容，例如筛选器。',
 };
