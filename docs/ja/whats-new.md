@@ -1,13 +1,11 @@
 # 新着情報
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
-「0.0.2 より後に追加」「0.0.3 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
-「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.4 に入っています。
-「0.0.4 より後に追加」の節には 0.1.0-alpha.7 以降が必要です。これは `@alpha` で入れるプレリリースです。普通に入れると 0.0.4 になります。
+「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
+「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。普通に入れると 0.0.5 になります。
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.4
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.7
+bun add -d @soroe/soroe
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -17,8 +15,41 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.4 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.4/docs)）。
+リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.0.5 {#005}
+
+プレリリースの [0.1.0-alpha.7](#010-alpha7) で増えたもの（下の一覧）が、すべて既定のバージョンに入りました。Windows で動き、
+[Angular](./get-started/frameworks/angular.md) と Soroe UI の新しい部品も入っています。
+
+アプリで Soroe UI の 0.0.4 を使っている場合は、名前の変わった props があります。[0.1.0-alpha.7](#010-alpha7) の
+「次の動作が変わりました」を見てください。
+
+0.1.0-alpha.7 から次のものが増えました。
+
+- [コンポーネントを並べるページ](./get-started/browse-stories.md#see-components-side-by-side)も、Rendering メニューの[ブラウザーのズーム](./addons/bundled/devtools.md#text-size-and-browser-zoom)に従います。文字の大きさには
+  前から従っていました
+- ガイドで機能の画面を見られます。スクリーンショットを英語・日本語・中国語で 42 枚、短い動画を 6 本足しました
+
+次の動作が変わりました。
+
+- ツールバーの[描画時間](./configure/features-and-behavior.md#render-time)は、カタログの設定でオンにしたときだけ出るようになりました
+
+次の不具合を直しました。
+
+- 名前に `#`・`?`・`%` のあるストーリーファイルを、ビルドしたカタログで読めなかった
+- `argTypes` におかしな項目が 1 つあると、ほかの項目も消えていた。`options` がリストでないと、コントロールパネルが壊れていた
+- default export の無いストーリーファイルがエラーにならなかった（Storybook と同じにしました）。インデックスの構文エラーには
+  行と列が出ます
+- CLI のオプションを間違えると、スタックトレースが出ていた。1 行で伝えます
+- アドオンパネルが選んだタブのタブパネルとしてスクリーンリーダーに伝わっていなかった
+- dev サーバーを起動し直すと、開いたままのページに次の保存が届かなかった。ページが自分で読み込み直します
+- サイドバーのメニューがストーリーを押しても閉じなかった
+- カタログを開いた瞬間に、サイドバーが一瞬「ストーリーが見つかりません」と出していた
+
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.7 {#010-alpha7}
 
@@ -54,7 +85,6 @@ npm view @soroe/soroe dist-tags
 - [Lit](./get-started/frameworks/lit.md) のテンプレートを、Storybook と同じく `<div id="root-inner">` の中に描きます
 - パッケージのファイルが約 320 個減りました。使う側のコードが読まない型の宣言を入れなくなったためです
 - Vite の設定に `vite-plugin-dts` があっても、ビルドがプロジェクト全体の型検査をしなくなりました
-- ツールバーの[描画時間](./configure/features-and-behavior.md#render-time)は、カタログの設定でオンにしたときだけ出るようになりました
 
 次の不具合を直しました。
 
@@ -75,9 +105,6 @@ npm view @soroe/soroe dist-tags
 - 長いサイドバーの下のほうにあるストーリーへのリンクを開くと、その行が見えなかった
 - `null` や `undefined` を投げるストーリーがすぐ失敗せずにタイムアウトしていた
 - MDX のページのコード例が Vite のエイリアスで import していると、ビルドが失敗していた
-
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.0.4 {#004}
 
@@ -340,4 +367,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 33adb156eedd -->
+<!-- translated from: 5cc63f1af1f8 -->

@@ -1,13 +1,11 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the versions on npm. 0.0.4 has everything that
-these pages mark with "Added after 0.0.2", "Added after 0.0.3", and "Added after 0.1.0-alpha.1" to
-"Added after 0.1.0-alpha.5". "Added after 0.0.4" needs 0.1.0-alpha.7 or later, a pre-release that you install as
-`@alpha`. A plain install gives you 0.0.4:
+These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
+these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
+"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". A plain install gives you 0.0.5:
 
 ```sh
-bun add -d @soroe/soroe         # 0.0.4
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.7
+bun add -d @soroe/soroe
 ```
 
 To see which version you have, and which ones npm has:
@@ -17,8 +15,41 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.0.4](https://github.com/aozame-io/soroe/tree/v0.0.4/docs).
+To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.0.5
+
+Everything that came in the pre-release [0.1.0-alpha.7](#010-alpha7), listed below, is now in the default version. It
+runs on Windows, and it has [Angular](./get-started/frameworks/angular.md) and the new components of Soroe UI.
+
+If your app uses Soroe UI 0.0.4, some props have new names: see "Changed" under [0.1.0-alpha.7](#010-alpha7).
+
+Added since 0.1.0-alpha.7:
+
+- [The page with all components](./get-started/browse-stories.md#see-components-side-by-side) follows the [browser zoom](./addons/bundled/devtools.md#text-size-and-browser-zoom) of the Rendering menu, as it followed the
+  text size
+- The guide shows the features: 42 new screenshots in English, Japanese and Chinese, and 6 short videos
+
+Changed:
+
+- The toolbar shows the [render time](./configure/features-and-behavior.md#render-time) only when the catalog turns it on
+
+Fixed:
+
+- Story files with `#`, `?` or `%` in their names load in a built catalog
+- One malformed entry in `argTypes` no longer removes the others, and `options` that is not a list no longer breaks the
+  Controls panel
+- A stories file without a default export is reported as an error, as in Storybook. Syntax errors in the index name their
+  line and column
+- Wrong CLI options are reported in one line, without a stack trace
+- The addon panel is the tab panel of the selected tab for screen readers
+- After the dev server restarts, a page that was left open loads itself again and gets the next saves
+- A menu of the sidebar closes when you click the story
+- The sidebar no longer says "No stories found" for a moment while the catalog opens
+
+Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.1.0-alpha.7
 
@@ -56,7 +87,6 @@ Changed:
 - [Lit](./get-started/frameworks/lit.md): a template is drawn inside `<div id="root-inner">`, as in Storybook
 - The package has about 320 files less: type declarations that your code never reads are no longer in it
 - With `vite-plugin-dts` in the Vite config, a build no longer type-checks the whole project
-- The toolbar shows the [render time](./configure/features-and-behavior.md#render-time) only when the catalog turns it on
 
 Fixed:
 
@@ -77,9 +107,6 @@ Fixed:
 - A link to a story far down a long sidebar keeps its row in view
 - A story that throws `null` or `undefined` fails at once instead of timing out
 - A code sample in an MDX page that imports through a Vite alias no longer breaks the build
-
-Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
 
 ## 0.0.4
 

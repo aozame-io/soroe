@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-mdx",
-  "version": "0.1.0-alpha.7",
+  "version": "0.0.5",
   "description": "MDX docs pages for Soroe, compiled with satteri (Rust) or @mdx-js/mdx",
   "license": "MIT",
   "type": "module",
