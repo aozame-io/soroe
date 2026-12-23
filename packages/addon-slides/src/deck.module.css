@@ -168,6 +168,11 @@
   font-size: calc(1.5 * var(--soroe-text-m));
 }
 
+/* A name in the middle of a sentence is as large as the sentence */
+.stage > :is(p, ul, ol, h1, h2, h3, blockquote) code {
+  font-size: inherit;
+}
+
 .stage kbd {
   padding: var(--soroe-space-2xs) var(--soroe-space-m);
   font-size: var(--soroe-text-xl);
