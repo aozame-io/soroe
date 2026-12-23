@@ -586,6 +586,9 @@ export const ja = {
   'Open the story': 'ストーリーを開く',
   'Point at an element in the story and write what should change.':
     'ストーリーの要素を指して、直したいことを書けます。',
+  'Lay over the story': 'ストーリーに重ねる',
+  Opacity: '不透明度',
+  'Exported at': '書き出した倍率',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

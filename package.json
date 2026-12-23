@@ -83,6 +83,7 @@
     "./addons/tag-badges/manager-helpers": "./src/addons/tagBadges/managerHelpers.ts",
     "./addons/design": "./src/addons/design/index.ts",
     "./addons/design/manager": "./src/addons/design/manager.ts",
+    "./addons/design/preview": "./src/addons/design/preview.ts",
     "./test": "./src/test.ts",
     "./actions": "./src/actions.ts",
     "./nextjs": "./src/frameworks/nextjs/index.ts",

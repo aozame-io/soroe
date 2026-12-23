@@ -573,4 +573,7 @@ export const zhCn: Messages = {
   'Open the story': '打开故事',
   'Point at an element in the story and write what should change.':
     '指向故事中的元素，写下需要更改的内容。',
+  'Lay over the story': '叠加到故事上',
+  Opacity: '不透明度',
+  'Exported at': '导出倍率',
 };

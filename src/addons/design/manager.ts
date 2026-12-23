@@ -12,9 +12,30 @@ import { isRecord } from '../../guards';
  * `accessToken`), `iframe` (any embeddable page), `image`, `link`.
  */
 import { addons, h, types, useParameter } from '../../manager';
+import { currentOverlay, endOverlay, overlayControls } from './overlay';
+import { ADDON_ID, OVERLAY, PARAM_KEY, READY } from './shared';
 import { designsOf, figmaImagesRequest, figmaTarget, type DesignSpec } from './spec';
 
 import s from './design.module.css';
+
+const keyOf = (designs: DesignSpec[]): string => JSON.stringify(designs);
+
+const views = new Map<string, HTMLElement>();
+/** The designs that the one over the story is from. */
+let laidFrom: string | undefined;
+
+/** An image that can be laid over the story, with the controls for that. */
+function overlayImage(src: string, spec: DesignSpec): HTMLElement[] {
+  const img = h('img', { src, alt: spec.name ?? t('Design') });
+  const controls = overlayControls(
+    () => img.src, // absolute, whatever address the canvas has
+    (overlay) => {
+      [laidFrom] = views.keys();
+      addons.getChannel().emit(OVERLAY, overlay);
+    },
+  );
+  return [controls, img];
+}
 
 function figmaEmbed(url: string): string {
   return `https://www.figma.com/embed?embed_host=soroe&url=${encodeURIComponent(url)}`;
@@ -39,7 +60,7 @@ function figspecView(spec: DesignSpec): HTMLElement {
       const src = target?.nodeId === undefined ? undefined : images[target.nodeId];
       if (!res.ok || typeof src !== 'string')
         throw new Error(`Figma answered ${String(res.status)}`);
-      box.replaceChildren(h('img', { src, alt: spec.name ?? t('Design') }));
+      box.replaceChildren(...overlayImage(src, spec));
     } catch (error) {
       box.replaceChildren(
         errorBox(t('Could not load the frame: {error}', { error: String(error) })),
@@ -60,7 +81,7 @@ function view(spec: DesignSpec): HTMLElement {
   if (spec.type === 'figspec') return h('section', { class: s['design'] }, head, figspecView(spec));
   const body =
     spec.type === 'image'
-      ? h('img', { src: spec.url, alt: spec.name ?? t('Design') })
+      ? overlayImage(spec.url, spec)
       : h('iframe', {
           src: spec.type === 'figma' ? figmaEmbed(spec.url) : spec.url,
           title: spec.name ?? t('Design'),
@@ -71,14 +92,9 @@ function view(spec: DesignSpec): HTMLElement {
   return h('section', { class: s['design'] }, head, body);
 }
 
-const ADDON_ID = 'storybook/design';
-const PARAM_KEY = 'design';
-
-const views = new Map<string, HTMLElement>();
-
 /** Keeps the embedded iframes alive while args change: the same designs give the same node. */
 function designsView(designs: DesignSpec[]): HTMLElement {
-  const key = JSON.stringify(designs);
+  const key = keyOf(designs);
   const kept = views.get(key);
   if (kept !== undefined) return kept;
   const el = h(
@@ -95,7 +111,15 @@ function DesignPanel(): HTMLElement {
   return designsView(designsOf({ [PARAM_KEY]: useParameter(PARAM_KEY) }));
 }
 
-addons.register(ADDON_ID, () => {
+addons.register(ADDON_ID, (api) => {
+  api.on(READY, () => {
+    const overlay = currentOverlay();
+    if (overlay === undefined) return;
+    // Args changed, or a story with the same designs: it stays. Else it is another component's
+    if (laidFrom === keyOf(designsOf({ [PARAM_KEY]: api.getCurrentParameter(PARAM_KEY) })))
+      api.emit(OVERLAY, overlay);
+    else endOverlay();
+  });
   addons.add(`${ADDON_ID}/panel`, {
     type: types.PANEL,
     title: t('Design'),
