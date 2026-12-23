@@ -12,8 +12,7 @@ import { log } from '../log';
 import { collectManifest } from '../manifest/build';
 import { buildManifests } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
-import { changedReviews } from '../review/changed';
-import { reviewPoints } from '../review/points';
+import { changedReviews, reviewPoints } from '../review/changed';
 import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import type { VisualSettings } from '../visual/visualSettings';
@@ -51,7 +50,7 @@ export type BuildOptions = ConfigOverrides & {
   check?: boolean | undefined;
   /**
    * `--review <ref>`: adds a review page of the stories changed since the branch forked from this git
-   * ref. Several refs go with the catalogs of `compare`, in their order (src/review/points.ts).
+   * ref. Several refs go with the catalogs of `compare`, in their order (src/review/changed.ts).
    */
   review?: string | string[] | undefined;
   /** `--mcp <host>`: adds the function that answers `/mcp` on that host (src/build/edge.ts). */

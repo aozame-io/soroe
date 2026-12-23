@@ -1,7 +1,7 @@
 /** Which lists of changed stories `soroe build --review` writes when `compare` has several catalogs. */
 import { expect, test } from 'bun:test';
 
-import { reviewPoints } from '../../src/review/points';
+import { reviewPoints } from '../../src/review/changed';
 
 const main = { id: 'main' };
 const v2 = { id: 'v2-0', ref: 'v2.0' };
