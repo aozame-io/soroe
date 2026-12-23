@@ -465,11 +465,6 @@ description = "PR の変更ごとの「見る重さ」の点（0〜1）を、項
 depends = ["setup"]
 run = "bun scripts/prRisk.ts"
 
-[tasks."pr:assets"]
-description = "PR に貼る画像を、画像だけのブランチ pr-assets に上げ、貼る Markdown を出す（.claude/skills/pr-review-notes）。引数: <PR の番号> <画像>..."
-depends = ["setup"]
-run = "bun scripts/prAssets.ts"
-
 [tasks."test:install"]
 description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
 depends = ["setup"]
