@@ -630,7 +630,7 @@ export const ja = {
   'Whole page': 'ページ全体',
   'This catalog': 'このカタログ',
   'ZIP archive': 'ZIP ファイル',
-  'Into a folder…': 'フォルダーに保存…',
+  'Into a folder…': 'フォルダに保存…',
   'Reading the catalog: {done} of {n} files': 'カタログを読み込み中: {n} ファイル中 {done}',
   'Saved the catalog ({n} files)': 'カタログを保存しました（{n} ファイル）',
   'Could not save': '保存できませんでした',

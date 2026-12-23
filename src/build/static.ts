@@ -1,7 +1,6 @@
-import { mkdir, readdir, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
-import { ADDON_NAME as EXPORT_ADDON, FILES_FILE } from '../addons/export/shared';
 import { BuildError } from '../bundler/buildError';
 import { pruneCompileCache } from '../bundler/compileCache';
 import { writeManagerEntry } from '../config/addonEntries';
@@ -76,18 +75,8 @@ function refuseSourceFolder({ outDir, root, staticDirs }: ResolvedConfig, files:
   ]);
 }
 
-/**
- * With the export addon, the catalog can hand itself out as an archive: for that it needs the names of
- * all its files, those copied from `staticDirs` included.
- */
-async function writeFileList(outDir: string): Promise<void> {
-  const all = await readdir(outDir, { recursive: true, withFileTypes: true });
-  const files = all
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(outDir, join(entry.parentPath, entry.name)).split(sep).join('/'));
-  // The list itself too: a copy of the catalog can then hand itself out again
-  await Bun.write(join(outDir, FILES_FILE), JSON.stringify([...files, FILES_FILE].toSorted()));
-}
+/** The export addon's entry, as `shared.ts` of the addon names it (tests/addons/export/exportCatalog.test.ts). */
+const EXPORT_ADDON = '@soroe/soroe/addons/export';
 
 /** Replaces the output folder. */
 async function writeOutput(
@@ -186,8 +175,11 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...mcpFiles,
   ];
   if (check !== true) await writeOutput(config, output);
-  if (check !== true && config.addons.some((addon) => addon.id === EXPORT_ADDON))
+  // Read only by a build with the export addon: the others do not load the module
+  if (check !== true && config.addons.some((addon) => addon.id === EXPORT_ADDON)) {
+    const { writeFileList } = await import('./fileList');
     await writeFileList(config.outDir);
+  }
 
   if (statsJson !== undefined && statsJson !== false) {
     const file = join(

@@ -31,7 +31,7 @@ function transformed(text: string, how: string): string {
 }
 
 /** The attributes that say how the letters look. */
-export function fontOf(cs: CSSStyleDeclaration, sheet: Sheet): string {
+function fontOf(cs: CSSStyleDeclaration, sheet: Sheet): string {
   const paint = paintOf(cs.webkitTextFillColor || cs.color) ?? paintOf(cs.color);
   const spacing = px(cs.letterSpacing);
   const lines = cs.textDecorationLine;

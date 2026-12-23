@@ -77,11 +77,21 @@ test.describe('addon-export', () => {
     expect(h).toBeGreaterThan(card.height * 2);
     expect(h).toBeLessThanOrEqual(Math.round((card.height + 32 + 1) * 2));
 
-    // Safari のエンジンは WebP を書けないので、一覧に出ない
-    if (browserName === 'webkit') {
+    // WebP を書けないブラウザー（macOS と iOS の Safari）では、一覧に出ない
+    const writes = await catalog.page.evaluate(() =>
+      document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'),
+    );
+    if (!writes) {
       await catalog.useTool('Save as a file');
       await expect(catalog.page.getByRole('option', { name: 'PNG picture' })).toHaveCount(2);
       await expect(catalog.page.getByRole('option', { name: 'WebP picture' })).toHaveCount(0);
+      return;
+    }
+    // Playwright の Firefox は、.webp を落としても download を知らせない（Soroe の無い空のページでも同じ。
+    // .png は知らせる）。一覧に出ることだけを見る
+    if (browserName === 'firefox') {
+      await catalog.useTool('Save as a file');
+      await expect(catalog.page.getByRole('option', { name: 'WebP picture' })).toHaveCount(2);
       return;
     }
     const webp = await download(catalog, 'Component', 'WebP picture');
@@ -112,10 +122,19 @@ test.describe('addon-export', () => {
 
   test('ページ全体は、スクロールして見えない所まで入る', async ({ catalog }) => {
     await catalog.open('addons', 'path=/docs/parts-card--docs');
-    const size = await catalog
-      .preview()
-      .locator('html')
-      .evaluate((html) => ({ width: html.scrollWidth, height: html.scrollHeight }));
+    const html = catalog.preview().locator('html');
+    const measure = (): Promise<{ width: number; height: number }> =>
+      html.evaluate((el) => ({ width: el.scrollWidth, height: el.scrollHeight }));
+    // ページは、中のストーリーが描かれるたびに伸びる。伸びなくなるのを待つ
+    let before = await measure();
+    await expect
+      .poll(async () => {
+        const last = before;
+        before = await measure();
+        return before.height === last.height;
+      })
+      .toBe(true);
+    const size = before;
     const frame = await catalog.page.locator('#storybook-preview-iframe').boundingBox();
     expect(size.height).toBeGreaterThan(frame?.height ?? 0);
     // ドキュメントのページには、1 つのコンポーネントという単位が無い

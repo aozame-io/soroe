@@ -79,6 +79,14 @@ export const ADDONS: Feature[] = [
     },
   },
   {
+    name: 'export',
+    query: story('components-statcard--up'),
+    region: 'main',
+    async act({ tool }) {
+      await tool('Save as a file').click();
+    },
+  },
+  {
     name: 'design',
     query: story('components-button--primary'),
     region: 'main',

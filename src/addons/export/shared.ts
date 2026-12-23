@@ -26,7 +26,7 @@ export type Target = 'component' | 'page';
 export type SaveRequest = { format: Format; target: Target; name: string };
 
 /** What a vector picture leaves out, as the messages that tell the user. */
-export const SKIPPED = [
+const SKIPPED = [
   'Inset shadows',
   'Some gradients',
   'Background images that repeat',

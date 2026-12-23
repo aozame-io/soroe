@@ -24,7 +24,7 @@ function pageBox(): Box {
 const ROOTS = '#storybook-root, #docs-root';
 
 /** The box around everything the story drew, also outside its root (a dialog, a menu), with a margin. */
-export function componentBox(): Box {
+function componentBox(): Box {
   const page = pageBox();
   const edges = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
   for (const el of document.body.querySelectorAll('*')) {
