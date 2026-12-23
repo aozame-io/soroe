@@ -1,0 +1,46 @@
+import { Canvas } from '@soroe/soroe/blocks';
+
+import * as DashboardStories from '../../pages/Dashboard.stories';
+
+# 看看 Soroe 能做什么
+
+这是一家小咖啡店的组件目录。它启用了**所有可用于 React 的内置插件**，无需安装任何东西就能逐一试用。
+打开一个故事，**试一试**面板会说明值得看的地方。
+
+<Canvas of={DashboardStories.Default} />
+
+店铺界面和 Soroe 自身的界面，在有对应翻译时都会以浏览器的语言开始。之后可以用两个菜单更改：
+工具栏中的 文A 图标用于店铺组件的语言，侧边栏顶部齿轮中的“语言”用于 Soroe 自身的语言。
+
+## 先试这五项
+
+1. <a href="#" data-sb-kind="Components/PromoBanner" data-sb-story="Playground">
+     修改每一个属性
+   </a>
+   滑块、取色器、日期和复选框一应俱全。
+2. <a href="#" data-sb-kind="Pages/Checkout" data-sb-story="From Cart To Order">
+     逐步执行测试
+   </a>
+   在“交互”面板中查看填写表单的测试。
+3. <a href="#" data-sb-kind="Components/StockList" data-sb-story="As Manager">
+     模拟服务器
+   </a>
+   没有后端也能重现加载、错误和更新。
+4. <a href="#" data-sb-kind="Quality/Accessibility" data-sb-story="Too Faint">
+     找出无障碍问题
+   </a>
+   修复后的故事也在旁边。
+5. <a href="#" data-sb-kind="Pages/Storefront" data-sb-story="Arabic Right To Left">
+     从右向左阅读
+   </a>
+   也可以换一种语言或在深色模式下查看。
+
+## 全部功能
+
+[Everything to try](?path=/docs/guide-everything-to-try--docs) 列出了所有功能，以及可以试用它的故事。
+
+工具栏只显示当前故事用得到的工具。这由本目录自带的一个小插件（`addons/tools`）根据 `parameters.tools` 来决定。
+
+## 更小的起点
+
+这里的一切都是可选的。[简洁的 React 目录](../react/)只有组件和故事，配置也只有几行。

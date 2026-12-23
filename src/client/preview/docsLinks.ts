@@ -35,7 +35,8 @@ export function followCatalogLinks(
     const link = catalogLink(e.target);
     if (link === undefined || !embedded || e.defaultPrevented) return;
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    if (link.a.getAttribute('target') === '_blank') return;
+    // A link with a target of its own (`_blank`, `_top`) is the browser's: it keeps the whole address
+    if (!['', '_self'].includes(link.a.getAttribute('target') ?? '')) return;
     const path = new URLSearchParams(link.search).get('path') ?? '';
     const id = ENTRY_PATH.exec(path)?.groups?.['id'];
     if (id === undefined) return;

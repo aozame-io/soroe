@@ -1,0 +1,14 @@
+/* New CSS on purpose: the Baseline panel tells how new */
+.brew-tip {
+  max-width: 320px;
+  padding: 16px;
+  text-wrap: pretty;
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+@supports (corner-shape: squircle) {
+  .brew-tip {
+    corner-shape: squircle;
+  }
+}

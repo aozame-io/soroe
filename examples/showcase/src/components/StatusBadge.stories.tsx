@@ -7,12 +7,13 @@ const meta = {
   component: StatusBadge,
   args: { status: 'paid' },
   parameters: {
-    tools: ['vision', 'backgrounds'],
+    tools: ['vision', 'backgrounds', 'color'],
     tryThis: {
-      feature: 'Color blindness and backgrounds',
+      feature: 'Colors, contrast and backgrounds',
       steps: [
+        'Press C and click the badge, then its text: the CSS variable of the color, and the contrast.',
         'Vision simulator in the toolbar: the words still tell the states apart.',
-        'Background menu: see it on paper, mint or night.',
+        'Background menu: see it on paper, mint or night, or with a grid.',
       ],
       docs: 'essentials/backgrounds',
     },

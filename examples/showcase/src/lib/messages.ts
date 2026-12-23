@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- 1 行 1 文言の辞書
 /** The shop's texts. The Locale menu switches between them. */
 export const en = {
   shop: 'Acme Coffee',
@@ -68,6 +69,14 @@ export const en = {
   thanks: 'Thank you! Your coffee is on its way.',
   placeOrder: 'Place order',
   continue: 'Continue',
+  quantity: 'Quantity',
+  oneLess: 'One less',
+  oneMore: 'One more',
+  start: 'Start',
+  stop: 'Stop',
+  brewing: 'Brewing',
+  readyToBrew: 'Ready to brew',
+  coldKettle: 'The kettle is cold',
 };
 
 export const ja: typeof en = {
@@ -139,6 +148,14 @@ export const ja: typeof en = {
   thanks: 'ありがとうございます！コーヒーをお届けします。',
   placeOrder: '注文する',
   continue: '次へ進む',
+  quantity: '数量',
+  oneLess: '1 つ減らす',
+  oneMore: '1 つ増やす',
+  start: '始める',
+  stop: '止める',
+  brewing: '抽出しています',
+  readyToBrew: 'いつでも淹れられます',
+  coldKettle: 'ケトルが冷めています',
 };
 
 export const ar: typeof en = {
@@ -210,6 +227,14 @@ export const ar: typeof en = {
   thanks: 'شكرًا لك! قهوتك في الطريق.',
   placeOrder: 'تأكيد الطلب',
   continue: 'متابعة',
+  quantity: 'الكمية',
+  oneLess: 'أقل بواحد',
+  oneMore: 'أكثر بواحد',
+  start: 'ابدأ',
+  stop: 'أوقف',
+  brewing: 'جارٍ التحضير',
+  readyToBrew: 'جاهز للتحضير',
+  coldKettle: 'الغلاية باردة',
 };
 
 export const zh: typeof en = {
@@ -281,4 +306,12 @@ export const zh: typeof en = {
   thanks: '谢谢！您的咖啡已在路上。',
   placeOrder: '提交订单',
   continue: '继续',
+  quantity: '数量',
+  oneLess: '减少一个',
+  oneMore: '增加一个',
+  start: '开始',
+  stop: '停止',
+  brewing: '正在冲煮',
+  readyToBrew: '可以开始冲煮',
+  coldKettle: '水壶是凉的',
 };
