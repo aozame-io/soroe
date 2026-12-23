@@ -22,7 +22,8 @@
 
 - `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`：选项不多，全部可见
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`、`TreeSelect`：从列表或树中选择
-- `Slider`、`RangeSlider`、`Rating`、`ColorPicker`：选择一个值
+- `Slider`、`RangeSlider`、`Rating`：选择一个值
+- `ColorPicker`，以及 `ColorGroup` 和 `ColorWheel`、`ColorPlane`、`ColorDisc`、`ColorTriangle`、`ColorSlider`、`ColorSwatches`、`ColorInput`、`ColorSample`、`ColorEyeDropper`、`ColorPopover`：[颜色](./colors.md)
 
 ## 告知用户 {#tell-the-user-something}
 
@@ -49,4 +50,4 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: ee09584c728c -->
+<!-- translated from: e3f21037f873 -->

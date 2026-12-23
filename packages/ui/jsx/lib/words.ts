@@ -32,6 +32,13 @@ export type Words = {
   saturation: string;
   brightness: string;
   colorCode: string;
+  /** The parts of a color picker */
+  opacity: string;
+  red: string;
+  green: string;
+  blue: string;
+  colorFormat: string;
+  pickFromScreen: string;
   /** Dialogs, notices and the rest */
   close: string;
   /** The button that opens the pages of the app on a small screen, and their list. */
@@ -102,6 +109,12 @@ export const en: Words = {
   saturation: 'Saturation',
   brightness: 'Brightness',
   colorCode: 'Color code',
+  opacity: 'Opacity',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  colorFormat: 'Format',
+  pickFromScreen: 'Pick a color from the screen',
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
@@ -157,6 +170,12 @@ export const ja: Words = {
   saturation: '彩度',
   brightness: '明るさ',
   colorCode: 'カラーコード',
+  opacity: '不透明度',
+  red: '赤',
+  green: '緑',
+  blue: '青',
+  colorFormat: '書き方',
+  pickFromScreen: '画面から色を取る',
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',
@@ -212,6 +231,12 @@ export const zhHans: Words = {
   saturation: '饱和度',
   brightness: '亮度',
   colorCode: '颜色代码',
+  opacity: '不透明度',
+  red: '红',
+  green: '绿',
+  blue: '蓝',
+  colorFormat: '格式',
+  pickFromScreen: '从屏幕取色',
   close: '关闭',
   menu: '菜单',
   skipToContent: '跳到正文',

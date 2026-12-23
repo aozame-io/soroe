@@ -180,6 +180,32 @@ export { DataTable, type Column, type DataTableProps, type Sort } from './lib/da
 export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
+export {
+  ColorGroup,
+  ColorSample,
+  ColorSlider,
+  type ColorChannel,
+  type ColorGroupProps,
+  type ColorSampleProps,
+  type ColorSliderProps,
+} from './lib/colorParts';
+export {
+  ColorDisc,
+  ColorPlane,
+  ColorTriangle,
+  ColorWheel,
+  type ColorShapeProps,
+  type ColorWheelProps,
+} from './lib/colorSurface';
+export { ColorSwatches, type ColorSwatch, type ColorSwatchesProps } from './lib/colorSwatches';
+export {
+  ColorEyeDropper,
+  ColorInput,
+  type ColorEyeDropperProps,
+  type ColorInputProps,
+} from './lib/colorInput';
+export { ColorPopover, type ColorPopoverProps } from './lib/colorPopover';
+export { formatColor, parseColor, type ColorFormat } from './lib/colorSpaces';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export { Board, type BoardColumn, type BoardProps } from './lib/board';
