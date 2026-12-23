@@ -25,7 +25,7 @@ import {
   strictMode,
 } from '../options/frameworkOptions';
 import { toCompareRef, toRefConfigs, toRefs, type Ref } from '../options/refs';
-import { mcpEndpoint } from '../tools/mcpHttp';
+import { mcpEndpoint } from '../request/mcpHttp';
 import { toVisualSettings, type VisualSettings } from '../visual/visualSettings';
 import { findViteConfig, type ViteProject } from '../vite';
 import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';

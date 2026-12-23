@@ -3,8 +3,8 @@
  * Typeset, and the Unstyled / Wrapper containers. They only lay out what they are given, so they
  * need no story (they also work on a page without `<Meta of>`).
  */
-import { t } from '../i18n';
-import { append, block } from './jsx-runtime';
+import { t } from '../../i18n';
+import { append, block } from '../../mdx/jsx-runtime';
 
 import s from './designBlocks.module.css';
 

@@ -5,8 +5,8 @@ import { h } from '#ui/dom';
  * turned off, so that `undefined` and `false` (or `0`, `''`, `{}`) can be told apart. Pressing it gives the
  * arg its first value and puts the real input in its place.
  */
-import type { ArgType } from '../../../types';
-import { t, uiLang } from '../../i18n';
+import type { ArgType } from '../../types';
+import { t, uiLang } from '../i18n';
 import type { Input } from './pickers';
 
 import b from '#ui/button.module.css';

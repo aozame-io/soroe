@@ -182,7 +182,7 @@
 | `src/testWidget/controller.ts`      | 16/25 | 22/25 | 見張り中・一部だけの実行・取り消しでのカバレッジの扱い                                                      |
 | `src/docgen/svelteSource.ts`        | 16/25 | 22/25 | 既定値、推論した型、`@typedef`                                                                              |
 | `src/svelteCsf/runtime.ts`          | 16/25 | 20/25 | 前の値に戻った状態も送ること、説明と parameters の合成                                                      |
-| `src/dev/serverChannel.ts`          | 19/25 | 21/25 | テスト画面のメッセージがサーバーに届くこと                                                                  |
+| `src/status/serverChannel.ts`       | 19/25 | 21/25 | テスト画面のメッセージがサーバーに届くこと                                                                  |
 | `src/indexer/csfIndexer.ts`         | 20/25 | 22/25 | `.test()` の項目のタグと親                                                                                  |
 | `src/coverage/html.ts`              | 8/18  | 17/18 | 行ごとの番号・回数・色、古いページを消すこと                                                                |
 | `src/tools/inspect.ts`              | 17/25 | 18/25 | globals を渡すこと。残りは文言と後片付け                                                                    |

@@ -12,7 +12,7 @@ import {
   COMPONENT_TEST_TYPE_ID,
   INITIAL_STATE,
   type TestWidgetState,
-} from '../../testWidget/state';
+} from '../../status/testWidgetState';
 import { t } from '../i18n';
 import type { App } from './app';
 import { openModal } from './modal';

@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import type { OnLoadCallback, OnResolveCallback, PluginBuilder } from 'bun';
 
-import { refreshResources, resourceText } from '../../src/angular/resources';
 import angularPlugin, { compileAngular } from '../../src/plugins/angular';
+import { refreshResources, resourceText } from '../../src/styles/angularResources';
 import { angularWorkspace, CARD } from './project';
 
 let root = '';

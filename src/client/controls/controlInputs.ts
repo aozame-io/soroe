@@ -4,8 +4,8 @@ import { muted } from '#ui/feedback';
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
-import { dateInput, fileInput, type Input, type Set } from './controls/pickers';
-import { unsetButton } from './controls/unset';
+import { dateInput, fileInput, type Input, type Set } from './pickers';
+import { unsetButton } from './unset';
 
 import f from '#ui/field.module.css';
 import s from './controls.module.css';

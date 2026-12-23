@@ -43,7 +43,7 @@ export function fallbackRefusal(
   config: ResolvedConfig,
   rules: HostRules,
 ): Response | undefined {
-  // The MCP endpoint has its own, wider rule for who may post (src/tools/mcpHttp.ts)
+  // The MCP endpoint has its own, wider rule for who may post (src/request/mcpHttp.ts)
   if (pathname === config.mcpEndpoint) return hostRefusal(req, rules, 'never');
   return hostRefusal(req, rules, pathname === SOCKET_PATH ? 'always' : 'writes');
 }

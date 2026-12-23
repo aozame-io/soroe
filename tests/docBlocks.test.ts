@@ -1,6 +1,8 @@
 /** Style-guide and text doc blocks and heading ids. */
 import { describe, expect, test } from 'bun:test';
 
+import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
+import { createSlugger } from '../src/client/mdx/slugs';
 import {
   Anchor,
   ColorItem,
@@ -14,9 +16,7 @@ import {
   Unstyled,
   Wrapper,
   anchorBlockIdFromId,
-} from '../src/client/mdx/blocks';
-import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
-import { createSlugger } from '../src/client/mdx/slugs';
+} from '../src/client/preview/mdx/blocks';
 import { mdx } from './docsPage';
 
 describe('style-guide blocks', () => {

@@ -6,11 +6,11 @@ import { describe, expect, spyOn, test } from 'bun:test';
 
 import { Component, createElement, memo, useState, type ReactNode } from 'react';
 
-import { useOf, useOf as resolveOf } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs, reactIslands } from '../src/client/mdx/jsx-runtime';
-import { DocsContainer } from '../src/client/mdx/reactBlocks';
-import { DomNode } from '../src/client/mdx/reactIslands';
-import { docsPage } from '../src/client/preview/mdxDocs';
+import { useOf, useOf as resolveOf } from '../src/client/preview/mdx/blocks';
+import { docsPage } from '../src/client/preview/mdx/mdxDocs';
+import { DocsContainer } from '../src/client/preview/mdx/reactBlocks';
+import { DomNode } from '../src/client/preview/mdx/reactIslands';
 import { GLOBALS_UPDATED, SET_GLOBALS } from '../src/coreEvents';
 import { flush } from './dom';
 import { attached, autodocs, csf, page, shared } from './reactDocsPage';
@@ -19,7 +19,7 @@ describe('React components on an MDX page', () => {
   test('importing the blocks turns React on for the page', async () => {
     expect(reactIslands()).toBeDefined();
     // What @soroe/soroe/storybook-compat gives docs pages when the project has React
-    const { loadDocsReact } = await import('../src/client/mdx/docsReactLoad');
+    const { loadDocsReact } = await import('../src/client/preview/mdx/docsReactLoad');
     expect(await loadDocsReact()).toHaveProperty('useOf');
   });
 

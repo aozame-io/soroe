@@ -3,10 +3,10 @@
  * `stories changed` (the stories a git change affects). Same arguments and output as Storybook
  * 11's, from soroe's own import graph (./graph.ts) instead of Vite's.
  */
-import { basename, normalize, resolve, sep } from 'node:path';
+import { normalize, resolve } from 'node:path';
 
-import { changedFiles, type ChangedFiles } from '../project/git';
 import { storiesFor, withBarrel } from '../project/graph';
+import { listChanged, storiesByFile, type StoryRef } from '../project/listChanged';
 import { previewTool } from './preview';
 import type { Project, Toolset } from './toolset';
 
@@ -14,7 +14,7 @@ const DEFAULT_MAX_DISTANCE = 3;
 /** At most this many unreachable changed files are named. */
 const MAX_UNREACHABLE = 20;
 
-type Match = { storyId: string; title: string; name: string; importPath: string; distance: number };
+type Match = StoryRef & { distance: number };
 type Clipped = { count: number; distances: number[] };
 type ComponentResult = {
   componentPath: string;
@@ -25,19 +25,6 @@ type ComponentResult = {
 
 const plural = (n: number, one: string, many = `${one}s`): string => (n === 1 ? one : many);
 const quoted = (files: string[]): string => files.map((f) => `\`${f}\``).join(', ');
-
-/** Story entries by their file (absolute), in index order. */
-function storiesByFile(project: Project): Map<string, Omit<Match, 'distance'>[]> {
-  const out = new Map<string, Omit<Match, 'distance'>[]>();
-  for (const e of Object.values(project.index.entries)) {
-    if (e.type !== 'story') continue;
-    const file = resolve(project.root, e.importPath);
-    const list = out.get(file) ?? [];
-    list.push({ storyId: e.id, title: e.title, name: e.name, importPath: e.importPath });
-    out.set(file, list);
-  }
-  return out;
-}
 
 async function lookUp(
   project: Project,
@@ -79,7 +66,7 @@ function clippedTail(c: Clipped, maxDistance: number): string {
   return `+${String(c.count)} more ${plural(c.count, 'story', 'stories')} at ${range} hidden by \`maxDistance: ${String(maxDistance)}\``;
 }
 
-const storyLine = (m: Omit<Match, 'distance'>): string =>
+const storyLine = (m: StoryRef): string =>
   `- \`${m.storyId}\`: ${m.title} / ${m.name} (\`${m.importPath}\`)`;
 
 function section(r: ComponentResult, maxDistance: number): string {
@@ -110,77 +97,6 @@ function section(r: ComponentResult, maxDistance: number): string {
   return lines.join('\n');
 }
 
-type Status = 'new' | 'modified' | 'affected';
-const RANK: Record<Status, number> = { new: 0, modified: 1, affected: 2 };
-/** Rendering source files; tests, types and tool configs are not. */
-const RENDERING = /\.(?:tsx?|jsx?|vue|svelte)$/u;
-const NOT_RENDERING =
-  /\.(?:test|spec|d)\.[cm]?[jt]sx?$|^(?:vite|vitest|soroe|eslint|prettier|tailwind|postcss)\.config\./u;
-
-/** Each story file's status for a change: new or modified where the change is closest. */
-async function changedStories(
-  project: Project,
-  files: ChangedFiles,
-): Promise<{ statuses: Map<string, Status>; unreachable: string[]; config: string[] }> {
-  const graph = await project.graph();
-  const statuses = new Map<string, Status>();
-  const unreachable: string[] = [];
-  const config: string[] = [];
-  const inProject = (abs: string): boolean => abs.startsWith(project.root + sep);
-  for (const file of new Set([...files.changed, ...files.new])) {
-    const absolute = resolve(files.root, file);
-    const hits = storiesFor(graph, [absolute]);
-    if (project.configFiles.includes(absolute)) config.push(file);
-    if (hits.length === 0) {
-      const name = basename(file);
-      const parts = file.split('/');
-      const skipped =
-        parts.some((s) => s.startsWith('.') || s === 'node_modules' || s === '__tests__') ||
-        parts[0] === 'scripts' ||
-        config.includes(file);
-      if (RENDERING.test(name) && !NOT_RENDERING.test(name) && !skipped) unreachable.push(file);
-      continue;
-    }
-    const closest = Math.min(...hits.map((h) => h.depth));
-    for (const { storyFile, depth } of hits) {
-      const status: Status =
-        files.new.has(file) && depth === 0 ? 'new' : depth === closest ? 'modified' : 'affected';
-      const before = statuses.get(storyFile);
-      if (before === undefined || RANK[status] < RANK[before]) statuses.set(storyFile, status);
-    }
-  }
-  // the project's own files first: they are the likeliest to be components
-  unreachable.sort(
-    (a, b) =>
-      Number(!inProject(resolve(files.root, a))) - Number(!inProject(resolve(files.root, b))),
-  );
-  return { statuses, unreachable, config };
-}
-
-type ChangedStory = Omit<Match, 'distance'> & { status: Status };
-
-/** The stories a git change affects (`since`: also what was committed since that ref), or why not. */
-export async function listChanged(
-  project: Project,
-  since: string | undefined,
-): Promise<{ stories: ChangedStory[]; unreachable: string[]; config: string[] } | string> {
-  const files = await changedFiles(project.root, since);
-  if (typeof files === 'string') return files;
-  const { statuses, unreachable, config } = await changedStories(project, files);
-  const byFile = storiesByFile(project);
-  const stories = [...statuses].flatMap(([file, status]) =>
-    (byFile.get(file) ?? []).map((s): ChangedStory => ({
-      storyId: s.storyId,
-      title: s.title,
-      name: s.name,
-      importPath: s.importPath,
-      status,
-    })),
-  );
-  stories.sort((a, b) => RANK[a.status] - RANK[b.status] || a.storyId.localeCompare(b.storyId));
-  return { stories, unreachable, config };
-}
-
 export const storiesToolset: Toolset = {
   id: 'stories',
   description: 'Find the stories that render a file, or that a change affects.',
@@ -205,7 +121,8 @@ export const storiesToolset: Toolset = {
         if (typeof changed === 'string')
           return { ok: false, markdown: changed, data: { since: ref } };
         const { stories, unreachable, config } = changed;
-        const count = (s: Status): number => stories.filter((x) => x.status === s).length;
+        const count = (s: (typeof stories)[number]['status']): number =>
+          stories.filter((x) => x.status === s).length;
         const counts = {
           new: count('new'),
           modified: count('modified'),

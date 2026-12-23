@@ -8,7 +8,7 @@ import { resolve, sep } from 'node:path';
 import type { ResolvedConfig } from '../config/config';
 import { changedFiles, git } from '../project/git';
 import { importGraph } from '../project/graph';
-import { listChanged } from '../tools/stories';
+import { listChanged } from '../project/listChanged';
 import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';
 

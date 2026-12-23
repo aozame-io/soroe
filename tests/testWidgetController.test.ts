@@ -2,8 +2,8 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
+import { a11yOutcome, coverageSummary, toTestCommand } from '../src/status/testWidgetState';
 import { readSettings, saveSettings } from '../src/testWidget/files';
-import { a11yOutcome, coverageSummary, toTestCommand } from '../src/testWidget/state';
 import {
   last,
   nextRun,

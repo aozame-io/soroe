@@ -6,7 +6,7 @@ import { isRecord } from '../../guards';
  */
 import type { PreparedStory } from '../../story/compose';
 import type { ArgTypes } from '../../types';
-import { keepWhileTyping, renderControls, type ControlsProps } from '../manager/controls';
+import { keepWhileTyping, renderControls, type ControlsProps } from '../controls/controls';
 import { serializeArgs, serializeArgTypes } from '../serialize';
 import {
   argTypesTabs,

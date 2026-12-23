@@ -2,7 +2,6 @@ import { join, relative, resolve } from 'node:path';
 
 import type { Server, TLSOptions } from 'bun';
 
-import { refreshResources } from '../angular/resources';
 import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from '../build/builder';
 import { addonManagers } from '../config/addonEntries';
 import { loadConfig, type ConfigOverrides } from '../config/config';
@@ -11,7 +10,10 @@ import { buildIndex } from '../indexer/indexer';
 import { log } from '../log';
 import { MOCKS_ENV } from '../mocking/modules';
 import { readableBy, type HostRules } from '../request/hosts';
+import { openJson } from '../request/openJson';
 import { reviewRoutes } from '../review/routes';
+import { serverLink } from '../status/serverChannel';
+import { refreshResources } from '../styles/angularResources';
 import { refreshStyles } from '../styles/dev';
 import { testWidget } from '../testWidget/controller';
 import { manifestRoutes } from '../tools/serveManifest';
@@ -22,12 +24,10 @@ import { changeDetection } from './changeDetection';
 import { previewOnlyUrl } from './cliUrls';
 import { devHeaders, devManager, previewPage } from './devPages';
 import { actionRoutes, fallbackRefusal, guardRoutes, SOCKET_PATH, warnIfOpen } from './routes';
-import { serverLink } from './serverChannel';
 import {
   htmlBundle,
   listen,
   logIndexUpdate,
-  openJson,
   openSockets,
   socketHandlers,
   type SocketData,

@@ -6,11 +6,11 @@ import { join } from 'node:path';
 
 import type { StoryResult } from '../src/client/preview/recorder';
 import { loadConfig, type ResolvedConfig } from '../src/config/config';
-import { serverStatuses } from '../src/dev/serverChannel';
 import { buildIndex } from '../src/indexer/indexer';
+import { serverStatuses } from '../src/status/serverChannel';
+import type { TestWidgetState } from '../src/status/testWidgetState';
 import { testWidget } from '../src/testWidget/controller';
 import type { spawnTests } from '../src/testWidget/spawn';
-import type { TestWidgetState } from '../src/testWidget/state';
 import type { WorkerMessage, WorkerOptions } from '../src/testWidget/worker';
 import type { StoryIndex } from '../src/types';
 

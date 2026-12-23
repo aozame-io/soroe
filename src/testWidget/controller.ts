@@ -5,15 +5,10 @@
  */
 import type { StoryResult } from '../client/preview/recorder';
 import type { ConfigOverrides, ResolvedConfig } from '../config/config';
-import { serverStatuses } from '../dev/serverChannel';
 import { log } from '../log';
 import type { TestSummary } from '../runner/runner';
+import { serverStatuses } from '../status/serverChannel';
 import { createStatusStore } from '../status/statusStore';
-import type { StoryIndex } from '../types';
-import { affectedStories, withTests } from './affected';
-import { resultBatch } from './batch';
-import { coverageDir, coverageResponse, readSettings, saveSettings } from './files';
-import { spawnTests, type TestProcess } from './spawn';
 import {
   A11Y_TYPE_ID,
   COMPONENT_TEST_TYPE_ID,
@@ -27,7 +22,12 @@ import {
   type TestConfig,
   type TestWidgetMessage,
   type TestWidgetState,
-} from './state';
+} from '../status/testWidgetState';
+import type { StoryIndex } from '../types';
+import { affectedStories, withTests } from './affected';
+import { resultBatch } from './batch';
+import { coverageDir, coverageResponse, readSettings, saveSettings } from './files';
+import { spawnTests, type TestProcess } from './spawn';
 
 type Loaded = { config: ResolvedConfig; index: StoryIndex };
 type RunRequest = {

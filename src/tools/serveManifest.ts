@@ -4,15 +4,15 @@
  * MCP endpoint whose tools read the same files, and the texts of the sidebar's search (src/search).
  */
 import type { ResolvedConfig } from '../config/config';
-import { openJson } from '../dev/serverParts';
 import { collectManifest, type Collected } from '../manifest/build';
 import { buildManifests, type ManifestFiles } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
 import { readableBy } from '../request/hosts';
+import { refusal } from '../request/mcpHttp';
+import { openJson } from '../request/openJson';
 import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
 import { mcpResponse } from './mcp';
-import { refusal } from './mcpHttp';
 import { toolSources } from './sources';
 import type { Project } from './toolset';
 

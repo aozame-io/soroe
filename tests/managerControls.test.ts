@@ -1,7 +1,7 @@
 /** The inputs of the Controls panel, one at a time. */
 import { describe, expect, test } from 'bun:test';
 
-import { controlFor } from '../src/client/manager/controlInputs';
+import { controlFor } from '../src/client/controls/controlInputs';
 import { setupDom } from './dom';
 
 setupDom('');

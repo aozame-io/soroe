@@ -2,7 +2,7 @@
 import { resolve, sep } from 'node:path';
 
 import { VERSION } from '../build/builder';
-import { refusal } from './mcpHttp';
+import { refusal } from '../request/mcpHttp';
 import { publishedMcp } from './published';
 
 export function previewMcp(

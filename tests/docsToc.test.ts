@@ -1,9 +1,9 @@
 /** The table of contents beside docs pages (`parameters.docs.toc`). */
 import { describe, expect, test } from 'bun:test';
 
-import { Canvas, Meta, Subheading } from '../src/client/mdx/blocks';
 import { Fragment, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
 import { renderDocs } from '../src/client/preview/docs';
+import { Canvas, Meta, Subheading } from '../src/client/preview/mdx/blocks';
 import { addTableOfContents, tocParameters } from '../src/client/preview/toc';
 import { cleanups, csf, index, mdx, page, vanilla } from './docsPage';
 

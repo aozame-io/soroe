@@ -77,7 +77,7 @@ describe('Controls panel', () => {
     req: { name: 'req', control: { type: 'boolean' }, type: { name: 'boolean', required: true } },
   };
   const render = async (options: unknown, types = argTypes): Promise<HTMLElement> => {
-    const { renderControls } = await import('../src/client/manager/controls');
+    const { renderControls } = await import('../src/client/controls/controls');
     return renderControls({
       options,
       args: {},

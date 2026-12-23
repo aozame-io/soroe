@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { ResolvedConfig } from '../config/config';
 import { log } from '../log';
-import { INITIAL_STATE, toTestConfig, type TestConfig } from './state';
+import { INITIAL_STATE, toTestConfig, type TestConfig } from '../status/testWidgetState';
 
 const settingsFile = (config: ResolvedConfig): Bun.BunFile =>
   Bun.file(join(config.cacheDir, 'test-widget.json'));

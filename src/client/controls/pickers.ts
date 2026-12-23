@@ -1,7 +1,7 @@
 import { h, valueOf } from '#ui/dom';
 
 /** The date and file controls, and what every control input is given. */
-import type { ControlConfig } from '../../../types';
+import type { ControlConfig } from '../../types';
 
 import f from '#ui/field.module.css';
 

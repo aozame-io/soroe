@@ -315,7 +315,7 @@ beforeAll(async () => {
       './Page.mdx': async () => {
         await flush(SLOW_LOAD);
         const { jsx } = await import('../src/client/mdx/jsx-runtime');
-        const { Canvas } = await import('../src/client/mdx/blocks');
+        const { Canvas } = await import('../src/client/preview/mdx/blocks');
         return { default: () => jsx(Canvas, { of: buttonStories['Primary'] }) };
       },
     },

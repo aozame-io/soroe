@@ -10,7 +10,11 @@ import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
 import { Button, Choice, Icon, Tool } from '#ui/jsx';
 
-import { A11Y_TYPE_ID, COMPONENT_TEST_TYPE_ID, type TestWidgetState } from '../../testWidget/state';
+import {
+  A11Y_TYPE_ID,
+  COMPONENT_TEST_TYPE_ID,
+  type TestWidgetState,
+} from '../../status/testWidgetState';
 import { t } from '../i18n';
 import type { App } from './app';
 import { relativeTime } from './relativeTime';

@@ -1,4 +1,3 @@
-import { globalTypesOf } from '../client/preview/previewAnnotations';
 /**
  * Merges several preview-level annotation objects (addon previews, then the user's preview)
  * into one, the way Storybook composes project annotations:
@@ -16,6 +15,7 @@ import { previewLayers, unwrapFactory } from '../csf/factoryTags';
 import { isRecord } from '../guards';
 import type { Preview } from '../types';
 import { deepMerge, runBeforeAll } from './compose';
+import { globalTypesOf } from './previewAnnotations';
 
 function merge<T>(records: Record<string, T>[]): Record<string, T> {
   return Object.fromEntries(records.flatMap((r) => Object.entries(r)));

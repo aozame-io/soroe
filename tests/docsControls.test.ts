@@ -1,9 +1,9 @@
 /** `<Controls>` on docs pages: an edit renders the story again, wherever it is on the page. */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { ArgTypes, Canvas, Controls, Meta } from '../src/client/mdx/blocks';
 import { jsx } from '../src/client/mdx/jsx-runtime';
 import { renderDocs, type DocsOptions } from '../src/client/preview/docs';
+import { ArgTypes, Canvas, Controls, Meta } from '../src/client/preview/mdx/blocks';
 import { RESET_STORY_ARGS, UPDATE_STORY_ARGS } from '../src/coreEvents';
 import type { CsfModule } from '../src/story/compose';
 import { emit } from '../src/story/hub';

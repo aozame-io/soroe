@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import type { StatusValue } from '../src/status/statusStore';
-import { INITIAL_STATE, type TestWidgetState } from '../src/testWidget/state';
+import { INITIAL_STATE, type TestWidgetState } from '../src/status/testWidgetState';
 import { flush, setupDom } from './dom';
 import {
   $,
