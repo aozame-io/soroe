@@ -39,6 +39,7 @@ differences is also added to the job summary. Change the folder with `--report` 
 - The story's content and 16 pixels around it; stories with `layout: 'fullscreen'` capture the whole
   viewport. A small centered button does not drown in empty space. `cropToViewport: true` captures the
   viewport as it is instead.
+- What a story renders outside its own element, such as a dialog or a menu in `<body>` (a portal), is captured too.
 - Before the screenshot, animations and transitions are finished, the text cursor is hidden, and fonts
   and images have loaded.
 - A screenshot that equals its baseline byte for byte passes at once. Otherwise more screenshots are

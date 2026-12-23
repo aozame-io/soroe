@@ -34,6 +34,9 @@ npm view @soroe/soroe dist-tags
 - アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
+- ストーリーが途中で描き直されても（`useArgs` で自分の args を変えたときなど）、`soroe test` は [play 関数](./writing-stories/play-function.md)を
+  最後まで実行します。以前は残りが飛ばされて、合格になっていました
+- [ビジュアルテスト](./writing-tests/visual-testing.md#what-is-captured)が、`<body>` に出るダイアログ・メニュー・トーストも撮ります
 - [ドキュメントページ](./writing-docs/autodocs.md)が、カタログ UI のライト / ダークに合わせて変わります。UI に合わせるストーリーの後ろの
   ページも同じです。ダークのとき、読み込み中に白く光ることもなくなりました
 - 背景ツールの灰色の名前が「明るい灰色」「濃い灰色」になり、[ダークモード](./addons/bundled/dark-mode.md)と見分けやすくなりました
@@ -170,4 +173,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 806f532c6550 -->
+<!-- translated from: 94ed2ef05295 -->

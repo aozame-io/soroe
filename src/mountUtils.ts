@@ -92,12 +92,14 @@ export class NoStoryMountedError extends Error {
 export function createMounter(
   prepared: PreparedStory,
   context: StoryContext,
-  render: (storyFn: () => RenderResult) => Promise<void>,
+  render: (storyFn: () => RenderResult, context: StoryContext) => Promise<void>,
   canvasElement: HTMLElement,
 ) {
   let mounted = false;
+  let shown = prepared.unboundStoryFn;
   const renderStory = async (fn: (ctx: StoryContext) => RenderResult): Promise<void> => {
-    await render(() => fn(context));
+    shown = fn;
+    await render(() => fn(context), context);
     mounted = true;
   };
   const mount: Mount = async (...ui: unknown[]) => {
@@ -109,6 +111,8 @@ export function createMounter(
     mount,
     /** Renders the story without building `canvas` (no `play`, or a `play` without `mount`). */
     renderStory: () => renderStory(prepared.unboundStoryFn),
+    /** Renders what is mounted again, with other args or globals. */
+    redraw: (next: StoryContext) => render(() => shown(next), next),
     get mounted(): boolean {
       return mounted;
     },

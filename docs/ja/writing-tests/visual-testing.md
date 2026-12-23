@@ -35,6 +35,7 @@ GitHub Actions では、違いの表がジョブのサマリーにも出ます�
 
 - ストーリーの内容と、その周り 16 ピクセルを撮ります。`layout: 'fullscreen'` のストーリーはビューポート全体を撮ります。中央に
   置いた小さなボタンが、広い余白に埋もれることはありません。`cropToViewport: true` にすると、ビューポートをそのまま撮ります。
+- ダイアログやメニューのように、ストーリーが自分の要素の外（`<body>`）に出すもの（ポータル）も撮ります。
 - 撮影の前に、アニメーションとトランジションを終わらせ、テキストカーソルを隠し、フォントと画像の読み込みを待ちます。
 - 基準画像とバイト単位で同じなら、その場で合格です。違えば、続けて 2 枚が同じになるまで撮り直すので、遅れて届いたリクエストや
   JavaScript のアニメーションで結果が変わることはありません。いつまでも止まらないページはその旨の説明付きで失敗します。
@@ -180,4 +181,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 501ac93ab17a -->
+<!-- translated from: 34373d5b9515 -->
