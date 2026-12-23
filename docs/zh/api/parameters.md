@@ -5,9 +5,12 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | 参数                                                     | 值                                                                                | 页面                                                                                    |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `layout`                                                 | `'padded'`（默认）、`'centered'`、`'fullscreen'`                                  | [故事布局](../configure/story-layout.md)                                                |
+| `htmlLang`                                               | 语言标签，例如 `'de'`：故事的 `lang`                                              | [语言](#language)                                                                       |
+| `docs.lang`                                              | 语言标签：文档页面中说明文字的 `lang`                                             | [语言](#language)                                                                       |
+| `docs.canvas.withToolbar`                                | `true` 在文档页面的故事上方添加缩放按钮                                           | [Doc blocks](../writing-docs/doc-blocks.md)                                             |
 | `actions.argTypesRegex`                                  | 字符串形式的正则表达式                                                            | [操作](../essentials/actions.md)                                                        |
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                       | [Backgrounds](../essentials/backgrounds.md)                                             |
-| `backgrounds.grid`                                       | `{ cellSize?, disable? }`                                                         | [Backgrounds](../essentials/backgrounds.md)                                             |
+| `backgrounds.grid`                                       | `{ cellSize?, cellAmount?, opacity?, offsetX?, offsetY?, disable? }`              | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `backgrounds.disable`                                    | `true` 移除该工具                                                                 | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                      | [视口](../essentials/viewport.md)                                                       |
 | `viewport.disable`                                       | `true` 移除该工具                                                                 | [视口](../essentials/viewport.md)                                                       |
@@ -19,7 +22,7 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `test.mockReset`、`test.clearMocks`、`test.restoreMocks` | 每个故事之前如何重置间谍函数                                                      | [交互测试](../writing-tests/interaction-testing.md#mocks-between-stories)               |
 | `test.dangerouslyIgnoreUnhandledErrors`                  | `true`：`play` 期间未被捕获的错误不会使故事失败                                   | [交互测试](../writing-tests/interaction-testing.md#unhandled-errors)                    |
 | `docs.description.component`、`docs.description.story`   | Markdown                                                                          | [Autodocs](../writing-docs/autodocs.md)                                                 |
-| `docs.source`                                            | `{ code, type, transform, language, format }`                                     | [“代码”面板](../writing-docs/code-panel.md)                                             |
+| `docs.source`                                            | `{ code, type, transform, language, format, dark }`                               | [“代码”面板](../writing-docs/code-panel.md)                                             |
 | `docs.canvas.sourceState`                                | `'shown'`、`'hidden'`、`'none'`                                                   | [Autodocs](../writing-docs/autodocs.md)                                                 |
 | `docs.story`                                             | `{ inline, height }`                                                              | [Autodocs](../writing-docs/autodocs.md#customizing-the-page)                            |
 | `docs.codePanel`                                         | `false` 隐藏“代码”标签页                                                          | [“代码”面板](../writing-docs/code-panel.md#hiding-the-tab)                              |
@@ -44,4 +47,29 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `nextjs`                                                 | `{ appDirectory, navigation, router, image }`                                     | [Next.js](../get-started/frameworks/nextjs.md)                                          |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                               |
 
-<!-- translated from: f02f89867efc -->
+## 语言 {#language}
+
+故事所在的页面标记为英语（`<html lang="en">`）。当故事显示其他语言的文字时，用 `parameters.htmlLang` 写明语言，这样屏幕阅读器能正确朗读，
+浏览器也会选用合适的字体和断行规则。与 Storybook 相同，它会成为故事根元素的 `lang` 属性，在文档页面中则加在每个故事上。
+
+`parameters.docs.lang` 用于你为组件写的文字：文档页面中组件、故事和 args 的说明都会带上 `lang`。Soroe 自己添加的文字仍使用界面语言。
+
+```tsx file=src/components/Greeting.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  // 这个组件的说明是用日语写的
+  parameters: { docs: { lang: 'ja' } },
+} satisfies Meta<typeof Button>;
+export default meta;
+
+export const German: StoryObj<typeof meta> = {
+  args: { label: 'Speichern' },
+  parameters: { htmlLang: 'de' },
+};
+```
+
+<!-- translated from: d3a76b4416d2 -->

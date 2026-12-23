@@ -5,6 +5,7 @@ import { muted } from '#ui/feedback';
 import type { ArgType, ControlConfig } from '../../types';
 import { t, uiLang } from '../i18n';
 import { dateInput, fileInput, type Input, type Set } from './controls/pickers';
+import { unsetButton } from './controls/unset';
 
 import f from '#ui/field.module.css';
 import s from './controls.module.css';
@@ -43,13 +44,16 @@ function booleanInput({ id, name, value, set }: Input): HTMLElement {
 
 function numberInput({ id, name, value, config, set }: Input): HTMLElement {
   const range = config.type === 'range';
-  const out = range ? h('output', { class: s['range-value'] }, text(value)) : null;
+  // Without a value the thumb is at the start and the number is `--`, as in Storybook
+  const out = range
+    ? h('output', { class: s['range-value'] }, value === undefined ? '--' : text(value))
+    : null;
   const input = h('input', {
     type: range ? 'range' : 'number',
     id,
     'aria-label': name,
     class: f['input'],
-    value: text(value),
+    value: range && value === undefined ? String(config.min ?? 0) : text(value),
     min: config.min,
     max: config.max,
     step: config.step ?? (range ? 1 : undefined),
@@ -237,14 +241,15 @@ export function controlFor(
   const input: (input: Input) => HTMLElement = Object.hasOwn(INPUTS, config.type)
     ? INPUTS[config.type]
     : textInput;
-  const el = input({
+  const given: Input = {
     id: `ctl-${idPrefix}${key}`,
     name: at.name ?? key,
     value,
     config,
     options: at.options ?? [],
     set,
-  });
+  };
+  const el = unsetButton(given, at.type, input) ?? input(given);
   if (at.table?.readonly === true) lock(el);
   return el;
 }

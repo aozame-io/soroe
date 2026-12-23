@@ -67,15 +67,9 @@ body[data-soroe-outline] #storybook-root * {
   outline: 1px solid color-mix(in srgb, var(--soroe-danger) 60%, transparent) !important;
 }
 
-/* background-size comes from the story's parameters: dom.ts */
+/* the lines come from the story's parameters: dom.ts */
 [data-soroe-grid] {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--soroe-accent) 12%, transparent) 1px, transparent 1px),
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--soroe-accent) 12%, transparent) 1px,
-      transparent 1px
-    ) !important;
+  background-blend-mode: difference !important;
 }
 
 #error-display {

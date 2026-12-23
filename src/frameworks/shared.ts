@@ -8,7 +8,7 @@
  *   show up in the Actions panel, and can be asserted in `play`.
  */
 import { send } from '../client/channel';
-import { serializable } from '../client/serialize';
+import { actionLog } from '../client/serialize';
 import { fn, type Mock } from '../fn';
 import { isRecord } from '../guards';
 import { type MockInstance, onMockCall } from '../spy';
@@ -47,7 +47,7 @@ export function reportAction(name: string, args: unknown[]): void {
     type: 'action',
     id: current.id,
     name,
-    args: args.map((a) => serializable(a)),
+    ...actionLog(args),
     time: Date.now(),
   });
 }

@@ -1,7 +1,6 @@
 /** Auto-generated docs page: description, every story rendered inline, args table, source. */
 import { readAnnotations } from '../../annotations';
 import { prepareStory, type CsfModule, type PreparedStory } from '../../compose';
-import { docgenDescription } from '../../docgen/argTypes';
 import { inferredComponent } from '../../docgen/registry';
 import { docsStories } from '../../docsStories';
 import { csfMeta } from '../../factoryTags';
@@ -12,13 +11,20 @@ import { highlightInto } from '../highlight';
 import { t, uiLang } from '../i18n';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
 import { createDocsArgs, type DocsArgs } from './docsArgs';
+import {
+  componentDescription,
+  docsParams,
+  storyDescription,
+  subtitleOf,
+} from './docsBlocks/description';
+import { canvasToolbar } from './docsBlocks/toolbar';
 import { storyControls } from './docsControls';
 import { frameStory, type StoryFrame } from './docsFrame';
 import { mountStories } from './docsMount';
-import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } from './docsParts';
+import { actionBar, type CanvasAction, copyButton, h } from './docsParts';
 import { docsTheme } from './docsTheme';
-import { componentIdOf, translateArgTypes, translator, type Translate } from './docsTranslate';
-import { applyBackground } from './dom';
+import { componentIdOf, translateArgTypes, translator } from './docsTranslate';
+import { applyBackground, setLang } from './dom';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
 
@@ -43,74 +49,14 @@ export type DocsOptions = {
 /** The options while the page is on screen. */
 export type DocsPage = DocsOptions & { args: DocsArgs };
 
-type DocsParams = {
-  description?: unknown;
-  source?: unknown;
-  disable?: unknown;
-  subtitle?: unknown;
-  canvas?: unknown;
-  story?: unknown;
-};
-
 /** `docs.canvas.sourceState` as Storybook: `'hidden'` (default), `'shown'` or `'none'`. */
 export function sourceShown(state: unknown): boolean | 'open' {
   if (state === 'none') return false;
   return state === 'shown' ? 'open' : true;
 }
 
-function docsParams(parameters: Record<string, unknown>): DocsParams {
-  const { docs } = parameters;
-  return isRecord(docs) ? docs : {};
-}
-
 const docsDisabled = (parameters: Record<string, unknown>): boolean =>
   docsParams(parameters).disable === true;
-
-function descriptionOf(params: DocsParams, key: 'component' | 'story'): string | undefined {
-  return isRecord(params.description) ? stringOr(params.description[key]) : undefined;
-}
-
-/** `text` is Markdown and wins over `html`, which was made from a comment. */
-function description(
-  text: string | undefined,
-  html: string | undefined,
-  translate: (text: string) => string | undefined,
-): HTMLElement | null {
-  const own = text ?? html;
-  if (own === undefined) return null;
-  const markdown = translate(own) ?? text;
-  return markdown === undefined ? rendered(own) : markdownish(markdown);
-}
-
-/** The component's description: `docs.description.component`, the meta's JSDoc, else docgen's. */
-export function componentDescription(
-  parameters: Record<string, unknown>,
-  component: unknown,
-  entry: IndexEntry,
-  translate: Translate,
-): HTMLElement | null {
-  const jsdoc = entry.description;
-  return description(
-    descriptionOf(docsParams(parameters), 'component') ??
-      (jsdoc === undefined ? docgenDescription(component) : undefined),
-    jsdoc,
-    (text) => translate({ kind: 'component', id: componentIdOf(entry.id), text }),
-  );
-}
-
-/** A story's description: `docs.description.story`, else its JSDoc. */
-export const storyDescription = (
-  parameters: Record<string, unknown>,
-  { id, description: jsdoc }: IndexEntry,
-  translate: Translate,
-): HTMLElement | null =>
-  description(descriptionOf(docsParams(parameters), 'story'), jsdoc, (text) =>
-    translate({ kind: 'story', id, text }),
-  );
-
-/** Storybook's `<Subtitle />`: `parameters.componentSubtitle`, else `docs.subtitle`. */
-export const subtitleOf = (parameters: Record<string, unknown>): string | undefined =>
-  stringOr(parameters['componentSubtitle']) ?? stringOr(docsParams(parameters).subtitle);
 
 function header(o: DocsOptions): HTMLElement {
   const meta = csfMeta(o.mod);
@@ -156,6 +102,8 @@ export type SectionShow = {
   actions?: readonly CanvasAction[];
   /** Wins over `parameters.docs.story`. */
   frame?: StoryFrame | undefined;
+  /** Wins over `parameters.docs.canvas.withToolbar`. */
+  toolbar?: boolean | undefined;
 };
 
 export function prepareDocsStory(o: DocsPage, s: IndexEntry): PreparedStory {
@@ -192,6 +140,7 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
     e.preventDefault();
     o.onNavigate(s.id);
   });
+  const ofCanvas = isRecord(params.canvas) ? params.canvas : {};
   const mount = h('div', { class: `docs-story sb-unstyled ${css['docs-mount']}` });
   const framed = frameStory(mount, s, params.story, show.frame);
   const layout = stringOr(prepared.parameters['layout'], 'padded');
@@ -205,7 +154,8 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
     },
     mount,
   );
-  applyBackground(canvas, globals, prepared.parameters);
+  applyBackground(canvas, globals, prepared.parameters, true);
+  setLang(mount, prepared.parameters['htmlLang']);
   const el = h(
     'section',
     { class: css['docs-story'], id: `anchor--${s.id}` },
@@ -213,11 +163,11 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
       ? null
       : h('div', { class: css['docs-story-head'] }, h('h3', {}, name), open),
     show.heading === false ? null : storyDescription(prepared.parameters, s, translate),
+    (show.toolbar ?? ofCanvas['withToolbar'] === true) ? canvasToolbar(mount, s.id) : null,
     canvas,
     actionBar(show.actions),
   );
-  const source =
-    show.source ?? sourceShown(isRecord(params.canvas) ? params.canvas['sourceState'] : undefined);
+  const source = show.source ?? sourceShown(ofCanvas['sourceState']);
   if (source !== false) {
     const write = appendSource(el, o, s, prepared, source === 'open');
     void write();
@@ -244,6 +194,7 @@ function appendSource(
     try {
       const info = await sourceFor(prepared, s, args, o.renderer);
       if (info === undefined || info.code === '') return;
+      if (info.dark !== undefined) details.dataset['soroeTheme'] = info.dark ? 'dark' : 'light';
       details.replaceChildren(
         h('summary', uiLang(), t('Show code')),
         copyButton(info.code),

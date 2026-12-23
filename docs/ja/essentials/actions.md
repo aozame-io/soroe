@@ -80,4 +80,22 @@ export const Default: StoryObj = {
 `actions('onOpen', 'onClose')` は、名前ごとに 1 つずつハンドラーを返します。`@soroe/soroe/storybook-compat` プラグインがあれば、
 `storybook/actions` のインポートも Soroe のものに解決されます。
 
-<!-- translated from: c8b79616ebc4 -->
+## `configureActions()` {#configureactions}
+
+`configureActions` は、Storybook と同じく、呼び出しの記録のしかたをカタログ全体について決めます。プレビューファイルで呼びます。
+
+```ts file=.soroe/preview.ts
+import { configureActions } from '@soroe/soroe/actions';
+
+configureActions({ limit: 20, clearOnStoryChange: false });
+
+export default {};
+```
+
+| オプション           | 意味                                                            |
+| -------------------- | --------------------------------------------------------------- |
+| `limit`              | パネルに残す件数（既定 50）。超えると古いものから消える         |
+| `clearOnStoryChange` | `false` で、ほかのストーリーを開いても記録を残す（既定 `true`） |
+| `depth`              | 呼び出しの引数を読み取る深さ（既定 10）                         |
+
+<!-- translated from: 02bd86a87e85 -->

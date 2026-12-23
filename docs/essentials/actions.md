@@ -79,3 +79,22 @@ export const Default: StoryObj = {
 
 `actions('onOpen', 'onClose')` returns one per name. With the `@soroe/soroe/storybook-compat` plugin,
 `storybook/actions` imports resolve here.
+
+## `configureActions()`
+
+`configureActions` sets how calls are logged for the whole catalog, as in Storybook. Call it in the
+preview file:
+
+```ts file=.soroe/preview.ts
+import { configureActions } from '@soroe/soroe/actions';
+
+configureActions({ limit: 20, clearOnStoryChange: false });
+
+export default {};
+```
+
+| Option               | Meaning                                                                 |
+| -------------------- | ----------------------------------------------------------------------- |
+| `limit`              | How many entries the panel keeps (default 50). The oldest go first      |
+| `clearOnStoryChange` | `false` keeps the entries when another story is opened (default `true`) |
+| `depth`              | How deep the arguments of a call are read (default 10)                  |

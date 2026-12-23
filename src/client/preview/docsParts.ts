@@ -42,7 +42,11 @@ function isRequired(at: ArgType): boolean {
   return typeof at.type === 'object' && at.type.required === true;
 }
 
-export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLElement {
+export function argsTable(
+  argTypes: Record<string, ArgType>,
+  args: Args,
+  lang?: unknown,
+): HTMLElement {
   // As the Controls panel: hidden rows and unmet `if` conditions are left out
   const rows = Object.entries(argTypes).filter(
     ([, at]) => at.table?.disable !== true && includeConditionalArg(at, args, {}),
@@ -62,7 +66,7 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
     for (const [sub, rowsOfSub] of groupBySubcategory(items)) {
       if (sub !== '')
         body.append(h('tr', { class: a['args-subcategory'] }, h('td', { colspan: '3' }, sub)));
-      for (const [key, at] of rowsOfSub) body.append(argRow(key, at));
+      for (const [key, at] of rowsOfSub) body.append(argRow(key, at, lang));
     }
     return body;
   });
@@ -73,7 +77,7 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   );
 }
 
-function argRow(key: string, at: ArgType): HTMLElement {
+function argRow(key: string, at: ArgType, lang: unknown): HTMLElement {
   const type = typeSummary(at);
   return h(
     'tr',
@@ -87,7 +91,8 @@ function argRow(key: string, at: ArgType): HTMLElement {
     h(
       'td',
       {},
-      at.description ?? '',
+      // `parameters.docs.lang`: only the description is the project's own words
+      h('span', typeof lang === 'string' && lang !== '' ? { lang } : {}, at.description ?? ''),
       type === undefined ? null : h('div', { class: a['args-type'] }, h('code', {}, type)),
     ),
     h('td', { 'data-label': t('Default') }, h('code', {}, defaultSummary(at))),

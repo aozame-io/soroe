@@ -42,8 +42,8 @@ export function createController(o: ControllerOptions) {
   const root = mustFind('#storybook-root');
   const docsRoot = mustFind('#docs-root');
   const errorEl = mustFind('#error-display');
-  const actions = createActions((id, name, args) => {
-    post({ type: 'action', id, name, args, time: Date.now() });
+  const actions = createActions((id, name, log) => {
+    post({ type: 'action', id, name, ...log, time: Date.now() });
   });
   let globals = initialGlobals;
   let current: Current | undefined;

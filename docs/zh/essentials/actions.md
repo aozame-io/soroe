@@ -76,4 +76,22 @@ export const Default: StoryObj = {
 
 `actions('onOpen', 'onClose')` 会为每个名称返回一个处理函数。使用 `@soroe/soroe/storybook-compat` 插件时，`storybook/actions` 的导入会解析到这里。
 
-<!-- translated from: c8b79616ebc4 -->
+## `configureActions()` {#configureactions}
+
+与 Storybook 相同，`configureActions` 为整个目录设置调用的记录方式。在预览文件中调用：
+
+```ts file=.soroe/preview.ts
+import { configureActions } from '@soroe/soroe/actions';
+
+configureActions({ limit: 20, clearOnStoryChange: false });
+
+export default {};
+```
+
+| 选项                 | 含义                                            |
+| -------------------- | ----------------------------------------------- |
+| `limit`              | 面板保留的条数（默认 50），超出时先移除最早的   |
+| `clearOnStoryChange` | `false` 在打开其他故事时保留记录（默认 `true`） |
+| `depth`              | 读取调用参数的深度（默认 10）                   |
+
+<!-- translated from: 02bd86a87e85 -->

@@ -229,7 +229,7 @@ test('an MDX page that `stories` lists first comes first, though `docs` finds it
   const { index } = await buildIndex({
     ...config,
     stories: ['docs/guide.mdx', ...config.stories],
-    storySort: undefined,
+    storySorts: [],
   });
   expect(Object.values(index.entries)[0]?.importPath).toBe('./docs/guide.mdx');
 });

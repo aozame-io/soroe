@@ -1,6 +1,8 @@
 /** Doc blocks for text: Heading, Subheading, Anchor and Markdown, as in Storybook. */
 import { dedent, highlightInto } from '../highlight';
+import { t } from '../i18n';
 import { jumpTo } from '../jump';
+import { copyButton } from '../preview/docsParts';
 import { toError } from '../preview/dom';
 import { append, block } from './jsx-runtime';
 import { activeScope } from './scope';
@@ -57,6 +59,25 @@ async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugge
   } catch (error) {
     target.textContent = toError(error).message;
     target.className = s['docs-error'] ?? '';
+  }
+}
+
+/**
+ * The fenced code of an MDX page that names its language (```` ```tsx ````), as a `<Source>`:
+ * highlighted, with a button that copies it. Code inside a story is the story's own.
+ */
+export function highlightFences(root: HTMLElement): void {
+  const boxed = s['docs-code-block'] ?? '';
+  for (const code of root.querySelectorAll<HTMLElement>('pre > code[class*="language-"]')) {
+    const pre = code.parentElement;
+    // Not what a `<Source>` or a story wrote
+    if (pre === null || code.closest(`.${boxed}, .sb-unstyled`) !== null) continue;
+    const text = code.textContent.replace(/\n$/u, '');
+    highlightInto(code, text);
+    const wrap = document.createElement('div');
+    wrap.className = boxed;
+    pre.replaceWith(wrap);
+    wrap.append(pre, copyButton(text, t('Copy code')));
   }
 }
 
