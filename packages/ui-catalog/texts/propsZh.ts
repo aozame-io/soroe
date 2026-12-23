@@ -826,4 +826,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
+  '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
+  'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
+    '显示操作的按钮的名称，要说明是哪一项的操作：`Actions for Buy milk`。',
+  'One to three, the most used one last: it is at the edge.':
+    '一到三个，最常用的放在最后：它在边上。',
+  'The row itself.': '行本身。',
 };
