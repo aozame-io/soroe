@@ -4,12 +4,18 @@ import { holdBeside } from './popup';
 const OPEN_AFTER = 400;
 const CLOSE_AFTER = 150;
 
+type Where = Parameters<typeof holdBeside>[2];
+const ABOVE: Where = { side: 'above', align: 'center' };
+
 /**
- * Shows the `[role="tooltip"]` in `anchor` beside the control before it, as WCAG 1.4.13 asks: it can
- * be pointed at, Escape takes it away, and it stays as long as the pointer or the focus does.
+ * Shows the last element in `anchor` (the tooltip, or a card) beside the control before it, as WCAG
+ * 1.4.13 asks: it can be pointed at, Escape takes it away, and it stays as long as the pointer or the
+ * focus does.
  */
-export function holdTooltip(anchor: HTMLElement): () => void {
-  const tip = anchor.querySelector<HTMLElement>(':scope > [role="tooltip"]');
+export function holdTooltip(anchor: HTMLElement, where: Where = ABOVE): () => void {
+  const tip = anchor.querySelector<HTMLElement>(
+    ':scope > [role="tooltip"], :scope > [popover]:last-child',
+  );
   if (tip === null) return () => undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let letGo: (() => void) | undefined;
@@ -30,7 +36,7 @@ export function holdTooltip(anchor: HTMLElement): () => void {
     const control = anchor.firstElementChild;
     if (letGo !== undefined || control === null) return;
     tip.showPopover();
-    const stopPlacing = holdBeside(tip, control, { side: 'above', align: 'center' });
+    const stopPlacing = holdBeside(tip, control, where);
     document.addEventListener('keydown', onKey, true);
     letGo = () => {
       stopPlacing();

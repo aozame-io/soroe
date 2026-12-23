@@ -38,7 +38,8 @@ export type TabsProps<Id extends string = string> = Pick<Look, 'accent'> & {
   id?: string | undefined;
   /** What the tabs switch, for screen readers. */
   label: string;
-  items: readonly { id: Id; title: ReactNode }[];
+  /** A tab with `disabled` is in the row, and can be neither chosen nor reached with the keys. */
+  items: readonly { id: Id; title: ReactNode; disabled?: boolean }[];
   selected: Id | undefined;
   onSelect: (id: Id) => void;
   className?: string | undefined;
@@ -58,13 +59,16 @@ export function Tabs<Id extends string>({
   className,
 }: TabsProps<Id>) {
   // With none selected, the Tab key still has to get in
-  const entry = items.some(({ id }) => id === selected) ? undefined : items[0]?.id;
+  const entry = items.some(({ id }) => id === selected)
+    ? undefined
+    : items.find(({ disabled }) => disabled !== true)?.id;
   return (
     <TabList aria-label={label} accent={accent} className={className}>
-      {items.map(({ id, title }) => (
+      {items.map(({ id, title, disabled }) => (
         <Tab
           key={id}
           selected={id === selected}
+          disabled={disabled === true}
           onClick={() => onSelect(id)}
           {...(own === undefined ? {} : { id: tabId(own, id) })}
           {...(own === undefined || id !== selected ? {} : { 'aria-controls': panelId(own) })}

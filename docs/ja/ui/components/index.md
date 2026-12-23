@@ -20,7 +20,7 @@
 
 どれが合うかは、[選ぶ](./choosing.md)にまとめてあります。
 
-- `Choice`、`Choices`、`Switch`、`SegmentedControl`: 少しのものを、全部見せて選ぶ
+- `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`: 少しのものを、全部見せて選ぶ
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`: 一覧から選ぶ
 - `Slider`、`RangeSlider`、`Rating`、`ColorPicker`: 値を選ぶ
 
@@ -33,7 +33,7 @@
 
 ## ページの上に開く {#open-something-over-the-page}
 
-- `Dialog`、`ConfirmDialog`、`Drawer`、`Popover`: [メニュー、ダイアログ、ポップオーバー](./overlays.md)
+- `Dialog`、`ConfirmDialog`、`Drawer`、`Popover`、`HoverCard`、`ContextMenu`: [メニュー、ダイアログ、ポップオーバー](./overlays.md)
 
 ## 移動する {#go-somewhere}
 
@@ -49,4 +49,4 @@
 
 - `AppLayout`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: 156368a9106b -->
+<!-- translated from: d661da687efa -->

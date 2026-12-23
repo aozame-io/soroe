@@ -114,6 +114,8 @@ export default function Waiting() {
 }
 ```
 
+`Skeleton` は文字の行の形です。`shape="circle"` は顔写真やアイコン、`shape="box"` は絵の代わりになります（例: `<Skeleton shape="box" height="120px" />`）。
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## 輪で見せる進み具合 {#progress-as-a-ring}
@@ -203,4 +205,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: fd6493da1d2d -->
+<!-- translated from: 0b430f45bc44 -->

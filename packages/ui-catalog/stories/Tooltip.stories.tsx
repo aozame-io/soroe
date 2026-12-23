@@ -1,7 +1,15 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
-import { Button, Tooltip, type TooltipProps } from '@soroe/ui/preact';
+import {
+  Avatar,
+  Button,
+  HoverCard,
+  Link,
+  Stack,
+  Tooltip,
+  type TooltipProps,
+} from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
 
@@ -11,10 +19,12 @@ import { inEnglish } from './language';
  * - Write only what people can do without: on touch screens it may never show
  * - It stays while the pointer moves onto the words. Escape hides it
  * - An icon button does not need it: `IconButton` shows its `label` this way already
+ * - `HoverCard` shows a card in the same way, below a link: a preview of what it leads to
  */
 const meta: Meta<TooltipProps> = {
   title: 'Components/Tooltip',
   component: Tooltip,
+  subcomponents: { HoverCard },
   args: {
     text: 'Everyone in the team sees it.',
     children: (control) => <Button {...control}>Share</Button>,
@@ -51,5 +61,41 @@ export const WithKeyboard: StoryObj<TooltipProps> = {
     await expect(tip).toBeVisible();
     await userEvent.click(canvas.getByRole('button'));
     await expect(tip).not.toBeVisible();
+  }),
+};
+
+/**
+ * A preview below a link. Everything in it is also on the page that the link leads to, because touch
+ * screens and screen readers do not get the card.
+ */
+export const Card: StoryObj<TooltipProps> = {
+  render: () => (
+    <Stack row gap="s">
+      <span>Owner</span>
+      <HoverCard
+        card={
+          <Stack row gap="m">
+            <Avatar name="Ada Lovelace" />
+            <span>
+              <strong>Ada Lovelace</strong>
+              <br />
+              <span>Design, Tokyo</span>
+            </span>
+          </Stack>
+        }
+      >
+        <Link href="#ada">Ada</Link>
+      </HoverCard>
+    </Stack>
+  ),
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const card = canvas.getByText('Design, Tokyo');
+    await expect(card).not.toBeVisible();
+    await userEvent.tab();
+    await expect(card).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect(card).not.toBeVisible();
+    await userEvent.hover(canvas.getByRole('link', { name: 'Ada' }));
+    await waitFor(() => expect(card).toBeVisible());
   }),
 };

@@ -162,6 +162,8 @@ export default function OrderTabs() {
 
 If each view should have an address of its own, they are pages: use a `NavList`.
 
+An item with `disabled: true` stays in the row, but cannot be chosen, and the arrow keys pass it.
+
 <!-- props: Tabs TabPanel -->
 
 ## Open and close

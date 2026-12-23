@@ -11,8 +11,29 @@
   animation: soroe-skeleton var(--soroe-motion-loop) ease-in-out infinite alternate;
 }
 
+.skeleton.is-circle > span,
+.skeleton.is-box > span {
+  width: 100%;
+  height: 100%;
+}
+
+.skeleton.is-circle > span {
+  border-radius: var(--soroe-radius-full);
+}
+
 .skeleton > span:last-child:not(:first-child) {
   width: 60%;
+}
+
+.skeleton.is-circle,
+.skeleton.is-box {
+  width: var(--soroe-control-l);
+  height: var(--soroe-control-l);
+}
+
+.skeleton.is-box {
+  width: 100%;
+  height: 120px;
 }
 
 @keyframes soroe-skeleton {

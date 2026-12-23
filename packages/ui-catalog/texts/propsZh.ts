@@ -394,4 +394,22 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`l` has room for a few characters in its middle.': '`l` 的中间可以写几个字符。',
   'In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself.':
     '显示在 `l` 中间、给眼睛看的文字，例如 `70%`。屏幕阅读器得到的是数值本身。',
+  'A preview of what the link leads to: a person, a page. Nothing that is only here, and nothing to press: a touch screen does not show it, and a screen reader goes on to the link.':
+    '链接所指内容的预览：一个人、一个页面。不要放只在这里才有的内容，也不要放可点击的东西：触摸屏不会显示它，屏幕阅读器会直接进入链接。',
+  'The side of the link that the card lines up with.': '卡片与链接的哪一侧对齐。',
+  'The link, or the name that the card says more about.': '链接，或者卡片要进一步说明的名称。',
+  'What the actions are for, for screen readers: `Actions for the file`.':
+    '这些操作针对什么，供屏幕阅读器使用：`Actions for the file`。',
+  'What the menu belongs to: a row, a card, a picture.':
+    '菜单所属的对象：一行、一张卡片、一张图片。',
+  'The choice, in a few words.': '用几个词说明选项。',
+  'What choosing it means: a price, what comes with it.': '选择它意味着什么：价格、附带的内容。',
+  'Before the words: an icon, a picture.': '放在文字前面：图标、图片。',
+  '`circle` for a face or an icon, `box` for a picture or a card. Left out, lines of text.':
+    '`circle` 用于头像或图标，`box` 用于图片或卡片。省略时为文字行。',
+  'Of a `circle` or a `box`, in any CSS length: `40px`, `100%`. A circle is as high as it is wide.':
+    '`circle` 或 `box` 的宽度，可用任何 CSS 长度：`40px`、`100%`。圆形的高度与宽度相同。',
+  'Of a `box`.': '`box` 的高度。',
+  'A tab with `disabled` is in the row, and can be neither chosen nor reached with the keys.':
+    '带 `disabled` 的标签页仍在这一行中，但不能选择，也不能用按键到达。',
 };

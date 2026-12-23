@@ -412,4 +412,24 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`l` has room for a few characters in its middle.': '`l` は真ん中に数文字を書けます。',
   'In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself.':
     '`l` の真ん中に出す文字。目で見るためのものです。例: `70%`。読み上げソフトには値そのものが伝わります。',
+  'A preview of what the link leads to: a person, a page. Nothing that is only here, and nothing to press: a touch screen does not show it, and a screen reader goes on to the link.':
+    'リンク先の予告。人やページのあらましを書きます。ここにしか無いことと、押すものは入れません。タッチの画面には出ず、読み上げソフトはそのままリンクへ進みます。',
+  'The side of the link that the card lines up with.': 'カードをリンクのどちら側にそろえるか。',
+  'The link, or the name that the card says more about.':
+    'リンク。または、カードが詳しく説明する名前。',
+  'What the actions are for, for screen readers: `Actions for the file`.':
+    '何に対する操作かを、読み上げソフトに伝える名前。例: `Actions for the file`。',
+  'What the menu belongs to: a row, a card, a picture.':
+    'このメニューの持ち主。行、カード、絵など。',
+  'The choice, in a few words.': '選択肢を数語で。',
+  'What choosing it means: a price, what comes with it.':
+    '選ぶとどうなるか。値段や、付いてくるものを書きます。',
+  'Before the words: an icon, a picture.': '言葉の前に置くアイコンや絵。',
+  '`circle` for a face or an icon, `box` for a picture or a card. Left out, lines of text.':
+    '`circle` は顔写真やアイコン、`box` は絵やカードの形。省くと文字の行になります。',
+  'Of a `circle` or a `box`, in any CSS length: `40px`, `100%`. A circle is as high as it is wide.':
+    '`circle` と `box` の幅。CSS の長さで書きます。例: `40px`、`100%`。丸の高さは幅と同じになります。',
+  'Of a `box`.': '`box` の高さ。',
+  'A tab with `disabled` is in the row, and can be neither chosen nor reached with the keys.':
+    '`disabled` を付けたタブは並びには出ますが、選べず、キーでも行けません。',
 };

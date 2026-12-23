@@ -114,6 +114,8 @@ export default function Waiting() {
 }
 ```
 
+A `Skeleton` is lines of text. With `shape="circle"` it stands for a face or an icon, with `shape="box"` for a picture: `<Skeleton shape="box" height="120px" />`.
+
 <!-- props: Progress Spinner Skeleton -->
 
 ## Progress as a ring

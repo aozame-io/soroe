@@ -114,6 +114,11 @@
 
 - `Choices` でまとめ、`label` に質問を書く。`radio` は同じ `name` を付ける
 - 選択肢が 6 つを超えたら `Select`、押した時に効く入・切は `Switch`
+- `ChoiceCard` は同じものをカードの形にしたもの。数が少なく、それぞれに 1 行の説明が要る選択肢に使う
+
+## components-choice--cards
+
+カードの形。カードのどこを押しても選べる。キーはラジオボタンと同じ。
 
 ## components-colorpicker
 
@@ -305,6 +310,11 @@
 - 項目を選ぶと閉じる。`checked` のある項目は続けて選べるように開いたまま
 - 矢印・Home・End・頭文字で動き、Escape か外側のクリックで閉じる
 - アイコンだけにするときも、`label` に名前を書く
+- `ContextMenu` は同じ一覧を、右クリックなどでコンテキストメニューを求めた場所に開く
+
+## components-menubutton--right-click
+
+同じ操作を、右クリック、長押し、Shift+F10、メニューキーで開く。そこを探さない人もいるので、見える所にも `Menu` を置く。
 
 ## components-meter
 
@@ -316,6 +326,10 @@
 ## components-meter--loading
 
 読み込む前の形です。読み上げは `Spinner` の `label` に任せます。
+
+## components-meter--shapes
+
+文字の行の横に、顔写真の丸と、絵の四角を並べた見本。
 
 ## components-navigation
 
@@ -463,6 +477,10 @@
 - Tab キーで行くのは選んだタブだけ。左右の矢印・Home・End で、ほかのタブを選ぶ
 - 幅が足りなければ横にスクロールする
 
+## components-tabs--disabled
+
+今は選べないタブが 1 つある。矢印キーはそのタブを飛ばす。
+
 ## components-tabs--own
 
 `Tabs` の引数で足りないときは、`TabList` と `Tab` で組む。
@@ -542,6 +560,11 @@
 - 無くても使えることだけを書く。タッチの画面では出ないことがある
 - 出た言葉の上へポインターを動かしても消えない。Escape で消える
 - アイコンだけのボタンの名前は `IconButton` の `label` がそのまま出すので、これは要らない
+- `HoverCard` は同じ出し方で、リンクの下にカードを出す。リンク先の予告に使う
+
+## components-tooltip--card
+
+リンクの下に出る予告。タッチの画面と読み上げソフトにはカードが出ないので、中身はどれもリンク先のページにも置く。
 
 ## components-tooltip--open
 
