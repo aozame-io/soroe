@@ -21,7 +21,7 @@ import type { CsfModule } from './compose';
 import { loadConfig, type ResolvedConfig } from './config';
 import { isRecord } from './guards';
 import { runtimeMockPlugin } from './mocking/modules';
-import { titleFor } from './storiesSpec';
+import { isDataFile, titleFor } from './storiesSpec';
 import {
   projectPreview,
   registerStoryTests,
@@ -126,7 +126,7 @@ export async function testAllStories(options: BunStoryTestOptions = {}): Promise
     ),
   );
   const files = [...new Set(found.flat())]
-    .filter((f) => !f.includes('/node_modules/'))
+    .filter((f) => !f.includes('/node_modules/') && !isDataFile(f))
     .filter((f) => options.filter === undefined || relative(root, f).includes(options.filter))
     .toSorted();
   const modules = await Promise.all(

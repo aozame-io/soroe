@@ -24,6 +24,9 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [A page with the stories a pull request changed](./sharing/compare.md#the-stories-that-changed), in the built catalog,
+  with `soroe build --review <ref>`
+
 - A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`

@@ -12,6 +12,7 @@ export default defineConfig({
     './addons/tools',
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
+    '@soroe/addon-flow',
     '@soroe/soroe/addons/themes',
     '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/react-i18next',

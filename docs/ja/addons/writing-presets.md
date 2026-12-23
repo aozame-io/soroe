@@ -119,6 +119,12 @@ const labels: Indexer = {
 export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
 ```
 
+`stories(entries, options)` は、プロジェクトの `stories` にファイルを足します。使う人が設定に書く必要はありません。これも Storybook と同じです。glob はプロジェクトのルートから書きます。
+
+```ts nocheck
+export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json'];
+```
+
 ## マニフェストを足す {#adding-manifests}
 
 _0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
@@ -146,4 +152,4 @@ export const experimental_manifests = async (
 してください。Soroe がこれを呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` は
 こうしたプリセットの 1 つです。
 
-<!-- translated from: 944c2a6d454c -->
+<!-- translated from: 5f6341f4e78c -->

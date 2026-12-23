@@ -355,6 +355,11 @@ description = "docs/ の訳（docs/ja・docs/zh）のうち、まだ無いもの
 depends = ["setup"]
 run = "bun scripts/docsTranslations.ts"
 
+[tasks."docs:ja"]
+description = "main から変えた docs/ja のページを yomiyasu（.claude/skills/yomiyasu）の検査にかけ、読みにくい所と、意味が変わったかもしれない所を並べる（python3 が要る。決まりは docs/_translations.md）。ページを名指しするなら `mise run docs:ja -- docs/ja/faq.md`"
+depends = ["setup"]
+run = "bun scripts/japaneseDocs.ts"
+
 [tasks."docs:screenshots"]
 description = "README と docs/ の画面（docs/images/*.png）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする）"
 depends = ["setup"]
