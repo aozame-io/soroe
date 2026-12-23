@@ -8,7 +8,18 @@ import { join } from 'node:path';
 
 import { generateDtsBundle } from 'dts-bundle-generator';
 
-import { buildUi, FRAME_ENTRY, FRAMEWORKS, SOURCES, type Framework } from './build';
+import {
+  buildUi,
+  FRAME_ENTRY,
+  FRAMEWORKS,
+  NAMED,
+  NO_STYLE,
+  PROVIDER_STYLES,
+  SINGLE,
+  SOURCES,
+  styleName,
+  type Framework,
+} from './build';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
@@ -68,29 +79,51 @@ function frameDeclarations(config: string): string {
 const since = (framework: Framework): string =>
   `>=${own.devDependencies[framework].split('.')[0] ?? ''}`;
 
+/** What runs a server without a bundler, in the names of `exports` and `imports`. */
+const SERVERS = ['workerd', 'worker', 'edge-light', 'deno', 'bun', 'node'];
+
 /**
- * Which script runs where (`exports` conditions, the first that fits). A bundler takes the components
- * that import their CSS, also for the HTML it draws on a server: Next.js mixes what a server component
- * imports with what a client component imports, and two copies would not share the provider. What runs a
- * server without a bundler takes the single file. For hono/jsx a server comes first, bundled or not,
- * because its provider has to bring the styles.
+ * What is taken where (the conditions of `exports` and `imports`, the first that fits): `styled` where a
+ * bundler reads the scripts, `server` where something runs them as they are. A bundler takes the
+ * components that import their CSS, also for the HTML it draws on a server: Next.js mixes what a server
+ * component imports with what a client component imports, and two copies would not share the provider.
+ * For hono/jsx a server comes first, bundled or not, because its provider has to bring the styles.
  */
-const entry = (framework: Framework): Record<string, string> => {
-  const styled = `./${framework}/index.js`;
-  const server = `./${framework}.server.js`;
+const where = (framework: Framework, styled: string, server: string): Record<string, string> => {
   const bundled = { module: styled };
   return {
-    types: `./${framework}.d.ts`,
     ...(framework === 'react' ? { 'react-server': styled } : {}),
     ...(framework === 'hono' ? {} : bundled),
-    ...Object.fromEntries(
-      ['workerd', 'worker', 'edge-light', 'deno', 'bun', 'node'].map((name) => [name, server]),
-    ),
+    ...Object.fromEntries(SERVERS.map((name) => [name, server])),
     browser: styled,
     ...bundled,
     default: server,
   };
 };
+
+/** Which script runs where. Only Preact has all components in one file for a server too (build.ts). */
+const entry = (framework: Framework): Record<string, string> => {
+  const styled = `./${framework}/index.js`;
+  const single = SINGLE.some((name) => name === framework);
+  return {
+    types: `./${framework}.d.ts`,
+    ...where(framework, styled, single ? `./${framework}.server.js` : styled),
+  };
+};
+
+/**
+ * What the scripts of a framework import under a name (`imports` of the package.json beside them): their
+ * CSS where a bundler reads them, and an empty script where nothing can import CSS. The order is that
+ * of `exports`, so that the two never disagree. The CSS is outside their folder, where `imports` reaches
+ * only through the package's own name. hono's provider gets all the CSS as text where the components
+ * bring none.
+ */
+const named = (framework: Framework): Record<string, Record<string, string>> => ({
+  [styleName('*')]: where(framework, `${own.name}/styles/*`, `./${NO_STYLE}`),
+  ...(framework === 'hono'
+    ? { [PROVIDER_STYLES]: where(framework, './noStyles.js', './allStyles.js') }
+    : {}),
+});
 
 const TEXTS = ['README.md', 'LICENSE'];
 /** The typeface: `fonts.css` names the files beside it. The license of the fonts goes with them. */
@@ -144,7 +177,8 @@ export async function packUi(outdir: string): Promise<void> {
       directory: 'packages/ui',
     },
     files: [
-      ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
+      ...FRAMEWORKS.flatMap((f) => [f, `${f}.d.ts`]),
+      ...SINGLE.map((f) => `${f}.server.js`),
       'frame.js',
       'frame.d.ts',
       'styles',
@@ -157,6 +191,8 @@ export async function packUi(outdir: string): Promise<void> {
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
       './frame': { types: './frame.d.ts', default: './frame.js' },
+      // For the scripts themselves (`imports` above); an app imports components, which bring theirs
+      './styles/*.css': './styles/*.css',
       './styles.css': './styles.css',
       './fonts.css': './fonts.css',
       './package.json': './package.json',
@@ -171,7 +207,13 @@ export async function packUi(outdir: string): Promise<void> {
     write('package.json', manifest),
     // Bun 1.5 keeps every stylesheet of the package when `sideEffects` is a list. Each folder says it
     // for its own files instead, which all bundlers read.
-    ...FRAMEWORKS.map((f) => write(`${f}/package.json`, { type: 'module', sideEffects: false })),
+    ...FRAMEWORKS.map((f) =>
+      write(`${f}/package.json`, {
+        type: 'module',
+        sideEffects: false,
+        ...(NAMED.some((name) => name === f) ? { imports: named(f) } : {}),
+      }),
+    ),
     write('styles/package.json', { sideEffects: true }),
   ]);
 }
