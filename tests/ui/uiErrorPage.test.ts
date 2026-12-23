@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { jsx } from '../../vendor/preact';
-import { setupDom } from '../dom';
+import { flush, setupDom } from '../dom';
 import { all, clear, draw, one } from '../stage';
 
 setupDom();
@@ -27,12 +27,15 @@ describe('the words of a kind', () => {
     expect(one('p').textContent).toBe(en.errors.notFound.text);
     expect(all('[role="alert"], details')).toEqual([]);
   });
-  test('the language of the provider changes them', () => {
+  test('the language of the provider changes them', async () => {
     draw(ui.UiProvider, {
       locale: 'ja',
       words: { ja },
       children: jsx(ui.ErrorPage, { kind: 'offline' }),
     });
+    // Without this wait, the clock tests of uiTexts.test.ts time out when they run after this file.
+    // Why a provider that is taken away before its effects ran does that is not tracked down yet
+    await flush(60);
     expect(one('h1').textContent).toBe('インターネットにつながっていません');
   });
   test('a kind left out is an error of the server', () => {
