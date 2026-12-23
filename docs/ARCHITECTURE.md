@@ -122,6 +122,21 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 ファイルを動かすときは `mise run move -- <今の場所> <新しい場所>` を使う。import、`package.json` の `exports`、設定、
 ドキュメントに書いたパスまで一緒に直す。
 
-## これから直す所
+## 試験の置き場所（`tests/`）
 
-- `tests/`（約 400 ファイル）を、`src/` と同じ話題のフォルダに分ける
+試験は、確かめる相手と同じ話題のフォルダに入れる。`tests/` の直下に `*.test.ts` を置くと `lint:arch` が落ちる（places）。
+直下にあるのは、試験どうしで使う補助（`dom.ts`・`helpers.ts`・`chrome.ts` など）と、手で起こすスクリプトだけ。
+
+| フォルダ                             | 確かめる相手                                                      |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `manager`・`preview`・`docs`         | マネージャーの画面、プレビュー、ドキュメントのページと MDX        |
+| `addons`・`compat`                   | 同梱のアドオンと `packages/addon-*`、Storybook のアドオン互換     |
+| `ui`                                 | デザインシステム（`packages/ui`）を本体の画面から使う所           |
+| `story`・`indexer`・`docgen`         | ストーリーを動かす仕組み、CSF と索引、props の読み取り            |
+| `renderers`・`frameworks`・`angular` | フレームワークごとの描画、メタフレームワークとコンパイル、Angular |
+| `build`・`dev`・`runner`・`tools`    | 設定と CLI とビルド、dev サーバー、`soroe test`、AI 向けの道具    |
+| `repo`                               | リポジトリの決まり（構成、公開物、リリース、サイト）              |
+| `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                               |
+| `fixtures`                           | 試験が読むファイル                                                |
+
+試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。
