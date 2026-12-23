@@ -46,6 +46,10 @@ export type Words = {
   moveUp: string;
   moveDown: string;
   moved: (title: string, place: number, count: number) => string;
+  /** Rating: `3 of 5`. Also a rating that is only shown, which may be `4.5`. */
+  outOf: (value: number, max: number) => string;
+  /** AvatarGroup: the people that are not shown. */
+  more: (count: number) => string;
 };
 
 export const en: Words = {
@@ -85,6 +89,8 @@ export const en: Words = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   moved: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
+  outOf: (value, max) => `${String(value)} of ${String(max)}`,
+  more: (count) => `${String(count)} more`,
 };
 
 export const ja: Words = {
@@ -121,6 +127,8 @@ export const ja: Words = {
   moveUp: '上へ',
   moveDown: '下へ',
   moved: (title, place, count) => `${title}、${String(count)} 件中 ${String(place)} 番目`,
+  outOf: (value, max) => `${String(max)} のうち ${String(value)}`,
+  more: (count) => `ほか ${String(count)} 人`,
 };
 
 export const zhHans: Words = {
@@ -157,6 +165,8 @@ export const zhHans: Words = {
   moveUp: '上移',
   moveDown: '下移',
   moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
+  outOf: (value, max) => `${String(value)}（满分 ${String(max)}）`,
+  more: (count) => `另外 ${String(count)} 人`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

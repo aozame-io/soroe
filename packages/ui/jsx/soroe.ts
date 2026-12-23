@@ -14,7 +14,7 @@ export {
   type IconButtonProps,
 } from './button';
 export { Dialog, DialogActions, type DialogProps } from './dialog';
-export { Empty, ErrorBox, Muted, type ErrorBoxProps } from './feedback';
+export { Empty, ErrorBox, Muted, type EmptyProps, type ErrorBoxProps } from './feedback';
 export {
   Choice,
   Choices,

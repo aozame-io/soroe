@@ -92,6 +92,58 @@ export default function Products() {
 
 <!-- props: Grid Card -->
 
+## The parts of a card
+
+`title`, `actions` and `footer` put the usual parts of a `Card` in their places. With `level`, the title is a heading.
+
+```tsx file=src/Members.tsx live
+import { Badge, Button, Card } from '@soroe/ui/react';
+
+export default function Members() {
+  return (
+    <Card
+      title="Members"
+      level={2}
+      actions={
+        <>
+          <Badge>3</Badge>
+          <Button size="s">Invite…</Button>
+        </>
+      }
+      footer="Changed 2 days ago"
+    >
+      Everyone here can edit this project.
+    </Card>
+  );
+}
+```
+
+<!-- props: Card -->
+
+## A box that keeps its shape
+
+`AspectRatio` keeps the shape of a picture, a video or a map at any width, so that the page does not jump when it arrives. What is
+in it fills the box and is cut at the edges.
+
+```tsx file=src/Cover.tsx live
+import { AspectRatio } from '@soroe/ui/react';
+
+export default function Cover() {
+  return (
+    <div style={{ maxWidth: 320 }}>
+      <AspectRatio ratio={16 / 9}>
+        <svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hills">
+          <rect width="40" height="40" fill="#bcd7f5" />
+          <path d="M0 30 Q10 16 20 28 T40 24 V40 H0Z" fill="#3f8f6b" />
+        </svg>
+      </AspectRatio>
+    </div>
+  );
+}
+```
+
+<!-- props: AspectRatio -->
+
 ## Headings and lines
 
 The size of a `Heading` follows from its `level`. Choose the level by where it is in the page, not by how large it should be. One

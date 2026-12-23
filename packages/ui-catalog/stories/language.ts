@@ -1,8 +1,13 @@
 /** The language chosen in the toolbar, for the text of the stories (../translated.ts). */
 import { ja } from './wordsJa';
+import { jaShow } from './wordsShowJa';
+import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
-const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = { ja, zh };
+const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ja: { ...ja, ...jaShow },
+  zh: { ...zh, ...zhShow },
+};
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */
 export const languageOf = (globals: Record<string, unknown>): string =>

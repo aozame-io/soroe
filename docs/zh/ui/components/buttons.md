@@ -93,4 +93,24 @@ export default function CopyLink() {
 
 <!-- props: CopyButton -->
 
-<!-- translated from: 1a1569d2f79e -->
+## 成组的按钮 {#buttons-that-belong-together}
+
+`ButtonGroup` 把后退和前进这类为同一件事服务的按钮连成一个形状。在 `label` 中写明它们的共同用途。要从几项中选一项，请用
+[`SegmentedControl`](./choosing.md#one-of-a-few)。
+
+```tsx file=src/History.tsx live
+import { Button, ButtonGroup } from '@soroe/ui/react';
+
+export default function History() {
+  return (
+    <ButtonGroup label="History">
+      <Button>Undo</Button>
+      <Button>Redo</Button>
+    </ButtonGroup>
+  );
+}
+```
+
+<!-- props: ButtonGroup -->
+
+<!-- translated from: 93039131e09e -->

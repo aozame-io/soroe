@@ -124,18 +124,42 @@ test('every move is in a list, in words', () => {
   ]);
 });
 
-test('a scenario dims the rest', () => {
-  const dimmed = (): number => all('*').filter((e) => e.classList.value.includes('is-off')).length;
+test('a scenario dims the rest: the screens and the moves that it does not pass', () => {
+  const off = (el: Element): boolean => el.classList.value.includes('is-off');
+  const dimmed = (): string[] =>
+    all('*')
+      .filter(off)
+      .map((el) => (el instanceof SVGElement ? 'line' : el.textContent))
+      .toSorted();
   const press = (name: string): void =>
     all('button')
       .find((b) => b.textContent === name)
       ?.click();
-  expect(dimmed()).toBe(0);
+  expect(all('button[aria-pressed="true"]').map((b) => b.textContent)).toEqual(['All']);
+  expect(dimmed()).toEqual([]);
   press('Buy');
   expect(all('button[aria-pressed="true"]').map((b) => b.textContent)).toEqual(['Buy']);
-  expect(dimmed()).toBeGreaterThan(0);
+  // "Buy" goes from the shop to "Paid?": the two other screens, the two lines to them and the name of one
+  const named = (name: string): string =>
+    all('*').find((el) => off(el) && el.textContent.startsWith(name))?.textContent ?? `no ${name}`;
+  expect(dimmed()).toEqual([named('Gone'), named('Later'), 'No', 'line', 'line'].toSorted());
+  expect(all('path[marker-end]').map(off)).toEqual([false, true, true]);
   press('All');
-  expect(dimmed()).toBe(0);
+  expect(dimmed()).toEqual([]);
+});
+
+test('without scenarios there is nothing to choose, and a screen with one story has no menu', () => {
+  // (the shop has two stories, "Gone" has one)
+  expect(all('select')).toHaveLength(1);
+  const page = flowPage({
+    epic: 'ONE',
+    nodes: [{ id: 'shop', data: { label: 'Shop', stories: [{ id: 'shop--list' }] } }],
+    edges: [],
+  });
+  expect(
+    [...page.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent),
+  ).toEqual(['Zoom out', 'Zoom in', 'Fit']);
+  expect(page.querySelectorAll('select')).toHaveLength(0);
 });
 
 test('zoom', () => {

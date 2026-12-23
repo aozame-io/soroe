@@ -252,4 +252,125 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 211e2b1ab94a -->
+## 多个人 {#several-people}
+
+`AvatarGroup` 在很小的地方显示多个人。超过 `max` 的部分显示为数字，屏幕阅读器会用文字读出。图片无法加载的 `Avatar` 显示名字的首字母，
+`square` 用于团队或项目。
+
+```tsx file=src/Team.tsx live
+import { Avatar, AvatarGroup, Stack } from '@soroe/ui/react';
+
+const people = [
+  { name: 'Aoi Tanaka' },
+  { name: 'Ben Okafor' },
+  { name: 'Chloé Martin' },
+  { name: 'Dai Nguyen' },
+  { name: 'Eva Novak' },
+];
+
+export default function Team() {
+  return (
+    <Stack row>
+      <Avatar name="Design team" square />
+      <AvatarGroup label="Members" people={people} max={3} />
+    </Stack>
+  );
+}
+```
+
+<!-- props: AvatarGroup -->
+
+## 重要的数字 {#numbers-that-matter}
+
+`Stat` 显示一个数字，连同它的名称和变化。`value` 按读者所在国家的格式书写。`trend` 的箭头不会被读出，所以方向要用 `change` 的文字说明。
+上升不一定是好事：用 `tone` 表明变化是好是坏。
+
+```tsx file=src/Today.tsx live
+import { Card, Grid, Stat } from '@soroe/ui/react';
+
+export default function Today() {
+  return (
+    <Grid>
+      <Card>
+        <Stat
+          label="Orders today"
+          value="1,204"
+          change="12% more than yesterday"
+          trend="up"
+          tone="success"
+        />
+      </Card>
+      <Card>
+        <Stat
+          label="Failed payments"
+          value="18"
+          change="5 more than yesterday"
+          trend="up"
+          tone="danger"
+        />
+      </Card>
+    </Grid>
+  );
+}
+```
+
+<!-- props: Stat -->
+
+## 发生了什么，以及何时发生 {#what-happened-and-when}
+
+`Timeline` 是沿着一条线列出已发生事件的有序列表。`tone` 和 `icon` 是给眼睛看的，所以同样的意思也要写在 `title` 中。
+`RelativeTime` 用距离现在多久来表示一个时刻，措辞随语言而定，指向它时显示准确的时间。传入 `now` 时从那个时刻算起，服务器与浏览器写出的内容相同；
+不传则跟随时钟。
+
+```tsx file=src/OrderHistory.tsx live
+import { RelativeTime, Timeline, TimelineItem } from '@soroe/ui/react';
+
+const now = '2026-12-22T12:00:00Z';
+
+export default function OrderHistory() {
+  return (
+    <Timeline label="History of the order">
+      <TimelineItem
+        title="Order received"
+        time={<RelativeTime date="2026-12-20T09:12:00Z" now={now} />}
+      />
+      <TimelineItem title="Paid" time={<RelativeTime date="2026-12-20T09:13:00Z" now={now} />}>
+        By card ending in 4242.
+      </TimelineItem>
+      <TimelineItem
+        title="Sent"
+        time={<RelativeTime date="2026-12-22T11:20:00Z" now={now} />}
+        tone="accent"
+      />
+    </Timeline>
+  );
+}
+```
+
+<!-- props: Timeline TimelineItem RelativeTime -->
+
+## 搜索的词 {#words-that-were-searched-for}
+
+`Highlight` 在文字中标出搜索的词，不区分大小写。
+
+```tsx file=src/Results.tsx live
+import { Highlight, Stack } from '@soroe/ui/react';
+
+const titles = ['Button with an icon', 'Buttons joined together', 'Radio button'];
+
+export default function Results() {
+  return (
+    <Stack gap="s">
+      {titles.map((title) => (
+        <span key={title}>
+          <Highlight query="button">{title}</Highlight>
+        </span>
+      ))}
+    </Stack>
+  );
+}
+```
+
+<!-- props: Highlight -->
+
+<!-- translated from: d08009c88d71 -->

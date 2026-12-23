@@ -1,5 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { ReactNode } from '#jsx';
+
+import { cx } from '../../src/dom';
 import { lookOf, type LookProps } from '../look';
 
 import s from './progress.module.css';
@@ -14,6 +17,57 @@ export type ProgressProps = Omit<LookProps, 'size'> & {
 /** How much is done, when that is known. Else use `Spinner`. */
 export function Progress({ label, value, max, ...look }: ProgressProps) {
   return <progress {...lookOf(s['progress'], look)} aria-label={label} value={value} max={max} />;
+}
+
+export type ProgressCircleProps = Omit<LookProps, 'size'> & {
+  /** What is going on, for screen readers. */
+  label: string;
+  value: number;
+  max: number;
+  /** `l` has room for a few characters in its middle. */
+  size?: 'm' | 'l';
+  /** In the middle of an `l` one, for the eye: `70%`. Screen readers get the value itself. */
+  children?: ReactNode;
+};
+
+/** How much is done, as a ring: where a bar has no room, as in a card or a row. */
+export function ProgressCircle({
+  label,
+  value,
+  max,
+  size = 'm',
+  children,
+  ...look
+}: ProgressCircleProps) {
+  const now = Math.min(Math.max(value, 0), max);
+  return (
+    <span
+      {...lookOf(cx(s['circle'], size === 'l' && s['is-l']), look)}
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={now}
+      aria-valuemin={0}
+      aria-valuemax={max}
+    >
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle className={s['ring']} cx="18" cy="18" r="15" />
+        <circle
+          className={s['arc']}
+          cx="18"
+          cy="18"
+          r="15"
+          pathLength="100"
+          // In `style`: the three frameworks write the attribute of an SVG in different ways
+          style={{ strokeDasharray: `${String(max > 0 ? (now / max) * 100 : 0)} 100` }}
+        />
+      </svg>
+      {size === 'l' && children !== undefined && (
+        <span className={s['inside']} aria-hidden="true">
+          {children}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export type SpinnerProps = LookProps & { label?: string };

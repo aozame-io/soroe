@@ -45,6 +45,53 @@ select.input[multiple] {
   min-height: 80px;
 }
 
+/*
+ * Our own arrow, as on the other fields that open a list, in place of the browser's, which differs
+ * from one system to the next. Two short lines, drawn in the color of the theme.
+ */
+select.input:not([multiple]) {
+  --arrow: var(--soroe-text-muted);
+
+  padding-inline-end: var(--soroe-control-s);
+  appearance: none;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.7px),
+      var(--arrow) calc(50% - 0.7px),
+      var(--arrow) calc(50% + 0.7px),
+      transparent calc(50% + 0.7px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.7px),
+      var(--arrow) calc(50% - 0.7px),
+      var(--arrow) calc(50% + 0.7px),
+      transparent calc(50% + 0.7px)
+    );
+  background-repeat: no-repeat;
+  background-position:
+    right 13px center,
+    right 9px center;
+  background-size: 5px 5px;
+}
+
+select.input:not([multiple]):dir(rtl) {
+  background-position:
+    left 13px center,
+    left 9px center;
+}
+
+select.input:not([multiple]):hover:not(:disabled) {
+  --arrow: var(--soroe-text);
+}
+
+@media (forced-colors: active) {
+  select.input:not([multiple]) {
+    --arrow: CanvasText;
+  }
+}
+
 .input[type="range"] {
   padding: 0;
   accent-color: var(--soroe-accent-mark);

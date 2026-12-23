@@ -4,3 +4,35 @@
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
 }
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-height: var(--soroe-control-s);
+  margin-bottom: var(--soroe-space-m);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--soroe-text-m);
+  font-weight: var(--soroe-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.footer {
+  padding-top: var(--soroe-space-m);
+  margin-top: var(--soroe-space-l);
+  color: var(--soroe-text-muted);
+  border-top: 1px solid var(--soroe-border);
+}

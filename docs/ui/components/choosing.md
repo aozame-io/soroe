@@ -282,6 +282,30 @@ For an exact number, use a [`NumberField`](./text-fields.md).
 
 <!-- props: Slider RangeSlider -->
 
+## A rating
+
+`Rating` is a rating in stars. Each star is a radio button, so the arrow keys change it and a form sends it under `name`. With
+`readOnly` it shows a rating somebody else gave, and draws a value such as 3.5 as it is. Write the number beside the stars.
+
+```tsx file=src/Review.tsx live
+import { Rating, Stack } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Review() {
+  const [stars, setStars] = useState(4);
+  return (
+    <Stack>
+      <Rating label="Your rating" value={stars} onChange={setStars} />
+      <Stack row gap="s">
+        <Rating label="Average rating" value={3.5} readOnly /> 3.5 (128)
+      </Stack>
+    </Stack>
+  );
+}
+```
+
+<!-- props: Rating -->
+
 ## Colors
 
 ```tsx file=src/BrandColor.tsx live

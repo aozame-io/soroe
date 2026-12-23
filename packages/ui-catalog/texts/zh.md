@@ -74,6 +74,11 @@
 - 打开或关闭对话框时，不用 `onClick`，而是把对话框的 `id` 传给 `opens` / `closes`
 - 按下后需要等待时用 `busy`。焦点保持不动，再按一次也不会发生任何事
 - 在行或表格等狭小的地方用 `IconButton`。看起来像按钮的链接用 `ButtonLink`
+- 后退和前进这类为同一件事服务的按钮，可以用 `ButtonGroup` 连在一起。在 `label` 中写明它们的共同用途
+
+## components-button--group
+
+连成一个形状，两个按钮之间只有一条线。`label` 只会被读一次。
 
 ## components-calendar
 
@@ -147,10 +152,15 @@
 
 一个事物的各个项目和值。要比较多个同类事物，用 `Table`。
 
-- `Avatar`：旁边已经写有名字时加上 `isNamed`，避免同一个名字被读两遍
+- `Avatar`：旁边已经写有名字时加上 `isNamed`，避免同一个名字被读两遍。图片加载失败时显示名字的首字母。团队或项目用 `square`
+- `AvatarGroup`：在很小的地方排列多个人。超过 `max` 的部分显示为数字
 - `CopyButton`：复制成功后会用文字显示，也会读出来
 - `CodeBlock`：代码太长时可以用键盘滚动。在 `label` 中写明是什么代码
 - `Grid`：排成等宽的列。列数由可用宽度决定
+
+## components-datalist--groups
+
+三种大小、团队用的 `square`，以及显示 6 人中 4 人的头像组。
 
 ## components-datatable
 
@@ -220,10 +230,14 @@
 
 说明当前状况的组件。
 
-- `Empty`：什么都没有的地方。不要只写"没有"，还要写怎样才能有内容
+- `Empty`：什么都没有的地方。不要只写"没有"，还要写怎样才能有内容。可以用 `title`、`icon`、`actions` 加上标题、图标和按钮
 - `ErrorBox`：失败的内容。完整显示原始信息，不要省略。如果是操作的结果，加上 `alert`
 - `Muted`：辅助文字。不要用 `opacity` 变淡
 - `Kbd`：写在操作旁边的键盘快捷键
+
+## components-feedback--nothing-found
+
+有 `title` 时，下面的文字写原因或该怎么做，执行这个操作的按钮放在 `actions` 中。`icon` 只是给眼睛看的。
 
 ## components-fieldset
 
@@ -248,8 +262,17 @@
 排列与分组。
 
 - `Stack`：纵向或横向等距排列。组件自身不带外边距
-- `Card`：围住一组内容。不要在 `Card` 里面再放 `Card`
+- `Card`：围住一组内容。不要在 `Card` 里面再放 `Card`。`title`、`actions`、`footer` 把常见的部分放在固定的位置
+- `AspectRatio`：保持图片或视频的形状，内容加载出来时页面不会跳动
 - `Heading`：标题。按照在页面中的层级选择 `level`，而不是按大小
+
+## components-layout--card-parts
+
+标题、标题行末尾的操作，以及分隔线下方的补充说明。
+
+## components-layout--ratio
+
+无论宽度是多少，盒子都是 16 比 9。里面的内容会填满盒子，超出的部分被裁掉。
 
 ## components-listbox
 
@@ -308,8 +331,13 @@
 
 - 除了颜色，图标也能表明种类
 - 有解决办法时，在 `actions` 中放按钮
+- 内容超过一句话时加上 `title`。传入 `onClose` 就会显示关闭按钮；必须先解决的问题不要传
 - "已保存"这类只显示片刻的内容放进 `NoticeArea`。`NoticeArea` 为空时也要保留在页面上。由你负责移除，并留出阅读的时间（建议 5 秒以上）
 - 要原样显示失败的内容时，用 `ErrorBox`
+
+## components-notice--with-title
+
+较长文字上方的 `title`，以及关闭按钮。通知由你在 `onClose` 中移除。
 
 ## components-numberfield
 
@@ -350,7 +378,26 @@
 
 在等待时显示。知道进度用 `Progress`，不知道进度用 `Spinner`。
 
+`ProgressCircle` 用圆环表示同样的内容，用于卡片或行内这类放不下进度条的地方。
+
 旁边已经有"加载中"等文字时，省略 `Spinner` 的 `label`。
+
+## components-progress--circle
+
+放在文字旁边的小圆环，以及中间可以写数值的大圆环。
+
+## components-rating
+
+用星星打分。
+
+- 每颗星都是一个单选按钮：可以用方向键更改，有 `name` 时会随表单提交
+- 在 `label` 中写明评的是什么。每颗星读作"3（满分 5）"
+- `readOnly` 把别人给出的评分显示为一张图。3.5 这样的值也会原样画出
+- 只有星星说明不了多少：在旁边写上数字或评分的人数
+
+## components-rating--read-only
+
+仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
 
 ## components-searchfield
 
@@ -383,6 +430,18 @@
 - 拖动手柄。按 Escape 取消
 - 在手柄上按上下方向键和 Home、End
 - 按下手柄后出现的上移和下移按钮（为既不能拖动也不能用键盘的人准备）
+
+## components-stat
+
+一个重要的数字，连同它的名称和变化。
+
+- `value` 按读者所在国家的格式书写（`Intl.NumberFormat`）
+- `trend` 的箭头不会被读出：方向要用 `change` 的文字说明
+- 上升不一定是好事。用 `tone` 表明变化是好是坏，不要只靠颜色表达意思
+
+## components-stat--dashboard
+
+每个放进一个 `Card` 并排显示。错误增多是坏的变化，即使箭头朝上。
 
 ## components-switch
 
@@ -420,12 +479,35 @@
 
 - `Link`：句子或列表中的链接。想让它看起来像按钮时用 `ButtonLink`
 - `Disclosure`：只给想看的人展开的详细内容。不要放必不可少的信息
+- `Highlight`：在文字中标出搜索的词
+- `RelativeTime`：用距离现在多久来表示一个时刻，措辞随语言而定。指向它时显示准确的日期和时间
+
+## components-text--found
+
+不区分大小写，可以同时标出多个词。
+
+## components-text--times
+
+这里从 `now` 算起，所以无论哪天看都一样。没有 `now` 时从浏览器的时钟算起，文字会随时间更新。
 
 ## components-textfield
 
 单行输入框。用 `<label>` 和 `id` 关联，或用 `aria-label` 命名。
 
 值不可用时加上 `invalid`，并在输入框附近用文字写明原因。
+
+## components-timeline
+
+沿着一条线，按顺序列出发生过的事。
+
+- 它是有序列表：屏幕阅读器会读出一共有几项、当前是第几项
+- `tone` 和 `icon` 是给眼睛看的，同样的意思也要写在 `title` 中
+- `time` 是文字：日期，或者 `RelativeTime`
+- 正在进行的任务的步骤用 `Steps`
+
+## components-timeline--with-icons
+
+不同种类的事件，可以在圆点中加图标并使用不同的颜色。
 
 ## components-toast
 

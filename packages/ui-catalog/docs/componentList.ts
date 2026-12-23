@@ -49,6 +49,13 @@ export const GROUPS: Record<string, Planned[]> = {
       mantine: 'SegmentedControl',
     },
     { title: 'File field', have: 'FileField', aria: 'FileTrigger', mantine: 'FileInput' },
+    {
+      title: 'Buttons joined together',
+      have: 'ButtonGroup',
+      aria: 'Group',
+      mantine: 'Button.Group',
+    },
+    { title: 'Rating in stars', have: 'Rating', mantine: 'Rating' },
   ],
   '2. Telling': [
     { title: 'Notice', have: 'Notice', mantine: 'Alert' },
@@ -66,6 +73,12 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Notices from anywhere', have: 'Toasts', mantine: 'Notifications system' },
     { title: 'Meter for an amount', have: 'Meter', aria: 'Meter', mantine: 'Progress' },
     { title: 'Shape while loading', have: 'Skeleton', mantine: 'Skeleton' },
+    {
+      title: 'Progress as a ring',
+      have: 'ProgressCircle',
+      aria: 'ProgressBar',
+      mantine: 'RingProgress',
+    },
   ],
   '3. Places and steps': [
     { title: 'Link', have: 'Link', aria: 'Link', mantine: 'Anchor' },
@@ -117,6 +130,12 @@ export const GROUPS: Record<string, Planned[]> = {
       aria: 'VisuallyHidden',
       mantine: 'VisuallyHidden',
     },
+    { title: 'Several people', have: 'AvatarGroup', mantine: 'Avatar.Group' },
+    { title: 'Number that matters', have: 'Stat', mantine: 'Stat' },
+    { title: 'What happened, in order', have: 'Timeline', mantine: 'Timeline' },
+    { title: 'Box that keeps its shape', have: 'AspectRatio', mantine: 'AspectRatio' },
+    { title: 'Words that were searched for', have: 'Highlight', mantine: 'Highlight' },
+    { title: 'How long ago', have: 'RelativeTime' },
   ],
   '6. The hard ones': [
     { title: 'Select with icons and text', have: 'RichSelect', aria: 'Select', mantine: 'Select' },

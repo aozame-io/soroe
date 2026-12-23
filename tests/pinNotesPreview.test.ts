@@ -160,3 +160,61 @@ test('names and texts say which element it is', () => {
   expect(textOf(el)).toHaveLength(61);
   expect(find('#nothing >>> p')).toBeUndefined();
 });
+
+test('a pin sits on the top right corner of its element, inside the window, and lets clicks through', async () => {
+  rendered?.({ id: 'a--b', viewMode: 'story' });
+  const save = element('#save');
+  const put = (x: number, y: number): void => {
+    save.getBoundingClientRect = () => new DOMRect(x, y, 60, 20);
+  };
+  put(40, 30);
+  tell(SHOW, [{ number: 1, selector: '#save' }]);
+  await waitFor(() => pins().length === 1);
+  // 20px wide, its middle on the corner at (100, 30)
+  expect(pins()[0]?.style).toMatchObject({
+    position: 'absolute',
+    width: '20px',
+    height: '20px',
+    left: '90px',
+    top: '20px',
+  });
+  const layer = element('[data-soroe-pins]') as HTMLElement;
+  expect(layer.ariaHidden).toBe('true');
+  expect(layer.style).toMatchObject({ position: 'fixed', pointerEvents: 'none' });
+
+  // On the top right corner of the window, half of it would be outside
+  put(innerWidth - 60, 4);
+  globalThis.dispatchEvent(new Event('resize'));
+  await waitFor(() => pins()[0]?.style.top === '0px');
+  expect(pins()[0]?.style.left).toBe(`${String(innerWidth - 20)}px`);
+  // At the left edge, with the element itself outside
+  put(-65, 300);
+  globalThis.dispatchEvent(new Event('resize'));
+  await waitFor(() => pins()[0]?.style.top === '290px');
+  expect(pins()[0]?.style.left).toBe('0px');
+
+  // Once they are taken away, they no longer follow the story
+  tell(SHOW, []);
+  expect(document.querySelector('[data-soroe-pins]')).toBeNull();
+});
+
+test('two notes on one element show two pins, side by side', async () => {
+  rendered?.({ id: 'a--b', viewMode: 'story' });
+  const save = element('#save');
+  save.getBoundingClientRect = () => new DOMRect(40, 30, 60, 20);
+  element('p').getBoundingClientRect = () => new DOMRect(40, 80, 60, 20);
+  tell(SHOW, [
+    { number: 1, selector: '#save' },
+    { number: 2, selector: selectorOf(element('p')) },
+    { number: 3, selector: '#save' },
+  ]);
+  await waitFor(() => pins().length === 3 && pins()[2]?.style.left !== '');
+  const left = (i: number): number => Number.parseFloat(pins()[i]?.style.left ?? '');
+  // The first of an element is on its corner; the next one is beside it, enough to read both numbers
+  expect(left(0)).toBe(90);
+  expect(left(1)).toBe(90);
+  expect(left(0) - left(2)).toBeGreaterThanOrEqual(14);
+  expect(left(0) - left(2)).toBeLessThanOrEqual(20);
+  expect(pins().map((p) => p.style.top)).toEqual(['20px', '70px', '20px']);
+  tell(SHOW, []);
+});

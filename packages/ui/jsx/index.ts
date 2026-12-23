@@ -13,7 +13,7 @@ export {
   type IconButtonProps,
 } from './button';
 export { Dialog, DialogActions, type DialogProps } from './dialog';
-export { Empty, ErrorBox, Muted, type ErrorBoxProps } from './feedback';
+export { Empty, ErrorBox, Muted, type EmptyProps, type ErrorBoxProps } from './feedback';
 export {
   Choice,
   Choices,
@@ -77,12 +77,19 @@ export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
 export { AppLayout, type AppLayoutProps } from './lib/appLayout';
 export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
-export { Card } from './lib/card';
+export { Card, type CardProps } from './lib/card';
 export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';
 export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/notice';
-export { Progress, Spinner, type ProgressProps, type SpinnerProps } from './lib/progress';
+export {
+  Progress,
+  ProgressCircle,
+  Spinner,
+  type ProgressCircleProps,
+  type ProgressProps,
+  type SpinnerProps,
+} from './lib/progress';
 export { Stack, type StackProps } from './lib/stack';
 export { Table, type TableProps } from './lib/table';
 export { Accordion, Disclosure, type DisclosureProps } from './lib/text';
@@ -115,7 +122,7 @@ export { Skeleton, type SkeletonProps } from './lib/skeleton';
 export { Toast, type ToastProps } from './lib/toast';
 export { ConfirmDialog, Drawer, type ConfirmDialogProps, type DrawerProps } from './lib/modals';
 export { Popover, Tooltip, type PopoverProps, type TooltipProps } from './lib/overlay';
-export { Avatar, type AvatarProps } from './lib/avatar';
+export { Avatar, AvatarGroup, type AvatarGroupProps, type AvatarProps } from './lib/avatar';
 export {
   Code,
   CodeBlock,
@@ -157,3 +164,10 @@ export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export { SortableList, type SortableListProps } from './lib/sortableList';
+export { AspectRatio, type AspectRatioProps } from './lib/aspectRatio';
+export { ButtonGroup, type ButtonGroupProps } from './lib/buttonGroup';
+export { Highlight, type HighlightProps } from './lib/highlight';
+export { Rating, type RatingProps } from './lib/rating';
+export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
+export { Stat, type StatProps, type StatTrend } from './lib/stat';
+export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';

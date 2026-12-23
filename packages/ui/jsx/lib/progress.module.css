@@ -32,6 +32,49 @@
   animation: turn var(--soroe-motion-loop) linear infinite;
 }
 
+/* A ring that fills from the top, clockwise */
+.circle {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  vertical-align: middle;
+}
+
+.circle.is-l {
+  width: calc(2 * var(--soroe-control-l));
+  height: calc(2 * var(--soroe-control-l));
+}
+
+.circle > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.ring,
+.arc {
+  fill: none;
+  stroke: var(--soroe-border);
+  stroke-width: 4px;
+}
+
+.arc {
+  stroke: var(--soroe-accent-mark);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--soroe-motion-slow);
+}
+
+.inside {
+  grid-area: 1 / 1;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
 @keyframes turn {
   to {
     transform: rotate(1turn);
@@ -42,6 +85,15 @@
 @media (forced-colors: active) {
   .progress {
     border: 1px solid CanvasText;
+  }
+
+  .ring {
+    stroke: CanvasText;
+    stroke-width: 1px;
+  }
+
+  .arc {
+    stroke: Highlight;
   }
 
   .progress::-webkit-progress-value {
