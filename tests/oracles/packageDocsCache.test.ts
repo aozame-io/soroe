@@ -27,7 +27,7 @@ import { array, boolean, constantFrom, nat, oneof, record, type Arbitrary } from
 
 import { resetCompileCache } from '../../src/compileCache';
 import { openPackageDocs } from '../../src/docgen/packageCache';
-import { forgetPackages } from '../../src/docgen/types';
+import { forgetPackages } from '../../src/docgen/packageMemos';
 import { oracle } from './oracle';
 
 type Step =
