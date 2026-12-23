@@ -173,4 +173,11 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'With Opacity': '半透明颜色',
   'Channels And Formats': 'RGB 与写法',
   Compact: '按钮打开',
+  'Cannot Play': '无法播放时',
+  Covers: '带封面',
+  'With Track List': '与曲目列表一起使用',
+  'Album Cards': '专辑卡片',
+  'Lyrics Alone': '只有歌词',
+  'Only The Player': '只有播放器',
+  Plain: '没有背景色',
 };

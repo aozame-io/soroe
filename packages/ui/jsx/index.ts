@@ -119,6 +119,16 @@ export {
 export { MediaSeek, type MediaSeekProps } from './lib/mediaSeek';
 export { formatTime } from './lib/mediaTime';
 export { MediaVolume, type MediaVolumeProps } from './lib/mediaVolume';
+export { Cover, type CoverProps } from './lib/cover';
+export { usePlayer, type Player, type PlayerOptions } from './lib/player';
+export { PlayerBar, type PlayerBarProps } from './lib/playerBar';
+export type { Repeat, Track } from './lib/playQueue';
+export { TrackList, type TrackListProps } from './lib/trackList';
+export { AlbumCard, type AlbumCardProps } from './lib/albumCard';
+export { useCoverBackdrop } from './lib/coverBackdrop';
+export { lineAt, parseLyrics, type LyricLine } from './lib/lyrics';
+export { Lyrics, type LyricsProps } from './lib/lyricsView';
+export { NowPlaying, type NowPlayingProps } from './lib/nowPlaying';
 export {
   Breadcrumbs,
   NavList,

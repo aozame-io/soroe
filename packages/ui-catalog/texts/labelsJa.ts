@@ -173,4 +173,11 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Opacity': '透ける色',
   'Channels And Formats': 'RGB と書き方',
   Compact: '押すと開く',
+  'Cannot Play': '再生できないとき',
+  Covers: 'ジャケット付き',
+  'With Track List': '曲のリストと使う',
+  'Album Cards': 'アルバムのカード',
+  'Lyrics Alone': '歌詞だけ',
+  'Only The Player': 'プレイヤーだけ',
+  Plain: '背景の色なし',
 };
