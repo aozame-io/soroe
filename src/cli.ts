@@ -154,6 +154,14 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
     const { init } = await import('./cli/init');
     return init(o.cwd);
   },
+  figma: async (o) => {
+    if (o.positionals[1] !== 'pull')
+      throw new UsageError('The Figma command is `soroe figma pull`.');
+    const { runPull, TOKEN_ENV } = await import('./figma/pull');
+    const { configDir, outDir: out } = o.overrides;
+    const done = await runPull({ cwd: o.cwd, configDir, out, token: process.env[TOKEN_ENV] });
+    if (!done) process.exitCode = 1;
+  },
   test: async (o) => {
     const { runTests } = await import('./runner/runner');
     const { passed, failed, skipped, coverage } = await runTests({

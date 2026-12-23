@@ -119,4 +119,39 @@ test.describe('addon-slides', () => {
     await page.getByRole('button', { name: 'Read as a page' }).click();
     await expect(page.getByText('Greet the room.')).toBeHidden();
   });
+
+  test('should dress a slide in a theme of the addon, and lay it out as its layout says', async ({
+    catalog,
+  }) => {
+    await catalog.open('addons', 'path=/docs/guide-slide-designs--docs');
+    const page = catalog.preview();
+    const slide = page.locator('#docs-root article').first();
+    const next = page.getByRole('button', { name: 'Next slide' });
+    const colors = (): Promise<string[]> =>
+      slide.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.backgroundColor, style.color];
+      });
+    const plain = await colors();
+    // 2 枚目は ink。生成りの紙に墨の色
+    await next.click();
+    await expect(page.getByRole('heading', { name: 'Theme: ink' })).toBeVisible();
+    await expect.poll(colors).toEqual(['rgb(247, 243, 234)', 'rgb(33, 30, 26)']);
+    // 表紙に戻ると、テーマは残らない
+    await page.getByRole('button', { name: 'Previous slide' }).click();
+    await expect.poll(colors).toEqual(plain);
+
+    // 「大きな数字」の型: 数字の段落が、見出しよりずっと大きい
+    await catalog.page.keyboard.press('End');
+    await expect(slide).toHaveAttribute('data-slide-layout', 'agenda');
+    for (let i = 0; i < 7; i += 1)
+      // oxlint-disable-next-line no-await-in-loop -- one slide after the other
+      await page.getByRole('button', { name: 'Previous slide' }).click();
+    await expect(slide).toHaveAttribute('data-slide-layout', 'number');
+    const size = (name: string): Promise<number> =>
+      page
+        .getByText(name, { exact: true })
+        .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+    expect(await size('87%')).toBeGreaterThan(3 * (await size('Components shared by both apps')));
+  });
 });

@@ -61,6 +61,7 @@ export type Words = {
   addOn: (day: string) => string;
   /** The events of a day that have no room: `2 more`. */
   moreEvents: (count: number) => string;
+  movedEvent: (title: string, when: string) => string;
   /** Rating: `3 of 5`. Also a rating that is only shown, which may be `4.5`. */
   outOf: (value: number, max: number) => string;
   /** AvatarGroup: the people that are not shown. */
@@ -129,6 +130,7 @@ export const en: Words = {
   allDay: 'All day',
   addOn: (day) => `Add on ${day}`,
   moreEvents: (count) => `${String(count)} more`,
+  movedEvent: (title, when) => `${title}, ${when}`,
   outOf: (value, max) => `${String(value)} of ${String(max)}`,
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
@@ -187,6 +189,7 @@ export const ja: Words = {
   allDay: '終日',
   addOn: (day) => `${day}に追加`,
   moreEvents: (count) => `ほか ${String(count)} 件`,
+  movedEvent: (title, when) => `${title}、${when}`,
   outOf: (value, max) => `${String(max)} のうち ${String(value)}`,
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
@@ -245,6 +248,7 @@ export const zhHans: Words = {
   allDay: '全天',
   addOn: (day) => `在${day}添加`,
   moreEvents: (count) => `另外 ${String(count)} 项`,
+  movedEvent: (title, when) => `${title}，${when}`,
   outOf: (value, max) => `${String(value)}（满分 ${String(max)}）`,
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
