@@ -118,6 +118,27 @@ describe('opening', () => {
     expect(await kindOfFailure(late.promise)).not.toBe('opened');
   });
 
+  test('a file given up at any moment of its opening leaves no error behind that nobody waits for', async () => {
+    // Without a worker pdf.js reads on this thread, and what its reading throws when the file goes away
+    // under it ("Worker was terminated") lands on the page itself. Such an error fails this test
+    const ends: string[] = [];
+    for (let hops = 0; hops < 60; hops += 1) {
+      const opening = pdfjsEngine().open(bytes, {});
+      // oxlint-disable-next-line no-await-in-loop -- one opening at a time, each given up a step later
+      for (let hop = 0; hop < hops; hop += 1) await Promise.resolve();
+      opening.cancel();
+      // An opening that had come to its end before it was given up has a file, which is closed as the viewer does
+      const closed = (async () => {
+        const file = await opening.promise;
+        file.close();
+      })();
+      // oxlint-disable-next-line no-await-in-loop -- as above
+      ends.push(await kindOfFailure(closed));
+    }
+    await Bun.sleep(50);
+    expect(ends[0]).not.toBe('opened');
+  });
+
   test('the worker of the app is the one pdf.js is told, as a whole address', async () => {
     const file = await pdfjsEngine({ worker: '/pdfjs/pdf.worker.min.mjs' }).open(bytes, {}).promise;
     files.push(file);

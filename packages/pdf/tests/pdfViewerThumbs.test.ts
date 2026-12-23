@@ -20,7 +20,9 @@ const press = (target: HTMLElement, key: string, more: KeyboardEventInit = {}): 
     new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more }),
   );
 /** happy-dom lays nothing out: the column gets a height, and each button its place, 200 pixels apart. */
-function layOut(height: number): void {
+async function layOut(height: number): Promise<void> {
+  // The column is made once the file is open, which under load is later than `show` waits
+  await waitFor(() => thumbs().length > 0);
   Object.defineProperty(column(), 'clientHeight', { value: height, configurable: true });
   for (const [index, button] of thumbs().entries()) {
     Object.defineProperty(button, 'offsetTop', { value: index * 200, configurable: true });
@@ -68,7 +70,7 @@ describe('the small pictures of the pages', () => {
   test('only the pictures in the column and near it are painted, small, and far ones are given up', async () => {
     const fake = fakeEngine(a4(60));
     await show({ engine: fake.engine, thumbnails: 'open' }, 60);
-    layOut(400);
+    await layOut(400);
     await scrollTo(0);
     // Two fit, and two more wait below
     expect(painted()).toEqual(['1', '2', '3', '4']);
@@ -84,7 +86,7 @@ describe('the small pictures of the pages', () => {
 
   test('the arrow keys, Page Down, Home and End go through the buttons, and bring them into the column', async () => {
     await show({ thumbnails: 'open' }, 30);
-    layOut(400);
+    await layOut(400);
     thumb(1).focus();
     expect(press(thumb(1), 'ArrowDown')).toBe(false);
     expect(document.activeElement).toBe(thumb(2));
