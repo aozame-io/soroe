@@ -12,7 +12,11 @@
 
 ## icons--props
 
-大きさ・色・線の太さ・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+大きさ・色・線の太さ・塗る濃さ（`tone`）・読み上げの名前は 1 つずつ props で変えられます。書かなければ、周りの文字に合います。
+
+## icons--styles
+
+同じアイコンの 4 つのスタイルです。どれも、囲む要素の CSS で変えます。ソリッドは `--soroe-icon-solid: 1`、2 トーンは `--soroe-icon-tone: 0.2`、シャープは `--soroe-icon-cap: square` と `--soroe-icon-join: miter` です。テーマでは `iconStyle` と `iconCorners` で選びます。1 つだけソリッドにするには `<HeartIcon solid />` と書きます。
 
 ## icons--in-a-theme
 
@@ -153,6 +157,31 @@
 ## components-calendar--some-days-off
 
 年末まで、週末をのぞく。
+
+## components-chat
+
+アシスタントやほかの人との会話です。メッセージの一覧と、その下の入力欄でできています。
+
+- `Chat` は枠で、高さを決めておく。`ChatMessages` がスクロールし、返事が届いている間は最後を見せ続ける。読む人が上にスクロールすると動かなくなり、ボタンで最後に戻れる
+- `streaming` を付けた `ChatMessage` は、まだ届いている途中。読み上げソフトには、全体が届いたときに 1 回だけ伝わる
+- `ChatInput` では Enter で送り、Shift+Enter で改行する。日本語や中国語の変換を確定する Enter では送らない。スマートフォンでは Enter は改行で、ボタンで送る
+- 部品はどこにも送らない。`onSend` で文字がアプリに渡る。Markdown を描くのもアプリの側
+
+## components-chat--suggestions
+
+始めはメッセージが無い。何を聞けるかをボタンで見せる。
+
+## components-chat--files
+
+`onFiles` を渡すとファイルのボタンが出て、貼り付けとドロップでもファイルを受け取る。ファイルはアプリが持ち、`attachments` で見せる。
+
+## components-chat--people
+
+何人かで話すときは、`named` で書いた人の名前を出す。`Avatar` と時刻も添えられる。
+
+## components-chat--states
+
+吹き出しの無い長い答え（`plain`）、届かなかったメッセージ（`error`。`onRetry` があるとやり直すボタンが出る）、送っている途中のメッセージ（`busy`）、届いている途中の返事。
 
 ## components-choice
 
@@ -357,6 +386,32 @@
 ## components-listbox--open
 
 開いたままの見本。
+
+## components-mediaseek
+
+プレイヤーの線です。音や動画が今どこにあるかを示し、動かせます。`MediaVolume` は音量です。どちらも `useMedia` の値を受け取ります。`useMedia` は、アプリが置いた `<audio>` や `<video>` の状態を伝えます。
+
+- つかんで引いている間は、線と横の時間だけが動く。`onTimeChange` は離したときに 1 回だけ呼ばれるので、途中で音が途切れない
+- 矢印キーは `step` 秒（5 秒）ずつ動かす。Home と End は両端へ行く
+- 読み上げソフトには時間を言葉で伝える。例: 「3 分 20 秒 のうち 1 分 5 秒」
+- 長さが分かるまでは線を動かせず、時間は `-:--` と出る
+- `buffered` はファイルをどこまで読み込んだかを線に描く
+
+## components-mediaseek--not-known-yet
+
+長さが分かる前です。場所は同じだけ取るので、ファイルを読んだときに周りが動きません。
+
+## components-mediaseek--remaining
+
+右の端に残りの時間を出します。音楽のプレイヤーでよく使う形です。
+
+## components-mediaseek--volume
+
+ミュートの間は線が 0 になります。音を戻すと、前の音量に戻ります。
+
+## components-mediaseek--with-use-media
+
+`useMedia` と使う例です。`<audio>` はアプリが置き、何が起きたかはフックが伝えます。曲はストーリーの中で作っています。
 
 ## components-menu
 

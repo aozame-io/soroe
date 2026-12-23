@@ -4,6 +4,8 @@
  * request or an AI agent. There is no server: the notes stay in this browser.
  */
 import { pin } from '#icons/drawings';
+import { pin as solidPin } from '#icons/drawings/solid';
+import { drawing } from '#ui';
 
 import { t } from '../../client/i18n';
 import { storyOnly, withoutStory } from '../../client/manager/storyOnly';
@@ -14,7 +16,7 @@ import { type Note, pinsOf, type Place, readNotes, saveNotes, toMarkdown } from 
 import { noteForm, notesPanel } from './panel';
 import { ADDON_ID, PICK, PICKED, READY, SHOW, type Target } from './shared';
 
-const PIN_ICON = { svg: `<path d="${pin}"/>` };
+const PIN_ICON = drawing(pin, solidPin);
 const PANEL_ID = `${ADDON_ID}/panel`;
 
 function placeOf(target: Target, api: API): Place | undefined {

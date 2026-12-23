@@ -12,7 +12,11 @@
 
 ## icons--props
 
-大小、颜色、线条粗细和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+大小、颜色、线条粗细、填充浓度（`tone`）和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+
+## icons--styles
+
+同一组图标的四种样式。每一种都是外层元素上的 CSS：实心是 `--soroe-icon-solid: 1`，双色调是 `--soroe-icon-tone: 0.2`，锐角是 `--soroe-icon-cap: square` 加 `--soroe-icon-join: miter`。在主题里用 `iconStyle` 和 `iconCorners` 选择。只让一个图标变成实心，写 `<HeartIcon solid />`。
 
 ## icons--in-a-theme
 
@@ -153,6 +157,31 @@
 ## components-calendar--some-days-off
 
 到年底为止，周末除外。
+
+## components-chat
+
+与助手或其他人的对话：消息列表，以及下方的输入框。
+
+- `Chat` 是外框，需要一个高度。`ChatMessages` 可以滚动，回复到达期间会停在末尾。读的人向上滚动后就不再移动，可用按钮回到末尾
+- 带 `streaming` 的 `ChatMessage` 还在陆续到达。屏幕阅读器会在整条消息到齐时读一次
+- 在 `ChatInput` 中，按 Enter 发送，Shift+Enter 换行。确认中文或日文输入的 Enter 不会发送。在手机上 Enter 是换行，用按钮发送
+- 组件不会向任何地方发送内容：`onSend` 把文字交给应用。Markdown 也由应用来绘制
+
+## components-chat--suggestions
+
+开始时还没有消息：用按钮告诉用户可以问什么。
+
+## components-chat--files
+
+传入 `onFiles` 后会显示文件按钮，也可以粘贴和拖放文件。文件由应用保存，并通过 `attachments` 显示。
+
+## components-chat--people
+
+多人对话时，用 `named` 显示是谁写的，还可以加上 `Avatar` 和时间。
+
+## components-chat--states
+
+不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
 
 ## components-choice
 
@@ -357,6 +386,32 @@
 ## components-listbox--open
 
 展开状态的示例。
+
+## components-mediaseek
+
+播放器的滑轨：显示声音或视频播放到哪里，并可以移动。`MediaVolume` 是音量。两者都接收 `useMedia` 的值，`useMedia` 监听应用放置的 `<audio>` 或 `<video>`。
+
+- 拖动时只有滑轨和旁边的时间在动。`onTimeChange` 只在松开时调用一次，所以途中声音不会卡顿
+- 方向键每次移动 `step` 秒（5 秒）。Home 和 End 跳到两端
+- 屏幕阅读器听到的是用文字表示的时间：“1分钟5秒钟，共 3分钟20秒钟”
+- 在长度未知之前，滑轨不能移动，时间显示为 `-:--`
+- `buffered` 在滑轨上画出文件已加载到哪里
+
+## components-mediaseek--not-known-yet
+
+长度未知之前。它占的位置不变，所以读取文件后周围不会移动。
+
+## components-mediaseek--remaining
+
+右端倒数剩余时间，音乐播放器常用这种形式。
+
+## components-mediaseek--volume
+
+静音时滑轨在 0。重新打开声音后，回到原来的音量。
+
+## components-mediaseek--with-use-media
+
+与 `useMedia` 一起使用：`<audio>` 由应用放置，钩子告诉你它的状态。曲子是在故事里生成的。
 
 ## components-menu
 

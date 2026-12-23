@@ -29,6 +29,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Default: '默认',
   Grouped: '并排',
   Stacked: '堆叠',
+  Styles: '样式',
   'Below Zero': '低于零',
   'Many Rows': '行数多',
   Area: '面积',
@@ -131,4 +132,10 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'With Error': '错误',
   'With Keyboard': '用键盘操作',
   'With Text': '带文字',
+  States: '状态',
+  Suggestions: '建议',
+  'Not Known Yet': '长度未知时',
+  Remaining: '剩余时间',
+  Volume: '音量',
+  'With Use Media': '与 useMedia 一起使用',
 };

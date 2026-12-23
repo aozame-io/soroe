@@ -108,6 +108,17 @@ export {
 } from './lib/textFields';
 export { Meter, type MeterProps } from './lib/meter';
 export {
+  useMedia,
+  type Media,
+  type MediaControls,
+  type MediaErrorKind,
+  type MediaState,
+  type MediaTarget,
+} from './lib/media';
+export { MediaSeek, type MediaSeekProps } from './lib/mediaSeek';
+export { formatTime } from './lib/mediaTime';
+export { MediaVolume, type MediaVolumeProps } from './lib/mediaVolume';
+export {
   Breadcrumbs,
   NavList,
   SkipLink,
@@ -120,6 +131,22 @@ export {
 export { Pagination, type PaginationProps } from './lib/pagination';
 export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
 export { InlineEdit, type InlineEditProps } from './lib/inlineEdit';
+export {
+  Chat,
+  ChatMessage,
+  ChatMessages,
+  ChatSuggestions,
+  type ChatMessageProps,
+  type ChatMessagesProps,
+  type ChatProps,
+  type ChatSuggestionsProps,
+} from './lib/chat';
+export {
+  ChatAttachment,
+  ChatInput,
+  type ChatAttachmentProps,
+  type ChatInputProps,
+} from './lib/chatInput';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
 export {

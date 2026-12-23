@@ -591,6 +591,86 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时日程可以变长或变短：用指针拖动下边缘，或按 Alt、Shift 和方向键。调用时传入日程和它的新时间，开始时间不变。',
   'Said after an event was moved or changed its length: `(title, when) => title + ", " + when`.':
     '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
+  'Said after a move: `(title, when) => title + ", " + when`.':
+    '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'Where it is, in seconds.': '当前位置，以秒为单位。',
+  'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
+    '总长度，以秒为单位。长度未知（0）或没有结尾时，滑轨不能移动。',
+  'Up to which second it is loaded. Drawn on the line.': '已加载到第几秒，会画在滑轨上。',
+  'Called with the time to go to: once when a drag is let go, and for each press of a key. While it is dragged, only the line and the time beside it move.':
+    '调用时传入要跳到的时间：拖动时在松开时调用一次，按键时每按一次调用一次。拖动途中只有滑轨和旁边的时间在动。',
+  'Its name for screen readers. Left out, `Seek` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“播放位置”。',
+  'How many seconds an arrow key moves it.': '方向键每次移动的秒数。',
+  'What is written at its right end: how long it is, how much is left (`-1:20`), or no times at all.':
+    '右端显示的内容：总长度、剩余时间（`-1:20`），或者不显示时间。',
+  'From 0 to 1.': '0 到 1 的值。',
+  'With it there is a button that turns the sound off and on again.':
+    '传入后会出现一个关闭并重新打开声音的按钮。',
+  '`ChatMessages`, and a `ChatInput` below.': '`ChatMessages`，以及它下方的 `ChatInput`。',
+  'What the conversation is, for screen readers: `Conversation with Soroe`.':
+    '这是什么对话，供屏幕阅读器使用：`Conversation with Soroe`。',
+  '`ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones.':
+    '按从旧到新排列的 `ChatMessage`。中间也可以放别的内容，例如日期、加载更早消息的按钮。',
+  'The name of the button that goes back to the end: `Go to the latest`.':
+    '回到末尾的按钮的名称：`Go to the latest`。',
+  'Who wrote it: `You`, `Soroe`. Screen readers say it before the message.':
+    '谁写的：`You`、`Soroe`。屏幕阅读器会在消息之前读出。',
+  'Written by the person at the screen: at the other side, in the accent color.':
+    '由屏幕前的人写的消息：显示在另一侧，使用强调色。',
+  'Shows the name above the message: where more than two people write.':
+    '在消息上方显示名字，用于两人以上的对话。',
+  'An `Avatar` or an icon beside the message.': '消息旁边的 `Avatar` 或图标。',
+  'When it was written, as the app writes times: `10:42`, a `RelativeTime`.':
+    '写下的时间，按应用自己的写法：`10:42`、`RelativeTime`。',
+  'The message is still coming in. Three dots show after what is there, and screen readers get the whole message once this is over, not every piece.':
+    '消息还在陆续到达。已到达的内容后面会显示三个点；屏幕阅读器不会逐段朗读，而是在结束时一次读出整条消息。',
+  'No bubble around it: a long answer with headings, lists and code.':
+    '不带气泡，用于包含标题、列表和代码的长回答。',
+  "The person's own message is on its way. Said below it, once it takes more than a moment.":
+    '自己的消息正在发送。只有耗时稍长时，才会在消息下方显示。',
+  'What went wrong with it, below the message, and what to do: `Not sent. Check the connection.`':
+    '出了什么问题，以及该怎么做，显示在消息下方：`Not sent. Check the connection.`',
+  'With an `error`, a button to try again shows beside it.': '有 `error` 时，旁边会显示重试按钮。',
+  '`ChatAttachment`s that came with it.': '随消息一起的 `ChatAttachment`。',
+  'Buttons below the message: copy, try again, a rating.': '消息下方的按钮：复制、重试、评价。',
+  'The message. Text, or what the app draws from Markdown.':
+    '消息内容。可以是文字，也可以是应用根据 Markdown 绘制的内容。',
+  'What they are, for screen readers: `Suggestions`.':
+    '这些是什么，供屏幕阅读器使用：`Suggestions`。',
+  'Things to say, each short enough for a button.': '可以说的话，每条都要短到能放进按钮。',
+  'Told the one that is pressed. Send it, or put it into the field.':
+    '会收到被按下的那一条。可以直接发送，也可以填入输入框。',
+  'What the field is, for screen readers: `Message`.':
+    '这个输入框是什么，供屏幕阅读器使用：`Message`。',
+  'Told the text, without the space around it, on Enter and on the button. The field is emptied. Not told for an empty text, unless there are `attachments`.':
+    '按 Enter 或按钮时，会收到去掉首尾空白的文字，输入框随即清空。文字为空时不会调用，除非有 `attachments`。',
+  'The text, where the app keeps it: for a draft, or to fill it from a suggestion.':
+    '文字，由应用保存时传入：用于草稿，或用建议填入输入框。',
+  'Told every change of the text. With `value`, also the empty text after a message is sent.':
+    '文字每次变化时都会收到。有 `value` 时，发送后的空文字也会收到。',
+  'A reply is coming in: nothing is sent, and with `onStop` the button stops the reply.':
+    '回复正在到达：此时不会发送；有 `onStop` 时，按钮用来停止回复。',
+  '`enter`: Enter sends and Shift+Enter is a new line. `mod-enter`: Enter is a new line and Ctrl or ⌘ with Enter sends, for long texts. On a phone Enter is always a new line.':
+    '`enter`：按 Enter 发送，Shift+Enter 换行。`mod-enter`：按 Enter 换行，Ctrl 或 ⌘ 加 Enter 发送，适合长文本。在手机上 Enter 始终是换行。',
+  'Told the files that are chosen with the button, pasted or dropped. With it, the button shows.':
+    '会收到用按钮选择、粘贴或拖放的文件。有它时才显示按钮。',
+  'The kinds of files, as in HTML: `image/*,.pdf`.':
+    '文件的种类，写法与 HTML 相同：`image/*,.pdf`。',
+  'What is attached and not yet sent, above the field: `ChatAttachment`s.':
+    '已添加但尚未发送的附件，显示在输入框上方：传入 `ChatAttachment`。',
+  'More buttons beside the one for files: a microphone, a menu.':
+    '文件按钮旁边的其他按钮：麦克风、菜单。',
+  'The names of the buttons: `Send`, `Stop`, `Attach files`.':
+    '按钮的名称：`Send`、`Stop`、`Attach files`。',
+  'The name of the file.': '文件的名称。',
+  'More about it: the size, or that it is still on its way.':
+    '关于文件的补充：大小，或仍在上传中。',
+  'A small picture of it. Without one, a paperclip shows.': '文件的小图片。没有时显示回形针图标。',
+  'With it, a button takes the file away: before the message is sent.':
+    '有它时会显示移除文件的按钮，用于消息发送之前。',
+  'A link to open or to save it: in a message that was sent.':
+    '用于打开或保存文件的链接，用在已发送的消息里。',
   'The id of the text field, for a `<label>`. A `FormField` gives it: `(control) => <MarkdownEditor {...control} />`.':
     '文本框的 id，供 `<label>` 使用。`FormField` 会给出它：`(control) => <MarkdownEditor {...control} />`。',
   'The name for screen readers, where no `<label>` or `FormField` names the field.':

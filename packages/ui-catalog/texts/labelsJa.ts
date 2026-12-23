@@ -29,6 +29,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Default: '基本',
   Grouped: '横に並べる',
   Stacked: '積み上げ',
+  Styles: 'スタイル',
   'Below Zero': '0 より下',
   'Many Rows': '行が多い',
   Area: '塗り',
@@ -131,4 +132,10 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Error': 'エラー',
   'With Keyboard': 'キーボードで',
   'With Text': '文字と一緒に',
+  States: '状態',
+  Suggestions: '提案',
+  'Not Known Yet': '長さが分かる前',
+  Remaining: '残りの時間',
+  Volume: '音量',
+  'With Use Media': 'useMedia と使う',
 };

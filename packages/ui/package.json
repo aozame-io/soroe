@@ -25,6 +25,7 @@
     },
     "#icons": "@soroe/icons",
     "#icons/drawings": "@soroe/icons/drawings",
+    "#icons/drawings/solid": "@soroe/icons/drawings/solid",
     "#jsx": {
       "react": "./jsx/runtime.react.ts",
       "hono": "./jsx/runtime.hono.ts",
