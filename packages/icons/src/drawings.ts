@@ -263,6 +263,13 @@ export const repeatOne =
 export const queue = 'M11 9.5v4l3.2-2ZM2 4h11M2 8h6.5M2 12h5';
 export const volume = 'M2 6h2.5L8 3v10l-3.5-3H2ZM10.5 5.8a3 3 0 0 1 0 4.4M12.3 3.8a6 6 0 0 1 0 8.4';
 export const volumeOff = 'M2 6h2.5L8 3v10l-3.5-3H2ZM10.8 6.2l3.6 3.6M14.4 6.2l-3.6 3.6';
+export const captions =
+  'M3.5 3.5h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1M5 7.2h2.5M9.5 7.2H11M5 9.6h1.5M8.5 9.6H11';
+export const pictureInPicture =
+  'M8.5 9h5v3.5h-5ZM13.5 6.5v-2a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1H6';
+export const theater = 'M1.5 4.5h13v7h-13Z';
+export const rewind = 'M8 3.5v9L2.5 8ZM13.5 3.5v9L8 8Z';
+export const fastForward = 'M8 3.5v9L13.5 8ZM2.5 3.5v9L8 8Z';
 export const mic =
   'M8 1.5h0a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-0a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5';
 export const music =

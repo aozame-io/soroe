@@ -63,3 +63,5 @@ export const CACTUS = picture(
 
 /** An address that gives no picture, without asking the network. */
 export const MISSING = 'data:image/png;base64,AAAA';
+/** A file in a format no browser shows. */
+export const UNKNOWN_FORMAT = 'data:image/x-soroe-sample;base64,AAAA';

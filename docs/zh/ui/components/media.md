@@ -174,6 +174,152 @@ export default function Offers() {
 
 <!-- props: Carousel -->
 
+## 视频 {#a-video}
+
+`Video` 是带有自己按钮的播放器，在每个浏览器中都一样。`title` 向屏幕阅读器说明这是什么视频，是必填的。
+
+```tsx file=src/Lesson.tsx
+import { Video } from '@soroe/ui/react';
+
+export default function Lesson() {
+  return (
+    <Video
+      title="How to brew"
+      sources={[
+        { src: '/brew.webm', type: 'video/webm' },
+        { src: '/brew.mp4', type: 'video/mp4' },
+      ]}
+      poster="/brew.jpg"
+      tracks={[{ src: '/brew.en.vtt', lang: 'en', label: 'English' }]}
+    />
+  );
+}
+```
+
+- 按钮一直在画面下方，所以不会遮住画面，也不会隐藏：播放、后退和前进 10 秒、时间线、音量、速度、全屏
+- 给出 `tracks` 后会有字幕菜单。文件是 WebVTT
+- 浏览器自己的小窗口（画中画）的按钮只在浏览器支持时出现。那个窗口会留在其他标签页和应用之上。要把视频留在自己页面的角落，
+  请用下面的小窗口
+- `onTheaterChange` 会加上影院模式按钮。播放器只有按钮：由页面把它变宽，并把 `theater` 传回来
+- 在左边或右边三分之一处双击或双点，会后退或前进。在中间则进入全屏。按钮和按键也能做同样的事，所以不必双点
+- `autoPlay` 只在有 `muted` 时起作用：浏览器不会自动播放有声音的视频
+
+焦点在播放器内时按键可用。焦点在音量或时间线上时不可用，它们有自己的按键。
+
+| 按键     | 作用                                  |
+| -------- | ------------------------------------- |
+| 空格、K  | 播放或暂停                            |
+| J、L     | 后退或前进 `skipSeconds`（10 秒）     |
+| 左、右   | 后退或前进 5 秒                       |
+| 上、下   | 调大或调小音量                        |
+| M        | 静音或取消静音                        |
+| F        | 全屏                                  |
+| C        | 字幕                                  |
+| T        | 影院模式（给出 `onTheaterChange` 时） |
+| I        | 浏览器的小窗口                        |
+| 0 到 9   | 跳到视频的十分之几处                  |
+| `<`、`>` | 减慢或加快                            |
+
+<!-- props: Video -->
+
+### 视频格式 {#video-formats}
+
+浏览器只播放它认识的格式，任何播放器都改变不了这一点。`sources` 按从好到差的顺序列出同一视频的几种格式。浏览器播放它能播放的
+第一个。截至 2026 年 12 月：
+
+| 格式                | 能播放的地方                                                 |
+| ------------------- | ------------------------------------------------------------ |
+| MP4（H.264 和 AAC） | 所有浏览器。把它放在 `sources` 的最后                        |
+| WebM（VP9 和 Opus） | Chrome、Edge、Firefox、Safari 16（iPhone 从 17.4 起）        |
+| AV1（MP4 或 WebM）  | Chrome、Edge、Firefox。Safari 只在能用硬件解码的设备上       |
+| HEVC（H.265）       | Safari。其他浏览器只在设备能解码时（Firefox 从 137 起）      |
+| Ogg（Theora）       | Chrome 和 Firefox 已在 2024 年移除。不要使用                 |
+| HLS（`.m3u8`）      | Safari，以及从 142 起的 Chrome。其他情况通过 `attach` 使用库 |
+| DASH（`.mpd`）      | 没有浏览器能自己播放。通过 `attach` 使用库                   |
+| AVI、WMV、FLV、MPEG | 没有浏览器能播放                                             |
+
+所有文件都无法播放时，播放器会说明它们是什么格式，并给出第一个文件的下载链接。`fallback` 会代替这条提示，`onError` 会把原因告诉应用：
+`'unsupported'`、`'decode'`、`'network'` 或 `'aborted'`。
+
+### 浏览器不认识的格式 {#formats-the-browser-does-not-know}
+
+Soroe UI 不带解码器：它们体积大，有些还有需要先阅读的许可或专利条款。它有两处可以让应用放入自己的解码器，而且都只在浏览器失败之后
+才会调用。所以认识该格式的浏览器不会加载这个库。
+
+`Image` 的 `decode` 拿到文件的地址，返回浏览器能显示的东西：一个地址，或者 PNG、JPEG、WebP 的 `Blob`。在此期间，盒子保持加载中的
+样子。解码器抛出错误时，图片和其他失败一样处理。下面的例子用 [utif2](https://github.com/photopea/UTIF.js)（MIT）读取 TIFF。HEIC
+也一样，可以用 [heic-to](https://github.com/hoppergee/heic-to)（LGPL-3.0，3 MB，而且 HEVC 有专利条款）这样的库：
+
+```tsx nocheck
+import { Image, type ImageDecode } from '@soroe/ui/react';
+
+const tiff: ImageDecode = async (src) => {
+  const UTIF = await import('utif2');
+  const bytes = await (await fetch(src)).arrayBuffer();
+  const [page] = UTIF.decode(bytes);
+  if (page === undefined) throw new Error('no picture in the file');
+  UTIF.decodeImage(bytes, page);
+  const canvas = new OffscreenCanvas(page.width, page.height);
+  const pixels = new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(page)), page.width, page.height);
+  canvas.getContext('2d')?.putImageData(pixels, 0, 0);
+  return canvas.convertToBlob({ type: 'image/png' });
+};
+
+export default function Scan() {
+  return <Image src="/scan.tiff" alt="The signed form" width={800} height={1100} decode={tiff} />;
+}
+```
+
+`Video` 的 `attach` 用于流。浏览器无法播放 `sources` 中的任何一个时，它会依次拿到 video 元素和每个文件。遇到它认识的文件，就启动
+自己的库，并返回用来停止的函数；其他文件则什么都不返回。下面的例子用 [hls.js](https://github.com/video-dev/hls.js)（Apache-2.0）
+播放 HLS；DASH 用它自己的库也一样。Safari 和新版 Chrome 自己能播放 HLS，所以不会调用它：
+
+```tsx nocheck
+import { Video, type VideoAttach } from '@soroe/ui/react';
+
+const hls: VideoAttach = (video, source) => {
+  if (!source.src.endsWith('.m3u8')) return undefined;
+  let player: { destroy: () => void } | undefined;
+  let stopped = false;
+  void import('hls.js').then(({ default: Hls }) => {
+    if (stopped || !Hls.isSupported()) return;
+    const made = new Hls();
+    made.loadSource(source.src);
+    made.attachMedia(video);
+    player = made;
+  });
+  return () => {
+    stopped = true;
+    player?.destroy();
+  };
+};
+
+export default function Live() {
+  return (
+    <Video
+      title="Harbor, live"
+      sources={[{ src: '/harbor.m3u8', type: 'application/vnd.apple.mpegurl' }]}
+      attach={hls}
+    />
+  );
+}
+```
+
+两者都在 Chromium 中用真实的 TIFF、HEIC 和 HLS 文件试过。解码器能读什么取决于库：utif2 能正确画出 RGB 的 TIFF，而 YCbCr 的 TIFF 则变成了
+噪点，所以请用自己的文件试一试。AVI 或 WMV 这样的文件是另一回事：在浏览器中把它变成能播放的格式，需要
+好几兆字节的代码，花的时间也远比视频本身长。这是页面之前服务器的工作。
+
+图片也是如此。截至 2026 年 12 月：
+
+| 格式                          | 能显示的地方                                         |
+| ----------------------------- | ---------------------------------------------------- |
+| JPEG、PNG、GIF、SVG、BMP、ICO | 所有浏览器                                           |
+| WebP                          | 所有浏览器（Safari 从 14 起）                        |
+| AVIF                          | 所有浏览器（Chrome 85、Firefox 113、Safari 16.4 起） |
+| JPEG XL                       | Safari 17、Chrome 155、Firefox 158。Edge 不支持      |
+| HEIC                          | 只有 Safari 17。其他情况通过 `decode` 使用解码器     |
+| TIFF                          | 只有 Safari。其他情况通过 `decode` 使用解码器        |
+
 ## 持续播放的小窗口 {#a-small-window-that-keeps-playing}
 
 使用者继续向下滚动或打开其他页面时，`MiniWindowHost` 让视频、播放器或通话在角落里继续。它在 `UiProvider` 之内把所有页面包起来，
@@ -228,4 +374,4 @@ export default function App() {
 - 带名字的头像或标志：[`Avatar`](./data.md)
 - 需要保持形状的视频、地图或框架：[`AspectRatio`](./layout.md#a-box-that-keeps-its-shape)
 
-<!-- translated from: e92e813c5a16 -->
+<!-- translated from: b6b3401d11dc -->

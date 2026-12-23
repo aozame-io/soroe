@@ -566,6 +566,10 @@
 
 图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
 
+## components-image--decoded
+
+`decode` 是应用自己的解码函数，用于浏览器无法显示的格式，例如 HEIC 或 TIFF。只有在浏览器显示失败后才会调用，并返回浏览器能显示的文件。
+
 ## components-image--own-fallback
 
 `fallback` 可以在那里放别的内容，例如重试按钮。
@@ -1151,6 +1155,26 @@
 ## components-uiprovider--nested
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
+
+## components-video
+
+带有自己按钮的视频组件，在每个浏览器中都一样。
+
+- 按钮一直显示在画面下方：播放、后退和前进 10 秒、时间线、音量、速度和全屏。字幕、浏览器的小窗口和影院模式在可用时出现
+- 按键与视频网站相同：空格或 K、J 和 L、方向键、M、F、C、数字、`<` 和 `>`
+- 在 `sources` 中给出几种格式，浏览器会播放它能播放的第一个。一个都不能播放时，播放器会说明是哪些格式，并提供文件下载
+
+## components-video--captions
+
+`tracks` 是 WebVTT 格式的字幕。用菜单或 C 键打开。
+
+## components-video--theater
+
+传入 `onTheaterChange` 后会出现影院模式按钮。把播放器变宽的是页面：这里是去掉了外层盒子的宽度上限。
+
+## components-video--cannot-play
+
+没有浏览器能播放的格式：播放器会说明是什么格式，并提供文件下载。
 
 ## components-virtuallist
 

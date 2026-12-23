@@ -174,6 +174,158 @@ export default function Offers() {
 
 <!-- props: Carousel -->
 
+## A video
+
+`Video` is a player with its own buttons, the same in every browser. `title` says what the video is, for screen readers, and is
+required.
+
+```tsx file=src/Lesson.tsx
+import { Video } from '@soroe/ui/react';
+
+export default function Lesson() {
+  return (
+    <Video
+      title="How to brew"
+      sources={[
+        { src: '/brew.webm', type: 'video/webm' },
+        { src: '/brew.mp4', type: 'video/mp4' },
+      ]}
+      poster="/brew.jpg"
+      tracks={[{ src: '/brew.en.vtt', lang: 'en', label: 'English' }]}
+    />
+  );
+}
+```
+
+- The buttons stay under the picture, so they never cover it and never hide: play, back and forward 10 seconds, the time line, the
+  volume, the speed, full screen
+- With `tracks` there is a captions menu. The files are WebVTT
+- The button for the browser's own small window (Picture in Picture) is there only where the browser has one. That window stays
+  over other tabs and apps. To keep a video in a corner of your own pages, use the small window below
+- `onTheaterChange` adds a theater button. The player has only the button: the page makes it wide, and passes `theater` back
+- A double click, or a double tap, on the left or the right third goes back or forward. In the middle it opens full screen. The same
+  is on buttons and keys, so nothing needs the double tap
+- `autoPlay` works only with `muted`: browsers do not start a video with sound by themselves
+
+The keys work while the focus is in the player, and not while it is in the volume or the time line, which have their own.
+
+| Key         | What it does                          |
+| ----------- | ------------------------------------- |
+| Space, K    | Play or pause                         |
+| J, L        | Back or forward by `skipSeconds` (10) |
+| Left, Right | Back or forward 5 seconds             |
+| Up, Down    | Louder or quieter                     |
+| M           | Sound off or on                       |
+| F           | Full screen                           |
+| C           | Captions                              |
+| T           | Theater view, with `onTheaterChange`  |
+| I           | The browser's small window            |
+| 0 to 9      | To that tenth of the video            |
+| `<`, `>`    | Slower or faster                      |
+
+<!-- props: Video -->
+
+### Video formats
+
+A browser plays only the formats it knows, and no player changes that. `sources` lists the same video in several formats, the best
+first. The browser plays the first it can. As of December 2026:
+
+| Format                 | Where it plays                                                           |
+| ---------------------- | ------------------------------------------------------------------------ |
+| MP4 with H.264 and AAC | Every browser. Keep it as the last of `sources`                          |
+| WebM with VP9 and Opus | Chrome, Edge, Firefox, Safari 16 (17.4 on an iPhone)                     |
+| AV1, in MP4 or WebM    | Chrome, Edge, Firefox. Safari only on devices that decode it in hardware |
+| HEVC (H.265)           | Safari. Elsewhere only where the device decodes it (Firefox from 137)    |
+| Ogg with Theora        | Chrome and Firefox removed it in 2024. Do not use it                     |
+| HLS (`.m3u8`)          | Safari, and Chrome from 142. Elsewhere with a library, through `attach`  |
+| DASH (`.mpd`)          | No browser by itself. With a library, through `attach`                   |
+| AVI, WMV, FLV, MPEG    | No browser                                                               |
+
+When none of the files can be played, the player says which formats they are and links the first file for download. `fallback`
+replaces that message, and `onError` tells the app why: `'unsupported'`, `'decode'`, `'network'` or `'aborted'`.
+
+### Formats the browser does not know
+
+Soroe UI brings no decoder: they are large, and some have licence or patent terms to read first. It has two places where an app
+puts its own, and both are asked only after the browser failed. So a browser that knows the format never loads the library.
+
+`decode` on `Image` gets the address of the file and gives back one the browser can show: an address, or a `Blob` with a PNG, a
+JPEG or a WebP. The box keeps its loading look meanwhile. When the decoder throws, the picture has failed as any other. This one
+reads TIFF with [utif2](https://github.com/photopea/UTIF.js) (MIT). HEIC works the same way, with a library such as
+[heic-to](https://github.com/hoppergee/heic-to) (LGPL-3.0, 3 MB, and HEVC has patent terms):
+
+```tsx nocheck
+import { Image, type ImageDecode } from '@soroe/ui/react';
+
+const tiff: ImageDecode = async (src) => {
+  const UTIF = await import('utif2');
+  const bytes = await (await fetch(src)).arrayBuffer();
+  const [page] = UTIF.decode(bytes);
+  if (page === undefined) throw new Error('no picture in the file');
+  UTIF.decodeImage(bytes, page);
+  const canvas = new OffscreenCanvas(page.width, page.height);
+  const pixels = new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(page)), page.width, page.height);
+  canvas.getContext('2d')?.putImageData(pixels, 0, 0);
+  return canvas.convertToBlob({ type: 'image/png' });
+};
+
+export default function Scan() {
+  return <Image src="/scan.tiff" alt="The signed form" width={800} height={1100} decode={tiff} />;
+}
+```
+
+`attach` on `Video` is for streams. When the browser can play none of the `sources`, it gets the video element and each file in
+turn. For a file it knows it starts its library and gives back what stops it; for another it gives back nothing. This one plays HLS
+with [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0); DASH works the same way with its own library. Safari and
+new Chrome play HLS themselves, so there it is never asked:
+
+```tsx nocheck
+import { Video, type VideoAttach } from '@soroe/ui/react';
+
+const hls: VideoAttach = (video, source) => {
+  if (!source.src.endsWith('.m3u8')) return undefined;
+  let player: { destroy: () => void } | undefined;
+  let stopped = false;
+  void import('hls.js').then(({ default: Hls }) => {
+    if (stopped || !Hls.isSupported()) return;
+    const made = new Hls();
+    made.loadSource(source.src);
+    made.attachMedia(video);
+    player = made;
+  });
+  return () => {
+    stopped = true;
+    player?.destroy();
+  };
+};
+
+export default function Live() {
+  return (
+    <Video
+      title="Harbor, live"
+      sources={[{ src: '/harbor.m3u8', type: 'application/vnd.apple.mpegurl' }]}
+      attach={hls}
+    />
+  );
+}
+```
+
+Both were tried in Chromium with real TIFF, HEIC and HLS files. What a decoder reads is up to the
+library: utif2 drew an RGB TIFF well and a YCbCr one as noise, so try it with your own files. A file as AVI or WMV is another matter: turning it into something
+browsers play takes many megabytes of code in the browser and far longer than the video lasts. That is work for the server, before
+the page.
+
+The same holds for pictures. As of December 2026:
+
+| Format                        | Where it shows                                             |
+| ----------------------------- | ---------------------------------------------------------- |
+| JPEG, PNG, GIF, SVG, BMP, ICO | Every browser                                              |
+| WebP                          | Every browser (Safari from 14)                             |
+| AVIF                          | Every browser (Chrome 85, Firefox 113, Safari 16.4)        |
+| JPEG XL                       | Safari 17, Chrome 155 and Firefox 158. Not Edge            |
+| HEIC                          | Safari 17 only. Elsewhere with a decoder, through `decode` |
+| TIFF                          | Safari only. Elsewhere with a decoder, through `decode`    |
+
 ## A small window that keeps playing
 
 `MiniWindowHost` keeps a video, a player or a call going in a corner while the person scrolls on or opens another page. It goes once

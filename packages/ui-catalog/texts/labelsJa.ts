@@ -186,4 +186,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Autoplay: '自動で進む',
   Shape: '形',
   Corner: '隅',
+  Captions: '字幕',
+  Theater: 'シアター表示',
+  Decoded: '変換して表示',
 };

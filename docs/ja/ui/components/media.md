@@ -173,6 +173,159 @@ export default function Offers() {
 
 <!-- props: Carousel -->
 
+## 動画 {#a-video}
+
+`Video` は自前のボタンを持つプレイヤーで、どのブラウザーでも同じ見た目になります。`title` は何の動画かを読み上げソフトに伝えるもので、
+必ず渡します。
+
+```tsx file=src/Lesson.tsx
+import { Video } from '@soroe/ui/react';
+
+export default function Lesson() {
+  return (
+    <Video
+      title="How to brew"
+      sources={[
+        { src: '/brew.webm', type: 'video/webm' },
+        { src: '/brew.mp4', type: 'video/mp4' },
+      ]}
+      poster="/brew.jpg"
+      tracks={[{ src: '/brew.en.vtt', lang: 'en', label: 'English' }]}
+    />
+  );
+}
+```
+
+- ボタンは画面の下に出たままなので、画面に重ならず、隠れもしない。再生、10 秒戻す・進める、時間の線、音量、速度、全画面がある
+- `tracks` を渡すと字幕のメニューが出る。ファイルは WebVTT
+- ブラウザーの小さいウィンドウ（Picture in Picture）のボタンは、ブラウザーが対応しているときだけ出る。このウィンドウは
+  ほかのタブやアプリの上にも残る。自分のページの隅に動画を残すには、下の小さいウィンドウを使う
+- `onTheaterChange` を渡すとシアター表示のボタンが出る。プレイヤーにあるのはボタンだけで、ページが幅を広げて `theater` を渡し返す
+- 左か右の 3 分の 1 をダブルクリックかダブルタップすると、戻るか進む。真ん中なら全画面になる。同じ操作がボタンとキーにもあるので、
+  ダブルタップをしなくても使える
+- `autoPlay` が動くのは `muted` を付けたときだけ。ブラウザーは音の出る動画を自動では再生しない
+
+キーは、フォーカスがプレイヤーの中にあるときに使えます。音量と時間の線には専用のキーがあるので、フォーカスがそこにあるときは使えません。
+
+| キー        | 動き                                           |
+| ----------- | ---------------------------------------------- |
+| スペース、K | 再生する、止める                               |
+| J、L        | `skipSeconds`（10 秒）だけ戻す、進める         |
+| 左、右      | 5 秒戻す、進める                               |
+| 上、下      | 音を大きくする、小さくする                     |
+| M           | 音を消す、出す                                 |
+| F           | 全画面                                         |
+| C           | 字幕                                           |
+| T           | シアター表示（`onTheaterChange` を渡したとき） |
+| I           | ブラウザーの小さいウィンドウ                   |
+| 0〜9        | 動画の 10 分のいくつかの位置へ                 |
+| `<`、`>`    | 遅くする、速くする                             |
+
+<!-- props: Video -->
+
+### 動画の形式 {#video-formats}
+
+ブラウザーが再生するのは対応している形式だけで、これはどのプレイヤーでも変わりません。`sources` には、同じ動画のいくつかの形式を
+良いものから順に書きます。ブラウザーは再生できる最初のものを再生します。2026 年 12 月の時点では次のとおりです。
+
+| 形式                | 再生できるところ                                                   |
+| ------------------- | ------------------------------------------------------------------ |
+| MP4（H.264 と AAC） | すべてのブラウザー。`sources` の最後に置いておく                   |
+| WebM（VP9 と Opus） | Chrome、Edge、Firefox、Safari 16（iPhone は 17.4）                 |
+| AV1（MP4 か WebM）  | Chrome、Edge、Firefox。Safari は、ハードウェアで再生できる端末だけ |
+| HEVC（H.265）       | Safari。ほかは、端末が再生できるときだけ（Firefox は 137 から）    |
+| Ogg（Theora）       | Chrome と Firefox が 2024 年に外した。使わない                     |
+| HLS（`.m3u8`）      | Safari と、Chrome 142 から。ほかは、`attach` にライブラリーを渡す  |
+| DASH（`.mpd`）      | 自分で再生するブラウザーはない。`attach` にライブラリーを渡す      |
+| AVI、WMV、FLV、MPEG | どのブラウザーも再生しない                                         |
+
+どのファイルも再生できないとき、プレイヤーは形式の名前を伝えて、最初のファイルをダウンロードするリンクを出します。`fallback` を渡すと
+このメッセージの代わりになります。`onError` は、理由を `'unsupported'`・`'decode'`・`'network'`・`'aborted'`
+のどれかでアプリに伝えます。
+
+### ブラウザーが対応していない形式 {#formats-the-browser-does-not-know}
+
+Soroe UI に変換のライブラリーは入っていません。大きいうえに、先に読んでおくライセンスや特許の条件があるものもあるからです。代わりに、
+アプリが自分のライブラリーを差し込める所が 2 つあります。どちらも、ブラウザーが失敗したあとにだけ呼ばれます。その形式に対応している
+ブラウザーは、ライブラリーを読み込みません。
+
+`Image` の `decode` は、ファイルの場所を受け取り、ブラウザーが表示できるものを返します。返すのは場所か、PNG・JPEG・WebP の `Blob` です。
+そのあいだ、箱は読み込み中の見た目のままです。関数が例外を投げると、画像はほかの失敗と同じ扱いになります。次の例は
+[utif2](https://github.com/photopea/UTIF.js)（MIT）で TIFF を読みます。HEIC も [heic-to](https://github.com/hoppergee/heic-to)
+（LGPL-3.0、3 MB。HEVC には特許の条件がある）のようなライブラリーで同じように読めます。
+
+```tsx nocheck
+import { Image, type ImageDecode } from '@soroe/ui/react';
+
+const tiff: ImageDecode = async (src) => {
+  const UTIF = await import('utif2');
+  const bytes = await (await fetch(src)).arrayBuffer();
+  const [page] = UTIF.decode(bytes);
+  if (page === undefined) throw new Error('no picture in the file');
+  UTIF.decodeImage(bytes, page);
+  const canvas = new OffscreenCanvas(page.width, page.height);
+  const pixels = new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(page)), page.width, page.height);
+  canvas.getContext('2d')?.putImageData(pixels, 0, 0);
+  return canvas.convertToBlob({ type: 'image/png' });
+};
+
+export default function Scan() {
+  return <Image src="/scan.tiff" alt="The signed form" width={800} height={1100} decode={tiff} />;
+}
+```
+
+`Video` の `attach` は配信のためのものです。ブラウザーが `sources` のどれも再生できないとき、video 要素とファイルを 1 つずつ受け取ります。
+対応しているファイルならライブラリーを動かして、止めるための関数を返します。対応していないファイルなら何も返しません。次の例は
+[hls.js](https://github.com/video-dev/hls.js)（Apache-2.0）で HLS を再生します。DASH も専用のライブラリーで同じようにできます。
+Safari と新しい Chrome は HLS を自分で再生するので、この関数は呼ばれません。
+
+```tsx nocheck
+import { Video, type VideoAttach } from '@soroe/ui/react';
+
+const hls: VideoAttach = (video, source) => {
+  if (!source.src.endsWith('.m3u8')) return undefined;
+  let player: { destroy: () => void } | undefined;
+  let stopped = false;
+  void import('hls.js').then(({ default: Hls }) => {
+    if (stopped || !Hls.isSupported()) return;
+    const made = new Hls();
+    made.loadSource(source.src);
+    made.attachMedia(video);
+    player = made;
+  });
+  return () => {
+    stopped = true;
+    player?.destroy();
+  };
+};
+
+export default function Live() {
+  return (
+    <Video
+      title="Harbor, live"
+      sources={[{ src: '/harbor.m3u8', type: 'application/vnd.apple.mpegurl' }]}
+      attach={hls}
+    />
+  );
+}
+```
+
+どちらも本物の TIFF・HEIC・HLS のファイルを使い、Chromium で確かめました。どこまで読めるかはライブラリーで決まります。utif2 は、RGB の TIFF は
+正しく描きましたが、YCbCr の TIFF はノイズになりました。自分のファイルで試してください。AVI や WMV のようなファイルは事情が違います。ブラウザーの
+中で再生できる形式に変えると、何メガバイトものコードが要り、動画の長さよりずっと時間がかかります。これはページを出す前の
+サーバーの仕事です。
+
+画像も同じです。2026 年 12 月の時点では次のとおりです。
+
+| 形式                          | 表示できるところ                                               |
+| ----------------------------- | -------------------------------------------------------------- |
+| JPEG、PNG、GIF、SVG、BMP、ICO | すべてのブラウザー                                             |
+| WebP                          | すべてのブラウザー（Safari は 14 から）                        |
+| AVIF                          | すべてのブラウザー（Chrome 85、Firefox 113、Safari 16.4 から） |
+| JPEG XL                       | Safari 17、Chrome 155、Firefox 158。Edge は未対応              |
+| HEIC                          | Safari 17 だけ。ほかは、`decode` に変換の関数を渡す            |
+| TIFF                          | Safari だけ。ほかは、`decode` に変換の関数を渡す               |
+
 ## 再生を続ける小さいウィンドウ {#a-small-window-that-keeps-playing}
 
 `MiniWindowHost` は、使う人がスクロールして先を読んでも、ほかのページを開いても、動画やプレイヤーや通話を隅で続けます。
@@ -232,4 +385,4 @@ export default function App() {
 - 名前のある顔やロゴ: [`Avatar`](./data.md)
 - 形を保ちたい動画、地図、フレーム: [`AspectRatio`](./layout.md#a-box-that-keeps-its-shape)
 
-<!-- translated from: e92e813c5a16 -->
+<!-- translated from: b6b3401d11dc -->

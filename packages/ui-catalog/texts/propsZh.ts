@@ -1003,4 +1003,37 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
   'What is here while that content is not shown: a button that starts it.':
     '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  'Its format, as `video/webm`. With it the browser skips a file it cannot play without loading it.':
+    '格式，写成 `video/webm`。有了它，浏览器不加载就跳过无法播放的文件。',
+  'A WebVTT file.': 'WebVTT 文件。',
+  'Its language, as `ja`.': '语言，写成 `ja`。',
+  'What the menu calls it: `日本語`.': '菜单中显示的名称：`日本語`。',
+  'Shows from the start.': '从一开始就显示。',
+  'The file. For several formats give `sources` instead.':
+    '文件。要给出几种格式时，改用 `sources`。',
+  'The same video in several formats, the best first. The browser plays the first it can.':
+    '同一视频的几种格式，最好的在前。浏览器播放它能播放的第一个。',
+  'What the video is, for screen readers: `How to brew`.':
+    '视频的内容，供屏幕阅读器使用：`How to brew`。',
+  'A picture that shows until it plays.': '播放前显示的图片。',
+  'Captions or subtitles. With them there is a menu that turns them on.':
+    '字幕。给出后会有一个打开字幕的菜单。',
+  'Width by height of the picture, as `16 / 9`.': '画面的宽高比，写成 `16 / 9`。',
+  'Starts by itself. Browsers allow that only without sound: give `muted` too.':
+    '自动开始播放。浏览器只在静音时允许：同时给出 `muted`。',
+  'Starts over at the end.': '结束后从头开始。',
+  'How much is loaded before it plays.': '播放前加载多少。',
+  'The speeds in the menu.': '菜单中的速度。',
+  'How far the two buttons beside play go, in seconds.': '播放旁边的两个按钮移动的秒数。',
+  'Whether the page shows it wide. The player only has the button: the page changes its layout.':
+    '页面是否把它显示得很宽。播放器只有按钮：布局由页面改变。',
+  'With it there is a theater button. Called with what it should become.':
+    '给出后会有影院模式按钮。调用时传入应变成的值。',
+  'What to show when it cannot be played, in place of the message and the download link.':
+    '无法播放时显示的内容，代替提示和下载链接。',
+  'Called when it cannot be played, with why.': '无法播放时调用，并传入原因。',
+  'For formats the browser cannot show, as HEIC or TIFF: asked only when the picture failed, it gives a file the browser can show.':
+    '用于浏览器无法显示的格式，例如 HEIC 或 TIFF：只有在图片显示失败时才调用，并返回浏览器能显示的文件。',
+  "For streams the browser cannot play itself, as HLS or DASH: asked only then, it feeds the video with the app's own library.":
+    '用于浏览器自己无法播放的流，例如 HLS 或 DASH：只有那时才调用，用应用自己的库来播放视频。',
 };

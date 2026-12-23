@@ -148,6 +148,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Pictures in a grid', have: 'Gallery' },
     { title: 'Slides to scroll through', have: 'Carousel', mantine: 'Carousel' },
     { title: 'Small window that keeps playing', have: 'MiniWindowHost' },
+    { title: 'Video player', have: 'Video' },
     { title: 'Words that were searched for', have: 'Highlight', mantine: 'Highlight' },
     { title: 'How long ago', have: 'RelativeTime' },
     { title: 'Line of a player', have: 'MediaSeek' },

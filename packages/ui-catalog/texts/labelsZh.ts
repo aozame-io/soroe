@@ -186,4 +186,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Autoplay: '自动播放',
   Shape: '形状',
   Corner: '角落',
+  Captions: '字幕',
+  Theater: '影院模式',
+  Decoded: '解码后显示',
 };
