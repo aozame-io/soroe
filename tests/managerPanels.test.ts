@@ -17,7 +17,7 @@ const send = async (data: Record<string, unknown>): Promise<void> => {
   await flush();
 };
 const action = (name: string): Promise<void> =>
-  send({ type: 'action', name, args: [], time: Date.now() });
+  send({ type: 'action', id: ONE, name, args: [], time: Date.now() });
 const openPanel = async (id: string): Promise<void> => {
   $(`[data-panel="${id}"][role="tab"]`).click();
   await flush();

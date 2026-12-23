@@ -22,7 +22,7 @@ import { isTranslated } from './docsTranslate';
 import { applyGlobals, mustFind, showError, startPage } from './dom';
 import { cleanupRendered, storyFinished, storyRendered } from './hub';
 import { editsOf, overriddenArgs, type Current } from './overrides';
-import { createPlaySession, type PlayAction } from './play';
+import { createPlaySession, type PlayAction } from './play/session';
 import { createRedraws, type Redraws } from './redraws';
 import { watchUnhandledErrors } from './unhandledErrors';
 
@@ -54,8 +54,7 @@ export function createController(o: ControllerOptions) {
   let token = 0;
   // axe runs only when the manager's Accessibility tab is open, or for `soroe test`.
   let a11yEnabled = false;
-  // Cleanup returned by the current story's beforeEach hooks.
-  const beforeEachCleanup = cleanupSlot();
+  const beforeEachCleanup = cleanupSlot(); // what the story's beforeEach hooks returned
   const plays = createPlaySession();
   /** The first render of the story on screen, while it and its play function run. */
   let first: { token: number; redraws: Redraws } | undefined;
@@ -105,7 +104,8 @@ export function createController(o: ControllerOptions) {
     const c = current;
     if (c === undefined) return;
     const { prepared } = c;
-    plays.cancel();
+    await plays.stop();
+    if (mine !== token) return;
     applyGlobals({ ...globals, ...prepared.storyGlobals }, prepared.parameters);
     const contextNow = () =>
       createContext(prepared, actions.withActions(prepared, c.args), globals, root);

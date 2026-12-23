@@ -22,7 +22,13 @@ import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { uiLocale } from './locale';
 import { applyManagerConfig, applyUrlLayout } from './managerLayout';
-import { handlePreviewMessage, requestSelected, resetStoryState } from './messages';
+import {
+  arrivedAt,
+  handlePreviewMessage,
+  listenToHistory,
+  requestSelected,
+  resetStoryState,
+} from './messages';
 import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
@@ -120,8 +126,9 @@ const app: App = {
 function select(id: string, push: boolean): void {
   const entry = state.index.entries[id];
   if (entry === undefined) return;
-  const changed = id !== state.selectedId;
-  if (changed) resetStoryState();
+  // `arrivedAt`: back or forward in the browser has already put this story in the state
+  const changed = id !== state.selectedId || arrivedAt(id);
+  if (id !== state.selectedId) resetStoryState();
   state.page = undefined;
   renderPage();
   if (id !== revealed) {
@@ -149,16 +156,7 @@ let renderTagFilter = (): void => undefined;
 
 installKeyboard(app);
 
-globalThis.addEventListener('popstate', () => {
-  readUrl();
-  renderPage();
-  if (state.page === undefined) {
-    if (state.selectedId !== undefined) app.select(state.selectedId, false);
-  } else {
-    applyLayout(app);
-    app.renderSidebar();
-  }
-});
+listenToHistory(app, renderPage);
 
 listenToSearch(app);
 listenToResizer();
