@@ -24,6 +24,7 @@ type Options = {
   smokeTest: boolean;
   check: boolean;
   review: string | undefined;
+  mcp: string | undefined;
   statsJson: string | boolean | undefined;
   tls: TLSOptions | undefined;
   browser: string | undefined;
@@ -100,7 +101,15 @@ async function servePreview(o: Options): Promise<void> {
   if (previewOnly && !(await has('iframe.html'))) {
     throw new Error(`No build found in ${root}. Run "soroe build" first.`);
   }
-  const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost', tls: o.tls });
+  const server = serveDir(root, {
+    port: config.port,
+    hostname: o.host ?? 'localhost',
+    tls: o.tls,
+    mcp: async (req) => {
+      const { previewMcp } = await import('./tools/previewMcp');
+      return previewMcp(req, root, o.host);
+    },
+  });
   const url = serverUrl(server);
   log.info(`serving ${root} at ${log.bold(pageUrl(url, undefined, previewOnly))}`);
   if (o.open) openBrowser(pageUrl(url, o.initialPath, previewOnly));
@@ -120,8 +129,8 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   dev,
   build: async (o) => {
     const { buildStatic } = await import('./static');
-    const { cwd, statsJson, check, review } = o;
-    await buildStatic({ cwd, statsJson, check, review, ...o.overrides });
+    const { cwd, statsJson, check, review, mcp } = o;
+    await buildStatic({ cwd, statsJson, check, review, mcp, ...o.overrides });
   },
   preview: servePreview,
   index: printIndex,
@@ -161,6 +170,11 @@ async function main(args: string[]): Promise<void> {
     process.exitCode = await runTools(args.slice(1));
     return;
   }
+  if (args[0] === 'mcp') {
+    const { runMcp } = await import('./tools/stdio');
+    process.exitCode = await runMcp(args.slice(1));
+    return;
+  }
   if (args[0] === 'skills') {
     const { runSkills } = await import('./skills/cli');
     process.exitCode = await runSkills(args.slice(1));
@@ -190,6 +204,7 @@ async function main(args: string[]): Promise<void> {
       'initial-path': { type: 'string' },
       compare: { type: 'string' },
       review: { type: 'string' },
+      mcp: { type: 'string' },
       'exact-port': { type: 'boolean', default: false },
       https: { type: 'boolean', default: false },
       'ssl-cert': { type: 'string' },
@@ -244,6 +259,7 @@ async function main(args: string[]): Promise<void> {
     initialPath: values['initial-path'],
     check: values.check,
     review: values.review,
+    mcp: values.mcp,
     smokeTest: values['smoke-test'],
     statsJson: values['stats-json'] === '' ? true : values['stats-json'],
     tls: values.https ? tlsOptions(values) : undefined,

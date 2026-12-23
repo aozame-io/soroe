@@ -40,7 +40,12 @@ async function allNames(
     const { components, docs } = listing.catalog;
     const source = several ? listing.source.id : undefined;
     return [
-      ...components.map(({ id, name }) => ({ id, name, source })),
+      ...components.map(({ id, name, subcomponentNames }) => ({
+        id,
+        name,
+        source,
+        parts: subcomponentNames,
+      })),
       ...docs.map((d) => ({ id: d.id, name: d.title ?? d.name, source })),
     ];
   });
@@ -68,6 +73,7 @@ const listed = (catalog: Catalog, withIds: boolean): Record<string, unknown> => 
     name: c.name,
     description: c.description,
     summary: c.summary,
+    subcomponentNames: c.subcomponentNames?.length === 0 ? undefined : c.subcomponentNames,
     stories: withIds ? c.stories.map((s) => ({ id: s.id, name: s.name })) : undefined,
   });
   return {
@@ -109,7 +115,7 @@ export const docsToolset: Toolset = {
         const withIds = withStoryIds === true;
         const sources = await docsSources(ctx);
         if (sources.length === 1) {
-          const catalog = await ctx.catalog();
+          const catalog = await ctx.catalog({ stories: withIds });
           const data = { withStoryIds: withIds, manifests: listed(catalog, withIds) };
           return { ok: true, markdown: formatList(catalog, withIds), data };
         }
@@ -169,7 +175,7 @@ export const docsToolset: Toolset = {
         const hint = `Use the ${list} tool to see available components and documentation entries.`;
         const calls = close.map(
           (c) =>
-            `- ${c.name}: ${ctx.call('docs', 'show', { id: c.id, ...(c.source === undefined ? {} : { storybookId: c.source }) })}`,
+            `- ${c.name}${c.part === undefined ? '' : ` (with ${c.part})`}: ${ctx.call('docs', 'show', { id: c.id, ...(c.source === undefined ? {} : { storybookId: c.source }) })}`,
         );
         const broken = unreadable.map((u) => `- ${u.storybookId}: ${u.error}`);
         const markdown =

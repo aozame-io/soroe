@@ -12,7 +12,7 @@ import type { ResolvedConfig } from '../config';
 import { exportPosition, jsDocBefore, metaPosition } from '../csfSource';
 import { isVirtual } from '../customIndexer';
 import { litElements, type FileDocs } from '../docgen/sidecar';
-import { mainComponent, storyComponents } from '../docgen/storyComponents';
+import { mainComponent, storyComponents, type StoryComponents } from '../docgen/storyComponents';
 import type { DocgenInfo } from '../docgen/types';
 import type { IndexEntry, StoryIndex } from '../types';
 import { documentedBy, rendererKind, type Reading } from './documented';
@@ -29,8 +29,8 @@ type StoryDoc = {
   warning?: string | undefined;
 };
 
-export type ComponentDocs = {
-  id: string;
+/** What is said of a component alike, whether the file is about it or only names it as a part. */
+export type ComponentInfo = {
   name: string;
   path: string;
   description?: string | undefined;
@@ -39,12 +39,18 @@ export type ComponentDocs = {
   jsDocTags: Record<string, string[]>;
   reactDocgenTypescript?: DocgenInfo | undefined;
   apiDescription?: string | undefined;
+  renderer?: string | undefined;
+  error?: ManifestError | undefined;
+};
+
+export type ComponentDocs = ComponentInfo & {
+  id: string;
+  /** The meta's `subcomponents`, by the name it gives them. */
+  subcomponents?: Record<string, ComponentInfo> | undefined;
   /** Props, events, slots and the like, by name, for the sidebar's search (not in the manifests). */
   members?: { name: string; description: string }[] | undefined;
-  renderer?: string | undefined;
   stories: StoryDoc[];
   docs: DocPage[];
-  error?: ManifestError | undefined;
 };
 
 export type DocPage = {
@@ -71,8 +77,51 @@ const CSF = /\.[cm]?[jt]sx?$/u;
 /** `./src/components/Button.stories.tsx` → the file on disk. */
 const onDisk = (root: string, importPath: string): string => resolve(root, importPath);
 
+type Shared = Pick<Reading, 'config' | 'kind' | 'cache' | 'find'>;
+
+/** The docgen of the components that the meta's `subcomponents` names. */
+async function subcomponentDocs(
+  shared: Shared,
+  file: string,
+  path: string,
+  code: string,
+  found: StoryComponents,
+): Promise<Record<string, ComponentInfo> | undefined> {
+  let subs = found.subcomponents;
+  if (shared.kind === 'lit') {
+    const { storyTags } = await import('../docgen/elements');
+    ({ subs } = storyTags(code));
+  }
+  if (subs.length === 0) return undefined;
+  const infos = await Promise.all(
+    subs.map(async ({ name, local }): Promise<[string, ComponentInfo]> => {
+      const spec = found.bindings.get(local.split('.')[0] ?? '')?.spec;
+      const read = { ...shared, file, code, local, spec, sub: true };
+      const { docs } = await documentedBy(read);
+      const jsx = shared.kind === 'jsx';
+      const missing = jsx && shared.config.docgen && docs.reactDocgenTypescript === undefined;
+      const info: ComponentInfo = {
+        path,
+        jsDocTags: {},
+        ...docs,
+        name,
+        summary: docs.jsDocTags?.['summary']?.[0],
+        import: jsx ? snippetImports(code, [`<${local} />`], local) : undefined,
+        error: missing
+          ? {
+              name: 'No component import found',
+              message: `No component file found for the "${name}" subcomponent.`,
+            }
+          : undefined,
+      };
+      return [name, info];
+    }),
+  );
+  return Object.fromEntries(infos);
+}
+
 async function componentDocs(
-  shared: Pick<Reading, 'config' | 'kind' | 'cache' | 'find'>,
+  shared: Shared,
   id: string,
   stories: IndexEntry[],
 ): Promise<ComponentDocs> {
@@ -117,6 +166,7 @@ async function componentDocs(
     // Vue and Svelte snippets import the component themselves
     base.import = shared.kind === 'jsx' ? snippetImports(code, snippets, local) : undefined;
     base.summary = base.jsDocTags['summary']?.[0];
+    base.subcomponents = await subcomponentDocs(shared, file, path, code, found);
   } catch (error) {
     base.error = errorOf(error);
     base.stories = stories.map((e) => ({ id: e.id, name: e.name }));

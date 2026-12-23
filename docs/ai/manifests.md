@@ -19,7 +19,9 @@ Storybook 11.0 writes (`"v": 1`).
 - **Components**: one entry per component id (the part of a story id before `--`). The props come from
   the same docgen as the [ArgTypes block](../writing-docs/autodocs.md#docgen) (`reactDocgenTypescript`
   for JSX components, a TypeScript description for Vue). The description is the JSDoc above the meta,
-  or else the component's; `@summary` and other JSDoc tags of the component are kept.
+  or else the component's; `@summary` and other JSDoc tags of the component are kept. The meta's
+  [`subcomponents`](../writing-stories/stories-for-multiple-components.md#subcomponents) are described the
+  same way, inside the component's entry.
 - **Stories**: each story with a code snippet made from its args, read from the source without running it:
 
   ```tsx nocheck
@@ -66,7 +68,10 @@ export default defineConfig({
 
 ## Using them from an agent
 
-Storybook's MCP library, `@storybook/mcp`, reads these files as they are: point its
+Soroe's own [MCP server for a built catalog](./mcp.md#a-built-catalog) reads these files: `soroe mcp <url>`
+on the agent's machine, or a function next to the published files.
+
+Storybook's MCP library, `@storybook/mcp`, also reads them as they are: point its
 `manifestProvider` at a Soroe build (or at the dev server) to give agents the `docs-list`, `docs-show`
 and `docs-show-story` tools. For a published catalog:
 

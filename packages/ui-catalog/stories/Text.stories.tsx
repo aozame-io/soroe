@@ -12,6 +12,7 @@ import { inEnglish } from './language';
 const meta: Meta<DisclosureProps> = {
   title: 'Components/Text',
   component: Disclosure,
+  subcomponents: { Link },
   args: { title: 'Details', open: false, children: 'It ran on Chrome 141.' },
 };
 export default meta;

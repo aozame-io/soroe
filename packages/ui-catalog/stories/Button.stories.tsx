@@ -22,6 +22,7 @@ import { inEnglish } from './language';
 const meta: Meta<ButtonProps> = {
   title: 'Components/Button',
   component: Button,
+  subcomponents: { ButtonLink, IconButton },
   args: {
     children: 'Save',
     tone: 'neutral',

@@ -17,7 +17,12 @@ import type { Args, Parameters, PlayFunction, StoryContext } from '../../types';
 import type { PlayStatus, PlayStep, ToManager, ToPreview } from '../channel';
 import { plainText } from './plainText';
 
-export type PlayReporter = (status: PlayStatus, steps: PlayStep[], error?: string) => void;
+export type PlayReporter = (
+  status: PlayStatus,
+  steps: PlayStep[],
+  error?: string,
+  stack?: string,
+) => void;
 
 /** Thrown into a run that was replaced by a new one (rerun, back, start). */
 class PlayCancelledError extends Error {
@@ -26,6 +31,9 @@ class PlayCancelledError extends Error {
     this.name = 'PlayCancelledError';
   }
 }
+
+const stackOf = (error: unknown): string | undefined =>
+  error instanceof Error ? error.stack : undefined;
 
 function message(error: unknown): string {
   return plainText(error instanceof Error ? error.message : String(error));
@@ -177,7 +185,7 @@ export function runPlay(
       if (!cancelled) await options.after?.();
       if (!cancelled) report('passed', snapshot());
     } catch (error) {
-      if (!cancelled) report('failed', snapshot(), message(error));
+      if (!cancelled) report('failed', snapshot(), message(error), stackOf(error));
     } finally {
       // Restore only if a newer run has not installed its own hook meanwhile.
       const now = setInstrument(previous);
@@ -240,14 +248,14 @@ export function createPlaySession() {
       const run = runPlay(
         play,
         context,
-        (status, steps, error) => {
+        (status, steps, error, stack) => {
           if (status === 'passed' || status === 'failed') last.set(id, steps);
           post({
             type: 'playStatus',
             id,
             status,
             steps,
-            ...(error === undefined ? {} : { error }),
+            ...(error === undefined ? {} : { error, stack }),
           });
         },
         { pauseAt, expected: last.get(id), after },

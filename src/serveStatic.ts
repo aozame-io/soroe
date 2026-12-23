@@ -5,14 +5,21 @@ import type { TLSOptions } from 'bun';
 /** Serve a built catalog directory. Paths outside `root` are refused. */
 export function serveDir(
   root: string,
-  options: { port: number; hostname: string; tls?: TLSOptions | undefined },
+  options: {
+    port: number;
+    hostname: string;
+    tls?: TLSOptions | undefined;
+    /** Answers `/mcp` (the MCP server of the build, src/tools/published.ts). */
+    mcp?: ((req: Request) => Promise<Response>) | undefined;
+  },
 ): ReturnType<typeof Bun.serve> {
-  const { tls, ...rest } = options;
+  const { tls, mcp, ...rest } = options;
   return Bun.serve({
     ...rest,
     ...(tls === undefined ? {} : { tls }),
     async fetch(req) {
       const path = decodeURIComponent(new URL(req.url).pathname);
+      if (mcp !== undefined && path === '/mcp') return mcp(req);
       const full = resolve(root, `.${path.endsWith('/') ? `${path}index.html` : path}`);
       if (full !== root && !full.startsWith(root + sep))
         return new Response('Forbidden', { status: 403 });

@@ -20,6 +20,7 @@ import { inEnglish } from './language';
 const meta: Meta<NoticeProps> = {
   title: 'Components/Notice',
   component: Notice,
+  subcomponents: { NoticeArea },
   args: { tone: 'info', children: 'A new version is ready.' },
   argTypes: {
     tone: { options: ['info', 'success', 'warning', 'danger'], control: 'inline-radio' },

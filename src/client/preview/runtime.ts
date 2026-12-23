@@ -15,6 +15,7 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
 import { setUpAddons } from './addonSetup';
+import { createConsoleCapture } from './consoleCapture';
 import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
@@ -230,6 +231,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
 
   // Expose for automation / test runners.
   let testGlobals: Record<string, unknown> = globals;
+  const captureConsole = createConsoleCapture();
   Object.assign(globalThis, {
     __SOROE__: {
       index,
@@ -244,13 +246,14 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       test: async (storyId: string, modeGlobals: Record<string, unknown> = {}, args: Args = {}) => {
         controller.a11yOn();
         recorder.reset(storyId);
+        const written = captureConsole();
         // Globals merge, so keys an earlier mode added are cleared before the new ones go on.
         const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
         for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
         testGlobals = { ...cleared, ...globals, ...modeGlobals };
         await controller.select(storyId, 'story', { args }, testGlobals);
         if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
-        return recorder.result(storyId);
+        return { ...recorder.result(storyId), console: [...written] };
       },
       /**
        * For `soroe test --visual`: `parameters.visual` of the story on screen. The
