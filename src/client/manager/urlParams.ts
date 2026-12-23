@@ -12,6 +12,7 @@ const MANAGED = new Set([
   'tags',
   'statuses',
   'compare',
+  'compareWith',
   'full',
   'panel',
   'nav',

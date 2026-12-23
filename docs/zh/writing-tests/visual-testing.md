@@ -169,6 +169,20 @@ export const now = (): Date => (isVisualTest() ? new Date('2026-01-01T09:00:00Z'
 worktree，用 `test -u --snapshots <tmp>` 截图，然后在 pull request 上运行 `test --visual --snapshots <tmp> --missing skip`。两组截图来自相同的操作系统和字体，
 因此只会显示真正的变化。由于有意的改动看起来与回归问题一样，请只报告差异，而不要让任务失败。
 
+同样的做法也可以在自己的机器上使用，用来查看尚未提交的改动让外观发生了什么变化。不需要事先截图，也不会提交任何东西：
+
+```sh
+git worktree add --detach /tmp/base HEAD
+ln -s "$PWD/node_modules" /tmp/base/node_modules
+(cd /tmp/base && bunx soroe test -u --snapshots /tmp/base-shots)
+bunx soroe test --visual --snapshots /tmp/base-shots
+git worktree remove --force /tmp/base
+```
+
+第二次运行会把外观不同的故事列为 `changed`，把最后一次提交中没有的故事列为 `new`。图片在[报告](#reading-the-results)中。请在仓库的根目录运行；
+目录在子文件夹中时，请 `cd` 到 `/tmp/base` 的同一个子文件夹，并把该文件夹的 `node_modules` 也链接过去。比较分支时，把 `HEAD` 换成它的基础分支
+（`origin/main`）。
+
 ## 在每台机器上得到相同的像素 {#same-pixels-on-every-machine}
 
 在不同操作系统上，或安装了不同字体时，生成的截图会略有差异。要让基准图在任何地方都一致，请在同一个容器中生成和检查，例如自带 Chromium 和字体的
@@ -179,4 +193,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 63d671cd3ac7 -->
+<!-- translated from: 635e0473f2a0 -->

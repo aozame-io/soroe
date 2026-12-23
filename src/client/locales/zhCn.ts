@@ -4,6 +4,7 @@ import type { Messages } from './ja';
 
 export const zhCn: Messages = {
   'Compare before and after': '比较更改前后',
+  'Compare with': '比较基准',
   Before: '更改前',
   After: '更改后',
   Slider: '滑块',

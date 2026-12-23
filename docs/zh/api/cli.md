@@ -34,7 +34,7 @@ soroe <command> [options]
 | `--https`                    | `dev`、`preview`   | 通过 HTTPS 提供服务，需配合 `--ssl-cert <file>` 和 `--ssl-key <file>`（以及 `--ssl-ca <file>`）                                                                                                                 |
 | `--docs`                     | `dev`、`build`     | 侧边栏中只显示文档页（`docs.docsMode`）                                                                                                                                                                         |
 | `--preview-only`             | `dev`、`build`     | 只有画布，没有目录界面（[见下文](#preview-only)）                                                                                                                                                               |
-| `--compare <url>`            | `dev`、`build`     | 将故事与该地址的目录进行前后比较（[比较更改前后](../sharing/compare.md)）                                                                                                                                       |
+| `--compare <url>`            | `dev`、`build`     | 将故事与该地址的目录进行前后比较。以 `<title>=<url>` 的形式重复，可从[过去的多个时间点](../sharing/compare.md#several-points-in-the-past)中选择（[比较更改前后](../sharing/compare.md)）                        |
 | `--review <ref>`             | `build`            | 加上一个页面，列出自该 git ref 以来更改的故事（[比较更改前后](../sharing/compare.md#the-stories-that-changed)）                                                                                                 |
 | `--mcp <host>`               | `build`            | 加上在该托管服务上回答 `/mcp` 的函数：`cloudflare`（[MCP 服务器](../ai/mcp.md#a-built-catalog)）                                                                                                                |
 | `--test`                     | `build`            | 省略文档页和 docgen，用于只运行测试的目录（配置中的 `build.test`）                                                                                                                                              |
@@ -127,4 +127,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 5f3e2f5ba5b2 -->
+<!-- translated from: c9404232155b -->

@@ -24,6 +24,7 @@ import { openBrowser, pageUrl } from './dev/cliUrls';
 import { buildIndex } from './indexer/indexer';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
+import { parseCompareFlag } from './options/refs';
 import { viteServe, withVite } from './vite';
 
 type Options = {
@@ -250,7 +251,7 @@ async function main(args: string[]): Promise<void> {
       test: values.test,
       previewOnly: values['preview-only'],
       configDir: values['config-dir'],
-      compare: values.compare,
+      compare: values.compare?.map(parseCompareFlag),
     },
   });
 }
