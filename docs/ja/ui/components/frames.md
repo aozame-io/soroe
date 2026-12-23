@@ -38,7 +38,7 @@ export default function Letter() {
 - `pageWidth`: 中のページをレイアウトする幅。フレームのほうが狭い所では、ページを押し縮めずに小さく見せる。広いページの小さな写真の
   ようになる。上の 3 つのどれとも組み合わせられる
 
-`fit` は、`html` と、アプリと同じオリジンのページでは、そのまま働きます。別のオリジンのページは自分の高さを伝える必要があり、
+`fit` は、`html` と、sandbox を外した（`sandbox={false}`）アプリと同じオリジンのページでは、そのまま働きます。ほかのページは自分の高さを伝える必要があり、
 `connectParent` を 1 回呼びます（[下の節](#calling-the-page-inside)）。どちらもしないページは渡した `height` のままです。
 
 `fit` にできないことは次のとおりです。
@@ -56,9 +56,11 @@ export default function Letter() {
 中のページは [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox) の中にあります。
 `sandbox` に、できることを並べます。
 
-- `sandbox` を書かないと、アドレスから来たページは、そのページ自身としてスクリプトとフォームを動かす。自分の Cookie とストレージも
+- `sandbox` を書かないと、**別のオリジン**のページは、そのページ自身としてスクリプトとフォームを動かす。自分の Cookie とストレージも
   使える（`allow-scripts`、`allow-same-origin`、`allow-forms`）。アプリのページを別のアドレスへ移す、ウィンドウを開く、
   ダウンロードを始める、`alert` のダイアログを出す、はできない
+- `sandbox` を書かないと、**アプリと同じオリジン**のページはスクリプトとフォームを動かすが、そのページ自身としては動かない
+  （`allow-scripts`、`allow-forms`）。信頼するページには `sandbox={false}` と書く
 - `sandbox` を書かないと、`html` は何もできない。スクリプトもフォームも、ウィンドウを開くリンクも動かない
 - `sandbox={['allow-scripts', 'allow-popups']}` のように書くと、並べたものだけが許される。`sandbox={false}` は sandbox を外す
 
@@ -81,8 +83,10 @@ export default function Video() {
 sandbox がしないことが 2 つあります。
 
 - **アプリと同じオリジン**のページが、そのページ自身としてスクリプトを動かせる（`allow-scripts` と `allow-same-origin` の両方が
-  ある）と、アプリのページに手が届き、sandbox を外せる。自分のページには `sandbox={false}` と書くか、`allow-same-origin` を
-  外す。自分で書いていない HTML を、この 2 つを両方許したフレームに入れてはいけない
+  ある）と、アプリのページに手が届き、sandbox を外せる。そのため `Frame` は、並べて書かない限り、
+  自分のページに `allow-same-origin` を付けない。自分で書いていない HTML を、この 2 つを両方許したフレームに入れてはいけない。
+  サーバーはアプリのアドレスを知らないので、サーバーではホストのあるアドレス（`https://…`）を、自分のものでも別のオリジンと
+  して扱う。自分のページのアドレスはホストを付けずに書く（`/help`）
 - `allow-same-origin` の無い `allow-scripts` では、ページのオリジンに名前が無くなる。多くのページはこれでは動かない。ブラウザーが
   そのページの Cookie とストレージを断り、サーバーがどのオリジンにも許していなければ、ページ自身のスクリプトも断るため
 
@@ -202,4 +206,4 @@ field?.addEventListener('change', () => void parent.remote.save(field.value));
 `Frame` を使わないときは、`@soroe/ui/frame` の `connectFrame(iframe, options)` で、すでにページにある `<iframe>` と同じように
 つなげます。
 
-<!-- translated from: 3bcede32ac80 -->
+<!-- translated from: c4e3ce0bbc6e -->

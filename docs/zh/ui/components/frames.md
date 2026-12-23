@@ -36,7 +36,8 @@ export default function Letter() {
 - `pageWidth`：里面的页面排版时使用的宽度。内嵌框架比它窄时，页面会被缩小显示，而不是被挤压，就像一张宽页面的小图。它可以和上面三项中的
   任意一项一起使用
 
-对于 `html` 和与你的应用同源的页面，`fit` 自己就能工作。其他来源的页面需要报告自己的高度：它调用一次 `connectParent`
+对于 `html`，以及去掉了 sandbox（`sandbox={false}`）的与你的应用同源的页面，`fit` 自己就能工作。其他页面需要报告自己的高度：
+它调用一次 `connectParent`
 （[见下文](#calling-the-page-inside)）。两样都不做的页面会保持你给的 `height`。
 
 `fit` 做不到的事：
@@ -52,8 +53,10 @@ export default function Letter() {
 里面的页面处在 [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox) 中。`sandbox`
 列出它可以做的事：
 
-- 不写 `sandbox` 时，来自某个地址的页面以它自己的身份运行脚本和表单，可以使用自己的 Cookie 和存储（`allow-scripts`、
+- 不写 `sandbox` 时，**其他来源**的页面以它自己的身份运行脚本和表单，可以使用自己的 Cookie 和存储（`allow-scripts`、
   `allow-same-origin`、`allow-forms`）。它不能把你的页面带到别的地址，不能打开窗口、开始下载或显示 `alert` 对话框
+- 不写 `sandbox` 时，**与你的应用同源**的页面可以运行脚本和表单，但不是以它自己的身份（`allow-scripts`、`allow-forms`）。
+  对你信任的页面，请写 `sandbox={false}`
 - 不写 `sandbox` 时，`html` 什么都不能做：没有脚本，没有表单，也没有会打开窗口的链接
 - `sandbox={['allow-scripts', 'allow-popups']}` 精确列出允许的事。`sandbox={false}` 去掉 sandbox
 
@@ -76,7 +79,9 @@ export default function Video() {
 sandbox 不做的两件事：
 
 - **与你的应用同源**的页面如果可以以自己的身份运行脚本（同时有 `allow-scripts` 和 `allow-same-origin`），就能接触你的页面，并去掉
-  自己的 sandbox。对你自己的页面，请写 `sandbox={false}`，或者去掉 `allow-same-origin`。绝不要把不是你写的 HTML 放进同时允许这两项的内嵌框架
+  自己的 sandbox。所以对你自己的页面，除非你把它列出来，`Frame` 不加 `allow-same-origin`。绝不要把不是你写的 HTML 放进同时允许这两项的内嵌框架。
+  服务器不知道你的应用的地址：在服务器上，带主机名的地址（`https://…`）即使是你自己的，也被当作其他来源。
+  你自己的页面的地址请不带主机名来写（`/help`）
 - 只有 `allow-scripts` 而没有 `allow-same-origin` 时，页面的来源没有名字。很多页面这样就无法工作：浏览器会拒绝它们的 Cookie 和存储，
   而且除非服务器允许任意来源，还会拒绝它们自己的脚本
 
@@ -188,4 +193,4 @@ field?.addEventListener('change', () => void parent.remote.save(field.value));
 
 不用 `Frame` 组件时，`@soroe/ui/frame` 的 `connectFrame(iframe, options)` 可以为页面上已有的 `<iframe>` 建立同样的连接。
 
-<!-- translated from: 3bcede32ac80 -->
+<!-- translated from: c4e3ce0bbc6e -->

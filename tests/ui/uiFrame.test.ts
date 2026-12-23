@@ -14,7 +14,7 @@ afterAll(() => {
   mock.restore();
 });
 const ui = await import('../../packages/ui/jsx/index');
-const { sandboxOf, isWeb, isThere, documentIn } =
+const { sandboxOf, isOwnPage, isWeb, isThere, documentIn } =
   await import('../../packages/ui/jsx/lib/frameParts');
 
 afterEach(clear);
@@ -34,6 +34,32 @@ describe('the sandbox of a frame', () => {
   test('an address runs as itself but cannot reach out of its frame; HTML may do nothing', () => {
     expect(sandboxOf(undefined, false, false)).toBe('allow-scripts allow-same-origin allow-forms');
     expect(sandboxOf(undefined, true, false)).toBe('');
+  });
+  test("a page of the app's own origin does not run as itself, or its sandbox would be none", () => {
+    expect(sandboxOf(undefined, false, false, true)).toBe('allow-scripts allow-forms');
+    expect(sandboxOf(['allow-same-origin'], false, false, true)).toBe('allow-same-origin');
+    expect(sandboxOf(false, false, false, true)).toBeUndefined();
+    expect(sandboxOf(undefined, true, false, true)).toBe('');
+  });
+  test("an address without a host is the app's own; one with a host is compared with where the app is", () => {
+    expect(['/page', 'page.html', './a/b', '?tab=2', '#top', ' /page'].map(isOwnPage)).toEqual(
+      Array.from({ length: 6 }, () => true),
+    );
+    expect([`${ORIGIN}/page`, `blob:${ORIGIN}/1-2`].map(isOwnPage)).toEqual([true, true]);
+    expect(
+      [SRC, '//inside.example/page', 'data:text/html,hi', 'about:blank', undefined].map(isOwnPage),
+    ).toEqual([false, false, false, false, false]);
+  });
+  test('where there is no address to compare with, as on a server, only an address without a host is the own', () => {
+    const real = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    Object.defineProperty(globalThis, 'location', { value: undefined, configurable: true });
+    try {
+      expect(
+        ['/page', 'a.html', `${ORIGIN}/page`, '//x.example/', 'HTTPS://x.example'].map(isOwnPage),
+      ).toEqual([true, true, false, false, false]);
+    } finally {
+      if (real !== undefined) Object.defineProperty(globalThis, 'location', real);
+    }
   });
   test('what the app lists is all there is, once each; `false` takes the sandbox away', () => {
     expect(sandboxOf(['allow-forms', 'allow-popups', 'allow-forms'], false, false)).toBe(

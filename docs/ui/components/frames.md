@@ -38,7 +38,8 @@ A frame does not know how large the page inside is. Say one of these:
 - `pageWidth`: the width the page inside is laid out at. Where the frame is narrower, the page is shown smaller instead of being
   squeezed, like a small picture of a wide page. It goes together with any of the three above
 
-`fit` works by itself for `html` and for pages of your own origin. A page of another origin has to tell its height: it calls
+`fit` works by itself for `html`, and for pages of your own origin that you took out of the sandbox (`sandbox={false}`). Any other
+page has to tell its height: it calls
 `connectParent` once ([below](#calling-the-page-inside)). A page that does neither keeps the `height` you gave.
 
 What `fit` cannot do:
@@ -56,9 +57,11 @@ What `fit` cannot do:
 The page inside is in a [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox). `sandbox`
 lists what it may do:
 
-- Without `sandbox`, a page from an address runs its scripts and its forms as itself, with its own cookies and storage
+- Without `sandbox`, a page of **another origin** runs its scripts and its forms as itself, with its own cookies and storage
   (`allow-scripts`, `allow-same-origin`, `allow-forms`). It cannot take your page to another address, open windows, start downloads
   or show `alert` dialogs
+- Without `sandbox`, a page of **your own origin** runs its scripts and its forms, but not as itself (`allow-scripts`,
+  `allow-forms`). For a page that you trust, say `sandbox={false}`
 - Without `sandbox`, `html` may do nothing: no scripts, no forms, no links that open windows
 - `sandbox={['allow-scripts', 'allow-popups']}` lists exactly what is allowed. `sandbox={false}` takes the sandbox away
 
@@ -81,8 +84,9 @@ export default function Video() {
 Two things a sandbox does not do:
 
 - A page of **your own origin** that may run scripts as itself (`allow-scripts` with `allow-same-origin`) can reach your page and
-  take its sandbox off. For your own pages say `sandbox={false}`, or leave `allow-same-origin` out. Never put HTML you did not write
-  in a frame with both
+  take its sandbox off. So for your own pages `Frame` leaves `allow-same-origin` out, unless you list it. Never put HTML you did
+  not write in a frame with both. A server does not know the address of your app: there an address with a host (`https://…`)
+  counts as another origin, also when it is your own. Write the addresses of your own pages without the host (`/help`)
 - `allow-scripts` without `allow-same-origin` gives the page an origin without a name. Many pages do not work then: the browser
   refuses their cookies and storage, and their own scripts unless the server allows any origin
 

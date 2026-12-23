@@ -18,10 +18,10 @@ export type FrameSandbox =
   | 'allow-top-navigation-to-custom-protocols';
 
 /**
- * For an address: the page runs as itself (its scripts, its own origin with its cookies and storage,
- * its forms), and cannot take the page around it elsewhere, open windows, start downloads or show
- * dialogs. Without its own origin most pages do not work: the browser then refuses even their own
- * scripts and requests.
+ * For an address of another origin: the page runs as itself (its scripts, its own origin with its
+ * cookies and storage, its forms), and cannot take the page around it elsewhere, open windows, start
+ * downloads or show dialogs. Without its own origin most pages do not work: the browser then refuses
+ * even their own scripts and requests.
  */
 const DEFAULT_SANDBOX: readonly FrameSandbox[] = [
   'allow-scripts',
@@ -29,14 +29,39 @@ const DEFAULT_SANDBOX: readonly FrameSandbox[] = [
   'allow-forms',
 ];
 
+/**
+ * For an address of the app's own origin: with its own origin too, the page could reach the page
+ * around it and take the sandbox off, so a sandbox that looks strict would do nothing. An app that
+ * trusts the page says so (`sandbox={false}`, or its own list).
+ */
+const OWN_SANDBOX: readonly FrameSandbox[] = ['allow-scripts', 'allow-forms'];
+
+/**
+ * Whether an address is of the origin of the page around it. An address without a host always is. One
+ * with a host is compared in a browser; a server does not know its own origin, and takes it for another.
+ */
+export function isOwnPage(src: string | undefined): boolean {
+  if (src === undefined) return false;
+  const here = (globalThis as { location?: Location }).location;
+  try {
+    if (here !== undefined && here.origin !== 'null')
+      return new URL(src, here.href).origin === here.origin;
+  } catch {
+    // Not an address a browser can read: it is treated as it is written
+  }
+  return !/^([a-z][a-z\d+.-]*:|\/\/)/iu.test(src.trim());
+}
+
 /** The `sandbox` attribute, or none. */
 export function sandboxOf(
   sandbox: readonly FrameSandbox[] | false | undefined,
   isHtml: boolean,
   fit: boolean,
+  isOwn = false,
 ): string | undefined {
   if (sandbox === false) return undefined;
-  const allowed = sandbox ?? (isHtml ? [] : DEFAULT_SANDBOX);
+  const byDefault = isOwn ? OWN_SANDBOX : DEFAULT_SANDBOX;
+  const allowed = sandbox ?? (isHtml ? [] : byDefault);
   // To measure HTML the page around has to reach it. Without scripts, the HTML cannot reach back.
   const measured = isHtml && fit && !allowed.includes('allow-scripts') ? ['allow-same-origin'] : [];
   return [...new Set([...allowed, ...measured])].join(' ');

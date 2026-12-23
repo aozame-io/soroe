@@ -586,8 +586,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有 `fit` 时：不会高于这个像素数。这时里面的页面会滚动。',
   'The width the page inside is laid out at, in pixels: `1280`. Where the frame is narrower, the page is shown smaller instead of being squeezed.':
     '里面的页面排版时使用的宽度，以像素为单位：`1280`。内嵌框架更窄时，页面会缩小显示，而不是被挤压。',
-  "What the page inside may do. Without it, a page from an address runs its scripts and forms as itself, and cannot take the page around it elsewhere, open windows or start downloads; `html` may do nothing. `false` takes the sandbox away. A page of the app's own origin can take off a sandbox that has both `allow-scripts` and `allow-same-origin`: list less for it, or say `false`.":
-    '里面的页面可以做什么。不写时，来自某个地址的页面以它自己的身份运行脚本和表单，但不能把外面的页面带到别处、打开窗口或开始下载；`html` 什么都不能做。`false` 去掉 sandbox。与应用同源的页面可以去掉同时有 `allow-scripts` 和 `allow-same-origin` 的 sandbox：对这样的页面请少列几项，或者写 `false`。',
+  "What the page inside may do. Without it, a page of another origin runs its scripts and forms as itself, and cannot take the page around it elsewhere, open windows or start downloads; a page of the app's own origin runs them, but not as itself; `html` may do nothing. `false` takes the sandbox away. A page of the app's own origin can take off a sandbox that has both `allow-scripts` and `allow-same-origin`: say `false` for one that the app trusts.":
+    '里面的页面可以做什么。不写时，其他来源的页面以它自己的身份运行脚本和表单，但不能把外面的页面带到别处、打开窗口或开始下载；与应用同源的页面可以运行脚本和表单，但不是以它自己的身份；`html` 什么都不能做。`false` 去掉 sandbox。与应用同源的页面可以去掉同时有 `allow-scripts` 和 `allow-same-origin` 的 sandbox：对应用信任的页面请写 `false`。',
   'The device features the page inside may use, as the `allow` attribute: `fullscreen; clipboard-write`.':
     '里面的页面可以使用的设备功能，写法与 `allow` 属性相同：`fullscreen; clipboard-write`。',
   '`eager` loads it with the page. Otherwise it loads when it comes near the screen.':

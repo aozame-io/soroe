@@ -9,7 +9,7 @@ import type { LookProps } from '../look';
 import { useWords } from './context';
 import { frameLink, type FrameLink } from './frameLink';
 import { watchHeight } from './frameMeasure';
-import { isThere, isWeb, pageIn, sandboxOf, type FrameSandbox } from './frameParts';
+import { isOwnPage, isThere, isWeb, pageIn, sandboxOf, type FrameSandbox } from './frameParts';
 import { frameStyles } from './frameSize';
 import { Spinner } from './progress';
 import { useFrameFocus } from './useFrameFocus';
@@ -46,10 +46,11 @@ export type FrameProps = Pick<LookProps, 'className'> & {
    */
   pageWidth?: number;
   /**
-   * What the page inside may do. Without it, a page from an address runs its scripts and forms as
-   * itself, and cannot take the page around it elsewhere, open windows or start downloads; `html` may
-   * do nothing. `false` takes the sandbox away. A page of the app's own origin can take off a sandbox
-   * that has both `allow-scripts` and `allow-same-origin`: list less for it, or say `false`.
+   * What the page inside may do. Without it, a page of another origin runs its scripts and forms as
+   * itself, and cannot take the page around it elsewhere, open windows or start downloads; a page of
+   * the app's own origin runs them, but not as itself; `html` may do nothing. `false` takes the sandbox
+   * away. A page of the app's own origin can take off a sandbox that has both `allow-scripts` and
+   * `allow-same-origin`: say `false` for one that the app trusts.
    */
   sandbox?: readonly FrameSandbox[] | false;
   /** The device features the page inside may use, as the `allow` attribute: `fullscreen; clipboard-write`. */
@@ -236,7 +237,7 @@ export function Frame({
           ref={frameRef}
           title={title}
           {...(html === undefined ? { src } : { srcDoc: html })}
-          sandbox={sandboxOf(sandbox, html !== undefined, fit)}
+          sandbox={sandboxOf(sandbox, html !== undefined, fit, isOwnPage(src))}
           allow={allow}
           referrerPolicy={referrerPolicy}
           loading={hasPoster ? 'eager' : loading}
