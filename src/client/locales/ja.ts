@@ -184,8 +184,8 @@ export const ja = {
   'Failed to dismiss review': 'レビューを閉じられませんでした',
   'Failed to open in editor — {error}': 'エディターで開けませんでした: {error}',
   'Failed to save story — {error}': 'ストーリーを保存できませんでした: {error}',
-  'figspec needs a Figma URL with ?node-id= and an accessToken.':
-    'figspec には ?node-id= の付いた Figma の URL と accessToken が必要です。',
+  'figspec needs a Figma URL with ?node-id=, and the frame saved by `soroe figma pull` or an accessToken.':
+    'figspec には ?node-id= の付いた Figma の URL と、`soroe figma pull` で保存したフレームか accessToken が必要です。',
   'Filter main navigation to show {n} tests with errors':
     'エラーのあるテスト {n} 件だけをナビゲーションに表示',
   'Filter main navigation to show {n} tests with warnings':
@@ -336,6 +336,7 @@ export const ja = {
   'Same as the catalog UI': 'カタログの画面と同じ',
   'Save changes': '変更を保存',
   'Save changes to story': '変更をストーリーに保存',
+  'Saved from Figma on {date}': '{date} に Figma から保存',
   'Search stories': 'ストーリーを検索',
   'Select all': 'すべて選択',
   'Set array': '配列を設定',
