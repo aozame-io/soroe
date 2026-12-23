@@ -9,6 +9,19 @@
   border-radius: var(--soroe-radius-full);
 }
 
+.badge.has-icon {
+  display: inline-flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding-inline-start: var(--soroe-space-s);
+}
+
+.has-icon > svg {
+  flex: none;
+  width: var(--soroe-icon-s);
+  height: var(--soroe-icon-s);
+}
+
 .badge.is-accent {
   color: var(--soroe-accent-text);
   background: var(--soroe-accent-soft);

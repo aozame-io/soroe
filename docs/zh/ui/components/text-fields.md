@@ -53,6 +53,33 @@ export default function Fields() {
 
 <!-- props: TextField TextArea NumberField SearchField PasswordField CodeField -->
 
+## 输入框里的图标或单位 {#an-icon-or-a-unit-in-the-field}
+
+`TextField` 的 `before` 和 `after` 可以在输入框里放图标、单位或几个字符。点击它们也会让输入框获得焦点。
+
+```tsx file=src/Parcel.tsx live
+import { MailIcon } from '@soroe/icons/react';
+import { FormField, Stack, TextField } from '@soroe/ui/react';
+
+export default function Parcel() {
+  return (
+    <Stack>
+      <FormField label="Mail address">
+        {(control) => <TextField {...control} name="mail" type="email" before={<MailIcon />} />}
+      </FormField>
+      <FormField label="Weight (kg)">
+        {(control) => <TextField {...control} name="weight" inputMode="decimal" after="kg" />}
+      </FormField>
+      <FormField label="Site">
+        {(control) => <TextField {...control} name="site" before="https://" />}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+屏幕阅读器不会把它们和输入框的名称一起读出，所以标签里也要写上单位。`after` 里还可以放一个小按钮，点击时只有按钮起作用。
+
 ## 文件 {#files}
 
 `FileField` 是浏览器自带的文件输入框。`DropZone` 是可以放入文件的较大区域，其中也有浏览器的按钮，供不使用拖放的人使用。
@@ -92,4 +119,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: f32c771e34f8 -->
+<!-- translated from: 109e5a427e80 -->

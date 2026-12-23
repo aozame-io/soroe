@@ -82,7 +82,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What is going on, for screen readers.': '正在进行什么，供屏幕阅读器使用。',
   'Side by side, on to the next line when there is no room.': '横向排列，空间不足时换行。',
   'The space between: tokens.': '间距，取自令牌。',
-  'In a row: where what is in it goes.': '横向排列时内容的对齐方式。',
+  'In a row: where what is in it goes. `between` pushes the first and the last to the edges.':
+    '横向排列时内容的对齐方式。`between` 会把第一个和最后一个推到两端。',
   'What the rows are, for screen readers.': '这些行是什么，供屏幕阅读器使用。',
   '`<thead>` and `<tbody>`. The first cell of a row is a `<th scope="row">` when it names the row.':
     '`<thead>` 和 `<tbody>`。当一行的第一个单元格是该行的名称时，使用 `<th scope="row">`。',
@@ -158,6 +159,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What changes in it is read at once. Keep it on the page while it is empty.':
     '内容变化时会立即朗读。为空时也请保留在页面上。',
   'What they are, for screen readers.': '这些是什么，供屏幕阅读器使用。',
+  '`tone` colors one of them, as a `Badge`: a label that says a state.':
+    '带 `tone` 的项会用和 `Badge` 一样的颜色，用于表示状态的标签。',
+  'Before the words, in their color: `<CheckIcon />`.':
+    '放在文字前的图标，颜色与文字相同：`<CheckIcon />`。',
+  'In the field, before the text: an icon, or a few characters such as `$` or `https://`.':
+    '输入框内、文字之前的内容：图标，或 `$`、`https://` 这样的几个字符。',
+  'In the field, after the text: a unit such as `kg`, an icon, or a small button.':
+    '输入框内、文字之后的内容：`kg` 这样的单位、图标或小按钮。',
   'Makes each of them removable.': '让每一项都可以移除。',
   'The name of the button that removes one: `(title) => "Remove " + title`.':
     '移除按钮的名称：`(title) => "Remove " + title`。',

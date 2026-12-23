@@ -54,6 +54,33 @@ export default function Fields() {
 
 <!-- props: TextField TextArea NumberField SearchField PasswordField CodeField -->
 
+## 欄の中のアイコンや単位 {#an-icon-or-a-unit-in-the-field}
+
+`TextField` の `before` と `after` で、欄の中にアイコンや単位や数文字を置けます。そこを押しても欄にフォーカスが移ります。
+
+```tsx file=src/Parcel.tsx live
+import { MailIcon } from '@soroe/icons/react';
+import { FormField, Stack, TextField } from '@soroe/ui/react';
+
+export default function Parcel() {
+  return (
+    <Stack>
+      <FormField label="Mail address">
+        {(control) => <TextField {...control} name="mail" type="email" before={<MailIcon />} />}
+      </FormField>
+      <FormField label="Weight (kg)">
+        {(control) => <TextField {...control} name="weight" inputMode="decimal" after="kg" />}
+      </FormField>
+      <FormField label="Site">
+        {(control) => <TextField {...control} name="site" before="https://" />}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+読み上げソフトはこれらを欄の名前と一緒に読みません。単位はラベルにも書いてください。`after` には小さなボタンも置けます。ボタンを押したときはボタンだけが働きます。
+
 ## ファイル {#files}
 
 `FileField` はブラウザーのファイルの欄です。`DropZone` はファイルをドロップできる広い場所です。ドラッグしない人のために、中にブラウザーのボタンも
@@ -94,4 +121,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: f32c771e34f8 -->
+<!-- translated from: 109e5a427e80 -->

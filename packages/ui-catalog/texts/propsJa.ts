@@ -86,7 +86,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Side by side, on to the next line when there is no room.':
     '横に並べます。入りきらなければ次の行に折り返します。',
   'The space between: tokens.': '間隔。トークンの大きさです。',
-  'In a row: where what is in it goes.': '横に並べたときの、中身の寄せ方。',
+  'In a row: where what is in it goes. `between` pushes the first and the last to the edges.':
+    '横に並べたときの中身の寄せ方。`between` は最初と最後を両端に寄せます。',
   'What the rows are, for screen readers.': '何の行か。読み上げソフト用です。',
   '`<thead>` and `<tbody>`. The first cell of a row is a `<th scope="row">` when it names the row.':
     '`<thead>` と `<tbody>`。行の名前になる最初のセルは `<th scope="row">` にします。',
@@ -165,6 +166,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What changes in it is read at once. Keep it on the page while it is empty.':
     '中身が変わると、すぐに読み上げられます。空の間もページに置いておきます。',
   'What they are, for screen readers.': '何のタグか。読み上げソフト用です。',
+  '`tone` colors one of them, as a `Badge`: a label that says a state.':
+    '`tone` を付けた項目は `Badge` と同じ色になります。状態を表すラベルに使います。',
+  'Before the words, in their color: `<CheckIcon />`.':
+    '言葉の前に置くアイコン。色は言葉と同じです。例: `<CheckIcon />`',
+  'In the field, before the text: an icon, or a few characters such as `$` or `https://`.':
+    '欄の中の、文字の前に置くもの。アイコンや、`$`、`https://` のような数文字です。',
+  'In the field, after the text: a unit such as `kg`, an icon, or a small button.':
+    '欄の中の、文字の後ろに置くもの。`kg` のような単位、アイコン、小さなボタンです。',
   'Makes each of them removable.': '1 つずつ外せるようにします。',
   'The name of the button that removes one: `(title) => "Remove " + title`.':
     '外すボタンの名前。例: `(title) => "Remove " + title`',

@@ -224,7 +224,7 @@ export default function Filters() {
 }
 ```
 
-没有 `onRemove` 时只用于显示。只有一个时，请使用 [`Badge`](./feedback.md#a-state-in-a-word)。
+没有 `onRemove` 时只用于显示。带 `tone` 的项会用和 `Badge` 一样的颜色，用于表示状态的标签。只有一个时，请使用 [`Badge`](./feedback.md#a-state-in-a-word)。
 
 <!-- props: Tags -->
 
@@ -373,4 +373,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: d08009c88d71 -->
+<!-- translated from: ad6f2cdb29e5 -->

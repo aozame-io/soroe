@@ -176,7 +176,7 @@ export default function States() {
 }
 ```
 
-`Dot` 只是颜色，所以旁边始终要有文字。
+`Dot` 只是颜色，所以旁边始终要有文字。`Badge` 的 `icon` 会在文字前放一个图标：`<Badge tone="success" icon={<CheckIcon />}>`。
 
 <!-- props: Badge Dot -->
 
@@ -202,4 +202,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: 0b430f45bc44 -->
+<!-- translated from: ca89e18d066d -->

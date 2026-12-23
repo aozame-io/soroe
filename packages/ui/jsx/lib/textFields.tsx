@@ -14,7 +14,10 @@ import { inputOf, tellChange, typeValue, type FieldEvent, type FieldKeyEvent } f
 
 import s from './textFields.module.css';
 
-type FieldProps = Omit<TextFieldProps, 'type' | 'role' | 'list' | 'className' | 'style'> &
+type FieldProps = Omit<
+  TextFieldProps,
+  'type' | 'role' | 'list' | 'className' | 'style' | 'before' | 'after'
+> &
   LookProps & {
     disabled?: boolean | undefined;
   };

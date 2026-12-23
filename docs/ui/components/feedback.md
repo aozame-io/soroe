@@ -178,7 +178,7 @@ export default function States() {
 }
 ```
 
-A `Dot` is only a color, so there is always a word next to it.
+A `Dot` is only a color, so there is always a word next to it. `icon` puts an icon before the words of a `Badge`: `<Badge tone="success" icon={<CheckIcon />}>`.
 
 <!-- props: Badge Dot -->
 

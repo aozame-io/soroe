@@ -178,7 +178,7 @@ export default function States() {
 }
 ```
 
-`Dot` は色だけなので、必ず隣に言葉を置きます。
+`Dot` は色だけなので、必ず隣に言葉を置きます。`Badge` の `icon` は言葉の前にアイコンを置きます（`<Badge tone="success" icon={<CheckIcon />}>`）。
 
 <!-- props: Badge Dot -->
 
@@ -205,4 +205,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: 0b430f45bc44 -->
+<!-- translated from: ca89e18d066d -->

@@ -1,6 +1,8 @@
+/** @jsxImportSource #jsx */
+import { MailIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
-import { TextField, type TextFieldProps } from '@soroe/ui/preact';
+import { Stack, TextField, type TextFieldProps } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
 
@@ -30,3 +32,37 @@ export const Invalid: StoryObj<TextFieldProps> = {
   }),
 };
 export const Disabled: StoryObj<TextFieldProps> = { args: { disabled: true } };
+/**
+ * `before` and `after` put an icon, a unit or a few characters into the field. A press on them goes
+ * to the field. The name of the field still says what the unit is: screen readers do not read the
+ * unit with it.
+ */
+export const BeforeAndAfter: StoryObj<TextFieldProps> = {
+  render: (args) => (
+    <Stack gap="m">
+      <TextField
+        {...args}
+        aria-label="Mail address"
+        placeholder="you@example.com"
+        before={<MailIcon />}
+      />
+      <TextField
+        {...args}
+        aria-label="Weight in kilograms"
+        placeholder="0"
+        inputMode="decimal"
+        after="kg"
+      />
+      <TextField
+        {...args}
+        aria-label="Address of the site"
+        placeholder="example.com"
+        before="https://"
+      />
+    </Stack>
+  ),
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText('kg'));
+    await expect(canvas.getByRole('textbox', { name: 'Weight in kilograms' })).toHaveFocus();
+  }),
+};

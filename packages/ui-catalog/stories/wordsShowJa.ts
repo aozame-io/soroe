@@ -97,4 +97,12 @@ export const jaShow = {
   'Three projects, one member.': 'プロジェクトは 3 つ、メンバーは 1 人。',
   'Any number of projects, ten members.': 'プロジェクトはいくつでも、メンバーは 10 人。',
   'Single sign-on and an audit log.': 'シングルサインオンと監査ログ。',
+  'Mail address': 'メールアドレス',
+  'Weight in kilograms': '重さ（キログラム）',
+  'Address of the site': 'サイトのアドレス',
+  Labels: 'ラベル',
+  bug: 'バグ',
+  'needs review': 'レビュー待ち',
+  ready: '準備完了',
+  later: 'あとで',
 };

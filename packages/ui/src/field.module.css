@@ -35,6 +35,59 @@
   opacity: 0.5;
 }
 
+/* A field with an icon or a unit in it (`before`, `after`): the frame is around all of it */
+.input.has-more {
+  position: relative;
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  padding-block: 0;
+  cursor: text;
+}
+
+.has-more.is-off {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.within {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  outline: 0;
+  background: none;
+  border: 0;
+}
+
+.within::placeholder {
+  color: var(--soroe-text-muted);
+  opacity: 1;
+}
+
+.ring {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.within:focus + .ring {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -1px;
+}
+
+.more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
 .is-code {
   font-family: var(--soroe-font-mono);
   font-size: var(--soroe-text-s);

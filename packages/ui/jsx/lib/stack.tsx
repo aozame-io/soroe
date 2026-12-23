@@ -11,8 +11,8 @@ export type StackProps = ComponentProps<'div'> & {
   row?: boolean;
   /** The space between: tokens. */
   gap?: 's' | 'm' | 'l' | 'xl';
-  /** In a row: where what is in it goes. */
-  align?: 'start' | 'between' | 'end';
+  /** In a row: where what is in it goes. `between` pushes the first and the last to the edges. */
+  align?: 'start' | 'center' | 'between' | 'end';
 };
 
 /** Things below or beside each other, evenly spaced. Nothing else sets a margin. */

@@ -13,24 +13,64 @@ type Own<Props> = Props extends unknown ? Omit<Props, 'size'> & Look : never;
 export type TextFieldProps = Own<ComponentProps<'input'>> & {
   /** Marks a value that cannot be used, for the eye and for screen readers. */
   invalid?: boolean;
+  /** In the field, before the text: an icon, or a few characters such as `$` or `https://`. */
+  before?: ReactNode;
+  /** In the field, after the text: a unit such as `kg`, an icon, or a small button. */
+  after?: ReactNode;
 };
+
+/** A press beside the text, on the icon or the unit, is one on the field. */
+function focusField(e: { target: unknown; currentTarget: unknown }): void {
+  const { target, currentTarget } = e;
+  if (!(target instanceof Element && currentTarget instanceof Element)) return;
+  if (target.closest('button, a, input') === null) currentTarget.querySelector('input')?.focus();
+}
 
 /** One line of text, a number or a date. Give it an `id` with a `<label>`, or an `aria-label`. */
 export function TextField({
   invalid = false,
+  before,
+  after,
+  disabled,
   size,
   accent,
   className,
   style,
   ...props
 }: TextFieldProps) {
-  return (
+  const isBare = before === undefined && after === undefined;
+  const input = (
     <input
       type="text"
       aria-invalid={invalid ? 'true' : undefined}
+      disabled={disabled}
       {...props}
-      {...lookOf(cx(s['input'], invalid && s['is-invalid']), { size, accent, className, style })}
+      {...(isBare
+        ? lookOf(cx(s['input'], invalid && s['is-invalid']), { size, accent, className, style })
+        : { className: s['within'] })}
     />
+  );
+  if (isBare) return input;
+  return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- for the pointer only: the keys reach the input itself
+    <span
+      {...lookOf(
+        cx(s['input'], s['has-more'], invalid && s['is-invalid'], disabled === true && s['is-off']),
+        {
+          size,
+          accent,
+          className,
+          style,
+        },
+      )}
+      onClick={focusField}
+    >
+      {before === undefined ? null : <span className={s['more']}>{before}</span>}
+      {input}
+      {/* The focus line of the input, around the whole field */}
+      <span className={s['ring']} />
+      {after === undefined ? null : <span className={s['more']}>{after}</span>}
+    </span>
   );
 }
 

@@ -64,6 +64,10 @@
 
 不要只靠颜色传达信息：`Dot` 旁边一定要有表达同样意思的文字。
 
+## components-badge--with-icon
+
+用 `icon` 在文字前放一个图标，颜色与文字相同。即使没有图标，只看文字也要能明白。
+
 ## components-button
 
 执行操作的按钮。用动词写明"会发生什么"。
@@ -493,6 +497,10 @@
 - `removeLabel` 要写明移除哪一个（"移除 new"）。如果全部都是"移除"，听起来就无法区分
 - 只有一个简短的词时用 `Badge`
 
+## components-tags--tones
+
+给某一项加上 `tone`，它就会用和 `Badge` 一样的颜色。状态由文字表达，颜色只是再说一遍。
+
 ## components-text
 
 - `Link`：句子或列表中的链接。想让它看起来像按钮时用 `ButtonLink`
@@ -513,6 +521,10 @@
 单行输入框。用 `<label>` 和 `id` 关联，或用 `aria-label` 命名。
 
 值不可用时加上 `invalid`，并在输入框附近用文字写明原因。
+
+## components-textfield--before-and-after
+
+用 `before` 和 `after` 在输入框里放图标、单位或几个字符。点击它们也会让输入框获得焦点。屏幕阅读器不会把单位和输入框的名称一起读出，所以名称里也要写上单位。
 
 ## components-timeline
 

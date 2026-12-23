@@ -96,4 +96,12 @@ export const zhShow = {
   'Three projects, one member.': '三个项目，一名成员。',
   'Any number of projects, ten members.': '项目数量不限，十名成员。',
   'Single sign-on and an audit log.': '单点登录和审计日志。',
+  'Mail address': '邮箱地址',
+  'Weight in kilograms': '重量（千克）',
+  'Address of the site': '网站地址',
+  Labels: '标签',
+  bug: '缺陷',
+  'needs review': '待审查',
+  ready: '就绪',
+  later: '以后再说',
 };
