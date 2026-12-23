@@ -22,7 +22,8 @@ export default defineConfig({
   scheme as Storybook, so links to `?path=/story/design_button--primary` work.
 - `expanded: false` starts the ref collapsed in the sidebar.
 - The other catalog must allow cross-origin requests for its `index.json` (or `stories.json` for
-  Storybook 6). The Soroe dev server and `soroe preview` already do.
+  Storybook 6). `soroe preview` already does. The Soroe dev server allows pages on the same machine and pages of
+  the [allowed hosts](../api/main-config.md#security).
 - The search also looks in the ref's docs and descriptions when it is a Soroe build with a
   `soroe-search.json` (added after 0.0.3) that can be read without signing in.
 - The canvas loads the ref's own `iframe.html`. Panels such as Controls belong to that catalog: the
@@ -35,8 +36,6 @@ export default defineConfig({
   [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security).
 
 ## Private catalogs
-
-_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 The browser loads the other catalog itself, so a catalog behind a login works when your browser may see
 it:
@@ -53,8 +52,6 @@ it:
   this password in its page, so do not use one that opens anything else.
 
 ## Catalogs of your dependencies
-
-_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 A package can say where its catalog is published, in its `package.json`:
 

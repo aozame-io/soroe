@@ -1,7 +1,5 @@
 # MCP server
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 The dev server answers MCP (Model Context Protocol) requests at `/mcp`, like Storybook 11's
 `@storybook/addon-mcp`. Agents that connect to it get the docs tools without running commands.
 A catalog that is [built or published](#a-built-catalog) answers a smaller set of tools.
@@ -28,11 +26,12 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds` (boolean)                                                               |
 | `docs-show`                 | `soroe tools docs show`                 | `id` (string, required); with `refs` also `storybookId`                                |
 | `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`; with `refs` also `storybookId`            |
-| `inspect-dom`               | `soroe tools inspect dom` (soroe only)  | `storyId` (string, required), `args`, `globals` (objects), `viewport` (string)         |
+| `inspect-dom`               | `soroe tools inspect dom` (Soroe only)  | `storyId` (string, required), `args`, `globals` (objects), `viewport` (string)         |
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | the same                                                                               |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | the same, and `path` (string) to also save the PNG                                     |
 
-`inspect-screenshot` answers with the image as MCP image content, next to the text.
+`inspect-screenshot` answers with the image as MCP image content, next to the text. Its `path` must be a
+`.png` file inside the project.
 
 `stories-preview` and `review-create` links point at the address the agent reached `/mcp` on.
 
@@ -85,6 +84,8 @@ claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 
 It also reads a Storybook 11 build, which publishes the same manifests (without `docs-search`).
 For a folder, `stories-preview` is left out, because there is no address to link to.
+`soroe mcp` fetches only files under the address it was given and does not follow redirects, so give it
+the catalog's final address.
 
 **In `soroe preview`**, at `/mcp`, to try what a host will answer.
 

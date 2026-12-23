@@ -98,6 +98,8 @@ export const unmount: RendererModule['unmount'] = (el) => {
   roots.delete(el);
 };
 
+export const jsx = true;
+
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (!isTag(component))
     throw new TypeError('preact renderer: `component` must be a component function or a tag name');

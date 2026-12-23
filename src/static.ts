@@ -12,6 +12,7 @@ import { log } from './log';
 import { managerHtml } from './managerHtml';
 import { collectManifest } from './manifest/build';
 import { buildManifests } from './manifest/files';
+import { assertRemovable } from './removable';
 import { changedReview, REVIEW_FILE } from './review/changed';
 import { buildSearch } from './search/build';
 import { SEARCH_FILE } from './search/parts';
@@ -19,6 +20,7 @@ import { copyStaticDirs } from './staticDirs';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './tools/edge/build';
 import type { StoryIndex } from './types';
 import type { VisualSettings } from './visualSettings';
+import { withVite } from './vite';
 
 export type BuildResult = {
   outDir: string;
@@ -62,9 +64,10 @@ function mcpEntryFor(config: ResolvedConfig, host: string): Promise<string> {
 
 /** Replaces the output folder. */
 async function writeOutput(
-  { outDir, staticDirs }: ResolvedConfig,
+  { outDir, staticDirs, root }: ResolvedConfig,
   output: [path: string, data: Blob | string][],
 ): Promise<void> {
+  assertRemovable(outDir, [root, process.cwd()], '`outDir` or `-o`');
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await copyStaticDirs(staticDirs, outDir);
@@ -94,7 +97,10 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   if (check === true && statsJson === true)
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
-  const config = await loadConfig(cwd, overrides);
+  const config = await withVite(await loadConfig(cwd, overrides), 'production');
+  // before any work: the answer does not depend on the build
+  if (check !== true)
+    assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');
   const { index, files, errors } = await buildIndex(config);
   if (errors.length > 0) throw new BuildError(errors);
 

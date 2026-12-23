@@ -72,4 +72,4 @@ Decorators, loaders, render and play functions receive the merged parameters in 
 | `highlight`   | `disable` ([Highlight](../essentials/highlight.md))                                                                                          |
 
 Addons add their own, such as `msw`, `i18n`, `pseudo`, `themes`, `design` and the framework parameters
-(`nextjs`, `nuxt`, `sveltekit`). The [parameters reference](../api/parameters.md) lists them all.
+(`nextjs`, `nuxt`). The [parameters reference](../api/parameters.md) lists them all.

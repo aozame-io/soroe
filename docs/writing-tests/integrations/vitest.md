@@ -7,7 +7,7 @@ way as in the catalog. Stories tagged `!test` are left out.
 
 ## Vitest
 
-Add the plugin to `vitest.config.ts`:
+Install Vitest and a DOM for it (`bun add -d vitest happy-dom`), then add the plugin to `vitest.config.ts`:
 
 ```ts nocheck
 import { soroeTest } from '@soroe/soroe/vitest';
@@ -19,14 +19,15 @@ export default defineConfig({
 });
 ```
 
-Run Vitest with Bun (`bunx --bun vitest`): Soroe is distributed as TypeScript, which the config
-loader needs Bun to read. The plugin sets `test.include` to your stories and registers the tests at
+Run it as you run Vitest already, on Node (`npx vitest`) or on Bun (`bunx --bun vitest`). On Node the plugin asks Bun
+for the catalog's config, and finds or downloads Bun as the `soroe` command does. In an app that uses Vite, keep the
+plugins and aliases of your `vite.config.ts` in the Vitest config (one file for both, or `mergeConfig`).
+
+Vitest leaves CSS out by default: set `test.css: true` if play functions check computed styles. The plugin sets `test.include` to your stories and registers the tests at
 the end of each stories file, without changing the file. Results read like
 `src/Button.stories.tsx > Components/Button > Primary`.
 
 ### Once per theme, locale or viewport
-
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
 
 `initialGlobals` sets [globals](../../essentials/toolbars-and-globals.md) for every story of the run,
 over the ones in your preview file. Define one Vitest project per value to test every story in each:
@@ -51,7 +52,7 @@ export default defineConfig({
 });
 ```
 
-`bunx --bun vitest --project dark` runs one of them. A story's own `globals` still win. The values end
+`npx vitest --project dark` runs one of them. A story's own `globals` still win. The values end
 up in the test files as JSON, so keep them plain.
 
 ### Browser mode
@@ -62,7 +63,8 @@ happy-dom has no layout, so there the viewport changes nothing.
 
 ## bun test
 
-No Vitest needed: register a DOM with happy-dom before the tests, and call `testAllStories()`.
+No Vitest needed: install happy-dom's registrator (`bun add -d @happy-dom/global-registrator`), register a DOM with it
+before the tests, and call `testAllStories()`.
 
 ```toml file=bunfig.toml
 [test]

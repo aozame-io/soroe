@@ -54,7 +54,9 @@
   color: var(--soroe-accent);
 }
 
-.is-changed .col-name span:first-child::after {
+/* After the name and its required mark, not between them */
+.is-changed .col-name::after {
+  color: var(--soroe-accent);
   content: " •";
 }
 

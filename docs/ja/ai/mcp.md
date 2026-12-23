@@ -1,7 +1,5 @@
 # MCP サーバー
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 開発サーバーは、Storybook 11 の `@storybook/addon-mcp` と同じく、`/mcp` で MCP（Model Context Protocol）のリクエストに
 応えます。接続したエージェントはコマンドを実行せずにドキュメントのツールを使えます。
 [ビルドや公開をしたカタログ](#a-built-catalog)はその一部のツールで応えます。
@@ -28,11 +26,12 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds`（真偽値）                                                            |
 | `docs-show`                 | `soroe tools docs show`                 | `id`（文字列、必須）。`refs` があれば `storybookId` も                              |
 | `docs-show-story`           | `soroe tools docs show-story`           | `storyId`、または `componentId` と `storyName`。`refs` があれば `storybookId` も    |
-| `inspect-dom`               | `soroe tools inspect dom`（soroe 独自） | `storyId`（文字列、必須）、`args`、`globals`（オブジェクト）、`viewport`（文字列）  |
+| `inspect-dom`               | `soroe tools inspect dom`（Soroe 独自） | `storyId`（文字列、必須）、`args`、`globals`（オブジェクト）、`viewport`（文字列）  |
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                                |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上と、PNG の保存もする `path`（文字列）                                           |
 
-`inspect-screenshot` は、テキストと一緒に画像を MCP の画像コンテンツとして返します。
+`inspect-screenshot` は、テキストと一緒に画像を MCP の画像コンテンツとして返します。`path` に書けるのは、プロジェクトの中の
+`.png` ファイルだけです。
 
 `stories-preview` と `review-create` のリンクは、エージェントが `/mcp` に接続したアドレスを指します。
 
@@ -82,7 +81,8 @@ claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 ```
 
 同じマニフェストを公開している Storybook 11 のビルドも読めます（`docs-search` は使えません）。フォルダを渡したときは、リンク先の
-アドレスが無いので `stories-preview` を出しません。
+アドレスが無いので `stories-preview` を出しません。`soroe mcp` が取得するのは、渡したアドレスの下にあるファイルだけです。
+リダイレクトはたどらないので、カタログの最終的なアドレスを渡してください。
 
 **`soroe preview`** は `/mcp` で応えます。ホスティングでの応答を手元で試せます。
 
@@ -129,4 +129,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 `@storybook/mcp` に渡してください）、ビルドしたカタログが合成しているカタログ（`refs`）、ログインが必要な合成カタログへのサインイン。
 ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーのアドレスを返します。
 
-<!-- translated from: 65bc274a2fba -->
+<!-- translated from: 8de9eeed00e4 -->

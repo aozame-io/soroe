@@ -36,7 +36,10 @@ export default {
     {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui-catalog/dom/docs/Rules.mdx）。
       // 例（examples/）と利用者のプロジェクトには効かせない
-      files: ['packages/{ui,ui-catalog,addon-baseline,addon-flow}/**/*.css', 'src/**/*.css'],
+      files: [
+        'packages/{ui,ui-catalog,addon-baseline,addon-compose,addon-flow}/**/*.css',
+        'src/**/*.css',
+      ],
       rules: {
         'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
         'soroe/token-values': true,
@@ -71,7 +74,7 @@ export default {
     },
     {
       // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す
-      files: ['examples/tailwind/**/*.css'],
+      files: ['examples/tailwind/**/*.css', 'tests/fixtures/vite-project/**/*.css'],
       rules: {
         'import-notation': 'string',
         'at-rule-no-unknown': [

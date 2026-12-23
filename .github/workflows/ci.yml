@@ -63,7 +63,7 @@ jobs:
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/nuxtProject.ts tests/fixtures/nuxt-project)
-          e2e=(src packages/ui packages/ui-catalog packages/addon-a11y packages/addon-baseline packages/addon-flow packages/addon-mdx e2e examples/react examples/hono examples/vanilla
+          e2e=(src packages/ui packages/ui-catalog packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx e2e examples/react examples/hono examples/vanilla
             ':!src/skills' ':!src/tools' ':!src/manifest' ':!src/frameworks' ':!src/coverage' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts' ':!src/renderers/preact.tsx')
           decide() {
@@ -162,6 +162,8 @@ jobs:
       - run: mise run test:apps
       # 本物の Nuxt 4 / 3 を入れたプロジェクト（nuxt.config・レイヤー・モジュール・自動インポート）
       - run: mise run test:nuxt
+      # 本物の Vite 8 / 6 / 5 と Vitest を入れたプロジェクト（vite.config の別名・プラグイン・env・CSS）
+      - run: mise run test:vite
       # docs/ のコードサンプル（型チェック・ビルド・描画・play・単体テスト）
       - run: mise run test:docs
       # 基準画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の揺れが入らない）。

@@ -5,7 +5,7 @@
 
 ## Vitest {#vitest}
 
-在 `vitest.config.ts` 中添加插件：
+安装 Vitest 和它使用的 DOM（`bun add -d vitest happy-dom`），然后在 `vitest.config.ts` 中添加插件：
 
 ```ts nocheck
 import { soroeTest } from '@soroe/soroe/vitest';
@@ -17,12 +17,13 @@ export default defineConfig({
 });
 ```
 
-请用 Bun 运行 Vitest（`bunx --bun vitest`）：Soroe 以 TypeScript 形式分发，配置加载器需要 Bun 才能读取。插件会把 `test.include` 设为你的故事，并在
+按你平时的方式运行 Vitest 即可，在 Node（`npx vitest`）或 Bun（`bunx --bun vitest`）上都可以。在 Node 上，插件会让 Bun 读取目录的配置，并像 `soroe` 命令一样查找或下载 Bun。
+在使用 Vite 的应用中，请在 Vitest 配置中保留 `vite.config.ts` 的插件和别名（两者共用一个文件，或使用 `mergeConfig`）。
+
+Vitest 默认不处理 CSS：如果 play 函数要检查计算后的样式，请设置 `test.css: true`。插件会把 `test.include` 设为你的故事，并在
 每个故事文件的末尾注册测试，而不改动文件本身。结果的形式为 `src/Button.stories.tsx > Components/Button > Primary`。
 
 ### 按主题、区域设置或视口分别运行 {#once-per-theme-locale-or-viewport}
-
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
 
 `initialGlobals` 为本次运行的所有故事设置 [globals](../../essentials/toolbars-and-globals.md)，并优先于预览文件中的设置。要用每个值测试所有故事，
 请为每个值定义一个 Vitest 项目：
@@ -47,7 +48,7 @@ export default defineConfig({
 });
 ```
 
-`bunx --bun vitest --project dark` 运行其中一个。故事自身的 `globals` 仍然最优先。这些值会以 JSON 形式写入测试文件，因此请使用简单的值。
+`npx vitest --project dark` 运行其中一个。故事自身的 `globals` 仍然最优先。这些值会以 JSON 形式写入测试文件，因此请使用简单的值。
 
 ### 浏览器模式 {#browser-mode}
 
@@ -56,7 +57,7 @@ export default defineConfig({
 
 ## bun test {#bun-test}
 
-不需要 Vitest：在测试之前用 happy-dom 注册 DOM，然后调用 `testAllStories()`。
+不需要 Vitest：安装 happy-dom 的注册包（`bun add -d @happy-dom/global-registrator`），在测试之前用它注册 DOM，然后调用 `testAllStories()`。
 
 ```toml file=bunfig.toml
 [test]
@@ -93,4 +94,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` 关闭无障碍检查                               |
 | `initialGlobals` | 应用于本次运行所有故事的 globals，优先于预览中的设置 |
 
-<!-- translated from: 4904231dac76 -->
+<!-- translated from: 77b18519268d -->

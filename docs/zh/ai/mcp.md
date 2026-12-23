@@ -1,7 +1,5 @@
 # MCP 服务器
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 开发服务器像 Storybook 11 的 `@storybook/addon-mcp` 一样，在 `/mcp` 响应 MCP（Model Context Protocol）请求。连接到它的代理无需运行命令就能使用文档工具。
 [已构建或已发布的目录](#a-built-catalog)则提供其中一部分工具。
 
@@ -27,11 +25,11 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds`（布尔值）                                                          |
 | `docs-show`                 | `soroe tools docs show`                 | `id`（字符串，必填）；有 `refs` 时还有 `storybookId`                              |
 | `docs-show-story`           | `soroe tools docs show-story`           | `storyId`，或 `componentId` 和 `storyName`；有 `refs` 时还有 `storybookId`        |
-| `inspect-dom`               | `soroe tools inspect dom`（soroe 独有） | `storyId`（字符串，必填）、`args`、`globals`（对象）、`viewport`（字符串）        |
+| `inspect-dom`               | `soroe tools inspect dom`（Soroe 独有） | `storyId`（字符串，必填）、`args`、`globals`（对象）、`viewport`（字符串）        |
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                              |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上，另有 `path`（字符串），用于同时保存 PNG                                     |
 
-`inspect-screenshot` 除文本外，还以 MCP 图像内容的形式返回图片。
+`inspect-screenshot` 除文本外，还以 MCP 图像内容的形式返回图片。它的 `path` 必须是项目内的 `.png` 文件。
 
 `stories-preview` 和 `review-create` 的链接指向代理访问 `/mcp` 时所用的地址。
 
@@ -76,7 +74,8 @@ bunx soroe mcp catalog-static               # a build output on disk
 claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 ```
 
-它也能读取 Storybook 11 的构建结果，后者发布相同的清单（没有 `docs-search`）。传入文件夹时不提供 `stories-preview`，因为没有可以链接的地址。
+它也能读取 Storybook 11 的构建结果，后者发布相同的清单（没有 `docs-search`）。传入文件夹时不提供 `stories-preview`，因为没有可以链接的地址。`soroe mcp` 只获取所给地址之下的文件，
+并且不跟随重定向，因此请传入目录的最终地址。
 
 **在 `soroe preview` 中**，通过 `/mcp` 访问，可以在本地试用托管后的回答。
 
@@ -119,4 +118,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 **尚未支持**：面向 Cloudflare 以外托管服务的函数（请在那里把目录的地址传给 `soroe mcp`，或把[清单](./manifests.md)提供给 `@storybook/mcp`）、已构建目录所组合的
 目录（`refs`），以及登录需要身份验证的组合目录。对于最后一种，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 65bc274a2fba -->
+<!-- translated from: 8de9eeed00e4 -->

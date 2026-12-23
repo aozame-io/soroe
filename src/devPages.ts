@@ -8,6 +8,7 @@ import { buildManager, type ManagerBundle } from './builder';
 import type { ResolvedConfig } from './config';
 import { managerHtml } from './managerHtml';
 import { html, type SocketData } from './serverParts';
+import { serverHeaders } from './vite/serverOptions';
 
 /** Pages allowed to embed the dev server, as in Storybook 11: its own and ones on this machine. */
 const FRAME_ANCESTORS = [
@@ -22,6 +23,9 @@ const FRAME_ANCESTORS = [
  * `security.insecureRemoteIframeEmbed: true` allows it). Static builds are not restricted.
  */
 function restrictFraming(res: Response, config: ResolvedConfig): Response {
+  // `server.headers` of a Vite config (cross-origin isolation, for one)
+  for (const [name, value] of Object.entries(serverHeaders(config.vite)))
+    res.headers.set(name, value);
   if (!config.insecureRemoteIframeEmbed)
     res.headers.set('content-security-policy', `frame-ancestors ${FRAME_ANCESTORS}`);
   return res;

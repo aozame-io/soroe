@@ -112,8 +112,6 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 
 ## テストでストーリーを実行する {#running-a-story-in-a-test}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
-
 `<Story>.run()` は、ストーリーを描画して最後まで実行します。順番は、ローダー、`beforeEach`、play 関数、`afterEach` です。DOM と
 レンダラーが必要で、レンダラーは一度だけ渡します。
 
@@ -143,4 +141,4 @@ test('a failure says so', async () => {
 ください。CSF 3 からの書き換えは機械的にできます。`satisfies Meta<…>` とデフォルトエクスポートを `preview.meta(…)` に、
 `export const X: Story = {…}` を `export const X = meta.story({…})` に置き換えます。
 
-<!-- translated from: 15655cc3c7e9 -->
+<!-- translated from: d82cdfe80922 -->

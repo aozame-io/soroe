@@ -103,6 +103,8 @@ export const unmount: RendererModule['unmount'] = (el) => {
   roots.delete(el);
 };
 
+export const jsx = true;
+
 export function defaultRender(component: unknown, args: Args): RenderResult {
   if (!isComponent(component))
     throw new TypeError('react renderer: `component` is not a React component');

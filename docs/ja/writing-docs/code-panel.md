@@ -49,8 +49,6 @@ export const HandWritten: Story = {
 
 ## タブを隠す {#hiding-the-tab}
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 コードタブを出さないようにするには、ストーリー・meta・プレビューで `parameters.docs.codePanel: false` を設定します。
 
-<!-- translated from: 747edc7040bd -->
+<!-- translated from: 5b4f0d62805a -->

@@ -1,0 +1,28 @@
+{
+  "title": "Screens/Home",
+  "root": {
+    "layout": "column",
+    "props": {
+      "padding": 24
+    },
+    "children": [
+      {
+        "layout": "heading",
+        "props": {
+          "text": "Home"
+        }
+      },
+      {
+        "story": "parts-panel--empty",
+        "children": [
+          {
+            "story": "parts-tag--new"
+          }
+        ]
+      },
+      {
+        "story": "parts-tag--hot"
+      }
+    ]
+  }
+}

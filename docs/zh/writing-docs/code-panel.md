@@ -47,8 +47,6 @@ export const HandWritten: Story = {
 
 ## 隐藏标签页 {#hiding-the-tab}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 在故事、meta 或预览中设置 `parameters.docs.codePanel: false`，可以去掉“代码”标签页。
 
-<!-- translated from: 747edc7040bd -->
+<!-- translated from: 5b4f0d62805a -->

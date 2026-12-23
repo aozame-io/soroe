@@ -119,6 +119,11 @@ export default defineConfig({
 });
 ```
 
+The components of Soroe's own screens are a library for your apps too, for React, Preact and hono/jsx:
+[`@soroe/ui`](https://www.npmjs.com/package/@soroe/ui) with the icons of
+[`@soroe/icons`](https://www.npmjs.com/package/@soroe/icons). A catalog does not need them. See the
+[Soroe UI documentation](docs/ui/README.md).
+
 ## Speed
 
 Compared with Storybook 11.0.7 (`@storybook/react-vite`) on the same stories:
@@ -148,8 +153,8 @@ Everything is in [docs/](docs/README.md), also in [Japanese](docs/ja/README.md) 
   [tests](docs/writing-tests/index.md)
 - [Essentials](docs/essentials/index.md), [configuration](docs/configure/index.md) and
   [addons](docs/addons/index.md)
-- [Manifests for AI agents](docs/ai/manifests.md), and after 0.0.2 also
-  [command-line tools](docs/ai/tools.md), [skills](docs/ai/skills.md) and an [MCP server](docs/ai/mcp.md)
+- For AI agents: [manifests](docs/ai/manifests.md), [command-line tools](docs/ai/tools.md),
+  [skills](docs/ai/skills.md) and an [MCP server](docs/ai/mcp.md)
 - [API reference](docs/api/index.md)
 - [Migrate from Storybook](docs/migration.md), [FAQ](docs/faq.md) and [what's new](docs/whats-new.md)
 
@@ -168,7 +173,7 @@ sets up the tools and dependencies.
 mise run dev          # the React example catalog (dev:preact, dev:vue, dev:svelte, dev:lit, dev:hono, dev:vanilla...)
 mise run check        # the same checks as CI
 mise run docs:check   # type-check and build every code sample in docs/
-mise run docs:screenshots  # retake the screenshots in docs/images/
+mise run docs:screenshots -- controls  # retake a screenshot in docs/images/ (all of them: run site:catalogs first, then give no name)
 mise run fmt          # format and auto-fix
 ```
 

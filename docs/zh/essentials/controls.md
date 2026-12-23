@@ -107,8 +107,6 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## 将更改保存到故事文件 {#saving-changes-to-the-story-file}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 在 `soroe dev` 中，只要有值与故事的 args 不同，面板底部就会出现一个栏：
 
 - **更新故事**把更改的值写入文件中该故事的 `args`。
@@ -122,4 +120,4 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 要隐藏该栏，请对故事、组件，或在预览文件中对整个目录，将 `parameters.controls.disableSaveFromUI` 设为 `true`。构建后的目录中不会显示该栏。
 
-<!-- translated from: 351926c83154 -->
+<!-- translated from: e9ec0577df5c -->

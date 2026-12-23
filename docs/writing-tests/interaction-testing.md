@@ -97,8 +97,6 @@ Before each story renders, spies are put back in their initial state. Choose how
 
 ## Unhandled errors
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 An error that nothing catches while the play function runs (thrown in an event handler or a timer, or
 a rejected promise) fails the story, even when every assertion passed. The Interactions panel lists
 them. `soroe test` also fails a story without a play function for them, when they happen before the story's

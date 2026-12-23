@@ -1,7 +1,5 @@
 # RTL
 
-_Added after 0.1.0-alpha.1 ([what's new](../../whats-new.md))._
-
 The RTL addon adds a toolbar button that switches stories between left-to-right and right-to-left. It
 does what the community addon `storybook-addon-rtl` does, with the same global, and lists under that
 name too.

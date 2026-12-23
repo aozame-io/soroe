@@ -2,7 +2,7 @@
 
 `@soroe/eslint-plugin` checks story files for the mistakes that break a catalog: a missing default
 export, a `play` function that forgets to `await`, a `title` the indexer cannot read. It has the same
-rules and configs as Storybook's `eslint-plugin-storybook`, under the prefix `soroe/` instead of
+rules and configs as Storybook's `eslint-plugin-storybook`, under the prefix `@soroe/` instead of
 `storybook/`, and works in [ESLint](https://eslint.org/), [oxlint](https://oxc.rs/docs/guide/usage/linter)
 and `bun lint`. It has no dependencies.
 
@@ -45,7 +45,7 @@ export default [
 | `flat/csf`                                               | The CSF rules                                                   |
 | `flat/csf-strict`                                        | `flat/csf` plus `no-stories-of` and `no-title-property-in-meta` |
 | `flat/addon-interactions`                                | The play function rules                                         |
-| `recommended`, `csf`, `csf-strict`, `addon-interactions` | The same, for `.eslintrc` (ESLint 8 and 9)                      |
+| `recommended`, `csf`, `csf-strict`, `addon-interactions` | The same, for `.eslintrc` (ESLint 9)                            |
 
 The configs also turn off `react-hooks/rules-of-hooks` and `import-x/no-anonymous-default-export` for
 story files, as Storybook's do: a `render` function is not a component.
@@ -211,7 +211,7 @@ Interactions panel. The fix rewrites the import, and turns a default import into
 
 ## Differences from eslint-plugin-storybook
 
-- The prefix is `soroe/`; the rule names, configs, options and messages are the same, with
+- The prefix is `@soroe/`; the rule names, configs, options and messages are the same, with
   `@soroe/soroe/test` where Storybook says `storybook/test`.
 - `no-uninstalled-addons` checks `soroe.config.*` instead of `.storybook/main.*`, and compares the
   package name, so `@soroe/soroe/addons/themes` counts as installed with `@soroe/soroe`.

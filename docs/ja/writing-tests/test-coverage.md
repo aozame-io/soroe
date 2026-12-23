@@ -19,8 +19,6 @@ bunx soroe test --coverage
 
 ## カタログの中で {#in-the-catalog}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
-
 開発サーバーの[テストウィジェット](./index.md#the-testing-widget)で**カバレッジ**をオンにして、すべてのテストを実行します。ウィジェットに、
 実行された行の割合が出ます（Storybook と同じく、50% 未満は赤、80% 未満は黄色）。割合を押すと、ファイルごとに各行を確かめられる
 レポート（`/coverage/index.html`）が開きます。ウォッチモードと、一部のストーリーだけの実行では、カバレッジを計測しません。
@@ -59,4 +57,4 @@ export default defineConfig({
 - `@soroe/soroe/vitest` と `@soroe/soroe/bun-test` からのカバレッジ。それぞれのカバレッジ機能（`vitest --coverage`、
   `bun test --coverage`）を使ってください。
 
-<!-- translated from: 9887fda25c59 -->
+<!-- translated from: 6a7ea3302c2b -->

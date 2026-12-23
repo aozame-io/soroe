@@ -1,11 +1,9 @@
 # Agent skills
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 Skills tell AI coding agents how to work with your catalog: look up the components to reuse, write
 stories the way this project does, run the story tests and show a review of a change. Soroe serves
 the same skills as Storybook 11 (`component-docs`, `write-stories`, `test-stories`, `ui-review`,
-`setup`), written for soroe's commands.
+`setup`), written for Soroe's commands.
 
 ## Install them
 
@@ -17,7 +15,7 @@ This writes:
 
 - `.claude/skills/<id>/SKILL.md` (Claude Code) and `.agents/skills/<id>/SKILL.md` (other agents) for
   each skill. A SKILL.md only tells the agent to run `bunx soroe skills <id>`, so the instructions
-  stay current when you upgrade soroe.
+  stay current when you upgrade Soroe.
 - A section in `AGENTS.md` between `<!-- BEGIN:soroe-skills -->` and `<!-- END:soroe-skills -->`
   that tells agents to use the skills for every UI change (and `setup` for a first setup). When `CLAUDE.md` exists and does not
   import `AGENTS.md` (`@AGENTS.md`), the section goes there too.
@@ -52,5 +50,5 @@ instead of `bunx soroe tools` commands, for agents that use MCP instead of a she
 | `setup`          | Set up the shared preview, mocks and themes for the project's real components, write the first stories, test them in one batch |
 
 **Differs from Storybook:** Storybook installs its skills from the `storybookjs/skills` repository
-with the `skills` package; soroe writes them itself. `setup` checks its stories with
+with the `skills` package; Soroe writes them itself. `setup` checks its stories with
 `soroe tools test run` instead of adding the Vitest addon, and links no online docs.

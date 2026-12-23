@@ -41,8 +41,6 @@ addons.setConfig({
 
 ## 语言 {#language}
 
-_0.0.2 之后新增_
-
 目录界面提供英文、日文和简体中文。使用以下各项中最先适用的一项：
 
 1. 用户在设置菜单的**语言**中为目录界面选择的语言
@@ -107,4 +105,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 089827a86969 -->
+<!-- translated from: 032729b878bf -->

@@ -27,11 +27,20 @@ const isUrl = (target: string): boolean => /^https?:\/\//iu.test(target);
 
 function urlReader(base: string): ManifestReader {
   return async (path) => {
-    const res = await fetch(new URL(path, base), {
+    // The catalog's own files name the paths (a manifest's `$ref`), and its server answers: neither
+    // may send this machine to another address, such as one only it can reach
+    const url = new URL(path, base);
+    if (!url.href.startsWith(base)) return undefined;
+    const res = await fetch(url, {
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      redirect: 'manual',
     });
     if (res.status === 404) return undefined;
+    if (res.status >= 300 && res.status < 400)
+      throw new Error(
+        `Failed to fetch ${path}: the catalog redirects to ${res.headers.get('location') ?? 'another address'}. Redirects are not followed: pass the catalog's final address.`,
+      );
     if (!res.ok)
       throw new Error(`Failed to fetch ${path}: ${String(res.status)} ${res.statusText}`);
     // a host's page for unknown paths

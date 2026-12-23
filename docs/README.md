@@ -20,7 +20,9 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),
   [hono/jsx](./get-started/frameworks/hono.md), [HTML & Web Components](./get-started/frameworks/html.md),
   [Next.js](./get-started/frameworks/nextjs.md), [Nuxt](./get-started/frameworks/nuxt.md),
-  [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md)
+  [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md),
+  [React Router](./get-started/frameworks/react-router.md),
+  [TanStack Router and Start](./get-started/frameworks/tanstack-react.md)
 
 ## Writing stories
 
@@ -37,6 +39,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md),
   [modules](./writing-stories/mocking-data-and-modules/mocking-modules.md),
   [providers](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [Compose screens](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -96,6 +99,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Styling and CSS](./configure/styling-and-css.md)
 - [Images, fonts and assets](./configure/images-and-assets.md)
 - [Environment variables](./configure/environment-variables.md)
+- [Projects that use Vite](./configure/vite.md)
 - [Story layout and rendering](./configure/story-layout.md)
 - [Sidebar & URLs](./configure/sidebar-and-urls.md)
 - [Features and behavior](./configure/features-and-behavior.md)
@@ -147,6 +151,9 @@ These pages are written in Japanese:
 - [PLAN.md](./PLAN.md): design decisions
 - [STORYBOOK-PARITY.md](./STORYBOOK-PARITY.md): feature-by-feature comparison with Storybook
 - [ACCESSIBILITY.md](./ACCESSIBILITY.md): how Soroe's own screens meet WCAG 2.2 AA, criterion by criterion
+- [RELEASE.md](./RELEASE.md): how versions are published to npm
+- [TEST-QUALITY.md](./TEST-QUALITY.md): how well the tests catch bugs, checked by breaking the code on purpose
+- [AI-AGENTS.md](./AI-AGENTS.md): a survey of what Storybook and similar tools offer AI agents
 - [_translations.md](./_translations.md): how the Japanese and Chinese pages are kept up to date
 
 Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and

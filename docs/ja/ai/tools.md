@@ -1,7 +1,5 @@
 # エージェント向けツール
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 `soroe tools` は、カタログのコンポーネントのドキュメントをコマンドラインから AI コーディングエージェントに渡します。
 ツール・引数・出力は Storybook 11 の `storybook tools` と同じなので、どちらか一方向けに書いたエージェントへの指示が、もう一方でも
 使えます。
@@ -162,4 +160,4 @@ bunx soroe tools docs show --id button --storybookId design
 ストーリーを実行するため、カバレッジの要約と未処理エラーの節はありません。コンソールへの出力は表示します。アクセシビリティ違反には axe の `help` の文と
 影響度が出て、要素ごとのメッセージは出ません。
 
-<!-- translated from: 3b5c5802b456 -->
+<!-- translated from: 73dc4fbd1b00 -->

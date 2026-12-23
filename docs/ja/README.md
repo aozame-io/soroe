@@ -20,7 +20,9 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
   [Svelte](./get-started/frameworks/svelte.md)、[Lit](./get-started/frameworks/lit.md)、
   [hono/jsx](./get-started/frameworks/hono.md)、[HTML と Web Components](./get-started/frameworks/html.md)、
   [Next.js](./get-started/frameworks/nextjs.md)、[Nuxt](./get-started/frameworks/nuxt.md)、
-  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)
+  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)、
+  [React Router](./get-started/frameworks/react-router.md)、
+  [TanStack Router と TanStack Start](./get-started/frameworks/tanstack-react.md)
 
 ## ストーリーを書く
 
@@ -37,6 +39,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
   [ネットワークリクエスト](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、
   [モジュール](./writing-stories/mocking-data-and-modules/mocking-modules.md)、
   [プロバイダー](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [画面を組み立てる（Compose screens）](./writing-stories/compose-screens.md)
 - [CSF Factories](./writing-stories/csf-factories.md)
 - [TypeScript](./writing-stories/typescript.md)
 
@@ -96,6 +99,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [スタイルと CSS](./configure/styling-and-css.md)
 - [画像・フォント・アセット](./configure/images-and-assets.md)
 - [環境変数](./configure/environment-variables.md)
+- [Vite を使うプロジェクト](./configure/vite.md)
 - [ストーリーのレイアウトと描画](./configure/story-layout.md)
 - [サイドバーと URL](./configure/sidebar-and-urls.md)
 - [機能と動作](./configure/features-and-behavior.md)
@@ -148,6 +152,9 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [PLAN.md](../PLAN.md): 設計の判断
 - [STORYBOOK-PARITY.md](../STORYBOOK-PARITY.md): Storybook との機能ごとの比較
 - [ACCESSIBILITY.md](../ACCESSIBILITY.md): Soroe 自身の画面が WCAG 2.2 AA をどう満たしているかを、達成基準ごとにまとめた記録
+- [RELEASE.md](../RELEASE.md): npm にバージョンを公開する手順
+- [TEST-QUALITY.md](../TEST-QUALITY.md): テストがバグを見つけられるかを、わざとコードを壊して確かめた記録
+- [AI-AGENTS.md](../AI-AGENTS.md): Storybook や似たツールが AI エージェント向けに用意している機能の調査
 - [_translations.md](../_translations.md): 日本語と中国語のページを最新に保つ方法
 
 ページのコードサンプルはすべて、型チェック・ビルド・実行をしています（`mise run docs:check` と、Chrome で動かす
@@ -155,4 +162,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 3891b6cfb584 -->
+<!-- translated from: ca0f39f5e628 -->

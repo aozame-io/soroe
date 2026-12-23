@@ -40,11 +40,14 @@ Any module whose default export is a Bun plugin works. Paths are resolved from t
 `soroe dev` starts itself again with a generated `bunfig.toml` that adds its own plugins (live
 updates, module mocks) to yours, so start it from anywhere; your file is never changed.
 
+A project with a `vite.config.*` can keep its Vite plugins there: see [Projects that use Vite](./vite.md).
+
 ## Topics
 
 - [Styling and CSS](./styling-and-css.md)
 - [Images, fonts and assets](./images-and-assets.md)
 - [Environment variables](./environment-variables.md)
+- [Projects that use Vite](./vite.md)
 - [Story layout and rendering](./story-layout.md)
 - [Sidebar & URLs](./sidebar-and-urls.md)
 - [Features and behavior](./features-and-behavior.md)

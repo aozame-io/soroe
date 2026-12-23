@@ -1,7 +1,7 @@
 /** Small pieces of the dev server (./server.ts): finding a free port, HTML responses. */
 import { join } from 'node:path';
 
-import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
+import type { HTMLBundle, Server, ServerWebSocket, WebSocketHandler } from 'bun';
 
 import type { ChangesMessage } from './changeDetection';
 import type { ResolvedConfig } from './config';
@@ -9,11 +9,16 @@ import { isRecord } from './guards';
 import { log } from './log';
 import type { ReviewMessage } from './review/routes';
 import type { TestWidgetMessage } from './testWidget/state';
+import type { DevProxy } from './vite/devProxy';
 
 /** A page's socket. Only pages this server made (they know the token) may send to it. */
-export type SocketData = { trusted: boolean };
+export type SocketData = {
+  trusted: boolean;
+  /** The address a proxied socket is joined to (devProxy.ts). */
+  proxy?: string | undefined;
+};
 /** Tells `Bun.serve` the type (the value is not used). */
-export const SOCKET_DATA: SocketData = { trusted: false };
+const SOCKET_DATA: SocketData = { trusted: false };
 
 /** What the server tells the open pages. */
 type ReloadMessage =
@@ -84,14 +89,13 @@ export function logIndexUpdate(files: string[], ms: number): void {
   log.info(`${log.dim(label)} index updated in ${log.bold(`${String(Math.round(ms))}ms`)}`);
 }
 
-/** JSON that pages of other origins may read. */
-export function openJson(body: string): Response {
+/**
+ * JSON that another catalog may read to compose this one (`refs`). `readable` says which pages
+ * (src/request/hosts.ts `readableBy`).
+ */
+export function openJson(body: string, readable: Record<string, string>): Response {
   return new Response(body, {
-    headers: {
-      'content-type': 'application/json',
-      'cache-control': 'no-store',
-      'access-control-allow-origin': '*',
-    },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...readable },
   });
 }
 
@@ -104,4 +108,30 @@ export function htmlBundle(mod: unknown): HTMLBundle {
   const bundle = isRecord(mod) ? mod['default'] : undefined;
   if (isHtmlBundle(bundle)) return bundle;
   throw new Error('Expected an HTML bundle from the generated iframe.html');
+}
+
+type Socket = ServerWebSocket<SocketData>;
+
+/** The dev socket's handlers; sockets that the proxy joined to another server go to the proxy. */
+export function socketHandlers(
+  sockets: Set<Socket>,
+  proxy: DevProxy,
+  link: { message: (ws: Socket, data: string) => void },
+  opened: (ws: Socket) => void,
+): WebSocketHandler<SocketData> {
+  return {
+    data: SOCKET_DATA,
+    open(ws) {
+      if (proxy.open(ws)) return;
+      sockets.add(ws);
+      opened(ws);
+    },
+    close(ws) {
+      proxy.close(ws);
+      sockets.delete(ws);
+    },
+    message(ws, data) {
+      if (!proxy.message(ws, data) && ws.data.trusted) link.message(ws, String(data));
+    },
+  };
 }

@@ -69,7 +69,7 @@ export const FullWidth: Story = {
 | `visual`      | `modes`、`viewports`、`mask`、`threshold` など（[ビジュアルテスト](../writing-tests/visual-testing.md)）                                           |
 | `highlight`   | `disable`（[Highlight](../essentials/highlight.md)）                                                                                               |
 
-アドオンの parameters（`msw`、`i18n`、`pseudo`、`themes`、`design`）や、フレームワークの parameters（`nextjs`、`nuxt`、`sveltekit`）も
+アドオンの parameters（`msw`、`i18n`、`pseudo`、`themes`、`design`）や、フレームワークの parameters（`nextjs`、`nuxt`）も
 あります。すべての一覧は [parameters のリファレンス](../api/parameters.md)にあります。
 
-<!-- translated from: f2e92357b231 -->
+<!-- translated from: 6dcc4c1dcf8c -->

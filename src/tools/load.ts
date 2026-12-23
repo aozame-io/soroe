@@ -67,12 +67,18 @@ function parse(source: string | undefined, path: string): unknown {
   }
 }
 
+/** A path that stays in the catalog's folder: no root, host or scheme, and no step up. */
+const isInside = (path: string): boolean =>
+  !/^[/\\]|^[a-z][a-z\d+.-]*:/iu.test(path) && !path.split(/[/\\]/u).includes('..');
+
 /** Follows `{ $ref: '../services/x.json#/a/b' }` (relative to `manifests/`); other values as is. */
 async function deref(value: unknown, read: ManifestReader): Promise<unknown> {
   if (!isRecord(value) || typeof value['$ref'] !== 'string') return value;
   const [file = '', pointer = ''] = value['$ref'].split('#');
   // the URL encodes what is not ASCII (`部品-button.json`); the reader takes the file's own name
   const path = decodeURIComponent(new URL(file, 'file:///manifests/').pathname.slice(1));
+  // a catalog that is not ours wrote this: decoded, it must not name a place outside the catalog
+  if (!isInside(path)) return undefined;
   let node = parse(await read(path), path);
   for (const key of pointer.split('/').filter(Boolean)) {
     node = isRecord(node)

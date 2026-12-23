@@ -1,0 +1,20 @@
+.empty {
+  display: grid;
+  place-items: center;
+  min-width: 120px;
+  min-height: 48px;
+  padding: var(--soroe-space-s);
+  font: var(--soroe-text-s) var(--soroe-font);
+  color: var(--soroe-text-muted);
+  border: 1px dashed currentcolor;
+  border-radius: var(--soroe-radius-s);
+}
+
+.note {
+  padding: var(--soroe-space-s);
+  margin: 0;
+  font: var(--soroe-text-s) var(--soroe-font);
+  color: var(--soroe-danger);
+  border: 1px dashed currentcolor;
+  border-radius: var(--soroe-radius-s);
+}

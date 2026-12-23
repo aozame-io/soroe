@@ -8,6 +8,8 @@ project's `bunfig.toml`:
 plugins = ["@soroe/soroe/plugins/svelte"]
 ```
 
+A project whose `vite.config.*` has `@sveltejs/vite-plugin-svelte` does not need it ([Projects that use Vite](../../configure/vite.md)).
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -64,8 +66,6 @@ declare module '*.svelte' {
 ```
 
 ## Writing stories in Svelte
-
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
 
 Stories can be written as Svelte markup in `*.stories.svelte` files, with the same syntax as
 Storybook 11's Svelte CSF. `defineMeta()` in `<script module>` describes the component and returns

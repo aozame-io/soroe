@@ -21,7 +21,8 @@ export default defineConfig({
   `?path=/story/design_button--primary` へのリンクがそのまま使えます。
 - `expanded: false` にすると、サイドバーで ref が最初は閉じた状態になります。
 - 相手のカタログは、`index.json`（Storybook 6 なら `stories.json`）へのクロスオリジンのリクエストを許可している必要があります。
-  Soroe の開発サーバーと `soroe preview` は最初から許可しています。
+  `soroe preview` は最初から許可しています。Soroe の開発サーバーは同じマシンのページと
+  [許可したホスト](../api/main-config.md#security)のページに許可します。
 - 相手が Soroe のビルドで、ログインなしで読める `soroe-search.json`（0.0.3 より後に追加）があれば、そのドキュメントと
   説明の中も検索できます。
 - キャンバスは ref 自身の `iframe.html` を読み込みます。コントロールなどのパネルは相手のカタログの側にあるので、自分のカタログのパネルには
@@ -34,8 +35,6 @@ export default defineConfig({
   [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security) を設定すれば、ほかからも合成できます。
 
 ## 非公開のカタログ {#private-catalogs}
-
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 
 相手のカタログはブラウザーが直接読み込むので、ログインが必要なカタログも、見る人のブラウザーで開けるなら使えます。
 
@@ -50,8 +49,6 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
   カタログを開ける人は誰でもページからこのパスワードを読めるので、ほかの場所でも使えるパスワードは書かないでください。
 
 ## 依存パッケージのカタログ {#catalogs-of-your-dependencies}
-
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 パッケージの作者は、そのパッケージのカタログを公開している場所を `package.json` に書けます。
 
@@ -76,4 +73,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: bbcf21919d2c -->
+<!-- translated from: e49de50d1138 -->

@@ -111,8 +111,6 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## 変更をストーリーファイルに保存する {#saving-changes-to-the-story-file}
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 `soroe dev` では、値がストーリーの args と違う状態になると、パネルの下にバーが出ます。
 
 - **ストーリーを更新**は変更した値を、ファイルにあるそのストーリーの `args` に書きます。
@@ -130,4 +128,4 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 バーを隠すには、ストーリーかコンポーネント（カタログ全体で隠すならプレビューファイル）で
 `parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログにはバーは出ません。
 
-<!-- translated from: 351926c83154 -->
+<!-- translated from: e9ec0577df5c -->

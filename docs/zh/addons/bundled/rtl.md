@@ -1,7 +1,5 @@
 # RTL
 
-_0.1.0-alpha.1 之后新增（[更新内容](../../whats-new.md)）。_
-
 RTL 插件在工具栏中添加一个按钮，用于在从左到右和从右到左之间切换故事。它的功能与社区插件 `storybook-addon-rtl` 相同，使用相同的 global；
 在 `addons` 中写那个名称也会加载本插件。
 
@@ -38,4 +36,4 @@ export const RightToLeft: StoryObj<typeof meta> = { globals: { addonRtl: 'rtl' }
 
 如果组件也会随语言变化，请改用 [i18n 插件](./i18n.md)：它的“区域设置”菜单会在 `<html>` 上设置 `lang` 和 `dir`。
 
-<!-- translated from: e989f783b0cf -->
+<!-- translated from: 7d0ff79c5a39 -->
