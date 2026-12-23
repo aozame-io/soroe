@@ -19,7 +19,7 @@ import { PACKAGE_ROOT } from '../ownPaths';
 import { pluginRoot } from './pluginRoot';
 
 const FRAMEWORKS =
-  /^(?<name>react|react-dom|react-router|@tanstack\/[\w-]+|vue|@vue\/[\w-]+|svelte|preact|hono|lit)(?<sub>\/.*)?$/u;
+  /^(?<name>react|react-dom|react-router|@tanstack\/[\w-]+|vue|@vue\/[\w-]+|svelte|preact|hono|lit|@angular\/[\w-]+)(?<sub>\/.*)?$/u;
 /** The conditions Bun's bundler uses for the browser, in order of preference. */
 const CONDITIONS = ['browser', 'import', 'module', 'default'];
 

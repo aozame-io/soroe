@@ -81,7 +81,8 @@ function tokenEnd(src: string, i: number, from: number): number {
   return BEFORE_REGEX.test(src.slice(Math.max(from, i - 40), i).trimEnd()) ? regexEnd(src, i) : i;
 }
 
-const spaces = (text: string): string => text.replaceAll(/[^\n]/gu, ' ');
+/** One space per UTF-16 unit, so that positions in the blanked text stay those of the source. */
+const spaces = (text: string): string => text.replaceAll(/[^\n]/gu, (c) => ' '.repeat(c.length));
 
 export function blank(src: string): Blanked {
   const out: string[] = [];

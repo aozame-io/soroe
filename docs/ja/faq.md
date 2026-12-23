@@ -26,7 +26,7 @@
 
 ## どの UI ライブラリに対応していますか？ {#which-ui-libraries-are-supported}
 
-React、Preact、Vue 3、Svelte 5、Lit、hono/jsx、プレーンな HTML と Web Components、さらに Next.js・Nuxt・SvelteKit・Astro の
+React、Preact、Vue 3、Svelte 5、Lit、Angular、hono/jsx、プレーンな HTML と Web Components、さらに Next.js・Nuxt・SvelteKit・Astro の
 プロジェクトに対応しています（[フレームワーク](./get-started/frameworks/index.md)）。ほかのライブラリは
 [独自のレンダラー](./api/renderer.md)で追加できます。
 
@@ -65,4 +65,4 @@ UI は英語・日本語・簡体字中国語に対応していて、ブラウ�
 
 セキュリティの問題は issue に書かず、[SECURITY.md](../../SECURITY.md) に書いた方法で、非公開で報告してください。
 
-<!-- translated from: 7e8c935448c9 -->
+<!-- translated from: 6d6e770aacf6 -->

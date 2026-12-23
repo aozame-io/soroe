@@ -11,11 +11,12 @@ when you change a control.
 | Vue 3         | `vue`      | components, VNodes or `{ components, template }` objects | [Vue](./vue.md)                    |
 | Svelte 5      | `svelte`   | components or `{ Component, props }`                     | [Svelte](./svelte.md)              |
 | Lit 3         | `lit`      | `html` templates, or a tag name as `component`           | [Lit](./lit.md)                    |
+| Angular 20+   | `angular`  | `{ props, template }` objects, or nothing but args       | [Angular](./angular.md)            |
 | hono/jsx      | `hono`     | `hono/jsx/dom` elements                                  | [hono/jsx](./hono.md)              |
 | No framework  | `vanilla`  | HTML strings, DOM nodes, Web Components, mount functions | [HTML & Web Components](./html.md) |
 
 `init` and the dev server pick the renderer from your `package.json` (React, then Preact, Vue,
-Svelte, Lit and hono). Set it explicitly in `soroe.config.ts` when a project has more than
+Svelte, Lit, Angular and hono). Set it explicitly in `soroe.config.ts` when a project has more than
 one of them:
 
 ```ts file=soroe.config.ts
@@ -46,5 +47,5 @@ started.
 
 ## Not supported yet
 
-Angular, Solid and Ember are not supported. There is no compiler for Solid 2 JSX
+Solid and Ember are not supported. There is no compiler for Solid 2 JSX
 that runs as a Bun plugin yet. React Native is not planned.

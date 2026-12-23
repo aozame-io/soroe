@@ -12,6 +12,7 @@ const BUILTIN_RENDERERS: Record<RendererName, string> = {
   vue: ownPath('#internal/renderers/vue'),
   svelte: ownPath('#internal/renderers/svelte'),
   lit: ownPath('#internal/renderers/lit'),
+  angular: ownPath('#internal/renderers/angular'),
 };
 
 export function isBuiltinRenderer(name: string): name is RendererName {
