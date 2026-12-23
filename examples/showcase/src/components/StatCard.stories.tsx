@@ -7,14 +7,15 @@ const meta = {
   component: StatCard,
   args: { label: 'Revenue', value: '$2,418.00' },
   parameters: {
-    tools: ['zoom', 'link', 'notes'],
+    tools: ['zoom', 'link', 'notes', 'draw'],
     tryThis: {
-      feature: 'Notes for a design review',
+      feature: 'Notes and drawing for a design review',
       steps: [
         'Press N and click the figure, then write what should change.',
         'Open another story and add a second note: the Notes panel lists them all.',
         'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.',
         'The notes stay in your browser. Nobody else sees them.',
+        'Press D to draw over the story while you share your screen: a pen, arrows, text and a laser pointer. The drawing is gone when the page is loaded again.',
       ],
       docs: 'addons/bundled/pin-notes',
     },

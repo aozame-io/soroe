@@ -8,9 +8,10 @@ Soroe 能做的事，以及可以试用它的故事。具体步骤见每个故�
 | -------------------------- | ----------------------------------------------------------------- |
 | 各种类型的控件             | [PromoBanner](?path=/story/components-promobanner--playground)    |
 | 随组件变化的控件           | [QuantityPicker](?path=/story/components-quantitypicker--default) |
-| 以 JSON 编辑对象           | [CoffeeCard](?path=/story/components-coffeecard--default)         |
+| 以树形或 JSON 编辑对象     | [CoffeeCard](?path=/story/components-coffeecard--default)         |
 | 操作：记录每次调用及其参数 | [Button](?path=/story/components-button--primary)                 |
 | 故事之间的链接             | [Button](?path=/story/components-button--opens-another-story)     |
+| 用故事拼出的页面           | [Overview](?path=/story/pages-overview--screen)                   |
 | 模拟请求与模块             | [StockList](?path=/story/components-stocklist--as-manager)        |
 | 在故事之前加载的数据       | [SalesChart](?path=/story/components-saleschart--from-loader)     |
 | 带路由的页面               | [Order](?path=/story/pages-order--items)                          |
@@ -24,18 +25,19 @@ Soroe 能做的事，以及可以试用它的故事。具体步骤见每个故�
 | 屏幕尺寸、设备边框、角度           | [Storefront](?path=/story/pages-storefront--phone)                |
 | 同时查看悬停、聚焦和按下状态       | [Button](?path=/story/components-button--every-state)             |
 | 慢动作、减少动态效果、对比度、打印 | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
+| 浏览器缩放与放大的文字             | [BrewTimer](?path=/story/components-brewtimer--brewing)           |
 | 背景与网格                         | [StatusBadge](?path=/story/components-statusbadge--paid)          |
 | 自定义的工具栏菜单                 | [OrdersTable](?path=/story/components-orderstable--default)       |
 
 ## 仔细检查
 
-| 功能                        | 试用位置                                                    |
-| --------------------------- | ----------------------------------------------------------- |
-| 测量、标尺、参考线、轮廓    | [OrdersTable](?path=/story/components-orderstable--default) |
-| 元素的字体、颜色和 CSS 变量 | [CoffeeCard](?path=/story/components-coffeecard--default)   |
-| 带对比度的取色器            | [StatusBadge](?path=/story/components-statusbadge--paid)    |
-| 故事的控制台                | [BrewTimer](?path=/story/components-brewtimer--ready)       |
-| 组件旁的设计稿              | [Button](?path=/story/components-button--primary)           |
+| 功能                             | 试用位置                                                    |
+| -------------------------------- | ----------------------------------------------------------- |
+| 测量、标尺、参考线、轮廓         | [OrdersTable](?path=/story/components-orderstable--default) |
+| 元素的字体、颜色和 CSS 变量      | [CoffeeCard](?path=/story/components-coffeecard--default)   |
+| 带对比度的取色器                 | [StatusBadge](?path=/story/components-statusbadge--paid)    |
+| 故事的控制台                     | [BrewTimer](?path=/story/components-brewtimer--ready)       |
+| 放在组件旁或叠加在组件上的设计稿 | [Button](?path=/story/components-button--primary)           |
 
 ## 测试
 
@@ -61,6 +63,7 @@ Soroe 能做的事，以及可以试用它的故事。具体步骤见每个故�
   </a>
   的对比：滑块、并排或差异三种视图。每个故事的工具栏里都有这个按钮
 - [元素上的备注](?path=/story/components-statcard--up)：可复制为 Markdown，交给拉取请求或 AI 代理
+- [在故事上标注](?path=/story/components-statcard--down)：共享屏幕时可以使用画笔、箭头、文字和激光笔
 
 ## 阅读文档
 
@@ -78,8 +81,12 @@ Soroe 能做的事，以及可以试用它的故事。具体步骤见每个故�
 - 按 <kbd>⌘ K</kbd> 或 <kbd>Ctrl K</kbd> 搜索 `roast`：文档、属性和说明中的文字也会被搜索。
 - 搜索框旁的筛选器列出了标签。包含 `experimental` 后，PromoBanner 会多出一个故事。
 - 侧边栏顶部的齿轮中有语言、主题和键盘快捷键。
+- <a href="./?path=/grid/" target="_top">
+    并排显示所有组件的页面
+  </a>
+  ：按钮在侧边栏标题旁边。切换主题或深色模式时，所有组件会同时变化。
 - 侧边栏末尾是 Vue 和 Svelte 的目录。
-- AI 代理会读取本目录的<a href="./manifests/components.html" target="_top">清单</a>。
+- AI 代理会读取本目录的<a href="./manifests/components.html" target="_top">清单</a>。使用 `soroe mcp <本目录的地址>`，代理就能把它们当作 MCP 工具来读取。
 
 ## 只能在本机使用的功能
 
@@ -88,5 +95,5 @@ Soroe 能做的事，以及可以试用它的故事。具体步骤见每个故�
 - 把控件的值保存到故事文件，或保存为新故事
 - 从侧边栏运行全部测试（包括覆盖率，以及每次保存后重新运行）
 - 正在编辑的文件对应故事上的标记，以及在编辑器中打开文件的按钮
-- 面向 AI 代理的 MCP 服务器
+- 开发服务器的 MCP 服务器（还能运行测试、检查渲染出的页面）
 - CI 中的 `soroe test`，以及对比截图的视觉测试
