@@ -105,7 +105,28 @@ Greet the room. Say who the talk is for.
 
 ## 主题 {#themes}
 
-主题决定幻灯片的颜色和字体。插件自带三个：`light`、`dark` 和 `accent`（用强调色填满幻灯片）。没有指定主题的幻灯片使用目录的颜色。
+主题决定幻灯片的外观：颜色，以及字体、文字大小、四周的留白和文字的位置。没有指定主题的幻灯片使用目录的颜色。
+
+`light`、`dark` 和 `accent`（用强调色填满幻灯片）这三个主题跟随目录自己的颜色。另外还有十三个各具外观的主题：
+
+| 主题        | 外观                                   |
+| ----------- | -------------------------------------- |
+| `ink`       | 米色纸张、衬线字体、留白宽             |
+| `chalk`     | 深绿色黑板、圆体字，全部居中           |
+| `blueprint` | 深蓝底、等宽大写字母，带细边框         |
+| `sunrise`   | 暖色渐变、粗白字，居中                 |
+| `poster`    | 白底黑字，标题很大很紧，从顶部开始     |
+| `terminal`  | 黑底绿色等宽字，偏小而紧凑             |
+| `forest`    | 深绿底、米色衬线标题，侧边有色条       |
+| `candy`     | 浅粉底、圆体紫字，正文偏大并居中       |
+| `midnight`  | 渐深的藏青、细而亮的标题               |
+| `kraft`     | 牛皮纸色、棕色衬线字，文字放在底部     |
+| `signal`    | 黄底黑色大写字母，带边框               |
+| `slate`     | 灰蓝底、偏小而沉稳的文字，一条蓝色色条 |
+| `contrast`  | 黑底白字和黄字，正文偏大               |
+
+这十三个主题里，每种文字颜色与其背景的对比度都不低于 4.5:1。它们都不带字体文件：每个主题按名称指定设备上已有的字体（包括日文和中文字体），
+所以衬线体或圆体在不同设备上看起来可能略有不同。没有用到这十三个主题的幻灯片不会加载它们。
 
 在预览的参数里为所有幻灯片指定主题：
 
@@ -128,8 +149,11 @@ export default preview;
 ## Thank you
 ```
 
-自定义主题是写在预览所加载的样式表里、以主题名归在一起的一组 CSS 变量。幻灯片读取 `--slide-background`、`--slide-color`、
-`--slide-muted`、`--slide-font`、`--slide-heading-font` 和 `--slide-heading-color`：
+自定义主题是写在预览所加载的样式表里、以主题名归在一起的一组 CSS 变量。幻灯片读取
+`--slide-background`、`--slide-color`、`--slide-muted`、`--slide-accent`、`--slide-heading-color`、`--slide-font`、
+`--slide-heading-font`、`--slide-heading-weight`、`--slide-heading-scale`、`--slide-heading-case`、
+`--slide-heading-tracking`、`--slide-text-scale`、`--slide-leading`、`--slide-padding`、`--slide-justify`、
+`--slide-items`、`--slide-align`、`--slide-frame` 和 `--slide-bar`：
 
 ```css
 [data-slide-theme='paper'] {
@@ -141,6 +165,39 @@ export default preview;
 ```
 
 幻灯片上的故事保持自己的颜色：主题改变的是故事周围的幻灯片。
+
+## 版式 {#layouts}
+
+版式说明一张幻灯片的用途，并把标题、段落和列表放到合适的位置。在幻灯片里的某个元素上用 `data-slide-layout` 指定：
+
+```mdx nocheck
+---
+
+<span data-slide-layout="number" />
+
+## Components shared by both apps
+
+87%
+
+Up from 61% a year ago
+```
+
+| 版式        | 用途                                                            |
+| ----------- | --------------------------------------------------------------- |
+| `cover`     | 第一张：大标题放在底部，下面的段落较淡                          |
+| `section`   | 一章的开始：章名单独居中，下面一条短线                          |
+| `center`    | 全部居中                                                        |
+| `statement` | 占满幻灯片的一句话。段落就是这句话，标题变成上方的小标签        |
+| `number`    | 一个数字。标题说明它统计什么，第一个段落就是数字                |
+| `quote`     | 大字显示引用（blockquote），下面的段落说明是谁的话              |
+| `image`     | 图片铺满幻灯片，标题或段落叠在下边缘                            |
+| `compare`   | `data-slide-columns` 元素的两个子元素变成两张卡片，第二张带标记 |
+| `code`      | 小标题和较大的代码块，从顶部排起                                |
+| `figure`    | 小标题，其余空间留给一个故事或图表                              |
+| `summary`   | 标题在左，要点在右                                              |
+| `agenda`    | 与 `summary` 相同，用于编号列表：要点前有大号数字               |
+
+版式和主题可以写在同一个元素上（`<span data-slide-layout="cover" data-slide-theme="ink" />`），每种版式都可以配合每个主题使用。
 
 ## 演讲 {#give-the-talk}
 
@@ -172,6 +229,6 @@ export default preview;
 
 该标签页只显示页面本身，没有外面的目录界面。任何文档页面都可以这样打开，因此用 MDX 写的页面可以作为一份独立的文档展示或发送。
 
-**尚未支持**：幻灯片之间的切换效果，以及显示下一张幻灯片画面的演讲者视图（演讲者窗口显示的是下一张的标题）。打印时，幻灯片的内容从纸张顶部开始，而不是居中；只为某一张指定了主题的幻灯片按目录的颜色打印。
+**尚未支持**：打印时的版式和单张幻灯片的主题（打印出的每张纸都使用整套幻灯片的主题，没有版式）、幻灯片之间的切换效果，以及显示下一张幻灯片画面的演讲者视图（演讲者窗口显示的是下一张的标题）。打印时，幻灯片的内容从纸张顶部开始，而不是居中；只为某一张指定了主题的幻灯片按目录的颜色打印。
 
-<!-- translated from: 219673825457 -->
+<!-- translated from: 7d639fe89891 -->

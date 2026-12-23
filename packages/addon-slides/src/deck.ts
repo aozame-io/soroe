@@ -8,6 +8,7 @@ import { readDeck, titleOf } from './parts';
 import { remember, remembered } from './place';
 import { afterStep, clampSlide, fit, moveOf, themeName, type Go, type Place } from './slides';
 import { t } from './texts';
+import type { THEMES, themeVars } from './themes';
 
 import css from './deck.module.css';
 
@@ -17,6 +18,10 @@ const STAGE = { width: 1280, height: 720 };
 const BAR = 56;
 /** Room left free around the slide. */
 const MARGIN = 24;
+
+/** The themes of the style sheet: they follow the catalog's own colors. */
+const IN_SHEET = new Set(['light', 'dark', 'accent']);
+type Themes = { THEMES: typeof THEMES; themeVars: typeof themeVars };
 
 const cls = (name: string): string => css[name] ?? '';
 
@@ -54,7 +59,7 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
   const article = document.querySelector<HTMLElement>('#docs-root article');
   if (article === null) return () => undefined;
   const deckTheme = themeName(options.theme);
-  const { slides, notes, hidden, steps, themes, leads } = readDeck(article, deckTheme);
+  const { slides, notes, hidden, steps, themes, layouts, leads } = readDeck(article, deckTheme);
   const stepCounts = steps.map((s) => s.length);
   const noteNodes = notes.map((of) => of.flatMap((el) => [...el.childNodes]));
   const lines = [...article.children].filter((el) => el.tagName === 'HR');
@@ -99,6 +104,22 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     });
   }
 
+  /** The themes that come with the addon; loaded when the deck names a theme the style sheet has not. */
+  let builtIn: Themes | undefined;
+  let dressed: string[] = [];
+  function dress(theme: string | undefined): void {
+    for (const name of dressed) article?.style.removeProperty(name);
+    const found = theme === undefined ? undefined : builtIn?.THEMES[theme];
+    const vars = found === undefined ? {} : (builtIn?.themeVars(found) ?? {});
+    dressed = Object.keys(vars);
+    for (const [name, value] of Object.entries(vars)) article?.style.setProperty(name, value);
+  }
+  async function loadThemes(): Promise<void> {
+    builtIn = await import('./themes');
+    if (!gone) draw();
+  }
+  if (themes.some((name) => name !== undefined && !IN_SHEET.has(name))) void loadThemes();
+
   function draw(): void {
     if (article === null) return;
     article.classList.toggle(cls('stage'), !asPage);
@@ -107,6 +128,11 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     const theme = asPage ? undefined : printing ? deckTheme : themes[at.slide];
     if (theme === undefined) delete article.dataset['slideTheme'];
     else article.dataset['slideTheme'] = theme;
+    dress(theme);
+    // A layout places the elements of one slide: paper has them all on one article
+    const layout = asPage || printing ? undefined : layouts[at.slide];
+    if (layout === undefined) delete article.dataset['slideLayout'];
+    else article.dataset['slideLayout'] = layout;
     backdrop.hidden = asPage;
     bar.classList.toggle(cls('is-page'), asPage);
     for (const el of others) {
