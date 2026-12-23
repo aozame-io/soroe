@@ -28,10 +28,11 @@ export default defineConfig({
 
 ## 用于 pull request {#for-a-pull-request}
 
-把基础分支和 pull request 构建到同一个文件夹中，并让其中一个指向另一个。`--compare` 可以在不修改配置的情况下设置地址：
+把基础分支和 pull request 构建到同一个文件夹中，并让其中一个指向另一个。`--compare` 可以在不修改配置的情况下设置地址，
+`--review` 会加上[更改的故事列表](#the-stories-that-changed)：
 
 ```sh
-bunx soroe build -o review --compare ./before
+bunx soroe build -o review --compare ./before --review origin/main
 git worktree add ../base origin/main
 (cd ../base && bun install && bunx soroe build -o "$OLDPWD/review/before")
 bunx soroe preview -o review
@@ -41,8 +42,24 @@ bunx soroe preview -o review
 
 把 `review/` 上传到任意静态托管服务即可分享。相对地址以目录自身的页面为起点。
 
-要了解**哪些**故事发生了变化，请运行
-[与基础分支比较的视觉测试](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead)。
+## 更改的故事 {#the-stories-that-changed}
+
+_在 0.1.0-alpha.4 之后新增（[新增内容](../whats-new.md)）。_
+
+`soroe build --review <ref>` 会在目录的 `?path=/review/` 加上一个审查页面，列出分支从该 git ref 分出之后更改的故事。请在 pull request
+中链接到这个页面：
+
+- **新增的故事**、**修改的故事**和**相关的故事**以缩小的预览显示。相关的故事，是指使用了已更改组件的那些组件的故事。
+- 如果有可比较的目录，点击后故事会在上面的比较视图中打开。故事上方的工具条可以逐个切换到其他故事。
+- 打开过的故事会标记为**已查看**。标记只保存在你的浏览器中，分支有新的提交后会重新开始。
+- 侧边栏也会标记同样的故事，并且可以只显示新增和修改的故事。
+
+列表根据 git 报告的已更改文件，以及故事文件导入的内容（包括样式表）生成。它显示的是外观**可能**不同的故事：只改了注释也会列出。要了解哪些故事的外观
+确实不同，请运行[与基础分支比较的视觉测试](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead)。
+
+更改预览文件、它导入的内容或配置，可能影响所有故事。这时页面会给出这些文件的名称，而不是列出整个目录。没有任何故事导入的已更改组件和样式表，也会给出名称。
+
+git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请为 `actions/checkout` 设置 `fetch-depth: 0`。否则构建会报错并停止。
 
 ## 限制 {#limits}
 
@@ -51,4 +68,4 @@ bunx soroe preview -o review
 - 无法写入地址的 args（例如函数）在另一个版本中保持其原有的值。
 - 一起滚动需要两边都使用此版本的 Soroe。与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: 111ab6ed1376 -->
+<!-- translated from: 0c2be18ecaac -->

@@ -35,10 +35,10 @@ scroll together. `compare=slider`, `compare=side` or `compare=diff` in the addre
 ## For a pull request
 
 Build the base branch and the pull request into one folder, and point one at the other. `--compare`
-sets the address without changing the config:
+sets the address without changing the config, and `--review` adds [the list of changed stories](#the-stories-that-changed):
 
 ```sh
-bunx soroe build -o review --compare ./before
+bunx soroe build -o review --compare ./before --review origin/main
 git worktree add ../base origin/main
 (cd ../base && bun install && bunx soroe build -o "$OLDPWD/review/before")
 bunx soroe preview -o review
@@ -48,8 +48,32 @@ Build the pull request first: a build empties its output folder.
 
 Upload `review/` to any static host to share it. A relative address starts at the catalog's own page.
 
-To see **which** stories changed, run the
+## The stories that changed
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+`soroe build --review <ref>` adds a review page to the catalog, at `?path=/review/`, with the stories
+that the branch changed since it forked from that git ref. Link to the page from the pull request:
+
+- **New**, **Modified** and **Related** stories are shown as small previews. Related stories are those of
+  components that use a changed one.
+- A click opens the story in the comparison above, if there is a catalog to compare with. The bar over the
+  story steps through the others.
+- The stories you opened are marked as **Seen**, in your browser only. The marks start anew when the branch
+  gets another commit.
+- The sidebar marks the same stories, and can show the new and modified ones only.
+
+The list comes from the files that git says changed and from what the story files import, style sheets
+included. It shows what **can** look different: a change to a comment lists the stories too. To see what
+does look different, run the
 [visual tests against the base branch](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead).
+
+A change to the preview file, to something it imports or to the config can change every story. The page names
+such files instead of listing the whole catalog. It also names changed components and style sheets that
+no story imports.
+
+git needs the history back to where the branch forked. In GitHub Actions, get it with
+`fetch-depth: 0` in `actions/checkout`. Without it, the build stops with an error.
 
 ## Limits
 

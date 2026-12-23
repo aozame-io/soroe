@@ -51,7 +51,7 @@ export async function devManager(first: ResolvedConfig, wsToken: string): Promis
     },
     refresh(next) {
       config = next;
-      if (bundle !== undefined) page = managerHtml(next, true, bundle, wsToken);
+      if (bundle !== undefined) page = managerHtml(next, true, bundle, { wsToken });
     },
     respond: () =>
       bundle === undefined

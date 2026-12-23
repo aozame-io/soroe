@@ -18,40 +18,41 @@ soroe <command> [options]
 | `init`                   | 写入配置、预览文件和一个示例故事                                                                            |
 | `init addon [name]`      | 在 `addons/<name>/` 中写入一个本地插件                                                                      |
 
-| 选项                         | 适用于           | 含义                                                                                            |
-| ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
-| `--cwd <dir>`                | 全部             | 项目根目录（默认为当前文件夹）                                                                  |
-| `-c, --config-dir <dir>`     | 除 `init` 外全部 | 存放 `soroe.config.*`、`preview.*` 和 `manager.*` 的文件夹（[见下文](#a-config-folder)）        |
-| `-p, --port <n>`             | `dev`、`preview` | 端口（默认 6006，或配置中的 `port`）                                                            |
-| `--host <host>`              | `dev`、`preview` | 监听的主机名（默认 `localhost`）                                                                |
-| `-o, --out <dir>`            | `build`          | 输出文件夹                                                                                      |
-| `--renderer <name>`          | 全部             | 覆盖 `renderer`                                                                                 |
-| `--open`                     | `dev`、`preview` | 打开浏览器                                                                                      |
-| `--initial-path <path>`      | `dev`、`preview` | `--open` 首先显示的页面，例如 `/docs/intro--docs`                                               |
-| `--exact-port`               | `dev`            | 端口被占用时失败（默认使用下一个空闲端口）                                                      |
-| `--https`                    | `dev`、`preview` | 通过 HTTPS 提供服务，需配合 `--ssl-cert <file>` 和 `--ssl-key <file>`（以及 `--ssl-ca <file>`） |
-| `--docs`                     | `dev`、`build`   | 侧边栏中只显示文档页（`docs.docsMode`）                                                         |
-| `--preview-only`             | `dev`、`build`   | 只有画布，没有目录界面（[见下文](#preview-only)）                                               |
-| `--compare <url>`            | `dev`、`build`   | 将故事与该地址的目录进行前后比较（[比较更改前后](../sharing/compare.md)）                       |
-| `--test`                     | `build`          | 省略文档页和 docgen，用于只运行测试的目录（配置中的 `build.test`）                              |
-| `--check`                    | `build`          | 只检查目录能否构建，不写入输出（[见下文](#check-the-build)）                                    |
-| `--ci`                       | `dev`、`preview` | CI 模式：从不打开浏览器                                                                         |
-| `--smoke-test`               | `dev`            | 服务器启动后即退出：代码为 0，故事索引失败时为 1                                                |
-| `--stats-json [dir]`         | `build`          | 将预览的 Bun 打包元文件写入 `preview-stats.json`（默认为输出文件夹）                            |
-| `--loglevel <level>`         | 全部             | `trace`、`debug`、`info`（默认）、`warn`、`error` 或 `silent`。也可用配置中的 `logLevel`        |
-| `--quiet`                    | 全部             | 只显示警告和错误（`--loglevel warn`）；`dev` 仍会输出其地址                                     |
-| `--debug`                    | 全部             | 输出更多信息（`--loglevel debug`）                                                              |
-| `--browser <path>`           | `test`           | 要使用的 Chrome 或 Chromium（默认为 `BUN_CHROME_PATH` 或自动检测）                              |
-| `--maxWorkers <n>`           | `test`           | 同时运行故事的浏览器页面数（默认为 CPU 数减 1；只有 2 个 CPU 时为 2）                           |
-| `--visual`                   | `test`           | 同时将截图与基准图比较                                                                          |
-| `-u, --update`               | `test`           | 将截图写为新的基准图（隐含 `--visual`）                                                         |
-| `--snapshots <dir>`          | `test`           | 基准图文件夹，按指定路径原样使用                                                                |
-| `--report <dir>`             | `test`           | 视觉测试报告文件夹（默认 `catalog-visual-report`）                                              |
-| `--missing <mode>`           | `test`           | 尚无基准图时：`write`、`fail` 或 `skip`（在 CI 中默认为 `fail`，其他情况为 `write`）            |
-| `--coverage`                 | `test`           | 写出覆盖率报告（[测试覆盖率](../writing-tests/test-coverage.md)）                               |
-| `--coverage-directory <dir>` | `test`           | 覆盖率报告文件夹（默认 `coverage/storybook`）                                                   |
-| `-h, --help`                 |                  | 显示帮助                                                                                        |
-| `-v, --version`              |                  | 显示版本                                                                                        |
+| 选项                         | 适用于           | 含义                                                                                                            |
+| ---------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| `--cwd <dir>`                | 全部             | 项目根目录（默认为当前文件夹）                                                                                  |
+| `-c, --config-dir <dir>`     | 除 `init` 外全部 | 存放 `soroe.config.*`、`preview.*` 和 `manager.*` 的文件夹（[见下文](#a-config-folder)）                        |
+| `-p, --port <n>`             | `dev`、`preview` | 端口（默认 6006，或配置中的 `port`）                                                                            |
+| `--host <host>`              | `dev`、`preview` | 监听的主机名（默认 `localhost`）                                                                                |
+| `-o, --out <dir>`            | `build`          | 输出文件夹                                                                                                      |
+| `--renderer <name>`          | 全部             | 覆盖 `renderer`                                                                                                 |
+| `--open`                     | `dev`、`preview` | 打开浏览器                                                                                                      |
+| `--initial-path <path>`      | `dev`、`preview` | `--open` 首先显示的页面，例如 `/docs/intro--docs`                                                               |
+| `--exact-port`               | `dev`            | 端口被占用时失败（默认使用下一个空闲端口）                                                                      |
+| `--https`                    | `dev`、`preview` | 通过 HTTPS 提供服务，需配合 `--ssl-cert <file>` 和 `--ssl-key <file>`（以及 `--ssl-ca <file>`）                 |
+| `--docs`                     | `dev`、`build`   | 侧边栏中只显示文档页（`docs.docsMode`）                                                                         |
+| `--preview-only`             | `dev`、`build`   | 只有画布，没有目录界面（[见下文](#preview-only)）                                                               |
+| `--compare <url>`            | `dev`、`build`   | 将故事与该地址的目录进行前后比较（[比较更改前后](../sharing/compare.md)）                                       |
+| `--review <ref>`             | `build`          | 加上一个页面，列出自该 git ref 以来更改的故事（[比较更改前后](../sharing/compare.md#the-stories-that-changed)） |
+| `--test`                     | `build`          | 省略文档页和 docgen，用于只运行测试的目录（配置中的 `build.test`）                                              |
+| `--check`                    | `build`          | 只检查目录能否构建，不写入输出（[见下文](#check-the-build)）                                                    |
+| `--ci`                       | `dev`、`preview` | CI 模式：从不打开浏览器                                                                                         |
+| `--smoke-test`               | `dev`            | 服务器启动后即退出：代码为 0，故事索引失败时为 1                                                                |
+| `--stats-json [dir]`         | `build`          | 将预览的 Bun 打包元文件写入 `preview-stats.json`（默认为输出文件夹）                                            |
+| `--loglevel <level>`         | 全部             | `trace`、`debug`、`info`（默认）、`warn`、`error` 或 `silent`。也可用配置中的 `logLevel`                        |
+| `--quiet`                    | 全部             | 只显示警告和错误（`--loglevel warn`）；`dev` 仍会输出其地址                                                     |
+| `--debug`                    | 全部             | 输出更多信息（`--loglevel debug`）                                                                              |
+| `--browser <path>`           | `test`           | 要使用的 Chrome 或 Chromium（默认为 `BUN_CHROME_PATH` 或自动检测）                                              |
+| `--maxWorkers <n>`           | `test`           | 同时运行故事的浏览器页面数（默认为 CPU 数减 1；只有 2 个 CPU 时为 2）                                           |
+| `--visual`                   | `test`           | 同时将截图与基准图比较                                                                                          |
+| `-u, --update`               | `test`           | 将截图写为新的基准图（隐含 `--visual`）                                                                         |
+| `--snapshots <dir>`          | `test`           | 基准图文件夹，按指定路径原样使用                                                                                |
+| `--report <dir>`             | `test`           | 视觉测试报告文件夹（默认 `catalog-visual-report`）                                                              |
+| `--missing <mode>`           | `test`           | 尚无基准图时：`write`、`fail` 或 `skip`（在 CI 中默认为 `fail`，其他情况为 `write`）                            |
+| `--coverage`                 | `test`           | 写出覆盖率报告（[测试覆盖率](../writing-tests/test-coverage.md)）                                               |
+| `--coverage-directory <dir>` | `test`           | 覆盖率报告文件夹（默认 `coverage/storybook`）                                                                   |
+| `-h, --help`                 |                  | 显示帮助                                                                                                        |
+| `-v, --version`              |                  | 显示版本                                                                                                        |
 
 ## 环境变量 {#environment-variables}
 
@@ -124,4 +125,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 1275cb7cba14 -->
+<!-- translated from: bf03f08e0fb1 -->
