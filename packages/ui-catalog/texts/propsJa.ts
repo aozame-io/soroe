@@ -1045,6 +1045,43 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '置き場所の形。`16 / 9` のように書きます。',
   'What is here while that content is not shown: a button that starts it.':
     'その中身が出ていない間、ここに出すもの。再生を始めるボタンなどです。',
+  'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
+    '中身を取ってきている間に付けます。`true` なら `Loading` と出て、文字列ならその文が出ます。例: `Searching`。すぐ届いたときにちらつかないよう、0.3 秒たってから見えます。すでに出ているものは残ります。',
+  'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
+    '中身を取ってこられなかったときに、使う人に見せる文。中身の代わりに出るか、すでに出ているものの後ろに出ます。',
+  'Shows `Try again` beside the `error`, and is called when it is pressed.':
+    '`error` の横に `Try again` を出します。押されたときに呼ばれます。',
+  'Shown when there are no rows, and nothing is loading or failed: an `Empty`.':
+    '行が無く、読み込み中でもエラーでもないときに出すもの。`Empty` を入れます。',
+  'What shows when there is no item, and nothing is loading or failed: `No members yet`.':
+    '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No members yet`',
+  'What is on its way, when `Loading` says too little: `Loading the members`.':
+    '`Loading` だけでは足りないときに、何を取ってきているかを書きます。例: `Loading the members`',
+  'Shows at once. Else it waits 0.3 seconds, so that a quick answer does not flicker.':
+    'すぐに見せます。付けなければ、すぐ届いたときにちらつかないよう 0.3 秒待ちます。',
+  'In the middle of the room it has, for a card or a panel that has nothing else yet.':
+    '使える場所の真ん中に出します。まだほかに何も無いカードやパネルに使います。',
+  'What could not be fetched, for the user: `The members could not be loaded.`':
+    '何を取ってこられなかったかを、使う人に伝える文。例: `The members could not be loaded.`',
+  'Shows the button that tries again, and is called when it is pressed.':
+    'やり直すボタンを出します。押されたときに呼ばれます。',
+  'The words of that button: `Try again`.': 'そのボタンの文字。例: `Try again`',
+  'In the middle of the room it has.': '使える場所の真ん中に出します。',
+  'Interrupts a screen reader. Only when it is the answer to what the user just did.':
+    '読み上げに割り込みます。使う人が今した操作への答えのときにだけ使います。',
+  'What the user did is under way: nothing in the area can be changed or pressed until it is over.':
+    '使う人がした操作が続いている間に付けます。終わるまで、中のものは変えることも押すこともできません。',
+  'What is under way, said to screen readers at once and shown after 0.3 seconds: `Saving`. Left out, the area only stops, for where a `Button` with `busy` beside it already says it.':
+    '何をしているところかを書きます。例: `Saving`。読み上げソフトにはすぐ伝わり、画面には 0.3 秒たってから出ます。省くと止めるだけになります。横にある `busy` の `Button` がすでに伝えている所で使います。',
+  'Shows a button that stops what is under way, and is called when it is pressed.':
+    '続いている操作を止めるボタンを出します。押されたときに呼ばれます。',
+  'The words of that button: `Cancel`.': 'そのボタンの文字。例: `Cancel`',
+  'Stops the whole page, with nothing inside it. Only for what must not be interrupted, such as a payment: give it `onCancel` whenever stopping is possible. Escape presses that button.':
+    'ページ全体を止めます。中には何も入れません。支払いのように、途中で触られると困る操作にだけ使います。止められる操作なら `onCancel` を渡します。Escape はそのボタンを押します。',
+  'The form, or the part of the page, that waits. Not with `page`.':
+    '待たせるフォームやページの一部。`page` と一緒には使いません。',
+  'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
+    '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
   'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
     '開いているアドレス。`/files`、`/files/photos`、`/starred`、`/trash` のどれか。',
   'The file that the preview shows at first.': '最初にプレビューで見せるファイル。',

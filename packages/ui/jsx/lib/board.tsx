@@ -25,13 +25,16 @@ import {
 } from './boardPlaces';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 import { followDrag } from './reorder';
+import { Skeleton } from './skeleton';
 
 import s from './board.module.css';
 
 export type BoardColumn = { id: string; title: string };
 
-export type BoardProps<T extends { id: string; title: string; column: string }> = {
+export type BoardProps<T extends { id: string; title: string; column: string }> = LoadProps & {
   /** What is on it, for screen readers. */
   label: string;
   /** From the first step to the last. */
@@ -71,6 +74,9 @@ export function Board<T extends { id: string; title: string; column: string }>(
   const { label, columns, items, onMove, children = ({ title }: T) => title } = props;
   const { moveLabel = words.move, moveToLabel = words.moveTo, movedText = words.movedTo } = props;
   const { upLabel = words.moveUp, downLabel = words.moveDown } = props;
+  const state = loadState(words, props);
+  /** With no card yet, the columns show the shape of what comes. With cards, they stay and a line follows. */
+  const isFirstLoad = state.isLoading && items.length === 0;
   const boardRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const [drag, setDrag] = useState<{ id: string; gap: Place } | undefined>(undefined);
@@ -232,7 +238,13 @@ export function Board<T extends { id: string; title: string; column: string }>(
   };
   return (
     <div>
-      <div ref={boardRef} className={s['board']} role="group" aria-label={label}>
+      <div
+        ref={boardRef}
+        className={s['board']}
+        role="group"
+        aria-label={label}
+        aria-busy={state.busy}
+      >
         {columns.map(({ id, title }) => {
           const cards = cardsOf(id);
           const isOver = drag?.gap.column === id;
@@ -250,12 +262,18 @@ export function Board<T extends { id: string; title: string; column: string }>(
               </div>
               <ul className={cx(s['cards'], isOver && cards.length === 0 && s['is-into'])}>
                 {cards.map((item, index) => card(item, index, cards.length))}
+                {isFirstLoad ? (
+                  <li className={cx(s['card'], s['is-coming'])} aria-hidden="true">
+                    <Skeleton lines={2} />
+                  </li>
+                ) : null}
               </ul>
             </div>
           );
         })}
       </div>
-      <VisuallyHidden status>{said}</VisuallyHidden>
+      {isFirstLoad ? null : <LoadLine state={state} onRetry={props.onRetry} />}
+      <VisuallyHidden status>{state.said ?? said}</VisuallyHidden>
     </div>
   );
 }
