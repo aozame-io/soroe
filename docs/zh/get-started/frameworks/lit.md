@@ -3,6 +3,8 @@
 使用 `renderer: 'lit'` 时，故事的 `render` 返回 Lit 的 `html` 模板。也可以把 `component` 设为自定义元素的标签名：args 会成为元素的属性，名称形如 `onSomething` 的回调 args 监听
 `something` 事件。只会写入发生变化的 args，因此更改控件后，元素自身保持的状态不会丢失。
 
+与 Storybook 一样，模板会绘制在 `<div id="root-inner">` 中。`render` 也可以返回 HTML 字符串或 DOM 节点，这两种会直接放入故事的根元素，外面不再包一层元素。没有 `render` 的故事的元素也是如此。
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -140,4 +142,4 @@ export const Default = {
 
 保存 Lit 组件时画布会重新加载：自定义元素不能重复定义，因此无法就地替换。
 
-<!-- translated from: 733059357934 -->
+<!-- translated from: efb8df40ff43 -->
