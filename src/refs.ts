@@ -79,6 +79,18 @@ export const refHeaders = (ref: Ref): Record<string, string> => ({
   ...(ref.authorization === undefined ? {} : { authorization: ref.authorization }),
 });
 
+/**
+ * Whether a ref's url is a web address or a path. The url becomes a frame's address, where
+ * `javascript:` would run in the catalog's own page, and it may come from a dependency's
+ * package.json (src/autoRefs.ts). Browsers ignore tabs and line breaks inside a scheme and spaces
+ * before it, so a url with any of them is refused too.
+ */
+export function isRefUrl(url: string): boolean {
+  // oxlint-disable-next-line no-control-regex -- 制御文字そのものを探している
+  if (/[\u0000-\u0020\u007F]/u.test(url)) return false;
+  return /^https?:\/\//iu.test(url) || !/^[a-z][a-z\d+.-]*:/iu.test(url);
+}
+
 /** Validates `refs`: invalid or disabled (`false`, `disable: true`) refs are dropped. */
 export function toRefs(value: unknown): Ref[] {
   if (!isRecord(value)) return [];
@@ -86,7 +98,7 @@ export function toRefs(value: unknown): Ref[] {
     if (!isRecord(raw) || raw['disable'] === true) return [];
     const url = stringOr(raw['url']);
     const id = sanitize(key);
-    if (url === undefined || url === '' || id === '') return [];
+    if (url === undefined || url === '' || id === '' || !isRefUrl(url)) return [];
     // The manager reads back what the server wrote: there the header is already split off
     const authorization = stringOr(raw['authorization']);
     return [

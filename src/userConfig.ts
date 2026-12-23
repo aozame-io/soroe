@@ -50,6 +50,7 @@ export function toUserConfig(value: unknown): UserConfig {
     refs: toRefConfigs(value['refs']),
     compare: toCompare(value['compare']),
     security: toSecurity(value['security']),
+    core: toCore(value['core']),
     visual: toVisualConfig(value['visual']),
     logLevel: isLogLevel(value['logLevel']) ? value['logLevel'] : undefined,
     build: toBuild(value['build']),
@@ -146,6 +147,15 @@ export function envDefines(root: string, option: UserConfig['env']): Record<stri
 function toSecurity(value: unknown): UserConfig['security'] {
   if (!isRecord(value)) return undefined;
   return { insecureRemoteIframeEmbed: value['insecureRemoteIframeEmbed'] === true };
+}
+
+function toCore(value: unknown): UserConfig['core'] {
+  if (!isRecord(value)) return undefined;
+  const allowed = value['allowedHosts'];
+  if (allowed === true) return { allowedHosts: true };
+  return Array.isArray(allowed)
+    ? { allowedHosts: allowed.filter((v): v is string => typeof v === 'string' && v !== '') }
+    : undefined;
 }
 
 function toBuild(value: unknown): UserConfig['build'] {

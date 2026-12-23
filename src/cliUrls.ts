@@ -24,7 +24,8 @@ export const pageUrl = (url: string, path: string | undefined, previewOnly: bool
 export function openBrowser(url: string): void {
   const commands: Partial<Record<NodeJS.Platform, string[]>> = {
     darwin: ['open', url],
-    win32: ['cmd', '/c', 'start', url],
+    // not `cmd /c start`: cmd would read `&` in the address as the start of another command
+    win32: ['rundll32', 'url.dll,FileProtocolHandler', url],
   };
   try {
     Bun.spawn(commands[process.platform] ?? ['xdg-open', url], {

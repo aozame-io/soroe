@@ -48,19 +48,17 @@ describe('build: the output folder', () => {
       await Bun.write(join(project, 'app/notes.txt'), 'mine');
       const root = join(project, 'app');
       for (const [target, what] of [
-        ['.', 'the project itself'],
-        ['..', 'the project itself'],
-        ['src', 'src/Keep.stories.ts'],
-        ['public', 'public'],
+        ['.', 'and it holds the project'],
+        ['..', 'and it holds the project'],
+        ['src', 'holds src/Keep.stories.ts, and a build deletes its output folder first'],
+        ['public', 'holds public, and a build deletes its output folder first'],
       ] as const) {
         out.length = 0;
         process.exitCode = 0;
         // oxlint-disable-next-line no-await-in-loop -- 同じ出力と終了コードを順に見る
         await cli(['build', '--cwd', root, '--renderer', 'vanilla', '-o', target]);
         expect(process.exitCode).toBe(1);
-        expect(out.join('\n')).toContain(
-          `holds ${what}, and a build deletes its output folder first`,
-        );
+        expect(out.join('\n')).toContain(what);
       }
       expect(await Bun.file(story).exists()).toBe(true);
       expect(await Bun.file(join(root, 'public/logo.txt')).text()).toBe('logo');

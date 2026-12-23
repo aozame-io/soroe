@@ -24,7 +24,7 @@ soroe <command> [options]
 | `--cwd <dir>`                | すべて           | プロジェクトのルート（既定は現在のフォルダ）                                                                                                                         |
 | `-c, --config-dir <dir>`     | `init` 以外      | `soroe.config.*`・`preview.*`・`manager.*` のあるフォルダ（[下記](#a-config-folder)）                                                                                |
 | `-p, --port <n>`             | `dev`、`preview` | ポート（既定は 6006 か、設定の `port`）                                                                                                                              |
-| `--host <host>`              | `dev`、`preview` | 待ち受けるホスト名（既定 `localhost`）                                                                                                                               |
+| `--host <host>`              | `dev`、`preview` | 待ち受けるホスト名（既定 `localhost`）。届くほかのマシンは、ユーザーと同じことができる（[セキュリティ](./main-config.md#security)）                                  |
 | `-o, --out <dir>`            | `build`          | 出力フォルダ（`--output-dir` も同じ）。プロジェクト自身、ストーリーのファイル、`staticDirs` のフォルダを含むフォルダは断る。ビルドは最初に出力フォルダを空にするため |
 | `--renderer <name>`          | すべて           | `renderer` を上書きする                                                                                                                                              |
 | `--open`                     | `dev`、`preview` | ブラウザーを開く                                                                                                                                                     |
@@ -133,4 +133,4 @@ Soroe では `-h` は `--host` ではなくヘルプです。`--no-open` は、S
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 921b94fa9d58 -->
+<!-- translated from: 503ad56a30b5 -->

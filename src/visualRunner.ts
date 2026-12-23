@@ -8,6 +8,7 @@ import { relative } from 'node:path';
 import { loadConfig, type ConfigOverrides } from './config';
 import { log } from './log';
 import { enterShot, leaveShots } from './modeRuns';
+import { assertRemovable } from './removable';
 import { isHeld } from './runnerPage';
 import { withTimeout } from './timeout';
 import type { IndexEntry } from './types';
@@ -139,6 +140,7 @@ export async function prepareVisual(
     update: o.update === true,
     missing: o.missing ?? defaultMissing(),
   };
+  assertRemovable(snapshots.reportDir, [config.root, process.cwd()], '`visual.reportDir`');
   await resetReport(snapshots.reportDir);
   return { snapshots, defaults: config.visual, timeout };
 }

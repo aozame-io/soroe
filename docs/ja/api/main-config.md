@@ -52,6 +52,7 @@ export default defineConfig({
 | `outDir`                | ビルドの出力フォルダ。既定 `catalog-static`                                                                                                                                                        | [公開](../sharing/publish.md)                                                        |
 | `logLevel`              | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`。既定 `'info'`。`--loglevel` / `--quiet` が優先                                                                                    | [CLI](./cli.md)                                                                      |
 | `security`              | `{ insecureRemoteIframeEmbed: true }` で、どの Web サイトからも開発サーバーを埋め込めるようにする（[下記](#security)）                                                                             | [埋め込み](../sharing/embed.md)                                                      |
+| `core`                  | `{ allowedHosts: ['catalog.example.com'] }`: 開発サーバーが応答するホスト名の追加（[下記](#security)）                                                                                             | [CLI](./cli.md)                                                                      |
 | `build`                 | `{ test: { disableMDXEntries, disableAutoDocs, disableDocgen, disabledAddons } }`: `build --test` で省くもの（最初の 3 つは既定で `true`）                                                         | [CLI](./cli.md)                                                                      |
 | `visual`                | `parameters.visual` の既定値と、`dir`、`reportDir`                                                                                                                                                 | [ビジュアルテスト](../writing-tests/visual-testing.md)                               |
 
@@ -65,6 +66,19 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。ユーザーが開いた Web サイトが、
 ユーザーのマシンで動いているカタログを、隠したフレームで開けないようにするためです。ほかの場所のページに埋め込む必要があるなら、
 `security: { insecureRemoteIframeEmbed: true }` を設定します。ビルドしたカタログに制限はありません。
+
+開発サーバーはソースを読み、テストを実行し、ストーリーのファイルを書き込みます。そのため、応答する相手を自分のページに限っています。
+
+- リクエストはサーバーを `localhost`、`127.0.0.1` のようなアドレス、`--host` に渡した名前のどれかで指している必要があります。
+  ほかの名前には `403` を返します。Web サイトが自分の名前をユーザーのマシンに向ける攻撃（DNS リバインディング）を防ぐためです。
+  リバースプロキシの後ろに置くなど、別の名前でサーバーを開くときは、`core: { allowedHosts: ['catalog.example.com'] }` のようにその名前を並べます。
+  `.example.com` と書くと、サブドメインもすべて含みます。`allowedHosts: true` はこの検査をやめますが、安全ではありません。
+- 何かを変えるリクエスト（ストーリーの保存、エディターで開く、レビュー）と開発用のソケットは、ほかのサイトのページから送られると拒否します。
+- `index.json`、マニフェスト、検索用のテキストを読めるのは、このマシンのページと、許可したホストのページです。このマシンで動く別のカタログが
+  [合成](../sharing/composition.md)できるようにするためで、ほかの Web サイトからは読めません。
+
+これらの検査はほかのマシンを締め出すものではありません。`--host 0.0.0.0`（またはネットワークのアドレス）で起動すると、サーバーに届く人は誰でも、
+カタログのページにできることができます。信頼できるネットワークでだけ使ってください。
 
 **Storybook との違い**: `insecureIframeMessaging` は受け付けますが、何もしません。カタログの UI とキャンバスは常に同じ
 オリジンにあり、ほかのオリジンからのメッセージを無視します。[合成したカタログ](../sharing/composition.md)はメッセージをやり取りせずに
@@ -154,4 +168,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 568e27745058 -->
+<!-- translated from: d4a79fb7f011 -->

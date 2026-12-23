@@ -173,6 +173,40 @@ describe('inspect (headless Chrome)', () => {
     expect(text).not.toContain('Saved to');
   }, 60_000);
 
+  test('screenshot over MCP: `path` stays inside the project', async () => {
+    const config = await loadConfig(root, { renderer: 'vanilla' });
+    const { index } = await buildIndex(config);
+    const sources = toolSources(() => Promise.resolve({ config, index }));
+    const outside = join(tmpdir(), `soroe-outside-${String(Date.now())}.png`);
+    for (const path of [
+      outside,
+      '../outside.png',
+      'shots/../../outside.png',
+      '.',
+      'src/Form.stories.js',
+      'soroe.config.js',
+    ]) {
+      const req = new Request('http://x/mcp', {
+        method: 'POST',
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'inspect-screenshot', arguments: { storyId: 'form--empty', path } },
+        }),
+      });
+      // oxlint-disable-next-line no-await-in-loop -- ブラウザーは 1 つずつ
+      const res = await mcpResponse(req, sources);
+      // oxlint-disable-next-line no-await-in-loop -- 同上
+      const result = pick(await res.json(), 'result');
+      expect([path, pick(result, 'isError')]).toEqual([path, true]);
+      expect(JSON.stringify(result)).toContain('inside the project');
+    }
+    expect(await Bun.file(outside).exists()).toBe(false);
+    expect(await Bun.file(join(root, 'src/Form.stories.js')).text()).toBe(STORIES);
+    expect(await Bun.file(join(root, '../outside.png')).exists()).toBe(false);
+  }, 60_000);
+
   test('a story that does not exist, or a docs page', async () => {
     expect(await tools('inspect', 'dom', '--storyId', 'form--emty')).toEqual({
       code: 1,

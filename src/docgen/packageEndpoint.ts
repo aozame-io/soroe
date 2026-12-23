@@ -3,7 +3,7 @@
  * dev server doesn't read packages' type declarations when it starts; a story's docgen module asks
  * for them when the story is opened (production builds read them at build time).
  */
-import { relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 
 import { packageComponentDoc } from './packages';
 
@@ -29,7 +29,8 @@ const docs = new Map<string, ReturnType<typeof packageComponentDoc>>();
 function docFor(root: string, params: URLSearchParams): ReturnType<typeof packageComponentDoc> {
   const dir = resolve(root, params.get('from') ?? '');
   // only folders of the project are looked up from
-  if (relative(root, dir).startsWith('..')) return undefined;
+  const rel = relative(root, dir);
+  if (rel.startsWith('..') || isAbsolute(rel)) return undefined;
   const key = params.toString();
   if (!docs.has(key)) {
     const member = params.get('member') ?? undefined;

@@ -79,7 +79,12 @@ export async function resolveStaticDirs(
 
 /** The file for a request path, from the first folder that has it. */
 export async function staticFile(dirs: StaticDir[], pathname: string): Promise<Blob | undefined> {
-  const path = decodeURIComponent(pathname);
+  let path: string;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return undefined; // `%` that encodes nothing names no file
+  }
   for (const { from, to } of dirs) {
     if (!path.startsWith(to)) continue;
     const full = resolve(from, `./${path.slice(to.length)}`);

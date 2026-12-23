@@ -12,6 +12,7 @@ import { log } from './log';
 import { managerHtml } from './managerHtml';
 import { collectManifest } from './manifest/build';
 import { buildManifests } from './manifest/files';
+import { assertRemovable } from './removable';
 import { changedReview, REVIEW_FILE } from './review/changed';
 import { buildSearch } from './search/build';
 import { SEARCH_FILE } from './search/parts';
@@ -63,23 +64,23 @@ function mcpEntryFor(config: ResolvedConfig, host: string): Promise<string> {
 
 /**
  * The build empties its output folder first, so one that holds what the build reads is refused:
- * `-o .` deleted the whole project, and `-o src` the stories (and then reported success).
+ * `-o src` deleted the stories, and then reported success. (`assertRemovable` refuses the project.)
  */
 function refuseSourceFolder({ outDir, root, staticDirs }: ResolvedConfig, files: string[]): void {
-  const sources = [root, ...staticDirs.map((dir) => dir.from), ...files];
+  const sources = [...staticDirs.map((dir) => dir.from), ...files];
   const held = sources.find((path) => path === outDir || path.startsWith(outDir + sep));
   if (held === undefined) return;
-  const what = held === root ? 'the project itself' : relative(root, held);
   throw new BuildError([
-    `the output folder ${outDir} holds ${what}, and a build deletes its output folder first: choose another folder (-o)`,
+    `the output folder ${outDir} holds ${relative(root, held)}, and a build deletes its output folder first: choose another folder (-o)`,
   ]);
 }
 
 /** Replaces the output folder. */
 async function writeOutput(
-  { outDir, staticDirs }: ResolvedConfig,
+  { outDir, staticDirs, root }: ResolvedConfig,
   output: [path: string, data: Blob | string][],
 ): Promise<void> {
+  assertRemovable(outDir, [root, process.cwd()], '`outDir` or `-o`');
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await copyStaticDirs(staticDirs, outDir);
@@ -110,6 +111,9 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
   const config = await withVite(await loadConfig(cwd, overrides), 'production');
+  // before any work: the answer does not depend on the build
+  if (check !== true)
+    assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');
   const { index, files, errors } = await buildIndex(config);
   if (errors.length > 0) throw new BuildError(errors);
   if (check !== true) refuseSourceFolder(config, files);
