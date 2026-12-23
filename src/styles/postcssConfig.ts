@@ -10,6 +10,7 @@ import { dirname, join, sep } from 'node:path';
 
 import { isRecord, stringOr } from '../guards';
 import { isFile } from './resolve';
+import { styleSettings } from './settings';
 
 const EXTENSIONS = ['ts', 'cts', 'mts', 'js', 'cjs', 'mjs'];
 const PLACES = [
@@ -56,6 +57,9 @@ function workspaceRoot(root: string): string {
 /** The PostCSS config file of the project at `root`, if it has one. */
 export function findPostcssConfig(root: string): string | undefined {
   const given = process.env[POSTCSS_CONFIG_ENV];
+  const { postcss } = styleSettings(root);
+  if (typeof postcss === 'object') return undefined; // the settings themselves: no file is looked for
+  if (postcss !== undefined) return isFile(postcss) ? postcss : projectConfig(postcss);
   return projectConfig(root) ?? (given?.startsWith(root + sep) === true ? given : undefined);
 }
 
@@ -147,8 +151,21 @@ async function postcssOf(root: string, file: string, raw: unknown): Promise<unkn
   throw new Error(`${file} needs PostCSS: install it with "bun add -d postcss"`);
 }
 
-export async function loadPostcssConfig(file: string, root: string): Promise<PostcssConfig> {
-  const exported = await readConfig(file);
+/** True if stylesheets of `root` are changed before Bun gets them, by PostCSS or a Vite plugin. */
+export function hasStyleSteps(root: string): boolean {
+  const { postcss, transform } = styleSettings(root);
+  return (
+    typeof postcss === 'object' || transform !== undefined || findPostcssConfig(root) !== undefined
+  );
+}
+
+/** The config in `file`, or the one `given` by other settings of the project (a Vite config). */
+export async function loadPostcssConfig(
+  file: string,
+  root: string,
+  given?: Record<string, unknown>,
+): Promise<PostcssConfig> {
+  const exported = given ?? (await readConfig(file));
   const context = { cwd: root, env: process.env.NODE_ENV ?? 'development' };
   const config: unknown =
     typeof exported === 'function' ? await Reflect.apply(exported, undefined, [context]) : exported;

@@ -75,9 +75,8 @@ these styles too, with or without a `lang`.
 </style>
 ```
 
-The settings of `vite.config` (`css.preprocessorOptions`) and the `preprocess` option of
-`svelte.config.js` are not read: a file that relies on `additionalData` has to `@use` or `@import` what
-it needs.
+The `css` settings of a `vite.config.*`, such as `css.preprocessorOptions` with `additionalData`, apply
+([Projects that use Vite](./vite.md)). The `preprocess` option of `svelte.config.js` is not read.
 
 ## PostCSS
 

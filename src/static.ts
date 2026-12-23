@@ -20,6 +20,7 @@ import { copyStaticDirs } from './staticDirs';
 import { isMcpHost, MCP_HOSTS, mcpFunction, writeMcpEntry } from './tools/edge/build';
 import type { StoryIndex } from './types';
 import type { VisualSettings } from './visualSettings';
+import { withVite } from './vite';
 
 export type BuildResult = {
   outDir: string;
@@ -96,7 +97,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   if (check === true && statsJson === true)
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
-  const config = await loadConfig(cwd, overrides);
+  const config = await withVite(await loadConfig(cwd, overrides), 'production');
   // before any work: the answer does not depend on the build
   if (check !== true)
     assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');

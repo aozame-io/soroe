@@ -105,6 +105,20 @@ export type UserConfig = {
     | Record<string, string>
     | ((env: Record<string, string>) => Record<string, string>)
     | undefined;
+  /**
+   * The project's Vite config: aliases, `define`, `.env` variables, `css` settings and plugins in
+   * `vite.config.*` work in the catalog too. By default the file next to `soroe.config.*` is used;
+   * a path names another one, `false` reads none.
+   */
+  viteConfigPath?: string | false | undefined;
+  /** Changes the Vite config for the catalog only, as Storybook's `viteFinal` in main.ts. */
+  viteFinal?:
+    | ((
+        // oxlint-disable-next-line typescript/no-explicit-any -- Vite の UserConfig（soroe は vite に依存しない）
+        config: any,
+        options: { configType: 'DEVELOPMENT' | 'PRODUCTION' },
+      ) => unknown)
+    | undefined;
   /** `define` replacements passed to Bun.build. */
   define?: Record<string, string> | undefined;
   /** Sidebar order, like Storybook's `options.storySort`: `{ order, method, locales, includeNames }`, an order array or a compare function. */

@@ -1,0 +1,2 @@
+VITE_API=https://api.example.com
+NAME_FOR_CONFIG=from-loadenv

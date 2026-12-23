@@ -27,6 +27,8 @@ export default defineConfig({
 | `docs`                  | glob。默认 `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`。也可以是 Storybook 的 `{ defaultName, docsMode }`（使用默认 glob）            | [编写文档](../writing-docs/index.md)                                       |
 | `renderer`              | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` 或模块路径。默认根据 `package.json` 检测                                    | [框架](../get-started/frameworks/index.md)                                 |
 | `framework`             | `{ name: 'react', options: { strictMode: true } }`：带选项的渲染器，或 `@storybook/react-vite` 等 Storybook 框架包。由框架预设设置                     | [React](../get-started/frameworks/react.md#strict-mode)                    |
+| `viteConfigPath`        | Vite 配置文件的路径，`false` 表示不读取。默认为配置文件旁边的 `vite.config.*`                                                                          | [使用 Vite 的项目](../configure/vite.md)                                   |
+| `viteFinal`             | `(config, { configType }) => config`：修改目录使用的 Vite 配置                                                                                         | [使用 Vite 的项目](../configure/vite.md#for-the-catalog-only)              |
 | `preview`               | 预览文件的路径。默认 `.soroe/preview.ts(x)` 或 `catalog.preview.ts(x)`                                                                                 | [预览](./preview.md)                                                       |
 | `manager`               | 管理器文件的路径。默认 `.soroe/manager.ts(x)`                                                                                                          | [功能与行为](../configure/features-and-behavior.md)                        |
 | `storySort`             | `{ order, method, locales, includeNames }`、顺序数组或比较函数                                                                                         | [侧边栏与 URL](../configure/sidebar-and-urls.md)                           |
@@ -147,10 +149,11 @@ export default labelsPlugin;
 | `docs`（`defaultName`、`docsMode`）、`build.test`、`logLevel` | 相同                                                                                               |
 | `env`                                                         | `env`（其他表达式使用 `define`）                                                                   |
 | `typescript.reactDocgen: false`                               | `typescript.reactDocgen: false`（忽略其他 `typescript` 选项）                                      |
-| `viteFinal`、`webpackFinal`、`swc`、`babel`、`core.builder`   | 不需要：TypeScript 由 Bun 编译；打包器插件写在 `bunfig.toml` 中                                    |
+| `viteFinal`，以及构建器选项中的 `viteConfigPath`              | 相同（[使用 Vite 的项目](../configure/vite.md)）                                                   |
+| `webpackFinal`、`swc`、`babel`、`core.builder`                | 不需要：TypeScript 由 Bun 编译；打包器插件写在 `bunfig.toml` 中                                    |
 | `experimental_indexers`                                       | 相同                                                                                               |
 | `core.disableTelemetry`                                       | 不需要：不收集任何数据                                                                             |
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: b867f5b61fe2 -->
+<!-- translated from: d4a79fb7f011 -->

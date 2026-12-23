@@ -76,7 +76,8 @@ bunx soroe mcp catalog-static               # a build output on disk
 claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
 ```
 
-它也能读取 Storybook 11 的构建结果，后者发布相同的清单（没有 `docs-search`）。传入文件夹时不提供 `stories-preview`，因为没有可以链接的地址。
+它也能读取 Storybook 11 的构建结果，后者发布相同的清单（没有 `docs-search`）。传入文件夹时不提供 `stories-preview`，因为没有可以链接的地址。`soroe mcp` 只获取所给地址之下的文件，
+并且不跟随重定向，因此请传入目录的最终地址。
 
 **在 `soroe preview` 中**，通过 `/mcp` 访问，可以在本地试用托管后的回答。
 
@@ -119,4 +120,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 **尚未支持**：面向 Cloudflare 以外托管服务的函数（请在那里把目录的地址传给 `soroe mcp`，或把[清单](./manifests.md)提供给 `@storybook/mcp`）、已构建目录所组合的
 目录（`refs`），以及登录需要身份验证的组合目录。对于最后一种，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 7ce3c366f44d -->
+<!-- translated from: e02bd6e524a2 -->

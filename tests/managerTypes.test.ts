@@ -27,7 +27,9 @@ async function visit(file: string, seen: Set<string>): Promise<void> {
   await Promise.all(specs.map((m) => visit(fileOf(m.groups?.['spec'] ?? '', file), seen)));
 }
 
-const entries = Object.values(pkg.exports).filter((p) => /\/manager(?:Helpers)?\.ts$/u.test(p));
+const entries = Object.values(pkg.exports).filter(
+  (p): p is string => typeof p === 'string' && /\/manager(?:Helpers)?\.ts$/u.test(p),
+);
 
 test.each(entries)('%s: its types need neither JSX nor Preact', async (entry) => {
   const seen = new Set<string>();
