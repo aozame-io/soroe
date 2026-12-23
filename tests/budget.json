@@ -32,7 +32,7 @@
     }
   },
   "build": {
-    "modules": 141,
+    "modules": 142,
     "sourceKB": 663,
     "outputFiles": 55,
     "outputKB": 2595
