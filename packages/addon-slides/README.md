@@ -12,7 +12,8 @@ export default defineConfig({
 });
 ```
 
-The arrow keys move, <kbd>F</kbd> fills the screen, and the same file reads as an ordinary docs page. See the
+The arrow keys move, <kbd>F</kbd> fills the screen, <kbd>N</kbd> opens the speaker notes, and the same file
+reads as an ordinary docs page. Lists can come one item at a time, and slides take themes. See the
 [slides docs](https://github.com/aozame-io/soroe/blob/main/docs/writing-docs/slides.md).
 
 ## License

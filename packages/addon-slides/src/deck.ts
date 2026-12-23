@@ -2,8 +2,12 @@
  * Shows a docs page as slides. The page stays as it was drawn: its elements are not moved (the renderer
  * that drew them may come back to them), they only get marks that the style sheet reads.
  */
-import { afterMove, clampSlide, fit, moveOf, slidesOf, type Move } from './slides';
-import { t, type Text } from './texts';
+import { button, relabel } from './bar';
+import { openNotes, type NotesWindow } from './notes';
+import { readDeck, titleOf } from './parts';
+import { remember, remembered } from './place';
+import { afterStep, clampSlide, fit, moveOf, themeName, type Go, type Place } from './slides';
+import { t } from './texts';
 
 import css from './deck.module.css';
 
@@ -16,52 +20,6 @@ const MARGIN = 24;
 
 const cls = (name: string): string => css[name] ?? '';
 
-const ICONS = {
-  previous: 'M10 3 5 8l5 5',
-  next: 'm6 3 5 5-5 5',
-  page: 'M4 2.5h8v11H4zM6 5.5h4M6 8h4M6 10.5h2.5',
-  slides: 'M2 3.5h12v8H2zM5.5 14h5M8 11.5V14',
-  full: 'M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10',
-};
-
-function icon(name: keyof typeof ICONS): SVGElement {
-  const ns = 'http://www.w3.org/2000/svg';
-  const el = document.createElementNS(ns, 'svg');
-  for (const [k, v] of Object.entries({
-    viewBox: '0 0 16 16',
-    width: '16',
-    height: '16',
-    fill: 'none',
-    stroke: 'currentColor',
-    'stroke-width': '1.5',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
-    'aria-hidden': 'true',
-  }))
-    el.setAttribute(k, v);
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', ICONS[name]);
-  el.append(path);
-  return el;
-}
-
-function button(name: keyof typeof ICONS, label: Text, onClick: () => void): HTMLButtonElement {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = cls('button');
-  el.append(icon(name));
-  el.title = t(label);
-  el.setAttribute('aria-label', t(label));
-  el.addEventListener('click', onClick);
-  return el;
-}
-
-function relabel(el: HTMLButtonElement, name: keyof typeof ICONS, label: Text): void {
-  el.replaceChildren(icon(name));
-  el.title = t(label);
-  el.setAttribute('aria-label', t(label));
-}
-
 /** The focus is on something that takes keys itself: a control of a story, a link, a field. */
 function onControl(e: Event, bar: HTMLElement): 'none' | 'ours' | 'theirs' {
   const target = e.composedPath()[0] ?? e.target;
@@ -73,44 +31,43 @@ function onControl(e: Event, bar: HTMLElement): 'none' | 'ours' | 'theirs' {
   return bar.contains(control) ? 'ours' : 'theirs';
 }
 
-/** Where the deck was left, so that saving the file (which draws the page again) stays on the slide. */
-const keyOf = (pageId: string): string => `soroe-slides:${pageId}`;
+/**
+ * The speaker's window and the deck it follows. They outlive one drawing of the page: saving the file draws
+ * the page again, and the window stays open for the deck that comes then.
+ */
+let notesWindow: NotesWindow | undefined;
+let live: { go: (move: Go) => void; key: (e: KeyboardEvent) => void } | undefined;
 
-function remembered(pageId: string): number {
-  const fromHash = /^#(?<n>\d+)$/u.exec(location.hash)?.groups?.['n'];
-  try {
-    const stored = fromHash ?? sessionStorage.getItem(keyOf(pageId));
-    return stored === null ? 0 : Number(stored) - 1;
-  } catch {
-    return 0; // storage is closed to this page
-  }
+/** Closes the speaker's window: something other than a deck was opened. */
+export function closeNotes(): void {
+  notesWindow?.close();
+  notesWindow = undefined;
 }
 
-function remember(pageId: string, slide: number): void {
-  try {
-    sessionStorage.setItem(keyOf(pageId), String(slide + 1));
-  } catch {
-    // storage is closed to this page: the deck opens on its first slide next time
-  }
-  // On its own (not inside the catalog) the address says the slide, so that a link leads to it
-  if (globalThis.parent === globalThis.window)
-    history.replaceState(history.state, '', `#${String(slide + 1)}`);
-}
+export type DeckOptions = {
+  /** The theme of every slide that names none (`parameters.slides.theme`). */
+  theme?: unknown;
+};
 
 /** Shows the docs page that is on screen as a deck. Returns what turns it back into the page. */
-export function showDeck(pageId: string): () => void {
+export function showDeck(pageId: string, options: DeckOptions = {}): () => void {
   const article = document.querySelector<HTMLElement>('#docs-root article');
   if (article === null) return () => undefined;
-  const slides = slidesOf([...article.children]);
+  const deckTheme = themeName(options.theme);
+  const { slides, notes, hidden, steps, themes, leads } = readDeck(article, deckTheme);
+  const stepCounts = steps.map((s) => s.length);
+  const noteNodes = notes.map((of) => of.flatMap((el) => [...el.childNodes]));
   const lines = [...article.children].filter((el) => el.tagName === 'HR');
   const others = [...(article.parentElement?.children ?? [])].filter(
     (el): el is HTMLElement => el !== article && el instanceof HTMLElement,
   );
 
-  let now = clampSlide(remembered(pageId), slides.length);
+  const first = clampSlide(remembered(pageId), slides.length);
+  let at: Place = { slide: first, step: stepCounts[first] ?? 0 };
   let asPage = slides.length === 0;
   /** The deck was let go: the page gets back what it had. */
   let gone = false;
+  let printing = false;
 
   const backdrop = document.createElement('div');
   backdrop.className = cls('backdrop');
@@ -129,10 +86,27 @@ export function showDeck(pageId: string): () => void {
     article?.style.setProperty('--slide-scale', String(fit(room, STAGE)));
   }
 
+  const placeText = (): string =>
+    t('Slide {n} of {count}', { n: String(at.slide + 1), count: String(slides.length) });
+
+  function showNotes(): void {
+    if (notesWindow?.open() !== true) return;
+    const next = slides[at.slide + 1];
+    notesWindow.show({
+      place: placeText(),
+      notes: noteNodes[at.slide] ?? [],
+      next: next === undefined ? undefined : titleOf(next),
+    });
+  }
+
   function draw(): void {
     if (article === null) return;
     article.classList.toggle(cls('stage'), !asPage);
     article.classList.toggle(cls('handout'), asPage && !gone);
+    // On paper every slide is on the same article: only the deck's theme can hold for all of them
+    const theme = asPage ? undefined : printing ? deckTheme : themes[at.slide];
+    if (theme === undefined) delete article.dataset['slideTheme'];
+    else article.dataset['slideTheme'] = theme;
     backdrop.hidden = asPage;
     bar.classList.toggle(cls('is-page'), asPage);
     for (const el of others) {
@@ -140,26 +114,30 @@ export function showDeck(pageId: string): () => void {
       el.classList.toggle(cls('beside'), !gone);
     }
     for (const el of lines) el.classList.toggle(cls('off'), !asPage);
-    for (const [i, slide] of slides.entries())
+    for (const [i, slide] of slides.entries()) {
       for (const el of slide) {
-        el.classList.toggle(cls('off'), !asPage && i !== now);
+        el.classList.toggle(cls('off'), !asPage && i !== at.slide);
         el.classList.toggle(cls('is-title'), !asPage && i === 0);
       }
-    count.textContent = t('Slide {n} of {count}', {
-      n: String(now + 1),
-      count: String(slides.length),
-    });
-    progress.style.setProperty('--slide-progress', String((now + 1) / slides.length));
-    previous.disabled = now === 0;
-    next.disabled = now === slides.length - 1;
-    for (const el of [previous, next, count, full, progress]) el.hidden = asPage;
+      for (const [j, el] of (steps[i] ?? []).entries())
+        el.classList.toggle(cls('waiting'), !asPage && i === at.slide && j >= at.step);
+    }
+    for (const el of leads) el?.classList.toggle(cls('lead'), !asPage);
+    // The notes are for the speaker's window only
+    for (const el of hidden) el.classList.toggle(cls('note'), !gone);
+    count.textContent = placeText();
+    progress.style.setProperty('--slide-progress', String((at.slide + 1) / slides.length));
+    previous.disabled = at.slide === 0 && at.step === 0;
+    next.disabled = at.slide === slides.length - 1 && at.step >= (stepCounts[at.slide] ?? 0);
+    for (const el of [previous, next, count, full, speaker, progress]) el.hidden = asPage;
     relabel(mode, asPage ? 'slides' : 'page', asPage ? 'Show as slides' : 'Read as a page');
     place();
+    showNotes();
   }
 
-  function go(move: Exclude<Move, 'fullscreen'>): void {
-    now = afterMove(move, now, slides.length);
-    remember(pageId, now);
+  function go(move: Go): void {
+    at = afterStep(move, at, stepCounts);
+    remember(pageId, at.slide);
     draw();
   }
 
@@ -167,7 +145,20 @@ export function showDeck(pageId: string): () => void {
   function toggleFull(): void {
     if (document.fullscreenElement instanceof Element) void document.exitFullscreen();
     else if (document.fullscreenEnabled) void document.documentElement.requestFullscreen();
-    else window.open(`${location.pathname}${location.search}#${String(now + 1)}`, '_blank');
+    else
+      globalThis.open(`${location.pathname}${location.search}#${String(at.slide + 1)}`, '_blank');
+  }
+
+  function toggleNotes(): void {
+    if (notesWindow?.open() === true) {
+      closeNotes();
+      return;
+    }
+    notesWindow = openNotes(
+      (move) => live?.go(move),
+      (e) => live?.key(e),
+    );
+    showNotes();
   }
 
   const previous = button('previous', 'Previous slide', () => {
@@ -179,9 +170,10 @@ export function showDeck(pageId: string): () => void {
   const mode = button('page', 'Read as a page', () => {
     asPage = !asPage;
     draw();
-    if (asPage) slides[now]?.[0]?.scrollIntoView();
+    if (asPage) slides[at.slide]?.[0]?.scrollIntoView();
   });
   const full = button('full', 'Full screen', toggleFull);
+  const speaker = button('notes', 'Speaker notes', toggleNotes);
 
   if (slides.length === 0) {
     const empty = document.createElement('p');
@@ -193,21 +185,35 @@ export function showDeck(pageId: string): () => void {
     };
   }
 
-  bar.append(previous, count, next, mode, full);
+  // Without notes in the deck there is no button for them (N still opens the window, for its clock)
+  bar.append(
+    previous,
+    count,
+    next,
+    mode,
+    full,
+    ...(notes.some((n) => n.length > 0) ? [speaker] : []),
+  );
   article.before(backdrop);
   article.after(progress, bar);
 
+  /** Does what a key means on a deck. `true`: the key was the deck's. */
+  function act(e: KeyboardEvent, spaceIsTheirs: boolean): boolean {
+    const move = moveOf(e, spaceIsTheirs);
+    if (move === undefined) return false;
+    if (move === 'fullscreen') toggleFull();
+    else if (move === 'notes') toggleNotes();
+    else go(move);
+    return true;
+  }
   function onKey(e: KeyboardEvent): void {
     if (asPage || article?.isConnected !== true) return;
     const where = onControl(e, bar);
     if (where === 'theirs') return;
-    const move = moveOf(e, where === 'ours');
-    if (move === undefined) return;
+    if (!act(e, where === 'ours')) return;
     // The catalog has shortcuts of its own on these keys (F, the arrows): the deck comes first
     e.preventDefault();
     e.stopPropagation();
-    if (move === 'fullscreen') toggleFull();
-    else go(move);
   }
   function onFull(): void {
     const on = document.fullscreenElement instanceof Element;
@@ -216,15 +222,34 @@ export function showDeck(pageId: string): () => void {
     place();
   }
 
+  function onPrint(e: Event): void {
+    printing = e.type === 'beforeprint';
+    draw();
+  }
+
+  const mine = {
+    go,
+    /** A key pressed in the speaker's window. F stays here: that window cannot fill the deck's screen. */
+    key: (e: KeyboardEvent): void => {
+      if (asPage || moveOf(e, false) === 'fullscreen') return;
+      if (act(e, false)) e.preventDefault();
+    },
+  };
+  live = mine;
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('fullscreenchange', onFull);
   addEventListener('resize', place);
+  addEventListener('beforeprint', onPrint);
+  addEventListener('afterprint', onPrint);
   draw();
 
   return () => {
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('fullscreenchange', onFull);
     removeEventListener('resize', place);
+    removeEventListener('beforeprint', onPrint);
+    removeEventListener('afterprint', onPrint);
+    if (live === mine) live = undefined;
     asPage = true;
     gone = true;
     draw();
