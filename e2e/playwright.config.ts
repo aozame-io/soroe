@@ -40,8 +40,10 @@ export default defineConfig<CatalogOptions>({
   expect: { timeout: 5000 },
   fullyParallel: true,
   forbidOnly: ci,
-  // CI の揺れ（遅いランナー）だけを吸収する。手元では 1 回で落とす
+  // CI ではやり直すが、やり直して通った試験（揺れ）があれば、その回は落とす。揺れを緑の陰に隠さない。
+  // 落ちたら、その試験を直す（レポートの flaky に、どの試験かと 1 回目の失敗が出る）。手元では 1 回で落とす
   retries: ci ? 2 : 0,
+  failOnFlakyTests: ci,
   // CI は 2 vCPU。待ちの多い試験なので、既定（コア数の半分 = 1）より増やす
   ...(ci ? { workers: 2 } : {}),
   reporter: ci
