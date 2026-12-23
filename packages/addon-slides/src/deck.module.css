@@ -189,13 +189,16 @@ article.stage {
   color: var(--soroe-text-muted);
 }
 
-/* On paper (or as a PDF) every slide is a page of its own */
-@media print {
-  @page {
-    size: 1280px 720px;
-    margin: 0;
-  }
+/*
+ * On paper (or as a PDF) every slide is a sheet of its own. The sheet has a name, so that it is the size
+ * of a slide only for a deck: this style sheet stays loaded when another page is opened.
+ */
+@page slide {
+  size: 1280px 720px;
+  margin: 0;
+}
 
+@media print {
   .backdrop,
   .progress,
   .bar {
@@ -211,6 +214,7 @@ article.stage {
     border-radius: 0;
     box-shadow: none;
     transform: none;
+    page: slide;
   }
 
   .stage > .off:not(hr) {
@@ -231,5 +235,22 @@ article.stage {
 
   .stage > hr + * {
     break-before: page;
+  }
+
+  /*
+   * Read as a page, the deck prints as a handout on ordinary sheets: without what stands beside the
+   * text (the table of contents), and without a component or a code block cut in two.
+   */
+  .beside {
+    /* Wins over whatever the page gives the element */
+    display: none !important;
+  }
+
+  .handout > :not(p, ul, ol) {
+    break-inside: avoid;
+  }
+
+  .handout > :is(h1, h2, h3, h4) {
+    break-after: avoid;
   }
 }
