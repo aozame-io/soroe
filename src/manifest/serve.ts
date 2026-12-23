@@ -22,10 +22,21 @@ export type ManifestRoutes = {
   invalidate: () => void;
 };
 
+/** A path as the files are named; one that is not valid encoding names none of them. */
+function decoded(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
 export function manifestRoutes(
   current: () => {
     config: ResolvedConfig;
     index: StoryIndex;
+    /** Story files that could not be read. */
+    errors?: string[] | undefined;
     ready?: Promise<unknown> | undefined;
     /** The name the server listens on (`--host`). */
     host?: string | undefined;
@@ -60,8 +71,8 @@ export function manifestRoutes(
         if (refused !== undefined) return refused;
         sources ??= toolSources(async () => {
           await current().ready;
-          const { config, index, runTests } = current();
-          return { config, index, runTests };
+          const { config, index, errors, runTests } = current();
+          return { config, index, errors, runTests };
         }, manifests);
         return mcpResponse(req, sources);
       }
@@ -69,7 +80,8 @@ export function manifestRoutes(
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
       const all = await manifests();
-      const text = all.get(pathname.slice(1));
+      // the URL encodes an id that is not ASCII (`部品-button.json`)
+      const text = all.get(decoded(pathname).slice(1));
       if (text === undefined) return undefined;
       return new Response(text, {
         headers: {

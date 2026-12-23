@@ -38,7 +38,7 @@ export default defineConfig({
 
 | Storybook                                                                     | Soroe                                                      |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `@storybook/react`（`Meta`、`StoryObj`、`Preview`）、`@storybook/<framework>` | `soroe`                                                    |
+| `@storybook/react`（`Meta`、`StoryObj`、`Preview`）、`@storybook/<framework>` | `@soroe/soroe`                                             |
 | Svelte 和 SvelteKit 项目中的 `defineMeta`、`definePreview`                    | `@soroe/soroe/svelte`                                      |
 | `storybook/test`                                                              | `@soroe/soroe/test`                                        |
 | `storybook/actions`（`action`、`actions`）                                    | `@soroe/soroe/actions`                                     |
@@ -107,4 +107,4 @@ plugins = ["@soroe/soroe/storybook-compat"]
 
 `webpackFinal` 中的别名（`resolve.alias`）可以改成同一列表中的一个小型 Bun 插件，或 tsconfig.json 中的 `paths`。`viteFinal` 中的别名保持不变。
 
-<!-- translated from: b963fae6bab7 -->
+<!-- translated from: dc9ddc8c9ce1 -->

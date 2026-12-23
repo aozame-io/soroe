@@ -101,6 +101,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const manifests = manifestRoutes(() => ({
     config,
     index,
+    errors: indexErrors,
     ready: pending?.promise,
     host,
     runTests,
@@ -199,8 +200,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     changes.schedule();
     changed = new Set();
     // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
-    await refreshStyles(config.root, batch);
-    await refreshVite(config, batch);
+    await Promise.all([refreshStyles(config.root, batch), refreshVite(config, batch)]);
     const managerFiles = new Set([
       config.manager,
       ...config.addons.flatMap((a) => a.managerEntries),

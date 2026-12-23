@@ -21,7 +21,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
   "name": "vue-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "@vue/compiler-sfc": "*", "vue": "*", "soroe": "*" }
+  "devDependencies": { "@vue/compiler-sfc": "*", "vue": "*", "@soroe/soroe": "*" }
 }
 ```
 

@@ -15,7 +15,7 @@ export default defineConfig({ renderer: 'hono' });
   "name": "hono-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "hono": "*", "soroe": "*" }
+  "devDependencies": { "hono": "*", "@soroe/soroe": "*" }
 }
 ```
 
