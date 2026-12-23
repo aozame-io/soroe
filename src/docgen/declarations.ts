@@ -166,7 +166,7 @@ export const escapeRe = (s: string): string => s.replaceAll(/[$.]/gu, String.raw
 const NAMED = /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/gu;
 const STAR = /export\s+(?:type\s+)?\*\s+from\s*['"]([^'"]+)['"]/gu;
 const DECLARED =
-  /(?:^|\n)[ \t]*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:interface|type|const|let|var|function|class|enum|namespace)\s+([\w$]+)/gu;
+  /(?:^|\n)[ \t]*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:interface|type|const|let|var|function|class|enum|namespace)\s+([\w$]+)/gu;
 
 /** What a module declares, imports and re-exports (kept per file for package files). */
 type ModuleNames = {

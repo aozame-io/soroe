@@ -2,6 +2,8 @@
  * A story's `moduleMetadata`, sorted into what the story's root component gets and what the
  * application gets. Follows `@storybook/angular`'s PropertyExtractor.
  */
+// oxlint-disable-next-line import/no-unassigned-import -- @angular/common は読み込まれた時に JIT コンパイラーを使う。先に登録する
+import '@angular/compiler';
 import { CommonModule } from '@angular/common';
 import { importProvidersFrom, type Provider } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
@@ -73,7 +75,7 @@ export function moduleParts(
   component: unknown,
 ): ModuleParts {
   const applicationProviders: unknown[] = [];
-  const kept = (metadata?.imports ?? []).filter((item) => {
+  const kept = unique(flat(metadata?.imports)).filter((item) => {
     const providers = restricted(item);
     if (providers === undefined) return true;
     applicationProviders.unshift(...providers);
@@ -81,7 +83,7 @@ export function moduleParts(
   });
   const parts: ModuleParts = {
     declarations: unique(flat(metadata?.declarations)),
-    imports: unique([CommonModule, ...flat(kept)]),
+    imports: unique([CommonModule, ...kept]),
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 利用者が書いた providers をそのまま渡す
     providers: unique(flat(metadata?.providers)) as Provider[],
     applicationProviders: unique(flat(applicationProviders)),

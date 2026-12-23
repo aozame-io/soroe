@@ -144,6 +144,8 @@ export function angularClasses(src: string, code = blank(src).code): AngularClas
       );
     if (head === null) continue;
     let brace = close + 1 + head[0].length;
+    // the class's own type parameters (`class A<T extends object>`) are not what it extends
+    if (code[brace] === '<') brace = angleEnd(code, brace) + 1;
     const start = brace;
     while (brace < code.length && code[brace] !== '{') {
       if (code[brace] === '(') brace = closing(code, brace);

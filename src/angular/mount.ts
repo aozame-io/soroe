@@ -46,7 +46,7 @@ function snapshot(value: unknown, depth = 0): string {
 }
 
 /** The story's element: its id, or a name made from it when the id can't be a tag name. */
-export function storyTag(id: string): string {
+function storyTag(id: string): string {
   const invalid = /[^A-Za-z0-9-]/gu;
   return invalid.test(id) || !/^[a-z]/iu.test(id)
     ? `sb-${id.replaceAll(invalid, '')}-component`

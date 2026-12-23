@@ -96,16 +96,15 @@ function typeOf(item: Json, value: unknown, json: Json): ArgType['type'] {
 
 function castDefault(item: Json, text: string | undefined): unknown {
   const { type } = item;
+  // nothing written is no default (Storybook shows `false` and `NaN` here)
+  if (text === undefined) return undefined;
   if (type === 'boolean') return text === 'true';
   if (type === 'number') return Number(text);
   if (type === 'EventEmitter') return undefined;
   if (type === 'string') return text;
   const known: Record<string, unknown> = { true: true, false: false, null: null };
-  return text !== undefined && text in known
-    ? known[text]
-    : text === 'undefined'
-      ? undefined
-      : text;
+  if (text in known) return known[text];
+  return text === 'undefined' ? undefined : text;
 }
 
 const unwrapHtml = (html: unknown): string =>

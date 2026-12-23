@@ -1043,6 +1043,11 @@
       "rules": { "unicorn/filename-case": "off", "typescript/no-extraneous-class": "off" }
     },
     {
+      // Angular の試験は、中身の無いクラスにデコレーターでメタデータを付けて部品・モジュールを作る
+      "files": ["tests/angular/**"],
+      "rules": { "typescript/no-extraneous-class": "off" }
+    },
+    {
       // MDX の変換結果は `<jsxImportSource>/jsx-runtime` を読みに来るので、ファイル名は決まっている。
       "files": ["src/client/mdx/jsx-runtime.ts"],
       "rules": {

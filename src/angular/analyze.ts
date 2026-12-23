@@ -19,7 +19,7 @@ import { isRecord, stringOr } from '../guards';
 
 const reflection = new ReflectionCapabilities();
 
-export type Binding = { propName: string; templateName: string };
+type Binding = { propName: string; templateName: string };
 export type InputsOutputs = { inputs: Binding[]; outputs: Binding[] };
 
 type AnyClass = Type<unknown>;
