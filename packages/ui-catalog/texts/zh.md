@@ -1,0 +1,501 @@
+## icons
+
+`@soroe/icons` 的全部图标。用英文单词搜索，点击即可复制它的 import 语句。
+
+- 每个图标都是一个组件，应用里只会包含你 import 的那些
+- 大小和颜色跟随周围的文字。只有想改变时才设置 `size` 或 CSS 的 `color`
+- 屏幕阅读器会跳过它。如果只靠图标表达意思，请加上 `label`
+
+## icons--in-components
+
+把图标元素直接传给组件。其他图标库的图标也可以：大小和颜色由组件决定。
+
+## icons--props
+
+大小、颜色、线条粗细和无障碍名称都是每个图标的 props。不写时跟随周围的文字。
+
+## icons--in-a-theme
+
+想一次改变多个图标时，在外层元素上用 CSS：颜色用 `color`，线条用 `--soroe-icon-stroke`。
+
+## examples-small-app
+
+只用这些组件搭建的小型 Web 应用。没有为界面写过一行 CSS。
+
+## examples-change-the-look
+
+外观可以在两个地方改变。两者都只通过 CSS 变量生效，所以组件不会重新绘制。
+
+- 整个应用：`UiProvider` 的 `tokens`。颜色、圆角、文字和组件的大小、字体。浅色和深色可以使用不同的颜色
+- 单个组件：`size` 和 `accent`。颜色上面的文字会自动选用更易读的黑色或白色
+
+## examples-change-the-look--light-accent
+
+在浅色上，文字会变成黑色。
+
+## examples-manage-a-team
+
+一个有两个页面的小型应用。它把外框（`AppLayout`）、页面跳转（`navigate`）、表格中的菜单、对话框中的表单和轻提示组合在一起，
+没有写任何 CSS。键盘和指针的操作由 `e2e/uiApp.spec.ts` 在真实的浏览器中验证。
+
+## components-accordion
+
+把同类的 `Disclosure` 排在一起，例如常见问题。
+
+- 标题是真正的标题元素（`level`），屏幕阅读器用户可以在标题之间跳转
+- 如果只允许打开一个，给它们相同的 `name`。需要对比内容时不要这样做，因为打开一个会关闭另一个
+
+## components-applayout
+
+应用的外框。在 `UiProvider` 中放一个，就有了背景、文字、顶部的栏和侧边的页面列表，不写 CSS 也能开始。
+
+- 窗口较窄时（760px 以下），页面列表放进用按钮打开的 `Drawer`。通过链接跳转后它会关闭
+- 内容放在 `<main>` 中。第一次按 Tab 键时，会出现跳到那里的链接
+- `width` 是内容宽度的上限。像登录这样只有一个小内容时，用 `width="s"` 和 `center`
+- 不写 `title`、`actions` 和 `nav` 时，不显示栏
+
+## components-applayout--narrow
+
+手机的宽度。页面列表收在按钮里。
+
+## components-badge
+
+用圆角边框显示简短的词或数字。不要用在可以点击的东西上。
+
+不要只靠颜色传达信息：`Dot` 旁边一定要有表达同样意思的文字。
+
+## components-button
+
+执行操作的按钮。用动词写明"会发生什么"。
+
+- `tone="primary"` 用于当前界面中最重要的操作，只放一个。无法撤销的操作用 `danger`
+- 工具栏和行内用 `quiet`（指向之前不显示边框）。行很窄时再加上 `size="s"`
+- 提交表单的按钮要写 `type="submit"`（不写则是 `button`）
+- 打开或关闭对话框时，不用 `onClick`，而是把对话框的 `id` 传给 `opens` / `closes`
+- 按下后需要等待时用 `busy`。焦点保持不动，再按一次也不会发生任何事
+- 在行或表格等狭小的地方用 `IconButton`。看起来像按钮的链接用 `ButtonLink`
+
+## components-calendar
+
+从一个月中选择日期。选择一段时间用 `RangeCalendar`。
+
+- 日期是 `2026-12-22` 这样的字符串。没有时刻也没有时差，所以生日不会错位
+- 方向键按天移动，Home 和 End 到一周的两端，Page Up 和 Page Down 按月移动，加上 Shift 则按年移动
+- 文字、数字、一周的第一天、周末、书写方向和历法都跟随 `locale`。这些全部由浏览器提供
+- 要显示其他历法，可以写成 `ja-JP-u-ca-japanese`（日本年号）。传入和得到的日期始终是公历的 `2026-12-22`
+- 节假日等用 `noteOf` 传入：日期上会出现圆点，名称显示在下方。组件不自带节假日列表
+- 如果"今天"由店铺所在地的时间决定，使用 `today={todayIn('Asia/Tokyo')}`
+- 方向键也能到达不可选的日期（`min`、`max`、`isOff`），这样听屏幕阅读器的人也能知道哪些日期不可选
+
+## components-calendar--countries
+
+各个国家的顺序、数字和周末都不同。最后四个不是公历。
+
+## components-calendar--era-change
+
+年号交替的时候：1 月 7 日之前是昭和 64 年，8 日起是平成元年。标题显示焦点所在日期的年号。
+
+## components-calendar--holidays
+
+节假日。焦点或指针到达日期时，名称显示在下方。屏幕阅读器会在日期之后读出名称。
+
+## components-calendar--some-days-off
+
+到年底为止，周末除外。
+
+## components-choice
+
+选项。只能选一个用 `radio`，可以选任意多个用 `checkbox`。
+
+- 用 `Choices` 归为一组，在 `label` 中写问题。`radio` 要使用相同的 `name`
+- 选项超过 6 个时用 `Select`，立即生效的开关用 `Switch`
+
+## components-colorpicker
+
+通过色相、饱和度和亮度，或颜色代码，选择任意颜色。
+
+- 如果只从几种固定的颜色中选择，用 `ListBox` 或 `Choices`，并写出颜色的名称
+- 没有提供在平面上拖动选色的方式，因为用键盘和屏幕阅读器很难操作
+- 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
+
+## components-combobox
+
+通过输入，从长列表中查找并选择。要选择多个，用 `MultiSelect`。
+
+- 不区分全角和半角、大写和小写。日语输入时用来确认转换的 Enter 不会触发选择
+- 列表中没有的文字不会保留：离开输入框时会恢复为已选的内容。如果要自由输入，用 `TextField`
+- 在服务器上搜索时用 `onSearch` 接收文字，等待时把提示文字传给 `loading`
+- 选项很少时，`Select` 更快
+
+## components-combobox--open
+
+展开状态的示例。
+
+## components-commandpalette
+
+按名称查找应用能做的事情并执行。
+
+- 用 `<Button opens={id}>` 打开。使用快捷键（⌘K 等）时，由应用调用 `showModal()`
+- 不要把操作只放在这里。它只是更快的方式，菜单和按钮也应该能完成同样的事情
+- 在 `keywords` 中加入用户可能输入的其他说法
+
+## components-commandpalette--open
+
+展开状态的示例。
+
+## components-datalist
+
+一个事物的各个项目和值。要比较多个同类事物，用 `Table`。
+
+- `Avatar`：旁边已经写有名字时加上 `isNamed`，避免同一个名字被读两遍
+- `CopyButton`：复制成功后会用文字显示，也会读出来
+- `CodeBlock`：代码太长时可以用键盘滚动。在 `label` 中写明是什么代码
+- `Grid`：排成等宽的列。列数由可用宽度决定
+
+## components-datatable
+
+可以排序、可以选择行的表格。只是查看的话用 `Table`。
+
+- 排序由你的应用或服务器完成。请传入已经排好顺序的 `rows`
+- 第一列是行的名称。数字列用 `end` 对齐到末尾
+- 分页时，在其他页面选中的内容会保持选中
+
+## components-datepicker
+
+日期和时间的输入框。
+
+- `DateField`：只能输入。适合生日这样久远而已知的日期
+- `DatePicker`：想看着星期来选择时使用。也可以输入
+- `DateRangePicker`：从某天到某天。用 `Fieldset` 写明是什么期间
+- `TimeField`：时间。值的格式是 `09:30`
+
+它们都跟随 `locale`：年月日的顺序、分隔符、数字、12 小时制或 24 小时制、历法都会改变。值始终是 `2026-12-22` 和 `21:05`。
+
+- 数字可以用全角输入，也可以用当地的数字。输完一部分会自动进入下一部分。上下方向键每次改变 1
+- 日本年号（`ja-JP-u-ca-japanese`）先选择年号再输入。平成 31 年 5 月会变成令和元年 5 月
+- 中国农历和希伯来历只在输入时使用公历
+- 年月日的读法来自浏览器中该语言的说法。要改变时用 `partLabels`
+- `DateField` 和 `TimeField` 不写 `locale` 时会使用浏览器自带的输入框：顺序跟随用户的设置，手机上会显示系统的选择界面
+
+## components-datepicker--countries
+
+同一个日期和时间在不同国家的样子。它们共用一个值，改变任何一个，其他的也会改变。
+
+## components-datepicker--open
+
+展开状态的示例。
+
+## components-dialog
+
+只在必须先得到回答才能继续时使用。
+
+- 用 `<Button opens="id">` 打开，用 `<Button closes="id">` 或 Escape 关闭。没有 JavaScript 也能工作
+- 标题用动词写明接下来要做什么。按钮放进 `DialogActions`，表示继续的按钮放在最后
+
+## components-drawer
+
+`Dialog` 的同类组件。用 `<Button opens={id}>` 打开。
+
+- `Drawer`：从窗口边缘出现。用于小屏幕上的导航，或所选行的详细内容
+- `ConfirmDialog`：在无法撤销的操作之前询问。标题写明是什么事，按钮写明会做什么（不要写"确定"）。如果可以撤销，就不要询问，在 `Toast` 中放一个"撤销"会更好
+
+## components-drawer--confirm-open
+
+展开状态的示例。
+
+## components-drawer--open
+
+展开状态的示例。自动检查也会查看颜色和是否溢出。
+
+## components-dropzone
+
+拖放文件的区域。
+
+- 里面有浏览器自带的"选择文件"按钮，无法拖动的人也能使用
+- 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
+- 服务器上也一定要检查。文件类型只是根据文件名判断的
+- 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-feedback
+
+说明当前状况的组件。
+
+- `Empty`：什么都没有的地方。不要只写"没有"，还要写怎样才能有内容
+- `ErrorBox`：失败的内容。完整显示原始信息，不要省略。如果是操作的结果，加上 `alert`
+- `Muted`：辅助文字。不要用 `opacity` 变淡
+- `Kbd`：写在操作旁边的键盘快捷键
+
+## components-fieldset
+
+用可见的标题把需要一起回答的项目归为一组。进入里面的输入框时，标题也会被读出来。
+
+- 想给 `Choices` 加上可见的问题时，也用它包起来
+- 只针对一个输入框的说明和错误放在 `FormField`，涉及多个输入框的写在这里
+- 选择文件用 `FileField`。按钮和文字来自浏览器，使用用户的语言
+
+## components-formfield
+
+表单中的一个项目。把标签、说明和错误与输入框关联起来。
+
+- `children` 是绘制输入框的函数。把得到的值直接展开到输入框上
+- `hint` 是出错之前阅读的说明，`error` 写明为什么不能用以及如何修正。有 `error` 时输入框也会变红
+- 必填项要把对应的文字（例如"必填"）传给 `required`，不要只用 `*`
+- `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
+- 连续排列时放进 `Stack`
+
+## components-layout
+
+排列与分组。
+
+- `Stack`：纵向或横向等距排列。组件自身不带外边距
+- `Card`：围住一组内容。不要在 `Card` 里面再放 `Card`
+- `Heading`：标题。按照在页面中的层级选择 `level`，而不是按大小
+
+## components-listbox
+
+从带有图标、说明和分组的列表中选择。
+
+- `ListBox`：始终展开的列表。加上 `multiple` 可以选择多个。Ctrl（⌘）+ A 全选
+- `RichSelect`：平时收起的选择框。如果只有文字，用在手机上更方便的 `Select`
+- 两者都可以用方向键、Home、End 和标题的首字母移动
+
+## components-listbox--open
+
+展开状态的示例。
+
+## components-menu
+
+由按钮打开的操作列表。
+
+- 位置以及打开和关闭（`hidden`、点击外部、Escape）由打开它的一方负责
+- 有开关状态的项目要传入 `checked`
+- 可以多选的项目用 `MenuCheckbox`，`<select>` 等输入框用 `MenuField`。给 `MenuBody` 加上 `role="group"` 和 `aria-label`
+
+## components-menu--fields
+
+包含输入框的菜单。选择后不会关闭，可以连续改变多项。
+
+## components-menubutton
+
+点击后打开操作列表的按钮。打开、关闭和键盘操作都由这个组件负责。
+
+- 选择项目后关闭。带有 `checked` 的项目会保持打开，以便继续选择
+- 用方向键、Home、End 和首字母移动，用 Escape 或点击外部关闭
+- 只显示图标时，也要在 `label` 中写名称
+
+## components-meter
+
+显示有上限的量目前是多少，例如剩余空间或已用次数。
+
+- 任务的进度用 `Progress`。`Meter` 用于会持续增减的量
+- 不要只靠颜色表达意思。用量过多时，也要写在 `text` 中
+
+## components-meter--loading
+
+内容加载之前的占位形状。给屏幕阅读器的提示交给 `Spinner` 的 `label`。
+
+## components-navigation
+
+页面的去处，以及当前所在的位置。
+
+- 当前页面带有 `aria-current`，通过颜色、粗细和读屏都能知道
+- `label` 要能与页面中的其他 `nav` 区分。不需要写"导航"，因为它会作为角色读出来
+- `SkipLink` 放在 `body` 的最前面，在 `to` 中写正文的 `id`。它是按 Tab 键时最先出现的
+
+## components-notice
+
+一句不希望用户错过的话。放在相关内容的正上方。
+
+- 除了颜色，图标也能表明种类
+- 有解决办法时，在 `actions` 中放按钮
+- "已保存"这类只显示片刻的内容放进 `NoticeArea`。`NoticeArea` 为空时也要保留在页面上。由你负责移除，并留出阅读的时间（建议 5 秒以上）
+- 要原样显示失败的内容时，用 `ErrorBox`
+
+## components-numberfield
+
+输入数量的输入框。可以直接输入，也可以用按钮或上下方向键增减。
+
+- `min`、`max`、`step` 与 HTML 相同。按钮和方向键不会超出这个范围
+- 电话号码、邮政编码等不会增减的号码，用 `TextField` 加上 `inputMode="numeric"`
+- 大致的值就可以时，用 `Slider`
+
+## components-pagination
+
+通往长列表其他页面的链接。
+
+- 它们是链接，地址写在 `href` 中，所以可以在新标签页打开，没有 JavaScript 也能工作
+- 想不重新加载页面就切换时，再传入 `onChange`。内容切换后，把焦点移到列表的标题
+
+## components-passwordfield
+
+密码输入框。可以用按钮查看输入的内容。
+
+- 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
+- 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
+- 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+
+## components-popover
+
+出现在按钮旁边的小面板。放少量设置或词语的说明。
+
+- 打开时页面的其他部分仍然可以使用。点击外部或按 Escape 关闭，焦点回到按钮
+- 空间不够时在另一侧打开，滚动时也会跟随按钮
+- 排列操作用 `Menu`，必须回答才能继续时用 `Dialog`
+
+## components-popover--open
+
+展开状态的示例。自动检查也会查看颜色和是否溢出。
+
+## components-progress
+
+在等待时显示。知道进度用 `Progress`，不知道进度用 `Spinner`。
+
+旁边已经有"加载中"等文字时，省略 `Spinner` 的 `label`。
+
+## components-searchfield
+
+输入搜索词的输入框。
+
+- 只有输入了文字时才出现清除按钮。按 Escape 也能清除
+- 在对话框中，输入框有文字时 Escape 只作用于输入框，对话框不会关闭
+- 没有可见标签时要写 `aria-label`。`placeholder` 不能代替名称
+
+## components-segmentedcontrol
+
+从少量选项中选择一个，并立即生效。
+
+- 它由单选按钮组成。按 Tab 键到达已选的那个，用方向键选择
+- 切换画面用 `Tabs`，超过 5 个用 `Select`，提交后才生效的用 `Choice`
+- 单个的开关用 `ToggleButton`。按下前后标签要保持不变（写"粗体"，不要写"取消粗体"）
+
+## components-slider
+
+选择大致的值。需要精确的值时用 `NumberField`。
+
+- 用 `format` 加上单位。看到的值和读出的值都会改变
+- 用方向键、Page Up / Down、Home、End 移动。点击滑轨也能移动，所以无法拖动的人也能使用
+- 选择两个值之间的范围用 `RangeSlider`。一端不会越过另一端
+
+## components-sortablelist
+
+用户可以自己排序的列表。有三种方法。
+
+- 拖动手柄。按 Escape 取消
+- 在手柄上按上下方向键和 Home、End
+- 按下手柄后出现的上移和下移按钮（为既不能拖动也不能用键盘的人准备）
+
+## components-switch
+
+立即生效的开关。在稍后提交的表单中，请使用复选框。
+
+## components-table
+
+把同类事物排在一起比较的表格。如果每个事物只有一个项目，用普通列表。
+
+- 在 `label` 中写明是什么列表
+- 作为行名称的单元格用 `<th scope="row">`
+- 宽度不够时，只有表格内部横向滚动
+
+## components-tabs
+
+在同一个位置切换显示的内容。始终有一个处于选中状态。
+
+- 所选标签的内容放进 `TabPanel`，把 `Tabs` 的 `id` 传给它的 `tabs`
+- Tab 键只会到达已选的标签。用左右方向键、Home、End 选择其他标签
+- 宽度不够时横向滚动
+
+## components-tabs--own
+
+`Tabs` 的 props 不够用时，用 `TabList` 和 `Tab` 自己组合。
+
+## components-tags
+
+一排简短的词，例如标签或正在生效的筛选条件。
+
+- 传入 `onRemove` 后可以逐个移除。移除后，焦点会移到旁边的按钮
+- `removeLabel` 要写明移除哪一个（"移除 new"）。如果全部都是"移除"，听起来就无法区分
+- 只有一个简短的词时用 `Badge`
+
+## components-text
+
+- `Link`：句子或列表中的链接。想让它看起来像按钮时用 `ButtonLink`
+- `Disclosure`：只给想看的人展开的详细内容。不要放必不可少的信息
+
+## components-textfield
+
+单行输入框。用 `<label>` 和 `id` 关联，或用 `aria-label` 命名。
+
+值不可用时加上 `invalid`，并在输入框附近用文字写明原因。
+
+## components-toast
+
+短暂地告诉用户某件事已经完成。用 `Toasts` 包住应用后，在其中任何地方都可以用 `useToast()` 显示。
+想自己管理列表时，把 `Toast` 放在 `NoticeArea` 中。
+
+- 指针或焦点停在上面时，计时会暂停
+- 带有 `actions` 的和 `danger` 会一直显示到被关闭，因为在读完或到达按钮之前消失会造成困扰
+- 错过会有问题的内容，也要保留在页面上
+
+## components-toast--from-anywhere
+
+从任何地方显示。一个应用只放一个 `Toasts`。
+
+## components-toolbar
+
+工具栏的组件。
+
+- `ToolButton` 只有图标。在 `label` 中也写上快捷键（`Zoom in [⌥ +]`）
+- 选择一个用 `ToolSelect`，选择多个用 `ToolMenu`
+- 需要 `ToolButton` 没有的属性（`aria-expanded` 等）时用 `Tool`。大小相同，里面只放图标
+- 只在作用不同的分组之间放 `ToolSeparator`
+
+## components-toolbar--icon-only
+
+只是偶尔改变的内容用 `iconOnly`。值显示在名称和工具提示中，选中期间按钮会带有颜色。
+
+## components-tooltip
+
+给可以操作的东西补充几句话。指针悬停或用键盘到达时显示。
+
+- 只写没有它也能使用的内容。在触摸屏上可能不会显示
+- 指针移到显示的文字上也不会消失。按 Escape 消失
+- 只有图标的按钮不需要它：`IconButton` 会直接这样显示自己的 `label`
+
+## components-tooltip--open
+
+展开状态的示例。自动检查也会查看颜色和是否溢出。
+
+## components-tree
+
+像文件夹那样层层嵌套的内容。
+
+- 右方向键展开并进入，左方向键收起并返回。上下方向键、Home、End 和标题的首字母也能移动
+- Tab 键只停在一个位置
+- 如果只是排列页面的去处，用 `NavList`
+- 行的内容可以用 `children` 绘制。放入链接或按钮后，按 Enter 会触发第一个
+- 几千行也没问题。先显示可见的部分，其余的随后补上，所以用浏览器的页内查找也能找到
+
+## components-uiprovider
+
+在应用的最外层放一个。语言、国家和主题会传到里面的所有组件。
+
+- 从内部改变时用 `useUi()`，它返回 `{ locale, theme, setLocale, setTheme }`
+- 主题只改变 CSS 变量，所以组件不会重新绘制。改变语言时，只重新绘制使用文字的组件
+- `words` 是组件自己说的话（"关闭"、"下个月"）。英文已经内置，其他语言只传入需要的，例如 `{ ja, 'zh-Hans': zhHans }`
+- 没有提供的语言，可以用同样的形式写好后传入（`{ fr: { close: 'Fermer' } }`）。缺少的部分会显示英文
+- 想记住用户的选择，用 `onChange` 接收并保存，下次通过 `locale` 和 `theme` 传入
+- `theme="system"` 跟随设备的设置
+- 在里面再放一个，可以只改变那一部分。不放也能使用组件（浅色，语言为页面的 `lang`）
+
+## components-uiprovider--nested
+
+里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
+
+## components-virtuallist
+
+对几千项的列表，只绘制可见的部分。
+
+- 每一行的高度相同（`itemHeight`）
+- 浏览器的页内查找找不到不可见的行，请加上筛选用的输入框
+- 几百项以内，普通列表更合适
+- 屏幕阅读器会告诉用户这是第几项、共多少项

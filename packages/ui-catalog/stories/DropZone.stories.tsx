@@ -6,15 +6,16 @@ import { DropZone, type DropZoneProps } from '@soroe/ui/preact';
 import { inEnglish } from './language';
 
 /**
- * ファイルを落とす場所です。
+ * A place to drop files.
  *
- * - 中にブラウザーの「選ぶ」ボタンがあるので、つかんで動かせない人も使える
- * - 落とされたものは `accept` で確かめる。合わないものは `onRefuse` に来るので、`Notice` で伝える
- * - サーバーでも必ず確かめる。種類はファイルの名前から決まるだけ
- * - 場所が無いなら `FileField`。そこにも落とせる
+ * - It has the browser's own button to choose files, for people who cannot drag
+ * - What is dropped is checked against `accept`. What does not match goes to `onRefuse`: tell
+ *   people with a `Notice`
+ * - Always check on the server too. The type comes from the name of the file only
+ * - Without room for it, use `FileField`. Files can be dropped there too
  */
 const meta: Meta<DropZoneProps> = {
-  title: '部品/DropZone',
+  title: 'Components/DropZone',
   component: DropZone,
   args: {
     title: 'Drop pictures here, or choose them',

@@ -6,15 +6,16 @@ import { CodeField, FormField, PasswordField, type PasswordFieldProps } from '@s
 import { inEnglish } from './language';
 
 /**
- * パスワードの欄です。打ったものを、ボタンで見られます。
+ * A field for a password. A button shows what was typed.
  *
- * - 貼り付けと、パスワード管理ソフトを止めない（WCAG 3.3.8）。`autoComplete` に、今のものなら `current-password`、
- *   新しく決めるなら `new-password` を書く
- * - 決まり（長さなど）は、間違える前に `FormField` の `hint` で伝える
- * - メールや電話に届く番号は `CodeField`。1 つの欄なので、貼り付けも自動入力もできる
+ * - Do not stop pasting or password managers (WCAG 3.3.8). Set `autoComplete` to
+ *   `current-password`, or to `new-password` for a new one
+ * - Say the rules, such as the length, before a mistake: in the `hint` of `FormField`
+ * - For a code sent by email or phone, use `CodeField`. It is one field, so pasting and autofill
+ *   work
  */
 const meta: Meta<PasswordFieldProps> = {
-  title: '部品/PasswordField',
+  title: 'Components/PasswordField',
   component: PasswordField,
   args: { autoComplete: 'current-password' },
   render: (args) => (

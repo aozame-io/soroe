@@ -59,6 +59,22 @@ addons.setConfig({
 });
 ```
 
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_ 全局变量改变时会重新绘制标签，因此标签可以跟随工具栏的语言：
+
+```ts nocheck
+import { addons } from '@soroe/soroe/manager';
+
+const JAPANESE = { Components: 'コンポーネント', Disabled: '使用不可' };
+let locale = () => undefined;
+
+addons.setConfig({
+  sidebar: { renderLabel: ({ name }) => (locale() === 'ja' ? JAPANESE[name] : undefined) },
+});
+addons.register('acme/labels', (api) => {
+  locale = () => api.getGlobals().locale;
+});
+```
+
 ## URL {#urls}
 
 | URL                                            | 打开的内容                                                          |
@@ -77,4 +93,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: 783990af8773 -->
+<!-- translated from: 09536cbf5948 -->

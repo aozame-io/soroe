@@ -1,45 +1,50 @@
 import { Meta } from '@soroe/soroe/blocks';
-import { componentTable, progressText } from './componentTable';
 
-<Meta title="デザインシステム/部品の一覧" />
+import { componentTable, progress } from './componentTable';
+import Ja from './ja/Components.mdx';
+import Zh from './zh/Components.mdx';
 
-# 部品の一覧
+export const translations = { ja: Ja, zh: Zh };
 
-web アプリでよく使われる部品と、Soroe UI にあるものです。{progressText()}
+<Meta title="Design system/All components" />
 
-React Aria と Mantine の部品を並べて、**両方にあるもの**と、片方だけでも**たいていの web アプリで要るもの**を選びました。
-コードは写さず、キー操作は ARIA APG に合わせて自分たちで書きます。
+# All components
 
-どの部品も、[アクセシビリティ](?path=/docs/デザインシステム-アクセシビリティ--docs)の目標を満たし、Preact・React・hono/jsx の
-どれでも動くものだけを「ある」とします。
+What web apps often need, and what Soroe UI has. {progress().done} of {progress().all} are there.
 
-## 1. フォーム
+The list has the components of React Aria and Mantine: **what both have**, and what only one has but
+**most web apps need**. No code is copied from them. Keys follow the ARIA APG, in code of our own.
 
-{componentTable('1. フォーム')}
+A component counts as there only when it meets the goals of [Accessibility](?path=/docs/design-system-accessibility--docs)
+and works in Preact, React and hono/jsx.
 
-## 2. 知らせる
+## 1. Forms
 
-{componentTable('2. 知らせる')}
+{componentTable('1. Forms')}
 
-## 3. 行き先と段階
+## 2. Telling
 
-{componentTable('3. 行き先と段階')}
+{componentTable('2. Telling')}
 
-## 4. 重ねて出す
+## 3. Places and steps
 
-{componentTable('4. 重ねて出す')}
+{componentTable('3. Places and steps')}
 
-## 5. 並べて見せる
+## 4. On top of the page
 
-{componentTable('5. 並べて見せる')}
+{componentTable('4. On top of the page')}
 
-## 6. むずかしいもの
+## 5. Showing things
 
-{componentTable('6. むずかしいもの')}
+{componentTable('5. Showing things')}
 
-## 入れないもの
+## 6. The hard ones
 
-- **グラフ・文章のエディター・予定表**: それだけで 1 つのライブラリになる大きさ
-- **カルーセル・流れる文字・傾くカード**: 動きが主役で、読みにくくなりやすい
-- **QR コード・電話番号・住所**: 専門のデータや計算が要る
-- **背景画像・余白だけの部品**: CSS のトークンで足りる
+{componentTable('6. The hard ones')}
+
+## What stays out
+
+- **Charts, text editors, schedules**: each is large enough for a library of its own
+- **Carousels, scrolling text, tilting cards**: movement comes first in them, and they tend to be hard to read
+- **QR codes, phone numbers, addresses**: they need special data or calculations
+- **Background images, components that are only space**: the tokens in CSS are enough

@@ -9,7 +9,7 @@ import { expect, test } from './fixtures';
 import { urlOf } from './servers';
 
 const open = async (page: Page, catalog: 'ui' | 'uiReact'): Promise<void> => {
-  await page.goto(`${urlOf(catalog, 'build')}/iframe.html?id=samples-team--default`);
+  await page.goto(`${urlOf(catalog, 'build')}/iframe.html?id=examples-manage-a-team--default`);
   await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
 };
 

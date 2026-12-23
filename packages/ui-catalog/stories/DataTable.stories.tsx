@@ -32,14 +32,14 @@ const COLUMNS: Column<File>[] = [
 type Args = DataTableProps<File>;
 
 /**
- * 並べ替えたり、行を選んだりできる表です。見るだけなら `Table`。
+ * A table whose rows can be sorted and selected. To only show data, use `Table`.
  *
- * - 並べ替えは、使う側かサーバーでする。`rows` は並べ終わったものを渡す
- * - 最初の列が行の名前になる。数の列は `end` で右にそろえる
- * - ページを分けたとき、ほかのページで選んだものは選んだまま残る
+ * - Your app or server does the sorting: pass `rows` in their order
+ * - The first column names the row. Align numbers to the end with `end`
+ * - With pages, what was selected on another page stays selected
  */
 const meta: Meta<Args> = {
-  title: '部品/DataTable',
+  title: 'Components/DataTable',
   component: DataTable,
   args: { label: 'Files', columns: COLUMNS, rows: FILES },
   argTypes: { columns: { control: false }, rows: { control: false } },

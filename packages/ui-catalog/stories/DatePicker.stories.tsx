@@ -19,23 +19,28 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 日付と時刻の欄です。
+ * Fields for dates and times.
  *
- * - `DateField`: 打つだけ。誕生日のように、遠くて分かっている日に
- * - `DatePicker`: 曜日を見て選びたいとき。打つこともできる
- * - `DateRangePicker`: ここからここまで。何の期間かは `Fieldset` で書く
- * - `TimeField`: 時刻。値は `09:30` の形
+ * - `DateField`: only typing. For a day that is far away and known, such as a birthday
+ * - `DatePicker`: to see the days of the week. Typing works too
+ * - `DateRangePicker`: from one day to another. Say with `Fieldset` what the period is
+ * - `TimeField`: a time, as `09:30`
  *
- * どれも `locale` に合わせて、年月日の順・区切り・数字・12 時間か 24 時間か・暦が変わります。値はいつも `2026-12-22` と `21:05` です。
+ * All of them follow `locale`: the order of year, month and day, separators, digits, 12 or 24
+ * hours, and the calendar. The value is always `2026-12-22` and `21:05`.
  *
- * - 数字は、全角でもその国の数字でも打てる。1 つ打ち終わると、次へ進む。上下の矢印で 1 つずつ動く
- * - 和暦（`ja-JP-u-ca-japanese`）は元号を選んで打つ。平成 31 年 5 月は、令和元年 5 月になる
- * - 中国の旧暦とヘブライ暦は、打つときだけ西暦になる
- * - 年月日の読みは、ブラウザーが持つその言葉のもの。変えるなら `partLabels`
- * - `DateField` と `TimeField` で `locale` を書かないと、ブラウザーの欄になる。並びは使う人の設定に合い、スマホでは OS の選ぶ画面が出る
+ * - Digits can be typed in full width or in the script of the country. A finished part moves on to
+ *   the next. Up and down arrows change it by one
+ * - With Japanese eras (`ja-JP-u-ca-japanese`) people choose the era and type the year. May of
+ *   Heisei 31 becomes May of Reiwa 1
+ * - With the Chinese and the Hebrew calendar, typing is Gregorian
+ * - The names of the parts come from the browser, in its words for the language. Change them with
+ *   `partLabels`
+ * - `DateField` and `TimeField` without a `locale` are the fields of the browser: the order follows
+ *   the settings of the user, and phones show their own picker
  */
 const meta: Meta<DatePickerProps> = {
-  title: '部品/DatePicker',
+  title: 'Components/DatePicker',
   component: DatePicker,
   args: {
     today: '2026-12-22',
@@ -107,7 +112,7 @@ export const Default: StoryObj<DatePickerProps> = {
     await waitFor(() => expect(button).toHaveFocus());
   }),
 };
-/** 開いたままの見本。 */
+/** Shown open. */
 export const Open: StoryObj<DatePickerProps> = {
   render: (args) => <Day {...args} />,
   play: inEnglish(async ({ canvas, userEvent }) => {
@@ -180,7 +185,10 @@ function Everywhere(props: DatePickerProps) {
     </Grid>
   );
 }
-/** 同じ日と時刻を、国ごとに。どれを変えても、値は 1 つなのでみんな変わる。 */
+/**
+ * The same day and time in several countries. Change any of them: they share one value, so all of
+ * them change.
+ */
 export const Countries: StoryObj<DatePickerProps> = {
   render: (args) => <Everywhere {...args} />,
   play: inEnglish(async ({ canvas, userEvent }) => {

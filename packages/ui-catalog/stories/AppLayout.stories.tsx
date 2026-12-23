@@ -17,15 +17,18 @@ import {
 import { inEnglish } from './language';
 
 /**
- * アプリの枠です。`UiProvider` の中に 1 つ置くと、背景・文字・上のバー・横の行き先が付くので、CSS を書かずに始められます。
+ * The page around an app. One of it in `UiProvider` gives the background, the text, the bar at the top
+ * and the pages at the side, so that an app begins without any CSS.
  *
- * - 狭い窓（760px まで）では、行き先はボタンで開く `Drawer` に入る。リンクで移動すると閉じる
- * - 中身は `<main>` に入る。Tab キーを最初に押すと、そこへ飛ぶリンクが出る
- * - `width` は中身の幅の上限。ログインのように小さいもの 1 つなら、`width="s"` と `center`
- * - `title`・`actions`・`nav` を書かなければ、バーは出ない
+ * - In a narrow window (up to 760px) the pages are in a `Drawer` that a button opens. Following a
+ *   link closes it
+ * - The content is in `<main>`. The first press of the Tab key shows a link that goes there
+ * - `width` is how wide the content may get. For one small thing such as signing in, `width="s"`
+ *   and `center`
+ * - Without `title`, `actions` and `nav`, there is no bar
  */
 const meta: Meta<AppLayoutProps> = {
-  title: '部品/AppLayout',
+  title: 'Components/AppLayout',
   component: AppLayout,
   args: {
     title: 'Coffee shop',
@@ -67,7 +70,7 @@ export const Default: StoryObj<AppLayoutProps> = {
     await expect(canvas.getByRole('main')).toHaveFocus();
   }),
 };
-/** スマートフォンの幅。行き先はボタンの中に入ります。 */
+/** As wide as a phone. The pages are behind a button. */
 export const Narrow: StoryObj<AppLayoutProps> = {
   globals: { viewport: { value: 'mobile1' } },
 };

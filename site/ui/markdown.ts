@@ -5,10 +5,10 @@
  */
 import { basename } from 'node:path';
 
+import { PROPS_JA } from '../../packages/ui-catalog/texts/propsJa';
+import { PROPS_ZH } from '../../packages/ui-catalog/texts/propsZh';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
 import type { Described, Prop } from './props';
-import { PROPS_JA } from './propsJa';
-import { PROPS_ZH } from './propsZh';
 
 /** 見本を置くフォルダー。サイトの直下 */
 export const EXAMPLES_DIR = 'ui-examples';

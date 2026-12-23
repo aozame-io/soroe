@@ -4,10 +4,11 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { TeamApp } from './teamApp';
 
 /**
- * 2 ページの小さいアプリです。枠（`AppLayout`）、ページの移動（`navigate`）、表の中のメニュー、ダイアログの中のフォーム、
- * トーストを、CSS を書かずに組み合わせています。キーと指での操作は `e2e/uiApp.spec.ts` が本物のブラウザーで確かめます。
+ * A small app of two pages. It puts together the page around an app (`AppLayout`), going from page to
+ * page (`navigate`), a menu in a table, a form in a dialog and toasts, without any CSS.
+ * `e2e/uiApp.spec.ts` tries the keys and the pointer in real browsers.
  */
-const meta: Meta = { title: '見本/チームの管理', id: 'samples-team', component: TeamApp };
+const meta: Meta = { title: 'Examples/Manage a team', component: TeamApp };
 export default meta;
 
 export const Default: StoryObj = {};
