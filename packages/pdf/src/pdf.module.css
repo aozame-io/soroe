@@ -1,0 +1,282 @@
+/* The viewer: a bar of buttons, and below it the pages, which scroll */
+.viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  height: 640px;
+  max-height: 100%;
+  overflow: hidden;
+  font-family: var(--soroe-font);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  background: var(--soroe-bar-bg);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+/* The page number and how many there are */
+.where {
+  display: inline-flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  margin-inline: var(--soroe-space-xs);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+/* The zoom buttons and the list between them stay on one line of the bar */
+.scale {
+  display: inline-flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+}
+
+.number,
+.zoom {
+  box-sizing: border-box;
+  height: var(--soroe-control-m);
+  font: inherit;
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+/* As wide as the largest page number, which --digits says */
+.number {
+  width: calc(var(--digits, 1) * 1ch + 2 * var(--soroe-space-s) + 2px);
+  padding: 0 var(--soroe-space-s);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.zoom {
+  max-width: 100%;
+  padding: 0 var(--soroe-space-xs);
+}
+
+.number:focus-visible,
+.zoom:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.number:disabled,
+.zoom:disabled {
+  opacity: 0.5;
+}
+
+/* Pushes the download button to the far end */
+.space {
+  flex: 1;
+}
+
+.body {
+  position: relative;
+  min-height: 0;
+}
+
+.pages {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+
+  /* A drag over the text selects it; it does not pull the page along */
+  overscroll-behavior: contain;
+  background: var(--soroe-surface-hover);
+}
+
+.pages:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+/* As wide as the widest page, so that a page larger than the viewer scrolls sideways from its edge */
+.list {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* stylelint-disable-next-line soroe/token-values -- GAP in layout.ts: where each page starts is worked out from this number, which a theme must not move */
+  gap: 12px;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  /* stylelint-disable-next-line soroe/token-values -- GAP in layout.ts: where each page starts is worked out from this number, which a theme must not move */
+  padding: 12px;
+}
+
+/* A sheet of paper: white in both themes, as the PDF paints it */
+.page {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  color-scheme: only light;
+  /* stylelint-disable-next-line soroe/token-values -- paper: a PDF paints on white in the dark theme too */
+  background: #fff;
+  box-shadow: var(--soroe-shadow-s);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.failed {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--soroe-space-l);
+  margin: 0;
+  /* stylelint-disable-next-line soroe/token-values -- ink on the white sheet, in both themes */
+  color: #1c1f24;
+  text-align: center;
+}
+
+/*
+ * The text of a page, invisible over its picture: what is selected, copied and read aloud. pdf.js writes
+ * the spans and places them with these variables, so the rules are the ones its own viewer has
+ * (web/pdf_viewer.css of pdfjs-dist, Apache-2.0; see THIRD_PARTY_NOTICES.md)
+ */
+.text {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  word-spacing: normal;
+  letter-spacing: normal;
+  caret-color: CanvasText;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  text-size-adjust: none;
+}
+
+.text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  user-select: text;
+  transform-origin: 0% 0%;
+}
+
+.text > :not([class~="markedContent"]),
+.text [class~="markedContent"] span:not([class~="markedContent"]) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+
+  /* stylelint-disable-next-line soroe/token-values -- above the other children of the text layer only, as in pdf.js */
+  z-index: 1;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.text [class~="markedContent"] {
+  display: contents;
+}
+
+.text span[role="img"] {
+  cursor: default;
+  user-select: none;
+}
+
+.text ::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--soroe-accent) 35%, transparent);
+}
+
+.text br::selection {
+  background: transparent;
+}
+
+/* Behind the text, below its end. While text is selected it covers the page: see viewer.ts */
+.text > .end {
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  display: block;
+  cursor: default;
+  user-select: none;
+}
+
+.is-selecting .text > .end {
+  inset-block-start: 0;
+}
+
+/* Over the pages while there are none: what is going on, or what went wrong */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: var(--soroe-space-m);
+  place-content: center;
+  place-items: center;
+  padding: var(--soroe-space-l);
+  text-align: center;
+  background: var(--soroe-surface);
+}
+
+.cover[hidden] {
+  display: none;
+}
+
+/* As high as a control in both states, which also holds the spinner while it turns */
+.status {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-s);
+  margin: 0;
+  color: var(--soroe-text-muted);
+}
+
+/* A file that is there at once shows no spinner at all */
+.status.is-loading {
+  /* stylelint-disable-next-line soroe/token-values -- a wait, not a movement: there is no token for it, and reduced motion keeps it */
+  animation: soroe-pdf-appear 0s 300ms both;
+}
+
+.status.is-error {
+  color: var(--soroe-text);
+}
+
+@keyframes soroe-pdf-appear {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+/* High contrast: the edge of a sheet is a line, as shadows are not drawn */
+@media (forced-colors: active) {
+  .page {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/* On paper: the pages that are painted, without the bar. A whole file prints from its download */
+@media print {
+  .bar {
+    display: none;
+  }
+}

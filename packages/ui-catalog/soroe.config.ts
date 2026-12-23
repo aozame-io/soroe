@@ -18,6 +18,11 @@ export default defineConfig({
     '@soroe/soroe/addons/pseudo-states',
     '@soroe/soroe/addons/devtools',
   ],
+  // What pdf.js needs to read a file whose fonts are not inside it: the PDF viewer's stories point to them
+  staticDirs: ['cmaps', 'standard_fonts'].map((name) => ({
+    from: `../../node_modules/pdfjs-dist/${name}`,
+    to: `/pdfjs/${name}`,
+  })),
   // The stories paint their own background, light or dark as the UI is
   features: { backgrounds: false },
   storySort: {
@@ -29,6 +34,7 @@ export default defineConfig({
       'Examples',
       'Components',
       'Charts',
+      'PDF',
     ],
   },
 });

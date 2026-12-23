@@ -1,40 +1,8 @@
 /**
- * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
- * are names in the code, and stay as they are.
+ * What the stories are called in the sidebar and in the headings of the docs pages, in Japanese and
+ * Chinese. Names of components are names in the code, and stay as they are. Groups and pages are in titles.ts.
  */
 type Words = Readonly<Record<string, string>>;
-
-/** Parts of titles: groups and pages. */
-export const TITLES: Readonly<Record<string, Words>> = {
-  ja: {
-    Welcome: 'ようこそ',
-    Icons: 'アイコン',
-    'Design system': 'デザインシステム',
-    'All components': '部品の一覧',
-    Tokens: 'トークン',
-    Accessibility: 'アクセシビリティ',
-    Examples: '見本',
-    'Small app': '小さいアプリ',
-    'Manage a team': 'チームの管理',
-    'Change the look': '見た目を変える',
-    Components: '部品',
-    Charts: 'チャート',
-  },
-  zh: {
-    Welcome: '欢迎',
-    Icons: '图标',
-    'Design system': '设计系统',
-    'All components': '组件一览',
-    Tokens: '设计令牌',
-    Accessibility: '无障碍',
-    Examples: '示例',
-    'Small app': '小型应用',
-    'Manage a team': '团队管理',
-    'Change the look': '改变外观',
-    Components: '组件',
-    Charts: '图表',
-  },
-};
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
@@ -69,6 +37,9 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Grouped: '横に並べる',
     Stacked: '積み上げ',
     'Below Zero': '0 より下',
+    Download: '保存のボタン',
+    'Whole Page': 'ページ全体',
+    'Long File': '長いファイル',
     'Many Rows': '行が多い',
     Area: '塗り',
     Gaps: '欠けた値',
@@ -198,6 +169,9 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Grouped: '并排',
     Stacked: '堆叠',
     'Below Zero': '低于零',
+    Download: '保存按钮',
+    'Whole Page': '整页',
+    'Long File': '长文件',
     'Many Rows': '行数多',
     Area: '面积',
     Gaps: '缺失值',

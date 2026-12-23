@@ -108,6 +108,7 @@ export const jaShow = {
   Components: '部品',
   'Uploading pictures': '写真をアップロード中',
   '12 of 30': '30 件中 12 件',
+  'A long book': '長い本',
   'Quarterly report': '四半期の報告',
   'Add a title': '題を付ける',
   Files: 'ファイル',

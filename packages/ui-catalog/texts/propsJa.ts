@@ -593,4 +593,36 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  // PdfViewer
+  'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
+  'What the file is, in a few words: the name of the viewer for screen readers.':
+    '何のファイルかを短く書きます。スクリーンリーダーが読むビューアーの名前になります。',
+  'The page to show, from 1. When it changes, the viewer goes there. Left out, the first.':
+    '表示するページ。1 から数えます。変わると、ビューアーがそのページに移動します。省くと最初のページ。',
+  'The page that fills most of the viewer changed, by scrolling or by the buttons.':
+    'ビューアーをいちばん広く占めるページが、スクロールかボタンで変わったときに呼ばれます。',
+  '`width` fills the width, `page` shows a whole page, a number is a scale (1 is 100%). Left out, `width`.':
+    '`width` は幅いっぱい、`page` は 1 ページ全体、数は倍率（1 が 100%）。省くと `width`。',
+  'The reader chose another scale or fit.': '読者が別の倍率か合わせ方を選んだときに呼ばれます。',
+  'A button that saves the file. A text is the name of the saved file.':
+    'ファイルを保存するボタン。文字列を渡すと、保存するファイルの名前になります。',
+  "The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens.":
+    'pdf.js の `pdf.worker.min.mjs` のコピーのアドレス。省くと、大きなファイルを開くあいだ画面が止まります。',
+  'The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`.':
+    '`pdfjs-dist` の `cmaps/`・`standard_fonts/`・`wasm/`・`iccs/` のコピーを置いたフォルダのアドレス。',
+  'For a file that is protected by a password.': 'パスワードで保護されたファイルに使います。',
+  "Sends the app's cookies along when the file is on another origin.":
+    'ファイルが別のオリジンにあるときに、アプリの Cookie も一緒に送ります。',
+  'The file is open: how many pages it has.':
+    'ファイルが開いたときに呼ばれます。ページの数が渡されます。',
+  'The file could not be opened. `error.kind` says why: `missing`, `network`, `invalid`, `password`…':
+    'ファイルを開けなかったときに呼ばれます。理由は `error.kind` に入ります（`missing`、`network`、`invalid`、`password` など）。',
+  'What reads the PDF. Left out, pdf.js (`pdfjs-dist`, which the app installs).':
+    'PDF を読むもの。省くと pdf.js（アプリがインストールする `pdfjs-dist`）。',
+  'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と数字のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ download: 'Save' }`.":
+    "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
+  'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
 };

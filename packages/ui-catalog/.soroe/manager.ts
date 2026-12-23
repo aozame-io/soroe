@@ -1,8 +1,9 @@
 import { addons } from '@soroe/soroe/manager';
 
 import { languageOf } from '../stories/language';
-import { NAMES, TITLES } from '../texts/labels';
+import { NAMES } from '../texts/labels';
 import { browserLanguage } from '../texts/locales';
+import { TITLES } from '../texts/titles';
 
 /** The language of the last visit, for a reader who chose another one than the browser's. */
 const KEY = 'soroe-ui-catalog-language';
