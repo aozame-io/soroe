@@ -1,7 +1,7 @@
 # 插件
 
 插件（addon）用于扩展目录：在 UI 中可以添加故事旁边的面板、工具栏中的工具、键盘快捷键和整页页面，在画布中可以添加装饰器、parameters 和 globals。
-内置功能（控件、操作、交互、无障碍以及工具栏中的工具）也是用同样的 API 编写的。
+内置功能（控件、操作、交互以及工具栏中的工具）也是用同样的 API 编写的。
 
 ## 安装插件 {#installing-addons}
 
@@ -78,15 +78,26 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/rtl`           | 将故事切换为从右到左显示的按钮（[RTL](./bundled/rtl.md)）                                                               |
 | `@soroe/soroe/addons/react-i18next` | React 故事中的 react-i18next，通过“区域设置”菜单切换（[react-i18next](./bundled/react-i18next.md)）                     |
 
+### 独立包中的插件 {#addons-in-their-own-packages}
+
+以下插件是独立的包。请安装与 `@soroe/soroe` 相同的版本，并在 `addons` 中列出：
+
+| 包                  | 添加的内容                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `@soroe/addon-a11y` | 无障碍面板、视觉模拟器，以及测试中的无障碍检查（[无障碍测试](../writing-tests/accessibility-testing.md)） |
+| `@soroe/addon-mdx`  | 用 MDX 编写的文档页（[MDX](../writing-docs/mdx.md)）                                                      |
+
 ### Storybook 插件名称 {#storybook-addon-names}
 
-Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自身提供功能的插件，只需列出名称，无需安装对应的包：
+Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自身提供功能的插件，只需列出名称，无需安装对应的包；但在 Soroe 中也是独立包的两个插件需要安装：
 
-| 列出的名称                                                                                                                                                                                                                                                                                                                             | 加载内容                                 |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `@storybook/addon-themes`、`@storybook/addon-links`、`@storybook/addon-designs`、`storybook-addon-pseudo-states`、`storybook-addon-tag-badges`、`storybook-dark-mode`、`@vueless/storybook-dark-mode`、`storybook-addon-remix-react-router`、`storybook-i18n`、`storybook-react-i18next`、`storybook-addon-rtl`、`msw-storybook-addon` | 上面的自带插件                           |
-| `@storybook/addon-docs`、`@storybook/addon-a11y`、`@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp`，以及以前的 essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`）                     | 不加载任何内容：这些功能是内置的         |
-| `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                                      | 不加载任何内容，并显示警告：没有对应功能 |
+| 列出的名称                                                                                                                                                                                                                                                                                                                             | 加载内容                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `@storybook/addon-themes`、`@storybook/addon-links`、`@storybook/addon-designs`、`storybook-addon-pseudo-states`、`storybook-addon-tag-badges`、`storybook-dark-mode`、`@vueless/storybook-dark-mode`、`storybook-addon-remix-react-router`、`storybook-i18n`、`storybook-react-i18next`、`storybook-addon-rtl`、`msw-storybook-addon` | 上面的自带插件                                                            |
+| `@storybook/addon-a11y`                                                                                                                                                                                                                                                                                                                | 已安装时加载 `@soroe/addon-a11y`。未安装时不加载任何内容，并显示警告      |
+| `@storybook/addon-docs`                                                                                                                                                                                                                                                                                                                | 已安装时加载 `@soroe/addon-mdx`（选项原样传递）。自动生成的文档页是内置的 |
+| `@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp`，以及以前的 essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`）                                                                       | 不加载任何内容：这些功能是内置的                                          |
+| `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                                      | 不加载任何内容，并显示警告：没有对应功能                                  |
 
 设置 `managerMode: 'react'` 时，如果安装了第一行中的包，就会加载该包而不是自带插件（`msw-storybook-addon` 在两种模式下都是如此）。导入仍然使用 Soroe 的
 模块名（`@soroe/soroe/addons/themes`，而不是 `@storybook/addon-themes`），参见[从 Storybook 迁移](../migration.md#3-rewrite-imports)。
@@ -102,4 +113,4 @@ Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自
 - [插件 API](./addons-api.md)：hook、管理器 API 和预览 API
 - [编写预设](./writing-presets.md)
 
-<!-- translated from: 5b427a3dc77e -->
+<!-- translated from: f310390ce9ef -->

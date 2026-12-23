@@ -2,7 +2,7 @@
 
 アドオンはカタログを拡張します。UI にはストーリーの隣のパネル、ツールバーのツール、キーボードショートカット、
 ページ全体を足せます。キャンバスにはデコレーター・parameters・globals を足せます。組み込みの機能（コントロール、
-アクション、インタラクション、アクセシビリティ、ツールバーのツール）も、同じ API で書かれています。
+アクション、インタラクション、ツールバーのツール）も、同じ API で書かれています。
 
 ## アドオンを入れる {#installing-addons}
 
@@ -82,16 +82,27 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/rtl`           | ストーリーを右から左の表示に切り替えるボタン（[RTL](./bundled/rtl.md)）                                                                           |
 | `@soroe/soroe/addons/react-i18next` | React のストーリーで使う react-i18next。ロケールメニューで切り替える（[react-i18next](./bundled/react-i18next.md)）                               |
 
+### 別のパッケージのアドオン {#addons-in-their-own-packages}
+
+次のアドオンは別のパッケージです。`@soroe/soroe` と同じバージョンを入れて、`addons` に書きます。
+
+| パッケージ          | 追加されるもの                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@soroe/addon-a11y` | アクセシビリティパネル、見え方のシミュレーター、テストでのアクセシビリティの検査（[アクセシビリティテスト](../writing-tests/accessibility-testing.md)） |
+| `@soroe/addon-mdx`  | MDX で書くドキュメントページ（[MDX](../writing-docs/mdx.md)）                                                                                           |
+
 ### Storybook のアドオン名 {#storybook-addon-names}
 
 Storybook の `main.ts` の `addons` はそのまま写せます。Soroe 自身が機能を持っているアドオンの名前なら、パッケージを
-入れる必要はありません。
+入れる必要はありません。ただし、Soroe でも別のパッケージになっている 2 つは入れてください。
 
-| 書いた名前                                                                                                                                                                                                                                                                                                                             | 読み込まれるもの                       |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `@storybook/addon-themes`、`@storybook/addon-links`、`@storybook/addon-designs`、`storybook-addon-pseudo-states`、`storybook-addon-tag-badges`、`storybook-dark-mode`、`@vueless/storybook-dark-mode`、`storybook-addon-remix-react-router`、`storybook-i18n`、`storybook-react-i18next`、`storybook-addon-rtl`、`msw-storybook-addon` | 上の同梱アドオン                       |
-| `@storybook/addon-docs`、`@storybook/addon-a11y`、`@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp` と、かつての essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`）                    | 無し（組み込み済み）                   |
-| `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                                      | 無し。対応するものが無いので警告を出す |
+| 書いた名前                                                                                                                                                                                                                                                                                                                             | 読み込まれるもの                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `@storybook/addon-themes`、`@storybook/addon-links`、`@storybook/addon-designs`、`storybook-addon-pseudo-states`、`storybook-addon-tag-badges`、`storybook-dark-mode`、`@vueless/storybook-dark-mode`、`storybook-addon-remix-react-router`、`storybook-i18n`、`storybook-react-i18next`、`storybook-addon-rtl`、`msw-storybook-addon` | 上の同梱アドオン                                                                                           |
+| `@storybook/addon-a11y`                                                                                                                                                                                                                                                                                                                | `@soroe/addon-a11y`（入っているとき）。無ければ何も読み込まず、警告を出す                                  |
+| `@storybook/addon-docs`                                                                                                                                                                                                                                                                                                                | `@soroe/addon-mdx`（入っているとき。オプションもそのまま渡る）。自動生成のドキュメントページは組み込み済み |
+| `@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp` と、かつての essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`）                                                                      | 無し（組み込み済み）                                                                                       |
+| `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                                      | 無し。対応するものが無いので警告を出す                                                                     |
 
 `managerMode: 'react'` のときは、1 行目の名前のパッケージが入っていれば、同梱アドオンの代わりにそのパッケージを読み込みます
 （`msw-storybook-addon` は、どちらのモードでもパッケージがあればそちらを読み込みます）。インポートには引き続き Soroe のモジュール名を使います
@@ -110,4 +121,4 @@ Storybook の React 製 UI 向けに書かれたアドオンのパッケージ�
 - [アドオン API](./addons-api.md): フック、マネージャー API、プレビュー API
 - [プリセットを書く](./writing-presets.md)
 
-<!-- translated from: 5b427a3dc77e -->
+<!-- translated from: f310390ce9ef -->

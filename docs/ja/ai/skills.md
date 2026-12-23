@@ -16,7 +16,7 @@ bunx soroe skills install
 次のものが書き出されます。
 
 - スキルごとに、`.claude/skills/<id>/SKILL.md`（Claude Code）と `.agents/skills/<id>/SKILL.md`（ほかのエージェント）。
-  SKILL.md は `bunx soroe skills <id>` を実行するよう伝えるだけなので、soroe を更新すれば指示も新しくなります。
+  SKILL.md は `bunx soroe skills <id>` を実行するよう伝えるだけなので、Soroe を更新すれば指示も新しくなります。
 - `AGENTS.md` の `<!-- BEGIN:soroe-skills -->` から `<!-- END:soroe-skills -->` までの節。UI を変えるときは必ずスキルを
   使うこと（初回の準備には `setup`）をエージェントに伝えます。`CLAUDE.md` があり、`AGENTS.md` をインポート（`@AGENTS.md`）して
   いなければ、`CLAUDE.md` にも同じ節を書きます。
@@ -53,4 +53,4 @@ CSF Factories を、TypeScript なら普通の `Meta` / `StoryObj` 型を使い�
 スキルを自分で書き出します。`setup` は、Vitest アドオンを足す代わりに `soroe tools test run` でストーリーを確かめ、オンラインの
 ドキュメントにはリンクしません。
 
-<!-- translated from: a1a213064aea -->
+<!-- translated from: b56623fc77ba -->

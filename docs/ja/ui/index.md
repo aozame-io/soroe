@@ -4,7 +4,7 @@ title: React、Preact、hono/jsx の UI 部品
 hero:
   name: Soroe UI
   text: React、Preact、<wbr>hono/jsx の UI 部品
-  tagline: web アプリでよく使う 72 個の部品が、はじめからアクセシブルです。依存パッケージも、CSS の読み込みも、バンドラーの設定も要りません。
+  tagline: web アプリでよく使う 80 個を超える部品が、はじめからアクセシブルです。依存パッケージも、CSS の読み込みも、バンドラーの設定も要りません。
   actions:
     - theme: brand
       text: インストール
@@ -91,4 +91,4 @@ Soroe 自身の画面もこれで作っています。Soroe UI はカタログ�
 
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)では、すべての部品をすべての状態で見られます。
 
-<!-- translated from: d868eb909cdc -->
+<!-- translated from: 4f41636b00ab -->

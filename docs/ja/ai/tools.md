@@ -148,4 +148,4 @@ bunx soroe tools docs show --id button --storybookId design
 ストーリーを実行するため、カバレッジの要約と未処理エラーの節はありません。アクセシビリティ違反には axe の `help` の文と
 影響度が出て、要素ごとのメッセージは出ません。
 
-<!-- translated from: c842d8bbe67b -->
+<!-- translated from: 9d9e3c6c3cf7 -->

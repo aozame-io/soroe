@@ -2,7 +2,7 @@
 
 Addons extend the catalog: panels next to the story, tools in the toolbar, keyboard shortcuts and full
 pages in the UI, and decorators, parameters and globals in the canvas. The built-in features (Controls,
-Actions, Interactions, Accessibility, the toolbar tools) are written with the same API.
+Actions, Interactions, the toolbar tools) are written with the same API.
 
 ## Installing addons
 
@@ -82,16 +82,27 @@ These ship with Soroe and are added only when listed, like their Storybook count
 | `@soroe/soroe/addons/rtl`           | A button that switches stories to right-to-left ([RTL](./bundled/rtl.md))                                                            |
 | `@soroe/soroe/addons/react-i18next` | react-i18next in React stories, switched by the Locale menu ([react-i18next](./bundled/react-i18next.md))                            |
 
+### Addons in their own packages
+
+These are packages of their own. Install them with the same version as `@soroe/soroe`, and list them:
+
+| Package             | What it adds                                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@soroe/addon-a11y` | The Accessibility panel, the vision simulator and accessibility checks in tests ([Accessibility tests](../writing-tests/accessibility-testing.md)) |
+| `@soroe/addon-mdx`  | Docs pages written in MDX ([MDX](../writing-docs/mdx.md))                                                                                          |
+
 ### Storybook addon names
 
 The `addons` list of a Storybook `main.ts` can be copied as it is. Names of addons that Soroe
-covers itself need no package installed:
+covers itself need no package installed, except the two that are packages of their own here:
 
-| Listed name                                                                                                                                                                                                                                                                                                                            | Loads                                            |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`, `storybook-addon-tag-badges`, `storybook-dark-mode`, `@vueless/storybook-dark-mode`, `storybook-addon-remix-react-router`, `storybook-i18n`, `storybook-react-i18next`, `storybook-addon-rtl`, `msw-storybook-addon` | The bundled addon above                          |
-| `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, `@storybook/addon-coverage`, `@storybook/addon-mcp`, and the former essentials (`@storybook/addon-essentials`, `-actions`, `-backgrounds`, `-controls`, `-highlight`, `-interactions`, `-measure`, `-outline`, `-toolbars`, `-viewport`)                  | Nothing: these are built in                      |
-| `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                                                                                      | Nothing, with a warning: there is no counterpart |
+| Listed name                                                                                                                                                                                                                                                                                                                            | Loads                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`, `storybook-addon-tag-badges`, `storybook-dark-mode`, `@vueless/storybook-dark-mode`, `storybook-addon-remix-react-router`, `storybook-i18n`, `storybook-react-i18next`, `storybook-addon-rtl`, `msw-storybook-addon` | The bundled addon above                                                                            |
+| `@storybook/addon-a11y`                                                                                                                                                                                                                                                                                                                | `@soroe/addon-a11y` when it is installed. Without it: nothing, with a warning                      |
+| `@storybook/addon-docs`                                                                                                                                                                                                                                                                                                                | `@soroe/addon-mdx`, with the same options, when it is installed. Generated docs pages are built in |
+| `@storybook/addon-vitest`, `@storybook/addon-coverage`, `@storybook/addon-mcp`, and the former essentials (`@storybook/addon-essentials`, `-actions`, `-backgrounds`, `-controls`, `-highlight`, `-interactions`, `-measure`, `-outline`, `-toolbars`, `-viewport`)                                                                    | Nothing: these are built in                                                                        |
+| `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                                                                                      | Nothing, with a warning: there is no counterpart                                                   |
 
 With `managerMode: 'react'`, an installed package of the first row is loaded instead of the bundled
 addon (`msw-storybook-addon` is in either mode). Imports still use Soroe's module names (`@soroe/soroe/addons/themes`, not

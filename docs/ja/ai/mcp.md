@@ -27,7 +27,7 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds`（真偽値）                                                            |
 | `docs-show`                 | `soroe tools docs show`                 | `id`（文字列、必須）。`refs` があれば `storybookId` も                              |
 | `docs-show-story`           | `soroe tools docs show-story`           | `storyId`、または `componentId` と `storyName`。`refs` があれば `storybookId` も    |
-| `inspect-dom`               | `soroe tools inspect dom`（soroe 独自） | `storyId`（文字列、必須）、`args`、`globals`（オブジェクト）、`viewport`（文字列）  |
+| `inspect-dom`               | `soroe tools inspect dom`（Soroe 独自） | `storyId`（文字列、必須）、`args`、`globals`（オブジェクト）、`viewport`（文字列）  |
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                                |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上と、PNG の保存もする `path`（文字列）                                           |
 
@@ -65,4 +65,4 @@ export default defineConfig({
 渡してください）と、ログインが必要な合成カタログへのサインイン。ログインが必要なカタログについては、ツールはそのカタログ自身の MCP サーバーの
 アドレスを返します。
 
-<!-- translated from: 7b10d989d699 -->
+<!-- translated from: 06774c138f90 -->

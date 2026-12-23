@@ -43,7 +43,7 @@ bunx soroe skills ui-review --mcp  # naming the dev server's MCP tools instead o
 | `ui-review`      | 查找更改所影响的故事（`stories changed`），并用 `review create` 展示       |
 | `setup`          | 为项目的实际组件设置共用的预览、模拟和主题，编写最初的故事，并一次性测试   |
 
-**与 Storybook 的区别**：Storybook 用 `skills` 包从 `storybookjs/skills` 仓库安装技能；soroe 则自己写出。`setup` 用 `soroe tools test run` 检查故事，而不是添加
+**与 Storybook 的区别**：Storybook 用 `skills` 包从 `storybookjs/skills` 仓库安装技能；Soroe 则自己写出。`setup` 用 `soroe tools test run` 检查故事，而不是添加
 Vitest 插件，并且不链接在线文档。
 
-<!-- translated from: a1a213064aea -->
+<!-- translated from: b56623fc77ba -->

@@ -45,14 +45,15 @@
 
 工具栏从左到右排列着用于改变画布显示方式的工具：
 
-- 重新加载故事（重新挂载）、放大、缩小和重置
+- 放大、缩小和重置缩放
 - [背景](../essentials/backgrounds.md)和网格
-- [Measure 和 Outline](../essentials/measure-and-outline.md) 工具
+- [Outline](../essentials/measure-and-outline.md) 工具
 - [视口](../essentials/viewport.md)的大小和旋转
-- 来自 [globals](../essentials/toolbars-and-globals.md) 的工具栏菜单，例如主题或区域设置
 - 无障碍视觉模拟器
+- [标尺和 Measure](../essentials/measure-and-outline.md) 工具，以及[颜色拾取器](../essentials/color-picker.md)
+- 来自 [globals](../essentials/toolbars-and-globals.md) 的工具栏菜单，例如主题或区域设置
 - 右侧：以毫秒显示的渲染时间。在文档页面中，是包括其中所有故事在内的整个页面的时间。不含加载代码的时间
-- 同样在右侧：全屏、在新标签页中打开画布、复制故事链接；在开发服务器上，还有在编辑器中打开故事文件的按钮
+- 同样在右侧：重新加载故事（重新挂载）、全屏、在新标签页中打开画布、复制故事链接；在开发服务器上，还有在编辑器中打开故事文件的按钮
 
 放不下的工具会收进末尾的 **…** 按钮，较少使用的先收进去，因此工具栏不会横向滚动。其中有工具处于开启状态时，按钮会高亮显示。如果工具栏还能切换主题，背景和网格始终在这个按钮里。这种排列方式以及文档页上的同一个工具栏，是在 0.1.0-alpha.4 之后新增的（[更新内容](../whats-new.md)）。
 
@@ -60,13 +61,13 @@
 
 ## 插件面板 {#addon-panel}
 
-| 面板                    | 显示内容                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| 控件（Controls）        | 故事 args 的表单（[控件](../essentials/controls.md)）                                      |
-| 操作（Actions）         | 对 `onClick` 等回调 args 的调用（[操作](../essentials/actions.md)）                        |
-| 交互（Interactions）    | play 函数的每个步骤，带有单步调试器（[交互测试](../writing-tests/interaction-testing.md)） |
-| 无障碍（Accessibility） | 该故事的 axe-core 结果（[无障碍测试](../writing-tests/accessibility-testing.md)）          |
-| 代码（Code）            | 带有高亮的故事源代码（[“代码”面板](../writing-docs/code-panel.md)）                        |
+| 面板                    | 显示内容                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 控件（Controls）        | 故事 args 的表单（[控件](../essentials/controls.md)）                                                           |
+| 操作（Actions）         | 对 `onClick` 等回调 args 的调用（[操作](../essentials/actions.md)）                                             |
+| 交互（Interactions）    | play 函数的每个步骤，带有单步调试器（[交互测试](../writing-tests/interaction-testing.md)）                      |
+| 无障碍（Accessibility） | 该故事的 axe-core 结果，需要安装 `@soroe/addon-a11y`（[无障碍测试](../writing-tests/accessibility-testing.md)） |
+| 代码（Code）            | 带有高亮的故事源代码（[“代码”面板](../writing-docs/code-panel.md)）                                             |
 
 安装的插件可以添加自己的面板，例如显示设计稿的“设计”面板。
 
@@ -123,4 +124,4 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: f10f932b32f2 -->
+<!-- translated from: 9c3b508ac3b2 -->

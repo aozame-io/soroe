@@ -5,7 +5,7 @@
 
 ## Vitest {#vitest}
 
-在 `vitest.config.ts` 中添加插件：
+安装 Vitest 和它使用的 DOM（`bun add -d vitest happy-dom`），然后在 `vitest.config.ts` 中添加插件：
 
 ```ts nocheck
 import { soroeTest } from '@soroe/soroe/vitest';
@@ -56,7 +56,7 @@ export default defineConfig({
 
 ## bun test {#bun-test}
 
-不需要 Vitest：在测试之前用 happy-dom 注册 DOM，然后调用 `testAllStories()`。
+不需要 Vitest：安装 happy-dom 的注册包（`bun add -d @happy-dom/global-registrator`），在测试之前用它注册 DOM，然后调用 `testAllStories()`。
 
 ```toml file=bunfig.toml
 [test]
@@ -93,4 +93,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` 关闭无障碍检查                               |
 | `initialGlobals` | 应用于本次运行所有故事的 globals，优先于预览中的设置 |
 
-<!-- translated from: 4904231dac76 -->
+<!-- translated from: 554e936b1434 -->

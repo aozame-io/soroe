@@ -131,4 +131,4 @@ bunx soroe tools docs show --id button --storybookId design
 无需开发服务器），而 Storybook 使用 Vite 的模块图。审查保存在开发服务器的内存中，因此重新启动 `soroe dev` 会将其清除。`test run` 用 soroe 自己的运行器（无头
 Chrome）而不是 Vitest 运行故事，因此没有覆盖率摘要和未处理错误的部分；其无障碍违规显示 axe 的 `help` 文本和违规的影响程度，不包含每个元素的消息。
 
-<!-- translated from: c842d8bbe67b -->
+<!-- translated from: 9d9e3c6c3cf7 -->

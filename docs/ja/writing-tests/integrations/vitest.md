@@ -6,7 +6,7 @@
 
 ## Vitest {#vitest}
 
-`vitest.config.ts` にプラグインを足します。
+`bun add -d vitest happy-dom` で Vitest と DOM を入れてから、`vitest.config.ts` にプラグインを足します。
 
 ```ts nocheck
 import { soroeTest } from '@soroe/soroe/vitest';
@@ -60,7 +60,8 @@ Vitest のブラウザーモード（Vitest 4 以降）では、ストーリー�
 
 ## bun test {#bun-test}
 
-Vitest は要りません。テストの前に happy-dom で DOM を登録し、`testAllStories()` を呼びます。
+Vitest は要りません。`bun add -d @happy-dom/global-registrator` で happy-dom の登録用のパッケージを入れます。
+テストの前に DOM を登録し、`testAllStories()` を呼びます。
 
 ```toml file=bunfig.toml
 [test]
@@ -98,4 +99,4 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 | `a11y`           | `false` でアクセシビリティ検査を無効にする                       |
 | `initialGlobals` | その実行のすべてのストーリーの globals。プレビューのものより優先 |
 
-<!-- translated from: 4904231dac76 -->
+<!-- translated from: 554e936b1434 -->

@@ -146,6 +146,9 @@ These pages are written in Japanese:
 - [PLAN.md](./PLAN.md): design decisions
 - [STORYBOOK-PARITY.md](./STORYBOOK-PARITY.md): feature-by-feature comparison with Storybook
 - [ACCESSIBILITY.md](./ACCESSIBILITY.md): how Soroe's own screens meet WCAG 2.2 AA, criterion by criterion
+- [RELEASE.md](./RELEASE.md): how versions are published to npm
+- [TEST-QUALITY.md](./TEST-QUALITY.md): how well the tests catch bugs, checked by breaking the code on purpose
+- [AI-AGENTS.md](./AI-AGENTS.md): a survey of what Storybook and similar tools offer AI agents
 - [_translations.md](./_translations.md): how the Japanese and Chinese pages are kept up to date
 
 Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and

@@ -66,20 +66,21 @@ isolation.
 
 From left to right, the toolbar holds the tools that change how the canvas is shown:
 
-- reload the story (remount), zoom in, zoom out and reset;
+- zoom in, zoom out and reset the zoom;
 - the [background](../essentials/backgrounds.md) and grid;
-- the [measure and outline](../essentials/measure-and-outline.md) tools;
+- the [outline](../essentials/measure-and-outline.md) tool;
 - the [viewport](../essentials/viewport.md) size and rotation;
-- toolbar menus from your [globals](../essentials/toolbars-and-globals.md), such as a theme or locale;
 - the accessibility vision simulator;
+- the [rulers and measure](../essentials/measure-and-outline.md) tool and the [color picker](../essentials/color-picker.md);
+- toolbar menus from your [globals](../essentials/toolbars-and-globals.md), such as a theme or locale;
 - on the right: the render time in milliseconds, of the story or of the whole docs page with its stories. The time to
   load the code is not included;
-- also on the right: full screen, open the canvas in a new tab, copy the story link and, on the dev
-  server, open the story file in your editor.
+- also on the right: reload the story (remount), full screen, open the canvas in a new tab, copy the story link and,
+  on the dev server, open the story file in your editor.
 
 Tools that do not fit are behind the **…** button at the end, the less often used ones first, so the
 toolbar never scrolls sideways. The button is highlighted while one of the tools behind it is on. When
-the toolbar also switches the theme, the background and the grid are always there. This way of fitting,
+the toolbar also switches the theme, the background and the grid are always behind this button. This way of fitting,
 and the same toolbar on docs pages, were added after 0.1.0-alpha.4 ([what's new](../whats-new.md)).
 
 A docs page has the same toolbar. Tools that need a single story, such as the viewport, stay in their
@@ -87,13 +88,13 @@ place but are disabled.
 
 ## Addon panel
 
-| Panel         | Shows                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Controls      | A form for the story's args ([Controls](../essentials/controls.md))                                                 |
-| Actions       | Calls of callback args such as `onClick` ([Actions](../essentials/actions.md))                                      |
-| Interactions  | Each step of the play function, with a step debugger ([Interaction tests](../writing-tests/interaction-testing.md)) |
-| Accessibility | axe-core results for the story ([Accessibility tests](../writing-tests/accessibility-testing.md))                   |
-| Code          | The story's source, highlighted ([Code panel](../writing-docs/code-panel.md))                                       |
+| Panel         | Shows                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Controls      | A form for the story's args ([Controls](../essentials/controls.md))                                                                   |
+| Actions       | Calls of callback args such as `onClick` ([Actions](../essentials/actions.md))                                                        |
+| Interactions  | Each step of the play function, with a step debugger ([Interaction tests](../writing-tests/interaction-testing.md))                   |
+| Accessibility | axe-core results for the story, with `@soroe/addon-a11y` installed ([Accessibility tests](../writing-tests/accessibility-testing.md)) |
+| Code          | The story's source, highlighted ([Code panel](../writing-docs/code-panel.md))                                                         |
 
 Addons you install can add panels of their own, such as Design for a design file.
 

@@ -4,7 +4,7 @@ title: 用于 React、Preact 和 hono/jsx 的组件
 hero:
   name: Soroe UI
   text: 用于 React、Preact 和 hono/jsx 的组件
-  tagline: 72 个面向日常 Web 应用的无障碍组件。没有依赖，不用导入 CSS，也不必配置打包工具。
+  tagline: 80 多个面向日常 Web 应用的无障碍组件。没有依赖，不用导入 CSS，也不必配置打包工具。
   actions:
     - theme: brand
       text: 安装
@@ -87,4 +87,4 @@ Soroe 自己的界面就是用它做的。不使用 Soroe 目录也可以使用 
 
 在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中可以看到每个组件的每种状态。
 
-<!-- translated from: d868eb909cdc -->
+<!-- translated from: 4f41636b00ab -->

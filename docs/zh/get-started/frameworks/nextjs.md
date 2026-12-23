@@ -17,8 +17,8 @@ plugins = ["@soroe/soroe/nextjs/plugin"]
 env = "NEXT_PUBLIC_*"
 ```
 
-`nextjs({ strictMode: true })` 在 React 的 `<StrictMode>` 中渲染故事。预设在 `app/`、`src/`、`components/` 和 `ui/` 中查找故事。请从项目文件夹启动开发服务器，因为 `bunfig.toml` 中的插件
-列表是从那里读取的。使用 Tailwind CSS 时，其 PostCSS 插件与在 Next.js 中一样可用，也可以在同一列表中添加 `"bun-plugin-tailwind"`（参见
+`nextjs({ strictMode: true })` 在 React 的 `<StrictMode>` 中渲染故事。预设在 `app/`、`src/`、`components/` 和 `ui/` 中查找故事。无论从哪里启动命令，插件
+列表都从项目文件夹（`--cwd`）的 `bunfig.toml` 读取。使用 Tailwind CSS 时，其 PostCSS 插件与在 Next.js 中一样可用，也可以在同一列表中添加 `"bun-plugin-tailwind"`（参见
 [样式与 CSS](../../configure/styling-and-css.md)）。
 
 ## next.config {#nextconfig}
@@ -222,4 +222,4 @@ export function Logo() {
 
 使用 TypeScript 时，请安装 `next` 以使用它自己的类型，或在 `tsconfig.json` 中用 `paths` 让 `next/*` 模块指向模拟模块。
 
-<!-- translated from: df1b7ca517d3 -->
+<!-- translated from: ea44a8916125 -->

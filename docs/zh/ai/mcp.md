@@ -26,7 +26,7 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds`（布尔值）                                                          |
 | `docs-show`                 | `soroe tools docs show`                 | `id`（字符串，必填）；有 `refs` 时还有 `storybookId`                              |
 | `docs-show-story`           | `soroe tools docs show-story`           | `storyId`，或 `componentId` 和 `storyName`；有 `refs` 时还有 `storybookId`        |
-| `inspect-dom`               | `soroe tools inspect dom`（soroe 独有） | `storyId`（字符串，必填）、`args`、`globals`（对象）、`viewport`（字符串）        |
+| `inspect-dom`               | `soroe tools inspect dom`（Soroe 独有） | `storyId`（字符串，必填）、`args`、`globals`（对象）、`viewport`（字符串）        |
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                              |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上，另有 `path`（字符串），用于同时保存 PNG                                     |
 
@@ -60,4 +60,4 @@ export default defineConfig({
 **尚未支持**：静态构建或 `soroe preview` 中的 `/mcp`（请改为把构建结果中的[清单](./manifests.md)提供给 `@storybook/mcp`），以及登录需要身份验证的组合目录。
 对于后者，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 7b10d989d699 -->
+<!-- translated from: 06774c138f90 -->

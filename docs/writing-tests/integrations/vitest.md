@@ -7,7 +7,7 @@ way as in the catalog. Stories tagged `!test` are left out.
 
 ## Vitest
 
-Add the plugin to `vitest.config.ts`:
+Install Vitest and a DOM for it (`bun add -d vitest happy-dom`), then add the plugin to `vitest.config.ts`:
 
 ```ts nocheck
 import { soroeTest } from '@soroe/soroe/vitest';
@@ -62,7 +62,8 @@ happy-dom has no layout, so there the viewport changes nothing.
 
 ## bun test
 
-No Vitest needed: register a DOM with happy-dom before the tests, and call `testAllStories()`.
+No Vitest needed: install happy-dom's registrator (`bun add -d @happy-dom/global-registrator`), register a DOM with it
+before the tests, and call `testAllStories()`.
 
 ```toml file=bunfig.toml
 [test]
