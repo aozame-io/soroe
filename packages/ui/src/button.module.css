@@ -95,13 +95,16 @@
 
 /* The label stays, so that the button keeps its size and its name, but cannot be seen */
 .btn.is-busy,
-.btn.is-busy:hover:not(:disabled) {
+.btn.is-busy:hover:not(:disabled),
+.icon-btn.is-busy,
+.icon-btn.is-busy:hover:not(:disabled) {
   position: relative;
   color: transparent;
   cursor: default;
 }
 
-.btn.is-busy::after {
+.btn.is-busy::after,
+.icon-btn.is-busy::after {
   position: absolute;
   box-sizing: border-box;
   width: var(--soroe-icon-m);

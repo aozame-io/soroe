@@ -1433,6 +1433,46 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
+  'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
+    '已确认的操作正在进行。省略时，确认后对话框就会关闭。只要传入（`false` 也算），对话框就会保持打开：为 `true` 期间里面的内容都不能按，结束后自行关闭；有 `error` 时则保持打开。',
+  'Why it did not work, for the user. It shows over the buttons, and is read at once.':
+    '没有成功的原因，写给用户看。显示在按钮上方，并立即朗读。',
+  'Files are on their way, and no more can be added until that is over. Where more can be, leave it out and show each file in an `UploadList`.':
+    '文件正在上传，结束之前不能再添加。如果允许添加，请省略它，并用 `UploadList` 显示每个文件。',
+  'The new text is being saved: it shows already, and cannot be changed until that is over.':
+    '正在保存新的文字：它已经显示出来，结束之前不能修改。',
+  'Why it could not be saved, for the user. `value` shows again, and the field starts with the text that was not saved.':
+    '没有保存成功的原因，写给用户看。会重新显示 `value`，输入框从没有保存成功的文字开始。',
+  'The change is being saved: its knob turns, and a press does nothing until that is over. It keeps the focus, which a `disabled` one loses.':
+    '正在保存更改：滑块上有圆环转动，结束之前按下不起作用。与 `disabled` 不同，它会保留焦点。',
+  'What it does is going on: it turns, and another press does nothing. As in `Button`.':
+    '按下后的操作正在进行：圆环转动，再次按下不起作用。与 `Button` 相同。',
+  'What the files are, for screen readers: `Attachments`.':
+    '这些是什么文件，供屏幕阅读器使用：`Attachments`。',
+  'With it, a file that is on its way can be stopped.': '传入后，可以停止正在上传的文件。',
+  'With it, a file with an `error` gets a button that sends it again.':
+    '传入后，带有 `error` 的文件会有一个重新发送的按钮。',
+  'With it, a file that is not on its way can be taken off the list.':
+    '传入后，不在上传中的文件可以从列表中移除。',
+  'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
+    '正在获取数据：传入 `true`，或用来说明的文字。还没有行时，文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。',
+  'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
+    '数据没有获取到时写给用户的句子。优先于 `loading`。',
+  'What shows in place of the plot when there is no row, and nothing is loading or failed.':
+    '没有行，并且既不在加载也没有失败时，代替图表显示的内容。',
+  'More about it, such as the size.': '关于它的更多信息，例如大小。',
+  'A small picture of it. Without one, the sign of a file shows.': '它的小图。没有时显示文件图标。',
+  'It is on its way.': '正在上传。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
+    '已到达多少，从 0 到 1。省略时，用转动的圆环代替进度条。',
+  'Why it did not arrive, for the user: `The connection was lost.`':
+    '没有到达的原因，写给用户看：`The connection was lost.`',
+  'It is on its way to the server.': '正在发送到服务器。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns.':
+    '已到达多少，从 0 到 1。省略时显示转动的圆环。',
+  'Why it did not arrive, for the user. It shows in place of the `detail`.':
+    '没有到达的原因，写给用户看。代替 `detail` 显示。',
+  'With an `error`, a button that sends it again.': '与 `error` 一起传入时，显示重新发送的按钮。',
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',

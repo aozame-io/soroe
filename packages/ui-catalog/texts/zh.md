@@ -322,6 +322,10 @@
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
 
+## components-chat--loading
+
+更早的消息出现在其他消息的上方，`ChatMessages` 的 `loading` 和 `error` 也显示在那里。`ChatAttachment` 显示已到达多少（`busy`、`progress`），或没有到达的原因（`error`）。
+
 ## components-chatreactions
 
 人与人交流所需的组件，与 `Chat` 的组件一起使用：回应、回复、已读、正在输入、提及。把它们全部组合起来的界面见 `Examples/Messaging app`。
@@ -594,6 +598,14 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-drawer--busy
+
+传入 `busy` 后，对话框会一直打开，直到收到回应。这期间里面的内容都不能按。成功后会自行关闭。
+
+## components-drawer--failure
+
+没有成功时，对话框保持打开并显示 `error`，可以用同一个按钮重试。
+
 ## components-dropzone
 
 拖放文件的区域。
@@ -601,7 +613,12 @@
 - 里面有浏览器自带的"选择文件"按钮，无法拖动的人也能使用
 - 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
+- 上传期间用 `UploadList` 显示文件。传入 `busy` 后不能再添加
 - 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-dropzone--busy
+
+`busy` 期间不能再添加文件。焦点保留在浏览器的按钮上。
 
 ## components-emojipicker
 
@@ -804,6 +821,10 @@
 ## components-inlineedit--empty
 
 没有文字时，`placeholder` 说明这里该填什么。
+
+## components-inlineedit--failure
+
+保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
 
 ## components-keyboard
 
@@ -1259,6 +1280,14 @@
 
 立即生效的开关。在稍后提交的表单中，请使用复选框。
 
+## components-switch--busy
+
+正在保存更改时的样子：滑块上有圆环转动，按下不起作用，焦点保留。
+
+## components-switch--saving
+
+每次更改都会立即保存。保存期间按下不算，结束后再按才会更改。
+
 ## components-table
 
 把同类事物排在一起比较的表格。如果每个事物只有一个项目，用普通列表。
@@ -1480,6 +1509,23 @@
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
 
+## components-uploadlist
+
+选中的文件的列表，放在 `DropZone` 或 `FileField` 的下方。
+
+- 传入 `busy` 和 0 到 1 的 `progress` 时显示进度条。没有 `progress` 时，圆环会转动
+- `error` 说明文件没有到达的原因。传入 `onRetry` 后会显示重新发送的按钮
+- `onCancel` 停止正在上传的文件，`onRemove` 把文件从列表中移除
+- 已到达和失败的文件会向屏幕阅读器播报一次。它本身不发送任何内容，由应用来发送
+
+## components-uploadlist--default
+
+一个知道大小、正在上传的文件，一个不知道大小的，一个失败的，一个已到达的。
+
+## components-uploadlist--with-drop-zone
+
+与 `DropZone` 一起使用：先选的文件正在上传时，仍然可以添加文件。
+
 ## components-video
 
 带有自己按钮的视频组件，在每个浏览器中都一样。
@@ -1555,6 +1601,14 @@
 ## charts-barchart--many-rows
 
 行数多时柱子变细，只写出部分名称，在较窄的地方写得更少。没有数值的行没有柱子。
+
+## charts-barchart--loading
+
+获取数据期间，`loading` 的文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。
+
+## charts-barchart--failure
+
+`error` 说明什么没有获取到。传入 `onRetry` 后会显示重试按钮。
 
 ## charts-linechart
 

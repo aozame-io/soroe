@@ -108,6 +108,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Table to sort and select': '可排序、可选择的表格',
   Tree: '树',
   'Place to drop files': '拖放文件的区域',
+  'Files that are being sent': '正在上传的文件',
   'Drag to reorder': '拖动排序',
   'Row with actions behind it': '背后带操作的行',
   'Table to edit': '可编辑的表格',

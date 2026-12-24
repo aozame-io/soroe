@@ -154,6 +154,36 @@ export default function DeleteFile() {
 </ConfirmDialog>
 ```
 
+需要等待服务器的回应时，请传入 `busy`。不在等待时也要传入 `false`，这样按下按钮后对话框不会关闭。`busy` 为 `true` 期间，里面的内容都不能按，Escape 也不起作用。
+结束后对话框会自行关闭；如果有 `error`，则保持打开并显示这句话。请在同一次更新中把 `busy` 设为 `false` 并传入 `error`。
+
+```tsx file=src/DeleteReport.tsx live=260
+import { Button, ConfirmDialog } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function DeleteReport() {
+  const [state, setState] = useState<'ready' | 'deleting' | 'failed'>('ready');
+  const remove = () => {
+    setState('deleting');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <>
+      <Button opens="delete-report">Delete…</Button>
+      <ConfirmDialog
+        id="delete-report"
+        title="Delete “Report.pdf”?"
+        description="It is gone for everyone, and cannot be brought back."
+        confirmLabel="Delete"
+        onConfirm={remove}
+        busy={state === 'deleting'}
+        error={state === 'failed' ? 'It could not be deleted. Try again.' : undefined}
+      />
+    </>
+  );
+}
+```
+
 <!-- props: ConfirmDialog -->
 
 ## 在侧边 {#at-the-side}
@@ -301,4 +331,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 3364f19bafd7 -->
+<!-- translated from: cd49a2f797ad -->

@@ -1,5 +1,7 @@
 .inline-edit {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
   max-width: 100%;
 }
 
@@ -30,6 +32,11 @@
   outline-offset: -1px;
 }
 
+.text.is-busy {
+  cursor: default;
+  background: none;
+}
+
 .text > svg {
   flex: none;
   color: var(--soroe-text-muted);
@@ -41,6 +48,16 @@
 
 .is-empty .words {
   color: var(--soroe-text-muted);
+}
+
+/* Always there, so that a screen reader hears what comes into it */
+.error {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-danger);
+}
+
+.text + .error:not(:empty) {
+  margin-inline-start: var(--soroe-space-l);
 }
 
 /* As wide as its place, at the same spot as the text */
