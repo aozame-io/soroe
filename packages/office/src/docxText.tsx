@@ -83,7 +83,11 @@ function Picture({ view, inline }: { view: DocxView; inline: Inline & { type: 'p
 
 /** Stands for what cannot be shown, with what the file says about it. */
 function Missing({ what, alt }: { what: string; alt: string }) {
-  return <span className={s['missing']}>{alt === '' ? what : `${what}: ${alt}`}</span>;
+  return (
+    <span className={s['missing']} data-aside="">
+      {alt === '' ? what : `${what}: ${alt}`}
+    </span>
+  );
 }
 
 function styleOf(look: TextLook): Record<string, string> | undefined {
@@ -122,7 +126,7 @@ function One({ inline, view }: { inline: Inline; view: DocxView }) {
       return (
         <ruby>
           <Inlines inlines={inline.base} view={view} />
-          <rt>{inline.over}</rt>
+          <rt data-aside="">{inline.over}</rt>
         </ruby>
       );
     }
@@ -134,7 +138,7 @@ function One({ inline, view }: { inline: Inline; view: DocxView }) {
     }
     case 'note': {
       return (
-        <sup>
+        <sup data-aside="">
           <PlaceLink
             to={noteId(view.id, inline.note)}
             id={signId(view.id, inline.note)}

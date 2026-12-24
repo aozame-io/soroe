@@ -113,3 +113,14 @@ test('the words are there in three languages, and the app can replace any', () =
   ]);
   for (const words of [en, ja, zh]) expect(words.note(2) + words.backToText(2)).toMatch(/2.*2/u);
 });
+
+test('a comment names its place in each language', () => {
+  const said = [en, ja, zh].map((words) =>
+    [words.paragraph(2), words.table, 'B12'].map((place) => words.commentOn(place)),
+  );
+  expect(said).toEqual([
+    ['Comment on Paragraph 2', 'Comment on Table', 'Comment on B12'],
+    ['段落 2 にコメント', '表にコメント', 'B12 にコメント'],
+    ['评论第 2 段', '评论表格', '评论 B12'],
+  ]);
+});

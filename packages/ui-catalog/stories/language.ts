@@ -26,6 +26,8 @@ import { jaMarkdown } from './wordsMarkdownJa';
 import { zhMarkdown } from './wordsMarkdownZh';
 import { jaMessages } from './wordsMessagesJa';
 import { zhMessages } from './wordsMessagesZh';
+import { jaShare } from './wordsShareJa';
+import { zhShare } from './wordsShareZh';
 import { jaShow } from './wordsShowJa';
 import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
@@ -47,6 +49,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...jaDashboard,
     ...jaDrag,
     ...jaFiles,
+    ...jaShare,
   },
   zh: {
     ...zhAuth,
@@ -64,6 +67,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zhDashboard,
     ...zhDrag,
     ...zhFiles,
+    ...zhShare,
   },
 };
 

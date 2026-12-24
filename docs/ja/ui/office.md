@@ -75,9 +75,36 @@ export default function Sales() {
 
 文書は場所の幅に合わせた 1 枚の長い紙になります。見出し、番号の付いたリスト、表、画像、リンク、脚注、ルビ、簡単な数式を表示します。書き手がページを区切った所には破線が入ります。
 
-変更履歴はすべて承認したものとして表示します。足した文字は出て、消した文字は出ません。コメントは表示しません。
+変更履歴はすべて承認したものとして表示します。足した文字は出て、消した文字は出ません。
 
 見出し、リスト、表は本物の要素なので、スクリーンリーダーで順にたどれます。注の番号を押すと注へ、注の後ろの矢印を押すと本文へ移動します。
+
+## コメント {#comments}
+
+`comments` を渡すと、ブックのセルと文書の文章にコメントを付けられます。ほかのビューアーと同じように、コメントを保存するのはアプリです。アプリが渡すものと受け取るものは[ファイルへのコメント](./components/comments.md)にあります。
+
+```tsx file=src/Review.tsx
+import { DocxViewer, type DocxPlace } from '@soroe/office/react';
+import type { CommentThread } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Review() {
+  const [threads, setThreads] = useState<CommentThread<DocxPlace>[]>([]);
+  const onAdd = (text: string, place: DocxPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([...threads, { id, place, entries: [{ id, name: 'You', mine: true, text }] }]);
+  };
+  return <DocxViewer src="/files/report.docx" label="Report" comments={{ threads, onAdd }} />;
+}
+```
+
+- ブックではセルを選んで表の下のボタンを押す。`XlsxPlace` は、シートの名前の `sheet` と、`B12` のように Excel と同じ書き方をしたセルの名前の `cell` を持つ。結合したセルは左上のセルとして扱う
+- 文書では文章を選んで横に出るボタンを押すか、一覧のプラスを押してから段落を押す。`DocxPlace` は、段落、表、注を 1 から数えた番号の `block` を持つ
+
+コメントした文章は場所と一緒に保存するので、新しいファイルに替えてもコメントは同じ文章に付いていきます。文章が無くなったり変わったりしたコメントは、そのことを示して一覧に残します。
+ブックではシートを一度開いたときにそのシートの分が分かります。名前の変わったシートのコメントは、場所が無くなったものとして扱います。
+
+コメントはファイルとは別に保存します。Excel や Word がファイルの中に保存したコメントは読まず、ファイルへの書き込みもしません。
 
 ## ファイルのプレビューで使う {#in-a-preview-of-files}
 
@@ -105,8 +132,8 @@ export default function Preview({ files, open, onOpen }: Props) {
 ## 表示しないもの {#what-is-not-shown}
 
 - 両方: ファイルで指定されたフォント（文字はアプリのフォントで表示）、図形、グラフ、EMF・WMF・SVG の画像
-- Excel: 画像、コメント、条件付き書式の色、テーブルのスタイルの縞模様、フィルター、グループ化。画像やグラフがあるシートでは、表示していないことを下に書く
-- Word: 印刷したときの行とページの切れ目、ヘッダーとフッター、段組み、画像のまわりへの文字の回り込み
+- Excel: 画像、ファイルに保存されたコメント、条件付き書式の色、テーブルのスタイルの縞模様、フィルター、グループ化。画像やグラフがあるシートでは、表示していないことを下に書く
+- Word: ファイルに保存されたコメント、印刷したときの行とページの切れ目、ヘッダーとフッター、段組み、画像のまわりへの文字の回り込み
 
 検索と拡大はまだありません。パスワードの付いたファイルは開けません。
 
@@ -156,4 +183,4 @@ export default function Preview({ files, open, onOpen }: Props) {
 
 <!-- props: DocxViewerProps -->
 
-<!-- translated from: 7d07524debaa -->
+<!-- translated from: 9c68932312a9 -->
