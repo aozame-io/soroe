@@ -18,7 +18,7 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from '#icons';
-import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#soroe-ui';
+import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
 
 import type { DownloadKind } from './downloads';
 import type { ToolName } from './editor/editor';
@@ -153,14 +153,9 @@ export function DiagramBar(props: DiagramBarProps) {
           label={words.zoomOut}
           onClick={() => commands?.zoomBy(-1)}
         />
-        <button
-          type="button"
-          className={s['scale']}
-          title={words.actualSize}
-          onClick={() => commands?.zoomTo(1)}
-        >
+        <Tool className={s['scale']} title={words.actualSize} onClick={() => commands?.zoomTo(1)}>
           {percentOf(state?.view.scale ?? 1, locale)}
-        </button>
+        </Tool>
         <ToolButton
           icon={<ZoomInIcon />}
           label={words.zoomIn}

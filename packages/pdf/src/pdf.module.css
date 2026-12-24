@@ -408,12 +408,12 @@
   display: none;
 }
 
-/* As high as a control in both states, which also holds the spinner while it turns */
+/* As high in both states, and high enough for the corners of the spinner while it turns (28px) */
 .status {
   display: flex;
   gap: var(--soroe-space-s);
   align-items: center;
-  min-height: var(--soroe-control-s);
+  min-height: var(--soroe-control-l);
   margin: 0;
   color: var(--soroe-text-muted);
 }

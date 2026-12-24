@@ -1166,12 +1166,12 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '`focus` に書いたものだけを描きます。名前を挙げた国か、その地域の国です。',
   'What is in the middle of the map: a longitude (`150`), the code of a country (`JP`), or a place (`[139.7, 35.7]`: longitude, latitude). A flat map takes the meridian and is cut open on the other side of the globe; a round one has the place itself in its middle. Left out: the middle of `focus`, or Greenwich.':
     '地図の真ん中に来るもの。経度（`150`）、国のコード（`JP`）、場所（`[139.7, 35.7]`。経度、緯度の順）で書きます。平らな地図はその経線を真ん中にし、地球の反対側で切り開かれます。丸い地図はその場所が真ん中に来ます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
-  'How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, `equal-earth`, which keeps the areas.':
-    '地球を平らにする方法。平らな地図は `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`、丸い地図は `orthographic`（地球を外から見た形）と `azimuthal-equidistant`（真ん中からの距離が正しい）。省くと、面積が変わらない `equal-earth`。',
+  'How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`, `conic` for one country) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, that of `map`, or `equal-earth`, which keeps the areas.':
+    '地球を平らにする方法。平らな地図は `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`、`conic`（1 つの国の地図向き）、丸い地図は `orthographic`（地球を外から見た形）と `azimuthal-equidistant`（真ん中からの距離が正しい）。省くと `map` の図法。それも無ければ、面積が変わらない `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
-    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed`、日本の都道府県（`@soroe/maps/japan` の `japan`）、自分のデータも渡せます。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the parts of one country (`japan` of `@soroe/maps/japan`), or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed`、1 つの国の州や県（`@soroe/maps/japan` の `japan` など）、自分のデータも渡せます。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':

@@ -12,6 +12,8 @@ import type { Point } from './codec';
  * - `mercator`: shapes keep their angles, as on web maps; areas near the poles grow a lot.
  * - `mollweide`: areas keep their size, on an oval.
  * - `winkel-tripel`: nothing is kept exactly, and nothing is far off: the look of an atlas.
+ * - `conic`: areas keep their size, and one country keeps its shape too, with north at the top in its
+ *   middle (Albers). It is for a map of one country, whose latitudes it is fitted to.
  * - `orthographic`: the globe as it is seen from far away. One half of it is on the map.
  * - `azimuthal-equidistant`: the whole world on a disc, with every place as far from the middle, and in
  *   the direction, that it is on the globe.
@@ -22,8 +24,12 @@ export type MapProjection =
   | 'mercator'
   | 'mollweide'
   | 'winkel-tripel'
+  | 'conic'
   | 'orthographic'
   | 'azimuthal-equidistant';
+
+/** The two parallels that a cone cuts the globe at: between them, shapes are nearly true. */
+export type Parallels = readonly [south: number, north: number];
 
 /** The width of the whole world on the sheet, in the units of the SVG. */
 export const WIDTH = 9000;
@@ -34,7 +40,31 @@ const M = Math.sqrt(3) / 2;
 /** Mercator has no poles: the sheet ends here, as web maps do. */
 const MERCATOR_LIMIT = 85.05113;
 
-type Flat = (lon: number, lat: number) => Point;
+export type Flat = (lon: number, lat: number) => Point;
+
+/** Those of a map that does not say what its frame is. */
+const MIDDLE_LATITUDES: Parallels = [20, 50];
+
+/** The parallels for what lies between two latitudes: a sixth of the way from each. */
+export const parallelsOf = (frame: { south: number; north: number } | undefined): Parallels => {
+  if (frame === undefined) return MIDDLE_LATITUDES;
+  const part = (frame.north - frame.south) / 6;
+  return [frame.south + part, frame.north - part];
+};
+
+function conic([south, north]: Parallels): Flat {
+  const [first, second] = [Math.sin(south * RAD), Math.sin(north * RAD)];
+  // Parallels as far south as north of the equator would make a cone without a tip
+  const turn = (first + second) / 2 || 1e-6;
+  const base = 1 - first ** 2 + 2 * turn * first;
+  const unit = WIDTH / (2 * Math.PI) / turn;
+  const top = unit * Math.sqrt(base);
+  return (lon, lat) => {
+    const far = unit * Math.sqrt(Math.max(0, base - 2 * turn * Math.sin(lat * RAD)));
+    const angle = turn * lon * RAD;
+    return [far * Math.sin(angle), far * Math.cos(angle) - top];
+  };
+}
 
 /** The angle that Mollweide's oval is drawn by: `2t + sin(2t) = π sin(lat)`, by Newton's method. */
 function mollweideAngle(lat: number): number {
@@ -107,7 +137,7 @@ const roundOf = ({ radius, far }: Disc, tilt: number): Flat => {
   };
 };
 
-const SHEETS: Record<Exclude<MapProjection, Round>, Flat> = {
+const SHEETS: Record<Exclude<MapProjection, Round | 'conic'>, Flat> = {
   'equal-earth': (lon, lat) => {
     const t = Math.asin(M * Math.sin(lat * RAD));
     const [t2, t6] = [t * t, t ** 6];
@@ -138,9 +168,14 @@ const SHEETS: Record<Exclude<MapProjection, Round>, Flat> = {
   },
 };
 
-/** How a place is laid flat. `tilt` is the latitude in the middle, which only a round map has. */
-export const projectionOf = (name: MapProjection, tilt = 0): Flat =>
-  isRound(name) ? roundOf(DISCS[name], tilt) : SHEETS[name];
+/**
+ * How a place is laid flat. `tilt` is the latitude in the middle, which only a round map has, and
+ * `parallels` are those of `conic`.
+ */
+export function projectionOf(name: MapProjection, tilt = 0, parallels = MIDDLE_LATITUDES): Flat {
+  if (isRound(name)) return roundOf(DISCS[name], tilt);
+  return name === 'conic' ? conic(parallels) : SHEETS[name];
+}
 
 /** The place on the globe that a round map with `middle` in its middle has at `[x, y]`. Null beside the disc. */
 export function placeAt(

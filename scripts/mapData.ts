@@ -7,6 +7,8 @@
  *   1:50m, so every code is on the map.
  * - `detailed.ts`: the countries at 1:50m.
  * - `japan.ts`: the prefectures of Japan at 1:10m (./maps/prefectures.ts says what is changed there).
+ * - `united-states.ts`, `china.ts` and the others of ./maps/countryList.ts: the states or provinces of
+ *   one country at 1:10m, with fewer corners (./maps/topology.ts).
  * - `northernTerritories.ts`: the outlines of Etorofu, Kunashiri, Shikotan and the Habomai islands at
  *   1:50m, for `withNorthernTerritories`, which draws them as part of Japan where an app asks for it.
  *
@@ -23,6 +25,8 @@ import { join } from 'node:path';
 import { encodeRings } from '../packages/maps/src/geo/codec';
 import type { MapData, MapShape } from '../packages/maps/src/geo/data';
 import { isNorthernTerritory } from '../packages/maps/src/geo/northernTerritories';
+import { countryFile } from './maps/countries';
+import { COUNTRIES } from './maps/countryList';
 import { japanFile } from './maps/prefectures';
 import { joinAtSeam } from './maps/seam';
 import { readShapefile, sizeOf, type Feature } from './maps/shapefile';
@@ -119,10 +123,11 @@ ${lines.join('\n')}
 `;
 }
 
-const [small, medium, parts] = await Promise.all([
+const [small, medium, parts, partsWithLakes] = await Promise.all([
   download('110m', 'admin_0_countries'),
   download('50m', 'admin_0_countries'),
   download('10m', 'admin_1_states_provinces'),
+  download('10m', 'admin_1_states_provinces_lakes'),
 ]);
 const owners = ownersOf(medium);
 const light = small.map((feature) => shapeOf(feature, owners));
@@ -155,6 +160,12 @@ export const islands =
       shapes: [...light, ...added].toSorted(byId),
     }),
   ),
+  ...COUNTRIES.map((country) =>
+    Bun.write(
+      join(OUT, `${country.name}.ts`),
+      countryFile(country, country.hasLakes === true ? partsWithLakes : parts, VERSION),
+    ),
+  ),
   Bun.write(join(OUT, 'japan.ts'), japanFile(parts, VERSION)),
   Bun.write(
     join(OUT, 'detailed.ts'),
@@ -165,6 +176,8 @@ export const islands =
     }),
   ),
 ]);
+// The files as the formatter of the repository writes them
+await Bun.$`bun fmt --no-script ${OUT}`.quiet();
 process.stdout.write(
   `light: ${light.length} + ${added.length} shapes, detailed: ${medium.length}\n`,
 );

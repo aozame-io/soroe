@@ -1,24 +1,6 @@
 /* The shapes to put on the page */
 .find {
-  padding: var(--soroe-space-s) var(--soroe-space-s) 0;
-}
-
-.find-field {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--soroe-control-m);
-  padding: 0 var(--soroe-space-s);
-  font: inherit;
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-input-text);
-  background: var(--soroe-input-bg);
-  border: 1px solid var(--soroe-input-border);
-  border-radius: var(--soroe-radius-input);
-}
-
-.find-field:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
+  padding: var(--soroe-space-s);
 }
 
 .nothing {
@@ -31,52 +13,32 @@
   padding: var(--soroe-space-s);
 }
 
-.kind + .kind {
-  border-block-start: 1px solid var(--soroe-border);
+.kinds {
+  padding: 0 var(--soroe-space-s);
 }
 
-.kind-name {
-  padding: var(--soroe-space-xs) var(--soroe-space-s);
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-bold);
-  cursor: pointer;
+/* From the edge, and not from the words of the title: three beside each other */
+.kind {
+  margin-inline-start: calc(-1 * (var(--soroe-icon-m) + var(--soroe-space-s)));
 }
 
-.kind-name:hover {
-  background: var(--soroe-surface-hover);
-}
-
-.kind-name:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
-}
-
-.palette {
+.palette,
+.kind {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
   gap: var(--soroe-space-2xs);
+}
+
+.palette {
   padding: 0 var(--soroe-space-s) var(--soroe-space-s);
 }
 
-.shape {
-  display: grid;
-  place-items: center;
+/* Two classes: a `Tool` is a square of its own size */
+.palette .shape,
+.kind .shape {
+  width: auto;
   height: 2.5rem;
-  padding: 0;
-  color: var(--soroe-text);
   cursor: grab;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-s);
-}
-
-.shape:hover {
-  background: var(--soroe-surface-hover);
-}
-
-.shape:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
 }
 
 .icon {
@@ -130,30 +92,17 @@
   align-items: center;
 }
 
-.own-shape {
+.own .own-shape {
   display: flex;
   flex: 1;
   gap: var(--soroe-space-xs);
   align-items: center;
+  width: auto;
   min-width: 0;
-  height: 2.5rem;
   padding: 0 var(--soroe-space-2xs);
   font: inherit;
   font-size: var(--soroe-text-s);
-  color: inherit;
   cursor: grab;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-s);
-}
-
-.own-shape:hover {
-  background: var(--soroe-surface-hover);
-}
-
-.own-shape:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
 }
 
 /* White in both themes, as the page is */

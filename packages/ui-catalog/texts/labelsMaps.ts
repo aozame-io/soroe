@@ -15,6 +15,11 @@ export const MAPS_JA: Readonly<Record<string, string>> = {
   'Region Of Japan': '日本の 1 つの地方',
   'Small Countries': '小さい国',
   'Some Countries': 'いくつかの国',
+  'United States': 'アメリカ',
+  China: '中国',
+  'United Kingdom': 'イギリス',
+  France: 'フランス',
+  Germany: 'ドイツ',
 };
 
 export const MAPS_ZH: Readonly<Record<string, string>> = {
@@ -32,4 +37,9 @@ export const MAPS_ZH: Readonly<Record<string, string>> = {
   'Region Of Japan': '日本的一个地方',
   'Small Countries': '小国',
   'Some Countries': '若干国家',
+  'United States': '美国',
+  China: '中国',
+  'United Kingdom': '英国',
+  France: '法国',
+  Germany: '德国',
 };

@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { PencilIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { ToolButton } from '#soroe-ui';
+import { TextField, Tool, ToolButton } from '#soroe-ui';
 
 import type { Editor } from './editor/editor';
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
@@ -17,7 +17,7 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
   const { pages } = editor.diagram();
   const now = editor.page();
   const [naming, setNaming] = useState(false);
-  const fieldRef = useRef<HTMLInputElement>(null);
+  const tabsRef = useRef<HTMLSpanElement>(null);
   // Taking the field away blurs it, before the next drawing: then it is over already
   const isOpenRef = useRef(false);
   const name = (on: boolean): void => {
@@ -25,7 +25,7 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
     setNaming(on);
   };
   useEffect(() => {
-    const field = fieldRef.current;
+    const field = tabsRef.current?.querySelector('input') ?? null;
     if (!naming || field === null || field === field.ownerDocument.activeElement) return;
     // Set here and not drawn: hono/jsx knows no `defaultValue`
     field.value = now.name;
@@ -40,12 +40,11 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
   };
   return (
     <nav className={s['pages']} aria-label={words.pages}>
-      <span className={s['tabs']}>
+      <span ref={tabsRef} className={s['tabs']}>
         {pages.map((page) =>
           naming && page.id === now.id ? (
-            <input
+            <TextField
               key={page.id}
-              ref={fieldRef}
               className={s['page-name']}
               aria-label={words.renamePage}
               onBlur={named}
@@ -55,10 +54,10 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
               }}
             />
           ) : (
-            <button
+            <Tool
               key={page.id}
-              type="button"
               className={s['page']}
+              active={page.id === now.id}
               aria-current={page.id === now.id ? 'page' : undefined}
               onClick={(event: { detail: number }) => {
                 if (page.id !== now.id) editor.showPage(page.id);
@@ -67,7 +66,7 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
               }}
             >
               {page.name}
-            </button>
+            </Tool>
           ),
         )}
       </span>

@@ -45,6 +45,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Diagrams: '図',
     PDF: 'PDF',
     Maps: '地図',
+    'States and provinces': '州や省',
   },
   zh: {
     Welcome: '欢迎',
@@ -73,6 +74,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Diagrams: '绘图',
     PDF: 'PDF',
     Maps: '地图',
+    'States and provinces': '州和省',
   },
 };
 

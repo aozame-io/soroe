@@ -2,7 +2,7 @@
  * What the projections of `@soroe/maps` promise in docs/ui/maps.md, for every place on the globe.
  *
  *   azimuthal-equidistant around Tokyo: Paris is 97° away on the globe  → 97/180 of the radius
- *   equal-earth, mollweide: a small box at 60°N                  → as large as the same area at 0°
+ *   equal-earth, mollweide, conic: a small box at 60°N                  → as large as the same area at 0°
  *   a box on a round map: a place inside the box                 → inside its outline on the disc
  *
  * The expected answers do not follow the code: distances and directions come from the haversine
@@ -83,7 +83,7 @@ oracle({
   },
 });
 
-type EqualArea = ['equal-earth' | 'mollweide', number, number];
+type EqualArea = ['equal-earth' | 'mollweide' | 'conic', number, number];
 
 /** The area of a small box on the sheet, by the shoelace formula. */
 function areaOf(corners: readonly (readonly [number, number])[]): number {
@@ -97,9 +97,10 @@ function areaOf(corners: readonly (readonly [number, number])[]): number {
 
 oracle({
   law: 'For every small box, its area on an equal-area map is its share of the area of the globe',
-  authority: 'docs/ui/maps.md "How the globe is laid flat": equal-earth and mollweide keep areas',
+  authority:
+    'docs/ui/maps.md "How the globe is laid flat": equal-earth, mollweide and conic keep areas',
   inputs: tuple(
-    constantFrom('equal-earth' as const, 'mollweide' as const),
+    constantFrom('equal-earth' as const, 'mollweide' as const, 'conic' as const),
     integer({ min: -179, max: 178 }),
     integer({ min: -88, max: 87 }),
   ),
@@ -109,6 +110,9 @@ oracle({
     ['mollweide', 0, 0],
     ['mollweide', -179, -88],
     ['mollweide', 178, 87],
+    ['conic', 0, 0],
+    ['conic', -179, -88],
+    ['conic', 178, 87],
   ] satisfies EqualArea[],
   check: async ([name, west, south]: EqualArea) => {
     const flat = projectionOf(name);

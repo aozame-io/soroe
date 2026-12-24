@@ -207,6 +207,11 @@ test('the types fit each framework and refuse a wrong prop', async () => {
 import { detailed } from '@soroe/maps/detailed';
 import { japan, japanWithNorthernTerritories } from '@soroe/maps/japan';
 import { light } from '@soroe/maps/light';
+import { china, chinaWithTaiwan } from '@soroe/maps/china';
+import { france } from '@soroe/maps/france';
+import { germany } from '@soroe/maps/germany';
+import { unitedKingdom } from '@soroe/maps/united-kingdom';
+import { unitedStates } from '@soroe/maps/united-states';
 const data: MapRow[] = [{ country: 'JP', users: 1 }];
 const own: MapData = mapFromGeoJson([], { source: 'mine', id: (properties) => String(properties['code']) });
 export const all = [
@@ -215,6 +220,8 @@ export const all = [
   <WorldMap label="a" map={own} focus={{ west: 120, south: 20, east: 150, north: 50 }} onSelect={(id) => id.length} />,
   <WorldMap label="a" map={japan} focus="kanto" />,
   <WorldMap label="a" map={japanWithNorthernTerritories} />,
+  <WorldMap label="a" map={unitedStates} projection="conic" />,
+  ...[china, chinaWithTaiwan, france, germany, unitedKingdom].map((map) => <WorldMap label="a" map={map} />),
   ${use},
 ];`,
     );
