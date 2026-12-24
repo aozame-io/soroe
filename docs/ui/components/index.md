@@ -67,6 +67,7 @@ also has a table of the props, made from the source.
 - `CommentArea`, `CommentPin`, `CommentToggle`, `CommentOffer`, `useComments`, `quoteAt`, `findQuote`: [Comments on files](./comments.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `DragArea`, `DragHandle`: [Drag and drop](./drag-and-drop.md)
+- `DrawArea`, `drawingSvg`: [Drawing on photos and pages](./drawing.md)
 - `Dashboard`: [Dashboards](./dashboards.md)
 - `TiltCard`, `PaymentCard`, `MemberCard`, `Ticket`: [Cards and tickets](./cards.md)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)

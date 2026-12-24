@@ -1,6 +1,7 @@
+import { canvasScale } from '#ui/page/scale';
+
 /** The numbered pins on the elements that have notes. They let clicks through to the story. */
 import { followStory } from '../measure/follow';
-import { canvasScale } from '../measure/overlay';
 import { find } from './selector';
 import type { Pin } from './shared';
 

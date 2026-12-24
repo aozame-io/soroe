@@ -14,8 +14,8 @@
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
  *   scripts above import them only when a picker shows
- * - `drag.js`: drag and drop without a framework and without CSS. The components of each framework
- *   import it from here, so it is there once
+ * - `drag.js`, `draw.js`: drag and drop, and drawing, without a framework and without CSS. The
+ *   components of each framework import them from here, so they are there once
  * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
  *   The page inside takes it alone
  *
@@ -95,9 +95,8 @@ export const unstyled: BunPlugin = {
 const JSX = join(import.meta.dir, 'jsx');
 /** What `@soroe/ui/frame` is made from: it imports no framework. */
 export const FRAME_ENTRY = 'lib/frameChannel.ts';
-/** What `@soroe/ui/drag` is made from: neither does it. */
-export const DRAG_ENTRY = '../drag/index.ts';
-const DRAG_FILE = 'drag.js';
+/** What `@soroe/ui/drag` and `@soroe/ui/draw` are made from: neither do they. */
+export const PLAIN = { drag: '../drag/index.ts', draw: '../draw/index.ts' } as const;
 
 const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
   name: 'compiled-ui',
@@ -116,10 +115,10 @@ const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
       path: `${styles === 'none' ? '.' : '..'}/emoji/${basename(path)}.js`,
       external: true,
     }));
-    // Drag and drop is one copy too. The single file has it in itself, like the rest
+    // Drag and drop, and drawing, are one copy too. The single file has them in itself, like the rest
     if (styles !== 'none')
-      build.onResolve({ filter: /\/drag\/index$/u }, () => ({
-        path: `../${DRAG_FILE}`,
+      build.onResolve({ filter: /\/(?:drag|draw)\/index$/u }, ({ path }) => ({
+        path: `../${basename(dirname(path))}.js`,
         external: true,
       }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
@@ -205,14 +204,17 @@ const MINIFY = { whitespace: true, syntax: true, identifiers: false };
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources, data, drag] = await Promise.all([
+  const [css, sources, data, plain] = await Promise.all([
     pieces(),
     // `lib/indexColors.ts` and the like only pass on the names of others: index.js takes those from the
     // files with the code, which say for themselves whether they are for the browser
     find('*.tsx', 'lib/!(index[A-Z]*).{ts,tsx}'),
     emoji(),
-    outputs({ entrypoints: [join(JSX, DRAG_ENTRY)], minify: MINIFY }).then(
-      (files) => files.get('index.js') ?? '',
+    Promise.all(
+      Object.entries(PLAIN).map(async ([name, entry]) => {
+        const files = await outputs({ entrypoints: [join(JSX, entry)], minify: MINIFY });
+        return { file: `${name}.js`, js: files.get('index.js') ?? '' };
+      }),
     ),
   ]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
@@ -255,7 +257,7 @@ export async function buildUi(outdir: string): Promise<void> {
     outputs({ entrypoints: [join(JSX, FRAME_ENTRY)] }).then((files) =>
       write('frame.js', files.get('frameChannel.js') ?? ''),
     ),
-    write(DRAG_FILE, drag),
+    ...plain.map(({ file, js }) => write(file, js)),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...NAMED.map((framework) => write(`${framework}/${NO_STYLE}`, 'export {};\n')),
     write('hono/allStyles.js', `export const providerStyles = ${JSON.stringify(allCss)};\n`),
@@ -267,7 +269,10 @@ export async function buildUi(outdir: string): Promise<void> {
     ),
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, named(framework) ? 'named' : 'import', ...sources).then((files) => {
-        const index = indexOf(files, { path: `../${DRAG_FILE}`, js: drag });
+        const index = indexOf(
+          files,
+          plain.map(({ file, js }) => ({ path: `../${file}`, js })),
+        );
         // Each source file is an entry of the build, so that its code lands in a file of its own. One that
         // index.js does not name is loaded only by the others, if at all.
         const shown = [...files.keys()].filter((name) => index.includes(`'./${name}'`));

@@ -2079,6 +2079,24 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
   'The whole name of the button instead.': '改用的完整按钮名称。',
+  'What is drawn on: a photo, a page of a PDF, a plan, a card.':
+    '在什么上面绘制：照片、PDF 页面、图纸、卡片等。',
+  'What is under the drawing, for screen readers: `Photo of the kitchen`.':
+    '绘图下面的内容的名称，供屏幕阅读器使用，例如 `Photo of the kitchen`。',
+  'The drawing, if the app keeps it: what `onChange` told last, or what was saved. Plain data, for JSON, whose places are in thousandths of the width of what is drawn on.':
+    '由应用保存的绘图：`onChange` 最后给出的内容，或之前保存的内容。是可以转为 JSON 的普通数据，位置以被绘制内容宽度的千分之一为单位。',
+  'The drawing at the start, when the app only listens.':
+    '开始时显示的绘图，用于应用只接收 `onChange` 的情况。',
+  'Told the whole drawing after each stroke, text, erasing, undo and redo.':
+    '每次画线、写字、擦除、撤销和重做之后，会收到整个绘图。',
+  'The tools in the bar, in this order. `laser` leaves nothing in the drawing: it is for showing others.':
+    '工具栏中的工具，按此顺序排列。`laser` 用于向他人指示，不会留在绘图中。',
+  'The tool in hand at the start. With `none` a finger still scrolls the page over it.':
+    '开始时选中的工具。为 `none` 时，用一根手指仍可在上面滚动页面。',
+  'The colors to draw with, each with a name, in place of the six. The first is in hand at the start.':
+    '用来代替自带六种颜色的颜色及其名称。开始时选中第一个。',
+  'Only shows the drawing: no bar, and what is under it can be used.':
+    '只显示绘图：没有工具栏，下面的内容可以操作。',
   'The color of the card, for both themes or one for each. The text on it is black or white by itself.':
     '卡片的颜色。两种主题可以共用一个，也可以各用一个。上面的文字会自动变成黑色或白色。',
   'A picture over the whole front. Choose `color` close to it: the text is black or white after that.':

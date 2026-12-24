@@ -2,7 +2,9 @@
 
 /** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), along the shape of a map, or only while focused on a field's frame or on the cell that a table says the focus is in. */
 const FOCUSED = `(() => {
-  const el = document.activeElement;
+  let el = document.activeElement;
+  // In a shadow root (a drawing), the page only names what holds it
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   if (el === null || el === document.body) return null;
   const lined = (x) => {
     if (x === null || x === undefined) return false;

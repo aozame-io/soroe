@@ -1,9 +1,9 @@
 /** The draw addon on a page of the catalog's own (the grid, a comparison): one part of the page is drawn on (happy-dom). */
 import { afterEach, expect, test } from 'bun:test';
 
-import { type Hands, takeHands } from '../../../src/addons/draw/hands';
-import { createLayer } from '../../../src/addons/draw/layer';
-import { historyKey } from '../../../src/addons/draw/shared';
+import { type Hands, takeHands } from '../../../packages/ui/draw/hands';
+import { createLayer } from '../../../packages/ui/draw/layer';
+import { historyKey } from '../../../packages/ui/draw/pen';
 import { setupDom } from '../../dom';
 
 setupDom('<button id="tool">Dark mode</button><input id="field" /><div id="part"></div>');
@@ -51,7 +51,7 @@ function start(): { glass: HTMLElement; layer: ReturnType<typeof createLayer> } 
     hands,
     cross: { show: () => undefined, hide: () => undefined },
     historyKey,
-    within: true,
+    reach: 'part',
   });
   return { glass: layer.glass, layer };
 }
