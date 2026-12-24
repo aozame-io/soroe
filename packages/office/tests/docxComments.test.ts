@@ -152,7 +152,7 @@ describe('a new comment', () => {
     await show({ threads: [], onAdd });
     await click(one('[title="Comments"]'));
     await click(one('[data-new]'));
-    await click(button('Comment on paragraph 1'));
+    await click(button('Comment on Paragraph 1'));
     await write('A better title?');
     expect(onAdd.mock.calls[0]?.[1]).toMatchObject({
       block: 1,

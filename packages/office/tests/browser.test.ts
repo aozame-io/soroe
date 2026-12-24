@@ -180,6 +180,25 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(inSight, '1');
   }, 30_000);
 
+  test('a comment on a cell follows it, and the list goes to the sheet of another', async () => {
+    await open(framework, 'file=shops.xlsx&comments');
+    const pin = (text: string): string =>
+      `document.querySelector('[aria-label="Comment by Ada: ${text}"]')`;
+    // Row 7 in this file, and not row 6 as in the comment
+    expect(
+      await seen<string>(pin('Which?'), `${pin('Which?')}.closest('[role="gridcell"]').id`),
+    ).toEndWith('-6-2');
+    await view.evaluate(`document.querySelector('button[title="Comments"]').click()`);
+    const card = `document.querySelector('[data-comment="far"] button')`;
+    await seen(card, `${card}.click()`);
+    expect(
+      await seen<string>(
+        pin('Enough?'),
+        `document.querySelector('[aria-selected="true"][role="tab"]').textContent`,
+      ),
+    ).toBe('Staff');
+  }, 30_000);
+
   test('a preview of files opens both, as high as the room it has', async () => {
     await open(framework, 'file=shops.xlsx&preview');
     await seen(HAS('$128,400'), '1');

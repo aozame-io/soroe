@@ -11,3 +11,4 @@ export { OfficeStyles, type OfficeStylesProps } from './officeStyles';
 export type { OfficeViewerProps } from './viewerFrame';
 export type { OfficeOwnWords, OfficeWords } from './words';
 export { XlsxViewer, type XlsxViewerProps } from './xlsxViewer';
+export type { XlsxPlace } from './xlsxPlaces';

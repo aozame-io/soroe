@@ -47,6 +47,15 @@
   border-block-start: 1px solid var(--soroe-border);
 }
 
+/* The cells, and the sheets below them */
+.workbook {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 .sheet {
   flex: 1;
   min-height: 0;

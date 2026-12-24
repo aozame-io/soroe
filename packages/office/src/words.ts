@@ -29,6 +29,7 @@ export type OfficeWords = {
   table: string;
   /** While the reader points at the place of a comment, and the button for a place without pointing. */
   pickHint: string;
+  pickCell: string;
   commentOn: (place: string) => string;
   /** Why the file could not be shown. */
   errors: Readonly<Record<OfficeErrorKind, string>>;
@@ -52,7 +53,8 @@ export const en: OfficeWords = {
   paragraph: (number) => `Paragraph ${number}`,
   table: 'Table',
   pickHint: 'Select text, or press the paragraph to comment on.',
-  commentOn: (place) => `Comment on ${place.toLowerCase()}`,
+  pickCell: 'Press the cell to comment on.',
+  commentOn: (place) => `Comment on ${place}`,
   errors: {
     missing: 'The file was not found.',
     network: 'The file could not be loaded. Check the connection and try again.',
@@ -82,6 +84,7 @@ export const ja: OfficeWords = {
   paragraph: (number) => `段落 ${number}`,
   table: '表',
   pickHint: 'コメントする文字を選ぶか、段落を押してください。',
+  pickCell: 'コメントするセルを押してください。',
   commentOn: (place) => `${place}にコメント`,
   errors: {
     missing: 'ファイルが見つかりません。',
@@ -112,6 +115,7 @@ export const zh: OfficeWords = {
   paragraph: (number) => `第 ${number} 段`,
   table: '表格',
   pickHint: '请选择文字，或点按要评论的段落。',
+  pickCell: '请点按要评论的单元格。',
   commentOn: (place) => `评论${place}`,
   errors: {
     missing: '未找到文件。',

@@ -5,6 +5,7 @@ import { SheetView } from '#soroe-ui';
 
 import { cx } from './cx';
 import type { SheetData } from './sheet';
+import type { XlsxComments } from './useXlsxComments';
 import type { Workbook } from './workbook';
 import { cellStyle, columnName } from './xlsxLook';
 
@@ -18,7 +19,11 @@ export type XlsxSheetProps = {
   locale: string;
   /** What is said in place of a sheet with nothing in it. */
   empty: string;
+  noted: Pick<XlsxComments, 'table' | 'isNoted'>;
 };
+
+/** A line around a cell with a comment. Its color and its fill stay those of the file. On white paper, in both themes. */
+const NOTED = { boxShadow: 'inset 0 0 0 2px rgb(120 60 220)' };
 
 /** More than fits in a cell. A sheet full of the longest texts would be megabytes to lay out. */
 const MOST_LETTERS = 1000;
@@ -65,5 +70,19 @@ export function XlsxSheet(props: XlsxSheetProps) {
   // oxlint-disable-next-line react/hook-use-state -- made once, and never set again
   const [table] = useState(() => tableOf(props));
   if (props.data.rows === 0) return <p className={s['hint']}>{props.empty}</p>;
-  return <SheetView className={s['cells']} label={props.label} paper {...table} />;
+  const { noted } = props;
+  return (
+    <SheetView
+      className={s['cells']}
+      label={props.label}
+      paper
+      {...table}
+      {...noted.table}
+      cellStyle={(row, column) =>
+        noted.isNoted(row, column)
+          ? { ...table.cellStyle(row, column), ...NOTED }
+          : table.cellStyle(row, column)
+      }
+    />
+  );
 }

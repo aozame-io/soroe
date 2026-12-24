@@ -50,14 +50,18 @@ const about = {
 };
 /** Keeps the comments as an app would. */
 function Commented() {
-  const [threads, setThreads] = useState([
+  const isBook = name.endsWith('.xlsx');
+  const [threads, setThreads] = useState(isBook ? [
+    { id: 'one', place: { sheet: 'Sales', cell: 'C6', quote: { text: '-$4,200' } }, entries: [{ id: '1', name: 'Ada', text: 'Which?' }] },
+    { id: 'far', place: { sheet: 'Staff', cell: 'A2' }, entries: [{ id: '2', name: 'Ada', text: 'Enough?' }] },
+  ] : [
     { id: 'one', place: { block: 2, quote: { text: 'three of five shops' } }, entries: [{ id: '1', name: 'Ada', text: 'Which?' }] },
     { id: 'far', place: { block: 14 }, entries: [{ id: '2', name: 'Ada', text: 'Enough?' }] },
   ]);
   window.threads = threads;
   const onAdd = (text, place) =>
     setThreads([...threads, { id: 'new', place, entries: [{ id: '3', name: 'You', mine: true, text }] }]);
-  return <DocxViewer {...about} comments={{ threads, onAdd }} />;
+  return isBook ? <XlsxViewer {...about} comments={{ threads, onAdd }} /> : <DocxViewer {...about} comments={{ threads, onAdd }} />;
 }
 mount(
   <UiProvider>
