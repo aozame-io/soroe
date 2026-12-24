@@ -118,14 +118,31 @@ const SIGNS: Readonly<Record<number, string>> = {
   0xfe: '☑',
 };
 
-export function signOf(text: string): string {
-  return text.replaceAll(
+const SIGN_FONTS = /^(?:symbol|wingdings)/iu;
+
+/**
+ * The signs in a text of such a font. Word writes them at places of their own; other programs write the
+ * letter at the same place, and only the name of the font says that it is a sign.
+ */
+export function signOf(text: string, font = ''): string {
+  const signs = SIGN_FONTS.test(font)
+    ? text.replaceAll(/[!-\u00FF]/gu, (sign) =>
+        String.fromCodePoint((sign.codePointAt(0) ?? 0) + 0xf0_00),
+      )
+    : text;
+  return signs.replaceAll(
     /[\uF000-\uF0FF]/gu,
     (sign) => SIGNS[(sign.codePointAt(0) ?? 0) - 0xf0_00] ?? '•',
   );
 }
 
-type Level = { start: number; way: string; text: string; indent: number | undefined };
+type Level = {
+  start: number;
+  way: string;
+  text: string;
+  font: string | undefined;
+  indent: number | undefined;
+};
 type List = { counts: string; levels: Map<number, Level>; starts: Map<number, number> };
 
 /** Word has nine levels. More in a file, copied into each of its lists, would fill the memory. */
@@ -141,6 +158,7 @@ const levelOf = (node: XmlNode): Level => ({
   start: startIn(inside(node, 'start')) ?? 1,
   way: inside(node, 'numFmt')?.attrs['val'] ?? 'decimal',
   text: (inside(node, 'lvlText')?.attrs['val'] ?? '').slice(0, LONGEST_MARK),
+  font: inside(node, 'rPr', 'rFonts')?.attrs['ascii'],
   indent: paragraphOf(inside(node, 'pPr')).indent,
 });
 const levelsOf = (node: XmlNode | undefined): Map<number, Level> =>
@@ -193,7 +211,7 @@ export function numbersOf(numbering: XmlNode | undefined): Numbers {
       counts.set(level, (counts.get(level) ?? own.start - 1) + 1);
       // What is deeper begins again
       for (const at of counts.keys()) if (at > level) counts.delete(at);
-      if (own.way === 'bullet') return { mark: signOf(own.text), indent: own.indent };
+      if (own.way === 'bullet') return { mark: signOf(own.text, own.font), indent: own.indent };
       const mark = own.text.replaceAll(/%([1-9])/gu, (_, digit: string) => {
         const at = Number(digit) - 1;
         return written(counts.get(at) ?? startOf(at), list.levels.get(at)?.way ?? 'decimal');

@@ -112,7 +112,9 @@ function runOf(run: XmlNode, base: TextLook, context: InlineContext): Inline[] {
       }
       case 'sym': {
         const code = Number.parseInt(attrs['char'] ?? '', 16);
-        return code > 0 && code <= 0xff_ff ? text(signOf(String.fromCodePoint(code))) : [];
+        return code > 0 && code <= 0xff_ff
+          ? text(signOf(String.fromCodePoint(code), attrs['font']))
+          : [];
       }
       case 'footnoteReference':
       case 'endnoteReference': {

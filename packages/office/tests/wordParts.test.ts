@@ -57,6 +57,10 @@ describe('numbers', () => {
     ];
     expect(ways.map(([number, way]) => written(number, way))).toEqual(ways.map((way) => way[2]));
     expect(signOf('\uF0A7 \uF012 o')).toBe('▪ • o');
+    // As LibreOffice writes them: the letter at the same place, and the font
+    expect(signOf('l', 'Wingdings')).toBe('●');
+    expect(signOf('\u00B7', 'Symbol')).toBe('•');
+    expect(signOf('o', 'Courier New')).toBe('o');
   });
 });
 
