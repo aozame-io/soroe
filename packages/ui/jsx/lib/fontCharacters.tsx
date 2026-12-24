@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ChevronLeftIcon, ChevronRightIcon } from '#icons';
-import { useMemo, useRef, useState } from '#jsx';
+import { useEffect, useMemo, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { IconButton } from '../button';
@@ -11,6 +11,7 @@ import { CopyButton } from './copyButton';
 import { DataList } from './data';
 import { emojiMove } from './emojiKeys';
 import { codeOf, drawnOf, findCharacters, groupCharacters, isSeen, scriptName } from './fontText';
+import type { NotedCharacters } from './useFontComments';
 
 import s from './fontViewer.module.css';
 
@@ -45,10 +46,15 @@ function onKeyDown(e: Key): void {
   cells[to]?.focus();
 }
 
-type Props = { family: string; characters: readonly number[]; locale: string };
+type Props = {
+  family: string;
+  characters: readonly number[];
+  locale: string;
+  noted: NotedCharacters | undefined;
+};
 
 /** Every character the font has, by its script, with the code of the chosen one to copy. */
-export function FontCharacters({ family, characters, locale }: Props) {
+export function FontCharacters({ family, characters, locale, noted }: Props) {
   const words = useWords();
   const groups = useMemo(() => groupCharacters(characters), [characters]);
   const [group, setGroup] = useState('all');
@@ -65,6 +71,28 @@ export function FontCharacters({ family, characters, locale }: Props) {
     if (id === 'symbols') return words.fontSymbols;
     return id === 'other' ? words.fontOtherScripts : scriptName(id, locale);
   };
+  const goTo = noted?.goTo;
+  useEffect(() => {
+    if (goTo === undefined) return;
+    // Whatever was looked for would leave it out
+    setGroup('all');
+    setQuery('');
+    setPage(Math.floor(Math.max(0, characters.indexOf(goTo.character)) / PAGE));
+    setChosen(goTo.character);
+  }, [goTo, characters]);
+  const onChoose = noted?.onChoose;
+  useEffect(() => {
+    onChoose?.(chosen);
+  }, [onChoose, chosen]);
+  const wentRef = useRef<typeof goTo>(undefined);
+  useEffect(() => {
+    // Once it is drawn, on its page
+    if (goTo === undefined || goTo === wentRef.current || chosen !== goTo.character) return;
+    const cell = cellsRef.current?.querySelector('[aria-pressed="true"]');
+    if (cell === null || cell === undefined) return;
+    wentRef.current = goTo;
+    cell.scrollIntoView({ block: 'nearest' });
+  }, [goTo, chosen, page, group, query]);
   const turn = (by: 1 | -1): void => {
     const next = page + by;
     if (next < 0 || next >= pages) return;
@@ -134,20 +162,28 @@ export function FontCharacters({ family, characters, locale }: Props) {
           aria-label={words.fontCharacters}
           onKeyDown={onKeyDown}
         >
-          {shown.map((character) => (
-            <button
-              key={character}
-              type="button"
-              className={cx(s['cell'], character === chosen && s['is-chosen'])}
-              style={{ fontFamily: family }}
-              tabIndex={character === stop ? 0 : -1}
-              aria-pressed={character === chosen ? 'true' : 'false'}
-              aria-label={`${String.fromCodePoint(character)} ${codeOf(character)}`}
-              onClick={() => setChosen(character)}
-            >
-              {drawnOf(character)}
-            </button>
-          ))}
+          {shown.map((character) => {
+            const count = noted?.counts.get(character) ?? 0;
+            const name = `${String.fromCodePoint(character)} ${codeOf(character)}`;
+            return (
+              <button
+                key={character}
+                type="button"
+                className={cx(
+                  s['cell'],
+                  character === chosen && s['is-chosen'],
+                  (count > 0 || character === noted?.drafted) && s['is-noted'],
+                )}
+                style={{ fontFamily: family }}
+                tabIndex={character === stop ? 0 : -1}
+                aria-pressed={character === chosen ? 'true' : 'false'}
+                aria-label={count === 0 ? name : `${name}, ${words.commentCount(count)}`}
+                onClick={() => setChosen(character)}
+              >
+                {drawnOf(character)}
+              </button>
+            );
+          })}
           {shown.length === 0 ? <p className={s['none']}>{words.found(0)}</p> : null}
         </div>
         {chosen === undefined ? null : (
@@ -163,6 +199,7 @@ export function FontCharacters({ family, characters, locale }: Props) {
               ]}
             />
             <CopyButton key={chosen} text={String.fromCodePoint(chosen)} />
+            {noted?.below(chosen)}
           </div>
         )}
       </div>

@@ -17,6 +17,11 @@
   border-radius: var(--soroe-radius-m);
 }
 
+/* The list of comments scrolls beside the font: that takes a height */
+.viewer.has-comments {
+  height: 560px;
+}
+
 /* In a FilePreview, which has the height and the frame */
 .viewer.fills {
   height: 100%;
@@ -24,13 +29,34 @@
   border-radius: 0;
 }
 
-.name > strong {
-  font-size: var(--soroe-text-l);
-  font-weight: var(--soroe-weight-bold);
+.name {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
 }
 
 .name > span {
+  flex: 1;
+  min-width: 0;
   color: var(--soroe-text-muted);
+}
+
+.name strong {
+  font-size: var(--soroe-text-l);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text);
+}
+
+/* Beside the list of comments, or alone */
+.view {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Room for the lines around what has the focus, which would be cut where it scrolls */
+.has-comments .view {
+  padding-block: var(--soroe-space-2xs);
+  padding-inline: var(--soroe-space-2xs) var(--soroe-space-m);
 }
 
 .tabs {
@@ -194,6 +220,11 @@
   border-color: var(--soroe-accent-text);
 }
 
+/* A corner is turned down where somebody commented */
+.cell.is-noted {
+  background-image: linear-gradient(to bottom left, var(--soroe-accent) 0 8px, transparent 8px);
+}
+
 .none {
   grid-column: 1 / -1;
   margin: 0;
@@ -217,4 +248,12 @@
   background: var(--soroe-bg);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
+}
+
+/* The marks of the comments on the chosen character, and the button for another */
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+  align-items: center;
 }

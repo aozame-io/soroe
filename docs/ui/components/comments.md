@@ -81,7 +81,8 @@ export default function Prices({ text }: { text: string }) {
 For files in a [`FilePreview`](./files.md#with-viewers), give `comments` where the viewer is drawn:
 `{ ...csvFiles, view: (text, file) => <CsvViewer text={text} label={file.name} comments={commentsOf(file)} /> }`.
 
-The [viewers for Excel and Word](../office.md#comments) take `comments` too, with places of their own.
+The [viewers for Excel and Word](../office.md#comments) take `comments` too, with places of their own, and so does the
+[viewer for fonts](./fonts.md#comments).
 
 ## What the app gives
 
