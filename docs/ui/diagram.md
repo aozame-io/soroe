@@ -107,6 +107,15 @@ shows with which.
 On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
 
+## Bending a line
+
+A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece
+across, and the dot in the middle of a straight piece to make a corner there. A corner that you drag back to the
+straight way is gone. The dot below its text moves the text along the line, or beside it.
+
+The format panel does the same without a mouse. “Way of the line” has the place of each corner in numbers, and
+buttons that add a corner, turn the line around, and let it find its own way again.
+
 ## Lining up, groups and layers
 
 With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the
@@ -198,8 +207,7 @@ after `@soroe/ui/styles.css`.
 
 ## Not here yet
 
-Corners of a line moved by hand, lines that go around other shapes, libraries of shapes, PNG and PDF, and working on
-a drawing together. Corners that a file already has are drawn and kept.
+Lines that go around other shapes, libraries of shapes, PNG and PDF, and working on a drawing together.
 
 ## Props
 

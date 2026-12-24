@@ -183,6 +183,20 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await view.evaluate<number>('window.edits')).toBe(2);
   }, 30_000);
 
+  test('bends a line with the mouse, and lets it go its own way again', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    const [x, y] = await spotOf('[data-thing="l"]');
+    await view.click(x - 40, y);
+    const [atX, atY] = await spotOf('[data-bend]');
+    await drag([atX, atY], [atX, atY + 80]);
+    expect(await seen<string>('window.edits === 1', 'window.file')).toMatch(
+      /<Array as="points"><mxPoint x="230" y="150"\/>/u,
+    );
+    await seen(`document.querySelector('[aria-label="Corner 1"] input')?.value === '230'`, '1');
+    await press('[aria-label="Let it find its own way"]');
+    expect(await seen<string>('window.edits === 2', 'window.file')).not.toContain('points');
+  }, 30_000);
+
   // hono/jsx takes the listener of an effect off some 20 ms before it puts the next one on
   test('the search hears its keys also while it draws what a letter has changed', async () => {
     await view.navigate(`${app.url}${framework}.html`);

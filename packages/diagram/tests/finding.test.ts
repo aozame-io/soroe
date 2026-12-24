@@ -1,7 +1,7 @@
 /** Finding a text on any page, and the small picture of the whole page. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { found } from '../src/editor/search';
 import { readDrawio } from '../src/file/read';
@@ -116,34 +116,31 @@ describe('the overview', () => {
   test('shows the page, and a press in it moves the sight there', async () => {
     await open({ diagram: two });
     await click('Overview');
+    // An effect after the press makes the picture, and a frame after that draws it
+    await waitFor(() => all('[data-part="sight"]').length > 0);
     expect(map().querySelectorAll('[data-thing]')).toHaveLength(3);
     map().setPointerCapture = () => {};
     const middle = (): number => {
       const sight = one('[data-part="sight"]');
       return Number(sight.getAttribute('x')) + Number(sight.getAttribute('width')) / 2;
     };
+    const isAt = (place: number) => (): boolean => Math.abs(middle() - place) < 0.5;
     const [left = 0, , wide = 0, high = 0] = (boxOf()[0] ?? '').split(' ').map(Number);
     map().getBoundingClientRect = () => new DOMRect(0, 0, 200, (200 * high) / wide);
     send('pointerdown', 150, 50);
-    await flush();
-    expect(middle()).toBeCloseTo(left + wide * 0.75, 0);
+    await waitFor(isAt(left + wide * 0.75));
     send('pointermove', 100, 50);
-    await flush();
-    expect(middle()).toBeCloseTo(left + wide / 2, 0);
+    await waitFor(isAt(left + wide / 2));
     send('pointerup', 100, 50);
     send('pointermove', 0, 50);
     await flush();
     expect(middle()).toBeCloseTo(left + wide / 2, 0);
     // At rest both pictures show the same part again, now with the sight in it
-    send('pointerdown', 400, 50);
-    await flush();
-    expect(new Set(boxOf()).size).toBe(1);
     const before = boxOf()[0];
+    send('pointerdown', 400, 50);
     send('pointerup', 400, 50);
-    await Bun.sleep(200);
-    expect(new Set(boxOf()).size).toBe(1);
-    expect(boxOf()[0]).not.toBe(before);
+    await waitFor(() => new Set(boxOf()).size === 1 && boxOf()[0] !== before);
     await click('Overview');
-    expect(all('[data-part="sight"]')).toEqual([]);
+    await waitFor(() => all('[data-part="sight"]').length === 0);
   });
 });

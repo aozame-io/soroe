@@ -4,6 +4,7 @@ import { isHandle } from '../canvas/handles';
 import { picked } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { endAt } from '../model';
+import { bending, movingText } from './bending';
 import type { Commands } from './commands';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
@@ -17,11 +18,15 @@ const isSide = (name: string | undefined): name is Side =>
 function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | undefined {
   const grip =
     at.target instanceof Element
-      ? at.target.closest<SVGElement>('[data-handle],[data-side],[data-turn],[data-end]')
+      ? at.target.closest<SVGElement>(
+          '[data-handle],[data-side],[data-turn],[data-end],[data-bend],[data-text]',
+        )
       : null;
   if (grip === null) return undefined;
-  const { handle, side, turn, end } = grip.dataset;
+  const { handle, side, turn, end, bend, text } = grip.dataset;
   if (handle !== undefined && isHandle(handle)) return resizing(tools, at, handle);
+  if (bend !== undefined) return bending(tools, at, bend);
+  if (text !== undefined) return movingText(tools, at);
   if (turn !== undefined) return turning(tools, at);
   if (end === 'from' || end === 'to') return reconnecting(tools, end);
   const [id] = tools.editor.selection();

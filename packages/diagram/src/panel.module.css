@@ -91,6 +91,21 @@
   width: 4.5em;
 }
 
+.corner {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+}
+
+.corner .row {
+  gap: var(--soroe-space-xs);
+}
+
+.corner .number {
+  width: 4.5em;
+}
+
 .layers {
   display: flex;
   flex-direction: column;
