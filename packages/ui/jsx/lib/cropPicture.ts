@@ -4,6 +4,7 @@
  * but its pixels gets out, so not where and when a photo was taken. Nothing is sent anywhere.
  */
 import { outSize, placing, type Area, type Crop } from './cropMath';
+import type { ImageDecode } from './imageDecode';
 
 /** A picture ready to be cut: drawn the right way up, no side longer than the limit. */
 export type CropSource = Area & {
@@ -62,7 +63,7 @@ export function whyNot(file: PictureFile): PictureError {
 /** Other pages' files are asked for without cookies, so that their pixels may be read. */
 const isOwn = (address: string): boolean => /^(?:data|blob):/u.test(address);
 
-function decode(address: string): Promise<HTMLImageElement> {
+function load(address: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     if (!isOwn(address)) img.crossOrigin = 'anonymous';
@@ -75,12 +76,28 @@ function decode(address: string): Promise<HTMLImageElement> {
 
 /**
  * Reads the picture and draws it, the right way up (the browser turns a photo as its EXIF data
- * says), with no side longer than `limit` pixels. Rejects with a `PictureError`.
+ * says), with no side longer than `limit` pixels. Rejects with a `PictureError`. `decode` is the
+ * app's own decoder: it is asked once, and only for a file that the browser did not show.
  */
-export async function readPicture(file: PictureFile, limit: number): Promise<CropSource> {
-  const address = typeof file === 'string' ? file : URL.createObjectURL(file);
+export async function readPicture(
+  file: PictureFile,
+  limit: number,
+  decode?: ImageDecode,
+): Promise<CropSource> {
+  // The addresses that are made here, to be given back when the picture is drawn
+  const own: string[] = [];
+  const addressOf = (picture: PictureFile): string => {
+    if (typeof picture === 'string') return picture;
+    const made = URL.createObjectURL(picture);
+    own.push(made);
+    return made;
+  };
   try {
-    const img = await decode(address);
+    const address = addressOf(file);
+    const img = await load(address).catch(async (error: unknown) => {
+      if (decode === undefined) throw error;
+      return load(addressOf(await decode(address)));
+    });
     const { naturalWidth, naturalHeight } = img;
     // A drawing without a size of its own has none to cut from
     if (naturalWidth === 0 || naturalHeight === 0) throw new Error('no size');
@@ -99,7 +116,7 @@ export async function readPicture(file: PictureFile, limit: number): Promise<Cro
     // oxlint-disable-next-line typescript/only-throw-error -- the reason is data for the page, not a fault of the code
     throw whyNot(file);
   } finally {
-    if (typeof file !== 'string') URL.revokeObjectURL(address);
+    for (const made of own) URL.revokeObjectURL(made);
   }
 }
 

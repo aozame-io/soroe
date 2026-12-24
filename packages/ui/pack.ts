@@ -183,6 +183,7 @@ export async function packUi(outdir: string): Promise<void> {
       'frame.d.ts',
       'styles',
       'styles.css',
+      'emoji',
       'fonts',
       'fonts.css',
       ...TEXTS,
@@ -215,6 +216,7 @@ export async function packUi(outdir: string): Promise<void> {
       }),
     ),
     write('styles/package.json', { sideEffects: true }),
+    write('emoji/package.json', { type: 'module', sideEffects: false }),
   ]);
 }
 

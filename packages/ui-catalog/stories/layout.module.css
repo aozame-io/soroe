@@ -119,3 +119,8 @@
 .reply > * {
   max-width: 100%;
 }
+
+/* As wide as the list beside a conversation */
+.side {
+  max-width: 340px;
+}

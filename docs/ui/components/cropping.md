@@ -50,8 +50,9 @@ Only the small picture that `onSave` gets. The file that was chosen is read and 
 - A photo that a phone stored on its side is turned upright first
 - A large photo is made smaller before it is shown (to 4,096 pixels on its longer side), so a phone does not run out of memory.
   `maxFileSize` is rarely needed for that reason
-- A format the browser does not open, such as HEIC outside Safari, is said by name in the dialog. Soroe UI does not convert it:
-  let the person choose another file, or take the original on your server and convert it there
+- A format the browser does not open, such as HEIC outside Safari, is said by name in the dialog. Soroe UI does not convert it.
+  With `decode` your app does, in the browser too: see [Pictures the browser does not know](#pictures-the-browser-does-not-know).
+  Without it, the person chooses another file
 - An SVG is drawn as a picture and comes out as pixels. Scripts in it do not run
 
 Check on the server too. What arrives there is whatever a client sends: measure the size, read the format from the bytes, and
@@ -105,6 +106,33 @@ export default function CoverCrop() {
   with the `format`, or `'unreadable'`. `ImageCrop` says both in the frame, with `Try again` for an address
 - `toBlob` takes `width` in pixels (left out: every pixel that is in the frame), `type`, `quality` from 0 to 1, and `background`,
   the color behind a JPEG, which has no clear pixels
+
+### Pictures the browser does not know
+
+A photo of an iPhone is often HEIC, which most browsers do not open. `decode` on `AvatarUpload`, and in the options of
+`useImageCrop`, is the same function as on [`Image`](./media.md#formats-the-browser-does-not-know): it gets the address of the file
+and gives back one the browser can show, or a `Blob` with a PNG, a JPEG or a WebP. This one uses
+[heic-to](https://github.com/hoppergee/heic-to) (LGPL-3.0, 3 MB, and HEVC has patent terms):
+
+```tsx nocheck
+import { AvatarUpload, type ImageDecode } from '@soroe/ui/react';
+
+const heic: ImageDecode = async (src) => {
+  const { heicTo } = await import('heic-to');
+  const file = await (await fetch(src)).blob();
+  return heicTo({ blob: file, type: 'image/jpeg', quality: 0.9 });
+};
+
+export default function Photo({ save }: { save: (picture: Blob) => Promise<void> }) {
+  return (
+    <AvatarUpload name="Aiko Tanaka" onSave={save} decode={heic} accept="image/*,.heic,.heif" />
+  );
+}
+```
+
+- It is asked only after the browser failed, once for each file, and again on `retry()`. Until it is done the picture is loading
+- When it throws, or gives something the browser does not show either, the dialog says so as it does without it
+- `accept` with the endings lets the person choose such files where the system does not know them as pictures
 
 ### Moving, zooming and turning
 

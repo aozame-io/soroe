@@ -228,7 +228,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+F                     | Finds a text                                                      |
 | Shift+1                    | Shows everything                                                  |
 
-On a Mac, ⌘ is used in place of Ctrl. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
+On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
 that opens the field itself comes before the input method. Copies go through the clipboard as the text of a
 `.drawio` file.
 
@@ -266,6 +266,12 @@ shapes and the format panel lie over the drawing, and are closed at first.
 The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
 `words` replaces single words: `words={{ save: 'Publish' }}`. The panels follow the theme. The page stays white in
 the dark theme too, because the colors of a drawing are those of its file.
+
+## Large drawings
+
+From 300 shapes and lines on, only those in and around the part in sight are put on the page. The others follow as
+the view comes near them. The overview, the search and the saved files always have everything. In a test of your own,
+bring a shape into sight before you look for its element.
 
 ## On a server
 

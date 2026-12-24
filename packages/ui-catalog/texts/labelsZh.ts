@@ -163,6 +163,9 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Infinite Scroll': '无限滚动',
   'Load More Button': '“加载更多”按钮',
   'Sorted By You': '由你排序',
+  'As A Reaction': '用作回应',
+  'In A Chat Field': '在聊天输入框中',
+  'Recent And Tone': '最近使用与肤色',
   'Remove From Device': '从设备移除',
   Switch: '切换账号',
   'Choose A Team': '选择团队',
@@ -293,8 +296,4 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Save: '导出',
   'Save Fails': '保存失败时',
   Square: '方形',
-  Approval: '询问许可',
-  'Reply Actions': '回复下方的按钮',
-  'Thought And Sources': '思考过程与来源',
-  Tools: '工具',
 };

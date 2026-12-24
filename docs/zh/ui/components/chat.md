@@ -1,6 +1,6 @@
 # 聊天
 
-与助手或其他人的对话：消息列表，以及用来写下一条消息的输入框。组件只负责绘制对话，不会向任何地方发送内容。消息由应用保存，应用在 `onSend` 中与自己的服务器或模型通信，再把消息交回给组件。
+与助手或其他人的对话：消息列表，以及用来写下一条消息的输入框。组件只负责绘制对话，不会向任何地方发送内容。消息由应用保存，应用在 `onSend` 中与自己的服务器或模型通信，再把消息交回给组件。人与人之间需要的回应、回复、已读等，见[消息往来](./messaging.md)。
 
 ```tsx file=src/Assistant.tsx live=420
 import { Chat, ChatInput, ChatMessage, ChatMessages } from '@soroe/ui/react';
@@ -95,7 +95,8 @@ export default function Streaming({ question, answer, isArriving, onAsk, onStop 
 - `busy`：自己的消息正在发送。只有耗时稍长时，才会在消息下方显示
 - `error`：出了什么问题，以及该怎么做。有 `onRetry` 时，旁边会显示重试按钮
 
-仍在加载的历史记录，或加载更早消息的按钮，作为 `ChatMessages` 的第一个子元素放入。
+正在加载更早的消息时，给 `ChatMessages` 传入 `loading`；没有加载成功时，传入 `error` 和 `onRetry`。它们显示在其他消息的上方。
+之后到达的更早消息不会像新消息那样被朗读。加载更早消息的按钮作为第一个子元素放入。
 
 ## 输入框 {#the-field}
 
@@ -153,6 +154,9 @@ export default function WithFiles() {
 
 麦克风等其他按钮放在 `tools` 中。
 
+发送文件期间，给 `ChatAttachment` 传入 `busy`；知道进度时，再传入 0 到 1 的 `progress`。`error` 说明没有发送成功的原因，
+传入 `onRetry` 后会显示重试按钮。
+
 <!-- props: ChatAttachment -->
 
 ## 建议 {#suggestions}
@@ -161,4 +165,4 @@ export default function WithFiles() {
 
 <!-- props: ChatSuggestions -->
 
-<!-- translated from: 6b74ad58446c -->
+<!-- translated from: 09fa1ecbac43 -->

@@ -11,9 +11,10 @@ import { copied, inserted, moved, renamed } from './edits';
 /** The things that were chosen themselves, and not something they lie in. */
 export function topmost(page: Page, ids: readonly string[]): string[] {
   const family = familyOf(page.things);
+  const chosen = new Set(ids);
   return ids.filter((id) => {
     const thing = family.byId.get(id);
-    return thing !== undefined && !around(family, thing).some((outer) => ids.includes(outer.id));
+    return thing !== undefined && !around(family, thing).some((outer) => chosen.has(outer.id));
   });
 }
 

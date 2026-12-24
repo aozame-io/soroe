@@ -74,6 +74,7 @@ export type { Tokens } from './lib/tokens';
 export { useLocale, useUi, type Theme, type Ui } from './lib/context';
 export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
 export { AppLayout, type AppLayoutProps } from './lib/appLayout';
+export { BottomNav, type BottomNavItem, type BottomNavProps } from './lib/bottomNav';
 export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
 export { Card, type CardProps } from './lib/card';
@@ -141,12 +142,8 @@ export {
   type ChatProps,
   type ChatSuggestionsProps,
 } from './lib/chat';
-export {
-  ChatAttachment,
-  ChatInput,
-  type ChatAttachmentProps,
-  type ChatInputProps,
-} from './lib/chatInput';
+export { ChatAttachment, type ChatAttachmentProps } from './lib/chatAttachment';
+export { ChatInput, type ChatInputProps } from './lib/chatInput';
 export * from './lib/indexAssistant';
 export * from './lib/indexVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
@@ -231,7 +228,7 @@ export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
-export { Board, type BoardColumn, type BoardProps } from './lib/board';
+export * from './lib/indexDashboard';
 export {
   Schedule,
   type ScheduleEvent,
@@ -246,27 +243,9 @@ export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export * from './lib/indexTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
-export { Frame, type FrameProps } from './lib/frame';
-export type { FrameSandbox } from './lib/frameParts';
-export { useFrameLink } from './lib/useFrameLink';
-export {
-  connectFrame,
-  connectParent,
-  frameLink,
-  frameScript,
-  isFrameError,
-  type FrameCalls,
-  type FrameError,
-  type FrameErrorCode,
-  type FrameLink,
-  type FrameLinkEvents,
-  type FrameLinkOptions,
-  type FrameMethods,
-  type FrameRemote,
-  type FrameScript,
-  type FrameTakes,
-  type ParentLink,
-  type ParentLinkOptions,
-} from './lib/frameChannel';
+export * from './lib/indexFrame';
+export * from './lib/indexMessages';
+export * from './lib/indexEmoji';
+export * from './lib/indexFiles';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
 export * from './lib/indexKeyboard';

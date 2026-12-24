@@ -1,16 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ArrowDownIcon } from '#icons';
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
+import { useContext, useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { Button } from '../button';
 import { Icon } from '../icon';
 import { lookOf, type LookProps } from '../look';
 import { followEnd, type Follow } from './chatFollow';
-import { ChatListContext, type ChatList } from './chatList';
+import { ChatListContext, useChatList } from './chatList';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 
 import s from './chat.module.css';
 
@@ -27,7 +29,7 @@ export function Chat({ children, ...look }: ChatProps) {
   return <div {...lookOf(s['chat'], look)}>{children}</div>;
 }
 
-export type ChatMessagesProps = {
+export type ChatMessagesProps = LoadProps & {
   /** What the conversation is, for screen readers: `Conversation with Soroe`. */
   label: string;
   /** `ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones. */
@@ -39,41 +41,40 @@ export type ChatMessagesProps = {
 /**
  * The messages, in a list that scrolls. It stays at the end while messages come in, until the reader
  * scrolls up; then a button leads back. A reply is read to screen readers once, when it is whole.
+ * With `loading` or `error` the line is at the top, where older messages come in.
  */
-export function ChatMessages({ label, children, latestLabel }: ChatMessagesProps) {
+export function ChatMessages(props: ChatMessagesProps) {
+  const { label, children, latestLabel, onRetry } = props;
   const words = useWords();
+  const load = loadState(words, props);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const followRef = useRef<Follow | undefined>(undefined);
-  const isDrawnRef = useRef(false);
   const [isAway, setIsAway] = useState(false);
-  const [said, setSaid] = useState('');
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (scroller === null) return undefined;
     const follow = followEnd(scroller, setIsAway);
     followRef.current = follow;
-    // After the effects of the messages that are there at first, in whatever order they run
-    const drawn = setTimeout(() => {
-      isDrawnRef.current = true;
-    }, 0);
-    return () => {
-      clearTimeout(drawn);
-      follow.stop();
-    };
+    return () => follow.stop();
   }, []);
-  const list = useMemo<ChatList>(
-    () => ({
-      say: setSaid,
-      isDrawn: () => isDrawnRef.current,
-      toEnd: () => followRef.current?.toEnd(),
-    }),
-    [],
-  );
+  const [list, said] = useChatList(followRef, load.isLoading);
   return (
     <div className={s['frame']}>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- スクロールする場所は、キーでも動かせるようにフォーカスを受ける */}
-      <div ref={scrollerRef} className={s['messages']} role="group" aria-label={label} tabIndex={0}>
+      <div
+        ref={scrollerRef}
+        className={s['messages']}
+        role="group"
+        aria-label={label}
+        aria-busy={load.busy}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- スクロールする場所は、キーでも動かせるようにフォーカスを受ける
+        tabIndex={0}
+      >
         <div className={s['list']}>
+          {load.said === null ? null : (
+            <div className={s['load']}>
+              <LoadLine state={load} onRetry={onRetry} />
+            </div>
+          )}
           <ChatListContext.Provider value={list}>{children}</ChatListContext.Provider>
         </div>
       </div>
@@ -92,6 +93,10 @@ export function ChatMessages({ label, children, latestLabel }: ChatMessagesProps
         </button>
       ) : null}
       <VisuallyHidden status>{said}</VisuallyHidden>
+      {/* There from the start for an app that loads: what comes into it is read */}
+      {props.loading === undefined && props.error === undefined ? null : (
+        <VisuallyHidden status>{load.said}</VisuallyHidden>
+      )}
     </div>
   );
 }
@@ -101,6 +106,11 @@ export type ChatMessageProps = {
   name: string;
   /** Written by the person at the screen: at the other side, in the accent color. */
   mine?: boolean;
+  /**
+   * It goes on from the message before it, of the same person: closer to it, without the avatar and
+   * the name. Screen readers still say who wrote it.
+   */
+  joined?: boolean;
   /** Shows the name above the message: where more than two people write. */
   named?: boolean;
   /** An `Avatar` or an icon beside the message. */
@@ -122,6 +132,11 @@ export type ChatMessageProps = {
   onRetry?: () => void;
   /** `ChatAttachment`s that came with it. */
   attachments?: ReactNode;
+  /**
+   * Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the
+   * focus is on the message, and always on a touch screen.
+   */
+  tools?: ReactNode;
   /** Buttons below the message: copy, try again, a rating. */
   actions?: ReactNode;
   /** The message. Text, or what the app draws from Markdown. */
@@ -132,6 +147,7 @@ export type ChatMessageProps = {
 export function ChatMessage({
   name,
   mine = false,
+  joined = false,
   named = false,
   avatar,
   time,
@@ -141,18 +157,23 @@ export function ChatMessage({
   error,
   onRetry,
   attachments,
+  tools,
   actions,
   children,
 }: ChatMessageProps) {
   const words = useWords();
   const list = useContext(ChatListContext);
+  const rootRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   /** Whether it was coming in when it was last drawn. Undefined before the first time. */
   const wasRef = useRef<boolean | undefined>(undefined);
   useEffect(() => {
     const was = wasRef.current;
     wasRef.current = streaming;
-    if (list === undefined || (was === undefined && !list.isDrawn())) return;
+    if (list === undefined) return;
+    // Asked for every new message: the list has to know the newest
+    if (was === undefined && rootRef.current !== null && list.isOlder(rootRef.current)) return;
+    if (was === undefined && !list.isDrawn()) return;
     const whole = (): string => `${name}, ${textRef.current?.textContent ?? ''}`;
     if (was === undefined) {
       // What the person sent is shown, wherever they had scrolled to; they know what it says
@@ -163,15 +184,37 @@ export function ChatMessage({
     }
   }, [streaming, list, mine, name, words]);
   const hasText = children !== undefined && children !== null && children !== '';
+  const bubble =
+    hasText || streaming ? (
+      <div className={s['bubble']}>
+        <div ref={textRef} className={s['text']}>
+          {children}
+        </div>
+        {streaming ? (
+          <span className={s['dots']}>
+            <span />
+            <span />
+            <span />
+            <VisuallyHidden>{words.writing(name)}</VisuallyHidden>
+          </span>
+        ) : null}
+      </div>
+    ) : null;
   return (
     <article
-      className={cx(s['message'], mine && s['is-mine'], plain && s['is-plain'])}
+      ref={rootRef}
+      className={cx(
+        s['message'],
+        mine && s['is-mine'],
+        plain && s['is-plain'],
+        joined && s['is-joined'],
+      )}
       aria-busy={streaming || busy ? 'true' : undefined}
     >
       {avatar === undefined ? null : <span className={s['avatar']}>{avatar}</span>}
       <div className={s['body']}>
         <div className={s['head']}>
-          {named ? (
+          {named && !joined ? (
             <span className={s['name']}>{name}</span>
           ) : (
             <VisuallyHidden>{name}</VisuallyHidden>
@@ -179,21 +222,14 @@ export function ChatMessage({
           {time === undefined ? null : <span className={s['time']}>{time}</span>}
         </div>
         {attachments === undefined ? null : <div className={s['files']}>{attachments}</div>}
-        {hasText || streaming ? (
-          <div className={s['bubble']}>
-            <div ref={textRef} className={s['text']}>
-              {children}
-            </div>
-            {streaming ? (
-              <span className={s['dots']}>
-                <span />
-                <span />
-                <span />
-                <VisuallyHidden>{words.writing(name)}</VisuallyHidden>
-              </span>
-            ) : null}
+        {tools === undefined ? (
+          bubble
+        ) : (
+          <div className={s['row']}>
+            {bubble}
+            <span className={s['tools']}>{tools}</span>
           </div>
-        ) : null}
+        )}
         {busy ? <span className={s['sending']}>{words.sending}</span> : null}
         {error === undefined ? null : (
           <div className={s['error']} role="alert">

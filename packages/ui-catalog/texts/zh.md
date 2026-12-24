@@ -1,6 +1,71 @@
+## components-conversationlist
+
+消息应用的对话列表。每一行显示最后一条消息、正在输入的提示或未发送的草稿，以及未读数量。
+
+- 顺序由应用决定：先放置顶的对话，再按从新到旧排列
+- 每一行是按钮，传入 `href` 时是链接。图标和圆点的含义也会以文字告诉读屏软件
+- 对对话的操作以 `Menu` 的形式放在 `actions` 中
+
+## components-conversationlist--actions
+
+每一行的末尾都有一个 `Menu`。
+
+## components-conversationlist--nothing
+
+第一个对话开始之前，或者搜索没有结果时。
+
 ## components-datatable--load-more-button
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
+
+## components-filebrowser
+
+以行或平铺方式排列存储中的文件和文件夹。
+
+- 点击即可选择文件。按住 Shift、Ctrl 或 Cmd 可以选择多个。点击名称、双击、按 Enter 或轻触即可打开
+- 所有操作都可以用键盘完成：方向键、空格、F2、Delete、Ctrl+A，以及名称的开头几个字符
+- 传入 `onMove` 后可以把文件拖进文件夹，传入 `onFiles` 后可以从电脑拖入文件。并非每个人都能拖动，请在 `menu` 和按钮里也提供同样的操作
+- 它不保存文件，也不发送任何内容。这些由你的应用完成，再传入新的 `items`
+
+## components-filebrowser--tiles
+
+适合图片和视频。方向键可以向四个方向移动。
+
+## components-filebrowser--own-column
+
+`'modified'` 和 `'size'` 是现成的。自定义列的写法与 `DataTable` 相同。
+
+## components-filebrowser--on-their-way
+
+正在上传的文件会立即出现在列表中，带有 `busy` 和 `progress`。
+
+## components-filebrowser--first-load
+
+第一批文件到达之前的 `loading`。
+
+## components-filebrowser--no-files
+
+用 `empty` 说明在这里可以做什么。
+
+## components-filepreview
+
+在整个窗口中显示文件，并可以切换到下一个。
+
+- 用按钮和左右方向键依次查看 `items`。文件夹会被跳过。按 Escape 关闭
+- 组件只绘制外框。文件的内容由你的应用按种类提供：`Image`、`Video`、`PdfViewer`
+- 无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。请在 `actions` 里提供下载的方法
+
+## components-filethumbnail
+
+代表文件的小图片，或其种类的图标。
+
+- 种类根据名称末尾的扩展名判断。文件夹必须写 `kind="folder"`
+- 没有 `src`，或图片无法加载时，显示图标
+- 屏幕阅读器会读出种类。请在旁边写上名称
+
+## components-filethumbnail--every-kind
+
+图片、文件夹，以及每个种类的图标。
 
 ## components-list
 
@@ -18,6 +83,18 @@
 ## components-list--load-more-button
 
 按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-selectionbar
+
+显示选择了多少行或文件，以及可以对它们做什么。
+
+- 放在 `FileBrowser` 或 `DataTable` 上方，选择 0 个时也保留：高度不变，下面的内容不会跳动。这时显示 `idle`
+- 所选数量变化时，屏幕阅读器会读出
+- 两三个操作用 `quiet` 按钮，其余放进 `Menu`
+
+## components-selectionbar--nothing-chosen
+
+没有选择任何内容时显示 `idle`。
 
 ## components-virtuallist--infinite-scroll
 
@@ -46,6 +123,34 @@
 ## icons--in-a-theme
 
 想一次改变多个图标时，在外层元素上用 CSS：颜色用 `color`，线条用 `--soroe-icon-stroke`。
+
+## examples-file-storage
+
+只用组件搭建的文件存储界面：文件夹、上传、预览、共享和回收站。复制 `stories/files/` 里的文件，并把你的请求写进 `useStorage.ts`。这个示例不会发送任何内容。
+
+## examples-file-storage--open-folder
+
+打开文件夹，再用上方的链接返回。
+
+## examples-file-storage--chosen
+
+列表上方的栏里显示可以对所选文件做的操作。
+
+## examples-file-storage--uploading
+
+正在上传的文件会立即出现在列表中。
+
+## examples-file-storage--downloading
+
+用进度条显示下载进度。切换到其他文件夹后也会一直显示，直到完成或取消。
+
+## examples-file-storage--no-preview
+
+应用无法显示的文件：显示其图标，以及下载的方法。
+
+## examples-file-storage--move
+
+不用拖动也能移动：从菜单或上方的栏里操作。
 
 ## examples-small-app
 
@@ -139,6 +244,7 @@
 - `width` 是内容宽度的上限。像登录这样只有一个小内容时，用 `width="s"` 和 `center`
 - 不写 `title`、`actions` 和 `nav` 时，不显示栏
 - `aside` 是内容旁边、末端一侧的第二个侧边：详情、设置、聊天等。栏里的按钮可以关闭和打开它，`asideLabel` 是它的名称
+- 面向手机有两项：把放主要页面的 `BottomNav` 传给 `tabs`，它只在窄窗口的底部显示；传入 `back`，栏的开头会多一个回到上一级的链接
 
 ## components-applayout--aside-narrow
 
@@ -148,6 +254,10 @@
 
 加上 `asideResizable` 后，可以拖动边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End。
 `onAsideWidthChange` 会告知宽度，可以保存下来供下次访问使用。
+
+## components-applayout--back
+
+位于另一个页面之下的页面。栏开头的链接回到上一级。
 
 ## components-applayout--folded
 
@@ -161,6 +271,10 @@
 ## components-applayout--nav-collapsible
 
 加上 `navCollapsible` 后，菜单按钮在宽窗口中也会出现，可以把页面列表收起来。
+
+## components-applayout--tabs
+
+手机应用的样子：主要页面排在底部的栏里，页面滚动时它留在原处。宽窗口不显示它。
 
 ## components-applayout--with-aside
 
@@ -335,6 +449,42 @@
 ## components-chatassistant--reply-actions
 
 回复下方是回复的各个版本，以及回答好不好的按钮。上方是打开后可以修改的问题。
+
+## components-chat--loading
+
+更早的消息出现在其他消息的上方，`ChatMessages` 的 `loading` 和 `error` 也显示在那里。`ChatAttachment` 显示已到达多少（`busy`、`progress`），或没有到达的原因（`error`）。
+
+## components-chatreactions
+
+人与人交流所需的组件，与 `Chat` 的组件一起使用：回应、回复、已读、正在输入、提及。把它们全部组合起来的界面见 `Examples/Messaging app`。
+
+- `ChatReactions` 和 `ChatReceipt` 放在 `ChatMessage` 的 `actions` 中，`ReactionButton` 放在 `tools` 中，`ChatQuote` 放在正文的开头
+- `ChatText` 绘制带链接和提及的纯文本。用 `ChatMentions` 包住 `ChatInput` 后，输入 `@` 会打开人员列表
+- `ChatDivider` 和 `ChatEvent` 放在消息之间，`ChatTyping` 放在消息下方
+
+## components-chatreactions--default
+
+按一下添加回应，再按一下收回。末尾的按钮可以添加另一个回应。
+
+## components-chatreactions--mentions
+
+输入 `@` 打开列表。用方向键移动，Enter 或 Tab 选定，Escape 关闭。
+
+## components-chatreactions--quotes
+
+消息中的引用、输入框上方带取消按钮的引用，以及置顶的消息。
+
+## components-chatreactions--receipts
+
+已到服务器、已送达对方、已读。群组中可以显示已读人数，或者显示是谁。
+
+## components-chatreactions--talk
+
+同一个人连续写的消息不再显示名字（`joined`）。未读消息从一条线开始，对话中发生的事以小字显示在中间。提及读者本人的地方会突出显示。
+
+## components-chatreactions--writing
+
+一个人、两个人，以及名字放不下的人数。没有人输入时，这一行的高度不变。
 
 ## components-choice
 
@@ -576,6 +726,14 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-drawer--busy
+
+传入 `busy` 后，对话框会一直打开，直到收到回应。这期间里面的内容都不能按。成功后会自行关闭。
+
+## components-drawer--failure
+
+没有成功时，对话框保持打开并显示 `error`，可以用同一个按钮重试。
+
 ## components-dropzone
 
 拖放文件的区域。
@@ -583,7 +741,38 @@
 - 里面有浏览器自带的"选择文件"按钮，无法拖动的人也能使用
 - 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
+- 上传期间用 `UploadList` 显示文件。传入 `busy` 后不能再添加
 - 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-dropzone--busy
+
+`busy` 期间不能再添加文件。焦点保留在浏览器的按钮上。
+
+## components-emojipicker
+
+列出所有可选的表情符号，并可按名称搜索。
+
+- 表情符号由设备绘制，不附带图片和字体。设备没有图形的表情符号会被去掉，因此不会出现空方框
+- 名称和搜索词有英语、日语和中文三种，由应用的语言决定。选择器第一次显示时才加载，没有选择器的应用不会加载
+- 在搜索框中，下箭头键移到表情符号，Enter 选择找到的第一个。在表情符号中用箭头键移动，Home 和 End 移到行的两端
+- 最近使用的表情符号和肤色由应用保存：`onRecentChange`、`onToneChange`
+- `EmojiButton` 在按钮旁边打开选择器。`insertAtCaret` 把表情符号输入到输入框
+
+## components-emojipicker--as-a-reaction
+
+消息下方的回应：带计数的按钮是应用自己的，`EmojiButton` 用来添加新的回应。
+
+## components-emojipicker--in-a-chat-field
+
+放在聊天输入框的工具栏里：把 `EmojiButton` 放进 `tools`，`insertAtCaret` 把表情符号输入到光标原来的位置。选择器关闭，焦点回到输入框。
+
+## components-emojipicker--japanese
+
+日语的例子：语言由 provider 的语言决定，名称、分组和搜索都是日语。平假名能找到片假名的词，英语单词也能找到表情符号。
+
+## components-emojipicker--recent-and-tone
+
+最近使用的表情符号排在最前。肤色会用于所有可以带肤色的表情符号。
 
 ## components-errorpage
 
@@ -741,6 +930,10 @@
 
 图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
 
+## components-image--decoded
+
+`decode` 是应用自己的解码函数，用于浏览器无法显示的格式，例如 HEIC 或 TIFF。只有在浏览器显示失败后才会调用，并返回浏览器能显示的文件。
+
 ## components-image--own-fallback
 
 `fallback` 可以在那里放别的内容，例如重试按钮。
@@ -756,6 +949,10 @@
 ## components-inlineedit--empty
 
 没有文字时，`placeholder` 说明这里该填什么。
+
+## components-inlineedit--failure
+
+保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
 
 ## components-keyboard
 
@@ -1211,6 +1408,14 @@
 
 立即生效的开关。在稍后提交的表单中，请使用复选框。
 
+## components-switch--busy
+
+正在保存更改时的样子：滑块上有圆环转动，按下不起作用，焦点保留。
+
+## components-switch--saving
+
+每次更改都会立即保存。保存期间按下不算，结束后再按才会更改。
+
 ## components-table
 
 把同类事物排在一起比较的表格。如果每个事物只有一个项目，用普通列表。
@@ -1432,6 +1637,43 @@
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
 
+## components-uploadlist
+
+选中的文件的列表，放在 `DropZone` 或 `FileField` 的下方。
+
+- 传入 `busy` 和 0 到 1 的 `progress` 时显示进度条。没有 `progress` 时，圆环会转动
+- `error` 说明文件没有到达的原因。传入 `onRetry` 后会显示重新发送的按钮
+- `onCancel` 停止正在上传的文件，`onRemove` 把文件从列表中移除
+- 已到达和失败的文件会向屏幕阅读器播报一次。它本身不发送任何内容，由应用来发送
+
+## components-uploadlist--default
+
+一个知道大小、正在上传的文件，一个不知道大小的，一个失败的，一个已到达的。
+
+## components-uploadlist--with-drop-zone
+
+与 `DropZone` 一起使用：先选的文件正在上传时，仍然可以添加文件。
+
+## components-video
+
+带有自己按钮的视频组件，在每个浏览器中都一样。
+
+- 按钮一直显示在画面下方：播放、后退和前进 10 秒、时间线、音量、速度和全屏。字幕、浏览器的小窗口和影院模式在可用时出现
+- 按键与视频网站相同：空格或 K、J 和 L、方向键、M、F、C、数字、`<` 和 `>`
+- 在 `sources` 中给出几种格式，浏览器会播放它能播放的第一个。一个都不能播放时，播放器会说明是哪些格式，并提供文件下载
+
+## components-video--captions
+
+`tracks` 是 WebVTT 格式的字幕。用菜单或 C 键打开。
+
+## components-video--theater
+
+传入 `onTheaterChange` 后会出现影院模式按钮。把播放器变宽的是页面：这里是去掉了外层盒子的宽度上限。
+
+## components-video--cannot-play
+
+没有浏览器能播放的格式：播放器会说明是什么格式，并提供文件下载。
+
 ## components-virtuallist
 
 对几千项的列表，只绘制可见的部分。
@@ -1487,6 +1729,14 @@
 ## charts-barchart--many-rows
 
 行数多时柱子变细，只写出部分名称，在较窄的地方写得更少。没有数值的行没有柱子。
+
+## charts-barchart--loading
+
+获取数据期间，`loading` 的文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。
+
+## charts-barchart--failure
+
+`error` 说明什么没有获取到。传入 `onRetry` 后会显示重试按钮。
 
 ## charts-linechart
 
@@ -1746,6 +1996,155 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## charts-barchart--goal
+
+`marks` 在重要的数值（如目标）处画一条线。数值轴会延伸到这条线，屏幕阅读器也会读到它。
+
+## charts-linechart--before
+
+带 `dashed` 的系列画成虚线：这里是用来和本周比较的上周。
+
+## charts-donutchart
+
+用圆环显示整体中的各个部分，旁边列出每个部分的数字和占比。
+
+- 用于总和有意义的几个部分，最多约六个。小的部分合并为“其他”
+- 要比较很多项时，请用 `BarList`：长度比角度更容易比较
+- 圆环旁的列表写出了所有数字，不必把指针移上去。屏幕阅读器读的也是这个列表
+
+## charts-donutchart--reached
+
+`total` 在中间显示别的内容，`color` 用来选颜色：这里是目标的完成度。
+
+## charts-barlist
+
+排名：名称和数字，每项下面有一根用来比较的条。
+
+- 用于按访问量排列的页面、按销售额排列的商品，名称很长或行数很多也可以
+- 顺序保持传入时的样子：请自行排序，最好从大到小
+- 每个数字都写出来了，不必把指针移上去
+
+## charts-barlist--shares
+
+把 `max` 设为 1，条的长度就是占整行的比例。用 `Link` 作名称，可以前往该行的页面。
+
+## charts-heatmap
+
+用颜色显示两个维度的交叉：按星期和时段统计的订单，或第几周有多少人回来。
+
+- 数字越大颜色越深，共五级。它用来看规律：把指针移到格子上会显示确切的数字
+- 虚线格子是空缺。那里没有统计，这和零不一样
+- 数字也在“数据表”中，屏幕阅读器读的就是这张表
+
+## charts-heatmap--percent
+
+用另一种图表颜色显示 0 到 100% 的比例：首次购买几个月后仍在下单的人。
+
+## components-dashboard
+
+并排的小组件：数字、图表、列表。在 `editing` 时，每个人可以按自己的需要排列。
+
+- 拖动手柄移动小组件，拖动角落调整大小。按 Escape 取消
+- 在手柄和角落上按方向键，效果相同
+- 对于两者都不能用的人，按下手柄会出现效果相同的按钮
+
+空间足够时有四列，然后是两列、一列，顺序始终不变。小组件是应用状态中的一个列表：`onChange` 会传回整个列表，可以直接保存。
+
+## components-dashboard--actions
+
+不在编辑时，`actions` 在标题行末尾放置内容。
+
+## components-dashboard--no-widgets
+
+所有小组件都移除后，显示 `empty`。
+
+## examples-shop-overview
+
+一个小商店应用的首页，可以直接复制使用。它把带快捷选项的时间段（`DateRangePicker`）、带变化的数字（`Stat`）、`@soroe/charts` 的图表和每个人可自行排列的小组件（`Dashboard`）组合在一起，没有写任何 CSS。
+
+- 顶部的时间段对所有小组件生效，每个小组件都会与上一期比较
+- “排列”进入编辑。被移除的小组件可以用“撤销”或从菜单中找回
+- 为每个人只保存 id 和大小，所以更改标题或增加小组件都不需要迁移
+
+## examples-shop-overview--arranging
+
+排列时：每个小组件都有手柄、角落和移除按钮。
+
+## examples-messaging-app
+
+可以复制使用的消息应用界面。左侧是对话列表，旁边是打开的对话；在手机上只显示其中一个。回复来自定时器，不会发送到任何地方。
+
+## maps-worldmap
+
+按你对各国掌握的内容为国家着色的世界地图。
+
+- 国家用 ISO 3166-1 代码（`JP`）指定。国家名称由浏览器（`Intl.DisplayNames`）按页面语言给出
+- 颜色从不是唯一的标志：图例写出各级的范围，指针停在国家上时显示名称和数值，屏幕阅读器也读到同样的内容，各行还在“数据表”里
+- 按 Tab 进入地图，方向键在国家之间移动，输入字母会移到下一个以该字母开头的国家
+- 轮廓来自 Natural Earth（公有领域）。Natural Earth 按实际控制一个地区的一方来画边界。可以用 `map` 换成你自己的地图
+- 它来自 `@soroe/maps`，是 `@soroe/ui` 之外的一个独立的包
+
+## maps-worldmap--categories
+
+有了 `category`，每个类别有自己的颜色。有了 `patterns`，颜色上叠加线条和圆点，不靠颜色也能区分类别。
+
+## maps-worldmap--one-by-one
+
+`color` 写的是为每个国家单独指定的颜色所在的键。
+
+## maps-worldmap--select
+
+有了 `onSelect`，国家成为选项：点击或按 Enter 选择一个。选中的国家轮廓变粗，屏幕阅读器会读出它已被选中。
+
+## maps-worldmap--zoom
+
+有了 `zoom`，可以用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。
+显示整张地图时，单指滚动页面；放大之后，单指移动地图。
+
+## maps-worldmap--part-of-the-world
+
+`focus` 写上世界某一部分的名称，就把那一部分放进画面。
+
+## maps-worldmap--some-countries
+
+`focus` 写上代码，就把这些国家放进画面；有了 `only`，其他国家不再绘制。
+
+## maps-worldmap--one-country
+
+只有一个国家。轻量地图在这个大小下显得粗糙，所以这个故事使用精细地图（`@soroe/maps/detailed`），应用只在需要的地方加载它。
+
+## maps-worldmap--around-the-pacific
+
+`center` 指定哪条经线在正中，这里是东经 150 度，和日本制作的地图一样。
+地图在地球的另一侧切开，跨过通常边缘的国家（俄罗斯、斐济）保持完整。
+
+## maps-worldmap--small-countries
+
+小得看不见的国家有一个圆点（这里是马耳他、新加坡和斐济）。`markers="all"` 给每个小国都加上，`none` 则都不加。
+
+## maps-worldmap--mercator
+
+`projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
+
+## maps-worldmap--projections
+
+`projection` 指定把地球展平的方式。没有哪张平面地图能保留一切：`equal-earth` 和 `mollweide` 保持面积，`mercator` 保持角度，
+`winkel-tripel` 每一项都略有偏差。`orthographic` 和 `azimuthal-equidistant` 是圆形的，以 `center` 中的地点为正中。
+
+## maps-worldmap--globe
+
+从外面看地球的样子，`center` 是正中的地点。有了 `zoom`，用鼠标或手指拖动会转动它，点击会转到那个地点，双指或按钮可以缩放。
+地球背面的国家在表格里。
+
+## maps-worldmap--from-one-place
+
+使用 `azimuthal-equidistant` 时，每个地点到中心的距离和方向都与地球上一致：这里以东京为中心。地球的另一侧沿着边缘被拉长。
+
+## maps-worldmap--northern-territories
+
+地图按实际控制一个地区的一方来画边界。如果应用要把择捉岛、国后岛、色丹岛和齿舞群岛画为日本的一部分，`withNorthernTerritories` 可以从两张地图中的任意一张生成这样的地图：
+左边是原样的 `detailed`，右边是它生成的地图。
 
 ## diagrams-diagrameditor
 

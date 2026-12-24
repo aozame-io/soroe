@@ -32,6 +32,7 @@ export default function Shop() {
 - 在窄窗口中，页面列表会收进菜单按钮。点击其中的链接后菜单会关闭
 - 你的内容位于 `<main>` 中。第一次按 Tab 键时，会出现跳到那里的链接
 - `width="s"` 和 `center` 可以把一个小东西放在中间，例如登录表单。不写 `title`、`actions` 和 `nav` 时，不会出现顶部栏
+- 面向手机，可以把放在底部的主要页面栏传给 `tabs`，把回到上一级的链接传给 `back`，见[手机和平板](../phones.md#the-main-pages-at-the-bottom)
 
 ### 末端一侧的侧边栏 {#a-side-panel-at-the-end}
 
@@ -231,4 +232,4 @@ export default function Cover() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: e39c09594045 -->
+<!-- translated from: dc65634a4042 -->

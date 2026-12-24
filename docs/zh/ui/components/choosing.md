@@ -35,6 +35,8 @@ export default function Settings() {
 }
 ```
 
+如果更改会立即保存，而保存需要时间，请传入 `busy`。滑块上会有圆环转动，结束之前按下不起作用。与 `disabled` 不同，开关会保留焦点。
+
 <!-- props: Switch -->
 
 ## 单选按钮和复选框 {#radio-buttons-and-checkboxes}
@@ -385,4 +387,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-<!-- translated from: c7ee7b600d63 -->
+<!-- translated from: 72a9e29b93d3 -->

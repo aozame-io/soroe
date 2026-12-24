@@ -43,7 +43,7 @@ export default function ProfilePicture() {
 - 新文件是逐个像素画出来的，所以旧文件的其他内容都不在其中：没有照片携带的拍摄地点和时间，也没有相机的名称
 - 手机横着保存的照片会先转正
 - 大照片在显示之前会缩小（长边缩到 4,096 像素），这样手机不会耗尽内存。因此很少需要 `maxFileSize`
-- 浏览器打不开的格式（例如 Safari 以外的 HEIC），会在对话框中说出格式的名称。Soroe UI 不做转换：请用户选择另一个文件，或者在服务器上接收原始文件并在那里转换
+- 浏览器打不开的格式（例如 Safari 以外的 HEIC），会在对话框中说出格式的名称。Soroe UI 不做转换。传入 `decode` 后，应用可以在浏览器中转换，参见[浏览器不认识的图片](#pictures-the-browser-does-not-know)。不传时，请用户选择另一个文件
 - SVG 作为图片绘制，输出的是像素。其中的脚本不会运行
 
 在服务器上也要检查。到达服务器的可能是客户端发送的任何内容：测量大小，从字节读取格式，如果要给其他人看，就把文件重新写一遍。
@@ -93,6 +93,30 @@ export default function CoverCrop() {
 - `state.status` 是 `'empty'`、`'loading'`、`'ready'` 或 `'failed'`。为 `'failed'` 时，`state.error.kind` 说明原因：带有 `format` 的 `'unsupported'`，或者 `'unreadable'`。`ImageCrop` 把两者都显示在框内，对于地址还会显示“重试”
 - `toBlob` 接受以像素为单位的 `width`（不传时写出框内的全部像素）、`type`、0 到 1 的 `quality`，以及 `background`，即 JPEG 背后的颜色，因为 JPEG 没有透明像素
 
+### 浏览器不认识的图片 {#pictures-the-browser-does-not-know}
+
+iPhone 的照片常常是 HEIC，而大多数浏览器打不开它。`AvatarUpload` 的 `decode` 和 `useImageCrop` 选项中的 `decode`，与 [`Image`](./media.md#formats-the-browser-does-not-know) 上的是同一个函数：它拿到文件的地址，返回浏览器能显示的图片的地址，或者 PNG、JPEG、WebP 的 `Blob`。下面的例子使用 [heic-to](https://github.com/hoppergee/heic-to)（LGPL-3.0，3 MB，HEVC 还有专利条款）：
+
+```tsx nocheck
+import { AvatarUpload, type ImageDecode } from '@soroe/ui/react';
+
+const heic: ImageDecode = async (src) => {
+  const { heicTo } = await import('heic-to');
+  const file = await (await fetch(src)).blob();
+  return heicTo({ blob: file, type: 'image/jpeg', quality: 0.9 });
+};
+
+export default function Photo({ save }: { save: (picture: Blob) => Promise<void> }) {
+  return (
+    <AvatarUpload name="Aiko Tanaka" onSave={save} decode={heic} accept="image/*,.heic,.heif" />
+  );
+}
+```
+
+- 只在浏览器显示失败之后才会调用，每个文件调用一次，`retry()` 时再调用一次。完成之前一直是加载中的状态
+- 函数抛出错误，或者返回的内容浏览器也无法显示时，对话框中的提示与没有 `decode` 时相同
+- 在 `accept` 中写上扩展名，用户就能选择系统不认识为图片的文件
+
 ### 移动、缩放和旋转 {#moving-zooming-and-turning}
 
 | 使用       | 移动           | 放大和缩小       | 旋转                             |
@@ -114,4 +138,4 @@ export default function CoverCrop() {
 
 <!-- props: ImageCrop -->
 
-<!-- translated from: e6f86019e0f4 -->
+<!-- translated from: ca96e231870e -->

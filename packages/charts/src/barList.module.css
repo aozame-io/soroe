@@ -1,0 +1,39 @@
+.bars {
+  display: grid;
+  gap: var(--soroe-space-l);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--soroe-space-xs) var(--soroe-space-l);
+  align-items: baseline;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.value {
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: var(--soroe-space-s);
+  overflow: hidden;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-full);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--mark);
+  border-radius: var(--soroe-radius-full);
+}
