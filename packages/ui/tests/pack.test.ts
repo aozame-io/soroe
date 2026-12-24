@@ -107,9 +107,10 @@ test('a bundler takes the same files for the page and for the server, except for
   expect([style['browser'], style['node']]).toEqual(['@soroe/ui/styles/*', './noStyle.js']);
   // A server component hands `ja` to the provider: it has functions, so only a reference can go
   const index = await Bun.file(join(root, 'react/index.js')).text();
-  const files = index.matchAll(/\{ .*\b(?:en|ja|zhHans)\b.* \} from '\.\/(.+)'/gu);
+  const from = (name: string) =>
+    new RegExp(`\\b${name}\\b.* from '\\./(.+)'`, 'u').exec(index)?.[1];
   const words = await Promise.all(
-    Array.from(files, ([, file]) => Bun.file(join(root, `react/${file}`)).text()),
+    ['en', 'ja', 'zhHans'].map((name) => Bun.file(join(root, `react/${from(name)}`)).text()),
   );
   expect(words.map((js) => js.startsWith("'use client';"))).toEqual([true, true, true]);
   expect(await Bun.file(join(root, 'react/dates.js')).text()).not.toContain('use client');
