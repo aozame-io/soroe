@@ -1593,3 +1593,21 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## diagrams-diagrameditor
+
+绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。
+
+- 它来自 `@soroe/diagram`，是 `@soroe/ui` 之外的独立包
+- 从选中图形旁边的箭头拖到另一个图形，就会用线连接；点按箭头会添加一个已连接的图形
+- 双击图形可以写文字。键盘也能完成所有操作：Enter 选中第一个图形，Tab 选中下一个，方向键移动
+- 编辑器不认识的内容，保存后仍原样留在文件里
+- 在 `label` 中写明这是什么图，高度用 `className` 设置
+
+## diagrams-diagrameditor--empty
+
+一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
+
+## diagrams-diagrameditor--read-only
+
+加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
