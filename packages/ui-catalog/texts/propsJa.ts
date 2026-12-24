@@ -507,6 +507,37 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何の一覧か。読み上げソフト用です。例: `History of the order`',
   '`TimelineItem`s, in the order they happened or will happen.':
     '`TimelineItem` を、起きた順か起きる順に入れます。',
+  'Tells the events apart.': '出来事を見分けるための id。',
+  'When it happened, as a clock on the wall shows it: `2026-12-22T09:30`. A day alone has no time.':
+    '起きた時刻。壁の時計が示すとおりに書きます。例: `2026-12-22T09:30`。日だけなら時刻は出ません。',
+  'The `key` of one of `kinds`: it gives the dot its color and shape.':
+    '`kinds` のどれかの `key`。点の色と形が決まります。',
+  'How large the dot is. Say in `title` what makes it large: the size is for the eye.':
+    '点の大きさ。目で見るためのものなので、大きくした訳は `title` にも書きます。',
+  'What is under `kind` in the events of this kind.': 'この種類の出来事の `kind` に入っている値。',
+  'Its name, above the rows and at each event.': '名前。行の上と、それぞれの出来事に出ます。',
+  'The color of its dots.': '点の色。',
+  'A filled dot or a ring, so that the color is not the only sign.':
+    '塗った点か輪か。色だけに頼らずに見分けるためのものです。',
+  'Tells the periods apart.': '期間を見分けるための id。',
+  'What went on: `Outage`.': '続いていたこと。例: `Outage`。',
+  'When it began: `2026-12-22T09:40`, or a whole day, `2026-12-22`.':
+    '始まり。`2026-12-22T09:40` のような時刻か、`2026-12-22` のような日。',
+  'When it ended. A whole day is the last one it was on. Left out, it still goes on.':
+    '終わり。日で書くと、その日いっぱいまで続きます。省くと、まだ続いています。',
+  'The color of the band. Left out, `danger`.': '帯の色。省くと `danger`。',
+  'What the list is of, for screen readers: `Events of the server`.':
+    '何の一覧か。読み上げソフト用です。例: `Events of the server`',
+  'What happened, in any order.': '起きたこと。順は問いません。',
+  'What a row stands for.': '1 行が表す長さ。',
+  'The kinds of events, with their names, colors and shapes.':
+    '出来事の種類。名前と色と形を持ちます。',
+  'What went on for a while: a band beside the rows.': 'しばらく続いたこと。行の横の帯になります。',
+  'The first time to show, even if nothing happened: `2026-12-22T00:00`. Left out, the first event or period.':
+    '出し始める時刻。何も起きていなくても出ます。例: `2026-12-22T00:00`。省くと、最初の出来事か期間から。',
+  'The last time to show. The hour or day it is in is still there. Left out, the last event or end of a period.':
+    '出し終える時刻。その時刻を含む時間や日までは出ます。省くと、最後の出来事か、期間の終わりまで。',
+  'Instead of the rows when there are none.': '行が 1 つも無いときに、代わりに出すもの。',
   'What happened, in a few words.': '起きたことを短く書きます。',
   'When, as text: a `RelativeTime`, a date.':
     'いつのことか。文字で渡します。`RelativeTime` や日付など。',

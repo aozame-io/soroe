@@ -172,6 +172,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Several people': '何人かの人',
   'Number that matters': '大事な数字',
   'What happened, in order': '起きたことの順',
+  'Many events by the hour or day': '時間や日ごとの多くの出来事',
   'Box that keeps its shape': '形を保つ箱',
   'Words that were searched for': '検索した言葉の印',
   'How long ago': 'どれだけ前か',
