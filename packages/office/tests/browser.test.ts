@@ -126,6 +126,60 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await view.evaluate<boolean>(HAS('The file was not found.'))).toBe(true);
   }, 30_000);
 
+  test('a comment is marked where its words stand, and selected words can be commented on', async () => {
+    await open(framework, 'file=report.docx&comments');
+    const pin = `document.querySelector('[aria-label="Comment by Ada: Which?"]')`;
+    const mark = `document.querySelector('.soroe-remark, [class*="remark"]')`;
+    const off = await seen<number[]>(
+      `${pin} && ${mark}`,
+      `(() => {
+        const [words, mark] = [[...document.querySelectorAll('p span')].find((one) => one.textContent === 'three of five').getBoundingClientRect(), ${mark}.getBoundingClientRect()];
+        return ['left', 'top', 'bottom'].map((side) => Math.abs(mark[side] - words[side]));
+      })()`,
+    );
+    expect(Math.max(...off)).toBeLessThan(3);
+    await view.evaluate(`(() => {
+      const item = [...document.querySelectorAll('li')].find((one) => one.textContent.includes('Fewer returns'));
+      const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (!node.data.startsWith('Fewer')) node = walker.nextNode();
+      getSelection().setBaseAndExtent(node, 0, node, 13);
+    })()`);
+    const button = `[...document.querySelectorAll('button')].find((one) => one.textContent.trim() === 'Comment')`;
+    await seen(button, `${button}.click()`);
+    const field = `document.querySelector('textarea[aria-label="New comment"]')`;
+    await seen(
+      `document.activeElement === ${field}`,
+      `(() => {
+        const field = ${field};
+        field.value = 'How many?';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
+      })()`,
+    );
+    expect(
+      await seen<{ block: number; quote: { text: string } }>(
+        'window.threads.length === 3',
+        'window.threads[2].place',
+      ),
+    ).toMatchObject({ block: 6, quote: { text: 'Fewer returns' } });
+    await seen(`document.querySelector('[aria-label="Comment by You: How many?"]')`, '1');
+  }, 30_000);
+
+  test('a comment that is chosen in the list comes into sight', async () => {
+    await open(framework, 'file=report.docx&comments');
+    const pin = `document.querySelector('[aria-label="Comment by Ada: Enough?"]')`;
+    await seen(
+      pin,
+      `document.querySelector('button[aria-pressed="false"][title="Comments"]').click()`,
+    );
+    const inSight = `(() => { const box = ${pin}.getBoundingClientRect(); return box.top > 0 && box.bottom < 641; })()`;
+    expect(await view.evaluate<boolean>(inSight)).toBe(false);
+    const card = `document.querySelector('[data-comment="far"] button')`;
+    await seen(card, `${card}.click()`);
+    await seen(inSight, '1');
+  }, 30_000);
+
   test('a preview of files opens both, as high as the room it has', async () => {
     await open(framework, 'file=shops.xlsx&preview');
     await seen(HAS('$128,400'), '1');

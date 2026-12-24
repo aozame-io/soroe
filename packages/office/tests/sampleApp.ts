@@ -37,6 +37,7 @@ async function bundle(app: string, framework: Framework): Promise<void> {
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
 import { DocxViewer, docxFiles, XlsxViewer, xlsxFiles } from '@soroe/office/${framework}';
+import { useState } from '${framework === 'hono' ? 'hono/jsx' : framework === 'preact' ? 'preact/hooks' : framework}';
 import { FilePreview, UiProvider } from '@soroe/ui/${framework}';
 ${MOUNT[framework]}
 const asked = new URLSearchParams(location.search);
@@ -47,6 +48,17 @@ const about = {
   onLoad: (file) => { window.opened = file?.sheets ?? true; },
   onError: (error) => { window.failed = error.kind; },
 };
+/** Keeps the comments as an app would. */
+function Commented() {
+  const [threads, setThreads] = useState([
+    { id: 'one', place: { block: 2, quote: { text: 'three of five shops' } }, entries: [{ id: '1', name: 'Ada', text: 'Which?' }] },
+    { id: 'far', place: { block: 14 }, entries: [{ id: '2', name: 'Ada', text: 'Enough?' }] },
+  ]);
+  window.threads = threads;
+  const onAdd = (text, place) =>
+    setThreads([...threads, { id: 'new', place, entries: [{ id: '3', name: 'You', mine: true, text }] }]);
+  return <DocxViewer {...about} comments={{ threads, onAdd }} />;
+}
 mount(
   <UiProvider>
     {asked.has('preview') ? (
@@ -57,7 +69,7 @@ mount(
         viewers={[xlsxFiles, docxFiles]}
         source={() => about.src}
       />
-    ) : name.endsWith('.xlsx') ? <XlsxViewer {...about} /> : <DocxViewer {...about} />}
+    ) : asked.has('comments') ? <Commented /> : name.endsWith('.xlsx') ? <XlsxViewer {...about} /> : <DocxViewer {...about} />}
   </UiProvider>,
   document.getElementById('root'),
 );`,
