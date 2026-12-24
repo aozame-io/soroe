@@ -47,8 +47,27 @@ for (const catalog of ['ui', 'uiReact'] as const)
       await askToRemove(page, 'Chloé Martin');
       await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
       await expect(page.getByRole('rowheader', { name: 'Chloé Martin' })).toHaveCount(0);
+      // Its button went with the row: the focus goes to a row that is left, not to the top of the page
+      await expect(menuOf(page, 'Ben Okafor')).toBeFocused();
       await page.getByRole('button', { name: 'Undo' }).click();
       await expect(page.getByRole('rowheader', { name: 'Chloé Martin' })).toBeVisible();
+    });
+
+    test('should show the toast of a confirmed dialog only once the dialog is closed', async ({
+      page,
+    }) => {
+      // Behind a modal dialog all is inert: screen readers do not read a toast that appears there
+      await page.locator('body').evaluate((body) => {
+        new MutationObserver(() => {
+          const shown = body.textContent.includes('The member is removed.');
+          if (!shown || body.dataset['behind'] !== undefined) return;
+          body.dataset['behind'] = String(document.querySelector('dialog:modal') !== null);
+        }).observe(body, { childList: true, subtree: true });
+      });
+      await askToRemove(page, 'Chloé Martin');
+      await page.getByRole('button', { name: 'Remove', exact: true }).click();
+      await expect(page.getByText('The member is removed.')).toBeVisible();
+      await expect(page.locator('body')).toHaveAttribute('data-behind', 'false');
     });
 
     test('should open a menu above its button at the bottom of a low window', async ({ page }) => {
@@ -183,5 +202,57 @@ for (const catalog of ['ui', 'uiReact'] as const)
         await expect(page.getByRole('dialog')).toBeHidden();
         expect(await wide()).toBeLessThanOrEqual(0);
       });
+    });
+  });
+
+/** Starts what holds the whole page in a story of BusyArea. */
+const pay = async (page: Page, catalog: 'ui' | 'uiReact', story: string): Promise<Locator> => {
+  await page.goto(`${urlOf(catalog, 'build')}/iframe.html?id=components-busyarea--${story}`);
+  const button = page.getByRole('button', { name: 'Pay' });
+  // The play function of this story presses it too, and ends with the focus back on it
+  if (story === 'whole-window') await expect(button).toBeFocused();
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Paying. Do not close this page.' });
+  await expect(dialog).toBeVisible();
+  return dialog;
+};
+
+for (const catalog of ['ui', 'uiReact'] as const)
+  test.describe(`the whole page held by a BusyArea, in ${catalog === 'ui' ? 'Preact' : 'React'}`, () => {
+    test('should stay when Escape is pressed again and again', async ({ page }) => {
+      const dialog = await pay(page, catalog, 'whole-window-locked');
+      // The browser lets a page refuse only so many times: a dialog that refuses `cancel` closes on
+      // the third press, and what is behind it works again
+      const closed = await dialog.evaluateHandle((el) => {
+        const seen: string[] = [];
+        for (const type of ['cancel', 'close'])
+          el.addEventListener(type, (e) => void seen.push(e.type));
+        return seen;
+      });
+      for (let i = 0; i < 5; i += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- 続けて押すことを試している
+        await page.keyboard.press('Escape');
+        // oxlint-disable-next-line no-await-in-loop -- 同上
+        await expect(dialog).toBeVisible();
+      }
+      // Neither came, so `onCancel` cannot be called twice for one press
+      expect(await closed.jsonValue()).toEqual([]);
+    });
+
+    test('should open again when the browser closes it all the same', async ({ page }) => {
+      const dialog = await pay(page, catalog, 'whole-window-locked');
+      // What the back button of a phone ends in, once the browser no longer asks
+      await dialog.evaluate((el: HTMLDialogElement) => el.close());
+      await expect(dialog).toBeVisible();
+      expect(await dialog.evaluate((el) => el.matches(':modal'))).toBe(true);
+    });
+
+    test('should end with one Escape where it can be cancelled, and give the focus back', async ({
+      page,
+    }) => {
+      const dialog = await pay(page, catalog, 'whole-window');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Pay' })).toBeFocused();
     });
   });

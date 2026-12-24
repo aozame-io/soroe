@@ -129,6 +129,21 @@ function Members() {
     cell: (member) => <Actions member={member} onAsk={setAsked} />,
   };
   const remove = (): void => {
+    const at = members.findIndex(({ id }) => id === asked?.id);
+    const next = members[at + 1] ?? members[at - 1];
+    // The button that opened the dialog goes with its row. The focus would fall to the top of the
+    // page, so it goes to the row that takes its place, or to the button above the empty table
+    document.querySelector('#remove-member')?.addEventListener(
+      'close',
+      () => {
+        const name = next === undefined ? 'Invite…' : `Actions for ${next.name}`;
+        const to = [...document.querySelectorAll<HTMLElement>('main button, main summary')].find(
+          (one) => (one.ariaLabel ?? one.textContent) === name,
+        );
+        to?.focus();
+      },
+      { once: true },
+    );
     setMembers((all) => all.filter(({ id }) => id !== asked?.id));
     toast('The member is removed.', {
       action: { label: 'Undo', onPress: () => setMembers(members) },

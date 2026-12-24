@@ -1,8 +1,6 @@
+/** The list of components in the catalog says what is really there. */
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-
-/** The list of components in the catalog says what is really there. */
-import { Glob } from 'bun';
 
 import { loadConfig } from '../../../src/config/config';
 import { buildIndex } from '../../../src/indexer/indexer';
@@ -13,16 +11,30 @@ const catalog = join(import.meta.dir, '..');
 const ui = join(catalog, '../ui');
 const all = Object.values(GROUPS).flat();
 
-/** What the package gives: jsx/index.ts, and the lists it passes on, one for each theme (lib/indexCrop.ts). */
-async function entry(): Promise<string> {
-  const files = ['jsx/index.ts', ...new Glob('jsx/lib/index*.ts').scanSync(ui)];
-  const texts = await Promise.all(files.map((file) => Bun.file(join(ui, file)).text()));
+/** The files that `jsx/index.ts` hands on whole, because it has no room for their names. */
+async function partFiles(): Promise<string[]> {
+  const files = await Array.fromAsync(new Bun.Glob('lib/index*.ts').scan(join(ui, 'jsx')));
+  return files.toSorted();
+}
+
+/** The text of the index and of its parts. */
+async function indexText(): Promise<string> {
+  const files = ['index.ts', ...(await partFiles())];
+  const texts = await Promise.all(files.map((file) => Bun.file(join(ui, 'jsx', file)).text()));
   return texts.join('\n');
 }
 
+test('the index hands on each of its parts, and they are all named `lib/index….ts`', async () => {
+  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
+  const handedOn = [...index.matchAll(/^export \* from '\.\/(?<file>[^']+)'/gmu)].map(
+    (found) => `${found.groups?.['file'] ?? ''}.ts`,
+  );
+  expect(handedOn.toSorted()).toEqual(await partFiles());
+});
+
 test('each component that the list has is exported', async () => {
-  const inside = await Bun.file(join(ui, 'jsx/soroe.ts')).text();
-  const exported = new Set(`${await entry()}\n${inside}`.match(/\b[A-Z]\w+/gu));
+  const texts = [await indexText(), await Bun.file(join(ui, 'jsx/soroe.ts')).text()];
+  const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
   const have = all.flatMap((part) => part.have ?? []);
   expect(have.length).toBeGreaterThan(20);
   expect(have.filter((name) => !exported.has(name))).toEqual([]);
@@ -38,8 +50,8 @@ test('the page shows every group, and no title twice', async () => {
 });
 
 async function publicNames(): Promise<string[]> {
-  const given = await entry();
-  return [...given.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
+  const index = await indexText();
+  return [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
     (m.groups?.['list'] ?? '')
       .split(',')
       .map((name) => name.trim())
