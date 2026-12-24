@@ -836,6 +836,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '用选中的表情符号调用，带有当前设置的肤色。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Emoji`。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名称和搜索的语言：日语、中文，其他语言为英语。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肤色：0 为表情符号原样，1（浅）到 5（深）。传入时在 `onToneChange` 中更改。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使用的表情符号，最新的在前。传入时保存 `onRecentChange` 给出的列表。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '选择之后用新的列表调用，用于把它保存在浏览器或服务器上。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    '选择器显示时把焦点放到搜索框，用在应用自己的弹出层里。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    '按钮和选择器的名称。没有时为应用语言中的 `Emoji`。请写明用途，例如 `Add a reaction`。',
+  'The side of the button that the picker lines up with.': '选择器与按钮的哪一侧对齐。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
   'The accounts that were used on this device and not taken off the list.':
     '在此设备上用过、且没有从列表中移除的账号。',
   'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
@@ -990,6 +1011,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '一到三个，最常用的放在最后：它在边上。',
   'The row itself.': '行本身。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '当前声音的大小，从 0 到 1：声音越大，周围的环越大。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '显示的是什么，供屏幕阅读器使用。不传时，它只是旁边那段相同文字的装饰。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '当前听到的声音的大小，从 0 到 1：聆听时是使用者的声音，说话时是回答的声音。',
+  'Other words for the state: `Soroe is speaking`.': '表示状态的其他文字：`Soroe is speaking`。',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '正在说的内容的文字：使用者的话，或回答的话。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    '麦克风是否静音。传入 `onMuteChange` 后，会显示切换它的按钮。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '开始对话：状态为 `idle` 时显示的按钮会调用它。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '结束对话：对话进行期间显示的按钮会调用它。',
+  'The text of the button that starts: `Start talking`.': '开始按钮的文字：`Start talking`。',
+  'The text of the button that ends: `End`.': '结束按钮的文字：`End`。',
+  'What went wrong, and what to do about it.': '出了什么问题，以及该怎么做。',
+  'More buttons beside mute and end.': '静音和结束旁边的其他按钮。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '放在下方的内容：用 `ChatMessages` 显示到目前为止的对话。',
   'What `usePlayer` gives.': '`usePlayer` 返回的值。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',

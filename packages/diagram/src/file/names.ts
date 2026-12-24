@@ -31,6 +31,26 @@ const STYLES: Readonly<Record<string, string>> = {
     'cube',
     'boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;size=20;',
   ),
+  terminator: named('mxgraph.flowchart.terminator'),
+  multiDocument: named('mxgraph.flowchart.multi-document'),
+  manualOperation: named('mxgraph.flowchart.manual_operation'),
+  display: named('display'),
+  loopLimit: named('loopLimit', 'size=20;'),
+  orEllipse: named('orEllipse', 'perimeter=ellipsePerimeter;backgroundOutline=1;'),
+  sumEllipse: named('sumEllipse', 'perimeter=ellipsePerimeter;backgroundOutline=1;'),
+  sortShape: named('sortShape', 'perimeter=rhombusPerimeter;'),
+  star: named('mxgraph.basic.star'),
+  singleArrow: named('singleArrow', 'arrowWidth=0.4;arrowSize=0.4;'),
+  doubleArrow: named('doubleArrow', 'arrowWidth=0.4;arrowSize=0.3;'),
+  module: named('module', 'jettyWidth=20;jettyHeight=10;'),
+  folder: named('folder', 'tabWidth=40;tabHeight=14;tabPosition=left;'),
+  umlFrame: named('umlFrame', 'width=60;height=30;pointerEvents=0;'),
+  umlLifeline: named(
+    'umlLifeline',
+    'perimeter=lifelinePerimeter;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;',
+  ),
+  umlControl: named('umlControl', 'perimeter=ellipsePerimeter;'),
+  umlEntity: named('umlEntity', 'perimeter=ellipsePerimeter;'),
   callout: named('callout', 'perimeter=calloutPerimeter;size=20;position=0.5;base=20;'),
   person: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;',
   text: `text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;${WRAPS}`,
@@ -58,10 +78,46 @@ const SAME: Readonly<Record<string, string>> = {
   icon: 'image',
   rect2: 'rectangle',
   ext: 'rectangle',
+  component: 'module',
+  'mxgraph.basic.star': 'star',
 };
+/** The signs of the flowchart library of draw.io, after `mxgraph.flowchart.`. */
+const FLOWCHART: Readonly<Record<string, string>> = {
+  card: 'card',
+  collate: 'collate',
+  data: 'parallelogram',
+  database: 'cylinder',
+  decision: 'rhombus',
+  delay: 'delay',
+  display: 'display',
+  document: 'document',
+  internal_storage: 'internalStorage',
+  loop_limit: 'loopLimit',
+  manual_input: 'manualInput',
+  manual_operation: 'manualOperation',
+  'multi-document': 'multiDocument',
+  'off-page_reference': 'offPageConnector',
+  'on-page_reference': 'ellipse',
+  or: 'orEllipse',
+  paper_tape: 'tape',
+  predefined_process: 'process',
+  preparation: 'hexagon',
+  process: 'rectangle',
+  sort: 'sortShape',
+  start_1: 'ellipse',
+  start_2: 'ellipse',
+  stored_data: 'dataStorage',
+  summing_function: 'sumEllipse',
+  terminator: 'terminator',
+};
+const FLOWCHART_NAMES = 'mxgraph.flowchart.';
 
 export function shapeOf(style: StyleMap): string {
   const name = style.get('shape') ?? style.get(NAME) ?? 'rectangle';
+  if (name.startsWith(FLOWCHART_NAMES)) {
+    const sign = name.slice(FLOWCHART_NAMES.length);
+    return Object.hasOwn(FLOWCHART, sign) ? (FLOWCHART[sign] ?? name) : name;
+  }
   return Object.hasOwn(SAME, name) ? (SAME[name] ?? name) : name;
 }
 
@@ -96,6 +152,14 @@ export const PARAMS = [
   'dx',
   'dy',
   'startSize',
+  'arrowWidth',
+  'arrowSize',
+  'tabWidth',
+  'tabHeight',
+  'jettyWidth',
+  'jettyHeight',
+  'width',
+  'height',
 ] as const;
 /** `1` when `size` is a length, and else it is a part of the width or height. */
 export const FIXED = 'fixedSize';

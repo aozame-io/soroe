@@ -89,6 +89,11 @@ description = "デザインシステムを、アプリに入れられるパッ�
 depends = ["setup"]
 run = "bun packages/ui/pack.ts dist/ui"
 
+[tasks."ui:emoji"]
+description = "絵文字ピッカーのデータ（packages/ui/jsx/lib/emojiData）を、Unicode の公式データ（emoji-test.txt と CLDR の注釈）から書き出し直す。Unicode が絵文字を足したときに、scripts/emojiData.ts の版を上げて走らせる"
+depends = ["setup"]
+run = "bun scripts/emojiData.ts"
+
 [tasks."pack:icons"]
 description = "アイコン（packages/icons）を、npm に出す形（JS・型）で dist/icons に書き出す"
 depends = ["setup"]

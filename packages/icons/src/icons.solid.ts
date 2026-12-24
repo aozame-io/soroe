@@ -201,6 +201,7 @@ export const QueueSolidIcon: Icon = (props) => svg(d.queue, props, true);
 export const VolumeSolidIcon: Icon = (props) => svg(d.volume, props, true);
 export const VolumeOffSolidIcon: Icon = (props) => svg(d.volumeOff, props, true);
 export const MicSolidIcon: Icon = (props) => svg(d.mic, props, true);
+export const MicOffSolidIcon: Icon = (props) => svg(s.micOff, props, true);
 export const MusicSolidIcon: Icon = (props) => svg(d.music, props, true);
 
 // Time and places

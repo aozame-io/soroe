@@ -564,6 +564,32 @@
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
 - 没有空间时用 `FileField`，它也可以接收拖放
 
+## components-emojipicker
+
+列出所有可选的表情符号，并可按名称搜索。
+
+- 表情符号由设备绘制，不附带图片和字体。设备没有图形的表情符号会被去掉，因此不会出现空方框
+- 名称和搜索词有英语、日语和中文三种，由应用的语言决定。选择器第一次显示时才加载，没有选择器的应用不会加载
+- 在搜索框中，下箭头键移到表情符号，Enter 选择找到的第一个。在表情符号中用箭头键移动，Home 和 End 移到行的两端
+- 最近使用的表情符号和肤色由应用保存：`onRecentChange`、`onToneChange`
+- `EmojiButton` 在按钮旁边打开选择器。`insertAtCaret` 把表情符号输入到输入框
+
+## components-emojipicker--as-a-reaction
+
+消息下方的回应：带计数的按钮是应用自己的，`EmojiButton` 用来添加新的回应。
+
+## components-emojipicker--in-a-chat-field
+
+放在聊天输入框的工具栏里：把 `EmojiButton` 放进 `tools`，`insertAtCaret` 把表情符号输入到光标原来的位置。选择器关闭，焦点回到输入框。
+
+## components-emojipicker--japanese
+
+日语的例子：语言由 provider 的语言决定，名称、分组和搜索都是日语。平假名能找到片假名的词，英语单词也能找到表情符号。
+
+## components-emojipicker--recent-and-tone
+
+最近使用的表情符号排在最前。肤色会用于所有可以带肤色的表情符号。
+
 ## components-errorpage
 
 整个页面或页面的一部分无法显示时的画面。
@@ -1420,6 +1446,29 @@
 - 几百项以内，普通列表更合适
 - 屏幕阅读器会告诉用户这是第几项、共多少项
 
+## components-voicecall
+
+与助手或他人的语音对话：轮到谁、随声音变化的图形、正在说的内容的文字，以及静音和结束按钮。
+
+- `state` 表示轮到谁：`listening`（使用者可以说话）、`thinking`（正在生成回答）、`speaking`（正在播放回答）。`level` 是当前听到的声音的大小
+- `caption` 是正在说的内容的文字：给听不到的人，以及身处嘈杂环境的人看
+- 状态变化时会告诉屏幕阅读器。字幕不会：声音已经在说了
+- 组件只负责显示。打开麦克风（`useMicrophone`）、把声音发送到服务器或模型、播放回答，都由应用来做。`useVoiceLevel` 可以从流中测出 `level` 的值
+
+这一页的故事不听也不说：由一段脚本来改变状态。
+
+## components-voicecall--refused
+
+麦克风没有被允许时，用 `error` 说明原因，按钮可以重新开始。
+
+## components-voicecall--states
+
+单独的 `VoiceOrb`，按状态排列。`listening` 是空心的环，`speaking` 是实心的圆，不靠颜色也能区分。旁边没有文字说明状态时，请加上 `label`。
+
+## components-voicecall--transcript
+
+到目前为止说过的内容，作为聊天消息放在下方。回答在播放期间显示为字幕。
+
 ## charts-barchart
 
 把数量并排比较：`data` 的每一行画一组柱子。
@@ -1728,6 +1777,10 @@
 ## diagrams-diagrameditor--own-shapes
 
 “我的图形”可以保存常用的内容：选中后点按加号按钮，就可以放到任何一页上。
+
+## diagrams-diagrameditor--sequence-diagram
+
+“查找图形”会在所有类别的图形中查找。连接到生命线的消息会固定在松开时的高度。
 
 ## diagrams-diagrameditor--read-only
 

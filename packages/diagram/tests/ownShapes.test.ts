@@ -119,6 +119,19 @@ describe('in the editor', () => {
     await choose('<svg/>');
     await waitFor(() => all('[role="alert"]').length === 1);
   });
+  test('what is kept while a library is read stays', async () => {
+    await open({ diagram: pair });
+    const { promise, resolve } = Promise.withResolvers<string>();
+    const file = Object.assign(new File([], 'a'), { text: () => promise });
+    const field = one('aside input[accept=".xml,.drawio"]');
+    Object.defineProperty(field, 'files', { value: [file], configurable: true });
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    await press(thing('a'), 60, 50);
+    await click('Keep what is chosen as a shape');
+    resolve(await writeLibrary([{ name: 'Theirs', drawing: DRAWING }]));
+    await waitFor(() => names().length === 2);
+    expect(names()).toEqual(['One', 'Theirs']);
+  });
   test('they are downloaded as a library', async () => {
     await open({
       diagram: pair,
@@ -175,6 +188,13 @@ describe('library files', () => {
     expect(await readLibrary(library(...wrong, { xml: model, title: 'Good' }))).toMatchObject([
       { name: 'Good' },
     ]);
+  });
+  test('one that cannot be read does not keep the others from being written', async () => {
+    const file = await writeLibrary([
+      { name: 'Bad', drawing: 'x' },
+      { name: 'Good', drawing: DRAWING },
+    ]);
+    expect(await readLibrary(file)).toMatchObject([{ name: 'Good' }]);
   });
   test('a text that is no library is an error', async () => {
     for (const text of ['', 'text', '<mxfile/>', '<mxlibrary>{}</mxlibrary>', '<mxlibrary>[']) {

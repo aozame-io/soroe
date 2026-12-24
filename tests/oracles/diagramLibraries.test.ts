@@ -1,7 +1,7 @@
 /**
  * Library files of the diagram editor: shapes of one's own under any name.
  *
- *   write a library, read it  → the same names in the same order, and the same things in each
+ *   write a library, read it  → the same names in the same order, and the same things in each, in the corner of the page
  *
  * The expected names and texts are the ones that were put in.
  */
@@ -63,10 +63,11 @@ oracle<Input>({
       name,
       drawing: writeDrawio(drawing(texts, at)),
     }));
+    const inCorner = shapes.map(({ texts }) => ({ drawing: writeDrawio(drawing(texts, 0)) }));
     const again = await readLibrary(await writeLibrary(own));
     expect(again.map(({ name }) => name)).toEqual(shapes.map(({ name }) => name));
     const [is, was] = await Promise.all(
-      [again, own].map((all) => Promise.all(all.map(({ drawing: text }) => seen(text)))),
+      [again, inCorner].map((all) => Promise.all(all.map(({ drawing: text }) => seen(text)))),
     );
     expect(is).toEqual(was ?? []);
     expect(is?.map((things) => things.length)).toEqual(shapes.map(({ texts }) => texts.length));
