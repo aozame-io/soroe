@@ -20,7 +20,7 @@ const adaptor = liteAdaptor();
 const paper = adaptor.parse('', 'text/html');
 /** With these, such letters are as large as the others. */
 const METRICS = { em: 1000, ex: 442 };
-/** None that keeps something from one formula to the next (`\newcommand`), or leads elsewhere (`\href`). */
+/** None that defines commands (`\newcommand`), or leads elsewhere (`\href`). */
 const packages = [
   'base',
   AmsConfiguration.name,
@@ -28,10 +28,7 @@ const packages = [
   CancelConfiguration.name,
   MhchemConfiguration.name,
 ];
-const tex = new HTMLDocument(paper, adaptor, {
-  InputJax: new TeX({ packages }),
-  OutputJax: new SVG({ fontCache: 'none' }),
-});
+const output = new SVG({ fontCache: 'none' });
 /** What a formula may be made of. A drawing comes from anywhere, so nothing else gets into the page. */
 const TAGS = new Set(['g', 'path', 'rect', 'line', 'polygon', 'ellipse', 'text', 'svg']);
 const ATTRS =
@@ -73,7 +70,11 @@ const boxOf = ({ attributes }: LiteElement): number[] => {
 };
 
 function drawn(source: string, kind: FormulaKind): Formula | undefined {
-  const all: unknown = tex.convert(kind === 'ascii' ? texOf(source) : source, {
+  // A new reader for each: it remembers labels (`\label`) and operators (`\DeclareMathOperator`), and what a formula
+  // looks like must not depend on those that were drawn before it
+  const reader = new TeX({ packages });
+  const page = new HTMLDocument(paper, adaptor, { InputJax: reader, OutputJax: output });
+  const all: unknown = page.convert(kind === 'ascii' ? texOf(source) : source, {
     display: kind === 'block',
     ...METRICS,
   });

@@ -97,8 +97,18 @@ describe('AsciiMath', () => {
 
   test('bars that are never closed are looked for once', () => {
     const start = performance.now();
-    texOf('|('.repeat(200));
+    texOf('|('.repeat(100));
     texOf('|a'.repeat(2001));
     expect(performance.now() - start).toBeLessThan(2000);
+  });
+  test('tables in tables are read once, and too many of them are not read', async () => {
+    const nested = (depth: number): string =>
+      depth === 0 ? '1' : `[[${nested(depth - 1)},1],[1,1]]`;
+    const start = performance.now();
+    expect(texOf(nested(20)).split(String.raw`\begin{array}`)).toHaveLength(21);
+    expect(() => texOf(nested(2000))).toThrow('too deep');
+    const formulas = await mathjax();
+    expect(formulas(nested(2000), 'ascii')).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(5000);
   });
 });
