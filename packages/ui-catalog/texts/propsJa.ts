@@ -1181,6 +1181,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The file. It gets the height and the width that the list leaves.':
     'ファイルの表示。一覧を除いた残りの幅と高さを使います。',
   // PdfViewer
+  'Comments on the model, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    'モデルへのコメント。アプリが保存しているスレッドと、新しいコメントや返信などを受け取る関数を渡します。省くと、コメントの機能は何も出ません。',
   'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
     'ファイルへのコメント。アプリが保存しているスレッドと、新しいコメントや返信などを受け取る関数を渡します。省くと、コメントの機能は何も出ません。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
@@ -1957,6 +1959,24 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '名前と数の言語。省くと、アプリの言語になります。',
   'For its place on the page, such as the height: what does not fit scrolls.':
     '高さなど、ページの中での置き方。入りきらない部分はスクロールします。',
+  'The model: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'モデルのアドレスか、バイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡してください。',
+  'What the model shows, in a few words: a screen reader says it in place of the picture.':
+    '何のモデルかを短く書いたもの。読み上げソフトが絵の代わりに読みます。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
+    'モデルを見る向き。向きの名前か、自分で決めたカメラを渡します。変わると、ビューアーはそこへ移ります。省くと `corner`。',
+  'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
+    'ファイルの中でどちらが上か。モデルが横倒しになるときに使います。省くと STL と 3MF は `z`、ほかは `y`。',
+  "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":
+    'three.js の `draco/` のコピーを置いたフォルダのアドレス。Draco で圧縮した glTF に使います。',
+  'The model is there: its size, how many triangles it has, its animations.':
+    'モデルを読み込めたときに、大きさ、三角形の数、アニメーションを渡して呼ばれます。',
+  'The model could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `parts`…':
+    'モデルを表示できなかったときに呼ばれます。理由は `error.kind` に入ります（`missing`、`network`、`invalid`、`parts` など）。',
+  'What reads and draws the model. Left out, three.js (`three`, which the app installs).':
+    'モデルを読んで描くもの。省くと three.js（アプリがインストールする `three`）。',
+  "Words of your own in place of ours: `{ details: 'About it' }`.":
+    "用意された言葉の代わりに使う言葉。例: `{ details: 'About it' }`",
   'The text that is copied, or a function that makes it once the button is pressed.':
     'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':

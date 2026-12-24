@@ -1,5 +1,5 @@
 /**
- * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx・packages/charts/src・packages/maps/src・packages/markdown/src・packages/pdf/src・packages/code/src・packages/office/src・packages/street-map/src・packages/diagram/src）の型・既定値・コメントから作るので、
+ * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx・packages/charts/src・packages/maps/src・packages/markdown/src・packages/pdf/src・packages/model/src・packages/code/src・packages/office/src・packages/street-map/src・packages/diagram/src）の型・既定値・コメントから作るので、
  * ページには `<!-- props: Button IconButton -->` とだけ書く。GitHub ではただのコメントなので見えない。
  * 説明の訳は packages/ui-catalog/texts/ の propsJa.ts・propsZh.ts にあり、無いものは英語のまま出る。
  */
@@ -14,6 +14,7 @@ const PACKAGES = [
   'maps',
   'markdown',
   'pdf',
+  'model',
   'code',
   'office',
   'street-map',

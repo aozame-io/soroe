@@ -1,0 +1,7 @@
+{
+  // ルートの tsconfig は Preact（このリポジトリが同梱するもの）として見る。ここは react として見る
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "customConditions": ["react"] },
+  "include": ["src/index.ts", "../../types"],
+  "exclude": []
+}

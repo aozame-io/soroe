@@ -37,7 +37,7 @@ export default {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui-catalog/dom/docs/Rules.mdx）。
       // 例（examples/）と利用者のプロジェクトには効かせない
       files: [
-        'packages/{ui,ui-catalog,charts,maps,markdown,pdf,office,street-map,diagram,addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
+        'packages/{ui,ui-catalog,charts,maps,markdown,pdf,model,office,street-map,diagram,addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
         'src/**/*.css',
       ],
       rules: {
@@ -50,7 +50,7 @@ export default {
     {
       // UI ライブラリは、右から左に書く言葉（アラビア語など）のアプリでも使われる。Soroe の画面には、その言葉が無い
       files: [
-        'packages/{ui,ui-catalog,charts,maps,markdown,pdf,office,street-map,diagram}/**/*.css',
+        'packages/{ui,ui-catalog,charts,maps,markdown,pdf,model,office,street-map,diagram}/**/*.css',
       ],
       rules: { 'soroe/both-directions': true },
     },

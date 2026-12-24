@@ -59,6 +59,10 @@ license becomes a link only if it starts with `http://` or `https://`.
 
 `onError` tells why a font could not be shown: `missing`, `network` or `invalid`.
 
+## In a file preview
+
+`fontFiles` opens fonts in a [`FilePreview`](./files.md#with-viewers), up to 50 MB: `viewers={[fontFiles]}`.
+
 ## What it does not do
 
 It does not show the drawings that have no character of their own, such as ligatures and small capitals, and has no switches
