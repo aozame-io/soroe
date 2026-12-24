@@ -36,6 +36,7 @@ export function Users() {
   keyboard and zooming start with the script of the page.
 - **A part, a country, a middle.** `focus` frames a part of the world, one country or several; `only` draws nothing
   else; `center` puts any meridian or country in the middle, and countries across the edge stay whole.
+- **The prefectures of Japan.** `japan` of `@soroe/maps/japan` is a map of the 47 prefectures for the same component.
 - **Read without seeing it.** Countries are reached with the keyboard and say their name and number to screen
   readers; the rows are in a table under the map. Color is never the only sign.
 - **In the colors of Soroe UI.** The colors are those of `@soroe/charts` (`--soroe-chart-1` to `--soroe-chart-8`), in
@@ -49,11 +50,13 @@ The guide is at <https://aozame-io.github.io/soroe/ui/maps>.
 The outlines are made from [Natural Earth](https://www.naturalearthdata.com/) 5.1.1, which is in the public domain.
 `@soroe/maps/light` (46 KB, 30 KB gzipped) is what the map draws by default; `@soroe/maps/detailed` (231 KB, 152 KB
 gzipped) is for one country or a small part of the world, and an app that does not import it does not carry it.
-`mise run maps:data` in the repository makes both again.
+`@soroe/maps/japan` (38 KB, 26 KB
+gzipped) has the prefectures of Japan. `mise run maps:data` in the repository makes them again.
 
 Natural Earth draws borders by who controls an area in fact. Soroe takes no position on any border: the guide says
 what follows from that, and `map` takes outlines of your own (`mapFromGeoJson` makes them from GeoJSON).
 
 ## What is not here
 
-Cities, roads and rivers, points and lines of your own on the map, and states or provinces as data.
+Cities, roads and rivers, points and lines of your own on the map, and states or provinces of countries other
+than Japan as data.

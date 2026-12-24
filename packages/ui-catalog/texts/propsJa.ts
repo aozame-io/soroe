@@ -1146,8 +1146,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`false` takes away the legend.': '`false` にすると凡例が出ません。',
   '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
     '`false` にすると、行を表として開くリンクが出ません。読み上げソフトには、どちらでも表が伝わります。',
-  'The heading of the first column of the table. Left out: "Country".':
-    '表の 1 列目の見出し。省くと「国」。',
+  'The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture").':
+    '表の 1 列目の見出し。省くと「国」か、`map` の形が何かを表す言葉（「都道府県」）。',
   'What the numbers are, such as `Users`: the heading of their column.':
     '数が何を表すか（`Users` など）。数の列の見出しになります。',
   'What the kinds are, such as `Plan`: the heading of their column.':
@@ -1158,8 +1158,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選ばれている国のコード。いくつか書くこともできます。',
   'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
     '国がクリックされたか、国の上で Enter が押されたとき。これを付けると、国は選べる項目になります。',
-  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
-    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと世界の全体。",
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map.":
+    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと地図の全体。",
   'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
     '`main` にすると、`focus` の国はいちばん大きい部分とその近くだけで枠に収まります。遠い島や領土は枠に入れません。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
@@ -1170,8 +1170,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '地球を平らにする方法。平らな地図は `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`、丸い地図は `orthographic`（地球を外から見た形）と `azimuthal-equidistant`（真ん中からの距離が正しい）。省くと、面積が変わらない `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
-    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed` か、自分のデータも渡せます。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed`、日本の都道府県（`@soroe/maps/japan` の `japan`）、自分のデータも渡せます。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
@@ -1604,21 +1604,23 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
-  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
-    '`readDrawio` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
   'The drawing to begin with, when the editor keeps it itself.':
     '最初の図。図をエディター自身が持つときに使います。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
     '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    'メニューの「開く」で呼ばれます。アプリの方法でファイルを選ぶときに使います。省くと端末のファイルを開きます。',
   "The shapes of the reader's own below the list of shapes, when the app keeps them.":
     '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
-  'The name of the files that are downloaded, without `.drawio`.':
-    'ダウンロードするファイルの名前。`.drawio` は付けません。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1638,6 +1640,18 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'すべてのキーで呼ばれます。入力欄がなくても呼ばれるので、ゲームや、アプリが自分で処理するキーに使えます。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '1 行の欄で確定のキーがすること。渡さないときは欄のフォームを送ります。',
+  'Its name for screen readers. Left out, `Calculator` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「電卓」になります。',
+  'The number it starts with, such as what stands in the field it was opened from.':
+    '最初に出す数。開いた元の入力欄に入っている数などを渡します。',
+  'Called at each `=` with the result, as a number and as text with all its digits (`"0.3"`).':
+    '`=` のたびに呼ばれます。結果を数値と、すべての桁が入った文字列（`"0.3"`）で受け取ります。',
+  'Adds a button that gives the app the number and its text. A sum that waits for `=` is done first.':
+    '数値とその文字列をアプリに渡すボタンを足します。`=` を待っている計算は先に済ませます。',
+  'The text of that button. Left out, `Use this number` in the language of the app.':
+    'そのボタンの文字。省くと、アプリの言語の「この数を使う」になります。',
+  'The language of the digits, the point and the grouping. Left out, the language of the app.':
+    '数字、小数点、桁区切りの言語。省くと、アプリの言語になります。',
   'The label. Left out only where something else names it, as the title of a `SettingRow`.':
     'ラベル。省くのは、`SettingRow` の題名のように、ほかのものが名前を付けるときだけです。',
   'What the setting is, in a few words.': '何の設定かを短い言葉で書きます。',

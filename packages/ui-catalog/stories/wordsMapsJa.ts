@@ -20,4 +20,11 @@ export const jaMaps = {
   Berlin: 'ベルリン',
   Austin: 'オースティン',
   Singapore: 'シンガポール',
+  'Shops by prefecture': '都道府県ごとの店の数',
+  Shops: '店',
+  'Teams around Osaka': '大阪とその周りの担当',
+  'Team in charge': '担当',
+  East: '東',
+  West: '西',
+  South: '南',
 };

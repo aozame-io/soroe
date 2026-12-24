@@ -76,4 +76,8 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
 
-<!-- translated from: a2fce6db5767 -->
+## 数を計算する {#work-out-a-number}
+
+- `Calculator`: [電卓](./calculator.md)
+
+<!-- translated from: 53b84e2f4c1f -->

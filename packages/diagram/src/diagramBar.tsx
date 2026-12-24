@@ -20,8 +20,10 @@ import {
 } from '#icons';
 import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#soroe-ui';
 
+import type { DownloadKind } from './downloads';
 import type { ToolName } from './editor/editor';
 import type { Stage } from './editor/stage';
+import { formatOf } from './file/open';
 import { percentOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -42,8 +44,11 @@ export type DiagramBarProps = {
   onFormat: () => void;
   onOpen: () => void;
   onSave: (() => void) | undefined;
-  onDownload: (kind: 'drawio' | 'svg') => void;
+  onDownload: (kind: DownloadKind) => void;
+  onPrint: () => void;
 };
+
+const PICTURES: readonly DownloadKind[] = ['png', 'svg', 'drawio.png', 'drawio.svg'];
 
 /** The bar above the drawing. */
 export function DiagramBar(props: DiagramBarProps) {
@@ -53,6 +58,9 @@ export function DiagramBar(props: DiagramBarProps) {
   const state = editor?.state();
   const count = editor?.selection().length ?? 0;
   const nothing = count === 0;
+  // The form that the drawing came in is the first
+  const isDrawio = editor !== undefined && formatOf(editor.diagram()) === 'drawio';
+  const files: readonly DownloadKind[] = isDrawio ? ['drawio', 'json'] : ['json', 'drawio'];
   const between = narrow ? null : <ToolSeparator />;
   const tool = (name: ToolName, label: string, icon: typeof MoveIcon) => {
     const Icon = icon;
@@ -79,8 +87,15 @@ export function DiagramBar(props: DiagramBarProps) {
         {readOnly ? null : <MenuItem title={words.open} onClick={props.onOpen} />}
         {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
         {readOnly ? null : <MenuSeparator />}
-        <MenuItem title={words.downloadFile} onClick={() => onDownload('drawio')} />
-        <MenuItem title={words.downloadSvg} onClick={() => onDownload('svg')} />
+        {files.map((kind) => (
+          <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
+        ))}
+        <MenuSeparator />
+        {PICTURES.map((kind) => (
+          <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
+        ))}
+        <MenuSeparator />
+        <MenuItem title={words.print} onClick={props.onPrint} />
       </Menu>
       {between}
       {tool('select', words.select, PointerIcon)}

@@ -1096,8 +1096,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` takes away the legend.': '设为 `false` 时不显示图例。',
   '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
     '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
-  'The heading of the first column of the table. Left out: "Country".':
-    '表格第一列的表头。省略时为“国家”。',
+  'The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture").':
+    '表格第一列的表头。省略时为“国家”，或 `map` 中形状的称呼（“都道府县”）。',
   'What the numbers are, such as `Users`: the heading of their column.':
     '数值表示什么，例如 `Users`：数值一列的表头。',
   'What the kinds are, such as `Plan`: the heading of their column.':
@@ -1107,8 +1107,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
   'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
     '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
-  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
-    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整张地图。",
   'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
     '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
@@ -1119,8 +1119,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '把地球展平的方式：平面的有 `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`，圆形的有 `orthographic`（从外面看地球）和 `azimuthal-equidistant`（到中心的距离准确）。省略时为保持面积的 `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
-    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`、日本的都道府县（`@soroe/maps/japan` 的 `japan`），或你自己的数据。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
@@ -1538,21 +1538,23 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
-  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
-    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
   'The drawing to begin with, when the editor keeps it itself.':
     '初始的图，用于由编辑器自己保存图的情况。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
     '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    '选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。',
   "The shapes of the reader's own below the list of shapes, when the app keeps them.":
     '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
-  'The name of the files that are downloaded, without `.drawio`.':
-    '下载文件的名称，不含 `.drawio`。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1572,6 +1574,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'Its name for screen readers. Left out, `Calculator` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计算器”。',
+  'The number it starts with, such as what stands in the field it was opened from.':
+    '开始时显示的数，例如打开它的输入框里的数。',
+  'Called at each `=` with the result, as a number and as text with all its digits (`"0.3"`).':
+    '每次按 `=` 时调用，得到结果的数值和包含全部位数的文本（`"0.3"`）。',
+  'Adds a button that gives the app the number and its text. A sum that waits for `=` is done first.':
+    '添加一个按钮，把数值和它的文本交给应用。还在等 `=` 的计算会先算完。',
+  'The text of that button. Left out, `Use this number` in the language of the app.':
+    '这个按钮的文字。省略时为应用语言中的“使用这个数”。',
+  'The language of the digits, the point and the grouping. Left out, the language of the app.':
+    '数字、小数点和分组所用的语言。省略时为应用的语言。',
   'The label. Left out only where something else names it, as the title of a `SettingRow`.':
     '标签。仅当有其他内容为它命名时才省略，例如 `SettingRow` 的标题。',
   'What the setting is, in a few words.': '用几个词说明这是什么设置。',

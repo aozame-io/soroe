@@ -1,3 +1,26 @@
+## components-calculator
+
+机の上の電卓と同じ使い方の電卓です。四則演算、パーセント、正負の入れ替えができます。
+
+- 計算は次のキーを押したときに左から順にする。`2 + 3 × 4 =` は机の上の電卓と同じ 20 になる
+- 小数は 10 進のまま計算するので `0.1 + 0.2` は `0.3` になる。結果は 12 桁まで出る
+- 0 で割ったときと桁が多すぎて出せないときは、数の代わりにメッセージが出る。`C` で消す
+- キーボードで打てる。数字、`+ - * /`、Enter か `=`、Backspace、`%`、消すときの Escape か Delete が使える
+- 小数点、桁区切り、マイナスの記号は言語に合わせる
+- 文字列を式として評価することはしない
+
+## components-calculator--division-by-zero
+
+数にならないときは、その理由が数の代わりに出ます。ここから先に進めるのは `C` だけです。
+
+## components-calculator--for-a-field
+
+金額の入力欄の横に置く例です。電卓は入力欄の数を入れて開き、`onUse` で結果を入力欄に戻します。
+
+## components-calculator--in-german
+
+小数点、桁区切り、マイナスの記号を言語に合わせます。ここではドイツ語です。
+
 ## components-conversationlist
 
 メッセージアプリの会話の一覧です。1 行に、最後のメッセージか、入力中の表示か、書きかけの下書きと、未読の数が出ます。
@@ -2149,6 +2172,15 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 地図の国境は、その地域を実際に治めている側に合わせて引いてあります。択捉島、国後島、色丹島、歯舞群島を日本の一部として描くアプリは、
 `withNorthernTerritories` でその地図を作れます。元の地図は `light` でも `detailed` でもかまいません。
 左が `detailed` のままの地図、右が `withNorthernTerritories` で作った地図です。
+
+## maps-worldmap--prefectures
+
+日本の 47 都道府県の地図です。`map` に `@soroe/maps/japan` の `japan` を渡します。都道府県は ISO 3166-2 のコード（`JP-13`）で指します。
+`focus` を書かなくても、日本の全体が枠に収まります。
+
+## maps-worldmap--region-of-japan
+
+日本の地図では、`focus` に地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu` の 8 つです。
 
 ## diagrams-diagrameditor
 

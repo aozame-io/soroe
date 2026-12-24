@@ -1,5 +1,5 @@
 /** The short form of a page in a `.drawio` file: the XML as `encodeURIComponent` writes it, deflated, in base64. */
-async function through(
+export async function through(
   bytes: Uint8Array<ArrayBuffer>,
   change: CompressionStream | DecompressionStream,
 ): Promise<Uint8Array<ArrayBuffer>> {

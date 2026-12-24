@@ -1,7 +1,8 @@
 /** The shapes of a map as they are drawn: laid flat, as SVG paths, with where each one is. */
 import { decodeRings, type Point } from './codec';
 import { placeRing, unwrap } from './cut';
-import type { MapData } from './data';
+import type { MapData, MapShape } from './data';
+import { shiftOf, type Inset } from './insets';
 import { discOf, projectionOf, type MapProjection } from './project';
 import { placeOnDisc, rimOf } from './round';
 
@@ -14,6 +15,7 @@ export type Piece = { box: Box; size: number; middle: readonly [x: number, y: nu
 export type DrawnShape = {
   id: string;
   name: string | undefined;
+  names: MapShape['names'];
   region: string | undefined;
   /** The `d` of its path. */
   path: string;
@@ -35,14 +37,17 @@ export const boxAround = (boxes: readonly Box[]): Box | null => {
 
 type Drawn = { path: string; piece: Piece };
 
-/** A ring on the sheet as a part of a path, in whole numbers, each corner as the step from the last. */
-function draw(flat: readonly (readonly [number, number])[]): Drawn | null {
+/**
+ * A ring on the sheet as a part of a path, each corner as the step from the last. The corners are whole
+ * numbers of `1 / grid`.
+ */
+function draw(flat: readonly (readonly [number, number])[], grid: number): Drawn | null {
   let path = '';
   let [lastX, lastY] = [0, 0];
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
   let [area, sumX, sumY, count] = [0, 0, 0, 0];
   flat.forEach(([rawX, rawY], at) => {
-    const [x, y] = [Math.round(rawX), Math.round(rawY)];
+    const [x, y] = [Math.round(rawX * grid), Math.round(rawY * grid)];
     const [nextX, nextY] = flat[(at + 1) % flat.length] ?? [rawX, rawY];
     const cross = rawX * nextY - nextX * rawY;
     area += cross;
@@ -53,7 +58,8 @@ function draw(flat: readonly (readonly [number, number])[]): Drawn | null {
     minY = Math.min(minY, rawY);
     maxY = Math.max(maxY, rawY);
     if (count > 0 && x === lastX && y === lastY) return;
-    path += count === 0 ? `M${x} ${y}` : `l${x - lastX} ${y - lastY}`;
+    path +=
+      count === 0 ? `M${x / grid} ${y / grid}` : `l${(x - lastX) / grid} ${(y - lastY) / grid}`;
     [lastX, lastY] = [x, y];
     count += 1;
   });
@@ -73,9 +79,10 @@ function drawRound(
   projection: MapProjection,
   center: number,
   tilt: number,
+  grid: number,
 ): Drawn | null {
   const placed = placeOnDisc(ring, projection, center, tilt);
-  const drawn = placed === null ? null : draw(placed.corners);
+  const drawn = placed === null ? null : draw(placed.corners, grid);
   const radius = discOf(projection)?.radius ?? 0;
   if (placed === null || drawn === null || !placed.isOutside) return drawn;
   const near = Math.min(...placed.corners.map(([x, y]) => Math.hypot(x, y)));
@@ -105,26 +112,40 @@ function ringsOf(map: MapData): Point[][][] {
 
 /**
  * Every shape of `map`, laid flat by `projection` around the meridian `center`; on a round map the
- * latitude `tilt` is in the middle too.
+ * latitude `tilt` is in the middle too. `insets` are moved on a sheet; a round map has none.
  */
 export function drawShapes(
   map: MapData,
   projection: MapProjection,
   center: number,
   tilt = 0,
+  insets: readonly Inset[] = [],
 ): DrawnShape[] {
   const flat = projectionOf(projection);
   const isRound = discOf(projection) !== undefined;
-  const drawRing = (ring: readonly Point[]): (Drawn | null)[] =>
-    isRound
-      ? [drawRound(ring, projection, center, tilt)]
-      : placeRing(ring, center).map((piece) => draw(piece.map(([lon, lat]) => flat(lon, lat))));
+  // A unit of the sheet is a twenty-fifth of a degree: enough for countries, too coarse for the parts
+  // of one, whose outlines are written with more decimals
+  const grid = 10 ** Math.max(0, map.precision - 2);
+  const drawRing = (ring: readonly Point[]): (Drawn | null)[] => {
+    if (isRound) return [drawRound(ring, projection, center, tilt, grid)];
+    const [dx, dy] = shiftOf(ring, insets);
+    return placeRing(ring, center).map((piece) =>
+      draw(
+        piece.map(([lon, lat]) => {
+          const [x, y] = flat(lon, lat);
+          return [x + dx, y + dy];
+        }),
+        grid,
+      ),
+    );
+  };
   const rings = ringsOf(map);
-  return map.shapes.map(({ id, name, region }, at) => {
+  return map.shapes.map(({ id, name, names, region }, at) => {
     const drawn = (rings[at] ?? []).flatMap(drawRing).filter((ring) => ring !== null);
     return {
       id,
       name,
+      names,
       region,
       path: drawn.map(({ path }) => path).join(''),
       pieces: drawn.map(({ piece }) => piece).toSorted((a, b) => b.size - a.size),

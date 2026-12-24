@@ -87,6 +87,13 @@
   height: 100%;
 }
 
+.inset {
+  fill: none;
+  stroke: color-mix(in srgb, var(--soroe-text) 30%, var(--soroe-surface));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
 .shape {
   outline: none;
 
