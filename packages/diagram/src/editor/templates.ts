@@ -66,7 +66,11 @@ function laneCell(row: string, at: Box, title: number): Shape {
     textLook: { ...lane.textLook, bold: false },
   };
 }
-function tableOf(title: string, { rows, columns, cell, head, lanes = false }: TableForm): Thing[] {
+/** A table with rows of cells, all empty. */
+export function tableOf(
+  title: string,
+  { rows, columns, cell, head, lanes = false }: TableForm,
+): Thing[] {
   const left = lanes ? head : 0;
   const width = left + columns * cell.width;
   const table = newShape(TABLE, '', { x: 0, y: 0, width, height: head + rows * cell.height });

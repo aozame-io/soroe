@@ -1,4 +1,5 @@
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
+import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
@@ -26,6 +27,7 @@ export const en: DiagramWords = {
   lineUp: 'Line up',
   ...LAYOUT_WORDS.en,
   ...TABLE_WORDS.en,
+  ...FROM_TEMPLATE_WORDS.en,
   ...FROM_TEXT_WORDS.en,
   lineUps: {
     left: 'Align left edges',

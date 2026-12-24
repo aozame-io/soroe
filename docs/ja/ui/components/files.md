@@ -166,6 +166,45 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 <!-- props: FilePreview -->
 
+### ビューアーで開く {#with-viewers}
+
+ビューアーは、拡張子に合ったファイルを開きます。プレビューに `viewers` と、ファイルの取り込み元の `source` を渡してください。ファイルは表示するときに取り込みます。読み込み中、失敗、大きすぎるときの表示も付いています。`children` が何かを返したファイルでは、そちらを優先します。
+
+```tsx file=src/PreviewWithViewers.tsx
+import { FilePreview, Image, type FileItem, type FileViewer } from '@soroe/ui/react';
+
+const logFiles: FileViewer = {
+  endings: ['log', 'txt'],
+  read: 'text',
+  view: (text) => <pre style={{ height: '100%', margin: 0, overflow: 'auto' }}>{text}</pre>,
+};
+
+type Props = { files: FileItem[]; open: string | undefined; onOpen: (id?: string) => void };
+
+export default function PreviewWithViewers({ files, open, onOpen }: Props) {
+  return (
+    <FilePreview
+      items={files}
+      current={open}
+      onCurrent={onOpen}
+      viewers={[logFiles]}
+      source={(file) => `/files/${file.id}`}
+    >
+      {(file) => (file.src === undefined ? undefined : <Image src={file.src} alt={file.name} />)}
+    </FilePreview>
+  );
+}
+```
+
+- `endings` は小文字で、点を付けずに書きます。`dockerfile` のような名前全体も書けます
+- `read` は `text` か `bytes` です。テキストは UTF-8 として読みます。UTF-8 でなければ、日本語なら Shift_JIS のように、その言語で以前から使われている文字コードとして読みます。自分で用意したバイト列には `decodeText` が使えます
+- `view` は、高さの決まった枠の中にファイルを描きます。枠いっぱいに広げ、スクロールは中で行ってください。コンポーネントではなく関数なので、フックは `view` が返すコンポーネントの中で使います
+- `maxBytes` より大きいファイルは開きません。省くと 10 MB です
+
+`FileContent` は、1 つのファイルをビューアーでページの中に見せます。詳しい情報の横などに置けます。
+
+<!-- props: FileContent -->
+
 ## サイズ {#sizes}
 
 `formatBytes` は、サイズをその言語の書き方にします。例: `1.8 MB`。Mac やディスクの表示と同じく、1 kB は 1,000 バイトです。Windows は 1,024 で数えるので、同じファイルでも少し小さい数になります。`fileKind` は名前から種類を決めます。`sortFiles` はファイルをリストと同じ順に並べます。プレビューで順に見ていくときに使います。
@@ -178,4 +217,4 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 カタログに、ここの部品で作った見本の画面があります。上のフォルダへのリンク、アップロード、共有、移動、ゴミ箱、プレビューがそろっています。[ファイルをコピーし](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)、サーバーへのリクエストを `useStorage.ts` に書きます。
 
-<!-- translated from: 95811e1bec5b -->
+<!-- translated from: afc10e5b246a -->

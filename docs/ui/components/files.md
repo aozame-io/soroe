@@ -180,6 +180,48 @@ another domain, or show it in a sandboxed [`Frame`](./frames.md).
 
 <!-- props: FilePreview -->
 
+### With viewers
+
+A viewer opens files by the ends of their names. Give the preview its `viewers` and the `source` of a file. It fetches the
+file when it is shown, and says when it is on its way, did not come or is too large. What `children` returns comes first.
+
+```tsx file=src/PreviewWithViewers.tsx
+import { FilePreview, Image, type FileItem, type FileViewer } from '@soroe/ui/react';
+
+const logFiles: FileViewer = {
+  endings: ['log', 'txt'],
+  read: 'text',
+  view: (text) => <pre style={{ height: '100%', margin: 0, overflow: 'auto' }}>{text}</pre>,
+};
+
+type Props = { files: FileItem[]; open: string | undefined; onOpen: (id?: string) => void };
+
+export default function PreviewWithViewers({ files, open, onOpen }: Props) {
+  return (
+    <FilePreview
+      items={files}
+      current={open}
+      onCurrent={onOpen}
+      viewers={[logFiles]}
+      source={(file) => `/files/${file.id}`}
+    >
+      {(file) => (file.src === undefined ? undefined : <Image src={file.src} alt={file.name} />)}
+    </FilePreview>
+  );
+}
+```
+
+- `endings` are in small letters, without the dot. A whole name counts too: `dockerfile`
+- `read` is `text` or `bytes`. A text is taken as UTF-8, and else as the older encoding of the language, such as Shift_JIS in
+  Japanese. `decodeText` does the same for bytes of your own
+- `view` draws the file in a box with a height: fill it, and scroll inside. It is a function and not a component, so
+  use hooks only in the component that it returns
+- A file of more than `maxBytes` is not opened: 10 MB when left out
+
+`FileContent` shows one file with a viewer in a page, such as beside its details.
+
+<!-- props: FileContent -->
+
 ## Sizes
 
 `formatBytes` writes a size in the language: `1.8 MB`. 1 kB is 1,000 bytes, as on a Mac and on the label of a disk.
