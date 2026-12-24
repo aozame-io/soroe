@@ -50,6 +50,11 @@ describe('words', () => {
     expect(words.dashes.dashed).not.toBe('');
     expect(words.pageName(2)).toContain('2');
     expect(words.chosenMany(3)).toContain('3');
+    expect(words.found(2, 5)).toMatch(/2.*5|5.*2/u);
+    expect(words.found(0, 0)).not.toMatch(/\d/u);
+    expect(words.layerName(3)).toContain('3');
+    expect(words.hideLayer('Notes')).toContain('Notes');
+    expect(words.lockLayer('Notes')).toContain('Notes');
     const chosen = words.chosen({ name: 'N', text: 'T', at: 1, count: 4 });
     for (const part of ['N', 'T', '1', '4']) expect(chosen).toContain(part);
     expect(words.chosen({ name: 'N', text: '', at: 1, count: 4 })).not.toContain('T');
@@ -112,9 +117,9 @@ describe('the bar', () => {
     await item('File', 'Save');
     expect(kept).toEqual([pair]);
     await press(thing('a'), 60, 60);
-    await item('Order', 'Bring forward');
-    await item('Order', 'Send backward');
-    await item('Order', 'Bring to front');
+    await item('Order and groups', 'Bring forward');
+    await item('Order and groups', 'Send backward');
+    await item('Order and groups', 'Bring to front');
     expect(editor.edits()).toBe(3);
   });
   test('the look of a text: slanted, under a line, and a color', async () => {

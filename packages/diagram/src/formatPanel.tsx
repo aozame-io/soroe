@@ -10,9 +10,12 @@ import {
 } from '#icons';
 import { Choice, ToolButton } from '#soroe-ui';
 
+import { ArrangePart } from './arrangePart';
+import type { Commands } from './editor/commands';
 import { withLook, withTextLook } from './editor/edits';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { LayerRow, LayersPart } from './layersPart';
 import { dashName, DASHES } from './looks';
 import type { Look, Shape, TextLook } from './model';
 import { canRound } from './shapes/forms';
@@ -186,16 +189,24 @@ function TextPart({
 }
 
 /** How the chosen things look and where they are; with nothing chosen, the page. */
-export function FormatPanel({ editor, words }: PanelProps) {
+export function FormatPanel({ editor, commands, words }: PanelProps & { commands: Commands }) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
   const first = shape ?? line;
-  if (first === undefined) return <PagePart editor={editor} words={words} />;
+  if (first === undefined)
+    return (
+      <>
+        <PagePart editor={editor} words={words} />
+        <LayersPart editor={editor} words={words} />
+      </>
+    );
   const ids = editor.selection();
   const some = { editor, words, ids };
   return (
     <>
+      <ArrangePart commands={commands} words={words} />
+      <LayerRow {...some} />
       <LookPart {...some} look={first.look} shape={shape} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />

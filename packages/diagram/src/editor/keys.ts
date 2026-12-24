@@ -21,6 +21,8 @@ export type KeyOptions = {
   cancel: () => boolean;
   /** Ctrl+S. Left out, the key is the browser's. */
   save: (() => void) | undefined;
+  /** Ctrl+F. */
+  search: () => void;
 };
 
 function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean {
@@ -49,7 +51,7 @@ function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean 
   return true;
 }
 
-function withCtrl({ editor, commands, save }: KeyOptions, event: KeyboardEvent): boolean {
+function withCtrl({ editor, commands, save, search }: KeyOptions, event: KeyboardEvent): boolean {
   const key = event.key.toLowerCase();
   if (event.altKey) return false;
   if (key === 'z') {
@@ -58,13 +60,18 @@ function withCtrl({ editor, commands, save }: KeyOptions, event: KeyboardEvent):
     return true;
   }
   if (event.shiftKey) {
-    if (key !== 'f' && key !== 'b') return false;
-    commands.arrange(key === 'f' ? 'front' : 'back');
+    if (key === 'f') commands.arrange('front');
+    else if (key === 'b') commands.arrange('back');
+    else if (key === 'u') commands.ungroup();
+    else return false;
     return true;
   }
   if (key === 'y') editor.redo();
   else if (key === 'a') commands.selectAll();
   else if (key === 'd') commands.duplicate();
+  else if (key === 'g') commands.group();
+  else if (key === 'l') commands.lock();
+  else if (key === 'f') search();
   else if (key === 's' && save !== undefined) save();
   else return false;
   return true;

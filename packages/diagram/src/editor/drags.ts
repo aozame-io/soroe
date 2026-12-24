@@ -10,16 +10,15 @@ import {
   type Point,
 } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
-import { moveOnGrid, onGrid } from '../canvas/grid';
+import { onGrid } from '../canvas/grid';
 import { follows, resized, type Handle } from '../canvas/handles';
-import { framed, picked } from '../canvas/selection';
+import { framed } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
 import { newLine } from '../file/fresh';
 import { newId, type End, type Page } from '../model';
-import { copyOf } from './copies';
 import type { Editor } from './editor';
-import { inserted, layerOf, moved, withLine } from './edits';
+import { inserted, withLine } from './edits';
 import type { Guides } from './overlay';
 import { meant } from './picking';
 import { aimAt } from './ports';
@@ -31,41 +30,9 @@ export type DragTools = {
 };
 
 /** Size of the grid that things keep to; none while Ctrl or ⌘ is held. */
-const gridOf = (page: Page, at?: Pressed): number =>
+export const gridOf = (page: Page, at?: Pressed): number =>
   page.grid && at?.mod !== true ? page.gridSize : 0;
-const sheetAt = (editor: Editor, at: Pressed): Point => toSheet(editor.state().view, at.at);
-
-/** Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself. */
-export function moving({ editor }: DragTools, from: Pressed, id: string): Drag {
-  const before = editor.selection();
-  const isChosen = before.includes(id);
-  if (!isChosen) editor.select(picked(before, id, from.shift));
-  const page = editor.page();
-  const ids = editor.selection();
-  const start = sheetAt(editor, from);
-  const corner = editor.bounds(ids) ?? { x: 0, y: 0 };
-  const copy = copyOf(page, ids, { x: 0, y: 0 });
-  let last: { page: Page; ids: readonly string[] } = { page, ids };
-  return {
-    move(at) {
-      const way = minus(sheetAt(editor, at), start);
-      const flat = Math.abs(way.x) > Math.abs(way.y) ? { x: way.x, y: 0 } : { x: 0, y: way.y };
-      const by = moveOnGrid(corner, at.shift ? flat : way, gridOf(page, at));
-      last = at.alt
-        ? { page: moved(copy.page, copy.ids, by), ids: copy.ids }
-        : { page: moved(page, ids, by), ids };
-      editor.draft(last.page);
-    },
-    end(at, hasMoved) {
-      if (hasMoved) editor.edit(() => last.page, { select: last.ids });
-      else if (at.shift && isChosen) editor.select(before.filter((other) => other !== id));
-      else if (isChosen && !at.shift) editor.select([meant(editor.scene(), id, [id]) ?? id]);
-    },
-    cancel() {
-      editor.draft(undefined);
-    },
-  };
-}
+export const sheetAt = (editor: Editor, at: Pressed): Point => toSheet(editor.state().view, at.at);
 
 /** Pulls what is chosen larger or smaller. */
 export function resizing({ editor }: DragTools, from: Pressed, handle: Handle): Drag {
@@ -186,7 +153,7 @@ export function linking(
 ): Drag {
   const page = editor.page();
   const scene = editor.scene();
-  const line = { ...newLine(layerOf(page), from, from), id: newId() };
+  const line = { ...newLine(editor.layer(), from, from), id: newId() };
   let last: { page: Page; to: End } | undefined;
   // A line back to its own shape is meant only after the pointer was outside of it
   let hasLeft = from.thing === undefined;

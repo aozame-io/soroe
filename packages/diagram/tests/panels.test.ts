@@ -193,7 +193,7 @@ describe('the bar', () => {
     await press(thing('a'), 60, 60);
     await click('Duplicate');
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes', 'One']);
-    await menu('Order', 'Send to back');
+    await menu('Order and groups', 'Send to back');
     expect(thingsOf(editor.now())[1]?.id).toBe('a');
     await click('Delete');
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes']);

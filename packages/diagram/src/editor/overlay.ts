@@ -2,6 +2,7 @@
 import { add, boxAround, grow, middle, turned, type Box, type Point } from '../canvas/geometry';
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
+import type { GuideLine } from '../canvas/snapping';
 import { toScreen, type View } from '../canvas/view';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { cornersOn, type Placed } from '../shapes/place';
@@ -13,6 +14,8 @@ export type Guides = {
   readonly marquee?: Box | undefined;
   /** The shape that a line would end at. */
   readonly target?: Placed | undefined;
+  /** Along these what is dragged lines up with something. */
+  readonly lines?: readonly GuideLine[] | undefined;
 };
 export type OverlayOptions = {
   scene: Scene;
@@ -185,7 +188,7 @@ const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-par
 
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles } = options;
-  const { marquee, target } = guides;
+  const { marquee, target, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
@@ -207,6 +210,12 @@ export function overlayOf(options: OverlayOptions): Mark {
             return mark('circle', { cx: at.x, cy: at.y, r: 4, 'data-part': 'port' });
           }),
         ]),
+    ...lines.map(({ from, to }) =>
+      mark('polyline', {
+        points: text([from, to].map((point) => toScreen(view, point))),
+        'data-part': 'guide',
+      }),
+    ),
     ...(handles ? handlesOf(options) : []),
     ...(marquee === undefined ? [] : [frame(placeOn(marquee), 'marquee')]),
   ]);
