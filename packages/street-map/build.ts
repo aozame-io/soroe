@@ -64,8 +64,11 @@ async function outputs(config: Bun.BuildConfig): Promise<Map<string, string>> {
   );
 }
 
-const find = (glob: string): Promise<string[]> =>
-  Array.fromAsync(new Bun.Glob(glob).scan({ cwd: SRC }));
+const find = async (glob: string): Promise<string[]> => {
+  const found = await Array.fromAsync(new Bun.Glob(glob).scan({ cwd: SRC }));
+  // The disk gives them in any order, and what is built must not differ by it
+  return found.toSorted();
+};
 
 /** In the layer of `@soroe/ui`, so the app's own CSS wins over both in the same way. */
 const layer = (css: string): string => `@layer soroe {\n${css}\n}\n`;
