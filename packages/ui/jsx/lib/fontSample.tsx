@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useId, useState } from '#jsx';
+import { useId, useMemo, useState } from '#jsx';
 
 import { Select, TextArea } from '../field';
 import { useWords } from './context';
@@ -46,7 +46,8 @@ export function FontSample({ family, info, start }: Props) {
   );
   const isOn = (style: { values: Values }): boolean =>
     info.axes.every(({ tag }) => style.values[tag] === values[tag]);
-  const lacks = info.read ? lacking(text, new Set(info.characters)) : [];
+  const known = useMemo(() => new Set(info.characters), [info]);
+  const lacks = info.read ? lacking(text, known) : [];
   const style = {
     fontFamily: family,
     fontVariationSettings:

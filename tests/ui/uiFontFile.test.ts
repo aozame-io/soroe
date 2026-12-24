@@ -1,5 +1,5 @@
 /** What is in the file of a font: names, characters, axes and features, from each format. */
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { readFont } from '../../packages/ui/jsx/lib/fontFile';
@@ -189,5 +189,80 @@ describe('which characters to show', () => {
     expect(sampleFor(['\u3044', 'A 0'], CODES)).toBe('A 0');
     expect(sampleFor(['xyz'], CODES)).toBe(String.fromCodePoint(...CODES));
     expect(sampleFor(['xyz'], [])).toBe('xyz');
+  });
+});
+
+describe('a small file made to keep the reader busy', () => {
+  /** The table `fvar`: axes and styles, each of so many bytes. */
+  const fvar = (axes: number, size: number, styles: number, styleSize: number): number[] => [
+    ...u16(1, 0, 16, 2, axes, size, styles, styleSize),
+    ...Array.from({ length: axes * size + styles * styleSize }, () => 0x41),
+  ];
+  const ONE = { id: 0x41_41, text: 'x'.repeat(500) };
+  const table = async (tables: Record<string, number[]>) => {
+    const font = await readFont(fontOf(tables));
+    return [font?.axes.length, font?.styles.length];
+  };
+
+  test('axes and styles that are too many, or lie over each other, are not read', async () => {
+    const name = namesOf(ONE);
+    expect(await table({ name, fvar: fvar(2, 20, 3, 12) })).toEqual([2, 3]);
+    expect(await table({ name, fvar: fvar(2, 20, 1024, 12) })).toEqual([2, 1024]);
+    expect(await table({ name, fvar: fvar(2, 20, 1025, 12) })).toEqual([0, 0]);
+    expect(await table({ name, fvar: fvar(65, 20, 1, 264) })).toEqual([0, 0]);
+    expect(await table({ name, fvar: fvar(2, 0, 3, 12) })).toEqual([0, 0]);
+    expect(await table({ name, fvar: fvar(2, 20, 3, 0) })).toEqual([0, 0]);
+    expect(await table({ name, fvar: fvar(2, 20, 3, 11) })).toEqual([0, 0]);
+  });
+  test('a long name of an axis or a style is cut', async () => {
+    const font = await readFont(fontOf({ name: namesOf(ONE), fvar: fvar(1, 20, 1, 8) }));
+    expect(font?.axes[0]?.name).toHaveLength(100);
+    expect(font?.styles[0]?.name).toHaveLength(100);
+  });
+  test('names that name the same bytes again and again are read up to a limit', async () => {
+    const [count, long] = [20_000, 60_000];
+    const heads = Array.from({ length: count }, (_, i) => u16(3, 1, 0x04_09, i, long, 0)).flat();
+    // The text would begin after the heads; it begins in them, which is all the same here
+    const font = fontOf({
+      name: [...u16(0, count, 6), ...heads],
+      fvar: [
+        ...u16(1, 0, 16, 2, 0, 20, 1000, 4),
+        ...Array.from({ length: 1000 }, (_, i) => u16(i, 0)).flat(),
+      ],
+    });
+    // 2 MB of names of 60,000 bytes each
+    const read = await readFont(font);
+    expect(read?.styles).toHaveLength(34);
+  });
+  test('a WOFF that names one packed table many times unpacks it once', async () => {
+    const plain = new Uint8Array(
+      namesOf({ id: 1, text: 'Family' }, { id: 9, text: 'x'.repeat(5000) }),
+    );
+    const stream = new Blob([plain]).stream().pipeThrough(new CompressionStream('deflate'));
+    const packed = [...new Uint8Array(await new Response(stream).arrayBuffer())];
+    const count = 500;
+    const at = 44 + 20 * count;
+    const head = [...letters('name'), ...u32(at, packed.length, plain.length, 0)];
+    const file = new Uint8Array([
+      ...letters('wOFF'),
+      ...u32(0x1_00_00, at + packed.length),
+      ...u16(count, 0),
+      ...Array.from({ length: 28 }, () => 0),
+      ...Array.from({ length: count }, () => head).flat(),
+      ...packed,
+    ]);
+    const unpacked = spyOn(globalThis, 'DecompressionStream');
+    expect(await readFont(file)).toMatchObject({ family: 'Family' });
+    expect(unpacked).toHaveBeenCalledTimes(1);
+    unpacked.mockRestore();
+  });
+  test('no more features are told than a list can show', async () => {
+    const tags = Array.from({ length: 3000 }, (_, i) => [
+      ...letters(String(1000 + i)),
+      0,
+      0,
+    ]).flat();
+    const font = await readFont(fontOf({ GSUB: [...u16(1, 0, 0, 10, 0, 3000), ...tags] }));
+    expect(font?.features).toHaveLength(1024);
   });
 });

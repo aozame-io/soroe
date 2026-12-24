@@ -86,6 +86,9 @@ function openPlain(view: DataView, bytes: Uint8Array): Tables {
   return tables;
 }
 
+/** Larger than any of the tables that are read. */
+const MOST_TABLE = 16 * 1024 * 1024;
+
 /** The tables that are read. The others, with the drawings, stay packed. */
 const WANTED = new Set(['name', 'cmap', 'fvar', 'maxp', 'GSUB', 'GPOS']);
 
@@ -97,7 +100,10 @@ async function openWoff(view: DataView, bytes: Uint8Array): Promise<Tables> {
     const size = view.getUint32(at + 12);
     return { tag: tagAt(view, at), part: bytes.subarray(start, start + packed), size };
   });
-  const wanted = entries.filter(({ tag, size }) => WANTED.has(tag) && size <= MOST);
+  // Each once: a small file can name the same packed bytes sixty thousand times
+  const wanted = [...WANTED].flatMap(
+    (tag) => entries.find((entry) => entry.tag === tag && entry.size <= MOST_TABLE) ?? [],
+  );
   return new Map(
     await Promise.all(
       wanted.map(

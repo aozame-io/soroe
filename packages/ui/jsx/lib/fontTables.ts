@@ -1,7 +1,8 @@
 /**
  * Reads the tables of a font that say what is in it: its names, its characters, its axes. The bytes
  * may come from anybody. Every place is checked before it is read, and a table that makes no sense
- * counts as not there.
+ * counts as not there. Places in a small file can name the same bytes again and again, so what is read
+ * in all has a limit too.
  */
 import type { FontAxis, FontStyle } from './fontFile';
 
@@ -56,26 +57,30 @@ function languageOf(platform: number, language: number): string | undefined {
   return platform === 0 || (platform === 1 && language === 0) ? 'en' : undefined;
 }
 
+/** So many bytes of names are read. A font with its license in every language has some 300 KB. */
+const MOST_NAMES = 2 * 1024 * 1024;
+
 export function readNames(tables: Tables): FontNames {
   const names = new Map<number, Map<string, string>>();
+  const [mac, unicode] = [new TextDecoder('macintosh'), new TextDecoder('utf-16be')];
+  let left = MOST_NAMES;
   return readTable(tables, 'name', names, (view, bytes) => {
     const [count, texts] = [view.getUint16(2), view.getUint16(4)];
     for (let i = 0; i < count; i += 1) {
       const at = 6 + i * 12;
       const platform = view.getUint16(at);
       const language = languageOf(platform, view.getUint16(at + 4));
+      if (language === undefined) continue;
+      const id = view.getUint16(at + 6);
+      const own = names.get(id) ?? new Map<string, string>();
+      // The name for Windows counts before the one for the Mac, wherever it stands
+      if (platform !== 3 && own.has(language)) continue;
       const start = texts + view.getUint16(at + 10);
       const part = bytes.subarray(start, start + view.getUint16(at + 8));
-      const text = new TextDecoder(platform === 1 ? 'macintosh' : 'utf-16be')
-        .decode(part)
-        .replaceAll('\0', '')
-        .trim();
-      const id = view.getUint16(at + 6);
-      if (language === undefined || text === '') continue;
-      const own = names.get(id) ?? new Map<string, string>();
-      names.set(id, own);
-      // The name for Windows counts before the one for the Mac, wherever it stands
-      if (platform === 3 || !own.has(language)) own.set(language, text);
+      left -= part.byteLength;
+      if (left < 0) break;
+      const text = (platform === 1 ? mac : unicode).decode(part).replaceAll('\0', '').trim();
+      if (text !== '') names.set(id, own.set(language, text));
     }
     return names;
   });
@@ -160,6 +165,12 @@ export function readCharacters(tables: Tables): number[] {
 /** A number with 16 bits before the point and 16 after it. */
 const fixed = (view: DataView, at: number): number => view.getInt32(at) / 0x1_00_00;
 
+/** More than any font has: the largest have some thirty axes, and some hundred styles. */
+const MOST_AXES = 64;
+const MOST_STYLES = 1024;
+/** The name of an axis or a style stands on a button or in a list. */
+const LONGEST = 100;
+
 /** What can be changed in a variable font, and the styles it has names for. */
 export function readAxes(
   tables: Tables,
@@ -167,21 +178,24 @@ export function readAxes(
 ): { axes: FontAxis[]; styles: FontStyle[] } {
   return readTable(tables, 'fvar', { axes: [], styles: [] }, (view) => {
     const [first, count, size] = [view.getUint16(4), view.getUint16(8), view.getUint16(10)];
+    const [styleCount, styleSize] = [view.getUint16(12), view.getUint16(14)];
+    // One that is smaller than what is in it would lie over the next one
+    if (count > MOST_AXES || size < 20 || styleCount > MOST_STYLES || styleSize < 4 + 4 * count)
+      return { axes: [], styles: [] };
     const axes = Array.from({ length: count }, (_, i): FontAxis => {
       const at = first + i * size;
       const tag = tagAt(view, at);
       return {
         tag,
-        name: nameOf(view.getUint16(at + 18)) ?? tag,
+        name: nameOf(view.getUint16(at + 18))?.slice(0, LONGEST) ?? tag,
         min: fixed(view, at + 4),
         default: fixed(view, at + 8),
         max: fixed(view, at + 12),
       };
     });
-    const [styleCount, styleSize] = [view.getUint16(12), view.getUint16(14)];
     const styles = Array.from({ length: styleCount }, (_, i): FontStyle | undefined => {
       const at = first + count * size + i * styleSize;
-      const name = nameOf(view.getUint16(at));
+      const name = nameOf(view.getUint16(at))?.slice(0, LONGEST);
       const values = Object.fromEntries(
         axes.map(({ tag }, n) => [tag, fixed(view, at + 4 + 4 * n)]),
       );
@@ -191,12 +205,16 @@ export function readAxes(
   });
 }
 
+/** Many more than there are to choose from: the details name them one after the other. */
+const MOST_FEATURES = 1024;
+
 /** The features a text can turn on, such as `liga` and `smcp`, in the order of the alphabet. */
 export function readFeatures(tables: Tables): string[] {
   const found = ['GSUB', 'GPOS'].flatMap((table) =>
     readTable<string[]>(tables, table, [], (view) => {
       const at = view.getUint16(6);
-      return Array.from({ length: view.getUint16(at) }, (_, i) => tagAt(view, at + 2 + i * 6));
+      const count = Math.min(view.getUint16(at), MOST_FEATURES);
+      return Array.from({ length: count }, (_, i) => tagAt(view, at + 2 + i * 6));
     }),
   );
   return [...new Set(found)].toSorted();
