@@ -7,28 +7,21 @@ import {
   ChevronUpIcon,
   GripIcon,
 } from '#icons';
-import { useEffect, useRef, useState, type ReactNode } from '#jsx';
+import { useRef, useState, type ReactNode } from '#jsx';
 
+import { dragHandle, dragItem, dragList, type DragStep } from '../../drag/index';
 import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
 import type { IconLike } from '../icon';
 import { takeKey, type ListKeyEvent } from '../listNav';
-import {
-  placeAt,
-  placeForGap,
-  placeForKey,
-  placeOf,
-  withCard,
-  type ColumnBox,
-  type Place,
-} from './boardPlaces';
+import { withCard } from './boardPlaces';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
 import { LoadLine } from './loadParts';
 import { loadState, type LoadProps } from './loadState';
-import { followDrag } from './reorder';
 import { Skeleton } from './skeleton';
+import { useDragArea } from './useDragArea';
 
 import s from './board.module.css';
 
@@ -57,12 +50,6 @@ export type BoardProps<T extends { id: string; title: string; column: string }> 
   children?: (item: T) => ReactNode;
 };
 
-type Pointer = { button: number; clientX: number; clientY: number };
-type Step = 'handle' | 'up' | 'down' | 'previous' | 'next';
-
-const orderOf = (items: readonly { id: string; column: string }[]): string =>
-  items.map(({ id, column }) => `${column}/${id}`).join(' ');
-
 /**
  * Cards in columns, such as tasks by their state. A card goes to another place or column by dragging
  * its handle, with the arrow keys on it, or, after a press on it, with buttons.
@@ -79,158 +66,67 @@ export function Board<T extends { id: string; title: string; column: string }>(
   const isFirstLoad = state.isLoading && items.length === 0;
   const boardRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | undefined>(undefined);
-  const [drag, setDrag] = useState<{ id: string; gap: Place } | undefined>(undefined);
-  const [said, setSaid] = useState('');
-  /** The browser also clicks a handle that is let go over itself. */
-  const isDraggedRef = useRef(false);
-  const stopRef = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => stopRef.current?.(), []);
-  /** The button that had the focus when its card went to another column, where it is a new element. */
-  const heldRef = useRef<{ id: string; step: Step; order: string } | undefined>(undefined);
-  const order = orderOf(items);
-  useEffect(() => {
-    const held = heldRef.current;
-    // An effect may run late, after the next move: only once the cards are where that move put them
-    if (held?.order !== order) return;
-    heldRef.current = undefined;
-    // Unless the user has already gone on
-    if (document.activeElement !== document.body) return;
-    const card = [...(boardRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? [])].find(
-      (el) => el.dataset['card'] === held.id,
-    );
-    const button =
-      card?.querySelector<HTMLElement>(`[data-step="${held.step}"]`) ??
-      card?.querySelector<HTMLElement>('[data-step="handle"]');
-    button?.focus();
-  }, [order]);
-
+  const { area, said } = useDragArea(boardRef, {
+    onMove: ({ ids: [id = ''], to }) => {
+      const place = { column: to.list, index: to.index };
+      onMove(withCard(items, id, place), { id, ...place });
+    },
+    words: {
+      ...words,
+      moved: (title, place, count, column) => movedText(title, column, place, count),
+      movedTo: movedText,
+    },
+  });
   const ids = columns.map(({ id }) => id);
-  const cardsOf = (column: string): T[] => items.filter((item) => item.column === column);
   const titleOf = (column: string): string =>
     columns.find(({ id }) => id === column)?.title ?? column;
-
-  const move = (item: T, to: Place | undefined, step: Step = 'handle'): void => {
-    const from = placeOf(items, item.id);
-    if (to === undefined || from === undefined) return;
-    if (to.column === from.column && to.index === from.index) return;
-    const next = withCard(items, item.id, to);
-    if (boardRef.current?.contains(document.activeElement) === true)
-      heldRef.current = { id: item.id, step, order: orderOf(next) };
-    onMove(next, { id: item.id, ...to });
-    const count = next.filter(({ column }) => column === to.column).length;
-    setSaid(movedText(item.title, titleOf(to.column), to.index + 1, count));
-  };
-  const isRtl = (): boolean =>
-    boardRef.current !== null && getComputedStyle(boardRef.current).direction === 'rtl';
-  const onKeyDown = (e: ListKeyEvent, item: T, from: Place): void => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const to = placeForKey(e.key, from, ids, (column) => cardsOf(column).length, isRtl());
-    const isMove = e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End';
-    if (isMove) move(item, to);
-    else if (e.key === 'Escape' && picked !== undefined) setPicked(undefined);
-    else return;
+  const onKeyDown = (e: ListKeyEvent): void => {
+    if (e.key !== 'Escape' || picked === undefined) return;
+    setPicked(undefined);
     takeKey(e);
-  };
-  const boxes = (): ColumnBox[] =>
-    [...(boardRef.current?.querySelectorAll<HTMLElement>('[data-column]') ?? [])].map((el) => {
-      const { left, right } = el.getBoundingClientRect();
-      const middles = [...el.querySelectorAll('[data-card]')].map((card) => {
-        const { top, height } = card.getBoundingClientRect();
-        return top + height / 2;
-      });
-      return { id: el.dataset['column'] ?? '', left, right, middles };
-    });
-  const onPointerDown = (e: Pointer, item: T, from: Place): void => {
-    if (e.button !== 0) return;
-    isDraggedRef.current = false;
-    stopRef.current = followDrag(
-      e.clientY,
-      {
-        move: (y, x) => {
-          isDraggedRef.current = true;
-          const gap = placeAt(boxes(), x, y);
-          setDrag(gap === undefined ? undefined : { id: item.id, gap });
-        },
-        drop: (y, x) => {
-          const gap = placeAt(boxes(), x, y);
-          if (gap !== undefined) move(item, placeForGap(from, gap));
-        },
-        stop: () => {
-          stopRef.current = undefined;
-          setDrag(undefined);
-        },
-      },
-      e.clientX,
-    );
   };
 
   const card = (item: T, index: number, count: number): ReactNode => {
     const { id, title, column } = item;
-    const from = { column, index };
     const at = ids.indexOf(column);
-    const gap = drag?.gap.column === column ? drag.gap.index : undefined;
-    const step = (to: Place | undefined, name: Step, text: string, icon: IconLike): ReactNode => (
+    const button = (
+      to: DragStep,
+      isThere: boolean,
+      text: string,
+      icon: IconLike,
+      className?: string,
+    ): ReactNode => (
       <IconButton
-        className={name === 'previous' || name === 'next' ? s['aside'] : undefined}
+        className={className}
         icon={icon}
         label={text}
-        data-step={name}
-        aria-disabled={to === undefined ? 'true' : undefined}
-        onClick={() => move(item, to, name)}
+        aria-disabled={isThere ? undefined : 'true'}
+        onClick={() => void area.move(id, to)}
       />
     );
-    const beside = (by: 1 | -1): Place | undefined => {
-      const next = ids[at + by];
-      if (at === -1 || next === undefined) return undefined;
-      return { column: next, index: Math.min(index, cardsOf(next).length) };
+    const beside = (by: 1 | -1, icon: IconLike): ReactNode => {
+      const next = at === -1 ? undefined : ids[at + by];
+      const text = moveToLabel(titleOf(next ?? column));
+      return button({ to: next ?? column }, next !== undefined, text, icon, s['aside']);
     };
-    const [previous, next] = [beside(-1), beside(1)];
     return (
-      <li
-        key={id}
-        data-card={id}
-        className={cx(
-          s['card'],
-          drag?.id === id && s['is-dragged'],
-          gap === index && s['is-before'],
-          index === count - 1 && gap === count && s['is-after'],
-        )}
-      >
+      <li key={id} className={s['card']} {...dragItem(id, { title })}>
         <IconButton
           className={s['handle']}
           icon={<GripIcon />}
           label={moveLabel(title)}
-          data-step="handle"
+          {...dragHandle(title)}
           aria-pressed={ariaBool(picked === id)}
-          onClick={() => {
-            if (!isDraggedRef.current) setPicked(picked === id ? undefined : id);
-            isDraggedRef.current = false;
-          }}
-          onKeyDown={(e: ListKeyEvent) => onKeyDown(e, item, from)}
-          onPointerDown={(e: Pointer) => onPointerDown(e, item, from)}
+          onClick={() => setPicked(picked === id ? undefined : id)}
+          onKeyDown={onKeyDown}
         />
         <div className={s['content']}>{children(item)}</div>
         {picked === id ? (
           <span className={s['buttons']}>
-            {step(
-              previous,
-              'previous',
-              moveToLabel(titleOf(previous?.column ?? column)),
-              <ChevronLeftIcon />,
-            )}
-            {step(
-              index > 0 ? { column, index: index - 1 } : undefined,
-              'up',
-              upLabel,
-              <ChevronUpIcon />,
-            )}
-            {step(
-              index < count - 1 ? { column, index: index + 1 } : undefined,
-              'down',
-              downLabel,
-              <ChevronDownIcon />,
-            )}
-            {step(next, 'next', moveToLabel(titleOf(next?.column ?? column)), <ChevronRightIcon />)}
+            {beside(-1, <ChevronLeftIcon />)}
+            {button('previous', index > 0, upLabel, <ChevronUpIcon />)}
+            {button('next', index < count - 1, downLabel, <ChevronDownIcon />)}
+            {beside(1, <ChevronRightIcon />)}
           </span>
         ) : null}
       </li>
@@ -246,21 +142,14 @@ export function Board<T extends { id: string; title: string; column: string }>(
         aria-busy={state.busy}
       >
         {columns.map(({ id, title }) => {
-          const cards = cardsOf(id);
-          const isOver = drag?.gap.column === id;
+          const cards = items.filter(({ column }) => column === id);
           return (
-            <div
-              key={id}
-              data-column={id}
-              className={cx(s['column'], isOver && s['is-over'])}
-              role="group"
-              aria-label={title}
-            >
+            <div key={id} className={s['column']} role="group" aria-label={title}>
               <div className={s['head']}>
                 <span className={s['title']}>{title}</span>
                 <span className={s['count']}>{cards.length}</span>
               </div>
-              <ul className={cx(s['cards'], isOver && cards.length === 0 && s['is-into'])}>
+              <ul className={s['cards']} {...dragList(id, title)}>
                 {cards.map((item, index) => card(item, index, cards.length))}
                 {isFirstLoad ? (
                   <li className={cx(s['card'], s['is-coming'])} aria-hidden="true">
