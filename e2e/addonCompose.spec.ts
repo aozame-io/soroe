@@ -147,6 +147,39 @@ test.describe('addon-compose', () => {
     ]);
   });
 
+  test('should drag a part of the list between the others, and onto one that holds parts', async ({
+    catalog,
+  }) => {
+    await open(catalog);
+    const { mouse } = catalog.page;
+    const drag = async (from: string, to: string, down: number): Promise<void> => {
+      const taken = layers(catalog).filter({ hasText: from });
+      await taken.scrollIntoViewIfNeeded();
+      const [a, b] = [
+        await taken.boundingBox(),
+        await layers(catalog).filter({ hasText: to }).boundingBox(),
+      ];
+      if (a === null || b === null) throw new Error('no part');
+      await mouse.move(a.x + 20, a.y + a.height / 2);
+      await mouse.down();
+      await mouse.move(b.x + 24, b.y + b.height * down, { steps: 8 });
+      await mouse.up();
+    };
+    await drag('Tag: Hot', 'Heading', 0.05);
+    await expect(layers(catalog)).toHaveText([
+      'Column',
+      'Tag: Hot',
+      'Heading “Home”',
+      'Panel: Empty',
+      'Tag: New',
+    ]);
+    // The others make way before the drop is taken: chosen, it is there for good
+    await expect(layers(catalog).nth(1)).toHaveAttribute('aria-current', 'true');
+    await drag('Tag: Hot', 'Panel: Empty', 0.5);
+    await expect(catalog.previewRoot().locator('.panel .tag')).toHaveText(['New', 'Hot']);
+    await expect(layers(catalog).last()).toHaveAttribute('aria-current', 'true');
+  });
+
   test('should keep what a component remembers while the screen changes around it', async ({
     catalog,
   }) => {

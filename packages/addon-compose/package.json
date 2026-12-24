@@ -29,6 +29,10 @@
   "engines": {
     "bun": ">=1.5.0"
   },
+  "//dependencies": "一覧の並べ替えに @soroe/ui/drag を使う。ワークスペースの版は、npm に出すときに実際の版に置き換わる",
+  "dependencies": {
+    "@soroe/ui": "workspace:*"
+  },
   "//peerDependencies": "preview-api の loadStory と createElement があるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
     "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4"
