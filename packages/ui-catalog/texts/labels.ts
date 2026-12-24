@@ -5,6 +5,7 @@
 import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
+import { CODE_JA, CODE_ZH } from './labelsCode';
 import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { DEVICE_JA, DEVICE_ZH } from './labelsDevice';
@@ -47,6 +48,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Change the look': '見た目を変える',
     Components: '部品',
     Charts: 'チャート',
+    Code: 'コード',
     Diagrams: '図',
     PDF: 'PDF',
     Maps: '地図',
@@ -77,6 +79,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Change the look': '改变外观',
     Components: '组件',
     Charts: '图表',
+    Code: '代码',
     Diagrams: '绘图',
     PDF: 'PDF',
     Maps: '地图',
@@ -95,6 +98,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DEVICE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
+    ...CODE_JA,
     ...COMMENTS_JA,
     ...DIAGRAM_JA,
     ...DRAG_JA,
@@ -111,6 +115,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DEVICE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
+    ...CODE_ZH,
     ...COMMENTS_ZH,
     ...DIAGRAM_ZH,
     ...DRAG_ZH,

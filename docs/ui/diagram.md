@@ -415,6 +415,27 @@ and `%%owner%` is drawn as `%owner%`.
 `drawSvg` and the download as SVG put the links that may be opened and the tooltips into the picture. Data goes there only
 as a part of a text or a tooltip. In a `.drawio` file, all of it is where diagrams.net has it.
 
+## Style rules
+
+Rules change the look of shapes and lines by their data: a service whose `state` is `down` turns red, and turns back once
+its data says otherwise. With nothing chosen, “Edit the rules…” in the format panel opens the rules of the page.
+
+- A rule names a piece of data and a condition, such as `state` is `down`, and says which fill, line and text color what
+  matches gets, and whether it is dashed or bold. `label` and `link` stand for the text and the link.
+- Texts are compared without regard to capitals. “Is less than” and the like only match numbers; `50%` is not one.
+- What does not have the data counts as empty, so “is not” and “is empty” match it too.
+- “Colors by number” gives each number between two ends a color, along two colors or more.
+- Where two rules set the same thing, the upper one wins. The first 100 rules of a page count.
+
+The rules only change what is drawn. The look you gave a shape stays in the file, and comes back when no rule matches.
+“Add a legend to the page” draws what the colors mean, as shapes that no rule changes. A legend does not follow later
+changes of the rules.
+
+A `.drawio` file has the rules where diagrams.net has them. Rules made there can change more than this window offers, such
+as the width of a line or the rotation, and can ask for a tag. The window names what else they change. It is drawn too,
+except for pictures, the border of a text, and an opacity of the fill, the line or the text alone, which only stay in the
+file.
+
 ## Formulas
 
 A text can have formulas in it, written as in diagrams.net. [MathJax](https://www.mathjax.org) draws them. The app installs
