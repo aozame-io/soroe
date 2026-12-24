@@ -16,7 +16,10 @@ import s from './guide.module.css';
 
 export type GuideStep = {
   title: string;
-  /** What to do here, and why. */
+  /**
+   * What to do here, and why. To read, not to press: with React, an `onClick` in it is not heard while
+   * the card is in a modal dialog that is outside the app's root (`createPortal`).
+   */
   text?: ReactNode;
   /**
    * What it is about: a CSS selector, or a function that finds the element. Without it the card is in
@@ -52,9 +55,15 @@ type Now = {
   step: GuideStep | undefined;
   go: () => void;
   close: () => void;
+  /** The buttons of the card. */
+  next: () => void;
+  back: () => void;
   onMissing: GuideProps['onMissing'];
 };
 const nothing = (): void => undefined;
+const NOTHING = { go: nothing, close: nothing, next: nothing, back: nothing };
+/** Says at a button of the card what it does. */
+const DOES = 'data-guide-does';
 
 function Run({ steps, onEnd, step, onStep, onMissing, dim = true }: Omit<GuideProps, 'open'>) {
   const words = useWords();
@@ -87,12 +96,14 @@ function Run({ steps, onEnd, step, onStep, onMissing, dim = true }: Omit<GuidePr
     }
   };
   // The listeners on the page call what is drawn last
-  const nowRef = useRef<Now>({ step: steps[at], go: nothing, close: nothing, onMissing });
+  const nowRef = useRef<Now>({ step: steps[at], ...NOTHING, onMissing });
   useLayoutEffect(() => {
     nowRef.current = {
       step: steps[at],
       go: () => go(at + 1),
       close: () => onEnd('closed', at),
+      next,
+      back: () => go(at - 1),
       onMissing,
     };
   });
@@ -101,7 +112,15 @@ function Run({ steps, onEnd, step, onStep, onMissing, dim = true }: Omit<GuidePr
   useLayoutEffect(() => {
     const before = document.activeElement;
     const [home, card, ring] = [homeRef.current, cardRef.current, ringRef.current];
+    // Not `onClick`: React hears nothing from a card that is in a dialog outside its root
+    const onClick = (e: MouseEvent): void => {
+      const button = e.target instanceof Element ? e.target.closest(`[${DOES}]`) : null;
+      const does = button?.getAttribute(DOES);
+      if (does === 'next' || does === 'back' || does === 'close') nowRef.current[does]();
+    };
+    card?.addEventListener('click', onClick);
     return () => {
+      card?.removeEventListener('click', onClick);
       const isLost =
         document.activeElement === document.body || card?.contains(document.activeElement) === true;
       // Out of a dialog that they may be in, so that they go with the rest
@@ -178,11 +197,7 @@ function Run({ steps, onEnd, step, onStep, onMissing, dim = true }: Omit<GuidePr
           <strong className={s['title']} id={`${id}-title`}>
             {title}
           </strong>
-          <IconButton
-            icon={<CloseIcon />}
-            label={words.close}
-            onClick={() => onEnd('closed', at)}
-          />
+          <IconButton icon={<CloseIcon />} label={words.close} {...{ [DOES]: 'close' }} />
         </div>
         <div className={s['text']} id={`${id}-text`}>
           {text}
@@ -195,9 +210,9 @@ function Run({ steps, onEnd, step, onStep, onMissing, dim = true }: Omit<GuidePr
           <span className={s['count']} id={`${id}-count`}>
             {words.outOf(at + 1, steps.length)}
           </span>
-          {at > 0 ? <Button onClick={() => go(at - 1)}>{words.guideBack}</Button> : null}
+          {at > 0 ? <Button {...{ [DOES]: 'back' }}>{words.guideBack}</Button> : null}
           {hasNext ? (
-            <Button tone="primary" onClick={next}>
+            <Button tone="primary" {...{ [DOES]: 'next' }}>
               {at === last ? words.done : words.guideNext}
             </Button>
           ) : null}
