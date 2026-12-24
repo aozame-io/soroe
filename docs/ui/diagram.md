@@ -147,6 +147,45 @@ Without a mouse, choose a shape and pick its container under “Lies in” in th
 container, and has the side and the size of its title and the color below it. The size of a container does not follow
 what lies in it: make it larger yourself when you need room.
 
+## Pictures
+
+Paste a picture, let its file go over the drawing, or press “Picture from a file” in the list of shapes. PNG, JPEG,
+GIF, WebP, AVIF and SVG can be shown. A picture larger than 400 pixels is made smaller on the page, and goes into the
+file as it is, so large pictures make large files. The text of a picture stands below it.
+
+## Shapes of your own
+
+“My shapes”, below the list of shapes, keeps what you use often. Choose something on the page, several things with the
+lines between them too, and press the button with the plus sign. What is kept goes on the page like the other shapes:
+press it, or drag it to its place. The menu beside it opens and downloads a library, the `.xml` file in which
+diagrams.net keeps shapes as well.
+
+The editor forgets these shapes with the page, unless the app keeps them:
+
+```tsx file=src/OwnShapes.tsx
+import { DiagramEditor, type OwnShape } from '@soroe/diagram/react';
+import { useState } from 'react';
+
+const KEY = 'my-shapes';
+const saved = (): OwnShape[] => JSON.parse(localStorage.getItem(KEY) ?? '[]') as OwnShape[];
+
+export default function OwnShapes() {
+  const [shapes, setShapes] = useState<readonly OwnShape[]>(saved);
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      ownShapes={shapes}
+      onOwnShapesChange={(next) => {
+        localStorage.setItem(KEY, JSON.stringify(next));
+        setShapes(next);
+      }}
+    />
+  );
+}
+```
+
+`readLibrary` and `writeLibrary` read and write the library files in an app or a script.
+
 ## Finding your way
 
 Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
@@ -224,7 +263,7 @@ after `@soroe/ui/styles.css`.
 
 ## Not here yet
 
-Lines that go around other shapes, libraries of shapes, PNG and PDF, and working on a drawing together.
+Lines that go around other shapes, the icons of cloud services, PNG and PDF, and working on a drawing together.
 
 ## Props
 

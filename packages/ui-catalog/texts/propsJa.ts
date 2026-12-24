@@ -862,6 +862,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '選ばれた絵文字で呼ばれます。設定されている肌の色が付いています。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Emoji` になります。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名前と検索の言語。日本語と中国語のほかは英語になります。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肌の色。0 は絵文字そのまま、1（薄い）から 5（濃い）まで。渡すときは `onToneChange` で変えます。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使った絵文字。新しいものが先です。渡すときは `onRecentChange` に来る一覧を持っておきます。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '選んだあとに新しい一覧で呼ばれます。ブラウザーやサーバーに保存するために使います。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    'ピッカーが表示されたときに検索欄へフォーカスを置きます。アプリが自分で作るポップアップで使います。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    'ボタンとピッカーの名前。無ければアプリの言語での `Emoji` になります。`Add a reaction` のように、何のためのボタンかを書きます。',
+  'The side of the button that the picker lines up with.':
+    'ピッカーをボタンのどちら側にそろえるか。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
   'The accounts that were used on this device and not taken off the list.':
     'この端末で使われ、一覧から外されていないアカウント。',
   'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
@@ -1084,6 +1106,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '1 つから 3 つ。いちばんよく使う操作を最後に書きます。最後の操作が端に来ます。',
   'The row itself.': '行そのもの。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '今の声の大きさ。0 から 1 です。声が大きいほど、まわりの輪が大きくなります。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '何を見せているか。読み上げソフト用です。渡さないと、同じことを書いた文字の横の飾りとして扱われます。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '今聞こえている声の大きさ。0 から 1 です。聞いている間は使う人の声、話している間は答えの声を渡します。',
+  'Other words for the state: `Soroe is speaking`.': '状態を表す別の文。例: `Soroe is speaking`',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '話している内容の文字。使う人の言葉か、答えの言葉を渡します。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    'マイクがミュート中かどうか。`onMuteChange` を渡すと、切り替えるボタンが出ます。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '会話を始めます。状態が `idle` の間に出るボタンで呼ばれます。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '会話を終えます。会話が続いている間に出るボタンで呼ばれます。',
+  'The text of the button that starts: `Start talking`.':
+    '会話を始めるボタンの文字。例: `Start talking`',
+  'The text of the button that ends: `End`.': '会話を終えるボタンの文字。例: `End`',
+  'What went wrong, and what to do about it.': 'うまくいかなかったことと、次にすること。',
+  'More buttons beside mute and end.': 'ミュートと終了の横に足すボタン。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '下に置くもの。ここまでの会話を `ChatMessages` で渡します。',
   'What `usePlayer` gives.': '`usePlayer` が返す値。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '読み上げソフト用のバーの名前。省くと、アプリの言語の「プレイヤー」になります。',
@@ -1257,6 +1301,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
+  'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
   'The name of the files that are downloaded, without `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` は付けません。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
@@ -1329,4 +1378,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '枠を丸にします。`Avatar` に出るときの形です。書き出すファイルは四角のままです。',
   "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
     "選べる枠の形。例: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`",
+  '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
+    '`bottom` は、スマホのように下から出るシートです。高さは中身に合わせます。つまみを下に引くと閉じます。閉じるボタンでも閉じます。',
 };

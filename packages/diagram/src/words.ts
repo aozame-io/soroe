@@ -123,6 +123,19 @@ export type DiagramWords = {
   titleSize: string;
   /** The color below the title. */
   body: string;
+  picture: string;
+  /** None of the files that were pasted or let go is a picture. */
+  noPicture: string;
+  ownShapes: string;
+  keepShape: string;
+  /** What a shape of one's own without a text is called. */
+  ownShapeName: (number: number) => string;
+  removeShape: (name: string) => string;
+  ownShapesMenu: string;
+  openLibrary: string;
+  downloadLibrary: string;
+  /** In place of the list while there are none. */
+  noOwnShapes: string;
   layers: string;
   layer: string;
   /** What a layer without a name is called. */

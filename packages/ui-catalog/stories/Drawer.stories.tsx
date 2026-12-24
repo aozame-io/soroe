@@ -66,6 +66,38 @@ export const Side: StoryObj<ConfirmDialogProps> = {
     await expect(button).toHaveFocus();
   }),
 };
+/**
+ * A sheet from the bottom, as phone apps have them. It is as high as what is in it. Pulling the
+ * handle down closes it; so do the close button and Escape.
+ */
+export const Bottom: StoryObj<ConfirmDialogProps> = {
+  render: () => (
+    <>
+      <Button opens="sort">Sort…</Button>
+      <Drawer id="sort" title="Sort the reports" side="bottom">
+        <NavList
+          label="Sort the reports"
+          items={[
+            { title: 'Newest first', href: '?sort=new', current: true },
+            { title: 'Oldest first', href: '?sort=old' },
+            { title: 'By name', href: '?sort=name' },
+          ]}
+        />
+      </Drawer>
+    </>
+  ),
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Sort…' });
+    await userEvent.click(button);
+    const sheet = await canvas.findByRole('dialog', { name: 'Sort the reports' });
+    await expect(sheet).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
+    await expect(sheet).not.toBeVisible();
+    await expect(button).toHaveFocus();
+    await userEvent.click(button);
+    await expect(sheet).toBeVisible();
+  }),
+};
 /** Shown open. The automatic checks look at its colors and its edges too. */
 export const Open: StoryObj<ConfirmDialogProps> = {
   render: () => (

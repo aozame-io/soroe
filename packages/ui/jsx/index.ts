@@ -147,9 +147,7 @@ export {
   type ChatAttachmentProps,
   type ChatInputProps,
 } from './lib/chatInput';
-export { Recorder, Waveform, type RecorderProps, type WaveformProps } from './lib/recorder';
-export { useRecorder, type RecorderOptions, type RecorderState } from './lib/useRecorder';
-export { type Capture, type CaptureOptions, type MicError, type Recording } from './lib/recording';
+export * from './lib/indexVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
 export {
@@ -247,6 +245,7 @@ export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export * from './lib/indexTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export * from './lib/indexEmoji';
 export { Frame, type FrameProps } from './lib/frame';
 export type { FrameSandbox } from './lib/frameParts';
 export { useFrameLink } from './lib/useFrameLink';
