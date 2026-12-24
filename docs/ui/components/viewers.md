@@ -49,6 +49,8 @@ for its text cuts it: the whole text of the chosen cell shows below the table.
 `parseCsv` gives the rows as lists of texts, for what your app does with them. `numberIn` tells the number that a cell
 holds: `1,200.5` is 1200.5.
 
+Give it `comments`, and people can comment on its cells: [Comments on files](./comments.md#in-the-viewers-for-csv-and-json).
+
 <!-- props: CsvViewer -->
 
 ## A tree of JSON
@@ -78,6 +80,8 @@ export default function Order() {
 - A list of more than 100 values comes in groups of 100. `Open all` stops at 5,000 rows
 
 For a value of your program, give `JSON.stringify(value)`.
+
+Give it `comments`, and people can comment on its values: [Comments on files](./comments.md#in-the-viewers-for-csv-and-json).
 
 <!-- props: JsonViewer -->
 
@@ -136,6 +140,8 @@ export default function Numbers() {
   `paper`: the table then stays light in the dark theme
 - Keep `columns`, `rowHeight` and the other functions the same while nothing changes: they are read for every row
 - `onSort` makes the titles sort. The order of the rows is up to you: [`sortRows`](./data.md#sorting-and-filtering) helps
+- `mark` puts something at the end of a cell, `actions` are buttons beside `Copy`, `onChoose` tells which cell was
+  chosen, and `goTo` brings one into sight. With them you can add [comments](./comments.md#in-a-viewer-of-your-own)
 
 To change cells use a [`DataGrid`](./data.md#a-table-to-edit), and for a short list of things a
 [`DataTable`](./data.md#sorting-and-filtering).

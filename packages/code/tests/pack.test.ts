@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import { installUi } from '../../../tests/packedUi';
 import { packCode } from '../pack';
@@ -126,12 +126,24 @@ test('an app gets the engine and each language in files of their own, once, and 
     conditions: ['browser'],
     external: ['preact', 'preact/*', '@soroe/ui', '@soroe/ui/*'],
   });
-  const first = outputs.find((file) => file.kind === 'entry-point');
-  const js = (await first?.text()) ?? '';
+  // What the page loads before anything is shown: the script and what it imports, not what it fetches later
+  const texts = new Map(
+    await Promise.all(
+      outputs.map(async (file) => [basename(file.path), await file.text()] as const),
+    ),
+  );
+  const loaded = new Set(['one.js']);
+  for (const name of loaded)
+    for (const match of texts.get(name)?.matchAll(/(?:from|import)"\.\/(?<file>[^"]+)"/gu) ?? [])
+      loaded.add(match.groups?.['file'] ?? '');
+  const js = Array.from(loaded, (name) => texts.get(name) ?? '').join('\n');
   expect(js).toContain('soroe-code-viewer');
   // What an app pays before a text shows: highlight.js is not in it
   expect(js.length).toBeLessThan(20_000);
   expect(js).not.toContain('registerAliases');
+  // Nor what draws comments, for an app that has none
+  expect(js).not.toContain('CommentArea');
+  expect([...texts.values()].some((text) => text.includes('CommentArea'))).toBe(true);
   const files = await Array.fromAsync(new Bun.Glob('*.js').scan({ cwd: packed('highlight') }));
   expect(files.toSorted()).toEqual(
     ['core', ...Object.keys(LANGUAGES)].map((name) => `${name}.js`).toSorted(),
@@ -152,7 +164,11 @@ test('the scripts find the languages, from the folder and from the file for a se
     [...js.matchAll(/import\("(?<path>[^"]+)"\)/gu)].map((match) => match.groups?.['path'] ?? '');
   const languages = Object.keys(LANGUAGES);
   expect(new Set(folder.flatMap(from))).toEqual(
-    new Set(['core', ...languages].map((name) => `../highlight/${name}.js`)),
+    new Set([
+      './notedCode.js',
+      './notedDiff.js',
+      ...['core', ...languages].map((name) => `../highlight/${name}.js`),
+    ]),
   );
   expect(new Set(from(server))).toEqual(
     new Set(['core', ...languages].map((name) => `./highlight/${name}.js`)),

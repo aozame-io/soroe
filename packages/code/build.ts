@@ -10,6 +10,8 @@
  * - `highlight/`: highlight.js, once for the three folders and the three files: `core.js`, and a script
  *   for each language, which the viewer fetches with an `import()` when a text in it shows
  *
+ * What draws comments (`notedCode.js`, `notedDiff.js`) is fetched like a language, by an app that has some.
+ *
  * The framework and `@soroe/ui` stay imports: the app brings them. The viewer reads the locale from the
  * same provider as the app's other components.
  */
@@ -41,6 +43,13 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
       path: `${styles === 'import' ? '..' : '.'}/highlight/${basename(path)}.js`,
       external: true,
     }));
+    // What draws comments is a file of its own, which stays an `import()`: Bun would add addresses to load
+    // before it, and these are wrong once the app's bundler has moved the files
+    build.onResolve({ filter: /^\.\/noted(?:Code|Diff)$/u }, ({ path, kind }) =>
+      styles === 'import' && kind === 'dynamic-import'
+        ? { path: `${path}.js`, external: true }
+        : undefined,
+    );
     build.onResolve({ filter: /^\.\.\/styles\//u }, ({ path }) => ({ path, external: true }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
       const file = basename(path, '.module.css');

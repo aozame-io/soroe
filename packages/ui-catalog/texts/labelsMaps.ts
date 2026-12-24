@@ -20,6 +20,10 @@ export const MAPS_JA: Readonly<Record<string, string>> = {
   'United Kingdom': 'イギリス',
   France: 'フランス',
   Germany: 'ドイツ',
+  'Many Pins': 'たくさんのピン',
+  'List Of Places': '場所の一覧',
+  'Where You Are': '現在地',
+  'In A Long Page': '長いページの中',
 };
 
 export const MAPS_ZH: Readonly<Record<string, string>> = {
@@ -42,4 +46,8 @@ export const MAPS_ZH: Readonly<Record<string, string>> = {
   'United Kingdom': '英国',
   France: '法国',
   Germany: '德国',
+  'Many Pins': '大量图钉',
+  'List Of Places': '地点列表',
+  'Where You Are': '当前位置',
+  'In A Long Page': '在长页面中',
 };

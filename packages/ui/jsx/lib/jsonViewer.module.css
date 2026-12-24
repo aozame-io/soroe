@@ -54,6 +54,17 @@
   white-space: pre;
 }
 
+/* With a comment: the mark stands behind the value, and never leaves the row */
+.line.is-noted {
+  background: var(--soroe-warning-soft);
+  border-radius: var(--soroe-radius-s);
+}
+
+.pin {
+  display: inline-flex;
+  flex: none;
+}
+
 .key {
   color: var(--soroe-code-attr);
 }
