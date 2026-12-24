@@ -108,6 +108,12 @@ export function MarkdownEditor({
     setOwn(now);
     onChange?.(now);
   };
+  // A form was not sent because of this field. The browser goes to it and says why, which it cannot
+  // do with a hidden one: it would say nothing. It looks right after this event, before the next drawing
+  const onInvalid = (): void => {
+    if (fieldRef.current !== null) fieldRef.current.hidden = false;
+    setIsShown(false);
+  };
   const onFieldKey = (e: FieldKeyEvent): void => {
     const field = fieldRef.current;
     if (field === null || isFixed || isComposing(e)) return;
@@ -191,6 +197,7 @@ export function MarkdownEditor({
         hidden={isShown}
         {...typedText(text)}
         onInput={onInput}
+        onInvalid={onInvalid}
         onKeyDown={onFieldKey}
       />
       {isShown ? (

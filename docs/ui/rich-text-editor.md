@@ -52,6 +52,9 @@ a React framework with server components it is a client component.
 
 On a Mac, an iPhone and an iPad the shortcuts are pressed with `⌘` in place of `Ctrl`.
 
+While the caret is in the field, these keys belong to the editor and not to the browser: in Firefox `Ctrl` `K`, for one,
+no longer goes to the search bar. Anywhere else on the page they do what they always do.
+
 - **The buttons show where the caret is.** In bold words the Bold button is pressed (`aria-pressed`), in a list the
   button of its kind. Pressed again, a button takes its format away
 - **Code** with words selected marks them as code. With nothing selected it turns the paragraph into a block of
