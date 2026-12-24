@@ -2,16 +2,19 @@
 import {
   LOOK,
   NO_ARROW,
+  SKETCH_FILLS,
   TEXT_LOOK,
   type Arrow,
   type Datum,
   type Diagram,
   type End,
+  type Flow,
   type Kept,
   type Look,
   type Page,
   type RichText,
   type Run,
+  type Sketch,
   type TextLook,
   type Thing,
 } from '../model';
@@ -60,6 +63,16 @@ const run: Read<Run> = (value, at) => {
 const richText: Read<RichText> = (value, at) =>
   typeof value === 'string' ? (value === '' ? [] : [{ text: value }]) : list(run)(value, at);
 
+const sketch: Read<Sketch> = (value, at) => {
+  const { get } = partsOf(value, at);
+  return {
+    fill: get('fill', oneOf(...SKETCH_FILLS), 'hachure'),
+    gap: get('gap', number, undefined),
+    angle: get('angle', number, undefined),
+    weight: get('weight', number, undefined),
+    jiggle: get('jiggle', number, undefined),
+  };
+};
 const look: Read<Look> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
@@ -73,6 +86,7 @@ const look: Read<Look> = (value, at) => {
     opacity: get('opacity', number, LOOK.opacity),
     rounded: get('rounded', flag, LOOK.rounded),
     shadow: get('shadow', flag, LOOK.shadow),
+    sketch: get('sketch', maybe(sketch), LOOK.sketch),
   };
 };
 const inset: Read<TextLook['inset']> = (value, at) => {
@@ -109,6 +123,16 @@ const end: Read<End> = (value, at) => {
     thing: get('thing', string, undefined),
     at: get('at', point, undefined),
     point: get('point', point, undefined),
+  };
+};
+const flow: Read<Flow> = (value, at) => {
+  const { get } = partsOf(value, at);
+  return {
+    as: get('as', oneOf('dash', 'dot', 'ring'), 'dash'),
+    reverse: get('reverse', flag, false),
+    time: get('time', number, undefined),
+    count: get('count', number, undefined),
+    size: get('size', number, undefined),
   };
 };
 const arrow: Read<Arrow> = (value, at) => {
@@ -198,6 +222,7 @@ const thing =
         curved: get('curved', flag, false),
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),
+        flow: get('flow', flow, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),
       };

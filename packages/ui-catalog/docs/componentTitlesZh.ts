@@ -81,6 +81,8 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'What happened in a conversation': '对话中发生的事',
   'Text with links and mentions': '带链接和提及的文本',
   'Mention people in a field': '在输入框中提及他人',
+  'Comments on a file': '对文件的评论',
+  'Mark of a comment': '评论的标记',
   'Voice recording': '录音',
   'Voice conversation': '语音对话',
   Arranging: '排列',

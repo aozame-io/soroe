@@ -184,6 +184,13 @@ that would run an action of the file. `links={false}` leaves all links out.
 A screen reader reads a link by where it leads ("Go to page 3", or the address): the words under it are in the
 text of the page.
 
+## Comments
+
+With `comments`, people can comment on words, on a place and on a whole page. The app keeps the comments. In a
+newer file the words are looked for again, and a comment whose words are gone stays in the list, which says so.
+[Comments on files](./components/comments.md) has the code. Their words come from the `words` of `UiProvider`, not
+from `locale`. The comments are kept beside the file: notes that are saved inside a PDF are not read or written.
+
 ## Saving the file
 
 `download` adds a button that saves the file as it was read. A text is the name of the saved file; with `true`
@@ -227,7 +234,7 @@ bundler for CSS puts `<PdfStyles />` on the page once. A page without a build li
 
 ## Not here yet
 
-Forms, notes, the outline of a file (its bookmarks) and printing. A file behind a password opens when the app
+Forms, notes that are saved inside the file, the outline of a file (its bookmarks) and printing. A file behind a password opens when the app
 passes `password`; the viewer does not ask for it.
 
 ## Props

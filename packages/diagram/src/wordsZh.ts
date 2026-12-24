@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
+import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
@@ -28,6 +29,7 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
   ...ABOUT_WORDS.zh,
+  ...EFFECT_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,

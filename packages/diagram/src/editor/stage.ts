@@ -124,7 +124,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     );
     field.draw();
     map?.draw();
-    Object.assign(host.dataset, { tool, paper: editor.isPlain() ? 'white' : 'theme' });
+    Object.assign(host.dataset, editor.signs());
     options.onState();
   };
   let typed: string | undefined;
