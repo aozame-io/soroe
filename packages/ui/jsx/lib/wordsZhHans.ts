@@ -15,6 +15,7 @@ import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansFiles } from './wordsFiles';
 import { zhHansGuide } from './wordsGuide';
+import { zhHansIcons } from './wordsIcons';
 import { zhHansInstall } from './wordsInstall';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
@@ -40,6 +41,7 @@ export const zhHans: Words = {
   ...zhHansMusic,
   ...zhHansFiles,
   ...zhHansGuide,
+  ...zhHansIcons,
   ...zhHansInstall,
   ...zhHansDashboard,
   ...zhHansDevice,

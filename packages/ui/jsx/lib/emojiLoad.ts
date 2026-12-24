@@ -3,6 +3,7 @@
  * and one that does loads the list and the names of one language (English as well for the search).
  */
 import { readEmoji, type Emoji } from './emojiList';
+import { loadOnce } from './loadOnce';
 
 /** The languages the names and search words come in. Any other locale gets English. */
 export type EmojiLanguage = 'en' | 'ja' | 'zh';
@@ -45,23 +46,5 @@ async function read(language: EmojiLanguage): Promise<EmojiSet> {
   };
 }
 
-const loaded = new Map<EmojiLanguage, Promise<EmojiSet>>();
-
-/** A load that failed is tried again when it is asked for again. */
-async function forget(language: EmojiLanguage, load: Promise<EmojiSet>): Promise<void> {
-  try {
-    await load;
-  } catch {
-    if (loaded.get(language) === load) loaded.delete(language);
-  }
-}
-
 /** The emoji with their names in a language, loaded once. */
-export function loadEmoji(language: EmojiLanguage): Promise<EmojiSet> {
-  const before = loaded.get(language);
-  if (before !== undefined) return before;
-  const now = read(language);
-  loaded.set(language, now);
-  void forget(language, now);
-  return now;
-}
+export const loadEmoji = /* @__PURE__ */ loadOnce(read);

@@ -970,6 +970,33 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
   '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
     '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
+  'The icon that is chosen, with its style and its color. `null` for none yet. With it, change it in `onChange`.':
+    '选中的图标，包括样式和颜色。尚未选择时为 `null`。传入时在 `onChange` 中更改。',
+  'What the user chose, to keep and to give to a `PickedIcon`: plain text, also for a database.':
+    '用户选择的内容，保存后传给 `PickedIcon`。它是纯文本，也可以存入数据库。',
+  'Called with the icon that was pressed, and when the style or the color of the chosen icon changes.':
+    '用按下的图标调用。所选图标的样式或颜色改变时也会调用。',
+  "Called only when an icon is pressed, after `onChange`: to close a popup of the app's own.":
+    '仅在按下图标时调用，在 `onChange` 之后。用于关闭应用自己的弹出层。',
+  'The name of the picker for screen readers. `Icon` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Icon`。',
+  "Only these icons, by their names in `@soroe/icons`: `['StarIcon', 'HeartIcon']`.":
+    "只提供这些图标，用 `@soroe/icons` 中的名称书写：`['StarIcon', 'HeartIcon']`。",
+  'The styles to choose from. With only one, every icon has it and there is no choice.':
+    '可选的样式。只有一种时，所有图标都使用它，不显示选择栏。',
+  'The colors to choose from beside that of the text, in place of the seven that come along.':
+    '除文字颜色以外可选的颜色，代替自带的七种。',
+  'Takes away the button for any other color. With `colors={[]}`, icons have the color of the text.':
+    '去掉选择其他颜色的按钮。与 `colors={[]}` 一起使用时，图标为文字的颜色。',
+  'The name of the component in `@soroe/icons`: `StarIcon`.':
+    '`@soroe/icons` 中组件的名称：`StarIcon`。',
+  'Left out, a `PickedIcon` has the style of the theme.': '省略时，`PickedIcon` 使用主题的样式。',
+  'Any CSS color. `currentColor` is the color of the text around the icon.':
+    '任意 CSS 颜色。`currentColor` 是图标周围文字的颜色。',
+  'The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it.':
+    '宽度和高度：像素或 CSS 长度。省略时与周围的文字一样大。',
+  'The name for screen readers, for an icon that says something by itself.':
+    '供屏幕阅读器使用的名称，用于单独表达含义的图标。',
   'The accounts that were used on this device and not taken off the list.':
     '在此设备上用过、且没有从列表中移除的账号。',
   'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',

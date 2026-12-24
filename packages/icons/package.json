@@ -23,6 +23,7 @@
   "exports": {
     ".": "./src/icons.ts",
     "./solid": "./src/icons.solid.ts",
+    "./svg": "./src/svg.ts",
     "./drawings/solid": "./src/drawings.solid.ts",
     "./drawings": "./src/drawings.ts",
     "./list": "./list.ts",

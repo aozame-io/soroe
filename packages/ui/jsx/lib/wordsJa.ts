@@ -15,6 +15,7 @@ import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaFiles } from './wordsFiles';
 import { jaGuide } from './wordsGuide';
+import { jaIcons } from './wordsIcons';
 import { jaInstall } from './wordsInstall';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
@@ -40,6 +41,7 @@ export const ja: Words = {
   ...jaMusic,
   ...jaFiles,
   ...jaGuide,
+  ...jaIcons,
   ...jaInstall,
   ...jaDashboard,
   ...jaDevice,

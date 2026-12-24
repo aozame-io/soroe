@@ -7,6 +7,7 @@
  * asks for a picture (U+FE0F) where the tone goes. In the emoji, `~` is where the tone goes.
  * The names are a line for each emoji in the same order: the name, then the search words, with `|` between.
  */
+import { fold, searchNamed } from './namedSearch';
 
 export const EMOJI_GROUPS = [
   'smileys',
@@ -43,18 +44,6 @@ const PICTURE = '\u{FE0F}';
 const PLACE = '~';
 const TONE_SIGNS = ['\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
 const TONE_SIGN = /[\u{1F3FB}-\u{1F3FF}]/gu;
-
-/**
- * As a search compares: no difference between capitals and small letters, wide and narrow forms,
- * or katakana and hiragana (`すまいる` finds `スマイル`).
- */
-export const fold = (text: string): string =>
-  text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replaceAll(/[\u30A1-\u30F6]/gu, (kana) =>
-      String.fromCodePoint((kana.codePointAt(0) ?? 0) - 96),
-    );
 
 /**
  * The emoji of the list with their names. `names` has the text of each language, the one that is shown
@@ -115,44 +104,13 @@ export const handIn = (tone: EmojiTone): string => `\u{270B}${TONE_SIGNS[tone - 
 export const bareEmoji = (emoji: string): string =>
   emoji.replaceAll(TONE_SIGN, '').replaceAll(PICTURE, '');
 
-/** How well a word of the search fits an emoji: 0 its name starts with it, 1 a word does, 2 it is inside one. */
-function fit(item: Emoji, word: string): number | undefined {
-  if (item.words[0]?.startsWith(word) === true) return 0;
-  if (item.words.some((own) => own.startsWith(word))) return 1;
-  return item.words.some((own) => own.includes(word)) ? 2 : undefined;
-}
-
 /**
- * The emoji that fit all words of a search, the best first, and in the order of the list among equals:
- * the one with that name, the ones whose name starts so, the ones with that search word, then by how
- * each word fits.
- * An emoji that is typed or pasted finds itself.
+ * The emoji that fit all words of a search, the best first (./namedSearch.ts). An emoji that is typed
+ * or pasted finds itself.
  */
 export function searchEmoji(all: readonly Emoji[], query: string): Emoji[] {
-  const words = fold(query).split(/\s+/u).filter(Boolean);
-  if (words.length === 0) return [];
   const pasted = bareEmoji(query.trim());
-  const whole = words.join(' ');
-  const found: { item: Emoji; score: number }[] = [];
-  for (const item of all) {
-    const isNamed = item.words[0]?.startsWith(whole) === true;
-    if (bareEmoji(item.emoji) === pasted || isNamed || item.words.includes(whole)) {
-      found.push({ item, score: item.words[0] === whole ? -3 : isNamed ? -2 : -1 });
-      continue;
-    }
-    let score = 0;
-    for (const word of words) {
-      const own = fit(item, word);
-      if (own === undefined) {
-        score = Number.NaN;
-        break;
-      }
-      score += own;
-    }
-    if (!Number.isNaN(score)) found.push({ item, score });
-  }
-  // Array.prototype.sort keeps the order of equals
-  return found.toSorted((a, b) => a.score - b.score).map(({ item }) => item);
+  return searchNamed(all, query, (item) => bareEmoji(item.emoji) === pasted);
 }
 
 /** The emoji of a list of the app (the ones used lately), in its order. What the device does not have is left out. */

@@ -94,6 +94,11 @@ description = "絵文字ピッカーのデータ（packages/ui/jsx/lib/emojiData
 depends = ["setup"]
 run = "bun scripts/emojiData.ts"
 
+[tasks."ui:icons"]
+description = "アイコンピッカーの英語の名前と検索語（packages/ui/jsx/lib/iconData/en.ts）を、packages/icons/src/icons.ts のコメントから書き出し直す。アイコンを足したときに走らせる。日本語と中国語の名前は、隣の ja.ts と zh.ts に手で足す"
+depends = ["setup"]
+run = "bun scripts/iconNames.ts"
+
 [tasks."pack:icons"]
 description = "アイコン（packages/icons）を、npm に出す形（JS・型）で dist/icons に書き出す"
 depends = ["setup"]
