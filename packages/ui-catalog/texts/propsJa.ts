@@ -956,6 +956,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'Which mail of ./mails.ts.': './mails.ts のどのメールか。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja`、`zh` のどれか。メールを書く言語です。',
+  'Starts with the colors of a mail program in its dark mode.':
+    'ダークモードのメールソフトの色で始めます。',
   'What it does, in a word or two: `Archive`.': '何をするかを 1 語か 2 語で書きます（`Archive`）。',
   '`danger` for what takes something away.': '何かを消す操作には `danger` を付けます。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':

@@ -30,6 +30,7 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 
 - [Screens to copy](./screens/index.md)
 - [Sign in](./screens/sign-in.md)
+- [Account emails](./screens/emails.md)
 
 ## Components
 
