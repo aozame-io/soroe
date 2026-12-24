@@ -2310,6 +2310,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 第一次点按选中表格，第二次选中单元格。按 Tab 会接着写下一个单元格，在最后一个单元格则会添加一行。
 
+## diagrams-diagrameditor--templates
+
+“文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
