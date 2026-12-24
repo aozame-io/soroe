@@ -1771,4 +1771,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'What is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或者按下按钮时生成文本的函数。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
 };
