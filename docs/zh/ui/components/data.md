@@ -657,6 +657,26 @@ export default function Today() {
 }
 ```
 
+`size="l"` 用于整个页面最重要的那一个数字。`before` 把之前的数字以更小、更浅的字显示在前面，中间有一个箭头。`size` 和 `before` 也可以单独使用。
+在窄屏幕上，现在的数字会换到下一行。屏幕阅读器会连同“之前”和“现在”读出两个数字。
+
+```tsx file=src/LeadTime.tsx live
+import { Stat } from '@soroe/ui/react';
+
+export default function LeadTime() {
+  return (
+    <Stat
+      size="l"
+      label="Time from the first commit to the release"
+      before="3.6 hours"
+      value="11.5 hours"
+      change="Three times as long"
+      tone="danger"
+    />
+  );
+}
+```
+
 <!-- props: Stat -->
 
 ## 发生了什么，以及何时发生 {#what-happened-and-when}
@@ -770,4 +790,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: afd5024ca5e3 -->
+<!-- translated from: 5657ca3c64ce -->

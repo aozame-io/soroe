@@ -661,6 +661,27 @@ export default function Today() {
 }
 ```
 
+`size="l"` is for the one number that a page is about. `before` puts the number it was in front of it, smaller and paler, with an arrow
+between them. `size` and `before` also work without each other. On a narrow screen the new number goes to the next line. Screen readers
+hear "Before" and "Now" with the two numbers.
+
+```tsx file=src/LeadTime.tsx live
+import { Stat } from '@soroe/ui/react';
+
+export default function LeadTime() {
+  return (
+    <Stat
+      size="l"
+      label="Time from the first commit to the release"
+      before="3.6 hours"
+      value="11.5 hours"
+      change="Three times as long"
+      tone="danger"
+    />
+  );
+}
+```
+
 <!-- props: Stat -->
 
 ## What happened, and when

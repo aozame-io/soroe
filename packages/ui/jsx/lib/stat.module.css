@@ -8,12 +8,47 @@
   color: var(--soroe-text-muted);
 }
 
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--soroe-space-m);
+  align-items: baseline;
+}
+
+.before {
+  display: inline-flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  font-size: var(--soroe-text-l);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--soroe-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The arrow goes on to the value */
+.before svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+
 .value {
   font-size: var(--soroe-text-2xl);
   font-weight: var(--soroe-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.size-l .label {
+  font-size: var(--soroe-text-l);
+}
+
+.size-l .before {
+  font-size: var(--soroe-text-xl);
+}
+
+.size-l .value {
+  font-size: calc(var(--soroe-text-xl) * 2);
 }
 
 .change {

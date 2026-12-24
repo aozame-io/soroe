@@ -1,10 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { ArrowDownIcon, ArrowUpIcon, MinusIcon, type Icon as Drawing } from '#icons';
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  MinusIcon,
+  type Icon as Drawing,
+} from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { Icon } from '../icon';
+import { useWords } from './context';
+import { VisuallyHidden } from './layout';
 
 import s from './stat.module.css';
 
@@ -21,6 +29,10 @@ export type StatProps = {
   label: ReactNode;
   /** The number, already in the form of the reader's country: `1,204`, `¥3,400`. */
   value: ReactNode;
+  /** The number it was before, smaller and in front of `value`: from `3.6 hours` to `11.5 hours`. */
+  before?: ReactNode;
+  /** `l` is for the one number that a page is about. */
+  size?: 'm' | 'l';
   /** How it changed, in words that say the direction themselves: `12% more than last week`. */
   change?: ReactNode;
   /** An arrow in front of `change`. It is not read: the words say it. */
@@ -37,16 +49,33 @@ export type StatProps = {
 export function Stat({
   label,
   value,
+  before,
+  size = 'm',
   change,
   trend,
   tone = 'neutral',
   hint,
   className,
 }: StatProps) {
+  const words = useWords();
   return (
-    <div className={cx(s['stat'], className)}>
+    <div className={cx(s['stat'], size === 'l' && s['size-l'], className)}>
       <div className={s['label']}>{label}</div>
-      <div className={s['value']}>{value}</div>
+      {before === undefined ? (
+        <div className={s['value']}>{value}</div>
+      ) : (
+        <div className={s['values']}>
+          <span className={s['before']}>
+            <VisuallyHidden>{words.statBefore} </VisuallyHidden>
+            {before}
+            <Icon name={<ArrowRightIcon />} size="s" />{' '}
+          </span>
+          <span className={s['value']}>
+            <VisuallyHidden>{words.statNow} </VisuallyHidden>
+            {value}
+          </span>
+        </div>
+      )}
       {change !== undefined && (
         <div className={cx(s['change'], tone !== 'neutral' && s[`is-${tone}`])}>
           {trend !== undefined && <Icon name={ARROWS[trend]} size="s" />}

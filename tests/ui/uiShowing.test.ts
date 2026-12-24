@@ -185,6 +185,13 @@ describe('a number that matters', () => {
     expect(one('.soroe-change').className).toBe('soroe-change');
     expect(texts('.soroe-stat > :last-child')).toEqual(['At 9:00']);
   });
+  test('says the number it was before in front of the number it is now', () => {
+    draw(ui.Stat, { label: 'Time', before: '3.6 hours', value: '11.5 hours', size: 'l' as const });
+    expect(one('.soroe-values').textContent).toBe('Before 3.6 hours Now 11.5 hours');
+    expect(one('.soroe-stat').className).toBe('soroe-stat soroe-size-l');
+    draw(ui.Stat, { label: 'Time', value: '11.5 hours' });
+    expect(one('.soroe-stat').textContent).toBe('Time11.5 hours');
+  });
 });
 
 describe('a timeline', () => {

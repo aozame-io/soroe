@@ -15,6 +15,9 @@ export type DashboardWords = {
   removed: (title: string) => string;
   /** DateRangePicker: the name of the periods that are chosen with one press. */
   periods: string;
+  /** Stat: said before the number it was, and before the number it is now. */
+  statBefore: string;
+  statNow: string;
 };
 
 export const enDashboard: DashboardWords = {
@@ -28,6 +31,8 @@ export const enDashboard: DashboardWords = {
   resized: (title, width, height) => `${title}, ${String(width)} wide, ${String(height)} high`,
   removed: (title) => `${title} removed`,
   periods: 'Periods',
+  statBefore: 'Before',
+  statNow: 'Now',
 };
 
 export const jaDashboard: DashboardWords = {
@@ -41,6 +46,8 @@ export const jaDashboard: DashboardWords = {
   resized: (title, width, height) => `${title}、幅 ${String(width)}、高さ ${String(height)}`,
   removed: (title) => `${title}を外しました`,
   periods: '期間',
+  statBefore: '前',
+  statNow: '今',
 };
 
 export const zhHansDashboard: DashboardWords = {
@@ -54,4 +61,6 @@ export const zhHansDashboard: DashboardWords = {
   resized: (title, width, height) => `${title}，宽 ${String(width)}，高 ${String(height)}`,
   removed: (title) => `已移除${title}`,
   periods: '时间段',
+  statBefore: '之前',
+  statNow: '现在',
 };

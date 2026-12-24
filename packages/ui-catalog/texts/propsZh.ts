@@ -473,6 +473,9 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What the number is: `Orders today`.': '这个数字是什么，例如 `Orders today`。',
   "The number, already in the form of the reader's country: `1,204`, `¥3,400`.":
     '数字，已按读者所在国家的格式写好，例如 `1,204`、`¥3,400`。',
+  'The number it was before, smaller and in front of `value`: from `3.6 hours` to `11.5 hours`.':
+    '之前的数字，以较小的字显示在 `value` 前面：从 `3.6 hours` 到 `11.5 hours`。',
+  '`l` is for the one number that a page is about.': '`l` 用于整个页面最重要的那一个数字。',
   'How it changed, in words that say the direction themselves: `12% more than last week`.':
     '变化情况，文字本身要说明方向，例如 `12% more than last week`。',
   'An arrow in front of `change`. It is not read: the words say it.':
