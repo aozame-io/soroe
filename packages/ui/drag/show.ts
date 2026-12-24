@@ -120,7 +120,12 @@ export function showPreview(root: HTMLElement, { item, at, count, chip }: Held):
       const last: Keyframe =
         box === undefined || chip !== undefined
           ? { opacity: 0, scale: 0.8 }
-          : { translate: `${box.left - from.left}px ${box.top - from.top}px` };
+          : {
+              translate: `${box.left - from.left}px ${box.top - from.top}px`,
+              // As wide as it is there: a card may land in a wider column
+              width: `${box.right - box.left}px`,
+              height: `${box.bottom - box.top}px`,
+            };
       host.animate([last], { duration, easing: 'ease-out', fill: 'forwards' });
       // Not `finished`: in a tab that is not seen the clock of animations may stand still
       setTimeout(end, duration);

@@ -63,6 +63,29 @@ export function isInRows(list: Element, items?: HTMLElement[]): boolean {
   if (display.endsWith('grid')) return gridTemplateColumns.trim().split(/\s+/u).length > 1;
   return display === 'table-row';
 }
+/**
+ * The list that a point beside all of them belongs to. A list goes on in its own direction: below a
+ * short column is that column, and not the long one next to it.
+ */
+export function nearestOf(
+  lists: readonly HTMLElement[],
+  { x, y }: Point,
+  itemsIn: (list: HTMLElement) => HTMLElement[],
+): HTMLElement | undefined {
+  let nearest: { list: HTMLElement; aside: number; along: number } | undefined;
+  for (const list of lists) {
+    const { left, right, top, bottom } = list.getBoundingClientRect();
+    const [across, down] = [Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0)];
+    const [aside, along] = isInRows(list, itemsIn(list)) ? [down, across] : [across, down];
+    if (
+      nearest === undefined ||
+      aside < nearest.aside ||
+      (aside === nearest.aside && along < nearest.along)
+    )
+      nearest = { list, aside, along };
+  }
+  return nearest?.list;
+}
 /** The parts of a table cannot leave it, nor make room. */
 export const isInTable = (list: Element): boolean =>
   getComputedStyle(boxOf(list)).display.startsWith('table');
@@ -70,6 +93,11 @@ export const isInTable = (list: Element): boolean =>
 /** What someone presses for itself, and does not drag its item by. */
 const PRESSED =
   'a, button, input, select, summary, textarea, label, [contenteditable], [role="button"]';
+
+/** What can be pressed in an item, in its order. */
+export const pressedIn = (item: Element): HTMLElement[] => [
+  ...item.querySelectorAll<HTMLElement>(PRESSED),
+];
 
 export type Taken = { item: HTMLElement; byHandle: boolean };
 

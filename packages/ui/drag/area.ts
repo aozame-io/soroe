@@ -2,13 +2,13 @@
 import { restingBox } from './boxes';
 import { carry } from './carry';
 import { whenDrawn } from './changes';
+import { heldIn } from './focus';
 import { afterHold } from './follow';
 import type { DragPlace } from './move';
 import { ITEM, PLACE } from './names';
 import {
   allIn,
   attribute,
-  handleOf,
   isInRows,
   isRtl,
   itemsOf,
@@ -17,7 +17,6 @@ import {
   listOf,
   listsIn,
   placeOf,
-  scopeOf,
   selectedIn,
   takenAt,
   titleOf,
@@ -42,18 +41,6 @@ const isInTaken = (el: Element, ids: readonly string[]): boolean => {
   return false;
 };
 const groupFor = (item: HTMLElement): string => attribute(listOf(item) ?? item, 'drag-group');
-
-/** The item that comes after one in its list, or before it at the end: its id. */
-function neighborOf(item: HTMLElement, ids: readonly string[]): string | undefined {
-  const taken = new Set(ids);
-  const list = listOf(item);
-  if (list === null) return undefined;
-  const all = itemsOf(list);
-  const at = all.indexOf(item);
-  return [...all.slice(at), ...all.slice(0, at).toReversed()]
-    .map((one) => attribute(one, 'drag-item'))
-    .find((id) => !taken.has(id));
-}
 
 /** `options` is asked each time, so that it may change between two drags. */
 export function dragArea(root: HTMLElement, options: () => DragOptions): DragArea {
@@ -102,25 +89,14 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
 
   /** The focus stays with the item, and the others glide to their places. */
   const settle = (item: HTMLElement, before: Places): void => {
-    const id = attribute(item, 'drag-item');
-    const activeNow = (): Element | null => scopeOf(root).activeElement;
-    const held = activeNow();
-    const isHeld = held instanceof HTMLElement && item.contains(held);
-    const beside = neighborOf(item, idsWith(item));
+    const giveBack = heldIn(root, item, idsWith(item));
     forget?.();
     forget = whenDrawn(root, TAKEN_WITHIN, (isLast) => {
       forget = undefined;
       asked = undefined;
       if (isLast) return true;
-      const now = itemWith(root, id);
       if (before.size > 0) glideFrom(allIn(root, ITEM), before, duration());
-      const active = activeNow();
-      // Unless the user has already gone on
-      if (!isHeld || (active !== null && active !== document.body)) return true;
-      held.focus();
-      // One that is gone leaves the focus to the one beside it
-      const next = now ?? (beside === undefined ? undefined : itemWith(root, beside));
-      if (activeNow() !== held && next !== undefined) (handleOf(next) ?? next).focus();
+      giveBack();
       return true;
     });
   };
@@ -152,7 +128,7 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     options().onMove?.({ ids, from, to });
     say(
       ids.every((one) => known.has(one))
-        ? words().moved(title, index + 1, after.length)
+        ? words().moved(title, index + 1, after.length, labelOf(list))
         : words().movedTo(title, labelOf(list), index + 1, after.length),
     );
     return true;
