@@ -3,7 +3,15 @@
  * and one drawn there look the same, in both programs.
  */
 import type { Box } from '../canvas/geometry';
-import { newId, type End, type Kept, type Line, type Shape, type Thing } from '../model';
+import {
+  newId,
+  type Diagram,
+  type End,
+  type Kept,
+  type Line,
+  type Shape,
+  type Thing,
+} from '../model';
 import { LINE_STYLE, styleOfNew } from './names';
 import { readCell } from './readCell';
 import { el } from './xml';
@@ -30,8 +38,15 @@ export function newShape(shape: string, parent: string, box: Box): Shape {
   return { ...thing, id: newId(), parent, shape, box, kept: undefined };
 }
 
-export function newLine(parent: string, from: End, to: End): Line {
+/**
+ * How a new line goes: around the shapes in between, save in a drawing from diagrams.net, where the next program that
+ * opens it would draw it otherwise.
+ */
+export const routeFor = ({ format }: Diagram): Line['route'] =>
+  format === 'drawio' ? 'orthogonal' : 'around';
+
+export function newLine(parent: string, from: End, to: End, route: Line['route']): Line {
   const thing = readCell(blank({ kind: 'line' }));
   if (thing.kind !== 'line') throw new TypeError('not a line');
-  return { ...thing, id: newId(), parent, from, to, kept: undefined };
+  return { ...thing, id: newId(), parent, from, to, route, kept: undefined };
 }

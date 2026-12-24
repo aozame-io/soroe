@@ -132,7 +132,9 @@ describe('a lifeline', () => {
     const scene = await two();
     const at = { x: 0.5, y: 0.4 };
     const way = (from: string, to: string, low = at) =>
-      routeOf(newLine('1', endAt(from, at), endAt(to, low)), (id) => scene.placed.get(id));
+      routeOf(newLine('1', endAt(from, at), endAt(to, low), 'orthogonal'), (id) =>
+        scene.placed.get(id),
+      );
     const [left, right] = [
       { x: 50, y: 120 },
       { x: 250, y: 120 },

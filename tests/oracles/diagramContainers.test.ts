@@ -80,10 +80,9 @@ function drawn(input: Input): { diagram: Diagram; page: Page } {
     { ...newShape('rectangle', layer, { ...input.a, ...small }), id: 'a', rotation: input.aTurn },
     { ...newShape('rectangle', layer, { ...input.b, ...small }), id: 'b' },
     {
-      ...newLine(layer, endAt('a', { x: 1, y: 0.5 }), endAt('b', { x: 0, y: 0.5 })),
+      ...newLine(layer, endAt('a', { x: 1, y: 0.5 }), endAt('b', { x: 0, y: 0.5 }), 'straight'),
       id: 'line',
       via: input.via,
-      route: 'straight' as const,
     },
   ];
   return { diagram, page: { ...page, things: [...page.things, ...things] } };

@@ -74,7 +74,7 @@ function drawn({ a, b, via, route }: Input): { page: Page; id: string } {
     newShape('rectangle', layer, { ...at, width: 60, height: 40 }),
   );
   if (one === undefined || two === undefined) throw new Error('there are two');
-  const line = { ...newLine(layer, endAt(one.id), endAt(two.id)), via, route };
+  const line = { ...newLine(layer, endAt(one.id), endAt(two.id), route), via };
   return { page: { ...page, things: [...page.things, one, two, line] }, id: line.id };
 }
 function laidIn(page: Page, id: string) {

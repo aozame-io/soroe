@@ -2,7 +2,7 @@
 import { tidy } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
-import { TURNS } from './names';
+import { AROUND, TURNS } from './names';
 
 export type Entries = Record<string, string | undefined>;
 
@@ -74,6 +74,8 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
       }
     : {
         edgeStyle: thing.route === 'straight' ? 'none' : 'orthogonalEdgeStyle',
+        // A word of our own: diagrams.net keeps it, and draws a line with right angles
+        [AROUND]: thing.route === 'around' ? '1' : undefined,
         curved: bit(thing.curved),
         ...arrows(thing.start, 'start'),
         ...arrows(thing.end, 'end'),

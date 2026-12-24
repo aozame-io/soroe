@@ -15,7 +15,7 @@ import { follows, resized, type Handle } from '../canvas/handles';
 import { framed } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
-import { newLine } from '../file/fresh';
+import { newLine, routeFor } from '../file/fresh';
 import { newId, type End, type Page } from '../model';
 import type { Editor } from './editor';
 import { inserted, withLine } from './edits';
@@ -153,7 +153,7 @@ export function linking(
 ): Drag {
   const page = editor.page();
   const scene = editor.scene();
-  const line = { ...newLine(editor.layer(), from, from), id: newId() };
+  const line = { ...newLine(editor.layer(), from, from, routeFor(editor.diagram())), id: newId() };
   let last: { page: Page; to: End } | undefined;
   // A line back to its own shape is meant only after the pointer was outside of it
   let hasLeft = from.thing === undefined;
