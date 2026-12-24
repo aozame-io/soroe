@@ -54,6 +54,13 @@ export default defineConfig({
     ],
     includeNames: true,
   },
+  // Links to stories show a title and a picture in Slack, X and others. Only the website sets the address
+  share: {
+    url: process.env['CATALOG_URL'],
+    pictures: true,
+    // For the catalog itself and its docs pages: the picture of the dashboard
+    image: 'share/pages-dashboard--default.png',
+  },
   // Composition: catalogs of other frameworks in the same sidebar. They sit next to this one on the
   // website; on their own (`soroe dev`) they are not there and are left out.
   refs: {
