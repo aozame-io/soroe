@@ -15,6 +15,7 @@ import { useState } from '#jsx';
 
 import { inEnglish } from './language';
 import { HILLS, MISSING, PORTRAIT } from './pictures';
+import { WRITTEN } from './pictureWait';
 
 type Props = Omit<ImageCropProps, 'crop'> & {
   /** A file, or an address: what `useImageCrop` reads. */
@@ -127,8 +128,9 @@ export const Save: StoryObj<Props> = {
     const save = canvas.getByRole('button', { name: 'Save' });
     await waitFor(() => expect(save).toBeEnabled());
     await userEvent.click(save);
-    await waitFor(() =>
-      expect(canvas.getByRole('img', { name: 'The part that was cut' })).toBeVisible(),
+    await waitFor(
+      () => expect(canvas.getByRole('img', { name: 'The part that was cut' })).toBeVisible(),
+      WRITTEN,
     );
   }),
 };
