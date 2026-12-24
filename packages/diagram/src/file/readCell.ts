@@ -184,6 +184,15 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
   };
 }
 
+const CARRIERS = new Set(['object', 'UserObject']);
+
+/** The cell that an element of a page is or carries; nothing for what is no cell. */
+export function keptOf(element: XmlElement): Kept | undefined {
+  if (element.name === 'mxCell') return { cell: element, around: undefined };
+  const cell = CARRIERS.has(element.name) ? elementsOf(element, 'mxCell').at(0) : undefined;
+  return cell === undefined ? undefined : { cell, around: element };
+}
+
 /** Reads a cell. `around` is the `object` that carries it, whose attributes are then the id and the text. */
 export function readCell(kept: Kept): Thing {
   const { cell, around } = kept;

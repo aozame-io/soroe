@@ -7,6 +7,7 @@ import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
 import { drawSvg } from './draw/svg';
+import { createEchoes } from './echoes';
 import { createStage, type Stage } from './editor/stage';
 import type { FieldEvent } from './events';
 import { readDrawio } from './file/read';
@@ -65,7 +66,13 @@ export function DiagramEditor(props: DiagramEditorProps) {
   });
   const [failed, setFailed] = useState(false);
   // What the editor calls later is what the app passes now
-  const latestRef = useRef({ props, words, shown: diagram ?? defaultDiagram });
+  const latestRef = useRef({
+    props,
+    words,
+    shown: diagram ?? defaultDiagram,
+    given: diagram,
+    echoes: createEchoes(),
+  });
   useEffect(() => {
     latestRef.current.props = props;
     latestRef.current.words = words;
@@ -88,6 +95,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       },
       onChange(next) {
         now.shown = next;
+        now.echoes.told(next);
         now.props.onChange?.(next);
       },
       onState() {
@@ -118,7 +126,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, [stage, readOnly]);
   useEffect(() => {
     const now = latestRef.current;
-    if (diagram === undefined || stage === undefined || diagram === now.shown) return;
+    // hono/jsx runs an effect again though nothing it names has changed
+    if (diagram === undefined || stage === undefined || diagram === now.given) return;
+    now.given = diagram;
+    if (now.echoes.isBack(diagram) || diagram === now.shown) return;
     now.shown = diagram;
     stage.editor.open(diagram);
     stage.commands.fit();
@@ -136,6 +147,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       stage.commands.fit();
       const now = latestRef.current;
       now.shown = stage.editor.diagram();
+      now.echoes.told(now.shown);
       now.props.onChange?.(now.shown);
     } catch {
       setFailed(true);

@@ -146,9 +146,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       if (open === undefined && thing !== undefined) begin(thing.id, thing.text);
       else place();
     },
-    destroy() {
-      open?.field.remove();
-      open = undefined;
-    },
+    // What was typed so far is kept: the app may take the editor away at any time
+    destroy: close,
   };
 }

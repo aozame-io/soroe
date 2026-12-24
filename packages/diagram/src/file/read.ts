@@ -2,7 +2,7 @@
 import { newDiagram, newId, newLayer, type Diagram, type Page, type Thing } from '../model';
 import { colorOf } from './color';
 import { inflated } from './deflate';
-import { numberOf, readCell } from './readCell';
+import { keptOf, numberOf, readCell } from './readCell';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
 /** The text is no drawing: no XML, or XML of something else. */
@@ -10,21 +10,13 @@ export class DiagramError extends Error {
   override name = 'DiagramError';
 }
 
-const CARRIERS = new Set(['object', 'UserObject']);
-
-function thingOf(element: XmlElement): Thing | undefined {
-  if (element.name === 'mxCell') return readCell({ cell: element, around: undefined });
-  if (!CARRIERS.has(element.name)) return undefined;
-  const [cell] = elementsOf(element, 'mxCell');
-  return cell === undefined ? undefined : readCell({ cell, around: element });
-}
-
 function thingsOf(root: XmlElement | undefined): Thing[] {
   const ids = new Set<string>();
   const things: Thing[] = [];
   for (const element of root === undefined ? [] : elementsOf(root)) {
-    const thing = thingOf(element);
-    if (thing === undefined) continue;
+    const kept = keptOf(element);
+    if (kept === undefined) continue;
+    const thing = readCell(kept);
     // Two of one id cannot be told apart: the first keeps it
     const id = thing.id === '' || ids.has(thing.id) ? newId() : thing.id;
     ids.add(id);

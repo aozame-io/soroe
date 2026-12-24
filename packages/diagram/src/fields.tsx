@@ -33,7 +33,10 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
   // Set here and not drawn, so that a draw in between does not take away a half-typed number
   useEffect(() => {
     const field = ref.current;
-    if (field !== null && Number(field.value) !== Number(shown(value))) field.value = shown(value);
+    if (field === null) return;
+    // Empty is 0 as a number; hono/jsx draws the field empty, as it knows no `defaultValue`
+    const isEmpty = field.value === '' && field !== field.ownerDocument.activeElement;
+    if (isEmpty || Number(field.value) !== Number(shown(value))) field.value = shown(value);
   }, [value]);
   return (
     <label className={s['row']}>

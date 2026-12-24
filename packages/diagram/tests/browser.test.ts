@@ -57,6 +57,11 @@ const click = async (selector: string): Promise<void> => {
   const [x, y] = await spotOf(selector);
   await view.click(x, y);
 };
+/** For what lies below the edge of the window, where the mouse of WebView does not reach. */
+const press = (selector: string): Promise<unknown> => {
+  const element = `document.querySelector('${selector}')`;
+  return seen(element, `(${element}.click(), 1)`);
+};
 /** The mouse goes down on one place and up on another. WebView has a click, but no drag of its own. */
 const drag = async (
   from: readonly [number, number],
@@ -104,6 +109,73 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 
     await click('[aria-label="Undo"]');
     await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
+  }, 30_000);
+
+  // An app hears of an edit before it has given the one before it back
+  test.each([
+    ['a timer', 'new Promise((next) => setTimeout(next))'],
+    ['a frame', 'new Promise((next) => requestAnimationFrame(next))'],
+    ['a promise', 'Promise.resolve().then(() => {}).then(() => {})'],
+  ])(
+    'edits that follow each other after %s all stay, in an app that keeps the drawing',
+    async (_, wait) => {
+      await view.navigate(`${app.url}${framework}.html?held`);
+      await click('[data-thing="a"]');
+      await view.evaluate(`(async () => {
+      const drawing = document.querySelector('[role="application"]');
+      for (let i = 0; i < 40; i += 1) {
+        drawing.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+        await ${wait};
+      }
+      setTimeout(() => { window.pressed = true; }, 100);
+    })()`);
+      expect(await seen<string>('window.pressed', 'window.file')).toContain('x="440" y="40"');
+      await seen(`document.querySelector('[aria-label="Undo"]').disabled === false`, '1');
+      // A drawing from before is still opened when the app asks for it
+      await view.evaluate('window.reset()');
+      await seen(`document.querySelector('[aria-label="Undo"]').disabled`, '1');
+    },
+    30_000,
+  );
+
+  test('Escape leaves the name of a page as it was, and Enter changes it in one step', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await press('nav [aria-label="Name of the page"]');
+    await seen(`document.activeElement.tagName === 'INPUT'`, '1');
+    expect(await view.evaluate<string>('document.activeElement.value')).toBe('Page 1');
+    await view.type('Other');
+    await view.press('Escape');
+    await seen(`document.querySelector('nav input') === null`, '1');
+    expect(await view.evaluate<number>('window.edits')).toBe(0);
+    await press('nav [aria-label="Name of the page"]');
+    await seen(`document.activeElement.tagName === 'INPUT'`, '1');
+    await view.type('Other');
+    await view.press('Enter');
+    await seen(`document.querySelector('nav input') === null`, '1');
+    expect(await view.evaluate<number>('window.edits')).toBe(1);
+  }, 30_000);
+
+  test('the fields of the format panel say their numbers, also 0', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[data-thing="a"]');
+    const fields = `[...document.querySelectorAll('aside input[type="number"]')].map((field) => field.value)`;
+    await seen(`${fields}.includes('0') && !${fields}.includes('')`, '1');
+  }, 30_000);
+
+  test('an editor that is taken away while a text is typed gives the text to the app first', async () => {
+    await view.navigate(`${app.url}${framework}.html?held`);
+    await view.evaluate(
+      `(window.errors = [], window.addEventListener('error', ({ message }) => window.errors.push(message)), 1)`,
+    );
+    await click('[data-thing="a"]');
+    await view.press('Enter');
+    await seen(`document.activeElement.tagName === 'TEXTAREA'`, '1');
+    await view.type('Half');
+    await view.evaluate('window.away()');
+    expect(await seen<string>(`document.querySelector('#gone')`, 'window.file')).toContain(
+      'value="Half"',
+    );
+    expect(await view.evaluate<string[]>('window.errors')).toEqual([]);
   }, 30_000);
 
   test('a text of the page is as wide as the field it is typed in says', async () => {

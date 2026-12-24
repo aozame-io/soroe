@@ -18,14 +18,25 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
   const now = editor.page();
   const [naming, setNaming] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
+  // Taking the field away blurs it, before the next drawing: then it is over already
+  const isOpenRef = useRef(false);
+  const name = (on: boolean): void => {
+    isOpenRef.current = on;
+    setNaming(on);
+  };
   useEffect(() => {
-    if (naming) fieldRef.current?.select();
-  }, [naming]);
+    const field = fieldRef.current;
+    if (!naming || field === null || field === field.ownerDocument.activeElement) return;
+    // Set here and not drawn: hono/jsx knows no `defaultValue`
+    field.value = now.name;
+    field.focus();
+    field.select();
+  }, [naming, now.name]);
   const named = (event: FieldEvent): void => {
-    if (!naming) return;
-    setNaming(false);
-    const name = valueOf(event).trim();
-    if (name !== '' && name !== now.name) editor.renamePage(now.id, name);
+    if (!isOpenRef.current) return;
+    name(false);
+    const typed = valueOf(event).trim();
+    if (typed !== '' && typed !== now.name) editor.renamePage(now.id, typed);
   };
   return (
     <nav className={s['pages']} aria-label={words.pages}>
@@ -37,11 +48,10 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
               ref={fieldRef}
               className={s['page-name']}
               aria-label={words.renamePage}
-              defaultValue={page.name}
               onBlur={named}
               onKeyDown={(event: KeyEvent) => {
                 if (event.key === 'Enter') named(event);
-                if (event.key === 'Escape') setNaming(false);
+                if (event.key === 'Escape') name(false);
               }}
             />
           ) : (
@@ -53,7 +63,7 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
               onClick={(event: { detail: number }) => {
                 if (page.id !== now.id) editor.showPage(page.id);
                 // The second press of a double click
-                else if (event.detail === 2 && !readOnly) setNaming(true);
+                else if (event.detail === 2 && !readOnly) name(true);
               }}
             >
               {page.name}
@@ -72,7 +82,7 @@ export function PageTabs({ editor, words, readOnly }: PageTabsProps) {
             icon={<PencilIcon />}
             label={words.renamePage}
             onClick={() => {
-              setNaming(true);
+              name(true);
             }}
           />
           <ToolButton

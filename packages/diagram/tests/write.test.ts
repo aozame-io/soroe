@@ -78,3 +78,21 @@ test('a line in a group grows with it, its points and free ends too', async () =
     box: { x: 10, y: 15, width: 20, height: 30 },
   });
 });
+test('what is no cell stays when the cells around it are taken away or copied', async () => {
+  const strange = '<odd n="1"/>';
+  const inside = `${vertex('s', '', '', BOX)}${strange}${vertex('t', '', '', BOX)}`;
+  const { pages, kept } = await readDrawio(fileOf(cells(inside)));
+  const [page] = pages;
+  if (page === undefined) throw new Error('no page');
+  const written = (things: readonly Thing[]): string[] =>
+    [
+      ...writeDrawio({ kept, pages: [{ ...page, things }] }).matchAll(
+        /<mxCell[^>]* id="(\w+)"|<odd/gu,
+      ),
+    ].map(([all, id]) => id ?? all);
+  expect(written(page.things.filter(({ id }) => id !== 's'))).toEqual(['0', '1', '<odd', 't']);
+  const copies = page.things.flatMap((thing) =>
+    thing.id === 's' ? [thing, { ...thing, id: 'copy' }] : [thing],
+  );
+  expect(written(copies)).toEqual(['0', '1', 's', '<odd', 'copy', 't']);
+});

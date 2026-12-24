@@ -11,8 +11,9 @@ import { blank } from './fresh';
 import { writeHtml } from './html';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
+import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
-import { el, elementsOf, withAttrs, writeXml, type XmlElement } from './xml';
+import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
 
 const numbered = (value: number): string => String(tidy(value));
 const pointAs = ({ x, y }: Point, as?: string): XmlElement =>
@@ -179,15 +180,25 @@ function pageElement(page: Page): XmlElement {
     : page.things.map((thing) =>
         thing.kind === 'layer' && thing.parent === undefined ? { ...thing, parent: base } : thing,
       );
-  const root = el('root', kept.root?.attrs ?? {}, [
-    ...(hasTop ? [] : ['\n', el('mxCell', { id: base })]),
-    // A line of the file for each thing: what changed can be seen in a version control system
-    ...things.flatMap((thing) => ['\n', elementOf(thing)]),
-  ]);
+  const strange = strangeOf(page);
+  const behind = (element: XmlElement | undefined): XmlNode[] => {
+    const found = strange.get(element) ?? [];
+    // Two copies of one thing come from the same cell
+    strange.delete(element);
+    return found.flatMap((one) => ['\n', one]);
+  };
+  const rows: XmlNode[] = hasTop ? [] : ['\n', el('mxCell', { id: base })];
+  rows.push(...behind(undefined));
+  // A line of the file for each thing: what changed can be seen in a version control system
+  for (const thing of things) {
+    rows.push('\n', elementOf(thing));
+    if (thing.kept !== undefined) rows.push(...behind(thing.kept.around ?? thing.kept.cell));
+  }
+  const root = el('root', kept.root?.attrs ?? {}, rows);
   const model = withAttrs(
     {
       ...kept.model,
-      children: [root, ...elementsOf(kept.model).filter((node) => node.name !== 'root')],
+      children: replaced(elementsOf(kept.model), kept.root, root),
     },
     {
       ...((kept.model.attrs['grid'] !== '0') === page.grid ? {} : { grid: page.grid ? '1' : '0' }),
@@ -199,8 +210,18 @@ function pageElement(page: Page): XmlElement {
         : { background: page.background }),
     },
   );
-  return withAttrs(el('diagram', kept.page.attrs, [model]), { id: page.id, name: page.name });
+  const inside = replaced(elementsOf(kept.page), kept.model, model);
+  return withAttrs(el('diagram', kept.page.attrs, inside), { id: page.id, name: page.name });
 }
+/** The same elements with one of them changed, which comes first when it was not among them. */
+const replaced = (
+  all: readonly XmlElement[],
+  before: XmlElement | undefined,
+  now: XmlElement,
+): XmlElement[] =>
+  before !== undefined && all.includes(before)
+    ? all.map((one) => (one === before ? now : one))
+    : [now, ...all];
 const newBase = (known: ReadonlySet<string>): string => {
   let id = 'base';
   while (known.has(id)) id += '-';
@@ -210,10 +231,20 @@ const newBase = (known: ReadonlySet<string>): string => {
 /** The drawing as the text of a `.drawio` file, in its plain form. */
 export function writeDrawio(diagram: Diagram): string {
   const file = diagram.kept ?? el('mxfile', { host: 'soroe' });
-  const others = elementsOf(file).filter((node) => node.name !== 'diagram');
+  const inside = elementsOf(file);
+  const others = inside.filter((node) => node.name !== 'diagram');
+  const first = inside.findIndex((node) => node.name === 'diagram');
+  const ahead = first === -1 ? 0 : first;
   return writeXml(
     withAttrs(
-      { ...file, children: [...diagram.pages.map(pageElement), ...others] },
+      {
+        ...file,
+        children: [
+          ...others.slice(0, ahead),
+          ...diagram.pages.map(pageElement),
+          ...others.slice(ahead),
+        ],
+      },
       {
         compressed: undefined,
         ...(file.attrs['pages'] === undefined ? {} : { pages: String(diagram.pages.length) }),

@@ -28,7 +28,16 @@ const MOUNT: Record<Framework, string> = {
     const mount = (node, root) => render(node, root);`,
 };
 
-/** The page of one framework: an editor on the file, which tells `window` what it is now. */
+const HOOKS: Record<Framework, string> = {
+  react: 'react',
+  preact: 'preact/hooks',
+  hono: 'hono/jsx',
+};
+
+/**
+ * The page of one framework: an editor on the file, which tells `window` what it is now. With `?held` the app keeps
+ * the drawing itself, and `window.away()` takes the editor off the page.
+ */
 async function bundle(app: string, framework: Framework): Promise<void> {
   const entry = join(app, `${framework}.tsx`);
   await Bun.write(
@@ -36,18 +45,24 @@ async function bundle(app: string, framework: Framework): Promise<void> {
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
 import { DiagramEditor, readDrawio, writeDrawio } from '@soroe/diagram/${framework}';
+import { useState } from '${HOOKS[framework]}';
 import { UiProvider } from '@soroe/ui/${framework}';
 ${MOUNT[framework]}
 const first = await readDrawio(await (await fetch('/sample.drawio')).text());
 window.edits = 0;
 window.file = writeDrawio(first);
+const tell = (diagram) => { window.edits += 1; window.file = writeDrawio(diagram); };
+function Held() {
+  const [diagram, setDiagram] = useState(first);
+  const [on, setOn] = useState(true);
+  window.away = () => setOn(false);
+  window.reset = () => setDiagram(first);
+  if (!on) return <p id="gone">gone</p>;
+  return <DiagramEditor label="A sample" diagram={diagram} onChange={(next) => { tell(next); setDiagram(next); }} />;
+}
 mount(
   <UiProvider>
-    <DiagramEditor
-      label="A sample"
-      defaultDiagram={first}
-      onChange={(diagram) => { window.edits += 1; window.file = writeDrawio(diagram); }}
-    />
+    {location.search === '?held' ? <Held /> : <DiagramEditor label="A sample" defaultDiagram={first} onChange={tell} />}
   </UiProvider>,
   document.getElementById('root'),
 );`,

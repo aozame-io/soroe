@@ -27,7 +27,9 @@ type Cell = {
   known: Record<string, string>;
   inside: number;
 };
-type Input = { cells: Cell[]; edited: number };
+type Input = { cells: Cell[]; edited: number; strange: Strange[] };
+/** Elements that no program we know writes: before which cell each stands, and which it is. */
+type Strange = { before: number; text: string };
 
 const name = string({ unit: constantFrom('a', 'k', 'z', 'Q'), minLength: 2, maxLength: 5 }).map(
   (text) => `x${text}`,
@@ -70,6 +72,18 @@ const inputs = record({
     { maxLength: 8 },
   ),
   edited: integer({ min: 0, max: 7 }),
+  strange: array(
+    record({
+      before: integer({ min: 0, max: 8 }),
+      text: constantFrom(
+        '<weird odd="1"/>',
+        '<weird><inner a="2"/></weird>',
+        '<object id="o" label="L" k="v"/>',
+        '<UserObject label="empty"><other/></UserObject>',
+      ),
+    }),
+    { maxLength: 4 },
+  ),
 });
 
 const escaped = (text: string): string =>
@@ -88,7 +102,7 @@ function cellText(cell: Cell, at: number): string {
   return `<mxCell id="c${String(at)}" value="${escaped(cell.value)}" style="${cell.style}" ${cell.line ? 'edge' : 'vertex'}="1" parent="${parent}"${more.join('')}>${place}</mxCell>`;
 }
 const fileOf = (cells: readonly string[]): string =>
-  `<mxfile host="somewhere" xodd="1"><diagram id="p" name="One"><mxGraphModel dx="10" xodd="2" math="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
+  `<mxfile host="somewhere" xodd="1"><first/><diagram id="p" name="One"><note/><mxGraphModel dx="10" xodd="2" math="1"><ahead/><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root><behind/><root><again/></root></mxGraphModel><behind/></diagram><last/></mxfile>`;
 
 /** The two ways to write the same character. */
 const spelled = (text: string): string =>
@@ -127,16 +141,33 @@ oracle<Input>({
   authority: 'docs/ui/diagram.md "What is kept in a file"',
   inputs,
   edges: [
-    { cells: [], edited: 0 },
-    { cells: [{ ...CELL, value: ' <b> a  b', known: { xnew: '"&\n' } }], edited: 0 },
+    { cells: [], edited: 0, strange: [] },
+    {
+      cells: [CELL, CELL],
+      edited: 0,
+      strange: [0, 1, 2, 2].map((before) => ({ before, text: '<object id="o" label="L" k="v"/>' })),
+    },
+    { cells: [{ ...CELL, value: ' <b> a  b', known: { xnew: '"&\n' } }], edited: 0, strange: [] },
     {
       cells: [CELL, { ...CELL, line: true, inside: 0, style: 'foo=bar;endArrow=none;' }],
       edited: 1,
+      strange: [{ before: 1, text: '<weird odd="1"/>' }],
     },
-    { cells: [{ ...CELL, style: 'shape=mxgraph.odd.thing;ellipse;ellipse;' }, CELL], edited: 1 },
+    {
+      cells: [{ ...CELL, style: 'shape=mxgraph.odd.thing;ellipse;ellipse;' }, CELL],
+      edited: 1,
+      strange: [],
+    },
   ],
-  async check({ cells, edited }) {
-    const texts = cells.map(cellText);
+  async check({ cells, edited, strange }) {
+    const at = (place: number): string[] =>
+      strange
+        .filter(({ before }) => Math.min(before, cells.length) === place)
+        .map((one) => one.text);
+    const texts = [
+      ...cells.flatMap((cell, i) => [...at(i), cellText(cell, i)]),
+      ...at(cells.length),
+    ];
     const file = fileOf(texts);
     const diagram = await readDrawio(file);
     expect(seen(writeDrawio(diagram))).toEqual(seen(file));
