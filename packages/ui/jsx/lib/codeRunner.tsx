@@ -178,7 +178,7 @@ export function CodeRunner({
             />
           )}
           {result?.text === undefined ? null : (
-            <div className={cx(s['line'], s['is-result'])}>
+            <div className={s['line']}>
               <span className={s['sign']}>{words.codeResult}</span>
               <span className={s['text']}>{result.text}</span>
             </div>
