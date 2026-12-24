@@ -255,4 +255,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Pin: 'PIN 码',
   Shuffled: '打乱顺序',
   'Without Field': '不用输入框',
+  'Division By Zero': '除以 0 时',
+  'For A Field': '在输入框旁',
+  'In German': '德语',
 };

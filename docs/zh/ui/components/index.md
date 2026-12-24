@@ -67,4 +67,8 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
 
-<!-- translated from: e129389d051c -->
+## 计算一个数 {#work-out-a-number}
+
+- `Calculator`：[计算器](./calculator.md)
+
+<!-- translated from: a5b09ad2a609 -->

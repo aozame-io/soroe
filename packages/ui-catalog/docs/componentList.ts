@@ -159,6 +159,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Time until a moment', have: 'Countdown' },
     { title: 'Stopwatch', have: 'Stopwatch' },
     { title: 'Timer that counts down', have: 'Timer' },
+    { title: 'Calculator', have: 'Calculator' },
     { title: 'Line of a player', have: 'MediaSeek' },
     { title: 'Volume of a player', have: 'MediaVolume' },
     { title: 'Bar of a music player', have: 'PlayerBar' },

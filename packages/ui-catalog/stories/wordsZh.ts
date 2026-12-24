@@ -250,4 +250,5 @@ export const zh: Record<keyof typeof ja, string> = {
   'Actions for Call Ada': '“给 Ada 打电话”的操作',
   'Until the new year': '距离新年',
   'Until the sale': '距离促销',
+  Calculator: '计算器',
 };
