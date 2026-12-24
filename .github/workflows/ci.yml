@@ -135,6 +135,8 @@ jobs:
       - run: mise run test:types
       # 配る大きさと、ビルドが読む量が上限（tests/budget.json）を超えていないか。増えたことに、増やした PR で気づくため
       - run: mise run test:budget
+      # Soroe UI の全ストーリーのアクセシビリティ。ストーリーが増えるほど長くなり、test ジョブに置くと上限の 10 分に当たる
+      - run: mise run test:a11y
 
   test:
     name: テスト（カバレッジ込み）
