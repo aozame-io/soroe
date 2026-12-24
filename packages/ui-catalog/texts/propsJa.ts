@@ -1546,6 +1546,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '別のファイルに移るときに、その id が渡されます。閉じるときは `undefined` です。',
   'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
     'ファイルの中身。種類に合わせて `Image`、`Video`、`PdfViewer` などを返します。見せられないファイルでは何も返しません。その種類の印と短い文が代わりに出ます。',
+  'What opens the files that `children` returns nothing for, by the ends of their names. The first that fits is used.':
+    '`children` が何も返さなかったファイルを開くもの。拡張子に合う最初の 1 つを使います。',
+  'Where the `viewers` get a file from: its address, a function that fetches it, or a `Blob`.':
+    '`viewers` に渡すファイルの取り込み元。URL、取り込む関数、`Blob` のどれかを返します。',
+  'The file. Another `id` is read anew.': '見せるファイル。`id` が変わると読み直します。',
+  'Its address, what fetches it, or the file itself.':
+    'ファイルの URL、取り込む関数、またはファイルそのもの（`Blob`）。',
+  'What shows it.': '中身を見せるビューアー。',
   'The buttons at the top, such as to download and to share.':
     '上に並べるボタン。ダウンロードや共有などです。',
   'Left out, it is told from the end of the name. A folder has to say `folder`.':
