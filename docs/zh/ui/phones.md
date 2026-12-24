@@ -14,6 +14,80 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 - **设备的边缘**：`Drawer`、轻提示和 `AppLayout` 的横条会避开刘海和返回主屏幕的横条，
   见[下文](#the-edges-of-the-device)
 
+## 从底部出现的面板 {#a-sheet-from-the-bottom}
+
+`<Drawer side="bottom">` 从窗口底部出现，那里是拇指够得到的地方。高度随内容而定，太长的内容在面板里滚动。
+
+```tsx file=src/SortSheet.tsx live=320
+import { Button, Drawer, NavList } from '@soroe/ui/react';
+
+export default function SortSheet() {
+  return (
+    <>
+      <Button opens="sort">Sort…</Button>
+      <Drawer id="sort" title="Sort the orders" side="bottom">
+        <NavList
+          label="Sort the orders"
+          items={[
+            { title: 'Newest first', href: '?sort=new', current: true },
+            { title: 'Oldest first', href: '?sort=old' },
+            { title: 'By total', href: '?sort=total' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+- 用关闭按钮、Escape 或把手柄往下拉都可以关闭。往下拉超过高度的十分之三就会关闭，拉得再慢也一样；
+  只拉一点并停住，或者往上拉，它会回到原位。快速往下一划也会关闭
+- 下拉是给手指的额外操作。面板里不要放只能靠滑动完成的操作
+- 面板里的输入框获得焦点时，面板会留在屏幕键盘的上方
+- 在宽窗口中，它最宽 560px，位于中间。在桌面上，`Dialog` 或 `Popover` 往往更合适
+
+## 行背后的操作 {#actions-behind-a-row}
+
+手机应用把对列表中一行的操作放在这一行的背后：用手指把行推到一边就会出现。`SwipeActions` 就是这样的行：
+
+```tsx file=src/Inbox.tsx live=260
+import { ArchiveIcon, TrashIcon } from '@soroe/icons/react';
+import { SwipeActions } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Inbox() {
+  const [mails, setMails] = useState(['Invoice for May', 'Lunch on Friday?', 'Your ticket']);
+  const take = (mail: string) => setMails(mails.filter((one) => one !== mail));
+  return (
+    <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+      {mails.map((mail) => (
+        <li key={mail} style={{ borderBottom: '1px solid var(--soroe-border)' }}>
+          <SwipeActions
+            label={`Actions for ${mail}`}
+            actions={[
+              { label: 'Archive', icon: <ArchiveIcon />, onPress: () => take(mail) },
+              { label: 'Delete', icon: <TrashIcon />, tone: 'danger', onPress: () => take(mail) },
+            ]}
+          >
+            <div style={{ padding: 'var(--soroe-space-l) var(--soroe-space-m)' }}>{mail}</div>
+          </SwipeActions>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+- 把行推向行首的方向会显示操作，推回去则隐藏。上下移动时页面照常滚动
+- 行尾的按钮也能显示操作，按 Escape 行回到原位。所以鼠标、键盘和屏幕阅读器不需要滑动。`label` 是这个按钮的名称：
+  请写明是哪一行的操作
+- 一到三个操作，每个都带文字。最后一个在边上，最先够得着
+- `onPress` 立刻执行。不能撤销的事，先用 [`ConfirmDialog`](./components/overlays.md#ask-before-you-delete) 询问，
+  或者先执行并在 `Toast` 里提供“撤销”
+- 滑到底也不会自动执行操作：只是显示它们
+
+<!-- props: SwipeActions -->
+
 ## 自己决定高度 {#your-own-height}
 
 [令牌](./theming.md#your-own-colors)的 `controlHeight` 在所有设备上都是同一个高度。只想改触屏设备的高度时，
@@ -61,4 +135,4 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 
 **尚未检查：** 真正的 iPhone 和 Android 手机。没有真机就无法试设备的边缘和屏幕键盘。
 
-<!-- translated from: 0b4e04d09eb5 -->
+<!-- translated from: b2c89159f664 -->

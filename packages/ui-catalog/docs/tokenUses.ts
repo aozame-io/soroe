@@ -99,6 +99,7 @@ export const USES: { readonly ja: Uses; readonly zh: Uses } = {
     '--soroe-motion-fast': 'ホバー・スイッチ・小さな回転',
     '--soroe-motion-slow': '現れるもの・動くもの',
     '--soroe-motion-loop': '動いている間くり返すもの（1 回分）',
+    '--soroe-motion-wait': '読み込み中の表示を出すまでに待つ長さ',
   },
   zh: {
     '--soroe-bg': '最底层的背景。侧边栏',
@@ -191,5 +192,6 @@ export const USES: { readonly ja: Uses; readonly zh: Uses } = {
     '--soroe-motion-fast': '悬停、开关、小幅旋转',
     '--soroe-motion-slow': '出现和移动的内容',
     '--soroe-motion-loop': '运行期间不断重复的动画（一次的时长）',
+    '--soroe-motion-wait': '显示“加载中”之前等待的时长',
   },
 };

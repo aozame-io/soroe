@@ -35,7 +35,9 @@ export function ColorInput({ label, format = 'hex', formats = ONE, ...given }: C
   const words = useWords();
   const [typed, setTyped] = useState<string | undefined>(undefined);
   const [picked, setPicked] = useState<ColorFormat | undefined>(undefined);
-  const shown = picked !== undefined && formats.includes(picked) ? picked : format;
+  // A list without the format shows its first one as chosen: the text has to be written in it
+  const first = formats.includes(format) ? format : (formats[0] ?? format);
+  const shown = picked !== undefined && formats.includes(picked) ? picked : first;
   return (
     <span className={s['row']}>
       {formats.length < 2 ? null : (

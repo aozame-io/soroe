@@ -14,6 +14,80 @@ _0.0.5 より後に追加（[新着情報](../whats-new.md)）_
 - **端末の端**: `Drawer`、トースト、`AppLayout` のバーはノッチとホームに戻るバーを避けます。
   [下の節](#the-edges-of-the-device)で説明します
 
+## 下から出るシート {#a-sheet-from-the-bottom}
+
+`<Drawer side="bottom">` は、親指の届くウィンドウの下から出ます。高さは中身に合わせ、長すぎる中身はシートの中でスクロールします。
+
+```tsx file=src/SortSheet.tsx live=320
+import { Button, Drawer, NavList } from '@soroe/ui/react';
+
+export default function SortSheet() {
+  return (
+    <>
+      <Button opens="sort">Sort…</Button>
+      <Drawer id="sort" title="Sort the orders" side="bottom">
+        <NavList
+          label="Sort the orders"
+          items={[
+            { title: 'Newest first', href: '?sort=new', current: true },
+            { title: 'Oldest first', href: '?sort=old' },
+            { title: 'By total', href: '?sort=total' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+- 閉じるボタン、Escape、つまみを下に引く操作で閉じます。高さの 10 分の 3 より下まで引くと、ゆっくり引いても閉じます。
+  少しだけ引いて止めたときと、上に引いたときは元に戻ります。下にすばやく払っても閉じます
+- 引く操作は指で使う人のために足したものです。スワイプでしかできない操作をシートに入れないでください
+- 中の入力欄にフォーカスがあるとき、シートは画面のキーボードの上に出たままになります
+- 広いウィンドウでは、幅は 560px までで、中央に出ます。パソコンでは `Dialog` か `Popover` のほうが合うことが多いです
+
+## 行の後ろに置く操作 {#actions-behind-a-row}
+
+スマホのアプリはリストの行にする操作を行の後ろに置きます。指で行を横へ押すと操作が出ます。`SwipeActions` はその行です。
+
+```tsx file=src/Inbox.tsx live=260
+import { ArchiveIcon, TrashIcon } from '@soroe/icons/react';
+import { SwipeActions } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Inbox() {
+  const [mails, setMails] = useState(['Invoice for May', 'Lunch on Friday?', 'Your ticket']);
+  const take = (mail: string) => setMails(mails.filter((one) => one !== mail));
+  return (
+    <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+      {mails.map((mail) => (
+        <li key={mail} style={{ borderBottom: '1px solid var(--soroe-border)' }}>
+          <SwipeActions
+            label={`Actions for ${mail}`}
+            actions={[
+              { label: 'Archive', icon: <ArchiveIcon />, onPress: () => take(mail) },
+              { label: 'Delete', icon: <TrashIcon />, tone: 'danger', onPress: () => take(mail) },
+            ]}
+          >
+            <div style={{ padding: 'var(--soroe-space-l) var(--soroe-space-m)' }}>{mail}</div>
+          </SwipeActions>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+- 行を行頭のほうへ押すと操作が出て、押し戻すと隠れます。上下に動かしたときは、いつもどおりページがスクロールします
+- 行の終わりのボタンでも操作が出て、Escape で行が元に戻ります。マウス、キーボード、スクリーンリーダーではスワイプしなくて済みます。
+  `label` はそのボタンの名前なので、どの行の操作かを書いてください
+- 操作は 1 つから 3 つで、それぞれに言葉を付けます。最後の操作が端に来て、最初に指が届きます
+- `onPress` はすぐに動きます。取り消せないことは [`ConfirmDialog`](./components/overlays.md#ask-before-you-delete) で先に聞くか、
+  先に実行して `Toast` に「元に戻す」を置きます
+- 端まで押しても操作は実行されません。操作が出るだけです
+
+<!-- props: SwipeActions -->
+
 ## 自分で高さを決める {#your-own-height}
 
 [トークン](./theming.md#your-own-colors)の `controlHeight` はどの端末でも同じ高さになります。タッチの端末でだけ変えるときは、
@@ -32,7 +106,7 @@ CSS で変数を書きます。
 
 ## 端末の端 {#the-edges-of-the-device}
 
-スマホは、ノッチ、丸い角、ホームに戻るバーでページの一部を隠します。ページがそこに描けるのは、ビューポートに次のように書いたときだけです。
+スマホはノッチ、丸い角、ホームに戻るバーでページの一部を隠します。ページがそこに描けるのは、ビューポートに次のように書いたときだけです。
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -61,4 +135,4 @@ CSS で変数を書きます。
 
 **まだ確かめていないこと:** 本物の iPhone と Android のスマホでは試していません。端末の端と画面のキーボードは、実機が無いと試せません。
 
-<!-- translated from: 0b4e04d09eb5 -->
+<!-- translated from: b2c89159f664 -->

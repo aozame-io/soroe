@@ -3,6 +3,7 @@
  * are names in the code, and stay as they are.
  */
 import { NAMES_JA } from './labelsJa';
+import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -19,9 +20,18 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '見本',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
+    'Sign in': 'ログイン',
+    'Sign up': '新規登録',
+    'Two-step verification': '2 段階認証',
+    'Company sign-in': '会社のログイン（SSO）',
+    'Password reset': 'パスワードの再設定',
+    'Accounts and sessions': 'アカウントの選択とセッション',
+    'Account settings': 'アカウントの設定',
+    'Account emails': 'アカウントのメール',
     'Change the look': '見た目を変える',
     Components: '部品',
     Charts: 'チャート',
+    Diagrams: '図',
     PDF: 'PDF',
     Maps: '地図',
   },
@@ -35,13 +45,25 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '示例',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
+    'Sign in': '登录',
+    'Sign up': '注册',
+    'Two-step verification': '两步验证',
+    'Company sign-in': '公司登录（SSO）',
+    'Password reset': '重置密码',
+    'Accounts and sessions': '账号选择与会话',
+    'Account settings': '账号设置',
+    'Account emails': '账号邮件',
     'Change the look': '改变外观',
     Components: '组件',
     Charts: '图表',
+    Diagrams: '绘图',
     PDF: 'PDF',
     Maps: '地图',
   },
 };
 
 /** Names of stories. */
-export const NAMES: Readonly<Record<string, Words>> = { ja: NAMES_JA, zh: NAMES_ZH };
+export const NAMES: Readonly<Record<string, Words>> = {
+  ja: { ...NAMES_JA, ...MAPS_JA },
+  zh: { ...NAMES_ZH, ...MAPS_ZH },
+};
