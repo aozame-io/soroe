@@ -1,12 +1,17 @@
+import { formatColor } from './color';
 /**
  * Picks a color by pointing at an element: for browsers without an eyedropper (Firefox, Safari). It
  * reads styles, not pixels, so it cannot see into images and gradients. Loaded when first used.
  */
-import { t } from '../../client/i18n';
-import { toRgba, type Rgba } from '../devtools/contrast';
-import { elementAt } from '../measure/overlay';
-import { formatColor } from './color';
-import type { Picked } from './shared';
+import { toRgba, type Rgba } from './contrast';
+import { elementAt, TOOLS } from './overlay';
+import { sayWith, type PageText, type Say } from './say';
+
+/** A color, and what the element it was read from uses it for. */
+export type Picked = {
+  color: Rgba;
+  use: Extract<PageText, `${string} color`>;
+};
 
 type At = { x: number; y: number };
 
@@ -51,13 +56,23 @@ export function colorAt(el: Element, at?: At): Picked {
   return { color: [255, 255, 255, 1], use: 'Background color' };
 }
 
+/** The buttons of the tools go on working: they also call this off. */
+const isTool = (e: Event): boolean => {
+  const [target] = e.composedPath();
+  return target instanceof Element && target.closest(TOOLS) !== null;
+};
+
 function take(e: Event): void {
+  if (isTool(e)) return;
   e.preventDefault();
   e.stopImmediatePropagation();
 }
 
 /** Starts pointing. `done` gets what was picked, or nothing on Escape. Returns what stops it. */
-export function pointAtColor(done: (picked?: Picked, el?: Element) => void): () => void {
+export function pointAtColor(
+  done: (picked?: Picked, el?: Element) => void,
+  say: Say = sayWith(),
+): () => void {
   const label = document.createElement('div');
   label.dataset['soroeColorPicker'] = '';
   Object.assign(label.style, {
@@ -100,14 +115,14 @@ export function pointAtColor(done: (picked?: Picked, el?: Element) => void): () 
       background: value,
       border: '1px solid #fff',
     });
-    label.replaceChildren(swatch, `${value}  ${t(picked.use)}`);
+    label.replaceChildren(swatch, `${value}  ${say(picked.use)}`);
     const left = Math.min(place.x + 14, innerWidth - label.offsetWidth - 4);
     const top = Math.min(place.y + 18, innerHeight - label.offsetHeight - 4);
     Object.assign(label.style, { left: `${String(left)}px`, top: `${String(top)}px` });
   };
   const options = { capture: true, signal };
 
-  label.textContent = t('Click to pick a color. Esc cancels.');
+  label.textContent = say('Click to pick a color. Esc cancels.');
   Object.assign(label.style, { left: '8px', top: '8px' });
   document.head.append(cursor);
   document.body.append(label);
@@ -124,7 +139,7 @@ export function pointAtColor(done: (picked?: Picked, el?: Element) => void): () 
     'focusin',
     (e) => {
       const [el] = e.composedPath();
-      if (!(el instanceof Element)) return;
+      if (!(el instanceof Element) || isTool(e)) return;
       const { left, bottom } = el.getBoundingClientRect();
       show(el, undefined, { x: left, y: bottom });
     },
@@ -136,6 +151,7 @@ export function pointAtColor(done: (picked?: Picked, el?: Element) => void): () 
   document.addEventListener(
     'click',
     (e) => {
+      if (isTool(e)) return;
       take(e);
       const at = { x: e.clientX, y: e.clientY };
       const el = e.detail === 0 ? null : elementAt(at.x, at.y);
@@ -147,7 +163,7 @@ export function pointAtColor(done: (picked?: Picked, el?: Element) => void): () 
   document.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Escape' && e.key !== 'Enter') return;
+      if (e.key !== 'Escape' && (e.key !== 'Enter' || isTool(e))) return;
       take(e);
       if (e.key === 'Escape') current = undefined;
       finish();

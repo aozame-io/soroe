@@ -1,11 +1,12 @@
 /** The devtools addon: media query rewriting, console text and contrast and the CSS variables of an element. */
 import { describe, expect, mock, test } from 'bun:test';
 
+import { contrastOf, contrastRatio, levelOf, over } from '#ui/page/contrast';
+import { emulateQuery } from '#ui/page/mediaQuery';
+import { absoluteSelector, variablesOf } from '#ui/page/variables';
+
 import { watchConsole } from '../../../src/addons/devtools/console';
-import { contrastOf, contrastRatio, levelOf, over } from '../../../src/addons/devtools/contrast';
-import { emulateQuery } from '../../../src/addons/devtools/mediaQuery';
 import { type ConsoleMessage, renderingOf } from '../../../src/addons/devtools/shared';
-import { absoluteSelector, variablesOf } from '../../../src/addons/devtools/variables';
 import { formatMessage } from '../../../src/client/consoleText';
 import { flush, setupDom } from '../../dom';
 

@@ -58,6 +58,8 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [ファイルへのコメント](./components/comments.md)
 - [ドラッグ&ドロップ](./components/drag-and-drop.md)
 - [写真やページへの書き込み](./components/drawing.md)
+- [ページを調べる道具](./components/page-tools.md)
+- [画面の一部を画像で保存する](./components/picture-button.md)
 - [ダッシュボード](./components/dashboards.md)
 - [カードとチケット](./components/cards.md)
 - [チャット](./components/chat.md)
@@ -86,4 +88,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [電卓](./components/calculator.md)
 - [ダイス](./components/dice.md)
 
-<!-- translated from: 9e24a50ff3bd -->
+<!-- translated from: 4e75f34cf284 -->

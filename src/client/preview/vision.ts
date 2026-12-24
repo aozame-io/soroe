@@ -3,7 +3,9 @@
  * story is shown, and on the stories alone of a docs page (docs.module.css). Filters the story set on
  * `body` itself are kept.
  */
-import { VISION_FILTER_DEFS, VISION_FILTERS } from '../visionFilters';
+import { VISION_FILTER_DEFS } from '#ui/page/vision';
+
+import { VISION_FILTERS } from '../visionFilters';
 
 const DEFS_ID = 'storybook-a11y-vision-filters';
 const escapeRegExp = (value: string): string =>

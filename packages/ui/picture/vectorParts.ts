@@ -1,5 +1,5 @@
 /** Small parts of the vector export (./vector.ts): numbers, colors, text escaping and rounded boxes. */
-import type { Skipped } from './shared';
+import type { Skipped } from './skipped';
 
 export type Box = { x: number; y: number; w: number; h: number };
 

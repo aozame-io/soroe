@@ -1,3 +1,4 @@
+import { NO_PICTURE } from './leaveOut';
 /**
  * A part of the page as an SVG made of shapes and text, which design tools can open and take apart. (An
  * SVG that only wraps the page's HTML in a `<foreignObject>` shows in a browser and nowhere else.)
@@ -6,7 +7,7 @@
  * place the browser gave it. What has no counterpart is left out and named in `skipped`.
  */
 import { withRealPseudo } from './pseudo';
-import type { Skipped } from './shared';
+import type { Skipped } from './skipped';
 import { boxOf } from './vectorBox';
 import { type Box, esc, grow, inset, n, px, radiiOf, shape, type Sheet } from './vectorParts';
 import { replacedOf } from './vectorReplaced';
@@ -51,6 +52,7 @@ function draw(sheet: Sheet, node: Node, whole: Box): string {
     return parent === null ? '' : textOf(sheet, node, getComputedStyle(parent));
   }
   if (!(node instanceof Element) || UNSEEN.has(node.tagName)) return '';
+  if (node.hasAttribute(NO_PICTURE)) return '';
   const cs = getComputedStyle(node);
   const opacity = Number(cs.opacity);
   if (cs.display === 'none' || opacity === 0) return '';
@@ -125,8 +127,15 @@ async function loadImages(sheet: Sheet, svg: string): Promise<string> {
 
 export type Vector = { svg: string; skipped: Skipped[] };
 
-/** The part `area` of the page (in the window's coordinates) as an SVG document, on `backdrop` if given. */
-export async function toVector(area: Box, backdrop?: string): Promise<Vector> {
+/**
+ * The part `area` of the page (in the window's coordinates) as an SVG document, on `backdrop` if given.
+ * With `root`, only that element and what is in it.
+ */
+export async function toVector(
+  area: Box,
+  backdrop?: string,
+  root: Element = document.documentElement,
+): Promise<Vector> {
   let ids = 0;
   const sheet: Sheet = {
     left: area.x,
@@ -137,14 +146,13 @@ export async function toVector(area: Box, backdrop?: string): Promise<Vector> {
     nextId: () => `s${String((ids += 1))}`,
   };
   const whole = { x: 0, y: 0, w: area.w, h: area.h };
-  const root = document.documentElement;
   const body = withRealPseudo(root, () => draw(sheet, root, whole));
   const size = `width="${n(area.w)}" height="${n(area.h)}" viewBox="0 0 ${n(area.w)} ${n(area.h)}"`;
   const defs = sheet.defs.length === 0 ? '' : `<defs>${sheet.defs.join('')}</defs>`;
   const back =
     backdrop === undefined
       ? ''
-      : `<rect width="${n(area.w)}" height="${n(area.h)}" fill="${backdrop}"/>`;
+      : `<rect width="${n(area.w)}" height="${n(area.h)}" fill="${esc(backdrop)}"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size}>${defs}${back}${body}</svg>`;
   return { svg: await loadImages(sheet, svg), skipped: [...sheet.skipped].toSorted() };
 }

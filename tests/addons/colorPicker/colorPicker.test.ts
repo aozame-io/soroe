@@ -1,9 +1,10 @@
 /** The color picker: notations, contrast, CSS variables, pointing at elements, and the toolbar button (happy-dom). */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { contrastWith, formatColor } from '../../../src/addons/colorPicker/color';
+import { contrastWith, formatColor } from '#ui/page/color';
+import type { Rgba } from '#ui/page/contrast';
+
 import { LOOKUP, PICKED, POINT, VARIABLES } from '../../../src/addons/colorPicker/shared';
-import type { Rgba } from '../../../src/addons/devtools/contrast';
 import type { ManagerContext } from '../../../src/client/manager/registry';
 import type { API } from '../../../src/manager';
 import type { PreviewApi } from '../../../src/previewApi';
@@ -95,7 +96,7 @@ describe('in the canvas', () => {
       value: { supports: (_name: string, value: string) => value !== '4px' },
     });
     document.head.innerHTML =
-      '<style>#p { --brand: #ff0000; --tw-x: #ff0000; --size: 4px; --other: #00ff00 } @media all { #p { --brand-too: #ff0000 } }</style>';
+      '<style>#p { --brand: #ff0000; --tw-x: #ff0000; --soroe-x: #ff0000; --size: 4px; --other: #00ff00 } @media all { #p { --brand-too: #ff0000 } }</style>';
     p().style.color = '#ff0000';
     p().style.backgroundColor = '#00ff00';
     document.elementFromPoint = () => p();
@@ -152,7 +153,7 @@ describe('in the canvas', () => {
   });
 
   test('shapes give their fill or stroke; without any background it is white', async () => {
-    const { colorAt } = await import('../../../src/addons/colorPicker/pointer');
+    const { colorAt } = await import('#ui/page/pointer');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     document.body.append(svg);
     svg.style.setProperty('fill', '#ff0000');

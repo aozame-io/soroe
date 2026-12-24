@@ -1,5 +1,5 @@
 /** Writes a color the ways style sheets do, and reads how well two of them contrast. */
-import { contrastRatio, over, type Rgba } from '../devtools/contrast';
+import { contrastRatio, over, type Rgba } from './contrast';
 
 const round = (n: number, digits: number): string => String(Number(n.toFixed(digits)));
 

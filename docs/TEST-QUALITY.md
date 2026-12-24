@@ -113,13 +113,13 @@
 
 | ファイル                                                   | 前    | 後    | 足した試験                                                    |
 | ---------------------------------------------------------- | ----- | ----- | ------------------------------------------------------------- |
-| `src/addons/measure/marks.ts`                              | 7/25  | 24/25 | 測った線・面・数字の位置、画面の端での寄せ方                  |
-| `src/addons/measure/scales.ts`                             | 9/25  | 25/25 | 目盛りと数字の位置（スクロール中、縮小中）、ポインターの印    |
-| `src/addons/measure/overlay.ts`                            | 12/25 | 23/25 | margin・border・padding・中身の箱の位置、ラベルの置き場所     |
+| `packages/ui/page/marks.ts`                                | 7/25  | 24/25 | 測った線・面・数字の位置、画面の端での寄せ方                  |
+| `packages/ui/page/scales.ts`                               | 9/25  | 25/25 | 目盛りと数字の位置（スクロール中、縮小中）、ポインターの印    |
+| `packages/ui/page/overlay.ts`                              | 12/25 | 23/25 | margin・border・padding・中身の箱の位置、ラベルの置き場所     |
 | `src/addons/measure/preview.ts`                            | 9/23  | 19/23 | オン・オフ、docs ページでは出ないこと、読み込み中に切ったとき |
-| `src/addons/devtools/matchMedia.ts`                        | 9/25  | 23/25 | 知らせる相手とその時、外した後に何も残らないこと              |
-| `src/addons/devtools/inspect.ts`                           | 10/25 | 21/25 | 吹き出しの 1 行ずつ、変数が多いとき                           |
-| `src/addons/colorPicker/pointer.ts`                        | 10/25 | 23/25 | 文字の上と横での色、ストーリーにクリックが届かないこと        |
+| `packages/ui/page/matchMedia.ts`                           | 9/25  | 23/25 | 知らせる相手とその時、外した後に何も残らないこと              |
+| `packages/ui/page/inspect.ts`                              | 10/25 | 21/25 | 吹き出しの 1 行ずつ、変数が多いとき                           |
+| `packages/ui/page/pointer.ts`                              | 10/25 | 23/25 | 文字の上と横での色、ストーリーにクリックが届かないこと        |
 | `src/addons/pseudoStates/preview.ts`                       | 13/25 | 21/25 | 効く要素、後から描かれた要素、終わった後の片付け              |
 | `src/addons/design/manager.ts`                             | 16/25 | 25/25 | 種類ごとの見せ方、同じデザインを読み直さないこと              |
 | `src/addons/themes/index.ts`                               | 17/25 | 22/25 | クラスと属性の付け外し                                        |

@@ -95,7 +95,7 @@ Source: <https://github.com/maplibre/maplibre-gl-js>, BSD 3-Clause License, Copy
 `src/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
 `storybook/internal/csf` so that story ids match Storybook. `src/story/mountUtils.ts` (`getUsedProps`,
 `mountDestructured`) is ported from Storybook's `preview-api` (`mount-utils.ts`) so that `play`
-functions that destructure `mount` are detected the same way. `src/client/visionFilters.ts` (the
+functions that destructure `mount` are detected the same way. `packages/ui/page/vision.ts` (the
 vision simulator's filters) is taken from Storybook's a11y addon (`visionSimulatorFilters.ts`), and
 `src/client/preview/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
 `src/testing/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks

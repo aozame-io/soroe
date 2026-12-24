@@ -1,8 +1,9 @@
 /** Text at the reader's size (devtools addon). That it equals a real browser: e2e/addonDevtools.spec.ts. */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
+import { createTextSizer, scaleSize } from '#ui/page/textSize';
+
 import type { Rendering } from '../../../src/addons/devtools/shared';
-import { createTextSizer, scaleSize } from '../../../src/addons/devtools/textSize';
 import { flush, setupDom } from '../../dom';
 
 setupDom();

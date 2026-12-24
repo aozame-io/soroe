@@ -2163,6 +2163,25 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '用来代替自带六种颜色的颜色及其名称。开始时选中第一个。',
   'Only shows the drawing: no bar, and what is under it can be used.':
     '只显示绘图：没有工具栏，下面的内容可以操作。',
+  'The tools in the bar, in this order.': '工具栏中的工具，按此顺序排列。',
+  'Told the color that was picked, and the element it was read from where the browser has no eyedropper.':
+    '会收到拾取的颜色；浏览器没有取色器时，还会收到读取颜色的元素。',
+  'Pixels of the picture for one of the page. A very large element gets fewer. Default: 2.':
+    '页面的一个像素对应图片的几个像素。非常大的元素会减少。默认为 2。',
+  'Space around the element, in pixels of the page, so that its shadow is in the picture. Default: 0.':
+    '元素四周的空间，让阴影也进入图片。单位是页面的像素，默认为 0。',
+  'A CSS color behind it. Without one, it is see-through where the element paints nothing.':
+    '背后的 CSS 颜色。省略时，元素没有绘制的地方是透明的。',
+  'The element that the picture is of: a CSS selector, or a function that finds it. This button is never in the picture.':
+    '要生成图片的元素：CSS 选择器，或查找它的函数。这个按钮本身不会出现在图片中。',
+  'The name of the file, without its ending.': '文件名，不带扩展名。',
+  'What it offers, in this order: formats to save, and `copy`. With one, the button does it at once; with more, it opens a menu.':
+    '提供的操作：保存的格式和 `copy`，按此顺序排列。只有一个时按下按钮就执行，有多个时打开菜单。',
+  'Else `Save as a picture`.': '省略时为 `Save as a picture`。',
+  'Told when the file is saved, or the picture is on the clipboard.':
+    '文件已保存或图片已放入剪贴板时调用。',
+  'Told why there is no picture. The words are shown here already.':
+    '会收到没有生成图片的原因。给用户的说明已由组件显示。',
   'The color of the card, for both themes or one for each. The text on it is black or white by itself.':
     '卡片的颜色。两种主题可以共用一个，也可以各用一个。上面的文字会自动变成黑色或白色。',
   'A picture over the whole front. Choose `color` close to it: the text is black or white after that.':

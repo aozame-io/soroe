@@ -1,12 +1,12 @@
 /** The box below the toolbar button: the color in every notation, its variables and its contrast. */
 import { badge, button, cx, h, icon, menuBody, muted, type Child } from '#ui';
+import { contrastWith, formatColor, FORMATS, sameColor } from '#ui/page/color';
+import type { Rgba } from '#ui/page/contrast';
+import type { Picked } from '#ui/page/pointer';
 
 import { t } from '../../client/i18n';
 import { copy } from '../../client/manager/ui';
 import { toolButton } from '../../manager';
-import type { Rgba } from '../devtools/contrast';
-import { contrastWith, formatColor, FORMATS, sameColor } from './color';
-import type { Picked } from './shared';
 
 import s from './picker.module.css';
 

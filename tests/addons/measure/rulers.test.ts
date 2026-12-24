@@ -1,14 +1,15 @@
 /** The rulers of the measure addon (happy-dom; e2e/addonMeasure.spec.ts has the real layout). */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import type { Rulers } from '../../../src/addons/measure/rulers';
+import type { Rulers } from '#ui/page/rulers';
+
 import { setupDom } from '../../dom';
 
 setupDom('<div id="a"></div><div id="b"></div><input id="field" />');
 
 test('the hover boxes: focus by Tab, a pause, and a canvas that is zoomed', async () => {
   const { canvasScale } = await import('../../../packages/ui/page/scale');
-  const { createHoverOverlay } = await import('../../../src/addons/measure/overlay');
+  const { createHoverOverlay } = await import('#ui/page/overlay');
   const drawn: (string | undefined)[] = [];
   const overlay = createHoverOverlay({
     name: 'soroeTest',
@@ -89,7 +90,7 @@ describe('on the page', () => {
   };
 
   beforeAll(async () => {
-    const { createRulers } = await import('../../../src/addons/measure/rulers');
+    const { createRulers } = await import('#ui/page/rulers');
     document.elementFromPoint = () => under;
     document.elementsFromPoint = () => (under === null ? [] : [under]);
     HTMLElement.prototype.setPointerCapture = () => undefined;
@@ -248,14 +249,15 @@ describe('on the page', () => {
     expect(find('.top .shade').hidden).toBe(true);
     rulers.disable();
 
-    const { createHint } = await import('../../../src/addons/measure/hint');
+    const { createHint } = await import('#ui/page/hint');
+    const { sayWith } = await import('#ui/page/say');
     localStorage.clear();
-    const hint = createHint();
+    const hint = createHint(sayWith());
     hint.label();
     expect(hint.el.textContent).toContain('Drag to measure. Hold Alt');
     hint.el.querySelector('button')?.click();
     hint.dismiss();
-    expect(createHint().el.hidden).toBe(true);
+    expect(createHint(sayWith()).el.hidden).toBe(true);
 
     // With storage off it still shows, and closes
     const { localStorage: storage } = globalThis;
@@ -265,7 +267,7 @@ describe('on the page', () => {
         throw new DOMException('off', 'SecurityError');
       },
     });
-    const again = createHint();
+    const again = createHint(sayWith());
     expect(again.el.hidden).toBe(false);
     again.dismiss();
     expect(again.el.hidden).toBe(true);

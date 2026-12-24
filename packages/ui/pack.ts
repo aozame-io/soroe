@@ -10,11 +10,9 @@ import { generateDtsBundle } from 'dts-bundle-generator';
 
 import {
   buildUi,
-  FRAME_ENTRY,
   FRAMEWORKS,
   NAMED,
   NO_STYLE,
-  PLAIN,
   PROVIDER_STYLES,
   SINGLE,
   SOURCES,
@@ -22,6 +20,7 @@ import {
   type Framework,
 } from './build';
 import own from './package.json' with { type: 'json' };
+import { FRAME_ENTRY, PLAIN } from './plainEntries';
 
 const HERE = import.meta.dir;
 
@@ -66,7 +65,7 @@ async function declarations(framework: Framework, temp: string): Promise<string>
   ); // the drawing of an icon
 }
 
-/** The declarations of a script that has no framework in it: `@soroe/ui/frame`, `@soroe/ui/drag` and `@soroe/ui/draw`. */
+/** The declarations of a script that has no framework in it: `@soroe/ui/frame`, `/drag`, `/draw`, `/page` and `/picture`. */
 function plainDeclarations(entryFile: string, config: string): string {
   const [dts] = generateDtsBundle(
     [{ filePath: join(HERE, 'jsx', entryFile), output: { noBanner: true } }],
@@ -126,7 +125,7 @@ const named = (framework: Framework): Record<string, Record<string, string>> => 
     : {}),
 });
 
-const TEXTS = ['README.md', 'LICENSE'];
+const TEXTS = ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'];
 /** The typeface: `fonts.css` names the files beside it. The license of the fonts goes with them. */
 const FONTS = ['soroe-sans.woff2', 'soroe-mono.woff2', 'OFL.txt'];
 

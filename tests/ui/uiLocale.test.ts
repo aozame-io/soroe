@@ -45,7 +45,11 @@ describe('dictionaries', () => {
     const files = [...new Bun.Glob('**/*.{ts,tsx}').scanSync(root)].filter(
       (f) => !f.startsWith('client/locales/'),
     );
-    const sources = await Promise.all(files.map((f) => Bun.file(`${root}/${f}`).text()));
+    // The core says what the tools of packages/ui have to say in the words of its own
+    const tools = [...new Bun.Glob('../packages/ui/{page,picture}/*.ts').scanSync(root)];
+    const sources = await Promise.all(
+      [...files, ...tools].map((f) => Bun.file(`${root}/${f}`).text()),
+    );
     const code = sources.join('\n').replaceAll(String.raw`\n`, '\n');
     expect(Object.keys(ja).filter((text) => !code.includes(`'${text}'`))).toEqual([]);
   });

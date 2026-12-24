@@ -2,9 +2,9 @@
  * Guide lines: dragged out of a ruler, or added by clicking it (Enter adds one in the middle). They
  * keep their place on the page, also while other stories are shown.
  */
-import { t } from '../../client/i18n';
 import type { Point } from './geometry';
 import { THICKNESS } from './rulerSize';
+import type { Say } from './say';
 import { rulerElement as el, type Axis, type Scales } from './scales';
 
 type Guide = { axis: Axis; at: number; el: HTMLElement; label: HTMLElement };
@@ -23,11 +23,12 @@ type GuideOptions = {
   /** The nearest edge of the element there, in the window's pixels. */
   snap: (at: Point) => Point;
   onAdd: () => void;
+  say: Say;
 };
 
 const scrolled = (axis: Axis): number => (axis === 'x' ? scrollX : scrollY);
 
-export function createGuides({ scales, scale, snap, onAdd }: GuideOptions): Guides {
+export function createGuides({ scales, scale, snap, onAdd, say }: GuideOptions): Guides {
   const guides = new Set<Guide>();
   const layer = el('div', 'guides');
   const corner = el('button', 'corner', document.createTextNode('×'));
@@ -56,8 +57,8 @@ export function createGuides({ scales, scale, snap, onAdd }: GuideOptions): Guid
     const guide: Guide = { axis, at, el: node, label };
     node.tabIndex = 0;
     node.role = 'slider';
-    node.ariaLabel = axis === 'x' ? t('Vertical guide') : t('Horizontal guide');
-    node.title = t('Drag or use the arrow keys. Delete removes the guide.');
+    node.ariaLabel = axis === 'x' ? say('Vertical guide') : say('Horizontal guide');
+    node.title = say('Drag or use the arrow keys. Delete removes the guide.');
     // It moves along the axis that it is a position on
     node.ariaOrientation = axis === 'x' ? 'horizontal' : 'vertical';
     node.ariaValueMin = '0';

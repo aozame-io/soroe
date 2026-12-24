@@ -1,13 +1,15 @@
-import type { PreviewApi } from '../../previewApi';
+import { createEmulator, type Emulator } from '#ui/page/emulate';
+import { createInspector } from '#ui/page/inspect';
+
 /**
  * DevTools addon (preview): the parts of the browser's DevTools that help when looking at a
  * component, inside the canvas. They follow globals, so a link or a story can carry them.
  */
+import { t } from '../../client/i18n';
+import type { PreviewApi } from '../../previewApi';
 import { definePreviewAddon } from '../../story/addon';
 import type { StoryContext } from '../../types';
 import { watchConsole } from './console';
-import { createInspector } from './inspect';
-import { createEmulator, type Emulator } from './rendering';
 import { CONSOLE_EVENT, INSPECT_GLOBAL, RENDERING_GLOBAL, renderingOf } from './shared';
 
 /** Set up once the canvas starts; stays undefined when stories run without one (unit tests). */
@@ -31,7 +33,7 @@ export default definePreviewAddon({
     },
   ],
   setup(api: PreviewApi) {
-    const inspector = createInspector(globalThis.matchMedia.bind(globalThis));
+    const inspector = createInspector(globalThis.matchMedia.bind(globalThis), t);
     emulator = createEmulator();
     const messages = watchConsole((list) => {
       api.emit(CONSOLE_EVENT, list);

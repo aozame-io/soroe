@@ -1,4 +1,4 @@
-/** `@soroe/ui/drag` and `@soroe/ui/draw` as they go out: scripts that know no framework, and that all of them take. */
+/** `@soroe/ui/drag`, `@soroe/ui/draw` and `@soroe/ui/page` as they go out: scripts that know no framework, and that all of them take. */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -39,6 +39,40 @@ test('drawing is one script too, and its components take it from there', async (
     FRAMEWORKS.map(async (framework) => {
       expect(await read(`${framework}/index.js`)).toMatch(/drawingSvg.* from '\.\.\/draw\.js'/u);
       expect(await read(`${framework}/drawArea.js`)).not.toContain('soroeDraw');
+    }),
+  );
+});
+
+test('the tools over a page are one script too', async () => {
+  expect(await read('page.js')).not.toMatch(/\bimport\b|use client/u);
+  await Bun.write(
+    join(dir, 'pageNames.mjs'),
+    `import * as page from './page.js'; console.log(Object.keys(page).sort().join(' '));`,
+  );
+  await Bun.write(join(dir, 'package.json'), '{ "type": "module" }');
+  const said = await Bun.$`node pageNames.mjs`.cwd(dir).text();
+  expect(said).toBe(
+    'FORMATS emulatePage formatColor inspectPage measurePage pickColor variablesWith\n',
+  );
+  await Promise.all(
+    FRAMEWORKS.map(async (framework) => {
+      expect(await read(`${framework}/pageTools.js`)).not.toContain('soroeRuler');
+    }),
+  );
+});
+
+test('pictures of the page are one script too, with the library that draws them in it', async () => {
+  expect(await read('picture.js')).not.toMatch(/^import\b|from 'modern-screenshot|use client/mu);
+  await Bun.write(
+    join(dir, 'pictureNames.mjs'),
+    `import * as picture from './picture.js'; console.log(Object.keys(picture).sort().join(' '));`,
+  );
+  await Bun.write(join(dir, 'package.json'), '{ "type": "module" }');
+  const said = await Bun.$`node pictureNames.mjs`.cwd(dir).text();
+  expect(said).toBe('pictureOf savePicture\n');
+  await Promise.all(
+    FRAMEWORKS.map(async (framework) => {
+      expect(await read(`${framework}/pictureButton.js`)).not.toContain('foreignObject');
     }),
   );
 });

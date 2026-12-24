@@ -24,7 +24,9 @@ import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMessages } from './wordsMessages';
 import { jaMusic } from './wordsMusic';
+import { jaPage } from './wordsPage';
 import { paletteJa } from './wordsPalette';
+import { jaPicture } from './wordsPicture';
 import { jaTime } from './wordsTime';
 import { jaVideo } from './wordsVideo';
 import { jaViewers } from './wordsViewers';
@@ -53,6 +55,8 @@ export const ja: Words = {
   ...jaDownloads,
   ...jaDrag,
   ...jaDraw,
+  ...jaPage,
+  ...jaPicture,
   ...jaMedia,
   ...jaVideo,
   ...jaKeyboard,

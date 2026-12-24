@@ -1,7 +1,9 @@
 /** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
-import { download } from './download';
+import { blobOf } from '#ui/picture/blob';
+import { download } from '#ui/picture/download';
+import type { Box } from '#ui/picture/vectorParts';
+
 import type { SaveRequest, SaveResult, Target } from './shared';
-import type { Box } from './vectorParts';
 
 /** Around a component, so that its shadow and its focus ring are in the picture. */
 const MARGIN = 16;
@@ -51,8 +53,6 @@ function componentBox(): Box {
 
 const boxOf = (target: Target): Box => (target === 'page' ? pageBox() : componentBox());
 
-const TYPES = { png: 'image/png', webp: 'image/webp' } as const;
-
 /** The page drawn into a canvas, by the page itself, and cut to `area`. */
 async function raster(area: Box, format: 'png' | 'webp', backdrop?: string): Promise<Blob> {
   const { domToCanvas } = await import('#vendor/screenshot.js');
@@ -72,14 +72,7 @@ async function raster(area: Box, format: 'png' | 'webp', backdrop?: string): Pro
     pen.fillRect(0, 0, cut.width, cut.height);
   }
   pen?.drawImage(whole, -Math.round(area.x * scale), -Math.round(area.y * scale));
-  const type = TYPES[format];
-  const blob = await new Promise<Blob | null>((resolve) => {
-    cut.toBlob(resolve, type);
-  });
-  // A browser that cannot write a type writes a PNG instead, without a word
-  if (blob?.type !== type)
-    throw new Error(`This browser cannot write ${format.toUpperCase()} pictures`);
-  return blob;
+  return blobOf(cut, format);
 }
 
 /**
@@ -112,7 +105,7 @@ export async function save({ format, target, name }: SaveRequest): Promise<SaveR
     return { ok: true, skipped: [] };
   }
   if (format === 'svg') {
-    const { toVector } = await import('./vector');
+    const { toVector } = await import('#ui/picture/vector');
     const { svg, skipped } = await toVector(
       { ...area, x: area.x - scrollX, y: area.y - scrollY },
       backdrop,

@@ -1,7 +1,7 @@
 /** The arithmetic of the rulers by example; tests/oracles/rulerGaps.test.ts has the gaps for any boxes. */
 import { describe, expect, test } from 'bun:test';
 
-import { gapsBetween, snapTo, straighten, ticksOf } from '../../../src/addons/measure/geometry';
+import { gapsBetween, snapTo, straighten, ticksOf } from '#ui/page/geometry';
 
 describe('geometry', () => {
   test('ticks: a number at least every 50 pixels of the screen, ten steps between', () => {

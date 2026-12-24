@@ -1,22 +1,16 @@
-import type { PreviewApi } from '../../previewApi';
+import { createHoverOverlay, describeBoxes } from '#ui/page/overlay';
+import type { Rulers } from '#ui/page/rulers';
+import { THICKNESS } from '#ui/page/rulerSize';
+
 /**
  * Measure addon (preview): while the `measureEnabled` global is on, hovering an element in the
  * canvas draws its margin, border, padding and content boxes with their sizes, and rulers stand along
- * the canvas (./rulers.ts).
+ * the canvas (packages/ui/page/rulers.ts).
  */
+import { t } from '../../client/i18n';
+import type { PreviewApi } from '../../previewApi';
 import { definePreviewAddon } from '../../story/addon';
-import { type BoxSides, createHoverOverlay, formatSides, px } from './overlay';
-import type { Rulers } from './rulers';
-import { THICKNESS } from './rulerSize';
 import { MEASURE_GLOBAL } from './shared';
-
-function describe(target: Element, { margin, border, padding }: BoxSides): string {
-  const r = target.getBoundingClientRect();
-  return [
-    `${target.tagName.toLowerCase()}  ${px(r.width)} × ${px(r.height)}`,
-    `margin ${formatSides(margin)}  border ${formatSides(border)}  padding ${formatSides(padding)}`,
-  ].join('\n');
-}
 
 export default definePreviewAddon({
   initialGlobals: { [MEASURE_GLOBAL]: false },
@@ -26,13 +20,13 @@ export default definePreviewAddon({
     let loading: Promise<void> | undefined;
     const measure = createHoverOverlay({
       name: 'soroeMeasure',
-      label: describe,
+      label: describeBoxes,
       inset: THICKNESS + 4,
       onDraw: (target) => rulers?.shade(target),
     });
     const load = async (): Promise<void> => {
-      const { createRulers } = await import('./rulers');
-      rulers = createRulers(measure.setPaused);
+      const { createRulers } = await import('#ui/page/rulers');
+      rulers = createRulers(measure.setPaused, t);
       if (on) rulers.enable();
     };
     const set = (next: boolean): void => {

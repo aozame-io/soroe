@@ -12,6 +12,8 @@
     ".": "./src/index.ts",
     "./drag": "./drag/index.ts",
     "./draw": "./draw/index.ts",
+    "./page": "./page/index.ts",
+    "./picture": "./picture/index.ts",
     "./fonts.css": "./src/tokens/fonts.css",
     "./frame": "./jsx/lib/frameChannel.ts",
     "./hono": "./jsx/index.ts",
@@ -46,6 +48,7 @@
   "devDependencies": {
     "dts-bundle-generator": "10.0.0",
     "hono": "5.0.3",
+    "modern-screenshot": "4.7.0",
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

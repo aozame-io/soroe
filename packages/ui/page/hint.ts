@@ -1,12 +1,12 @@
 /** Says once what the rulers can do. It goes when one of these was used, or closed. */
-import { t } from '../../client/i18n';
+import type { Say } from './say';
 import { rulerElement as el } from './scales';
 
 const HINT_SEEN = 'soroe-measure-hint';
 
 export type Hint = { el: HTMLElement; label: () => void; dismiss: () => void };
 
-export function createHint(): Hint {
+export function createHint(say: Say): Hint {
   const hintText = document.createElement('span');
   const hintClose = el('button', '', document.createTextNode('×'));
   hintClose.type = 'button';
@@ -28,10 +28,10 @@ export function createHint(): Hint {
   hintClose.addEventListener('click', dismissHint);
 
   const label = (): void => {
-    hintClose.title = t('Close');
+    hintClose.title = say('Close');
     hintClose.ariaLabel = hintClose.title;
     const key = navigator.userAgent.includes('Mac') ? '⌥ Option' : 'Alt';
-    hintText.textContent = t(
+    hintText.textContent = say(
       'Drag to measure. Hold {key} and move to another element for the gap. Click a ruler for a guide.',
       { key },
     );

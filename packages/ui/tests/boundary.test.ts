@@ -44,7 +44,7 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
       .map((m) => m.groups?.['spec'] ?? '')
       .filter(
         (spec) =>
-          !/^(?:#jsx|#icons|#icons\/svg|#icon-names|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|\.\.\/\.\.\/(?:drag|draw)\/\w+|(?:\.\.\/)+src\/(?:badge|device(?:s|Shape|Tilt)|dom|errorArt|icons|keys|shareTags|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+          !/^(?:#jsx|#icons|#icons\/svg|#icon-names|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|\.\.\/\.\.\/(?:drag|draw|page|picture)\/\w+|(?:\.\.\/)+src\/(?:badge|device(?:s|Shape|Tilt)|dom|errorArt|icons|keys|shareTags|toolbar|toolSelect|\w+\.module\.css))$/u.test(
             spec,
           ),
       )
@@ -74,6 +74,27 @@ test('drawing takes from outside of its folder only what other tools over a page
   );
   expect(taken.length).toBeGreaterThan(10);
   expect(taken.filter((spec) => !/^(?:\.|\.\.\/page)\/\w+$/u.test(spec))).toEqual([]);
+});
+
+test('the tools over a page take nothing from outside of their folder', async () => {
+  const folder = join(src, '../page');
+  const files = await Array.fromAsync(new Bun.Glob('**/*.ts').scan({ cwd: folder }));
+  const texts = await Promise.all(files.map((file) => Bun.file(join(folder, file)).text()));
+  const taken = texts.flatMap((text) =>
+    [...text.matchAll(/from '(?<spec>[^']+)'/gu)].map((m) => m.groups?.['spec'] ?? ''),
+  );
+  expect(taken.length).toBeGreaterThan(10);
+  expect(taken.filter((spec) => !/^\.\/\w+$/u.test(spec))).toEqual([]);
+});
+
+test('pictures of the page take one library from outside of their folder', async () => {
+  const folder = join(src, '../picture');
+  const files = await Array.fromAsync(new Bun.Glob('**/*.ts').scan({ cwd: folder }));
+  const texts = await Promise.all(files.map((file) => Bun.file(join(folder, file)).text()));
+  const taken = texts.flatMap((text) =>
+    [...text.matchAll(/from '(?<spec>[^']+)'/gu)].map((m) => m.groups?.['spec'] ?? ''),
+  );
+  expect(taken.filter((spec) => !/^\.\/\w+$/u.test(spec))).toEqual(['modern-screenshot']);
 });
 
 test('the JSX components say how they are compiled, whatever the tsconfig of the project', async () => {

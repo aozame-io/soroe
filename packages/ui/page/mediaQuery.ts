@@ -3,7 +3,20 @@
  * the browser reports, so `(prefers-color-scheme: dark)` is replaced by a condition that always (or
  * never) holds. DOM-free, so it can be unit tested.
  */
-import type { Rendering } from './shared';
+
+/** What a page can be shown under. Only what a page can do to itself: a zoom of the browser is not here. */
+export type Conditions = {
+  colorScheme?: 'light' | 'dark' | undefined;
+  reducedMotion?: 'reduce' | undefined;
+  contrast?: 'more' | undefined;
+  media?: 'print' | undefined;
+  /** Speed of CSS animations and transitions: `1` is normal, `0` pauses them. */
+  animationSpeed?: number | undefined;
+  /** The browser's font size, `1` for 16px: enlarges what is written in `rem`, `em` or `%`. */
+  textScale?: number | undefined;
+  /** Enlarges all text, `px` included, and leaves the layout's width alone. */
+  textZoom?: number | undefined;
+};
 
 const ALWAYS = '(min-width: 0px)';
 const NEVER = '(max-width: -1px)';
@@ -16,7 +29,7 @@ const FONT_LENGTH = /(?<![\w.-])(?<n>\d*\.?\d+)(?<unit>r?em)\b/giu;
 const MEDIA_TYPE =
   /(?<before>^|,)(?<modifier>\s*(?:(?:not|only)\s+)?)(?<type>print|screen)(?![\w-])/giu;
 
-export function emulateQuery(query: string, rendering: Rendering): string {
+export function emulateQuery(query: string, rendering: Conditions): string {
   const emulated: Record<string, string | undefined> = {
     'color-scheme': rendering.colorScheme,
     'reduced-motion': rendering.reducedMotion,

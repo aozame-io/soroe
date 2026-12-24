@@ -1,16 +1,17 @@
 /**
- * The export addon's vector pictures (src/addons/export/vector.ts): the SVG for a page whose boxes and
+ * The export addon's vector pictures (packages/ui/picture/vector.ts): the SVG for a page whose boxes and
  * styles the test names (tests/exportPage.ts). The expected SVG is written by hand from the rules of CSS.
  * e2e/addonExport.spec.ts draws real pages.
  */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import type { toVector as ToVector } from '../../../src/addons/export/vector';
+import type { toVector as ToVector } from '#ui/picture/vector';
+
 import { look, page, place, root } from '../../exportPage';
 
 let toVector: typeof ToVector;
 beforeAll(async () => {
-  ({ toVector } = await import('../../../src/addons/export/vector'));
+  ({ toVector } = await import('#ui/picture/vector'));
 });
 afterEach(() => {
   root().innerHTML = '';

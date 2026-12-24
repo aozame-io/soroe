@@ -59,6 +59,8 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Comments on files](./components/comments.md)
 - [Drag and drop](./components/drag-and-drop.md)
 - [Drawing on photos and pages](./components/drawing.md)
+- [Tools for looking at a page](./components/page-tools.md)
+- [Save a part of the page as a picture](./components/picture-button.md)
 - [Dashboards](./components/dashboards.md)
 - [Cards and tickets](./components/cards.md)
 - [Chat](./components/chat.md)

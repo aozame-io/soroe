@@ -8,7 +8,7 @@
  * A page cannot set either, so the font sizes in its styles are rewritten, each where it is written:
  * the cascade, states such as `:hover` and later changes go on working. All is put back when turned off.
  */
-import type { Rendering } from './shared';
+import type { Conditions } from './mediaQuery';
 import { styleRoots } from './styleSheets';
 
 /** How much the sizes on the root element grow. It is not inherited, so other elements see 1. */
@@ -61,7 +61,7 @@ export type TextRule = {
 };
 
 /** `value` of a `font-size` or `line-height` for the reader's setting; the same when it does not matter. */
-export function scaleSize(value: string, by: Rendering, { root, read }: TextRule): string {
+export function scaleSize(value: string, by: Conditions, { root, read }: TextRule): string {
   const factor = by.textZoom ?? by.textScale ?? 1;
   const all = by.textZoom !== undefined;
   const keyword = KEYWORDS[value.toLowerCase()];
@@ -139,7 +139,7 @@ export function createTextSizer() {
   const rules = new Map<CSSStyleDeclaration, Rewritten>();
   /** Styles written on elements. Restored by walking the page, so that gone elements can be freed. */
   let inline = new WeakMap<Element, Rewritten>();
-  let current: Rendering = {};
+  let current: Conditions = {};
   let own: HTMLStyleElement | undefined;
 
   const isOn = (): boolean => current.textScale !== undefined || current.textZoom !== undefined;
@@ -195,7 +195,7 @@ export function createTextSizer() {
 
   return {
     isOn,
-    set(rendering: Rendering): void {
+    set(rendering: Conditions): void {
       // Each way changes other styles, so the next one starts from what the page wrote
       restore();
       current = rendering;

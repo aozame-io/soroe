@@ -1,16 +1,10 @@
+import { contrastOf } from './contrast';
 /**
  * Inspect: hovering an element shows the styles a designer or reviewer asks about (font, colors,
  * contrast, spacing, the CSS variables in use), like the tooltip of the DevTools element picker.
  */
-import { t } from '../../client/i18n';
-import {
-  type BoxSides,
-  createHoverOverlay,
-  formatSides,
-  type HoverOverlay,
-  px,
-} from '../measure/overlay';
-import { contrastOf } from './contrast';
+import { type BoxSides, createHoverOverlay, formatSides, type HoverOverlay, px } from './overlay';
+import { sayWith, type PageToolOptions, type Say } from './say';
 import { variablesOf } from './variables';
 
 const MAX_VARIABLES = 8;
@@ -63,7 +57,7 @@ function probe(): HTMLElement {
   return canvasColor;
 }
 
-function labelOf(media: (query: string) => MediaQueryList) {
+function labelOf(media: (query: string) => MediaQueryList, say: Say) {
   return (el: Element, boxes: BoxSides): Node => {
     const cs = getComputedStyle(el);
     const { width, height } = el.getBoundingClientRect();
@@ -73,7 +67,7 @@ function labelOf(media: (query: string) => MediaQueryList) {
       ['font', `${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight} ${cs.fontFamily}`],
       ['color', valueNode(cs.color)],
       ['background', valueNode(cs.backgroundColor)],
-      ...(contrast === undefined ? [] : [[t('Contrast'), contrast] satisfies [string, string]]),
+      ...(contrast === undefined ? [] : [[say('Contrast'), contrast] satisfies [string, string]]),
       ['margin', formatSides(boxes.margin)],
       ['border', formatSides(boxes.border)],
       ['padding', formatSides(boxes.padding)],
@@ -101,8 +95,11 @@ function labelOf(media: (query: string) => MediaQueryList) {
 }
 
 /** `media` is the browser's own `matchMedia`. */
-export function createInspector(media: (query: string) => MediaQueryList): HoverOverlay {
-  const overlay = createHoverOverlay({ name: 'soroeInspect', label: labelOf(media) });
+export function createInspector(
+  media: (query: string) => MediaQueryList,
+  say: Say = sayWith(),
+): HoverOverlay {
+  const overlay = createHoverOverlay({ name: 'soroeInspect', label: labelOf(media, say) });
   return {
     ...overlay,
     disable: () => {
@@ -110,4 +107,14 @@ export function createInspector(media: (query: string) => MediaQueryList): Hover
       canvasColor?.remove();
     },
   };
+}
+
+/**
+ * Shows the styles of the element under the pointer: its font, colors, contrast, spacing and the CSS
+ * variables it uses. Returns what ends it.
+ */
+export function inspectPage({ words }: PageToolOptions = {}): () => void {
+  const inspector = createInspector((query) => globalThis.matchMedia(query), sayWith(words));
+  inspector.enable();
+  return inspector.disable;
 }
