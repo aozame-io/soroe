@@ -42,6 +42,8 @@ export default function Report() {
 
 コメントを付けるには、文字を選んで横に出るボタンを押すか、一覧のプラスを押してから場所を押します。キーボードでは、プラスを押すと今いるページに付けるボタンが出ます。Ctrl か ⌘ と Enter で送信します。
 
+[`CodeViewer` と `DiffViewer`](../code.md#comments) にも同じ `comments` を渡せます。コードの行と変更点の行にコメントが付きます。
+
 ## CSV と JSON のビューアーで使う {#in-the-viewers-for-csv-and-json}
 
 [`CsvViewer`](./viewers.md) と [`JsonViewer`](./viewers.md#a-tree-of-json) にも、同じ `comments` を渡せます。違うのは場所の形だけです。
@@ -210,4 +212,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: 91b002c976b0 -->
+<!-- translated from: eeffa7883819 -->

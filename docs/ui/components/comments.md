@@ -45,6 +45,8 @@ export default function Report() {
 To comment, select text and press the button beside it, or press the plus in the list and then the place. With the
 keyboard, the plus offers the page you are on. Ctrl or ⌘ with Enter sends.
 
+[`CodeViewer` and `DiffViewer`](../code.md#comments) take the same `comments`, for lines of code and of a change.
+
 ## In the viewers for CSV and JSON
 
 [`CsvViewer`](./viewers.md) and [`JsonViewer`](./viewers.md#a-tree-of-json) take the same `comments`. Only the place is another one:

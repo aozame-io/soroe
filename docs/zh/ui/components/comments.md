@@ -42,6 +42,8 @@ export default function Report() {
 
 发表评论时，选中文字后按旁边的按钮，或先按列表中的加号，再按要评论的位置。使用键盘时，按加号后可以选择当前页面。按 Ctrl 或 ⌘ 加 Enter 发送。
 
+[`CodeViewer` 和 `DiffViewer`](../code.md#comments) 也接受同样的 `comments`，用于代码行和更改的行。
+
 ## 在 CSV 和 JSON 查看器中 {#in-the-viewers-for-csv-and-json}
 
 [`CsvViewer`](./viewers.md) 和 [`JsonViewer`](./viewers.md#a-tree-of-json) 接受同样的 `comments`，只有位置的形式不同：
@@ -210,4 +212,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: 91b002c976b0 -->
+<!-- translated from: eeffa7883819 -->
