@@ -12,6 +12,7 @@ import { blank } from './fresh';
 import { writeHtml } from './html';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
+import { withRulesIn } from './rules';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
 import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
@@ -215,11 +216,12 @@ function pageElement(page: Page): XmlElement {
     strange.delete(element);
     return found.flatMap((one) => ['\n', one]);
   };
-  const rows: XmlNode[] = hasTop ? [] : ['\n', el('mxCell', { id: base })];
+  const rows: XmlNode[] = hasTop ? [] : ['\n', withRulesIn(el('mxCell', { id: base }), page.rules)];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
   for (const thing of things) {
-    rows.push('\n', elementOf(thing));
+    const element = elementOf(thing);
+    rows.push('\n', hasTop && thing === top ? withRulesIn(element, page.rules) : element);
     if (thing.kept !== undefined) rows.push(...behind(thing.kept.around ?? thing.kept.cell));
   }
   const root = el('root', kept.root?.attrs ?? {}, rows);
