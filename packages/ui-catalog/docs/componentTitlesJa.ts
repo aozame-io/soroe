@@ -108,6 +108,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Table to sort and select': '並べ替え・選択のある表',
   Tree: '木',
   'Place to drop files': 'ファイルを落とす場所',
+  'Files that are being sent': '送っている途中のファイル',
   'Drag to reorder': 'つかんで並べ替える',
   'Row with actions behind it': '操作が後ろにある行',
   'Table to edit': '編集できる表',

@@ -2,6 +2,7 @@
  * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
  * are names in the code, and stay as they are.
  */
+import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
@@ -71,6 +72,6 @@ export const TITLES: Readonly<Record<string, Words>> = {
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
-  ja: { ...NAMES_JA, ...MAPS_JA, ...MEDIA_JA, ...MESSAGES_JA, ...DASHBOARD_JA },
-  zh: { ...NAMES_ZH, ...MAPS_ZH, ...MEDIA_ZH, ...MESSAGES_ZH, ...DASHBOARD_ZH },
+  ja: { ...NAMES_JA, ...MAPS_JA, ...MEDIA_JA, ...MESSAGES_JA, ...DASHBOARD_JA, ...BUSY_JA },
+  zh: { ...NAMES_ZH, ...MAPS_ZH, ...MEDIA_ZH, ...MESSAGES_ZH, ...DASHBOARD_ZH, ...BUSY_ZH },
 };

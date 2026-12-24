@@ -196,13 +196,12 @@
 .waiting {
   display: block;
   padding: var(--soroe-space-m);
-  opacity: 0;
-  animation: soroe-track-shown 0s calc(var(--soroe-motion-fast) * 2) forwards;
+  animation: soroe-track-late var(--soroe-motion-wait) step-end;
 }
 
-@keyframes soroe-track-shown {
-  to {
-    opacity: 1;
+@keyframes soroe-track-late {
+  from {
+    opacity: 0;
   }
 }
 

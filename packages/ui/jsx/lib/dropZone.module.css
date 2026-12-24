@@ -15,6 +15,15 @@
   border-style: solid;
 }
 
+.zone.is-busy {
+  cursor: progress;
+}
+
+.zone.is-busy input {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
 .title {
   font-weight: var(--soroe-weight-bold);
 }

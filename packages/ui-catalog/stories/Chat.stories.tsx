@@ -16,6 +16,7 @@ import {
 
 import { useState } from '#jsx';
 
+import { History } from './chatHistory';
 import { FIRST, useReply, type Message } from './chatReply';
 import { inEnglish } from './language';
 
@@ -245,4 +246,18 @@ export const States: StoryObj<ChatInputProps> = {
       <ChatInput {...args} busy onStop={() => undefined} onSend={() => undefined} />
     </Chat>
   ),
+};
+
+/**
+ * Older messages come in above the others: `loading` and `error` of `ChatMessages` show there. A
+ * `ChatAttachment` shows how much of it has arrived (`busy`, `progress`), or why it did not (`error`).
+ */
+export const Loading: StoryObj<ChatInputProps> = {
+  render: (args) => <History {...args} />,
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await waitFor(() =>
+      expect(canvas.getByText('Has anyone looked at the new colors?')).toBeVisible(),
+    );
+  }),
 };

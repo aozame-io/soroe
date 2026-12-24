@@ -4,11 +4,12 @@ import { PlayIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
-import { Button } from '../button';
 import { lookOf, type LookProps } from '../look';
 import { useWords } from './context';
 import { Cover } from './cover';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState } from './loadState';
 import { formatTime } from './mediaTime';
 import type { Track } from './playQueue';
 import { Skeleton } from './skeleton';
@@ -122,12 +123,11 @@ export function TrackList({
   ...look
 }: TrackListProps) {
   const words = useWords();
-  const isLoading = loading !== false;
-  const waits = isLoading && error === undefined;
+  const load = loadState(words, { loading, error });
   const none = tracks.length === 0;
   return (
-    <div {...lookOf(s['track-list'], look)} aria-busy={waits ? 'true' : undefined}>
-      {none && waits ? (
+    <div {...lookOf(s['track-list'], look)} aria-busy={load.busy}>
+      {none && load.isLoading ? (
         <span className={s['waiting']}>
           <Skeleton lines={4} />
         </span>
@@ -144,22 +144,9 @@ export function TrackList({
           ))}
         </ol>
       )}
-      {error === undefined ? null : (
-        <span className={s['state']} role="status">
-          <span>{error}</span>
-          {onRetry === undefined ? null : (
-            <Button size="s" onClick={onRetry}>
-              {words.retry}
-            </Button>
-          )}
-        </span>
-      )}
-      {error === undefined ? (
-        <VisuallyHidden status>
-          {waits ? (typeof loading === 'string' ? loading : words.buffering) : ''}
-        </VisuallyHidden>
-      ) : null}
-      {none && !isLoading && error === undefined && empty !== undefined ? (
+      {none && load.isLoading ? null : <LoadLine state={load} onRetry={onRetry} />}
+      <VisuallyHidden status>{load.said}</VisuallyHidden>
+      {none && load.said === null && empty !== undefined ? (
         <span className={s['state']}>{empty}</span>
       ) : null}
     </div>

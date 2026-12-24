@@ -103,6 +103,9 @@ export default function PageTitle() {
 
 `onSave` には新しい文字が渡されます。何も変わっていないときは呼ばれません。ブラウザーで JavaScript が動いている必要があります。hono がサーバーだけで描くページでは、フォームの中の `TextField` を使ってください。
 
+文字をサーバーへ送っている間は `busy` を渡します。新しい文字がすぐに出て、返事が届くまで変えられません。`error` を渡すと `value` の表示に戻り、横に
+その文が出ます。もう一度押すと、保存できなかった文字が欄に入った状態で始まります。
+
 <!-- props: InlineEdit -->
 
 ## ファイル {#files}
@@ -145,4 +148,56 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 077b18275655 -->
+### 送っている途中のファイル {#files-on-their-way}
+
+`UploadList` は選ばれたファイルの一覧です。それぞれがどこまで届いたか、どれが失敗したかを見せます。止める、やり直す、
+一覧から外すためのボタンも出ます。ファイルを送るのはアプリのコードで、様子は `busy`、`progress`、`error` で部品に伝えます。
+
+```tsx file=src/Attachments.tsx live=330
+import { DropZone, Stack, UploadList, type Upload } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Attachments() {
+  const [items, setItems] = useState<Upload[]>([
+    { id: 'plan', name: 'plan.pdf', detail: '2.4 MB', busy: true, progress: 0.4 },
+    { id: 'photo', name: 'photo.png', error: 'The connection was lost.' },
+    { id: 'budget', name: 'budget.xlsx', detail: '48 KB' },
+  ]);
+  const remove = (gone: Upload) => setItems((all) => all.filter(({ id }) => id !== gone.id));
+  const send = (again: Upload) =>
+    setItems((all) =>
+      all.map((item) =>
+        item.id === again.id ? { id: item.id, name: item.name, busy: true } : item,
+      ),
+    );
+  return (
+    <Stack gap="l">
+      <DropZone
+        title="Drop files here, or choose them"
+        multiple
+        onFiles={(files) =>
+          setItems((all) => [
+            ...all,
+            ...files.map(({ name }) => ({ id: crypto.randomUUID(), name, busy: true })),
+          ])
+        }
+      />
+      <UploadList
+        label="Attachments"
+        items={items}
+        onCancel={remove}
+        onRemove={remove}
+        onRetry={send}
+      />
+    </Stack>
+  );
+}
+```
+
+- `progress` は 0 から 1 までの数です。大きさが分からないときに省くと、輪が回ります
+- 届いたファイルと失敗したファイルは、読み上げソフトに 1 回だけ伝わります
+- ほかのファイルを送っている途中でも、ファイルを足せます。足されると困るときは `DropZone` に `busy` を渡します。フォーカスを保ったまま、受け取りを止めます
+
+<!-- props: UploadList Upload -->
+
+<!-- translated from: 778931c7118a -->

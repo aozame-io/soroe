@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { ReactElement } from '#jsx';
+import type { ReactElement, ReactNode } from '#jsx';
 import { useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
@@ -18,6 +18,7 @@ import {
 } from './data';
 import { Numbers } from './numbers';
 import { placeOf, type Scale } from './scale';
+import { isShown, stateOf } from './state';
 import { useQuiet } from './useQuiet';
 
 // The chart colors, which are no class
@@ -52,6 +53,17 @@ export type ChartProps = {
   xLabel?: string;
   /** The words of the link to the table. Left out: "Data table", in English, Japanese or Chinese. */
   tableLabel?: string;
+  /**
+   * The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words
+   * are where the plot will be, as high as it. With some, they stay, and the words are below.
+   */
+  loading?: boolean | string | undefined;
+  /** The numbers could not be fetched: the sentence for the user. It counts before `loading`. */
+  error?: ReactNode;
+  /** Shows `Try again` beside the `error`, and is called when it is pressed. */
+  onRetry?: (() => void) | undefined;
+  /** What shows in place of the plot when there is no row, and nothing is loading or failed. */
+  empty?: ReactNode;
   /** A locale for the numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page. */
   locale?: string;
   /** For its place on the page, such as the width. */
@@ -94,10 +106,26 @@ export function Frame({
   mark,
   under,
   renderColumn,
+  empty,
   ...own
 }: FrameProps) {
   const locale = useLocale(own.locale);
   const figureRef = useQuiet(s['is-quiet']);
+  const hasRows = data.length > 0;
+  const state = stateOf(own, !hasRows);
+  const about = {
+    className: cx(s['chart'], className),
+    'aria-label': label,
+    'aria-busy': isShown(own.loading) && !isShown(own.error) ? ('true' as const) : undefined,
+    style: styleOf({ '--plot-height': `${height}px` }),
+  };
+  if (!hasRows && (state !== null || isShown(empty)))
+    return (
+      <figure ref={figureRef} {...about}>
+        <div className={s['none']}>{state ?? empty}</div>
+      </figure>
+    );
+
   const write = writerOf(locale, format);
   const writeAxis = axisWriterOf(locale, format, scale);
   const names = data.map((row) => nameOf(row, x));
@@ -119,12 +147,7 @@ export function Frame({
     />
   );
   return (
-    <figure
-      ref={figureRef}
-      className={cx(s['chart'], className)}
-      aria-label={label}
-      style={styleOf({ '--plot-height': `${height}px` })}
-    >
+    <figure ref={figureRef} {...about}>
       {legend ? (
         <ul className={s['legend']}>
           {series.map(({ key: id, label: name }, at) => (
@@ -218,6 +241,7 @@ export function Frame({
         isOpenable={table}
         {...{ label, xLabel, tableLabel, locale, names, series, values, write }}
       />
+      {state}
     </figure>
   );
 }

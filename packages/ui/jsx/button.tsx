@@ -37,6 +37,9 @@ export type ButtonProps = ComponentProps<'button'> &
 /** A press that does nothing, and does not send the form either. */
 const ignore = (e: { preventDefault: () => void }): void => e.preventDefault();
 
+/** What a button that waits is given over its own. */
+const BUSY = { 'aria-busy': 'true', 'aria-disabled': 'true', onClick: ignore } as const;
+
 /** A button with a label. In a form that it should send, give it `type="submit"`. */
 export function Button({
   tone = 'neutral',
@@ -56,7 +59,7 @@ export function Button({
       type="button"
       {...command(opens, closes)}
       {...props}
-      {...(busy ? { 'aria-busy': 'true', 'aria-disabled': 'true', onClick: ignore } : {})}
+      {...(busy ? BUSY : {})}
       {...lookOf(base, { size, accent, className, style })}
     />
   );
@@ -91,6 +94,8 @@ export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> &
     opens?: string;
     /** The id of one to close. */
     closes?: string;
+    /** What it does is going on: it turns, and another press does nothing. As in `Button`. */
+    busy?: boolean;
   };
 
 /** A small button with only an icon, inside a row or a table. */
@@ -103,6 +108,7 @@ export function IconButton({
   style,
   opens,
   closes,
+  busy = false,
   ...props
 }: IconButtonProps) {
   return (
@@ -112,7 +118,8 @@ export function IconButton({
       title={label}
       aria-label={label}
       {...props}
-      {...lookOf(s['icon-btn'], { size, accent, className, style })}
+      {...(busy ? BUSY : {})}
+      {...lookOf(cx(s['icon-btn'], busy && s['is-busy']), { size, accent, className, style })}
     >
       <Icon name={icon} />
     </button>

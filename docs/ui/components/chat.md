@@ -109,8 +109,9 @@ export default function Streaming({ question, answer, isArriving, onAsk, onStop 
 - `error`: what went wrong, and what to do about it. With `onRetry`, a button to try again shows
   beside it
 
-A history that is still loading, or a button for older messages, goes into `ChatMessages` as its
-first child.
+Older messages that are on their way go above the others: give `ChatMessages` `loading`, and `error` with
+`onRetry` when they did not come. They are not read to screen readers as new ones are. A button that asks for
+them goes in as its first child.
 
 ## The field
 
@@ -174,6 +175,9 @@ export default function WithFiles() {
 ```
 
 More buttons, such as a microphone, go in `tools`.
+
+While a file is sent, give its `ChatAttachment` `busy`, with `progress` from 0 to 1 when it is known. `error` says
+why it was not sent, with a button for `onRetry`.
 
 <!-- props: ChatAttachment -->
 
