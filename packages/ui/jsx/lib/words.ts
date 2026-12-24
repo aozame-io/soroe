@@ -9,19 +9,23 @@ import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
+import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
 import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
+import { enVideo, type VideoWords } from './wordsVideo';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  MessagesWords &
   CropWords &
   EmojiWords &
   VoiceWords &
   MusicWords &
   MediaWords &
   KeyboardWords &
-  TimeWords & {
+  TimeWords &
+  VideoWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -140,11 +144,13 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enMessages,
   ...enCrop,
   ...enEmoji,
   ...enVoice,
   ...enMusic,
   ...enMedia,
+  ...enVideo,
   ...enKeyboard,
   ...enTime,
   previousMonth: 'Previous month',

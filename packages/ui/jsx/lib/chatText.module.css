@@ -1,0 +1,23 @@
+/* The color of the text around it, which is another one in the person's own message */
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.link:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 1px;
+  border-radius: var(--soroe-radius-s);
+}
+
+.mention {
+  font-weight: var(--soroe-weight-medium);
+}
+
+.mention.is-me {
+  padding: 0 var(--soroe-space-xs);
+  color: var(--soroe-warning);
+  background: var(--soroe-warning-soft);
+  border-radius: var(--soroe-radius-s);
+}
