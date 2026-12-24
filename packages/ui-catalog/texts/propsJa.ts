@@ -1831,4 +1831,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'What is copied, or a function that makes it once the button is pressed.':
     'コピーする文字。または、ボタンを押したときにそれを作る関数。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
 };

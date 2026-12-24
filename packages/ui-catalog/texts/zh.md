@@ -208,6 +208,31 @@
 
 不用拖动也能移动：从菜单或上方的栏里操作。
 
+## examples-installable-app
+
+可以安装、离线也能用的网页应用给用户看的提示，由 `Notice`、`Dialog` 和 `InstallSteps` 组成，可以整个复制。代码在 `packages/ui-catalog/stories/appHints.tsx`。
+
+- 应用知道的状态通过 props 传入。示例本身不调用浏览器的功能，也不调用 Service Worker
+- 只在有用的时候建议安装一次，对已经拒绝的人不再提示
+- 不要自行重新加载页面：正在输入而没有保存的内容会丢失
+- 在页面里说明处于离线状态，页面保持原样。页面完全无法显示时，使用 `kind="offline"` 的 `ErrorPage`
+
+## examples-installable-app--install
+
+在 Chrome 和 Edge 中，按下按钮后由浏览器询问。
+
+## examples-installable-app--install-from-menu
+
+在 iPhone 上，按钮会打开步骤。
+
+## examples-installable-app--new-version
+
+一直显示到按下按钮为止：没有人能保证在几秒内按到它。
+
+## examples-installable-app--offline
+
+没有网络连接时，一直显示在内容上方。
+
 ## examples-small-app
 
 只用这些组件搭建的小型 Web 应用。没有为界面写过一行 CSS。
@@ -1031,6 +1056,15 @@
 ## components-inlineedit--failure
 
 保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
+
+## components-installsteps
+
+把网页应用添加到主屏幕或程序坞的步骤，用于浏览器只在菜单里提供这个操作的情况。
+
+- iPhone 和 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。这两种菜单都不能由页面打开
+- Chrome 和 Edge 在应用调用时会自己询问用户，那里只要一个 `Button`
+- 菜单的名称与设备上显示的一致，语言跟随 `UiProvider`
+- 放进由按钮打开的 `Dialog`。“示例 / 可安装的应用”里有和提示搭配的例子
 
 ## components-keyboard
 
