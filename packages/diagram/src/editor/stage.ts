@@ -47,6 +47,8 @@ export type Stage = {
   place: (shape: string, at: { clientX: number; clientY: number }, drops: boolean) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
   mapOn: (place: HTMLElement | undefined) => void;
+  /** Draws from now on: the place for the drawing has the size that it keeps. */
+  appear: () => void;
   destroy: () => void;
 };
 
@@ -71,13 +73,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let guides: Guides = {};
   let touch = false;
   let isDragging = false;
+  let hasAppeared = false;
   let frame = 0;
   let pressed: string | undefined;
   let map: Minimap | undefined;
 
   const draw = (): void => {
     frame = 0;
-    if (paper === undefined || over === undefined) return;
+    if (paper === undefined || over === undefined || !hasAppeared) return;
     const { view, typing, fixed, tool } = editor.state();
     const scene = editor.scene();
     const shown = editor.page();
@@ -223,7 +226,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   holdClipboard(host, { editor, commands, signal });
   const resize = new ResizeObserver(onDraw);
   resize.observe(host);
-  onDraw();
 
   return {
     editor,
@@ -248,6 +250,10 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     mapOn(place) {
       map?.destroy();
       map = place === undefined ? undefined : createMinimap(place, editor, screen);
+      onDraw();
+    },
+    appear() {
+      hasAppeared = true;
       onDraw();
     },
     destroy() {

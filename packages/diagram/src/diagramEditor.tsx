@@ -114,7 +114,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
       },
     });
     now.shown = made.editor.diagram();
-    made.commands.fit();
     setStage(made);
     const { width } = host.ownerDocument.documentElement.getBoundingClientRect();
     const own = host.parentElement?.getBoundingClientRect().width ?? width;
@@ -124,8 +123,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
     };
   }, []);
   useEffect(() => {
-    // The panels have just taken their room, or made some
+    // The panels have just taken their room, or made some: before that, the drawing would jump under the mouse
     stage?.commands.fit();
+    stage?.appear();
   }, [stage, panels.narrow]);
   useEffect(() => {
     stage?.editor.set({ fixed: readOnly });
