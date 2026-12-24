@@ -90,6 +90,15 @@ export type OwnShapesProps = {
 export function OwnShapes(props: OwnShapesProps) {
   const { shapes, onChange, stage, words, name, onAdded, onFailed } = props;
   const fileRef = useRef<HTMLInputElement>(null);
+  const latestRef = useRef({ shapes, onChange });
+  useEffect(() => {
+    latestRef.current = { shapes, onChange };
+  });
+  const change = (next: readonly OwnShape[]): void => {
+    // The effect above comes a moment after the change is drawn
+    latestRef.current.shapes = next;
+    latestRef.current.onChange(next);
+  };
   const keep = (): void => {
     const now = stage();
     const drawing = now?.commands.copied();
@@ -98,12 +107,14 @@ export function OwnShapes(props: OwnShapesProps) {
       .chosen()
       .map((thing) => plain(thing.text).replaceAll('\n', ' ').trim())
       .find((one) => one !== '');
-    onChange([...shapes, { name: text ?? words.ownShapeName(shapes.length + 1), drawing }]);
+    change([...shapes, { name: text ?? words.ownShapeName(shapes.length + 1), drawing }]);
   };
   const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined) return;
     try {
-      onChange([...shapes, ...(await readLibrary(await file.text()))]);
+      const more = await readLibrary(await file.text());
+      // Others may have been kept or removed while it was read
+      change([...latestRef.current.shapes, ...more]);
     } catch {
       onFailed();
     }
@@ -146,7 +157,7 @@ export function OwnShapes(props: OwnShapesProps) {
               stage={stage}
               words={words}
               onAdded={onAdded}
-              onRemove={() => onChange(shapes.filter((other) => other !== shape))}
+              onRemove={() => change(shapes.filter((other) => other !== shape))}
             />
           ))}
         </ul>

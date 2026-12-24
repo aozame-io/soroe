@@ -13,11 +13,14 @@ function outlineOf(placed: Placed): readonly Point[] {
   if (known !== undefined) return known;
   const { shape, box, rotation } = placed;
   const center = middle(box);
-  const points = BARE.has(shape.shape)
-    ? [...cornersOn(placed), ...cornersOn(placed).slice(0, 1)]
-    : flattened(
-        settled(shape, box, formOf(shape.shape).outline(...drawnSize(shape, box), paramsOf(shape))),
-      ).map((point) => turned(add(point, box), center, rotation));
+  const form = formOf(shape.shape);
+  const edge = form.edge ?? (BARE.has(shape.shape) ? undefined : form.outline);
+  const points =
+    edge === undefined
+      ? [...cornersOn(placed), ...cornersOn(placed).slice(0, 1)]
+      : flattened(settled(shape, box, edge(...drawnSize(shape, box), paramsOf(shape)))).map(
+          (point) => turned(add(point, box), center, rotation),
+        );
   outlines.set(placed, points);
   return points;
 }

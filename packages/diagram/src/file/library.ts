@@ -1,7 +1,11 @@
 /** Shapes of one's own, and the library files (`.xml` with `<mxlibrary>`) that they are passed on in. */
+import { boxAround } from '../canvas/geometry';
+import type { Size } from '../canvas/view';
 import { boundsOfAll, sceneOf } from '../draw/scene';
 import { guessed } from '../draw/text';
-import { newDiagram } from '../model';
+import { moved } from '../editor/edits';
+import { newDiagram, type Diagram, type Page } from '../model';
+import { cornersOn } from '../shapes/place';
 import { inflated } from './deflate';
 import { newShape } from './fresh';
 import { DiagramError, readDrawio } from './read';
@@ -19,6 +23,23 @@ type Entry = Readonly<Record<string, unknown>>;
 const isEntry = (value: unknown): value is Entry => typeof value === 'object' && value !== null;
 const textOf = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value : undefined;
+
+async function opened(drawing: string): Promise<Diagram | undefined> {
+  try {
+    return await readDrawio(drawing);
+  } catch {
+    return undefined;
+  }
+}
+/** The text of an entry as it is, or unpacked. */
+async function unpacked(xml: string): Promise<string | undefined> {
+  if (xml.trim().startsWith('<')) return xml;
+  try {
+    return await inflated(xml);
+  } catch {
+    return undefined;
+  }
+}
 
 /** A picture alone, which a library keeps without a drawing around it. */
 function pictureDrawing(image: string, entry: Entry): string {
@@ -40,14 +61,10 @@ async function shapeOf(entry: unknown, at: number): Promise<OwnShape | undefined
     return data?.startsWith('data:image/') === true
       ? { name, drawing: pictureDrawing(data, entry) }
       : undefined;
-  try {
-    const drawing = xml.trim().startsWith('<') ? xml : await inflated(xml);
-    // Only to know that it can be opened
-    await readDrawio(drawing);
-    return { name, drawing };
-  } catch {
-    return undefined;
-  }
+  const drawing = await unpacked(xml);
+  return drawing === undefined || (await opened(drawing)) === undefined
+    ? undefined
+    : { name, drawing };
 }
 
 /** Reads a library. An entry that is no drawing is left out; a text that is no library throws a `DiagramError`. */
@@ -64,23 +81,33 @@ export async function readLibrary(text: string): Promise<OwnShape[]> {
   return shapes.filter((shape) => shape !== undefined);
 }
 
-async function entryOf({ name, drawing }: OwnShape): Promise<Entry> {
-  const diagram = await readDrawio(drawing);
-  const [page] = diagram.pages;
-  const bounds =
-    page === undefined ? undefined : boundsOfAll(sceneOf(page, { measure: guessed, live: false }));
-  const [sheet] = elementsOf(parseXml(writeDrawio(diagram)), 'diagram');
+/** The page with everything moved into its corner, and how large that is together. */
+function inCorner(page: Page): { page: Page; size: Size } {
+  const scene = sceneOf(page, { measure: guessed, live: false });
+  const bounds = boundsOfAll(scene) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const corner = boxAround([...scene.placed.values()].flatMap(cornersOn)) ?? bounds;
+  const ids = page.things.filter((thing) => thing.kind !== 'layer').map((thing) => thing.id);
+  return { page: moved(page, ids, { x: -corner.x, y: -corner.y }), size: bounds };
+}
+
+async function entryOf({ name, drawing }: OwnShape): Promise<Entry | undefined> {
+  const diagram = await opened(drawing);
+  const [first] = diagram?.pages ?? [];
+  if (diagram === undefined || first === undefined) return undefined;
+  const { page, size } = inCorner(first);
+  const [sheet] = elementsOf(parseXml(writeDrawio({ ...diagram, pages: [page] })), 'diagram');
   const [model] = sheet === undefined ? [] : elementsOf(sheet, 'mxGraphModel');
   return {
     xml: model === undefined ? drawing : writeXml(model),
-    w: Math.round(bounds?.width ?? 0),
-    h: Math.round(bounds?.height ?? 0),
+    w: Math.round(size.width),
+    h: Math.round(size.height),
     title: name,
   };
 }
 
-/** Writes shapes as a library file, which diagrams.net opens too. */
+/** Writes shapes as a library file, which diagrams.net opens too. One whose drawing cannot be read is left out. */
 export async function writeLibrary(shapes: readonly OwnShape[]): Promise<string> {
   const entries = await Promise.all(shapes.map(entryOf));
-  return writeXml(el('mxlibrary', {}, [JSON.stringify(entries)]));
+  const known = entries.filter((entry) => entry !== undefined);
+  return writeXml(el('mxlibrary', {}, [JSON.stringify(known)]));
 }
