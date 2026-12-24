@@ -58,7 +58,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         deviceScaleFactor: 1,
         mobile: false,
       });
-    /** Of each table, moved to its end: the name's lines, and how far it and its title are from the edge. */
+    /** Of each table, moved to its end: whether the name has its 10em, and how far it and its title are from the edge. */
     const names = () =>
       run(`[...document.querySelectorAll('#tasks table')].map((table) => {
         const box = table.parentElement;
@@ -66,14 +66,14 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         const name = table.querySelector('tbody th');
         const title = table.querySelectorAll('thead th')[name.cellIndex];
         const from = (el) => Math.round(el.getBoundingClientRect().left - box.getBoundingClientRect().left);
-        const text = document.createRange();
-        text.selectNodeContents(name.querySelector('div') ?? name);
-        const lines = new Set([...text.getClientRects()].map(({ top }) => Math.round(top))).size;
-        return { moves: box.scrollLeft > 10, lines, name: from(name), title: from(title) };
+        const { fontSize, paddingLeft, paddingRight } = getComputedStyle(name);
+        const room = name.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        const isWide = room >= Math.floor(10 * parseFloat(fontSize)) - 1;
+        return { moves: box.scrollLeft > 10, isWide, name: from(name), title: from(title) };
       })`);
     try {
       await width(320);
-      const readable = { moves: true, lines: 3, name: 0, title: 0 };
+      const readable = { moves: true, isWide: true, name: 0, title: 0 };
       expect(await names()).toEqual([readable, readable, readable]);
       // A short name takes no more room than it needs
       const short = await run(`[...document.querySelectorAll('#short table')].map(
