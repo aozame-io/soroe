@@ -12,6 +12,8 @@ your page has to do.
 - **No zoom into fields**: Safari on a phone zooms the page when a field with text under 16px gets the focus, and stays
   there. On touch, the text in fields is 16px
 - **Narrow windows**: nothing is wider than a window of 320px. `AppLayout` folds its menu into a `Drawer` under 760px
+- **Tables**: the names of the rows keep a width that can be read, and stay in sight while the rest
+  [scrolls sideways](./components/data.md#tables-on-a-phone)
 - **The edges of the device**: `Drawer`, the toasts and the bar of `AppLayout` stay out of the notch and of the bar to
   swipe home; see [below](#the-edges-of-the-device)
 

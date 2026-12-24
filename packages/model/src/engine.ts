@@ -2,7 +2,9 @@
  * What the viewer asks of what reads and draws a model. The viewer itself knows nothing of triangles:
  * `three.ts` is this for three.js, and the tests have one that draws nothing.
  */
+import type { ModelAvatar } from './avatar';
 import type { Camera } from './orbit';
+import type { ModelVrm } from './vrm';
 
 /** Where the model is: an address, or the bytes of the file. */
 export type ModelSource = string | URL | Uint8Array | ArrayBuffer | Blob;
@@ -49,6 +51,10 @@ export type ModelInfo = {
   size: ModelPoint;
   /** The names of the movements that are in it. */
   animations: readonly string[];
+  /** For a VRM: whom it shows, and what it may be used for. */
+  avatar?: ModelAvatar | undefined;
+  /** The faces that the person in it can make. */
+  expressions?: readonly string[] | undefined;
 };
 
 /** A file that has arrived. */
@@ -64,6 +70,8 @@ export type ModelOpenOptions = {
   up: 'y' | 'z';
   /** The address of a folder with the decoder of Draco. */
   assets: string | undefined;
+  /** Gets what brings the person in a VRM to life. */
+  vrm?: (() => Promise<ModelVrm>) | undefined;
 };
 
 /** A place in the picture, in CSS pixels from its top left. */
@@ -93,6 +101,10 @@ export type ModelScene = {
   setLines: (on: boolean) => void;
   /** Puts the parts where they are at this time of a movement, in seconds. It starts over at its end. */
   pose: (animation: string, seconds: number) => void;
+  /** For a person: goes on by so many seconds, with breath, blinks and hair that swings. */
+  live?: ((seconds: number) => void) | undefined;
+  /** For a person: makes one of the `expressions`, or none. */
+  express?: ((name: string | undefined) => void) | undefined;
   /** Gives back what it took of the memory. */
   close: () => void;
 };

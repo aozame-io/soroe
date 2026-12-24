@@ -1,7 +1,7 @@
 # Charts
 
 `@soroe/charts` draws numbers in the look of Soroe UI: a bar chart, side by side or stacked, a line chart, a
-donut chart, a ranking, a heatmap and a sparkline. It is a package of its own, so an app without charts carries none of
+donut chart, a ranking, a scatter chart, a heatmap and a sparkline. It is a package of its own, so an app without charts carries none of
 it. To put charts on one page and let people arrange them, see [Dashboards](./components/dashboards.md).
 
 > `@soroe/charts` is not on npm yet. It comes with the first version after its name is registered; until then it is
@@ -42,11 +42,11 @@ export default function Orders() {
 For Preact import from `@soroe/charts/preact`, for hono/jsx from `@soroe/charts/hono`. The charts read the locale and
 the theme from the [`UiProvider`](./install.md) of your app.
 
-- **Small.** There is no chart library underneath and no canvas. The plot is HTML and CSS, with SVG only for lines
-  and rings.
+- **Small.** There is no chart library underneath and no canvas. The plot is HTML and CSS, with SVG only for lines,
+  rings and points.
 - **Complete in the HTML.** Nothing is measured in the browser. A server writes the whole chart, and it follows the
   width of its place. The numbers on hover are CSS, so a page that is only HTML, such as a report, shows them
-  without any script.
+  without any script. Only the points of a scatter chart need the script of the page to say theirs.
 - **Read without seeing it.** The numbers of every chart are there as text, in a table or in a list, and series are named
   in a legend.
 
@@ -70,7 +70,7 @@ While the numbers are fetched, give the chart `loading`. With no rows yet, the w
 moves when the numbers come. Rows that are already there stay, and the words go below them. `error` says what did not come, with a button for
 `onRetry`, and `empty` is for when there is nothing to show.
 
-`DonutChart`, `BarList` and `Heatmap` below take the same four. A `Sparkline` does not: it stands beside words that say it.
+`DonutChart`, `BarList`, `ScatterChart` and `Heatmap` below take the same four. A `Sparkline` does not: it stands beside words that say it.
 
 ## Bars
 
@@ -235,6 +235,64 @@ export default function Pages() {
 
 <!-- props: BarListProps BarListItem -->
 
+## Points
+
+`ScatterChart` shows how two measures go together: one point for each thing, such as the size of a pull request and the
+hours until it was merged. It is for a hundred to a thousand points, where the shape of the cloud matters, and the points
+far away from it. `x` and `y` each name a key and say what it measures; `name` is the key of the name of a point.
+
+```tsx file=src/Merged.tsx live=390
+import { ScatterChart } from '@soroe/charts/react';
+
+const pulls = [
+  { name: 'Fix a typo', lines: 2, hours: 0.4, kind: 'fix' },
+  { name: 'Round the totals', lines: 14, hours: 1.2, kind: 'fix' },
+  { name: 'Retry the upload', lines: 38, hours: 30, kind: 'fix' },
+  { name: 'Close the menu', lines: 9, hours: 3.5, kind: 'fix' },
+  { name: 'Dark theme', lines: 640, hours: 52, kind: 'feature' },
+  { name: 'Export as CSV', lines: 210, hours: 9, kind: 'feature' },
+  { name: 'Sign in with a code', lines: 1250, hours: 71, kind: 'feature' },
+  { name: 'Sort the table', lines: 96, hours: 5, kind: 'feature' },
+  { name: 'Search in names', lines: 170, hours: 16, kind: 'feature' },
+];
+
+export default function Merged() {
+  return (
+    <ScatterChart
+      label="Pull requests by size and time to merge"
+      data={pulls}
+      name="name"
+      nameLabel="Pull request"
+      x={{ key: 'lines', label: 'Lines changed', log: true }}
+      y={{ key: 'hours', label: 'Hours until merged', log: true }}
+      group="kind"
+      series={[
+        { key: 'feature', label: 'Feature' },
+        { key: 'fix', label: 'Fix' },
+      ]}
+      highlight={{ label: 'More than a day', when: (row) => Number(row['hours']) > 24 }}
+      marks={[{ value: 24, label: 'One day' }]}
+    />
+  );
+}
+```
+
+- With `group`, each kind of point is a series with its color. The series take turns between filled dots and rings, so
+  that the color is not the only sign; `shape` says it for one series.
+- `highlight` makes some points larger, and says in the legend and in the table what is special about them.
+- `log` makes an axis logarithmic: the same distance is the same factor, not the same amount. It is for numbers from very
+  small to very large, such as sizes and durations. The lines are at powers of ten, and at 2 and 5 times them on a short
+  axis. Zero and what is below it have no place on such an axis: these rows are only in the table.
+- Unlike the axis of bars and lines, the axes here do not have to have zero on them. Say `min: 0` to have it.
+
+Near a point, the pointer shows its name and its numbers. A click chooses the point, and a tap chooses the nearest one, so
+nobody has to hit it. With the keyboard, every point is reached with the left and right arrows alone, which go along `x`,
+and with up and down alone, which go along `y`. <kbd>Esc</kbd> lets the point go. `onSelect` tells you which one is chosen, by
+what is under `id` in its row, and `selected` lets you choose it yourself. This needs the script of the page. Without it,
+the points and the table are there all the same.
+
+<!-- props: ScatterChartProps ScatterAxis ScatterSeries ScatterHighlight -->
+
 ## Two things by color
 
 `Heatmap` shows where two things meet, such as the weekday and the hour of orders. The stronger the color, the larger the
@@ -361,6 +419,7 @@ Red and green do not mean bad and good here. They are two series like the others
   hidden from them. `table={false}` takes the link away and keeps the table for screen readers.
 - `label` is the name of the chart and the caption of the table. `xLabel` is the heading of its first column.
 - `DonutChart` and `BarList` are lists for screen readers, with every number written out.
+- The points of a scatter chart are also a list, where the arrow keys go from one to the next. The table has all of them.
 - The names and numbers of `marks` are read before the table.
 - The numbers on hover are the same as in the table. <kbd>Esc</kbd> puts them away while the pointer stays.
 - A sparkline is one picture: its `label` says what it shows.
@@ -378,5 +437,5 @@ one line:
 
 ## What is not here
 
-Scatter plots, zooming, and anything with two value axes. For those, take a chart library and give it
+Zooming, and anything with two value axes. For those, take a chart library and give it
 the chart colors above. A map of the world is in [`@soroe/maps`](./maps.md).

@@ -1,10 +1,11 @@
 /** The words of the viewer, in English, Japanese and Chinese. `words` of the viewer replaces any of them. */
 import type { ModelErrorKind } from './engine';
 import type { ModelViewName, Side } from './orbit';
+import { enAvatar, jaAvatar, zhAvatar, type AvatarWords } from './wordsAvatar';
 
 type Height = 'top' | 'above' | 'level' | 'below' | 'bottom';
 
-export type ModelWords = {
+export type ModelWords = AvatarWords & {
   /** What the picture is, for screen readers. */
   picture: string;
   /** The name of the bar of buttons. */
@@ -52,6 +53,7 @@ const sightIn =
   };
 
 export const en: ModelWords = {
+  ...enAvatar,
   picture: '3D model',
   tools: '3D tools',
   turnLeft: 'Turn left',
@@ -110,6 +112,7 @@ export const en: ModelWords = {
 };
 
 export const ja: ModelWords = {
+  ...jaAvatar,
   picture: '3D モデル',
   tools: '3D の操作',
   turnLeft: '左へ回す',
@@ -169,6 +172,7 @@ export const ja: ModelWords = {
 };
 
 export const zh: ModelWords = {
+  ...zhAvatar,
   picture: '3D 模型',
   tools: '3D 工具',
   turnLeft: '向左转',

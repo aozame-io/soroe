@@ -11,7 +11,7 @@ import s from './model.module.css';
  * everything is inside it: a file that names others is told so.
  */
 export const modelFiles: FileViewer = {
-  endings: ['glb', 'gltf', 'stl', 'obj', 'ply', '3mf'],
+  endings: ['glb', 'gltf', 'vrm', 'stl', 'obj', 'ply', '3mf'],
   read: 'bytes',
   maxBytes: 50_000_000,
   view: (bytes, file) => <ModelViewer src={bytes} label={file.name} className={s['fills']} />,

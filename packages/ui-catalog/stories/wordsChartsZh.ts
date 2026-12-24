@@ -26,4 +26,12 @@ export const zhCharts = {
   'Failed payments in the last 12 weeks: between 9 and 18': '最近 12 周的支付失败：在 9 到 18 之间',
   'Orders this week': '本周订单',
   '5 more than last week': '比上周多 5 件',
+  'Pull requests by size and time to merge': '拉取请求的大小与合并用时',
+  'Pull request': '拉取请求',
+  'Lines changed': '更改的行数',
+  'Hours until merged': '合并前的小时数',
+  Feature: '功能',
+  Fix: '修复',
+  'Open for more than two days': '打开超过两天',
+  'Goal: one day': '目标：一天',
 };

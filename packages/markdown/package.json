@@ -1,6 +1,6 @@
 {
   "name": "@soroe/markdown",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "private": true,
   "description": "Markdown shown and written in the look of Soroe UI, for Preact, React and hono/jsx: a viewer that is safe for a text from anybody, an editor on a plain text field, and a rich text editor that gives Markdown",
   "keywords": [

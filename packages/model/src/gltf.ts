@@ -7,6 +7,7 @@ type Key =
   | 'animations'
   | 'buffers'
   | 'bufferViews'
+  | 'extensions'
   | 'extensionsRequired'
   | 'extensionsUsed'
   | 'images'
@@ -62,6 +63,7 @@ export function gltfOf(bytes: Uint8Array): Gltf {
     animations: all['animations'],
     buffers: all['buffers'],
     bufferViews: all['bufferViews'],
+    extensions: all['extensions'],
     extensionsRequired: all['extensionsRequired'],
     extensionsUsed: all['extensionsUsed'],
     images: all['images'],

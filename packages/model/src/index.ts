@@ -3,6 +3,7 @@
  * `build.ts` compiles it for each. three.js reads and draws the models: the app installs `three` beside
  * this package.
  */
+export type { ModelAvatar, ModelTerms } from './avatar';
 export {
   ModelError,
   type ModelEngine,
@@ -21,4 +22,5 @@ export { ModelStyles, type ModelStylesProps } from './modelStyles';
 export { ModelViewer, type ModelViewerProps } from './modelViewer';
 export type { Camera as ModelCamera, ModelViewName } from './orbit';
 export type { ModelPlace } from './useModelComments';
+export type { ModelVrm } from './vrm';
 export type { ModelOwnWords, ModelWords } from './words';

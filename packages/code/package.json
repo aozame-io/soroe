@@ -1,6 +1,6 @@
 {
   "name": "@soroe/code",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "private": true,
   "description": "A code viewer and a diff viewer for Preact, React and hono/jsx, in the look of Soroe UI: colors for 36 languages, line numbers, and long files that stay light",
   "keywords": [

@@ -11,6 +11,7 @@ import { LoadLine } from './loadParts';
 import { loadState, type LoadProps } from './loadState';
 
 import s from './dataGrid.module.css';
+import t from './table.module.css';
 
 export type GridColumn<Row> = {
   id: string;
@@ -204,6 +205,8 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
     const isHere = here.row === rowAt && here.column === columnAt;
     const isEdited = editing?.row === row.id && editing.column === column.id;
     const Cell = columnAt === 0 ? 'th' : 'td';
+    const content = (column.cell ?? column.value)(row);
+    const shown = columnAt === 0 ? <div className={t['readable']}>{content}</div> : content;
     return (
       <Cell
         key={column.id}
@@ -212,6 +215,7 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
           column.end === true && s['is-end'],
           column.edit === undefined && s['is-fixed'],
           isEdited && s['is-edited'],
+          columnAt === 0 && t['name'],
         )}
         role={columnAt === 0 ? 'rowheader' : 'gridcell'}
         scope={columnAt === 0 ? 'row' : undefined}
@@ -225,12 +229,12 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
           else go({ row: rowAt, column: columnAt });
         }}
       >
-        {isEdited ? field(column, editing.text) : (column.cell ?? column.value)(row)}
+        {isEdited ? field(column, editing.text) : shown}
       </Cell>
     );
   };
   return (
-    <div className={s['scroll']}>
+    <div className={cx(t['scroll'], s['scroll'])}>
       <table
         ref={gridRef}
         className={s['grid']}
@@ -241,8 +245,12 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
       >
         <thead>
           <tr>
-            {columns.map(({ id, title, end: isEnd }) => (
-              <th key={id} scope="col" className={cx(isEnd === true && s['is-end'])}>
+            {columns.map(({ id, title, end: isEnd }, i) => (
+              <th
+                key={id}
+                scope="col"
+                className={cx(isEnd === true && s['is-end'], i === 0 && t['name'])}
+              >
                 {title}
               </th>
             ))}
