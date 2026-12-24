@@ -81,6 +81,9 @@ A catalog built with `soroe build` and this addon has a third group, **This cata
 - **Into a folder…** writes the same files into a folder that you pick. Only browsers with access to folders
   (Chrome and Edge) show it
 
+While it works, a bar at the bottom of the window shows how many files are done. **Cancel** stops it. After that no
+archive is saved, but a folder keeps the files that were already written.
+
 The build writes the list of files, `soroe-files.json`, next to `index.html`. It does so only when the addon
 is on. The dev server has no files to hand out, so the group is missing there.
 
