@@ -1,4 +1,4 @@
-/** Goes through the page of a story with the Tab key, for a11y.test.ts. */
+/** Goes through the page of a story with the Tab key, for a11y.test.ts and a11yContrast.test.ts. */
 
 /** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), along the shape of a map, or on a field's frame only while focused. */
 const FOCUSED = `(() => {
