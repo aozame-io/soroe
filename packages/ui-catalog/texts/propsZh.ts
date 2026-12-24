@@ -1506,6 +1506,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '切换到其他文件时收到它的 id；关闭时为 `undefined`。',
   'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
     '文件的内容，按种类返回 `Image`、`Video`、`PdfViewer` 等。无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。',
+  'What opens the files that `children` returns nothing for, by the ends of their names. The first that fits is used.':
+    '用来打开 `children` 没有返回内容的文件，按扩展名选择，使用第一个匹配的。',
+  'Where the `viewers` get a file from: its address, a function that fetches it, or a `Blob`.':
+    '`viewers` 从哪里获取文件：地址、获取文件的函数或 `Blob`。',
+  'The file. Another `id` is read anew.': '要显示的文件。`id` 改变时会重新读取。',
+  'Its address, what fetches it, or the file itself.':
+    '文件的地址、获取文件的函数，或文件本身（`Blob`）。',
+  'What shows it.': '显示内容的查看器。',
   'The buttons at the top, such as to download and to share.': '顶部的按钮，例如下载和共享。',
   'Left out, it is told from the end of the name. A folder has to say `folder`.':
     '省略时根据名称末尾的扩展名判断。文件夹必须写 `folder`。',
@@ -1602,6 +1610,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
+  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
+    '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':

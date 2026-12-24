@@ -42,7 +42,8 @@
     "paths": {
       "soroe": ["./src/index.ts"],
       "@soroe/soroe/bun-test": ["./src/bunTest.ts"],
-      "@soroe/soroe/vitest": ["./bin/vitest.js"]
+      "@soroe/soroe/vitest": ["./bin/vitest.js"],
+      "@soroe/soroe/playwright": ["./src/playwright.ts"]
     }
   },
   "include": [

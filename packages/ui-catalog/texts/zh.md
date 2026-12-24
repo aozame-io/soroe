@@ -86,6 +86,26 @@
 - 用按钮和左右方向键依次查看 `items`。文件夹会被跳过。按 Escape 关闭
 - 组件只绘制外框。文件的内容由你的应用按种类提供：`Image`、`Video`、`PdfViewer`
 - 无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。请在 `actions` 里提供下载的方法
+- 其余文件由 `viewers` 按扩展名打开。预览从 `source` 获取文件，并提示正在加载、加载失败或文件过大
+
+## components-filepreview--viewers
+
+查看器会收到文件的内容，并占满名称下方的整个区域。
+
+## components-filecontent
+
+在页面中显示一个文件的内容，例如放在详细信息旁边或消息里。要占满整个窗口，请使用 `FilePreview`，它的 `viewers` 作用相同。
+
+- 组件会获取文件，并提示正在加载、加载失败或文件过大
+- 内容由 `viewer` 显示。带有查看器的包各导出一个，自己写也只需几行
+
+## components-filecontent--failure
+
+文件没有加载成功。按下按钮会重新获取：这里第二次会成功。
+
+## components-filecontent--too-large
+
+文件超过了查看器的 `maxBytes`。如果文件带有 `size`，在获取之前就能知道。
 
 ## components-filethumbnail
 
@@ -2339,6 +2359,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-diagrameditor--tables
 
 第一次点按选中表格，第二次选中单元格。按 Tab 会接着写下一个单元格，在最后一个单元格则会添加一行。
+
+## diagrams-diagrameditor--templates
+
+“文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
 
 ## diagrams-diagrameditor--read-only
 
