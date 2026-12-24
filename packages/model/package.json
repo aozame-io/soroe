@@ -1,6 +1,6 @@
 {
   "name": "@soroe/model",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "private": true,
   "description": "A viewer for 3D models (glTF, GLB, STL, OBJ, PLY, 3MF) for Preact, React and hono/jsx, in the look of Soroe UI, on top of three.js",
   "keywords": [

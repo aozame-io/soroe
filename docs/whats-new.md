@@ -2,12 +2,12 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
-"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later, a pre-release that you install as
-`@alpha`. A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later, and
+"Added after 0.1.0-alpha.8" needs 0.1.0-alpha.9. These are pre-releases that you install as `@alpha`. A plain install gives you 0.0.5:
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.8
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.9
 ```
 
 To see which version you have, and which ones npm has:
@@ -19,6 +19,47 @@ npm view @soroe/soroe dist-tags
 
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.1.0-alpha.9
+
+Added to the catalog since 0.1.0-alpha.8:
+
+- [Links to stories](./sharing/links.md) that are pasted into Slack, Discord or X show the title and a picture of the story, once
+  `share` is in the config
+- [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) from `@soroe/soroe/playwright` opens a story in your own
+  Playwright tests, also in WebKit and Firefox
+
+Added to [Soroe UI](./ui/index.md) since 0.1.0-alpha.8:
+
+- [`DragArea`](./ui/components/drag-and-drop.md) moves your own elements by dragging or with the arrow keys: in a list, between lists and in a
+  tree. `@soroe/ui/drag` does the same without a framework
+- [`Guide` and `GuideTips`](./ui/components/guides.md) explain a task on the screen itself, and
+  [`GuideEditor`](./ui/components/guides.md#make-guides-on-the-screen) lets people who write no code make such guides
+- [`CsvViewer`, `JsonViewer` and `SheetView`](./ui/components/viewers.md) show CSV and JSON files, and tables with hundreds of thousands of rows.
+  [`FontViewer`](./ui/components/fonts.md) shows a font file. [`FilePreview`](./ui/components/files.md#with-viewers) opens files with them
+- [Comments on files](./ui/components/comments.md): on cells and values in these viewers, and with `CommentArea` in a viewer of your own. In a newer
+  file they find their place again
+- [`QrCode` and `Barcode`](./ui/components/codes.md) make codes to scan, [`CodeScanner`](./ui/components/camera.md#read-a-code) reads them, and
+  [`PhotoCamera`](./ui/components/camera.md) takes photos
+- [`TiltCard`, `PaymentCard`, `MemberCard` and `Ticket`](./ui/components/cards.md): cards that people turn by hand, in 3D
+- [`DeviceFrame`](./ui/components/devices.md) draws a phone, a tablet, a laptop or a monitor around a picture or a part of your app
+- [`LinkCard`, `ShareTags` and `ShareImage`](./ui/components/links.md) for link previews: the card in your app, and what your page tells other sites
+- [`CodeRunner`](./ui/components/code-runner.md) runs JavaScript that is text, away from the app
+- [`InstallSteps`](./ui/installable.md) shows how to put a web app on the home screen of an iPhone or in the Dock of a Mac
+- [`CopyButton`](./ui/components/buttons.md) copies pictures too, and [`LocationButton`](./ui/components/location.md) asks where the person is
+
+Changed:
+
+- What is dragged in a `Board`, a `Dashboard` and a `SortableList` follows the pointer, and the others make room. Before, it stayed in
+  its place and a line showed where it would go
+- `FileBrowser` scrolls when a file is dragged to its edge
+
+Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md), and Soroe UI's
+[charts](./ui/charts.md), [maps](./ui/maps.md), [street map](./ui/street-map.md), [Markdown](./ui/markdown.md) with its
+[editor](./ui/markdown-editor.md) and [rich text editor](./ui/rich-text-editor.md), [PDF viewer](./ui/pdf.md),
+[viewers for code and changes](./ui/code.md), [Excel and Word viewers](./ui/office.md), [3D model viewer](./ui/model.md) and
+[diagram editor](./ui/diagram.md).
 
 ## 0.1.0-alpha.8
 
@@ -87,11 +128,6 @@ Fixed:
 - In a comparison, the side from before no longer comes and scrolls late
 - Docs pages print without the table of contents, and a story is not cut in two at the end of a sheet
 - Soroe UI: NVDA says whether a `Disclosure` with a heading is open, and says the close button of a toast once
-
-Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md), and Soroe UI's
-[charts](./ui/charts.md), [maps](./ui/maps.md), [Markdown](./ui/markdown.md) with its [editor](./ui/markdown-editor.md) and
-[rich text editor](./ui/rich-text-editor.md), [PDF viewer](./ui/pdf.md) and [diagram editor](./ui/diagram.md).
 
 ## 0.0.5
 

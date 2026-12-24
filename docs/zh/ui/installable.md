@@ -1,6 +1,6 @@
 # 可安装的网页应用
 
-_0.0.5 之后新增（[更新内容](../whats-new.md)）_
+_0.1.0-alpha.8 之后新增（[更新内容](../whats-new.md)）_
 
 网页应用可以添加到主屏幕或程序坞，没有网络也能打开。这样的应用有三件事要告诉用户：可以安装、有新版本、当前离线。本页说明如何用组件来提示。
 
@@ -134,4 +134,4 @@ export function OfflineHint({ online }: { online: boolean }) {
 
 **尚未检查：** 没有在真正的 iPhone、iPad 或 Mac 上试过这些步骤。步骤依据 2026 年 12 月的 Apple 指南。其他应用菜单里的名称来自网上的说明；它们因应用而异，也会变化，所以步骤里写的是常见的名称。
 
-<!-- translated from: c1ba3dcdacbb -->
+<!-- translated from: 727e5587f8e2 -->

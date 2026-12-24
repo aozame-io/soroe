@@ -1,6 +1,6 @@
 # Installable web apps
 
-_Added after 0.0.5 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.8 ([what's new](../whats-new.md))._
 
 A web app can be put on the home screen or in the Dock, and open without a connection. Such an app has three things to tell its
 user: that it can be installed, that a new version has arrived, and that there is no connection. This page shows how to say
