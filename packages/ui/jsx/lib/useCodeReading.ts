@@ -3,9 +3,9 @@ import { useEffect, useRef } from '#jsx';
 
 import { quietly } from './recording';
 import {
-  aimedAt,
   codeWatch,
   detectorFor,
+  inSight,
   type CodeDetector,
   type ReadOptions,
   type ScannedCode,
@@ -38,17 +38,18 @@ export function useCodeReading(reading: Reading): void {
     runRef.current += 1;
     const mine = runRef.current;
     const isGone = (): boolean => mine !== runRef.current;
-    const isNew = codeWatch();
+    const newOf = codeWatch();
     const look = async (detector: CodeDetector, video: HTMLVideoElement): Promise<void> => {
       const found = await detector.detect(video);
       if (isGone()) return;
-      const seen = aimedAt(
+      const seen = inSight(
         found,
         { width: video.videoWidth, height: video.videoHeight },
         { width: video.clientWidth, height: video.clientHeight },
       );
-      if (isNew(seen, performance.now()) && seen !== undefined) {
-        readingRef.current.onCode({ text: seen.rawValue, kind: seen.format });
+      const code = newOf(seen, performance.now());
+      if (code !== undefined) {
+        readingRef.current.onCode({ text: code.rawValue, kind: code.format });
       }
     };
     const run = async (): Promise<void> => {

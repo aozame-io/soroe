@@ -2,10 +2,10 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
 import {
-  aimedAt,
   canRead,
   codeWatch,
   detectorFor,
+  inSight,
   readCodes,
   type DetectedCode,
 } from '../../packages/ui/jsx/lib/scan';
@@ -106,53 +106,89 @@ describe('the codes in a picture', () => {
   });
 });
 
-describe('the code that is meant', () => {
+describe('the codes in sight', () => {
   const video = { width: 1280, height: 720 };
   const box = { width: 300, height: 300 };
-  test('is the one nearest to the middle', () => {
-    expect(aimedAt([code('left', 400, 360), code('middle', 660, 350)], video, box)?.rawValue).toBe(
+  const texts = (...given: Parameters<typeof inSight>): string[] =>
+    inSight(...given).map(({ rawValue }) => rawValue);
+  test('begin with the one nearest to the middle', () => {
+    expect(texts([code('left', 400, 360), code('middle', 660, 350)], video, box)).toEqual([
       'middle',
-    );
-    expect(aimedAt([], video, box)).toBeUndefined();
+      'left',
+    ]);
+    expect(texts([], video, box)).toEqual([]);
   });
-  test('is one that shows: what the square box cuts off does not count', () => {
+  test('are those that show: what the square box cuts off does not count', () => {
     // The box shows 720 of the 1,280 pixels, from 280 to 1,000
-    expect(aimedAt([code('cut off', 270, 360)], video, box)).toBeUndefined();
-    expect(aimedAt([code('in it', 290, 360)], video, box)?.rawValue).toBe('in it');
+    expect(texts([code('cut off', 270, 360), code('in it', 290, 360)], video, box)).toEqual([
+      'in it',
+    ]);
     // A phone held upright: the box cuts off the top and the bottom
-    const upright = { width: 720, height: 1280 };
-    expect(aimedAt([code('above', 360, 270)], upright, box)).toBeUndefined();
+    expect(texts([code('above', 360, 270)], { width: 720, height: 1280 }, box)).toEqual([]);
   });
-  test('counts without a place, and before the box is drawn', () => {
-    expect(aimedAt([{ rawValue: 'a', format: 'qr_code' }], video, box)?.rawValue).toBe('a');
-    expect(aimedAt([code('b', 10, 10)], video, { width: 0, height: 0 })?.rawValue).toBe('b');
+  test('count without a place, and before the box is drawn', () => {
+    expect(texts([{ rawValue: 'a', format: 'qr_code' }], video, box)).toEqual(['a']);
+    expect(texts([code('b', 10, 10)], video, { width: 0, height: 0 })).toEqual(['b']);
   });
 });
 
 describe('a code counts', () => {
   const qr = code('one', 0, 0);
+  const two = code('two', 0, 0);
+  /** What counts, look by look. */
+  const watch = (): ((now: number, ...seen: DetectedCode[]) => string | undefined) => {
+    const newOf = codeWatch();
+    return (now, ...seen) => newOf(seen, now)?.rawValue;
+  };
   test('once while it stays in sight, and again once it was gone for 2 seconds', () => {
-    const isNew = codeWatch();
-    expect(isNew(qr, 0)).toBe(true);
-    for (let now = 100; now < 5000; now += 100) expect(isNew(qr, now)).toBe(false);
+    const at = watch();
+    expect(at(0, qr)).toBe('one');
+    for (let now = 100; now < 5000; now += 100) expect(at(now, qr)).toBeUndefined();
     // Lost for a moment, as a hand shakes
-    expect(isNew(undefined, 5000)).toBe(false);
-    expect(isNew(qr, 6000)).toBe(false);
-    expect(isNew(undefined, 7000)).toBe(false);
-    expect(isNew(qr, 8100)).toBe(true);
+    expect(at(5000)).toBeUndefined();
+    expect(at(6000, qr)).toBeUndefined();
+    expect(at(7000)).toBeUndefined();
+    expect(at(8100, qr)).toBe('one');
+  });
+  test('once beside another one, also when the hand shakes between the two', () => {
+    const at = watch();
+    expect(at(0, qr, two)).toBe('one');
+    expect(at(120, two, qr)).toBe('two');
+    for (let now = 240; now < 5000; now += 240) {
+      expect(at(now, qr, two)).toBeUndefined();
+      expect(at(now + 120, two, qr)).toBeUndefined();
+    }
+    // Each look finds only one of them
+    for (let now = 5040; now < 9000; now += 240) {
+      expect(at(now, qr)).toBeUndefined();
+      expect(at(now + 120, two)).toBeUndefined();
+    }
+  });
+  test('once when it moves to the side for long, and back to the middle', () => {
+    const at = watch();
+    expect(at(0, qr)).toBe('one');
+    expect(at(100, two, qr)).toBe('two');
+    for (let now = 200; now < 5000; now += 100) expect(at(now, two, qr)).toBeUndefined();
+    expect(at(5000, qr, two)).toBeUndefined();
+  });
+  test('once when the reader is slower than 2 seconds', () => {
+    const at = watch();
+    expect(at(0, qr)).toBe('one');
+    expect(at(3000, qr)).toBeUndefined();
+    expect(at(6000, qr)).toBeUndefined();
   });
   test('at once when it is another one, or the same text as another kind', () => {
-    const isNew = codeWatch();
-    expect(isNew(qr, 0)).toBe(true);
-    expect(isNew(code('two', 0, 0), 10)).toBe(true);
-    expect(isNew(code('two', 0, 0, 'code_128'), 20)).toBe(true);
+    const at = watch();
+    expect(at(0, qr)).toBe('one');
+    expect(at(10, two)).toBe('two');
+    expect(at(20, code('two', 0, 0, 'code_128'))).toBe('two');
   });
   test('only when it is read twice the same, for kinds that are easily misread', () => {
-    const isNew = codeWatch();
+    const at = watch();
     const itf = (text: string): DetectedCode => code(text, 0, 0, 'itf');
-    expect(isNew(itf('12'), 0)).toBe(false);
-    expect(isNew(itf('1234'), 100)).toBe(false);
-    expect(isNew(itf('1234'), 200)).toBe(true);
-    expect(isNew(itf('1234'), 300)).toBe(false);
+    expect(at(0, itf('12'))).toBeUndefined();
+    expect(at(100, itf('1234'))).toBeUndefined();
+    expect(at(200, itf('1234'))).toBe('1234');
+    expect(at(300, itf('1234'))).toBeUndefined();
   });
 });

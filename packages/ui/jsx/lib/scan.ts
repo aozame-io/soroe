@@ -107,54 +107,59 @@ export async function readCodes(
 export type View = { width: number; height: number };
 
 /**
- * The code the person means: the one nearest to the middle. The video is cut to the box it shows in,
- * and what is cut off does not count.
+ * The codes that show, the one nearest to the middle first: that is the one the person means. The
+ * video is cut to the box it shows in, and what is cut off does not count.
  */
-export function aimedAt(
-  found: readonly DetectedCode[],
-  video: View,
-  box: View,
-): DetectedCode | undefined {
+export function inSight(found: readonly DetectedCode[], video: View, box: View): DetectedCode[] {
   const scale = Math.max(box.width / video.width, box.height / video.height);
   const isShown = box.width > 0 && box.height > 0;
   const halfWidth = isShown ? box.width / scale / 2 : Number.POSITIVE_INFINITY;
   const halfHeight = isShown ? box.height / scale / 2 : Number.POSITIVE_INFINITY;
-  let nearest: DetectedCode | undefined;
-  let least = Number.POSITIVE_INFINITY;
-  for (const code of found) {
-    const points = code.cornerPoints ?? [];
-    const mean = (of: (point: Point) => number, none: number): number =>
-      points.length === 0 ? none : points.reduce((sum, p) => sum + of(p), 0) / points.length;
-    const x = mean((p) => p.x, video.width / 2) - video.width / 2;
-    const y = mean((p) => p.y, video.height / 2) - video.height / 2;
-    const away = Math.hypot(x, y);
-    if (Math.abs(x) <= halfWidth && Math.abs(y) <= halfHeight && away < least) {
-      nearest = code;
-      least = away;
-    }
-  }
-  return nearest;
+  return found
+    .map((code) => {
+      const points = code.cornerPoints ?? [];
+      const mean = (of: (point: Point) => number, none: number): number =>
+        points.length === 0 ? none : points.reduce((sum, p) => sum + of(p), 0) / points.length;
+      const x = mean((p) => p.x, video.width / 2) - video.width / 2;
+      const y = mean((p) => p.y, video.height / 2) - video.height / 2;
+      return { code, x, y };
+    })
+    .filter(({ x, y }) => Math.abs(x) <= halfWidth && Math.abs(y) <= halfHeight)
+    .toSorted((one, other) => Math.hypot(one.x, one.y) - Math.hypot(other.x, other.y))
+    .map(({ code }) => code);
 }
 
 /** How long a code has to be out of sight before it counts again, in milliseconds. */
 const GONE = 2000;
 
-/** Tells a new code from the one that is still in sight. Give it what each look found, and the time. */
-export function codeWatch(): (seen: DetectedCode | undefined, now: number) => boolean {
-  /** The one that was told last, and when it was seen last. */
-  let told: { key: string; at: number } | undefined;
-  let before: string | undefined;
+const keyOf = ({ format, rawValue }: DetectedCode): string => `${format} ${rawValue}`;
+
+/**
+ * Tells a new code from those that are still in sight. Give it what each look found, as `inSight`
+ * has it, and the time: it gives the first code when that one counts. The others do not count, but
+ * they are in sight: a hand that shakes between two codes does not make them new.
+ */
+export function codeWatch(): (
+  seen: readonly DetectedCode[],
+  now: number,
+) => DetectedCode | undefined {
+  /** The ones that were told, and when each was seen last. */
+  const told = new Map<string, number>();
+  let before: ReadonlySet<string> = new Set();
   return (seen, now) => {
-    const key = seen === undefined ? undefined : `${seen.format} ${seen.rawValue}`;
-    const isTwice = key !== undefined && key === before;
-    before = key;
-    if (seen === undefined || key === undefined) return false;
-    if (told?.key === key && now - told.at < GONE) {
-      told.at = now;
-      return false;
+    const keys = new Set(seen.map(keyOf));
+    const last = before;
+    before = keys;
+    for (const [key, at] of told) {
+      // A slow look is no absence: one that the last look saw too was never gone
+      if (now - at >= GONE && !(keys.has(key) && last.has(key))) told.delete(key);
+      else if (keys.has(key)) told.set(key, now);
     }
-    if (WEAK.has(seen.format) && !isTwice) return false;
-    told = { key, at: now };
-    return true;
+    const [meant] = seen;
+    if (meant === undefined) return undefined;
+    const key = keyOf(meant);
+    if (told.has(key) || (WEAK.has(meant.format) && !last.has(key))) return undefined;
+    told.set(key, now);
+    return meant;
   };
 }

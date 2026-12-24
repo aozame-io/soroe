@@ -27,6 +27,7 @@ beforeEach(() => {
   sight = [];
   isBroken = false;
   for (const called of [looks, loadDetector, onScan]) called.mockClear();
+  looks.mockImplementation(() => undefined);
 });
 afterEach(async () => {
   clear();
@@ -69,6 +70,16 @@ describe('a scan', () => {
     sight = ['b'];
     await waitFor(() => onScan.mock.calls.length === 2);
     expect(fake.open()).toBe(1);
+  });
+  test('counts two codes side by side once each, whichever of them is nearer to the middle', async () => {
+    sight = ['a', 'b'];
+    looks.mockImplementation(() => {
+      sight.reverse();
+    });
+    show({ continuous: true });
+    await press('Scan a code');
+    await waitFor(() => looks.mock.calls.length > 8);
+    expect(onScan.mock.calls.map(([{ text }]) => text).toSorted()).toEqual(['a', 'b']);
   });
   test('ends with Cancel, and nothing is looked at after that', async () => {
     show({ autoStart: true, hint: 'It is on the back of the card' });
