@@ -28,7 +28,7 @@ export function unwrap(ring: readonly Point[]): { corners: Corner[]; turns: numb
 }
 
 /** A ring around a pole, closed along that pole: the land between its coast and the edge of the sheet. */
-function closedAtPole(corners: Corner[], turns: number): Corner[] {
+export function closedAtPole(corners: Corner[], turns: number): Corner[] {
   const first = corners.at(0);
   if (first === undefined) return corners;
   const sum = corners.reduce((total, [, lat]) => total + lat, 0);
@@ -76,7 +76,11 @@ function alongEdge(corners: readonly Corner[]): Corner[] {
 export function placeRing(ring: readonly Point[], center: number): Corner[][] {
   if (ring.length === 0) return [];
   const { corners: line, turns } = unwrap(ring);
-  const corners = (turns === 0 ? line : closedAtPole(line, turns)).map(([x, y]): Corner => [
+  // The land around a pole is written on for some turns, so that it is one piece from edge to edge
+  const around = [-2, -1, 0, 1, 2].flatMap((turn) =>
+    line.map(([x, y]): Corner => [x + turn * turns * 360, y]),
+  );
+  const corners = (turns === 0 ? line : closedAtPole(around, turns * 5)).map(([x, y]): Corner => [
     x - center,
     y,
   ]);
@@ -87,7 +91,8 @@ export function placeRing(ring: readonly Point[], center: number): Corner[][] {
   }
   const pieces: Corner[][] = [];
   // Every copy of the ring, 360° apart, that reaches into the sheet
-  const [from, to] = [Math.floor((-180 - max) / 360) + 1, Math.ceil((180 - min) / 360) - 1];
+  const [from, to] =
+    turns === 0 ? [Math.floor((-180 - max) / 360) + 1, Math.ceil((180 - min) / 360) - 1] : [0, 0];
   for (let copy = from; copy <= Math.max(from, to); copy += 1) {
     const moved = corners.map(([x, y]): Corner => [x + copy * 360, y]);
     const isInside = min + copy * 360 >= -180 && max + copy * 360 <= 180;

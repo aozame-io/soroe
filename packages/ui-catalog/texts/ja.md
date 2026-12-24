@@ -2002,6 +2002,26 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 
 `projection` で地球を平らにする方法を変えます。ここではウェブの地図と同じメルカトル図法です。
 
+## maps-worldmap--projections
+
+`projection` で地球を平らにする方法を選びます。すべてをそのまま写せる平らな地図はありません。`equal-earth` と `mollweide` は面積、
+`mercator` は角度が変わらず、`winkel-tripel` はどれも少しずつずれます。`orthographic` と `azimuthal-equidistant` は丸い地図で、`center` の場所が真ん中に来ます。
+
+## maps-worldmap--globe
+
+地球を外から見た形です。`center` に書いた場所が真ん中に来ます。`zoom` を付けると、マウスや指のドラッグで回り、クリックした場所が真ん中に来ます。
+拡大は 2 本の指かボタンでできます。裏側にある国は表で読めます。
+
+## maps-worldmap--from-one-place
+
+`azimuthal-equidistant` では、どの場所も真ん中からの距離と方角が地球の上と同じになります。ここでは東京が真ん中です。地球の反対側は縁に沿って引き伸ばされます。
+
+## maps-worldmap--northern-territories
+
+地図の国境は、その地域を実際に治めている側に合わせて引いてあります。択捉島、国後島、色丹島、歯舞群島を日本の一部として描くアプリは、
+`withNorthernTerritories` でその地図を作れます。元の地図は `light` でも `detailed` でもかまいません。
+左が `detailed` のままの地図、右が `withNorthernTerritories` で作った地図です。
+
 ## diagrams-diagrameditor
 
 図を描くエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。

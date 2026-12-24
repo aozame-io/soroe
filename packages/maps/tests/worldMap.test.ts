@@ -66,6 +66,20 @@ describe('a map', () => {
     expect(all('circle')).toHaveLength(0);
   });
 
+  test('the globe has its sea, its rim, and only the countries on this side of it', () => {
+    show({ ...base, projection: 'orthographic', center: 'JP' });
+    expect(all('path[role="img"]').length).toBeLessThan(200);
+    expect(all(`path[data-id="JP"][role]`)).toHaveLength(1);
+    expect(all(`path[data-id="BR"][role]`)).toHaveLength(0);
+    // The sea is under the countries and the rim over them
+    const layers = Array.from(one('svg[data-plot]').children, (el) => el.tagName.toLowerCase());
+    expect(layers).toEqual(['path', 'g', 'path']);
+    // What is behind the globe is still in the table
+    expect(texts('tbody tr')).toHaveLength(4);
+    show(base);
+    expect(one('svg[data-plot]').children).toHaveLength(1);
+  });
+
   test('is colored by kinds, with patterns that tell them apart without color', () => {
     const kinds = [
       { key: 'free', label: 'Free' },
