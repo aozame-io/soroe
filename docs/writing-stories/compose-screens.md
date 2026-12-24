@@ -27,13 +27,15 @@ story and its **Compose** panel:
   it goes into the selected part if that holds parts, and after it if not. Or drag it to the canvas, where a line
   shows the place.
 - On the canvas, a click selects a part, and a part can be dragged to another place.
-- **On the screen** lists the parts as they are nested. Its buttons move the selected one up, down, out of the part
-  around it, or into the one before it, and delete it.
+- **On the screen** lists the parts as they are nested. Drag one to a place between the others, or onto a part that
+  holds parts. The buttons move the selected one up, down, out of the part around it, or into the one before it, and
+  delete it.
 - **Props** has a field for each prop of the selected part that has a control. **Reset** gives a prop the value of
   the story back.
 - **Code** shows the screen as JSX, to copy into a page of your app.
 
-Every button works with the keyboard, and `Delete` on a part of the list removes it.
+Every button works with the keyboard. On a part of the list, the up and down arrow keys move it, and `Delete` removes
+it.
 
 While the Compose panel is open, clicks on the canvas select parts instead of pressing them. Open another panel,
 and the screen behaves like any other story.
