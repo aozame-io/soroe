@@ -181,4 +181,6 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Lyrics that follow the song': '歌に合わせて進む歌詞',
   'Card of an album': 'アルバムのカード',
   'Button for the current location': '現在地のボタン',
+  'QR code': 'QR コード',
+  Barcode: 'バーコード',
 };

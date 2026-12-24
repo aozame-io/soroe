@@ -7,10 +7,10 @@ import {
   CopyButton,
   Dialog,
   DialogActions,
-  Empty,
   ErrorBox,
   FormField,
   Notice,
+  QrCode,
   Stack,
   Steps,
 } from '@soroe/ui/preact';
@@ -21,6 +21,8 @@ import { focusOn, dialog, later, valueOf, type FieldEvent, type SubmitEvent } fr
 
 /** Made up. A real secret and real codes come from the server, once, and are never asked for again. */
 const SECRET = 'JBSW Y3DP EHPK 3PXP';
+/** What an authenticator app reads from the code. */
+const ADDRESS = `otpauth://totp/Example:ada@example.com?secret=${SECRET.replaceAll(' ', '')}&issuer=Example`;
 const BACKUP_CODES = [
   '3f7k-9m2q',
   'x8cd-41wz',
@@ -111,7 +113,7 @@ export function TwoStepSetup({ first = 'scan', onDone }: Props) {
         <Steps label="Steps" items={STEPS} current={step} />
         {step === 'scan' ? (
           <Stack>
-            <Empty title="QR code">Draw it here with the QR library of your app.</Empty>
+            <QrCode value={ADDRESS} label="Code for the authenticator app" width={180} />
             <CodeBlock label="Setup key">{SECRET}</CodeBlock>
             <Stack row>
               <CopyButton text={SECRET.replaceAll(' ', '')} label="Copy the key" />
