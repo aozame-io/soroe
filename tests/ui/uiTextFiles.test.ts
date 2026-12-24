@@ -67,7 +67,7 @@ test('the button below a table copies what is chosen in it', async () => {
     await flush(60);
     one('[role="rowheader"][data-row="1"]').click();
     await flush(60);
-    one('.soroe-copy button').click();
+    one('.soroe-device button').click();
     await flush(60);
   } finally {
     if (real === undefined) Reflect.deleteProperty(navigator, 'clipboard');
