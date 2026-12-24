@@ -107,12 +107,20 @@ const fileEntry = (path: string) => ({
     else done(new File(['x'], path.split('/').at(-1) ?? ''));
   },
 });
-const folderEntry = (parts: readonly (readonly unknown[])[]) => ({
+/** What a folder says in place of a part that it cannot read. */
+const unreadable = new Error('NotReadableError');
+const folderEntry = (parts: readonly (readonly unknown[] | Error)[]) => ({
   isFile: false,
   isDirectory: true,
   createReader: () => {
     const left = [...parts];
-    return { readEntries: (done: (part: readonly unknown[]) => void) => done(left.shift() ?? []) };
+    return {
+      readEntries: (done: (part: readonly unknown[]) => void, fail: (error: Error) => void) => {
+        const part = left.shift() ?? [];
+        if (part instanceof Error) fail(part);
+        else done(part);
+      },
+    };
   },
 });
 const drop = (entries: readonly unknown[], files: readonly File[] = []): DataTransfer =>
@@ -146,6 +154,21 @@ describe('what is dropped', () => {
     expect(await paths(drop([fileEntry('gone.txt'), strange, fileEntry('x.txt')]))).toEqual([
       'x.txt x.txt',
     ]);
+  });
+  test('keeps the other files of a folder when one in it cannot be read', async () => {
+    const inner = folderEntry([[fileEntry('Trip/in/gone.jpg'), fileEntry('Trip/in/d.jpg')]]);
+    const files = ['a', 'gone', 'c'].map((name) => fileEntry(`Trip/${name}.jpg`));
+    expect(await paths(drop([folderEntry([[...files, inner]])]))).toEqual([
+      'a.jpg Trip/a.jpg',
+      'c.jpg Trip/c.jpg',
+      'd.jpg Trip/in/d.jpg',
+    ]);
+  });
+  test('keeps the files beside a folder that cannot be read, and what it gave before', async () => {
+    const shut = folderEntry([unreadable]);
+    const half = folderEntry([[fileEntry('Trip/half/b.jpg')], unreadable]);
+    const trip = folderEntry([[shut, fileEntry('Trip/a.jpg'), half]]);
+    expect(await paths(drop([trip]))).toEqual(['a.jpg Trip/a.jpg', 'b.jpg Trip/half/b.jpg']);
   });
   test('can have no entries: the plain files then, or nothing', async () => {
     const picture = new File(['x'], 'p.png');

@@ -68,7 +68,8 @@ With `onMove`, files are dragged onto a folder in the list. A finger scrolls ins
 "Move" in the `menu` as well: a `Dialog` with a [`Tree`](./data.md) of the folders.
 
 With `onFiles`, files are dropped from the computer, onto the list or onto a folder in it. When a whole folder is
-dropped, each file in it comes with its path. Give a button to upload beside it.
+dropped, each file in it comes with its path. A file that cannot be read is left out and nothing says so, so show
+which files you got. Give a button to upload beside it.
 
 ```tsx file=src/Upload.tsx
 import { FileBrowser, type DroppedFile, type FileItem } from '@soroe/ui/react';

@@ -6,19 +6,21 @@ export type DroppedFile = {
   path: string;
 };
 
-const fileOf = (entry: FileSystemFileEntry): Promise<File> =>
-  new Promise((resolve, reject) => {
-    entry.file(resolve, reject);
+/** None when it cannot be read, so that one such file does not take the others with it. */
+const fileOf = (entry: FileSystemFileEntry): Promise<File | undefined> =>
+  new Promise((resolve) => {
+    entry.file(resolve, () => resolve(undefined));
   });
 
+/** What is in a folder. When it stops being readable on the way, what it gave until then. */
 async function inFolder(folder: FileSystemDirectoryEntry): Promise<FileSystemEntry[]> {
   const reader = folder.createReader();
   const all: FileSystemEntry[] = [];
   // It hands over 100 at a time, and none when it is through
   for (;;) {
     // oxlint-disable-next-line no-await-in-loop -- the next part can be asked for only after this one
-    const part = await new Promise<FileSystemEntry[]>((resolve, reject) => {
-      reader.readEntries(resolve, reject);
+    const part = await new Promise<FileSystemEntry[]>((resolve) => {
+      reader.readEntries(resolve, () => resolve([]));
     });
     if (part.length === 0) return all;
     all.push(...part);
@@ -29,8 +31,10 @@ const isFile = (entry: FileSystemEntry): entry is FileSystemFileEntry => entry.i
 const isFolder = (entry: FileSystemEntry): entry is FileSystemDirectoryEntry => entry.isDirectory;
 
 async function filesIn(entry: FileSystemEntry): Promise<DroppedFile[]> {
-  if (isFile(entry))
-    return [{ file: await fileOf(entry), path: entry.fullPath.replace(/^\//u, '') }];
+  if (isFile(entry)) {
+    const file = await fileOf(entry);
+    return file === undefined ? [] : [{ file, path: entry.fullPath.replace(/^\//u, '') }];
+  }
   if (!isFolder(entry)) return [];
   const inside = await inFolder(entry);
   const files = await Promise.all(inside.map((one) => filesIn(one)));
@@ -48,13 +52,12 @@ export async function droppedFiles(data: DataTransfer | null): Promise<DroppedFi
   const plain = found.length === 0 ? [...(data?.files ?? [])] : [];
   const read = await Promise.all(
     found.map(async ({ entry, file }) => {
-      // A file that is not from the disk, such as a picture from another page, has no entry
-      if (entry === null) return file === null ? [] : [{ file, path: file.name }];
-      try {
-        return await filesIn(entry);
-      } catch {
-        return [];
+      if (entry !== null) {
+        const files = await filesIn(entry);
+        return files;
       }
+      // A file that is not from the disk, such as a picture from another page, has no entry
+      return file === null ? [] : [{ file, path: file.name }];
     }),
   );
   return [...read.flat(), ...plain.map((file) => ({ file, path: file.name }))];

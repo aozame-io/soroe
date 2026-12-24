@@ -61,7 +61,7 @@ export default function MyFiles() {
 
 `onMove` を渡すと、ファイルをリストの中のフォルダへドラッグできます。指ではドラッグにならず、スクロールします。ドラッグできない人もいるので、`menu` にも「移動」を入れ、フォルダの [`Tree`](./data.md) を入れた `Dialog` を開きます。
 
-`onFiles` を渡すと、パソコンのファイルをリストか、その中のフォルダに落とせます。フォルダごと落とされたときは、中のファイルがそれぞれパスと一緒に渡ります。アップロードのボタンも横に置きます。
+`onFiles` を渡すと、パソコンのファイルをリストか、その中のフォルダに落とせます。フォルダごと落とされたときは、中のファイルがそれぞれパスと一緒に渡ります。読めなかったファイルは渡らず、知らせも出ないので、受け取ったファイルを画面に出してください。アップロードのボタンも横に置きます。
 
 ```tsx file=src/Upload.tsx
 import { FileBrowser, type DroppedFile, type FileItem } from '@soroe/ui/react';
@@ -178,4 +178,4 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 カタログに、ここの部品で作った見本の画面があります。上のフォルダへのリンク、アップロード、共有、移動、ゴミ箱、プレビューがそろっています。[ファイルをコピーし](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)、サーバーへのリクエストを `useStorage.ts` に書きます。
 
-<!-- translated from: e74758aa2dbb -->
+<!-- translated from: ab38140456e5 -->

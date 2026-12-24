@@ -61,7 +61,7 @@ export default function MyFiles() {
 
 传入 `onMove` 后，可以把文件拖到列表中的文件夹上。用手指则是滚动，而且并非每个人都能拖动，因此请在 `menu` 里也提供“移动”：打开一个带有文件夹 [`Tree`](./data.md) 的 `Dialog`。
 
-传入 `onFiles` 后，可以把电脑里的文件放到列表或其中的文件夹上。放下整个文件夹时，其中的每个文件都会带上路径。请在旁边放一个上传按钮。
+传入 `onFiles` 后，可以把电脑里的文件放到列表或其中的文件夹上。放下整个文件夹时，其中的每个文件都会带上路径。无法读取的文件会被略过，而且没有提示，因此请显示收到了哪些文件。请在旁边放一个上传按钮。
 
 ```tsx file=src/Upload.tsx
 import { FileBrowser, type DroppedFile, type FileItem } from '@soroe/ui/react';
@@ -178,4 +178,4 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 组件目录里有一个用这些组件搭建的示例：带有上级链接的文件夹、上传、共享、移动、回收站和预览。[复制它的文件](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)，并把你的请求写进 `useStorage.ts`。
 
-<!-- translated from: e74758aa2dbb -->
+<!-- translated from: ab38140456e5 -->
