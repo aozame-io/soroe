@@ -144,6 +144,30 @@ export default function Uploading() {
 
 <!-- props: ProgressCircle -->
 
+## Between pages
+
+`PageProgress` is a line that runs along the top of the window while the app goes to another page. Put it once in the layout, and set `busy` from
+your router: with React Router it is `useNavigation().state !== 'idle'`.
+
+```tsx file=src/Layout.tsx
+import { PageProgress } from '@soroe/ui/react';
+import type { ReactNode } from 'react';
+
+export default function Layout({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <>
+      <PageProgress busy={busy} label="Loading the page" />
+      {children}
+    </>
+  );
+}
+```
+
+It shows after 0.3 seconds, so a page that opens quickly shows nothing. It does not say how far it is, because nobody knows. Keep the page before on the
+screen until the next one is there.
+
+<!-- props: PageProgress -->
+
 ## Downloads
 
 `useDownloads` fetches files, lets the browser save them, and keeps how far each one is. `DownloadList` shows them, with buttons to stop,
@@ -389,6 +413,7 @@ Which name says what, in all components:
 | Content could not be loaded                   | The same components                                                                                                                                                                                                   | `error`, with `onRetry`                           |
 | Content could not be loaded                   | A card, a panel, your own layout                                                                                                                                                                                      | `LoadError`                                       |
 | The page could not be shown                   | The whole page, or a large part of it                                                                                                                                                                                 | `ErrorPage`                                       |
+| The app goes to another page                  | The top of the window                                                                                                                                                                                                 | `PageProgress`                                    |
 | There is nothing                              | `ListBox`, `DataGrid`, `DataTable`                                                                                                                                                                                    | `empty`, often an `Empty`                         |
 | Nothing was found                             | `ComboBox`, `MultiSelect`, `CommandPalette`                                                                                                                                                                           | `countText`                                       |
 | What the user did is under way                | `Button`, `IconButton`, `Switch`, `InlineEdit`, `ConfirmDialog`, `DropZone`                                                                                                                                           | `busy`                                            |

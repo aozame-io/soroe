@@ -252,4 +252,6 @@ export const jaShow = {
   'Conversation with the team': 'チームとの会話',
   Downloads: 'ダウンロード',
   Download: 'ダウンロードする',
+  'Loading the page': 'ページを読み込んでいます',
+  'Next page': '次のページ',
 };

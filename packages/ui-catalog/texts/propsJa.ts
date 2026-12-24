@@ -1106,6 +1106,9 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何の一覧かを、読み上げソフトに伝える名前。例: `Downloads`',
   'The download to show. Without one it takes no room. Keep the part itself on the page: it says the end.':
     '見せるダウンロード。無いときは場所を取りません。終わりを読み上げソフトに伝えるので、部品そのものはページに置いたままにします。',
+  'The next page is on its way.': '次のページを読み込んでいる途中です。',
+  'What screen readers hear, when `Loading` says too little: `Loading the page`.':
+    '`Loading` だけでは足りないときに、読み上げソフトに伝える文。例: `Loading the page`',
   'What the files are, for screen readers: `Attachments`.':
     '何のファイルかを、読み上げソフトに伝える名前。例: `Attachments`',
   'With it, a file that is on its way can be stopped.':

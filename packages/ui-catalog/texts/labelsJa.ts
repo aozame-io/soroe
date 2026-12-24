@@ -17,6 +17,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Title': '題名付き',
   'Right Click': '右クリック',
   'Icon Only Busy': 'アイコンだけ（待っている間）',
+  'Between Pages': 'ページの間',
   'With Use Downloads': 'useDownloads と一緒に',
   'One In A Narrow Place': '狭い場所に 1 つ',
   'With Drop Zone': 'ファイルを置く場所と一緒に',

@@ -12,6 +12,7 @@ export { LoadError, Loading, type LoadErrorProps, type LoadingProps } from './lo
 export type { LoadProps } from './loadState';
 export { Tree, type TreeProps } from './treeLoad';
 export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './notice';
+export { PageProgress, type PageProgressProps } from './pageProgress';
 export { readFile, saveFile, type ReadProgress } from './readFile';
 export { UploadList, type Upload, type UploadListProps } from './uploadList';
 export {

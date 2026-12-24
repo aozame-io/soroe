@@ -142,6 +142,29 @@ export default function Uploading() {
 
 <!-- props: ProgressCircle -->
 
+## 页面之间 {#between-pages}
+
+`PageProgress` 是应用切换到另一个页面期间，沿窗口顶部移动的线。在布局中只放一个，并把路由的状态传给 `busy`：
+React Router 中是 `useNavigation().state !== 'idle'`。
+
+```tsx file=src/Layout.tsx
+import { PageProgress } from '@soroe/ui/react';
+import type { ReactNode } from 'react';
+
+export default function Layout({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <>
+      <PageProgress busy={busy} label="Loading the page" />
+      {children}
+    </>
+  );
+}
+```
+
+它过 0.3 秒才出现，所以很快打开的页面什么也不显示。没有人知道进行到哪里，所以它不显示比例。下一个页面到达之前，请保留之前的页面。
+
+<!-- props: PageProgress -->
+
 ## 下载 {#downloads}
 
 `useDownloads` 获取文件，让浏览器保存，并记录每个文件的进度。`DownloadList` 显示它们，带有停止、重试和移除的按钮。
@@ -376,6 +399,7 @@ export function MemberList({ members, failed, reload }: Props) {
 | 内容没有加载成功         | 与上面相同的组件                                                                                                                                                                                                      | `error` 和 `onRetry`                       |
 | 内容没有加载成功         | 卡片、面板、你自己的布局                                                                                                                                                                                              | `LoadError`                                |
 | 页面无法显示             | 整个页面，或其中很大的一部分                                                                                                                                                                                          | `ErrorPage`                                |
+| 应用正在前往另一个页面   | 窗口顶部                                                                                                                                                                                                              | `PageProgress`                             |
 | 什么都没有               | `ListBox`、`DataGrid`、`DataTable`                                                                                                                                                                                    | `empty`，通常放一个 `Empty`                |
 | 什么都没找到             | `ComboBox`、`MultiSelect`、`CommandPalette`                                                                                                                                                                           | `countText`                                |
 | 用户的操作正在进行       | `Button`、`IconButton`、`Switch`、`InlineEdit`、`ConfirmDialog`、`DropZone`                                                                                                                                           | `busy`                                     |
@@ -471,4 +495,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 加上 `fill` 后，页面和窗口一样高，并且会绘制背景。`theme="system"` 不需要 JavaScript 就能跟随设备的浅色或深色设置。这个文件包含所有组件的样式，
 大约 100 KB。出现 500 时让服务器发送它，并让 Service Worker 保存它，以便设备离线时使用。
 
-<!-- translated from: 141a8d61fce7 -->
+<!-- translated from: bbafc690892b -->

@@ -144,6 +144,30 @@ export default function Uploading() {
 
 <!-- props: ProgressCircle -->
 
+## ページの間 {#between-pages}
+
+`PageProgress` は、アプリが別のページへ移る間、ウィンドウの上端を走る線です。レイアウトに 1 つだけ置き、ルーターの状態を `busy` に渡します。
+React Router なら `useNavigation().state !== 'idle'` です。
+
+```tsx file=src/Layout.tsx
+import { PageProgress } from '@soroe/ui/react';
+import type { ReactNode } from 'react';
+
+export default function Layout({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <>
+      <PageProgress busy={busy} label="Loading the page" />
+      {children}
+    </>
+  );
+}
+```
+
+0.3 秒たってから出るので、すぐに開くページでは何も出ません。どこまで進んだかは分からないため、割合は見せません。次のページが届くまで、前のページを
+残しておきます。
+
+<!-- props: PageProgress -->
+
 ## ダウンロード {#downloads}
 
 `useDownloads` はファイルを取ってきてブラウザーに保存させ、それぞれの進み具合を持ちます。`DownloadList` はその一覧で、止める、やり直す、
@@ -386,6 +410,7 @@ export function MemberList({ members, failed, reload }: Props) {
 | 中身を読み込めなかった                           | 上と同じ部品                                                                                                                                                                                                          | `error` と `onRetry`                       |
 | 中身を読み込めなかった                           | カード、パネル、自分で組むレイアウト                                                                                                                                                                                  | `LoadError`                                |
 | ページを出せなかった                             | ページ全体か、その大きな一部                                                                                                                                                                                          | `ErrorPage`                                |
+| アプリが別のページへ移っている                   | ウィンドウの上端                                                                                                                                                                                                      | `PageProgress`                             |
 | 何も無い                                         | `ListBox`、`DataGrid`、`DataTable`                                                                                                                                                                                    | `empty`。多くは `Empty` を入れる           |
 | 何も見つからなかった                             | `ComboBox`、`MultiSelect`、`CommandPalette`                                                                                                                                                                           | `countText`                                |
 | 使う人がした操作の途中                           | `Button`、`IconButton`、`Switch`、`InlineEdit`、`ConfirmDialog`、`DropZone`                                                                                                                                           | `busy`                                     |
@@ -490,4 +515,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 従います。ファイルは全部の部品のスタイルを含むので、100 KB ほどになります。500 のときはサーバーがこのファイルを送り、オフラインのときのためには
 サービスワーカーに持たせておきます。
 
-<!-- translated from: 141a8d61fce7 -->
+<!-- translated from: bbafc690892b -->

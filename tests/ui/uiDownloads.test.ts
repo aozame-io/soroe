@@ -115,11 +115,11 @@ describe('downloads as state', () => {
     await show({ onArrive });
     const { response, send, end } = answer({ 'content-length': '2000000' });
     state.start(() => Promise.resolve(response), 'a.zip');
+    // Two pieces at once, and then a pause: both are counted
     send(500_000);
-    await Bun.sleep(110);
     send(500_000);
     // Drawn when the piece has been read, which a busy machine takes its time for
-    const isHalf = (): boolean => one('.soroe-detail').textContent.endsWith('50%');
+    const isHalf = (): boolean => all('.soroe-detail').some((el) => el.textContent.endsWith('50%'));
     // oxlint-disable-next-line eslint/no-await-in-loop -- looks again until it is there
     for (let left = 100; left > 0 && !isHalf(); left -= 1) await Bun.sleep(10);
     expect(one('progress').getAttribute('aria-label')).toBe('Downloading a.zip');

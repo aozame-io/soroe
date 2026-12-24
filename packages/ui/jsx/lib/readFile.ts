@@ -27,22 +27,28 @@ export async function readFile(
   const size = sizeOf(response);
   const pieces: Uint8Array<ArrayBuffer>[] = [];
   let received = 0;
-  let toldAt = -Infinity;
+  let later: ReturnType<typeof setTimeout> | undefined;
   const tell = (): void => {
-    toldAt = performance.now();
+    clearTimeout(later);
+    later = undefined;
     // More than was said: the size was that of a packed answer, from a server that hides it
     const total = size !== undefined && received <= size ? size : undefined;
     onProgress?.({ received, total });
   };
   tell();
   const reader = response.body.getReader();
-  for (;;) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- each piece comes after the one before
-    const { done, value } = await reader.read();
-    if (done) break;
-    pieces.push(value);
-    received += value.byteLength;
-    if (performance.now() - toldAt >= TELL_MS) tell();
+  try {
+    for (;;) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- each piece comes after the one before
+      const { done, value } = await reader.read();
+      if (done) break;
+      pieces.push(value);
+      received += value.byteLength;
+      // A timer, so that the last piece before a pause is told too
+      later ??= setTimeout(tell, TELL_MS);
+    }
+  } finally {
+    clearTimeout(later);
   }
   tell();
   return new Blob(pieces, { type });

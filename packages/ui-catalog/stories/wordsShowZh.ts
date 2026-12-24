@@ -249,4 +249,6 @@ export const zhShow = {
   'Conversation with the team': '与团队的对话',
   Downloads: '下载',
   Download: '下载',
+  'Loading the page': '正在加载页面',
+  'Next page': '下一页',
 };
