@@ -105,6 +105,8 @@ export default {
         'examples/sveltekit/src/lib/components/*.svelte',
         // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
         'e2e/*.spec.ts',
+        // 録画をまとめる reporter（設定に名前で書いてある。test:e2e:record）
+        'e2e/recording.ts',
         // 読み上げの試験（設定は e2e/screenReader/playwright.config.ts）と、mise とその設定が起こすスクリプト
         'e2e/screenReader/playwright.config.ts',
         'e2e/screenReader/*.sr.ts',
