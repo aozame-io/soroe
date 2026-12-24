@@ -258,6 +258,14 @@
         "react": "19.3.1",
       },
     },
+    "packages/diagram-app": {
+      "name": "@soroe/diagram-app",
+      "version": "0.0.5",
+      "devDependencies": {
+        "@soroe/diagram": "workspace:*",
+        "@soroe/ui": "workspace:*",
+      },
+    },
     "packages/eslint-plugin": {
       "name": "@soroe/eslint-plugin",
       "version": "0.0.5",
@@ -984,6 +992,8 @@
     "@soroe/charts": ["@soroe/charts@workspace:packages/charts"],
 
     "@soroe/diagram": ["@soroe/diagram@workspace:packages/diagram"],
+
+    "@soroe/diagram-app": ["@soroe/diagram-app@workspace:packages/diagram-app"],
 
     "@soroe/eslint-plugin": ["@soroe/eslint-plugin@workspace:packages/eslint-plugin"],
 

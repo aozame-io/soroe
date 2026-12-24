@@ -23,6 +23,7 @@ export default {
     'packages/markdown/package.json': ['subpaths'],
     'packages/pdf/package.json': ['subpaths'],
     'packages/diagram/package.json': ['subpaths'],
+    'packages/diagram-app/package.json': ['subpaths'],
     'packages/ui-catalog/package.json': ['subpaths'],
   },
   workspaces: {
@@ -217,6 +218,11 @@ export default {
     // 図のエディター。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/diagram': {
       entry: ['src/runtime.*.ts', 'types.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
+    // 図のエディターのアプリ。build.ts が src/main.ts と src/sw.ts をパスで束ねる
+    'packages/diagram-app': {
+      entry: ['src/{main,sw}.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける
