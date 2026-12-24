@@ -62,6 +62,6 @@ export type Table = {
 };
 
 /** A box of text that stands beside the text of the page. */
-export type TextBox = { type: 'box'; blocks: Block[] };
+type TextBox = { type: 'box'; blocks: Block[] };
 
 export type Block = Paragraph | Table | TextBox | { type: 'page' };

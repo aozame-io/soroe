@@ -93,7 +93,7 @@ export function linedBy(borders: XmlNode | undefined): boolean | undefined {
   return sides.some(({ attrs }) => !['nil', 'none', undefined].includes(attrs['val']));
 }
 
-export type WordStyle = {
+type WordStyle = {
   text: TextLook;
   paragraph: ParagraphLook;
   isTitle: boolean;

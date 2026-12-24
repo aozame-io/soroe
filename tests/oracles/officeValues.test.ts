@@ -5,6 +5,8 @@
  *   60 as yyyy-mm-dd     → 1900-02-29, a day that only Excel knows
  *   -0.1 as 0            → -0: a number below zero keeps its sign
  *
+ * A format is a text of the file, so it can be anything, and a cell must never stop the viewer.
+ *
  * The expected number is worked out in whole numbers from the decimal that was typed, and the expected
  * day is counted up from the first of January 1900, so neither goes through the code under test.
  *
@@ -12,7 +14,7 @@
  */
 import { expect } from 'bun:test';
 
-import { boolean, integer, record } from 'fast-check';
+import { array, boolean, constantFrom, double, integer, record } from 'fast-check';
 
 import { formatNumber } from '../../packages/office/src/formats';
 import { oracle } from './oracle';
@@ -73,6 +75,30 @@ oracle<number>({
     const date = new Date(Date.UTC(1900, 0, day > 60 ? day - 1 : day));
     const expected = day === 60 ? '1900-02-29' : date.toISOString().slice(0, 10);
     expect(shown(day, 'yyyy-mm-dd')).toBe(expected);
+    return Promise.resolve();
+  },
+});
+
+const PIECES =
+  String.raw`0 # ? . , % E+ E- / 0/0 @ General y yyyy m mm mmmm d ddd h hh s ss .000 AM/PM A/P [h] [mm] [Red] [$€-407] [$-411] ggge [<1] [>=100] [=0] ; "text" " \ _ * _) *- [ ] 1 x 年 -`.split(
+    ' ',
+  );
+
+oracle<{ pieces: string[]; value: number }>({
+  law: 'for every text as a format, sensible or not, a number is shown and nothing is thrown',
+  authority: 'docs/ui/office.md, "Files from strangers"',
+  inputs: record({
+    pieces: array(constantFrom(...PIECES), { maxLength: 8 }),
+    value: double({ noNaN: true, noDefaultInfinity: true }),
+  }),
+  edges: [
+    { pieces: ['yyyy', '0'], value: 45_658 },
+    { pieces: ['yyyy', '%', '@', 'E+'], value: 45_658 },
+    { pieces: ['yyyy'], value: -1 },
+    { pieces: ['0', '/', '0'], value: 1e300 },
+  ],
+  check({ pieces, value }) {
+    expect(shown(value, pieces.join(''))).toBeString();
     return Promise.resolve();
   },
 });

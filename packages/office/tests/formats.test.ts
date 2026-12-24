@@ -82,6 +82,7 @@ describe('days and times', () => {
   const day = 46_380;
   test.each([
     [day, 'yyyy/m/d', '2026/12/24'],
+    [day, 'yyyy0%', '2026'],
     [day, 'dddd, mmmm d', 'Thursday, December 24'],
     [day, 'ddd d-mmm-yy', 'Thu 24-Dec-26'],
     [day, 'mmmmm', 'D'],

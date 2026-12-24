@@ -168,25 +168,14 @@ export function formatMoment(
         case 'comma': {
           return ',';
         }
-        case 'digit': {
-          throw new Error('Not implemented yet: "digit" case');
-        }
-        case 'exponent': {
-          throw new Error('Not implemented yet: "exponent" case');
-        }
-        case 'general': {
-          throw new Error('Not implemented yet: "general" case');
-        }
-        case 'percent': {
-          throw new Error('Not implemented yet: "percent" case');
-        }
-        case 'text': {
-          throw new Error('Not implemented yet: "text" case');
-        }
-        default: {
-          return '';
-        }
+        // These have no meaning in a day
+        case 'digit':
+        case 'exponent':
+        case 'general':
+        case 'percent':
+        case 'text':
       }
+      return '';
     })
     .join('');
 }

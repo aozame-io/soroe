@@ -46,13 +46,13 @@ const ATTRIBUTE = /\s*([^\s=/>"']+)\s*=\s*(?:"([^"]*)"|'([^']*)')/uy;
 const TAG_END = /\s*(\/?)>/uy;
 const TAG_NAME = /[^\s/>]+/uy;
 
-export type Scanner = {
+type Scanner = {
   /** Reads on until the end (`true`), or until `enough` says so (`false`): then call it again. */
   run: (enough?: () => boolean) => boolean;
 };
 
 /** Goes through an XML text from its start to its end, and tells what it meets. */
-export function scanner(xml: string, on: XmlHandlers): Scanner {
+function scanner(xml: string, on: XmlHandlers): Scanner {
   let at = 0;
   const path: string[] = [];
 

@@ -5,7 +5,7 @@ import type { FormatToken } from './formatParts';
  * A number of zero or more, rounded to a count of decimals the way Excel does it: by the 15 digits it
  * shows, half up. `toFixed` goes by the binary number, and makes 1.00 of 1.005.
  */
-export function rounded(value: number, decimals: number): [whole: string, part: string] {
+function rounded(value: number, decimals: number): [whole: string, part: string] {
   const [mantissa = '0', exponent = '0'] = value.toExponential(14).split('e');
   const digits = mantissa.replace('.', '');
   /** How many digits stand before the point. */
@@ -139,7 +139,7 @@ function scientific(tokens: readonly FormatToken[], value: number): string {
 }
 
 /** The nearest fraction whose lower number is at most `most`. */
-export function nearestFraction(value: number, most: number): [upper: number, lower: number] {
+function nearestFraction(value: number, most: number): [upper: number, lower: number] {
   let best: [number, number] = [Math.round(value), 1];
   for (let lower = 2; lower <= most; lower += 1) {
     const upper = Math.round(value * lower);

@@ -6,7 +6,7 @@ import { textRows } from './sheetSizes';
 import { spillsOf } from './sheetSpills';
 import { numberOf, scanCalmly, type Attrs } from './xml';
 
-export type CellValue = number | string | boolean;
+type CellValue = number | string | boolean;
 
 export type Cell = {
   /** Left out for a cell that only has a look. */

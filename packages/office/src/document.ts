@@ -21,7 +21,7 @@ export type WordDocument = {
 };
 
 /** More paragraphs and tables than this would make the page slow. */
-export const MOST_BLOCKS = 20_000;
+const MOST_BLOCKS = 20_000;
 
 export async function openDocument(
   bytes: Uint8Array<ArrayBuffer>,

@@ -2,7 +2,7 @@
 import { colorOf } from './colors';
 import { elements, flag, inside, numberOf, type XmlNode } from './xml';
 
-export type Side = 'top' | 'right' | 'bottom' | 'left';
+type Side = 'top' | 'right' | 'bottom' | 'left';
 
 export type CellLook = {
   /** The format of its number: written out, or by a number that every Excel knows. */

@@ -1,6 +1,6 @@
 /** Reads a number format of Excel (`#,##0.00;[Red]-0.0%`, `yyyy"年"m"月"`) into its pieces. */
 
-export type DateField = 'y' | 'm' | 'd' | 'h' | 'minute' | 's' | 'g' | 'e' | 'aaa';
+type DateField = 'y' | 'm' | 'd' | 'h' | 'minute' | 's' | 'g' | 'e' | 'aaa';
 
 export type FormatToken =
   | { type: 'literal'; text: string }
