@@ -14,12 +14,13 @@ import {
   isPlace,
   isRtl,
   itemsOf,
+  itemsWith,
   itemWith,
   listOf,
   scopeOf,
   titleOf,
 } from './page';
-import { isByApp, makeRoom, markLine, showPreview, type Preview, type Room } from './show';
+import { isByApp, makeRoom, markLine, MOST, showPreview, type Preview, type Room } from './show';
 import type { Shared, Target } from './types';
 
 /** How long an app has to draw what was dropped, before it goes back, in ms. */
@@ -49,7 +50,7 @@ export function carry(
   const own = listOf(item);
   const isTable = own !== null && isInTable(own);
   const ids = shared.idsWith(item);
-  let taken: HTMLElement[] = [];
+  let taken = new Set<HTMLElement>();
   const undo: (() => void)[] = [];
   let preview: Preview | undefined;
   let room: Room | undefined;
@@ -86,24 +87,31 @@ export function carry(
   const hide = (): void => {
     // Something from a palette stays where it is: a new one goes from there
     const isFromPalette = own === null && item.parentElement?.closest('[data-drop-place]') === null;
-    for (const el of taken) {
+    const active = scopeOf(root).activeElement;
+    const lists = new Map([...taken].map((el) => [el, listOf(el)]));
+    // Read before anything changes: else the browser would lay the page out again for each
+    const tables = new Set(
+      [...new Set(lists.values())].filter((list) => list !== null && isInTable(list)),
+    );
+    for (const [el, list] of lists) {
       el.dataset['dragging'] = '';
       undo.push(() => {
         delete el.dataset['dragging'];
       });
-      if (isLine || isFromPalette) continue;
-      const list = listOf(el);
       // A row of a table only fades: out of the table, its cells would lose their widths
-      if (list !== null && isInTable(list)) continue;
-      // Out of the way, but there: it still has the focus, and the finger
-      undo.push(dress(el, { opacity: '0', ...(list === null ? {} : { position: 'absolute' }) }));
+      if (isLine || isFromPalette || tables.has(list)) continue;
+      // Out of the way, but there: it still has the finger, or the focus, and glides from there. Of
+      // so many that none glides, the others go: thousands above each other take the browser long
+      const isNeeded = lists.size <= MOST || el === item || list === null || el.contains(active);
+      const unseen = list === null ? { opacity: '0' } : { opacity: '0', position: 'absolute' };
+      undo.push(dress(el, isNeeded ? unseen : { display: 'none' }));
     }
   };
   const lift = (): void => {
     isUp = true;
     changes.observe(root, { childList: true, subtree: true });
     document.getSelection()?.removeAllRanges();
-    taken = ids.flatMap((id) => itemWith(root, id) ?? []);
+    taken = new Set(itemsWith(root, ids));
     if (!isLine) {
       const chip = isTable ? titleOf(item) : undefined;
       preview = showPreview(root, { item, at: press, count: ids.length, chip });
@@ -120,7 +128,7 @@ export function carry(
   const inList = (list: HTMLElement): Found => {
     const items = itemsNow(list);
     const isOut = room !== undefined;
-    const shown = isOut ? items.filter((one) => !taken.includes(one)) : items;
+    const shown = isOut ? items.filter((one) => !taken.has(one)) : items;
     const roomNow = isOut ? list.querySelector<HTMLElement>('[data-drag-room]') : null;
     const inRows = isInRows(list, items);
     // Over the room it has already: it goes there
@@ -136,7 +144,7 @@ export function carry(
     const gap = gapAt(shown, point, { inRows, rtl: isRtl(list), room: making });
     const index = isOut
       ? gap.index
-      : shown.slice(0, gap.index).filter((one) => !taken.includes(one)).length;
+      : shown.slice(0, gap.index).filter((one) => !taken.has(one)).length;
     return { target: { list, index }, gap, shown, refused: false };
   };
   const onPlace = (place: HTMLElement): Found => {
@@ -165,7 +173,7 @@ export function carry(
       }
       if (!isList(el) || attribute(el, 'drag-group') !== group) continue;
       if (lists.includes(el)) return refusing ? { target: undefined, refused: true } : inList(el);
-      if (!taken.some((one) => one.contains(el))) refusing ??= el;
+      if (![...taken].some((one) => one.contains(el))) refusing ??= el;
     }
     if (refusing !== undefined) {
       mark(refusing, 'dragRefused');

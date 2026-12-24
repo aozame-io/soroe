@@ -79,35 +79,36 @@ const flat = (tree: readonly Tree[], parent = 'top'): [id: string, parent: strin
   tree.flatMap(({ id, children = [] }) => [[id, parent], ...flat(children, id)]);
 
 oracle({
-  law: 'for every tree, a move keeps every node once, and changes the parent only of what was moved',
+  law: 'for every tree, a move keeps every node once, and what is in a moved node goes along in it',
   authority: DOCS,
   inputs: record({
     all: parents,
-    id: constantFrom(...IDS.slice(0, 8)),
+    ids: uniqueArray(constantFrom(...IDS.slice(0, 8)), { minLength: 1, maxLength: 4 }),
     to: constantFrom(...IDS.slice(0, 8), 'top'),
     at: nat(8),
     onto: constantFrom(true, false),
   }),
   edges: [
-    { all: [0, 1, 2, 3, 4, 5, 6, 7], id: 'a', to: 'h', at: 0, onto: false }, // into itself
-    { all: [0, 1, 2, 3, 4, 5, 6, 7], id: 'h', to: 'top', at: 1, onto: false },
-    { all: [0, 0, 0, 0, 0, 0, 0, 0], id: 'a', to: 'a', at: 0, onto: true },
+    { all: [0, 1, 2, 3, 4, 5, 6, 7], ids: ['a'], to: 'h', at: 0, onto: false }, // into itself
+    { all: [0, 1, 2, 3, 4, 5, 6, 7], ids: ['h'], to: 'top', at: 1, onto: false },
+    { all: [0, 0, 0, 0, 0, 0, 0, 0], ids: ['a'], to: 'a', at: 0, onto: true },
+    { all: [0, 1, 0, 0, 0, 0, 0, 0], ids: ['a', 'b'], to: 'c', at: 0, onto: false }, // a node and its child
+    { all: [0, 1, 2, 0, 0, 0, 0, 0], ids: ['c', 'a'], to: 'top', at: 1, onto: false },
   ],
-  check: async ({ all, id, to, at, onto }) => {
+  check: async ({ all, ids, to, at, onto }) => {
     const tree = childrenOf(all, 0);
     const before = new Map(flat(tree));
     const aboves = (one: string): string[] => {
       const up = before.get(one);
       return up === undefined ? [one] : [one, ...aboves(up)];
     };
-    const goal = aboves(to).includes(id) ? before.get(id) : to;
-    const after = moveInTree(
-      tree,
-      onto ? { ids: [id], onto: to } : { ids: [id], to: { list: to, index: at } },
-    );
+    const isIntoItself = aboves(to).some((one) => ids.includes(one));
+    const goers = ids.filter((id) => !aboves(id).some((one) => one !== id && ids.includes(one)));
+    const goals = isIntoItself ? [] : goers.map((id) => [id, to] as const);
+    const after = moveInTree(tree, onto ? { ids, onto: to } : { ids, to: { list: to, index: at } });
     const now = flat(after);
     expect(now.length).toBe(before.size);
-    expect(new Map(now)).toEqual(new Map([...before, [id, goal ?? 'top']]));
+    expect(new Map(now)).toEqual(new Map([...before, ...goals]));
     expect(flat(tree)).toEqual([...before]);
   },
 });

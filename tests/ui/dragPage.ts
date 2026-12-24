@@ -16,7 +16,9 @@ function boxOf(el: Element): DOMRect {
   if (list === null) return new DOMRect(0, 0, 0, 0);
   const own = [...list.children].find((child) => child.contains(el));
   const inFlow = [...list.children].filter(
-    (child) => !(child instanceof HTMLElement) || !/absolute|fixed/u.test(child.style.position),
+    (child) =>
+      !(child instanceof HTMLElement) ||
+      (child.style.display !== 'none' && !/absolute|fixed/u.test(child.style.position)),
   );
   const index = own === undefined ? 0 : inFlow.indexOf(own);
   const { left, top, width } = boxOf(list);

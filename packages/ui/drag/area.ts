@@ -18,6 +18,7 @@ import {
   listsIn,
   placeOf,
   scopeOf,
+  selectedIn,
   takenAt,
   titleOf,
 } from './page';
@@ -44,13 +45,14 @@ const groupFor = (item: HTMLElement): string => attribute(listOf(item) ?? item, 
 
 /** The item that comes after one in its list, or before it at the end: its id. */
 function neighborOf(item: HTMLElement, ids: readonly string[]): string | undefined {
+  const taken = new Set(ids);
   const list = listOf(item);
   if (list === null) return undefined;
   const all = itemsOf(list);
   const at = all.indexOf(item);
   return [...all.slice(at), ...all.slice(0, at).toReversed()]
     .map((one) => attribute(one, 'drag-item'))
-    .find((id) => !ids.includes(id));
+    .find((id) => !taken.has(id));
 }
 
 /** `options` is asked each time, so that it may change between two drags. */
@@ -72,12 +74,24 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     options().onDrop === undefined ? [] : allIn(root, PLACE).filter((place) => allows(ids, place));
   const idsWith: Shared['idsWith'] = (item) => {
     const id = attribute(item, 'drag-item');
-    const { selected = [] } = options();
-    if (!selected.includes(id)) return [id];
-    const all = allIn(root, ITEM)
-      .filter((one) => one.dataset['dragLocked'] === undefined)
-      .map((one) => attribute(one, 'drag-item'));
-    return all.filter((one) => selected.includes(one));
+    const selected = new Set(options().selected);
+    return selected.has(id) ? selectedIn(root, selected) : [id];
+  };
+  /** The item that goes when this one is taken: a selected one that it is in takes it along. */
+  const leadOf = (item: HTMLElement): HTMLElement => {
+    const ids = idsWith(item);
+    for (
+      let one: Element | null = item;
+      one !== null && root.contains(one);
+      one = one.parentElement
+    )
+      if (
+        one instanceof HTMLElement &&
+        one.matches(ITEM) &&
+        ids.includes(attribute(one, 'drag-item'))
+      )
+        return one;
+    return item;
   };
 
   let forget: (() => void) | undefined;
@@ -124,7 +138,8 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     }
     const { list, index } = target;
     const own = itemsOf(list).map((one) => attribute(one, 'drag-item'));
-    const rest = own.filter((one) => !ids.includes(one));
+    const [known, taken] = [new Set(own), new Set(ids)];
+    const rest = own.filter((one) => !taken.has(one));
     const after = [...rest.slice(0, index), ...ids, ...rest.slice(index)];
     if (asked === undefined && after.join('\n') === own.join('\n')) return false;
     const to = { list: attribute(list, 'drag-list'), index };
@@ -136,7 +151,7 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     asked = { id, to };
     options().onMove?.({ ids, from, to });
     say(
-      ids.every((one) => own.includes(one))
+      ids.every((one) => known.has(one))
         ? words().moved(title, index + 1, after.length)
         : words().movedTo(title, labelOf(list), index + 1, after.length),
     );
@@ -145,9 +160,10 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
   const shared: Shared = { root, options, idsWith, listsFor, allows, duration, commit };
 
   const choices = (id: string): DragChoices => {
-    const item = itemWith(root, id);
-    const own = item && listOf(item);
-    if (item === undefined) return { previous: false, next: false, inRows: false, others: [] };
+    const named = itemWith(root, id);
+    if (named === undefined) return { previous: false, next: false, inRows: false, others: [] };
+    const item = leadOf(named);
+    const own = listOf(item);
     const ids = idsWith(item);
     const index = placeNow(item, ids)?.index ?? 0;
     const rest = own ? itemsOf(own).length - ids.length : 0;
@@ -161,16 +177,18 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     };
   };
   const move = (id: string, step: DragStep): boolean => {
-    const item = itemWith(root, id);
-    if (item === undefined || item.dataset['dragLocked'] !== undefined) return false;
+    const named = itemWith(root, id);
+    if (named === undefined || named.dataset['dragLocked'] !== undefined) return false;
+    const item = leadOf(named);
     const ids = idsWith(item);
     const from = placeNow(item, ids);
     const lists = listsFor(item, ids);
     const list = lists.find(
       (one) => idOf(one) === (typeof step === 'string' ? from?.list : step.to),
     );
+    const taken = new Set(ids);
     const count = list
-      ? itemsOf(list).filter((one) => !ids.includes(attribute(one, 'drag-item'))).length
+      ? itemsOf(list).filter((one) => !taken.has(attribute(one, 'drag-item'))).length
       : 0;
     if (typeof step !== 'string') {
       const place = placesFor(ids).find((one) => idOf(one) === step.to);
@@ -222,7 +240,7 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     const taken = takenAt(root, e.target);
     // An item without a handle has the keys only while it has the focus itself
     if (taken === undefined || (!taken.byHandle && e.target !== taken.item)) return;
-    const { item } = taken;
+    const item = leadOf(taken.item);
     e.preventDefault();
     e.stopPropagation();
     const step = stepFor(e.key, item);
@@ -241,7 +259,8 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     const taken = e.button === 0 ? takenAt(root, e.target) : undefined;
     if (taken === undefined) return;
     end?.();
-    const { item, byHandle } = taken;
+    const { byHandle } = taken;
+    const item = leadOf(taken.item);
     const press = { x: e.clientX, y: e.clientY, id: e.pointerId };
     const isTouch = e.pointerType === 'touch';
     const start = (lifted: boolean): void => {

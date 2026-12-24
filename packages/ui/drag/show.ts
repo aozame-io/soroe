@@ -129,12 +129,15 @@ export function showPreview(root: HTMLElement, { item, at, count, chip }: Held):
 }
 
 /** More than this do not glide: nobody could follow them, and it would take too long. */
-const MOST = 200;
+export const MOST = 200;
 
 export type Places = ReadonlyMap<string, Box>;
 const idOf = (item: HTMLElement): string => item.dataset['dragItem'] ?? '';
-export const placesOf = (items: readonly HTMLElement[]): Places =>
-  items.length > MOST ? new Map() : new Map(items.map((item) => [idOf(item), seenBox(item)]));
+export const placesOf = (items: readonly HTMLElement[]): Places => {
+  if (items.length > MOST) return new Map();
+  const drawn = items.filter((item) => item.style.display !== 'none');
+  return new Map(drawn.map((item) => [idOf(item), seenBox(item)]));
+};
 
 /** Lets items come from where they were seen. */
 export function glideFrom(items: readonly HTMLElement[], before: Places, duration: number): void {

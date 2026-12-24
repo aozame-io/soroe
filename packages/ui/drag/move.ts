@@ -33,8 +33,10 @@ const put = <T>(items: readonly T[], index: number, more: readonly T[]): T[] => 
   ...more,
   ...items.slice(index),
 ];
-const inOrderOf = <T extends One>(ids: readonly string[], items: readonly T[]): T[] =>
-  ids.flatMap((id) => items.find((item) => item.id === id) ?? []);
+const inOrderOf = <T extends One>(ids: readonly string[], items: readonly T[]): T[] => {
+  const known = new Map(items.map((item) => [item.id, item]));
+  return ids.flatMap((id) => known.get(id) ?? []);
+};
 
 /** One list after a move. */
 export const moveItems = <T extends One>(items: readonly T[], { ids, to }: Move): T[] =>
@@ -78,8 +80,11 @@ export function moveInTree<T extends Node<T>>(
   const { ids } = move;
   const to = 'to' in move ? move.to : { list: move.onto, index: Infinity };
   const nodes = allOf(tree);
-  const taken = inOrderOf(ids, nodes);
-  const inTaken = new Set(allOf(taken).map(({ id }) => id));
+  const named = inOrderOf(ids, nodes);
+  const below = new Set(named.flatMap(({ children = [] }) => allOf(children).map(({ id }) => id)));
+  // What is in one that moves goes along in it, and not once more beside it
+  const taken = named.filter(({ id }) => !below.has(id));
+  const inTaken = new Set([...taken.map(({ id }) => id), ...below]);
   // Nothing goes into itself
   if (inTaken.has(to.list)) return [...tree];
   const isTop = !nodes.some(({ id }) => id === to.list);

@@ -20,6 +20,27 @@ export const itemsOf = (list: Element): HTMLElement[] =>
   [...list.querySelectorAll<HTMLElement>(ITEM)].filter((item) => listOf(item) === list);
 export const itemWith = (root: HTMLElement, id: string): HTMLElement | undefined =>
   allIn(root, ITEM).find((item) => attribute(item, 'drag-item') === id);
+/** The items with these ids. In one go: to look for each by itself takes too long with a thousand. */
+export function itemsWith(root: HTMLElement, ids: readonly string[]): HTMLElement[] {
+  const known = new Map(allIn(root, ITEM).map((item) => [attribute(item, 'drag-item'), item]));
+  return ids.flatMap((id) => known.get(id) ?? []);
+}
+/**
+ * The ids of the selected items that can move, in their order on the page. One that is in another of
+ * them is left out: it goes along in that one.
+ */
+export function selectedIn(root: HTMLElement, selected: ReadonlySet<string>): string[] {
+  const taken = new Set<Element>();
+  for (const item of allIn(root, ITEM)) {
+    if (item.dataset['dragLocked'] !== undefined) continue;
+    if (!selected.has(attribute(item, 'drag-item'))) continue;
+    let around = item.parentElement?.closest(ITEM) ?? null;
+    while (around !== null && !taken.has(around))
+      around = around.parentElement?.closest(ITEM) ?? null;
+    if (around === null) taken.add(item);
+  }
+  return [...taken].map((item) => attribute(item, 'drag-item'));
+}
 export const handleOf = (item: Element): HTMLElement | undefined =>
   [...item.querySelectorAll<HTMLElement>(HANDLE)].find((handle) => handle.closest(ITEM) === item);
 
@@ -77,7 +98,8 @@ export function placeOf(item: HTMLElement, ids: readonly string[]): DragPlace | 
   if (list === null) return undefined;
   const items = itemsOf(list);
   const before = items.slice(0, items.indexOf(item));
-  const staying = before.filter((one) => !ids.includes(attribute(one, 'drag-item')));
+  const taken = new Set(ids);
+  const staying = before.filter((one) => !taken.has(attribute(one, 'drag-item')));
   return { list: attribute(list, 'drag-list'), index: staying.length };
 }
 
