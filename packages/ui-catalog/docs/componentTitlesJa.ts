@@ -72,6 +72,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Page around an app': 'アプリの枠',
   'Two parts with a line to drag': 'ドラッグできる線で分けた 2 つの部分',
   'Another page in a frame': 'フレームに入れた別のページ',
+  'Code that is run apart from the app': 'アプリから切り離して実行するコード',
   Conversation: '会話',
   'List of conversations': '会話の一覧',
   'Reactions to a message': 'メッセージへのリアクション',
@@ -131,6 +132,8 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Handle to move something by': '動かすときの持ち手',
   'Row with actions behind it': '操作が後ろにある行',
   'Steps to install a web app': 'Web アプリを入れる手順',
+  'Guide over the screen': '画面の上のガイド',
+  'Words about the fields of a screen': '画面の欄の説明',
   'Table to edit': '編集できる表',
   'Cards in columns': '列に並べるカード',
   'Assistant replies': 'アシスタントの返答',
@@ -180,4 +183,6 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Photo with the camera': 'カメラで撮る写真',
   'Scanner for codes': 'コードの読み取り',
   'Button for the current location': '現在地のボタン',
+  'QR code': 'QR コード',
+  Barcode: 'バーコード',
 };

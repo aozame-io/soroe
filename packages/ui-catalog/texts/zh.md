@@ -1,3 +1,24 @@
+## components-barcode
+
+把内容变成条形码，供扫描器读取：商品、包裹、会员卡、货架。
+
+- 种类（`kind`）由读取的一方决定。名称与浏览器的 `BarcodeDetector` 相同
+- 商品代码的最后一位省略时会自动算出，写了则会检查是否正确
+- 深色主题下也是白底黑条，并带有扫描器需要的白边
+- `barcodeSvg` 和 `codeImage` 可以把同样的代码做成文件
+
+## components-barcode--kinds
+
+商品用 `ean_13`、`ean_8` 和 `upc_a`，箱子用 `itf`，快递和图书馆用 `codabar`。`code_128` 可以放入任意 ASCII 文本。
+
+## components-barcode--small
+
+不显示下方的文字，高度较低，条较细：用在已经显示了号码的地方。
+
+## components-barcode--wrong-number
+
+有一位数字输错，最后一位对不上。原因会显示在代码的位置。
+
 ## components-calculator
 
 和桌上的计算器用法相同：四则运算、百分比和正负号。
@@ -135,6 +156,31 @@
 ## components-list--load-more-button
 
 按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-qrcode
+
+把文本变成二维码，供手机扫描。代码在页面上算出，不会发送到任何地方；在服务器上也能运行。
+
+- 深色主题下也是白底黑格，因为扫描需要这样
+- 印在纸上宽度不要小于 2 厘米，屏幕上不要小于 120 像素
+- 请在旁边也放上链接，供已经在用手机的人和看不到二维码的人使用
+- `qrCodeSvg` 和 `codeImage` 可以把同样的二维码做成文件
+
+## components-qrcode--make-and-save
+
+生成代码的页面：输入文本，看到代码，然后复制，或保存为 PNG 或 SVG。
+
+## components-qrcode--no-code
+
+内容为空，或超出一个二维码的容量时，原因会显示在它的位置。要换成别的文字，请传入 `errors`。
+
+## components-qrcode--with-link
+
+指向同一个地方的链接，供不需要相机的人使用。
+
+## components-qrcode--with-logo
+
+`logo` 在正中放一张图片。它会遮住一部分，因此二维码会用最强的纠错级别。
 
 ## components-selectionbar
 
@@ -609,6 +655,36 @@
 
 `Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
 
+## components-coderunner
+
+与应用隔开运行文本形式的 JavaScript，例如用户写的代码或 AI 给出的代码，并显示它的页面、控制台、返回的值和错误。
+
+- 代码接触不到应用：页面、Cookie 和存储都不行
+- 除非用 `allow` 允许，它不能发送请求、显示对话框、打开标签页或保存文件
+- 默认在 Worker 中运行，无限循环随时可以结束
+- 有 `html` 时，它在自己的页面中运行，并显示这个页面
+- 它会等待按钮；加上 `auto` 则自动运行
+
+## components-coderunner--default
+
+控制台，以及代码用 `return` 返回的值。
+
+## components-coderunner--endless-loop
+
+超过 `timeout` 后代码会被结束。在 Worker 中，没有尽头的循环也是如此。
+
+## components-coderunner--playground
+
+加上 `auto` 时，代码一显示就运行，并在改变后稍等片刻再次运行。
+
+## components-coderunner--throws
+
+错误会说明它在代码的第几行抛出。
+
+## components-coderunner--with-page
+
+有 `html` 时，代码在自己的页面中运行，结束后页面仍继续工作。`theme` 把所在位置的颜色和大小作为 `--soroe-*` 属性交给页面。
+
 ## components-colorgroup
 
 用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
@@ -1048,6 +1124,36 @@
 ## components-gallery--shape
 
 `column` 设定图片的最小宽度，`ratio` 设定形状。
+
+## components-guide
+
+在实际的屏幕上带领用户完成一项操作。卡片依次指向各个位置。
+
+- `target` 是 CSS 选择器，因此不必改动被说明的屏幕。所指的位置可以稍后才出现，例如在打开的对话框里
+- `action: 'press'` 会等到用户自己按下该位置，`fill` 会等到用户填写完
+- 引导打开时页面照常可用，不会困住用户。按 Escape 或关闭按钮即可结束
+- 步骤所指的位置已经不在时，`onMissing` 会通知应用
+
+## components-guide--default
+
+按“查看操作引导”开始。引导会跟着用户进入对话框，并等待用户操作。
+
+## components-guide--missing
+
+编写引导之后屏幕改变了，所说明的位置已经不在。2 秒后卡片会说明这一点，并让用户继续，`onMissing` 会通知应用。
+
+## components-guide--shown
+
+进行到中间的一步。所说明位置以外的部分变暗，但照常可用。
+
+## components-guidetips
+
+不改动屏幕就能说明输入框和按钮。指针或焦点停留时显示说明，屏幕阅读器会把它和名称一起读出。
+
+- `target` 是 CSS 选择器。所指的位置可以随时出现或消失
+- 不要写所有人都必须知道的内容：在触摸屏上，进入输入框之后才会显示
+- `Guide` 打开时不显示这些说明
+- 如果控件由你自己编写，请使用 `FormField` 的 `hint` 或 `Tooltip`
 
 ## components-image
 

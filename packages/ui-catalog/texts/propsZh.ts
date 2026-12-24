@@ -647,6 +647,28 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'What the code is, for screen readers: `The example with a loop`.':
+    '代码的说明，供屏幕阅读器使用：`The example with a loop`。',
+  'The JavaScript to run. `await` works at the top, `return` gives a value back, and so does a single expression such as `1 + 1`. TypeScript is not JavaScript: it does not run.':
+    '要运行的 JavaScript。最外层可以使用 `await`，用 `return` 返回值；只有一个表达式（如 `1 + 1`）时返回它的值。TypeScript 不是 JavaScript，不能运行。',
+  'Variables for the code, by name. They are copied (`structuredClone`): no functions, no elements.':
+    '交给代码的变量，按名称书写。它们会被复制（`structuredClone`）：不能传函数和元素。',
+  "The HTML of the page the code runs in, `''` for an empty one. The page is shown. Without it the code runs in a worker: there is no `document`, and an endless loop can always be ended. Scripts and `onclick` in the HTML do not run, only `code` does.":
+    "代码所在页面的 HTML，空页面写 `''`。这个页面会显示出来。没有它时代码在 Worker 中运行：没有 `document`，无限循环随时可以结束。HTML 中的脚本和 `onclick` 不会运行，只有 `code` 会。",
+  'The height of that page, in pixels or as any CSS length.':
+    '该页面的高度，像素数或任意 CSS 长度。',
+  'Gives that page the theme of where it is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use.':
+    '把所在位置的主题交给该页面：浅色或深色，以及供其 CSS 使用的 `--soroe-*` 属性（颜色和大小）。',
+  "What the code may do: `network` (`true`, or a list of origins), `dialogs`, `popups`, `downloads`. It may do none of these unless you say so. The app's page, its cookies and its storage are out of its reach whatever you say.":
+    '代码可以做的事：`network`（`true` 或源的列表）、`dialogs`、`popups`、`downloads`。除非写明，否则都不能做。无论怎样写，它都接触不到应用的页面、Cookie 和存储。',
+  'After this many milliseconds the code is ended. `0` never ends it.':
+    '超过这么多毫秒就结束代码。`0` 表示从不结束。',
+  'The console takes this many lines in one run. The rest is dropped.':
+    '一次运行中控制台接收的行数。其余的会被丢弃。',
+  'Runs the code as soon as it is there, and again after it has changed. Else it waits for the button.':
+    '代码一显示就运行，改变后再次运行。否则等待按钮。',
+  'The code has come to its end, or has been ended: what it gave, or the error.':
+    '代码已经结束，或被结束：它返回的值，或错误。',
   'What is in the frame, for screen readers: `Map of the office`.':
     '内嵌框架里是什么，供屏幕阅读器使用：`Map of the office`。',
   'The address of the page to show.': '要显示的页面的地址。',
@@ -1962,6 +1984,16 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
+    '依次显示的步骤。只要不使用带标记的 `text` 和函数形式的 `target`，就可以保存为 JSON。',
+  'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
+    '引导结束时调用：走完最后一步为 `done`，用户中途关闭为 `closed`，并附上当时的步骤。',
+  'The step to show, from 0, for an app that keeps it, such as over a new page. Else the guide keeps it.':
+    '要显示的步骤，从 0 开始。供自行保存步骤的应用使用，例如跨越新加载的页面。省略时由引导自己保存。',
+  'What a step is about is not on the screen: the page has changed, and the guide has not.':
+    '步骤所说明的位置不在屏幕上时调用：页面变了，而引导没有更新。',
+  'Whether all but what the step is about gets darker. It can be used all the same.':
+    '是否让所说明位置以外的部分变暗。变暗的部分照常可用。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     '地址。只有网页地址或您自己网站的路径才会成为链接。',
   'What the page calls itself. Left out, its address.': '页面自己的标题。省略时显示其地址。',
@@ -2059,4 +2091,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Other words for the reasons: `{ denied: 'Choose a file below.' }`.":
     "替换各个原因的文字：`{ denied: 'Choose a file below.' }`。",
   'The text of the button that starts: `Use the camera`.': '开始按钮的文字：`Use the camera`。',
+  "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
+    "替换无法生成代码的各个原因的文字：`{ tooLong: 'Use a shorter address.' }`。",
+  'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':
+    '按用途选择：商品用 `ean_13`（JAN）和 `upc_a`，箱子用 `itf`，快递和图书馆用 `codabar`（NW-7），任意 ASCII 文本用 `code_128`。',
+  'How wide the narrowest bar is, in pixels.': '最窄的条的宽度，以像素为单位。',
+  'How high the bars are, in pixels.': '条的高度，以像素为单位。',
+  'Whether the value stands below in letters, for people, and for when the code cannot be read.':
+    '是否在下方用文字显示内容，供人阅读，也用于代码无法扫描时。',
+  'What it holds. The last digit of a product code may be left out: it is worked out from the others.':
+    '代码的内容。商品代码的最后一位可以省略，会由其他数字算出。',
+  'What it is for, said to screen readers. Else `Barcode` and the value.':
+    '代码的用途，供屏幕阅读器读出。省略时为 `Barcode` 加上内容。',
+  'How much of it may be dirty or covered: about 7, 15, 25 or 30 percent. It becomes stronger by itself where that costs no space.':
+    '可以被弄脏或遮住多少：`L`、`M`、`Q`、`H` 依次约为 7%、15%、25%、30%。在不增大代码的前提下会自动提高。',
+  'The light edge, in cells. Readers need the 4 it has: less only where the page around it is white too.':
+    '周围的白边，以格为单位。扫描需要默认的 4 格；只有周围的页面也是白色时才可以减少。',
+  'In pixels, with the edge.': '包括白边在内的宽度，以像素为单位。',
+  'What it holds: an address, or any other text. Up to 2,331 bytes, but a short one is easier to read.':
+    '代码的内容：地址或任何文本。最多 2,331 字节，但越短越容易扫描。',
+  'What it is for, said to screen readers: `Code for the menu`. Else `QR code`.':
+    '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
+  'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
+    '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
 };

@@ -6,17 +6,20 @@ import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
 import { CODE_JA, CODE_ZH } from './labelsCode';
+import { CODES_JA, CODES_ZH } from './labelsCodes';
 import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { DEVICE_JA, DEVICE_ZH } from './labelsDevice';
 import { DIAGRAM_JA, DIAGRAM_ZH } from './labelsDiagram';
 import { DRAG_JA, DRAG_ZH } from './labelsDrag';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
+import { GUIDE_JA, GUIDE_ZH } from './labelsGuide';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
 import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
 import { PHONE_JA, PHONE_ZH } from './labelsPhone';
+import { RUNNER_JA, RUNNER_ZH } from './labelsRunner';
 import { SHARE_JA, SHARE_ZH } from './labelsShare';
 import { NAMES_ZH } from './labelsZh';
 
@@ -99,9 +102,12 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MESSAGES_JA,
     ...DASHBOARD_JA,
     ...DEVICE_JA,
+    ...GUIDE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
     ...CODE_JA,
+    ...CODES_JA,
+    ...RUNNER_JA,
     ...COMMENTS_JA,
     ...DIAGRAM_JA,
     ...DRAG_JA,
@@ -117,9 +123,12 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MESSAGES_ZH,
     ...DASHBOARD_ZH,
     ...DEVICE_ZH,
+    ...GUIDE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
     ...CODE_ZH,
+    ...CODES_ZH,
+    ...RUNNER_ZH,
     ...COMMENTS_ZH,
     ...DIAGRAM_ZH,
     ...DRAG_ZH,
