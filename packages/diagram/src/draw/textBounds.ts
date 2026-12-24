@@ -1,12 +1,14 @@
 /** The box around a drawing with its texts, which may be wider than the shapes and reach beyond the lines. */
 import { add, boxAround, type Box } from '../canvas/geometry';
 import { besideLine } from '../lines/route';
-import type { Placed } from '../shapes/place';
+import { asRuled, type Placed } from '../shapes/place';
 import { boundsOfAll, type Laid, type Scene } from './scene';
 import { broken, heightOf, type Measure } from './text';
 import { textAround } from './textMarks';
 
-function lineTextBox({ line, points, said }: Laid, measure: Measure): Box | undefined {
+function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
+  const { points, said } = laid;
+  const line = laid.ruled ?? laid.line;
   const text = said?.text ?? line.text;
   if (text.length === 0) return undefined;
   const lines = broken(text, line.textLook, measure);
@@ -16,7 +18,8 @@ function lineTextBox({ line, points, said }: Laid, measure: Measure): Box | unde
   const shift = { left: 1, center: 0, right: -1 }[line.textLook.align];
   return { x: at.x + ((shift - 1) * width) / 2, y: at.y - height / 2, width, height };
 }
-function shapeTextBox({ shape, box, rotation, said }: Placed, measure: Measure): Box | undefined {
+function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
+  const { shape, box, rotation, said } = asRuled(placed);
   // One that is turned mostly stays within the box of its shape
   const text = said?.text ?? shape.text;
   if (text.length === 0 || rotation !== 0 || shape.textLook.sideways) return undefined;

@@ -124,6 +124,16 @@ description = "PDF ビューアー（packages/pdf）を、npm に出す形（JS�
 depends = ["setup"]
 run = "bun packages/pdf/pack.ts dist/pdf"
 
+[tasks."pack:code"]
+description = "コードのビューアー（packages/code）を、npm に出す形（JS・型・CSS・言語ごとの色分け）で dist/code に書き出す"
+depends = ["setup"]
+run = "bun packages/code/pack.ts dist/code"
+
+[tasks."pack:office"]
+description = "Excel と Word のビューアー（packages/office）を、npm に出す形（JS・型・CSS）で dist/office に書き出す"
+depends = ["setup"]
+run = "bun packages/office/pack.ts dist/office"
+
 [tasks."pack:diagram"]
 description = "図のエディター（packages/diagram）を、npm に出す形（JS・型・CSS）で dist/diagram に書き出す"
 depends = ["setup"]
@@ -319,7 +329,7 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。tsc は、型の宣言を作る declarations と、それを使う側として見る test:types だけが使う）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts・packages/maps・packages/markdown・packages/pdf・packages/diagram は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts・packages/maps・packages/markdown・packages/pdf・packages/code・packages/office・packages/diagram は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
@@ -339,6 +349,10 @@ run = [
   "bun check --no-script -p packages/markdown/tsconfig.hono.json",
   "bun check --no-script -p packages/pdf/tsconfig.react.json",
   "bun check --no-script -p packages/pdf/tsconfig.hono.json",
+  "bun check --no-script -p packages/code/tsconfig.react.json",
+  "bun check --no-script -p packages/code/tsconfig.hono.json",
+  "bun check --no-script -p packages/office/tsconfig.react.json",
+  "bun check --no-script -p packages/office/tsconfig.hono.json",
   "bun check --no-script -p packages/diagram/tsconfig.react.json",
   "bun check --no-script -p packages/diagram/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",

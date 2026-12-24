@@ -60,6 +60,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
   ...looks(thing.look),
   ...texts(thing.textLook),
   ...(thing.locked ? { locked: '1' } : {}),
+  ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'
     ? {
         ...Object.fromEntries(

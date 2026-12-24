@@ -5,6 +5,7 @@
  */
 import type { Box, Point } from './canvas/geometry';
 import type { XmlElement } from './file/xml';
+import type { Rule } from './rule';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -116,6 +117,8 @@ type Common = About & {
   readonly text: RichText;
   readonly hidden: boolean;
   readonly locked: boolean;
+  /** Whether the rules of the page leave it as it is. */
+  readonly unruled?: boolean | undefined;
   readonly kept: Kept | undefined;
 };
 export type Layer = Common & { readonly kind: 'layer' };
@@ -203,6 +206,8 @@ export type Page = {
   readonly background: string | undefined;
   /** Whether formulas in the texts are drawn: `$$…$$`, `\\(…\\)` and AsciiMath between backticks. */
   readonly math?: boolean | undefined;
+  /** What changes the look of things by their data. The first rule that sets something wins. */
+  readonly rules?: readonly Rule[] | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;

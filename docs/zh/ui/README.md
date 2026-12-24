@@ -21,6 +21,8 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [Markdown 编辑器](./markdown-editor.md)
 - [富文本编辑器](./rich-text-editor.md)
 - [PDF 查看器](./pdf.md)
+- [代码与更改](./code.md)
+- [Excel 和 Word 查看器](./office.md)
 - [绘图编辑器](./diagram.md)
 - [绘图应用](./diagram-app.md)
 - [语言和地区](./languages.md)
@@ -69,4 +71,4 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [时钟与计时器](./components/time.md)
 - [计算器](./components/calculator.md)
 
-<!-- translated from: 4c2b2050ee4f -->
+<!-- translated from: f5493a8509e3 -->

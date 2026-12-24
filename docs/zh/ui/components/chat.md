@@ -47,7 +47,7 @@ export default function Assistant() {
 
 `ChatMessage` 需要写消息的人的 `name`。屏幕阅读器会在正文之前读出它；在两人以上的对话中，加上 `named` 后名字会显示在消息上方。`mine` 把屏幕前的人的消息放到另一侧。`plain` 去掉气泡，用于包含标题、列表和代码的长回答。
 
-消息本身写在 children 里。纯文字会保留换行。Markdown 由应用用自己喜欢的库绘制，再把结果放进来。
+消息本身写在 children 里。纯文字会保留换行。Markdown 由应用用自己喜欢的库绘制，再把结果放进来，例如 [`Markdown`](../markdown.md) 加上[带颜色的代码](../code.md#markdown)。
 
 消息下方的按钮放在 `actions` 中：请使用 `IconButton` 和 `CopyButton`。随消息一起的文件以 `ChatAttachment` 的形式放在 `attachments` 中。
 
@@ -165,4 +165,4 @@ export default function WithFiles() {
 
 <!-- props: ChatSuggestions -->
 
-<!-- translated from: 09fa1ecbac43 -->
+<!-- translated from: 038f6932a16e -->

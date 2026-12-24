@@ -1,9 +1,11 @@
 /** @jsxImportSource #jsx */
+import { XlsxViewer } from '@soroe/office/preact';
 import { PdfViewer } from '@soroe/pdf/preact';
 import { Card, fileKind, Image } from '@soroe/ui/preact';
 
 import type { ReactNode } from '#jsx';
 
+import { WORKBOOK } from '../office/files';
 import { REPORT, samplePdf } from '../samplePdf';
 import { ORDER_JSON, STOCK_CSV } from '../viewers/data';
 import type { Stored } from './data';
@@ -22,6 +24,8 @@ export function insideOf({ name, src }: Stored): ReactNode {
   if (kind === 'image' && src !== undefined) return <Image src={src} alt={name} />;
   if (kind === 'pdf')
     return <PdfViewer className={s['pdf']} src={PDF} label={name} assets="pdfjs/" />;
+  if (name.endsWith('.xlsx'))
+    return <XlsxViewer className={s['pdf']} src={WORKBOOK} label={name} />;
   if (name.endsWith('.md'))
     return (
       <Card className={s['text']}>

@@ -1,12 +1,15 @@
 /** What marked gives for a text, and the words in it. */
 import type { MarkedToken, Token } from 'marked';
 
+import type { ReactNode } from '#jsx';
+
 import { decoded } from './entities';
 
 export type Options = {
   headingLevel: 1 | 2 | 3 | 4 | 5 | 6;
   images: boolean;
   newTab: boolean;
+  code: ((text: string, language: string | undefined) => ReactNode) | undefined;
 };
 
 /** Whether this is the token of that kind, with its fields. */

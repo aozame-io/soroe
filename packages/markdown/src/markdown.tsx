@@ -22,6 +22,8 @@ export type MarkdownProps = {
   images?: boolean;
   /** Links open in a new tab. */
   newTab?: boolean;
+  /** Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time. */
+  code?: ((text: string, language: string | undefined) => ReactNode) | undefined;
 };
 
 const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
@@ -79,16 +81,16 @@ function table(token: Tokens.Table, options: Options, key: number): ReactNode {
   );
 }
 
-function code({ lang, text }: Tokens.Code, key: number): ReactNode {
-  const language = lang?.trim().split(/\s+/u)[0];
+function code({ lang, text }: Tokens.Code, options: Options, key: number): ReactNode {
+  const word = lang?.trim().split(/\s+/u)[0];
+  const language = word === '' ? undefined : word;
+  const own = options.code?.(text, language);
+  if (own !== undefined && own !== null && own !== false) return <div key={key}>{own}</div>;
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 横に長いコードを、キーボードでスクロールできるように
     <pre key={key} className={s['block']} tabIndex={0}>
       {/* The class is what highlighters look for */}
-      <code
-        dir="ltr"
-        className={cx(language !== undefined && language !== '' && `language-${language}`)}
-      >
+      <code dir="ltr" className={cx(language !== undefined && `language-${language}`)}>
         {text}
       </code>
     </pre>
@@ -124,7 +126,7 @@ function blocks(tokens: readonly Token[], options: Options): ReactNode[] {
     if (is(token, 'space') || is(token, 'def')) return null;
     if (is(token, 'hr')) return <hr key={key} className={s['rule']} />;
     if (is(token, 'heading')) return heading(token, options, key);
-    if (is(token, 'code')) return code(token, key);
+    if (is(token, 'code')) return code(token, options, key);
     if (is(token, 'blockquote'))
       return (
         <blockquote key={key} className={s['quote']}>
@@ -158,14 +160,20 @@ export function Markdown({
   breaks = false,
   images = true,
   newTab = false,
+  code: drawCode,
 }: MarkdownProps) {
   const drawn = useMemo((): ReactNode => {
     try {
-      return blocks(new Lexer({ gfm: true, breaks }).lex(text), { headingLevel, images, newTab });
+      return blocks(new Lexer({ gfm: true, breaks }).lex(text), {
+        headingLevel,
+        images,
+        newTab,
+        code: drawCode,
+      });
     } catch {
       // A text nested too deep to read: it is shown as it was written
       return <p className={s['written']}>{text}</p>;
     }
-  }, [text, headingLevel, breaks, images, newTab]);
+  }, [text, headingLevel, breaks, images, newTab, drawCode]);
   return <div className={s['markdown']}>{drawn}</div>;
 }

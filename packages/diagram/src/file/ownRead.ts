@@ -21,6 +21,7 @@ import {
 import { isDataName } from './about';
 import { DiagramError } from './error';
 import { keptOf } from './readCell';
+import { readRule } from './rules';
 import { soundThings } from './sound';
 import {
   type Read,
@@ -202,6 +203,7 @@ const thing =
       text: get('text', richText, []),
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
+      unruled: get('unruled', flag, undefined),
       kept: get('drawio', kept, undefined),
       link: get('link', string, undefined),
       tooltip: get('tooltip', string, undefined),
@@ -264,6 +266,7 @@ const page =
       gridSize: Math.max(1, get('gridSize', number, 10)),
       background: get('background', color, undefined),
       math: get('math', flag, undefined),
+      rules: get('rules', list(readRule), undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

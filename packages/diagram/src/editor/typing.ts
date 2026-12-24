@@ -26,7 +26,7 @@ function placeOf(editor: Editor, thing: Thing): Place | undefined {
     const points = scene.lines.get(thing.id)?.points ?? [];
     const spot: Point = add(besideLine(points, thing.textAt), thing.textBy);
     return {
-      look: thing.textLook,
+      look: (scene.lines.get(thing.id)?.ruled ?? thing).textLook,
       box: { x: spot.x - 70, y: spot.y - 10, width: 140, height: 20 },
     };
   }
@@ -37,7 +37,7 @@ function placeOf(editor: Editor, thing: Thing): Place | undefined {
   const area = textBox(placed);
   const wide = Math.max(area.width, 60);
   return {
-    look: thing.textLook,
+    look: (placed.ruled ?? thing).textLook,
     box: {
       x: box.x + area.x + (area.width - wide) / 2 + beside.x * box.width,
       y: box.y + area.y + beside.y * box.height,
