@@ -2318,6 +2318,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
 
+## diagrams-diagrameditor--hand-drawn-and-flow
+
+像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。
+
 ## diagrams-diagrameditor--dark-paper
 
 深色主题下纸张也会变暗，每种颜色都会换成与纸张对比度和原来相近的颜色。`paper="white"` 则保持白纸。

@@ -3,7 +3,8 @@ import { newDiagram, newId, type Diagram, type Page, type Thing } from '../model
 import { colorOf } from './color';
 import { inflated } from './deflate';
 import { DiagramError } from './error';
-import { keptOf, numberOf, readCell } from './readCell';
+import { numberOf } from './find';
+import { keptOf, readCell } from './readCell';
 import { soundThings } from './sound';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 

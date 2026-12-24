@@ -27,6 +27,8 @@ export type EditorState = {
   readonly fixed: boolean;
   /** Whether the paper is white in the dark theme too. */
   readonly whitePaper: boolean;
+  /** Whether what flows along the lines stands still. */
+  readonly still: boolean;
   /** The layer that new things go into, while it can be seen and changed. */
   readonly layer: string | undefined;
 };
@@ -58,6 +60,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     typing: undefined,
     fixed: false,
     whitePaper: false,
+    still: false,
     layer: undefined,
   };
   const drawing = { measure, live: true, colors: 'both' } as const;
@@ -91,13 +94,20 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     const { diagram: all } = now();
     return { ...all, pages: all.pages.map((one) => (one.id === next.id ? next : one)) };
   };
+  const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
 
   return {
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
     /** Whether the colors are shown as they are in the file, whatever the theme is. */
-    isPlain: (): boolean => state.whitePaper || isDarkPage(page()),
+    isPlain,
+    /** What the styles of the canvas go by, as its `data-` attributes. */
+    signs: () => ({
+      tool: state.tool,
+      paper: isPlain() ? 'white' : 'theme',
+      flow: state.still ? 'still' : 'on',
+    }),
     layer: (): string => layerOf(page(), state.layer),
     selection: (): Selection => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
