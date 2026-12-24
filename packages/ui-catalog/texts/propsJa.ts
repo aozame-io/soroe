@@ -1687,6 +1687,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    'ダークテーマで図を描く紙。`theme` は暗い紙に合う色で、`white` は白い紙にファイルの色のまま描きます。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

@@ -17,7 +17,9 @@ import {
   type Family,
   type Placed,
 } from '../shapes/place';
+import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
+import { colored } from './dark';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
 export type Laid = {
@@ -27,6 +29,8 @@ export type Laid = {
   readonly from: Placed | undefined;
   readonly to: Placed | undefined;
   readonly origin: Point;
+  /** What it says, when that is not what is written on it. */
+  readonly said: Said | undefined;
   /** What a line that goes around shapes asked about them. */
   readonly asked: readonly Asked[] | undefined;
 };
@@ -94,9 +98,11 @@ function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions):
     if (now === undefined) return undefined;
     const known = marked.get(now);
     if (known !== undefined) return known;
-    const made = 'line' in now ? lineMark(now.line, now.points, options) : shapeMark(now, options);
-    marked.set(now, made);
-    return made;
+    const [thing, made] =
+      'line' in now ? [now.line, lineMark(now, options)] : [now.shape, shapeMark(now, options)];
+    const drawn = colored(made, options.colors ?? 'light', thing.kept);
+    marked.set(now, drawn);
+    return drawn;
   };
   let all: readonly Mark[] | undefined;
   return {
@@ -118,10 +124,12 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
   const place = (shape: Shape): Placed => {
     const at = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
     const edges = edgesOf(family, shape);
-    const now = edges === undefined ? at : { ...at, edges };
     const was = before?.placed.get(shape.id);
+    const said = sameSaid(was?.said, saidOf(family, page, shape));
+    const now = edges === undefined && said === undefined ? at : { ...at, edges, said };
     const isSame =
       was?.shape === shape &&
+      was.said === said &&
       was.rotation === now.rotation &&
       sameBox(was.box, now.box) &&
       sameEdges(was.edges, edges);
@@ -188,6 +196,7 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     };
     const ends = [from ?? settled.from.point, to ?? settled.to.point];
     const was = before?.lines.get(line.id);
+    const said = sameSaid(was?.said, saidOf(family, page, line));
     const by = was === undefined ? undefined : movedBy(was, { line, from, to, origin });
     if (before !== undefined && was !== undefined && by !== undefined) {
       const asked =
@@ -196,13 +205,14 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
           askedAgain(obstacles(), line, { ends, asked: was.asked, by }));
       if (was.asked === undefined || asked !== undefined) {
         const points = by === ZERO ? was.points : was.points.map((point) => add(point, by));
-        lines.set(line.id, by === ZERO ? was : { line, points, from, to, origin, asked });
+        const isStill = by === ZERO && was.said === said;
+        lines.set(line.id, isStill ? was : { line, points, from, to, origin, asked, said });
         return;
       }
     }
     const asking = line.route === 'around' ? askingFor(obstacles(), line, ends) : undefined;
     const points = routeOf(settled, (id) => placed.get(id), asking?.walls);
-    lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked });
+    lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked, said });
   };
   const endsOnLine = (line: Line): boolean =>
     [line.from.thing, line.to.thing].some(

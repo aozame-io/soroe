@@ -13,6 +13,12 @@ const ROOT = join(import.meta.dir, '..');
 const KEPT = join(ROOT, 'node_modules/.cache/soroe-packed-ui');
 const DAY = 86_400_000;
 
+/**
+ * How long a hook that calls `installUi` may take. The files that need it wait for the one that packs, which took
+ * about a minute in CI beside the other tests, and over two on a slow machine.
+ */
+export const PACK_TIME = 240_000;
+
 /** Changes with everything the package is made from: its source, the icons, what is installed, and Bun. */
 async function sourceHash(): Promise<string> {
   const files = await Array.fromAsync(
