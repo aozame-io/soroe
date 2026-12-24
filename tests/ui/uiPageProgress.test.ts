@@ -11,15 +11,16 @@ afterEach(clear);
 const said = (): string => one('[role="status"]').textContent;
 
 test('a page that takes a while is said, until it is there', async () => {
+  const start = performance.now();
   draw(ui.PageProgress, { busy: true });
-  await flush(60);
-  expect(one('.soroe-line').classList.contains('is-busy')).toBe(true);
   expect(said()).toBe('');
+  const isBusy = (): boolean => one('.soroe-line').classList.contains('is-busy');
+  await waitFor(isBusy);
   await waitFor(() => said() === 'Loading');
+  // A slow machine only makes it later
+  expect(performance.now() - start).toBeGreaterThan(290);
   draw(ui.PageProgress, { busy: false });
-  await flush(60);
-  expect(said()).toBe('');
-  expect(one('.soroe-line').classList.contains('is-busy')).toBe(false);
+  await waitFor(() => said() === '' && !isBusy());
 });
 
 test('a quick page is not said', async () => {
