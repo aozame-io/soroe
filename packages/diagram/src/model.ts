@@ -25,6 +25,8 @@ export type Look = {
   /** A second color that the fill runs into. */
   readonly gradient: string | undefined;
   readonly gradientTo: 'north' | 'east' | 'south' | 'west';
+  /** The color of a lane below its title; nothing lets the paper be seen. */
+  readonly body: string | undefined;
   readonly stroke: string | undefined;
   readonly strokeWidth: number;
   /** The lengths of the dashes and the gaps, for a line of width 1; none for a whole line. */
@@ -93,7 +95,14 @@ export type Shape = Common & {
   readonly params: Readonly<Record<string, number>>;
   /** A picture, as a `data:` address. */
   readonly image: string | undefined;
+  /** Whether other shapes can be put into it. */
+  readonly container: boolean;
+  /** Folded: only its title is seen, and nothing that lies in it. */
   readonly collapsed: boolean;
+  /** Whether it can be folded by its sign. */
+  readonly foldable: boolean;
+  /** The size it takes when it is folded next, or opened again. */
+  readonly otherSize: { readonly width: number; readonly height: number } | undefined;
   /**
    * For what stays at a place of the thing it lies in: on a line from -1 to 1 along it, and how far beside
    * it; on a shape as parts of its width and height. `x` and `y` of the box are then a shift from there.
@@ -158,6 +167,7 @@ export const LOOK: Look = {
   fill: '#ffffff',
   gradient: undefined,
   gradientTo: 'south',
+  body: undefined,
   stroke: '#000000',
   strokeWidth: 1,
   dash: [],

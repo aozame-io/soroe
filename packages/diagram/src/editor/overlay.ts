@@ -1,12 +1,25 @@
 /** What lies over the drawing while it is edited: frames, handles and guides. In pixels of the screen, at every zoom. */
-import { add, boxAround, grow, middle, turned, type Box, type Point } from '../canvas/geometry';
+import {
+  add,
+  boxAround,
+  distance,
+  grow,
+  middle,
+  turned,
+  type Box,
+  type Point,
+} from '../canvas/geometry';
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
 import type { GuideLine } from '../canvas/snapping';
 import { toScreen, type View } from '../canvas/view';
 import { boundsOfAll, type Scene } from '../draw/scene';
+import { bendsOf } from '../lines/bends';
 import { cornersOn, type Placed } from '../shapes/place';
+import { textSpot } from './bending';
 import type { Side } from './edits';
+import { foldSigns } from './foldSigns';
+import { grip, reachOf } from './grips';
 import { portsOf } from './ports';
 
 export type Guides = {
@@ -14,6 +27,8 @@ export type Guides = {
   readonly marquee?: Box | undefined;
   /** The shape that a line would end at. */
   readonly target?: Placed | undefined;
+  /** The container that what is dragged would go into. */
+  readonly home?: Placed | undefined;
   /** Along these what is dragged lines up with something. */
   readonly lines?: readonly GuideLine[] | undefined;
 };
@@ -52,7 +67,6 @@ const visible = (handle: Handle, { width, height }: Box): boolean => {
   return true;
 };
 
-const reachOf = (touch: boolean): number => (touch ? 14 : 8);
 /** Far enough apart that there is a place between the handles to take a small thing by. */
 function roomy({ box, rotation }: Frame, touch: boolean): Frame {
   const least = 2 * reachOf(touch) + 20;
@@ -63,21 +77,6 @@ function roomy({ box, rotation }: Frame, touch: boolean): Frame {
     box: { x: x - across, y: y - down, width: width + 2 * across, height: height + 2 * down },
     rotation,
   };
-}
-
-function grip(at: Point, attrs: Mark['attrs'], touch: boolean, shape: Mark): Mark {
-  const reach = reachOf(touch);
-  return mark('g', attrs, [
-    mark('rect', {
-      x: at.x - reach,
-      y: at.y - reach,
-      width: 2 * reach,
-      height: 2 * reach,
-      fill: 'transparent',
-      'pointer-events': 'all',
-    }),
-    shape,
-  ]);
 }
 
 function sizeHandles({ box, rotation }: Frame, touch: boolean): Mark[] {
@@ -142,18 +141,34 @@ function turnHandle({ box, rotation }: Frame, touch: boolean): Mark {
   );
 }
 
+/** A piece shorter than this has no room for a handle between those at its ends, in pixels. */
+const ROOM = 24;
 function lineHandles({ scene, view, touch }: OverlayOptions, id: string): Mark[] {
-  const points = scene.lines.get(id)?.points ?? [];
-  const [first, last] = [points[0], points.at(-1)];
-  if (first === undefined || last === undefined) return [];
-  return [
-    { end: 'from', point: first },
-    { end: 'to', point: last },
-  ].map(({ end, point }) => {
+  const laid = scene.lines.get(id);
+  const [first, last] = [laid?.points[0], laid?.points.at(-1)];
+  if (laid === undefined || first === undefined || last === undefined) return [];
+  const { line, points } = laid;
+  const dot = (point: Point, attrs: Mark['attrs'], r: number, part = 'handle'): Mark => {
     const at = toScreen(view, point);
-    const dot = mark('circle', { cx: at.x, cy: at.y, r: 5, 'data-part': 'handle' });
-    return grip(at, { 'data-end': end }, touch, dot);
+    return grip(at, attrs, touch, mark('circle', { cx: at.x, cy: at.y, r, 'data-part': part }));
+  };
+  const bends = bendsOf(line, points).flatMap(({ kind, index, point, along }, i) => {
+    const [a, b] = [points[index] ?? point, points[index + 1] ?? point];
+    if (kind !== 'corner' && distance(a, b) * view.scale < ROOM) return [];
+    const cursor = { x: 'ew-resize', y: 'ns-resize', any: 'move' }[along ?? 'any'];
+    const attrs = { 'data-bend': i, style: `cursor: ${cursor}` };
+    return [dot(point, attrs, 4, kind === 'corner' ? 'handle' : 'bend')];
   });
+  // Under the text, which it would hide
+  const below = { x: 0, y: line.textLook.size / 2 + 8 / view.scale };
+  return [
+    ...bends,
+    ...(line.text.length === 0
+      ? []
+      : [dot(add(textSpot(laid), below), { 'data-text': '' }, 4, 'text')]),
+    dot(first, { 'data-end': 'from' }, 5),
+    dot(last, { 'data-end': 'to' }, 5),
+  ];
 }
 
 function outline({ scene, view }: OverlayOptions, id: string): Mark[] {
@@ -188,23 +203,27 @@ const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-par
 
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles } = options;
-  const { marquee, target, lines = [] } = guides;
+  const { marquee, target, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
   const placeOn = (box: Box): Box =>
     boxAround([
       toScreen(view, box),
       toScreen(view, { x: box.x + box.width, y: box.y + box.height }),
     ]) ?? box;
+  const edgeOf = (placed: Placed): Mark =>
+    mark('polygon', {
+      points: text(cornersOn(placed).map((corner) => toScreen(view, corner))),
+      'data-part': 'target',
+    });
   return mark('g', {}, [
+    ...(handles ? foldSigns(options) : []),
     ...selection.flatMap((id) => outline(options, id)),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),
+    ...(home === undefined ? [] : [edgeOf(home)]),
     ...(target === undefined
       ? []
       : [
-          mark('polygon', {
-            points: text(cornersOn(target).map((corner) => toScreen(view, corner))),
-            'data-part': 'target',
-          }),
+          edgeOf(target),
           ...portsOf(target).map(({ point }) => {
             const at = toScreen(view, point);
             return mark('circle', { cx: at.x, cy: at.y, r: 4, 'data-part': 'port' });

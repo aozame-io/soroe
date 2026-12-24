@@ -1,10 +1,11 @@
-import { begin, record, redo, settle, undo, type History } from '../canvas/history';
-import type { Selection } from '../canvas/selection';
-import type { View } from '../canvas/view';
 /**
  * The state of an editor, without a screen: the drawing with its history, the page that is shown, what is chosen, and
  * what part is in sight. The canvas (stage.ts) and the panels read it and ask it to change.
  */
+import type { Point } from '../canvas/geometry';
+import { begin, record, redo, settle, undo, type History } from '../canvas/history';
+import type { Selection } from '../canvas/selection';
+import type { View } from '../canvas/view';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
@@ -178,5 +179,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     /** The same on a page that is not shown. */
     boundsIn: (other: Page, ids: readonly string[]) =>
       boundsOfAll(sceneOf(other, { measure, live: false }), ids),
+    /** The way that a line would have on another state of the page. */
+    wayIn: (other: Page, id: string): readonly Point[] =>
+      sceneOf(other, { measure, live: true }, scene).lines.get(id)?.points ?? [],
   };
 }

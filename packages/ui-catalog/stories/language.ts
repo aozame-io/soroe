@@ -3,9 +3,13 @@ import { jaAuth } from './auth/wordsJa';
 import { zhAuth } from './auth/wordsZh';
 import { jaEmails } from './emails/wordsViewJa';
 import { zhEmails } from './emails/wordsViewZh';
+import { jaSettings } from './settings/wordsJa';
+import { zhSettings } from './settings/wordsZh';
 import { jaCharts } from './wordsChartsJa';
 import { zhCharts } from './wordsChartsZh';
 import { ja } from './wordsJa';
+import { jaMaps } from './wordsMapsJa';
+import { zhMaps } from './wordsMapsZh';
 import { jaMarkdown } from './wordsMarkdownJa';
 import { zhMarkdown } from './wordsMarkdownZh';
 import { jaShow } from './wordsShowJa';
@@ -13,8 +17,26 @@ import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...jaAuth, ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaEmails },
-  zh: { ...zhAuth, ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhEmails },
+  ja: {
+    ...jaAuth,
+    ...ja,
+    ...jaShow,
+    ...jaCharts,
+    ...jaMaps,
+    ...jaMarkdown,
+    ...jaSettings,
+    ...jaEmails,
+  },
+  zh: {
+    ...zhAuth,
+    ...zh,
+    ...zhShow,
+    ...zhCharts,
+    ...zhMaps,
+    ...zhMarkdown,
+    ...zhSettings,
+    ...zhEmails,
+  },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

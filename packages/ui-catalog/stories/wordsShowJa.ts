@@ -200,6 +200,12 @@ export const jaShow = {
   'And how do I change the accent color?': 'アクセントの色はどう変えますか？',
   'Never mind, I found it.': '大丈夫です、見つかりました。',
   Message: 'メッセージ',
+  'Soroe is speaking': 'Soroe が話しています',
+  'What was said': '話した内容',
+  'What is the weather like tomorrow?': '明日の天気はどうですか？',
+  'Tomorrow is sunny, with a high of 12 degrees.': '明日は晴れで、最高気温は 12 度です。',
+  'The microphone is not allowed. Allow it for this site in the settings of the browser, then try again.':
+    'マイクが許可されていません。ブラウザーの設定でこのサイトのマイクを許可してから、もう一度試してください。',
   Places: '場所',
   'Two sails on the sea at dusk': '夕暮れの海の 2 つの帆',
   'A row of houses in three colors': '3 色の家の並び',

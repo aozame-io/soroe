@@ -101,7 +101,14 @@ export async function buildDiagram(outdir: string): Promise<void> {
     Bun.write(join(outdir, path), text);
   const [css, parts] = await Promise.all([pieces(), find('*.tsx')]);
   // What index.ts passes on that is no component: an app may read and write files without the editor
-  const sources = [...parts, 'model.ts', 'draw/svg.ts', 'file/read.ts', 'file/write.ts'];
+  const sources = [
+    ...parts,
+    'model.ts',
+    'draw/svg.ts',
+    'file/library.ts',
+    'file/read.ts',
+    'file/write.ts',
+  ];
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
   const compile = (

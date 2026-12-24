@@ -16,7 +16,9 @@
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
+- `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
+- `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 
 ## 選ぶ {#choose-something}
 
@@ -59,6 +61,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
+- `SettingRow`、`UnsavedBar`: [設定画面](../screens/settings.md#a-row-for-each-setting)
 
 ## 再生する {#play-something}
 
@@ -69,4 +72,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
 
-<!-- translated from: 32272be2a8e4 -->
+<!-- translated from: 78c2fb6c0293 -->

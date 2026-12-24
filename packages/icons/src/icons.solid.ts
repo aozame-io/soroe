@@ -206,6 +206,7 @@ export const TheaterSolidIcon: Icon = (props) => svg(d.theater, props, true);
 export const RewindSolidIcon: Icon = (props) => svg(d.rewind, props, true);
 export const FastForwardSolidIcon: Icon = (props) => svg(d.fastForward, props, true);
 export const MicSolidIcon: Icon = (props) => svg(d.mic, props, true);
+export const MicOffSolidIcon: Icon = (props) => svg(s.micOff, props, true);
 export const MusicSolidIcon: Icon = (props) => svg(d.music, props, true);
 
 // Time and places

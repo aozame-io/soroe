@@ -9,6 +9,7 @@ import {
   familyOf,
   isOnLine,
   isShown,
+  seenAs,
   placeOf,
   around,
   type Family,
@@ -16,7 +17,7 @@ import {
 } from '../shapes/place';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
-type Laid = {
+export type Laid = {
   readonly line: Line;
   readonly points: readonly Point[];
   /** What the way was made from: while these are the same, so is the way. */
@@ -36,6 +37,12 @@ export type Scene = {
 
 const ZERO: Point = { x: 0, y: 0 };
 
+/** A line within a container that is folded, though it may itself lie outside of it. */
+function isFoldedIn(family: Family, { from, to }: Line): boolean {
+  if (from.thing === undefined || to.thing === undefined) return false;
+  const [a, b] = [seenAs(family, from.thing), seenAs(family, to.thing)];
+  return a === b && (a !== from.thing || b !== to.thing);
+}
 /** Things in the order they are painted: what lies in a thing comes right after it. */
 function painted(family: Family): Thing[] {
   const out: Thing[] = [];
@@ -44,7 +51,7 @@ function painted(family: Family): Thing[] {
   for (let thing = left.pop(); thing !== undefined; thing = left.pop()) {
     if (seen.has(thing.id)) continue;
     seen.add(thing.id);
-    if (thing.hidden) continue;
+    if (thing.hidden || (thing.kind === 'line' && isFoldedIn(family, thing))) continue;
     out.push(thing);
     if (thing.kind === 'shape' && thing.collapsed) continue;
     left.push(...(family.within.get(thing.id) ?? []).toReversed());
@@ -88,13 +95,20 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     else place(thing);
   }
 
+  /** An end at something in a folded container is at that container. */
+  const asSeen = (end: End): End => {
+    if (end.thing === undefined) return end;
+    const id = seenAs(family, end.thing);
+    return id === end.thing ? end : { ...end, thing: id, at: undefined };
+  };
   const lay = (line: Line): void => {
     const outer = around(family, line).find((one) => one.kind === 'shape');
     const box = outer === undefined ? undefined : placed.get(outer.id)?.box;
     const origin: Point = box === undefined ? ZERO : { x: box.x, y: box.y };
-    const [from, to] = [line.from.thing, line.to.thing].map((id) =>
-      id === undefined ? undefined : placed.get(id),
-    );
+    const [from, to] = [line.from, line.to].map((end) => {
+      const { thing } = asSeen(end);
+      return thing === undefined ? undefined : placed.get(thing);
+    });
     const was = before?.lines.get(line.id);
     if (
       was?.line === line &&
@@ -122,7 +136,7 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
         : { thing: undefined, at: undefined, point: besideLine(other.points, ZERO) };
     };
     const points = routeOf(
-      { ...drawn, from: settledEnd(drawn.from), to: settledEnd(drawn.to) },
+      { ...drawn, from: settledEnd(asSeen(drawn.from)), to: settledEnd(asSeen(drawn.to)) },
       (id) => placed.get(id),
     );
     lines.set(line.id, { line, points, from, to, origin });
@@ -134,7 +148,8 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
   const all = order.filter((thing): thing is Line => thing.kind === 'line');
   for (const line of all) if (!endsOnLine(line)) lay(line);
   for (const line of all) if (endsOnLine(line)) lay(line);
-  for (const shape of late) place(shape);
+  const isLaid = (thing: Thing): boolean => thing.kind !== 'line' || lines.has(thing.id);
+  for (const shape of late) if (around(family, shape).every(isLaid)) place(shape);
 
   const marks = order.flatMap((thing): Mark[] => {
     const old = known.get(thing.id);

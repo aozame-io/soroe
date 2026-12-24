@@ -829,6 +829,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '用选中的表情符号调用，带有当前设置的肤色。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Emoji`。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名称和搜索的语言：日语、中文，其他语言为英语。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肤色：0 为表情符号原样，1（浅）到 5（深）。传入时在 `onToneChange` 中更改。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使用的表情符号，最新的在前。传入时保存 `onRecentChange` 给出的列表。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '选择之后用新的列表调用，用于把它保存在浏览器或服务器上。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    '选择器显示时把焦点放到搜索框，用在应用自己的弹出层里。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    '按钮和选择器的名称。没有时为应用语言中的 `Emoji`。请写明用途，例如 `Add a reaction`。',
+  'The side of the button that the picker lines up with.': '选择器与按钮的哪一侧对齐。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
   'The accounts that were used on this device and not taken off the list.':
     '在此设备上用过、且没有从列表中移除的账号。',
   'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
@@ -953,6 +974,82 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
+    '用几个词写出地图显示的内容：屏幕阅读器读出的名称，也是表格的标题。',
+  'One row for each country you know something about: its code, and what you know, under keys of your choice.':
+    '每个有数据的国家一行：国家代码，以及你掌握的内容，键名自定。',
+  "The key of the code of a row: `iso` for `{ iso: 'JP', users: 12 }`. Left out, `country`.":
+    "行中国家代码所在的键：`{ iso: 'JP', users: 12 }` 就写 `iso`。省略时为 `country`。",
+  'The key of a number. The countries are shaded by it, in steps: the more, the stronger.':
+    '数值所在的键。国家按这个数值分级着色，数值越大颜色越深。',
+  "The key of a kind (`plan` for `{ country: 'JP', plan: 'pro' }`). Each kind has a color of its own.":
+    "类别所在的键（`{ country: 'JP', plan: 'pro' }` 就写 `plan`）。每个类别有自己的颜色。",
+  'The key of a color said for that country alone: a chart color by its number, or any CSS color.':
+    '为该国家单独指定的颜色所在的键：用编号写图表颜色，或写任意 CSS 颜色。',
+  'The kinds, with their names and colors, in the order of the legend. Left out, the kinds of `data` as they come.':
+    '类别及其名称和颜色，按图例的顺序。省略时，按 `data` 中出现的顺序。',
+  'How many steps the shading has, or where they begin and end (`[0, 10, 100, 1000]`). Left out, 5.':
+    '深浅分成几级，或者各级的起止（`[0, 10, 100, 1000]`）。省略时为 5。',
+  'The color of the shading. Left out, the first chart color.':
+    '深浅所用的颜色。省略时为第 1 种图表颜色。',
+  'Lines and dots over the colors of the kinds, so that they are told apart without color.':
+    '在类别的颜色上叠加线条和圆点，不靠颜色也能区分类别。',
+  '`false` takes away the legend.': '设为 `false` 时不显示图例。',
+  '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
+    '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
+  'The heading of the first column of the table. Left out: "Country".':
+    '表格第一列的表头。省略时为“国家”。',
+  'What the numbers are, such as `Users`: the heading of their column.':
+    '数值表示什么，例如 `Users`：数值一列的表头。',
+  'What the kinds are, such as `Plan`: the heading of their column.':
+    '类别表示什么，例如 `Plan`：类别一列的表头。',
+  'Names of your own, by code. Left out, a country has the name `Intl.DisplayNames` gives it in the language of the page.':
+    '按代码写的自定义名称。省略时，国家使用 `Intl.DisplayNames` 按页面语言给出的名称。',
+  'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
+  'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
+    '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
+    '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
+  'Draws only what is in focus: the countries named, or the countries of that part of the world.':
+    '只绘制 `focus` 中的内容：列出的国家，或该地区的国家。',
+  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
+    '地图正中的经线，用经度（`150`）或国家代码（`JP`）来写。地图在地球的另一侧切开。省略时为 `focus` 的中央，没有 `focus` 时为格林尼治。',
+  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
+    '把地球展平的方式。省略时为保持面积的 `equal-earth`。',
+  'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
+    '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
+    '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
+  'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
+    '用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。',
+  'How many times closer the map can get. Left out, 8.': '地图最多能放大多少倍。省略时为 8。',
+  'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '名称和数字使用的区域设置，例如 `de-DE`。省略时使用 `UiProvider` 的，再没有则使用页面的。',
+  'What the rows have under the key of `category`.': '各行在 `category` 的键下的值。',
+  'Its name, for the legend, the hover and the table.': '类别的名称，用于图例、悬停提示和表格。',
+  'Left out, the kinds take the chart colors in order.': '省略时，类别按顺序使用图表颜色。',
+  'What the steps are: `Shades of the accent color`.':
+    '说明这些色阶是什么的名称：`Shades of the accent color`。',
+  'How many steps, with the color itself as one of them.': '色阶的数量，原来的颜色也是其中一级。',
+  'The name of the colors for screen readers, in place of the name of the kind.':
+    '供屏幕阅读器使用的这组颜色的名称。省略时为配色种类的名称。',
+  'Where on the wheel of hues the other colors lie: `complementary` is the one across.':
+    '其他颜色取自色相环的哪些位置：`complementary` 是正对面的颜色。',
+  "More than one shows a list to choose the kind from: `['complementary', 'triadic']`.":
+    "多于一种时会显示选择种类的列表：`['complementary', 'triadic']`。",
+  'Only for a part outside of a `ColorGroup`: the color of the text, as `#5b5bd6`.':
+    '仅在 `ColorGroup` 之外单独使用时指定：文字的颜色，形如 `#5b5bd6`。',
+  'The color behind the text: `#ffffff`.': '文字后面的颜色：`#ffffff`。',
+  'The color is the one behind, and `against` is the color of the text.':
+    '把这个颜色当作背景色，`against` 则是文字的颜色。',
+  'Its name for screen readers, in place of `Contrast`.':
+    '供屏幕阅读器使用的名称。省略时为 `Contrast`。',
+  'The text of the sample.': '示例中显示的文字。',
+  'For the digits of the number: `ar-EG`.': '决定数字写法的区域设置：`ar-EG`。',
   'Which mail of ./mails.ts.': './mails.ts 中的哪一封邮件。',
   '`en`, `ja` or `zh`: the language the mail is written in.':
     '`en`、`ja` 或 `zh`：邮件使用的语言。',
@@ -965,6 +1062,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '一到三个，最常用的放在最后：它在边上。',
   'The row itself.': '行本身。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '当前声音的大小，从 0 到 1：声音越大，周围的环越大。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '显示的是什么，供屏幕阅读器使用。不传时，它只是旁边那段相同文字的装饰。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '当前听到的声音的大小，从 0 到 1：聆听时是使用者的声音，说话时是回答的声音。',
+  'Other words for the state: `Soroe is speaking`.': '表示状态的其他文字：`Soroe is speaking`。',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '正在说的内容的文字：使用者的话，或回答的话。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    '麦克风是否静音。传入 `onMuteChange` 后，会显示切换它的按钮。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '开始对话：状态为 `idle` 时显示的按钮会调用它。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '结束对话：对话进行期间显示的按钮会调用它。',
+  'The text of the button that starts: `Start talking`.': '开始按钮的文字：`Start talking`。',
+  'The text of the button that ends: `End`.': '结束按钮的文字：`End`。',
+  'What went wrong, and what to do about it.': '出了什么问题，以及该怎么做。',
+  'More buttons beside mute and end.': '静音和结束旁边的其他按钮。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '放在下方的内容：用 `ChatMessages` 显示到目前为止的对话。',
   'What `usePlayer` gives.': '`usePlayer` 返回的值。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',
@@ -1168,6 +1286,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
+  'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'The name of the files that are downloaded, without `.drawio`.':
     '下载文件的名称，不含 `.drawio`。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
@@ -1189,6 +1312,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'The label. Left out only where something else names it, as the title of a `SettingRow`.':
+    '标签。仅当有其他内容为它命名时才省略，例如 `SettingRow` 的标题。',
+  'What the setting is, in a few words.': '用几个词说明这是什么设置。',
+  'What it changes, and for whom, below the title.': '会改变什么、影响谁，显示在标题下方。',
+  'At the end of the row: a `Button`, a `Badge`. A control that needs a label is drawn by a function, and the title becomes its label: `(control) => <Switch {...control} />`.':
+    '放在行尾的内容，例如 `Button`、`Badge`。需要标签的控件用函数绘制，标题会成为它的标签，例如 `(control) => <Switch {...control} />`。',
+  'The control goes below the text and takes the whole width: a text field, a list of choices.':
+    '控件位于文字下方并占满整个宽度，用于文本框或选项列表。',
+  'Whether something is changed and not saved. The bar is on the page only then.':
+    '是否有尚未保存的更改。只有这时提示条才会出现在页面上。',
+  'What the bar says: `You have unsaved changes`.':
+    '提示条显示的文字，默认为 `You have unsaved changes`。',
+  'Called by the button that saves. Left out, the button sends the form the bar is in, or `form`.':
+    '由保存按钮调用。省略时，按钮会提交提示条所在的表单，或 `form` 指定的表单。',
+  'Called by the button that puts the saved values back.': '由恢复已保存值的按钮调用。',
+  'The id of the form the button sends, where the bar is not inside it.':
+    '提示条不在表单内时，按钮要提交的表单的 id。',
+  'While it is saved: the button that saves waits, and the other one cannot be pressed.':
+    '保存期间使用：保存按钮显示为等待状态，另一个按钮无法按下。',
+  'Why it could not be saved, in place of the text. It is read at once.':
+    '未能保存的原因，代替原来的文字显示，并会立即朗读。',
+  'The name of the button that saves: `Save`.': '保存按钮的名称，默认为 `Save`。',
+  'The name of the button that puts the saved values back: `Reset`.':
+    '恢复已保存值的按钮的名称，默认为 `Reset`。',
   'Whose picture it is. Its first letters show while there is none.':
     '图片属于谁。没有图片时显示名字的首字母。',
   'The picture as it is kept now.': '当前保存的图片。',
@@ -1215,4 +1362,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '框是圆形，与 `Avatar` 显示的形状相同。写出的文件仍是方形。',
   "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
     "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
+  '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
+    '`bottom` 是像手机上那样从底部出现的面板：高度随内容而定，把手柄往下拉可以关闭，关闭按钮也可以。',
 };

@@ -402,6 +402,35 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 色相環や、指して選ぶ四角、色見本だけ、透ける色にしたいときは、`ColorGroup` にパーツを置く
 - 選んだ色の上に文字を置くなら、読める濃さかどうかも確かめる
 
+## components-colorscale
+
+1 つの色から作る色です。テーマを組むときに使います。`ColorScale` は濃淡の段を、`ColorHarmony` は合う色を出し、`ColorContrast` はその色の文字が読めるかを示します。どれも `value` を渡せば単体で使え、`ColorGroup` の中ではグループの色に従います。
+
+- どの色にもコードを添え、コントラストは言葉と印でも示す。色だけでは伝えない
+- 段の明るさは見た目で等間隔。別の色でも、同じ番号の段はほぼ同じ明るさになる
+- 画面なしで値だけが要るなら、`colorScale`・`colorHarmony`・`contrastOf` が同じ結果を返す
+- 色をテーマに入れる前に、その上の文字を `ColorContrast` で確かめる
+
+## components-colorscale--contrast
+
+その色の文字が白の上で読めるか。逆に、その色の上の白い文字が読めるか。
+
+## components-colorscale--five-steps
+
+段を少なくした形。
+
+## components-colorscale--harmony
+
+合う色。どう選ぶかを一覧で変えられる。
+
+## components-colorscale--steps
+
+いちばん明るい色からいちばん暗い色までの 11 段。元の色もその 1 段で、印が付く。
+
+## components-colorscale--with-picker
+
+ピッカーと同じグループに置いた形。選んだ色に合わせて、段・合う色・コントラストが変わる。
+
 ## components-combobox
 
 長い一覧から、打って探して選ぶ欄です。いくつも選ぶなら `MultiSelect`。
@@ -506,6 +535,10 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - `Drawer`: 窓の端から出る。小さい画面の行き先や、選んだ行のくわしい中身に使う
 - `ConfirmDialog`: 取り消せないことの前に聞く。題に何のことか、ボタンに何をするかを書く（「OK」にしない）。取り消せることなら、聞かずにして、`Toast` に「元に戻す」を置くほうがよい
 
+## components-drawer--bottom
+
+下から出るシート。スマホのアプリでよく見る形です。高さは中身に合わせます。つまみを下に引くと閉じ、閉じるボタンと Escape でも閉じます。
+
 ## components-drawer--confirm-open
 
 開いたままの見本。
@@ -522,6 +555,32 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 落とされたものは `accept` で確かめる。合わないものは `onRefuse` に来るので、`Notice` で伝える
 - サーバーでも必ず確かめる。種類はファイルの名前から決まるだけ
 - 場所が無いなら `FileField`。そこにも落とせる
+
+## components-emojipicker
+
+選べる絵文字をすべて見せ、名前で検索できます。
+
+- 絵文字は端末が描く。画像もフォントも配らない。端末に絵がない絵文字は外すので、空の四角は出ない
+- 名前と検索語は英語、日本語、中国語の 3 つで、アプリの言語で決まる。ピッカーが初めて表示されるときに読み込み、ピッカーのないアプリは読み込まない
+- 検索欄では下矢印キーで絵文字へ移り、Enter で最初に見つかったものを選ぶ。絵文字の中では矢印キーで動き、Home と End で行の端へ移る
+- 最近使ったものと肌の色はアプリが持つ。`onRecentChange` と `onToneChange` を使う
+- `EmojiButton` はボタンの横にピッカーを開く。`insertAtCaret` は絵文字を入力欄に打ち込む
+
+## components-emojipicker--as-a-reaction
+
+メッセージの下のリアクションです。数の付いたボタンはアプリのもので、`EmojiButton` は新しいリアクションを足します。
+
+## components-emojipicker--in-a-chat-field
+
+チャットの入力欄のバーに置いた例です。`EmojiButton` を `tools` に入れ、`insertAtCaret` でカーソルがあった場所に絵文字を打ち込みます。ピッカーは閉じ、フォーカスは入力欄に戻ります。
+
+## components-emojipicker--japanese
+
+日本語の例です。言語はプロバイダーの言語で決まり、名前、種類、検索が日本語になります。ひらがなでカタカナの語が見つかり、英語の語でも絵文字が見つかります。
+
+## components-emojipicker--recent-and-tone
+
+最近使ったものが先頭に並びます。肌の色は、色を付けられるすべての絵文字に付きます。
 
 ## components-errorpage
 
@@ -1404,6 +1463,29 @@ HTML を独立したページとして、その高さのまま見せる。
 - 数百件までなら、ふつうの一覧のほうがよい
 - 何件のうちの何番目かは読み上げソフトに伝わる
 
+## components-voicecall
+
+アシスタントや人との、声での会話です。どちらの番か、声に合わせて動く形、話している内容の文字、ミュートと終了のボタンを見せます。
+
+- `state` はどちらの番かを表す。`listening` は使う人が話せるとき、`thinking` は答えを作っているとき、`speaking` は答えが聞こえているとき。`level` は今聞こえている声の大きさ
+- `caption` は話している内容の文字。聞こえない人や、うるさい場所にいる人が読む
+- 状態は、変わったときに読み上げソフトへ伝わる。字幕は伝えない。声がそのまま話しているため
+- 部品は見せるだけ。マイクを開く（`useMicrophone`）、音をサーバーやモデルに送る、答えを再生する、の 3 つはアプリがする。`level` に渡す値は `useVoiceLevel` でストリームから測れる
+
+このページのストーリーは何も聞かず、何も話しません。台本が状態を動かします。
+
+## components-voicecall--refused
+
+マイクが許可されなかったとき。`error` に理由を書く。ボタンでもう一度始められる。
+
+## components-voicecall--states
+
+`VoiceOrb` だけを、状態ごとに並べたもの。`listening` は輪、`speaking` は塗った丸なので、色が無くても見分けられる。横に状態を書いた文字が無い所では `label` を付ける。
+
+## components-voicecall--transcript
+
+ここまでに話した内容は、チャットのメッセージとして下に置く。答えは、聞こえている間は字幕として出る。
+
 ## charts-barchart
 
 量を横に並べて比べます。`data` の 1 行ごとに、棒のまとまりを 1 つ描きます。
@@ -1688,6 +1770,58 @@ PDF をページの中に、アプリの見た目で表示します。ページ�
 
 PDF ではないファイルです。「もう一度試す」ボタンが出ます。
 
+## maps-worldmap
+
+国ごとに分かっていることで色を塗る世界地図です。
+
+- 国は ISO 3166-1 のコード（`JP`）で指す。国の名前はブラウザー（`Intl.DisplayNames`）がページの言語で出す
+- 色だけに意味を持たせない。凡例が段の範囲を示し、国にポインターを載せると名前と数字が出て、読み上げソフトにも同じものが伝わる。行は「データの表」にもある
+- Tab で地図に入り、矢印キーで国から国へ動く。文字を打つと、その文字で始まる次の国へ動く
+- 輪郭は Natural Earth（パブリックドメイン）のもの。Natural Earth はその地域を実際に治めている側に合わせて国境を引いている。`map` で自分の地図に替えられる
+- `@soroe/ui` とは別のパッケージ `@soroe/maps` に入っている
+
+## maps-worldmap--categories
+
+`category` を付けると、種類ごとに別の色になります。`patterns` を付けると色の上に線や点が重なり、色が無くても種類を見分けられます。
+
+## maps-worldmap--one-by-one
+
+`color` には、国ごとに決めた色が入っているキーを書きます。
+
+## maps-worldmap--select
+
+`onSelect` を付けると、国は選べる項目になります。クリックするか Enter を押すと選べます。選んだ国は輪郭が太くなり、読み上げソフトには選ばれていると伝わります。
+
+## maps-worldmap--zoom
+
+`zoom` を付けると、ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で地図を拡大したり動かしたりできます。
+地図の全体が見えているあいだは 1 本の指でページがスクロールし、拡大したあとは 1 本の指で地図が動きます。
+
+## maps-worldmap--part-of-the-world
+
+`focus` に地域の名前を書くと、その地域が枠に収まります。
+
+## maps-worldmap--some-countries
+
+`focus` に国のコードを並べるとその国々が枠に収まり、`only` を付けるとほかの国は描かれません。
+
+## maps-worldmap--one-country
+
+1 つの国だけの地図。この大きさでは軽い地図は粗いので、細かい地図（`@soroe/maps/detailed`）を使っています。細かい地図は、アプリが使う所でだけ読み込みます。
+
+## maps-worldmap--around-the-pacific
+
+`center` で真ん中に来る経線を決めます。ここでは東経 150 度で、日本で作られる地図と同じです。
+地図は地球の反対側で切り開かれ、いつもの端をまたぐ国（ロシア、フィジー）は切れずに描かれます。
+
+## maps-worldmap--small-countries
+
+小さくて見えない国には点が付きます（ここではマルタ、シンガポール、フィジー）。`markers="all"` にすると小さい国のすべてに付き、`none` にすると付きません。
+
+## maps-worldmap--mercator
+
+`projection` で地球を平らにする方法を変えます。ここではウェブの地図と同じメルカトル図法です。
+
 ## diagrams-diagrameditor
 
 図を描くエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。
@@ -1705,6 +1839,18 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 ## diagrams-diagrameditor--finding
 
 Ctrl+F で、どのページの文字も探せます。隅の全体図には、ページのどこが見えているかが出ます。
+
+## diagrams-diagrameditor--containers
+
+コンテナーには図形を入れられます。図形をドラッグして出し入れでき、コンテナーを動かすと中の図形も一緒に動きます。見出しにある印を押すと折りたためます。
+
+## diagrams-diagrameditor--own-shapes
+
+「マイ図形」にはよく使うものを登録できます。ページで選んでプラスのボタンを押すと登録でき、どのページにも置けます。
+
+## diagrams-diagrameditor--sequence-diagram
+
+「図形を探す」では、すべての種類の図形から名前で探せます。ライフラインにつないだ線の端は、離した高さに固定されます。
 
 ## diagrams-diagrameditor--read-only
 
@@ -1767,3 +1913,64 @@ Ctrl+F で、どのページの文字も探せます。隅の全体図には、�
 ## components-avatarupload--refused
 
 大きすぎるファイルや画像ではないファイルのときは、ボタンの横にそう出る。
+
+## examples-account-settings
+
+アカウントとチームの設定画面です。部品だけで組んであります。`stories/settings/` のファイルをコピーして、`later` の所にアプリのリクエストを書きます。幅の広い窓ではページの一覧が横に並び、スマホではページの一覧から始まります。すぐ反映する設定と、ボタンで保存する設定は、別のページに分けてあります。
+
+## examples-account-settings--profile
+
+ボタンで保存するページです。名前を変えると帯が出ます。
+
+## examples-account-settings--appearance
+
+すぐ反映するページです。保存のボタンも帯もありません。
+
+## examples-account-settings--page-list
+
+スマホで最初に出るページです。幅の広い窓では、この一覧が横に並びます。
+
+## examples-account-settings--saving
+
+保存している間は何も変えられず、ボタンは待っている表示になります。
+
+## examples-account-settings--save-failed
+
+帯が理由を伝えます。入力した内容は残ります。
+
+## examples-account-settings--leave-unsaved
+
+保存していない変更があるままほかのページへ移ろうとすると、先に確かめます。
+
+## examples-account-settings--delete-account
+
+元に戻せない操作です。メールアドレスを入力しないと進めません。
+
+## examples-account-settings--new-api-key
+
+キーを見せるのは 1 回だけです。チェックを入れるまで閉じません。
+
+## components-settingrow
+
+設定 1 つ分の行です。何の設定か、何が変わるかを書き、行の終わりに操作を置きます。
+
+- 続けて並べた行の間には線が入る。`Card` にそのまま入れる
+- ラベルの要る操作は関数で描く。題名が操作のラベルになり、説明も一緒に読み上げられる
+- 幅が狭い所では、操作がひとりでに文の下へ回る。`below` を付けるといつも下に置く
+- `Switch` のようにすぐ反映する設定と、ボタンで保存する欄は、同じページに置かない。ボタンで保存するほうには `UnsavedBar` を付ける
+
+## components-settingrow--rows
+
+スイッチ、リスト、ボタン、見せるだけの値を並べた例です。
+
+## components-settingrow--below
+
+`below` を付けると、操作が文の下で幅いっぱいに広がります。
+
+## components-settingrow--unsaved
+
+`UnsavedBar` です。何かを変えると出て、自分が入っているフォームを送ります。保存した値と欄の値が同じに戻ると消えます。フォーカスは元の場所に戻ります。
+
+## components-settingrow--save-failed
+
+`error` を渡すと、帯の文の代わりに、保存できなかった理由が出ます。入力した内容は残ります。

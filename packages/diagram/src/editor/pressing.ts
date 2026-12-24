@@ -4,6 +4,7 @@ import { isHandle } from '../canvas/handles';
 import { picked } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { endAt } from '../model';
+import { bending, movingText } from './bending';
 import type { Commands } from './commands';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
@@ -17,11 +18,16 @@ const isSide = (name: string | undefined): name is Side =>
 function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | undefined {
   const grip =
     at.target instanceof Element
-      ? at.target.closest<SVGElement>('[data-handle],[data-side],[data-turn],[data-end]')
+      ? at.target.closest<SVGElement>(
+          '[data-handle],[data-side],[data-turn],[data-end],[data-bend],[data-text],[data-fold]',
+        )
       : null;
   if (grip === null) return undefined;
-  const { handle, side, turn, end } = grip.dataset;
+  const { handle, side, turn, end, bend, text, fold } = grip.dataset;
+  if (fold !== undefined) return folding(commands, fold, grip.dataset['open'] !== undefined);
   if (handle !== undefined && isHandle(handle)) return resizing(tools, at, handle);
+  if (bend !== undefined) return bending(tools, at, bend);
+  if (text !== undefined) return movingText(tools, at);
   if (turn !== undefined) return turning(tools, at);
   if (end === 'from' || end === 'to') return reconnecting(tools, end);
   const [id] = tools.editor.selection();
@@ -32,6 +38,19 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
     },
   });
 }
+
+/** A press on the sign of a container, which counts when it is let go there. */
+const folding = (commands: Commands, id: string, isOpen: boolean): Drag => ({
+  move() {
+    // It stays where it is
+  },
+  end(_, hasMoved) {
+    if (!hasMoved) commands.fold(isOpen, [id]);
+  },
+  cancel() {
+    // Nothing was done yet
+  },
+});
 
 function newLine(tools: DragTools, at: Pressed): Drag {
   const { editor } = tools;

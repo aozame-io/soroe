@@ -94,10 +94,48 @@ export type DiagramWords = {
   routes: { straight: string; orthogonal: string; curved: string };
   lineStart: string;
   lineEnd: string;
+  way: string;
+  corner: (number: number) => string;
+  addCorner: string;
+  removeCorner: (number: number) => string;
+  straighten: string;
+  turnAround: string;
+  textAlong: string;
+  textBeside: string;
   page: string;
   grid: string;
   gridSize: string;
   background: string;
+  /** The title over what is about shapes that hold others. */
+  container: string;
+  /** Before the name of the container that the chosen shapes are in. */
+  isIn: string;
+  noContainer: string;
+  /** What a container without a title is called. */
+  containerName: (number: number) => string;
+  /** Whether shapes can be put into this one. */
+  holds: string;
+  fold: string;
+  unfold: string;
+  /** Where the title of a container is. */
+  titleAt: string;
+  titleSides: { top: string; left: string };
+  titleSize: string;
+  /** The color below the title. */
+  body: string;
+  picture: string;
+  /** None of the files that were pasted or let go is a picture. */
+  noPicture: string;
+  ownShapes: string;
+  keepShape: string;
+  /** What a shape of one's own without a text is called. */
+  ownShapeName: (number: number) => string;
+  removeShape: (name: string) => string;
+  ownShapesMenu: string;
+  openLibrary: string;
+  downloadLibrary: string;
+  /** In place of the list while there are none. */
+  noOwnShapes: string;
   layers: string;
   layer: string;
   /** What a layer without a name is called. */
@@ -117,6 +155,13 @@ export type DiagramWords = {
   connector: string;
   otherShape: string;
   shapeNames: ShapeWords;
+  /** Other words that a shape is found by, such as what it stands for. */
+  shapeUses: ShapeWords;
+  /** The titles in the list of shapes. */
+  shapeKinds: Readonly<Record<'general' | 'containers' | 'flowchart' | 'uml' | 'arrows', string>>;
+  /** The field to look for a shape in, and what stands there when there is none. */
+  findShape: string;
+  noShape: string;
   colorNames: Readonly<Record<ColorName, string>>;
   arrowNames: ArrowWords;
   /** The chosen file could not be read. */
@@ -125,7 +170,7 @@ export type DiagramWords = {
 
 /** Words of the app's own: any of ours, and any of those in a group. */
 export type DiagramOwnWords = {
-  readonly [Key in keyof DiagramWords]?: Key extends 'shapeNames' | 'arrowNames'
+  readonly [Key in keyof DiagramWords]?: Key extends 'shapeNames' | 'shapeUses' | 'arrowNames'
     ? DiagramWords[Key]
     : DiagramWords[Key] extends Readonly<Record<string, string>>
       ? Partial<DiagramWords[Key]>
@@ -146,7 +191,10 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
     routes: { ...words.routes, ...own.routes },
+    titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },
+    shapeUses: { ...words.shapeUses, ...own.shapeUses },
+    shapeKinds: { ...words.shapeKinds, ...own.shapeKinds },
     colorNames: { ...words.colorNames, ...own.colorNames },
     arrowNames: { ...words.arrowNames, ...own.arrowNames },
   };

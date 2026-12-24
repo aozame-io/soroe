@@ -14,6 +14,15 @@ export type VoiceWords = {
   micBusy: string;
   micUnsupported: string;
   micFailed: string;
+  /** VoiceCall: the states, the buttons, and what is said for `listening` while the microphone is muted. */
+  voiceStart: string;
+  voiceEnd: string;
+  voiceConnecting: string;
+  voiceListening: string;
+  voiceThinking: string;
+  voiceSpeaking: string;
+  voiceMuted: string;
+  muteMic: string;
 };
 
 export const enVoice: VoiceWords = {
@@ -28,6 +37,14 @@ export const enVoice: VoiceWords = {
   micBusy: 'The microphone could not be used. Close other apps that use it, then try again.',
   micUnsupported: 'This browser cannot record here. Open the page over https, in a newer browser.',
   micFailed: 'The recording could not start. Try again.',
+  voiceStart: 'Start talking',
+  voiceEnd: 'End',
+  voiceConnecting: 'Connecting',
+  voiceListening: 'Listening',
+  voiceThinking: 'Thinking',
+  voiceSpeaking: 'Speaking',
+  voiceMuted: 'Muted',
+  muteMic: 'Mute',
 };
 
 export const jaVoice: VoiceWords = {
@@ -44,6 +61,14 @@ export const jaVoice: VoiceWords = {
   micUnsupported:
     'このブラウザーではここで録音できません。https のページを、新しいブラウザーで開いてください。',
   micFailed: '録音を始められませんでした。もう一度試してください。',
+  voiceStart: '話し始める',
+  voiceEnd: '終了',
+  voiceConnecting: '接続しています',
+  voiceListening: '聞いています',
+  voiceThinking: '考えています',
+  voiceSpeaking: '話しています',
+  voiceMuted: 'ミュート中',
+  muteMic: 'ミュート',
 };
 
 export const zhHansVoice: VoiceWords = {
@@ -57,4 +82,12 @@ export const zhHansVoice: VoiceWords = {
   micBusy: '无法使用麦克风。请关闭正在使用麦克风的其他应用，然后重试。',
   micUnsupported: '此浏览器无法在这里录音。请用较新的浏览器通过 https 打开页面。',
   micFailed: '无法开始录音。请重试。',
+  voiceStart: '开始对话',
+  voiceEnd: '结束',
+  voiceConnecting: '正在连接',
+  voiceListening: '正在聆听',
+  voiceThinking: '正在思考',
+  voiceSpeaking: '正在说话',
+  voiceMuted: '已静音',
+  muteMic: '静音',
 };

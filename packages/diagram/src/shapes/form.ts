@@ -6,8 +6,10 @@ export type Params = Readonly<Record<string, number>>;
 /** A part of a form: `paper` is filled, `shade` a little darker, and `ink` is only a line. */
 export type Part = { readonly path: Path; readonly as: 'paper' | 'shade' | 'ink' };
 export type Form = {
-  /** The edge, which lines end at. */
+  /** What is filled, and its edge, which lines end at. */
   readonly outline: (width: number, height: number, params: Params) => Path;
+  /** The edge that lines end at, when that is not the outline: in one stroke. */
+  readonly edge?: (width: number, height: number, params: Params) => Path;
   /** What is drawn on it. */
   readonly on?: (width: number, height: number, params: Params) => Part[];
   /** Where its text goes, when that is not the whole box. */

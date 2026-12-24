@@ -62,6 +62,7 @@ export const GROUPS: Record<string, Planned[]> = {
       mantine: 'Button.Group',
     },
     { title: 'Rating in stars', have: 'Rating', mantine: 'Rating' },
+    { title: 'Emoji picker', have: 'EmojiPicker' },
     { title: 'Keyboard on the screen', have: 'Keyboard' },
   ],
   '2. Telling': [
@@ -84,6 +85,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Notices from anywhere', have: 'Toasts', mantine: 'Notifications system' },
     { title: 'Meter for an amount', have: 'Meter', aria: 'Meter', mantine: 'Progress' },
     { title: 'Shape while loading', have: 'Skeleton', mantine: 'Skeleton' },
+    { title: 'Row of a setting', have: 'SettingRow' },
+    { title: 'Bar for unsaved changes', have: 'UnsavedBar' },
     {
       title: 'Progress as a ring',
       have: 'ProgressCircle',
@@ -211,6 +214,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Cards in columns', have: 'Board' },
     { title: 'Conversation', have: 'Chat' },
     { title: 'Voice recording', have: 'Recorder' },
+    { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'List that loads more', have: 'List' },
     { title: 'Very long list', have: 'VirtualList', aria: 'Virtualizer' },
@@ -226,5 +230,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Color sample', have: 'ColorSample', aria: 'ColorSwatch', mantine: 'ColorSwatch' },
     { title: 'Eyedropper', have: 'ColorEyeDropper' },
     { title: 'Color picker behind a button', have: 'ColorPopover' },
+    { title: 'Lighter and darker steps of a color', have: 'ColorScale' },
+    { title: 'Colors that go together', have: 'ColorHarmony' },
+    { title: 'Contrast of text', have: 'ColorContrast' },
   ],
 };

@@ -1,98 +1,117 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { TypeIcon } from '#icons';
+import { ImageIcon, TypeIcon } from '#icons';
+import { useRef, useState } from '#jsx';
 
+import { dragIn } from './dragIn';
+import { PICTURES } from './editor/pictures';
 import type { Stage } from './editor/stage';
-import type { PressEvent } from './events';
+import { stampOf } from './editor/templates';
+import { filesOf, valueOf, type FieldEvent, type PressEvent } from './events';
+import { OFFERED, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
 
-/** The shapes that are offered, the most used first. */
-const SHAPES: readonly string[] = [
-  'rectangle',
-  'ellipse',
-  'rhombus',
-  'text',
-  'cylinder',
-  'document',
-  'process',
-  'parallelogram',
-  'person',
-  'cloud',
-  'note',
-  'callout',
-  'cube',
-  'card',
-  'hexagon',
-  'triangle',
-  'trapezoid',
-  'step',
-  'delay',
-  'manualInput',
-  'offPageConnector',
-  'internalStorage',
-  'dataStorage',
-  'tape',
-  'doubleEllipse',
-  'line',
-];
-
-export type PaletteProps = {
+type OfferProps = {
   stage: () => Stage | undefined;
   words: DiagramWords;
-  /** A shape was put on the page by a press. */
-  onAdded: (shape: string) => void;
+  /** Shapes were put on the page by a press. */
+  onAdded: () => void;
+};
+export type PaletteProps = OfferProps & {
+  /** Files were chosen to be put on the page as pictures. */
+  onPictures: (files: readonly File[]) => void;
 };
 
-/** The shapes to put on the page: a press puts one in the middle, a mouse drags one to its place. */
-export function Palette({ stage, words, onAdded }: PaletteProps) {
-  const press = (event: PressEvent, shape: string): void => {
-    // A finger scrolls the list
-    if (event.button !== 0 || event.pointerType === 'touch') return;
-    const { clientX, clientY } = event;
-    const stop = new AbortController();
-    const { signal } = stop;
-    let isDragging = false;
-    const end = (at: PointerEvent, drops: boolean): void => {
-      stop.abort();
-      if (isDragging) stage()?.place(shape, drops ? at : NOWHERE, drops);
-    };
-    document.addEventListener(
-      'pointermove',
-      (at) => {
-        isDragging ||= Math.hypot(at.clientX - clientX, at.clientY - clientY) > 4;
-        if (isDragging) stage()?.place(shape, at, false);
-      },
-      { signal },
-    );
-    document.addEventListener('pointerup', (at) => end(at, true), { signal });
-    document.addEventListener('pointercancel', (at) => end(at, false), { signal });
-  };
+function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: string }) {
+  const name = words.shapeNames[shape] ?? shape;
   return (
-    <div className={s['palette']}>
-      {SHAPES.map((shape) => {
-        const name = words.shapeNames[shape] ?? shape;
-        return (
-          <button
-            key={shape}
-            type="button"
-            className={s['shape']}
-            title={name}
-            aria-label={name}
-            onPointerDown={(event: PressEvent) => press(event, shape)}
-            onClick={() => {
-              stage()?.commands.addToMiddle(shape);
-              onAdded(shape);
-            }}
-          >
-            {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}
-          </button>
-        );
-      })}
+    <button
+      type="button"
+      className={s['shape']}
+      title={name}
+      aria-label={name}
+      onPointerDown={(event: PressEvent) => dragIn(event, stage, stampOf(shape, name))}
+      onClick={() => {
+        const what = stampOf(shape, name);
+        if (typeof what === 'string') stage()?.commands.addToMiddle(what);
+        else stage()?.commands.stamp(what);
+        onAdded();
+      }}
+    >
+      {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}
+    </button>
+  );
+}
+
+function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPictures'>) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={s['shape']}
+        title={words.picture}
+        aria-label={words.picture}
+        onClick={() => fileRef.current?.click()}
+      >
+        <ImageIcon />
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={PICTURES}
+        multiple
+        hidden
+        onChange={(event: FieldEvent) => onPictures(filesOf(event))}
+      />
+    </>
+  );
+}
+
+/** The shapes to put on the page: a press puts one in the middle, a mouse drags one to its place. */
+export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
+  const [wanted, setWanted] = useState('');
+  const offer = { stage, words, onAdded };
+  const found = wanted.trim() === '' ? undefined : shapesFor(wanted, words);
+  return (
+    <div>
+      <div className={s['find']}>
+        <input
+          type="search"
+          className={s['find-field']}
+          aria-label={words.findShape}
+          placeholder={words.findShape}
+          onInput={(event: FieldEvent) => setWanted(valueOf(event))}
+        />
+      </div>
+      {found === undefined ? null : (
+        <div className={s['palette']}>
+          {found.map((shape) => (
+            <OfferedShape key={shape} shape={shape} {...offer} />
+          ))}
+        </div>
+      )}
+      <p className={s['nothing']} role="status">
+        {found?.length === 0 ? words.noShape : ''}
+      </p>
+      {found === undefined
+        ? OFFERED.map(([kind, shapes]) => (
+            <details key={kind} className={s['kind']} open={kind === 'general'}>
+              <summary className={s['kind-name']}>{words.shapeKinds[kind]}</summary>
+              <div className={s['palette']}>
+                {shapes.map((shape) => (
+                  <OfferedShape key={shape} shape={shape} {...offer} />
+                ))}
+                {kind === 'general' ? (
+                  <PictureButton words={words} onPictures={onPictures} />
+                ) : null}
+              </div>
+            </details>
+          ))
+        : null}
     </div>
   );
 }
-/** Beside every drawing: takes the shape that was dragged away again. */
-const NOWHERE = { clientX: -1e6, clientY: -1e6 };

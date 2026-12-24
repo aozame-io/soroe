@@ -197,7 +197,8 @@ function straightOut(from: Port, to: Port): Point[] {
   return withoutStraight([a, { x: b.x, y: a.y }, b]);
 }
 
-/** The points without those where the way does not turn. */
+const isBetween = (a: number, b: number, c: number): boolean => (b - a) * (c - b) >= 0;
+/** The points without those where the way goes straight on. Where it turns back it stays: someone put a point there. */
 export function withoutStraight(points: readonly Point[]): Point[] {
   const out: Point[] = [];
   for (const point of points) {
@@ -206,7 +207,8 @@ export function withoutStraight(points: readonly Point[]): Point[] {
     const isOn =
       a !== undefined &&
       b !== undefined &&
-      ((a.x === b.x && b.x === point.x) || (a.y === b.y && b.y === point.y));
+      ((a.x === b.x && b.x === point.x && isBetween(a.y, b.y, point.y)) ||
+        (a.y === b.y && b.y === point.y && isBetween(a.x, b.x, point.x)));
     if (isOn) out[out.length - 1] = point;
     else out.push(point);
   }

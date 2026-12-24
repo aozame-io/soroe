@@ -95,6 +95,20 @@ export default function OpenPlan() {
 
 在触摸屏上，点按可以选中，选中后可以拖动。单指在其他地方拖动会移动视图，双指可以缩放。
 
+## 图形列表 {#the-list-of-shapes}
+
+图形列表分为五类：基本、容器、流程图、UML 和箭头。上方的“查找图形”会在所有类别中查找，也可以用图形的用途（“判断”“数据库”）或英文名称来查找。
+
+类由标题、字段行和方法行组成，它们是容器中的普通文字：双击即可修改，需要更多字段时复制一行。
+
+画时序图时，把生命线并排放置，在虚线之间画出消息。消息的端点固定在松开时的高度，并随生命线移动。
+
+## 弯折线 {#bending-a-line}
+
+选中一条线后，线上会出现可以拖动的圆点。对于直角线，拖动一段上的圆点会把这一段横向或纵向移开；对于直线，拖动中间的圆点会在那里形成一个拐角。把拐角拖回直线的位置，它就会消失。拖动文字下方的圆点，可以让文字沿着线移动，或者放到线的旁边。
+
+不用鼠标时，可以在格式面板的“线的路径”中完成同样的操作：用数字修改每个拐角的位置，并用按钮添加拐角、反转线的方向，或者恢复自动路径。
+
 ## 对齐、组合与图层 {#lining-up-groups-and-layers}
 
 选中两个或更多对象时，格式面板顶部的按钮可以对齐它们的边或中心，使间距相等（至少三个），或让大小相同。对齐以所选内容整体最外侧的边为准，大小以最大的一个为准。
@@ -102,6 +116,50 @@ export default function OpenPlan() {
 “次序与组合”菜单可以组合和取消组合。点按组合中的图形会选中整个组合，再点按一次则选中其中的图形。这个菜单还可以锁定所选内容：它仍然可见，但在选择“全部解锁”之前不能选中或移动。
 
 没有选中任何内容时，格式面板会列出页面的图层。新内容放入标记的图层。图层可以隐藏、锁定、命名、前后移动，也可以连同上面的所有内容一起删除。选中内容时，同一个面板可以把它移到另一个图层。
+
+## 容器 {#containers}
+
+容器在标题下面放置图形，例如流程中的泳道，或系统的各个部分。图形列表中有标题在顶部和标题在左侧的两种容器。在格式面板中选中“可放入图形”，其他图形也可以成为容器。
+
+把图形拖到容器上时，会出现轮廓，表示图形将放入其中；在容器外松开，图形就会移出。容器中的内容会随容器一起移动、复制和删除。拖动容器时请抓住标题：标题以外的区域用于操作其中的内容。
+
+点按标题上的标记，可以把容器折叠到只剩标题，再点按一次则展开。折叠期间，连到其中图形的线会连到容器上。
+
+不用鼠标时，先选中图形，再在格式面板的“所在容器”中选择容器。这个面板还可以折叠容器，并设置标题的位置和大小，以及标题以外区域的颜色。容器的大小不会随其中的内容变化，空间不够时请自行放大。
+
+## 图片 {#pictures}
+
+可以粘贴图片，把图片文件拖放到图上，或在图形列表中点按“文件中的图片”。支持 PNG、JPEG、GIF、WebP、AVIF 和 SVG。大于 400 像素的图片在页面上会缩小显示，但会原样存入文件，所以大图片会让文件变大。图片的文字显示在图片下方。
+
+## 自己的图形 {#shapes-of-your-own}
+
+图形列表下方的“我的图形”可以保存常用的内容。在页面上选中内容（也可以是多个图形和它们之间的线），然后点按加号按钮。保存的内容和其他图形一样，点按或拖动即可放到页面上。旁边的菜单可以打开和下载图形库，也就是 diagrams.net 用来保存图形的 `.xml` 文件。
+
+如果应用不保存这些图形，关闭页面后它们就会消失。保存的方法如下：
+
+```tsx file=src/OwnShapes.tsx
+import { DiagramEditor, type OwnShape } from '@soroe/diagram/react';
+import { useState } from 'react';
+
+const KEY = 'my-shapes';
+const saved = (): OwnShape[] => JSON.parse(localStorage.getItem(KEY) ?? '[]') as OwnShape[];
+
+export default function OwnShapes() {
+  const [shapes, setShapes] = useState<readonly OwnShape[]>(saved);
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      ownShapes={shapes}
+      onOwnShapesChange={(next) => {
+        localStorage.setItem(KEY, JSON.stringify(next));
+        setShapes(next);
+      }}
+    />
+  );
+}
+```
+
+在应用或脚本中，可以用 `readLibrary` 和 `writeLibrary` 读写图形库文件。
 
 ## 查找与总览 {#finding-your-way}
 
@@ -170,10 +228,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 ## 尚未提供 {#not-here-yet}
 
-手动移动线的拐角、绕开其他图形的线、图形库、PNG 和 PDF，以及多人协作。文件中已有的拐角会照样绘制并保留。
+绕开其他图形的线、云服务的图标、PNG 和 PDF，以及多人协作。
 
 ## 属性 {#props}
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 80898bc845c7 -->
+<!-- translated from: 2accf9b973da -->

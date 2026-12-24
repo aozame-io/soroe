@@ -397,6 +397,8 @@ export const RewindIcon: Icon = (props) => svg(d.rewind, props);
 export const FastForwardIcon: Icon = (props) => svg(d.fastForward, props);
 /** Microphone, record, voice. */
 export const MicIcon: Icon = (props) => svg(d.mic, props);
+/** Mute, microphone, silent. */
+export const MicOffIcon: Icon = (props) => svg(d.micOff, props, false, s.micOff);
 /** Sound, song, note. */
 export const MusicIcon: Icon = (props) => svg(d.music, props);
 

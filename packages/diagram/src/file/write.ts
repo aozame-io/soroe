@@ -34,6 +34,24 @@ function withChild(geometry: XmlElement, as: string, child: XmlElement | undefin
 }
 
 function shapeGeometry(geometry: XmlElement, before: Shape, now: Shape): XmlElement {
+  const { otherSize } = now;
+  const isSame =
+    before.otherSize?.width === otherSize?.width && before.otherSize?.height === otherSize?.height;
+  const placed = placedGeometry(geometry, before, now);
+  if (isSame) return placed;
+  const other =
+    otherSize === undefined
+      ? undefined
+      : el('mxRectangle', {
+          x: numbered(now.box.x),
+          y: numbered(now.box.y),
+          width: numbered(otherSize.width),
+          height: numbered(otherSize.height),
+          as: 'alternateBounds',
+        });
+  return withChild(placed, 'alternateBounds', other);
+}
+function placedGeometry(geometry: XmlElement, before: Shape, now: Shape): XmlElement {
   if (sameBox(before.box, now.box) && sameMaybe(before.placed, now.placed)) return geometry;
   const { x, y, width, height } = now.box;
   const size = { width: numbered(width), height: numbered(height) };

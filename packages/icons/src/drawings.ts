@@ -277,6 +277,8 @@ export const rewind = 'M8 3.5v9L2.5 8ZM13.5 3.5v9L8 8Z';
 export const fastForward = 'M8 3.5v9L13.5 8ZM2.5 3.5v9L8 8Z';
 export const mic =
   'M8 1.5h0a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-0a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5';
+export const micOff =
+  'M8 1.5h0a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-0a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5M2.5 2l11 11.5';
 export const music =
   'M6.5 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM13.5 10.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM6.5 12V3.5l7-1.5v8.5';
 

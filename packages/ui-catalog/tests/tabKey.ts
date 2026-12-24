@@ -1,6 +1,6 @@
 /** Goes through the page of a story with the Tab key, for a11y.test.ts. */
 
-/** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), or on a field's frame only while focused. */
+/** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), along the shape of a map, or on a field's frame only while focused. */
 const FOCUSED = `(() => {
   const el = document.activeElement;
   if (el === null || el === document.body) return null;
@@ -11,7 +11,13 @@ const FOCUSED = `(() => {
   };
   const up = el.matches('textarea, [role="textbox"]') ? [el.parentElement, el.parentElement?.parentElement] : [];
   const frame = up.find(lined);
-  let seen = lined(el) || lined(el.nextElementSibling);
+  // A shape of a map: an outline would be a box around it, so a line is drawn along the shape itself
+  const ring = el.ownerSVGElement?.querySelector('[data-ring="' + (el.dataset.id ?? '') + '"]') ?? null;
+  const ringed = ring !== null && (() => {
+    const { stroke, strokeWidth, vectorEffect } = getComputedStyle(ring);
+    return stroke !== 'none' && vectorEffect === 'non-scaling-stroke' && parseFloat(strokeWidth) >= 2;
+  })();
+  let seen = ringed || lined(el) || lined(el.nextElementSibling);
   if (!seen && frame !== undefined) {
     el.blur();
     seen = !lined(frame);

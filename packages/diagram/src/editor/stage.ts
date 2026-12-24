@@ -9,14 +9,18 @@ import { toSheet, type Size } from '../canvas/view';
 import { measuring } from '../draw/text';
 import type { Diagram } from '../model';
 import { holdClipboard } from './clipboard';
-import { createCommands, type Commands } from './commands';
+import { createCommands, type Commands, type Stamp } from './commands';
+import { containerAt } from './containers';
 import type { DragTools } from './drags';
+import { holdFiles } from './dropping';
 import { createEditor, type Editor } from './editor';
 import { gridMarks } from './gridMarks';
 import { pressKey } from './keys';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
 import { meant, thingAt } from './picking';
+import { picturesOf } from './pictures';
+import { placing } from './placing';
 import { aimAt } from './ports';
 import { beginPress } from './pressing';
 import { createTyping } from './typing';
@@ -36,16 +40,22 @@ export type StageOptions = {
   /** Something that the panels show is another now. */
   onState: () => void;
   save: () => (() => void) | undefined;
+  /** Files were let go or pasted, and none of them is a picture that can be shown. */
+  noPicture: () => void;
   /** Ctrl+F: the field to look for a text in. */
   search: () => void;
 };
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
-  /** Shows a shape that is dragged in from outside where it would land; `undefined` when it left again. */
-  place: (shape: string, at: { clientX: number; clientY: number }, drops: boolean) => void;
+  /** Shows what is dragged in from outside where it would land; `undefined` when it left again. */
+  place: (what: Stamp, at: { clientX: number; clientY: number }, drops: boolean) => void;
+  /** Puts the pictures among the files on the page. */
+  addPictures: (files: readonly Blob[]) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
   mapOn: (place: HTMLElement | undefined) => void;
+  /** Draws from now on: the place for the drawing has the size that it keeps. */
+  appear: () => void;
   destroy: () => void;
 };
 
@@ -70,13 +80,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let guides: Guides = {};
   let touch = false;
   let isDragging = false;
+  let hasAppeared = false;
   let frame = 0;
   let pressed: string | undefined;
   let map: Minimap | undefined;
 
   const draw = (): void => {
     frame = 0;
-    if (paper === undefined || over === undefined) return;
+    if (paper === undefined || over === undefined || !hasAppeared) return;
     const { view, typing, fixed, tool } = editor.state();
     const scene = editor.scene();
     const shown = editor.page();
@@ -202,7 +213,11 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       const id =
         pressed === undefined ? undefined : meant(editor.scene(), pressed, editor.selection());
       if (id !== undefined) commands.type(id);
-      else if (pressed === undefined) commands.type(commands.add('text', pointOf(event)));
+      else if (pressed === undefined) {
+        commands.add('text', pointOf(event));
+        const [added] = editor.selection();
+        if (added !== undefined) commands.type(added);
+      }
     },
     { signal },
   );
@@ -219,31 +234,43 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     { signal },
   );
-  holdClipboard(host, { editor, commands, signal });
+  const addPictures = async (files: readonly Blob[], point?: Point): Promise<void> => {
+    const things = await picturesOf(files, page);
+    if (signal.aborted || editor.state().fixed) return;
+    if (things.length === 0) options.noPicture();
+    else commands.stamp(things, point);
+  };
+  const onPictures = (files: readonly Blob[], point?: Point): void => {
+    void addPictures(files, point);
+  };
+  holdClipboard(host, { editor, commands, onPictures, signal });
+  holdFiles(host, {
+    over(at) {
+      const isFree = at !== undefined && !editor.state().fixed;
+      tools.guide({ home: isFree ? containerAt(editor.scene(), pointOf(at)) : undefined });
+      return isFree;
+    },
+    drop(files, at) {
+      host.focus({ preventScroll: true });
+      onPictures(files, pointOf(at));
+    },
+    signal,
+  });
   const resize = new ResizeObserver(onDraw);
   resize.observe(host);
-  onDraw();
 
   return {
     editor,
     commands,
-    place(shape, at, drops) {
-      const box = host.getBoundingClientRect();
-      const isOver =
-        at.clientX >= box.left &&
-        at.clientX <= box.right &&
-        at.clientY >= box.top &&
-        at.clientY <= box.bottom;
-      editor.draft(undefined);
-      if (!isOver || editor.state().fixed) return;
-      if (drops) {
-        host.focus({ preventScroll: true });
-        commands.add(shape, pointOf(at));
-      } else editor.draft(commands.withNew(shape, pointOf(at)));
-    },
+    place: placing(host, tools, commands, pointOf),
+    addPictures: onPictures,
     mapOn(place) {
       map?.destroy();
       map = place === undefined ? undefined : createMinimap(place, editor, screen);
+      onDraw();
+    },
+    appear() {
+      hasAppeared = true;
       onDraw();
     },
     destroy() {

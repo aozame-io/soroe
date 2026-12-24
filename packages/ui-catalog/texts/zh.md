@@ -401,6 +401,35 @@
 - 需要色相环、可以点选的方形、只有色板或半透明颜色时，把部件放进 `ColorGroup`
 - 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
 
+## components-colorscale
+
+由一种颜色得到的颜色，用于搭建主题：`ColorScale` 给出它的深浅色阶，`ColorHarmony` 给出与它搭配的颜色，`ColorContrast` 说明用它写的文字能否看清。每一个都可以用 `value` 单独使用，放在 `ColorGroup` 里则跟随组里的颜色。
+
+- 每种颜色都附有代码，对比度同时用文字和记号表示：绝不只靠颜色
+- 色阶的明度在视觉上是均匀的，所以两种颜色的第 3 级大致一样亮
+- 不需要界面、只要数值时，`colorScale`、`colorHarmony` 和 `contrastOf` 给出同样的结果
+- 把颜色放进主题之前，先用 `ColorContrast` 检查它上面的文字
+
+## components-colorscale--contrast
+
+用这种颜色写的文字在白底上能否看清，以及反过来的情况。
+
+## components-colorscale--five-steps
+
+较少的色阶。
+
+## components-colorscale--harmony
+
+与一种颜色搭配的颜色，并带有选择取色方式的列表。
+
+## components-colorscale--steps
+
+从最浅到最深的 11 级。原来的颜色也是其中一级，并带有标记。
+
+## components-colorscale--with-picker
+
+与选择器放在同一个组里：色阶、搭配色和对比度都跟随所选的颜色。
+
 ## components-combobox
 
 通过输入，从长列表中查找并选择。要选择多个，用 `MultiSelect`。
@@ -505,6 +534,10 @@
 - `Drawer`：从窗口边缘出现。用于小屏幕上的导航，或所选行的详细内容
 - `ConfirmDialog`：在无法撤销的操作之前询问。标题写明是什么事，按钮写明会做什么（不要写"确定"）。如果可以撤销，就不要询问，在 `Toast` 中放一个"撤销"会更好
 
+## components-drawer--bottom
+
+从底部出现的面板，手机应用里常见。高度随内容而定。把手柄往下拉可以关闭，关闭按钮和 Escape 也可以。
+
 ## components-drawer--confirm-open
 
 展开状态的示例。
@@ -521,6 +554,32 @@
 - 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
 - 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-emojipicker
+
+列出所有可选的表情符号，并可按名称搜索。
+
+- 表情符号由设备绘制，不附带图片和字体。设备没有图形的表情符号会被去掉，因此不会出现空方框
+- 名称和搜索词有英语、日语和中文三种，由应用的语言决定。选择器第一次显示时才加载，没有选择器的应用不会加载
+- 在搜索框中，下箭头键移到表情符号，Enter 选择找到的第一个。在表情符号中用箭头键移动，Home 和 End 移到行的两端
+- 最近使用的表情符号和肤色由应用保存：`onRecentChange`、`onToneChange`
+- `EmojiButton` 在按钮旁边打开选择器。`insertAtCaret` 把表情符号输入到输入框
+
+## components-emojipicker--as-a-reaction
+
+消息下方的回应：带计数的按钮是应用自己的，`EmojiButton` 用来添加新的回应。
+
+## components-emojipicker--in-a-chat-field
+
+放在聊天输入框的工具栏里：把 `EmojiButton` 放进 `tools`，`insertAtCaret` 把表情符号输入到光标原来的位置。选择器关闭，焦点回到输入框。
+
+## components-emojipicker--japanese
+
+日语的例子：语言由 provider 的语言决定，名称、分组和搜索都是日语。平假名能找到片假名的词，英语单词也能找到表情符号。
+
+## components-emojipicker--recent-and-tone
+
+最近使用的表情符号排在最前。肤色会用于所有可以带肤色的表情符号。
 
 ## components-errorpage
 
@@ -1402,6 +1461,29 @@
 - 几百项以内，普通列表更合适
 - 屏幕阅读器会告诉用户这是第几项、共多少项
 
+## components-voicecall
+
+与助手或他人的语音对话：轮到谁、随声音变化的图形、正在说的内容的文字，以及静音和结束按钮。
+
+- `state` 表示轮到谁：`listening`（使用者可以说话）、`thinking`（正在生成回答）、`speaking`（正在播放回答）。`level` 是当前听到的声音的大小
+- `caption` 是正在说的内容的文字：给听不到的人，以及身处嘈杂环境的人看
+- 状态变化时会告诉屏幕阅读器。字幕不会：声音已经在说了
+- 组件只负责显示。打开麦克风（`useMicrophone`）、把声音发送到服务器或模型、播放回答，都由应用来做。`useVoiceLevel` 可以从流中测出 `level` 的值
+
+这一页的故事不听也不说：由一段脚本来改变状态。
+
+## components-voicecall--refused
+
+麦克风没有被允许时，用 `error` 说明原因，按钮可以重新开始。
+
+## components-voicecall--states
+
+单独的 `VoiceOrb`，按状态排列。`listening` 是空心的环，`speaking` 是实心的圆，不靠颜色也能区分。旁边没有文字说明状态时，请加上 `label`。
+
+## components-voicecall--transcript
+
+到目前为止说过的内容，作为聊天消息放在下方。回答在播放期间显示为字幕。
+
 ## charts-barchart
 
 把数量并排比较：`data` 的每一行画一组柱子。
@@ -1685,6 +1767,58 @@
 
 一个不是 PDF 的文件，带有重试的按钮。
 
+## maps-worldmap
+
+按你对各国掌握的内容为国家着色的世界地图。
+
+- 国家用 ISO 3166-1 代码（`JP`）指定。国家名称由浏览器（`Intl.DisplayNames`）按页面语言给出
+- 颜色从不是唯一的标志：图例写出各级的范围，指针停在国家上时显示名称和数值，屏幕阅读器也读到同样的内容，各行还在“数据表”里
+- 按 Tab 进入地图，方向键在国家之间移动，输入字母会移到下一个以该字母开头的国家
+- 轮廓来自 Natural Earth（公有领域）。Natural Earth 按实际控制一个地区的一方来画边界。可以用 `map` 换成你自己的地图
+- 它来自 `@soroe/maps`，是 `@soroe/ui` 之外的一个独立的包
+
+## maps-worldmap--categories
+
+有了 `category`，每个类别有自己的颜色。有了 `patterns`，颜色上叠加线条和圆点，不靠颜色也能区分类别。
+
+## maps-worldmap--one-by-one
+
+`color` 写的是为每个国家单独指定的颜色所在的键。
+
+## maps-worldmap--select
+
+有了 `onSelect`，国家成为选项：点击或按 Enter 选择一个。选中的国家轮廓变粗，屏幕阅读器会读出它已被选中。
+
+## maps-worldmap--zoom
+
+有了 `zoom`，可以用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。
+显示整张地图时，单指滚动页面；放大之后，单指移动地图。
+
+## maps-worldmap--part-of-the-world
+
+`focus` 写上世界某一部分的名称，就把那一部分放进画面。
+
+## maps-worldmap--some-countries
+
+`focus` 写上代码，就把这些国家放进画面；有了 `only`，其他国家不再绘制。
+
+## maps-worldmap--one-country
+
+只有一个国家。轻量地图在这个大小下显得粗糙，所以这个故事使用精细地图（`@soroe/maps/detailed`），应用只在需要的地方加载它。
+
+## maps-worldmap--around-the-pacific
+
+`center` 指定哪条经线在正中，这里是东经 150 度，和日本制作的地图一样。
+地图在地球的另一侧切开，跨过通常边缘的国家（俄罗斯、斐济）保持完整。
+
+## maps-worldmap--small-countries
+
+小得看不见的国家有一个圆点（这里是马耳他、新加坡和斐济）。`markers="all"` 给每个小国都加上，`none` 则都不加。
+
+## maps-worldmap--mercator
+
+`projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
+
 ## diagrams-diagrameditor
 
 绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。
@@ -1702,6 +1836,18 @@
 ## diagrams-diagrameditor--finding
 
 按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+
+## diagrams-diagrameditor--containers
+
+容器中可以放置图形：把图形拖入或拖出，移动容器时其中的图形也会一起移动，点按标题上的标记可以折叠容器。
+
+## diagrams-diagrameditor--own-shapes
+
+“我的图形”可以保存常用的内容：选中后点按加号按钮，就可以放到任何一页上。
+
+## diagrams-diagrameditor--sequence-diagram
+
+“查找图形”会在所有类别的图形中查找。连接到生命线的消息会固定在松开时的高度。
 
 ## diagrams-diagrameditor--read-only
 
@@ -1764,3 +1910,64 @@
 ## components-avatarupload--refused
 
 文件太大或不是图片时，会在按钮旁边说明。
+
+## examples-account-settings
+
+账号和团队的设置页面，全部由组件搭成。复制 `stories/settings/` 中的文件，把应用的请求写在 `later` 的位置即可。宽窗口中页面列表位于侧边，手机上则从页面列表开始。立即生效的设置和需要按钮保存的设置分别放在不同的页面。
+
+## examples-account-settings--profile
+
+需要按钮保存的页面。修改姓名后会出现提示条。
+
+## examples-account-settings--appearance
+
+立即生效的页面。没有保存按钮，也没有提示条。
+
+## examples-account-settings--page-list
+
+手机上最先显示的页面。在宽窗口中，这个列表位于侧边。
+
+## examples-account-settings--saving
+
+保存期间无法进行任何更改，按钮显示为等待状态。
+
+## examples-account-settings--save-failed
+
+提示条会说明原因。已输入的内容会保留。
+
+## examples-account-settings--leave-unsaved
+
+有未保存的更改时前往其他页面，会先进行确认。
+
+## examples-account-settings--delete-account
+
+无法撤销的操作：必须输入邮箱地址才能继续。
+
+## examples-account-settings--new-api-key
+
+密钥只显示一次：勾选之后才能关闭。
+
+## components-settingrow
+
+一项设置占一行：写明是什么设置、会改变什么，并在行尾放置控件。
+
+- 连续排列的行之间会有分隔线。请直接放入 `Card`
+- 需要标签的控件用函数绘制：标题成为控件的标签，说明也会一并朗读
+- 空间较窄时，控件会自动移到文字下方。加上 `below` 则始终放在下方
+- 像 `Switch` 这样立即生效的设置，和需要按钮保存的字段，不要放在同一页面。后者要配上 `UnsavedBar`
+
+## components-settingrow--rows
+
+开关、列表、按钮和仅用于显示的值。
+
+## components-settingrow--below
+
+加上 `below` 后，控件位于文字下方并占满整个宽度。
+
+## components-settingrow--unsaved
+
+`UnsavedBar`：有更改时出现，并提交它所在的表单。保存的值与字段的值恢复一致后消失。焦点会回到原来的位置。
+
+## components-settingrow--save-failed
+
+传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。

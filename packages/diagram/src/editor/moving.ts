@@ -6,8 +6,9 @@ import { picked } from '../canvas/selection';
 import { snapped } from '../canvas/snapping';
 import { boundsOf, type Scene } from '../draw/scene';
 import type { Page } from '../model';
-import { isOnLine, withInner } from '../shapes/place';
-import { copyOf } from './copies';
+import { isOnLine, withInner, type Placed } from '../shapes/place';
+import { containerAt, rehomed } from './containers';
+import { copyOf, topmost } from './copies';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import { moved } from './edits';
 import { meant } from './picking';
@@ -26,6 +27,10 @@ function standing(scene: Scene, ids: readonly string[]): { all: Box[]; others: B
   return { all: boxes(new Set()), others: boxes(going) };
 }
 
+/** What is let go over a container goes into it, and what is let go beside its own comes out. */
+const settled = (next: Page, going: readonly string[], home: Placed | undefined): Page =>
+  rehomed(next, going, home?.shape.id);
+
 /** Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself. */
 export function moving({ editor, guide }: DragTools, from: Pressed, id: string): Drag {
   const before = editor.selection();
@@ -37,6 +42,9 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
   const box = editor.bounds(ids);
   const around = standing(editor.scene(), ids);
   const copy = copyOf(page, ids, { x: 0, y: 0 }, editor.layer());
+  const still = editor.scene();
+  const top = topmost(page, ids);
+  const own = withInner(still.family, top);
   let last: { page: Page; ids: readonly string[] } = { page, ids };
   return {
     move(at) {
@@ -56,10 +64,11 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
         x: onto?.x === undefined ? grid.x : to.x + onto.x,
         y: onto?.y === undefined ? grid.y : to.y + onto.y,
       };
-      guide({ lines: onto?.lines });
+      const home = containerAt(still, sheetAt(editor, at), at.alt ? undefined : own);
+      guide({ lines: onto?.lines, home });
       last = at.alt
-        ? { page: moved(copy.page, copy.ids, by), ids: copy.ids }
-        : { page: moved(page, ids, by), ids };
+        ? { page: settled(moved(copy.page, copy.ids, by), copy.ids, home), ids: copy.ids }
+        : { page: settled(moved(page, ids, by), top, home), ids };
       editor.draft(last.page);
     },
     end(at, hasMoved) {

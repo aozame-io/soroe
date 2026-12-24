@@ -7,6 +7,7 @@ export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Font, Measure } from './draw/text';
 export { DiagramError, readDrawio } from './file/read';
+export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';
 export {
   newDiagram,

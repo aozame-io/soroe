@@ -107,6 +107,27 @@ shows with which.
 On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
 
+## The list of shapes
+
+The list has the shapes in five kinds: general ones, containers, the signs of flowcharts, those of UML, and arrows.
+“Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
+English name in any language.
+
+A class comes with its title, a row for its fields and one for its methods. They are texts in a container, so press one
+twice to write in it, and copy a row for the next field.
+
+For a sequence diagram, place lifelines side by side and draw the messages between their dashed stems. A message stays
+at the height where you let its end go, and moves with the lifeline.
+
+## Bending a line
+
+A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece
+across, and the dot in the middle of a straight piece to make a corner there. A corner that you drag back to the
+straight way is gone. The dot below its text moves the text along the line, or beside it.
+
+The format panel does the same without a mouse. “Way of the line” has the place of each corner in numbers, and
+buttons that add a corner, turn the line around, and let it find its own way again.
+
 ## Lining up, groups and layers
 
 With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the
@@ -120,6 +141,62 @@ everything”.
 With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
+
+## Containers
+
+A container holds shapes under a title: a lane of a flow, for example, or the parts of a system. The list of shapes
+has one with its title on top and one with its title on the left side. Any other shape becomes a container with “Holds
+shapes” in the format panel.
+
+Drag a shape over a container, and an outline shows that it would go in; let go beside it, and the shape comes out.
+What lies in a container moves with it, is copied with it, and is deleted with it. Take hold of the container by its
+title: a press below that is for what lies in it.
+
+The sign at the title folds a container to its title and opens it again. A line to something in a folded container ends
+at the container for that time.
+
+Without a mouse, choose a shape and pick its container under “Lies in” in the format panel. The panel also folds a
+container, and has the side and the size of its title and the color below it. The size of a container does not follow
+what lies in it: make it larger yourself when you need room.
+
+## Pictures
+
+Paste a picture, let its file go over the drawing, or press “Picture from a file” in the list of shapes. PNG, JPEG,
+GIF, WebP, AVIF and SVG can be shown. A picture larger than 400 pixels is made smaller on the page, and goes into the
+file as it is, so large pictures make large files. The text of a picture stands below it.
+
+## Shapes of your own
+
+“My shapes”, below the list of shapes, keeps what you use often. Choose something on the page, several things with the
+lines between them too, and press the button with the plus sign. What is kept goes on the page like the other shapes:
+press it, or drag it to its place. The menu beside it opens and downloads a library, the `.xml` file in which
+diagrams.net keeps shapes as well.
+
+The editor forgets these shapes with the page, unless the app keeps them:
+
+```tsx file=src/OwnShapes.tsx
+import { DiagramEditor, type OwnShape } from '@soroe/diagram/react';
+import { useState } from 'react';
+
+const KEY = 'my-shapes';
+const saved = (): OwnShape[] => JSON.parse(localStorage.getItem(KEY) ?? '[]') as OwnShape[];
+
+export default function OwnShapes() {
+  const [shapes, setShapes] = useState<readonly OwnShape[]>(saved);
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      ownShapes={shapes}
+      onOwnShapesChange={(next) => {
+        localStorage.setItem(KEY, JSON.stringify(next));
+        setShapes(next);
+      }}
+    />
+  );
+}
+```
+
+`readLibrary` and `writeLibrary` read and write the library files in an app or a script.
 
 ## Finding your way
 
@@ -198,8 +275,7 @@ after `@soroe/ui/styles.css`.
 
 ## Not here yet
 
-Corners of a line moved by hand, lines that go around other shapes, libraries of shapes, PNG and PDF, and working on
-a drawing together. Corners that a file already has are drawn and kept.
+Lines that go around other shapes, the icons of cloud services, PNG and PDF, and working on a drawing together.
 
 ## Props
 

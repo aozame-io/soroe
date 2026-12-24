@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
+import { handsOn } from './handsOn';
 import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
 import { cells, fileOf, PAIR } from './samples';
 
@@ -32,48 +33,7 @@ afterAll(async () => {
   await app.stop();
 });
 
-/** What the page says about itself, once `ready` is true there. */
-async function seen<T>(ready: string, value: string): Promise<T> {
-  const look = async (tries: number): Promise<T> => {
-    if (await view.evaluate<boolean>(`Boolean(${ready})`)) return view.evaluate<T>(value);
-    if (tries === 0)
-      throw new Error(
-        `never true in the page: ${ready}\n${await view.evaluate<string>('window.file')}`,
-      );
-    await Bun.sleep(50);
-    return look(tries - 1);
-  };
-  return look(200);
-}
-/** The middle of an element on the screen. */
-const spotOf = async (selector: string): Promise<[number, number]> => {
-  const element = `document.querySelector('${selector}')`;
-  return seen(
-    element,
-    `(() => { const box = ${element}.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`,
-  );
-};
-const click = async (selector: string): Promise<void> => {
-  const [x, y] = await spotOf(selector);
-  await view.click(x, y);
-};
-/** For what lies below the edge of the window, where the mouse of WebView does not reach. */
-const press = (selector: string): Promise<unknown> => {
-  const element = `document.querySelector('${selector}')`;
-  return seen(element, `(${element}.click(), 1)`);
-};
-/** The mouse goes down on one place and up on another. WebView has a click, but no drag of its own. */
-const drag = async (
-  from: readonly [number, number],
-  to: readonly [number, number],
-): Promise<void> => {
-  const at = ([x, y]: readonly [number, number], type: string, buttons: number): Promise<unknown> =>
-    view.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
-  await at(from, 'mousePressed', 1);
-  await at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 'mouseMoved', 1);
-  await at(to, 'mouseMoved', 1);
-  await at(to, 'mouseReleased', 0);
-};
+const { seen, spotOf, click, press, drag } = handsOn(() => view);
 
 describe.each(FRAMEWORKS)('%s', (framework) => {
   test('draws the file, and moves, joins and types as a hand does', async () => {
@@ -181,6 +141,69 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await drag([x, y], [x + 30, y]);
     await seen(`${sight} !== '${before}'`, '1');
     expect(await view.evaluate<number>('window.edits')).toBe(2);
+  }, 30_000);
+
+  test('bends a line with the mouse, and lets it go its own way again', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    const [x, y] = await spotOf('[data-thing="l"]');
+    await view.click(x - 40, y);
+    const [atX, atY] = await spotOf('[data-bend]');
+    await drag([atX, atY], [atX, atY + 80]);
+    expect(await seen<string>('window.edits === 1', 'window.file')).toMatch(
+      /<Array as="points"><mxPoint x="230" y="150"\/>/u,
+    );
+    await seen(`document.querySelector('[aria-label="Corner 1"] input')?.value === '230'`, '1');
+    await press('[aria-label="Let it find its own way"]');
+    expect(await seen<string>('window.edits === 2', 'window.file')).not.toContain('points');
+  }, 30_000);
+
+  test('puts a shape into a container with the mouse, and folds that by its sign', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[data-thing="a"]');
+    await press('[aria-label="Container"]');
+    await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
+    const [x, y] = await spotOf('[data-thing]:last-child');
+    const [fromX, fromY] = await spotOf('[data-thing="a"]');
+    // Left of the arrow beside the container, which is chosen
+    await drag([fromX - 40, fromY], [x, y + 40]);
+    expect(await seen<string>('window.edits === 2', 'window.file')).toMatch(
+      /<mxCell id="a"[^>]*parent="[^"]{2,}"/u,
+    );
+    await click('[data-fold]');
+    expect(await seen<string>('window.edits === 3', 'window.file')).toContain('collapsed="1"');
+    await seen(`document.querySelector('[data-thing="a"]') === null`, '1');
+  }, 30_000);
+
+  test('takes a pasted picture, and keeps what is chosen as a shape to use again', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[data-thing="a"]');
+    await press('[aria-label="Keep what is chosen as a shape"]:not([disabled])');
+    await press('[aria-label="My shapes"] button[title="One"]:not([disabled])');
+    await seen('window.edits === 1', '1');
+    await view.evaluate(`(async () => {
+      const paper = Object.assign(document.createElement('canvas'), { width: 60, height: 30 });
+      const data = new DataTransfer();
+      const blob = await new Promise((done) => paper.toBlob(done, 'image/png'));
+      data.items.add(new File([blob], 'a.png', { type: 'image/png' }));
+      document.querySelector('[role="application"]').focus();
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    })()`);
+    const file = await seen<string>('window.edits === 2', 'window.file');
+    expect(file).toMatch(/shape=image;[^"]*image=data:image\/png,/u);
+    expect(file).toContain('width="60" height="30"');
+  }, 30_000);
+
+  test('finds a shape by what it stands for, and shows the kinds again after that', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[aria-label="Find a shape"]');
+    await view.type('sequence');
+    await seen(`document.querySelector('[title="Rectangle"]') === null`, '1');
+    await click('[title="Lifeline"]');
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain('shape=umlLifeline');
+    await click('[aria-label="Find a shape"]');
+    await view.press('Escape');
+    await press('details:not([open]):has([title="Class"]) > summary');
+    await seen(`document.querySelector('[open] [title="Class"]')`, '1');
   }, 30_000);
 
   // hono/jsx takes the listener of an effect off some 20 ms before it puts the next one on

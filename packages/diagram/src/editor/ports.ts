@@ -5,6 +5,7 @@ import type { Scene } from '../draw/scene';
 import { fixedOn } from '../lines/edge';
 import { endAt, endOn, type End } from '../model';
 import type { Placed } from '../shapes/place';
+import { headOf } from '../shapes/umlForms';
 import { shapeAt } from './picking';
 
 const PORTS: readonly Point[] = [
@@ -15,6 +16,15 @@ const PORTS: readonly Point[] = [
 ];
 export const portsOf = (placed: Placed): { part: Point; point: Point }[] =>
   PORTS.map((part) => ({ part, point: fixedOn(placed, part) }));
+
+/** On a lifeline the height of a message says when it is sent, so it stays where it was let go. */
+function heightOn({ shape, box, rotation }: Placed, { y }: Point): Point | undefined {
+  if (shape.shape !== 'umlLifeline' || rotation !== 0) return undefined;
+  const down = y - box.y;
+  return down > headOf(box.height, shape.params) && down < box.height
+    ? { x: 0.5, y: down / box.height }
+    : undefined;
+}
 
 export type Aim = {
   readonly end: End;
@@ -33,5 +43,8 @@ export function aimAt(
   const over = shapeAt(scene, point, without);
   if (over === undefined) return { end: endOn(pointOnGrid(point, grid)), over };
   const port = portsOf(over).find((one) => distance(one.point, point) <= near);
-  return { end: endAt(over.shape.id, port?.part), over };
+  return {
+    end: endAt(over.shape.id, port?.part ?? heightOn(over, pointOnGrid(point, grid))),
+    over,
+  };
 }

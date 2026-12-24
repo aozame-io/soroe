@@ -862,6 +862,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '選ばれた絵文字で呼ばれます。設定されている肌の色が付いています。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Emoji` になります。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名前と検索の言語。日本語と中国語のほかは英語になります。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肌の色。0 は絵文字そのまま、1（薄い）から 5（濃い）まで。渡すときは `onToneChange` で変えます。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使った絵文字。新しいものが先です。渡すときは `onRecentChange` に来る一覧を持っておきます。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '選んだあとに新しい一覧で呼ばれます。ブラウザーやサーバーに保存するために使います。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    'ピッカーが表示されたときに検索欄へフォーカスを置きます。アプリが自分で作るポップアップで使います。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    'ボタンとピッカーの名前。無ければアプリの言語での `Emoji` になります。`Add a reaction` のように、何のためのボタンかを書きます。',
+  'The side of the button that the picker lines up with.':
+    'ピッカーをボタンのどちら側にそろえるか。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
   'The accounts that were used on this device and not taken off the list.':
     'この端末で使われ、一覧から外されていないアカウント。',
   'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
@@ -993,6 +1015,85 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
+    '地図が何を表すかを短く書きます。読み上げソフトが読む名前と、表のキャプションになります。',
+  'One row for each country you know something about: its code, and what you know, under keys of your choice.':
+    '何か分かっている国ごとに 1 行。国のコードと、分かっていることを、好きなキーで書きます。',
+  "The key of the code of a row: `iso` for `{ iso: 'JP', users: 12 }`. Left out, `country`.":
+    "行の中で国のコードが入っているキー。`{ iso: 'JP', users: 12 }` なら `iso`。省くと `country`。",
+  'The key of a number. The countries are shaded by it, in steps: the more, the stronger.':
+    '数が入っているキー。国はその数で段に分けて塗られ、多いほど濃くなります。',
+  "The key of a kind (`plan` for `{ country: 'JP', plan: 'pro' }`). Each kind has a color of its own.":
+    "種類が入っているキー（`{ country: 'JP', plan: 'pro' }` なら `plan`）。種類ごとに別の色になります。",
+  'The key of a color said for that country alone: a chart color by its number, or any CSS color.':
+    'その国だけの色が入っているキー。チャートの色を番号で書くか、CSS の色を書きます。',
+  'The kinds, with their names and colors, in the order of the legend. Left out, the kinds of `data` as they come.':
+    '種類と、その名前と色。凡例に出る順に書きます。省くと、`data` に出てくる順の種類。',
+  'How many steps the shading has, or where they begin and end (`[0, 10, 100, 1000]`). Left out, 5.':
+    '濃淡の段の数。段の始まりと終わりを書くこともできます（`[0, 10, 100, 1000]`）。省くと 5。',
+  'The color of the shading. Left out, the first chart color.':
+    '濃淡の色。省くと、チャートの 1 番の色。',
+  'Lines and dots over the colors of the kinds, so that they are told apart without color.':
+    '種類の色の上に線や点を重ねます。色が無くても種類を見分けられます。',
+  '`false` takes away the legend.': '`false` にすると凡例が出ません。',
+  '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
+    '`false` にすると、行を表として開くリンクが出ません。読み上げソフトには、どちらでも表が伝わります。',
+  'The heading of the first column of the table. Left out: "Country".':
+    '表の 1 列目の見出し。省くと「国」。',
+  'What the numbers are, such as `Users`: the heading of their column.':
+    '数が何を表すか（`Users` など）。数の列の見出しになります。',
+  'What the kinds are, such as `Plan`: the heading of their column.':
+    '種類が何を表すか（`Plan` など）。種類の列の見出しになります。',
+  'Names of your own, by code. Left out, a country has the name `Intl.DisplayNames` gives it in the language of the page.':
+    '自分で決めた名前を、コードごとに書きます。省くと、`Intl.DisplayNames` がページの言語で出す名前になります。',
+  'The code of the chosen country, or of several.':
+    '選ばれている国のコード。いくつか書くこともできます。',
+  'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
+    '国がクリックされたか、国の上で Enter が押されたとき。これを付けると、国は選べる項目になります。',
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
+    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと世界の全体。",
+  'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
+    '`main` にすると、`focus` の国はいちばん大きい部分とその近くだけで枠に収まります。遠い島や領土は枠に入れません。',
+  'Draws only what is in focus: the countries named, or the countries of that part of the world.':
+    '`focus` に書いたものだけを描きます。名前を挙げた国か、その地域の国です。',
+  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
+    '地図の真ん中に来る経線。経度（`150`）か国のコード（`JP`）で書きます。地図は地球の反対側で切り開かれます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
+  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
+    '地球を平らにする方法。省くと、面積が変わらない `equal-earth`。',
+  'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
+    '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed` か、自分のデータも渡せます。',
+  'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
+    '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
+  'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
+    'ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で、地図を拡大したり動かしたりできます。',
+  'How many times closer the map can get. Left out, 8.': '何倍まで拡大できるか。省くと 8。',
+  'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '名前と数字のロケール（`de-DE` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  'What the rows have under the key of `category`.': '行の `category` のキーに入っている値。',
+  'Its name, for the legend, the hover and the table.':
+    '種類の名前。凡例、ポインターを重ねたときの表示、表に出ます。',
+  'Left out, the kinds take the chart colors in order.':
+    '省くと、種類はチャートの色を順に使います。',
+  'What the steps are: `Shades of the accent color`.':
+    '何の段かを表す名前。例: `Shades of the accent color`',
+  'How many steps, with the color itself as one of them.': '段の数。元の色もそのうちの 1 段です。',
+  'The name of the colors for screen readers, in place of the name of the kind.':
+    '読み上げソフト用の、色の並びの名前。省くと、配色の種類の名前になります。',
+  'Where on the wheel of hues the other colors lie: `complementary` is the one across.':
+    'ほかの色を色相環のどこから取るか。`complementary` は向かい側の色です。',
+  "More than one shows a list to choose the kind from: `['complementary', 'triadic']`.":
+    "2 つ以上を渡すと、種類を選ぶ一覧が出ます。例: `['complementary', 'triadic']`",
+  'Only for a part outside of a `ColorGroup`: the color of the text, as `#5b5bd6`.':
+    '`ColorGroup` の外で単体で使うときだけ指定します。`#5b5bd6` の形の、文字の色。',
+  'The color behind the text: `#ffffff`.': '文字の後ろの色。例: `#ffffff`',
+  'The color is the one behind, and `against` is the color of the text.':
+    'この色を後ろの色として扱い、`against` を文字の色にします。',
+  'Its name for screen readers, in place of `Contrast`.':
+    '読み上げソフト用の名前。省くと `Contrast` になります。',
+  'The text of the sample.': '見本に出す文字。',
+  'For the digits of the number: `ar-EG`.': '数字の書き方を決めるロケール。例: `ar-EG`',
   'Which mail of ./mails.ts.': './mails.ts のどのメールか。',
   '`en`, `ja` or `zh`: the language the mail is written in.':
     '`en`、`ja`、`zh` のどれか。メールを書く言語です。',
@@ -1005,6 +1106,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '1 つから 3 つ。いちばんよく使う操作を最後に書きます。最後の操作が端に来ます。',
   'The row itself.': '行そのもの。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '今の声の大きさ。0 から 1 です。声が大きいほど、まわりの輪が大きくなります。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '何を見せているか。読み上げソフト用です。渡さないと、同じことを書いた文字の横の飾りとして扱われます。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '今聞こえている声の大きさ。0 から 1 です。聞いている間は使う人の声、話している間は答えの声を渡します。',
+  'Other words for the state: `Soroe is speaking`.': '状態を表す別の文。例: `Soroe is speaking`',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '話している内容の文字。使う人の言葉か、答えの言葉を渡します。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    'マイクがミュート中かどうか。`onMuteChange` を渡すと、切り替えるボタンが出ます。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '会話を始めます。状態が `idle` の間に出るボタンで呼ばれます。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '会話を終えます。会話が続いている間に出るボタンで呼ばれます。',
+  'The text of the button that starts: `Start talking`.':
+    '会話を始めるボタンの文字。例: `Start talking`',
+  'The text of the button that ends: `End`.': '会話を終えるボタンの文字。例: `End`',
+  'What went wrong, and what to do about it.': 'うまくいかなかったことと、次にすること。',
+  'More buttons beside mute and end.': 'ミュートと終了の横に足すボタン。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '下に置くもの。ここまでの会話を `ChatMessages` で渡します。',
   'What `usePlayer` gives.': '`usePlayer` が返す値。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '読み上げソフト用のバーの名前。省くと、アプリの言語の「プレイヤー」になります。',
@@ -1215,6 +1338,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
+  'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
   'The name of the files that are downloaded, without `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` は付けません。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
@@ -1236,6 +1364,31 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'すべてのキーで呼ばれます。入力欄がなくても呼ばれるので、ゲームや、アプリが自分で処理するキーに使えます。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '1 行の欄で確定のキーがすること。渡さないときは欄のフォームを送ります。',
+  'The label. Left out only where something else names it, as the title of a `SettingRow`.':
+    'ラベル。省くのは、`SettingRow` の題名のように、ほかのものが名前を付けるときだけです。',
+  'What the setting is, in a few words.': '何の設定かを短い言葉で書きます。',
+  'What it changes, and for whom, below the title.':
+    '何が、だれにとって変わるか。題名の下に出ます。',
+  'At the end of the row: a `Button`, a `Badge`. A control that needs a label is drawn by a function, and the title becomes its label: `(control) => <Switch {...control} />`.':
+    '行の終わりに置くもの。`Button` や `Badge` など。ラベルの要る操作は関数で描き、題名がそのラベルになります。例: `(control) => <Switch {...control} />`',
+  'The control goes below the text and takes the whole width: a text field, a list of choices.':
+    '操作を文の下に置き、幅いっぱいに広げます。入力欄や選択肢の一覧に使います。',
+  'Whether something is changed and not saved. The bar is on the page only then.':
+    '保存していない変更があるかどうか。帯がページに出るのはそのときだけです。',
+  'What the bar says: `You have unsaved changes`.':
+    '帯に出す文。省くと `You have unsaved changes` です。',
+  'Called by the button that saves. Left out, the button sends the form the bar is in, or `form`.':
+    '保存のボタンが呼びます。省くと、ボタンは帯が入っているフォームか `form` のフォームを送ります。',
+  'Called by the button that puts the saved values back.': '保存してある値に戻すボタンが呼びます。',
+  'The id of the form the button sends, where the bar is not inside it.':
+    '帯がフォームの外にあるときに、ボタンが送るフォームの id。',
+  'While it is saved: the button that saves waits, and the other one cannot be pressed.':
+    '保存している間に付けます。保存のボタンは待っている表示になり、もう 1 つのボタンは押せません。',
+  'Why it could not be saved, in place of the text. It is read at once.':
+    '保存できなかった理由。帯の文の代わりに出て、すぐに読み上げられます。',
+  'The name of the button that saves: `Save`.': '保存のボタンの名前。省くと `Save` です。',
+  'The name of the button that puts the saved values back: `Reset`.':
+    '保存してある値に戻すボタンの名前。省くと `Reset` です。',
   'Whose picture it is. Its first letters show while there is none.':
     '誰の画像かを表す名前。画像がない間は、名前の頭文字が出ます。',
   'The picture as it is kept now.': '今保存されている画像。',
@@ -1262,4 +1415,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '枠を丸にします。`Avatar` に出るときの形です。書き出すファイルは四角のままです。',
   "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
     "選べる枠の形。例: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`",
+  '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
+    '`bottom` は、スマホのように下から出るシートです。高さは中身に合わせます。つまみを下に引くと閉じます。閉じるボタンでも閉じます。',
 };

@@ -1,0 +1,190 @@
+/** What part of the map is in the frame: the whole world, a part of it, or one country. */
+import type { MapData } from './geo/data';
+import { latitudesOf, projectionOf, type MapProjection } from './geo/project';
+import { boxAround, longitudesOf, type Box, type DrawnShape, type Piece } from './geo/shapes';
+
+/** A frame in degrees. Where `east` is less than `west`, the frame goes across 180°. */
+export type MapBox = { west: number; south: number; east: number; north: number };
+
+export type MapRegion =
+  | 'africa'
+  | 'antarctica'
+  | 'asia'
+  | 'europe'
+  | 'north-america'
+  | 'oceania'
+  | 'south-america';
+
+/**
+ * What the frame is fitted to: a part of the world by its name, one shape by its code, several
+ * shapes, or a frame in degrees.
+ */
+export type MapFocus = MapRegion | (string & {}) | readonly string[] | MapBox;
+
+/**
+ * The frame of each part of the world. They are frames for looking, not lists of members: the frame
+ * of Europe ends at the Urals, although the data counts all of Russia in Europe.
+ */
+const REGIONS: Record<MapRegion, MapBox> = {
+  africa: { west: -20, south: -36, east: 53, north: 38 },
+  antarctica: { west: -180, south: -90, east: 180, north: -60 },
+  asia: { west: 25, south: -11, east: 150, north: 56 },
+  europe: { west: -25, south: 34, east: 45, north: 72 },
+  'north-america': { west: -170, south: 7, east: -50, north: 84 },
+  oceania: { west: 110, south: -48, east: -150, north: 5 },
+  'south-america': { west: -83, south: -56, east: -33, north: 14 },
+};
+
+const isBox = (focus: MapFocus): focus is MapBox => typeof focus === 'object' && 'west' in focus;
+
+const isRegion = (name: string): name is MapRegion => name in REGIONS;
+
+export const regionOf = (focus: MapFocus | undefined): MapRegion | null =>
+  typeof focus === 'string' && isRegion(focus) ? focus : null;
+
+/** The codes that a focus names, if it names any. */
+export function idsOf(focus: MapFocus | undefined): readonly string[] | null {
+  if (focus === undefined || isBox(focus) || regionOf(focus) !== null) return null;
+  return typeof focus === 'string' ? [focus] : focus;
+}
+
+const frameOf = (focus: MapFocus | undefined): MapBox | null => {
+  if (focus === undefined) return null;
+  if (isBox(focus)) return focus;
+  const region = regionOf(focus);
+  return region === null ? null : REGIONS[region];
+};
+
+/** A longitude as the same place between -180 and 180. */
+const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
+
+/** How wide a frame is in degrees: all the way around when both ends are the same place. */
+const spanOf = ({ west, east }: MapBox): number => (((east - west) % 360) + 360) % 360 || 360;
+
+/**
+ * The meridian in the middle of the map. Said as a number or as the code of a shape, it is that.
+ * Left out, it is the middle of what is in focus, so that a country at the edge of the usual world
+ * map (New Zealand, Fiji, Alaska) is whole; without a focus it is Greenwich.
+ */
+export function centerOf(
+  map: MapData,
+  center: number | string | undefined,
+  focus: MapFocus | undefined,
+): number {
+  const middle = (ids: readonly string[]): number | null => {
+    let stretch: [number, number] | null = null;
+    for (const id of ids) {
+      const own = longitudesOf(map, id);
+      if (own !== null && stretch === null) stretch = own;
+      else if (own !== null && stretch !== null) {
+        // The copy of this shape that is nearest to the others
+        const turn: number =
+          Math.round(((stretch[0] + stretch[1]) / 2 - (own[0] + own[1]) / 2) / 360) * 360;
+        stretch = [Math.min(stretch[0], own[0] + turn), Math.max(stretch[1], own[1] + turn)];
+      }
+    }
+    return stretch === null ? null : (stretch[0] + stretch[1]) / 2;
+  };
+  const found = ((): number | null => {
+    if (typeof center === 'number') return center;
+    if (typeof center === 'string') return middle([center]);
+    const frame = frameOf(focus);
+    if (frame !== null) return spanOf(frame) === 360 ? 0 : frame.west + spanOf(frame) / 2;
+    const ids = idsOf(focus);
+    return ids === null ? 0 : middle(ids);
+  })();
+  return Number.isFinite(found) ? Number(wrap(found ?? 0).toFixed(2)) : 0;
+}
+
+/** A frame in degrees as a rectangle on the sheet: the box around its edges, which may be curved. */
+function boxOf(frame: MapBox, projection: MapProjection, center: number): Box | null {
+  const flat = projectionOf(projection);
+  const span = spanOf(frame);
+  // Where the frame would go over the edge of the sheet, it ends there
+  const west = span === 360 ? -180 : wrap(frame.west - center);
+  const east = Math.min(180, west + span);
+  const STEPS = 16;
+  const corners = Array.from({ length: STEPS + 1 }, (_, at) => at / STEPS).flatMap((part) => {
+    const [lon, lat] = [
+      west + (east - west) * part,
+      frame.south + (frame.north - frame.south) * part,
+    ];
+    return [flat(lon, frame.south), flat(lon, frame.north), flat(west, lat), flat(east, lat)];
+  });
+  return boxAround(corners.map(([x, y]) => ({ x, y, width: 0, height: 0 })));
+}
+
+/** How far two boxes are apart: 0 when they touch or overlap. */
+function gap(a: Box, b: Box): number {
+  const dx = Math.max(0, a.x - (b.x + b.width), b.x - (a.x + a.width));
+  const dy = Math.max(0, a.y - (b.y + b.height), b.y - (a.y + a.height));
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * The largest piece of a shape and what lies close to it: the pieces within a tenth of its size,
+ * and the pieces close to those. France without French Guiana, the United States without Alaska
+ * and Hawaii.
+ */
+export function mainPieces(pieces: readonly Piece[]): Piece[] {
+  const [largest, ...rest] = pieces;
+  if (largest === undefined) return [];
+  const near = Math.hypot(largest.box.width, largest.box.height) / 10;
+  const main = [largest];
+  let left = rest;
+  for (;;) {
+    const found = left.filter((piece) => main.some((one) => gap(one.box, piece.box) <= near));
+    if (found.length === 0) return main;
+    main.push(...found);
+    left = left.filter((piece) => !found.includes(piece));
+  }
+}
+
+/** The whole world on the sheet. */
+export function worldBox(projection: MapProjection): Box {
+  const [south, north] = latitudesOf(projection);
+  return (
+    boxOf({ west: -180, south, east: 180, north }, projection, 0) ?? {
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+    }
+  );
+}
+
+/** A little air around what is in focus, so that a coast does not lie on the frame. */
+function padded(box: Box, world: Box): Box {
+  const pad = Math.max(box.width, box.height, world.width / 400) * 0.04;
+  return {
+    x: box.x - pad,
+    y: box.y - pad,
+    width: box.width + 2 * pad,
+    height: box.height + 2 * pad,
+  };
+}
+
+/** The rectangle of the sheet that the map shows. */
+export function frameBox(
+  shapes: readonly DrawnShape[],
+  projection: MapProjection,
+  center: number,
+  focus: MapFocus | undefined,
+  fit: 'all' | 'main',
+): Box {
+  const world = worldBox(projection);
+  const frame = frameOf(focus);
+  if (frame !== null) {
+    const box = boxOf(frame, projection, center);
+    return box === null || (spanOf(frame) === 360 && frame.north - frame.south >= 150)
+      ? world
+      : padded(box, world);
+  }
+  const ids = idsOf(focus);
+  if (ids === null) return world;
+  const pieces = shapes
+    .filter(({ id }) => ids.includes(id))
+    .flatMap((shape) => (fit === 'main' ? mainPieces(shape.pieces) : shape.pieces));
+  const box = boxAround(pieces.map((piece) => piece.box));
+  return box === null ? world : padded(box, world);
+}
