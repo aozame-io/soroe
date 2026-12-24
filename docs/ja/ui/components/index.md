@@ -35,6 +35,8 @@
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
+- `PageProgress`: [知らせる](./feedback.md#between-pages)
+- `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`: [知らせる](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
@@ -80,4 +82,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 53b84e2f4c1f -->
+<!-- translated from: f6e2a6dcd8df -->

@@ -35,6 +35,8 @@
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
+- `PageProgress`：[反馈](./feedback.md#between-pages)
+- `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`：[反馈](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
 - `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
@@ -79,4 +81,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 53b84e2f4c1f -->
+<!-- translated from: f6e2a6dcd8df -->

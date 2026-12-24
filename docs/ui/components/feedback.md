@@ -144,6 +144,69 @@ export default function Uploading() {
 
 <!-- props: ProgressCircle -->
 
+## Between pages
+
+`PageProgress` is a line that runs along the top of the window while the app goes to another page. Put it once in the layout, and set `busy` from
+your router: with React Router it is `useNavigation().state !== 'idle'`.
+
+```tsx file=src/Layout.tsx
+import { PageProgress } from '@soroe/ui/react';
+import type { ReactNode } from 'react';
+
+export default function Layout({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <>
+      <PageProgress busy={busy} label="Loading the page" />
+      {children}
+    </>
+  );
+}
+```
+
+It shows after 0.3 seconds, so a page that opens quickly shows nothing. It does not say how far it is, because nobody knows. Keep the page before on the
+screen until the next one is there.
+
+<!-- props: PageProgress -->
+
+## Downloads
+
+`useDownloads` fetches files, lets the browser save them, and keeps how far each one is. `DownloadList` shows them, with buttons to stop,
+to try again and to take away.
+
+```tsx file=src/Report.tsx
+import { Button, DownloadList, Stack, useDownloads } from '@soroe/ui/react';
+
+export default function Report() {
+  const { items, start, cancel, retry, remove } = useDownloads();
+  return (
+    <Stack gap="l">
+      <Button onClick={() => start('/reports/2026.pdf', 'Report 2026.pdf')}>Download</Button>
+      <DownloadList
+        label="Downloads"
+        items={items}
+        onCancel={cancel}
+        onRetry={retry}
+        onRemove={remove}
+      />
+    </Stack>
+  );
+}
+```
+
+- The bar needs the size, which the server says with `Content-Length`. Without it, or when the answer is compressed on the way, a ring turns and the
+  text counts what has come
+- To send a header or a body, give `start` a function: `(signal) => fetch(url, { method: 'POST', body, signal })`. Without the `signal` it cannot be
+  stopped
+- `onArrive` gets the file in place of saving it. `describeError` says why one did not arrive, and is given the `Response` when the server refused
+- Call `useDownloads` high up in the app: downloads stop when its component goes away
+- A file is held in memory until all of it is there. For one of several hundred megabytes, use a link with `download`: the browser shows its own
+  progress
+
+`DownloadStatus` shows one download, in a narrow place such as a bar of buttons. If your app fetches in its own way, `readFile` reads the `Response` and
+tells how much has come, and `saveFile` saves the result. Or give the components your own `items`, and leave out `progress` while the size is not known.
+
+<!-- props: DownloadList DownloadStatus Download -->
+
 ## How much there is
 
 `Meter` measures something with an end, such as storage. `text` is what is read out, so say there what the color says:
@@ -343,24 +406,26 @@ export function MemberList({ members, failed, reload }: Props) {
 
 Which name says what, in all components:
 
-| What is going on                         | Where                                                                                                                                                                                                                 | How                                               |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Content is on its way                    | `ListBox`, `RichSelect`, `ComboBox`, `MultiSelect`, `CommandPalette`, `DataGrid`, `Tree`, `TreeSelect`, `Board`, `Schedule`, `List`, `DataTable`, `VirtualList`, `TrackList`, `ChatMessages`, `BarChart`, `LineChart` | `loading`                                         |
-| Content is on its way                    | A card, a panel, your own layout                                                                                                                                                                                      | `Loading`, or a `Skeleton` with it                |
-| Content could not be loaded              | The same components                                                                                                                                                                                                   | `error`, with `onRetry`                           |
-| Content could not be loaded              | A card, a panel, your own layout                                                                                                                                                                                      | `LoadError`                                       |
-| The page could not be shown              | The whole page, or a large part of it                                                                                                                                                                                 | `ErrorPage`                                       |
-| There is nothing                         | `ListBox`, `DataGrid`, `DataTable`                                                                                                                                                                                    | `empty`, often an `Empty`                         |
-| Nothing was found                        | `ComboBox`, `MultiSelect`, `CommandPalette`                                                                                                                                                                           | `countText`                                       |
-| What the user did is under way           | `Button`, `IconButton`, `Switch`, `InlineEdit`, `ConfirmDialog`, `DropZone`                                                                                                                                           | `busy`                                            |
-| What the user did is under way           | A form, a part of the page                                                                                                                                                                                            | `BusyArea`                                        |
-| A message is being sent, or was not sent | `ChatMessage`                                                                                                                                                                                                         | `busy`, `error` with `onRetry`                    |
-| A file is being sent, or was not sent    | `UploadList`, `ChatAttachment`                                                                                                                                                                                        | `busy` with `progress`, `error` with `onRetry`    |
-| What the user did failed                 | Beside what they did                                                                                                                                                                                                  | `Notice` with `alert`, or a toast                 |
-| A value is wrong                         | Fields, `FormField`, `Fieldset`                                                                                                                                                                                       | `invalid` on the field, `error` with the sentence |
-| A picture did not come                   | `Avatar`                                                                                                                                                                                                              | Nothing: it shows the initials                    |
-| A picture did not come                   | `Image`                                                                                                                                                                                                               | `fallback`, with `onRetry`                        |
-| More items are on their way              | `List`, `DataTable`, `VirtualList`                                                                                                                                                                                    | `onLoadMore`, with the same `loading` and `error` |
+| What is going on                              | Where                                                                                                                                                                                                                 | How                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Content is on its way                         | `ListBox`, `RichSelect`, `ComboBox`, `MultiSelect`, `CommandPalette`, `DataGrid`, `Tree`, `TreeSelect`, `Board`, `Schedule`, `List`, `DataTable`, `VirtualList`, `TrackList`, `ChatMessages`, `BarChart`, `LineChart` | `loading`                                         |
+| Content is on its way                         | A card, a panel, your own layout                                                                                                                                                                                      | `Loading`, or a `Skeleton` with it                |
+| Content could not be loaded                   | The same components                                                                                                                                                                                                   | `error`, with `onRetry`                           |
+| Content could not be loaded                   | A card, a panel, your own layout                                                                                                                                                                                      | `LoadError`                                       |
+| The page could not be shown                   | The whole page, or a large part of it                                                                                                                                                                                 | `ErrorPage`                                       |
+| The app goes to another page                  | The top of the window                                                                                                                                                                                                 | `PageProgress`                                    |
+| There is nothing                              | `ListBox`, `DataGrid`, `DataTable`                                                                                                                                                                                    | `empty`, often an `Empty`                         |
+| Nothing was found                             | `ComboBox`, `MultiSelect`, `CommandPalette`                                                                                                                                                                           | `countText`                                       |
+| What the user did is under way                | `Button`, `IconButton`, `Switch`, `InlineEdit`, `ConfirmDialog`, `DropZone`                                                                                                                                           | `busy`                                            |
+| What the user did is under way                | A form, a part of the page                                                                                                                                                                                            | `BusyArea`                                        |
+| A message is being sent, or was not sent      | `ChatMessage`                                                                                                                                                                                                         | `busy`, `error` with `onRetry`                    |
+| A file is being sent, or was not sent         | `UploadList`, `ChatAttachment`                                                                                                                                                                                        | `busy` with `progress`, `error` with `onRetry`    |
+| A file is being downloaded, or did not arrive | `DownloadList`, `DownloadStatus`                                                                                                                                                                                      | `busy` with `progress`, `error` with `onRetry`    |
+| What the user did failed                      | Beside what they did                                                                                                                                                                                                  | `Notice` with `alert`, or a toast                 |
+| A value is wrong                              | Fields, `FormField`, `Fieldset`                                                                                                                                                                                       | `invalid` on the field, `error` with the sentence |
+| A picture did not come                        | `Avatar`                                                                                                                                                                                                              | Nothing: it shows the initials                    |
+| A picture did not come                        | `Image`                                                                                                                                                                                                               | `fallback`, with `onRetry`                        |
+| More items are on their way                   | `List`, `DataTable`, `VirtualList`                                                                                                                                                                                    | `onLoadMore`, with the same `loading` and `error` |
 
 `loading` is never for what the user did, and `busy` never for fetching. Two components show loading in their own way: a `Board` that
 has no card yet shows the shape of one card in each column, and a `Schedule` puts the words beside its title, so that the days do not
