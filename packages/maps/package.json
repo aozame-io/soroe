@@ -1,6 +1,6 @@
 {
   "name": "@soroe/maps",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "private": true,
   "description": "A map of the world for Preact, React and hono/jsx, in the look of Soroe UI: countries colored by a number, a kind or one by one, any part of the world or one country in the frame, any meridian in the middle",
   "keywords": [

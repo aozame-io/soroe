@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-slides",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
   "private": true,
   "description": "Slides for Soroe: an MDX page shown one slide at a time, with the real stories on it",

@@ -1,6 +1,6 @@
 {
   "name": "@soroe/dev-config",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "//private": "npm に出すと決まっている（2026-12-24）。npm に名前を作ってから外す（docs/RELEASE.md「パッケージを足すとき」）。先に外すと、名前が無いので Release が止まる",
   "private": true,
   "description": "The lint and format rules shared by the repositories of aozame-io, for oxlint, oxfmt and Bun. Not needed to use Soroe.",
