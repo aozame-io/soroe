@@ -24,6 +24,8 @@ turns stories into tests in a few ways, all built on the same stories, so you wr
 - **Vitest or bun test**: each story becomes a test case in your existing unit-test run
   ([Vitest and bun test](./integrations/vitest.md)).
 - **Your own tests**: import stories into any test with [portable stories](./integrations/stories-in-unit-tests.md).
+- **Playwright**: tests that you already have can open a story, also in Safari's engine and Firefox
+  ([Stories in end-to-end tests](./integrations/stories-in-end-to-end-tests.md)).
 
 Stories tagged `!test` are left out everywhere. A failed story is reported with its error and the lines of
 your files it came from (`at src/components/Button.tsx:12`).

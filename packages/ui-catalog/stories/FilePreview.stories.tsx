@@ -6,6 +6,7 @@ import { Button, FilePreview, Image, type FilePreviewProps } from '@soroe/ui/pre
 import { useState } from '#jsx';
 
 import { FIRST, type Stored } from './files/data';
+import { textFiles } from './files/textFiles';
 import { inEnglish } from './language';
 
 type Props = FilePreviewProps<Stored>;
@@ -39,6 +40,8 @@ function Shown({ current, onCurrent, ...props }: Props) {
  *   `PdfViewer`
  * - For a file that cannot be shown, return nothing: the sign of its kind and a few words stand there.
  *   Give a way to download it in `actions`
+ * - `viewers` open the rest by the ends of their names. The preview fetches the file from its `source`,
+ *   and says when it is on its way, did not come or is too large
  */
 const meta: Meta<Props> = {
   title: 'Components/FilePreview',
@@ -69,5 +72,18 @@ export const Default: StoryObj<Props> = {
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(opener).toHaveFocus());
+  }),
+};
+
+/** A viewer gets what is in the file, and fills the window below the name. */
+export const Viewers: StoryObj<Props> = {
+  args: {
+    items: FIRST.filter(({ id }) => id === 'notes'),
+    current: 'notes',
+    viewers: [textFiles],
+    source: () => new Blob(['The shelves come on Monday.\nWe open on March 6.']),
+  },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(await canvas.findByText(/We open on March 6/u)).toBeVisible();
   }),
 };

@@ -214,7 +214,12 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     const urlGlobals = urlGlobalsOver(globals, parseArgsParam(params.get('globals')));
     // As in Storybook, an embedded story does not play
     const autoplay = params.get('embed') !== 'true';
-    await controller.select(id, viewMode, { urlArgs, autoplay }, urlGlobals);
+    const show = () => controller.select(id, viewMode, { urlArgs, autoplay }, urlGlobals);
+    const parameters = () => controller.current?.prepared.parameters ?? {};
+    recorder.unhandled(id, await unhandledDuring(show, parameters));
+    // As `test` below; a story meant to be empty has the `!test` tag, and can still be opened
+    const tested = viewMode === 'story' && index.entries[id]?.tags.includes('test') === true;
+    if (tested && pageIsEmpty(document, initialBody)) recorder.renderedNothing(id);
   }
 
   // Expose for automation / test runners.
@@ -226,6 +231,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       controller,
       storiesOf,
       serializable,
+      /** What happened to the story of the URL, once it is done (`@soroe/soroe/playwright` waits for it). */
+      opened: id === null ? undefined : recorder.result(id),
       /**
        * Render one story (loaders, beforeEach, play, a11y) and report what happened. Every story
        * starts from the preview's initial globals; `modeGlobals` (a visual test mode) go on top.
