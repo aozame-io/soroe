@@ -45,6 +45,8 @@ export default function Report() {
 To comment, select text and press the button beside it, or press the plus in the list and then the place. With the
 keyboard, the plus offers the page you are on. Ctrl or ⌘ with Enter sends.
 
+[`CodeViewer` and `DiffViewer`](../code.md#comments) take the same `comments`, for lines of code and of a change.
+
 ## What the app gives
 
 `comments` has the `threads` and a function for each thing that people can do. A function that is left out takes

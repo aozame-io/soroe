@@ -2590,6 +2590,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 标出要讨论的行。传入 `line` 还会滚动到那一行。
 
+## code-codeviewer--with-comments
+
+行上的评论。选择一段代码，或先按列表中的加号再按某一行。
+
 ## code-codeviewer--from-the-middle
 
 文件中间的一段。
@@ -2619,6 +2623,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## code-diffviewer--a-patch
 
 `git diff` 的输出，其中有更改的文件、新文件、移动的文件、删除的文件和一张图片。
+
+## code-diffviewer--with-comments
+
+像审阅时那样，在更改的行上评论。每条评论都针对更改前或更改后的文本。
 
 ## components-csvviewer
 

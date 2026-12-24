@@ -1767,6 +1767,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` leaves out the bar with the name and the buttons.':
     '`false` 时不显示带有名称和按钮的栏。',
   'More buttons for the bar.': '添加到栏中的按钮。',
+  'Comments on lines, which the app keeps: the threads, and what to do with a new one, a reply and the rest.':
+    '行上的评论，由应用保存：传入评论串，以及处理新评论、回复等操作的函数。',
   'Something of yours before the number of a line, such as a mark or a small button.':
     '放在行号前的内容，例如标记或小按钮。',
   'As high as the box it is in, and scrolls inside. Else it is as high as the code.':

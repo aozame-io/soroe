@@ -78,6 +78,15 @@
   background: linear-gradient(var(--row)) var(--soroe-surface);
 }
 
+/* The lines of the comment that is read or written */
+.cell.is-chosen:not(.is-added, .is-removed) {
+  --row: var(--soroe-accent-soft);
+}
+
+.is-chosen > .gutter {
+  box-shadow: inset 3px 0 var(--soroe-accent-mark);
+}
+
 /* Drawn by CSS, so that a copy has the code alone. Screen readers hear the words before the lines */
 .sign {
   width: 1ch;

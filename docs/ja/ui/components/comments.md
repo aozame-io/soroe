@@ -42,6 +42,8 @@ export default function Report() {
 
 コメントを付けるには、文字を選んで横に出るボタンを押すか、一覧のプラスを押してから場所を押します。キーボードでは、プラスを押すと今いるページに付けるボタンが出ます。Ctrl か ⌘ と Enter で送信します。
 
+[`CodeViewer` と `DiffViewer`](../code.md#comments) にも同じ `comments` を渡せます。コードの行と変更点の行にコメントが付きます。
+
 ## アプリが渡すもの {#what-the-app-gives}
 
 `comments` には、`threads` と、使う人ができることごとの関数を渡します。省いた関数のボタンは出ません。`threads` だけなら、コメントは読むだけになります。
@@ -177,4 +179,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: 9877a73cc452 -->
+<!-- translated from: ff353a29d595 -->

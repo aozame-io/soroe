@@ -1,10 +1,12 @@
 /** @jsxImportSource #jsx */
-import { DiffViewer, type DiffViewerProps } from '@soroe/code/preact';
+import { DiffViewer, type DiffPlace, type DiffViewerProps } from '@soroe/code/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
+import type { CommentThread } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
 import { BUTTON } from './sampleCode';
+import { useKept } from './sampleComments';
 import { AFTER, PATCH } from './sampleDiffs';
 
 /**
@@ -54,3 +56,33 @@ export const APatch: Story = {
 };
 
 export const NoChanges: Story = { args: { after: BUTTON } };
+
+const THREADS: CommentThread<DiffPlace>[] = [
+  {
+    id: 'review',
+    place: { side: 'after', line: 15, file: 'src/SaveButton.tsx' },
+    entries: [
+      {
+        id: 'review-1',
+        name: 'Grace Hopper',
+        date: '2026-12-23T09:30:00Z',
+        text: 'Nice, this is easier to read.',
+      },
+    ],
+  },
+];
+
+/** Comments on the lines of a change, as in a review. Each is on the text before or on the one after. */
+export const WithComments: Story = {
+  render: function Commented(args) {
+    return (
+      <div style={{ height: '460px' }}>
+        <DiffViewer {...args} comments={useKept(THREADS)} fill />
+      </div>
+    );
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /^Comment by Grace/u }));
+    await expect(canvas.getByText('Line 15')).toBeVisible();
+  }),
+};
