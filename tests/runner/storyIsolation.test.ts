@@ -127,3 +127,26 @@ test('what a story leaves on the page does not reach the next story', async () =
   expect(errors['d-2-after']).toBe('');
   expect(performance.now() - started).toBeLessThan(8000);
 }, 60_000);
+
+test('the page a story opened may still be loading when the runner goes back', async () => {
+  const spy = spyOn(Bun.WebView.prototype, 'navigate');
+  try {
+    const { results } = await runTests({
+      cwd: dir,
+      renderer: 'vanilla',
+      maxWorkers: 1,
+      timeout: 8000,
+      filter: 'left--d-',
+      // What Chrome says to a navigation that begins at that moment. It is rare, so it is made here
+      onStart: () => {
+        spy.mockClear();
+        spy.mockRejectedValueOnce(new Error('Inspected target navigated or closed'));
+      },
+    });
+    expect(results.map(({ status }) => status)).toEqual(['failed', 'passed']);
+    expect(results[0]?.error).toContain('/nowhere.html');
+    expect(spy).toHaveBeenCalledTimes(2);
+  } finally {
+    spy.mockRestore();
+  }
+}, 60_000);

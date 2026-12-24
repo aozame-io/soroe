@@ -96,9 +96,26 @@ const failed = (id: string, error: string): StoryResult => ({
   a11yMode: 'off',
 });
 
+/** What Chrome answers when the page went away under a call. */
+const GONE = 'navigated or closed';
+
+/**
+ * Shows the catalog again. The page that a story opened may still be on its way in, and Chrome then
+ * drops a navigation that begins meanwhile, so it is asked for again.
+ */
+async function goHome(view: Bun.WebView, tries = 5): Promise<void> {
+  try {
+    await view.navigate(homes.get(view) ?? 'about:blank');
+  } catch (error) {
+    if (tries <= 1 || !(error instanceof Error && error.message.includes(GONE))) throw error;
+    await Bun.sleep(25);
+    await goHome(view, tries - 1);
+  }
+}
+
 /** Every story is tested on the same page, so one that leaves it fails, and the page comes back. */
 async function backFrom(view: Bun.WebView, away: string, id: string): Promise<StoryResult> {
-  await view.navigate(homes.get(view) ?? 'about:blank');
+  await goHome(view);
   return failed(
     id,
     `the story left the page: it opened ${away}. A link or a form in a story must not navigate while it is tested (call event.preventDefault(), or mock the navigation).`,
@@ -106,7 +123,7 @@ async function backFrom(view: Bun.WebView, away: string, id: string): Promise<St
 }
 
 /** The page went away under the story (a reload), as opposed to the story failing. */
-const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
+const navigated = (r: StoryResult): boolean => r.error?.includes(GONE) === true;
 
 /** What a run checks besides the story's own test. */
 export type RunFlags = {
