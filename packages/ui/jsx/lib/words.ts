@@ -9,6 +9,7 @@ import { enChat, type ChatWords } from './wordsChat';
 import { enComments, type CommentWords } from './wordsComments';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
+import { enDevice, type DeviceWords } from './wordsDevice';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enDrag, type DragWords } from './wordsDrag';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
@@ -35,6 +36,7 @@ export type Words = ChatWords &
   ViewerWords &
   MusicWords &
   DashboardWords &
+  DeviceWords &
   DownloadWords &
   DragWords &
   FileWords &
@@ -86,8 +88,6 @@ export type Words = ChatWords &
     menu: string;
     skipToContent: string;
     cancel: string;
-    copy: string;
-    copied: string;
     done: string;
     /** Schedule */
     today: string;
@@ -171,6 +171,7 @@ export const en: Words = {
   ...enFiles,
   ...enInstall,
   ...enDashboard,
+  ...enDevice,
   ...enDownloads,
   ...enDrag,
   ...enMedia,
@@ -214,8 +215,6 @@ export const en: Words = {
   menu: 'Menu',
   skipToContent: 'Skip to the content',
   cancel: 'Cancel',
-  copy: 'Copy',
-  copied: 'Copied',
   done: 'Done',
   today: 'Today',
   previousWeek: 'Previous week',

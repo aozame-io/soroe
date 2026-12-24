@@ -245,6 +245,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Comments on a file', have: 'CommentArea' },
     { title: 'Mark of a comment', have: 'CommentPin' },
     { title: 'Voice recording', have: 'Recorder' },
+    { title: 'Button for the current location', have: 'LocationButton' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'List that loads more', have: 'List' },

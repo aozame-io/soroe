@@ -725,13 +725,28 @@
 - 列用 `edit` 说明如何编辑：文字、数字，或几个选项之一。没有 `edit` 的列，单元格只能读，例如合计
 - 值都是字符串。`onEdit` 会收到新的值，由应用检查后放进行里
 
+## components-copybutton
+
+把文本或图片放进剪贴板。
+
+- 复制成功后会用文字显示，也会告诉屏幕阅读器
+- 没能复制时，会显示原因和接下来该做什么
+- 浏览器只在 `https` 和 `localhost` 上允许复制
+
+## components-copybutton--not-copied
+
+图片没能生成时。原因作为警告显示。要换成别的文字，请传入 `errors`。
+
+## components-copybutton--picture
+
+`image` 可以是文件、地址，或生成文件的函数。复制时会转成所有浏览器都接受的 PNG。
+
 ## components-datalist
 
 一个事物的各个项目和值。要比较多个同类事物，用 `Table`。
 
 - `Avatar`：旁边已经写有名字时加上 `isNamed`，避免同一个名字被读两遍。图片加载失败时显示名字的首字母。团队或项目用 `square`
 - `AvatarGroup`：在很小的地方排列多个人。超过 `max` 的部分显示为数字
-- `CopyButton`：复制成功后会用文字显示，也会读出来
 - `CodeBlock`：代码太长时可以用键盘滚动。在 `label` 中写明是什么代码
 - `Grid`：排成等宽的列。列数由可用宽度决定
 
@@ -1425,6 +1440,20 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-locationbutton
+
+获取设备的当前位置：用来查找附近的店铺，或填写地址。
+
+- 只有按下按钮之后，浏览器才会询问用户；打开页面时不会询问
+- `onLocate` 把位置交给应用，其中有 `latitude`、`longitude` 和以米为单位的误差 `accuracy` 等。组件不会把它发送到任何地方
+- 没能得到位置时，会显示原因和接下来该做什么。请始终留有别的办法，例如填写地址的输入框
+
+本页的故事不会获取你的位置，而是用东京站的位置代替。
+
+## components-locationbutton--refused
+
+用户拒绝时。原因和接下来该做什么会作为警告显示。要换成别的文字，请传入 `errors`。
 
 ## components-recorder
 
@@ -2434,6 +2463,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-diagrameditor--links-and-data
 
 文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
+
+## diagrams-diagrameditor--formulas
+
+文字中的公式由 MathJax 绘制。首次打开含有公式的页面时才会加载 MathJax。写法与 draw.io 相同。
 
 ## diagrams-diagrameditor--office-network
 

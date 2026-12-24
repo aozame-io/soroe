@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useWords } from './context';
-import { CopyButton } from './data';
+import { CopyButton } from './copyButton';
 import { copiedCells, isTooLargeToCopy, type SheetArea } from './sheetNav';
 
 type SheetCopyProps = {

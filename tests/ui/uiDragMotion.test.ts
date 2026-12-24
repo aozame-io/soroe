@@ -38,10 +38,12 @@ const ways = (): string[] =>
     .map(({ el, frames }) => `${el.dataset['dragItem'] ?? ''} ${String(frames[0]?.['translate'])}`);
 const LIST = listHtml('a', '0,0,100,200', ['1', '2', '3']);
 const slow = { duration: () => 30 };
+/** Long enough to look at what is on its way, also on a busy computer. */
+const slower = { duration: () => 400 };
 
 describe('on the way', () => {
   test('the others glide out of the way, and what is let go flies to its place', async () => {
-    told = areaWith(dragArea, LIST, slow);
+    told = areaWith(dragArea, LIST, slower);
     await point('down', [10, 5]);
     await point('move', [10, 35]);
     expect(ways()).toEqual(['2 0px 20px']);
@@ -55,7 +57,7 @@ describe('on the way', () => {
   });
   test('the title of a row fades, and the row is seen at once', async () => {
     const table = listHtml('a', '0,0,100,200', ['1', '2', '3'], 'style="display:table"');
-    told = areaWith(dragArea, table, slow);
+    told = areaWith(dragArea, table, slower);
     await point('down', [10, 5]);
     await point('move', [10, 35]);
     await point('up', [10, 35]);

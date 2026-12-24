@@ -173,4 +173,5 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Large view of a music player': '音乐播放器的大画面',
   'Lyrics that follow the song': '跟随歌曲的歌词',
   'Card of an album': '专辑卡片',
+  'Button for the current location': '当前位置按钮',
 };

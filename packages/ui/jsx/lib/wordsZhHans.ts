@@ -6,6 +6,7 @@ import { zhHansChat } from './wordsChat';
 import { zhHansComments } from './wordsComments';
 import { zhHansCrop } from './wordsCrop';
 import { zhHansDashboard } from './wordsDashboard';
+import { zhHansDevice } from './wordsDevice';
 import { zhHansDownloads } from './wordsDownloads';
 import { zhHansDrag } from './wordsDrag';
 import { zhHansEmoji } from './wordsEmoji';
@@ -35,6 +36,7 @@ export const zhHans: Words = {
   ...zhHansFiles,
   ...zhHansInstall,
   ...zhHansDashboard,
+  ...zhHansDevice,
   ...zhHansDownloads,
   ...zhHansDrag,
   ...zhHansMedia,
@@ -75,8 +77,6 @@ export const zhHans: Words = {
   menu: '菜单',
   skipToContent: '跳到正文',
   cancel: '取消',
-  copy: '复制',
-  copied: '已复制',
   done: '已完成',
   today: '今天',
   previousWeek: '上一周',

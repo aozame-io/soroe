@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { mathjax } from '@soroe/diagram/math';
 import { DiagramEditor } from '@soroe/diagram/preact';
 import { Button, ConfirmDialog, Notice, UiProvider, ja, zhHans } from '@soroe/ui/preact';
 
@@ -121,6 +122,7 @@ export function App({ language, words, session }: AppProps) {
           onChange={(diagram) => session.edit(diagram)}
           onOpen={() => session.open()}
           onSave={() => void session.save()}
+          formulas={mathjax}
         />
         {asked === undefined ? null : (
           <ConfirmDialog

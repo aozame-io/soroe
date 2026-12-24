@@ -5,7 +5,7 @@ also has a table of the props, made from the source.
 
 ## Do something
 
-- `Button`, `ButtonLink`, `ButtonGroup`, `IconButton`, `ToggleButton`, `CopyButton`: [Buttons](./buttons.md)
+- `Button`, `ButtonLink`, `ButtonGroup`, `IconButton`, `ToggleButton`, `CopyButton`, `useCopy`: [Buttons](./buttons.md)
 - `Menu`, a button with a list of actions: [Menus, dialogs and popovers](./overlays.md#a-list-of-actions)
 - `CommandPalette`, all actions by name: [Menus, dialogs and popovers](./overlays.md#all-actions-by-name)
 - `Tool`, `ToolButton`, `ToolMenu`, `ToolSelect`, `ToolSeparator`: [Toolbars](./toolbars.md)
@@ -23,6 +23,7 @@ also has a table of the props, made from the source.
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
+- `LocationButton`, `useCurrentLocation`: [Location](./location.md)
 
 ## Choose something
 
