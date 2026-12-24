@@ -154,6 +154,10 @@
 
 放在文件夹名称旁边的例子：按钮显示所选的图标，按下另一个图标后选择器关闭。
 
+## components-iconpicker--drawn-again
+
+`PickedIcon` 根据保存的值绘制已选图标的例子，大小与文字一致。
+
 ## components-iconpicker--chosen
 
 已经选好图标时的例子：选择器打开时停在该图标的位置，并以所选的样式和颜色显示。

@@ -130,3 +130,25 @@ export const BesideAName: Story = {
     await waitFor(() => expect(opener.querySelector('path')).not.toBeNull());
   }),
 };
+
+const KEPT: [name: string, icon: IconValue][] = [
+  ['Travel', { name: 'GlobeIcon', iconStyle: 'solid', color: '#3178d8' }],
+  ['Favorites', { name: 'StarIcon', iconStyle: 'duotone', color: '#c9660a' }],
+  ['Photos', { name: 'CameraIcon', iconStyle: 'line' }],
+];
+
+/** Icons that were chosen and kept, drawn by `PickedIcon` from their values, as large as the text. */
+export const DrawnAgain: Story = {
+  render: () => (
+    <Stack gap="s">
+      {KEPT.map(([name, icon]) => (
+        <span key={name}>
+          <PickedIcon {...icon} /> {name}
+        </span>
+      ))}
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('svg path')).not.toHaveLength(0));
+  },
+};
