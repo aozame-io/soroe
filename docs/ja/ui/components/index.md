@@ -18,6 +18,7 @@
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
+- `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 
 ## 選ぶ {#choose-something}
 
@@ -71,4 +72,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
 
-<!-- translated from: f44a78c7cf94 -->
+<!-- translated from: cde1ee4da517 -->

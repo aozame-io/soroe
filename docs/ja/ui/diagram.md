@@ -119,6 +119,40 @@ export default function OpenPlan() {
 
 マウスを使わないときは、図形を選び、書式のパネルの「入っている所」でコンテナーを選びます。このパネルではコンテナーを折りたたむほか、見出しの位置と大きさ、見出し以外の部分の色を変えられます。コンテナーの大きさは中の図形に合わせて変わらないので、場所が足りないときは自分で広げてください。
 
+## 画像 {#pictures}
+
+画像を入れるには、画像を貼り付けるか、ファイルを図の上にドロップするか、図形の一覧の「ファイルの画像」から選びます。表示できる形式は PNG、JPEG、GIF、WebP、AVIF、SVG です。400 ピクセルより大きい画像はページの上では縮めて表示します。ファイルには元の画像がそのまま入るので、大きい画像を入れるとファイルも大きくなります。画像に書いた文字は画像の下に出ます。
+
+## 自分で作った図形 {#shapes-of-your-own}
+
+図形の一覧の下にある「マイ図形」に、よく使うものを登録できます。ページの上で選んでから、プラスのボタンを押します。複数の図形をまとめて選べば、間の線も一緒に登録されます。登録したものはほかの図形と同じように、押すかドラッグしてページに置きます。隣のメニューではライブラリのファイルを開いたりダウンロードしたりできます。diagrams.net が図形を保存する `.xml` ファイルと同じ形式です。
+
+登録した図形は、アプリが保存しなければページを閉じたときに消えます。保存するには次のように書きます。
+
+```tsx file=src/OwnShapes.tsx
+import { DiagramEditor, type OwnShape } from '@soroe/diagram/react';
+import { useState } from 'react';
+
+const KEY = 'my-shapes';
+const saved = (): OwnShape[] => JSON.parse(localStorage.getItem(KEY) ?? '[]') as OwnShape[];
+
+export default function OwnShapes() {
+  const [shapes, setShapes] = useState<readonly OwnShape[]>(saved);
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      ownShapes={shapes}
+      onOwnShapesChange={(next) => {
+        localStorage.setItem(KEY, JSON.stringify(next));
+        setShapes(next);
+      }}
+    />
+  );
+}
+```
+
+アプリやスクリプトでライブラリのファイルを読み書きするときは、`readLibrary` と `writeLibrary` を使います。
+
 ## 探すと見渡す {#finding-your-way}
 
 図の上で Ctrl+F を押すか「文字を探す」を押すと、すべてのページの文字を、大文字と小文字を区別せずに探せます。Enter で次へ、Shift+Enter で前へ移り、Esc で検索を閉じます。隠したものとロックしたものは見つかりません。
@@ -186,10 +220,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 ## まだないもの {#not-here-yet}
 
-ほかの図形をよける線、図形のライブラリ、PNG と PDF、共同編集はまだありません。
+ほかの図形をよける線、クラウドサービスのアイコン、PNG と PDF、共同編集はまだありません。
 
 ## Props {#props}
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: aae5930e8e75 -->
+<!-- translated from: d124508dbb09 -->

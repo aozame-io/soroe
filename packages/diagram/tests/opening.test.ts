@@ -21,6 +21,7 @@ test('the drawing is not on the screen before it is told to appear', async () =>
       states += 1;
     },
     save: () => undefined,
+    noPicture: () => undefined,
     search: () => undefined,
   });
   stage.commands.add('rectangle', { x: 0, y: 0 });

@@ -174,6 +174,25 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(`document.querySelector('[data-thing="a"]') === null`, '1');
   }, 30_000);
 
+  test('takes a pasted picture, and keeps what is chosen as a shape to use again', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[data-thing="a"]');
+    await press('[aria-label="Keep what is chosen as a shape"]:not([disabled])');
+    await press('[aria-label="My shapes"] button[title="One"]:not([disabled])');
+    await seen('window.edits === 1', '1');
+    await view.evaluate(`(async () => {
+      const paper = Object.assign(document.createElement('canvas'), { width: 60, height: 30 });
+      const data = new DataTransfer();
+      const blob = await new Promise((done) => paper.toBlob(done, 'image/png'));
+      data.items.add(new File([blob], 'a.png', { type: 'image/png' }));
+      document.querySelector('[role="application"]').focus();
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    })()`);
+    const file = await seen<string>('window.edits === 2', 'window.file');
+    expect(file).toMatch(/shape=image;[^"]*image=data:image\/png,/u);
+    expect(file).toContain('width="60" height="30"');
+  }, 30_000);
+
   // hono/jsx takes the listener of an effect off some 20 ms before it puts the next one on
   test('the search hears its keys also while it draws what a letter has changed', async () => {
     await view.navigate(`${app.url}${framework}.html`);
