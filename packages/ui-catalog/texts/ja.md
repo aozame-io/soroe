@@ -2410,6 +2410,10 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 
 図形の文字の中の名前に、データが入ります。`readOnly` を付けた図では、図形をクリックするとリンクが開きます。
 
+## diagrams-diagrameditor--formulas
+
+文字の中の数式を MathJax で描きます。MathJax は、数式のあるページを最初に開いたときに読み込みます。書き方は draw.io と同じです。
+
 ## diagrams-diagrameditor--office-network
 
 オフィスの機器と、機器をつなぐケーブルです。ほかの機器は、図形の一覧の「ネットワーク」にあります。

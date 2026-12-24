@@ -188,7 +188,7 @@ Some of it looks different here than in the program the file comes from:
 - Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
 - A label with several looks in it (one bold word, for example) becomes one look when its text is edited here.
-- Formulas are drawn as plain text.
+- Formulas are drawn as plain text, unless the app brings [MathJax](#formulas).
 
 ## With a mouse
 
@@ -414,6 +414,48 @@ and `%%owner%` is drawn as `%owner%`.
 
 `drawSvg` and the download as SVG put the links that may be opened and the tooltips into the picture. Data goes there only
 as a part of a text or a tooltip. In a `.drawio` file, all of it is where diagrams.net has it.
+
+## Formulas
+
+A text can have formulas in it, written as in diagrams.net. [MathJax](https://www.mathjax.org) draws them. The app installs
+it and passes `mathjax` on:
+
+```sh
+bun add mathjax-full
+```
+
+```tsx file=src/Proof.tsx
+import { mathjax } from '@soroe/diagram/math';
+import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
+
+export default function Proof({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Proof" defaultDiagram={diagram} formulas={mathjax} />;
+}
+```
+
+With nothing chosen, the format panel then has “Formulas”, which turns them on for the page. MathJax is about 600 KB when
+it is sent compressed, and is loaded with the first page that has them turned on. Without `formulas`, and when MathJax
+cannot be loaded, they stay as they are written.
+
+| Written as            | What it is                                                            |
+| --------------------- | --------------------------------------------------------------------- |
+| `\(a^2 + b^2\)`       | TeX in the line                                                       |
+| `$$\frac{a}{b}$$`     | TeX on a line of its own; also between `\[` and `\]`                  |
+| `` `sum_(i=1)^n i` `` | [AsciiMath](https://asciimath.org) in the line, between two backticks |
+
+A formula has the color and the size of the text around it, and is never broken over two lines. While you write on a shape,
+you see what is written. What MathJax cannot read stays as it is written too. TeX has the commands of AMS, `\ce` for
+chemistry, `\cancel` and `\boldsymbol`. There is no `\newcommand`, `\href` or `\color`.
+
+Pictures and prints from the File menu show the formulas too, as shapes that need no font. Only letters that MathJax
+has no shapes for, such as Japanese ones, are in a font of the reader's. In code, pass on what `mathjax` gives:
+
+```tsx nocheck
+import { mathjax } from '@soroe/diagram/math';
+import { drawSvg } from '@soroe/diagram/react';
+
+const svg = drawSvg(diagram, { formulas: await mathjax() });
+```
 
 ## Finding your way
 

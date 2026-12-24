@@ -18,6 +18,7 @@ import { PageTabs } from './pageTabs';
 import { printDiagram } from './printing';
 import { SearchBar } from './searchBar';
 import { ShapesPanel } from './shapesPanel';
+import { useFormulas } from './useFormulas';
 import { wordsOf } from './words';
 
 import s from './diagram.module.css';
@@ -130,6 +131,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage?.mapOn(mapRef.current ?? undefined);
   }, [stage, mapped]);
 
+  useFormulas(stage, props.formulas, () => setFailed('noFormulas'));
+
   const open = async (event: FieldEvent): Promise<void> => {
     const [file] = filesOf(event);
     if (file === undefined || stage === undefined) return;
@@ -146,7 +149,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const save = async (kind: DownloadKind): Promise<void> => {
     if (stage === undefined) return;
     const now = stage.editor.diagram();
-    setFailed(await download(kind, now, now.pages.indexOf(stage.editor.page()), name));
+    const page = now.pages.indexOf(stage.editor.page());
+    setFailed(await download(kind, now, { page, name, formulas: stage.editor.formulas() }));
   };
   /** Where there is no room for both beside the drawing, one takes the place of the other. */
   const toggle = (which: 'shapes' | 'format'): void => {
@@ -194,7 +198,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
           void save(kind);
         }}
         onPrint={() => {
-          if (stage !== undefined) printDiagram(stage.editor.diagram(), name);
+          if (stage !== undefined)
+            printDiagram(stage.editor.diagram(), name, stage.editor.formulas());
         }}
       />
       <input
@@ -254,7 +259,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </div>
         {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
           <aside className={s['format']} aria-label={words.format}>
-            <FormatPanel editor={editor} commands={stage.commands} words={words} />
+            <FormatPanel
+              editor={editor}
+              commands={stage.commands}
+              words={words}
+              math={props.formulas !== undefined}
+            />
           </aside>
         )}
       </div>

@@ -1617,6 +1617,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
+  'What draws the formulas in the texts: `mathjax` from `@soroe/diagram/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
+    '绘制文字中公式的函数：传入 `@soroe/diagram/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':

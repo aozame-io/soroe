@@ -37,6 +37,14 @@ test('everything the page and the manifest name is there, by a relative path', a
   expect(await Bun.file(join(out, 'manifest.webmanifest')).json()).toEqual(manifest);
 });
 
+test('what draws formulas is in a file of its own, and its license is there', async () => {
+  const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  expect(Bun.file(join(out, main)).size).toBeLessThan(1_000_000);
+  const parts = files.filter((file) => file.startsWith('part-'));
+  expect(parts.some((file) => Bun.file(join(out, file)).size > 1_000_000)).toBe(true);
+  expect(await Bun.file(join(out, 'licenses.txt')).text()).toContain('Apache License');
+});
+
 test('the service worker keeps every file but itself', async () => {
   const worker = await Bun.file(join(out, 'sw.js')).text();
   for (const file of files.filter((name) => name !== 'sw.js' && name !== 'index.html'))

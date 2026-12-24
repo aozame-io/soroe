@@ -20,6 +20,7 @@ import {
 import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
 import { colored } from './dark';
+import { measureOn } from './text';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
 export type Laid = {
@@ -116,7 +117,9 @@ function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions):
 }
 
 /** Lays the page out, ready to be drawn. What did not change since `before` is taken from there. */
-export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene {
+export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
+  // With and without formulas, the same text looks different
+  const before = (last?.page.math === true) === (page.math === true) ? last : undefined;
   const family = familyOf(page.things);
   const order = painted(family);
   const placed = new Map<string, Placed>();
@@ -229,7 +232,8 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     const old = was === undefined || was === now ? undefined : marked.get(was);
     if (old !== undefined && shiftOf(was, now) !== undefined) marked.set(now, movedMark(old, now));
   }
-  return withMarks({ page, family, order, placed, lines }, options);
+  const measure = measureOn(page, options.measure);
+  return withMarks({ page, family, order, placed, lines }, { ...options, measure });
 }
 
 /** The box around a thing as it is seen on the sheet. */

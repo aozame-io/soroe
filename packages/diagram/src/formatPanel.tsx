@@ -214,7 +214,12 @@ function TextPart({
 }
 
 /** How the chosen things look and where they are; with nothing chosen, the page. */
-export function FormatPanel({ editor, commands, words }: PanelProps & { commands: Commands }) {
+export function FormatPanel({
+  editor,
+  commands,
+  words,
+  math,
+}: PanelProps & { commands: Commands; math: boolean }) {
   const chosen = editor.chosen();
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
@@ -222,7 +227,7 @@ export function FormatPanel({ editor, commands, words }: PanelProps & { commands
   if (first === undefined)
     return (
       <>
-        <PagePart editor={editor} words={words} />
+        <PagePart editor={editor} words={words} math={math} />
         <LayoutPart commands={commands} words={words} />
         <LayersPart editor={editor} words={words} />
       </>

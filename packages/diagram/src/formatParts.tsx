@@ -123,7 +123,7 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
 }
 
 /** The page, while nothing on it is chosen. */
-export function PagePart({ editor, words }: PanelProps) {
+export function PagePart({ editor, words, math }: PanelProps & { math: boolean }) {
   const page = editor.page();
   const set = (change: Partial<Page>, group?: string): void => {
     editor.edit((now) => ({ ...now, ...change }), group === undefined ? {} : { group });
@@ -141,6 +141,15 @@ export function PagePart({ editor, words }: PanelProps) {
       >
         {words.whitePaper}
       </Choice>
+      {math ? (
+        <Choice
+          type="checkbox"
+          checked={page.math === true}
+          onChange={(on: boolean) => set({ math: on ? true : undefined })}
+        >
+          {words.formulas}
+        </Choice>
+      ) : null}
       <NumberRow
         label={words.gridSize}
         value={page.gridSize}

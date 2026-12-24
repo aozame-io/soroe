@@ -2405,6 +2405,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
 
+## diagrams-diagrameditor--formulas
+
+文字中的公式由 MathJax 绘制。首次打开含有公式的页面时才会加载 MathJax。写法与 draw.io 相同。
+
 ## diagrams-diagrameditor--office-network
 
 办公室的设备以及连接它们的线缆。图形列表的“网络”中还有更多设备。
