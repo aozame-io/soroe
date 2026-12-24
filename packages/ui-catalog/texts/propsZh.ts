@@ -983,6 +983,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '一到三个，最常用的放在最后：它在边上。',
   'The row itself.': '行本身。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '当前声音的大小，从 0 到 1：声音越大，周围的环越大。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '显示的是什么，供屏幕阅读器使用。不传时，它只是旁边那段相同文字的装饰。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '当前听到的声音的大小，从 0 到 1：聆听时是使用者的声音，说话时是回答的声音。',
+  'Other words for the state: `Soroe is speaking`.': '表示状态的其他文字：`Soroe is speaking`。',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '正在说的内容的文字：使用者的话，或回答的话。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    '麦克风是否静音。传入 `onMuteChange` 后，会显示切换它的按钮。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '开始对话：状态为 `idle` 时显示的按钮会调用它。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '结束对话：对话进行期间显示的按钮会调用它。',
+  'The text of the button that starts: `Start talking`.': '开始按钮的文字：`Start talking`。',
+  'The text of the button that ends: `End`.': '结束按钮的文字：`End`。',
+  'What went wrong, and what to do about it.': '出了什么问题，以及该怎么做。',
+  'More buttons beside mute and end.': '静音和结束旁边的其他按钮。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '放在下方的内容：用 `ChatMessages` 显示到目前为止的对话。',
   'What `usePlayer` gives.': '`usePlayer` 返回的值。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',

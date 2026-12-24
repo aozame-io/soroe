@@ -17,6 +17,7 @@
 - `FormField`、`Fieldset`、标签、提示和错误：[表单](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`：[聊天](./chat.md)
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
+- `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
 
 ## 选择 {#choose-something}
 
@@ -69,4 +70,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
 
-<!-- translated from: be653c5c6ed2 -->
+<!-- translated from: cde1ee4da517 -->

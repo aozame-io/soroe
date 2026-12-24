@@ -1023,6 +1023,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '1 つから 3 つ。いちばんよく使う操作を最後に書きます。最後の操作が端に来ます。',
   'The row itself.': '行そのもの。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '今の声の大きさ。0 から 1 です。声が大きいほど、まわりの輪が大きくなります。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '何を見せているか。読み上げソフト用です。渡さないと、同じことを書いた文字の横の飾りとして扱われます。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '今聞こえている声の大きさ。0 から 1 です。聞いている間は使う人の声、話している間は答えの声を渡します。',
+  'Other words for the state: `Soroe is speaking`.': '状態を表す別の文。例: `Soroe is speaking`',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '話している内容の文字。使う人の言葉か、答えの言葉を渡します。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    'マイクがミュート中かどうか。`onMuteChange` を渡すと、切り替えるボタンが出ます。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '会話を始めます。状態が `idle` の間に出るボタンで呼ばれます。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '会話を終えます。会話が続いている間に出るボタンで呼ばれます。',
+  'The text of the button that starts: `Start talking`.':
+    '会話を始めるボタンの文字。例: `Start talking`',
+  'The text of the button that ends: `End`.': '会話を終えるボタンの文字。例: `End`',
+  'What went wrong, and what to do about it.': 'うまくいかなかったことと、次にすること。',
+  'More buttons beside mute and end.': 'ミュートと終了の横に足すボタン。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '下に置くもの。ここまでの会話を `ChatMessages` で渡します。',
   'What `usePlayer` gives.': '`usePlayer` が返す値。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '読み上げソフト用のバーの名前。省くと、アプリの言語の「プレイヤー」になります。',

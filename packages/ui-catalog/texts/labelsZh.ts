@@ -242,6 +242,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'With Opacity': '半透明颜色',
   'Channels And Formats': 'RGB 与写法',
   Compact: '按钮打开',
+  Transcript: '对话记录',
   Steps: '深浅色阶',
   'Five Steps': '5 级',
   Harmony: '搭配色',
