@@ -1,6 +1,9 @@
 /** The words of the parts that ask the browser for something. They are part of `Words` (./words.ts). */
 export type DeviceWords = {
-  /** CopyButton: why nothing was copied, and what to do next. */
+  /** CopyButton */
+  copy: string;
+  copied: string;
+  /** Why nothing was copied, and what to do next. */
   copyDenied: string;
   copyUnsupported: string;
   copyFailed: string;
@@ -16,6 +19,8 @@ export type DeviceWords = {
 };
 
 export const enDevice: DeviceWords = {
+  copy: 'Copy',
+  copied: 'Copied',
   copyDenied: 'The browser did not allow copying. Try again, or copy it by hand.',
   copyUnsupported:
     'This browser cannot copy it here. Copy it by hand, or open the page over https in a newer browser.',
@@ -32,6 +37,8 @@ export const enDevice: DeviceWords = {
 };
 
 export const jaDevice: DeviceWords = {
+  copy: 'コピー',
+  copied: 'コピーしました',
   copyDenied:
     'ブラウザーがコピーを許可しませんでした。もう一度試すか、手で選んでコピーしてください。',
   copyUnsupported:
@@ -49,6 +56,8 @@ export const jaDevice: DeviceWords = {
 };
 
 export const zhHansDevice: DeviceWords = {
+  copy: '复制',
+  copied: '已复制',
   copyDenied: '浏览器不允许复制。请重试，或手动选中后复制。',
   copyUnsupported:
     '此浏览器无法在这里复制。请手动选中后复制，或用较新的浏览器通过 https 打开页面。',

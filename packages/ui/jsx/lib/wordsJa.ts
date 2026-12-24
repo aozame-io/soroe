@@ -19,6 +19,7 @@ import { jaMusic } from './wordsMusic';
 import { paletteJa } from './wordsPalette';
 import { jaTime } from './wordsTime';
 import { jaVideo } from './wordsVideo';
+import { jaViewers } from './wordsViewers';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
@@ -29,6 +30,7 @@ export const ja: Words = {
   ...jaAssistant,
   ...jaEmoji,
   ...jaVoice,
+  ...jaViewers,
   ...jaMusic,
   ...jaFiles,
   ...jaInstall,
@@ -73,8 +75,6 @@ export const ja: Words = {
   menu: 'メニュー',
   skipToContent: '本文へ移動',
   cancel: 'キャンセル',
-  copy: 'コピー',
-  copied: 'コピーしました',
   done: '完了',
   move: (title) => `${title}を移動`,
   moveUp: '上へ',

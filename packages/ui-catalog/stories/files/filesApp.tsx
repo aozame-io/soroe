@@ -5,9 +5,11 @@ import {
   Breadcrumbs,
   Button,
   ConfirmDialog,
+  csvFiles,
   FileBrowser,
   FilePreview,
   Heading,
+  jsonFiles,
   SearchField,
   SegmentedControl,
   SelectionBar,
@@ -27,7 +29,7 @@ import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 import { ChosenActions, FileActions, type Doing } from './actions';
 import { pathTo, type Stored } from './data';
 import { Details } from './details';
-import { insideOf } from './inside';
+import { contentOf, insideOf } from './inside';
 import { MoveDialog } from './move';
 import { DownloadOne, Downloads, Marks, Nothing, Pages } from './parts';
 import { sourceOf } from './server';
@@ -55,6 +57,8 @@ const OWN: readonly Column<Stored>[] = [
   },
 ];
 const COLUMNS = [...OWN, 'modified', 'size'] as const;
+/** What opens the files that `insideOf` does not draw. */
+const VIEWERS = [csvFiles, jsonFiles];
 const VIEWS = [
   { id: 'list', title: 'List' },
   { id: 'tiles', title: 'Tiles' },
@@ -244,6 +248,8 @@ function Browser({ page, onPage, storage, ...first }: BrowserProps) {
         items={sortFiles(items, sort, locale, OWN)}
         current={shown}
         onCurrent={setShown}
+        viewers={VIEWERS}
+        source={contentOf}
         // oxlint-disable-next-line react/no-unstable-nested-components -- called as a function, not drawn as a component
         actions={(file) => <DownloadOne file={file} of={downloads} />}
       >

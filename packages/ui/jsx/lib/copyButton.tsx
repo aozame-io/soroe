@@ -5,7 +5,7 @@ import type { ReactNode } from '#jsx';
 
 import { Button } from '../button';
 import { Icon } from '../icon';
-import type { CopyError, CopyImage } from './clipboard';
+import type { CopyError, CopyImage, CopyText } from './clipboard';
 import { useWords } from './context';
 import { useCopy } from './useCopy';
 import type { Words } from './words';
@@ -19,8 +19,8 @@ const copyWords = (words: Words): Record<CopyError, string> => ({
 });
 
 export type CopyButtonProps = {
-  /** The text that is copied. */
-  text?: string;
+  /** The text that is copied, or a function that makes it once the button is pressed. */
+  text?: CopyText;
   /** The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show. */
   image?: CopyImage;
   /** Else `Copy`. */

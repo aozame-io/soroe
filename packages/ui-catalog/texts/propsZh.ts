@@ -1749,7 +1749,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
-  'The text that is copied.': '要复制的文本。',
+  'The text that is copied, or a function that makes it once the button is pressed.':
+    '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
     '要复制的图片：文件、地址，或生成文件的函数。会以 PNG 格式复制。如果同时传入 `text`，粘贴的地方会使用它能显示的那一个。',
   'Told when it is on the clipboard.': '放进剪贴板后调用。',
@@ -1775,6 +1776,40 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Said to screen readers once it is found: `Location found`.':
     '找到之后屏幕阅读器读出的文字：`Location found`。',
   'As in `Button`.': '与 `Button` 相同。',
+  'What is in the file: its text, not its address.': '文件的文本内容，不是它的地址。',
+  'What the file is, in a few words: the name of the table for screen readers.':
+    '用几个词说明这是什么文件：读屏软件读出的表格名称。',
+  'What is between the cells. Left out, it is told from the first rows: `,`, a tab, `;` or `|`.':
+    '单元格之间的分隔符。不传时根据开头几行判断：`,`、制表符、`;` 或 `|`。',
+  '`false` when the first row is data too. The columns are then called A, B, C.':
+    '第一行也是数据时传 `false`。各列命名为 A、B、C。',
+  '`false` takes away the field that searches the rows.': '传 `false` 可去掉搜索行的输入框。',
+  'What is in the file: its text, not its address. Several values on a line each (JSON Lines) are fine too. For a value of your program give `JSON.stringify(value)`.':
+    '文件的文本内容，不是它的地址。每行一个值（JSON Lines）也可以。程序中的值请传入 `JSON.stringify(value)`。',
+  'What the file is, in a few words: the name of the tree for screen readers.':
+    '用几个词说明这是什么文件：读屏软件读出的树的名称。',
+  'How many levels are open at first, else 1.': '最初展开的层数，默认为 1。',
+  '`false` takes away the field that searches keys and values.':
+    '传 `false` 可去掉搜索键和值的输入框。',
+  'The texts of the cells, row by row; or how many rows there are and a function that gives a text.':
+    '按行排列的单元格文本；或者行数加上一个返回文本的函数。',
+  'What stands in front of a row, else its number from 1.':
+    '行首显示的文字，默认为从 1 开始的编号。',
+  'The height of the rows in pixels, or of each one. With 0 a row is hidden. Else 28.':
+    '行高（像素），也可以逐行指定。为 0 时隐藏该行。默认为 28。',
+  'Draws what is in a cell, in place of its text.': '绘制单元格的内容，代替文本。',
+  'The look of a cell: its color, its lines, how its text is aligned.':
+    '单元格的外观：颜色、边框和文字对齐方式。',
+  'Cells that are one. Rows and columns count from 0.': '合并的单元格。行和列从 0 开始计数。',
+  'The first rows and columns that stay in sight. Not where they would take more than half of it.':
+    '始终可见的前几行和前几列。如果会占去一半以上的可见区域，则不固定。',
+  'Light in the dark theme too, for cells that bring their own colors.':
+    '在深色主题中也保持浅色，用于自带颜色的单元格。',
+  'Words to mark in the cells.': '在单元格中标记的词语。',
+  'Which column the rows are sorted by, for the arrow in its head.':
+    '行按哪一列排序，用于标题中的箭头。',
+  'The head of a column was pressed. Without it the heads only name the columns.':
+    '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
 };

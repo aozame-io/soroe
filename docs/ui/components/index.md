@@ -60,6 +60,7 @@ also has a table of the props, made from the source.
 
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
 - `FileBrowser`, `FilePreview`, `FileContent`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
+- `CsvViewer`, `JsonViewer`, `SheetView`: [Viewers for CSV and JSON](./viewers.md)
 - `CommentArea`, `CommentPin`, `CommentToggle`, `CommentOffer`, `useComments`, `quoteAt`, `findQuote`: [Comments on files](./comments.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Dashboard`: [Dashboards](./dashboards.md)

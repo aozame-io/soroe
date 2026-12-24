@@ -80,6 +80,18 @@ describe('a picture', () => {
     expect(one('button').getAttribute('aria-busy')).toBeNull();
     expect(one('[role="status"]').textContent).toBe('Copied');
   });
+  test('a text can be made only when the button is pressed, and one that fails is a failure', async () => {
+    const make = mock(() => 'late');
+    draw(ui.CopyButton, { image: png, text: make });
+    expect(make).not.toHaveBeenCalled();
+    await press();
+    expect(written[0]?.['text/plain']).toEndWith(':late');
+    make.mockImplementation(() => {
+      throw new Error('no text');
+    });
+    await press();
+    expect(alerts()).toEqual(['It could not be copied. Try again.']);
+  });
   test('any other format is drawn and written as a PNG, and one that is too large to write fails', async () => {
     class Loaded extends EventTarget {
       naturalWidth = 64;

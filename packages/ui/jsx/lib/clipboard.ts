@@ -7,8 +7,14 @@ export type CopyError = 'denied' | 'unsupported' | 'failed';
 /** A picture: a file, an address the page may read, or what makes the file when it is copied. */
 export type CopyImage = Blob | string | (() => Blob | Promise<Blob>);
 
+/** A text, or what makes it when it is copied. */
+export type CopyText = string | (() => string);
+
 /** What is copied. With both, the place it is pasted into takes the one it can show. */
-export type CopyContent = { text?: string | undefined; image?: CopyImage | undefined };
+export type CopyContent = {
+  text?: CopyText | undefined;
+  image?: CopyImage | undefined;
+};
 
 /** The longest side of a picture that is written anew: an iPhone draws none with more pixels than its square. */
 const LONGEST = 4096;
@@ -43,9 +49,10 @@ const unsupported = (): DOMException =>
  * Puts it on the clipboard. To be called from a press: browsers allow it only then. A picture is
  * handed over before it is ready, because Safari no longer counts the press after a wait.
  */
-export async function writeClipboard({ text, image }: CopyContent): Promise<void> {
+export async function writeClipboard({ text: given, image }: CopyContent): Promise<void> {
   // oxlint-disable-next-line typescript/no-unnecessary-condition -- https でないページには clipboard が無い
   if (typeof navigator.clipboard?.writeText !== 'function') throw unsupported();
+  const text = typeof given === 'function' ? given() : given;
   if (image === undefined) {
     await navigator.clipboard.writeText(text ?? '');
     return;

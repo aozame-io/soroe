@@ -1,0 +1,153 @@
+.sheet {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  height: 480px;
+  max-height: 100%;
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-text);
+}
+
+/* A stack of its own, so that what stays in sight is above the cells and not above the page */
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  isolation: isolate;
+}
+
+/* The cell the keys are on shows the focus: what stays in sight would cover a line around it all */
+.scroll:focus-visible {
+  outline: none;
+}
+
+.space {
+  position: relative;
+}
+
+/* The titles, and the rows that stay in sight below them */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: var(--soroe-layer-sticky);
+  background: var(--soroe-surface);
+}
+
+.head-row {
+  position: relative;
+}
+
+.row {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.lead {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--soroe-layer-raised);
+  height: 100%;
+}
+
+.cell {
+  position: absolute;
+  inset-block-start: 0;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--soroe-space-m);
+  overflow: hidden;
+  cursor: cell;
+  user-select: none;
+  background-color: var(--soroe-surface);
+  border-block-end: 1px solid var(--soroe-border);
+  border-inline-end: 1px solid var(--soroe-border);
+}
+
+.text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell.is-end {
+  justify-content: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell.title,
+.cell.number {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  background-color: var(--soroe-bg);
+}
+
+.cell.title {
+  font-weight: var(--soroe-weight-bold);
+}
+
+.cell.number {
+  inset-inline-start: 0;
+  justify-content: end;
+  width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell.is-sortable {
+  cursor: pointer;
+}
+
+.cell.is-beside {
+  color: var(--soroe-text);
+}
+
+/* Over the color a cell may have of its own */
+.cell.is-chosen,
+.cell.is-beside {
+  background-image: linear-gradient(var(--soroe-accent-soft), var(--soroe-accent-soft));
+}
+
+.cell.is-here {
+  outline: 1px solid var(--soroe-input-border);
+  outline-offset: -2px;
+}
+
+.scroll:focus .cell.is-here {
+  outline: 2px solid var(--soroe-accent-text);
+}
+
+/* The end of the columns that stay */
+.is-held {
+  border-inline-end: 1px solid var(--soroe-input-border);
+}
+
+.arrow {
+  display: inline-flex;
+  flex: none;
+  opacity: 0.6;
+}
+
+.arrow.is-ascending,
+.arrow.is-descending {
+  color: var(--soroe-accent-text);
+  opacity: 1;
+}
+
+.arrow.is-descending {
+  rotate: 180deg;
+}
+
+/* High contrast: colors behind the text are gone */
+@media (forced-colors: active) {
+  .cell.is-chosen {
+    color: SelectedItemText;
+    forced-color-adjust: none;
+    background: SelectedItem;
+  }
+}
