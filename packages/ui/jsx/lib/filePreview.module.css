@@ -55,6 +55,14 @@ html:has(.preview:modal) {
   overflow: auto;
 }
 
+/* A viewer has all the room, and scrolls by itself */
+.content.is-filled {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-content: stretch;
+  place-items: stretch;
+  padding: 0;
+}
+
 .none {
   display: grid;
   gap: var(--soroe-space-l);
