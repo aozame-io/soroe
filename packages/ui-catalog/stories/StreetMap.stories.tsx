@@ -140,10 +140,12 @@ export const InALongPage: Story = { args: { polite: true } };
 /** While the map is on its way. Nothing is said in the first 0.3 seconds: a map that is there at once does not flash. */
 export const Loading: Story = { args: { engine: WAITING } };
 
+const NOWHERE = { style: 'no-such-style.json' };
+
 /** The map could not be loaded. The places are still there to read. */
 export const Failure: Story = {
   // The dark one too: else the map of the dark theme would be there
-  args: { map: { style: 'no-such-style.json' }, darkMap: undefined },
+  args: { map: NOWHERE, darkMap: NOWHERE },
   play: inEnglish(async ({ canvas }) => {
     await waitFor(
       () => expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible(),
