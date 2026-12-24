@@ -123,6 +123,21 @@ describe('turned by the user', () => {
     expect(pad().getAttribute('aria-label')).toBe('Turn the device');
   });
 
+  test.each([
+    ['ja', 'iPhone 17の向きを変える', '端末の向きを変える', '左右に 20°、上下に -5°'],
+    ['zh-Hans', '转动iPhone 17', '转动设备', '左右 20°，上下 -5°'],
+  ] as const)('in %s it says the same', async (locale, named, unnamed, text) => {
+    const said = async (device: DeviceFrameProps['device']): Promise<(string | null)[]> => {
+      const onAngle = mock<(angle: DeviceAngle) => void>();
+      const frame = jsx(ui.DeviceFrame, { device, angle: { x: -5, y: 20 }, onAngle, children });
+      draw(ui.UiProvider, { locale, words: { ja: ui.ja, 'zh-Hans': ui.zhHans }, children: frame });
+      await flush(60);
+      return ['aria-label', 'aria-valuetext'].map((name) => pad().getAttribute(name));
+    };
+    expect(await said('iphone17')).toEqual([named, text]);
+    expect(await said({ width: 400, height: 800 })).toEqual([unnamed, text]);
+  });
+
   test('a drag turns it from where it was, until the pointer is lifted', async () => {
     const onAngle = await turnable();
     pointer('pointermove', { clientX: 50 });
