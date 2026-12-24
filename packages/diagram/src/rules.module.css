@@ -1,0 +1,50 @@
+/* The window with the rules of the page */
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-m);
+  max-height: 55vh;
+  padding: 0;
+  margin: 0;
+  margin-block-end: var(--soroe-space-m);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.rule {
+  padding: var(--soroe-space-m);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+}
+
+.fits {
+  flex: 1;
+  margin-inline-start: var(--soroe-space-s);
+  color: var(--soroe-text-muted);
+}
+
+/* What it is for beside what it does; below each other where there is no room */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--soroe-space-s) var(--soroe-space-xl);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  min-width: 0;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs) var(--soroe-space-m);
+}

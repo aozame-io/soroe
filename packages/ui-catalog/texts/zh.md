@@ -2322,6 +2322,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 文字中的公式由 MathJax 绘制。首次打开含有公式的页面时才会加载 MathJax。写法与 draw.io 相同。
 
+## diagrams-diagrameditor--style-rules
+
+页面的规则会根据数据改变图形和线条的颜色。在这个例子中，停止的服务显示为红色，其他服务按负载着色。
+
 ## diagrams-diagrameditor--office-network
 
 办公室的设备以及连接它们的线缆。图形列表的“网络”中还有更多设备。

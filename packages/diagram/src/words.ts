@@ -7,6 +7,7 @@ import type { EffectWords } from './effectWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
+import type { RuleWords } from './ruleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
 import type { Language } from './templates/template';
@@ -25,6 +26,7 @@ export type DiagramWords = AboutWords &
   FromTemplateWords &
   FromTextWords &
   LayoutWords &
+  RuleWords &
   TableWords & {
     /** The name of the bar of buttons. */
     tools: string;
@@ -236,6 +238,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     gatewayKinds: { ...words.gatewayKinds, ...own.gatewayKinds },
     dataWays: { ...words.dataWays, ...own.dataWays },
     flows: { ...words.flows, ...own.flows },
+    ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },

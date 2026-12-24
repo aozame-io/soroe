@@ -1,7 +1,16 @@
 /** How the things of a page look by its rules. What is written in the drawing stays: only the drawn things are other ones. */
 import { colorOf } from '../file/color';
 import { flag, numberOf } from '../file/find';
-import { LOOK, plain, type Look, type Page, type TextLook, type Thing } from '../model';
+import {
+  LOOK,
+  plain,
+  type Line,
+  type Look,
+  type Page,
+  type Shape,
+  type TextLook,
+  type Thing,
+} from '../model';
 import { MOST_RULES, type Rule, type RuleSign } from '../rule';
 
 type Rules = NonNullable<Page['rules']>;
@@ -170,31 +179,31 @@ function changing<T extends object>(): (look: T, key: string, changes: readonly 
 const lookWith = changing<Look>();
 const textLookWith = changing<TextLook>();
 
-/** A thing as the rules let it look; the same one when they say nothing of it. */
-function ruled(rules: Rules, thing: Thing): Thing {
-  if (thing.kind === 'layer') return thing;
-  const style = [...styleBy(rules, thing)];
-  if (style.length === 0) return thing;
-  const key = JSON.stringify(style);
+/** A shape or a line with the values of a style, by their names in a `.drawio` file. */
+export function styled<T extends Shape | Line>(
+  thing: T,
+  style: readonly (readonly [name: string, value: string])[],
+): T {
   const changes = style.flatMap(([name, value]) => CHANGES.get(name)?.(value) ?? []);
+  if (changes.length === 0) return thing;
+  const key = JSON.stringify(style);
   const looks = changes.flatMap(({ look }): Partial<Look>[] => {
     if (look === undefined) return [];
     // Dashes of its own stay as they are
     return (look.dash?.length ?? 0) > 0 && thing.look.dash.length > 0 ? [] : [look];
   });
-  const now = {
-    look: lookWith(thing.look, key, looks),
-    textLook: textLookWith(
-      thing.textLook,
-      key,
-      changes.flatMap(({ text }) => text ?? []),
-    ),
-  };
+  const texts = changes.flatMap(({ text }) => text ?? []);
   const rotation = changes.find((change) => change.rotation !== undefined)?.rotation;
-  return thing.kind === 'shape' && rotation !== undefined
-    ? { ...thing, ...now, rotation }
-    : { ...thing, ...now };
+  return {
+    ...thing,
+    look: lookWith(thing.look, key, looks),
+    textLook: textLookWith(thing.textLook, key, texts),
+    ...(thing.kind === 'line' || rotation === undefined ? {} : { rotation }),
+  };
 }
+/** A thing as the rules let it look; the same one when they say nothing of it. */
+const ruled = (rules: Rules, thing: Thing): Thing =>
+  thing.kind === 'layer' ? thing : styled(thing, [...styleBy(rules, thing)]);
 
 type Ruled = {
   readonly things: WeakMap<Thing, Thing>;

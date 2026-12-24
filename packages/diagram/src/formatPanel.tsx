@@ -8,7 +8,7 @@ import {
   ItalicIcon,
   UnderlineIcon,
 } from '#icons';
-import { Choice, ToolButton } from '#soroe-ui';
+import { Choice, Muted, ToolButton } from '#soroe-ui';
 
 import { AboutPart } from './aboutPart';
 import { ArrangePart } from './arrangePart';
@@ -23,6 +23,7 @@ import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { dashName, DASHES } from './looks';
 import { SKETCH_FILLS, type Look, type Shape, type TextLook } from './model';
+import { RulesPart } from './rulesPart';
 import { canRound } from './shapes/forms';
 import { CELL } from './shapes/tables';
 import { swatchesOf } from './swatches';
@@ -36,7 +37,8 @@ function LookPart({
   ids,
   look,
   shape,
-}: SomeProps & { look: Look; shape: Shape | undefined }) {
+  byRule,
+}: SomeProps & { look: Look; shape: Shape | undefined; byRule: boolean }) {
   const set = (change: Partial<Look>, group?: string): void => {
     editor.edit((page) => withTableLook(page, ids, change), group === undefined ? {} : { group });
   };
@@ -44,6 +46,7 @@ function LookPart({
   return (
     <section className={s['part']} aria-label={words.look}>
       <h3 className={s['title']}>{words.look}</h3>
+      {byRule ? <Muted>{words.byRule}</Muted> : null}
       {shape === undefined ? null : (
         <ColorRow
           {...colors}
@@ -228,6 +231,7 @@ export function FormatPanel({
     return (
       <>
         <PagePart editor={editor} words={words} math={math} />
+        <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart commands={commands} words={words} />
         <LayersPart editor={editor} words={words} />
       </>
@@ -235,6 +239,8 @@ export function FormatPanel({
   const ids = editor.selection();
   const some = { editor, words, ids };
   const look = shape === undefined ? first.look : lookSeen(editor.page(), shape);
+  const { placed, lines } = editor.scene();
+  const isRuled = (placed.get(first.id) ?? lines.get(first.id))?.ruled !== undefined;
   const isCell = shape?.shape === CELL;
   return (
     <>
@@ -243,7 +249,7 @@ export function FormatPanel({
       <LayoutPart commands={commands} words={words} />
       <LayerRow {...some} />
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
-      <LookPart {...some} look={look} shape={shape} />
+      <LookPart {...some} look={look} shape={shape} byRule={isRuled} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />

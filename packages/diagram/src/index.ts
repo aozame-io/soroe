@@ -33,4 +33,5 @@ export {
   type TextLook,
   type Thing,
 } from './model';
+export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { DiagramOwnWords, DiagramWords } from './words';
