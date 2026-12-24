@@ -3,6 +3,8 @@
  * are names in the code, and stay as they are.
  */
 import { NAMES_JA } from './labelsJa';
+import { SCREEN_NAMES_JA } from './labelsScreensJa';
+import { SCREEN_NAMES_ZH } from './labelsScreensZh';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -60,4 +62,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
 };
 
 /** Names of stories. */
-export const NAMES: Readonly<Record<string, Words>> = { ja: NAMES_JA, zh: NAMES_ZH };
+export const NAMES: Readonly<Record<string, Words>> = {
+  ja: { ...NAMES_JA, ...SCREEN_NAMES_JA },
+  zh: { ...NAMES_ZH, ...SCREEN_NAMES_ZH },
+};
