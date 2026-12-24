@@ -2827,3 +2827,58 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-sheetview--as-on-paper
 
 合并的单元格、自己的颜色，以及高度不同的行。在深色主题中表格仍保持浅色。
+
+## components-linkcard
+
+展示链接以及目标页面对自身的介绍，用于人们粘贴链接的地方：消息、笔记、评论。
+
+- 由应用在服务器上请求目标页面，再把读到的内容交给组件。组件本身不发出查询
+- 按下卡片的任何位置都会打开链接，标题就是链接。没有提供信息的页面显示其地址
+- 始终显示主机名，因为页面可以随意自称
+- 不是网页地址的内容（例如脚本）无法打开
+- `ShareTags` 是另一端：您自己的页面链接被粘贴到别处时展示的内容
+
+## components-linkcard--default
+
+文字旁边是一张方形图片。
+
+## components-linkcard--in-a-message
+
+放在含有链接的消息下面。发送之前，可以用按钮移除卡片。
+
+## components-linkcard--large
+
+图片在文字上方，比例与多数网站准备的图片一致。
+
+## components-linkcard--little-known
+
+许多页面没有图片，或者什么信息都没有。无法加载的图片不会留下空位。
+
+## components-linkcard--loading
+
+服务器正在查询时。地址从一开始就显示。
+
+## components-shareimage
+
+其他网站随您的页面链接一起展示的图片，大小为 1200 × 630 像素。这里缩小显示。
+
+- 生成 PNG 的方法：在服务器上使用 `next/og` 或 satori，或者在构建时用浏览器截图。指南中有各自的示例
+- 文字会自行选择大小，过长的部分会被截断
+- 图片会出现在其他网站上，因此使用 `theme` 和 `accent`，而不是页面的主题
+- `ShareTags` 把图片地址、标题和说明写入页面的 `<head>`
+
+## components-shareimage--dark
+
+`theme` 和您自己的 `accent`。
+
+## components-shareimage--long-title
+
+较长的文字会缩小，仍放不下时截断。网站名称的位置不变。
+
+## components-shareimage--tags
+
+`ShareTags` 写入 `<head>` 的内容，以及用于 GitHub 的 Markdown 卡片。在 GitHub 上，链接只是一行文字。
+
+## components-shareimage--with-picture
+
+照片，或页面本身的画面。
