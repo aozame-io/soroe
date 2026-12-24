@@ -13,6 +13,7 @@ import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
 import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
 import { PHONE_JA, PHONE_ZH } from './labelsPhone';
+import { SHARE_JA, SHARE_ZH } from './labelsShare';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -93,6 +94,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...FILES_JA,
     ...PHONE_JA,
     ...ASSISTANT_JA,
+    ...SHARE_JA,
   },
   zh: {
     ...NAMES_ZH,
@@ -106,5 +108,6 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...FILES_ZH,
     ...PHONE_ZH,
     ...ASSISTANT_ZH,
+    ...SHARE_ZH,
   },
 };

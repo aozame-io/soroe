@@ -249,3 +249,4 @@ export * from './lib/indexEmoji';
 export * from './lib/indexFiles';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
 export * from './lib/indexKeyboard';
+export * from './lib/indexShare';

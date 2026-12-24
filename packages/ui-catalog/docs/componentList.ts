@@ -97,6 +97,9 @@ export const GROUPS: Record<string, Planned[]> = {
   ],
   '3. Places and steps': [
     { title: 'Link', have: 'Link', aria: 'Link', mantine: 'Anchor' },
+    { title: 'Preview of a link', have: 'LinkCard' },
+    { title: 'What a page says when its link is shared', have: 'ShareTags' },
+    { title: 'Picture for a shared link', have: 'ShareImage' },
     { title: 'Tabs', have: 'Tabs', aria: 'Tabs', mantine: 'Tabs' },
     {
       title: 'Part that opens',
