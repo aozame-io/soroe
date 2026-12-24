@@ -1,5 +1,7 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
+import { BPMN_WORDS } from './bpmnWords';
+import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
@@ -28,6 +30,8 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
   ...ABOUT_WORDS.zh,
+  ...BPMN_WORDS.zh,
+  ...EFFECT_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
@@ -181,6 +185,8 @@ export const zh: DiagramWords = {
     containers: '容器',
     flowchart: '流程图',
     uml: 'UML',
+    bpmn: 'BPMN',
+    network: '网络',
     arrows: '箭头',
   },
   findShape: '查找图形',

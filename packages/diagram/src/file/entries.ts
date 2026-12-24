@@ -1,8 +1,10 @@
 /** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { tidy } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
+import { wordFor } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
+import { flowIn, sketchIn } from './effects';
 import { AROUND, TURNS } from './names';
 
 export type Entries = Record<string, string | undefined>;
@@ -22,6 +24,7 @@ const looks = (look: Look): Entries => ({
   opacity: numbered(look.opacity * 100),
   rounded: bit(look.rounded),
   shadow: bit(look.shadow),
+  ...sketchIn(look.sketch),
 });
 
 const texts = (look: TextLook): Entries => ({
@@ -63,7 +66,8 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
           Object.entries(thing.params).map(([name, value]) => {
             if (name === 'turns') return ['direction', TURNS[value]];
             if (name === CELL_LINES) return ['tableRender', 'collapsed'];
-            return name === TAB_ON_RIGHT ? ['tabPosition', 'right'] : [name, numbered(value)];
+            if (name === TAB_ON_RIGHT) return ['tabPosition', 'right'];
+            return [name, wordFor(name, value) ?? numbered(value)];
           }),
         ),
         rotation: numbered(thing.rotation),
@@ -82,6 +86,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         curved: bit(thing.curved),
         ...arrows(thing.start, 'start'),
         ...arrows(thing.end, 'end'),
+        ...flowIn(thing.flow),
         exitX: thing.from.at === undefined ? undefined : numbered(thing.from.at.x),
         exitY: thing.from.at === undefined ? undefined : numbered(thing.from.at.y),
         entryX: thing.to.at === undefined ? undefined : numbered(thing.to.at.x),

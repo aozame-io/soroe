@@ -1094,7 +1094,35 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '使用者或应用移动地图后，地图停下时调用：传入中心、缩放级别和边界。',
   'The map was pressed there, beside the pins; or Enter was, which means its middle.':
     '按下地图上没有图钉的地方时调用；按 Enter 键时传入地图的中心。',
+  // CommentArea
+  'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
+    '图钉尖端所指的位置。省略时，它位于文字行内，例如放在一行代码旁边。',
+  'The comments on a file, for the `comments` of a viewer. What is left out cannot be done: with `threads` alone they can only be read. Each function may return a promise: until it is over the buttons wait, and if it is rejected the viewer says so and keeps what was written.':
+    '对文件的评论，用于查看器的 `comments`。省略的函数对应的操作无法进行：只有 `threads` 时，评论只能阅读。每个函数都可以返回 Promise：完成之前按钮会等待；如果被拒绝，查看器会说明失败，并保留已写的文字。',
+  'Beside the end of the selected text.': '选中文字末尾旁边的位置。',
+  'The comments, as the app gave them to the viewer. Without them only the file is drawn.':
+    '应用传给查看器的评论。没有时只绘制文件。',
+  'What `useComments` gives. The marks in the file use the same.':
+    '`useComments` 返回的值。文件中的标记也使用同一个值。',
+  'A place in words: `Page 3`, `Line 12`. Without a thread it is that of a new comment.':
+    '用文字表示的位置：`Page 3`、`Line 12`。没有传入讨论串时，是新评论的位置。',
+  'Where a thread is in the file, as a number: the list is in this order. Left out, as the app gives them.':
+    '讨论串在文件中的位置，用数字表示：列表按此排序。省略时按应用给出的顺序。',
+  'Whether what a thread was about is gone from the file. It stays in the list, which says so.':
+    '评论所针对的内容是否已不在文件中。这样的讨论串仍留在列表里，并会加以说明。',
+  'A thread was chosen in the list: bring its place into sight.':
+    '在列表中选择了一个讨论串时调用：请让它的位置进入视野。',
+  'The button for a new comment was pressed. Call `state.start` with what is selected in the file, or `state.pick(true)` to have the person point at it.':
+    '按下新评论按钮时调用。用文件中选中的内容调用 `state.start`，或调用 `state.pick(true)` 让用户指出位置。',
+  'What to do while pointing: `Press where the comment goes.`':
+    '指出位置期间显示的提示。例如：`Press where the comment goes.`',
+  'A place that needs no pointing, for the keyboard: the page, the chosen cell.':
+    '无需指点即可评论的位置，供键盘用户使用：当前页面、选中的单元格。',
+  'The file. It gets the height and the width that the list leaves.':
+    '文件。它使用列表之外剩余的宽度和高度。',
   // PdfViewer
+  'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    '对文件的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
   'What the file is, in a few words: the name of the viewer for screen readers.':

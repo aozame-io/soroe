@@ -2,7 +2,7 @@
  * Searching a file: every page is read for the query, one after the other, and the found words of the
  * painted pages are marked. Reading goes on while the reader already steps through what is found.
  */
-import { createPainter, rangesOf } from './marks';
+import { createPainter, rangesOf, reveal } from './marks';
 import { findAll } from './search';
 
 export type Found = {
@@ -65,20 +65,11 @@ export function createFinder(scroller: HTMLElement, options: FinderOptions): Fin
     });
   };
 
-  /** Brings a range into the window when it is not wholly there. */
-  const reveal = (range: Range): void => {
-    const [box, frame] = [range.getBoundingClientRect(), scroller.getBoundingClientRect()];
-    if (box.top >= frame.top && box.bottom <= frame.bottom) return;
-    scroller.scrollTop += box.top - frame.top - scroller.clientHeight / 3;
-    scroller.scrollLeft +=
-      Math.min(0, box.left - frame.left) + Math.max(0, box.right - frame.right);
-  };
-
   /** Marks the place the reader is at, where its page is painted. */
   const point = (): boolean => {
     const range = place === undefined ? undefined : ranges.get(place.index)?.[place.nth];
     painter.point(range);
-    if (range !== undefined) reveal(range);
+    if (range !== undefined) reveal(scroller, range.getBoundingClientRect());
     return range !== undefined;
   };
 

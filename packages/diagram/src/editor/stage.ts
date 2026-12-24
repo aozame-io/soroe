@@ -15,6 +15,7 @@ import { containerAt } from './containers';
 import type { DragTools } from './drags';
 import { holdFiles } from './dropping';
 import { createEditor, type Editor } from './editor';
+import { watchFocus } from './focusLine';
 import { gridMarks } from './gridMarks';
 import { pressKey } from './keys';
 import { visitFrom } from './links';
@@ -124,7 +125,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     );
     field.draw();
     map?.draw();
-    Object.assign(host.dataset, { tool, paper: editor.isPlain() ? 'white' : 'theme' });
+    Object.assign(host.dataset, editor.signs());
     options.onState();
   };
   let typed: string | undefined;
@@ -229,6 +230,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     { signal },
   );
+  watchFocus(host, signal);
   const { whole, search } = options;
   (whole ?? host).addEventListener(
     'keydown',

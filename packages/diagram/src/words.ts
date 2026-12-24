@@ -1,7 +1,9 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
+import type { BpmnWords } from './bpmnWords';
 import type { DownloadKind } from './downloads';
+import type { EffectWords } from './effectWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
@@ -18,6 +20,8 @@ export type ShapeWords = Readonly<Record<string, string>>;
 type ArrowWords = Readonly<Record<string, string>>;
 
 export type DiagramWords = AboutWords &
+  BpmnWords &
+  EffectWords &
   FromTemplateWords &
   FromTextWords &
   LayoutWords &
@@ -173,7 +177,9 @@ export type DiagramWords = AboutWords &
     /** Other words that a shape is found by, such as what it stands for. */
     shapeUses: ShapeWords;
     /** The titles in the list of shapes. */
-    shapeKinds: Readonly<Record<'general' | 'containers' | 'flowchart' | 'uml' | 'arrows', string>>;
+    shapeKinds: Readonly<
+      Record<'general' | 'containers' | 'flowchart' | 'uml' | 'bpmn' | 'network' | 'arrows', string>
+    >;
     /** The field to look for a shape in, and what stands there when there is none. */
     findShape: string;
     noShape: string;
@@ -218,6 +224,15 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
+    sketchFills: { ...words.sketchFills, ...own.sketchFills },
+    eventsAt: { ...words.eventsAt, ...own.eventsAt },
+    eventSigns: { ...words.eventSigns, ...own.eventSigns },
+    taskKinds: { ...words.taskKinds, ...own.taskKinds },
+    taskEdges: { ...words.taskEdges, ...own.taskEdges },
+    taskMarks: { ...words.taskMarks, ...own.taskMarks },
+    gatewayKinds: { ...words.gatewayKinds, ...own.gatewayKinds },
+    dataWays: { ...words.dataWays, ...own.dataWays },
+    flows: { ...words.flows, ...own.flows },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },

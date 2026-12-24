@@ -1,3 +1,4 @@
+import type { MarkClasses } from './commentMarks';
 import type { ThumbClasses } from './thumbs';
 import type { ViewerClasses } from './viewerTypes';
 
@@ -21,4 +22,12 @@ export const THUMB_CLASSES: ThumbClasses = {
   item: s['thumb'] ?? '',
   picture: s['thumb-picture'] ?? '',
   number: s['thumb-number'] ?? '',
+};
+
+export const MARK_CLASSES: MarkClasses = {
+  layer: s['notes'] ?? '',
+  mark: s['note-mark'] ?? '',
+  pin: s['note-pin'] ?? '',
+  tip: s['is-tip'] ?? '',
+  selected: s['is-selected'] ?? '',
 };

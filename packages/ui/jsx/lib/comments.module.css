@@ -1,0 +1,422 @@
+/* The file, and the list of comments at its side */
+.area {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.split {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A viewer that does not scroll its file by itself gets that here */
+.file {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* What to do while the person points at a place */
+.hint {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-accent-soft);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.hint > span {
+  flex: 1 1 12em;
+}
+
+.is-picking .file {
+  cursor: crosshair;
+}
+
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 300px;
+  min-height: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border-inline-start: 1px solid var(--soroe-border);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+/*
+ * No room beside the file: below it. It does not lie over the file, or the place of the chosen comment could be
+ * under it. While a place is pointed at, the file has all the room
+ */
+@container (width < 600px) {
+  .split {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: auto;
+    height: 60%;
+    border-block-start: 1px solid var(--soroe-border);
+    border-inline-start: 0;
+  }
+
+  .is-picking .panel {
+    display: none;
+  }
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding-block: var(--soroe-space-s);
+  padding-inline: var(--soroe-space-l) var(--soroe-space-m);
+}
+
+.title {
+  flex: 1;
+  font-size: var(--soroe-text-m);
+  font-weight: var(--soroe-weight-medium);
+}
+
+.filter {
+  flex: none;
+  align-self: flex-start;
+  margin: 0 var(--soroe-space-l) var(--soroe-space-m);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.cards,
+.entries {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cards {
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-xs) var(--soroe-space-m) var(--soroe-space-m);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-m);
+  cursor: pointer;
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.card:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.card.is-selected {
+  cursor: auto;
+  background: var(--soroe-surface-raised);
+  border-color: var(--soroe-accent-mark);
+  box-shadow: inset 0 0 0 1px var(--soroe-accent-mark);
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: flex-start;
+}
+
+.place {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--soroe-space-2xs);
+  min-width: 0;
+  padding: var(--soroe-space-2xs) 0;
+  font: inherit;
+  color: var(--soroe-text-muted);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+button.place {
+  cursor: pointer;
+}
+
+button.place:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+/* Two lines of what was commented on, with the line of a quotation */
+.quote {
+  display: -webkit-box;
+  padding-inline-start: var(--soroe-space-m);
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  border-inline-start: 3px solid var(--soroe-warning);
+  -webkit-box-orient: vertical;
+}
+
+.quote::before,
+.quote::after {
+  content: none;
+}
+
+.lost {
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  margin: 0;
+  color: var(--soroe-warning);
+  background: var(--soroe-warning-soft);
+  border-radius: var(--soroe-radius-s);
+}
+
+.entries {
+  gap: var(--soroe-space-l);
+}
+
+.entry {
+  display: flex;
+  gap: var(--soroe-space-m);
+}
+
+.said {
+  flex: 1;
+  min-width: 0;
+}
+
+.who {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-s);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--soroe-weight-medium);
+  white-space: nowrap;
+}
+
+.when {
+  display: inline-flex;
+  flex: none;
+  gap: var(--soroe-space-s);
+  color: var(--soroe-text-muted);
+}
+
+.more {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.text {
+  margin: 0;
+  font-size: var(--soroe-text-m);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rest {
+  align-self: flex-start;
+  min-height: var(--soroe-control-s);
+  padding: 0;
+  font: inherit;
+  color: var(--soroe-accent-text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.rest:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.rest:hover {
+  text-decoration: underline;
+}
+
+.failed {
+  color: var(--soroe-danger);
+}
+
+.failed:empty {
+  display: none;
+}
+
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+}
+
+/* As high as its text, up to where it scrolls */
+.field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--soroe-control-xl);
+  max-height: 160px;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  font: inherit;
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-input-text);
+  field-sizing: content;
+  resize: vertical;
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -1px;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--soroe-space-s);
+  justify-content: flex-end;
+}
+
+.draft {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+/* The mark in the file. The color of the accent, with an edge that shows on any picture */
+.pin {
+  display: inline-grid;
+  place-items: center;
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  padding: 0;
+  color: var(--soroe-on-accent);
+  cursor: pointer;
+  background: var(--soroe-accent);
+  border: 2px solid var(--soroe-on-accent);
+  border-radius: var(--soroe-radius-full);
+  box-shadow: var(--soroe-shadow-s);
+}
+
+/* A drop whose tip is at the place */
+.pin.is-placed {
+  position: absolute;
+  z-index: var(--soroe-layer-raised);
+  border-end-start-radius: 0;
+
+  /* The tip stays at the place in an app that is written from right to left */
+  direction: ltr;
+  translate: 0 -100%;
+}
+
+.pin.is-selected {
+  outline: 3px solid var(--soroe-accent);
+}
+
+.pin:focus-visible {
+  outline: 3px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.toggle {
+  position: relative;
+}
+
+.count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-width: 14px;
+  padding: 0 var(--soroe-space-2xs);
+  /* stylelint-disable-next-line soroe/token-values -- a number in the corner of an icon: with the smallest token it would cover the icon */
+  font-size: 10px;
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  color: var(--soroe-on-accent);
+  text-align: center;
+  background: var(--soroe-accent);
+  border-radius: var(--soroe-radius-full);
+}
+
+.offer {
+  position: absolute;
+  z-index: var(--soroe-layer-sticky);
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-l);
+  padding: 0 var(--soroe-space-l);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-on-accent);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--soroe-accent);
+  border: 0;
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.offer:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}

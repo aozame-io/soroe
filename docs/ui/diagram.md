@@ -188,7 +188,7 @@ Some of it looks different here than in the program the file comes from:
 - Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
 - A label with several looks in it (one bold word, for example) becomes one look when its text is edited here.
-- Hand-drawn style and formulas are drawn as plain shapes and text.
+- Formulas are drawn as plain text.
 
 ## With a mouse
 
@@ -218,7 +218,8 @@ view, and two fingers zoom.
 
 ## The list of shapes
 
-The list has the shapes in five kinds: general ones, containers, the signs of flowcharts, those of UML, and arrows.
+The list has the shapes in seven kinds: general ones, containers, the signs of flowcharts, those of
+UML, those of BPMN, the devices of a network, and arrows.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language.
 
@@ -227,6 +228,29 @@ twice to write in it, and copy a row for the next field.
 
 For a sequence diagram, place lifelines side by side and draw the messages between their dashed stems. A message stays
 at the height where you let its end go, and moves with the lifeline.
+
+## A process in BPMN
+
+“BPMN” in the list has events, tasks, gateways, data and conversations. Choose one on the page, and “BPMN” in the format
+panel changes what it says:
+
+- **Event**: where it stands (start, intermediate, on the edge of a task, end) and its sign, such as a message or a
+  timer. An event that sends something has a filled sign, and one that does not interrupt its task has a dashed edge.
+- **Task**: who or what does it, its edge (call, transaction, event subprocess), and the marks at its foot, such as
+  “Repeats” or “Has steps inside”.
+- **Gateway**: exclusive, parallel, inclusive, by event, or complex.
+- **Data**: input or output, and whether there are several.
+
+Pools and lanes are under “Containers”. The editor does not check whether a process follows the rules of BPMN, and it
+neither reads nor writes `.bpmn` files. In a `.drawio` file, these shapes are the ones that draw.io has.
+
+## The devices of a network
+
+“Network” in the list has computers, servers, routers, switches, firewalls and more. The text of a device stands under
+it, and lines end at the box around its picture. The colors are those of “Look”, as for any other shape.
+
+The pictures are Soroe's own. A file of draw.io with its network shapes shows the picture that comes closest to each, and
+keeps the name it had: opened in draw.io again, it has the pictures of draw.io.
 
 ## Bending a line
 
@@ -248,6 +272,26 @@ does not know this kind of line: there, a line around shapes is drawn with right
 between. The file keeps the choice, and here the line goes around again.
 
 A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
+
+## Lines on which something moves
+
+“Flow” in the format panel lets dashes, dots or rings move along a line, to show which way something goes. “Flows backward”
+turns the way around. The files say it as diagrams.net does, and what they say of the time, the number and the size of the
+dots is kept to.
+
+The button “Stop the flow” above the drawing holds everything still. For a person whose system asks for less motion,
+nothing moves in the first place. An SVG file moves too, and follows the same setting. In a PNG file and on paper, the dots
+stand still on the line.
+
+## Hand-drawn shapes
+
+“Hand-drawn” in the format panel draws a shape or a line with strokes that are a little uneven. “Filling” says how the
+inside is filled: hatched, cross-hatched, with a zigzag, with dashes or dots, or solid. Through all but the last, what lies
+behind the shape can be seen. A shape is drawn the same each time, and its text stays as it is.
+
+In `.drawio` files this is the sketch style of diagrams.net. The strokes are not the same ones as there. The gap, the angle
+and the width of the lines of the filling, and how much the hand shakes, are taken from the file. The older comic style is
+drawn as a plain shape.
 
 ## Lining up, groups and layers
 
@@ -409,7 +453,8 @@ A screen reader reads what is chosen, with its text and its place among the othe
 
 ## To look at only
 
-`readOnly` leaves the zoom, the overview, the search, the pages and the downloads, and takes the rest away.
+`readOnly` leaves the zoom, the overview, the search, the pages, the button that stops the flow and the downloads, and takes
+the rest away.
 
 ```tsx file=src/Shown.tsx
 import { DiagramEditor, type Diagram } from '@soroe/diagram/react';

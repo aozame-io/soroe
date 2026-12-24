@@ -1,9 +1,11 @@
 /** @jsxImportSource #jsx */
-import { PdfViewer, type PdfEngine, type PdfViewerProps } from '@soroe/pdf/preact';
+import { PdfViewer, type PdfEngine, type PdfPlace, type PdfViewerProps } from '@soroe/pdf/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
+import type { CommentThread } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
+import { useKept } from './sampleComments';
 import { JAPANESE, LINKED, manyPages, REPORT, samplePdf } from './samplePdf';
 
 // Made once: the viewer opens a file again when it is given other bytes
@@ -118,6 +120,74 @@ export const Links: Story = {
     await expect(canvas.getByRole('link', { name: 'https://example.com/' })).toHaveAttribute(
       'target',
       '_blank',
+    );
+  }),
+};
+
+const THREADS: CommentThread<PdfPlace>[] = [
+  {
+    id: 'returns',
+    place: { page: 1, quote: { text: 'Returns stayed below 6%', after: ' in every month.' } },
+    entries: [
+      {
+        id: 'returns-1',
+        name: 'Ada Lovelace',
+        date: '2026-12-22T10:00:00Z',
+        text: '@Aoi Tanaka is this with or without the December sale?',
+      },
+      {
+        id: 'returns-2',
+        name: 'Aoi Tanaka',
+        mine: true,
+        date: '2026-12-23T08:00:00Z',
+        text: 'Without. I will add a note.',
+      },
+    ],
+  },
+  {
+    id: 'blank',
+    place: { page: 1, x: 0.62, y: 0.42 },
+    entries: [
+      {
+        id: 'blank-1',
+        name: 'Grace Hopper',
+        date: '2026-12-23T09:30:00Z',
+        text: 'A chart would fit here.',
+      },
+    ],
+  },
+  {
+    id: 'gone',
+    place: { page: 2, quote: { text: 'July: 640', before: 'June: 590' } },
+    entries: [
+      {
+        id: 'gone-1',
+        name: 'Grace Hopper',
+        date: '2026-12-20T09:30:00Z',
+        text: 'July is not over yet.',
+      },
+    ],
+  },
+];
+
+function Commented(props: PdfViewerProps) {
+  return <PdfViewer {...props} comments={useKept(THREADS)} />;
+}
+
+/**
+ * With `comments`, words, places and whole pages can be commented on. Select text and press `Comment`, or
+ * press the plus in the list. The app keeps the comments. In a newer file the words are looked for again, and
+ * a comment whose words are gone stays in the list, which says so.
+ */
+export const WithComments: Story = {
+  render: (args) => <Commented {...args} />,
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const pin = await canvas.findByRole('button', { name: /^Comment by Ada Lovelace/u });
+    await userEvent.click(pin);
+    const list = canvas.getByRole('region', { name: 'Comments' });
+    await waitFor(() => expect(list).toHaveTextContent('Without. I will add a note.'));
+    await waitFor(() =>
+      expect(list).toHaveTextContent('What this was about is no longer in the file.'),
     );
   }),
 };

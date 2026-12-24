@@ -88,8 +88,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
       },
       onState() {
         // The panels show nothing of a drag that is going on, so they are not drawn with it
-        const { history, view, tool, fixed, whitePaper } = made.editor.state();
-        const next = [history, view.scale, tool, fixed, whitePaper];
+        const { history, view, tool, fixed, whitePaper, still } = made.editor.state();
+        const next = [history, view.scale, tool, fixed, whitePaper, still];
         if (next.every((value, i) => value === before[i])) return;
         before = next;
         setVersion((version: number) => version + 1);

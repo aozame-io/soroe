@@ -82,6 +82,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       curved: set(thing.curved),
       start: arrowAs(thing.start),
       end: arrowAs(thing.end),
+      flow: thing.flow,
       ...common,
       textAt: textAt.x === 0 && textAt.y === 0 ? undefined : pair(textAt),
       textBy: textBy.x === 0 && textBy.y === 0 ? undefined : pair(textBy),
