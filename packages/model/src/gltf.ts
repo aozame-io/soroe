@@ -73,7 +73,15 @@ export function gltfOf(bytes: Uint8Array): Gltf {
   };
 }
 
-export const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+/**
+ * A list, or an empty one where there is none. An object with a length and numbers for names is refused:
+ * three.js would go through it as through a list.
+ */
+export function listOf(value: unknown): unknown[] {
+  if (value === undefined || value === null) return [];
+  if (Array.isArray(value)) return value;
+  throw new ModelError('invalid', 'Something else where a list should be');
+}
 
 /** The addresses of the files that are not inside it. */
 export function partsOf(gltf: Gltf): string[] {

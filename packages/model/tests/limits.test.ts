@@ -8,8 +8,8 @@ import { zipSync } from 'three/addons/libs/fflate.module.js';
 import { setupDom } from '../../../tests/dom';
 import { bracket, glb } from '../../ui-catalog/stories/sampleModel';
 import type { ModelFormat } from '../src/engine';
-import { pixelsOf } from '../src/pictures';
 import { loadInto, type Loaded } from '../src/threeLoaders';
+import { png } from './pngHead';
 
 setupDom();
 
@@ -22,16 +22,6 @@ const refused = async (kind: string, format: ModelFormat, bytes: Uint8Array<Arra
 const many = <T>(count: number, make: (i: number) => T): T[] =>
   Array.from({ length: count }, (_, i) => make(i));
 
-/** The start of a PNG that says how large it is. */
-const png = (width: number, height: number): Uint8Array<ArrayBuffer> => {
-  const file = new Uint8Array(40);
-  const view = new DataView(file.buffer);
-  view.setUint32(0, 0x89_50_4e_47);
-  view.setUint32(16, width);
-  view.setUint32(20, height);
-  return file;
-};
-
 describe('a glTF', () => {
   const gltf = (more: object): Uint8Array<ArrayBuffer> =>
     text(JSON.stringify({ asset: { version: '2.0' }, scenes: [{ nodes: [0] }], ...more }));
@@ -39,6 +29,7 @@ describe('a glTF', () => {
     accessors: [{ componentType: 5126, count, type: 'VEC3' }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
   });
+  const small = (value: string): string => `data:;base64,${text(value.padEnd(40)).toBase64()}`;
   const url = `data:image/png;base64,${png(30_000, 30_000).toBase64()}`;
 
   test.each([
@@ -100,6 +91,13 @@ describe('a glTF', () => {
     await refused('large', 'glb', glb(json, body));
     const uri = `data:application/octet-stream;base64,${body.toBase64()}`;
     await refused('large', 'gltf', gltf({ ...json, buffers: [{ uri, byteLength: 45 }] }));
+    // Beside a small one in an address, which three.js does not look at
+    const image = { ...json.images[0], uri: `data:;base64,${png(1, 1).toBase64()}` };
+    await refused('large', 'glb', glb({ ...json, images: [image] }, body));
+    // Packed once more: what is there is not the picture
+    const extensions = { EXT_meshopt_compression: { buffer: 0, count: 1, byteStride: 4 } };
+    const bufferViews = [{ ...json.bufferViews[0], extensions }];
+    await refused('invalid', 'glb', glb({ ...json, bufferViews }, body));
   });
 
   test.each([
@@ -108,6 +106,21 @@ describe('a glTF', () => {
     ['twice in a scene', { nodes: [{}], scenes: [{ nodes: [0, 0] }] }],
     ['at the root and below', { nodes: [{ children: [1] }, {}], scenes: [{ nodes: [0, 1] }] }],
     ['counted wrong', { nodes: [{}], accessors: [{ count: -1 }] }],
+    ['with a mesh named by a text', { ...triangles(6e7), nodes: [{ mesh: '0' }] }],
+    ['with a mesh that is not there', { nodes: [{ mesh: 3 }] }],
+    [
+      'with corners named by a text',
+      {
+        ...triangles(6e7),
+        meshes: [{ primitives: [{ attributes: { POSITION: '0' } }] }],
+        nodes: [{ mesh: 0 }],
+      },
+    ],
+    ['with a list that is none', { nodes: { length: 1, 0: {} } }],
+    ['with a picture in a part named by a text', { nodes: [{}], images: [{ bufferView: '0' }] }],
+    ['with a picture of no known kind', { nodes: [{}], images: [{ uri: small('GIF89a') }] }],
+    ['with a picture in plain letters', { nodes: [{}], images: [{ uri: 'data:image/png,abc' }] }],
+    ['with a picture in broken Base64', { nodes: [{}], images: [{ uri: 'data:;base64,%%' }] }],
     ['counted in words', { nodes: [{}], accessors: [{ count: '9' }] }],
   ])('a node %s is damage', async (_, more) => {
     await refused('invalid', 'gltf', gltf(more));
@@ -219,46 +232,14 @@ describe('a 3MF', () => {
     const group = '<resources><texture2dgroup id="9"/></resources>';
     await refused('large', '3mf', mf(group, '', pictures));
     await load('3mf', mf(objects(mesh), '', pictures));
+    const other = { '3D/Textures/a.gif': text('GIF89a'.padEnd(40)) };
+    const naming = '<resources><texture2d id="1" path="/3D/Textures/a.gif"/></resources>';
+    await refused('invalid', '3mf', mf(naming, '', other));
+    await load('3mf', mf(objects(mesh), '', other));
   });
   test('that unpacks to more than it may is too large', async () => {
     const file = zipSync({ '3D/a.model': new Uint8Array(2 ** 27 + 1) }, { level: 1 });
     expect(file.length).toBeLessThan(2e6);
     await refused('large', '3mf', new Uint8Array(file));
-  });
-});
-
-describe('the size of a picture', () => {
-  const bytes = (...parts: (string | number[])[]): Uint8Array => {
-    const each = parts.map((part) =>
-      typeof part === 'string' ? text(part) : new Uint8Array(part),
-    );
-    return new Uint8Array(Buffer.concat([...each, new Uint8Array(40)]));
-  };
-  const riff = [...text('RIFF'), 0, 0, 0, 0, ...text('WEBP')];
-  test.each([
-    ['PNG', png(300, 200), 60_000],
-    [
-      'JPEG, after a part with something else',
-      bytes([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc2, 0, 17, 8, 0, 200, 1, 44]),
-      60_000,
-    ],
-    ['WebP, large', bytes(riff, 'VP8X', [10, 0, 0, 0, 0, 0, 0, 0, 43, 1, 0, 199, 0, 0]), 60_000],
-    [
-      'WebP',
-      bytes(
-        riff,
-        'VP8 ',
-        many(10, () => 0),
-        [44, 1, 200, 0],
-      ),
-      60_000,
-    ],
-    ['WebP without loss', bytes(riff, 'VP8L', [0, 0, 0, 0, 0x2f, 43, 193, 49, 0]), 60_000],
-    ['one that does not tell', bytes(riff, 'What'), 2 ** 24],
-    ['a JPEG that ends too early', bytes([0xff, 0xd8]), 2 ** 24],
-    ['another kind', bytes('GIF89a'), 2 ** 24],
-    ['nothing', new Uint8Array(3), 0],
-  ])('%s', (_, picture, pixels) => {
-    expect(pixelsOf(picture)).toBe(pixels);
   });
 });

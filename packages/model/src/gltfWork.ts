@@ -2,7 +2,7 @@
 import { ModelError } from './engine';
 import { isObject, listOf, type Gltf } from './gltf';
 import { within } from './limits';
-import { HEAD, pixelsOf } from './pictures';
+import { pixelsOf } from './pictures';
 
 type Json = Readonly<Record<string, unknown>>;
 
@@ -17,9 +17,17 @@ function numberOf(value: unknown, none = 0): number {
   throw new ModelError('invalid', 'A number in the glTF makes no sense');
 }
 
-/** What a place in a list says, or 0 where nothing is named. */
-const at = (list: readonly number[], place: unknown): number =>
-  typeof place === 'number' ? (list[place] ?? 0) : 0;
+/**
+ * What a list has at a place, if one is named. A place that is written as a text (`"0"`) is refused:
+ * three.js would find what is there all the same.
+ */
+function pick<T>(list: readonly T[], place: unknown): T | undefined {
+  if (place === undefined) return undefined;
+  const found = list[numberOf(place)];
+  if (found === undefined) throw new ModelError('invalid', 'The glTF names what is not there');
+  return found;
+}
+const at = (list: readonly number[], place: unknown): number => pick(list, place) ?? 0;
 
 const WIDTHS: Readonly<Record<string, number>> = { VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9 };
 const SIZES: Readonly<Record<number, number>> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2 };
@@ -82,7 +90,7 @@ function checkDrawing(gltf: Gltf, counts: readonly number[]): void {
   const bones = jsonsOf(gltf.skins).map((skin) => listOf(skin['joints']).length);
   let [corners, parts] = [0, 0];
   for (const node of nodes) {
-    const mesh = typeof node['mesh'] === 'number' ? meshes[node['mesh']] : undefined;
+    const mesh = pick(meshes, node['mesh']);
     const many = jsonOf(jsonOf(node['extensions'])['EXT_mesh_gpu_instancing'])['attributes'];
     const times = Object.values(jsonOf(many)).map((place) => at(counts, place));
     corners += (mesh?.corners ?? 0) * Math.max(1, ...times) + at(bones, node['skin']);
@@ -103,37 +111,57 @@ function checkMoves(gltf: Gltf, counts: readonly number[]): void {
   within('corners', steps);
 }
 
-/** The start of what a `data:` address holds, from a place in it. */
-function insideOf(address: string, start: number): Uint8Array {
+const isData = (address: unknown): address is string =>
+  typeof address === 'string' && /^data:/iu.test(address);
+
+/** What a `data:` address holds. */
+function insideOf(address: string): Uint8Array {
   const begin = address.indexOf(',') + 1;
-  if (!/;base64$/iu.test(address.slice(0, begin - 1).slice(-20))) return new Uint8Array(32);
-  // Four letters are three bytes
-  const from = begin + Math.floor(start / 3) * 4;
+  if (!/;base64$/iu.test(address.slice(0, begin - 1).slice(-20)))
+    throw new ModelError('invalid', 'A file in an address is not in Base64');
   try {
-    const text = atob(address.slice(from, from + Math.ceil(HEAD / 3) * 4));
-    return Uint8Array.from(text, (letter) => letter.codePointAt(0) ?? 0).subarray(start % 3);
+    const text = atob(address.slice(begin));
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i += 1) bytes[i] = text.codePointAt(i) ?? 0;
+    return bytes;
   } catch (error) {
     throw new ModelError('invalid', error);
   }
 }
 
-function checkPictures(gltf: Gltf, body: Uint8Array | undefined): void {
+/** The bytes of a picture, or nothing for one that is in a file of its own. */
+function picturesOf(gltf: Gltf): (image: Json) => Uint8Array | undefined {
   const [buffers, views] = [jsonsOf(gltf.buffers), jsonsOf(gltf.bufferViews)];
+  const known = new Map<string, Uint8Array>();
+  return ({ uri, bufferView }) => {
+    // Where it has both, three.js takes the part of the file
+    if (bufferView === undefined) return isData(uri) ? insideOf(uri) : undefined;
+    const view = pick(views, bufferView) ?? {};
+    // Its size would be known only after it is unpacked
+    if (view['extensions'] !== undefined)
+      throw new ModelError('invalid', 'A picture is packed once more');
+    const address = pick(buffers, numberOf(view['buffer']))?.['uri'];
+    // A file of its own comes from the site of the model, not from who made the model
+    if (address !== undefined && !isData(address)) return undefined;
+    const all = address === undefined ? gltf.body : (known.get(address) ?? insideOf(address));
+    if (address !== undefined && all !== undefined) known.set(address, all);
+    const start = numberOf(view['byteOffset']);
+    return (all ?? new Uint8Array()).subarray(start, start + numberOf(view['byteLength']));
+  };
+}
+
+function checkPictures(gltf: Gltf): void {
   const images = jsonsOf(gltf.images);
   // Before they are looked into
   within('parts', images.length * 100);
+  const bytesOf = picturesOf(gltf);
   let pixels = 0;
-  for (const { uri, bufferView } of images) {
-    // A file of its own comes from the site of the model, not from who made the model
-    if (typeof uri === 'string') pixels += /^data:/iu.test(uri) ? pixelsOf(insideOf(uri, 0)) : 0;
-    else if (typeof bufferView === 'number') {
-      const view = views[bufferView] ?? {};
-      const start = numberOf(view['byteOffset']);
-      const address = buffers[numberOf(view['buffer'])]?.['uri'];
-      if (address === undefined) pixels += pixelsOf((body ?? new Uint8Array()).subarray(start));
-      else if (typeof address === 'string' && /^data:/iu.test(address))
-        pixels += pixelsOf(insideOf(address, start));
-    }
+  for (const image of images) {
+    const bytes = bytesOf(image);
+    if (bytes === undefined) continue;
+    const own = pixelsOf(bytes);
+    if (own === undefined) throw new ModelError('invalid', 'A picture does not tell its size');
+    pixels += own;
   }
   within('pixels', pixels);
 }
@@ -144,5 +172,5 @@ export function checkGltf(gltf: Gltf): void {
   checkMemory(gltf, counts);
   checkDrawing(gltf, counts);
   checkMoves(gltf, counts);
-  checkPictures(gltf, gltf.body);
+  checkPictures(gltf);
 }

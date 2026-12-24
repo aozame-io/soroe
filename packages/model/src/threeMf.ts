@@ -3,7 +3,7 @@ import { unzipSync } from 'three/addons/libs/fflate.module.js';
 
 import { ModelError } from './engine';
 import { within } from './limits';
-import { HEAD, pixelsOf } from './pictures';
+import { pixelsOf } from './pictures';
 
 type Work = { corners: number; parts: number };
 
@@ -92,6 +92,7 @@ export function check3mf(bytes: Uint8Array): void {
   });
   const known = new Map<string | null, Work>();
   const items: (string | null)[] = [];
+  const named = new Set<string | null>();
   let textures = 0;
   for (const name of modelsIn(Object.keys(files))) {
     const tree = treeOf(files[name] ?? new Uint8Array());
@@ -99,6 +100,7 @@ export function check3mf(bytes: Uint8Array): void {
     const objects = resources === null ? [] : all(resources, 'object');
     measure(new Map(objects.map((object) => [object.getAttribute('id'), object])), known);
     items.push(...all(tree, 'item').map((item) => item.getAttribute('objectid')));
+    for (const texture of all(tree, 'texture2d')) named.add(texture.getAttribute('path'));
     textures += all(tree, 'texture2dgroup').length;
   }
   const placed = items.map((id) => known.get(id) ?? { corners: 0, parts: 0 });
@@ -106,6 +108,12 @@ export function check3mf(bytes: Uint8Array): void {
   within('parts', sum('parts'));
   within('corners', sum('corners'));
   const pictures = Object.entries(files).filter(([name]) => /^3D\/Textures?\//u.test(name));
-  const largest = pictures.map(([, file]) => pixelsOf(file.subarray(0, HEAD)));
+  const largest = pictures.map(([name, file]) => {
+    const pixels = pixelsOf(file);
+    // There may be other files beside the pictures
+    if (pixels === undefined && named.has(`/${name}`))
+      throw wrong('A picture does not tell its size');
+    return pixels ?? 0;
+  });
   within('pixels', textures * largest.reduce((most, each) => Math.max(most, each), 0));
 }
