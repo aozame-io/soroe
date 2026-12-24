@@ -4,6 +4,8 @@
  */
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
+import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
+import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -20,6 +22,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '見本',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
+    'Messaging app': 'メッセージアプリ',
     'Sign in': 'ログイン',
     'Sign up': '新規登録',
     'Two-step verification': '2 段階認証',
@@ -45,6 +48,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '示例',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
+    'Messaging app': '消息应用',
     'Sign in': '登录',
     'Sign up': '注册',
     'Two-step verification': '两步验证',
@@ -64,6 +68,6 @@ export const TITLES: Readonly<Record<string, Words>> = {
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
-  ja: { ...NAMES_JA, ...MAPS_JA },
-  zh: { ...NAMES_ZH, ...MAPS_ZH },
+  ja: { ...NAMES_JA, ...MAPS_JA, ...MEDIA_JA, ...MESSAGES_JA },
+  zh: { ...NAMES_ZH, ...MAPS_ZH, ...MEDIA_ZH, ...MESSAGES_ZH },
 };

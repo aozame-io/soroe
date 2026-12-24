@@ -825,6 +825,105 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'メッセージの下のボタン。コピー、やり直し、評価など。',
   'The message. Text, or what the app draws from Markdown.':
     'メッセージ。文字か、アプリが Markdown から描いたもの。',
+  'The person, or the name of the group.': '人の名前か、グループの名前。',
+  'The picture. Without one, the first letters of the name show.':
+    '画像。無ければ、名前の頭文字が出ます。',
+  'A group: a picture with corners, where a circle is a person.':
+    'グループです。人の丸い画像に対して、角のある画像になります。',
+  'The last message, on one line.': '最後のメッセージ。1 行で出ます。',
+  'When it came, as the app writes times: `10:42`, `Yesterday`.':
+    '届いた時刻。アプリの書き方で渡します。例: `10:42`、`Yesterday`',
+  'How many messages have not been read.': 'まだ読んでいないメッセージの数。',
+  'One of them mentions the person at the screen.':
+    '未読の中に、画面の前の人へのメンションがあります。',
+  'No notifications: the number of unread ones is not in the accent color.':
+    '通知を出さない会話です。未読の数はアクセントの色になりません。',
+  'Kept at the top. The app puts it there.': '上に固定した会話です。並べるのはアプリです。',
+  'The other person is writing. Said in place of the last message.':
+    '相手が書いています。最後のメッセージの代わりに出ます。',
+  'What was written and not sent. Shown in place of the last message.':
+    '書いて、まだ送っていない文字。最後のメッセージの代わりに出ます。',
+  'A page of its own: the row is a link.': '会話ごとのページの URL。行がリンクになります。',
+  'What is in it, for screen readers: `Conversations`.':
+    '何の一覧か。読み上げソフト用です。例: `Conversations`',
+  'In the order they show, the newest first.': '出す順に並べます。新しいものを先にします。',
+  'The `id` of the one that is open.': '開いている会話の `id`。',
+  'Told the `id` of the one that is pressed.': '押された会話の `id` が渡されます。',
+  'At the end of a row: a `Menu` to pin it, mute it or leave.':
+    '行の最後に置くもの。ピン留め、通知オフ、退出などの `Menu`。',
+  'Shown when there are none: an `Empty`.': '1 つも無いときに出すもの。`Empty` を渡します。',
+  'The day, or that what follows is new: `Today`, `New messages`.':
+    '日付か、ここから新しいことを示す言葉。例: `Today`、`New messages`',
+  'What follows has not been read yet: the line is in the accent color.':
+    'この下はまだ読まれていません。線がアクセントの色になります。',
+  'What happened: `Grace joined`, `Ada deleted a message`.':
+    '起きたこと。例: `Grace joined`、`Ada deleted a message`',
+  'Before the words: `<UserPlusIcon />`.': '言葉の前のアイコン。例: `<UserPlusIcon />`',
+  'How far the message got: to the server, to the others, or seen by them.':
+    'メッセージがどこまで届いたか。サーバーに届いた、相手に届いた、読まれた、の 3 つです。',
+  'How many have read it, where more than two people talk: `Read by 3`.':
+    '読んだ人の数。3 人以上の会話で使います。例: `Read by 3`',
+  'Who has read it. Shown as small pictures in place of the words.':
+    '読んだ人。言葉の代わりに小さい画像で出ます。',
+  'Who is writing now. Nobody: the line stays empty, so that nothing moves.':
+    'いま書いている人。誰もいないときも空の行が残るので、画面は動きません。',
+  'With more people than this, only how many they are.':
+    'これより多いときは、名前を出さずに人数だけを出します。',
+  'How the names are joined, as in `Intl`. Left out, that of the provider.':
+    '名前のつなぎ方の言語。`Intl` と同じ書き方です。省くとプロバイダーのものになります。',
+  'Who wrote the message that is quoted.': '引用したメッセージを書いた人。',
+  'What it is, in place of the name, for another use: `Pinned by Ada`.':
+    'ほかの用途で、名前の代わりに出す説明。例: `Pinned by Ada`',
+  'Before the words: `<PinIcon />`.': '言葉の前のアイコン。例: `<PinIcon />`',
+  'The start of the message. It is cut off after a line.': 'メッセージの始まり。1 行で切れます。',
+  'A small picture, for a message with one.': '画像付きのメッセージのときの、小さい画像。',
+  'Pressed: go to that message.': '押されたときに呼ばれます。元のメッセージに移動してください。',
+  'With it a button takes it away: above the field, while the reply is being written.':
+    'これがあると、引用を外すボタンが出ます。返信を書いている間、入力欄の上で使います。',
+  'The name of that button: `Cancel the reply`.': 'そのボタンの名前。例: `Cancel the reply`',
+  'How many replies there are.': '返信の数。',
+  'Who replied.': '返信した人。',
+  'When the last one came: `10:42`, a `RelativeTime`.':
+    '最後の返信が届いた時刻。例: `10:42`、`RelativeTime`',
+  'Opens the replies: in a panel beside the conversation, or on a page of their own.':
+    '返信を開きます。会話の横のパネルや、別のページに出してください。',
+  'What screen readers call it: `Thumbs up`. Left out, they read the emoji in their own words.':
+    '読み上げソフト用の名前。例: `Thumbs up`。省くと、読み上げソフトが絵文字を自分の言葉で読みます。',
+  'The person at the screen is one of them.': '画面の前の人もその中にいます。',
+  'Who they are, as far as the app knows.':
+    'リアクションした人。アプリが知っている範囲で渡します。',
+  'Told the emoji that is pressed: put it there, or take it back if it is `mine`. Without it they only show.':
+    '押された絵文字が渡されます。リアクションを付けるか、`mine` なら取り消してください。省くと、見せるだけになります。',
+  'After them: a `ReactionButton`.': '並びの最後に置くもの。`ReactionButton` を渡します。',
+  'The few that are at hand. A string, or with the name for screen readers.':
+    'すぐ選べる少しの絵文字。文字列か、読み上げソフト用の名前を付けたもの。',
+  'Told the one that is chosen. The panel closes.':
+    '選ばれた絵文字が渡されます。パネルは閉じます。',
+  'The name of the button: `Add a reaction`.': 'ボタンの名前。例: `Add a reaction`',
+  'Below them, for more: a picker with all of them.':
+    '絵文字の下に置くもの。もっと選べるように、全部の絵文字のピッカーなどを入れます。',
+  'What was written, as plain text.': '書かれた文字。書式の無いもの。',
+  "The names that can be mentioned: `['Ada Lovelace', 'everyone']`. `@Ada Lovelace` then stands out.":
+    "メンションできる名前。例: `['Ada Lovelace', 'everyone']`。文中の `@Ada Lovelace` が目立つようになります。",
+  'Those of them that mean the person at the screen, which stand out more.':
+    '画面の前の人を指す名前。ほかのメンションより目立ちます。',
+  'What is written after the `@`: `Ada Lovelace`, `everyone`.':
+    '`@` の後に書く名前。例: `Ada Lovelace`、`everyone`',
+  'A second line: what they do, or whom `everyone` reaches.':
+    '2 行目の説明。担当や、`everyone` が誰に届くかなど。',
+  'Other words that find them: how the name is read, a short name.':
+    '検索で見つけるためのほかの言葉。名前の読み方や、短い呼び名など。',
+  'What is chosen from, for screen readers: `People to mention`.':
+    '何を選ぶ一覧か。読み上げソフト用です。例: `People to mention`',
+  'Who can be mentioned, those who wrote last first.':
+    'メンションできる人。最近書いた人を先にします。',
+  'Told who is chosen. The name is in the text already.':
+    '選ばれた人が渡されます。名前はもう文に入っています。',
+  'The `ChatInput`.': '`ChatInput` を入れます。',
+  'It goes on from the message before it, of the same person: closer to it, without the avatar and the name. Screen readers still say who wrote it.':
+    '同じ人の前のメッセージの続きです。間を詰め、アバターと名前を出しません。読み上げソフトは、書いた人を変わらず読みます。',
+  'Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the focus is on the message, and always on a touch screen.':
+    '吹き出しの横のボタン。リアクション、返信、残りをまとめた `Menu` など。ポインターかフォーカスがメッセージにある間に出ます。タッチ画面ではいつも出ます。',
   'What they are, for screen readers: `Suggestions`.':
     '何の並びか。読み上げソフト用です。例: `Suggestions`',
   'Things to say, each short enough for a button.':
@@ -1253,6 +1352,43 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '置き場所の形。`16 / 9` のように書きます。',
   'What is here while that content is not shown: a button that starts it.':
     'その中身が出ていない間、ここに出すもの。再生を始めるボタンなどです。',
+  'Its format, as `video/webm`. With it the browser skips a file it cannot play without loading it.':
+    '形式。`video/webm` のように書きます。書いておくと、ブラウザーは再生できないファイルを読み込まずに飛ばします。',
+  'A WebVTT file.': 'WebVTT のファイル。',
+  'Its language, as `ja`.': '言語。`ja` のように書きます。',
+  'What the menu calls it: `日本語`.': 'メニューに出る名前。例: `日本語`',
+  'Shows from the start.': '最初から表示します。',
+  'The file. For several formats give `sources` instead.':
+    'ファイル。いくつかの形式で渡すときは、代わりに `sources` を使います。',
+  'The same video in several formats, the best first. The browser plays the first it can.':
+    '同じ動画のいくつかの形式。良いものから順に書きます。ブラウザーは再生できる最初のものを再生します。',
+  'What the video is, for screen readers: `How to brew`.':
+    '何の動画か。読み上げソフト用です。例: `How to brew`',
+  'A picture that shows until it plays.': '再生するまで出しておく画像。',
+  'Captions or subtitles. With them there is a menu that turns them on.':
+    '字幕。渡すと、表示を切り替えるメニューが出ます。',
+  'Width by height of the picture, as `16 / 9`.': '画面の横と縦の比。`16 / 9` のように書きます。',
+  'Starts by itself. Browsers allow that only without sound: give `muted` too.':
+    '自動で再生を始めます。ブラウザーは音なしのときだけ許すので、`muted` も付けます。',
+  'Starts over at the end.': '終わったら最初から繰り返します。',
+  'How much is loaded before it plays.': '再生の前にどこまで読み込むか。',
+  'The speeds in the menu.': 'メニューに出す速度。',
+  'How far the two buttons beside play go, in seconds.': '再生の横の 2 つのボタンで動く秒数。',
+  'Whether the page shows it wide. The player only has the button: the page changes its layout.':
+    'ページが広く表示しているかどうか。プレイヤーにあるのはボタンだけで、レイアウトはページが変えます。',
+  'With it there is a theater button. Called with what it should become.':
+    '渡すと、シアター表示のボタンが出ます。切り替えたあとの値が渡されます。',
+  'Said in place of our message, with the same buttons. Also for what only the app knows, such as a failure of its library.':
+    '用意された文の代わりに出す文。ボタンは同じものが出ます。ライブラリーの失敗のように、アプリだけが知っている失敗を伝えるときにも使います。',
+  'Called when the button that tries again is pressed: take a given `error` away here.':
+    'やり直すボタンが押されたときに呼ばれます。`error` を渡しているなら、ここで消します。',
+  'What to show when it cannot be played, in place of the message and the download link.':
+    '再生できないときに、メッセージとダウンロードのリンクの代わりに出すもの。',
+  'Called when it cannot be played, with why.': '再生できないときに呼ばれます。理由が渡されます。',
+  'For formats the browser cannot show, as HEIC or TIFF: asked only when the picture failed, it gives a file the browser can show.':
+    'HEIC や TIFF のようにブラウザーが表示できない形式のための関数。画像の表示に失敗したときだけ呼ばれ、ブラウザーが表示できるファイルを返します。',
+  "For streams the browser cannot play itself, as HLS or DASH: asked only then, it feeds the video with the app's own library.":
+    'HLS や DASH のようにブラウザーだけでは再生できない配信のための関数。そのときだけ呼ばれ、アプリの側のライブラリーで動画を再生します。',
   'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
     '中身を取ってきている間に付けます。`true` なら `Loading` と出て、文字列ならその文が出ます。例: `Searching`。すぐ届いたときにちらつかないよう、0.3 秒たってから見えます。すでに出ているものは残ります。',
   'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':

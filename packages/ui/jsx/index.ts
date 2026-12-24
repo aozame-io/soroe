@@ -245,28 +245,8 @@ export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export * from './lib/indexTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export * from './lib/indexFrame';
+export * from './lib/indexMessages';
 export * from './lib/indexEmoji';
-export { Frame, type FrameProps } from './lib/frame';
-export type { FrameSandbox } from './lib/frameParts';
-export { useFrameLink } from './lib/useFrameLink';
-export {
-  connectFrame,
-  connectParent,
-  frameLink,
-  frameScript,
-  isFrameError,
-  type FrameCalls,
-  type FrameError,
-  type FrameErrorCode,
-  type FrameLink,
-  type FrameLinkEvents,
-  type FrameLinkOptions,
-  type FrameMethods,
-  type FrameRemote,
-  type FrameScript,
-  type FrameTakes,
-  type ParentLink,
-  type ParentLinkOptions,
-} from './lib/frameChannel';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
 export * from './lib/indexKeyboard';

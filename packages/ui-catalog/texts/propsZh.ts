@@ -794,6 +794,98 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Buttons below the message: copy, try again, a rating.': '消息下方的按钮：复制、重试、评价。',
   'The message. Text, or what the app draws from Markdown.':
     '消息内容。可以是文字，也可以是应用根据 Markdown 绘制的内容。',
+  'The person, or the name of the group.': '人名或群组的名称。',
+  'The picture. Without one, the first letters of the name show.': '图片。没有时显示名字的首字母。',
+  'A group: a picture with corners, where a circle is a person.':
+    '群组：图片带边角，而个人是圆形。',
+  'The last message, on one line.': '最后一条消息，显示为一行。',
+  'When it came, as the app writes times: `10:42`, `Yesterday`.':
+    '收到的时间，按应用的写法传入。例如：`10:42`、`Yesterday`',
+  'How many messages have not been read.': '未读消息的数量。',
+  'One of them mentions the person at the screen.': '未读消息中有一条提及了屏幕前的人。',
+  'No notifications: the number of unread ones is not in the accent color.':
+    '不发通知：未读数量不使用强调色。',
+  'Kept at the top. The app puts it there.': '固定在顶部的对话。排列顺序由应用决定。',
+  'The other person is writing. Said in place of the last message.':
+    '对方正在输入。代替最后一条消息显示。',
+  'What was written and not sent. Shown in place of the last message.':
+    '已写但未发送的内容。代替最后一条消息显示。',
+  'A page of its own: the row is a link.': '对话自己的页面：这一行成为链接。',
+  'What is in it, for screen readers: `Conversations`.':
+    '列表的内容，供读屏软件使用。例如：`Conversations`',
+  'In the order they show, the newest first.': '按显示的顺序排列，新的在前。',
+  'The `id` of the one that is open.': '当前打开的对话的 `id`。',
+  'Told the `id` of the one that is pressed.': '传入被按下的对话的 `id`。',
+  'At the end of a row: a `Menu` to pin it, mute it or leave.':
+    '放在行末的内容：用于置顶、静音或退出的 `Menu`。',
+  'Shown when there are none: an `Empty`.': '没有对话时显示的内容：`Empty`。',
+  'The day, or that what follows is new: `Today`, `New messages`.':
+    '日期，或说明之后是新消息的文字。例如：`Today`、`New messages`',
+  'What follows has not been read yet: the line is in the accent color.':
+    '之后的内容还没有读过：线条使用强调色。',
+  'What happened: `Grace joined`, `Ada deleted a message`.':
+    '发生的事。例如：`Grace joined`、`Ada deleted a message`',
+  'Before the words: `<UserPlusIcon />`.': '文字前的图标。例如：`<UserPlusIcon />`',
+  'How far the message got: to the server, to the others, or seen by them.':
+    '消息到达的程度：已到服务器、已送达对方、已被阅读。',
+  'How many have read it, where more than two people talk: `Read by 3`.':
+    '已读的人数，用于两人以上的对话。例如：`Read by 3`',
+  'Who has read it. Shown as small pictures in place of the words.':
+    '已读的人。以小图片代替文字显示。',
+  'Who is writing now. Nobody: the line stays empty, so that nothing moves.':
+    '正在输入的人。没有人时保留空行，画面不会移动。',
+  'With more people than this, only how many they are.': '人数超过这个值时，只显示人数。',
+  'How the names are joined, as in `Intl`. Left out, that of the provider.':
+    '连接名字的语言，写法与 `Intl` 相同。省略时使用 Provider 的语言。',
+  'Who wrote the message that is quoted.': '被引用的消息的作者。',
+  'What it is, in place of the name, for another use: `Pinned by Ada`.':
+    '用于其他用途时，代替名字的说明。例如：`Pinned by Ada`',
+  'Before the words: `<PinIcon />`.': '文字前的图标。例如：`<PinIcon />`',
+  'The start of the message. It is cut off after a line.': '消息的开头。超出一行的部分会被截断。',
+  'A small picture, for a message with one.': '带图片的消息的小图。',
+  'Pressed: go to that message.': '按下时调用：请跳转到那条消息。',
+  'With it a button takes it away: above the field, while the reply is being written.':
+    '传入后会显示移除引用的按钮：在写回复时，用于输入框上方。',
+  'The name of that button: `Cancel the reply`.': '该按钮的名称。例如：`Cancel the reply`',
+  'How many replies there are.': '回复的数量。',
+  'Who replied.': '回复的人。',
+  'When the last one came: `10:42`, a `RelativeTime`.':
+    '最后一条回复的时间。例如：`10:42`、`RelativeTime`',
+  'Opens the replies: in a panel beside the conversation, or on a page of their own.':
+    '打开回复：显示在对话旁边的面板中，或单独的页面上。',
+  'What screen readers call it: `Thumbs up`. Left out, they read the emoji in their own words.':
+    '供读屏软件使用的名称。例如：`Thumbs up`。省略时，读屏软件会用自己的说法读出表情。',
+  'The person at the screen is one of them.': '屏幕前的人也在其中。',
+  'Who they are, as far as the app knows.': '做出回应的人，传入应用已知的部分。',
+  'Told the emoji that is pressed: put it there, or take it back if it is `mine`. Without it they only show.':
+    '传入被按下的表情：添加回应，如果是 `mine` 则收回。省略时只显示。',
+  'After them: a `ReactionButton`.': '放在末尾的内容：`ReactionButton`。',
+  'The few that are at hand. A string, or with the name for screen readers.':
+    '可以直接选择的几个表情。传入字符串，或带有读屏软件名称的对象。',
+  'Told the one that is chosen. The panel closes.': '传入选中的表情。面板随后关闭。',
+  'The name of the button: `Add a reaction`.': '按钮的名称。例如：`Add a reaction`',
+  'Below them, for more: a picker with all of them.':
+    '放在表情下方的内容，用于更多选择：包含全部表情的选择器。',
+  'What was written, as plain text.': '写下的内容，为纯文本。',
+  "The names that can be mentioned: `['Ada Lovelace', 'everyone']`. `@Ada Lovelace` then stands out.":
+    "可以提及的名字。例如：`['Ada Lovelace', 'everyone']`。文中的 `@Ada Lovelace` 会突出显示。",
+  'Those of them that mean the person at the screen, which stand out more.':
+    '其中指屏幕前的人的名字，会更加突出。',
+  'What is written after the `@`: `Ada Lovelace`, `everyone`.':
+    '写在 `@` 后面的名字。例如：`Ada Lovelace`、`everyone`',
+  'A second line: what they do, or whom `everyone` reaches.':
+    '第二行：此人的工作，或 `everyone` 会通知到谁。',
+  'Other words that find them: how the name is read, a short name.':
+    '可以用来找到此人的其他词：名字的读音、简称。',
+  'What is chosen from, for screen readers: `People to mention`.':
+    '供选择的内容，供读屏软件使用。例如：`People to mention`',
+  'Who can be mentioned, those who wrote last first.': '可以提及的人，最近发过消息的在前。',
+  'Told who is chosen. The name is in the text already.': '传入被选中的人。名字已经写入文本。',
+  'The `ChatInput`.': '放入 `ChatInput`。',
+  'It goes on from the message before it, of the same person: closer to it, without the avatar and the name. Screen readers still say who wrote it.':
+    '接着同一个人的上一条消息：间距更小，不显示头像和名字。读屏软件仍会读出作者。',
+  'Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the focus is on the message, and always on a touch screen.':
+    '气泡旁边的按钮：回应、回复，以及包含其他操作的 `Menu`。指针或焦点在消息上时显示，在触摸屏上始终显示。',
   'What they are, for screen readers: `Suggestions`.':
     '这些是什么，供屏幕阅读器使用：`Suggestions`。',
   'Things to say, each short enough for a button.': '可以说的话，每条都要短到能放进按钮。',
@@ -1201,6 +1293,43 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
   'What is here while that content is not shown: a button that starts it.':
     '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  'Its format, as `video/webm`. With it the browser skips a file it cannot play without loading it.':
+    '格式，写成 `video/webm`。有了它，浏览器不加载就跳过无法播放的文件。',
+  'A WebVTT file.': 'WebVTT 文件。',
+  'Its language, as `ja`.': '语言，写成 `ja`。',
+  'What the menu calls it: `日本語`.': '菜单中显示的名称：`日本語`。',
+  'Shows from the start.': '从一开始就显示。',
+  'The file. For several formats give `sources` instead.':
+    '文件。要给出几种格式时，改用 `sources`。',
+  'The same video in several formats, the best first. The browser plays the first it can.':
+    '同一视频的几种格式，最好的在前。浏览器播放它能播放的第一个。',
+  'What the video is, for screen readers: `How to brew`.':
+    '视频的内容，供屏幕阅读器使用：`How to brew`。',
+  'A picture that shows until it plays.': '播放前显示的图片。',
+  'Captions or subtitles. With them there is a menu that turns them on.':
+    '字幕。给出后会有一个打开字幕的菜单。',
+  'Width by height of the picture, as `16 / 9`.': '画面的宽高比，写成 `16 / 9`。',
+  'Starts by itself. Browsers allow that only without sound: give `muted` too.':
+    '自动开始播放。浏览器只在静音时允许：同时给出 `muted`。',
+  'Starts over at the end.': '结束后从头开始。',
+  'How much is loaded before it plays.': '播放前加载多少。',
+  'The speeds in the menu.': '菜单中的速度。',
+  'How far the two buttons beside play go, in seconds.': '播放旁边的两个按钮移动的秒数。',
+  'Whether the page shows it wide. The player only has the button: the page changes its layout.':
+    '页面是否把它显示得很宽。播放器只有按钮：布局由页面改变。',
+  'With it there is a theater button. Called with what it should become.':
+    '给出后会有影院模式按钮。调用时传入应变成的值。',
+  'Said in place of our message, with the same buttons. Also for what only the app knows, such as a failure of its library.':
+    '代替默认提示的文字，按钮不变。也用于只有应用知道的失败，例如它的库出错。',
+  'Called when the button that tries again is pressed: take a given `error` away here.':
+    '按下重试按钮时调用：如果给了 `error`，在这里把它去掉。',
+  'What to show when it cannot be played, in place of the message and the download link.':
+    '无法播放时显示的内容，代替提示和下载链接。',
+  'Called when it cannot be played, with why.': '无法播放时调用，并传入原因。',
+  'For formats the browser cannot show, as HEIC or TIFF: asked only when the picture failed, it gives a file the browser can show.':
+    '用于浏览器无法显示的格式，例如 HEIC 或 TIFF：只有在图片显示失败时才调用，并返回浏览器能显示的文件。',
+  "For streams the browser cannot play itself, as HLS or DASH: asked only then, it feeds the video with the app's own library.":
+    '用于浏览器自己无法播放的流，例如 HLS 或 DASH：只有那时才调用，用应用自己的库来播放视频。',
   'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
     '内容正在获取时设置。`true` 显示 `Loading`，传入文字则显示该文字，例如 `Searching`。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。已经显示的内容会保留。',
   'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
