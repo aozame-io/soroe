@@ -5,6 +5,7 @@
 import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
+import { CARDS_JA, CARDS_ZH } from './labelsCards';
 import { CODE_JA, CODE_ZH } from './labelsCode';
 import { CODES_JA, CODES_ZH } from './labelsCodes';
 import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
@@ -37,6 +38,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Tokens: 'トークン',
     Accessibility: 'アクセシビリティ',
     Examples: '見本',
+    'Card wallet': 'カード入れ',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
     'File storage': 'ファイルの保管',
@@ -70,6 +72,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Tokens: '设计令牌',
     Accessibility: '无障碍',
     Examples: '示例',
+    'Card wallet': '卡包',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
     'File storage': '文件存储',
@@ -110,6 +113,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...BUSY_JA,
     ...CALCULATOR_JA,
     ...MODEL_JA,
+    ...CARDS_JA,
     ...CODE_JA,
     ...CODES_JA,
     ...RUNNER_JA,
@@ -133,6 +137,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
     ...MODEL_ZH,
+    ...CARDS_ZH,
     ...CODE_ZH,
     ...CODES_ZH,
     ...RUNNER_ZH,

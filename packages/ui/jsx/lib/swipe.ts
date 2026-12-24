@@ -37,7 +37,7 @@ function stop(e: Event): void {
   e.preventDefault();
 }
 /** The press that ends a swipe is not a press on what is in the row. */
-function swallowClick(el: HTMLElement): void {
+export function swallowClick(el: HTMLElement): void {
   el.addEventListener('click', stop, { capture: true, once: true });
   setTimeout(() => el.removeEventListener('click', stop, { capture: true }));
 }
