@@ -3,6 +3,7 @@
 import { CalendarIcon } from '#icons';
 import { useEffect, useId, useRef, useState, type ReactNode } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { lookOf, type LookProps } from '../look';
 import { Calendar, RangeCalendar, type DateRange } from './calendar';
@@ -13,6 +14,7 @@ import type { PartLabels } from './partsField';
 import { AUTO, holdPopover } from './popup';
 import { RangePresets, type RangePreset } from './rangePresets';
 
+import m from '../../src/motion.module.css';
 import s from './datePicker.module.css';
 
 /** Here and not in icons.ts, which Soroe's own screens carry with them. */
@@ -71,7 +73,7 @@ function WithCalendar({
       <div
         {...AUTO}
         ref={popupRef}
-        className={s['popup']}
+        className={cx(s['popup'], m['pops'])}
         id={id}
         role="dialog"
         aria-label={openLabel}

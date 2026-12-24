@@ -62,9 +62,9 @@ export const Side: StoryObj<ConfirmDialogProps> = {
     const button = canvas.getByRole('button', { name: 'Pages' });
     await userEvent.click(button);
     const drawer = await canvas.findByRole('dialog', { name: 'Pages' });
-    await expect(drawer.getBoundingClientRect().left).toBe(0);
+    await waitFor(() => expect(drawer.getBoundingClientRect().left).toBe(0));
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
-    await expect(drawer).not.toBeVisible();
+    await waitFor(() => expect(drawer).not.toBeVisible());
     await expect(button).toHaveFocus();
   }),
 };
@@ -94,7 +94,7 @@ export const Bottom: StoryObj<ConfirmDialogProps> = {
     const sheet = await canvas.findByRole('dialog', { name: 'Sort the reports' });
     await expect(sheet).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
-    await expect(sheet).not.toBeVisible();
+    await waitFor(() => expect(sheet).not.toBeVisible());
     await expect(button).toHaveFocus();
     await userEvent.click(button);
     await expect(sheet).toBeVisible();
@@ -129,7 +129,7 @@ export const Confirm: StoryObj<ConfirmDialogProps> = {
     await expect(canvas.getByRole('button', { name: 'Cancel' })).toHaveFocus();
     await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
     await expect(args.onConfirm).toHaveBeenCalledOnce();
-    await expect(dialog).not.toBeVisible();
+    await waitFor(() => expect(dialog).not.toBeVisible());
   }),
 };
 

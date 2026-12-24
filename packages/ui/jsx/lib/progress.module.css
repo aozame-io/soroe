@@ -15,6 +15,7 @@
 
 .progress::-webkit-progress-value {
   background: var(--soroe-accent-mark);
+  transition: inline-size var(--soroe-motion-slow) ease-out;
 }
 
 .progress::-moz-progress-bar {

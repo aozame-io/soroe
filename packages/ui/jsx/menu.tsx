@@ -11,13 +11,14 @@ import { Icon, type IconLike } from './icon';
 import { Kbd } from './kbd';
 
 import s from '../src/menu.module.css';
+import m from '../src/motion.module.css';
 
 /**
  * The box of a popup menu. Whoever opens it places it and sets `hidden`. A box of checkboxes and
  * fields, as in `ToolMenu`, is a labelled `group`: a `menu` may only hold menu items.
  */
 export function MenuBody({ className, ...props }: ComponentProps<'div'>) {
-  return <div role="menu" {...props} className={cx(s['menu-body'], className)} />;
+  return <div role="menu" {...props} className={cx(s['menu-body'], m['pops'], className)} />;
 }
 
 /** What a menu opens from: the button and the `MenuBody`, which is placed below it. */

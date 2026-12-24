@@ -68,6 +68,9 @@ in the preview, on the meta and on a story, and runs in that order. `afterEach` 
 function (story, then meta, then preview); assertions there count as part of the story. `beforeAll` in
 the preview runs once before the first story.
 
+As in Storybook, `afterEach` and the accessibility check wait until the animations and transitions on the page have
+ended, for at most 5 seconds. They do not wait for animations that repeat forever.
+
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
 

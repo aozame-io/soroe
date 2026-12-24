@@ -41,6 +41,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.evaluate('document.querySelector("#gallery [type=range]").focus()');
     await view.press('ArrowRight');
     await press('Close the toast', 'Show password');
+    await Bun.sleep(300); // the toast fades out first
     expect(await gallery()).toMatchObject({ volume: 41, toast: false });
     const seen = (selector: string) =>
       view.evaluate<boolean>(

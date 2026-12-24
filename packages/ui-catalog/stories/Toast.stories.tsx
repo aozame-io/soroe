@@ -57,7 +57,8 @@ export const WithAction: StoryObj<ToastProps> = {
   args: { children: 'The task is deleted.', tone: 'info', actions: <Button>Undo</Button> },
   play: inEnglish(async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
-    await expect(args.onClose).toHaveBeenCalledOnce();
+    // It fades out first
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledOnce());
   }),
 };
 
@@ -85,6 +86,6 @@ export const FromAnywhere: StoryObj<ToastProps> = {
     await expect(await canvas.findByText('The task is archived.')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
     await expect(await canvas.findByText('The task is back.')).toBeVisible();
-    await expect(canvas.queryByText('The task is archived.')).toBeNull();
+    await waitFor(() => expect(canvas.queryByText('The task is archived.')).toBeNull());
   }),
 };

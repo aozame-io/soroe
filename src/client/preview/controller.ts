@@ -1,9 +1,9 @@
 import { resetModuleMocks } from '../../mocking/runtime';
 import { a11yMode, checkA11y, NO_RESULTS } from '../../story/a11y';
+import { runAfterEach } from '../../story/afterEach';
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
 import {
   createContext,
-  runAfterEach,
   runBeforeEach,
   withLoaders,
   type CsfModule,

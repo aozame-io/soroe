@@ -3,6 +3,7 @@
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '#icons';
 import { useEffect, useRef, type ReactNode } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { useWords } from './context';
 import { kindOf, type FileItem } from './files';
@@ -10,6 +11,7 @@ import { FileThumbnail } from './fileThumbnail';
 import { VisuallyHidden } from './layout';
 import { isShown } from './moreParts';
 
+import m from '../../src/motion.module.css';
 import s from './filePreview.module.css';
 
 export type FilePreviewProps<T extends FileItem> = {
@@ -68,7 +70,7 @@ export function FilePreview<T extends FileItem>(props: FilePreviewProps<T>) {
   return (
     <dialog
       ref={dialogRef}
-      className={s['preview']}
+      className={cx(s['preview'], m['pops'])}
       aria-label={item?.name}
       onKeyDown={onKeyDown}
       onClose={() => {

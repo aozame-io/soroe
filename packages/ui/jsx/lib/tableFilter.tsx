@@ -13,6 +13,7 @@ import { inputOf, type FieldEvent } from './input';
 import { AUTO, holdPopover } from './popup';
 import { isFiltering, type Filter } from './tableRows';
 
+import m from '../../src/motion.module.css';
 import s from './tableFilter.module.css';
 
 /** One thing to tick in a filter. `id` is what the `value` of the column gives. */
@@ -176,7 +177,14 @@ export function ColumnFilter(props: ColumnFilterProps): ReactNode {
         icon={<FilterIcon />}
         label={isOn ? words.filteredBy(title) : name}
       />
-      <div {...AUTO} ref={ref} className={s['panel']} id={id} role="dialog" aria-label={name}>
+      <div
+        {...AUTO}
+        ref={ref}
+        className={cx(s['panel'], m['pops'])}
+        id={id}
+        role="dialog"
+        aria-label={name}
+      >
         <Fields {...props} name={name} />
         <div className={s['actions']}>
           <Button quiet onClick={() => onFilter(undefined)}>

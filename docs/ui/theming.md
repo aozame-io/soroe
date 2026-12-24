@@ -211,6 +211,29 @@ To use your own, load it and give it as `font` and `fontMono` in the [tokens](#y
 
 Name a font for each script your app shows. Inter, for one, has no Japanese or Chinese characters.
 
+## Motion
+
+_Added after 0.0.5 ([what's new](../whats-new.md))._
+
+Components move only to show where something came from or went:
+
+- Dialogs, drawers and toasts come in and go out. Menus, lists of choices, popovers and tooltips come in, and go at once
+- The mark of the selected tab or segment slides to the next one
+- The rows of a `SortableList` and the toasts that stay glide to their new places
+- A `Disclosure` opens and closes to its height, in browsers that can. `Progress` and `Meter` fill up to a new value
+
+Nothing moves for people who ask their system for less motion. To turn it off for everyone, set the lengths to 0:
+
+```css
+:root {
+  --soroe-motion-fast: 0s;
+  --soroe-motion-slow: 0s;
+}
+```
+
+A closed dialog or toast stays in the page for the 0.15 seconds in which it fades. In your tests, wait for it to go, for
+example with `waitFor`. What opens can be found as visible at once.
+
 ## Change one component
 
 _Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._

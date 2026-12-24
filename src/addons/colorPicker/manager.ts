@@ -7,6 +7,7 @@ import { menuAnchor } from '#ui';
 import { t } from '../../client/i18n';
 import { addons, type API, toolButton, types } from '../../manager';
 import { toRgba, type Rgba } from '../devtools/contrast';
+import { drawnAgain } from '../stayOpen';
 import { sameColor } from './color';
 import { resultBox, type Result } from './result';
 import { ADDON_ID, LOOKUP, PICKED, POINT, VARIABLES, type Picked } from './shared';
@@ -70,7 +71,10 @@ function createTool(api: API): { el: HTMLElement; label: () => void; pick: () =>
       closeToTool();
     });
     if (old === undefined) (standIn(tool)?.parentElement ?? el).append(box);
-    else old.replaceWith(box);
+    else {
+      drawnAgain(box);
+      old.replaceWith(box);
+    }
     // Stays in a narrow window
     const past = box.getBoundingClientRect().right - (innerWidth - 8);
     if (past > 0) box.style.marginLeft = `${String(-past)}px`;

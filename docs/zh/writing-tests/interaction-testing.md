@@ -61,6 +61,8 @@ _0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
 `beforeEach` 在每次渲染之前运行；返回一个函数，可以在下一次渲染之前进行清理。它可以写在预览、meta 和故事中，并按这个顺序运行。`afterEach` 在
 play 函数之后运行（依次为故事、meta、预览），其中的断言也算作故事的一部分。预览中的 `beforeAll` 在第一个故事之前运行一次。
 
+与 Storybook 一样，`afterEach` 和无障碍检查会等待页面上的动画和过渡结束，最多等待 5 秒。无限重复的动画不会等待。
+
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
 
@@ -112,4 +114,4 @@ play 函数运行期间，如果出现未被捕获的错误（在事件处理程
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: 9a93a112d46b -->
+<!-- translated from: e495da6483e3 -->

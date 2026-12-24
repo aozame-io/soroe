@@ -2,10 +2,12 @@
 /** @jsxImportSource #jsx */
 import { useEffect, useId, useRef } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { ColorGroup, type ColorGroupProps } from './colorParts';
 import { parseCode } from './colorSpaces';
 import { AUTO, holdPopover } from './popup';
 
+import m from '../../src/motion.module.css';
 import s from './colorPopover.module.css';
 
 export type ColorPopoverProps = Omit<ColorGroupProps, 'className' | 'style'> & {
@@ -42,7 +44,14 @@ export function ColorPopover({
         </span>
         <span className={s['code']}>{code}</span>
       </button>
-      <div {...AUTO} ref={ref} className={s['panel']} id={id} role="dialog" aria-label={label}>
+      <div
+        {...AUTO}
+        ref={ref}
+        className={cx(s['panel'], m['pops'])}
+        id={id}
+        role="dialog"
+        aria-label={label}
+      >
         <ColorGroup {...group} label={label}>
           {children}
         </ColorGroup>

@@ -2,7 +2,16 @@
 import type { Child } from 'hono/jsx';
 import type { JSX } from 'hono/jsx/jsx-runtime';
 
-export { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'hono/jsx';
+export {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'hono/jsx';
 export type ReactNode = Child;
 export type ReactElement = JSX.Element;
 export type ComponentProps<T extends keyof JSX.IntrinsicElements> = JSX.IntrinsicElements[T];

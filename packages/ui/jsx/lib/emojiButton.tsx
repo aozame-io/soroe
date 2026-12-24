@@ -3,6 +3,7 @@
 import { SmileIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import type { IconLike } from '../icon';
 import type { Look } from '../look';
@@ -10,6 +11,7 @@ import { useWords } from './context';
 import { EmojiPicker, type EmojiPickerProps } from './emojiPicker';
 import { AUTO, holdPopover } from './popup';
 
+import m from '../../src/motion.module.css';
 import s from './emojiPicker.module.css';
 
 export type EmojiButtonProps = Omit<
@@ -63,7 +65,14 @@ export function EmojiButton({
         accent={accent}
         disabled={disabled}
       />
-      <div {...AUTO} ref={ref} className={s['pop']} id={id} role="dialog" aria-label={name}>
+      <div
+        {...AUTO}
+        ref={ref}
+        className={cx(s['pop'], m['pops'])}
+        id={id}
+        role="dialog"
+        aria-label={name}
+      >
         {isOpen ? (
           <EmojiPicker
             {...picker}
