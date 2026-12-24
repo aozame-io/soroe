@@ -152,13 +152,14 @@ async function main(): Promise<number> {
   await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
   const uses = (name: string): boolean =>
     [...projects.values()].flat().some(({ body }) => body.includes(`@soroe/${name}/`));
-  // The charts, the map, the PDF viewer and the diagram editor read the provider of Soroe UI, and Markdown its tokens, so they come with it
+  // The charts, the map, the PDF viewer, the Office viewers and the diagram editor read the provider of Soroe UI, and Markdown its tokens, so they come with it
   if (
     uses('ui') ||
     uses('charts') ||
     uses('maps') ||
     uses('markdown') ||
     uses('pdf') ||
+    uses('office') ||
     uses('diagram')
   ) {
     // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
@@ -180,6 +181,10 @@ async function main(): Promise<number> {
   if (uses('charts')) {
     const { packCharts } = await import('../packages/charts/pack');
     await packCharts(join(OUT, 'node_modules/@soroe/charts'));
+  }
+  if (uses('office')) {
+    const { packOffice } = await import('../packages/office/pack');
+    await packOffice(join(OUT, 'node_modules/@soroe/office'));
   }
   if (uses('pdf')) {
     const { packPdf } = await import('../packages/pdf/pack');
