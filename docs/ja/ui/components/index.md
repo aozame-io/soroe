@@ -96,4 +96,8 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 45e31e30dc67 -->
+## ゲームで使う {#play-a-game}
+
+- `Dice`、`rollDice`、`parseDice`: [ダイス](./dice.md)
+
+<!-- translated from: 2320d8afd1f5 -->

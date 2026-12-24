@@ -192,4 +192,5 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Button for the current location': '現在地のボタン',
   'QR code': 'QR コード',
   Barcode: 'バーコード',
+  Dice: 'ダイス',
 };

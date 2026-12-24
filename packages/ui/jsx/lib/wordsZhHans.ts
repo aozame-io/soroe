@@ -10,6 +10,7 @@ import { zhHansComments } from './wordsComments';
 import { zhHansCrop } from './wordsCrop';
 import { zhHansDashboard } from './wordsDashboard';
 import { zhHansDevice } from './wordsDevice';
+import { zhHansDice } from './wordsDice';
 import { zhHansDownloads } from './wordsDownloads';
 import { zhHansDrag } from './wordsDrag';
 import { zhHansDraw } from './wordsDraw';
@@ -46,6 +47,7 @@ export const zhHans: Words = {
   ...zhHansDashboard,
   ...zhHansCards,
   ...zhHansDevice,
+  ...zhHansDice,
   ...zhHansDownloads,
   ...zhHansDrag,
   ...zhHansDraw,

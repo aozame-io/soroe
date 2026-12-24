@@ -264,6 +264,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Scanner for codes', have: 'CodeScanner' },
     { title: 'QR code', have: 'QrCode' },
     { title: 'Barcode', have: 'Barcode' },
+    { title: 'Dice', have: 'Dice' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'List that loads more', have: 'List' },
