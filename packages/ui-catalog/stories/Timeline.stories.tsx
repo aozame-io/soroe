@@ -49,4 +49,12 @@ export const WithIcons: StoryObj<TimelineProps> = {
       <TimelineItem title="Deploy skipped" />
     </Timeline>
   ),
+  play: async ({ canvas }) => {
+    // Beside the first line of the title, where the line of the timeline starts, however much is below it
+    const fromTop = canvas.getAllByRole('listitem').map((item) => {
+      const dot = item.querySelector('[aria-hidden="true"]');
+      return (dot?.getBoundingClientRect().top ?? Number.NaN) - item.getBoundingClientRect().top;
+    });
+    await expect(fromTop.slice(0, 2)).toEqual([0, 0]);
+  },
 };
