@@ -114,6 +114,13 @@ describe('links and code', () => {
     expect(shown('see |', linked)).toBe('see [|](url)');
   });
 
+  test('a bracket alone in the words of a link does not end it', () => {
+    expect(shown('[[a] b]]', linked)).toBe(String.raw`[a\] b]([[url]])`);
+    expect(shown('[[a [b] c]]', linked)).toBe('[a [b] c]([[url]])');
+    // In code a bracket is a letter, and a backslash would be one too
+    expect(shown('[[`a]` b]]', linked)).toBe('[`a]` b]([[url]])');
+  });
+
   test('code in a line is a mark, code over lines a block on lines of its own', () => {
     expect(shown('run [[bun test]]', coded)).toBe('run `[[bun test]]`');
     expect(shown('[[a\nb]]', coded)).toBe('```\n[[a\nb]]\n```');

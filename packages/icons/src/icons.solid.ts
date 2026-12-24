@@ -23,6 +23,7 @@ export const ChevronsUpDownSolidIcon: Icon = (props) => svg(d.chevronsUpDown, pr
 export const ChevronsLeftSolidIcon: Icon = (props) => svg(d.chevronsLeft, props, true);
 export const ChevronsRightSolidIcon: Icon = (props) => svg(d.chevronsRight, props, true);
 export const CornerDownLeftSolidIcon: Icon = (props) => svg(d.cornerDownLeft, props, true);
+export const BackspaceSolidIcon: Icon = (props) => svg(s.backspace, props, true);
 export const UndoSolidIcon: Icon = (props) => svg(d.undo, props, true);
 export const RedoSolidIcon: Icon = (props) => svg(d.redo, props, true);
 export const ReloadSolidIcon: Icon = (props) => svg(d.reload, props, true);
