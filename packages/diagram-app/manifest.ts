@@ -1,5 +1,5 @@
 /** The web app manifest: what the browser tells the computer about the app when it is installed. */
-import { DRAWIO } from './src/format';
+import { HANDLED } from './src/format';
 import { wordsIn } from './src/words';
 
 export const ICONS = [
@@ -11,7 +11,7 @@ export const ICONS = [
 export const manifest = {
   name: wordsIn('en').app,
   short_name: 'Diagram',
-  description: 'Draws diagrams, and opens and saves .drawio files',
+  description: 'Draws diagrams, and opens and saves .soroe and .drawio files',
   start_url: './',
   scope: './',
   display: 'standalone',
@@ -23,10 +23,7 @@ export const manifest = {
     type: 'image/png',
     purpose,
   })),
-  // Only what is a drawing for certain: an app that takes every .svg or .xml would be in the way
   // Each file in a window of its own, also when several are opened at once
-  file_handlers: [
-    { action: './', accept: { [DRAWIO]: ['.drawio'] }, launch_type: 'multiple-clients' },
-  ],
+  file_handlers: [{ action: './', accept: HANDLED, launch_type: 'multiple-clients' }],
   launch_handler: { client_mode: 'navigate-new' },
 };

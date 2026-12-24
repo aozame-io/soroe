@@ -1,12 +1,12 @@
 /** Files on the reader's computer: chosen, read, and written back to where they came from. */
-import { DRAWIO, OPENS, SAVES } from './format';
+import { kindsFor, OPENS } from './format';
 import { platform, type FileHandle } from './platform';
 
 /** A file that can be written back, and when it was last changed as far as we know. */
 export type Place = { readonly handle: FileHandle; readonly changed: number };
 export type OpenedFile = {
   readonly name: string;
-  readonly text: string;
+  readonly file: File;
   /** Missing where the browser only gives a copy. */
   readonly place: Place | undefined;
 };
@@ -28,13 +28,9 @@ export async function readHandle(handle: FileHandle): Promise<OpenedFile> {
   const file = await handle.getFile();
   return {
     name: file.name,
-    text: await file.text(),
+    file,
     place: { handle, changed: file.lastModified },
   };
-}
-
-async function copyOf(file: File): Promise<OpenedFile> {
-  return { name: file.name, text: await file.text(), place: undefined };
 }
 
 /** Where there is no window that gives the file itself, a field gives a copy of it. */
@@ -46,7 +42,7 @@ function pickCopy(): Promise<OpenedFile | undefined> {
   field.addEventListener('cancel', () => resolve(undefined));
   field.addEventListener('change', () => {
     const [file] = field.files ?? [];
-    resolve(file === undefined ? undefined : copyOf(file));
+    resolve(file === undefined ? undefined : { name: file.name, file, place: undefined });
   });
   field.click();
   return promise;
@@ -69,7 +65,7 @@ export async function pickPlace(
 ): Promise<FileHandle | 'none' | undefined> {
   const { showSaveFilePicker } = platform();
   if (showSaveFilePicker === undefined) return 'none';
-  const types = [{ description, accept: SAVES }];
+  const types = kindsFor(name, description);
   const place = await chosen(() => showSaveFilePicker({ suggestedName: name, types }));
   return place;
 }
@@ -97,7 +93,7 @@ export async function writeHandle(handle: FileHandle, text: string): Promise<Pla
 }
 
 export function download(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: DRAWIO }));
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = name;

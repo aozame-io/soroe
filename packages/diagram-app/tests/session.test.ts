@@ -1,7 +1,7 @@
 /** Opening and saving: above all, that nothing on the disk or on the screen is lost without a yes. */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
-import { newDiagram, readDrawio } from '@soroe/diagram/preact';
+import { newDiagram, readDrawio, writeDiagram } from '@soroe/diagram/preact';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { platform } from '../src/platform';
@@ -78,6 +78,36 @@ describe('a file the app was started with', () => {
   });
 });
 
+describe('the two forms', () => {
+  test('a file keeps its form, and the name chosen in “Save as” changes it', async () => {
+    const own = fakeFile('plan.soroe', writeDiagram(newDiagram('One')));
+    await launched(own);
+    await editTo('Two');
+    // What was edited came from a .drawio here: the name of the file decides all the same
+    await session.save();
+    expect(own.text).toContain('"type": "soroe-diagram"');
+    const theirs = fakeFile('plan.drawio', '');
+    const offered: string[] = [];
+    platform().showSaveFilePicker = async ({ types }) => {
+      offered.push(...types.flatMap(({ accept }) => Object.values(accept).flat()));
+      return theirs;
+    };
+    await session.saveAs();
+    expect(offered).toEqual(['.soroe', '.drawio']);
+    expect(theirs.text).toContain('value="Two"');
+    await session.saveAs();
+    expect(offered.slice(2)).toEqual(['.drawio', '.soroe']);
+  });
+
+  test('a file of a newer version is not opened, and so never written over', async () => {
+    const text = writeDiagram(newDiagram('One')).replace(/"version": \d+/u, '"version": 999');
+    const file = fakeFile('later.soroe', text);
+    await launched(file);
+    expect(session.state()).toMatchObject({ failed: 'newer', name: undefined });
+    expect(file.text).toBe(text);
+  });
+});
+
 describe('saving', () => {
   test('asks when another program has changed the file', async () => {
     const file = fakeFile('plan.drawio', drawing('One'));
@@ -133,19 +163,19 @@ describe('saving', () => {
   });
 
   test('a new drawing asks where, and goes back there the next time', async () => {
-    const file = fakeFile('new.drawio', '');
+    const file = fakeFile('new.soroe', '');
     let asked = 0;
     platform().showSaveFilePicker = async ({ suggestedName }) => {
       asked += 1;
-      expect(suggestedName).toBe('Untitled.drawio');
+      expect(suggestedName).toBe('Untitled.soroe');
       return file;
     };
     session.edit(newDiagram('One'));
     await session.save();
     await session.save();
     expect(asked).toBe(1);
-    expect(file.text).toContain('<mxfile');
-    expect(session.state().name).toBe('new.drawio');
+    expect(file.text).toContain('"type": "soroe-diagram"');
+    expect(session.state().name).toBe('new.soroe');
   });
 
   test('changes nothing when the window is closed', async () => {

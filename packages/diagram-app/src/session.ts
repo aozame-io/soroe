@@ -1,5 +1,5 @@
 /** The drawing that is open, and the file it belongs to. The window around the editor (app.tsx) shows its state. */
-import { newDiagram, type Diagram } from '@soroe/diagram/preact';
+import { DiagramError, newDiagram, readDiagram, type Diagram } from '@soroe/diagram/preact';
 
 import {
   changedElsewhere,
@@ -11,13 +11,13 @@ import {
   type OpenedFile,
   type Place,
 } from './disk';
-import { read, savedName, takesDrawing, write } from './format';
+import { formOf, savedName, textFor } from './format';
 import type { FileHandle } from './platform';
 import type { Words } from './words';
 
 /** What the reader is asked before something is lost. */
 type Question = { kind: 'discard' | 'overwrite'; yes: () => void };
-type Failure = 'notOpened' | 'notSaved';
+type Failure = 'notOpened' | 'newer' | 'notSaved';
 
 type State = {
   /** The name of the file; missing for a new drawing. */
@@ -80,10 +80,11 @@ export function createSession(words: Words): Session {
     try {
       const file = await choose();
       if (file === undefined) return;
-      const diagram = await read(file.text);
-      show(diagram, file.name, takesDrawing(file.name) ? file.place : undefined);
-    } catch {
-      set({ failed: 'notOpened' });
+      const diagram = await readDiagram(file.file);
+      show(diagram, file.name, formOf(file.name) === undefined ? undefined : file.place);
+    } catch (error) {
+      const isNewer = error instanceof DiagramError && error.isNewer;
+      set({ failed: isNewer ? 'newer' : 'notOpened' });
     }
   };
 
@@ -101,20 +102,20 @@ export function createSession(words: Words): Session {
   };
   const writeTo = async (handle: FileHandle): Promise<void> => {
     const diagram = now;
-    place = await writeHandle(handle, write(diagram));
+    place = await writeHandle(handle, textFor(handle.name, diagram));
     saved = diagram;
     set({ name: handle.name, failed: undefined });
   };
   const saveAs = (): Promise<void> =>
     writing(async () => {
-      const name = savedName(state.name ?? words.untitled);
+      const name = savedName(state.name ?? words.untitled, now);
       const handle = await pickPlace(name, words.files);
       if (handle === undefined) return;
       if (handle !== 'none') {
         await writeTo(handle);
         return;
       }
-      download(name, write(now));
+      download(name, textFor(name, now));
       saved = now;
       set({ name, failed: undefined });
     });

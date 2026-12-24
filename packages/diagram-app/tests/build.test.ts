@@ -4,12 +4,15 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { newDiagram, readDiagram } from '@soroe/diagram/preact';
+
 import { flush, setupDom } from '../../../tests/dom';
 import { buildApp } from '../build';
 import { manifest } from '../manifest';
-import { savedName, takesDrawing } from '../src/format';
+import { formOf, savedName } from '../src/format';
 import { createShelf } from '../src/shelf';
 import { languageOf, wordsIn } from '../src/words';
+import { drawing } from './fakes';
 
 let out: string;
 let files: string[];
@@ -127,19 +130,25 @@ describe('the shelf', () => {
   });
 });
 
-test('a drawing is only written into files that are one', () => {
-  expect(['a.drawio', 'A.XML', 'a.drawio.svg', 'a.drawio.png', 'a'].map(takesDrawing)).toEqual([
-    true,
-    true,
-    false,
-    false,
-    false,
+test('the name of a file says its form, and a picture gets a file beside it', async () => {
+  expect(['a.soroe', 'a.drawio', 'A.XML', 'a.drawio.svg', 'a.png', 'a'].map(formOf)).toEqual([
+    'json',
+    'drawio',
+    'drawio',
+    undefined,
+    undefined,
+    undefined,
   ]);
-  expect(['a.drawio', 'a.drawio.svg', 'v1.2.svg', '図'].map(savedName)).toEqual([
+  const own = newDiagram('One');
+  const theirs = await readDiagram(drawing('One'));
+  expect(['a.soroe', 'a.drawio', '図'].map((name) => savedName(name, own))).toEqual([
+    'a.soroe',
     'a.drawio',
+    '図.soroe',
+  ]);
+  expect(['a.drawio.svg', 'v1.2.svg'].map((name) => savedName(name, theirs))).toEqual([
     'a.drawio',
     'v1.2.drawio',
-    '図.drawio',
   ]);
 });
 

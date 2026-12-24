@@ -13,6 +13,8 @@ export type Words = {
   readonly saveAs: string;
   readonly install: string;
   readonly notOpened: string;
+  /** The file comes from a later version of the app. */
+  readonly newer: string;
   readonly notSaved: string;
   readonly discard: Asked;
   readonly overwrite: Asked;
@@ -32,6 +34,8 @@ const en: Words = {
   saveAs: 'Save as',
   install: 'Install the app',
   notOpened: 'This file could not be opened. It may be damaged, or no diagram.',
+  newer:
+    'This file was saved by a newer version of the app. Open the app again to update it, then try once more.',
   notSaved: 'The file could not be saved. “Save as” puts the diagram in another place.',
   discard: {
     title: 'Discard your changes?',
@@ -57,6 +61,8 @@ const ja: Words = {
   saveAs: '名前を付けて保存',
   install: 'アプリをインストール',
   notOpened: 'このファイルは開けませんでした。壊れているか、図のファイルではない可能性があります。',
+  newer:
+    'このファイルは、新しいバージョンのアプリで保存されています。アプリを開き直して更新してから、もう一度開いてください。',
   notSaved: 'ファイルを保存できませんでした。「名前を付けて保存」で別の場所に保存できます。',
   discard: {
     title: '変更を破棄しますか？',
@@ -82,6 +88,7 @@ const zh: Words = {
   saveAs: '另存为',
   install: '安装应用',
   notOpened: '无法打开此文件。文件可能已损坏，或者不是图表文件。',
+  newer: '此文件由更新版本的应用保存。请重新打开应用以更新，然后再试一次。',
   notSaved: '无法保存文件。可以用“另存为”保存到其他位置。',
   discard: { title: '放弃更改？', text: '上次保存之后的更改将会丢失。', yes: '放弃' },
   overwrite: {
