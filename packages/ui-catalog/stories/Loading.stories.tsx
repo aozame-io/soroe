@@ -21,7 +21,7 @@ import {
   type LoadingProps,
 } from '@soroe/ui/preact';
 
-import { useState } from '#jsx';
+import { useRef, useState } from '#jsx';
 
 import { COUNTRIES } from './countries';
 import { inEnglish } from './language';
@@ -231,11 +231,14 @@ function Search() {
   const [value, setValue] = useState<ListItem | undefined>(undefined);
   const [state, setState] = useState<'ready' | 'loading' | 'failed'>('ready');
   const [text, setText] = useState('');
-  /** The first search fails, as a network does. Trying again finds them. */
+  /** Searches fail, as a network does, until one is tried again: letters typed slowly are a search each. */
+  const triedRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const find = (words: string, fails: boolean): void => {
     setText(words);
     setState('loading');
-    setTimeout(() => {
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
       if (fails) setItems([]);
       else setItems(COUNTRIES.filter(({ title }) => title.toLowerCase().includes(words)));
       setState(fails ? 'failed' : 'ready');
@@ -249,10 +252,13 @@ function Search() {
           items={items}
           value={value}
           onChange={setValue}
-          onSearch={(words) => find(words.toLowerCase(), state === 'ready' && items.length === 0)}
+          onSearch={(words) => find(words.toLowerCase(), !triedRef.current)}
           loading={state === 'loading' ? 'Searching' : false}
           error={state === 'failed' ? 'The search did not get through.' : undefined}
-          onRetry={() => find(text, false)}
+          onRetry={() => {
+            triedRef.current = true;
+            find(text, false);
+          }}
         />
       )}
     </FormField>
