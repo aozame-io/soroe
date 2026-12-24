@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
 import type { MiniWindowState } from '../../packages/ui/jsx/lib/miniWindow';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
 
 setupDom();
@@ -281,11 +281,9 @@ describe('a mini window', () => {
     const playing = one('.soroe-content p');
     expect(page.mini?.docked).toBe(false);
     page.leave?.();
-    await flush(120);
-    expect([page.mini?.docked, box().className]).toEqual([
-      true,
-      'soroe-window is-docked is-top-end',
-    ]);
+    // The window is drawn first, and the page that reads its state after it: on a busy computer much later
+    await waitFor(() => page.mini?.docked === true);
+    expect(box().className).toBe('soroe-window is-docked is-top-end');
     expect(one('.soroe-content p')).toBe(playing);
     expect(seen.stopped).toBeGreaterThan(0);
   });
