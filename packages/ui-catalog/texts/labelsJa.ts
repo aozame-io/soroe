@@ -255,4 +255,11 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Pin: '暗証番号',
   Shuffled: '並びを混ぜる',
   'Without Field': '入力欄なし',
+  Camera: 'カメラ',
+  File: '自分のファイル',
+  Ratios: '枠の形を選ぶ',
+  Round: '丸い枠',
+  Save: '書き出す',
+  'Save Fails': '保存に失敗したとき',
+  Square: '四角',
 };

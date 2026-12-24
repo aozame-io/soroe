@@ -146,6 +146,9 @@ export const PaletteSolidIcon: Icon = (props) => svg(s.palette, props, true);
 export const EyedropperSolidIcon: Icon = (props) => svg(d.eyedropper, props, true);
 export const RulerSolidIcon: Icon = (props) => svg(s.ruler, props, true);
 export const AngleSolidIcon: Icon = (props) => svg(d.angle, props, true);
+export const RotateLeftSolidIcon: Icon = (props) => svg(d.rotateLeft, props, true);
+export const RotateRightSolidIcon: Icon = (props) => svg(d.rotateRight, props, true);
+export const FlipHorizontalSolidIcon: Icon = (props) => svg(d.flipHorizontal, props, true);
 export const Rotate3dSolidIcon: Icon = (props) => svg(s.rotate3d, props, true);
 
 // Layout

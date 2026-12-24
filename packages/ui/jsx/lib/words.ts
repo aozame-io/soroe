@@ -4,6 +4,7 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
@@ -12,6 +13,7 @@ import { enTime, type TimeWords } from './wordsTime';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  CropWords &
   VoiceWords &
   MusicWords &
   MediaWords &
@@ -131,6 +133,7 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enCrop,
   ...enVoice,
   ...enMusic,
   ...enMedia,

@@ -1678,3 +1678,61 @@
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
+
+## components-imagecrop
+
+把图片放在框的后面，选择要保留的部分。
+
+- `useImageCrop` 在浏览器中读取文件，并先把大照片缩小。`ImageCrop` 显示它，`controls.toBlob()` 把框内的部分作为新文件返回
+- 用一根手指或鼠标移动图片，用两根手指或滚轮放大，用两根手指旋转。按钮和滑块也能完成全部操作，供使用键盘和不拖动的人使用
+- 新文件只包含像素：照片携带的拍摄地点和时间不会写入
+- 设置个人或团队的图片时，`AvatarUpload` 包含了全部步骤
+
+## components-imagecrop--round
+
+`round` 显示 `Avatar` 会显示的圆形范围。写出的文件仍是方形。
+
+## components-imagecrop--ratios
+
+传入 `ratios` 后，用户可以选择框的形状。
+
+## components-imagecrop--save
+
+`controls.toBlob()` 返回框内的部分：宽度按要求，格式取列表中浏览器能写出的第一个。
+
+## components-imagecrop--file
+
+用自己的文件试一试。文件不会离开浏览器。
+
+## components-imagecrop--failed
+
+文件不是图片，或者是浏览器打不开的格式时，会在框内说明。从地址读取的图片可以重试。
+
+## components-avatarupload
+
+设置个人或团队的图片。
+
+- 选择文件、把文件拖到图片上、粘贴，或者拍一张照片。然后在框内移动、缩放、旋转并保存
+- `onSave` 以 `Blob` 接收新图片：按要求的尺寸和格式生成的小图片，不含照片携带的拍摄地点和时间。应用把它发送到保存图片的地方。所选的原始文件不会离开浏览器
+- `onSave` 的 Promise 结束之前，按钮显示等待状态。被拒绝时会告知用户，并且可以再按一次
+- 在服务器上也要检查：到达服务器的可能是客户端发送的任何内容
+
+## components-avatarupload--empty
+
+没有图片时显示名字的首字母，也没有可删除的内容。
+
+## components-avatarupload--square
+
+`square` 用于团队、项目或公司。圆角保持不变。
+
+## components-avatarupload--camera
+
+`camera` 会增加一个拍照按钮，仅在有相机的设备上出现。
+
+## components-avatarupload--save-fails
+
+这里第一次保存会失败。对话框保持打开，图片保持调整后的样子，按 `Save` 可以重试。
+
+## components-avatarupload--refused
+
+文件太大或不是图片时，会在按钮旁边说明。

@@ -427,7 +427,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '放在底部分隔线下方：后续的操作，或修改的时间。',
   'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
     '图片。没有或无法加载时，显示名字的首字母。',
-  '`s` for a row of a table or a line of text.': '`s` 用于表格的行或文字行内。',
+  '`s` for a row of a table or a line of text, `xl` for the page of a person.':
+    '`s` 用于表格的行或文字行内，`xl` 用于个人的页面。',
   'With corners: a team, a project or a company, where a circle is a person.':
     '带角的形状：用于团队、项目或公司，圆形则表示人。',
   'Who they are, for screen readers: `Members`.': '这些人是谁，供屏幕阅读器使用，例如 `Members`。',
@@ -1151,4 +1152,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'Whose picture it is. Its first letters show while there is none.':
+    '图片属于谁。没有图片时显示名字的首字母。',
+  'The picture as it is kept now.': '当前保存的图片。',
+  'Gets the picture that was cut, to send it where the app keeps pictures. While its promise is not settled the button turns; when it rejects, the person is told and can press again.':
+    '接收裁剪好的图片，由应用把它发送到保存图片的地方。返回的 Promise 结束之前，按钮显示等待状态；被拒绝时会告知用户，并且可以再按一次。',
+  'With it there is a button that takes the picture away. It waits and fails as `onSave` does.':
+    '传入后会出现删除图片的按钮。等待和失败的方式与 `onSave` 相同。',
+  'The sides of the saved picture, in pixels.': '保存的图片的边长，单位为像素。',
+  'Its format, or several, the best first: a browser that cannot write one takes the next.':
+    '保存的格式。可以传入多个，按优先顺序排列：浏览器无法写出某个格式时，使用下一个。',
+  'From 0 to 1, for WebP and JPEG.': 'WebP 和 JPEG 的质量，取 0 到 1。',
+  'The files that can be chosen, as in HTML: `image/png,image/jpeg`.':
+    '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
+  'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
+    '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'A button that takes a photo with the camera of the device, where it has one.':
+    '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
+  'A line below the buttons: `PNG, JPEG or WebP`.':
+    '按钮下方的一行文字，例如 `PNG, JPEG or WebP`。',
+  'What `useImageCrop` gave for the picture.': '`useImageCrop` 为这张图片返回的内容。',
+  'What is being cut, for screen readers: `Profile picture`.':
+    '正在裁剪的内容的名称，供屏幕阅读器使用，例如 `Profile picture`。',
+  'The frame is a circle, as an `Avatar` is shown. The file that is written is still a square.':
+    '框是圆形，与 `Avatar` 显示的形状相同。写出的文件仍是方形。',
+  "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
+    "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
 };

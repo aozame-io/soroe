@@ -255,4 +255,11 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Pin: 'PIN 码',
   Shuffled: '打乱顺序',
   'Without Field': '不用输入框',
+  Camera: '相机',
+  File: '自己的文件',
+  Ratios: '选择框的形状',
+  Round: '圆形框',
+  Save: '导出',
+  'Save Fails': '保存失败时',
+  Square: '方形',
 };
