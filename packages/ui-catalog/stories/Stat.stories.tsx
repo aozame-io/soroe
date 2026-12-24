@@ -12,6 +12,7 @@ import { inEnglish } from './language';
  * - The arrow of `trend` is not read: `change` says the direction in words
  * - Up is not always good. `tone` says whether the change is good or bad, and the color is never
  *   the only sign
+ * - `before` puts the earlier number in front of it, and `size="l"` is for the one number of a page
  */
 const meta: Meta<StatProps> = {
   title: 'Components/Stat',
@@ -24,6 +25,7 @@ const meta: Meta<StatProps> = {
     tone: 'success',
   },
   argTypes: {
+    size: { options: ['m', 'l'], control: 'inline-radio' },
     trend: { options: ['up', 'down', 'flat'], control: 'inline-radio' },
     tone: { options: ['neutral', 'success', 'danger'], control: 'inline-radio' },
   },
@@ -34,6 +36,22 @@ export const Default: StoryObj<StatProps> = {
   play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByText('1,204')).toBeVisible();
     await expect(canvas.getByText('12% more than yesterday')).toBeVisible();
+  }),
+};
+/** The one number a page is about, with what it was before. Both are read: "Before 3.6 h, Now 11.5 h". */
+export const Large: StoryObj<StatProps> = {
+  args: {
+    size: 'l',
+    label: 'Time from the first commit to the release',
+    before: '3.6 h',
+    value: '11.5 h',
+    change: 'Three times as long',
+    tone: 'danger',
+    hint: 'Median of last week and of this week',
+  },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByText('11.5 h')).toBeVisible();
+    await expect(canvas.getByText('3.6 h')).toBeVisible();
   }),
 };
 /** Several in a row, each in a `Card`. More errors is bad, although the arrow points up. */

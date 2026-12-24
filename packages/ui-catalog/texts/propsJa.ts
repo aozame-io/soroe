@@ -495,6 +495,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What the number is: `Orders today`.': '何の数字か。例: `Orders today`',
   "The number, already in the form of the reader's country: `1,204`, `¥3,400`.":
     '数字。読む人の国の書き方にしてから渡します。例: `1,204`、`¥3,400`',
+  'The number it was before, smaller and in front of `value`: from `3.6 hours` to `11.5 hours`.':
+    '前の数字。`value` の前に小さく出ます。例: `3.6 hours` から `11.5 hours`',
+  '`l` is for the one number that a page is about.':
+    '`l` は、ページの主役になる 1 つの数字に使います。',
   'How it changed, in words that say the direction themselves: `12% more than last week`.':
     'どう変わったか。向きが言葉で分かるように書きます。例: `12% more than last week`',
   'An arrow in front of `change`. It is not read: the words say it.':
