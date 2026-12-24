@@ -32,8 +32,14 @@ export type Scene = {
   readonly order: readonly Thing[];
   readonly placed: ReadonlyMap<string, Placed>;
   readonly lines: ReadonlyMap<string, Laid>;
+  /** What a thing looks like. Made when it is asked for first: of a large page, most is out of sight. */
+  readonly markOf: (id: string) => Mark | undefined;
+  /** All of them, from the back to the front. */
   readonly marks: readonly Mark[];
 };
+
+/** The marks made so far. A place or a way comes into another scene only with the same `DrawOptions`. */
+const marked = new WeakMap<Placed | Laid, Mark>();
 
 const ZERO: Point = { x: 0, y: 0 };
 
@@ -72,13 +78,38 @@ const onSheet = (line: Line, origin: Point): Line =>
         via: line.via.map((point) => add(point, origin)),
       };
 
-/** Lays the page out and draws it. What did not change since `before` is taken from there. */
+/**
+ * The scene with its marks. Made apart from `sceneOf`: a function made in there would hold the scene before, that one the
+ * one before it, and so every step of a drag for good.
+ */
+function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions): Scene {
+  const { order, placed, lines } = laid;
+  const markOf = (id: string): Mark | undefined => {
+    const now = placed.get(id) ?? lines.get(id);
+    if (now === undefined) return undefined;
+    const known = marked.get(now);
+    if (known !== undefined) return known;
+    const made = 'line' in now ? lineMark(now.line, now.points, options) : shapeMark(now, options);
+    marked.set(now, made);
+    return made;
+  };
+  let all: readonly Mark[] | undefined;
+  return {
+    ...laid,
+    markOf,
+    get marks() {
+      all ??= order.flatMap(({ id }) => markOf(id) ?? []);
+      return all;
+    },
+  };
+}
+
+/** Lays the page out, ready to be drawn. What did not change since `before` is taken from there. */
 export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene {
   const family = familyOf(page.things);
   const order = painted(family);
   const placed = new Map<string, Placed>();
   const lines = new Map<string, Laid>();
-  const known = new Map(before?.marks.map((one) => [one.key, one]));
   const place = (shape: Shape): Placed => {
     const now = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
     const was = before?.placed.get(shape.id);
@@ -151,26 +182,12 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
   const isLaid = (thing: Thing): boolean => thing.kind !== 'line' || lines.has(thing.id);
   for (const shape of late) if (around(family, shape).every(isLaid)) place(shape);
 
-  const marks = order.flatMap((thing): Mark[] => {
-    const old = known.get(thing.id);
-    if (thing.kind === 'shape') {
-      const now = placed.get(thing.id);
-      if (now === undefined) return [];
-      const was = before?.placed.get(thing.id);
-      if (old === undefined || was === undefined) return [shapeMark(now, options)];
-      if (was === now) return [old];
-      return [shiftOf(was, now) === undefined ? shapeMark(now, options) : movedMark(old, now)];
-    }
-    if (thing.kind !== 'line') return [];
-    const now = lines.get(thing.id);
-    if (now === undefined) return [];
-    return [
-      old !== undefined && before?.lines.get(thing.id) === now
-        ? old
-        : lineMark(thing, now.points, options),
-    ];
-  });
-  return { page, family, order, placed, lines, marks };
+  for (const [id, now] of placed) {
+    const was = before?.placed.get(id);
+    const old = was === undefined || was === now ? undefined : marked.get(was);
+    if (old !== undefined && shiftOf(was, now) !== undefined) marked.set(now, movedMark(old, now));
+  }
+  return withMarks({ page, family, order, placed, lines }, options);
 }
 
 /** The box around a thing as it is seen on the sheet. */

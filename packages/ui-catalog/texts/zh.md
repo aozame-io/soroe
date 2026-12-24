@@ -2111,6 +2111,25 @@
 
 `projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
 
+## maps-worldmap--projections
+
+`projection` 指定把地球展平的方式。没有哪张平面地图能保留一切：`equal-earth` 和 `mollweide` 保持面积，`mercator` 保持角度，
+`winkel-tripel` 每一项都略有偏差。`orthographic` 和 `azimuthal-equidistant` 是圆形的，以 `center` 中的地点为正中。
+
+## maps-worldmap--globe
+
+从外面看地球的样子，`center` 是正中的地点。有了 `zoom`，用鼠标或手指拖动会转动它，点击会转到那个地点，双指或按钮可以缩放。
+地球背面的国家在表格里。
+
+## maps-worldmap--from-one-place
+
+使用 `azimuthal-equidistant` 时，每个地点到中心的距离和方向都与地球上一致：这里以东京为中心。地球的另一侧沿着边缘被拉长。
+
+## maps-worldmap--northern-territories
+
+地图按实际控制一个地区的一方来画边界。如果应用要把择捉岛、国后岛、色丹岛和齿舞群岛画为日本的一部分，`withNorthernTerritories` 可以从两张地图中的任意一张生成这样的地图：
+左边是原样的 `detailed`，右边是它生成的地图。
+
 ## diagrams-diagrameditor
 
 绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。

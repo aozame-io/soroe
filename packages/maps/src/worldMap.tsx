@@ -5,31 +5,22 @@ import { useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
 import { light } from './data/light';
-import { drawShapes, type Box } from './geo/shapes';
+import { discOf } from './geo/project';
+import { rimOf } from './geo/round';
+import { drawShapes } from './geo/shapes';
 import { paintOf, writerOf, type MapRow } from './paint';
 import { DataTable, Legend, Tip, ZoomTools, type TipAt } from './parts';
 import { Plot, type PlotShape } from './plot';
 import type { WorldMapProps } from './props';
 import { useMapEvents } from './useMapEvents';
+import { useTurn } from './useTurn';
 import { useView } from './useView';
-import { centerOf, frameBox, idsOf, regionOf } from './view';
+import { centerOf, frameBox, idsOf, regionOf, shaped, tiltOf } from './view';
 import { namerOf, wordsOf } from './words';
 
 // The chart colors, which are no class
 import './colors.module.css';
 import s from './map.module.css';
-
-/** The frame made wider or higher, around its middle, until it has this shape. */
-function shaped(frame: Box, aspect: number): Box {
-  const width = Math.max(frame.width, frame.height * aspect);
-  const height = width / aspect;
-  return {
-    x: frame.x - (width - frame.width) / 2,
-    y: frame.y - (height - frame.height) / 2,
-    width,
-    height,
-  };
-}
 
 /** A map without data: the same list every time. */
 const NO_ROWS: readonly MapRow[] = [];
@@ -78,6 +69,7 @@ export function WorldMap({
   map = light,
   markers = 'data',
   zoom = false,
+  turn = zoom,
   maxZoom = 8,
   className,
   ...own
@@ -95,11 +87,24 @@ export function WorldMap({
   const [isLive, setIsLive] = useState(false);
   useEffect(() => setIsLive(true), []);
 
-  const middle = centerOf(map, center, focus);
-  const drawn = useMemo(() => drawShapes(map, projection, middle), [map, projection, middle]);
-  const natural = frameBox(drawn, projection, middle, focus, fit);
+  const isRound = discOf(projection) !== undefined;
+  const isTurning = isRound && turn;
+  const start = { lon: centerOf(map, center, focus), lat: tiltOf(map, center, focus) };
+  const globe = useTurn(start, projection, isTurning, svgRef);
+  const { lon: middle, lat: tilt } = globe.middle;
+  const drawn = useMemo(
+    () => drawShapes(map, projection, middle, tilt),
+    [map, projection, middle, tilt],
+  );
+  // The frame stays while the globe turns in it: it is fitted to where the globe began
+  const isFitted = isTurning && idsOf(focus) !== null;
+  const begun = useMemo(
+    () => (isFitted ? drawShapes(map, projection, start.lon, start.lat) : null),
+    [isFitted, map, projection, start.lon, start.lat],
+  );
+  const natural = frameBox(begun ?? drawn, projection, start.lon, focus, fit, start.lat);
   const frame = shaped(natural, aspect ?? Math.max(1, natural.width / natural.height));
-  const view = useView(frame, maxZoom, zoom, svgRef);
+  const view = useView(frame, maxZoom, zoom, svgRef, isTurning);
 
   const paint = paintOf({
     data,
@@ -174,7 +179,8 @@ export function WorldMap({
       setQuiet(null);
       setCurrent(id);
       const at = place(id);
-      if (at !== undefined && zoom) view.show(at);
+      if (at !== undefined && isTurning) globe.face(at);
+      else if (at !== undefined && zoom) view.show(at);
     },
     onChoose: (id) => {
       setCurrent(id);
@@ -225,7 +231,13 @@ export function WorldMap({
         />
       ) : null}
       <div
-        className={cx(s['plot'], zoom && s['is-zoomable'], view.isZoomed && s['is-zoomed'])}
+        className={cx(
+          s['plot'],
+          isRound && s['is-round'],
+          isTurning && s['is-turning'],
+          zoom && s['is-zoomable'],
+          view.isZoomed && s['is-zoomed'],
+        )}
         style={styleOf({ '--aspect': (frame.width / frame.height).toFixed(4) })}
       >
         <svg
@@ -234,6 +246,9 @@ export function WorldMap({
           viewBox={[box.x, box.y, box.width, box.height].map((n) => n.toFixed(1)).join(' ')}
           data-plot={view.isZoomed ? 'zoomed' : ''}
         >
+          {isRound ? (
+            <path d={rimOf(projection)} className={s['globe']} aria-hidden="true" />
+          ) : null}
           <Plot
             label={label}
             shapes={shapes}
@@ -247,6 +262,7 @@ export function WorldMap({
             markers={markers}
             hasTitles={!isLive}
           />
+          {isRound ? <path d={rimOf(projection)} className={s['rim']} aria-hidden="true" /> : null}
         </svg>
         {tip === null || tipShape === undefined ? null : (
           <Tip
