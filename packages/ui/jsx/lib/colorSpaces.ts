@@ -72,7 +72,7 @@ const toGamma = (c: number): number =>
   c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
 
 /** Lightness (0 to 1), chroma and hue of Oklch, by Björn Ottosson's numbers. */
-function oklchOf(rgb: Rgb): Rgb {
+export function oklchOf(rgb: Rgb): Rgb {
   const [r, g, b] = each(rgb, (c) => toLinear(c / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -107,7 +107,7 @@ const SLACK = 0.005;
 const fits = (rgb: Rgb): boolean => rgb.every((c) => c >= -SLACK && c <= 1 + SLACK);
 
 /** The color in sRGB: one outside of it loses chroma until it fits, and keeps its lightness and hue. */
-function rgbOfOklch([light, chroma, hue]: Rgb): Rgb {
+export function rgbOfOklch([light, chroma, hue]: Rgb): Rgb {
   const l = clamp(light, 1);
   let [low, high] = [0, Math.max(chroma, 0)];
   if (!fits(linearOfOklch([l, high, hue]))) {
@@ -167,10 +167,24 @@ export function parseColor(text: string): string | undefined {
   return codeOf(rgbOfOklch([share(a, found['au'], 1), share(b, found['bu'], 0.4), c]), o);
 }
 
+/** How light a color is to the eye, from 0 (black) to 1 (white): the relative luminance of WCAG. */
+function lightOf(rgb: Rgb): number {
+  const [r, g, b] = each(rgb, (c) => toLinear(c / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * How far apart two colors are for reading, as WCAG counts it: from 1 (the same) to 21 (black on
+ * white). Text that is see-through is taken as it looks on the background.
+ */
+export function contrastOf(text: string, background: string): number {
+  const [front, back, a] = [rgbOf(text), rgbOf(background), alphaOf(text)];
+  const mix = (i: 0 | 1 | 2): number => front[i] * a + back[i] * (1 - a);
+  const [one, other] = [lightOf([mix(0), mix(1), mix(2)]), lightOf(back)];
+  return (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+}
+
 /** Black or white, whichever is read better on the color: for a mark that lies on it. */
 export function inkOn(code: string): '#000000' | '#ffffff' {
-  const [r, g, b] = each(rgbOf(code), (c) => toLinear(c / 255));
-  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // Where black on it has more contrast than white on it
-  return (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? '#000000' : '#ffffff';
+  return contrastOf('#000000', code) >= contrastOf('#ffffff', code) ? '#000000' : '#ffffff';
 }

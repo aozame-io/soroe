@@ -1,0 +1,212 @@
+/** What one thing of a page looks like, as marks. */
+import { add, type Point } from '../canvas/geometry';
+import { mark, tidy, type Mark } from '../canvas/marks';
+import { arrowAt } from '../lines/arrows';
+import { besideLine } from '../lines/route';
+import type { Line, Look } from '../model';
+import type { Part } from '../shapes/form';
+import { BARE, canRound, formOf, radiusOf, rounded } from '../shapes/forms';
+import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
+import { open, pathText, roundedCorners, type Path } from '../shapes/path';
+import { drawnSize, settled, textBox, type Placed } from '../shapes/place';
+import { laneMarks } from './laneMarks';
+import type { Measure } from './text';
+import { boxText, lineText } from './textMarks';
+
+export type DrawOptions = {
+  readonly measure: Measure;
+  /** For the screen: with what a pointer can hit, and the ids to know it by. */
+  readonly live: boolean;
+};
+
+const dashes = ({ dash, strokeWidth }: Look): string | undefined =>
+  dash.length === 0
+    ? undefined
+    : dash.map((length) => String(tidy(length * Math.max(1, strokeWidth)))).join(' ');
+
+const pen = (look: Look): Mark['attrs'] => ({
+  stroke: look.stroke ?? 'none',
+  'stroke-width': look.strokeWidth,
+  'stroke-dasharray': dashes(look),
+  'stroke-linejoin': 'round',
+});
+
+/** An id that means the same in every drawing with this gradient. */
+const gradientId = ({ fill = 'none', gradient = 'none', gradientTo }: Look): string =>
+  `soroe-diagram-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
+
+function gradientMark(look: Look): Mark {
+  const [x1, y1, x2, y2] = {
+    north: [0, 1, 0, 0],
+    south: [0, 0, 0, 1],
+    east: [0, 0, 1, 0],
+    west: [1, 0, 0, 0],
+  }[look.gradientTo];
+  return mark('linearGradient', { id: gradientId(look), x1, y1, x2, y2 }, [
+    mark('stop', { offset: 0, 'stop-color': look.fill }),
+    mark('stop', { offset: 1, 'stop-color': look.gradient }),
+  ]);
+}
+
+const partMark = ({ path, as }: Part, look: Look, fill: string): Mark[] => {
+  const d = pathText(path);
+  if (as === 'ink') return [mark('path', { d, fill: 'none', ...pen(look) })];
+  return [
+    mark('path', { d, fill, ...pen(look) }),
+    ...(as === 'shade' ? [mark('path', { d, fill: '#000000', 'fill-opacity': 0.06 })] : []),
+  ];
+};
+
+function shapePath({ shape, box }: Placed): Path {
+  const [width, height] = drawnSize(shape, box);
+  const params = paramsOf(shape);
+  const outline = formOf(shape.shape).outline(width, height, params);
+  const isRound = shape.look.rounded && canRound(shape.shape);
+  return settled(
+    shape,
+    box,
+    isRound
+      ? rounded(outline, (isLane(shape) ? laneRadius : radiusOf)(width, height, params))
+      : outline,
+  );
+}
+
+function transformOf({ box, rotation }: Placed): string {
+  const [x, y] = [String(tidy(box.width / 2)), String(tidy(box.height / 2))];
+  const turn = rotation === 0 ? '' : ` rotate(${String(tidy(rotation))} ${x} ${y})`;
+  return `translate(${String(tidy(box.x))} ${String(tidy(box.y))})${turn}`;
+}
+/** The mark of a shape that is only at another place. */
+export const movedMark = (before: Mark, placed: Placed): Mark => ({
+  ...before,
+  attrs: { ...before.attrs, transform: transformOf(placed) },
+});
+
+export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark {
+  const { shape, box } = placed;
+  const { look } = shape;
+  const { width, height } = box;
+  const size = drawnSize(shape, box);
+  const hasGradient = look.fill !== undefined && look.gradient !== undefined;
+  const fill = hasGradient ? `url(#${gradientId(look)})` : (look.fill ?? 'none');
+  const d = pathText(shapePath(placed));
+  const isBare = BARE.has(shape.shape);
+  const isLine = shape.shape === 'line';
+  const on = formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? [];
+  const parts = on.flatMap((part) =>
+    partMark({ ...part, path: settled(shape, box, part.path) }, look, fill),
+  );
+  const children: Mark[] = [
+    ...(hasGradient ? [gradientMark(look)] : []),
+    ...(look.shadow && !isBare
+      ? [mark('path', { d, transform: 'translate(2 3)', fill: '#000000', 'fill-opacity': 0.25 })]
+      : []),
+    ...(live && (isBare || isLine)
+      ? [
+          mark('rect', {
+            x: 0,
+            y: isLine ? height / 2 - 6 : 0,
+            width,
+            height: isLine ? 12 : height,
+            fill: 'transparent',
+            // What lies in a group is hit, not the group
+            'pointer-events': shape.shape === 'group' ? 'none' : 'all',
+          }),
+        ]
+      : []),
+    ...(isLane(shape) ? laneMarks(placed, { fill, pen: pen(look), live }) : []),
+    ...(isBare || isLane(shape)
+      ? []
+      : [
+          mark('path', {
+            d,
+            fill: isLine ? 'none' : fill,
+            ...pen(look),
+            'pointer-events': live && !isLine ? 'all' : undefined,
+          }),
+        ]),
+    ...parts,
+    ...(shape.image === undefined
+      ? []
+      : [
+          mark('image', { href: shape.image, width, height, preserveAspectRatio: 'xMidYMid meet' }),
+        ]),
+    ...boxText(shape.text, shape.textLook, textBox(shape, box), measure),
+  ];
+  return mark(
+    'g',
+    {
+      transform: transformOf(placed),
+      opacity: look.opacity === 1 ? undefined : look.opacity,
+      'data-thing': live ? shape.id : undefined,
+    },
+    children,
+    shape.id,
+  );
+}
+
+const SOFT = 0.5;
+/** The way as a pen draws it: with sharp or round corners, or as one curve through its points. */
+function linePath(points: readonly Point[], line: Line): Path {
+  if (line.curved && points.length > 2) return roundedCorners(points, 1e9 * SOFT, false);
+  return line.look.rounded
+    ? roundedCorners(points, 10, false)
+    : open(...points.map(({ x, y }) => [x, y] as const));
+}
+
+export function lineMark(
+  line: Line,
+  points: readonly Point[],
+  { measure, live }: DrawOptions,
+): Mark {
+  const { look } = line;
+  const [first, second, last, beforeLast] = [points[0], points[1], points.at(-1), points.at(-2)];
+  if (first === undefined || second === undefined || last === undefined || beforeLast === undefined)
+    return mark('g', {}, [], line.id);
+  const start = arrowAt(line.start, first, second, look.strokeWidth);
+  const end = arrowAt(line.end, last, beforeLast, look.strokeWidth);
+  const drawn = [start?.line ?? first, ...points.slice(1, -1), end?.line ?? last];
+  const d = pathText(linePath(drawn, line));
+  const ink = look.stroke ?? 'none';
+  const arrows = [
+    { arrow: start, filled: line.start.filled },
+    { arrow: end, filled: line.end.filled },
+  ].flatMap(({ arrow, filled }) =>
+    arrow === undefined
+      ? []
+      : [
+          mark('path', {
+            d: pathText(arrow.path),
+            fill: arrow.fills ? (filled ? ink : '#ffffff') : 'none',
+            stroke: ink,
+            'stroke-width': look.strokeWidth,
+            'stroke-linejoin': 'round',
+          }),
+        ],
+  );
+  const spot = add(besideLine(points, line.textAt), line.textBy);
+  return mark(
+    'g',
+    {
+      opacity: look.opacity === 1 ? undefined : look.opacity,
+      'data-thing': live ? line.id : undefined,
+    },
+    [
+      ...(live
+        ? [
+            mark('path', {
+              d,
+              fill: 'none',
+              stroke: 'transparent',
+              'stroke-width': Math.max(12, look.strokeWidth + 8),
+              'pointer-events': 'stroke',
+            }),
+          ]
+        : []),
+      mark('path', { d, fill: 'none', ...pen(look) }),
+      ...arrows,
+      ...lineText(line.text, line.textLook, spot, measure),
+    ],
+    line.id,
+  );
+}

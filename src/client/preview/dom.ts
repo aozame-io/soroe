@@ -34,6 +34,11 @@ const ERROR_SCREENS = {
     title: 'Story not found',
     hint: 'Choose another one in the sidebar, or check the id in the address.',
   },
+  unloaded: {
+    art: 'loadFailed',
+    title: 'The story could not be loaded',
+    hint: 'One of its files did not come. The connection may have failed, or the catalog was published again after this page was opened: reload the page to get the new one.',
+  },
   thrown: {
     art: 'serverError',
     title: 'Failed to render story',
@@ -41,13 +46,41 @@ const ERROR_SCREENS = {
   },
 } as const;
 
+/** What Chrome, Firefox and Safari say when the file of an `import()` does not come. */
+const NOT_FETCHED = /dynamically imported module|Importing a module script failed/u;
+
+const screenOf = (err: Error): keyof typeof ERROR_SCREENS => {
+  if (err instanceof StoryNotFoundError) return 'missing';
+  return err.name === 'TypeError' && NOT_FETCHED.test(err.message) ? 'unloaded' : 'thrown';
+};
+
+/** Loads the whole catalog again: the canvas alone would ask for the same files. */
+function reloadCatalog(): void {
+  try {
+    globalThis.parent.location.reload();
+  } catch {
+    globalThis.location.reload(); // composed into a catalog of another origin
+  }
+}
+
+/** The button under the hint of a story whose file did not come. */
+function reloadButton(): HTMLElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'error-reload';
+  button.textContent = 'Reload the page';
+  button.addEventListener('click', reloadCatalog);
+  return button;
+}
+
 /** Shows the error in place of the story, and returns what it shows. */
 export function showError(errorEl: HTMLElement, e: unknown): { message: string; stack: string } {
   const err = toError(e);
   const message = plainText(err.message);
   const stack = plainText(err.stack ?? '');
-  const isMissing = err instanceof StoryNotFoundError;
-  const screen = ERROR_SCREENS[isMissing ? 'missing' : 'thrown'];
+  const kind = screenOf(err);
+  const isMissing = kind === 'missing';
+  const screen = ERROR_SCREENS[kind];
   errorEl.hidden = false;
   if (isMissing) errorEl.dataset['missing'] = '';
   else delete errorEl.dataset['missing'];
@@ -58,10 +91,12 @@ export function showError(errorEl: HTMLElement, e: unknown): { message: string; 
   if (title !== null) title.textContent = screen.title;
   const hint = errorEl.querySelector('#error-hint');
   if (hint !== null) hint.textContent = screen.hint;
+  errorEl.querySelector('#error-reload')?.remove();
+  if (kind === 'unloaded') hint?.after(reloadButton());
   mustFind('#error-message', errorEl).textContent = message;
   const stackEl = mustFind('#error-stack', errorEl);
   stackEl.textContent = stack;
-  stackEl.hidden = isMissing || stack === '';
+  stackEl.hidden = kind !== 'thrown' || stack === '';
   return { message, stack };
 }
 

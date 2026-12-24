@@ -44,12 +44,14 @@ export function micErrorOf(error: unknown): MicError {
   return 'failed';
 }
 
-/** Whether this browser, on this page, can record at all. A page without https cannot. */
-export const canRecord = (): boolean =>
+/** Whether this browser, on this page, gives a microphone at all. A page without https does not. */
+export const hasMicrophone = (): boolean =>
   typeof navigator !== 'undefined' &&
   // oxlint-disable-next-line typescript/no-unnecessary-condition -- https でないページには mediaDevices が無い
-  typeof navigator.mediaDevices?.getUserMedia === 'function' &&
-  typeof MediaRecorder === 'function';
+  typeof navigator.mediaDevices?.getUserMedia === 'function';
+
+/** Whether this browser, on this page, can record at all. */
+export const canRecord = (): boolean => hasMicrophone() && typeof MediaRecorder === 'function';
 
 /** How loud a piece of sound is, from 0 to 1. The samples are bytes around 128, as an analyser gives them. */
 export function levelOf(samples: Uint8Array): number {
@@ -110,6 +112,30 @@ export async function quietly(promise: Promise<unknown>): Promise<void> {
 }
 
 /**
+ * Tells how loud a sound is, twenty times a second, until what it returns is called. An analyser
+ * reads it on a timer: a hidden tab draws no frames. Without a way to measure, it tells 0.
+ */
+export function listenTo(stream: MediaStream, onLevel: (level: number) => void): () => void {
+  const context = typeof AudioContext === 'function' ? new AudioContext() : undefined;
+  const analyser = context?.createAnalyser();
+  if (context !== undefined && analyser !== undefined) {
+    analyser.fftSize = 512;
+    context.createMediaStreamSource(stream).connect(analyser);
+    // Safari starts it asleep when it was made after a wait
+    void quietly(context.resume());
+  }
+  const samples = new Uint8Array(analyser?.fftSize ?? 0);
+  const timer = setInterval(() => {
+    analyser?.getByteTimeDomainData(samples);
+    onLevel(levelOf(samples));
+  }, LEVEL_EVERY);
+  return () => {
+    clearInterval(timer);
+    if (context !== undefined) void quietly(context.close());
+  };
+}
+
+/**
  * Asks for the microphone and records. To be called from a press: browsers give the microphone, and
  * let sound be measured, only then. It throws what `getUserMedia` throws: see `micErrorOf`.
  */
@@ -125,30 +151,17 @@ export async function capture(options: CaptureOptions = {}): Promise<Capture> {
   const started = Date.now();
   const seconds = (): number => (Date.now() - started) / 1000;
 
-  // The level: an analyser beside the recorder, read on a timer (a hidden tab draws no frames)
-  const context = typeof AudioContext === 'function' ? new AudioContext() : undefined;
-  const analyser = context?.createAnalyser();
-  if (context !== undefined && analyser !== undefined) {
-    analyser.fftSize = 512;
-    context.createMediaStreamSource(stream).connect(analyser);
-    // Safari starts it asleep when it was made after a wait
-    void quietly(context.resume());
-  }
-  const samples = new Uint8Array(analyser?.fftSize ?? 0);
-  const timer = setInterval(() => {
-    analyser?.getByteTimeDomainData(samples);
-    const level = levelOf(samples);
+  const unlisten = listenTo(stream, (level) => {
     levels.push(level);
     options.onLevel?.(level, seconds());
-  }, LEVEL_EVERY);
+  });
 
   let isOver = false;
   const release = (): void => {
     isOver = true;
-    clearInterval(timer);
     // Else the browser goes on showing that the microphone is in use
     for (const track of stream.getTracks()) track.stop();
-    if (context !== undefined) void quietly(context.close());
+    unlisten();
   };
   const onEnded = (): void => {
     if (!isOver) options.onEnd?.();

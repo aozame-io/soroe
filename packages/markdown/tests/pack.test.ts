@@ -284,7 +284,7 @@ test('in React the editor is for the browser, and showing Markdown alone does no
   expect(reached.size).toBeGreaterThan(1);
   for (const [file, js] of reached)
     expect(js, file).not.toMatch(/useState|useEffect|useRef|@soroe\/ui/u);
-  // The editor itself is in a file that only `markdownEditor.js` reaches
+  // The editors themselves are in files that only they reach; `markdownEditor.js` reaches its one
   const files = await Array.fromAsync(new Bun.Glob('*.js').scan({ cwd: join(packed(), 'react') }));
   const texts = await Promise.all(
     files.map(
@@ -294,6 +294,6 @@ test('in React the editor is for the browser, and showing Markdown alone does no
   const withUi = texts
     .filter(([, js]) => js.includes('from "@soroe/ui/react"'))
     .map(([file]) => file);
-  expect(withUi).toHaveLength(1);
-  expect(editor).toContain(`from "./${withUi[0] ?? ''}"`);
+  expect(withUi.filter((file) => reached.has(file))).toEqual([]);
+  expect(withUi.some((file) => (editor ?? '').includes(`from "./${file}"`))).toBe(true);
 });

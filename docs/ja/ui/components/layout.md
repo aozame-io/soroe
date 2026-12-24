@@ -218,7 +218,8 @@ export default function Cover() {
 `Heading` の大きさは `level` で決まります。`level` は、見た目の大きさではなくページの中での位置で選んでください。`level={1}` は 1 ページに 1 つで、
 途中を飛ばしません。
 
-`Separator` は 2 つの部分の間に引く線です。余白や見出しのほうがよいことも多いです。
+`Separator` は 2 つの部分の間に引く線です。余白や見出しのほうがよいことも多いです。言葉を入れると
+（`<Separator>or</Separator>`）、同じことをする 2 つの方法の間に置く線になります。
 
 <!-- props: Heading -->
 
@@ -233,4 +234,4 @@ export default function Cover() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: 845b6e926074 -->
+<!-- translated from: e39c09594045 -->

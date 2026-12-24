@@ -50,12 +50,19 @@ const AT_ONCE = 6;
 
 type Sink = (path: string, data: Uint8Array<ArrayBuffer>) => Promise<void>;
 
-/** Reads every file, a few at a time, and hands each to `sink`. `onProgress` gets how many are done. */
+export type Reading = {
+  /** Gets how many files are done. */
+  onProgress: (done: number, of: number) => void;
+  /** Stops the reading: it ends with the signal's reason, an `AbortError`. */
+  signal?: AbortSignal;
+};
+
+/** Reads every file, a few at a time, and hands each to `sink`. */
 async function eachFile(
   base: string,
   paths: readonly string[],
   sink: Sink,
-  onProgress: (done: number, of: number) => void,
+  { onProgress, signal }: Reading,
 ): Promise<void> {
   let next = 0;
   let done = 0;
@@ -66,10 +73,11 @@ async function eachFile(
       // Each part of the path alone: a `#` or a `?` in a file's name is a part of the name
       const url = new URL(path.split('/').map(encodeURIComponent).join('/'), base);
       // oxlint-disable-next-line no-await-in-loop -- a few at a time, on purpose
-      const response = await fetch(url);
+      const response = await fetch(url, signal === undefined ? {} : { signal });
       if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
       // oxlint-disable-next-line no-await-in-loop
       await sink(path, new Uint8Array(await response.arrayBuffer()));
+      signal?.throwIfAborted();
       done += 1;
       onProgress(done, paths.length);
     }
@@ -81,11 +89,11 @@ export async function zipCatalog(
   base: string,
   title: string,
   paths: readonly string[],
-  onProgress: (done: number, of: number) => void,
+  reading: Reading,
 ): Promise<Blob> {
   const zip = zipWriter();
   await zip.add(HOW_TO_OPEN, new TextEncoder().encode(howToOpen(title)));
-  await eachFile(base, paths, zip.add, onProgress);
+  await eachFile(base, paths, zip.add, reading);
   return zip.finish();
 }
 
@@ -95,7 +103,7 @@ export async function writeCatalog(
   base: string,
   title: string,
   paths: readonly string[],
-  onProgress: (done: number, of: number) => void,
+  reading: Reading,
 ): Promise<void> {
   const put: Sink = async (path, data) => {
     const parts = path.split('/');
@@ -109,5 +117,5 @@ export async function writeCatalog(
     await writable.close();
   };
   await put(HOW_TO_OPEN, new TextEncoder().encode(howToOpen(title)));
-  await eachFile(base, paths, put, onProgress);
+  await eachFile(base, paths, put, reading);
 }

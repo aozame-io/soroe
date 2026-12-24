@@ -26,6 +26,7 @@ function isStoryIndex(v: unknown): v is StoryIndex {
 
 export async function fetchIndex(url = './index.json'): Promise<StoryIndex> {
   const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`${url} answered ${String(res.status)}`);
   const data: unknown = await res.json();
   if (!isStoryIndex(data)) throw new Error(`${url} is not a valid story index`);
   return data;

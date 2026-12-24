@@ -1,18 +1,29 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { zhHansCrop } from './wordsCrop';
+import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
+import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMessages } from './wordsMessages';
 import { zhHansMusic } from './wordsMusic';
+import { paletteZhHans } from './wordsPalette';
+import { zhHansTime } from './wordsTime';
+import { zhHansVideo } from './wordsVideo';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
   ...zhHansMessages,
+  ...zhHansCrop,
+  ...zhHansEmoji,
   ...zhHansVoice,
   ...zhHansMusic,
   ...zhHansMedia,
+  ...zhHansVideo,
+  ...zhHansKeyboard,
+  ...zhHansTime,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',
@@ -41,6 +52,7 @@ export const zhHans: Words = {
   blue: '蓝',
   colorFormat: '格式',
   pickFromScreen: '从屏幕取色',
+  palette: paletteZhHans,
   close: '关闭',
   menu: '菜单',
   skipToContent: '跳到正文',
@@ -82,6 +94,8 @@ export const zhHans: Words = {
   enlarge: '放大',
   picture: '图片',
   retry: '重试',
+  unsaved: '有尚未保存的更改',
+  putBack: '还原',
   filterBy: (column) => `按${column}筛选`,
   filteredBy: (column) => `已按${column}筛选`,
   clearFilters: '清除筛选',

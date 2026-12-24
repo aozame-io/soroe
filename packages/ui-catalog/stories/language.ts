@@ -1,7 +1,15 @@
 /** The language chosen in the toolbar, for the text of the stories (../translated.ts). */
+import { jaAuth } from './auth/wordsJa';
+import { zhAuth } from './auth/wordsZh';
+import { jaEmails } from './emails/wordsViewJa';
+import { zhEmails } from './emails/wordsViewZh';
+import { jaSettings } from './settings/wordsJa';
+import { zhSettings } from './settings/wordsZh';
 import { jaCharts } from './wordsChartsJa';
 import { zhCharts } from './wordsChartsZh';
 import { ja } from './wordsJa';
+import { jaMaps } from './wordsMapsJa';
+import { zhMaps } from './wordsMapsZh';
 import { jaMarkdown } from './wordsMarkdownJa';
 import { zhMarkdown } from './wordsMarkdownZh';
 import { jaMessages } from './wordsMessagesJa';
@@ -11,8 +19,28 @@ import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaMessages },
-  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhMessages },
+  ja: {
+    ...jaAuth,
+    ...ja,
+    ...jaShow,
+    ...jaCharts,
+    ...jaMaps,
+    ...jaMarkdown,
+    ...jaSettings,
+    ...jaEmails,
+    ...jaMessages,
+  },
+  zh: {
+    ...zhAuth,
+    ...zh,
+    ...zhShow,
+    ...zhCharts,
+    ...zhMaps,
+    ...zhMarkdown,
+    ...zhSettings,
+    ...zhEmails,
+    ...zhMessages,
+  },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

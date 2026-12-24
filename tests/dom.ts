@@ -31,6 +31,9 @@ export function setupDom(body = '', settings: BrowserSettings = {}): void {
     document.body.innerHTML = body;
   });
   afterAll(async () => {
+    // Preact starts no new round of effects while one is waiting. An effect of the last test that
+    // went with the window would keep the effects of every later file from running
+    await flush(60);
     await GlobalRegistrator.unregister();
   });
 }

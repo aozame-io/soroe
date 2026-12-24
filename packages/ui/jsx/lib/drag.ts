@@ -3,13 +3,13 @@
  * can also be done with a button: nothing here knows keys.
  */
 
-type DragMove = {
+export type DragMove = {
   /** How far the pointer is from where it went down, in px. */
   dx: number;
   dy: number;
 };
 
-type DragEnd = DragMove & {
+export type DragEnd = DragMove & {
   /** Its speed when it was lifted, in px per ms: positive to the right and down. */
   vx: number;
   vy: number;

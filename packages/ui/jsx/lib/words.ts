@@ -4,17 +4,28 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
+import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { paletteEn, type PaletteWords } from './wordsPalette';
+import { enTime, type TimeWords } from './wordsTime';
+import { enVideo, type VideoWords } from './wordsVideo';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
   MessagesWords &
+  CropWords &
+  EmojiWords &
   VoiceWords &
   MusicWords &
-  MediaWords & {
+  MediaWords &
+  KeyboardWords &
+  TimeWords &
+  VideoWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -50,6 +61,7 @@ export type Words = ChatWords &
     blue: string;
     colorFormat: string;
     pickFromScreen: string;
+    palette: PaletteWords;
     /** Dialogs, notices and the rest */
     close: string;
     /** The button that opens the pages of the app on a small screen, and their list. */
@@ -109,6 +121,9 @@ export type Words = ChatWords &
     picture: string;
     /** The button that loads again what could not be loaded. */
     retry: string;
+    /** UnsavedBar: what it says, and the button that puts the saved values back. */
+    unsaved: string;
+    putBack: string;
     /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
     filterBy: (column: string) => string;
     filteredBy: (column: string) => string;
@@ -130,9 +145,14 @@ export type Words = ChatWords &
 export const en: Words = {
   ...enChat,
   ...enMessages,
+  ...enCrop,
+  ...enEmoji,
   ...enVoice,
   ...enMusic,
   ...enMedia,
+  ...enVideo,
+  ...enKeyboard,
+  ...enTime,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
@@ -164,6 +184,7 @@ export const en: Words = {
   blue: 'Blue',
   colorFormat: 'Format',
   pickFromScreen: 'Pick a color from the screen',
+  palette: paletteEn,
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
@@ -205,6 +226,8 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  unsaved: 'You have unsaved changes',
+  putBack: 'Reset',
   filterBy: (column) => `Filter by ${column}`,
   filteredBy: (column) => `Filtered by ${column}`,
   clearFilters: 'Clear filters',
