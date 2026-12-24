@@ -58,6 +58,7 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
+- `FontViewer`：[字体](./fonts.md)
 - `CsvViewer`、`JsonViewer`、`SheetView`：[CSV 和 JSON 查看器](./viewers.md)
 - `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`：[对文件的评论](./comments.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
@@ -72,6 +73,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
+- `LinkCard`、`ShareTags`、`ShareImage`、`shareTags`、`shareTagsHtml`、`shareMarkdown`：[链接预览](./links.md)
 - `SettingRow`、`UnsavedBar`：[设置页面](../screens/settings.md#a-row-for-each-setting)
 
 ## 播放 {#play-something}
@@ -87,4 +89,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: ad79be5e0790 -->
+<!-- translated from: 7531254e1a10 -->

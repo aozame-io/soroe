@@ -235,9 +235,10 @@ export async function buildUi(outdir: string): Promise<void> {
   // the browser. A plain function (`todayIn`) stays one that a server component can call.
   // The words have functions in them, which a server component may only hand on by reference. A context
   // cannot be made on the server at all.
+  // What makes the tags and the picture of a shared link runs on the server, and has neither
   const components = new Set([
     ...sources
-      .filter((path) => path.endsWith('.tsx'))
+      .filter((path) => path.endsWith('.tsx') && !/^lib\/share[A-Z]\w*$/u.test(path.slice(0, -4)))
       .map((path) => `${basename(path, '.tsx')}.js`),
     ...sources
       .filter((path) => /^lib\/words[A-Z]?\w*\.ts$/u.test(path))

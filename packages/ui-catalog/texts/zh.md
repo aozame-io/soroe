@@ -2264,6 +2264,10 @@
 
 加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
 
+## office-docxviewer--with-comments
+
+传入 `comments` 后，可以对文字和整个段落发表评论。选中文字后按“评论”，或先按列表中的加号，再点按段落。评论由应用保存。换成较新的文件时，会重新查找这些文字；文字已不存在的评论仍留在列表中，并会加以说明。
+
 ## office-docxviewer--japanese
 
 日文合同中使用的编号，以及汉字上方的注音。
@@ -2284,6 +2288,10 @@
 ## office-xlsxviewer--download
 
 加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## office-xlsxviewer--with-comments
+
+传入 `comments` 后，可以对单元格发表评论：选择单元格后按表格下方的按钮，或按列表中的加号。评论由应用保存。换成较新的文件时，会连同所在的行重新查找；值已改变的评论仍留在列表中，并会加以说明。
 
 ## office-xlsxviewer--japanese
 
@@ -2751,6 +2759,32 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。
 
+## components-fontviewer
+
+用来查看字体的内容：以多种字号显示可以改写的文字，列出全部字符，并显示字体自带的信息，例如许可证。
+
+- 接受 TrueType、OpenType、WOFF 和 WOFF2，可以是地址或字节
+- 可变字体的每个轴有一个滑块，还有已命名样式的列表
+- 字体中没有的字符会列在文字下方，这些字符由其他字体绘制
+- 字体只在查看器里使用，不影响页面的其他部分
+- Chrome 不向页面提供 WOFF2 的解压。不传入 `unpack` 时，在 Chrome 中只显示示例
+
+## components-fontviewer--default
+
+可变字体：字重从 400 到 700。
+
+## components-fontviewer--characters
+
+字体能绘制的全部字符，按文字种类列出。按下一个字符会放大显示它和它的编码。
+
+## components-fontviewer--details
+
+字体自带的信息：由谁制作，允许怎样使用。
+
+## components-fontviewer--failure
+
+不论名称如何，内容都不是字体的文件。
+
 ## code-codeviewer
 
 按语言上色显示代码。
@@ -2862,3 +2896,58 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-sheetview--as-on-paper
 
 合并的单元格、自己的颜色，以及高度不同的行。在深色主题中表格仍保持浅色。
+
+## components-linkcard
+
+展示链接以及目标页面对自身的介绍，用于人们粘贴链接的地方：消息、笔记、评论。
+
+- 由应用在服务器上请求目标页面，再把读到的内容交给组件。组件本身不发出查询
+- 按下卡片的任何位置都会打开链接，标题就是链接。没有提供信息的页面显示其地址
+- 始终显示主机名，因为页面可以随意自称
+- 不是网页地址的内容（例如脚本）无法打开
+- `ShareTags` 是另一端：您自己的页面链接被粘贴到别处时展示的内容
+
+## components-linkcard--default
+
+文字旁边是一张方形图片。
+
+## components-linkcard--in-a-message
+
+放在含有链接的消息下面。发送之前，可以用按钮移除卡片。
+
+## components-linkcard--large
+
+图片在文字上方，比例与多数网站准备的图片一致。
+
+## components-linkcard--little-known
+
+许多页面没有图片，或者什么信息都没有。无法加载的图片不会留下空位。
+
+## components-linkcard--loading
+
+服务器正在查询时。地址从一开始就显示。
+
+## components-shareimage
+
+其他网站随您的页面链接一起展示的图片，大小为 1200 × 630 像素。这里缩小显示。
+
+- 生成 PNG 的方法：在服务器上使用 `next/og` 或 satori，或者在构建时用浏览器截图。指南中有各自的示例
+- 文字会自行选择大小，过长的部分会被截断
+- 图片会出现在其他网站上，因此使用 `theme` 和 `accent`，而不是页面的主题
+- `ShareTags` 把图片地址、标题和说明写入页面的 `<head>`
+
+## components-shareimage--dark
+
+`theme` 和您自己的 `accent`。
+
+## components-shareimage--long-title
+
+较长的文字会缩小，仍放不下时截断。网站名称的位置不变。
+
+## components-shareimage--tags
+
+`ShareTags` 写入 `<head>` 的内容，以及用于 GitHub 的 Markdown 卡片。在 GitHub 上，链接只是一行文字。
+
+## components-shareimage--with-picture
+
+照片，或页面本身的画面。

@@ -10,6 +10,7 @@ export {
   jsxs,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type JSX,

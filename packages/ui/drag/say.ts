@@ -1,8 +1,8 @@
 /** What is said to screen readers after a move. */
 
 export type DragWords = {
-  /** In its own list: `Milk, 2 of 3`. */
-  moved: (title: string, place: number, count: number) => string;
+  /** In its own list, whose label comes last: `Milk, 2 of 3`. */
+  moved: (title: string, place: number, count: number, list: string) => string;
   /** To another list: `Milk, Doing, 2 of 3`. */
   movedTo: (title: string, list: string, place: number, count: number) => string;
   /** Onto a place without an order: `Milk, Bin`. */

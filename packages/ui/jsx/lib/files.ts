@@ -13,6 +13,7 @@ export type FileKind =
   | 'spreadsheet'
   | 'presentation'
   | 'archive'
+  | 'font'
   | 'code'
   | 'other';
 
@@ -45,6 +46,7 @@ const ENDINGS: readonly (readonly [FileKind, string])[] = [
   ['spreadsheet', 'xls xlsx ods csv tsv numbers'],
   ['presentation', 'ppt pptx odp key'],
   ['archive', 'zip gz tgz tar 7z rar bz2 xz zst'],
+  ['font', 'ttf otf woff woff2'],
   [
     'code',
     'js jsx ts tsx mjs cjs json html css scss py rb go rs java c h cpp cs php sh sql xml yml yaml toml vue svelte',

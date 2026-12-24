@@ -19,12 +19,12 @@ export const DragContext = /* @__PURE__ */ createContext<DragActions>(NOTHING);
 
 /**
  * Makes the element a drag area (../../drag) with the words and the motion of Soroe UI. `said` is for
- * an element with `role="status"`.
+ * an element with `role="status"`, and `say` for what else a component has to say there.
  */
 export function useDragArea(
   ref: { readonly current: HTMLElement | null },
   options: DragAreaOptions,
-): { area: DragActions; said: string } {
+): { area: DragActions; said: string; say: (text: string) => void } {
   const words = useWords();
   const [said, setSaid] = useState('');
   const areaRef = useRef<DragArea | undefined>(undefined);
@@ -55,5 +55,5 @@ export function useDragArea(
     }),
     [],
   );
-  return { area, said };
+  return { area, said, say: setSaid };
 }
