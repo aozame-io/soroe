@@ -53,7 +53,8 @@ export const Empty: Story = {
       await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
     await userEvent.click(await canvas.findByRole('button', { name: 'Rectangle' }));
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
-    await expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled();
+    // The drawing is drawn at once, the bar around it when the framework comes to it
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
   }),
 };
 
