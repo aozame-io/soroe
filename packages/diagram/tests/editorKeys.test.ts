@@ -33,12 +33,12 @@ describe('text', () => {
     await press(thing('a'), 60, 60);
     canvas().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await flush();
-    expect(one('textarea')).toHaveProperty('value', 'One');
+    expect(one('[role="application"] textarea')).toHaveProperty('value', 'One');
     // The field stands for the text, which is not drawn under it
     expect(thing('a').textContent).toBe('');
     await type('First\nline');
     await key('Escape');
-    expect(all('textarea')).toEqual([]);
+    expect(all('[role="application"] textarea')).toEqual([]);
     expect(textsOf(editor.now())[0]).toBe('First\nline');
     expect(document.activeElement).toBe(canvas());
   });
@@ -48,9 +48,9 @@ describe('text', () => {
     await key('F2');
     await type('図');
     await key('Enter', { isComposing: true, ctrlKey: true });
-    expect(all('textarea')).toHaveLength(1);
+    expect(all('[role="application"] textarea')).toHaveLength(1);
     await key('Enter');
-    expect(all('textarea')).toHaveLength(1);
+    expect(all('[role="application"] textarea')).toHaveLength(1);
     await key('Enter', { ctrlKey: true });
     expect(textsOf(editor.now())[0]).toBe('図');
   });

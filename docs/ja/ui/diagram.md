@@ -78,6 +78,24 @@ export default function OpenPlan() {
 
 > 拡張子の `.soroe` は、最初の版が出るまでに変わるかもしれません。
 
+## テキストから図を作る {#from-a-text}
+
+「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。元のテキストは残りません。使えるテキストは次の 2 種類です。
+
+- [Mermaid](https://mermaid.js.org) のフローチャート、状態遷移図、クラス図、ER 図
+- SQL の `CREATE TABLE`。あとから足すキーの `ALTER TABLE … ADD FOREIGN KEY` も読み取ります。テーブルは列の並んだ箱になり、外部キーは線になります
+
+書き方が間違っているときは推測で補わず、読み取れなかった行の番号を表示します。このエディターが知らない形の名前は無視します。Mermaid のリンク、アイコン、画像、テーマも図には入りません。
+
+コードでは `diagramFromText` で新しい図を作れます。サーバーでも動きます。読み取れないときに投げる `DiagramError` の `line` には、行の番号が入ります。
+
+```tsx nocheck
+import { diagramFromText, drawSvg } from '@soroe/diagram/react';
+
+const diagram = diagramFromText('flowchart LR\n  A[Order] --> B{Paid?}');
+const svg = drawSvg(diagram);
+```
+
 ## 画像と印刷と PDF {#pictures-printing-and-pdf}
 
 「ファイル」メニューから、ページを PNG か SVG でダウンロードできます。どちらにもあとで編集できるもの（`.drawio.png` と `.drawio.svg`）があります。README や Wiki ではふつうの画像として表示され、図のデータがすべて入っているので、このエディターと diagrams.net で開けます。この画像を渡すと、図のすべてのページが相手に渡ります。
@@ -293,4 +311,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: d8e593adbe03 -->
+<!-- translated from: 112d035abbc8 -->

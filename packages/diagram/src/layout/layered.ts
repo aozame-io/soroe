@@ -143,7 +143,7 @@ function settled(
     .map((place, i) => place + (offsets[i] ?? 0));
 }
 
-function layeredPart({ nodes, edges }: Graph): Places {
+function layeredPart({ nodes, edges, between = BETWEEN_ROWS }: Graph): Places {
   const straight = withoutCircles(nodes.length, edges);
   const rowOf = rowsOf(nodes.length, straight);
   const first = Math.min(...rowOf);
@@ -212,7 +212,7 @@ function layeredPart({ nodes, edges }: Graph): Places {
     const high = Math.max(0, ...row.map((node) => nodes[node]?.height ?? 0));
     for (const node of row)
       if (!isLine(node)) places[node] = { x: x[node] ?? 0, y: top + high / 2 };
-    top += high + BETWEEN_ROWS;
+    top += high + between;
   }
   return places;
 }

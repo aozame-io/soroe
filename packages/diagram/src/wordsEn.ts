@@ -1,4 +1,5 @@
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
+import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import type { DiagramWords } from './words';
 
@@ -22,6 +23,7 @@ export const en: DiagramWords = {
   unlockAll: 'Unlock everything',
   lineUp: 'Line up',
   ...LAYOUT_WORDS.en,
+  ...FROM_TEXT_WORDS.en,
   lineUps: {
     left: 'Align left edges',
     center: 'Align centers',
@@ -268,6 +270,7 @@ export const en: DiagramWords = {
     block: 'Triangle',
     blockHollow: 'Hollow triangle',
     oval: 'Dot',
+    cross: 'A cross',
     diamond: 'Diamond',
     diamondHollow: 'Hollow diamond',
     ERone: 'One',

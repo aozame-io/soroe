@@ -98,6 +98,10 @@ const besideBox = (box: Box, beside: Point): Box => ({
   y: box.y + beside.y * box.height,
 });
 
+/** The box around the text of a shape, where it is written the usual way. */
+export const textAround = (text: RichText, look: TextLook, box: Box, measure: Measure): Box =>
+  textArea(text, look, besideBox(box, look.beside), measure).around;
+
 export function boxText(text: RichText, look: TextLook, box: Box, measure: Measure): Mark[] {
   if (text.length === 0) return [];
   const outer = besideBox(box, look.beside);

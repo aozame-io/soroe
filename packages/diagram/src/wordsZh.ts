@@ -1,4 +1,5 @@
 /** The words of the editor in Chinese (words.ts). */
+import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import type { DiagramWords } from './words';
 
@@ -22,6 +23,7 @@ export const zh: DiagramWords = {
   unlockAll: '全部解锁',
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
+  ...FROM_TEXT_WORDS.zh,
   lineUps: {
     left: '左对齐',
     center: '水平居中',
@@ -279,6 +281,7 @@ export const zh: DiagramWords = {
     block: '三角形',
     blockHollow: '空心三角形',
     oval: '圆点',
+    cross: '叉号',
     diamond: '菱形',
     diamondHollow: '空心菱形',
     ERone: '一',

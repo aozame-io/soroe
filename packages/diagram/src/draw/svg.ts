@@ -3,8 +3,9 @@ import { grow } from '../canvas/geometry';
 import { mark, svgText, tidy } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram } from '../model';
-import { boundsOfAll, sceneOf } from './scene';
+import { sceneOf } from './scene';
 import { guessed, measuring, type Measure } from './text';
+import { boundsWithTexts } from './textBounds';
 
 export type SvgOptions = {
   /** Which page, from 0. Left out, the first. */
@@ -26,7 +27,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const measure =
     options.measure ?? (typeof document === 'undefined' ? guessed : measuring(document));
   const scene = sceneOf(page, { measure, live: false });
-  const bounds = boundsOfAll(scene) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
   const { x, y, width, height } = grow(bounds, options.margin ?? 10);
   const background = options.background ?? page.background;
   return svgText(

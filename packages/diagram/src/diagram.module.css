@@ -403,3 +403,10 @@
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
+
+/* A long text is read and mended in it, so it keeps its own lines. Two classes: `TextArea` has a width */
+.editor .from-text {
+  width: 100%;
+  max-width: none;
+  white-space: pre;
+}

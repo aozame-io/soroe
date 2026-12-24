@@ -2300,6 +2300,10 @@
 
 新画的线会绕过中间的图形；把图形移到线经过的位置时，线会改走另一条路。
 
+## diagrams-diagrameditor--from-text
+
+Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”菜单中的“从文本生成图”粘贴文本。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
