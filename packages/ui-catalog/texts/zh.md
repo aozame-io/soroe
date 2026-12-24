@@ -196,6 +196,10 @@
 
 切换到其他文件夹后，下载仍会显示在底部。正在下载的可以逐个停止。
 
+## examples-file-storage--table-preview
+
+以文本形式保存的表格，用对应的查看器打开。方向键在单元格之间移动，而不是切换文件。
+
 ## examples-file-storage--no-preview
 
 应用无法显示的文件：显示其图标，以及下载的方法。
@@ -2539,3 +2543,56 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-settingrow--save-failed
 
 传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。
+
+## components-csvviewer
+
+像电子表格一样显示 CSV 或 TSV 文件。文件只会被读取。
+
+- 点击列标题按该列排序，再次点击则反转顺序。数字列按大小排序。行首的编号仍是文件中的编号
+- 搜索后保留包含所有词语的行
+- 用方向键在单元格之间移动，按住 Shift 可选择多个。按 Ctrl+C 复制后可粘贴到电子表格。单元格的全部内容显示在下方
+- 分隔符根据开头几行判断。文件没有标题时，请传入 `header={false}`
+- 只绘制可见的部分，因此几十万行也没有问题
+
+## components-csvviewer--many-rows
+
+50,000 行。
+
+## components-csvviewer--without-titles
+
+第一行也是数据：各列的名称与电子表格相同。
+
+## components-jsonviewer
+
+把 JSON 显示为可以展开和收起的树。
+
+- 按文件中的写法显示：长数字的所有位数、键的顺序，以及出现两次的键
+- 搜索会查找键和值。按 Enter 转到下一个，按 Shift+Enter 返回
+- 所选值的全部内容及其路径（`$.items[0].price`）显示在下方，两者都可以复制
+- 如果文本不是 JSON，会指出出错的行和列
+- 超过 100 个值的列表会分组，因此大文件也没有问题
+
+## components-jsonviewer--many-values
+
+一个列表中有 20,000 个值。
+
+## components-jsonviewer--lines
+
+每行一个值，许多日志都是这样写的（JSON Lines）。
+
+## components-jsonviewer--mistake
+
+不是 JSON：会指出位置。
+
+## components-sheetview
+
+单独的 `CsvViewer` 表格，用于来自其他地方的行：电子表格、数据库。
+
+- `rows` 是文本，或者行数加上一个返回单元格文本的函数
+- `frozen` 的行和列始终可见，`merges` 是合并的单元格，高度或宽度为 0 会隐藏行或列
+- `cell` 绘制单元格的内容，`cellStyle` 决定颜色和边框。内容不变时请保持函数不变
+- 单元格只能查看。要编辑请用 `DataGrid`，较短的列表请用 `DataTable`
+
+## components-sheetview--as-on-paper
+
+合并的单元格、自己的颜色，以及高度不同的行。在深色主题中表格仍保持浅色。
