@@ -4,7 +4,16 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { around, empty, fromText, order, prices, signIn, sequence } from './sampleDiagram';
+import {
+  around,
+  empty,
+  fromText,
+  order,
+  prices,
+  services,
+  signIn,
+  sequence,
+} from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -175,6 +184,43 @@ export const Templates: Story = {
     await waitFor(() => expect(own).toBeEnabled());
     await userEvent.click(canvas.getByRole('button', { name: 'Mind map' }));
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(25));
+  }),
+};
+
+/** The names in the text are filled in with data. With `readOnly`, a click opens the link of a shape. */
+export const LinksAndData: Story = {
+  args: { label: 'Services', defaultDiagram: services },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(3));
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    const owner = await canvas.findByRole('textbox', { name: 'owner' });
+    await userEvent.clear(owner);
+    await userEvent.type(owner, 'Aoi');
+    await waitFor(() =>
+      expect(drawing.querySelector('[data-thing="shop"]')).toHaveTextContent('Aoi'),
+    );
+  }),
+};
+
+/** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
+export const DarkPaper: Story = {
+  args: { label: 'Prices', defaultDiagram: prices },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    const white = await canvas.findByRole('checkbox', { name: 'White paper in the dark theme' });
+    await userEvent.click(white);
+    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'white'));
+    await userEvent.click(white);
+    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
   }),
 };
 

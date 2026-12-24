@@ -109,6 +109,13 @@ export function PagePart({ editor, words }: PanelProps) {
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
       </Choice>
+      <Choice
+        type="checkbox"
+        checked={editor.state().whitePaper}
+        onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
+      >
+        {words.whitePaper}
+      </Choice>
       <NumberRow
         label={words.gridSize}
         value={page.gridSize}

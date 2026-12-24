@@ -25,6 +25,7 @@ function start(kind = 'table') {
   const commands = createCommands(editor, {
     screen: () => ({ width: 800, height: 600 }),
     newText: () => 'Text',
+    visit: nothing,
   });
   commands.add(stampOf(kind, 'Name'), { x: 300, y: 300 });
   const grid = (): Grid => {

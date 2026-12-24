@@ -2389,6 +2389,14 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 
 「ファイル」メニューの「ひな形から作る」に、描き始めるための図が並びます。`templates` に渡したアプリのひな形が先に出ます。
 
+## diagrams-diagrameditor--links-and-data
+
+図形の文字の中の名前に、データが入ります。`readOnly` を付けた図では、図形をクリックするとリンクが開きます。
+
+## diagrams-diagrameditor--dark-paper
+
+ダークテーマでは紙も暗くなり、どの色も白い紙の上とほぼ同じくらい見分けられる色に変わります。`paper="white"` を渡すと、白い紙のままになります。
+
 ## diagrams-diagrameditor--read-only
 
 `readOnly` を付けると、図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。

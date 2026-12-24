@@ -2,7 +2,9 @@
 
 export const DIAGRAM_JA: Readonly<Record<string, string>> = {
   'Around Shapes': '図形をよける線',
+  'Dark Paper': '暗い紙',
   'From Text': 'テキストから',
+  'Links And Data': 'リンクとデータ',
   'Own Shapes': '自分で作った図形',
   'Sequence Diagram': 'シーケンス図',
   Tables: '表',
@@ -11,7 +13,9 @@ export const DIAGRAM_JA: Readonly<Record<string, string>> = {
 
 export const DIAGRAM_ZH: Readonly<Record<string, string>> = {
   'Around Shapes': '绕过图形的线',
+  'Dark Paper': '深色纸张',
   'From Text': '从文本生成',
+  'Links And Data': '链接和数据',
   'Own Shapes': '自己的图形',
   'Sequence Diagram': '时序图',
   Tables: '表格',

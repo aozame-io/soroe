@@ -246,6 +246,10 @@
         "react": "19.3.1",
       },
     },
+    "packages/dev-config": {
+      "name": "@soroe/dev-config",
+      "version": "0.1.0-alpha.8",
+    },
     "packages/diagram": {
       "name": "@soroe/diagram",
       "version": "0.1.0-alpha.8",
@@ -1003,6 +1007,8 @@
     "@soroe/addon-slides": ["@soroe/addon-slides@workspace:packages/addon-slides"],
 
     "@soroe/charts": ["@soroe/charts@workspace:packages/charts"],
+
+    "@soroe/dev-config": ["@soroe/dev-config@workspace:packages/dev-config"],
 
     "@soroe/diagram": ["@soroe/diagram@workspace:packages/diagram"],
 

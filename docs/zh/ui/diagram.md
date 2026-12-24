@@ -281,6 +281,18 @@ export default function OwnShapes() {
 
 在应用或脚本中，可以用 `readLibrary` 和 `writeLibrary` 读写图形库文件。
 
+## 链接和数据 {#links-and-data}
+
+在格式面板的最下方，可以给图形或线加上链接、提示文字和数据。
+
+- 链接指向一个地址，或者图中的另一页。只会打开 `http`、`https` 和 `mailto` 链接；`example.com` 会当作 `https://example.com`。其他链接保留在文件中，点击时没有任何作用。编辑时用链接旁边的按钮打开；使用 `readOnly` 时，点击图形，或者选中图形后按 Enter 即可打开。地址会在新标签页中打开。
+- 指针停在图形上时会显示提示文字。没有提示文字时，显示数据。
+- 数据是带名称的值，例如 `owner` 和 `Mika`。名称以字母或汉字开头，不含空格。
+
+选中“用数据填充文字中的 %名称%”后，数据会出现在文字中：`Shop: %owner%` 显示为 `Shop: Mika`。图形自身没有的名称，会到它所在的容器中查找。`%page%` 是页面的名称，`%id%` 是图形的 id，`%%owner%` 则显示为 `%owner%`。
+
+`drawSvg` 和下载的 SVG 会包含可以打开的链接和提示文字。数据只有用在文字或提示文字中时才会写入图片。在 `.drawio` 文件中，这些内容都保存在与 diagrams.net 相同的位置。
+
 ## 查找与总览 {#finding-your-way}
 
 在图上按 Ctrl+F 或点按“查找文字”，可以在所有页面的文字中查找，不区分大小写。Enter 转到下一个，Shift+Enter 转到上一个，Esc 关闭查找。隐藏或锁定的内容不会被找到。
@@ -342,7 +354,11 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 编辑器高 640 像素，可以用 `className` 改变。宽度小于 720 像素时，图形列表和格式面板会盖在图上，并且一开始是关闭的。
 
-界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。面板跟随主题。图的颜色来自文件，所以页面在深色主题下也保持白色。
+界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。
+
+深色主题下纸张也会变暗，图中的每种颜色都会换成与纸张对比度和原来相近的颜色：白色填充变暗，黑色线条变亮，蓝色仍是蓝色。文件中的颜色不变，格式面板的颜色栏也显示文件中的颜色。如果 `.drawio` 文件自带深色主题的颜色，就使用该颜色。背景本来就是深色的页面在两种主题下看起来相同，图片的颜色也不会改变。
+
+没有选中任何内容时，格式面板中有“深色主题下也使用白纸”，选中后图与浅色主题下相同。在应用中传入 `paper="white"` 也有同样的效果。下载和打印始终使用白纸的颜色；要在深色页面中放图片，请使用 `drawSvg(diagram, { theme: 'dark' })`，`drawPng` 也有同样的 `theme`。
 
 ## 大型图 {#large-drawings}
 
@@ -366,4 +382,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 52792a775113 -->
+<!-- translated from: 79fdf25180fb -->
