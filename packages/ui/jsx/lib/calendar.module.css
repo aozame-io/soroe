@@ -38,6 +38,20 @@
   text-align: center;
 }
 
+/* The days share the width, all the same */
+.month.is-fill {
+  width: auto;
+}
+
+.is-fill > .grid {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.is-fill > .grid td {
+  width: auto;
+}
+
 .day {
   font-variant-numeric: tabular-nums;
   cursor: pointer;

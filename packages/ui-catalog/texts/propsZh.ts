@@ -336,6 +336,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '手柄的名称：`(title) => "Move " + title`。',
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '移动后朗读的文字：`(title, place, count) => title + ", " + place + " of " + count`。',
+  'At the end of each row, where they stay while the text wraps: a button, a menu.':
+    '放在每一行末端的内容：按钮、菜单。文字换行时，它们仍留在末端。',
+  'As wide as the place it is in, such as a phone. Else as wide as its days.':
+    '占满所在位置的宽度，例如在手机上。省略时，宽度与日期的排列一致。',
   'What shows of an item. Else its title.': '项目的显示内容。省略时显示标题。',
   '`s` for rows and narrow bars, `l` for the main thing on a page and for fingers.':
     '`s` 用于行和窄栏，`l` 用于页面上最重要的内容和手指操作。',
@@ -1930,6 +1934,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始时显示的文字。省略时为应用语言的一句话，或字体包含的字符。',
   'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
     '在不向页面提供 WOFF2（Brotli）解压的浏览器（例如 Chrome）中用来解压的函数，可以来自 `brotli-dec-wasm` 这样的包。省略时，这些浏览器只显示示例。',
+  'Comments on the font and on its characters: the app keeps them, and the viewer shows them.':
+    '对字体和其中字符的评论：由应用保存，由查看器显示。',
   'The font is there: what is in it.': '字体加载完成时调用，得到它的内容。',
   'The font could not be shown: `missing`, `network` or `invalid`.':
     '字体无法显示时调用，原因是 `missing`、`network` 或 `invalid`。',
@@ -2031,8 +2037,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '行按哪一列排序，用于标题中的箭头。',
   'The head of a column was pressed. Without it the heads only name the columns.':
     '点击列标题时调用。不传时，标题只显示列名。',
-  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
-    '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac. `browser` is for a page that opened inside another app, such as a messenger: how to open it in the browser first.':
+    '显示哪种步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。页面在消息应用等其他应用里打开时用 `browser`：先说明如何在浏览器中重新打开。',
   'What it is so far: `[]` for a new one. All of it can be kept as JSON, and given to a `Guide`.':
     '目前的步骤。新建时为 `[]`。全部可以保存为 JSON，并直接传给 `Guide`。',
   'Called with every change, also while somebody types. Keeping it is up to the app.':

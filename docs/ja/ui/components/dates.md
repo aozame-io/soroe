@@ -153,6 +153,8 @@ export default function Appointment() {
 `today` が無いと、カレンダーは端末の今日に印を付けます。サーバーでページを描くなら、使う人の今日を渡してください。サーバーは別の
 タイムゾーンにあるかもしれません（例: `today={todayIn('Asia/Tokyo')}`）。
 
+カレンダーの幅は、日の並びに合わせて決まります。スマートフォンなどで置いた場所の幅いっぱいに広げるときは、`fill` を渡します。
+
 <!-- props: Calendar RangeCalendar -->
 
 ## 祝日 {#holidays}
@@ -276,4 +278,4 @@ export default function MovableSchedule() {
 
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: 7e70e0959366 -->
+<!-- translated from: e9e9bdbd8bff -->

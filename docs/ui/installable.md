@@ -11,18 +11,20 @@ The components only show it. Your app finds out the state and passes it in, so t
 
 ## Offer to install
 
-Browsers install an app in two ways:
+Browsers install an app in two ways, and inside another app there is mostly none:
 
 - **Chrome, Edge and Samsung Internet** tell the page that the app can be installed, with the event `beforeinstallprompt`. Keep
   the event, and call its `prompt()` when your button is pressed. The browser then asks the user
 - **An iPhone or iPad, and Safari on a Mac** have it only in a menu. No page can open that menu, so show the steps
   with `InstallSteps`: `ios` for every browser on an iPhone or iPad, `mac` for Safari 17 or later on macOS 14 or later
+- **A page that opened inside another app**, such as LINE or Instagram, usually cannot be installed. `browser` shows how to open
+  it in the browser first
 
 ```tsx file=src/InstallHint.tsx
 import { Button, Dialog, DialogActions, InstallSteps, Notice } from '@soroe/ui/react';
 
 type Props = {
-  way: 'prompt' | 'ios' | 'mac';
+  way: 'prompt' | 'ios' | 'mac' | 'browser';
   onInstall: () => void;
   onLater: () => void;
 };
@@ -59,7 +61,6 @@ export function InstallHint({ way, onInstall, onLater }: Props) {
 - Offer it once, where it helps, such as after the first order. Keep the answer in `onLater`, and do not ask someone again who said no
 - Show nothing when the page is open as an app already: `matchMedia('(display-mode: standalone)').matches` is true then
 - Show nothing where you know no way. Firefox, for example, has it in its own menu on Android, and does not tell the page
-- A browser inside another app, such as a messenger, often has no such menu on an iPhone
 
 The steps alone, in the language of the [`UiProvider`](./languages.md):
 
@@ -142,4 +143,5 @@ export function OfflineHint({ online }: { online: boolean }) {
 
 The samples were tried in Chrome on Linux, with the state set by hand.
 
-**Not checked yet:** the steps on a real iPhone, iPad or Mac. They follow Apple's guides as they were in December 2026.
+**Not checked yet:** the steps on a real iPhone, iPad or Mac. They follow Apple's guides as they were in December 2026. The names in
+the menus of other apps come from guides on the web. They differ from app to app and change, so the steps name the usual ones.
