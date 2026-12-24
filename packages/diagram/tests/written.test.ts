@@ -185,6 +185,15 @@ describe('what cannot be read', () => {
     expect(failing('classDiagram\n  A <- B').line).toBe(2);
     expect(failing('erDiagram\n  A {\n  bad\n  }').line).toBe(3);
   });
+  test('soon, also in a long line', () => {
+    // What a rule could share out in many ways: it froze for half a minute with 4,000 spaces
+    for (const start of ['classDiagram\nclass a', 'erDiagram\na', 'stateDiagram\na', 'graph TD\na'])
+      for (const part of [' ', '\t', 'x--', 'a,', '"', ' -->']) {
+        const from = performance.now();
+        expect(failing(`${start} ${part.repeat(4000)}!`).line).toBeGreaterThan(1);
+        expect(performance.now() - from).toBeLessThan(2000);
+      }
+  });
   test('or that it is none of the kinds', () => {
     expect(failing('hello').line).toBeUndefined();
     expect(failing('pie title x').line).toBeUndefined();

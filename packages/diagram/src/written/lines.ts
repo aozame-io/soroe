@@ -35,7 +35,8 @@ type Rule = readonly [
 export function readLines(text: string, rules: readonly Rule[]): void {
   let isFirst = true;
   for (const [i, whole] of text.split('\n').entries()) {
-    const line = whole.trim().replace(/;$/u, '').trim();
+    // One space at a time: the rules have many places for spaces, and would try every way to share out a long run
+    const line = whole.replaceAll(/\s+/gu, ' ').trim().replace(/;$/u, '').trim();
     if (line === '') continue;
     if (isFirst) {
       isFirst = false;
