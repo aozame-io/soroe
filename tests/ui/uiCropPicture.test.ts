@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { WHOLE } from '../../packages/ui/jsx/lib/cropMath';
+import type { ImageDecode } from '../../packages/ui/jsx/lib/imageDecode';
 import { setupDom } from '../dom';
 import { fakePictures, type FakePictures } from './fakePictures';
 
@@ -15,9 +16,9 @@ beforeEach(() => {
 });
 afterEach(() => fakes.restore());
 
-const failure = async (file: Blob | string): Promise<unknown> => {
+const failure = async (file: Blob | string, decode?: ImageDecode): Promise<unknown> => {
   try {
-    await readPicture(file, 4096);
+    await readPicture(file, 4096, decode);
   } catch (error) {
     return error;
   }
@@ -69,6 +70,39 @@ describe('reading', () => {
     expect(await failure(new Blob(['x']))).toEqual({ kind: 'unreadable' });
     expect(await failure('https://example.com/gone.png')).toEqual({ kind: 'unreadable' });
     // Every address made for a file was given back, also after a failure
+    expect(fakes.revoked).toEqual(fakes.made);
+  });
+  test("the app's decoder is asked once for what the browser does not show, and what it gives is cut", async () => {
+    const heic = new File(['x'], 'IMG_1.HEIC', { type: 'image/heic' });
+    const asked: string[] = [];
+    // The bytes of a picture: its address is made here, and given back like the file's
+    const png = fakes.file('made.png', 'image/png', 300, 200);
+    const read = await readPicture(heic, 4096, async (address) => {
+      asked.push(address);
+      expect(fakes.revoked).toEqual([]);
+      return png;
+    });
+    expect([read.width, read.height]).toEqual([300, 200]);
+    expect(asked).toEqual(['blob:fake/0']);
+    expect(fakes.made).toEqual(['blob:fake/0', 'blob:fake/1']);
+    expect(fakes.revoked).toEqual(fakes.made);
+    // An address: the app made it, and it stays the app's
+    fakes.at('blob:app/1', 30, 20);
+    const other = await readPicture('https://example.com/a.heic', 4096, async () => 'blob:app/1');
+    expect([other.width, other.height]).toEqual([30, 20]);
+    expect(fakes.revoked).not.toContain('blob:app/1');
+  });
+  test('the decoder is not asked for a picture the browser shows, and its failure is a plain one', async () => {
+    const never = async (): Promise<string> => {
+      throw new Error('must not be asked');
+    };
+    const cat = await readPicture(fakes.file('cat.png', 'image/png', 64, 36), 4096, never);
+    expect(cat.width).toBe(64);
+    const heic = new File(['x'], 'IMG_1.HEIC', { type: 'image/heic' });
+    const named = { kind: 'unsupported', format: 'HEIC' };
+    expect(await failure(heic, never)).toEqual(named);
+    // What it gives does not open either
+    expect(await failure(heic, async () => new File(['x'], 'b.png'))).toEqual(named);
     expect(fakes.revoked).toEqual(fakes.made);
   });
   test('a drawing without a size of its own cannot be cut', async () => {
