@@ -974,6 +974,64 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
+    '用几个词写出地图显示的内容：屏幕阅读器读出的名称，也是表格的标题。',
+  'One row for each country you know something about: its code, and what you know, under keys of your choice.':
+    '每个有数据的国家一行：国家代码，以及你掌握的内容，键名自定。',
+  "The key of the code of a row: `iso` for `{ iso: 'JP', users: 12 }`. Left out, `country`.":
+    "行中国家代码所在的键：`{ iso: 'JP', users: 12 }` 就写 `iso`。省略时为 `country`。",
+  'The key of a number. The countries are shaded by it, in steps: the more, the stronger.':
+    '数值所在的键。国家按这个数值分级着色，数值越大颜色越深。',
+  "The key of a kind (`plan` for `{ country: 'JP', plan: 'pro' }`). Each kind has a color of its own.":
+    "类别所在的键（`{ country: 'JP', plan: 'pro' }` 就写 `plan`）。每个类别有自己的颜色。",
+  'The key of a color said for that country alone: a chart color by its number, or any CSS color.':
+    '为该国家单独指定的颜色所在的键：用编号写图表颜色，或写任意 CSS 颜色。',
+  'The kinds, with their names and colors, in the order of the legend. Left out, the kinds of `data` as they come.':
+    '类别及其名称和颜色，按图例的顺序。省略时，按 `data` 中出现的顺序。',
+  'How many steps the shading has, or where they begin and end (`[0, 10, 100, 1000]`). Left out, 5.':
+    '深浅分成几级，或者各级的起止（`[0, 10, 100, 1000]`）。省略时为 5。',
+  'The color of the shading. Left out, the first chart color.':
+    '深浅所用的颜色。省略时为第 1 种图表颜色。',
+  'Lines and dots over the colors of the kinds, so that they are told apart without color.':
+    '在类别的颜色上叠加线条和圆点，不靠颜色也能区分类别。',
+  '`false` takes away the legend.': '设为 `false` 时不显示图例。',
+  '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
+    '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
+  'The heading of the first column of the table. Left out: "Country".':
+    '表格第一列的表头。省略时为“国家”。',
+  'What the numbers are, such as `Users`: the heading of their column.':
+    '数值表示什么，例如 `Users`：数值一列的表头。',
+  'What the kinds are, such as `Plan`: the heading of their column.':
+    '类别表示什么，例如 `Plan`：类别一列的表头。',
+  'Names of your own, by code. Left out, a country has the name `Intl.DisplayNames` gives it in the language of the page.':
+    '按代码写的自定义名称。省略时，国家使用 `Intl.DisplayNames` 按页面语言给出的名称。',
+  'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
+  'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
+    '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
+    '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
+  'Draws only what is in focus: the countries named, or the countries of that part of the world.':
+    '只绘制 `focus` 中的内容：列出的国家，或该地区的国家。',
+  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
+    '地图正中的经线，用经度（`150`）或国家代码（`JP`）来写。地图在地球的另一侧切开。省略时为 `focus` 的中央，没有 `focus` 时为格林尼治。',
+  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
+    '把地球展平的方式。省略时为保持面积的 `equal-earth`。',
+  'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
+    '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
+    '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
+  'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
+    '用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。',
+  'How many times closer the map can get. Left out, 8.': '地图最多能放大多少倍。省略时为 8。',
+  'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '名称和数字使用的区域设置，例如 `de-DE`。省略时使用 `UiProvider` 的，再没有则使用页面的。',
+  'What the rows have under the key of `category`.': '各行在 `category` 的键下的值。',
+  'Its name, for the legend, the hover and the table.': '类别的名称，用于图例、悬停提示和表格。',
+  'Left out, the kinds take the chart colors in order.': '省略时，类别按顺序使用图表颜色。',
   'What the steps are: `Shades of the accent color`.':
     '说明这些色阶是什么的名称：`Shades of the accent color`。',
   'How many steps, with the color itself as one of them.': '色阶的数量，原来的颜色也是其中一级。',

@@ -3,6 +3,7 @@
  * are names in the code, and stay as they are.
  */
 import { NAMES_JA } from './labelsJa';
+import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -32,6 +33,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Charts: 'チャート',
     Diagrams: '図',
     PDF: 'PDF',
+    Maps: '地図',
   },
   zh: {
     Welcome: '欢迎',
@@ -56,8 +58,12 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Charts: '图表',
     Diagrams: '绘图',
     PDF: 'PDF',
+    Maps: '地图',
   },
 };
 
 /** Names of stories. */
-export const NAMES: Readonly<Record<string, Words>> = { ja: NAMES_JA, zh: NAMES_ZH };
+export const NAMES: Readonly<Record<string, Words>> = {
+  ja: { ...NAMES_JA, ...MAPS_JA },
+  zh: { ...NAMES_ZH, ...MAPS_ZH },
+};

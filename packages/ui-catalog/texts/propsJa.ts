@@ -1015,6 +1015,67 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
+    '地図が何を表すかを短く書きます。読み上げソフトが読む名前と、表のキャプションになります。',
+  'One row for each country you know something about: its code, and what you know, under keys of your choice.':
+    '何か分かっている国ごとに 1 行。国のコードと、分かっていることを、好きなキーで書きます。',
+  "The key of the code of a row: `iso` for `{ iso: 'JP', users: 12 }`. Left out, `country`.":
+    "行の中で国のコードが入っているキー。`{ iso: 'JP', users: 12 }` なら `iso`。省くと `country`。",
+  'The key of a number. The countries are shaded by it, in steps: the more, the stronger.':
+    '数が入っているキー。国はその数で段に分けて塗られ、多いほど濃くなります。',
+  "The key of a kind (`plan` for `{ country: 'JP', plan: 'pro' }`). Each kind has a color of its own.":
+    "種類が入っているキー（`{ country: 'JP', plan: 'pro' }` なら `plan`）。種類ごとに別の色になります。",
+  'The key of a color said for that country alone: a chart color by its number, or any CSS color.':
+    'その国だけの色が入っているキー。チャートの色を番号で書くか、CSS の色を書きます。',
+  'The kinds, with their names and colors, in the order of the legend. Left out, the kinds of `data` as they come.':
+    '種類と、その名前と色。凡例に出る順に書きます。省くと、`data` に出てくる順の種類。',
+  'How many steps the shading has, or where they begin and end (`[0, 10, 100, 1000]`). Left out, 5.':
+    '濃淡の段の数。段の始まりと終わりを書くこともできます（`[0, 10, 100, 1000]`）。省くと 5。',
+  'The color of the shading. Left out, the first chart color.':
+    '濃淡の色。省くと、チャートの 1 番の色。',
+  'Lines and dots over the colors of the kinds, so that they are told apart without color.':
+    '種類の色の上に線や点を重ねます。色が無くても種類を見分けられます。',
+  '`false` takes away the legend.': '`false` にすると凡例が出ません。',
+  '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
+    '`false` にすると、行を表として開くリンクが出ません。読み上げソフトには、どちらでも表が伝わります。',
+  'The heading of the first column of the table. Left out: "Country".':
+    '表の 1 列目の見出し。省くと「国」。',
+  'What the numbers are, such as `Users`: the heading of their column.':
+    '数が何を表すか（`Users` など）。数の列の見出しになります。',
+  'What the kinds are, such as `Plan`: the heading of their column.':
+    '種類が何を表すか（`Plan` など）。種類の列の見出しになります。',
+  'Names of your own, by code. Left out, a country has the name `Intl.DisplayNames` gives it in the language of the page.':
+    '自分で決めた名前を、コードごとに書きます。省くと、`Intl.DisplayNames` がページの言語で出す名前になります。',
+  'The code of the chosen country, or of several.':
+    '選ばれている国のコード。いくつか書くこともできます。',
+  'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
+    '国がクリックされたか、国の上で Enter が押されたとき。これを付けると、国は選べる項目になります。',
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
+    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと世界の全体。",
+  'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
+    '`main` にすると、`focus` の国はいちばん大きい部分とその近くだけで枠に収まります。遠い島や領土は枠に入れません。',
+  'Draws only what is in focus: the countries named, or the countries of that part of the world.':
+    '`focus` に書いたものだけを描きます。名前を挙げた国か、その地域の国です。',
+  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
+    '地図の真ん中に来る経線。経度（`150`）か国のコード（`JP`）で書きます。地図は地球の反対側で切り開かれます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
+  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
+    '地球を平らにする方法。省くと、面積が変わらない `equal-earth`。',
+  'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
+    '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed` か、自分のデータも渡せます。',
+  'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
+    '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
+  'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
+    'ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で、地図を拡大したり動かしたりできます。',
+  'How many times closer the map can get. Left out, 8.': '何倍まで拡大できるか。省くと 8。',
+  'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '名前と数字のロケール（`de-DE` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  'What the rows have under the key of `category`.': '行の `category` のキーに入っている値。',
+  'Its name, for the legend, the hover and the table.':
+    '種類の名前。凡例、ポインターを重ねたときの表示、表に出ます。',
+  'Left out, the kinds take the chart colors in order.':
+    '省くと、種類はチャートの色を順に使います。',
   'What the steps are: `Shades of the accent color`.':
     '何の段かを表す名前。例: `Shades of the accent color`',
   'How many steps, with the color itself as one of them.': '段の数。元の色もそのうちの 1 段です。',
