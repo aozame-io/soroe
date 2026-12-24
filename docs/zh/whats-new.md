@@ -1,9 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，这是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.8
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -15,6 +16,55 @@ npm view @soroe/soroe dist-tags
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-alpha.8 {#010-alpha8}
+
+自 0.0.5 以来，目录的新增内容：
+
+- [导出](./addons/bundled/export.md)：新增的插件，可以将故事或文档页保存为 PNG、WebP、SVG 或 PDF，并将构建好的目录保存为一个 ZIP 文件
+- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) 会保存故事中写明的 Figma 画框，设计面板无需令牌即可显示它们
+- [比较](./sharing/compare.md#several-points-in-the-past)可以选择过去的多个时间点，例如某个分支和之前的几个版本，并为每个时间点列出有变更的故事
+- 主题可以设置文字、间距和圆角的[尺寸](./configure/theming.md#sizes)、[图标的样式](./configure/theming.md#icons)，以及[浅色和深色两个版本](./configure/theming.md#a-light-and-a-dark-theme)。新增[十个示例主题](./examples.md#themes-for-the-catalog-ui)
+- [绘制](./addons/bundled/draw.md)现在可用于比较画面、并排显示所有组件的页面，以及没有工具栏的页面
+- [Astro](./get-started/frameworks/astro.md#what-is-read-from-the-site)：支持 Vue 和 Svelte 群岛、`<style lang="scss">`、`astro.config` 中 `vite` 部分的插件等设置，以及全局样式表。保存后故事会更新
+- [Next.js](./get-started/frameworks/nextjs.md#mdx-in-components)：组件可以像使用 `@next/mdx` 时一样导入 `.mdx` 文件。预览或故事导入的 `.mdx` 文件（例如 `docs.page` 的模板）也会被编译
+- 目录会说明正在等待什么；故事无法加载时，会显示 **Try again** 按钮
+- 输入错误的 `soroe` 命令或选项时，会提示正确的名称；`soroe --help` 开头有面向编码智能体的速查。文档网站提供 `llms.txt`
+
+自 0.0.5 以来，[Soroe UI](./ui/index.md) 的新增内容：
+
+- 聊天：[逐段到达的消息](./ui/components/chat.md)、[助手的思考过程、工具和来源](./ui/components/assistant.md)、[会话列表、回应、回复和提及](./ui/components/messaging.md)、[录音](./ui/components/recorder.md)、[语音对话](./ui/components/voice.md)和[表情符号选择器](./ui/components/emoji.md)
+- 数据：[`Board`](./ui/components/data.md#cards-in-columns)、[`DataGrid`](./ui/components/data.md#a-table-to-edit)、可以移动日程并改变其长度的 [`Schedule`](./ui/components/dates.md#a-schedule)、[`Dashboard`](./ui/components/dashboards.md) 和 [`FileBrowser`](./ui/components/files.md)。`DataTable` 可以自行[排序和筛选](./ui/components/data.md#sorting-and-filtering)
+- 媒体：[图片、图库、轮播和视频](./ui/components/media.md)、[音乐播放器](./ui/components/music.md)、[用于自制播放器的 `useMedia`](./ui/components/playback.md)，以及[裁剪和头像](./ui/components/cropping.md)
+- 工具：[颜色选择器和调色板的部件](./ui/components/colors.md)、[时钟和计时器](./ui/components/time.md)、[计算器](./ui/components/calculator.md)、[屏幕键盘](./ui/components/keyboard.md)，以及能显示另一个页面并与之通信的 [`Frame`](./ui/components/frames.md)
+- 页面：[行尾一侧的侧面板，以及可以收起为图标的导航](./ui/components/layout.md#the-page-around-an-app)、[错误页面](./ui/components/feedback.md#a-page-that-cannot-be-shown)、[下载进度](./ui/components/feedback.md#downloads)和[切换页面时的进度线](./ui/components/feedback.md#between-pages)
+- 手机：[从底部出现的面板、屏幕底部的标签栏，以及行后面的操作](./ui/phones.md)
+- 所有显示服务器内容的组件都用[相同的 props 表示加载中、错误和重试](./ui/components/feedback.md#loading-and-failing-inside-a-component)
+- [可复制的页面](./ui/screens/index.md)：登录、设置，以及 15 封账户邮件
+- [图标](./ui/icons.md#styles)可以是实心、双色调或尖角样式，可以为整个应用统一设置，也可以逐个设置
+- 可用于[无需构建的页面和 Claude 的 Artifact](./ui/artifacts.md)，字体以 `@soroe/ui/fonts.css` 提供
+
+变更：
+
+- 目录的工具栏按用途对工具分组
+- `afterEach` 和无障碍检查会[等待动画结束](./writing-tests/interaction-testing.md)，与 Storybook 一致
+- `soroe test --coverage` 写入 `lcov.info` 的路径现在相对于项目，与 Vitest 一致
+- Soroe UI 在触摸屏上更大：按钮更容易按，输入框的文字为 16px，iPhone 不会因此放大页面
+- Soroe UI 在打开、关闭或移动位置时会有[动画](./ui/theming.md#motion)；对于在系统中设置减少动态效果的用户则没有。关闭的对话框和轻提示会在页面中保留 0.15 秒，因此测试需要等待它们消失
+
+修复：
+
+- 立即重新打开使用 MSW 的目录时，故事不再一直空白
+- 项目文件夹是链接时，`soroe test --changed` 现在可以正常工作
+- 对于 play 函数已通过的故事，`soroe test` 不再报告“没有渲染任何内容”
+- `soroe init` 会为 Astro 项目添加 `@astrojs/compiler`
+- Next.js：保存异步服务器组件后，无需重新加载即可看到变化
+- 在保存的瞬间点击工具栏，点击不再丢失
+- 比较时，变更前的一侧不再延迟显示和滚动
+- 打印文档页时不再包含目录，故事也不会在纸张边缘被截断
+- Soroe UI：NVDA 会读出带标题的 `Disclosure` 是否已展开，并且轻提示的关闭按钮只读一次
+
+以下内容已在源代码中，但尚未发布到 npm。插件有[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)；Soroe UI 有[图表](./ui/charts.md)、[地图](./ui/maps.md)、[Markdown](./ui/markdown.md) 及其[编辑器](./ui/markdown-editor.md)、[富文本编辑器](./ui/rich-text-editor.md)、[PDF 查看器](./ui/pdf.md)和[绘图编辑器](./ui/diagram.md)。
 
 ## 0.0.5 {#005}
 
@@ -42,8 +92,6 @@ npm view @soroe/soroe dist-tags
 - 点击故事时，侧边栏的菜单会关闭
 - 目录打开的瞬间，侧边栏不再短暂显示“未找到故事”
 
-有三个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
-
 ## 0.1.0-alpha.7 {#010-alpha7}
 
 自 0.0.4 以来的新增内容：
@@ -56,8 +104,6 @@ npm view @soroe/soroe dist-tags
 - 无法加载的 [`refs` 目录](./sharing/composition.md)会显示在侧边栏的树下方，并带有 **Try again** 按钮
 - [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) 新增了从头重新渲染故事的按钮
 - Soroe UI 新增 17 个组件：[`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together)、[`ChoiceCard`](./ui/components/choosing.md#choices-as-cards)、[`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree)、[`Rating`](./ui/components/choosing.md#a-rating)、[`TimeSelect` 和 `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list)、[`AvatarGroup`](./ui/components/data.md#several-people)、[`Stat`](./ui/components/data.md#numbers-that-matter)、[`Timeline` 和 `RelativeTime`](./ui/components/data.md#what-happened-and-when)、[`Highlight`](./ui/components/data.md#words-that-were-searched-for)、[`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、[`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、[`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)和 [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
-- Soroe UI 新增三个较大的组件：在列之间移动卡片的 [`Board`](./ui/components/data.md#cards-in-columns)、像电子表格一样编辑的表格 [`DataGrid`](./ui/components/data.md#a-table-to-edit)、按月、周、日显示日程的 [`Schedule`](./ui/components/dates.md#a-schedule)
-- `Schedule` 的日程可以[移动](./ui/components/dates.md#moving-an-event)了：用鼠标拖动，或用手指停留片刻后拖动，或按 Shift 和方向键。传入 `onResize` 后，可以拖动日程的下边缘或按 Alt、Shift 和方向键来[改变长度](./ui/components/dates.md#changing-how-long-an-event-is)
 - Soroe UI 新增了一些 props：[`TextField` 中的图标或单位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、[`Card` 的各个部分](./ui/components/layout.md#the-parts-of-a-card)、`Notice` 的标题和关闭按钮、`Avatar` 的尺寸、`Breadcrumbs` 的 `max`、`Progress` 的 `text`、`Skeleton` 的 `shape`，以及 `Tabs` 条目的 `disabled`
 
 变更：
@@ -300,4 +346,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 684d1d3903cd -->
+<!-- translated from: c7e5484ba00d -->

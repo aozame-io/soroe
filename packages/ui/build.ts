@@ -145,11 +145,12 @@ async function outputs(config: Bun.BuildConfig): Promise<Map<string, string>> {
   );
 }
 
+/** In the same order on every machine: a disk lists its files in its own, and index.js follows it. */
 async function find(...globs: string[]): Promise<string[]> {
   const found = await Promise.all(
     globs.map((glob) => Array.fromAsync(new Bun.Glob(glob).scan({ cwd: JSX }))),
   );
-  return found.flat();
+  return found.flat().toSorted();
 }
 
 const EMOJI = join(JSX, 'lib/emojiData');
@@ -238,7 +239,9 @@ export async function buildUi(outdir: string): Promise<void> {
     ...sources
       .filter((path) => path.endsWith('.tsx'))
       .map((path) => `${basename(path, '.tsx')}.js`),
-    'words.js',
+    ...sources
+      .filter((path) => /^lib\/words[A-Z]?\w*\.ts$/u.test(path))
+      .map((path) => `${basename(path, '.ts')}.js`),
     'useToast.js',
   ]);
   const marked = (framework: Framework, name: string, js: string): string =>

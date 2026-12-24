@@ -2,10 +2,12 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. 0.0.5 has everything that
 these pages mark with "Added after 0.0.2", "Added after 0.0.3", "Added after 0.0.4", and
-"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". A plain install gives you 0.0.5:
+"Added after 0.1.0-alpha.1" to "Added after 0.1.0-alpha.5". "Added after 0.0.5" needs 0.1.0-alpha.8 or later, a pre-release that you install as
+`@alpha`. A plain install gives you 0.0.5:
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.8
 ```
 
 To see which version you have, and which ones npm has:
@@ -17,6 +19,79 @@ npm view @soroe/soroe dist-tags
 
 To read the documentation of a released version, open its tag: [docs for 0.0.5](https://github.com/aozame-io/soroe/tree/v0.0.5/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.1.0-alpha.8
+
+Added to the catalog since 0.0.5:
+
+- [Export](./addons/bundled/export.md): a new addon that saves a story or a docs page as a PNG, WebP, SVG or PDF, and a
+  built catalog as one ZIP archive
+- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) saves the Figma frames that stories name, so
+  that the Design panel shows them without a token
+- [Compare](./sharing/compare.md#several-points-in-the-past) takes several points in the past, such as a branch and the last
+  releases, with a list of the changed stories for each
+- A theme can set the [sizes](./configure/theming.md#sizes) of the text, the spacing and the corners, the
+  [style of the icons](./configure/theming.md#icons), and [a light and a dark version](./configure/theming.md#a-light-and-a-dark-theme).
+  [Ten example themes](./examples.md#themes-for-the-catalog-ui) show what it can do
+- [Drawing](./addons/bundled/draw.md) works in a comparison, on the page with all components, and on pages without a toolbar
+- [Astro](./get-started/frameworks/astro.md#what-is-read-from-the-site): Vue and Svelte islands, `<style lang="scss">`, the
+  `vite` part of `astro.config` with its plugins, and global stylesheets. A save updates the story
+- [Next.js](./get-started/frameworks/nextjs.md#mdx-in-components): a component can import an `.mdx` file, as with `@next/mdx`.
+  A `.mdx` file that the preview or a story imports, such as a template for `docs.page`, is compiled too
+- The catalog says what it is waiting for, and offers **Try again** when the stories cannot be loaded
+- `soroe` answers a wrong command or option with the right one, and `soroe --help` starts with a summary for coding agents.
+  The documentation site has an `llms.txt`
+
+Added to [Soroe UI](./ui/index.md) since 0.0.5:
+
+- For chats: [messages that come in piece by piece](./ui/components/chat.md), [an assistant's thinking, tools and sources](./ui/components/assistant.md),
+  [conversations, reactions, replies and mentions](./ui/components/messaging.md), [a voice recorder](./ui/components/recorder.md),
+  [a conversation by voice](./ui/components/voice.md) and [an emoji picker](./ui/components/emoji.md)
+- For data: [`Board`](./ui/components/data.md#cards-in-columns), [`DataGrid`](./ui/components/data.md#a-table-to-edit), a
+  [`Schedule`](./ui/components/dates.md#a-schedule) whose events can be moved and resized, a
+  [`Dashboard`](./ui/components/dashboards.md) and [`FileBrowser`](./ui/components/files.md). `DataTable`
+  [sorts and filters](./ui/components/data.md#sorting-and-filtering) by itself
+- For media: [pictures, galleries, carousels and video](./ui/components/media.md), [a music player](./ui/components/music.md),
+  [`useMedia` for your own player](./ui/components/playback.md), and [cropping and profile pictures](./ui/components/cropping.md)
+- Tools: [parts for a color picker and a palette](./ui/components/colors.md), [clocks and timers](./ui/components/time.md),
+  [a calculator](./ui/components/calculator.md), [an on-screen keyboard](./ui/components/keyboard.md) and
+  [`Frame`](./ui/components/frames.md), which shows another page and talks with it
+- For the page: [a side panel at the end, and navigation that folds to icons](./ui/components/layout.md#the-page-around-an-app),
+  [error pages](./ui/components/feedback.md#a-page-that-cannot-be-shown), [downloads](./ui/components/feedback.md#downloads) and
+  [a line between pages](./ui/components/feedback.md#between-pages)
+- For phones: [a sheet from the bottom, main pages at the bottom, and actions behind a row](./ui/phones.md)
+- [The same props for loading, errors and trying again](./ui/components/feedback.md#loading-and-failing-inside-a-component) in
+  all components that show fetched content
+- [Screens to copy](./ui/screens/index.md): sign-in, settings, and 15 account emails
+- [Icons](./ui/icons.md#styles) can be solid, two-tone and sharp, for a whole app or one by one
+- [Pages without a build step and Claude artifacts](./ui/artifacts.md), and the typeface as `@soroe/ui/fonts.css`
+
+Changed:
+
+- The catalog's toolbar groups its tools by what they are for
+- `afterEach` and the accessibility check [wait until animations have ended](./writing-tests/interaction-testing.md), as in
+  Storybook
+- `soroe test --coverage` writes paths relative to the project into `lcov.info`, as Vitest does
+- Soroe UI is larger on touch screens: buttons are easier to press, and text fields use 16 px, so that an iPhone does not zoom in
+- Soroe UI [moves](./ui/theming.md#motion) when something opens, closes or changes its place, but not for people who ask their
+  system for less motion. A closed dialog or toast stays in the page for 0.15 seconds, so tests have to wait for it to go
+
+Fixed:
+
+- Opening a catalog that uses MSW again right away no longer leaves its stories blank
+- `soroe test --changed` works in a project folder that is a link
+- `soroe test` no longer reports "rendered nothing" for a story whose play function passed
+- `soroe init` adds `@astrojs/compiler` to an Astro project
+- Next.js: a save of an async server component shows without a reload
+- A click on the toolbar at the moment of a save is no longer lost
+- In a comparison, the side from before no longer comes and scrolls late
+- Docs pages print without the table of contents, and a story is not cut in two at the end of a sheet
+- Soroe UI: NVDA says whether a `Disclosure` with a heading is open, and says the close button of a toast once
+
+Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
+[screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md), and Soroe UI's
+[charts](./ui/charts.md), [maps](./ui/maps.md), [Markdown](./ui/markdown.md) with its [editor](./ui/markdown-editor.md) and
+[rich text editor](./ui/rich-text-editor.md), [PDF viewer](./ui/pdf.md) and [diagram editor](./ui/diagram.md).
 
 ## 0.0.5
 
@@ -48,9 +123,6 @@ Fixed:
 - A menu of the sidebar closes when you click the story
 - The sidebar no longer says "No stories found" for a moment while the catalog opens
 
-Three addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md),
-[screen flows](./writing-docs/screen-flows.md) and [compose screens](./writing-stories/compose-screens.md).
-
 ## 0.1.0-alpha.7
 
 Added since 0.0.4:
@@ -75,10 +147,6 @@ Added since 0.0.4:
   [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape), [`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click),
   [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link) and
   [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
-- Soroe UI has three larger components: [`Board`](./ui/components/data.md#cards-in-columns), cards that go from one column to
-  another, [`DataGrid`](./ui/components/data.md#a-table-to-edit), a table to edit as in a spreadsheet, and
-  [`Schedule`](./ui/components/dates.md#a-schedule), events by month, week and day
-- The events of a `Schedule` can be [moved](./ui/components/dates.md#moving-an-event): dragged with a mouse or, after a moment's rest on it, with a finger, or with Shift and an arrow key. With `onResize` they are made [longer or shorter](./ui/components/dates.md#changing-how-long-an-event-is) at their lower edge, or with Alt, Shift and an arrow key
 - Soroe UI has more props: [an icon or a unit in a `TextField`](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field),
   [the parts of a `Card`](./ui/components/layout.md#the-parts-of-a-card), a title and a close button for `Notice`, sizes for `Avatar`,
   `max` for `Breadcrumbs`, `text` for `Progress`, `shape` for `Skeleton`, and `disabled` for an item of `Tabs`

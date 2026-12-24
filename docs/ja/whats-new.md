@@ -2,10 +2,12 @@
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
 「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
-「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。普通に入れると 0.0.5 になります。
+「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
+「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が必要です。これは `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.5
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.8
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -17,6 +19,76 @@ npm view @soroe/soroe dist-tags
 
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-alpha.8 {#010-alpha8}
+
+0.0.5 から、カタログに次のものが増えました。
+
+- [書き出し](./addons/bundled/export.md)のアドオンが増えました。ストーリーやドキュメントページを PNG・WebP・SVG・PDF で、
+  ビルドしたカタログを 1 つの ZIP で保存できます
+- [`soroe figma pull`](./addons/bundled/design.md#frames-saved-in-the-catalog) で、ストーリーに書いた Figma のフレームを保存できます。
+  デザインパネルはトークンなしでそのフレームを出します
+- [比較](./sharing/compare.md#several-points-in-the-past)の相手に、ブランチや前のリリースなど、過去の時点をいくつも選べます。
+  変更のあったストーリーの一覧も時点ごとに出ます
+- テーマで、文字・余白・角丸の[大きさ](./configure/theming.md#sizes)、[アイコンのスタイル](./configure/theming.md#icons)、
+  [ライトとダークの組](./configure/theming.md#a-light-and-a-dark-theme)を決められます。[テーマの例を 10 個](./examples.md#themes-for-the-catalog-ui)足しました
+- [書き込み](./addons/bundled/draw.md)を、比較の画面、コンポーネントを並べるページ、ツールバーのないページでも使えます
+- [Astro](./get-started/frameworks/astro.md#what-is-read-from-the-site) で、Vue と Svelte のアイランド、`<style lang="scss">`、
+  `astro.config` の `vite` に書いたプラグインなどの設定、グローバルのスタイルシートを使えます。保存するとストーリーが変わります
+- [Next.js](./get-started/frameworks/nextjs.md#mdx-in-components) で、`@next/mdx` と同じようにコンポーネントから `.mdx` を import できます。
+  プレビューやストーリーが import した `.mdx`（`docs.page` のテンプレートなど）もコンパイルします
+- カタログが何を待っているかを画面に出します。ストーリーを読み込めないときは **Try again** ボタンが出ます
+- `soroe` のコマンドやオプションを間違えると、正しい名前を答えます。`soroe --help` の先頭にはコーディングエージェント向けの
+  早見があります。ドキュメントサイトには `llms.txt` を置きました
+
+0.0.5 から、[Soroe UI](./ui/index.md) に次のものが増えました。
+
+- チャット: [少しずつ届くメッセージ](./ui/components/chat.md)、[アシスタントの考えた内容・ツール・出典](./ui/components/assistant.md)、
+  [会話の一覧・リアクション・返信・メンション](./ui/components/messaging.md)、[録音](./ui/components/recorder.md)、
+  [声での会話](./ui/components/voice.md)、[絵文字ピッカー](./ui/components/emoji.md)
+- データ: [`Board`](./ui/components/data.md#cards-in-columns)、[`DataGrid`](./ui/components/data.md#a-table-to-edit)、
+  予定を動かして長さも変えられる [`Schedule`](./ui/components/dates.md#a-schedule)、[`Dashboard`](./ui/components/dashboards.md)、
+  [`FileBrowser`](./ui/components/files.md)。`DataTable` は自分で[並べ替えと絞り込み](./ui/components/data.md#sorting-and-filtering)をします
+- 画像と音: [画像・ギャラリー・カルーセル・動画](./ui/components/media.md)、[音楽プレイヤー](./ui/components/music.md)、
+  [自作のプレイヤーに使う `useMedia`](./ui/components/playback.md)、[切り抜きとプロフィール画像](./ui/components/cropping.md)
+- 道具: [カラーピッカーとパレットのパーツ](./ui/components/colors.md)、[時計とタイマー](./ui/components/time.md)、
+  [電卓](./ui/components/calculator.md)、[画面内キーボード](./ui/components/keyboard.md)、別のページを見せて通信もできる
+  [`Frame`](./ui/components/frames.md)
+- ページ: [行の終わり側のサイドパネルと、アイコンだけに畳めるナビゲーション](./ui/components/layout.md#the-page-around-an-app)、
+  [エラー画面](./ui/components/feedback.md#a-page-that-cannot-be-shown)、[ダウンロードの進み具合](./ui/components/feedback.md#downloads)、
+  [ページを移る間の線](./ui/components/feedback.md#between-pages)
+- スマホ: [下から出るシート、画面の下のタブバー、行の後ろの操作](./ui/phones.md)
+- サーバーから取った内容を出す部品はどれも、[読み込み中・エラー・やり直しを同じ props](./ui/components/feedback.md#loading-and-failing-inside-a-component) で受け取ります
+- [コピーして使う画面](./ui/screens/index.md)に、ログイン、設定、アカウントのメール 15 通を足しました
+- [アイコン](./ui/icons.md#styles)を、ソリッド、2 トーン、シャープにできます。アプリ全体でも 1 つずつでも選べます
+- [ビルドしないページと Claude のアーティファクト](./ui/artifacts.md)で使えます。書体は `@soroe/ui/fonts.css` で配ります
+
+次の動作が変わりました。
+
+- カタログのツールバーは道具を種類ごとに区切って並べます
+- `afterEach` とアクセシビリティの検査は Storybook と同じく[アニメーションが終わるまで待ちます](./writing-tests/interaction-testing.md)
+- `soroe test --coverage` が書く `lcov.info` のパスは Vitest と同じくプロジェクトからの相対パスになりました
+- Soroe UI は指で操作する画面で大きくなります。ボタンを押しやすくし、入力欄の文字は iPhone が拡大しない 16px にしました
+- Soroe UI は、開く・閉じる・場所が変わるときに[動きます](./ui/theming.md#motion)。OS で動きを減らす設定にしている人には動きません。
+  閉じたダイアログとトーストは 0.15 秒のあいだページに残るので、テストでは消えるのを待ってください
+
+次の不具合を直しました。
+
+- MSW を使うカタログをすぐに開き直すと、ストーリーが描かれないままになることがあった
+- プロジェクトのフォルダがリンクだと、`soroe test --changed` が変更のあったストーリーを見つけなかった
+- play 関数が通ったストーリーを、`soroe test` が「何も描かれなかった」と報告することがあった
+- `soroe init` が Astro のプロジェクトに `@astrojs/compiler` を足していなかった
+- Next.js で、非同期のサーバーコンポーネントを保存しても、読み込み直すまで変わらなかった
+- 保存と同時にツールバーを押すと、クリックが効かないことがあった
+- 比較で、変更前の側の表示とスクロールが遅れていた
+- ドキュメントページを印刷すると、目次が一緒に出たり、ストーリーが用紙の境目で切れたりしていた
+- Soroe UI で、見出しの付いた `Disclosure` が開いているかを NVDA が読まなかった。トーストの閉じるボタンは 2 回読まれていた
+
+次のものはソースにはありますが、まだ npm にはありません。アドオンでは[スライド](./writing-docs/slides.md)、
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)です。Soroe UI では[チャート](./ui/charts.md)、[地図](./ui/maps.md)、
+[Markdown](./ui/markdown.md) とその[エディター](./ui/markdown-editor.md)、[リッチテキストエディター](./ui/rich-text-editor.md)、
+[PDF ビューアー](./ui/pdf.md)、[図のエディター](./ui/diagram.md)です。
 
 ## 0.0.5 {#005}
 
@@ -48,9 +120,6 @@ npm view @soroe/soroe dist-tags
 - サイドバーのメニューがストーリーを押しても閉じなかった
 - カタログを開いた瞬間に、サイドバーが一瞬「ストーリーが見つかりません」と出していた
 
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)の 3 つのアドオンは、ソースにはありますが、まだ npm にはありません。
-
 ## 0.1.0-alpha.7 {#010-alpha7}
 
 0.0.4 から次のものが増えました。
@@ -73,10 +142,6 @@ npm view @soroe/soroe dist-tags
   [`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、
   [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、
   [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)、[`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)です
-- Soroe UI に大きめの部品が 3 つ増えました。列から列へカードを動かす [`Board`](./ui/components/data.md#cards-in-columns)、
-  表計算のように編集できる表の [`DataGrid`](./ui/components/data.md#a-table-to-edit)、
-  予定を月・週・日で見せる [`Schedule`](./ui/components/dates.md#a-schedule) です
-- `Schedule` の予定を[動かせる](./ui/components/dates.md#moving-an-event)ようになりました。マウスでつかむか、指を少し置いてからつかむか、Shift と矢印キーで動かします。`onResize` を渡すと、予定の下の端をつかむか、Alt と Shift と矢印キーで[長さを変えられます](./ui/components/dates.md#changing-how-long-an-event-is)
 - Soroe UI の props が増えました。[`TextField` の中のアイコンや単位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、
   [`Card` の各部](./ui/components/layout.md#the-parts-of-a-card)、`Notice` のタイトルと閉じるボタン、`Avatar` の大きさ、
   `Breadcrumbs` の `max`、`Progress` の `text`、`Skeleton` の `shape`、`Tabs` の項目の `disabled` です
@@ -371,4 +436,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 684d1d3903cd -->
+<!-- translated from: c7e5484ba00d -->

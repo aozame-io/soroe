@@ -1,6 +1,6 @@
 {
   "name": "@soroe/pdf",
-  "version": "0.0.5",
+  "version": "0.1.0-alpha.8",
   "private": true,
   "description": "A PDF viewer for Preact, React and hono/jsx, in the look of Soroe UI: pages, zoom, text to select and copy, and a download, on top of pdf.js",
   "keywords": [

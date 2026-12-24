@@ -45,7 +45,7 @@ lists what each release adds.
 ### Pre-releases
 
 Versions that are not final yet are published under their own tags and never replace the default
-one. 0.1.0-alpha.7 is one of them, and 0.0.5 has everything that is in it. There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
+one. 0.1.0-alpha.8 is one of them, and has the features marked "Added after 0.0.5". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
 to try upcoming changes early:
 
 ```sh
