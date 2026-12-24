@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
+import { process } from './sampleBpmn';
 import {
   around,
   drawn,
@@ -219,6 +220,27 @@ export const HandDrawnAndFlow: Story = {
     await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
     await userEvent.click(canvas.getByRole('button', { name: 'Let it flow' }));
     await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
+  }),
+};
+
+/** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */
+export const BpmnProcess: Story = {
+  args: { label: 'An order', defaultDiagram: process },
+  play: inEnglish(async ({ canvas, canvasElement, userEvent }) => {
+    await canvas.findByRole('application', { name: 'Drawing' });
+    const look = await waitFor(() => {
+      const found = canvasElement.querySelector('[data-thing="look"]');
+      if (found === null) throw new Error('nothing drawn yet');
+      return found;
+    });
+    await userEvent.click(look);
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    const task = await canvas.findByRole('combobox', { name: 'Task' });
+    await expect(task).toHaveValue('user');
+    await userEvent.selectOptions(task, 'script');
+    await waitFor(() => expect(task).toHaveValue('script'));
   }),
 };
 

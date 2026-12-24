@@ -4,6 +4,7 @@
  * from there is bent in the same way.
  */
 import type { Point } from '../canvas/geometry';
+import { BPMN_FORMS } from './bpmnForms';
 import { FIGURES } from './figures';
 import { FLOW_FORMS } from './flowForms';
 import { FLOW_SIGNS } from './flowSigns';
@@ -169,6 +170,7 @@ export const FORMS = {
   ...FLOW_SIGNS,
   ...FIGURES,
   ...UML_FORMS,
+  ...BPMN_FORMS,
 } as const satisfies Record<string, Form>;
 
 /** Forms whose edge is not drawn: they are only what lies in them. */

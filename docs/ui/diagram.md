@@ -218,7 +218,8 @@ view, and two fingers zoom.
 
 ## The list of shapes
 
-The list has the shapes in five kinds: general ones, containers, the signs of flowcharts, those of UML, and arrows.
+The list has the shapes in six kinds: general ones, containers, the signs of flowcharts, those of UML,
+those of BPMN, and arrows.
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language.
 
@@ -227,6 +228,21 @@ twice to write in it, and copy a row for the next field.
 
 For a sequence diagram, place lifelines side by side and draw the messages between their dashed stems. A message stays
 at the height where you let its end go, and moves with the lifeline.
+
+## A process in BPMN
+
+“BPMN” in the list has events, tasks, gateways, data and conversations. Choose one on the page, and “BPMN” in the format
+panel changes what it says:
+
+- **Event**: where it stands (start, intermediate, on the edge of a task, end) and its sign, such as a message or a
+  timer. An event that sends something has a filled sign, and one that does not interrupt its task has a dashed edge.
+- **Task**: who or what does it, its edge (call, transaction, event subprocess), and the marks at its foot, such as
+  “Repeats” or “Has steps inside”.
+- **Gateway**: exclusive, parallel, inclusive, by event, or complex.
+- **Data**: input or output, and whether there are several.
+
+Pools and lanes are under “Containers”. The editor does not check whether a process follows the rules of BPMN, and it
+neither reads nor writes `.bpmn` files. In a `.drawio` file, these shapes are the ones that draw.io has.
 
 ## Bending a line
 

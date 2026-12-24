@@ -2318,6 +2318,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
 
+## diagrams-diagrameditor--bpmn-process
+
+用 BPMN 绘制的业务流程。在右侧面板中可以更改所选事件、任务或网关的标记。
+
 ## diagrams-diagrameditor--hand-drawn-and-flow
 
 像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。

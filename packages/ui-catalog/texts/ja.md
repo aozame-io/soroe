@@ -2323,6 +2323,10 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 
 図形の文字の中の名前に、データが入ります。`readOnly` を付けた図では、図形をクリックするとリンクが開きます。
 
+## diagrams-diagrameditor--bpmn-process
+
+BPMN で描いた業務の流れです。右のパネルで、選んだイベント・タスク・ゲートウェイの記号を変えられます。
+
 ## diagrams-diagrameditor--hand-drawn-and-flow
 
 手で描いたような図形と、破線・点・輪が動いて流れの向きを示す線です。動きはボタンで止められます。
