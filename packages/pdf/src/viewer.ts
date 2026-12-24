@@ -77,8 +77,14 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
   const sheets = createSheets(scroller, list, {
     classes,
     labels: () => labels,
-    onText: finder.shown,
-    onGone: finder.gone,
+    onText(index, text) {
+      finder.shown(index, text);
+      options.onText?.(index, text);
+    },
+    onGone(index) {
+      finder.gone(index);
+      options.onGone?.(index);
+    },
     onLink: options.links === false ? undefined : goTo,
   });
 
