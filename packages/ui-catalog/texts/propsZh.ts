@@ -1035,6 +1035,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
   'Called once when the moment comes while the page is open.':
     '页面打开期间那个时刻到来时调用一次。',
+  // XlsxViewer, DocxViewer
+  'The file: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    '文件的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
+  'The file could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `password`, `old`, `large`…':
+    '文件无法显示。`error.kind` 说明原因：`missing`、`network`、`invalid`、`password`、`old`、`large` 等。',
+  'A locale for the words, the numbers and the days, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字、数字和日期使用的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  'The file is open.': '文件已打开。',
+  'The sheet to show, by its name. When it changes, the viewer goes there. Left out, the one that was open when the file was saved.':
+    '要显示的工作表的名称。改变时，查看器会切换到那里。省略时，为保存文件时打开的工作表。',
+  'The reader went to another sheet.': '读者切换到了另一个工作表。',
+  'The file is open: the names of its sheets, without the hidden ones.':
+    '文件已打开：工作表的名称，不含隐藏的。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     '图钉尖端所指的位置。省略时，它位于文字行内，例如放在一行代码旁边。',
@@ -1767,6 +1780,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` leaves out the bar with the name and the buttons.':
     '`false` 时不显示带有名称和按钮的栏。',
   'More buttons for the bar.': '添加到栏中的按钮。',
+  'Comments on lines, which the app keeps: the threads, and what to do with a new one, a reply and the rest.':
+    '行上的评论，由应用保存：传入评论串，以及处理新评论、回复等操作的函数。',
   'Something of yours before the number of a line, such as a mark or a small button.':
     '放在行号前的内容，例如标记或小按钮。',
   'As high as the box it is in, and scrolls inside. Else it is as high as the code.':

@@ -341,6 +341,18 @@
         "react": "19.3.1",
       },
     },
+    "packages/office": {
+      "name": "@soroe/office",
+      "version": "0.1.0-alpha.8",
+      "devDependencies": {
+        "@soroe/icons": "workspace:*",
+        "@soroe/ui": "workspace:*",
+        "dts-bundle-generator": "10.0.0",
+        "hono": "5.0.3",
+        "preact": "11.3.0",
+        "react": "19.3.1",
+      },
+    },
     "packages/pdf": {
       "name": "@soroe/pdf",
       "version": "0.1.0-alpha.8",
@@ -378,6 +390,7 @@
         "@soroe/icons": "workspace:*",
         "@soroe/maps": "workspace:*",
         "@soroe/markdown": "workspace:*",
+        "@soroe/office": "workspace:*",
         "@soroe/pdf": "workspace:*",
         "@soroe/soroe": "workspace:*",
         "@soroe/ui": "workspace:*",
@@ -1025,6 +1038,8 @@
     "@soroe/maps": ["@soroe/maps@workspace:packages/maps"],
 
     "@soroe/markdown": ["@soroe/markdown@workspace:packages/markdown"],
+
+    "@soroe/office": ["@soroe/office@workspace:packages/office"],
 
     "@soroe/pdf": ["@soroe/pdf@workspace:packages/pdf"],
 
