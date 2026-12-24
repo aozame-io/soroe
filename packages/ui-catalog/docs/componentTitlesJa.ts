@@ -81,6 +81,8 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'What happened in a conversation': '会話の中の出来事',
   'Text with links and mentions': 'リンクとメンションの付いた文字',
   'Mention people in a field': '入力欄でのメンション',
+  'Comments on a file': 'ファイルへのコメント',
+  'Mark of a comment': 'コメントの印',
   'Voice recording': '録音',
   'Voice conversation': '声での会話',
   Arranging: '並べる',
