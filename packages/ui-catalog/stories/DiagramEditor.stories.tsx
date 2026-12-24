@@ -210,7 +210,6 @@ export const LinksAndData: Story = {
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
 export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
-  globals: { theme: 'Dark' },
   play: inEnglish(async ({ canvas, userEvent }) => {
     const drawing = await canvas.findByRole('application', { name: 'Drawing' });
     await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
