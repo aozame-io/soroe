@@ -16,6 +16,7 @@ import {
   signIn,
   sequence,
 } from './sampleDiagram';
+import { office } from './sampleNetwork';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -241,6 +242,19 @@ export const BpmnProcess: Story = {
     await expect(task).toHaveValue('user');
     await userEvent.selectOptions(task, 'script');
     await waitFor(() => expect(task).toHaveValue('script'));
+  }),
+};
+
+/** The devices of an office and the cables between them. The list has more of them under “Network”. */
+export const OfficeNetwork: Story = {
+  args: { label: 'The office', defaultDiagram: office },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await canvas.findByRole('application', { name: 'Drawing' });
+    // On a phone the list is closed at first
+    if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'server');
+    await expect(await canvas.findByRole('button', { name: 'Mail server' })).toBeVisible();
   }),
 };
 

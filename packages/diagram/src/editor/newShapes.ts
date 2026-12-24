@@ -5,6 +5,7 @@ import { newShape } from '../file/fresh';
 import type { Shape } from '../model';
 import type { Params } from '../shapes/form';
 import { ON_SIDE } from '../shapes/lanes';
+import { DEVICES } from '../shapes/networkForms';
 import { BPMN_SHAPES, paramsFor } from './bpmnShapes';
 
 const SIZES: Readonly<Record<string, Size>> = {
@@ -59,7 +60,8 @@ const SIZES: Readonly<Record<string, Size>> = {
   umlDestroy: { width: 30, height: 30 },
 };
 const STANDARD: Size = { width: 120, height: 60 };
-export const sizeOf = (shape: string): Size => SIZES[shape] ?? BPMN_SHAPES[shape]?.size ?? STANDARD;
+export const sizeOf = (shape: string): Size =>
+  SIZES[shape] ?? BPMN_SHAPES[shape]?.size ?? DEVICES[shape]?.size ?? STANDARD;
 
 /** Offered under a name of their own, though they are another form with its title elsewhere. */
 export const LANE_ON_SIDE = 'swimlaneOnSide';

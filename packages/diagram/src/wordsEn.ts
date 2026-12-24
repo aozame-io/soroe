@@ -174,6 +174,7 @@ export const en: DiagramWords = {
     flowchart: 'Flowchart',
     uml: 'UML',
     bpmn: 'BPMN',
+    network: 'Network',
     arrows: 'Arrows',
   },
   findShape: 'Find a shape',

@@ -185,7 +185,7 @@ const svg = drawSvg(diagram);
 
 ## 图形列表 {#the-list-of-shapes}
 
-图形列表分为六类：基本、容器、流程图、UML、BPMN 和箭头。上方的“查找图形”会在所有类别中查找，也可以用图形的用途（“判断”“数据库”）或英文名称来查找。
+图形列表分为七类：基本、容器、流程图、UML、BPMN、网络和箭头。上方的“查找图形”会在所有类别中查找，也可以用图形的用途（“判断”“数据库”）或英文名称来查找。
 
 类由标题、字段行和方法行组成，它们是容器中的普通文字：双击即可修改，需要更多字段时复制一行。
 
@@ -201,6 +201,12 @@ const svg = drawSvg(diagram);
 - **数据**：输入还是输出，是否有多个。
 
 泳池和泳道在“容器”中。编辑器不检查流程是否符合 BPMN 的规则，也不能读写 `.bpmn` 文件。在 `.drawio` 文件中，这些图形就是 draw.io 自带的图形。
+
+## 网络设备 {#the-devices-of-a-network}
+
+列表中的“网络”有电脑、服务器、路由器、交换机、防火墙等设备。设备的文字显示在图案下方，线连接到围住图案的方框边缘。颜色和其他图形一样，在“外观”中更改。
+
+这些图案是 Soroe 自己绘制的。打开含有 draw.io 网络图形的文件时，会用最接近的图案显示，并保留原来的名称：再用 draw.io 打开时，显示的仍是 draw.io 的图案。
 
 ## 弯折线 {#bending-a-line}
 
@@ -405,4 +411,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: bd4884907598 -->
+<!-- translated from: c9f2a71e7984 -->
