@@ -26,6 +26,16 @@ describe('a viewer with an open file', () => {
     expect(one('[role="status"]').textContent).toBe('');
   });
 
+  test('`show` of these tests waits for the file, however late it arrives', async () => {
+    // On a busy machine the opening takes longer than any fixed wait: a file that is late here by
+    // more than the tests ever waited stands for that
+    const late = fakeEngine(a4(12), { held: true });
+    setTimeout(late.arrive, 300);
+    await show({ engine: late.engine });
+    expect(field().value).toBe('1');
+    expect(named('Page 1').querySelector('canvas')).not.toBeNull();
+  });
+
   test('the bar says where the reader is, and the ends have nothing further', async () => {
     await show();
     expect(field().value).toBe('1');

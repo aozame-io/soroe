@@ -4,10 +4,18 @@
  *
  * - `preact/`, `react/`, `hono/`: a script for each source file, which imports its own CSS from
  *   `styles/`. A bundler puts in the app the components it uses, and only their CSS
- * - `preact.server.js`, `react.server.js`, `hono.server.js`: all components in one file, for what runs
- *   them without a bundler and cannot import CSS, such as Node.js. In hono's, `UiProvider` draws all
- *   the CSS; Preact and React get theirs from the app's bundle for the browser
+ * - What runs them without a bundler, such as Node.js, cannot import CSS. For React and hono/jsx it
+ *   reads the same scripts: they import their CSS under a name (`#style/button.css`) that the
+ *   `imports` beside them turns into an empty script there (pack.ts). In hono's, `UiProvider` draws all
+ *   the CSS, which it gets the same way (`#provider-styles`); React gets its from the app's bundle
+ *   for the browser
+ * - `preact.server.js`: all components in one file without CSS, also for a page that loads it from a
+ *   CDN with nothing installed (docs/ui/artifacts.md): a browser cannot read `imports`
  * - `styles.css`: all the CSS in one file, to link by hand
+ * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
+ *   scripts above import them only when a picker shows
+ * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
+ *   The page inside takes it alone
  *
  * pack.ts says which of them an app gets.
  *
@@ -15,7 +23,7 @@
  * hono/jsx renders on the server has no bundler, only the stylesheet. The CSS is in a layer, so the
  * app's own CSS wins without fighting over specificity.
  */
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
@@ -41,12 +49,49 @@ export function fixNames(file: string, css: string): { css: string; names: Map<s
   return { css: fixed, names };
 }
 
-/** How the CSS gets to the page: components import theirs, `UiProvider` draws it all, or neither. */
-type Styles = 'import' | 'provider' | 'none';
+/**
+ * How the CSS gets to the page: components import theirs (`import`), they import it only where a
+ * bundler reads them and else `UiProvider` may draw it all (`named`), or neither.
+ */
+type Styles = 'import' | 'named' | 'none';
+
+/** The frameworks whose scripts are the same with and without a bundler, and the one with a single file too. */
+export const NAMED = ['react', 'hono'] as const satisfies Framework[];
+export const SINGLE = ['preact'] as const satisfies Framework[];
+const named = (framework: Framework): boolean => NAMED.some((name) => name === framework);
+/** What a script imports its CSS as, where `imports` beside the scripts decides what that is. */
+export const styleName = (file: string): string => `#style/${file}`;
+/** All the CSS as text, or no text: `imports` decides here too. */
+export const PROVIDER_STYLES = '#provider-styles';
+/** What `#style/…` is where nothing can import CSS: an empty script beside the others. */
+export const NO_STYLE = 'noStyle.js';
+
+/**
+ * The components of `dir` (what `buildUi` wrote) without their CSS, for a bundle of this repository
+ * whose page links `styles.css` itself: the script to start from, and what makes `#style/…` empty.
+ */
+export const unstyledEntry = (dir: string, framework: string): string =>
+  join(
+    dir,
+    SINGLE.some((name) => name === framework) ? `${framework}.server.js` : `${framework}/index.js`,
+  );
+export const unstyled: BunPlugin = {
+  name: 'unstyled-ui',
+  setup(build) {
+    build.onResolve({ filter: /^#style\//u }, ({ importer }) => ({
+      path: join(dirname(importer), NO_STYLE),
+    }));
+    build.onResolve({ filter: /^#provider-styles$/u }, ({ importer }) => ({
+      path: join(dirname(importer), 'noStyles.js'),
+    }));
+  },
+};
 
 const JSX = join(import.meta.dir, 'jsx');
+/** What `@soroe/ui/frame` is made from: it imports no framework. */
+export const FRAME_ENTRY = 'lib/frameChannel.ts';
 
-const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlugin => ({
+const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
   name: 'compiled-ui',
   setup(build) {
     // The app brings the framework: its JSX runtime stays an import, under its own name
@@ -54,21 +99,34 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
       path: path.replace('#jsx', SOURCES[framework]),
       external: true,
     }));
-    build.onResolve({ filter: /^\.\.\/styles\//u }, ({ path }) => ({ path, external: true }));
+    build.onResolve({ filter: /^\.\.\/styles\/|^#style\/|^#provider-styles$/u }, ({ path }) => ({
+      path,
+      external: true,
+    }));
+    // The data of the emoji picker is one copy for all frameworks, loaded when a picker first shows
+    build.onResolve({ filter: /^\.\/emojiData\//u }, ({ path }) => ({
+      path: `${styles === 'none' ? '.' : '..'}/emoji/${basename(path)}.js`,
+      external: true,
+    }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
       const file = basename(path, '.module.css');
       const { names } = fixNames(file, await Bun.file(path).text());
-      const css = styles === 'import' ? ['base', file] : [];
+      const css = styles === 'none' ? [] : ['base', file];
+      const from = (name: string): string =>
+        styles === 'named' ? styleName(`${name}.css`) : `../styles/${name}.css`;
       return {
         contents: [
-          ...css.map((name) => `import '../styles/${name}.css';`),
+          ...css.map((name) => `import '${from(name)}';`),
           `export default ${JSON.stringify(Object.fromEntries(names))};`,
         ].join('\n'),
         loader: 'js',
       };
     });
     build.onLoad({ filter: /\/providerStyles\.ts$/u }, () => ({
-      contents: `export const providerStyles = ${JSON.stringify(styles === 'provider' ? allCss : '')};`,
+      contents:
+        styles === 'named' && framework === 'hono'
+          ? `export { providerStyles } from '${PROVIDER_STYLES}';`
+          : "export const providerStyles = '';",
       loader: 'js',
     }));
   },
@@ -90,6 +148,17 @@ async function find(...globs: string[]): Promise<string[]> {
     globs.map((glob) => Array.fromAsync(new Bun.Glob(glob).scan({ cwd: JSX }))),
   );
   return found.flat();
+}
+
+const EMOJI = join(JSX, 'lib/emojiData');
+
+/**
+ * The data of the emoji picker, as scripts that the components import when they need them. The files
+ * have nothing that is not JavaScript, and go out as they are: a build would write each emoji as escapes.
+ */
+async function emoji(): Promise<[name: string, text: Blob][]> {
+  const files = await Array.fromAsync(new Bun.Glob('*.{ts,txt}').scan({ cwd: EMOJI }));
+  return files.map((file) => [file.replace(/\.ts$/u, '.js'), Bun.file(join(EMOJI, file))]);
 }
 
 /** Everything of the design system is in one layer, so the app's own CSS wins. */
@@ -133,7 +202,11 @@ function indexOf(files: ReadonlyMap<string, string>): string {
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources] = await Promise.all([pieces(), find('*.tsx', 'lib/*.{ts,tsx}')]);
+  const [css, sources, data] = await Promise.all([
+    pieces(),
+    find('*.tsx', 'lib/*.{ts,tsx}'),
+    emoji(),
+  ]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
   const compile = (
@@ -145,7 +218,7 @@ export async function buildUi(outdir: string): Promise<void> {
       entrypoints: ['index.ts', ...files].map((file) => join(JSX, file)),
       external: FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
       conditions: [framework],
-      plugins: [compiled(framework, styles, allCss)],
+      plugins: [compiled(framework, styles)],
       splitting: files.length > 0,
       naming: '[name].[ext]',
       // Without the spaces and with shorter syntax, the scripts are a fifth smaller to install. The names
@@ -168,19 +241,33 @@ export async function buildUi(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
+    ...data.map(([name, text]) => Bun.write(join(outdir, 'emoji', name), text)),
+    outputs({ entrypoints: [join(JSX, FRAME_ENTRY)] }).then((files) =>
+      write('frame.js', files.get('frameChannel.js') ?? ''),
+    ),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
-    ...FRAMEWORKS.flatMap((framework) => [
-      compile(framework, framework === 'hono' ? 'provider' : 'none').then((files) =>
+    ...NAMED.map((framework) => write(`${framework}/${NO_STYLE}`, 'export {};\n')),
+    write('hono/allStyles.js', `export const providerStyles = ${JSON.stringify(allCss)};\n`),
+    write('hono/noStyles.js', "export const providerStyles = '';\n"),
+    ...SINGLE.map((framework) =>
+      compile(framework, 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
-      compile(framework, 'import', ...sources).then((files) =>
-        Promise.all(
+    ),
+    ...FRAMEWORKS.flatMap((framework) => [
+      compile(framework, named(framework) ? 'named' : 'import', ...sources).then((files) => {
+        const index = indexOf(files);
+        // Each source file is an entry of the build, so that its code lands in a chunk of its own. The
+        // entry itself is only read through index.js: one that index.js does not name is never loaded.
+        const reached = (name: string): boolean =>
+          name.startsWith('chunk-') || index.includes(`'./${name}'`);
+        return Promise.all(
           // One text for each name: the build's own index.js must not be written too
-          Array.from(new Map([...files, ['index.js', indexOf(files)]]), ([name, js]) =>
-            write(`${framework}/${name}`, marked(framework, name, js)),
-          ),
-        ),
-      ),
+          [...new Map([...files, ['index.js', index]])]
+            .filter(([name]) => name === 'index.js' || reached(name))
+            .map(([name, js]) => write(`${framework}/${name}`, marked(framework, name, js))),
+        );
+      }),
     ]),
   ]);
 }

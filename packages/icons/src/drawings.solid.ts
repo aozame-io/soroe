@@ -21,6 +21,8 @@ export const pin = 'M6.5 1.5v5L4 9.5h8L9.5 6.5v-5ZM5.5 1.5h5M8 9.5v5';
 // Status
 export const circleCheck =
   'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM3.66 8.2 7.34 11.88 12.34 6.42 10.42 4.66 7.26 8.12 5.5 6.36Z';
+export const backspace =
+  'M6 3.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6L2 8ZM10.88 10.72 9.75 9.59 8.62 10.72 6.78 8.88 7.91 7.75 6.78 6.62 8.62 4.78 9.75 5.91 10.88 4.78 12.72 6.62 11.59 7.75 12.72 8.88Z';
 export const circleX =
   'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM9.7 4.46 11.54 6.3 9.84 8 11.54 9.7 9.7 11.54 8 9.84 6.3 11.54 4.46 9.7 6.16 8 4.46 6.3 6.3 4.46 8 6.16Z';
 export const circlePlus =
@@ -129,6 +131,9 @@ export const flask =
 
 // Media
 export const pause = 'M4.6 3h1.8v10h-1.8ZM9.6 3h1.8v10h-1.8Z';
+
+export const micOff =
+  'M6.12 2.81A2 2 0 0 1 10 3.5V6.87ZM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5M2.5 2l11 11.5';
 
 // Time and places
 export const calendar =

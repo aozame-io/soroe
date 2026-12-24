@@ -24,6 +24,7 @@ export const BROWSER = {
     'packages/maps/src/**',
     'packages/markdown/src/**',
     'packages/pdf/src/**',
+    'packages/diagram/src/**',
     'packages/addon-*/src/{manager,preview}.ts',
   ],
   known: [],
@@ -86,7 +87,7 @@ export const FORBIDDEN: Forbidden[] = [
   },
   {
     name: 'design-system',
-    why: 'Soroe UI・アイコン・チャート・地図・Markdown の部品・PDF ビューアーは、Soroe の外でも使う部品。本体やアドオンを読まない',
+    why: 'Soroe UI・アイコン・チャート・地図・Markdown の部品・PDF ビューアー・図のエディターは、Soroe の外でも使う部品。本体やアドオンを読まない',
     from: [
       'packages/ui/**',
       'packages/icons/**',
@@ -94,6 +95,7 @@ export const FORBIDDEN: Forbidden[] = [
       'packages/maps/**',
       'packages/markdown/**',
       'packages/pdf/**',
+      'packages/diagram/**',
     ],
     to: ['src/**', 'packages/addon-*/**', 'packages/eslint-plugin/**'],
     known: [],

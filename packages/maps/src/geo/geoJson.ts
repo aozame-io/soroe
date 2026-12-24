@@ -24,17 +24,8 @@ export type GeoJsonOptions = {
   name?: (properties: Readonly<Record<string, unknown>>) => string | undefined;
   /** The part of the world it is counted in (`europe`), for `only` with a part of the world. */
   region?: (properties: Readonly<Record<string, unknown>>) => string | undefined;
-  /** How many decimals of a degree are kept. Left out, 2: about a kilometer. */
+  /** How many decimals of a degree are kept. Left out, 2: about a kilometer. At most 12. */
   precision?: number;
-};
-
-const sizeOf = (ring: readonly Point[]): number => {
-  let sum = 0;
-  ring.forEach(([x, y], at) => {
-    const [nextX, nextY] = ring[(at + 1) % ring.length] ?? [x, y];
-    sum += x * nextY - nextX * y;
-  });
-  return Math.abs(sum);
 };
 
 function ringsOf(geometry: GeoJsonFeature['geometry']): Point[][] {
@@ -45,9 +36,7 @@ function ringsOf(geometry: GeoJsonFeature['geometry']): Point[][] {
       ? [part.filter((corner): corner is Position => typeof corner[0] === 'number')]
       : part.filter((ring): ring is Position[] => typeof ring[0] !== 'number'),
   );
-  return rings
-    .map((ring) => ring.map(([lon = 0, lat = 0]): Point => [lon, lat]))
-    .toSorted((a, b) => sizeOf(b) - sizeOf(a));
+  return rings.map((ring) => ring.map(([lon = 0, lat = 0]): Point => [lon, lat]));
 }
 
 /**

@@ -48,6 +48,8 @@ export default function Fields() {
 - `SearchField`：按 Escape 清空
 - `PasswordField`：有一个按钮可以显示输入的内容。请设置 `autoComplete`，让密码管理器知道该做什么
 - `CodeField`：来自邮件或短信的数字验证码。只有一个输入框，所以可以粘贴和自动填充
+- `PasswordStrength`：输入时显示新密码的强度，放在 `PasswordField` 下方。参见
+  [新密码](../screens/sign-in.md#a-new-password)
 
 凡是浏览器可能知道答案的地方，都请设置 `autoComplete`，如 `name`、`email`、`street-address`。这样可以减少输入，WCAG 也有此要求。
 
@@ -141,4 +143,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 420f934eb2b8 -->
+<!-- translated from: 077b18275655 -->

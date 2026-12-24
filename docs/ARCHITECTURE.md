@@ -5,20 +5,21 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ## リポジトリの地図
 
-| 場所                                         | 中身                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす  |
-| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                             |
-| `packages/ui`・`packages/icons`              | Soroe の画面のデザインシステムとアイコン。Soroe の外でも使えるパッケージ              |
-| `packages/charts`                            | Soroe UI の見た目のチャート。`@soroe/ui` のトークンと `UiProvider` を使う別パッケージ |
-| `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ          |
-| `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ     |
-| `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる          |
-| `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                |
-| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                              |
-| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                |
-| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                |
-| `scripts/`                                   | mise のタスクから起こすスクリプト                                                     |
+| 場所                                         | 中身                                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす         |
+| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                    |
+| `packages/ui`・`packages/icons`              | Soroe の画面のデザインシステムとアイコン。Soroe の外でも使えるパッケージ                     |
+| `packages/charts`                            | Soroe UI の見た目のチャート。`@soroe/ui` のトークンと `UiProvider` を使う別パッケージ        |
+| `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ                 |
+| `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ            |
+| `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる                 |
+| `packages/diagram`                           | Soroe UI の見た目の図のエディター。`.drawio` を読み書きする。`src/canvas` は図を知らない土台 |
+| `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                       |
+| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                     |
+| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                       |
+| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                       |
+| `scripts/`                                   | mise のタスクから起こすスクリプト                                                            |
 
 ## 動く場所は 3 つ
 
@@ -37,7 +38,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 どれも lint が落とす。括弧の中は `boundaries.ts` での名前。
 
 1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons`・
-   `packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
+   `packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
    両方が使う関数にファイルの読み書きを足したくなったら、サーバー側だけのファイルに分ける。
 2. **サーバー側は、画面のファイルを読まない**（server-client）。両方が使う名前や型は、画面の外の小さいファイルに出す。
 3. **マネージャーとプレビューは、互いのファイルを読まない**（preview-manager・manager-preview）。別々の束（バンドル）に
@@ -48,7 +49,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
    `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`boundaries.ts` に並べた部品
    （`ui`・`store`・`registry` など）だけ。足りないものは入口に足す。外のアドオンにも同じことができるようになる。
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
-7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf` は本体を読まない。
+7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/diagram` は本体を読まない。
    別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
 8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
    （下の「層」の節）。ファイルどうしの import の輪は 0 のまま保つ（cycles）。

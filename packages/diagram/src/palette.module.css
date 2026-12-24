@@ -1,0 +1,181 @@
+/* The shapes to put on the page */
+.find {
+  padding: var(--soroe-space-s) var(--soroe-space-s) 0;
+}
+
+.find-field {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-s);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.find-field:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.nothing {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.nothing:not(:empty) {
+  padding: var(--soroe-space-s);
+}
+
+.kind + .kind {
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.kind-name {
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  cursor: pointer;
+}
+
+.kind-name:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.kind-name:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: var(--soroe-space-2xs);
+  padding: 0 var(--soroe-space-s) var(--soroe-space-s);
+}
+
+.shape {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--soroe-text);
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.shape:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.shape:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.icon {
+  max-width: 1.75rem;
+  max-height: 1.4rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+
+/* A part that hides what is behind it */
+.covers {
+  fill: var(--soroe-surface);
+}
+
+/* The shapes that the reader kept */
+.owns {
+  padding: var(--soroe-space-s);
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+}
+
+.none {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.own-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.own {
+  display: flex;
+  align-items: center;
+}
+
+.own-shape {
+  display: flex;
+  flex: 1;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 var(--soroe-space-2xs);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: inherit;
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.own-shape:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.own-shape:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+/* White in both themes, as the page is */
+.own-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  /* stylelint-disable-next-line soroe/token-values -- the paper of the drawing, white in both themes */
+  background: #fff;
+  border-radius: var(--soroe-radius-s);
+}
+
+.own-picture img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.own-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
