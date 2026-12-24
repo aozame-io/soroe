@@ -4,7 +4,7 @@
   grid-template: "name actions" auto "text text" 1fr / minmax(0, 1fr) auto;
   gap: var(--soroe-space-xs) var(--soroe-space-m);
   align-items: center;
-  height: 104px;
+  min-height: 0;
   padding: var(--soroe-space-s) var(--soroe-space-l);
   background: var(--soroe-surface);
   border-block-start: 1px solid var(--soroe-border);

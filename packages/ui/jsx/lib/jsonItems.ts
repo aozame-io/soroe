@@ -132,21 +132,37 @@ export function jsonHits(
     return words.every((word) => all.includes(word));
   };
   if ((root.entries ?? []).length === 0) return isHit(undefined, root) ? ['/'] : hits;
+  visitJson(root, ({ key, node }, id) => {
+    if (isHit(key, node)) hits.push(id);
+    return hits.length < most;
+  });
+  return hits;
+}
+
+/** Another value, with its id and what is beside it. It ends with `false`. */
+export type JsonVisit = (
+  entry: JsonEntry,
+  id: string,
+  beside: { entries: readonly JsonEntry[]; at: number },
+) => boolean;
+
+/** Goes through all that is in a value, from top to bottom. */
+export function visitJson(root: JsonNode, visit: JsonVisit): void {
   // In a loop, as in json.ts: what is in each other may be deeper than calls can go
   type Level = { entries: readonly JsonEntry[]; id: string; next: number };
   const levels: Level[] = [{ entries: root.entries ?? [], id: '', next: 0 }];
   for (let level = levels.at(-1); level !== undefined; level = levels.at(-1)) {
-    const entry = level.entries[level.next];
-    if (entry === undefined || hits.length >= most) {
+    const { entries, next: at } = level;
+    const entry = entries[at];
+    if (entry === undefined) {
       levels.pop();
       continue;
     }
-    const id = `${level.id}/${String(level.next)}`;
+    const id = `${level.id}/${String(at)}`;
     level.next += 1;
-    if (isHit(entry.key, entry.node)) hits.push(id);
+    if (!visit(entry, id, { entries, at })) return;
     if (entry.node.entries !== undefined) levels.push({ entries: entry.node.entries, id, next: 0 });
   }
-  return hits;
 }
 
 /** The ids of all items that the one with an id is in, which have to be open for it to show. */

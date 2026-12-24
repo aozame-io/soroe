@@ -26,6 +26,7 @@ export type SheetCells = {
   rowTitle: (row: number) => string;
   cell: ((text: string, row: number, column: number) => ReactNode) | undefined;
   cellStyle: ((row: number, column: number) => SheetStyle) | undefined;
+  mark: ((row: number, column: number) => ReactNode) | undefined;
   query: string | readonly string[];
   rowTracks: Tracks;
   columnTracks: Tracks;

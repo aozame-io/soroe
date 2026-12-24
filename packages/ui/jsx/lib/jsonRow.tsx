@@ -27,10 +27,11 @@ const markedBy = (looked: readonly string[], part: string): ReactNode =>
 
 /** What draws the rows of a tree of JSON: the key, and the value or how much is in it. */
 export const jsonRow =
-  (text: string, words: Words, looked: readonly string[]) =>
+  (text: string, words: Words, looked: readonly string[], pins?: ReadonlyMap<string, ReactNode>) =>
   ({ item, level, open, selected }: TreeRow<JsonItem>): ReactNode => {
     const { key, node, title } = item;
     const count = node?.entries?.length;
+    const pin = pins?.get(item.id);
     return (
       <div className={cx(s['row'], selected && s['is-selected'])}>
         <span
@@ -42,7 +43,7 @@ export const jsonRow =
             <Icon name={ChevronRightIcon} size="s" />
           ) : null}
         </span>
-        <span className={s['line']} dir="ltr">
+        <span className={cx(s['line'], pin !== undefined && s['is-noted'])} dir="ltr">
           {node === undefined ? <span className={s['place']}>{`[${title}]`}</span> : null}
           {node === undefined || key === undefined ? null : (
             <>
@@ -62,6 +63,7 @@ export const jsonRow =
             </span>
           )}
         </span>
+        {pin === undefined ? null : <span className={s['pin']}>{pin}</span>}
       </div>
     );
   };

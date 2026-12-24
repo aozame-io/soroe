@@ -145,6 +145,51 @@ export default function Files({ files, open, onOpen }: Props) {
 }
 ```
 
+## 评论 {#comments}
+
+两个查看器都可以传入 `comments`，让用户像审阅时那样在行上评论。评论由应用保存；`comments` 的内容和每个函数的用途见[文件评论](./components/comments.md)。
+
+```tsx file=src/Review.tsx live=460
+import { DiffViewer, type DiffPlace } from '@soroe/code/react';
+import type { CommentThread } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const before = 'const sum = price;\nshow(sum);\n';
+const after = 'const sum = price * count;\nshow(sum);\n';
+
+const first: CommentThread<DiffPlace> = {
+  id: '1',
+  place: {
+    side: 'after',
+    line: 1,
+    file: 'price.js',
+    quote: { text: 'const sum = price * count;' },
+  },
+  entries: [{ id: '1', name: 'Ada', text: 'Can the count be 0?' }],
+};
+
+export default function Review() {
+  const [threads, setThreads] = useState([first]);
+  const onAdd = (text: string, place: DiffPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([...threads, { id, place, entries: [{ id, name: 'You', mine: true, text }] }]);
+  };
+  return (
+    <div style={{ height: 420 }}>
+      <DiffViewer {...{ before, after }} name="price.js" comments={{ threads, onAdd }} fill />
+    </div>
+  );
+}
+```
+
+- 要评论，请选择一段代码并按下旁边的按钮，或先按列表中的加号再按某一行。评论以整行为单位。使用键盘时，按下加号后用上下方向键选择行
+- 位置在 `CodeViewer` 中是 `{ line, quote }`，在 `DiffViewer` 中是 `{ side, line, file, quote }`；没有名称的文件没有 `file`。`quote` 包含这些行的文本，因此在更新后的文件中评论会跟随它们。如果这些行已不存在，评论会留在列表中，并在列表中说明。空行没有 `quote`，评论会留在原来的行号
+- 在更改内容中，带有未解决评论的折叠行会显示出来
+- 请为查看器指定高度，让列表在代码旁边滚动
+- `bar={false}` 时没有打开列表的按钮。按下标记或开始新评论时，列表会打开
+
+对于在 `FilePreview` 中打开的文件，请使用带有自己的 `view` 的 `codeFiles`：`{ ...codeFiles, view: (text, file) => <CodeViewer text={text} name={file.name} comments={comments} fill /> }`
+
 ## 行旁边的内容 {#gutter}
 
 `gutter` 在行号前绘制您自己的内容，例如标记或小按钮。调用时会传入位置：在 `CodeViewer` 中是 `{ line }`，在 `DiffViewer` 中是 `{ side, line, file }`，其中 `side` 是 `before` 或 `after`。没有更改的行在两段文本中都有，它的位置是更改后的一侧。位置是普通数据，因此可以保存。
@@ -165,4 +210,4 @@ Shell、C、C++、C#、CSS、Dart、Dockerfile、Elixir、Go、GraphQL、Haskell
 
 [highlight.js](https://highlightjs.org)（BSD-3-Clause）读取各种语言，[jsdiff](https://github.com/kpdecker/jsdiff)（BSD-3-Clause）比较文本。两者都在包内，无需再安装其他东西。
 
-<!-- translated from: 03b55e265e77 -->
+<!-- translated from: 332200edc4e8 -->

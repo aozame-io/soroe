@@ -1,14 +1,15 @@
 /** @jsxImportSource #jsx */
-import { codeFiles, CodeViewer, type CodeViewerProps } from '@soroe/code/preact';
+import { codeFiles, CodeViewer, type CodePlace, type CodeViewerProps } from '@soroe/code/preact';
 import { Markdown } from '@soroe/markdown/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
-import { FilePreview } from '@soroe/ui/preact';
+import { FilePreview, type CommentThread } from '@soroe/ui/preact';
 
 import { useState, type ReactNode } from '#jsx';
 
 import { inEnglish } from './language';
 import { ANSWER, BUTTON, manyLines } from './sampleCode';
+import { useKept } from './sampleComments';
 
 /**
  * Code to read, in the colors of its language.
@@ -85,3 +86,48 @@ function Preview() {
 
 /** `codeFiles` opens files with code and plain text in a `FilePreview`. */
 export const InAPreview: Story = { render: () => <Preview /> };
+
+const THREADS: CommentThread<CodePlace>[] = [
+  {
+    id: 'busy',
+    place: { line: 10 },
+    entries: [
+      {
+        id: 'busy-1',
+        name: 'Ada Lovelace',
+        date: '2026-12-23T10:00:00Z',
+        text: 'Does this stay on when saving fails?',
+      },
+    ],
+  },
+];
+
+/** Comments on lines. Select some text, or press the plus in the list and then a line. */
+export const WithComments: Story = {
+  render: function Commented(args) {
+    return (
+      <div style={{ height: '460px' }}>
+        <CodeViewer {...args} comments={useKept(THREADS)} fill />
+      </div>
+    );
+  },
+  play: inEnglish(async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /^Comment by Ada/u }));
+    await expect(canvas.getByText('Line 10')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Add a comment' }));
+    // This button is there as soon as a line can be pressed, a moment after the words beside it
+    await canvas.findByRole('button', { name: /^Comment on: Line/u });
+    await expect(canvas.getByText(/^Press a line/u)).toBeVisible();
+    const line = canvasElement.querySelector('[data-at="11"]');
+    if (line === null) throw new Error('no line 11');
+    await userEvent.click(line);
+    await waitFor(() => expect(canvas.getByText('Line 11')).toBeVisible());
+    await userEvent.type(canvas.getByRole('textbox', { name: 'New comment' }), 'And here?');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Comment by Aoi Tanaka: And here?' }),
+      ).toBeVisible(),
+    );
+  }),
+};
