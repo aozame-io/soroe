@@ -13,14 +13,21 @@ export function isSeen(el: Element): boolean {
   return el.isConnected && width > 0 && height > 0;
 }
 
-/** The first one that is in sight. A selector that is not valid finds nothing: a guide must not take the page down. */
+/**
+ * Whether it belongs to a guide or to the editor of one, not to the page. The panel of the editor has
+ * fields with everyday names such as `title`.
+ */
+export const isOfGuide = (el: Element): boolean =>
+  el.closest('[data-guide], [data-guide-ring]') !== null;
+
+/** The first one of the page that is in sight. A selector that is not valid finds nothing: a guide must not take the page down. */
 export function findTarget(target: GuideTarget): Element | undefined {
   if (typeof target === 'function') {
     const el = target();
     return el !== null && isSeen(el) ? el : undefined;
   }
   try {
-    return [...document.querySelectorAll(target)].find((el) => isSeen(el));
+    return [...document.querySelectorAll(target)].find((el) => !isOfGuide(el) && isSeen(el));
   } catch {
     return undefined;
   }

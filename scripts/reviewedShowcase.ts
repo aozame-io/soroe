@@ -51,8 +51,15 @@ async function listBefore(out: string): Promise<void> {
   await list.write(JSON.stringify([...files, ...added]));
 }
 
-/** `out` にいまのショーケース、`out/before` に変更前のショーケースを作る。返すのは 2 つのフォルダ */
-export async function buildReviewedShowcase(root: string, out: string): Promise<string[]> {
+/**
+ * `out` にいまのショーケース、`out/before` に変更前のショーケースを作る。返すのは 2 つのフォルダ。
+ * `url`（公開する場所）を渡すと、貼られたリンクのためのページと画像も「いま」に作る（ショーケースの `share`）。
+ */
+export async function buildReviewedShowcase(
+  root: string,
+  out: string,
+  url = '',
+): Promise<string[]> {
   // examples/ の中に置く。`../apps/shared` と、リポジトリの node_modules が同じ書き方で届く
   const dir = join(root, 'examples/.showcase-review');
   const from = join(root, 'examples/showcase');
@@ -63,8 +70,10 @@ export async function buildReviewedShowcase(root: string, out: string): Promise<
       .cwd(dir)
       .quiet();
   };
-  const build = async (to: string, ...args: string[]): Promise<void> => {
-    await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${to} ${args}`.cwd(root);
+  const build = async (to: string, address: string, ...args: string[]): Promise<void> => {
+    await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${to} ${args}`
+      .cwd(root)
+      .env({ ...process.env, CATALOG_URL: address });
   };
 
   await rm(dir, { recursive: true, force: true });
@@ -85,12 +94,12 @@ export async function buildReviewedShowcase(root: string, out: string): Promise<
     await git('add', '--all');
     await git('commit', '--quiet', '--message=before');
     // ビルドは出力先を空にするので、「前」は隣に作っておき、後から中に移す
-    await build(beside);
+    await build(beside, '');
     await git('switch', '--quiet', '--create=change');
     await cp(from, dir, { recursive: true });
     await git('add', '--all');
     await git('commit', '--quiet', '--message=now');
-    await build(out, '--compare', './before/', '--review', BASE);
+    await build(out, url, '--compare', './before/', '--review', BASE);
     await rename(beside, beforeOut);
     await listBefore(out);
   } finally {

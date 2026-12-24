@@ -2006,6 +2006,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'What it is so far: `[]` for a new one. All of it can be kept as JSON, and given to a `Guide`.':
+    '目前的步骤。新建时为 `[]`。全部可以保存为 JSON，并直接传给 `Guide`。',
+  'Called with every change, also while somebody types. Keeping it is up to the app.':
+    '每次修改都会调用，输入文字时也一样。由应用负责保存。',
   'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
     '依次显示的步骤。只要不使用带标记的 `text` 和函数形式的 `target`，就可以保存为 JSON。',
   'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
