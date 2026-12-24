@@ -11,11 +11,13 @@ import { DateField } from './dateField';
 import type { MonthProps } from './month';
 import type { PartLabels } from './partsField';
 import { AUTO, holdPopover } from './popup';
+import { RangePresets, type RangePreset } from './rangePresets';
 
 import s from './datePicker.module.css';
 
 /** Here and not in icons.ts, which Soroe's own screens carry with them. */
 const NONE: PartLabels = {};
+const NO_PRESETS: readonly RangePreset[] = [];
 
 type OwnProps = LookProps & {
   /** The name of the button that opens the calendar: `Open the calendar`. */
@@ -156,6 +158,8 @@ export type DateRangePickerProps = MonthProps &
     names?: readonly [string, string];
     value: DateRange;
     onChange: (value: DateRange) => void;
+    /** Periods to choose with one press, beside the calendar: `Last 7 days`, `This month`. */
+    presets?: readonly RangePreset[];
     'aria-describedby'?: string | undefined;
   };
 
@@ -171,6 +175,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     endLabels = [words.from, words.to],
     hints,
     names,
+    presets = NO_PRESETS,
     'aria-describedby': hint,
     partLabels = NONE,
     ...month
@@ -196,15 +201,24 @@ export function DateRangePicker(props: DateRangePickerProps) {
       openLabel={openLabel}
       disabled={disabled}
       renderCalendar={(close) => (
-        <RangeCalendar
-          {...month}
+        <RangePresets
+          presets={presets}
           value={value}
-          {...(hints === undefined ? {} : { hints })}
-          onChange={(range) => {
+          onChoose={(range) => {
             onChange(range);
             close();
           }}
-        />
+        >
+          <RangeCalendar
+            {...month}
+            value={value}
+            {...(hints === undefined ? {} : { hints })}
+            onChange={(range) => {
+              onChange(range);
+              close();
+            }}
+          />
+        </RangePresets>
       )}
     >
       {field('start', endLabels[0], names?.[0])}

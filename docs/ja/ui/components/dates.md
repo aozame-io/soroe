@@ -91,6 +91,37 @@ export default function Shop() {
 
 <!-- props: TimeSelect MonthSelect -->
 
+## 1 回押すだけで選べる期間 {#periods-with-one-press}
+
+`presets` は `DateRangePicker` のカレンダーの横に期間を並べます。[ダッシュボード](./dashboards.md)の「最近 7 日間」などに使います。1 回押すと初めの日と終わりの日の両方が決まり、カレンダーが閉じます。日付の計算と言葉はアプリの側で用意します。週や事業年度がいつ始まるかは、アプリにしか分からないためです。
+
+```tsx file=src/Period.tsx live=420
+import { DateRangePicker, type DateRange } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const TODAY = '2026-12-22';
+const presets = [
+  { label: 'Last 7 days', value: { start: '2026-12-16', end: TODAY } },
+  { label: 'Last 30 days', value: { start: '2026-11-23', end: TODAY } },
+  { label: 'This month', value: { start: '2026-12-01', end: TODAY } },
+];
+
+export default function Period() {
+  const [period, setPeriod] = useState<DateRange>({ start: '2026-12-16', end: TODAY });
+  return (
+    <DateRangePicker
+      value={period}
+      onChange={setPeriod}
+      presets={presets}
+      today={TODAY}
+      max={TODAY}
+    />
+  );
+}
+```
+
+<!-- props: RangePreset -->
+
 ## 選べない日 {#days-that-cannot-be-chosen}
 
 `min` と `max` で、最初と最後の日を決めます。`isOff` では、選べない日を 1 日ずつ決めます。
@@ -245,4 +276,4 @@ export default function MovableSchedule() {
 
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: 4422f2c54641 -->
+<!-- translated from: 7e70e0959366 -->

@@ -112,6 +112,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Row with actions behind it': '操作が後ろにある行',
   'Table to edit': '編集できる表',
   'Cards in columns': '列に並べるカード',
+  'Widgets to arrange': '並べ替えられるウィジェット',
   Schedule: '予定表',
   'List that loads more': '続きを読み込むリスト',
   'Very long list': 'とても長い並び',

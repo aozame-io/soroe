@@ -2,6 +2,7 @@
  * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
  * are names in the code, and stay as they are.
  */
+import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
@@ -22,6 +23,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '見本',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
+    'Shop overview': '店のダッシュボード',
     'Messaging app': 'メッセージアプリ',
     'Sign in': 'ログイン',
     'Sign up': '新規登録',
@@ -48,6 +50,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '示例',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
+    'Shop overview': '商店仪表板',
     'Messaging app': '消息应用',
     'Sign in': '登录',
     'Sign up': '注册',
@@ -68,6 +71,6 @@ export const TITLES: Readonly<Record<string, Words>> = {
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
-  ja: { ...NAMES_JA, ...MAPS_JA, ...MEDIA_JA, ...MESSAGES_JA },
-  zh: { ...NAMES_ZH, ...MAPS_ZH, ...MEDIA_ZH, ...MESSAGES_ZH },
+  ja: { ...NAMES_JA, ...MAPS_JA, ...MEDIA_JA, ...MESSAGES_JA, ...DASHBOARD_JA },
+  zh: { ...NAMES_ZH, ...MAPS_ZH, ...MEDIA_ZH, ...MESSAGES_ZH, ...DASHBOARD_ZH },
 };
