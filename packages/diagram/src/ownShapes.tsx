@@ -5,31 +5,15 @@ import { useEffect, useRef, useState } from '#jsx';
 import { Menu, MenuItem, Tool, ToolButton } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
-import { drawSvg } from './draw/svg';
 import type { Stage } from './editor/stage';
 import { filesOf, type FieldEvent, type PressEvent } from './events';
 import { readLibrary, writeLibrary, type OwnShape } from './file/library';
-import { readDrawio } from './file/read';
-import { plain, type Thing } from './model';
+import { NOTHING, opened, type Read } from './keptDrawing';
+import { plain } from './model';
 import { saveText } from './save';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
-
-type Read = { readonly things: readonly Thing[]; readonly picture: string };
-const NOTHING: Read = { things: [], picture: '' };
-async function opened(drawing: string): Promise<Read> {
-  try {
-    const diagram = await readDrawio(drawing);
-    return {
-      things: (diagram.pages[0]?.things ?? []).filter((thing) => thing.kind !== 'layer'),
-      picture: `data:image/svg+xml,${encodeURIComponent(drawSvg(diagram, { margin: 2 }))}`,
-    };
-  } catch {
-    // The app keeps the shapes, and gave a text that is no drawing
-    return NOTHING;
-  }
-}
 
 type OneProps = {
   shape: OwnShape;
