@@ -182,8 +182,9 @@ test('a list that is still looked for says so, and shows it to the eye', async (
     );
     await flush();
   };
+  // The line after the list. Its words are in the `status` too, which is what a screen reader hears
   const seen = (): string[] =>
-    [...document.querySelectorAll('[role="listbox"] ~ [aria-hidden="true"]')].map(
+    [...document.querySelectorAll('[role="listbox"] ~ div .soroe-load')].map(
       (el) => el.textContent,
     );
   await draw();
@@ -192,6 +193,7 @@ test('a list that is still looked for says so, and shows it to the eye', async (
   await draw('Searching');
   expect(get('[role="listbox"]').getAttribute('aria-busy')).toBe('true');
   expect(seen()).toEqual(['Searching']);
+  expect(get('[role="status"]').textContent).toBe('');
 });
 
 test.each([

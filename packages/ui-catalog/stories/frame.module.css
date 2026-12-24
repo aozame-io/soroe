@@ -1,0 +1,14 @@
+.narrow {
+  max-width: 420px;
+}
+
+.inside {
+  display: grid;
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-l);
+}
+
+.poster {
+  display: block;
+  background: linear-gradient(135deg, var(--soroe-accent-mark), var(--soroe-surface-hover));
+}

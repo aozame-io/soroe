@@ -46,7 +46,7 @@ export const Mistakes: Story = {
 };
 
 /** The server said no. Which of the two was wrong is not said. */
-export const Refused: Story = {
+export const SignInFailed: Story = {
   args: { email: 'aoi@example.com', error: 'The email or the password is not right.' },
   play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('alert')).toHaveTextContent('The email or the password');

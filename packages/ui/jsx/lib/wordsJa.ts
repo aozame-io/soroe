@@ -1,9 +1,18 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { errorsJa } from './wordsErrors';
+import { jaKeyboard } from './wordsKeyboard';
+import { jaMedia } from './wordsMedia';
+import { jaMusic } from './wordsMusic';
+import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaVoice,
+  ...jaMusic,
+  ...jaMedia,
+  ...jaKeyboard,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -26,6 +35,12 @@ export const ja: Words = {
   saturation: '彩度',
   brightness: '明るさ',
   colorCode: 'カラーコード',
+  opacity: '不透明度',
+  red: '赤',
+  green: '緑',
+  blue: '青',
+  colorFormat: '書き方',
+  pickFromScreen: '画面から色を取る',
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',
@@ -54,6 +69,8 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  errors: errorsJa,
+  details: '詳細',
   seek: '再生位置',
   timeOf: (time, total) => `${total} のうち ${time}`,
   play: '再生',
@@ -73,4 +90,7 @@ export const ja: Words = {
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
   loading: '読み込み中',
   loadMore: 'もっと見る',
+  frameFailed: 'ページを読み込めませんでした。',
+  frameOpen: '新しいタブで開く',
+  frameLoad: (title) => `${title}を読み込む`,
 };

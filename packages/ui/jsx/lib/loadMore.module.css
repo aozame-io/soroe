@@ -27,7 +27,7 @@
 
 /* Items that come at once show no spinner in between */
 .row.is-late {
-  animation: appear 0s linear var(--soroe-motion-slow) both;
+  animation: appear 0s linear var(--soroe-motion-wait) both;
 }
 
 @keyframes appear {

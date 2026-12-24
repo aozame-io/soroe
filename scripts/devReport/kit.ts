@@ -22,9 +22,9 @@ const isPart = (value: unknown): value is FC => typeof value === 'function';
 /** Soroe UI の部品の名前か、HTML の要素の名前で、要素を作る */
 type Node = ReturnType<typeof jsx>;
 async function element(): Promise<(name: string, props: Props, ...children: Child[]) => Node> {
-  if (!(await Bun.file(join(UI_DIR, 'hono.server.js')).exists()))
+  if (!(await Bun.file(join(UI_DIR, 'hono/index.js')).exists()))
     throw new Error('dist/ui が無い。先に `mise run pack:ui` を走らせる');
-  const loaded: unknown = await import(join(UI_DIR, 'hono.server.js'));
+  const loaded: unknown = await import(join(UI_DIR, 'hono/index.js'));
   const ui = rec(loaded);
   return (name, props, ...children) => {
     const part = ui[name];

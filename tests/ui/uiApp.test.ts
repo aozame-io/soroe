@@ -1,9 +1,9 @@
 /** What an app is put together with: its layout, its toasts, its links, and what a form sends. */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
 import { linkOf, pageOf, type LinkClick } from '../../packages/ui/jsx/lib/follow';
 import type { ShowToast } from '../../packages/ui/jsx/lib/useToast';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
 
 setupDom();
@@ -111,6 +111,30 @@ describe('toasts', () => {
     await flush();
     expect(one('[role="status"]').textContent).toBe('TwoUndo');
     expect(toast).toBe(first);
+  });
+  test('wait while a modal dialog is open, behind which screen readers read nothing', async () => {
+    let toast: ShowToast | undefined;
+    function Page() {
+      toast = ui.useToast();
+      return null;
+    }
+    const { jsx } = await import('#preact');
+    draw(ui.Toasts, { children: jsx(Page, {}) });
+    const dialog = document.createElement('dialog');
+    // The DOM of the tests has no `:modal`. Real browsers are tried in e2e/uiApp.spec.ts
+    const query = spyOn(document, 'querySelector').mockImplementation((selector: string) => {
+      if (selector !== 'dialog:modal') throw new Error(`asked for ${selector}`);
+      return dialog;
+    });
+    toast?.('Removed');
+    query.mockRestore();
+    await flush();
+    expect(one('[role="status"]').textContent).toBe('');
+    dialog.dispatchEvent(new Event('close'));
+    await flush();
+    // Not at once: a screen reader has to see the page again first
+    expect(one('[role="status"]').textContent).toBe('');
+    await waitFor(() => one('[role="status"]').textContent === 'Removed');
   });
   test('need their place in the app', () => {
     function Page() {

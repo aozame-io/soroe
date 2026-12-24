@@ -116,6 +116,23 @@ test('disclosures of an accordion have headings and may share a name', () => {
   expect(box.querySelector('details')?.getAttribute('name')).toBe('faq');
 });
 
+test('a disclosure with a heading says whether it is open; one without leaves it to the browser', async () => {
+  const box = draw(jsx(ui.Disclosure, { title: 'Why?', level: 3, children: 'So.' }));
+  const details = box.querySelector('details');
+  const said = (): string | null | undefined =>
+    box.querySelector('summary')?.getAttribute('aria-expanded');
+  // Preact runs effects up to 100 ms after it draws, where no frame comes
+  await flush(150);
+  expect(said()).toBe('false');
+  details?.toggleAttribute('open', true);
+  fire(details, new Event('toggle'));
+  expect(said()).toBe('true');
+  render(jsx(ui.Disclosure, { title: 'Why?', children: 'So.' }), box);
+  await flush(150);
+  fire(details, new Event('toggle'));
+  expect(said()).toBe(null);
+});
+
 test('a toast goes after its time, not while it is held, and never with an action', async () => {
   const closed: string[] = [];
   const toast = (children: string, more: { actions?: string; tone?: 'danger' } = {}) =>
