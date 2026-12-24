@@ -24,6 +24,7 @@ await mock.module('modern-screenshot', () => ({
 }));
 const { PictureButton, UiProvider } = await import('../../packages/ui/jsx/index');
 const { ja } = await import('../../packages/ui/jsx/lib/wordsJa');
+const { zhHans } = await import('../../packages/ui/jsx/lib/wordsZhHans');
 const { jsx } = await import('../../vendor/preact');
 const { pictureOf, savePicture } = await import('../../packages/ui/picture/index');
 
@@ -128,18 +129,28 @@ test('the menu saves in the format that is chosen, and says so', async () => {
   expect([saved, done]).toEqual([['sales.svg'], ['svg']]);
 });
 
-test('what the SVG does not show is said, in the language of the app', async () => {
-  look(chart(), { boxShadow: 'rgb(0, 0, 0) 0px 0px 4px 0px inset' });
-  draw(UiProvider, {
-    locale: 'ja',
-    words: { ja },
-    children: jsx(PictureButton, { target: chart }),
-  });
-  await flush();
-  press('SVG で保存');
-  await waitFor(() => status().includes('SVG に入っていないもの'));
-  expect(status()).toBe('画像を保存しました。SVG に入っていないもの: 内側の影');
-});
+test.each([
+  ['en', 'Save as SVG', 'Picture saved. Not in the SVG: Inset shadows, Text shadows'],
+  ['ja', 'SVG で保存', '画像を保存しました。SVG に入っていないもの: 内側の影、文字の影'],
+  ['zh-CN', '保存为 SVG', '图片已保存。未包含在 SVG 中：内阴影、文字阴影'],
+])(
+  'what the SVG does not show is said, in the language of the app: %s',
+  async (locale, save, said) => {
+    look(chart(), {
+      boxShadow: 'rgb(0, 0, 0) 0px 0px 4px 0px inset',
+      textShadow: 'rgb(0, 0, 0) 1px 1px 2px',
+    });
+    draw(UiProvider, {
+      locale,
+      words: { ja, 'zh-Hans': zhHans },
+      children: jsx(PictureButton, { target: chart }),
+    });
+    await flush();
+    press(save);
+    await waitFor(() => status().includes('SVG'));
+    expect(status()).toBe(said);
+  },
+);
 
 test('with one action there is no menu, and pressing twice makes one picture', async () => {
   await show({ actions: ['png'], label: 'Download' });
