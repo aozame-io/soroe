@@ -13,6 +13,9 @@ export type ShareConfig = {
   pictures?: boolean | undefined;
 };
 
+/** As written in the config: `url: process.env.CATALOG_URL` is `undefined` where that is not set. */
+export type ShareOption = Omit<ShareConfig, 'url'> & { url: string | undefined };
+
 /** The folder of a build with a page for each story, for its link. */
 export const SHARE_DIR = 'share';
 

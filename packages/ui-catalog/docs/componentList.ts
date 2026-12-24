@@ -239,6 +239,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Row with actions behind it', have: 'SwipeActions' },
     { title: 'Steps to install a web app', have: 'InstallSteps' },
     { title: 'Guide over the screen', have: 'Guide', mantine: 'Onboarding' },
+    { title: 'Making a guide on the screen', have: 'GuideEditor' },
     { title: 'Words about the fields of a screen', have: 'GuideTips' },
     { title: 'Cards in columns', have: 'Board' },
     { title: 'Widgets to arrange', have: 'Dashboard' },

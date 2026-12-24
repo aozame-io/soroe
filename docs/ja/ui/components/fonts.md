@@ -49,10 +49,14 @@ const unpack = async (packed) => {
 
 フォントを表示できなかった理由は `onError` で受け取れます。`missing`、`network`、`invalid` のどれかです。
 
+## ファイルのプレビューで開く {#in-a-file-preview}
+
+`fontFiles` を使うと、[`FilePreview`](./files.md#with-viewers) で 50 MB までのフォントを開けます。例: `viewers={[fontFiles]}`
+
 ## しないこと {#what-it-does-not-do}
 
 合字やスモールキャピタルのように、対応する文字を持たない字形は一覧に出ません。フォントの機能を切り替えるスイッチもありません。機能の名前は詳細に並びます。
 
 <!-- props: FontViewer -->
 
-<!-- translated from: ed3720da9a8b -->
+<!-- translated from: 95df16c110e3 -->

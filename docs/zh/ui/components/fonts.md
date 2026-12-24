@@ -49,10 +49,14 @@ const unpack = async (packed) => {
 
 `onError` 说明字体无法显示的原因：`missing`、`network` 或 `invalid`。
 
+## 在文件预览中 {#in-a-file-preview}
+
+`fontFiles` 可以在 [`FilePreview`](./files.md#with-viewers) 中打开最大 50 MB 的字体：`viewers={[fontFiles]}`。
+
 ## 不包括的功能 {#what-it-does-not-do}
 
 没有对应字符的字形（例如连字和小型大写字母）不会出现在列表中，也没有切换字体特性的开关。特性的名称列在详细信息里。
 
 <!-- props: FontViewer -->
 
-<!-- translated from: ed3720da9a8b -->
+<!-- translated from: 95df16c110e3 -->

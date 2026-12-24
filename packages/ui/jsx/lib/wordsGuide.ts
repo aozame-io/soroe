@@ -1,5 +1,12 @@
+import {
+  enGuideEditor,
+  jaGuideEditor,
+  zhHansGuideEditor,
+  type GuideEditorWords,
+} from './wordsGuideEditor';
+
 /** The words of a guide over the screen. They are part of `Words` (./words.ts). */
-export type GuideWords = {
+export type GuideWords = GuideEditorWords & {
   guideNext: string;
   guideBack: string;
   /** Said when what the step is about is not on the screen. */
@@ -9,6 +16,7 @@ export type GuideWords = {
 };
 
 export const enGuide: GuideWords = {
+  ...enGuideEditor,
   guideNext: 'Next',
   guideBack: 'Back',
   guideMissing: 'This is not on the screen right now.',
@@ -16,6 +24,7 @@ export const enGuide: GuideWords = {
 };
 
 export const jaGuide: GuideWords = {
+  ...jaGuideEditor,
   guideNext: '次へ',
   guideBack: '戻る',
   guideMissing: '説明する場所が、いまの画面に見つかりません。',
@@ -23,6 +32,7 @@ export const jaGuide: GuideWords = {
 };
 
 export const zhHansGuide: GuideWords = {
+  ...zhHansGuideEditor,
   guideNext: '下一步',
   guideBack: '上一步',
   guideMissing: '当前画面上没有找到要说明的位置。',

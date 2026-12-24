@@ -1208,6 +1208,22 @@
 
 进行到中间的一步。所说明位置以外的部分变暗，但照常可用。
 
+## components-guideeditor
+
+直接在屏幕上制作 `Guide` 的步骤，不需要写代码。供团队中编写引导的人使用。
+
+- 点击“添加步骤”，然后点击要说明的位置。按住 Shift 点击，可照常打开菜单和对话框
+- 面板打开时，页面照常可用。打开对话框时，面板会移到对话框里
+- `onChange` 会收到 JSON 格式的步骤。由应用负责保存，由 `Guide` 显示。`Guide` 不依赖编辑器
+
+## components-guideeditor--default
+
+从零开始制作只有一个步骤的引导，并试运行。
+
+## components-guideeditor--existing
+
+打开已有的引导。第三个步骤只能通过它在页面中的位置找到，面板会提示这一点。
+
 ## components-guidetips
 
 不改动屏幕就能说明输入框和按钮。指针或焦点停留时显示说明，屏幕阅读器会把它和名称一起读出。
@@ -2344,6 +2360,44 @@
 ## markdown-richtexteditor--in-a-form
 
 放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让 Markdown 随表单一起提交。
+
+## 3d-modelviewer
+
+以应用的外观显示 3D 模型，读者可以旋转它并从近处观看。支持 GLB 和 glTF、STL、OBJ、PLY 和 3MF。
+
+- 它来自 `@soroe/model`，是 `@soroe/ui` 之外的独立包。模型由 three.js 读取和绘制：应用一并安装 `three`，它在第一个模型出现时才加载
+- 在 `label` 中写明模型是什么。读屏软件看不到图像：它会读出 `label`，并在每次旋转后读出现在从哪里看
+- 拖动可以旋转，按住 Shift 或用右键拖动可以移动，在某个位置按两次可以看向那里。在按下模型之前，滚轮滚动页面；之后用于缩放
+- 方向键旋转，按住 Shift 则移动，`+` 和 `-` 缩放，Home 回到最初的视角
+- 模型不会自己动。文件中的动画由按钮开始
+
+## 3d-modelviewer--front
+
+`view` 是某一侧的名称，或自定义的相机：`{ turn, tilt, distance, target }`。
+
+## 3d-modelviewer--for-printing
+
+STL 没有颜色和单位，并且以 z 为上。如果模型横躺着，可以用 `up` 调整。
+
+## 3d-modelviewer--point-cloud
+
+没有面的 PLY 是点云，扫描仪会写出这样的文件。
+
+## 3d-modelviewer--details
+
+工具栏末尾的按钮会显示格式、尺寸以及要绘制的数量。
+
+## 3d-modelviewer--with-comments
+
+传入 `comments` 后，可以对模型上的位置发表评论：先按列表中的加号，再按位置。旋转模型时标记留在原处，转到背后时会变淡。选择评论会回到发表时的视角。在较新的文件中，如果那里已没有模型的表面，评论仍留在列表中，并会加以说明。
+
+## 3d-modelviewer--loading
+
+模型到达之前的显示。
+
+## 3d-modelviewer--failure
+
+不是模型的文件。
 
 ## components-comments
 

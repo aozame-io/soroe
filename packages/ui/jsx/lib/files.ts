@@ -14,6 +14,7 @@ export type FileKind =
   | 'presentation'
   | 'archive'
   | 'font'
+  | 'model'
   | 'code'
   | 'other';
 
@@ -47,6 +48,7 @@ const ENDINGS: readonly (readonly [FileKind, string])[] = [
   ['presentation', 'ppt pptx odp key'],
   ['archive', 'zip gz tgz tar 7z rar bz2 xz zst'],
   ['font', 'ttf otf woff woff2'],
+  ['model', 'glb gltf stl obj ply 3mf fbx usdz step stp blend'],
   [
     'code',
     'js jsx ts tsx mjs cjs json html css scss py rb go rs java c h cpp cs php sh sql xml yml yaml toml vue svelte',
