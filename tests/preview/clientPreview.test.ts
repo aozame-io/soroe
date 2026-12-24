@@ -254,6 +254,7 @@ let posts: ToManager[] = [];
 const posted = (type: ToManager['type']): ToManager[] => posts.filter((m) => m.type === type);
 
 type Runtime = {
+  opened: StoryResult | undefined;
   test: (id: string, modeGlobals?: Record<string, unknown>) => Promise<StoryResult>;
   visualViewport: (globals?: Record<string, unknown>) => unknown;
   controller: {
@@ -347,6 +348,8 @@ describe('preview runtime', () => {
       args: { label: '2026' },
       initialArgs: { label: 'Hi' },
     });
+    // What `gotoStory` of @soroe/soroe/playwright waits for
+    expect(runtime.opened).toMatchObject({ id: 'button--primary', status: 'passed' });
   });
 
   test('selectStory / updateArgs / resetArgs / setGlobals / rerun over the channel', async () => {

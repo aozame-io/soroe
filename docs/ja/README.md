@@ -66,6 +66,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [CI でのテスト](./writing-tests/in-ci.md)
 - [Vitest と bun test](./writing-tests/integrations/vitest.md)
 - [単体テストでストーリーを使う](./writing-tests/integrations/stories-in-unit-tests.md)
+- [E2E テストでストーリーを使う](./writing-tests/integrations/stories-in-end-to-end-tests.md)
 
 ## 共有
 

@@ -231,7 +231,7 @@ function Search() {
   const [value, setValue] = useState<ListItem | undefined>(undefined);
   const [state, setState] = useState<'ready' | 'loading' | 'failed'>('ready');
   const [text, setText] = useState('');
-  /** The first search fails, as a network does. Trying again finds them. */
+  /** A search fails until it is tried again, as a network does, however slowly the words are typed. */
   const find = (words: string, fails: boolean): void => {
     setText(words);
     setState('loading');
@@ -249,7 +249,7 @@ function Search() {
           items={items}
           value={value}
           onChange={setValue}
-          onSearch={(words) => find(words.toLowerCase(), state === 'ready' && items.length === 0)}
+          onSearch={(words) => find(words.toLowerCase(), items.length === 0)}
           loading={state === 'loading' ? 'Searching' : false}
           error={state === 'failed' ? 'The search did not get through.' : undefined}
           onRetry={() => find(text, false)}

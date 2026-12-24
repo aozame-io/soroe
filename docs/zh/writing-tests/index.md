@@ -20,6 +20,8 @@
   （[在 CI 中测试](./in-ci.md)）。
 - **Vitest 或 bun test**：每个故事成为现有单元测试中的一个测试用例（[Vitest 和 bun test](./integrations/vitest.md)）。
 - **你自己的测试**：通过[可移植故事](./integrations/stories-in-unit-tests.md)把故事导入任何测试。
+- **Playwright**：已有的测试可以打开故事，也可以在 Safari 的引擎和 Firefox 中运行
+  （[在端到端测试中使用故事](./integrations/stories-in-end-to-end-tests.md)）。
 
 带有 `!test` 标签的故事在任何地方都会被排除。失败的故事会连同错误以及错误所在的文件行（`at src/components/Button.tsx:12`）一起报告。
 
@@ -44,4 +46,4 @@
 
 如果测试根本无法运行，例如构建失败或缺少 Chrome，小组件会给出提示，**查看完整错误**会显示原因。找不到 Chrome 时，请设置 `BUN_CHROME_PATH`（[在 CI 中测试](./in-ci.md)）。
 
-<!-- translated from: fac7a5d188eb -->
+<!-- translated from: d6aabccb6b61 -->
