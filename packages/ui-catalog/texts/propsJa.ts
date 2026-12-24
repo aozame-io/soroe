@@ -1503,6 +1503,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選べるファイル。HTML と同じ書き方です。例: `image/png,image/jpeg`',
   'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
     '受け取るファイルの大きさの上限。単位はバイトです。写真はブラウザーの中で小さくするので、要るアプリは多くありません。',
+  'For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed.':
+    'HEIC のようにブラウザーが表示できないファイルを変換する関数です。ファイルの場所を受け取り、ブラウザーが表示できる画像の場所か中身を返します。ブラウザーが表示に失敗したあとにだけ呼びます。',
   'A button that takes a photo with the camera of the device, where it has one.':
     '端末のカメラで写真を撮るボタンを出します。カメラのある端末でだけ出ます。',
   'A line below the buttons: `PNG, JPEG or WebP`.':

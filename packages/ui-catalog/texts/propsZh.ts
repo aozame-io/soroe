@@ -1443,6 +1443,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
   'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
     '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed.':
+    '用于浏览器无法显示的文件，例如 HEIC：拿到文件的地址，返回浏览器能显示的图片的地址或内容。只在浏览器显示失败之后才会调用。',
   'A button that takes a photo with the camera of the device, where it has one.':
     '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
   'A line below the buttons: `PNG, JPEG or WebP`.':
