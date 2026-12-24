@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
+import { BPMN_WORDS } from './bpmnWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -29,6 +30,7 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...LAYOUT_WORDS.ja,
   ...ABOUT_WORDS.ja,
+  ...BPMN_WORDS.ja,
   ...EFFECT_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
@@ -183,6 +185,7 @@ export const ja: DiagramWords = {
     containers: 'コンテナー',
     flowchart: 'フローチャート',
     uml: 'UML',
+    bpmn: 'BPMN',
     arrows: '矢印',
   },
   findShape: '図形を探す',

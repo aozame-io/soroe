@@ -14,6 +14,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { isBpmn, numbersOf } from '../shapes/bpmnWords';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
@@ -172,6 +173,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     const value = numberOf(find(name), Number.NaN);
     return Number.isNaN(value) ? [] : [[name, value]];
   });
+  if (isBpmn(shape)) params.push(...numbersOf(find));
   const turns = TURNS.indexOf(find('direction') ?? '');
   if (turns > 0) params.push(['turns', turns]);
   if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);

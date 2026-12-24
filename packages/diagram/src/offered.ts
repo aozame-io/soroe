@@ -1,4 +1,5 @@
 /** The shapes of the list, by the kind of diagram they belong to, and how one is found by its name. */
+import { BPMN_SHAPES } from './editor/bpmnShapes';
 import { LANE_ON_SIDE } from './editor/newShapes';
 import { LANE_TABLE, TITLED_TABLE, UML_CLASS } from './editor/templates';
 import { TABLE } from './shapes/tables';
@@ -76,6 +77,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'umlDestroy',
     ],
   ],
+  ['bpmn', Object.keys(BPMN_SHAPES)],
   ['arrows', ['singleArrow', 'doubleArrow', 'step']],
 ];
 

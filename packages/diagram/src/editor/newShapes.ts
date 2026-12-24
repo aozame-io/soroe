@@ -5,6 +5,7 @@ import { newShape } from '../file/fresh';
 import type { Shape } from '../model';
 import type { Params } from '../shapes/form';
 import { ON_SIDE } from '../shapes/lanes';
+import { BPMN_SHAPES, paramsFor } from './bpmnShapes';
 
 const SIZES: Readonly<Record<string, Size>> = {
   ellipse: { width: 120, height: 80 },
@@ -58,7 +59,7 @@ const SIZES: Readonly<Record<string, Size>> = {
   umlDestroy: { width: 30, height: 30 },
 };
 const STANDARD: Size = { width: 120, height: 60 };
-export const sizeOf = (shape: string): Size => SIZES[shape] ?? STANDARD;
+export const sizeOf = (shape: string): Size => SIZES[shape] ?? BPMN_SHAPES[shape]?.size ?? STANDARD;
 
 /** Offered under a name of their own, though they are another form with its title elsewhere. */
 export const LANE_ON_SIDE = 'swimlaneOnSide';
@@ -68,9 +69,14 @@ const FORM_OF: Readonly<Record<string, string>> = {
   [ROUNDED]: 'rectangle',
 };
 export const isRounded = (shape: string): boolean => shape === ROUNDED;
-export const formNameOf = (shape: string): string => FORM_OF[shape] ?? shape;
+export const formNameOf = (shape: string): string =>
+  FORM_OF[shape] ?? BPMN_SHAPES[shape]?.form ?? shape;
+const ROUND = paramsFor({ rectStyle: 'rounded' });
 /** The numbers to draw the small picture of a shape by, on which details have to be larger. */
 export function iconParams(shape: string): Params {
+  const bpmn = BPMN_SHAPES[shape];
+  // So small, the sign of a task is all that can be seen of it
+  if (bpmn !== undefined) return { ...bpmn.params, ...ROUND, markerSize: 40, size: 14 };
   if (shape === 'process') return { size: 0.15 };
   if (shape === LANE_ON_SIDE) return { startSize: 70, [ON_SIDE]: 1 };
   if (shape === 'umlLifeline') return { size: 90 };
@@ -81,6 +87,8 @@ export function iconParams(shape: string): Params {
 
 export function freshShape(shape: string, layer: string, box: Box): Shape {
   const thing = newShape(formNameOf(shape), layer, box);
+  const bpmn = BPMN_SHAPES[shape];
+  if (bpmn !== undefined) return { ...thing, params: { ...thing.params, ...bpmn.params } };
   if (isRounded(shape)) return { ...thing, look: { ...thing.look, rounded: true } };
   return shape === LANE_ON_SIDE
     ? { ...thing, textLook: { ...thing.textLook, sideways: true } }

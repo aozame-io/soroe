@@ -5,7 +5,7 @@ import { addressOf } from '../file/address';
 import { arrowAt } from '../lines/arrows';
 import { besideLine } from '../lines/route';
 import type { About, Line, Look, Shape, Sketch } from '../model';
-import type { Part } from '../shapes/form';
+import type { Part, Pen } from '../shapes/form';
 import { BARE, canRound, formOf, radiusOf, rounded } from '../shapes/forms';
 import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
 import { open, pathText, roundedCorners, type Path } from '../shapes/path';
@@ -57,9 +57,16 @@ function gradientMark(look: Look): Mark {
   ]);
 }
 
-const partMark = ({ path, as }: Part, look: Look, fill: string): Mark[] => {
+/** The look with what the form itself says of a line. */
+const penned = (look: Look, own: Pen | undefined): Look =>
+  own === undefined
+    ? look
+    : { ...look, strokeWidth: look.strokeWidth * (own.wide ?? 1), dash: own.dash ?? look.dash };
+
+const partMark = ({ path, as, pen: own }: Part, look: Look, fill: string): Mark[] => {
   const d = pathText(path);
-  if (as === 'ink') return [mark('path', { d, fill: 'none', ...pen(look) })];
+  if (as === 'ink') return [mark('path', { d, fill: 'none', ...pen(penned(look, own)) })];
+  if (as === 'solid') return [mark('path', { d, fill: look.stroke ?? 'none', ...pen(look) })];
   return [
     mark('path', { d, fill, ...pen(look) }),
     ...(as === 'shade' ? [mark('path', { d, fill: '#000000', 'fill-opacity': 0.06 })] : []),
@@ -162,7 +169,7 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
           mark('path', {
             d,
             fill: isLine ? 'none' : fill,
-            ...pen(look),
+            ...pen(penned(look, formOf(shape.shape).pen?.(paramsOf(shape)))),
             'pointer-events': live && !isLine ? 'all' : undefined,
           }),
         ]),

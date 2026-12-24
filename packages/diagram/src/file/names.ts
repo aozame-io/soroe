@@ -2,6 +2,9 @@
 import { NAME, parseStyle, type StyleMap } from './style';
 
 const WRAPS = 'whiteSpace=wrap;html=1;';
+/** With its text under it. */
+const BELOW =
+  'verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=none;outlineConnect=0;';
 const named = (shape: string, rest = ''): string => `shape=${shape};${WRAPS}${rest}`;
 
 /** Our name → the style of a new one, as draw.io reads it. */
@@ -51,6 +54,20 @@ const STYLES: Readonly<Record<string, string>> = {
   ),
   umlControl: named('umlControl', 'perimeter=ellipsePerimeter;'),
   umlEntity: named('umlEntity', 'perimeter=ellipsePerimeter;'),
+  bpmnEvent: named(
+    'mxgraph.bpmn.event',
+    `${BELOW}perimeter=ellipsePerimeter;outline=standard;symbol=general;`,
+  ),
+  bpmnTask: named('mxgraph.bpmn.task2', 'rectStyle=rounded;size=10;taskMarker=abstract;'),
+  bpmnGateway: named(
+    'mxgraph.bpmn.gateway2',
+    `${BELOW}perimeter=rhombusPerimeter;outline=none;symbol=none;`,
+  ),
+  bpmnData: named('mxgraph.bpmn.data2', `${BELOW}size=15;`),
+  bpmnConversation: named(
+    'mxgraph.bpmn.conversation2',
+    `${BELOW}perimeter=hexagonPerimeter2;size=15;`,
+  ),
   callout: named('callout', 'perimeter=calloutPerimeter;size=20;position=0.5;base=20;'),
   person: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;',
   text: `text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;${WRAPS}`,
@@ -85,6 +102,14 @@ const SAME: Readonly<Record<string, string>> = {
   ext: 'rectangle',
   component: 'module',
   'mxgraph.basic.star': 'star',
+  'mxgraph.bpmn.event': 'bpmnEvent',
+  'mxgraph.bpmn.task': 'bpmnTask',
+  'mxgraph.bpmn.task2': 'bpmnTask',
+  'mxgraph.bpmn.gateway2': 'bpmnGateway',
+  'mxgraph.bpmn.data': 'bpmnData',
+  'mxgraph.bpmn.data2': 'bpmnData',
+  'mxgraph.bpmn.conversation': 'bpmnConversation',
+  'mxgraph.bpmn.conversation2': 'bpmnConversation',
 };
 /** The signs of the flowchart library of draw.io, after `mxgraph.flowchart.`. */
 const FLOWCHART: Readonly<Record<string, string>> = {
@@ -119,6 +144,9 @@ const FLOWCHART_NAMES = 'mxgraph.flowchart.';
 
 export function shapeOf(style: StyleMap): string {
   const name = style.get('shape') ?? style.get(NAME) ?? 'rectangle';
+  // Of older files: one name for events and gateways, told apart by their edge
+  if (name === 'mxgraph.bpmn.shape')
+    return style.get('perimeter') === 'rhombusPerimeter' ? 'bpmnGateway' : 'bpmnEvent';
   if (name.startsWith(FLOWCHART_NAMES)) {
     const sign = name.slice(FLOWCHART_NAMES.length);
     return Object.hasOwn(FLOWCHART, sign) ? (FLOWCHART[sign] ?? name) : name;
@@ -174,6 +202,14 @@ export const PARAMS = [
   'left',
   'rowspan',
   'colspan',
+  // Of BPMN: what is said at the foot of a task
+  'isLoopStandard',
+  'isLoopMultiParallel',
+  'isLoopMultiSeq',
+  'isLoopSub',
+  'isLoopComp',
+  'isAdHoc',
+  'isCollection',
 ] as const;
 /** `1` when `size` is a length, and else it is a part of the width or height. */
 export const FIXED = 'fixedSize';
