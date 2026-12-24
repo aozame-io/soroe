@@ -1,6 +1,6 @@
 /** The whole page as a small picture, with a frame around the part that is in sight. */
 import { boxAround, grow, type Box, type Point } from '../canvas/geometry';
-import { mark, paint, type Mark } from '../canvas/marks';
+import { mark, paint } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import type { Editor } from './editor';
@@ -26,67 +26,95 @@ function areaOf(scene: Scene, sight: Box): Box {
   );
 }
 
-/** The marks are those of the drawing itself, so what does not change there costs nothing here. */
-function mapOf(scene: Scene, view: View, screen: Size): Mark {
-  const sight = sightOf(view, screen);
-  const { x, y, width, height } = areaOf(scene, sight);
-  return mark(
-    'svg',
-    { viewBox: [x, y, width, height].map((value) => value.toFixed(1)).join(' ') },
-    [
-      mark('g', {}, scene.marks, 'things'),
-      mark('rect', { ...sight, 'data-part': 'sight' }, [], 'sight'),
-    ],
-  );
-}
+const viewBoxOf = ({ x, y, width, height }: Box): string =>
+  [x, y, width, height].map((value) => value.toFixed(1)).join(' ');
 
 export type Minimap = { draw: () => void; destroy: () => void };
 
-export function createMinimap(svg: SVGSVGElement, editor: Editor, screen: () => Size): Minimap {
+/** So long nothing has to change before the picture is drawn again, in milliseconds. */
+const REST = 150;
+const SVG = 'http://www.w3.org/2000/svg';
+
+/**
+ * Two pictures over each other: the things, and the frame. The frame follows at once. The things are drawn again only
+ * when nothing moves any more: with thousands of them that would take as long as the drawing itself.
+ */
+export function createMinimap(host: HTMLElement, editor: Editor, screen: () => Size): Minimap {
   const stop = new AbortController();
   const { signal } = stop;
-  /** From a point of the picture to the sheet. While it is held the picture stays as it was when it was taken. */
-  let held: ((at: { clientX: number; clientY: number }) => Point) | undefined;
-  const taken = (): typeof held => {
-    const area = areaOf(editor.scene(), sightOf(editor.state().view, screen()));
-    const box = svg.getBoundingClientRect();
+  const layer = (): SVGSVGElement => {
+    const svg = host.ownerDocument.createElementNS(SVG, 'svg');
+    host.append(svg);
+    return svg;
+  };
+  const [things, frame] = [layer(), layer()];
+  let area: Box | undefined;
+  let page: string | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  /** The view follows the pointer. The picture stays as it was when it was taken, or it would slip away under it. */
+  let isHeld = false;
+
+  const sight = (): Box => sightOf(editor.state().view, screen());
+  const drawFrame = (viewBox: string): void => {
+    paint(frame, mark('svg', { viewBox }, [mark('rect', { ...sight(), 'data-part': 'sight' })]));
+  };
+  const drawAll = (): void => {
+    const scene = editor.scene();
+    area = areaOf(scene, sight());
+    page = editor.page().id;
+    const viewBox = viewBoxOf(area);
+    paint(things, mark('svg', { viewBox }, scene.marks));
+    drawFrame(viewBox);
+  };
+  const draw = (): void => {
+    clearTimeout(timer);
+    if (area === undefined || page !== editor.page().id) {
+      drawAll();
+      return;
+    }
+    drawFrame(viewBoxOf(area));
+    if (!isHeld) timer = setTimeout(drawAll, REST);
+  };
+
+  const look = (event: PointerEvent): void => {
+    if (!isHeld || area === undefined) return;
+    const box = host.getBoundingClientRect();
     const scale = Math.max(area.width / box.width, area.height / box.height);
-    return ({ clientX, clientY }) => ({
-      x: area.x + area.width / 2 + (clientX - box.left - box.width / 2) * scale,
-      y: area.y + area.height / 2 + (clientY - box.top - box.height / 2) * scale,
+    const { view } = editor.state();
+    const { width, height } = sight();
+    editor.set({
+      view: {
+        ...view,
+        x: area.x + (area.width - width) / 2 + (event.clientX - box.left - box.width / 2) * scale,
+        y: area.y + (area.height - height) / 2 + (event.clientY - box.top - box.height / 2) * scale,
+      },
     });
   };
-  const look = (event: PointerEvent): void => {
-    if (held === undefined) return;
-    const { view } = editor.state();
-    const { width, height } = sightOf(view, screen());
-    const { x, y } = held(event);
-    editor.set({ view: { ...view, x: x - width / 2, y: y - height / 2 } });
-  };
-  svg.addEventListener(
+  host.addEventListener(
     'pointerdown',
     (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
-      svg.setPointerCapture(event.pointerId);
-      held = taken();
+      host.setPointerCapture(event.pointerId);
+      isHeld = true;
       look(event);
     },
     { signal },
   );
   const release = (): void => {
-    held = undefined;
+    isHeld = false;
+    draw();
   };
-  svg.addEventListener('pointermove', look, { signal });
-  svg.addEventListener('pointerup', release, { signal });
-  svg.addEventListener('pointercancel', release, { signal });
+  host.addEventListener('pointermove', look, { signal });
+  host.addEventListener('pointerup', release, { signal });
+  host.addEventListener('pointercancel', release, { signal });
   return {
-    draw() {
-      paint(svg, mapOf(editor.scene(), editor.state().view, screen()));
-    },
+    draw,
     destroy() {
       stop.abort();
-      svg.replaceChildren();
+      clearTimeout(timer);
+      things.remove();
+      frame.remove();
     },
   };
 }

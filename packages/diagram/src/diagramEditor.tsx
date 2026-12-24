@@ -68,7 +68,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   // How often it was asked for since it was opened: again puts the focus back into its field
   const [searches, setSearches] = useState(0);
   const [mapped, setMapped] = useState(false);
-  const mapRef = useRef<SVGSVGElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
@@ -260,7 +260,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             />
           ) : null}
           {/* For a mouse or a finger; the keyboard has the arrow keys and “Show everything” */}
-          {mapped ? <svg ref={mapRef} className={s['map']} aria-hidden="true" /> : null}
+          {mapped ? <div ref={mapRef} className={s['map']} aria-hidden="true" /> : null}
         </div>
         {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
           <aside className={s['format']} aria-label={words.format}>

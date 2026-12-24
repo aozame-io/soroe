@@ -1608,6 +1608,10 @@
 
 一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
 
+## diagrams-diagrameditor--finding
+
+按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。

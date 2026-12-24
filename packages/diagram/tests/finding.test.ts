@@ -94,11 +94,13 @@ describe('the search', () => {
 });
 
 describe('the overview', () => {
-  const map = (): SVGSVGElement => {
-    const svg = one('svg:has([data-part="sight"])');
-    if (!(svg instanceof SVGSVGElement)) throw new TypeError('no picture');
-    return svg;
+  const map = (): HTMLElement => {
+    const place = one('[data-part="sight"]').closest('div');
+    if (place === null) throw new TypeError('no picture');
+    return place;
   };
+  const boxOf = (): string[] =>
+    [...map().querySelectorAll('svg[viewBox]')].map((svg) => svg.getAttribute('viewBox') ?? '');
   const send = (name: string, clientX: number, clientY: number): void => {
     map().dispatchEvent(
       new PointerEvent(name, {
@@ -120,9 +122,7 @@ describe('the overview', () => {
       const sight = one('[data-part="sight"]');
       return Number(sight.getAttribute('x')) + Number(sight.getAttribute('width')) / 2;
     };
-    const [left = 0, , wide = 0, high = 0] = (map().getAttribute('viewBox') ?? '')
-      .split(' ')
-      .map(Number);
+    const [left = 0, , wide = 0, high = 0] = (boxOf()[0] ?? '').split(' ').map(Number);
     map().getBoundingClientRect = () => new DOMRect(0, 0, 200, (200 * high) / wide);
     send('pointerdown', 150, 50);
     await flush();
@@ -134,6 +134,15 @@ describe('the overview', () => {
     send('pointermove', 0, 50);
     await flush();
     expect(middle()).toBeCloseTo(left + wide / 2, 0);
+    // At rest both pictures show the same part again, now with the sight in it
+    send('pointerdown', 400, 50);
+    await flush();
+    expect(new Set(boxOf()).size).toBe(1);
+    const before = boxOf()[0];
+    send('pointerup', 400, 50);
+    await Bun.sleep(200);
+    expect(new Set(boxOf()).size).toBe(1);
+    expect(boxOf()[0]).not.toBe(before);
     await click('Overview');
     expect(all('[data-part="sight"]')).toEqual([]);
   });

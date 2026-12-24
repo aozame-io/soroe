@@ -45,7 +45,7 @@ export type Stage = {
   /** Shows a shape that is dragged in from outside where it would land; `undefined` when it left again. */
   place: (shape: string, at: { clientX: number; clientY: number }, drops: boolean) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
-  mapOn: (svg: SVGSVGElement | undefined) => void;
+  mapOn: (place: HTMLElement | undefined) => void;
   destroy: () => void;
 };
 
@@ -241,9 +241,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         commands.add(shape, pointOf(at));
       } else editor.draft(commands.withNew(shape, pointOf(at)));
     },
-    mapOn(svg) {
+    mapOn(place) {
       map?.destroy();
-      map = svg === undefined ? undefined : createMinimap(svg, editor, screen);
+      map = place === undefined ? undefined : createMinimap(place, editor, screen);
       onDraw();
     },
     destroy() {
