@@ -1,6 +1,6 @@
 # 屏幕上的引导
 
-`Guide` 在实际的屏幕上带领用户完成一项操作：卡片依次指向各个位置，并且可以等到用户按下或填写之后再继续。`GuideTips` 逐个说明输入框和按钮。
+`Guide` 在实际的屏幕上带领用户完成一项操作：卡片依次指向各个位置，并且可以等到用户按下或填写之后再继续。`GuideTips` 逐个说明输入框和按钮。使用 `GuideEditor`，不写代码的人也能在屏幕上制作引导。
 
 两者都用 CSS 选择器查找要说明的位置，因此不必改动被说明的屏幕。
 
@@ -130,6 +130,58 @@ export default function PageGuide({ steps }: { steps: GuideStep[] }) {
 
 无效的选择器只会被当作找不到，不会让页面崩溃。
 
+## 在屏幕上制作引导 {#make-guides-on-the-screen}
+
+`GuideEditor` 让团队中不写代码的人直接在屏幕上制作步骤。`Guide` 不依赖它：只显示引导的应用可以不使用它。
+
+```tsx file=src/GuideMaker.tsx live=560
+import { Button, Guide, GuideEditor, Notice, Stack, type GuideDraft } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const KEY = 'my-guide';
+
+export default function GuideMaker() {
+  const [steps, setSteps] = useState<GuideDraft[]>([]);
+  const [shown, setShown] = useState<'editor' | 'guide'>();
+  const keep = (next: GuideDraft[]) => {
+    setSteps(next);
+    // Or send it to your server
+    localStorage.setItem(KEY, JSON.stringify(next));
+  };
+  return (
+    <Stack>
+      <Stack row>
+        <Button id="invite">Invite somebody</Button>
+        <Button onClick={() => setShown('editor')}>Edit the guide</Button>
+        <Button onClick={() => setShown('guide')}>Show the guide</Button>
+      </Stack>
+      <div id="members">
+        <Notice>Nobody is here yet.</Notice>
+      </div>
+      <GuideEditor
+        steps={steps}
+        onChange={keep}
+        open={shown === 'editor'}
+        onClose={() => setShown(undefined)}
+      />
+      <Guide steps={steps} open={shown === 'guide'} onEnd={() => setShown(undefined)} />
+    </Stack>
+  );
+}
+```
+
+- 点击“添加步骤”，然后点击该步骤要说明的位置。这次点击只用于选择，页面不会响应。按住 Shift 点击，可照常打开菜单或对话框。使用键盘时，按 Tab 移到该位置，再按 Enter
+- 打开对话框时，编辑面板会移到对话框里，因此也能说明其中的字段
+- “从此处试运行”会从选中的步骤开始，按用户看到的样子显示引导
+- 每次修改都会调用 `onChange`，输入文字时也一样。步骤是 JSON，由应用负责保存
+- 只向可以编写引导的人显示编辑器。它不检查权限
+
+它用 `id`、`data-guide-target`、`data-testid`、`data-test`、`data-cy` 属性或字段的 `name` 来指定位置。框架自动编号的 `id` 不会使用。如果都没有，就使用它在页面中的路径，并在面板中提示引导可能会找不到它。请为这样的位置添加 `data-guide-target`。
+
+`<iframe>` 和 Shadow DOM 中的内容无法选择。
+
+<!-- props: GuideEditor -->
+
 ## 说明单个输入框 {#explain-single-fields}
 
 `GuideTips` 在指针或焦点停留时显示简短的说明。每个页面放一个就够了：
@@ -158,4 +210,4 @@ export default function CostCenter() {
 
 <!-- props: GuideTips -->
 
-<!-- translated from: 4da8a4af2748 -->
+<!-- translated from: ddbc34742e43 -->
