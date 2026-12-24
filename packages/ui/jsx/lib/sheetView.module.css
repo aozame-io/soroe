@@ -163,4 +163,8 @@
     forced-color-adjust: none;
     background: SelectedItem !important;
   }
+
+  .cell.is-chosen a {
+    color: inherit !important;
+  }
 }
