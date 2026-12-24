@@ -77,4 +77,5 @@ test('部品のソースから、型・必須・既定値・説明を読む', ()
   const tone = found.get('Button')?.props.find(({ name }) => name === 'tone');
   expect(tone?.type).toContain("'primary'");
   expect(tone?.fallback).toBeDefined();
-});
+  // 全部の部品の型を読む。空いたマシンで 3 秒かかり、部品が増えるほど延びる
+}, 20_000);
