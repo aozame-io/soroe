@@ -234,4 +234,4 @@ export default function NewPassword() {
 通过公司自己的页面登录时，先询问公司邮箱。公司不允许其他方式时，不显示密码框；公司的页面没有让用户登录就把用户送回来时，
 说明该问谁，并为那个人保留该页面的回答。
 
-<!-- translated from: 9d02a78053e6 -->
+<!-- translated from: 289064e99e6d -->

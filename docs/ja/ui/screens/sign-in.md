@@ -238,4 +238,4 @@ export default function NewPassword() {
 パスワードの欄を出しません。会社のページがログインさせずに利用者を戻したときは、誰に聞けばよいかを伝え、
 会社のページの答えをその人のために残します。
 
-<!-- translated from: 9d02a78053e6 -->
+<!-- translated from: 289064e99e6d -->
