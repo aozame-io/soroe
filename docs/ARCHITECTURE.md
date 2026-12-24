@@ -14,6 +14,8 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ                    |
 | `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ               |
 | `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる                    |
+| `packages/code`                              | Soroe UI の見た目のコードのビューアー。色分けする highlight.js は、言語ごとに分けて同梱する     |
+| `packages/office`                            | Soroe UI の見た目の Excel（xlsx）と Word（docx）のビューアー。ファイルは自前で読む              |
 | `packages/street-map`                        | 拡大して道まで見る地図と、場所を選ぶ欄。地図を描くのは MapLibre で、使う人が入れる              |
 | `packages/diagram`                           | Soroe UI の見た目の図のエディター。`.drawio` を読み書きする。`src/canvas` は図を知らない土台    |
 | `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない） |
@@ -41,7 +43,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 どれも lint が落とす。括弧の中は `boundaries.ts` での名前。
 
 1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons`・
-   `packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/street-map`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
+   `packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
    両方が使う関数にファイルの読み書きを足したくなったら、サーバー側だけのファイルに分ける。
 2. **サーバー側は、画面のファイルを読まない**（server-client）。両方が使う名前や型は、画面の外の小さいファイルに出す。
 3. **マネージャーとプレビューは、互いのファイルを読まない**（preview-manager・manager-preview）。別々の束（バンドル）に
@@ -52,7 +54,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
    `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`boundaries.ts` に並べた部品
    （`ui`・`store`・`registry` など）だけ。足りないものは入口に足す。外のアドオンにも同じことができるようになる。
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
-7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/street-map`・`packages/diagram` は本体を読まない。
+7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` は本体を読まない。
    別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
 8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
    （下の「層」の節）。ファイルどうしの import の輪は 0 のまま保つ（cycles）。

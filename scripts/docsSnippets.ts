@@ -152,13 +152,15 @@ async function main(): Promise<number> {
   await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
   const uses = (name: string): boolean =>
     [...projects.values()].flat().some(({ body }) => body.includes(`@soroe/${name}/`));
-  // The charts, the maps, the PDF viewer and the diagram editor read the provider of Soroe UI, and Markdown its tokens, so they come with it
+  // The charts, the map, the PDF viewer, the Office viewers, the street map and the diagram editor read the provider of Soroe UI, and Markdown its tokens, so they come with it
   if (
     uses('ui') ||
     uses('charts') ||
     uses('maps') ||
     uses('markdown') ||
     uses('pdf') ||
+    uses('code') ||
+    uses('office') ||
     uses('street-map') ||
     uses('diagram')
   ) {
@@ -182,9 +184,17 @@ async function main(): Promise<number> {
     const { packCharts } = await import('../packages/charts/pack');
     await packCharts(join(OUT, 'node_modules/@soroe/charts'));
   }
+  if (uses('office')) {
+    const { packOffice } = await import('../packages/office/pack');
+    await packOffice(join(OUT, 'node_modules/@soroe/office'));
+  }
   if (uses('pdf')) {
     const { packPdf } = await import('../packages/pdf/pack');
     await packPdf(join(OUT, 'node_modules/@soroe/pdf'));
+  }
+  if (uses('code')) {
+    const { packCode } = await import('../packages/code/pack');
+    await packCode(join(OUT, 'node_modules/@soroe/code'));
   }
   if (uses('street-map')) {
     const { packStreetMap } = await import('../packages/street-map/pack');

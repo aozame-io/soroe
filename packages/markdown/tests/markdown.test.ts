@@ -26,6 +26,21 @@ describe('blocks', () => {
     expect(one('h3').className).toBe('soroe-heading is-1');
   });
 
+  test('the app can draw a block of code, and what it leaves alone is drawn as before', () => {
+    const asked: unknown[] = [];
+    const code = (text: string, language: string | undefined): string | undefined => {
+      asked.push([text, language]);
+      return language === 'ts' ? `mine: ${text}` : undefined;
+    };
+    show('```ts title="a"\nconst a = 1;\n```\n\n```\nplain\n```', { code });
+    expect(asked).toEqual([
+      ['const a = 1;', 'ts'],
+      ['plain', undefined],
+    ]);
+    expect(html()).toStartWith('<div>mine: const a = 1;</div>');
+    expect(texts('pre')).toEqual(['plain']);
+  });
+
   test('a paragraph, a quote, a rule and lists that start where they say', () => {
     show('Words\n\n> Quoted\n>\n> twice\n\n***\n\n- a\n  - b\n\n3. c\n4. d');
     expect(texts('.soroe-markdown > p')).toEqual(['Words']);

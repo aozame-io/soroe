@@ -24,6 +24,8 @@ export const BROWSER = {
     'packages/maps/src/**',
     'packages/markdown/src/**',
     'packages/pdf/src/**',
+    'packages/code/src/**',
+    'packages/office/src/**',
     'packages/street-map/src/**',
     'packages/diagram/src/**',
     'packages/diagram-app/src/**',
@@ -89,7 +91,7 @@ export const FORBIDDEN: Forbidden[] = [
   },
   {
     name: 'design-system',
-    why: 'Soroe UI・アイコン・チャート・地図・Markdown の部品・PDF ビューアー・図のエディターは、Soroe の外でも使う部品。本体やアドオンを読まない',
+    why: 'Soroe UI・アイコン・チャート・地図・Markdown の部品・PDF ビューアー・Excel と Word のビューアー・図のエディターは、Soroe の外でも使う部品。本体やアドオンを読まない',
     from: [
       'packages/ui/**',
       'packages/icons/**',
@@ -97,6 +99,8 @@ export const FORBIDDEN: Forbidden[] = [
       'packages/maps/**',
       'packages/markdown/**',
       'packages/pdf/**',
+      'packages/code/**',
+      'packages/office/**',
       'packages/street-map/**',
       'packages/diagram/**',
       'packages/diagram-app/**',

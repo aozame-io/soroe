@@ -8,6 +8,7 @@ import { rm } from 'node:fs/promises';
 import { basename, dirname, extname, join } from 'node:path';
 
 import { buildCharts } from '../../packages/charts/build';
+import { buildCode } from '../../packages/code/build';
 import { buildIcons } from '../../packages/icons/build';
 import { buildMaps, DATA as MAP_DATA } from '../../packages/maps/build';
 import { buildMarkdown } from '../../packages/markdown/build';
@@ -55,12 +56,14 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
   const charts = join(temp, 'charts');
   const maps = join(temp, 'maps');
   const markdown = join(temp, 'markdown');
+  const code = join(temp, 'code');
   await Promise.all([
     buildUi(ui),
     buildIcons(icons),
     buildCharts(charts),
     buildMaps(maps),
     buildMarkdown(markdown),
+    buildCode(code),
   ]);
 
   const shown = new Map<string, string>();
@@ -140,6 +143,10 @@ if (Example !== undefined && container !== null) {
           build.onResolve({ filter: /^@soroe\/markdown\/\w+$/u }, ({ path }) => ({
             path: join(markdown, `${basename(path)}.server.js`),
           }));
+          // 言語ごとのファイル（highlight/）は、使う見本が出たときに読む
+          build.onResolve({ filter: /^@soroe\/code\/\w+$/u }, ({ path }) => ({
+            path: join(code, `${basename(path)}.server.js`),
+          }));
           // リッチテキストのエディターは別の入口（編集のエンジンが入る）
           build.onResolve({ filter: /^@soroe\/markdown\/\w+\/rich$/u }, ({ path }) => ({
             path: join(markdown, `${basename(dirname(path))}.rich.server.js`),
@@ -149,7 +156,7 @@ if (Example !== undefined && container !== null) {
     ],
   });
   const styles = await Promise.all(
-    [ui, charts, maps, markdown].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
+    [ui, charts, maps, markdown, code].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
   );
   await Bun.write(join(outdir, 'styles.css'), styles.join('\n'));
   await Bun.write(join(outdir, 'index.html'), PAGE);

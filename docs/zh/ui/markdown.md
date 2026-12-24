@@ -66,7 +66,7 @@ export default function Week() {
 
 - 表格可以指定每一列的对齐方式。比所在位置更宽时，它就地滚动，也可以用键盘滚动；对屏幕阅读器来说，各列的标题就是它的名称
 - 任务的复选框显示是否完成。它不能点击：文本只是显示，不是编辑
-- 代码保留输入的每一个字符。围栏后面的语言会成为 `<code>` 的类 `language-…`，这正是高亮工具要找的；`Markdown` 自己不上色
+- 代码保留输入的每一个字符。围栏后面的语言会成为 `<code>` 的类 `language-…`，这正是高亮工具要找的；`Markdown` 自己不上色。用 `code` 可以把代码块交给带颜色的查看器：见[在聊天和 Markdown 中](./code.md#markdown)
 - 段落中的换行是一个空格，和 HTML 一样。夹在两个日文或中文字符之间的换行什么也不是，因为这些语言书写时不加空格
 - 命名字符引用中，读取 HTML 4 的那些（`&copy;`、`&nbsp;`、`&rarr;` 以及另外 250 个），数字字符引用（`&#169;`）全部读取。其他名称按原样显示
 
@@ -122,4 +122,4 @@ export default function Comment() {
 读取 Markdown 的是 [marked](https://github.com/markedjs/marked)；只使用它读取的部分，不使用写 HTML 的部分。
 它在包的内部，所以不需要另外安装任何东西。显示 Markdown 的应用，压缩后的脚本大约增加 22 KB。
 
-<!-- translated from: 314a2c7045b2 -->
+<!-- translated from: 867f887520a3 -->
