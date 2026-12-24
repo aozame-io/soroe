@@ -1,0 +1,179 @@
+# 绘图编辑器 {#diagram-editor}
+
+`@soroe/diagram` 是采用 Soroe UI 外观的绘图编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。它是独立的包，不画图的应用不会带上它。
+
+> `@soroe/diagram` 还没有发布到 npm，名称也可能改变。第一个版本发布之前，它在仓库的 `packages/diagram` 中。
+
+```sh
+bun add @soroe/diagram @soroe/ui
+```
+
+```tsx file=src/Plan.tsx
+import { DiagramEditor, newDiagram, writeDrawio } from '@soroe/diagram/react';
+
+export default function Plan() {
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      defaultDiagram={newDiagram('Sign in')}
+      onSave={(diagram) => {
+        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(diagram) });
+      }}
+    />
+  );
+}
+```
+
+[组件目录](https://aozame-io.github.io/soroe/demo/ui/)中有打开了一张小流程图的、空白的和只供查看的编辑器。
+
+## 打开与保存 {#opening-and-saving}
+
+`readDrawio` 读取文件，`writeDrawio` 生成文件内容。在两者之间，图是一个不会改变的值：每次编辑都产生新的值，并传给 `onChange`。每个可以撤销的步骤调用一次，拖动过程中不会调用。
+
+```tsx file=src/OpenPlan.tsx
+import { DiagramEditor, readDrawio, writeDrawio, type Diagram } from '@soroe/diagram/react';
+import { useEffect, useState } from 'react';
+
+export default function OpenPlan() {
+  const [diagram, setDiagram] = useState<Diagram>();
+  useEffect(() => {
+    const open = async () => {
+      const answer = await fetch('/plan.drawio');
+      setDiagram(await readDrawio(await answer.text()));
+    };
+    void open();
+  }, []);
+  if (diagram === undefined) return <p>Loading…</p>;
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      diagram={diagram}
+      onChange={setDiagram}
+      onSave={(now) => {
+        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(now) });
+      }}
+    />
+  );
+}
+```
+
+传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件，把图下载为 `.drawio`，或把当前页下载为 SVG；这些文件的名称由 `name` 决定。
+
+`readDrawio` 可以读取 `.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），以及带有绘图数据的 SVG。传入其他内容时会抛出 `DiagramError`。
+
+## 文件中保留的内容 {#what-is-kept-in-a-file}
+
+编辑器不认识的内容会原样留在文件里。不做编辑直接保存，得到的是同样的元素和属性；编辑只会改变所涉及的对象。
+
+有些内容在这里的样子与原来的软件不同：
+
+- 图形库中的图形（例如云服务的图标）画成带文字的矩形
+- 文件内含的图片会显示。只有链接的图片不会去获取
+- 含有多种样式的文字（例如其中一个词是粗体），在这里编辑后会变成一种样式
+- 手绘风格和公式画成普通的图形和文字
+
+## 使用鼠标 {#with-a-mouse}
+
+| 要做的事           | 操作                                                 |
+| ------------------ | ---------------------------------------------------- |
+| 添加图形           | 在列表中点按，或把它拖到要放的位置                   |
+| 连接两个图形       | 选中一个，从它旁边的箭头拖到另一个                   |
+| 添加已连接的图形   | 点按图形旁边的箭头                                   |
+| 在图形或线上写文字 | 双击；按 Esc 或点按别处结束                          |
+| 添加文本           | 双击空白处                                           |
+| 选择多个           | 拖出一个框把它们围住，或按住 Shift 选择              |
+| 移动副本           | 按住 Alt 拖动                                        |
+| 只沿一个方向移动   | 按住 Shift 拖动                                      |
+| 自由移动           | 按住 Ctrl 或 ⌘ 拖动，不对齐网格和参考线              |
+| 保持图形的比例     | 按住 Shift 拖动角；再按住 Alt 则中心不动             |
+| 移动视图           | 滚轮、中键，或按住空格键拖动                         |
+| 缩放               | Ctrl 或 ⌘ 加滚轮，或双指捏合；指针下方的位置保持不动 |
+
+连接在图形上的线会跟随图形移动，并绕开所连接的两个图形。在边的中点附近松开，线的端点就固定在那里。在没有图形的地方松开，线就在那里结束。
+
+拖动图形时，它的边或中心与其他图形对齐的地方会停住，参考线会显示与哪个图形对齐。
+
+在触摸屏上，点按可以选中，选中后可以拖动。单指在其他地方拖动会移动视图，双指可以缩放。
+
+## 对齐、组合与图层 {#lining-up-groups-and-layers}
+
+选中两个或更多对象时，格式面板顶部的按钮可以对齐它们的边或中心，使间距相等（至少三个），或让大小相同。对齐以所选内容整体最外侧的边为准，大小以最大的一个为准。
+
+“次序与组合”菜单可以组合和取消组合。点按组合中的图形会选中整个组合，再点按一次则选中其中的图形。这个菜单还可以锁定所选内容：它仍然可见，但在选择“全部解锁”之前不能选中或移动。
+
+没有选中任何内容时，格式面板会列出页面的图层。新内容放入标记的图层。图层可以隐藏、锁定、命名、前后移动，也可以连同上面的所有内容一起删除。选中内容时，同一个面板可以把它移到另一个图层。
+
+## 查找与总览 {#finding-your-way}
+
+在图上按 Ctrl+F 或点按“查找文字”，可以在所有页面的文字中查找，不区分大小写。Enter 转到下一个，Shift+Enter 转到上一个，Esc 关闭查找。隐藏或锁定的内容不会被找到。
+
+“全图”在角落里以小图显示整个页面，并用框标出当前可见的部分。在其中点按或拖动可以移动视图。
+
+## 键盘 {#the-keyboard}
+
+页面上的所有内容都可以用键盘选中和移动。按 Tab 进入图中。
+
+| 按键                       | 作用                                       |
+| -------------------------- | ------------------------------------------ |
+| Enter                      | 选中第一个图形；已选中时，在该图形上写文字 |
+| Tab、Shift+Tab             | 下一个、上一个；最后一个之后移出绘图区     |
+| 方向键                     | 移动一格网格，按住 Shift 时移动 1          |
+| Alt+Shift+方向键           | 在该方向添加一个用线连接的图形             |
+| F2 或字母键                | 在选中的图形上写文字                       |
+| Ctrl+Enter、Esc            | 结束书写；Esc 还可以取消拖动，以及取消选择 |
+| Delete、Backspace          | 删除选中的内容以及连接到它的线             |
+| Ctrl+Z、Ctrl+Shift+Z       | 撤销、重做                                 |
+| Ctrl+C、Ctrl+X、Ctrl+V     | 复制、剪切、粘贴                           |
+| Ctrl+D、Ctrl+A             | 创建副本、全选                             |
+| Ctrl+Shift+F、Ctrl+Shift+B | 移到最前、移到最后                         |
+| Ctrl+G、Ctrl+Shift+U       | 组合、取消组合                             |
+| Ctrl+L                     | 锁定所选内容                               |
+| Ctrl+F                     | 查找文字                                   |
+| Shift+1                    | 显示全部                                   |
+
+在 Mac 上用 ⌘ 代替 Ctrl。使用中文或日文输入法时，请按 Enter 或 F2 开始书写：用字母键开始时，第一个字母不经过输入法。复制的内容以 `.drawio` 文件的文本形式放入剪贴板。
+
+屏幕阅读器会读出所选内容的种类、文字，以及它是全部内容中的第几个。
+
+## 只供查看 {#to-look-at-only}
+
+加上 `readOnly` 后，只能缩放、查看全图、查找、切换页面和下载。
+
+```tsx file=src/Shown.tsx
+import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
+
+export default function Shown({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Sign-in flow" diagram={diagram} readOnly />;
+}
+```
+
+## 不用编辑器生成图片 {#a-picture-without-the-editor}
+
+`drawSvg` 把一页变成 SVG 文件的文本。它也可以在服务器上运行。服务器上没有可供测量的字体，所以文字宽度是估算的；可以用 `measure` 传入自己的函数。
+
+```ts file=picture.ts
+import { drawSvg, readDrawio } from '@soroe/diagram/react';
+
+const drawing = await readDrawio(await Bun.file('plan.drawio').text());
+await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
+```
+
+## 大小、文字与主题 {#size-words-and-theme}
+
+编辑器高 640 像素，可以用 `className` 改变。宽度小于 720 像素时，图形列表和格式面板会盖在图上，并且一开始是关闭的。
+
+界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。面板跟随主题。图的颜色来自文件，所以页面在深色主题下也保持白色。
+
+## 在服务器上 {#on-a-server}
+
+用打包工具构建应用时，样式会随编辑器一起加入。如果用 hono/jsx 在服务器上绘制页面而没有处理 CSS 的打包工具，请在页面上放一次 `<DiagramStyles />`。不构建的页面请在 `@soroe/ui/styles.css` 之后引入 `@soroe/diagram/styles.css`。
+
+## 尚未提供 {#not-here-yet}
+
+手动移动线的拐角、绕开其他图形的线、图形库、PNG 和 PDF，以及多人协作。文件中已有的拐角会照样绘制并保留。
+
+## 属性 {#props}
+
+<!-- props: DiagramEditorProps -->
+
+<!-- translated from: 80898bc845c7 -->

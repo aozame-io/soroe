@@ -427,7 +427,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '放在底部分隔线下方：后续的操作，或修改的时间。',
   'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
     '图片。没有或无法加载时，显示名字的首字母。',
-  '`s` for a row of a table or a line of text.': '`s` 用于表格的行或文字行内。',
+  '`s` for a row of a table or a line of text, `xl` for the page of a person.':
+    '`s` 用于表格的行或文字行内，`xl` 用于个人的页面。',
   'With corners: a team, a project or a company, where a circle is a person.':
     '带角的形状：用于团队、项目或公司，圆形则表示人。',
   'Who they are, for screen readers: `Members`.': '这些人是谁，供屏幕阅读器使用，例如 `Members`。',
@@ -828,6 +829,37 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'The accounts that were used on this device and not taken off the list.':
+    '在此设备上用过、且没有从列表中移除的账号。',
+  'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
+  'Shows the list with a button to take each one off.': '显示带有逐个移除按钮的列表。',
+  'The link the user came with does not work any more: said above the form.':
+    '用户打开的链接已失效：在表单上方说明。',
+  'The services the app lets its users sign in with.': '应用允许用户用来登录的服务。',
+  'Shows the button for a passkey. The app then asks the browser (`navigator.credentials.get`).':
+    '显示通行密钥的按钮。之后由应用向浏览器请求（`navigator.credentials.get`）。',
+  'What the server said. One sentence for a wrong address and a wrong password alike, so that nobody learns from it which addresses have an account.':
+    '服务器的回答。地址错误和密码错误用同一句话，这样谁也无法从中得知哪些地址有账号。',
+  'The address to start with: after signing out, or from a link.':
+    '一开始就填入的地址：退出登录之后，或从链接进入时。',
+  'No company uses that address. Say so: which companies are customers is not a secret of a user.':
+    '没有公司使用该地址。直接说明：哪些公司是客户并不是用户的秘密。',
+  'Where the code comes from: an app that makes one, or a message that was just sent.':
+    '验证码来自哪里：生成验证码的应用，或刚刚发送的消息。',
+  'The heading, where the code is not a second step: `Check your email` after signing up.':
+    '标题，用于验证码不是第二步的场合：例如注册之后的 `Check your email`。',
+  'Below the card. Left out, the way to the other ways of the second step.':
+    '卡片下方的内容。省略时，是通向第二步其他方式的链接。',
+  'Where it was sent, with most of it hidden: `•••• 5678`.':
+    '发送到哪里，大部分被隐藏：`•••• 5678`。',
+  'Sends another one. Left out for an app, which always has one.':
+    '再发送一个。应用总是有验证码，所以应用的场合省略。',
+  'How hard the password is to guess, from 0 (nothing typed, or guessed at once) to 4. The app works it out, with its own rules or a library: this only shows it.':
+    '密码有多难猜，从 0（什么都没输入，或一猜就中）到 4。由应用按自己的规则或用库算出：这个组件只负责显示。',
+  'The score in words, and what would make it better: `Weak. Use 12 or more characters.` Screen readers read it when it changes. Empty while nothing is typed.':
+    '用文字表示的分数，以及怎样能更好：`Weak. Use 12 or more characters.`。变化时屏幕阅读器会读出。什么都没输入时为空。',
+  'A word in the middle of the line: `or`, between two ways to do the same thing.':
+    '线中间的文字：例如在做同一件事的两种方式之间的 `or`。',
   'It stops by itself after so many seconds.': '到了这个秒数会自动停止。',
   'Another way to record, in place of the microphone of the browser.':
     '代替浏览器麦克风的另一种录音方式。',
@@ -850,6 +882,40 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '已经播放了多少，从 0 到 1：到那里为止的竖条使用强调色。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '录音期间使用：最新的音量在末尾，一开始它前面的竖条是空的。',
+  'Digits, or a face with hands.': '数字，或带指针的表盘。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '显示的时区，用 IANA 名称：`Asia/Tokyo`。省略时为设备的时区。',
+  'Shows the seconds too: as digits, or as a third hand.': '也显示秒：数字形式，或第三根指针。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '带上午、下午的 12 小时制，或 24 小时制。省略时按该语言所在国家的习惯。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '在时间下方显示日期：在别的时区可能是另一天。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '要显示的固定时刻：`Date`、毫秒数，或 `Date` 能读取的文字。传入后时钟停住，服务器与浏览器输出相同。省略时使用浏览器的时钟，时间随之更新。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“秒表”。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '时间显示的精度：`1:05`、`1:05.3` 或 `1:05.32`。',
+  'Without the lap button and the list of laps.': '不显示计次按钮和计次列表。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    '每次计次时调用，传入这次计次用了多久和从开始算起的时间，单位为毫秒。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '运行多久，以秒为单位。改变它会让计时器回到开头。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计时器”。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '增加时间的按钮每次增加的秒数。0 表示不显示这个按钮。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '时间到时调用一次：应用在这里发出声音或通知。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '倒计时的目标时刻：`Date`、毫秒数，或 `Date` 能读取的文字。',
+  'What comes then, for screen readers: `Until the sale`.':
+    '到时会发生什么，供屏幕阅读器使用：`Until the sale`。',
+  'Without the seconds: it then changes once a minute.': '不显示秒：这时每分钟变化一次。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
+  'Called once when the moment comes while the page is open.':
+    '页面打开期间那个时刻到来时调用一次。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
@@ -887,6 +953,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'Which mail of ./mails.ts.': './mails.ts 中的哪一封邮件。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja` 或 `zh`：邮件使用的语言。',
+  'Starts with the colors of a mail program in its dark mode.':
+    '一开始就使用深色模式下邮件客户端的颜色。',
   'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
   '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
@@ -973,6 +1044,15 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '预览如何读取文本：`Markdown` 的 props，与之后显示文本的地方相同。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     '按钮的其他文字。省略时按区域设置使用英语、日语或中文。',
+  'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
+    '编辑框的 id。`FormField` 会给出它，并为编辑框命名：`(control) => <RichTextEditor {...control} />`。',
+  'The name for screen readers, where no `FormField` names the field.':
+    '供屏幕阅读器使用的名称，用于没有 `FormField` 为编辑框命名的情况。',
+  'Called with the whole text as Markdown at every change.':
+    '每次更改时以 Markdown 形式的全文调用。',
+  'How many lines high the field is at least. It grows with the text.':
+    '编辑框的最小高度（行数）。它会随文本增高。',
+  'The text can be read and selected, and not changed.': '文本可以阅读和选择，但不能更改。',
   'What the slides are, for screen readers: `New products`.':
     '这些幻灯片是什么，供屏幕阅读器使用：`New products`。',
   'One for each stop: a picture, a card. Each needs a `key`.':
@@ -1029,6 +1109,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '页面是否把它显示得很宽。播放器只有按钮：布局由页面改变。',
   'With it there is a theater button. Called with what it should become.':
     '给出后会有影院模式按钮。调用时传入应变成的值。',
+  'Said in place of our message, with the same buttons. Also for what only the app knows, such as a failure of its library.':
+    '代替默认提示的文字，按钮不变。也用于只有应用知道的失败，例如它的库出错。',
+  'Called when the button that tries again is pressed: take a given `error` away here.':
+    '按下重试按钮时调用：如果给了 `error`，在这里把它去掉。',
   'What to show when it cannot be played, in place of the message and the download link.':
     '无法播放时显示的内容，代替提示和下载链接。',
   'Called when it cannot be played, with why.': '无法播放时调用，并传入原因。',
@@ -1036,4 +1120,99 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '用于浏览器无法显示的格式，例如 HEIC 或 TIFF：只有在图片显示失败时才调用，并返回浏览器能显示的文件。',
   "For streams the browser cannot play itself, as HLS or DASH: asked only then, it feeds the video with the app's own library.":
     '用于浏览器自己无法播放的流，例如 HLS 或 DASH：只有那时才调用，用应用自己的库来播放视频。',
+  'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
+    '内容正在获取时设置。`true` 显示 `Loading`，传入文字则显示该文字，例如 `Searching`。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。已经显示的内容会保留。',
+  'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
+    '内容没有取到时给用户看的句子。它代替内容显示，或者跟在已有内容的后面。',
+  'Shows `Try again` beside the `error`, and is called when it is pressed.':
+    '在 `error` 旁边显示 `Try again`，按下时调用。',
+  'Shown when there are no rows, and nothing is loading or failed: an `Empty`.':
+    '没有行，并且既没有加载也没有出错时显示的内容：一个 `Empty`。',
+  'What shows when there is no item, and nothing is loading or failed: `No members yet`.':
+    '没有项目，并且既没有加载也没有出错时显示的内容，例如 `No members yet`。',
+  'What is on its way, when `Loading` says too little: `Loading the members`.':
+    '`Loading` 说得不够时，写明正在获取什么，例如 `Loading the members`。',
+  'Shows at once. Else it waits 0.3 seconds, so that a quick answer does not flicker.':
+    '立即显示。否则等 0.3 秒，让很快返回的结果不闪烁。',
+  'In the middle of the room it has, for a card or a panel that has nothing else yet.':
+    '显示在可用空间的中央，用于还没有其他内容的卡片或面板。',
+  'What could not be fetched, for the user: `The members could not be loaded.`':
+    '告诉用户什么内容没有取到，例如 `The members could not be loaded.`',
+  'Shows the button that tries again, and is called when it is pressed.':
+    '显示重试按钮，按下时调用。',
+  'The words of that button: `Try again`.': '该按钮的文字，例如 `Try again`。',
+  'In the middle of the room it has.': '显示在可用空间的中央。',
+  'Interrupts a screen reader. Only when it is the answer to what the user just did.':
+    '打断屏幕阅读器。只在它是对用户刚才操作的回应时使用。',
+  'What the user did is under way: nothing in the area can be changed or pressed until it is over.':
+    '用户的操作正在进行时设置。结束之前，里面的内容不能修改也不能点击。',
+  'What is under way, said to screen readers at once and shown after 0.3 seconds: `Saving`. Left out, the area only stops, for where a `Button` with `busy` beside it already says it.':
+    '正在做什么，例如 `Saving`。会立即告知屏幕阅读器，0.3 秒后显示在画面上。省略时只停住区域，用于旁边带 `busy` 的 `Button` 已经说明的地方。',
+  'Shows a button that stops what is under way, and is called when it is pressed.':
+    '显示一个停止当前操作的按钮，按下时调用。',
+  'The words of that button: `Cancel`.': '该按钮的文字，例如 `Cancel`',
+  'Stops the whole page, with nothing inside it. Only for what must not be interrupted, such as a payment: give it `onCancel` whenever stopping is possible. Escape presses that button.':
+    '停住整个页面，里面不放任何内容。只用于付款这类不能被打断的操作。只要可以停止，就传入 `onCancel`。按 Escape 等于按下该按钮。',
+  'The form, or the part of the page, that waits. Not with `page`.':
+    '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
+  'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
+    '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '初始的图，用于由编辑器自己保存图的情况。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    '下载文件的名称，不含 `.drawio`。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '只供查看：可以移动、缩放和下载，不能修改。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用自己的文字替换内置文字：`{ save: 'Publish' }`。",
+  "The keys: `numberKeys`, `decimalKeys`, `latinKeys`, `kanaKeys`, or a layout of the app's own.":
+    '按键：`numberKeys`、`decimalKeys`、`latinKeys`、`kanaKeys`，或应用自己的布局。',
+  'The id of the field it types into. The keyboard of the device then stays away from that field. Without one it types into the field that has the focus, or had it last.':
+    '它输入到的输入框的 id。设备键盘不会在该输入框弹出。不传时，它输入到有焦点的输入框，或最后有过焦点的输入框。',
+  'What it is, for screen readers.': '说明它是什么，供屏幕阅读器使用。',
+  'The typing keys stand at other places each time, so that nobody reads a PIN from where the fingers go. Each key still says what it types.':
+    '输入字符的键每次都在不同的位置，别人就无法从手指的位置读出 PIN 码。每个键仍然会报出它输入的字符。',
+  'Lets the keyboard of the device come up too for the field named by `for`.':
+    '让设备键盘也在 `for` 指定的输入框弹出。',
+  'Hears every key, also where there is no field: a game, a pad of its own.':
+    '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
+  'What the enter key does in a one-line field. Without it the form of the field is sent.':
+    '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'Whose picture it is. Its first letters show while there is none.':
+    '图片属于谁。没有图片时显示名字的首字母。',
+  'The picture as it is kept now.': '当前保存的图片。',
+  'Gets the picture that was cut, to send it where the app keeps pictures. While its promise is not settled the button turns; when it rejects, the person is told and can press again.':
+    '接收裁剪好的图片，由应用把它发送到保存图片的地方。返回的 Promise 结束之前，按钮显示等待状态；被拒绝时会告知用户，并且可以再按一次。',
+  'With it there is a button that takes the picture away. It waits and fails as `onSave` does.':
+    '传入后会出现删除图片的按钮。等待和失败的方式与 `onSave` 相同。',
+  'The sides of the saved picture, in pixels.': '保存的图片的边长，单位为像素。',
+  'Its format, or several, the best first: a browser that cannot write one takes the next.':
+    '保存的格式。可以传入多个，按优先顺序排列：浏览器无法写出某个格式时，使用下一个。',
+  'From 0 to 1, for WebP and JPEG.': 'WebP 和 JPEG 的质量，取 0 到 1。',
+  'The files that can be chosen, as in HTML: `image/png,image/jpeg`.':
+    '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
+  'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
+    '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'A button that takes a photo with the camera of the device, where it has one.':
+    '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
+  'A line below the buttons: `PNG, JPEG or WebP`.':
+    '按钮下方的一行文字，例如 `PNG, JPEG or WebP`。',
+  'What `useImageCrop` gave for the picture.': '`useImageCrop` 为这张图片返回的内容。',
+  'What is being cut, for screen readers: `Profile picture`.':
+    '正在裁剪的内容的名称，供屏幕阅读器使用，例如 `Profile picture`。',
+  'The frame is a circle, as an `Avatar` is shown. The file that is written is still a square.':
+    '框是圆形，与 `Avatar` 显示的形状相同。写出的文件仍是方形。',
+  "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
+    "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
 };

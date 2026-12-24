@@ -242,7 +242,9 @@ first. The browser plays the first it can. As of December 2026:
 | AVI, WMV, FLV, MPEG    | No browser                                                               |
 
 When none of the files can be played, the player says which formats they are and links the first file for download. `fallback`
-replaces that message, and `onError` tells the app why: `'unsupported'`, `'decode'`, `'network'` or `'aborted'`.
+replaces that message, and `onError` tells the app why: `'unsupported'`, `'decode'`, `'network'` or `'aborted'`. `error` changes only
+the sentence and keeps the buttons. Give it as well for what the player cannot know, such as a library that gave up, and take it away
+in `onRetry`.
 
 ### Formats the browser does not know
 
@@ -384,4 +386,5 @@ a little behind fast scrolling.
 ## Other shapes
 
 - A face or a logo with a name: [`Avatar`](./data.md)
+- A picture that people cut or turn, or their own profile picture: [Cropping and profile pictures](./cropping.md)
 - A video, a map or a frame that should keep its shape: [`AspectRatio`](./layout.md#a-box-that-keeps-its-shape)

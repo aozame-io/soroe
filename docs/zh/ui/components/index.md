@@ -32,6 +32,8 @@
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
+- `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
+- `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
 ## 在页面上方打开 {#open-something-over-the-page}
@@ -48,7 +50,9 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
+- `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`：[图片和视频](./media.md)
+- `Keyboard`：[屏幕键盘](./keyboard.md)
 
 ## 组织页面 {#arrange-the-page}
 
@@ -60,4 +64,8 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`：[音乐](./music.md)
 
-<!-- translated from: 1d10b407eeba -->
+## 计时 {#keep-the-time}
+
+- `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
+
+<!-- translated from: 32272be2a8e4 -->

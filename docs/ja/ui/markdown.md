@@ -3,7 +3,7 @@
 `@soroe/markdown` は Markdown で書いた文章を Soroe UI の見た目で表示します。Soroe UI とは別のパッケージなので、Markdown を使わないアプリには何も入りません。
 
 > `@soroe/markdown` はまだ npm にありません。名前を登録したあとの最初の版から入ります。それまではリポジトリの
-> `packages/markdown` にあります。[Markdown エディター](./markdown-editor.md)は同じパッケージに入っています。リッチテキストのエディターも同じ場所で作っています。
+> `packages/markdown` にあります。[Markdown エディター](./markdown-editor.md)と[リッチテキストエディター](./rich-text-editor.md)は同じパッケージに入っています。
 
 ```sh
 bun add @soroe/markdown @soroe/ui
@@ -124,4 +124,4 @@ hono/jsx がサーバーで描き、CSS のバンドラーが無いページで�
 Markdown を読むのは [marked](https://github.com/markedjs/marked) です。使うのは読む部分だけで、HTML を書く部分は使いません。
 パッケージの中に入っているので、ほかに入れるものはありません。Markdown を表示するアプリのスクリプトは、圧縮した大きさで約 22 KB 増えます。
 
-<!-- translated from: dbe9eea516f0 -->
+<!-- translated from: 314a2c7045b2 -->

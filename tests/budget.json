@@ -17,13 +17,13 @@
     },
     "@soroe/icons": {
       "files": 16,
-      "unpackedKB": 929,
-      "packedKB": 130
+      "unpackedKB": 926,
+      "packedKB": 131
     },
     "@soroe/soroe": {
       "files": 1187,
       "unpackedKB": 5653,
-      "packedKB": 1528
+      "packedKB": 1575
     },
     "@soroe/ui": {
       "files": 1400,

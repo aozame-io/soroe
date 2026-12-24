@@ -1,18 +1,24 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { jaCrop } from './wordsCrop';
 import { errorsJa } from './wordsErrors';
+import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMusic } from './wordsMusic';
+import { jaTime } from './wordsTime';
 import { jaVideo } from './wordsVideo';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaCrop,
   ...jaVoice,
   ...jaMusic,
   ...jaMedia,
   ...jaVideo,
+  ...jaKeyboard,
+  ...jaTime,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',

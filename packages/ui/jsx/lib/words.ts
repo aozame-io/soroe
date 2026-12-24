@@ -4,17 +4,23 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { enTime, type TimeWords } from './wordsTime';
 import { enVideo, type VideoWords } from './wordsVideo';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  CropWords &
   VoiceWords &
   MusicWords &
-  VideoWords &
-  MediaWords & {
+  MediaWords &
+  KeyboardWords &
+  TimeWords &
+  VideoWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -129,10 +135,13 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enCrop,
   ...enVoice,
   ...enMusic,
   ...enMedia,
   ...enVideo,
+  ...enKeyboard,
+  ...enTime,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',

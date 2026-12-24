@@ -248,4 +248,6 @@ export const zh: Record<keyof typeof ja, string> = {
   'Actions for Buy milk': '“买牛奶”的操作',
   'Actions for Water the plants': '“给植物浇水”的操作',
   'Actions for Call Ada': '“给 Ada 打电话”的操作',
+  'Until the new year': '距离新年',
+  'Until the sale': '距离促销',
 };

@@ -95,6 +95,21 @@ describe('a video with a library of the app', () => {
     expect(attach).not.toHaveBeenCalled();
     expect(all('.soroe-failed')).toHaveLength(1);
   });
+  test('the app says what only its library knows, and takes it back when the user tries again', async () => {
+    const stop = mock(() => {});
+    const attach = mock(() => stop);
+    const onRetry = mock(() => {});
+    const onError = mock((_kind: string): void => {});
+    const given = { sources: STREAMS, title: 'Harbor talk', attach, onRetry, onError };
+    draw(ui.Video, { ...given, error: 'The stream has ended.' });
+    faked({ networkState: 3 });
+    gaveUp();
+    await settle();
+    expect(one('.soroe-failed p').textContent).toBe('The stream has ended.');
+    expect(onError).not.toHaveBeenCalled();
+    all('.soroe-failed button').at(0)?.click();
+    expect([onRetry, stop, attach].map((called) => called.mock.calls.length)).toEqual([1, 1, 2]);
+  });
   test('a library that knows none of the files leaves the message', async () => {
     const attach = mock(() => undefined);
     draw(ui.Video, { sources: STREAMS, title: 'Harbor talk', attach });

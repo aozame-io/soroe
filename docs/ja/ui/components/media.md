@@ -242,6 +242,8 @@ export default function Lesson() {
 どのファイルも再生できないとき、プレイヤーは形式の名前を伝えて、最初のファイルをダウンロードするリンクを出します。`fallback` を渡すと
 このメッセージの代わりになります。`onError` は、理由を `'unsupported'`・`'decode'`・`'network'`・`'aborted'`
 のどれかでアプリに伝えます。
+`error` を渡すと、ボタンはそのままで文だけが変わります。つないだライブラリーの失敗のように、プレイヤーには分からない失敗もこれで伝え、
+`onRetry` で消します。
 
 ### ブラウザーが対応していない形式 {#formats-the-browser-does-not-know}
 
@@ -383,6 +385,7 @@ export default function App() {
 ## ほかの形 {#other-shapes}
 
 - 名前のある顔やロゴ: [`Avatar`](./data.md)
+- 使う人が切り抜いたり回したりする画像、プロフィール画像: [切り抜きとプロフィール画像](./cropping.md)
 - 形を保ちたい動画、地図、フレーム: [`AspectRatio`](./layout.md#a-box-that-keeps-its-shape)
 
-<!-- translated from: b6b3401d11dc -->
+<!-- translated from: c768cd81b9a9 -->

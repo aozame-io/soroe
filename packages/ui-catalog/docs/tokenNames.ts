@@ -127,6 +127,7 @@ export const TOKENS = {
     '--soroe-motion-fast': 'Hover, switches, small turns',
     '--soroe-motion-slow': 'What appears or moves',
     '--soroe-motion-loop': 'What repeats while something runs (one round)',
+    '--soroe-motion-wait': 'How long loading may take before anything says so',
   },
 } as const satisfies Record<string, Record<`--soroe-${string}`, string>>;
 

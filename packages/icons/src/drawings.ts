@@ -21,6 +21,8 @@ export const chevronsUpDown = 'M5 6l3-3 3 3M5 10l3 3 3-3';
 export const chevronsLeft = 'M12.5 4l-4 4 4 4M7.5 4l-4 4 4 4';
 export const chevronsRight = 'M3.5 4l4 4-4 4M8.5 4l4 4-4 4';
 export const cornerDownLeft = 'M13.5 3v4.5a2 2 0 0 1-2 2h-9M6 6 2.5 9.5 6 13';
+export const backspace =
+  'M6 3.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6L2 8ZM8.25 6.25l3 3M11.25 6.25l-3 3';
 export const undo = 'M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7';
 export const redo = 'M10.5 3l3 3-3 3M13.5 6h-7a4 4 0 0 0 0 8H9';
 export const reload = 'M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.5H11';
@@ -183,6 +185,9 @@ export const eyedropper =
   'M9 4.5l2.5 2.5L6 12.5l-3 1 1-3ZM8 3.5l4.5 4.5M10.2 5.8l2-2a1.2 1.2 0 0 0-1.7-1.7L8.5 4';
 export const ruler = 'M2 11l9-9 3 3-9 9ZM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5M4 10l.8.8';
 export const angle = 'M3 2.5v11h11M3 8a5.5 5.5 0 0 1 5.5 5.5M3 13.5l8-8';
+export const rotateLeft = 'M6 7h8v7H6ZM11 2.5H6A3.5 3.5 0 0 0 2.5 6v3M1 7.5 2.5 9 4 7.5';
+export const rotateRight = 'M2 7h8v7H2ZM5 2.5h5A3.5 3.5 0 0 1 13.5 6v3M15 7.5 13.5 9 12 7.5';
+export const flipHorizontal = 'M6 3.5v9H1.5ZM10 3.5v9h4.5ZM8 1.5v2M8 7v2M8 12.5v2';
 export const rotate3d =
   'M14.5 8c0 1.5-2.9 2.8-6.5 2.8S1.5 9.5 1.5 8 4.4 5.2 8 5.2 14.5 6.5 14.5 8ZM8 1.5c1.6 0 2.8 2.9 2.8 6.5S9.6 14.5 8 14.5 5.2 11.6 5.2 8 6.4 1.5 8 1.5Z';
 

@@ -246,4 +246,6 @@ export const ja = {
   'Actions for Buy milk': '「牛乳を買う」の操作',
   'Actions for Water the plants': '「植物に水をやる」の操作',
   'Actions for Call Ada': '「エイダに電話する」の操作',
+  'Until the new year': '新年まで',
+  'Until the sale': 'セールまで',
 };

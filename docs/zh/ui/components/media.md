@@ -239,7 +239,8 @@ export default function Lesson() {
 | AVI、WMV、FLV、MPEG | 没有浏览器能播放                                             |
 
 所有文件都无法播放时，播放器会说明它们是什么格式，并给出第一个文件的下载链接。`fallback` 会代替这条提示，`onError` 会把原因告诉应用：
-`'unsupported'`、`'decode'`、`'network'` 或 `'aborted'`。
+`'unsupported'`、`'decode'`、`'network'` 或 `'aborted'`。`error` 只替换提示文字，按钮保持不变。播放器无法得知的失败（例如所用的库出错）
+也用它来说明，并在 `onRetry` 中去掉。
 
 ### 浏览器不认识的格式 {#formats-the-browser-does-not-know}
 
@@ -372,6 +373,7 @@ export default function App() {
 ## 其他形状 {#other-shapes}
 
 - 带名字的头像或标志：[`Avatar`](./data.md)
+- 由用户裁剪或旋转的图片、头像：[裁剪和头像](./cropping.md)
 - 需要保持形状的视频、地图或框架：[`AspectRatio`](./layout.md#a-box-that-keeps-its-shape)
 
-<!-- translated from: b6b3401d11dc -->
+<!-- translated from: c768cd81b9a9 -->

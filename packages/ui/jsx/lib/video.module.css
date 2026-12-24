@@ -58,7 +58,7 @@
 /* Only after a moment, so that a quick start shows none. */
 .waiting {
   opacity: 0;
-  animation: soroe-video-shown 0s calc(var(--soroe-motion-fast) * 2) forwards;
+  animation: soroe-video-shown 0s var(--soroe-motion-wait) forwards;
 }
 
 @keyframes soroe-video-shown {

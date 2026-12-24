@@ -34,7 +34,9 @@ import type { App } from '../app';
 import { state } from '../state';
 import { isHeld, runInteractions, setAutoplay } from '../toolbar/autoplay';
 import { copy } from '../ui';
+import { Awaited } from './awaited';
 import { CallTree } from './callTree';
+import { isAwaited, isPlayAwaited } from './isAwaited';
 import { PLAY_TONES } from './playTones';
 
 import s from './panels.module.css';
@@ -145,7 +147,9 @@ function Step({ step, onGoTo }: { step: PlayStep; onGoTo: (() => void) | undefin
 export function InteractionsPanel({ app }: { app: App }) {
   const { play } = state;
   if (play === undefined)
-    return (
+    return isPlayAwaited() ? (
+      <Awaited />
+    ) : (
       <Empty>{tNodes('This story has no {play} function.', { play: <code>play</code> })}</Empty>
     );
   const { status, steps, error } = play;
@@ -203,6 +207,7 @@ function LineNumbers({ code }: { code: string }) {
 
 export function CodePanel() {
   const { source } = state;
+  if (isAwaited()) return <Awaited />;
   if (source === undefined || source.code === '') return <Empty>{t('No source available.')}</Empty>;
   const { code, language } = source;
   return (

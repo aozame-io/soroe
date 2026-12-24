@@ -62,6 +62,10 @@ export type VideoProps = {
   onTheaterChange?: ((theater: boolean) => void) | undefined;
   /** What to show when it cannot be played, in place of the message and the download link. */
   fallback?: ReactNode;
+  /** Said in place of our message, with the same buttons. Also for what only the app knows, such as a failure of its library. */
+  error?: ReactNode;
+  /** Called when the button that tries again is pressed: take a given `error` away here. */
+  onRetry?: (() => void) | undefined;
   /** Called when it cannot be played, with why. */
   onError?: ((kind: MediaErrorKind) => void) | undefined;
   onEnded?: (() => void) | undefined;
@@ -93,6 +97,8 @@ export function Video({
   theater = false,
   onTheaterChange,
   fallback,
+  error,
+  onRetry,
   onError,
   onEnded,
   className,
@@ -109,7 +115,9 @@ export function Video({
   const captions = useCaptions(video, tracks.length);
   const own: MediaErrorKind | undefined = noSource.taken ? undefined : state.error;
   const failed = own ?? (noSource.none ? 'unsupported' : undefined);
-  const waits = state.waiting && failed === undefined;
+  // What the app says counts too: a library that gave up does not tell the video
+  const isOut = failed !== undefined || error !== undefined;
+  const waits = state.waiting && !isOut;
 
   useChange(failed, (kind) => onError?.(kind));
   useChange(state.ended || undefined, () => onEnded?.());
@@ -202,14 +210,15 @@ export function Video({
             {words.buffering}
           </p>
         ) : null}
-        {failed === undefined ? null : (
+        {isOut ? (
           <div className={s['failed']} role="status">
             {fallback ?? (
               <>
                 <p>
-                  {failed === 'unsupported' && first !== undefined
-                    ? words.cannotPlayVideo(files.map(formatOf).join(', '))
-                    : words.cannotLoad}
+                  {error ??
+                    (failed === 'unsupported' && first !== undefined
+                      ? words.cannotPlayVideo(files.map(formatOf).join(', '))
+                      : words.cannotLoad)}
                 </p>
                 <div className={s['ways']}>
                   <Button
@@ -218,6 +227,7 @@ export function Video({
                       if (noSource.again())
                         video?.addEventListener('canplay', controls.play, { once: true });
                       else controls.retry();
+                      onRetry?.();
                     }}
                   >
                     {words.retry}
@@ -232,12 +242,12 @@ export function Video({
               </>
             )}
           </div>
-        )}
+        ) : null}
       </div>
       <VideoBar
         state={state}
         controls={controls}
-        disabled={failed !== undefined}
+        disabled={isOut}
         skipSeconds={skipSeconds}
         rates={rates}
         tracks={tracks}
