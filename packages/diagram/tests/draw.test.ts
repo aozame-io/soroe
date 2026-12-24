@@ -27,7 +27,7 @@ import { cells, PAIR, vertex } from './samples';
 const box = (x: number, y: number, shape = 'rectangle'): Shape =>
   newShape(shape, '1', { x, y, width: 100, height: 60 });
 function wayOf(a: Shape, b: Shape, change: Partial<Line> = {}): Point[] {
-  const line = { ...newLine('1', endAt(a.id), endAt(b.id)), ...change };
+  const line = { ...newLine('1', endAt(a.id), endAt(b.id), 'orthogonal'), ...change };
   const placed = new Map(
     [a, b].map((shape) => [shape.id, { shape, box: shape.box, rotation: shape.rotation }]),
   );

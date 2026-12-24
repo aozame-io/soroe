@@ -3,6 +3,7 @@ import { grow, middle, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
+import { routeFor } from '../file/fresh';
 import { richOf, type Page, type Shape, type Thing } from '../model';
 import type { Placed } from '../shapes/place';
 import { arranging } from './arranging';
@@ -142,7 +143,10 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     },
     /** A copy of the chosen shape beside it, with a line to it. */
     continue(side: Side, id = editor.selection()[0]): void {
-      const next = id === undefined ? undefined : continuedTo(editor.page(), id, side);
+      const next =
+        id === undefined
+          ? undefined
+          : continuedTo(editor.page(), id, side, routeFor(editor.diagram()));
       if (next === undefined) return;
       editor.edit(() => next.page, { select: [next.id] });
       show();

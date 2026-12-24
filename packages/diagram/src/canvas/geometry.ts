@@ -56,6 +56,10 @@ export const holds = (box: Box, { x, y }: Point): boolean =>
 export const holdsBox = (outer: Box, inner: Box): boolean =>
   cornersOf(inner).every((corner) => holds(outer, corner));
 
+/** Whether they have a part in common, and not only an edge. */
+export const overlaps = (a: Box, b: Box): boolean =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
 export const sameBox = (a: Box, b: Box): boolean =>
   a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 

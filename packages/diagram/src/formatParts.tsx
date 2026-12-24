@@ -54,6 +54,8 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
   );
 }
 
+const ROUTES = ['straight', 'orthogonal', 'around'] as const;
+
 /** The way of lines, and what stands at their ends. */
 export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line }) {
   const set = (change: Partial<Line>): void => {
@@ -70,12 +72,16 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
         label={words.route}
         value={route}
         options={[
+          ['around', words.routes.around],
           ['orthogonal', words.routes.orthogonal],
           ['straight', words.routes.straight],
           ['curved', words.routes.curved],
         ]}
         onChange={(to) =>
-          set({ curved: to === 'curved', route: to === 'straight' ? 'straight' : 'orthogonal' })
+          set({
+            curved: to === 'curved',
+            route: ROUTES.find((one) => one === to) ?? 'orthogonal',
+          })
         }
       />
       {(['start', 'end'] as const).map((end) => (

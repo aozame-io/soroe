@@ -92,7 +92,12 @@ export const en: DiagramWords = {
   height: 'Height',
   rotation: 'Rotation',
   route: 'Route',
-  routes: { straight: 'Straight', orthogonal: 'Right angles', curved: 'Curved' },
+  routes: {
+    straight: 'Straight',
+    orthogonal: 'Right angles',
+    around: 'Around shapes',
+    curved: 'Curved',
+  },
   lineStart: 'Start',
   lineEnd: 'End',
   way: 'Way of the line',

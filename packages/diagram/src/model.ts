@@ -121,7 +121,8 @@ export type End = {
   readonly point: Point | undefined;
 };
 export type Arrow = { readonly head: string; readonly size: number; readonly filled: boolean };
-type Route = 'straight' | 'orthogonal';
+/** `around` has right angles too, and goes around the shapes in between. */
+type Route = 'straight' | 'orthogonal' | 'around';
 
 export type Line = Common & {
   readonly kind: 'line';

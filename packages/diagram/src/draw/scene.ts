@@ -1,6 +1,8 @@
 /** A page as it is drawn: where everything is, the ways of the lines, and the marks. */
 import { add, boxAround, sameBox, type Box, type Point } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
+import { answersAfter, changesIn, type Changes } from '../lines/changes';
+import { askedAgain, askingFor, obstaclesOf, type Asked, type Obstacles } from '../lines/obstacles';
 import { routeOf, besideLine } from '../lines/route';
 import { shiftOf, wayShift } from '../lines/shift';
 import type { End, Line, Page, Shape, Thing } from '../model';
@@ -24,6 +26,8 @@ export type Laid = {
   readonly from: Placed | undefined;
   readonly to: Placed | undefined;
   readonly origin: Point;
+  /** What a line that goes around shapes asked about them. */
+  readonly asked: readonly Asked[] | undefined;
 };
 export type Scene = {
   readonly page: Page;
@@ -132,6 +136,29 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     const id = seenAs(family, end.thing);
     return id === end.thing ? end : { ...end, thing: id, at: undefined };
   };
+  let known: Obstacles | undefined;
+  const obstacles = (): Obstacles => {
+    known ??= obstaclesOf(family, placed.values());
+    return known;
+  };
+  let changes: Changes | undefined;
+  const changesSince = (scene: Scene): Changes => {
+    changes ??= changesIn(scene, placed);
+    return changes;
+  };
+  /** How far the way of a line is from where it was; none when it has to be looked for. */
+  const movedBy = (
+    was: Laid,
+    now: Pick<Laid, 'line' | 'from' | 'to' | 'origin'>,
+  ): Point | undefined => {
+    if (was.line !== now.line || endsOnLine(now.line)) return undefined;
+    const isStill =
+      was.from === now.from &&
+      was.to === now.to &&
+      was.origin.x === now.origin.x &&
+      was.origin.y === now.origin.y;
+    return isStill ? ZERO : wayShift(now.line, was, now);
+  };
   const lay = (line: Line): void => {
     const outer = around(family, line).find((one) => one.kind === 'shape');
     const box = outer === undefined ? undefined : placed.get(outer.id)?.box;
@@ -140,24 +167,6 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
       const { thing } = asSeen(end);
       return thing === undefined ? undefined : placed.get(thing);
     });
-    const was = before?.lines.get(line.id);
-    if (
-      was?.line === line &&
-      was.from === from &&
-      was.to === to &&
-      was.origin.x === origin.x &&
-      was.origin.y === origin.y &&
-      !endsOnLine(line)
-    ) {
-      lines.set(line.id, was);
-      return;
-    }
-    const by = was?.line === line ? wayShift(line, was, { from, to }) : undefined;
-    if (was !== undefined && by !== undefined) {
-      const points = was.points.map((point) => add(point, by));
-      lines.set(line.id, { line, points, from, to, origin });
-      return;
-    }
     const drawn = onSheet(line, origin);
     /** An end at another line is at the middle of that. */
     const settledEnd = (end: End): End => {
@@ -166,11 +175,28 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
         ? end
         : { thing: undefined, at: undefined, point: besideLine(other.points, ZERO) };
     };
-    const points = routeOf(
-      { ...drawn, from: settledEnd(asSeen(drawn.from)), to: settledEnd(asSeen(drawn.to)) },
-      (id) => placed.get(id),
-    );
-    lines.set(line.id, { line, points, from, to, origin });
+    const settled = {
+      ...drawn,
+      from: settledEnd(asSeen(drawn.from)),
+      to: settledEnd(asSeen(drawn.to)),
+    };
+    const ends = [from ?? settled.from.point, to ?? settled.to.point];
+    const was = before?.lines.get(line.id);
+    const by = was === undefined ? undefined : movedBy(was, { line, from, to, origin });
+    if (before !== undefined && was !== undefined && by !== undefined) {
+      const asked =
+        was.asked &&
+        (answersAfter(changesSince(before), was.asked, by) ??
+          askedAgain(obstacles(), line, { ends, asked: was.asked, by }));
+      if (was.asked === undefined || asked !== undefined) {
+        const points = by === ZERO ? was.points : was.points.map((point) => add(point, by));
+        lines.set(line.id, by === ZERO ? was : { line, points, from, to, origin, asked });
+        return;
+      }
+    }
+    const asking = line.route === 'around' ? askingFor(obstacles(), line, ends) : undefined;
+    const points = routeOf(settled, (id) => placed.get(id), asking?.walls);
+    lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked });
   };
   const endsOnLine = (line: Line): boolean =>
     [line.from.thing, line.to.thing].some(

@@ -94,7 +94,7 @@ export type DiagramWords = {
   height: string;
   rotation: string;
   route: string;
-  routes: { straight: string; orthogonal: string; curved: string };
+  routes: { straight: string; orthogonal: string; around: string; curved: string };
   lineStart: string;
   lineEnd: string;
   way: string;

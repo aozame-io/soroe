@@ -135,12 +135,17 @@ describe('copies', () => {
     expect(await fromClipboard('%3CmxGraphModel%E0')).toBeUndefined();
   });
   test('one after another on the same side stand in a row', async () => {
-    const first = continuedTo(await read(PAIR), 'b', 's');
-    const second = continuedTo(first?.page ?? pageOf({ pages: [], kept: undefined }), 'b', 's');
+    const first = continuedTo(await read(PAIR), 'b', 's', 'orthogonal');
+    const second = continuedTo(
+      first?.page ?? pageOf({ pages: [], kept: undefined }),
+      'b',
+      's',
+      'orthogonal',
+    );
     if (first === undefined || second === undefined) throw new Error('none made');
     expect(shapeIn(second.page, first.id).box).toMatchObject({ x: 300, y: 160 });
     expect(shapeIn(second.page, second.id).box).toMatchObject({ x: 420, y: 160 });
-    expect(continuedTo(second.page, 'l', 's')).toBeUndefined();
+    expect(continuedTo(second.page, 'l', 's', 'orthogonal')).toBeUndefined();
   });
 });
 

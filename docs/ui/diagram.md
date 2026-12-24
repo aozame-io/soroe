@@ -163,6 +163,18 @@ straight way is gone. The dot below its text moves the text along the line, or b
 The format panel does the same without a mouse. “Way of the line” has the place of each corner in numbers, and
 buttons that add a corner, turn the line around, and let it find its own way again.
 
+## Lines that go around shapes
+
+“Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved. A line around
+shapes keeps 10 pixels away from the shapes that are not its own ends, or less where there is less room. It takes the way with the fewest corners, and looks
+for another one as soon as a shape is moved into it. Where the shapes leave no way out, it goes across them.
+
+New lines go around shapes. In a drawing that came from a `.drawio` file they have right angles, since diagrams.net
+does not know this kind of line: there, a line around shapes is drawn with right angles, straight across what is in
+between. The file keeps the choice, and here the line goes around again.
+
+A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
+
 ## Lining up, groups and layers
 
 With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the
@@ -312,6 +324,14 @@ From 300 shapes and lines on, only those in and around the part in sight are put
 the view comes near them. The overview, the search and the saved files always have everything. In a test of your own,
 bring a shape into sight before you look for its element.
 
+## Where WebAssembly is not allowed
+
+The ways of the lines are worked out by a small program in WebAssembly, which is part of the script: there is no file
+to put anywhere. A page whose Content-Security-Policy names `script-src` has to allow it with `'wasm-unsafe-eval'`.
+
+Without it, and in a browser that cannot start the program, the editor works all the same, but lines go around their
+own two shapes only. The files stay as they are.
+
 ## On a server
 
 The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
@@ -320,7 +340,7 @@ after `@soroe/ui/styles.css`.
 
 ## Not here yet
 
-Lines that go around other shapes, the icons of cloud services, and working on a drawing together.
+The icons of cloud services, and working on a drawing together.
 
 ## Props
 

@@ -107,6 +107,7 @@ export const ja: DiagramWords = {
   routes: {
     straight: '直線',
     orthogonal: '直角',
+    around: '図形をよける',
     curved: '曲線',
   },
   lineStart: '始点',

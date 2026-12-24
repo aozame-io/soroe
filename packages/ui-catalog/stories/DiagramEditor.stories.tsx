@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { empty, order, signIn, sequence } from './sampleDiagram';
+import { around, empty, order, signIn, sequence } from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -123,6 +123,15 @@ export const SequenceDiagram: Story = {
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
     await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
     await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
+  }),
+};
+
+/** New lines go around the shapes in between, and find another way when a shape is moved into theirs. */
+export const AroundShapes: Story = {
+  args: { label: 'Around shapes', defaultDiagram: around },
+  play: inEnglish(async ({ canvas }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(9));
   }),
 };
 

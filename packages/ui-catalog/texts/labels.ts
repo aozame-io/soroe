@@ -2,9 +2,11 @@
  * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
  * are names in the code, and stay as they are.
  */
+import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
+import { DIAGRAM_JA, DIAGRAM_ZH } from './labelsDiagram';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
@@ -87,8 +89,10 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DASHBOARD_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
+    ...DIAGRAM_JA,
     ...FILES_JA,
     ...PHONE_JA,
+    ...ASSISTANT_JA,
   },
   zh: {
     ...NAMES_ZH,
@@ -98,7 +102,9 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DASHBOARD_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
+    ...DIAGRAM_ZH,
     ...FILES_ZH,
     ...PHONE_ZH,
+    ...ASSISTANT_ZH,
   },
 };
