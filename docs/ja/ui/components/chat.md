@@ -47,7 +47,7 @@ export default function Assistant() {
 
 `ChatMessage` には書いた人の `name` を渡します。読み上げソフトは文字の前に名前を読みます。3 人以上が書く会話では `named` を付けると、メッセージの上に名前が出ます。`mine` を付けると、画面の前の人のメッセージとして反対側に出ます。`plain` は吹き出しを外します。見出しや箇条書きやコードのある長い答えに使います。
 
-メッセージの中身は children に書きます。ただの文字は改行がそのまま出ます。Markdown は、アプリが好きなライブラリで描いて、その結果を入れます。
+メッセージの中身は children に書きます。ただの文字は改行がそのまま出ます。Markdown は、アプリが好きなライブラリで描いて、その結果を入れます。[`Markdown`](../markdown.md) を使うと、[コードに色を付ける](../code.md#markdown)こともできます。
 
 メッセージの下のボタンは `actions` に入れます。`IconButton` と `CopyButton` を使ってください。一緒に届いたファイルは `ChatAttachment` にして `attachments` に入れます。
 
@@ -166,4 +166,4 @@ export default function WithFiles() {
 
 <!-- props: ChatSuggestions -->
 
-<!-- translated from: 09fa1ecbac43 -->
+<!-- translated from: 038f6932a16e -->

@@ -201,6 +201,8 @@ export default function PreviewWithViewers({ files, open, onOpen }: Props) {
 - `view` は、高さの決まった枠の中にファイルを描きます。枠いっぱいに広げ、スクロールは中で行ってください。コンポーネントではなく関数なので、フックは `view` が返すコンポーネントの中で使います
 - `maxBytes` より大きいファイルは開きません。省くと 10 MB です
 
+インストールして使えるビューアーもあります。[`@soroe/code`](../code.md#files) の `codeFiles` は、コード、ただのテキスト、パッチを開きます。
+
 `FileContent` は、1 つのファイルをビューアーでページの中に見せます。詳しい情報の横などに置けます。
 
 <!-- props: FileContent -->
@@ -217,4 +219,4 @@ export default function PreviewWithViewers({ files, open, onOpen }: Props) {
 
 カタログに、ここの部品で作った見本の画面があります。上のフォルダへのリンク、アップロード、共有、移動、ゴミ箱、プレビューがそろっています。[ファイルをコピーし](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)、サーバーへのリクエストを `useStorage.ts` に書きます。
 
-<!-- translated from: afc10e5b246a -->
+<!-- translated from: 8089259cff9e -->
