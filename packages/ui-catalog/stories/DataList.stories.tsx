@@ -25,7 +25,6 @@ import { inEnglish } from './language';
  * - `Avatar`: with the name written beside it, set `isNamed`, so that the name is not read twice.
  *   A picture that cannot be loaded becomes the letters. `square` is for a team or a project
  * - `AvatarGroup`: several people in little room. Past `max`, the rest is a number
- * - `CopyButton`: says that it copied, in words and to screen readers
  * - `CodeBlock`: long lines can be scrolled with the keyboard. Say in `label` what the code is
  * - `Grid`: columns of equal width, as many as fit
  */
@@ -37,7 +36,6 @@ const meta: Meta<DataListProps> = {
     AvatarGroup,
     Code,
     CodeBlock,
-    CopyButton,
     Grid,
     Separator,
     VisuallyHidden,

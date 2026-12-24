@@ -174,15 +174,7 @@ export {
   type TooltipProps,
 } from './lib/overlay';
 export { Avatar, AvatarGroup, type AvatarGroupProps, type AvatarProps } from './lib/avatar';
-export {
-  Code,
-  CodeBlock,
-  CopyButton,
-  DataList,
-  type CodeBlockProps,
-  type CopyButtonProps,
-  type DataListProps,
-} from './lib/data';
+export { Code, CodeBlock, DataList, type CodeBlockProps, type DataListProps } from './lib/data';
 export {
   Grid,
   Separator,
@@ -241,6 +233,7 @@ export { Highlight, type HighlightProps } from './lib/highlight';
 export { Rating, type RatingProps } from './lib/rating';
 export { Calculator, type CalculatorProps } from './lib/calculator';
 export * from './lib/indexTime';
+export * from './lib/indexDevice';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
 export * from './lib/indexFrame';
@@ -249,4 +242,6 @@ export * from './lib/indexEmoji';
 export * from './lib/indexFiles';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
 export * from './lib/indexKeyboard';
+export * from './lib/indexViewers';
+export * from './lib/indexComments';
 export { InstallSteps, type InstallStepsProps } from './lib/installSteps';

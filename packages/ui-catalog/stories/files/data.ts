@@ -151,6 +151,22 @@ export const FIRST: readonly Stored[] = [
     ...own,
   },
   {
+    id: 'stock',
+    parent: 'shop',
+    name: 'Stock.csv',
+    size: 249,
+    modified: '2026-12-21',
+    ...own,
+  },
+  {
+    id: 'order',
+    parent: 'shop',
+    name: 'First order.json',
+    size: 334,
+    modified: '2026-12-20',
+    owner: 'Ben Okafor',
+  },
+  {
     id: 'old',
     parent: null,
     name: 'Old price list.xlsx',

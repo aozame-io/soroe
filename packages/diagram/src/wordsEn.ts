@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
+import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
@@ -28,6 +29,7 @@ export const en: DiagramWords = {
   lineUp: 'Line up',
   ...LAYOUT_WORDS.en,
   ...ABOUT_WORDS.en,
+  ...EFFECT_WORDS.en,
   ...TABLE_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...FROM_TEXT_WORDS.en,

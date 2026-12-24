@@ -9,12 +9,12 @@ import { findAll } from './search';
 const ALL = 'soroe-pdf-found';
 const NOW = 'soroe-pdf-current';
 
-type Piece = { node: Text; start: number };
+export type Piece = { node: Text; start: number };
 
 const isText = (node: Node): node is Text => node.nodeType === 3;
 
 /** The text of a page as the engine tells it: the spans one after the other, a line end where pdf.js put one. */
-function piecesOf(element: HTMLElement): { text: string; pieces: Piece[] } {
+export function piecesOf(element: HTMLElement): { text: string; pieces: Piece[] } {
   const walker = element.ownerDocument.createTreeWalker(element, 5 /* elements and texts */);
   const pieces: Piece[] = [];
   let text = '';
@@ -34,17 +34,32 @@ function placeOf(pieces: readonly Piece[], at: number): [node: Text, offset: num
   return [piece.node, Math.max(0, Math.min(at - piece.start, piece.node.length))];
 }
 
+/** The range of a part of the text of a painted page. */
+export function rangeOf(
+  element: HTMLElement,
+  pieces: readonly Piece[],
+  [start, end]: readonly [number, number],
+): Range | undefined {
+  const [from, to] = [placeOf(pieces, start), placeOf(pieces, end)];
+  if (from === undefined || to === undefined) return undefined;
+  const range = element.ownerDocument.createRange();
+  range.setStart(...from);
+  range.setEnd(...to);
+  return range;
+}
+
 /** A range for each place the query is found on a painted page, in the order of the text. */
 export function rangesOf(element: HTMLElement, query: string): Range[] {
   const { text, pieces } = piecesOf(element);
-  return findAll(text, query).flatMap(([start, end]) => {
-    const [from, to] = [placeOf(pieces, start), placeOf(pieces, end)];
-    if (from === undefined || to === undefined) return [];
-    const range = element.ownerDocument.createRange();
-    range.setStart(...from);
-    range.setEnd(...to);
-    return [range];
-  });
+  return findAll(text, query).flatMap((part) => rangeOf(element, pieces, part) ?? []);
+}
+
+/** Scrolls so that a box on a page is in the window, when it is not wholly there. */
+export function reveal(scroller: HTMLElement, box: DOMRect): void {
+  const frame = scroller.getBoundingClientRect();
+  if (box.top < frame.top || box.bottom > frame.bottom)
+    scroller.scrollTop += box.top - frame.top - scroller.clientHeight / 3;
+  scroller.scrollLeft += Math.min(0, box.left - frame.left) + Math.max(0, box.right - frame.right);
 }
 
 type Painter = {

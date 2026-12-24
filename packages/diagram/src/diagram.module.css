@@ -135,6 +135,23 @@
   background: light-dark(#fff, #1a1a1a);
 }
 
+/* What moves along lines (draw/flow.ts, which has the same rule for files) */
+@keyframes flow {
+  from {
+    stroke-dashoffset: var(--flow);
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas[data-flow="on"] .paper [data-flow] {
+    animation: flow var(--time) linear var(--wait) infinite var(--way);
+  }
+}
+
 .paper [data-thing] {
   cursor: move;
 }

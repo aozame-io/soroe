@@ -2,6 +2,7 @@
 import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { DownloadKind } from './downloads';
+import type { EffectWords } from './effectWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
@@ -18,6 +19,7 @@ export type ShapeWords = Readonly<Record<string, string>>;
 type ArrowWords = Readonly<Record<string, string>>;
 
 export type DiagramWords = AboutWords &
+  EffectWords &
   FromTemplateWords &
   FromTextWords &
   LayoutWords &
@@ -218,6 +220,8 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
+    sketchFills: { ...words.sketchFills, ...own.sketchFills },
+    flows: { ...words.flows, ...own.flows },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },

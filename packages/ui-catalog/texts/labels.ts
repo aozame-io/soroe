@@ -6,7 +6,9 @@ import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
 import { CODE_JA, CODE_ZH } from './labelsCode';
+import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
+import { DEVICE_JA, DEVICE_ZH } from './labelsDevice';
 import { DIAGRAM_JA, DIAGRAM_ZH } from './labelsDiagram';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { NAMES_JA } from './labelsJa';
@@ -92,9 +94,11 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MEDIA_JA,
     ...MESSAGES_JA,
     ...DASHBOARD_JA,
+    ...DEVICE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
     ...CODE_JA,
+    ...COMMENTS_JA,
     ...DIAGRAM_JA,
     ...FILES_JA,
     ...PHONE_JA,
@@ -106,9 +110,11 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MEDIA_ZH,
     ...MESSAGES_ZH,
     ...DASHBOARD_ZH,
+    ...DEVICE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
     ...CODE_ZH,
+    ...COMMENTS_ZH,
     ...DIAGRAM_ZH,
     ...FILES_ZH,
     ...PHONE_ZH,
