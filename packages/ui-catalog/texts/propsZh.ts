@@ -1037,6 +1037,63 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
   'Called once when the moment comes while the page is open.':
     '页面打开期间那个时刻到来时调用一次。',
+  // StreetMap, PlaceField
+  'What the map is drawn from: tiles that are pictures (`{ tiles }`) or a style (`{ style }`). Nothing is loaded from anywhere the app does not name.':
+    '地图的来源：图片瓦片（`{ tiles }`）或样式（`{ style }`）。不会从应用没有写明的地方加载任何内容。',
+  'The same for the dark theme. Left out, the map stays as it is.':
+    '深色主题使用的地图。省略时地图保持不变。',
+  'The middle of the map. When it changes, the map goes there. Left out, the map shows all the pins.':
+    '地图的中心。改变时地图会移动过去。省略时显示所有图钉。',
+  'How near the map is: 0 is the whole world, 16 a few streets. When it changes, the map goes there.':
+    '地图的缩放级别：0 是整个世界，16 是几条街道。改变时地图随之缩放。',
+  'The furthest the map goes out: 0.': '缩小的极限。省略时为 0。',
+  'The nearest the map goes in: 19.': '放大的极限。省略时为 19。',
+  'Where the person is. When it changes, the map goes there.':
+    '使用者的当前位置。改变时地图会移动过去。',
+  'Buttons of the app on the map, such as one that asks the browser where the person is.':
+    '放在地图上的应用按钮，例如向浏览器询问当前位置的按钮。',
+  'The wheel and one finger move the page and not the map: Ctrl or ⌘ with the wheel, or two fingers, move the map.':
+    '滚轮和单指移动的是页面而不是地图：按住 Ctrl 或 ⌘ 滚动，或用双指，才会移动地图。',
+  'There is no map. `error.kind` says why: `webgl`, `engine` or `map`.':
+    '无法显示地图时调用。原因在 `error.kind` 中：`webgl`、`engine` 或 `map`。',
+  "The address of a copy of MapLibre's `maplibre-gl-worker.mjs`. A map with a `style` needs it.":
+    'MapLibre 的 `maplibre-gl-worker.mjs` 副本的地址。使用 `style` 的地图需要它。',
+  'What paints the map. Left out, MapLibre (`maplibre-gl`, which the app installs).':
+    '绘制地图的引擎。省略时为 MapLibre（由应用安装的 `maplibre-gl`）。',
+  'A locale for the words and the distances, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字和距离的语言区域，例如 `zh`。省略时使用 `UiProvider` 的，再其次是页面的。',
+  "Words of your own in place of ours: `{ here: 'Your van' }`.":
+    "用你自己的文字代替组件的文字：`{ here: 'Your van' }`。",
+  'What the place is for, such as `Delivery address`: the name of the field.':
+    '这个地点的用途，例如 `Delivery address`：它是字段的名称。',
+  'The chosen place; `null` for none. Left out, the field keeps it.':
+    '选中的地点；没有时为 `null`。省略时由字段自己保存。',
+  'The place at the start, where the field keeps it.': '由字段自己保存时的初始地点。',
+  'A place was chosen, or `null` when it was taken away. `found` is the result of the search it came from.':
+    '选中地点时调用；地点被移除时传入 `null`。从搜索中选择时，`found` 是对应的搜索结果。',
+  'Finds places by an address or a name. The app asks a service for them, as this package knows none. Left out, there is no search. It is called when the person asks for it, not while they write.':
+    '按地址或名称查找地点的函数。本包不含任何地址，由应用向服务查询。省略时没有搜索。它在使用者执行搜索时调用，输入过程中不调用。',
+  'The name of the value in a form: it is sent as `35.6812, 139.7671`.':
+    '表单中值的名称：以 `35.6812, 139.7671` 的形式发送。',
+  'What to do, before the person gets it wrong.': '在出错之前告诉使用者该怎么做。',
+  'Why the place cannot be used, and what to do.': '为什么不能使用这个地点，以及该怎么做。',
+  'What the map is about, in a few words: its name for screen readers.':
+    '用几个词说明这是什么地图：它是屏幕阅读器读出的名称。',
+  'The pins.': '图钉。',
+  '`false` keeps pins that lie close together apart, up to 500 in sight.':
+    '`false` 时不合并靠得很近的图钉，视野内最多 500 个。',
+  'The `id` of the pin whose bubble is open; `null` for none. Left out, the map keeps it.':
+    '打开了气泡的图钉的 `id`；没有时为 `null`。省略时由地图自己保存。',
+  'A pin was chosen, on the map or in the list; `null` when its bubble was closed.':
+    '在地图或列表中选中图钉时调用；关闭气泡时传入 `null`。',
+  'What the bubble of a pin says under its name. Left out, its `text`.':
+    '图钉气泡中名称下方的内容。省略时为它的 `text`。',
+  "`false` takes away the button with the list of the pins; `'open'` shows the list from the start.":
+    "`false` 去掉图钉列表的按钮；`'open'` 从一开始就显示列表。",
+  'The map came to rest, after a person or the app moved it: its middle, its zoom and its edges.':
+    '使用者或应用移动地图后，地图停下时调用：传入中心、缩放级别和边界。',
+  'The map was pressed there, beside the pins; or Enter was, which means its middle.':
+    '按下地图上没有图钉的地方时调用；按 Enter 键时传入地图的中心。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',

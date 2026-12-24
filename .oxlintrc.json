@@ -197,6 +197,7 @@
         "packages/maps/src/**/*.tsx",
         "packages/markdown/src/**/*.tsx",
         "packages/pdf/src/**/*.tsx",
+        "packages/street-map/src/**/*.tsx",
         "packages/diagram/src/**/*.tsx",
         "packages/diagram-app/src/**/*.tsx",
         "packages/ui-catalog/**/*.tsx"

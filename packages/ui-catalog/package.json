@@ -29,8 +29,10 @@
     "@soroe/markdown": "workspace:*",
     "@soroe/pdf": "workspace:*",
     "@soroe/soroe": "workspace:*",
+    "@soroe/street-map": "workspace:*",
     "@soroe/ui": "workspace:*",
     "hono": "5.0.3",
+    "maplibre-gl": "6.23.1",
     "preact": "11.3.0",
     "react": "19.3.1"
   }

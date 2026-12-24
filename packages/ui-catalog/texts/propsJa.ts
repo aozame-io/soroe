@@ -1086,6 +1086,63 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
   'Called once when the moment comes while the page is open.':
     'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
+  // StreetMap, PlaceField
+  'What the map is drawn from: tiles that are pictures (`{ tiles }`) or a style (`{ style }`). Nothing is loaded from anywhere the app does not name.':
+    '地図の元になるもの。画像のタイル（`{ tiles }`）かスタイル（`{ style }`）を渡します。アプリが書いた場所のほかからは何も読み込みません。',
+  'The same for the dark theme. Left out, the map stays as it is.':
+    'ダークテーマで使う地図。省くと、地図はそのままです。',
+  'The middle of the map. When it changes, the map goes there. Left out, the map shows all the pins.':
+    '地図の中央。変わると、地図がそこへ移動します。省くと、すべてのピンが見える範囲になります。',
+  'How near the map is: 0 is the whole world, 16 a few streets. When it changes, the map goes there.':
+    '地図の拡大の度合い。0 で世界全体、16 で道が数本見えるくらいです。変わると、地図がその大きさになります。',
+  'The furthest the map goes out: 0.': 'いちばん縮小したときの `zoom`。省くと 0。',
+  'The nearest the map goes in: 19.': 'いちばん拡大したときの `zoom`。省くと 19。',
+  'Where the person is. When it changes, the map goes there.':
+    '使っている人の現在地。変わると、地図がそこへ移動します。',
+  'Buttons of the app on the map, such as one that asks the browser where the person is.':
+    '地図の上に置くアプリのボタン。現在地をブラウザーに尋ねるボタンなど。',
+  'The wheel and one finger move the page and not the map: Ctrl or ⌘ with the wheel, or two fingers, move the map.':
+    'ホイールと 1 本の指では、地図ではなくページが動きます。地図は Ctrl か ⌘ とホイール、または 2 本の指で動かします。',
+  'There is no map. `error.kind` says why: `webgl`, `engine` or `map`.':
+    '地図を出せなかったときに呼ばれます。理由は `error.kind` に入ります（`webgl`、`engine`、`map`）。',
+  "The address of a copy of MapLibre's `maplibre-gl-worker.mjs`. A map with a `style` needs it.":
+    'MapLibre の `maplibre-gl-worker.mjs` のコピーのアドレス。`style` で描く地図に要ります。',
+  'What paints the map. Left out, MapLibre (`maplibre-gl`, which the app installs).':
+    '地図を描くもの。省くと MapLibre（アプリがインストールする `maplibre-gl`）。',
+  'A locale for the words and the distances, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と距離のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ here: 'Your van' }`.":
+    "部品の言葉の代わりに出す、アプリの言葉（`{ here: 'Your van' }` など）。",
+  'What the place is for, such as `Delivery address`: the name of the field.':
+    '何の場所かを書く、欄の名前（`Delivery address` など）。',
+  'The chosen place; `null` for none. Left out, the field keeps it.':
+    '選ばれている場所。無ければ `null`。省くと、欄が自分で覚えます。',
+  'The place at the start, where the field keeps it.': '欄が自分で覚えるときの、最初の場所。',
+  'A place was chosen, or `null` when it was taken away. `found` is the result of the search it came from.':
+    '場所が選ばれたときに呼ばれます。外されたときは `null` が渡されます。検索から選んだときは、その結果が `found` に入ります。',
+  'Finds places by an address or a name. The app asks a service for them, as this package knows none. Left out, there is no search. It is called when the person asks for it, not while they write.':
+    '住所や名前から場所を探す関数。このパッケージは住所を知らないので、アプリがサービスに問い合わせます。省くと検索の欄は出ません。呼ばれるのは検索を実行したときで、入力の途中では呼ばれません。',
+  'The name of the value in a form: it is sent as `35.6812, 139.7671`.':
+    'フォームで送るときの名前。値は `35.6812, 139.7671` の形で送られます。',
+  'What to do, before the person gets it wrong.': '間違える前に伝えておく、入力のしかた。',
+  'Why the place cannot be used, and what to do.': 'その場所を使えない理由と、どうすればよいか。',
+  'What the map is about, in a few words: its name for screen readers.':
+    '何の地図かを短く書きます。スクリーンリーダーが読む地図の名前になります。',
+  'The pins.': '地図に立てるピン。',
+  '`false` keeps pins that lie close together apart, up to 500 in sight.':
+    '`false` にすると、近くにあるピンを 1 つにまとめません。見えている範囲に 500 本までです。',
+  'The `id` of the pin whose bubble is open; `null` for none. Left out, the map keeps it.':
+    '吹き出しを開いているピンの `id`。無ければ `null`。省くと、地図が自分で覚えます。',
+  'A pin was chosen, on the map or in the list; `null` when its bubble was closed.':
+    '地図か一覧でピンが選ばれたときに呼ばれます。吹き出しを閉じたときは `null` が渡されます。',
+  'What the bubble of a pin says under its name. Left out, its `text`.':
+    'ピンの吹き出しで、名前の下に出すもの。省くとピンの `text`。',
+  "`false` takes away the button with the list of the pins; `'open'` shows the list from the start.":
+    "`false` でピンの一覧のボタンを外し、`'open'` で一覧を最初から出します。",
+  'The map came to rest, after a person or the app moved it: its middle, its zoom and its edges.':
+    '人かアプリが動かした地図が止まったときに呼ばれます。中央、`zoom`、端の緯度と経度が渡されます。',
+  'The map was pressed there, beside the pins; or Enter was, which means its middle.':
+    '地図の、ピンではない所が押されたときに呼ばれます。Enter キーなら地図の中央の場所が渡されます。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
