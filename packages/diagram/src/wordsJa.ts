@@ -1,4 +1,5 @@
 /** The words of the editor in Japanese (words.ts). */
+import { LAYOUT_WORDS } from './layoutWords';
 import type { DiagramWords } from './words';
 
 export const ja: DiagramWords = {
@@ -20,6 +21,7 @@ export const ja: DiagramWords = {
   lock: 'ロック',
   unlockAll: 'すべてのロックを解除',
   lineUp: '整列',
+  ...LAYOUT_WORDS.ja,
   lineUps: {
     left: '左端をそろえる',
     center: '左右の中央をそろえる',

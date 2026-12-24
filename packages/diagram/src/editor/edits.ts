@@ -36,7 +36,7 @@ export const turnAround = (page: Page, thing: Thing): number =>
   );
 
 /** A line that is only between things has nothing of its own to move. */
-const movedLine = (line: Line, by: Point): Line =>
+export const movedLine = (line: Line, by: Point): Line =>
   line.via.length === 0 && line.from.point === undefined && line.to.point === undefined
     ? line
     : withPointsMoved(line, by);

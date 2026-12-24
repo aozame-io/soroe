@@ -204,6 +204,7 @@ export default function Report() {
 
 `DownloadStatus` shows one download, in a narrow place such as a bar of buttons. If your app fetches in its own way, `readFile` reads the `Response` and
 tells how much has come, and `saveFile` saves the result. Or give the components your own `items`, and leave out `progress` while the size is not known.
+`done` puts a check on a file that arrived.
 
 <!-- props: DownloadList DownloadStatus Download -->
 

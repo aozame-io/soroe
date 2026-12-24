@@ -9,6 +9,7 @@ type Exports = {
   readonly memory: WebAssembly.Memory;
   readonly room: (numbers: number) => number;
   readonly around: () => number;
+  readonly organic: () => number;
 };
 /** The names of the sums. Each reads the buffer and says how many points it wrote. */
 export type Sum = Exclude<keyof Exports, 'memory' | 'room'>;

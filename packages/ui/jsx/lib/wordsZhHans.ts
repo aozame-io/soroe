@@ -116,6 +116,7 @@ export const zhHans: Words = {
   loadMore: '加载更多',
   uploaded: (name) => `${name} 已上传`,
   uploading: (name) => `正在上传 ${name}`,
+  uploadDone: '已上传',
   cancelUpload: (name) => `取消上传 ${name}`,
   frameFailed: '页面未能加载。',
   frameOpen: '在新标签页中打开',

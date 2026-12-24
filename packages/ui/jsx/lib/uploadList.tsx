@@ -4,7 +4,7 @@ import { useWords } from './context';
 import type { Transfer } from './transfer';
 import { TransferList } from './transferParts';
 
-/** A file in an `UploadList`: waiting for nothing, on its way (`busy`), or not sent (`error`). */
+/** A file in an `UploadList`: only chosen, on its way (`busy`), sent (`done`), or not sent (`error`). */
 export type Upload = Transfer;
 
 export type UploadListProps<T extends Upload = Upload> = {
@@ -26,7 +26,7 @@ export type UploadListProps<T extends Upload = Upload> = {
  */
 export function UploadList<T extends Upload>(props: UploadListProps<T>) {
   const { label, items, onCancel, onRetry, onRemove, className } = props;
-  const { uploading: going, uploaded: arrived, cancelUpload: stop } = useWords();
-  const words = { going, arrived, stop };
+  const { uploading: going, uploaded: arrived, uploadDone: done, cancelUpload: stop } = useWords();
+  const words = { going, arrived, done, stop };
   return <TransferList {...{ label, items, words, onCancel, onRetry, onRemove, className }} />;
 }

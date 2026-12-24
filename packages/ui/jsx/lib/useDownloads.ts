@@ -81,7 +81,7 @@ export function useDownloads(options: DownloadsOptions = {}): DownloadsState {
       const file = await readFile(response, tell);
       if (signal.aborted) return;
       (nowRef.current.options.onArrive ?? saveFile)(file, name);
-      put({ id, name, detail: formatBytes(file.size, nowRef.current.locale) });
+      put({ id, name, detail: formatBytes(file.size, nowRef.current.locale), done: true });
     } catch (error) {
       if (signal.aborted) return;
       const { options: now, downloadFailed: failed } = nowRef.current;

@@ -196,7 +196,7 @@ export default function Report() {
 - 文件在全部到达之前保存在内存中。几百 MB 的文件请用带 `download` 的链接，浏览器会自己显示进度
 
 `DownloadStatus` 在一排按钮这样的狭窄位置只显示一项下载。如果应用用自己的方式获取文件，`readFile` 会读取 `Response` 并告知已收到多少，`saveFile`
-会保存结果。也可以把自己的 `items` 传给组件，不知道大小时省略 `progress`。
+会保存结果。也可以把自己的 `items` 传给组件，不知道大小时省略 `progress`，到达后传入 `done` 会显示对勾。
 
 <!-- props: DownloadList DownloadStatus Download -->
 
@@ -497,4 +497,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 加上 `fill` 后，页面和窗口一样高，并且会绘制背景。`theme="system"` 不需要 JavaScript 就能跟随设备的浅色或深色设置。这个文件包含所有组件的样式，
 大约 100 KB。出现 500 时让服务器发送它，并让 Service Worker 保存它，以便设备离线时使用。
 
-<!-- translated from: e72dd86b13aa -->
+<!-- translated from: 319d49bd7e06 -->

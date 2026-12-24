@@ -20,6 +20,7 @@ import { inEnglish } from './language';
  *
  * - `useDownloads` fetches the files, saves them, and gives the `items`, `onCancel`, `onRetry` and `onRemove`
  * - When the server does not say the size, a ring turns, and the detail counts what has come
+ * - `done` puts a check on a file that arrived. `useDownloads` sets it
  * - `DownloadStatus` shows one download in a narrow place, such as a bar of buttons
  * - For a file of several hundred megabytes, use a link: the browser has its own bar for it
  */
@@ -35,7 +36,7 @@ const FILES: Download[] = [
   { id: 'photos', name: 'photos.zip', detail: '48 MB', busy: true, progress: 0.6 },
   { id: 'report', name: 'report.pdf', detail: '1.2 MB', busy: true },
   { id: 'budget', name: 'budget.xlsx', error: 'The connection was lost.' },
-  { id: 'notes', name: 'notes.txt', detail: '3 kB' },
+  { id: 'notes', name: 'notes.txt', detail: '3 kB', done: true },
 ];
 
 function Kept({ items: first, ...props }: DownloadListProps) {
@@ -54,6 +55,7 @@ export const Default: StoryObj<DownloadListProps> = {
   render: (args) => <Kept {...args} items={FILES} />,
   play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('progressbar', { name: 'Downloading photos.zip' })).toBeVisible();
+    await expect(canvas.getByText('Downloaded')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Try again, budget.xlsx' }));
     await waitFor(() =>
       expect(
@@ -124,6 +126,7 @@ export const WithUseDownloads: StoryObj<DownloadListProps> = {
       () => expect(canvas.getByRole('status')).toHaveTextContent('photos-1.zip downloaded'),
       { timeout: 5000 },
     );
+    await expect(canvas.getByText('Downloaded')).toBeVisible();
   }),
 };
 

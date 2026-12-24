@@ -151,7 +151,7 @@ export default function Pictures() {
 ### 送っている途中のファイル {#files-on-their-way}
 
 `UploadList` は選ばれたファイルの一覧です。それぞれがどこまで届いたか、どれが失敗したかを見せます。止める、やり直す、
-一覧から外すためのボタンも出ます。ファイルを送るのはアプリのコードで、様子は `busy`、`progress`、`error` で部品に伝えます。
+一覧から外すためのボタンも出ます。ファイルを送るのはアプリのコードで、様子は `busy`、`progress`、`done`、`error` で部品に伝えます。
 
 ```tsx file=src/Attachments.tsx live=330
 import { DropZone, Stack, UploadList, type Upload } from '@soroe/ui/react';
@@ -161,7 +161,7 @@ export default function Attachments() {
   const [items, setItems] = useState<Upload[]>([
     { id: 'plan', name: 'plan.pdf', detail: '2.4 MB', busy: true, progress: 0.4 },
     { id: 'photo', name: 'photo.png', error: 'The connection was lost.' },
-    { id: 'budget', name: 'budget.xlsx', detail: '48 KB' },
+    { id: 'budget', name: 'budget.xlsx', detail: '48 KB', done: true },
   ]);
   const remove = (gone: Upload) => setItems((all) => all.filter(({ id }) => id !== gone.id));
   const send = (again: Upload) =>
@@ -195,9 +195,10 @@ export default function Attachments() {
 ```
 
 - `progress` は 0 から 1 までの数です。大きさが分からないときに省くと、輪が回ります
+- `done` を渡すと、届いたファイルにチェックが付きます。選んだだけでまだ送っていないファイルには渡しません
 - 届いたファイルと失敗したファイルは、読み上げソフトに 1 回だけ伝わります
 - ほかのファイルを送っている途中でも、ファイルを足せます。足されると困るときは `DropZone` に `busy` を渡します。フォーカスを保ったまま、受け取りを止めます
 
 <!-- props: UploadList Upload -->
 
-<!-- translated from: 778931c7118a -->
+<!-- translated from: 0d1476bc33c2 -->
