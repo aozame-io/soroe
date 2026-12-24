@@ -79,7 +79,7 @@ export const Containers: Story = {
     drawing.focus();
     await userEvent.keyboard('{Enter}');
     // On a phone the panel is closed at first
-    if (canvas.queryByRole('button', { name: 'Fold' }) === null)
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
       await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
     await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
