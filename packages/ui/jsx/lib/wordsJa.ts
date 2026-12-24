@@ -2,22 +2,30 @@
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
 import { jaCrop } from './wordsCrop';
+import { jaDashboard } from './wordsDashboard';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
+import { jaFiles } from './wordsFiles';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
+import { jaMessages } from './wordsMessages';
 import { jaMusic } from './wordsMusic';
 import { paletteJa } from './wordsPalette';
 import { jaTime } from './wordsTime';
+import { jaVideo } from './wordsVideo';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaMessages,
   ...jaCrop,
   ...jaEmoji,
   ...jaVoice,
   ...jaMusic,
+  ...jaFiles,
+  ...jaDashboard,
   ...jaMedia,
+  ...jaVideo,
   ...jaKeyboard,
   ...jaTime,
   previousMonth: '前の月',
@@ -100,6 +108,9 @@ export const ja: Words = {
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
   loading: '読み込み中',
   loadMore: 'もっと見る',
+  uploaded: (name) => `${name}をアップロードしました`,
+  uploading: (name) => `${name}をアップロード中`,
+  cancelUpload: (name) => `${name}のアップロードをやめる`,
   frameFailed: 'ページを読み込めませんでした。',
   frameOpen: '新しいタブで開く',
   frameLoad: (title) => `${title}を読み込む`,

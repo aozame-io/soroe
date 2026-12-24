@@ -385,6 +385,16 @@ export const QueueIcon: Icon = (props) => svg(d.queue, props);
 export const VolumeIcon: Icon = (props) => svg(d.volume, props);
 /** Mute, sound, audio. */
 export const VolumeOffIcon: Icon = (props) => svg(d.volumeOff, props);
+/** Subtitles, closed captions, text. */
+export const CaptionsIcon: Icon = (props) => svg(d.captions, props);
+/** Mini player, small window, floating video. */
+export const PictureInPictureIcon: Icon = (props) => svg(d.pictureInPicture, props);
+/** Wide view, cinema, video. */
+export const TheaterIcon: Icon = (props) => svg(d.theater, props);
+/** Back, seconds, seek. */
+export const RewindIcon: Icon = (props) => svg(d.rewind, props);
+/** Ahead, seconds, seek. */
+export const FastForwardIcon: Icon = (props) => svg(d.fastForward, props);
 /** Microphone, record, voice. */
 export const MicIcon: Icon = (props) => svg(d.mic, props);
 /** Mute, microphone, silent. */

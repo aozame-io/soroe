@@ -1,17 +1,20 @@
 /** Copy, cut and paste. The events of the browser need no permission, unlike asking for the clipboard. */
 import type { Commands } from './commands';
 import type { Editor } from './editor';
+import { isBeside } from './panelKeys';
 
 export type ClipboardOptions = {
   editor: Editor;
   commands: Commands;
   onPictures: (files: readonly Blob[]) => void;
+  /** The whole editor, with the panels. */
+  whole: HTMLElement | null;
   signal: AbortSignal;
 };
 
 export function holdClipboard(
   host: HTMLElement,
-  { editor, commands, onPictures, signal }: ClipboardOptions,
+  { editor, commands, onPictures, whole, signal }: ClipboardOptions,
 ): void {
   const page = host.ownerDocument;
   const paste = async (text: string): Promise<void> => {
@@ -22,7 +25,11 @@ export function holdClipboard(
     }
   };
   const act = (event: ClipboardEvent): void => {
-    if (page.activeElement !== host || event.clipboardData === null) return;
+    const { activeElement } = page;
+    // A text that is marked in a panel is copied as the text it is
+    const isBesideIt =
+      isBeside(host, whole, activeElement) && page.getSelection()?.isCollapsed !== false;
+    if ((activeElement !== host && !isBesideIt) || event.clipboardData === null) return;
     const isFixed = editor.state().fixed;
     if (event.type === 'paste') {
       const text = event.clipboardData.getData('text/plain');

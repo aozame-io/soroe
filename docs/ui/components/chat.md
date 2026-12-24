@@ -2,7 +2,8 @@
 
 A conversation with an assistant or with other people: the messages, and the field to write the next
 one. The components draw the conversation and send nothing anywhere. The app keeps the messages,
-talks to its server or its model in `onSend`, and hands the messages back.
+talks to its server or its model in `onSend`, and hands the messages back. What people need among themselves, such as reactions,
+replies and read receipts, is in [Messaging](./messaging.md).
 
 ```tsx file=src/Assistant.tsx live=420
 import { Chat, ChatInput, ChatMessage, ChatMessages } from '@soroe/ui/react';
@@ -108,8 +109,9 @@ export default function Streaming({ question, answer, isArriving, onAsk, onStop 
 - `error`: what went wrong, and what to do about it. With `onRetry`, a button to try again shows
   beside it
 
-A history that is still loading, or a button for older messages, goes into `ChatMessages` as its
-first child.
+Older messages that are on their way go above the others: give `ChatMessages` `loading`, and `error` with
+`onRetry` when they did not come. They are not read to screen readers as new ones are. A button that asks for
+them goes in as its first child.
 
 ## The field
 
@@ -173,6 +175,9 @@ export default function WithFiles() {
 ```
 
 More buttons, such as a microphone, go in `tools`.
+
+While a file is sent, give its `ChatAttachment` `busy`, with `progress` from 0 to 1 when it is known. `error` says
+why it was not sent, with a button for `onRetry`.
 
 <!-- props: ChatAttachment -->
 

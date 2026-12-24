@@ -5,23 +5,31 @@
  */
 import { enChat, type ChatWords } from './wordsChat';
 import { enCrop, type CropWords } from './wordsCrop';
+import { enDashboard, type DashboardWords } from './wordsDashboard';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enFiles, type FileWords } from './wordsFiles';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
+import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
 import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
+import { enVideo, type VideoWords } from './wordsVideo';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  MessagesWords &
   CropWords &
   EmojiWords &
   VoiceWords &
   MusicWords &
+  DashboardWords &
+  FileWords &
   MediaWords &
   KeyboardWords &
-  TimeWords & {
+  TimeWords &
+  VideoWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -132,6 +140,10 @@ export type Words = ChatWords &
     /** Lists and tables that load part by part */
     loading: string;
     loadMore: string;
+    /** UploadList: said when a file has arrived, and the names of its bar and of the button that stops it. */
+    uploaded: (name: string) => string;
+    uploading: (name: string) => string;
+    cancelUpload: (name: string) => string;
     /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
     frameFailed: string;
     frameOpen: string;
@@ -140,11 +152,15 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enMessages,
   ...enCrop,
   ...enEmoji,
   ...enVoice,
   ...enMusic,
+  ...enFiles,
+  ...enDashboard,
   ...enMedia,
+  ...enVideo,
   ...enKeyboard,
   ...enTime,
   previousMonth: 'Previous month',
@@ -230,6 +246,9 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  uploaded: (name) => `${name} uploaded`,
+  uploading: (name) => `Uploading ${name}`,
+  cancelUpload: (name) => `Cancel the upload of ${name}`,
   frameFailed: 'This page did not load.',
   frameOpen: 'Open in a new tab',
   frameLoad: (title) => `Load ${title}`,

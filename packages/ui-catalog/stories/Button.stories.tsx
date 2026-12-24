@@ -66,6 +66,15 @@ export const IconOnly: StoryObj<ButtonProps> = {
     <IconButton icon={<ResetIcon />} label="Reset all controls" onClick={onClick} />
   ),
 };
+export const IconOnlyBusy: StoryObj<ButtonProps> = {
+  render: ({ onClick }) => (
+    <IconButton icon={<ResetIcon />} label="Reset all controls" busy onClick={onClick} />
+  ),
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset all controls' }));
+    await expect(args.onClick).not.toHaveBeenCalled();
+  }),
+};
 export const Link: StoryObj<ButtonProps> = {
   render: () => <ButtonLink href="https://aozame-io.github.io/soroe/">Documentation</ButtonLink>,
 };

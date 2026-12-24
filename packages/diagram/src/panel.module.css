@@ -87,8 +87,11 @@
   gap: var(--soroe-space-xs);
 }
 
+/* Without the small arrows, which would hide the end of a long number: the arrow keys do the same */
 .pairs .number {
-  width: 4.5em;
+  width: 5em;
+  padding: 0 var(--soroe-space-xs);
+  appearance: textfield;
 }
 
 .corner {

@@ -2,9 +2,14 @@
  * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
  * are names in the code, and stay as they are.
  */
+import { BUSY_JA, BUSY_ZH } from './labelsBusy';
+import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
+import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { NAMES_JA } from './labelsJa';
-import { SCREEN_NAMES_JA } from './labelsScreensJa';
-import { SCREEN_NAMES_ZH } from './labelsScreensZh';
+import { MAPS_JA, MAPS_ZH } from './labelsMaps';
+import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
+import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
+import { PHONE_JA, PHONE_ZH } from './labelsPhone';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -21,6 +26,9 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '見本',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
+    'File storage': 'ファイルの保管',
+    'Shop overview': '店のダッシュボード',
+    'Messaging app': 'メッセージアプリ',
     'Sign in': 'ログイン',
     'Sign up': '新規登録',
     'Two-step verification': '2 段階認証',
@@ -34,6 +42,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Charts: 'チャート',
     Diagrams: '図',
     PDF: 'PDF',
+    Maps: '地図',
   },
   zh: {
     Welcome: '欢迎',
@@ -45,6 +54,9 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '示例',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
+    'File storage': '文件存储',
+    'Shop overview': '商店仪表板',
+    'Messaging app': '消息应用',
     'Sign in': '登录',
     'Sign up': '注册',
     'Two-step verification': '两步验证',
@@ -58,11 +70,30 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Charts: '图表',
     Diagrams: '绘图',
     PDF: 'PDF',
+    Maps: '地图',
   },
 };
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
-  ja: { ...NAMES_JA, ...SCREEN_NAMES_JA },
-  zh: { ...NAMES_ZH, ...SCREEN_NAMES_ZH },
+  ja: {
+    ...NAMES_JA,
+    ...MAPS_JA,
+    ...MEDIA_JA,
+    ...MESSAGES_JA,
+    ...DASHBOARD_JA,
+    ...BUSY_JA,
+    ...FILES_JA,
+    ...PHONE_JA,
+  },
+  zh: {
+    ...NAMES_ZH,
+    ...MAPS_ZH,
+    ...MEDIA_ZH,
+    ...MESSAGES_ZH,
+    ...DASHBOARD_ZH,
+    ...BUSY_ZH,
+    ...FILES_ZH,
+    ...PHONE_ZH,
+  },
 };

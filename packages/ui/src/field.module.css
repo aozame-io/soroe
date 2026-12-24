@@ -201,6 +201,39 @@ select.input:not([multiple]):hover:not(:disabled) {
   transform: translateX(calc(2px - var(--soroe-icon-m)));
 }
 
+/*
+ * Being saved: a ring turns on the knob. It is not the knob that turns, as `transform` already puts
+ * that in its place
+ */
+.switch.is-busy {
+  cursor: default;
+}
+
+.switch.is-busy .switch-track::before {
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 2px;
+  z-index: var(--soroe-layer-raised);
+  box-sizing: border-box;
+  width: calc(var(--soroe-icon-m) - 2px);
+  height: calc(var(--soroe-icon-m) - 2px);
+  content: "";
+  border: 2px solid var(--soroe-text-muted);
+  border-top-color: transparent;
+  border-radius: var(--soroe-radius-full);
+  animation: soroe-switch-busy var(--soroe-motion-loop) linear infinite;
+}
+
+.switch.is-busy input:checked + .switch-track::before {
+  inset-inline-start: var(--soroe-icon-m);
+}
+
+@keyframes soroe-switch-busy {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 .switch input:focus-visible + .switch-track {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: 2px;

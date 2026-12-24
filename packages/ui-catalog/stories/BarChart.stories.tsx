@@ -1,7 +1,7 @@
 /** @jsxImportSource #jsx */
 import { BarChart, type BarChartProps } from '@soroe/charts/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect } from '@soroe/soroe/test';
+import { expect, fn } from '@soroe/soroe/test';
 
 import { DAYS, MONTHS, QUARTERS } from './chartData';
 import { inEnglish } from './language';
@@ -65,6 +65,14 @@ export const Stacked: StoryObj<BarChartProps> = {
   },
 };
 
+/** `marks` draws a line at a number that matters. The axis reaches it, and screen readers get it too. */
+export const Goal: StoryObj<BarChartProps> = {
+  args: { marks: [{ value: 550, label: 'Goal' }] },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByText('Goal: 550')).toBeInTheDocument();
+  }),
+};
+
 /** Numbers below zero go down from the zero line. `format` writes them as money. */
 export const BelowZero: StoryObj<BarChartProps> = {
   args: {
@@ -93,4 +101,26 @@ export const ManyRows: StoryObj<BarChartProps> = {
     series: [{ key: 'visits', label: 'Visits' }],
     table: false,
   },
+};
+
+/**
+ * While the numbers are on their way, `loading` says so where the plot will be, as high as it.
+ * Rows that are already there stay, and the words are below them.
+ */
+export const Loading: StoryObj<BarChartProps> = {
+  args: { data: [], loading: 'Loading the orders' },
+  play: inEnglish(async ({ canvas }) => {
+    const chart = canvas.getByRole('figure', { name: 'Orders by month' });
+    await expect(chart).toHaveAttribute('aria-busy', 'true');
+    await expect(canvas.getByRole('status')).toHaveTextContent('Loading the orders');
+  }),
+};
+
+/** `error` says what did not come, and `onRetry` adds the button that tries again. */
+export const Failure: StoryObj<BarChartProps> = {
+  args: { data: [], error: 'The orders could not be loaded.', onRetry: fn() },
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  }),
 };
