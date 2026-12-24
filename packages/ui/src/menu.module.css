@@ -73,6 +73,10 @@
   accent-color: var(--soroe-accent-mark);
 }
 
+.menu-item input[type="checkbox"] {
+  flex: none;
+}
+
 /* The browser draws an empty one in its own gray, which is another gray than ours in the dark */
 .menu-item input:not(:checked, :indeterminate) {
   box-sizing: border-box;
