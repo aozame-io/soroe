@@ -6,7 +6,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { packUi } from '../../ui/pack';
+import { installUi } from '../../../tests/packedUi';
 import { packPdf } from '../pack';
 
 export const FRAMEWORKS = ['react', 'preact', 'hono'] as const;
@@ -86,7 +86,7 @@ export async function sampleApp(
   const asked: string[] = [];
   const app = await mkdtemp(join(tmpdir(), 'soroe-pdf-'));
   const packed = (name: string): string => join(app, 'node_modules/@soroe', name);
-  await Promise.all([packPdf(packed('pdf')), packUi(packed('ui'))]);
+  await Promise.all([packPdf(packed('pdf')), installUi(packed('ui'))]);
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
   await mkdir(join(app, 'node_modules'), { recursive: true });
