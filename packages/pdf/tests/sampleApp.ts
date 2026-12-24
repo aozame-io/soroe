@@ -22,6 +22,12 @@ export type SampleApp = {
   stop: () => Promise<void>;
 };
 
+const STATE: Record<Framework, string> = {
+  react: 'react',
+  preact: 'preact/hooks',
+  hono: 'hono/jsx',
+};
+
 const MOUNT: Record<Framework, string> = {
   react: `import { createRoot } from 'react-dom/client';
     const mount = (node, root) => createRoot(root).render(node);`,
@@ -40,12 +46,37 @@ async function bundle(app: string, framework: Framework): Promise<void> {
 /** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
 import { PdfViewer } from '@soroe/pdf/${framework}';
 import { UiProvider } from '@soroe/ui/${framework}';
+import { useState } from '${STATE[framework]}';
 ${MOUNT[framework]}
 const asked = new URLSearchParams(location.search);
 const zoom = asked.get('zoom');
-mount(
-  <UiProvider>
+const text = (id, name, said) => ({ id, name, text: said, mine: name === 'Me' });
+const NOTES = [
+  { id: 'one', place: { page: 1, quote: { text: 'Quarterly report' } }, entries: [text('1', 'Ada', 'A new title?')] },
+  { id: 'far', place: { page: 4 }, entries: [text('2', 'Me', 'The last page')] },
+];
+/** With \`?comments\`: kept in the page, and saved a moment later as with a server. */
+function useNotes() {
+  const [threads, setThreads] = useState(NOTES);
+  const change = async (next) => {
+    await new Promise((done) => setTimeout(done, 20));
+    setThreads(next);
+  };
+  const edit = (id, entries) =>
+    change((all) => all.map((one) => (one.id === id ? { ...one, entries: entries(one.entries) } : one)));
+  window.threads = threads;
+  return {
+    threads,
+    onAdd: (said, place) => change((all) => [...all, { id: 'new', place, entries: [text('3', 'Me', said)] }]),
+    onReply: (said, { id }) => edit(id, (all) => [...all, text('4', 'Me', said)]),
+    onDelete: (_entry, { id }) => change((all) => all.filter((one) => one.id !== id)),
+  };
+}
+function Page() {
+  const notes = useNotes();
+  return <UiProvider>
     <PdfViewer
+      comments={asked.has('comments') ? notes : undefined}
       src={'/files/' + asked.get('file')}
       label="A sample"
       download
@@ -56,9 +87,9 @@ mount(
       onLoad={(file) => { window.opened = file.pages; }}
       onError={(error) => { window.failed = error.kind; }}
     />
-  </UiProvider>,
-  document.getElementById('root'),
-);`,
+  </UiProvider>;
+}
+mount(<Page />, document.getElementById('root'));`,
   );
   const built = await Bun.build({
     entrypoints: [entry],

@@ -31,6 +31,8 @@ export function Report() {
   are painted. A file of a thousand pages holds as many canvases as one of five.
 - **Text is text.** It can be selected, copied and read by a screen reader. The bar works with the
   keyboard, the pages scroll with it, and `+` and `-` zoom.
+- **Comments.** With `comments`, people comment on words, places and pages. The app keeps them, and in
+  a newer file they are found again.
 - **Nothing in a PDF runs.** Scripts inside a file are never executed, and forms cannot be filled in.
 - **In the colors of Soroe UI.** The bar and the messages come from the tokens of `@soroe/ui`, in the
   light and the dark theme, in English, Japanese or Chinese as `UiProvider` says. The pages stay as
