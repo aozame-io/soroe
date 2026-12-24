@@ -81,8 +81,13 @@ test('trying again loads the page anew, and a story that comes takes the words a
 });
 
 test('a list of stories that does not come is said over the canvas, with a way to try again', async () => {
-  const { indexFailed } = await import('../../../src/client/manager/canvas/canvasLoading');
-  indexFailed(new Error('./index.json answered 500'));
+  const { loadFirstIndex } = await import('../../../src/client/manager/sidebar/loadIndex');
+  const app = { renderSidebar: () => undefined };
+  const told = spyOn(console, 'error').mockImplementation(() => undefined);
+  const answer = new Error('./index.json answered 500');
+  expect(await loadFirstIndex(app, Promise.reject(answer), () => undefined)).toBe(false);
+  expect(told).toHaveBeenLastCalledWith('[soroe] could not load the list of stories', answer);
+  told.mockRestore();
   await Bun.sleep(5);
   expect(sign()).toContain('The list of stories could not be loaded.');
   expect(sign()).toContain('./index.json answered 500');

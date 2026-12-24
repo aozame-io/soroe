@@ -17,7 +17,7 @@ export async function loadIndex(own: Promise<StoryIndex>): Promise<void> {
  * not come, which is said over the canvas.
  */
 export async function loadFirstIndex(
-  app: App,
+  app: Pick<App, 'renderSidebar'>,
   own: Promise<StoryIndex>,
   onRefsJoined: () => void,
 ): Promise<boolean> {
