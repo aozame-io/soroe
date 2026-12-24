@@ -1,5 +1,6 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
+import { jaAssistant } from './wordsAssistant';
 import { jaCalc } from './wordsCalc';
 import { jaChat } from './wordsChat';
 import { jaCrop } from './wordsCrop';
@@ -21,6 +22,7 @@ export const ja: Words = {
   ...jaChat,
   ...jaMessages,
   ...jaCrop,
+  ...jaAssistant,
   ...jaEmoji,
   ...jaVoice,
   ...jaMusic,

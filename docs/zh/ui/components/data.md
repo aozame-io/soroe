@@ -307,6 +307,57 @@ export default function Files() {
 
 <!-- props: Tree TreeItem -->
 
+### 打开时才获取内容的文件夹 {#folders-that-are-fetched-when-they-are-opened}
+
+`onExpand` 会收到所打开文件夹的 id，可以在这时获取它的内容。还没有获取过的文件夹要传入 `children: []`，否则无法打开。内容到达之前给项目传入
+`loading`，没有获取到时传入 `error`。文字显示在打开的文件夹里，位于已有内容的下方。
+
+```tsx file=src/Storage.tsx live
+import { Tree, type TreeItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+// In your app: a request to your server
+const fetchFolder = (id: string): Promise<TreeItem[]> =>
+  new Promise((resolve, reject) => {
+    const files = [{ id: `${id}/july`, title: 'july.pdf' }];
+    setTimeout(() => (id === 'bills' ? reject(new Error('No answer')) : resolve(files)), 1000);
+  });
+
+export default function Storage() {
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [folders, setFolders] = useState<TreeItem[]>([
+    { id: 'reports', title: 'Reports', children: [] },
+    { id: 'bills', title: 'Bills', children: [] },
+  ]);
+  const change = (id: string, to: Partial<TreeItem>) =>
+    setFolders((all) => all.map((one) => (one.id === id ? { ...one, ...to } : one)));
+  const load = async (id: string) => {
+    change(id, { loading: true, error: undefined });
+    try {
+      change(id, { loading: false, children: await fetchFolder(id) });
+    } catch {
+      change(id, { loading: false, error: 'The folder could not be loaded.' });
+    }
+  };
+  return (
+    <Tree
+      label="Files"
+      items={folders}
+      expanded={expanded}
+      onExpand={(next, id) => {
+        setExpanded(next);
+        const folder = folders.find((one) => one.id === id);
+        if (next.includes(id) && folder?.children?.length === 0) void load(id);
+      }}
+      onRetryItem={(id) => void load(id)}
+    />
+  );
+}
+```
+
+方向键可以移到显示 `error` 的那一行，在那里按 Enter 会调用 `onRetryItem`。重试时这一行会消失，所以焦点会回到文件夹。`Tree` 自己的 `loading` 和
+`error` 用于最上面一层。
+
 ## 列表，以及分批加载的项目 {#a-list-and-items-that-come-part-by-part}
 
 `List` 把同一类项目从上到下排列。给它 `onLoadMore`，当列表末尾进入视野时，它就会请求下一批：
@@ -622,4 +673,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 5f69eda2aca8 -->
+<!-- translated from: 3bc8e1529d2b -->

@@ -4,12 +4,13 @@ import { useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
 import { colorOf, partOf, writerOf, type ChartFormat, type ChartItem } from './data';
+import { busyOf, isShown, stateOf, type StateProps } from './state';
 
 // The chart colors, which are no class
 import './colors.module.css';
 import s from './donut.module.css';
 
-export type DonutChartProps = {
+export type DonutChartProps = StateProps & {
   /** What the chart shows, in a few words: its name for screen readers. */
   label: string;
   /** The parts, best from the largest to the smallest. Up to about six; put the rest together. */
@@ -45,9 +46,24 @@ export function DonutChart({
   total,
   totalLabel,
   className,
+  empty,
   ...own
 }: DonutChartProps) {
   const locale = useLocale(own.locale);
+  const isNone = items.length === 0;
+  const state = stateOf(own, isNone);
+  const about = {
+    className: cx(s['donut'], className),
+    'aria-label': label,
+    'aria-busy': busyOf(own),
+  };
+  if (isNone && (state !== null || isShown(empty)))
+    return (
+      <figure {...about}>
+        <div className={s['none']}>{state ?? empty}</div>
+      </figure>
+    );
+
   const write = writerOf(locale, format);
   const writeShare = writerOf(locale, { style: 'percent', maximumFractionDigits: 1 });
   const parts = items.map(({ value }) => partOf(value));
@@ -57,7 +73,7 @@ export function DonutChart({
   const startOf = (at: number): number =>
     shares.slice(0, at).reduce((all, share) => all + share, 0) * 100;
   return (
-    <figure className={cx(s['donut'], className)} aria-label={label}>
+    <figure {...about}>
       <div className={s['ring']} aria-hidden="true">
         <svg className={s['drawing']} viewBox="0 0 100 100">
           <circle className={s['track']} cx="50" cy="50" r="42" />
@@ -96,6 +112,7 @@ export function DonutChart({
           </li>
         ))}
       </ul>
+      {state === null ? null : <div className={s['state']}>{state}</div>}
     </figure>
   );
 }

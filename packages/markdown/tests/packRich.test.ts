@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { packUi } from '../../ui/pack';
+import { installUi } from '../../../tests/packedUi';
 import { packMarkdown } from '../pack';
 
 const FRAMEWORKS = ['react', 'preact', 'hono'] as const;
@@ -16,7 +16,7 @@ const file = (path: string): Promise<string> => Bun.file(join(packed(), path)).t
 
 beforeAll(async () => {
   app = await mkdtemp(join(tmpdir(), 'soroe-rich-'));
-  await Promise.all([packMarkdown(packed()), packUi(packed('ui'))]);
+  await Promise.all([packMarkdown(packed()), installUi(packed('ui'))]);
   await mkdir(join(app, 'node_modules/@types'), { recursive: true });
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));

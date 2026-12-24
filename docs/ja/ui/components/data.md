@@ -308,6 +308,58 @@ export default function Files() {
 
 <!-- props: Tree TreeItem -->
 
+### 開いたときに中身を取ってくるフォルダ {#folders-that-are-fetched-when-they-are-opened}
+
+`onExpand` には開いたフォルダの id が渡るので、そのときに中身を取ってこられます。まだ取ってきていないフォルダには `children: []` を渡します。
+渡さないと、そのフォルダは開けません。中身が届くまでは項目に `loading` を、届かなかったときは `error` を渡します。言葉は開いたフォルダの中に出ます。
+すでに中身があれば、その下に出ます。
+
+```tsx file=src/Storage.tsx live
+import { Tree, type TreeItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+// In your app: a request to your server
+const fetchFolder = (id: string): Promise<TreeItem[]> =>
+  new Promise((resolve, reject) => {
+    const files = [{ id: `${id}/july`, title: 'july.pdf' }];
+    setTimeout(() => (id === 'bills' ? reject(new Error('No answer')) : resolve(files)), 1000);
+  });
+
+export default function Storage() {
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [folders, setFolders] = useState<TreeItem[]>([
+    { id: 'reports', title: 'Reports', children: [] },
+    { id: 'bills', title: 'Bills', children: [] },
+  ]);
+  const change = (id: string, to: Partial<TreeItem>) =>
+    setFolders((all) => all.map((one) => (one.id === id ? { ...one, ...to } : one)));
+  const load = async (id: string) => {
+    change(id, { loading: true, error: undefined });
+    try {
+      change(id, { loading: false, children: await fetchFolder(id) });
+    } catch {
+      change(id, { loading: false, error: 'The folder could not be loaded.' });
+    }
+  };
+  return (
+    <Tree
+      label="Files"
+      items={folders}
+      expanded={expanded}
+      onExpand={(next, id) => {
+        setExpanded(next);
+        const folder = folders.find((one) => one.id === id);
+        if (next.includes(id) && folder?.children?.length === 0) void load(id);
+      }}
+      onRetryItem={(id) => void load(id)}
+    />
+  );
+}
+```
+
+`error` の行へは矢印キーで行けて、そこで Enter を押すと `onRetryItem` が呼ばれます。やり直すとこの行は消えるので、フォーカスはフォルダに戻ります。
+`Tree` 自身の `loading` と `error` は、いちばん上の段のためのものです。
+
 ## リストと、少しずつ読み込む項目 {#a-list-and-items-that-come-part-by-part}
 
 `List` は同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、リストの終わりが見えたときに次の分を求めます。
@@ -625,4 +677,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 5f69eda2aca8 -->
+<!-- translated from: 3bc8e1529d2b -->

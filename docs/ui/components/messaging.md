@@ -94,6 +94,7 @@ export default function Inbox() {
 - A row is a button. With `href` it is a link, for an app with a page for each conversation
 - `actions` puts something at the end of each row, such as a `Menu` to pin, mute or leave
 - What the dot and the icons mean is also there as words, for screen readers
+- While they are fetched, give it `loading`, and `error` with `onRetry` when they did not come. Conversations that are there stay, and the words go below them. `empty` is for when there are none
 
 <!-- props: ConversationList -->
 

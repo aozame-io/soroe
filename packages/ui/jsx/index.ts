@@ -66,7 +66,7 @@ export {
   type ToolProps,
 } from './toolbar';
 export { ToolSelect, type ToolSelectProps } from './toolSelect';
-export type { TreeRow } from './tree';
+export type { TreeRow } from './treeRowView';
 export type { TreeItem } from './treeNav';
 export type { ListItem } from './listNav';
 export { UiProvider, type UiProviderProps } from './lib/provider';
@@ -144,6 +144,7 @@ export {
 } from './lib/chat';
 export { ChatAttachment, type ChatAttachmentProps } from './lib/chatAttachment';
 export { ChatInput, type ChatInputProps } from './lib/chatInput';
+export * from './lib/indexAssistant';
 export * from './lib/indexVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';

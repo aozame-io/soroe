@@ -138,3 +138,94 @@ describe('thousands of rows', () => {
     await waitFor(() => document.activeElement?.textContent === 'item 999');
   });
 });
+
+describe('folders whose content is on its way, or did not come', () => {
+  type State = Pick<TreeItem, 'loading' | 'error' | 'children'>;
+  const inDocs = (state: State): TreeItem[] => [
+    { id: 'docs', title: 'Docs', children: [], ...state },
+    { id: 'readme', title: 'README' },
+  ];
+  const drawFolder = (state: State, more: object = {}) => {
+    const [onExpand, onSelect, onRetryItem] = [mock(), mock(), mock()];
+    const props = { label: 'Files', items: inDocs(state), expanded: ['docs'], children: undefined };
+    draw(ui.Tree<TreeItem>, { ...props, onExpand, onSelect, onRetryItem, ...more });
+    return { onExpand, onSelect, onRetryItem };
+  };
+  const status = (): string => one('[role="status"]').textContent.trim();
+  const sizes = (): (string | null)[] => rows().map((el) => el.getAttribute('aria-setsize'));
+
+  test('the words show in the open folder, after what is there, and are no row', () => {
+    drawFolder({ loading: true, children: [{ id: 'a', title: 'a.md' }] });
+    expect(row('docs').getAttribute('aria-busy')).toBe('true');
+    expect(row('a').nextElementSibling?.textContent).toBe('Loading');
+    expect(row('a').nextElementSibling?.getAttribute('role')).toBe('none');
+    expect(rows().map((el) => el.dataset['item'])).toEqual(['docs', 'a', 'readme']);
+    expect(status()).toBe('Docs: Loading');
+    row('a').focus();
+    key(row('a'), 'ArrowDown');
+    expect(document.activeElement).toBe(row('readme'));
+  });
+
+  test('a closed folder says nothing, and a text says something else than Loading', () => {
+    drawFolder({ loading: 'Fetching' }, { expanded: [] });
+    expect(one('[role="tree"]').textContent).toBe('DocsREADME');
+    expect(status()).toBe('');
+    drawFolder({ loading: 'Fetching' });
+    expect(status()).toBe('Docs: Fetching');
+  });
+
+  test('a failure is a row: the arrows reach it, and Enter tries again and goes to the folder', () => {
+    const { onRetryItem, onSelect, onExpand } = drawFolder({ loading: true, error: 'No answer.' });
+    const failed = row('failed:docs');
+    expect(row('docs').hasAttribute('aria-busy')).toBe(false);
+    expect([failed.getAttribute('aria-level'), sizes()]).toEqual(['2', ['2', '1', '2']]);
+    expect(failed.querySelector('button')?.tabIndex).toBe(-1);
+    row('docs').focus();
+    key(row('docs'), 'ArrowRight');
+    expect(document.activeElement).toBe(failed);
+    // Nothing in it to open, and no name to type
+    key(failed, 'ArrowRight');
+    key(failed, 'N');
+    expect(document.activeElement).toBe(failed);
+    key(failed, 'Enter');
+    expect(onRetryItem.mock.calls).toEqual([['docs']]);
+    expect(document.activeElement).toBe(row('docs'));
+    key(row('docs'), 'ArrowRight');
+    key(failed, 'ArrowLeft');
+    expect(document.activeElement).toBe(row('docs'));
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onExpand).not.toHaveBeenCalled();
+  });
+
+  test('without a way to try again, a press on the failure does nothing', () => {
+    const { onSelect, onExpand } = drawFolder({ error: 'No answer.' }, { onRetryItem: undefined });
+    const failed = row('failed:docs');
+    expect(failed.textContent).toBe('No answer.');
+    failed.click();
+    key(failed, 'Enter');
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onExpand).not.toHaveBeenCalled();
+  });
+
+  test('the newest onRetryItem is called, and a new one does not draw the rows again', async () => {
+    const children = mock(({ item }: TreeRow) => item.title);
+    const [first, second] = [mock(), mock()];
+    const props = { label: 'Files', items: inDocs({ error: 'No answer.' }), expanded: ['docs'] };
+    draw(ui.Tree<TreeItem>, { ...props, children, onRetryItem: first });
+    const times = children.mock.calls.length;
+    draw(ui.Tree<TreeItem>, { ...props, children, onRetryItem: second });
+    expect(children.mock.calls).toHaveLength(times);
+    await waitFor(() => {
+      one('button').click();
+      return second.mock.calls.length > 0;
+    });
+    expect(second).toHaveBeenCalledWith('docs');
+  });
+
+  test('what came takes the place of the words', () => {
+    drawFolder({ loading: true });
+    drawFolder({ children: [{ id: 'a', title: 'a.md' }] });
+    expect(one('[role="tree"]').textContent).toBe('Docsa.mdREADME');
+    expect(status()).toBe('');
+  });
+});

@@ -89,6 +89,7 @@ export default function Inbox() {
 - 行はボタンです。会話ごとにページがあるアプリでは、`href` を渡すとリンクになります
 - `actions` に渡したものは、行の最後に出ます。ピン留め、通知オフ、退出などをまとめた `Menu` を渡します
 - 丸とアイコンの意味は、読み上げソフトには言葉で伝わります
+- 会話を取ってきている間は `loading` を、取ってこられなかったときは `error` と `onRetry` を渡します。すでにある会話は残り、言葉はその下に出ます。会話が 1 つも無いときの表示は `empty` に渡します
 
 <!-- props: ConversationList -->
 
@@ -221,4 +222,4 @@ export default function Mentions() {
 
 <!-- props: ChatMentions ChatText -->
 
-<!-- translated from: 724b79c02765 -->
+<!-- translated from: fda34bdd3ec9 -->

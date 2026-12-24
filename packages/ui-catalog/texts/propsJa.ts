@@ -860,7 +860,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told the `id` of the one that is pressed.': '押された会話の `id` が渡されます。',
   'At the end of a row: a `Menu` to pin it, mute it or leave.':
     '行の最後に置くもの。ピン留め、通知オフ、退出などの `Menu`。',
-  'Shown when there are none: an `Empty`.': '1 つも無いときに出すもの。`Empty` を渡します。',
+  'Shown when there are none, and nothing is loading or failed: an `Empty`.':
+    '1 つも無く、読み込み中でもエラーでもないときに出すもの。`Empty` を渡します。',
   'The day, or that what follows is new: `Today`, `New messages`.':
     '日付か、ここから新しいことを示す言葉。例: `Today`、`New messages`',
   'What follows has not been read yet: the line is in the accent color.':
@@ -1595,6 +1596,18 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '渡すと、送っている途中でないファイルを一覧から外せます。',
   'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
     '数を取ってきている途中です。`true` か、伝える言葉を渡します。まだ行が無ければ、チャートが入る場所に同じ高さで言葉が出ます。行があれば残り、言葉はその下に出ます。',
+  'What is in it is on its way: `true`, or the words to say it with. It shows inside while the item is open, after the `children` that are there. Give an item that was never opened `children: []`.':
+    '中身を取ってきている途中です。`true` か、伝える言葉を渡します。項目が開いている間、中にある `children` の後に出ます。まだ開いたことのない項目には `children: []` を渡してください。',
+  'What is in it could not be fetched: the sentence for the user. It counts before `loading`.':
+    '中身を取ってこられなかったときに、使う人に見せる文。`loading` より先に出ます。',
+  'Shows `Try again` beside the `error` of an item, and gets its id when it is pressed.':
+    '項目の `error` の横に `Try again` を出します。押されると、その項目の id を受け取ります。',
+  'Gets what is open then, and the item that was opened or closed: to fetch what is in it.':
+    '開け閉めの後に開いている項目と、開け閉めした項目を受け取ります。開いたときに中身を取ってくるために使います。',
+  'The numbers are on their way: `true`, or the words to say it with. What is already there stays, and the words are below.':
+    '数を取ってきている途中です。`true` か、伝える言葉を渡します。すでに出ている数は残り、言葉はその下に出ます。',
+  'What shows when there are no numbers, and nothing is loading or failed.':
+    '数が無く、読み込み中でもエラーでもないときに出すもの。',
   'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
     '数を取ってこられなかったときに、使う人に見せる文。`loading` より先に出ます。',
   'What shows in place of the plot when there is no row, and nothing is loading or failed.':
@@ -1720,4 +1733,51 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     "選べる枠の形。例: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`",
   '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
     '`bottom` は、スマホのように下から出るシートです。高さは中身に合わせます。つまみを下に引くと閉じます。閉じるボタンでも閉じます。',
+  'What it does, in words: `Search the web`.':
+    '何をするかを言葉で書きます。例は `Search the web`。',
+  'What it is called with, in short, beside the name: the words of a search, the name of a file.':
+    '何を渡して呼んだかを短く書きます。名前の横に出ます。検索の言葉やファイルの名前など。',
+  'Says the state in place of `Running`, `Done`, `Failed`, `Waiting for your answer`, `Not run`.':
+    '`Running`、`Done`、`Failed`、`Waiting for your answer`、`Not run` の代わりに出す状態の言葉。',
+  'An icon in place of the check mark that it shows once it is `done`.':
+    '`done` のときに出るチェックマークの代わりに出すアイコン。',
+  'While it is `waiting`, what is asked, above the buttons: `Send this email to Mio?`':
+    '`waiting` の間、ボタンの上に出す質問。例は `Send this email to Mio?`。',
+  'With these, a `waiting` tool shows the buttons. The app then sets the next `state`.':
+    'これを渡すと `waiting` のツールにボタンが出ます。押されたあとの `state` はアプリが決めます。',
+  'Whether what went in and what came out starts open.':
+    '渡したものと返ってきたものを始めから開いておくか。',
+  'What went in and what came out, folded away: a `CodeBlock`, a `Table`, a picture.':
+    '渡したものと返ってきたもの。折りたたんであります。`CodeBlock`、`Table`、画像など。',
+  'What the assistant thought. Text, or what the app draws from Markdown.':
+    'アシスタントが考えたこと。文字か、アプリが Markdown から描いたもの。',
+  'The line that opens it: `Thought for 8 seconds`. Without it, `Thinking` while it comes in and `Thought process` after.':
+    '押すと開く行の文字。例は `Thought for 8 seconds`。渡さなければ、届いている間は `Thinking`、そのあとは `Thought process`。',
+  'It is still coming in: it is open, and closes when this is over, unless the person chose.':
+    'まだ届いている途中。開いていて、届き終わると閉じます。使う人が自分で開け閉めしたあとは、そのままにします。',
+  'Whether it starts open.': '始めから開いておくか。',
+  'How far a tool is. `waiting`: it runs only after the person allows it.':
+    'ツールがどこまで進んだか。`waiting` は使う人が許可してから動きます。',
+  'The pages, in the order of the numbers that the answer uses for them.':
+    '答えのもとになったページ。答えの中で使う番号の順に並べます。',
+  'The line that opens them, in place of `3 sources`.':
+    '押すと開く行に、`3 sources` の代わりに出す文字。',
+  'Links open in a new tab, so that the conversation stays.':
+    'リンクを新しいタブで開き、会話を残します。',
+  'Which version shows, from 0.': '見せる版の番号。0 から数えます。',
+  'How many there are. With one, nothing is drawn.': '版の数。1 つなら何も描きません。',
+  'Told the version to show.': '次に見せる版の番号を受け取ります。',
+  'What they are, for screen readers, in place of `Versions of this reply`.':
+    '何の版かを読み上げソフトに伝える名前。`Versions of this reply` の代わりに使います。',
+  'Told the choice. Pressing the chosen one again takes it back: `undefined`.':
+    '選んだほうを受け取ります。選んだボタンをもう一度押すと取り消しになり、`undefined` を受け取ります。',
+  'What the person chose, if anything.': '使う人が選んだほう。まだ選んでいなければ渡しません。',
+  'What the field is, for screen readers: `Edit message`.':
+    '入力欄が何かを読み上げソフトに伝える名前。例は `Edit message`。',
+  'The text as it was sent.': '送ったときの文字。',
+  'Told the new text, without the space around it. Not told for an empty one.':
+    '前後の空白を除いた新しい文字を受け取ります。空のときは呼ばれません。',
+  'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
+  'The names of the buttons, in place of `Send` and `Cancel`.':
+    '`Send` と `Cancel` の代わりに使うボタンの名前。',
 };

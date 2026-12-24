@@ -28,6 +28,7 @@
 - 顺序由应用决定：先放置顶的对话，再按从新到旧排列
 - 每一行是按钮，传入 `href` 时是链接。图标和圆点的含义也会以文字告诉读屏软件
 - 对对话的操作以 `Menu` 的形式放在 `actions` 中
+- `loading` 和 `error` 的文字代替对话显示。已有对话时，显示在它们下方
 
 ## components-conversationlist--actions
 
@@ -36,6 +37,14 @@
 ## components-conversationlist--nothing
 
 第一个对话开始之前，或者搜索没有结果时。
+
+## components-conversationlist--loading
+
+正在获取对话时。
+
+## components-conversationlist--failure
+
+已有的对话会保留。传入 `onRetry` 后会显示重试按钮。
 
 ## components-datatable--load-more-button
 
@@ -165,7 +174,7 @@
 
 ## examples-file-storage--downloading
 
-用进度条显示下载进度。切换到其他文件夹后也会一直显示，直到完成或取消。
+切换到其他文件夹后，下载仍会显示在底部。正在下载的可以逐个停止。
 
 ## examples-file-storage--no-preview
 
@@ -442,6 +451,36 @@
 ## components-chat--states
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
+
+## components-chatassistant
+
+与助手对话时，除消息之外要显示的内容。它们都放在 `ChatMessage` 里。
+
+- `ChatReasoning` 把助手的思考过程折叠起来。内容到达期间保持展开
+- `ChatTool` 是一次搜索、计算或对其他服务的调用：进行到哪一步、传入和返回了什么；应用需要时，会在运行前先询问
+- `ChatSources` 列出回答所依据的网页。不是网页地址的不会成为链接
+- `ChatBranch`、`ChatFeedback` 和 `CopyButton` 放在消息的 `actions` 里，`ChatEdit` 放在用户自己那条消息的位置
+- 它们都不与模型通信：无论用哪家服务，都由应用把模型发来的内容交给组件
+
+## components-chatassistant--default
+
+把所有组件连在一起的画面，也用到了原有的组件：对话列表是 `NavList`，模型用 `Select` 选择，回答由 `@soroe/markdown` 的 `Markdown` 绘制。回复会先思考、搜索，并在写入日历前询问。这里不会调用任何模型。
+
+## components-chatassistant--tools
+
+工具的各种状态。有内容的工具按一下即可展开。
+
+## components-chatassistant--approval
+
+等待用户回答的工具。回答后按钮会消失，所以焦点移到工具上。在 `ChatMessages` 里，问题出现时和工具之后的结果都会读给屏幕阅读器。
+
+## components-chatassistant--thought-and-sources
+
+助手的思考过程和回答所依据的网页：展开之前各占一行。
+
+## components-chatassistant--reply-actions
+
+回复下方是回复的各个版本，以及回答好不好的按钮。上方是打开后可以修改的问题。
 
 ## components-chat--loading
 
@@ -1634,6 +1673,11 @@
 - 如果只是排列页面的去处，用 `NavList`
 - 行的内容可以用 `children` 绘制。放入链接或按钮后，按 Enter 会触发第一个
 - 几千行也没问题。先显示可见的部分，其余的随后补上，所以用浏览器的页内查找也能找到
+- 打开时才获取内容的文件夹：用项目的 `loading` 和 `error` 说明进展
+
+## components-tree--on-demand
+
+打开时才获取内容的文件夹。`onExpand` 会收到文件夹的 id。内容到达之前传入 `children: []` 和 `loading`，没有获取到时传入 `error`。方向键可以移到说明失败的那一行，在那里按 Enter 会调用 `onRetryItem`。
 
 ## components-treeselect
 
@@ -2044,6 +2088,10 @@
 
 `total` 在中间显示别的内容，`color` 用来选颜色：这里是目标的完成度。
 
+## charts-donutchart--loading
+
+获取数据期间，`loading` 的文字显示在圆环的位置上，高度相同。
+
 ## charts-barlist
 
 排名：名称和数字，每项下面有一根用来比较的条。
@@ -2056,6 +2104,10 @@
 
 把 `max` 设为 1，条的长度就是占整行的比例。用 `Link` 作名称，可以前往该行的页面。
 
+## charts-barlist--failure
+
+`error` 说明什么没有获取到。传入 `onRetry` 后会显示重试按钮。
+
 ## charts-heatmap
 
 用颜色显示两个维度的交叉：按星期和时段统计的订单，或第几周有多少人回来。
@@ -2067,6 +2119,10 @@
 ## charts-heatmap--percent
 
 用另一种图表颜色显示 0 到 100% 的比例：首次购买几个月后仍在下单的人。
+
+## charts-heatmap--loading
+
+获取新数据期间，已有的数字会保留，文字显示在下方。
 
 ## components-dashboard
 

@@ -28,6 +28,7 @@
 - 並び順はアプリが決める。ピン留めした会話を先に、その次に新しい順で渡す
 - 行はボタンで、`href` を渡すとリンクになる。アイコンと丸の意味は、読み上げソフトには言葉で伝わる
 - 会話に対する操作は、`Menu` にして `actions` に入れる
+- `loading` と `error` の表示は、会話の代わりに出る。すでに会話があれば、その下に出る
 
 ## components-conversationlist--actions
 
@@ -36,6 +37,14 @@
 ## components-conversationlist--nothing
 
 最初の会話を始める前や、検索で見つからなかったとき。
+
+## components-conversationlist--loading
+
+会話を取ってきている間です。
+
+## components-conversationlist--failure
+
+すでにある会話は残ります。`onRetry` を渡すと、やり直すボタンが出ます。
 
 ## components-datatable--load-more-button
 
@@ -165,7 +174,7 @@
 
 ## examples-file-storage--downloading
 
-ダウンロードの進み具合をバーで見せます。別のフォルダに移っても、終わるか、やめるまで出ています。
+ダウンロードは、別のフォルダに移っても下に出たままです。途中のものは 1 つずつやめられます。
 
 ## examples-file-storage--no-preview
 
@@ -443,6 +452,36 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 ## components-chat--states
 
 吹き出しの無い長い答え（`plain`）、届かなかったメッセージ（`error`。`onRetry` があるとやり直すボタンが出る）、送っている途中のメッセージ（`busy`）、届いている途中の返事。
+
+## components-chatassistant
+
+アシスタントとのチャットで、メッセージのほかに見せるものです。どれも `ChatMessage` の中に置きます。
+
+- `ChatReasoning` はアシスタントが考えたことを折りたたんで見せる。届いている間は開いている
+- `ChatTool` は検索や計算、ほかのサービスの呼び出し。どこまで進んだか、何を渡して何が返ってきたかを見せ、アプリが求めるときは動かす前に聞く
+- `ChatSources` は答えのもとになったページを並べる。ウェブのアドレスでないものはリンクにしない
+- `ChatBranch`、`ChatFeedback`、`CopyButton` はメッセージの `actions` に置く。`ChatEdit` は自分のメッセージの場所に置く
+- どの部品もモデルとはやり取りしない。どのサービスのモデルでも、届いたものをアプリが部品に渡す
+
+## components-chatassistant--default
+
+全部をつないだ画面です。前からある部品も使っています。チャットの一覧は `NavList`、モデルを選ぶのは `Select`、答えを描くのは `@soroe/markdown` の `Markdown` です。返事は考えて、検索して、カレンダーに書く前に聞きます。この画面はモデルを呼びません。
+
+## components-chatassistant--tools
+
+ツールのそれぞれの状態。中身のあるツールは押すと開く。
+
+## components-chatassistant--approval
+
+答えを待っているツール。答えるとボタンが消えるので、フォーカスはツールに移る。`ChatMessages` の中では、質問が出たときと、そのあとツールがどうなったかが読み上げソフトに伝わる。
+
+## components-chatassistant--thought-and-sources
+
+アシスタントが考えたことと、答えのもとになったページ。開くまではそれぞれ 1 行。
+
+## components-chatassistant--reply-actions
+
+返答の下には、返答の版と、良かったかどうかのボタン。その上は、書き直せるように開いた質問。
 
 ## components-chat--loading
 
@@ -1636,6 +1675,11 @@ HTML を独立したページとして、その高さのまま見せる。
 - ページの行き先を並べるだけなら `NavList`
 - 行の中身は `children` で描ける。リンクやボタンを置くと、Enter で最初の 1 つが押される
 - 何千行あってもよい。見える分を先に出し、残りはすぐ後から足す。ページ内検索でも見つかる
+- 開いたときに中身を取ってくるフォルダでは、項目の `loading` と `error` で様子を伝える
+
+## components-tree--on-demand
+
+開いたときに中身を取ってくるフォルダです。`onExpand` には、開いたフォルダの id が渡ります。中身が届くまでは `children: []` と `loading` を、取ってこられなかったときは `error` を渡します。失敗を伝える行へは矢印キーで行けて、そこで Enter を押すと `onRetryItem` が呼ばれます。
 
 ## components-treeselect
 
@@ -2047,6 +2091,10 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 
 `total` で真ん中に別のものを出し、`color` で色を選びます。ここでは目標までの割合です。
 
+## charts-donutchart--loading
+
+数を取ってきている間は、輪が入る場所に `loading` の言葉が同じ高さで出ます。
+
 ## charts-barlist
 
 順位を見せます。名前と数が並び、それぞれの下に比べるための棒が付きます。
@@ -2059,6 +2107,10 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 
 `max` を 1 にすると、棒の長さは線全体に対する割合になります。名前に `Link` を渡すと、その行のページへ行けます。
 
+## charts-barlist--failure
+
+`error` で何が届かなかったかを伝えます。`onRetry` を渡すと、やり直すボタンが出ます。
+
 ## charts-heatmap
 
 2 つのものが交わる所を色で見せます。曜日と時間ごとの注文や、何週目に何人が戻ってきたかなどです。
@@ -2070,6 +2122,10 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 ## charts-heatmap--percent
 
 0 から 100% までの割合を、チャートの色の別の 1 つで見せます。最初に買ってから何か月後にも注文している人の割合です。
+
+## charts-heatmap--loading
+
+新しい数を取ってきている間も、すでに出ている数は残ります。言葉はその下に出ます。
 
 ## components-dashboard
 

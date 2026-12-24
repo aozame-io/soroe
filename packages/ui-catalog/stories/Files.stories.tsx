@@ -56,14 +56,17 @@ export const Uploading: Story = {
     ],
   },
 };
-/** A bar says how far a download is, in every folder, until it is there or is cancelled. */
+/** The downloads stay at the bottom in every folder. Each can be stopped while it is on its way. */
 export const Downloading: Story = {
   args: { selected: ['report', 'logo'] },
   play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Download' }));
-    await expect(await canvas.findByRole('progressbar', { name: 'Chosen files' })).toBeVisible();
-    await expect(await canvas.findByText('Downloaded.', {}, { timeout: 5000 })).toBeVisible();
-    await expect(canvas.queryByRole('progressbar', { name: 'Chosen files' })).toBeNull();
+    await expect(
+      await canvas.findByRole('progressbar', { name: 'Downloading Chosen files.zip' }),
+    ).toBeVisible();
+    const done = { name: 'Remove Chosen files.zip' };
+    await userEvent.click(await canvas.findByRole('button', done, { timeout: 5000 }));
+    await expect(canvas.queryByText('Chosen files.zip')).toBeNull();
   }),
 };
 export const Preview: Story = { args: { preview: 'hills' } };

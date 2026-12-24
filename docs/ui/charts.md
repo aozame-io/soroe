@@ -70,6 +70,8 @@ While the numbers are fetched, give the chart `loading`. With no rows yet, the w
 moves when the numbers come. Rows that are already there stay, and the words go below them. `error` says what did not come, with a button for
 `onRetry`, and `empty` is for when there is nothing to show.
 
+`DonutChart`, `BarList` and `Heatmap` below take the same four. A `Sparkline` does not: it stands beside words that say it.
+
 ## Bars
 
 `BarChart` compares amounts. Two or more series stand side by side in each group. Besides the props above it takes

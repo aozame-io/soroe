@@ -188,3 +188,42 @@ describe('marks and broken lines', () => {
     ]);
   });
 });
+
+describe('numbers that are on their way, or did not come', () => {
+  const grid = { columns: ['8', '9'], rows: [{ label: 'Mon', values: [1, 2] }] };
+  const items = [{ label: 'Online', value: 1 }];
+  const kinds = [
+    ['DonutChart', charts.DonutChart, { items }, { items: [] }, 'figure'],
+    ['BarList', charts.BarList, { items }, { items: [] }, '.soroe-list'],
+    ['Heatmap', charts.Heatmap, grid, { ...grid, rows: [] }, 'figure'],
+  ] as const;
+  test.each(kinds)('%s: with none yet, the words take its place', (_, Chart, __, none, root) => {
+    const props = { label: 'Orders', ...none, empty: 'No orders yet' };
+    const show = (more: object): void => draw(Chart as never, { ...props, ...more } as never);
+    show({ loading: true });
+    expect(one(root).getAttribute('aria-busy')).toBe('true');
+    expect(one(root).textContent).toBe('Loading');
+    let tries = 0;
+    show({ loading: true, error: 'No orders came.', onRetry: () => (tries += 1) });
+    expect(one(root).hasAttribute('aria-busy')).toBe(false);
+    expect(one('[role="status"]').textContent).toBe('No orders came.');
+    one('button').click();
+    expect(tries).toBe(1);
+    show({});
+    expect(one(root).textContent).toBe('No orders yet');
+  });
+  test.each(kinds)(
+    '%s: what is there stays, and the words are below',
+    (_, Chart, some, __, root) => {
+      const props = { label: 'Orders', ...some, empty: 'No orders yet' };
+      const show = (more: object): void => draw(Chart as never, { ...props, ...more } as never);
+      show({});
+      const before = one(root).innerHTML;
+      show({ loading: 'Loading the orders' });
+      expect(one(root).lastElementChild?.textContent).toBe('Loading the orders');
+      one(root).lastElementChild?.remove();
+      expect(one(root).innerHTML).toBe(before);
+      clear();
+    },
+  );
+});

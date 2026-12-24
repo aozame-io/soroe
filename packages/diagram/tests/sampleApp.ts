@@ -6,8 +6,8 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { installUi } from '../../../tests/packedUi';
 import { FRAMEWORKS, type Framework } from '../../ui/build';
-import { packUi } from '../../ui/pack';
 import { packDiagram } from '../pack';
 
 export { FRAMEWORKS } from '../../ui/build';
@@ -90,7 +90,7 @@ mount(
 export async function sampleApp(file: string): Promise<SampleApp> {
   const app = await mkdtemp(join(tmpdir(), 'soroe-diagram-'));
   const packed = (name: string): string => join(app, 'node_modules/@soroe', name);
-  await Promise.all([packDiagram(packed('diagram')), packUi(packed('ui'))]);
+  await Promise.all([packDiagram(packed('diagram')), installUi(packed('ui'))]);
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
   await mkdir(join(app, 'node_modules'), { recursive: true });

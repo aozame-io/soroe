@@ -48,6 +48,7 @@ const ITEMS: readonly Conversation[] = [
  * - The app keeps the order: put the pinned ones first, then the newest
  * - A row is a button, or a link with `href`. What the icons and the dot say is also there as words
  * - What can be done with a conversation goes in `actions`, as a `Menu`
+ * - `loading` and `error` stand in place of the rows, or below those that are already there
  */
 const meta: Meta<ConversationListProps> = {
   title: 'Components/ConversationList',
@@ -97,4 +98,21 @@ export const Actions: StoryObj<ConversationListProps> = {
 /** Before the first one, or when a search finds none. */
 export const Nothing: StoryObj<ConversationListProps> = {
   args: { items: [], empty: <Empty title="No conversations yet" /> },
+};
+
+/** While they are fetched. */
+export const Loading: StoryObj<ConversationListProps> = {
+  args: { items: [], loading: true },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent('Loading');
+  }),
+};
+
+/** The rows that are there stay. `onRetry` adds the button that tries again. */
+export const Failure: StoryObj<ConversationListProps> = {
+  args: { error: 'The newest messages could not be loaded.', onRetry: fn() },
+  play: inEnglish(async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  }),
 };

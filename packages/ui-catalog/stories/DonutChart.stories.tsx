@@ -40,3 +40,12 @@ export const Reached: StoryObj<DonutChartProps> = {
     ],
   },
 };
+
+/** While the numbers are on their way, `loading` says so where the ring will be, as high as it. */
+export const Loading: StoryObj<DonutChartProps> = {
+  args: { items: [], loading: 'Loading the orders' },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('figure')).toHaveAttribute('aria-busy', 'true');
+    await expect(canvas.getByRole('status')).toHaveTextContent('Loading the orders');
+  }),
+};

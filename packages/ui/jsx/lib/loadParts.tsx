@@ -77,13 +77,16 @@ export type LoadLineProps = {
   block?: boolean;
   /** Beside other things in a row, such as a title: it takes no room of its own. */
   inline?: boolean;
+  /** In a row that the arrows go to, where Enter presses the button: Tab passes it. */
+  inRow?: boolean;
 };
 
 /**
  * The line a component shows for its `loading` and `error`. It has no role: the component says the
  * words itself, in its one `status`.
  */
-export function LoadLine({ state, onRetry, block = false, inline = false }: LoadLineProps) {
+export function LoadLine(props: LoadLineProps) {
+  const { state, onRetry, block = false, inline = false, inRow = false } = props;
   const words = useWords();
   if (state.said === null) return null;
   return (
@@ -93,12 +96,13 @@ export function LoadLine({ state, onRetry, block = false, inline = false }: Load
         state.isFailed ? s['is-error'] : s['is-late'],
         block && s['is-block'],
         inline && s['is-inline'],
+        inRow && s['is-row'],
       )}
     >
       {state.isFailed ? <Icon name={CircleXIcon} /> : <Spinner />}
       <span>{state.said}</span>
       {state.isFailed && onRetry !== undefined ? (
-        <Button size="s" onClick={onRetry}>
+        <Button size="s" onClick={onRetry} {...(inRow ? { tabIndex: -1 } : {})}>
           {words.retry}
         </Button>
       ) : null}
