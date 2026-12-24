@@ -1,18 +1,17 @@
 /** The field in which a text is written, at its place in the drawing. */
-import { t } from '../../client/i18n';
-import { styleText } from './layer';
+import { styleText } from './look';
 import type { Point, Text } from './shapes';
 
 export type TextField = { el: HTMLElement; finish: () => void };
 
-type Options = Point & { color: string; width: number; done: (text?: Text) => void };
+type Options = Point & { color: string; width: number; label: string; done: (text?: Text) => void };
 
 /** Enter ends the text, Shift+Enter starts a line, Escape drops it. */
-export function openTextField(into: ShadowRoot, options: Options): TextField {
-  const { x, y, color, width, done } = options;
+export function openTextField(into: ParentNode, options: Options): TextField {
+  const { x, y, color, width, label, done } = options;
   const el = document.createElement('textarea');
   el.className = 'text';
-  el.ariaLabel = t('Text');
+  el.ariaLabel = label;
   el.rows = 1;
   el.spellcheck = false;
   styleText(el, { x, y }, color, width);
@@ -42,7 +41,7 @@ export function openTextField(into: ShadowRoot, options: Options): TextField {
   el.addEventListener('input', fit);
   el.addEventListener('blur', () => end(true));
   el.addEventListener('keydown', (e) => {
-    // These letters are no shortcuts, of the catalog or of the story
+    // These letters are no shortcuts of the page
     e.stopPropagation();
     // The Enter that takes a word of an input method. Safari says so by the key code only
     if (e.isComposing || e.key === 'å') return;

@@ -2035,4 +2035,22 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
   'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
+  'What is drawn on: a photo, a page of a PDF, a plan, a card.':
+    '書き込む相手。写真、PDF のページ、図面、カードなど。',
+  'What is under the drawing, for screen readers: `Photo of the kitchen`.':
+    '書き込みの下にあるものの名前。読み上げソフトが読みます。例は `Photo of the kitchen`。',
+  'The drawing, if the app keeps it: what `onChange` told last, or what was saved. Plain data, for JSON, whose places are in thousandths of the width of what is drawn on.':
+    'アプリが持つ書き込み。`onChange` で最後に受け取ったものか、保存してあったものを渡します。JSON にできるデータで、位置は書き込む相手の幅の 1000 分の 1 を単位にします。',
+  'The drawing at the start, when the app only listens.':
+    '最初に表示する書き込み。アプリが `onChange` で受け取るだけのときに使います。',
+  'Told the whole drawing after each stroke, text, erasing, undo and redo.':
+    '線や文字を書いたとき、消したとき、元に戻したとき、やり直したときに、書き込みの全体を受け取ります。',
+  'The tools in the bar, in this order. `laser` leaves nothing in the drawing: it is for showing others.':
+    'バーに並べる道具。この順に並びます。`laser` は人に見せながら指すためのもので、書き込みには残りません。',
+  'The tool in hand at the start. With `none` a finger still scrolls the page over it.':
+    '最初に選ばれている道具。`none` のあいだは、この上でも指 1 本でページをスクロールできます。',
+  'The colors to draw with, each with a name, in place of the six. The first is in hand at the start.':
+    '用意してある 6 色の代わりに使う色と、その名前。最初の色が選ばれた状態で始まります。',
+  'Only shows the drawing: no bar, and what is under it can be used.':
+    '書き込みを表示するだけにします。バーは出ず、下にあるものを操作できます。',
 };

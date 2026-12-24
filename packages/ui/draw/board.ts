@@ -1,19 +1,19 @@
-/** The drawings of the catalog, one for each story and docs page, and the tools that make them. */
-import { canvasScale } from '../measure/overlay';
-import { takeHands, type Hands } from './hands';
+/** The drawings on a surface, one for each page that it shows, and the tools that make them. */
+import { takeHands, type Hands, type Reach } from './hands';
 import { change, emptyHistory, type History, redo, undo } from './history';
 import { createLaser, type Laser } from './laser';
-import { createLayer, svgElement } from './layer';
+import { svgElement } from './look';
+import { type Act, type Can, historyKey, type Pen } from './pen';
 import {
   constrained,
   distance,
   isStrokeKind,
+  type Offset,
   type Point,
   type Shape,
   type Stroke,
   touches,
 } from './shapes';
-import { type Act, type Can, historyKey, type Pen } from './shared';
 import { openTextField, type TextField } from './textField';
 
 /** A click is not quite still. */
@@ -23,27 +23,40 @@ const FINE = 1.5;
 const ERASER = 10;
 const LASER = 6;
 
-/** From the window to the page: a drawing scrolls with it. */
-const toPage = ({ x, y }: Point): Point => ({ x: x + window.scrollX, y: y + window.scrollY });
-/** As large on the screen when the catalog shows the canvas smaller. */
-const sized = (n: number): number => n / canvasScale();
+export type Told = {
+  /** What the buttons for the whole drawing can do now. */
+  can?: (can: Can) => void;
+  /** The user changed the drawing. */
+  changed?: (shapes: readonly Shape[]) => void;
+  /** Escape, with nothing to drop: the user is done drawing. */
+  close?: () => void;
+  /** What a screen reader calls the field for a text: `Text`. */
+  label: () => string;
+};
 
-type Told = { can: (can: Can) => void; close: () => void };
+/** What is drawn on, and how a place in the window is one in the drawing. */
+export type Surface = {
+  glass: HTMLElement;
+  /** For what is not a part of the drawing: the pointer, the field for a text. */
+  root: ParentNode;
+  /** The place in the drawing. */
+  at: (p: Point) => Point;
+  /** As large on the screen when the surface is shown smaller. */
+  sized: (n: number) => number;
+  /** Comes above what the page opened since. */
+  raise: () => void;
+  show: () => void;
+  hide: () => void;
+  draw: (shapes: readonly Shape[], draft?: Shape) => void;
+  /** How far a shape is now from where it was drawn. */
+  offsetOf: (shape: Shape) => Offset;
+  hands: Reach;
+};
 
 export type Board = ReturnType<typeof createBoard>;
 
-/** `within`: the part of the page to draw on, where the page is the catalog's own (see `createLayer`). */
-export function createBoard(told: Told, within?: HTMLElement) {
-  const layer = createLayer(within);
-  /** A stroke that goes on beside the part to draw on ends at its edge. */
-  const onPage = (at: Point): Point => {
-    if (within === undefined) return toPage(at);
-    const { left, top, right, bottom } = within.getBoundingClientRect();
-    return toPage({
-      x: Math.max(left, Math.min(right, at.x)),
-      y: Math.max(top, Math.min(bottom, at.y)),
-    });
-  };
+export function createBoard(told: Told, layer: Surface) {
+  const { at: onPage, sized } = layer;
   const drawings = new Map<string, History<Shape>>();
   let page = '';
   let pen: Pen = { tool: 'none', color: '', width: 0 };
@@ -69,13 +82,19 @@ export function createBoard(told: Told, within?: HTMLElement) {
   const set = (next: History<Shape>): void => {
     drawings.set(page, next);
     draw();
-    told.can({
+    told.can?.({
       undo: next.past.length > 0,
       redo: next.future.length > 0,
       clear: next.now.length > 0,
     });
   };
-  const add = (shape: Shape): void => set(change(drawing(), [...drawing().now, shape]));
+  /** What the user does, unlike the drawings that are only shown. */
+  const edit = (next: History<Shape>): void => {
+    const before = drawing().now;
+    set(next);
+    if (next.now !== before) told.changed?.(next.now);
+  };
+  const add = (shape: Shape): void => edit(change(drawing(), [...drawing().now, shape]));
 
   const ring = svgElement('svg', { 'aria-hidden': 'true', 'data-cross': '' });
   const showRing = (at: Point): void => {
@@ -129,6 +148,7 @@ export function createBoard(told: Told, within?: HTMLElement) {
       ...p,
       color: pen.color,
       width: sized(pen.width),
+      label: told.label(),
       done: (text) => {
         field = undefined;
         if (text !== undefined) add(text);
@@ -169,7 +189,7 @@ export function createBoard(told: Told, within?: HTMLElement) {
         const gone = erased;
         erased = undefined;
         if (gone.size > 0)
-          set(
+          edit(
             change(
               drawing(),
               drawing().now.filter((shape) => !gone.has(shape)),
@@ -197,7 +217,7 @@ export function createBoard(told: Told, within?: HTMLElement) {
       if (busy) draw();
       return busy;
     },
-    close: told.close,
+    close: () => told.close?.(),
     act: (what) => act(what),
   };
 
@@ -211,9 +231,9 @@ export function createBoard(told: Told, within?: HTMLElement) {
   function act(what: Act): void {
     letGo();
     const now = drawing();
-    if (what === 'undo') set(undo(now));
-    else if (what === 'redo') set(redo(now));
-    else if (now.now.length > 0) set(change(now, []));
+    if (what === 'undo') edit(undo(now));
+    else if (what === 'redo') edit(redo(now));
+    else if (now.now.length > 0) edit(change(now, []));
   }
 
   return {
@@ -240,10 +260,20 @@ export function createBoard(told: Told, within?: HTMLElement) {
         hands,
         cross: { show: showRing, hide: () => ring.remove() },
         historyKey,
-        within: within !== undefined,
+        reach: layer.hands,
       });
     },
-    /** Another story or docs page is on screen. */
+    /**
+     * Shows a drawing that the app keeps, and starts its history anew. The one that is there already
+     * keeps its history, also as a copy: an app gives back what it was told.
+     */
+    load(shapes: readonly Shape[]): void {
+      const { now } = drawing();
+      if (shapes === now || JSON.stringify(shapes) === JSON.stringify(now)) return;
+      letGo();
+      set({ past: [], now: shapes, future: [] });
+    },
+    /** Another page is on screen, with a drawing of its own. */
     open(id: string): void {
       if (id === page) return;
       letGo();

@@ -223,6 +223,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Cutting a picture to shape', have: 'ImageCrop' },
     { title: 'Setting the picture of a person', have: 'AvatarUpload' },
     { title: 'Drag to reorder', have: 'SortableList', aria: 'Drag and Drop' },
+    { title: 'Drawing on a photo', have: 'DrawArea' },
     { title: 'Moving anything', have: 'DragArea', aria: 'Drag and Drop' },
     { title: 'Handle to move something by', have: 'DragHandle' },
     { title: 'Row with actions behind it', have: 'SwipeActions' },

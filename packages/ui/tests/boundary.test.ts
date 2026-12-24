@@ -44,7 +44,7 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
       .map((m) => m.groups?.['spec'] ?? '')
       .filter(
         (spec) =>
-          !/^(?:#jsx|#icons|#icon-names|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|\.\.\/\.\.\/drag\/\w+|(?:\.\.\/)+src\/(?:badge|dom|errorArt|icons|keys|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+          !/^(?:#jsx|#icons|#icon-names|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|\.\.\/\.\.\/(?:drag|draw)\/\w+|(?:\.\.\/)+src\/(?:badge|dom|errorArt|icons|keys|toolbar|toolSelect|\w+\.module\.css))$/u.test(
             spec,
           ),
       )
@@ -63,6 +63,17 @@ test('drag and drop needs nothing from outside of its folder, so that it can be 
   );
   expect(taken.length).toBeGreaterThan(10);
   expect(taken.filter((spec) => !/^\.\/\w+$/u.test(spec))).toEqual([]);
+});
+
+test('drawing takes from outside of its folder only what other tools over a page share', async () => {
+  const folder = join(src, '../draw');
+  const files = await Array.fromAsync(new Bun.Glob('**/*.ts').scan({ cwd: folder }));
+  const texts = await Promise.all(files.map((file) => Bun.file(join(folder, file)).text()));
+  const taken = texts.flatMap((text) =>
+    [...text.matchAll(/from '(?<spec>[^']+)'/gu)].map((m) => m.groups?.['spec'] ?? ''),
+  );
+  expect(taken.length).toBeGreaterThan(10);
+  expect(taken.filter((spec) => !/^(?:\.|\.\.\/page)\/\w+$/u.test(spec))).toEqual([]);
 });
 
 test('the JSX components say how they are compiled, whatever the tsconfig of the project', async () => {

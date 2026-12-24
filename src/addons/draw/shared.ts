@@ -14,19 +14,7 @@ export const READY = `${ADDON_ID}/ready`;
 /** Preview → manager: Escape was pressed in the canvas. */
 export const CLOSE = `${ADDON_ID}/close`;
 
-/** `none` leaves the page to the user, with the drawing over it. */
-export type Tool =
-  | 'none'
-  | 'laser'
-  | 'pen'
-  | 'line'
-  | 'arrow'
-  | 'rectangle'
-  | 'ellipse'
-  | 'text'
-  | 'eraser';
-
-/** They are drawn on a page of any color, so each has a line around it (`haloOf`). */
+/** They are drawn on a page of any color, so each has a line around it (packages/ui/draw/look.ts). */
 export const COLORS = [
   ['Red', '#e5232e'],
   ['Yellow', '#ffc400'],
@@ -41,15 +29,3 @@ export const WIDTHS = [
   ['Medium', 4],
   ['Thick', 8],
 ] as const satisfies [MessageKey, number][];
-
-export type Pen = { tool: Tool; color: string; width: number };
-export type Act = 'undo' | 'redo' | 'clear';
-export type Can = { undo: boolean; redo: boolean; clear: boolean };
-
-/** The usual keys: Ctrl/⌘+Z, with Shift for redo, and Ctrl+Y. */
-export function historyKey(e: KeyboardEvent): 'undo' | 'redo' | undefined {
-  if (!(e.ctrlKey || e.metaKey) || e.altKey) return undefined;
-  const key = e.key.toLowerCase();
-  if (key === 'z') return e.shiftKey ? 'redo' : 'undo';
-  return key === 'y' && !e.shiftKey ? 'redo' : undefined;
-}

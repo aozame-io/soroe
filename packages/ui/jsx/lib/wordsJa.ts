@@ -9,6 +9,7 @@ import { jaDashboard } from './wordsDashboard';
 import { jaDevice } from './wordsDevice';
 import { jaDownloads } from './wordsDownloads';
 import { jaDrag } from './wordsDrag';
+import { jaDraw } from './wordsDraw';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaFiles } from './wordsFiles';
@@ -39,6 +40,7 @@ export const ja: Words = {
   ...jaDevice,
   ...jaDownloads,
   ...jaDrag,
+  ...jaDraw,
   ...jaMedia,
   ...jaVideo,
   ...jaKeyboard,

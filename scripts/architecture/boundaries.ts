@@ -7,7 +7,7 @@
 import type { Forbidden, Layers } from './rules';
 
 /** 見るコード。試験・例・ビルド用のスクリプトは、どこからでも読めるので入れない */
-export const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,drag}/**/*.{ts,tsx,js}'];
+export const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,drag,draw,page}/**/*.{ts,tsx,js}'];
 
 /**
  * ブラウザーで動く入口。ここから辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。
@@ -18,7 +18,7 @@ export const BROWSER = {
     'src/client/**',
     'src/renderers/**',
     'src/addons/**',
-    'packages/ui/{src,jsx,drag}/**',
+    'packages/ui/{src,jsx,drag,draw,page}/**',
     'packages/icons/src/**',
     'packages/charts/src/**',
     'packages/maps/src/**',

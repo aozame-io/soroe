@@ -123,6 +123,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Files that are being sent': '正在上传的文件',
   'Files that are being downloaded': '正在下载的文件',
   'Drag to reorder': '拖动排序',
+  'Drawing on a photo': '在照片上绘制',
   'Moving anything': '移动任何东西',
   'Handle to move something by': '移动用的手柄',
   'Row with actions behind it': '背后带操作的行',
