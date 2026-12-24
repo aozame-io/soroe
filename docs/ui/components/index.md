@@ -74,6 +74,7 @@ also has a table of the props, made from the source.
 
 - `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
 - `Frame`, `useFrameLink`, `connectParent`: [Frames](./frames.md)
+- `DeviceFrame`, `devices`: [Device frames](./devices.md)
 - `SettingRow`, `UnsavedBar`: [Settings](../screens/settings.md#a-row-for-each-setting)
 
 ## Play something

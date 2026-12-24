@@ -246,3 +246,5 @@ export * from './lib/indexKeyboard';
 export * from './lib/indexViewers';
 export * from './lib/indexComments';
 export { InstallSteps, type InstallStepsProps } from './lib/installSteps';
+export { DeviceFrame, type DeviceFrameProps, type OwnDevice } from './lib/deviceFrame';
+export * from './lib/devices';

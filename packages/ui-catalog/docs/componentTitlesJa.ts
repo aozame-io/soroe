@@ -123,6 +123,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Files that are being sent': '送っている途中のファイル',
   'Files that are being downloaded': 'ダウンロード中のファイル',
   'Drag to reorder': 'つかんで並べ替える',
+  'Phone or laptop around a picture': '写真を囲むスマートフォンやノートパソコンの枠',
   'Moving anything': '何でも動かす',
   'Handle to move something by': '動かすときの持ち手',
   'Row with actions behind it': '操作が後ろにある行',

@@ -1,19 +1,22 @@
 /** @jsxRuntime automatic */
-/** @jsxImportSource #preact */
-/** The drawing of a device around the preview. Its room and corners come from ./deviceFrame.ts. */
-import { type DeviceShape, hasStrip, LAPTOP, MONITOR, slab } from './deviceFrame';
+/** @jsxImportSource #jsx */
+import { type DeviceShape, deviceSize, hasStrip, LAPTOP, MONITOR, slab } from '../src/deviceShape';
 
-/** The colors of the drawn thing, the same in both themes of the UI, like those of a picture. */
+/** The colors of the drawn thing, the same in both themes, like those of a picture. */
 const BODY = '#1b1d21';
 const EDGE = '#7d838d';
 const LENS = '#3d4654';
 const METAL = '#b9bec7';
 const METAL_DARK = '#8b919c';
 
+// In `style`, for the frameworks do not agree on the name of the attribute
+const OUTLINE = { stroke: EDGE, strokeWidth: '2px' };
+
 type ArtProps = {
   shape: DeviceShape;
-  scale: number;
-  /** The story's own background, which goes on in the strip above the screen. */
+  /** How large it is drawn: 1 is a pixel of the device for a pixel of the page. */
+  scale?: number;
+  /** The background of what is on the screen, which goes on in the strip above it. */
   background: string;
   /** Seen from another side, so that its edge shows. */
   tilted?: boolean;
@@ -26,7 +29,7 @@ const bar = (x: number, y: number, w: number, h: number, above: number, below: n
   `M${x} ${y + above}q0 ${-above} ${above} ${-above}h${w - 2 * above}q${above} 0 ${above} ${above}` +
   `v${h - above - below}q0 ${below} ${-below} ${below}h${2 * below - w}q${-below} 0 ${-below} ${-below}z`;
 
-/** What is above the screen of a phone. `strip` lies between the body's edge and the preview. */
+/** What is above the screen of a phone. `strip` lies between the body's edge and the screen. */
 function Camera({ kind, strip }: { kind: DeviceShape['kind']; strip: Box }) {
   const middle = strip.x + strip.w / 2;
   if (kind === 'punch') return <circle cx={middle} cy={strip.y + strip.h / 2} r={9} fill={BODY} />;
@@ -65,12 +68,11 @@ function Handheld({ shape, background, w, h }: Omit<ArtProps, 'scale'> & { w: nu
         height={body.h - 2}
         rx={kind === 'home' ? 52 : round + side}
         fill={BODY}
-        stroke={EDGE}
-        stroke-width={2}
+        style={OUTLINE}
       />
       {hasStrip(kind) ? (
         <>
-          {/* Goes on a little under the preview, so that no gap shows between them */}
+          {/* Goes on a little under the screen, so that no gap shows between them */}
           <path d={bar(side, border, w, strip.h + 2, round, 0)} fill={background} />
           <Camera kind={kind} strip={strip} />
         </>
@@ -79,14 +81,7 @@ function Handheld({ shape, background, w, h }: Omit<ArtProps, 'scale'> & { w: nu
       {kind === 'home' ? (
         <>
           <rect x={side + w / 2 - 30} y={top / 2 - 3} width={60} height={6} rx={3} fill={LENS} />
-          <circle
-            cx={side + w / 2}
-            cy={top + h + bottom / 2}
-            r={28}
-            fill="none"
-            stroke={EDGE}
-            stroke-width={2}
-          />
+          <circle cx={side + w / 2} cy={top + h + bottom / 2} r={28} fill="none" style={OUTLINE} />
         </>
       ) : null}
     </>
@@ -110,15 +105,13 @@ function Laptop({ shape: { screen, insets } }: Pick<ArtProps, 'shape'>) {
         height={lid.h + 8}
         rx={20}
         fill={BODY}
-        stroke={EDGE}
-        stroke-width={2}
+        style={OUTLINE}
       />
       <circle cx={width / 2} cy={LAPTOP.top / 2} r={3} fill={LENS} />
       <path
         d={`M0 ${lid.h}h${width}v8q0 20-36 20H36q-36 0-36-20z`}
         fill={METAL}
-        stroke={METAL_DARK}
-        stroke-width={1}
+        style={{ stroke: METAL_DARK, strokeWidth: '1px' }}
       />
       <path
         d={`M${(width - notch) / 2} ${lid.h}h${notch}q0 10-12 10h${24 - notch}q-12 0-12-10z`}
@@ -151,16 +144,7 @@ function Monitor({ shape: { screen, insets } }: Pick<ArtProps, 'shape'>) {
         rx={6}
         fill={METAL}
       />
-      <rect
-        x={1}
-        y={1}
-        width={width - 2}
-        height={bottom - 2}
-        rx={14}
-        fill={BODY}
-        stroke={EDGE}
-        stroke-width={2}
-      />
+      <rect x={1} y={1} width={width - 2} height={bottom - 2} rx={14} fill={BODY} style={OUTLINE} />
     </>
   );
 }
@@ -169,7 +153,7 @@ function Monitor({ shape: { screen, insets } }: Pick<ArtProps, 'shape'>) {
 const LAYER = 1;
 
 /** The edge of the device: its outline again and again, each a little further back. */
-function Edge({ shape, scale }: Pick<ArtProps, 'shape' | 'scale'>) {
+function Edge({ shape, scale }: { shape: DeviceShape; scale: number }) {
   const { x, w, h, round, depth } = slab(shape);
   const count = Math.max(2, Math.round((depth * scale) / LAYER));
   return Array.from({ length: count }, (_, i) => (
@@ -189,15 +173,19 @@ function Edge({ shape, scale }: Pick<ArtProps, 'shape' | 'scale'>) {
   ));
 }
 
-export function DeviceArt({ shape, scale, background, tilted = false }: ArtProps) {
-  const { kind, screen, insets, isTurned } = shape;
-  const width = screen.w + insets.left + insets.right;
-  const height = screen.h + insets.top + insets.bottom;
+/**
+ * The drawing of a device. Its place and its corners come from `deviceShape`: put what is on the screen
+ * over it, at the insets. Tilted, it needs `transform-style: preserve-3d` on the elements around it.
+ */
+export function DeviceArt({ shape, scale = 1, background, tilted = false }: ArtProps) {
+  const { kind, screen, isTurned } = shape;
+  const { w: width, h: height } = deviceSize(shape);
   const [w, h] = isTurned ? [screen.h, screen.w] : [screen.w, screen.h];
   const drawing = (
     <svg
       width={width * scale}
       height={height * scale}
+      style={{ display: 'block' }}
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
       data-device={kind}

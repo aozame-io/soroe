@@ -71,6 +71,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
+- `DeviceFrame`、`devices`：[设备边框](./devices.md)
 - `SettingRow`、`UnsavedBar`：[设置页面](../screens/settings.md#a-row-for-each-setting)
 
 ## 播放 {#play-something}
@@ -86,4 +87,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: b62e12f30778 -->
+<!-- translated from: e2f525099c99 -->

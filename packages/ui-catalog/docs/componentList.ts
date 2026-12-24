@@ -154,6 +154,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Number that matters', have: 'Stat', mantine: 'Stat' },
     { title: 'What happened, in order', have: 'Timeline', mantine: 'Timeline' },
     { title: 'Box that keeps its shape', have: 'AspectRatio', mantine: 'AspectRatio' },
+    { title: 'Phone or laptop around a picture', have: 'DeviceFrame' },
     { title: 'Picture', have: 'Image', mantine: 'Image' },
     { title: 'Pictures in a grid', have: 'Gallery' },
     { title: 'Slides to scroll through', have: 'Carousel', mantine: 'Carousel' },

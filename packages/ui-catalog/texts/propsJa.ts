@@ -2035,4 +2035,17 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
   'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
+  'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
+    '一覧にある機種の id。`iphone18pro`、`pixel11`、`macbookair13` など。一覧にない機種では、画面の大きさを渡します。`devices` に全機種が名前付きで入っています。',
+  'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
+    '画面に映すもの。写真、動画、`<iframe>` は画面いっぱいに広がります。ほかのものは本物と同じ大きさの画面に並び、端末と一緒に縮みます。',
+  'A phone or a tablet on its side.': 'スマートフォンやタブレットを横にします。',
+  'How wide the whole device is drawn, in pixels. Left out, it is as large as its screen says. It is never wider than its place on the page.':
+    '端末全体を描く幅（px）。省くと、画面の大きさから決まる実寸になります。置いた場所の幅は超えません。',
+  'The color of the screen where nothing is on it, and of the strip beside the camera of a phone.':
+    '画面の何もない所と、スマートフォンのカメラの横の帯の色。',
+  'The side it is seen from: `left`, `right`, `above`, `below` or `corner`, or degrees up to 75. `x` tips it, more than 0 faces up; `y` turns it, more than 0 faces right.':
+    'どこから見るか。`left`、`right`、`above`、`below`、`corner` か、75 までの角度。`x` は上下の傾きで、0 より大きいと上を向きます。`y` は左右の向きで、0 より大きいと右を向きます。',
+  'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
+    '使う人がドラッグか矢印キーで向きを変えられるようにします。新しい `angle` を渡して呼ばれます。渡している間は、端末を押すと向きが変わり、画面の中のものは押せません。',
 };

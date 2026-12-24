@@ -1,15 +1,16 @@
 /** Puts the preview on the canvas: its size, the zoom, a comparison beside it, a device around it. */
 import { jsx, render } from '#preact';
 import { toggleClass } from '#ui';
+import { type DeviceShape, deviceSize, type Insets, slab } from '#ui/deviceShape';
+import { type Angle, FRONT, isFront, tilt } from '#ui/deviceTilt';
+import { DeviceArt } from '#ui/jsx';
 
 import { RENDERING_GLOBAL, renderingOf } from '../../../addons/devtools/shared';
 import { viewportGlobal } from '../../addons';
 import { comparing } from '../review/compareSource';
 import { globalOf, state, store } from '../state';
 import { canvas, deviceArt, frameBox, frameWrap, iframe, turnBox } from '../ui';
-import { type DeviceShape, deviceShape, fitScale, type Insets, slab } from './deviceFrame';
-import { DeviceArt } from './deviceFrameArt';
-import { type Angle, FRONT, isFront, tilt } from './deviceTilt';
+import { fitScale, viewportDevice } from './deviceFrame';
 import type { Size } from './viewportSize';
 
 import s from '../shell.module.css';
@@ -47,7 +48,7 @@ function placeDevice(size: Size | undefined, picked: string | undefined): void {
   const { value = '' } = viewportGlobal({ viewport: globalOf('viewport').value });
   device =
     framed && size !== undefined && comparing() !== 'side'
-      ? deviceShape(value, picked, size, state.parameters)
+      ? viewportDevice(value, picked, size, state.parameters)
       : undefined;
   if (device === undefined) fit = 1;
   else if (!isDragging) {
@@ -146,8 +147,8 @@ function turnDevice(): void {
     turnBox.style.transform = '';
     return;
   }
-  const { screen, insets } = device;
-  const [w, h] = [screen.w + insets.left + insets.right, screen.h + insets.top + insets.bottom];
+  const { insets } = device;
+  const { w, h } = deviceSize(device);
   const middle = [px(w / 2 - insets.left), px(h / 2 - insets.top)];
   turnBox.style.transformOrigin = middle.join(' ');
   // Upright there is no transform at all: it would blur the text a little
