@@ -189,7 +189,7 @@ export default function OwnShapes() {
 | Ctrl+F                     | 查找文字                                   |
 | Shift+1                    | 显示全部                                   |
 
-在 Mac 上用 ⌘ 代替 Ctrl。使用中文或日文输入法时，请按 Enter 或 F2 开始书写：用字母键开始时，第一个字母不经过输入法。复制的内容以 `.drawio` 文件的文本形式放入剪贴板。
+在 Mac 上用 ⌘ 代替 Ctrl。焦点在编辑器的按钮上时，带 Ctrl 的快捷键同样有效。使用中文或日文输入法时，请按 Enter 或 F2 开始书写：用字母键开始时，第一个字母不经过输入法。复制的内容以 `.drawio` 文件的文本形式放入剪贴板。
 
 屏幕阅读器会读出所选内容的种类、文字，以及它是全部内容中的第几个。
 
@@ -222,6 +222,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。面板跟随主题。图的颜色来自文件，所以页面在深色主题下也保持白色。
 
+## 大型图 {#large-drawings}
+
+图形和线合计达到 300 个时，页面上只放置可见部分及其周围的内容，其余的在视图靠近时才放上去。全图、查找和保存的文件始终包含全部内容。在自己的测试中查找某个图形的元素之前，请先把它移到可见范围内。
+
 ## 在服务器上 {#on-a-server}
 
 用打包工具构建应用时，样式会随编辑器一起加入。如果用 hono/jsx 在服务器上绘制页面而没有处理 CSS 的打包工具，请在页面上放一次 `<DiagramStyles />`。不构建的页面请在 `@soroe/ui/styles.css` 之后引入 `@soroe/diagram/styles.css`。
@@ -234,4 +238,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 2accf9b973da -->
+<!-- translated from: 4e1611cc095d -->

@@ -109,6 +109,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
       },
       search: () => setSearches((times) => times + 1),
+      whole: host.closest('section'),
       noPicture: () => setFailed('noPicture'),
       onChange(next) {
         now.shown = next;
