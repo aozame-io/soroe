@@ -1084,6 +1084,19 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
   'Called once when the moment comes while the page is open.':
     'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
+  // XlsxViewer, DocxViewer
+  'The file: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'ファイルのアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
+  'The file could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `password`, `old`, `large`…':
+    'ファイルを表示できなかったときに呼ばれます。理由は `error.kind` に入ります（`missing`、`network`、`invalid`、`password`、`old`、`large` など）。',
+  'A locale for the words, the numbers and the days, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と数字と日付のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  'The file is open.': 'ファイルが開いたときに呼ばれます。',
+  'The sheet to show, by its name. When it changes, the viewer goes there. Left out, the one that was open when the file was saved.':
+    '表示するシートの名前。変わると、ビューアーがそのシートに移動します。省くと、ファイルを保存したときに開いていたシート。',
+  'The reader went to another sheet.': '読者が別のシートに移ったときに呼ばれます。',
+  'The file is open: the names of its sheets, without the hidden ones.':
+    'ファイルが開いたときに呼ばれます。隠していないシートの名前が渡されます。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     'ピンの先が指す位置。省くと、コードの行の横に置くときのように、文字の並びの中に出ます。',

@@ -1,0 +1,313 @@
+/* The viewer: a bar where there is a button for it, and below it the file, which scrolls */
+.viewer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 640px;
+  max-height: 100%;
+  overflow: hidden;
+  font-family: var(--soroe-font);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+/* In a preview, which has its own edge and height */
+.viewer.is-filling {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  background: var(--soroe-bar-bg);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The sheets of a workbook, below the cells as in Excel */
+.sheets {
+  flex: none;
+  overflow: auto hidden;
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.sheet {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The columns of a file are as wide as its narrow font needs; ours fits them a size smaller */
+.sheet > .cells {
+  height: 100%;
+  font-size: var(--soroe-text-s);
+}
+
+/* As wide as its cell, so that the text can stand at the end or in the middle of it */
+.cell-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  flex: none;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.desk {
+  position: absolute;
+  inset: 0;
+  padding: var(--soroe-space-m);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--soroe-surface-hover);
+}
+
+.desk:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+/* A sheet of paper: white in both themes, as the colors of the file are chosen for it */
+.paper {
+  box-sizing: border-box;
+  max-width: 794px;
+  min-height: 100%;
+  /* stylelint-disable-next-line soroe/token-values -- the edge of a page, which shrinks with the sheet */
+  padding: clamp(16px, 8%, 72px);
+  margin-inline: auto;
+  font-size: var(--soroe-text-m);
+  line-height: 1.6;
+  /* stylelint-disable-next-line soroe/token-values -- ink on white paper, in both themes */
+  color: #1c1f24;
+  overflow-wrap: anywhere;
+  color-scheme: only light;
+  /* stylelint-disable-next-line soroe/token-values -- paper: the colors of the file are chosen for white */
+  background: #fff;
+  box-shadow: var(--soroe-shadow-s);
+}
+
+.paper a {
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
+  color: #1a4fd6;
+}
+
+.paper a:focus-visible,
+.paper [tabindex="-1"]:focus-visible {
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
+  outline: 2px solid #1a4fd6;
+  outline-offset: 2px;
+}
+
+/* Paragraphs out of sight are not laid out: a long file scrolls as a short one does */
+.paragraph,
+.heading,
+.item {
+  contain-intrinsic-block-size: auto 1.6em;
+  margin: 0;
+  content-visibility: auto;
+  white-space: pre-wrap;
+}
+
+.paragraph {
+  /* stylelint-disable-next-line soroe/token-values -- goes by the text of the file */
+  margin-block: 0.4em;
+}
+
+/* An empty line is the gap it is in Word */
+.paragraph.is-empty::before {
+  content: "\200b";
+}
+
+.heading {
+  /* stylelint-disable-next-line soroe/token-values -- goes by the text of the file */
+  margin-block: 1em 0.4em;
+  /* stylelint-disable-next-line soroe/token-values -- a heading grows with the text of the file */
+  font-size: 1.15em;
+  font-weight: var(--soroe-weight-bold);
+  line-height: 1.35;
+}
+
+.list {
+  padding: 0;
+  /* stylelint-disable-next-line soroe/token-values -- goes by the text of the file */
+  margin-block: 0.4em;
+  list-style: none;
+}
+
+/* The number stands in the room that the file leaves in front of the text */
+.mark {
+  display: inline-block;
+  min-width: 24px;
+}
+
+.item > .mark {
+  /* stylelint-disable-next-line soroe/token-values -- back over the width of the mark */
+  margin-inline-start: -24px;
+}
+
+.tab {
+  white-space: pre;
+}
+
+.picture {
+  max-width: 100%;
+  height: auto;
+  vertical-align: bottom;
+}
+
+.missing {
+  display: inline-block;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  font-size: var(--soroe-text-s);
+  /* stylelint-disable-next-line soroe/token-values -- ink on white paper, in both themes */
+  color: #4a505a;
+  border: 1px dashed currentcolor;
+  border-radius: var(--soroe-radius-s);
+}
+
+.table-area {
+  /* stylelint-disable-next-line soroe/token-values -- goes by the text of the file */
+  margin-block: 0.6em;
+  overflow-x: auto;
+}
+
+.table {
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(td, th) {
+  min-width: 2em;
+  /* stylelint-disable-next-line soroe/token-values -- the room Word leaves in a cell */
+  padding: 2px 8px;
+  font-weight: inherit;
+  vertical-align: top;
+  text-align: start;
+}
+
+.table.is-lined :is(td, th) {
+  /* stylelint-disable-next-line soroe/token-values -- a line on white paper, in both themes */
+  border: 1px solid #8a919c;
+}
+
+.table .paragraph {
+  margin-block: 0;
+}
+
+.box {
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  /* stylelint-disable-next-line soroe/token-values -- goes by the text of the file */
+  margin-block: 0.6em;
+  /* stylelint-disable-next-line soroe/token-values -- a line on white paper, in both themes */
+  border: 1px solid #8a919c;
+}
+
+/* Where a page ends in the file */
+.page-end {
+  height: 0;
+  margin-block: var(--soroe-space-xl);
+  /* stylelint-disable-next-line soroe/token-values -- a line on white paper, in both themes */
+  border-block-start: 1px dashed #b6bcc6;
+}
+
+.page-end:last-child {
+  display: none;
+}
+
+.notes {
+  padding-block-start: var(--soroe-space-m);
+  margin-block-start: var(--soroe-space-xl);
+  font-size: var(--soroe-text-s);
+  /* stylelint-disable-next-line soroe/token-values -- a line on white paper, in both themes */
+  border-block-start: 1px solid #b6bcc6;
+}
+
+/* The number of a note stands by its first line, and the way back at its end */
+.notes .paragraph {
+  content-visibility: visible;
+}
+
+.notes .paragraph:nth-last-child(2) {
+  display: inline;
+}
+
+/* While there is no file: what is going on, or what went wrong */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: var(--soroe-space-m);
+  place-content: center;
+  place-items: center;
+  padding: var(--soroe-space-l);
+  text-align: center;
+  background: var(--soroe-surface);
+}
+
+.cover[hidden] {
+  display: none;
+}
+
+.status {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: 28px;
+  margin: 0;
+}
+
+/* A file that is there at once does not flash */
+.status.is-loading {
+  color: var(--soroe-text-muted);
+  /* stylelint-disable-next-line soroe/token-values -- a wait, not a movement: there is no token for it, and reduced motion keeps it */
+  animation: soroe-office-appear 0s 300ms both;
+}
+
+@keyframes soroe-office-appear {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+/* High contrast: the edge of the sheet is a line, as shadows are not drawn */
+@media (forced-colors: active) {
+  .paper {
+    outline: 1px solid CanvasText;
+  }
+}
+
+.cell-link {
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
+  color: #1a4fd6;
+}
+
+.cell-link:focus-visible {
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
+  outline: 2px solid #1a4fd6;
+  outline-offset: -2px;
+}
