@@ -76,3 +76,22 @@ export const PORTRAIT = picture(
     '<circle cx="200" cy="255" r="10" fill="#33261d"/><circle cx="280" cy="255" r="10" fill="#33261d"/>' +
     '<path d="M205 300 Q240 328 275 300" fill="none" stroke="#b5654a" stroke-width="7" stroke-linecap="round"/>',
 );
+
+/** A face with short hair, 200 by 200. */
+export const FACE = picture(
+  200,
+  200,
+  '<rect width="200" height="200" fill="#f3c9a5"/><path d="M20 200 Q100 120 180 200Z" fill="#27445c"/>' +
+    '<rect x="84" y="120" width="32" height="40" fill="#e0a57c"/><circle cx="100" cy="90" r="44" fill="#eeb88f"/>' +
+    '<path d="M54 92 Q50 38 100 38 T146 92 Q134 66 104 68 T54 92Z" fill="#3a2a25"/>',
+);
+
+/** Green lights in the sky above dark hills, 640 by 280. */
+export const NIGHT = picture(
+  640,
+  280,
+  '<defs><linearGradient id="a" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#5ff2b5" stop-opacity=".85"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></linearGradient></defs>' +
+    '<rect width="640" height="280" fill="#0e1536"/><g fill="#fff"><circle cx="60" cy="40" r="2"/><circle cx="210" cy="70" r="1.5"/><circle cx="420" cy="30" r="2"/><circle cx="560" cy="80" r="1.5"/></g>' +
+    '<path d="M0 190 Q120 110 250 170 T480 130 T640 160 V20 Q520 0 400 40 T180 20 T0 60Z" fill="url(#a)"/>' +
+    '<path d="M0 230 L110 170 L210 226 L330 156 L450 232 L560 184 L640 220 V280 H0Z" fill="#070b1d"/>',
+);
