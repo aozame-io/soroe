@@ -173,5 +173,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Large view of a music player': '音楽プレイヤーの大きな画面',
   'Lyrics that follow the song': '歌に合わせて進む歌詞',
   'Card of an album': 'アルバムのカード',
+  'Photo with the camera': 'カメラで撮る写真',
+  'Scanner for codes': 'コードの読み取り',
   'Button for the current location': '現在地のボタン',
 };

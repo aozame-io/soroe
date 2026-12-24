@@ -2,6 +2,7 @@
 import type { Words } from './words';
 import { zhHansAssistant } from './wordsAssistant';
 import { zhHansCalc } from './wordsCalc';
+import { zhHansCamera } from './wordsCamera';
 import { zhHansChat } from './wordsChat';
 import { zhHansComments } from './wordsComments';
 import { zhHansCrop } from './wordsCrop';
@@ -26,6 +27,7 @@ import { zhHansVoice } from './wordsVoice';
 export const zhHans: Words = {
   ...zhHansChat,
   ...zhHansMessages,
+  ...zhHansCamera,
   ...zhHansCrop,
   ...zhHansComments,
   ...zhHansAssistant,
