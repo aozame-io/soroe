@@ -860,7 +860,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told the `id` of the one that is pressed.': '押された会話の `id` が渡されます。',
   'At the end of a row: a `Menu` to pin it, mute it or leave.':
     '行の最後に置くもの。ピン留め、通知オフ、退出などの `Menu`。',
-  'Shown when there are none: an `Empty`.': '1 つも無いときに出すもの。`Empty` を渡します。',
+  'Shown when there are none, and nothing is loading or failed: an `Empty`.':
+    '1 つも無く、読み込み中でもエラーでもないときに出すもの。`Empty` を渡します。',
   'The day, or that what follows is new: `Today`, `New messages`.':
     '日付か、ここから新しいことを示す言葉。例: `Today`、`New messages`',
   'What follows has not been read yet: the line is in the accent color.':
@@ -1595,6 +1596,18 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '渡すと、送っている途中でないファイルを一覧から外せます。',
   'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
     '数を取ってきている途中です。`true` か、伝える言葉を渡します。まだ行が無ければ、チャートが入る場所に同じ高さで言葉が出ます。行があれば残り、言葉はその下に出ます。',
+  'What is in it is on its way: `true`, or the words to say it with. It shows inside while the item is open, after the `children` that are there. Give an item that was never opened `children: []`.':
+    '中身を取ってきている途中です。`true` か、伝える言葉を渡します。項目が開いている間、中にある `children` の後に出ます。まだ開いたことのない項目には `children: []` を渡してください。',
+  'What is in it could not be fetched: the sentence for the user. It counts before `loading`.':
+    '中身を取ってこられなかったときに、使う人に見せる文。`loading` より先に出ます。',
+  'Shows `Try again` beside the `error` of an item, and gets its id when it is pressed.':
+    '項目の `error` の横に `Try again` を出します。押されると、その項目の id を受け取ります。',
+  'Gets what is open then, and the item that was opened or closed: to fetch what is in it.':
+    '開け閉めの後に開いている項目と、開け閉めした項目を受け取ります。開いたときに中身を取ってくるために使います。',
+  'The numbers are on their way: `true`, or the words to say it with. What is already there stays, and the words are below.':
+    '数を取ってきている途中です。`true` か、伝える言葉を渡します。すでに出ている数は残り、言葉はその下に出ます。',
+  'What shows when there are no numbers, and nothing is loading or failed.':
+    '数が無く、読み込み中でもエラーでもないときに出すもの。',
   'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
     '数を取ってこられなかったときに、使う人に見せる文。`loading` より先に出ます。',
   'What shows in place of the plot when there is no row, and nothing is loading or failed.':

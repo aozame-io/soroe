@@ -252,6 +252,8 @@ export const zhShow = {
   'The connection was lost.': '连接已断开。',
   'Drop files here, or choose them': '把文件放到这里，或选择文件',
   'Loading older messages': '正在加载更早的消息',
+  'The newest messages could not be loaded.': '没能加载最新的消息。',
+  'The folder could not be loaded.': '没能加载文件夹。',
   'The older messages could not be loaded.': '没能加载更早的消息。',
   'Too large.': '文件太大。',
   'Conversation with the team': '与团队的对话',

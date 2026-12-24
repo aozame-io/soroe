@@ -308,6 +308,58 @@ Added after 0.1.0-alpha.4: to put more in a row, such as a link or a badge, draw
 
 <!-- props: Tree TreeItem -->
 
+### Folders that are fetched when they are opened
+
+`onExpand` gets the id of the folder that was opened, so its content can be fetched then. A folder that was not fetched yet
+has `children: []`, or it could not be opened. While its content is on its way, give the item `loading`, and when it did not come, `error`.
+The words show inside the open folder, below what is already there.
+
+```tsx file=src/Storage.tsx live
+import { Tree, type TreeItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+// In your app: a request to your server
+const fetchFolder = (id: string): Promise<TreeItem[]> =>
+  new Promise((resolve, reject) => {
+    const files = [{ id: `${id}/july`, title: 'july.pdf' }];
+    setTimeout(() => (id === 'bills' ? reject(new Error('No answer')) : resolve(files)), 1000);
+  });
+
+export default function Storage() {
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [folders, setFolders] = useState<TreeItem[]>([
+    { id: 'reports', title: 'Reports', children: [] },
+    { id: 'bills', title: 'Bills', children: [] },
+  ]);
+  const change = (id: string, to: Partial<TreeItem>) =>
+    setFolders((all) => all.map((one) => (one.id === id ? { ...one, ...to } : one)));
+  const load = async (id: string) => {
+    change(id, { loading: true, error: undefined });
+    try {
+      change(id, { loading: false, children: await fetchFolder(id) });
+    } catch {
+      change(id, { loading: false, error: 'The folder could not be loaded.' });
+    }
+  };
+  return (
+    <Tree
+      label="Files"
+      items={folders}
+      expanded={expanded}
+      onExpand={(next, id) => {
+        setExpanded(next);
+        const folder = folders.find((one) => one.id === id);
+        if (next.includes(id) && folder?.children?.length === 0) void load(id);
+      }}
+      onRetryItem={(id) => void load(id)}
+    />
+  );
+}
+```
+
+The arrows reach the line with the `error`, and Enter on it calls `onRetryItem`. The focus goes back to the folder, because the line goes
+away with the next try. `loading` and `error` of the `Tree` itself are for its first level.
+
 ## A list, and items that come part by part
 
 `List` shows items of one kind below each other. Give it `onLoadMore`, and it asks for the next part when its end comes into sight:

@@ -46,3 +46,12 @@ export const Percent: StoryObj<HeatmapProps> = {
     format: { style: 'percent' },
   },
 };
+
+/** Numbers that are already there stay while newer ones are on their way, and the words are below. */
+export const Loading: StoryObj<HeatmapProps> = {
+  args: { loading: 'Loading the orders' },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('figure')).toHaveAttribute('aria-busy', 'true');
+    await expect(canvas.getByRole('table', { hidden: true })).toBeInTheDocument();
+  }),
+};

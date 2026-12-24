@@ -1,28 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { ChevronRightIcon } from '#icons';
-import { useEffect, useRef, useState, type ReactNode } from '#jsx';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
-import { ariaBool } from './aria';
-import { Icon } from './icon';
 import { startingWith, takeKey, type ListKeyEvent } from './listNav';
 import { treeMove, type Shown, type TreeItem } from './treeNav';
-import { createTreeRows, type Part, type RowState } from './treeRows';
+import { createTreeRows, type Part } from './treeRows';
+import { failedView, loadingView, rowView, type TreeLines, type TreeRow } from './treeRowView';
 import { createTyped } from './typed';
 
 import s from '../src/treeItems.module.css';
-
-/** What there is to know about a row when you draw its content. */
-export type TreeRow<T extends TreeItem = TreeItem> = {
-  item: T;
-  /** How deep it is, from 1. */
-  level: number;
-  open: boolean;
-  selected: boolean;
-  /** Whether the Tab key comes to this row. Give the buttons in the others `tabIndex={-1}`. */
-  current: boolean;
-};
 
 export type TreeProps<T extends TreeItem = TreeItem> = {
   /** What is in it, for screen readers. */
@@ -49,23 +36,12 @@ export type TreeProps<T extends TreeItem = TreeItem> = {
   className?: string | undefined;
 };
 
+/** What only the parts around this one give. */
+type Inner = { lines?: TreeLines | undefined };
+
 const ROW = '[role="treeitem"]';
 const rowOf = (target: unknown): HTMLElement | null =>
   target instanceof Element ? target.closest<HTMLElement>(ROW) : null;
-
-/** The arrow, the icon and the title. */
-function Content({ item, level, open }: TreeRow) {
-  return (
-    <>
-      <span style={{ width: `calc(${String(level - 1)} * var(--soroe-space-xl))` }} />
-      <span className={cx(s['arrow'], open && s['is-open'])}>
-        {item.children === undefined ? null : <Icon name={ChevronRightIcon} size="s" />}
-      </span>
-      {item.icon === undefined ? null : <Icon name={item.icon} />}
-      <span>{item.title}</span>
-    </>
-  );
-}
 
 /** A row or a group, or the room of the rows that are still to come, so that nothing jumps. */
 const partView = (part: Part<ReactNode>, i: number): ReactNode =>
@@ -93,42 +69,16 @@ const groupView = (id: string, parts: Part<ReactNode>[]): ReactNode => (
   <Group key={`in ${id}`}>{parts.map(partView)}</Group>
 );
 
-function rowView<T extends TreeItem>(
-  { id, item, level, place, count }: Shown<T>,
-  state: RowState,
-  { children, nameId }: Pick<TreeProps<T>, 'children' | 'nameId'>,
-): ReactNode {
-  const own = children?.({ item, level, ...state });
-  const isPlain = children === undefined;
-  return (
-    <li
-      key={id}
-      className={cx(s['row'], isPlain && s['item'], isPlain && state.selected && s['is-selected'])}
-      role="treeitem"
-      aria-level={level}
-      aria-posinset={place}
-      aria-setsize={count}
-      aria-expanded={item.children === undefined ? undefined : ariaBool(state.open)}
-      aria-selected={ariaBool(state.selected)}
-      aria-labelledby={nameId?.(item)}
-      tabIndex={state.current ? 0 : -1}
-      data-item={id}
-    >
-      {isPlain ? <Content item={item} level={level} {...state} /> : own}
-    </li>
-  );
-}
-
 /**
  * Things inside of things, such as folders. The arrows go through it: to the side they open and
  * close. For two levels that always show, a `NavList` with headings is easier. Thousands of items
  * are fine: those in sight come first, and the others right after.
  */
 export function Tree<T extends TreeItem>(
-  props: TreeProps<T> & { 'aria-busy'?: 'true' | undefined },
+  props: TreeProps<T> & Inner & { 'aria-busy'?: 'true' | undefined },
 ) {
   const { label, items, expanded, onExpand, selected, onSelect, letters = true } = props;
-  const { children, nameId, className } = props;
+  const { children, nameId, className, lines } = props;
   const treeRef = useRef<HTMLUListElement>(null);
   const typedRef = useRef(createTyped());
   const rows = useRef(createTreeRows<T, ReactNode>()).current;
@@ -139,7 +89,7 @@ export function Tree<T extends TreeItem>(
   const [, setRound] = useState(0);
   /** The item the keys went to when it was not on the page yet. It gets the focus once it is. */
   const wantedRef = useRef<string | undefined>(undefined);
-  const shown = rows.shown(items, expanded);
+  const shown = rows.shown(items, expanded, lines?.hasFailed);
   const { list, open, places } = shown;
   // What the Tab key comes to: where the keys were, what is chosen, or the first one
   const kept = last !== undefined && last.selected === selected ? last.id : undefined;
@@ -172,13 +122,15 @@ export function Tree<T extends TreeItem>(
     else row.focus();
     setLast({ id, selected });
   };
+  const rowAt = (id: string): Shown<T> | undefined => list[places.get(id) ?? -1];
   const toggle = (id: string): void =>
     onExpand?.(open.has(id) ? expanded.filter((one) => one !== id) : [...expanded, id], id);
 
   const press = (e: ListKeyEvent & Partial<MouseEventInit>, from: string): void => {
     const own = rowFor(from)?.querySelector('a, button');
-    if (own === null || own === undefined) onSelect?.(from);
-    else {
+    if (own === null || own === undefined) {
+      if (rowAt(from)?.failed !== true) onSelect?.(from);
+    } else {
       const { ctrlKey, metaKey, shiftKey } = e;
       const more = { ctrlKey, metaKey, shiftKey };
       own.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...more }));
@@ -214,19 +166,33 @@ export function Tree<T extends TreeItem>(
     const row = rowOf(e.target);
     const id = row?.dataset['item'];
     if (row === null || id === undefined) return;
-    setLast({ id, selected });
     const own = e.target instanceof Element ? e.target.closest('a, button') : null;
+    const from = rowAt(id);
+    if (from?.failed === true) {
+      // The row goes away with the next try: the focus waits on the item it is in
+      if (own !== null) goTo(from.parent);
+      return;
+    }
+    setLast({ id, selected });
     if (own !== null && row.contains(own)) return;
     onSelect?.(id);
-    if (list[places.get(id) ?? -1]?.item.children !== undefined) toggle(id);
+    if (from?.item.children !== undefined) toggle(id);
   };
 
+  const by = useMemo(() => [children, lines], [children, lines]);
   const { parts, isWhole } = rows.draw(shown, {
     selected,
     at,
-    by: children,
+    by,
     group: groupView,
-    row: (from, state) => rowView(from, state, { children, nameId }),
+    row: (from, state) =>
+      from.failed === true
+        ? failedView(from, state.current, lines)
+        : rowView(from, state, { children, nameId, lines }),
+    line: (from) =>
+      lines?.isLoading(from.item) === true && from.item.children !== undefined
+        ? loadingView(from, lines)
+        : undefined,
   });
   useEffect(() => {
     if (isWhole) return undefined;

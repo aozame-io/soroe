@@ -223,6 +223,8 @@ export default function MoveTo() {
 }
 ```
 
+文件夹也可以在打开时才获取内容，[做法与 `Tree` 相同](./data.md#folders-that-are-fetched-when-they-are-opened)：使用 `onExpand`、`onRetryItem`，以及项目的 `loading` 和 `error`。
+
 <!-- props: TreeSelect -->
 
 ## 始终展开的列表 {#a-list-that-is-always-open}
@@ -387,4 +389,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-<!-- translated from: 72a9e29b93d3 -->
+<!-- translated from: 22d3331bcc8b -->

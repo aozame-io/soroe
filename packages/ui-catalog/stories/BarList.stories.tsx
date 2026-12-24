@@ -1,7 +1,7 @@
 /** @jsxImportSource #jsx */
 import { BarList, type BarListProps } from '@soroe/charts/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect } from '@soroe/soroe/test';
+import { expect, fn } from '@soroe/soroe/test';
 import { Link } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
@@ -47,4 +47,13 @@ export const Shares: StoryObj<BarListProps> = {
       { label: <Link href="/ads">Ads</Link>, value: 0.04, color: 8 },
     ],
   },
+};
+
+/** `error` says what did not come, and `onRetry` adds the button that tries again. */
+export const Failure: StoryObj<BarListProps> = {
+  args: { items: [], error: 'The orders could not be loaded.', onRetry: fn() },
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  }),
 };

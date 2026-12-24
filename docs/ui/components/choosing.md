@@ -224,6 +224,8 @@ export default function MoveTo() {
 }
 ```
 
+Folders can be fetched when they are opened, with `onExpand`, `onRetryItem` and the `loading` and `error` of an item, [as in `Tree`](./data.md#folders-that-are-fetched-when-they-are-opened).
+
 <!-- props: TreeSelect -->
 
 ## A list that is always open

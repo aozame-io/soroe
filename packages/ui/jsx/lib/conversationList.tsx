@@ -8,6 +8,8 @@ import { Icon } from '../icon';
 import { Avatar } from './avatar';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 
 import s from './conversationList.module.css';
 
@@ -40,7 +42,7 @@ export type Conversation = {
   href?: string;
 };
 
-export type ConversationListProps = {
+export type ConversationListProps = LoadProps & {
   /** What is in it, for screen readers: `Conversations`. */
   label: string;
   /** In the order they show, the newest first. */
@@ -51,9 +53,11 @@ export type ConversationListProps = {
   onSelect?: (id: string) => void;
   /** At the end of a row: a `Menu` to pin it, mute it or leave. */
   actions?: (item: Conversation) => ReactNode;
-  /** Shown when there are none: an `Empty`. */
+  /** Shown when there are none, and nothing is loading or failed: an `Empty`. */
   empty?: ReactNode;
 };
+
+type RowsProps = Omit<ConversationListProps, keyof LoadProps | 'empty'>;
 
 /** More than this is not counted: `99+`. */
 const MOST = 99;
@@ -116,17 +120,17 @@ function Row({ item }: { item: Conversation }) {
   );
 }
 
-/**
- * The conversations of a messaging app, each with the last message, the time and how many are unread.
- * The app keeps the order and says which one is open.
- */
-export function ConversationList(props: ConversationListProps) {
-  const { label, items, selected, onSelect, actions, empty } = props;
-  if (items.length === 0) return <>{empty}</>;
+function Rows(props: RowsProps & { 'aria-busy': 'true' | undefined }) {
+  const { label, items, selected, onSelect, actions } = props;
   return (
     // Named a list: Safari takes one without bullets for plain text
-    // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari のために要る
-    <ul className={s['conversations']} role="list" aria-label={label}>
+    <ul
+      className={s['conversations']}
+      // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari のために要る
+      role="list"
+      aria-label={label}
+      aria-busy={props['aria-busy']}
+    >
       {items.map((item) => {
         const row = {
           className: s['row'],
@@ -149,5 +153,23 @@ export function ConversationList(props: ConversationListProps) {
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The conversations of a messaging app, each with the last message, the time and how many are unread.
+ * The app keeps the order and says which one is open.
+ */
+export function ConversationList(props: ConversationListProps) {
+  const { loading, error, onRetry, empty, ...rows } = props;
+  const state = loadState(useWords(), { loading, error });
+  const isNone = rows.items.length === 0;
+  return (
+    <>
+      {isNone ? null : <Rows {...rows} aria-busy={state.busy} />}
+      <LoadLine state={state} onRetry={onRetry} block={isNone} />
+      {isNone && state.said === null ? empty : null}
+      <VisuallyHidden status>{state.said}</VisuallyHidden>
+    </>
   );
 }

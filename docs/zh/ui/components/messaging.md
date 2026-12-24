@@ -89,6 +89,7 @@ export default function Inbox() {
 - 每一行是按钮。如果应用中每个对话都有自己的页面，传入 `href` 就会成为链接
 - `actions` 可以在每行末尾放置内容，例如用于置顶、静音或退出的 `Menu`
 - 圆点和图标的含义也会以文字告诉读屏软件
+- 获取对话期间传入 `loading`，没有获取到时传入 `error` 和 `onRetry`。已有的对话会保留，文字显示在它们下方。`empty` 用于一个对话都没有的时候
 
 <!-- props: ConversationList -->
 
@@ -221,4 +222,4 @@ export default function Mentions() {
 
 <!-- props: ChatMentions ChatText -->
 
-<!-- translated from: 724b79c02765 -->
+<!-- translated from: fda34bdd3ec9 -->
