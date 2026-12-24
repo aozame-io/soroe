@@ -65,6 +65,7 @@
 - `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`：[对文件的评论](./comments.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `DragArea`、`DragHandle`：[拖放](./drag-and-drop.md)
+- `DrawArea`、`drawingSvg`：[在照片和页面上绘制](./drawing.md)
 - `Dashboard`：[仪表盘](./dashboards.md)
 - `TiltCard`、`PaymentCard`、`MemberCard`、`Ticket`：[卡片和票券](./cards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
@@ -95,4 +96,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: e9785a9a50c4 -->
+<!-- translated from: cd723cbaa05f -->

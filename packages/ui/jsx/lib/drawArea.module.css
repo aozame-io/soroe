@@ -1,0 +1,73 @@
+.draw {
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.draw.is-shown {
+  border: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--soroe-space-xs);
+  color: var(--soroe-bar-text);
+  background: var(--soroe-bar-bg);
+  border-bottom: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m) var(--soroe-radius-m) 0 0;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+}
+
+/* What is drawn on, no wider than that: the drawing goes by its width. Nothing of it lies above what follows on the page */
+.area {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+/* As large as what is drawn on. Only the glass in it takes the pointer, and only while someone draws */
+.sheet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A plain picture leaves no gap below it, and is not wider than the area */
+.area > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.color {
+  box-sizing: border-box;
+  width: var(--soroe-icon-m);
+  height: var(--soroe-icon-m);
+  forced-color-adjust: none;
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-full);
+}
+
+.width {
+  width: var(--soroe-icon-m);
+  background: currentcolor;
+  border-radius: var(--soroe-radius-full);
+}
+
+@media (forced-colors: active) {
+  .width {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  [aria-pressed="true"] > .width {
+    background: HighlightText;
+  }
+}

@@ -16,11 +16,12 @@ import {
 } from '#icons/drawings';
 import { trash as solidTrash } from '#icons/drawings/solid';
 import { cx, drawing, h } from '#ui';
+import type { Act, Can, Pen, Tool } from '#ui/draw/pen';
 
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
 import { toolButton, toolSeparator } from '../../manager';
-import { type Act, type Can, COLORS, type Pen, type Tool, WIDTHS } from './shared';
+import { COLORS, WIDTHS } from './shared';
 
 import s from './bar.module.css';
 

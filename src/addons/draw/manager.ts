@@ -7,6 +7,8 @@
  */
 import { pencil } from '#icons/drawings';
 import { drawing } from '#ui';
+import type { Board } from '#ui/draw/board';
+import { historyKey, type Act, type Can, type Pen } from '#ui/draw/pen';
 
 import { t } from '../../client/i18n';
 import { state } from '../../client/manager/state';
@@ -14,20 +16,7 @@ import { onGrid } from '../../client/manager/storyOnly';
 import { canvas, canvasBars, pageOverCanvas, pageView } from '../../client/manager/ui';
 import { addons, toolButton, types } from '../../manager';
 import { type Bar, createBar } from './bar';
-import type { Board } from './board';
-import {
-  ACT,
-  ADDON_ID,
-  CAN,
-  type Act,
-  type Can,
-  CLOSE,
-  COLORS,
-  historyKey,
-  type Pen,
-  PEN,
-  READY,
-} from './shared';
+import { ACT, ADDON_ID, CAN, CLOSE, COLORS, PEN, READY } from './shared';
 
 import css from './bar.module.css';
 
@@ -123,12 +112,13 @@ addons.register(ADDON_ID, (api) => {
       known.take(pen);
       return;
     }
-    const { createBoard } = await import('./board');
+    const { drawOnPage } = await import('#ui/draw/page');
     if (bar === undefined || ownPage()?.id !== page.id) return; // closed or left meanwhile
     let board = boards.get(page.el);
     if (board === undefined) {
-      board = createBoard(
+      board = drawOnPage(
         {
+          label: () => t('Text'),
           can: (next) => {
             can = next;
             bar?.update(pen, can);

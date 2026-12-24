@@ -10,11 +10,11 @@ import { generateDtsBundle } from 'dts-bundle-generator';
 
 import {
   buildUi,
-  DRAG_ENTRY,
   FRAME_ENTRY,
   FRAMEWORKS,
   NAMED,
   NO_STYLE,
+  PLAIN,
   PROVIDER_STYLES,
   SINGLE,
   SOURCES,
@@ -66,7 +66,7 @@ async function declarations(framework: Framework, temp: string): Promise<string>
   ); // the drawing of an icon
 }
 
-/** The declarations of a script that has no framework in it: `@soroe/ui/frame` and `@soroe/ui/drag`. */
+/** The declarations of a script that has no framework in it: `@soroe/ui/frame`, `@soroe/ui/drag` and `@soroe/ui/draw`. */
 function plainDeclarations(entryFile: string, config: string): string {
   const [dts] = generateDtsBundle(
     [{ filePath: join(HERE, 'jsx', entryFile), output: { noBanner: true } }],
@@ -160,7 +160,9 @@ export async function packUi(outdir: string): Promise<void> {
     // Any of the configurations: nothing of a framework is in them
     const config = join(temp, 'preact.json');
     await Bun.write(join(outdir, 'frame.d.ts'), plainDeclarations(FRAME_ENTRY, config));
-    await Bun.write(join(outdir, 'drag.d.ts'), plainDeclarations(DRAG_ENTRY, config));
+    for (const [name, entryFile] of Object.entries(PLAIN))
+      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
+      await Bun.write(join(outdir, `${name}.d.ts`), plainDeclarations(entryFile, config));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -182,8 +184,7 @@ export async function packUi(outdir: string): Promise<void> {
     files: [
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.d.ts`]),
       ...SINGLE.map((f) => `${f}.server.js`),
-      'drag.js',
-      'drag.d.ts',
+      ...Object.keys(PLAIN).flatMap((name) => [`${name}.js`, `${name}.d.ts`]),
       'frame.js',
       'frame.d.ts',
       'styles',
@@ -197,7 +198,12 @@ export async function packUi(outdir: string): Promise<void> {
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
-      './drag': { types: './drag.d.ts', default: './drag.js' },
+      ...Object.fromEntries(
+        Object.keys(PLAIN).map((name) => [
+          `./${name}`,
+          { types: `./${name}.d.ts`, default: `./${name}.js` },
+        ]),
+      ),
       './frame': { types: './frame.d.ts', default: './frame.js' },
       // For the scripts themselves (`imports` above); an app imports components, which bring theirs
       './styles/*.css': './styles/*.css',

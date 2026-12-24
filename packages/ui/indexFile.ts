@@ -6,12 +6,12 @@ const exportsOf = (js: string): string[] => new Bun.Transpiler({ loader: 'js' })
 /**
  * index.js of the components that import their CSS: only `export … from`, for each component from its
  * own file. A bundler then need not look into the others, and in React each file is a client
- * component of its own instead of all of them together. `shared` is a script outside
+ * component of its own instead of all of them together. `shared` are scripts outside
  * of the folder, which all frameworks take.
  */
 export function indexOf(
   files: ReadonlyMap<string, string>,
-  shared: { path: string; js: string },
+  shared: readonly { path: string; js: string }[],
 ): string {
   const left = new Set(exportsOf(files.get('index.js') ?? ''));
   const lines: string[] = [];
@@ -20,8 +20,10 @@ export function indexOf(
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
   }
-  const outside = exportsOf(shared.js).filter((name) => left.delete(name));
-  if (outside.length > 0) lines.push(`export { ${outside.join(', ')} } from '${shared.path}';`);
+  for (const { path, js } of shared) {
+    const names = exportsOf(js).filter((name) => left.delete(name));
+    if (names.length > 0) lines.push(`export { ${names.join(', ')} } from '${path}';`);
+  }
   if (left.size > 0) throw new Error(`not in a file of its own: ${[...left].join(', ')}`);
   return `${lines.toSorted().join('\n')}\n`;
 }

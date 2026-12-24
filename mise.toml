@@ -399,7 +399,8 @@ run = "bun test --parallel --timeout 20000"
 description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
 depends = ["setup"]
 # 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
-run = "bun test --isolate --changed=origin/main"
+# 時間の上限は test・test:coverage と同じにする（既定の 5 秒だと、CI では通る packages/ui/tests/appGallery.test.ts が時間切れになる）
+run = "bun test --isolate --timeout 20000 --changed=origin/main"
 
 [tasks."test:rust"]
 description = "Rust の試験（cargo test）。Rust が無ければ何もしない"

@@ -27,12 +27,18 @@ type Options = {
   hands: Hands;
   cross: Cross;
   historyKey: (e: KeyboardEvent) => 'undo' | 'redo' | undefined;
-  /**
-   * The glass covers a part of the page only: what happens beside it is the page's, and so are the
-   * keys but Escape (the page has its own for undo and redo, and its buttons are used with the others).
-   */
-  within?: boolean;
+  reach: Reach;
 };
+
+/**
+ * What of the page is for drawing.
+ * - `page`: all of it, the keys too
+ * - `part`: the glass covers a part of the page only. What happens beside it is the page's, and so are
+ *   the keys but Escape (the page has its own for undo and redo, and its buttons are used with the others)
+ * - `area`: the glass is one element of an app among others. It has the focus while someone draws, and
+ *   the keys are for drawing only then
+ */
+export type Reach = 'page' | 'part' | 'area';
 
 const BLOCKED = [
   'pointerdown',
@@ -81,14 +87,7 @@ const isTyping = (e: Event): boolean =>
   e.target.closest('input, textarea, select, [contenteditable]') !== null;
 
 /** Takes the events until the returned function is called. */
-export function takeHands({
-  glass,
-  field,
-  hands,
-  cross,
-  historyKey,
-  within = false,
-}: Options): () => void {
+export function takeHands({ glass, field, hands, cross, historyKey, reach }: Options): () => void {
   const stopping = new AbortController();
   const options = { capture: true, passive: false, signal: stopping.signal };
   /** The pointer that draws. */
@@ -106,7 +105,9 @@ export function takeHands({
   };
   // What a play function does to the story is not the user's
   const isUsers = (e: Event): boolean =>
-    within ? e.composedPath().includes(glass) : e.isTrusted || e.composedPath().includes(glass);
+    reach === 'page'
+      ? e.isTrusted || e.composedPath().includes(glass)
+      : e.composedPath().includes(glass);
 
   const leaveKeyboard = (): void => {
     if (keyDown) hands.cancel();
@@ -131,7 +132,9 @@ export function takeHands({
     }
     if (e.button !== 0 || drawing !== undefined) return;
     drawing = e.pointerId;
-    globalThis.focus(); // for the keys
+    // For the keys
+    if (reach === 'area') glass.focus({ preventScroll: true });
+    else globalThis.focus();
     try {
       glass.setPointerCapture(e.pointerId); // goes on outside the canvas
     } catch {
@@ -172,19 +175,28 @@ export function takeHands({
     pointercancel: up,
   };
 
+  const edges = (): { left: number; top: number; right: number; bottom: number } =>
+    reach === 'area'
+      ? glass.getBoundingClientRect()
+      : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  const middle = (): Point => {
+    const { left, top, right, bottom } = edges();
+    return { x: (left + right) / 2, y: (top + bottom) / 2 };
+  };
   const steer = (by: Point, e: KeyboardEvent): void => {
-    const from = keyboard ?? { x: innerWidth / 2, y: innerHeight / 2 };
+    const { left, top, right, bottom } = edges();
+    const from = keyboard ?? middle();
     const step = e.shiftKey ? BIG_STEP : STEP;
     keyboard = {
-      x: Math.max(0, Math.min(innerWidth, from.x + by.x * step)),
-      y: Math.max(0, Math.min(innerHeight, from.y + by.y * step)),
+      x: Math.max(left, Math.min(right, from.x + by.x * step)),
+      y: Math.max(top, Math.min(bottom, from.y + by.y * step)),
     };
     cross.show(keyboard);
     hands.move(keyboard, false);
   };
   /** Enter and Space put the pen down, and lift it again. */
   const press = (): void => {
-    keyboard ??= { x: innerWidth / 2, y: innerHeight / 2 };
+    keyboard ??= middle();
     cross.show(keyboard);
     if (!keyDown) hands.down(keyboard, false);
     // A text has nothing to draw: it opens at once
@@ -192,7 +204,7 @@ export function takeHands({
     if (!keyDown) hands.up(keyboard, false);
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (within) {
+    if (reach === 'part') {
       if (e.key !== 'Escape' || inField(e) || isTyping(e)) return;
       if (!hands.cancel()) hands.close();
       e.preventDefault();
@@ -215,7 +227,9 @@ export function takeHands({
     e.stopImmediatePropagation();
   };
 
-  for (const type of BLOCKED)
+  for (const type of BLOCKED) {
+    // What is around the glass may want to know where the focus is
+    if (reach === 'area' && type.startsWith('focus')) continue;
     globalThis.addEventListener(
       type,
       (e: Event) => {
@@ -226,9 +240,10 @@ export function takeHands({
       },
       options,
     );
+  }
   globalThis.addEventListener('keydown', onKey, options);
-  // The wheel goes on scrolling the part of the catalog's page below the glass
-  if (within)
+  // The wheel goes on scrolling the part of the page below the glass
+  if (reach === 'part')
     glass.addEventListener(
       'wheel',
       (e) => {
@@ -240,9 +255,9 @@ export function takeHands({
       },
       { passive: true, signal: stopping.signal },
     );
-  document.documentElement.addEventListener('pointerleave', () => hands.leave(), {
-    signal: stopping.signal,
-  });
+  const whole = reach === 'area' ? glass : document.documentElement;
+  whole.addEventListener('pointerleave', () => hands.leave(), { signal: stopping.signal });
+  if (reach === 'area') glass.addEventListener('blur', leaveKeyboard, { signal: stopping.signal });
   return () => {
     stopping.abort();
     leaveKeyboard();
