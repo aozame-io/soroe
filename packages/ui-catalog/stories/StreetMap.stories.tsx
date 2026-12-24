@@ -8,6 +8,9 @@ import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs' with { type: 'file'
 import { inEnglish } from './language';
 import { at, DARK_TOWN, SHOPS, TOWN } from './sampleTown';
 
+/** MapLibre is loaded and started first, which takes a busy computer more than the second one waits by default. */
+const SOON = { timeout: 10_000 };
+
 /** An engine that never answers: the map stays on its way. */
 const WAITING: MapEngine = {
   open: () => ({
@@ -48,7 +51,7 @@ type Story = StoryObj<StreetMapProps>;
 
 export const Default: Story = {
   play: inEnglish(async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Bakery' })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Bakery' })).toBeVisible(), SOON);
     await expect(canvas.getByRole('region', { name: 'Shops in the town' })).toBeVisible();
     await expect(canvas.getByRole('list', { name: 'Map data from' })).toBeVisible();
   }),
@@ -66,7 +69,7 @@ export const Details: Story = {
     ),
   },
   play: inEnglish(async ({ canvas }) => {
-    const bubble = await canvas.findByRole('dialog', { name: 'Cafe by the park' });
+    const bubble = await canvas.findByRole('dialog', { name: 'Cafe by the park' }, SOON);
     await expect(bubble).toHaveTextContent('Dogs are welcome');
   }),
 };
@@ -87,11 +90,14 @@ export const ManyPins: Story = {
 export const ListOfPlaces: Story = {
   args: { list: 'open' },
   play: inEnglish(async ({ canvas, userEvent }) => {
-    const list = await canvas.findByRole('group', { name: 'List of places' });
+    const list = await canvas.findByRole('group', { name: 'List of places' }, SOON);
     const rows = [...list.querySelectorAll('li button')];
     await expect(rows).toHaveLength(SHOPS.length);
     await userEvent.click(rows[2] ?? list);
-    await waitFor(() => expect(canvas.getByRole('dialog', { name: 'Library' })).toBeVisible());
+    await waitFor(
+      () => expect(canvas.getByRole('dialog', { name: 'Library' })).toBeVisible(),
+      SOON,
+    );
   }),
 };
 
@@ -136,9 +142,13 @@ export const Loading: Story = { args: { engine: WAITING } };
 
 /** The map could not be loaded. The places are still there to read. */
 export const Failure: Story = {
-  args: { map: { style: 'no-such-style.json' } },
+  // The dark one too: else the map of the dark theme would be there
+  args: { map: { style: 'no-such-style.json' }, darkMap: undefined },
   play: inEnglish(async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible());
+    await waitFor(
+      () => expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible(),
+      SOON,
+    );
     await expect(canvas.getByRole('button', { name: 'Bakery' })).toBeVisible();
   }),
 };

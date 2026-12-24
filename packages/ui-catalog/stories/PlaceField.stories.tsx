@@ -8,6 +8,9 @@ import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs' with { type: 'file'
 import { inEnglish, translated } from './language';
 import { at, DARK_TOWN, SHOPS, TOWN } from './sampleTown';
 
+/** MapLibre is loaded and started first, which takes a busy computer more than the second one waits by default. */
+const SOON = { timeout: 10_000 };
+
 /** What an address service would answer. An app asks one that it has an agreement with. */
 const search: PlaceFieldProps['search'] = async (query) => {
   await new Promise((resolve) => {
@@ -56,7 +59,10 @@ export const Default: Story = {
   play: inEnglish(async ({ canvas, userEvent }) => {
     const numbers = canvas.getByRole('textbox', { name: 'Latitude and longitude' });
     await userEvent.type(numbers, '30.001, 160.001{Enter}');
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Chosen place' })).toBeVisible());
+    await waitFor(
+      () => expect(canvas.getByRole('button', { name: 'Chosen place' })).toBeVisible(),
+      SOON,
+    );
   }),
 };
 
@@ -66,8 +72,11 @@ export const Search: Story = {
   play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByRole('searchbox', { name: 'Address or name of the place' });
     await userEvent.type(field, 'library{Enter}');
-    await userEvent.click(await canvas.findByRole('button', { name: 'Library' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Chosen place' })).toBeVisible());
+    await userEvent.click(await canvas.findByRole('button', { name: 'Library' }, SOON));
+    await waitFor(
+      () => expect(canvas.getByRole('button', { name: 'Chosen place' })).toBeVisible(),
+      SOON,
+    );
   }),
 };
 
