@@ -16,6 +16,7 @@ import {
 } from '../model';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
+import { aboutOf } from './about';
 import { colorOf } from './color';
 import { readHtml } from './html';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
@@ -139,7 +140,7 @@ function imageOf(value: string | undefined): string | undefined {
     : `data:${found['type'] ?? ''};base64,${found['data'] ?? ''}`;
 }
 
-type Common = Pick<Layer, 'id' | 'parent' | 'text' | 'hidden' | 'locked' | 'kept'>;
+type Common = Omit<Layer, 'kind'>;
 
 function routeIn(style: string | undefined, around: string | undefined): Line['route'] {
   if (style === undefined || style === '' || style === 'none') return 'straight';
@@ -233,6 +234,7 @@ export function readCell(kept: Kept): Thing {
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
     kept,
+    ...aboutOf(around),
   };
   if (isLine) return lineOf(common, cell, find);
   return isShape ? shapeFrom(common, cell, find, shapeOf(style)) : { ...common, kind: 'layer' };

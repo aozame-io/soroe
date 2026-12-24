@@ -10,6 +10,7 @@ import {
 } from '#icons';
 import { Choice, ToolButton } from '#soroe-ui';
 
+import { AboutPart } from './aboutPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { ContainerPart } from './containerPart';
@@ -227,6 +228,7 @@ export function FormatPanel({ editor, commands, words }: PanelProps & { commands
       {shape !== undefined && chosen.length === 1 && !isCell ? (
         <PlacePart {...some} shape={shape} />
       ) : null}
+      {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>
   );
 }

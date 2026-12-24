@@ -101,7 +101,9 @@ function single(options: KeyOptions, event: KeyboardEvent): boolean {
     case 'Enter':
     case 'F2': {
       if (only === undefined) return commands.step(1);
-      if (second === undefined) commands.type(only);
+      if (second !== undefined) return true;
+      if (editor.state().fixed) commands.follow(only);
+      else commands.type(only);
       return true;
     }
     default: {

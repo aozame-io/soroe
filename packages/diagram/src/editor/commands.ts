@@ -14,6 +14,7 @@ import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copie
 import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
+import { linkCommands } from './links';
 import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
 import { tableCommands } from './tableCommands';
@@ -24,13 +25,15 @@ export type CommandOptions = {
   screen: () => Size;
   /** What a new text says until it is typed over. */
   newText: () => string;
+  /** Opens an address. */
+  visit: (address: string) => void;
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
 export type Stamp = string | readonly Thing[];
 type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
-export function createCommands(editor: Editor, { screen, newText }: CommandOptions) {
+export function createCommands(editor: Editor, { screen, newText, visit }: CommandOptions) {
   const setView = (view: View): void => {
     editor.set({ view });
   };
@@ -39,6 +42,12 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     const box = editor.bounds(editor.selection());
     const { view } = editor.state();
     if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen()));
+  };
+  /** Shows everything, not larger than it is. */
+  const fit = (): void => {
+    const box = editor.bounds();
+    const size = screen();
+    if (box !== undefined && size.width > 0) setView(fitted(grow(box, 1), size));
   };
   const center = (): Point =>
     toSheet(editor.state().view, { x: screen().width / 2, y: screen().height / 2 });
@@ -207,12 +216,8 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
       const { width, height } = screen();
       setView(zoomedAt(editor.state().view, { x: width / 2, y: height / 2 }, scale));
     },
-    /** Shows everything, not larger than it is. */
-    fit(): void {
-      const box = editor.bounds();
-      const size = screen();
-      if (box !== undefined && size.width > 0) setView(fitted(grow(box, 1), size));
-    },
+    fit,
+    ...linkCommands(editor, { visit, fit }),
   };
 }
 

@@ -28,22 +28,24 @@ const textRoom = (text: RichText, look: TextLook): number =>
 
 /** For the shadow, and for what a pointer can hit beside a thin line. */
 const EDGE = 16;
-function shapeReach({ shape, box, rotation }: Placed): Box {
-  const { look, textLook, text } = shape;
+function shapeReach({ shape, box, rotation, said }: Placed): Box {
+  const { look, textLook } = shape;
   const { x, y } = textLook.beside;
   const beside = x === 0 && y === 0 ? 0 : Math.max(box.width, box.height);
   return grow(
     boxAround(cornersOn({ shape, box, rotation })) ?? box,
-    EDGE + look.strokeWidth + beside + textRoom(text, textLook),
+    EDGE + look.strokeWidth + beside + textRoom(said?.text ?? shape.text, textLook),
   );
 }
-function lineReach({ line, points }: Laid): Box | undefined {
+function lineReach({ line, points, said }: Laid): Box | undefined {
   const { look, start, end, textAt, textBy } = line;
   const around = boxAround(points);
   if (around === undefined) return undefined;
   const arrows = 2 * (Math.max(start.size, end.size) + 3 * look.strokeWidth);
   const text =
-    Math.abs(textAt.y) + Math.hypot(textBy.x, textBy.y) + textRoom(line.text, line.textLook);
+    Math.abs(textAt.y) +
+    Math.hypot(textBy.x, textBy.y) +
+    textRoom(said?.text ?? line.text, line.textLook);
   return grow(around, EDGE + arrows + text);
 }
 

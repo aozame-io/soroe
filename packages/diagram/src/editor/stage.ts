@@ -16,14 +16,14 @@ import { holdFiles } from './dropping';
 import { createEditor, type Editor } from './editor';
 import { gridMarks } from './gridMarks';
 import { pressKey } from './keys';
+import { visitFrom } from './links';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
 import { isBeside } from './panelKeys';
 import { meant, thingAt } from './picking';
 import { picturesOf } from './pictures';
 import { placing } from './placing';
-import { aimAt } from './ports';
-import { beginPress } from './pressing';
+import { beginPress, hovered } from './pressing';
 import { createSight } from './sight';
 import { createTyping } from './typing';
 
@@ -149,7 +149,11 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   });
   editor.set({ fixed: options.fixed });
   const screen = (): Size => ({ width: host.clientWidth, height: host.clientHeight });
-  const commands = createCommands(editor, { screen, newText: () => options.words().newText });
+  const commands = createCommands(editor, {
+    screen,
+    visit: visitFrom(page),
+    newText: () => options.words().newText,
+  });
   const field = createTyping(host, editor, {
     className: classes.field,
     label: () => options.words().typing,
@@ -203,10 +207,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     hover(at) {
       ({ touch } = at);
-      const { tool, view, fixed } = editor.state();
-      if (tool !== 'line' || fixed) return;
-      const { over: target } = aimAt(editor.scene(), toSheet(view, at.at), { near: 0, grid: 0 });
-      if (target !== guides.target) tools.guide({ target });
+      hovered(tools, commands, { at, host, target: guides.target });
     },
   });
 

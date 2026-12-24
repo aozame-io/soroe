@@ -4,6 +4,7 @@ import {
   NO_ARROW,
   TEXT_LOOK,
   type Arrow,
+  type Datum,
   type Diagram,
   type End,
   type Kept,
@@ -14,6 +15,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { isDataName } from './about';
 import { DiagramError } from './error';
 import { keptOf } from './readCell';
 import { soundThings } from './sound';
@@ -136,6 +138,20 @@ const kept: Read<Kept | undefined> = (value, at) => {
   return found;
 };
 
+const datum: Read<Datum> = (value, at) => {
+  const [name = '', said, ...more] = list(string)(value, at);
+  if (said === undefined || more.length > 0) throw wrong(at, 'a name and a value');
+  if (!isDataName(name)) throw wrong(at, 'a name that data can have, and a value');
+  return { name, value: said };
+};
+/** Each name once: in a `.drawio` file there is no place for a second. */
+const data: Read<Datum[]> = (value, at) => {
+  const found = list(datum)(value, at);
+  if (new Set(found.map(({ name }) => name)).size < found.length)
+    throw wrong(at, 'a list with each name once');
+  return found;
+};
+
 type Pictures = Readonly<Record<string, string>>;
 /** Only a picture that is in the file: an address would be fetched by whoever opens it. */
 const picture: Read<string> = (value, at) => {
@@ -163,6 +179,10 @@ const thing =
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
       kept: get('drawio', kept, undefined),
+      link: get('link', string, undefined),
+      tooltip: get('tooltip', string, undefined),
+      data: get('data', data, undefined),
+      placeholders: get('placeholders', flag, undefined),
     };
     if (kind === 'layer') return { ...common, kind };
     const looks = { look: get('look', look, LOOK), textLook: get('textLook', textLook, TEXT_LOOK) };

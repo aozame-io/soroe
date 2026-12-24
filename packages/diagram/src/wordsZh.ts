@@ -1,3 +1,4 @@
+import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -26,6 +27,7 @@ export const zh: DiagramWords = {
   unlockAll: '全部解锁',
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
+  ...ABOUT_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
