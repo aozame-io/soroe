@@ -1509,6 +1509,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '正在保存更改：滑块上有圆环转动，结束之前按下不起作用。与 `disabled` 不同，它会保留焦点。',
   'What it does is going on: it turns, and another press does nothing. As in `Button`.':
     '按下后的操作正在进行：圆环转动，再次按下不起作用。与 `Button` 相同。',
+  'With it, a download that is on its way can be stopped.': '传入后，可以停止正在进行的下载。',
+  'With it, a download with an `error` gets a button that starts it again.':
+    '传入后，带有 `error` 的下载会有一个重新开始的按钮。',
+  'With it, a download that is not on its way can be taken away.':
+    '传入后，可以移除不在进行中的下载。',
+  'What the list is, for screen readers: `Downloads`.':
+    '这个列表是什么，供屏幕阅读器使用：`Downloads`。',
+  'The download to show. Without one it takes no room. Keep the part itself on the page: it says the end.':
+    '要显示的下载。没有时不占空间。组件本身请一直留在页面上，由它播报下载结束。',
+  'The next page is on its way.': '正在前往下一个页面。',
+  'What screen readers hear, when `Loading` says too little: `Loading the page`.':
+    '`Loading` 不够具体时，屏幕阅读器读出的文字：`Loading the page`。',
   'What the files are, for screen readers: `Attachments`.':
     '这些是什么文件，供屏幕阅读器使用：`Attachments`。',
   'With it, a file that is on its way can be stopped.': '传入后，可以停止正在上传的文件。',

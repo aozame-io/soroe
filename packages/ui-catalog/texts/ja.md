@@ -728,6 +728,27 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 
 うまくいかなかったときは、`error` を出して開いたままになります。同じボタンでやり直せます。
 
+## components-downloadlist
+
+ダウンロードしているものと、その進み具合の一覧です。
+
+- `useDownloads` がファイルを取ってきて保存し、`items`、`onCancel`、`onRetry`、`onRemove` に渡すものを返す
+- サーバーが大きさを伝えないときは輪が回り、届いた量が出る
+- ボタンの並びのような狭い場所に 1 つだけ見せるなら `DownloadStatus`
+- 数百 MB のファイルにはリンクを使う。進み具合はブラウザーが見せる
+
+## components-downloadlist--default
+
+大きさが分かっているもの、分からないもの、失敗したもの、届いたものを並べています。
+
+## components-downloadlist--one-in-a-narrow-place
+
+`DownloadStatus` を狭い場所に置いた例です。
+
+## components-downloadlist--with-use-downloads
+
+少しずつ届くファイルを `useDownloads` で受け取る例です。
+
 ## components-dropzone
 
 ファイルを落とす場所です。
@@ -1178,6 +1199,19 @@ HTML を独立したページとして、その高さのまま見せる。
 - `min`・`max`・`step` は HTML と同じ。ボタンと矢印は、その範囲を出ない
 - 電話番号や郵便番号のように、増減しない番号は `TextField` に `inputMode="numeric"` を付ける
 - だいたいでよい値は `Slider`
+
+## components-pageprogress
+
+アプリが別のページへ移る間、ウィンドウの上端を走る線です。
+
+- レイアウトに 1 つだけ置き、ルーターの状態を `busy` に渡す
+- 0.3 秒たってから出る。すぐに開くページでは何も出ず、読み上げもしない
+- どこまで進んだかは分からないので、割合は見せない。割合が分かるなら `Progress`
+- 前のページは残しておく。ページの一部だけを読み込むときは `Loading`
+
+## components-pageprogress--between-pages
+
+次のページが届くまで、前のページが残ります。
 
 ## components-pagination
 
