@@ -16,25 +16,14 @@ import {
 } from '../model';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
+import { aboutOf } from './about';
 import { colorOf } from './color';
+import { flowOf, sketchOf } from './effects';
+import { flag, numberOf, oneOf, type Find } from './find';
 import { readHtml } from './html';
 import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { parseStyle } from './style';
 import { elementsOf, type XmlElement } from './xml';
-
-type Find = (key: string) => string | undefined;
-
-/** Beyond this nothing can be drawn, and a file with it is broken. */
-const FAR = 1e7;
-export function numberOf(value: string | undefined, standard: number): number {
-  const number = value === undefined || value.trim() === '' ? Number.NaN : Number(value);
-  return Number.isFinite(number) && Math.abs(number) <= FAR ? number : standard;
-}
-const flag = (value: string | undefined, standard = false): boolean =>
-  value === undefined ? standard : value === '1' || value === 'true';
-
-const oneOf = <T extends string>(value: string | undefined, all: readonly T[], standard: T): T =>
-  all.find((one) => one === value) ?? standard;
 
 function dashOf(pattern: string | undefined): number[] {
   const lengths = (pattern ?? '3 3')
@@ -56,6 +45,7 @@ function lookOf(find: Find, isLine: boolean): Look {
     opacity: Math.min(1, Math.max(0, numberOf(find('opacity'), 100) / 100)),
     rounded: flag(find('rounded'), isLine),
     shadow: flag(find('shadow')),
+    sketch: sketchOf(find),
   };
 }
 
@@ -139,7 +129,7 @@ function imageOf(value: string | undefined): string | undefined {
     : `data:${found['type'] ?? ''};base64,${found['data'] ?? ''}`;
 }
 
-type Common = Pick<Layer, 'id' | 'parent' | 'text' | 'hidden' | 'locked' | 'kept'>;
+type Common = Omit<Layer, 'kind'>;
 
 function routeIn(style: string | undefined, around: string | undefined): Line['route'] {
   if (style === undefined || style === '' || style === 'none') return 'straight';
@@ -160,6 +150,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     curved: flag(find('curved')),
     start: arrowOf(find, 'start'),
     end: arrowOf(find, 'end'),
+    flow: flowOf(find),
     textAt: { x: numberOf(geometry?.attrs['x'], 0), y: numberOf(geometry?.attrs['y'], 0) },
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
     look: lookOf(find, true),
@@ -233,6 +224,7 @@ export function readCell(kept: Kept): Thing {
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
     kept,
+    ...aboutOf(around),
   };
   if (isLine) return lineOf(common, cell, find);
   return isShape ? shapeFrom(common, cell, find, shapeOf(style)) : { ...common, kind: 'layer' };

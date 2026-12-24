@@ -188,7 +188,7 @@ Some of it looks different here than in the program the file comes from:
 - Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
 - Pictures are shown when they are inside the file. One that is only linked to is not fetched.
 - A label with several looks in it (one bold word, for example) becomes one look when its text is edited here.
-- Hand-drawn style and formulas are drawn as plain shapes and text.
+- Formulas are drawn as plain text.
 
 ## With a mouse
 
@@ -248,6 +248,26 @@ does not know this kind of line: there, a line around shapes is drawn with right
 between. The file keeps the choice, and here the line goes around again.
 
 A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
+
+## Lines on which something moves
+
+“Flow” in the format panel lets dashes, dots or rings move along a line, to show which way something goes. “Flows backward”
+turns the way around. The files say it as diagrams.net does, and what they say of the time, the number and the size of the
+dots is kept to.
+
+The button “Stop the flow” above the drawing holds everything still. For a person whose system asks for less motion,
+nothing moves in the first place. An SVG file moves too, and follows the same setting. In a PNG file and on paper, the dots
+stand still on the line.
+
+## Hand-drawn shapes
+
+“Hand-drawn” in the format panel draws a shape or a line with strokes that are a little uneven. “Filling” says how the
+inside is filled: hatched, cross-hatched, with a zigzag, with dashes or dots, or solid. Through all but the last, what lies
+behind the shape can be seen. A shape is drawn the same each time, and its text stays as it is.
+
+In `.drawio` files this is the sketch style of diagrams.net. The strokes are not the same ones as there. The gap, the angle
+and the width of the lines of the filling, and how much the hand shakes, are taken from the file. The older comic style is
+drawn as a plain shape.
 
 ## Lining up, groups and layers
 
@@ -353,6 +373,24 @@ export default function OwnShapes() {
 
 `readLibrary` and `writeLibrary` read and write the library files in an app or a script.
 
+## Links and data
+
+At the end of the format panel, a shape or a line can be given a link, a tooltip and data.
+
+- A link goes to an address, or to another page of the drawing. Only `http`, `https` and `mailto` links are opened;
+  `example.com` counts as `https://example.com`. Any other link stays in the file and does nothing. While you edit, the
+  button beside the link opens it. With `readOnly`, a click on the shape does, and so does Enter once it is chosen. An
+  address opens in a new tab.
+- A tooltip comes up while the pointer rests on the shape. Without one, the data comes up.
+- Data are values with a name, such as `owner` and `Mika`. A name begins with a letter and has no spaces.
+
+With “Fill in %name% in the text”, the data stands in the text: `Shop: %owner%` is drawn as `Shop: Mika`. A name that the
+shape does not have is looked up in the containers around it. `%page%` is the name of the page, `%id%` the id of the shape,
+and `%%owner%` is drawn as `%owner%`.
+
+`drawSvg` and the download as SVG put the links that may be opened and the tooltips into the picture. Data goes there only
+as a part of a text or a tooltip. In a `.drawio` file, all of it is where diagrams.net has it.
+
 ## Finding your way
 
 Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
@@ -391,7 +429,8 @@ A screen reader reads what is chosen, with its text and its place among the othe
 
 ## To look at only
 
-`readOnly` leaves the zoom, the overview, the search, the pages and the downloads, and takes the rest away.
+`readOnly` leaves the zoom, the overview, the search, the pages, the button that stops the flow and the downloads, and takes
+the rest away.
 
 ```tsx file=src/Shown.tsx
 import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
@@ -423,8 +462,16 @@ The editor is 640 pixels high unless `className` gives it another height. Below 
 shapes and the format panel lie over the drawing, and are closed at first.
 
 The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
-`words` replaces single words: `words={{ save: 'Publish' }}`. The panels follow the theme. The page stays white in
-the dark theme too, because the colors of a drawing are those of its file.
+`words` replaces single words: `words={{ save: 'Publish' }}`.
+
+In the dark theme the paper is dark too, and each color of the drawing gets one that stands out from it about as much as
+before: white fills become dark, black lines light, and a blue stays a blue. The file keeps its colors, and so do the color
+fields in the format panel. Where a `.drawio` file has a dark color of its own, that one is used. A page whose background
+is dark by itself looks the same in both themes, and pictures are not changed.
+
+With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
+one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`.
 
 ## Large drawings
 

@@ -9,7 +9,9 @@ export type PressEvent = {
 };
 
 export const valueOf = ({ currentTarget }: FieldEvent): string =>
-  currentTarget instanceof HTMLInputElement || currentTarget instanceof HTMLSelectElement
+  currentTarget instanceof HTMLInputElement ||
+  currentTarget instanceof HTMLTextAreaElement ||
+  currentTarget instanceof HTMLSelectElement
     ? currentTarget.value
     : '';
 

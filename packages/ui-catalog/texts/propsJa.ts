@@ -1084,7 +1084,35 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
   'Called once when the moment comes while the page is open.':
     'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
+  // CommentArea
+  'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
+    'ピンの先が指す位置。省くと、コードの行の横に置くときのように、文字の並びの中に出ます。',
+  'The comments on a file, for the `comments` of a viewer. What is left out cannot be done: with `threads` alone they can only be read. Each function may return a promise: until it is over the buttons wait, and if it is rejected the viewer says so and keeps what was written.':
+    'ファイルへのコメント。ビューアーの `comments` に渡します。省いた関数の操作はできず、`threads` だけなら読むだけになります。どの関数も Promise を返せます。終わるまでボタンは待ち、拒否されると、ビューアーは失敗を知らせて書いた文章を残します。',
+  'Beside the end of the selected text.': '選んだ文字の終わりの横の位置。',
+  'The comments, as the app gave them to the viewer. Without them only the file is drawn.':
+    'アプリがビューアーに渡したコメント。無ければファイルだけを描きます。',
+  'What `useComments` gives. The marks in the file use the same.':
+    '`useComments` が返す値。ファイルの中の印にも同じものを渡します。',
+  'A place in words: `Page 3`, `Line 12`. Without a thread it is that of a new comment.':
+    '場所を表す言葉。`Page 3` や `Line 12` のように書きます。スレッドが渡されないときは、新しいコメントの場所です。',
+  'Where a thread is in the file, as a number: the list is in this order. Left out, as the app gives them.':
+    'スレッドがファイルのどこにあるかを表す数。一覧はこの順に並びます。省くと、アプリが渡した順です。',
+  'Whether what a thread was about is gone from the file. It stays in the list, which says so.':
+    'コメントを付けた部分がファイルから無くなったかどうか。無くなったスレッドも一覧に残り、そのことを表示します。',
+  'A thread was chosen in the list: bring its place into sight.':
+    '一覧でスレッドが選ばれたときに呼ばれます。その場所が見えるようにします。',
+  'The button for a new comment was pressed. Call `state.start` with what is selected in the file, or `state.pick(true)` to have the person point at it.':
+    '新しいコメントのボタンが押されたときに呼ばれます。ファイルの中で選ばれている部分を渡して `state.start` を呼ぶか、`state.pick(true)` を呼んで場所を指してもらいます。',
+  'What to do while pointing: `Press where the comment goes.`':
+    '場所を指してもらう間に出す案内。例: `Press where the comment goes.`',
+  'A place that needs no pointing, for the keyboard: the page, the chosen cell.':
+    '指さなくても付けられる場所。キーボードで使う人のためのもので、今のページや選んでいるセルを渡します。',
+  'The file. It gets the height and the width that the list leaves.':
+    'ファイルの表示。一覧を除いた残りの幅と高さを使います。',
   // PdfViewer
+  'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    'ファイルへのコメント。アプリが保存しているスレッドと、新しいコメントや返信などを受け取る関数を渡します。省くと、コメントの機能は何も出ません。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
   'What the file is, in a few words: the name of the viewer for screen readers.':
@@ -1657,6 +1685,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    'ダークテーマで図を描く紙。`theme` は暗い紙に合う色で、`white` は白い紙にファイルの色のまま描きます。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1816,4 +1846,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Said to screen readers once it is found: `Location found`.':
     '見つかったときに読み上げソフトが読む言葉。例: `Location found`',
   'As in `Button`.': '`Button` と同じです。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
 };

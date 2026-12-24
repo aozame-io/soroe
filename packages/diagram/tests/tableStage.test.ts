@@ -20,6 +20,7 @@ import {
   thingsOf,
   type,
   type Opened,
+  inked,
 } from './editorStage';
 import { cells, fileOf, vertex } from './samples';
 
@@ -182,7 +183,7 @@ describe('the lines', () => {
           Number,
         );
         const [x, y] = [column * 60, row * 40];
-        return `${String(x + x1)},${String(y + y1)} ${String(x + x2)},${String(y + y2)} ${el.getAttribute('stroke') ?? ''}`;
+        return `${String(x + x1)},${String(y + y1)} ${String(x + x2)},${String(y + y2)} ${inked(el, 'stroke') ?? ''}`;
       });
     });
   const linesOf = async (look?: Look): Promise<string[]> => {
@@ -217,7 +218,7 @@ describe('the lines', () => {
   });
   test('a title is a part of the table, and takes the presses', async () => {
     await linesOf({ table: `startSize=30;fillColor=#ffeeaa;swimlaneFillColor=#eeffee;${NEW}` });
-    const fills = Array.from(thing('t').querySelectorAll('path'), (el) => el.getAttribute('fill'));
+    const fills = Array.from(thing('t').querySelectorAll('path'), (el) => inked(el, 'fill'));
     expect(fills).toEqual(['#eeffee', '#ffeeaa', 'none']);
   });
 });
@@ -229,7 +230,7 @@ test('a cell without a table is drawn with the sides that it has', async () => {
       fileOf(cells(vertex('p', '', style, 'x="0" y="0" width="60" height="40"'))),
     ),
   });
-  expect(thing('p').querySelectorAll('path[stroke="#0000ff"]')).toHaveLength(2);
+  expect(thing('p').querySelectorAll('path[stroke^="light-dark(#0000ff,"]')).toHaveLength(2);
 });
 
 test('a lane in a table that has no title is a cell like the others', async () => {

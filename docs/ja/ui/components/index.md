@@ -40,6 +40,7 @@
 - `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`: [知らせる](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
+- `InstallSteps`: [インストールできる Web アプリ](../installable.md#offer-to-install)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
@@ -57,6 +58,7 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
+- `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`: [ファイルへのコメント](./comments.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
@@ -83,4 +85,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 3441eda50593 -->
+<!-- translated from: d4e2f586f13f -->

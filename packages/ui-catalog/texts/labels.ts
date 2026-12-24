@@ -5,6 +5,7 @@
 import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
+import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { DEVICE_JA, DEVICE_ZH } from './labelsDevice';
 import { DIAGRAM_JA, DIAGRAM_ZH } from './labelsDiagram';
@@ -33,6 +34,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'File storage': 'ファイルの保管',
     'Shop overview': '店のダッシュボード',
     'Messaging app': 'メッセージアプリ',
+    'Installable app': 'インストールできるアプリ',
     'Sign in': 'ログイン',
     'Sign up': '新規登録',
     'Two-step verification': '2 段階認証',
@@ -62,6 +64,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'File storage': '文件存储',
     'Shop overview': '商店仪表板',
     'Messaging app': '消息应用',
+    'Installable app': '可安装的应用',
     'Sign in': '登录',
     'Sign up': '注册',
     'Two-step verification': '两步验证',
@@ -91,6 +94,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DEVICE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
+    ...COMMENTS_JA,
     ...DIAGRAM_JA,
     ...FILES_JA,
     ...PHONE_JA,
@@ -105,6 +109,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DEVICE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
+    ...COMMENTS_ZH,
     ...DIAGRAM_ZH,
     ...FILES_ZH,
     ...PHONE_ZH,

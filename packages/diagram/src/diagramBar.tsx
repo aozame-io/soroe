@@ -10,6 +10,8 @@ import {
   MoveIcon,
   PanelLeftIcon,
   PanelRightIcon,
+  PauseIcon,
+  PlayIcon,
   PointerIcon,
   RedoIcon,
   SearchIcon,
@@ -28,9 +30,12 @@ import type { OwnShape } from './file/library';
 import { formatOf } from './file/open';
 import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
+import type { Thing } from './model';
 import { languageOf, percentOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
+
+const hasFlow = (thing: Thing): boolean => thing.kind === 'line' && thing.flow !== undefined;
 
 export type DiagramBarProps = {
   stage: Stage | undefined;
@@ -187,6 +192,13 @@ export function DiagramBar(props: DiagramBarProps) {
           pressed={props.map}
           onClick={props.onMap}
         />
+        {editor?.page().things.some(hasFlow) === true ? (
+          <ToolButton
+            icon={state?.still === true ? <PlayIcon /> : <PauseIcon />}
+            label={state?.still === true ? words.flowOn : words.flowOff}
+            onClick={() => editor.set({ still: state?.still !== true })}
+          />
+        ) : null}
         <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
       </span>
       {readOnly ? null : (

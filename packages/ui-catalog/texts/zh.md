@@ -204,6 +204,31 @@
 
 不用拖动也能移动：从菜单或上方的栏里操作。
 
+## examples-installable-app
+
+可以安装、离线也能用的网页应用给用户看的提示，由 `Notice`、`Dialog` 和 `InstallSteps` 组成，可以整个复制。代码在 `packages/ui-catalog/stories/appHints.tsx`。
+
+- 应用知道的状态通过 props 传入。示例本身不调用浏览器的功能，也不调用 Service Worker
+- 只在有用的时候建议安装一次，对已经拒绝的人不再提示
+- 不要自行重新加载页面：正在输入而没有保存的内容会丢失
+- 在页面里说明处于离线状态，页面保持原样。页面完全无法显示时，使用 `kind="offline"` 的 `ErrorPage`
+
+## examples-installable-app--install
+
+在 Chrome 和 Edge 中，按下按钮后由浏览器询问。
+
+## examples-installable-app--install-from-menu
+
+在 iPhone 上，按钮会打开步骤。
+
+## examples-installable-app--new-version
+
+一直显示到按下按钮为止：没有人能保证在几秒内按到它。
+
+## examples-installable-app--offline
+
+没有网络连接时，一直显示在内容上方。
+
 ## examples-small-app
 
 只用这些组件搭建的小型 Web 应用。没有为界面写过一行 CSS。
@@ -1042,6 +1067,15 @@
 ## components-inlineedit--failure
 
 保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
+
+## components-installsteps
+
+把网页应用添加到主屏幕或程序坞的步骤，用于浏览器只在菜单里提供这个操作的情况。
+
+- iPhone 和 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。这两种菜单都不能由页面打开
+- Chrome 和 Edge 在应用调用时会自己询问用户，那里只要一个 `Button`
+- 菜单的名称与设备上显示的一致，语言跟随 `UiProvider`
+- 放进由按钮打开的 `Dialog`。“示例 / 可安装的应用”里有和提示搭配的例子
 
 ## components-keyboard
 
@@ -2074,6 +2108,31 @@
 
 放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让 Markdown 随表单一起提交。
 
+## components-comments
+
+对文件的评论，适用于任何类型的查看器：文件中有标记，旁边的列表里有评论和回复。
+
+- `PdfViewer` 已内置评论功能，传入 `comments` 即可。这里的组件用于你自己的查看器
+- `useComments` 保存当前选中的评论和正在书写的位置。`CommentArea` 包住文件并绘制列表，`CommentToggle` 显示列表，`CommentPin` 标记位置，`CommentOffer` 出现在选中文字的旁边
+- 评论由应用保存。`comments` 的每个函数都可以返回 Promise：按钮会等待它完成，失败时文字仍留在输入框中
+- 不传 `onAdd`、`onReply` 等函数时，评论只能阅读
+
+## components-comments--on-a-picture
+
+图片上的图钉。按下后，列表中会显示对应的评论。
+
+## components-comments--new-comment
+
+按下加号后，先要指定位置：按图片上的某处，或用键盘按提示旁的按钮。
+
+## components-comments--only-to-read
+
+只传入 `threads` 时，评论可以阅读，但不能添加任何内容。
+
+## components-comments--beside-selected-text
+
+在文件中选中文字后，出现在它旁边的按钮。
+
 ## pdf-pdfviewer
 
 在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
@@ -2110,6 +2169,10 @@
 ## pdf-pdfviewer--links
 
 文件里的链接可以使用：指向文件中某一页的链接会到那一页，指向网页地址或邮件地址的链接在另一个标签页中打开。其他种类的地址，以及链接会执行的东西，都会去掉。`links={false}` 会去掉所有链接。
+
+## pdf-pdfviewer--with-comments
+
+传入 `comments` 后，可以对文字、某个位置或整页发表评论。选中文字后按“评论”，或按列表中的加号。评论由应用保存。换成较新的文件时，会重新查找这些文字；文字已不存在的评论仍留在列表中，并会加以说明。
 
 ## pdf-pdfviewer--loading
 
@@ -2362,6 +2425,18 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-diagrameditor--templates
 
 “文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
+
+## diagrams-diagrameditor--links-and-data
+
+文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
+
+## diagrams-diagrameditor--hand-drawn-and-flow
+
+像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。
+
+## diagrams-diagrameditor--dark-paper
+
+深色主题下纸张也会变暗，每种颜色都会换成与纸张对比度和原来相近的颜色。`paper="white"` 则保持白纸。
 
 ## diagrams-diagrameditor--read-only
 

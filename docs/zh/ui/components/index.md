@@ -40,6 +40,7 @@
 - `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`：[反馈](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
+- `InstallSteps`：[可安装的网页应用](../installable.md#offer-to-install)
 - `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
@@ -56,6 +57,7 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
+- `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`：[对文件的评论](./comments.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Dashboard`：[仪表盘](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
@@ -82,4 +84,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 3441eda50593 -->
+<!-- translated from: d4e2f586f13f -->

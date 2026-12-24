@@ -261,4 +261,18 @@ export const zhShow = {
   Download: '下载',
   'Loading the page': '正在加载页面',
   'Next page': '下一页',
+  'Use it as an app': '作为应用使用',
+  'Show how': '查看步骤',
+  'It opens in a window of its own, also without a connection.':
+    '在独立的窗口中打开，没有网络也能使用。',
+  'A new version is here': '有新版本',
+  'Save what you are writing first.': '请先保存正在编写的内容。',
+  'You are offline. What you see may be old, and changes cannot be saved.':
+    '您处于离线状态。显示的内容可能不是最新的，更改也无法保存。',
+  'The browser asks now.': '此时由浏览器询问。',
+  'Not asked again.': '不再提示。',
+  'Let a new version arrive': '让新版本到达',
+  'Lose the connection': '断开连接',
+  'Connect again': '重新连接',
+  Close: '关闭',
 };

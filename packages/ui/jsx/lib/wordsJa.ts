@@ -3,6 +3,7 @@ import type { Words } from './words';
 import { jaAssistant } from './wordsAssistant';
 import { jaCalc } from './wordsCalc';
 import { jaChat } from './wordsChat';
+import { jaComments } from './wordsComments';
 import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
 import { jaDevice } from './wordsDevice';
@@ -10,6 +11,7 @@ import { jaDownloads } from './wordsDownloads';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaFiles } from './wordsFiles';
+import { jaInstall } from './wordsInstall';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMessages } from './wordsMessages';
@@ -23,11 +25,13 @@ export const ja: Words = {
   ...jaChat,
   ...jaMessages,
   ...jaCrop,
+  ...jaComments,
   ...jaAssistant,
   ...jaEmoji,
   ...jaVoice,
   ...jaMusic,
   ...jaFiles,
+  ...jaInstall,
   ...jaDashboard,
   ...jaDevice,
   ...jaDownloads,

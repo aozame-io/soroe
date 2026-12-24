@@ -3,6 +3,7 @@ import type { Words } from './words';
 import { zhHansAssistant } from './wordsAssistant';
 import { zhHansCalc } from './wordsCalc';
 import { zhHansChat } from './wordsChat';
+import { zhHansComments } from './wordsComments';
 import { zhHansCrop } from './wordsCrop';
 import { zhHansDashboard } from './wordsDashboard';
 import { zhHansDevice } from './wordsDevice';
@@ -10,6 +11,7 @@ import { zhHansDownloads } from './wordsDownloads';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansFiles } from './wordsFiles';
+import { zhHansInstall } from './wordsInstall';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMessages } from './wordsMessages';
@@ -23,11 +25,13 @@ export const zhHans: Words = {
   ...zhHansChat,
   ...zhHansMessages,
   ...zhHansCrop,
+  ...zhHansComments,
   ...zhHansAssistant,
   ...zhHansEmoji,
   ...zhHansVoice,
   ...zhHansMusic,
   ...zhHansFiles,
+  ...zhHansInstall,
   ...zhHansDashboard,
   ...zhHansDevice,
   ...zhHansDownloads,

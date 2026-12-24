@@ -157,3 +157,46 @@ const PRICES = page('Prices', [
 ]);
 /** What three plans have, in a table. */
 export const prices: Diagram = await readDrawio(`<mxfile>${PRICES}</mxfile>`);
+
+const known = (id: string, attrs: string, style: string, place: string): string =>
+  `<object id="${id}" ${attrs}><mxCell style="rounded=1;whiteSpace=wrap;html=1;${style}" vertex="1" parent="1"><mxGeometry ${place} width="160" height="70" as="geometry"/></mxCell></object>`;
+const SERVICES = page('Services', [
+  known(
+    'shop',
+    'label="Shop&lt;br&gt;%owner%" owner="Mika" tier="1" placeholders="1" tooltip="%owner% looks after it" link="https://example.com/shop"',
+    'fillColor=#d6e8fb;strokeColor=#1f5fbf;',
+    'x="40" y="40"',
+  ),
+  known(
+    'pay',
+    'label="Payment&lt;br&gt;%owner%" owner="Ren" tier="1" placeholders="1" tooltip="Shows its own page" link="data:page/id,Payment"',
+    'fillColor=#d8f0dc;strokeColor=#1e7a3c;',
+    'x="300" y="40"',
+  ),
+  line('uses', 'shop', 'pay'),
+]);
+const PAYMENT = page('Payment', [
+  known(
+    'back',
+    'label="Back to the services" link="data:page/id,Services"',
+    'fillColor=#e6defa;strokeColor=#6b3fc4;',
+    'x="40" y="40"',
+  ),
+]);
+/** Services with their owners as data, one with a link to a site and one with a link to the second page. */
+export const services: Diagram = await readDrawio(`<mxfile>${SERVICES}${PAYMENT}</mxfile>`);
+
+const DRAWN = 'sketch=1;whiteSpace=wrap;html=1;';
+const FLOWING = 'edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;flowAnimation=1;';
+/** A plan drawn by hand, with what goes from one part to the next. */
+export const drawn: Diagram = await readDrawio(
+  `<mxfile><diagram id="d" name="Plan"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+  <mxCell id="shop" value="Shop" style="${DRAWN}rounded=1;fillColor=#9cc4f0;strokeColor=#1f5fbf;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="140" height="80" as="geometry"/></mxCell>
+  <mxCell id="queue" value="Orders" style="shape=cylinder3;${DRAWN}size=12;fillStyle=cross-hatch;fillColor=#f5c98a;strokeColor=#a15c00;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="300" y="50" width="100" height="100" as="geometry"/></mxCell>
+  <mxCell id="stock" value="Stock" style="ellipse;${DRAWN}fillStyle=dots;fillColor=#8fd0a8;strokeColor=#1c7a45;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="520" y="60" width="140" height="80" as="geometry"/></mxCell>
+  <mxCell id="mail" value="Mail" style="${DRAWN}fillStyle=solid;fillColor=#e6defa;strokeColor=#6b3fc4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="280" y="230" width="140" height="70" as="geometry"/></mxCell>
+  <mxCell id="toQueue" value="" style="${FLOWING}flowAnimationType=dot;flowAnimationCount=2;strokeColor=#1f5fbf;" edge="1" parent="1" source="shop" target="queue"><mxGeometry relative="1" as="geometry"/></mxCell>
+  <mxCell id="toStock" value="" style="${FLOWING}strokeColor=#a15c00;strokeWidth=2;" edge="1" parent="1" source="queue" target="stock"><mxGeometry relative="1" as="geometry"/></mxCell>
+  <mxCell id="toMail" value="" style="${FLOWING}flowAnimationType=ring;strokeColor=#6b3fc4;" edge="1" parent="1" source="queue" target="mail"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root></mxGraphModel></diagram></mxfile>`,
+);

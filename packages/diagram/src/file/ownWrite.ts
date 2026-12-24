@@ -53,7 +53,15 @@ const arrowAs = (arrow: Arrow): unknown => changed(arrow, NO_ARROW);
 function thingAs(thing: Thing, pictures: Pictures): unknown {
   const { kind, id, parent, text, hidden, locked, kept } = thing;
   const drawio = kept === undefined ? undefined : writeXml(kept.around ?? kept.cell);
-  const common = { text: textAs(text), hidden: set(hidden), locked: set(locked) };
+  const common = {
+    text: textAs(text),
+    hidden: set(hidden),
+    locked: set(locked),
+    link: thing.link,
+    tooltip: thing.tooltip,
+    data: some((thing.data ?? []).map(({ name, value }) => [name, value])),
+    placeholders: set(thing.placeholders === true),
+  };
   if (kind === 'layer') return { kind, id, parent, ...common, drawio };
   const { beside } = thing.textLook;
   const textLook = changed(
@@ -74,6 +82,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
       curved: set(thing.curved),
       start: arrowAs(thing.start),
       end: arrowAs(thing.end),
+      flow: thing.flow,
       ...common,
       textAt: textAt.x === 0 && textAt.y === 0 ? undefined : pair(textAt),
       textBy: textBy.x === 0 && textBy.y === 0 ? undefined : pair(textBy),

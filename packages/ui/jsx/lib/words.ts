@@ -6,6 +6,7 @@
 import { enAssistant, type AssistantWords } from './wordsAssistant';
 import { enCalc, type CalcWords } from './wordsCalc';
 import { enChat, type ChatWords } from './wordsChat';
+import { enComments, type CommentWords } from './wordsComments';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
 import { enDevice, type DeviceWords } from './wordsDevice';
@@ -13,6 +14,7 @@ import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enFiles, type FileWords } from './wordsFiles';
+import { enInstall, type InstallWords } from './wordsInstall';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMessages, type MessagesWords } from './wordsMessages';
@@ -26,6 +28,7 @@ export type Words = ChatWords &
   AssistantWords &
   MessagesWords &
   CropWords &
+  CommentWords &
   EmojiWords &
   VoiceWords &
   MusicWords &
@@ -33,6 +36,7 @@ export type Words = ChatWords &
   DeviceWords &
   DownloadWords &
   FileWords &
+  InstallWords &
   MediaWords &
   KeyboardWords &
   TimeWords &
@@ -164,11 +168,13 @@ export const en: Words = {
   ...enChat,
   ...enMessages,
   ...enCrop,
+  ...enComments,
   ...enAssistant,
   ...enEmoji,
   ...enVoice,
   ...enMusic,
   ...enFiles,
+  ...enInstall,
   ...enDashboard,
   ...enDevice,
   ...enDownloads,

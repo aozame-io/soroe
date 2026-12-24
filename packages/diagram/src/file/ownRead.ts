@@ -2,18 +2,23 @@
 import {
   LOOK,
   NO_ARROW,
+  SKETCH_FILLS,
   TEXT_LOOK,
   type Arrow,
+  type Datum,
   type Diagram,
   type End,
+  type Flow,
   type Kept,
   type Look,
   type Page,
   type RichText,
   type Run,
+  type Sketch,
   type TextLook,
   type Thing,
 } from '../model';
+import { isDataName } from './about';
 import { DiagramError } from './error';
 import { keptOf } from './readCell';
 import { soundThings } from './sound';
@@ -58,6 +63,16 @@ const run: Read<Run> = (value, at) => {
 const richText: Read<RichText> = (value, at) =>
   typeof value === 'string' ? (value === '' ? [] : [{ text: value }]) : list(run)(value, at);
 
+const sketch: Read<Sketch> = (value, at) => {
+  const { get } = partsOf(value, at);
+  return {
+    fill: get('fill', oneOf(...SKETCH_FILLS), 'hachure'),
+    gap: get('gap', number, undefined),
+    angle: get('angle', number, undefined),
+    weight: get('weight', number, undefined),
+    jiggle: get('jiggle', number, undefined),
+  };
+};
 const look: Read<Look> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
@@ -71,6 +86,7 @@ const look: Read<Look> = (value, at) => {
     opacity: get('opacity', number, LOOK.opacity),
     rounded: get('rounded', flag, LOOK.rounded),
     shadow: get('shadow', flag, LOOK.shadow),
+    sketch: get('sketch', maybe(sketch), LOOK.sketch),
   };
 };
 const inset: Read<TextLook['inset']> = (value, at) => {
@@ -109,6 +125,16 @@ const end: Read<End> = (value, at) => {
     point: get('point', point, undefined),
   };
 };
+const flow: Read<Flow> = (value, at) => {
+  const { get } = partsOf(value, at);
+  return {
+    as: get('as', oneOf('dash', 'dot', 'ring'), 'dash'),
+    reverse: get('reverse', flag, false),
+    time: get('time', number, undefined),
+    count: get('count', number, undefined),
+    size: get('size', number, undefined),
+  };
+};
 const arrow: Read<Arrow> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
@@ -133,6 +159,20 @@ const xml: Read<XmlElement> = (value, at) => {
 const kept: Read<Kept | undefined> = (value, at) => {
   const found = keptOf(xml(value, at));
   if (found === undefined) throw wrong(at, 'a cell');
+  return found;
+};
+
+const datum: Read<Datum> = (value, at) => {
+  const [name = '', said, ...more] = list(string)(value, at);
+  if (said === undefined || more.length > 0) throw wrong(at, 'a name and a value');
+  if (!isDataName(name)) throw wrong(at, 'a name that data can have, and a value');
+  return { name, value: said };
+};
+/** Each name once: in a `.drawio` file there is no place for a second. */
+const data: Read<Datum[]> = (value, at) => {
+  const found = list(datum)(value, at);
+  if (new Set(found.map(({ name }) => name)).size < found.length)
+    throw wrong(at, 'a list with each name once');
   return found;
 };
 
@@ -163,6 +203,10 @@ const thing =
       hidden: get('hidden', flag, false),
       locked: get('locked', flag, false),
       kept: get('drawio', kept, undefined),
+      link: get('link', string, undefined),
+      tooltip: get('tooltip', string, undefined),
+      data: get('data', data, undefined),
+      placeholders: get('placeholders', flag, undefined),
     };
     if (kind === 'layer') return { ...common, kind };
     const looks = { look: get('look', look, LOOK), textLook: get('textLook', textLook, TEXT_LOOK) };
@@ -178,6 +222,7 @@ const thing =
         curved: get('curved', flag, false),
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),
+        flow: get('flow', flow, undefined),
         textAt: get('textAt', point, { x: 0, y: 0 }),
         textBy: get('textBy', point, { x: 0, y: 0 }),
       };

@@ -204,6 +204,31 @@
 
 ドラッグしなくても、メニューかバーから移動できます。
 
+## examples-installable-app
+
+インストールできてオフラインでも動く Web アプリが、使う人に見せる案内の見本です。`Notice`、`Dialog`、`InstallSteps` で作ってあり、そのまま写して使えます。コードは `packages/ui-catalog/stories/appHints.tsx` にあります。
+
+- アプリの状態は props で受け取る。見本の中では、ブラウザーの機能も Service Worker も呼ばない
+- インストールは役に立つ場面で 1 回だけ勧め、断った人にはもう出さない
+- ページを勝手に読み込み直さない。入力の途中で保存していないものが消える
+- オフラインであることはページの中で伝え、ページはそのまま残す。ページをまったく表示できないときは、`kind="offline"` の `ErrorPage` を使う
+
+## examples-installable-app--install
+
+Chrome と Edge では、ボタンを押すとブラウザーが確認の画面を出す。
+
+## examples-installable-app--install-from-menu
+
+iPhone では、ボタンを押すと手順が開く。
+
+## examples-installable-app--new-version
+
+ボタンが押されるまで残る。数秒で消えると、押すのが間に合わない人がいる。
+
+## examples-installable-app--offline
+
+つながっていない間、内容の上に出し続ける。
+
 ## examples-small-app
 
 部品だけで組んだ小さい Web アプリです。画面のための CSS は 1 行も書いていません。
@@ -1043,6 +1068,15 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-inlineedit--failure
 
 保存している間（`busy`）は、新しい文字がもう出ています。この例では 1 回目が失敗します。元の文字に戻って横に `error` が出て、もう一度始めると、入力した文字が欄に入っています。
+
+## components-installsteps
+
+Web アプリをホーム画面や Dock に追加する手順です。追加の操作がブラウザーのメニューにしかないときに見せます。
+
+- iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac` にする。どちらのメニューも、ページからは開けない
+- Chrome と Edge は、アプリから呼ぶとブラウザーが確認の画面を出す。そこでは `Button` だけで足りる
+- メニューの名前は端末の表示に合わせてあり、`UiProvider` の言語で出る
+- ボタンで開く `Dialog` に入れる。案内と組み合わせた例は「見本 / インストールできるアプリ」にある
 
 ## components-keyboard
 
@@ -2077,6 +2111,31 @@ Markdown を書く欄です。プレビューは `Markdown` が描きます。
 
 `FormField` の中に置いた見本。`FormField` がラベル、ヒント、エラーの文を付けます。`name` を付けると、Markdown がフォームと一緒に送られます。
 
+## components-comments
+
+どんな種類のファイルのビューアーにも使える、ファイルへのコメントです。ファイルの中に印を付け、横の一覧に返信も並べます。
+
+- `PdfViewer` にはすでに入っていて、`comments` を渡すだけで使える。こちらは、自分で作ったビューアーに入れるためのもの
+- 選んでいるコメントと書きかけの場所は `useComments` が持つ。`CommentArea` でファイルを囲むと一覧が出る。`CommentToggle` は一覧を開くボタン、`CommentPin` は場所の印、`CommentOffer` は選んだ文字の横に出すボタン
+- コメントを保存するのはアプリ。`comments` の関数は Promise を返してよい。その間ボタンは待ち、失敗しても書いた文章は入力欄に残る
+- `onAdd` や `onReply` などを渡さなければ、読むだけになる
+
+## components-comments--on-a-picture
+
+画像の上のピンです。押すと、一覧でそのコメントが開きます。
+
+## components-comments--new-comment
+
+プラスのボタンを押すと、先に場所を聞かれます。画像の上を押すか、キーボードなら案内の横のボタンで決めます。
+
+## components-comments--only-to-read
+
+`threads` だけを渡すと、コメントは読めますが、何も書き込めません。
+
+## components-comments--beside-selected-text
+
+ファイルの中で文字を選んだときに、その横に出すボタンです。
+
 ## pdf-pdfviewer
 
 PDF をページの中に、アプリの見た目で表示します。ページをスクロールし、めくり、拡大でき、文字を選んでコピーできます。ファイルを保存するボタンも付けられます。
@@ -2113,6 +2172,10 @@ PDF をページの中に、アプリの見た目で表示します。ページ�
 ## pdf-pdfviewer--links
 
 ファイルの中のリンクは使えます。ファイルの中のページへのリンクはそのページへ移動し、Web のアドレスとメールのアドレスへのリンクは別のタブで開きます。ほかの種類のアドレスと、リンクが実行するものは外します。`links={false}` ですべてのリンクを外せます。
+
+## pdf-pdfviewer--with-comments
+
+`comments` を渡すと、文章、場所、ページ全体にコメントを付けられます。文字を選んで「コメント」を押すか、一覧のプラスを押します。コメントを保存するのはアプリです。新しいファイルに替えると同じ文章を探し直し、無くなっていたコメントは、そのことを示して一覧に残します。
 
 ## pdf-pdfviewer--loading
 
@@ -2367,6 +2430,18 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 ## diagrams-diagrameditor--templates
 
 「ファイル」メニューの「ひな形から作る」に、描き始めるための図が並びます。`templates` に渡したアプリのひな形が先に出ます。
+
+## diagrams-diagrameditor--links-and-data
+
+図形の文字の中の名前に、データが入ります。`readOnly` を付けた図では、図形をクリックするとリンクが開きます。
+
+## diagrams-diagrameditor--hand-drawn-and-flow
+
+手で描いたような図形と、破線・点・輪が動いて流れの向きを示す線です。動きはボタンで止められます。
+
+## diagrams-diagrameditor--dark-paper
+
+ダークテーマでは紙も暗くなり、どの色も白い紙の上とほぼ同じくらい見分けられる色に変わります。`paper="white"` を渡すと、白い紙のままになります。
 
 ## diagrams-diagrameditor--read-only
 
