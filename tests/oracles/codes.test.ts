@@ -5,7 +5,7 @@ import { array, constantFrom, integer, oneof, record, string, type Arbitrary } f
 
 import { barcodeError, barsOf, type BarcodeKind } from '../../packages/ui/jsx/lib/barcodeBars';
 import { qrCells } from '../../packages/ui/jsx/lib/qrCells';
-import type { QrLevel } from '../../packages/ui/jsx/lib/qrSizes';
+import { LAST_VERSION, LEVELS, roomIn, type QrLevel } from '../../packages/ui/jsx/lib/qrSizes';
 import { readRows } from '../codeReader';
 import { oracle } from './oracle';
 
@@ -23,6 +23,15 @@ const rowsOf = (text: string, level: QrLevel): string[] => {
 };
 
 type Text = { text: string; level: QrLevel; covered: boolean };
+
+/** A text that fills the code, for each of the 40 sizes at each of the 4 levels. */
+const FULL: Text[] = Array.from({ length: LAST_VERSION }, (_, i) => i + 1).flatMap((version) =>
+  LEVELS.map((level) => {
+    // The kind and the length of the text take 12 bits, and 20 from version 10 on
+    const length = roomIn(version, level).data - (version < 10 ? 2 : 3);
+    return { text: 'soroe '.repeat(500).slice(0, length), level, covered: false };
+  }),
+);
 
 oracle<Text>({
   law: 'a reader gets the text of a QR code, also from under a logo at level H',
@@ -44,6 +53,7 @@ oracle<Text>({
     { text: '7'.repeat(7089), level: 'L', covered: false },
     { text: 'A'.repeat(4296), level: 'L', covered: false },
     { text: 'a'.repeat(2331), level: 'M', covered: false },
+    ...FULL,
   ],
   check: async ({ text, level, covered }) => {
     const rows = rowsOf(text, covered ? 'H' : level);

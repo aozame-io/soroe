@@ -25,7 +25,8 @@ const LOGO = 0.25;
 export function QrCode(props: QrCodeProps) {
   const { value, label, logo, level, margin, width, ...rest } = props;
   const words = useWords();
-  const hasLogo = logo !== undefined && logo !== null;
+  // What draws nothing is no logo: `logo={isShown && <Logo />}`
+  const hasLogo = logo !== undefined && logo !== null && logo !== '' && typeof logo !== 'boolean';
   const drawing = drawQr(value, { level: hasLogo ? 'H' : level, margin, width });
   const inside = typeof drawing === 'string' ? 0 : 1 - ((margin ?? 4) * 2) / drawing.box.width;
   return (

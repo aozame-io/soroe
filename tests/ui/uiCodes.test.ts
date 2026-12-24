@@ -45,6 +45,12 @@ describe('QrCode', () => {
     expect(logo.style.color).toBe('#000');
   });
 
+  test.each([false, true, null, undefined, ''])('a logo of %p is no logo', (logo) => {
+    draw(ui.QrCode, { value: 'https://example.com/menu', logo });
+    expect(boxOf(drawing())).toEqual([0, 0, 33, 33]);
+    expect(all('[aria-hidden="true"]')).toHaveLength(0);
+  });
+
   test('says why there is no code', () => {
     draw(ui.QrCode, { value: '' });
     expect(all('svg')).toHaveLength(0);
