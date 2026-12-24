@@ -18,9 +18,16 @@ export function Grid({ column = 'm', className, ...props }: GridProps) {
   );
 }
 
+export type SeparatorProps = {
+  /** A word in the middle of the line: `or`, between two ways to do the same thing. */
+  children?: ReactNode;
+};
+
 /** A line between two parts. If a heading or space can do it, take that. */
-export function Separator() {
-  return <hr className={s['line']} />;
+export function Separator({ children }: SeparatorProps) {
+  if (children === undefined) return <hr className={s['line']} />;
+  // Not a `separator`: a screen reader would not read the word in one
+  return <div className={s['worded']}>{children}</div>;
 }
 
 export type VisuallyHiddenProps = {

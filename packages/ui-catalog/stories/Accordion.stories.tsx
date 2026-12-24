@@ -1,6 +1,6 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect } from '@soroe/soroe/test';
+import { expect, waitFor } from '@soroe/soroe/test';
 import { Accordion, Disclosure } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
@@ -34,12 +34,18 @@ export const OneOpen: StoryObj<Args> = {
   args: { name: 'questions' },
   play: inEnglish(async ({ canvas, userEvent }) => {
     const [first, second] = canvas.getAllByText('Yes, on the settings page.');
+    // Said to screen readers, also of the one that the browser closes by itself
+    const states = () =>
+      canvas.getAllByRole('heading').map((title) => title.parentElement?.ariaExpanded);
+    await expect(states()).toEqual(['false', 'false']);
     await userEvent.click(
       canvas.getByRole('heading', { name: 'Can I change it later?', level: 3 }),
     );
     await expect(first).toBeVisible();
+    await waitFor(() => expect(states()).toEqual(['true', 'false']));
     await userEvent.click(canvas.getByRole('heading', { name: 'How do I cancel?' }));
     await expect(second).toBeVisible();
     await expect(first).not.toBeVisible();
+    await waitFor(() => expect(states()).toEqual(['false', 'true']));
   }),
 };

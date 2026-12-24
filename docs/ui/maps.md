@@ -146,8 +146,8 @@ export default function Japan() {
 
 ## A country in the middle
 
-`center` says which meridian is in the middle of the map: a longitude (`150`), or the code of a country (`"JP"`),
-which puts that country there. The map is cut open on the other side of the globe. A country across the edge of the
+`center` says which meridian is in the middle of the map: a longitude (`150`), the code of a country (`"JP"`), which
+puts that country there, or a place (`[139.7, 35.7]`), of which a flat map takes the longitude. The map is cut open on the other side of the globe. A country across the edge of the
 sheet is drawn on both sides, neither stretched nor cut short: with Greenwich in the middle that is Russia and Fiji,
 with Japan in the middle it is Brazil and Greenland.
 
@@ -171,17 +171,70 @@ export default function Pacific() {
 
 Without `center`, the middle is that of `focus`, so a frame around the Pacific is whole too.
 
-`projection` says how the globe is laid flat:
+## How the globe is laid flat
 
-| `projection`      | What it keeps                                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `equal-earth`     | Areas. A country is as large on the map as it is on the globe. The default                                                        |
-| `equirectangular` | Degrees: longitude and latitude are a plain grid                                                                                  |
-| `mercator`        | Angles, as web maps do. Countries near the poles are far too large                                                                |
-| `conic`           | Areas, and nearly the shape of one country. It is fitted to the latitudes of a map of one country, and is not for the whole world |
+No flat map keeps everything the globe has. `projection` chooses what is kept:
 
-For a map colored by numbers, keep `equal-earth`: on the others, a large country far north takes more of the color
-than it should.
+| `projection`            | What it keeps                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `equal-earth`           | Areas. A country is as large on the map as it is on the globe. The default                                                        |
+| `mollweide`             | Areas too, on an oval                                                                                                             |
+| `winkel-tripel`         | Nothing exactly, and nothing is far off: the look of many atlases                                                                 |
+| `equirectangular`       | Degrees: longitude and latitude are a plain grid                                                                                  |
+| `mercator`              | Angles, as web maps do. Countries near the poles are far too large                                                                |
+| `conic`                 | Areas, and nearly the shape of one country. It is fitted to the latitudes of a map of one country, and is not for the whole world |
+| `orthographic`          | The look of the globe from outside. One half of it is on the map                                                                  |
+| `azimuthal-equidistant` | Distances and directions from the middle, for the whole world on a disc                                                           |
+
+For a map colored by numbers, keep `equal-earth` or `mollweide`: on the others, a large country far north takes more
+of the color than it should.
+
+### The globe
+
+The last two are round, and have a place in their middle: `center` with a longitude and a latitude, or the code of a
+country. Without `center` it is the middle of `focus`, or the equator at Greenwich.
+
+```tsx file=src/Globe.tsx live=480
+import { WorldMap } from '@soroe/maps/react';
+
+const users = [
+  { country: 'JP', users: 12_900 },
+  { country: 'IN', users: 6900 },
+  { country: 'AU', users: 3900 },
+];
+
+export default function Globe() {
+  return (
+    <WorldMap
+      label="Users by country"
+      data={users}
+      value="users"
+      projection="orthographic"
+      center={[140, 20]}
+      zoom
+      aspect={2}
+    />
+  );
+}
+```
+
+`orthographic` leaves out the countries behind the globe: they cannot be pointed at or reached with the keyboard.
+Their rows are in the table. A country across the rim is drawn up to the rim.
+
+With `zoom`, the globe also turns by hand:
+
+- A drag with the mouse turns it, and it rolls on a little when you let go. On a touch screen, a finger that goes sideways
+  turns it, and one that goes up or down scrolls the page. Once the map is zoomed in, one finger turns it in every direction.
+- A click turns the globe to that place, for those who cannot drag.
+- With the keyboard, the country that you go to comes to the middle, so the arrow keys lead around the globe.
+
+`turn` says this apart from `zoom`: `turn` alone gives a globe that turns and does not zoom, `turn={false}` one that zooms and
+does not turn. With "reduce motion" on, the globe goes to its place at once and does not roll on. `detailed` has eight times as
+many corners as `light` and turns less smoothly.
+
+`azimuthal-equidistant` answers "how far from here?": with `center={[139.7, 35.7]}`, places on the same circle around
+Tokyo are equally far from it. The other side of the globe is stretched along the rim, so it is not a map to compare
+areas on.
 
 ## The prefectures of Japan
 
@@ -220,7 +273,7 @@ export default function Shops() {
 - The names are in the data in English, Japanese and Chinese. Any other language gets the English ones.
 - Without `focus`, the frame has all of Japan. The islands south of 30° (Okinawa, Amami, Tokara) are drawn at the same
   scale in a frame of their own in the Sea of Japan, and the islands of Tokyo that far south (Ogasawara, Iwo Jima,
-  Minamitorishima) are outside the frame. With `focus`, everything is where it really is.
+  Minamitorishima) are outside the frame. With `focus`, and on a round map, everything is where it really is.
 - `focus` also takes a region: `hokkaido`, `tohoku`, `kanto`, `chubu`, `kinki`, `chugoku`, `shikoku` or `kyushu`
   (with Okinawa). `fit="main"` leaves the far islands out of the frame, which `kanto` needs because of Tokyo's.
 - Lakes are not cut out: Lake Biwa is a part of Shiga.
@@ -283,7 +336,7 @@ and the row of the country. `selected` is the code that is chosen, or several; a
 
 With `zoom`, the map gets buttons to zoom in, to zoom out and to show everything again. The wheel zooms while
 <kbd>Ctrl</kbd> or <kbd>⌘</kbd> is held, which is also what a pinch on a trackpad does, and a drag moves the map.
-On a touch screen two fingers zoom and move. One finger scrolls the page while the whole map shows, and moves the
+This is the same in every projection, except that a drag turns a round map ([the globe](#the-globe)). On a touch screen two fingers zoom and move. One finger scrolls the page while the whole map shows, and moves the
 map once it is zoomed in. `maxZoom` says how many times closer it gets (8 when left out).
 
 A country that is too small to see has a dot when it has data: Singapore, Malta, most islands of the Pacific.
@@ -335,10 +388,11 @@ borders by who controls an area in fact (_de facto_), not by what is claimed. So
 - Crimea is drawn as part of Russia.
 - Taiwan, Kosovo, Palestine and Western Sahara are shapes of their own (`TW`, `XK`, `PS`, `EH`). Northern Cyprus
   and Somaliland are too; they have no ISO code and are named `CYN` and `SOL`.
-- In Kashmir the lines of control are the borders, and the Siachen Glacier is a shape of its own (`KAS`, in
-  `detailed`).
-- Etorofu, Kunashiri and Shikotan are not drawn in `light`. In `detailed` they are drawn as part of Russia. The
-  Habomai islands are too small for both maps.
+- In Kashmir the lines of control are the borders, and the Siachen Glacier is a shape of its own (`KAS`),
+  in both maps.
+- Etorofu, Kunashiri, Shikotan and the Habomai islands are not drawn in `light`. In `detailed` the first three
+  and three of the Habomai islands are drawn as part of Russia; the other Habomai islands are too small. The next
+  section draws them as part of Japan.
 - Takeshima (Dokdo) and the Senkaku (Diaoyu) islands are too small for both maps and are not drawn.
 - On the map of the prefectures, `japan` leaves out Etorofu, Kunashiri, Shikotan and the Habomai islands, which
   Russia controls and Japan claims. `japanWithNorthernTerritories`, from the same import, draws them as a part of
@@ -349,6 +403,27 @@ borders by who controls an area in fact (_de facto_), not by what is claimed. So
 
 If your app needs another view, give it a map of your own. Natural Earth publishes its 1:10m countries from the
 point of view of about thirty countries, each as a file of its own.
+
+### The Northern Territories as part of Japan
+
+`withNorthernTerritories` makes a map on which Etorofu, Kunashiri, Shikotan and the Habomai islands are part of Japan, as on
+maps made in Japan. It takes `light` or `detailed`, and nothing else on the map changes. Call it once, outside of the
+component:
+
+```tsx file=src/JapanWithIslands.tsx live=420
+import { detailed } from '@soroe/maps/detailed';
+import { withNorthernTerritories, WorldMap } from '@soroe/maps/react';
+
+const map = withNorthernTerritories(detailed);
+
+export default function JapanWithIslands() {
+  return <WorldMap label="Japan" map={map} focus="JP" only aspect={4 / 3} />;
+}
+```
+
+The outlines are Natural Earth's at 1:50m, the same as in `detailed`. In Natural Earth's own point of view of Japan these
+islands are part of Japan too. That file also differs in other places, such as Crimea and Western Sahara, which
+`withNorthernTerritories` leaves as they are.
 
 ### Your own outlines
 

@@ -4,3 +4,5 @@
  */
 export { Markdown, type MarkdownProps } from './markdown';
 export { MarkdownStyles, type MarkdownStylesProps } from './markdownStyles';
+export { MarkdownEditor, type MarkdownEditorProps } from './markdownEditor';
+export type { MarkdownEditorWords } from './editorWords';

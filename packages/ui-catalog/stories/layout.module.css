@@ -61,3 +61,8 @@
   max-width: 640px;
   height: 420px;
 }
+
+/* As wide as the list beside a conversation */
+.side {
+  max-width: 340px;
+}

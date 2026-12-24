@@ -16,11 +16,12 @@ const letter = (code: number): string =>
   String.fromCodePoint(code + OFFSET === ESCAPED ? PLAIN : code + OFFSET);
 
 function write(value: number): string {
-  let rest = value < 0 ? ~(value << 1) : value << 1;
+  // Divided and not shifted: a shift keeps 32 bits, and 180 degrees with 7 decimals need more
+  let rest = value < 0 ? -2 * value - 1 : 2 * value;
   let text = '';
   while (rest >= 0x20) {
-    text += letter(0x20 | (rest & 0x1f));
-    rest >>= 5;
+    text += letter(0x20 + (rest % 0x20));
+    rest = Math.floor(rest / 0x20);
   }
   return text + letter(rest);
 }
@@ -55,15 +56,15 @@ function decodeRing(text: string, unit: number): Point[] {
   let [x, y] = [0, 0];
   let at = 0;
   const read = (): number => {
-    let [value, shift, part] = [0, 0, 0];
+    let [value, scale, part] = [0, 1, 0];
     do {
       const code = text.codePointAt(at) ?? OFFSET;
       part = (code === PLAIN ? ESCAPED : code) - OFFSET;
       at += 1;
-      value |= (part & 0x1f) << shift;
-      shift += 5;
+      value += (part & 0x1f) * scale;
+      scale *= 0x20;
     } while (part >= 0x20);
-    return value & 1 ? ~(value >> 1) : value >> 1;
+    return value % 2 === 1 ? -(value + 1) / 2 : value / 2;
   };
   while (at < text.length) {
     x += read();

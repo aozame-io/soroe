@@ -6,7 +6,7 @@ import { Button, Image, type ImageProps, Stack } from '@soroe/ui/preact';
 import { useState } from '#jsx';
 
 import { inEnglish } from './language';
-import { CUP, HILLS, LIGHTHOUSE, MISSING } from './pictures';
+import { CUP, HILLS, LIGHTHOUSE, MISSING, UNKNOWN_FORMAT } from './pictures';
 
 /**
  * A picture.
@@ -86,6 +86,22 @@ export const Failed: StoryObj<ImageProps> = {
   play: inEnglish(async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByText('Green hills under a pale sun')).toBeVisible());
   }),
+};
+
+/**
+ * `decode` is the app's own decoder for a format the browser cannot show, as HEIC or TIFF. It is
+ * asked only after the browser failed, and gives a file the browser can show.
+ */
+export const Decoded: StoryObj<ImageProps> = {
+  args: { src: UNKNOWN_FORMAT, decode: () => Promise.resolve(HILLS) },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(canvas.getByRole('img', { name: 'Green hills under a pale sun' })).toHaveAttribute(
+        'src',
+        HILLS,
+      ),
+    );
+  },
 };
 
 function Retry(props: ImageProps) {

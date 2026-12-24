@@ -8,6 +8,7 @@ import { t } from '../../i18n';
 import { openKeys, sidebarItems, type SidebarEntry } from './sidebarItems';
 import { row, type SidebarRows } from './sidebarRow';
 import { rowId } from './sidebarTree';
+import { SidebarWait } from './sidebarWait';
 
 import s from './tree.module.css';
 
@@ -56,8 +57,9 @@ const nameId = ({ n }: SidebarEntry): string => rowId(n);
 /** The tree, or what to say when it has no entries. */
 export function Sidebar({ p }: { p: SidebarProps }) {
   const { rows, items, drawRow } = drawnFrom(p);
+  if (p.loading === true) return <SidebarWait />;
   if (items.length === 0)
-    return p.loading === true || (p.matches !== null && p.foundElsewhere === true) ? null : (
+    return p.matches !== null && p.foundElsewhere === true ? null : (
       <Empty>
         {p.matches === null
           ? t('No stories found. Check the "stories" globs in your config.')

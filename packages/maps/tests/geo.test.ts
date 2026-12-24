@@ -133,7 +133,7 @@ describe('a ring on a map with any meridian in the middle', () => {
     expect(Math.min(...land.map(([x]) => x))).toBe(-180);
     expect(Math.max(...land.map(([x]) => x))).toBe(180);
     // The same land around another meridian
-    expect(placeRing(coast, 100).length).toBeGreaterThanOrEqual(1);
+    expect(placeRing(coast, 100)).toHaveLength(1);
     const north = placeRing(
       coast.map(([lon, lat]): Point => [lon, -lat]),
       0,

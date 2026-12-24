@@ -130,7 +130,7 @@ export async function buildMaps(outdir: string): Promise<void> {
     Bun.write(join(outdir, path), text);
   const [css, parts] = await Promise.all([pieces(), find('*.tsx')]);
   // What the index gives that is no component has a file of its own too
-  const sources = [...parts, 'geo/codec.ts', 'geo/geoJson.ts'];
+  const sources = [...parts, 'geo/codec.ts', 'geo/geoJson.ts', 'geo/northernTerritories.ts'];
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
   const compile = (

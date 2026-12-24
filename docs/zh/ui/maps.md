@@ -131,7 +131,8 @@ export default function Japan() {
 
 ## 把某个国家放在正中 {#a-country-in-the-middle}
 
-`center` 指定哪条经线在地图正中：可以是经度（`150`），也可以是国家代码（`"JP"`），后者把该国放在正中。地图在地球的另一侧切开。
+`center` 指定哪条经线在地图正中：可以是经度（`150`），也可以是国家代码（`"JP"`），后者把该国放在正中；
+还可以是一个地点（`[139.7, 35.7]`），平面地图取其中的经度。地图在地球的另一侧切开。
 跨过图纸边缘的国家会画在两侧，既不拉伸也不截断：以格林尼治为中心时是俄罗斯和斐济，以日本为中心时是巴西和格陵兰。
 
 ```tsx file=src/Pacific.tsx live=420
@@ -154,16 +155,66 @@ export default function Pacific() {
 
 没有 `center` 时，正中是 `focus` 的中央，所以环绕太平洋的画面也是完整的。
 
-`projection` 指定把地球展平的方式：
+## 把地球展平的方式 {#how-the-globe-is-laid-flat}
 
-| `projection`      | 保持什么                                                                 |
-| ----------------- | ------------------------------------------------------------------------ |
-| `equal-earth`     | 面积。国家在地图上和在地球上一样大。默认值                               |
-| `equirectangular` | 度数：经度和纬度是一张简单的网格                                         |
-| `mercator`        | 角度，和网络地图一样。靠近两极的国家大得过分                             |
-| `conic`           | 面积，以及单个国家的大致形状。它按单个国家地图的纬度调整，不适合整个世界 |
+平面地图无法保留地球的全部特征。用 `projection` 选择保留什么：
 
-按数值着色的地图请保留 `equal-earth`：用其他方式时，靠北的大国占的颜色比应有的多。
+| `projection`            | 保持什么                                                                 |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `equal-earth`           | 面积。国家在地图上和在地球上一样大。默认值                               |
+| `mollweide`             | 同样是面积，画在椭圆上（摩尔魏德投影）                                   |
+| `winkel-tripel`         | 没有哪一项完全准确，但都相差不大：地图集常见的样子                       |
+| `equirectangular`       | 度数：经度和纬度是一张简单的网格                                         |
+| `mercator`              | 角度，和网络地图一样。靠近两极的国家大得过分                             |
+| `conic`                 | 面积，以及单个国家的大致形状。它按单个国家地图的纬度调整，不适合整个世界 |
+| `orthographic`          | 从外面看地球的样子。地图上只有地球的一半                                 |
+| `azimuthal-equidistant` | 到中心的距离和方向，整个世界画在一个圆里                                 |
+
+按数值着色的地图请用 `equal-earth` 或 `mollweide`：用其他方式时，靠北的大国占的颜色比应有的多。
+
+### 地球仪 {#the-globe}
+
+表中最后两种是圆形的，正中是一个地点：在 `center` 中写经度和纬度，或国家的代码。
+没有 `center` 时，正中是 `focus` 的中央；也没有 `focus` 时，是赤道与格林尼治经线的交点。
+
+```tsx file=src/Globe.tsx live=480
+import { WorldMap } from '@soroe/maps/react';
+
+const users = [
+  { country: 'JP', users: 12_900 },
+  { country: 'IN', users: 6900 },
+  { country: 'AU', users: 3900 },
+];
+
+export default function Globe() {
+  return (
+    <WorldMap
+      label="Users by country"
+      data={users}
+      value="users"
+      projection="orthographic"
+      center={[140, 20]}
+      zoom
+      aspect={2}
+    />
+  );
+}
+```
+
+`orthographic` 不画地球背面的国家：指针和键盘都到不了它们，但它们的行在表格里。
+跨过边缘的国家画到边缘为止。
+
+有了 `zoom`，还可以用手转动地球仪：
+
+- 用鼠标拖动会转动它，松手后还会再转一小段。在触摸屏上，手指横向移动会转动地球仪，纵向移动则滚动页面。放大之后，单指可以朝任何方向转动。
+- 点击一个地点，地球仪会转到那里，这样无法拖动的人也能转动它。
+- 用键盘移到一个国家时，该国会转到正中，所以只用方向键就能绕地球一圈。
+
+`turn` 可以与 `zoom` 分开指定：只写 `turn` 时地球仪能转动但不能缩放，`turn={false}` 时能缩放但不能转动。
+对于设置了“减弱动态效果”的人，地球仪会立即转到位，松手后也不会继续转。`detailed` 的点数是 `light` 的约八倍，转动起来不如 `light` 流畅。
+
+`azimuthal-equidistant` 回答“离这里有多远”：使用 `center={[139.7, 35.7]}` 时，以东京为中心的同一个圆上的地点，离东京都一样远。
+地球的另一侧沿着边缘被拉长，所以它不适合用来比较面积。
 
 ## 日本的都道府县 {#the-prefectures-of-japan}
 
@@ -200,7 +251,7 @@ export default function Shops() {
 
 - 名称以英语、日语和中文收在数据里。其他语言使用英语名称。
 - 没有 `focus` 时，画面里是整个日本。北纬 30 度以南的岛屿（冲绳、奄美、吐噶喇）以相同比例画在日本海中的单独方框里；
-  同样靠南的东京都岛屿（小笠原、硫磺岛、南鸟岛）在画面之外。有了 `focus`，所有岛屿都画在实际位置。
+  同样靠南的东京都岛屿（小笠原、硫磺岛、南鸟岛）在画面之外。有了 `focus`，或在圆形地图上，所有岛屿都画在实际位置。
 - `focus` 也接受地方名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku` 或 `kyushu`（含冲绳）。
   `fit="main"` 不把远处的岛屿放进画面；`kanto` 包含东京都的岛屿，所以需要它。
 - 湖泊没有挖空：琵琶湖是滋贺县的一部分。
@@ -258,7 +309,7 @@ export default function States() {
 `selected` 是已选中的代码，也可以是多个；选中的国家轮廓变粗。
 
 有了 `zoom`，地图上会出现放大、缩小和恢复全图的按钮。按住 <kbd>Ctrl</kbd> 或 <kbd>⌘</kbd> 时滚轮可以缩放，触控板上的双指捏合也是如此；
-拖动可以移动地图。在触摸屏上用双指缩放和移动。显示整张地图时，单指滚动页面；放大之后，单指移动地图。`maxZoom` 指定最多能放大多少倍（省略时为 8）。
+拖动可以移动地图。各种投影都一样，只是在圆形地图上，拖动会[转动地球仪](#the-globe)。在触摸屏上用双指缩放和移动。显示整张地图时，单指滚动页面；放大之后，单指移动地图。`maxZoom` 指定最多能放大多少倍（省略时为 8）。
 
 小得看不见的国家在有数据时会有一个圆点：新加坡、马耳他和太平洋的大多数岛屿。`markers="all"` 给每个小国都加上圆点，
 `markers="none"` 则都不加。
@@ -306,8 +357,9 @@ Soroe 对任何边界都不持立场。轮廓原样使用 Natural Earth 的数�
 - 克里米亚画为俄罗斯的一部分。
 - 台湾、科索沃、巴勒斯坦和西撒哈拉各是单独的形状（`TW`、`XK`、`PS`、`EH`）。北塞浦路斯和索马里兰也是；
   它们没有 ISO 代码，名为 `CYN` 和 `SOL`。
-- 在克什米尔，控制线就是边界，锡亚琴冰川是单独的形状（`KAS`，在 `detailed` 中）。
-- 择捉岛、国后岛和色丹岛在 `light` 中没有绘制。在 `detailed` 中，它们画为俄罗斯的一部分。齿舞群岛太小，两张地图都没有。
+- 在克什米尔，控制线就是边界，锡亚琴冰川在两张地图中都是单独的形状（`KAS`）。
+- 择捉岛、国后岛、色丹岛和齿舞群岛在 `light` 中没有绘制。在 `detailed` 中，它们画为俄罗斯的一部分；齿舞群岛只画了其中三个岛，
+  其余的太小。下一节说明怎样把它们画为日本的一部分。
 - 竹岛（独岛）和尖阁诸岛（钓鱼岛）太小，两张地图都没有绘制。
 - 在都道府县地图上，`japan` 不绘制由俄罗斯控制、日本主张主权的择捉岛、国后岛、色丹岛和齿舞群岛。
   从同一处导入的 `japanWithNorthernTerritories` 像日本出版的地图那样，把它们画为北海道的一部分。
@@ -316,6 +368,25 @@ Soroe 对任何边界都不持立场。轮廓原样使用 Natural Earth 的数�
   把它画为 `CN-TW`。在两者中，阿克赛钦都属于中国，阿鲁纳恰尔邦都不属于；南海诸岛太小，都没有绘制。
 
 如果你的应用需要另一种视角，请传入自己的地图。Natural Earth 按大约三十个国家各自的视角发布 1:10m 的国家数据，每个视角一个文件。
+
+### 把北方领土画为日本的一部分 {#the-northern-territories-as-part-of-japan}
+
+`withNorthernTerritories` 生成一张地图，像日本制作的地图那样，把择捉岛、国后岛、色丹岛和齿舞群岛画为日本的一部分。
+它可以用于 `light` 或 `detailed`，地图的其他部分不变。请在组件之外调用一次：
+
+```tsx file=src/JapanWithIslands.tsx live=420
+import { detailed } from '@soroe/maps/detailed';
+import { withNorthernTerritories, WorldMap } from '@soroe/maps/react';
+
+const map = withNorthernTerritories(detailed);
+
+export default function JapanWithIslands() {
+  return <WorldMap label="Japan" map={map} focus="JP" only aspect={4 / 3} />;
+}
+```
+
+轮廓是 Natural Earth 的 1:50m 数据，与 `detailed` 相同。在 Natural Earth 发布的日本视角的文件里，这些岛屿也是日本的一部分。
+那个文件在克里米亚、西撒哈拉等地方的画法也不同，`withNorthernTerritories` 不改动这些地方。
 
 ### 自己的轮廓 {#your-own-outlines}
 
@@ -365,4 +436,4 @@ export function Regions({ rows }) {
 城市、道路、河流以及街道地图上的其他内容；在地图上放自己的点和线；上面没有列出的国家的州和省的数据（请传入自己的数据）。
 要找路的地图，请使用地图服务。
 
-<!-- translated from: 3caaf228478b -->
+<!-- translated from: 6bc45d1962e1 -->

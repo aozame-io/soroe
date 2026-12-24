@@ -26,9 +26,9 @@ const halfOf = ({ west, east }: MapBox): number => ((((east - west) % 360) + 360
 
 /** The insets of `map`, on a sheet that `projection` lays flat around the meridian `center`. */
 export function insetsOf(map: MapData, projection: MapProjection, center: number): Inset[] {
-  const sheet = projectionOf(projection, parallelsOf(map.frame));
+  const sheet = projectionOf(projection, 0, parallelsOf(map.frame));
   return (map.insets ?? []).map(({ from, to: [lon, lat], scale = 1 }) => {
-    const flat = projectionOf(projection, parallelsOf(from));
+    const flat = projectionOf(projection, 0, parallelsOf(from));
     const half = halfOf(from);
     // The middle too: on a cone, the edge in the south hangs down there
     const corners = [-half, 0, half].flatMap((x) =>

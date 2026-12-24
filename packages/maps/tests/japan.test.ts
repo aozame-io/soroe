@@ -220,7 +220,13 @@ describe('the islands in a frame of their own', () => {
   };
 
   test('are in the north-west of the whole map, inside its frame, in every projection', () => {
-    for (const projection of ['equal-earth', 'equirectangular', 'mercator'] as const) {
+    for (const projection of [
+      'equal-earth',
+      'mollweide',
+      'winkel-tripel',
+      'equirectangular',
+      'mercator',
+    ] as const) {
       show({ projection });
       const { x, y, width, height } = rect();
       const [okinawaX = 0, okinawaY = 0] = start('JP-47');
@@ -247,5 +253,25 @@ describe('the islands in a frame of their own', () => {
     expect(all('rect')).toHaveLength(0);
     // Okinawa is south of Kagoshima, and y grows downwards
     expect(start('JP-47')[1]).toBeGreaterThan(start('JP-46')[1] ?? Infinity);
+  });
+
+  test('are where they really are on a round map, and the frame reaches to them', () => {
+    for (const projection of ['orthographic', 'azimuthal-equidistant'] as const) {
+      show({ projection });
+      expect(all('rect')).toHaveLength(0);
+      const [x = 0, y = 0] = start('JP-47');
+      expect(y).toBeGreaterThan(start('JP-46')[1] ?? Infinity);
+      const [left = 0, top = 0, width = 0, height = 0] = (
+        one('svg[data-plot]').getAttribute('viewBox') ?? ''
+      )
+        .split(' ')
+        .map(Number);
+      expect(x).toBeGreaterThan(left);
+      expect(x).toBeLessThan(left + width);
+      expect(y).toBeGreaterThan(top);
+      expect(y).toBeLessThan(top + height);
+      // Japan is in the frame, not half of the globe
+      expect(width).toBeLessThan(1500);
+    }
   });
 });

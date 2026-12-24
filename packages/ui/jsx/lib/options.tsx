@@ -18,6 +18,8 @@ export type OptionsProps<T extends ListItem> = Omit<ComponentProps<'div'>, 'role
   active: string | undefined;
   selected: readonly string[];
   onChoose: (item: T) => void;
+  /** Shown at the start of an item: a picture larger than an icon. */
+  before?: (item: T) => ReactNode;
   /** Shown at the end of an item. */
   after?: (item: T) => ReactNode;
 };
@@ -29,6 +31,7 @@ export function Options<T extends ListItem>({
   active,
   selected,
   onChoose,
+  before,
   after,
   className,
   ...props
@@ -54,6 +57,7 @@ export function Options<T extends ListItem>({
           if (item.disabled !== true) onChoose(item);
         }}
       >
+        {before?.(item)}
         {item.icon === undefined ? null : <Icon name={item.icon} />}
         <span className={s['text']}>
           {item.title}

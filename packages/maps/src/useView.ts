@@ -84,9 +84,10 @@ function mouse(svg: SVGSVGElement, change: (to: Change) => void): () => void {
 
 /**
  * Two fingers zoom and move the map. One finger moves it only while it is zoomed in: on the whole
- * map, one finger scrolls the page, so that a map as wide as the screen does not hold the page.
+ * map, one finger scrolls the page, so that a map as wide as the screen does not hold the page. On a
+ * globe that turns, one finger turns it (useTurn.ts).
  */
-function touch(svg: SVGSVGElement, change: (to: Change) => void): () => void {
+function touch(svg: SVGSVGElement, change: (to: Change) => void, isTurning: boolean): () => void {
   // What is drawn says whether the map is zoomed in: it is there as soon as the picture is
   const isZoomed = (): boolean => svg.dataset['plot'] === 'zoomed';
   let last: Fingers | null = null;
@@ -98,7 +99,7 @@ function touch(svg: SVGSVGElement, change: (to: Change) => void): () => void {
     const before = last;
     last = now;
     const isTwo = event.touches.length >= 2;
-    if (before === null || (!isTwo && !isZoomed())) return;
+    if (before === null || (!isTwo && (isTurning || !isZoomed()))) return;
     event.preventDefault();
     const times = isTwo && before.apart > 0 ? now.apart / before.apart : 1;
     change((view) =>
@@ -146,6 +147,8 @@ export function useView(
   most: number,
   isOn: boolean,
   svgRef: { current: SVGSVGElement | null },
+  /** A drag turns the map instead of moving it. */
+  isTurning = false,
 ): MapView {
   const [kept, setKept] = useState<Kept | null>(null);
   const key = keyOf(frame);
@@ -166,12 +169,13 @@ export function useView(
         key,
         box: limited(to(before?.key === key ? before.box : frame), frame, most),
       }));
-    const stops = [mouse(svg, apply), touch(svg, apply), wheel(svg, apply)];
+    const stops = [touch(svg, apply, isTurning), wheel(svg, apply)];
+    if (!isTurning) stops.push(mouse(svg, apply));
     return () => {
       for (const stop of stops) stop();
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the frame is in `key`; the ref is the same object every time
-  }, [key, most, isOn]);
+  }, [key, most, isOn, isTurning]);
 
   return {
     box,

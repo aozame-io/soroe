@@ -1,7 +1,23 @@
 /** What part of the map is in the frame: the whole world, a part of it, or one country. */
 import type { MapBox, MapData } from './geo/data';
-import { latitudesOf, projectionOf, type MapProjection, type Parallels } from './geo/project';
-import { boxAround, longitudesOf, type Box, type DrawnShape, type Piece } from './geo/shapes';
+import {
+  discOf,
+  latitudesOf,
+  projectionOf,
+  type MapProjection,
+  type Parallels,
+} from './geo/project';
+import {
+  boxAround,
+  latitudesIn,
+  longitudesOf,
+  type Box,
+  type DrawnShape,
+  type Piece,
+} from './geo/shapes';
+
+/** A place: longitude, then latitude, in degrees. */
+export type MapPlace = readonly [lon: number, lat: number];
 
 export type MapRegion =
   | 'africa'
@@ -39,12 +55,28 @@ const isRegion = (name: string): name is MapRegion => name in REGIONS;
 export const regionOf = (focus: MapFocus | undefined): MapRegion | null =>
   typeof focus === 'string' && isRegion(focus) ? focus : null;
 
+/** The frame a map comes with, with the parts in it that a sheet has in an inset and a globe has not. */
+function wholeOf({ frame, insets = [] }: MapData): MapBox | undefined {
+  if (frame === undefined) return undefined;
+  const boxes = [frame, ...insets.map(({ from }) => from)];
+  return {
+    west: Math.min(...boxes.map(({ west }) => west)),
+    south: Math.min(...boxes.map(({ south }) => south)),
+    east: Math.max(...boxes.map(({ east }) => east)),
+    north: Math.max(...boxes.map(({ north }) => north)),
+  };
+}
+
 /**
  * The focus as this map understands it: without one, the frame the map comes with; and the name of a
  * part that only this map has (its `region`) is the shapes in that part.
  */
-export function focusOn(map: MapData, focus: MapFocus | undefined): MapFocus | undefined {
-  if (focus === undefined) return map.frame;
+export function focusOn(
+  map: MapData,
+  focus: MapFocus | undefined,
+  isRound = false,
+): MapFocus | undefined {
+  if (focus === undefined) return isRound ? wholeOf(map) : map.frame;
   if (typeof focus !== 'string' || isRegion(focus) || map.shapes.some(({ id }) => id === focus))
     return focus;
   const members = map.shapes.filter(({ region }) => region === focus).map(({ id }) => id);
@@ -65,7 +97,7 @@ const frameOf = (focus: MapFocus | undefined): MapBox | null => {
 };
 
 /** A longitude as the same place between -180 and 180. */
-const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
+export const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
 
 /** How wide a frame is in degrees: all the way around when both ends are the same place. */
 const spanOf = ({ west, east }: MapBox): number => (((east - west) % 360) + 360) % 360 || 360;
@@ -77,7 +109,7 @@ const spanOf = ({ west, east }: MapBox): number => (((east - west) % 360) + 360)
  */
 export function centerOf(
   map: MapData,
-  center: number | string | undefined,
+  center: number | string | MapPlace | undefined,
   focus: MapFocus | undefined,
 ): number {
   const middle = (ids: readonly string[]): number | null => {
@@ -97,6 +129,7 @@ export function centerOf(
   const found = ((): number | null => {
     if (typeof center === 'number') return center;
     if (typeof center === 'string') return middle([center]);
+    if (center !== undefined) return center[0];
     const frame = frameOf(focus);
     if (frame !== null) return spanOf(frame) === 360 ? 0 : frame.west + spanOf(frame) / 2;
     const ids = idsOf(focus);
@@ -105,14 +138,42 @@ export function centerOf(
   return Number.isFinite(found) ? Number(wrap(found ?? 0).toFixed(2)) : 0;
 }
 
+/**
+ * The latitude in the middle of a round map: that of the place or the country said in `center`, else
+ * the middle of what is in focus, else the equator.
+ */
+export function tiltOf(
+  map: MapData,
+  center: number | string | MapPlace | undefined,
+  focus: MapFocus | undefined,
+): number {
+  const middle = (ids: readonly string[]): number => {
+    const lats = ids.flatMap((id) => latitudesIn(map, id) ?? []);
+    return lats.length === 0 ? 0 : (Math.min(...lats) + Math.max(...lats)) / 2;
+  };
+  const found = ((): number => {
+    if (typeof center === 'number') return 0;
+    if (typeof center === 'string') return middle([center]);
+    if (center !== undefined) return center[1];
+    const frame = frameOf(focus);
+    if (frame === null) return middle(idsOf(focus) ?? []);
+    const { south, north } = frame;
+    // A frame all around the globe that is on one side of the equator is seen from its pole
+    if (spanOf(frame) === 360 && south * north > 0) return south < 0 ? -90 : 90;
+    return (south + north) / 2;
+  })();
+  return Number.isFinite(found) ? Math.max(-90, Math.min(90, Number(found.toFixed(2)))) : 0;
+}
+
 /** A frame in degrees as a rectangle on the sheet: the box around its edges, which may be curved. */
 function boxOf(
   frame: MapBox,
   projection: MapProjection,
   center: number,
+  tilt: number,
   parallels?: Parallels,
 ): Box | null {
-  const flat = projectionOf(projection, parallels);
+  const flat = projectionOf(projection, tilt, parallels);
   const span = spanOf(frame);
   // Where the frame would go over the edge of the sheet, it ends there
   const west = span === 360 ? -180 : wrap(frame.west - center);
@@ -156,9 +217,15 @@ export function mainPieces(pieces: readonly Piece[]): Piece[] {
 
 /** The whole world on the sheet. */
 export function worldBox(projection: MapProjection, parallels?: Parallels): Box {
+  const disc = discOf(projection);
+  if (disc !== undefined) {
+    // A little air, so that the line around the disc is whole
+    const radius = disc.radius * 1.005;
+    return { x: -radius, y: -radius, width: 2 * radius, height: 2 * radius };
+  }
   const [south, north] = latitudesOf(projection);
   return (
-    boxOf({ west: -180, south, east: 180, north }, projection, 0, parallels) ?? {
+    boxOf({ west: -180, south, east: 180, north }, projection, 0, 0, parallels) ?? {
       x: 0,
       y: 0,
       width: 1,
@@ -185,12 +252,13 @@ export function frameBox(
   center: number,
   focus: MapFocus | undefined,
   fit: 'all' | 'main',
+  tilt = 0,
   parallels?: Parallels,
 ): Box {
   const world = worldBox(projection, parallels);
   const frame = frameOf(focus);
   if (frame !== null) {
-    const box = boxOf(frame, projection, center, parallels);
+    const box = boxOf(frame, projection, center, tilt, parallels);
     return box === null || (spanOf(frame) === 360 && frame.north - frame.south >= 150)
       ? world
       : padded(box, world);
@@ -202,4 +270,16 @@ export function frameBox(
     .flatMap((shape) => (fit === 'main' ? mainPieces(shape.pieces) : shape.pieces));
   const box = boxAround(pieces.map((piece) => piece.box));
   return box === null ? world : padded(box, world);
+}
+
+/** The frame made wider or higher, around its middle, until it has this shape. */
+export function shaped(frame: Box, aspect: number): Box {
+  const width = Math.max(frame.width, frame.height * aspect);
+  const height = width / aspect;
+  return {
+    x: frame.x - (width - frame.width) / 2,
+    y: frame.y - (height - frame.height) / 2,
+    width,
+    height,
+  };
 }

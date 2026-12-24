@@ -3,13 +3,13 @@ import { jsx, render } from '#preact';
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. */
 import { stringArray } from '../../guards';
-import { mergeIndexes } from '../../options/refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { currentLocale, setLocale } from '../i18n';
 import { fetchIndex, shareIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
+import { canvasArrived, waitForCanvas } from './canvas/canvasLoading';
 import { postToGrid, registerGrid, renderGrid, restartGrid } from './canvas/grid';
 import { listenToViewport } from './canvas/viewportResize';
 import { managerContext } from './context';
@@ -40,8 +40,9 @@ import { registerSettings } from './settings/settings';
 import { belowTree } from './sidebar/belowTree';
 import { firstEntryId, firstStoryId } from './sidebar/firstEntry';
 import { IndexErrors } from './sidebar/indexErrors';
+import { loadFirstIndex, loadIndex } from './sidebar/loadIndex';
 import { closeNarrowSidebar, listenToNarrow } from './sidebar/narrowSidebar';
-import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries } from './sidebar/refs';
+import { isShowingRef, loadRefs, pointCanvas, refTitles } from './sidebar/refs';
 import { revealSelected } from './sidebar/reveal';
 import { RowMenuButton } from './sidebar/rowMenuButton';
 import { sidebarData } from './sidebar/sidebarData';
@@ -142,7 +143,9 @@ function select(id: string, push: boolean): void {
   state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
   document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
   // A composed (ref) entry is shown by the other catalog's own iframe
-  if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
+  const isRef = pointCanvas(id);
+  waitForCanvas(app);
+  if (!isRef && state.previewReady) requestSelected(app, false);
   syncUrl(!push);
   applyLayout(app);
   if (changed) dispatchEvent(STORY_CHANGED, [id]);
@@ -176,18 +179,13 @@ listenToPreview((msg, ev) => {
 });
 
 // ---------- index & live reload ----------
-async function loadIndex(own = fetchIndex()): Promise<void> {
-  state.index = mergeIndexes(await own, refIndexEntries());
-  state.indexLoaded = true;
-}
-
 /** The story the page was opened with, while it is not in the index (its catalog needs a login). */
 let awaited: { id: string; shown: string | undefined } | undefined;
 
 /** The reader closed the login window of a composed catalog. */
 async function onSignedIn(load = loadRefs()): Promise<void> {
   await load;
-  await loadIndex();
+  await loadIndex(fetchIndex());
   app.renderSidebar();
   // Go to the story of the link, unless the reader has moved on meanwhile
   if (awaited !== undefined && awaited.shown === state.selectedId) app.select(awaited.id);
@@ -219,12 +217,13 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
   // A compiled MDX page is a lazily imported module the preview has already cached: reload the canvas.
   if ((stringArray(msg['files']) ?? []).some((f) => f.endsWith('.mdx'))) {
     state.previewReady = false;
+    waitForCanvas(app);
     iframe.contentWindow?.location.reload();
   }
   void refreshTexts(app);
   // The canvas itself is hot-reloaded by Bun's dev server; only the sidebar needs refreshing here.
   if (msg['indexChanged'] !== true) return;
-  await loadIndex();
+  await loadIndex(fetchIndex());
   // The canvas reads the index when Bun gives it the new code, which can be before the server made the new one
   app.post({ type: 'indexChanged' });
   if (state.selectedId !== undefined && !(state.selectedId in state.index.entries)) {
@@ -255,6 +254,8 @@ export async function boot(): Promise<void> {
   const index = config.dev ? fetchIndex() : shareIndex();
   void Promise.allSettled([index]); // a failure is reported where the index is awaited, below
   await startUi();
+  state.awaited = true;
+  waitForCanvas(app);
   startAddons(app);
   applyTheme(app);
   watchSystemTheme(app);
@@ -271,8 +272,7 @@ export async function boot(): Promise<void> {
   readUrl();
   applyUrlLayout(layoutParams(location.search));
   renderPage();
-  await loadRefs(() => void onSignedIn(Promise.resolve()));
-  await loadIndex(index);
+  if (!(await loadFirstIndex(app, index, () => void onSignedIn(Promise.resolve())))) return;
   // a page shown before the index came (the review names its stories from it) renders again
   if (state.page !== undefined) renderPage();
   if (state.selectedId === undefined) {
@@ -283,6 +283,7 @@ export async function boot(): Promise<void> {
     awaited = { id, shown: state.selectedId };
   }
   const { selectedId } = state;
+  if (selectedId === undefined) canvasArrived();
   drawToolbarOnce(() => {
     if (selectedId === undefined || state.page !== undefined) {
       app.renderSidebar();

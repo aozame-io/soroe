@@ -5,9 +5,10 @@
 export { decodeRings, encodeRings, type Point } from './geo/codec';
 export type { MapBox, MapData, MapShape } from './geo/data';
 export { mapFromGeoJson, type GeoJsonFeature, type GeoJsonOptions } from './geo/geoJson';
+export { withNorthernTerritories } from './geo/northernTerritories';
 export type { MapProjection } from './geo/project';
 export { MapStyles, type MapStylesProps } from './mapStyles';
 export type { MapCategory, MapColor, MapFormat, MapRow } from './paint';
 export type { WorldMapProps } from './props';
-export type { MapFocus, MapRegion } from './view';
+export type { MapFocus, MapPlace, MapRegion } from './view';
 export { WorldMap } from './worldMap';

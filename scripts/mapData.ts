@@ -9,6 +9,8 @@
  * - `japan.ts`: the prefectures of Japan at 1:10m (./maps/prefectures.ts says what is changed there).
  * - `united-states.ts`, `china.ts` and the others of ./maps/countryList.ts: the states or provinces of
  *   one country at 1:10m, with fewer corners (./maps/topology.ts).
+ * - `northernTerritories.ts`: the outlines of Etorofu, Kunashiri, Shikotan and the Habomai islands at
+ *   1:50m, for `withNorthernTerritories`, which draws them as part of Japan where an app asks for it.
  *
  * Nothing is redrawn: the borders of the countries are Natural Earth's "Admin 0 – Countries", which shows who controls
  * an area (de facto). Three things are changed, none of them a border. The corners are rounded to a
@@ -22,6 +24,7 @@ import { join } from 'node:path';
 
 import { encodeRings } from '../packages/maps/src/geo/codec';
 import type { MapData, MapShape } from '../packages/maps/src/geo/data';
+import { isNorthernTerritory } from '../packages/maps/src/geo/northernTerritories';
 import { countryFile } from './maps/countries';
 import { COUNTRIES } from './maps/countryList';
 import { japanFile } from './maps/prefectures';
@@ -133,8 +136,22 @@ const known = new Set(light.map(({ id }) => id));
 const added = medium
   .map((feature) => shapeOf(feature, owners, 4))
   .filter(({ id }) => !known.has(id));
+const northern = (medium.find(({ props }) => props['ADM0_A3'] === 'RUS')?.rings ?? [])
+  .filter(isNorthernTerritory)
+  .toSorted((a, b) => sizeOf(b) - sizeOf(a));
+if (northern.length !== 6)
+  throw new Error(`${northern.length} islands in the frame of the Northern Territories, not 6`);
 const source = `Natural Earth ${VERSION} (public domain)`;
 await Promise.all([
+  Bun.write(
+    join(OUT, 'northernTerritories.ts'),
+    `// Written by scripts/mapData.ts from Natural Earth ${VERSION}. Not edited by hand.
+
+/** Etorofu, Kunashiri, Shikotan and three of the Habomai islands at 1:50m, to two decimals of a degree. */
+export const islands =
+  '${encodeRings(northern, PRECISION)}';
+`,
+  ),
   Bun.write(
     join(OUT, 'light.ts'),
     fileOf('light', 'The countries of the world at 1:110m, with the small ones from 1:50m.', {
