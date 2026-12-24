@@ -94,6 +94,14 @@ export type DiagramWords = {
   routes: { straight: string; orthogonal: string; curved: string };
   lineStart: string;
   lineEnd: string;
+  way: string;
+  corner: (number: number) => string;
+  addCorner: string;
+  removeCorner: (number: number) => string;
+  straighten: string;
+  turnAround: string;
+  textAlong: string;
+  textBeside: string;
   page: string;
   grid: string;
   gridSize: string;
