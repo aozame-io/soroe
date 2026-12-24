@@ -10,9 +10,9 @@ export type InstallWords = {
 export const enInstall: InstallWords = {
   installSteps: {
     ios: [
-      'Press Share {share} in the browser. If you do not see it, press the button with three dots first.',
-      'Choose “Add to Home Screen”. It may be further down.',
-      'Press “Add”.',
+      'Press Share {share} in the browser. If you do not see it, look in the menu beside the address.',
+      'Choose “Add to Home Screen”. It may be further down, or in the rest of the list.',
+      'Turn on “Open as Web App” if you see it, then press “Add”.',
     ],
     mac: [
       'Open the “File” menu at the top of the screen.',
@@ -25,9 +25,9 @@ export const enInstall: InstallWords = {
 export const jaInstall: InstallWords = {
   installSteps: {
     ios: [
-      'ブラウザーの共有ボタン {share} を押します。見あたらないときは、先に「…」のボタンを押してください。',
-      '「ホーム画面に追加」を選びます。下のほうにあることもあります。',
-      '「追加」を押します。',
+      'ブラウザーの共有ボタン {share} を押します。見あたらないときは、アドレスの横のメニューを開いてください。',
+      '「ホーム画面に追加」を選びます。下のほうや、一覧の続きにあることもあります。',
+      '「Webアプリとして開く」があればオンにして、「追加」を押します。',
     ],
     mac: [
       '画面のいちばん上にある「ファイル」メニューを開きます。',
@@ -40,9 +40,9 @@ export const jaInstall: InstallWords = {
 export const zhHansInstall: InstallWords = {
   installSteps: {
     ios: [
-      '点按浏览器的共享按钮 {share}。如果没有看到，请先点按带三个点的按钮。',
-      '选择“添加到主屏幕”。它可能在列表靠下的位置。',
-      '点按“添加”。',
+      '点按浏览器的共享按钮 {share}。如果没有看到，请打开地址旁边的菜单。',
+      '选择“添加到主屏幕”。它可能在列表靠下的位置，或在展开后的列表里。',
+      '如果有“作为网页应用打开”之类的开关，请打开它，然后点按“添加”。',
     ],
     mac: ['打开屏幕顶部的“文件”菜单。', '选择“添加到程序坞”。', '点按“添加”。'],
   },

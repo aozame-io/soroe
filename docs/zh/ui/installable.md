@@ -134,4 +134,4 @@ export function OfflineHint({ online }: { online: boolean }) {
 
 **尚未检查：** 没有在真正的 iPhone、iPad 或 Mac 上试过这些步骤。步骤依据 2026 年 12 月的 Apple 指南。
 
-<!-- translated from: ffa91b9f06bd -->
+<!-- translated from: 597b2e49ee04 -->

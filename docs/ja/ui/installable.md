@@ -142,4 +142,4 @@ export function OfflineHint({ online }: { online: boolean }) {
 
 **まだ確かめていないこと:** 本物の iPhone、iPad、Mac では手順を試していません。手順は 2026 年 12 月の Apple のガイドに合わせています。
 
-<!-- translated from: ffa91b9f06bd -->
+<!-- translated from: 597b2e49ee04 -->

@@ -142,4 +142,4 @@ export function OfflineHint({ online }: { online: boolean }) {
 
 The samples were tried in Chrome on Linux, with the state set by hand.
 
-**Not checked yet:** the steps on a real iPhone, iPad or Mac. They follow Apple's guides of December 2026.
+**Not checked yet:** the steps on a real iPhone, iPad or Mac. They follow Apple's guides as they were in December 2026.
