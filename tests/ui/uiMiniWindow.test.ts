@@ -281,9 +281,12 @@ describe('a mini window', () => {
     const playing = one('.soroe-content p');
     expect(page.mini?.docked).toBe(false);
     page.leave?.();
-    // The window is drawn first, and the page that reads its state after it: on a busy computer much later
+    // Drawn first and told after: on a busy computer the second one takes longer than any fixed wait
     await waitFor(() => page.mini?.docked === true);
-    expect(box().className).toBe('soroe-window is-docked is-top-end');
+    expect([page.mini?.docked, box().className]).toEqual([
+      true,
+      'soroe-window is-docked is-top-end',
+    ]);
     expect(one('.soroe-content p')).toBe(playing);
     expect(seen.stopped).toBeGreaterThan(0);
   });
