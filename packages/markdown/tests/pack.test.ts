@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { installUi } from '../../../tests/packedUi';
+import { installUi, PACK_TIME } from '../../../tests/packedUi';
 import { packMarkdown } from '../pack';
 
 const FRAMEWORKS = ['react', 'preact', 'hono'] as const;
@@ -38,7 +38,7 @@ beforeAll(async () => {
     installed('@happy-dom/global-registrator'),
     join(app, 'node_modules/@happy-dom-registrator'),
   );
-}, 120_000);
+}, PACK_TIME);
 afterAll(() => rm(app, { recursive: true, force: true }));
 
 const PAGE: Record<Framework, string> = {
