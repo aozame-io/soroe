@@ -674,6 +674,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'What the code is, for screen readers: `The example with a loop`.':
+    'コードの説明。読み上げソフト用です。例: `The example with a loop`',
+  'The JavaScript to run. `await` works at the top, `return` gives a value back, and so does a single expression such as `1 + 1`. TypeScript is not JavaScript: it does not run.':
+    '実行する JavaScript。いちばん外側で `await` を使えます。値は `return` で返します。`1 + 1` のような 1 つの式だけなら、その値を返します。TypeScript は JavaScript ではないので動きません。',
+  'Variables for the code, by name. They are copied (`structuredClone`): no functions, no elements.':
+    'コードに渡す変数を、名前ごとに書きます。コピーして渡す（`structuredClone`）ので、関数や要素は渡せません。',
+  "The HTML of the page the code runs in, `''` for an empty one. The page is shown. Without it the code runs in a worker: there is no `document`, and an endless loop can always be ended. Scripts and `onclick` in the HTML do not run, only `code` does.":
+    "コードが動くページの HTML。空なら `''`。ページは表示されます。渡さないとコードは Worker で動きます。そのときは `document` が無く、無限ループもいつでも終了できます。HTML の中のスクリプトと `onclick` は動かず、動くのは `code` だけです。",
+  'The height of that page, in pixels or as any CSS length.':
+    'そのページの高さ。ピクセルの数か、CSS の長さ。',
+  'Gives that page the theme of where it is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use.':
+    'そのページに、置いた場所のテーマを渡します。ライトとダークの別と、CSS で使う `--soroe-*` のプロパティ（色と大きさ）です。',
+  "What the code may do: `network` (`true`, or a list of origins), `dialogs`, `popups`, `downloads`. It may do none of these unless you say so. The app's page, its cookies and its storage are out of its reach whatever you say.":
+    'コードに許すこと: `network`（`true` かオリジンの一覧）、`dialogs`、`popups`、`downloads`。書かなければどれもできません。どう書いても、アプリのページ、Cookie、保存したデータには触れられません。',
+  'After this many milliseconds the code is ended. `0` never ends it.':
+    'このミリ秒が過ぎるとコードを終了します。`0` なら終了しません。',
+  'The console takes this many lines in one run. The rest is dropped.':
+    '1 回の実行でコンソールが受け取る行数。残りは捨てます。',
+  'Runs the code as soon as it is there, and again after it has changed. Else it waits for the button.':
+    'コードが表示されたときに実行し、変わったあとにも実行します。付けなければボタンを待ちます。',
+  'The code has come to its end, or has been ended: what it gave, or the error.':
+    'コードが終わったか、終了させられたときに呼ばれます。返した値かエラーを受け取ります。',
   'What is in the frame, for screen readers: `Map of the office`.':
     'フレームの中身。読み上げソフト用です。例: `Map of the office`',
   'The address of the page to show.': '見せるページのアドレス。',
@@ -1097,6 +1119,63 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The reader went to another sheet.': '読者が別のシートに移ったときに呼ばれます。',
   'The file is open: the names of its sheets, without the hidden ones.':
     'ファイルが開いたときに呼ばれます。隠していないシートの名前が渡されます。',
+  // StreetMap, PlaceField
+  'What the map is drawn from: tiles that are pictures (`{ tiles }`) or a style (`{ style }`). Nothing is loaded from anywhere the app does not name.':
+    '地図の元になるもの。画像のタイル（`{ tiles }`）かスタイル（`{ style }`）を渡します。アプリが書いた場所のほかからは何も読み込みません。',
+  'The same for the dark theme. Left out, the map stays as it is.':
+    'ダークテーマで使う地図。省くと、地図はそのままです。',
+  'The middle of the map. When it changes, the map goes there. Left out, the map shows all the pins.':
+    '地図の中央。変わると、地図がそこへ移動します。省くと、すべてのピンが見える範囲になります。',
+  'How near the map is: 0 is the whole world, 16 a few streets. When it changes, the map goes there.':
+    '地図の拡大の度合い。0 で世界全体、16 で道が数本見えるくらいです。変わると、地図がその大きさになります。',
+  'The furthest the map goes out: 0.': 'いちばん縮小したときの `zoom`。省くと 0。',
+  'The nearest the map goes in: 19.': 'いちばん拡大したときの `zoom`。省くと 19。',
+  'Where the person is. When it changes, the map goes there.':
+    '使っている人の現在地。変わると、地図がそこへ移動します。',
+  'Buttons of the app on the map, such as one that asks the browser where the person is.':
+    '地図の上に置くアプリのボタン。現在地をブラウザーに尋ねるボタンなど。',
+  'The wheel and one finger move the page and not the map: Ctrl or ⌘ with the wheel, or two fingers, move the map.':
+    'ホイールと 1 本の指では、地図ではなくページが動きます。地図は Ctrl か ⌘ とホイール、または 2 本の指で動かします。',
+  'There is no map. `error.kind` says why: `webgl`, `engine` or `map`.':
+    '地図を出せなかったときに呼ばれます。理由は `error.kind` に入ります（`webgl`、`engine`、`map`）。',
+  "The address of a copy of MapLibre's `maplibre-gl-worker.mjs`. A map with a `style` needs it.":
+    'MapLibre の `maplibre-gl-worker.mjs` のコピーのアドレス。`style` で描く地図に要ります。',
+  'What paints the map. Left out, MapLibre (`maplibre-gl`, which the app installs).':
+    '地図を描くもの。省くと MapLibre（アプリがインストールする `maplibre-gl`）。',
+  'A locale for the words and the distances, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と距離のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ here: 'Your van' }`.":
+    "部品の言葉の代わりに出す、アプリの言葉（`{ here: 'Your van' }` など）。",
+  'What the place is for, such as `Delivery address`: the name of the field.':
+    '何の場所かを書く、欄の名前（`Delivery address` など）。',
+  'The chosen place; `null` for none. Left out, the field keeps it.':
+    '選ばれている場所。無ければ `null`。省くと、欄が自分で覚えます。',
+  'The place at the start, where the field keeps it.': '欄が自分で覚えるときの、最初の場所。',
+  'A place was chosen, or `null` when it was taken away. `found` is the result of the search it came from.':
+    '場所が選ばれたときに呼ばれます。外されたときは `null` が渡されます。検索から選んだときは、その結果が `found` に入ります。',
+  'Finds places by an address or a name. The app asks a service for them, as this package knows none. Left out, there is no search. It is called when the person asks for it, not while they write.':
+    '住所や名前から場所を探す関数。このパッケージは住所を知らないので、アプリがサービスに問い合わせます。省くと検索の欄は出ません。呼ばれるのは検索を実行したときで、入力の途中では呼ばれません。',
+  'The name of the value in a form: it is sent as `35.6812, 139.7671`.':
+    'フォームで送るときの名前。値は `35.6812, 139.7671` の形で送られます。',
+  'What to do, before the person gets it wrong.': '間違える前に伝えておく、入力のしかた。',
+  'Why the place cannot be used, and what to do.': 'その場所を使えない理由と、どうすればよいか。',
+  'What the map is about, in a few words: its name for screen readers.':
+    '何の地図かを短く書きます。スクリーンリーダーが読む地図の名前になります。',
+  'The pins.': '地図に立てるピン。',
+  '`false` keeps pins that lie close together apart, up to 500 in sight.':
+    '`false` にすると、近くにあるピンを 1 つにまとめません。見えている範囲に 500 本までです。',
+  'The `id` of the pin whose bubble is open; `null` for none. Left out, the map keeps it.':
+    '吹き出しを開いているピンの `id`。無ければ `null`。省くと、地図が自分で覚えます。',
+  'A pin was chosen, on the map or in the list; `null` when its bubble was closed.':
+    '地図か一覧でピンが選ばれたときに呼ばれます。吹き出しを閉じたときは `null` が渡されます。',
+  'What the bubble of a pin says under its name. Left out, its `text`.':
+    'ピンの吹き出しで、名前の下に出すもの。省くとピンの `text`。',
+  "`false` takes away the button with the list of the pins; `'open'` shows the list from the start.":
+    "`false` でピンの一覧のボタンを外し、`'open'` で一覧を最初から出します。",
+  'The map came to rest, after a person or the app moved it: its middle, its zoom and its edges.':
+    '人かアプリが動かした地図が止まったときに呼ばれます。中央、`zoom`、端の緯度と経度が渡されます。',
+  'The map was pressed there, beside the pins; or Enter was, which means its middle.':
+    '地図の、ピンではない所が押されたときに呼ばれます。Enter キーなら地図の中央の場所が渡されます。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     'ピンの先が指す位置。省くと、コードの行の横に置くときのように、文字の並びの中に出ます。',
@@ -1884,6 +1963,22 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  // FontViewer
+  'The font: its address, or the bytes of the file. TrueType, OpenType, WOFF or WOFF2.':
+    'フォントのアドレスか、ファイルのバイト列。TrueType、OpenType、WOFF、WOFF2 を渡せます。',
+  'The name of the viewer for screen readers. Left out, the name in the font.':
+    '読み上げソフトに伝えるビューアーの名前。省くと、フォントに入っている名前になります。',
+  'The text to begin with. Left out, a sentence in the language of the app, or what the font has.':
+    '最初に出す文。省くと、アプリの言語の文か、フォントに入っている文字になります。',
+  'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
+    'Chrome のように、WOFF2（Brotli）の展開をページに提供していないブラウザーで使う関数。`brotli-dec-wasm` のようなパッケージで作ります。省くと、そのブラウザーでは見本だけが出ます。',
+  'The font is there: what is in it.': 'フォントを読み込めたときに、その中身を渡して呼ばれます。',
+  'The font could not be shown: `missing`, `network` or `invalid`.':
+    'フォントを表示できなかったときに呼ばれます。理由は `missing`、`network`、`invalid` のどれかです。',
+  'The language of the names and numbers. Left out, the language of the app.':
+    '名前と数の言語。省くと、アプリの言語になります。',
+  'For its place on the page, such as the height: what does not fit scrolls.':
+    '高さなど、ページの中での置き方。入りきらない部分はスクロールします。',
   'The text that is copied, or a function that makes it once the button is pressed.':
     'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -1943,6 +2038,20 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Light in the dark theme too, for cells that bring their own colors.':
     'ダークテーマでも表を明るいままにします。自分の色を持つセルに使います。',
   'Words to mark in the cells.': 'セルの中で印を付ける言葉。',
+  'Comments on the cells: the app keeps them, and the viewer shows them.':
+    'セルへのコメント。保存するのはアプリで、ビューアーはそれを見せる。',
+  'Comments on the values: the app keeps them, and the viewer shows them.':
+    '値へのコメント。保存するのはアプリで、ビューアーはそれを見せる。',
+  'Something at the end of a cell, such as the pin of a comment. The titles are in row -1.':
+    'コメントの印など、セルの端に置くもの。見出しは -1 行目。',
+  'Another cell was chosen, with a press or the keys. The titles are in row -1.':
+    'クリックかキーで、別のセルが選ばれた。見出しは -1 行目。',
+  'While somebody is asked to point at a cell: the next press or Enter is for this.':
+    'セルを指すように頼んでいるあいだに渡す。次のクリックか Enter で選んだセルを受け取る。',
+  'Chooses a cell and brings it into sight, each time it is another object.':
+    '渡したセルを選び、見える所に出す。別のオブジェクトを渡すたびに動く。',
+  'Buttons for what is chosen, beside `Copy`.':
+    '選んでいるものに使うボタン。「コピー」の横に出る。',
   'Which column the rows are sorted by, for the arrow in its head.':
     '行を並べ替えている列。見出しの矢印に使います。',
   'The head of a column was pressed. Without it the heads only name the columns.':
@@ -1959,4 +2068,68 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '手順の指す場所が画面に無いときに呼ばれます。画面が変わったのに、ガイドが古いままになっています。',
   'Whether all but what the step is about gets darker. It can be used all the same.':
     '説明している場所の外を暗くするか。暗くなった所も、そのまま使えます。',
+  'The address. It becomes a link only when it is a web address or a path of your own site.':
+    'アドレス。Web のアドレスか、自分のサイトのパスのときだけリンクになります。',
+  'What the page calls itself. Left out, its address.':
+    'ページが名乗っている題名。省くとアドレスを出します。',
+  'What the page says is on it. A long one is cut off.':
+    'ページに書いてある説明。長いときは途中で省略します。',
+  'The address of its picture. One that cannot be loaded is left out.':
+    'ページの画像のアドレス。読み込めない画像は出しません。',
+  'What the picture shows, if the page says so.':
+    '画像に写っているもの。ページが伝えているときに渡します。',
+  'The name of the site. The host of the address always stands beside it.':
+    'サイトの名前。横にアドレスのホスト名がいつも出ます。',
+  'The address of the small sign of the site.': 'サイトの小さいアイコンのアドレス。',
+  '`large` puts the picture above the words, `small` a square beside them.':
+    '`large` は画像を文字の上に、`small` は正方形の画像を文字の横に置きます。',
+  'While the app is asking for the page: the address can be followed already.':
+    'アプリがページの情報を取りに行っている間に付けます。アドレスはもう開けます。',
+  'At the end of the card: an `IconButton` that takes it away.':
+    'カードの端に置くもの。カードを外す `IconButton` など。',
+  '`_blank` opens the page in a new tab.': '`_blank` でページを新しいタブに開きます。',
+  'What the link is to your page, as in `<a rel>`: `nofollow ugc` for one that a visitor wrote.':
+    '`<a rel>` と同じ、リンク先との関係。利用者が書いたリンクなら `nofollow ugc`。',
+  'What the page is called. A long one is written smaller, and cut when it is still too long.':
+    'ページの題名。長いと小さく書き、それでも入らない分は省略します。',
+  'A sentence below it, for up to three lines.': '題名の下の説明。3 行まで入ります。',
+  'The name of the site or the app, at the bottom.': 'いちばん下に出す、サイトかアプリの名前。',
+  'Its sign before the name, about 44 pixels high: an `<img>` with a width and a height. React and Preact take an `<svg>` too.':
+    '名前の前に置くロゴ。高さは 44 ピクセルくらいで、幅と高さを書いた `<img>` にします。React と Preact では `<svg>` も使えます。',
+  'A picture on the right: a whole address, or the file itself as a `data:` address.':
+    '右側の画像。`https://` から始まるアドレスか、ファイルの中身を入れた `data:` のアドレス。',
+  '`cover` fills the box and cuts the edges, `contain` shows all of the picture.':
+    '`cover` は枠いっぱいに広げて端を切り、`contain` は画像の全部を見せます。',
+  'Your own color for the line above the title: `#0a7d55`.': '題名の上の線の色。例: `#0a7d55`。',
+  'The typeface, where the page or the program that draws has one of yours: `Inter`.':
+    '書体の名前。描くページやプログラムに自分の書体を読み込んであるときに書きます。例: `Inter`。',
+  'What the page is called, without the name of the site.':
+    'ページの題名。サイトの名前は入れません。',
+  'The whole address of the page with its `https://`, without what only tracks or signs in the visitor.':
+    '`https://` から始まるページのアドレス。追跡やログインのためのパラメーターは除きます。',
+  'What is on the page, in one or two sentences.': 'ページの内容を 1、2 文で書いた説明。',
+  'The picture of the card. 1200 by 630 fits most sites.':
+    'カードの画像。1200 × 630 ならほとんどのサイトに合います。',
+  'The name of the site or the app.': 'サイトかアプリの名前。',
+  'The language of the page: `ja`, `en-US`.': 'ページの言語。例: `ja`、`en-US`。',
+  '`article` for a post or a piece of news.': '投稿やニュースなら `article`。',
+  'On X: a `large` picture above the words, or a `small` square beside them. Left out, `large` with a picture.':
+    'X での出方。`large` は文字の上に大きな画像、`small` は文字の横に正方形の画像。省くと、画像があれば `large`。',
+  "The address of the page's oEmbed answer, for places that show the page itself.":
+    'ページの oEmbed の応答のアドレス。ページそのものを埋め込んで見せる場所のためのもの。',
+  'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
+    '中に入れるもの。`dragList`、`dragItem`、`dropPlace` で印を付けた要素なら何でも入ります。ボタンをつかんで動かす項目には `DragHandle` を入れます。',
+  'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':
+    '項目が一覧の中の別の位置か、別の一覧に動いたときに呼ばれます。`moveItems`、`moveBetween`、`moveInTree` で新しいデータを作れます。',
+  'Called when items come onto a `dropPlace`, with where in it: a folder, a bin, a canvas.':
+    'フォルダ、ゴミ箱、キャンバスなどの `dropPlace` に項目が落とされたときに呼ばれます。その中のどこに落ちたかも受け取ります。',
+  'The ids of the selected items: who drags one of them takes all along.':
+    '選んである項目の id。そのうちの 1 つをドラッグすると、全部が一緒に動きます。',
+  'Whether these items may go to the list or the place with this id. Left out, all may.':
+    'この id の一覧や置き場所に、これらの項目を動かしてよいか。省くと、どこへでも動かせます。',
+  'How it shows where an item goes. `room`: the item follows the pointer, and the others make way. `line`: nothing moves until it is let go, for long texts. A table always has the line.':
+    '項目が入る場所の見せ方。`room` では項目がポインターに付いて動き、ほかの項目が場所を空けます。`line` では離すまで何も動きません。長い文章が並ぶときに使います。表ではいつも線になります。',
+  'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
+    '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
+  'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
 };

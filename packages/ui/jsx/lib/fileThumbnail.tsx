@@ -10,6 +10,7 @@ import {
   ImageIcon,
   MusicIcon,
   TableIcon,
+  TypeIcon,
   VideoIcon,
 } from '#icons';
 import { useState } from '#jsx';
@@ -32,6 +33,7 @@ const SIGNS: Record<FileKind, IconProps['name']> = {
   spreadsheet: TableIcon,
   presentation: ChartPieIcon,
   archive: ArchiveIcon,
+  font: TypeIcon,
   code: CodeIcon,
   other: FileIcon,
 };

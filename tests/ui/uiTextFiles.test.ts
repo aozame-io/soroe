@@ -112,3 +112,12 @@ test('the viewers have their words in each language', () => {
     ],
   ]);
 });
+
+test('a comment names its place in each language', () => {
+  const said = [en, ja, zhHans].map((words) => words.commentOnPlace(words.columnTitle('Price')));
+  expect(said).toEqual([
+    'Comment on Title Price',
+    '列見出し Price にコメントする',
+    '评论 列标题 Price',
+  ]);
+});

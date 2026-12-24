@@ -18,6 +18,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [アイコン](./icons.md)
 - [チャート](./charts.md)
 - [地図](./maps.md)
+- [道まで見られる地図](./street-map.md)
 - [Markdown](./markdown.md)
 - [Markdown エディター](./markdown-editor.md)
 - [リッチテキストエディター](./rich-text-editor.md)
@@ -51,12 +52,15 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [ナビゲーション](./components/navigation.md)
 - [データ](./components/data.md)
 - [ファイル](./components/files.md)
+- [フォント](./components/fonts.md)
 - [CSV と JSON のビューアー](./components/viewers.md)
 - [ファイルへのコメント](./components/comments.md)
+- [ドラッグ&ドロップ](./components/drag-and-drop.md)
 - [ダッシュボード](./components/dashboards.md)
 - [チャット](./components/chat.md)
 - [アシスタントとのチャット](./components/assistant.md)
 - [メッセージのやり取り](./components/messaging.md)
+- [リンクのプレビュー](./components/links.md)
 - [絵文字ピッカー](./components/emoji.md)
 - [録音](./components/recorder.md)
 - [声での会話](./components/voice.md)
@@ -64,6 +68,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [画面の上のガイド](./components/guides.md)
 - [レイアウト](./components/layout.md)
 - [フレーム](./components/frames.md)
+- [コードを実行する](./components/code-runner.md)
 - [画像と動画](./components/media.md)
 - [切り抜きとプロフィール画像](./components/cropping.md)
 - [画面内キーボード](./components/keyboard.md)
@@ -73,4 +78,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [時計とタイマー](./components/time.md)
 - [電卓](./components/calculator.md)
 
-<!-- translated from: 2dd9a4cfeaf7 -->
+<!-- translated from: e7a825b19944 -->

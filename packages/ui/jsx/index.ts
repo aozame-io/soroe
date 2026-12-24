@@ -216,11 +216,13 @@ export {
 export type { FilterOption } from './lib/tableFilter';
 export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
+export * from './lib/indexCode';
 export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export * from './lib/indexDashboard';
+export * from './lib/indexDrag';
 export {
   Schedule,
   type ScheduleEvent,
@@ -241,8 +243,10 @@ export * from './lib/indexFrame';
 export * from './lib/indexMessages';
 export * from './lib/indexEmoji';
 export * from './lib/indexFiles';
+export * from './lib/indexFonts';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
 export * from './lib/indexKeyboard';
 export * from './lib/indexViewers';
 export * from './lib/indexComments';
 export { InstallSteps, type InstallStepsProps } from './lib/installSteps';
+export * from './lib/indexShare';

@@ -1,16 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ChevronDownIcon, ChevronUpIcon, GripIcon } from '#icons';
-import { useEffect, useRef, useState, type ReactNode } from '#jsx';
+import { useRef, useState, type ReactNode } from '#jsx';
 
-import { cx } from '../../src/dom';
+import { dragHandle, dragItem, dragList, moveItems } from '../../drag/index';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
-import { LIST_MOVES, takeKey, type ListKeyEvent } from '../listNav';
+import { takeKey, type ListKeyEvent } from '../listNav';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
-import { followDrag, gapAt, withMoved } from './reorder';
-import { useGlide } from './useGlide';
+import { useDragArea } from './useDragArea';
 
 import s from './sortableList.module.css';
 
@@ -32,6 +31,9 @@ export type SortableListProps<T extends { id: string; title: string }> = {
   children?: (item: T) => ReactNode;
 };
 
+/** Its one list has no name that anyone sees. */
+const LIST = 'items';
+
 /**
  * Items that the user puts in order: by dragging a handle, with the arrow keys on it, or, after a
  * press on it, with two buttons for those who can neither drag nor type.
@@ -43,92 +45,31 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
   const { children = ({ title }: T) => title } = props;
   const listRef = useRef<HTMLUListElement>(null);
   const [picked, setPicked] = useState<string | undefined>(undefined);
-  const [drag, setDrag] = useState<{ id: string; gap: number } | undefined>(undefined);
-  const [said, setSaid] = useState('');
-  /** The browser also clicks a handle that is let go over itself. */
-  const isDraggedRef = useRef(false);
-  const stopRef = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => stopRef.current?.(), []);
-  /** What had the focus when its row went to another place in the page. */
-  const heldRef = useRef<HTMLElement | undefined>(undefined);
-  const order = items.map(({ id }) => id).join(' ');
-  const hold = useGlide(listRef, order);
-  useEffect(() => {
-    // Unless the user has already gone on
-    if (document.activeElement === document.body) heldRef.current?.focus();
-    heldRef.current = undefined;
-  }, [order]);
-
-  const move = (from: number, to: number): void => {
-    const item = items[from];
-    if (item === undefined || from === to || to < 0 || to >= items.length) return;
-    const { activeElement } = document;
-    if (activeElement instanceof HTMLElement && listRef.current?.contains(activeElement) === true)
-      heldRef.current = activeElement;
-    hold();
-    onOrder(withMoved(items, from, to));
-    setSaid(movedText(item.title, to + 1, items.length));
-  };
-  const onKeyDown = (e: ListKeyEvent, at: number): void => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const key = LIST_MOVES[e.key];
-    if (key !== undefined)
-      move(at, { previous: at - 1, next: at + 1, first: 0, last: items.length - 1 }[key]);
-    else if (e.key === 'Escape' && picked !== undefined) setPicked(undefined);
-    else return;
+  const { area, said } = useDragArea(listRef, {
+    onMove: (move) => onOrder(moveItems(items, move)),
+    words: { ...words, moved: movedText },
+  });
+  const onKeyDown = (e: ListKeyEvent): void => {
+    if (e.key !== 'Escape' || picked === undefined) return;
+    setPicked(undefined);
     takeKey(e);
-  };
-  const middles = (): number[] =>
-    [...(listRef.current?.children ?? [])].map((row) => {
-      const { top, height } = row.getBoundingClientRect();
-      return top + height / 2;
-    });
-  const onPointerDown = (e: { button: number; clientY: number }, id: string, at: number): void => {
-    if (e.button !== 0) return;
-    isDraggedRef.current = false;
-    stopRef.current = followDrag(e.clientY, {
-      move: (y) => {
-        isDraggedRef.current = true;
-        setDrag({ id, gap: gapAt(middles(), y) });
-      },
-      drop: (y) => {
-        const gap = gapAt(middles(), y);
-        // Its own place is empty then, so what is after it moves up
-        move(at, gap > at ? gap - 1 : gap);
-      },
-      stop: () => {
-        stopRef.current = undefined;
-        setDrag(undefined);
-      },
-    });
   };
   return (
     <div>
-      <ul ref={listRef} className={s['list']} aria-label={label}>
+      <ul ref={listRef} className={s['list']} aria-label={label} {...dragList(LIST, label)}>
         {items.map((item, at) => {
           const { id, title } = item;
           const isLast = at === items.length - 1;
           return (
-            <li
-              key={id}
-              className={cx(
-                s['row'],
-                drag?.id === id && s['is-dragged'],
-                drag?.gap === at && s['is-before'],
-                isLast && drag?.gap === items.length && s['is-after'],
-              )}
-            >
+            <li key={id} className={s['row']} {...dragItem(id, { title })}>
               <IconButton
                 className={s['handle']}
                 icon={<GripIcon />}
                 label={moveLabel(title)}
+                {...dragHandle(title)}
                 aria-pressed={ariaBool(picked === id)}
-                onClick={() => {
-                  if (!isDraggedRef.current) setPicked(picked === id ? undefined : id);
-                  isDraggedRef.current = false;
-                }}
-                onKeyDown={(e: ListKeyEvent) => onKeyDown(e, at)}
-                onPointerDown={(e: { button: number; clientY: number }) => onPointerDown(e, id, at)}
+                onClick={() => setPicked(picked === id ? undefined : id)}
+                onKeyDown={onKeyDown}
               />
               <div className={s['content']}>{children(item)}</div>
               {picked === id ? (
@@ -137,13 +78,13 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
                     icon={<ChevronUpIcon />}
                     label={upLabel}
                     aria-disabled={at === 0 ? 'true' : undefined}
-                    onClick={() => move(at, at - 1)}
+                    onClick={() => void area.move(id, 'previous')}
                   />
                   <IconButton
                     icon={<ChevronDownIcon />}
                     label={downLabel}
                     aria-disabled={isLast ? 'true' : undefined}
-                    onClick={() => move(at, at + 1)}
+                    onClick={() => void area.move(id, 'next')}
                   />
                 </span>
               ) : null}

@@ -15,25 +15,9 @@
   border-bottom: 1px solid var(--soroe-border);
 }
 
-.row.is-dragged {
-  background: var(--soroe-surface-hover);
-}
-
-/* Where it goes when it is let go */
-.row.is-before::before,
-.row.is-after::after {
-  position: absolute;
-  inset-inline: 0;
-  content: "";
-  border-top: 2px solid var(--soroe-accent-mark);
-}
-
-.row.is-before::before {
-  top: -2px;
-}
-
-.row.is-after::after {
-  bottom: -2px;
+/* What follows the pointer is above the page, as the eye sees it */
+.list > [data-drag-preview] > * {
+  box-shadow: var(--soroe-shadow-m);
 }
 
 button.handle {
@@ -54,10 +38,6 @@ button.handle {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.row.is-dragged > .content {
-  opacity: 0.5;
 }
 
 .buttons {

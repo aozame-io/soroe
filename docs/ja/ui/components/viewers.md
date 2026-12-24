@@ -42,6 +42,8 @@ export default function Stock() {
 
 アプリの中で値を使うときは `parseCsv` で行ごとの文字の配列にします。`numberIn` はセルに入っている数を返します。`1,200.5` なら 1200.5 です。
 
+`comments` を渡すと、セルにコメントを付けられます。詳しくは[ファイルへのコメント](./comments.md#in-the-viewers-for-csv-and-json)を見てください。
+
 <!-- props: CsvViewer -->
 
 ## JSON のツリー {#a-tree-of-json}
@@ -70,6 +72,8 @@ export default function Order() {
 - 値が 100 個を超えるリストは 100 個ずつまとめます。「すべて開く」で開くのは 5,000 行までです
 
 プログラムの中の値を見せるときは `JSON.stringify(value)` を渡します。
+
+`comments` を渡すと、値にコメントを付けられます。詳しくは[ファイルへのコメント](./comments.md#in-the-viewers-for-csv-and-json)を見てください。
 
 <!-- props: JsonViewer -->
 
@@ -125,9 +129,10 @@ export default function Numbers() {
 - `cellStyle` でセルの色と罫線を、`cell` でセルの中身を決めます。色がファイルから来るときは `paper` を付けると、ダークテーマでも表が明るいままになります
 - `columns`、`rowHeight`、ほかの関数は、内容が変わらないあいだは同じものを渡します。どれも行ごとに読むためです
 - `onSort` を渡すと、見出しで並べ替えられるようになります。行を並べ替えるのはアプリです。[`sortRows`](./data.md#sorting-and-filtering) が使えます
+- `mark` はセルの端に印などを置き、`actions` は「コピー」の横にボタンを足します。`onChoose` は選ばれたセルを知らせ、`goTo` は渡したセルを見える所に出します。これらを使うと[コメント](./comments.md#in-a-viewer-of-your-own)を付けられます
 
 セルを編集するなら [`DataGrid`](./data.md#a-table-to-edit)、短い一覧なら [`DataTable`](./data.md#sorting-and-filtering) を使います。
 
 <!-- props: SheetView -->
 
-<!-- translated from: 5e472975ab67 -->
+<!-- translated from: dba9889824a0 -->

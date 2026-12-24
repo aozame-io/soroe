@@ -8,6 +8,7 @@ import { zhHansCrop } from './wordsCrop';
 import { zhHansDashboard } from './wordsDashboard';
 import { zhHansDevice } from './wordsDevice';
 import { zhHansDownloads } from './wordsDownloads';
+import { zhHansDrag } from './wordsDrag';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansFiles } from './wordsFiles';
@@ -39,6 +40,7 @@ export const zhHans: Words = {
   ...zhHansDashboard,
   ...zhHansDevice,
   ...zhHansDownloads,
+  ...zhHansDrag,
   ...zhHansMedia,
   ...zhHansVideo,
   ...zhHansKeyboard,
@@ -78,13 +80,6 @@ export const zhHans: Words = {
   skipToContent: '跳到正文',
   cancel: '取消',
   done: '已完成',
-  move: (title) => `移动${title}`,
-  moveUp: '上移',
-  moveDown: '下移',
-  moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
-  moveTo: (column) => `移到${column}`,
-  movedTo: (title, column, place, count) =>
-    `${title}，${column}，第 ${String(place)} 项，共 ${String(count)} 项`,
   today: '今天',
   previousWeek: '上一周',
   nextWeek: '下一周',

@@ -17,6 +17,7 @@ import {
 import { createAppGallery } from './appGallery';
 import { createAppHints } from './appHints';
 import { createBar } from './bar';
+import { createCodeGallery } from './codeGallery';
 import { createCropGallery } from './cropGallery';
 import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
@@ -33,6 +34,7 @@ export function createPage(useState: UseState) {
   const AppGallery = createAppGallery(useState);
   const AppHints = createAppHints(useState);
   const Bar = createBar(useState);
+  const CodeGallery = createCodeGallery(useState);
   const CropGallery = createCropGallery(useState);
   const Gallery = createGallery(useState);
   const DataGallery = createDataGallery(useState);
@@ -92,6 +94,7 @@ export function createPage(useState: UseState) {
         <AppHints />
         <CropGallery />
         <GuideGallery />
+        <CodeGallery />
       </main>
     );
   };

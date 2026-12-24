@@ -62,7 +62,7 @@ async function publicNames(): Promise<string[]> {
 test('each public component is in a story', async () => {
   const names = await publicNames();
   expect(names.length).toBeGreaterThan(60);
-  const files = await Array.fromAsync(new Bun.Glob('stories/*.tsx').scan(catalog));
+  const files = await Array.fromAsync(new Bun.Glob('stories/**/*.tsx').scan(catalog));
   const texts = await Promise.all(files.map((file) => Bun.file(join(catalog, file)).text()));
   const drawn = new Set(texts.flatMap((text) => text.match(/(?<=<|component: )[A-Z]\w*/gu) ?? []));
   expect(names.filter((name) => !drawn.has(name))).toEqual([]);

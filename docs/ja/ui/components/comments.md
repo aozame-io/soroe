@@ -44,6 +44,37 @@ export default function Report() {
 
 [`CodeViewer` と `DiffViewer`](../code.md#comments) にも同じ `comments` を渡せます。コードの行と変更点の行にコメントが付きます。
 
+## CSV と JSON のビューアーで使う {#in-the-viewers-for-csv-and-json}
+
+[`CsvViewer`](./viewers.md) と [`JsonViewer`](./viewers.md#a-tree-of-json) にも、同じ `comments` を渡せます。違うのは場所の形だけです。
+
+```tsx file=src/Prices.tsx
+import { CsvViewer, type CommentThread, type CsvPlace } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Thread = CommentThread<CsvPlace>;
+
+export default function Prices({ text }: { text: string }) {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const onAdd = (words: string, place: CsvPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([
+      ...threads,
+      { id, place, entries: [{ id, name: 'You', mine: true, text: words }] },
+    ]);
+  };
+  return <CsvViewer label="Prices" text={text} comments={{ threads, onAdd }} />;
+}
+```
+
+- 表では、セルか見出しを選び、表の下の「コメント」を押します。`CsvPlace` の `row` はファイルの中の行の番号で、見出しは 0 行目です。`column` は 1 から数えます
+- JSON では、値を選んでから付けます。`JsonPlace` は `path` に `$.items[0].price` のような道筋を持ちます。ファイル全体は `$` です
+- 一覧のプラスを押すと、選んでいるものにコメントを付けます。何も選んでいなければ、どこに付けるかを尋ねます。表では、キーボードの矢印でセルに移って Enter を押しても決まります。どちらのビューアーでも、尋ねる文の横のボタンを押すと、選んでいるものに付きます
+- 行を並べ替えても、コメントはセルに付いていきます。検索で隠れている行のコメントを一覧で選ぶと、検索が解けてその行が出ます
+- 1 つのセルに複数のコメントが付いていても、印は 1 つです。一覧にはすべて出ます
+
+[`FilePreview`](./files.md#with-viewers) で開くファイルでは、ビューアーを描く所で `comments` を渡します。例: `{ ...csvFiles, view: (text, file) => <CsvViewer text={text} label={file.name} comments={commentsOf(file)} /> }`
+
 ## アプリが渡すもの {#what-the-app-gives}
 
 `comments` には、`threads` と、使う人ができることごとの関数を渡します。省いた関数のボタンは出ません。`threads` だけなら、コメントは読むだけになります。
@@ -75,6 +106,8 @@ export default function Report() {
 - 見た目が同じだけの別の場所にコメントを移すことはありません。文章が無くなったときや、短い言葉が違う文脈にしか残っていないときは、コメントを一覧に残し、付けた部分が今のファイルに無いことを表示します。
 
 ページの上の 1 点に付けたコメントには、手がかりになる文章がありません。そこに今何があっても、同じページの同じ位置に残ります。
+
+表と JSON では、セルや値の文字を手がかりにします。前後の文章に当たるのは、同じ行やオブジェクトの中で隣にあるものです。そのため、`0` に付けたコメントは、上に行が増えれば自分の行に付いていき、別の行の `0` に移ることはありません。見出しは見出しの中から、JSON の値は同じキーから探します。文字そのものが変わったときは、コメントを一覧に残し、付けた部分が無くなったことを表示します。空のセル、オブジェクト、リストには手がかりになる文字がないので、コメントは同じ行と列、または同じパスに残ります。
 
 ## 自分で作ったビューアーで使う {#in-a-viewer-of-your-own}
 
@@ -179,4 +212,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: ff353a29d595 -->
+<!-- translated from: eeffa7883819 -->

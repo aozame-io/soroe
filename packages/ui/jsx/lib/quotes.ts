@@ -12,11 +12,11 @@ export type Quote = {
 };
 
 /** How much is kept on each side. */
-const AROUND = 32;
+export const AROUND = 32;
 /** So many characters beside it must be the same, on one side at least, for a short quote to be the same one. */
 const ENOUGH = 8;
 /** A quote this long is told by itself. */
-const LONG = 24;
+export const LONG = 24;
 
 /** The part of a text from `start` to `end`, with what is around it. The space at its ends is left out. */
 export function quoteAt(text: string, start: number, end: number): Quote | undefined {
@@ -60,31 +60,43 @@ function common(a: string, b: string, from: 'start' | 'end'): number {
 }
 
 /**
+ * How much of what is around a quote is around the same words somewhere else too. Nothing when so little is
+ * the same that they are taken for others.
+ */
+export function likeness(quote: Quote, left: string, right: string): number | undefined {
+  const { text, before = '', after = '' } = quote;
+  const [ahead, behind] = [common(left, before, 'end'), common(right, after, 'start')];
+  const isSame =
+    text.length >= LONG ||
+    (before === '' && after === '') ||
+    (before !== '' && ahead >= Math.min(ENOUGH, before.length)) ||
+    (after !== '' && behind >= Math.min(ENOUGH, after.length));
+  return isSame ? ahead + behind : undefined;
+}
+
+/**
  * Where a quote is in a text, as `[start, end]`, or nothing when it is not there any more. White space does not
  * count, as lines break elsewhere in a newer file. Of several places it is the one with the same words around
  * it. A short quote whose surroundings are all different is taken for another one.
  */
 export function findQuote(text: string, quote: Quote): [start: number, end: number] | undefined {
   const { units, places } = squeezed(text);
-  const [words, before, after] = [
-    squeezed(quote.text).units,
-    squeezed(quote.before ?? '').units,
-    squeezed(quote.after ?? '').units,
-  ];
+  const words = squeezed(quote.text).units;
+  const bare: Quote = {
+    text: words,
+    before: squeezed(quote.before ?? '').units,
+    after: squeezed(quote.after ?? '').units,
+  };
   if (words === '') return undefined;
-  const isAlone = before === '' && after === '';
   let best: { at: number; score: number } | undefined;
   for (let at = units.indexOf(words); at !== -1; at = units.indexOf(words, at + 1)) {
-    const left = common(units.slice(Math.max(0, at - AROUND), at), before, 'end');
     const end = at + words.length;
-    const right = common(units.slice(end, end + AROUND), after, 'start');
-    const isSame =
-      isAlone ||
-      words.length >= LONG ||
-      (before !== '' && left >= Math.min(ENOUGH, before.length)) ||
-      (after !== '' && right >= Math.min(ENOUGH, after.length));
-    if (isSame && (best === undefined || left + right > best.score))
-      best = { at, score: left + right };
+    const score = likeness(
+      bare,
+      units.slice(Math.max(0, at - AROUND), at),
+      units.slice(end, end + AROUND),
+    );
+    if (score !== undefined && (best === undefined || score > best.score)) best = { at, score };
   }
   if (best === undefined) return undefined;
   const [start, last] = [places[best.at], places[best.at + words.length - 1]];

@@ -11,6 +11,7 @@ import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
 import { enDevice, type DeviceWords } from './wordsDevice';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
+import { enDrag, type DragWords } from './wordsDrag';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enFiles, type FileWords } from './wordsFiles';
@@ -38,6 +39,7 @@ export type Words = ChatWords &
   DashboardWords &
   DeviceWords &
   DownloadWords &
+  DragWords &
   FileWords &
   GuideWords &
   InstallWords &
@@ -89,14 +91,6 @@ export type Words = ChatWords &
     skipToContent: string;
     cancel: string;
     done: string;
-    /** SortableList */
-    move: (title: string) => string;
-    moveUp: string;
-    moveDown: string;
-    moved: (title: string, place: number, count: number) => string;
-    /** Board: the buttons that take a card to the column beside, and what is said after a move. */
-    moveTo: (column: string) => string;
-    movedTo: (title: string, column: string, place: number, count: number) => string;
     /** Schedule */
     today: string;
     previousWeek: string;
@@ -176,6 +170,7 @@ export const en: Words = {
   ...enDashboard,
   ...enDevice,
   ...enDownloads,
+  ...enDrag,
   ...enMedia,
   ...enVideo,
   ...enKeyboard,
@@ -218,13 +213,6 @@ export const en: Words = {
   skipToContent: 'Skip to the content',
   cancel: 'Cancel',
   done: 'Done',
-  move: (title) => `Move ${title}`,
-  moveUp: 'Move up',
-  moveDown: 'Move down',
-  moved: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
-  moveTo: (column) => `Move to ${column}`,
-  movedTo: (title, column, place, count) =>
-    `${title}, ${column}, ${String(place)} of ${String(count)}`,
   today: 'Today',
   previousWeek: 'Previous week',
   nextWeek: 'Next week',

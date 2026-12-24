@@ -1,0 +1,20 @@
+/** The Chinese of the texts in the drag and drop stories (./wordsZh.ts has the others). */
+export const zhDrag = {
+  Morning: '早晨',
+  Rain: '雨',
+  Harbor: '港口',
+  'Night train': '夜班火车',
+  Travel: '旅行',
+  Kyoto: '京都',
+  Hotels: '酒店',
+  Recipes: '食谱',
+  Sea: '海',
+  Hill: '山丘',
+  Dune: '沙丘',
+  Lake: '湖',
+  Wood: '树林',
+  Snow: '雪',
+  Rose: '玫瑰',
+  Photos: '照片',
+  Bin: '回收站',
+};

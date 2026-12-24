@@ -647,6 +647,28 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'What the code is, for screen readers: `The example with a loop`.':
+    '代码的说明，供屏幕阅读器使用：`The example with a loop`。',
+  'The JavaScript to run. `await` works at the top, `return` gives a value back, and so does a single expression such as `1 + 1`. TypeScript is not JavaScript: it does not run.':
+    '要运行的 JavaScript。最外层可以使用 `await`，用 `return` 返回值；只有一个表达式（如 `1 + 1`）时返回它的值。TypeScript 不是 JavaScript，不能运行。',
+  'Variables for the code, by name. They are copied (`structuredClone`): no functions, no elements.':
+    '交给代码的变量，按名称书写。它们会被复制（`structuredClone`）：不能传函数和元素。',
+  "The HTML of the page the code runs in, `''` for an empty one. The page is shown. Without it the code runs in a worker: there is no `document`, and an endless loop can always be ended. Scripts and `onclick` in the HTML do not run, only `code` does.":
+    "代码所在页面的 HTML，空页面写 `''`。这个页面会显示出来。没有它时代码在 Worker 中运行：没有 `document`，无限循环随时可以结束。HTML 中的脚本和 `onclick` 不会运行，只有 `code` 会。",
+  'The height of that page, in pixels or as any CSS length.':
+    '该页面的高度，像素数或任意 CSS 长度。',
+  'Gives that page the theme of where it is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use.':
+    '把所在位置的主题交给该页面：浅色或深色，以及供其 CSS 使用的 `--soroe-*` 属性（颜色和大小）。',
+  "What the code may do: `network` (`true`, or a list of origins), `dialogs`, `popups`, `downloads`. It may do none of these unless you say so. The app's page, its cookies and its storage are out of its reach whatever you say.":
+    '代码可以做的事：`network`（`true` 或源的列表）、`dialogs`、`popups`、`downloads`。除非写明，否则都不能做。无论怎样写，它都接触不到应用的页面、Cookie 和存储。',
+  'After this many milliseconds the code is ended. `0` never ends it.':
+    '超过这么多毫秒就结束代码。`0` 表示从不结束。',
+  'The console takes this many lines in one run. The rest is dropped.':
+    '一次运行中控制台接收的行数。其余的会被丢弃。',
+  'Runs the code as soon as it is there, and again after it has changed. Else it waits for the button.':
+    '代码一显示就运行，改变后再次运行。否则等待按钮。',
+  'The code has come to its end, or has been ended: what it gave, or the error.':
+    '代码已经结束，或被结束：它返回的值，或错误。',
   'What is in the frame, for screen readers: `Map of the office`.':
     '内嵌框架里是什么，供屏幕阅读器使用：`Map of the office`。',
   'The address of the page to show.': '要显示的页面的地址。',
@@ -1048,6 +1070,63 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The reader went to another sheet.': '读者切换到了另一个工作表。',
   'The file is open: the names of its sheets, without the hidden ones.':
     '文件已打开：工作表的名称，不含隐藏的。',
+  // StreetMap, PlaceField
+  'What the map is drawn from: tiles that are pictures (`{ tiles }`) or a style (`{ style }`). Nothing is loaded from anywhere the app does not name.':
+    '地图的来源：图片瓦片（`{ tiles }`）或样式（`{ style }`）。不会从应用没有写明的地方加载任何内容。',
+  'The same for the dark theme. Left out, the map stays as it is.':
+    '深色主题使用的地图。省略时地图保持不变。',
+  'The middle of the map. When it changes, the map goes there. Left out, the map shows all the pins.':
+    '地图的中心。改变时地图会移动过去。省略时显示所有图钉。',
+  'How near the map is: 0 is the whole world, 16 a few streets. When it changes, the map goes there.':
+    '地图的缩放级别：0 是整个世界，16 是几条街道。改变时地图随之缩放。',
+  'The furthest the map goes out: 0.': '缩小的极限。省略时为 0。',
+  'The nearest the map goes in: 19.': '放大的极限。省略时为 19。',
+  'Where the person is. When it changes, the map goes there.':
+    '使用者的当前位置。改变时地图会移动过去。',
+  'Buttons of the app on the map, such as one that asks the browser where the person is.':
+    '放在地图上的应用按钮，例如向浏览器询问当前位置的按钮。',
+  'The wheel and one finger move the page and not the map: Ctrl or ⌘ with the wheel, or two fingers, move the map.':
+    '滚轮和单指移动的是页面而不是地图：按住 Ctrl 或 ⌘ 滚动，或用双指，才会移动地图。',
+  'There is no map. `error.kind` says why: `webgl`, `engine` or `map`.':
+    '无法显示地图时调用。原因在 `error.kind` 中：`webgl`、`engine` 或 `map`。',
+  "The address of a copy of MapLibre's `maplibre-gl-worker.mjs`. A map with a `style` needs it.":
+    'MapLibre 的 `maplibre-gl-worker.mjs` 副本的地址。使用 `style` 的地图需要它。',
+  'What paints the map. Left out, MapLibre (`maplibre-gl`, which the app installs).':
+    '绘制地图的引擎。省略时为 MapLibre（由应用安装的 `maplibre-gl`）。',
+  'A locale for the words and the distances, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字和距离的语言区域，例如 `zh`。省略时使用 `UiProvider` 的，再其次是页面的。',
+  "Words of your own in place of ours: `{ here: 'Your van' }`.":
+    "用你自己的文字代替组件的文字：`{ here: 'Your van' }`。",
+  'What the place is for, such as `Delivery address`: the name of the field.':
+    '这个地点的用途，例如 `Delivery address`：它是字段的名称。',
+  'The chosen place; `null` for none. Left out, the field keeps it.':
+    '选中的地点；没有时为 `null`。省略时由字段自己保存。',
+  'The place at the start, where the field keeps it.': '由字段自己保存时的初始地点。',
+  'A place was chosen, or `null` when it was taken away. `found` is the result of the search it came from.':
+    '选中地点时调用；地点被移除时传入 `null`。从搜索中选择时，`found` 是对应的搜索结果。',
+  'Finds places by an address or a name. The app asks a service for them, as this package knows none. Left out, there is no search. It is called when the person asks for it, not while they write.':
+    '按地址或名称查找地点的函数。本包不含任何地址，由应用向服务查询。省略时没有搜索。它在使用者执行搜索时调用，输入过程中不调用。',
+  'The name of the value in a form: it is sent as `35.6812, 139.7671`.':
+    '表单中值的名称：以 `35.6812, 139.7671` 的形式发送。',
+  'What to do, before the person gets it wrong.': '在出错之前告诉使用者该怎么做。',
+  'Why the place cannot be used, and what to do.': '为什么不能使用这个地点，以及该怎么做。',
+  'What the map is about, in a few words: its name for screen readers.':
+    '用几个词说明这是什么地图：它是屏幕阅读器读出的名称。',
+  'The pins.': '图钉。',
+  '`false` keeps pins that lie close together apart, up to 500 in sight.':
+    '`false` 时不合并靠得很近的图钉，视野内最多 500 个。',
+  'The `id` of the pin whose bubble is open; `null` for none. Left out, the map keeps it.':
+    '打开了气泡的图钉的 `id`；没有时为 `null`。省略时由地图自己保存。',
+  'A pin was chosen, on the map or in the list; `null` when its bubble was closed.':
+    '在地图或列表中选中图钉时调用；关闭气泡时传入 `null`。',
+  'What the bubble of a pin says under its name. Left out, its `text`.':
+    '图钉气泡中名称下方的内容。省略时为它的 `text`。',
+  "`false` takes away the button with the list of the pins; `'open'` shows the list from the start.":
+    "`false` 去掉图钉列表的按钮；`'open'` 从一开始就显示列表。",
+  'The map came to rest, after a person or the app moved it: its middle, its zoom and its edges.':
+    '使用者或应用移动地图后，地图停下时调用：传入中心、缩放级别和边界。',
+  'The map was pressed there, beside the pins; or Enter was, which means its middle.':
+    '按下地图上没有图钉的地方时调用；按 Enter 键时传入地图的中心。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     '图钉尖端所指的位置。省略时，它位于文字行内，例如放在一行代码旁边。',
@@ -1813,6 +1892,22 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
+  // FontViewer
+  'The font: its address, or the bytes of the file. TrueType, OpenType, WOFF or WOFF2.':
+    '字体的地址，或文件的字节。支持 TrueType、OpenType、WOFF 和 WOFF2。',
+  'The name of the viewer for screen readers. Left out, the name in the font.':
+    '供屏幕阅读器使用的查看器名称。省略时为字体中的名称。',
+  'The text to begin with. Left out, a sentence in the language of the app, or what the font has.':
+    '开始时显示的文字。省略时为应用语言的一句话，或字体包含的字符。',
+  'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
+    '在不向页面提供 WOFF2（Brotli）解压的浏览器（例如 Chrome）中用来解压的函数，可以来自 `brotli-dec-wasm` 这样的包。省略时，这些浏览器只显示示例。',
+  'The font is there: what is in it.': '字体加载完成时调用，得到它的内容。',
+  'The font could not be shown: `missing`, `network` or `invalid`.':
+    '字体无法显示时调用，原因是 `missing`、`network` 或 `invalid`。',
+  'The language of the names and numbers. Left out, the language of the app.':
+    '名称和数字所用的语言。省略时为应用的语言。',
+  'For its place on the page, such as the height: what does not fit scrolls.':
+    '用于它在页面上的位置，例如高度。放不下的部分会滚动。',
   'The text that is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -1870,6 +1965,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Light in the dark theme too, for cells that bring their own colors.':
     '在深色主题中也保持浅色，用于自带颜色的单元格。',
   'Words to mark in the cells.': '在单元格中标记的词语。',
+  'Comments on the cells: the app keeps them, and the viewer shows them.':
+    '对单元格的评论：由应用保存，查看器负责显示。',
+  'Comments on the values: the app keeps them, and the viewer shows them.':
+    '对值的评论：由应用保存，查看器负责显示。',
+  'Something at the end of a cell, such as the pin of a comment. The titles are in row -1.':
+    '单元格末尾的内容，例如评论的标记。标题在第 -1 行。',
+  'Another cell was chosen, with a press or the keys. The titles are in row -1.':
+    '通过点按或按键选择了另一个单元格。标题在第 -1 行。',
+  'While somebody is asked to point at a cell: the next press or Enter is for this.':
+    '请用户指定单元格时传入：下一次点按或 Enter 会交给它。',
+  'Chooses a cell and brings it into sight, each time it is another object.':
+    '选择一个单元格并让它进入视野，每次传入另一个对象时执行。',
+  'Buttons for what is chosen, beside `Copy`.': '用于所选内容的按钮，位于“复制”旁。',
   'Which column the rows are sorted by, for the arrow in its head.':
     '行按哪一列排序，用于标题中的箭头。',
   'The head of a column was pressed. Without it the heads only name the columns.':
@@ -1886,4 +1994,63 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '步骤所说明的位置不在屏幕上时调用：页面变了，而引导没有更新。',
   'Whether all but what the step is about gets darker. It can be used all the same.':
     '是否让所说明位置以外的部分变暗。变暗的部分照常可用。',
+  'The address. It becomes a link only when it is a web address or a path of your own site.':
+    '地址。只有网页地址或您自己网站的路径才会成为链接。',
+  'What the page calls itself. Left out, its address.': '页面自己的标题。省略时显示其地址。',
+  'What the page says is on it. A long one is cut off.': '页面对自身内容的说明。过长时会被截断。',
+  'The address of its picture. One that cannot be loaded is left out.':
+    '页面图片的地址。无法加载的图片不会显示。',
+  'What the picture shows, if the page says so.': '图片所展示的内容（如果页面提供了的话）。',
+  'The name of the site. The host of the address always stands beside it.':
+    '网站名称。旁边始终显示地址的主机名。',
+  'The address of the small sign of the site.': '网站小图标的地址。',
+  '`large` puts the picture above the words, `small` a square beside them.':
+    '`large` 把图片放在文字上方，`small` 在文字旁边放一张方形图片。',
+  'While the app is asking for the page: the address can be followed already.':
+    '应用正在请求页面信息时使用。此时地址已经可以打开。',
+  'At the end of the card: an `IconButton` that takes it away.':
+    '放在卡片末端的内容，例如移除卡片的 `IconButton`。',
+  '`_blank` opens the page in a new tab.': '`_blank` 会在新标签页中打开页面。',
+  'What the link is to your page, as in `<a rel>`: `nofollow ugc` for one that a visitor wrote.':
+    '链接与您页面的关系，与 `<a rel>` 相同。访客写的链接用 `nofollow ugc`。',
+  'What the page is called. A long one is written smaller, and cut when it is still too long.':
+    '页面标题。较长时会缩小，仍放不下时截断。',
+  'A sentence below it, for up to three lines.': '标题下面的说明，最多三行。',
+  'The name of the site or the app, at the bottom.': '显示在底部的网站或应用名称。',
+  'Its sign before the name, about 44 pixels high: an `<img>` with a width and a height. React and Preact take an `<svg>` too.':
+    '名称前的标志，高约 44 像素：写明宽和高的 `<img>`。React 和 Preact 也可以使用 `<svg>`。',
+  'A picture on the right: a whole address, or the file itself as a `data:` address.':
+    '右侧的图片：完整地址，或以 `data:` 地址写入的文件本身。',
+  '`cover` fills the box and cuts the edges, `contain` shows all of the picture.':
+    '`cover` 填满边框并裁掉边缘，`contain` 显示整张图片。',
+  'Your own color for the line above the title: `#0a7d55`.': '标题上方线条的颜色，例如 `#0a7d55`。',
+  'The typeface, where the page or the program that draws has one of yours: `Inter`.':
+    '字体名称，用于绘制图片的页面或程序已加载您自己字体的情况，例如 `Inter`。',
+  'What the page is called, without the name of the site.': '页面标题，不含网站名称。',
+  'The whole address of the page with its `https://`, without what only tracks or signs in the visitor.':
+    '页面的完整地址，以 `https://` 开头，不含仅用于跟踪或登录的参数。',
+  'What is on the page, in one or two sentences.': '用一两句话说明页面内容。',
+  'The picture of the card. 1200 by 630 fits most sites.': '卡片的图片。1200 × 630 适合多数网站。',
+  'The name of the site or the app.': '网站或应用的名称。',
+  'The language of the page: `ja`, `en-US`.': '页面的语言，例如 `ja`、`en-US`。',
+  '`article` for a post or a piece of news.': '文章或新闻使用 `article`。',
+  'On X: a `large` picture above the words, or a `small` square beside them. Left out, `large` with a picture.':
+    '在 X 上的显示方式：`large` 在文字上方显示大图，`small` 在旁边显示方形图。省略时，有图片即为 `large`。',
+  "The address of the page's oEmbed answer, for places that show the page itself.":
+    '页面 oEmbed 响应的地址，用于直接嵌入页面的网站。',
+  'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
+    '里面的内容：用 `dragList`、`dragItem` 和 `dropPlace` 标记的任何元素。需要用按钮拖动的项目里放一个 `DragHandle`。',
+  'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':
+    '项目移到列表中的其他位置或其他列表时调用。`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。',
+  'Called when items come onto a `dropPlace`, with where in it: a folder, a bin, a canvas.':
+    '项目放到 `dropPlace`（文件夹、回收站、画布）上时调用，并给出在其中的位置。',
+  'The ids of the selected items: who drags one of them takes all along.':
+    '选中项目的 id。拖动其中一个，全部一起移动。',
+  'Whether these items may go to the list or the place with this id. Left out, all may.':
+    '这些项目是否可以去这个 id 的列表或位置。省略时都可以。',
+  'How it shows where an item goes. `room`: the item follows the pointer, and the others make way. `line`: nothing moves until it is let go, for long texts. A table always has the line.':
+    '如何显示项目会去哪里。`room`：项目跟随指针，其他项目让出位置。`line`：松开之前什么都不移动，适合长文本。表格总是用线。',
+  'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
+    '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
+  'The whole name of the button instead.': '改用的完整按钮名称。',
 };

@@ -61,9 +61,11 @@ also has a table of the props, made from the source.
 
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
 - `FileBrowser`, `FilePreview`, `FileContent`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
+- `FontViewer`: [Fonts](./fonts.md)
 - `CsvViewer`, `JsonViewer`, `SheetView`: [Viewers for CSV and JSON](./viewers.md)
 - `CommentArea`, `CommentPin`, `CommentToggle`, `CommentOffer`, `useComments`, `quoteAt`, `findQuote`: [Comments on files](./comments.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
+- `DragArea`, `DragHandle`: [Drag and drop](./drag-and-drop.md)
 - `Dashboard`: [Dashboards](./dashboards.md)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
 - `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
@@ -74,6 +76,8 @@ also has a table of the props, made from the source.
 
 - `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
 - `Frame`, `useFrameLink`, `connectParent`: [Frames](./frames.md)
+- `CodeRunner`, `runCode`: [Running code](./code-runner.md)
+- `LinkCard`, `ShareTags`, `ShareImage`, `shareTags`, `shareTagsHtml`, `shareMarkdown`: [Link previews](./links.md)
 - `SettingRow`, `UnsavedBar`: [Settings](../screens/settings.md#a-row-for-each-setting)
 
 ## Play something

@@ -609,6 +609,36 @@
 
 `Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
 
+## components-coderunner
+
+与应用隔开运行文本形式的 JavaScript，例如用户写的代码或 AI 给出的代码，并显示它的页面、控制台、返回的值和错误。
+
+- 代码接触不到应用：页面、Cookie 和存储都不行
+- 除非用 `allow` 允许，它不能发送请求、显示对话框、打开标签页或保存文件
+- 默认在 Worker 中运行，无限循环随时可以结束
+- 有 `html` 时，它在自己的页面中运行，并显示这个页面
+- 它会等待按钮；加上 `auto` 则自动运行
+
+## components-coderunner--default
+
+控制台，以及代码用 `return` 返回的值。
+
+## components-coderunner--endless-loop
+
+超过 `timeout` 后代码会被结束。在 Worker 中，没有尽头的循环也是如此。
+
+## components-coderunner--playground
+
+加上 `auto` 时，代码一显示就运行，并在改变后稍等片刻再次运行。
+
+## components-coderunner--throws
+
+错误会说明它在代码的第几行抛出。
+
+## components-coderunner--with-page
+
+有 `html` 时，代码在自己的页面中运行，结束后页面仍继续工作。`theme` 把所在位置的颜色和大小作为 `--soroe-*` 属性交给页面。
+
 ## components-colorgroup
 
 用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
@@ -802,6 +832,36 @@
 
 - 用 `<Button opens="id">` 打开，用 `<Button closes="id">` 或 Escape 关闭。没有 JavaScript 也能工作
 - 标题用动词写明接下来要做什么。按钮放进 `DialogActions`，表示继续的按钮放在最后
+
+## components-dragarea
+
+让你自己的元素可以拖放。用 `dragList` 标记列表，用 `dragItem` 标记项目，用 `dropPlace` 标记接收项目的位置。`onMove` 和 `onDrop` 告诉你发生了什么，`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。
+
+每个项目还可以用手指、`DragHandle` 上的方向键，以及按下手柄后打开的菜单来移动。屏幕阅读器会读出它移到了哪里。
+
+## components-dragarea--default
+
+由用户决定顺序的列表。
+
+## components-dragarea--board-of-columns
+
+卡片在列之间移动，列本身也可以排序。`group` 把两者分开。
+
+## components-dragarea--tree-of-pages
+
+列表在项目里面：页面可以放在其他页面之间，也可以放到某个页面上。
+
+## components-dragarea--selected-together
+
+点击选中几个，拖动其中一个，全部一起移动。带星的不能放进回收站。
+
+## components-dragarea--rows-and-columns
+
+在表格中，用一条线显示行或列会去哪里。
+
+## components-dragarea--placed-freely
+
+`onDrop` 说明在这个位置中的哪里松开。方向键可以推动图形。
 
 ## components-drawer
 
@@ -2431,6 +2491,65 @@
 
 在日本地图上，`focus` 也可以写地方的名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`。
 
+## maps-streetmap
+
+可以一直放大到街道、并标出你的地点的地图。
+
+- 它来自 `@soroe/street-map`，是 `@soroe/ui` 之外的独立包。地图由 MapLibre 绘制：应用一并安装 `maplibre-gl`，它在第一张地图出现时才加载
+- 用 `map` 指定地图的来源，不会从没有写明的地方加载任何内容。这里的小镇是虚构的，就在这个页面里
+- 地图的来源始终写在角落。没有写明来源时显示 OpenStreetMap
+- Tab 键在图钉上只停一次，方向键在图钉之间移动。所有图钉也在列表中，因此看不到地图也能找到地点
+- 要给各国着色的世界地图，请用 `@soroe/maps` 的 `WorldMap`
+
+## maps-streetmap--details
+
+按下图钉会打开气泡。`details` 绘制其中的内容：这里是一句话和一个按钮。
+
+## maps-streetmap--many-pins
+
+两千个图钉。靠得很近的会合并成一个并显示数量，按下后地图放大。
+
+## maps-streetmap--list-of-places
+
+上方的按钮打开图钉列表；`list="open"` 从一开始就显示它。按下列表中的地点会移动到对应的图钉。
+
+## maps-streetmap--where-you-are
+
+`location` 标出使用者的位置，圆圈的大小表示误差范围，列表会写出到每个地点的距离。地图不会向浏览器询问位置：由应用在使用者需要时询问。
+
+## maps-streetmap--refused
+
+在 `actions` 中放入 `LocationButton`，它会向浏览器询问使用者的位置，得不到时在地图上说明原因。此示例总是被拒绝。
+
+## maps-streetmap--in-a-long-page
+
+加上 `polite` 后，滚轮和单指移动的是地图周围的页面。适合放在长页面中间的地图，否则只想继续往下读的人会在地图上停住。
+
+## maps-streetmap--loading
+
+地图加载期间。最初 0.3 秒不显示任何内容，因此马上就能显示的地图不会闪烁。
+
+## maps-streetmap--failure
+
+地图无法加载时。地点列表仍然可以阅读。
+
+## maps-placefield
+
+询问地点的字段：按下地图，图钉就放在那里。
+
+- 也可以直接写纬度和经度，因此不需要看到地图，也不需要使用鼠标。用键盘时，方向键移动地图，Enter 键把图钉放在地图中央
+- 传入 `search` 会加上按地址或名称查找的字段。地点由应用查找：本包不含地址，也不会向任何服务查询
+- `onChange` 传入选中的地点，移除时传入 `null`。加上 `name` 后会随表单一起发送
+- 它与 `StreetMap` 一样来自 `@soroe/street-map`，使用相同的 `map`
+
+## maps-placefield--search
+
+传入 `search` 后，可以按地址或名称查找地点。可以试试“图书馆”。只有按 Enter 键或按钮时才查询，不会每输入一个字就查询。
+
+## maps-placefield--in-a-form
+
+放在表单中的示例，带有初始地点，应用的错误信息显示在字段下方。
+
 ## maps-states-and-provinces
 
 一个国家的州、省或地区的地图。把该国的轮廓作为 `map` 传给 `WorldMap` 来绘制。
@@ -2657,6 +2776,32 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。
 
+## components-fontviewer
+
+用来查看字体的内容：以多种字号显示可以改写的文字，列出全部字符，并显示字体自带的信息，例如许可证。
+
+- 接受 TrueType、OpenType、WOFF 和 WOFF2，可以是地址或字节
+- 可变字体的每个轴有一个滑块，还有已命名样式的列表
+- 字体中没有的字符会列在文字下方，这些字符由其他字体绘制
+- 字体只在查看器里使用，不影响页面的其他部分
+- Chrome 不向页面提供 WOFF2 的解压。不传入 `unpack` 时，在 Chrome 中只显示示例
+
+## components-fontviewer--default
+
+可变字体：字重从 400 到 700。
+
+## components-fontviewer--characters
+
+字体能绘制的全部字符，按文字种类列出。按下一个字符会放大显示它和它的编码。
+
+## components-fontviewer--details
+
+字体自带的信息：由谁制作，允许怎样使用。
+
+## components-fontviewer--failure
+
+不论名称如何，内容都不是字体的文件。
+
 ## code-codeviewer
 
 按语言上色显示代码。
@@ -2726,6 +2871,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 第一行也是数据：各列的名称与电子表格相同。
 
+## components-csvviewer--with-comments
+
+传入 `comments` 后，可以对单元格和标题发表评论：选择单元格，再按表格下方的“评论”。评论由应用保存。换成较新的文件时，会连同所在的行重新查找；单元格已不存在的评论仍留在列表中，并会加以说明。
+
 ## components-jsonviewer
 
 把 JSON 显示为可以展开和收起的树。
@@ -2748,6 +2897,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 不是 JSON：会指出位置。
 
+## components-jsonviewer--with-comments
+
+传入 `comments` 后，可以对值发表评论：选择一个值，再按树下方的“评论”。换成较新的文件时，会在相同的键下，按相邻的内容重新查找。
+
 ## components-sheetview
 
 单独的 `CsvViewer` 表格，用于来自其他地方的行：电子表格、数据库。
@@ -2760,3 +2913,58 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-sheetview--as-on-paper
 
 合并的单元格、自己的颜色，以及高度不同的行。在深色主题中表格仍保持浅色。
+
+## components-linkcard
+
+展示链接以及目标页面对自身的介绍，用于人们粘贴链接的地方：消息、笔记、评论。
+
+- 由应用在服务器上请求目标页面，再把读到的内容交给组件。组件本身不发出查询
+- 按下卡片的任何位置都会打开链接，标题就是链接。没有提供信息的页面显示其地址
+- 始终显示主机名，因为页面可以随意自称
+- 不是网页地址的内容（例如脚本）无法打开
+- `ShareTags` 是另一端：您自己的页面链接被粘贴到别处时展示的内容
+
+## components-linkcard--default
+
+文字旁边是一张方形图片。
+
+## components-linkcard--in-a-message
+
+放在含有链接的消息下面。发送之前，可以用按钮移除卡片。
+
+## components-linkcard--large
+
+图片在文字上方，比例与多数网站准备的图片一致。
+
+## components-linkcard--little-known
+
+许多页面没有图片，或者什么信息都没有。无法加载的图片不会留下空位。
+
+## components-linkcard--loading
+
+服务器正在查询时。地址从一开始就显示。
+
+## components-shareimage
+
+其他网站随您的页面链接一起展示的图片，大小为 1200 × 630 像素。这里缩小显示。
+
+- 生成 PNG 的方法：在服务器上使用 `next/og` 或 satori，或者在构建时用浏览器截图。指南中有各自的示例
+- 文字会自行选择大小，过长的部分会被截断
+- 图片会出现在其他网站上，因此使用 `theme` 和 `accent`，而不是页面的主题
+- `ShareTags` 把图片地址、标题和说明写入页面的 `<head>`
+
+## components-shareimage--dark
+
+`theme` 和您自己的 `accent`。
+
+## components-shareimage--long-title
+
+较长的文字会缩小，仍放不下时截断。网站名称的位置不变。
+
+## components-shareimage--tags
+
+`ShareTags` 写入 `<head>` 的内容，以及用于 GitHub 的 Markdown 卡片。在 GitHub 上，链接只是一行文字。
+
+## components-shareimage--with-picture
+
+照片，或页面本身的画面。
