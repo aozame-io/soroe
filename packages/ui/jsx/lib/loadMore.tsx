@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { Button } from '../button';
 import { useWords } from './context';
+import { useKeptFocus } from './keepFocus';
 import { VisuallyHidden } from './layout';
 import { isBusy, isShown, type MoreProps } from './moreParts';
 import { Spinner } from './progress';
@@ -19,6 +20,7 @@ export function MoreRow(props: MoreProps & { count: number }) {
   const { onLoadMore, more = 'scroll', loading, error, onRetry, noMore, count } = props;
   const words = useWords();
   const endRef = useRef<HTMLDivElement>(null);
+  const keptRef = useKeptFocus();
   const askRef = useRef(onLoadMore);
   const beforeRef = useRef(count);
   /** An error after the user asked again is said at once. */
@@ -65,7 +67,7 @@ export function MoreRow(props: MoreProps & { count: number }) {
     const role = isAsked ? 'alert' : 'status';
     // One button for asking and for trying again, so that the focus stays on it
     shown = (
-      <div className={s['row']} role={hasError ? role : undefined}>
+      <div key="ask" ref={keptRef} className={s['row']} role={hasError ? role : undefined}>
         {hasError ? <span key="why">{error}</span> : null}
         {again === undefined ? null : (
           <Button key="ask" busy={isLoading} onClick={() => ask(again)}>
@@ -76,7 +78,7 @@ export function MoreRow(props: MoreProps & { count: number }) {
     );
   } else if (isLoading) {
     shown = (
-      <div className={cx(s['row'], s['is-late'])} aria-hidden="true">
+      <div key="wait" className={cx(s['row'], s['is-late'])} aria-hidden="true">
         <Spinner size="s" />
         <span>{loadingText}</span>
       </div>

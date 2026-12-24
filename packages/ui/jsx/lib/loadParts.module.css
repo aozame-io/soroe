@@ -10,6 +10,12 @@
   color: var(--soroe-text-muted);
 }
 
+/* The focus comes here from "Try again" while it loads */
+.load:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
 .load.is-block {
   flex-direction: column;
   justify-content: center;

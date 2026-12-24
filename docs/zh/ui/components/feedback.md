@@ -365,6 +365,7 @@ export default function Members() {
 - `loading`：`true`，或者要说的文字。`error`：给用户看的句子。`onRetry`：在错误旁边显示 `Try again`
 - 还没有任何内容时，这一行代替内容显示。已经有内容时，内容保持原样，这一行跟在后面：更多内容到来之前，不会移除或淡化任何内容
 - 错误排在加载中之前：重试时请去掉错误。`empty` 只在既没有加载也没有出错时显示
+- `Try again` 消失后，键盘焦点会先移到加载中的提示，再移到到达的内容。如果应用自己移动了焦点，则以应用为准
 - 组件会设置 `aria-busy`，并把文字向屏幕阅读器说一次。在 `ComboBox`、`RichSelect` 和 `CommandPalette` 中，焦点留在输入框里，方向键没有选中任何项时按 Enter 即可重试
 
 ```tsx file=src/MemberList.tsx
@@ -496,4 +497,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 加上 `fill` 后，页面和窗口一样高，并且会绘制背景。`theme="system"` 不需要 JavaScript 就能跟随设备的浅色或深色设置。这个文件包含所有组件的样式，
 大约 100 KB。出现 500 时让服务器发送它，并让 Service Worker 保存它，以便设备离线时使用。
 
-<!-- translated from: 42b40dd2e1d9 -->
+<!-- translated from: e72dd86b13aa -->
