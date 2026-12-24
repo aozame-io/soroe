@@ -8,8 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
 
 /** 部品のあるパッケージ。それぞれの types.ts が、出しているものの入口（別の入口があるものは ENTRIES に足す） */
-const PACKAGES = ['ui', 'charts', 'maps', 'markdown', 'pdf', 'code', 'office', 'diagram'].map((name) =>
-  resolve(import.meta.dirname, '../../packages', name),
+const PACKAGES = ['ui', 'charts', 'maps', 'markdown', 'pdf', 'code', 'office', 'diagram'].map(
+  (name) => resolve(import.meta.dirname, '../../packages', name),
 );
 
 /** types.ts のほかに、パッケージが出している入口（@soroe/markdown/<fw>/rich） */
