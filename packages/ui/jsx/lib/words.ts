@@ -3,6 +3,7 @@
  * comes along; other languages are given to the provider: `words={{ ja, 'zh-Hans': zhHans }}`. An app
  * carries only the ones it names.
  */
+import { enCalc, type CalcWords } from './wordsCalc';
 import { enChat, type ChatWords } from './wordsChat';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
@@ -31,7 +32,8 @@ export type Words = ChatWords &
   MediaWords &
   KeyboardWords &
   TimeWords &
-  VideoWords & {
+  VideoWords &
+  CalcWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -166,6 +168,7 @@ export const en: Words = {
   ...enVideo,
   ...enKeyboard,
   ...enTime,
+  ...enCalc,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
