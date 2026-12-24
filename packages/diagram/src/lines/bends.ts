@@ -1,6 +1,6 @@
 /** Bending the way of a line by hand: the places it can be taken by, and the points it then goes through. */
 import { awayFrom, between, distance, minus, type Point } from '../canvas/geometry';
-import type { Line } from '../model';
+import type { Line, Page, Thing } from '../model';
 import { withoutStraight } from './orthogonal';
 import { besideLine } from './route';
 
@@ -106,13 +106,28 @@ export function textPlace(
   return { textAt, textBy: isOn ? HERE : rest };
 }
 
+/** A place along a line and beside it, counted from the other end. */
+const otherWay = ({ x, y }: Point): Point => ({ x: -x + 0, y: -y + 0 });
 /** The same line, seen from its other end. */
-export const turnedAround = (line: Line): Line => ({
+const fromOtherEnd = (line: Line): Line => ({
   ...line,
   from: line.to,
   to: line.from,
   start: line.end,
   end: line.start,
   via: line.via.toReversed(),
-  textAt: { x: -line.textAt.x + 0, y: -line.textAt.y + 0 },
+  textAt: otherWay(line.textAt),
 });
+
+/** Turns the lines around. What stands on them is counted along the line, so it is counted anew to stay there. */
+export function turnedAround(page: Page, ids: readonly string[]): Page {
+  const lines = new Set(ids);
+  const things = page.things.map((thing): Thing => {
+    if (thing.kind === 'line') return lines.has(thing.id) ? fromOtherEnd(thing) : thing;
+    const isOn = thing.kind === 'shape' && thing.parent !== undefined && lines.has(thing.parent);
+    return isOn && thing.placed !== undefined
+      ? { ...thing, placed: otherWay(thing.placed) }
+      : thing;
+  });
+  return { ...page, things };
+}

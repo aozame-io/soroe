@@ -142,6 +142,19 @@ describe('with the panel', () => {
     const { from, to, start, end } = lineOf(editor.now());
     expect([from.thing, to.thing, start.head, end.head]).toEqual(['b', 'a', 'classic', 'none']);
   });
+  test('a text that is a thing of its own on the line stays where it is when that turns around', async () => {
+    const label =
+      '<mxCell id="t" value="yes" style="edgeLabel;html=1;" vertex="1" connectable="0" parent="l">' +
+      '<mxGeometry x="0.5" y="12" relative="1" as="geometry"/></mxCell>';
+    const editor = await open({ diagram: await readDrawio(fileOf(cells(PAIR + label))) });
+    const spot = (): string | null => thing('t').getAttribute('transform');
+    const before = spot();
+    await choose();
+    await click('Turn around');
+    expect(lineOf(editor.now()).from.thing).toBe('b');
+    expect(spot()).toBe(before);
+    expect(writeDrawio(editor.now())).toContain('<mxGeometry x="-0.5" y="-12" relative="1"');
+  });
   test('the numbers of the text', async () => {
     const editor = await open({ diagram: pair });
     await choose();

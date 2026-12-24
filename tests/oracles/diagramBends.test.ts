@@ -3,7 +3,7 @@
  *
  *   take a piece of the line and move it across → the line goes through where it was let go
  *   move the text of the line to a point        → the text is at that point
- *   turn the line around                        → the same way, and the text where it was; twice, the same line
+ *   turn the line around                        → the same way, and the texts on it where they were; twice, the same line
  *
  * The expected places are the ones the pointer went to, or those before the edit.
  */
@@ -11,7 +11,7 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, nat, record } from 'fast-check';
 
-import type { Point } from '../../packages/diagram/src/canvas/geometry';
+import { distance, type Point } from '../../packages/diagram/src/canvas/geometry';
 import { sceneOf } from '../../packages/diagram/src/draw/scene';
 import { guessed } from '../../packages/diagram/src/draw/text';
 import { textSpot } from '../../packages/diagram/src/editor/bending';
@@ -119,7 +119,7 @@ oracle<Input>({
 });
 
 oracle<Input>({
-  law: 'a line turned around goes the same way with its text in the same place, and twice is the line itself',
+  law: 'a line turned around goes the same way with its texts in the same place, and twice is the line itself',
   authority,
   // Lines that find their own way may choose another one of two as good from the other side
   inputs: record({
@@ -134,13 +134,27 @@ oracle<Input>({
   async check(input) {
     const { page, id } = drawn(input);
     const { line, points } = laidIn(page, id);
-    const written = { ...line, ...textPlace(points, input.to, 0) };
-    const back = turnedAround(written);
-    expect(turnedAround(back)).toEqual(written);
+    const texts = textPlace(points, input.to, 0);
+    // A text that is a thing of its own on the line, as other programs write them
+    const label = {
+      ...newShape('text', id, { ...texts.textBy, width: 40, height: 20 }),
+      placed: texts.textAt,
+    };
+    const own = withLine(page, [id], texts);
+    const written = { ...own, things: [...own.things, label] };
+    const back = turnedAround(written, [id]);
+    expect(turnedAround(back, [id])).toEqual(written);
     if (line.route !== 'straight') return;
-    const other = laidIn(withLine(page, [id], back), id);
-    expect(other.points.toReversed()).toEqual([...points]);
-    const [was, is] = [textSpot(laidIn(withLine(page, [id], written), id)), textSpot(other)];
-    expect(Math.hypot(was.x - is.x, was.y - is.y)).toBeLessThan(0.01);
+    expect(laidIn(back, id).points.toReversed()).toEqual([...points]);
+    const spots = [written, back].map((one) => {
+      const scene = sceneOf(one, { measure: guessed, live: false });
+      const on = scene.placed.get(label.id)?.box;
+      if (on === undefined) throw new Error('no text on the line');
+      return { own: textSpot(laidIn(one, id)), label: { x: on.x, y: on.y } };
+    });
+    const [was, is] = spots;
+    if (was === undefined || is === undefined) return;
+    expect(distance(was.own, is.own)).toBeLessThan(0.01);
+    expect(distance(was.label, is.label)).toBeLessThan(0.01);
   },
 });

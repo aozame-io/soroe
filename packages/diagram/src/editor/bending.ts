@@ -16,7 +16,7 @@ import { besideLine } from '../lines/route';
 import type { Line, Page } from '../model';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import type { Editor } from './editor';
-import { patched, withLine } from './edits';
+import { withLine } from './edits';
 
 /** The only thing that is chosen, when it is a line. */
 function chosenLine(editor: Editor): Laid | undefined {
@@ -126,9 +126,7 @@ export function bendCommands(editor: Editor) {
   };
   return {
     turnAround(): void {
-      editor.edit((page) =>
-        patched(page, lines(), (thing) => (thing.kind === 'line' ? turnedAround(thing) : thing)),
-      );
+      editor.edit((page) => turnedAround(page, lines()));
     },
     /** Whether a chosen line was bent by hand. */
     isBent: (): boolean =>
