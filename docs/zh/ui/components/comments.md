@@ -42,6 +42,8 @@ export default function Report() {
 
 发表评论时，选中文字后按旁边的按钮，或先按列表中的加号，再按要评论的位置。使用键盘时，按加号后可以选择当前页面。按 Ctrl 或 ⌘ 加 Enter 发送。
 
+[`CodeViewer` 和 `DiffViewer`](../code.md#comments) 也接受同样的 `comments`，用于代码行和更改的行。
+
 ## 应用提供什么 {#what-the-app-gives}
 
 `comments` 包含 `threads`，以及用户每种操作对应的函数。省略某个函数，对应的按钮就不会出现；只有 `threads` 时，评论只能阅读。
@@ -177,4 +179,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: 9877a73cc452 -->
+<!-- translated from: ff353a29d595 -->

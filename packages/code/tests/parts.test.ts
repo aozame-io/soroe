@@ -6,6 +6,7 @@ import { all, clear, draw, one } from '../../../tests/stage';
 
 setupDom();
 const { CodeStyles, CodeViewer } = await import('../src/index');
+const { sheetOf } = await import('../src/places');
 const { StyleTag } = await import('../src/styleTag');
 const { wordsOf } = await import('../src/words');
 
@@ -24,9 +25,54 @@ describe('the words', () => {
     ]);
   });
 
+  test('say where a comment is', () => {
+    const said = ['en', 'ja', 'zh'].map((locale) => {
+      const { lines, linesBefore, commentOn } = wordsOf(locale);
+      return [lines(3, 3), lines(3, 5), linesBefore(3, 3), linesBefore(3, 5), commentOn('X')];
+    });
+    expect(said).toEqual([
+      [
+        'Line 3',
+        'Lines 3–5',
+        'Line 3 before the change',
+        'Lines 3–5 before the change',
+        'Comment on: X',
+      ],
+      ['3 行目', '3〜5 行目', '変更前の 3 行目', '変更前の 3〜5 行目', 'Xにコメント'],
+      ['第 3 行', '第 3–5 行', '更改前的第 3 行', '更改前的第 3–5 行', '评论X'],
+    ]);
+  });
+
   test('one of a kind is no plural, and an unknown language gets English', () => {
     const { files, unfold } = wordsOf('fr');
     expect([files(1), unfold(1)]).toEqual(['1 file', 'Show 1 unchanged line']);
+  });
+});
+
+describe('the place of a comment', () => {
+  const text = 'start\nsame\nmiddle of it\nsame\nend of it';
+  const second = sheetOf([{ first: 1, text }]).quoteOf([4, 4]);
+
+  test('of two lines that are the same it is the one with the same around it', () => {
+    if (second === undefined) throw new Error('no quote');
+    const place = { line: 4, quote: second };
+    // Moved with all that is around it, and with only a part of that
+    expect(sheetOf([{ first: 1, text: `new\n${text}` }]).find(place)).toEqual([5, 5]);
+    const changed = `new\n${text.replace('end of it', 'other end')}`;
+    expect(sheetOf([{ first: 1, text: changed }]).find(place)).toEqual([5, 5]);
+  });
+
+  test('in the pieces of a patch a line has the number of its piece', () => {
+    const sheet = sheetOf([
+      { first: 5, text: 'a line\nb line' },
+      { first: 40, text: 'c line' },
+    ]);
+    const quote = sheet.quoteOf([40, 40]);
+    expect(quote?.text).toBe('c line');
+    expect(sheet.find({ line: 40 })).toEqual([40, 40]);
+    expect(sheet.find({ line: 7 })).toBeUndefined();
+    expect(sheet.quoteOf([6, 7])).toBeUndefined();
+    if (quote !== undefined) expect(sheet.find({ line: 12, quote })).toEqual([40, 40]);
   });
 });
 

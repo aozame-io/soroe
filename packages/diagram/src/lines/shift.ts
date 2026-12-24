@@ -8,6 +8,7 @@ import { sameEdges } from '../shapes/tableEdges';
 export function shiftOf(before: Placed | undefined, now: Placed | undefined): Point | undefined {
   if (before === undefined || now === undefined) return undefined;
   const [a, b] = [before.shape, now.shape];
+  const [drawnA, drawnB] = [before.ruled ?? a, now.ruled ?? b];
   const isSame =
     before.rotation === now.rotation &&
     before.box.width === now.box.width &&
@@ -20,8 +21,8 @@ export function shiftOf(before: Placed | undefined, now: Placed | undefined): Po
     a.tooltip === b.tooltip &&
     a.data === b.data &&
     before.said === now.said &&
-    a.look === b.look &&
-    a.textLook === b.textLook &&
+    drawnA.look === drawnB.look &&
+    drawnA.textLook === drawnB.textLook &&
     a.flipX === b.flipX &&
     a.flipY === b.flipY &&
     sameEdges(before.edges, now.edges);

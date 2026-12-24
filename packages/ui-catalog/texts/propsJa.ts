@@ -1908,6 +1908,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`false` leaves out the bar with the name and the buttons.':
     '`false` にすると、名前とボタンのバーを出しません。',
   'More buttons for the bar.': 'バーに足すボタン。',
+  'Comments on lines, which the app keeps: the threads, and what to do with a new one, a reply and the rest.':
+    '行に付けるコメント。保存するのはアプリです。スレッドと、新しいコメントや返信などを受け取る関数を渡します。',
   'Something of yours before the number of a line, such as a mark or a small button.':
     '行番号の前に置くもの。印や小さいボタンなど。',
   'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
