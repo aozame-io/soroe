@@ -7,6 +7,7 @@ import { isLogLevel } from '../log';
 import { toMockSpecs } from '../mocking/modules';
 import type { HtmlOption, UserConfig, VisualConfig } from '../options/define';
 import { type CompareConfig, toRefConfigs } from '../options/refs';
+import { toShare } from '../options/share';
 import { toTagsOptions } from '../options/tagsOptions';
 import { toVisualSettings } from '../visual/visualSettings';
 /** Reads `soroe.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
@@ -49,6 +50,7 @@ export function toUserConfig(value: unknown): UserConfig {
         : undefined,
     refs: toRefConfigs(value['refs']),
     compare: toCompare(value['compare']),
+    share: toShare(value['share']),
     security: toSecurity(value['security']),
     core: toCore(value['core']),
     visual: toVisualConfig(value['visual']),

@@ -1,6 +1,7 @@
 import { argsDelta } from '../../csf/urlArgs';
 /** Manager state, persisted UI preferences and constants. */
 import { isRecord, stringArray, stringOr } from '../../guards';
+import { toShare, type ShareConfig } from '../../options/share';
 import type { StatusValue } from '../../status/statusStore';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
 import type {
@@ -33,6 +34,8 @@ type ManagerConfig = {
   reviews: Record<string, string>;
   /** An addon listens to the channel in the dev server. */
   serverChannel: boolean;
+  /** Where the catalog is and what its links show (`share`): a build with a page for each story. */
+  share: ShareConfig | undefined;
 };
 
 /** Written by the server into `<script type="application/json" id="soroe-config">`. */
@@ -66,6 +69,7 @@ function readConfig(): ManagerConfig {
       ),
     ),
     serverChannel: c['serverChannel'] === true,
+    share: toShare(c['share']),
   };
 }
 

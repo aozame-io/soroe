@@ -61,6 +61,7 @@ jobs:
 どのストーリーとドキュメントページにも、変わらない URL（`?path=/story/<id>` と `?path=/docs/<id>`）があります。変更した args と
 globals（`&args=…&globals=…`）も、サイドバーのタグの絞り込みも URL に残るので、見ているとおりの状態にリンクできます。
 ツールバーのリンクをコピーするボタン（`⌥ ⇧ L`）で、その URL をコピーできます。
+貼った先に題と画像を表示する方法は、[ほかの場所に貼ったリンク](./links.md)にあります。
 
 [コンポジション](./composition.md)を使えば、ほかのカタログのサイドバーに自分のカタログを含められます。`index.json` は
 そのために配信しています。
@@ -68,4 +69,4 @@ globals（`&args=…&globals=…`）も、サイドバーのタグの絞り込�
 AI エージェントは、公開したカタログを MCP で読めます。エージェントのマシンで `soroe mcp <url>` を動かすか、`soroe build --mcp cloudflare` が
 出力に加える関数を使います（[MCP サーバー](../ai/mcp.md#a-built-catalog)）。
 
-<!-- translated from: 1f3902360055 -->
+<!-- translated from: ccbe72e45bbf -->
