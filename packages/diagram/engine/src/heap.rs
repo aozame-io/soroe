@@ -1,4 +1,4 @@
-//! Places by what the whole way costs over them, the cheapest first; of those as cheap, the one furthest on.
+//! Places by what the whole way costs over them, the cheapest first; of those as cheap, the one furthest ahead.
 
 #[derive(Clone, Copy, Debug)]
 pub struct Entry {
@@ -6,12 +6,14 @@ pub struct Entry {
     pub least: f64,
     /// What it cost so far.
     pub cost: f64,
+    /// Of two that are as cheap, the one with more of this is first.
+    pub ahead: f64,
     pub place: usize,
 }
 
 impl Entry {
     fn is_before(&self, other: &Self) -> bool {
-        self.least < other.least || (self.least <= other.least && self.cost > other.cost)
+        self.least < other.least || (self.least <= other.least && self.ahead > other.ahead)
     }
 }
 
@@ -78,6 +80,7 @@ mod tests {
             heap.put(Entry {
                 least,
                 cost: 0.0,
+                ahead: 0.0,
                 place,
             });
         }

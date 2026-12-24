@@ -16,8 +16,6 @@ export type Port = {
 /** How far a line goes straight before its first corner. */
 const JETTY = 20;
 const CORNER = 1000;
-/** What each pixel costs that is missing between a corner and a box. */
-const CROWDED = 3;
 
 const between = (a: number, b: number): number => (a + b) / 2;
 
@@ -156,10 +154,7 @@ export function orthogonal(from: Port, to: Port): Point[] {
   }
 }
 
-/**
- * A little for a corner that is close to a box, so that the middle between two is taken. And more for one that is
- * closer than a line should go straight before it, where there would be no room for an arrow.
- */
+/** A little for a corner that is close to a box, so that the middle between two is taken. */
 function bias(
   xs: readonly number[],
   ys: readonly number[],
@@ -177,16 +172,7 @@ function bias(
       Math.abs(point.y - box.y - box.height),
     ),
   );
-  const missing = boxes.map((box) => {
-    const away = Math.max(
-      box.x - point.x,
-      point.x - box.x - box.width,
-      box.y - point.y,
-      point.y - box.y - box.height,
-    );
-    return Math.min(JETTY, Math.max(0, JETTY - away));
-  });
-  return 10 / (1 + Math.min(...near, 1000)) + CROWDED * missing.reduce((sum, one) => sum + one, 0);
+  return 10 / (1 + Math.min(...near, 1000));
 }
 
 function corners(

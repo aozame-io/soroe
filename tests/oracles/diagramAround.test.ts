@@ -209,13 +209,13 @@ const portOf = (one: Cell): Port => {
 };
 
 oracle<Cell[]>({
-  law: 'with nothing in between, the search in Rust finds a way as good as the one in TypeScript',
+  law: 'with nothing in between, the search in Rust finds the very way that the one in TypeScript does',
   authority: 'docs/ui/diagram.md "Where WebAssembly is not allowed"',
   inputs: uniqueArray(cell, { minLength: 2, maxLength: 2, selector: ({ place }) => place }),
   edges: [[0, 1].map((place) => squareAt(place))],
   async check(found) {
     const [from, to] = found.map((one) => portOf(one));
     if (from === undefined || to === undefined) throw new Error('there are two');
-    expect(goodness(around(from, to, () => []))).toEqual(goodness(orthogonal(from, to)));
+    expect(around(from, to, () => [])).toEqual(orthogonal(from, to));
   },
 });

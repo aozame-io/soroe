@@ -32,6 +32,9 @@ pub struct Search {
     known: Vec<Known>,
     open: Heap,
     number: u32,
+    /// Without walls it goes on place by place just as `src/lines/orthogonal.ts`, so that of two ways as good the same
+    /// one is found: a drawing looks the same wherever it is drawn. With walls it makes haste.
+    is_plain: bool,
 }
 
 fn state(place: usize, way: Option<Way>) -> usize {
@@ -56,7 +59,7 @@ fn corners_to(turns: usize, ahead: f64, right: f64) -> f64 {
     }
 }
 
-/// The least that the way from there still costs, going this way now. The better it is known, the fewer places are gone
+/// The least that the way from there still costs, going this way now, if that is to be looked at. The better it is known, the fewer places are gone
 /// to in vain.
 fn least(exits: &[Exit], from: Point, way: Option<Way>) -> f64 {
     let mut found = f64::INFINITY;
@@ -90,23 +93,26 @@ fn least(exits: &[Exit], from: Point, way: Option<Way>) -> f64 {
     found
 }
 
-/// A little for a corner that is close to a shape, so that the middle between two is taken. And more for one that is
-/// closer than a line should go straight before it, where there would be no room for an arrow.
+/// A little for a corner that is close to a shape, so that the middle between two is taken.
 fn closeness(walls: [Option<Wall>; 2], at: Point) -> f64 {
-    let mut near = 1000.0_f64;
-    let mut missing = 0.0;
-    for wall in walls.iter().flatten() {
-        let (left, right) = (wall.left - at.x, at.x - wall.right);
-        let (top, bottom) = (wall.top - at.y, at.y - wall.bottom);
-        near = near
-            .min(left.abs())
-            .min(right.abs())
-            .min(top.abs())
-            .min(bottom.abs());
-        let away = left.max(right).max(top).max(bottom);
-        missing += (JETTY - away).clamp(0.0, JETTY);
-    }
-    10.0 / (1.0 + near) + CROWDED * missing
+    let near = walls.iter().flatten().fold(1000.0_f64, |near, wall| {
+        near.min((at.x - wall.left).abs())
+            .min((at.x - wall.right).abs())
+            .min((at.y - wall.top).abs())
+            .min((at.y - wall.bottom).abs())
+    });
+    10.0 / (1.0 + near)
+}
+
+/// More for a corner that is closer to a shape than a line should go straight before it, where there would be no room
+/// for an arrow.
+fn crowding(walls: [Option<Wall>; 2], at: Point) -> f64 {
+    let missing = walls.iter().flatten().map(|wall| {
+        let across = (wall.left - at.x).max(at.x - wall.right);
+        let down = (wall.top - at.y).max(at.y - wall.bottom);
+        (JETTY - across.max(down)).clamp(0.0, JETTY)
+    });
+    CROWDED * missing.sum::<f64>()
 }
 
 impl Search {
@@ -135,6 +141,7 @@ impl Search {
         self.open.put(Entry {
             least: cost + rest(),
             cost,
+            ahead: if self.is_plain { 0.0 } else { cost },
             place: state,
         });
     }
@@ -154,6 +161,8 @@ impl Search {
             self.number = 1;
         }
         self.open.clear();
+        self.is_plain = asked.walls.is_empty();
+        let is_plain = self.is_plain;
         let wide = self.grid.xs.len();
         let ends = &asked.to.exits;
         let arrivals: Vec<(usize, Option<Way>)> = ends
@@ -168,7 +177,9 @@ impl Search {
         };
         for exit in &asked.from.exits {
             let from = state(self.place(exit.point), exit.way);
-            self.reach(from, 0.0, None, || least(ends, exit.point, exit.way));
+            self.reach(from, 0.0, None, || {
+                least(ends, exit.point, exit.way.filter(|_| !is_plain))
+            });
         }
         let walls = [asked.from.wall, asked.to.wall];
         while let Some(Entry { cost, place, .. }) = self.open.take() {
@@ -190,7 +201,10 @@ impl Search {
             // A line does not turn right where it leaves a shape
             let tight = if known.before.is_none() { CORNER } else { 0.0 };
             // Added up in the same order as in orthogonal.ts, for the same last digits
-            let turn = |total: f64| total + CORNER + tight + closeness(walls, here);
+            let turn = |total: f64| {
+                let crowd = if is_plain { 0.0 } else { crowding(walls, here) };
+                total + CORNER + tight + closeness(walls, here) + crowd
+            };
             for next_way in Way::ALL {
                 if way.map(Way::back) == Some(next_way) || !self.grid.is_open(at, next_way) {
                     continue;
@@ -232,7 +246,7 @@ impl Search {
                 } else {
                     turn(straight)
                 };
-                let rest = || least(ends, there, Some(next_way));
+                let rest = || least(ends, there, (!is_plain).then_some(next_way));
                 self.reach(state(next, Some(next_way)), total, Some(place), rest);
             }
         }
