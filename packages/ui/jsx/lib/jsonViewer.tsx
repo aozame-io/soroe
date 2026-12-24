@@ -8,7 +8,7 @@ import { Button, IconButton } from '../button';
 import { isComposing, takeKey, type ListKeyEvent } from '../listNav';
 import { Tree } from '../tree';
 import { useWords } from './context';
-import { CopyButton } from './data';
+import { CopyButton } from './copyButton';
 import { wordsIn } from './foldText';
 import { inputOf, type FieldEvent } from './input';
 import { readJson } from './json';

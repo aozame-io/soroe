@@ -1,8 +1,8 @@
 /** The text of a shape or a line as marks. */
 import type { Box, Point } from '../canvas/geometry';
-import { mark, type Mark } from '../canvas/marks';
+import { mark, tidy, type Mark } from '../canvas/marks';
 import type { RichText, Run, TextLook } from '../model';
-import { broken, familyOf, heightOf, LINE_HEIGHT, type Measure, type TextLine } from './text';
+import { broken, familyOf, heightOf, type Measure, type TextLine } from './text';
 
 const ANCHORS = { left: 'start', center: 'middle', right: 'end' } as const;
 
@@ -27,28 +27,56 @@ const pieceMark = (run: Run, text: string, look: TextLook): Mark =>
     [text],
   );
 
+/** How the letters of a text are drawn, unless a piece says it otherwise. */
+const lettersOf = (look: TextLook): Mark['attrs'] => ({
+  'font-family': familyOf(look.family),
+  'font-size': look.size,
+  'font-weight': look.bold ? 'bold' : undefined,
+  'font-style': look.italic ? 'italic' : undefined,
+  fill: look.color,
+  'xml:space': 'preserve',
+});
+
+/** A line with formulas in it: each piece has a place of its own, as we know how wide they are. */
+function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
+  let x = left;
+  return pieces.map(({ run, text, width, size, formula }) => {
+    const at = x;
+    x += width;
+    if (formula === undefined)
+      return mark('text', { x: at, y: base, ...lettersOf(look) }, [pieceMark(run, text, look)]);
+    const color = run.color ?? look.color;
+    return mark(
+      'g',
+      {
+        transform: `translate(${String(tidy(at))} ${String(tidy(base))}) scale(${String(size / 1000)})`,
+        fill: color,
+        stroke: color,
+        'stroke-width': 0,
+        role: 'img',
+        'aria-label': text,
+      },
+      formula.marks,
+    );
+  });
+}
+
 function linesMarks(lines: readonly TextLine[], look: TextLook, x: number, top: number): Mark[] {
   let y = top;
-  return lines.map(({ pieces, size }) => {
-    const height = size * LINE_HEIGHT;
-    // The letters stand on a line that is about a third of their size below the middle
-    const base = y + height / 2 + size * 0.35;
-    y += height;
-    return mark(
-      'text',
-      {
-        x,
-        y: base,
-        'text-anchor': ANCHORS[look.align],
-        'font-family': familyOf(look.family),
-        'font-size': look.size,
-        'font-weight': look.bold ? 'bold' : undefined,
-        'font-style': look.italic ? 'italic' : undefined,
-        fill: look.color,
-        'xml:space': 'preserve',
-      },
-      pieces.map((piece) => pieceMark(piece.run, piece.text, look)),
-    );
+  return lines.flatMap((line) => {
+    const base = y + line.base;
+    y += line.height;
+    if (line.pieces.some(({ formula }) => formula !== undefined)) {
+      const before = { left: 0, center: line.width / 2, right: line.width }[look.align];
+      return piecesMarks(line, look, x - before, base);
+    }
+    return [
+      mark(
+        'text',
+        { x, y: base, 'text-anchor': ANCHORS[look.align], ...lettersOf(look) },
+        line.pieces.map((piece) => pieceMark(piece.run, piece.text, look)),
+      ),
+    ];
   });
 }
 

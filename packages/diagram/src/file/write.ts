@@ -236,6 +236,9 @@ function pageElement(page: Page): XmlElement {
       ...(colorOf(kept.model.attrs['background']) === page.background
         ? {}
         : { background: page.background }),
+      ...((kept.model.attrs['math'] === '1') === (page.math === true)
+        ? {}
+        : { math: page.math === true ? '1' : '0' }),
     },
   );
   const inside = replaced(elementsOf(kept.page), kept.model, model);

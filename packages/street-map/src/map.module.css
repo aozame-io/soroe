@@ -320,6 +320,14 @@
   pointer-events: auto;
 }
 
+/* Such as why there is no location: words on the bare map are hard to read */
+.tools [role="alert"] {
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
 .zooms {
   inset-inline-end: var(--soroe-space-m);
   flex-direction: column;

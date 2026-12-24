@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { warmChrome } from '../../../tests/chrome';
 import { readDiagram } from '../src/file/open';
 import { textsOf } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
+import { BOX, cells, fileOf, vertex } from './samples';
 
 warmChrome();
 
@@ -30,6 +30,7 @@ beforeAll(async () => {
   await Bun.write(
     join(dir, 'page.ts'),
     `import { drawPng } from ${from('draw/png.ts')};
+    import { mathjax } from ${from('math/mathjax.ts')};
     import { readDiagram } from ${from('file/open.ts')};
     import { printDiagram } from ${from('printing.ts')};
     const pixel = async (blob, x, y) => {
@@ -39,6 +40,7 @@ beforeAll(async () => {
       return [image.width, image.height, ...context.getImageData(x, y, 1, 1).data];
     };
     window.png = async (file, options, x, y) => pixel(await drawPng(await readDiagram(file), options), x, y);
+    window.formula = async (file, x, y) => pixel(await drawPng(await readDiagram(file), { formulas: await mathjax() }), x, y);
     window.bytes = async (file) => [...new Uint8Array(await (await drawPng(await readDiagram(file), { embed: true })).arrayBuffer())];
     // Chrome's own window for printing does not end here, so it is stood in for before the frame asks for it
     window.printing = async (file) => {
@@ -111,6 +113,17 @@ test('a page that is too large for the browser gets fewer pixels, and not an emp
   expect(width).toBeLessThan(100_000);
   expect(color).toEqual([255, 0, 0, 255]);
 }, 30_000);
+test('a formula is in the picture', async () => {
+  const square = String.raw`$$\blacksquare$$`;
+  const file = JSON.stringify(
+    fileOf(cells(vertex('a', square, 'fontSize=80;fontColor=#ff0000;strokeColor=none;', BOX))),
+  );
+  const [width, height, ...color] = await view.evaluate<number[]>(
+    `window.formula(${file}, 140, 80)`,
+  );
+  expect([width, height]).toEqual([280, 258]);
+  expect(color).toEqual([255, 0, 0, 255]);
+});
 test('the picture carries the drawing', async () => {
   const bytes = await view.evaluate<number[]>(
     `window.bytes(${JSON.stringify(fileOf(box('#ff0000')))})`,

@@ -248,24 +248,24 @@ those in sight with `onMove`.
 and the list of places says how far each one is. When `location` changes, the map goes there.
 
 The map never asks the browser where the person is. Ask when the person presses a button, since the browser then
-asks them for leave. `actions` puts such a button on the map:
+asks them for leave. `actions` puts such a button on the map. [`LocationButton`](./components/location.md) of
+Soroe UI asks, and says why when there is no answer:
 
 ```tsx file=src/Near.tsx
 import { StreetMap, type MapLocation } from '@soroe/street-map/react';
-import { Button } from '@soroe/ui/react';
+import { LocationButton } from '@soroe/ui/react';
 import { useState } from 'react';
 
 const map = { tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' };
 
 export default function Near() {
   const [location, setLocation] = useState<MapLocation>();
-  const find = () => navigator.geolocation.getCurrentPosition(({ coords }) => setLocation(coords));
   return (
     <StreetMap
       label="Shops near you"
       map={map}
       location={location}
-      actions={<Button onClick={find}>Where am I?</Button>}
+      actions={<LocationButton onLocate={setLocation} />}
     />
   );
 }

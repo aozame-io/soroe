@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 import { StreetMap, type MapEngine, type StreetMapProps } from '@soroe/street-map/preact';
-import { Button, Stack } from '@soroe/ui/preact';
+import { Button, LocationButton, Stack } from '@soroe/ui/preact';
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs' with { type: 'file' };
 
 import { inEnglish } from './language';
@@ -101,6 +101,28 @@ export const ListOfPlaces: Story = {
  */
 export const WhereYouAre: Story = {
   args: { location: { ...at(150, -140), accuracy: 60 }, list: 'open' },
+};
+
+/**
+ * `LocationButton` in `actions` asks the browser where the person is, and says it over the map when there is no
+ * answer. Here the answer is always no.
+ */
+export const Refused: Story = {
+  args: {
+    // Further north, so that no pin is half under the words
+    center: at(0, 180),
+    zoom: 15,
+    actions: (
+      <LocationButton
+        source={() => Promise.reject(new DOMException('No', 'NotAllowedError'))}
+        onLocate={() => undefined}
+      />
+    ),
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Use current location' }));
+    await expect(await canvas.findByRole('alert')).toBeVisible();
+  }),
 };
 
 /**

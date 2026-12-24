@@ -77,7 +77,7 @@ export default function Format() {
 
 ## コピー {#copy}
 
-`CopyButton` は文字列をクリップボードに入れて、コピーできたことを伝えます。ブラウザーがコピーを許すのは `https` と `localhost` のページだけです。
+`CopyButton` は文字か画像をクリップボードに入れて、コピーできたことを伝えます。ブラウザーがコピーを許すのは `https` と `localhost` のページだけです。ページをほかのサイトに `<iframe>` で埋め込むときは、その `<iframe>` に `allow="clipboard-write"` が要ります。
 
 ```tsx file=src/CopyLink.tsx live
 import { Code, CopyButton, Stack } from '@soroe/ui/react';
@@ -92,7 +92,46 @@ export default function CopyLink() {
 }
 ```
 
+画像は `image` に渡します。ファイル、ページから読めるアドレス、ボタンを押したときにファイルを作る関数のどれかです。どのブラウザーでも受け取れる PNG にしてコピーし、長いほうの辺は 4096 ピクセルまでにします。もともと PNG のファイルは、そのままコピーします。
+
+```tsx file=src/CopyChart.tsx
+import { CopyButton } from '@soroe/ui/react';
+
+export default function CopyChart() {
+  const draw = async () => {
+    const answer = await fetch('/charts/sales.png');
+    return answer.blob();
+  };
+  return <CopyButton label="Copy the chart" image={draw} />;
+}
+```
+
+コピーできなかったときは、理由と次にすることがボタンの横にアラートで出ます。理由の文は `errors` で変えられます。`onError` には、ブラウザーが返したエラーと、次の 3 つの語のどれかが渡ります。
+
+- `denied`: ブラウザーか、`<iframe>` を置いたページが許可しなかった
+- `unsupported`: ページが `https` ではないか、ブラウザーが画像をコピーできない
+- `failed`: それ以外。画像を読み込めなかったときなど
+
 <!-- props: CopyButton -->
+
+`useCopy` は、何も描かない同じ機能です。行の中のボタンやメニューの項目に使います。`copy` には、文字か `{ text, image }` を渡します。`copy` はボタンを押した中で呼び、コピーできたことは自分で伝えます。`state` は 3 秒の間 `copied` になります。
+
+```tsx file=src/CopyRow.tsx live
+import { CopyIcon } from '@soroe/icons/react';
+import { IconButton, useCopy } from '@soroe/ui/react';
+
+export default function CopyRow() {
+  const { state, error, copy } = useCopy();
+  return (
+    <p>
+      ORDER-1024{' '}
+      <IconButton icon={<CopyIcon />} label="Copy the number" onClick={() => copy('ORDER-1024')} />
+      <span role="status">{state === 'copied' ? 'Copied' : ''}</span>
+      <span role="alert">{error === undefined ? '' : 'Select the number and copy it.'}</span>
+    </p>
+  );
+}
+```
 
 ## ひとまとまりのボタン {#buttons-that-belong-together}
 
@@ -114,4 +153,4 @@ export default function History() {
 
 <!-- props: ButtonGroup -->
 
-<!-- translated from: 93039131e09e -->
+<!-- translated from: 5c6ab76fa551 -->

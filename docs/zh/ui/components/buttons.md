@@ -76,7 +76,7 @@ export default function Format() {
 
 ## 复制 {#copy}
 
-`CopyButton` 把文本放进剪贴板，并告知已完成。浏览器只在 `https` 和 `localhost` 上允许这样做。
+`CopyButton` 把文本或图片放进剪贴板，并告知已完成。浏览器只在 `https` 和 `localhost` 上允许这样做。其他网站用 `<iframe>` 嵌入你的页面时，该 `<iframe>` 需要 `allow="clipboard-write"`。
 
 ```tsx file=src/CopyLink.tsx live
 import { Code, CopyButton, Stack } from '@soroe/ui/react';
@@ -91,7 +91,46 @@ export default function CopyLink() {
 }
 ```
 
+图片用 `image` 传入：文件、页面可以读取的地址，或在按下按钮时生成文件的函数。图片会以所有浏览器都接受的 PNG 格式复制，长边不超过 4096 像素。本来就是 PNG 的文件会原样复制。
+
+```tsx file=src/CopyChart.tsx
+import { CopyButton } from '@soroe/ui/react';
+
+export default function CopyChart() {
+  const draw = async () => {
+    const answer = await fetch('/charts/sales.png');
+    return answer.blob();
+  };
+  return <CopyButton label="Copy the chart" image={draw} />;
+}
+```
+
+没能复制时，原因和接下来该做什么会作为警告显示在按钮旁边。`errors` 可以替换各个原因的文字。`onError` 会收到浏览器返回的错误，以及下面三个词之一：
+
+- `denied`：浏览器或放置 `<iframe>` 的页面不允许
+- `unsupported`：页面不是 `https`，或浏览器无法复制图片
+- `failed`：其他情况，例如图片没能加载
+
 <!-- props: CopyButton -->
+
+`useCopy` 是不绘制任何内容的同一功能，用于一行中的按钮或菜单项。`copy` 接受文本或 `{ text, image }`。请在按下按钮时调用它，并自己告知已完成：`state` 会有 3 秒是 `copied`。
+
+```tsx file=src/CopyRow.tsx live
+import { CopyIcon } from '@soroe/icons/react';
+import { IconButton, useCopy } from '@soroe/ui/react';
+
+export default function CopyRow() {
+  const { state, error, copy } = useCopy();
+  return (
+    <p>
+      ORDER-1024{' '}
+      <IconButton icon={<CopyIcon />} label="Copy the number" onClick={() => copy('ORDER-1024')} />
+      <span role="status">{state === 'copied' ? 'Copied' : ''}</span>
+      <span role="alert">{error === undefined ? '' : 'Select the number and copy it.'}</span>
+    </p>
+  );
+}
+```
 
 ## 成组的按钮 {#buttons-that-belong-together}
 
@@ -113,4 +152,4 @@ export default function History() {
 
 <!-- props: ButtonGroup -->
 
-<!-- translated from: 93039131e09e -->
+<!-- translated from: 5c6ab76fa551 -->

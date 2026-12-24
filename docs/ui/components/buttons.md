@@ -77,7 +77,8 @@ For a setting, use a [`Switch`](./choosing.md#on-or-off). To choose one of sever
 
 ## Copy
 
-`CopyButton` puts a text on the clipboard and says that it did. Browsers allow it only on `https` and `localhost`.
+`CopyButton` puts a text or a picture on the clipboard and says that it did. Browsers allow it only on `https` and
+`localhost`. When another site shows your page in an `<iframe>`, that `<iframe>` needs `allow="clipboard-write"`.
 
 ```tsx file=src/CopyLink.tsx live
 import { Code, CopyButton, Stack } from '@soroe/ui/react';
@@ -92,7 +93,50 @@ export default function CopyLink() {
 }
 ```
 
+For a picture, give `image`: a file, an address the page may read, or a function that makes the file when the button is
+pressed. It is copied as a PNG, the one format that every browser takes, with no side longer than 4096 pixels. A file
+that is a PNG already is copied as it is.
+
+```tsx file=src/CopyChart.tsx
+import { CopyButton } from '@soroe/ui/react';
+
+export default function CopyChart() {
+  const draw = async () => {
+    const answer = await fetch('/charts/sales.png');
+    return answer.blob();
+  };
+  return <CopyButton label="Copy the chart" image={draw} />;
+}
+```
+
+When nothing was copied, the reason shows beside the button as an alert, with what to do next. `errors` gives other
+words for a reason, and `onError` gets what the browser said and one of three words:
+
+- `denied`: the browser, or the page around an `<iframe>`, said no
+- `unsupported`: the page is not on `https`, or the browser cannot copy a picture
+- `failed`: anything else, such as a picture that did not load
+
 <!-- props: CopyButton -->
+
+`useCopy` is the same without anything drawn, for a button in a row or an item of a menu. Its `copy` takes a text, or
+`{ text, image }`. Call it from a press, and say yourself that it worked: `state` is `copied` for 3 seconds.
+
+```tsx file=src/CopyRow.tsx live
+import { CopyIcon } from '@soroe/icons/react';
+import { IconButton, useCopy } from '@soroe/ui/react';
+
+export default function CopyRow() {
+  const { state, error, copy } = useCopy();
+  return (
+    <p>
+      ORDER-1024{' '}
+      <IconButton icon={<CopyIcon />} label="Copy the number" onClick={() => copy('ORDER-1024')} />
+      <span role="status">{state === 'copied' ? 'Copied' : ''}</span>
+      <span role="alert">{error === undefined ? '' : 'Select the number and copy it.'}</span>
+    </p>
+  );
+}
+```
 
 ## Buttons that belong together
 

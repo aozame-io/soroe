@@ -210,24 +210,23 @@ export default function Tables() {
 
 `location` 标出使用者所在的地点。带有 `accuracy`（米）时，圆圈表示误差范围，地点列表会写出到每个地点的距离。`location` 改变时，地图会移动过去。
 
-地图不会向浏览器询问使用者的位置。浏览器会请求使用者许可，所以请在使用者按下按钮时再询问。`actions` 可以把这样的按钮放在地图上：
+地图不会向浏览器询问使用者的位置。浏览器会请求使用者许可，所以请在使用者按下按钮时再询问。`actions` 可以把这样的按钮放在地图上。Soroe UI 的 [`LocationButton`](./components/location.md) 会询问位置，得不到时会说明原因：
 
 ```tsx file=src/Near.tsx
 import { StreetMap, type MapLocation } from '@soroe/street-map/react';
-import { Button } from '@soroe/ui/react';
+import { LocationButton } from '@soroe/ui/react';
 import { useState } from 'react';
 
 const map = { tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' };
 
 export default function Near() {
   const [location, setLocation] = useState<MapLocation>();
-  const find = () => navigator.geolocation.getCurrentPosition(({ coords }) => setLocation(coords));
   return (
     <StreetMap
       label="Shops near you"
       map={map}
       location={location}
-      actions={<Button onClick={find}>Where am I?</Button>}
+      actions={<LocationButton onLocate={setLocation} />}
     />
   );
 }
@@ -345,4 +344,4 @@ export default function Find() {
 
 <!-- props: PlaceFieldProps -->
 
-<!-- translated from: a7ffe10ff86d -->
+<!-- translated from: b134df60c4e6 -->

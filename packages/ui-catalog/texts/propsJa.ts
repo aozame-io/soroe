@@ -167,7 +167,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Else `Copy`.': '省くと `Copy` です。',
   'Shown, and said, once it is done: `Copied`.':
     '終わったときに画面に出て、読み上げられる言葉。例: `Copied`',
-  'When the browser does not allow it.': 'ブラウザーが許さなかったとき。',
   'The least width of a column. As many as fit stand next to each other.':
     '列の最小の幅。入るだけ横に並びます。',
   'What changes in it is read at once. Keep it on the page while it is empty.':
@@ -1741,6 +1740,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
+  'What draws the formulas in the texts: `mathjax` from `@soroe/diagram/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
+    '文字の中の数式を描くもの。`@soroe/diagram/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
@@ -1878,6 +1879,33 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  'The text that is copied, or a function that makes it once the button is pressed.':
+    'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
+  'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
+    'コピーする画像。ファイル、アドレス、ファイルを作る関数のどれかを渡します。PNG にしてコピーします。`text` も渡すと、貼り付ける先が表示できるほうを使います。',
+  'Told when it is on the clipboard.': 'クリップボードに入ったときに呼ばれます。',
+  'Told what the browser said when nothing was copied, and what that means: `denied`, `unsupported` or `failed`. The words are shown here already.':
+    'コピーできなかったときに、ブラウザーが返したエラーと、その理由（`denied`、`unsupported`、`failed` のどれか）を受け取ります。理由の文はこの部品がもう出しています。',
+  "Other words for the reasons: `{ unsupported: 'Select the address and copy it.' }`.":
+    "理由ごとの文を変えます。例: `{ unsupported: 'Select the address and copy it.' }`",
+  'Asks for the best the device can do, such as GPS. It takes longer and uses more of the battery.':
+    'GPS など、端末でいちばん正確な方法で調べます。時間がかかり、電池も多く使います。',
+  'How many seconds it may take after the person allowed it: 15.':
+    '使う人が許可してから、何秒まで待つか。省くと 15 です。',
+  'Takes a location that is at most so many seconds old, without measuring again: 0.':
+    'この秒数より新しい位置があれば、調べ直さずに使います。省くと 0 です。',
+  'Another way to find it, in place of the browser: for a test, or for an app in a shell of its own.':
+    'ブラウザーの代わりに現在地を調べる方法。テストや、独自の枠の中で動くアプリに使います。',
+  'Told where the device is. Nothing is sent: the app decides what to do with it.':
+    '現在地を受け取ります。どこにも送らないので、何に使うかはアプリが決めます。',
+  'Told why there is no location. The words are shown here already.':
+    '現在地が分からなかった理由を受け取ります。理由の文はこの部品がもう出しています。',
+  "Other words for the reasons: `{ denied: 'Type your address below.' }`.":
+    "理由ごとの文を変えます。例: `{ denied: 'Type your address below.' }`",
+  'Else `Use current location`.': '省くと `Use current location` です。',
+  'Said to screen readers once it is found: `Location found`.':
+    '見つかったときに読み上げソフトが読む言葉。例: `Location found`',
+  'As in `Button`.': '`Button` と同じです。',
   'What is in the file: its text, not its address.':
     'ファイルの中身のテキスト。アドレスではありません。',
   'What the file is, in a few words: the name of the table for screen readers.':
@@ -1914,8 +1942,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '行を並べ替えている列。見出しの矢印に使います。',
   'The head of a column was pressed. Without it the heads only name the columns.':
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
-  'What is copied, or a function that makes it once the button is pressed.':
-    'コピーする文字。または、ボタンを押したときにそれを作る関数。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
 };

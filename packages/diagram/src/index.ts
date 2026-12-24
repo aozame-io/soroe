@@ -6,6 +6,7 @@ export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export { drawSvg, type SvgOptions } from './draw/svg';
+export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export type { Font, Measure } from './draw/text';
 export { drawPng, type PngOptions } from './draw/png';
 export { diagramFromText, type FromTextOptions } from './written/written';

@@ -211,24 +211,23 @@ export default function Tables() {
 
 `location` を渡すと、使っている人の現在地に印が付きます。`accuracy`（メートル）を付けると誤差の幅が円で出て、場所の一覧にはそれぞれの場所までの距離が出ます。`location` が変わると、地図がそこへ移動します。
 
-地図がブラウザーに現在地を尋ねることはありません。ブラウザーは使っている人に許可を求めるので、その人がボタンを押したときに尋ねてください。ボタンは `actions` で地図の上に置けます。
+地図がブラウザーに現在地を尋ねることはありません。ブラウザーは使っている人に許可を求めるので、その人がボタンを押したときに尋ねてください。ボタンは `actions` で地図の上に置けます。Soroe UI の [`LocationButton`](./components/location.md) は、現在地を尋ね、分からなかったときは理由を表示します。
 
 ```tsx file=src/Near.tsx
 import { StreetMap, type MapLocation } from '@soroe/street-map/react';
-import { Button } from '@soroe/ui/react';
+import { LocationButton } from '@soroe/ui/react';
 import { useState } from 'react';
 
 const map = { tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' };
 
 export default function Near() {
   const [location, setLocation] = useState<MapLocation>();
-  const find = () => navigator.geolocation.getCurrentPosition(({ coords }) => setLocation(coords));
   return (
     <StreetMap
       label="Shops near you"
       map={map}
       location={location}
-      actions={<Button onClick={find}>Where am I?</Button>}
+      actions={<LocationButton onLocate={setLocation} />}
     />
   );
 }
@@ -346,4 +345,4 @@ export default function Find() {
 
 <!-- props: PlaceFieldProps -->
 
-<!-- translated from: a7ffe10ff86d -->
+<!-- translated from: b134df60c4e6 -->

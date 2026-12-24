@@ -6,6 +6,7 @@
  * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
  *   without a bundler. In hono's, `DiagramStyles` draws the CSS
  * - `styles.css`: all the CSS in one file, to link by hand
+ * - `math/`: the formulas, the same for every framework. MathJax stays an import: only an app with formulas installs it
  *
  * The framework and `@soroe/ui` stay imports: the app brings them, and the editor reads the locale from
  * the same provider as the app's other components. The few icons of the bar are put in, as `@soroe/ui`
@@ -96,6 +97,17 @@ function indexOf(files: ReadonlyMap<string, string>): string {
   return `${lines.toSorted().join('\n')}\n`;
 }
 
+async function buildMath(write: (path: string, text: string) => Promise<number>): Promise<void> {
+  const files = await outputs({
+    // What loads it, and what is loaded only then
+    entrypoints: ['mathjax.ts', 'mathjaxFormulas.ts'].map((file) => join(SRC, 'math', file)),
+    external: ['mathjax-full/*'],
+    splitting: true,
+    naming: '[name].[ext]',
+  });
+  await Promise.all(Array.from(files, ([name, js]) => write(`math/${name}`, js)));
+}
+
 export async function buildDiagram(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
@@ -134,6 +146,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
   const marked = (framework: Framework, name: string, js: string): string =>
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
+    buildMath(write),
     write('styles.css', allCss),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...FRAMEWORKS.flatMap((framework) => [

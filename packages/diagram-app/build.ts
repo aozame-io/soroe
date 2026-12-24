@@ -5,7 +5,7 @@
  * 中身から作った名前を埋める。中身が変わると名前も変わり、インストール済みのアプリが次に開いたときに新しくなる。
  */
 import { cp, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { ICONS, manifest } from './manifest';
 
@@ -17,13 +17,30 @@ async function bundle(config: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
   return built.outputs;
 }
 
+/** 束ねて配る、他の人のコードのライセンス。MathJax と、その化学式の読み取り（どちらも Apache-2.0）。 */
+async function licenses(): Promise<string> {
+  const mathjax = await Bun.resolve('mathjax-full/LICENSE', join(import.meta.dir, '../diagram'));
+  const parser = await Bun.resolve('mhchemparser/LICENSE.txt', dirname(mathjax));
+  const [first, second] = await Promise.all([Bun.file(mathjax).text(), Bun.file(parser).text()]);
+  return [
+    `mathjax-full (https://www.mathjax.org)\n\n${first}`,
+    `mhchemparser (https://github.com/mhchem/mhchemParser)\n\n${second}`,
+  ].join('\n\n');
+}
+
 export async function buildApp(outdir: string): Promise<void> {
   await rm(outdir, { recursive: true, force: true });
   await bundle({
     entrypoints: [join(SRC, 'main.ts')],
     outdir,
     publicPath: './',
-    naming: { entry: '[name]-[hash].[ext]', asset: '[name]-[hash].[ext]' },
+    // 数式を描く MathJax は大きいので、開いた図に数式があるときに読む別のファイルにする
+    splitting: true,
+    naming: {
+      entry: '[name]-[hash].[ext]',
+      asset: '[name]-[hash].[ext]',
+      chunk: 'part-[hash].[ext]',
+    },
   });
   const built = await Array.fromAsync(new Bun.Glob('*').scan({ cwd: outdir }));
   const named = (ending: string): string => {
@@ -43,6 +60,7 @@ export async function buildApp(outdir: string): Promise<void> {
           '  <link rel="icon" href="./icon-192.png" />\n    <link rel="manifest" href="./manifest.webmanifest" />\n  </head>',
         ),
     ),
+    licenses().then((text) => Bun.write(join(outdir, 'licenses.txt'), text)),
     Bun.write(join(outdir, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 2)}\n`),
     ...[...new Set(ICONS.map(({ size }) => `icon-${String(size)}.png`))].map((file) =>
       cp(join(SRC, 'icons', file), join(outdir, file)),
