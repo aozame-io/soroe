@@ -399,6 +399,13 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '列表的名称，供屏幕阅读器使用。例如 `Pages`。',
   'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
     '只显示图标。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。在会收起页面列表的 `AppLayout`（`navCollapsible="rail"`）中，会自动变成这种形式。',
+  'The few main pages, as a `BottomNav`: a bar at the bottom of a narrow window, as phone apps have it. A wide window does not show it, so the same pages belong in `nav` too.':
+    '几个主要页面（`BottomNav`）：像手机应用那样，在窄窗口的底部显示为一条栏。宽窗口不显示它，所以同样的页面也要放进 `nav`。',
+  "A link at the start of the bar that goes one level up: `{ href: '/orders', label: 'Orders' }`.":
+    "放在栏开头、回到上一级的链接：`{ href: '/orders', label: 'Orders' }`。",
+  'One or two words: it is always shown below the icon.': '一两个词：始终显示在图标下面。',
+  'The name of this part of the page: `Main pages`.': '页面这一部分的名称：`Main pages`。',
+  'Two to five places: more do not fit a phone.': '两到五个：再多手机上就放不下了。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     '页面列表（`NavList`）：显示在侧边，在小屏幕上则收进由按钮打开的 `Drawer`。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -1089,8 +1096,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` takes away the legend.': '设为 `false` 时不显示图例。',
   '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
     '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
-  'The heading of the first column of the table. Left out: "Country".':
-    '表格第一列的表头。省略时为“国家”。',
+  'The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture").':
+    '表格第一列的表头。省略时为“国家”，或 `map` 中形状的称呼（“都道府县”）。',
   'What the numbers are, such as `Users`: the heading of their column.':
     '数值表示什么，例如 `Users`：数值一列的表头。',
   'What the kinds are, such as `Plan`: the heading of their column.':
@@ -1100,8 +1107,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
   'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
     '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
-  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
-    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整张地图。",
   'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
     '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
@@ -1112,8 +1119,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '把地球展平的方式：平面的有 `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`，圆形的有 `orthographic`（从外面看地球）和 `azimuthal-equidistant`（到中心的距离准确）。省略时为保持面积的 `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
-    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`、日本的都道府县（`@soroe/maps/japan` 的 `japan`），或你自己的数据。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':

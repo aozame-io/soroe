@@ -2,6 +2,16 @@
 export type Ring = [lon: number, lat: number][];
 export type Feature = { rings: Ring[]; props: Record<string, string> };
 
+/** Twice the area of a ring, in square degrees: enough to tell large from small. */
+export function sizeOf(ring: Ring): number {
+  let sum = 0;
+  ring.forEach(([x, y], at) => {
+    const [nextX, nextY] = ring[(at + 1) % ring.length] ?? [x, y];
+    sum += x * nextY - nextX * y;
+  });
+  return Math.abs(sum);
+}
+
 function shapesOf(shp: DataView): Ring[][] {
   const shapes: Ring[][] = [];
   let at = 100;

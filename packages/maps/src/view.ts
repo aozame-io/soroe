@@ -1,5 +1,5 @@
 /** What part of the map is in the frame: the whole world, a part of it, or one country. */
-import type { MapData } from './geo/data';
+import type { MapBox, MapData } from './geo/data';
 import { discOf, latitudesOf, projectionOf, type MapProjection } from './geo/project';
 import {
   boxAround,
@@ -9,9 +9,6 @@ import {
   type DrawnShape,
   type Piece,
 } from './geo/shapes';
-
-/** A frame in degrees. Where `east` is less than `west`, the frame goes across 180°. */
-export type MapBox = { west: number; south: number; east: number; north: number };
 
 /** A place: longitude, then latitude, in degrees. */
 export type MapPlace = readonly [lon: number, lat: number];
@@ -27,7 +24,7 @@ export type MapRegion =
 
 /**
  * What the frame is fitted to: a part of the world by its name, one shape by its code, several
- * shapes, or a frame in degrees.
+ * shapes, a frame in degrees, or a part that the map itself names (`kanto` on the map of Japan).
  */
 export type MapFocus = MapRegion | (string & {}) | readonly string[] | MapBox;
 
@@ -51,6 +48,34 @@ const isRegion = (name: string): name is MapRegion => name in REGIONS;
 
 export const regionOf = (focus: MapFocus | undefined): MapRegion | null =>
   typeof focus === 'string' && isRegion(focus) ? focus : null;
+
+/** The frame a map comes with, with the parts in it that a sheet has in an inset and a globe has not. */
+function wholeOf({ frame, insets = [] }: MapData): MapBox | undefined {
+  if (frame === undefined) return undefined;
+  const boxes = [frame, ...insets.map(({ from }) => from)];
+  return {
+    west: Math.min(...boxes.map(({ west }) => west)),
+    south: Math.min(...boxes.map(({ south }) => south)),
+    east: Math.max(...boxes.map(({ east }) => east)),
+    north: Math.max(...boxes.map(({ north }) => north)),
+  };
+}
+
+/**
+ * The focus as this map understands it: without one, the frame the map comes with; and the name of a
+ * part that only this map has (its `region`) is the shapes in that part.
+ */
+export function focusOn(
+  map: MapData,
+  focus: MapFocus | undefined,
+  isRound = false,
+): MapFocus | undefined {
+  if (focus === undefined) return isRound ? wholeOf(map) : map.frame;
+  if (typeof focus !== 'string' || isRegion(focus) || map.shapes.some(({ id }) => id === focus))
+    return focus;
+  const members = map.shapes.filter(({ region }) => region === focus).map(({ id }) => id);
+  return members.length === 0 ? focus : members;
+}
 
 /** The codes that a focus names, if it names any. */
 export function idsOf(focus: MapFocus | undefined): readonly string[] | null {

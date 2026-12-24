@@ -245,6 +245,7 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - `width` は中身の幅の上限。ログインのように小さいもの 1 つなら、`width="s"` と `center`
 - `title`・`actions`・`nav` を書かなければ、バーは出ない
 - `aside` は中身の横の終わりの側に置くもう 1 つのサイド。詳細、設定、チャットなど。バーのボタンで閉じたり開いたりでき、`asideLabel` がその名前になる
+- スマホ向けには 2 つある。`tabs` に主なページの `BottomNav` を渡すと、狭い窓でだけ下に出る。`back` を渡すと、1 つ上へ戻るリンクがバーの始まりに付く
 
 ## components-applayout--aside-narrow
 
@@ -254,6 +255,10 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 
 `asideResizable` を付けると、端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します。
 `onAsideWidthChange` が幅を知らせるので、次に開いたときのために保存できます。
+
+## components-applayout--back
+
+別のページの下にあるページ。バーの始まりのリンクで 1 つ上へ戻ります。
 
 ## components-applayout--folded
 
@@ -267,6 +272,10 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 ## components-applayout--nav-collapsible
 
 `navCollapsible` を付けると、メニューのボタンが広い窓にも出て、行き先をしまえます。
+
+## components-applayout--tabs
+
+スマホのアプリの形。主なページは下のバーに並び、ページをスクロールしてもそこに残ります。広い窓には出ません。
 
 ## components-applayout--with-aside
 
@@ -2110,6 +2119,15 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 地図の国境は、その地域を実際に治めている側に合わせて引いてあります。択捉島、国後島、色丹島、歯舞群島を日本の一部として描くアプリは、
 `withNorthernTerritories` でその地図を作れます。元の地図は `light` でも `detailed` でもかまいません。
 左が `detailed` のままの地図、右が `withNorthernTerritories` で作った地図です。
+
+## maps-worldmap--prefectures
+
+日本の 47 都道府県の地図です。`map` に `@soroe/maps/japan` の `japan` を渡します。都道府県は ISO 3166-2 のコード（`JP-13`）で指します。
+`focus` を書かなくても、日本の全体が枠に収まります。
+
+## maps-worldmap--region-of-japan
+
+日本の地図では、`focus` に地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu` の 8 つです。
 
 ## diagrams-diagrameditor
 

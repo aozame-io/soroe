@@ -74,13 +74,28 @@ const entry = (framework: Framework): Record<string, string> => {
 const TEXTS = ['README.md', 'LICENSE'];
 
 /** The type of the outlines, written out: the same shape as `MapData`, without a framework's file. */
-const dataTypes = (name: string): string =>
-  `export declare const ${name}: {
+const dataTypes = (name: string): string => `export declare const ${name}: {
   source: string;
   precision: number;
-  shapes: readonly { id: string; rings: string; name?: string; region?: string }[];
+  frame?: { west: number; south: number; east: number; north: number };
+  insets?: readonly {
+    from: { west: number; south: number; east: number; north: number };
+    to: readonly [lon: number, lat: number];
+  }[];
+  heading?: Readonly<Record<string, string>>;
+  shapes: readonly {
+    id: string;
+    rings: string;
+    name?: string;
+    names?: Readonly<Record<string, string>>;
+    region?: string;
+  }[];
 };
 `;
+
+/** What a file of outlines gives: one map of its own name, and for Japan a second one. */
+const namesIn = (data: string): string[] =>
+  data === 'japan' ? [data, 'japanWithNorthernTerritories'] : [data];
 
 export async function packMaps(outdir: string): Promise<void> {
   await buildMaps(outdir);
@@ -132,7 +147,9 @@ export async function packMaps(outdir: string): Promise<void> {
   const write = (file: string, value: object): Promise<number> =>
     Bun.write(join(outdir, file), `${JSON.stringify(value, null, 2)}\n`);
   await Promise.all([
-    ...DATA.map((data) => Bun.write(join(outdir, `${data}.d.ts`), dataTypes(data))),
+    ...DATA.map((data) =>
+      Bun.write(join(outdir, `${data}.d.ts`), namesIn(data).map(dataTypes).join('')),
+    ),
     write('package.json', manifest),
     // As in @soroe/ui: Bun 1.5 keeps every stylesheet when `sideEffects` is a list, so each folder says it
     ...FRAMEWORKS.map((f) => write(`${f}/package.json`, { type: 'module', sideEffects: false })),
