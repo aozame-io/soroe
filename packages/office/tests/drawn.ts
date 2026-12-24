@@ -19,7 +19,8 @@ export async function settled(): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- one look after the other
     await Bun.sleep(LOOK);
     const now = document.body.innerHTML;
-    alike = now === before ? alike + 1 : 0;
+    const isBusy = document.querySelector('[aria-busy="true"]') !== null;
+    alike = now === before && !isBusy ? alike + 1 : 0;
     before = now;
   }
 }

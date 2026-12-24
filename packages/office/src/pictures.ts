@@ -17,6 +17,19 @@ export function pictureType(bytes: Uint8Array): string | undefined {
   return undefined;
 }
 
+/** A few kilobytes can be a picture of one color that takes gigabytes once it is unpacked. */
+const MOST_PIXELS = 100_000_000;
+
+/** Whether a picture names a size that a page can hold. Only PNG and GIF pack so tightly that it matters. */
+export function isDrawable(bytes: Uint8Array, type: string): boolean {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (type === 'image/png' && bytes.byteLength >= 24)
+    return view.getUint32(16) * view.getUint32(20) <= MOST_PIXELS;
+  if (type === 'image/gif' && bytes.byteLength >= 10)
+    return view.getUint16(6, true) * view.getUint16(8, true) <= MOST_PIXELS;
+  return true;
+}
+
 export type Pictures = {
   /** The address of a picture by the name of its part, or nothing for one that cannot be shown. */
   get: (part: string) => Promise<string | undefined>;
@@ -32,7 +45,7 @@ export function picturesOf(zip: Zip): Pictures {
     try {
       const bytes = await zip.bytes(part);
       const type = pictureType(bytes);
-      if (type === undefined || isClosed) return undefined;
+      if (type === undefined || !isDrawable(bytes, type) || isClosed) return undefined;
       const url = URL.createObjectURL(new Blob([bytes], { type }));
       urls.push(url);
       return url;

@@ -27,12 +27,16 @@ const [CELLS, PIECES] = [5, 20];
 
 export async function openDocument(
   bytes: Uint8Array<ArrayBuffer>,
-  { limits, most = MOST_BLOCKS }: { limits?: ZipLimits; most?: number } = {},
+  {
+    signal,
+    limits,
+    most = MOST_BLOCKS,
+  }: { signal?: AbortSignal; limits?: ZipLimits; most?: number } = {},
 ): Promise<WordDocument> {
   const zip = openZip(bytes, limits);
   const main = await mainPart(zip);
   const relations = await relationsOf(zip, main);
-  const document = parseXml(await zip.text(main));
+  const document = await parseXml(await zip.text(main), signal);
   const body = inside(document, 'body');
   if (document.name !== 'document' || body === undefined) throw invalid('not a document');
   const [styles, numbering, footnotes, endnotes] = await Promise.all(
@@ -49,9 +53,10 @@ export async function openDocument(
     endnote: await relationsOf(zip, partOf('endnotes')),
   };
 
+  const known = new Map<XmlNode, number>();
   const named: { kind: 'footnote' | 'endnote'; node: XmlNode }[] = [];
   const places = new Map<string, string>();
-  let [count, cells, pieces] = [0, 0, 0];
+  let [count, cells, pieces, hasLeftOut] = [0, 0, 0, false];
   const context: BlockContext = {
     styles: stylesOf(styles),
     numbers: numbersOf(numbering),
@@ -59,8 +64,13 @@ export async function openDocument(
     note(kind, id) {
       const node = written[kind].get(id);
       if (node === undefined) return undefined;
-      const known = named.findIndex((note) => note.node === node);
-      return known === -1 ? named.push({ kind, node }) - 1 : known;
+      const at = known.get(node) ?? named.length;
+      if (at === named.length) {
+        if (at >= most) return undefined;
+        known.set(node, at);
+        named.push({ kind, node });
+      }
+      return at;
     },
     places(names) {
       for (const name of names) if (!places.has(name)) places.set(name, names[0] ?? name);
@@ -73,15 +83,19 @@ export async function openDocument(
       cells += 1;
       return cells <= most * CELLS;
     },
-    piece() {
-      pieces += 1;
+    leftOut() {
+      hasLeftOut = true;
+    },
+    piece(many = 1) {
+      pieces += many;
       return pieces <= most * PIECES;
     },
   };
+  signal?.throwIfAborted();
   const blocks = blocksOf(body, {}, context);
   const notes = named.map(({ kind, node }) =>
     blocksOf(node, {}, { ...context, relations: from[kind], note: () => undefined }),
   );
-  const isCut = count > most || cells > most * CELLS || pieces > most * PIECES;
+  const isCut = hasLeftOut || count > most || cells > most * CELLS || pieces > most * PIECES;
   return { blocks, notes, isCut, places, pictures: picturesOf(zip) };
 }

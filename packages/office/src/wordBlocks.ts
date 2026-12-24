@@ -6,7 +6,7 @@ import type { Numbers } from './wordNumbers';
 import { linedBy, paragraphOf } from './wordStyles';
 import { deep, elements, flag, inside, numberOf, type XmlNode } from './xml';
 
-export type BlockContext = Omit<InlineContext, 'box' | 'place'> & {
+export type BlockContext = Omit<InlineContext, 'box' | 'fit' | 'place'> & {
   numbers: Numbers;
   /** The bookmarks of a paragraph. */
   places: (names: readonly string[]) => void;
@@ -14,9 +14,17 @@ export type BlockContext = Omit<InlineContext, 'box' | 'place'> & {
   more: () => boolean;
   /** Counts the cells of the tables in the same way. */
   cell: () => boolean;
+  /** How many tables and boxes this one is in. */
+  depth?: number;
+  /** Something was more than the page can draw. */
+  leftOut: () => void;
 };
 
 const MOST_COLUMNS = 200;
+/** Tables in tables in tables: a browser takes longer for each one around them. */
+const DEEPEST = 12;
+/** Letters in one paragraph, as many as a hundred pages have. A browser lays all of them out at once. */
+const LONGEST = 200_000;
 
 /** Whether the text has a page end in it. One that is only the start of a new paragraph is `before`. */
 const endsPage = (node: XmlNode): boolean =>
@@ -28,6 +36,7 @@ function paragraphBlocks(node: XmlNode, inherited: TextLook, context: BlockConte
   const look = { ...style.paragraph, ...paragraphOf(about) };
   const boxes: Block[] = [];
   const places: string[] = [];
+  let left = LONGEST;
   const children = inlinesOf(
     node,
     { ...inherited, ...style.text },
@@ -35,6 +44,12 @@ function paragraphBlocks(node: XmlNode, inherited: TextLook, context: BlockConte
       ...context,
       box: (content) => {
         boxes.push({ type: 'box', blocks: blocksOf(content, {}, context) });
+      },
+      fit: (text) => {
+        if (text.length > left) context.leftOut();
+        const kept = text.slice(0, left);
+        left -= kept.length;
+        return kept;
       },
       place: (name) => {
         if (name !== '') places.push(name);
@@ -76,11 +91,15 @@ function paragraphBlocks(node: XmlNode, inherited: TextLook, context: BlockConte
   return blocks;
 }
 
+/** A whole number of columns. */
+const countOf = (text: string | undefined, other: number): number =>
+  Math.min(Math.max(Math.round(numberOf(text) ?? other), 0), MOST_COLUMNS);
+
 type Placed = { cell: TableCell; column: number; goesOn: boolean };
 
 /** The cells of a row with the columns they start in. */
 function cellsOf(row: XmlNode, look: TextLook, context: BlockContext): Placed[] {
-  let column = numberOf(inside(row, 'trPr', 'gridBefore')?.attrs['val']) ?? 0;
+  let column = countOf(inside(row, 'trPr', 'gridBefore')?.attrs['val'], 0);
   const cells = elements(row).flatMap((node) =>
     node.name === 'sdt'
       ? elements(inside(node, 'sdtContent'), 'tc')
@@ -89,11 +108,12 @@ function cellsOf(row: XmlNode, look: TextLook, context: BlockContext): Placed[] 
         : [],
   );
   const drawn = cells.slice(0, MOST_COLUMNS).filter(() => context.cell());
-  return drawn.map((node) => {
+  return drawn.flatMap((node) => {
+    if (column >= MOST_COLUMNS) return [];
     const about = inside(node, 'tcPr');
     const columns = Math.min(
-      Math.max(numberOf(inside(about, 'gridSpan')?.attrs['val']) ?? 1, 1),
-      MOST_COLUMNS,
+      Math.max(countOf(inside(about, 'gridSpan')?.attrs['val'], 1), 1),
+      MOST_COLUMNS - column,
     );
     const merge = inside(about, 'vMerge');
     const goesOn = merge !== undefined && merge.attrs['val'] !== 'restart';
@@ -115,7 +135,6 @@ function cellsOf(row: XmlNode, look: TextLook, context: BlockContext): Placed[] 
 function tableOf(node: XmlNode, context: BlockContext): Table {
   const about = inside(node, 'tblPr');
   const style = context.styles.get(inside(about, 'tblStyle')?.attrs['val'], 'table');
-  const cellLines = deep(node, 'tcBorders').some((borders) => linedBy(borders) === true);
   /** The cell that a column goes on with, for cells merged downwards. */
   const above = new Map<number, TableCell>();
   const rows = elements(node).flatMap((child) =>
@@ -125,9 +144,13 @@ function tableOf(node: XmlNode, context: BlockContext): Table {
         ? [child]
         : [],
   );
+  const cellLines = (): boolean =>
+    rows.some((row) =>
+      elements(row, 'tc').some((cell) => linedBy(inside(cell, 'tcPr', 'tcBorders')) === true),
+    );
   return {
     type: 'table',
-    lined: linedBy(inside(about, 'tblBorders')) ?? style.lined ?? cellLines,
+    lined: linedBy(inside(about, 'tblBorders')) ?? style.lined ?? cellLines(),
     rows: rows.flatMap((row) => {
       const cells: TableCell[] = [];
       const placed = cellsOf(row, style.text, context);
@@ -148,9 +171,15 @@ function tableOf(node: XmlNode, context: BlockContext): Table {
 export function blocksOf(
   parent: XmlNode | undefined,
   look: TextLook,
-  context: BlockContext,
+  around: BlockContext,
 ): Block[] {
   const blocks: Block[] = [];
+  const depth = (around.depth ?? 0) + 1;
+  if (depth > DEEPEST) {
+    if (elements(parent).length > 0) around.leftOut();
+    return blocks;
+  }
+  const context = { ...around, depth };
   const read = (node: XmlNode): void => {
     switch (node.name) {
       case 'p': {

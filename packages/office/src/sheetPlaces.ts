@@ -4,7 +4,7 @@
 export type Merge = { row: number; column: number; rows: number; columns: number };
 
 /** Excel's own ends of a sheet. */
-const [MOST_ROWS, MOST_COLUMNS] = [1_048_576, 16_384];
+export const [MOST_ROWS, MOST_COLUMNS] = [1_048_576, 16_384];
 /** `B12` as a row and a column from 0. */
 export function placeOf(reference: string): { row: number; column: number } | undefined {
   const [, letters, digits] = /^\$?([a-z]{1,3})\$?(\d{1,7})$/iu.exec(reference) ?? [];

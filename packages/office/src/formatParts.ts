@@ -1,4 +1,5 @@
 /** Reads a number format of Excel (`#,##0.00;[Red]-0.0%`, `yyyy"年"m"月"`) into its pieces. */
+import { hexColor, OLD } from './colors';
 
 type DateField = 'y' | 'm' | 'd' | 'h' | 'minute' | 's' | 'g' | 'e' | 'aaa';
 
@@ -77,7 +78,9 @@ function bracket(inner: string, section: FormatSection): void {
     if (known !== undefined) section.language = known;
     return;
   }
-  const color = COLORS[inner.toLowerCase()];
+  const [, old] = /^color\s?(\d{1,2})$/iu.exec(inner) ?? [];
+  // `[Color9]` is the ninth of the 56 that Excel had before it knew themes
+  const color = old === undefined ? COLORS[inner.toLowerCase()] : hexColor(OLD[Number(old) - 1]);
   if (color !== undefined) section.color = color;
 }
 

@@ -73,7 +73,9 @@ describe('numbers', () => {
     expect(shown(-5, '[<>1]0;0')).toBe('-5');
     const options = { locale: 'en', from1904: false };
     expect(formatNumber(-1, '0;[Red]-0', options)).toEqual({ text: '-1', color: '#ff0000' });
-    expect(formatNumber(1, '[Color 5]0', options)).toEqual({ text: '1' });
+    expect(formatNumber(-1, '0;[Color9]-0', options)).toEqual({ text: '-1', color: '#800000' });
+    expect(formatNumber(-1, '0;[Color99]-0', options)).toEqual({ text: '-1' });
+    expect(formatNumber(1, '[Color 5]0', options)).toEqual({ text: '1', color: '#0000ff' });
   });
 });
 

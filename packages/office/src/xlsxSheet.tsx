@@ -20,9 +20,14 @@ export type XlsxSheetProps = {
   empty: string;
 };
 
+/** More than fits in a cell. A sheet full of the longest texts would be megabytes to lay out. */
+const MOST_LETTERS = 1000;
+
 /** One sheet as a table. Its functions stay the same while the sheet does: the table measures by them. */
 function tableOf({ book, data, locale }: XlsxSheetProps) {
-  const cell = (text: string, row: number, column: number): ReactNode => {
+  const cell = (whole: string, row: number, column: number): ReactNode => {
+    // The whole text stands below the table when the cell is chosen
+    const text = whole.slice(0, MOST_LETTERS);
     const href = data.link(row, column);
     return href === undefined ? (
       <span className={s['cell-text']}>{text}</span>

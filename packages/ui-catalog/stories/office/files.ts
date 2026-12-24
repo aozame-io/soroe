@@ -33,7 +33,7 @@ const rowsOf = (
     .join('')}</sheetData>`;
 
 /** 0 plain, 1 title, 2 head, 3 day, 4 money, 5 percent, 6 sum, 7 text that wraps, 8 link, 9 Japanese day. */
-const STYLES = `<numFmts count="3"><numFmt numFmtId="170" formatCode="mmm d, yyyy"/><numFmt numFmtId="171" formatCode="&quot;$&quot;#,##0;[Red]-&quot;$&quot;#,##0"/><numFmt numFmtId="172" formatCode="[$-411]ggge&quot;年&quot;m&quot;月&quot;d&quot;日&quot;"/></numFmts>
+const STYLES = `<numFmts count="3"><numFmt numFmtId="170" formatCode="mmm d, yyyy"/><numFmt numFmtId="171" formatCode="&quot;$&quot;#,##0;[Color9]-&quot;$&quot;#,##0"/><numFmt numFmtId="172" formatCode="[$-411]ggge&quot;年&quot;m&quot;月&quot;d&quot;日&quot;"/></numFmts>
 <fonts count="4"><font><sz val="11"/></font><font><b/><sz val="16"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/></font><font><u/><sz val="11"/><color rgb="FF1A4FD6"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F5F5B"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE4F1EF"/></patternFill></fill></fills>
 <borders count="2"><border/><border><top style="medium"><color rgb="FF1F5F5B"/></top></border></borders>

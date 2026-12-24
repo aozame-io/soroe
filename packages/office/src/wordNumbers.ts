@@ -128,15 +128,26 @@ export function signOf(text: string): string {
 type Level = { start: number; way: string; text: string; indent: number | undefined };
 type List = { counts: string; levels: Map<number, Level>; starts: Map<number, number> };
 
+/** Word has nine levels. More in a file, copied into each of its lists, would fill the memory. */
+const LEVELS = 9;
+/** Longer than any mark, which can stand in front of thousands of paragraphs. */
+const LONGEST_MARK = 100;
+
+const startIn = (node: XmlNode | undefined): number | undefined => {
+  const start = numberOf(node?.attrs['val']);
+  return start === undefined ? undefined : Math.min(Math.max(Math.round(start), 0), 1_000_000);
+};
 const levelOf = (node: XmlNode): Level => ({
-  start: numberOf(inside(node, 'start')?.attrs['val']) ?? 1,
+  start: startIn(inside(node, 'start')) ?? 1,
   way: inside(node, 'numFmt')?.attrs['val'] ?? 'decimal',
-  text: inside(node, 'lvlText')?.attrs['val'] ?? '',
+  text: (inside(node, 'lvlText')?.attrs['val'] ?? '').slice(0, LONGEST_MARK),
   indent: paragraphOf(inside(node, 'pPr')).indent,
 });
 const levelsOf = (node: XmlNode | undefined): Map<number, Level> =>
   new Map(
-    elements(node, 'lvl').map((level) => [numberOf(level.attrs['ilvl']) ?? 0, levelOf(level)]),
+    elements(node, 'lvl')
+      .slice(0, LEVELS)
+      .map((level) => [numberOf(level.attrs['ilvl']) ?? 0, levelOf(level)]),
   );
 
 export type Numbers = {
@@ -153,11 +164,11 @@ export function numbersOf(numbering: XmlNode | undefined): Numbers {
       const kind = inside(node, 'abstractNumId')?.attrs['val'] ?? '';
       const levels = new Map(kinds.get(kind));
       const starts = new Map<number, number>();
-      for (const over of elements(node, 'lvlOverride')) {
+      for (const over of elements(node, 'lvlOverride').slice(0, LEVELS)) {
         const level = numberOf(over.attrs['ilvl']) ?? 0;
         const own = inside(over, 'lvl');
         if (own !== undefined) levels.set(level, levelOf(own));
-        const start = numberOf(inside(over, 'startOverride')?.attrs['val']);
+        const start = startIn(inside(over, 'startOverride'));
         if (start !== undefined) starts.set(level, start);
       }
       return [node.attrs['numId'], { counts: kind, levels, starts }];

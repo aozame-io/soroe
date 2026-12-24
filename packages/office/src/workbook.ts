@@ -46,6 +46,9 @@ async function sharedTexts(xml: string, signal: AbortSignal | undefined): Promis
   return texts;
 }
 
+/** More tabs than anyone could look through. */
+const MOST_SHEETS = 1000;
+
 const EMPTY: Formatted = { text: '' };
 
 export async function openWorkbook(
@@ -79,7 +82,7 @@ export async function openWorkbook(
       : [];
   });
   const open = known.filter(({ state }) => state === undefined || state === 'visible');
-  const sheets = open.length === 0 ? known : open;
+  const sheets = (open.length === 0 ? known : open).slice(0, MOST_SHEETS);
   if (sheets.length === 0) throw invalid('no sheets');
   const active = numberOf(inside(book, 'bookViews', 'workbookView')?.attrs['activeTab']) ?? 0;
   const from1904 = ['1', 'true'].includes(inside(book, 'workbookPr')?.attrs['date1904'] ?? '');

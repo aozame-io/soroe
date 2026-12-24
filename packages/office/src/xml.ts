@@ -18,8 +18,8 @@ export type XmlHandlers = {
 
 /** Deeper than any real document nests its tables. Past it, reading the tree would run out of stack. */
 const DEEPEST = 400;
-/** A tree takes many times the memory of its text. The text of the Bible is 5 million letters. */
-const LARGEST_TREE = 60_000_000;
+/** A tree takes many times the memory of its text. The Bible, with a look for every verse, has a third of it. */
+const MOST_NODES = 3_000_000;
 
 const NAMED: Readonly<Record<string, string>> = {
   amp: '&',
@@ -135,6 +135,19 @@ const pause = (): Promise<void> =>
     setTimeout(resolve);
   });
 
+/** For long work: says when it has gone on for so long that the page should get a turn, and gives it one. */
+export function breather(signal: AbortSignal | undefined) {
+  let until = performance.now() + 12;
+  return {
+    isDue: (): boolean => performance.now() > until,
+    async pause(): Promise<void> {
+      await pause();
+      signal?.throwIfAborted();
+      until = performance.now() + 12;
+    },
+  };
+}
+
 /** Reads a large part to its end, a piece at a time, so that the page stays alive meanwhile. */
 export async function scanCalmly(
   xml: string,
@@ -142,24 +155,22 @@ export async function scanCalmly(
   signal: AbortSignal | undefined,
 ): Promise<void> {
   const reader = scanner(xml, on);
-  for (;;) {
-    const until = performance.now() + 12;
-    if (reader.run(() => performance.now() > until)) return;
-    // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two pieces
-    await pause();
-    signal?.throwIfAborted();
-  }
+  const breathe = breather(signal);
+  // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two pieces
+  while (!reader.run(breathe.isDue)) await breathe.pause();
 }
 
 export type XmlNode = { name: string; attrs: Attrs; children: (XmlNode | string)[] };
 
-/** A small part as a tree. */
-export function parseXml(xml: string): XmlNode {
-  if (xml.length > LARGEST_TREE) throw new OfficeError('large', `a part of ${xml.length} letters`);
+/** A part as a tree. A large one is read a piece at a time, too. */
+export async function parseXml(xml: string, signal?: AbortSignal): Promise<XmlNode> {
   const root: XmlNode = { name: '', attrs: {}, children: [] };
   const path = [root];
-  scanner(xml, {
+  let count = 0;
+  const on: XmlHandlers = {
     open(name, attrs) {
+      count += 1;
+      if (count > MOST_NODES) throw new OfficeError('large', `more than ${MOST_NODES} elements`);
       const node: XmlNode = { name, attrs, children: [] };
       path.at(-1)?.children.push(node);
       path.push(node);
@@ -170,7 +181,8 @@ export function parseXml(xml: string): XmlNode {
     text(text) {
       path.at(-1)?.children.push(text);
     },
-  }).run();
+  };
+  await scanCalmly(xml, on, signal);
   const [first] = elements(root);
   if (first === undefined) throw invalid('an empty part');
   return first;
@@ -192,11 +204,17 @@ export function inside(node: XmlNode | undefined, ...names: string[]): XmlNode |
   return found;
 }
 
-/** All elements of this name, however deep. */
+/** What has paragraphs and tables of its own. */
+const APART = new Set(['txbxContent', 'tc']);
+
+/**
+ * All elements of this name, however deep, but not those in a cell or a box inside. Each of these is read
+ * by itself, and tables in tables would be gone through once for every table around them.
+ */
 export function* deep(node: XmlNode, name: string): Generator<XmlNode> {
   for (const child of elements(node)) {
     if (child.name === name) yield child;
-    yield* deep(child, name);
+    if (!APART.has(child.name)) yield* deep(child, name);
   }
 }
 

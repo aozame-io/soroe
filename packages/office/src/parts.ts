@@ -22,7 +22,7 @@ export async function relationsOf(zip: Zip, part: string): Promise<Map<string, R
   const name = `${folder}_rels/${file}.rels`;
   const relations = new Map<string, Relation>();
   if (!zip.has(name)) return relations;
-  for (const { attrs } of elements(parseXml(await zip.text(name)), 'Relationship')) {
+  for (const { attrs } of elements(await parseXml(await zip.text(name)), 'Relationship')) {
     const target = attrs['Target'] ?? '';
     // The end of the type is the same in the two editions of the standard
     const type = (attrs['Type'] ?? '').split('/').at(-1) ?? '';

@@ -24,3 +24,17 @@ export function textRows(text: string, width: number, look: CellLook | undefined
   // Excel makes no row higher than 409 points
   return Math.min(Math.round(lines * line), 545);
 }
+
+/** `textRows` that measures a long text once for each width and look: a file can have one in every cell. */
+export function rowsMeasured(): typeof textRows {
+  const known = new Map<string, Map<string, number>>();
+  return (text, width, look) => {
+    if (look?.wrap !== true || text.length < 50) return textRows(text, width, look);
+    const key = `${width} ${look.size ?? ''} ${look.bold}`;
+    const own = known.get(text) ?? new Map<string, number>();
+    known.set(text, own);
+    const height = own.get(key) ?? textRows(text, width, look);
+    own.set(key, height);
+    return height;
+  };
+}

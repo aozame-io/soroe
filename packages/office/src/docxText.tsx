@@ -53,11 +53,14 @@ export function PlaceLink(props: { to: string; id?: string; label?: string; chil
 function Picture({ view, inline }: { view: DocxView; inline: Inline & { type: 'picture' } }) {
   const { part, alt, width, height } = inline;
   const { pictures } = view.document;
-  const [src, setSrc] = useState<string | false | undefined>(undefined);
+  const [src, setSrc] = useState<string | false | undefined>(
+    part === undefined ? false : undefined,
+  );
   useEffect(() => {
+    if (part === undefined) return undefined;
     let isOver = false;
     const load = async (): Promise<void> => {
-      const url = part === undefined ? undefined : await pictures.get(part);
+      const url = await pictures.get(part);
       if (!isOver) setSrc(url ?? false);
     };
     void load();

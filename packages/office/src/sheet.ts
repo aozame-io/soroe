@@ -1,10 +1,11 @@
 /** Reads one sheet of a workbook. The page stays alive meanwhile: a large one is read a piece at a time. */
 import { pixels, type CellLook } from './cellStyles';
 import { safeAddress, type Relation } from './parts';
-import { areaOf, placeOf, type Merge } from './sheetPlaces';
-import { textRows } from './sheetSizes';
+import { areaOf, MOST_COLUMNS, MOST_ROWS, placeOf, type Merge } from './sheetPlaces';
+import { rowsMeasured } from './sheetSizes';
 import { spillsOf } from './sheetSpills';
-import { numberOf, scanCalmly, type Attrs } from './xml';
+import { apart, widthsOf, type Span } from './sheetTidy';
+import { breather, numberOf, scanCalmly, type Attrs } from './xml';
 
 type CellValue = number | string | boolean;
 
@@ -38,18 +39,27 @@ export type SheetData = {
 /** More cells than this would take hundreds of megabytes in the page. */
 export const MOST_CELLS = 500_000;
 const MOST_MERGES = 20_000;
-/** As many as a sheet of Excel has. */
-const MOST_COLUMNS = 16_384;
+const MOST_LINKS = 50_000;
+/** What Excel itself keeps of the text of a cell. */
+const LONGEST = 32_767;
+/** Rows and columns thinner than this, thousands of them in sight, would keep the page from moving. */
+const THINNEST = 6;
 /** How far cells with only a look reach past the last one with something in it. */
 const MARGIN = 10;
 
 /** Excel writes a character that XML cannot hold as `_x000D_`. */
-export const plainText = (text: string): string =>
-  text.includes('_x')
+export const plainText = (whole: string): string => {
+  const text = whole.slice(0, LONGEST);
+  return text.includes('_x')
     ? text.replaceAll(/_x([\da-f]{4})_/giu, (_, code: string) =>
         String.fromCodePoint(Number.parseInt(code, 16)),
       )
     : text;
+};
+
+/** A length in the file as whole CSS pixels. Nothing is thinner than `THINNEST` but what is hidden. */
+const lengthOf = (length: number, most: number): number =>
+  length <= 0 ? 0 : Math.min(Math.max(Math.round(length), THINNEST), most);
 
 /** The seven pixels of a digit in Excel's own font, which the widths of columns are counted in. */
 const DIGIT = 7;
@@ -83,11 +93,15 @@ function valueOf(open: Open, shared: readonly string[]): Pick<Cell, 'value' | 'i
   return { value: numberOf(value) ?? value };
 }
 
+/** Whether a sheet has such a place. The rows of a file can carry any number. */
+const isPlace = ({ row, column }: { row: number; column: number }): boolean =>
+  row >= 0 && row < MOST_ROWS && column < MOST_COLUMNS;
+
 export async function readSheet(xml: string, about: Reading): Promise<SheetData> {
   const { shared, looks, relations, signal } = about;
   const rows = new Map<number, Map<number, Cell>>();
   const heights = new Map<number, number>();
-  const spans: { from: number; to: number; width: number }[] = [];
+  const spans: Span[] = [];
   const merges: Merge[] = [];
   const links = new Map<string, string>();
   const frozen = { rows: 0, columns: 0 };
@@ -127,11 +141,12 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
   };
 
   const openRow = (attrs: Attrs): void => {
-    const row = (numberOf(attrs['r']) ?? last.row + 2) - 1;
+    const named = numberOf(attrs['r']);
+    const row = named !== undefined && Number.isInteger(named) ? named - 1 : last.row + 1;
     last = { row, column: -1 };
     const height = numberOf(attrs['ht']);
     if (attrs['hidden'] === '1' || attrs['hidden'] === 'true') heights.set(row, 0);
-    else if (height !== undefined) heights.set(row, Math.min(Math.round(pixels(height)), 600));
+    else if (height !== undefined) heights.set(row, lengthOf(pixels(height), 600));
   };
   const openColumns = (attrs: Attrs): void => {
     const [from, to] = [numberOf(attrs['min']) ?? 1, numberOf(attrs['max']) ?? 1];
@@ -141,7 +156,7 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
     spans.push({
       from: from - 1,
       to: to - 1,
-      width: isHidden ? 0 : Math.min(Math.round((width ?? 0) * DIGIT), 1800),
+      width: isHidden ? 0 : lengthOf((width ?? 0) * DIGIT, 1800),
     });
   };
   const onOpen: Readonly<Record<string, (attrs: Attrs) => void>> = {
@@ -155,15 +170,16 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
     },
     sheetFormatPr(attrs) {
       const width = numberOf(attrs['defaultColWidth']);
-      if (width !== undefined) plainWidth = Math.min(Math.round(width * DIGIT), 1800);
+      if (width !== undefined) plainWidth = Math.max(lengthOf(width * DIGIT, 1800), THINNEST);
       const height = numberOf(attrs['defaultRowHeight']);
-      if (height !== undefined) plainHeight = Math.min(Math.round(pixels(height)), 600);
+      if (height !== undefined) plainHeight = Math.max(lengthOf(pixels(height), 600), THINNEST);
     },
     col: openColumns,
     row: openRow,
     c(attrs) {
       const place = placeOf(attrs['r'] ?? '') ?? { row: last.row, column: last.column + 1 };
       last = place;
+      if (!isPlace(place)) return;
       const look = numberOf(attrs['s']) ?? 0;
       open = { ...place, type: attrs['t'] ?? 'n', look, value: '', formula: '' };
     },
@@ -188,7 +204,7 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
     hyperlink(attrs) {
       const area = areaOf(attrs['ref']);
       const address = safeAddress(relations.get(attrs['id'] ?? '')?.address);
-      if (area !== undefined && address !== undefined)
+      if (area !== undefined && address !== undefined && links.size < MOST_LINKS)
         links.set(`${area.row} ${area.column}`, address);
     },
     drawing() {
@@ -217,15 +233,8 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
     signal,
   );
 
-  const widths = new Map<number, number>();
-  const width = (column: number): number => {
-    let found = widths.get(column);
-    if (found === undefined) {
-      found = spans.findLast(({ from, to }) => from <= column && column <= to)?.width ?? plainWidth;
-      widths.set(column, found);
-    }
-    return found;
-  };
+  const widths = widthsOf(spans);
+  const width = (column: number): number => widths.get(column) ?? plainWidth;
   // A merged title can be wider than the table under it
   for (const { row, column, columns } of merges)
     if (rows.get(row)?.get(column)?.value !== undefined)
@@ -237,8 +246,12 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
     rows: Math.max(filled.rows, Math.min(dressed.rows, filled.rows + MARGIN)),
     columns: Math.max(filled.columns, Math.min(dressed.columns, filled.columns + MARGIN)),
   };
+  const breathe = breather(signal);
+  const textRows = rowsMeasured();
   const merged = new Set(merges.map(({ row, column }) => `${row} ${column}`));
   for (const [at, row] of rows) {
+    // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two rows
+    if (breathe.isDue()) await breathe.pause();
     if (heights.has(at)) continue;
     // A row without a height is as high as its text needs, which Excel works out when it opens the file
     let height = plainHeight;
@@ -247,7 +260,10 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
         height = Math.max(height, textRows(String(value), width(column), looks[look]));
     heights.set(at, height);
   }
-  const kept = merges.filter(({ row, column }) => row < size.rows && column < size.columns);
+  const kept = apart(
+    merges.filter(({ row, column }) => row < size.rows && column < size.columns),
+    size,
+  );
   return {
     ...size,
     cell: (row, column) => rows.get(row)?.get(column),

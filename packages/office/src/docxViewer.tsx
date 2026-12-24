@@ -18,7 +18,8 @@ export type DocxViewerProps = OfficeViewerProps & {
   onLoad?: () => void;
 };
 
-const open = (bytes: Uint8Array<ArrayBuffer>): Promise<WordDocument> => openDocument(bytes);
+const open = (bytes: Uint8Array<ArrayBuffer>, signal: AbortSignal): Promise<WordDocument> =>
+  openDocument(bytes, { signal });
 const close = ({ pictures }: WordDocument): void => {
   pictures.close();
 };

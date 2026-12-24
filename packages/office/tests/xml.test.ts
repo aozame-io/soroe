@@ -13,8 +13,8 @@ import {
   type Attrs,
 } from '../src/xml';
 
-test('names lose their prefix, and texts and attributes their escapes', () => {
-  const root = parseXml(
+test('names lose their prefix, and texts and attributes their escapes', async () => {
+  const root = await parseXml(
     `\uFEFF<?xml version="1.0"?><!-- a > b --><w:p xmlns:id="x" r:id='1 > 0' b="&quot;&#x3042;&#12356;&amp;lt;&unknown;">x &lt; y<w:r/><![CDATA[<z>]]></w:p >`,
   );
   expect(root.name).toBe('p');
@@ -22,8 +22,8 @@ test('names lose their prefix, and texts and attributes their escapes', () => {
   expect(textOf(root)).toBe('x < y<z>');
 });
 
-test('elements are found by their name, near and deep', () => {
-  const root = parseXml('<a><b><c n="1"/></b>text<c n="2"/><b><c n="3"/></b></a>');
+test('elements are found by their name, near and deep', async () => {
+  const root = await parseXml('<a><b><c n="1"/></b>text<c n="2"/><b><c n="3"/></b></a>');
   expect(elements(root).map(({ name }) => name)).toEqual(['b', 'c', 'b']);
   expect(elements(root, 'b')).toHaveLength(2);
   expect(inside(root, 'b', 'c')?.attrs['n']).toBe('1');
@@ -31,8 +31,8 @@ test('elements are found by their name, near and deep', () => {
   expect(Array.from(deep(root, 'c'), ({ attrs }) => attrs['n'])).toEqual(['1', '2', '3']);
 });
 
-test('a flag is on when it is there, unless it says no', () => {
-  const root = parseXml('<a><b/><i val="0"/><u val="none"/><s val="1"/></a>');
+test('a flag is on when it is there, unless it says no', async () => {
+  const root = await parseXml('<a><b/><i val="0"/><u val="none"/><s val="1"/></a>');
   expect(['b', 'i', 'u', 's', 'x'].map((name) => flag(root, name))).toEqual([
     true,
     false,
@@ -59,8 +59,8 @@ describe('what Office does not write is refused', () => {
     [`${'<a>'.repeat(500)}${'</a>'.repeat(500)}`, 'too deep'],
     // The start of a text that grows to gigabytes by entities of its own
     ['<!DOCTYPE a [<!ENTITY b "bbbb"><!ENTITY c "&b;&b;">]><a>&c;</a>', 'DOCTYPE'],
-  ])('%p', (xml, message) => {
-    expect(() => parseXml(xml)).toThrow(message);
+  ])('%p', async (xml, message) => {
+    await expect(parseXml(xml)).rejects.toThrow(message);
   });
 });
 
