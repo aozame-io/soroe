@@ -1907,6 +1907,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始时显示的文字。省略时为应用语言的一句话，或字体包含的字符。',
   'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
     '在不向页面提供 WOFF2（Brotli）解压的浏览器（例如 Chrome）中用来解压的函数，可以来自 `brotli-dec-wasm` 这样的包。省略时，这些浏览器只显示示例。',
+  'Comments on the font and on its characters: the app keeps them, and the viewer shows them.':
+    '对字体和其中字符的评论：由应用保存，由查看器显示。',
   'The font is there: what is in it.': '字体加载完成时调用，得到它的内容。',
   'The font could not be shown: `missing`, `network` or `invalid`.':
     '字体无法显示时调用，原因是 `missing`、`network` 或 `invalid`。',

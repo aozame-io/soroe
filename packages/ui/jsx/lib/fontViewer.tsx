@@ -5,6 +5,9 @@ import { useId, useState, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { Link } from '../link';
 import { TabPanel, Tabs } from '../tabs';
+import { CommentArea } from './commentArea';
+import { CommentToggle } from './commentMarks';
+import type { Comments } from './commentTypes';
 import { useLocale, useWords } from './context';
 import { DataList } from './data';
 import { formatBytes } from './files';
@@ -13,6 +16,7 @@ import type { FontInfo, Unpack } from './fontFile';
 import { FontSample } from './fontSample';
 import { sampleFor } from './fontText';
 import { LoadError, Loading } from './loadParts';
+import { useFontComments, type FontPlace } from './useFontComments';
 import { useFontFile, type FontErrorKind, type FontSource } from './useFontFile';
 import { en, type Words } from './words';
 
@@ -30,6 +34,8 @@ export type FontViewerProps = {
    * like `brotli-dec-wasm`. Without it, those show the sample only.
    */
   unpack?: Unpack;
+  /** Comments on the font and on its characters: the app keeps them, and the viewer shows them. */
+  comments?: Comments<FontPlace> | undefined;
   /** The font is there: what is in it. */
   onLoad?: (font: FontInfo) => void;
   /** The font could not be shown: `missing`, `network` or `invalid`. */
@@ -91,12 +97,17 @@ function detailsOf(info: FontInfo, size: number, words: Words, locale: string) {
  * alone, not on the rest of the page.
  */
 export function FontViewer(props: FontViewerProps) {
-  const { src, label, sample, unpack, onLoad, onError, className } = props;
+  const { src, label, sample, unpack, comments, onLoad, onError, className } = props;
   const words = useWords();
   const locale = useLocale(props.locale);
   const id = useId();
   const [view, setView] = useState<View>('sample');
   const { state, retry } = useFontFile(src, { locale, unpack, onLoad, onError });
+  const noted = useFontComments(comments, {
+    info: state.status === 'ready' ? state.info : undefined,
+    isOnCharacters: view === 'characters',
+    onShowCharacters: () => setView('characters'),
+  });
   if (state.status !== 'ready')
     return (
       <div className={cx(s['viewer'], className)}>
@@ -120,12 +131,17 @@ export function FontViewer(props: FontViewerProps) {
     sampleFor(info.read ? [words.fontPangram, en.fontPangram] : [en.fontPangram], info.characters);
   return (
     <section
-      className={cx(s['viewer'], className)}
+      className={cx(s['viewer'], comments !== undefined && s['has-comments'], className)}
       aria-label={label ?? info.family ?? FORMATS[info.format]}
     >
-      {info.family === undefined ? null : (
+      {info.family === undefined && comments === undefined ? null : (
         <div className={s['name']}>
-          <strong>{info.family}</strong> <span>{info.style}</span>
+          <span>
+            <strong>{info.family}</strong> {info.style}
+          </span>
+          {comments === undefined ? null : (
+            <CommentToggle comments={comments} state={noted.state} />
+          )}
         </div>
       )}
       <Tabs
@@ -139,21 +155,28 @@ export function FontViewer(props: FontViewerProps) {
         selected={view}
         onSelect={setView}
       />
-      <TabPanel tabs={id} selected={view}>
-        {view === 'sample' ? (
-          <FontSample key={family} family={family} info={info} start={start} />
-        ) : null}
-        {view === 'sample' || info.read ? null : <p className={s['note']}>{words.fontUnread}</p>}
-        {view === 'characters' && info.read ? (
-          <FontCharacters
-            key={family}
-            family={family}
-            characters={info.characters}
-            locale={locale}
-          />
-        ) : null}
-        {view === 'details' ? <DataList items={detailsOf(info, size, words, locale)} /> : null}
-      </TabPanel>
+      <CommentArea {...noted.area}>
+        <div className={s['view']}>
+          <TabPanel tabs={id} selected={view}>
+            {view === 'sample' ? (
+              <FontSample key={family} family={family} info={info} start={start} />
+            ) : null}
+            {view === 'sample' || info.read ? null : (
+              <p className={s['note']}>{words.fontUnread}</p>
+            )}
+            {view === 'characters' && info.read ? (
+              <FontCharacters
+                key={family}
+                family={family}
+                characters={info.characters}
+                locale={locale}
+                noted={noted.characters}
+              />
+            ) : null}
+            {view === 'details' ? <DataList items={detailsOf(info, size, words, locale)} /> : null}
+          </TabPanel>
+        </div>
+      </CommentArea>
     </section>
   );
 }

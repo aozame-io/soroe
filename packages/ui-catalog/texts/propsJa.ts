@@ -1978,6 +1978,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '最初に出す文。省くと、アプリの言語の文か、フォントに入っている文字になります。',
   'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
     'Chrome のように、WOFF2（Brotli）の展開をページに提供していないブラウザーで使う関数。`brotli-dec-wasm` のようなパッケージで作ります。省くと、そのブラウザーでは見本だけが出ます。',
+  'Comments on the font and on its characters: the app keeps them, and the viewer shows them.':
+    'フォント全体と 1 つずつの文字へのコメント。アプリが保存し、ビューアーが表示します。',
   'The font is there: what is in it.': 'フォントを読み込めたときに、その中身を渡して呼ばれます。',
   'The font could not be shown: `missing`, `network` or `invalid`.':
     'フォントを表示できなかったときに呼ばれます。理由は `missing`、`network`、`invalid` のどれかです。',

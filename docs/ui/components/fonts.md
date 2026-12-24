@@ -59,6 +59,36 @@ license becomes a link only if it starts with `http://` or `https://`.
 
 `onError` tells why a font could not be shown: `missing`, `network` or `invalid`.
 
+## Comments
+
+With `comments`, people comment on single characters and on the font as a whole:
+
+```tsx file=src/CommentedFont.tsx
+import { FontViewer, type CommentThread, type FontPlace } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function CommentedFont() {
+  const [threads, setThreads] = useState<CommentThread<FontPlace>[]>([]);
+  const onAdd = (words: string, place: FontPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([
+      ...threads,
+      { id, place, entries: [{ id, name: 'You', mine: true, text: words }] },
+    ]);
+  };
+  return <FontViewer src="/fonts/our-font.woff" comments={{ threads, onAdd }} />;
+}
+```
+
+- Choose a character and press `Comment` below it. The plus in the list does the same while the characters show, and in the
+  sample and the details it is for the font as a whole
+- A `FontPlace` has the `character`, such as `{ character: 'Q' }`. For the font as a whole it is `{}`
+- A character with open comments has a corner turned down. Choosing a comment in the list goes to its character
+- When a newer font no longer has the character, the comment stays in the list, which says so
+- With `comments` the viewer is 560 px high, unless `className` gives another height
+
+What else `comments` takes is in [Comments](./comments.md#what-the-app-gives).
+
 ## In a file preview
 
 `fontFiles` opens fonts in a [`FilePreview`](./files.md#with-viewers), up to 50 MB: `viewers={[fontFiles]}`.
