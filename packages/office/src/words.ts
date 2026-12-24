@@ -85,7 +85,7 @@ export const ja: OfficeWords = {
   table: '表',
   pickHint: 'コメントする文字を選ぶか、段落を押してください。',
   pickCell: 'コメントするセルを押してください。',
-  commentOn: (place) => `${place}にコメント`,
+  commentOn: (place) => `${place}${/\d$/u.test(place) ? ' ' : ''}にコメント`,
   errors: {
     missing: 'ファイルが見つかりません。',
     network: 'ファイルを読み込めませんでした。接続を確かめて、もう一度試してください。',
@@ -116,7 +116,7 @@ export const zh: OfficeWords = {
   table: '表格',
   pickHint: '请选择文字，或点按要评论的段落。',
   pickCell: '请点按要评论的单元格。',
-  commentOn: (place) => `评论${place}`,
+  commentOn: (place) => `评论${/^[A-Z]/u.test(place) ? ' ' : ''}${place}`,
   errors: {
     missing: '未找到文件。',
     network: '无法加载文件。请检查网络连接后重试。',
