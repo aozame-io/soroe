@@ -25,35 +25,47 @@ export type Obstacles = {
 const OPEN: ReadonlySet<string> = new Set(['group', 'umlLifeline']);
 /** The side of a square of the sheet; each keeps a list of what reaches into it. */
 const SQUARE = 256;
+/** A box over more squares than this is not put in them, or looked up by them: there could be millions. */
+const MANY = 1024;
 
-function eachSquare({ x, y, width, height }: Box, visit: (name: string) => void): void {
-  for (let i = Math.floor(x / SQUARE); i * SQUARE <= x + width; i += 1)
-    for (let j = Math.floor(y / SQUARE); j * SQUARE <= y + height; j += 1)
-      visit(`${String(i)} ${String(j)}`);
+/** The names of the squares that the box reaches into, or none where they are too many. */
+function squaresOf({ x, y, width, height }: Box): readonly string[] | undefined {
+  const [left, top] = [Math.floor(x / SQUARE), Math.floor(y / SQUARE)];
+  const across = Math.floor((x + width) / SQUARE) - left + 1;
+  const down = Math.floor((y + height) / SQUARE) - top + 1;
+  if (across * down > MANY) return undefined;
+  const names: string[] = [];
+  for (let i = 0; i < across; i += 1)
+    for (let j = 0; j < down; j += 1) names.push(`${String(left + i)} ${String(top + j)}`);
+  return names;
 }
 
 export function obstaclesOf(family: Family, places: Iterable<Placed>): Obstacles {
   const squares = new Map<string, Obstacle[]>();
-  let order = 0;
+  const all: Obstacle[] = [];
+  /** Those over too many squares, looked at for every box. */
+  const wide: Obstacle[] = [];
   for (const placed of places) {
     if (OPEN.has(placed.shape.shape)) continue;
     const box = placed.rotation === 0 ? placed.box : boxAround(cornersOn(placed));
     if (box === undefined) continue;
-    const one = { placed, box, order };
-    order += 1;
-    eachSquare(box, (name) => {
+    const one = { placed, box, order: all.length };
+    all.push(one);
+    const names = squaresOf(box);
+    if (names === undefined) wide.push(one);
+    for (const name of names ?? []) {
       const list = squares.get(name);
       if (list === undefined) squares.set(name, [one]);
       else list.push(one);
-    });
+    }
   }
   return {
     family,
     within(box) {
-      const found = new Set<Obstacle>();
-      eachSquare(box, (name) => {
-        for (const one of squares.get(name) ?? []) if (overlaps(one.box, box)) found.add(one);
-      });
+      const names = squaresOf(box);
+      if (names === undefined) return all.filter((one) => overlaps(one.box, box));
+      const near = [...wide, ...names.flatMap((name) => squares.get(name) ?? [])];
+      const found = new Set(near.filter((one) => overlaps(one.box, box)));
       return [...found].toSorted((a, b) => a.order - b.order);
     },
   };

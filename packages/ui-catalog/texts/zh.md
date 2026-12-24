@@ -2240,6 +2240,10 @@
 
 “查找图形”会在所有类别的图形中查找。连接到生命线的消息会固定在松开时的高度。
 
+## diagrams-diagrameditor--around-shapes
+
+新画的线会绕过中间的图形；把图形移到线经过的位置时，线会改走另一条路。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。

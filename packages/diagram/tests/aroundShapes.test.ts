@@ -68,6 +68,18 @@ describe('lines around shapes', () => {
     ];
     expect(wayIn(drawing(...ENDS, ...ring, line()))).toEqual(STRAIGHT);
   });
+  test('a shape as large as a country, or far beyond all others, holds nothing up', () => {
+    // One down to just below the line, one very wide behind both ends, and one where numbers have no small steps left
+    const wall = shape('wall', { x: 220, y: -1e9, width: 40, height: 1e9 + 100 });
+    const sheet = shape('sheet', { x: -1e8, y: -1e8, width: 2e8, height: 2e8 });
+    const far = shape('far', at(1e20, 1e20));
+    const small = shape('wall', { x: 220, y: -200, width: 40, height: 300 });
+    const way = wayIn(drawing(...ENDS, small, line()));
+    expect(way).toHaveLength(4);
+    expect(wayIn(drawing(sheet, ...ENDS, wall, far, line()))).toEqual(way);
+    const apart = [shape('a', at(0, 0)), shape('b', at(1e8, 1e8))];
+    expect(wayIn(drawing(...apart, wall, line()))?.length).toBeGreaterThan(2);
+  });
   test('are kept in both kinds of files', async () => {
     const { page, ...diagram } = drawing(...ENDS, line(), line({ id: 'm', route: 'orthogonal' }));
     for (const format of ['json', 'drawio'] as const) {
