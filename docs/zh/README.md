@@ -65,6 +65,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [在 CI 中测试](./writing-tests/in-ci.md)
 - [Vitest 和 bun test](./writing-tests/integrations/vitest.md)
 - [在单元测试中使用故事](./writing-tests/integrations/stories-in-unit-tests.md)
+- [在端到端测试中使用故事](./writing-tests/integrations/stories-in-end-to-end-tests.md)
 
 ## 分享
 

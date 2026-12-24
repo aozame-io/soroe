@@ -6,6 +6,8 @@ import { useEffect, useRef, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { useWords } from './context';
+import { FileContent } from './fileContent';
+import { viewerFor, type FileSource, type FileViewer } from './fileReading';
 import { kindOf, type FileItem } from './files';
 import { FileThumbnail } from './fileThumbnail';
 import { VisuallyHidden } from './layout';
@@ -26,6 +28,10 @@ export type FilePreviewProps<T extends FileItem> = {
    * that cannot be shown: its sign and a few words stand there then.
    */
   children?: (item: T) => ReactNode;
+  /** What opens the files that `children` returns nothing for, by the ends of their names. The first that fits is used. */
+  viewers?: readonly FileViewer[];
+  /** Where the `viewers` get a file from: its address, a function that fetches it, or a `Blob`. */
+  source?: (item: T) => FileSource | undefined;
   /** The buttons at the top, such as to download and to share. */
   actions?: (item: T) => ReactNode;
 };
@@ -41,7 +47,7 @@ const TAKES_ARROWS =
  * Escape closes it. It draws the frame; what is in the file is drawn by the app.
  */
 export function FilePreview<T extends FileItem>(props: FilePreviewProps<T>) {
-  const { items, current, onCurrent, children, actions } = props;
+  const { items, current, onCurrent, children, viewers, source, actions } = props;
   const words = useWords();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const files = items.filter((item) => kindOf(item) !== 'folder');
@@ -66,6 +72,8 @@ export function FilePreview<T extends FileItem>(props: FilePreviewProps<T>) {
     step((e.key === 'ArrowRight') === isRtl ? -1 : 1);
   };
   const content = item === undefined ? undefined : children?.(item);
+  const viewer = item === undefined || isShown(content) ? undefined : viewerFor(item.name, viewers);
+  const from = item === undefined || viewer === undefined ? undefined : source?.(item);
   const place = words.outOf(at + 1, files.length);
   return (
     <dialog
@@ -91,9 +99,11 @@ export function FilePreview<T extends FileItem>(props: FilePreviewProps<T>) {
             <span className={s['actions']}>{actions?.(item)}</span>
           </div>
           {/* Another file is another element: a player stops, and the page starts at its top */}
-          <div key={item.id} className={s['content']}>
+          <div key={item.id} className={cx(s['content'], from !== undefined && s['is-filled'])}>
             {isShown(content) ? (
               content
+            ) : from !== undefined && viewer !== undefined ? (
+              <FileContent file={item} source={from} viewer={viewer} />
             ) : (
               <div className={s['none']}>
                 <FileThumbnail name={item.name} kind={item.kind} src={item.src} size="l" />
