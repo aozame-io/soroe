@@ -808,7 +808,7 @@
 - 新しいラップが上に並ぶ。各行に、そのラップにかかった時間とスタートからの時間が出る
 - `useStopwatch` は同じものを値で返す。自分で並べるときに使う
 
-## components-stopwatch--plain
+## components-stopwatch--seconds-only
 
 秒までで、ラップもありません。作業にかかった時間を見せるときの形です。
 

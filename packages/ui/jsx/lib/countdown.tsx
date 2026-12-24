@@ -46,8 +46,12 @@ export function Countdown({
 }: CountdownProps) {
   const locale = useLocale(own);
   const then = time(to);
-  const tick = useTicks(now === undefined ? (noSeconds ? 60_000 : 1000) : undefined, then);
-  const from = now === undefined ? tick : time(now);
+  const isKnown = !Number.isNaN(then);
+  // Without a moment there is nothing to wait for: a step from NaN would be no step at all
+  const every = noSeconds ? 60_000 : 1000;
+  const tick = useTicks(now === undefined && isKnown ? every : undefined, isKnown ? then : 0);
+  const given = now === undefined ? tick : time(now);
+  const from = Number.isNaN(given) ? undefined : given;
   const doneRef = useRef(onDone);
   // Only a moment that was still to come when the page was opened is told
   const waitsRef = useRef(false);
@@ -63,7 +67,7 @@ export function Countdown({
       doneRef.current?.();
     }
   }, [left]);
-  if (Number.isNaN(then)) return null;
+  if (!isKnown) return null;
   const parts = from === undefined ? undefined : untilParts(then, from);
   const units = noSeconds ? UNITS.slice(0, 3) : UNITS;
   return (

@@ -56,7 +56,7 @@ export const Default: StoryObj<StopwatchProps> = {
 };
 
 /** Whole seconds, and no laps: for how long a task took. */
-export const Plain: StoryObj<StopwatchProps> = {
+export const SecondsOnly: StoryObj<StopwatchProps> = {
   args: { precision: 'second', noLaps: true },
   play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('timer')).toHaveTextContent('0:00');

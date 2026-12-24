@@ -150,7 +150,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Counting Down': '数え続ける',
   Live: '今の時刻',
   Long: '1 時間以上',
-  Plain: '秒だけ',
+  'Seconds Only': '秒だけ',
   'Time Up': '時間になったとき',
   'Time Zones': 'タイムゾーン',
   'Until A Moment': 'ある時点まで',

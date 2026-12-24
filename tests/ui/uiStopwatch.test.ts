@@ -158,6 +158,24 @@ describe('a timer', () => {
   });
 });
 
+describe('a timer of many days', () => {
+  // A browser runs a timeout of more than 2 ** 31 - 1 ms at once
+  test('waits for its end, and does not look for it again and again', async () => {
+    const onDone = mock();
+    draw(ui.Timer, { duration: 30 * 86_400, onDone });
+    let read = 0;
+    clock.now = () => {
+      read += 1;
+      return T0;
+    };
+    button('Start').click();
+    await flush(300);
+    expect(read).toBeLessThan(10);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(buttons()[0]).toBe('Pause');
+  });
+});
+
 describe('a timer whose time is up', () => {
   // The real clock: the end is a timeout of its own
   test('tells the app once and screen readers, and starts again from the whole time', async () => {

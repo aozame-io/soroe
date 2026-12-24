@@ -27,6 +27,9 @@ export type TimerState = {
   extend: (seconds: number) => void;
 };
 
+/** The longest timeout there is, about 24.8 days: a browser runs a longer one at once. */
+const LONGEST = 2 ** 31 - 1;
+
 type Counting = { run: Run; total: number; done: boolean };
 
 const fresh = (duration: number): Counting => ({
@@ -64,7 +67,7 @@ export function useTimer({ duration, onDone }: TimerOptions): TimerState {
       const at = clock.now();
       const left = remainingAt(run, total, at);
       if (left > 0) {
-        timer = setTimeout(look, left);
+        timer = setTimeout(look, Math.min(left, LONGEST));
         return;
       }
       setState({ run: paused(run, at), total, done: true });

@@ -807,7 +807,7 @@
 - 最新的计次在最上面。每一行有这次计次用了多久，以及从开始算起的时间
 - `useStopwatch` 以值的形式给出同样的内容，用于自己的布局
 
-## components-stopwatch--plain
+## components-stopwatch--seconds-only
 
 只到秒，没有计次：用来显示一项工作花了多久。
 

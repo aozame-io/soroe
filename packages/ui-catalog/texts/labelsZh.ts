@@ -150,7 +150,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Counting Down': '继续计数',
   Live: '现在的时间',
   Long: '一小时以上',
-  Plain: '只到秒',
+  'Seconds Only': '只到秒',
   'Time Up': '时间到',
   'Time Zones': '时区',
   'Until A Moment': '距离某个时刻',

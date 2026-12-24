@@ -138,6 +138,19 @@ describe('a countdown', () => {
     expect(numbers()).toEqual(['0', '00', '00', '00']);
     expect(onDone).toHaveBeenCalledTimes(0);
   });
+  test('rests when a moment cannot be read, and shows no NaN', async () => {
+    let read = 0;
+    clock.now = () => {
+      read += 1;
+      return MOMENT;
+    };
+    draw(ui.Countdown, { to: 'not a date', label: 'Never' });
+    await flush(200);
+    expect(read).toBe(0);
+    draw(ui.Countdown, { to: TO, now: 'not a date', label: 'Unknown', locale: 'en' });
+    expect(one('[role="timer"]').textContent).not.toContain('NaN');
+    expect(one('.soroe-number').textContent).toBe('--');
+  });
   test('a moment that is no date draws nothing', () => {
     draw(ui.Countdown, { to: 'not a date', label: 'Never' });
     expect(all('[role="timer"]')).toHaveLength(0);
