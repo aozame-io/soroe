@@ -436,4 +436,4 @@ export function Regions({ rows }) {
 城市、道路、河流以及街道地图上的其他内容；在地图上放自己的点和线；上面没有列出的国家的州和省的数据（请传入自己的数据）。
 要找路的地图，请使用地图服务。
 
-<!-- translated from: 6bc45d1962e1 -->
+<!-- translated from: 87e1f3f0af84 -->

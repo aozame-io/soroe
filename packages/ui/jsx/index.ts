@@ -141,12 +141,8 @@ export {
   type ChatProps,
   type ChatSuggestionsProps,
 } from './lib/chat';
-export {
-  ChatAttachment,
-  ChatInput,
-  type ChatAttachmentProps,
-  type ChatInputProps,
-} from './lib/chatInput';
+export { ChatAttachment, type ChatAttachmentProps } from './lib/chatAttachment';
+export { ChatInput, type ChatInputProps } from './lib/chatInput';
 export * from './lib/indexVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
@@ -230,7 +226,7 @@ export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
-export { Board, type BoardColumn, type BoardProps } from './lib/board';
+export * from './lib/indexDashboard';
 export {
   Schedule,
   type ScheduleEvent,
@@ -248,5 +244,6 @@ export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } fr
 export * from './lib/indexFrame';
 export * from './lib/indexMessages';
 export * from './lib/indexEmoji';
+export * from './lib/indexFiles';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
 export * from './lib/indexKeyboard';

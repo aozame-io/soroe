@@ -284,7 +284,6 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Privacy: 'プライバシー',
   Profile: 'プロフィール',
   'Save Failed': '保存できないとき',
-  Saving: '保存中',
   Security: 'セキュリティ',
   Rows: 'いろいろな行',
   Below: '下に置く',

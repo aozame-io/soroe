@@ -18,6 +18,55 @@
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
 
+## components-filebrowser
+
+以行或平铺方式排列存储中的文件和文件夹。
+
+- 点击即可选择文件。按住 Shift、Ctrl 或 Cmd 可以选择多个。点击名称、双击、按 Enter 或轻触即可打开
+- 所有操作都可以用键盘完成：方向键、空格、F2、Delete、Ctrl+A，以及名称的开头几个字符
+- 传入 `onMove` 后可以把文件拖进文件夹，传入 `onFiles` 后可以从电脑拖入文件。并非每个人都能拖动，请在 `menu` 和按钮里也提供同样的操作
+- 它不保存文件，也不发送任何内容。这些由你的应用完成，再传入新的 `items`
+
+## components-filebrowser--tiles
+
+适合图片和视频。方向键可以向四个方向移动。
+
+## components-filebrowser--own-column
+
+`'modified'` 和 `'size'` 是现成的。自定义列的写法与 `DataTable` 相同。
+
+## components-filebrowser--on-their-way
+
+正在上传的文件会立即出现在列表中，带有 `busy` 和 `progress`。
+
+## components-filebrowser--first-load
+
+第一批文件到达之前的 `loading`。
+
+## components-filebrowser--no-files
+
+用 `empty` 说明在这里可以做什么。
+
+## components-filepreview
+
+在整个窗口中显示文件，并可以切换到下一个。
+
+- 用按钮和左右方向键依次查看 `items`。文件夹会被跳过。按 Escape 关闭
+- 组件只绘制外框。文件的内容由你的应用按种类提供：`Image`、`Video`、`PdfViewer`
+- 无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。请在 `actions` 里提供下载的方法
+
+## components-filethumbnail
+
+代表文件的小图片，或其种类的图标。
+
+- 种类根据名称末尾的扩展名判断。文件夹必须写 `kind="folder"`
+- 没有 `src`，或图片无法加载时，显示图标
+- 屏幕阅读器会读出种类。请在旁边写上名称
+
+## components-filethumbnail--every-kind
+
+图片、文件夹，以及每个种类的图标。
+
 ## components-list
 
 把同一类项目从上到下排列。有 `onLoadMore` 时，项目分批到达。
@@ -34,6 +83,18 @@
 ## components-list--load-more-button
 
 按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-selectionbar
+
+显示选择了多少行或文件，以及可以对它们做什么。
+
+- 放在 `FileBrowser` 或 `DataTable` 上方，选择 0 个时也保留：高度不变，下面的内容不会跳动。这时显示 `idle`
+- 所选数量变化时，屏幕阅读器会读出
+- 两三个操作用 `quiet` 按钮，其余放进 `Menu`
+
+## components-selectionbar--nothing-chosen
+
+没有选择任何内容时显示 `idle`。
 
 ## components-virtuallist--infinite-scroll
 
@@ -62,6 +123,34 @@
 ## icons--in-a-theme
 
 想一次改变多个图标时，在外层元素上用 CSS：颜色用 `color`，线条用 `--soroe-icon-stroke`。
+
+## examples-file-storage
+
+只用组件搭建的文件存储界面：文件夹、上传、预览、共享和回收站。复制 `stories/files/` 里的文件，并把你的请求写进 `useStorage.ts`。这个示例不会发送任何内容。
+
+## examples-file-storage--open-folder
+
+打开文件夹，再用上方的链接返回。
+
+## examples-file-storage--chosen
+
+列表上方的栏里显示可以对所选文件做的操作。
+
+## examples-file-storage--uploading
+
+正在上传的文件会立即出现在列表中。
+
+## examples-file-storage--downloading
+
+用进度条显示下载进度。切换到其他文件夹后也会一直显示，直到完成或取消。
+
+## examples-file-storage--no-preview
+
+应用无法显示的文件：显示其图标，以及下载的方法。
+
+## examples-file-storage--move
+
+不用拖动也能移动：从菜单或上方的栏里操作。
 
 ## examples-small-app
 
@@ -321,6 +410,10 @@
 ## components-chat--states
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
+
+## components-chat--loading
+
+更早的消息出现在其他消息的上方，`ChatMessages` 的 `loading` 和 `error` 也显示在那里。`ChatAttachment` 显示已到达多少（`busy`、`progress`），或没有到达的原因（`error`）。
 
 ## components-chatreactions
 
@@ -594,6 +687,14 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-drawer--busy
+
+传入 `busy` 后，对话框会一直打开，直到收到回应。这期间里面的内容都不能按。成功后会自行关闭。
+
+## components-drawer--failure
+
+没有成功时，对话框保持打开并显示 `error`，可以用同一个按钮重试。
+
 ## components-dropzone
 
 拖放文件的区域。
@@ -601,7 +702,12 @@
 - 里面有浏览器自带的"选择文件"按钮，无法拖动的人也能使用
 - 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
+- 上传期间用 `UploadList` 显示文件。传入 `busy` 后不能再添加
 - 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-dropzone--busy
+
+`busy` 期间不能再添加文件。焦点保留在浏览器的按钮上。
 
 ## components-emojipicker
 
@@ -804,6 +910,10 @@
 ## components-inlineedit--empty
 
 没有文字时，`placeholder` 说明这里该填什么。
+
+## components-inlineedit--failure
+
+保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
 
 ## components-keyboard
 
@@ -1259,6 +1369,14 @@
 
 立即生效的开关。在稍后提交的表单中，请使用复选框。
 
+## components-switch--busy
+
+正在保存更改时的样子：滑块上有圆环转动，按下不起作用，焦点保留。
+
+## components-switch--saving
+
+每次更改都会立即保存。保存期间按下不算，结束后再按才会更改。
+
 ## components-table
 
 把同类事物排在一起比较的表格。如果每个事物只有一个项目，用普通列表。
@@ -1480,6 +1598,23 @@
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
 
+## components-uploadlist
+
+选中的文件的列表，放在 `DropZone` 或 `FileField` 的下方。
+
+- 传入 `busy` 和 0 到 1 的 `progress` 时显示进度条。没有 `progress` 时，圆环会转动
+- `error` 说明文件没有到达的原因。传入 `onRetry` 后会显示重新发送的按钮
+- `onCancel` 停止正在上传的文件，`onRemove` 把文件从列表中移除
+- 已到达和失败的文件会向屏幕阅读器播报一次。它本身不发送任何内容，由应用来发送
+
+## components-uploadlist--default
+
+一个知道大小、正在上传的文件，一个不知道大小的，一个失败的，一个已到达的。
+
+## components-uploadlist--with-drop-zone
+
+与 `DropZone` 一起使用：先选的文件正在上传时，仍然可以添加文件。
+
 ## components-video
 
 带有自己按钮的视频组件，在每个浏览器中都一样。
@@ -1555,6 +1690,14 @@
 ## charts-barchart--many-rows
 
 行数多时柱子变细，只写出部分名称，在较窄的地方写得更少。没有数值的行没有柱子。
+
+## charts-barchart--loading
+
+获取数据期间，`loading` 的文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。
+
+## charts-barchart--failure
+
+`error` 说明什么没有获取到。传入 `onRetry` 后会显示重试按钮。
 
 ## charts-linechart
 
@@ -1814,6 +1957,80 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## charts-barchart--goal
+
+`marks` 在重要的数值（如目标）处画一条线。数值轴会延伸到这条线，屏幕阅读器也会读到它。
+
+## charts-linechart--before
+
+带 `dashed` 的系列画成虚线：这里是用来和本周比较的上周。
+
+## charts-donutchart
+
+用圆环显示整体中的各个部分，旁边列出每个部分的数字和占比。
+
+- 用于总和有意义的几个部分，最多约六个。小的部分合并为“其他”
+- 要比较很多项时，请用 `BarList`：长度比角度更容易比较
+- 圆环旁的列表写出了所有数字，不必把指针移上去。屏幕阅读器读的也是这个列表
+
+## charts-donutchart--reached
+
+`total` 在中间显示别的内容，`color` 用来选颜色：这里是目标的完成度。
+
+## charts-barlist
+
+排名：名称和数字，每项下面有一根用来比较的条。
+
+- 用于按访问量排列的页面、按销售额排列的商品，名称很长或行数很多也可以
+- 顺序保持传入时的样子：请自行排序，最好从大到小
+- 每个数字都写出来了，不必把指针移上去
+
+## charts-barlist--shares
+
+把 `max` 设为 1，条的长度就是占整行的比例。用 `Link` 作名称，可以前往该行的页面。
+
+## charts-heatmap
+
+用颜色显示两个维度的交叉：按星期和时段统计的订单，或第几周有多少人回来。
+
+- 数字越大颜色越深，共五级。它用来看规律：把指针移到格子上会显示确切的数字
+- 虚线格子是空缺。那里没有统计，这和零不一样
+- 数字也在“数据表”中，屏幕阅读器读的就是这张表
+
+## charts-heatmap--percent
+
+用另一种图表颜色显示 0 到 100% 的比例：首次购买几个月后仍在下单的人。
+
+## components-dashboard
+
+并排的小组件：数字、图表、列表。在 `editing` 时，每个人可以按自己的需要排列。
+
+- 拖动手柄移动小组件，拖动角落调整大小。按 Escape 取消
+- 在手柄和角落上按方向键，效果相同
+- 对于两者都不能用的人，按下手柄会出现效果相同的按钮
+
+空间足够时有四列，然后是两列、一列，顺序始终不变。小组件是应用状态中的一个列表：`onChange` 会传回整个列表，可以直接保存。
+
+## components-dashboard--actions
+
+不在编辑时，`actions` 在标题行末尾放置内容。
+
+## components-dashboard--no-widgets
+
+所有小组件都移除后，显示 `empty`。
+
+## examples-shop-overview
+
+一个小商店应用的首页，可以直接复制使用。它把带快捷选项的时间段（`DateRangePicker`）、带变化的数字（`Stat`）、`@soroe/charts` 的图表和每个人可自行排列的小组件（`Dashboard`）组合在一起，没有写任何 CSS。
+
+- 顶部的时间段对所有小组件生效，每个小组件都会与上一期比较
+- “排列”进入编辑。被移除的小组件可以用“撤销”或从菜单中找回
+- 为每个人只保存 id 和大小，所以更改标题或增加小组件都不需要迁移
+
+## examples-shop-overview--arranging
+
+排列时：每个小组件都有手柄、角落和移除按钮。
 
 ## examples-messaging-app
 

@@ -13,7 +13,7 @@ also has a table of the props, made from the source.
 ## Type something
 
 - `TextField`, `TextArea`, `NumberField`, `SearchField`, `PasswordField`, `CodeField`, `InlineEdit`: [Text and numbers](./text-fields.md)
-- `FileField`, `DropZone`: [Text and numbers](./text-fields.md#files)
+- `FileField`, `DropZone`, `UploadList`: [Text and numbers](./text-fields.md#files)
 - `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 - `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)
@@ -53,7 +53,9 @@ also has a table of the props, made from the source.
 ## Show data
 
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
+- `FileBrowser`, `FilePreview`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
+- `Dashboard`: [Dashboards](./dashboards.md)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
 - `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
 - `Image`, `Gallery`, `Carousel`, `Video`, `MiniWindowHost`: [Pictures and video](./media.md)

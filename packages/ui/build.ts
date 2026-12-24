@@ -27,6 +27,8 @@ import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { fold, isChunk } from './fold';
+
 /** The condition of `#jsx` in package.json → where the framework's JSX runtime is. */
 export const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as const;
 export type Framework = keyof typeof SOURCES;
@@ -191,7 +193,7 @@ function indexOf(files: ReadonlyMap<string, string>): string {
   const left = new Set(exportsOf(files.get('index.js') ?? ''));
   const lines: string[] = [];
   for (const [file, js] of files) {
-    if (file === 'index.js' || file.startsWith('chunk-')) continue;
+    if (file === 'index.js' || isChunk(file)) continue;
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
   }
@@ -204,7 +206,9 @@ export async function buildUi(outdir: string): Promise<void> {
     Bun.write(join(outdir, path), text);
   const [css, sources, data] = await Promise.all([
     pieces(),
-    find('*.tsx', 'lib/*.{ts,tsx}'),
+    // `lib/indexColors.ts` and the like only pass on the names of others: index.js takes those from the
+    // files with the code, which say for themselves whether they are for the browser
+    find('*.tsx', 'lib/!(index[A-Z]*).{ts,tsx}'),
     emoji(),
   ]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
@@ -257,15 +261,14 @@ export async function buildUi(outdir: string): Promise<void> {
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, named(framework) ? 'named' : 'import', ...sources).then((files) => {
         const index = indexOf(files);
-        // Each source file is an entry of the build, so that its code lands in a chunk of its own. The
-        // entry itself is only read through index.js: one that index.js does not name is never loaded.
-        const reached = (name: string): boolean =>
-          name.startsWith('chunk-') || index.includes(`'./${name}'`);
+        // Each source file is an entry of the build, so that its code lands in a file of its own. One that
+        // index.js does not name is loaded only by the others, if at all.
+        const shown = [...files.keys()].filter((name) => index.includes(`'./${name}'`));
+        const scripts = fold(files, shown, (name) => framework === 'react' && components.has(name));
         return Promise.all(
-          // One text for each name: the build's own index.js must not be written too
-          [...new Map([...files, ['index.js', index]])]
-            .filter(([name]) => name === 'index.js' || reached(name))
-            .map(([name, js]) => write(`${framework}/${name}`, marked(framework, name, js))),
+          [...scripts, ['index.js', index] as const].map(([name, js]) =>
+            write(`${framework}/${name}`, marked(framework, name, js)),
+          ),
         );
       }),
     ]),

@@ -1,0 +1,32 @@
+.bar {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-height: var(--soroe-control-xl);
+  border-radius: var(--soroe-radius-m);
+}
+
+.bar:focus {
+  outline: none;
+}
+
+.bar.is-on {
+  padding-inline: var(--soroe-space-s);
+  background: var(--soroe-accent-soft);
+}
+
+.count {
+  font-weight: var(--soroe-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  margin-inline-start: auto;
+}

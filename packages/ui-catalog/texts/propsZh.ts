@@ -1256,6 +1256,70 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '预览如何读取文本：`Markdown` 的 props，与之后显示文本的地方相同。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     '按钮的其他文字。省略时按区域设置使用英语、日语或中文。',
+  'The widgets, in their order. Plain data: save it, and hand it back the next time.':
+    '小组件，按顺序排列。它只是普通数据：保存下来，下次再传入。',
+  'What a widget shows.': '小组件显示的内容。',
+  'Whether the user can move, resize and remove the widgets now.':
+    '用户现在是否可以移动、调整大小和移除小组件。',
+  'Called with all widgets after one was moved, resized or removed.':
+    '移动、调整大小或移除某个小组件后调用，并传入全部小组件。',
+  'At the end of the line of its title, while it is not edited: a `Menu`, a `Link`.':
+    '不在编辑时，放在标题行末尾的内容，如 `Menu` 或 `Link`。',
+  'The level of the titles.': '标题的级别。',
+  'Instead of the widgets when there are none: an `Empty` that says how to add one.':
+    '没有小组件时代替显示的内容，如说明怎样添加的 `Empty`。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out.':
+    '在重要的数值（如目标）处横穿图表的线。数值轴会延伸到这些线，除非它们在 `min` 或 `max` 之外。',
+  'What is compared, in a few words: the name of the list for screen readers.':
+    '用几个词说明比较的是什么：屏幕阅读器读出的列表名称。',
+  'In the order they are shown: sort them yourself, best with the largest first.':
+    '按显示的顺序。请自行排序，最好从大到小。',
+  'How numbers are written: options of `Intl.NumberFormat`, or a function.':
+    '数字的写法：`Intl.NumberFormat` 的选项，或一个函数。',
+  'The number that fills the whole line, such as 1 for shares. Left out, the largest.':
+    '占满整行的数值，例如比例用 1。省略时为最大的数值。',
+  'The color of all bars. Left out, the first chart color.':
+    '所有条形的颜色。省略时为第一种图表颜色。',
+  'What the chart shows, in a few words: its name for screen readers.':
+    '用几个词说明图表显示的内容：屏幕阅读器读出的名称。',
+  'The parts, best from the largest to the smallest. Up to about six; put the rest together.':
+    '各个部分，最好从大到小。最多约六个，其余的合并成一个。',
+  'In the middle of the ring. Left out, the sum of the parts.':
+    '圆环中间的内容。省略时为各部分之和。',
+  'Small, under the number in the middle: what it counts, such as `Orders`.':
+    '中间数字下方的小字：数的是什么，如 `Orders`。',
+  'The names of the columns, from start to end: the hours of a day.':
+    '各列的名称，从头到尾，如一天中的各个小时。',
+  'From top to bottom: the days of a week.': '各行，从上到下，如一周的各天。',
+  'The number with the lightest color. Left out, the smallest there is.':
+    '颜色最浅的数值。省略时为现有的最小值。',
+  'The number with the strongest color. Left out, the largest there is.':
+    '颜色最深的数值。省略时为现有的最大值。',
+  'The heading of the first column of the table: what the rows are, such as `Day`.':
+    '表格第一列的标题：各行是什么，如 `Day`。',
+  'What it shows. A heading, and the name of its handle.':
+    '显示的是什么。它是标题，也是拖动手柄的名称。',
+  'How many of the four columns it takes, 1 to 4. Left out, 1.':
+    '占四列中的几列，1 到 4。省略时为 1。',
+  'How many rows it takes, 1 to 4. Left out, 1. A row grows with what is in it.':
+    '占几行，1 到 4。省略时为 1。行高会随内容增加。',
+  'For what says its title itself, such as a `Stat`: the title shows only while `editing`.':
+    '用于自己会显示标题的内容，如 `Stat`：标题只在 `editing` 时显示。',
+  'Periods to choose with one press, beside the calendar: `Last 7 days`, `This month`.':
+    '日历旁边一按即选的时间段，如 `Last 7 days`、`This month`。',
+  'In a line chart, a broken line: for what is not measured now, such as last month or a forecast.':
+    '在折线图中画成虚线：用于不是当前测得的数据，如上个月或预测。',
+  'What it is, written on the line: `Goal`.': '这条线是什么，写在线上，如 `Goal`。',
+  'Left out, the color of the text.': '省略时为文字的颜色。',
+  'Its name.': '名称。',
+  'Its name. A `Link` makes the way to its page.': '名称。传入 `Link` 就能前往对应的页面。',
+  'A color of its own, such as for the one that is meant.':
+    '这一行单独的颜色，例如用于要突出的那一个。',
+  'One of the eight chart colors by its number, or any CSS color.':
+    '八种图表颜色之一的编号，或任意 CSS 颜色。',
+  'Its name, at the start of the line: `Mon`.': '写在行首的名称，如 `Mon`。',
+  'One number for each column, in their order. `null` is a gap: nothing was counted.':
+    '每列一个数字，按列的顺序。`null` 是空缺：没有统计。',
   'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
     '编辑框的 id。`FormField` 会给出它，并为编辑框命名：`(control) => <RichTextEditor {...control} />`。',
   'The name for screen readers, where no `FormField` names the field.':
@@ -1369,6 +1433,101 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '打开的地址：`/files`、`/files/photos`、`/starred` 或 `/trash`。',
+  'The file that the preview shows at first.': '最初在预览中显示的文件。',
+  'What is in the storage at first.': '最初存有的文件。',
+  'What the files are, for screen readers: the name of the folder.':
+    '这些文件是什么，供屏幕阅读器使用：填写文件夹的名称。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "打开的文件夹里的内容：文件，以及其中的文件夹（`kind: 'folder'`）。",
+  'Rows with columns, or tiles with pictures.': '带有列的行，或带图片的平铺。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    '文件或文件夹被打开时：点击名称、双击、按 Enter 或轻触都会调用。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '所选文件的 id。传入 `onSelect` 后，每个文件都有复选框。',
+  'The columns of the list after the name.': '列表中名称之后的列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省略时由组件记住使用者选择的顺序。`null` 表示不排序，按 `items` 的顺序显示。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '由组件记住顺序时的初始顺序。省略时按名称排序。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    '文件的操作：由 `MenuItem` 组成。用行尾的按钮或右键点击打开。如果文件是多个所选文件之一，`items` 就是所有所选文件。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    '文件被拖入列表中的文件夹时。并非每个人都能拖动，请在 `menu` 里也提供同样的操作。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    '从电脑拖来的文件被放到列表或其中的文件夹上时。如果放下的是文件夹，其中的文件会逐个列出，并带有它们在文件夹里的路径。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    '文件有了新名称时。传入后，按 F2 会把名称变成输入框。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名称当前为输入框的文件的 id，用于从 `menu` 开始重命名。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名称输入框打开时（传入该文件的 id）和结束时（`undefined`）调用。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '在所选文件上按下 Delete 键时。请先确认，或提供撤销的方法。',
+  'Shown when there are no files: an `Empty`.': '没有文件时显示的内容：传入 `Empty`。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日期、大小和排序所用的语言，例如 `ja`。省略时使用 `UiProvider` 的语言。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '依次查看的文件，顺序与列表相同。文件夹会被跳过。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '要显示的文件的 id。省略时预览处于关闭状态。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '切换到其他文件时收到它的 id；关闭时为 `undefined`。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    '文件的内容，按种类返回 `Image`、`Video`、`PdfViewer` 等。无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。',
+  'The buttons at the top, such as to download and to share.': '顶部的按钮，例如下载和共享。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省略时根据名称末尾的扩展名判断。文件夹必须写 `folder`。',
+  'A small picture of what is in it.': '表示内容的小图片。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` 适合一行文字，`m` 适合列表的行，`l` 像平铺那样占满可用宽度。',
+  'How many are chosen. With 0 the bar shows `idle`.': '所选的数量。为 0 时显示 `idle`。',
+  'Lets go of all of them.': '取消全部选择时调用。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '可以对它们做的操作：使用 `quiet` 的 `Button`，放不下的放进 `Menu`。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '没有选择任何内容时在同一位置显示的内容，例如筛选器。',
+  'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
+    '已确认的操作正在进行。省略时，确认后对话框就会关闭。只要传入（`false` 也算），对话框就会保持打开：为 `true` 期间里面的内容都不能按，结束后自行关闭；有 `error` 时则保持打开。',
+  'Why it did not work, for the user. It shows over the buttons, and is read at once.':
+    '没有成功的原因，写给用户看。显示在按钮上方，并立即朗读。',
+  'Files are on their way, and no more can be added until that is over. Where more can be, leave it out and show each file in an `UploadList`.':
+    '文件正在上传，结束之前不能再添加。如果允许添加，请省略它，并用 `UploadList` 显示每个文件。',
+  'The new text is being saved: it shows already, and cannot be changed until that is over.':
+    '正在保存新的文字：它已经显示出来，结束之前不能修改。',
+  'Why it could not be saved, for the user. `value` shows again, and the field starts with the text that was not saved.':
+    '没有保存成功的原因，写给用户看。会重新显示 `value`，输入框从没有保存成功的文字开始。',
+  'The change is being saved: its knob turns, and a press does nothing until that is over. It keeps the focus, which a `disabled` one loses.':
+    '正在保存更改：滑块上有圆环转动，结束之前按下不起作用。与 `disabled` 不同，它会保留焦点。',
+  'What it does is going on: it turns, and another press does nothing. As in `Button`.':
+    '按下后的操作正在进行：圆环转动，再次按下不起作用。与 `Button` 相同。',
+  'What the files are, for screen readers: `Attachments`.':
+    '这些是什么文件，供屏幕阅读器使用：`Attachments`。',
+  'With it, a file that is on its way can be stopped.': '传入后，可以停止正在上传的文件。',
+  'With it, a file with an `error` gets a button that sends it again.':
+    '传入后，带有 `error` 的文件会有一个重新发送的按钮。',
+  'With it, a file that is not on its way can be taken off the list.':
+    '传入后，不在上传中的文件可以从列表中移除。',
+  'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
+    '正在获取数据：传入 `true`，或用来说明的文字。还没有行时，文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。',
+  'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
+    '数据没有获取到时写给用户的句子。优先于 `loading`。',
+  'What shows in place of the plot when there is no row, and nothing is loading or failed.':
+    '没有行，并且既不在加载也没有失败时，代替图表显示的内容。',
+  'More about it, such as the size.': '关于它的更多信息，例如大小。',
+  'A small picture of it. Without one, the sign of a file shows.': '它的小图。没有时显示文件图标。',
+  'It is on its way.': '正在上传。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
+    '已到达多少，从 0 到 1。省略时，用转动的圆环代替进度条。',
+  'Why it did not arrive, for the user: `The connection was lost.`':
+    '没有到达的原因，写给用户看：`The connection was lost.`',
+  'It is on its way to the server.': '正在发送到服务器。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns.':
+    '已到达多少，从 0 到 1。省略时显示转动的圆环。',
+  'Why it did not arrive, for the user. It shows in place of the `detail`.':
+    '没有到达的原因，写给用户看。代替 `detail` 显示。',
+  'With an `error`, a button that sends it again.': '与 `error` 一起传入时，显示重新发送的按钮。',
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
@@ -1445,6 +1604,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
   'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
     '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed.':
+    '用于浏览器无法显示的文件，例如 HEIC：拿到文件的地址，返回浏览器能显示的图片的地址或内容。只在浏览器显示失败之后才会调用。',
   'A button that takes a photo with the camera of the device, where it has one.':
     '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
   'A line below the buttons: `PNG, JPEG or WebP`.':

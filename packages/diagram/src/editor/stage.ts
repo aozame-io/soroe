@@ -18,11 +18,13 @@ import { gridMarks } from './gridMarks';
 import { pressKey } from './keys';
 import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
+import { isBeside } from './panelKeys';
 import { meant, thingAt } from './picking';
 import { picturesOf } from './pictures';
 import { placing } from './placing';
 import { aimAt } from './ports';
 import { beginPress } from './pressing';
+import { createSight } from './sight';
 import { createTyping } from './typing';
 
 type StageClasses = {
@@ -44,6 +46,8 @@ export type StageOptions = {
   noPicture: () => void;
   /** Ctrl+F: the field to look for a text in. */
   search: () => void;
+  /** The whole editor, with the panels. The keys with Ctrl work in all of it. */
+  whole: HTMLElement | null;
 };
 export type Stage = {
   readonly editor: Editor;
@@ -85,6 +89,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let pressed: string | undefined;
   let map: Minimap | undefined;
 
+  const sight = createSight();
   const draw = (): void => {
     frame = 0;
     if (paper === undefined || over === undefined || !hasAppeared) return;
@@ -92,6 +97,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     const scene = editor.scene();
     const shown = editor.page();
     const { scale } = view;
+    const seen = sight(scene, view, screen());
     const transform = `scale(${String(scale)}) translate(${String(-view.x)} ${String(-view.y)})`;
     paint(
       paper,
@@ -100,7 +106,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         { style: shown.background === undefined ? undefined : `background: ${shown.background}` },
         [
           ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
-          mark('g', { transform }, scene.marks, 'things'),
+          mark('g', { transform }, seen.marks, 'things'),
         ],
       ),
     );
@@ -110,6 +116,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         overlayOf({
           scene,
           view,
+          seen: seen.has,
           // What was undone a moment ago has no frame any more
           selection: editor.selection().filter((id) => scene.family.byId.has(id)),
           guides,
@@ -221,15 +228,17 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     },
     { signal },
   );
-  host.addEventListener(
+  const { whole, search } = options;
+  (whole ?? host).addEventListener(
     'keydown',
     (event) => {
       if (isField(event.target)) return;
+      const isHere = event.target instanceof Node && host.contains(event.target);
+      const isShortcut = event.ctrlKey || event.metaKey;
+      if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
       delete host.dataset['pointer'];
       const save = options.save();
-      if (
-        pressKey({ editor, commands, cancel: gestures.cancel, save, search: options.search }, event)
-      )
+      if (pressKey({ editor, commands, cancel: gestures.cancel, save, search }, event))
         event.preventDefault();
     },
     { signal },
@@ -243,7 +252,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   const onPictures = (files: readonly Blob[], point?: Point): void => {
     void addPictures(files, point);
   };
-  holdClipboard(host, { editor, commands, onPictures, signal });
+  holdClipboard(host, { editor, commands, onPictures, whole, signal });
   holdFiles(host, {
     over(at) {
       const isFree = at !== undefined && !editor.state().fixed;

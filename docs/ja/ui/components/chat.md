@@ -95,7 +95,9 @@ export default function Streaming({ question, answer, isArriving, onAsk, onStop 
 - `busy`: 自分のメッセージを送っている途中です。少し時間がかかったときだけ、メッセージの下に送信中と出ます
 - `error`: うまくいかなかったことと、次にすることを書きます。`onRetry` があると、横にやり直すボタンが出ます
 
-読み込んでいる途中の履歴や、古いメッセージを読み込むボタンは、`ChatMessages` の最初の子として入れます。
+古いメッセージを読み込んでいる間は、`ChatMessages` に `loading` を渡します。読み込めなかったときは `error` と `onRetry` を渡します。どちらも
+ほかのメッセージの上に出ます。あとから届いた古いメッセージは、新しいメッセージのようには読み上げられません。古いメッセージを読み込むボタンは、
+最初の子として入れます。
 
 ## 入力欄 {#the-field}
 
@@ -153,6 +155,9 @@ export default function WithFiles() {
 
 マイクなどのほかのボタンは `tools` に入れます。
 
+ファイルを送っている間は `ChatAttachment` に `busy` を渡します。どこまで送れたかが分かるときは、`progress` に 0 から 1 までの数を渡します。
+`error` には送れなかった理由を書きます。`onRetry` を渡すと、やり直すボタンが出ます。
+
 <!-- props: ChatAttachment -->
 
 ## 提案 {#suggestions}
@@ -161,4 +166,4 @@ export default function WithFiles() {
 
 <!-- props: ChatSuggestions -->
 
-<!-- translated from: 71a7783ca0aa -->
+<!-- translated from: 09fa1ecbac43 -->

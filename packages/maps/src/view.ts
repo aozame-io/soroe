@@ -58,11 +58,15 @@ export const regionOf = (focus: MapFocus | undefined): MapRegion | null =>
 /** The frame a map comes with, with the parts in it that a sheet has in an inset and a globe has not. */
 function wholeOf({ frame, insets = [] }: MapData): MapBox | undefined {
   if (frame === undefined) return undefined;
+  // Counted from the middle of the frame, so that a part across 180° is beside it
+  const middle = frame.west + spanOf(frame) / 2;
   const boxes = [frame, ...insets.map(({ from }) => from)];
+  const wests = boxes.map(({ west }) => wrap(west - middle));
+  const easts = boxes.map((box, at) => (wests[at] ?? 0) + spanOf(box));
   return {
-    west: Math.min(...boxes.map(({ west }) => west)),
+    west: middle + Math.min(...wests),
     south: Math.min(...boxes.map(({ south }) => south)),
-    east: Math.max(...boxes.map(({ east }) => east)),
+    east: middle + Math.max(...easts),
     north: Math.max(...boxes.map(({ north }) => north)),
   };
 }

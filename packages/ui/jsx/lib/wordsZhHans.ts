@@ -2,8 +2,10 @@
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
 import { zhHansCrop } from './wordsCrop';
+import { zhHansDashboard } from './wordsDashboard';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
+import { zhHansFiles } from './wordsFiles';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMessages } from './wordsMessages';
@@ -20,6 +22,8 @@ export const zhHans: Words = {
   ...zhHansEmoji,
   ...zhHansVoice,
   ...zhHansMusic,
+  ...zhHansFiles,
+  ...zhHansDashboard,
   ...zhHansMedia,
   ...zhHansVideo,
   ...zhHansKeyboard,
@@ -104,6 +108,9 @@ export const zhHans: Words = {
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
   loading: '正在加载',
   loadMore: '加载更多',
+  uploaded: (name) => `${name} 已上传`,
+  uploading: (name) => `正在上传 ${name}`,
+  cancelUpload: (name) => `取消上传 ${name}`,
   frameFailed: '页面未能加载。',
   frameOpen: '在新标签页中打开',
   frameLoad: (title) => `加载${title}`,

@@ -43,7 +43,7 @@ export default function ProfilePicture() {
 - 新しいファイルはピクセルを 1 つずつ描いて作るので、元のファイルのほかの情報は入りません。写真が持っている撮った場所と時刻も、カメラの名前も入りません
 - スマートフォンが横向きのまま保存した写真は、先に正しい向きに直します
 - 大きな写真は表示する前に小さくします（長い辺を 4,096 ピクセルまで）。スマートフォンのメモリが足りなくならないようにするためです。そのため `maxFileSize` が要ることはあまりありません
-- Safari 以外での HEIC のように、ブラウザーが開けない形式のときは、ダイアログの中に形式の名前を出して伝えます。Soroe UI は変換をしません。使う人に別のファイルを選んでもらうか、元のファイルをサーバーで受け取って変換します
+- Safari 以外での HEIC のように、ブラウザーが開けない形式のときは、ダイアログの中に形式の名前を出して伝えます。Soroe UI は変換をしません。`decode` を渡せば、アプリがブラウザーの中で変換できます（[ブラウザーが知らない形式の画像](#pictures-the-browser-does-not-know)）。渡さないときは、使う人に別のファイルを選んでもらいます
 - SVG は画像として描かれ、ピクセルになって出てきます。中のスクリプトは動きません
 
 サーバーでも確かめてください。サーバーに届くのは、クライアントが送ったものなら何でもありえます。大きさを測り、形式をバイト列から読み、ほかの人に見せる画像ならファイルを書き直します。
@@ -93,6 +93,30 @@ export default function CoverCrop() {
 - `state.status` は `'empty'`、`'loading'`、`'ready'`、`'failed'` のどれかです。`'failed'` のときは `state.error.kind` に理由が入ります。`'unsupported'` には `format` が付き、もう 1 つは `'unreadable'` です。`ImageCrop` はどちらも枠の中に出し、アドレスから読んだ画像には「やり直す」も出します
 - `toBlob` にはピクセルで表した `width`（渡さなければ、枠の中にあるピクセルをすべて書き出します）、`type`、0 から 1 までの `quality`、`background` を渡せます。`background` は JPEG の後ろに塗る色です。JPEG には透明なピクセルがありません
 
+### ブラウザーが知らない形式の画像 {#pictures-the-browser-does-not-know}
+
+iPhone の写真は HEIC であることが多く、ほとんどのブラウザーは HEIC を開けません。`AvatarUpload` の `decode` と、`useImageCrop` のオプションの `decode` には、[`Image`](./media.md#formats-the-browser-does-not-know) と同じ関数を渡せます。ファイルの場所を受け取り、ブラウザーが表示できる画像の場所か、PNG・JPEG・WebP の `Blob` を返す関数です。次の例は [heic-to](https://github.com/hoppergee/heic-to) を使います（LGPL-3.0、3 MB。HEVC には特許の条件もあります）。
+
+```tsx nocheck
+import { AvatarUpload, type ImageDecode } from '@soroe/ui/react';
+
+const heic: ImageDecode = async (src) => {
+  const { heicTo } = await import('heic-to');
+  const file = await (await fetch(src)).blob();
+  return heicTo({ blob: file, type: 'image/jpeg', quality: 0.9 });
+};
+
+export default function Photo({ save }: { save: (picture: Blob) => Promise<void> }) {
+  return (
+    <AvatarUpload name="Aiko Tanaka" onSave={save} decode={heic} accept="image/*,.heic,.heif" />
+  );
+}
+```
+
+- 呼ばれるのはブラウザーが表示に失敗したあとだけです。1 つのファイルにつき 1 回呼ばれ、`retry()` でもう一度呼ばれます。終わるまでは読み込み中のままです
+- 関数が例外を投げたときや、返したものもブラウザーが表示できないときは、`decode` がないときと同じようにダイアログの中で伝えます
+- `accept` に拡張子も書いておくと、システムが画像だと知らないファイルも選べます
+
 ### 動かす・大きさを変える・回す {#moving-zooming-and-turning}
 
 | 使うもの           | 動かす           | 大きさを変える          | 回す                                |
@@ -114,4 +138,4 @@ export default function CoverCrop() {
 
 <!-- props: ImageCrop -->
 
-<!-- translated from: e6f86019e0f4 -->
+<!-- translated from: ca96e231870e -->

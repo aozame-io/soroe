@@ -3,7 +3,7 @@ import { LineChart, type LineChartProps } from '@soroe/charts/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 
-import { DAYS, MONTHS } from './chartData';
+import { DAYS, MONTHS, THIS_WEEK } from './chartData';
 import { inEnglish } from './language';
 
 /**
@@ -71,5 +71,19 @@ export const Percent: StoryObj<LineChartProps> = {
     series: [{ key: 'share', label: 'Returned', color: 2 }],
     format: { style: 'percent', maximumFractionDigits: 1 },
     max: 0.1,
+  },
+};
+
+/** `dashed` breaks the line of a series: here last week, to compare this one with. */
+export const Before: StoryObj<LineChartProps> = {
+  args: {
+    label: 'Orders this week and last week',
+    data: THIS_WEEK,
+    x: 'day',
+    xLabel: 'Day',
+    series: [
+      { key: 'now', label: 'This week' },
+      { key: 'before', label: 'Last week', color: 7, dashed: true },
+    ],
   },
 };

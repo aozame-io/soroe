@@ -15,6 +15,7 @@ import { PLACES } from './countryPlaces';
 
 setupDom();
 const { WorldMap } = await import('../src/index');
+const { focusOn, wrap } = await import('../src/view');
 afterEach(clear);
 
 const crossings = (ring: readonly Point[], [x, y]: Point): number =>
@@ -174,5 +175,29 @@ describe('a map of one country', () => {
       expect(Number(left)).toBeWithin(x ?? 0, (x ?? 0) + (width ?? 0) + 0.1);
       expect(Number(top)).toBeWithin(y ?? 0, (y ?? 0) + (height ?? 0) + 0.1);
     }
+  });
+});
+
+describe('on a globe', () => {
+  // There are no insets there, so the frame has the parts where they really are
+  const wholeOf = (map: MapData) => {
+    const focus = focusOn(map, undefined, true);
+    if (typeof focus !== 'object' || !('west' in focus)) throw new Error('not a frame');
+    const { west, south, east, north } = focus;
+    return { west: wrap(west), across: east - west, south, north };
+  };
+
+  test('the frame of the United States goes on to Alaska across 180°, not around the globe', () => {
+    const { west, across, south, north } = wholeOf(unitedStates);
+    expect(west).toBeCloseTo(172, 6);
+    expect(across).toBeCloseTo(360 - 72 - 172, 6);
+    expect([south, north]).toEqual([18.7, 71.6]);
+  });
+
+  test('the frame of France has Guadeloupe, French Guiana and Réunion', () => {
+    const { west, across, south } = wholeOf(france);
+    expect(west).toBeLessThan(-61);
+    expect(west + across).toBeGreaterThan(55);
+    expect(south).toBeLessThan(-20);
   });
 });
