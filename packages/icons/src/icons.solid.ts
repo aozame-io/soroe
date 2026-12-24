@@ -146,6 +146,9 @@ export const PaletteSolidIcon: Icon = (props) => svg(s.palette, props, true);
 export const EyedropperSolidIcon: Icon = (props) => svg(d.eyedropper, props, true);
 export const RulerSolidIcon: Icon = (props) => svg(s.ruler, props, true);
 export const AngleSolidIcon: Icon = (props) => svg(d.angle, props, true);
+export const RotateLeftSolidIcon: Icon = (props) => svg(d.rotateLeft, props, true);
+export const RotateRightSolidIcon: Icon = (props) => svg(d.rotateRight, props, true);
+export const FlipHorizontalSolidIcon: Icon = (props) => svg(d.flipHorizontal, props, true);
 export const Rotate3dSolidIcon: Icon = (props) => svg(s.rotate3d, props, true);
 
 // Layout
@@ -197,7 +200,13 @@ export const RepeatOneSolidIcon: Icon = (props) => svg(d.repeatOne, props, true)
 export const QueueSolidIcon: Icon = (props) => svg(d.queue, props, true);
 export const VolumeSolidIcon: Icon = (props) => svg(d.volume, props, true);
 export const VolumeOffSolidIcon: Icon = (props) => svg(d.volumeOff, props, true);
+export const CaptionsSolidIcon: Icon = (props) => svg(d.captions, props, true);
+export const PictureInPictureSolidIcon: Icon = (props) => svg(d.pictureInPicture, props, true);
+export const TheaterSolidIcon: Icon = (props) => svg(d.theater, props, true);
+export const RewindSolidIcon: Icon = (props) => svg(d.rewind, props, true);
+export const FastForwardSolidIcon: Icon = (props) => svg(d.fastForward, props, true);
 export const MicSolidIcon: Icon = (props) => svg(d.mic, props, true);
+export const MicOffSolidIcon: Icon = (props) => svg(s.micOff, props, true);
 export const MusicSolidIcon: Icon = (props) => svg(d.music, props, true);
 
 // Time and places

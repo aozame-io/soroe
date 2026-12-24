@@ -1,10 +1,10 @@
 /** @jsxImportSource #jsx */
-import { DiagramEditor, type DiagramEditorProps } from '@soroe/diagram/preact';
+import { DiagramEditor, writeDrawio, type DiagramEditorProps } from '@soroe/diagram/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { empty, signIn } from './sampleDiagram';
+import { empty, order, signIn, sequence } from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -37,7 +37,7 @@ export const Default: Story = {
     drawing.focus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
-      expect(canvas.getByRole('status')).toHaveTextContent('Ellipse “Open the app”, 1 of 12'),
+      expect(canvas.getByText('Ellipse “Open the app”, 1 of 12')).toBeInTheDocument(),
     );
   }),
 };
@@ -55,6 +55,74 @@ export const Empty: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
     // The drawing is drawn at once, the bar around it when the framework comes to it
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
+  }),
+};
+
+/** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
+export const Finding: Story = {
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+    await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
+    await userEvent.type(await canvas.findByRole('textbox', { name: 'Find a text' }), 'pass');
+    await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
+  }),
+};
+
+/** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
+export const Containers: Story = {
+  args: { label: 'An order', defaultDiagram: order },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+  }),
+};
+
+/** “My shapes” keeps what is used often: choose something, press the plus sign, and put it on any page. */
+export const OwnShapes: Story = {
+  args: {
+    label: 'An order',
+    defaultDiagram: order,
+    defaultOwnShapes: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+    if (canvas.queryByRole('region', { name: 'My shapes' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign-in' })).toBeEnabled());
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    const keep = canvas.getByRole('button', { name: 'Keep what is chosen as a shape' });
+    await waitFor(() => expect(keep).toBeEnabled());
+    await userEvent.click(keep);
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
+  }),
+};
+
+/** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
+export const SequenceDiagram: Story = {
+  args: { label: 'Sign-in', defaultDiagram: sequence },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+    if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
+    await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
+    await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
   }),
 };
 

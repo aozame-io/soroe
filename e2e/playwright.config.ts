@@ -23,7 +23,7 @@ const other = webkit || firefox;
 /** e2e/fixtures/hmr を使う spec。ファイルを書き換えて dev サーバーが追いつくかを見るものなので、dev でだけ回す */
 const HMR = ['**/hmr.spec.ts', '**/managerFirstVisit.spec.ts'];
 /** Soroe UI の部品の試験。カタログの立て方では変わらないので、ビルドでだけ回す */
-const UI = ['**/uiApp.spec.ts', '**/uiIcons.spec.ts'];
+const UI = ['**/uiApp.spec.ts', '**/uiFiles.spec.ts', '**/uiIcons.spec.ts'];
 /** 合成（refs）の試験。並べる相手がビルドしたカタログなので、ビルドでだけ回す */
 const REFS = '**/refs.spec.ts';
 const chrome = process.env['BUN_CHROME_PATH'];

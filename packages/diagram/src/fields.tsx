@@ -64,6 +64,34 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
   );
 }
 
+export type TextRowProps = { label: string; value: string; onChange: (value: string) => void };
+
+/** A name with what it is called before it. An empty field changes nothing. */
+export function TextRow({ label, value, onChange }: TextRowProps) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const field = ref.current;
+    if (field !== null && field !== field.ownerDocument.activeElement) field.value = value;
+  }, [value]);
+  return (
+    <label className={s['row']}>
+      <span className={s['name']}>{label}</span>
+      <input
+        ref={ref}
+        className={s['words']}
+        defaultValue={value}
+        onInput={(event: FieldEvent) => {
+          const typed = valueOf(event).trim();
+          if (typed !== '') onChange(typed);
+        }}
+        onBlur={() => {
+          if (ref.current !== null) ref.current.value = value;
+        }}
+      />
+    </label>
+  );
+}
+
 export type ColorRowProps = {
   label: string;
   /** Nothing is no color at all, where that is allowed. */

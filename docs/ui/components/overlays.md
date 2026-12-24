@@ -155,6 +155,37 @@ With `action` the dialog sends a form instead, also before your JavaScript has l
 </ConfirmDialog>
 ```
 
+With `busy` the dialog waits for the answer of the server. Give it always, `false` too: the dialog then does not close at the press. While `busy` is
+`true` nothing in it can be pressed, and Escape does nothing. When it is over the dialog closes by itself, or stays open with the `error`. Set `busy` to
+`false` and the `error` in the same step.
+
+```tsx file=src/DeleteReport.tsx live=260
+import { Button, ConfirmDialog } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function DeleteReport() {
+  const [state, setState] = useState<'ready' | 'deleting' | 'failed'>('ready');
+  const remove = () => {
+    setState('deleting');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <>
+      <Button opens="delete-report">Delete…</Button>
+      <ConfirmDialog
+        id="delete-report"
+        title="Delete “Report.pdf”?"
+        description="It is gone for everyone, and cannot be brought back."
+        confirmLabel="Delete"
+        onConfirm={remove}
+        busy={state === 'deleting'}
+        error={state === 'failed' ? 'It could not be deleted. Try again.' : undefined}
+      />
+    </>
+  );
+}
+```
+
 <!-- props: ConfirmDialog -->
 
 ## At the side
@@ -182,6 +213,9 @@ export default function OrderDetails() {
 ```
 
 It closes when a link in it is followed, so it can hold the pages of your app. [`AppLayout`](./layout.md#the-page-around-an-app) does that for you.
+
+With `side="bottom"` it is a sheet that comes up from the bottom, as phone apps have them; see
+[Phones and tablets](../phones.md#a-sheet-from-the-bottom).
 
 <!-- props: Drawer -->
 

@@ -5,19 +5,32 @@
  */
 import { enCalc, type CalcWords } from './wordsCalc';
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
+import { enDashboard, type DashboardWords } from './wordsDashboard';
+import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enFiles, type FileWords } from './wordsFiles';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
+import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
+import { enVideo, type VideoWords } from './wordsVideo';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  MessagesWords &
+  CropWords &
+  EmojiWords &
   VoiceWords &
   MusicWords &
+  DashboardWords &
+  FileWords &
   MediaWords &
   KeyboardWords &
   TimeWords &
+  VideoWords &
   CalcWords & {
     /** Calendar */
     previousMonth: string;
@@ -54,6 +67,7 @@ export type Words = ChatWords &
     blue: string;
     colorFormat: string;
     pickFromScreen: string;
+    palette: PaletteWords;
     /** Dialogs, notices and the rest */
     close: string;
     /** The button that opens the pages of the app on a small screen, and their list. */
@@ -113,6 +127,9 @@ export type Words = ChatWords &
     picture: string;
     /** The button that loads again what could not be loaded. */
     retry: string;
+    /** UnsavedBar: what it says, and the button that puts the saved values back. */
+    unsaved: string;
+    putBack: string;
     /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
     filterBy: (column: string) => string;
     filteredBy: (column: string) => string;
@@ -125,6 +142,10 @@ export type Words = ChatWords &
     /** Lists and tables that load part by part */
     loading: string;
     loadMore: string;
+    /** UploadList: said when a file has arrived, and the names of its bar and of the button that stops it. */
+    uploaded: (name: string) => string;
+    uploading: (name: string) => string;
+    cancelUpload: (name: string) => string;
     /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
     frameFailed: string;
     frameOpen: string;
@@ -133,9 +154,15 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enMessages,
+  ...enCrop,
+  ...enEmoji,
   ...enVoice,
   ...enMusic,
+  ...enFiles,
+  ...enDashboard,
   ...enMedia,
+  ...enVideo,
   ...enKeyboard,
   ...enTime,
   ...enCalc,
@@ -170,6 +197,7 @@ export const en: Words = {
   blue: 'Blue',
   colorFormat: 'Format',
   pickFromScreen: 'Pick a color from the screen',
+  palette: paletteEn,
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
@@ -211,6 +239,8 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  unsaved: 'You have unsaved changes',
+  putBack: 'Reset',
   filterBy: (column) => `Filter by ${column}`,
   filteredBy: (column) => `Filtered by ${column}`,
   clearFilters: 'Clear filters',
@@ -219,6 +249,9 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  uploaded: (name) => `${name} uploaded`,
+  uploading: (name) => `Uploading ${name}`,
+  cancelUpload: (name) => `Cancel the upload of ${name}`,
   frameFailed: 'This page did not load.',
   frameOpen: 'Open in a new tab',
   frameLoad: (title) => `Load ${title}`,

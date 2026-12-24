@@ -15,7 +15,8 @@ export type Opened = {
 };
 
 export const canvas = (): HTMLElement => one('[role="application"]');
-export const said = (): string => one('[role="status"]').textContent;
+/** What a screen reader is told; the search has a line of its own before it. */
+export const said = (): string => all('[role="status"]').at(-1)?.textContent ?? '';
 
 /** A window of 800 × 600, which happy-dom does not lay out by itself. */
 export async function open(props: Partial<DiagramEditorProps> = {}): Promise<Opened> {

@@ -61,3 +61,7 @@ body {
 ## License
 
 MIT
+
+The names and search words of the emoji picker (`emoji/`) are data of the Unicode Consortium (emoji-test.txt of Emoji 17.0, the
+annotations of CLDR 49) under the Unicode License v3: `emoji/LICENSE-UNICODE.txt`. The fonts (`fonts/`) are under the SIL Open
+Font License 1.1: `fonts/OFL.txt`.

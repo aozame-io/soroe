@@ -241,3 +241,40 @@ test('where the build put the CSS in, it is written once, with the nonce', () =>
   expect(one('style').textContent).toBe('.soroe-chart-figure{margin:0}');
   expect(one('style').getAttribute('nonce')).toBe('abc');
 });
+
+describe('numbers that are on their way, or did not come', () => {
+  const none = { ...bar, data: [] };
+  test('with no rows, the words take the place of the plot, as high as it', () => {
+    draw(charts.BarChart, { ...none, loading: true, height: 120, empty: 'No orders yet' });
+    expect(one('figure').getAttribute('aria-busy')).toBe('true');
+    expect(one('figure').getAttribute('aria-label')).toBe('Orders by month');
+    expect(one('figure').getAttribute('style')).toContain('--plot-height: 120px');
+    expect(one('.soroe-none').textContent).toBe('Loading');
+    expect(all('.soroe-body, table')).toEqual([]);
+    draw(charts.LineChart, { ...none, loading: 'Loading the orders' });
+    expect(one('[role="status"]').textContent).toBe('Loading the orders');
+  });
+  test('an error counts before loading, with a way to try again', () => {
+    let tries = 0;
+    const onRetry = (): void => void (tries += 1);
+    draw(charts.LineChart, { ...none, loading: true, error: 'No orders came.', onRetry });
+    expect(one('figure').hasAttribute('aria-busy')).toBe(false);
+    expect(one('[role="status"]').textContent).toBe('No orders came.');
+    one('button').click();
+    expect(tries).toBe(1);
+  });
+  test('`empty` shows only when nothing is loading and nothing failed', () => {
+    draw(charts.BarChart, { ...none, empty: 'No orders yet' });
+    expect(one('.soroe-none').textContent).toBe('No orders yet');
+    draw(charts.BarChart, { ...bar, empty: 'No orders yet' });
+    expect(all('.soroe-none')).toEqual([]);
+  });
+  test('with rows, the plot stays and the words are below it', () => {
+    draw(charts.BarChart, { ...bar, loading: true });
+    expect(texts('.soroe-name')).toHaveLength(4);
+    expect(one('figure').lastElementChild?.textContent).toBe('Loading');
+    draw(charts.BarChart, { ...bar, error: 'Not all came.' });
+    expect(texts('.soroe-name')).toHaveLength(4);
+    expect(one('figure').lastElementChild?.textContent).toBe('Not all came.');
+  });
+});

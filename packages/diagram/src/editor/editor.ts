@@ -1,14 +1,16 @@
-import { begin, record, redo, settle, undo, type History } from '../canvas/history';
-import type { Selection } from '../canvas/selection';
-import type { View } from '../canvas/view';
 /**
  * The state of an editor, without a screen: the drawing with its history, the page that is shown, what is chosen, and
  * what part is in sight. The canvas (stage.ts) and the panels read it and ask it to change.
  */
+import type { Point } from '../canvas/geometry';
+import { begin, record, redo, settle, undo, type History } from '../canvas/history';
+import type { Selection } from '../canvas/selection';
+import type { View } from '../canvas/view';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { withText } from './edits';
+import { layerOf } from './layers';
 
 export type ToolName = 'select' | 'hand' | 'line';
 type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
@@ -21,6 +23,8 @@ export type EditorState = {
   /** The thing whose text is being typed. */
   readonly typing: string | undefined;
   readonly fixed: boolean;
+  /** The layer that new things go into, while it can be seen and changed. */
+  readonly layer: string | undefined;
 };
 export type EditorOptions = {
   measure: Measure;
@@ -49,6 +53,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     tool: 'select',
     typing: undefined,
     fixed: false,
+    layer: undefined,
   };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
@@ -85,6 +90,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    layer: (): string => layerOf(page(), state.layer),
     selection: (): Selection => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
     scene(): Scene {
@@ -173,5 +179,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     /** The same on a page that is not shown. */
     boundsIn: (other: Page, ids: readonly string[]) =>
       boundsOfAll(sceneOf(other, { measure, live: false }), ids),
+    /** The way that a line would have on another state of the page. */
+    wayIn: (other: Page, id: string): readonly Point[] =>
+      sceneOf(other, { measure, live: true }, scene).lines.get(id)?.points ?? [],
   };
 }

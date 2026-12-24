@@ -21,9 +21,74 @@
 
 小数点、桁区切り、マイナスの記号を言語に合わせます。ここではドイツ語です。
 
+## components-conversationlist
+
+メッセージアプリの会話の一覧です。1 行に、最後のメッセージか、入力中の表示か、書きかけの下書きと、未読の数が出ます。
+
+- 並び順はアプリが決める。ピン留めした会話を先に、その次に新しい順で渡す
+- 行はボタンで、`href` を渡すとリンクになる。アイコンと丸の意味は、読み上げソフトには言葉で伝わる
+- 会話に対する操作は、`Menu` にして `actions` に入れる
+
+## components-conversationlist--actions
+
+どの行にも、最後に `Menu` が付く。
+
+## components-conversationlist--nothing
+
+最初の会話を始める前や、検索で見つからなかったとき。
+
 ## components-datatable--load-more-button
 
 行を少しずつ読み込む表です。ここではボタンで読み込みます。こういう表の並べ替えと絞り込みは、サーバーでします。
+
+## components-filebrowser
+
+ストレージのファイルとフォルダを、行かタイルで並べる部品です。
+
+- 押すとファイルが選ばれる。Shift と、Ctrl か Cmd で複数を選べる。名前を押す、ダブルクリック、Enter、タップで開く
+- どの操作もキーボードでできる。矢印、Space、F2、Delete、Ctrl+A と、名前の最初の文字
+- `onMove` を渡すとフォルダへドラッグでき、`onFiles` を渡すとパソコンからファイルを落とせる。ドラッグできない人もいるので、同じことを `menu` とボタンでもできるようにする
+- 部品はファイルを持たず、何も送らない。アプリが送り、新しい `items` を渡す
+
+## components-filebrowser--tiles
+
+写真や動画に向く並べ方です。矢印キーは上下左右に動きます。
+
+## components-filebrowser--own-column
+
+`'modified'` と `'size'` は、はじめから使えます。自分の列は `DataTable` と同じように書きます。
+
+## components-filebrowser--on-their-way
+
+送っている途中のファイルもすぐにリストに出します。`busy` と `progress` を渡します。
+
+## components-filebrowser--first-load
+
+最初のファイルが届くまでの `loading` です。
+
+## components-filebrowser--no-files
+
+`empty` には、ここで何ができるかを書きます。
+
+## components-filepreview
+
+ファイルをウィンドウいっぱいに見せて、次のファイルへ移れる部品です。
+
+- ボタンと左右の矢印キーで `items` を順に見ていける。フォルダは飛ばす。Escape で閉じる
+- 部品が描くのは枠。ファイルの中身はアプリが種類に合わせて渡す。`Image`、`Video`、`PdfViewer` など
+- 見せられないファイルでは何も返さない。その種類の印と短い文が出る。`actions` にダウンロードのボタンを置く
+
+## components-filethumbnail
+
+ファイルを表す小さい画像か、種類の印です。
+
+- 種類は名前の終わりの拡張子から決まる。フォルダには `kind="folder"` と書く
+- `src` が無いときと、画像を読み込めないときは、印が出る
+- 読み上げソフトには種類が伝わる。名前は横に書く
+
+## components-filethumbnail--every-kind
+
+画像、フォルダと、種類ごとの印です。
 
 ## components-list
 
@@ -41,6 +106,18 @@
 ## components-list--load-more-button
 
 ボタンを押すと次の分が届きます。下のフッターにも届きます。
+
+## components-selectionbar
+
+いくつ選んだかと、選んだものに何ができるかを示すバーです。
+
+- `FileBrowser` や `DataTable` の上に置き、0 件のときも消さない。高さが変わらないので、下のものが動かない。その間は `idle` が出る
+- 選んだ数が変わると、スクリーンリーダーが読み上げる
+- よく使う 2 つか 3 つは `quiet` のボタンにして、残りは `Menu` に入れる
+
+## components-selectionbar--nothing-chosen
+
+何も選んでいない間は `idle` が出ます。
 
 ## components-virtuallist--infinite-scroll
 
@@ -69,6 +146,34 @@
 ## icons--in-a-theme
 
 まとめて変えるときは CSS で。色は `color`、線は `--soroe-icon-stroke` を、囲む要素に付けます。
+
+## examples-file-storage
+
+部品だけで作った、ファイルの保管場所の画面です。フォルダ、アップロード、プレビュー、共有、ゴミ箱があります。`stories/files/` のファイルをコピーし、サーバーへのリクエストは `useStorage.ts` に書きます。この見本は何も送りません。
+
+## examples-file-storage--open-folder
+
+フォルダを開き、上のリンクで戻ります。
+
+## examples-file-storage--chosen
+
+選んだものにできることが、リストの上のバーに出ます。
+
+## examples-file-storage--uploading
+
+送っている途中のファイルもすぐにリストに出ます。
+
+## examples-file-storage--downloading
+
+ダウンロードの進み具合をバーで見せます。別のフォルダに移っても、終わるか、やめるまで出ています。
+
+## examples-file-storage--no-preview
+
+アプリが見せられないファイルでは、種類の印とダウンロードのボタンが出ます。
+
+## examples-file-storage--move
+
+ドラッグしなくても、メニューかバーから移動できます。
 
 ## examples-small-app
 
@@ -330,6 +435,42 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 
 吹き出しの無い長い答え（`plain`）、届かなかったメッセージ（`error`。`onRetry` があるとやり直すボタンが出る）、送っている途中のメッセージ（`busy`）、届いている途中の返事。
 
+## components-chat--loading
+
+古いメッセージは、ほかのメッセージの上に届きます。`ChatMessages` の `loading` と `error` もそこに出ます。`ChatAttachment` は、どこまで届いたか（`busy`、`progress`）か、届かなかった理由（`error`）を見せます。
+
+## components-chatreactions
+
+人どうしのやり取りに要る部品です。`Chat` の部品と一緒に使い、リアクション、返信、既読、入力中の表示、メンションを足します。全部を組み合わせた画面は `Examples/Messaging app` にあります。
+
+- `ChatReactions` と `ChatReceipt` は `ChatMessage` の `actions` に、`ReactionButton` は `tools` に、`ChatQuote` は本文の先頭に置く
+- `ChatText` は、ただの文字をリンクとメンション付きで描く。`ChatInput` を `ChatMentions` で囲むと、`@` で人の一覧が開く
+- `ChatDivider` と `ChatEvent` はメッセージの間に、`ChatTyping` はメッセージの下に置く
+
+## components-chatreactions--default
+
+押すとリアクションが付き、もう一度押すと取り消せる。最後のボタンで別のリアクションを足せる。
+
+## components-chatreactions--mentions
+
+`@` で一覧が開く。矢印キーで選び、Enter か Tab で決め、Escape で閉じる。
+
+## components-chatreactions--quotes
+
+メッセージの中の引用、返信をやめるボタンが付いた入力欄の上の引用、ピン留めしたメッセージ。
+
+## components-chatreactions--receipts
+
+サーバーに届いた、相手に届いた、読まれた。グループでは、読んだ人の数か、読んだ人を出せる。
+
+## components-chatreactions--talk
+
+同じ人が続けて書いたメッセージは、名前を出さずにつなげる（`joined`）。未読の始まりは線で、会話の中の出来事は中央の小さい文字で示す。読んでいる人へのメンションは目立つ。
+
+## components-chatreactions--writing
+
+1 人、2 人、名前を並べきれない人数。誰も書いていない間も、行の高さは変わらない。
+
 ## components-choice
 
 選択肢です。1 つだけ選ぶなら `radio`、いくつでも選べるなら `checkbox`。
@@ -424,6 +565,35 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 決まった数色から選ぶだけなら `ListBox` か `Choices` にし、色の名前も書く
 - 色相環や、指して選ぶ四角、色見本だけ、透ける色にしたいときは、`ColorGroup` にパーツを置く
 - 選んだ色の上に文字を置くなら、読める濃さかどうかも確かめる
+
+## components-colorscale
+
+1 つの色から作る色です。テーマを組むときに使います。`ColorScale` は濃淡の段を、`ColorHarmony` は合う色を出し、`ColorContrast` はその色の文字が読めるかを示します。どれも `value` を渡せば単体で使え、`ColorGroup` の中ではグループの色に従います。
+
+- どの色にもコードを添え、コントラストは言葉と印でも示す。色だけでは伝えない
+- 段の明るさは見た目で等間隔。別の色でも、同じ番号の段はほぼ同じ明るさになる
+- 画面なしで値だけが要るなら、`colorScale`・`colorHarmony`・`contrastOf` が同じ結果を返す
+- 色をテーマに入れる前に、その上の文字を `ColorContrast` で確かめる
+
+## components-colorscale--contrast
+
+その色の文字が白の上で読めるか。逆に、その色の上の白い文字が読めるか。
+
+## components-colorscale--five-steps
+
+段を少なくした形。
+
+## components-colorscale--harmony
+
+合う色。どう選ぶかを一覧で変えられる。
+
+## components-colorscale--steps
+
+いちばん明るい色からいちばん暗い色までの 11 段。元の色もその 1 段で、印が付く。
+
+## components-colorscale--with-picker
+
+ピッカーと同じグループに置いた形。選んだ色に合わせて、段・合う色・コントラストが変わる。
 
 ## components-combobox
 
@@ -529,6 +699,10 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - `Drawer`: 窓の端から出る。小さい画面の行き先や、選んだ行のくわしい中身に使う
 - `ConfirmDialog`: 取り消せないことの前に聞く。題に何のことか、ボタンに何をするかを書く（「OK」にしない）。取り消せることなら、聞かずにして、`Toast` に「元に戻す」を置くほうがよい
 
+## components-drawer--bottom
+
+下から出るシート。スマホのアプリでよく見る形です。高さは中身に合わせます。つまみを下に引くと閉じ、閉じるボタンと Escape でも閉じます。
+
 ## components-drawer--confirm-open
 
 開いたままの見本。
@@ -537,6 +711,14 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 
 開いたままの見本。色やはみ出しを、自動の検査でも見る。
 
+## components-drawer--busy
+
+`busy` を渡すと、返事が届くまでダイアログは開いたままです。その間は中のものを何も押せません。うまくいくと、自分で閉じます。
+
+## components-drawer--failure
+
+うまくいかなかったときは、`error` を出して開いたままになります。同じボタンでやり直せます。
+
 ## components-dropzone
 
 ファイルを落とす場所です。
@@ -544,7 +726,38 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 中にブラウザーの「選ぶ」ボタンがあるので、つかんで動かせない人も使える
 - 落とされたものは `accept` で確かめる。合わないものは `onRefuse` に来るので、`Notice` で伝える
 - サーバーでも必ず確かめる。種類はファイルの名前から決まるだけ
+- ファイルを送っている間は `UploadList` で見せる。`busy` を渡すと、それ以上は足せなくなる
 - 場所が無いなら `FileField`。そこにも落とせる
+
+## components-dropzone--busy
+
+`busy` の間はファイルを足せません。フォーカスはブラウザーのボタンに残ります。
+
+## components-emojipicker
+
+選べる絵文字をすべて見せ、名前で検索できます。
+
+- 絵文字は端末が描く。画像もフォントも配らない。端末に絵がない絵文字は外すので、空の四角は出ない
+- 名前と検索語は英語、日本語、中国語の 3 つで、アプリの言語で決まる。ピッカーが初めて表示されるときに読み込み、ピッカーのないアプリは読み込まない
+- 検索欄では下矢印キーで絵文字へ移り、Enter で最初に見つかったものを選ぶ。絵文字の中では矢印キーで動き、Home と End で行の端へ移る
+- 最近使ったものと肌の色はアプリが持つ。`onRecentChange` と `onToneChange` を使う
+- `EmojiButton` はボタンの横にピッカーを開く。`insertAtCaret` は絵文字を入力欄に打ち込む
+
+## components-emojipicker--as-a-reaction
+
+メッセージの下のリアクションです。数の付いたボタンはアプリのもので、`EmojiButton` は新しいリアクションを足します。
+
+## components-emojipicker--in-a-chat-field
+
+チャットの入力欄のバーに置いた例です。`EmojiButton` を `tools` に入れ、`insertAtCaret` でカーソルがあった場所に絵文字を打ち込みます。ピッカーは閉じ、フォーカスは入力欄に戻ります。
+
+## components-emojipicker--japanese
+
+日本語の例です。言語はプロバイダーの言語で決まり、名前、種類、検索が日本語になります。ひらがなでカタカナの語が見つかり、英語の語でも絵文字が見つかります。
+
+## components-emojipicker--recent-and-tone
+
+最近使ったものが先頭に並びます。肌の色は、色を付けられるすべての絵文字に付きます。
 
 ## components-errorpage
 
@@ -702,6 +915,10 @@ HTML を独立したページとして、その高さのまま見せる。
 
 画像を読み込めなかったときは、その場所に `alt` が出る。`onRetry` を渡すと、もう一度試すボタンも出る。
 
+## components-image--decoded
+
+`decode` は、HEIC や TIFF のようにブラウザーが表示できない形式のための、アプリの側の変換の関数。ブラウザーが表示に失敗したときだけ呼ばれ、ブラウザーが表示できるファイルを返す。
+
 ## components-image--own-fallback
 
 `fallback` を渡すと、代わりに別のものを置ける。もう一度試すボタンなどに使う。
@@ -717,6 +934,10 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-inlineedit--empty
 
 文字が無い間は `placeholder` がそこに何が入るかを伝える。
+
+## components-inlineedit--failure
+
+保存している間（`busy`）は、新しい文字がもう出ています。この例では 1 回目が失敗します。元の文字に戻って横に `error` が出て、もう一度始めると、入力した文字が欄に入っています。
 
 ## components-keyboard
 
@@ -1173,6 +1394,14 @@ HTML を独立したページとして、その高さのまま見せる。
 
 すぐに効くオンとオフです。あとで送るフォームの中ではチェックボックスを使います。
 
+## components-switch--busy
+
+変更を保存している間の表示です。つまみの上で輪が回り、押しても何も起きません。フォーカスは残ります。
+
+## components-switch--saving
+
+変更のたびにすぐ保存する例です。保存している間に押しても数えられず、終わってから押すと変わります。
+
 ## components-table
 
 同じ種類のものを並べて比べる表です。1 件に項目が 1 つしか無いなら、ただの一覧にします。
@@ -1394,6 +1623,43 @@ HTML を独立したページとして、その高さのまま見せる。
 
 中にもう 1 つ。渡した国だけが変わり、テーマは外のまま。向きも国に合わせて右からになる。
 
+## components-uploadlist
+
+選ばれたファイルの一覧です。`DropZone` か `FileField` の下に置きます。
+
+- `busy` と、0 から 1 までの `progress` を渡すとバーが出る。`progress` が無ければ輪が回る
+- `error` には、ファイルが届かなかった理由を書く。`onRetry` を渡すと、送り直すボタンが出る
+- `onCancel` は送っている途中のファイルを止め、`onRemove` は一覧から外す
+- 届いたものと失敗したものは、読み上げソフトに 1 回だけ伝わる。送るのはアプリで、この部品は何も送らない
+
+## components-uploadlist--default
+
+大きさが分かっていて送っている途中のもの、大きさが分からないもの、失敗したもの、届いたものを並べています。
+
+## components-uploadlist--with-drop-zone
+
+`DropZone` と一緒に使う例です。先に選んだファイルを送っている途中でも、ファイルを足せます。
+
+## components-video
+
+自前のボタンを持つ動画の部品です。どのブラウザーでも同じ見た目になります。
+
+- ボタンは画面の下に出たままになる。再生、10 秒戻す・進める、時間の線、音量、速度、全画面がある。字幕、ブラウザーの小さいウィンドウ、シアター表示は使えるときに出る
+- キーは動画サイトと同じ。スペースか K、J と L、矢印、M、F、C、数字、`<` と `>`
+- `sources` にいくつかの形式を書くと、ブラウザーは再生できる最初のものを再生する。どれも再生できないときは、形式の名前を伝えて、ファイルをダウンロードできるようにする
+
+## components-video--captions
+
+`tracks` は WebVTT の字幕。メニューか C キーで表示できる。
+
+## components-video--theater
+
+`onTheaterChange` を渡すと、シアター表示のボタンが出る。幅を広げるのはページの側で、ここでは外側の箱の幅の上限を外している。
+
+## components-video--cannot-play
+
+どのブラウザーも再生できない形式の例。形式の名前を伝えて、ファイルをダウンロードできるようにする。
+
 ## components-virtuallist
 
 何千件もの一覧を、見えている分だけ描きます。
@@ -1402,6 +1668,29 @@ HTML を独立したページとして、その高さのまま見せる。
 - ブラウザーのページ内検索では、見えていない行が見つからない。絞り込む欄を付ける
 - 数百件までなら、ふつうの一覧のほうがよい
 - 何件のうちの何番目かは読み上げソフトに伝わる
+
+## components-voicecall
+
+アシスタントや人との、声での会話です。どちらの番か、声に合わせて動く形、話している内容の文字、ミュートと終了のボタンを見せます。
+
+- `state` はどちらの番かを表す。`listening` は使う人が話せるとき、`thinking` は答えを作っているとき、`speaking` は答えが聞こえているとき。`level` は今聞こえている声の大きさ
+- `caption` は話している内容の文字。聞こえない人や、うるさい場所にいる人が読む
+- 状態は、変わったときに読み上げソフトへ伝わる。字幕は伝えない。声がそのまま話しているため
+- 部品は見せるだけ。マイクを開く（`useMicrophone`）、音をサーバーやモデルに送る、答えを再生する、の 3 つはアプリがする。`level` に渡す値は `useVoiceLevel` でストリームから測れる
+
+このページのストーリーは何も聞かず、何も話しません。台本が状態を動かします。
+
+## components-voicecall--refused
+
+マイクが許可されなかったとき。`error` に理由を書く。ボタンでもう一度始められる。
+
+## components-voicecall--states
+
+`VoiceOrb` だけを、状態ごとに並べたもの。`listening` は輪、`speaking` は塗った丸なので、色が無くても見分けられる。横に状態を書いた文字が無い所では `label` を付ける。
+
+## components-voicecall--transcript
+
+ここまでに話した内容は、チャットのメッセージとして下に置く。答えは、聞こえている間は字幕として出る。
 
 ## charts-barchart
 
@@ -1426,6 +1715,14 @@ HTML を独立したページとして、その高さのまま見せる。
 ## charts-barchart--many-rows
 
 行が多いと棒は細くなり、名前は一部だけを書きます。幅が狭い所では、さらに減ります。数の無い行には棒がありません。
+
+## charts-barchart--loading
+
+数を取ってきている間は、チャートが入る場所に `loading` の言葉が同じ高さで出ます。すでに出ている行は残り、言葉はその下に出ます。
+
+## charts-barchart--failure
+
+`error` で何が届かなかったかを伝えます。`onRetry` を渡すと、やり直すボタンが出ます。
 
 ## charts-linechart
 
@@ -1687,6 +1984,136 @@ PDF をページの中に、アプリの見た目で表示します。ページ�
 
 PDF ではないファイルです。「もう一度試す」ボタンが出ます。
 
+## charts-barchart--goal
+
+`marks` は、目標など大事な数の位置に線を引きます。軸はその線まで伸び、読み上げソフトにも伝わります。
+
+## charts-linechart--before
+
+`dashed` を付けた系列は破線になります。ここでは、今週と比べる先週の数です。
+
+## charts-donutchart
+
+全体の中の割合を輪で見せます。横に、それぞれの数と割合が並びます。
+
+- 合計に意味がある、6 つくらいまでの部分に使う。小さいものは「その他」にまとめる
+- たくさんを比べるなら `BarList` にする。角度より長さのほうが比べやすい
+- 輪の横のリストに全部の数があるので、ポインターを載せなくても読める。読み上げソフトもこのリストを読む
+
+## charts-donutchart--reached
+
+`total` で真ん中に別のものを出し、`color` で色を選びます。ここでは目標までの割合です。
+
+## charts-barlist
+
+順位を見せます。名前と数が並び、それぞれの下に比べるための棒が付きます。
+
+- 訪問の多いページや売れた商品に使う。名前が長くても、行が多くても読める
+- 並び順は渡したまま。並べ替えはアプリの側でし、大きいものから並べるとよい
+- 数は全部書いてあるので、ポインターを載せなくてよい
+
+## charts-barlist--shares
+
+`max` を 1 にすると、棒の長さは線全体に対する割合になります。名前に `Link` を渡すと、その行のページへ行けます。
+
+## charts-heatmap
+
+2 つのものが交わる所を色で見せます。曜日と時間ごとの注文や、何週目に何人が戻ってきたかなどです。
+
+- 数が大きいほど色が濃く、5 段階で変わる。傾向を見るためのもので、正確な数はポインターをマスに載せると出る
+- 点線のマスは空き。数えていないという意味で、0 とは違う
+- 同じ数は「データの表」にもあり、読み上げソフトはこの表を読む
+
+## charts-heatmap--percent
+
+0 から 100% までの割合を、チャートの色の別の 1 つで見せます。最初に買ってから何か月後にも注文している人の割合です。
+
+## components-dashboard
+
+数字・チャート・リストなどのウィジェットを並べます。`editing` の間は、使う人が自分に合わせて並べ替えられます。
+
+- つまみをドラッグすると動き、角をドラッグすると大きさが変わる。Escape で取り消す
+- つまみと角の上で矢印キーを押しても、同じことができる
+- どちらも使えない人のために、つまみを押すと同じことをするボタンが出る
+
+幅があれば 4 列、狭くなると 2 列、1 列になります。順番はいつも同じです。ウィジェットはアプリの state にあるリストで、`onChange` がリスト全体を渡すので、そのまま保存できます。
+
+## components-dashboard--actions
+
+`actions` は、編集していない間、題名の行の終わりに何かを置きます。
+
+## components-dashboard--no-widgets
+
+ウィジェットが全部無くなると `empty` が出ます。
+
+## examples-shop-overview
+
+小さい店のアプリの最初のページです。コピーして使えます。ワンタッチで選べる期間（`DateRangePicker`）、変化の付いた数字（`Stat`）、`@soroe/charts` のチャート、人ごとに並べ替えられるウィジェット（`Dashboard`）を、CSS を書かずに組み合わせています。
+
+- 上の期間は全部のウィジェットに効き、それぞれが前の期間と比べる
+- 「並べ替える」で編集に入る。外したウィジェットは「元に戻す」かメニューから戻せる
+- 人ごとに保存するのは id と大きさだけなので、題名を変えてもウィジェットを足しても、保存したものを直さなくてよい
+
+## examples-shop-overview--arranging
+
+並べ替えている間です。どのウィジェットにも、つまみと角と、外すボタンがあります。
+
+## examples-messaging-app
+
+コピーして使う、メッセージアプリの画面です。会話の一覧と、開いている会話が並びます。スマートフォンではどちらか 1 つが出ます。返事はタイマーで届き、どこにも送りません。
+
+## maps-worldmap
+
+国ごとに分かっていることで色を塗る世界地図です。
+
+- 国は ISO 3166-1 のコード（`JP`）で指す。国の名前はブラウザー（`Intl.DisplayNames`）がページの言語で出す
+- 色だけに意味を持たせない。凡例が段の範囲を示し、国にポインターを載せると名前と数字が出て、読み上げソフトにも同じものが伝わる。行は「データの表」にもある
+- Tab で地図に入り、矢印キーで国から国へ動く。文字を打つと、その文字で始まる次の国へ動く
+- 輪郭は Natural Earth（パブリックドメイン）のもの。Natural Earth はその地域を実際に治めている側に合わせて国境を引いている。`map` で自分の地図に替えられる
+- `@soroe/ui` とは別のパッケージ `@soroe/maps` に入っている
+
+## maps-worldmap--categories
+
+`category` を付けると、種類ごとに別の色になります。`patterns` を付けると色の上に線や点が重なり、色が無くても種類を見分けられます。
+
+## maps-worldmap--one-by-one
+
+`color` には、国ごとに決めた色が入っているキーを書きます。
+
+## maps-worldmap--select
+
+`onSelect` を付けると、国は選べる項目になります。クリックするか Enter を押すと選べます。選んだ国は輪郭が太くなり、読み上げソフトには選ばれていると伝わります。
+
+## maps-worldmap--zoom
+
+`zoom` を付けると、ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で地図を拡大したり動かしたりできます。
+地図の全体が見えているあいだは 1 本の指でページがスクロールし、拡大したあとは 1 本の指で地図が動きます。
+
+## maps-worldmap--part-of-the-world
+
+`focus` に地域の名前を書くと、その地域が枠に収まります。
+
+## maps-worldmap--some-countries
+
+`focus` に国のコードを並べるとその国々が枠に収まり、`only` を付けるとほかの国は描かれません。
+
+## maps-worldmap--one-country
+
+1 つの国だけの地図。この大きさでは軽い地図は粗いので、細かい地図（`@soroe/maps/detailed`）を使っています。細かい地図は、アプリが使う所でだけ読み込みます。
+
+## maps-worldmap--around-the-pacific
+
+`center` で真ん中に来る経線を決めます。ここでは東経 150 度で、日本で作られる地図と同じです。
+地図は地球の反対側で切り開かれ、いつもの端をまたぐ国（ロシア、フィジー）は切れずに描かれます。
+
+## maps-worldmap--small-countries
+
+小さくて見えない国には点が付きます（ここではマルタ、シンガポール、フィジー）。`markers="all"` にすると小さい国のすべてに付き、`none` にすると付きません。
+
+## maps-worldmap--mercator
+
+`projection` で地球を平らにする方法を変えます。ここではウェブの地図と同じメルカトル図法です。
+
 ## diagrams-diagrameditor
 
 図を描くエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。
@@ -1701,6 +2128,141 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 
 新しい図です。一覧の図形を押すと真ん中に置かれます。マウスなら置きたい場所までドラッグできます。
 
+## diagrams-diagrameditor--finding
+
+Ctrl+F で、どのページの文字も探せます。隅の全体図には、ページのどこが見えているかが出ます。
+
+## diagrams-diagrameditor--containers
+
+コンテナーには図形を入れられます。図形をドラッグして出し入れでき、コンテナーを動かすと中の図形も一緒に動きます。見出しにある印を押すと折りたためます。
+
+## diagrams-diagrameditor--own-shapes
+
+「マイ図形」にはよく使うものを登録できます。ページで選んでプラスのボタンを押すと登録でき、どのページにも置けます。
+
+## diagrams-diagrameditor--sequence-diagram
+
+「図形を探す」では、すべての種類の図形から名前で探せます。ライフラインにつないだ線の端は、離した高さに固定されます。
+
 ## diagrams-diagrameditor--read-only
 
 `readOnly` を付けると、図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。
+
+## components-imagecrop
+
+枠の後ろに画像を置き、残す部分を選ぶ。
+
+- `useImageCrop` はファイルをブラウザーの中で読み、大きな写真は先に小さくする。`ImageCrop` がそれを表示し、`controls.toBlob()` が枠の中の部分を新しいファイルにして返す
+- 指 1 本かマウスで画像を動かし、指 2 本かホイールで大きくし、指 2 本で回す。同じことはボタンとスライダーでも全部できるので、キーボードの人も、ドラッグをしない人も使える
+- 新しいファイルに入るのはピクセルだけ。写真が持っている撮った場所と時刻は入らない
+- 人やチームの画像を登録するなら、`AvatarUpload` に最初から最後までの手順が入っている
+
+## components-imagecrop--round
+
+`round` を付けると、`Avatar` に出る丸い範囲が見える。書き出すファイルは四角のまま。
+
+## components-imagecrop--ratios
+
+`ratios` を渡すと、使う人が枠の形を選べる。
+
+## components-imagecrop--save
+
+`controls.toBlob()` は枠の中の部分を返す。幅は頼んだとおりで、形式は並べたうちブラウザーが書き出せる最初のものになる。
+
+## components-imagecrop--file
+
+自分のファイルで試せる。ファイルはブラウザーの外に出ない。
+
+## components-imagecrop--failed
+
+画像ではないファイルや、ブラウザーが開けない形式のときは、枠の中にそう出る。アドレスから読む画像はもう一度試せる。
+
+## components-avatarupload
+
+人やチームの画像を登録する。
+
+- ファイルを選ぶ、画像の上に落とす、貼り付ける、写真を撮る、のどれかで画像を渡す。そのあと枠の中で動かし、大きさを変え、回して保存する
+- `onSave` は新しい画像を `Blob` で受け取る。頼んだ大きさと形式の小さな画像で、写真が持っている撮った場所と時刻は入っていない。アプリはそれを、画像を置いている場所へ送る。選んだ元のファイルはブラウザーの外に出ない
+- `onSave` の Promise が終わるまで、ボタンは待っている印になる。reject されたときは失敗が伝えられ、もう一度押せる
+- サーバーでも確かめる。サーバーに届くのは、クライアントが送ったものなら何でもありうる
+
+## components-avatarupload--empty
+
+画像がないときは名前の頭文字が出る。削除するボタンは出ない。
+
+## components-avatarupload--square
+
+`square` はチーム、プロジェクト、会社に使う。角は丸いまま。
+
+## components-avatarupload--camera
+
+`camera` を付けると、写真を撮るボタンが増える。カメラのある端末でだけ出る。
+
+## components-avatarupload--save-fails
+
+ここでは 1 回目の保存が失敗する。ダイアログは合わせた画像のまま開いていて、`Save` でもう一度試せる。
+
+## components-avatarupload--refused
+
+大きすぎるファイルや画像ではないファイルのときは、ボタンの横にそう出る。
+
+## examples-account-settings
+
+アカウントとチームの設定画面です。部品だけで組んであります。`stories/settings/` のファイルをコピーして、`later` の所にアプリのリクエストを書きます。幅の広い窓ではページの一覧が横に並び、スマホではページの一覧から始まります。すぐ反映する設定と、ボタンで保存する設定は、別のページに分けてあります。
+
+## examples-account-settings--profile
+
+ボタンで保存するページです。名前を変えると帯が出ます。
+
+## examples-account-settings--appearance
+
+すぐ反映するページです。保存のボタンも帯もありません。
+
+## examples-account-settings--page-list
+
+スマホで最初に出るページです。幅の広い窓では、この一覧が横に並びます。
+
+## examples-account-settings--saving
+
+保存している間は何も変えられず、ボタンは待っている表示になります。
+
+## examples-account-settings--save-failed
+
+帯が理由を伝えます。入力した内容は残ります。
+
+## examples-account-settings--leave-unsaved
+
+保存していない変更があるままほかのページへ移ろうとすると、先に確かめます。
+
+## examples-account-settings--delete-account
+
+元に戻せない操作です。メールアドレスを入力しないと進めません。
+
+## examples-account-settings--new-api-key
+
+キーを見せるのは 1 回だけです。チェックを入れるまで閉じません。
+
+## components-settingrow
+
+設定 1 つ分の行です。何の設定か、何が変わるかを書き、行の終わりに操作を置きます。
+
+- 続けて並べた行の間には線が入る。`Card` にそのまま入れる
+- ラベルの要る操作は関数で描く。題名が操作のラベルになり、説明も一緒に読み上げられる
+- 幅が狭い所では、操作がひとりでに文の下へ回る。`below` を付けるといつも下に置く
+- `Switch` のようにすぐ反映する設定と、ボタンで保存する欄は、同じページに置かない。ボタンで保存するほうには `UnsavedBar` を付ける
+
+## components-settingrow--rows
+
+スイッチ、リスト、ボタン、見せるだけの値を並べた例です。
+
+## components-settingrow--below
+
+`below` を付けると、操作が文の下で幅いっぱいに広がります。
+
+## components-settingrow--unsaved
+
+`UnsavedBar` です。何かを変えると出て、自分が入っているフォームを送ります。保存した値と欄の値が同じに戻ると消えます。フォーカスは元の場所に戻ります。
+
+## components-settingrow--save-failed
+
+`error` を渡すと、帯の文の代わりに、保存できなかった理由が出ます。入力した内容は残ります。

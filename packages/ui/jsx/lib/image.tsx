@@ -8,6 +8,8 @@ import { Button, IconButton } from '../button';
 import { command } from '../command';
 import { Icon } from '../icon';
 import { useWords } from './context';
+import { useDecoded, type ImageDecode } from './imageDecode';
+import { useChange } from './useChange';
 
 import s from './image.module.css';
 
@@ -41,6 +43,8 @@ export type ImageProps = {
   zoomSrc?: string;
   /** Shown in the box when the picture cannot be loaded. Left out, an icon and the `alt`. */
   fallback?: ReactNode;
+  /** For formats the browser cannot show, as HEIC or TIFF: asked only when the picture failed, it gives a file the browser can show. */
+  decode?: ImageDecode;
   onLoad?: () => void;
   onError?: () => void;
   /** With it, a button under the `alt` tries the same file again, and tells the app. */
@@ -110,18 +114,28 @@ export function Image(props: ImageProps) {
   const { src, alt, ratio, fit = 'cover', width, height, caption, zoom = false, className } = props;
   const words = useWords();
   const id = useId();
-  const { imgRef, is, setState } = useLoading(src);
+  const { imgRef, is: loading, setState } = useLoading(src);
+  const decoded = useDecoded(src, props.decode);
+  // A failed file goes to the app's decoder first, where there is one: only its failure is the picture's
+  const waits = loading === 'failed' && props.decode !== undefined && !decoded.asked;
+  const is = decoded.decoding || waits ? 'loading' : loading;
+  useChange(loading, (now) => {
+    if (now === 'failed' && !decoded.fail()) props.onError?.();
+  });
+  useChange(decoded.failed || undefined, () => props.onError?.());
+  // The decoded file gets its own try
+  useChange(decoded.url, () => setState(undefined));
   const img = inPicture(
-    props.sources,
+    decoded.url === undefined ? props.sources : undefined,
     <img
       ref={imgRef}
       className={s['picture']}
-      src={src}
+      src={decoded.url ?? src}
       // In the button, the button has the name
       alt={zoom ? '' : alt}
       width={width}
       height={height}
-      srcSet={props.srcSet}
+      srcSet={decoded.url === undefined ? props.srcSet : undefined}
       sizes={props.sizes}
       loading={props.eager === true ? 'eager' : 'lazy'}
       decoding="async"
@@ -131,7 +145,6 @@ export function Image(props: ImageProps) {
       }}
       onError={() => {
         setState({ src, is: 'failed' });
-        props.onError?.();
       }}
     />,
   );
@@ -157,6 +170,7 @@ export function Image(props: ImageProps) {
                 key="retry"
                 size="s"
                 onClick={() => {
+                  decoded.again();
                   setState(undefined);
                   props.onRetry?.();
                 }}

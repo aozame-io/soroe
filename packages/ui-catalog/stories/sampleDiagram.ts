@@ -57,3 +57,41 @@ const TABLES = page('Tables', [
 /** A flow of a sign-in, and a second page with two tables. */
 export const signIn: Diagram = await readDrawio(`<mxfile>${SIGN_IN}${TABLES}</mxfile>`);
 export const empty: Diagram = newDiagram();
+
+const inLane = (cell: string, lane: string): string =>
+  cell.replace('parent="1"', `parent="${lane}"`);
+const lane = (id: string, text: string, fill: string, place: string): string =>
+  box(id, text, `swimlane;horizontal=0;startSize=30;rounded=1;fillColor=${fill};`, place);
+const ORDER = page('Order', [
+  lane('shop', 'Customer', '#d6e8fb', 'x="40" y="40" width="600" height="110"'),
+  inLane(box('cart', 'Cart', 'rounded=1;', 'x="60" y="30" width="110" height="50"'), 'shop'),
+  inLane(box('pay', 'Pay', 'rounded=1;', 'x="230" y="30" width="110" height="50"'), 'shop'),
+  inLane(box('got', 'Received', 'ellipse;', 'x="460" y="30" width="110" height="50"'), 'shop'),
+  lane('store', 'Warehouse', '#d8f0dc', 'x="40" y="170" width="600" height="110"'),
+  inLane(box('pack', 'Pack', 'rounded=1;', 'x="230" y="30" width="110" height="50"'), 'store'),
+  inLane(box('send', 'Send', 'rounded=1;', 'x="460" y="30" width="110" height="50"'), 'store'),
+  inLane(line('m', 'cart', 'pay'), 'shop'),
+  inLane(line('n', 'pack', 'send'), 'store'),
+  line('o', 'pay', 'pack', 'paid'),
+  line('p', 'send', 'got'),
+]);
+const life = (id: string, text: string, x: number): string =>
+  box(id, text, 'shape=umlLifeline;size=40;', `x="${String(x)}" y="20" width="120" height="300"`);
+/** A message at a height, given as a part of the lifelines. */
+const message = (id: string, ends: [string, string], text: string, at: number, back = ''): string =>
+  line(id, ...ends, text, `exitX=0.5;exitY=${String(at)};entryX=0.5;entryY=${String(at)};${back}`);
+const BACK = 'dashed=1;endArrow=open;';
+const SEQUENCE = page('Sign-in', [
+  life('page', 'Page', 20),
+  life('api', 'API', 240),
+  life('store', 'Users', 460),
+  message('ask', ['page', 'api'], 'sign in', 0.3),
+  message('find', ['api', 'store'], 'find user', 0.45),
+  message('user', ['store', 'api'], 'user', 0.6, BACK),
+  message('done', ['api', 'page'], 'session', 0.75, BACK),
+]);
+/** What a page, a server and its data say to each other. */
+export const sequence: Diagram = await readDrawio(`<mxfile>${SEQUENCE}</mxfile>`);
+
+/** An order on its way through two lanes. */
+export const order: Diagram = await readDrawio(`<mxfile>${ORDER}</mxfile>`);

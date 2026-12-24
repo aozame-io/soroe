@@ -1,7 +1,9 @@
 /** Edits that give shapes another size or another turn. */
 import { middle, minus, turned, wholeTurn, type Box, type Point } from '../canvas/geometry';
-import type { End, Page, Thing } from '../model';
-import { familyOf, placeOf } from '../shapes/place';
+import { sceneOf, type Scene } from '../draw/scene';
+import { guessed } from '../draw/text';
+import type { End, Page, Shape, Thing } from '../model';
+import { familyOf, isOnLine, placeOf, type Placed } from '../shapes/place';
 import { patched, turnAround } from './edits';
 
 const ZERO: Point = { x: 0, y: 0 };
@@ -45,19 +47,28 @@ export function placedAt(page: Page, boxes: ReadonlyMap<string, Box>): Page {
     if (width > 0 && height > 0 && (width !== box.width || height !== box.height))
       spread(id, { x: box.width / width, y: box.height / height });
   }
+  let laid: Scene | undefined;
+  /** Where a text on a line is depends on the way of the line. */
+  const seen = (shape: Shape): Placed => {
+    if (!isOnLine(family, shape)) return placeOf(family, shape);
+    laid ??= sceneOf(page, { measure: guessed, live: false });
+    return laid.placed.get(shape.id) ?? placeOf(family, shape);
+  };
   return patched(page, [...boxes.keys(), ...scales.keys()], (thing) => {
     const box = boxes.get(thing.id);
     const by = scales.get(thing.id);
     if (box === undefined) return by === undefined ? thing : scaled(thing, by);
     if (thing.kind !== 'shape') return thing;
-    const now = placeOf(family, thing).box;
+    const now = seen(thing).box;
     // The way of its middle on the sheet, seen from inside the thing it lies in
     const way = turned(minus(middle(box), middle(now)), ZERO, -turnAround(page, thing));
+    // On a line it is the middle that has a place, not the corner
+    const isByMiddle = family.byId.get(thing.parent ?? '')?.kind === 'line';
     return {
       ...thing,
       box: {
-        x: thing.box.x + way.x + (now.width - box.width) / 2,
-        y: thing.box.y + way.y + (now.height - box.height) / 2,
+        x: thing.box.x + way.x + (isByMiddle ? 0 : (now.width - box.width) / 2),
+        y: thing.box.y + way.y + (isByMiddle ? 0 : (now.height - box.height) / 2),
         width: box.width,
         height: box.height,
       },

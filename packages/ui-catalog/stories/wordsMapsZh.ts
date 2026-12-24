@@ -1,0 +1,23 @@
+/** The Chinese of the texts in the map stories (./wordsZh.ts has the others). */
+export const zhMaps = {
+  'Users by country': '各国的用户数',
+  Users: '用户',
+  'Most used plan by country': '各国最常用的套餐',
+  Plan: '套餐',
+  Free: '免费版',
+  Team: '团队版',
+  Pro: '专业版',
+  'Our offices': '设有办公室的国家',
+  Office: '办公室',
+  'Rollout in Europe': '在欧洲的上线进度',
+  'Rollout in the Benelux and around': '在比荷卢及周边的上线进度',
+  Stage: '阶段',
+  Live: '已上线',
+  Trial: '试用中',
+  Planned: '计划中',
+  Japan: '日本',
+  Tokyo: '东京',
+  Berlin: '柏林',
+  Austin: '奥斯汀',
+  Singapore: '新加坡',
+};

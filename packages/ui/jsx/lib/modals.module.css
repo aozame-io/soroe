@@ -18,6 +18,55 @@ dialog.drawer.is-start {
   margin-inline: 0 auto;
 }
 
+/*
+ * A sheet at the bottom: as wide as a phone, as high as what is in it, and what is too long scrolls in
+ * it. `--keyboard` is the height the keyboard on the screen covers (./sheet.ts).
+ */
+dialog.drawer.is-bottom {
+  --keyboard: 0px;
+
+  width: 100%;
+  max-width: 560px;
+  height: fit-content;
+  max-height: calc(100dvh - var(--soroe-space-3xl) - var(--soroe-safe-top) - var(--keyboard));
+  padding-block: var(--soroe-space-2xl) calc(var(--soroe-space-xl) + var(--soroe-safe-bottom));
+  padding-inline: calc(var(--soroe-space-xl) + var(--soroe-safe-start))
+    calc(var(--soroe-space-xl) + var(--soroe-safe-end));
+  margin-block: auto var(--keyboard);
+  margin-inline: auto;
+  overscroll-behavior: contain;
+  border-start-start-radius: calc(2 * var(--soroe-radius-m));
+  border-start-end-radius: calc(2 * var(--soroe-radius-m));
+  transition: translate var(--soroe-motion-slow) ease-out;
+}
+
+@starting-style {
+  dialog.drawer.is-bottom[open] {
+    translate: 0 100%;
+  }
+}
+
+/* Where a finger takes it: wider and higher than the line that shows */
+.handle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: grid;
+  place-items: start center;
+  height: var(--soroe-space-2xl);
+  padding-block-start: var(--soroe-space-m);
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle::before {
+  width: var(--soroe-space-3xl);
+  height: var(--soroe-space-xs);
+  content: "";
+  background: var(--soroe-input-border);
+  border-radius: var(--soroe-radius-full);
+}
+
 /* Beside the title, which comes first for screen readers */
 .close {
   position: absolute;
@@ -30,8 +79,19 @@ dialog.drawer.is-start {
   inset-inline-end: var(--soroe-space-l);
 }
 
+/* A sheet at the bottom does not reach the top of the window */
+.is-bottom .close {
+  inset-block-start: var(--soroe-space-l);
+}
+
 .drawer > h2 {
   padding-inline-end: var(--soroe-control-l);
+}
+
+/* Always there, so that a screen reader hears what comes into it */
+.failed {
+  color: var(--soroe-danger);
+  overflow-wrap: anywhere;
 }
 
 @media (forced-colors: active) {

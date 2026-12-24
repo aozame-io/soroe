@@ -1,0 +1,102 @@
+/* The ring and its parts beside each other, or below each other in a narrow place */
+.donut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-l) var(--soroe-space-2xl);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 160px;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+
+/* The first part starts at the top */
+.drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.track,
+.part {
+  fill: none;
+  stroke-width: 14;
+}
+
+.track {
+  stroke: var(--soroe-surface-hover);
+}
+
+.part {
+  stroke: var(--mark);
+}
+
+.middle {
+  position: absolute;
+  inset: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.total {
+  font-size: var(--soroe-text-xl);
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--soroe-text);
+}
+
+.parts {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 320px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: baseline;
+  padding-block: var(--soroe-space-xs);
+}
+
+.key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--mark);
+  border-radius: calc(var(--soroe-radius-s) / 2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text);
+}
+
+.share {
+  min-width: 3.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

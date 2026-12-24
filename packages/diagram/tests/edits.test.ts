@@ -7,7 +7,6 @@ import { copyOf, fromClipboard, toClipboard } from '../src/editor/copies';
 import { createEditor, type Editor } from '../src/editor/editor';
 import {
   continuedTo,
-  layerOf,
   moved,
   ordered,
   removed,
@@ -16,6 +15,7 @@ import {
   withText,
   withTextLook,
 } from '../src/editor/edits';
+import { layerOf } from '../src/editor/layers';
 import { placedAt, turnedTo } from '../src/editor/sizes';
 import { retyped } from '../src/editor/typing';
 import { readDrawio } from '../src/file/read';
@@ -103,7 +103,7 @@ describe('taking away and order', () => {
 describe('copies', () => {
   test('two shapes come with the line between them, under new ids', async () => {
     const page = await read(PAIR);
-    const { page: next, ids: made } = copyOf(page, ['a', 'b'], { x: 10, y: 10 });
+    const { page: next, ids: made } = copyOf(page, ['a', 'b'], { x: 10, y: 10 }, layerOf(page));
     expect(next.things).toHaveLength(8);
     expect(new Set(ids(next)).size).toBe(8);
     const line = next.things.at(-1);
@@ -112,7 +112,7 @@ describe('copies', () => {
   });
   test('a line copied without its shapes stays where it was', async () => {
     const page = await read(PAIR);
-    const { page: next, ids: made } = copyOf(page, ['l'], { x: 0, y: 50 });
+    const { page: next, ids: made } = copyOf(page, ['l'], { x: 0, y: 50 }, layerOf(page));
     const line = get(next, made[0] ?? '');
     expect(line).toMatchObject({
       from: { point: { x: 160, y: 120 } },
@@ -121,13 +121,13 @@ describe('copies', () => {
   });
   test('a copy out of a group stands where the original does', async () => {
     const page = await read(TURNED);
-    const { page: next, ids: made } = copyOf(page, ['i'], { x: 0, y: 0 });
+    const { page: next, ids: made } = copyOf(page, ['i'], { x: 0, y: 0 }, layerOf(page));
     expect(shapeIn(next, made[0] ?? '')).toMatchObject({ parent: '1', rotation: 90 });
     expect(shapeIn(next, made[0] ?? '').box.x).toBeCloseTo(80);
     expect(shapeIn(next, made[0] ?? '').box.y).toBeCloseTo(0);
   });
   test('through the clipboard, also percent-encoded, and other texts are left alone', async () => {
-    const text = toClipboard(await read(PAIR), ['a', 'b']);
+    const text = toClipboard(await read(PAIR), ['a', 'b'], '1');
     const things = await fromClipboard(text);
     expect(things?.map((thing) => thing.kind)).toEqual(['shape', 'shape', 'line']);
     expect(await fromClipboard(encodeURIComponent(text))).toHaveLength(3);

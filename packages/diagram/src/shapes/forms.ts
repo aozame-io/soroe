@@ -4,9 +4,13 @@
  * from there is bent in the same way.
  */
 import type { Point } from '../canvas/geometry';
+import { FIGURES } from './figures';
 import { FLOW_FORMS } from './flowForms';
+import { FLOW_SIGNS } from './flowSigns';
 import { box, cut, ink, lengthOf, type Form, type Params } from './form';
+import { ON_SIDE, titleOf } from './lanes';
 import { closed, CLOSE, curve, ellipse, jump, line, open, roundedCorners, type Path } from './path';
+import { UML_FORMS } from './umlForms';
 
 const cylinder: Form = {
   outline(w, h, params) {
@@ -32,15 +36,16 @@ const cylinder: Form = {
 const swimlane: Form = {
   outline: box,
   on(w, h, params) {
-    const title = lengthOf(params, 'startSize', 23, h);
-    return [ink(open([0, title], [w, title]))];
+    const title = titleOf(w, h, params);
+    return [
+      ink(params[ON_SIDE] === 1 ? open([title, 0], [title, h]) : open([0, title], [w, title])),
+    ];
   },
-  inside: (w, h, params) => ({
-    x: 0,
-    y: 0,
-    width: w,
-    height: lengthOf(params, 'startSize', 23, h),
-  }),
+  inside(w, h, params) {
+    const title = titleOf(w, h, params);
+    const size = params[ON_SIDE] === 1 ? { width: title, height: h } : { width: w, height: title };
+    return { x: 0, y: 0, ...size };
+  },
 };
 
 export const FORMS = {
@@ -158,10 +163,21 @@ export const FORMS = {
     outline: (w, h) => open([0, h / 2], [w, h / 2]),
   },
   ...FLOW_FORMS,
+  ...FLOW_SIGNS,
+  ...FIGURES,
+  ...UML_FORMS,
 } as const satisfies Record<string, Form>;
 
 /** Forms whose edge is not drawn: they are only what lies in them. */
-export const BARE: ReadonlySet<string> = new Set(['person', 'image', 'group']);
+export const BARE: ReadonlySet<string> = new Set([
+  'person',
+  'image',
+  'group',
+  'curlyBracket',
+  'umlFrame',
+  'umlLifeline',
+  'umlDestroy',
+]);
 /** Forms that are straight all around, whose corners can be rounded. */
 const CORNERED: ReadonlySet<string> = new Set([
   'rectangle',
@@ -177,6 +193,15 @@ const CORNERED: ReadonlySet<string> = new Set([
   'process',
   'internalStorage',
   'callout',
+  'loopLimit',
+  'manualOperation',
+  'star',
+  'cross',
+  'corner',
+  'tee',
+  'message',
+  'singleArrow',
+  'doubleArrow',
 ]);
 export const canRound = (shape: string): boolean =>
   CORNERED.has(shape) || !Object.hasOwn(FORMS, shape);

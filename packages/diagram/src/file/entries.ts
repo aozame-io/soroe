@@ -1,6 +1,7 @@
 /** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { tidy } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
+import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { TURNS } from './names';
 
 export type Entries = Record<string, string | undefined>;
@@ -12,6 +13,7 @@ const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
+  swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
   strokeWidth: numbered(look.strokeWidth),
   dashed: bit(look.dash.length > 0),
@@ -57,14 +59,18 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
   ...(thing.kind === 'shape'
     ? {
         ...Object.fromEntries(
-          Object.entries(thing.params).map(([name, value]) =>
-            name === 'turns' ? ['direction', TURNS[value]] : [name, numbered(value)],
-          ),
+          Object.entries(thing.params).map(([name, value]) => {
+            if (name === 'turns') return ['direction', TURNS[value]];
+            return name === TAB_ON_RIGHT ? ['tabPosition', 'right'] : [name, numbered(value)];
+          }),
         ),
         rotation: numbered(thing.rotation),
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),
         image: imageIn(thing.image),
+        container: bit(thing.container),
+        // A lane takes things in without being told, so it has to be told not to
+        dropTarget: thing.container ? undefined : '0',
       }
     : {
         edgeStyle: thing.route === 'straight' ? 'none' : 'orthogonalEdgeStyle',

@@ -44,6 +44,22 @@ function portOf(one: Known): Port {
     width: (east?.point.x ?? 0) - (west?.point.x ?? 0),
     height: (south?.point.y ?? 0) - (north?.point.y ?? 0),
   };
+  // A message leaves a lifeline to either side, from any height
+  if (
+    placed.shape.shape === 'umlLifeline' &&
+    end.at !== undefined &&
+    end.at.y > 0 &&
+    end.at.y < 1
+  ) {
+    const point = fixedOn(placed, end.at);
+    return {
+      exits: [
+        { point, way: 'e' },
+        { point, way: 'w' },
+      ],
+      box,
+    };
+  }
   return end.at === undefined
     ? { exits: [north, east, south, west].flatMap((exit) => exit ?? []), box }
     : { exits: [{ point: fixedOn(placed, end.at), way: sideOf(placed, end.at) }], box };

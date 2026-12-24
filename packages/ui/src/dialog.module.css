@@ -8,6 +8,12 @@
   border-radius: var(--soroe-radius-m);
 }
 
+/* One that scrolls is a stop of the Tab key itself, in Chrome after its last button */
+.dialog:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
 .dialog.is-wide {
   width: min(720px, calc(100vw - 2 * var(--soroe-space-xl)));
 }

@@ -34,6 +34,7 @@ export default defineConfig({
       'Examples',
       'Components',
       'Charts',
+      'Maps',
       'Markdown',
       'PDF',
       'Diagrams',

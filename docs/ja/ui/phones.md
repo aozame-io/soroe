@@ -14,6 +14,38 @@ _0.0.5 より後に追加（[新着情報](../whats-new.md)）_
 - **端末の端**: `Drawer`、トースト、`AppLayout` のバーはノッチとホームに戻るバーを避けます。
   [下の節](#the-edges-of-the-device)で説明します
 
+## 下から出るシート {#a-sheet-from-the-bottom}
+
+`<Drawer side="bottom">` は、親指の届くウィンドウの下から出ます。高さは中身に合わせ、長すぎる中身はシートの中でスクロールします。
+
+```tsx file=src/SortSheet.tsx live=320
+import { Button, Drawer, NavList } from '@soroe/ui/react';
+
+export default function SortSheet() {
+  return (
+    <>
+      <Button opens="sort">Sort…</Button>
+      <Drawer id="sort" title="Sort the orders" side="bottom">
+        <NavList
+          label="Sort the orders"
+          items={[
+            { title: 'Newest first', href: '?sort=new', current: true },
+            { title: 'Oldest first', href: '?sort=old' },
+            { title: 'By total', href: '?sort=total' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+- 閉じるボタン、Escape、つまみを下に引く操作で閉じます。高さの 10 分の 3 より下まで引くと、ゆっくり引いても閉じます。
+  少しだけ引いて止めたときと、上に引いたときは元に戻ります。下にすばやく払っても閉じます
+- 引く操作は指で使う人のために足したものです。スワイプでしかできない操作をシートに入れないでください
+- 中の入力欄にフォーカスがあるとき、シートは画面のキーボードの上に出たままになります
+- 広いウィンドウでは、幅は 560px までで、中央に出ます。パソコンでは `Dialog` か `Popover` のほうが合うことが多いです
+
 ## 行の後ろに置く操作 {#actions-behind-a-row}
 
 スマホのアプリはリストの行にする操作を行の後ろに置きます。指で行を横へ押すと操作が出ます。`SwipeActions` はその行です。
@@ -74,7 +106,7 @@ CSS で変数を書きます。
 
 ## 端末の端 {#the-edges-of-the-device}
 
-スマホは、ノッチ、丸い角、ホームに戻るバーでページの一部を隠します。ページがそこに描けるのは、ビューポートに次のように書いたときだけです。
+スマホはノッチ、丸い角、ホームに戻るバーでページの一部を隠します。ページがそこに描けるのは、ビューポートに次のように書いたときだけです。
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -103,4 +135,4 @@ CSS で変数を書きます。
 
 **まだ確かめていないこと:** 本物の iPhone と Android のスマホでは試していません。端末の端と画面のキーボードは、実機が無いと試せません。
 
-<!-- translated from: 1e8a640b9baa -->
+<!-- translated from: b2c89159f664 -->

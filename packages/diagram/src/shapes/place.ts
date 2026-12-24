@@ -4,6 +4,7 @@ import {
   boxAround,
   holds,
   middle,
+  minus,
   turned,
   turnedCorners,
   type Box,
@@ -12,6 +13,7 @@ import {
 } from '../canvas/geometry';
 import type { Page, Shape, Thing } from '../model';
 import { formOf } from './forms';
+import { isLane, paramsOf } from './lanes';
 import { mapped, type Path } from './path';
 
 export type Placed = {
@@ -68,9 +70,18 @@ export function withInner(family: Family, ids: Iterable<string>): Set<string> {
   return found;
 }
 
+/** What is seen in the place of a thing: the folded container that it lies in, or itself. */
+export function seenAs(family: Family, id: string): string {
+  const thing = family.byId.get(id);
+  if (thing === undefined) return id;
+  return around(family, thing).findLast((one) => one.kind === 'shape' && one.collapsed)?.id ?? id;
+}
 export const isShown = (family: Family, thing: Thing): boolean =>
   !thing.hidden &&
   around(family, thing).every((one) => !one.hidden && !(one.kind === 'shape' && one.collapsed));
+/** Whether it stands on a line, as a text of it does: its place is counted along the line, so it stays with it. */
+export const isOnLine = (family: Family, thing: Thing): boolean =>
+  around(family, thing).some((outer) => outer.kind === 'line');
 export const isLocked = (family: Family, thing: Thing): boolean =>
   thing.locked || around(family, thing).some((one) => one.locked);
 
@@ -138,7 +149,7 @@ export const settled = (shape: Shape, box: Box, path: Path): Path =>
 export function textBox(shape: Shape, box: Box): Box {
   const { inside } = formOf(shape.shape);
   if (inside === undefined) return { x: 0, y: 0, width: box.width, height: box.height };
-  const area = inside(...drawnSize(shape, box), shape.params);
+  const area = inside(...drawnSize(shape, box), paramsOf(shape));
   const put = putting(shape, box);
   const corners = [put(area), put({ x: area.x + area.width, y: area.y + area.height })];
   return boxAround(corners) ?? area;
@@ -149,6 +160,17 @@ export const cornersOn = ({ box, rotation }: Placed): Point[] => turnedCorners(b
 
 export const isOn = ({ box, rotation }: Placed, point: Point): boolean =>
   holds(box, turned(point, middle(box), -rotation));
+
+/** Whether a pointer there means the shape. Of an open lane that is its title: the rest is for what lies in it. */
+export function isHit(placed: Placed, point: Point): boolean {
+  if (!isOn(placed, point)) return false;
+  const { shape, box, rotation } = placed;
+  return (
+    !isLane(shape) ||
+    shape.collapsed ||
+    holds(textBox(shape, box), minus(turned(point, middle(box), -rotation), box))
+  );
+}
 
 /** A place on the shape, given as parts of its width and height. */
 export const pointOn = ({ box, rotation }: Placed, part: Point): Point =>
