@@ -9,6 +9,7 @@ export {
   jsxDEV,
   jsxs,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type JSX,

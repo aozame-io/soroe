@@ -9,7 +9,7 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from '#icons';
-import { useEffect, useRef } from '#jsx';
+import { useEffect, useRef, type ReactNode } from '#jsx';
 import { ToolButton, ToolSeparator } from '#soroe-ui';
 
 import { styleOf } from './cx';
@@ -51,12 +51,14 @@ export type PdfBarProps = {
   onZoomStep: (by: 1 | -1) => void;
   onSave: () => void;
   onFind: () => void;
+  /** At the end of the bar: the button of the comments. */
+  children?: ReactNode;
 };
 
 /** The bar of the viewer: the page, the zoom, the search and the button that saves the file. */
 export function PdfBar(props: PdfBarProps) {
   const { state, words, locale, download, finding, listing, pageNow } = props;
-  const { onGoTo, onZoom, onZoomStep, onSave, onFind, onList } = props;
+  const { onGoTo, onZoom, onZoomStep, onSave, onFind, onList, children } = props;
   const numberRef = useRef<HTMLInputElement>(null);
   const scalesRef = useRef<HTMLSelectElement>(null);
   // The two fields are the browser's own: what they show is set here, not drawn, so that typing a
@@ -78,6 +80,7 @@ export function PdfBar(props: PdfBarProps) {
     if (Number.isFinite(to)) onGoTo(to);
     field.value = String(pageNow());
   };
+  const hasMore = children !== undefined && children !== null;
   const listed = typeof state.zoom === 'number' && !SCALES.includes(state.zoom);
 
   return (
@@ -171,7 +174,8 @@ export function PdfBar(props: PdfBarProps) {
           onClick={onFind}
         />
       )}
-      {download ? <span className={s['space']} /> : null}
+      {download || hasMore ? <span className={s['space']} /> : null}
+      {children}
       {download ? (
         <ToolButton
           icon={<DownloadIcon />}
