@@ -139,6 +139,13 @@ export function dropped(state: State, { drag, place }: Drop, id: string): State 
   return change(state, insert(state.root, fresh(id, drag.part), place), id);
 }
 
+/** A part goes to another place of the list, where `index` counts the others that are there. */
+export function placed(state: State, id: string, parent: string, index = Infinity): State {
+  const from = placeOf(state.root, id);
+  const at = from?.parent === parent && index > from.index ? index + 1 : index;
+  return dropped(state, { drag: { node: id }, place: { parent, index: at } }, '');
+}
+
 /** Takes the selected part away. The one that takes its place is selected, else the one around it. */
 export function removed(state: State): State {
   const at = placeOf(state.root, state.selected);

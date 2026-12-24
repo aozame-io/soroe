@@ -1,6 +1,7 @@
 /** Moves files into folders with the pointer, and takes files from outside. For FileBrowser. */
 import { useEffect, useRef, useState } from '#jsx';
 
+import { edgeScroll } from '../../drag/edges';
 import { droppedFiles, type DroppedFile } from './droppedFiles';
 import { kindOf, type FileItem } from './files';
 import { followDrag } from './reorder';
@@ -71,6 +72,13 @@ export function useFileDrag<T extends FileItem>({ items, takenWith, onMove, onFi
     if (taken.length === 0) return;
     const under = (x: number, y: number): T | undefined =>
       folderOf(idAt(document.elementFromPoint(x, y)), taken);
+    // Near an edge the list scrolls: the folder may be further down
+    const update = (): void => {
+      const { x, y } = pointRef.current;
+      setOver(under(x, y)?.id);
+      scroll.at({ x, y }, document.elementFromPoint(x, y));
+    };
+    const scroll = edgeScroll(update);
     stopRef.current = followDrag(
       e.clientY,
       {
@@ -79,7 +87,7 @@ export function useFileDrag<T extends FileItem>({ items, takenWith, onMove, onFi
           if (!isDraggedRef.current) setDragged(taken);
           isDraggedRef.current = true;
           placeSign();
-          setOver(under(x, y)?.id);
+          update();
         },
         drop: (y, x) => {
           const folder = under(x, y);
@@ -87,6 +95,7 @@ export function useFileDrag<T extends FileItem>({ items, takenWith, onMove, onFi
         },
         stop: () => {
           stopRef.current = undefined;
+          scroll.stop();
           setDragged([]);
           setOver(undefined);
           // The click of this press comes right after; a later one is a press of its own

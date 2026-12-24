@@ -1,9 +1,10 @@
 /** Cards in columns that go to another place or column. */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
 import type { BoardProps } from '../../packages/ui/jsx/index';
 import { flush, setupDom } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
+import { layOut, point, press as key } from './dragPage';
 
 setupDom();
 const { jsx } = await import('#preact');
@@ -26,21 +27,31 @@ const COLUMNS = [
 type Card = { id: string; title: string; column: string };
 type Moved = { id: string; column: string; index: number };
 type Props = BoardProps<Card>;
-const show = (props: Props): void => draw<Props>(ui.Board<Card>, props);
 const ids = (cards: readonly { id: string; column: string }[]) =>
   cards.map(({ id, column }) => `${id}:${column}`).join(' ');
 
+/** A board in an app that keeps the cards. */
+function board(more: Partial<Props> = {}) {
+  const onMove = mock((_items: Card[], _to: Moved): void => undefined);
+  function Tasks() {
+    const [items, setItems] = useState<readonly Card[]>(CARDS);
+    const props: Props = {
+      label: 'Tasks',
+      columns: COLUMNS,
+      items,
+      onMove: (next, to) => {
+        setItems(next);
+        onMove(next, to);
+      },
+      ...more,
+    };
+    return jsx(ui.Board<Card>, props);
+  }
+  draw(Tasks, {});
+  return onMove;
+}
+
 describe('the board', () => {
-  const board = (more: Partial<Props> = {}) => {
-    const onMove = mock((_items: Card[], _to: Moved): void => undefined);
-    show({ label: 'Tasks', columns: COLUMNS, items: CARDS, onMove, ...more });
-    return onMove;
-  };
-  const key = (el: HTMLElement, k: string, more: KeyboardEventInit = {}) => {
-    const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...more });
-    el.dispatchEvent(e);
-    return e.defaultPrevented;
-  };
   const titles = (column: string) =>
     [...named(column).querySelectorAll('li')].map((el) => el.textContent);
 
@@ -58,22 +69,20 @@ describe('the board', () => {
   });
   test('the arrows on a handle move the card and say where it is now', async () => {
     const onMove = board();
-    const handle = named('Move Milk');
-    expect([key(handle, 'ArrowDown'), key(handle, 'a'), key(handle, 'ArrowUp')]).toEqual([
-      true,
-      false,
-      true,
-    ]);
-    expect(key(handle, 'ArrowRight', { ctrlKey: true })).toBe(false);
-    expect(onMove).toHaveBeenCalledTimes(1);
+    expect(key(named('Move Milk'), 'a').defaultPrevented).toBe(false);
+    expect(key(named('Move Milk'), 'ArrowRight', { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(key(named('Move Milk'), 'ArrowUp').defaultPrevented).toBe(true); // it is the first
+    expect(onMove).not.toHaveBeenCalled();
+    key(named('Move Milk'), 'ArrowDown');
     expect(ids(onMove.mock.calls[0]?.[0] ?? [])).toBe('d:doing b:todo a:todo c:todo');
     expect(onMove.mock.calls[0]?.[1]).toEqual({ id: 'a', column: 'todo', index: 1 });
-    await flush();
+    await flush(20);
     expect(one('[role="status"]').textContent).toBe('Milk, To do, 2 of 3');
-    key(handle, 'ArrowRight');
-    expect(onMove.mock.calls[1]?.[1]).toEqual({ id: 'a', column: 'doing', index: 0 });
-    await flush();
-    expect(one('[role="status"]').textContent).toBe('Milk, Doing, 1 of 2');
+    key(named('Move Milk'), 'ArrowRight');
+    expect(onMove.mock.calls[1]?.[1]).toEqual({ id: 'a', column: 'doing', index: 1 });
+    await flush(20);
+    expect(one('[role="status"]').textContent).toBe('Milk, Doing, 2 of 2');
+    expect(titles('Doing')).toEqual(['Invoice', 'Milk']);
   });
   test('a press on the handle shows buttons; those that lead nowhere are off', async () => {
     const onMove = board({
@@ -104,30 +113,27 @@ describe('the board', () => {
     buttons[1]?.click();
     expect(onMove).not.toHaveBeenCalled();
     buttons[2]?.click();
-    buttons[3]?.click();
+    await flush(20);
+    expect(one('[role="status"]').textContent).toBe('Milk in To do');
+    named('To Doing').click();
+    await flush(20);
     expect(onMove.mock.calls.map(([, to]) => to)).toEqual([
       { id: 'a', column: 'todo', index: 1 },
-      { id: 'a', column: 'doing', index: 0 },
+      { id: 'a', column: 'doing', index: 1 },
     ]);
-    await flush();
     expect(one('[role="status"]').textContent).toBe('Milk in Doing');
-    expect(key(handle, 'Escape')).toBe(true);
+    expect(key(named('Grab Milk'), 'Escape').defaultPrevented).toBe(true);
     await flush();
     expect(all('.soroe-buttons')).toEqual([]);
-    expect(key(handle, 'Escape')).toBe(false);
-    handle.click();
+    expect(key(named('Grab Milk'), 'Escape').defaultPrevented).toBe(false);
+    named('Grab Milk').click();
     await flush();
-    handle.click();
+    named('Grab Milk').click();
     await flush();
     expect(all('.soroe-buttons')).toEqual([]);
   });
   test('the button that had the focus has it again in the other column', async () => {
-    function Tasks() {
-      const [items, setItems] = useState<readonly Card[]>(CARDS);
-      const props: Props = { label: 'Tasks', columns: COLUMNS, items, onMove: setItems };
-      return jsx(ui.Board<Card>, props);
-    }
-    draw(Tasks, {});
+    board();
     named('Move Ada').click();
     await flush();
     const next = named('Move to Doing');
@@ -149,73 +155,51 @@ describe('the board', () => {
 });
 
 describe('a card that is dragged', () => {
-  const pointer = (type: string, clientX: number, clientY: number, button = 0) =>
-    Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
-      button,
-      clientX,
-      clientY,
-    });
-  const place = (): void => {
-    for (const [i, column] of all('.soroe-column').entries()) {
-      column.getBoundingClientRect = () => new DOMRect(i * 100, 0, 90, 300);
-      for (const [j, card] of [...column.querySelectorAll('li')].entries())
-        card.getBoundingClientRect = () => new DOMRect(i * 100, 40 + j * 40, 90, 30);
-    }
-  };
+  let undo = (): void => undefined;
+  beforeEach(() => {
+    undo = layOut();
+  });
+  afterEach(() => undo());
   const start = () => {
-    const onMove = mock((_items: Card[], _to: Moved): void => undefined);
-    show({ label: 'Tasks', columns: COLUMNS, items: CARDS, onMove });
-    place();
+    const onMove = board();
+    for (const [i, list] of all('.soroe-cards').entries())
+      list.dataset['at'] = `${i * 100},40,90,200`;
     return onMove;
   };
-  test('shows where it would go, and goes there when it is let go', async () => {
+  const over = () => all('[data-drag-over]').map((el) => el.dataset['dragList']);
+  /** The cards as the user sees them now, the room as `_`. */
+  const seen = (column: string) =>
+    [...named(column).querySelectorAll<HTMLElement>('li:not([data-dragging])')]
+      .map((el) => (el.dataset['dragRoom'] === undefined ? el.textContent : '_'))
+      .join(' ');
+  test('the others make way for it, and it goes there when it is let go', async () => {
     const onMove = start();
-    const handle = named('Move Milk');
-    handle.dispatchEvent(pointer('pointerdown', 10, 50));
-    dispatchEvent(pointer('pointermove', 12, 51));
-    await flush();
-    expect(all('.is-dragged')).toEqual([]);
-    dispatchEvent(pointer('pointermove', 30, 110));
-    await flush();
-    place();
-    expect(one('.is-dragged').textContent).toBe('Milk');
-    expect(one('.is-before').textContent).toBe('Ada');
-    expect(one('.is-over').getAttribute('aria-label')).toBe('To do');
-    dispatchEvent(pointer('pointermove', 30, 290));
-    await flush();
-    place();
-    expect(one('.is-after').textContent).toBe('Ada');
-    dispatchEvent(pointer('pointermove', 240, 20));
-    await flush();
-    place();
-    expect(one('.is-into').parentElement?.getAttribute('aria-label')).toBe('Done');
-    dispatchEvent(pointer('pointerup', 150, 20));
-    await flush();
-    expect(onMove.mock.calls[0]?.[1]).toEqual({ id: 'a', column: 'doing', index: 0 });
-    expect(all('.is-dragged, .is-over')).toEqual([]);
-    // The click that follows a drag does not open the buttons
-    handle.click();
-    await flush();
-    expect(all('.soroe-buttons')).toEqual([]);
+    await point('down', [10, 45], {}, named('Move Milk'));
+    await point('move', [12, 46]);
+    expect(over()).toEqual([]);
+    await point('move', [30, 75]);
+    expect([over(), seen('To do')]).toEqual([['todo'], 'Plants _ Ada']);
+    await point('move', [240, 60]);
+    expect([over(), seen('To do'), seen('Done')]).toEqual([['done'], 'Plants Ada', '_']);
+    // Far below a short column is still that column
+    await point('move', [150, 900]);
+    expect([over(), seen('Doing')]).toEqual([['doing'], 'Invoice _']);
+    await point('up', [150, 900]);
+    await flush(20);
+    expect(onMove.mock.calls.map(([, to]) => to)).toEqual([{ id: 'a', column: 'doing', index: 1 }]);
+    expect(all('[data-dragging], [data-drag-over], [data-drag-own]')).toEqual([]);
+    expect(one('[role="status"]').textContent).toBe('Milk, Doing, 2 of 2');
   });
-  test('down in its own column, the hole it leaves is counted', async () => {
+  test('Escape puts it back; another button of the mouse drags nothing', async () => {
     const onMove = start();
-    named('Move Milk').dispatchEvent(pointer('pointerdown', 10, 50));
-    dispatchEvent(pointer('pointermove', 10, 290));
-    dispatchEvent(pointer('pointerup', 10, 290));
-    await flush();
-    expect(onMove.mock.calls[0]?.[1]).toEqual({ id: 'a', column: 'todo', index: 2 });
-  });
-  test('another button of the mouse drags nothing; a board that goes away stops following', async () => {
-    const onMove = start();
-    named('Move Milk').dispatchEvent(pointer('pointerdown', 10, 50, 2));
-    dispatchEvent(pointer('pointermove', 150, 20));
-    dispatchEvent(pointer('pointerup', 150, 20));
-    named('Move Milk').dispatchEvent(pointer('pointerdown', 10, 50));
-    clear();
-    dispatchEvent(pointer('pointermove', 150, 20));
-    dispatchEvent(pointer('pointerup', 150, 20));
-    await flush();
+    await point('down', [10, 45], {}, named('Move Milk'));
+    await point('move', [150, 60]);
+    key(document.body, 'Escape');
+    await point('up', [150, 60]);
+    await point('down', [10, 45], { button: 2 }, named('Move Milk'));
+    await point('move', [150, 60]);
+    await point('up', [150, 60]);
     expect(onMove).not.toHaveBeenCalled();
+    expect(seen('To do')).toBe('Milk Plants Ada');
   });
 });

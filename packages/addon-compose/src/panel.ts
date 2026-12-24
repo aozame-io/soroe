@@ -3,7 +3,7 @@ import { h } from '@soroe/soroe/manager';
 
 import { type PropsView, propsView } from './fields';
 import { writeScreen } from './file';
-import { layers, palette } from './lists';
+import { layers, palette, sortLayers } from './lists';
 import { fieldsOf, holds, isSaved, selected, type State } from './state';
 import { t, type Text } from './texts';
 import type { ScreenNode, Step } from './tree';
@@ -15,6 +15,8 @@ export type Actions = {
   add: (part: ScreenNode['part']) => void;
   select: (id: string) => void;
   step: (step: Step) => void;
+  /** To a place among the other parts of `parent`. Left out, to its end. */
+  place: (id: string, parent: string, index?: number) => void;
   remove: () => void;
   /** `undefined` gives the prop its value of the story back. */
   setProp: (name: string, value: unknown) => void;
@@ -47,10 +49,13 @@ function named(input: HTMLInputElement, text: Text): void {
 export function createPanel(actions: Actions): View {
   let model: Model = { state: undefined, canSave: false, message: undefined };
   let props: PropsView | undefined;
+  /** What the list of the screen was last drawn from. */
+  let listedBefore = '';
 
   const search = h('input', { type: 'search', class: s['input'] });
   const parts = h('div', { class: s['scroll'] });
   const tree = h('div', { class: s['scroll'] });
+  sortLayers(tree, actions);
   const fields = h('div', { class: s['scroll'] });
   const code = h('pre', { class: s['code'], tabindex: '0' });
   const head = h('div', { class: s['head'] });
@@ -148,7 +153,13 @@ export function createPanel(actions: Actions): View {
             : t('Not saved yet')
           : t('Start the dev server to save screens.'));
       redraw(parts, palette(state, search.value, actions));
-      redraw(tree, layers(state, actions));
+      // The canvas tells each time it has drawn. The list stays then: someone may be dragging in it
+      const { root, selected: picked, palette: stories } = state;
+      // They come in the order of the screen, which a move changes
+      const drawable = Object.entries(state.parts).toSorted(([a], [b]) => (a < b ? -1 : 1));
+      const listed = JSON.stringify([root, picked, drawable, stories, t('Delete')]);
+      if (listed !== listedBefore) redraw(tree, layers(state, actions));
+      listedBefore = listed;
       code.textContent = state.code;
 
       const node = selected(state);
