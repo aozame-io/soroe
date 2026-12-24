@@ -1,4 +1,5 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
+import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { DownloadKind } from './downloads';
 import type { FromTemplateWords } from './fromTemplateWords';
@@ -16,7 +17,8 @@ export type ShapeWords = Readonly<Record<string, string>>;
 /** The names of what can stand at the end of a line. */
 type ArrowWords = Readonly<Record<string, string>>;
 
-export type DiagramWords = FromTemplateWords &
+export type DiagramWords = AboutWords &
+  FromTemplateWords &
   FromTextWords &
   LayoutWords &
   TableWords & {

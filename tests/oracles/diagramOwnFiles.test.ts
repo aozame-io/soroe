@@ -21,6 +21,7 @@ import {
   record,
   string,
   tuple,
+  uniqueArray,
   type Arbitrary,
 } from 'fast-check';
 
@@ -94,7 +95,22 @@ const text: Arbitrary<RichText> = array(
   }),
   { maxLength: 3 },
 );
-const common = { text, hidden: boolean(), locked: boolean(), kept: constant(undefined) };
+const common = {
+  text,
+  hidden: boolean(),
+  locked: boolean(),
+  kept: constant(undefined),
+  link: maybe(words),
+  tooltip: maybe(words),
+  data: maybe(
+    uniqueArray(record({ name: constantFrom('a', 'owner', '担当', '__proto__'), value: words }), {
+      minLength: 1,
+      maxLength: 3,
+      selector: (one) => one.name,
+    }),
+  ),
+  placeholders: maybe(constant(true)),
+};
 const picture = constantFrom('data:image/png;base64,AAAA', 'data:image/svg+xml,%3Csvg/%3E');
 const layer: Arbitrary<Layer> = record({
   ...common,
