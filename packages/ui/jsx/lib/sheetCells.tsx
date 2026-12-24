@@ -14,6 +14,12 @@ import { cellId, HEAD, NUMBERS, type SheetCells } from './sheetTypes';
 
 import s from './sheetView.module.css';
 
+/** What stands at the end of a cell besides its text. */
+function Mark({ sheet, row, column }: { sheet: SheetCells; row: number; column: number }) {
+  const mark = sheet.mark?.(row, column) ?? null;
+  return mark === null ? null : <span className={s['mark']}>{mark}</span>;
+}
+
 const px = (length: number): string => `${String(length)}px`;
 
 /** The columns that stay in sight, with the number of the row in front. */
@@ -71,6 +77,7 @@ export function SheetHead({ sheet }: { sheet: SheetCells }) {
             <Icon name={direction === undefined ? ChevronsUpDownIcon : ChevronUpIcon} size="s" />
           </span>
         ) : null}
+        <Mark sheet={sheet} row={-1} column={index} />
       </div>
     );
   };
@@ -129,6 +136,7 @@ export function SheetRow({ sheet, row, top }: { sheet: SheetCells; row: number; 
         ) : (
           sheet.cell(own, row, index)
         )}
+        <Mark sheet={sheet} row={row} column={index} />
       </div>
     );
   };

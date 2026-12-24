@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useId, useMemo, useRef, useState, type ReactNode } from '#jsx';
+import { useEffect, useId, useMemo, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { takeKey, type ListKeyEvent } from '../listNav';
@@ -16,52 +16,13 @@ import {
   type SheetPlace,
 } from './sheetNav';
 import { cellOf, isKeyFocus, pressedLink, useDragging } from './sheetPress';
+import type { SheetViewProps } from './sheetProps';
 import { drawnOf, heldOf, spanOf, tracksOf, type SheetMerge } from './sheetTracks';
-import {
-  cellId,
-  HEAD,
-  NUMBERS,
-  type SheetCells,
-  type SheetColumn,
-  type SheetStyle,
-} from './sheetTypes';
-import type { Sort } from './tableRows';
+import { cellId, HEAD, NUMBERS, type SheetCells } from './sheetTypes';
 import { SEEN_STEP, useSheetSeen } from './useSheetSeen';
 import { ValueBar } from './valueBar';
 
 import s from './sheetView.module.css';
-
-export type SheetViewProps = {
-  /** What is in it, for screen readers. */
-  label: string;
-  columns: readonly SheetColumn[];
-  /** The texts of the cells, row by row; or how many rows there are and a function that gives a text. */
-  rows:
-    | readonly (readonly string[])[]
-    | { count: number; text: (row: number, column: number) => string };
-  /** What stands in front of a row, else its number from 1. */
-  rowTitle?: ((row: number) => string) | undefined;
-  /** The height of the rows in pixels, or of each one. With 0 a row is hidden. Else 28. */
-  rowHeight?: number | ((row: number) => number) | undefined;
-  /** Draws what is in a cell, in place of its text. */
-  cell?: ((text: string, row: number, column: number) => ReactNode) | undefined;
-  /** The look of a cell: its color, its lines, how its text is aligned. */
-  cellStyle?: ((row: number, column: number) => SheetStyle) | undefined;
-  /** Cells that are one. Rows and columns count from 0. */
-  merges?: readonly SheetMerge[] | undefined;
-  /** The first rows and columns that stay in sight. Not where they would take more than half of it. */
-  frozen?: { rows?: number | undefined; columns?: number | undefined } | undefined;
-  /** Light in the dark theme too, for cells that bring their own colors. */
-  paper?: boolean | undefined;
-  /** Words to mark in the cells. */
-  query?: string | readonly string[] | undefined;
-  /** Which column the rows are sorted by, for the arrow in its head. */
-  sort?: Sort | null | undefined;
-  /** The head of a column was pressed. Without it the heads only name the columns. */
-  onSort?: ((sort: Sort) => void) | undefined;
-  /** For its place on the page, such as the height. */
-  className?: string | undefined;
-};
 
 const NONE: readonly SheetMerge[] = [];
 /** How many rows and columns are drawn past each edge, so that a quick scroll does not show a gap. */
@@ -80,7 +41,7 @@ type CopyEvent = { clipboardData: DataTransfer | null; preventDefault: () => voi
  */
 export function SheetView(props: SheetViewProps) {
   const { label, columns, rows, rowHeight = 28, merges = NONE, frozen, sort, onSort } = props;
-  const { paper = false, query = '', className } = props;
+  const { paper = false, query = '', className, onChoose, onPick, goTo } = props;
   const words = useWords();
   const id = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -141,6 +102,17 @@ export function SheetView(props: SheetViewProps) {
   };
   const choose = (to: SheetPlace, isMore: boolean): void =>
     setChosen((before) => ({ at: to, from: isMore ? (before?.from ?? to) : to }));
+  const atKey = at === undefined ? '' : `${String(at.row)} ${String(at.column)}`;
+  useEffect(() => {
+    if (at !== undefined) onChoose?.(at);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- told once for each cell, not for each new function
+  }, [atKey]);
+  useEffect(() => {
+    if (goTo === undefined) return;
+    choose(goTo, false);
+    show(goTo);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once for each `goTo`; the reader may scroll away again
+  }, [goTo]);
   const sortBy = (column: number): void => {
     const own = columns[column]?.id;
     if (own === undefined) return;
@@ -159,7 +131,10 @@ export function SheetView(props: SheetViewProps) {
         at: { row: count - 1, column: columns.length - 1 },
       });
     else if (e.key === 'Enter' || e.key === ' ') {
-      if (now.row < 0) sortBy(now.column);
+      if (onPick !== undefined) {
+        choose(now, false);
+        onPick(now);
+      } else if (now.row < 0) sortBy(now.column);
       else
         document
           .querySelector<HTMLElement>(`#${CSS.escape(cellId(id, now))} :is(a, button)`)
@@ -192,6 +167,7 @@ export function SheetView(props: SheetViewProps) {
     rowTitle,
     cell: props.cell,
     cellStyle: props.cellStyle,
+    mark: props.mark,
     query,
     rowTracks,
     columnTracks,
@@ -253,7 +229,12 @@ export function SheetView(props: SheetViewProps) {
         }}
         onClick={(e: PressEvent) => {
           const on = cellOf(e.target);
-          if (on?.row === -1 && on.column !== undefined && onSort !== undefined) sortBy(on.column);
+          if (pressedLink(e.target)) return;
+          if (onPick !== undefined && on?.column !== undefined) {
+            choose({ row: on.row, column: on.column }, false);
+            onPick({ row: on.row, column: on.column });
+          } else if (on?.row === -1 && on.column !== undefined && onSort !== undefined)
+            sortBy(on.column);
           else press(e);
         }}
       >
@@ -293,6 +274,7 @@ export function SheetView(props: SheetViewProps) {
         text={at === undefined ? '' : textIn(at.row, at.column)}
       >
         <SheetCopy area={area} text={textIn} />
+        {props.actions}
       </ValueBar>
     </div>
   );

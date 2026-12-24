@@ -42,6 +42,8 @@ export default function Stock() {
 
 如果应用要使用这些数据，`parseCsv` 会按行返回文本数组。`numberIn` 返回单元格中的数字：`1,200.5` 就是 1200.5。
 
+传入 `comments` 后，可以对单元格发表评论：[对文件的评论](./comments.md#in-the-viewers-for-csv-and-json)。
+
 <!-- props: CsvViewer -->
 
 ## JSON 树 {#a-tree-of-json}
@@ -70,6 +72,8 @@ export default function Order() {
 - 超过 100 个值的列表按每组 100 个分组。“全部展开”最多展开到 5,000 行
 
 要显示程序中的值，请传入 `JSON.stringify(value)`。
+
+传入 `comments` 后，可以对值发表评论：[对文件的评论](./comments.md#in-the-viewers-for-csv-and-json)。
 
 <!-- props: JsonViewer -->
 
@@ -125,9 +129,10 @@ export default function Numbers() {
 - `cellStyle` 决定单元格的颜色和边框，`cell` 绘制单元格的内容。如果颜色来自文件，请加上 `paper`：在深色主题中表格也会保持浅色
 - 内容不变时，请让 `columns`、`rowHeight` 和其他函数保持不变，因为每一行都要读取它们
 - 传入 `onSort` 后，点击标题即可排序。行的顺序由应用决定，可以使用 [`sortRows`](./data.md#sorting-and-filtering)
+- `mark` 在单元格末尾放置内容，`actions` 是“复制”旁的按钮，`onChoose` 告知选择了哪个单元格，`goTo` 让某个单元格进入视野。用它们可以加入[评论](./comments.md#in-a-viewer-of-your-own)
 
 要编辑单元格，请用 [`DataGrid`](./data.md#a-table-to-edit)；较短的列表请用 [`DataTable`](./data.md#sorting-and-filtering)。
 
 <!-- props: SheetView -->
 
-<!-- translated from: 5e472975ab67 -->
+<!-- translated from: dba9889824a0 -->

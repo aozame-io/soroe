@@ -2760,6 +2760,10 @@ CSV や TSV のファイルを表計算ソフトのように見せます。フ�
 
 1 行目もデータのファイルです。列の名前は表計算ソフトと同じになります。
 
+## components-csvviewer--with-comments
+
+`comments` を渡すと、セルと見出しにコメントを付けられます。セルを選び、表の下の「コメント」を押します。コメントを保存するのはアプリです。新しいファイルに替えると、行ごと探し直します。セルが無くなっていたコメントは、そのことを示して一覧に残します。
+
 ## components-jsonviewer
 
 JSON を開閉できるツリーで見せます。
@@ -2781,6 +2785,10 @@ JSON を開閉できるツリーで見せます。
 ## components-jsonviewer--mistake
 
 JSON ではないファイルです。誤りの場所を出します。
+
+## components-jsonviewer--with-comments
+
+`comments` を渡すと、値にコメントを付けられます。値を選び、ツリーの下の「コメント」を押します。新しいファイルに替えると、キーも隣の値も同じ所を探し直します。
 
 ## components-sheetview
 
