@@ -1,6 +1,6 @@
 /** The layers of a page: which there are, and what is done with them. */
 import { newLayer, richOf, type Layer, type Page, type Thing } from '../model';
-import { familyOf } from '../shapes/place';
+import { familyOf, isOnLine } from '../shapes/place';
 import { topmost } from './copies';
 import { inserted } from './edits';
 import { onSheet } from './groups';
@@ -30,13 +30,21 @@ export function withLayer(page: Page, name: string): { page: Page; id: string } 
 
 const within = (thing: Thing, parent: string): Thing => ({ ...thing, parent });
 
-/** Puts things on another layer, in front of what is there. They stay where they are on the sheet. */
+/**
+ * Puts things on another layer, in front of what is there. They stay where they are on the sheet, and a text on a line
+ * stays on its line.
+ */
 export function movedToLayer(page: Page, ids: readonly string[], layer: string): Page {
   const family = familyOf(page.things);
   const going = new Set(
     topmost(page, ids).filter((id) => {
       const thing = family.byId.get(id);
-      return thing !== undefined && thing.kind !== 'layer' && thing.parent !== layer;
+      return (
+        thing !== undefined &&
+        thing.kind !== 'layer' &&
+        thing.parent !== layer &&
+        !isOnLine(family, thing)
+      );
     }),
   );
   if (going.size === 0) return page;

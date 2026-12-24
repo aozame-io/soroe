@@ -16,6 +16,7 @@ import { layersOf, movedToLayer, withLayer } from './editor/layers';
 import { ChooseRow, TextRow } from './fields';
 import type { PanelProps, SomeProps } from './formatParts';
 import { plain, richOf, type Layer } from './model';
+import { isOnLine } from './shapes/place';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -116,8 +117,8 @@ export function LayersPart({ editor, words }: PanelProps) {
 export function LayerRow({ editor, words, ids }: SomeProps) {
   const layers = layersOf(editor.page());
   const { family } = editor.scene();
-  const [first] = ids;
-  let on = first === undefined ? undefined : family.byId.get(first);
+  // A text on a line is where its line is
+  let on = ids.flatMap((id) => family.byId.get(id) ?? []).find((thing) => !isOnLine(family, thing));
   while (on !== undefined && on.kind !== 'layer')
     on = on.parent === undefined ? undefined : family.byId.get(on.parent);
   if (layers.length < 2 || on === undefined) return null;

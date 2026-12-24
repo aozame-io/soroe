@@ -5,15 +5,12 @@ import { moveOnGrid } from '../canvas/grid';
 import { picked } from '../canvas/selection';
 import { snapped } from '../canvas/snapping';
 import { boundsOf, type Scene } from '../draw/scene';
-import type { Page, Thing } from '../model';
-import { around as outerOf, withInner, type Family } from '../shapes/place';
+import type { Page } from '../model';
+import { isOnLine, withInner } from '../shapes/place';
 import { copyOf } from './copies';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import { moved } from './edits';
 import { meant } from './picking';
-
-const isOnLine = (family: Family, thing: Thing): boolean =>
-  outerOf(family, thing).some((outer) => outer.kind === 'line');
 
 /** How near a shape has to come to another to line up with it, in pixels. */
 const SNAP = 6;

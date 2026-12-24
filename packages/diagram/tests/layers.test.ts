@@ -3,12 +3,16 @@ import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { sceneOf } from '../src/draw/scene';
+import { guessed } from '../src/draw/text';
+import { copyOf } from '../src/editor/copies';
 import { layerOf, layersOf, movedToLayer, withLayer } from '../src/editor/layers';
+import { placedAt } from '../src/editor/sizes';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { newDiagram, plain, type Diagram, type Page } from '../src/model';
 import { canvas, clear, click, key, open, press, thing, thingsOf } from './editorStage';
-import { cells, fileOf, vertex } from './samples';
+import { cells, fileOf, PAIR, vertex } from './samples';
 
 setupDom();
 const BOX = 'x="40" y="40" width="120" height="60"';
@@ -51,6 +55,49 @@ describe('the edits', () => {
     const next = movedToLayer(page, ['a', 'n'], '2');
     expect(next.things.map(({ id }) => id)).toEqual(['0', '1', '2', 'n', 'a']);
     expect(movedToLayer(page, ['n'], '2')).toBe(page);
+  });
+});
+
+describe('a text on a line', () => {
+  const label =
+    '<mxCell id="t" value="goes" style="edgeLabel;" vertex="1" parent="l"><mxGeometry x="0.5" relative="1" as="geometry"/></mxCell>';
+  const file = (): Promise<Diagram> =>
+    readDrawio(fileOf(cells(`${PAIR}${label}<mxCell id="2" value="Notes" parent="0"/>`)));
+  test('stays on its line, and goes to another layer only with it', async () => {
+    const page = pageOf(await file());
+    expect(movedToLayer(page, ['t'], '2')).toBe(page);
+    const next = movedToLayer(page, ['t', 'a'], '2');
+    const parents = Object.fromEntries(next.things.map(({ id, parent }) => [id, parent]));
+    expect([parents['t'], parents['a']]).toEqual(['l', '2']);
+    const both = movedToLayer(page, ['l', 't'], '2').things;
+    expect(both.find(({ id }) => id === 'l')?.parent).toBe('2');
+    expect(both.find(({ id }) => id === 't')).toBe(page.things.find(({ id }) => id === 't'));
+  });
+  test('is as wide as it is made, and its copy lies where it is seen', async () => {
+    const page = pageOf(await file());
+    const options = { measure: guessed, live: false };
+    const box = sceneOf(page, options).placed.get('t')?.box;
+    if (box === undefined) throw new Error('no text');
+    const wide = placedAt(page, new Map([['t', { ...box, width: 80 }]]));
+    expect(sceneOf(wide, options).placed.get('t')?.box).toEqual({ ...box, width: 80 });
+    const copy = copyOf(page, ['t'], { x: 10, y: 20 }, '2');
+    expect(sceneOf(copy.page, options).placed.get(copy.ids[0] ?? '')?.box).toEqual({
+      ...box,
+      x: box.x + 10,
+      y: box.y + 20,
+    });
+  });
+  test('is not asked for its layer', async () => {
+    await open({ diagram: await file() });
+    const rows = (): string[] =>
+      all('label')
+        .map((el) => el.textContent)
+        .filter((text) => text.startsWith('Layer'));
+    await press(thing('a'), 60, 60);
+    expect(rows()).toHaveLength(1);
+    await press(thing('t'), 265, 70);
+    expect(all('[data-part="frame"]')).toHaveLength(1);
+    expect(rows()).toEqual([]);
   });
 });
 

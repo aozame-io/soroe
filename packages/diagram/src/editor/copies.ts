@@ -39,15 +39,15 @@ function loose(page: Page, ids: readonly string[]): Thing[] {
   const top = new Set(topmost(page, ids));
   const things = copied(page, ids);
   const coming = new Set(things.map((thing) => thing.id));
-  const { lines } = sceneOf(page, { measure: guessed, live: false });
+  const { lines, placed } = sceneOf(page, { measure: guessed, live: false });
   return things.map((thing) => {
     if (thing.kind === 'line')
       return untied(thing, lines.get(thing.id)?.points ?? [], (id) => coming.has(id));
     if (thing.kind !== 'shape' || !top.has(thing.id)) return thing;
     const outer = around(family, thing);
-    if (outer.every((one) => one.kind === 'layer') || outer.some((one) => one.kind === 'line'))
-      return thing;
-    const { box, rotation } = placeOf(family, thing);
+    if (outer.every((one) => one.kind === 'layer')) return thing;
+    // Hidden things are not in the scene. Where a text on a line is, only the scene knows
+    const { box, rotation } = placed.get(thing.id) ?? placeOf(family, thing);
     return standing(thing, box, rotation);
   });
 }

@@ -11,7 +11,7 @@ import {
 } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
 import type { End, Line, Page, Shape, Thing } from '../model';
-import { around, familyOf, placeOf, withInner, type Family } from '../shapes/place';
+import { around, familyOf, isOnLine, placeOf, withInner, type Family } from '../shapes/place';
 import { topmost } from './copies';
 
 const ZERO: Point = { x: 0, y: 0 };
@@ -53,7 +53,7 @@ export function grouped(page: Page, ids: readonly string[], layer: string): Outc
       top.has(thing.id) &&
       thing.kind !== 'layer' &&
       // A text on a line stays on its line
-      around(family, thing).every((outer) => outer.kind !== 'line'),
+      !isOnLine(family, thing),
   );
   if (mine.length < 2) return undefined;
   const parents = new Set(mine.map((thing) => thing.parent));

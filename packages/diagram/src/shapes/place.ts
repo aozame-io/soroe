@@ -71,6 +71,9 @@ export function withInner(family: Family, ids: Iterable<string>): Set<string> {
 export const isShown = (family: Family, thing: Thing): boolean =>
   !thing.hidden &&
   around(family, thing).every((one) => !one.hidden && !(one.kind === 'shape' && one.collapsed));
+/** Whether it stands on a line, as a text of it does: its place is counted along the line, so it stays with it. */
+export const isOnLine = (family: Family, thing: Thing): boolean =>
+  around(family, thing).some((outer) => outer.kind === 'line');
 export const isLocked = (family: Family, thing: Thing): boolean =>
   thing.locked || around(family, thing).some((one) => one.locked);
 
