@@ -1,7 +1,8 @@
 # @soroe/markdown
 
 Markdown shown and written in the look of [Soroe UI](https://github.com/aozame-io/soroe/tree/main/packages/ui),
-for React, Preact and hono/jsx: `Markdown` shows a text, `MarkdownEditor` is the field to write one.
+for React, Preact and hono/jsx: `Markdown` shows a text, `MarkdownEditor` is the field to write one, and
+`RichTextEditor` is the field to write one as it will look.
 
 This is an early version: names and props can still change.
 
@@ -54,9 +55,27 @@ export function CommentField() {
 - **A preview** drawn by `Markdown`, with the same props as where the text is shown later
 - **A toolbar for the keyboard**: one stop for the Tab key, the arrows between the buttons
 
-Guide and props: <https://aozame-io.github.io/soroe/ui/markdown> and
-<https://aozame-io.github.io/soroe/ui/markdown-editor>.
+## The rich text editor
+
+```tsx
+import { RichTextEditor } from '@soroe/markdown/react/rich';
+
+export function CommentField() {
+  return <RichTextEditor aria-label="Comment" name="comment" />;
+}
+```
+
+- **Written as it will look, kept as Markdown.** Bold is bold and a list is a list, and what the app
+  gets is Markdown: `Markdown` shows it, and `MarkdownEditor` can open the same text
+- **Japanese, Chinese and every other input method**: keys during a composition are left alone
+- **Nothing is lost.** Markdown without a button (a table, HTML, a picture) stays as it was written
+- **On its own path** (`…/react/rich`, `…/preact/rich`, `…/hono/rich`): it brings an editing engine,
+  [ProseMirror](https://prosemirror.net/), which only a page that edits loads
+
+Guide and props: <https://aozame-io.github.io/soroe/ui/markdown>,
+<https://aozame-io.github.io/soroe/ui/markdown-editor> and
+<https://aozame-io.github.io/soroe/ui/rich-text-editor>.
 
 ## License
 
-MIT. `THIRD_PARTY_NOTICES.md` has the license of marked.
+MIT. `THIRD_PARTY_NOTICES.md` has the licenses of marked and of ProseMirror.

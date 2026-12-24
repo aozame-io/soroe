@@ -198,7 +198,7 @@ export default {
     },
     // Markdown の部品。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/markdown': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
+      entry: ['src/runtime.*.ts', 'types.ts', 'typesRich.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // PDF ビューアー。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
