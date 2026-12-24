@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { sizeOf } from './editor/commands';
+import { formNameOf, iconParams, sizeOf } from './editor/newShapes';
 import { formOf } from './shapes/forms';
 import { mapped, pathText, type Path } from './shapes/path';
 
@@ -12,10 +12,10 @@ const [WIDE, HIGH] = [30, 22];
 export function ShapeIcon({ shape }: { shape: string }) {
   const { width, height } = sizeOf(shape);
   const scale = Math.min(WIDE / width, HIGH / height);
-  const form = formOf(shape);
+  const form = formOf(formNameOf(shape));
   const small = (path: Path): string =>
     pathText(mapped(path, ({ x, y }) => ({ x: x * scale, y: y * scale })));
-  const params = shape === 'process' ? { size: 0.15 } : {};
+  const params = iconParams(shape);
   const box = `-1 -1 ${String(width * scale + 2)} ${String(height * scale + 2)}`;
   return (
     <svg className={s['icon']} viewBox={box} aria-hidden="true">

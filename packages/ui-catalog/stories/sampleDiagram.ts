@@ -57,3 +57,23 @@ const TABLES = page('Tables', [
 /** A flow of a sign-in, and a second page with two tables. */
 export const signIn: Diagram = await readDrawio(`<mxfile>${SIGN_IN}${TABLES}</mxfile>`);
 export const empty: Diagram = newDiagram();
+
+const inLane = (cell: string, lane: string): string =>
+  cell.replace('parent="1"', `parent="${lane}"`);
+const lane = (id: string, text: string, fill: string, place: string): string =>
+  box(id, text, `swimlane;horizontal=0;startSize=30;rounded=1;fillColor=${fill};`, place);
+const ORDER = page('Order', [
+  lane('shop', 'Customer', '#d6e8fb', 'x="40" y="40" width="600" height="110"'),
+  inLane(box('cart', 'Cart', 'rounded=1;', 'x="60" y="30" width="110" height="50"'), 'shop'),
+  inLane(box('pay', 'Pay', 'rounded=1;', 'x="230" y="30" width="110" height="50"'), 'shop'),
+  inLane(box('got', 'Received', 'ellipse;', 'x="460" y="30" width="110" height="50"'), 'shop'),
+  lane('store', 'Warehouse', '#d8f0dc', 'x="40" y="170" width="600" height="110"'),
+  inLane(box('pack', 'Pack', 'rounded=1;', 'x="230" y="30" width="110" height="50"'), 'store'),
+  inLane(box('send', 'Send', 'rounded=1;', 'x="460" y="30" width="110" height="50"'), 'store'),
+  inLane(line('m', 'cart', 'pay'), 'shop'),
+  inLane(line('n', 'pack', 'send'), 'store'),
+  line('o', 'pay', 'pack', 'paid'),
+  line('p', 'send', 'got'),
+]);
+/** An order on its way through two lanes. */
+export const order: Diagram = await readDrawio(`<mxfile>${ORDER}</mxfile>`);

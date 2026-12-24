@@ -253,6 +253,16 @@
   fill-opacity: 1;
 }
 
+.over [data-part="fold"] {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.25px;
+}
+
+.over [data-fold] {
+  cursor: pointer;
+}
+
 .over [data-turn],
 .over [data-end] {
   cursor: grab;

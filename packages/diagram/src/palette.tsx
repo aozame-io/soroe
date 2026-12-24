@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import { TypeIcon } from '#icons';
 
+import { LANE_ON_SIDE } from './editor/newShapes';
 import type { Stage } from './editor/stage';
 import type { PressEvent } from './events';
 import { ShapeIcon } from './shapeIcon';
@@ -15,6 +16,8 @@ const SHAPES: readonly string[] = [
   'ellipse',
   'rhombus',
   'text',
+  'swimlane',
+  LANE_ON_SIDE,
   'cylinder',
   'document',
   'process',

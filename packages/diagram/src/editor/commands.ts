@@ -3,42 +3,17 @@ import { grow, middle, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
-import { newShape } from '../file/fresh';
 import { richOf, type Page, type Shape } from '../model';
+import type { Placed } from '../shapes/place';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
+import { containerAt, containing, rehomed, standingIn } from './containers';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
 import { continuedTo, inserted, moved, ordered, removed, type Place, type Side } from './edits';
+import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
-
-/** How large a new shape is. */
-const SIZES: Readonly<Record<string, Size>> = {
-  ellipse: { width: 120, height: 80 },
-  doubleEllipse: { width: 120, height: 80 },
-  rhombus: { width: 80, height: 80 },
-  triangle: { width: 60, height: 80 },
-  hexagon: { width: 120, height: 80 },
-  cylinder: { width: 60, height: 80 },
-  cloud: { width: 120, height: 80 },
-  document: { width: 120, height: 80 },
-  internalStorage: { width: 80, height: 80 },
-  dataStorage: { width: 100, height: 80 },
-  offPageConnector: { width: 80, height: 80 },
-  delay: { width: 80, height: 40 },
-  tape: { width: 120, height: 100 },
-  note: { width: 80, height: 100 },
-  card: { width: 80, height: 100 },
-  cube: { width: 120, height: 80 },
-  callout: { width: 120, height: 80 },
-  person: { width: 30, height: 60 },
-  text: { width: 60, height: 30 },
-  line: { width: 160, height: 10 },
-  swimlane: { width: 200, height: 200 },
-};
-const STANDARD: Size = { width: 120, height: 60 };
-export const sizeOf = (shape: string): Size => SIZES[shape] ?? STANDARD;
 
 export type CommandOptions = {
   /** The size of the canvas on the screen. */
@@ -68,13 +43,15 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     );
     return [...new Set(ids)];
   };
-  const made = (shape: string, point: Point): Shape => {
-    const page = editor.page();
-    const thing = newShape(shape, editor.layer(), boxAt(page, point, sizeOf(shape)));
-    return shape === 'text' ? { ...thing, text: richOf(newText()) } : thing;
+  const made = (shape: string, point: Point, home?: Placed): Shape => {
+    const box = boxAt(editor.page(), point, sizeOf(shape));
+    const fresh = freshShape(shape, editor.layer(), box);
+    const thing = shape === 'text' ? { ...fresh, text: richOf(newText()) } : fresh;
+    return home === undefined ? thing : { ...standingIn(home, thing), parent: home.shape.id };
   };
+  /** Puts a new shape there, into the container that it is let go over. */
   const add = (shape: string, point: Point): string => {
-    const thing = made(shape, point);
+    const thing = made(shape, point, containerAt(editor.scene(), point));
     editor.edit((page) => inserted(page, [thing]), { select: [thing.id] });
     return thing.id;
   };
@@ -82,24 +59,22 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
   return {
     ...arranging(editor),
     ...bendCommands(editor),
+    ...containing(editor),
     show,
     order,
     add,
     /** The page as it would be with a new shape there, for while one is dragged in. */
-    withNew: (shape: string, point: Point): Page => inserted(editor.page(), [made(shape, point)]),
+    withNew: (shape: string, point: Point, home: Placed | undefined): Page =>
+      inserted(editor.page(), [made(shape, point, home)]),
     /** A new shape in the middle of what is seen; beside another one that stands just there. */
     addToMiddle(shape: string): void {
       const page = editor.page();
       const point = center();
       let { x, y } = point;
+      const placed = [...editor.scene().placed.values()];
       const isTaken = (): boolean => {
-        const box = boxAt(page, { x, y }, sizeOf(shape));
-        return page.things.some(
-          (thing) =>
-            thing.kind === 'shape' &&
-            Math.abs(thing.box.x - box.x) < 1 &&
-            Math.abs(thing.box.y - box.y) < 1,
-        );
+        const at = boxAt(page, { x, y }, sizeOf(shape));
+        return placed.some(({ box }) => Math.abs(box.x - at.x) < 1 && Math.abs(box.y - at.y) < 1);
       };
       while (isTaken()) {
         x += 20;
@@ -122,8 +97,12 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     duplicate(): void {
       const page = editor.page();
       const { gridSize } = page;
-      const copy = copyOf(page, editor.selection(), { x: gridSize, y: gridSize }, editor.layer());
-      if (copy.ids.length > 0) editor.edit(() => copy.page, { select: copy.ids });
+      const by = { x: gridSize, y: gridSize };
+      const { now } = containing(editor).homes();
+      const copy = copyOf(page, editor.selection(), by, editor.layer());
+      if (copy.ids.length === 0) return;
+      const next = now === undefined ? copy.page : rehomed(copy.page, copy.ids, now);
+      editor.edit(() => next, { select: copy.ids });
     },
     selectAll(): void {
       editor.select(order());

@@ -106,6 +106,23 @@ export type DiagramWords = {
   grid: string;
   gridSize: string;
   background: string;
+  /** The title over what is about shapes that hold others. */
+  container: string;
+  /** Before the name of the container that the chosen shapes are in. */
+  isIn: string;
+  noContainer: string;
+  /** What a container without a title is called. */
+  containerName: (number: number) => string;
+  /** Whether shapes can be put into this one. */
+  holds: string;
+  fold: string;
+  unfold: string;
+  /** Where the title of a container is. */
+  titleAt: string;
+  titleSides: { top: string; left: string };
+  titleSize: string;
+  /** The color below the title. */
+  body: string;
   layers: string;
   layer: string;
   /** What a layer without a name is called. */
@@ -154,6 +171,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
     routes: { ...words.routes, ...own.routes },
+    titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },
     colorNames: { ...words.colorNames, ...own.colorNames },
     arrowNames: { ...words.arrowNames, ...own.arrowNames },

@@ -10,6 +10,7 @@ import { measuring } from '../draw/text';
 import type { Diagram } from '../model';
 import { holdClipboard } from './clipboard';
 import { createCommands, type Commands } from './commands';
+import { containerAt } from './containers';
 import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { gridMarks } from './gridMarks';
@@ -235,11 +236,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         at.clientY >= box.top &&
         at.clientY <= box.bottom;
       editor.draft(undefined);
+      const point = pointOf(at);
+      const home = isOver && !drops ? containerAt(editor.scene(), point) : undefined;
+      tools.guide({ home });
       if (!isOver || editor.state().fixed) return;
       if (drops) {
         host.focus({ preventScroll: true });
-        commands.add(shape, pointOf(at));
-      } else editor.draft(commands.withNew(shape, pointOf(at)));
+        commands.add(shape, point);
+      } else editor.draft(commands.withNew(shape, point, home));
     },
     mapOn(place) {
       map?.destroy();

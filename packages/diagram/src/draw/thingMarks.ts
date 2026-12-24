@@ -6,8 +6,10 @@ import { besideLine } from '../lines/route';
 import type { Line, Look } from '../model';
 import type { Part } from '../shapes/form';
 import { BARE, canRound, formOf, radiusOf, rounded } from '../shapes/forms';
+import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
 import { open, pathText, roundedCorners, type Path } from '../shapes/path';
 import { drawnSize, settled, textBox, type Placed } from '../shapes/place';
+import { laneMarks } from './laneMarks';
 import type { Measure } from './text';
 import { boxText, lineText } from './textMarks';
 
@@ -57,12 +59,15 @@ const partMark = ({ path, as }: Part, look: Look, fill: string): Mark[] => {
 
 function shapePath({ shape, box }: Placed): Path {
   const [width, height] = drawnSize(shape, box);
-  const outline = formOf(shape.shape).outline(width, height, shape.params);
+  const params = paramsOf(shape);
+  const outline = formOf(shape.shape).outline(width, height, params);
   const isRound = shape.look.rounded && canRound(shape.shape);
   return settled(
     shape,
     box,
-    isRound ? rounded(outline, radiusOf(width, height, shape.params)) : outline,
+    isRound
+      ? rounded(outline, (isLane(shape) ? laneRadius : radiusOf)(width, height, params))
+      : outline,
   );
 }
 
@@ -87,7 +92,7 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
   const d = pathText(shapePath(placed));
   const isBare = BARE.has(shape.shape);
   const isLine = shape.shape === 'line';
-  const on = formOf(shape.shape).on?.(...size, shape.params) ?? [];
+  const on = formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? [];
   const parts = on.flatMap((part) =>
     partMark({ ...part, path: settled(shape, box, part.path) }, look, fill),
   );
@@ -109,7 +114,8 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
           }),
         ]
       : []),
-    ...(isBare
+    ...(isLane(shape) ? laneMarks(placed, { fill, pen: pen(look), live }) : []),
+    ...(isBare || isLane(shape)
       ? []
       : [
           mark('path', {
