@@ -11,6 +11,7 @@ import {
   isSaved,
   labelOf,
   picked,
+  placed,
   propSet,
   redo,
   removed,
@@ -113,6 +114,20 @@ test('a drop puts a new part at its place, or moves one of the screen', () => {
   ]);
   expect(find(moved.root, 'root.2')?.props).toEqual({ text: 'Hot' });
   expect(moved.selected).toBe('root.2');
+});
+
+test('in the list, a place counts the other parts that are there', () => {
+  const order = (id: string, parent: string, index?: number) =>
+    find(placed(start(), id, parent, index).root, parent)?.children.map((node) => node.id);
+  expect(order('root.0', 'root', 0)).toEqual(['root.0', 'root.1', 'root.2']);
+  expect(order('root.0', 'root', 1)).toEqual(['root.1', 'root.0', 'root.2']);
+  expect(order('root.0', 'root', 2)).toEqual(['root.1', 'root.2', 'root.0']);
+  expect(order('root.2', 'root', 0)).toEqual(['root.2', 'root.0', 'root.1']);
+  expect(order('root.0', 'root')).toEqual(['root.1', 'root.2', 'root.0']);
+  expect(order('root.2', 'root.1', 0)).toEqual(['root.2', 'root.1.0']);
+  expect(order('root.2', 'root.1')).toEqual(['root.1.0', 'root.2']);
+  // Not into itself
+  expect(placed(start(), 'root.1', 'root.1').past).toEqual([]);
 });
 
 test('a drop that changes nothing is no step', () => {

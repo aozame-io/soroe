@@ -4,13 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { PACK_TIME } from '../../../tests/packedUi';
 import { buildUi, FRAMEWORKS } from '../build';
 
 let dir: string;
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-drag-'));
   await buildUi(dir);
-}, 60_000);
+}, PACK_TIME);
 afterAll(() => rm(dir, { recursive: true, force: true }));
 const read = (file: string): Promise<string> => Bun.file(join(dir, file)).text();
 

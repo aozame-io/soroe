@@ -20,6 +20,13 @@ function copyOf(item: HTMLElement): HTMLElement {
     for (const name of el.getAttributeNames())
       if (name === 'id' || name === 'name' || /^data-dr(?:ag|op)/u.test(name))
         el.removeAttribute(name);
+  // A copied canvas is empty
+  const drawn = item.querySelectorAll('canvas');
+  for (const [at, canvas] of copy.querySelectorAll('canvas').entries()) {
+    const from = drawn[at];
+    if (from !== undefined && from.width > 0 && from.height > 0)
+      canvas.getContext('2d')?.drawImage(from, 0, 0);
+  }
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   return copy;
@@ -120,7 +127,12 @@ export function showPreview(root: HTMLElement, { item, at, count, chip }: Held):
       const last: Keyframe =
         box === undefined || chip !== undefined
           ? { opacity: 0, scale: 0.8 }
-          : { translate: `${box.left - from.left}px ${box.top - from.top}px` };
+          : {
+              translate: `${box.left - from.left}px ${box.top - from.top}px`,
+              // As wide as it is there: a card may land in a wider column
+              width: `${box.right - box.left}px`,
+              height: `${box.bottom - box.top}px`,
+            };
       host.animate([last], { duration, easing: 'ease-out', fill: 'forwards' });
       // Not `finished`: in a tab that is not seen the clock of animations may stand still
       setTimeout(end, duration);

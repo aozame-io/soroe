@@ -1,13 +1,7 @@
 /** Where a key or a pointer takes a widget of a dashboard, and which sizes it can have. */
 import { describe, expect, test } from 'bun:test';
 
-import {
-  gapNear,
-  placeForArrow,
-  sizeAfter,
-  sizeOf,
-  stepForArrow,
-} from '../../packages/ui/jsx/lib/dashboardPlaces';
+import { sizeAfter, sizeOf, stepForArrow } from '../../packages/ui/jsx/lib/dashboardPlaces';
 
 describe('the size of a widget', () => {
   test('is whole numbers from 1 to 4, whatever was saved', () => {
@@ -29,42 +23,7 @@ describe('the size of a widget', () => {
   });
 });
 
-describe('the gap at a pointer', () => {
-  const box = (left: number, top: number, width = 90, height = 90) => ({
-    left,
-    top,
-    right: left + width,
-    bottom: top + height,
-  });
-  // Two beside each other, and one below that has the line to itself
-  const boxes = [box(0, 0), box(100, 0), box(0, 100, 190)];
-  test('is before or after the nearest widget', () => {
-    expect(gapNear(boxes, 10, 50, false)).toBe(0);
-    expect(gapNear(boxes, 80, 50, false)).toBe(1);
-    expect(gapNear(boxes, 180, 50, false)).toBe(2);
-    expect(gapNear(boxes, 900, 50, false)).toBe(2);
-  });
-  test('is above or below a widget that has the line to itself', () => {
-    expect(gapNear(boxes, 180, 110, false)).toBe(2);
-    expect(gapNear(boxes, 10, 180, false)).toBe(3);
-  });
-  test('turns around where lines go from right to left', () => {
-    expect(gapNear([box(100, 0), box(0, 0)], 180, 50, true)).toBe(0);
-    expect(gapNear([box(100, 0), box(0, 0)], 110, 50, true)).toBe(1);
-  });
-  test('is the first where there is nothing', () => {
-    expect(gapNear([], 10, 10, false)).toBe(0);
-  });
-});
-
-test('the arrows go through the order, and stop at its ends', () => {
-  const to = (key: string, at: number, rtl = false) => placeForArrow(key, at, 4, rtl);
-  expect([to('ArrowRight', 1), to('ArrowDown', 1), to('ArrowLeft', 1), to('ArrowUp', 1)]).toEqual([
-    2, 2, 0, 0,
-  ]);
-  expect([to('ArrowRight', 1, true), to('ArrowLeft', 1, true)]).toEqual([0, 2]);
-  expect([to('Home', 2), to('End', 2), to('ArrowUp', 0), to('End', 3)]).toEqual([0, 3, 0, 3]);
-  expect(to('a', 1)).toBeUndefined();
+test('an arrow on the corner changes one side, and turns around from right to left', () => {
   expect([stepForArrow('ArrowRight', false), stepForArrow('ArrowRight', true)]).toEqual([
     { width: 1 },
     { width: -1 },

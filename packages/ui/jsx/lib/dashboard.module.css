@@ -120,26 +120,15 @@
   border-style: dashed;
 }
 
-.widget.is-dragged .card {
+.widget.is-sized .card {
   background: var(--soroe-surface-hover);
   border-color: var(--soroe-accent-mark);
 }
 
-/* Where it goes when it is let go: in the middle of the space between two widgets */
-.widget.is-before::before,
-.widget.is-after::after {
-  position: absolute;
-  inset-block: 0;
-  content: "";
-  border-inline-start: 2px solid var(--soroe-accent-mark);
-}
-
-.widget.is-before::before {
-  inset-inline-start: calc(var(--soroe-space-l) / -2 - 1px);
-}
-
-.widget.is-after::after {
-  inset-inline-end: calc(var(--soroe-space-l) / -2 - 1px);
+/* What follows the pointer is above the page, as the eye sees it */
+.dashboard > [data-drag-preview] .card {
+  border-style: solid;
+  box-shadow: var(--soroe-shadow-m);
 }
 
 button.handle {

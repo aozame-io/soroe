@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
+import { PACK_TIME } from '../../../tests/packedUi';
 import { packIcons } from '../../icons/pack';
 import { info, search } from '../../icons/src/drawings';
 import { packUi } from '../pack';
@@ -36,7 +37,7 @@ beforeAll(async () => {
       'hono',
     ].map((name) => symlink(installed(name), join(app, 'node_modules', name))),
   );
-}, 60_000);
+}, PACK_TIME);
 afterAll(async () => {
   view?.close();
   await server?.stop(true);

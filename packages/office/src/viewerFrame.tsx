@@ -40,12 +40,14 @@ export type ViewerFrameProps = {
   state: Opened<unknown>;
   retry: () => void;
   words: OfficeWords;
+  /** Buttons in the bar, before that for saving. */
+  tools?: ReactNode;
   children: ReactNode;
 };
 
 /** What the viewers have around the file: the bar, and what is said while there is nothing to show. */
 export function ViewerFrame(props: ViewerFrameProps) {
-  const { viewer, ending, state, retry, words, children } = props;
+  const { viewer, ending, state, retry, words, tools = null, children } = props;
   const { label, src, download = false, className } = viewer;
   return (
     <section
@@ -53,17 +55,20 @@ export function ViewerFrame(props: ViewerFrameProps) {
       aria-label={label}
       aria-busy={state.status === 'loading' ? 'true' : undefined}
     >
-      {download === false ? null : (
+      {download === false && tools === null ? null : (
         <div className={s['bar']} role="group" aria-label={words.tools}>
-          <ToolButton
-            icon={<DownloadIcon />}
-            label={words.download}
-            disabled={state.status !== 'ready'}
-            onClick={() => {
-              if (state.status === 'ready')
-                saveBytes(state.bytes, fileNameOf(download, src, ending));
-            }}
-          />
+          {tools}
+          {download === false ? null : (
+            <ToolButton
+              icon={<DownloadIcon />}
+              label={words.download}
+              disabled={state.status !== 'ready'}
+              onClick={() => {
+                if (state.status === 'ready')
+                  saveBytes(state.bytes, fileNameOf(download, src, ending));
+              }}
+            />
+          )}
         </div>
       )}
       <div className={s['main']}>
