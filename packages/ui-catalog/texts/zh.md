@@ -1712,6 +1712,10 @@
 
 容器中可以放置图形：把图形拖入或拖出，移动容器时其中的图形也会一起移动，点按标题上的标记可以折叠容器。
 
+## diagrams-diagrameditor--own-shapes
+
+“我的图形”可以保存常用的内容：选中后点按加号按钮，就可以放到任何一页上。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。

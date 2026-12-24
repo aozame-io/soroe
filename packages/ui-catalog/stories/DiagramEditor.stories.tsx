@@ -1,5 +1,5 @@
 /** @jsxImportSource #jsx */
-import { DiagramEditor, type DiagramEditorProps } from '@soroe/diagram/preact';
+import { DiagramEditor, writeDrawio, type DiagramEditorProps } from '@soroe/diagram/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
@@ -85,6 +85,28 @@ export const Containers: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
     await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+  }),
+};
+
+/** “My shapes” keeps what is used often: choose something, press the plus sign, and put it on any page. */
+export const OwnShapes: Story = {
+  args: {
+    label: 'An order',
+    defaultDiagram: order,
+    defaultOwnShapes: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+    if (canvas.queryByRole('region', { name: 'My shapes' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign-in' })).toBeEnabled());
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    const keep = canvas.getByRole('button', { name: 'Keep what is chosen as a shape' });
+    await waitFor(() => expect(keep).toBeEnabled());
+    await userEvent.click(keep);
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
   }),
 };
 

@@ -2,9 +2,16 @@
 import type { Commands } from './commands';
 import type { Editor } from './editor';
 
+export type ClipboardOptions = {
+  editor: Editor;
+  commands: Commands;
+  onPictures: (files: readonly Blob[]) => void;
+  signal: AbortSignal;
+};
+
 export function holdClipboard(
   host: HTMLElement,
-  { editor, commands, signal }: { editor: Editor; commands: Commands; signal: AbortSignal },
+  { editor, commands, onPictures, signal }: ClipboardOptions,
 ): void {
   const page = host.ownerDocument;
   const paste = async (text: string): Promise<void> => {
@@ -19,9 +26,12 @@ export function holdClipboard(
     const isFixed = editor.state().fixed;
     if (event.type === 'paste') {
       const text = event.clipboardData.getData('text/plain');
-      if (isFixed || text === '') return;
+      // A text comes first: a table is copied with a picture of itself
+      const files = text === '' ? [...event.clipboardData.files] : [];
+      if (isFixed || (text === '' && files.length === 0)) return;
       event.preventDefault();
-      void paste(text);
+      if (files.length > 0) onPictures(files);
+      else void paste(text);
       return;
     }
     const text = commands.copied();
