@@ -1,0 +1,64 @@
+.finishes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--soroe-space-3xl);
+}
+
+.pay {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--soroe-space-3xl);
+  align-items: start;
+  max-width: 46rem;
+}
+
+.fields {
+  display: grid;
+  gap: var(--soroe-space-xl);
+}
+
+.wallet {
+  display: grid;
+  gap: var(--soroe-space-3xl);
+  max-width: 22rem;
+}
+
+.pile {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Only the top of each is seen, as in a pocket; the last one as a whole */
+.pile > li {
+  position: relative;
+  height: 4.25rem;
+  transition: translate var(--soroe-motion-fast) ease-out;
+}
+
+.pile > li:hover {
+  translate: 0 calc(-1 * var(--soroe-space-m));
+}
+
+.pile > li:last-child {
+  height: auto;
+}
+
+/* Over the whole of what is seen of the card */
+.pocket {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-m);
+}
+
+.stage {
+  display: grid;
+  gap: var(--soroe-space-xl);
+  justify-items: center;
+  min-height: 20rem;
+}

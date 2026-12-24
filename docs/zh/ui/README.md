@@ -55,6 +55,7 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [对文件的评论](./components/comments.md)
 - [拖放](./components/drag-and-drop.md)
 - [仪表盘](./components/dashboards.md)
+- [卡片和票券](./components/cards.md)
 - [聊天](./components/chat.md)
 - [与助手对话](./components/assistant.md)
 - [消息往来](./components/messaging.md)
@@ -73,4 +74,4 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [时钟与计时器](./components/time.md)
 - [计算器](./components/calculator.md)
 
-<!-- translated from: 664d4b793920 -->
+<!-- translated from: 3ec63ccab8f4 -->

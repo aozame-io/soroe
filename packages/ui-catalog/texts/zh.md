@@ -2827,3 +2827,57 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-sheetview--as-on-paper
 
 合并的单元格、自己的颜色，以及高度不同的行。在深色主题中表格仍保持浅色。
+
+## components-tiltcard
+
+可以放任何内容、用手转动的卡片。
+
+- 拖动时它跟着手指，松开后像弹簧一样回去。快速一划或按一下就会翻面
+- 鼠标移到上面时会稍微倾斜，光也会移动。用 `finish` 选择材质
+- 下方的按钮不用拖动也能翻面。对设置了减少动态效果的人，会立即显示另一面
+- 手指上下移动时，页面照常滚动
+
+## components-tiltcard--finishes
+
+动起来就能看出材质的不同。
+
+## components-tiltcard--one-side
+
+没有背面的卡片：会倾斜并弹回，但不会翻面。
+
+## components-tiltcard--appears
+
+用于刚添加的卡片：转着进入。
+
+## components-paymentcard
+
+信用卡或借记卡：可以是已保存的，也可以是正在输入的。
+
+- 只用于显示，不保存也不发送卡号
+- 已保存的卡片请传 `last4`：应用不应知道更多
+- 用 `side` 可以从外部翻面，例如输入安全码时
+- Visa 等标志归各卡组织所有。请把允许使用的标志放进 `logo`
+
+## components-paymentcard--while-typing
+
+输入的内容会出现在卡片上。输入背面的安全码时，卡片会翻面。
+
+## components-membercard
+
+会员卡、学生证或员工证。
+
+- 供扫描的内容用 `code` 放在背面：深色主题下也是白底，光不会从上面经过
+- Soroe UI 不生成二维码，请传入应用自己的图片
+- 加上 `appears` 会转着进入，适合刚入会时
+
+## components-ticket
+
+活动、列车或航班的票券，下方的票根在入口处撕下。
+
+- 代码在深色主题下也是白底，光不会从上面经过，所以拿在手里倾斜时扫描器也能读取
+- 加上 `used`，票根会被撕下并盖上印章
+- 背面有内容时可以翻面，没有时只会倾斜
+
+## examples-card-wallet
+
+卡包：按一张，它就会出来，可以像拿在手里一样转动。由 `PaymentCard`、`MemberCard` 和 `Ticket` 组成：在卡包里用 `still`，取出后用 `appears`。

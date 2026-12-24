@@ -1961,4 +1961,64 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
   'The whole name of the button instead.': '改用的完整按钮名称。',
+  'The color of the card, for both themes or one for each. The text on it is black or white by itself.':
+    '卡片的颜色。两种主题可以共用一个，也可以各用一个。上面的文字会自动变成黑色或白色。',
+  'A picture over the whole front. Choose `color` close to it: the text is black or white after that.':
+    '铺满正面的图片。文字是黑是白由 `color` 决定，请选择与图片接近的颜色。',
+  'What it is made of: how it shines when it is turned.': '卡片的材质，决定转动时如何反光。',
+  'Which side is seen, where the app decides: the back while the security code is typed.':
+    '由应用决定显示哪一面时使用，例如输入安全码时显示背面。',
+  'The side it starts with, where the card itself keeps it.':
+    '由卡片自己记住显示哪一面时，最初显示的那一面。',
+  'Told when the person turns it over.': '用户翻面时调用。',
+  'It comes in with a turn when it is first seen: for one card that was just added or opened.':
+    '第一次出现在屏幕上时，会转着进入。用于刚添加或刚打开的一张卡片。',
+  'It only shows: nothing turns it, and it has no button. For cards in a list.':
+    '只用于显示：不能转动，也没有按钮。用于列表中的卡片。',
+  'Without the button below that turns it over. Then give another way: not everybody can drag.':
+    '不显示下方的翻面按钮。并非所有人都能拖动，请提供其他方式。',
+  'What the card is, for screen readers. Else `Member card`.':
+    '告诉屏幕阅读器这是什么卡片。省略时为“会员卡”。',
+  'Whose members they are: the name of a shop, a gym, a library.':
+    '是哪里的会员：商店、健身房、图书馆等的名称。',
+  'Its sign, before the name.': '放在名称前面的标志。',
+  'The name of the member.': '会员的姓名。',
+  'A picture of the member.': '会员的照片。',
+  'The number of the member.': '会员号。',
+  'What kind of member: `Gold`.': '会员的种类，例如 `Gold`。',
+  'What else is on it: since when, until when.': '卡片上的其他内容：从何时起、到何时止。',
+  'What is held to a scanner, on the back: a picture of a QR code or a barcode. It lies on white, and no light moves over it.':
+    '背面供扫描的内容：二维码或条形码的图片。它放在白底上，光不会从上面经过。',
+  'Small print on the back.': '背面的小字。',
+  'What the card is, for screen readers. Else `Payment card`.':
+    '告诉屏幕阅读器这是什么卡片。省略时为“支付卡”。',
+  'Who gave it out: a name, or a picture of it.': '发卡方：名称或其图片。',
+  'The sign of the network, such as Visa. None comes along: they belong to the networks.':
+    'Visa 等卡组织的标志。它们归各卡组织所有，因此没有附带。',
+  'What is typed so far, in a form. The digits that are missing are dots.':
+    '表单中目前已输入的卡号。缺少的数字显示为圆点。',
+  'The last four digits of a card that is kept: all an app should know of it.':
+    '已保存卡片的最后四位数字：应用只应知道这些。',
+  'The name on the card.': '卡片上的姓名。',
+  'Until when it can be used, as it is written on the card: `09/29`.':
+    '有效期，按卡片上的写法，例如 `09/29`。',
+  'The security code, on the back.': '背面的安全码。',
+  'With the sign that it pays without being put in.': '带有可以免插卡支付的标志。',
+  'What it lets in to: the name of the event, or `Tokyo → Kyoto`.':
+    '是什么票：活动名称，或 `Tokyo → Kyoto`。',
+  'Above the title: `Admit one`, the name of the airline.':
+    '标题上方的文字：`Admit one`、航空公司的名称等。',
+  'A picture at the top of the ticket.': '票券顶部的图片。',
+  'Date, gate, seat.': '日期、登机口、座位等。',
+  'What is held to a scanner, on the stub: a picture of a QR code or a barcode. It lies on white, and no light moves over it.':
+    '票根上供扫描的内容：二维码或条形码的图片。它放在白底上，光不会从上面经过。',
+  'Below the code: the number of the ticket.': '代码下方的内容，例如票号。',
+  'It was let in: the stub is torn off, and it has a stamp.': '已入场：票根被撕下，并盖上印章。',
+  'What is on the back: the way there, the rules. Without it the ticket only leans.':
+    '背面的内容：路线、规则等。省略时票券不能翻面，只会倾斜。',
+  'What the card is, for screen readers: `Library card`.':
+    '告诉屏幕阅读器这是什么卡片，例如 `Library card`。',
+  'What is on its front.': '正面的内容。',
+  'What is on its back. Without one it cannot be turned over, and only leans.':
+    '背面的内容。省略时不能翻面，只会倾斜。',
 };

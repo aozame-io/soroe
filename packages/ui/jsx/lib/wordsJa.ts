@@ -2,6 +2,7 @@
 import type { Words } from './words';
 import { jaAssistant } from './wordsAssistant';
 import { jaCalc } from './wordsCalc';
+import { jaCards } from './wordsCards';
 import { jaChat } from './wordsChat';
 import { jaComments } from './wordsComments';
 import { jaCrop } from './wordsCrop';
@@ -36,6 +37,7 @@ export const ja: Words = {
   ...jaFiles,
   ...jaInstall,
   ...jaDashboard,
+  ...jaCards,
   ...jaDevice,
   ...jaDownloads,
   ...jaDrag,
