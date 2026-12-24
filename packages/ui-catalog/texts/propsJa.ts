@@ -1941,6 +1941,22 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  // FontViewer
+  'The font: its address, or the bytes of the file. TrueType, OpenType, WOFF or WOFF2.':
+    'フォントのアドレスか、ファイルのバイト列。TrueType、OpenType、WOFF、WOFF2 を渡せます。',
+  'The name of the viewer for screen readers. Left out, the name in the font.':
+    '読み上げソフトに伝えるビューアーの名前。省くと、フォントに入っている名前になります。',
+  'The text to begin with. Left out, a sentence in the language of the app, or what the font has.':
+    '最初に出す文。省くと、アプリの言語の文か、フォントに入っている文字になります。',
+  'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
+    'Chrome のように、WOFF2（Brotli）の展開をページに提供していないブラウザーで使う関数。`brotli-dec-wasm` のようなパッケージで作ります。省くと、そのブラウザーでは見本だけが出ます。',
+  'The font is there: what is in it.': 'フォントを読み込めたときに、その中身を渡して呼ばれます。',
+  'The font could not be shown: `missing`, `network` or `invalid`.':
+    'フォントを表示できなかったときに呼ばれます。理由は `missing`、`network`、`invalid` のどれかです。',
+  'The language of the names and numbers. Left out, the language of the app.':
+    '名前と数の言語。省くと、アプリの言語になります。',
+  'For its place on the page, such as the height: what does not fit scrolls.':
+    '高さなど、ページの中での置き方。入りきらない部分はスクロールします。',
   'The text that is copied, or a function that makes it once the button is pressed.':
     'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':

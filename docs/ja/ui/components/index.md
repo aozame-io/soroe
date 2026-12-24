@@ -58,6 +58,7 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
+- `FontViewer`: [フォント](./fonts.md)
 - `CsvViewer`、`JsonViewer`、`SheetView`: [CSV と JSON のビューアー](./viewers.md)
 - `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`: [ファイルへのコメント](./comments.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
@@ -88,4 +89,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 19b719d53ecf -->
+<!-- translated from: 4524cbdd0930 -->

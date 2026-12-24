@@ -1870,6 +1870,22 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
+  // FontViewer
+  'The font: its address, or the bytes of the file. TrueType, OpenType, WOFF or WOFF2.':
+    '字体的地址，或文件的字节。支持 TrueType、OpenType、WOFF 和 WOFF2。',
+  'The name of the viewer for screen readers. Left out, the name in the font.':
+    '供屏幕阅读器使用的查看器名称。省略时为字体中的名称。',
+  'The text to begin with. Left out, a sentence in the language of the app, or what the font has.':
+    '开始时显示的文字。省略时为应用语言的一句话，或字体包含的字符。',
+  'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
+    '在不向页面提供 WOFF2（Brotli）解压的浏览器（例如 Chrome）中用来解压的函数，可以来自 `brotli-dec-wasm` 这样的包。省略时，这些浏览器只显示示例。',
+  'The font is there: what is in it.': '字体加载完成时调用，得到它的内容。',
+  'The font could not be shown: `missing`, `network` or `invalid`.':
+    '字体无法显示时调用，原因是 `missing`、`network` 或 `invalid`。',
+  'The language of the names and numbers. Left out, the language of the app.':
+    '名称和数字所用的语言。省略时为应用的语言。',
+  'For its place on the page, such as the height: what does not fit scrolls.':
+    '用于它在页面上的位置，例如高度。放不下的部分会滚动。',
   'The text that is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':

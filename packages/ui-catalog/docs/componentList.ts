@@ -220,6 +220,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'JSON file', have: 'JsonViewer' },
     { title: 'Large table to look at', have: 'SheetView' },
     { title: 'Sign of a file', have: 'FileThumbnail' },
+    { title: 'Look into a font', have: 'FontViewer' },
     { title: 'Bar for what is chosen', have: 'SelectionBar' },
     { title: 'Files that are being sent', have: 'UploadList' },
     { title: 'Files that are being downloaded', have: 'DownloadList' },
