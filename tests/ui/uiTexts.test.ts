@@ -225,37 +225,3 @@ test('recording has its words in each language', () => {
     expect(new Set(reasons).size).toBe(5);
   }
 });
-
-test('a conversation by voice has its words in each language', () => {
-  const said = (words: typeof en): string[] => [
-    words.voiceStart,
-    words.voiceEnd,
-    words.voiceConnecting,
-    words.voiceListening,
-    words.voiceThinking,
-    words.voiceSpeaking,
-    words.voiceMuted,
-    words.muteMic,
-  ];
-  expect(said(en)).toEqual([
-    'Start talking',
-    'End',
-    'Connecting',
-    'Listening',
-    'Thinking',
-    'Speaking',
-    'Muted',
-    'Mute',
-  ]);
-  expect(said(ja)).toEqual([
-    '話し始める',
-    '終了',
-    '接続しています',
-    '聞いています',
-    '考えています',
-    '話しています',
-    'ミュート中',
-    'ミュート',
-  ]);
-  expect(new Set(said(zhHans)).size).toBe(8);
-});

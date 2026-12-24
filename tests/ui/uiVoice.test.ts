@@ -6,6 +6,7 @@ import { all, clear, draw, named, one } from '../stage';
 
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');
+const { en, ja, zhHans } = await import('../../packages/ui/jsx/lib/words');
 
 const realMatch = globalThis.matchMedia;
 afterEach(() => {
@@ -196,4 +197,38 @@ describe('the screen of a conversation by voice', () => {
     await call({ onEnd: () => undefined, children: 'so far' });
     expect(one('[role="group"]').lastChild?.textContent).toBe('so far');
   });
+});
+
+test('a conversation by voice has its words in each language', () => {
+  const said = (words: typeof en): string[] => [
+    words.voiceStart,
+    words.voiceEnd,
+    words.voiceConnecting,
+    words.voiceListening,
+    words.voiceThinking,
+    words.voiceSpeaking,
+    words.voiceMuted,
+    words.muteMic,
+  ];
+  expect(said(en)).toEqual([
+    'Start talking',
+    'End',
+    'Connecting',
+    'Listening',
+    'Thinking',
+    'Speaking',
+    'Muted',
+    'Mute',
+  ]);
+  expect(said(ja)).toEqual([
+    '話し始める',
+    '終了',
+    '接続しています',
+    '聞いています',
+    '考えています',
+    '話しています',
+    'ミュート中',
+    'ミュート',
+  ]);
+  expect(new Set(said(zhHans)).size).toBe(8);
 });
