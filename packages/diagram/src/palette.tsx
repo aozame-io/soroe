@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import { ImageIcon, TypeIcon } from '#icons';
 import { useRef, useState } from '#jsx';
+import { Accordion, Disclosure, SearchField, Tool } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
 import { PICTURES } from './editor/pictures';
@@ -28,8 +29,7 @@ export type PaletteProps = OfferProps & {
 function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: string }) {
   const name = words.shapeNames[shape] ?? shape;
   return (
-    <button
-      type="button"
+    <Tool
       className={s['shape']}
       title={name}
       aria-label={name}
@@ -42,7 +42,7 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
       }}
     >
       {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}
-    </button>
+    </Tool>
   );
 }
 
@@ -50,15 +50,14 @@ function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPi
   const fileRef = useRef<HTMLInputElement>(null);
   return (
     <>
-      <button
-        type="button"
+      <Tool
         className={s['shape']}
         title={words.picture}
         aria-label={words.picture}
         onClick={() => fileRef.current?.click()}
       >
         <ImageIcon />
-      </button>
+      </Tool>
       <input
         ref={fileRef}
         type="file"
@@ -79,9 +78,7 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
   return (
     <div>
       <div className={s['find']}>
-        <input
-          type="search"
-          className={s['find-field']}
+        <SearchField
           aria-label={words.findShape}
           placeholder={words.findShape}
           onInput={(event: FieldEvent) => setWanted(valueOf(event))}
@@ -97,21 +94,29 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
       <p className={s['nothing']} role="status">
         {found?.length === 0 ? words.noShape : ''}
       </p>
-      {found === undefined
-        ? OFFERED.map(([kind, shapes]) => (
-            <details key={kind} className={s['kind']} open={kind === 'general'}>
-              <summary className={s['kind-name']}>{words.shapeKinds[kind]}</summary>
-              <div className={s['palette']}>
-                {shapes.map((shape) => (
-                  <OfferedShape key={shape} shape={shape} {...offer} />
-                ))}
-                {kind === 'general' ? (
-                  <PictureButton words={words} onPictures={onPictures} />
-                ) : null}
-              </div>
-            </details>
-          ))
-        : null}
+      {found === undefined ? (
+        <div className={s['kinds']}>
+          <Accordion>
+            {OFFERED.map(([kind, shapes]) => (
+              <Disclosure
+                key={kind}
+                title={words.shapeKinds[kind]}
+                level={3}
+                open={kind === 'general'}
+              >
+                <div className={s['kind']}>
+                  {shapes.map((shape) => (
+                    <OfferedShape key={shape} shape={shape} {...offer} />
+                  ))}
+                  {kind === 'general' ? (
+                    <PictureButton words={words} onPictures={onPictures} />
+                  ) : null}
+                </div>
+              </Disclosure>
+            ))}
+          </Accordion>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -36,29 +36,13 @@
   align-items: center;
 }
 
-.scale {
+/* A `Tool` with words in it */
+.zoom .scale {
+  width: auto;
   min-width: 4em;
-  height: var(--soroe-control-m);
   padding: 0 var(--soroe-space-xs);
   font: inherit;
   font-variant-numeric: tabular-nums;
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-s);
-}
-
-.scale:hover {
-  background: var(--soroe-bar-hover);
-}
-
-.failed {
-  flex: none;
-  padding: var(--soroe-space-s) var(--soroe-space-m);
-  margin: 0;
-  color: var(--soroe-danger);
-  background: var(--soroe-danger-soft);
 }
 
 .body {
@@ -314,49 +298,29 @@
   overflow-x: auto;
 }
 
-.page,
-.page-name {
-  box-sizing: border-box;
+.tabs .page,
+.tabs .page-name {
   flex: none;
+  width: auto;
   max-width: 14em;
   height: var(--soroe-control-m);
   padding: 0 var(--soroe-space-m);
+}
+
+.tabs .page {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   font: inherit;
   white-space: nowrap;
-  border-radius: var(--soroe-radius-s);
 }
 
-.page {
-  color: var(--soroe-text-muted);
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-
-.page:hover {
-  background: var(--soroe-bar-hover);
-}
-
-.page[aria-current] {
+.tabs .page[aria-current] {
   font-weight: var(--soroe-weight-medium);
-  color: var(--soroe-accent-text);
-  background: var(--soroe-accent-soft);
 }
 
-.page-name {
+.tabs .page-name {
   width: 10em;
-  color: var(--soroe-input-text);
-  background: var(--soroe-input-bg);
-  border: 1px solid var(--soroe-input-border);
-}
-
-.scale:focus-visible,
-.page:focus-visible,
-.page-name:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
 }
 
 /* Only for screen readers */
@@ -391,21 +355,8 @@
   box-shadow: var(--soroe-shadow-m);
 }
 
-.search-field {
-  box-sizing: border-box;
-  width: 11em;
-  height: var(--soroe-control-m);
-  padding: 0 var(--soroe-space-s);
-  font: inherit;
-  color: var(--soroe-input-text);
-  background: var(--soroe-input-bg);
-  border: 1px solid var(--soroe-input-border);
-  border-radius: var(--soroe-radius-input);
-}
-
-.search-field:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
+.search .search-field {
+  width: 13em;
 }
 
 .search-count {
