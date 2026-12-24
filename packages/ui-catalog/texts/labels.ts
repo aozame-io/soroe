@@ -13,6 +13,7 @@ import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { DEVICE_JA, DEVICE_ZH } from './labelsDevice';
 import { DIAGRAM_JA, DIAGRAM_ZH } from './labelsDiagram';
 import { DRAG_JA, DRAG_ZH } from './labelsDrag';
+import { DRAW_JA, DRAW_ZH } from './labelsDraw';
 import { EVENTS_JA, EVENTS_ZH } from './labelsEvents';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { GUIDE_JA, GUIDE_ZH } from './labelsGuide';
@@ -120,6 +121,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...COMMENTS_JA,
     ...DIAGRAM_JA,
     ...DRAG_JA,
+    ...DRAW_JA,
     ...EVENTS_JA,
     ...FILES_JA,
     ...PHONE_JA,
@@ -144,6 +146,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...COMMENTS_ZH,
     ...DIAGRAM_ZH,
     ...DRAG_ZH,
+    ...DRAW_ZH,
     ...EVENTS_ZH,
     ...FILES_ZH,
     ...PHONE_ZH,
