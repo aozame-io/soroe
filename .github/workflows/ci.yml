@@ -78,7 +78,7 @@ jobs:
           decide e2e "${e2e[@]}"
 
   check:
-    name: 検査とビルド（整形・lint・CSS・型・脆弱性・鍵・npm / pnpm / yarn での導入・配る大きさ）
+    name: 検査とビルド（lint・型・鍵・導入・配る大きさ）
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
