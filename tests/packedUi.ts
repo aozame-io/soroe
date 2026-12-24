@@ -7,8 +7,6 @@
 import { cp, link, mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { packUi } from '../packages/ui/pack';
-
 const ROOT = join(import.meta.dir, '..');
 const KEPT = join(ROOT, 'node_modules/.cache/soroe-packed-ui');
 const DAY = 86_400_000;
@@ -81,9 +79,13 @@ async function tidy(): Promise<void> {
   );
 }
 
+/**
+ * In a process of its own. Most of the work is writing the types, which holds up everything else in its
+ * process: the caller packs its own package at the same time, and would wait for one after the other.
+ */
 async function pack(kept: string): Promise<void> {
   const making = `${kept}.${String(process.pid)}`;
-  await packUi(making);
+  await Bun.$`${process.execPath} ${join(ROOT, 'packages/ui/pack.ts')} ${making}`.cwd(ROOT).quiet();
   try {
     // In one step, so that nobody copies half of it
     await rename(making, kept);
