@@ -4,6 +4,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 import type { DashboardItem, DashboardProps } from '../../packages/ui/jsx/index';
 import { flush, setupDom } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
+import { layOut, point, press } from './dragPage';
 
 setupDom();
 const { jsx } = await import('#preact');
@@ -28,16 +29,26 @@ const show = (props: Partial<Props> = {}): void =>
   });
 const edit = (props: Partial<Props> = {}) => {
   const onChange = mock((_items: DashboardItem[]): void => undefined);
-  show({ editing: true, onChange, ...props });
+  function Mine() {
+    const [items, setItems] = useState(ITEMS);
+    return jsx(ui.Dashboard<DashboardItem>, {
+      label: 'Shop',
+      items,
+      editing: true,
+      onChange: (next) => {
+        setItems(next);
+        onChange(next);
+      },
+      children: ({ id }) => `in ${id}`,
+      ...props,
+    });
+  }
+  draw(Mine, {});
   return onChange;
 };
 const ids = (items: readonly DashboardItem[] | undefined) => items?.map(({ id }) => id).join('');
 const said = () => one('[role="status"]').textContent;
-const key = (el: HTMLElement, k: string, more: KeyboardEventInit = {}) => {
-  const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...more });
-  el.dispatchEvent(e);
-  return e.defaultPrevented;
-};
+const key = (...how: Parameters<typeof press>): boolean => press(...how).defaultPrevented;
 
 describe('a dashboard', () => {
   test('is a group with a list of widgets, each with a heading and its size', () => {
@@ -77,6 +88,7 @@ describe('while it is edited', () => {
   });
   test('the arrows on the handle move it, and say where it is', async () => {
     const onChange = edit();
+    one('.soroe-widgets').style.display = 'flex'; // in rows, as the grid
     expect(key(named('Move Orders'), 'ArrowRight')).toBe(true);
     expect(ids(onChange.mock.calls[0]?.[0])).toBe('bac');
     await flush();
@@ -84,7 +96,7 @@ describe('while it is edited', () => {
     expect(key(named('Move Orders'), 'End')).toBe(true);
     expect(ids(onChange.mock.calls[1]?.[0])).toBe('bca');
     // Nowhere to go, and keys that are not for it
-    expect(key(named('Move Orders'), 'ArrowUp')).toBe(true);
+    expect(key(named('Move Orders'), 'ArrowDown')).toBe(true);
     expect(key(named('Move Orders'), 'x')).toBe(false);
     expect(key(named('Move Orders'), 'ArrowRight', { altKey: true })).toBe(false);
     expect(onChange).toHaveBeenCalledTimes(2);
@@ -121,9 +133,15 @@ describe('while it is edited', () => {
       ['Shorter', 'true'],
       ['Taller', null],
     ]);
-    for (const step of steps) step.click();
-    expect(onChange.mock.calls.map(([items]) => ids(items))).toEqual(['bac', 'abc', 'abc']);
-    expect(onChange.mock.calls[2]?.[0][0]).toMatchObject({ width: 1, height: 2 });
+    steps[0]?.click(); // it leads nowhere
+    expect(onChange).not.toHaveBeenCalled();
+    for (const name of ['Move later', 'Wider', 'Taller']) {
+      named(name).click();
+      // oxlint-disable-next-line no-await-in-loop -- each press is on what the one before has drawn
+      await flush(20);
+    }
+    expect(onChange.mock.calls.map(([items]) => ids(items))).toEqual(['bac', 'bac', 'bac']);
+    expect(onChange.mock.calls[2]?.[0][1]).toMatchObject({ width: 2, height: 2 });
     expect(key(named('Move Orders'), 'Escape')).toBe(true);
     await flush();
     expect(all('.soroe-buttons')).toHaveLength(0);
@@ -134,17 +152,7 @@ describe('while it is edited', () => {
     expect(all('.soroe-buttons')).toHaveLength(0);
   });
   test('the focus stays with the widget that moved, and goes on after one was removed', async () => {
-    function Mine() {
-      const [items, setItems] = useState(ITEMS);
-      return jsx(ui.Dashboard<DashboardItem>, {
-        label: 'Shop',
-        items,
-        editing: true,
-        onChange: setItems,
-        children: ({ id }) => id,
-      });
-    }
-    draw(Mine, {});
+    edit();
     const drop = async (name: string): Promise<string | null | undefined> => {
       named(name).focus();
       named(name).click();
@@ -193,28 +201,33 @@ describe('with the pointer', () => {
     await flush();
     return seen;
   };
-  test('a widget goes where the line shows', async () => {
-    const onChange = start();
-    const seen = await drag('Move Orders', [280, 100]);
-    expect(seen[0]).toContain('is-dragged');
-    expect(seen[2]).toContain('is-before');
+  test('the others make way for a widget, and it goes there', async () => {
+    const onChange = edit();
+    const undo = layOut();
+    const list = one('.soroe-widgets');
+    Object.assign(list.dataset, { at: '0,0,200,20' });
+    list.style.display = 'flex'; // in rows, as the grid
+    const seen = () =>
+      [...list.querySelectorAll<HTMLElement>('li:not([data-dragging])')]
+        .map((el) => (el.dataset['dragRoom'] === undefined ? el.dataset['widget'] : '_'))
+        .join('');
+    await point('down', [10, 10], {}, named('Move Orders'));
+    await point('move', [140, 10]);
+    expect(seen()).toBe('bc_');
+    await point('move', [60, 10]);
+    expect(seen()).toBe('b_c');
+    await point('up', [60, 10]);
     expect(ids(onChange.mock.calls[0]?.[0])).toBe('bac');
-    expect(all('.is-dragged')).toHaveLength(0);
-    // The click that follows is not a press
-    named('Move Orders').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
-    await flush();
-    expect(all('.soroe-buttons')).toHaveLength(0);
-    const later = await drag('Move Orders', [60, 290]);
-    expect(later[2]).toContain('is-after');
-    expect(ids(onChange.mock.calls[1]?.[0])).toBe('bca');
-  });
-  test('Enter on the handle opens the buttons after a drag that no click followed', async () => {
-    start();
-    await drag('Move Orders', [280, 100]);
-    // The browser makes a click without a count out of the key
-    named('Move Orders').click();
-    await flush();
-    expect(all('.soroe-buttons')).toHaveLength(1);
+    await flush(20);
+    expect([seen(), said()]).toEqual(['bac', 'Orders, 2 of 3']);
+    // On its content nothing is taken, nor when it is not edited
+    await point('down', [10, 10], {}, one('.soroe-content'));
+    await point('move', [140, 10]);
+    expect(seen()).toBe('bac');
+    await point('up', [140, 10]);
+    show();
+    expect(all('[data-drag-item]')).toHaveLength(0);
+    undo();
   });
   test('its corner changes the size in whole columns and rows, and shows it on the way', async () => {
     const onChange = start();
@@ -223,13 +236,13 @@ describe('with the pointer', () => {
     expect(onChange.mock.calls[0]?.[0][1]).toMatchObject({ id: 'b', width: 3, height: 3 });
     // Not far enough for a column: nothing is changed
     const same = await drag('Resize Sales', [30, 30]);
-    expect(same[1]).toContain('is-2-wide is-2-high');
+    expect(same[1]).toContain('is-3-wide is-3-high');
     expect(onChange).toHaveBeenCalledTimes(1);
   });
   test('nothing happens when the browser takes the pointer, or with another button', async () => {
     const onChange = start();
-    await drag('Move Orders', [280, 100], 'pointercancel');
-    named('Move Orders').dispatchEvent(pointer('pointerdown', 10, 10, 2));
+    await drag('Resize Sales', [280, 100], 'pointercancel');
+    named('Resize Sales').dispatchEvent(pointer('pointerdown', 10, 10, 2));
     dispatchEvent(pointer('pointermove', 280, 100));
     dispatchEvent(pointer('pointerup', 280, 100));
     expect(onChange).not.toHaveBeenCalled();

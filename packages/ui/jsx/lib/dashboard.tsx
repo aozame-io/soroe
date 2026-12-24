@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { ReactNode } from '#jsx';
 
+import { dragItem, dragList } from '../../drag/index';
 import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { Card } from './card';
@@ -54,7 +55,7 @@ export function Dashboard<T extends DashboardItem>(props: DashboardProps<T>) {
   const { label, items, children, editing = false, onChange, actions, level = 2, empty } = props;
   const Title = `h${level}` as const;
   const { boardRef, ...board } = useWidgets(items, onChange);
-  const { drag, sizing } = board;
+  const { sizing } = board;
 
   const head = (item: T, at: number): ReactNode => {
     const { title, titleHidden = false } = item;
@@ -84,7 +85,7 @@ export function Dashboard<T extends DashboardItem>(props: DashboardProps<T>) {
       tabIndex={-1}
     >
       {items.length === 0 ? empty : null}
-      <ul className={s['widgets']}>
+      <ul className={s['widgets']} {...dragList('widgets', label)}>
         {items.map((item, at) => {
           const { id, title } = item;
           const { width, height } = sizing?.id === id ? sizing.size : sizeOf(item);
@@ -96,10 +97,9 @@ export function Dashboard<T extends DashboardItem>(props: DashboardProps<T>) {
                 s['widget'],
                 width > 1 && s[`is-${width}-wide`],
                 height > 1 && s[`is-${height}-high`],
-                (drag?.id === id || sizing?.id === id) && s['is-dragged'],
-                drag?.gap === at && s['is-before'],
-                at === items.length - 1 && drag?.gap === items.length && s['is-after'],
+                sizing?.id === id && s['is-sized'],
               )}
+              {...(editing ? dragItem(id, { title }) : {})}
             >
               <Card className={s['card']}>
                 {head(item, at)}
