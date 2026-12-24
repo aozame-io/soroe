@@ -6,6 +6,7 @@ import { jaChat } from './wordsChat';
 import { jaComments } from './wordsComments';
 import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
+import { jaDevice } from './wordsDevice';
 import { jaDownloads } from './wordsDownloads';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
@@ -34,6 +35,7 @@ export const ja: Words = {
   ...jaFiles,
   ...jaInstall,
   ...jaDashboard,
+  ...jaDevice,
   ...jaDownloads,
   ...jaMedia,
   ...jaVideo,
@@ -73,8 +75,6 @@ export const ja: Words = {
   menu: 'メニュー',
   skipToContent: '本文へ移動',
   cancel: 'キャンセル',
-  copy: 'コピー',
-  copied: 'コピーしました',
   done: '完了',
   move: (title) => `${title}を移動`,
   moveUp: '上へ',

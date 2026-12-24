@@ -263,6 +263,7 @@ const page =
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),
       background: get('background', color, undefined),
+      math: get('math', flag, undefined),
       kept: get('drawio', keptPage, undefined),
     };
   };

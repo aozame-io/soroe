@@ -160,7 +160,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '这是什么，供屏幕阅读器使用。较长的内容可用键盘滚动。',
   'Else `Copy`.': '省略时为 `Copy`。',
   'Shown, and said, once it is done: `Copied`.': '完成后显示并朗读的文字：`Copied`。',
-  'When the browser does not allow it.': '浏览器不允许时。',
   'The least width of a column. As many as fit stand next to each other.':
     '列的最小宽度。能放下几列就并排几列。',
   'What changes in it is read at once. Keep it on the page while it is empty.':
@@ -1617,6 +1616,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
+  'What draws the formulas in the texts: `mathjax` from `@soroe/diagram/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
+    '绘制文字中公式的函数：传入 `@soroe/diagram/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
@@ -1750,6 +1751,33 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
+  'The text that is copied, or a function that makes it once the button is pressed.':
+    '要复制的文本，或在按下按钮时生成文本的函数。',
+  'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
+    '要复制的图片：文件、地址，或生成文件的函数。会以 PNG 格式复制。如果同时传入 `text`，粘贴的地方会使用它能显示的那一个。',
+  'Told when it is on the clipboard.': '放进剪贴板后调用。',
+  'Told what the browser said when nothing was copied, and what that means: `denied`, `unsupported` or `failed`. The words are shown here already.':
+    '没能复制时，接收浏览器返回的错误和它的原因：`denied`、`unsupported` 或 `failed`。原因的文字已由此组件显示。',
+  "Other words for the reasons: `{ unsupported: 'Select the address and copy it.' }`.":
+    "替换各个原因的文字：`{ unsupported: 'Select the address and copy it.' }`。",
+  'Asks for the best the device can do, such as GPS. It takes longer and uses more of the battery.':
+    '使用设备最精确的方式，例如 GPS。需要更长时间，也更耗电。',
+  'How many seconds it may take after the person allowed it: 15.':
+    '用户允许之后最多等待多少秒：15。',
+  'Takes a location that is at most so many seconds old, without measuring again: 0.':
+    '如果已有不早于这个秒数的位置，就直接使用，不再重新测量：0。',
+  'Another way to find it, in place of the browser: for a test, or for an app in a shell of its own.':
+    '代替浏览器获取位置的方式：用于测试，或运行在自有外壳中的应用。',
+  'Told where the device is. Nothing is sent: the app decides what to do with it.':
+    '接收设备的位置。不会发送到任何地方，如何使用由应用决定。',
+  'Told why there is no location. The words are shown here already.':
+    '接收没有得到位置的原因。原因的文字已由此组件显示。',
+  "Other words for the reasons: `{ denied: 'Type your address below.' }`.":
+    "替换各个原因的文字：`{ denied: 'Type your address below.' }`。",
+  'Else `Use current location`.': '省略时为 `Use current location`。',
+  'Said to screen readers once it is found: `Location found`.':
+    '找到之后屏幕阅读器读出的文字：`Location found`。',
+  'As in `Button`.': '与 `Button` 相同。',
   'What is in the file: its text, not its address.': '文件的文本内容，不是它的地址。',
   'What the file is, in a few words: the name of the table for screen readers.':
     '用几个词说明这是什么文件：读屏软件读出的表格名称。',
@@ -1797,8 +1825,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '行按哪一列排序，用于标题中的箭头。',
   'The head of a column was pressed. Without it the heads only name the columns.':
     '点击列标题时调用。不传时，标题只显示列名。',
-  'What is copied, or a function that makes it once the button is pressed.':
-    '要复制的文本，或者按下按钮时生成文本的函数。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
 };

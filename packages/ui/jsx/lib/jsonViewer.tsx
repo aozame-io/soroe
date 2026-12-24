@@ -11,7 +11,7 @@ import { CommentArea } from './commentArea';
 import { CommentToggle } from './commentMarks';
 import type { Comments } from './commentTypes';
 import { useWords } from './context';
-import { CopyButton } from './data';
+import { CopyButton } from './copyButton';
 import { wordsIn } from './foldText';
 import { inputOf, type FieldEvent } from './input';
 import { readJson } from './json';

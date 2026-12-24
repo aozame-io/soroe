@@ -4,7 +4,7 @@
 
 ## 执行操作 {#do-something}
 
-- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`：[按钮](./buttons.md)
+- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`、`useCopy`：[按钮](./buttons.md)
 - `Menu`，打开操作列表的按钮：[菜单、对话框和弹出框](./overlays.md#a-list-of-actions)
 - `CommandPalette`，按名称查找所有操作：[菜单、对话框和弹出框](./overlays.md#all-actions-by-name)
 - `Tool`、`ToolButton`、`ToolMenu`、`ToolSelect`、`ToolSeparator`：[工具栏](./toolbars.md)
@@ -21,6 +21,7 @@
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`：[表情符号选择器](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
+- `LocationButton`、`useCurrentLocation`：[当前位置](./location.md)
 
 ## 选择 {#choose-something}
 
@@ -84,4 +85,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 49ba3c4bc773 -->
+<!-- translated from: 4426b8331866 -->

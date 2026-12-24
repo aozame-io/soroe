@@ -201,6 +201,8 @@ export type Page = {
   readonly gridSize: number;
   /** The color of the paper. */
   readonly background: string | undefined;
+  /** Whether formulas in the texts are drawn: `$$…$$`, `\\(…\\)` and AsciiMath between backticks. */
+  readonly math?: boolean | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;
