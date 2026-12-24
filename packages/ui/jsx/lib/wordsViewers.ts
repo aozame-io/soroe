@@ -1,37 +1,40 @@
-/** The words of the viewers for tables, JSON and fonts. They are part of `Words` (./words.ts). */
+/** The words of the viewers for tables, JSON and fonts, and of the part that runs code. They are part of `Words` (./words.ts). */
+import { enCode, jaCode, zhHansCode, type CodeWords } from './wordsCode';
 import { enFont, jaFont, zhHansFont, type FontWords } from './wordsFont';
 
-export type ViewerWords = FontWords & {
-  /** The field that searches a file, and what it says of an empty one. */
-  searchIn: (name: string) => string;
-  emptyFile: string;
-  /** SheetView, below the cells: before one is chosen, and when there are several. */
-  chooseCell: string;
-  chosenCells: (rows: number, columns: number) => string;
-  tooManyCells: string;
-  /** CsvViewer: how large the table is. */
-  tableSize: (rows: number, columns: number) => string;
-  /** JsonViewer: how much is in an object or a list. */
-  jsonKeys: (count: number) => string;
-  jsonValues: (count: number) => string;
-  openAll: string;
-  closeAll: string;
-  previousHit: string;
-  nextHit: string;
-  copyPath: string;
-  notJson: (line: number, column: number) => string;
-  /** While the person points at what a comment is about, and the button for what is chosen already. */
-  pressCell: string;
-  pressValue: string;
-  commentOnPlace: (place: string) => string;
-  /** The place of a comment on the title of a column. */
-  columnTitle: (title: string) => string;
-};
+export type ViewerWords = FontWords &
+  CodeWords & {
+    /** The field that searches a file, and what it says of an empty one. */
+    searchIn: (name: string) => string;
+    emptyFile: string;
+    /** SheetView, below the cells: before one is chosen, and when there are several. */
+    chooseCell: string;
+    chosenCells: (rows: number, columns: number) => string;
+    tooManyCells: string;
+    /** CsvViewer: how large the table is. */
+    tableSize: (rows: number, columns: number) => string;
+    /** JsonViewer: how much is in an object or a list. */
+    jsonKeys: (count: number) => string;
+    jsonValues: (count: number) => string;
+    openAll: string;
+    closeAll: string;
+    previousHit: string;
+    nextHit: string;
+    copyPath: string;
+    notJson: (line: number, column: number) => string;
+    /** While the person points at what a comment is about, and the button for what is chosen already. */
+    pressCell: string;
+    pressValue: string;
+    commentOnPlace: (place: string) => string;
+    /** The place of a comment on the title of a column. */
+    columnTitle: (title: string) => string;
+  };
 
 const english = (count: number, one: string, many = `${one}s`): string =>
   `${count.toLocaleString('en')} ${count === 1 ? one : many}`;
 
 export const enViewers: ViewerWords = {
+  ...enCode,
   ...enFont,
   searchIn: (name) => `Search in ${name}`,
   emptyFile: 'This file is empty.',
@@ -56,6 +59,7 @@ export const enViewers: ViewerWords = {
 
 const inJa = (count: number): string => count.toLocaleString('ja');
 export const jaViewers: ViewerWords = {
+  ...jaCode,
   ...jaFont,
   searchIn: (name) => `${name}の中を検索`,
   emptyFile: 'このファイルは空です。',
@@ -80,6 +84,7 @@ export const jaViewers: ViewerWords = {
 
 const inZh = (count: number): string => count.toLocaleString('zh-Hans');
 export const zhHansViewers: ViewerWords = {
+  ...zhHansCode,
   ...zhHansFont,
   searchIn: (name) => `在${name}中搜索`,
   emptyFile: '此文件为空。',

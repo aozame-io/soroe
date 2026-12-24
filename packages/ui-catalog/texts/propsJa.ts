@@ -674,6 +674,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'What the code is, for screen readers: `The example with a loop`.':
+    'コードの説明。読み上げソフト用です。例: `The example with a loop`',
+  'The JavaScript to run. `await` works at the top, `return` gives a value back, and so does a single expression such as `1 + 1`. TypeScript is not JavaScript: it does not run.':
+    '実行する JavaScript。いちばん外側で `await` を使えます。値は `return` で返します。`1 + 1` のような 1 つの式だけなら、その値を返します。TypeScript は JavaScript ではないので動きません。',
+  'Variables for the code, by name. They are copied (`structuredClone`): no functions, no elements.':
+    'コードに渡す変数を、名前ごとに書きます。コピーして渡す（`structuredClone`）ので、関数や要素は渡せません。',
+  "The HTML of the page the code runs in, `''` for an empty one. The page is shown. Without it the code runs in a worker: there is no `document`, and an endless loop can always be ended. Scripts and `onclick` in the HTML do not run, only `code` does.":
+    "コードが動くページの HTML。空なら `''`。ページは表示されます。渡さないとコードは Worker で動きます。そのときは `document` が無く、無限ループもいつでも終了できます。HTML の中のスクリプトと `onclick` は動かず、動くのは `code` だけです。",
+  'The height of that page, in pixels or as any CSS length.':
+    'そのページの高さ。ピクセルの数か、CSS の長さ。',
+  'Gives that page the theme of where it is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use.':
+    'そのページに、置いた場所のテーマを渡します。ライトとダークの別と、CSS で使う `--soroe-*` のプロパティ（色と大きさ）です。',
+  "What the code may do: `network` (`true`, or a list of origins), `dialogs`, `popups`, `downloads`. It may do none of these unless you say so. The app's page, its cookies and its storage are out of its reach whatever you say.":
+    'コードに許すこと: `network`（`true` かオリジンの一覧）、`dialogs`、`popups`、`downloads`。書かなければどれもできません。どう書いても、アプリのページ、Cookie、保存したデータには触れられません。',
+  'After this many milliseconds the code is ended. `0` never ends it.':
+    'このミリ秒が過ぎるとコードを終了します。`0` なら終了しません。',
+  'The console takes this many lines in one run. The rest is dropped.':
+    '1 回の実行でコンソールが受け取る行数。残りは捨てます。',
+  'Runs the code as soon as it is there, and again after it has changed. Else it waits for the button.':
+    'コードが表示されたときに実行し、変わったあとにも実行します。付けなければボタンを待ちます。',
+  'The code has come to its end, or has been ended: what it gave, or the error.':
+    'コードが終わったか、終了させられたときに呼ばれます。返した値かエラーを受け取ります。',
   'What is in the frame, for screen readers: `Map of the office`.':
     'フレームの中身。読み上げソフト用です。例: `Map of the office`',
   'The address of the page to show.': '見せるページのアドレス。',
@@ -2036,6 +2058,16 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
+    '案内する手順。並べた順に進みます。マークアップの入った `text` と関数の `target` を使わなければ、JSON で書けます。',
+  'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
+    'ガイドが終わったときに呼ばれます。最後の手順まで進めば `done`、途中で閉じれば `closed` と、そのときの手順の番号が渡ります。',
+  'The step to show, from 0, for an app that keeps it, such as over a new page. Else the guide keeps it.':
+    '表示する手順の番号（0 から）。ページを読み込み直しても続けるときなど、アプリが覚えておく場合に渡します。省くとガイドが覚えます。',
+  'What a step is about is not on the screen: the page has changed, and the guide has not.':
+    '手順の指す場所が画面に無いときに呼ばれます。画面が変わったのに、ガイドが古いままになっています。',
+  'Whether all but what the step is about gets darker. It can be used all the same.':
+    '説明している場所の外を暗くするか。暗くなった所も、そのまま使えます。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     'アドレス。Web のアドレスか、自分のサイトのパスのときだけリンクになります。',
   'What the page calls itself. Left out, its address.':

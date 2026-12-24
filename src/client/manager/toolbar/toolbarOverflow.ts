@@ -27,6 +27,7 @@ const STAY = [
   'storybook/outline',
   'eject',
   'copy',
+  'copy-markdown',
   'compare',
   'open-in-editor',
 ] as const;
