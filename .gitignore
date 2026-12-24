@@ -20,6 +20,8 @@ test-results
 playwright-report
 /vendor
 /dist
+# cargo の出力
+target
 # 型の宣言（scripts/declarations.ts が作り、公開物に入る）
 /dts
 /packages/*/dts
