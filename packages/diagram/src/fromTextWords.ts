@@ -17,31 +17,34 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   en: {
     fromText: 'Insert from text',
     fromTextHint:
-      'A flowchart, state, class, entity relationship or sequence diagram of Mermaid, or CREATE TABLE of SQL.',
+      'A flowchart, state, class, entity relationship or sequence diagram of Mermaid, CREATE TABLE of SQL, or a CSV table.',
     fromTextField: 'Text',
     insert: 'Insert',
     cancel: 'Cancel',
-    unknownText: 'This is neither one of these diagrams of Mermaid nor CREATE TABLE of SQL.',
+    unknownText:
+      'This is none of these diagrams of Mermaid, no CREATE TABLE of SQL and no CSV table with rows.',
     unreadLine: (line) => `Line ${String(line)} could not be read.`,
   },
   ja: {
     fromText: 'テキストから図を作る',
     fromTextHint:
-      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図か、SQL の CREATE TABLE を貼り付けてください。',
+      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、SQL の CREATE TABLE、CSV の表のどれかを貼り付けてください。',
     fromTextField: 'テキスト',
     insert: '図に入れる',
     cancel: 'キャンセル',
-    unknownText: '対応している Mermaid の図でも、SQL の CREATE TABLE でもありません。',
+    unknownText:
+      '対応している Mermaid の図、SQL の CREATE TABLE、行のある CSV の表のどれでもありません。',
     unreadLine: (line) => `${String(line)} 行目を読み取れませんでした。`,
   },
   zh: {
     fromText: '从文本生成图',
     fromTextHint:
-      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图或时序图，或 SQL 的 CREATE TABLE 语句。',
+      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图或时序图，SQL 的 CREATE TABLE 语句，或 CSV 表格。',
     fromTextField: '文本',
     insert: '插入',
     cancel: '取消',
-    unknownText: '这既不是受支持的 Mermaid 图，也不是 SQL 的 CREATE TABLE 语句。',
+    unknownText:
+      '这既不是受支持的 Mermaid 图，也不是 SQL 的 CREATE TABLE 语句或有数据行的 CSV 表格。',
     unreadLine: (line) => `无法读取第 ${String(line)} 行。`,
   },
 };

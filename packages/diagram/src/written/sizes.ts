@@ -58,6 +58,10 @@ export function sizeOf(node: SketchNode, measure: Measure): Size {
   const { width, height } = textSize(label, TEXT_LOOK, measure, LONGEST);
   if (shape === 'person') return { width: 30, height: 60 };
   if (shape === 'text') return { width: up(width + 10), height: up(height + 6) };
+  return boxFor(shape, { width, height });
+}
+/** The box of a form that a text of this size stands in. */
+export function boxFor(shape: string, { width, height }: Size): Size {
   const [across, down] = INNER[shape] ?? [1, 1];
   const size = {
     width: Math.max(80, up((width + 24) / across)),

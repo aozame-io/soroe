@@ -102,6 +102,36 @@ like any others from then on: they can be moved, written on and joined. The text
   relationship diagram or a sequence diagram
 - `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
   its columns, and each foreign key a line
+- a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
+  column says, or its first one
+
+Lines with a `#` before the table say more, in the words that diagrams.net has for them. `%name%` stands for what a row
+has in that column:
+
+```csv
+# label: %name%<br>%job%
+# style: rounded=1;fillColor=%color%;
+# connect: {"from": "boss", "to": "name", "invert": true, "style": "endArrow=block;"}
+# layout: verticalflow
+name,job,boss,color
+Ann,CFO,,#dae8fc
+Bo,IT,Ann,#d5e8d4
+Cy,HR,Ann,#d5e8d4
+```
+
+| Word                                                         | What it says                                                                                                                                            |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`, `style`                                             | The text of a shape, and its look as in a `.drawio` file                                                                                                |
+| `stylename`, `styles`, `unknownstyle`, `labelname`, `labels` | A look or a text by what a column says                                                                                                                  |
+| `connect`                                                    | A line to each row that is named in the `from` column, looked up in the `to` column. `label`, `fromlabel`, `tolabel`, `style` and `invert` are optional |
+| `parent`, `parentstyle`, `identity`                          | The column that names the row it lies in, and the look of that one                                                                                      |
+| `width`, `height`, `padding`                                 | A number, `auto`, or `@` and the name of a column                                                                                                       |
+| `layout`                                                     | `auto`, `verticalflow`, `horizontalflow`, `organic`, `circle`, or `none` with the columns of `left` and `top`                                           |
+| `levelspacing`                                               | The least space between two rows of a flow                                                                                                              |
+| `ignore`, `link`                                             | Columns that are not kept with the shape, and the one with its address                                                                                  |
+
+`list`, `container`, `nodespacing` and `edgespacing` do nothing. A picture with an address of another server is not
+loaded.
 
 What is written wrong is not guessed at: the window says which line it could not read. Names of forms that the editor
 does not know are left out. So are links, icons, pictures and the theme of a Mermaid diagram.

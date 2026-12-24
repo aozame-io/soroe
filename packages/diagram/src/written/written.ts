@@ -3,6 +3,8 @@ import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
 import { newPage, type Diagram, type Thing } from '../model';
 import { readClasses } from './classes';
+import { csvThings } from './csv';
+import { isCsv, readCsv } from './csvText';
 import { readEntities } from './entities';
 import { readFlow } from './flow';
 import { bare } from './lines';
@@ -36,7 +38,10 @@ function drawn(text: string, home: Home): Thing[] {
   const reader = MERMAID.find(([header]) => header.test(start))?.[1];
   if (reader !== undefined) return reader(clean, home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
-  throw new DiagramError('neither a Mermaid diagram that is known here nor CREATE TABLE of SQL');
+  if (isCsv(clean)) return csvThings(readCsv(clean), home);
+  throw new DiagramError(
+    'none of the Mermaid diagrams that are known here, no CREATE TABLE of SQL and no table',
+  );
 }
 
 /** The things that a text tells. */
@@ -53,7 +58,7 @@ export type FromTextOptions = {
   measure?: Measure | undefined;
 };
 /**
- * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram of Mermaid, or `CREATE TABLE` of SQL.
+ * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram of Mermaid, `CREATE TABLE` of SQL, or a table with commas (CSV).
  * Throws a `DiagramError` with the line that cannot be read.
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {

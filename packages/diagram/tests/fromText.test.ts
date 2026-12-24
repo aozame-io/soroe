@@ -33,14 +33,14 @@ test('puts the diagram on the page as one step, and says what it cannot read', a
   expect(dialog.textContent).toContain('Line 3 could not be read.');
   write('hello');
   await click('Insert');
-  expect(dialog.textContent).toContain('neither one of these');
+  expect(dialog.textContent).toContain('none of these');
   expect(editor.edits()).toBe(0);
 
   write('graph TD\n  a --> b');
   await click('Insert');
   await flush();
   expect(dialog.open).toBe(false);
-  expect(dialog.textContent).not.toContain('neither one of these');
+  expect(dialog.textContent).not.toContain('none of these');
   expect(kinds(thingsOf(editor.now()))).toBe('rectangle rectangle line');
   expect(editor.edits()).toBe(1);
   // Another one finds a place below it
