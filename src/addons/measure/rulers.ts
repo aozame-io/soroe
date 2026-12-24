@@ -3,12 +3,14 @@
  * between two elements while Alt is held, and guide lines (./guides.ts). Loaded when Measure is
  * first turned on.
  */
+import { canvasScale } from '#ui/page/scale';
+
 import { t } from '../../client/i18n';
 import { snapTo, straighten, type Point } from './geometry';
 import { createGuides } from './guides';
 import { createHint } from './hint';
 import { drawGaps, drawMeasured } from './marks';
-import { canvasScale, elementAt } from './overlay';
+import { elementAt } from './overlay';
 import { RULER_CSS } from './rulerStyles';
 import { createScales, rulerElement as el } from './scales';
 

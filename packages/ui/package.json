@@ -11,6 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./drag": "./drag/index.ts",
+    "./draw": "./draw/index.ts",
     "./fonts.css": "./src/tokens/fonts.css",
     "./frame": "./jsx/lib/frameChannel.ts",
     "./hono": "./jsx/index.ts",

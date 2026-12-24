@@ -65,6 +65,7 @@
 - `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`: [ファイルへのコメント](./comments.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `DragArea`、`DragHandle`: [ドラッグ&ドロップ](./drag-and-drop.md)
+- `DrawArea`、`drawingSvg`: [写真やページへの書き込み](./drawing.md)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
 - `TiltCard`、`PaymentCard`、`MemberCard`、`Ticket`: [カードとチケット](./cards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
@@ -99,4 +100,4 @@
 
 - `Dice`、`rollDice`、`parseDice`: [ダイス](./dice.md)
 
-<!-- translated from: 4ad7045c3767 -->
+<!-- translated from: 2320d8afd1f5 -->

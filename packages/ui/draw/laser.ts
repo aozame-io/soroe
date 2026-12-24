@@ -1,5 +1,5 @@
 /** The laser pointer: a dot that is easy to follow on a shared screen, with a tail that fades. */
-import { svgElement } from './layer';
+import { svgElement } from './look';
 import { distance, type Point } from './shapes';
 
 const TAIL_MS = 450;
@@ -7,7 +7,7 @@ const TAIL_MS = 450;
 export type Laser = { move: (p: Point) => void; stop: () => void };
 
 /** `color` and `size` (the radius) belong to the pen at that time. */
-export function createLaser(into: ShadowRoot, color: string, size: number): Laser {
+export function createLaser(into: ParentNode, color: string, size: number): Laser {
   const svg = svgElement('svg', { 'aria-hidden': 'true', 'data-laser': '' });
   const tail = svgElement('g', { stroke: color });
   const dot = svgElement('circle', { r: size, fill: color, stroke: '#fff', 'stroke-width': 1.5 });
