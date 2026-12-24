@@ -828,6 +828,37 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'The accounts that were used on this device and not taken off the list.':
+    '在此设备上用过、且没有从列表中移除的账号。',
+  'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
+  'Shows the list with a button to take each one off.': '显示带有逐个移除按钮的列表。',
+  'The link the user came with does not work any more: said above the form.':
+    '用户打开的链接已失效：在表单上方说明。',
+  'The services the app lets its users sign in with.': '应用允许用户用来登录的服务。',
+  'Shows the button for a passkey. The app then asks the browser (`navigator.credentials.get`).':
+    '显示通行密钥的按钮。之后由应用向浏览器请求（`navigator.credentials.get`）。',
+  'What the server said. One sentence for a wrong address and a wrong password alike, so that nobody learns from it which addresses have an account.':
+    '服务器的回答。地址错误和密码错误用同一句话，这样谁也无法从中得知哪些地址有账号。',
+  'The address to start with: after signing out, or from a link.':
+    '一开始就填入的地址：退出登录之后，或从链接进入时。',
+  'No company uses that address. Say so: which companies are customers is not a secret of a user.':
+    '没有公司使用该地址。直接说明：哪些公司是客户并不是用户的秘密。',
+  'Where the code comes from: an app that makes one, or a message that was just sent.':
+    '验证码来自哪里：生成验证码的应用，或刚刚发送的消息。',
+  'The heading, where the code is not a second step: `Check your email` after signing up.':
+    '标题，用于验证码不是第二步的场合：例如注册之后的 `Check your email`。',
+  'Below the card. Left out, the way to the other ways of the second step.':
+    '卡片下方的内容。省略时，是通向第二步其他方式的链接。',
+  'Where it was sent, with most of it hidden: `•••• 5678`.':
+    '发送到哪里，大部分被隐藏：`•••• 5678`。',
+  'Sends another one. Left out for an app, which always has one.':
+    '再发送一个。应用总是有验证码，所以应用的场合省略。',
+  'How hard the password is to guess, from 0 (nothing typed, or guessed at once) to 4. The app works it out, with its own rules or a library: this only shows it.':
+    '密码有多难猜，从 0（什么都没输入，或一猜就中）到 4。由应用按自己的规则或用库算出：这个组件只负责显示。',
+  'The score in words, and what would make it better: `Weak. Use 12 or more characters.` Screen readers read it when it changes. Empty while nothing is typed.':
+    '用文字表示的分数，以及怎样能更好：`Weak. Use 12 or more characters.`。变化时屏幕阅读器会读出。什么都没输入时为空。',
+  'A word in the middle of the line: `or`, between two ways to do the same thing.':
+    '线中间的文字：例如在做同一件事的两种方式之间的 `or`。',
   'It stops by itself after so many seconds.': '到了这个秒数会自动停止。',
   'Another way to record, in place of the microphone of the browser.':
     '代替浏览器麦克风的另一种录音方式。',

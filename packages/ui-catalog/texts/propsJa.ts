@@ -861,6 +861,39 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'The accounts that were used on this device and not taken off the list.':
+    'この端末で使われ、一覧から外されていないアカウント。',
+  'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
+  'Shows the list with a button to take each one off.':
+    '1 つずつ外すボタンの付いた一覧を出します。',
+  'The link the user came with does not work any more: said above the form.':
+    '利用者が開いたリンクがもう使えないことを、フォームの上で伝えます。',
+  'The services the app lets its users sign in with.':
+    'アプリがログインに使えるようにしているサービス。',
+  'Shows the button for a passkey. The app then asks the browser (`navigator.credentials.get`).':
+    'パスキーのボタンを出します。押されたら、アプリがブラウザーに頼みます（`navigator.credentials.get`）。',
+  'What the server said. One sentence for a wrong address and a wrong password alike, so that nobody learns from it which addresses have an account.':
+    'サーバーの答え。アドレスが違うときもパスワードが違うときも同じ 1 文にして、どのアドレスにアカウントがあるかを誰にも知らせません。',
+  'The address to start with: after signing out, or from a link.':
+    '最初から入れておくアドレス。ログアウトのあとや、リンクから来たときに使います。',
+  'No company uses that address. Say so: which companies are customers is not a secret of a user.':
+    'そのアドレスを使う会社がないとき。そのまま伝えます。どの会社が顧客かは、利用者の秘密ではありません。',
+  'Where the code comes from: an app that makes one, or a message that was just sent.':
+    'コードがどこから来るか。コードを作るアプリか、いま送ったメッセージです。',
+  'The heading, where the code is not a second step: `Check your email` after signing up.':
+    '見出し。コードが 2 つ目の確認ではないときに使います。登録のあとの `Check your email` など。',
+  'Below the card. Left out, the way to the other ways of the second step.':
+    'カードの下に出すもの。省くと、2 つ目の確認の別の方法へ進むリンクになります。',
+  'Where it was sent, with most of it hidden: `•••• 5678`.':
+    '送り先。大部分を隠して書きます。`•••• 5678` など。',
+  'Sends another one. Left out for an app, which always has one.':
+    'もう 1 つ送ります。アプリにはいつもコードがあるので、アプリのときは省きます。',
+  'How hard the password is to guess, from 0 (nothing typed, or guessed at once) to 4. The app works it out, with its own rules or a library: this only shows it.':
+    'パスワードの当てられにくさ。0（何も入力していないか、すぐに当てられる）から 4 まで。アプリが自分の決まりかライブラリで出します。この部品は見せるだけです。',
+  'The score in words, and what would make it better: `Weak. Use 12 or more characters.` Screen readers read it when it changes. Empty while nothing is typed.':
+    '点数を言葉にしたものと、どうすれば良くなるか。`Weak. Use 12 or more characters.` など。変わると読み上げソフトが読みます。何も入力していない間は空にします。',
+  'A word in the middle of the line: `or`, between two ways to do the same thing.':
+    '線の真ん中に入れる言葉。同じことをする 2 つの方法の間の `or` など。',
   'It stops by itself after so many seconds.': 'この秒数でひとりでに止まります。',
   'Another way to record, in place of the microphone of the browser.':
     'ブラウザーのマイクの代わりに使う、別の録音のしかた。',

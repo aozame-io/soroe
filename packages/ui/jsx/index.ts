@@ -94,18 +94,7 @@ export { Table, type TableProps } from './lib/table';
 export { Accordion, Disclosure, type DisclosureProps } from './lib/text';
 export { Fieldset, type FieldsetProps } from './lib/fieldset';
 export { RangeSlider, Slider, type RangeSliderProps, type SliderProps } from './lib/slider';
-export {
-  CodeField,
-  FileField,
-  NumberField,
-  PasswordField,
-  SearchField,
-  type CodeFieldProps,
-  type FileFieldProps,
-  type NumberFieldProps,
-  type PasswordFieldProps,
-  type SearchFieldProps,
-} from './lib/textFields';
+export * from './lib/indexFields';
 export { Meter, type MeterProps } from './lib/meter';
 export {
   useMedia,
@@ -196,6 +185,7 @@ export {
   Separator,
   VisuallyHidden,
   type GridProps,
+  type SeparatorProps,
   type VisuallyHiddenProps,
 } from './lib/layout';
 export { Tags, type TagsProps } from './lib/tags';

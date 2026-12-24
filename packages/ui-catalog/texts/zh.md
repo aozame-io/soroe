@@ -852,6 +852,11 @@
 - 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
 - 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
 - 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+- 设置新密码时，放在 `hint` 中的 `PasswordStrength` 会在输入时显示强度。分数由应用计算
+
+## components-passwordfield--strength
+
+用文字和四段显示新密码的强度。文字变化时屏幕阅读器会读出；输入框由提示说明，所以读到输入框时也会读出。
 
 ## components-playerbar
 
@@ -1325,6 +1330,133 @@
 ## markdown-markdown--from-anybody
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## examples-sign-in-sign-in
+
+可以复制使用的页面示例。只用 Soroe UI 的组件组成，没有写任何 CSS，也不会真的登录。
+源代码在 `packages/ui-catalog/stories/auth/`。
+
+- `autoComplete` 是 `username` 和 `current-password`，密码管理器可以填写这两项。也不阻止粘贴（WCAG 3.3.8）
+- 邮箱地址错误和密码错误显示同一句话。从这句话看不出谁有账号
+- 发送期间，输入框可以读但不能改，按钮会转动
+- 其他服务的图标由应用传入。Soroe UI 中一个也没有
+
+## examples-sign-in-sign-in--other-ways
+
+表单下方是其他服务和通行密钥。
+
+## examples-sign-in-sign-in--mistakes
+
+没有填写的内容显示在各个输入框下方，焦点移到其中第一个输入框。
+
+## examples-sign-in-sign-in--sign-in-failed
+
+服务器拒绝的时候。不说明两项中哪一项不对。
+
+## examples-sign-in-sign-in--too-many-tries
+
+多次输错之后：说明要等多久，并给出不用等待的办法。
+
+## examples-sign-in-sign-in--try-it
+
+把所有页面连在一起，服务器是虚构的。用 `aoi@example.com` 和密码 `correct horse` 登录，
+然后输入验证码 `123456`。
+
+## examples-sign-in-sign-up
+
+创建新账号的流程，从表单到最初的几个问题：注册、等待邮件或输入验证码、通过邀请加入、初次设置。
+
+- 已有账号的地址在表单中不会被拒绝。下一个页面相同，由邮件说明这一点
+- `autoComplete` 是 `name`、`email` 和 `new-password`
+- 服务条款是由用户自己勾选的复选框，不预先勾选
+
+## examples-sign-in-sign-up--check-your-email
+
+等待用户点击邮件中的链接。
+
+## examples-sign-in-sign-up--email-code
+
+或者在这里输入邮件中的验证码：适合在另一台设备上读邮件的应用。
+
+## examples-sign-in-two-step-verification
+
+登录的第二步，包含账号可以拥有的所有方式：身份验证器应用的验证码、短信或邮件验证码、
+通行密钥或安全密钥、备用验证码。
+
+- 验证码是一个带有 `autoComplete="one-time-code"` 的输入框：手机会给出短信中的验证码，也可以粘贴。不需要记住，也不需要照着输入（WCAG 3.3.8）
+- 每个页面都有通向其他方式的入口，再往后有找回账号的入口
+- “在此设备上不再要求”在用户勾选之前是关闭的
+- 用二维码和备用验证码开启两步验证，属于设置页面
+
+## examples-sign-in-two-step-verification--default
+
+身份验证器应用的验证码。
+
+## examples-sign-in-two-step-verification--text-message
+
+通过短信发送：显示发送到哪里（号码的大部分被隐藏），并有重新发送的按钮。
+
+## examples-sign-in-two-step-verification--wrong-code
+
+验证码不正确或已过期。输入框重新变空，并获得焦点。
+
+## examples-sign-in-two-step-verification--passkey-failed
+
+浏览器的窗口被关闭，或者密钥不属于这个账号。
+
+## examples-sign-in-two-step-verification--choose-a-way
+
+只显示这个账号设置过的方式。
+
+## examples-sign-in-company-sign-in
+
+通过公司自己的页面登录（单点登录）：从公司邮箱前往那个页面，再返回。
+
+- 只凭地址就能知道该去哪里，所以先询问地址
+- 公司只允许自己的页面时，不显示可以尝试的密码框
+- 公司的页面没有让用户登录就把用户送回来时，用户多半无法自己解决。页面说明该问谁，并为管理员保留那个页面的回答
+
+## examples-sign-in-company-sign-in--email-first-of-all
+
+先只询问地址。之后由服务器决定是前往密码还是前往公司。
+
+## examples-sign-in-company-sign-in--only-through-company
+
+地址属于只允许通过自己的页面登录的公司。
+
+## examples-sign-in-password-reset
+
+重置密码，从申请到结束：申请、邮件已发送、设置新密码、完成，以及链接已失效。
+
+- “邮件已发送”对任何地址都显示同一句话。否则任何人只要申请就能查出谁是用户
+- 新密码只输入一次。输入框中的按钮可以显示它
+- 输入框是 `new-password`，地址也作为 `username` 放在表单中：密码管理器会提议生成密码，并保存到正确的账号下
+- 规则只有长度，在出错之前就说明。强度在输入时显示
+
+## examples-sign-in-password-reset--new-one-refused
+
+服务器拒绝的时候：太短，或者已在泄露事件中出现过。
+
+## examples-sign-in-password-reset--link-expired
+
+链接已被使用，或超过了一小时：在申请新链接的表单上方说明。
+
+## examples-sign-in-accounts-and-sessions
+
+一台设备上有多个账号时的页面，以及会话发生变化时的页面：选择账号、从列表移除、登录状态下切换、
+选择团队、重新登录、已退出登录、账号被暂停。
+
+- 列表中的地址大部分被隐藏。在公用电脑上，不应让下一个人看出谁用过。在设备通常是共用的地方，不要保留列表
+- 每一行只有一个按钮，名称中带有人名，例如“继续 Aoi Tanaka”
+- 重新登录时只询问密码，并说明工作内容仍然保留
+
+## examples-sign-in-accounts-and-sessions--switch
+
+在应用中：通过栏中的账号菜单，不用退出登录就能切换到其他账号。
+
+## examples-sign-in-accounts-and-sessions--sign-in-once-more
+
+一段时间没有操作而退出登录之后。
 
 ## markdown-markdowneditor
 
