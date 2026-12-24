@@ -96,4 +96,8 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: cd723cbaa05f -->
+## 用于游戏 {#play-a-game}
+
+- `Dice`、`rollDice`、`parseDice`：[骰子](./dice.md)
+
+<!-- translated from: 09306c23c3c9 -->

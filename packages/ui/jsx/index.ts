@@ -264,4 +264,5 @@ export {
   type DeviceKind,
 } from './lib/devices';
 export * from './lib/indexCodes';
+export * from './lib/indexDice';
 export * from './lib/indexShare';

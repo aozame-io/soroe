@@ -2264,6 +2264,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
+  'What is rolled, as players write it: `d20`, `2d6 + 3`, `1d8 + 1d4`. Dice have 4, 6, 8, 10, 12, 20 or 100 sides; up to 20 dice.':
+    '要掷的骰子，采用玩家常用的写法：`d20`、`2d6 + 3`、`1d8 + 1d4`。面数为 4、6、8、10、12、20 或 100，最多 20 个。',
+  'Called when the dice have come to rest, with each value and the total.':
+    '骰子停下后调用，传入每个点数和总和。',
+  'A roll made elsewhere, such as on your server; `null` before the first one. A new object is thrown onto the tray. There is no button then: your app decides when to roll.':
+    '在别处（例如服务器上）掷出的结果；第一次之前为 `null`。传入新的对象时，骰子会掷到托盘上。这时没有按钮，由应用决定何时掷。',
+  'Its name for screen readers. Left out, `Dice` in the language of the app.':
+    '供屏幕阅读器读出的名称。省略时为应用语言中的 `Dice`。',
   'What it measures, written at the axis: `Lines changed`.':
     '它衡量什么，写在轴旁：`Lines changed`。',
   'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':
