@@ -56,6 +56,14 @@
   border-radius: var(--soroe-radius-m);
 }
 
+/* Two colors, and before the next card: the line is seen on a card of any color */
+.pocket:focus-visible {
+  z-index: var(--soroe-layer-raised);
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--soroe-surface);
+}
+
 .stage {
   display: grid;
   gap: var(--soroe-space-xl);

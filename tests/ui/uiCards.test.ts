@@ -1,11 +1,14 @@
 /** What is on the cards and the tickets, for the eye and for a screen reader. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
+import { jsx } from '../../vendor/preact';
 import { setupDom } from '../dom';
 import { all, clear, draw, one } from '../stage';
 
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');
+const { zhHans } = await import('../../packages/ui/jsx/lib/wordsZhHans');
+const { ja } = await import('../../packages/ui/jsx/lib/wordsJa');
 const { cardGroups } = await import('../../packages/ui/jsx/lib/cardNumber');
 
 afterEach(clear);
@@ -32,6 +35,16 @@ describe('the payment card', () => {
     expect(number.textContent).toStartWith('Number ending in 4242');
     expect(number.querySelectorAll('[aria-hidden="true"]')).toHaveLength(4);
     expect(all('dd').map((el) => el.textContent)).toEqual(['Mika Sato', '09/29']);
+  });
+
+  test.each([
+    ['ja', '末尾が 4242 の番号'],
+    ['zh-Hans', '尾号为 4242 的卡号'],
+  ])('in %s, the last four digits are read in that language', (locale, heard) => {
+    const words = { ja, 'zh-Hans': zhHans };
+    const children = jsx(ui.PaymentCard, { last4: '4242' });
+    draw(ui.UiProvider, { locale, words, children });
+    expect(one('.soroe-number').textContent).toStartWith(heard);
   });
 
   test('one that is being typed shows what is there, and the code on the back', () => {
