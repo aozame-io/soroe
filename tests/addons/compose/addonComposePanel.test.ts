@@ -13,6 +13,7 @@ import {
   lastDraft,
   layers,
   open,
+  PARTS,
   panel,
   panelIds,
   section,
@@ -22,6 +23,8 @@ import {
   tellShown,
   type,
 } from '../../composePanel';
+import { flush, waitFor } from '../../dom';
+import { layOut, point } from '../../ui/dragPage';
 
 setupPanel();
 
@@ -97,15 +100,59 @@ test('a part of the list can be dragged to the canvas', () => {
   button('Add Grid').dispatchEvent(event);
   expect([...data]).toEqual([['application/x-soroe-part', '{"part":{"layout":"grid"}}']]);
   expect(button('Add Grid').draggable).toBe(true);
-  data.clear();
-  const layer = button('Tag: New', section('On the screen'));
-  const drag = new DragEvent('dragstart', { bubbles: true });
-  Object.defineProperty(drag, 'dataTransfer', {
-    value: { setData: (kind: string, text: string) => data.set(kind, text) },
-  });
-  layer.dispatchEvent(drag);
-  expect([...data.values()]).toEqual(['{"node":"root.2"}']);
-  expect(button('Column', section('On the screen')).draggable).not.toBe(true);
+});
+
+test('a part of the screen moves in the list with the arrows, and keeps the focus', async () => {
+  open();
+  const list = section('On the screen');
+  const press = (key: string): void => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(event);
+  };
+  button('Tag: New', list).focus();
+  press('ArrowUp');
+  await flush(20);
+  expect(layers()).toEqual(['Column', 'Heading “Hi”', '*Tag: New', 'Card: Plain']);
+  expect(document.activeElement?.textContent).toBe('Tag: New');
+  expect(document.body.textContent).toContain('Tag: New, 2 of 3');
+  press('End');
+  expect(layers().at(-1)).toBe('*Tag: New');
+  // The screen itself stays where it is, and only what holds parts takes some
+  const marks = [...list.querySelectorAll('[data-drop-place]')].map((el) => el.textContent);
+  expect(marks).toEqual(['Column', 'Card: Plain']);
+  expect(list.querySelectorAll('[data-drag-handle]')).toHaveLength(3);
+});
+
+test('a part let go over one that holds parts goes into it', async () => {
+  open();
+  const list = section('On the screen');
+  const undo = layOut();
+  // One below the other, 20 high; the lists are where their parts are
+  for (const [i, el] of [...list.querySelectorAll<HTMLElement>('ul button')].entries()) {
+    el.dataset['at'] = `0,${i * 20},100,20`;
+    if (i > 0 && el.parentElement !== null) el.parentElement.dataset['at'] = el.dataset['at'];
+  }
+  const inner = list.querySelector<HTMLElement>('[data-drag-list]');
+  if (inner !== null) inner.dataset['at'] = '0,20,100,60';
+  await point('down', [10, 70], {}, button('Tag: New', list));
+  await point('move', [10, 50], {}, button('Card: Plain', list));
+  await point('up', [10, 50], {}, button('Card: Plain', list));
+  await waitFor(() => drafts().length > 0);
+  undo();
+  expect(lastDraft().root.children[1]?.children[0]?.part).toEqual({ story: 'tag--new' });
+  expect(document.body.textContent).toContain('Tag: New, Card: Plain');
+  button('Move out').click();
+  expect(layers()).toEqual(['Column', 'Heading “Hi”', 'Card: Plain', '*Tag: New']);
+});
+
+test('the list stays when the canvas has drawn, for someone may be dragging in it', () => {
+  open();
+  const before = button('Tag: New', section('On the screen'));
+  canvasDrew({ parts: Object.fromEntries(Object.entries(PARTS).toReversed()) });
+  expect(button('Tag: New', section('On the screen'))).toBe(before);
+  // A part that takes others from now on is another list
+  canvasDrew({ parts: { ...PARTS, 'tag--new': { ...PARTS['tag--new'], holds: true } } });
+  expect(button('Tag: New', section('On the screen')).dataset['dropPlace']).toBeDefined();
 });
 
 test('undo and redo, by the buttons and by the keys', () => {
