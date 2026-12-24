@@ -156,13 +156,13 @@ describe('the words', () => {
 
   test('a country has the name of the language of the page, unless you give one', () => {
     const name = namerOf('ja', { TW: 'Formosa' });
-    expect(name('JP', undefined)).toBe('日本');
-    expect(name('TW', undefined)).toBe('Formosa');
-    expect(name('CYN', 'Northern Cyprus')).toBe('Northern Cyprus');
-    expect(name('ZZZ', undefined)).toBe('ZZZ');
-    expect(namerOf('en', undefined)('XK', undefined)).toBe('Kosovo');
+    expect(name({ id: 'JP' })).toBe('日本');
+    expect(name({ id: 'TW' })).toBe('Formosa');
+    expect(name({ id: 'CYN', name: 'Northern Cyprus' })).toBe('Northern Cyprus');
+    expect(name({ id: 'ZZZ' })).toBe('ZZZ');
+    expect(namerOf('en', undefined)({ id: 'XK' })).toBe('Kosovo');
     // A locale the engine does not take: the names of the data
-    expect(namerOf('not a locale', undefined)('JP', 'Japan')).toBe('Japan');
+    expect(namerOf('not a locale', undefined)({ id: 'JP', name: 'Japan' })).toBe('Japan');
   });
 });
 

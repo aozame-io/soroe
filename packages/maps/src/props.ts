@@ -33,7 +33,7 @@ export type WorldMapProps = {
   table?: boolean;
   /** The words of the link to the table. Left out: "Data table", in English, Japanese or Chinese. */
   tableLabel?: string;
-  /** The heading of the first column of the table. Left out: "Country". */
+  /** The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture"). */
   countryLabel?: string;
   /** What the numbers are, such as `Users`: the heading of their column. */
   valueLabel?: string;
@@ -45,7 +45,7 @@ export type WorldMapProps = {
   selected?: string | readonly string[];
   /** A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from. */
   onSelect?: (id: string, row: MapRow | undefined) => void;
-  /** What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world. */
+  /** What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map. */
   focus?: MapFocus;
   /** With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories. */
   fit?: 'all' | 'main';
@@ -57,7 +57,7 @@ export type WorldMapProps = {
   projection?: MapProjection;
   /** The width of the map divided by its height. Left out, that of what is in the frame, at least 1. */
   aspect?: number;
-  /** The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own. */
+  /** The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own. */
   map?: MapData;
   /** A dot on each country that is too small to see: on those with data, on `all`, or on `none`. */
   markers?: 'data' | 'all' | 'none';

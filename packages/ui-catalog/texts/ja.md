@@ -2111,6 +2111,15 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 `withNorthernTerritories` でその地図を作れます。元の地図は `light` でも `detailed` でもかまいません。
 左が `detailed` のままの地図、右が `withNorthernTerritories` で作った地図です。
 
+## maps-worldmap--prefectures
+
+日本の 47 都道府県の地図です。`map` に `@soroe/maps/japan` の `japan` を渡します。都道府県は ISO 3166-2 のコード（`JP-13`）で指します。
+`focus` を書かなくても、日本の全体が枠に収まります。
+
+## maps-worldmap--region-of-japan
+
+日本の地図では、`focus` に地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu` の 8 つです。
+
 ## diagrams-diagrameditor
 
 図を描くエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。

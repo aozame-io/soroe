@@ -2107,6 +2107,14 @@
 地图按实际控制一个地区的一方来画边界。如果应用要把择捉岛、国后岛、色丹岛和齿舞群岛画为日本的一部分，`withNorthernTerritories` 可以从两张地图中的任意一张生成这样的地图：
 左边是原样的 `detailed`，右边是它生成的地图。
 
+## maps-worldmap--prefectures
+
+日本的 47 个都道府县：把 `@soroe/maps/japan` 的 `japan` 传给 `map`。都道府县用 ISO 3166-2 代码（`JP-13`）表示。不写 `focus` 时，画面里就是整个日本。
+
+## maps-worldmap--region-of-japan
+
+在日本地图上，`focus` 也可以写地方的名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`。
+
 ## diagrams-diagrameditor
 
 绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。

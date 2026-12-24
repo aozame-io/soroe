@@ -9,7 +9,7 @@ import { basename, dirname, extname, join } from 'node:path';
 
 import { buildCharts } from '../../packages/charts/build';
 import { buildIcons } from '../../packages/icons/build';
-import { buildMaps } from '../../packages/maps/build';
+import { buildMaps, DATA as MAP_DATA } from '../../packages/maps/build';
 import { buildMarkdown } from '../../packages/markdown/build';
 import { buildUi, unstyled, unstyledEntry } from '../../packages/ui/build';
 import { parseBlocks } from '../../scripts/docsSnippets';
@@ -128,11 +128,11 @@ if (Example !== undefined && container !== null) {
           build.onResolve({ filter: /^@soroe\/charts\/\w+$/u }, ({ path }) => ({
             path: join(charts, `${basename(path)}.server.js`),
           }));
-          // 地図のデータ（light・detailed）は、フレームワークによらない 1 つのファイル
+          // 地図のデータ（light・detailed・japan）は、フレームワークによらない 1 つのファイル
           build.onResolve({ filter: /^@soroe\/maps\/\w+$/u }, ({ path }) => ({
             path: join(
               maps,
-              /^(?:light|detailed)$/u.test(basename(path))
+              MAP_DATA.some((name) => name === basename(path))
                 ? `${basename(path)}.js`
                 : `${basename(path)}.server.js`,
             ),
