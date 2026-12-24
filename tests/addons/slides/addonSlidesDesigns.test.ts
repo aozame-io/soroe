@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { showDeck as ShowDeck } from '../../../packages/addon-slides/src/deck';
-import { setupDom } from '../../dom';
+import { setupDom, waitFor } from '../../dom';
 
 setupDom();
 
@@ -40,9 +40,9 @@ const article = (): HTMLElement => {
 const next = (): void => {
   document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 };
-/** The themes are loaded when a deck first names one. */
-const loaded = (): Promise<void> => Bun.sleep(20);
 const background = (): string => article().style.getPropertyValue('--slide-background');
+/** The themes are loaded when a deck first names one, as the first slide does wherever this is called. */
+const loaded = (): Promise<void> => waitFor(() => background() !== '');
 
 test('should give the slide that shows its layout, and none to a slide without one or to the page', () => {
   leave = showDeck('talk--docs');

@@ -86,11 +86,41 @@ The document is one long sheet, as wide as there is room. Headings, lists with t
 footnotes, readings over characters (ruby) and simple formulas are shown. Where the author ended a page, a dashed line
 stands.
 
-Tracked changes are shown as if they were accepted: what was added is there, what was struck out is not. Comments are
-left out.
+Tracked changes are shown as if they were accepted: what was added is there, what was struck out is not.
 
 Headings, lists and tables are real ones, so a screen reader can go by them. The sign of a note leads to the note, and
 the arrow after the note leads back.
+
+## Comments
+
+With `comments`, people can comment on the cells of a workbook and on the words of a document. The app keeps the
+comments, as in the other viewers: [Comments on files](./components/comments.md) says what it gives and what it is told.
+
+```tsx file=src/Review.tsx
+import { DocxViewer, type DocxPlace } from '@soroe/office/react';
+import type { CommentThread } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Review() {
+  const [threads, setThreads] = useState<CommentThread<DocxPlace>[]>([]);
+  const onAdd = (text: string, place: DocxPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([...threads, { id, place, entries: [{ id, name: 'You', mine: true, text }] }]);
+  };
+  return <DocxViewer src="/files/report.docx" label="Report" comments={{ threads, onAdd }} />;
+}
+```
+
+- In a workbook people choose a cell and press the button below the table. An `XlsxPlace` has the name of the `sheet` and
+  the `cell` as Excel names it: `B12`. Cells that are merged count as the first of them
+- In a document they select text and press the button beside it, or press the plus in the list and then a paragraph. A
+  `DocxPlace` has the `block`, the number of the paragraph, table or note from 1
+
+The words that were commented on are kept with the place, so in a newer file the comment goes with them. When they are
+gone or were changed, the comment stays in the list, which says so. In a workbook this is known of a sheet once it was
+opened; when a sheet has another name, its comments count as gone.
+
+The comments are kept beside the file: those that were saved in it by Excel or Word are not read, and none are written.
 
 ## In a preview of files
 
@@ -119,9 +149,9 @@ export default function Preview({ files, open, onOpen }: Props) {
 ## What is not shown
 
 - In both: fonts of the file (the text is in the font of your app), drawings, charts, and pictures as EMF, WMF or SVG
-- In Excel files: pictures, comments, colors that go by a rule (conditional formatting), the stripes of table styles,
+- In Excel files: pictures, comments saved in the file, colors that go by a rule (conditional formatting), the stripes of table styles,
   filters and groups. Below a sheet with pictures or charts the viewer says that they are missing
-- In Word files: the lines and pages as they are printed, headers and footers, columns, and text that flows around a
+- In Word files: comments saved in the file, the lines and pages as they are printed, headers and footers, columns, and text that flows around a
   picture
 
 There is no search and no zoom yet. A file behind a password cannot be opened.
