@@ -1,16 +1,26 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { formNameOf, iconParams, isRounded, sizeOf } from './editor/newShapes';
-import { UML_CLASS } from './editor/templates';
-import { ink } from './shapes/form';
+import { LANE_TABLE, TITLED_TABLE, UML_CLASS } from './editor/templates';
+import { ink, type Part } from './shapes/form';
 import { BARE, formOf, radiusOf, rounded } from './shapes/forms';
 import { mapped, open, pathText, type Path } from './shapes/path';
+import { TABLE } from './shapes/tables';
 
 import s from './palette.module.css';
 
 const [WIDE, HIGH] = [30, 22];
-/** The rows of a class, which are things of their own on the page. */
-const ROWS = [ink(open([0, 22], [120, 22])), ink(open([0, 50], [120, 50]))];
+const across = (width: number, ...at: readonly number[]): Part[] =>
+  at.map((y) => ink(open([0, y], [width, y])));
+const down = (top: number, height: number, ...at: readonly number[]): Part[] =>
+  at.map((x) => ink(open([x, top], [x, height])));
+/** The lines of what is made of several things on the page. */
+const INSIDE: Readonly<Record<string, readonly Part[]>> = {
+  [UML_CLASS]: across(120, 22, 50),
+  [TABLE]: [...across(180, 40, 80), ...down(0, 120, 60, 120)],
+  [TITLED_TABLE]: [...across(180, 40, 95), ...down(40, 150, 60, 120)],
+  [LANE_TABLE]: [...across(280, 60, 150), ...down(60, 240, 60, 170)],
+};
 
 /** A shape as a small picture of itself, in the color of the text around it. */
 export function ShapeIcon({ shape }: { shape: string }) {
@@ -22,7 +32,7 @@ export function ShapeIcon({ shape }: { shape: string }) {
   const params = iconParams(shape);
   const outline = form.outline(width, height, params);
   const box = `-1 -1 ${String(width * scale + 2)} ${String(height * scale + 2)}`;
-  const parts = shape === UML_CLASS ? ROWS : (form.on?.(width, height, params) ?? []);
+  const parts = INSIDE[shape] ?? form.on?.(width, height, params) ?? [];
   return (
     <svg className={s['icon']} viewBox={box} aria-hidden="true">
       {BARE.has(shape) ? null : (

@@ -2,6 +2,7 @@
 import { minus, type Point } from '../canvas/geometry';
 import type { Line } from '../model';
 import type { Placed } from '../shapes/place';
+import { sameEdges } from '../shapes/tableEdges';
 
 /** How far a shape moved, when it did nothing else. */
 export function shiftOf(before: Placed | undefined, now: Placed | undefined): Point | undefined {
@@ -18,7 +19,8 @@ export function shiftOf(before: Placed | undefined, now: Placed | undefined): Po
     a.look === b.look &&
     a.textLook === b.textLook &&
     a.flipX === b.flipX &&
-    a.flipY === b.flipY;
+    a.flipY === b.flipY &&
+    sameEdges(before.edges, now.edges);
   return isSame ? minus(now.box, before.box) : undefined;
 }
 

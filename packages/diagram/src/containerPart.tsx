@@ -8,6 +8,7 @@ import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { plain, type Shape, type Thing } from './model';
 import { hasSideTitle, isLane, paramsOf, titleOf } from './shapes/lanes';
+import { isTable } from './shapes/tables';
 import { swatchesOf } from './swatches';
 
 import s from './panel.module.css';
@@ -87,7 +88,7 @@ export function ContainerPart({
           <NumberRow
             label={words.titleSize}
             value={titleOf(shape.box.width, shape.box.height, paramsOf(shape))}
-            min={1}
+            min={isTable(shape) ? 0 : 1}
             max={400}
             onChange={(startSize) =>
               set((one) => withTitle(one, { params: { ...one.params, startSize } }), 'title')

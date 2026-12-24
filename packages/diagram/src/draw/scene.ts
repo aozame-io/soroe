@@ -17,6 +17,7 @@ import {
   type Family,
   type Placed,
 } from '../shapes/place';
+import { edgesOf, sameEdges } from '../shapes/tableEdges';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
 export type Laid = {
@@ -115,10 +116,15 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
   const placed = new Map<string, Placed>();
   const lines = new Map<string, Laid>();
   const place = (shape: Shape): Placed => {
-    const now = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
+    const at = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
+    const edges = edgesOf(family, shape);
+    const now = edges === undefined ? at : { ...at, edges };
     const was = before?.placed.get(shape.id);
     const isSame =
-      was?.shape === shape && was.rotation === now.rotation && sameBox(was.box, now.box);
+      was?.shape === shape &&
+      was.rotation === now.rotation &&
+      sameBox(was.box, now.box) &&
+      sameEdges(was.edges, edges);
     const kept = isSame ? was : now;
     placed.set(shape.id, kept);
     return kept;

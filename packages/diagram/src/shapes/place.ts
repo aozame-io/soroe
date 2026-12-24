@@ -11,7 +11,7 @@ import {
   type Point,
   wholeTurn,
 } from '../canvas/geometry';
-import type { Page, Shape, Thing } from '../model';
+import type { Look, Page, Shape, Thing } from '../model';
 import { formOf } from './forms';
 import { isLane, paramsOf } from './lanes';
 import { mapped, type Path } from './path';
@@ -21,7 +21,18 @@ export type Placed = {
   /** On the sheet, before it is turned. */
   readonly box: Box;
   readonly rotation: number;
+  /** The lines around a cell of a table, which it has together with its neighbors. */
+  readonly edges?: Edges | undefined;
 };
+
+/** How one side of a cell is drawn. */
+export type Edge = Pick<Look, 'stroke' | 'strokeWidth' | 'dash'>;
+export type Edges = Readonly<
+  Record<'top' | 'right' | 'bottom' | 'left', Edge | undefined> & {
+    /** Around the title of a row, or below the one of a cell. */
+    title: Edge | undefined;
+  }
+>;
 
 /** The things of a page by their id, with those that lie in each, in their order. */
 export type Family = {
@@ -146,10 +157,13 @@ export const settled = (shape: Shape, box: Box, path: Path): Path =>
   mapped(path, putting(shape, box));
 
 /** The part of the box that the text has, from the corner of the box. */
-export function textBox(shape: Shape, box: Box): Box {
+export function textBox({ shape, box, edges }: Placed): Box {
   const { inside } = formOf(shape.shape);
-  if (inside === undefined) return { x: 0, y: 0, width: box.width, height: box.height };
+  const whole = { x: 0, y: 0, width: box.width, height: box.height };
+  if (inside === undefined) return whole;
   const area = inside(...drawnSize(shape, box), paramsOf(shape));
+  // A lane in a table that has no title is a cell like the others
+  if (edges !== undefined && (area.width === 0 || area.height === 0)) return whole;
   const put = putting(shape, box);
   const corners = [put(area), put({ x: area.x + area.width, y: area.y + area.height })];
   return boxAround(corners) ?? area;
@@ -168,7 +182,7 @@ export function isHit(placed: Placed, point: Point): boolean {
   return (
     !isLane(shape) ||
     shape.collapsed ||
-    holds(textBox(shape, box), minus(turned(point, middle(box), -rotation), box))
+    holds(textBox(placed), minus(turned(point, middle(box), -rotation), box))
   );
 }
 

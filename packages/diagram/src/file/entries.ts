@@ -1,6 +1,7 @@
 /** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { tidy } from '../canvas/marks';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
+import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { AROUND, TURNS } from './names';
 
@@ -61,6 +62,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         ...Object.fromEntries(
           Object.entries(thing.params).map(([name, value]) => {
             if (name === 'turns') return ['direction', TURNS[value]];
+            if (name === CELL_LINES) return ['tableRender', 'collapsed'];
             return name === TAB_ON_RIGHT ? ['tabPosition', 'right'] : [name, numbered(value)];
           }),
         ),
@@ -69,6 +71,7 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         flipV: bit(thing.flipY),
         image: imageIn(thing.image),
         container: bit(thing.container),
+        collapsible: bit(thing.foldable),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',
       }

@@ -121,3 +121,39 @@ export const fromText: Diagram = diagramFromText(`flowchart LR
   paid -- no --> wait([Remind them])
   wait -.-> paid
   pack ==> sent((Sent))`);
+
+const cellsOf = (row: string, texts: readonly string[], style: string): string[] =>
+  texts.map((text, i) =>
+    inLane(
+      box(
+        `${row}-${String(i)}`,
+        text,
+        `shape=partialRectangle;strokeColor=inherit;fillColor=none;${style}`,
+        `x="${String(i * 130)}" width="130" height="40"`,
+      ),
+      row,
+    ),
+  );
+const PRICES = page('Prices', [
+  box(
+    'prices',
+    'Prices',
+    'shape=table;startSize=36;container=1;collapsible=0;childLayout=tableLayout;tableRender=collapsed;fontStyle=1;fillColor=#d6e8fb;strokeColor=#1f5fbf;',
+    'x="40" y="40" width="520" height="196"',
+  ),
+  ...[
+    ['', 'Free', 'Team', 'Company'],
+    ['People', '1', '20', 'No limit'],
+    ['Drawings', '3', 'No limit', 'No limit'],
+    ['Help', 'By mail', 'By mail', 'By phone'],
+  ].map((texts, i) => {
+    const id = `row${String(i)}`;
+    const style =
+      'shape=tableRow;horizontal=0;startSize=0;strokeColor=inherit;fillColor=none;collapsible=0;dropTarget=0;';
+    const place = `y="${String(36 + i * 40)}" width="520" height="40"`;
+    const cells = cellsOf(id, texts, i === 0 ? 'fontStyle=1;fillColor=#eef5fd;' : '');
+    return inLane(box(id, '', style, place), 'prices') + cells.join('');
+  }),
+]);
+/** What three plans have, in a table. */
+export const prices: Diagram = await readDrawio(`<mxfile>${PRICES}</mxfile>`);

@@ -34,7 +34,7 @@ function placeOf(editor: Editor, thing: Thing): Place | undefined {
   if (thing.kind !== 'shape' || placed === undefined) return undefined;
   const { box } = placed;
   const { beside } = thing.textLook;
-  const area = textBox(thing, box);
+  const area = textBox(placed);
   const wide = Math.max(area.width, 60);
   return {
     look: thing.textLook,
@@ -57,6 +57,8 @@ export type TypingOptions = {
   label: () => string;
   /** The field is gone: the keyboard goes back to the drawing. */
   done: () => void;
+  /** Tab was pressed: where the typing goes on, when there is such a place. */
+  next?: ((id: string, by: 1 | -1) => void) | undefined;
 };
 
 export function createTyping(host: HTMLElement, editor: Editor, options: TypingOptions): Typing {
@@ -115,7 +117,9 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       event.key === 'Escape' || (event.key === 'Enter' && (event.ctrlKey || event.metaKey));
     if (!ends && event.key !== 'Tab') return;
     event.preventDefault();
+    const id = open?.id;
     close();
+    if (event.key === 'Tab' && id !== undefined) options.next?.(id, event.shiftKey ? -1 : 1);
   };
   const begin = (id: string, before: RichText): void => {
     const field = host.ownerDocument.createElement('textarea');

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { around, empty, fromText, order, signIn, sequence } from './sampleDiagram';
+import { around, empty, fromText, order, prices, signIn, sequence } from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -141,6 +141,21 @@ export const FromText: Story = {
   play: inEnglish(async ({ canvas }) => {
     const drawing = await canvas.findByRole('application', { name: 'Drawing' });
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
+  }),
+};
+
+/** The first press chooses a table, the next one a cell. Tab writes on in the next cell, and adds a row after the last. */
+export const Tables: Story = {
+  args: { label: 'Prices', defaultDiagram: prices },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
   }),
 };
 

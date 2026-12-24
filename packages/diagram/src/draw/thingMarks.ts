@@ -8,8 +8,10 @@ import type { Part } from '../shapes/form';
 import { BARE, canRound, formOf, radiusOf, rounded } from '../shapes/forms';
 import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
 import { open, pathText, roundedCorners, type Path } from '../shapes/path';
-import { drawnSize, settled, textBox, type Placed } from '../shapes/place';
+import { drawnSize, settled, textBox, type Edge, type Placed } from '../shapes/place';
+import { TABLE } from '../shapes/tables';
 import { laneMarks } from './laneMarks';
+import { tableMarks } from './tableMarks';
 import type { Measure } from './text';
 import { boxText, lineText } from './textMarks';
 
@@ -19,12 +21,12 @@ export type DrawOptions = {
   readonly live: boolean;
 };
 
-const dashes = ({ dash, strokeWidth }: Look): string | undefined =>
+const dashes = ({ dash, strokeWidth }: Edge): string | undefined =>
   dash.length === 0
     ? undefined
     : dash.map((length) => String(tidy(length * Math.max(1, strokeWidth)))).join(' ');
 
-const pen = (look: Look): Mark['attrs'] => ({
+const pen = (look: Edge): Mark['attrs'] => ({
   stroke: look.stroke ?? 'none',
   'stroke-width': look.strokeWidth,
   'stroke-dasharray': dashes(look),
@@ -92,7 +94,8 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
   const d = pathText(shapePath(placed));
   const isBare = BARE.has(shape.shape);
   const isLine = shape.shape === 'line';
-  const on = formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? [];
+  const isInTable = shape.shape === TABLE || placed.edges !== undefined;
+  const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
   const parts = on.flatMap((part) =>
     partMark({ ...part, path: settled(shape, box, part.path) }, look, fill),
   );
@@ -114,8 +117,12 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
           }),
         ]
       : []),
-    ...(isLane(shape) ? laneMarks(placed, { fill, pen: pen(look), live }) : []),
-    ...(isBare || isLane(shape)
+    ...(isInTable
+      ? tableMarks(placed, { fill, live, pen })
+      : isLane(shape)
+        ? laneMarks(placed, { fill, pen: pen(look), live })
+        : []),
+    ...(isBare || isInTable || isLane(shape)
       ? []
       : [
           mark('path', {
@@ -131,7 +138,7 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
       : [
           mark('image', { href: shape.image, width, height, preserveAspectRatio: 'xMidYMid meet' }),
         ]),
-    ...boxText(shape.text, shape.textLook, textBox(shape, box), measure),
+    ...boxText(shape.text, shape.textLook, textBox(placed), measure),
   ];
   return mark(
     'g',

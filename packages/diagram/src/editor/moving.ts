@@ -2,7 +2,6 @@
 import { add, minus, type Box } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { moveOnGrid } from '../canvas/grid';
-import { picked } from '../canvas/selection';
 import { snapped } from '../canvas/snapping';
 import { boundsOf, type Scene } from '../draw/scene';
 import type { Page } from '../model';
@@ -11,7 +10,7 @@ import { containerAt, rehomed } from './containers';
 import { copyOf, topmost } from './copies';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import { moved } from './edits';
-import { meant } from './picking';
+import { chosenBy, meant } from './picking';
 
 /** How near a shape has to come to another to line up with it, in pixels. */
 const SNAP = 6;
@@ -35,15 +34,16 @@ const settled = (next: Page, going: readonly string[], home: Placed | undefined)
 export function moving({ editor, guide }: DragTools, from: Pressed, id: string): Drag {
   const before = editor.selection();
   const isChosen = before.includes(id);
-  if (!isChosen) editor.select(picked(before, id, from.shift));
+  if (!isChosen) editor.select(chosenBy(editor.scene(), before, id, { adds: from.shift }));
   const page = editor.page();
   const ids = editor.selection();
   const start = sheetAt(editor, from);
-  const box = editor.bounds(ids);
-  const around = standing(editor.scene(), ids);
+  // Of a chosen cell it is the table that goes
+  const top = topmost(page, ids);
+  const box = editor.bounds(top);
+  const around = standing(editor.scene(), top);
   const copy = copyOf(page, ids, { x: 0, y: 0 }, editor.layer());
   const still = editor.scene();
-  const top = topmost(page, ids);
   const own = withInner(still.family, top);
   let last: { page: Page; ids: readonly string[] } = { page, ids };
   return {
@@ -68,7 +68,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
       guide({ lines: onto?.lines, home });
       last = at.alt
         ? { page: settled(moved(copy.page, copy.ids, by), copy.ids, home), ids: copy.ids }
-        : { page: settled(moved(page, ids, by), top, home), ids };
+        : { page: settled(moved(page, top, by), top, home), ids };
       editor.draft(last.page);
     },
     end(at, hasMoved) {

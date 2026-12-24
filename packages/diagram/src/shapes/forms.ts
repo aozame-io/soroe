@@ -54,6 +54,9 @@ export const FORMS = {
   image: { outline: box },
   group: { outline: box },
   swimlane,
+  table: swimlane,
+  tableRow: swimlane,
+  partialRectangle: { outline: box },
   ellipse: { outline: (w, h) => ellipse(0, 0, w, h) },
   doubleEllipse: {
     outline: (w, h) => ellipse(0, 0, w, h),
@@ -183,6 +186,7 @@ const CORNERED: ReadonlySet<string> = new Set([
   'rectangle',
   'text',
   'swimlane',
+  'table',
   'rhombus',
   'triangle',
   'hexagon',

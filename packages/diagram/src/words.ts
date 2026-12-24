@@ -4,17 +4,19 @@ import type { DownloadKind } from './downloads';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
 import type { ColorName } from './swatches';
+import type { TableWords } from './tableWords';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
 import { zh } from './wordsZh';
 
 /** The names of the shapes in the list, by the name of the form. */
-type ShapeWords = Readonly<Record<string, string>>;
+export type ShapeWords = Readonly<Record<string, string>>;
 /** The names of what can stand at the end of a line. */
 type ArrowWords = Readonly<Record<string, string>>;
 
 export type DiagramWords = FromTextWords &
-  LayoutWords & {
+  LayoutWords &
+  TableWords & {
     /** The name of the bar of buttons. */
     tools: string;
     select: string;
@@ -199,6 +201,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     downloads: { ...words.downloads, ...own.downloads },
     dashes: { ...words.dashes, ...own.dashes },
     lineUps: { ...words.lineUps, ...own.lineUps },
+    tableActions: { ...words.tableActions, ...own.tableActions },
     layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },

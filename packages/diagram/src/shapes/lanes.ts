@@ -5,13 +5,20 @@ import { lengthOf, type Params } from './form';
 /** The number of the form that says that the title is on the left side. A file says it by the way the text runs. */
 export const ON_SIDE = 'onSide';
 const TITLE = 23;
+/** The same of a table that does not say how large its title is. */
+const TABLE_TITLE = 40;
+/** Tables and their rows are lanes too: a title, and room for others. */
+const LANES: ReadonlySet<string> = new Set(['swimlane', 'table', 'tableRow']);
 
-export const isLane = (shape: Shape): boolean => shape.shape === 'swimlane';
+export const isLane = (shape: Shape): boolean => LANES.has(shape.shape);
 export const hasSideTitle = (shape: Shape): boolean => isLane(shape) && shape.textLook.sideways;
 
 /** The numbers that a shape is drawn by. */
-export const paramsOf = (shape: Shape): Params =>
-  hasSideTitle(shape) ? { ...shape.params, [ON_SIDE]: 1 } : shape.params;
+export function paramsOf(shape: Shape): Params {
+  const params =
+    shape.shape === 'table' ? { startSize: TABLE_TITLE, ...shape.params } : shape.params;
+  return hasSideTitle(shape) ? { ...params, [ON_SIDE]: 1 } : params;
+}
 
 /** How high the title is, or how wide when it is on the side. */
 export const titleOf = (width: number, height: number, params: Params): number =>

@@ -1,6 +1,7 @@
 /** The shapes of the list, by the kind of diagram they belong to, and how one is found by its name. */
 import { LANE_ON_SIDE } from './editor/newShapes';
-import { UML_CLASS } from './editor/templates';
+import { LANE_TABLE, TITLED_TABLE, UML_CLASS } from './editor/templates';
+import { TABLE } from './shapes/tables';
 import type { DiagramWords } from './words';
 import { en } from './wordsEn';
 
@@ -17,6 +18,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'rhombus',
       'text',
       'line',
+      TABLE,
       'triangle',
       'hexagon',
       'parallelogram',
@@ -36,7 +38,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'message',
     ],
   ],
-  ['containers', ['swimlane', LANE_ON_SIDE]],
+  ['containers', ['swimlane', LANE_ON_SIDE, TITLED_TABLE, LANE_TABLE]],
   [
     'flowchart',
     [

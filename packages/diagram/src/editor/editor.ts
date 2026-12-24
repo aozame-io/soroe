@@ -11,6 +11,7 @@ import type { Measure } from '../draw/text';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { withText } from './edits';
 import { layerOf } from './layers';
+import { tidied } from './tableGrid';
 
 export type ToolName = 'select' | 'hand' | 'line';
 type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
@@ -115,7 +116,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     },
     /** An edit of the page. Edits with the same `group`, right after each other, are one step to go back. */
     edit(change: (page: Page) => Page, options: { select?: Selection; group?: string } = {}): void {
-      const next = change(page());
+      const next = tidied(page(), change(page()));
       if (next === page()) {
         if (state.draft !== undefined) set({ draft: undefined });
         if (options.select !== undefined) aside({ selection: options.select });
@@ -128,7 +129,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     /** Shows a page that is no edit yet. */
     draft(next: Page | undefined): void {
       if (state.fixed && next !== undefined) return;
-      set({ draft: next });
+      set({ draft: next === undefined ? undefined : tidied(page(), next) });
     },
     undo(): void {
       if (!state.fixed) set({ draft: undefined, typing: undefined, history: undo(state.history) });

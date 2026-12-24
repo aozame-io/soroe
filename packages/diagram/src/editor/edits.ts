@@ -13,6 +13,7 @@ import {
   type Thing,
 } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
+import { spotOf } from '../shapes/tables';
 
 export const patched = (
   page: Page,
@@ -193,6 +194,7 @@ export function continuedTo(
 ): { page: Page; id: string } | undefined {
   const family = familyOf(page.things);
   const from = family.byId.get(id);
+  if (spotOf(family, from) !== undefined) return undefined;
   if (from?.kind !== 'shape' || from.parent === undefined || from.placed !== undefined)
     return undefined;
   const way = TO[side];

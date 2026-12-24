@@ -17,6 +17,7 @@ import { toSheet } from '../canvas/view';
 import { boundsOf } from '../draw/scene';
 import { newLine, routeFor } from '../file/fresh';
 import { newId, type End, type Page } from '../model';
+import { spotOf } from '../shapes/tables';
 import type { Editor } from './editor';
 import { inserted, withLine } from './edits';
 import type { Guides } from './overlay';
@@ -111,7 +112,8 @@ export function framing({ editor, guide }: DragTools, from: Pressed): Drag {
   const scene = editor.scene();
   const inside = (marquee: Box): string[] => {
     const found = scene.order.flatMap((thing) => {
-      const box = thing.kind === 'layer' ? undefined : boundsOf(scene, thing.id);
+      const isWhole = thing.kind !== 'layer' && spotOf(scene.family, thing) === undefined;
+      const box = isWhole ? boundsOf(scene, thing.id) : undefined;
       const id =
         box !== undefined && holdsBox(marquee, box) ? meant(scene, thing.id, []) : undefined;
       return id ?? [];
