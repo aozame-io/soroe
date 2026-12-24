@@ -244,7 +244,13 @@ export function CommentArea<Place extends CommentPlace>(props: CommentAreaProps<
       <div className={s['split']}>
         <div className={s['content']}>
           {isPicking ? (
-            <div ref={hintRef} className={s['hint']} role="group" aria-labelledby={hintId}>
+            <div
+              key="hint"
+              ref={hintRef}
+              className={s['hint']}
+              role="group"
+              aria-labelledby={hintId}
+            >
               <span id={hintId}>{pickHint}</span>
               {whole === undefined ? null : (
                 <Button size="s" onClick={() => state.start(whole.place)}>
@@ -256,7 +262,10 @@ export function CommentArea<Place extends CommentPlace>(props: CommentAreaProps<
               </Button>
             </div>
           ) : null}
-          <div className={s['file']}>{children}</div>
+          {/* With a name: hono/jsx else takes the hint for it, and the viewer loses what it put in here */}
+          <div key="file" className={s['file']}>
+            {children}
+          </div>
         </div>
         {comments === undefined ? null : <CommentPanel {...props} comments={comments} />}
       </div>

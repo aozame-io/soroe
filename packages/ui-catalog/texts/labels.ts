@@ -19,6 +19,7 @@ import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
 import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
+import { MODEL_JA, MODEL_ZH } from './labelsModel';
 import { PHONE_JA, PHONE_ZH } from './labelsPhone';
 import { RUNNER_JA, RUNNER_ZH } from './labelsRunner';
 import { SHARE_JA, SHARE_ZH } from './labelsShare';
@@ -57,6 +58,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Code: 'コード',
     Diagrams: '図',
     PDF: 'PDF',
+    '3D': '3D',
     Office: 'Excel と Word',
     Maps: '地図',
     'States and provinces': '州や省',
@@ -90,6 +92,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Code: '代码',
     Diagrams: '绘图',
     PDF: 'PDF',
+    '3D': '3D',
     Office: 'Excel 和 Word',
     Maps: '地图',
     'States and provinces': '州和省',
@@ -108,6 +111,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...GUIDE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
+    ...MODEL_JA,
     ...CARDS_JA,
     ...CODE_JA,
     ...CODES_JA,
@@ -130,6 +134,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...GUIDE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
+    ...MODEL_ZH,
     ...CARDS_ZH,
     ...CODE_ZH,
     ...CODES_ZH,

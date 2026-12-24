@@ -24,6 +24,7 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Markdown editor](./markdown-editor.md)
 - [Rich text editor](./rich-text-editor.md)
 - [PDF viewer](./pdf.md)
+- [3D model viewer](./model.md)
 - [Code and changes](./code.md)
 - [Excel and Word viewers](./office.md)
 - [Diagram editor](./diagram.md)

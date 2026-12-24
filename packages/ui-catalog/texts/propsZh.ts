@@ -1154,6 +1154,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The file. It gets the height and the width that the list leaves.':
     '文件。它使用列表之外剩余的宽度和高度。',
   // PdfViewer
+  'Comments on the model, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    '对模型的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
     '对文件的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
@@ -1908,6 +1910,24 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '名称和数字所用的语言。省略时为应用的语言。',
   'For its place on the page, such as the height: what does not fit scrolls.':
     '用于它在页面上的位置，例如高度。放不下的部分会滚动。',
+  'The model: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    '模型的地址或字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请保持同一个对象。',
+  'What the model shows, in a few words: a screen reader says it in place of the picture.':
+    '用几个词说明模型是什么：读屏软件会读出它来代替图像。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
+    '从哪里看模型：视角的名称，或自定义的相机。改变时查看器会转到那里。省略时为 `corner`。',
+  'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
+    '文件中哪个方向朝上，用于横躺着的模型。省略时，STL 和 3MF 为 `z`，其他为 `y`。',
+  "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":
+    '存放 three.js 的 `draco/` 副本的文件夹地址，用于以 Draco 压缩的 glTF。',
+  'The model is there: its size, how many triangles it has, its animations.':
+    '模型已加载：告知它的尺寸、三角形数量和动画。',
+  'The model could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `parts`…':
+    '模型无法显示时调用。原因在 `error.kind` 中：`missing`、`network`、`invalid`、`parts` 等。',
+  'What reads and draws the model. Left out, three.js (`three`, which the app installs).':
+    '读取并绘制模型的引擎。省略时为 three.js（由应用安装的 `three`）。',
+  "Words of your own in place of ours: `{ details: 'About it' }`.":
+    "用自己的文字替换内置文字：`{ details: 'About it' }`。",
   'The text that is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
