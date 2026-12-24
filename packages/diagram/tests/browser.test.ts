@@ -193,6 +193,19 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(file).toContain('width="60" height="30"');
   }, 30_000);
 
+  test('finds a shape by what it stands for, and shows the kinds again after that', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[aria-label="Find a shape"]');
+    await view.type('sequence');
+    await seen(`document.querySelector('[title="Rectangle"]') === null`, '1');
+    await click('[title="Lifeline"]');
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain('shape=umlLifeline');
+    await click('[aria-label="Find a shape"]');
+    await view.press('Escape');
+    await press('details:not([open]):has([title="Class"]) > summary');
+    await seen(`document.querySelector('[open] [title="Class"]')`, '1');
+  }, 30_000);
+
   // hono/jsx takes the listener of an effect off some 20 ms before it puts the next one on
   test('the search hears its keys also while it draws what a letter has changed', async () => {
     await view.navigate(`${app.url}${framework}.html`);

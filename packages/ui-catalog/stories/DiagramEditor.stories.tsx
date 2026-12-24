@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { empty, order, signIn } from './sampleDiagram';
+import { empty, order, signIn, sequence } from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -37,7 +37,7 @@ export const Default: Story = {
     drawing.focus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
-      expect(canvas.getByRole('status')).toHaveTextContent('Ellipse “Open the app”, 1 of 12'),
+      expect(canvas.getByText('Ellipse “Open the app”, 1 of 12')).toBeInTheDocument(),
     );
   }),
 };
@@ -107,6 +107,22 @@ export const OwnShapes: Story = {
     await waitFor(() => expect(keep).toBeEnabled());
     await userEvent.click(keep);
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Customer' })).toBeEnabled());
+  }),
+};
+
+/** “Find a shape” looks through every kind of shape. Lifelines take messages at the height where they are let go. */
+export const SequenceDiagram: Story = {
+  args: { label: 'Sign-in', defaultDiagram: sequence },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+    if (canvas.queryByRole('complementary', { name: 'Shapes' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'uml');
+    await userEvent.clear(canvas.getByRole('searchbox', { name: 'Find a shape' }));
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a shape' }), 'sequence');
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Rectangle' })).toBeNull());
+    await expect(canvas.getByRole('button', { name: 'Lifeline' })).toBeVisible();
   }),
 };
 

@@ -14,6 +14,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { colorOf } from './color';
 import { readHtml } from './html';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
@@ -176,6 +177,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
   });
   const turns = TURNS.indexOf(find('direction') ?? '');
   if (turns > 0) params.push(['turns', turns]);
+  if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);
   return {
     ...common,
     kind: 'shape',

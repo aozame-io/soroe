@@ -75,5 +75,23 @@ const ORDER = page('Order', [
   line('o', 'pay', 'pack', 'paid'),
   line('p', 'send', 'got'),
 ]);
+const life = (id: string, text: string, x: number): string =>
+  box(id, text, 'shape=umlLifeline;size=40;', `x="${String(x)}" y="20" width="120" height="300"`);
+/** A message at a height, given as a part of the lifelines. */
+const message = (id: string, ends: [string, string], text: string, at: number, back = ''): string =>
+  line(id, ...ends, text, `exitX=0.5;exitY=${String(at)};entryX=0.5;entryY=${String(at)};${back}`);
+const BACK = 'dashed=1;endArrow=open;';
+const SEQUENCE = page('Sign-in', [
+  life('page', 'Page', 20),
+  life('api', 'API', 240),
+  life('store', 'Users', 460),
+  message('ask', ['page', 'api'], 'sign in', 0.3),
+  message('find', ['api', 'store'], 'find user', 0.45),
+  message('user', ['store', 'api'], 'user', 0.6, BACK),
+  message('done', ['api', 'page'], 'session', 0.75, BACK),
+]);
+/** What a page, a server and its data say to each other. */
+export const sequence: Diagram = await readDrawio(`<mxfile>${SEQUENCE}</mxfile>`);
+
 /** An order on its way through two lanes. */
 export const order: Diagram = await readDrawio(`<mxfile>${ORDER}</mxfile>`);
