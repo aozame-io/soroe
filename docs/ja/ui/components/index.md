@@ -31,6 +31,7 @@
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
+- `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`: [知らせる](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
@@ -63,4 +64,4 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`: [音楽](./music.md)
 
-<!-- translated from: dfc0d92020d9 -->
+<!-- translated from: 79ea40cce2e5 -->

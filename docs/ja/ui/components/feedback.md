@@ -144,6 +144,42 @@ export default function Uploading() {
 
 <!-- props: ProgressCircle -->
 
+## ダウンロード {#downloads}
+
+`useDownloads` はファイルを取ってきてブラウザーに保存させ、それぞれの進み具合を持ちます。`DownloadList` はその一覧で、止める、やり直す、
+一覧から外すためのボタンが付きます。
+
+```tsx file=src/Report.tsx
+import { Button, DownloadList, Stack, useDownloads } from '@soroe/ui/react';
+
+export default function Report() {
+  const { items, start, cancel, retry, remove } = useDownloads();
+  return (
+    <Stack gap="l">
+      <Button onClick={() => start('/reports/2026.pdf', 'Report 2026.pdf')}>Download</Button>
+      <DownloadList
+        label="Downloads"
+        items={items}
+        onCancel={cancel}
+        onRetry={retry}
+        onRemove={remove}
+      />
+    </Stack>
+  );
+}
+```
+
+- 棒を出すにはファイルの大きさが要ります。サーバーが `Content-Length` で伝えます。伝えないときや途中で圧縮されるときは輪が回り、届いた量が文字で出ます
+- ヘッダーや本文を送るときは、`start` に関数を渡します。例: `(signal) => fetch(url, { method: 'POST', body, signal })`。`signal` を渡さないと、途中で止められません
+- `onArrive` を書くと、保存する代わりにファイルを受け取れます。`describeError` は、届かなかった理由の文を返します。サーバーが断ったときは `Response` が渡ります
+- `useDownloads` はアプリの上のほうで呼びます。呼んだ部品が消えると、ダウンロードも止まります
+- ファイルは、全部届くまでメモリーに置かれます。数百 MB のファイルには `download` を付けたリンクを使います。進み具合はブラウザーが見せます
+
+`DownloadStatus` はボタンの並びのような狭い場所に 1 つだけ見せる部品です。アプリが自分で取ってくるなら、`readFile` が `Response` を読みながら届いた量を
+伝え、`saveFile` が保存します。部品に自分の `items` を渡しても構いません。大きさが分からない間は `progress` を省きます。
+
+<!-- props: DownloadList DownloadStatus Download -->
+
 ## どれだけあるか {#how-much-there-is}
 
 `Meter` は、保存容量のように上限のある量を表します。読み上げられるのは `text` なので、色で伝えていることも `text` に書いてください。
@@ -343,24 +379,25 @@ export function MemberList({ members, failed, reload }: Props) {
 
 どの部品でも、同じ名前は同じことを表します。
 
-| 起きていること                           | 場所                                                                                                                                                                                                                  | 伝え方                                     |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| 中身が届く途中                           | `ListBox`、`RichSelect`、`ComboBox`、`MultiSelect`、`CommandPalette`、`DataGrid`、`Tree`、`TreeSelect`、`Board`、`Schedule`、`List`、`DataTable`、`VirtualList`、`TrackList`、`ChatMessages`、`BarChart`、`LineChart` | `loading`                                  |
-| 中身が届く途中                           | カード、パネル、自分で組むレイアウト                                                                                                                                                                                  | `Loading`。`Skeleton` を足してもよい       |
-| 中身を読み込めなかった                   | 上と同じ部品                                                                                                                                                                                                          | `error` と `onRetry`                       |
-| 中身を読み込めなかった                   | カード、パネル、自分で組むレイアウト                                                                                                                                                                                  | `LoadError`                                |
-| ページを出せなかった                     | ページ全体か、その大きな一部                                                                                                                                                                                          | `ErrorPage`                                |
-| 何も無い                                 | `ListBox`、`DataGrid`、`DataTable`                                                                                                                                                                                    | `empty`。多くは `Empty` を入れる           |
-| 何も見つからなかった                     | `ComboBox`、`MultiSelect`、`CommandPalette`                                                                                                                                                                           | `countText`                                |
-| 使う人がした操作の途中                   | `Button`、`IconButton`、`Switch`、`InlineEdit`、`ConfirmDialog`、`DropZone`                                                                                                                                           | `busy`                                     |
-| 使う人がした操作の途中                   | フォーム、ページの一部                                                                                                                                                                                                | `BusyArea`                                 |
-| メッセージを送っている途中、送れなかった | `ChatMessage`                                                                                                                                                                                                         | `busy`、`error` と `onRetry`               |
-| ファイルを送っている途中、送れなかった   | `UploadList`、`ChatAttachment`                                                                                                                                                                                        | `busy` と `progress`、`error` と `onRetry` |
-| 使う人がした操作が失敗した               | 操作した所の横                                                                                                                                                                                                        | `alert` を付けた `Notice` か、トースト     |
-| 値が間違っている                         | 入力欄、`FormField`、`Fieldset`                                                                                                                                                                                       | 欄に `invalid`、文は `error`               |
-| 画像が届かなかった                       | `Avatar`                                                                                                                                                                                                              | 何もしなくてよい。頭文字が出る             |
-| 画像が届かなかった                       | `Image`                                                                                                                                                                                                               | `fallback` と `onRetry`                    |
-| 続きの項目が届く途中                     | `List`、`DataTable`、`VirtualList`                                                                                                                                                                                    | `onLoadMore`。`loading` と `error` は同じ  |
+| 起きていること                                   | 場所                                                                                                                                                                                                                  | 伝え方                                     |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 中身が届く途中                                   | `ListBox`、`RichSelect`、`ComboBox`、`MultiSelect`、`CommandPalette`、`DataGrid`、`Tree`、`TreeSelect`、`Board`、`Schedule`、`List`、`DataTable`、`VirtualList`、`TrackList`、`ChatMessages`、`BarChart`、`LineChart` | `loading`                                  |
+| 中身が届く途中                                   | カード、パネル、自分で組むレイアウト                                                                                                                                                                                  | `Loading`。`Skeleton` を足してもよい       |
+| 中身を読み込めなかった                           | 上と同じ部品                                                                                                                                                                                                          | `error` と `onRetry`                       |
+| 中身を読み込めなかった                           | カード、パネル、自分で組むレイアウト                                                                                                                                                                                  | `LoadError`                                |
+| ページを出せなかった                             | ページ全体か、その大きな一部                                                                                                                                                                                          | `ErrorPage`                                |
+| 何も無い                                         | `ListBox`、`DataGrid`、`DataTable`                                                                                                                                                                                    | `empty`。多くは `Empty` を入れる           |
+| 何も見つからなかった                             | `ComboBox`、`MultiSelect`、`CommandPalette`                                                                                                                                                                           | `countText`                                |
+| 使う人がした操作の途中                           | `Button`、`IconButton`、`Switch`、`InlineEdit`、`ConfirmDialog`、`DropZone`                                                                                                                                           | `busy`                                     |
+| 使う人がした操作の途中                           | フォーム、ページの一部                                                                                                                                                                                                | `BusyArea`                                 |
+| メッセージを送っている途中、送れなかった         | `ChatMessage`                                                                                                                                                                                                         | `busy`、`error` と `onRetry`               |
+| ファイルを送っている途中、送れなかった           | `UploadList`、`ChatAttachment`                                                                                                                                                                                        | `busy` と `progress`、`error` と `onRetry` |
+| ファイルをダウンロードしている途中、届かなかった | `DownloadList`、`DownloadStatus`                                                                                                                                                                                      | `busy` と `progress`、`error` と `onRetry` |
+| 使う人がした操作が失敗した                       | 操作した所の横                                                                                                                                                                                                        | `alert` を付けた `Notice` か、トースト     |
+| 値が間違っている                                 | 入力欄、`FormField`、`Fieldset`                                                                                                                                                                                       | 欄に `invalid`、文は `error`               |
+| 画像が届かなかった                               | `Avatar`                                                                                                                                                                                                              | 何もしなくてよい。頭文字が出る             |
+| 画像が届かなかった                               | `Image`                                                                                                                                                                                                               | `fallback` と `onRetry`                    |
+| 続きの項目が届く途中                             | `List`、`DataTable`、`VirtualList`                                                                                                                                                                                    | `onLoadMore`。`loading` と `error` は同じ  |
 
 `loading` は使う人がした操作には使わず、`busy` は取ってくるときには使いません。読み込み中の見せ方が違う部品が 2 つあります。カードがまだ 1 枚も
 無い `Board` は、列ごとにカード 1 枚分の形を出します。`Schedule` は日の並びが動かないように、言葉をタイトルの横に出します。
@@ -453,4 +490,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 従います。ファイルは全部の部品のスタイルを含むので、100 KB ほどになります。500 のときはサーバーがこのファイルを送り、オフラインのときのためには
 サービスワーカーに持たせておきます。
 
-<!-- translated from: a2ea96cb2318 -->
+<!-- translated from: 141a8d61fce7 -->

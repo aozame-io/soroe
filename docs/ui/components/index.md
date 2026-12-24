@@ -32,6 +32,7 @@ also has a table of the props, made from the source.
 
 - `Notice`, `Toasts`, `useToast`, `Toast`, `NoticeArea`, `ErrorBox`, `Empty`: [Feedback](./feedback.md)
 - `Progress`, `ProgressCircle`, `Spinner`, `Skeleton`, `Meter`: [Feedback](./feedback.md#waiting)
+- `DownloadList`, `DownloadStatus`, `useDownloads`, `readFile`, `saveFile`: [Feedback](./feedback.md#downloads)
 - `ErrorPage`, `ErrorArt`: [Feedback](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`, `LoadError`: [Feedback](./feedback.md#loading-and-failing-inside-a-component)
 - `BusyArea`: [Feedback](./feedback.md#a-form-that-is-being-saved)

@@ -1,20 +1,31 @@
-.uploads {
+.transfers {
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
-.uploads:focus {
+.transfers:focus {
   outline: none;
 }
 
-.upload {
+.transfer {
   display: flex;
   gap: var(--soroe-space-m);
   align-items: center;
   min-height: var(--soroe-control-xl);
   padding: var(--soroe-space-s) 0;
   border-block-end: 1px solid var(--soroe-border);
+}
+
+.alone {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-width: 0;
+}
+
+.alone:focus {
+  outline: none;
 }
 
 .sign {
@@ -29,7 +40,7 @@
   border-radius: var(--soroe-radius-s);
 }
 
-.is-failed .sign {
+.sign.is-failed {
   color: var(--soroe-danger);
 }
 

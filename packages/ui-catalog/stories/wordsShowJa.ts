@@ -250,4 +250,6 @@ export const jaShow = {
   'The older messages could not be loaded.': '古いメッセージを読み込めませんでした。',
   'Too large.': '大きすぎます。',
   'Conversation with the team': 'チームとの会話',
+  Downloads: 'ダウンロード',
+  Download: 'ダウンロードする',
 };

@@ -1096,6 +1096,16 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '変更を保存している途中です。つまみの上で輪が回り、終わるまでは押しても何も起きません。`disabled` と違って、フォーカスは残ります。',
   'What it does is going on: it turns, and another press does nothing. As in `Button`.':
     '押した操作の途中です。輪が回り、もう一度押しても何も起きません。`Button` と同じです。',
+  'With it, a download that is on its way can be stopped.':
+    '渡すと、ダウンロード中のものを止められます。',
+  'With it, a download with an `error` gets a button that starts it again.':
+    '渡すと、`error` のあるものにやり直すボタンが付きます。',
+  'With it, a download that is not on its way can be taken away.':
+    '渡すと、ダウンロード中でないものを外せます。',
+  'What the list is, for screen readers: `Downloads`.':
+    '何の一覧かを、読み上げソフトに伝える名前。例: `Downloads`',
+  'The download to show. Without one it takes no room. Keep the part itself on the page: it says the end.':
+    '見せるダウンロード。無いときは場所を取りません。終わりを読み上げソフトに伝えるので、部品そのものはページに置いたままにします。',
   'What the files are, for screen readers: `Attachments`.':
     '何のファイルかを、読み上げソフトに伝える名前。例: `Attachments`',
   'With it, a file that is on its way can be stopped.':

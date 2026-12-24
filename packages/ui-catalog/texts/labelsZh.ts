@@ -17,6 +17,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'With Title': '带标题',
   'Right Click': '右键点击',
   'Icon Only Busy': '仅图标（等待中）',
+  'With Use Downloads': '配合 useDownloads',
+  'One In A Narrow Place': '狭窄位置中的一项',
   'With Drop Zone': '与文件放置区一起使用',
   Saving: '正在保存',
   Shapes: '形状',

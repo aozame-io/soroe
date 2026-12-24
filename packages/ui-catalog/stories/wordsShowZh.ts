@@ -247,4 +247,6 @@ export const zhShow = {
   'The older messages could not be loaded.': '没能加载更早的消息。',
   'Too large.': '文件太大。',
   'Conversation with the team': '与团队的对话',
+  Downloads: '下载',
+  Download: '下载',
 };

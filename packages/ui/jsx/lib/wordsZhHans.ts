@@ -1,6 +1,7 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { zhHansDownloads } from './wordsDownloads';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMusic } from './wordsMusic';
@@ -11,6 +12,7 @@ export const zhHans: Words = {
   ...zhHansVoice,
   ...zhHansMusic,
   ...zhHansMedia,
+  ...zhHansDownloads,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',

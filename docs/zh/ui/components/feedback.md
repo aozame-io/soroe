@@ -142,6 +142,41 @@ export default function Uploading() {
 
 <!-- props: ProgressCircle -->
 
+## 下载 {#downloads}
+
+`useDownloads` 获取文件，让浏览器保存，并记录每个文件的进度。`DownloadList` 显示它们，带有停止、重试和移除的按钮。
+
+```tsx file=src/Report.tsx
+import { Button, DownloadList, Stack, useDownloads } from '@soroe/ui/react';
+
+export default function Report() {
+  const { items, start, cancel, retry, remove } = useDownloads();
+  return (
+    <Stack gap="l">
+      <Button onClick={() => start('/reports/2026.pdf', 'Report 2026.pdf')}>Download</Button>
+      <DownloadList
+        label="Downloads"
+        items={items}
+        onCancel={cancel}
+        onRetry={retry}
+        onRemove={remove}
+      />
+    </Stack>
+  );
+}
+```
+
+- 进度条需要知道大小，由服务器通过 `Content-Length` 给出。没有给出，或响应在途中被压缩时，圆环会转动，并用文字显示已收到的数据量
+- 要发送请求头或正文，请给 `start` 传入函数：`(signal) => fetch(url, { method: 'POST', body, signal })`。不传 `signal` 就无法停止
+- 写了 `onArrive`，就会收到文件而不是保存它。`describeError` 说明文件没有到达的原因，服务器拒绝时会收到 `Response`
+- 请在应用的上层调用 `useDownloads`：调用它的组件消失时，下载也会停止
+- 文件在全部到达之前保存在内存中。几百 MB 的文件请用带 `download` 的链接，浏览器会自己显示进度
+
+`DownloadStatus` 在一排按钮这样的狭窄位置只显示一项下载。如果应用用自己的方式获取文件，`readFile` 会读取 `Response` 并告知已收到多少，`saveFile`
+会保存结果。也可以把自己的 `items` 传给组件，不知道大小时省略 `progress`。
+
+<!-- props: DownloadList DownloadStatus Download -->
+
 ## 有多少 {#how-much-there-is}
 
 `Meter` 用来度量有上限的东西，如存储空间。朗读的是 `text`，所以请把颜色表达的意思也写进去：
@@ -347,6 +382,7 @@ export function MemberList({ members, failed, reload }: Props) {
 | 用户的操作正在进行       | 表单、页面的一部分                                                                                                                                                                                                    | `BusyArea`                                 |
 | 消息正在发送，或没有发出 | `ChatMessage`                                                                                                                                                                                                         | `busy`、`error` 和 `onRetry`               |
 | 文件正在发送，或没有发出 | `UploadList`、`ChatAttachment`                                                                                                                                                                                        | `busy` 和 `progress`、`error` 和 `onRetry` |
+| 文件正在下载，或没有到达 | `DownloadList`、`DownloadStatus`                                                                                                                                                                                      | `busy` 加 `progress`，`error` 加 `onRetry` |
 | 用户的操作失败了         | 操作位置的旁边                                                                                                                                                                                                        | 带 `alert` 的 `Notice`，或提示消息         |
 | 值有误                   | 输入框、`FormField`、`Fieldset`                                                                                                                                                                                       | 输入框上的 `invalid`，句子用 `error`       |
 | 图片没有到达             | `Avatar`                                                                                                                                                                                                              | 什么都不用做：会显示首字母                 |
@@ -435,4 +471,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 加上 `fill` 后，页面和窗口一样高，并且会绘制背景。`theme="system"` 不需要 JavaScript 就能跟随设备的浅色或深色设置。这个文件包含所有组件的样式，
 大约 100 KB。出现 500 时让服务器发送它，并让 Service Worker 保存它，以便设备离线时使用。
 
-<!-- translated from: a2ea96cb2318 -->
+<!-- translated from: 141a8d61fce7 -->
