@@ -60,7 +60,6 @@ Added to [Soroe UI](./ui/index.md) since 0.0.5:
   [error pages](./ui/components/feedback.md#a-page-that-cannot-be-shown), [downloads](./ui/components/feedback.md#downloads) and
   [a line between pages](./ui/components/feedback.md#between-pages)
 - For phones: [a sheet from the bottom, main pages at the bottom, and actions behind a row](./ui/phones.md)
-- [Installable web apps](./ui/installable.md): `InstallSteps` shows how to put the app on an iPhone's home screen or in the Dock of a Mac, with samples for a new version and for no connection
 - [The same props for loading, errors and trying again](./ui/components/feedback.md#loading-and-failing-inside-a-component) in
   all components that show fetched content
 - [Screens to copy](./ui/screens/index.md): sign-in, settings, and 15 account emails

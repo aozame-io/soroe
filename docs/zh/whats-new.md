@@ -39,7 +39,6 @@ npm view @soroe/soroe dist-tags
 - 工具：[颜色选择器和调色板的部件](./ui/components/colors.md)、[时钟和计时器](./ui/components/time.md)、[计算器](./ui/components/calculator.md)、[屏幕键盘](./ui/components/keyboard.md)，以及能显示另一个页面并与之通信的 [`Frame`](./ui/components/frames.md)
 - 页面：[行尾一侧的侧面板，以及可以收起为图标的导航](./ui/components/layout.md#the-page-around-an-app)、[错误页面](./ui/components/feedback.md#a-page-that-cannot-be-shown)、[下载进度](./ui/components/feedback.md#downloads)和[切换页面时的进度线](./ui/components/feedback.md#between-pages)
 - 手机：[从底部出现的面板、屏幕底部的标签栏，以及行后面的操作](./ui/phones.md)
-- [可安装的网页应用](./ui/installable.md)：`InstallSteps` 显示如何把应用添加到 iPhone 的主屏幕或 Mac 的程序坞，并附有新版本和离线提示的示例
 - 所有显示服务器内容的组件都用[相同的 props 表示加载中、错误和重试](./ui/components/feedback.md#loading-and-failing-inside-a-component)
 - [可复制的页面](./ui/screens/index.md)：登录、设置，以及 15 封账户邮件
 - [图标](./ui/icons.md#styles)可以是实心、双色调或尖角样式，可以为整个应用统一设置，也可以逐个设置
@@ -347,4 +346,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 4a870389168e -->
+<!-- translated from: c7e5484ba00d -->
