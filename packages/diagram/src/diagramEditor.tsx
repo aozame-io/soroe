@@ -40,6 +40,8 @@ export type DiagramEditorProps = {
   defaultOwnShapes?: readonly OwnShape[];
   /** A shape was kept, or taken out of them. */
   onOwnShapesChange?: (shapes: readonly OwnShape[]) => void;
+  /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
+  templates?: readonly OwnShape[];
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** To look at: it can be moved, zoomed and downloaded, not changed. */
@@ -199,6 +201,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         words={words}
         locale={locale}
         readOnly={readOnly}
+        templates={props.templates ?? []}
         narrow={panels.narrow}
         shapes={panels.shapes}
         format={panels.format}

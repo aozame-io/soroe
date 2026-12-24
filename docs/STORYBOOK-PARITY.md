@@ -125,6 +125,7 @@ Storybook の最新版にある機能を洗い出し、Soroe でどうなって�
 | Vitest アドオン相当（`@soroe/soroe/vitest`）・ポータブルストーリー（`composeStories`）       | ✅   | `run()`・`load()` と play のコンテキスト全部も。Vitest は Node でも Bun でも動く                                                                                                                                                |
 | test-runner 相当（`soroe test`）・ビジュアルテスト                                           | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない）。ビジュアルテストは `parameters.chromatic` の modes なども読む                                                                                                   |
 | Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ✅   | `soroeTest({ initialGlobals })`。プロジェクトごとに 1 つ。ブラウザモードでは `globals.viewport` の大きさにする（指定が無ければ Storybook と同じ 1200×900）                                                                      |
+| E2E テストからストーリーを開く（Playwright・Cypress で `iframe.html?id=…`）                  | ✅   | 開き方は同じ。`@soroe/soroe/playwright` の `gotoStory` は play の終わりまで待ち、失敗も伝える（Storybook には無い）。Playwright CT の `createTest`（実験的）は無い                                                              |
 
 ## 共有・AI
 

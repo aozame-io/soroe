@@ -78,6 +78,24 @@ export default function OpenPlan() {
 
 > 拡張子の `.soroe` は、最初の版が出るまでに変わるかもしれません。
 
+## ひな形 {#templates}
+
+「ファイル」メニューの「ひな形から作る」には、描き始めるための図が 15 種類あります。業務などの流れ、ソフトウェアの構成や手順、マインドマップ・作業のボード・タイムラインといったアイデアと計画の図です。選んだひな形はページにある図の下に、エディターの言語で入ります。ひな形はふつうの図形と線でできているので、そのまま編集できます。
+
+`templates` を渡すと、アプリのひな形が先に並びます。`drawing` には `.drawio` ファイルのテキストを渡します。使うのは最初のページだけです。
+
+```tsx file=src/OurTemplates.tsx
+import { DiagramEditor, diagramFromText, writeDiagram } from '@soroe/diagram/react';
+
+const answer = diagramFromText(`flowchart LR
+  ask[Question] --> look[Look it up] --> tell[Answer]`);
+const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
+
+export default function OurTemplates() {
+  return <DiagramEditor label="New diagram" templates={templates} />;
+}
+```
+
 ## テキストから図を作る {#from-a-text}
 
 「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。元のテキストは残りません。使えるテキストは次の 3 種類です。
@@ -348,4 +366,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 94ce50818dda -->
+<!-- translated from: 52792a775113 -->
