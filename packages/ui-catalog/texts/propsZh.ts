@@ -1600,6 +1600,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
+  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
+    '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
