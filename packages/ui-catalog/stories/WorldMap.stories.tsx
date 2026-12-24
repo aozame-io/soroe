@@ -1,5 +1,6 @@
 /** @jsxImportSource #jsx */
 import { detailed } from '@soroe/maps/detailed';
+import { japan } from '@soroe/maps/japan';
 import { withNorthernTerritories, WorldMap, type WorldMapProps } from '@soroe/maps/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, userEvent } from '@soroe/soroe/test';
@@ -7,7 +8,19 @@ import { expect, userEvent } from '@soroe/soroe/test';
 import { useState } from '#jsx';
 
 import { inEnglish } from './language';
-import { EUROPE, OFFICES, PLANS, PROJECTIONS, STAGES, USERS } from './mapData';
+import {
+  AROUND_HOKKAIDO,
+  CAPTIONED,
+  EUROPE,
+  KINKI_SHOWN,
+  OFFICES,
+  PLANS,
+  PROJECTIONS,
+  SHOPS_SHOWN,
+  SIDE_BY_SIDE,
+  STAGES,
+  USERS,
+} from './mapData';
 
 /**
  * A map of the world whose countries are colored by what you know about them.
@@ -91,11 +104,11 @@ export const Select: StoryObj<WorldMapProps> = {
   args: USERS_SHOWN,
   render: (args) => <Choosing {...args} />,
   play: inEnglish(async ({ canvas }) => {
-    const japan = canvas.getByRole('option', { name: 'Japan: 12,900' });
-    await expect(japan).toHaveAttribute('aria-selected', 'true');
-    japan.focus();
+    const inJapan = canvas.getByRole('option', { name: 'Japan: 12,900' });
+    await expect(inJapan).toHaveAttribute('aria-selected', 'true');
+    inJapan.focus();
     await userEvent.keyboard('{ArrowRight}{Enter}');
-    await expect(japan).toHaveAttribute('aria-selected', 'false');
+    await expect(inJapan).toHaveAttribute('aria-selected', 'false');
     await expect(canvas.getByRole('option', { selected: true })).toHaveFocus();
   }),
 };
@@ -178,19 +191,6 @@ export const SmallCountries: StoryObj<WorldMapProps> = {
 /** Made once, outside of what is drawn, so that the outlines are not laid flat again each time. */
 const AS_IN_JAPAN = withNorthernTerritories(detailed);
 
-const SIDE_BY_SIDE = {
-  display: 'grid',
-  gap: 'var(--soroe-space-l)',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
-};
-
-const CAPTIONED = {
-  display: 'grid',
-  gap: 'var(--soroe-space-s)',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  overflowWrap: 'anywhere' as const,
-};
-
 /**
  * `projection` says how the globe is laid flat. No flat map keeps everything: `equal-earth` and
  * `mollweide` keep the areas, `mercator` the angles, and `winkel-tripel` is a little off in all.
@@ -253,15 +253,6 @@ export const FromOnePlace: StoryObj<WorldMapProps> = {
   ),
 };
 
-const AROUND_HOKKAIDO = {
-  label: 'Around Hokkaido',
-  data: [{ country: 'JP', mark: 1 }],
-  color: 'mark',
-  legend: false,
-  table: false,
-  focus: { west: 139, south: 41, east: 151, north: 47 },
-};
-
 /**
  * The maps draw borders by who controls an area. For an app that draws Etorofu, Kunashiri, Shikotan
  * and the Habomai islands as part of Japan, `withNorthernTerritories` makes that map from either of the two:
@@ -281,4 +272,26 @@ export const NorthernTerritories: StoryObj<WorldMapProps> = {
       </div>
     </div>
   ),
+};
+
+/**
+ * The 47 prefectures of Japan, with `japan` of `@soroe/maps/japan` as the `map`. A prefecture is named
+ * by its ISO 3166-2 code (`JP-13`), and all of Japan is in the frame without a `focus`.
+ */
+export const Prefectures: StoryObj<WorldMapProps> = {
+  args: { ...SHOPS_SHOWN, map: japan, zoom: true },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Tokyo: 96' })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'Okinawa: 12' })).toBeVisible();
+    const table = canvas.getByRole('table', { hidden: true });
+    await expect(table.querySelector('th')).toHaveTextContent('Prefecture');
+  }),
+};
+
+/**
+ * On the map of Japan, `focus` also takes the name of a region: `hokkaido`, `tohoku`, `kanto`, `chubu`,
+ * `kinki`, `chugoku`, `shikoku` or `kyushu`.
+ */
+export const RegionOfJapan: StoryObj<WorldMapProps> = {
+  args: { ...KINKI_SHOWN, map: japan, focus: 'kinki', only: true, patterns: true },
 };

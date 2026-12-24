@@ -11,9 +11,14 @@ export type MapShape = {
   rings: string;
   /** Its name in English, for an area that `Intl.DisplayNames` has no name for. */
   name?: string;
-  /** The part of the world it is counted in: `africa`, `asia`, `europe`… */
+  /** That name in other languages, by language: `{ ja: '東京都' }`. */
+  names?: Readonly<Record<string, string>>;
+  /** The part of the world, or of the country, it is counted in: `africa`, `asia`, `kanto`… */
   region?: string;
 };
+
+/** A frame in degrees. Where `east` is less than `west`, the frame goes across 180°. */
+export type MapBox = { west: number; south: number; east: number; north: number };
 
 /** The shapes of a map, with where they come from. */
 export type MapData = {
@@ -21,20 +26,39 @@ export type MapData = {
   source: string;
   /** The corners of the outlines are whole numbers: degrees times ten to this. */
   precision: number;
+  /** What is in the frame when the app does not say it (`focus`). Left out, the whole world. */
+  frame?: MapBox;
+  /**
+   * Parts that lie far from the rest, and where they are drawn instead: the place of the north-west
+   * corner. They are moved only while the app gives no `focus`.
+   */
+  insets?: readonly { from: MapBox; to: readonly [lon: number, lat: number] }[];
+  /**
+   * What a shape is, by language: `{ en: 'Prefecture', ja: '都道府県' }`. It is the heading of the first
+   * column of the table. Left out, `Country`.
+   */
+  heading?: Readonly<Record<string, string>>;
   shapes: readonly MapShape[];
 };
 
 /**
  * The shapes of the maps this package carries, which are written as one line of text each, with `;`
- * between its parts: the code, the part of the world, the name, the outline.
+ * between its parts: the code, the part of the world, the name in English and in each of `languages`,
+ * the outline.
  */
-export const shapesOf = (lines: readonly string[]): MapShape[] =>
+export const shapesOf = (lines: readonly string[], languages: readonly string[] = []): MapShape[] =>
   lines.map((line) => {
-    const [id = '', region = '', name = '', rings = ''] = line.split(';');
+    const [id = '', region = '', name = '', ...rest] = line.split(';');
+    const rings = rest[languages.length] ?? '';
     return {
       id,
       rings,
       ...(name === '' ? {} : { name }),
+      ...(languages.length === 0
+        ? {}
+        : {
+            names: Object.fromEntries(languages.map((language, at) => [language, rest[at] ?? ''])),
+          }),
       ...(region === '' ? {} : { region }),
     };
   });

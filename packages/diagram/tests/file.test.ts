@@ -2,9 +2,10 @@
 import { describe, expect, test } from 'bun:test';
 
 import { withLook, withText } from '../src/editor/edits';
+import { DiagramError } from '../src/file/error';
 import { newShape } from '../src/file/fresh';
 import { readHtml, writeHtml } from '../src/file/html';
-import { DiagramError, readDrawio } from '../src/file/read';
+import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { parseXml, writeXml } from '../src/file/xml';
 import { newDiagram, plain, type Diagram, type Line, type Page, type Shape } from '../src/model';

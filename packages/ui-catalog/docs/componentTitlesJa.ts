@@ -44,6 +44,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   Pagination: 'ページ送り',
   Steps: '段階の表示',
   'List of places to go': '行き先の並び',
+  'Bar of main pages at the bottom': '下に並べる主なページ',
   'Link to the main content': '本文へ飛ぶリンク',
   Dialog: 'ダイアログ',
   Menu: 'メニュー',

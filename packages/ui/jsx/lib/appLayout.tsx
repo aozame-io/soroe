@@ -1,20 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { MenuIcon, PanelRightIcon } from '#icons';
+import { ChevronLeftIcon } from '#icons';
 import { useId, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
-import { IconButton } from '../button';
-import {
-  ASIDE,
-  PAGES,
-  useDrawerClosedWhenWide,
-  useSide,
-  useSideDrawer,
-  useSideWidth,
-  type SideShape,
-} from './appSides';
-import { NavCompactContext, useWords } from './context';
+import { ButtonLink } from '../button';
+import { useAside, usePages } from './appLayoutSides';
+import { useDrawerClosedWhenWide } from './appSides';
+import { useWords } from './context';
 import { Drawer } from './modals';
 import { SkipLink } from './navigation';
 
@@ -59,6 +52,13 @@ export type AppLayoutProps = {
   /** How wide it is at first: 320px. */
   defaultAsideWidth?: number;
   onAsideWidthChange?: (width: number) => void;
+  /**
+   * The few main pages, as a `BottomNav`: a bar at the bottom of a narrow window, as phone apps have
+   * it. A wide window does not show it, so the same pages belong in `nav` too.
+   */
+  tabs?: ReactNode;
+  /** A link at the start of the bar that goes one level up: `{ href: '/orders', label: 'Orders' }`. */
+  back?: { href: string; label: string };
   /** How wide the content gets: 400px for a sign-in, 720px for a form or a text, 1100px, or all there is. */
   width?: 's' | 'm' | 'l' | 'full';
   /** In the middle of the window, for a page with one small thing on it. */
@@ -67,182 +67,13 @@ export type AppLayoutProps = {
   children?: ReactNode;
 };
 
-type HandleProps = {
-  handleRef: { current: HTMLDivElement | null };
-  shape: SideShape;
-  /** The id of the side it resizes, and what that side is called. */
-  controls: string;
-  label: string;
-  width: number;
-};
-
-/** The edge of a side, to drag and to move with the keys. */
-function SideHandle({ handleRef, shape, controls, label, width }: HandleProps) {
-  const words = useWords();
-  return (
-    <div
-      ref={handleRef}
-      className={cx(s['handle'], shape.side === 'start' && s['is-start'])}
-      role="separator"
-      tabIndex={0}
-      aria-label={words.resize(label)}
-      aria-controls={controls}
-      aria-orientation="vertical"
-      aria-valuenow={width}
-      aria-valuemin={shape.limits.min}
-      aria-valuemax={shape.limits.max}
-    />
-  );
-}
-
-type AsideProps = Pick<
-  AppLayoutProps,
-  | 'aside'
-  | 'asideOpen'
-  | 'defaultAsideOpen'
-  | 'onAsideOpenChange'
-  | 'asideResizable'
-  | 'asideWidth'
-  | 'defaultAsideWidth'
-  | 'onAsideWidthChange'
-> & { id: string; label: string };
-
-/** The side at the end with its two buttons, one for a wide window and one for a narrow one. */
-function useAside(props: AsideProps) {
-  const { id, label, aside, asideResizable = false } = props;
-  const drawer = `${id}-drawer`;
-  const { isOpen, setOpen, partRef, buttonRef } = useSide<HTMLElement>(
-    props.asideOpen,
-    props.defaultAsideOpen ?? true,
-    props.onAsideOpenChange,
-  );
-  const { width, handleRef } = useSideWidth(
-    ASIDE,
-    props.asideWidth,
-    props.defaultAsideWidth,
-    props.onAsideWidthChange,
-    asideResizable,
-  );
-  useSideDrawer(drawer, isOpen, setOpen);
-  const buttons = (
-    <>
-      <span ref={buttonRef} className={cx(s['wide-only'], s['aside-button'])}>
-        <IconButton
-          icon={<PanelRightIcon />}
-          label={label}
-          size="l"
-          aria-expanded={isOpen ? 'true' : 'false'}
-          aria-controls={id}
-          onClick={() => setOpen(!isOpen)}
-        />
-      </span>
-      <span className={cx(s['narrow-only'], s['aside-button'])}>
-        <IconButton icon={<PanelRightIcon />} label={label} opens={drawer} size="l" />
-      </span>
-    </>
-  );
-  const part = (
-    <>
-      <aside
-        ref={partRef}
-        id={id}
-        className={cx(s['aside'], !isOpen && s['is-closed'])}
-        aria-label={label}
-        style={{ width: `${String(width)}px` }}
-      >
-        {asideResizable ? (
-          <SideHandle
-            handleRef={handleRef}
-            shape={ASIDE}
-            controls={id}
-            label={label}
-            width={width}
-          />
-        ) : null}
-        <div className={s['aside-body']}>{aside}</div>
-      </aside>
-      <Drawer id={drawer} title={label} side="end">
-        {aside}
-      </Drawer>
-    </>
-  );
-  return { buttons, part };
-}
-
-type PagesProps = Pick<
-  AppLayoutProps,
-  'nav' | 'navCollapsible' | 'navResizable' | 'navWidth' | 'defaultNavWidth' | 'onNavWidthChange'
-> & { id: string; menu: string };
-
-/** The pages at the start: their button in a wide window, and they themselves, whole or as icons. */
-function usePages(props: PagesProps) {
-  const { id, menu, nav, navCollapsible = false, navResizable = false } = props;
-  const words = useWords();
-  const isRailKind = navCollapsible === 'rail';
-  const { isOpen, setOpen, partRef, buttonRef } = useSide<HTMLDivElement>(
-    undefined,
-    true,
-    undefined,
-    isRailKind,
-  );
-  const isWhole = isOpen || navCollapsible === false;
-  const isRail = !isWhole && isRailKind;
-  // Folded, the handle is gone, and the one that comes back has to be listened to again
-  const hasHandle = navResizable && isWhole;
-  const { width, handleRef } = useSideWidth(
-    PAGES,
-    props.navWidth,
-    props.defaultNavWidth,
-    props.onNavWidthChange,
-    hasHandle,
-  );
-  const buttons = (
-    <>
-      <span className={s['opener']}>
-        <IconButton icon={<MenuIcon />} label={words.menu} opens={menu} size="l" />
-      </span>
-      {navCollapsible === false ? null : (
-        <span ref={buttonRef} className={s['wide-only']}>
-          <IconButton
-            icon={<MenuIcon />}
-            label={words.menu}
-            size="l"
-            aria-expanded={isWhole ? 'true' : 'false'}
-            aria-controls={id}
-            onClick={() => setOpen(!isWhole)}
-          />
-        </span>
-      )}
-    </>
-  );
-  const part = (
-    <div
-      ref={partRef}
-      id={id}
-      className={cx(s['side'], isRail && s['is-rail'], !isWhole && !isRail && s['is-closed'])}
-      style={hasHandle ? { width: `${String(width)}px` } : undefined}
-    >
-      <NavCompactContext.Provider value={isRail}>{nav}</NavCompactContext.Provider>
-      {hasHandle ? (
-        <SideHandle
-          handleRef={handleRef}
-          shape={PAGES}
-          controls={id}
-          label={words.menu}
-          width={width}
-        />
-      ) : null}
-    </div>
-  );
-  return { buttons, part, isShown: isWhole || isRail };
-}
-
 /**
  * The page around an app, with nothing else to style: the background, the text, a bar on top, the
  * pages at the side, and the content as `<main>`. Once, inside `UiProvider`.
  */
 export function AppLayout(props: AppLayoutProps) {
   const { title, actions, nav, navCollapsible = false, width = 'l', center = false } = props;
+  const { tabs, back } = props;
   const words = useWords();
   const id = useId();
   const [content, menu] = [`${id}-content`, `${id}-menu`];
@@ -252,7 +83,11 @@ export function AppLayout(props: AppLayoutProps) {
   const end = useAside({ ...props, id: `${id}-aside`, label: props.asideLabel ?? words.sidePanel });
   useDrawerClosedWhenWide(hasNav ? menu : undefined);
   const isMenuOnly =
-    title === undefined && actions === undefined && !hasAside && navCollapsible === false;
+    title === undefined &&
+    actions === undefined &&
+    back === undefined &&
+    !hasAside &&
+    navCollapsible === false;
   return (
     <div
       className={cx(
@@ -266,6 +101,17 @@ export function AppLayout(props: AppLayoutProps) {
           <SkipLink to={content}>{words.skipToContent}</SkipLink>
           <header className={cx(s['bar'], isMenuOnly && s['is-menu-only'])}>
             {hasNav ? pages.buttons : null}
+            {back === undefined ? null : (
+              <ButtonLink
+                className={s['back']}
+                href={back.href}
+                aria-label={back.label}
+                title={back.label}
+                quiet
+              >
+                <ChevronLeftIcon />
+              </ButtonLink>
+            )}
             <div className={s['title']}>{title}</div>
             {actions}
             {hasAside ? end.buttons : null}
@@ -281,6 +127,7 @@ export function AppLayout(props: AppLayoutProps) {
         {props.children}
       </main>
       {hasAside ? end.part : null}
+      {tabs === undefined ? null : <div className={s['tabs']}>{tabs}</div>}
       {hasNav ? (
         <Drawer id={menu} title={words.menu} side="start">
           {nav}

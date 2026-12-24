@@ -1,6 +1,6 @@
 # 绘图编辑器 {#diagram-editor}
 
-`@soroe/diagram` 是采用 Soroe UI 外观的绘图编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。它是独立的包，不画图的应用不会带上它。
+`@soroe/diagram` 是采用 Soroe UI 外观的绘图编辑器：用线连接图形，可以有一页或多页。它有自己的文件格式，也能打开和保存 `.drawio` 文件。它是独立的包，不画图的应用不会带上它。
 
 > `@soroe/diagram` 还没有发布到 npm，名称也可能改变。第一个版本发布之前，它在仓库的 `packages/diagram` 中。
 
@@ -9,7 +9,7 @@ bun add @soroe/diagram @soroe/ui
 ```
 
 ```tsx file=src/Plan.tsx
-import { DiagramEditor, newDiagram, writeDrawio } from '@soroe/diagram/react';
+import { DiagramEditor, newDiagram, writeDiagram } from '@soroe/diagram/react';
 
 export default function Plan() {
   return (
@@ -17,7 +17,7 @@ export default function Plan() {
       label="Sign-in flow"
       defaultDiagram={newDiagram('Sign in')}
       onSave={(diagram) => {
-        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(diagram) });
+        void fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(diagram) });
       }}
     />
   );
@@ -28,18 +28,18 @@ export default function Plan() {
 
 ## 打开与保存 {#opening-and-saving}
 
-`readDrawio` 读取文件，`writeDrawio` 生成文件内容。在两者之间，图是一个不会改变的值：每次编辑都产生新的值，并传给 `onChange`。每个可以撤销的步骤调用一次，拖动过程中不会调用。
+`readDiagram` 读取文件，`writeDiagram` 生成文件内容。在两者之间，图是一个不会改变的值：每次编辑都产生新的值，并传给 `onChange`。每个可以撤销的步骤调用一次，拖动过程中不会调用。
 
 ```tsx file=src/OpenPlan.tsx
-import { DiagramEditor, readDrawio, writeDrawio, type Diagram } from '@soroe/diagram/react';
+import { DiagramEditor, readDiagram, writeDiagram, type Diagram } from '@soroe/diagram/react';
 import { useEffect, useState } from 'react';
 
 export default function OpenPlan() {
   const [diagram, setDiagram] = useState<Diagram>();
   useEffect(() => {
     const open = async () => {
-      const answer = await fetch('/plan.drawio');
-      setDiagram(await readDrawio(await answer.text()));
+      const answer = await fetch('/plan.soroe');
+      setDiagram(await readDiagram(await answer.blob()));
     };
     void open();
   }, []);
@@ -50,16 +50,41 @@ export default function OpenPlan() {
       diagram={diagram}
       onChange={setDiagram}
       onSave={(now) => {
-        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(now) });
+        void fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(now) });
       }}
     />
   );
 }
 ```
 
-传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件，把图下载为 `.drawio`，或把当前页下载为 SVG；这些文件的名称由 `name` 决定。
+传入 `onSave` 后，在图上按 Ctrl+S（⌘S）或选择“文件”菜单中的“保存”就会调用它。同一个菜单还可以打开设备上的文件；传入 `onOpen` 后，改由应用用自己的方式打开。
 
-`readDrawio` 可以读取 `.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），以及带有绘图数据的 SVG。传入其他内容时会抛出 `DiagramError`。
+`readDiagram` 接受文件的文本或文件本身（`Blob`）：专用格式的文件、`.drawio` 文件（页面可以是压缩的）、单独的一页（`<mxGraphModel>`），以及带有绘图数据的 SVG 和 PNG。传入其他内容时会抛出 `DiagramError`。如果文件由更新版本的编辑器创建，错误的 `isNewer` 为 true：这样的文件完全不会读入，因此不会因为在这里保存而丢失内容。
+
+## 两种文件格式 {#two-forms-of-files}
+
+图以打开时的格式保存。在这个编辑器中新建的图以专用格式 `.soroe` 保存；从 `.drawio` 文件打开的图仍然保存为 `.drawio`，使用同一文件的其他人可以继续编辑。
+
+|              | `.soroe`                                        | `.drawio`                  |
+| ------------ | ----------------------------------------------- | -------------------------- |
+| 内容         | JSON，每个图形或每条线占一行                    | diagrams.net 的 XML        |
+| 适合         | 与代码放在一起的图：评审时能看出哪个图形改变了  | 与 diagrams.net 的用户交换 |
+| 能保存什么   | 这个编辑器的全部功能，包括 `.drawio` 无法表示的 | diagrams.net 的功能        |
+| 还有谁能打开 | 目前只有这个编辑器                              | 许多软件                   |
+
+`formatOf` 返回图的格式（`'json'` 或 `'drawio'`）。`writeDiagram` 的第二个参数可以指定格式：`writeDiagram(diagram, 'drawio')`。`DIAGRAM_FILES` 中有每种格式的扩展名和文件类型。“文件”菜单可以下载这两种格式。
+
+把图换成另一种格式再换回来，图形、线、图层、页面和样式都不变。`.drawio` 文件中编辑器不认识的内容会一起写入 `.soroe` 文件，保存为 `.drawio` 时会恢复。只有不属于任何页面或图形的元素不会保留。
+
+> 扩展名 `.soroe` 在第一个版本发布之前可能改变。
+
+## 图片、打印与 PDF {#pictures-printing-and-pdf}
+
+“文件”菜单可以把当前页下载为 PNG 或 SVG。两者都有可以再编辑的版本（`.drawio.png` 和 `.drawio.svg`）：在 README 或 Wiki 中它们和普通图片一样显示，同时带有完整的绘图数据，这个编辑器和 diagrams.net 都能打开。把这样的图片交给别人，也就把图的所有页面交给了对方。
+
+“打印或存为 PDF…”会打开浏览器的打印窗口。图的每一页各占一张纸，纸张与该页一样大，文字和线条放大后仍然清晰。在打印窗口中选择存为 PDF，就能得到文件。
+
+这些文件的名称由 `name` 决定，不含扩展名。
 
 ## 文件中保留的内容 {#what-is-kept-in-a-file}
 
@@ -210,11 +235,13 @@ export default function Shown({ diagram }: { diagram: Diagram }) {
 `drawSvg` 把一页变成 SVG 文件的文本。它也可以在服务器上运行。服务器上没有可供测量的字体，所以文字宽度是估算的；可以用 `measure` 传入自己的函数。
 
 ```ts file=picture.ts
-import { drawSvg, readDrawio } from '@soroe/diagram/react';
+import { drawSvg, readDiagram } from '@soroe/diagram/react';
 
-const drawing = await readDrawio(await Bun.file('plan.drawio').text());
+const drawing = await readDiagram(Bun.file('plan.soroe'));
 await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
+
+`drawPng` 把一页变成 PNG 文件（`Blob`），图中的一个像素用两个像素绘制，可以用 `scale` 改变。它只能在浏览器中运行。给 `drawSvg` 或 `drawPng` 传入 `embed: true`，图片中就会带上绘图数据，可用作 `.drawio.svg` 或 `.drawio.png`。
 
 ## 大小、文字与主题 {#size-words-and-theme}
 
@@ -232,10 +259,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 ## 尚未提供 {#not-here-yet}
 
-绕开其他图形的线、云服务的图标、PNG 和 PDF，以及多人协作。
+绕开其他图形的线、云服务的图标，以及多人协作。
 
 ## 属性 {#props}
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 4e1611cc095d -->
+<!-- translated from: acdba8bbb749 -->

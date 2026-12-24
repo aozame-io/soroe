@@ -6,17 +6,15 @@ import { useLocale } from '#soroe-ui';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
-import { drawSvg } from './draw/svg';
+import { download, OPENED, openedFile, type DownloadKind, type Failure } from './downloads';
 import { createEchoes } from './echoes';
 import { createStage, type Stage } from './editor/stage';
 import { filesOf, type FieldEvent } from './events';
 import type { OwnShape } from './file/library';
-import { readDrawio } from './file/read';
-import { writeDrawio } from './file/write';
 import { FormatPanel } from './formatPanel';
 import { newDiagram, type Diagram } from './model';
 import { PageTabs } from './pageTabs';
-import { saveText } from './save';
+import { printDiagram } from './printing';
 import { SearchBar } from './searchBar';
 import { ShapesPanel } from './shapesPanel';
 import { wordsOf, type DiagramOwnWords } from './words';
@@ -26,7 +24,7 @@ import s from './diagram.module.css';
 export type DiagramEditorProps = {
   /** What the drawing is, in a few words: the name of the editor for screen readers. */
   label: string;
-  /** The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before. */
+  /** The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before. */
   diagram?: Diagram;
   /** The drawing to begin with, when the editor keeps it itself. */
   defaultDiagram?: Diagram;
@@ -34,13 +32,15 @@ export type DiagramEditorProps = {
   onChange?: (diagram: Diagram) => void;
   /** Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's. */
   onSave?: (diagram: Diagram) => void;
+  /** “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened. */
+  onOpen?: () => void;
   /** The shapes of the reader's own below the list of shapes, when the app keeps them. */
   ownShapes?: readonly OwnShape[];
   /** The reader's own shapes to begin with, when the editor keeps them itself. */
   defaultOwnShapes?: readonly OwnShape[];
   /** A shape was kept, or taken out of them. */
   onOwnShapesChange?: (shapes: readonly OwnShape[]) => void;
-  /** The name of the files that are downloaded, without `.drawio`. */
+  /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** To look at: it can be moved, zoomed and downloaded, not changed. */
   readOnly?: boolean;
@@ -52,12 +52,11 @@ export type DiagramEditorProps = {
   className?: string | undefined;
 };
 
-type Failure = 'notOpened' | 'noPicture';
 type Panels = { shapes: boolean; format: boolean; narrow: boolean };
 
 /**
- * Draws diagrams: shapes that are joined by lines, on one page or several. It opens and saves the `.drawio` files of
- * diagrams.net; what is in a file that it does not know stays in it.
+ * Draws diagrams: shapes that are joined by lines, on one page or several. It has a form of its own for files, and opens
+ * and saves the `.drawio` files of diagrams.net; what is in such a file that it does not know stays in it.
  */
 export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false, className } = props;
@@ -160,25 +159,20 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const open = async (event: FieldEvent): Promise<void> => {
     const [file] = filesOf(event);
     if (file === undefined || stage === undefined) return;
-    try {
-      const next = await readDrawio(await file.text());
-      setFailed(undefined);
-      stage.editor.open(next);
-      stage.commands.fit();
-      const now = latestRef.current;
-      now.shown = stage.editor.diagram();
-      now.echoes.told(now.shown);
-      now.props.onChange?.(now.shown);
-    } catch {
-      setFailed('notOpened');
-    }
+    const next = await openedFile(file);
+    setFailed(typeof next === 'string' ? next : undefined);
+    if (typeof next === 'string') return;
+    stage.editor.open(next);
+    stage.commands.fit();
+    const now = latestRef.current;
+    now.shown = stage.editor.diagram();
+    now.echoes.told(now.shown);
+    now.props.onChange?.(now.shown);
   };
-  const download = (kind: 'drawio' | 'svg'): void => {
+  const save = async (kind: DownloadKind): Promise<void> => {
     if (stage === undefined) return;
     const now = stage.editor.diagram();
-    const page = now.pages.indexOf(stage.editor.page());
-    if (kind === 'drawio') saveText(writeDrawio(now), `${name}.drawio`, 'application/xml');
-    else saveText(drawSvg(now, { page }), `${name}.svg`, 'image/svg+xml');
+    setFailed(await download(kind, now, now.pages.indexOf(stage.editor.page()), name));
   };
   /** Where there is no room for both beside the drawing, one takes the place of the other. */
   const toggle = (which: 'shapes' | 'format'): void => {
@@ -213,7 +207,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         onSearch={() => setSearches((times) => times + 1)}
         onShapes={() => toggle('shapes')}
         onFormat={() => toggle('format')}
-        onOpen={() => fileRef.current?.click()}
+        onOpen={props.onOpen ?? (() => fileRef.current?.click())}
         onSave={
           onSave === undefined
             ? undefined
@@ -221,12 +215,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
                 if (stage !== undefined) onSave(stage.editor.diagram());
               }
         }
-        onDownload={download}
+        onDownload={(kind) => {
+          void save(kind);
+        }}
+        onPrint={() => {
+          if (stage !== undefined) printDiagram(stage.editor.diagram(), name);
+        }}
       />
       <input
         ref={fileRef}
         type="file"
-        accept=".drawio,.xml,.svg"
+        accept={OPENED}
         hidden
         onChange={(event: FieldEvent) => {
           void open(event);
