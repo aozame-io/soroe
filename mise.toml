@@ -207,7 +207,7 @@ run = "bun src/cli.ts build --cwd examples/react"
 # --- 整形・lint・型 ------------------------------------------------------------
 
 [tasks.fmt]
-description = "bun fmt で整形し、bun lint --fix と stylelint --fix で直せるものを直す。TOML は tombi、シェルは shfmt"
+description = "bun fmt で整形し、bun lint --fix と stylelint --fix で直せるものを直す。TOML は tombi、シェルは shfmt、Rust は rustfmt"
 depends = ["setup"]
 run = [
   "bun fmt --no-script .",
@@ -215,15 +215,17 @@ run = [
   "bunx --bun stylelint --fix '**/*.css'",
   "tombi format",
   "shfmt --write $(git ls-files '*.sh')",
+  "bun scripts/rust.ts fmt",
 ]
 
 [tasks."fmt:check"]
-description = "整形が当たっているか確かめる（書き換えない）。TOML とシェルも"
+description = "整形が当たっているか確かめる（書き換えない）。TOML・シェル・Rust も"
 depends = ["setup"]
 run = [
   "bun fmt --no-script --check .",
   "tombi format --check",
   "shfmt --diff $(git ls-files '*.sh')",
+  "bun scripts/rust.ts fmt:check",
 ]
 
 [tasks.lint]
@@ -253,6 +255,11 @@ run = "bun scripts/japaneseDocs.ts --lint"
 description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
 depends = ["setup"]
 run = ["tombi lint", "shellcheck $(git ls-files '*.sh')"]
+
+[tasks."lint:rust"]
+description = "Rust の検査（clippy。警告も 1 件で落とす。決まりは scripts/rust.ts の LINTS）。Rust が無ければ何もしない"
+depends = ["setup"]
+run = "bun scripts/rust.ts lint"
 
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
@@ -345,6 +352,11 @@ description = "main から変えたファイルが関わる試験だけ回す（
 depends = ["setup"]
 # 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
 run = "bun test --isolate --changed=origin/main"
+
+[tasks."test:rust"]
+description = "Rust の試験（cargo test）。Rust が無ければ何もしない"
+depends = ["setup"]
+run = "bun scripts/rust.ts test"
 
 [tasks."test:coverage"]
 description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
@@ -676,12 +688,14 @@ depends = [
   "lint:md",
   "lint:ja",
   "lint:files",
+  "lint:rust",
   "lint:deps",
   "lint:unused",
   "lint:arch",
   "lint:actions",
   "typecheck",
   "test:coverage",
+  "test:rust",
   "test:examples",
   "docs:check",
 ]
@@ -693,6 +707,7 @@ depends = [
   "lint:changed",
   "lint:md",
   "lint:files",
+  "lint:rust",
   "lint:deps",
   "lint:arch",
   "typecheck",

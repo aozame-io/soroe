@@ -20,6 +20,13 @@
 - mise.toml の `run` やワークフローの `run:` に書く 1〜数行のコマンドはそのままでよい。長くなる・分岐する・使い回すなら .ts に切り出す。
 - 例外はシェルでしか書けない 2 本だけ: `.claude/hooks/session-start.sh`（bun と mise を入れる前に動く）と `scripts/hook-env.sh`（lefthook の rc。sh が source する）。この 2 本は shellcheck / shfmt で見る。
 
+## Rust を足すとき
+
+- 整形（rustfmt）・検査（clippy）・試験（cargo test）は `scripts/rust.ts` が行い、`mise run fmt`・`check`・pre-push（試験は除く）・CI に入っている。`.rs` か `Cargo.toml` を置いた時点で効く。版は `rust-toolchain.toml`。
+- 新しい crate にも試験を書き、`Cargo.lock` をコミットする。
+- clippy の決まりを外すときは `#[expect(<決まり>, reason = "<理由>")]`。`LINTS` から消さない。
+- 最初の crate を足す PR で、mise.toml の `audit` に `-L <Cargo.lock>`、dependabot.yml に `cargo`、ci.yml に `target` のキャッシュも足す。
+
 ## Claude Code のクラウドセッション
 
 - セッション開始時に `.claude/hooks/session-start.sh` が走り、mise 本体（npm の `@jdxcode/mise`。版は mise.toml の `min_version`）・ツール・依存関係を入れ、mise の shims を PATH の先頭に置く。コンテナ同梱の古い bun ではなく mise の bun 1.5.0 が使われる。
