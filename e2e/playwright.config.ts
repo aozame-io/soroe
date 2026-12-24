@@ -87,7 +87,13 @@ export default defineConfig<CatalogOptions>({
           video: {
             mode: 'on' as const,
             size: { width: 1280, height: 720 },
-            show: { actions: { duration: 300, position: 'bottom-right' as const } },
+            show: {
+              actions: {
+                duration: 300,
+                position: 'bottom-right' as const,
+                style: { title: 'font-size: 13px' },
+              },
+            },
           },
         }
       : {}),
