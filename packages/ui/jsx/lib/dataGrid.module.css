@@ -73,3 +73,8 @@
   background: var(--soroe-input-bg);
   border: 0;
 }
+
+/* The line about loading or an error brings its own room */
+.grid td.state {
+  padding: 0;
+}

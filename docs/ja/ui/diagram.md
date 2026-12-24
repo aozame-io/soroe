@@ -157,4 +157,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: e6f9e9968de9 -->
+<!-- translated from: 3c9738b1d4fd -->

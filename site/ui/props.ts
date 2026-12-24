@@ -7,10 +7,13 @@ import { dirname, join, resolve } from 'node:path';
 
 import ts from 'typescript';
 
-/** 部品のあるパッケージ。それぞれの types.ts が、出しているものの入口 */
+/** 部品のあるパッケージ。それぞれの types.ts が、出しているものの入口（別の入口があるものは ENTRIES に足す） */
 const PACKAGES = ['ui', 'charts', 'markdown', 'pdf', 'diagram'].map((name) =>
   resolve(import.meta.dirname, '../../packages', name),
 );
+
+/** types.ts のほかに、パッケージが出している入口（@soroe/markdown/<fw>/rich） */
+const ENTRIES = ['types.ts', 'typesRich.ts'];
 
 export type Prop = {
   name: string;
@@ -137,7 +140,9 @@ function fallbacks(component: ts.FunctionDeclaration): Map<string, string> {
 
 /** 出している部品と型を、名前で引けるようにする。React の型で読む */
 export function describeUi(): Map<string, Described> {
-  const entries = PACKAGES.map((dir) => join(dir, 'types.ts'));
+  const entries = PACKAGES.flatMap((dir) => ENTRIES.map((file) => join(dir, file))).filter((file) =>
+    ts.sys.fileExists(file),
+  );
   const program = ts.createProgram(entries, {
     target: ts.ScriptTarget.ESNext,
     module: ts.ModuleKind.ESNext,
