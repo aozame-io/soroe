@@ -1,4 +1,5 @@
 /** The look of a cell as CSS. */
+import { pixels } from './cellStyles';
 import type { SheetData } from './sheet';
 import type { Workbook } from './workbook';
 
@@ -20,7 +21,10 @@ const ALIGN: Readonly<Record<string, string>> = {
   justify: 'justify',
   distributed: 'justify',
 };
-const VERTICAL: Readonly<Record<string, string>> = { top: 'top', center: 'middle' };
+const VERTICAL: Readonly<Record<string, string>> = { top: 'start', center: 'center' };
+
+/** 11 points, what Excel writes in unless told otherwise. Other sizes go by it. */
+const USUAL = pixels(11);
 
 /** Only what differs from a plain cell, as this runs for every cell in sight. */
 export function cellStyle(
@@ -44,8 +48,10 @@ export function cellStyle(
         : 'start';
   const align = ALIGN[look.align] ?? plain;
   if (align !== 'start') style['textAlign'] = align;
-  style['verticalAlign'] = VERTICAL[look.valign] ?? 'bottom';
-  if (look.wrap) style['whiteSpace'] = 'pre-wrap';
+  style['alignItems'] = VERTICAL[look.valign] ?? 'end';
+  style['whiteSpace'] = look.wrap ? 'pre-wrap' : 'nowrap';
+  // As narrow as in Excel, whose widths leave no more room than this
+  style['paddingInline'] = '4px';
   if (look.indent > 0)
     style[align === 'end' ? 'paddingInlineEnd' : 'paddingInlineStart'] = `${4 + look.indent * 9}px`;
   if (look.bold) style['fontWeight'] = '700';
@@ -55,7 +61,8 @@ export function cellStyle(
   if (line !== '') style['textDecoration'] = line;
   const color = book.shown(cell, locale).color ?? look.color;
   if (color !== undefined) style['color'] = color;
-  if (look.size !== undefined) style['fontSize'] = `${Math.round(look.size * 10) / 10}px`;
+  if (look.size !== undefined && look.size !== USUAL)
+    style['fontSize'] = `${Math.round((look.size / USUAL) * 100) / 100}em`;
   if (look.fill !== undefined) style['backgroundColor'] = look.fill;
   const { top, right, bottom, left } = look.lines;
   if (top !== undefined) style['borderTop'] = top;

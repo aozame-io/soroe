@@ -127,26 +127,28 @@ describe('the looks', () => {
       { styles },
     );
     const looks = [0, 1, 2, 3, 4, 5].map((column) => cellStyle(book, data, 0, column, 'en'));
+    const usual = { alignItems: 'end', whiteSpace: 'nowrap', paddingInline: '4px' };
     expect(looks).toEqual([
       {
         textAlign: 'end',
-        verticalAlign: 'middle',
+        alignItems: 'center',
         whiteSpace: 'pre-wrap',
+        paddingInline: '4px',
         paddingInlineEnd: '22px',
         fontWeight: '700',
         fontStyle: 'italic',
         textDecoration: 'underline line-through',
         color: '#ff0000',
-        fontSize: '16px',
+        fontSize: '1.09em',
         backgroundColor: '#123456',
         borderTop: '3px double currentcolor',
         borderRight: '3px solid #0000ff',
         borderLeft: '1px solid currentcolor',
       },
-      { textAlign: 'end', verticalAlign: 'bottom', color: '#ff0000' },
-      { verticalAlign: 'bottom', paddingInlineStart: '13px' },
-      { textAlign: 'center', verticalAlign: 'bottom' },
-      { verticalAlign: 'bottom' },
+      { ...usual, textAlign: 'end', color: '#ff0000' },
+      { ...usual, paddingInlineStart: '13px' },
+      { ...usual, textAlign: 'center' },
+      usual,
       undefined,
     ]);
   });

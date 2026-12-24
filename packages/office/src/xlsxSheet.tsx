@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from '#jsx';
 import { SheetView } from '#soroe-ui';
 
+import { cx } from './cx';
 import type { SheetData } from './sheet';
 import type { Workbook } from './workbook';
 import { cellStyle, columnName } from './xlsxLook';
@@ -24,9 +25,14 @@ function tableOf({ book, data, locale }: XlsxSheetProps) {
   const cell = (text: string, row: number, column: number): ReactNode => {
     const href = data.link(row, column);
     return href === undefined ? (
-      text
+      <span className={s['cell-text']}>{text}</span>
     ) : (
-      <a className={s['cell-link']} href={href} target="_blank" rel="noopener noreferrer">
+      <a
+        className={cx(s['cell-text'], s['cell-link'])}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {text}
       </a>
     );
@@ -54,5 +60,5 @@ export function XlsxSheet(props: XlsxSheetProps) {
   // oxlint-disable-next-line react/hook-use-state -- made once, and never set again
   const [table] = useState(() => tableOf(props));
   if (props.data.rows === 0) return <p className={s['hint']}>{props.empty}</p>;
-  return <SheetView label={props.label} paper {...table} />;
+  return <SheetView className={s['cells']} label={props.label} paper {...table} />;
 }

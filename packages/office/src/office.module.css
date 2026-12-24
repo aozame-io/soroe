@@ -52,6 +52,20 @@
   min-height: 0;
 }
 
+/* The columns of a file are as wide as its narrow font needs; ours fits them a size smaller */
+.sheet > .cells {
+  height: 100%;
+  font-size: var(--soroe-text-s);
+}
+
+/* As wide as its cell, so that the text can stand at the end or in the middle of it */
+.cell-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .hint {
   flex: none;
   padding: var(--soroe-space-s) var(--soroe-space-m);
