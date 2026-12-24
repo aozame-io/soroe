@@ -159,6 +159,7 @@ async function main(): Promise<number> {
     uses('maps') ||
     uses('markdown') ||
     uses('pdf') ||
+    uses('code') ||
     uses('diagram')
   ) {
     // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
@@ -184,6 +185,10 @@ async function main(): Promise<number> {
   if (uses('pdf')) {
     const { packPdf } = await import('../packages/pdf/pack');
     await packPdf(join(OUT, 'node_modules/@soroe/pdf'));
+  }
+  if (uses('code')) {
+    const { packCode } = await import('../packages/code/pack');
+    await packCode(join(OUT, 'node_modules/@soroe/code'));
   }
   if (uses('diagram')) {
     const { packDiagram } = await import('../packages/diagram/pack');

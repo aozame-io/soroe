@@ -2577,6 +2577,49 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。
 
+## code-codeviewer
+
+按语言上色显示代码。
+
+- 它来自 `@soroe/ui` 之外的独立包 `@soroe/code`。语言在该语言的文本第一次出现时获取，在那之前文本为单色
+- 语言由 `name` 的扩展名或 `language` 决定
+- 在页面中，它的高度与代码相同。用 `className` 指定高度，或用 `fill` 填满有高度的框，内容就会在内部滚动
+- 行号不会随代码一起复制
+
+## code-codeviewer--marked-lines
+
+标出要讨论的行。传入 `line` 还会滚动到那一行。
+
+## code-codeviewer--from-the-middle
+
+文件中间的一段。
+
+## code-codeviewer--long-file
+
+50,000 行。只有接近可见区域的行才会逐行绘制。
+
+## code-codeviewer--in-markdown
+
+在助手的回答中：`Markdown` 把代码块交给它。
+
+## code-codeviewer--in-a-preview
+
+`codeFiles` 在 `FilePreview` 中打开代码和纯文本文件。
+
+## code-diffviewer
+
+按语言上色，显示两段文本之间的更改。
+
+- 传入两段文本，或把 `git diff` 的输出传给 `patch`
+- 用户选择单列或双列。没有足够宽度时保持单列
+- 没有更改的行会折叠。补丁中没有这些行，因此会说明每一段从第几行开始
+- 行内更改的词会标出，除非整行已变成不同的内容
+- 符号和行号不会被复制；左右并排时只复制开始选择的那一侧。屏幕阅读器会在这些行之前读出“添加”和“删除”
+
+## code-diffviewer--a-patch
+
+`git diff` 的输出，其中有更改的文件、新文件、移动的文件、删除的文件和一张图片。
+
 ## components-csvviewer
 
 像电子表格一样显示 CSV 或 TSV 文件。文件只会被读取。

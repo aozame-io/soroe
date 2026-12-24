@@ -23,6 +23,7 @@
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
     "@soroe/charts": "workspace:*",
+    "@soroe/code": "workspace:*",
     "@soroe/diagram": "workspace:*",
     "@soroe/maps": "workspace:*",
     "@soroe/icons": "workspace:*",
