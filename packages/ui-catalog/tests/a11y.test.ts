@@ -1,132 +1,20 @@
 /**
- * What axe does not see, on every story of the JSX components: the focus, a narrow window, larger
- * text spacing, and the dark theme and high contrast that `soroe test` does not open.
+ * What axe does not see, on every story of the JSX components, in the dark theme that `soroe test`
+ * does not open: the focus. And, on some stories, the edges a phone covers.
+ * High contrast is in a11yContrast.test.ts, a narrow window with larger text spacing in
+ * a11yNarrow.test.ts: files of their own, so that they run at the same time.
  * The keys of each component are tested by its own story.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { describe, expect, test } from 'bun:test';
 
-import { waitForRuntime } from '../../../src/runner/runnerPage';
-import { warmChrome } from '../../../tests/chrome';
+import { catalogPage, PARTS, type Result } from './catalogPage';
 import { tabThrough } from './tabKey';
 
-warmChrome();
-
-const ROOT = join(import.meta.dir, '../../..');
-let dir: string;
-let view: Bun.WebView;
-let server: Bun.Server<undefined>;
-let stories: string[];
-
-beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'soroe-a11y-'));
-  await Bun.$`bun src/cli.ts build --cwd packages/ui-catalog --out ${dir}`.cwd(ROOT).quiet();
-  const index = (await Bun.file(join(dir, 'index.json')).json()) as {
-    entries: Record<string, { id: string; type: string }>;
-  };
-  stories = Object.values(index.entries)
-    .filter(({ type }) => type === 'story')
-    .map(({ id }) => id);
-  server = Bun.serve({
-    port: 0,
-    fetch: (request) => new Response(Bun.file(join(dir, new URL(request.url).pathname))),
-  });
-  const path = process.env['BUN_CHROME_PATH'];
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  view = new Bun.WebView({
-    backend:
-      path === undefined || path === ''
-        ? { type: 'chrome', url: false, argv }
-        : { type: 'chrome', url: false, path, argv },
-    width: 800,
-    height: 600,
-  });
-  await view.navigate(`${server.url.href}iframe.html`);
-  await waitForRuntime(view, 30_000);
-  // Else the page has no focus events once the Tab key has left it for the browser's own buttons
-  await view.cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
-}, 60_000);
-afterAll(async () => {
-  view.close();
-  await server.stop(true);
-  await rm(dir, { recursive: true, force: true });
-});
-
-/** What the page is told of the user's settings. What is not given goes back to the default. */
-const media = (settings: { 'forced-colors'?: 'active'; 'prefers-reduced-motion'?: 'reduce' }) =>
-  view.cdp('Emulation.setEmulatedMedia', {
-    features: (['forced-colors', 'prefers-reduced-motion'] as const).map((name) => ({
-      name,
-      value: settings[name] ?? '',
-    })),
-  });
-
-type Result = { status: string; error?: string };
-
-/**
- * The stories are gone through in parts, each a test with a time limit of its own: one test for all
- * of them comes nearer to its limit with every story that is added.
- */
-const PARTS = [1, 2, 3, 4];
-
-/** Draws each story of a part, runs its play function and axe, then `look`. Returns what is wrong, by story. */
-async function onEach(
-  part: number,
-  theme: 'Light' | 'Dark',
-  look: () => Promise<string[]> = async () => [],
-): Promise<string[]> {
-  const wrong: string[] = [];
-  for (const id of stories.filter((_, at) => at % PARTS.length === part - 1)) {
-    // oxlint-disable-next-line no-await-in-loop -- 1 つのページで順に描く
-    const { status, error, ...rest } = await view.evaluate<Result>(
-      `globalThis.__SOROE__.test(${JSON.stringify(id)}, ${JSON.stringify({ theme })})`,
-    );
-    if (status !== 'passed') wrong.push(`${id}: ${error ?? JSON.stringify(rest)}`);
-    // oxlint-disable-next-line no-await-in-loop -- 同上
-    const found = await look();
-    wrong.push(...found.map((text) => `${id}: ${text}`));
-  }
-  return wrong;
-}
+const page = catalogPage();
 
 describe.each(PARTS)('every story, part %d', (part) => {
   test('in the dark theme: axe, and a focus line of 2px on all that Tab reaches', async () => {
-    expect(await onEach(part, 'Dark', () => tabThrough(view))).toEqual([]);
-  }, 60_000);
-
-  test('in high contrast: the same', async () => {
-    await media({ 'forced-colors': 'active' });
-    const wrong = await onEach(part, 'Light', () => tabThrough(view));
-    // Before the result is looked at: else a story that fails here makes the next part fail too
-    await media({});
-    expect(wrong).toEqual([]);
-  }, 60_000);
-
-  test('320px wide, with the text spacing of WCAG 1.4.12: nothing is cut off or pushed out', async () => {
-    await view.cdp('Emulation.setDeviceMetricsOverride', {
-      width: 320,
-      height: 600,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
-    const look = (): Promise<string[]> =>
-      view.evaluate<string[]>(`(() => {
-        const style = document.createElement('style');
-        style.textContent = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }';
-        document.head.append(style);
-        const root = document.querySelector('#storybook-root');
-        const wrong = [...root.querySelectorAll('button, a, label, summary, th, p')]
-          .filter((el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).display !== 'inline')
-          .map((el) => 'cut off: ' + el.localName + ' ' + el.textContent.trim());
-        if (document.documentElement.scrollWidth > 320) wrong.push('wider than the window');
-        style.remove();
-        return wrong;
-      })()`);
-    const wrong = await onEach(part, 'Light', look);
-    await view.cdp('Emulation.clearDeviceMetricsOverride');
-    expect(wrong).toEqual([]);
+    expect(await page.onEach(part, 'Dark', () => tabThrough(page.view()))).toEqual([]);
   }, 60_000);
 });
 
@@ -137,12 +25,12 @@ const PHONE = { width: 390, height: 700 };
 describe('the edges a phone covers', () => {
   /** Draws the story as on that phone and returns what `measure` finds. The page cannot have a notch: the tokens get its widths. */
   async function onPhone<T>(id: string, measure: string): Promise<T> {
-    await view.cdp('Emulation.setDeviceMetricsOverride', {
+    await page.view().cdp('Emulation.setDeviceMetricsOverride', {
       ...PHONE,
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await view.evaluate(`(() => {
+    await page.view().evaluate(`(() => {
       const style = document.createElement('style');
       style.id = 'covered';
       style.textContent = ':root:root { ${Object.entries(COVERED)
@@ -151,14 +39,14 @@ describe('the edges a phone covers', () => {
       document.head.append(style);
     })()`);
     try {
-      const { status } = await view.evaluate<Result>(
-        `globalThis.__SOROE__.test(${JSON.stringify(id)}, { theme: 'Light' })`,
-      );
+      const { status } = await page
+        .view()
+        .evaluate<Result>(`globalThis.__SOROE__.test(${JSON.stringify(id)}, { theme: 'Light' })`);
       expect(status).toBe('passed');
-      return await view.evaluate<T>(measure);
+      return await page.view().evaluate<T>(measure);
     } finally {
-      await view.evaluate(`document.querySelector('#covered')?.remove()`);
-      await view.cdp('Emulation.clearDeviceMetricsOverride');
+      await page.view().evaluate(`document.querySelector('#covered')?.remove()`);
+      await page.view().cdp('Emulation.clearDeviceMetricsOverride');
     }
   }
   type Box = { top: number; bottom: number; left: number; right: number };
@@ -237,8 +125,8 @@ test('for those who asked for less motion, nothing moves', async () => {
     const root = getComputedStyle(document.documentElement);
     return ['fast', 'slow', 'loop'].map((n) => root.getPropertyValue('--soroe-motion-' + n));
   })()`;
-  await media({ 'prefers-reduced-motion': 'reduce' });
-  expect(await view.evaluate<string[]>(moving)).toEqual(['0s', '0s', '0s']);
-  await media({});
-  expect(await view.evaluate<string[]>(moving)).not.toContain('0s');
+  await page.media({ 'prefers-reduced-motion': 'reduce' });
+  expect(await page.view().evaluate<string[]>(moving)).toEqual(['0s', '0s', '0s']);
+  await page.media({});
+  expect(await page.view().evaluate<string[]>(moving)).not.toContain('0s');
 });

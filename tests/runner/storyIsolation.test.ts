@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { runTests } from '../../src/runner/runner';
+import { openView, runStory } from '../../src/runner/runnerPage';
+import type { IndexEntry } from '../../src/types';
 import { warmChrome } from '../chrome';
 
 warmChrome();
@@ -126,4 +128,39 @@ test('what a story leaves on the page does not reach the next story', async () =
   expect(errors['d-1-leaves']).toContain('/nowhere.html');
   expect(errors['d-2-after']).toBe('');
   expect(performance.now() - started).toBeLessThan(8000);
+}, 60_000);
+
+test('a story that left the page fails alone, also when the way back is cut off by what it opened', async () => {
+  // The runtime of the preview, as far as runStory asks for it
+  const catalog = `<body><script>
+    globalThis.__SOROE__ = { test: () => { location.href = '/nowhere.html'; return new Promise(() => {}); } };
+  </script>`;
+  const server = Bun.serve({
+    port: 0,
+    fetch: ({ url }) =>
+      url.endsWith('/iframe.html')
+        ? new Response(catalog, { headers: { 'content-type': 'text/html' } })
+        : new Response('Not found', { status: 404 }),
+  });
+  const home = `${server.url.href}iframe.html`;
+  const view = await openView(home, undefined, 8000);
+  try {
+    // Chrome does this once in some hundred times, when the page the story opened is still settling
+    const cutOff = spyOn(view, 'navigate').mockRejectedValueOnce(
+      new Error('Inspected target navigated or closed'),
+    );
+    const entry = { type: 'story', id: 'leaves', name: 'Leaves', title: 'T', importPath: './T.js' };
+    const result = await runStory(view, entry as IndexEntry, 8000, { visual: false, a11y: false });
+    expect(result.error).toContain('/nowhere.html');
+    expect(cutOff).toHaveBeenCalledTimes(2);
+    expect(await view.evaluate<string>('location.href')).toBe(home);
+    // Anything else that keeps the page from coming back is still said
+    cutOff.mockRejectedValueOnce(new Error('the browser is gone'));
+    await expect(
+      runStory(view, entry as IndexEntry, 8000, { visual: false, a11y: false }),
+    ).rejects.toThrow('the browser is gone');
+  } finally {
+    view.close();
+    await server.stop(true);
+  }
 }, 60_000);
