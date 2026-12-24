@@ -16,6 +16,7 @@ import { enDrag, type DragWords } from './wordsDrag';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enFiles, type FileWords } from './wordsFiles';
+import { enGuide, type GuideWords } from './wordsGuide';
 import { enInstall, type InstallWords } from './wordsInstall';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
@@ -42,6 +43,7 @@ export type Words = ChatWords &
   DownloadWords &
   DragWords &
   FileWords &
+  GuideWords &
   InstallWords &
   MediaWords &
   KeyboardWords &
@@ -148,12 +150,6 @@ export type Words = ChatWords &
     /** Lists and tables that load part by part */
     loading: string;
     loadMore: string;
-    /** UploadList: said when a file has arrived, and the names of its bar and of the button that stops it. */
-    uploaded: (name: string) => string;
-    uploading: (name: string) => string;
-    /** Beside the check, in the row of a file that has arrived. */
-    uploadDone: string;
-    cancelUpload: (name: string) => string;
     /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
     frameFailed: string;
     frameOpen: string;
@@ -172,6 +168,7 @@ export const en: Words = {
   ...enViewers,
   ...enMusic,
   ...enFiles,
+  ...enGuide,
   ...enInstall,
   ...enDashboard,
   ...enDevice,
@@ -256,10 +253,6 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
-  uploaded: (name) => `${name} uploaded`,
-  uploading: (name) => `Uploading ${name}`,
-  uploadDone: 'Uploaded',
-  cancelUpload: (name) => `Cancel the upload of ${name}`,
   frameFailed: 'This page did not load.',
   frameOpen: 'Open in a new tab',
   frameLoad: (title) => `Load ${title}`,
