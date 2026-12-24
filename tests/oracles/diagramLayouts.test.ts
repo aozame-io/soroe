@@ -26,8 +26,8 @@ const inputs = record({
     record({
       x: place,
       y: place,
-      width: integer({ min: 1, max: 200 }),
-      height: integer({ min: 1, max: 120 }),
+      width: integer({ min: 1, max: 900 }),
+      height: integer({ min: 1, max: 500 }),
     }),
     { minLength: 2, maxLength: 24 },
   ),
@@ -77,6 +77,16 @@ oracle<Drawing>({
         { from: 3, to: 3 },
         { from: 4, to: 5 },
         { from: 4, to: 5 },
+      ],
+    },
+    // A few very wide ones in a circle
+    {
+      name,
+      boxes: [0, 1, 2].map(() => ({ x: 0, y: 0, width: 800, height: 60 })),
+      lines: [
+        { from: 0, to: 1 },
+        { from: 1, to: 2 },
+        { from: 2, to: 0 },
       ],
     },
     // One after another, and one over all of them

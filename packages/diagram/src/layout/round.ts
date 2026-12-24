@@ -47,10 +47,17 @@ export const radial = (graph: Graph): Places =>
       most[ring] = Math.max(most[ring] ?? 0, sizeOf(node));
     }
     const whole = inner.get(root) ?? 0;
+    // Two beside each other are as far apart as the straight way between them, which is shorter than the ring
+    const first = order.filter((node) => depth.get(node) === 1).map((node) => room.get(node) ?? 0);
+    const pair = Math.min(
+      whole,
+      Math.max(0, ...first.map((own, i) => own + (first.at(i - 1) ?? 0))),
+    );
+    const least = pair === 0 ? 0 : pair / (4 * Math.sin((TURN / 4) * (pair / whole)));
     const radii: number[] = [0];
     for (let ring = 1; ring < most.length; ring += 1) {
       const apart = ((most[ring - 1] ?? 0) + (most[ring] ?? 0)) / 2 + GAP;
-      radii[ring] = Math.max((radii[ring - 1] ?? 0) + apart, ring === 1 ? whole / TURN : 0);
+      radii[ring] = Math.max((radii[ring - 1] ?? 0) + apart, ring === 1 ? least : 0);
     }
     const places: Places = [];
     /** Where the part of the ring begins that is still free behind each. */
@@ -68,17 +75,40 @@ export const radial = (graph: Graph): Places =>
     return places;
   });
 
+/** How much of a circle each takes that reaches so far around its middle. */
+const turnsOn = (radius: number, reaches: readonly number[]): number[] =>
+  reaches.map((reach) => 2 * Math.asin(Math.min(1, reach / radius)));
+const sum = (numbers: readonly number[]): number => numbers.reduce((all, one) => all + one, 0);
+
+/** The smallest circle on which all have room beside each other. */
+function radiusFor(reaches: readonly number[]): number {
+  let least = Math.max(...reaches);
+  if (sum(turnsOn(least, reaches)) <= TURN) return least;
+  // On one of this size even the straight ways between them are long enough
+  let most = sum(reaches);
+  for (let i = 0; i < 40; i += 1) {
+    const radius = (least + most) / 2;
+    if (sum(turnsOn(radius, reaches)) > TURN) least = radius;
+    else most = radius;
+  }
+  return most;
+}
+
 /** One circle, on which what is joined is near each other. */
 export const circle = (graph: Graph): Places =>
   inParts(graph, (part) => {
+    if (part.nodes.length < 2) return part.nodes.map(() => ({ x: 0, y: 0 }));
     const { order } = walkFrom([rootOf(part)], neighborsIn(part));
-    const sizes = order.map((node) => across(part.nodes[node] ?? { width: 0, height: 0 }) + GAP);
-    const whole = sizes.reduce((sum, size) => sum + size, 0);
-    const radius = order.length < 2 ? 0 : Math.max(whole / TURN, Math.max(...sizes) / 2) * 1.05;
+    const reaches = order.map(
+      (node) => (across(part.nodes[node] ?? { width: 0, height: 0 }) + GAP) / 2,
+    );
+    const radius = radiusFor(reaches);
+    const turns = turnsOn(radius, reaches);
+    const wider = TURN / sum(turns);
     const places: Places = [];
-    let angle = -TURN / 4 - ((sizes[0] ?? 0) / whole) * (TURN / 2);
+    let angle = -TURN / 4 - ((turns[0] ?? 0) * wider) / 2;
     for (const [i, node] of order.entries()) {
-      const own = ((sizes[i] ?? 0) / whole) * TURN;
+      const own = (turns[i] ?? 0) * wider;
       places[node] = on(radius, angle + own / 2);
       angle += own;
     }
