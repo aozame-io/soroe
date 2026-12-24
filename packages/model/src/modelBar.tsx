@@ -159,7 +159,8 @@ export function ModelBar(props: ModelBarProps) {
           <option value="">{words.noExpression}</option>
           {faces.map((name) => (
             <option key={name} value={name}>
-              {words.expressions[name] ?? name}
+              {(Object.hasOwn(words.expressions, name) ? words.expressions[name] : undefined) ??
+                name}
             </option>
           ))}
         </select>

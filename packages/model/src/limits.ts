@@ -13,7 +13,7 @@ export const MOST = {
   pixels: 2 ** 29,
   /** Bytes of numbers that a glTF makes in memory. */
   bytes: 2 ** 30,
-  /** What an avatar works out for each picture: joints of hair against what they may touch. */
+  /** What an avatar works out for each picture: hair, what it may touch and all that it moves. */
   steps: 100_000,
   /** Bytes of a 3MF when it is unpacked. */
   unpacked: 2 ** 27,

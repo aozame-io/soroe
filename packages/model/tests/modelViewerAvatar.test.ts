@@ -18,7 +18,7 @@ const MINA: ModelAvatar = {
 async function meet(props: Partial<ModelViewerProps> = {}) {
   const more = person();
   const { engine, scene } = fakeEngine(
-    { avatar: MINA, expressions: ['happy', 'Wink'] },
+    { avatar: MINA, expressions: ['happy', 'Wink', 'constructor'] },
     undefined,
     more,
   );
@@ -76,7 +76,9 @@ describe('a person', () => {
   test('makes the faces of the list', async () => {
     const { express } = await meet();
     const faces = named('Expression') as HTMLSelectElement;
-    expect([...faces.options].map(({ text }) => text)).toEqual(['No expression', 'Happy', 'Wink']);
+    // The last one is also the name of something that every object has
+    const texts = ['No expression', 'Happy', 'Wink', 'constructor'];
+    expect([...faces.options].map(({ text }) => text)).toEqual(texts);
     const choose = (name: string): void => {
       faces.value = name;
       faces.dispatchEvent(new Event('change', { bubbles: true }));
