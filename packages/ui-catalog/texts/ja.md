@@ -86,6 +86,26 @@
 - ボタンと左右の矢印キーで `items` を順に見ていける。フォルダは飛ばす。Escape で閉じる
 - 部品が描くのは枠。ファイルの中身はアプリが種類に合わせて渡す。`Image`、`Video`、`PdfViewer` など
 - 見せられないファイルでは何も返さない。その種類の印と短い文が出る。`actions` にダウンロードのボタンを置く
+- 残りのファイルは `viewers` が拡張子に合わせて開く。中身は `source` から取り込む。読み込み中、失敗、大きすぎるときの表示も付いている
+
+## components-filepreview--viewers
+
+ビューアーはファイルの中身を受け取り、名前の下の領域いっぱいに見せます。
+
+## components-filecontent
+
+1 つのファイルの中身を、ページの中に見せる部品です。詳しい情報の横や、メッセージの中に置きます。ウィンドウいっぱいに見せるときは `FilePreview` を使います。`viewers` を渡すと、同じ働きをします。
+
+- ファイルを取り込む。読み込み中、失敗、大きすぎるときは、その表示を出す
+- 中身は `viewer` が見せる。ビューアーのパッケージが 1 つずつ公開している。数行で自作もできる
+
+## components-filecontent--failure
+
+ファイルを取り込めなかったときです。ボタンを押すと、もう一度取り込みます。この例では 2 回目に成功します。
+
+## components-filecontent--too-large
+
+ビューアーの `maxBytes` より大きいときです。ファイルに `size` があれば、取り込む前に分かります。
 
 ## components-filethumbnail
 
@@ -2314,6 +2334,14 @@ Mermaid や SQL のテキストを、編集できる図形と線にします。�
 ## diagrams-diagrameditor--tables
 
 1回押すと表を選び、もう1回押すとセルを選びます。Tab で次のセルに続けて書け、最後のセルでは行が増えます。
+
+## diagrams-diagrameditor--templates
+
+「ファイル」メニューの「ひな形から作る」に、描き始めるための図が並びます。`templates` に渡したアプリのひな形が先に出ます。
+
+## diagrams-diagrameditor--links-and-data
+
+図形の文字の中の名前に、データが入ります。`readOnly` を付けた図では、図形をクリックするとリンクが開きます。
 
 ## diagrams-diagrameditor--read-only
 

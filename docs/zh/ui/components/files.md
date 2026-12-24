@@ -166,6 +166,45 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 <!-- props: FilePreview -->
 
+### 使用查看器 {#with-viewers}
+
+查看器按扩展名打开文件。请为预览提供 `viewers` 和文件的 `source`。文件在显示时才获取，并会提示正在加载、加载失败或文件过大。`children` 返回的内容优先。
+
+```tsx file=src/PreviewWithViewers.tsx
+import { FilePreview, Image, type FileItem, type FileViewer } from '@soroe/ui/react';
+
+const logFiles: FileViewer = {
+  endings: ['log', 'txt'],
+  read: 'text',
+  view: (text) => <pre style={{ height: '100%', margin: 0, overflow: 'auto' }}>{text}</pre>,
+};
+
+type Props = { files: FileItem[]; open: string | undefined; onOpen: (id?: string) => void };
+
+export default function PreviewWithViewers({ files, open, onOpen }: Props) {
+  return (
+    <FilePreview
+      items={files}
+      current={open}
+      onCurrent={onOpen}
+      viewers={[logFiles]}
+      source={(file) => `/files/${file.id}`}
+    >
+      {(file) => (file.src === undefined ? undefined : <Image src={file.src} alt={file.name} />)}
+    </FilePreview>
+  );
+}
+```
+
+- `endings` 用小写书写，不带点。也可以写完整的名称，例如 `dockerfile`
+- `read` 为 `text` 或 `bytes`。文本按 UTF-8 读取；如果不是 UTF-8，则按该语言较早的编码读取，例如日语用 Shift_JIS。你自己的字节可以用 `decodeText` 处理
+- `view` 在一个有高度的框里绘制文件：请占满它，并在内部滚动。它是函数而不是组件，因此只能在它返回的组件里使用 Hook
+- 超过 `maxBytes` 的文件不会打开，省略时为 10 MB
+
+`FileContent` 用查看器在页面中显示一个文件，例如放在详细信息旁边。
+
+<!-- props: FileContent -->
+
 ## 大小 {#sizes}
 
 `formatBytes` 按语言写出大小，例如 `1.8 MB`。1 kB 是 1,000 字节，与 Mac 和磁盘标签上的写法相同。Windows 按 1,024 计算，因此同一个文件显示的数字会小一些。`fileKind` 根据名称判断种类，`sortFiles` 按列表的顺序排列文件，用于依次查看它们的预览。
@@ -178,4 +217,4 @@ export default function Preview({ files, open, onOpen, addressOf }: Props) {
 
 组件目录里有一个用这些组件搭建的示例：带有上级链接的文件夹、上传、共享、移动、回收站和预览。[复制它的文件](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)，并把你的请求写进 `useStorage.ts`。
 
-<!-- translated from: 95811e1bec5b -->
+<!-- translated from: afc10e5b246a -->

@@ -78,6 +78,24 @@ export default function OpenPlan() {
 
 > 扩展名 `.soroe` 在第一个版本发布之前可能改变。
 
+## 模板 {#templates}
+
+“文件”菜单的“从模板创建”中有 15 种可以作为起点的图：业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。
+
+用 `templates` 可以添加应用自己的模板，它们排在最前面。`drawing` 是 `.drawio` 文件的文本，只使用其中的第一页。
+
+```tsx file=src/OurTemplates.tsx
+import { DiagramEditor, diagramFromText, writeDiagram } from '@soroe/diagram/react';
+
+const answer = diagramFromText(`flowchart LR
+  ask[Question] --> look[Look it up] --> tell[Answer]`);
+const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
+
+export default function OurTemplates() {
+  return <DiagramEditor label="New diagram" templates={templates} />;
+}
+```
+
 ## 从文本生成图 {#from-a-text}
 
 “文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。文本本身不会保留。可以使用的文本有：
@@ -263,6 +281,18 @@ export default function OwnShapes() {
 
 在应用或脚本中，可以用 `readLibrary` 和 `writeLibrary` 读写图形库文件。
 
+## 链接和数据 {#links-and-data}
+
+在格式面板的最下方，可以给图形或线加上链接、提示文字和数据。
+
+- 链接指向一个地址，或者图中的另一页。只会打开 `http`、`https` 和 `mailto` 链接；`example.com` 会当作 `https://example.com`。其他链接保留在文件中，点击时没有任何作用。编辑时用链接旁边的按钮打开；使用 `readOnly` 时，点击图形，或者选中图形后按 Enter 即可打开。地址会在新标签页中打开。
+- 指针停在图形上时会显示提示文字。没有提示文字时，显示数据。
+- 数据是带名称的值，例如 `owner` 和 `Mika`。名称以字母或汉字开头，不含空格。
+
+选中“用数据填充文字中的 %名称%”后，数据会出现在文字中：`Shop: %owner%` 显示为 `Shop: Mika`。图形自身没有的名称，会到它所在的容器中查找。`%page%` 是页面的名称，`%id%` 是图形的 id，`%%owner%` 则显示为 `%owner%`。
+
+`drawSvg` 和下载的 SVG 会包含可以打开的链接和提示文字。数据只有用在文字或提示文字中时才会写入图片。在 `.drawio` 文件中，这些内容都保存在与 diagrams.net 相同的位置。
+
 ## 查找与总览 {#finding-your-way}
 
 在图上按 Ctrl+F 或点按“查找文字”，可以在所有页面的文字中查找，不区分大小写。Enter 转到下一个，Shift+Enter 转到上一个，Esc 关闭查找。隐藏或锁定的内容不会被找到。
@@ -348,4 +378,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 94ce50818dda -->
+<!-- translated from: 8c19f1649c4d -->

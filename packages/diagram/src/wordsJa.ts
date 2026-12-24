@@ -1,4 +1,6 @@
+import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
+import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
@@ -25,7 +27,9 @@ export const ja: DiagramWords = {
   unlockAll: 'すべてのロックを解除',
   lineUp: '整列',
   ...LAYOUT_WORDS.ja,
+  ...ABOUT_WORDS.ja,
   ...TABLE_WORDS.ja,
+  ...FROM_TEMPLATE_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
   lineUps: {
     left: '左端をそろえる',

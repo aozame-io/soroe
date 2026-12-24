@@ -21,7 +21,7 @@ const kinds = (things: ReturnType<typeof thingsOf>): string =>
 
 test('puts the diagram on the page as one step, and says what it cannot read', async () => {
   const editor = await open();
-  const dialog = one('dialog');
+  const dialog = one('dialog:has(textarea)');
   if (!(dialog instanceof HTMLDialogElement)) throw new TypeError('no dialog');
   const item = one(`[commandfor="${dialog.id}"]`);
   expect(item.textContent).toBe('Insert from text');

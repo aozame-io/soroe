@@ -1,10 +1,13 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
+import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { DownloadKind } from './downloads';
+import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
+import type { Language } from './templates/template';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
 import { zh } from './wordsZh';
@@ -14,7 +17,9 @@ export type ShapeWords = Readonly<Record<string, string>>;
 /** The names of what can stand at the end of a line. */
 type ArrowWords = Readonly<Record<string, string>>;
 
-export type DiagramWords = FromTextWords &
+export type DiagramWords = AboutWords &
+  FromTemplateWords &
+  FromTextWords &
   LayoutWords &
   TableWords & {
     /** The name of the bar of buttons. */
@@ -189,11 +194,16 @@ export type DiagramOwnWords = {
       : DiagramWords[Key];
 };
 
-const KNOWN: Readonly<Record<string, DiagramWords>> = { en, ja, zh };
+const KNOWN = { en, ja, zh } as const;
+/** Of the languages that there are words for, the one of a locale such as `ja-JP`. */
+export function languageOf(locale: string): Language {
+  const language = locale.split('-')[0]?.toLowerCase();
+  return language === 'ja' || language === 'zh' ? language : 'en';
+}
 
 /** The words for a locale such as `ja-JP`, with the app's own in place of ours. English for what we do not know. */
 export function wordsOf(locale: string, own: DiagramOwnWords | undefined): DiagramWords {
-  const words = KNOWN[locale.split('-')[0]?.toLowerCase() ?? ''] ?? en;
+  const words = KNOWN[languageOf(locale)];
   if (own === undefined) return words;
   return {
     ...words,
@@ -202,6 +212,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     dashes: { ...words.dashes, ...own.dashes },
     lineUps: { ...words.lineUps, ...own.lineUps },
     tableActions: { ...words.tableActions, ...own.tableActions },
+    templateKinds: { ...words.templateKinds, ...own.templateKinds },
     layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },

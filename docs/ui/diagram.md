@@ -93,6 +93,27 @@ again when the drawing is saved as `.drawio`. Only elements that do not belong t
 
 > The extension `.soroe` may still change before the first version.
 
+## Templates
+
+“Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
+ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
+there already, in the language of the editor, and is made of ordinary shapes and lines.
+
+With `templates` the app adds its own, which come first. `drawing` is the text of a `.drawio` file, of which the first
+page is taken:
+
+```tsx file=src/OurTemplates.tsx
+import { DiagramEditor, diagramFromText, writeDiagram } from '@soroe/diagram/react';
+
+const answer = diagramFromText(`flowchart LR
+  ask[Question] --> look[Look it up] --> tell[Answer]`);
+const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
+
+export default function OurTemplates() {
+  return <DiagramEditor label="New diagram" templates={templates} />;
+}
+```
+
 ## From a text
 
 “Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
@@ -331,6 +352,24 @@ export default function OwnShapes() {
 ```
 
 `readLibrary` and `writeLibrary` read and write the library files in an app or a script.
+
+## Links and data
+
+At the end of the format panel, a shape or a line can be given a link, a tooltip and data.
+
+- A link goes to an address, or to another page of the drawing. Only `http`, `https` and `mailto` links are opened;
+  `example.com` counts as `https://example.com`. Any other link stays in the file and does nothing. While you edit, the
+  button beside the link opens it. With `readOnly`, a click on the shape does, and so does Enter once it is chosen. An
+  address opens in a new tab.
+- A tooltip comes up while the pointer rests on the shape. Without one, the data comes up.
+- Data are values with a name, such as `owner` and `Mika`. A name begins with a letter and has no spaces.
+
+With “Fill in %name% in the text”, the data stands in the text: `Shop: %owner%` is drawn as `Shop: Mika`. A name that the
+shape does not have is looked up in the containers around it. `%page%` is the name of the page, `%id%` the id of the shape,
+and `%%owner%` is drawn as `%owner%`.
+
+`drawSvg` and the download as SVG put the links that may be opened and the tooltips into the picture. Data goes there only
+as a part of a text or a tooltip. In a `.drawio` file, all of it is where diagrams.net has it.
 
 ## Finding your way
 

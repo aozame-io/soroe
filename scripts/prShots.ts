@@ -112,7 +112,7 @@ export function commentBody({ results }: Pick<Taken, 'results'>, url?: string): 
   const link =
     url === undefined || url === ''
       ? 'ページは上げられませんでした。ジョブのログを見てください。'
-      : `**[画面写真を開く](${url})**（zip を落とさずにブラウザーで開けます。GitHub へのログインが要り、30 日で消えます）`;
+      : `**[画面写真を開く](${url})**（zip を落とさずにブラウザーで開けます。GitHub へのログインが要り、7 日で消えます）`;
   return [
     ...HEAD,
     link,

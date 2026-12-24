@@ -78,6 +78,24 @@ export default function OpenPlan() {
 
 > 拡張子の `.soroe` は、最初の版が出るまでに変わるかもしれません。
 
+## ひな形 {#templates}
+
+「ファイル」メニューの「ひな形から作る」には、描き始めるための図が 15 種類あります。業務などの流れ、ソフトウェアの構成や手順、マインドマップ・作業のボード・タイムラインといったアイデアと計画の図です。選んだひな形はページにある図の下に、エディターの言語で入ります。ひな形はふつうの図形と線でできているので、そのまま編集できます。
+
+`templates` を渡すと、アプリのひな形が先に並びます。`drawing` には `.drawio` ファイルのテキストを渡します。使うのは最初のページだけです。
+
+```tsx file=src/OurTemplates.tsx
+import { DiagramEditor, diagramFromText, writeDiagram } from '@soroe/diagram/react';
+
+const answer = diagramFromText(`flowchart LR
+  ask[Question] --> look[Look it up] --> tell[Answer]`);
+const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
+
+export default function OurTemplates() {
+  return <DiagramEditor label="New diagram" templates={templates} />;
+}
+```
+
 ## テキストから図を作る {#from-a-text}
 
 「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。元のテキストは残りません。使えるテキストは次の 3 種類です。
@@ -263,6 +281,18 @@ export default function OwnShapes() {
 
 アプリやスクリプトでライブラリのファイルを読み書きするときは、`readLibrary` と `writeLibrary` を使います。
 
+## リンクとデータ {#links-and-data}
+
+書式のパネルの一番下で、図形や線にリンク、ツールチップ、データを付けられます。
+
+- リンクの行き先はアドレスか、同じ図の別のページです。開けるのは `http`、`https`、`mailto` のリンクだけです。`example.com` は `https://example.com` として扱います。それ以外のリンクはファイルに残りますが、押しても何も起こりません。編集中はリンクの横のボタンで開きます。`readOnly` のときは、図形をクリックするか、図形を選んで Enter を押すと開きます。アドレスは新しいタブで開きます。
+- ツールチップはマウスを図形に重ねている間に表示されます。ツールチップがない図形では、代わりにデータが表示されます。
+- データは `owner` と `Mika` のような名前と値の組です。名前は文字で始め、空白を入れません。
+
+「文字の %名前% にデータを入れる」を選ぶと、図形の文字の中にデータが入ります。`Shop: %owner%` は `Shop: Mika` と描かれます。図形にない名前は、その図形が入っているコンテナーのデータから探します。`%page%` はページの名前、`%id%` は図形の id になります。`%%owner%` と書くと `%owner%` と描かれます。
+
+`drawSvg` と SVG のダウンロードでは、開けるリンクとツールチップも画像に入ります。データが入るのは、図形の文字かツールチップの中で使ったときだけです。`.drawio` ファイルでは、どれも diagrams.net と同じ場所に書かれます。
+
 ## 探すと見渡す {#finding-your-way}
 
 図の上で Ctrl+F を押すか「文字を探す」を押すと、すべてのページの文字を、大文字と小文字を区別せずに探せます。Enter で次へ、Shift+Enter で前へ移り、Esc で検索を閉じます。隠したものとロックしたものは見つかりません。
@@ -348,4 +378,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 94ce50818dda -->
+<!-- translated from: 8c19f1649c4d -->

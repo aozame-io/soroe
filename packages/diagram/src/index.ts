@@ -15,7 +15,9 @@ export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';
 export {
   newDiagram,
+  type About,
   type Arrow,
+  type Datum,
   type Diagram,
   type DiagramFormat,
   type End,

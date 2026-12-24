@@ -28,6 +28,7 @@
 | `@soroe/soroe/blocks`                                  | Doc blocks for MDX                                                                                | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest plugin                                                                                     | `@storybook/addon-vitest`             |
 | `@soroe/soroe/bun-test`                                | `testAllStories`, `testStories`                                                                   | —                                     |
+| `@soroe/soroe/playwright`                              | `gotoStory`, for tests with Playwright                                                            | —                                     |
 | `@soroe/soroe/<renderer>`                              | `react`, `preact`, `vue`, `svelte`, `lit`, `hono`, `vanilla` renderers                            | `@storybook/<renderer>`               |
 | `@soroe/soroe/plugins/vue`, `/plugins/svelte`          | Bun plugins for `.vue` and `.svelte`                                                              | —                                     |
 | `@soroe/soroe/nextjs`, `/nuxt`, `/sveltekit`, `/astro` | Framework presets, plugins and mocks                                                              | `@storybook/nextjs` ...               |

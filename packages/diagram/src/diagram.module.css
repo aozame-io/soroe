@@ -134,6 +134,11 @@
   cursor: move;
 }
 
+/* Looked at only, over something with a link */
+.canvas[data-link] .paper [data-thing] {
+  cursor: pointer;
+}
+
 .canvas[data-tool="line"] .paper [data-thing],
 .canvas[data-tool="hand"] .paper [data-thing],
 .canvas[data-hand] .paper [data-thing] {

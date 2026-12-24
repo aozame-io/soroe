@@ -4,7 +4,16 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { around, empty, fromText, order, prices, signIn, sequence } from './sampleDiagram';
+import {
+  around,
+  empty,
+  fromText,
+  order,
+  prices,
+  services,
+  signIn,
+  sequence,
+} from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -156,6 +165,45 @@ export const Tables: Story = {
     if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
       await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
     await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
+  }),
+};
+
+/** “Insert a template” in the File menu has drawings to begin with. Those of the app, in `templates`, come first. */
+export const Templates: Story = {
+  args: {
+    label: 'New diagram',
+    defaultDiagram: empty,
+    templates: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await canvas.findByRole('navigation', { name: 'Pages' });
+    await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+    await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert a template' }));
+    const own = await canvas.findByRole('button', { name: 'Sign-in' });
+    await waitFor(() => expect(own).toBeEnabled());
+    await userEvent.click(canvas.getByRole('button', { name: 'Mind map' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(25));
+  }),
+};
+
+/** The names in the text are filled in with data. With `readOnly`, a click opens the link of a shape. */
+export const LinksAndData: Story = {
+  args: { label: 'Services', defaultDiagram: services },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(3));
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    const owner = await canvas.findByRole('textbox', { name: 'owner' });
+    await userEvent.clear(owner);
+    await userEvent.type(owner, 'Aoi');
+    await waitFor(() =>
+      expect(drawing.querySelector('[data-thing="shop"]')).toHaveTextContent('Aoi'),
+    );
   }),
 };
 

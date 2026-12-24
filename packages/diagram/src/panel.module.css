@@ -106,6 +106,13 @@
   align-items: center;
 }
 
+/* A name and its value, which take the room that the button leaves */
+.layer .row {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* A `Tool` with words in it */
 .layer .layer-name {
   display: block;
