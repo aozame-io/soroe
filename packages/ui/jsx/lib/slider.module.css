@@ -26,6 +26,10 @@
   inset: calc(50% - 2px) calc(var(--soroe-control-s) / 2);
   width: calc(100% - var(--soroe-control-s));
   height: 4px;
+  overflow: hidden;
+
+  /* Round ends: the picture is stretched, so the corners are cut here and not drawn in it */
+  border-radius: var(--soroe-radius-full);
   fill: var(--soroe-switch-off);
 }
 

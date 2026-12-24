@@ -10,6 +10,8 @@ import { lookOf, type LookProps } from '../look';
 import { useWords } from './context';
 import { FormValue } from './formValue';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, retryOf, type LoadProps } from './loadState';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
 import { Tags } from './tags';
@@ -17,28 +19,27 @@ import { useCombo } from './useCombo';
 
 import s from './choose.module.css';
 
-type FieldProps<T extends ListItem> = LookProps & {
-  /** Given by a `FormField`. */
-  id?: string;
-  'aria-label'?: string;
-  'aria-describedby'?: string | undefined;
-  invalid?: boolean;
-  required?: boolean;
-  disabled?: boolean;
-  placeholder?: string;
-  /** Its name in a form that is sent, with the `id` of what is chosen. */
-  name?: string;
-  /** What there is to choose. With `onSearch`, what was found for the words so far. */
-  items: readonly T[];
-  /** Finds the items elsewhere, such as on a server. Called for each change of the words. */
-  onSearch?: (text: string) => void;
-  /** `Searching`, while the items are on their way. */
-  loading?: string | undefined;
-  /** What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`. */
-  countText?: (count: number) => string;
-  /** The name of the button that opens the list: `Show the list`. */
-  openLabel?: string;
-};
+type FieldProps<T extends ListItem> = LookProps &
+  LoadProps & {
+    /** Given by a `FormField`. */
+    id?: string;
+    'aria-label'?: string;
+    'aria-describedby'?: string | undefined;
+    invalid?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    placeholder?: string;
+    /** Its name in a form that is sent, with the `id` of what is chosen. */
+    name?: string;
+    /** What there is to choose. With `onSearch`, what was found for the words so far. */
+    items: readonly T[];
+    /** Finds the items elsewhere, such as on a server. Called for each change of the words. */
+    onSearch?: (text: string) => void;
+    /** What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`. */
+    countText?: (count: number) => string;
+    /** The name of the button that opens the list: `Show the list`. */
+    openLabel?: string;
+  };
 
 /** The field with its list, for both of the components below. */
 function Field<T extends ListItem>(
@@ -51,7 +52,7 @@ function Field<T extends ListItem>(
   },
 ) {
   const words = useWords();
-  const { combo, value, selected, children, loading } = props;
+  const { combo, value, selected, children } = props;
   const { countText = words.found, openLabel = words.openList } = props;
   const { id, invalid = false, required = false, disabled = false, placeholder = '' } = props;
   const { size, accent, className, style } = props;
@@ -71,8 +72,8 @@ function Field<T extends ListItem>(
     setLabelOf((now) => (now.id === next.id && now.text === next.text ? now : next));
   }, [ownLabel, id]);
   const count = combo.shown.length;
-  const status = loading ?? countText(count);
-  const isEmpty = loading !== undefined || count === 0;
+  const state = loadState(words, props);
+  const status = state.said ?? countText(count);
   return (
     <span {...lookOf(s['choose'], { size, accent, className, style })}>
       {children}
@@ -116,15 +117,22 @@ function Field<T extends ListItem>(
           }
           aria-labelledby={labelOf.id}
           aria-multiselectable={props.multiple === true ? 'true' : undefined}
-          aria-busy={loading === undefined ? undefined : 'true'}
+          aria-busy={state.busy}
           selected={selected}
           onMouseDown={keepFocus}
         />
-        {isEmpty ? (
-          <div className={s['status']} aria-hidden="true">
-            {status}
+        {state.said === null ? (
+          count === 0 ? (
+            <div className={s['status']} aria-hidden="true">
+              {status}
+            </div>
+          ) : null
+        ) : (
+          // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- 押しても欄のフォーカスを保つだけ
+          <div onMouseDown={keepFocus}>
+            <LoadLine state={state} onRetry={props.onRetry} />
           </div>
-        ) : null}
+        )}
       </div>
       {/* Always there: a screen reader only reads what changes in an element it already knows */}
       <VisuallyHidden status>{open ? status : null}</VisuallyHidden>
@@ -146,6 +154,7 @@ export function ComboBox<T extends ListItem>({ value, onChange, ...props }: Comb
   const combo = useCombo<T>({
     items: props.items,
     onSearch: props.onSearch,
+    onNone: retryOf(props),
     onChoose: onChange,
     onEmptied: () => {
       if (value !== undefined) onChange(undefined);
@@ -177,6 +186,7 @@ export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
   const combo = useCombo<T>({
     items: field.items,
     onSearch: field.onSearch,
+    onNone: retryOf(field),
     keepOpen: true,
     onChoose: (item) => {
       const others = without(item.id);

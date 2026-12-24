@@ -220,7 +220,8 @@ export default function Cover() {
 The size of a `Heading` follows from its `level`. Choose the level by where it is in the page, not by how large it should be. One
 `level={1}` on each page, and none skipped.
 
-`Separator` is a line between two parts. Often space, or a heading, does it better.
+`Separator` is a line between two parts. Often space, or a heading, does it better. With a word in it
+(`<Separator>or</Separator>`), it stands between two ways to do the same thing.
 
 <!-- props: Heading -->
 

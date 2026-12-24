@@ -1,0 +1,98 @@
+/** @jsxImportSource #jsx */
+import { DiagramEditor, type DiagramEditorProps } from '@soroe/diagram/preact';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, waitFor } from '@soroe/soroe/test';
+
+import { inEnglish } from './language';
+import { empty, order, signIn } from './sampleDiagram';
+
+/**
+ * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
+ *
+ * - It comes from `@soroe/diagram`, a package of its own beside `@soroe/ui`
+ * - Drag from the arrow beside a chosen shape to another one to join them, or press the arrow to add a joined shape
+ * - Double-click a shape to write on it. The keyboard reaches everything too: Enter chooses the first shape, Tab the
+ *   next, and the arrow keys move it
+ * - What a file holds that the editor does not know stays in it when it is saved
+ * - Say in `label` what the drawing is, and give it a height with `className`
+ */
+const meta: Meta<DiagramEditorProps> = {
+  title: 'Diagrams/DiagramEditor',
+  component: DiagramEditor,
+  args: { label: 'Sign-in flow', defaultDiagram: signIn },
+  argTypes: {
+    diagram: { control: false },
+    defaultDiagram: { control: false },
+    words: { control: false },
+  },
+};
+export default meta;
+
+type Story = StoryObj<DiagramEditorProps>;
+
+export const Default: Story = {
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('Ellipse “Open the app”, 1 of 12'),
+    );
+  }),
+};
+
+/** A new drawing. A press on a shape in the list puts it in the middle, a mouse can drag it to its place. */
+export const Empty: Story = {
+  args: { label: 'New diagram', defaultDiagram: empty },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await canvas.findByRole('navigation', { name: 'Pages' });
+    // On a phone the list is closed at first
+    if (canvas.queryByRole('button', { name: 'Rectangle' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Rectangle' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(1));
+    // The drawing is drawn at once, the bar around it when the framework comes to it
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toBeEnabled());
+  }),
+};
+
+/** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
+export const Finding: Story = {
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+    await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
+    await userEvent.type(await canvas.findByRole('textbox', { name: 'Find a text' }), 'pass');
+    await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
+  }),
+};
+
+/** Containers hold shapes: drag one in or out, move them together, and fold the container with the sign at its title. */
+export const Containers: Story = {
+  args: { label: 'An order', defaultDiagram: order },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+    drawing.focus();
+    await userEvent.keyboard('{Enter}');
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
+  }),
+};
+
+/** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
+  play: inEnglish(async ({ canvas }) => {
+    await canvas.findByRole('button', { name: 'Zoom in' });
+    await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull();
+  }),
+};

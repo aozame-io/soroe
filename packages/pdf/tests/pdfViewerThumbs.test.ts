@@ -56,6 +56,15 @@ describe('the small pictures of the pages', () => {
     expect(thumbs()).toHaveLength(0);
   });
 
+  test('`show` of these tests waits for the column and its pictures too, however late the file arrives', async () => {
+    const late = fakeEngine(a4(4), { held: true });
+    setTimeout(late.arrive, 300);
+    await show({ engine: late.engine, thumbnails: 'open' });
+    expect(thumbs()).toHaveLength(4);
+    // Nothing is laid out here: the column is one pixel high, and two pictures wait below the first
+    expect(painted()).toEqual(['1', '2', '3']);
+  });
+
   test('a press goes to the page, and the page the reader is on is marked', async () => {
     await show({ thumbnails: 'open' });
     expect(thumb(1).getAttribute('aria-current')).toBe('page');

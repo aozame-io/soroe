@@ -48,6 +48,7 @@
   --soroe-motion-fast: 0.15s;
   --soroe-motion-slow: 0.25s;
   --soroe-motion-loop: 1.5s;
+  --soroe-motion-wait: 0.3s;
 
   /*
    * What the device covers at its edges: the notch, round corners, the bar to swipe home. Zero unless the

@@ -4,7 +4,11 @@ import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { isComposing, takeKey, type ListKeyEvent } from '../listNav';
+import { useWords } from './context';
 import { cellAfter, cellForKey, isTyped, type CellAt } from './gridCells';
+import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 
 import s from './dataGrid.module.css';
 
@@ -24,7 +28,7 @@ export type GridColumn<Row> = {
   end?: boolean;
 };
 
-export type DataGridProps<Row extends { id: string }> = {
+export type DataGridProps<Row extends { id: string }> = LoadProps & {
   /** What the rows are, for screen readers. */
   label: string;
   /** The first one names the row. */
@@ -32,6 +36,8 @@ export type DataGridProps<Row extends { id: string }> = {
   rows: readonly Row[];
   /** A cell was changed: put the text into the row, or refuse it by leaving the row as it is. */
   onEdit: (row: Row, column: string, value: string) => void;
+  /** Shown when there are no rows, and nothing is loading or failed: an `Empty`. */
+  empty?: ReactNode;
 };
 
 type Editing = { row: string; column: string; text: string };
@@ -48,6 +54,8 @@ const textOf = ({ target }: FieldEvent): string =>
  */
 export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) {
   const { label, columns, rows, onEdit } = props;
+  const state = loadState(useWords(), props);
+  const isEmpty = rows.length === 0 && state.said === null && props.empty !== undefined;
   const gridRef = useRef<HTMLTableElement>(null);
   const [at, setAt] = useState<CellAt>({ row: 0, column: 0 });
   const [editing, setEditing] = useState<Editing | undefined>(undefined);
@@ -229,6 +237,7 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- 矢印で動き、セルを編集する表（ARIA の grid）
         role="grid"
         aria-label={label}
+        aria-busy={state.busy}
       >
         <thead>
           <tr>
@@ -243,8 +252,20 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
           {rows.map((row, rowAt) => (
             <tr key={row.id}>{columns.map((column, i) => cell(row, column, rowAt, i))}</tr>
           ))}
+          {state.said === null && !isEmpty ? null : (
+            <tr>
+              <td colSpan={columns.length} className={cx(!isEmpty && s['state'])}>
+                {isEmpty ? (
+                  props.empty
+                ) : (
+                  <LoadLine state={state} onRetry={props.onRetry} block={rows.length === 0} />
+                )}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
+      <VisuallyHidden status>{state.said}</VisuallyHidden>
     </div>
   );
 }

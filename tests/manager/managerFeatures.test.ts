@@ -25,6 +25,8 @@ beforeAll(async () => {
   });
   const globalTypes = { theme: { toolbar: { items: ['light', 'dark'] } } };
   deliver({ type: 'previewReady', globalTypes, initialGlobals: {} }, booted.preview.win);
+  const told = { args: {}, initialArgs: {}, argTypes: {}, parameters: {}, storyGlobals: {} };
+  deliver({ type: 'storyPrepared', id: 'button--one', ...told }, booted.preview.win);
   await flush();
 });
 
