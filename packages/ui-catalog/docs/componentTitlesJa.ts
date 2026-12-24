@@ -128,6 +128,8 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Files that are being sent': '送っている途中のファイル',
   'Files that are being downloaded': 'ダウンロード中のファイル',
   'Drag to reorder': 'つかんで並べ替える',
+  'Moving anything': '何でも動かす',
+  'Handle to move something by': '動かすときの持ち手',
   'Row with actions behind it': '操作が後ろにある行',
   'Steps to install a web app': 'Web アプリを入れる手順',
   'Table to edit': '編集できる表',

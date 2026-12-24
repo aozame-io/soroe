@@ -1,0 +1,132 @@
+/* The hidden text for screen readers, and the lines, are placed from here, not from the page */
+.area,
+.area [data-drag-line] {
+  position: relative;
+}
+
+/* An item without a handle: a finger rests on it to lift it, and selects no text */
+.area [data-drag-item]:not([data-drag-locked], :has([data-drag-handle])) {
+  -webkit-touch-callout: none;
+  cursor: grab;
+  user-select: none;
+}
+
+summary.handle {
+  flex: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle:active,
+.area[data-drag-active] [data-drag-item][data-dragging] {
+  cursor: grabbing;
+}
+
+/* What follows the pointer is above the page, as the eye sees it */
+.area > [data-drag-preview] > * {
+  box-shadow: var(--soroe-shadow-m);
+  scale: 1.02;
+  transition:
+    scale var(--soroe-motion-fast) ease-out,
+    opacity var(--soroe-motion-fast) ease-out;
+}
+
+@starting-style {
+  .area > [data-drag-preview] > * {
+    scale: 1;
+  }
+}
+
+.area > [data-drag-preview] > [data-drag-chip] {
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  color: var(--soroe-text);
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.area > [data-drag-landing] > * {
+  scale: 1;
+}
+
+.area > [data-drag-refused] > * {
+  opacity: 0.45;
+}
+
+/* How many go along */
+.area > [data-drag-count]::after {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--soroe-space-s));
+  top: calc(-1 * var(--soroe-space-s));
+  min-width: 1.5rem;
+  padding-inline: var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  line-height: 1.5rem;
+  color: var(--soroe-on-accent);
+  text-align: center;
+  content: attr(data-drag-count);
+  background: var(--soroe-accent);
+  border-radius: var(--soroe-radius-m);
+}
+
+/* A place that takes what is over it */
+.area [data-drop-place][data-drag-over] {
+  outline: 2px solid var(--soroe-accent-mark);
+  outline-offset: 2px;
+}
+
+.area [data-drag-refused] {
+  cursor: not-allowed;
+}
+
+.area[data-drag-active] [data-dragging] {
+  opacity: 0.5;
+}
+
+/* Where it goes when it is let go, in a list that makes no room */
+.area [data-drag-line]:not(tr)::before {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+  background: var(--soroe-accent-mark);
+}
+
+.area [data-drag-line="top"]:not(tr)::before,
+.area [data-drag-line="bottom"]:not(tr)::before,
+.area [data-drag-line="into"]::before {
+  inset-inline: 0;
+  height: 2px;
+}
+
+.area [data-drag-line="top"]:not(tr)::before,
+.area [data-drag-line="into"]::before {
+  top: -1px;
+}
+
+.area [data-drag-line="bottom"]:not(tr)::before {
+  bottom: -1px;
+}
+
+.area [data-drag-line="start"]::before,
+.area [data-drag-line="end"]::before {
+  inset-block: 0;
+  width: 2px;
+}
+
+.area [data-drag-line="start"]::before {
+  inset-inline-start: -1px;
+}
+
+.area [data-drag-line="end"]::before {
+  inset-inline-end: -1px;
+}
+
+/* In a row of a table, anything of its own would be one more cell */
+.area tr[data-drag-line="top"] > * {
+  box-shadow: inset 0 2px var(--soroe-accent-mark);
+}
+
+.area tr[data-drag-line="bottom"] > * {
+  box-shadow: inset 0 -2px var(--soroe-accent-mark);
+}

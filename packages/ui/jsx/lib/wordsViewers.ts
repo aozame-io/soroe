@@ -22,6 +22,12 @@ export type ViewerWords = FontWords &
     nextHit: string;
     copyPath: string;
     notJson: (line: number, column: number) => string;
+    /** While the person points at what a comment is about, and the button for what is chosen already. */
+    pressCell: string;
+    pressValue: string;
+    commentOnPlace: (place: string) => string;
+    /** The place of a comment on the title of a column. */
+    columnTitle: (title: string) => string;
   };
 
 const english = (count: number, one: string, many = `${one}s`): string =>
@@ -45,6 +51,10 @@ export const enViewers: ViewerWords = {
   copyPath: 'Copy path',
   notJson: (line, column) =>
     `This is not valid JSON: line ${String(line)}, column ${String(column)}.`,
+  pressCell: 'Press the cell to comment on.',
+  pressValue: 'Press the value to comment on.',
+  commentOnPlace: (place) => `Comment on ${place}`,
+  columnTitle: (title) => `Title ${title}`,
 };
 
 const inJa = (count: number): string => count.toLocaleString('ja');
@@ -66,6 +76,10 @@ export const jaViewers: ViewerWords = {
   copyPath: 'パスをコピー',
   notJson: (line, column) =>
     `JSON として読めません。${String(line)} 行目の ${String(column)} 文字目に誤りがあります。`,
+  pressCell: 'コメントするセルを押してください。',
+  pressValue: 'コメントする値を押してください。',
+  commentOnPlace: (place) => `${place} にコメントする`,
+  columnTitle: (title) => `列見出し ${title}`,
 };
 
 const inZh = (count: number): string => count.toLocaleString('zh-Hans');
@@ -87,4 +101,8 @@ export const zhHansViewers: ViewerWords = {
   copyPath: '复制路径',
   notJson: (line, column) =>
     `不是有效的 JSON：第 ${String(line)} 行第 ${String(column)} 个字符处有误。`,
+  pressCell: '请点按要评论的单元格。',
+  pressValue: '请点按要评论的值。',
+  commentOnPlace: (place) => `评论 ${place}`,
+  columnTitle: (title) => `列标题 ${title}`,
 };

@@ -834,6 +834,36 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 開くのは `<Button opens="id">`、閉じるのは `<Button closes="id">` か Escape。JavaScript が無くても動く
 - 題は動詞で、これからすることを書く。ボタンは `DialogActions` に入れ、進むほうを最後に置く
 
+## components-dragarea
+
+自分で作った要素をドラッグで動かせるようにします。並べる要素に `dragList`、項目に `dragItem`、項目を受け取る場所に `dropPlace` で印を付けます。何が起きたかは `onMove` と `onDrop` で受け取り、`moveItems`、`moveBetween`、`moveInTree` で新しいデータを作れます。
+
+どの項目も、指、`DragHandle` の上での矢印キー、持ち手を押すと開くメニューでも動かせます。動いた先は読み上げソフトが読み上げます。
+
+## components-dragarea--default
+
+使う人が順番を決める一覧です。
+
+## components-dragarea--board-of-columns
+
+カードは列から列へ動きます。列そのものも並べ替えられます。`group` が 2 つを分けています。
+
+## components-dragarea--tree-of-pages
+
+項目の中に一覧があります。ページは、ほかのページの間にも、ページの上にも動かせます。
+
+## components-dragarea--selected-together
+
+押していくつか選び、そのうちの 1 つをドラッグすると、全部が一緒に動きます。星の付いたものはゴミ箱に入りません。
+
+## components-dragarea--rows-and-columns
+
+表では、行や列が入る場所に線が出ます。
+
+## components-dragarea--placed-freely
+
+置き場所のどこで離したかを `onDrop` が伝えます。矢印キーでも図形を動かせます。
+
 ## components-drawer
 
 `Dialog` の仲間です。開くのは `<Button opens={id}>`。
@@ -2436,6 +2466,65 @@ Excel のものではないファイルです。もう一度試しても同じ�
 
 日本の地図では、`focus` に地方の名前も書けます。`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu` の 8 つです。
 
+## maps-streetmap
+
+道が見えるまで拡大でき、自分の場所をピンで示せる地図です。
+
+- `@soroe/ui` とは別のパッケージ `@soroe/street-map` に入っている。地図を描くのは MapLibre で、アプリが `maplibre-gl` を一緒にインストールする。MapLibre は最初の地図が現れたときに読み込まれる
+- どこの地図を使うかは `map` で決める。書いた場所のほかからは何も読み込まない。この見本の町は架空のもので、このページの中に入っている
+- 地図の提供元はいつも隅に表示される。提供元を渡さないと OpenStreetMap と表示する
+- ピンには Tab キーで 1 回だけ止まり、矢印キーで次のピンへ動く。すべてのピンは一覧にもあるので、地図が見えなくても場所を探せる
+- 国ごとに色を塗る世界地図には、`@soroe/maps` の `WorldMap` を使う
+
+## maps-streetmap--details
+
+ピンを押すと吹き出しが開きます。中身は `details` で描きます。この見本では文とボタンを置いています。
+
+## maps-streetmap--many-pins
+
+2,000 本のピンです。近くにあるピンは 1 つにまとまって本数を示し、押すと拡大します。
+
+## maps-streetmap--list-of-places
+
+上のボタンでピンの一覧が開きます。`list="open"` にすると最初から出ます。一覧の場所を押すと、そのピンへ移動します。
+
+## maps-streetmap--where-you-are
+
+`location` を渡すと、使っている人の現在地に印が付きます。円の大きさは誤差の幅で、一覧には各場所までの距離が出ます。地図がブラウザーに現在地を尋ねることはありません。使う人が望んだときに、アプリが尋ねます。
+
+## maps-streetmap--refused
+
+`actions` に `LocationButton` を置くと、使っている人の現在地をブラウザーに尋ねます。分からなかったときは、理由を地図の上に表示します。この見本では必ず断られます。
+
+## maps-streetmap--in-a-long-page
+
+`polite` を付けると、ホイールと 1 本の指では地図の周りのページが動きます。長いページの途中に置く地図に使います。付けないと、先を読みたいだけの人も地図の上でスクロールが止まります。
+
+## maps-streetmap--loading
+
+地図を読み込んでいる間です。最初の 0.3 秒は何も表示しないので、すぐに出る地図では表示がちらつきません。
+
+## maps-streetmap--failure
+
+地図を読み込めなかったときです。場所の一覧はそのまま読めます。
+
+## maps-placefield
+
+場所を尋ねる欄です。地図を押すと、そこにピンが付きます。
+
+- 緯度と経度を書いて入れることもできるので、地図が見えなくても、マウスを使わなくても入力できる。キーボードでは矢印キーで地図を動かし、Enter キーで地図の中央にピンを付ける
+- `search` を渡すと、住所や名前で探す欄が付く。場所を探すのはアプリで、このパッケージは住所を知らず、どのサービスにも問い合わせない
+- 選ばれた場所は `onChange` に渡される。外されたときは `null` になる。`name` を付けると、フォームと一緒に送られる
+- `StreetMap` と同じ `@soroe/street-map` に入っていて、同じ `map` を渡す
+
+## maps-placefield--search
+
+`search` を渡すと、住所や名前で場所を探せます。「図書館」で試せます。検索するのは Enter キーかボタンを押したときで、1 文字ごとには検索しません。
+
+## maps-placefield--in-a-form
+
+フォームの中に置いた見本です。最初の場所を渡してあり、アプリのエラーの文が欄の下に出ています。
+
 ## maps-states-and-provinces
 
 1 つの国の州や省、地域の地図です。`WorldMap` の `map` に、その国の輪郭を渡して描きます。
@@ -2701,6 +2790,10 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 話に出す行に印を付けます。`line` を渡すと、その行までスクロールもします。
 
+## code-codeviewer--with-comments
+
+行に付いたコメント。コードを選ぶか、一覧のプラスを押してから行を押します。
+
 ## code-codeviewer--from-the-middle
 
 ファイルの途中の一部です。
@@ -2731,6 +2824,10 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 `git diff` の出力です。変えたファイル、新しいファイル、名前を変えたファイル、削除したファイル、画像が入っています。
 
+## code-diffviewer--with-comments
+
+レビューのときのように、変更点の行に付いたコメント。変更前か変更後のどちらかの文章に付きます。
+
 ## components-csvviewer
 
 CSV や TSV のファイルを表計算ソフトのように見せます。ファイルは変えません。
@@ -2748,6 +2845,10 @@ CSV や TSV のファイルを表計算ソフトのように見せます。フ�
 ## components-csvviewer--without-titles
 
 1 行目もデータのファイルです。列の名前は表計算ソフトと同じになります。
+
+## components-csvviewer--with-comments
+
+`comments` を渡すと、セルと見出しにコメントを付けられます。セルを選び、表の下の「コメント」を押します。コメントを保存するのはアプリです。新しいファイルに替えると、行ごと探し直します。セルが無くなっていたコメントは、そのことを示して一覧に残します。
 
 ## components-jsonviewer
 
@@ -2770,6 +2871,10 @@ JSON を開閉できるツリーで見せます。
 ## components-jsonviewer--mistake
 
 JSON ではないファイルです。誤りの場所を出します。
+
+## components-jsonviewer--with-comments
+
+`comments` を渡すと、値にコメントを付けられます。値を選び、ツリーの下の「コメント」を押します。新しいファイルに替えると、キーも隣の値も同じ所を探し直します。
 
 ## components-sheetview
 

@@ -833,6 +833,36 @@
 - 用 `<Button opens="id">` 打开，用 `<Button closes="id">` 或 Escape 关闭。没有 JavaScript 也能工作
 - 标题用动词写明接下来要做什么。按钮放进 `DialogActions`，表示继续的按钮放在最后
 
+## components-dragarea
+
+让你自己的元素可以拖放。用 `dragList` 标记列表，用 `dragItem` 标记项目，用 `dropPlace` 标记接收项目的位置。`onMove` 和 `onDrop` 告诉你发生了什么，`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。
+
+每个项目还可以用手指、`DragHandle` 上的方向键，以及按下手柄后打开的菜单来移动。屏幕阅读器会读出它移到了哪里。
+
+## components-dragarea--default
+
+由用户决定顺序的列表。
+
+## components-dragarea--board-of-columns
+
+卡片在列之间移动，列本身也可以排序。`group` 把两者分开。
+
+## components-dragarea--tree-of-pages
+
+列表在项目里面：页面可以放在其他页面之间，也可以放到某个页面上。
+
+## components-dragarea--selected-together
+
+点击选中几个，拖动其中一个，全部一起移动。带星的不能放进回收站。
+
+## components-dragarea--rows-and-columns
+
+在表格中，用一条线显示行或列会去哪里。
+
+## components-dragarea--placed-freely
+
+`onDrop` 说明在这个位置中的哪里松开。方向键可以推动图形。
+
 ## components-drawer
 
 `Dialog` 的同类组件。用 `<Button opens={id}>` 打开。
@@ -2431,6 +2461,65 @@
 
 在日本地图上，`focus` 也可以写地方的名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`。
 
+## maps-streetmap
+
+可以一直放大到街道、并标出你的地点的地图。
+
+- 它来自 `@soroe/street-map`，是 `@soroe/ui` 之外的独立包。地图由 MapLibre 绘制：应用一并安装 `maplibre-gl`，它在第一张地图出现时才加载
+- 用 `map` 指定地图的来源，不会从没有写明的地方加载任何内容。这里的小镇是虚构的，就在这个页面里
+- 地图的来源始终写在角落。没有写明来源时显示 OpenStreetMap
+- Tab 键在图钉上只停一次，方向键在图钉之间移动。所有图钉也在列表中，因此看不到地图也能找到地点
+- 要给各国着色的世界地图，请用 `@soroe/maps` 的 `WorldMap`
+
+## maps-streetmap--details
+
+按下图钉会打开气泡。`details` 绘制其中的内容：这里是一句话和一个按钮。
+
+## maps-streetmap--many-pins
+
+两千个图钉。靠得很近的会合并成一个并显示数量，按下后地图放大。
+
+## maps-streetmap--list-of-places
+
+上方的按钮打开图钉列表；`list="open"` 从一开始就显示它。按下列表中的地点会移动到对应的图钉。
+
+## maps-streetmap--where-you-are
+
+`location` 标出使用者的位置，圆圈的大小表示误差范围，列表会写出到每个地点的距离。地图不会向浏览器询问位置：由应用在使用者需要时询问。
+
+## maps-streetmap--refused
+
+在 `actions` 中放入 `LocationButton`，它会向浏览器询问使用者的位置，得不到时在地图上说明原因。此示例总是被拒绝。
+
+## maps-streetmap--in-a-long-page
+
+加上 `polite` 后，滚轮和单指移动的是地图周围的页面。适合放在长页面中间的地图，否则只想继续往下读的人会在地图上停住。
+
+## maps-streetmap--loading
+
+地图加载期间。最初 0.3 秒不显示任何内容，因此马上就能显示的地图不会闪烁。
+
+## maps-streetmap--failure
+
+地图无法加载时。地点列表仍然可以阅读。
+
+## maps-placefield
+
+询问地点的字段：按下地图，图钉就放在那里。
+
+- 也可以直接写纬度和经度，因此不需要看到地图，也不需要使用鼠标。用键盘时，方向键移动地图，Enter 键把图钉放在地图中央
+- 传入 `search` 会加上按地址或名称查找的字段。地点由应用查找：本包不含地址，也不会向任何服务查询
+- `onChange` 传入选中的地点，移除时传入 `null`。加上 `name` 后会随表单一起发送
+- 它与 `StreetMap` 一样来自 `@soroe/street-map`，使用相同的 `map`
+
+## maps-placefield--search
+
+传入 `search` 后，可以按地址或名称查找地点。可以试试“图书馆”。只有按 Enter 键或按钮时才查询，不会每输入一个字就查询。
+
+## maps-placefield--in-a-form
+
+放在表单中的示例，带有初始地点，应用的错误信息显示在字段下方。
+
 ## maps-states-and-provinces
 
 一个国家的州、省或地区的地图。把该国的轮廓作为 `map` 传给 `WorldMap` 来绘制。
@@ -2696,6 +2785,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 标出要讨论的行。传入 `line` 还会滚动到那一行。
 
+## code-codeviewer--with-comments
+
+行上的评论。选择一段代码，或先按列表中的加号再按某一行。
+
 ## code-codeviewer--from-the-middle
 
 文件中间的一段。
@@ -2726,6 +2819,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 `git diff` 的输出，其中有更改的文件、新文件、移动的文件、删除的文件和一张图片。
 
+## code-diffviewer--with-comments
+
+像审阅时那样，在更改的行上评论。每条评论都针对更改前或更改后的文本。
+
 ## components-csvviewer
 
 像电子表格一样显示 CSV 或 TSV 文件。文件只会被读取。
@@ -2743,6 +2840,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-csvviewer--without-titles
 
 第一行也是数据：各列的名称与电子表格相同。
+
+## components-csvviewer--with-comments
+
+传入 `comments` 后，可以对单元格和标题发表评论：选择单元格，再按表格下方的“评论”。评论由应用保存。换成较新的文件时，会连同所在的行重新查找；单元格已不存在的评论仍留在列表中，并会加以说明。
 
 ## components-jsonviewer
 
@@ -2765,6 +2866,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-jsonviewer--mistake
 
 不是 JSON：会指出位置。
+
+## components-jsonviewer--with-comments
+
+传入 `comments` 后，可以对值发表评论：选择一个值，再按树下方的“评论”。换成较新的文件时，会在相同的键下，按相邻的内容重新查找。
 
 ## components-sheetview
 

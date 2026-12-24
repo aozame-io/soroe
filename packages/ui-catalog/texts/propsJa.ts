@@ -1119,6 +1119,63 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The reader went to another sheet.': '読者が別のシートに移ったときに呼ばれます。',
   'The file is open: the names of its sheets, without the hidden ones.':
     'ファイルが開いたときに呼ばれます。隠していないシートの名前が渡されます。',
+  // StreetMap, PlaceField
+  'What the map is drawn from: tiles that are pictures (`{ tiles }`) or a style (`{ style }`). Nothing is loaded from anywhere the app does not name.':
+    '地図の元になるもの。画像のタイル（`{ tiles }`）かスタイル（`{ style }`）を渡します。アプリが書いた場所のほかからは何も読み込みません。',
+  'The same for the dark theme. Left out, the map stays as it is.':
+    'ダークテーマで使う地図。省くと、地図はそのままです。',
+  'The middle of the map. When it changes, the map goes there. Left out, the map shows all the pins.':
+    '地図の中央。変わると、地図がそこへ移動します。省くと、すべてのピンが見える範囲になります。',
+  'How near the map is: 0 is the whole world, 16 a few streets. When it changes, the map goes there.':
+    '地図の拡大の度合い。0 で世界全体、16 で道が数本見えるくらいです。変わると、地図がその大きさになります。',
+  'The furthest the map goes out: 0.': 'いちばん縮小したときの `zoom`。省くと 0。',
+  'The nearest the map goes in: 19.': 'いちばん拡大したときの `zoom`。省くと 19。',
+  'Where the person is. When it changes, the map goes there.':
+    '使っている人の現在地。変わると、地図がそこへ移動します。',
+  'Buttons of the app on the map, such as one that asks the browser where the person is.':
+    '地図の上に置くアプリのボタン。現在地をブラウザーに尋ねるボタンなど。',
+  'The wheel and one finger move the page and not the map: Ctrl or ⌘ with the wheel, or two fingers, move the map.':
+    'ホイールと 1 本の指では、地図ではなくページが動きます。地図は Ctrl か ⌘ とホイール、または 2 本の指で動かします。',
+  'There is no map. `error.kind` says why: `webgl`, `engine` or `map`.':
+    '地図を出せなかったときに呼ばれます。理由は `error.kind` に入ります（`webgl`、`engine`、`map`）。',
+  "The address of a copy of MapLibre's `maplibre-gl-worker.mjs`. A map with a `style` needs it.":
+    'MapLibre の `maplibre-gl-worker.mjs` のコピーのアドレス。`style` で描く地図に要ります。',
+  'What paints the map. Left out, MapLibre (`maplibre-gl`, which the app installs).':
+    '地図を描くもの。省くと MapLibre（アプリがインストールする `maplibre-gl`）。',
+  'A locale for the words and the distances, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と距離のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ here: 'Your van' }`.":
+    "部品の言葉の代わりに出す、アプリの言葉（`{ here: 'Your van' }` など）。",
+  'What the place is for, such as `Delivery address`: the name of the field.':
+    '何の場所かを書く、欄の名前（`Delivery address` など）。',
+  'The chosen place; `null` for none. Left out, the field keeps it.':
+    '選ばれている場所。無ければ `null`。省くと、欄が自分で覚えます。',
+  'The place at the start, where the field keeps it.': '欄が自分で覚えるときの、最初の場所。',
+  'A place was chosen, or `null` when it was taken away. `found` is the result of the search it came from.':
+    '場所が選ばれたときに呼ばれます。外されたときは `null` が渡されます。検索から選んだときは、その結果が `found` に入ります。',
+  'Finds places by an address or a name. The app asks a service for them, as this package knows none. Left out, there is no search. It is called when the person asks for it, not while they write.':
+    '住所や名前から場所を探す関数。このパッケージは住所を知らないので、アプリがサービスに問い合わせます。省くと検索の欄は出ません。呼ばれるのは検索を実行したときで、入力の途中では呼ばれません。',
+  'The name of the value in a form: it is sent as `35.6812, 139.7671`.':
+    'フォームで送るときの名前。値は `35.6812, 139.7671` の形で送られます。',
+  'What to do, before the person gets it wrong.': '間違える前に伝えておく、入力のしかた。',
+  'Why the place cannot be used, and what to do.': 'その場所を使えない理由と、どうすればよいか。',
+  'What the map is about, in a few words: its name for screen readers.':
+    '何の地図かを短く書きます。スクリーンリーダーが読む地図の名前になります。',
+  'The pins.': '地図に立てるピン。',
+  '`false` keeps pins that lie close together apart, up to 500 in sight.':
+    '`false` にすると、近くにあるピンを 1 つにまとめません。見えている範囲に 500 本までです。',
+  'The `id` of the pin whose bubble is open; `null` for none. Left out, the map keeps it.':
+    '吹き出しを開いているピンの `id`。無ければ `null`。省くと、地図が自分で覚えます。',
+  'A pin was chosen, on the map or in the list; `null` when its bubble was closed.':
+    '地図か一覧でピンが選ばれたときに呼ばれます。吹き出しを閉じたときは `null` が渡されます。',
+  'What the bubble of a pin says under its name. Left out, its `text`.':
+    'ピンの吹き出しで、名前の下に出すもの。省くとピンの `text`。',
+  "`false` takes away the button with the list of the pins; `'open'` shows the list from the start.":
+    "`false` でピンの一覧のボタンを外し、`'open'` で一覧を最初から出します。",
+  'The map came to rest, after a person or the app moved it: its middle, its zoom and its edges.':
+    '人かアプリが動かした地図が止まったときに呼ばれます。中央、`zoom`、端の緯度と経度が渡されます。',
+  'The map was pressed there, beside the pins; or Enter was, which means its middle.':
+    '地図の、ピンではない所が押されたときに呼ばれます。Enter キーなら地図の中央の場所が渡されます。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     'ピンの先が指す位置。省くと、コードの行の横に置くときのように、文字の並びの中に出ます。',
@@ -1873,6 +1930,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`false` leaves out the bar with the name and the buttons.':
     '`false` にすると、名前とボタンのバーを出しません。',
   'More buttons for the bar.': 'バーに足すボタン。',
+  'Comments on lines, which the app keeps: the threads, and what to do with a new one, a reply and the rest.':
+    '行に付けるコメント。保存するのはアプリです。スレッドと、新しいコメントや返信などを受け取る関数を渡します。',
   'Something of yours before the number of a line, such as a mark or a small button.':
     '行番号の前に置くもの。印や小さいボタンなど。',
   'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
@@ -1979,6 +2038,20 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Light in the dark theme too, for cells that bring their own colors.':
     'ダークテーマでも表を明るいままにします。自分の色を持つセルに使います。',
   'Words to mark in the cells.': 'セルの中で印を付ける言葉。',
+  'Comments on the cells: the app keeps them, and the viewer shows them.':
+    'セルへのコメント。保存するのはアプリで、ビューアーはそれを見せる。',
+  'Comments on the values: the app keeps them, and the viewer shows them.':
+    '値へのコメント。保存するのはアプリで、ビューアーはそれを見せる。',
+  'Something at the end of a cell, such as the pin of a comment. The titles are in row -1.':
+    'コメントの印など、セルの端に置くもの。見出しは -1 行目。',
+  'Another cell was chosen, with a press or the keys. The titles are in row -1.':
+    'クリックかキーで、別のセルが選ばれた。見出しは -1 行目。',
+  'While somebody is asked to point at a cell: the next press or Enter is for this.':
+    'セルを指すように頼んでいるあいだに渡す。次のクリックか Enter で選んだセルを受け取る。',
+  'Chooses a cell and brings it into sight, each time it is another object.':
+    '渡したセルを選び、見える所に出す。別のオブジェクトを渡すたびに動く。',
+  'Buttons for what is chosen, beside `Copy`.':
+    '選んでいるものに使うボタン。「コピー」の横に出る。',
   'Which column the rows are sorted by, for the arrow in its head.':
     '行を並べ替えている列。見出しの矢印に使います。',
   'The head of a column was pressed. Without it the heads only name the columns.':
@@ -2034,4 +2107,19 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'X での出方。`large` は文字の上に大きな画像、`small` は文字の横に正方形の画像。省くと、画像があれば `large`。',
   "The address of the page's oEmbed answer, for places that show the page itself.":
     'ページの oEmbed の応答のアドレス。ページそのものを埋め込んで見せる場所のためのもの。',
+  'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
+    '中に入れるもの。`dragList`、`dragItem`、`dropPlace` で印を付けた要素なら何でも入ります。ボタンをつかんで動かす項目には `DragHandle` を入れます。',
+  'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':
+    '項目が一覧の中の別の位置か、別の一覧に動いたときに呼ばれます。`moveItems`、`moveBetween`、`moveInTree` で新しいデータを作れます。',
+  'Called when items come onto a `dropPlace`, with where in it: a folder, a bin, a canvas.':
+    'フォルダ、ゴミ箱、キャンバスなどの `dropPlace` に項目が落とされたときに呼ばれます。その中のどこに落ちたかも受け取ります。',
+  'The ids of the selected items: who drags one of them takes all along.':
+    '選んである項目の id。そのうちの 1 つをドラッグすると、全部が一緒に動きます。',
+  'Whether these items may go to the list or the place with this id. Left out, all may.':
+    'この id の一覧や置き場所に、これらの項目を動かしてよいか。省くと、どこへでも動かせます。',
+  'How it shows where an item goes. `room`: the item follows the pointer, and the others make way. `line`: nothing moves until it is let go, for long texts. A table always has the line.':
+    '項目が入る場所の見せ方。`room` では項目がポインターに付いて動き、ほかの項目が場所を空けます。`line` では離すまで何も動きません。長い文章が並ぶときに使います。表ではいつも線になります。',
+  'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
+    '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
+  'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
 };
