@@ -152,7 +152,7 @@ The browser goes by the name of the file, so look at the content on the server.
 ### Files on their way
 
 `UploadList` shows the files that were chosen: how far each has come, which ones failed, and buttons to stop, to try again and to take away. It sends
-nothing. Your code does that, and tells it with `busy`, `progress` and `error`.
+nothing. Your code does that, and tells it with `busy`, `progress`, `done` and `error`.
 
 ```tsx file=src/Attachments.tsx live=330
 import { DropZone, Stack, UploadList, type Upload } from '@soroe/ui/react';
@@ -162,7 +162,7 @@ export default function Attachments() {
   const [items, setItems] = useState<Upload[]>([
     { id: 'plan', name: 'plan.pdf', detail: '2.4 MB', busy: true, progress: 0.4 },
     { id: 'photo', name: 'photo.png', error: 'The connection was lost.' },
-    { id: 'budget', name: 'budget.xlsx', detail: '48 KB' },
+    { id: 'budget', name: 'budget.xlsx', detail: '48 KB', done: true },
   ]);
   const remove = (gone: Upload) => setItems((all) => all.filter(({ id }) => id !== gone.id));
   const send = (again: Upload) =>
@@ -196,6 +196,7 @@ export default function Attachments() {
 ```
 
 - `progress` goes from 0 to 1. Without it a ring turns, for when the size is not known
+- `done` puts a check on a file that arrived. Leave it out while a file is only chosen and not sent
 - What arrived and what failed is said to screen readers once
 - People can add files while others are on their way. Where that must not be, give the `DropZone` `busy`: it takes no more, and keeps the focus
 

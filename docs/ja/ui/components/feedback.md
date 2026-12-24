@@ -201,6 +201,7 @@ export default function Report() {
 
 `DownloadStatus` はボタンの並びのような狭い場所に 1 つだけ見せる部品です。アプリが自分で取ってくるなら、`readFile` が `Response` を読みながら届いた量を
 伝え、`saveFile` が保存します。部品に自分の `items` を渡しても構いません。大きさが分からない間は `progress` を省きます。
+届いたら `done` を渡すと、チェックが付きます。
 
 <!-- props: DownloadList DownloadStatus Download -->
 
@@ -516,4 +517,4 @@ await Bun.write('public/offline.html', `<!doctype html>${page.toString()}`);
 従います。ファイルは全部の部品のスタイルを含むので、100 KB ほどになります。500 のときはサーバーがこのファイルを送り、オフラインのときのためには
 サービスワーカーに持たせておきます。
 
-<!-- translated from: 42b40dd2e1d9 -->
+<!-- translated from: c63f6184c42d -->

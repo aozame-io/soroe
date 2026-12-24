@@ -149,7 +149,7 @@ export default function Pictures() {
 ### 正在上传的文件 {#files-on-their-way}
 
 `UploadList` 显示选中的文件：每个文件上传了多少、哪些失败了，以及停止、重试和移除的按钮。它本身不发送任何内容，发送由你的代码完成，
-并通过 `busy`、`progress` 和 `error` 告诉它状态。
+并通过 `busy`、`progress`、`done` 和 `error` 告诉它状态。
 
 ```tsx file=src/Attachments.tsx live=330
 import { DropZone, Stack, UploadList, type Upload } from '@soroe/ui/react';
@@ -159,7 +159,7 @@ export default function Attachments() {
   const [items, setItems] = useState<Upload[]>([
     { id: 'plan', name: 'plan.pdf', detail: '2.4 MB', busy: true, progress: 0.4 },
     { id: 'photo', name: 'photo.png', error: 'The connection was lost.' },
-    { id: 'budget', name: 'budget.xlsx', detail: '48 KB' },
+    { id: 'budget', name: 'budget.xlsx', detail: '48 KB', done: true },
   ]);
   const remove = (gone: Upload) => setItems((all) => all.filter(({ id }) => id !== gone.id));
   const send = (again: Upload) =>
@@ -193,9 +193,10 @@ export default function Attachments() {
 ```
 
 - `progress` 的范围是 0 到 1。不知道大小时可以省略，这时会显示转动的圆环
+- `done` 会给已到达的文件加上对勾。只是选中、还没有发送的文件不要传
 - 已到达和失败的文件会向屏幕阅读器播报一次
 - 其他文件正在上传时，仍然可以添加文件。如果不允许这样做，请给 `DropZone` 传入 `busy`：它不再接收文件，并保留焦点
 
 <!-- props: UploadList Upload -->
 
-<!-- translated from: 778931c7118a -->
+<!-- translated from: 0d1476bc33c2 -->

@@ -41,6 +41,21 @@ describe('files that are sent', () => {
     const ids = Object.values(calls).map((fn) => fn.mock.calls.map(([item]) => item.id));
     expect(ids).toEqual([['a', 'b'], ['c'], ['c', 'd']]);
   });
+  test('a check stands only on what arrived: not on what is chosen, on its way or refused', () => {
+    const a = { id: 'a', name: 'a.png', detail: '2 MB' };
+    const shown = (item: Partial<Upload>): string[] => {
+      draw(ui.UploadList, { ...list, items: [{ ...a, ...item }] });
+      const said = texts('.soroe-done');
+      clear();
+      return said;
+    };
+    expect(shown({ done: true })).toEqual(['Uploaded']);
+    expect(shown({ done: true, detail: undefined })).toEqual(['Uploaded']);
+    expect(shown({})).toEqual([]);
+    // Sent again with the old state still in it
+    expect(shown({ done: true, busy: true })).toEqual([]);
+    expect(shown({ done: true, error: 'Too large.' })).toEqual([]);
+  });
   test('is said in the language of the app', async () => {
     const WORDS = { ja: ui.ja, zh: ui.zhHans };
     const InLanguage = ({ locale, items }: { locale: string; items: readonly Upload[] }) =>

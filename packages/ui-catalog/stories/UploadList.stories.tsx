@@ -12,6 +12,7 @@ import { inEnglish } from './language';
  *
  * - `busy` with a `progress` from 0 to 1 shows a bar. Without a `progress`, a ring turns
  * - `error` says why a file did not arrive. With `onRetry` it gets a button that sends it again
+ * - `done` puts a check on a file that arrived. Leave it out while a file is only chosen
  * - `onCancel` stops a file on its way, `onRemove` takes one off the list
  * - What arrived and what failed is said to screen readers once. It sends nothing: the app does
  */
@@ -26,7 +27,7 @@ const FILES: Upload[] = [
   { id: 'plan', name: 'plan.pdf', detail: '2.4 MB', busy: true, progress: 0.4 },
   { id: 'notes', name: 'notes.txt', detail: '3 KB', busy: true },
   { id: 'photo', name: 'photo.png', error: 'The connection was lost.' },
-  { id: 'budget', name: 'budget.xlsx', detail: '48 KB' },
+  { id: 'budget', name: 'budget.xlsx', detail: '48 KB', done: true },
 ];
 
 function Kept({ items: first, ...props }: UploadListProps) {
@@ -50,6 +51,7 @@ export const Default: StoryObj<UploadListProps> = {
   render: (args) => <Kept {...args} items={FILES} />,
   play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('progressbar', { name: 'Uploading plan.pdf' })).toBeVisible();
+    await expect(canvas.getByText('Uploaded')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Try again, photo.png' }));
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Cancel the upload of photo.png' })).toHaveFocus(),
@@ -69,7 +71,9 @@ function Sending({ label }: { label: string }) {
       setItems((all) =>
         all.map((item) => {
           const progress = Math.min(1, (item.progress ?? 0) + 0.25);
-          return item.busy === true ? { ...item, progress, busy: progress < 1 } : item;
+          return item.busy === true
+            ? { ...item, progress, busy: progress < 1, done: progress === 1 }
+            : item;
         }),
       );
     }, 150);
