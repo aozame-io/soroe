@@ -3,7 +3,7 @@
  * ./calc.ts. Here a number only gets the point, the minus sign, the digits and the grouping of a language.
  */
 import { shownText, type CalcKey, type CalcOperator, type CalcState } from './calc';
-import { round, SHOWN, toText } from './decimal';
+import { toShow, toText } from './decimal';
 
 /** The signs on the keys and in the line above the number. */
 export const OPERATOR_SIGNS: Record<CalcOperator, string> = {
@@ -76,5 +76,5 @@ export const shownNumber = (state: CalcState, locale: string | undefined): strin
 /** The line above the number: what waits for its right side, as `12 +`. Empty when nothing waits. */
 export function waiting(state: CalcState, locale: string | undefined): string {
   if (state.stored === undefined || state.operator === undefined) return '';
-  return `${formatNumber(toText(round(state.stored, SHOWN)), locale)} ${OPERATOR_SIGNS[state.operator]}`;
+  return `${formatNumber(toText(toShow(state.stored)), locale)} ${OPERATOR_SIGNS[state.operator]}`;
 }

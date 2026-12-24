@@ -11,6 +11,7 @@ import {
   negate,
   parse,
   round,
+  toShow,
   SHOWN,
   subtract,
   toText,
@@ -179,8 +180,7 @@ export function press(state: CalcState, key: CalcKey): CalcState {
 }
 
 /** The display as plain text with `.` as the point: what was typed, or the result in 12 digits. */
-export const shownText = (state: CalcState): string =>
-  state.entry ?? toText(round(state.value, SHOWN));
+export const shownText = (state: CalcState): string => state.entry ?? toText(toShow(state.value));
 
 /** All the keys of a sum, one after the other, from a cleared calculator. */
 export const pressAll = (keys: readonly CalcKey[], from: CalcState = CLEARED): CalcState =>

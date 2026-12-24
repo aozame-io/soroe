@@ -108,6 +108,13 @@ describe('the keys of the calculator', () => {
     expect(after('1/3*3=')).toBe('1');
     expect(after('2/3=')).toBe('0.666666666667');
   });
+  test('show at most 12 places after the point, and keep the rest', () => {
+    expect(after('1/999999999999=')).toBe('0.000000000001');
+    expect(after('1/3/1000=')).toBe('0.000333333333');
+    expect(after('0.00000000001/100=')).toBe('0');
+    expect(after('0.00000000001/100=*100=')).toBe('0.00000000001');
+    expect(waiting(pressAll(keys('1/999999999999+')), 'en')).toBe('0.000000000001 +');
+  });
   test('say why there is no number, until C', () => {
     expect(after('1/0=')).toBe('divide');
     expect(after('1/0+')).toBe('divide');

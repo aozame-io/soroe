@@ -52,6 +52,14 @@ export function round(value: Decimal, significant: number): Decimal {
   return make((value.digits < 0n ? -1n : 1n) * (whole + up), value.scale - drop);
 }
 
+/** What stands in the display: `SHOWN` digits, and no more than that many places after the point. */
+export function toShow(value: Decimal): Decimal {
+  const cut = round(value, SHOWN);
+  const over = cut.scale - SHOWN;
+  // Every digit is past the last place when there are fewer of them than are cut
+  return over > lengthOf(cut.digits) ? ZERO : round(cut, lengthOf(cut.digits) - Math.max(0, over));
+}
+
 export const negate = (a: Decimal): Decimal => ({ digits: -a.digits, scale: a.scale });
 
 export function add(a: Decimal, b: Decimal): Decimal {
