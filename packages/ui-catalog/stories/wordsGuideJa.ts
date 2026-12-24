@@ -24,5 +24,7 @@ export const jaGuide = {
   'Four digits. It is on the back of your badge.': '4 桁の数字です。社員証の裏に書いてあります。',
   'Once approved, only accounting can change it.': '承認したあとは、経理だけが変更できます。',
   'Cost center': '部門コード',
+  'It takes a minute.': '1 分で終わります。',
+  'Edit the guide': 'ガイドを編集する',
   Approve: '承認する',
 };

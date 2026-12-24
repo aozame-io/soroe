@@ -2058,6 +2058,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'What it is so far: `[]` for a new one. All of it can be kept as JSON, and given to a `Guide`.':
+    'いまの手順。新しく作るときは `[]`。すべて JSON で保存でき、そのまま `Guide` に渡せる。',
+  'Called with every change, also while somebody types. Keeping it is up to the app.':
+    '文字の入力中も含めて、変えるたびに呼ばれる。保存はアプリが行う。',
   'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
     '案内する手順。並べた順に進みます。マークアップの入った `text` と関数の `target` を使わなければ、JSON で書けます。',
   'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
