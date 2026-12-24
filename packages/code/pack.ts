@@ -10,25 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { generateDtsBundle } from 'dts-bundle-generator';
 
 import { FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
+import { onlyUsed } from '../ui/dtsImports';
 import { buildCode } from './build';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
-
-/**
- * Without the names that nothing uses. The type of `codeFiles` comes from `@soroe/ui`, and with it the
- * imports of the files it is in: `JSX` twice, from two places, which TypeScript refuses.
- */
-function onlyUsed(dts: string): string {
-  const imports = /^import \{ (?<names>[^}]+) \} from (?<from>.+);$/gmu;
-  const rest = dts.replaceAll(imports, '');
-  return dts.replaceAll(imports, (_, names: string, from: string) => {
-    const used = names
-      .split(', ')
-      .filter((name) => new RegExp(`(?<![.\\w])${name}\\b`, 'u').test(rest));
-    return used.length === 0 ? '' : `import { ${used.join(', ')} } from ${from};`;
-  });
-}
 
 /** The declarations of the viewer in one file, with the types of the framework. */
 async function declarations(framework: Framework, temp: string): Promise<string> {
