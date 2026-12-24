@@ -1,11 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** The device's tools in the size bar, and what is dragged to turn it (./deviceTilt.ts). */
+/** The device's tools in the size bar, and what is dragged to turn it (#ui/deviceTilt). */
 import { AngleIcon, DevicesIcon, Rotate3dIcon } from '#icons';
-import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
+import { type Angle, angleId, ANGLES, isFront } from '#ui/deviceTilt';
+import { Icon, ToolButton, ToolSelect, TurnPad } from '#ui/jsx';
 
 import { t } from '../../i18n';
-import { type Angle, angleId, ANGLES, isFront, MAX_ANGLE } from '../canvas/deviceTilt';
 
 import s from '../canvas/viewportFrame.module.css';
 
@@ -72,29 +72,18 @@ export function DeviceTools(props: DeviceToolsProps) {
   );
 }
 
-type TurnPadProps = {
-  angle: Angle;
-  onDrag: (e: PointerEvent) => void;
-  onKey: (e: KeyboardEvent) => void;
-  onReset: () => void;
-};
+type DeviceTurnPadProps = Pick<DeviceToolsProps, 'angle' | 'onAngle'>;
 
-/** Lies over the device while it is turned by hand. A slider for both ways, and its text says both. */
-export function TurnPad({ angle, onDrag, onKey, onReset }: TurnPadProps) {
+/** Lies over the device while it is turned by hand. */
+export function DeviceTurnPad({ angle, onAngle }: DeviceTurnPadProps) {
   return (
-    <div
-      class={s['turn-pad']}
-      role="slider"
-      tabIndex={0}
+    <TurnPad
+      className={s['turn-pad']}
+      angle={angle}
+      onAngle={onAngle}
+      label={t('Turn the device')}
+      angleText={angleText(angle)}
       title={t('Drag or use the arrow keys to turn, double-click or Home for the front')}
-      aria-label={t('Turn the device')}
-      aria-valuemin={-MAX_ANGLE}
-      aria-valuemax={MAX_ANGLE}
-      aria-valuenow={angle.y}
-      aria-valuetext={angleText(angle)}
-      onPointerDown={onDrag}
-      onKeyDown={onKey}
-      onDblClick={onReset}
     />
   );
 }

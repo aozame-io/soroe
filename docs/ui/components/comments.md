@@ -119,7 +119,7 @@ characters on each side, in `place.quote`. The viewer looks for them in the file
   other surroundings are left, the comment stays in the list, which says that its place is no longer in the file.
 
 A comment on a point of a page has no words to go by: it stays at the same point of the same page, whatever is
-there now.
+there now. A point on a [3D model](../model.md) stays too, as long as something of the model is there.
 
 In a table and in JSON the words are the text of the cell or the value, and what is around it are its neighbours in the
 same row or object. So a comment on a `0` goes with its row when others are put before it, and is not put on the `0` of

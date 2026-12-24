@@ -17,6 +17,13 @@
   border-radius: var(--soroe-radius-m);
 }
 
+/* In a FilePreview, which has the height and the frame */
+.viewer.fills {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
 .name > strong {
   font-size: var(--soroe-text-l);
   font-weight: var(--soroe-weight-bold);

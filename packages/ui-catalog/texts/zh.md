@@ -879,6 +879,38 @@
 - 用 `<Button opens="id">` 打开，用 `<Button closes="id">` 或 Escape 关闭。没有 JavaScript 也能工作
 - 标题用动词写明接下来要做什么。按钮放进 `DialogActions`，表示继续的按钮放在最后
 
+## components-deviceframe
+
+用手机、平板、笔记本电脑或显示器的图形，把图片或应用的一部分框起来。可用于介绍应用的页面，或查看应用在手机上的样子。
+
+- `device` 传入列表中 83 种机型的 id，或屏幕的尺寸
+- 里面的内容先按真实屏幕的大小排版，再随设备一起缩小
+- `angle` 从其他角度展示。传入 `onAngle` 后，用户可以拖动或用方向键转动它
+
+## components-deviceframe--default
+
+手机里的应用的一部分。
+
+## components-deviceframe--kinds
+
+同一个应用放在四种屏幕上。
+
+## components-deviceframe--landscape
+
+横放时，原来在屏幕上方的部分来到左边。
+
+## components-deviceframe--angled
+
+从其他角度看。
+
+## components-deviceframe--turnable
+
+拖动或用方向键转动。双击或按 Home 键回到正面。
+
+## components-deviceframe--pick-device
+
+`devices` 是机型列表，可用来做自己的菜单。
+
 ## components-dragarea
 
 让你自己的元素可以拖放。用 `dragList` 标记列表，用 `dragItem` 标记项目，用 `dropPlace` 标记接收项目的位置。`onMove` 和 `onDrop` 告诉你发生了什么，`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。
@@ -1562,6 +1594,41 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-photocamera
+
+用设备的相机拍照：收据、包裹、仪表等。
+
+- 第一次使用时，浏览器会在按下按钮之后询问是否允许使用相机
+- 用户先查看照片，再决定使用还是重新拍摄。加上 `continuous` 后，每张照片会立即交出，相机保持打开
+- `onPhoto` 把照片交给应用：`blob` 以及它的 `width` 和 `height`。不会发送到任何地方
+- 补光灯按钮和切换相机的按钮只在设备支持时显示
+- 没有相机时，会显示原因和接下来该做什么。请始终留有别的办法，例如选择文件
+
+本页的故事不会使用你的相机，而是用一幅画代替。
+
+## components-photocamera--started
+
+加上 `autoStart` 后会自动开始：用于按下按钮后打开的对话框。
+
+## components-photocamera--refused
+
+用户拒绝时。原因和接下来该做什么会作为警告显示。要换成别的文字，请传入 `errors`。
+
+## components-codescanner
+
+用设备的相机读取二维码或条形码：门票、商品、包裹等。
+
+- `onScan` 把 `text` 和 `kind` 交给应用。任何人都可以打印码，所以打开网址之前请先检查内容
+- 读到第一个码后相机会关闭。加上 `continuous` 后会保持打开，等待下一个码
+- 在 `kinds` 中写明预期的种类：越少读取越快，出错也越少
+- Android 和 Mac 上的 Chrome 自己能读取码。对于其他浏览器，例如 iPhone 上的所有浏览器，用 `loadDetector` 加载读取库。写法见指南
+
+本页的故事不会使用你的相机，而是用一张门票的图画代替。
+
+## components-codescanner--continuous
+
+加上 `continuous` 后相机保持打开，可以一个接一个地扫描商品。
 
 ## components-locationbutton
 
@@ -2263,6 +2330,44 @@
 ## markdown-richtexteditor--in-a-form
 
 放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让 Markdown 随表单一起提交。
+
+## 3d-modelviewer
+
+以应用的外观显示 3D 模型，读者可以旋转它并从近处观看。支持 GLB 和 glTF、STL、OBJ、PLY 和 3MF。
+
+- 它来自 `@soroe/model`，是 `@soroe/ui` 之外的独立包。模型由 three.js 读取和绘制：应用一并安装 `three`，它在第一个模型出现时才加载
+- 在 `label` 中写明模型是什么。读屏软件看不到图像：它会读出 `label`，并在每次旋转后读出现在从哪里看
+- 拖动可以旋转，按住 Shift 或用右键拖动可以移动，在某个位置按两次可以看向那里。在按下模型之前，滚轮滚动页面；之后用于缩放
+- 方向键旋转，按住 Shift 则移动，`+` 和 `-` 缩放，Home 回到最初的视角
+- 模型不会自己动。文件中的动画由按钮开始
+
+## 3d-modelviewer--front
+
+`view` 是某一侧的名称，或自定义的相机：`{ turn, tilt, distance, target }`。
+
+## 3d-modelviewer--for-printing
+
+STL 没有颜色和单位，并且以 z 为上。如果模型横躺着，可以用 `up` 调整。
+
+## 3d-modelviewer--point-cloud
+
+没有面的 PLY 是点云，扫描仪会写出这样的文件。
+
+## 3d-modelviewer--details
+
+工具栏末尾的按钮会显示格式、尺寸以及要绘制的数量。
+
+## 3d-modelviewer--with-comments
+
+传入 `comments` 后，可以对模型上的位置发表评论：先按列表中的加号，再按位置。旋转模型时标记留在原处，转到背后时会变淡。选择评论会回到发表时的视角。在较新的文件中，如果那里已没有模型的表面，评论仍留在列表中，并会加以说明。
+
+## 3d-modelviewer--loading
+
+模型到达之前的显示。
+
+## 3d-modelviewer--failure
+
+不是模型的文件。
 
 ## components-comments
 

@@ -1203,6 +1203,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The file. It gets the height and the width that the list leaves.':
     'ファイルの表示。一覧を除いた残りの幅と高さを使います。',
   // PdfViewer
+  'Comments on the model, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    'モデルへのコメント。アプリが保存しているスレッドと、新しいコメントや返信などを受け取る関数を渡します。省くと、コメントの機能は何も出ません。',
   'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
     'ファイルへのコメント。アプリが保存しているスレッドと、新しいコメントや返信などを受け取る関数を渡します。省くと、コメントの機能は何も出ません。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
@@ -1979,6 +1981,24 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '名前と数の言語。省くと、アプリの言語になります。',
   'For its place on the page, such as the height: what does not fit scrolls.':
     '高さなど、ページの中での置き方。入りきらない部分はスクロールします。',
+  'The model: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'モデルのアドレスか、バイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡してください。',
+  'What the model shows, in a few words: a screen reader says it in place of the picture.':
+    '何のモデルかを短く書いたもの。読み上げソフトが絵の代わりに読みます。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
+    'モデルを見る向き。向きの名前か、自分で決めたカメラを渡します。変わると、ビューアーはそこへ移ります。省くと `corner`。',
+  'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
+    'ファイルの中でどちらが上か。モデルが横倒しになるときに使います。省くと STL と 3MF は `z`、ほかは `y`。',
+  "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":
+    'three.js の `draco/` のコピーを置いたフォルダのアドレス。Draco で圧縮した glTF に使います。',
+  'The model is there: its size, how many triangles it has, its animations.':
+    'モデルを読み込めたときに、大きさ、三角形の数、アニメーションを渡して呼ばれます。',
+  'The model could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `parts`…':
+    'モデルを表示できなかったときに呼ばれます。理由は `error.kind` に入ります（`missing`、`network`、`invalid`、`parts` など）。',
+  'What reads and draws the model. Left out, three.js (`three`, which the app installs).':
+    'モデルを読んで描くもの。省くと three.js（アプリがインストールする `three`）。',
+  "Words of your own in place of ours: `{ details: 'About it' }`.":
+    "用意された言葉の代わりに使う言葉。例: `{ details: 'About it' }`",
   'The text that is copied, or a function that makes it once the button is pressed.':
     'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -2136,6 +2156,61 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
   'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
+  'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
+    '一覧にある機種の id。`iphone18pro`、`pixel11`、`macbookair13` など。一覧にない機種では、画面の大きさを渡します。`devices` に全機種が名前付きで入っています。',
+  'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
+    '画面に映すもの。写真、動画、`<iframe>` は画面いっぱいに広がります。ほかのものは本物と同じ大きさの画面に並び、端末と一緒に縮みます。',
+  'A phone or a tablet on its side.': 'スマートフォンやタブレットを横にします。',
+  'How wide the whole device is drawn, in pixels. Left out, it is as large as its screen says. It is never wider than its place on the page.':
+    '端末全体を描く幅（px）。省くと、画面の大きさから決まる実寸になります。置いた場所の幅は超えません。',
+  'The color of the screen where nothing is on it, and of the strip beside the camera of a phone.':
+    '画面の何もない所と、スマートフォンのカメラの横の帯の色。',
+  'The side it is seen from: `left`, `right`, `above`, `below` or `corner`, or degrees up to 75. `x` tips it, more than 0 faces up; `y` turns it, more than 0 faces right.':
+    'どこから見るか。`left`、`right`、`above`、`below`、`corner` か、75 までの角度。`x` は上下の傾きで、0 より大きいと上を向きます。`y` は左右の向きで、0 より大きいと右を向きます。',
+  'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
+    '使う人がドラッグか矢印キーで向きを変えられるようにします。新しい `angle` を渡して呼ばれます。渡している間は、端末を押すと向きが変わり、画面の中のものは押せません。',
+  'The camera to begin with: `back`.': '最初に使うカメラ。省くと `back` です。',
+  'Another place the picture comes from, in place of the camera: for a test, or for an app in a shell of its own.':
+    'カメラの代わりに使う映像。テストや、独自の枠の中で動くアプリに使います。',
+  'The kinds to look for. Fewer are read faster, and with fewer mistakes. Else QR codes and the barcodes on goods and parcels.':
+    '探すコードの種類。少ないほど速く読め、読み違いも減ります。省くと、QR コードと、商品や荷物のバーコードを探します。',
+  'Makes a reader for the browsers that have none, such as every one on an iPhone. It is called only there.':
+    'iPhone のすべてのブラウザーのように、自分でコードを読み取れないブラウザーのために、読み取るものを作る関数。そうしたブラウザーでだけ呼ばれます。',
+  'What is scanned, for screen readers: `Ticket`.':
+    '何を読み取るか。読み上げソフトが読みます。例: `Ticket`',
+  'Gets what was read. Anyone can print a code: check it before you open an address or add a product.':
+    '読み取った内容を受け取ります。コードは誰でも印刷できるので、アドレスを開いたり商品を足したりする前に確かめてください。',
+  'Told why nothing can be read. The words are shown here already.':
+    '読み取れない理由を受け取ります。理由の文はこの部品がもう出しています。',
+  'Stays on for the next code: for a list of products. The same code counts again once it was out of sight for 2 seconds.':
+    '読み取ったあともカメラを映したままにします。商品を続けて読むときに使います。同じコードは、2 秒間映らなければまた数えます。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Scan` opened.':
+    'ページに置かれたときに自動で始めます。`Scan` のボタンで開いたダイアログの中で使います。',
+  "Other words for the reasons: `{ noReader: 'Type the number of the ticket.' }`.":
+    "理由ごとの文を変えます。例: `{ noReader: 'Type the number of the ticket.' }`",
+  'The text of the button that starts: `Scan a code`.':
+    '始めるボタンの文字。省くと `Scan a code` です。',
+  'The line below the picture: `Hold the code inside the frame`.':
+    '映像の下に出る文。省くと `Hold the code inside the frame` です。',
+  'The size of the picture to ask for, in pixels: 1,920 by 1,080. The browser gives the nearest it has.':
+    'カメラに求める映像の大きさ。単位はピクセルで、省くと 1,920 × 1,080 です。ブラウザーはいちばん近い大きさを使います。',
+  'Told why there is no camera.': 'カメラを使えない理由を受け取ります。',
+  'The format: `image/jpeg`. A browser that cannot write it gives a PNG, and the `type` of the blob says so.':
+    '写真の形式。省くと `image/jpeg` です。その形式で書き出せないブラウザーでは PNG になり、`blob` の `type` で分かります。',
+  'From 0 to 1, for WebP and JPEG: 0.92.':
+    'WebP と JPEG の画質。0 から 1 までで、省くと 0.92 です。',
+  'What is photographed, for screen readers: `Receipt`.':
+    '何を撮るか。読み上げソフトが読みます。例: `Receipt`',
+  'Gets the photo. Nothing is sent anywhere: the app uploads the `blob`, or shows it.':
+    '写真を受け取ります。部品はどこにも送らないので、`blob` を送るか表示するかはアプリが決めます。',
+  'Hands over each photo at once, and stays on for the next. Else the person looks at it first, and can take it again.':
+    '撮るたびに写真を渡し、カメラを映したままにします。付けなければ、使う人が先に写真を見て、撮り直すこともできます。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Take a photo` opened.':
+    'ページに置かれたときに自動で始めます。`Take a photo` のボタンで開いたダイアログの中で使います。',
+  "Other words for the reasons: `{ denied: 'Choose a file below.' }`.":
+    "理由ごとの文を変えます。例: `{ denied: 'Choose a file below.' }`",
+  'The text of the button that starts: `Use the camera`.':
+    '始めるボタンの文字。省くと `Use the camera` です。',
   "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
     "コードを作れない理由ごとの文を変えます。例: `{ tooLong: 'Use a shorter address.' }`",
   'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':
