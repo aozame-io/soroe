@@ -5,6 +5,7 @@
 import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
+import { CARDS_JA, CARDS_ZH } from './labelsCards';
 import { CODE_JA, CODE_ZH } from './labelsCode';
 import { CODES_JA, CODES_ZH } from './labelsCodes';
 import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
@@ -19,6 +20,7 @@ import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
 import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
+import { MODEL_JA, MODEL_ZH } from './labelsModel';
 import { PHONE_JA, PHONE_ZH } from './labelsPhone';
 import { RUNNER_JA, RUNNER_ZH } from './labelsRunner';
 import { SHARE_JA, SHARE_ZH } from './labelsShare';
@@ -36,6 +38,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Tokens: 'トークン',
     Accessibility: 'アクセシビリティ',
     Examples: '見本',
+    'Card wallet': 'カード入れ',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
     'File storage': 'ファイルの保管',
@@ -56,6 +59,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Code: 'コード',
     Diagrams: '図',
     PDF: 'PDF',
+    '3D': '3D',
     Office: 'Excel と Word',
     Maps: '地図',
     'States and provinces': '州や省',
@@ -68,6 +72,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Tokens: '设计令牌',
     Accessibility: '无障碍',
     Examples: '示例',
+    'Card wallet': '卡包',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
     'File storage': '文件存储',
@@ -88,6 +93,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Code: '代码',
     Diagrams: '绘图',
     PDF: 'PDF',
+    '3D': '3D',
     Office: 'Excel 和 Word',
     Maps: '地图',
     'States and provinces': '州和省',
@@ -107,6 +113,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...GUIDE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
+    ...MODEL_JA,
+    ...CARDS_JA,
     ...CODE_JA,
     ...CODES_JA,
     ...RUNNER_JA,
@@ -129,6 +137,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...GUIDE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
+    ...MODEL_ZH,
+    ...CARDS_ZH,
     ...CODE_ZH,
     ...CODES_ZH,
     ...RUNNER_ZH,

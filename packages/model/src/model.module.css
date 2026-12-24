@@ -1,0 +1,178 @@
+/* The viewer: a bar of buttons, and below it the picture */
+.viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  height: 480px;
+  max-height: 100%;
+  overflow: hidden;
+  font-family: var(--soroe-font);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+/* In a FilePreview, which has the height and the frame */
+.viewer.fills {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  background: var(--soroe-bar-bg);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.choice {
+  box-sizing: border-box;
+  max-width: 12em;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-xs);
+  font: inherit;
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.choice:disabled {
+  opacity: 0.5;
+}
+
+/* Pushes what shows more of the model to the far end */
+.space {
+  flex: 1;
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  background: var(--soroe-surface-hover);
+}
+
+/* Pressed once, all the movements of a finger are for the model: see hands.ts */
+.picture:focus {
+  touch-action: none;
+}
+
+.picture:active {
+  cursor: grabbing;
+}
+
+.picture:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* While the place of a comment is pointed at. The keyboard takes the middle, which the cross shows */
+.is-pointing .picture {
+  cursor: crosshair;
+}
+
+.is-pointing .picture:focus-visible::after {
+  position: absolute;
+  inset-block-start: calc(50% - 12px);
+  inset-inline-start: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  content: "";
+  background:
+    linear-gradient(var(--soroe-accent) 0 0) center / 2px 100% no-repeat,
+    linear-gradient(var(--soroe-accent) 0 0) center / 100% 2px no-repeat;
+}
+
+/* The marks of the comments: hands go through between them, to the model */
+.marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+
+  /* The places are counted from the left, also in an app that is written from right to left */
+  direction: ltr;
+}
+
+/* pins.ts moves it to its place, and says when it has one */
+.mark {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+}
+
+.mark[data-at="picture"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Behind the model */
+.mark[data-behind] {
+  opacity: 0.45;
+}
+
+.draft {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-start: -8px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  background: var(--soroe-accent);
+  border: 3px solid var(--soroe-on-accent);
+  border-radius: var(--soroe-radius-full);
+  box-shadow: var(--soroe-shadow-s);
+}
+
+/* Over the picture while there is none: what is going on, or what went wrong */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: var(--soroe-space-l);
+  background: var(--soroe-surface);
+}
+
+.details {
+  position: absolute;
+  inset-block-start: var(--soroe-space-s);
+  inset-inline-end: var(--soroe-space-s);
+  max-width: calc(100% - 2 * var(--soroe-space-s));
+  max-height: calc(100% - 2 * var(--soroe-space-s));
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  overflow: auto;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}

@@ -231,3 +231,12 @@ describe('a font that cannot be shown', () => {
     expect([...onPage]).toEqual(before);
   });
 });
+
+test('in a FilePreview it is given the bytes', () => {
+  const { endings, read, view } = ui.fontFiles;
+  expect([endings, read]).toEqual([['ttf', 'otf', 'woff', 'woff2'], 'bytes']);
+  if (read !== 'bytes') throw new Error('a font is no text');
+  expect(view(GEIST, { id: '1', name: 'geist.woff' })).toMatchObject({
+    props: { src: GEIST, label: 'geist.woff' },
+  });
+});

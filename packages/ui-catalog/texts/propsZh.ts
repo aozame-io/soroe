@@ -1154,6 +1154,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The file. It gets the height and the width that the list leaves.':
     '文件。它使用列表之外剩余的宽度和高度。',
   // PdfViewer
+  'Comments on the model, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    '对模型的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
     '对文件的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
@@ -1908,6 +1910,24 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '名称和数字所用的语言。省略时为应用的语言。',
   'For its place on the page, such as the height: what does not fit scrolls.':
     '用于它在页面上的位置，例如高度。放不下的部分会滚动。',
+  'The model: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    '模型的地址或字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请保持同一个对象。',
+  'What the model shows, in a few words: a screen reader says it in place of the picture.':
+    '用几个词说明模型是什么：读屏软件会读出它来代替图像。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
+    '从哪里看模型：视角的名称，或自定义的相机。改变时查看器会转到那里。省略时为 `corner`。',
+  'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
+    '文件中哪个方向朝上，用于横躺着的模型。省略时，STL 和 3MF 为 `z`，其他为 `y`。',
+  "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":
+    '存放 three.js 的 `draco/` 副本的文件夹地址，用于以 Draco 压缩的 glTF。',
+  'The model is there: its size, how many triangles it has, its animations.':
+    '模型已加载：告知它的尺寸、三角形数量和动画。',
+  'The model could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `parts`…':
+    '模型无法显示时调用。原因在 `error.kind` 中：`missing`、`network`、`invalid`、`parts` 等。',
+  'What reads and draws the model. Left out, three.js (`three`, which the app installs).':
+    '读取并绘制模型的引擎。省略时为 three.js（由应用安装的 `three`）。',
+  "Words of your own in place of ours: `{ details: 'About it' }`.":
+    "用自己的文字替换内置文字：`{ details: 'About it' }`。",
   'The text that is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -2053,6 +2073,66 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
   'The whole name of the button instead.': '改用的完整按钮名称。',
+  'The color of the card, for both themes or one for each. The text on it is black or white by itself.':
+    '卡片的颜色。两种主题可以共用一个，也可以各用一个。上面的文字会自动变成黑色或白色。',
+  'A picture over the whole front. Choose `color` close to it: the text is black or white after that.':
+    '铺满正面的图片。文字是黑是白由 `color` 决定，请选择与图片接近的颜色。',
+  'What it is made of: how it shines when it is turned.': '卡片的材质，决定转动时如何反光。',
+  'Which side is seen, where the app decides: the back while the security code is typed.':
+    '由应用决定显示哪一面时使用，例如输入安全码时显示背面。',
+  'The side it starts with, where the card itself keeps it.':
+    '由卡片自己记住显示哪一面时，最初显示的那一面。',
+  'Told when the person turns it over.': '用户翻面时调用。',
+  'It comes in with a turn when it is first seen: for one card that was just added or opened.':
+    '第一次出现在屏幕上时，会转着进入。用于刚添加或刚打开的一张卡片。',
+  'It only shows: nothing turns it, and it has no button. For cards in a list.':
+    '只用于显示：不能转动，也没有按钮。用于列表中的卡片。',
+  'Without the button below that turns it over. Then give another way: not everybody can drag.':
+    '不显示下方的翻面按钮。并非所有人都能拖动，请提供其他方式。',
+  'What the card is, for screen readers. Else `Member card`.':
+    '告诉屏幕阅读器这是什么卡片。省略时为“会员卡”。',
+  'Whose members they are: the name of a shop, a gym, a library.':
+    '是哪里的会员：商店、健身房、图书馆等的名称。',
+  'Its sign, before the name.': '放在名称前面的标志。',
+  'The name of the member.': '会员的姓名。',
+  'A picture of the member.': '会员的照片。',
+  'The number of the member.': '会员号。',
+  'What kind of member: `Gold`.': '会员的种类，例如 `Gold`。',
+  'What else is on it: since when, until when.': '卡片上的其他内容：从何时起、到何时止。',
+  'What is held to a scanner, on the back: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it.':
+    '背面供扫描的内容：`QrCode`、`Barcode` 或它们的图片。它放在白底上，光不会从上面经过。',
+  'Small print on the back.': '背面的小字。',
+  'What the card is, for screen readers. Else `Payment card`.':
+    '告诉屏幕阅读器这是什么卡片。省略时为“支付卡”。',
+  'Who gave it out: a name, or a picture of it.': '发卡方：名称或其图片。',
+  'The sign of the network, such as Visa. None comes along: they belong to the networks.':
+    'Visa 等卡组织的标志。它们归各卡组织所有，因此没有附带。',
+  'What is typed so far, in a form. The digits that are missing are dots.':
+    '表单中目前已输入的卡号。缺少的数字显示为圆点。',
+  'The last four digits of a card that is kept: all an app should know of it.':
+    '已保存卡片的最后四位数字：应用只应知道这些。',
+  'The name on the card.': '卡片上的姓名。',
+  'Until when it can be used, as it is written on the card: `09/29`.':
+    '有效期，按卡片上的写法，例如 `09/29`。',
+  'The security code, on the back.': '背面的安全码。',
+  'With the sign that it pays without being put in.': '带有可以免插卡支付的标志。',
+  'What it lets in to: the name of the event, or `Tokyo → Kyoto`.':
+    '是什么票：活动名称，或 `Tokyo → Kyoto`。',
+  'Above the title: `Admit one`, the name of the airline.':
+    '标题上方的文字：`Admit one`、航空公司的名称等。',
+  'A picture at the top of the ticket.': '票券顶部的图片。',
+  'Date, gate, seat.': '日期、登机口、座位等。',
+  'What is held to a scanner, on the stub: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it.':
+    '票根上供扫描的内容：`QrCode`、`Barcode` 或它们的图片。它放在白底上，光不会从上面经过。',
+  'Below the code: the number of the ticket.': '代码下方的内容，例如票号。',
+  'It was let in: the stub is torn off, and it has a stamp.': '已入场：票根被撕下，并盖上印章。',
+  'What is on the back: the way there, the rules. Without it the ticket only leans.':
+    '背面的内容：路线、规则等。省略时票券不能翻面，只会倾斜。',
+  'What the card is, for screen readers: `Library card`.':
+    '告诉屏幕阅读器这是什么卡片，例如 `Library card`。',
+  'What is on its front.': '正面的内容。',
+  'What is on its back. Without one it cannot be turned over, and only leans.':
+    '背面的内容。省略时不能翻面，只会倾斜。',
   'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
     '列表中机型的 id，例如 `iphone18pro`、`pixel11`、`macbookair13`；不在列表中的机型则传入屏幕的尺寸。`devices` 中有全部机型及其名称。',
   'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':

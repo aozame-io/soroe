@@ -65,6 +65,7 @@
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `DragArea`、`DragHandle`：[拖放](./drag-and-drop.md)
 - `Dashboard`：[仪表盘](./dashboards.md)
+- `TiltCard`、`PaymentCard`、`MemberCard`、`Ticket`：[卡片和票券](./cards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`：[图片和视频](./media.md)
@@ -97,4 +98,4 @@
 
 - `Dice`、`rollDice`、`parseDice`：[骰子](./dice.md)
 
-<!-- translated from: 0797672eb643 -->
+<!-- translated from: d8e6ef8ca57b -->
