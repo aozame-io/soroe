@@ -1,6 +1,6 @@
 # 画面の上のガイド
 
-`Guide` は、操作の手順を実際の画面の上で案内します。カードが場所を 1 つずつ指し、使う人がそこを押すか入力するまで待つこともできます。`GuideTips` は、欄やボタンを 1 つずつ説明します。
+`Guide` は、操作の手順を実際の画面の上で案内します。カードが場所を 1 つずつ指し、使う人がそこを押すか入力するまで待つこともできます。`GuideTips` は、欄やボタンを 1 つずつ説明します。`GuideEditor` を使うと、コードを書かない人も画面の上でガイドを作れます。
 
 どちらも、説明する場所を CSS のセレクターで探します。そのため、説明される側の画面は変えなくて済みます。
 
@@ -130,6 +130,58 @@ export default function PageGuide({ steps }: { steps: GuideStep[] }) {
 
 正しくないセレクターを渡すと、見つからない場所として扱います。ページは止まりません。
 
+## 画面の上でガイドを作る {#make-guides-on-the-screen}
+
+`GuideEditor` を使うと、コードを書かない人も、実際の画面の上で手順を作れます。`Guide` だけでも動くので、ガイドを見せるだけのアプリには要りません。
+
+```tsx file=src/GuideMaker.tsx live=560
+import { Button, Guide, GuideEditor, Notice, Stack, type GuideDraft } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const KEY = 'my-guide';
+
+export default function GuideMaker() {
+  const [steps, setSteps] = useState<GuideDraft[]>([]);
+  const [shown, setShown] = useState<'editor' | 'guide'>();
+  const keep = (next: GuideDraft[]) => {
+    setSteps(next);
+    // Or send it to your server
+    localStorage.setItem(KEY, JSON.stringify(next));
+  };
+  return (
+    <Stack>
+      <Stack row>
+        <Button id="invite">Invite somebody</Button>
+        <Button onClick={() => setShown('editor')}>Edit the guide</Button>
+        <Button onClick={() => setShown('guide')}>Show the guide</Button>
+      </Stack>
+      <div id="members">
+        <Notice>Nobody is here yet.</Notice>
+      </div>
+      <GuideEditor
+        steps={steps}
+        onChange={keep}
+        open={shown === 'editor'}
+        onClose={() => setShown(undefined)}
+      />
+      <Guide steps={steps} open={shown === 'guide'} onEnd={() => setShown(undefined)} />
+    </Stack>
+  );
+}
+```
+
+- 「手順を追加」を押してから、説明したい場所を押します。押した場所が選ばれ、ページは反応しません。Shift を押しながら押すと、メニューやダイアログをいつもどおり開けます。キーボードでは、Tab で移動して Enter で選びます
+- ダイアログを開くと、編集のパネルもその中に移ります。ダイアログの中の欄も説明できます
+- 「ここから試す」を押すと、選んでいる手順から、使う人が見るとおりにガイドが動きます
+- `onChange` は、文字の入力中も含めて、変えるたびに呼ばれます。手順は JSON です。保存はアプリが行います
+- エディターは、ガイドを書いてよい人にだけ見せてください。使う人の権限は確かめません
+
+場所は、`id`、`data-guide-target`・`data-testid`・`data-test`・`data-cy` 属性、入力欄の `name` のどれかで指します。フレームワークが番号を振った `id` は使いません。どれも無いときは、ページの中の位置で指し、画面が変わると見失うかもしれないことをパネルに出します。その場所には `data-guide-target` を付けてください。
+
+`<iframe>` と Shadow DOM の中は選べません。
+
+<!-- props: GuideEditor -->
+
 ## 欄を 1 つずつ説明する {#explain-single-fields}
 
 `GuideTips` は、ポインターかフォーカスが当たっている間だけ、短い説明を出します。ページに 1 つ置けば足ります。
@@ -158,4 +210,4 @@ export default function CostCenter() {
 
 <!-- props: GuideTips -->
 
-<!-- translated from: 4da8a4af2748 -->
+<!-- translated from: ddbc34742e43 -->
