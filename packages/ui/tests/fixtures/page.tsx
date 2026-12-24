@@ -16,6 +16,7 @@ import {
 } from '../../jsx/index';
 import { createAppGallery } from './appGallery';
 import { createBar } from './bar';
+import { createCodeGallery } from './codeGallery';
 import { createCropGallery } from './cropGallery';
 import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
@@ -30,6 +31,7 @@ type UseState = <T>(first: T) => [T, (next: T) => void];
 export function createPage(useState: UseState) {
   const AppGallery = createAppGallery(useState);
   const Bar = createBar(useState);
+  const CodeGallery = createCodeGallery(useState);
   const CropGallery = createCropGallery(useState);
   const Gallery = createGallery(useState);
   const DataGallery = createDataGallery(useState);
@@ -86,6 +88,7 @@ export function createPage(useState: UseState) {
         <IconGallery />
         <AppGallery />
         <CropGallery />
+        <CodeGallery />
       </main>
     );
   };

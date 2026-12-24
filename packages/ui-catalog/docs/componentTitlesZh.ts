@@ -69,6 +69,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Page around an app': '应用的外框',
   'Two parts with a line to drag': '用可拖动的线分开的两个部分',
   'Another page in a frame': '内嵌框架中的另一个页面',
+  'Code that is run apart from the app': '与应用隔开运行的代码',
   Conversation: '对话',
   'List of conversations': '对话列表',
   'Reactions to a message': '对消息的回应',

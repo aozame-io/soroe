@@ -6,6 +6,7 @@
 import { enAssistant, type AssistantWords } from './wordsAssistant';
 import { enCalc, type CalcWords } from './wordsCalc';
 import { enChat, type ChatWords } from './wordsChat';
+import { enCode, type CodeWords } from './wordsCode';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
@@ -24,6 +25,7 @@ import { enVoice, type VoiceWords } from './wordsVoice';
 export type Words = ChatWords &
   AssistantWords &
   MessagesWords &
+  CodeWords &
   CropWords &
   EmojiWords &
   VoiceWords &
@@ -161,6 +163,7 @@ export type Words = ChatWords &
 export const en: Words = {
   ...enChat,
   ...enMessages,
+  ...enCode,
   ...enCrop,
   ...enAssistant,
   ...enEmoji,
