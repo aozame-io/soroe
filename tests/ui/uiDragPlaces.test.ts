@@ -41,6 +41,17 @@ test('the marks are plain attributes, for any framework', () => {
   expect(dropPlace('bin', 'Bin')).toEqual({ 'data-drop-place': 'bin', 'data-drag-label': 'Bin' });
 });
 
+test('while it is dragged the browser selects no text and drags no picture, and it may again after', async () => {
+  draw(ONE);
+  const isKept = (kind: string): boolean =>
+    !byId('2').dispatchEvent(new Event(kind, { bubbles: true, cancelable: true }));
+  await point('down', [10, 5]);
+  await point('move', [10, 45]);
+  expect([isKept('selectstart'), isKept('dragstart')]).toEqual([true, true]);
+  await point('up', [10, 45]);
+  expect([isKept('selectstart'), isKept('dragstart')]).toEqual([false, false]);
+});
+
 describe('places and what is refused', () => {
   const BIN = '<div data-drop-place="bin" data-drag-label="Bin" data-at="400,0,100,100"></div>';
   test('a place takes it, and says where in it', async () => {
