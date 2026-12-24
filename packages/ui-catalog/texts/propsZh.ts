@@ -1914,8 +1914,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '模型的地址或字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请保持同一个对象。',
   'What the model shows, in a few words: a screen reader says it in place of the picture.':
     '用几个词说明模型是什么：读屏软件会读出它来代替图像。',
-  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
-    '从哪里看模型：视角的名称，或自定义的相机。改变时查看器会转到那里。省略时为 `corner`。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`, and `front` for the person in a VRM.':
+    '从哪里看模型：视角的名称，或自定义的相机。改变时查看器会转到那里。省略时为 `corner`，VRM 中的人物则为 `front`。',
+  "Brings the person in a VRM to life: `() => import('@pixiv/three-vrm')`, which the app installs. It is called when a VRM is opened. Left out, the person is shown standing as in the file.":
+    "让 VRM 中的人物动起来：`() => import('@pixiv/three-vrm')`，由应用安装。打开 VRM 时调用。省略时，人物保持文件中的姿势站立。",
   'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
     '文件中哪个方向朝上，用于横躺着的模型。省略时，STL 和 3MF 为 `z`，其他为 `y`。',
   "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":

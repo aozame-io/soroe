@@ -3,6 +3,7 @@ import { ModelError } from './engine';
 import { isObject, listOf, type Gltf } from './gltf';
 import { within } from './limits';
 import { pixelsOf } from './pictures';
+import { checkVrm } from './vrmWork';
 
 type Json = Readonly<Record<string, unknown>>;
 
@@ -173,4 +174,5 @@ export function checkGltf(gltf: Gltf): void {
   checkDrawing(gltf, counts);
   checkMoves(gltf, counts);
   checkPictures(gltf);
+  checkVrm(gltf);
 }

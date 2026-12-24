@@ -12,7 +12,17 @@ const INFO: ModelInfo = {
   animations: [],
 };
 
-export function fakeEngine(info: Partial<ModelInfo> = {}, fails?: ModelError) {
+/** What a scene of a person has more. */
+export const person = () => ({
+  live: mock((_seconds: number) => undefined),
+  express: mock((_name: string | undefined) => undefined),
+});
+
+export function fakeEngine(
+  info: Partial<ModelInfo> = {},
+  fails?: ModelError,
+  more: Partial<ReturnType<typeof person>> = {},
+) {
   const drawn: Camera[] = [];
   const scene = {
     info: { ...INFO, ...info },
@@ -34,6 +44,7 @@ export function fakeEngine(info: Partial<ModelInfo> = {}, fails?: ModelError) {
     setLines: mock((_on: boolean) => undefined),
     pose: mock((_animation: string, _seconds: number) => undefined),
     close: mock(() => undefined),
+    ...more,
   } satisfies ModelScene;
   const open = mock((..._asked: Parameters<ModelEngine['open']>) =>
     fails === undefined ? Promise.resolve(scene) : Promise.reject(fails),

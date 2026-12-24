@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
+import { avatar } from '../../ui-catalog/stories/sampleAvatar';
 import { bracket, windmill } from '../../ui-catalog/stories/sampleModel';
 import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
 
@@ -23,6 +24,7 @@ beforeAll(async () => {
   app = await sampleApp({
     'windmill.glb': windmill(),
     'bracket.stl': bracket(),
+    'mina.vrm': avatar(),
     'draco.glb': await packed('draco.glb'),
     'meshopt.glb': await packed('meshopt.glb'),
   });
@@ -62,6 +64,12 @@ async function seen<T>(ready: string, value: string): Promise<T> {
 const open = (framework: Framework, query: string): Promise<void> =>
   view.navigate(`${app.url}${framework}.html?${query}`);
 
+/** The picture as it is after the next frames, to compare it with another. */
+const PICTURE = `new Promise((done) => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    done(document.querySelector('canvas').toDataURL());
+  }));
+})`;
 /** The colors in the picture, by their names. */
 const COLORS = `new Promise((done) => {
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -101,6 +109,24 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         `document.querySelector('section').getAttribute('aria-label')`,
       ),
     ).toBe('A sample');
+  }, 60_000);
+
+  test('a person moves until the button is pressed, and makes the face that is chosen', async () => {
+    await open(framework, 'file=mina.vrm');
+    expect(await seen<string>('window.opened', 'window.opened.avatar.name')).toBe('Mina');
+    const press = (name: string): string =>
+      `document.querySelector('[aria-label="${name}"]').click()`;
+    await seen(`document.querySelector('[aria-label="Pause"]')`, press('Pause'));
+    await seen(`document.querySelector('[aria-label="Play"]')`, '1');
+    const mouth = await view.evaluate<string>(PICTURE);
+    // Stands still
+    expect(await view.evaluate<string>(PICTURE)).toBe(mouth);
+    await view.evaluate(`(() => {
+      const faces = document.querySelector('[aria-label="Expression"]');
+      faces.value = 'happy';
+      for (const type of ['input', 'change']) faces.dispatchEvent(new Event(type, { bubbles: true }));
+    })()`);
+    expect(await view.evaluate<string>(PICTURE)).not.toBe(mouth);
   }, 60_000);
 
   test('a comment goes where the model is pressed, and its mark stays there as it turns', async () => {

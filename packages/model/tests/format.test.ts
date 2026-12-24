@@ -1,7 +1,8 @@
 /** Which format a file is, and what a glTF needs beside it. */
 import { describe, expect, test } from 'bun:test';
 
-import { bracket, cloud, glb, windmill } from '../../ui-catalog/stories/sampleModel';
+import { glb } from '../../ui-catalog/stories/sampleGlb';
+import { bracket, cloud, windmill } from '../../ui-catalog/stories/sampleModel';
 import { formatOf, upOf } from '../src/format';
 import { gltfOf, isBeside, partsOf, uses } from '../src/gltf';
 

@@ -144,7 +144,7 @@ export const threeEngine: ModelEngine = {
     const loaded = await loadInto(three, file, options).catch((error: unknown) => {
       throw error instanceof ModelError ? error : new ModelError('invalid', error);
     });
-    const { object, animations } = loaded;
+    const { object, animations, avatar, living } = loaded;
     // The model keeps the numbers of its file; what turns it upright is around it
     const upright = new three.Group();
     if (options.up === 'z') upright.rotation.x = -Math.PI / 2;
@@ -188,6 +188,8 @@ export const threeEngine: ModelEngine = {
       points: counted.points,
       size: options.up === 'z' ? [x, z, y] : [x, y, z],
       animations: namesOf(animations),
+      avatar,
+      expressions: living?.expressions,
     };
     const world = ([a, b, c]: Camera['target']): Vector3 =>
       new three.Vector3(a, b, c).multiplyScalar(radius).add(middle);
@@ -241,7 +243,7 @@ export const threeEngine: ModelEngine = {
         return hit !== undefined && hit.distance < away - radius * BEFORE;
       },
       isOnModel(point) {
-        if (animations.length > 0) return true;
+        if (animations.length > 0 || living !== undefined) return true;
         const place = upright.localToWorld(new three.Vector3(...point));
         const near = new three.Raycaster();
         near.params.Points.threshold = radius * AROUND;
@@ -276,6 +278,8 @@ export const threeEngine: ModelEngine = {
         }
         mixer.setTime(clip.duration > 0 ? seconds % clip.duration : 0);
       },
+      live: living?.live,
+      express: living?.express,
       close() {
         mixer.stopAllAction();
         release(object);

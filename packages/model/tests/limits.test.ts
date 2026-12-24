@@ -6,7 +6,8 @@ import * as three from 'three';
 import { zipSync } from 'three/addons/libs/fflate.module.js';
 
 import { setupDom } from '../../../tests/dom';
-import { bracket, glb } from '../../ui-catalog/stories/sampleModel';
+import { glb } from '../../ui-catalog/stories/sampleGlb';
+import { bracket } from '../../ui-catalog/stories/sampleModel';
 import type { ModelFormat } from '../src/engine';
 import { loadInto, type Loaded } from '../src/threeLoaders';
 import { png } from './pngHead';
