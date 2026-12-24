@@ -40,6 +40,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Search field', have: 'SearchField', aria: 'SearchField' },
     { title: 'Password field', have: 'PasswordField', mantine: 'PasswordInput' },
     { title: 'Field for a code', have: 'CodeField', mantine: 'PinInput' },
+    { title: 'Strength of a password', have: 'PasswordStrength' },
     { title: 'Slider', have: 'Slider', aria: 'Slider', mantine: 'Slider / RangeSlider' },
     {
       title: 'Button that stays pressed',
