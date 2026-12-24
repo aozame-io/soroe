@@ -229,6 +229,15 @@
   border-block-start: 1px solid #b6bcc6;
 }
 
+/* The number of a note stands by its first line, and the way back at its end */
+.notes .paragraph {
+  content-visibility: visible;
+}
+
+.notes .paragraph:nth-last-child(2) {
+  display: inline;
+}
+
 /* While there is no file: what is going on, or what went wrong */
 .cover {
   position: absolute;

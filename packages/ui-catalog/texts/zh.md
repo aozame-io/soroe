@@ -2090,6 +2090,52 @@
 
 一个不是 PDF 的文件，带有重试的按钮。
 
+## office-docxviewer
+
+在页面中显示 Word 文件，供人阅读：标题、正文、列表、表格、图片和注释，排在一张随可用宽度变化的长页上。
+
+- 它来自 `@soroe/office`，是 `@soroe/ui` 之外的独立包。文件由它自己在浏览器中读取
+- 它不是打印页面的副本：换行和分页的位置与 Word 不同，页眉和页脚不显示
+- 在 `label` 中写明这是什么文件。标题、列表和表格都是真正的元素，读屏软件可以据此移动
+- 宏绝不会运行，也不会获取文件之外的任何东西
+
+## office-docxviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## office-docxviewer--japanese
+
+日文合同中使用的编号，以及汉字上方的注音。
+
+## office-docxviewer--failure
+
+一个不是 Word 的文件。再试一次也会同样失败，所以没有重试按钮。
+
+## office-xlsxviewer
+
+在页面中显示 Excel 文件，供人阅读：数值按 Excel 的写法显示，并保留颜色、边框、合并的单元格和冻结的行。
+
+- 它来自 `@soroe/office`，是 `@soroe/ui` 之外的独立包。文件由它自己在浏览器中读取
+- 公式显示随文件保存的结果，不做任何计算
+- 不显示图表、图片和条件格式的颜色。工作表中有图表或图片时，会在下方说明
+- 用方向键在单元格之间移动，用 Ctrl+C 或 ⌘C 复制选中的单元格
+
+## office-xlsxviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## office-xlsxviewer--japanese
+
+按文件的要求，用日本年号显示日期。
+
+## office-xlsxviewer--long-file
+
+五万行。只绘制看得见的单元格。
+
+## office-xlsxviewer--failure
+
+一个不是 Excel 的文件。再试一次也会同样失败，所以没有重试按钮。
+
 ## charts-barchart--goal
 
 `marks` 在重要的数值（如目标）处画一条线。数值轴会延伸到这条线，屏幕阅读器也会读到它。

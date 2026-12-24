@@ -5,6 +5,7 @@
 export { DocxViewer, type DocxViewerProps } from './docxViewer';
 export { OfficeError, type OfficeErrorKind } from './errors';
 export type { OfficeSource } from './load';
+export { docxFiles, xlsxFiles } from './officeFiles';
 export { OfficeStyles, type OfficeStylesProps } from './officeStyles';
 export type { OfficeViewerProps } from './viewerFrame';
 export type { OfficeOwnWords, OfficeWords } from './words';

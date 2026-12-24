@@ -14,7 +14,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ                    |
 | `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ               |
 | `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる                    |
-| `packages/office` | Soroe UI の見た目の Excel（xlsx）と Word（docx）のビューアー。ファイルは自前で読む |
+| `packages/office`                            | Soroe UI の見た目の Excel（xlsx）と Word（docx）のビューアー。ファイルは自前で読む              |
 | `packages/diagram`                           | Soroe UI の見た目の図のエディター。`.drawio` を読み書きする。`src/canvas` は図を知らない土台    |
 | `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない） |
 | `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                          |

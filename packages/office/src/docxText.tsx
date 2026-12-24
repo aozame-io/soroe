@@ -21,11 +21,11 @@ type LinkEvent = { preventDefault: () => void; currentTarget: EventTarget | null
 
 /** Brings a place of the document into sight by its id, and the keyboard to it. */
 function goTo(from: EventTarget | null, id: string): void {
-  const root = from instanceof Element ? from.getRootNode() : undefined;
-  const target =
-    root instanceof Document || root instanceof ShadowRoot
-      ? root.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
-      : null;
+  if (!(from instanceof Element)) return;
+  const root = from.getRootNode();
+  const target = (root instanceof ShadowRoot ? root : document).querySelector<HTMLElement>(
+    `#${CSS.escape(id)}`,
+  );
   if (target === null) return;
   if (!target.matches('a')) target.tabIndex = -1;
   target.focus({ preventScroll: true });
