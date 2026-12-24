@@ -10,4 +10,11 @@ export { DonutChart, type DonutChartProps } from './donutChart';
 export type { ChartProps } from './frame';
 export { Heatmap, type HeatmapProps, type HeatmapRow } from './heatmap';
 export { LineChart, type LineChartProps } from './lineChart';
+export { ScatterChart } from './scatterChart';
+export type {
+  ScatterAxis,
+  ScatterChartProps,
+  ScatterHighlight,
+  ScatterSeries,
+} from './scatterProps';
 export { Sparkline, type SparklineProps } from './sparkline';

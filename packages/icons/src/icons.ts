@@ -343,6 +343,12 @@ export const TerminalIcon: Icon = (props) => svg(d.terminal, props, false, s.ter
 export const CodeIcon: Icon = (props) => svg(d.code, props);
 /** Version, fork. */
 export const GitBranchIcon: Icon = (props) => svg(d.gitBranch, props);
+/** Version, change, history. */
+export const GitCommitIcon: Icon = (props) => svg(d.gitCommit, props);
+/** Merged, join, combine, version. */
+export const GitMergeIcon: Icon = (props) => svg(d.gitMerge, props);
+/** Review, merge request, propose a change. */
+export const GitPullRequestIcon: Icon = (props) => svg(d.gitPullRequest, props);
 /** Error, issue, insect. */
 export const BugIcon: Icon = (props) => svg(d.bug, props);
 /** Storage, data, sql. */
@@ -361,6 +367,12 @@ export const KeyIcon: Icon = (props) => svg(d.key, props, false, s.key);
 export const FlaskIcon: Icon = (props) => svg(d.flask, props, false, s.flask);
 /** Ai, magic, new, generate. */
 export const SparklesIcon: Icon = (props) => svg(d.sparkles, props);
+/** Ai, bot, agent, automation. */
+export const RobotIcon: Icon = (props) => svg(d.robot, props, false, s.robot);
+/** Speed, performance, meter, dashboard. */
+export const GaugeIcon: Icon = (props) => svg(d.gauge, props, false, s.gauge);
+/** Release, launch, deploy, ship. */
+export const RocketIcon: Icon = (props) => svg(d.rocket, props, false, s.rocket);
 
 // Media
 /** Start, run. */
@@ -409,6 +421,8 @@ export const CalendarIcon: Icon = (props) => svg(d.calendar, props, false, s.cal
 export const ClockIcon: Icon = (props) => svg(d.clock, props, false, s.clock);
 /** Recent, past, log. */
 export const HistoryIcon: Icon = (props) => svg(d.history, props);
+/** Wait, pending, time left. */
+export const HourglassIcon: Icon = (props) => svg(d.hourglass, props);
 /** World, web, internet. */
 export const GlobeIcon: Icon = (props) => svg(d.globe, props, false, s.globe);
 /** Language, locale, translate: 文 and A. */
@@ -451,6 +465,10 @@ export const ChartLineIcon: Icon = (props) => svg(d.chartLine, props);
 export const ChartPieIcon: Icon = (props) => svg(d.chartPie, props);
 /** Growth, increase. */
 export const TrendingUpIcon: Icon = (props) => svg(d.trendingUp, props);
+/** Decline, decrease, loss. */
+export const TrendingDownIcon: Icon = (props) => svg(d.trendingDown, props);
+/** Goal, aim, objective, focus. */
+export const TargetIcon: Icon = (props) => svg(d.target, props, false, s.target);
 /** Pulse, health, monitor. */
 export const ActivityIcon: Icon = (props) => svg(d.activity, props);
 /** Fast, lightning, power, action. */

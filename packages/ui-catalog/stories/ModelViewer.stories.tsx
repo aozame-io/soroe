@@ -10,6 +10,7 @@ import { expect, waitFor } from '@soroe/soroe/test';
 import type { CommentThread } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
+import { avatar } from './sampleAvatar';
 import { useKept } from './sampleComments';
 import { bracket, cloud, windmill } from './sampleModel';
 
@@ -18,6 +19,7 @@ const FILES = {
   windmill: windmill(),
   bracket: bracket(),
   cloud: cloud(),
+  avatar: avatar(),
   // The start of a PNG, under the name of a model
   broken: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
 };
@@ -32,7 +34,7 @@ const WAITING: ModelEngine = {
 
 /**
  * Shows a 3D model that the reader turns and looks at from near, in the look of the app: GLB and glTF,
- * STL, OBJ, PLY and 3MF.
+ * VRM, STL, OBJ, PLY and 3MF.
  *
  * - It comes from `@soroe/model`, a package of its own beside `@soroe/ui`. three.js reads and draws the
  *   models: the app installs `three` with it, and it is loaded when the first model appears
@@ -41,7 +43,8 @@ const WAITING: ModelEngine = {
  * - Drag to turn, with Shift or the right button to move, and press twice on a place to look at it. The
  *   wheel scrolls the page until the model is pressed; from then on it zooms
  * - The arrow keys turn, with Shift they move, `+` and `-` zoom and Home goes back to the start
- * - Nothing moves by itself. An animation in the file starts with its button
+ * - An animation in the file starts with its button. Only the person in a VRM moves by itself, until the
+ *   pause button is pressed, and stands still for those who asked for less motion
  */
 const meta: Meta<ModelViewerProps> = {
   title: '3D/ModelViewer',
@@ -98,6 +101,24 @@ export const Details: Story = {
     await waitFor(() => expect(button).toBeEnabled(), OPENING);
     await userEvent.click(button);
     await expect(canvas.getByRole('group', { name: 'Details' })).toHaveTextContent('GLB');
+  }),
+};
+
+/**
+ * A VRM is a person: with `vrm`, which hands over `@pixiv/three-vrm`, they breathe and blink, their hair
+ * swings, and the list in the bar changes the face. The details say who made them, and what they may be used for.
+ */
+export const Avatar: Story = {
+  args: {
+    src: FILES.avatar,
+    label: 'Mina, a girl with purple hair',
+    vrm: () => import('@pixiv/three-vrm'),
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const faces = await canvas.findByRole('combobox', { name: 'Expression' }, OPENING);
+    await userEvent.selectOptions(faces, 'Happy');
+    await userEvent.click(canvas.getByRole('button', { name: 'Details' }));
+    await expect(canvas.getByRole('group', { name: 'Details' })).toHaveTextContent('Made bySoroe');
   }),
 };
 

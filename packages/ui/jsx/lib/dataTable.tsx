@@ -24,6 +24,7 @@ import {
 } from './tableRows';
 
 import s from './dataTable.module.css';
+import t from './table.module.css';
 
 export type Column<Row> = {
   id: string;
@@ -149,12 +150,19 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
   };
   const cellClass = ({ end, nowrap }: Column<Row>): string | undefined =>
     cx(end === true && s['is-end'], nowrap === true && s['is-nowrap']);
-  const head = (column: Column<Row>): ReactNode => {
+  /** The first column names the row. */
+  const nameClass = (column: Column<Row>): string | undefined => cx(cellClass(column), t['name']);
+  const head = (column: Column<Row>, at: number): ReactNode => {
     const { id, title, sortable } = column;
     const direction = sort?.column === id ? sort.direction : undefined;
     const kind = kindOf(column);
     return (
-      <th key={id} scope="col" aria-sort={direction} className={cellClass(column)}>
+      <th
+        key={id}
+        scope="col"
+        aria-sort={direction}
+        className={at === 0 ? nameClass(column) : cellClass(column)}
+      >
         <span className={cx(kind !== undefined && s['head'])}>
           {sortable === true ? (
             <button className={s['sort']} type="button" onClick={() => sortBy(id)}>
@@ -218,8 +226,10 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
               )}
               {columns.map((column, i) =>
                 i === 0 ? (
-                  <th key={column.id} scope="row" className={cellClass(column)}>
-                    {column.cell(row)}
+                  <th key={column.id} scope="row" className={nameClass(column)}>
+                    <div className={cx(column.nowrap !== true && t['readable'])}>
+                      {column.cell(row)}
+                    </div>
                   </th>
                 ) : (
                   <td key={column.id} className={cellClass(column)}>

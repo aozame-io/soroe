@@ -168,6 +168,7 @@
   position: absolute;
   inset-block-start: var(--soroe-space-s);
   inset-inline-end: var(--soroe-space-s);
+  box-sizing: border-box;
   max-width: calc(100% - 2 * var(--soroe-space-s));
   max-height: calc(100% - 2 * var(--soroe-space-s));
   padding: var(--soroe-space-s) var(--soroe-space-m);
@@ -175,4 +176,9 @@
   background: var(--soroe-surface);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
+}
+
+.details:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
 }

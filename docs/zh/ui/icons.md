@@ -107,7 +107,7 @@ export default function Styles() {
 
 - **实心**也可以用来表示状态，比如当前所在的标签页或收藏：写 `<StarIcon solid={isFavorite} />`，或者在选中的标签页上写 `--soroe-icon-solid: 1`。图标内部的细节会变成镂空，线条会加粗 0.3，这样像箭头这种只有线条的图标，和旁边填充的图标看起来一样重。在实心主题里想让某一个图标保持线条，写 `solid={false}`
 - **双色调**会给图标的闭合形状淡淡地填色，浓度从 0（不填）到 1（填满）。只有线条的图标保持不变
-- **应用只会包含它导入的图标。**为实心重新绘制过的图标（198 个中的 76 个）会带上两个图形，每个大约多 0.1 kB。全部使用实心图标的应用可以不带线条的图形：从 `@soroe/icons/react/solid` 按原来的名字导入，或者按名字选 `StarSolidIcon`。这两种始终是实心，线条粗细为 1.6（`--soroe-icon-solid-stroke`）
+- **应用只会包含它导入的图标。**为实心重新绘制过的图标（221 个中的 82 个）会带上两个图形，每个大约多 0.1 kB。全部使用实心图标的应用可以不带线条的图形：从 `@soroe/icons/react/solid` 按原来的名字导入，或者按名字选 `StarSolidIcon`。这两种始终是实心，线条粗细为 1.6（`--soroe-icon-solid-stroke`）
 
 ## 无障碍 {#accessibility}
 
@@ -175,4 +175,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 3119a903a830 -->
+<!-- translated from: 3980853c59e0 -->

@@ -8,6 +8,9 @@ export const DASHBOARD_JA: Readonly<Record<string, string>> = {
   Editing: '編集中',
   'No Widgets': 'ウィジェットが無いとき',
   Arranging: '並べ替えているとき',
+  Highlighted: '目立たせる',
+  Thousand: '1,000 個の点',
+  Linear: '対数でない軸',
 };
 
 export const DASHBOARD_ZH: Readonly<Record<string, string>> = {
@@ -18,4 +21,7 @@ export const DASHBOARD_ZH: Readonly<Record<string, string>> = {
   Editing: '编辑中',
   'No Widgets': '没有小组件时',
   Arranging: '排列中',
+  Highlighted: '突出显示',
+  Thousand: '一千个点',
+  Linear: '非对数轴',
 };

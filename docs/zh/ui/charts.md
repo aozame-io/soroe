@@ -1,6 +1,6 @@
 # 图表
 
-`@soroe/charts` 用 Soroe UI 的外观绘制数字：柱状图（并排或堆叠）、折线图、环形图、排行、热力图和迷你图。它是一个独立的包，
+`@soroe/charts` 用 Soroe UI 的外观绘制数字：柱状图（并排或堆叠）、折线图、环形图、排行、散点图、热力图和迷你图。它是一个独立的包，
 不用图表的应用不会带上它的任何内容。要把图表放在一个页面上并让用户排列，请看[仪表盘](./components/dashboards.md)。
 
 > `@soroe/charts` 还不在 npm 上。它的名称注册之后，会随下一个版本发布；在那之前，它在仓库的 `packages/charts` 中。
@@ -40,9 +40,9 @@ export default function Orders() {
 Preact 从 `@soroe/charts/preact` 导入，hono/jsx 从 `@soroe/charts/hono` 导入。图表从应用的 [`UiProvider`](./install.md)
 读取语言和主题。
 
-- **小。** 底层没有图表库，也不用 canvas。绘图区是 HTML 和 CSS，只有线和圆环使用 SVG。
+- **小。** 底层没有图表库，也不用 canvas。绘图区是 HTML 和 CSS，只有线、圆环和点使用 SVG。
 - **HTML 即完整。** 不在浏览器中测量任何东西。服务器写出整个图表，图表跟随所在位置的宽度。悬停时显示的数字由 CSS 实现，
-  因此只有 HTML 的页面（例如报告）不用脚本也能显示。
+  因此只有 HTML 的页面（例如报告）不用脚本也能显示。只有散点图的点需要页面的脚本才能显示数字。
 - **看不见也能读。** 每个图表的数字都以文字形式存在于表格或列表中，系列的名称列在图例中。
 
 ## 数据 {#data}
@@ -63,7 +63,7 @@ Preact 从 `@soroe/charts/preact` 导入，hono/jsx 从 `@soroe/charts/hono` 导
 获取数据期间，给图表传入 `loading`。还没有任何行时，文字会显示在图表的位置上，高度相同，所以数据到达时周围不会移动。已有的行会保留，文字显示在下方。
 `error` 说明什么没有获取到，传入 `onRetry` 后会显示重试按钮。`empty` 用于没有内容可显示的时候。
 
-下面的 `DonutChart`、`BarList` 和 `Heatmap` 也接受这四个属性。`Sparkline` 没有：请用它旁边的文字来说明。
+下面的 `DonutChart`、`BarList`、`ScatterChart` 和 `Heatmap` 也接受这四个属性。`Sparkline` 没有：请用它旁边的文字来说明。
 
 ## 柱状图 {#bars}
 
@@ -223,6 +223,59 @@ export default function Pages() {
 
 <!-- props: BarListProps BarListItem -->
 
+## 点 {#points}
+
+`ScatterChart` 是散点图，显示两个数量之间的关系：每个事物一个点，例如拉取请求的大小和合并前经过的小时数。它适合一百到一千个点，
+用来看整体的形状，以及远离整体的点。`x` 和 `y` 各写一个键，并说明它衡量什么；`name` 是点的名称所在的键。
+
+```tsx file=src/Merged.tsx live=390
+import { ScatterChart } from '@soroe/charts/react';
+
+const pulls = [
+  { name: 'Fix a typo', lines: 2, hours: 0.4, kind: 'fix' },
+  { name: 'Round the totals', lines: 14, hours: 1.2, kind: 'fix' },
+  { name: 'Retry the upload', lines: 38, hours: 30, kind: 'fix' },
+  { name: 'Close the menu', lines: 9, hours: 3.5, kind: 'fix' },
+  { name: 'Dark theme', lines: 640, hours: 52, kind: 'feature' },
+  { name: 'Export as CSV', lines: 210, hours: 9, kind: 'feature' },
+  { name: 'Sign in with a code', lines: 1250, hours: 71, kind: 'feature' },
+  { name: 'Sort the table', lines: 96, hours: 5, kind: 'feature' },
+  { name: 'Search in names', lines: 170, hours: 16, kind: 'feature' },
+];
+
+export default function Merged() {
+  return (
+    <ScatterChart
+      label="Pull requests by size and time to merge"
+      data={pulls}
+      name="name"
+      nameLabel="Pull request"
+      x={{ key: 'lines', label: 'Lines changed', log: true }}
+      y={{ key: 'hours', label: 'Hours until merged', log: true }}
+      group="kind"
+      series={[
+        { key: 'feature', label: 'Feature' },
+        { key: 'fix', label: 'Fix' },
+      ]}
+      highlight={{ label: 'More than a day', when: (row) => Number(row['hours']) > 24 }}
+      marks={[{ value: 24, label: 'One day' }]}
+    />
+  );
+}
+```
+
+- 有 `group` 时，每一种点是一个系列，有自己的颜色。各系列轮流使用实心点和圆环，这样颜色不是唯一的标志；`shape` 可以为某个系列指定形状。
+- `highlight` 让一部分点更大，并在图例和表格中说明它们有什么特别。
+- `log` 把轴变成对数轴：相同的距离表示相同的倍数，而不是相同的差。它适合从很小到很大的数字，例如大小和时长。线画在 10 的幂上，
+  轴较短时也画在它们的 2 倍和 5 倍处。零和负数在这种轴上没有位置：这些行只出现在表格中。
+- 与柱状图和折线图的轴不同，这里的轴不一定包含零。需要时写 `min: 0`。
+
+指针靠近一个点时，会显示它的名称和数字。点击会选中这个点，用手指轻触会选中最近的点，所以不必正好碰到它。使用键盘时，只用左右方向键（沿 `x`）
+或只用上下方向键（沿 `y`）都能到达每一个点。<kbd>Esc</kbd> 取消选择。`onSelect` 用行中 `id` 的值告诉你选中了哪一个，
+`selected` 让你自己决定选中哪一个。这些需要页面的脚本。没有脚本时，点和表格仍然都在。
+
+<!-- props: ScatterChartProps ScatterAxis ScatterSeries ScatterHighlight -->
+
 ## 用颜色显示两个维度 {#two-things-by-color}
 
 `Heatmap` 显示两件事相交处的数字，例如订单的星期和小时。颜色越深，数字越大，共五级。它用来看规律。准确的数字在悬停时显示，表格中也有。
@@ -343,6 +396,7 @@ export default function Profit() {
   去掉这个链接，但保留给屏幕阅读器的表格。
 - `label` 是图表的名称，也是表格的标题。`xLabel` 是表格第一列的表头。
 - 对屏幕阅读器来说，`DonutChart` 和 `BarList` 是列表，每个数字都写了出来。
+- 散点图的点同时也是一个列表，用方向键从一个点到下一个点。表格中有全部的点。
 - `marks` 的名称和数字在表格之前朗读。
 - 悬停时显示的数字与表格中的相同。指针不动时，按 <kbd>Esc</kbd> 可以收起它们。
 - 迷你图是一张图片：它的 `label` 说明它显示什么。
@@ -359,7 +413,7 @@ export default function Profit() {
 
 ## 这里没有的 {#what-is-not-here}
 
-散点图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
+缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
 世界地图在 [`@soroe/maps`](./maps.md) 中。
 
-<!-- translated from: feba72a1b30f -->
+<!-- translated from: 846fa0e06d3d -->

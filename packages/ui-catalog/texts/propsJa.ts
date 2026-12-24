@@ -1989,8 +1989,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'モデルのアドレスか、バイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡してください。',
   'What the model shows, in a few words: a screen reader says it in place of the picture.':
     '何のモデルかを短く書いたもの。読み上げソフトが絵の代わりに読みます。',
-  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
-    'モデルを見る向き。向きの名前か、自分で決めたカメラを渡します。変わると、ビューアーはそこへ移ります。省くと `corner`。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`, and `front` for the person in a VRM.':
+    'モデルを見る向き。向きの名前か、自分で決めたカメラを渡します。変わると、ビューアーはそこへ移ります。省くと `corner` で、VRM の人物なら `front`。',
+  "Brings the person in a VRM to life: `() => import('@pixiv/three-vrm')`, which the app installs. It is called when a VRM is opened. Left out, the person is shown standing as in the file.":
+    "VRM の人物を動かすもの。アプリがインストールした `@pixiv/three-vrm` を `() => import('@pixiv/three-vrm')` で渡します。VRM を開くときに呼ばれます。省くと、人物はファイルにある姿勢のまま立ちます。",
   'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
     'ファイルの中でどちらが上か。モデルが横倒しになるときに使います。省くと STL と 3MF は `z`、ほかは `y`。',
   "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":
@@ -2303,4 +2305,48 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何のコードか。読み上げソフトが読みます。例: `Code for the menu`。省くと `QR code` です。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '真ん中に置く小さな画像。目で見るためだけのものです。コードの一部を隠すので、`level` は `H` になります。',
+  'What it measures, written at the axis: `Lines changed`.':
+    '何の数か。軸のそばに書きます。`Lines changed` など。',
+  'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':
+    '対数の軸にします。1 目盛りごとに 10 倍になります。大きさや時間のように、とても小さい数からとても大きい数まであるときのため。0 以下の数は置けません。',
+  'Where the axis starts. Left out, at a round number below the smallest value.':
+    '軸の始まり。省くと、いちばん小さい値より下のきりのよい数です。',
+  'Where the axis ends. Left out, at a round number above the largest value.':
+    '軸の終わり。省くと、いちばん大きい値より上のきりのよい数です。',
+  'How its numbers are written: options of `Intl.NumberFormat`, or a function.':
+    'この軸の数の書き方。`Intl.NumberFormat` のオプションか関数。',
+  'What is under `group` in the rows of this series.':
+    'この系列の行で、`group` のキーに入っている値。',
+  'Its name, for the legend, the points and the table.': '系列の名前。凡例と点と表に出ます。',
+  'A filled dot or a ring. Left out, the series take turns, so that the color is not the only sign.':
+    '塗った点か輪。省くと系列ごとに交互になり、色のほかにも見分ける手がかりができます。',
+  'What is special about these points, for the legend, the points and the table: `Took over a day`.':
+    'この点が何なのか。凡例と点と表に出ます。`Took over a day` など。',
+  'Says whether the point of a row is one of them.': '行の点がそれに当たるかを返します。',
+  'One row for each point.': '1 つの点につき 1 行。',
+  'The key of the name of a point.': '点の名前が入るキー。',
+  'What is measured from left to right.': '左から右へ測るもの。',
+  'What is measured from bottom to top.': '下から上へ測るもの。',
+  'The key of the kind of a point: each kind is a series, with its color and its shape.':
+    '点の種類が入るキー。種類ごとに系列になり、色と形が付きます。',
+  'The kinds of points, with their names. Rows of any other kind are left out. Left out, every kind there is.':
+    '点の種類とその名前。ここに無い種類の行は出ません。省くと、データにある種類が全部出ます。',
+  'Points that stand out: they are larger, and on top of the others.':
+    '目立たせる点。ほかより大きく、手前に描きます。',
+  'Lines across the plot at a number of `y` that matters, such as a goal. The axis reaches them, unless its `min` or `max` leave them out.':
+    '目標など、意味のある `y` の数に引く横線。軸はその数まで伸びます。軸の `min` か `max` で外れるときは引きません。',
+  'The key of what tells the rows apart. Left out, `id`; rows without one go by their place in `data`.':
+    '行を見分ける値が入るキー。省くと `id`。値の無い行は `data` の中の順番で見分けます。',
+  'The id of the point that is chosen, or `null` for none. Left out, the chart keeps it itself.':
+    '選ばれている点の id。無ければ `null`。省くと、チャートが自分で覚えます。',
+  'Called with the id and the row of a point that is clicked, tapped or reached with the arrow keys, and with `null` when none is chosen any more.':
+    '点をクリックやタップ、矢印キーで選ぶと、その id と行を渡して呼ばれます。選択を外したときは `null` を渡します。',
+  'The height of the plot in pixels, without the legend and the names of the axes. Left out, 240.':
+    '描く領域の高さ（ピクセル）。凡例と軸の名前は含みません。省くと 240 です。',
+  'The names of the series and of the highlight above the plot. Left out, they are there when there are two series or a highlight.':
+    '描く領域の上に出す、系列と目立たせた点の名前。省くと、系列が 2 つ以上あるか `highlight` があるときに出ます。',
+  'The heading of the first column of the table: what a point is, such as `Pull request`.':
+    '表の最初の列の見出し。点が何かを表す言葉。`Pull request` など。',
+  'The heading of the column with the series. Left out: "Group", in English, Japanese or Chinese.':
+    '系列の列の見出し。省くと「種類」です（英語・日本語・中国語）。',
 };

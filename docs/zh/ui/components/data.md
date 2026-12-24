@@ -194,6 +194,13 @@ export default function ServerOrders({ load }: Props) {
 
 对于日期、金额等应保持在一行的短值，请给列加上 `nowrap`。空间不足时，表格会横向滚动。
 
+### 手机上的表格 {#tables-on-a-phone}
+
+在宽度不超过 760px 的窗口中，作为行名称的列不会窄于 10 个字（`10em`），其他列横向滚动时，这一列始终可见。`Table`、`DataTable` 和 `DataGrid` 都会自动这样做。
+
+- 在 `Table` 中，对象是单元格为 `<th scope="row">` 的第一列。有合并单元格（`rowSpan`、`colSpan`）的表格中，宽度相同，但这一列会随着滚动
+- 如果名称都很短（例如订单号），`DataTable` 和 `DataGrid` 的这一列只需名称所需的宽度。`Table` 的这一列仍有 10 个字宽：要变窄，请给 `<th>` 加上 `style={{ minWidth: 0 }}`
+
 <!-- props: DataTable Column Sort Table -->
 
 ## 可以编辑的表格 {#a-table-to-edit}
@@ -708,4 +715,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 1c37a97725ee -->
+<!-- translated from: f8fbdf3c4cbc -->

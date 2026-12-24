@@ -213,7 +213,8 @@
   inset-inline: auto calc(50% + var(--soroe-space-m));
 }
 
-.column:hover .tip {
+.column:hover .tip,
+.tip.is-shown {
   display: grid;
 }
 
