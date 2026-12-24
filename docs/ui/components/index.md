@@ -18,6 +18,7 @@ also has a table of the props, made from the source.
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 - `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
+- `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 
 ## Choose something
 
@@ -25,12 +26,16 @@ also has a table of the props, made from the source.
 
 - `Choice`, `Choices`, `ChoiceCard`, `Switch`, `SegmentedControl`: a few things, all in sight
 - `Select`, `RichSelect`, `ListBox`, `ComboBox`, `MultiSelect`, `TreeSelect`: out of a list or a tree
-- `Slider`, `RangeSlider`, `Rating`, `ColorPicker`: a value
+- `Slider`, `RangeSlider`, `Rating`: a value
+- `ColorPicker`, and `ColorGroup` with `ColorWheel`, `ColorPlane`, `ColorDisc`, `ColorTriangle`, `ColorSlider`, `ColorSwatches`, `ColorInput`, `ColorSample`, `ColorEyeDropper`, `ColorPopover`: [Colors](./colors.md)
 
 ## Tell the user something
 
 - `Notice`, `Toasts`, `useToast`, `Toast`, `NoticeArea`, `ErrorBox`, `Empty`: [Feedback](./feedback.md)
 - `Progress`, `ProgressCircle`, `Spinner`, `Skeleton`, `Meter`: [Feedback](./feedback.md#waiting)
+- `ErrorPage`, `ErrorArt`: [Feedback](./feedback.md#a-page-that-cannot-be-shown)
+- `Loading`, `LoadError`: [Feedback](./feedback.md#loading-and-failing-inside-a-component)
+- `BusyArea`: [Feedback](./feedback.md#a-form-that-is-being-saved)
 - `Badge`, `Dot`, `Tooltip`: [Feedback](./feedback.md#a-state-in-a-word) and
   [Menus, dialogs and popovers](./overlays.md#a-few-words-more)
 
@@ -48,12 +53,21 @@ also has a table of the props, made from the source.
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
-- `Image`: [Pictures and video](./media.md)
+- `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
+- `Image`, `Gallery`, `Carousel`, `MiniWindowHost`: [Pictures and video](./media.md)
+- `Keyboard`: [On-screen keyboard](./keyboard.md)
 
 ## Arrange the page
 
 - `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
+- `Frame`, `useFrameLink`, `connectParent`: [Frames](./frames.md)
+- `SettingRow`, `UnsavedBar`: [Settings](../screens/settings.md#a-row-for-each-setting)
 
 ## Play something
 
 - `useMedia`, `MediaSeek`, `MediaVolume`, `formatTime`: [Playback](./playback.md)
+- `usePlayer`, `PlayerBar`, `NowPlaying`, `TrackList`, `Lyrics`, `AlbumCard`, `Cover`, `useCoverBackdrop`, `parseLyrics`: [Music](./music.md)
+
+## Keep the time
+
+- `Clock`, `Countdown`, `Stopwatch`, `Timer`, `useStopwatch`, `useTimer`, `formatElapsed`: [Clocks and timers](./time.md)

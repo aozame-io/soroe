@@ -32,5 +32,45 @@ export const LIGHTHOUSE = picture(
     '<path d="M119 260 H181 L184 310 H116Z" fill="#c8483b"/><rect y="430" width="300" height="70" fill="#31503f"/>',
 );
 
+/** Two sails on the sea at dusk, 640 by 360. */
+export const SAILS = picture(
+  640,
+  360,
+  '<rect width="640" height="360" fill="#f6c9a0"/><circle cx="320" cy="210" r="60" fill="#f08a5d"/>' +
+    '<rect y="210" width="640" height="150" fill="#2f6f8f"/><path d="M180 230 V110 L260 230Z" fill="#fff"/>' +
+    '<path d="M430 240 V150 L490 240Z" fill="#fdf1e3"/><path d="M150 232 H280 L262 250 H168Z M410 242 H505 L492 256 H422Z" fill="#3b2b2b"/>',
+);
+
+/** A row of houses in three colors, 640 by 360. */
+export const HOUSES = picture(
+  640,
+  360,
+  '<rect width="640" height="360" fill="#d9ecf7"/><rect y="300" width="640" height="60" fill="#8a8f98"/>' +
+    '<path d="M60 300 V170 L140 110 L220 170 V300Z" fill="#e4736b"/><path d="M240 300 V150 L320 90 L400 150 V300Z" fill="#f2c14e"/>' +
+    '<path d="M420 300 V180 L500 120 L580 180 V300Z" fill="#5b9aa0"/>' +
+    '<path d="M120 300 V230 H160 V300Z M300 300 V230 H340 V300Z M480 300 V230 H520 V300Z" fill="#3b2b2b"/>',
+);
+
+/** A cactus in a pot, 400 by 400. */
+export const CACTUS = picture(
+  400,
+  400,
+  '<rect width="400" height="400" fill="#fbe8d3"/><rect x="170" y="90" width="60" height="190" rx="30" fill="#4f9d69"/>' +
+    '<path d="M170 200 H130 V150" fill="none" stroke="#4f9d69" stroke-width="28" stroke-linecap="round"/>' +
+    '<path d="M230 180 H270 V130" fill="none" stroke="#4f9d69" stroke-width="28" stroke-linecap="round"/>' +
+    '<path d="M140 280 H260 L245 350 H155Z" fill="#c8693b"/>',
+);
+
 /** An address that gives no picture, without asking the network. */
 export const MISSING = 'data:image/png;base64,AAAA';
+
+/** A person in front of a wall, drawn, 480 by 600: taller than the frame of an avatar. */
+export const PORTRAIT = picture(
+  480,
+  600,
+  '<rect width="480" height="600" fill="#d9e6f2"/><rect y="430" width="480" height="170" fill="#b7c9da"/>' +
+    '<path d="M90 600 Q90 400 240 400 T390 600Z" fill="#3b6ea5"/><rect x="205" y="330" width="70" height="90" rx="30" fill="#e9b999"/>' +
+    '<circle cx="240" cy="250" r="105" fill="#f2c9a7"/><path d="M135 240 Q140 120 240 125 T345 240 Q300 180 240 185 T135 240Z" fill="#4a3426"/>' +
+    '<circle cx="200" cy="255" r="10" fill="#33261d"/><circle cx="280" cy="255" r="10" fill="#33261d"/>' +
+    '<path d="M205 300 Q240 328 275 300" fill="none" stroke="#b5654a" stroke-width="7" stroke-linecap="round"/>',
+);

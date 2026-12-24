@@ -109,6 +109,16 @@ description = "Markdown の部品（packages/markdown）を、npm に出す形�
 depends = ["setup"]
 run = "bun packages/markdown/pack.ts dist/markdown"
 
+[tasks."pack:pdf"]
+description = "PDF ビューアー（packages/pdf）を、npm に出す形（JS・型・CSS）で dist/pdf に書き出す"
+depends = ["setup"]
+run = "bun packages/pdf/pack.ts dist/pdf"
+
+[tasks."pack:diagram"]
+description = "図のエディター（packages/diagram）を、npm に出す形（JS・型・CSS）で dist/diagram に書き出す"
+depends = ["setup"]
+run = "bun packages/diagram/pack.ts dist/diagram"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -277,7 +287,7 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。tsc は、型の宣言を作る declarations と、それを使う側として見る test:types だけが使う）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts・packages/markdown は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx・packages/icons・packages/charts・packages/markdown・packages/pdf・packages/diagram は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
@@ -293,6 +303,10 @@ run = [
   "bun check --no-script -p packages/charts/tsconfig.hono.json",
   "bun check --no-script -p packages/markdown/tsconfig.react.json",
   "bun check --no-script -p packages/markdown/tsconfig.hono.json",
+  "bun check --no-script -p packages/pdf/tsconfig.react.json",
+  "bun check --no-script -p packages/pdf/tsconfig.hono.json",
+  "bun check --no-script -p packages/diagram/tsconfig.react.json",
+  "bun check --no-script -p packages/diagram/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
   "bun check --no-script -p examples/nextjs",
   "bun check --no-script -p examples/astro",
@@ -563,6 +577,17 @@ run = "bunx --bun playwright test -c e2e"
 description = "test:e2e:firefox が使う Firefox を入れる。Linux では --with-deps で OS のライブラリも入れる"
 depends = ["setup"]
 run = "bunx --bun playwright install firefox"
+
+[tasks."test:sr"]
+description = "本物の読み上げソフトでの試験（Windows は NVDA、macOS は VoiceOver、Linux は Orca）。先に test:sr:install。毎日の実行（.github/workflows/screen-reader.yml）が回す"
+depends = ["setup"]
+# 引数はそのまま Playwright に渡る（例: `mise run test:sr -- manager`）
+run = "bun e2e/screenReader/run.ts"
+
+[tasks."test:sr:install"]
+description = "test:sr の用意。OS の読み上げソフトと、それで読むブラウザを入れる。macOS と Linux では OS に加える変更を先に出して止まるので、読んでから `-- --yes` を付ける"
+depends = ["setup"]
+run = "bun e2e/screenReader/install.ts"
 
 [tasks."test:install:all"]
 description = "公開するパッケージを全部いっしょに npm で入れ、アドオン・Soroe UI・アイコン・ESLint のプラグインを 1 つのプロジェクトで動かす（tests/installAll.ts）。毎日の実行が回す"

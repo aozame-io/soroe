@@ -17,9 +17,20 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [图标](./icons.md)
 - [图表](./charts.md)
 - [Markdown](./markdown.md)
+- [Markdown 编辑器](./markdown-editor.md)
+- [富文本编辑器](./rich-text-editor.md)
+- [PDF 查看器](./pdf.md)
+- [绘图编辑器](./diagram.md)
 - [语言和地区](./languages.md)
 - [无障碍](./accessibility.md)
 - [手机和平板](./phones.md)
+
+## 可复制的页面
+
+- [可复制的页面](./screens/index.md)
+- [登录](./screens/sign-in.md)
+- [设置页面](./screens/settings.md)
+- [账号邮件](./screens/emails.md)
 
 ## 组件
 
@@ -27,6 +38,7 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [按钮](./components/buttons.md)
 - [文本和数字](./components/text-fields.md)
 - [选择](./components/choosing.md)
+- [颜色](./components/colors.md)
 - [日期和时间](./components/dates.md)
 - [反馈](./components/feedback.md)
 - [菜单、对话框和弹出框](./components/overlays.md)
@@ -34,9 +46,15 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [数据](./components/data.md)
 - [聊天](./components/chat.md)
 - [表情符号选择器](./components/emoji.md)
+- [录音](./components/recorder.md)
 - [布局](./components/layout.md)
+- [内嵌框架](./components/frames.md)
 - [图片和视频](./components/media.md)
+- [裁剪和头像](./components/cropping.md)
+- [屏幕键盘](./components/keyboard.md)
 - [工具栏](./components/toolbars.md)
 - [播放](./components/playback.md)
+- [音乐](./components/music.md)
+- [时钟与计时器](./components/time.md)
 
-<!-- translated from: 9977a720bee9 -->
+<!-- translated from: 8b700e442187 -->

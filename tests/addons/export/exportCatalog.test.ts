@@ -89,6 +89,8 @@ async function unzip(blob: Blob): Promise<Record<string, string>> {
   return out;
 }
 
+const quiet = { onProgress: () => undefined };
+
 test('the archive holds every file of the list under its path, and the note', async () => {
   const pages = {
     'index.html': '<p>hi</p>',
@@ -97,8 +99,10 @@ test('the archive holds every file of the list under its path, and the note', as
   };
   const asked = serve(pages);
   const steps: [number, number][] = [];
-  const blob = await zipCatalog(BASE, 'Acme', Object.keys(pages), (done, of) => {
-    steps.push([done, of]);
+  const blob = await zipCatalog(BASE, 'Acme', Object.keys(pages), {
+    onProgress: (done, of) => {
+      steps.push([done, of]);
+    },
   });
   expect(blob.type).toBe('application/zip');
   expect(await unzip(blob)).toEqual({ [HOW_TO_OPEN]: howToOpen('Acme'), ...pages });
@@ -113,9 +117,26 @@ test('the archive holds every file of the list under its path, and the note', as
 
 test('a file that is gone stops the download with its name', async () => {
   serve({ 'index.html': 'x' });
-  await expect(
-    zipCatalog(BASE, 'Acme', ['index.html', 'gone.js'], () => undefined),
-  ).rejects.toThrow('gone.js: 404');
+  await expect(zipCatalog(BASE, 'Acme', ['index.html', 'gone.js'], quiet)).rejects.toThrow(
+    'gone.js: 404',
+  );
+});
+
+test('stopping it ends the download with an AbortError, and no archive', async () => {
+  serve({ 'a.js': 'a', 'b.js': 'b' });
+  const stop = new AbortController();
+  const seen: number[] = [];
+  const reading = {
+    signal: stop.signal,
+    onProgress: (done: number) => {
+      seen.push(done);
+      stop.abort();
+    },
+  };
+  await expect(zipCatalog(BASE, 'Acme', ['a.js', 'b.js'], reading)).rejects.toMatchObject({
+    name: 'AbortError',
+  });
+  expect(seen).toEqual([1]);
 });
 
 /** A folder as the File System Access API hands it out, kept in `files`. */
@@ -138,7 +159,7 @@ test('into a folder, each file is written below the folders of its path', async 
   const pages = { 'index.html': '<p>hi</p>', 'assets/deep/a.js': 'let a' };
   serve(pages);
   const files: Record<string, string> = {};
-  await writeCatalog(folder(files), BASE, 'Acme', Object.keys(pages), () => undefined);
+  await writeCatalog(folder(files), BASE, 'Acme', Object.keys(pages), quiet);
   expect(files).toEqual({ [HOW_TO_OPEN]: howToOpen('Acme'), ...pages });
 });
 

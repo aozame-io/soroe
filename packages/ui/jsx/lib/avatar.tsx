@@ -12,8 +12,8 @@ export type AvatarProps = {
   name: string;
   /** The picture. Without one, or when it cannot be loaded, the first letters of the name show. */
   src?: string;
-  /** `s` for a row of a table or a line of text. */
-  size?: 's' | 'm' | 'l';
+  /** `s` for a row of a table or a line of text, `xl` for the page of a person. */
+  size?: 's' | 'm' | 'l' | 'xl';
   /** With corners: a team, a project or a company, where a circle is a person. */
   square?: boolean;
   /** The name is written beside it: screen readers do not have to say it twice. */

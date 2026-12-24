@@ -4,7 +4,6 @@ import { SearchIcon } from '#icons';
 import { useEffect, useId, useMemo, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
-import { Button } from '../button';
 import { TextField } from '../field';
 import { isComposing, takeKey, type ListKeyEvent } from '../listNav';
 import { lookOf, type LookProps } from '../look';
@@ -25,7 +24,8 @@ import {
 import { emojiLanguage } from './emojiLoad';
 import { inputOf, type FieldEvent } from './input';
 import { VisuallyHidden } from './layout';
-import { Spinner } from './progress';
+import { LoadLine } from './loadParts';
+import { loadState } from './loadState';
 import { useEmoji } from './useEmoji';
 
 import s from './emojiPicker.module.css';
@@ -197,13 +197,10 @@ export function EmojiPicker({
     takeKey(e);
   };
 
-  const said = isFailed
-    ? words.emojiFailed
-    : set === undefined
-      ? words.loading
-      : isSearching
-        ? words.found(count)
-        : '';
+  const load = loadState(words, {
+    loading: set === undefined,
+    error: isFailed ? words.emojiFailed : undefined,
+  });
   return (
     <div
       {...lookOf(s['picker'], look)}
@@ -252,7 +249,7 @@ export function EmojiPicker({
         ref={bodyRef}
         className={s['body']}
         style={{ fontFamily: EMOJI_FONT }}
-        aria-busy={set === undefined && !isFailed ? 'true' : undefined}
+        aria-busy={load.busy}
         onScroll={onScroll}
         onKeyDown={onCellKey}
         onClick={(e: { target: unknown }) => {
@@ -261,22 +258,13 @@ export function EmojiPicker({
         }}
       >
         {cells}
-        {isFailed ? (
+        {load.said === null ? null : (
           <div className={s['state']}>
-            <span>{words.emojiFailed}</span>
-            <Button size="s" onClick={retry}>
-              {words.retry}
-            </Button>
+            <LoadLine state={load} onRetry={retry} block />
           </div>
-        ) : null}
-        {set === undefined && !isFailed ? (
-          <div className={cx(s['state'], s['is-late'])}>
-            <Spinner />
-            <span>{words.loading}</span>
-          </div>
-        ) : null}
+        )}
       </div>
-      <VisuallyHidden status>{said}</VisuallyHidden>
+      <VisuallyHidden status>{load.said ?? (isSearching ? words.found(count) : '')}</VisuallyHidden>
     </div>
   );
 }

@@ -4,10 +4,24 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
+import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
+import { enMedia, type MediaWords } from './wordsMedia';
+import { enMusic, type MusicWords } from './wordsMusic';
+import { paletteEn, type PaletteWords } from './wordsPalette';
+import { enTime, type TimeWords } from './wordsTime';
+import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
-  EmojiWords & {
+  CropWords &
+  EmojiWords &
+  VoiceWords &
+  MusicWords &
+  MediaWords &
+  KeyboardWords &
+  TimeWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -36,6 +50,14 @@ export type Words = ChatWords &
     saturation: string;
     brightness: string;
     colorCode: string;
+    /** The parts of a color picker */
+    opacity: string;
+    red: string;
+    green: string;
+    blue: string;
+    colorFormat: string;
+    pickFromScreen: string;
+    palette: PaletteWords;
     /** Dialogs, notices and the rest */
     close: string;
     /** The button that opens the pages of the app on a small screen, and their list. */
@@ -74,6 +96,10 @@ export type Words = ChatWords &
     levels: (count: number) => string;
     /** InlineEdit: the button that turns the text into a field. */
     edit: (label: string) => string;
+    /** ErrorPage: what each kind of error says when the app gives no words of its own. */
+    errors: ErrorWords;
+    /** ErrorPage: the line that opens the technical message. */
+    details: string;
     /** Players: the name of the line that shows where a sound or a video is, and of its volume. */
     seek: string;
     /** Where it is, of how long it is: `1 minute, 5 seconds of 3 minutes, 20 seconds`. */
@@ -91,6 +117,9 @@ export type Words = ChatWords &
     picture: string;
     /** The button that loads again what could not be loaded. */
     retry: string;
+    /** UnsavedBar: what it says, and the button that puts the saved values back. */
+    unsaved: string;
+    putBack: string;
     /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
     filterBy: (column: string) => string;
     filteredBy: (column: string) => string;
@@ -103,11 +132,21 @@ export type Words = ChatWords &
     /** Lists and tables that load part by part */
     loading: string;
     loadMore: string;
+    /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
+    frameFailed: string;
+    frameOpen: string;
+    frameLoad: (title: string) => string;
   };
 
 export const en: Words = {
   ...enChat,
+  ...enCrop,
   ...enEmoji,
+  ...enVoice,
+  ...enMusic,
+  ...enMedia,
+  ...enKeyboard,
+  ...enTime,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
@@ -133,6 +172,13 @@ export const en: Words = {
   saturation: 'Saturation',
   brightness: 'Brightness',
   colorCode: 'Color code',
+  opacity: 'Opacity',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  colorFormat: 'Format',
+  pickFromScreen: 'Pick a color from the screen',
+  palette: paletteEn,
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
@@ -161,6 +207,8 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  errors: errorsEn,
+  details: 'Details',
   seek: 'Seek',
   timeOf: (time, total) => `${time} of ${total}`,
   play: 'Play',
@@ -172,6 +220,8 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  unsaved: 'You have unsaved changes',
+  putBack: 'Reset',
   filterBy: (column) => `Filter by ${column}`,
   filteredBy: (column) => `Filtered by ${column}`,
   clearFilters: 'Clear filters',
@@ -180,6 +230,9 @@ export const en: Words = {
   sortedBy: (column, direction) => `${column}, ${direction}`,
   loading: 'Loading',
   loadMore: 'Load more',
+  frameFailed: 'This page did not load.',
+  frameOpen: 'Open in a new tab',
+  frameLoad: (title) => `Load ${title}`,
 };
 
 export { ja } from './wordsJa';

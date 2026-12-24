@@ -135,35 +135,12 @@
   color: var(--soroe-text-muted);
 }
 
-/* Loading or failed: in the middle of where the emoji go */
+/* Loading or failed: in the middle of where the emoji go, and not in the font of the emoji */
 .state {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--soroe-space-m);
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
   height: 100%;
-  padding: var(--soroe-space-xl);
   font-family: var(--soroe-font);
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
-  text-align: center;
-}
-
-/* Names that come at once show no spinner in between */
-.state.is-late {
-  animation: emoji-appear 0s linear var(--soroe-motion-slow) both;
-}
-
-@keyframes emoji-appear {
-  from {
-    visibility: hidden;
-  }
-
-  to {
-    visibility: visible;
-  }
 }
 
 .anchor {

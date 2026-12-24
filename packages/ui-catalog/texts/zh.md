@@ -67,6 +67,62 @@
 一个有两个页面的小型应用。它把外框（`AppLayout`）、页面跳转（`navigate`）、表格中的菜单、对话框中的表单和轻提示组合在一起，
 没有写任何 CSS。键盘和指针的操作由 `e2e/uiApp.spec.ts` 在真实的浏览器中验证。
 
+## examples-account-emails
+
+账号发出的邮件：确认邮箱地址、登录、通知账号发生了变化。每封邮件都有主题、邮件列表中显示的一行文字、HTML 和纯文本，
+由同一份内容生成，提供英文、日文和中文。
+
+- 它们是可以复制的示例（`stories/emails/`），不是 `@soroe/ui` 的组件：邮件客户端不读取 CSS 变量，所以设计令牌以具体值写在每个 `style` 中
+- HTML 由表格和内联样式组成，没有图片、脚本和网络字体。深色用于遵循 `prefers-color-scheme` 的邮件客户端
+- 填入的每个值（名称、邮箱地址、链接）都会先做无害化处理；链接如果不是指向你自己主机的 `https` 地址，邮件就不会生成
+- 每封邮件都说明发生了什么、要做的一件事、它的有效时间，以及收到意料之外的邮件时该怎么做
+
+这里没有发送邮件的代码。此页面只是在框架中显示邮件，并不是邮件客户端。
+
+## examples-account-emails--confirm-address
+
+注册之后，在一天内点击一次的链接。
+
+## examples-account-emails--verification-code
+
+需要输入的验证码。邮件写明不要把验证码告诉任何人，以及没有在登录时该怎么做。主题在锁屏的手机上也会显示，所以验证码不放在主题中。
+
+## examples-account-emails--reset-password
+
+只在该地址有账号时发送。请求重置的页面在两种情况下显示相同的文字。
+
+## examples-account-emails--password-changed
+
+在修改之后发送，并说明如何取回账号。
+
+## examples-account-emails--new-sign-in
+
+说明时间、设备和大致地点。
+
+## examples-account-emails--invitation
+
+邀请人和团队的名称来自他人，所以作为长度有限的纯文字显示，并且不放进按钮。
+
+## examples-account-emails--confirm-new-address
+
+发往新地址。确认之前，账号仍使用原来的地址。
+
+## examples-account-emails--address-changing
+
+发往原地址。阻止更改的链接在更改之后仍然有效。原地址现在可能已经属于别人，所以新地址只显示一部分。
+
+## examples-account-emails--deletion-planned
+
+说明删除的日期，以及在此之前如何取消。
+
+## examples-account-emails--payment-failed
+
+邮件写明绝不会通过邮件索取卡号。
+
+## examples-account-emails--receipt
+
+列出付款的内容。发票依法必须包含的项目因国家而异，这里不包含。
+
 ## components-accordion
 
 把同类的 `Disclosure` 排在一起，例如常见问题。
@@ -139,6 +195,32 @@
 
 列可以是空的：卡片可以像放进其他列一样放进去。
 
+## components-busyarea
+
+在用户的操作（保存、发送）结束之前，让表单或页面的一部分保持原样的组件。
+
+- 里面的内容不能修改也不能点击，所以不会重复发送。已输入的内容会保留，焦点留在按下的按钮上
+- `label` 会立即告知屏幕阅读器，0.3 秒后才显示在画面上。马上结束的操作什么也不显示
+- 结束后，用提示条或 `Notice` 告知结果。失败后一切都可以再次使用，已输入的内容也还在
+- 传入 `onCancel` 会显示一个停止按钮。`page` 会停住整个页面，只用于不能被打断的操作
+- 正在获取内容时，请使用 `loading` 或 `Loading`
+
+## components-busyarea--failure
+
+按下按钮后表单停住，得到回应后恢复。焦点仍在按钮上，失败后可以接着已输入的内容继续。
+
+## components-busyarea--whole-window
+
+加上 `page` 后，整个页面会像对话框那样停住，结束后焦点回到原处。按 Escape 等于按下停止按钮。没有 `onCancel` 就无法退出，所以只用于几秒内结束的操作。
+
+## components-busyarea--whole-window-locked
+
+没有 `onCancel` 时，什么都不能关闭它：无论按多少次 Escape，还是按手机的返回键，都一样。
+
+## components-busyarea--with-action
+
+传入 `onCancel` 后，提示中会出现一个按钮。停住期间只有这个按钮可以使用。
+
 ## components-button
 
 执行操作的按钮。用动词写明"会发生什么"。
@@ -183,6 +265,22 @@
 
 到年底为止，周末除外。
 
+## components-carousel
+
+并排的幻灯片，滚动着一张张看。
+
+- 用手指或滚轮可以移动，按钮和圆点也可以；这一行获得焦点时，方向键也可以
+- 用于少量同类的内容。每个人都必须看到的内容不要放在第二张
+- 加上 `autoplay` 后会有一个停止按钮。指针或焦点在其中时它会等待；对在设备上要求减少动效的人，它不会自动开始
+
+## components-carousel--side-by-side
+
+`perView` 让几张并排显示。按钮每次移动一张。
+
+## components-carousel--autoplay
+
+加上 `autoplay` 后每隔几秒前进一张，第一个按钮可以让它停下。
+
 ## components-chat
 
 与助手或其他人的对话：消息列表，以及下方的输入框。
@@ -220,13 +318,117 @@
 
 卡片形式：整张卡片都可以点击，按键与单选按钮相同。
 
+## components-clock
+
+现在的时刻，以数字或带指针的表盘显示。`Countdown` 是距离某个时刻的天数和时间。
+
+- `timeZone` 接受 IANA 名称（`Asia/Tokyo`）。省略时显示设备的时间
+- 每次更新时读取浏览器的时钟，自己不计数，所以标签页在后台待过之后仍然正确。页面上所有时钟在同一瞬间更新
+- 在浏览器绘制一次之前，数字是 `--:--`，表盘没有指针：服务器不知道读者的时间。传入 `now` 后显示那个时刻并停住
+- 屏幕阅读器读到时钟时才读出时间。变化时不会朗读
+- 指针是跳动的，不是平滑转动，所以对要求减少动态效果的人没有需要关闭的东西
+
+## components-clock--analog
+
+带指针的表盘。屏幕阅读器得到的是文字形式的时间。
+
+## components-clock--counting-down
+
+它自己继续计数，到那个时刻时调用一次 `onDone`。
+
+## components-clock--live
+
+不传 `now`：显示设备的时间，并随时钟更新。
+
+## components-clock--time-zones
+
+同一时刻在三个地方。加上 `date`，每个地方显示自己的日期。
+
+## components-clock--until-a-moment
+
+`Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
+
+## components-colorgroup
+
+用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
+
+- `ColorPicker` 是由三条滑块组成的现成形式；需要不同的外观或选法时使用这些部件
+- 每种形状都可以用方向键移动，并向屏幕阅读器报出数值
+- 需要精确的颜色时，再放一个 `ColorInput`：只靠形状很难对准
+- 给色板起名称：对分辨不出颜色的人来说，只有颜色什么也说明不了
+
+## components-colorgroup--channels-and-formats
+
+红、绿、蓝三条滑块，以及可以选择写法的输入框。
+
+## components-colorgroup--compact
+
+点击后打开选择器的小按钮。`ColorPopover` 代替了组。
+
+## components-colorgroup--disc-and-brightness
+
+在一个圆盘上选色相和饱和度，亮度用旁边的滑块。
+
+## components-colorgroup--full
+
+全部放在一起：面板、滑块、取色器（仅限支持的浏览器）和色板。
+
+## components-colorgroup--plane-and-hue
+
+选择饱和度和亮度的方形，下面是色相滑块。
+
+## components-colorgroup--swatches-only
+
+只从几种固定的颜色中选择。这个部件不放在组里也能用。
+
+## components-colorgroup--wheel-with-plane
+
+环形的色相，里面是方形。
+
+## components-colorgroup--wheel-with-triangle
+
+环形的色相，里面是三角形：顶部是色相的颜色，下面是白和黑。
+
+## components-colorgroup--with-opacity
+
+能透出后面内容的颜色：给组加上 `alpha`，并放一条对应的滑块。
+
 ## components-colorpicker
 
 通过色相、饱和度和亮度，或颜色代码，选择任意颜色。
 
 - 如果只从几种固定的颜色中选择，用 `ListBox` 或 `Choices`，并写出颜色的名称
-- 没有提供在平面上拖动选色的方式，因为用键盘和屏幕阅读器很难操作
+- 需要色相环、可以点选的方形、只有色板或半透明颜色时，把部件放进 `ColorGroup`
 - 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
+
+## components-colorscale
+
+由一种颜色得到的颜色，用于搭建主题：`ColorScale` 给出它的深浅色阶，`ColorHarmony` 给出与它搭配的颜色，`ColorContrast` 说明用它写的文字能否看清。每一个都可以用 `value` 单独使用，放在 `ColorGroup` 里则跟随组里的颜色。
+
+- 每种颜色都附有代码，对比度同时用文字和记号表示：绝不只靠颜色
+- 色阶的明度在视觉上是均匀的，所以两种颜色的第 3 级大致一样亮
+- 不需要界面、只要数值时，`colorScale`、`colorHarmony` 和 `contrastOf` 给出同样的结果
+- 把颜色放进主题之前，先用 `ColorContrast` 检查它上面的文字
+
+## components-colorscale--contrast
+
+用这种颜色写的文字在白底上能否看清，以及反过来的情况。
+
+## components-colorscale--five-steps
+
+较少的色阶。
+
+## components-colorscale--harmony
+
+与一种颜色搭配的颜色，并带有选择取色方式的列表。
+
+## components-colorscale--steps
+
+从最浅到最深的 11 级。原来的颜色也是其中一级，并带有标记。
+
+## components-colorscale--with-picker
+
+与选择器放在同一个组里：色阶、搭配色和对比度都跟随所选的颜色。
 
 ## components-combobox
 
@@ -375,6 +577,39 @@
 
 最近使用的表情符号排在最前。肤色会用于所有可以带肤色的表情符号。
 
+## components-errorpage
+
+整个页面或页面的一部分无法显示时的画面。
+
+- `kind` 决定插图和文字。文字按 `UiProvider` 的语言显示，写了 `title` 和里面的文字就会替换它们
+- 写清楚接下来该做什么，并在 `actions` 中放一个出口：重试、返回、登录等
+- 不要责怪读者。代码和堆栈信息不要写进正文：`code` 和 `details` 是给报告和排查的人看的
+- 不需要客户端 JavaScript。出现 500 时服务器可以直接发送，离线时 Service Worker 也可以显示
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` 只有插图，用于您自己的布局。它不会向屏幕阅读器传达任何内容，所以要把文字放在旁边。
+
+## components-errorpage--kinds
+
+每种 `kind` 的插图和文字。在工具栏切换语言，可以阅读其他语言的文字。
+
+## components-errorpage--own-content
+
+什么时候恢复、该问谁，这些只有您的应用知道的事，用自己的文字来写。文字里可以放链接。
+
+## components-errorpage--part-of-a-page
+
+`compact` 用于页面的一部分。页面的其他地方还能用，所以标题的 `level` 要比页面的标题低一级。如果它出现在用户的操作之后，加上 `alert`，出现时就会被读出来。
+
+## components-errorpage--whole-window
+
+加上 `fill` 后，它和窗口一样高，文字位于正中。
+
+## components-errorpage--details
+
+`details` 用来放技术信息。它默认折叠，所以页面对每个人读起来都一样；报告错误的人可以展开并复制。
+
 ## components-feedback
 
 说明当前状况的组件。
@@ -405,6 +640,69 @@
 - 必填项要把对应的文字（例如"必填"）传给 `required`，不要只用 `*`
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
+
+## components-frame
+
+在你的页面里显示另一个页面的 `<iframe>`。它以安全的设置开始，大小与内容相称，页面加载慢或没有加载出来时会说明情况。
+
+- `title` 向屏幕阅读器说明里面是什么，必须填写
+- `src` 是地址，`html` 是作为独立页面显示的 HTML。HTML 中的脚本不会运行，也接触不到外面的页面
+- 里面的页面处在 sandbox 中。`sandbox` 列出它可以做的事
+- `fit` 让内嵌框架和里面的页面一样高；`ratio` 保持形状；`pageWidth` 把宽页面缩小显示
+- 页面在接近屏幕时才加载。有 `poster` 时，按下之后才加载
+- `useFrameLink` 和 `connectParent` 让两个页面互相调用对方的函数
+
+## components-frame--default
+
+把 HTML 作为独立的页面显示，高度与它本身一致。
+
+## components-frame--failed
+
+没有按时（`timeout`）加载出来的页面会被说明，并可以重试。这里内嵌框架在等待里面的页面连接（`awaitLink`），而这段 HTML 不会连接。
+
+## components-frame--fit-height
+
+加上 `fit` 后，内嵌框架会跟随里面页面的高度。其他来源的页面自己报告高度：它调用 `@soroe/ui/frame` 的 `connectParent`。`minHeight` 和 `maxHeight` 限定范围。
+
+## components-frame--inside
+
+上面那些内嵌框架里的页面。它不出现在侧边栏中。
+
+## components-frame--link
+
+两个页面互相调用对方的函数并得到回答。`useFrameLink` 是外面页面的一端，`connectParent` 是里面页面的一端。每一端都写明自己听谁的，以及允许对方调用什么。
+
+## components-frame--poster
+
+加上 `poster` 后，在用户要求之前什么都不会加载。
+
+## components-frame--ratio
+
+加上 `ratio` 后，内嵌框架在任何宽度下都保持形状，就像视频或地图。
+
+## components-frame--scripts
+
+`scripts` 在里面的页面中运行函数，每个都由 `frameScript` 用应用里写的函数和它的参数生成。这里的 HTML 是一个空列表，由脚本填充。只有 `sandbox` 允许时，`html` 中的脚本才会运行。
+
+## components-frame--smaller
+
+加上 `pageWidth` 后，里面的页面按这个宽度排版，内嵌框架更窄时会缩小显示。
+
+## components-frame--themed
+
+`css` 把 CSS 放进里面的页面，`theme` 把内嵌框架所在位置的颜色和尺寸作为 `--soroe-*` 属性交给那个页面：这段 HTML 没有自己的颜色，会跟随浅色和深色。
+
+## components-gallery
+
+排成网格的图片。
+
+- 每张图片都要有自己的 `alt`
+- 点击后放大显示一张。之后可以用按钮、左右方向键或手指切换到其他图片，按 Escape 或点击图片旁边即可关闭
+- `thumb` 指定网格中使用的较小文件，这样大文件只在需要时才加载
+
+## components-gallery--shape
+
+`column` 设定图片的最小宽度，`ratio` 设定形状。
 
 ## components-image
 
@@ -450,6 +748,44 @@
 ## components-inlineedit--empty
 
 没有文字时，`placeholder` 说明这里该填什么。
+
+## components-keyboard
+
+显示在屏幕上的键盘，用于自助终端、PIN 码、触摸屏和游戏。
+
+- `for` 是它输入到的输入框的 id。文字插入到光标处，有选中的内容时替换它；焦点留在输入框里，设备键盘不会在该输入框弹出
+- `layout` 是按键，以数据的形式给出：自带 `numberKeys`、`decimalKeys`、`latinKeys` 和 `kanaKeys`，应用也可以写自己的布局
+- 按住删除键会连续删除
+- 平假名按原样输入，不转换成汉字：转换需要词典
+- 用实体键盘时，Tab 进入按键，方向键在按键之间移动
+
+## components-keyboard--amount
+
+金额：`decimalKeys` 带小数点。
+
+## components-keyboard--any-field
+
+不传 `for` 时，它输入到有焦点的输入框，或最后有过焦点的输入框。
+
+## components-keyboard--hiragana
+
+平假名。浊点等符号在假名之后按：先按 か，再按 ゛，得到 が。
+
+## components-keyboard--own-layout
+
+应用自己的布局：若干行按键，按键是一个字符或一个对象。
+
+## components-keyboard--pin
+
+只有数字。输入框最多容纳四位，多按的不会输入。
+
+## components-keyboard--shuffled
+
+加上 `shuffle` 后，每次键盘出现时数字的位置都不同，别人就无法从手指的位置读出 PIN 码。每个键仍然会向屏幕阅读器报出自己的数字。
+
+## components-keyboard--without-field
+
+不用输入框：每按一个键都会调用 `onKey`，可用于游戏。
 
 ## components-layout
 
@@ -506,6 +842,31 @@
 
 与 `useMedia` 一起使用：`<audio>` 由应用放置，钩子告诉你它的状态。曲子是在故事里生成的。
 
+## components-loading
+
+用于页面的一部分：内容还在路上，或者没有取到。
+
+- `Loading` 放在内容将要出现的位置。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。屏幕阅读器会立即读出
+- `LoadError` 说明哪些内容没有取到，并给出重试按钮。页面的其他部分照常可用。整个页面请用 `ErrorPage`
+- 显示所取内容的组件接受同样的三个 prop：`loading`、`error`、`onRetry`。已经显示的内容会保留，错误排在加载中之前
+- 对于用户所做的操作，例如保存，请用 `Button` 的 `busy`
+
+## components-loading--in-a-field
+
+在 `ComboBox` 中，这一行显示在列表里。焦点留在输入框中，所以方向键没有选中任何项时，按 Enter 即可重试。
+
+## components-loading--in-components
+
+每个组件的 prop 都相同。还没有任何内容时，这一行代替内容显示。已经有内容时，内容保持原样，这一行跟在后面。`empty` 只在既没有加载也没有出错时显示。
+
+## components-loading--shapes
+
+知道内容的形状时，用 `Skeleton` 占住位置，内容到达时周围就不会移动。`Skeleton` 不会被朗读，所以把文字放在旁边带 `status` 的 `VisuallyHidden` 里，整个组件只放一次。
+
+## components-loading--with-error
+
+加上 `block`，它会显示在还没有其他内容的卡片或面板中央。
+
 ## components-menu
 
 由按钮打开的操作列表。
@@ -541,6 +902,18 @@
 
 在文字行旁边，用圆形表示头像，用方块表示图片。
 
+## components-miniwindow
+
+向下滚动或打开其他页面时，让内容在角落里继续播放的组件。
+
+- 用 `MiniWindowHost` 把所有页面包起来（只用一次），用 `useMiniWindow().show()` 交给它要播放的内容，用 `MiniWindowSlot` 标出它在页面中的位置
+- 位置有一半在屏幕上时，内容就在那里。否则它移到角落，并带有放回原处、移到另一个角、变大和关闭的按钮
+- 内容只绘制一次，也不会在文档中被移动，所以视频不会从头开始
+
+## components-miniwindow--corner
+
+`corner` 是它最初所在的角。
+
 ## components-navigation
 
 页面的去处，以及当前所在的位置。
@@ -571,6 +944,33 @@
 
 较长文字上方的 `title`，以及关闭按钮。通知由你在 `onClose` 中移除。
 
+## components-nowplaying
+
+音乐播放器的大画面，从播放条打开。
+
+- 没有播放时，封面略微变小
+- `lyrics` 显示歌词。正在唱的那一行变亮并停在中间，按某一行会跳到它的时间。`parseLyrics` 读取 `.lrc` 文件的文字
+- `backdrop` 是铺在后面的深色。`useCoverBackdrop` 从封面生成一种足够深、文字清晰可读的颜色。传入颜色后，即使在浅色的应用里，画面也使用深色主题
+- 列出接下来播放的曲目，按其中一首即可播放
+- `usePlayer` 还会把正在播放的内容告诉设备，这样锁屏界面和耳机的按键可以播放、暂停和切换曲目
+- `AlbumCard` 是专辑、播放列表或艺人的卡片，带有播放按钮
+
+## components-nowplaying--album-cards
+
+把 `AlbumCard` 排成网格：专辑、正在播放的专辑，以及用于艺人的圆形。
+
+## components-nowplaying--lyrics-alone
+
+单独使用 `Lyrics`，放在自定高度的框里。按一行，它就成为正在唱的那一行。
+
+## components-nowplaying--only-the-player
+
+没有歌词，也没有接下来播放的列表时，只有一列。
+
+## components-nowplaying--plain
+
+不传背景色时，使用应用的颜色。
+
 ## components-numberfield
 
 输入数量的输入框。可以直接输入，也可以用按钮或上下方向键增减。
@@ -593,6 +993,37 @@
 - 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
 - 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
 - 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+- 设置新密码时，放在 `hint` 中的 `PasswordStrength` 会在输入时显示强度。分数由应用计算
+
+## components-passwordfield--strength
+
+用文字和四段显示新密码的强度。文字变化时屏幕阅读器会读出；输入框由提示说明，所以读到输入框时也会读出。
+
+## components-playerbar
+
+音乐播放器的播放条，一直留在应用的底部。曲目的顺序和应用的 `<audio>` 由 `usePlayer` 保管，播放条显示它给出的值。
+
+- 一首曲子播完后，按随机播放和循环的设置播放下一首。循环按钮每按一次，依次切换为关闭、全部曲目、单曲
+- 上一首按钮回到曲子的开头。曲子开始后的 3 秒内，则跳到上一首
+- 宽度窄时只显示曲名、播放和下一首，上方的细线表示播放进度。在窄的地方使用时请传入 `onOpen`，以便打开带有其余操作的大画面
+- 曲子等待数据时，播放按钮的边缘有一个圆环转动。无法播放的曲子会显示说明和重试按钮
+- `Cover` 是曲目或专辑的方形封面。没有图片时画一个音符
+
+## components-playerbar--cannot-play
+
+文件无法读取时。文字是播放条自带的，或者应用传给 `error` 的。
+
+## components-playerbar--covers
+
+单独使用 `Cover`：有图片时、没有图片时，以及用于艺人的圆形。
+
+## components-playerbar--narrow
+
+在手机上的样子：曲名、播放和下一首。按封面和曲名会打开大画面。
+
+## components-playerbar--with-track-list
+
+上方放了 `TrackList` 的专辑页面示例：按一首曲子，就在播放条里播放。
 
 ## components-popover
 
@@ -634,6 +1065,29 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-recorder
+
+用麦克风录音：语音消息、备忘、朗读的回答等。
+
+- 按下按钮开始。第一次使用时，浏览器会询问是否允许使用麦克风。录音期间会显示音量和时间。按停止按钮结束，按叉号按钮丢弃录音
+- 录好的声音可以试听、重录或删除
+- `onRecord` 把录音交给应用：`blob`、`type`、`extension`（iPhone 写出 `m4a`，其他大多是 `webm`）、`seconds` 和 `levels`。组件不会把它发送到任何地方
+- 麦克风无法使用时，会显示原因和接下来该做什么
+
+这一页的故事不会录下真实的声音：由一个替身代替麦克风给出音量。
+
+## components-recorder--bars
+
+单独使用 `Waveform`，可以用竖条按时间显示声音的大小。传入 `progress` 后，已播放的部分会着色。竖条本身不能按，播放按钮放在旁边。
+
+## components-recorder--limited
+
+传入 `maxSeconds` 后，到了这个秒数会自动停止，时间旁边会显示上限。
+
+## components-recorder--refused
+
+麦克风没有被允许时，原因和接下来该做什么会作为警告显示。要换成别的文字，请传给 `errors`。
 
 ## components-schedule
 
@@ -715,6 +1169,36 @@
 
 每个放进一个 `Card` 并排显示。错误增多是坏的变化，即使箭头朝上。
 
+## components-stopwatch
+
+从 0 开始向上计时，可以暂停和计次。
+
+- 时间是与开始时刻之差，不数跳动的次数，所以标签页在后台或设备休眠都不会少算
+- `precision` 是显示的精度：秒、十分之一秒或百分之一秒
+- 它带有 `role="timer"`。屏幕阅读器读到这里时读出时间；每次计次都会朗读，但不会每次跳动都朗读
+- 最新的计次在最上面。每一行有这次计次用了多久，以及从开始算起的时间
+- `useStopwatch` 以值的形式给出同样的内容，用于自己的布局
+
+## components-stopwatch--seconds-only
+
+只到秒，没有计次：用来显示一项工作花了多久。
+
+## components-stopwatch--with-use-stopwatch
+
+与 `useStopwatch` 一起使用：由应用绘制，钩子负责计时。
+
+## components-swipeactions
+
+背后带操作的列表行，手机应用里常见的样子。
+
+- 用手指把行推到一边，操作就会出现。行尾的按钮也能显示它们，所以鼠标、键盘和屏幕阅读器不需要滑动。按 Escape 行回到原位
+- 一到三个操作，要带文字。不能撤销的事，仍然先用 `ConfirmDialog` 询问
+- 每一行放进你自己列表的一个 `<li>` 里
+
+## components-swipeactions--open
+
+显示着操作的示例。自动检查也会看它们的颜色。
+
 ## components-switch
 
 立即生效的开关。在稍后提交的表单中，请使用复选框。
@@ -793,6 +1277,25 @@
 
 不同种类的事件，可以在圆点中加图标并使用不同的颜色。
 
+## components-timer
+
+从 `duration` 秒向下计时，圆环显示还剩多少。
+
+- 可以暂停、重置，也可以增加时间（增加 `extendBy` 秒，省略时为一分钟）
+- 结束是时钟上的一个时刻，不是跳动的次数，所以在后台标签页里也会准时结束
+- 时间到时 `onDone` 被调用一次。声音或通知由应用发出
+- 它带有 `role="timer"`。屏幕阅读器会在还剩 10 分钟、5 分钟、1 分钟、30 秒和 10 秒时，以及时间到时听到提示，而不是每秒
+- 圆环每秒走一格；对要求减少动态效果的人，不做平滑移动
+- `useTimer` 以值的形式给出同样的内容，用于自己的布局
+
+## components-timer--long
+
+一小时以上时也显示小时。
+
+## components-timer--time-up
+
+时间到时：圆环为空，`onDone` 已被调用，屏幕阅读器也得到了提示。
+
 ## components-timeselect
 
 从浏览器的列表中选择时间，或者年份和月份。
@@ -855,6 +1358,32 @@
 ## components-tooltip--open
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
+
+## components-tracklist
+
+专辑或播放列表的曲目列表。
+
+- 按一首曲子或按 Enter 键即可播放。指针移到上面时，序号变成播放的标记
+- `current` 标出播放器里的那首曲子。传入 `playing` 后标记的竖条会动，屏幕阅读器会读出“正在播放”
+- `disabled` 的曲子会显示，但不能按。用于尚未发布的曲子
+- `covers` 用小封面代替序号，适合由多张专辑的曲子组成的播放列表
+- `loading`、`error` 和 `onRetry`、`empty` 表示的状态与其他列表相同
+
+## components-tracklist--covers
+
+用小封面代替序号。
+
+## components-tracklist--empty
+
+还没有曲子的播放列表。
+
+## components-tracklist--failed
+
+无法获取曲目时。
+
+## components-tracklist--loading
+
+正在获取曲目时。线条稍等片刻才出现，所以很快得到回应时什么也不显示。
 
 ## components-tree
 
@@ -979,3 +1508,355 @@
 ## markdown-markdown--from-anybody
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## examples-sign-in-sign-in
+
+可以复制使用的页面示例。只用 Soroe UI 的组件组成，没有写任何 CSS，也不会真的登录。
+源代码在 `packages/ui-catalog/stories/auth/`。
+
+- `autoComplete` 是 `username` 和 `current-password`，密码管理器可以填写这两项。也不阻止粘贴（WCAG 3.3.8）
+- 邮箱地址错误和密码错误显示同一句话。从这句话看不出谁有账号
+- 发送期间，输入框可以读但不能改，按钮会转动
+- 其他服务的图标由应用传入。Soroe UI 中一个也没有
+
+## examples-sign-in-sign-in--other-ways
+
+表单下方是其他服务和通行密钥。
+
+## examples-sign-in-sign-in--mistakes
+
+没有填写的内容显示在各个输入框下方，焦点移到其中第一个输入框。
+
+## examples-sign-in-sign-in--sign-in-failed
+
+服务器拒绝的时候。不说明两项中哪一项不对。
+
+## examples-sign-in-sign-in--too-many-tries
+
+多次输错之后：说明要等多久，并给出不用等待的办法。
+
+## examples-sign-in-sign-in--try-it
+
+把所有页面连在一起，服务器是虚构的。用 `aoi@example.com` 和密码 `correct horse` 登录，
+然后输入验证码 `123456`。
+
+## examples-sign-in-sign-up
+
+创建新账号的流程，从表单到最初的几个问题：注册、等待邮件或输入验证码、通过邀请加入、初次设置。
+
+- 已有账号的地址在表单中不会被拒绝。下一个页面相同，由邮件说明这一点
+- `autoComplete` 是 `name`、`email` 和 `new-password`
+- 服务条款是由用户自己勾选的复选框，不预先勾选
+
+## examples-sign-in-sign-up--check-your-email
+
+等待用户点击邮件中的链接。
+
+## examples-sign-in-sign-up--email-code
+
+或者在这里输入邮件中的验证码：适合在另一台设备上读邮件的应用。
+
+## examples-sign-in-two-step-verification
+
+登录的第二步，包含账号可以拥有的所有方式：身份验证器应用的验证码、短信或邮件验证码、
+通行密钥或安全密钥、备用验证码。
+
+- 验证码是一个带有 `autoComplete="one-time-code"` 的输入框：手机会给出短信中的验证码，也可以粘贴。不需要记住，也不需要照着输入（WCAG 3.3.8）
+- 每个页面都有通向其他方式的入口，再往后有找回账号的入口
+- “在此设备上不再要求”在用户勾选之前是关闭的
+- 用二维码和备用验证码开启两步验证，属于设置页面
+
+## examples-sign-in-two-step-verification--default
+
+身份验证器应用的验证码。
+
+## examples-sign-in-two-step-verification--text-message
+
+通过短信发送：显示发送到哪里（号码的大部分被隐藏），并有重新发送的按钮。
+
+## examples-sign-in-two-step-verification--wrong-code
+
+验证码不正确或已过期。输入框重新变空，并获得焦点。
+
+## examples-sign-in-two-step-verification--passkey-failed
+
+浏览器的窗口被关闭，或者密钥不属于这个账号。
+
+## examples-sign-in-two-step-verification--choose-a-way
+
+只显示这个账号设置过的方式。
+
+## examples-sign-in-company-sign-in
+
+通过公司自己的页面登录（单点登录）：从公司邮箱前往那个页面，再返回。
+
+- 只凭地址就能知道该去哪里，所以先询问地址
+- 公司只允许自己的页面时，不显示可以尝试的密码框
+- 公司的页面没有让用户登录就把用户送回来时，用户多半无法自己解决。页面说明该问谁，并为管理员保留那个页面的回答
+
+## examples-sign-in-company-sign-in--email-first-of-all
+
+先只询问地址。之后由服务器决定是前往密码还是前往公司。
+
+## examples-sign-in-company-sign-in--only-through-company
+
+地址属于只允许通过自己的页面登录的公司。
+
+## examples-sign-in-password-reset
+
+重置密码，从申请到结束：申请、邮件已发送、设置新密码、完成，以及链接已失效。
+
+- “邮件已发送”对任何地址都显示同一句话。否则任何人只要申请就能查出谁是用户
+- 新密码只输入一次。输入框中的按钮可以显示它
+- 输入框是 `new-password`，地址也作为 `username` 放在表单中：密码管理器会提议生成密码，并保存到正确的账号下
+- 规则只有长度，在出错之前就说明。强度在输入时显示
+
+## examples-sign-in-password-reset--new-one-refused
+
+服务器拒绝的时候：太短，或者已在泄露事件中出现过。
+
+## examples-sign-in-password-reset--link-expired
+
+链接已被使用，或超过了一小时：在申请新链接的表单上方说明。
+
+## examples-sign-in-accounts-and-sessions
+
+一台设备上有多个账号时的页面，以及会话发生变化时的页面：选择账号、从列表移除、登录状态下切换、
+选择团队、重新登录、已退出登录、账号被暂停。
+
+- 列表中的地址大部分被隐藏。在公用电脑上，不应让下一个人看出谁用过。在设备通常是共用的地方，不要保留列表
+- 每一行只有一个按钮，名称中带有人名，例如“继续 Aoi Tanaka”
+- 重新登录时只询问密码，并说明工作内容仍然保留
+
+## examples-sign-in-accounts-and-sessions--switch
+
+在应用中：通过栏中的账号菜单，不用退出登录就能切换到其他账号。
+
+## examples-sign-in-accounts-and-sessions--sign-in-once-more
+
+一段时间没有操作而退出登录之后。
+
+## markdown-markdowneditor
+
+用来书写 Markdown 的文本框，预览由 `Markdown` 绘制。
+
+- 它是普通的文本框：日语、中文和其他任何输入法都像在别的文本框里一样工作，撤销、拼写检查和语音输入也一样
+- 按钮在选中内容的两侧或各行的开头写上 Markdown 的符号，再按一次则去掉。粗体、斜体、代码和链接有快捷键
+- 在列表中按 Enter 开始下一项；在空的项上按 Enter 结束列表
+- 这一排按钮对 Tab 键来说只是一站：方向键、Home 和 End 在按钮之间移动
+
+## markdown-markdowneditor--preview
+
+预览按 `Markdown` 之后显示的样子显示文本：给 `viewer` 传入与那里相同的 props。预览打开时文本框被隐藏，已输入的内容会保留。
+
+## markdown-markdowneditor--in-a-form
+
+放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让文本随表单一起提交。
+
+## markdown-richtexteditor
+
+按成品的样子书写文本的编辑框：粗体就是粗体，列表就是列表。应用得到的是 Markdown，与 `MarkdownEditor` 相同，所以写下的内容可以用 `Markdown` 显示。
+
+- 日语、中文和其他输入法都能使用：组字过程中的按键不会被处理
+- 在行首输入 `#`、`-`、`1.`、`>` 或 `[ ]` 再加一个空格，会生成相应的块，与 Markdown 相同
+- 按钮显示光标所在位置的格式。粗体、斜体、代码和链接有快捷键
+- 按钮栏只占 Tab 键的一站，在编辑框里按 Tab 键会离开编辑框
+- 它在单独的路径 `@soroe/markdown/react/rich` 上：只有需要编辑的页面才加载编辑引擎
+
+## markdown-richtexteditor--kept-as-written
+
+编辑器自己不会写的 Markdown（例如表格）按原样留在文本里，显示在虚线框中。在那里可以把它当作文字修改，什么都不会丢失。
+
+## markdown-richtexteditor--in-a-form
+
+放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让 Markdown 随表单一起提交。
+
+## pdf-pdfviewer
+
+在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
+
+- 它来自 `@soroe/pdf`，是 `@soroe/ui` 之外的独立包。文件由 pdf.js 读取：应用一并安装 `pdfjs-dist`，它在第一个查看器出现时才加载
+- 在 `label` 中写明这是什么文件。页面的文字是真正的文字，读屏软件可以读出
+- 用 `className` 给它一个高度。只绘制看得见的页面，所以长文件和短文件一样轻
+- PDF 里的脚本绝不会运行，表单也不能填写
+
+## pdf-pdfviewer--download
+
+加上 `download` 后，会出现保存文件的按钮。传入文字时，它是保存的文件名。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` 一次显示整页；数字是比例，1 为 100%。
+
+## pdf-pdfviewer--japanese
+
+一个没有内嵌字体的日文文件。它需要 pdf.js 的 `cmaps/`，由 `assets` 指明位置，并用读者设备上的日文字体绘制。
+
+## pdf-pdfviewer--long-file
+
+五百页。输入页码可以立刻跳到任何一页。
+
+## pdf-pdfviewer--thumbnails
+
+工具栏的第一个按钮会显示一列页面的小图；`thumbnails="open"` 让它从一开始就显示。按一下就到那一页，方向键在这一列里移动。
+
+## pdf-pdfviewer--search
+
+放大镜，或者在查看器里按 Ctrl+F 和 ⌘F，会查找整个文件，包括没有绘制的页面。Enter 到下一处，Shift+Enter 到上一处。
+
+## pdf-pdfviewer--links
+
+文件里的链接可以使用：指向文件中某一页的链接会到那一页，指向网页地址或邮件地址的链接在另一个标签页中打开。其他种类的地址，以及链接会执行的东西，都会去掉。`links={false}` 会去掉所有链接。
+
+## pdf-pdfviewer--loading
+
+文件还在路上时的样子。最初的 0.3 秒什么都不显示：立刻就到的文件不会闪一下。
+
+## pdf-pdfviewer--failure
+
+一个不是 PDF 的文件，带有重试的按钮。
+
+## diagrams-diagrameditor
+
+绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。
+
+- 它来自 `@soroe/diagram`，是 `@soroe/ui` 之外的独立包
+- 从选中图形旁边的箭头拖到另一个图形，就会用线连接；点按箭头会添加一个已连接的图形
+- 双击图形可以写文字。键盘也能完成所有操作：Enter 选中第一个图形，Tab 选中下一个，方向键移动
+- 编辑器不认识的内容，保存后仍原样留在文件里
+- 在 `label` 中写明这是什么图，高度用 `className` 设置
+
+## diagrams-diagrameditor--empty
+
+一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
+
+## diagrams-diagrameditor--finding
+
+按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+
+## diagrams-diagrameditor--containers
+
+容器中可以放置图形：把图形拖入或拖出，移动容器时其中的图形也会一起移动，点按标题上的标记可以折叠容器。
+
+## diagrams-diagrameditor--read-only
+
+加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
+
+## components-imagecrop
+
+把图片放在框的后面，选择要保留的部分。
+
+- `useImageCrop` 在浏览器中读取文件，并先把大照片缩小。`ImageCrop` 显示它，`controls.toBlob()` 把框内的部分作为新文件返回
+- 用一根手指或鼠标移动图片，用两根手指或滚轮放大，用两根手指旋转。按钮和滑块也能完成全部操作，供使用键盘和不拖动的人使用
+- 新文件只包含像素：照片携带的拍摄地点和时间不会写入
+- 设置个人或团队的图片时，`AvatarUpload` 包含了全部步骤
+
+## components-imagecrop--round
+
+`round` 显示 `Avatar` 会显示的圆形范围。写出的文件仍是方形。
+
+## components-imagecrop--ratios
+
+传入 `ratios` 后，用户可以选择框的形状。
+
+## components-imagecrop--save
+
+`controls.toBlob()` 返回框内的部分：宽度按要求，格式取列表中浏览器能写出的第一个。
+
+## components-imagecrop--file
+
+用自己的文件试一试。文件不会离开浏览器。
+
+## components-imagecrop--failed
+
+文件不是图片，或者是浏览器打不开的格式时，会在框内说明。从地址读取的图片可以重试。
+
+## components-avatarupload
+
+设置个人或团队的图片。
+
+- 选择文件、把文件拖到图片上、粘贴，或者拍一张照片。然后在框内移动、缩放、旋转并保存
+- `onSave` 以 `Blob` 接收新图片：按要求的尺寸和格式生成的小图片，不含照片携带的拍摄地点和时间。应用把它发送到保存图片的地方。所选的原始文件不会离开浏览器
+- `onSave` 的 Promise 结束之前，按钮显示等待状态。被拒绝时会告知用户，并且可以再按一次
+- 在服务器上也要检查：到达服务器的可能是客户端发送的任何内容
+
+## components-avatarupload--empty
+
+没有图片时显示名字的首字母，也没有可删除的内容。
+
+## components-avatarupload--square
+
+`square` 用于团队、项目或公司。圆角保持不变。
+
+## components-avatarupload--camera
+
+`camera` 会增加一个拍照按钮，仅在有相机的设备上出现。
+
+## components-avatarupload--save-fails
+
+这里第一次保存会失败。对话框保持打开，图片保持调整后的样子，按 `Save` 可以重试。
+
+## components-avatarupload--refused
+
+文件太大或不是图片时，会在按钮旁边说明。
+
+## examples-account-settings
+
+账号和团队的设置页面，全部由组件搭成。复制 `stories/settings/` 中的文件，把应用的请求写在 `later` 的位置即可。宽窗口中页面列表位于侧边，手机上则从页面列表开始。立即生效的设置和需要按钮保存的设置分别放在不同的页面。
+
+## examples-account-settings--profile
+
+需要按钮保存的页面。修改姓名后会出现提示条。
+
+## examples-account-settings--appearance
+
+立即生效的页面。没有保存按钮，也没有提示条。
+
+## examples-account-settings--page-list
+
+手机上最先显示的页面。在宽窗口中，这个列表位于侧边。
+
+## examples-account-settings--saving
+
+保存期间无法进行任何更改，按钮显示为等待状态。
+
+## examples-account-settings--save-failed
+
+提示条会说明原因。已输入的内容会保留。
+
+## examples-account-settings--leave-unsaved
+
+有未保存的更改时前往其他页面，会先进行确认。
+
+## examples-account-settings--delete-account
+
+无法撤销的操作：必须输入邮箱地址才能继续。
+
+## examples-account-settings--new-api-key
+
+密钥只显示一次：勾选之后才能关闭。
+
+## components-settingrow
+
+一项设置占一行：写明是什么设置、会改变什么，并在行尾放置控件。
+
+- 连续排列的行之间会有分隔线。请直接放入 `Card`
+- 需要标签的控件用函数绘制：标题成为控件的标签，说明也会一并朗读
+- 空间较窄时，控件会自动移到文字下方。加上 `below` 则始终放在下方
+- 像 `Switch` 这样立即生效的设置，和需要按钮保存的字段，不要放在同一页面。后者要配上 `UnsavedBar`
+
+## components-settingrow--rows
+
+开关、列表、按钮和仅用于显示的值。
+
+## components-settingrow--below
+
+加上 `below` 后，控件位于文字下方并占满整个宽度。
+
+## components-settingrow--unsaved
+
+`UnsavedBar`：有更改时出现，并提交它所在的表单。保存的值与字段的值恢复一致后消失。焦点会回到原来的位置。
+
+## components-settingrow--save-failed
+
+传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。
