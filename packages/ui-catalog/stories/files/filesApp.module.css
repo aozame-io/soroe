@@ -25,20 +25,16 @@
   width: min(720px, calc(100vw - 2 * var(--soroe-space-xl)));
 }
 
-.download {
+.downloads {
   position: sticky;
   inset-block-end: var(--soroe-space-l);
   z-index: var(--soroe-layer-raised);
-  display: flex;
-  gap: var(--soroe-space-l);
-  align-items: center;
   max-width: 420px;
   box-shadow: var(--soroe-shadow-m);
 }
 
-.progress {
-  flex: 1;
-  min-width: 160px;
+.one {
+  max-width: 260px;
 }
 
 .storage {
