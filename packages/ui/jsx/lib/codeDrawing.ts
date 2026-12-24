@@ -1,5 +1,11 @@
 /** Codes as drawings: what the components show, and what is saved as a file. */
-import { barsOf, barcodeError, fullValue, type BarcodeKind, type CodeError } from './barcodeBars';
+import {
+  barsOf,
+  barcodeError,
+  fullValue,
+  type BarcodeKind,
+  type NoCodeReason,
+} from './barcodeBars';
 import { qrCells } from './qrCells';
 import { LEVELS, type QrLevel } from './qrSizes';
 
@@ -48,7 +54,7 @@ export type BarcodeOptions = {
 };
 
 /** Why there can be no QR code of the text. `undefined` when there can. */
-export function qrCodeError(value: string, level: QrLevel = 'M'): CodeError | undefined {
+export function qrCodeError(value: string, level: QrLevel = 'M'): NoCodeReason | undefined {
   if (value === '') return 'empty';
   return qrCells(value, level) === undefined ? 'tooLong' : undefined;
 }
@@ -64,7 +70,7 @@ const runsIn = (row: string): { start: number; length: number }[] =>
 export function drawQr(
   value: string,
   { level = 'M', margin = 4, width = 160 }: QrCodeOptions,
-): CodeDrawing | CodeError {
+): CodeDrawing | NoCodeReason {
   if (value === '') return 'empty';
   const code = qrCells(value, LEVELS.includes(level) ? level : 'M');
   if (code === undefined) return 'tooLong';
@@ -127,7 +133,7 @@ function digitPlaces(kind: BarcodeKind): number[] {
 export function drawBarcode(
   value: string,
   { kind = 'code_128', barWidth = 2, height = 64, showValue = true }: BarcodeOptions,
-): CodeDrawing | CodeError {
+): CodeDrawing | NoCodeReason {
   const error = barcodeError(value, kind);
   if (error !== undefined) return error;
   const text = fullValue(value, kind);
@@ -171,7 +177,7 @@ function svgOf({ box: all, width, height, path, labels }: CodeDrawing): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" ${size}><path fill="${LIGHT}" d="${box(0, 0, all.width, all.height)}"/><path fill="${DARK}" d="${path}"/>${texts.join('')}</svg>`;
 }
 
-function drawn(drawing: CodeDrawing | CodeError): string {
+function drawn(drawing: CodeDrawing | NoCodeReason): string {
   if (typeof drawing === 'string')
     throw new RangeError(`There is no code for this value: ${drawing}`);
   return svgOf(drawing);

@@ -1,5 +1,5 @@
 /** QR codes and barcodes: a part of the index (../index.ts), which has no room for more lines. */
-export { barcodeError, type BarcodeKind, type CodeError } from './barcodeBars';
+export { barcodeError, type BarcodeKind, type NoCodeReason } from './barcodeBars';
 export { Barcode, type BarcodeProps } from './barcode';
 export {
   barcodeSvg,

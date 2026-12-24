@@ -76,6 +76,7 @@ also has a table of the props, made from the source.
 
 - `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
 - `Frame`, `useFrameLink`, `connectParent`: [Frames](./frames.md)
+- `CodeRunner`, `runCode`: [Running code](./code-runner.md)
 - `LinkCard`, `ShareTags`, `ShareImage`, `shareTags`, `shareTagsHtml`, `shareMarkdown`: [Link previews](./links.md)
 - `SettingRow`, `UnsavedBar`: [Settings](../screens/settings.md#a-row-for-each-setting)
 

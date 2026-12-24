@@ -4,14 +4,14 @@ import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import type { LookProps } from '../look';
-import type { CodeError } from './barcodeBars';
+import type { NoCodeReason } from './barcodeBars';
 import { DARK, LIGHT, type CodeDrawing } from './codeDrawing';
 import { useWords } from './context';
 import type { Words } from './words';
 
 import s from './codes.module.css';
 
-const codeWords = (words: Words): Record<CodeError, string> => ({
+const codeWords = (words: Words): Record<NoCodeReason, string> => ({
   empty: words.codeEmpty,
   characters: words.codeCharacters,
   length: words.codeLength,
@@ -22,11 +22,11 @@ const codeWords = (words: Words): Record<CodeError, string> => ({
 /** What both kinds of codes take. */
 export type CodeViewProps = Pick<LookProps, 'className' | 'style'> & {
   /** Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`. */
-  errors?: Partial<Record<CodeError, ReactNode>>;
+  errors?: Partial<Record<NoCodeReason, ReactNode>>;
 };
 
 type Props = CodeViewProps & {
-  drawing: CodeDrawing | CodeError;
+  drawing: CodeDrawing | NoCodeReason;
   /** The name of the picture. */
   label: string;
   /** What stands on the code. */

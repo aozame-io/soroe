@@ -1,11 +1,12 @@
 /** QrCode and Barcode, their reasons for no code, and the same as files. */
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
-import { setupDom } from '../dom';
+import { flush, setupDom } from '../dom';
 import { all, clear, draw, one } from '../stage';
 
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');
+const { en, ja, zhHans } = await import('../../packages/ui/jsx/lib/words');
 const { jsx } = await import('../../vendor/preact');
 
 afterEach(clear);
@@ -84,6 +85,23 @@ describe('Barcode', () => {
     draw(ui.Barcode, { value, kind });
     expect(one('text').textContent).toBe(shown);
     expect(one('text').getAttribute('x')?.split(' ')).toHaveLength(places);
+  });
+
+  test.each([
+    ['en', 'Barcode M-1', 'QR code'],
+    ['ja', 'バーコード M-1', 'QRコード'],
+    ['zh-Hans', '条形码 M-1', '二维码'],
+  ])('in %s, it and the QR code have a name of that language', async (locale, bars, square) => {
+    draw(ui.UiProvider, {
+      locale,
+      words: { en, ja, 'zh-Hans': zhHans },
+      children: [
+        jsx(ui.Barcode, { value: 'M-1' }, 'bars'),
+        jsx(ui.QrCode, { value: 'M-1' }, 'square'),
+      ],
+    });
+    await flush(60);
+    expect(all('svg').map((svg) => svg.getAttribute('aria-label'))).toEqual([bars, square]);
   });
 
   test('without the value it is as high as its bars and the edge', () => {

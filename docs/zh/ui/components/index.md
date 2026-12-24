@@ -73,6 +73,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
+- `CodeRunner`、`runCode`：[运行代码](./code-runner.md)
 - `LinkCard`、`ShareTags`、`ShareImage`、`shareTags`、`shareTagsHtml`、`shareMarkdown`：[链接预览](./links.md)
 - `SettingRow`、`UnsavedBar`：[设置页面](../screens/settings.md#a-row-for-each-setting)
 
@@ -89,4 +90,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: dc3ab399c818 -->
+<!-- translated from: 9696ecdc6c0b -->

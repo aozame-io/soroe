@@ -9,7 +9,7 @@ export type BarcodeKind = 'code_128' | 'ean_13' | 'ean_8' | 'upc_a' | 'code_39' 
  * `length`: it takes another number of digits. `checkDigit`: the last digit does not follow from the
  * others, so one of them is wrong. `tooLong`: it does not fit into one code.
  */
-export type CodeError = 'empty' | 'characters' | 'length' | 'checkDigit' | 'tooLong';
+export type NoCodeReason = 'empty' | 'characters' | 'length' | 'checkDigit' | 'tooLong';
 
 /** Longer ones are wider than any reader sees at once. */
 const LONGEST = 80;
@@ -41,7 +41,7 @@ function checkDigitOf(digits: string): string {
 }
 
 /** Why the kind cannot hold the value. `undefined` when it can. */
-export function barcodeError(value: string, kind: BarcodeKind): CodeError | undefined {
+export function barcodeError(value: string, kind: BarcodeKind): NoCodeReason | undefined {
   if (value === '') return 'empty';
   if (!CHARACTERS[kind].test(value)) return 'characters';
   if (isProduct(kind)) {

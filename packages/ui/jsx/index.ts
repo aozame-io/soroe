@@ -216,6 +216,7 @@ export {
 export type { FilterOption } from './lib/tableFilter';
 export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
+export * from './lib/indexCode';
 export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
