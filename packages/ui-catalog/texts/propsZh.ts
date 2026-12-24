@@ -2053,6 +2053,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
   'The whole name of the button instead.': '改用的完整按钮名称。',
+  'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
+    '列表中机型的 id，例如 `iphone18pro`、`pixel11`、`macbookair13`；不在列表中的机型则传入屏幕的尺寸。`devices` 中有全部机型及其名称。',
+  'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
+    '屏幕上显示的内容。图片、视频和 `<iframe>` 会铺满屏幕；其他内容按真实屏幕的大小排版，再随设备一起缩小。',
+  'A phone or a tablet on its side.': '把手机或平板横放。',
+  'How wide the whole device is drawn, in pixels. Left out, it is as large as its screen says. It is never wider than its place on the page.':
+    '整个设备绘制的宽度（像素）。省略时按屏幕的实际尺寸绘制。不会超出所在位置的宽度。',
+  'The color of the screen where nothing is on it, and of the strip beside the camera of a phone.':
+    '屏幕空白处以及手机摄像头两侧区域的颜色。',
+  'The side it is seen from: `left`, `right`, `above`, `below` or `corner`, or degrees up to 75. `x` tips it, more than 0 faces up; `y` turns it, more than 0 faces right.':
+    '从哪一侧看：`left`、`right`、`above`、`below`、`corner`，或最大 75 的角度。`x` 是上下倾斜，大于 0 时朝上；`y` 是左右转动，大于 0 时朝右。',
+  'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
+    '让用户通过拖动或方向键转动它，调用时传入新的 `angle`。传入期间，按住设备会转动它，无法点到屏幕上的内容。',
   'The camera to begin with: `back`.': '最先使用的相机：`back`。',
   'Another place the picture comes from, in place of the camera: for a test, or for an app in a shell of its own.':
     '代替相机的画面来源：用于测试，或运行在自有外壳中的应用。',

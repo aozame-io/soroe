@@ -16,6 +16,10 @@ export type DeviceWords = {
   locationUnavailable: string;
   locationTimeout: string;
   locationUnsupported: string;
+  /** DeviceFrame: what turns it, how it is used, and how far it is turned. */
+  turnDevice: (name?: string) => string;
+  turnDeviceHow: string;
+  deviceAngle: (tipped: number, turned: number) => string;
 };
 
 export const enDevice: DeviceWords = {
@@ -34,6 +38,9 @@ export const enDevice: DeviceWords = {
   locationTimeout: 'Finding the location took too long. Try again.',
   locationUnsupported:
     'This browser cannot tell the location here. Open the page over https, in a newer browser.',
+  turnDevice: (name = 'the device') => `Turn ${name}`,
+  turnDeviceHow: 'Drag or use the arrow keys to turn, double-click or Home for the front',
+  deviceAngle: (tipped, turned) => `Turned ${String(turned)}°, tipped ${String(tipped)}°`,
 };
 
 export const jaDevice: DeviceWords = {
@@ -53,6 +60,9 @@ export const jaDevice: DeviceWords = {
   locationTimeout: '現在地を調べるのに時間がかかりすぎました。もう一度試してください。',
   locationUnsupported:
     'このブラウザーではここで現在地を調べられません。https のページを、新しいブラウザーで開いてください。',
+  turnDevice: (name = '端末') => `${name}の向きを変える`,
+  turnDeviceHow: 'ドラッグか矢印キーで向きを変える。ダブルクリックか Home で正面に戻す',
+  deviceAngle: (tipped, turned) => `左右に ${String(turned)}°、上下に ${String(tipped)}°`,
 };
 
 export const zhHansDevice: DeviceWords = {
@@ -68,4 +78,7 @@ export const zhHansDevice: DeviceWords = {
   locationUnavailable: '未找到当前位置。请打开 Wi-Fi 或设备的定位功能，然后重试。',
   locationTimeout: '查找当前位置用时过长。请重试。',
   locationUnsupported: '此浏览器无法在这里获取位置。请用较新的浏览器通过 https 打开页面。',
+  turnDevice: (name = '设备') => `转动${name}`,
+  turnDeviceHow: '拖动或用方向键转动，双击或按 Home 键回到正面',
+  deviceAngle: (tipped, turned) => `左右 ${String(turned)}°，上下 ${String(tipped)}°`,
 };

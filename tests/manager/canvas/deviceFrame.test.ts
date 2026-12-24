@@ -1,18 +1,15 @@
 /** Which device is drawn around a viewport, how much room it takes, and that it can be seen whole. */
 import { describe, expect, test } from 'bun:test';
 
+import type { DeviceShape } from '../../../packages/ui/src/deviceShape';
 import { viewportSize } from '../../../src/client/addons';
-import {
-  type DeviceShape,
-  deviceShape,
-  fitScale,
-} from '../../../src/client/manager/canvas/deviceFrame';
+import { fitScale, viewportDevice } from '../../../src/client/manager/canvas/deviceFrame';
 import { DEVICE_VIEWPORTS } from '../../../src/viewport';
 
 const shapeOf = (value: string, isRotated = false, picked?: string): DeviceShape => {
   const size = viewportSize({ viewport: { value, isRotated } }, {});
   if (size === undefined) throw new Error(`no such viewport: ${value}`);
-  return deviceShape(value, picked, size, {});
+  return viewportDevice(value, picked, size, {});
 };
 
 describe('the device around a viewport', () => {

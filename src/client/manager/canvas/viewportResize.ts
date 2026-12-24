@@ -4,12 +4,13 @@
  * Soroe adds the ratio that can be kept.
  */
 import { jsx, render } from '#preact';
+import { type Angle, FRONT, isFront } from '#ui/deviceTilt';
 
 import { viewportGlobal, viewportOptions } from '../../addons';
 import type { App } from '../app';
 import { comparing } from '../review/compareSource';
 import { feature, globalOf, state } from '../state';
-import { TurnPad } from '../toolbar/deviceTools';
+import { DeviceTurnPad } from '../toolbar/deviceTools';
 import { canvas, frameWrap, viewportBar, viewportHandles } from '../ui';
 import {
   deviceAngle,
@@ -22,14 +23,11 @@ import {
   sizeCanvas,
   watchCanvas,
 } from './canvasSize';
-import { type Angle, FRONT, isFront, pulled } from './deviceTilt';
 import { ViewportBar, ViewportHandles } from './viewportFrame';
 import { fitSize, ratioOf, type Side, type Size, turnedRatio } from './viewportSize';
 
 const STEP = 10;
 const BIG_STEP = 50;
-/** Degrees that a drag turns the device by. */
-const PER_PIXEL = 0.4;
 
 let app: App | undefined;
 /** What is on screen: during a drag it is ahead of the global. */
@@ -91,8 +89,7 @@ function draw(): void {
     viewportBar,
   );
   if (angle !== undefined && turning) {
-    const onReset = (): void => turnTo(FRONT);
-    render(jsx(TurnPad, { angle, onDrag: startTurn, onKey: turnByKey, onReset }), viewportHandles);
+    render(jsx(DeviceTurnPad, { angle, onAngle: turnTo }), viewportHandles);
     return;
   }
   // A device has the size it has: `Custom size` is what sets it free.
@@ -213,38 +210,6 @@ function startDrag(side: Side, e: PointerEvent): void {
 function turnTo(angle: Angle): void {
   setAngle(angle);
   draw();
-}
-
-function turnByKey(e: KeyboardEvent): void {
-  const angle = deviceAngle();
-  if (angle === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
-  const by = e.shiftKey ? 15 : 5;
-  if (e.key === 'ArrowLeft') turnTo(pulled(angle, -by, 0));
-  else if (e.key === 'ArrowRight') turnTo(pulled(angle, by, 0));
-  else if (e.key === 'ArrowUp') turnTo(pulled(angle, 0, -by));
-  else if (e.key === 'ArrowDown') turnTo(pulled(angle, 0, by));
-  else if (e.key === 'Home') turnTo(FRONT);
-  else return;
-  e.preventDefault();
-  e.stopPropagation();
-}
-
-/** Turns the device as if its front was held by the pointer. */
-function startTurn(e: PointerEvent): void {
-  const pad = e.currentTarget;
-  const from = deviceAngle();
-  if (e.button !== 0 || !(pad instanceof HTMLElement) || from === undefined) return;
-  pad.setPointerCapture(e.pointerId);
-  const drag = new AbortController();
-  const { signal } = drag;
-  const move = (ev: PointerEvent): void =>
-    turnTo(
-      pulled(from, (ev.clientX - e.clientX) * PER_PIXEL, (ev.clientY - e.clientY) * PER_PIXEL),
-    );
-  const end = (): void => drag.abort();
-  pad.addEventListener('pointermove', move, { signal });
-  pad.addEventListener('pointerup', end, { signal });
-  pad.addEventListener('pointercancel', end, { signal });
 }
 
 /** A size to start from by hand: what the canvas shows now, a little smaller so that its edges show. */

@@ -76,6 +76,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
+- `DeviceFrame`、`devices`: [端末の枠](./devices.md)
 - `CodeRunner`、`runCode`: [コードを実行する](./code-runner.md)
 - `LinkCard`、`ShareTags`、`ShareImage`、`shareTags`、`shareTagsHtml`、`shareMarkdown`: [リンクのプレビュー](./links.md)
 - `SettingRow`、`UnsavedBar`: [設定画面](../screens/settings.md#a-row-for-each-setting)
@@ -93,4 +94,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: caaf6d5806ba -->
+<!-- translated from: 36e98a052319 -->
