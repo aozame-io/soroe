@@ -96,9 +96,27 @@ const failed = (id: string, error: string): StoryResult => ({
   a11yMode: 'off',
 });
 
+/** What Chrome says when the page changes under a command. */
+const NAVIGATED = 'navigated or closed';
+
+/**
+ * Brings the page back to the catalog. The page a story opened can still be settling and cut this off:
+ * one that is cut off starts over. Anything else, a closed browser included, is an error in the end.
+ */
+async function goHome(view: Bun.WebView, tries = 5): Promise<void> {
+  try {
+    await view.navigate(homes.get(view) ?? 'about:blank');
+  } catch (error) {
+    const cutOff = error instanceof Error && error.message.includes(NAVIGATED);
+    if (!cutOff || tries <= 1) throw error;
+    await Bun.sleep(25);
+    await goHome(view, tries - 1);
+  }
+}
+
 /** Every story is tested on the same page, so one that leaves it fails, and the page comes back. */
 async function backFrom(view: Bun.WebView, away: string, id: string): Promise<StoryResult> {
-  await view.navigate(homes.get(view) ?? 'about:blank');
+  await goHome(view);
   return failed(
     id,
     `the story left the page: it opened ${away}. A link or a form in a story must not navigate while it is tested (call event.preventDefault(), or mock the navigation).`,
@@ -106,7 +124,7 @@ async function backFrom(view: Bun.WebView, away: string, id: string): Promise<St
 }
 
 /** The page went away under the story (a reload), as opposed to the story failing. */
-const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
+const navigated = (r: StoryResult): boolean => r.error?.includes(NAVIGATED) === true;
 
 /** What a run checks besides the story's own test. */
 export type RunFlags = {
