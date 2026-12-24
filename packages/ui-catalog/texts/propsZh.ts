@@ -1241,4 +1241,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '框是圆形，与 `Avatar` 显示的形状相同。写出的文件仍是方形。',
   "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
     "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
+  '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
+    '`bottom` 是像手机上那样从底部出现的面板：高度随内容而定，把手柄往下拉可以关闭，关闭按钮也可以。',
 };

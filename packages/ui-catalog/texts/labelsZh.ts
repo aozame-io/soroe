@@ -18,6 +18,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Right Click': '右键点击',
   Shapes: '形状',
   All: '全部',
+  Bottom: '从底部出现',
   Busy: '等待中',
   Buttons: '按钮',
   Cards: '卡片',
