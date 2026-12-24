@@ -12,13 +12,14 @@ import {
 } from '#icons';
 import type { ReactNode } from '#jsx';
 
+import { dragHandle, type DragStep } from '../../drag/index';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
 import type { IconLike } from '../icon';
 import { useWords } from './context';
 import type { DashboardItem } from './dashboard';
 import { sizeAfter, sizeOf, type Size } from './dashboardPlaces';
-import type { Pointer, Widgets } from './useWidgets';
+import type { Widgets } from './useWidgets';
 
 import s from './dashboard.module.css';
 
@@ -60,11 +61,10 @@ export function WidgetTools<T extends DashboardItem>({
           className={s['handle']}
           icon={<GripIcon />}
           label={words.move(item.title)}
-          data-step="handle"
+          {...dragHandle(item.title)}
           aria-pressed={ariaBool(isPicked)}
-          onClick={(e: { detail: number }) => board.togglePicked(e, item.id)}
-          onKeyDown={board.onHandleKey(at)}
-          onPointerDown={(e: Pointer) => board.startMove(e, item.id, at)}
+          onClick={() => board.togglePicked(item.id)}
+          onKeyDown={board.onHandleKey}
         />
         {children}
         <IconButton
@@ -110,21 +110,21 @@ function WidgetButtons<T extends DashboardItem>({ item, at, count, board }: Tool
     const size = sizeAfter(sizeOf(item), by, board.picked?.shown ?? 1);
     return size === undefined ? undefined : () => board.resize(item, size);
   };
-  const place = (next: number, name: string): (() => void) | undefined =>
-    next >= 0 && next < count ? () => board.move(at, next, name) : undefined;
+  const place = (isThere: boolean, step: DragStep): (() => void) | undefined =>
+    isThere ? () => board.move(item.id, step) : undefined;
   return (
     <div className={s['buttons']}>
       <Step
         step="earlier"
         label={words.moveEarlier}
         icon={<ChevronLeftIcon />}
-        act={place(at - 1, 'earlier')}
+        act={place(at > 0, 'previous')}
       />
       <Step
         step="later"
         label={words.moveLater}
         icon={<ChevronRightIcon />}
-        act={place(at + 1, 'later')}
+        act={place(at < count - 1, 'next')}
       />
       <Step
         step="narrower"

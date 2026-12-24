@@ -82,6 +82,25 @@ describe('moving', () => {
     await flush(60);
     expect(onMove).not.toHaveBeenCalled();
   });
+  test('near the edge of a long list it scrolls, and what comes under the pointer takes it', async () => {
+    const onMove = mock((_files: FileItem[], _to: FileItem): void => undefined);
+    await show({ onMove });
+    const list = one('.soroe-browser');
+    list.style.overflowY = 'auto';
+    list.getBoundingClientRect = () => new DOMRect(0, 0, 300, 200);
+    let top = 0;
+    Object.defineProperties(list, {
+      scrollTop: { get: () => top },
+      scrollBy: { value: (by: ScrollToOptions) => (top = Math.min(90, top + (by.top ?? 0))) },
+    });
+    document.elementFromPoint = () => row(top < 90 ? 'n' : 'p');
+    row('b').dispatchEvent(pointer('pointerdown', 0, 0));
+    dispatchEvent(pointer('pointermove', 30, 199));
+    await waitFor(() => row('p').className.includes('is-over'));
+    dispatchEvent(pointer('pointerup', 30, 199));
+    await flush(60);
+    expect([idsIn(onMove), onMove.mock.calls[0]?.[1].id]).toEqual([[['b']], 'p']);
+  });
   test('files from outside land in the folder they are over, or in this one', async () => {
     const onFiles = mock((_files: DroppedFile[], _to: FileItem | undefined): void => undefined);
     await show({ onFiles });

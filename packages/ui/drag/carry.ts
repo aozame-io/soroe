@@ -17,6 +17,7 @@ import {
   itemsWith,
   itemWith,
   listOf,
+  nearestOf,
   scopeOf,
   titleOf,
 } from './page';
@@ -181,12 +182,7 @@ export function carry(
     }
     // Beside all of them, the nearest one takes it: nobody drags along a line
     if (own === null) return { target: undefined, refused: false };
-    let nearest: HTMLElement | undefined;
-    let least = Infinity;
-    for (const list of lists) {
-      const far = farFrom(list.getBoundingClientRect(), point);
-      if (nearest === undefined || far < least) [nearest, least] = [list, far];
-    }
+    const nearest = nearestOf(lists, point, itemsNow);
     return nearest === undefined ? { target: undefined, refused: false } : inList(nearest);
   };
   const update = (): void => {
