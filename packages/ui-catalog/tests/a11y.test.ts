@@ -4,55 +4,22 @@
  * The keys of each component are tested by its own story.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
-import { waitForRuntime } from '../../../src/runner/runnerPage';
 import { warmChrome } from '../../../tests/chrome';
+import { openCatalog, type Catalog, type Result } from './catalogPage';
 import { tabThrough } from './tabKey';
 
 warmChrome();
 
-const ROOT = join(import.meta.dir, '../../..');
-let dir: string;
+let catalog: Catalog;
 let view: Bun.WebView;
-let server: Bun.Server<undefined>;
 let stories: string[];
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'soroe-a11y-'));
-  await Bun.$`bun src/cli.ts build --cwd packages/ui-catalog --out ${dir}`.cwd(ROOT).quiet();
-  const index = (await Bun.file(join(dir, 'index.json')).json()) as {
-    entries: Record<string, { id: string; type: string }>;
-  };
-  stories = Object.values(index.entries)
-    .filter(({ type }) => type === 'story')
-    .map(({ id }) => id);
-  server = Bun.serve({
-    port: 0,
-    fetch: (request) => new Response(Bun.file(join(dir, new URL(request.url).pathname))),
-  });
-  const path = process.env['BUN_CHROME_PATH'];
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  view = new Bun.WebView({
-    backend:
-      path === undefined || path === ''
-        ? { type: 'chrome', url: false, argv }
-        : { type: 'chrome', url: false, path, argv },
-    width: 800,
-    height: 600,
-  });
-  await view.navigate(`${server.url.href}iframe.html`);
-  await waitForRuntime(view, 30_000);
-  // Else the page has no focus events once the Tab key has left it for the browser's own buttons
-  await view.cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
+  catalog = await openCatalog();
+  ({ view, stories } = catalog);
 }, 60_000);
-afterAll(async () => {
-  view.close();
-  await server.stop(true);
-  await rm(dir, { recursive: true, force: true });
-});
+afterAll(() => catalog.close());
 
 /** What the page is told of the user's settings. What is not given goes back to the default. */
 const media = (settings: { 'forced-colors'?: 'active'; 'prefers-reduced-motion'?: 'reduce' }) =>
@@ -62,8 +29,6 @@ const media = (settings: { 'forced-colors'?: 'active'; 'prefers-reduced-motion'?
       value: settings[name] ?? '',
     })),
   });
-
-type Result = { status: string; error?: string };
 
 /**
  * The stories are gone through in parts, each a test with a time limit of its own: one test for all
@@ -126,108 +91,6 @@ describe.each(PARTS)('every story, part %d', (part) => {
     await view.cdp('Emulation.clearDeviceMetricsOverride');
     expect(wrong).toEqual([]);
   }, 60_000);
-});
-
-/** A phone that covers 47px at the top, 34px at the bottom and, on its side, 44px and 21px. */
-const COVERED = { top: 47, bottom: 34, start: 44, end: 21 };
-const PHONE = { width: 390, height: 700 };
-
-describe('the edges a phone covers', () => {
-  /** Draws the story as on that phone and returns what `measure` finds. The page cannot have a notch: the tokens get its widths. */
-  async function onPhone<T>(id: string, measure: string): Promise<T> {
-    await view.cdp('Emulation.setDeviceMetricsOverride', {
-      ...PHONE,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
-    await view.evaluate(`(() => {
-      const style = document.createElement('style');
-      style.id = 'covered';
-      style.textContent = ':root:root { ${Object.entries(COVERED)
-        .map(([side, px]) => `--soroe-safe-${side}: ${String(px)}px`)
-        .join('; ')} }';
-      document.head.append(style);
-    })()`);
-    try {
-      const { status } = await view.evaluate<Result>(
-        `globalThis.__SOROE__.test(${JSON.stringify(id)}, { theme: 'Light' })`,
-      );
-      expect(status).toBe('passed');
-      return await view.evaluate<T>(measure);
-    } finally {
-      await view.evaluate(`document.querySelector('#covered')?.remove()`);
-      await view.cdp('Emulation.clearDeviceMetricsOverride');
-    }
-  }
-  type Box = { top: number; bottom: number; left: number; right: number };
-  const BOX = `(el) => { const { top, bottom, left, right } = el.getBoundingClientRect(); return { top, bottom, left, right }; }`;
-
-  test('an open drawer: its title, its close button and its text are clear of them', async () => {
-    const at = await onPhone<{ drawer: Box; title: Box; close: Box; text: Box }>(
-      'components-drawer--open',
-      `(() => {
-        const box = ${BOX};
-        const drawer = document.querySelector('dialog[open]');
-        const range = document.createRange();
-        range.selectNodeContents(drawer);
-        range.setStartAfter(drawer.querySelector('h2'));
-        return { drawer: box(drawer), title: box(drawer.querySelector('h2')), close: box(drawer.querySelector('button')), text: box(range) };
-      })()`,
-    );
-    // The surface itself goes to the edges of the window
-    expect([at.drawer.top, at.drawer.bottom, at.drawer.right]).toEqual([
-      0,
-      PHONE.height,
-      PHONE.width,
-    ]);
-    expect(at.title.top).toBeGreaterThanOrEqual(COVERED.top);
-    expect(at.close.top).toBeGreaterThanOrEqual(COVERED.top);
-    expect(at.close.right).toBeLessThanOrEqual(PHONE.width - COVERED.end);
-    expect(at.text.right).toBeLessThanOrEqual(PHONE.width - COVERED.end);
-    expect(at.text.bottom).toBeLessThanOrEqual(PHONE.height - COVERED.bottom);
-  }, 30_000);
-
-  test('a drawer at the start keeps away from the start side, and not from the other', async () => {
-    const padding = await onPhone<string[]>(
-      'components-drawer--side',
-      `(() => {
-        const { paddingLeft, paddingRight } = getComputedStyle(document.querySelector('dialog#pages'));
-        return [paddingLeft, paddingRight];
-      })()`,
-    );
-    expect(padding).toEqual([`${String(16 + COVERED.start)}px`, '16px']);
-  }, 30_000);
-
-  test('the bar of an app: its color goes under the top, what is in it does not', async () => {
-    const at = await onPhone<{ bar: Box; first: Box; last: Box; mainBottom: string }>(
-      'components-applayout--default',
-      `(() => {
-        const box = ${BOX};
-        const bar = document.querySelector('header');
-        const inside = [...bar.children].filter((el) => el.getBoundingClientRect().width > 0);
-        return { bar: box(bar), first: box(inside[0]), last: box(inside.at(-1)), mainBottom: getComputedStyle(document.querySelector('main')).paddingBottom };
-      })()`,
-    );
-    expect(at.bar.top).toBeLessThanOrEqual(0);
-    expect(at.first.top).toBeGreaterThanOrEqual(at.bar.top + COVERED.top);
-    expect(at.first.left).toBeGreaterThanOrEqual(at.bar.left + COVERED.start);
-    expect(at.last.right).toBeLessThanOrEqual(at.bar.right - COVERED.end);
-    expect(Number.parseFloat(at.mainBottom)).toBeGreaterThanOrEqual(COVERED.bottom);
-  }, 30_000);
-
-  test('a toast stays above the bar to swipe home', async () => {
-    const at = await onPhone<Box | null>(
-      'components-toast--from-anywhere',
-      `(() => {
-        const box = ${BOX};
-        const toast = [...document.querySelectorAll('[role="status"], [role="alert"]')].find((el) => el.getBoundingClientRect().height > 0);
-        return toast === undefined ? null : box(toast);
-      })()`,
-    );
-    expect(at).not.toBeNull();
-    expect(at?.bottom).toBeLessThanOrEqual(PHONE.height - COVERED.bottom);
-    expect(at?.right).toBeLessThanOrEqual(PHONE.width - COVERED.end);
-  }, 30_000);
 });
 
 test('for those who asked for less motion, nothing moves', async () => {

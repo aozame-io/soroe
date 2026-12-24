@@ -74,6 +74,7 @@ export type { Tokens } from './lib/tokens';
 export { useLocale, useUi, type Theme, type Ui } from './lib/context';
 export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
 export { AppLayout, type AppLayoutProps } from './lib/appLayout';
+export { BottomNav, type BottomNavItem, type BottomNavProps } from './lib/bottomNav';
 export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
 export { Card, type CardProps } from './lib/card';

@@ -139,6 +139,7 @@
 - `width` 是内容宽度的上限。像登录这样只有一个小内容时，用 `width="s"` 和 `center`
 - 不写 `title`、`actions` 和 `nav` 时，不显示栏
 - `aside` 是内容旁边、末端一侧的第二个侧边：详情、设置、聊天等。栏里的按钮可以关闭和打开它，`asideLabel` 是它的名称
+- 面向手机有两项：把放主要页面的 `BottomNav` 传给 `tabs`，它只在窄窗口的底部显示；传入 `back`，栏的开头会多一个回到上一级的链接
 
 ## components-applayout--aside-narrow
 
@@ -148,6 +149,10 @@
 
 加上 `asideResizable` 后，可以拖动边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End。
 `onAsideWidthChange` 会告知宽度，可以保存下来供下次访问使用。
+
+## components-applayout--back
+
+位于另一个页面之下的页面。栏开头的链接回到上一级。
 
 ## components-applayout--folded
 
@@ -161,6 +166,10 @@
 ## components-applayout--nav-collapsible
 
 加上 `navCollapsible` 后，菜单按钮在宽窗口中也会出现，可以把页面列表收起来。
+
+## components-applayout--tabs
+
+手机应用的样子：主要页面排在底部的栏里，页面滚动时它留在原处。宽窗口不显示它。
 
 ## components-applayout--with-aside
 
