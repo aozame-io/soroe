@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { mapFromGeoJson } from '../src/geo/geoJson';
-import { longitudesOf } from '../src/geo/shapes';
+import { latitudesIn, longitudesOf } from '../src/geo/shapes';
 import { centerOf } from '../src/view';
 
 describe('a shape written as several features', () => {
@@ -26,6 +26,7 @@ describe('a shape written as several features', () => {
   test('has the middle of its largest part, in whatever order they come', () => {
     expect(longitudesOf(of(island, mainland), 'A')).toEqual([130, 140]);
     expect(longitudesOf(of(mainland, island), 'A')).toEqual([130, 140]);
+    expect(latitudesIn(of(island, mainland), 'A')).toEqual([30, 40]);
     expect(centerOf(of(island, mainland), undefined, 'A')).toBe(135);
     expect(centerOf(of(mainland, island), 'A', undefined)).toBe(135);
   });

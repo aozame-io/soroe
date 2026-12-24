@@ -18,6 +18,55 @@
 
 行を少しずつ読み込む表です。ここではボタンで読み込みます。こういう表の並べ替えと絞り込みは、サーバーでします。
 
+## components-filebrowser
+
+ストレージのファイルとフォルダを、行かタイルで並べる部品です。
+
+- 押すとファイルが選ばれる。Shift と、Ctrl か Cmd で複数を選べる。名前を押す、ダブルクリック、Enter、タップで開く
+- どの操作もキーボードでできる。矢印、Space、F2、Delete、Ctrl+A と、名前の最初の文字
+- `onMove` を渡すとフォルダへドラッグでき、`onFiles` を渡すとパソコンからファイルを落とせる。ドラッグできない人もいるので、同じことを `menu` とボタンでもできるようにする
+- 部品はファイルを持たず、何も送らない。アプリが送り、新しい `items` を渡す
+
+## components-filebrowser--tiles
+
+写真や動画に向く並べ方です。矢印キーは上下左右に動きます。
+
+## components-filebrowser--own-column
+
+`'modified'` と `'size'` は、はじめから使えます。自分の列は `DataTable` と同じように書きます。
+
+## components-filebrowser--on-their-way
+
+送っている途中のファイルもすぐにリストに出します。`busy` と `progress` を渡します。
+
+## components-filebrowser--first-load
+
+最初のファイルが届くまでの `loading` です。
+
+## components-filebrowser--no-files
+
+`empty` には、ここで何ができるかを書きます。
+
+## components-filepreview
+
+ファイルをウィンドウいっぱいに見せて、次のファイルへ移れる部品です。
+
+- ボタンと左右の矢印キーで `items` を順に見ていける。フォルダは飛ばす。Escape で閉じる
+- 部品が描くのは枠。ファイルの中身はアプリが種類に合わせて渡す。`Image`、`Video`、`PdfViewer` など
+- 見せられないファイルでは何も返さない。その種類の印と短い文が出る。`actions` にダウンロードのボタンを置く
+
+## components-filethumbnail
+
+ファイルを表す小さい画像か、種類の印です。
+
+- 種類は名前の終わりの拡張子から決まる。フォルダには `kind="folder"` と書く
+- `src` が無いときと、画像を読み込めないときは、印が出る
+- 読み上げソフトには種類が伝わる。名前は横に書く
+
+## components-filethumbnail--every-kind
+
+画像、フォルダと、種類ごとの印です。
+
 ## components-list
 
 同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、少しずつ読み込みます。
@@ -34,6 +83,18 @@
 ## components-list--load-more-button
 
 ボタンを押すと次の分が届きます。下のフッターにも届きます。
+
+## components-selectionbar
+
+いくつ選んだかと、選んだものに何ができるかを示すバーです。
+
+- `FileBrowser` や `DataTable` の上に置き、0 件のときも消さない。高さが変わらないので、下のものが動かない。その間は `idle` が出る
+- 選んだ数が変わると、スクリーンリーダーが読み上げる
+- よく使う 2 つか 3 つは `quiet` のボタンにして、残りは `Menu` に入れる
+
+## components-selectionbar--nothing-chosen
+
+何も選んでいない間は `idle` が出ます。
 
 ## components-virtuallist--infinite-scroll
 
@@ -62,6 +123,34 @@
 ## icons--in-a-theme
 
 まとめて変えるときは CSS で。色は `color`、線は `--soroe-icon-stroke` を、囲む要素に付けます。
+
+## examples-file-storage
+
+部品だけで作った、ファイルの保管場所の画面です。フォルダ、アップロード、プレビュー、共有、ゴミ箱があります。`stories/files/` のファイルをコピーし、サーバーへのリクエストは `useStorage.ts` に書きます。この見本は何も送りません。
+
+## examples-file-storage--open-folder
+
+フォルダを開き、上のリンクで戻ります。
+
+## examples-file-storage--chosen
+
+選んだものにできることが、リストの上のバーに出ます。
+
+## examples-file-storage--uploading
+
+送っている途中のファイルもすぐにリストに出ます。
+
+## examples-file-storage--downloading
+
+ダウンロードの進み具合をバーで見せます。別のフォルダに移っても、終わるか、やめるまで出ています。
+
+## examples-file-storage--no-preview
+
+アプリが見せられないファイルでは、種類の印とダウンロードのボタンが出ます。
+
+## examples-file-storage--move
+
+ドラッグしなくても、メニューかバーから移動できます。
 
 ## examples-small-app
 
@@ -2001,6 +2090,26 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 ## maps-worldmap--mercator
 
 `projection` で地球を平らにする方法を変えます。ここではウェブの地図と同じメルカトル図法です。
+
+## maps-worldmap--projections
+
+`projection` で地球を平らにする方法を選びます。すべてをそのまま写せる平らな地図はありません。`equal-earth` と `mollweide` は面積、
+`mercator` は角度が変わらず、`winkel-tripel` はどれも少しずつずれます。`orthographic` と `azimuthal-equidistant` は丸い地図で、`center` の場所が真ん中に来ます。
+
+## maps-worldmap--globe
+
+地球を外から見た形です。`center` に書いた場所が真ん中に来ます。`zoom` を付けると、マウスや指のドラッグで回り、クリックした場所が真ん中に来ます。
+拡大は 2 本の指かボタンでできます。裏側にある国は表で読めます。
+
+## maps-worldmap--from-one-place
+
+`azimuthal-equidistant` では、どの場所も真ん中からの距離と方角が地球の上と同じになります。ここでは東京が真ん中です。地球の反対側は縁に沿って引き伸ばされます。
+
+## maps-worldmap--northern-territories
+
+地図の国境は、その地域を実際に治めている側に合わせて引いてあります。択捉島、国後島、色丹島、歯舞群島を日本の一部として描くアプリは、
+`withNorthernTerritories` でその地図を作れます。元の地図は `light` でも `detailed` でもかまいません。
+左が `detailed` のままの地図、右が `withNorthernTerritories` で作った地図です。
 
 ## diagrams-diagrameditor
 

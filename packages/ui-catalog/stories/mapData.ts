@@ -62,3 +62,14 @@ export const STAGES = [
   { key: 'trial', label: 'Trial' },
   { key: 'planned', label: 'Planned' },
 ];
+
+/** Every way to lay the globe flat: the sheets, then the round ones. */
+export const PROJECTIONS = [
+  'equal-earth',
+  'mollweide',
+  'winkel-tripel',
+  'equirectangular',
+  'mercator',
+  'orthographic',
+  'azimuthal-equidistant',
+] as const;

@@ -1155,10 +1155,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '`main` にすると、`focus` の国はいちばん大きい部分とその近くだけで枠に収まります。遠い島や領土は枠に入れません。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
     '`focus` に書いたものだけを描きます。名前を挙げた国か、その地域の国です。',
-  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
-    '地図の真ん中に来る経線。経度（`150`）か国のコード（`JP`）で書きます。地図は地球の反対側で切り開かれます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
-  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
-    '地球を平らにする方法。省くと、面積が変わらない `equal-earth`。',
+  'What is in the middle of the map: a longitude (`150`), the code of a country (`JP`), or a place (`[139.7, 35.7]`: longitude, latitude). A flat map takes the meridian and is cut open on the other side of the globe; a round one has the place itself in its middle. Left out: the middle of `focus`, or Greenwich.':
+    '地図の真ん中に来るもの。経度（`150`）、国のコード（`JP`）、場所（`[139.7, 35.7]`。経度、緯度の順）で書きます。平らな地図はその経線を真ん中にし、地球の反対側で切り開かれます。丸い地図はその場所が真ん中に来ます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
+  'How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, `equal-earth`, which keeps the areas.':
+    '地球を平らにする方法。平らな地図は `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`、丸い地図は `orthographic`（地球を外から見た形）と `azimuthal-equidistant`（真ん中からの距離が正しい）。省くと、面積が変わらない `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
   'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
@@ -1167,6 +1167,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
     'ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で、地図を拡大したり動かしたりできます。',
+  'On a round map, a drag with the mouse or a finger turns the globe, and a click turns it to that place. Left out, it does so with `zoom`.':
+    '丸い地図で、マウスや指のドラッグで地球儀を回し、クリックした場所を真ん中に向ける。省くと `zoom` と同じ。',
   'How many times closer the map can get. Left out, 8.': '何倍まで拡大できるか。省くと 8。',
   'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
     '名前と数字のロケール（`de-DE` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
@@ -1490,6 +1492,63 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '待たせるフォームやページの一部。`page` と一緒には使いません。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '開いているアドレス。`/files`、`/files/photos`、`/starred`、`/trash` のどれか。',
+  'The file that the preview shows at first.': '最初にプレビューで見せるファイル。',
+  'What is in the storage at first.': '最初に入っているファイル。',
+  'What the files are, for screen readers: the name of the folder.':
+    '何のファイルか。読み上げソフト用に、フォルダの名前を書きます。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "開いているフォルダの中身。ファイルと、その中のフォルダ（`kind: 'folder'`）です。",
+  'Rows with columns, or tiles with pictures.': '列のある行か、画像の付いたタイル。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    'ファイルかフォルダが開かれたとき。名前を押す、ダブルクリック、Enter、タップのどれでも呼ばれます。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '選んだファイルの id。`onSelect` を渡すと、どのファイルにもチェックボックスが付きます。',
+  'The columns of the list after the name.': 'リストで名前のあとに並べる列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省くと、使う人が選んだ並び順を部品が覚えます。`null` なら並べ替えず、`items` の順に出ます。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '部品が並び順を覚えるときの、最初の順。省くと名前の順です。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    'ファイルの操作。`MenuItem` を並べます。行の終わりのボタンと右クリックで開きます。選んだ複数のファイルのうちの 1 つで開いたときは、`items` に選んだもの全部が入ります。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    'リストの中のフォルダへファイルがドラッグされたとき。ドラッグできない人もいるので、同じことを `menu` にも入れます。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    'パソコンのファイルがリストかその中のフォルダの上に落とされたとき。フォルダごと落とされたときは、中のファイルがフォルダの中でのパスと一緒に 1 つずつ入ります。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    'ファイルの名前が変えられたとき。渡すと、F2 で名前が入力欄になります。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名前がいま入力欄になっているファイルの id。`menu` から名前の変更を始めるときに使います。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名前の入力欄が開いたとき（そのファイルの id）と、終わったとき（`undefined`）に呼ばれます。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '選んだファイルで Delete キーが押されたとき。先に確認するか、元に戻せるようにします。',
+  'Shown when there are no files: an `Empty`.':
+    'ファイルが無いときに出すもの。`Empty` を渡します。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日付、サイズ、並び順の言語。例: `ja`。省くと `UiProvider` の言語です。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '順に見ていくファイル。リストと同じ順に並べます。フォルダは飛ばします。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '見せるファイルの id。省くとプレビューは閉じています。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '別のファイルに移るときに、その id が渡されます。閉じるときは `undefined` です。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    'ファイルの中身。種類に合わせて `Image`、`Video`、`PdfViewer` などを返します。見せられないファイルでは何も返しません。その種類の印と短い文が代わりに出ます。',
+  'The buttons at the top, such as to download and to share.':
+    '上に並べるボタン。ダウンロードや共有などです。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省くと、名前の終わりの拡張子から決まります。フォルダには `folder` と書きます。',
+  'A small picture of what is in it.': '中身を表す小さい画像。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` は文字の行に、`m` は表の行に合う大きさ。`l` はタイルのように、ある幅いっぱいに広がります。',
+  'How many are chosen. With 0 the bar shows `idle`.': '選んだ数。0 のときは `idle` が出ます。',
+  'Lets go of all of them.': '選択を全部解除するとき。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '選んだものにできること。`quiet` の `Button` を並べ、入りきらないものは `Menu` に入れます。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '何も選んでいない間、同じ場所に出すもの。絞り込みなどです。',
   'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
     '確認した操作の途中です。省くと、確認のボタンを押したときにダイアログが閉じます。`false` でも渡しておくと、押しても閉じません。`true` の間は中のものを何も押せず、終わると自分で閉じます。`error` があれば開いたままです。',
   'Why it did not work, for the user. It shows over the buttons, and is read at once.':

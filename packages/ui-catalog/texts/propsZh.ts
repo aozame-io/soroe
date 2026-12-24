@@ -1106,10 +1106,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
     '只绘制 `focus` 中的内容：列出的国家，或该地区的国家。',
-  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
-    '地图正中的经线，用经度（`150`）或国家代码（`JP`）来写。地图在地球的另一侧切开。省略时为 `focus` 的中央，没有 `focus` 时为格林尼治。',
-  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
-    '把地球展平的方式。省略时为保持面积的 `equal-earth`。',
+  'What is in the middle of the map: a longitude (`150`), the code of a country (`JP`), or a place (`[139.7, 35.7]`: longitude, latitude). A flat map takes the meridian and is cut open on the other side of the globe; a round one has the place itself in its middle. Left out: the middle of `focus`, or Greenwich.':
+    '地图正中的内容：经度（`150`）、国家代码（`JP`）或一个地点（`[139.7, 35.7]`，先经度后纬度）。平面地图取其经线，并在地球的另一侧切开；圆形地图以该地点为正中。省略时为 `focus` 的中央，没有 `focus` 时为格林尼治。',
+  'How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, `equal-earth`, which keeps the areas.':
+    '把地球展平的方式：平面的有 `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`，圆形的有 `orthographic`（从外面看地球）和 `azimuthal-equidistant`（到中心的距离准确）。省略时为保持面积的 `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
   'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
@@ -1118,6 +1118,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
     '用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。',
+  'On a round map, a drag with the mouse or a finger turns the globe, and a click turns it to that place. Left out, it does so with `zoom`.':
+    '在圆形地图上，用鼠标或手指拖动会转动地球仪，点击会转到那个地点。省略时与 `zoom` 相同。',
   'How many times closer the map can get. Left out, 8.': '地图最多能放大多少倍。省略时为 8。',
   'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
     '名称和数字使用的区域设置，例如 `de-DE`。省略时使用 `UiProvider` 的，再没有则使用页面的。',
@@ -1431,6 +1433,61 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '打开的地址：`/files`、`/files/photos`、`/starred` 或 `/trash`。',
+  'The file that the preview shows at first.': '最初在预览中显示的文件。',
+  'What is in the storage at first.': '最初存有的文件。',
+  'What the files are, for screen readers: the name of the folder.':
+    '这些文件是什么，供屏幕阅读器使用：填写文件夹的名称。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "打开的文件夹里的内容：文件，以及其中的文件夹（`kind: 'folder'`）。",
+  'Rows with columns, or tiles with pictures.': '带有列的行，或带图片的平铺。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    '文件或文件夹被打开时：点击名称、双击、按 Enter 或轻触都会调用。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '所选文件的 id。传入 `onSelect` 后，每个文件都有复选框。',
+  'The columns of the list after the name.': '列表中名称之后的列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省略时由组件记住使用者选择的顺序。`null` 表示不排序，按 `items` 的顺序显示。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '由组件记住顺序时的初始顺序。省略时按名称排序。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    '文件的操作：由 `MenuItem` 组成。用行尾的按钮或右键点击打开。如果文件是多个所选文件之一，`items` 就是所有所选文件。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    '文件被拖入列表中的文件夹时。并非每个人都能拖动，请在 `menu` 里也提供同样的操作。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    '从电脑拖来的文件被放到列表或其中的文件夹上时。如果放下的是文件夹，其中的文件会逐个列出，并带有它们在文件夹里的路径。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    '文件有了新名称时。传入后，按 F2 会把名称变成输入框。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名称当前为输入框的文件的 id，用于从 `menu` 开始重命名。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名称输入框打开时（传入该文件的 id）和结束时（`undefined`）调用。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '在所选文件上按下 Delete 键时。请先确认，或提供撤销的方法。',
+  'Shown when there are no files: an `Empty`.': '没有文件时显示的内容：传入 `Empty`。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日期、大小和排序所用的语言，例如 `ja`。省略时使用 `UiProvider` 的语言。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '依次查看的文件，顺序与列表相同。文件夹会被跳过。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '要显示的文件的 id。省略时预览处于关闭状态。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '切换到其他文件时收到它的 id；关闭时为 `undefined`。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    '文件的内容，按种类返回 `Image`、`Video`、`PdfViewer` 等。无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。',
+  'The buttons at the top, such as to download and to share.': '顶部的按钮，例如下载和共享。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省略时根据名称末尾的扩展名判断。文件夹必须写 `folder`。',
+  'A small picture of what is in it.': '表示内容的小图片。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` 适合一行文字，`m` 适合列表的行，`l` 像平铺那样占满可用宽度。',
+  'How many are chosen. With 0 the bar shows `idle`.': '所选的数量。为 0 时显示 `idle`。',
+  'Lets go of all of them.': '取消全部选择时调用。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '可以对它们做的操作：使用 `quiet` 的 `Button`，放不下的放进 `Menu`。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '没有选择任何内容时在同一位置显示的内容，例如筛选器。',
   'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
     '已确认的操作正在进行。省略时，确认后对话框就会关闭。只要传入（`false` 也算），对话框就会保持打开：为 `true` 期间里面的内容都不能按，结束后自行关闭；有 `error` 时则保持打开。',
   'Why it did not work, for the user. It shows over the buttons, and is read at once.':

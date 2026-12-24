@@ -4,6 +4,7 @@
  */
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
+import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
@@ -24,6 +25,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '見本',
     'Small app': '小さいアプリ',
     'Manage a team': 'チームの管理',
+    'File storage': 'ファイルの保管',
     'Shop overview': '店のダッシュボード',
     'Messaging app': 'メッセージアプリ',
     'Sign in': 'ログイン',
@@ -51,6 +53,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Examples: '示例',
     'Small app': '小型应用',
     'Manage a team': '团队管理',
+    'File storage': '文件存储',
     'Shop overview': '商店仪表板',
     'Messaging app': '消息应用',
     'Sign in': '登录',
@@ -72,6 +75,22 @@ export const TITLES: Readonly<Record<string, Words>> = {
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
-  ja: { ...NAMES_JA, ...MAPS_JA, ...MEDIA_JA, ...MESSAGES_JA, ...DASHBOARD_JA, ...BUSY_JA },
-  zh: { ...NAMES_ZH, ...MAPS_ZH, ...MEDIA_ZH, ...MESSAGES_ZH, ...DASHBOARD_ZH, ...BUSY_ZH },
+  ja: {
+    ...NAMES_JA,
+    ...MAPS_JA,
+    ...MEDIA_JA,
+    ...MESSAGES_JA,
+    ...DASHBOARD_JA,
+    ...BUSY_JA,
+    ...FILES_JA,
+  },
+  zh: {
+    ...NAMES_ZH,
+    ...MAPS_ZH,
+    ...MEDIA_ZH,
+    ...MESSAGES_ZH,
+    ...DASHBOARD_ZH,
+    ...BUSY_ZH,
+    ...FILES_ZH,
+  },
 };
