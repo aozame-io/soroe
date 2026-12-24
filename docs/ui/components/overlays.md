@@ -183,6 +183,9 @@ export default function OrderDetails() {
 
 It closes when a link in it is followed, so it can hold the pages of your app. [`AppLayout`](./layout.md#the-page-around-an-app) does that for you.
 
+With `side="bottom"` it is a sheet that comes up from the bottom, as phone apps have them; see
+[Phones and tablets](../phones.md#a-sheet-from-the-bottom).
+
 <!-- props: Drawer -->
 
 ## A small panel

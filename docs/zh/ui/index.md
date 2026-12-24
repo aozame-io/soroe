@@ -74,7 +74,6 @@ Soroe 自己的界面就是用它做的。不使用 Soroe 目录也可以使用 
 
 ## 什么时候更适合用别的 {#when-something-else-is-a-better-fit}
 
-- 你需要富文本编辑器或日程表。Soroe UI 没有这些，也没有加入的计划
 - 你想要完全没有样式的组件，自己绘制一切。Soroe UI 有自己的外观
 - 你要支持 2025 年以前的浏览器。请看[浏览器](./install.md#browsers)
 - 你现在就需要稳定的 API。在 1.0 之前，名称和属性仍可能随版本变化
@@ -87,4 +86,4 @@ Soroe 自己的界面就是用它做的。不使用 Soroe 目录也可以使用 
 
 在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中可以看到每个组件的每种状态。
 
-<!-- translated from: 265c54e167bf -->
+<!-- translated from: f75d9b1958e4 -->

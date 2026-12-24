@@ -152,6 +152,25 @@ test('a rating and the people who are not shown have their words in each languag
     'スライド 2',
     '第 2 张',
   ]);
+  expect([en.back(10), ja.back(10), zhHans.back(10)]).toEqual([
+    'Back 10 seconds',
+    '10 秒戻す',
+    '后退 10 秒',
+  ]);
+  expect([en.ahead(10), ja.ahead(10), zhHans.ahead(10)]).toEqual([
+    'Forward 10 seconds',
+    '10 秒進める',
+    '前进 10 秒',
+  ]);
+  expect([
+    en.cannotPlayVideo('AVI'),
+    ja.cannotPlayVideo('AVI'),
+    zhHans.cannotPlayVideo('AVI'),
+  ]).toEqual([
+    'This browser cannot play this video (AVI).',
+    'このブラウザーでは、この動画（AVI）を再生できません。',
+    '此浏览器无法播放这个视频（AVI）。',
+  ]);
   expect([en.goTo('Talk'), ja.goTo('話'), zhHans.goTo('讲座')]).toEqual([
     'Go to Talk',
     '話へ移る',
@@ -271,18 +290,5 @@ test('the card of an album names its button by the album, in each language', () 
   expect([zhHans.playItem('Small Hours'), zhHans.pauseItem('Small Hours')]).toEqual([
     '播放Small Hours',
     '暂停Small Hours',
-  ]);
-});
-
-test('a dashboard has its words in each language', () => {
-  const said = [en, ja, zhHans].map((words) => [
-    words.resizeWidget('A'),
-    words.resized('A', 2, 1),
-    words.removed('A'),
-  ]);
-  expect(said).toEqual([
-    ['Resize A', 'A, 2 wide, 1 high', 'A removed'],
-    ['Aの大きさを変える', 'A、幅 2、高さ 1', 'Aを外しました'],
-    ['调整A的大小', 'A，宽 2，高 1', '已移除A'],
   ]);
 });

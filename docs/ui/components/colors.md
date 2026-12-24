@@ -11,6 +11,7 @@ together, and an app carries only the parts it imports.
 - The color itself: `ColorSample`
 - A color from anywhere on the screen: `ColorEyeDropper`
 - All of it behind a small button: `ColorPopover`
+- The colors made from one color, for a theme: `ColorScale`, `ColorHarmony`, `ColorContrast`
 
 ## The ready-made picker
 
@@ -208,8 +209,106 @@ export default function CompactColor() {
 
 <!-- props: ColorPopover -->
 
+## Lighter and darker steps
+
+`ColorScale` shows the steps of a color from the lightest to the darkest, each with its code: the
+colors a theme needs around one color. The color itself is one of the steps, at the place that fits how
+light it is, and is marked. The steps are even for the eye (they are made with the lightness of Oklch)
+and keep the hue of the color; toward both ends they get less vivid. `steps` says how many there are.
+
+```tsx file=src/AccentScale.tsx live=200
+import { ColorScale } from '@soroe/ui/react';
+
+export default function AccentScale() {
+  return <ColorScale label="Shades of the accent color" value="#5b5bd6" />;
+}
+```
+
+Alone, with only `value`, the steps are a list to read. With `onChange`, or in a `ColorGroup`, each step
+is a button that takes its color. `colorScale('#5b5bd6', 11)` gives the same codes without a screen.
+
+<!-- props: ColorScale -->
+
+## Colors that go together
+
+`ColorHarmony` shows the colors that go with a color: the same saturation and brightness at other places
+on the wheel of hues, the one that `ColorWheel` shows. The color itself comes first. A gray has no hue,
+so it only gives itself.
+
+- `complementary`: the color across the wheel
+- `analogous`: the neighbors, 30 degrees to each side
+- `triadic`: the two colors a third of the way around
+- `splitComplementary`: the two neighbors of the color across
+- `square`: the three colors a quarter of the way apart
+
+```tsx file=src/ChartColors.tsx live=200
+import { ColorHarmony } from '@soroe/ui/react';
+
+export default function ChartColors() {
+  return (
+    <ColorHarmony
+      value="#5b5bd6"
+      kind="triadic"
+      kinds={['complementary', 'analogous', 'triadic', 'splitComplementary', 'square']}
+    />
+  );
+}
+```
+
+With `kinds` it has a list to change the kind. `colorHarmony('#5b5bd6', 'triadic')` gives the same codes
+without a screen.
+
+<!-- props: ColorHarmony -->
+
+## Whether text can be read
+
+`ColorContrast` says whether text in a color can be read on the color in `against`: the contrast as
+WCAG 2.2 counts it, (L1 + 0.05) / (L2 + 0.05) with L1 the lighter of the two, from `1:1` for the same
+color to `21:1` for black on white. Under it stands what the contrast is enough for, in words and with
+a mark:
+
+- Text needs `4.5:1` for AA and `7:1` for AAA
+- Large text (24 pixels and up, or 18.66 pixels and up in bold) needs `3:1` for AA and `4.5:1` for AAA
+- Icons and the lines of fields and buttons need `3:1`
+
+With `behind` the color is the one behind, and `against` is the text. The number is cut and not rounded,
+so `4.5` never stands there for less. Text that is see-through is counted as it looks on the background.
+`contrastOf(text, background)` gives the number without a screen.
+
+In one group with a picker, the three follow the color that is chosen:
+
+```tsx file=src/ThemeColor.tsx live=760
+import {
+  ColorContrast,
+  ColorGroup,
+  ColorHarmony,
+  ColorInput,
+  ColorPlane,
+  ColorScale,
+  ColorSlider,
+} from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function ThemeColor() {
+  const [color, setColor] = useState('#5b5bd6');
+  return (
+    <ColorGroup label="Accent color" value={color} onChange={setColor} style={{ width: '20rem' }}>
+      <ColorPlane />
+      <ColorSlider channel="hue" />
+      <ColorInput />
+      <ColorScale label="Shades of the accent color" />
+      <ColorHarmony kind="analogous" />
+      <ColorContrast against="#ffffff" />
+    </ColorGroup>
+  );
+}
+```
+
+<!-- props: ColorContrast -->
+
 ## What a color picker cannot do for you
 
 - A color alone says nothing to someone who cannot tell it apart: give swatches names, and show the code
-- If text goes on the color, check that it can be read. `ColorSwatches` does that for its own check mark
+- If text goes on the color, check that it can be read: `ColorContrast` says it. `ColorSwatches` does
+  that for its own check mark
 - For a choice between a few named things that happen to have colors, `Choices` or `ListBox` says more

@@ -3,7 +3,7 @@ import { isTranslating, translated } from './language';
 
 /** Props that hold text for people. Any other may be compared with something. */
 const TEXTS =
-  /^(?:children|label|title|placeholder|text|name|hint|note|description|error|message|detail|group|header|empty|unit|aria-label|alt)$/u;
+  /^(?:children|label|title|placeholder|text|name|hint|note|description|error|message|draft|detail|group|header|empty|unit|aria-label|alt)$/u;
 /** Lists of things with such texts in them. */
 const LISTS =
   /^(?:children|items|options|columns|rows|groups|commands|steps|series|marks|presets|colors|files|initial)$/u;

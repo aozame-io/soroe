@@ -1,7 +1,7 @@
 /** The editor as it is drawn from src/: its buttons, its keys, and what must not happen while a word is being composed. */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
-import { setupDom } from '../../../tests/dom';
+import { setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, draw, named, one } from '../../../tests/stage';
 
 setupDom();
@@ -230,5 +230,20 @@ describe('the preview', () => {
   test('can be left out', () => {
     show({ preview: false });
     expect(all('button')).toHaveLength(10);
+  });
+});
+
+describe('a field that a form cannot send', () => {
+  test('comes back from the preview, so that the browser can say what is missing there', async () => {
+    show({ required: true, defaultValue: '' });
+    named('Preview').click();
+    await waitFor(() => field().hidden === true);
+    // What a browser does with an empty field that is required, when the form is sent
+    field().dispatchEvent(new Event('invalid', { cancelable: true }));
+    // At once: the browser looks right after the event whether the field can take the focus
+    expect(field().hidden).toBe(false);
+    await waitFor(() => named('Preview').getAttribute('aria-pressed') === 'false');
+    expect(field().hidden).toBe(false);
+    expect(all('[role="region"]')).toHaveLength(0);
   });
 });

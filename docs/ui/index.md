@@ -79,7 +79,6 @@ Soroe's own screens are built with it. You do not need Soroe, the component cata
 
 ## When something else is a better fit
 
-- You need a rich text editor or a scheduler. They are not part of it, and not planned
 - You want components without any style, to draw everything yourself. Soroe UI has a look of its own
 - You support browsers from before 2025; see [Browsers](./install.md#browsers)
 - You need a stable API today. Until 1.0, names and props can still change between versions

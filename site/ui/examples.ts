@@ -5,10 +5,11 @@
  * サイトの CSS と混ざらないように iframe で出す。1 枚の HTML（`?show=<ページ>-<名前>`）を全部の見本で使う。
  */
 import { rm } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 
 import { buildCharts } from '../../packages/charts/build';
 import { buildIcons } from '../../packages/icons/build';
+import { buildMaps } from '../../packages/maps/build';
 import { buildMarkdown } from '../../packages/markdown/build';
 import { buildUi, unstyled, unstyledEntry } from '../../packages/ui/build';
 import { parseBlocks } from '../../scripts/docsSnippets';
@@ -52,8 +53,15 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
   const ui = join(temp, 'ui');
   const icons = join(temp, 'icons');
   const charts = join(temp, 'charts');
+  const maps = join(temp, 'maps');
   const markdown = join(temp, 'markdown');
-  await Promise.all([buildUi(ui), buildIcons(icons), buildCharts(charts), buildMarkdown(markdown)]);
+  await Promise.all([
+    buildUi(ui),
+    buildIcons(icons),
+    buildCharts(charts),
+    buildMaps(maps),
+    buildMarkdown(markdown),
+  ]);
 
   const shown = new Map<string, string>();
   for await (const page of new Bun.Glob('ui/**/*.md').scan({ cwd: docs })) {
@@ -120,15 +128,28 @@ if (Example !== undefined && container !== null) {
           build.onResolve({ filter: /^@soroe\/charts\/\w+$/u }, ({ path }) => ({
             path: join(charts, `${basename(path)}.server.js`),
           }));
+          // 地図のデータ（light・detailed）は、フレームワークによらない 1 つのファイル
+          build.onResolve({ filter: /^@soroe\/maps\/\w+$/u }, ({ path }) => ({
+            path: join(
+              maps,
+              /^(?:light|detailed)$/u.test(basename(path))
+                ? `${basename(path)}.js`
+                : `${basename(path)}.server.js`,
+            ),
+          }));
           build.onResolve({ filter: /^@soroe\/markdown\/\w+$/u }, ({ path }) => ({
             path: join(markdown, `${basename(path)}.server.js`),
+          }));
+          // リッチテキストのエディターは別の入口（編集のエンジンが入る）
+          build.onResolve({ filter: /^@soroe\/markdown\/\w+\/rich$/u }, ({ path }) => ({
+            path: join(markdown, `${basename(dirname(path))}.rich.server.js`),
           }));
         },
       },
     ],
   });
   const styles = await Promise.all(
-    [ui, charts, markdown].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
+    [ui, charts, maps, markdown].map((dir) => Bun.file(join(dir, 'styles.css')).text()),
   );
   await Bun.write(join(outdir, 'styles.css'), styles.join('\n'));
   await Bun.write(join(outdir, 'index.html'), PAGE);

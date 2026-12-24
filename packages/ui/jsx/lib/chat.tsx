@@ -118,6 +118,11 @@ export type ChatMessageProps = {
   name: string;
   /** Written by the person at the screen: at the other side, in the accent color. */
   mine?: boolean;
+  /**
+   * It goes on from the message before it, of the same person: closer to it, without the avatar and
+   * the name. Screen readers still say who wrote it.
+   */
+  joined?: boolean;
   /** Shows the name above the message: where more than two people write. */
   named?: boolean;
   /** An `Avatar` or an icon beside the message. */
@@ -139,6 +144,11 @@ export type ChatMessageProps = {
   onRetry?: () => void;
   /** `ChatAttachment`s that came with it. */
   attachments?: ReactNode;
+  /**
+   * Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the
+   * focus is on the message, and always on a touch screen.
+   */
+  tools?: ReactNode;
   /** Buttons below the message: copy, try again, a rating. */
   actions?: ReactNode;
   /** The message. Text, or what the app draws from Markdown. */
@@ -149,6 +159,7 @@ export type ChatMessageProps = {
 export function ChatMessage({
   name,
   mine = false,
+  joined = false,
   named = false,
   avatar,
   time,
@@ -158,6 +169,7 @@ export function ChatMessage({
   error,
   onRetry,
   attachments,
+  tools,
   actions,
   children,
 }: ChatMessageProps) {
@@ -180,15 +192,36 @@ export function ChatMessage({
     }
   }, [streaming, list, mine, name, words]);
   const hasText = children !== undefined && children !== null && children !== '';
+  const bubble =
+    hasText || streaming ? (
+      <div className={s['bubble']}>
+        <div ref={textRef} className={s['text']}>
+          {children}
+        </div>
+        {streaming ? (
+          <span className={s['dots']}>
+            <span />
+            <span />
+            <span />
+            <VisuallyHidden>{words.writing(name)}</VisuallyHidden>
+          </span>
+        ) : null}
+      </div>
+    ) : null;
   return (
     <article
-      className={cx(s['message'], mine && s['is-mine'], plain && s['is-plain'])}
+      className={cx(
+        s['message'],
+        mine && s['is-mine'],
+        plain && s['is-plain'],
+        joined && s['is-joined'],
+      )}
       aria-busy={streaming || busy ? 'true' : undefined}
     >
       {avatar === undefined ? null : <span className={s['avatar']}>{avatar}</span>}
       <div className={s['body']}>
         <div className={s['head']}>
-          {named ? (
+          {named && !joined ? (
             <span className={s['name']}>{name}</span>
           ) : (
             <VisuallyHidden>{name}</VisuallyHidden>
@@ -196,21 +229,14 @@ export function ChatMessage({
           {time === undefined ? null : <span className={s['time']}>{time}</span>}
         </div>
         {attachments === undefined ? null : <div className={s['files']}>{attachments}</div>}
-        {hasText || streaming ? (
-          <div className={s['bubble']}>
-            <div ref={textRef} className={s['text']}>
-              {children}
-            </div>
-            {streaming ? (
-              <span className={s['dots']}>
-                <span />
-                <span />
-                <span />
-                <VisuallyHidden>{words.writing(name)}</VisuallyHidden>
-              </span>
-            ) : null}
+        {tools === undefined ? (
+          bubble
+        ) : (
+          <div className={s['row']}>
+            {bubble}
+            <span className={s['tools']}>{tools}</span>
           </div>
-        ) : null}
+        )}
         {busy ? <span className={s['sending']}>{words.sending}</span> : null}
         {error === undefined ? null : (
           <div className={s['error']} role="alert">

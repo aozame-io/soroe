@@ -9,6 +9,7 @@ setupDom();
 const { jsx } = await import('#preact');
 const { useState } = await import('#jsx');
 const ui = await import('../../packages/ui/jsx/index');
+const { en, ja, zhHans } = await import('../../packages/ui/jsx/lib/words');
 
 afterEach(clear);
 
@@ -266,4 +267,17 @@ describe('the periods beside the calendar of DateRangePicker', () => {
     });
     expect(all('[aria-label="Periods"]')).toHaveLength(0);
   });
+});
+
+test('a dashboard has its words in each language', () => {
+  const spoken = [en, ja, zhHans].map((words) => [
+    words.resizeWidget('A'),
+    words.resized('A', 2, 1),
+    words.removed('A'),
+  ]);
+  expect(spoken).toEqual([
+    ['Resize A', 'A, 2 wide, 1 high', 'A removed'],
+    ['Aの大きさを変える', 'A、幅 2、高さ 1', 'Aを外しました'],
+    ['调整A的大小', 'A，宽 2，高 1', '已移除A'],
+  ]);
 });

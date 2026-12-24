@@ -216,7 +216,8 @@ export default function Cover() {
 
 `Heading` 的大小由 `level` 决定。请根据它在页面中的位置选择级别，而不是想要的大小。每个页面一个 `level={1}`，并且不要跳级。
 
-`Separator` 是两部分之间的线。很多时候留白或标题效果更好。
+`Separator` 是两部分之间的线。很多时候留白或标题效果更好。在其中放入文字
+（`<Separator>or</Separator>`），它就成了做同一件事的两种方式之间的分隔。
 
 <!-- props: Heading -->
 
@@ -230,4 +231,4 @@ export default function Cover() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: 845b6e926074 -->
+<!-- translated from: e39c09594045 -->

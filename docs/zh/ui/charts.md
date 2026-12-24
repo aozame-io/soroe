@@ -352,6 +352,7 @@ export default function Profit() {
 
 ## 这里没有的 {#what-is-not-here}
 
-散点图、地图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
+散点图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
+世界地图在 [`@soroe/maps`](./maps.md) 中。
 
-<!-- translated from: 5476eb2e50c9 -->
+<!-- translated from: d2ffa31c7d46 -->

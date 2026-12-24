@@ -45,6 +45,8 @@ export const ChevronsLeftIcon: Icon = (props) => svg(d.chevronsLeft, props);
 export const ChevronsRightIcon: Icon = (props) => svg(d.chevronsRight, props);
 /** Enter, return, reply. */
 export const CornerDownLeftIcon: Icon = (props) => svg(d.cornerDownLeft, props);
+/** Delete the character before, erase, on-screen keyboard. */
+export const BackspaceIcon: Icon = (props) => svg(d.backspace, props, false, s.backspace);
 /** Back, revert. */
 export const UndoIcon: Icon = (props) => svg(d.undo, props);
 /** Again, repeat. */
@@ -281,6 +283,12 @@ export const EyedropperIcon: Icon = (props) => svg(d.eyedropper, props);
 export const RulerIcon: Icon = (props) => svg(d.ruler, props, false, s.ruler);
 /** Degrees, rotation, perspective. */
 export const AngleIcon: Icon = (props) => svg(d.angle, props);
+/** Turn, counterclockwise, quarter turn. */
+export const RotateLeftIcon: Icon = (props) => svg(d.rotateLeft, props);
+/** Turn, clockwise, quarter turn. */
+export const RotateRightIcon: Icon = (props) => svg(d.rotateRight, props);
+/** Mirror, reflect, left and right. */
+export const FlipHorizontalIcon: Icon = (props) => svg(d.flipHorizontal, props);
 /** Turn, orbit, spin. */
 export const Rotate3dIcon: Icon = (props) => svg(d.rotate3d, props, false, s.rotate3d);
 
@@ -377,8 +385,20 @@ export const QueueIcon: Icon = (props) => svg(d.queue, props);
 export const VolumeIcon: Icon = (props) => svg(d.volume, props);
 /** Mute, sound, audio. */
 export const VolumeOffIcon: Icon = (props) => svg(d.volumeOff, props);
+/** Subtitles, closed captions, text. */
+export const CaptionsIcon: Icon = (props) => svg(d.captions, props);
+/** Mini player, small window, floating video. */
+export const PictureInPictureIcon: Icon = (props) => svg(d.pictureInPicture, props);
+/** Wide view, cinema, video. */
+export const TheaterIcon: Icon = (props) => svg(d.theater, props);
+/** Back, seconds, seek. */
+export const RewindIcon: Icon = (props) => svg(d.rewind, props);
+/** Ahead, seconds, seek. */
+export const FastForwardIcon: Icon = (props) => svg(d.fastForward, props);
 /** Microphone, record, voice. */
 export const MicIcon: Icon = (props) => svg(d.mic, props);
+/** Mute, microphone, silent. */
+export const MicOffIcon: Icon = (props) => svg(d.micOff, props, false, s.micOff);
 /** Sound, song, note. */
 export const MusicIcon: Icon = (props) => svg(d.music, props);
 

@@ -370,5 +370,5 @@ one line:
 
 ## What is not here
 
-Scatter plots, maps, zooming, and anything with two value axes. For those, take a chart library and give it
-the chart colors above.
+Scatter plots, zooming, and anything with two value axes. For those, take a chart library and give it
+the chart colors above. A map of the world is in [`@soroe/maps`](./maps.md).

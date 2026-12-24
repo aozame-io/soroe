@@ -4,8 +4,8 @@
 without Markdown carries none of it.
 
 > `@soroe/markdown` is not on npm yet. It comes with the first version after its name is registered; until then it is
-> in the repository, in `packages/markdown`. The [Markdown editor](./markdown-editor.md) is in the same package; a rich
-> text editor is being built beside it.
+> in the repository, in `packages/markdown`. The [Markdown editor](./markdown-editor.md) and the
+> [rich text editor](./rich-text-editor.md) are in the same package.
 
 ```sh
 bun add @soroe/markdown @soroe/ui
