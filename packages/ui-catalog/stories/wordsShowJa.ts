@@ -278,4 +278,10 @@ export const jaShow = {
   'Lose the connection': '接続を切る',
   'Connect again': 'もう一度つなぐ',
   Close: '閉じる',
+  'Roasted this morning': '今朝焙煎しました',
+  'Dark roast': '深煎り',
+  Decaf: 'カフェインレス',
+  Reserve: 'とっておき',
+  Device: '機種',
+  Landscape: '横向き',
 };

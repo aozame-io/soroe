@@ -22,6 +22,7 @@
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 - `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
+- `PhotoCamera`、`CodeScanner`、`useCamera`、`readCodes`: [カメラ](./camera.md)
 
 ## 選ぶ {#choose-something}
 
@@ -75,6 +76,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
+- `DeviceFrame`、`devices`: [端末の枠](./devices.md)
 - `CodeRunner`、`runCode`: [コードを実行する](./code-runner.md)
 - `LinkCard`、`ShareTags`、`ShareImage`、`shareTags`、`shareTagsHtml`、`shareMarkdown`: [リンクのプレビュー](./links.md)
 - `SettingRow`、`UnsavedBar`: [設定画面](../screens/settings.md#a-row-for-each-setting)
@@ -92,4 +94,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 92bed925d48a -->
+<!-- translated from: 36e98a052319 -->

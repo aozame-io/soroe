@@ -879,6 +879,38 @@
 - 用 `<Button opens="id">` 打开，用 `<Button closes="id">` 或 Escape 关闭。没有 JavaScript 也能工作
 - 标题用动词写明接下来要做什么。按钮放进 `DialogActions`，表示继续的按钮放在最后
 
+## components-deviceframe
+
+用手机、平板、笔记本电脑或显示器的图形，把图片或应用的一部分框起来。可用于介绍应用的页面，或查看应用在手机上的样子。
+
+- `device` 传入列表中 83 种机型的 id，或屏幕的尺寸
+- 里面的内容先按真实屏幕的大小排版，再随设备一起缩小
+- `angle` 从其他角度展示。传入 `onAngle` 后，用户可以拖动或用方向键转动它
+
+## components-deviceframe--default
+
+手机里的应用的一部分。
+
+## components-deviceframe--kinds
+
+同一个应用放在四种屏幕上。
+
+## components-deviceframe--landscape
+
+横放时，原来在屏幕上方的部分来到左边。
+
+## components-deviceframe--angled
+
+从其他角度看。
+
+## components-deviceframe--turnable
+
+拖动或用方向键转动。双击或按 Home 键回到正面。
+
+## components-deviceframe--pick-device
+
+`devices` 是机型列表，可用来做自己的菜单。
+
 ## components-dragarea
 
 让你自己的元素可以拖放。用 `dragList` 标记列表，用 `dragItem` 标记项目，用 `dropPlace` 标记接收项目的位置。`onMove` 和 `onDrop` 告诉你发生了什么，`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。
@@ -1546,6 +1578,41 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-photocamera
+
+用设备的相机拍照：收据、包裹、仪表等。
+
+- 第一次使用时，浏览器会在按下按钮之后询问是否允许使用相机
+- 用户先查看照片，再决定使用还是重新拍摄。加上 `continuous` 后，每张照片会立即交出，相机保持打开
+- `onPhoto` 把照片交给应用：`blob` 以及它的 `width` 和 `height`。不会发送到任何地方
+- 补光灯按钮和切换相机的按钮只在设备支持时显示
+- 没有相机时，会显示原因和接下来该做什么。请始终留有别的办法，例如选择文件
+
+本页的故事不会使用你的相机，而是用一幅画代替。
+
+## components-photocamera--started
+
+加上 `autoStart` 后会自动开始：用于按下按钮后打开的对话框。
+
+## components-photocamera--refused
+
+用户拒绝时。原因和接下来该做什么会作为警告显示。要换成别的文字，请传入 `errors`。
+
+## components-codescanner
+
+用设备的相机读取二维码或条形码：门票、商品、包裹等。
+
+- `onScan` 把 `text` 和 `kind` 交给应用。任何人都可以打印码，所以打开网址之前请先检查内容
+- 读到第一个码后相机会关闭。加上 `continuous` 后会保持打开，等待下一个码
+- 在 `kinds` 中写明预期的种类：越少读取越快，出错也越少
+- Android 和 Mac 上的 Chrome 自己能读取码。对于其他浏览器，例如 iPhone 上的所有浏览器，用 `loadDetector` 加载读取库。写法见指南
+
+本页的故事不会使用你的相机，而是用一张门票的图画代替。
+
+## components-codescanner--continuous
+
+加上 `continuous` 后相机保持打开，可以一个接一个地扫描商品。
 
 ## components-locationbutton
 

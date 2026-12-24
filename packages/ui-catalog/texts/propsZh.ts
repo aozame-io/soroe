@@ -2073,6 +2073,57 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
   'The whole name of the button instead.': '改用的完整按钮名称。',
+  'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
+    '列表中机型的 id，例如 `iphone18pro`、`pixel11`、`macbookair13`；不在列表中的机型则传入屏幕的尺寸。`devices` 中有全部机型及其名称。',
+  'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
+    '屏幕上显示的内容。图片、视频和 `<iframe>` 会铺满屏幕；其他内容按真实屏幕的大小排版，再随设备一起缩小。',
+  'A phone or a tablet on its side.': '把手机或平板横放。',
+  'How wide the whole device is drawn, in pixels. Left out, it is as large as its screen says. It is never wider than its place on the page.':
+    '整个设备绘制的宽度（像素）。省略时按屏幕的实际尺寸绘制。不会超出所在位置的宽度。',
+  'The color of the screen where nothing is on it, and of the strip beside the camera of a phone.':
+    '屏幕空白处以及手机摄像头两侧区域的颜色。',
+  'The side it is seen from: `left`, `right`, `above`, `below` or `corner`, or degrees up to 75. `x` tips it, more than 0 faces up; `y` turns it, more than 0 faces right.':
+    '从哪一侧看：`left`、`right`、`above`、`below`、`corner`，或最大 75 的角度。`x` 是上下倾斜，大于 0 时朝上；`y` 是左右转动，大于 0 时朝右。',
+  'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
+    '让用户通过拖动或方向键转动它，调用时传入新的 `angle`。传入期间，按住设备会转动它，无法点到屏幕上的内容。',
+  'The camera to begin with: `back`.': '最先使用的相机：`back`。',
+  'Another place the picture comes from, in place of the camera: for a test, or for an app in a shell of its own.':
+    '代替相机的画面来源：用于测试，或运行在自有外壳中的应用。',
+  'The kinds to look for. Fewer are read faster, and with fewer mistakes. Else QR codes and the barcodes on goods and parcels.':
+    '要查找的种类。越少读取越快，出错也越少。省略时查找二维码以及商品和包裹上的条形码。',
+  'Makes a reader for the browsers that have none, such as every one on an iPhone. It is called only there.':
+    '为自己不能读取码的浏览器创建读取器，例如 iPhone 上的所有浏览器。只在这些浏览器中调用。',
+  'What is scanned, for screen readers: `Ticket`.': '扫描的是什么，供屏幕阅读器使用：`Ticket`。',
+  'Gets what was read. Anyone can print a code: check it before you open an address or add a product.':
+    '接收读到的内容。任何人都可以打印码：打开网址或添加商品之前请先检查。',
+  'Told why nothing can be read. The words are shown here already.':
+    '接收无法读取的原因。原因的文字已由此组件显示。',
+  'Stays on for the next code: for a list of products. The same code counts again once it was out of sight for 2 seconds.':
+    '读到之后保持打开，等待下一个码：用于连续扫描商品。同一个码离开画面 2 秒后会再次计入。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Scan` opened.':
+    '出现在页面上时自动开始：用于按下 `Scan` 后打开的对话框。',
+  "Other words for the reasons: `{ noReader: 'Type the number of the ticket.' }`.":
+    "替换各个原因的文字：`{ noReader: 'Type the number of the ticket.' }`。",
+  'The text of the button that starts: `Scan a code`.': '开始按钮的文字：`Scan a code`。',
+  'The line below the picture: `Hold the code inside the frame`.':
+    '画面下方的一行文字：`Hold the code inside the frame`。',
+  'The size of the picture to ask for, in pixels: 1,920 by 1,080. The browser gives the nearest it has.':
+    '向相机请求的画面大小，单位为像素：1,920 × 1,080。浏览器会使用最接近的大小。',
+  'Told why there is no camera.': '接收没有相机的原因。',
+  'The format: `image/jpeg`. A browser that cannot write it gives a PNG, and the `type` of the blob says so.':
+    '照片的格式：`image/jpeg`。不能写出该格式的浏览器会给出 PNG，可从 `blob` 的 `type` 得知。',
+  'From 0 to 1, for WebP and JPEG: 0.92.': '0 到 1，用于 WebP 和 JPEG：0.92。',
+  'What is photographed, for screen readers: `Receipt`.':
+    '拍摄的是什么，供屏幕阅读器使用：`Receipt`。',
+  'Gets the photo. Nothing is sent anywhere: the app uploads the `blob`, or shows it.':
+    '接收照片。不会发送到任何地方：由应用上传或显示 `blob`。',
+  'Hands over each photo at once, and stays on for the next. Else the person looks at it first, and can take it again.':
+    '每拍一张就立即交出，并保持打开以便继续拍摄。否则用户会先查看照片，也可以重新拍摄。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Take a photo` opened.':
+    '出现在页面上时自动开始：用于按下 `Take a photo` 后打开的对话框。',
+  "Other words for the reasons: `{ denied: 'Choose a file below.' }`.":
+    "替换各个原因的文字：`{ denied: 'Choose a file below.' }`。",
+  'The text of the button that starts: `Use the camera`.': '开始按钮的文字：`Use the camera`。',
   "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
     "替换无法生成代码的各个原因的文字：`{ tooLong: 'Use a shorter address.' }`。",
   'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':

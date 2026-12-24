@@ -1,0 +1,29 @@
+.shop {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--soroe-space-2xl);
+  background: var(--soroe-surface);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--soroe-space-l);
+  margin-top: var(--soroe-space-xl);
+}
+
+/* The screen of the device is the container */
+@container (width > 600px) {
+  .shelf {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.bag {
+  display: grid;
+  gap: var(--soroe-space-s);
+  align-content: end;
+  aspect-ratio: 3 / 4;
+  padding: var(--soroe-space-l);
+  border-radius: var(--soroe-radius-m);
+}

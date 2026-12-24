@@ -1,0 +1,95 @@
+.camera {
+  display: grid;
+  gap: var(--soroe-space-m);
+  width: 100%;
+  max-width: 30em;
+  color: var(--soroe-text);
+}
+
+/* The picture of the camera. Before it, the button that starts it stands in the middle */
+.view {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-height: 70dvh;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.view.is-square {
+  aspect-ratio: 1;
+}
+
+/* It is on the page all the time, so that the picture has a place to go to */
+.seen,
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.seen {
+  visibility: hidden;
+}
+
+.is-square .seen {
+  object-fit: cover;
+}
+
+.seen.is-on {
+  visibility: visible;
+}
+
+/* People know their own face from a mirror */
+.seen.is-mirror {
+  scale: -1 1;
+}
+
+.photo {
+  background: var(--soroe-surface-hover);
+}
+
+.start {
+  padding: var(--soroe-space-l);
+}
+
+/* Where to hold the code. Two lines, a light and a dark one, show on any picture */
+.frame {
+  position: absolute;
+  inset: 15%;
+  pointer-events: none;
+  outline: 1px solid var(--soroe-text);
+  border: 3px solid var(--soroe-surface);
+  border-radius: var(--soroe-radius-m);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  align-items: center;
+}
+
+.is-lit {
+  color: var(--soroe-accent-text);
+  background: var(--soroe-accent-soft);
+}
+
+.hint {
+  flex: 1 1 10em;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-danger);
+}

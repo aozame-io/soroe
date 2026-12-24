@@ -220,6 +220,7 @@ export * from './lib/indexCode';
 export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
+export * from './lib/indexCamera';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export * from './lib/indexDashboard';
 export * from './lib/indexDrag';
@@ -249,5 +250,15 @@ export * from './lib/indexKeyboard';
 export * from './lib/indexViewers';
 export * from './lib/indexComments';
 export { InstallSteps, type InstallStepsProps } from './lib/installSteps';
+export { DeviceFrame, type DeviceFrameProps, type OwnDevice } from './lib/deviceFrame';
+export {
+  devices,
+  type Device,
+  type DeviceAngle,
+  type DeviceAngleId,
+  type DeviceGroup,
+  type DeviceId,
+  type DeviceKind,
+} from './lib/devices';
 export * from './lib/indexCodes';
 export * from './lib/indexShare';

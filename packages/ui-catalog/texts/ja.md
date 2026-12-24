@@ -880,6 +880,38 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 開くのは `<Button opens="id">`、閉じるのは `<Button closes="id">` か Escape。JavaScript が無くても動く
 - 題は動詞で、これからすることを書く。ボタンは `DialogActions` に入れ、進むほうを最後に置く
 
+## components-deviceframe
+
+スマートフォン、タブレット、ノートパソコン、モニターの絵で、写真やアプリの一部を囲みます。アプリの紹介ページや、スマートフォンでの見え方の確認に使います。
+
+- `device` には一覧にある 83 機種の id か、画面の大きさを渡す
+- 中身は本物と同じ大きさの画面に並べてから、端末と一緒に縮む
+- `angle` で斜めから見せる。`onAngle` を渡すと、使う人がドラッグか矢印キーで向きを変えられる
+
+## components-deviceframe--default
+
+スマートフォンに入れた、アプリの一部です。
+
+## components-deviceframe--kinds
+
+同じアプリを 4 種類の画面に入れています。
+
+## components-deviceframe--landscape
+
+横にすると、画面の上にあったものは左に来ます。
+
+## components-deviceframe--angled
+
+斜めから見たところです。
+
+## components-deviceframe--turnable
+
+ドラッグか矢印キーで向きを変えます。ダブルクリックか Home で正面に戻ります。
+
+## components-deviceframe--pick-device
+
+`devices` は機種の一覧です。自分のメニューを作るときに使います。
+
 ## components-dragarea
 
 自分で作った要素をドラッグで動かせるようにします。並べる要素に `dragList`、項目に `dragItem`、項目を受け取る場所に `dropPlace` で印を付けます。何が起きたかは `onMove` と `onDrop` で受け取り、`moveItems`、`moveBetween`、`moveInTree` で新しいデータを作れます。
@@ -1548,6 +1580,41 @@ Web アプリをホーム画面や Dock に追加する手順です。追加の�
 ## components-rating--read-only
 
 見せるだけの評価です。半分の星も描き、値と一緒に 1 枚の絵として読み上げます。
+
+## components-photocamera
+
+端末のカメラで写真を撮ります。レシート、荷物、メーターなどに使います。
+
+- 最初の 1 回は、ボタンを押したあとにブラウザーがカメラの許可を尋ねる
+- 使う人が写真を見てから、使うか撮り直すかを選ぶ。`continuous` を付けると、撮るたびに写真を渡し、カメラは映ったままになる
+- `onPhoto` で写真がアプリに渡る。中身は `blob` と、その `width` と `height`。部品はどこにも送らない
+- ライトのボタンとカメラを切り替えるボタンは、端末にあるときだけ出る
+- カメラを使えないときは、理由と次にすることが出る。ファイルを選ぶ欄など、ほかの方法もいつも用意する
+
+このページのストーリーは、見ている人のカメラを使いません。代わりに絵を映します。
+
+## components-photocamera--started
+
+`autoStart` を付けると自動で始まる。ボタンを押して開くダイアログの中で使う。
+
+## components-photocamera--refused
+
+使う人が断ったとき。理由と次にすることがアラートで出る。ほかの文にするには `errors` に渡す。
+
+## components-codescanner
+
+端末のカメラで QR コードとバーコードを読み取ります。チケット、商品、荷物などに使います。
+
+- `onScan` で `text` と `kind` がアプリに渡る。コードは誰でも印刷できるので、アドレスを開く前に中身を確かめる
+- 1 つ読み取るとカメラは止まる。`continuous` を付けると、次のコードのために映ったままになる
+- `kinds` には、読み取るはずの種類を書く。少ないほど速く読め、読み違いも減る
+- Android と Mac の Chrome は自分でコードを読み取れる。iPhone のすべてのブラウザーのような、ほかのブラウザーのために、`loadDetector` で読み取りのライブラリを読み込む。書き方はガイドにある
+
+このページのストーリーは、見ている人のカメラを使いません。代わりにチケットの絵を映します。
+
+## components-codescanner--continuous
+
+`continuous` を付けると、カメラが映ったままになり、商品を続けて読み取れる。
 
 ## components-locationbutton
 
