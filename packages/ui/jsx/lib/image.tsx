@@ -12,6 +12,7 @@ import { useDecoded, type ImageDecode } from './imageDecode';
 import { useKeptFocus } from './keepFocus';
 import { useChange } from './useChange';
 
+import m from '../../src/motion.module.css';
 import s from './image.module.css';
 
 export type ImageProps = {
@@ -235,7 +236,7 @@ function Lightbox({ id, src, sources, alt, label, caption, closeLabel }: Lightbo
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a press beside the picture closes; the keys have Escape and the button
     <dialog
       id={id}
-      className={s['lightbox']}
+      className={cx(s['lightbox'], m['shows'])}
       aria-label={label}
       onClick={(e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
         if (e.target === e.currentTarget && e.target instanceof HTMLDialogElement) e.target.close();

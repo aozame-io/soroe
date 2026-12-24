@@ -10,6 +10,33 @@
   border-radius: var(--soroe-radius-s);
 }
 
+/*
+ * It opens to the height of what is in it, which only some browsers can go to; the others show it at
+ * once. Nothing is cut off once it is open: a focus ring or a menu may reach out of it.
+ */
+@supports (interpolate-size: allow-keywords) {
+  .disclosure {
+    interpolate-size: allow-keywords;
+  }
+
+  .disclosure::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--soroe-motion-fast) ease-out,
+      content-visibility var(--soroe-motion-fast) allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    block-size: auto;
+    overflow: visible;
+    transition:
+      block-size var(--soroe-motion-slow) ease-out,
+      content-visibility var(--soroe-motion-slow) allow-discrete,
+      overflow var(--soroe-motion-slow) step-end allow-discrete;
+  }
+}
+
 /* Our own arrow, as in the menus and the tree, in place of the browser's triangle */
 .disclosure > summary::-webkit-details-marker {
   display: none;

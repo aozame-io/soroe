@@ -216,6 +216,7 @@ describe('in the toolbar', () => {
     await waitFor(() => dialog() !== null);
     expect(channel.sent.at(-1)).toEqual([LOOKUP, WHITE]);
     expect(dialog()?.textContent).not.toContain('CSS variables');
+    expect(dialog()?.style.transition).toBe('');
     channel.listeners[VARIABLES]?.(RED, ['--late']); // the answer for another color
     channel.listeners[VARIABLES]?.(WHITE, []);
     expect(dialog()?.textContent).toContain('No CSS variable has this color.');
@@ -224,6 +225,7 @@ describe('in the toolbar', () => {
       Array.from({ length: 10 }, (_, i) => `--v${String(i)}`),
     );
     expect(dialog()?.textContent).toContain('--v7+2');
+    expect(dialog()?.style.transition).toBe('none'); // the same box: it does not fade in again
 
     press('Pick another color');
     await waitFor(() => dialog()?.textContent.includes('#ff0000') === true);

@@ -44,7 +44,8 @@ import { Meta } from '@soroe/soroe/blocks';
 - 背景と影が消えるハイコントラストでも、入・切や選んだものが分かる（`@media (forced-colors: active)`） … **レビュー**
 - 幅 320px でも、横にはみ出さない … **a11yNarrow.test.ts**
 - アイコンだけのボタンには名前（`aria-label`）を付ける … **axe**
-- 動きの長さは `--soroe-motion-*`。動きを減らす設定（`prefers-reduced-motion`）では全部 0 になる … **Stylelint・a11y.test.ts**
+- 動きの長さは `--soroe-motion-*`。動きを減らす設定（`prefers-reduced-motion`）では全部 0 になる … **Stylelint・a11y.test.ts・motion.test.ts**
+- 動かすのは、どこから来てどこへ行ったかを伝えるときだけ。現れる箱は `src/motion.module.css`、並びや印の移動は `jsx/motion.ts` を使う。ホバーや押した色、読み込んだだけの画面は動かさない … **レビュー**
 - くわしくは[アクセシビリティ](?path=/docs/デザインシステム-アクセシビリティ--docs)
 - Storybook と同じ機能は、同じ場所に同じ名前で置く。絵と配色は Soroe のものにする … **レビュー**
 

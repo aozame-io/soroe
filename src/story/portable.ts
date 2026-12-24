@@ -11,10 +11,10 @@ import { readAnnotations } from '../csf/annotations';
 import { csfMeta } from '../csf/factoryTags';
 import { ensureTestApi, playExtras } from '../testing/instrument';
 import type { Args, Globals, Parameters, PlayContext, Preview, StoryContext } from '../types';
+import { runAfterEach } from './afterEach';
 import {
   createContext,
   prepareStory,
-  runAfterEach,
   runBeforeEach,
   storiesOf,
   withLoaders,

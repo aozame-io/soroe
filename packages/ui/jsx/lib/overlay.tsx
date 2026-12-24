@@ -2,11 +2,13 @@
 /** @jsxImportSource #jsx */
 import { useEffect, useId, useRef, type ReactNode } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { Button, IconButton } from '../button';
 import type { IconLike } from '../icon';
 import { AUTO, holdPopover, MANUAL } from './popup';
 import { holdTooltip } from './tooltip';
 
+import m from '../../src/motion.module.css';
 import s from './overlay.module.css';
 
 export type TooltipProps = {
@@ -27,7 +29,7 @@ export function Tooltip({ text, children }: TooltipProps) {
   return (
     <span ref={ref} className={s['anchor']}>
       {children({ 'aria-describedby': id })}
-      <span {...MANUAL} className={s['tooltip']} id={id} role="tooltip">
+      <span {...MANUAL} className={cx(s['tooltip'], m['pops'])} id={id} role="tooltip">
         {text}
       </span>
     </span>
@@ -59,7 +61,7 @@ export function HoverCard({ card, align = 'start', children }: HoverCardProps) {
   return (
     <span ref={ref} className={s['anchor']}>
       {children}
-      <span {...MANUAL} className={s['card']}>
+      <span {...MANUAL} className={cx(s['card'], m['pops'])}>
         {card}
       </span>
     </span>
@@ -94,7 +96,14 @@ export function Popover({ label, icon, title, align = 'start', children }: Popov
       ) : (
         <IconButton {...opener} icon={icon} label={label} />
       )}
-      <div {...AUTO} ref={ref} className={s['popover']} id={id} role="dialog" aria-label={title}>
+      <div
+        {...AUTO}
+        ref={ref}
+        className={cx(s['popover'], m['pops'])}
+        id={id}
+        role="dialog"
+        aria-label={title}
+      >
         {children}
       </div>
     </span>

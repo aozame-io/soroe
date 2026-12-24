@@ -10,6 +10,7 @@ import { NavCompactContext, useWords } from './context';
 import { initials } from './initials';
 import { AUTO, holdPopover } from './popup';
 
+import m from '../../src/motion.module.css';
 import s from './navigation.module.css';
 
 /** The first thing on a page: past what every page has, to its content. Seen only with the focus. */
@@ -53,7 +54,7 @@ function Folded({ items, label }: { items: readonly Crumb[]; label: string }) {
   return (
     <li className={s['folded']}>
       <IconButton {...opener} icon={<EllipsisIcon />} label={label} />
-      <ul {...AUTO} ref={ref} id={id} className={s['levels']} aria-label={label}>
+      <ul {...AUTO} ref={ref} id={id} className={cx(s['levels'], m['pops'])} aria-label={label}>
         {items.map((item) => (
           <li key={item.href}>
             <CrumbLink {...item} isLast={false} />

@@ -26,6 +26,7 @@ import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
 
 import f from '../../src/field.module.css';
+import m from '../../src/motion.module.css';
 import s from './choose.module.css';
 
 export type RichSelectProps = LookProps &
@@ -136,7 +137,7 @@ export function RichSelect(props: RichSelectProps) {
         </span>
       </button>
       <FormValue name={name} value={value ?? ''} disabled={props.disabled} />
-      <div {...MANUAL} ref={popup} className={s['popup']}>
+      <div {...MANUAL} ref={popup} className={cx(s['popup'], m['pops'])}>
         <Options
           id={listId}
           aria-label={props['aria-label'] ?? placeholder}

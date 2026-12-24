@@ -112,12 +112,13 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       run<string>(`document.querySelector('#app .soroe-notice-notices').textContent`);
     await press('Greet');
     expect(await toasts()).toBe('Gone soon');
-    await Bun.sleep(300);
+    await Bun.sleep(500); // its time, and then it fades out
     expect(await toasts()).toBe('');
     await press('Archive');
     await Bun.sleep(300);
     expect(await toasts()).toBe('ArchivedUndo');
     await press('Undo');
+    await Bun.sleep(300); // it fades out first
     expect(await toasts()).toBe('');
     expect(await says()).toMatchObject({ undone: 1 });
   });

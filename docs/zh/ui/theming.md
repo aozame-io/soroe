@@ -199,6 +199,28 @@ import '@soroe/ui/fonts.css';
 
 请为应用中出现的每种文字指定字体。例如，Inter 不包含日文和中文字符。
 
+## 动效 {#motion}
+
+_0.0.5 之后新增（[更新内容](../whats-new.md)）。_
+
+组件只在需要说明内容从哪里来、到哪里去时才会移动：
+
+- 对话框、抽屉和轻提示在出现和消失时都有动画。菜单、选项列表、弹出框和工具提示只在出现时有动画，消失时立即消失
+- 所选标签页或 `SegmentedControl` 选项的标记会滑动到下一个所选项
+- `SortableList` 的行和仍然显示的轻提示会滑动到新的位置
+- 在支持的浏览器中，`Disclosure` 会按内容高度展开和收起。`Progress` 和 `Meter` 会平滑变化到新的值
+
+对于在系统中选择减少动态效果的用户，一切都不会移动。要对所有人关闭动画，请把时长设为 0：
+
+```css
+:root {
+  --soroe-motion-fast: 0s;
+  --soroe-motion-slow: 0s;
+}
+```
+
+关闭的对话框或轻提示在淡出的 0.15 秒内仍留在页面中。在测试中，请等待它消失，例如使用 `waitFor`。打开的内容可以立即作为可见元素找到。
+
 ## 修改单个组件 {#change-one-component}
 
 _0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_
@@ -233,4 +255,4 @@ export default function OwnButtons() {
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: 2d9dd5b14279 -->
+<!-- translated from: 44d1d419ad74 -->

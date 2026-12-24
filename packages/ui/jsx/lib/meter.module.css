@@ -15,6 +15,10 @@
   fill: var(--soroe-accent-mark);
 }
 
+.bar > rect {
+  transition: width var(--soroe-motion-slow) ease-out;
+}
+
 .bar:dir(rtl) {
   scale: -1 1;
 }
