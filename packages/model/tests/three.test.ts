@@ -10,7 +10,8 @@ import * as three from 'three';
 import { zipSync } from 'three/addons/libs/fflate.module.js';
 
 import { setupDom } from '../../../tests/dom';
-import { bracket, cloud, glb, windmill } from '../../ui-catalog/stories/sampleModel';
+import { glb } from '../../ui-catalog/stories/sampleGlb';
+import { bracket, cloud, windmill } from '../../ui-catalog/stories/sampleModel';
 import type {
   ModelEngine,
   ModelFormat,

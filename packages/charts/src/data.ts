@@ -30,6 +30,10 @@ export type ChartMark = {
   color?: ChartColor;
 };
 
+/** The marks that have a number. */
+export const knownMarks = (marks: readonly ChartMark[] = []): ChartMark[] =>
+  marks.filter(({ value }) => Number.isFinite(value));
+
 /** One thing with one number, for the charts without an axis. */
 export type ChartItem = {
   /** Its name. */
@@ -134,11 +138,18 @@ export function axisWriterOf(
   return writerOf(locale, { ...format, notation: 'compact' });
 }
 
+const wordIn = (words: Record<string, string>, locale: string): string =>
+  words[locale.split('-')[0]?.toLowerCase() ?? ''] ?? words['en'] ?? '';
+
 const TABLE: Record<string, string> = { en: 'Data table', ja: 'データの表', zh: '数据表' };
 
 /** "Data table" in the language of `locale`: English, Japanese and Chinese are known. */
-export const tableWordOf = (locale: string): string =>
-  TABLE[locale.split('-')[0]?.toLowerCase() ?? ''] ?? TABLE['en'] ?? '';
+export const tableWordOf = (locale: string): string => wordIn(TABLE, locale);
+
+const GROUP: Record<string, string> = { en: 'Group', ja: '種類', zh: '类别' };
+
+/** "Group" in the language of `locale`, as for the table. */
+export const groupWordOf = (locale: string): string => wordIn(GROUP, locale);
 
 /** Which of `count` names are written under the axis: every one, or every second, third… */
 export function namedEvery(count: number, most: number): number {

@@ -1,0 +1,128 @@
+/* Half of the last number under the plot is written beyond its end */
+.body {
+  padding-inline-end: var(--soroe-space-l);
+}
+
+/* What the axis measures: above the numbers that go up, and under those that go to the right */
+.up {
+  grid-column: 1 / -1;
+  padding-block-end: var(--soroe-space-s);
+  color: var(--soroe-text);
+}
+
+.title {
+  grid-column: 2;
+  color: var(--soroe-text);
+  text-align: center;
+}
+
+/* All in one place, as wide as the widest, and each moved up from there: a logarithmic axis is not even */
+.upward {
+  display: grid;
+  height: var(--plot-height);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.tick {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  height: 0;
+  line-height: 0;
+}
+
+.rule {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 1px solid var(--soroe-border);
+}
+
+/* See-through, so that many points in one place are darker than one */
+.points {
+  fill: color-mix(in srgb, var(--mark) 60%, transparent);
+  stroke: var(--mark);
+  stroke-width: 1;
+}
+
+.points.is-ring {
+  fill: none;
+  stroke-width: 2;
+}
+
+.key {
+  box-sizing: border-box;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--mark);
+  border-radius: 50%;
+}
+
+.key.is-ring {
+  background: none;
+  border: 2px solid var(--mark);
+}
+
+/* Of no series: only the size says it */
+.key.is-highlighted {
+  width: 15px;
+  height: 15px;
+  background: var(--soroe-text-muted);
+}
+
+/* The point that the pointer is near, and the one that is chosen */
+.ring {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  border: 1px solid var(--soroe-text);
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.ring.is-chosen {
+  border-width: 2px;
+}
+
+.tip {
+  overflow-wrap: anywhere;
+}
+
+.tip-name {
+  font-weight: var(--soroe-weight-bold);
+}
+
+/* A little larger than the plot, for the points on its edge. A finger can still scroll the page */
+.picker {
+  position: absolute;
+  inset: calc(var(--soroe-space-m) * -1);
+  touch-action: manipulation;
+  cursor: crosshair;
+  border-radius: var(--soroe-radius-s);
+}
+
+.picker:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: calc(var(--soroe-space-m) * -1);
+}
+
+.across {
+  position: relative;
+  grid-column: 2;
+  height: 1lh;
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+@container (max-width: 480px) {
+  .number.is-extra {
+    visibility: hidden;
+  }
+}

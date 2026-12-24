@@ -2,7 +2,7 @@
 
 Charts in the look of [Soroe UI](https://github.com/aozame-io/soroe/tree/main/packages/ui), for
 React, Preact and hono/jsx: a bar chart (side by side or stacked), a line chart, a donut
-chart, a ranking, a heatmap and a sparkline.
+chart, a ranking, a scatter chart, a heatmap and a sparkline.
 
 This is an early version: names and props can still change.
 
@@ -41,10 +41,11 @@ export function Orders() {
 | hono/jsx, hono 5 | `@soroe/charts/hono`   |
 
 - **Small.** No chart library underneath and no canvas. The plot is HTML and CSS, with SVG only for
-  lines and rings.
+  lines, rings and points.
 - **Drawn on a server as it is.** Nothing is measured in the browser: the chart is complete in the
   HTML and follows the width of its place. The numbers on hover are CSS, so a page that is only
-  HTML, such as a report, has them without any script.
+  HTML, such as a report, has them without any script. Only a scatter chart needs the script of the page to say
+  the numbers of a point.
 - **Read without seeing it.** The numbers of each chart are there as text: a table under "Data table",
   or a list. Color is never the only sign: series are named in a legend.
 - **In the colors of Soroe UI.** Text, lines and surfaces come from the tokens of `@soroe/ui`, in the
@@ -60,5 +61,5 @@ The guide is at <https://aozame-io.github.io/soroe/ui/charts>.
 
 ## What is not here
 
-Scatter plots, maps, zooming and anything with two value axes. For those, take a chart library
+Maps, zooming and anything with two value axes. For those, take a chart library
 and give it the colors of the tokens above.

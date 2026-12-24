@@ -1,15 +1,22 @@
 /** Opens a file with the loader of three.js for its format. Each is fetched when it is first needed. */
 import type { AnimationClip, BufferGeometry, MeshStandardMaterial, Object3D } from 'three';
 
+import { avatarOf, type ModelAvatar } from './avatar';
 import { ModelError, type ModelFile, type ModelOpenOptions } from './engine';
 import { binaryStl } from './format';
 import { gltfOf, isBeside, needs, partsOf, uses } from './gltf';
 import { checkGltf } from './gltfWork';
 import { checkPly, stlCorners } from './texts';
+import { bringToLife, teach, type Living } from './vrm';
 
 // oxlint-disable-next-line typescript/consistent-type-imports -- the module as `import()` gives it
 export type Three = typeof import('three');
-export type Loaded = { object: Object3D; animations: readonly AnimationClip[] };
+export type Loaded = {
+  object: Object3D;
+  animations: readonly AnimationClip[];
+  avatar?: ModelAvatar | undefined;
+  living?: Living | undefined;
+};
 
 /** The gray of a model without colors, which stands out from a light and from a dark page. */
 const GRAY = 0x9a_a3_b2;
@@ -38,6 +45,16 @@ function shapeOf(three: Three, geometry: BufferGeometry, isCloud: boolean): Obje
   return new three.Mesh(geometry, surfaceOf(three, geometry));
 }
 
+/** What an app hands over to bring people to life. */
+const libraryOf = async (get: ModelOpenOptions['vrm']): ReturnType<NonNullable<typeof get>> => {
+  try {
+    if (get === undefined) throw new Error('No `vrm`');
+    return await get();
+  } catch (error) {
+    throw new ModelError('engine', error);
+  }
+};
+
 async function gltf(three: Three, file: ModelFile, options: ModelOpenOptions): Promise<Loaded> {
   const said = gltfOf(file.bytes);
   if (partsOf(said).some((address) => !isBeside(address, file.base)))
@@ -61,10 +78,18 @@ async function gltf(three: Three, file: ModelFile, options: ModelOpenOptions): P
     const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
     loader.setMeshoptDecoder(MeshoptDecoder);
   }
+  const avatar = avatarOf(said);
+  if (avatar !== undefined && options.vrm !== undefined)
+    teach(loader, await libraryOf(options.vrm));
   try {
     const folder = file.base === undefined ? '' : new URL('.', file.base).href;
-    const { scene, animations } = await loader.parseAsync(file.bytes.buffer, folder);
-    return { object: scene, animations };
+    const { scene, animations, userData } = await loader.parseAsync(file.bytes.buffer, folder);
+    // Those of VRM 0.x look away from the front
+    const isOlder = avatar?.version === '0.x';
+    if (isOlder) scene.rotation.y = Math.PI;
+    const living = avatar && bringToLife(userData['vrm'], isOlder);
+    // What moves the bones of a person and an animation would work against each other
+    return { object: scene, animations: living === undefined ? animations : [], avatar, living };
   } finally {
     draco?.dispose();
   }

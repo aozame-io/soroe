@@ -3,5 +3,15 @@
  * `@soroe/ui` takes here (`packages/ui/jsx/runtime.soroe.ts`), so that they share the provider. This is
  * the default of `#jsx`.
  */
-export { Fragment, jsx, jsxDEV, jsxs, useEffect, useRef, type JSX } from '../../../vendor/preact';
+export {
+  Fragment,
+  jsx,
+  jsxDEV,
+  jsxs,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type JSX,
+} from '../../../vendor/preact';
 export type { ReactElement, ReactNode } from './runtime.preact';

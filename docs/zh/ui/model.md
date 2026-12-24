@@ -22,13 +22,14 @@ export default function Chair() {
 
 ## 格式 {#formats}
 
-| 格式           | 显示的内容                                         |
-| -------------- | -------------------------------------------------- |
-| `.glb` `.gltf` | glTF 2.0 的材质、纹理和动画。最适合网页            |
-| `.stl`         | 灰色的形状                                         |
-| `.obj`         | 灰色的形状。颜色在另一个文件（`.mtl`）中，不会读取 |
-| `.ply`         | 形状或点云，带有各点的颜色                         |
-| `.3mf`         | 形状和颜色                                         |
+| 格式           | 显示的内容                                             |
+| -------------- | ------------------------------------------------------ |
+| `.glb` `.gltf` | glTF 2.0 的材质、纹理和动画。最适合网页                |
+| `.vrm`         | 虚拟形象的人物：VRM 1.0 和 0.x。见[虚拟形象](#avatars) |
+| `.stl`         | 灰色的形状                                             |
+| `.obj`         | 灰色的形状。颜色在另一个文件（`.mtl`）中，不会读取     |
+| `.ply`         | 形状或点云，带有各点的颜色                             |
+| `.3mf`         | 形状和颜色                                             |
 
 格式根据文件内容判断，而不是根据名称。`src` 是地址或文件的字节：`Blob`（例如用户选择的 `File`）、`ArrayBuffer` 或 `Uint8Array`。文件不变时请保持同一个对象：新的对象会重新打开文件。只有地址相同的 `URL` 和指向同一块内存的 `Uint8Array` 可以重新创建。
 
@@ -46,13 +47,43 @@ STL 和 3MF 以 z 为上，其他格式以 y 为上，与写出这些格式的�
 
 页面滚动经过模型时，与经过图片一样：在按一次模型或用 Tab 到达它之前，滚轮和上下移动的手指都用于滚动页面。
 
-模型不会自己动。文件中的动画由按钮开始和停止；如果用户在设备上要求减少动态效果，转到其他视角时也不会有滑动效果。
+文件中的动画由按钮开始和停止。只有 VRM 中的人物会自己动，按下暂停按钮即可停止。如果用户在设备上要求减少动态效果，人物在按下播放按钮之前保持静止，转到其他视角时也不会有滑动效果。
 
 ## 为看不到图像的人 {#for-those-who-do-not-see-the-picture}
 
 模型的图像对读屏软件没有意义，所以要靠 `label`：请写明模型是什么，而不是写“3D 模型”。每次旋转后，查看器会说出现在从哪里看（“右前方，从上方看”）。工具栏最后一个按钮显示的详细信息是文字：格式、尺寸，以及三角形和点的数量。
 
 如果形状本身很重要，例如在商店里，请在页面中也用文字描述。
+
+## 虚拟形象 {#avatars}
+
+VRM 是用于人物的 glTF：直播、游戏和会议中的角色。这样的文件可以直接打开，但人物只是张开双臂站着。要让人物动起来，请安装 [`@pixiv/three-vrm`](https://github.com/pixiv/three-vrm)（MIT），并通过 `vrm` 传入：
+
+```sh
+bun add @pixiv/three-vrm
+```
+
+```tsx file=src/Avatar.tsx
+import { ModelViewer } from '@soroe/model/react';
+
+export default function Avatar() {
+  return (
+    <ModelViewer
+      src="/models/mina.vrm"
+      label="Mina, a girl with purple hair"
+      vrm={() => import('@pixiv/three-vrm')}
+    />
+  );
+}
+```
+
+- 人物放下手臂、呼吸、眨眼，头发和衣服会摆动。暂停按钮会停止所有这些动作；查看器滚动到看不见的位置时也会自动停止
+- 工具栏中的表情列表显示文件中的表情，例如高兴或惊讶
+- 详细信息说明虚拟形象的作者和使用条件：谁可以使用、能否商用、修改或再分发。这些是文件中写明的内容，查看器不会检查是否遵守。展示他人的虚拟形象之前请先阅读
+
+`vrm` 在打开第一个 VRM 时才被调用，因此没有 VRM 的页面不会加载这个库，压缩后的脚本约 38 kB。请按照上面的写法传入函数：这样打包工具会把它拆成单独的文件。
+
+动作（`.vrma`）和跟随相机的视线尚未支持。
 
 ## 评论 {#comments}
 
@@ -89,7 +120,7 @@ export default function Reviewed() {
 
 ## 自定义相机 {#a-camera-of-your-own}
 
-`view` 是某一侧的名称（最初的 `corner`，以及 `front`、`back`、`left`、`right`、`top`、`bottom`）或一个相机。它改变时，查看器会转到那里。
+`view` 是某一侧的名称（最初的 `corner`，虚拟形象则为 `front`；以及 `front`、`back`、`left`、`right`、`top`、`bottom`）或一个相机。它改变时，查看器会转到那里。
 
 ```tsx file=src/Views.tsx
 import { ModelViewer, type ModelCamera } from '@soroe/model/react';
@@ -170,16 +201,16 @@ export default function Files({ files, open, onOpen }: Props) {
 
 `onLoad` 会告知模型的尺寸、三角形和动画。模型无法显示时，查看器会说明原因，并通过 `onError` 通知应用。`error.kind` 是以下之一：
 
-| `kind`       | 原因                                    |
-| ------------ | --------------------------------------- |
-| `missing`    | 地址返回 404 或 410                     |
-| `network`    | 无法获取文件                            |
-| `invalid`    | 不是这些格式的模型，或者已损坏          |
-| `parts`      | 所需的其他文件不存在，或在其他网站上    |
-| `compressed` | 没有 `assets` 的 Draco，或 KTX2         |
-| `large`      | 超出页面能处理的量                      |
-| `engine`     | 无法加载 three.js，或浏览器不支持 WebGL |
-| `unknown`    | 其他情况                                |
+| `kind`       | 原因                                                      |
+| ------------ | --------------------------------------------------------- |
+| `missing`    | 地址返回 404 或 410                                       |
+| `network`    | 无法获取文件                                              |
+| `invalid`    | 不是这些格式的模型，或者已损坏                            |
+| `parts`      | 所需的其他文件不存在，或在其他网站上                      |
+| `compressed` | 没有 `assets` 的 Draco，或 KTX2                           |
+| `large`      | 超出页面能处理的量                                        |
+| `engine`     | 无法加载 three.js 或 `vrm` 传入的库，或浏览器不支持 WebGL |
+| `unknown`    | 其他情况                                                  |
 
 ## 文字与语言 {#words-and-language}
 
@@ -197,4 +228,4 @@ export default function Files({ files, open, onOpen }: Props) {
 
 <!-- props: ModelViewerProps -->
 
-<!-- translated from: 3c98ece0e38a -->
+<!-- translated from: c282f4e0c8ed -->

@@ -22,7 +22,9 @@ import { sightOf, VIEWS, type Camera, type ModelViewName } from './orbit';
 import { createStage, type Stage, type StageState } from './stage';
 import { threeEngine } from './three';
 import { useModelComments, type ModelPlace } from './useModelComments';
+import type { ModelVrm } from './vrm';
 import { wordsOf, type ModelOwnWords, type ModelWords } from './words';
+import { avatarLines } from './wordsAvatar';
 
 import s from './model.module.css';
 
@@ -31,12 +33,14 @@ export type ModelViewerProps = {
   src: ModelSource;
   /** What the model shows, in a few words: a screen reader says it in place of the picture. */
   label: string;
-  /** Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`. */
+  /** Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`, and `front` for the person in a VRM. */
   view?: ModelViewName | Camera;
   /** Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others. */
   up?: 'y' | 'z';
   /** The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco. */
   assets?: string;
+  /** Brings the person in a VRM to life: `() => import('@pixiv/three-vrm')`, which the app installs. It is called when a VRM is opened. Left out, the person is shown standing as in the file. */
+  vrm?: () => Promise<ModelVrm>;
   /** Comments on the model, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer. */
   comments?: Comments<ModelPlace>;
   /** The model is there: its size, how many triangles it has, its animations. */
@@ -53,15 +57,20 @@ export type ModelViewerProps = {
   className?: string | undefined;
 };
 
-const cameraOf = (view: ModelViewName | Camera = 'corner'): Camera =>
+const cameraOf = (view: ModelViewName | Camera): Camera =>
   typeof view === 'string' ? VIEWS[view] : view;
 
 function detailsOf(info: ModelInfo, words: ModelWords, locale: string) {
   // glTF is in meters. The other formats do not say what their numbers are
   const isMeters = info.format === 'glb' || info.format === 'gltf';
   const size = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
+  const format = info.format === 'gltf' ? 'glTF' : info.format.toUpperCase();
   return [
-    { name: words.format, value: info.format === 'gltf' ? 'glTF' : info.format.toUpperCase() },
+    ...(info.avatar === undefined ? [] : avatarLines(info.avatar, words)),
+    {
+      name: words.format,
+      value: info.avatar === undefined ? format : `VRM ${info.avatar.version}`,
+    },
     {
       name: words.size,
       value: `${info.size.map((side) => size.format(side)).join(' × ')}${isMeters ? ' m' : ''}`,
@@ -85,12 +94,14 @@ export function ModelViewer(props: ModelViewerProps) {
     status: 'loading',
     error: undefined,
     info: undefined,
-    camera: cameraOf(view),
+    camera: cameraOf(view ?? 'corner'),
     playing: undefined,
+    isAlive: undefined,
   });
   const [hasLines, setHasLines] = useState(false);
   const [hasDetails, setHasDetails] = useState(false);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
+  const [expression, setExpression] = useState<string | undefined>(undefined);
   /** Whether the reader has turned the model: before that there is nothing new to say. */
   const [isTurned, setIsTurned] = useState(false);
   const id = useId();
@@ -119,7 +130,8 @@ export function ModelViewer(props: ModelViewerProps) {
       source: now.src,
       up,
       assets,
-      camera: cameraOf(now.view),
+      vrm: now.vrm,
+      camera: now.view === undefined ? undefined : cameraOf(now.view),
       onState: setState,
       onLoad: (info) => latestRef.current.onLoad?.(info),
       onError: (error) => latestRef.current.onError?.(error),
@@ -129,6 +141,7 @@ export function ModelViewer(props: ModelViewerProps) {
     setHasLines(false);
     setIsTurned(false);
     setChosen(undefined);
+    setExpression(undefined);
     return () => {
       stage.destroy();
       stageRef.current = undefined;
@@ -188,7 +201,14 @@ export function ModelViewer(props: ModelViewerProps) {
           if (state.playing !== undefined) stageRef.current?.play(name);
         }}
         onPlay={() => {
-          stageRef.current?.play(state.playing === undefined ? animation : undefined);
+          if (state.isAlive === undefined)
+            stageRef.current?.play(state.playing === undefined ? animation : undefined);
+          else stageRef.current?.setAlive(!state.isAlive);
+        }}
+        expression={expression}
+        onExpression={(name) => {
+          setExpression(name);
+          stageRef.current?.express(name);
         }}
       >
         {comments === undefined ? null : (
@@ -231,7 +251,8 @@ export function ModelViewer(props: ModelViewerProps) {
                 return;
               }
               act((stage) => {
-                if (keyed(event, stage, cameraOf(latestRef.current.view))) event.preventDefault();
+                const start = view ?? (info?.avatar === undefined ? 'corner' : 'front');
+                if (keyed(event, stage, cameraOf(start))) event.preventDefault();
               });
             }}
           />
@@ -265,7 +286,8 @@ export function ModelViewer(props: ModelViewerProps) {
             </div>
           ) : null}
           {hasDetails && info !== undefined ? (
-            <div className={s['details']} role="group" aria-label={words.details}>
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a long list is scrolled with the keys
+            <div className={s['details']} role="group" aria-label={words.details} tabIndex={0}>
               <DataList items={detailsOf(info, words, locale)} />
             </div>
           ) : null}

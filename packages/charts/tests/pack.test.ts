@@ -67,6 +67,9 @@ const pages = [
   <UiProvider locale="de-DE"><LineChart label="Lines" data={data} x="month" series={series} area table={false} /></UiProvider>,
   <Sparkline label="Spark" values={[1, 3, null, 2]} area color={4} />,
   <ChartStyles nonce="abc" />,
+  <UiProvider locale="de-DE"><ScatterChart label="Points" data={data} name="month" selected="0"
+    x={{ key: 'orders', label: 'Orders', log: true }} y={{ key: 'returns', label: 'Returns' }}
+    highlight={{ label: 'Large', when: (row) => row.orders > 1000 }} marks={[{ value: 10, label: 'Goal' }]} /></UiProvider>,
 ];`;
 
 /** What each framework writes for the same charts, as text. */
@@ -77,7 +80,7 @@ async function drawn(framework: Framework): Promise<string[]> {
     file,
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${source} */
-import { BarChart, ChartStyles, LineChart, Sparkline } from '@soroe/charts/${framework}';
+import { BarChart, ChartStyles, LineChart, ScatterChart, Sparkline } from '@soroe/charts/${framework}';
 import { UiProvider } from '@soroe/ui/${framework}';
 ${PAGE[framework]}
 ${CHARTS}
@@ -110,7 +113,7 @@ const pageOf = (framework: Framework, at: number): string => pages[framework][at
 test('all three frameworks write the same charts on a server, complete without a script', async () => {
   const [react = [], preact = [], hono = []] = await Promise.all(FRAMEWORKS.map(drawn));
   pages = { react, preact, hono };
-  for (const at of [0, 1, 2]) {
+  for (const at of [0, 1, 2, 5]) {
     const html = chartOf(pageOf('react', at));
     expect(html).not.toBe('');
     expect(chartOf(pageOf('preact', at))).toBe(html);
@@ -136,6 +139,11 @@ test('all three frameworks write the same charts on a server, complete without a
     '<path class="soroe-chart-area" d="M16.67 75L16.67 4L50 56L83.33 49.5L83.33 75Z">',
   );
   expect(lines).not.toContain('<details');
+  // Without a script there is nothing to press, and the chosen point is there all the same
+  const points = chartOf(pageOf('react', 5));
+  expect(points).toContain('<circle cx="85.126%" cy="11.25%" r="6.5"></circle>');
+  expect(points).toContain('<div>Orders:1.420</div>');
+  expect(points).not.toContain('role="listbox"');
   expect(plain(pageOf('react', 3))).toBe(
     '<span class="soroe-sparkline" role="img" aria-label="Spark" style="--mark:var(--soroe-chart-4)"><span class="soroe-sparkline-plot"><svg class="soroe-sparkline-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="soroe-sparkline-area" d="M0 100L0 100L33.33 0L33.33 100Z"></path><path class="soroe-sparkline-line" d="M0 100L33.33 0M100 50"></path></svg><span class="soroe-sparkline-end" style="left:100%;bottom:50%"></span></span></span>',
   );
@@ -146,13 +154,13 @@ test('every class in the HTML has its rule in the stylesheet, in the layer of So
   expect(css.startsWith('@layer soroe {')).toBe(true);
   expect(css).toContain('--soroe-chart-8:');
   const used = new Set(
-    [0, 1, 2, 3].flatMap((at) =>
+    [0, 1, 2, 3, 5].flatMap((at) =>
       [...pageOf('react', at).matchAll(/class="(?<names>[^"]+)"/gu)].flatMap(
         (match) => match.groups?.['names']?.split(' ') ?? [],
       ),
     ),
   );
-  const own = [...used].filter((name) => /^soroe-(?:chart|sparkline)/u.test(name));
+  const own = [...used].filter((name) => /^soroe-(?:chart|scatterChart|sparkline)/u.test(name));
   expect(own.length).toBeGreaterThan(25);
   for (const name of own) expect(css, name).toContain(`.${name}`);
   // Each file of a chart imports the styles of its own kind
@@ -202,13 +210,15 @@ test('the types fit each framework and refuse a wrong prop', async () => {
     const dir = join(app, `types-${framework}`);
     await Bun.write(
       join(dir, 'use.tsx'),
-      `import { BarChart, LineChart, Sparkline, type ChartSeries } from '@soroe/charts/${framework}';
+      `import { BarChart, LineChart, ScatterChart, Sparkline, type ChartSeries } from '@soroe/charts/${framework}';
 const series: ChartSeries[] = [{ key: 'orders', label: 'Orders', color: 2 }];
 const data = [{ month: 'Jan', orders: 1 }] as const;
 export const all = [
   <BarChart label="a" data={data} x="month" series={series} stacked format={{ style: 'percent' }} />,
   <LineChart label="a" data={data} x="month" series={series} area format={(value) => String(value)} />,
   <Sparkline label="a" values={[1, null, 2]} />,
+  <ScatterChart label="a" data={data} name="month" x={{ key: 'a', label: 'A', log: true }} y={{ key: 'b', label: 'B' }}
+    onSelect={(id, row) => [id?.length, row?.['month']]} />,
   ${use},
 ];`,
     );

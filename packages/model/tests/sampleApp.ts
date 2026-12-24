@@ -61,6 +61,7 @@ function Page() {
       label="A sample"
       view={asked.get('view') ?? 'front'}
       assets={asked.has('assets') ? '/three/' : undefined}
+      vrm={() => import('@pixiv/three-vrm')}
       onLoad={(info) => { window.opened = info; }}
       onError={(error) => { window.failed = error.kind; }}
     />
@@ -104,9 +105,9 @@ export async function sampleApp(
   await Promise.all([packModel(packed('model')), installUi(packed('ui'))]);
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
-  await mkdir(join(app, 'node_modules'), { recursive: true });
+  await mkdir(join(app, 'node_modules/@pixiv'), { recursive: true });
   await Promise.all(
-    ['react', 'react-dom', 'scheduler', 'preact', 'hono', 'three'].map((name) =>
+    ['react', 'react-dom', 'scheduler', 'preact', 'hono', 'three', '@pixiv/three-vrm'].map((name) =>
       symlink(installed(name), join(app, 'node_modules', name)),
     ),
   );

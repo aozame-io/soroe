@@ -48,6 +48,48 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await data()).toEqual([sorted, [], [], null]);
   });
 
+  test('on a phone the names of the rows can be read, and stay in sight', async () => {
+    await pages.load(framework);
+    await data();
+    const width = (px: number) =>
+      view.cdp('Emulation.setDeviceMetricsOverride', {
+        width: px,
+        height: 600,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+    /** Of each table, moved to its end: whether the name has its 10em, and how far it and its title are from the edge. */
+    const names = () =>
+      run(`[...document.querySelectorAll('#tasks table')].map((table) => {
+        const box = table.parentElement;
+        box.scrollLeft = 10000;
+        const name = table.querySelector('tbody th');
+        const title = table.querySelectorAll('thead th')[name.cellIndex];
+        const from = (el) => Math.round(el.getBoundingClientRect().left - box.getBoundingClientRect().left);
+        const { fontSize, paddingLeft, paddingRight } = getComputedStyle(name);
+        const room = name.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        const isWide = room >= Math.floor(10 * parseFloat(fontSize)) - 1;
+        return { moves: box.scrollLeft > 10, isWide, name: from(name), title: from(title) };
+      })`);
+    try {
+      await width(320);
+      const readable = { moves: true, isWide: true, name: 0, title: 0 };
+      expect(await names()).toEqual([readable, readable, readable]);
+      // A short name takes no more room than it needs
+      const short = await run(`[...document.querySelectorAll('#short table')].map(
+        (table) => table.querySelector('tbody th').offsetWidth < 100)`);
+      expect(short).toEqual([true, true]);
+      // What the keyboard comes to is moved out from under the names
+      const [button, name] = ['button', 'tbody th'].map(
+        (at) => `document.querySelector('#tasks ${at}').getBoundingClientRect()`,
+      );
+      await run(`document.querySelector('#tasks button').focus()`);
+      expect(await run(`${button}.left >= ${name}.right`)).toBe(true);
+    } finally {
+      await view.cdp('Emulation.clearDeviceMetricsOverride');
+    }
+  });
+
   test('a tree opens and closes with the keys', async () => {
     await pages.load(framework);
     await data();
