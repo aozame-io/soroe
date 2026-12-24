@@ -111,8 +111,16 @@ jobs:
       - run: mise run lint:md
       - run: mise run lint:ja
       - run: mise run lint:files
-      # Rust（clippy）。Rust が無い間は何も入れずに終わる
+      - &cargo-cache
+        name: Rust のビルド結果をキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/diagram/engine/target
+          key: cargo-${{ runner.os }}-${{ github.job }}-${{ hashFiles('rust-toolchain.toml', 'packages/diagram/engine/**/*.rs', 'packages/diagram/engine/Cargo.*') }}
+          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-
+      # Rust（clippy）と、コミットした Wasm が今の Rust から作ったものか
       - run: mise run lint:rust
+      - run: mise run lint:engine
       - run: mise run lint:deps
       - run: mise run lint:unused
       - run: mise run lint:arch
@@ -147,7 +155,8 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
       - run: mise run test:coverage
-      # Rust（cargo test）。Rust が無い間は何も入れずに終わる
+      - *cargo-cache
+      # Rust（cargo test）
       - run: mise run test:rust
       # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
       - run: mise run test:examples

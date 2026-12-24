@@ -2,12 +2,14 @@
 import { between, distance, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { End, Line } from '../model';
 import type { Placed } from '../shapes/place';
+import { around, type Walls } from './around';
 import { fixedOn, leaves, meets, sideOf, type Way } from './edge';
-import { orthogonal, withoutStraight, type Port } from './orthogonal';
+import { withoutStraight, type Port } from './orthogonal';
 
 export type Find = (id: string) => Placed | undefined;
 
 const SIDES: readonly Way[] = ['n', 'e', 's', 'w'];
+const NO_WALLS: Walls = () => [];
 const HERE: Point = { x: 0, y: 0 };
 
 type Known = { placed: Placed | undefined; end: End };
@@ -76,12 +78,12 @@ function onwards(points: readonly Point[]): Way | undefined {
   return by.y > 0 ? 's' : 'n';
 }
 
-function squared(from: Known, to: Known, via: readonly Point[]): Point[] {
+function squared(from: Known, to: Known, via: readonly Point[], walls: Walls): Point[] {
   const stops = [...via.map(free), portOf(to)];
   const points: Point[] = [];
   let port = portOf(from);
   for (const stop of stops) {
-    const piece = orthogonal(port, stop);
+    const piece = around(port, stop, walls);
     points.push(...piece.slice(points.length === 0 ? 0 : 1));
     const [last] = stop.exits;
     if (last !== undefined) {
@@ -107,7 +109,8 @@ function looped(placed: Placed): Point[] {
   ];
 }
 
-export function routeOf(line: Line, find: Find): Point[] {
+/** `walls` is what the line goes around; left out, it goes across what is in between. */
+export function routeOf(line: Line, find: Find, walls: Walls = NO_WALLS): Point[] {
   const known = (end: End): Known => ({
     end,
     placed: end.thing === undefined ? undefined : find(end.thing),
@@ -115,7 +118,9 @@ export function routeOf(line: Line, find: Find): Point[] {
   const [from, to] = [known(line.from), known(line.to)];
   const isLoose = line.via.length === 0 && line.from.at === undefined && line.to.at === undefined;
   if (from.placed !== undefined && from.placed === to.placed && isLoose) return looped(from.placed);
-  return line.route === 'straight' ? straight(from, to, line.via) : squared(from, to, line.via);
+  return line.route === 'straight'
+    ? straight(from, to, line.via)
+    : squared(from, to, line.via, walls);
 }
 
 const lengthOf = (points: readonly Point[]): number =>

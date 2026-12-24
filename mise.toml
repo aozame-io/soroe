@@ -261,6 +261,16 @@ description = "Rust の検査（clippy。警告も 1 件で落とす。決まり
 depends = ["setup"]
 run = "bun scripts/rust.ts lint"
 
+[tasks."lint:engine"]
+description = "図のエディターの Wasm（packages/diagram/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
+depends = ["setup"]
+run = "bun scripts/diagramEngine.ts check"
+
+[tasks."engine:build"]
+description = "図のエディターの計算（packages/diagram/engine の Rust）を WebAssembly にして、packages/diagram/src/engine/wasm.ts に入れる"
+depends = ["setup"]
+run = "bun scripts/diagramEngine.ts build"
+
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
 depends = ["setup"]
@@ -641,7 +651,7 @@ run = "bun scripts/release.ts version"
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner）"
 # osv-scanner は単一バイナリで、ロックファイルをテキストとして読むだけなので setup は要らない。
 # `--recursive` ではなく `-L` で名指しする（作業ツリーを歩かない／ファイルが消えたら落ちる）。
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/diagram/engine/Cargo.lock"
 
 # gitleaks の 3 つは「見る範囲」だけが違う。オプションは揃えてある。
 # --redact で検出した鍵そのものは端末に出さず、-v でどこにあるかは出す。
@@ -689,6 +699,7 @@ depends = [
   "lint:ja",
   "lint:files",
   "lint:rust",
+  "lint:engine",
   "lint:deps",
   "lint:unused",
   "lint:arch",
@@ -708,6 +719,7 @@ depends = [
   "lint:md",
   "lint:files",
   "lint:rust",
+  "lint:engine",
   "lint:deps",
   "lint:arch",
   "typecheck",

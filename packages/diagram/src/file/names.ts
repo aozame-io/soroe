@@ -165,3 +165,5 @@ export const PARAMS = [
 export const FIXED = 'fixedSize';
 /** Which way the form points, as quarter turns from the one it is drawn in. */
 export const TURNS: readonly string[] = ['east', 'south', 'west', 'north'];
+/** Of our own: the line goes around the shapes in between. */
+export const AROUND = 'soroeAround';

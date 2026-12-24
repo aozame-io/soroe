@@ -174,7 +174,7 @@ const thing =
         from: need('from', end),
         to: need('to', end),
         via: get('via', list(point), []),
-        route: get('route', oneOf('straight', 'orthogonal'), 'straight'),
+        route: get('route', oneOf('straight', 'orthogonal', 'around'), 'straight'),
         curved: get('curved', flag, false),
         start: get('start', arrow, NO_ARROW),
         end: get('end', arrow, NO_ARROW),

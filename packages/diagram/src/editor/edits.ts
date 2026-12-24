@@ -189,6 +189,7 @@ export function continuedTo(
   page: Page,
   id: string,
   side: Side,
+  route: Line['route'],
 ): { page: Page; id: string } | undefined {
   const family = familyOf(page.things);
   const from = family.byId.get(id);
@@ -204,6 +205,6 @@ export function continuedTo(
   while (others.some(({ box }) => Math.hypot(box.x - spot.x, box.y - spot.y) < 1))
     spot = add(spot, across);
   const copy: Shape = { ...from, id: newId(), text: [], box: { ...from.box, ...spot } };
-  const line = newLine(from.parent, endAt(id), endAt(copy.id));
+  const line = newLine(from.parent, endAt(id), endAt(copy.id), route);
   return { page: inserted(page, [copy, line]), id: copy.id };
 }

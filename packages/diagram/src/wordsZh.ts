@@ -107,6 +107,7 @@ export const zh: DiagramWords = {
   routes: {
     straight: '直线',
     orthogonal: '直角',
+    around: '绕开图形',
     curved: '曲线',
   },
   lineStart: '起点',

@@ -17,7 +17,7 @@ import {
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { colorOf } from './color';
 import { readHtml } from './html';
-import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { AROUND, FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { parseStyle } from './style';
 import { elementsOf, type XmlElement } from './xml';
 
@@ -140,6 +140,11 @@ function imageOf(value: string | undefined): string | undefined {
 
 type Common = Pick<Layer, 'id' | 'parent' | 'text' | 'hidden' | 'locked' | 'kept'>;
 
+function routeIn(style: string | undefined, around: string | undefined): Line['route'] {
+  if (style === undefined || style === '' || style === 'none') return 'straight';
+  return flag(around) ? 'around' : 'orthogonal';
+}
+
 function lineOf(common: Common, cell: XmlElement, find: Find): Line {
   const geometry = geometryOf(cell);
   const points = childAs(geometry, 'points');
@@ -150,7 +155,7 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     from: endOf(find, cell, 'source'),
     to: endOf(find, cell, 'target'),
     via: points === undefined ? [] : elementsOf(points).flatMap((one) => pointOf(one) ?? []),
-    route: style === undefined || style === '' || style === 'none' ? 'straight' : 'orthogonal',
+    route: routeIn(style, find(AROUND)),
     curved: flag(find('curved')),
     start: arrowOf(find, 'start'),
     end: arrowOf(find, 'end'),
