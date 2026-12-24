@@ -8,7 +8,7 @@ import { warmChrome } from '../../../tests/chrome';
 import { packIcons } from '../../icons/pack';
 import { info, search } from '../../icons/src/drawings';
 import { packUi } from '../pack';
-import { openView, TWICE } from './packedPage';
+import { openView, small, TWICE } from './packedPage';
 
 warmChrome();
 
@@ -55,18 +55,6 @@ test('the types fit a strict React project, and a wrong prop is an error', async
   expect(bad.exitCode).not.toBe(0);
   expect(bad.stdout.toString() + bad.stderr.toString()).toContain('loud');
 }, 30_000);
-
-/** A file of the user, for one framework. */
-const small = (
-  framework: string,
-): string => `/** @jsxImportSource ${framework}${framework === 'hono' ? '/jsx' : ''} */
-import { Button, UiProvider } from '@soroe/ui/${framework}';
-export const page = (nonce?: string, styles = true) => (
-  <html lang="en"><head><title>t</title></head><body>
-    <UiProvider {...(nonce === undefined ? {} : { nonce })} styles={styles}><Button tone="primary">Go</Button></UiProvider>
-  </body></html>
-);
-`;
 
 test('the types fit Preact and hono/jsx too', async () => {
   const names = ['preact', 'hono'];
@@ -125,10 +113,12 @@ test('a component brings its own styles, and not those of the others', async () 
   expect(css).toContain('--soroe-accent:');
   expect(css).not.toContain('.soroe-table');
   expect(css).not.toContain('.soroe-field');
+  const js = await outputs.find(({ path }) => path.endsWith('.js'))?.text();
+  expect(js).not.toContain('drag-room');
   // Each component from its own file, else a bundler has to look into them all
   const index = await Bun.file(join(app, 'node_modules/@soroe/ui/react/index.js')).text();
   expect(
-    index.split('\n').filter((line) => !/^(?:export \{.+\} from '\.\/[^']+';)?$/u.test(line)),
+    index.split('\n').filter((line) => !/^(?:export \{.+\} from '\.{1,2}\/[^']+';)?$/u.test(line)),
   ).toEqual([]);
 });
 

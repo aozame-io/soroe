@@ -1753,4 +1753,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '按钮的名称，代替 `Send` 和 `Cancel`。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
+    '里面的内容：用 `dragList`、`dragItem` 和 `dropPlace` 标记的任何元素。需要用按钮拖动的项目里放一个 `DragHandle`。',
+  'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':
+    '项目移到列表中的其他位置或其他列表时调用。`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。',
+  'Called when items come onto a `dropPlace`, with where in it: a folder, a bin, a canvas.':
+    '项目放到 `dropPlace`（文件夹、回收站、画布）上时调用，并给出在其中的位置。',
+  'The ids of the selected items: who drags one of them takes all along.':
+    '选中项目的 id。拖动其中一个，全部一起移动。',
+  'Whether these items may go to the list or the place with this id. Left out, all may.':
+    '这些项目是否可以去这个 id 的列表或位置。省略时都可以。',
+  'How it shows where an item goes. `room`: the item follows the pointer, and the others make way. `line`: nothing moves until it is let go, for long texts. A table always has the line.':
+    '如何显示项目会去哪里。`room`：项目跟随指针，其他项目让出位置。`line`：松开之前什么都不移动，适合长文本。表格总是用线。',
+  'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
+    '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
+  'The whole name of the button instead.': '改用的完整按钮名称。',
 };

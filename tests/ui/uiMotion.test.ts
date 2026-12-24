@@ -36,7 +36,7 @@ beforeEach(() => {
   Object.assign(Element.prototype, {
     animate(this: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
       played.push({ el: this, frames, options });
-      return { cancel };
+      return Object.assign(new EventTarget(), { cancel });
     },
   });
 });

@@ -89,6 +89,7 @@ async function sourceFiles(): Promise<string[]> {
     'bin/**/*.js',
     'packages/*/src/**/*.{ts,tsx,js}',
     'packages/ui/jsx/**/*.{ts,tsx}',
+    'packages/ui/drag/**/*.ts',
   ].map((p) => Array.fromAsync(new Bun.Glob(p).scan('.')));
   const found = await Promise.all(scans);
   const paths = found

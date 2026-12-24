@@ -6,7 +6,7 @@
 - 从上到下排列的项目，也可以分批加载：`List`
 - 成千上万行：`VirtualList`
 - 像电子表格一样使用的表格：`DataGrid`
-- 由用户决定的顺序：`SortableList`
+- 由用户决定的顺序：`SortableList`；自己的元素用 [`DragArea`](./drag-and-drop.md)
 - 在列之间移动的卡片：`Board`
 - 附属于某物的短词：`Tags`
 
@@ -673,4 +673,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 3bc8e1529d2b -->
+<!-- translated from: 131bf582c272 -->
