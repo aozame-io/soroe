@@ -9,6 +9,7 @@ import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
@@ -54,6 +55,7 @@ export type Words = ChatWords &
     blue: string;
     colorFormat: string;
     pickFromScreen: string;
+    palette: PaletteWords;
     /** Dialogs, notices and the rest */
     close: string;
     /** The button that opens the pages of the app on a small screen, and their list. */
@@ -173,6 +175,7 @@ export const en: Words = {
   blue: 'Blue',
   colorFormat: 'Format',
   pickFromScreen: 'Pick a color from the screen',
+  palette: paletteEn,
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',

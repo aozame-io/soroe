@@ -6,6 +6,7 @@ import { errorsJa } from './wordsErrors';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMusic } from './wordsMusic';
+import { paletteJa } from './wordsPalette';
 import { jaTime } from './wordsTime';
 import { jaVoice } from './wordsVoice';
 
@@ -45,6 +46,7 @@ export const ja: Words = {
   blue: '青',
   colorFormat: '書き方',
   pickFromScreen: '画面から色を取る',
+  palette: paletteJa,
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',

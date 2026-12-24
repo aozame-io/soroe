@@ -75,6 +75,15 @@ describe('a field for the color', () => {
     await waitFor(() => field('Color code').value === 'rgb(255 0 0)');
     expect(said).toEqual(['#ff0000']);
   });
+  test('with a list that lacks the format, writes the first in the list, as the list says', () => {
+    const given: Parameters<typeof ui.ColorInput>[0] = {
+      value: '#5b5bd6',
+      formats: ['rgb', 'hsl'],
+    };
+    draw(ui.ColorInput, given);
+    expect((named('Format') as HTMLSelectElement).value).toBe('rgb');
+    expect(field('Color code').value).toBe('rgb(91 91 214)');
+  });
   test('waits with a short code, marks what is no color, and takes neither on leaving', async () => {
     const onChange = mock();
     draw(ui.ColorInput, { label: 'Fill', value: '#112233', onChange });

@@ -227,5 +227,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Color sample', have: 'ColorSample', aria: 'ColorSwatch', mantine: 'ColorSwatch' },
     { title: 'Eyedropper', have: 'ColorEyeDropper' },
     { title: 'Color picker behind a button', have: 'ColorPopover' },
+    { title: 'Lighter and darker steps of a color', have: 'ColorScale' },
+    { title: 'Colors that go together', have: 'ColorHarmony' },
+    { title: 'Contrast of text', have: 'ColorContrast' },
   ],
 };
