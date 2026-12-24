@@ -235,6 +235,11 @@ export const terminal =
 export const code = 'M5 4 1.5 8 5 12M11 4l3.5 4L11 12M9.2 2.8 6.8 13.2';
 export const gitBranch =
   'M5.7 3.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM5.7 12.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM13.7 5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM4 5.2v5.6M12 6.7c0 2.3-3 2.3-5 2.3-1.7 0-3 .5-3 1.8';
+export const gitCommit = 'M10.8 8a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0ZM1.5 8h3.7M10.8 8h3.7';
+export const gitMerge =
+  'M5.7 3.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM5.7 12.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM13.7 10a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM4 5.2v5.6M4 5.2C4 8.3 6.5 10 10.3 10';
+export const gitPullRequest =
+  'M5 3.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM5 12.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM14.4 12.5a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0ZM3.3 5.2v5.6M12.7 10.8V5.5a2 2 0 0 0-2-2H8.4M10.6 1.3 8.4 3.5l2.2 2.2';
 export const bug =
   'M5 6.5a3 3 0 0 1 6 0V10a3 3 0 0 1-6 0ZM8 8v5M6 4 4.5 2M10 4l1.5-2M5 7.5 2 6M11 7.5l3-1.5M5 9.5H1.5M11 9.5h3.5M5.6 11.7 3 13.5M10.4 11.7l2.6 1.8';
 export const database =
@@ -251,6 +256,11 @@ export const flask =
   'M6 2h4M6.5 2v4.5L3 13a1 1 0 0 0 .9 1.5h8.2A1 1 0 0 0 13 13L9.5 6.5V2M4.5 10.5h7';
 export const sparkles =
   'M6.5 3.5 7.8 7.2 11.5 8.5 7.8 9.8 6.5 13.5 5.2 9.8 1.5 8.5 5.2 7.2ZM12.5 1.5v4M10.5 3.5h4M12.8 11.7v2.6M11.5 13h2.6';
+export const robot =
+  'M5 5h6a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 5ZM5.8 7.8h.4v.4h-.4ZM9.8 7.8h.4v.4h-.4ZM8 5V2M1.3 8v2.5M14.7 8v2.5M6.5 10.8h3';
+export const gauge = 'M3.2 12.8a6 6 0 1 1 9.6 0ZM8 9.8 10.6 6.8';
+export const rocket =
+  'M8 1.5c2.2 1.7 3.2 4 3.2 6.3V11H4.8V7.8C4.8 5.5 5.8 3.2 8 1.5ZM9.2 6.5a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0ZM4.8 7.8 2.3 10.3v2.9L4.8 11ZM11.2 7.8l2.5 2.5v2.9L11.2 11ZM8 13v1.5';
 
 // Media
 export const play = 'M4.5 2.8v10.4L13 8Z';
@@ -287,6 +297,7 @@ export const calendar =
   'M3 3h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM2 6.5h12M5 1.5V4M11 1.5V4';
 export const clock = 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM8 4.5V8l2.5 1.5';
 export const history = 'M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5M8 5v3l2 1.5';
+export const hourglass = 'M4.5 2h7v2.5L9 8l2.5 3.5V14h-7v-2.5L7 8 4.5 4.5ZM3 2h10M3 14h10';
 export const globe =
   'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM2 8h12M8 2c-2 2.2-2 9.8 0 12M8 2c2 2.2 2 9.8 0 12';
 export const language =
@@ -318,6 +329,9 @@ export const chartBar = 'M2.5 2v11.5h11.5M5.5 11V8M8.5 11V4.5M11.5 11V6.5';
 export const chartLine = 'M2.5 2v11.5h11.5M5 10l2.7-3.5 2.3 2L13.5 4';
 export const chartPie = 'M7 3a5.8 5.8 0 1 0 6 6H7ZM10 1.5V6h4.5A4.5 4.5 0 0 0 10 1.5Z';
 export const trendingUp = 'M1.5 12 6 7.5l3 3L14.5 5M10.5 5h4v4';
+export const trendingDown = 'M1.5 4 6 8.5l3-3L14.5 11M10.5 11h4V7';
+export const target =
+  'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM7.8 7.8h.4v.4h-.4Z';
 export const activity = 'M1.5 8H4.5L6.5 2.5l3 11 2-5.5h3';
 export const zap = 'M9 1.5 3 9h4.5L7 14.5 13 7H8.5Z';
 export const lightbulb =
