@@ -881,6 +881,40 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '已经播放了多少，从 0 到 1：到那里为止的竖条使用强调色。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '录音期间使用：最新的音量在末尾，一开始它前面的竖条是空的。',
+  'Digits, or a face with hands.': '数字，或带指针的表盘。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '显示的时区，用 IANA 名称：`Asia/Tokyo`。省略时为设备的时区。',
+  'Shows the seconds too: as digits, or as a third hand.': '也显示秒：数字形式，或第三根指针。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '带上午、下午的 12 小时制，或 24 小时制。省略时按该语言所在国家的习惯。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '在时间下方显示日期：在别的时区可能是另一天。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '要显示的固定时刻：`Date`、毫秒数，或 `Date` 能读取的文字。传入后时钟停住，服务器与浏览器输出相同。省略时使用浏览器的时钟，时间随之更新。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“秒表”。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '时间显示的精度：`1:05`、`1:05.3` 或 `1:05.32`。',
+  'Without the lap button and the list of laps.': '不显示计次按钮和计次列表。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    '每次计次时调用，传入这次计次用了多久和从开始算起的时间，单位为毫秒。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '运行多久，以秒为单位。改变它会让计时器回到开头。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计时器”。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '增加时间的按钮每次增加的秒数。0 表示不显示这个按钮。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '时间到时调用一次：应用在这里发出声音或通知。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '倒计时的目标时刻：`Date`、毫秒数，或 `Date` 能读取的文字。',
+  'What comes then, for screen readers: `Until the sale`.':
+    '到时会发生什么，供屏幕阅读器使用：`Until the sale`。',
+  'Without the seconds: it then changes once a minute.': '不显示秒：这时每分钟变化一次。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
+  'Called once when the moment comes while the page is open.':
+    '页面打开期间那个时刻到来时调用一次。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',

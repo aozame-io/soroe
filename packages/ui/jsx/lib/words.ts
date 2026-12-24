@@ -8,13 +8,15 @@ import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { enTime, type TimeWords } from './wordsTime';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
   VoiceWords &
   MusicWords &
   MediaWords &
-  KeyboardWords & {
+  KeyboardWords &
+  TimeWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -133,6 +135,7 @@ export const en: Words = {
   ...enMusic,
   ...enMedia,
   ...enKeyboard,
+  ...enTime,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',

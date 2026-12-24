@@ -5,6 +5,7 @@ import { errorsZhHans } from './wordsErrors';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMusic } from './wordsMusic';
+import { zhHansTime } from './wordsTime';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
@@ -13,6 +14,7 @@ export const zhHans: Words = {
   ...zhHansMusic,
   ...zhHansMedia,
   ...zhHansKeyboard,
+  ...zhHansTime,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',

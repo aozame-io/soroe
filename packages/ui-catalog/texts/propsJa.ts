@@ -918,6 +918,42 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'どこまで再生したか。0 から 1 です。そこまでの棒がアクセントの色になります。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '録音している間に使います。一番新しい音が最後に来て、始めのうちはその前の棒が空です。',
+  'Digits, or a face with hands.': '数字か、針のある文字盤か。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '見せるタイムゾーン。IANA の名前で渡します。例: `Asia/Tokyo`。省くと端末のタイムゾーンになります。',
+  'Shows the seconds too: as digits, or as a third hand.':
+    '秒も見せます。数字では秒の桁、文字盤では 3 本目の針になります。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '午前・午後の付く 12 時間制か、24 時間制か。省くと、言語の国の書き方に従います。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '時刻の下に日付を出します。タイムゾーンが違うと日付も違うことがあります。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '見せる時点を固定します。`Date`、ミリ秒の数値、`Date` が読める文字列のどれかを渡します。渡すと時計は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使い、時刻は時計に合わせて変わります。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「ストップウォッチ」になります。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '時間をどこまで細かく出すか。`1:05`、`1:05.3`、`1:05.32` のどれかです。',
+  'Without the lap button and the list of laps.': 'ラップのボタンとラップの一覧を出しません。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    'ラップのたびに呼ばれます。そのラップにかかった時間と、スタートからの時間を、ミリ秒で受け取ります。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '動かす長さ。秒で渡します。変えると、タイマーは最初に戻ります。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「タイマー」になります。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '時間を足すボタンが足す秒数。0 にするとボタンを出しません。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '時間になったときに 1 回呼ばれます。アプリが音や通知を出すのはここです。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '数え下ろす先の時点。`Date`、ミリ秒の数値、`Date` が読める文字列のどれかを渡します。',
+  'What comes then, for screen readers: `Until the sale`.':
+    'そのとき何が来るのか。読み上げソフト用です。例: `Until the sale`',
+  'Without the seconds: it then changes once a minute.':
+    '秒を出しません。数字は 1 分に 1 回変わります。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
+  'Called once when the moment comes while the page is open.':
+    'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',

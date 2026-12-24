@@ -5,6 +5,7 @@ import { errorsJa } from './wordsErrors';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMusic } from './wordsMusic';
+import { jaTime } from './wordsTime';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
@@ -13,6 +14,7 @@ export const ja: Words = {
   ...jaMusic,
   ...jaMedia,
   ...jaKeyboard,
+  ...jaTime,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
