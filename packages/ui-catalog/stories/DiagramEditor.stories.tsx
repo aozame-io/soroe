@@ -159,6 +159,25 @@ export const Tables: Story = {
   }),
 };
 
+/** “Insert a template” in the File menu has drawings to begin with. Those of the app, in `templates`, come first. */
+export const Templates: Story = {
+  args: {
+    label: 'New diagram',
+    defaultDiagram: empty,
+    templates: [{ name: 'Sign-in', drawing: writeDrawio(signIn) }],
+  },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await canvas.findByRole('navigation', { name: 'Pages' });
+    await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+    await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert a template' }));
+    const own = await canvas.findByRole('button', { name: 'Sign-in' });
+    await waitFor(() => expect(own).toBeEnabled());
+    await userEvent.click(canvas.getByRole('button', { name: 'Mind map' }));
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(25));
+  }),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
