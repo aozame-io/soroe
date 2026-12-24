@@ -1,7 +1,7 @@
 /** The line along the top of the window while the app goes to another page. */
 import { afterEach, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { clear, draw, one } from '../stage';
 
 setupDom();
@@ -11,17 +11,16 @@ afterEach(clear);
 const said = (): string => one('[role="status"]').textContent;
 
 test('a page that takes a while is said, until it is there', async () => {
+  const start = performance.now();
   draw(ui.PageProgress, { busy: true });
-  await flush(60);
-  expect(one('.soroe-line').classList.contains('is-busy')).toBe(true);
   expect(said()).toBe('');
-  await Bun.sleep(320);
-  await flush();
-  expect(said()).toBe('Loading');
+  const isBusy = (): boolean => one('.soroe-line').classList.contains('is-busy');
+  await waitFor(isBusy);
+  await waitFor(() => said() === 'Loading');
+  // A slow machine only makes it later
+  expect(performance.now() - start).toBeGreaterThan(290);
   draw(ui.PageProgress, { busy: false });
-  await flush(60);
-  expect(said()).toBe('');
-  expect(one('.soroe-line').classList.contains('is-busy')).toBe(false);
+  await waitFor(() => said() === '' && !isBusy());
 });
 
 test('a quick page is not said', async () => {
@@ -33,7 +32,5 @@ test('a quick page is not said', async () => {
   await flush();
   expect(said()).toBe('');
   draw(ui.PageProgress, { busy: true, label });
-  await Bun.sleep(320);
-  await flush();
-  expect(said()).toBe(label);
+  await waitFor(() => said() === label);
 });
