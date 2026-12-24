@@ -15,7 +15,7 @@
   border-radius: var(--soroe-radius-m);
 }
 
-.column.is-over {
+.column:has([data-drag-over]) {
   border-color: var(--soroe-accent-mark);
 }
 
@@ -49,11 +49,6 @@
   list-style: none;
 }
 
-/* An empty column shows where a card would go */
-.cards.is-into {
-  border-top: 2px solid var(--soroe-accent-mark);
-}
-
 .card {
   position: relative;
   display: flex;
@@ -67,25 +62,9 @@
   box-shadow: var(--soroe-shadow-s);
 }
 
-.card.is-dragged {
-  background: var(--soroe-surface-hover);
-}
-
-/* Where it goes when it is let go: in the middle of the space between two cards */
-.card.is-before::before,
-.card.is-after::after {
-  position: absolute;
-  inset-inline: 0;
-  content: "";
-  border-top: 2px solid var(--soroe-accent-mark);
-}
-
-.card.is-before::before {
-  top: calc(var(--soroe-space-s) / -2 - 2px);
-}
-
-.card.is-after::after {
-  bottom: calc(var(--soroe-space-s) / -2 - 2px);
+/* What follows the pointer is above the page, as the eye sees it */
+.board > [data-drag-preview] > * {
+  box-shadow: var(--soroe-shadow-m);
 }
 
 button.handle {
@@ -108,10 +87,6 @@ button.handle {
   align-self: center;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.card.is-dragged > .content {
-  opacity: 0.5;
 }
 
 .buttons {

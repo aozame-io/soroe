@@ -1,7 +1,7 @@
 /** The large view of a music player in Soroe UI, the card of an album, and what the device is told. */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
-import { flush, setupDom } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
 import { audio, tell } from './fakeMedia';
 
@@ -167,7 +167,8 @@ describe('what the device is told (Media Session)', () => {
     const { session } = device();
     const el = audio({ duration: 100, currentTime: 7 });
     draw(Probe, { el, seen: {}, options: { tracks: list, startAt: 'a' } });
-    await flush(60);
+    // Told in effects, which a busy computer may run later than any fixed wait
+    await waitFor(() => session.positions.length > 0);
     expect(session.metadata).toEqual({
       title: 'A',
       artist: 'Mio',

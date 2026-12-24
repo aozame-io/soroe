@@ -28,7 +28,9 @@ function ParagraphView({ paragraph, view, at }: { paragraph: Paragraph; view: Do
   };
   const inner = (
     <>
-      {mark === undefined || mark === '' ? null : <span className={s['mark']}>{`${mark} `}</span>}
+      {mark === undefined || mark === '' ? null : (
+        <span className={s['mark']} data-aside="">{`${mark} `}</span>
+      )}
       <Inlines inlines={children} view={view} />
     </>
   );

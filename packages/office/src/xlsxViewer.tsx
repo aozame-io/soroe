@@ -1,14 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useEffect, useState } from '#jsx';
-import { Spinner, Tabs, useLocale } from '#soroe-ui';
+import { CommentArea, CommentToggle, Spinner, Tabs, useLocale, type Comments } from '#soroe-ui';
 
 import { officeError } from './errors';
 import type { SheetData } from './sheet';
 import { useOpened } from './useOpened';
+import { useXlsxComments } from './useXlsxComments';
 import { ViewerFrame, type OfficeViewerProps } from './viewerFrame';
 import { wordsOf } from './words';
 import { openWorkbook, type Workbook } from './workbook';
+import type { XlsxPlace } from './xlsxPlaces';
 import { XlsxSheet } from './xlsxSheet';
 
 import s from './office.module.css';
@@ -20,6 +22,11 @@ export type XlsxViewerProps = OfficeViewerProps & {
   onSheetChange?: (sheet: string) => void;
   /** The file is open: the names of its sheets, without the hidden ones. */
   onLoad?: (file: { sheets: string[] }) => void;
+  /**
+   * Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the
+   * rest. Left out, there is nothing about comments in the viewer.
+   */
+  comments?: Comments<XlsxPlace>;
 };
 
 /** A workbook with the sheet it opens at, so that the first sheet comes with the file. */
@@ -38,7 +45,7 @@ type Shown = { book: Workbook; at: number; data: SheetData | undefined };
  * and nothing outside the file is fetched.
  */
 export function XlsxViewer(props: XlsxViewerProps) {
-  const { src, withCredentials, sheet, onSheetChange, onLoad, onError } = props;
+  const { src, withCredentials, sheet, onSheetChange, onLoad, onError, comments } = props;
   const locale = useLocale(props.locale);
   const words = wordsOf(locale, props.words);
   const [shown, setShown] = useState<Shown | undefined>(undefined);
@@ -90,40 +97,63 @@ export function XlsxViewer(props: XlsxViewerProps) {
   }, [book, at, isMissing]);
 
   const data = current?.data;
+  const go = (to: number): void => {
+    goTo(to);
+    onSheetChange?.(book?.sheets[to] ?? '');
+  };
+  const noted = useXlsxComments({ comments, book, at, data, words, onSheet: go });
   const hasFailed = failed !== undefined && failed.book === book && failed.at === at;
   return (
-    <ViewerFrame viewer={props} ending="xlsx" state={state} retry={retry} words={words}>
-      {book === undefined || at === undefined ? null : (
-        <>
-          <div className={s['sheet']}>
-            {data === undefined ? (
-              <p className={s['hint']} role="status">
-                {hasFailed ? words.errors.invalid : <Spinner label={words.loading} />}
-              </p>
-            ) : (
-              <XlsxSheet
-                key={`${at} ${locale}`}
-                book={book}
-                data={data}
-                label={book.sheets[at] ?? props.label}
-                locale={locale}
-                empty={words.emptySheet}
-              />
-            )}
-          </div>
-          {data?.isCut === true ? <p className={s['hint']}>{words.cut}</p> : null}
-          {data?.hasDrawing === true ? <p className={s['hint']}>{words.noDrawings}</p> : null}
-          <Tabs
-            className={s['sheets']}
-            label={words.sheets}
-            items={book.sheets.map((title, id) => ({ id: String(id), title }))}
-            selected={String(at)}
-            onSelect={(id) => {
-              goTo(Number(id));
-              onSheetChange?.(book.sheets[Number(id)] ?? '');
-            }}
+    <ViewerFrame
+      viewer={props}
+      ending="xlsx"
+      state={state}
+      retry={retry}
+      words={words}
+      tools={
+        comments === undefined ? null : (
+          <CommentToggle
+            comments={comments}
+            state={noted.area.state}
+            disabled={book === undefined}
           />
-        </>
+        )
+      }
+    >
+      {book === undefined || at === undefined ? null : (
+        <CommentArea {...noted.area}>
+          <div className={s['workbook']}>
+            <div className={s['sheet']}>
+              {data === undefined ? (
+                <p className={s['hint']} role="status">
+                  {hasFailed ? words.errors.invalid : <Spinner label={words.loading} />}
+                </p>
+              ) : (
+                <XlsxSheet
+                  key={`${at} ${locale}`}
+                  book={book}
+                  data={data}
+                  label={book.sheets[at] ?? props.label}
+                  locale={locale}
+                  empty={words.emptySheet}
+                  noted={noted}
+                />
+              )}
+            </div>
+            {data?.isCut === true ? <p className={s['hint']}>{words.cut}</p> : null}
+            {data?.hasDrawing === true ? <p className={s['hint']}>{words.noDrawings}</p> : null}
+            <Tabs
+              className={s['sheets']}
+              label={words.sheets}
+              items={book.sheets.map((title, id) => ({ id: String(id), title }))}
+              selected={String(at)}
+              onSelect={(id) => {
+                noted.leave();
+                go(Number(id));
+              }}
+            />
+          </div>
+        </CommentArea>
       )}
     </ViewerFrame>
   );

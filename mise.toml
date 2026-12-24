@@ -397,7 +397,17 @@ run = "bun scripts/rust.ts test"
 [tasks."test:coverage"]
 description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
 depends = ["setup"]
-run = ["bun test --parallel --timeout 20000 --coverage", "bun scripts/coverageCheck.ts"]
+# 時間のかかる packages/ui-catalog/tests/a11y*.test.ts は test:a11y が回す（作ったカタログを Chrome で見る試験で、カバレッジには数えない）。
+# --path-ignore-patterns を書くと bunfig.toml の pathIgnorePatterns は使われないので、同じものも並べる
+run = [
+  "bun test --parallel --timeout 20000 --coverage --path-ignore-patterns='examples/**' --path-ignore-patterns='e2e/**' --path-ignore-patterns='bench/**' --path-ignore-patterns='packages/ui-catalog/tests/a11y*'",
+  "bun scripts/coverageCheck.ts",
+]
+
+[tasks."test:a11y"]
+description = "Soroe UI のカタログの全ストーリーを、ダークテーマ・ハイコントラスト・幅 320px で確かめる（axe、フォーカスの線、はみ出し）"
+depends = ["setup"]
+run = "bun test --parallel --timeout 20000 packages/ui-catalog/tests/a11y"
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"
@@ -754,6 +764,7 @@ depends = [
   "lint:actions",
   "typecheck",
   "test:coverage",
+  "test:a11y",
   "test:rust",
   "test:examples",
   "docs:check",
