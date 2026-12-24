@@ -4,7 +4,7 @@ import { DiagramEditor, writeDrawio, type DiagramEditorProps } from '@soroe/diag
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
-import { openFormat } from './diagramPanels';
+import { changeRules, openFormat, turnFormulas } from './diagramPanels';
 import { inEnglish } from './language';
 import { process } from './sampleBpmn';
 import {
@@ -20,6 +20,7 @@ import {
 } from './sampleDiagram';
 import { circle } from './sampleMath';
 import { office } from './sampleNetwork';
+import { running } from './sampleServices';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -256,17 +257,13 @@ export const OfficeNetwork: Story = {
 /** Formulas in the texts, drawn by MathJax, which is loaded with the first page that has some. They are written as in draw.io. */
 export const Formulas: Story = {
   args: { label: 'The area of a circle', defaultDiagram: circle, formulas: mathjax },
-  play: inEnglish(async ({ canvas, canvasElement, userEvent }) => {
-    await canvas.findByRole('application', { name: 'Drawing' });
-    const formulasOn = () => canvasElement.querySelectorAll('[data-thing] [role="img"]').length;
-    await waitFor(() => expect(formulasOn()).toBe(3));
-    await openFormat(canvas, userEvent);
-    const choice = await canvas.findByRole('checkbox', { name: 'Formulas' });
-    await userEvent.click(choice);
-    await waitFor(() => expect(formulasOn()).toBe(0));
-    await userEvent.click(choice);
-    await waitFor(() => expect(formulasOn()).toBe(3));
-  }),
+  play: inEnglish(turnFormulas),
+};
+
+/** The rules of the page color shapes and lines by their data: here a service that is down, and how busy the others are. */
+export const StyleRules: Story = {
+  args: { label: 'Services', defaultDiagram: running },
+  play: inEnglish(changeRules),
 };
 
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */

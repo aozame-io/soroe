@@ -102,6 +102,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    /** How wide a text is on this screen. */
+    measure,
     /** Whether the colors are shown as they are in the file, whatever the theme is. */
     isPlain,
     /** What the styles of the canvas go by, as its `data-` attributes. */

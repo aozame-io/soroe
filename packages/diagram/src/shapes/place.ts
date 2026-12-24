@@ -26,7 +26,13 @@ export type Placed = {
   readonly edges?: Edges | undefined;
   /** What it says, when that is not what is written in it. */
   readonly said?: Said | undefined;
+  /** How it looks by the rules of the page, when that is not how it is made. */
+  readonly ruled?: Shape | undefined;
 };
+
+/** The place with the shape as it is drawn. For everything but its look, `shape` is the one to ask. */
+export const asRuled = (placed: Placed): Placed =>
+  placed.ruled === undefined ? placed : { ...placed, shape: placed.ruled };
 
 /** How one side of a cell is drawn. */
 export type Edge = Pick<Look, 'stroke' | 'strokeWidth' | 'dash'>;

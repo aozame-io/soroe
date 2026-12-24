@@ -225,6 +225,7 @@ export function readCell(kept: Kept): Thing {
     text: find('html') === '1' ? readHtml(value) : value === '' ? [] : [{ text: value }],
     hidden: cell.attrs['visible'] === '0',
     locked: flag(find('locked')),
+    ...(find('styleRules') === '0' ? { unruled: true } : {}),
     kept,
     ...aboutOf(around),
   };

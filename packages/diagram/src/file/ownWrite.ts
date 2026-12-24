@@ -15,6 +15,7 @@ import {
   type Thing,
 } from '../model';
 import { TYPE, VERSION } from './ownRead';
+import { ruleAs } from './rules';
 import { elementsOf, writeXml, type XmlElement } from './xml';
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -57,6 +58,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     text: textAs(text),
     hidden: set(hidden),
     locked: set(locked),
+    unruled: set(thing.unruled === true),
     link: thing.link,
     tooltip: thing.tooltip,
     data: some((thing.data ?? []).map(({ name, value }) => [name, value])),
@@ -171,6 +173,7 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('gridSize', page.gridSize === 10 ? undefined : page.gridSize),
       part('background', page.background),
       part('math', page.math === true ? true : undefined),
+      part('rules', page.rules?.map(ruleAs)),
       part('drawio', drawio),
       `"things": [\n${things.join(',\n')}\n      ]`,
     ],

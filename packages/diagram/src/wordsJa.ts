@@ -5,6 +5,7 @@ import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
@@ -32,6 +33,7 @@ export const ja: DiagramWords = {
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,
   ...EFFECT_WORDS.ja,
+  ...RULE_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
