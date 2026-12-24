@@ -1,7 +1,7 @@
 # チャート
 
 `@soroe/charts` は数を Soroe UI の見た目で描きます。あるのは、棒グラフ（並べる形と積み上げる形）、折れ線グラフ、ドーナツグラフ、
-ランキング、ヒートマップ、スパークラインです。Soroe UI とは別のパッケージなので、チャートを使わないアプリには何も入りません。
+ランキング、散布図、ヒートマップ、スパークラインです。Soroe UI とは別のパッケージなので、チャートを使わないアプリには何も入りません。
 チャートを 1 つのページに並べ、使う人が配置を変えられるようにするには、[ダッシュボード](./components/dashboards.md)を見てください。
 
 > `@soroe/charts` はまだ npm にありません。名前を登録したあとの最初の版から入ります。それまではリポジトリの
@@ -42,9 +42,10 @@ export default function Orders() {
 Preact では `@soroe/charts/preact` から、hono/jsx では `@soroe/charts/hono` から読み込みます。チャートは言語とテーマを、アプリの
 [`UiProvider`](./install.md) から読みます。
 
-- **小さい。** 下にチャートのライブラリは無く、canvas も使いません。描く領域は HTML と CSS で、SVG は線と輪にだけ使います。
+- **小さい。** 下にチャートのライブラリは無く、canvas も使いません。描く領域は HTML と CSS で、SVG は線と輪と点にだけ使います。
 - **HTML だけで出来上がる。** ブラウザーで何も測りません。サーバーがチャートを丸ごと書き、チャートは置かれた場所の幅に合わせて伸び縮みします。
   ポインターを重ねたときの数は CSS で出すので、レポートのような HTML だけのページでも、スクリプトなしで出ます。
+  散布図の点の数を出すときだけ、ページのスクリプトが要ります。
 - **見えなくても読める。** どのチャートの数も、表か一覧の文字として入っています。系列の名前は凡例に出ます。
 
 ## データ {#data}
@@ -67,7 +68,7 @@ Preact では `@soroe/charts/preact` から、hono/jsx では `@soroe/charts/hon
 動きません。すでに出ている行はそのまま残り、言葉はその下に出ます。取ってこられなかったときは、`error` にその文を渡します。`onRetry` を渡すと、
 やり直すボタンが出ます。見せるものが無いときの表示は `empty` に渡します。
 
-この下の `DonutChart`、`BarList`、`Heatmap` にも、同じ 4 つを渡せます。`Sparkline` にはありません。横に添える言葉のほうで伝えてください。
+この下の `DonutChart`、`BarList`、`ScatterChart`、`Heatmap` にも、同じ 4 つを渡せます。`Sparkline` にはありません。横に添える言葉のほうで伝えてください。
 
 ## 棒 {#bars}
 
@@ -228,6 +229,61 @@ export default function Pages() {
 
 <!-- props: BarListProps BarListItem -->
 
+## 点 {#points}
+
+`ScatterChart` は、2 つの数がどう関わるかを見せる散布図です。プルリクエストの大きさとマージまでの時間のように、1 つのものを 1 つの点で表します。
+100〜1,000 個の点で、全体の形と、そこから離れた点を見るためのものです。`x` と `y` には、それぞれ数のキーと、何の数かを書きます。`name` は点の名前のキーです。
+
+```tsx file=src/Merged.tsx live=390
+import { ScatterChart } from '@soroe/charts/react';
+
+const pulls = [
+  { name: 'Fix a typo', lines: 2, hours: 0.4, kind: 'fix' },
+  { name: 'Round the totals', lines: 14, hours: 1.2, kind: 'fix' },
+  { name: 'Retry the upload', lines: 38, hours: 30, kind: 'fix' },
+  { name: 'Close the menu', lines: 9, hours: 3.5, kind: 'fix' },
+  { name: 'Dark theme', lines: 640, hours: 52, kind: 'feature' },
+  { name: 'Export as CSV', lines: 210, hours: 9, kind: 'feature' },
+  { name: 'Sign in with a code', lines: 1250, hours: 71, kind: 'feature' },
+  { name: 'Sort the table', lines: 96, hours: 5, kind: 'feature' },
+  { name: 'Search in names', lines: 170, hours: 16, kind: 'feature' },
+];
+
+export default function Merged() {
+  return (
+    <ScatterChart
+      label="Pull requests by size and time to merge"
+      data={pulls}
+      name="name"
+      nameLabel="Pull request"
+      x={{ key: 'lines', label: 'Lines changed', log: true }}
+      y={{ key: 'hours', label: 'Hours until merged', log: true }}
+      group="kind"
+      series={[
+        { key: 'feature', label: 'Feature' },
+        { key: 'fix', label: 'Fix' },
+      ]}
+      highlight={{ label: 'More than a day', when: (row) => Number(row['hours']) > 24 }}
+      marks={[{ value: 24, label: 'One day' }]}
+    />
+  );
+}
+```
+
+- `group` を渡すと、点の種類ごとに系列が分かれ、色が付きます。色だけに頼らずに見分けられるように、塗った点と輪が系列ごとに交互になります。
+  系列ごとに決めるときは `shape` を使います。
+- `highlight` は一部の点を大きくし、その点が何なのかを凡例と表に書きます。
+- `log` は軸を対数にします。同じ距離が、同じ差ではなく同じ倍率を表します。大きさや時間のように、とても小さい数からとても大きい数まであるときに使います。
+  線は 10 の累乗に引き、軸が短いときはその 2 倍と 5 倍にも引きます。0 以下の数は対数の軸に置けないので、その行は表にだけ出ます。
+- 棒や折れ線の軸と違い、ここの軸は 0 を含むとは限りません。含めるには `min: 0` を渡します。
+
+ポインターを点に近づけると、名前と数が出ます。クリックするとその点が選ばれ、指でタップするといちばん近い点が選ばれるので、点にぴったり触れる必要はありません。
+キーボードでは、左右の矢印だけでも（`x` の順）、上下の矢印だけでも（`y` の順）、すべての点に行けます。<kbd>Esc</kbd> で選択を外します。
+どれが選ばれたかは `onSelect` が、行の `id` の値で知らせます。`selected` を渡すと、選ぶ点をアプリが決められます。
+これらにはページのスクリプトが要ります。スクリプトが無くても、点と表は出ます。
+
+<!-- props: ScatterChartProps ScatterAxis ScatterSeries ScatterHighlight -->
+
 ## 2 つの軸を色で見せる {#two-things-by-color}
 
 `Heatmap` は、注文の曜日と時刻のように、2 つのことが重なる所の数を見せます。数が大きいほど色が濃くなり、濃さは 5 段階です。傾向を見るためのもので、
@@ -350,6 +406,7 @@ export default function Profit() {
   `table={false}` はこのリンクを消し、スクリーンリーダー向けの表は残します。
 - `label` はチャートの名前で、表のキャプションにもなります。`xLabel` は表の最初の列の見出しです。
 - `DonutChart` と `BarList` はスクリーンリーダーに一覧として伝わります。数はすべて文字で書いてあります。
+- 散布図の点は一覧にもなっていて、矢印キーで次の点へ進めます。すべての点は表にあります。
 - `marks` の名前と数は、表の前に読み上げられます。
 - ポインターを重ねたときの数は表と同じです。<kbd>Esc</kbd> を押すと、ポインターを動かさなくても消えます。
 - スパークラインは 1 枚の絵です。何を表すかは `label` が伝えます。
@@ -366,7 +423,7 @@ export default function Profit() {
 
 ## ここに無いもの {#what-is-not-here}
 
-散布図、ズーム、値の軸が 2 本あるものはありません。そういうものにはチャートのライブラリを使い、上のチャートの色を渡してください。
+ズームと、値の軸が 2 本あるチャートはありません。そういうものにはチャートのライブラリを使い、上のチャートの色を渡してください。
 世界地図は [`@soroe/maps`](./maps.md) にあります。
 
-<!-- translated from: feba72a1b30f -->
+<!-- translated from: 846fa0e06d3d -->

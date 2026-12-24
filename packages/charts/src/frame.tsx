@@ -7,6 +7,7 @@ import { cx, styleOf } from './cx';
 import {
   axisWriterOf,
   colorOf,
+  knownMarks,
   namedEvery,
   nameOf,
   valuesOf,
@@ -16,6 +17,7 @@ import {
   type ChartRow,
   type ChartSeries,
 } from './data';
+import { MarkLines, MarkTexts } from './marks';
 import { Numbers } from './numbers';
 import { placeOf, type Scale } from './scale';
 import { busyOf, isShown, stateOf } from './state';
@@ -80,8 +82,6 @@ export type FrameProps = Omit<ChartProps, 'min' | 'max'> & {
   renderColumn: (row: number) => ReactElement;
 };
 
-const NO_MARKS: readonly ChartMark[] = [];
-
 /** Up to this many names fit under a plot, and half of them under a narrow one. */
 const NAMES = 12;
 
@@ -95,7 +95,7 @@ export function Frame({
   x,
   series,
   format,
-  marks: given = NO_MARKS,
+  marks: given,
   height = 200,
   legend = series.length > 1,
   table = true,
@@ -130,7 +130,7 @@ export function Frame({
   const writeAxis = axisWriterOf(locale, format, scale);
   const names = data.map((row) => nameOf(row, x));
   const values = valuesOf(data, series);
-  const marks = given.filter(({ value }) => Number.isFinite(value));
+  const marks = knownMarks(given);
   const colors = series.map(({ color }, at) => colorOf(color, at));
   const [every, everyNarrow] = [
     namedEvery(names.length, NAMES),
@@ -205,20 +205,7 @@ export function Frame({
               </div>
             ))}
           </div>
-          {marks
-            .filter(({ value }) => value >= scale.min && value <= scale.max)
-            .map(({ label: name, value, color }) => (
-              <span
-                key={`${name} ${value}`}
-                className={s['mark']}
-                style={styleOf({
-                  bottom: `${placeOf(scale, value)}%`,
-                  ...(color === undefined ? {} : { '--mark': colorOf(color, 0) }),
-                })}
-              >
-                <span className={s['mark-name']}>{name}</span>
-              </span>
-            ))}
+          <MarkLines {...{ scale, marks }} />
         </div>
         <div className={s['names']}>
           {names.map((name, row) => (
@@ -232,11 +219,7 @@ export function Frame({
           ))}
         </div>
       </div>
-      {marks.map(({ label: name, value }) => (
-        <div key={`${name} ${value}`} className={s['hidden']}>
-          {`${name}: ${write(value)}`}
-        </div>
-      ))}
+      <MarkTexts {...{ marks, write }} />
       <Numbers
         isOpenable={table}
         {...{ label, xLabel, tableLabel, locale, names, series, values, write }}

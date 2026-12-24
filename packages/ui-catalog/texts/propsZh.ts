@@ -2211,4 +2211,47 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
+  'What it measures, written at the axis: `Lines changed`.':
+    '它衡量什么，写在轴旁：`Lines changed`。',
+  'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':
+    '对数轴：每一格是前一格的十倍。适合从很小到很大的数字，例如大小和时长。不大于零的数字在上面没有位置。',
+  'Where the axis starts. Left out, at a round number below the smallest value.':
+    '轴的起点。省略时，为最小值以下的一个整数刻度。',
+  'Where the axis ends. Left out, at a round number above the largest value.':
+    '轴的终点。省略时，为最大值以上的一个整数刻度。',
+  'How its numbers are written: options of `Intl.NumberFormat`, or a function.':
+    '这条轴的数字写法：`Intl.NumberFormat` 的选项，或一个函数。',
+  'What is under `group` in the rows of this series.': '这个系列的行中，`group` 键下的值。',
+  'Its name, for the legend, the points and the table.': '它的名称，用于图例、点和表格。',
+  'A filled dot or a ring. Left out, the series take turns, so that the color is not the only sign.':
+    '实心点或圆环。省略时各系列轮流使用，这样颜色不是唯一的标志。',
+  'What is special about these points, for the legend, the points and the table: `Took over a day`.':
+    '这些点有什么特别，用于图例、点和表格：`Took over a day`。',
+  'Says whether the point of a row is one of them.': '返回某一行的点是否属于它们。',
+  'One row for each point.': '每个点一行。',
+  'The key of the name of a point.': '点的名称所在的键。',
+  'What is measured from left to right.': '从左到右衡量什么。',
+  'What is measured from bottom to top.': '从下到上衡量什么。',
+  'The key of the kind of a point: each kind is a series, with its color and its shape.':
+    '点的种类所在的键：每一种是一个系列，有自己的颜色和形状。',
+  'The kinds of points, with their names. Rows of any other kind are left out. Left out, every kind there is.':
+    '点的种类及其名称。其他种类的行不显示。省略时，显示所有出现的种类。',
+  'Points that stand out: they are larger, and on top of the others.':
+    '突出显示的点：它们更大，并且在其他点之上。',
+  'Lines across the plot at a number of `y` that matters, such as a goal. The axis reaches them, unless its `min` or `max` leave them out.':
+    '在重要的 `y` 数值处横穿绘图区的线，例如目标。轴会延伸到那里，除非它的 `min` 或 `max` 把它排除在外。',
+  'The key of what tells the rows apart. Left out, `id`; rows without one go by their place in `data`.':
+    '用来区分各行的键。省略时为 `id`；没有它的行按在 `data` 中的位置区分。',
+  'The id of the point that is chosen, or `null` for none. Left out, the chart keeps it itself.':
+    '选中的点的 id，没有则为 `null`。省略时，由图表自己记住。',
+  'Called with the id and the row of a point that is clicked, tapped or reached with the arrow keys, and with `null` when none is chosen any more.':
+    '点击、轻触或用方向键选中一个点时，以它的 id 和行调用；取消选择时以 `null` 调用。',
+  'The height of the plot in pixels, without the legend and the names of the axes. Left out, 240.':
+    '绘图区的高度，以像素为单位，不含图例和轴的名称。省略时为 240。',
+  'The names of the series and of the highlight above the plot. Left out, they are there when there are two series or a highlight.':
+    '绘图区上方的系列名称和突出显示的名称。省略时，有两个系列或有突出显示时出现。',
+  'The heading of the first column of the table: what a point is, such as `Pull request`.':
+    '表格第一列的标题：点是什么，例如 `Pull request`。',
+  'The heading of the column with the series. Left out: "Group", in English, Japanese or Chinese.':
+    '系列所在列的标题。省略时为“类别”，有英文、日文和中文。',
 };

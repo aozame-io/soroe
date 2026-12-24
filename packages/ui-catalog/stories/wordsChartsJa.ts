@@ -27,4 +27,12 @@ export const jaCharts = {
     'この 12 週間の失敗した支払い: 9 から 18 の間',
   'Orders this week': '今週の注文',
   '5 more than last week': '先週より 5 件多い',
+  'Pull requests by size and time to merge': 'プルリクエストの大きさとマージまでの時間',
+  'Pull request': 'プルリクエスト',
+  'Lines changed': '変えた行数',
+  'Hours until merged': 'マージまでの時間',
+  Feature: '機能',
+  Fix: '修正',
+  'Open for more than two days': '2 日より長く開いていた',
+  'Goal: one day': '目標: 1 日',
 };
