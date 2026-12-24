@@ -197,10 +197,10 @@ Give a column `nowrap` when its values are short and must stay on one line, such
 
 ### Tables on a phone
 
-In a window of up to 760px, the column that names the rows is at least 10 characters wide (`10em`), and it stays in sight while the other columns scroll sideways. `Table`, `DataTable` and `DataGrid` do this by themselves.
+In a window of up to 760px, the column that names the rows does not get narrower than 10 characters (`10em`), and it stays in sight while the other columns scroll sideways. `Table`, `DataTable` and `DataGrid` do this by themselves.
 
 - In `Table`, the column is the first one, when its cells are `<th scope="row">`. In a table with merged cells (`rowSpan`, `colSpan`) it is as wide, but does not stay
-- For short names, such as numbers of orders, the width is too much. Give the column of a `DataTable` `nowrap`, or the `<th>` of a `Table` `style={{ minWidth: 0 }}`
+- When all names are short, such as numbers of orders, the column of a `DataTable` or a `DataGrid` is only as wide as they need. That of a `Table` keeps the 10 characters: to make it narrower, give its `<th>` `style={{ minWidth: 0 }}`
 
 <!-- props: DataTable Column Sort Table -->
 

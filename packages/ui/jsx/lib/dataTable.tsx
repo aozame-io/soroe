@@ -151,8 +151,7 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
   const cellClass = ({ end, nowrap }: Column<Row>): string | undefined =>
     cx(end === true && s['is-end'], nowrap === true && s['is-nowrap']);
   /** The first column names the row. */
-  const nameClass = (column: Column<Row>): string | undefined =>
-    cx(cellClass(column), t['name'], column.nowrap !== true && t['readable']);
+  const nameClass = (column: Column<Row>): string | undefined => cx(cellClass(column), t['name']);
   const head = (column: Column<Row>, at: number): ReactNode => {
     const { id, title, sortable } = column;
     const direction = sort?.column === id ? sort.direction : undefined;
@@ -228,7 +227,9 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
               {columns.map((column, i) =>
                 i === 0 ? (
                   <th key={column.id} scope="row" className={nameClass(column)}>
-                    {column.cell(row)}
+                    <div className={cx(column.nowrap !== true && t['readable'])}>
+                      {column.cell(row)}
+                    </div>
                   </th>
                 ) : (
                   <td key={column.id} className={cellClass(column)}>

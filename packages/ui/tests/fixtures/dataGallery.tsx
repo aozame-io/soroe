@@ -134,6 +134,15 @@ export function createDataGallery(useState: UseState) {
           />
           <DataGrid label="Tasks to edit" columns={TASK_COLUMNS} rows={[TASK]} onEdit={() => {}} />
         </div>
+        <div id="short">
+          <DataTable label="Numbers" columns={TASK_COLUMNS} rows={[{ ...TASK, name: '1040' }]} />
+          <DataGrid
+            label="Numbers to edit"
+            columns={TASK_COLUMNS}
+            rows={[{ ...TASK, name: '1040' }]}
+            onEdit={() => {}}
+          />
+        </div>
         <output id="made">{JSON.stringify([color, files, order.map(({ title }) => title)])}</output>
         <output>{JSON.stringify([sort ?? null, rows, open, item ?? null])}</output>
       </section>

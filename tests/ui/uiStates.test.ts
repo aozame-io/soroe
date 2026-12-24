@@ -222,12 +222,8 @@ describe('a data table', () => {
   test('numbers are at the end, with their title', () => {
     draw(ui.DataTable<Row>, table);
     // The first one names the rows
-    expect(classes('thead th')).toEqual(['soroe-name soroe-readable', '', 'is-end']);
-    expect(classes('tbody tr:first-child > *')).toEqual([
-      'soroe-name soroe-readable',
-      '',
-      'is-end',
-    ]);
+    expect(classes('thead th')).toEqual(['soroe-name', '', 'is-end']);
+    expect(classes('tbody tr:first-child > *')).toEqual(['soroe-name', '', 'is-end']);
     expect(one('tbody th').getAttribute('scope')).toBe('row');
   });
   test('the arrow says which way it is sorted', () => {

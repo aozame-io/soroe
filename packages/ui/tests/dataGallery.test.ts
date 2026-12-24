@@ -67,7 +67,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         const title = table.querySelectorAll('thead th')[name.cellIndex];
         const from = (el) => Math.round(el.getBoundingClientRect().left - box.getBoundingClientRect().left);
         const text = document.createRange();
-        text.selectNodeContents(name);
+        text.selectNodeContents(name.querySelector('div') ?? name);
         const lines = new Set([...text.getClientRects()].map(({ top }) => Math.round(top))).size;
         return { moves: box.scrollLeft > 10, lines, name: from(name), title: from(title) };
       })`);
@@ -75,6 +75,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       await width(320);
       const readable = { moves: true, lines: 3, name: 0, title: 0 };
       expect(await names()).toEqual([readable, readable, readable]);
+      // A short name takes no more room than it needs
+      const short = await run(`[...document.querySelectorAll('#short table')].map(
+        (table) => table.querySelector('tbody th').offsetWidth < 100)`);
+      expect(short).toEqual([true, true]);
       // What the keyboard comes to is moved out from under the names
       const [button, name] = ['button', 'tbody th'].map(
         (at) => `document.querySelector('#tasks ${at}').getBoundingClientRect()`,

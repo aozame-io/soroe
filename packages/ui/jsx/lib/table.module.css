@@ -39,7 +39,7 @@
  * On a phone the column that names the rows keeps a width that can be read, and stays in sight while
  * the rest scrolls sideways. In `Table` it is the first one with `<th>` in the body, unless cells are
  * merged: then the first cell of a row can be in another column. `DataTable` and `DataGrid` say it
- * with `name`, and with `readable` where the text may break.
+ * with `name`, and put what may break into a `readable`.
  */
 @media (width <= 760px) {
   .scroll {
@@ -53,11 +53,23 @@
     scroll-padding-inline-start: calc(var(--table-name-width) + 2 * var(--soroe-space-l));
   }
 
-  .readable,
   .table tbody th:first-child:not(.name) {
     min-width: var(--table-name-width);
 
     /* A long word breaks: a wider column would leave no room for the others */
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * No wider than a short name needs, which `min-width` on the cell cannot say. The column is as wide
+   * as this at least, and this is as wide as the column. A table and not a block, because it still
+   * grows with what cannot break, such as a button.
+   */
+  .readable {
+    display: table;
+    width: max-content;
+    min-width: 100%;
+    max-width: var(--table-name-width);
     overflow-wrap: anywhere;
   }
 
