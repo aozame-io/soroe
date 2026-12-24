@@ -73,6 +73,14 @@ describe('the panel', () => {
     field.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
     expect(names()[0]).toBe('Top');
+    // An empty name is none: the field says the old one again when it is left
+    field.value = ' ';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    field.dispatchEvent(new FocusEvent('blur'));
+    await flush();
+    expect(field.value).toBe('Top');
+    expect(names()[0]).toBe('Top');
     await click('Move the layer backward');
     expect(names()).toEqual(['Notes', 'Top', 'Layer 1']);
     await click('Move the layer forward');

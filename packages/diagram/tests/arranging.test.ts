@@ -61,6 +61,18 @@ test('the buttons line up what is chosen, each as one step', async () => {
     [500, 200, 140],
   ]);
 });
+test('the buttons for the other axis', async () => {
+  const editor = await open({ diagram: row });
+  await chooseAll();
+  const now = (what: 'y' | 'height'): number[] =>
+    ['s0', 's1', 's2'].map((id) => shape(editor.now(), id).box[what]);
+  await click('Same gaps down');
+  expect(now('y')).toEqual([40, 120, 200]);
+  // They are all as high as each other already
+  await click('Same height');
+  expect(now('height')).toEqual([40, 40, 40]);
+  expect(editor.edits()).toBe(1);
+});
 test('two have no gaps to share out', async () => {
   await open({ diagram: row });
   await press(thing('s0'), 60, 60);

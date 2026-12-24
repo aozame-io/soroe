@@ -50,6 +50,11 @@ describe('words', () => {
     expect(words.dashes.dashed).not.toBe('');
     expect(words.pageName(2)).toContain('2');
     expect(words.chosenMany(3)).toContain('3');
+    expect(words.found(2, 5)).toMatch(/2.*5|5.*2/u);
+    expect(words.found(0, 0)).not.toMatch(/\d/u);
+    expect(words.layerName(3)).toContain('3');
+    expect(words.hideLayer('Notes')).toContain('Notes');
+    expect(words.lockLayer('Notes')).toContain('Notes');
     const chosen = words.chosen({ name: 'N', text: 'T', at: 1, count: 4 });
     for (const part of ['N', 'T', '1', '4']) expect(chosen).toContain(part);
     expect(words.chosen({ name: 'N', text: '', at: 1, count: 4 })).not.toContain('T');
