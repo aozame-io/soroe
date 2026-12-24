@@ -35,6 +35,9 @@ export default function Settings() {
 }
 ```
 
+When a change is saved at once and that takes time, set `busy`. The knob turns, and a press does nothing until it is over. Unlike `disabled`, the switch
+keeps the focus.
+
 <!-- props: Switch -->
 
 ## Radio buttons and checkboxes

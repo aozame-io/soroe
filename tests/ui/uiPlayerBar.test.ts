@@ -138,7 +138,7 @@ describe('a list of tracks', () => {
   test('while the tracks are fetched it is busy, and keeps the ones it has', () => {
     draw(ui.TrackList, { tracks: [], label: 'Album', loading: true, onPlay: mock() });
     expect(one('.soroe-track-list').getAttribute('aria-busy')).toBe('true');
-    expect(one('[role="status"]').textContent).toBe('Loading…');
+    expect(one('[role="status"]').textContent).toBe('Loading');
     expect(all('.soroe-waiting')).toHaveLength(1);
     draw(ui.TrackList, { tracks, label: 'Album', loading: 'Fetching more', onPlay: mock() });
     expect(one('[role="status"]').textContent).toBe('Fetching more');
@@ -154,8 +154,8 @@ describe('a list of tracks', () => {
       onRetry,
       onPlay: mock(),
     });
-    expect(one('[role="status"]').textContent).toBe('No network.Try again');
-    one('[role="status"] button').click();
+    expect(one('[role="status"]').textContent).toBe('No network.');
+    one('.soroe-load button').click();
     expect(onRetry).toHaveBeenCalledTimes(1);
     // The error wins over loading and empty
     draw(ui.TrackList, {
@@ -167,7 +167,8 @@ describe('a list of tracks', () => {
       onPlay: mock(),
     });
     expect(one('.soroe-track-list').hasAttribute('aria-busy')).toBe(false);
-    expect(one('.soroe-track-list').textContent).toBe('No network.');
+    expect(one('.soroe-load').textContent).toBe('No network.');
+    expect(all('button, .soroe-state')).toEqual([]);
   });
   test('says that it is empty only when it is, and nothing is being fetched', () => {
     draw(ui.TrackList, { tracks: [], label: 'Album', empty: 'No tracks yet.', onPlay: mock() });

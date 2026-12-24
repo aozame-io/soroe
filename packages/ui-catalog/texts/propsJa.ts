@@ -1312,6 +1312,70 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'プレビューが文章をどう読むか。`Markdown` の props を、あとで文章を表示する場所と同じに書きます。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     'ボタンの言葉を差し替えます。省くと、ロケールに合わせて英語、日本語、中国語のどれかになります。',
+  'The widgets, in their order. Plain data: save it, and hand it back the next time.':
+    'ウィジェットを並び順に。ただのデータなので、保存しておいて次に渡せます。',
+  'What a widget shows.': 'ウィジェットに表示する中身。',
+  'Whether the user can move, resize and remove the widgets now.':
+    '使う人が今、ウィジェットを動かし、大きさを変え、外せるかどうか。',
+  'Called with all widgets after one was moved, resized or removed.':
+    '1 つを動かしたか、大きさを変えたか、外したあとに、全部のウィジェットを渡して呼びます。',
+  'At the end of the line of its title, while it is not edited: a `Menu`, a `Link`.':
+    '編集していないとき、題名の行の終わりに置くもの。`Menu` や `Link` など。',
+  'The level of the titles.': '題名の見出しのレベル。',
+  'Instead of the widgets when there are none: an `Empty` that says how to add one.':
+    'ウィジェットが 1 つも無いときに代わりに出すもの。追加のしかたを伝える `Empty` など。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out.':
+    '目標など、大事な数の位置に引く線。値の軸はこの線まで伸びます。`min` か `max` の外にある線は引きません。',
+  'What is compared, in a few words: the name of the list for screen readers.':
+    '何を比べるかを短い言葉で。読み上げソフトに伝わる、リストの名前です。',
+  'In the order they are shown: sort them yourself, best with the largest first.':
+    '表示する順に。並べ替えはアプリの側でします。大きいものから並べるのがおすすめです。',
+  'How numbers are written: options of `Intl.NumberFormat`, or a function.':
+    '数の書き方。`Intl.NumberFormat` のオプションか関数。',
+  'The number that fills the whole line, such as 1 for shares. Left out, the largest.':
+    '線の端まで届く数。割合なら 1。省くと、いちばん大きい数です。',
+  'The color of all bars. Left out, the first chart color.':
+    '全部の棒の色。省くと、チャートの色の 1 番目です。',
+  'What the chart shows, in a few words: its name for screen readers.':
+    'チャートが何を表すかを短い言葉で。読み上げソフトに伝わる名前です。',
+  'The parts, best from the largest to the smallest. Up to about six; put the rest together.':
+    '部分。大きいものから並べるのがおすすめです。6 つくらいまでにして、残りは 1 つにまとめます。',
+  'In the middle of the ring. Left out, the sum of the parts.':
+    '輪の真ん中に出すもの。省くと、部分の合計です。',
+  'Small, under the number in the middle: what it counts, such as `Orders`.':
+    '真ん中の数の下に小さく出す、何の数かを表す言葉。`Orders` など。',
+  'The names of the columns, from start to end: the hours of a day.':
+    '列の名前を始まりから順に。1 日の時刻など。',
+  'From top to bottom: the days of a week.': '行を上から順に。曜日など。',
+  'The number with the lightest color. Left out, the smallest there is.':
+    'いちばん薄い色にする数。省くと、ある中でいちばん小さい数です。',
+  'The number with the strongest color. Left out, the largest there is.':
+    'いちばん濃い色にする数。省くと、ある中でいちばん大きい数です。',
+  'The heading of the first column of the table: what the rows are, such as `Day`.':
+    '表の最初の列の見出し。行が何かを表す言葉。`Day` など。',
+  'What it shows. A heading, and the name of its handle.':
+    '何を表示するか。見出しと、つまみの名前になります。',
+  'How many of the four columns it takes, 1 to 4. Left out, 1.':
+    '4 列のうち何列を使うか。1〜4。省くと 1 です。',
+  'How many rows it takes, 1 to 4. Left out, 1. A row grows with what is in it.':
+    '何行を使うか。1〜4。省くと 1 です。行は中身に合わせて高くなります。',
+  'For what says its title itself, such as a `Stat`: the title shows only while `editing`.':
+    '`Stat` のように自分で題名を出すもののため。題名は `editing` の間だけ見えます。',
+  'Periods to choose with one press, beside the calendar: `Last 7 days`, `This month`.':
+    'カレンダーの横に並ぶ、1 回押すだけで選べる期間。`Last 7 days` や `This month` など。',
+  'In a line chart, a broken line: for what is not measured now, such as last month or a forecast.':
+    '折れ線グラフで破線にします。先月の数や予測など、今測ったものではない数のため。',
+  'What it is, written on the line: `Goal`.': '何の線か。線の上に書きます。`Goal` など。',
+  'Left out, the color of the text.': '省くと、文字の色です。',
+  'Its name.': '名前。',
+  'Its name. A `Link` makes the way to its page.': '名前。`Link` を渡すと、そのページへ行けます。',
+  'A color of its own, such as for the one that is meant.':
+    'この行だけの色。目立たせたい 1 つに使います。',
+  'One of the eight chart colors by its number, or any CSS color.':
+    '8 色のチャートの色の番号か、CSS の色。',
+  'Its name, at the start of the line: `Mon`.': '行の始まりに書く名前。`Mon` など。',
+  'One number for each column, in their order. `null` is a gap: nothing was counted.':
+    '列ごとに 1 つの数を、列の順に。`null` は、数えていないことを表す空きです。',
   'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
     '欄の id。`FormField` の中では `(control) => <RichTextEditor {...control} />` と書けば渡され、欄に名前も付きます。',
   'The name for screen readers, where no `FormField` names the field.':
@@ -1426,6 +1490,49 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '待たせるフォームやページの一部。`page` と一緒には使いません。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
+  'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
+    '確認した操作の途中です。省くと、確認のボタンを押したときにダイアログが閉じます。`false` でも渡しておくと、押しても閉じません。`true` の間は中のものを何も押せず、終わると自分で閉じます。`error` があれば開いたままです。',
+  'Why it did not work, for the user. It shows over the buttons, and is read at once.':
+    'うまくいかなかった理由を、使う人に伝える文。ボタンの上に出て、すぐに読み上げられます。',
+  'Files are on their way, and no more can be added until that is over. Where more can be, leave it out and show each file in an `UploadList`.':
+    'ファイルを送っている途中です。終わるまで、ほかのファイルを足せません。足せるようにするときは省き、ファイルを `UploadList` で見せます。',
+  'The new text is being saved: it shows already, and cannot be changed until that is over.':
+    '新しい文字を保存している途中です。新しい文字がもう出ていて、終わるまで変えられません。',
+  'Why it could not be saved, for the user. `value` shows again, and the field starts with the text that was not saved.':
+    '保存できなかった理由を、使う人に伝える文。`value` の表示に戻り、欄は保存できなかった文字から始まります。',
+  'The change is being saved: its knob turns, and a press does nothing until that is over. It keeps the focus, which a `disabled` one loses.':
+    '変更を保存している途中です。つまみの上で輪が回り、終わるまでは押しても何も起きません。`disabled` と違って、フォーカスは残ります。',
+  'What it does is going on: it turns, and another press does nothing. As in `Button`.':
+    '押した操作の途中です。輪が回り、もう一度押しても何も起きません。`Button` と同じです。',
+  'What the files are, for screen readers: `Attachments`.':
+    '何のファイルかを、読み上げソフトに伝える名前。例: `Attachments`',
+  'With it, a file that is on its way can be stopped.':
+    '渡すと、送っている途中のファイルを止められます。',
+  'With it, a file with an `error` gets a button that sends it again.':
+    '渡すと、`error` のあるファイルに送り直すボタンが付きます。',
+  'With it, a file that is not on its way can be taken off the list.':
+    '渡すと、送っている途中でないファイルを一覧から外せます。',
+  'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
+    '数を取ってきている途中です。`true` か、伝える言葉を渡します。まだ行が無ければ、チャートが入る場所に同じ高さで言葉が出ます。行があれば残り、言葉はその下に出ます。',
+  'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
+    '数を取ってこられなかったときに、使う人に見せる文。`loading` より先に出ます。',
+  'What shows in place of the plot when there is no row, and nothing is loading or failed.':
+    '行が無く、読み込み中でもエラーでもないときに、チャートの代わりに出すもの。',
+  'More about it, such as the size.': '大きさなど、ファイルについての補足。',
+  'A small picture of it. Without one, the sign of a file shows.':
+    'ファイルの小さな画像。無ければ、ファイルの印が出ます。',
+  'It is on its way.': '送っている途中です。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
+    'どこまで届いたか。0 から 1 までの数で渡します。省くと、バーの代わりに輪が回ります。',
+  'Why it did not arrive, for the user: `The connection was lost.`':
+    '届かなかった理由を、使う人に伝える文。例: `The connection was lost.`',
+  'It is on its way to the server.': 'サーバーへ送っている途中です。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns.':
+    'どこまで届いたか。0 から 1 までの数で渡します。省くと、輪が回ります。',
+  'Why it did not arrive, for the user. It shows in place of the `detail`.':
+    '届かなかった理由を、使う人に伝える文。`detail` の代わりに出ます。',
+  'With an `error`, a button that sends it again.':
+    '`error` と一緒に渡すと、送り直すボタンが出ます。',
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',

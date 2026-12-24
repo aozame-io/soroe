@@ -1,35 +1,20 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ArrowDownIcon } from '#icons';
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from '#jsx';
+import { useContext, useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { Button } from '../button';
 import { Icon } from '../icon';
 import { lookOf, type LookProps } from '../look';
 import { followEnd, type Follow } from './chatFollow';
+import { ChatListContext, useChatList } from './chatList';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 
 import s from './chat.module.css';
-
-/** What a message asks of the list it is in. */
-type ChatList = {
-  /** Reads it to screen readers, once. */
-  say: (text: string) => void;
-  /** Whether the list has been drawn before: what is there at first is not read. */
-  isDrawn: () => boolean;
-  toEnd: () => void;
-};
-const ChatListContext = /* @__PURE__ */ createContext<ChatList | undefined>(undefined);
 
 export type ChatProps = Omit<LookProps, 'size' | 'accent'> & {
   /** `ChatMessages`, and a `ChatInput` below. */
@@ -44,7 +29,7 @@ export function Chat({ children, ...look }: ChatProps) {
   return <div {...lookOf(s['chat'], look)}>{children}</div>;
 }
 
-export type ChatMessagesProps = {
+export type ChatMessagesProps = LoadProps & {
   /** What the conversation is, for screen readers: `Conversation with Soroe`. */
   label: string;
   /** `ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones. */
@@ -56,41 +41,40 @@ export type ChatMessagesProps = {
 /**
  * The messages, in a list that scrolls. It stays at the end while messages come in, until the reader
  * scrolls up; then a button leads back. A reply is read to screen readers once, when it is whole.
+ * With `loading` or `error` the line is at the top, where older messages come in.
  */
-export function ChatMessages({ label, children, latestLabel }: ChatMessagesProps) {
+export function ChatMessages(props: ChatMessagesProps) {
+  const { label, children, latestLabel, onRetry } = props;
   const words = useWords();
+  const load = loadState(words, props);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const followRef = useRef<Follow | undefined>(undefined);
-  const isDrawnRef = useRef(false);
   const [isAway, setIsAway] = useState(false);
-  const [said, setSaid] = useState('');
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (scroller === null) return undefined;
     const follow = followEnd(scroller, setIsAway);
     followRef.current = follow;
-    // After the effects of the messages that are there at first, in whatever order they run
-    const drawn = setTimeout(() => {
-      isDrawnRef.current = true;
-    }, 0);
-    return () => {
-      clearTimeout(drawn);
-      follow.stop();
-    };
+    return () => follow.stop();
   }, []);
-  const list = useMemo<ChatList>(
-    () => ({
-      say: setSaid,
-      isDrawn: () => isDrawnRef.current,
-      toEnd: () => followRef.current?.toEnd(),
-    }),
-    [],
-  );
+  const [list, said] = useChatList(followRef, load.isLoading);
   return (
     <div className={s['frame']}>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- スクロールする場所は、キーでも動かせるようにフォーカスを受ける */}
-      <div ref={scrollerRef} className={s['messages']} role="group" aria-label={label} tabIndex={0}>
+      <div
+        ref={scrollerRef}
+        className={s['messages']}
+        role="group"
+        aria-label={label}
+        aria-busy={load.busy}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- スクロールする場所は、キーでも動かせるようにフォーカスを受ける
+        tabIndex={0}
+      >
         <div className={s['list']}>
+          {load.said === null ? null : (
+            <div className={s['load']}>
+              <LoadLine state={load} onRetry={onRetry} />
+            </div>
+          )}
           <ChatListContext.Provider value={list}>{children}</ChatListContext.Provider>
         </div>
       </div>
@@ -109,6 +93,10 @@ export function ChatMessages({ label, children, latestLabel }: ChatMessagesProps
         </button>
       ) : null}
       <VisuallyHidden status>{said}</VisuallyHidden>
+      {/* There from the start for an app that loads: what comes into it is read */}
+      {props.loading === undefined && props.error === undefined ? null : (
+        <VisuallyHidden status>{load.said}</VisuallyHidden>
+      )}
     </div>
   );
 }
@@ -175,13 +163,17 @@ export function ChatMessage({
 }: ChatMessageProps) {
   const words = useWords();
   const list = useContext(ChatListContext);
+  const rootRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   /** Whether it was coming in when it was last drawn. Undefined before the first time. */
   const wasRef = useRef<boolean | undefined>(undefined);
   useEffect(() => {
     const was = wasRef.current;
     wasRef.current = streaming;
-    if (list === undefined || (was === undefined && !list.isDrawn())) return;
+    if (list === undefined) return;
+    // Asked for every new message: the list has to know the newest
+    if (was === undefined && rootRef.current !== null && list.isOlder(rootRef.current)) return;
+    if (was === undefined && !list.isDrawn()) return;
     const whole = (): string => `${name}, ${textRef.current?.textContent ?? ''}`;
     if (was === undefined) {
       // What the person sent is shown, wherever they had scrolled to; they know what it says
@@ -210,6 +202,7 @@ export function ChatMessage({
     ) : null;
   return (
     <article
+      ref={rootRef}
       className={cx(
         s['message'],
         mine && s['is-mine'],

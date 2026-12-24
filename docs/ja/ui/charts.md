@@ -1,7 +1,8 @@
 # チャート
 
-`@soroe/charts` は数を Soroe UI の見た目で描きます。あるのは、棒グラフ（並べる形と積み上げる形）、折れ線グラフ、スパークラインです。
-Soroe UI とは別のパッケージなので、チャートを使わないアプリには何も入りません。
+`@soroe/charts` は数を Soroe UI の見た目で描きます。あるのは、棒グラフ（並べる形と積み上げる形）、折れ線グラフ、ドーナツグラフ、
+ランキング、ヒートマップ、スパークラインです。Soroe UI とは別のパッケージなので、チャートを使わないアプリには何も入りません。
+チャートを 1 つのページに並べ、使う人が配置を変えられるようにするには、[ダッシュボード](./components/dashboards.md)を見てください。
 
 > `@soroe/charts` はまだ npm にありません。名前を登録したあとの最初の版から入ります。それまではリポジトリの
 > `packages/charts` にあります。
@@ -41,24 +42,30 @@ export default function Orders() {
 Preact では `@soroe/charts/preact` から、hono/jsx では `@soroe/charts/hono` から読み込みます。チャートは言語とテーマを、アプリの
 [`UiProvider`](./install.md) から読みます。
 
-- **小さい。** 下にチャートのライブラリは無く、canvas も使いません。描く領域は HTML と CSS で、線 1 本につき SVG のパスが 1 つあるだけです。
+- **小さい。** 下にチャートのライブラリは無く、canvas も使いません。描く領域は HTML と CSS で、SVG は線と輪にだけ使います。
 - **HTML だけで出来上がる。** ブラウザーで何も測りません。サーバーがチャートを丸ごと書き、チャートは置かれた場所の幅に合わせて伸び縮みします。
   ポインターを重ねたときの数は CSS で出すので、レポートのような HTML だけのページでも、スクリプトなしで出ます。
-- **見えなくても読める。** どのチャートにも数の表があり、系列の名前は凡例に出ます。
+- **見えなくても読める。** どのチャートの数も、表か一覧の文字として入っています。系列の名前は凡例に出ます。
 
 ## データ {#data}
 
-2 つのチャートは同じ形のデータを受け取ります。横軸の場所ごとにオブジェクトを 1 つ、順に並べます。`x` は場所の名前が入るキーで、
+`BarChart` と `LineChart` は同じ形のデータを受け取ります。横軸の場所ごとにオブジェクトを 1 つ、順に並べます。`x` は場所の名前が入るキーで、
 `series` の項目はそれぞれ、数の並び 1 本のキーを指します。ある系列の数が無い行や `null` の行では、棒は描かれず、線はそこで切れます。
 無い数を作って埋めることはしません。
 
-`BarChart` と `LineChart` が受け取る props は次のとおりです。
+どちらも次の props を受け取ります。
 
 <!-- props: ChartProps -->
 
 `series` の項目は次のとおりです。
 
 <!-- props: ChartSeries -->
+
+### 数が届くまで {#numbers-that-are-on-their-way}
+
+数を取ってきている間は、チャートに `loading` を渡します。まだ行が無いときは、チャートが入る場所に同じ高さで言葉が出ます。数が届いても周りは
+動きません。すでに出ている行はそのまま残り、言葉はその下に出ます。取ってこられなかったときは、`error` にその文を渡します。`onRetry` を渡すと、
+やり直すボタンが出ます。見せるものが無いときの表示は `empty` に渡します。
 
 ## 棒 {#bars}
 
@@ -131,6 +138,123 @@ export default function Visits() {
 
 訪問数とパーセントの率のように大きさの違う 2 つの量は、2 つのチャートに分けます。値の軸はわざと 1 本にしています。2 本にすると、
 線がどこで交わるかは軸の取り方で決まり、数については何も表しません。
+
+## 目標と前の期間 {#a-goal-and-the-period-before}
+
+数は、比べる相手が無いとほとんど何も伝えません。`marks` は、棒グラフと折れ線グラフの大事な数の位置に、名前の付いた線を横に引きます。
+値の軸はこの線まで伸びるので、まだ遠い目標も見えます。ただし、自分で指定した `min` か `max` の外にある線は引かず、スクリーンリーダーにだけ伝えます。
+`dashed` は系列の線を破線にします。先週の数や予測のように、今測ったものではない数に使います。
+
+```tsx file=src/Goal.tsx live=330
+import { LineChart } from '@soroe/charts/react';
+
+const days = [
+  { day: 'Mon', now: 1820, before: 1610 },
+  { day: 'Tue', now: 1930, before: 1700 },
+  { day: 'Wed', now: 1760, before: 1840 },
+  { day: 'Thu', now: 2140, before: 1790 },
+  { day: 'Fri', now: 2380, before: 2050 },
+];
+
+export default function Goal() {
+  return (
+    <LineChart
+      label="Revenue by day, against last week"
+      data={days}
+      x="day"
+      format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}
+      series={[
+        { key: 'now', label: 'This week' },
+        { key: 'before', label: 'Last week', dashed: true },
+      ]}
+      marks={[{ value: 2000, label: 'Goal' }]}
+    />
+  );
+}
+```
+
+<!-- props: ChartMark -->
+
+## 全体の内訳 {#parts-of-a-whole}
+
+`DonutChart` は全体の内訳を輪で見せ、横にそれぞれの数と割合を書きます。合計に意味があり、部分が少ないときに使います。6 つくらいを超えたら、
+小さいものを「その他」にまとめるか、`BarList` を使います。角度より長さのほうが比べやすいためです。
+
+```tsx file=src/Share.tsx live=260
+import { DonutChart } from '@soroe/charts/react';
+
+export default function Share() {
+  return (
+    <DonutChart
+      label="Orders by where they came from"
+      totalLabel="Orders"
+      items={[
+        { label: 'Online', value: 802 },
+        { label: 'Store', value: 310 },
+        { label: 'Phone', value: 92 },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: DonutChartProps -->
+
+## ランキング {#a-ranking}
+
+`BarList` は名前と数の一覧で、それぞれの下に棒が付きます。訪問の多いページや、売り上げの多い商品に使います。長い名前も収まり、名前を `Link` にもできます。
+渡した順に表示するので、先に並べ替えておきます。
+
+```tsx file=src/Pages.tsx live=260
+import { BarList } from '@soroe/charts/react';
+import { Link } from '@soroe/ui/react';
+
+export default function Pages() {
+  return (
+    <BarList
+      label="Pages by visits"
+      items={[
+        { label: <Link href="#home">Home</Link>, value: 4210 },
+        { label: <Link href="#blend">House blend, 200 g</Link>, value: 1890 },
+        { label: <Link href="#returns">Delivery and returns</Link>, value: 640 },
+        { label: <Link href="#about">About us</Link>, value: 215 },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: BarListProps BarListItem -->
+
+## 2 つの軸を色で見せる {#two-things-by-color}
+
+`Heatmap` は、注文の曜日と時刻のように、2 つのことが重なる所の数を見せます。数が大きいほど色が濃くなり、濃さは 5 段階です。傾向を見るためのもので、
+正確な数はポインターを重ねると出ます。表にもあります。`null` のマスは破線になります。数えていないことを表し、0 とは違います。
+
+```tsx file=src/Busy.tsx live=300
+import { Heatmap } from '@soroe/charts/react';
+
+const hours = ['9', '10', '11', '12', '13', '14', '15', '16'];
+
+export default function Busy() {
+  return (
+    <Heatmap
+      label="Orders by weekday and hour"
+      rowLabel="Weekday"
+      columns={hours}
+      rows={[
+        { label: 'Mon', values: [4, 9, 21, 38, 30, 12, 8, 6] },
+        { label: 'Tue', values: [5, 11, 24, 41, 33, 15, 9, 7] },
+        { label: 'Wed', values: [3, 8, 19, 35, 28, 11, 7, 5] },
+        { label: 'Thu', values: [6, 12, 26, 44, 36, 16, 10, 8] },
+        { label: 'Fri', values: [8, 15, 31, 52, 43, 22, 14, null] },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: HeatmapProps HeatmapRow -->
 
 ## スパークライン {#sparkline}
 
@@ -220,9 +344,11 @@ export default function Profit() {
 
 ## チャートが見えなくても {#without-seeing-the-chart}
 
-- どのチャートの下にも「データの表」があり、開くと数が表で出ます。スクリーンリーダーが読むのはこの表で、描く領域はスクリーンリーダーから隠してあります。
+- 棒グラフ、折れ線グラフ、ヒートマップの下には「データの表」があり、開くと数が表で出ます。スクリーンリーダーが読むのはこの表で、描く領域はスクリーンリーダーから隠してあります。
   `table={false}` はこのリンクを消し、スクリーンリーダー向けの表は残します。
 - `label` はチャートの名前で、表のキャプションにもなります。`xLabel` は表の最初の列の見出しです。
+- `DonutChart` と `BarList` はスクリーンリーダーに一覧として伝わります。数はすべて文字で書いてあります。
+- `marks` の名前と数は、表の前に読み上げられます。
 - ポインターを重ねたときの数は表と同じです。<kbd>Esc</kbd> を押すと、ポインターを動かさなくても消えます。
 - スパークラインは 1 枚の絵です。何を表すかは `label` が伝えます。
 
@@ -238,7 +364,7 @@ export default function Profit() {
 
 ## ここに無いもの {#what-is-not-here}
 
-散布図、円グラフ、ズーム、値の軸が 2 本あるものはありません。そういうものにはチャートのライブラリを使い、上のチャートの色を渡してください。
+散布図、ズーム、値の軸が 2 本あるものはありません。そういうものにはチャートのライブラリを使い、上のチャートの色を渡してください。
 世界地図は [`@soroe/maps`](./maps.md) にあります。
 
-<!-- translated from: 787aa12d6452 -->
+<!-- translated from: 81daf5134bf3 -->

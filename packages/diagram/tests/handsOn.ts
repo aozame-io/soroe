@@ -13,13 +13,24 @@ export function handsOn(view: () => Bun.WebView) {
     };
     return look(200);
   }
-  /** The middle of an element on the screen. */
+  /** The middle of an element on the screen, once it stands still: a list may still be drawn anew after a key. */
   const spotOf = async (selector: string): Promise<[number, number]> => {
     const element = `document.querySelector('${selector}')`;
-    return seen(
-      element,
-      `(() => { const box = ${element}.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`,
-    );
+    await seen(element, '1');
+    return view().evaluate<[number, number]>(`(async () => {
+      const spot = () => {
+        const box = ${element}?.getBoundingClientRect();
+        return box === undefined ? [] : [box.x + box.width / 2, box.y + box.height / 2];
+      };
+      let before = [];
+      for (let still = 0, tries = 0; still < 2 && tries < 300; tries += 1) {
+        await new Promise((next) => requestAnimationFrame(next));
+        const now = spot();
+        still = now.length > 0 && String(now) === String(before) ? still + 1 : 0;
+        before = now;
+      }
+      return before;
+    })()`);
   };
   const click = async (selector: string): Promise<void> => {
     const [x, y] = await spotOf(selector);

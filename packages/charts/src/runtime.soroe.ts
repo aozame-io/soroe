@@ -4,4 +4,4 @@
  * the default of `#jsx`.
  */
 export { Fragment, jsx, jsxDEV, jsxs, useEffect, useRef, type JSX } from '../../../vendor/preact';
-export type { ReactElement } from './runtime.preact';
+export type { ReactElement, ReactNode } from './runtime.preact';

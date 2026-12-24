@@ -1,7 +1,8 @@
 # Charts
 
-`@soroe/charts` draws numbers in the look of Soroe UI: a bar chart, side by side or stacked, a line chart and a
-sparkline. It is a package of its own, so an app without charts carries none of it.
+`@soroe/charts` draws numbers in the look of Soroe UI: a bar chart, side by side or stacked, a line chart, a
+donut chart, a ranking, a heatmap and a sparkline. It is a package of its own, so an app without charts carries none of
+it. To put charts on one page and let people arrange them, see [Dashboards](./components/dashboards.md).
 
 > `@soroe/charts` is not on npm yet. It comes with the first version after its name is registered; until then it is
 > in the repository, in `packages/charts`.
@@ -41,26 +42,33 @@ export default function Orders() {
 For Preact import from `@soroe/charts/preact`, for hono/jsx from `@soroe/charts/hono`. The charts read the locale and
 the theme from the [`UiProvider`](./install.md) of your app.
 
-- **Small.** There is no chart library underneath and no canvas. The plot is HTML and CSS, with one SVG path for each
-  line.
+- **Small.** There is no chart library underneath and no canvas. The plot is HTML and CSS, with SVG only for lines
+  and rings.
 - **Complete in the HTML.** Nothing is measured in the browser. A server writes the whole chart, and it follows the
   width of its place. The numbers on hover are CSS, so a page that is only HTML, such as a report, shows them
   without any script.
-- **Read without seeing it.** Every chart has its numbers as a table, and series are named in a legend.
+- **Read without seeing it.** The numbers of every chart are there as text, in a table or in a list, and series are named
+  in a legend.
 
 ## Data
 
-Both charts take the same data: one object for each place along the horizontal axis, in order. `x` is the key of its
+`BarChart` and `LineChart` take the same data: one object for each place along the horizontal axis, in order. `x` is the key of its
 name, and each entry of `series` names the key of one row of numbers. A row without a number for a series, or with
 `null`, has no bar there and leaves a gap in the line. Nothing is made up for it.
 
-`BarChart` and `LineChart` take these props:
+Both take these props:
 
 <!-- props: ChartProps -->
 
 An entry of `series`:
 
 <!-- props: ChartSeries -->
+
+### Numbers that are on their way
+
+While the numbers are fetched, give the chart `loading`. With no rows yet, the words take the place of the plot and are as high as it, so nothing
+moves when the numbers come. Rows that are already there stay, and the words go below them. `error` says what did not come, with a button for
+`onRetry`, and `empty` is for when there is nothing to show.
 
 ## Bars
 
@@ -135,6 +143,126 @@ export default function Visits() {
 
 Two measures of different size, such as visits and a rate in percent, are two charts. There is one value axis, on
 purpose: with two, where the lines cross depends on how the axes were chosen and says nothing about the numbers.
+
+## A goal and the period before
+
+A number says little without another one to compare it with. `marks` draws a line across a bar or line chart at a number that
+matters, with its name on it. The value axis reaches it, so a goal that is still far away is seen too. Only a `min` or
+`max` of your own can leave it out: then there is no line, and screen readers still hear it. `dashed`
+draws the line of a series broken: for what is not measured now, such as last week or a forecast.
+
+```tsx file=src/Goal.tsx live=330
+import { LineChart } from '@soroe/charts/react';
+
+const days = [
+  { day: 'Mon', now: 1820, before: 1610 },
+  { day: 'Tue', now: 1930, before: 1700 },
+  { day: 'Wed', now: 1760, before: 1840 },
+  { day: 'Thu', now: 2140, before: 1790 },
+  { day: 'Fri', now: 2380, before: 2050 },
+];
+
+export default function Goal() {
+  return (
+    <LineChart
+      label="Revenue by day, against last week"
+      data={days}
+      x="day"
+      format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}
+      series={[
+        { key: 'now', label: 'This week' },
+        { key: 'before', label: 'Last week', dashed: true },
+      ]}
+      marks={[{ value: 2000, label: 'Goal' }]}
+    />
+  );
+}
+```
+
+<!-- props: ChartMark -->
+
+## Parts of a whole
+
+`DonutChart` shows the parts of a whole as a ring, with the number and the share of each part beside it. It is for a few parts
+whose sum means something. With more than about six, put the small ones together as "Other", or take a `BarList`:
+lengths are easier to compare than angles.
+
+```tsx file=src/Share.tsx live=260
+import { DonutChart } from '@soroe/charts/react';
+
+export default function Share() {
+  return (
+    <DonutChart
+      label="Orders by where they came from"
+      totalLabel="Orders"
+      items={[
+        { label: 'Online', value: 802 },
+        { label: 'Store', value: 310 },
+        { label: 'Phone', value: 92 },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: DonutChartProps -->
+
+## A ranking
+
+`BarList` is a list of names with their numbers and a bar below each: pages by visits, products by sales. Long names have
+room, and a name can be a `Link`. It shows the items in the order you give them, so sort them first.
+
+```tsx file=src/Pages.tsx live=260
+import { BarList } from '@soroe/charts/react';
+import { Link } from '@soroe/ui/react';
+
+export default function Pages() {
+  return (
+    <BarList
+      label="Pages by visits"
+      items={[
+        { label: <Link href="#home">Home</Link>, value: 4210 },
+        { label: <Link href="#blend">House blend, 200 g</Link>, value: 1890 },
+        { label: <Link href="#returns">Delivery and returns</Link>, value: 640 },
+        { label: <Link href="#about">About us</Link>, value: 215 },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: BarListProps BarListItem -->
+
+## Two things by color
+
+`Heatmap` shows where two things meet, such as the weekday and the hour of orders. The stronger the color, the larger the
+number, in five steps. It is for patterns. The exact number shows on hover and is in the table. A field with `null` is
+dashed: nothing was counted there, which is not the same as zero.
+
+```tsx file=src/Busy.tsx live=300
+import { Heatmap } from '@soroe/charts/react';
+
+const hours = ['9', '10', '11', '12', '13', '14', '15', '16'];
+
+export default function Busy() {
+  return (
+    <Heatmap
+      label="Orders by weekday and hour"
+      rowLabel="Weekday"
+      columns={hours}
+      rows={[
+        { label: 'Mon', values: [4, 9, 21, 38, 30, 12, 8, 6] },
+        { label: 'Tue', values: [5, 11, 24, 41, 33, 15, 9, 7] },
+        { label: 'Wed', values: [3, 8, 19, 35, 28, 11, 7, 5] },
+        { label: 'Thu', values: [6, 12, 26, 44, 36, 16, 10, 8] },
+        { label: 'Fri', values: [8, 15, 31, 52, 43, 22, 14, null] },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: HeatmapProps HeatmapRow -->
 
 ## Sparkline
 
@@ -227,9 +355,11 @@ Red and green do not mean bad and good here. They are two series like the others
 
 ## Without seeing the chart
 
-- Under each chart, "Data table" opens its numbers as a table. That table is what screen readers read; the plot is
+- Under a bar chart, a line chart and a heatmap, "Data table" opens the numbers as a table. That table is what screen readers read; the plot is
   hidden from them. `table={false}` takes the link away and keeps the table for screen readers.
 - `label` is the name of the chart and the caption of the table. `xLabel` is the heading of its first column.
+- `DonutChart` and `BarList` are lists for screen readers, with every number written out.
+- The names and numbers of `marks` are read before the table.
 - The numbers on hover are the same as in the table. <kbd>Esc</kbd> puts them away while the pointer stays.
 - A sparkline is one picture: its `label` says what it shows.
 
@@ -246,5 +376,5 @@ one line:
 
 ## What is not here
 
-Scatter plots, pies, zooming, and anything with two value axes. For those, take a chart library and give it
+Scatter plots, zooming, and anything with two value axes. For those, take a chart library and give it
 the chart colors above. A map of the world is in [`@soroe/maps`](./maps.md).

@@ -28,10 +28,21 @@
 }
 
 .list {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--soroe-space-l);
+  min-height: 100%;
   padding: var(--soroe-space-l);
+}
+
+/* Above the messages that are there, or in the middle while there are none */
+.load {
+  align-self: center;
+}
+
+.load:only-child {
+  margin-block: auto;
 }
 
 /* Over the end of the list, in the middle */

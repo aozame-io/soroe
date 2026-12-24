@@ -50,3 +50,48 @@ export const Empty: StoryObj<InlineEditProps> = {
   args: { value: '' },
   render: (args) => <Kept {...args} />,
 };
+
+function Sent({ value: first, ...props }: InlineEditProps) {
+  const [value, setValue] = useState(first);
+  const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready');
+  return (
+    <InlineEdit
+      {...props}
+      value={value}
+      busy={state === 'busy'}
+      error={state === 'failed' ? 'It could not be saved.' : undefined}
+      onSave={(next) => {
+        const isSecond = state === 'failed';
+        setState('busy');
+        setTimeout(() => {
+          if (isSecond) setValue(next);
+          setState(isSecond ? 'ready' : 'failed');
+        }, 600);
+      }}
+    />
+  );
+}
+
+/**
+ * While it is saved (`busy`) the new text shows already. Here the first try fails: the old text is
+ * back with the `error` beside it, and the field starts with what was typed.
+ */
+export const Failure: StoryObj<InlineEditProps> = {
+  render: (args) => <Sent {...args} />,
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const field = async () => {
+      await waitFor(() => expect(canvas.getByRole('textbox', { name: 'Title' })).toHaveFocus());
+      return canvas.getByRole('textbox', { name: 'Title' });
+    };
+    await userEvent.click(canvas.getByRole('button'));
+    await userEvent.clear(await field());
+    await userEvent.type(await field(), 'Yearly report{Enter}');
+    await expect(canvas.getByRole('button')).toHaveTextContent('Yearly report');
+    await waitFor(() =>
+      expect(canvas.getByRole('alert')).toHaveTextContent('It could not be saved.'),
+    );
+    await expect(canvas.getByRole('button')).toHaveTextContent('Quarterly report');
+    await userEvent.click(canvas.getByRole('button'));
+    await expect(await field()).toHaveValue('Yearly report');
+  }),
+};

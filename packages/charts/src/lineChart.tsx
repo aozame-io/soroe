@@ -23,7 +23,7 @@ export type LineChartProps = ChartProps & {
 export function LineChart({ area = false, min, max, ...props }: LineChartProps) {
   const { data, series } = props;
   const values = valuesOf(data, series);
-  const scale = axisOf(values.map(fromZero), { min, max });
+  const scale = axisOf(values.map(fromZero), { min, max, marks: props.marks });
   // Each place is the middle of its column, so that the points are above their names
   const pointsOf = (at: number): (Point | null)[] =>
     values.map((row, index) => {
@@ -42,12 +42,12 @@ export function LineChart({ area = false, min, max, ...props }: LineChartProps) 
       mark="line"
       under={
         <svg className={s['lines']} viewBox="0 0 100 100" preserveAspectRatio="none">
-          {series.map(({ key, color }, at) => {
+          {series.map(({ key, color, dashed = false }, at) => {
             const points = pointsOf(at);
             return (
               <g key={key} style={styleOf({ '--mark': colorOf(color, at) })}>
                 {area ? <path className={s['area']} d={areasOf(points, zero)} /> : null}
-                <path className={s['line']} d={linesOf(points)} />
+                <path className={cx(s['line'], dashed && s['is-dashed'])} d={linesOf(points)} />
               </g>
             );
           })}
