@@ -47,6 +47,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Dots: '点',
   Empty: '空のとき',
   Finding: '探すとき',
+  Containers: 'コンテナー',
   'Era Change': '元号の変わり目',
   'Every Control': 'いろいろな欄',
   Failure: '失敗',

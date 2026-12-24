@@ -47,6 +47,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Dots: '圆点',
   Empty: '空状态',
   Finding: '查找',
+  Containers: '容器',
   'Era Change': '年号交替',
   'Every Control': '各种输入框',
   Failure: '失败',

@@ -47,6 +47,7 @@ function lookOf(find: Find, isLine: boolean): Look {
     fill: isLine ? undefined : colorOf(find('fillColor'), LOOK.fill),
     gradient: isLine ? undefined : colorOf(find('gradientColor')),
     gradientTo: oneOf(find('gradientDirection'), ['north', 'east', 'south', 'west'], 'south'),
+    body: isLine ? undefined : colorOf(find('swimlaneFillColor')),
     stroke: colorOf(find('strokeColor'), LOOK.stroke),
     strokeWidth: Math.max(0, numberOf(find('strokeWidth'), 1)),
     dash: flag(find('dashed')) ? dashOf(find('dashPattern')) : [],
@@ -100,6 +101,14 @@ export const geometryOf = (cell: XmlElement): XmlElement | undefined =>
 
 const childAs = (geometry: XmlElement | undefined, as: string): XmlElement | undefined =>
   geometry === undefined ? undefined : elementsOf(geometry).find((one) => one.attrs['as'] === as);
+
+function sizeOf(element: XmlElement | undefined): Shape['otherSize'] {
+  const [width, height] = [element?.attrs['width'], element?.attrs['height']].map((side) =>
+    numberOf(side, 0),
+  );
+  if (width === undefined || height === undefined || width <= 0 || height <= 0) return undefined;
+  return { width, height };
+}
 
 const arrowOf = (find: Find, side: 'start' | 'end'): Arrow => ({
   head: find(`${side}Arrow`) ?? (side === 'end' ? 'classic' : NO_ARROW.head),
@@ -177,7 +186,14 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     flipY: flag(find('flipV')),
     params: Object.fromEntries(params),
     image: imageOf(find('image')),
+    // The cells of a table have their places from it, and nothing else can stand there
+    container:
+      find('childLayout') !== 'tableLayout' &&
+      flag(find('dropTarget'), true) &&
+      flag(find('container'), shape === 'swimlane'),
     collapsed: cell.attrs['collapsed'] === '1',
+    foldable: flag(find('collapsible'), true),
+    otherSize: sizeOf(childAs(geometry, 'alternateBounds')),
     placed: placed ? place : undefined,
     look: lookOf(find, false),
     textLook: textLookOf(find, false),

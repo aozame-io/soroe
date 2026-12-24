@@ -17,7 +17,7 @@ import { topmost } from './copies';
 const ZERO: Point = { x: 0, y: 0 };
 const shiftedEnd = (end: End, by: Point): End =>
   end.point === undefined ? end : { ...end, point: add(end.point, by) };
-const shiftedLine = (line: Line, by: Point): Line => ({
+export const shiftedLine = (line: Line, by: Point): Line => ({
   ...line,
   from: shiftedEnd(line.from, by),
   to: shiftedEnd(line.to, by),

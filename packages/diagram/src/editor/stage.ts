@@ -10,6 +10,7 @@ import { measuring } from '../draw/text';
 import type { Diagram } from '../model';
 import { holdClipboard } from './clipboard';
 import { createCommands, type Commands } from './commands';
+import { containerAt } from './containers';
 import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { gridMarks } from './gridMarks';
@@ -46,6 +47,8 @@ export type Stage = {
   place: (shape: string, at: { clientX: number; clientY: number }, drops: boolean) => void;
   /** Draws the small picture of the page there; nowhere with `undefined`. */
   mapOn: (place: HTMLElement | undefined) => void;
+  /** Draws from now on: the place for the drawing has the size that it keeps. */
+  appear: () => void;
   destroy: () => void;
 };
 
@@ -70,13 +73,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let guides: Guides = {};
   let touch = false;
   let isDragging = false;
+  let hasAppeared = false;
   let frame = 0;
   let pressed: string | undefined;
   let map: Minimap | undefined;
 
   const draw = (): void => {
     frame = 0;
-    if (paper === undefined || over === undefined) return;
+    if (paper === undefined || over === undefined || !hasAppeared) return;
     const { view, typing, fixed, tool } = editor.state();
     const scene = editor.scene();
     const shown = editor.page();
@@ -222,7 +226,6 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   holdClipboard(host, { editor, commands, signal });
   const resize = new ResizeObserver(onDraw);
   resize.observe(host);
-  onDraw();
 
   return {
     editor,
@@ -235,15 +238,22 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         at.clientY >= box.top &&
         at.clientY <= box.bottom;
       editor.draft(undefined);
+      const point = pointOf(at);
+      const home = isOver && !drops ? containerAt(editor.scene(), point) : undefined;
+      tools.guide({ home });
       if (!isOver || editor.state().fixed) return;
       if (drops) {
         host.focus({ preventScroll: true });
-        commands.add(shape, pointOf(at));
-      } else editor.draft(commands.withNew(shape, pointOf(at)));
+        commands.add(shape, point);
+      } else editor.draft(commands.withNew(shape, point, home));
     },
     mapOn(place) {
       map?.destroy();
       map = place === undefined ? undefined : createMinimap(place, editor, screen);
+      onDraw();
+    },
+    appear() {
+      hasAppeared = true;
       onDraw();
     },
     destroy() {

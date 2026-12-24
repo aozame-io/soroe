@@ -130,6 +130,23 @@ With nothing chosen, the format panel lists the layers of the page. New things g
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
 
+## Containers
+
+A container holds shapes under a title: a lane of a flow, for example, or the parts of a system. The list of shapes
+has one with its title on top and one with its title on the left side. Any other shape becomes a container with “Holds
+shapes” in the format panel.
+
+Drag a shape over a container, and an outline shows that it would go in; let go beside it, and the shape comes out.
+What lies in a container moves with it, is copied with it, and is deleted with it. Take hold of the container by its
+title: a press below that is for what lies in it.
+
+The sign at the title folds a container to its title and opens it again. A line to something in a folded container ends
+at the container for that time.
+
+Without a mouse, choose a shape and pick its container under “Lies in” in the format panel. The panel also folds a
+container, and has the side and the size of its title and the color below it. The size of a container does not follow
+what lies in it: make it larger yourself when you need room.
+
 ## Finding your way
 
 Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to

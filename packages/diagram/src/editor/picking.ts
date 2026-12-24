@@ -2,7 +2,7 @@
 import type { Point } from '../canvas/geometry';
 import type { Selection } from '../canvas/selection';
 import type { Scene } from '../draw/scene';
-import { around, isLocked, isOn, type Placed } from '../shapes/place';
+import { around, isHit, isLocked, type Placed } from '../shapes/place';
 
 /** The id that the drawn element under the pointer belongs to. */
 export function thingAt(target: EventTarget | null): string | undefined {
@@ -43,7 +43,7 @@ export function shapeAt(scene: Scene, point: Point, without?: string): Placed | 
     if (placed === undefined || id === without || placed.shape.shape === 'group') continue;
     // A text on a line belongs to the line
     const isLabel = around(scene.family, placed.shape).some((outer) => outer.kind === 'line');
-    if (!isLabel && isOn(placed, point)) return placed;
+    if (!isLabel && isHit(placed, point)) return placed;
   }
   return undefined;
 }

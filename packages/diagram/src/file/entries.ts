@@ -12,6 +12,7 @@ const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
+  swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
   strokeWidth: numbered(look.strokeWidth),
   dashed: bit(look.dash.length > 0),
@@ -65,6 +66,9 @@ export const entriesOf = (thing: Shape | Line): Entries => ({
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),
         image: imageIn(thing.image),
+        container: bit(thing.container),
+        // A lane takes things in without being told, so it has to be told not to
+        dropTarget: thing.container ? undefined : '0',
       }
     : {
         edgeStyle: thing.route === 'straight' ? 'none' : 'orthogonalEdgeStyle',
