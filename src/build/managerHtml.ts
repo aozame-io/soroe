@@ -13,6 +13,10 @@ export const FIRST_PAINT = `(() => {
   document.documentElement.dataset.soroeTheme = dark ? 'dark' : 'light';
 })()`;
 
+/** When the UI's script does not come. In English: the UI's language comes with the script. */
+const NOT_LOADED =
+  "document.getElementById('app').innerHTML='<p role=alert>The catalog could not be loaded. Check the connection, then reload the page.</p>'";
+
 /** `managerHead` (Storybook's main.ts option) goes last in `<head>`, so it can override the UI's styles. */
 export function managerHtml(
   config: ResolvedConfig,
@@ -51,7 +55,7 @@ export function managerHtml(
 <script>${FIRST_PAINT}</script>
 <link rel="stylesheet" href="./${bundle.css}">
 <script type="application/json" id="soroe-config">${cfg}</script>
-<script type="module" src="./${bundle.js}"></script>
+<script type="module" src="./${bundle.js}" onerror="${NOT_LOADED}"></script>
 ${config.managerHead}
 </head>
 <body><div id="app"></div></body>

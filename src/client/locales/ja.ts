@@ -11,6 +11,12 @@ export const ja = {
   'Black: no change. A small shift lights up everything after it.':
     '黒は変化なし。少しのずれで、後ろが全部光ります。',
   'Show only this version': 'こちらだけを表示',
+  'Loading…': '読み込み中…',
+  'This is taking longer than usual.': 'いつもより時間がかかっています。',
+  'Load again': '読み込み直す',
+  'The page that shows the stories could not start.':
+    'ストーリーを表示するページを開始できませんでした。',
+  'The list of stories could not be loaded.': 'ストーリーの一覧を読み込めませんでした。',
   'Loading “{title}”…': '「{title}」を読み込み中…',
   'Could not load “{title}” from {url}.': '「{title}」を {url} から読み込めませんでした。',
   'This story is not in “{title}”: it is new, or was renamed.':
@@ -635,7 +641,9 @@ export const ja = {
   'This catalog': 'このカタログ',
   'ZIP archive': 'ZIP ファイル',
   'Into a folder…': 'フォルダに保存…',
-  'Reading the catalog: {done} of {n} files': 'カタログを読み込み中: {n} ファイル中 {done}',
+  'Downloading the catalog': 'カタログをダウンロード中',
+  '{done} of {n} files': '{n} ファイル中 {done}',
+  'Making the picture…': '画像を作成中…',
   'Saved the catalog ({n} files)': 'カタログを保存しました（{n} ファイル）',
   'Could not save': '保存できませんでした',
   'Saved. Not in the drawing:': '保存しました。SVG に入っていないもの:',

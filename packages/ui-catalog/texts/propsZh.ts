@@ -918,6 +918,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'Which mail of ./mails.ts.': './mails.ts 中的哪一封邮件。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja` 或 `zh`：邮件使用的语言。',
+  'Starts with the colors of a mail program in its dark mode.':
+    '一开始就使用深色模式下邮件客户端的颜色。',
   'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
   '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
