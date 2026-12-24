@@ -61,6 +61,7 @@
 - `CsvViewer`、`JsonViewer`、`SheetView`：[CSV 和 JSON 查看器](./viewers.md)
 - `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`：[对文件的评论](./comments.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
+- `DragArea`、`DragHandle`：[拖放](./drag-and-drop.md)
 - `Dashboard`：[仪表盘](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
@@ -87,4 +88,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: ece73fa21afe -->
+<!-- translated from: 4524cbdd0930 -->

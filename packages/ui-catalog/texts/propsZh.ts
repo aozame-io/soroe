@@ -1048,6 +1048,63 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The reader went to another sheet.': '读者切换到了另一个工作表。',
   'The file is open: the names of its sheets, without the hidden ones.':
     '文件已打开：工作表的名称，不含隐藏的。',
+  // StreetMap, PlaceField
+  'What the map is drawn from: tiles that are pictures (`{ tiles }`) or a style (`{ style }`). Nothing is loaded from anywhere the app does not name.':
+    '地图的来源：图片瓦片（`{ tiles }`）或样式（`{ style }`）。不会从应用没有写明的地方加载任何内容。',
+  'The same for the dark theme. Left out, the map stays as it is.':
+    '深色主题使用的地图。省略时地图保持不变。',
+  'The middle of the map. When it changes, the map goes there. Left out, the map shows all the pins.':
+    '地图的中心。改变时地图会移动过去。省略时显示所有图钉。',
+  'How near the map is: 0 is the whole world, 16 a few streets. When it changes, the map goes there.':
+    '地图的缩放级别：0 是整个世界，16 是几条街道。改变时地图随之缩放。',
+  'The furthest the map goes out: 0.': '缩小的极限。省略时为 0。',
+  'The nearest the map goes in: 19.': '放大的极限。省略时为 19。',
+  'Where the person is. When it changes, the map goes there.':
+    '使用者的当前位置。改变时地图会移动过去。',
+  'Buttons of the app on the map, such as one that asks the browser where the person is.':
+    '放在地图上的应用按钮，例如向浏览器询问当前位置的按钮。',
+  'The wheel and one finger move the page and not the map: Ctrl or ⌘ with the wheel, or two fingers, move the map.':
+    '滚轮和单指移动的是页面而不是地图：按住 Ctrl 或 ⌘ 滚动，或用双指，才会移动地图。',
+  'There is no map. `error.kind` says why: `webgl`, `engine` or `map`.':
+    '无法显示地图时调用。原因在 `error.kind` 中：`webgl`、`engine` 或 `map`。',
+  "The address of a copy of MapLibre's `maplibre-gl-worker.mjs`. A map with a `style` needs it.":
+    'MapLibre 的 `maplibre-gl-worker.mjs` 副本的地址。使用 `style` 的地图需要它。',
+  'What paints the map. Left out, MapLibre (`maplibre-gl`, which the app installs).':
+    '绘制地图的引擎。省略时为 MapLibre（由应用安装的 `maplibre-gl`）。',
+  'A locale for the words and the distances, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字和距离的语言区域，例如 `zh`。省略时使用 `UiProvider` 的，再其次是页面的。',
+  "Words of your own in place of ours: `{ here: 'Your van' }`.":
+    "用你自己的文字代替组件的文字：`{ here: 'Your van' }`。",
+  'What the place is for, such as `Delivery address`: the name of the field.':
+    '这个地点的用途，例如 `Delivery address`：它是字段的名称。',
+  'The chosen place; `null` for none. Left out, the field keeps it.':
+    '选中的地点；没有时为 `null`。省略时由字段自己保存。',
+  'The place at the start, where the field keeps it.': '由字段自己保存时的初始地点。',
+  'A place was chosen, or `null` when it was taken away. `found` is the result of the search it came from.':
+    '选中地点时调用；地点被移除时传入 `null`。从搜索中选择时，`found` 是对应的搜索结果。',
+  'Finds places by an address or a name. The app asks a service for them, as this package knows none. Left out, there is no search. It is called when the person asks for it, not while they write.':
+    '按地址或名称查找地点的函数。本包不含任何地址，由应用向服务查询。省略时没有搜索。它在使用者执行搜索时调用，输入过程中不调用。',
+  'The name of the value in a form: it is sent as `35.6812, 139.7671`.':
+    '表单中值的名称：以 `35.6812, 139.7671` 的形式发送。',
+  'What to do, before the person gets it wrong.': '在出错之前告诉使用者该怎么做。',
+  'Why the place cannot be used, and what to do.': '为什么不能使用这个地点，以及该怎么做。',
+  'What the map is about, in a few words: its name for screen readers.':
+    '用几个词说明这是什么地图：它是屏幕阅读器读出的名称。',
+  'The pins.': '图钉。',
+  '`false` keeps pins that lie close together apart, up to 500 in sight.':
+    '`false` 时不合并靠得很近的图钉，视野内最多 500 个。',
+  'The `id` of the pin whose bubble is open; `null` for none. Left out, the map keeps it.':
+    '打开了气泡的图钉的 `id`；没有时为 `null`。省略时由地图自己保存。',
+  'A pin was chosen, on the map or in the list; `null` when its bubble was closed.':
+    '在地图或列表中选中图钉时调用；关闭气泡时传入 `null`。',
+  'What the bubble of a pin says under its name. Left out, its `text`.':
+    '图钉气泡中名称下方的内容。省略时为它的 `text`。',
+  "`false` takes away the button with the list of the pins; `'open'` shows the list from the start.":
+    "`false` 去掉图钉列表的按钮；`'open'` 从一开始就显示列表。",
+  'The map came to rest, after a person or the app moved it: its middle, its zoom and its edges.':
+    '使用者或应用移动地图后，地图停下时调用：传入中心、缩放级别和边界。',
+  'The map was pressed there, beside the pins; or Enter was, which means its middle.':
+    '按下地图上没有图钉的地方时调用；按 Enter 键时传入地图的中心。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     '图钉尖端所指的位置。省略时，它位于文字行内，例如放在一行代码旁边。',
@@ -1780,6 +1837,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` leaves out the bar with the name and the buttons.':
     '`false` 时不显示带有名称和按钮的栏。',
   'More buttons for the bar.': '添加到栏中的按钮。',
+  'Comments on lines, which the app keeps: the threads, and what to do with a new one, a reply and the rest.':
+    '行上的评论，由应用保存：传入评论串，以及处理新评论、回复等操作的函数。',
   'Something of yours before the number of a line, such as a mark or a small button.':
     '放在行号前的内容，例如标记或小按钮。',
   'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
@@ -1884,6 +1943,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Light in the dark theme too, for cells that bring their own colors.':
     '在深色主题中也保持浅色，用于自带颜色的单元格。',
   'Words to mark in the cells.': '在单元格中标记的词语。',
+  'Comments on the cells: the app keeps them, and the viewer shows them.':
+    '对单元格的评论：由应用保存，查看器负责显示。',
+  'Comments on the values: the app keeps them, and the viewer shows them.':
+    '对值的评论：由应用保存，查看器负责显示。',
+  'Something at the end of a cell, such as the pin of a comment. The titles are in row -1.':
+    '单元格末尾的内容，例如评论的标记。标题在第 -1 行。',
+  'Another cell was chosen, with a press or the keys. The titles are in row -1.':
+    '通过点按或按键选择了另一个单元格。标题在第 -1 行。',
+  'While somebody is asked to point at a cell: the next press or Enter is for this.':
+    '请用户指定单元格时传入：下一次点按或 Enter 会交给它。',
+  'Chooses a cell and brings it into sight, each time it is another object.':
+    '选择一个单元格并让它进入视野，每次传入另一个对象时执行。',
+  'Buttons for what is chosen, beside `Copy`.': '用于所选内容的按钮，位于“复制”旁。',
   'Which column the rows are sorted by, for the arrow in its head.':
     '行按哪一列排序，用于标题中的箭头。',
   'The head of a column was pressed. Without it the heads only name the columns.':
@@ -1934,4 +2006,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '在 X 上的显示方式：`large` 在文字上方显示大图，`small` 在旁边显示方形图。省略时，有图片即为 `large`。',
   "The address of the page's oEmbed answer, for places that show the page itself.":
     '页面 oEmbed 响应的地址，用于直接嵌入页面的网站。',
+  'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
+    '里面的内容：用 `dragList`、`dragItem` 和 `dropPlace` 标记的任何元素。需要用按钮拖动的项目里放一个 `DragHandle`。',
+  'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':
+    '项目移到列表中的其他位置或其他列表时调用。`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。',
+  'Called when items come onto a `dropPlace`, with where in it: a folder, a bin, a canvas.':
+    '项目放到 `dropPlace`（文件夹、回收站、画布）上时调用，并给出在其中的位置。',
+  'The ids of the selected items: who drags one of them takes all along.':
+    '选中项目的 id。拖动其中一个，全部一起移动。',
+  'Whether these items may go to the list or the place with this id. Left out, all may.':
+    '这些项目是否可以去这个 id 的列表或位置。省略时都可以。',
+  'How it shows where an item goes. `room`: the item follows the pointer, and the others make way. `line`: nothing moves until it is let go, for long texts. A table always has the line.':
+    '如何显示项目会去哪里。`room`：项目跟随指针，其他项目让出位置。`line`：松开之前什么都不移动，适合长文本。表格总是用线。',
+  'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
+    '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
+  'The whole name of the button instead.': '改用的完整按钮名称。',
 };

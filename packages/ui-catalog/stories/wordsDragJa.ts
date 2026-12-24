@@ -1,0 +1,20 @@
+/** The Japanese of the texts in the drag and drop stories (./wordsJa.ts has the others). */
+export const jaDrag = {
+  Morning: '朝',
+  Rain: '雨',
+  Harbor: '港',
+  'Night train': '夜行列車',
+  Travel: '旅行',
+  Kyoto: '京都',
+  Hotels: 'ホテル',
+  Recipes: 'レシピ',
+  Sea: '海',
+  Hill: '丘',
+  Dune: '砂丘',
+  Lake: '湖',
+  Wood: '森',
+  Snow: '雪',
+  Rose: 'バラ',
+  Photos: '写真',
+  Bin: 'ゴミ箱',
+};

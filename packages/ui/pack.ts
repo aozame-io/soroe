@@ -10,6 +10,7 @@ import { generateDtsBundle } from 'dts-bundle-generator';
 
 import {
   buildUi,
+  DRAG_ENTRY,
   FRAME_ENTRY,
   FRAMEWORKS,
   NAMED,
@@ -65,13 +66,13 @@ async function declarations(framework: Framework, temp: string): Promise<string>
   ); // the drawing of an icon
 }
 
-/** The declarations of `@soroe/ui/frame`, which has no framework in it. */
-function frameDeclarations(config: string): string {
+/** The declarations of a script that has no framework in it: `@soroe/ui/frame` and `@soroe/ui/drag`. */
+function plainDeclarations(entryFile: string, config: string): string {
   const [dts] = generateDtsBundle(
-    [{ filePath: join(HERE, 'jsx', FRAME_ENTRY), output: { noBanner: true } }],
+    [{ filePath: join(HERE, 'jsx', entryFile), output: { noBanner: true } }],
     { preferredConfigPath: config },
   );
-  if (dts === undefined) throw new Error('no declarations for frame');
+  if (dts === undefined) throw new Error(`no declarations for ${entryFile}`);
   return dts;
 }
 
@@ -156,8 +157,10 @@ export async function packUi(outdir: string): Promise<void> {
     for (const framework of FRAMEWORKS)
       // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
-    // Any of the configurations: nothing of a framework is in it
-    await Bun.write(join(outdir, 'frame.d.ts'), frameDeclarations(join(temp, 'preact.json')));
+    // Any of the configurations: nothing of a framework is in them
+    const config = join(temp, 'preact.json');
+    await Bun.write(join(outdir, 'frame.d.ts'), plainDeclarations(FRAME_ENTRY, config));
+    await Bun.write(join(outdir, 'drag.d.ts'), plainDeclarations(DRAG_ENTRY, config));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -179,6 +182,8 @@ export async function packUi(outdir: string): Promise<void> {
     files: [
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.d.ts`]),
       ...SINGLE.map((f) => `${f}.server.js`),
+      'drag.js',
+      'drag.d.ts',
       'frame.js',
       'frame.d.ts',
       'styles',
@@ -191,6 +196,7 @@ export async function packUi(outdir: string): Promise<void> {
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
+      './drag': { types: './drag.d.ts', default: './drag.js' },
       './frame': { types: './frame.d.ts', default: './frame.js' },
       // For the scripts themselves (`imports` above); an app imports components, which bring theirs
       './styles/*.css': './styles/*.css',

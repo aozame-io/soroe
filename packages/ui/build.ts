@@ -14,6 +14,8 @@
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
  *   scripts above import them only when a picker shows
+ * - `drag.js`: drag and drop without a framework and without CSS. The components of each framework
+ *   import it from here, so it is there once
  * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
  *   The page inside takes it alone
  *
@@ -27,7 +29,8 @@ import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { fold, isChunk } from './fold';
+import { fold } from './fold';
+import { indexOf } from './indexFile';
 
 /** The condition of `#jsx` in package.json → where the framework's JSX runtime is. */
 export const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as const;
@@ -92,6 +95,9 @@ export const unstyled: BunPlugin = {
 const JSX = join(import.meta.dir, 'jsx');
 /** What `@soroe/ui/frame` is made from: it imports no framework. */
 export const FRAME_ENTRY = 'lib/frameChannel.ts';
+/** What `@soroe/ui/drag` is made from: neither does it. */
+export const DRAG_ENTRY = '../drag/index.ts';
+const DRAG_FILE = 'drag.js';
 
 const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
   name: 'compiled-ui',
@@ -110,6 +116,12 @@ const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
       path: `${styles === 'none' ? '.' : '..'}/emoji/${basename(path)}.js`,
       external: true,
     }));
+    // Drag and drop is one copy too. The single file has it in itself, like the rest
+    if (styles !== 'none')
+      build.onResolve({ filter: /\/drag\/index$/u }, () => ({
+        path: `../${DRAG_FILE}`,
+        external: true,
+      }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
       const file = basename(path, '.module.css');
       const { names } = fixNames(file, await Bun.file(path).text());
@@ -183,34 +195,25 @@ async function pieces(): Promise<[name: string, css: string][]> {
   ];
 }
 
-const exportsOf = (js: string): string[] => new Bun.Transpiler({ loader: 'js' }).scan(js).exports;
-
 /**
- * index.js of the components that import their CSS: only `export … from`, for each component from its
- * own file. A bundler then need not look into the others, and in React each file is a client
- * component of its own instead of all of them together.
+ * Without the spaces and with shorter syntax, the scripts are a fifth smaller to install. The names
+ * stay: a component keeps its name in the framework's developer tools and in a stack trace. The app's
+ * own bundler shortens them.
  */
-function indexOf(files: ReadonlyMap<string, string>): string {
-  const left = new Set(exportsOf(files.get('index.js') ?? ''));
-  const lines: string[] = [];
-  for (const [file, js] of files) {
-    if (file === 'index.js' || isChunk(file)) continue;
-    const names = exportsOf(js).filter((name) => left.delete(name));
-    if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
-  }
-  if (left.size > 0) throw new Error(`not in a file of its own: ${[...left].join(', ')}`);
-  return `${lines.toSorted().join('\n')}\n`;
-}
+const MINIFY = { whitespace: true, syntax: true, identifiers: false };
 
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources, data] = await Promise.all([
+  const [css, sources, data, drag] = await Promise.all([
     pieces(),
     // `lib/indexColors.ts` and the like only pass on the names of others: index.js takes those from the
     // files with the code, which say for themselves whether they are for the browser
     find('*.tsx', 'lib/!(index[A-Z]*).{ts,tsx}'),
     emoji(),
+    outputs({ entrypoints: [join(JSX, DRAG_ENTRY)], minify: MINIFY }).then(
+      (files) => files.get('index.js') ?? '',
+    ),
   ]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
@@ -226,10 +229,7 @@ export async function buildUi(outdir: string): Promise<void> {
       plugins: [compiled(framework, styles)],
       splitting: files.length > 0,
       naming: '[name].[ext]',
-      // Without the spaces and with shorter syntax, the scripts are a fifth smaller to install. The names
-      // stay: a component keeps its name in the framework's developer tools and in a stack trace. The
-      // app's own bundler shortens them.
-      minify: { whitespace: true, syntax: true, identifiers: false },
+      minify: MINIFY,
     });
   // The components have hooks and handlers: in a React framework with server components, they are for
   // the browser. A plain function (`todayIn`) stays one that a server component can call.
@@ -253,6 +253,7 @@ export async function buildUi(outdir: string): Promise<void> {
     outputs({ entrypoints: [join(JSX, FRAME_ENTRY)] }).then((files) =>
       write('frame.js', files.get('frameChannel.js') ?? ''),
     ),
+    write(DRAG_FILE, drag),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
     ...NAMED.map((framework) => write(`${framework}/${NO_STYLE}`, 'export {};\n')),
     write('hono/allStyles.js', `export const providerStyles = ${JSON.stringify(allCss)};\n`),
@@ -264,7 +265,7 @@ export async function buildUi(outdir: string): Promise<void> {
     ),
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, named(framework) ? 'named' : 'import', ...sources).then((files) => {
-        const index = indexOf(files);
+        const index = indexOf(files, { path: `../${DRAG_FILE}`, js: drag });
         // Each source file is an entry of the build, so that its code lands in a file of its own. One that
         // index.js does not name is loaded only by the others, if at all.
         const shown = [...files.keys()].filter((name) => index.includes(`'./${name}'`));

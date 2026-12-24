@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
 import type { MiniWindowState } from '../../packages/ui/jsx/lib/miniWindow';
-import { flush, setupDom } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
 
 setupDom();
@@ -281,7 +281,8 @@ describe('a mini window', () => {
     const playing = one('.soroe-content p');
     expect(page.mini?.docked).toBe(false);
     page.leave?.();
-    await flush(120);
+    // Drawn first and told after: on a busy computer the second one takes longer than any fixed wait
+    await waitFor(() => page.mini?.docked === true);
     expect([page.mini?.docked, box().className]).toEqual([
       true,
       'soroe-window is-docked is-top-end',

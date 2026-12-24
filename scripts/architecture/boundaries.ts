@@ -7,7 +7,7 @@
 import type { Forbidden, Layers } from './rules';
 
 /** 見るコード。試験・例・ビルド用のスクリプトは、どこからでも読めるので入れない */
-export const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx}/**/*.{ts,tsx,js}'];
+export const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,drag}/**/*.{ts,tsx,js}'];
 
 /**
  * ブラウザーで動く入口。ここから辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。
@@ -18,7 +18,7 @@ export const BROWSER = {
     'src/client/**',
     'src/renderers/**',
     'src/addons/**',
-    'packages/ui/{src,jsx}/**',
+    'packages/ui/{src,jsx,drag}/**',
     'packages/icons/src/**',
     'packages/charts/src/**',
     'packages/maps/src/**',
@@ -26,6 +26,7 @@ export const BROWSER = {
     'packages/pdf/src/**',
     'packages/code/src/**',
     'packages/office/src/**',
+    'packages/street-map/src/**',
     'packages/diagram/src/**',
     'packages/diagram-app/src/**',
     'packages/addon-*/src/{manager,preview}.ts',
@@ -100,6 +101,7 @@ export const FORBIDDEN: Forbidden[] = [
       'packages/pdf/**',
       'packages/code/**',
       'packages/office/**',
+      'packages/street-map/**',
       'packages/diagram/**',
       'packages/diagram-app/**',
     ],

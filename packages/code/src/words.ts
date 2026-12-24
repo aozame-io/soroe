@@ -27,6 +27,14 @@ export type CodeWords = {
   noLines: string;
   created: string;
   deleted: string;
+  /** Where a comment is: one line, or several. */
+  lines: (first: number, last: number) => string;
+  /** The same in the text before the change. */
+  linesBefore: (first: number, last: number) => string;
+  /** What to do to choose the lines for a comment. */
+  pick: string;
+  /** The button that chooses the line the arrow keys have come to. */
+  commentOn: (place: string) => string;
 };
 
 const en: CodeWords = {
@@ -49,6 +57,11 @@ const en: CodeWords = {
   noLines: 'No lines changed.',
   created: 'New file',
   deleted: 'Deleted file',
+  lines: (first, last) => (first === last ? `Line ${first}` : `Lines ${first}–${last}`),
+  linesBefore: (first, last) =>
+    first === last ? `Line ${first} before the change` : `Lines ${first}–${last} before the change`,
+  pick: 'Press a line, or choose one with the up and down arrow keys.',
+  commentOn: (place) => `Comment on: ${place}`,
 };
 const ja: CodeWords = {
   code: 'コード',
@@ -70,6 +83,11 @@ const ja: CodeWords = {
   noLines: '行の変更はありません。',
   created: '新しいファイル',
   deleted: '削除されたファイル',
+  lines: (first, last) => (first === last ? `${first} 行目` : `${first}〜${last} 行目`),
+  linesBefore: (first, last) =>
+    first === last ? `変更前の ${first} 行目` : `変更前の ${first}〜${last} 行目`,
+  pick: '行を押すか、上下の矢印キーで選んでください。',
+  commentOn: (place) => `${place}にコメント`,
 };
 const zh: CodeWords = {
   code: '代码',
@@ -91,6 +109,11 @@ const zh: CodeWords = {
   noLines: '没有更改任何行。',
   created: '新文件',
   deleted: '已删除的文件',
+  lines: (first, last) => (first === last ? `第 ${first} 行` : `第 ${first}–${last} 行`),
+  linesBefore: (first, last) =>
+    first === last ? `更改前的第 ${first} 行` : `更改前的第 ${first}–${last} 行`,
+  pick: '按下某一行，或用上下方向键选择。',
+  commentOn: (place) => `评论${place}`,
 };
 const KNOWN: Readonly<Record<string, CodeWords>> = { en, ja, zh };
 

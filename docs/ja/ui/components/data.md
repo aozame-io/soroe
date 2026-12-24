@@ -6,7 +6,7 @@
 - 縦に並べる項目。少しずつ読み込むときも: `List`
 - 何千もの行: `VirtualList`
 - 表計算のように使う表: `DataGrid`
-- 使う人が決める順番: `SortableList`
+- 使う人が決める順番: `SortableList`。自分で作った要素なら [`DragArea`](./drag-and-drop.md)
 - 列から列へ動かすカード: `Board`
 - 付いている短い言葉: `Tags`
 
@@ -677,4 +677,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 3bc8e1529d2b -->
+<!-- translated from: 131bf582c272 -->

@@ -1,9 +1,15 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
-import { CsvViewer, type CsvViewerProps } from '@soroe/ui/preact';
+import {
+  CsvViewer,
+  type CommentThread,
+  type CsvPlace,
+  type CsvViewerProps,
+} from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
+import { useKept } from './sampleComments';
 import { LARGE_CSV, STOCK_CSV } from './viewers/data';
 
 type Props = CsvViewerProps;
@@ -54,4 +60,74 @@ export const ManyRows: StoryObj<Props> = {
 /** The first row is data too: the columns are called as in a spreadsheet. */
 export const WithoutTitles: StoryObj<Props> = {
   args: { label: 'Temperatures', text: '08:00;3.5\n12:00;9\n16:00;7.5\n', header: false },
+};
+
+const THREADS: CommentThread<CsvPlace>[] = [
+  {
+    id: 'milk',
+    // It was in row 2 when it was written: the comment went with it
+    place: { row: 2, column: 3, quote: { text: '0', before: 'Oat milk\tSold out\t' } },
+    entries: [
+      {
+        id: 'milk-1',
+        name: 'Ada Lovelace',
+        date: '2026-12-22T10:00:00Z',
+        text: '@Aoi Tanaka when does the next box come?',
+      },
+      {
+        id: 'milk-2',
+        name: 'Aoi Tanaka',
+        mine: true,
+        date: '2026-12-23T08:00:00Z',
+        text: 'On Friday.',
+      },
+    ],
+  },
+  {
+    id: 'price',
+    place: { row: 0, column: 4, quote: { text: 'Price', before: 'Name\tState\tCount\t' } },
+    entries: [
+      {
+        id: 'price-1',
+        name: 'Grace Hopper',
+        date: '2026-12-23T09:30:00Z',
+        text: 'Is this with or without tax?',
+      },
+    ],
+  },
+  {
+    id: 'tea',
+    place: { row: 5, column: 1, quote: { text: 'Green tea', after: '\tOrdered\t0\t4.10' } },
+    entries: [
+      {
+        id: 'tea-1',
+        name: 'Grace Hopper',
+        date: '2026-12-20T09:30:00Z',
+        text: 'Nobody buys this one.',
+      },
+    ],
+  },
+];
+
+function Commented(props: Props) {
+  return <CsvViewer {...props} comments={useKept(THREADS)} />;
+}
+
+/**
+ * With `comments`, cells and titles can be commented on: choose one and press `Comment` below the table. The app
+ * keeps the comments. In a newer file each is looked for again with its row, and one whose cell is gone stays in
+ * the list, which says so.
+ */
+export const WithComments: StoryObj<Props> = {
+  render: (args) => <Commented {...args} />,
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /^Comment by Ada Lovelace/u }));
+    const list = canvas.getByRole('region', { name: 'Comments' });
+    await waitFor(() => expect(list).toHaveTextContent('Count 3'));
+    await expect(list).toHaveTextContent('What this was about is no longer in the file.');
+    await userEvent.click(canvas.getByRole('gridcell', { name: 'Cups' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Comment on Name 5' }));
+    const field = await canvas.findByRole('textbox', { name: 'New comment' });
+    await waitFor(() => expect(field).toHaveFocus());
+  }),
 };

@@ -159,6 +159,56 @@ export default function Files({ files, open, onOpen }: Props) {
 }
 ```
 
+## Comments {#comments}
+
+With `comments`, people can comment on lines in both viewers, as in a review. The app keeps the comments;
+[Comments on files](./components/comments.md) says what is in `comments` and what each function is for.
+
+```tsx file=src/Review.tsx live=460
+import { DiffViewer, type DiffPlace } from '@soroe/code/react';
+import type { CommentThread } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const before = 'const sum = price;\nshow(sum);\n';
+const after = 'const sum = price * count;\nshow(sum);\n';
+
+const first: CommentThread<DiffPlace> = {
+  id: '1',
+  place: {
+    side: 'after',
+    line: 1,
+    file: 'price.js',
+    quote: { text: 'const sum = price * count;' },
+  },
+  entries: [{ id: '1', name: 'Ada', text: 'Can the count be 0?' }],
+};
+
+export default function Review() {
+  const [threads, setThreads] = useState([first]);
+  const onAdd = (text: string, place: DiffPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([...threads, { id, place, entries: [{ id, name: 'You', mine: true, text }] }]);
+  };
+  return (
+    <div style={{ height: 420 }}>
+      <DiffViewer {...{ before, after }} name="price.js" comments={{ threads, onAdd }} fill />
+    </div>
+  );
+}
+```
+
+- To comment, select some code and press the button beside it, or press the plus in the list and then a line. The
+  comment is on whole lines. With the keyboard, press the plus and choose the line with the up and down arrow keys
+- The place is `{ line, quote }` in a `CodeViewer`, and `{ side, line, file, quote }` in a `DiffViewer`, where a file
+  without a name has no `file`. `quote` has the text of the lines, so in a newer file the comment follows them. When
+  they are gone, the comment stays in the list, which says so. An empty line has no `quote` and stays at its number
+- In a diff, folded lines with an open comment are shown
+- Give the viewer a height, so that the list scrolls beside the code
+- With `bar={false}` there is no button for the list. It opens with a mark or a new comment
+
+For files in a `FilePreview`, take `codeFiles` with a `view` of your own:
+`{ ...codeFiles, view: (text, file) => <CodeViewer text={text} name={file.name} comments={comments} fill /> }`.
+
 ## Something beside a line {#gutter}
 
 `gutter` draws something of yours before the number of a line, such as a mark or a small button. It is called with the
