@@ -1138,8 +1138,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   '`false` takes away the legend.': '`false` にすると凡例が出ません。',
   '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
     '`false` にすると、行を表として開くリンクが出ません。読み上げソフトには、どちらでも表が伝わります。',
-  'The heading of the first column of the table. Left out: "Country".':
-    '表の 1 列目の見出し。省くと「国」。',
+  'The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture").':
+    '表の 1 列目の見出し。省くと「国」か、`map` の形が何かを表す言葉（「都道府県」）。',
   'What the numbers are, such as `Users`: the heading of their column.':
     '数が何を表すか（`Users` など）。数の列の見出しになります。',
   'What the kinds are, such as `Plan`: the heading of their column.':
@@ -1150,8 +1150,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選ばれている国のコード。いくつか書くこともできます。',
   'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
     '国がクリックされたか、国の上で Enter が押されたとき。これを付けると、国は選べる項目になります。',
-  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
-    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと世界の全体。",
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map.":
+    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと地図の全体。",
   'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
     '`main` にすると、`focus` の国はいちばん大きい部分とその近くだけで枠に収まります。遠い島や領土は枠に入れません。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
@@ -1162,8 +1162,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '地球を平らにする方法。平らな地図は `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`、丸い地図は `orthographic`（地球を外から見た形）と `azimuthal-equidistant`（真ん中からの距離が正しい）。省くと、面積が変わらない `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
-    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed` か、自分のデータも渡せます。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed`、日本の都道府県（`@soroe/maps/japan` の `japan`）、自分のデータも渡せます。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
@@ -1493,6 +1493,63 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '待たせるフォームやページの一部。`page` と一緒には使いません。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '開いているアドレス。`/files`、`/files/photos`、`/starred`、`/trash` のどれか。',
+  'The file that the preview shows at first.': '最初にプレビューで見せるファイル。',
+  'What is in the storage at first.': '最初に入っているファイル。',
+  'What the files are, for screen readers: the name of the folder.':
+    '何のファイルか。読み上げソフト用に、フォルダの名前を書きます。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "開いているフォルダの中身。ファイルと、その中のフォルダ（`kind: 'folder'`）です。",
+  'Rows with columns, or tiles with pictures.': '列のある行か、画像の付いたタイル。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    'ファイルかフォルダが開かれたとき。名前を押す、ダブルクリック、Enter、タップのどれでも呼ばれます。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '選んだファイルの id。`onSelect` を渡すと、どのファイルにもチェックボックスが付きます。',
+  'The columns of the list after the name.': 'リストで名前のあとに並べる列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省くと、使う人が選んだ並び順を部品が覚えます。`null` なら並べ替えず、`items` の順に出ます。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '部品が並び順を覚えるときの、最初の順。省くと名前の順です。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    'ファイルの操作。`MenuItem` を並べます。行の終わりのボタンと右クリックで開きます。選んだ複数のファイルのうちの 1 つで開いたときは、`items` に選んだもの全部が入ります。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    'リストの中のフォルダへファイルがドラッグされたとき。ドラッグできない人もいるので、同じことを `menu` にも入れます。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    'パソコンのファイルがリストかその中のフォルダの上に落とされたとき。フォルダごと落とされたときは、中のファイルがフォルダの中でのパスと一緒に 1 つずつ入ります。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    'ファイルの名前が変えられたとき。渡すと、F2 で名前が入力欄になります。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名前がいま入力欄になっているファイルの id。`menu` から名前の変更を始めるときに使います。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名前の入力欄が開いたとき（そのファイルの id）と、終わったとき（`undefined`）に呼ばれます。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '選んだファイルで Delete キーが押されたとき。先に確認するか、元に戻せるようにします。',
+  'Shown when there are no files: an `Empty`.':
+    'ファイルが無いときに出すもの。`Empty` を渡します。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日付、サイズ、並び順の言語。例: `ja`。省くと `UiProvider` の言語です。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '順に見ていくファイル。リストと同じ順に並べます。フォルダは飛ばします。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '見せるファイルの id。省くとプレビューは閉じています。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '別のファイルに移るときに、その id が渡されます。閉じるときは `undefined` です。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    'ファイルの中身。種類に合わせて `Image`、`Video`、`PdfViewer` などを返します。見せられないファイルでは何も返しません。その種類の印と短い文が代わりに出ます。',
+  'The buttons at the top, such as to download and to share.':
+    '上に並べるボタン。ダウンロードや共有などです。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省くと、名前の終わりの拡張子から決まります。フォルダには `folder` と書きます。',
+  'A small picture of what is in it.': '中身を表す小さい画像。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` は文字の行に、`m` は表の行に合う大きさ。`l` はタイルのように、ある幅いっぱいに広がります。',
+  'How many are chosen. With 0 the bar shows `idle`.': '選んだ数。0 のときは `idle` が出ます。',
+  'Lets go of all of them.': '選択を全部解除するとき。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '選んだものにできること。`quiet` の `Button` を並べ、入りきらないものは `Menu` に入れます。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '何も選んでいない間、同じ場所に出すもの。絞り込みなどです。',
   'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
     '確認した操作の途中です。省くと、確認のボタンを押したときにダイアログが閉じます。`false` でも渡しておくと、押しても閉じません。`true` の間は中のものを何も押せず、終わると自分で閉じます。`error` があれば開いたままです。',
   'Why it did not work, for the user. It shows over the buttons, and is read at once.':
@@ -1551,21 +1608,23 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
-  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
-    '`readDrawio` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
   'The drawing to begin with, when the editor keeps it itself.':
     '最初の図。図をエディター自身が持つときに使います。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
     '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    'メニューの「開く」で呼ばれます。アプリの方法でファイルを選ぶときに使います。省くと端末のファイルを開きます。',
   "The shapes of the reader's own below the list of shapes, when the app keeps them.":
     '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
-  'The name of the files that are downloaded, without `.drawio`.':
-    'ダウンロードするファイルの名前。`.drawio` は付けません。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

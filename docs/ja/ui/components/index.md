@@ -52,6 +52,7 @@
 ## データを見せる {#show-data}
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
+- `FileBrowser`、`FilePreview`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
@@ -74,4 +75,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
 
-<!-- translated from: e466d3a77f8f -->
+<!-- translated from: 751c2f736d05 -->

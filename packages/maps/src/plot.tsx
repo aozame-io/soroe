@@ -8,7 +8,7 @@ import { patternId } from './patternId';
 
 import s from './map.module.css';
 
-export type PlotShape = DrawnShape & {
+export type PlotShape = Omit<DrawnShape, 'names'> & {
   /** Its name and what is known about it, as one line for screen readers. */
   said: string;
   painted: Painted | undefined;
@@ -17,6 +17,8 @@ export type PlotShape = DrawnShape & {
 export type PlotProps = {
   label: string;
   shapes: readonly PlotShape[];
+  /** The frames around the parts that are drawn in another place than their own. */
+  insets: readonly Box[];
   view: Box;
   /** The shapes under the pointer and in focus, which are drawn on top with a ring. */
   ringed: readonly string[];
@@ -62,6 +64,7 @@ function markerOf(
 export function Plot({
   label,
   shapes,
+  insets,
   view,
   ringed,
   selected,
@@ -81,6 +84,17 @@ export function Plot({
       {patterns === undefined ? null : (
         <Patterns uid={patterns.uid} fills={patterns.fills} size={view.width / 110} />
       )}
+      {insets.map(({ x, y, width, height }) => (
+        <rect
+          key={`${x} ${y}`}
+          x={x.toFixed(1)}
+          y={y.toFixed(1)}
+          width={width.toFixed(1)}
+          height={height.toFixed(1)}
+          className={s['inset']}
+          aria-hidden="true"
+        />
+      ))}
       {shapes.map((shape) => {
         const fill = fillOf(shape.painted, patterns);
         const isSelected = selected.includes(shape.id);

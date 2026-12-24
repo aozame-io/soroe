@@ -1,3 +1,5 @@
+import type { MapShape } from './geo/data';
+
 /** The few words the map says itself, in English, Japanese and Chinese. */
 export type MapWords = {
   table: string;
@@ -49,25 +51,38 @@ const WORDS: Record<string, MapWords> = {
 export const wordsOf = (locale: string): MapWords =>
   WORDS[locale.split('-')[0]?.toLowerCase() ?? ''] ?? ENGLISH;
 
+/** The text for the language of `locale`, of texts by language. */
+export const textIn = (
+  locale: string,
+  texts: Readonly<Record<string, string>> | undefined,
+): string | undefined => texts?.[locale.split('-')[0]?.toLowerCase() ?? ''];
+
+/** What a function that names shapes needs to know of one. */
+type Named = {
+  id: string;
+  name?: string | undefined;
+  names?: MapShape['names'] | undefined;
+};
+
 /**
  * A function that names a shape: the name you gave, the name of the country in the language of
- * `locale` (`Intl.DisplayNames`: the map carries no list of names), the English name its data has,
- * or its code.
+ * `locale` (`Intl.DisplayNames`: the map of the world carries no list of names), the name its data
+ * has in that language or in English, or its code.
  */
 export function namerOf(
   locale: string,
   names: Readonly<Record<string, string>> | undefined,
-): (id: string, name: string | undefined) => string {
+): (shape: Named) => string {
   let regions: Intl.DisplayNames | null = null;
   try {
     regions = new Intl.DisplayNames(locale, { type: 'region', fallback: 'none' });
   } catch {
     // An engine without the names of countries: the names of the data are used
   }
-  return (id, name) => {
+  return ({ id, name, names: own }) => {
     const given = names?.[id];
     if (given !== undefined) return given;
     const known = /^[A-Z]{2}$/u.test(id) ? regions?.of(id) : undefined;
-    return known ?? name ?? id;
+    return known ?? textIn(locale, own) ?? name ?? id;
   };
 }

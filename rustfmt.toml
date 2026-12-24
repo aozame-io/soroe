@@ -1,0 +1,3 @@
+# Rust の整形の決まり。rustfmt の既定のまま使う（字下げ 4、1 行 100 文字）。
+# scripts/rust.ts は、どの crate からも読まれていない .rs も見るために rustfmt を直に呼ぶ。そのとき Cargo.toml の edition は読まれないので、ここに書く
+edition = "2024"

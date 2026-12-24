@@ -1090,8 +1090,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`false` takes away the legend.': '设为 `false` 时不显示图例。',
   '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
     '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
-  'The heading of the first column of the table. Left out: "Country".':
-    '表格第一列的表头。省略时为“国家”。',
+  'The heading of the first column of the table. Left out: "Country", or what the shapes of `map` are ("Prefecture").':
+    '表格第一列的表头。省略时为“国家”，或 `map` 中形状的称呼（“都道府县”）。',
   'What the numbers are, such as `Users`: the heading of their column.':
     '数值表示什么，例如 `Users`：数值一列的表头。',
   'What the kinds are, such as `Plan`: the heading of their column.':
@@ -1101,8 +1101,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
   'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
     '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
-  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
-    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole map.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整张地图。",
   'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
     '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
   'Draws only what is in focus: the countries named, or the countries of that part of the world.':
@@ -1113,8 +1113,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '把地球展平的方式：平面的有 `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`，圆形的有 `orthographic`（从外面看地球）和 `azimuthal-equidistant`（到中心的距离准确）。省略时为保持面积的 `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
-    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`、日本的都道府县（`@soroe/maps/japan` 的 `japan`），或你自己的数据。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
@@ -1434,6 +1434,61 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '打开的地址：`/files`、`/files/photos`、`/starred` 或 `/trash`。',
+  'The file that the preview shows at first.': '最初在预览中显示的文件。',
+  'What is in the storage at first.': '最初存有的文件。',
+  'What the files are, for screen readers: the name of the folder.':
+    '这些文件是什么，供屏幕阅读器使用：填写文件夹的名称。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "打开的文件夹里的内容：文件，以及其中的文件夹（`kind: 'folder'`）。",
+  'Rows with columns, or tiles with pictures.': '带有列的行，或带图片的平铺。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    '文件或文件夹被打开时：点击名称、双击、按 Enter 或轻触都会调用。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '所选文件的 id。传入 `onSelect` 后，每个文件都有复选框。',
+  'The columns of the list after the name.': '列表中名称之后的列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省略时由组件记住使用者选择的顺序。`null` 表示不排序，按 `items` 的顺序显示。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '由组件记住顺序时的初始顺序。省略时按名称排序。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    '文件的操作：由 `MenuItem` 组成。用行尾的按钮或右键点击打开。如果文件是多个所选文件之一，`items` 就是所有所选文件。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    '文件被拖入列表中的文件夹时。并非每个人都能拖动，请在 `menu` 里也提供同样的操作。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    '从电脑拖来的文件被放到列表或其中的文件夹上时。如果放下的是文件夹，其中的文件会逐个列出，并带有它们在文件夹里的路径。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    '文件有了新名称时。传入后，按 F2 会把名称变成输入框。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名称当前为输入框的文件的 id，用于从 `menu` 开始重命名。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名称输入框打开时（传入该文件的 id）和结束时（`undefined`）调用。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '在所选文件上按下 Delete 键时。请先确认，或提供撤销的方法。',
+  'Shown when there are no files: an `Empty`.': '没有文件时显示的内容：传入 `Empty`。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日期、大小和排序所用的语言，例如 `ja`。省略时使用 `UiProvider` 的语言。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '依次查看的文件，顺序与列表相同。文件夹会被跳过。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '要显示的文件的 id。省略时预览处于关闭状态。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '切换到其他文件时收到它的 id；关闭时为 `undefined`。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    '文件的内容，按种类返回 `Image`、`Video`、`PdfViewer` 等。无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。',
+  'The buttons at the top, such as to download and to share.': '顶部的按钮，例如下载和共享。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省略时根据名称末尾的扩展名判断。文件夹必须写 `folder`。',
+  'A small picture of what is in it.': '表示内容的小图片。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` 适合一行文字，`m` 适合列表的行，`l` 像平铺那样占满可用宽度。',
+  'How many are chosen. With 0 the bar shows `idle`.': '所选的数量。为 0 时显示 `idle`。',
+  'Lets go of all of them.': '取消全部选择时调用。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '可以对它们做的操作：使用 `quiet` 的 `Button`，放不下的放进 `Menu`。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '没有选择任何内容时在同一位置显示的内容，例如筛选器。',
   'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
     '已确认的操作正在进行。省略时，确认后对话框就会关闭。只要传入（`false` 也算），对话框就会保持打开：为 `true` 期间里面的内容都不能按，结束后自行关闭；有 `error` 时则保持打开。',
   'Why it did not work, for the user. It shows over the buttons, and is read at once.':
@@ -1489,21 +1544,23 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
-  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
-    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
   'The drawing to begin with, when the editor keeps it itself.':
     '初始的图，用于由编辑器自己保存图的情况。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
     '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    '选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。',
   "The shapes of the reader's own below the list of shapes, when the app keeps them.":
     '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
-  'The name of the files that are downloaded, without `.drawio`.':
-    '下载文件的名称，不含 `.drawio`。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

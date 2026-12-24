@@ -215,6 +215,46 @@ export default function Globe() {
 `azimuthal-equidistant` 回答“离这里有多远”：使用 `center={[139.7, 35.7]}` 时，以东京为中心的同一个圆上的地点，离东京都一样远。
 地球的另一侧沿着边缘被拉长，所以它不适合用来比较面积。
 
+## 日本的都道府县 {#the-prefectures-of-japan}
+
+`@soroe/maps/japan` 的 `japan` 是 47 个都道府县的地图。把它传给 `map`，用 ISO 3166-2 代码表示都道府县：`JP-` 加上日本统计中使用的两位编号，
+从 `JP-01`（北海道）到 `JP-47`（冲绳县）。其他用法和世界地图相同。
+
+```tsx file=src/Shops.tsx live=460
+import { japan } from '@soroe/maps/japan';
+import { WorldMap } from '@soroe/maps/react';
+
+const shops = [
+  { prefecture: 'JP-01', shops: 31 },
+  { prefecture: 'JP-13', shops: 96 },
+  { prefecture: 'JP-14', shops: 57 },
+  { prefecture: 'JP-23', shops: 46 },
+  { prefecture: 'JP-27', shops: 62 },
+  { prefecture: 'JP-40', shops: 33 },
+  { prefecture: 'JP-47', shops: 12 },
+];
+
+export default function Shops() {
+  return (
+    <WorldMap
+      label="Shops by prefecture"
+      map={japan}
+      data={shops}
+      country="prefecture"
+      value="shops"
+      valueLabel="Shops"
+    />
+  );
+}
+```
+
+- 名称以英语、日语和中文收在数据里。其他语言使用英语名称。
+- 没有 `focus` 时，画面里是整个日本。北纬 30 度以南的岛屿（冲绳、奄美、吐噶喇）以相同比例画在日本海中的单独方框里；
+  同样靠南的东京都岛屿（小笠原、硫磺岛、南鸟岛）在画面之外。有了 `focus`，或在圆形地图上，所有岛屿都画在实际位置。
+- `focus` 也接受地方名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku` 或 `kyushu`（含冲绳）。
+  `fit="main"` 不把远处的岛屿放进画面；`kanto` 包含东京都的岛屿，所以需要它。
+- 湖泊没有挖空：琵琶湖是滋贺县的一部分。
+
 ## 选择与缩放 {#choosing-and-zooming}
 
 有了 `onSelect`，国家成为选项。点击、按 <kbd>Enter</kbd> 或 <kbd>Space</kbd> 会用国家的代码和行来调用它。
@@ -237,16 +277,21 @@ export default function Globe() {
 
 ## 轮廓 {#the-outlines}
 
-轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 的“Admin 0 – Countries”。Natural Earth 属于公有领域：
+轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 的“Admin 0 – Countries”，日本的都道府县来自
+“Admin 1 – States, Provinces”。Natural Earth 属于公有领域：
 不需要许可，也不需要署名。想写出它的名称时，`map.source` 里有。
 
 | 导入                                 | 数据来源             | 形状数 | 大小   | Gzip 后 |
 | ------------------------------------ | -------------------- | ------ | ------ | ------- |
 | `@soroe/maps/light` 的 `light`       | 1:110m，小国用 1:50m | 242    | 46 KB  | 30 KB   |
 | `@soroe/maps/detailed` 的 `detailed` | 1:50m                | 242    | 231 KB | 152 KB  |
+| `@soroe/maps/japan` 的 `japan`       | 1:10m                | 47     | 38 KB  | 26 KB   |
 
-不传 `map` 时，`WorldMap` 绘制 `light`。从不导入 `@soroe/maps/detailed` 的应用不会带上它。
+不传 `map` 时，`WorldMap` 绘制 `light`。从不导入 `@soroe/maps/detailed` 或 `@soroe/maps/japan` 的应用不会带上它们。
 要只在显示单个国家的页面加载它，请在那个页面用 `import()` 导入。
+
+在 Natural Earth 的都道府县中，鹿儿岛县的八个岛（奄美大岛及其周围的岛、长岛、狮子岛）被算在冲绳县或熊本县。
+`japan` 把它们放回了鹿儿岛县。
 
 ### 边界有争议的地方 {#where-a-border-is-disputed}
 
@@ -260,6 +305,9 @@ Soroe 对任何边界都不持立场。轮廓原样使用 Natural Earth 的数�
 - 择捉岛、国后岛、色丹岛和齿舞群岛在 `light` 中没有绘制。在 `detailed` 中，它们画为俄罗斯的一部分；齿舞群岛只画了其中三个岛，
   其余的太小。下一节说明怎样把它们画为日本的一部分。
 - 竹岛（独岛）和尖阁诸岛（钓鱼岛）太小，两张地图都没有绘制。
+- 在都道府县地图上，`japan` 不绘制由俄罗斯控制、日本主张主权的择捉岛、国后岛、色丹岛和齿舞群岛。
+  从同一处导入的 `japanWithNorthernTerritories` 像日本出版的地图那样，把它们画为北海道的一部分。
+  尖阁诸岛（钓鱼岛）在两者中都属于冲绳县，竹岛（独岛）在两者中都没有。
 
 如果你的应用需要另一种视角，请传入自己的地图。Natural Earth 按大约三十个国家各自的视角发布 1:10m 的国家数据，每个视角一个文件。
 
@@ -284,7 +332,7 @@ export default function JapanWithIslands() {
 
 ### 自己的轮廓 {#your-own-outlines}
 
-`map` 接受任何带代码的形状：以另一种方式绘制的国家，或一个国家的州、省或都道府县。`mapFromGeoJson` 用经纬度的 GeoJSON
+`map` 接受任何带代码的形状：以另一种方式绘制的国家，或一个国家的州或省。`mapFromGeoJson` 用经纬度的 GeoJSON
 文件中的要素生成数据：
 
 ```tsx nocheck
@@ -327,7 +375,7 @@ export function Regions({ rows }) {
 
 ## 这里没有的 {#what-is-not-here}
 
-城市、道路、河流以及街道地图上的其他内容；在地图上放自己的点和线；州和省的数据（如上所述，请传入自己的数据）。
+城市、道路、河流以及街道地图上的其他内容；在地图上放自己的点和线；日本以外各国的州和省的数据（如上所述，请传入自己的数据）。
 要找路的地图，请使用地图服务。
 
-<!-- translated from: 4c387b4789ea -->
+<!-- translated from: 6bc45d1962e1 -->

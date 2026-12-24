@@ -11,6 +11,8 @@ export const MAPS_JA: Readonly<Record<string, string>> = {
   'One By One': '国ごとに色を決める',
   'One Country': '1 つの国',
   'Part Of The World': '世界の一部',
+  Prefectures: '日本の都道府県',
+  'Region Of Japan': '日本の 1 つの地方',
   'Small Countries': '小さい国',
   'Some Countries': 'いくつかの国',
 };
@@ -26,6 +28,8 @@ export const MAPS_ZH: Readonly<Record<string, string>> = {
   'One By One': '逐个指定颜色',
   'One Country': '单个国家',
   'Part Of The World': '世界的一部分',
+  Prefectures: '日本的都道府县',
+  'Region Of Japan': '日本的一个地方',
   'Small Countries': '小国',
   'Some Countries': '若干国家',
 };

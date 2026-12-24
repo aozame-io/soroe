@@ -189,6 +189,7 @@ test('an app gets the light outlines once, and the detailed ones only when it as
   // The light outlines are a file of their own: the map and the app read the same one
   expect(usual.split('Natural Earth 5.1.1')).toHaveLength(2);
   expect(usual.length).toBeLessThan(90_000);
+  expect(usual).not.toContain('Hokkaido');
   expect(both.length).toBeGreaterThan(usual.length + 200_000);
   // In React the map is for the browser: it reads the provider and listens
   expect(await Bun.file(join(packed(), 'react/worldMap.js')).text()).toStartWith("'use client';");
@@ -204,6 +205,7 @@ test('the types fit each framework and refuse a wrong prop', async () => {
       join(dir, 'use.tsx'),
       `import { WorldMap, mapFromGeoJson, type MapData, type MapRow } from '@soroe/maps/${framework}';
 import { detailed } from '@soroe/maps/detailed';
+import { japan, japanWithNorthernTerritories } from '@soroe/maps/japan';
 import { light } from '@soroe/maps/light';
 const data: MapRow[] = [{ country: 'JP', users: 1 }];
 const own: MapData = mapFromGeoJson([], { source: 'mine', id: (properties) => String(properties['code']) });
@@ -211,6 +213,8 @@ export const all = [
   <WorldMap label="a" data={data} value="users" focus="Europe" center="JP" map={detailed} />,
   <WorldMap label="a" data={data} category="plan" focus={['JP', 'FR']} only fit="main" map={light} />,
   <WorldMap label="a" map={own} focus={{ west: 120, south: 20, east: 150, north: 50 }} onSelect={(id) => id.length} />,
+  <WorldMap label="a" map={japan} focus="kanto" />,
+  <WorldMap label="a" map={japanWithNorthernTerritories} />,
   ${use},
 ];`,
     );
