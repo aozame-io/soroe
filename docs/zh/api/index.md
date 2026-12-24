@@ -28,6 +28,7 @@
 | `@soroe/soroe/blocks`                                  | 用于 MDX 的文档块                                                                                 | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest 插件                                                                                       | `@storybook/addon-vitest`             |
 | `@soroe/soroe/bun-test`                                | `testAllStories`、`testStories`                                                                   | —                                     |
+| `@soroe/soroe/playwright`                              | `gotoStory`（用于 Playwright 测试）                                                               | —                                     |
 | `@soroe/soroe/<renderer>`                              | `react`、`preact`、`vue`、`svelte`、`lit`、`hono`、`vanilla` 渲染器                               | `@storybook/<renderer>`               |
 | `@soroe/soroe/plugins/vue`、`/plugins/svelte`          | 处理 `.vue` 和 `.svelte` 的 Bun 插件                                                              | —                                     |
 | `@soroe/soroe/nextjs`、`/nuxt`、`/sveltekit`、`/astro` | 框架预设、插件和模拟                                                                              | `@storybook/nextjs` 等                |
@@ -37,4 +38,4 @@
 `@soroe/soroe` 本身导出的 `fn`、`find`、`type`、`waitFor`、`assert` 和 `sleep` 是为兼容而保留的旧辅助函数。在新代码中，请像使用 `storybook/test` 一样，使用
 `@soroe/soroe/test` 中的函数。
 
-<!-- translated from: 79d726eaaba6 -->
+<!-- translated from: f1e4182851c6 -->
