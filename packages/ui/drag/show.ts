@@ -20,6 +20,13 @@ function copyOf(item: HTMLElement): HTMLElement {
     for (const name of el.getAttributeNames())
       if (name === 'id' || name === 'name' || /^data-dr(?:ag|op)/u.test(name))
         el.removeAttribute(name);
+  // A copied canvas is empty
+  const drawn = item.querySelectorAll('canvas');
+  for (const [at, canvas] of copy.querySelectorAll('canvas').entries()) {
+    const from = drawn[at];
+    if (from !== undefined && from.width > 0 && from.height > 0)
+      canvas.getContext('2d')?.drawImage(from, 0, 0);
+  }
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   return copy;
