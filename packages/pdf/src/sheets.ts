@@ -15,6 +15,7 @@ import {
   type PageSize,
   type Seen,
 } from './layout';
+import { linksLayer } from './links';
 import type { ViewerClasses, ViewerLabels } from './viewerTypes';
 
 /** How many pages past the window are painted ahead, and how many are kept before they are given up. */
@@ -52,7 +53,16 @@ export type Sheets = {
 type SheetOptions = {
   classes: ViewerClasses;
   labels: () => ViewerLabels;
+  /** The text of a page is on the page, in this element. */
+  onText: (index: number, text: HTMLElement) => void;
+  /** What a page showed is gone: it was given up, or is painted anew. */
+  onGone: (index: number) => void;
+  /** A link on a page leads to a page of the file, from 1. Left out, the pages get no links. */
+  onLink: ((page: number) => void) | undefined;
 };
+
+/** How many viewers were made on this page: the ids of their pages must differ. */
+let made = 0;
 
 const emptied = (canvas: HTMLCanvasElement | undefined): void => {
   // A canvas keeps its memory until it is collected, unless it is made empty
@@ -80,6 +90,9 @@ export function createSheets(
   let sizes: PageSize[] = [];
   let tops: number[] = [GAP];
   let boxes: HTMLElement[] = [];
+  made += 1;
+  const prefix = `soroe-pdf-${made}-page-`;
+  const idOf = (page: number): string => `${prefix}${page}`;
   const loaded = new Map<number, Promise<PdfPage>>();
   const lives = new Map<number, Live>();
 
@@ -102,6 +115,7 @@ export function createSheets(
     if (live === undefined) return;
     stop(live);
     emptied(live.canvas);
+    options.onGone(index);
     boxes[index]?.replaceChildren();
     lives.delete(index);
     void release(loaded.get(index));
@@ -116,9 +130,20 @@ export function createSheets(
 
   const fail = (index: number, live: Live): void => {
     if (lives.get(index) !== live) return;
-    const note = doc.createElement('p');
+    const note = doc.createElement('div');
     note.className = classes.failed;
-    note.textContent = labels().failed;
+    const [said, again] = [doc.createElement('p'), doc.createElement('button')];
+    said.textContent = labels().failed;
+    again.type = 'button';
+    again.textContent = labels().retry;
+    // The file itself is open: only this page is tried again
+    again.addEventListener('click', () => {
+      if (lives.get(index) !== live || file === undefined) return;
+      lives.delete(index);
+      void paint(index, file);
+    });
+    note.append(said, again);
+    options.onGone(index);
     boxes[index]?.replaceChildren(note);
     [live.canvas, live.text] = [undefined, undefined];
   };
@@ -138,7 +163,7 @@ export function createSheets(
   };
 
   /** Paints a page at the scale of now. What was painted before stays until the new is ready. */
-  const paint = async (index: number, from: PdfFile): Promise<void> => {
+  async function paint(index: number, from: PdfFile): Promise<void> {
     const before = lives.get(index);
     if (before?.scale === scale) return;
     const live: Live = before ?? { scale: 0, tasks: [], canvas: undefined, text: undefined };
@@ -164,6 +189,7 @@ export function createSheets(
       await drawing.promise;
       if (!current()) return;
       emptied(live.canvas);
+      options.onGone(index);
       boxes[index]?.replaceChildren(canvas, text);
       [live.canvas, live.text] = [canvas, text];
       const writing = page.text(text, { scale: live.scale });
@@ -173,10 +199,24 @@ export function createSheets(
       const end = doc.createElement('div');
       end.className = classes.end;
       text.append(end);
+      options.onText(index, text);
+      const { onLink } = options;
+      if (onLink === undefined) return;
+      const links = await page.links();
+      if (!current()) return;
+      const layer = linksLayer(doc, links, {
+        classes,
+        scale: live.scale,
+        pages: from.pages,
+        idOf,
+        label: labels().link,
+        onPage: onLink,
+      });
+      if (layer !== undefined) boxes[index]?.append(layer);
     } catch {
       fail(index, live);
     }
-  };
+  }
 
   return {
     tops: () => tops,
@@ -196,6 +236,7 @@ export function createSheets(
         box.setAttribute('role', 'group');
         box.setAttribute('aria-label', labels().page(index + 1));
         box.dataset['page'] = String(index + 1);
+        box.id = idOf(index + 1);
         return box;
       });
       list.replaceChildren(...boxes);
@@ -217,8 +258,13 @@ export function createSheets(
     relabel() {
       for (const [index, box] of boxes.entries())
         box.setAttribute('aria-label', labels().page(index + 1));
-      for (const note of list.querySelectorAll(`.${classes.failed}`))
-        note.textContent = labels().failed;
+      for (const note of list.querySelectorAll(`.${classes.failed}`)) {
+        const [said, again] = [note.firstElementChild, note.lastElementChild];
+        if (said !== null) said.textContent = labels().failed;
+        if (again !== null) again.textContent = labels().retry;
+      }
+      for (const link of list.querySelectorAll<HTMLElement>('a[data-to]'))
+        link.setAttribute('aria-label', labels().link(Number(link.dataset['to'])));
     },
     clear() {
       for (const index of lives.keys()) drop(index);

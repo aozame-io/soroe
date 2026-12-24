@@ -3,121 +3,31 @@
  * real pdf.js: what is painted, what can be selected, and that all three frameworks do the same.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { JAPANESE, manyPages, REPORT, samplePdf } from '../../ui-catalog/stories/samplePdf';
-import { packUi } from '../../ui/pack';
-import { packPdf } from '../pack';
+import { JAPANESE, LINKED, manyPages, REPORT, samplePdf } from '../../ui-catalog/stories/samplePdf';
+import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
 
 warmChrome();
 
-const FRAMEWORKS = ['react', 'preact', 'hono'] as const;
 type Framework = (typeof FRAMEWORKS)[number];
 
 const FILES: Record<string, Uint8Array<ArrayBuffer>> = {
   'report.pdf': samplePdf(REPORT),
   'ja.pdf': samplePdf(JAPANESE),
   'long.pdf': samplePdf(manyPages(500)),
+  'linked.pdf': samplePdf(LINKED),
   // A file that asks its reader to run a script when it is opened
   'script.pdf': samplePdf(REPORT, 'app.alert("ran"); this.print();'),
   'not-a.pdf': new TextEncoder().encode('<!doctype html><title>Sign in</title>'),
 };
 
-const MOUNT: Record<Framework, string> = {
-  react: `import { createRoot } from 'react-dom/client';
-    const mount = (node, root) => createRoot(root).render(node);`,
-  preact: `import { render } from 'preact';
-    const mount = (node, root) => render(node, root);`,
-  hono: `import { render } from 'hono/jsx/dom';
-    const mount = (node, root) => render(node, root);`,
-};
-
-let app: string;
-let server: ReturnType<typeof Bun.serve>;
+let app: SampleApp;
 let view: Bun.WebView;
-/** What was asked of the server, by the page and by pdf.js's worker. */
-const asked: string[] = [];
-
-/** The page of one framework: a viewer on the file, the zoom and the worker that the address names. */
-async function bundle(framework: Framework): Promise<void> {
-  const entry = join(app, `${framework}.tsx`);
-  await Bun.write(
-    entry,
-    `/** @jsxRuntime automatic */
-/** @jsxImportSource ${framework === 'hono' ? 'hono/jsx' : framework} */
-import { PdfViewer } from '@soroe/pdf/${framework}';
-import { UiProvider } from '@soroe/ui/${framework}';
-${MOUNT[framework]}
-const asked = new URLSearchParams(location.search);
-const zoom = asked.get('zoom');
-mount(
-  <UiProvider>
-    <PdfViewer
-      src={'/files/' + asked.get('file')}
-      label="A sample"
-      download
-      assets="/pdfjs/"
-      worker={asked.has('worker') ? '/pdfjs/build/pdf.worker.min.mjs' : undefined}
-      page={asked.has('page') ? Number(asked.get('page')) : undefined}
-      zoom={zoom === null ? 1 : zoom === 'width' ? zoom : Number(zoom)}
-      onLoad={(file) => { window.opened = file.pages; }}
-      onError={(error) => { window.failed = error.kind; }}
-    />
-  </UiProvider>,
-  document.getElementById('root'),
-);`,
-  );
-  const built = await Bun.build({
-    entrypoints: [entry],
-    outdir: join(app, 'dist', framework),
-    target: 'browser',
-    conditions: ['browser'],
-    splitting: true,
-    define: { 'process.env.NODE_ENV': '"production"' },
-  });
-  if (!built.success) throw new Error(`no page for ${framework}`);
-  const css = built.outputs.find(({ path }) => path.endsWith('.css'));
-  await Bun.write(
-    join(app, `${framework}.html`),
-    `<!doctype html><html lang="en"><meta charset="utf-8">
-<link rel="stylesheet" href="/dist/${framework}/${css === undefined ? '' : css.path.split('/').at(-1)}">
-<style>section { height: 500px }</style>
-<body><div id="root"></div><script type="module" src="/dist/${framework}/${framework}.js"></script>`,
-  );
-}
 
 beforeAll(async () => {
-  app = await mkdtemp(join(tmpdir(), 'soroe-pdf-'));
-  const packed = (name: string): string => join(app, 'node_modules/@soroe', name);
-  await Promise.all([packPdf(packed('pdf')), packUi(packed('ui'))]);
-  const installed = (name: string): string =>
-    dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
-  await mkdir(join(app, 'node_modules'), { recursive: true });
-  await Promise.all(
-    ['react', 'react-dom', 'scheduler', 'preact', 'hono', 'pdfjs-dist'].map((name) =>
-      symlink(installed(name), join(app, 'node_modules', name)),
-    ),
-  );
-  await Promise.all(FRAMEWORKS.map(bundle));
-  const pdfjs = installed('pdfjs-dist');
-  server = Bun.serve({
-    port: 0,
-    fetch({ url }) {
-      const { pathname } = new URL(url);
-      asked.push(pathname);
-      const file = FILES[pathname.replace('/files/', '')];
-      if (file !== undefined)
-        return new Response(file, { headers: { 'content-type': 'application/pdf' } });
-      if (pathname.startsWith('/files/')) return new Response('nothing here', { status: 404 });
-      // A copy of pdf.js's folder, as the guide tells an app to serve it
-      if (pathname.startsWith('/pdfjs/'))
-        return new Response(Bun.file(join(pdfjs, pathname.slice(7))));
-      return new Response(Bun.file(join(app, pathname)));
-    },
-  });
+  app = await sampleApp(FILES);
   const path = process.env['BUN_CHROME_PATH'];
   const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
   view = new Bun.WebView({
@@ -131,8 +41,7 @@ beforeAll(async () => {
 }, 180_000);
 afterAll(async () => {
   view.close();
-  await server.stop(true);
-  await rm(app, { recursive: true, force: true });
+  await app.stop();
 });
 
 /** What the page says about itself, once `ready` is true there. */
@@ -149,7 +58,7 @@ async function seen<T>(ready: string, value: string): Promise<T> {
 }
 
 const open = (framework: Framework, query: string): Promise<void> =>
-  view.navigate(`${server.url.href}${framework}.html?${query}`);
+  view.navigate(`${app.url}${framework}.html?${query}`);
 
 /** A page is painted when its canvas and the text over it are there. */
 const PAINTED = (page: number): string =>
@@ -253,35 +162,115 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   }, 30_000);
 });
 
+test('the search counts the places in the whole file, colors them and brings them into sight', async () => {
+  await open('preact', 'file=long.pdf');
+  await seen(PAINTED(1), '1');
+  await view.evaluate(click('Find in the file'));
+  // Every page of the long file says its own number: "page 250" is on one page only
+  await seen(`document.querySelector('input[type="search"]')`, '1');
+  await view.evaluate(`(() => {
+    const field = document.querySelector('input[type="search"]');
+    field.value = 'page 250';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  const STATUS = `document.querySelector('[role="search"] [role="status"]').textContent`;
+  expect(await seen<string>(`${STATUS} === '1 of 1'`, STATUS)).toBe('1 of 1');
+  // The page is brought into sight and painted, and the place is colored where the page paints it
+  const place = await seen<{ text: string; inSight: boolean; found: number }>(
+    `CSS.highlights.get('soroe-pdf-current')?.size === 1`,
+    `(() => {
+      const [range] = CSS.highlights.get('soroe-pdf-current');
+      const box = range.getBoundingClientRect();
+      const frame = document.querySelector('[aria-label="Pages of the PDF"]').getBoundingClientRect();
+      return {
+        text: String(range),
+        inSight: box.top >= frame.top && box.bottom <= frame.bottom && box.height > 0,
+        found: CSS.highlights.get('soroe-pdf-found').size,
+      };
+    })()`,
+  );
+  expect(place).toEqual({ text: 'page 250', inSight: true, found: 1 });
+  expect(await view.evaluate<string>(FIELD)).toBe('250');
+}, 60_000);
+
+test('the small pictures are painted for the pages in the column, and a press goes to the page', async () => {
+  await open('hono', 'file=long.pdf');
+  await seen(PAINTED(1), '1');
+  await view.evaluate(click('Pages'));
+  const PICTURES = `document.querySelectorAll('nav canvas').length`;
+  const shown = await seen<number>(`${PICTURES} > 2`, PICTURES);
+  // 500 buttons, and pictures only for the few in the column and just below it
+  expect(await view.evaluate<number>(`document.querySelectorAll('nav button').length`)).toBe(500);
+  expect(shown).toBeLessThan(20);
+  // A picture is the page: not blank, and as tall as the page is to its width
+  const picture = await view.evaluate<{ ink: boolean; shape: number }>(`(() => {
+    const canvas = document.querySelector('nav canvas');
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    return { ink: pixels.some((value, at) => at % 4 !== 3 && value < 128), shape: canvas.height / canvas.width };
+  })()`);
+  expect(picture.ink).toBe(true);
+  expect(picture.shape).toBeCloseTo(842 / 595, 1);
+  await view.evaluate(`document.querySelector('nav button[data-thumb="4"]').click()`);
+  expect(await seen<string>(`${FIELD} === '4'`, FIELD)).toBe('4');
+  expect(
+    await view.evaluate<string>(`document.querySelector('nav [aria-current]').dataset.thumb`),
+  ).toBe('4');
+}, 60_000);
+
+test('a link of the file is over its words: a press goes to the page it names', async () => {
+  await open('react', 'file=linked.pdf');
+  await seen(PAINTED(1), '1');
+  const LINK = `document.querySelector('[data-page="1"] a[aria-label="Go to page 4"]')`;
+  await seen(`${LINK} !== null`, '1');
+  // What is under the pointer in the middle of the words is the link, not the text under it
+  const at = await view.evaluate<{ x: number; y: number; hit: boolean; words: boolean }>(`(() => {
+    const link = ${LINK};
+    const box = link.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const words = [...document.querySelectorAll('[data-page="1"] span')].find((span) => span.textContent === 'Orders by shop');
+    const line = words.getBoundingClientRect();
+    return { x, y, hit: document.elementFromPoint(x, y) === link, words: line.top < y && y < line.bottom && line.left < x };
+  })()`);
+  expect(at).toMatchObject({ hit: true, words: true });
+  await view.click(at.x, at.y);
+  expect(await seen<string>(`${FIELD} === '4'`, FIELD)).toBe('4');
+  const outside = await view.evaluate<string[]>(
+    `[...document.querySelectorAll('[data-page="1"] a[target="_blank"]')].map((link) => link.href + ' ' + link.rel)`,
+  );
+  expect(outside).toEqual(['https://example.com/ noopener noreferrer']);
+}, 60_000);
+
 test('Japanese text whose font is not in the file is read with pdf.js’s character maps, on a worker', async () => {
-  asked.length = 0;
+  app.asked.length = 0;
   await open('react', 'file=ja.pdf&worker');
   await seen(PAINTED(1), '1');
   expect(await view.evaluate<string>(TEXT(1))).toContain('四半期レポート|');
   expect(await view.evaluate<string>(TEXT(1))).toContain('返品はどの月も');
-  expect(asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
-  expect(asked).toContain('/pdfjs/cmaps/UniJIS-UTF16-H.bcmap');
+  expect(app.asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
+  expect(app.asked).toContain('/pdfjs/cmaps/UniJIS-UTF16-H.bcmap');
 }, 30_000);
 
 test('a script inside a PDF does not run: nothing that could run it is ever loaded', async () => {
-  asked.length = 0;
+  app.asked.length = 0;
   await open('preact', 'file=script.pdf&worker');
   expect(await seen<number>(PAINTED(1), 'window.opened')).toBe(4);
   // The page is as it was: no dialog stopped it, and nothing asked to print
   expect(await view.evaluate<string>(TEXT(1))).toContain('Quarterly report|');
   // pdf.js runs the scripts of a file only in its sandbox, which an app would have to set up
-  expect(asked.filter((path) => /sandbox|quickjs/u.test(path))).toEqual([]);
-  expect(asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
-  expect(asked).toContain('/files/script.pdf');
+  expect(app.asked.filter((path) => /sandbox|quickjs/u.test(path))).toEqual([]);
+  expect(app.asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
+  expect(app.asked).toContain('/files/script.pdf');
 }, 30_000);
 
 test('pdf.js is a part of the app that is fetched when a viewer appears, not with the app', async () => {
-  const files = await Array.fromAsync(new Bun.Glob('*.js').scan({ cwd: join(app, 'dist/react') }));
+  const files = await Array.fromAsync(
+    new Bun.Glob('*.js').scan({ cwd: join(app.dir, 'dist/react') }),
+  );
   // A name that only pdf.js has
   const withPdfjs: string[] = [];
   for (const file of files) {
     // oxlint-disable-next-line no-await-in-loop -- a few files
-    const js = await Bun.file(join(app, 'dist/react', file)).text();
+    const js = await Bun.file(join(app.dir, 'dist/react', file)).text();
     if (js.includes('PDFDocumentLoadingTask')) withPdfjs.push(file);
   }
   expect(withPdfjs.length).toBeGreaterThan(0);

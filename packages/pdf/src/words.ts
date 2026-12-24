@@ -1,6 +1,5 @@
 /** The words of the viewer, in English, Japanese and Chinese. `words` of the viewer replaces any of them. */
 import type { PdfErrorKind } from './engine';
-
 export type PdfWords = {
   /** The name of the bar of buttons. */
   tools: string;
@@ -15,6 +14,19 @@ export type PdfWords = {
   fitWidth: string;
   fitPage: string;
   download: string;
+  /** The button that shows the small pictures of the pages, and the name of their column. */
+  thumbnails: string;
+  /** The button that opens the search, and the name of its row. */
+  find: string;
+  /** The name of the field of the search, and what it says while it is empty. */
+  findField: string;
+  findPrevious: string;
+  findNext: string;
+  closeFind: string;
+  /** Which of the found places the reader is at: `3 of 12`. */
+  matches: (current: number, count: number) => string;
+  noMatches: string;
+  searching: string;
   /** The name of the part that scrolls, with the pages in it. */
   document: string;
   /** The name of one page: `Page 3`. */
@@ -23,6 +35,8 @@ export type PdfWords = {
   retry: string;
   /** In place of a page that could not be painted. */
   failedPage: string;
+  /** The name of a link in a page that leads to another page: `Go to page 3`. */
+  goToPage: (page: number) => string;
   /** Why the file could not be opened. */
   errors: Readonly<Record<PdfErrorKind, string>>;
 };
@@ -38,11 +52,21 @@ export const en: PdfWords = {
   fitWidth: 'Fit width',
   fitPage: 'Fit page',
   download: 'Download',
+  thumbnails: 'Pages',
+  find: 'Find in the file',
+  findField: 'Text to find',
+  findPrevious: 'Previous match',
+  findNext: 'Next match',
+  closeFind: 'Close the search',
+  matches: (current, count) => `${current} of ${count}`,
+  noMatches: 'Nothing found',
+  searching: 'Searching…',
   document: 'Pages of the PDF',
   pageName: (page) => `Page ${page}`,
   loading: 'Loading the PDF…',
   retry: 'Try again',
   failedPage: 'This page could not be shown.',
+  goToPage: (page) => `Go to page ${page}`,
   errors: {
     missing: 'The PDF was not found.',
     network: 'The PDF could not be loaded. Check the connection and try again.',
@@ -64,11 +88,21 @@ export const ja: PdfWords = {
   fitWidth: '幅に合わせる',
   fitPage: 'ページ全体',
   download: 'ダウンロード',
+  thumbnails: 'ページの一覧',
+  find: 'ファイル内を検索',
+  findField: '検索する文字',
+  findPrevious: '前の結果',
+  findNext: '次の結果',
+  closeFind: '検索を閉じる',
+  matches: (current, count) => `${current} / ${count} 件`,
+  noMatches: '見つかりません',
+  searching: '検索しています…',
   document: 'PDF の内容',
   pageName: (page) => `${page} ページ`,
   loading: 'PDF を読み込んでいます…',
   retry: 'もう一度試す',
   failedPage: 'このページを表示できませんでした。',
+  goToPage: (page) => `${page} ページへ移動`,
   errors: {
     missing: 'PDF が見つかりません。',
     network: 'PDF を読み込めませんでした。接続を確かめて、もう一度試してください。',
@@ -90,11 +124,21 @@ export const zh: PdfWords = {
   fitWidth: '适合宽度',
   fitPage: '适合页面',
   download: '下载',
+  thumbnails: '页面列表',
+  find: '在文件中查找',
+  findField: '要查找的文字',
+  findPrevious: '上一个结果',
+  findNext: '下一个结果',
+  closeFind: '关闭查找',
+  matches: (current, count) => `第 ${current} 个，共 ${count} 个`,
+  noMatches: '未找到',
+  searching: '正在查找…',
   document: 'PDF 内容',
   pageName: (page) => `第 ${page} 页`,
   loading: '正在加载 PDF…',
   retry: '重试',
   failedPage: '此页无法显示。',
+  goToPage: (page) => `前往第 ${page} 页`,
   errors: {
     missing: '未找到 PDF。',
     network: '无法加载 PDF。请检查网络连接后重试。',

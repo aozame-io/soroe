@@ -3,6 +3,8 @@
  * and the messages around it from the state this reports. The pages themselves are in `sheets.ts`.
  */
 import { PdfError, type PdfFile } from './engine';
+import { createFinder, NOTHING_FOUND } from './finder';
+import { watchGestures, type Place } from './gestures';
 import {
   anchorOf,
   clampPage,
@@ -24,7 +26,7 @@ export type { Viewer, ViewerOptions, ViewerState } from './viewerTypes';
 /** How long the scale has to stand still before the pages are painted anew, in ms. */
 const SETTLE = 120;
 
-const KEYS = ['status', 'progress', 'error', 'pages', 'page', 'zoom', 'scale'] as const;
+const KEYS = ['status', 'progress', 'error', 'pages', 'page', 'zoom', 'scale', 'found'] as const;
 
 const wrap = (error: unknown): PdfError =>
   error instanceof PdfError ? error : new PdfError('unknown', error);
@@ -46,6 +48,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     page: clampPage(options.page, Infinity),
     zoom: options.zoom,
     scale: 1,
+    found: NOTHING_FOUND,
   };
   let destroyed = false;
   /** Counts the times the file was opened: what an earlier time still brings is dropped. */
@@ -54,7 +57,6 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
   let file: PdfFile | undefined;
   let frame: number | undefined;
   let settle: ReturnType<typeof setTimeout> | undefined;
-  const sheets = createSheets(scroller, list, { classes, labels: () => labels });
 
   const set = (change: Partial<ViewerState>): void => {
     const next = { ...state, ...change };
@@ -62,6 +64,23 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     state = next;
     onState(state);
   };
+
+  const finder = createFinder(scroller, {
+    onChange(found) {
+      if (!destroyed) set({ found });
+    },
+    show(page) {
+      goTo(page);
+    },
+    page: () => state.page,
+  });
+  const sheets = createSheets(scroller, list, {
+    classes,
+    labels: () => labels,
+    onText: finder.shown,
+    onGone: finder.gone,
+    onLink: options.links === false ? undefined : goTo,
+  });
 
   const windowSize = (): PageSize => ({
     width: scroller.clientWidth,
@@ -76,15 +95,21 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     set({ page: seen.current });
   };
 
-  /** Sizes every box for the zoom of now, with the same place of the file at the top of the window. */
-  const layout = (): void => {
+  /**
+   * Sizes every box for the zoom of now. The place of the file that is at `at` in the window stays
+   * there: at the top where nothing else is said, under the fingers in a pinch.
+   */
+  const layout = (held?: Place): void => {
     if (state.status !== 'ready') return;
-    const anchor = anchorOf(sheets.tops(), scroller.scrollTop);
+    const at = held ?? { x: 0, y: 0 };
+    const anchor = anchorOf(sheets.tops(), scroller.scrollTop + at.y);
+    const [before, across] = [state.scale, scroller.scrollLeft + at.x];
     const scale = scaleOf(state.zoom, sheets.first(), windowSize());
-    const changed = scale !== state.scale;
+    const changed = scale !== before;
     set({ scale });
     sheets.setScale(scale);
-    scroller.scrollTop = topOf(sheets.tops(), anchor);
+    scroller.scrollTop = topOf(sheets.tops(), anchor) - at.y;
+    if (at.x !== 0 && before > 0) scroller.scrollLeft = across * (scale / before) - at.x;
     if (!changed) {
       look();
       return;
@@ -94,7 +119,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     settle = setTimeout(look, SETTLE);
   };
 
-  const goTo = (page: number): void => {
+  function goTo(page: number): void {
     const to = clampPage(page, state.pages === 0 ? Infinity : state.pages);
     if (state.status !== 'ready') {
       set({ page: to });
@@ -103,18 +128,19 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     // The gap above the page stays in sight: the page is seen to start there
     scroller.scrollTop = Math.max(0, (sheets.tops()[to - 1] ?? 0) - GAP);
     look();
-  };
+  }
 
-  const setZoom = (zoom: PdfZoom): void => {
+  const setZoom = (zoom: PdfZoom, at?: Place): void => {
     const next = typeof zoom === 'number' ? clampScale(zoom) : zoom;
     if (next === state.zoom) return;
     set({ zoom: next });
-    layout();
+    layout(at);
   };
 
   const clear = (): void => {
     clearTimeout(settle);
     sheets.clear();
+    finder.reset(undefined);
     opening?.cancel();
     file?.close();
     [opening, file] = [undefined, undefined];
@@ -125,7 +151,13 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     const mine = round;
     const stale = (): boolean => mine !== round || destroyed;
     clear();
-    set({ status: 'loading', progress: undefined, error: undefined, pages: 0 });
+    set({
+      status: 'loading',
+      progress: undefined,
+      error: undefined,
+      pages: 0,
+      found: NOTHING_FOUND,
+    });
     try {
       const task = engine.open(source, {
         password: options.password,
@@ -148,6 +180,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
       sheets.build(opened, first, scale);
       set({ status: 'ready', progress: 1, pages: opened.pages, scale, page });
       goTo(page);
+      finder.reset(opened);
     } catch (error) {
       if (stale()) return;
       const failure = wrap(error);
@@ -174,13 +207,6 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     event.preventDefault();
   };
 
-  /** A pinch on a trackpad, which browsers report as a wheel with Ctrl. */
-  const onWheel = (event: WheelEvent): void => {
-    if (!event.ctrlKey || state.status !== 'ready') return;
-    event.preventDefault();
-    setZoom(Math.round(state.scale * Math.exp(-event.deltaY / 200) * 100) / 100);
-  };
-
   /**
    * While text is selected with the pointer, the blank parts of a page are covered by something that
    * cannot be selected. Without it, a pointer that leaves a line would select up to the end of the page.
@@ -193,11 +219,19 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
   };
 
   const Observer = view?.ResizeObserver;
-  const observer = Observer === undefined ? undefined : new Observer(layout);
+  const observer =
+    Observer === undefined
+      ? undefined
+      : new Observer(() => {
+          layout();
+        });
+  const unwatch = watchGestures(scroller, {
+    scale: () => (state.status === 'ready' ? state.scale : undefined),
+    onZoom: setZoom,
+  });
   observer?.observe(scroller);
   scroller.addEventListener('scroll', onScroll, { passive: true });
   scroller.addEventListener('keydown', onKey);
-  scroller.addEventListener('wheel', onWheel, { passive: false });
   list.addEventListener('pointerdown', onDown);
   doc.addEventListener('pointerup', onUp);
   doc.addEventListener('pointercancel', onUp);
@@ -216,6 +250,9 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
       labels = next;
       sheets.relabel();
     },
+    opened: () => (file === undefined ? undefined : { file, first: sheets.first() }),
+    find: finder.search,
+    findStep: finder.step,
     retry() {
       if (!destroyed) void open();
     },
@@ -225,7 +262,7 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
       observer?.disconnect();
       scroller.removeEventListener('scroll', onScroll);
       scroller.removeEventListener('keydown', onKey);
-      scroller.removeEventListener('wheel', onWheel);
+      unwatch();
       doc.removeEventListener('pointerup', onUp);
       doc.removeEventListener('pointercancel', onUp);
       if (frame !== undefined) view?.cancelAnimationFrame(frame);

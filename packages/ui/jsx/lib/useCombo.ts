@@ -18,6 +18,8 @@ type ComboOptions<T extends ListItem> = {
   /** Finds the items elsewhere. Then `items` are shown as they are. */
   onSearch?: ((text: string) => void) | undefined;
   onChoose: (item: T) => void;
+  /** Enter while nothing is under the arrows: the way to try again without a mouse. */
+  onNone?: (() => void) | undefined;
   /** Stays open for the next one. */
   keepOpen?: boolean;
   onEmptied?: () => void;
@@ -60,8 +62,9 @@ export function useCombo<T extends ListItem>(o: ComboOptions<T>) {
       takeKey(e);
     } else if (e.key === 'Enter' && open) {
       const item = shown.find(({ id }) => id === active);
-      if (item === undefined) return;
-      choose(item);
+      if (item === undefined && o.onNone === undefined) return;
+      if (item === undefined) o.onNone?.();
+      else choose(item);
       takeKey(e);
     } else if (e.key === 'Escape' && open) {
       close();

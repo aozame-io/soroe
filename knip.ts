@@ -102,6 +102,10 @@ export default {
         'examples/sveltekit/src/lib/components/*.svelte',
         // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
         'e2e/*.spec.ts',
+        // 読み上げの試験（設定は e2e/screenReader/playwright.config.ts）と、mise とその設定が起こすスクリプト
+        'e2e/screenReader/playwright.config.ts',
+        'e2e/screenReader/*.sr.ts',
+        'e2e/screenReader/{install,run,serve}.ts',
         // E2E 専用のカタログ（CLI が読む。hmr は e2e/.hmr に写してから）
         'e2e/fixtures/*/soroe.config.ts',
         'e2e/fixtures/*/.soroe/{manager,preview}.{ts,tsx}',
@@ -194,7 +198,7 @@ export default {
     },
     // Markdown の部品。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/markdown': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
+      entry: ['src/runtime.*.ts', 'types.ts', 'typesRich.ts'],
       project: ['**/*.{ts,tsx}'],
     },
     // PDF ビューアー。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
