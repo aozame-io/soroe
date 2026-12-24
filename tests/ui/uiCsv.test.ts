@@ -64,6 +64,14 @@ describe('the text', () => {
     expect(columns.map(({ width }) => width)).toEqual([196, 64, 64]);
     expect(rows.length).toBe(2);
   });
+  test('one long row among many short ones is no problem', () => {
+    const { rows } = ui.parseCsv(`${','.repeat(60_000)}\n${'1\n'.repeat(30_000)}`);
+    const from = performance.now();
+    const { columns } = csvSheet(rows, true);
+    // Every row for every column would take many seconds
+    expect(performance.now() - from).toBeLessThan(1500);
+    expect([columns.length, columns[0]?.end, columns[1]?.end]).toEqual([60_001, true, false]);
+  });
 });
 
 describe('the viewer', () => {

@@ -33,33 +33,41 @@ function lettersIn(text: string): number {
   );
 }
 
-/** Whether every cell of a column that is not empty holds a number. */
-function isNumbers(rows: readonly (readonly string[])[], column: number): boolean {
-  let some = false;
-  for (const row of rows) {
-    const cell = row[column] ?? '';
-    if (cell === '') continue;
-    if (numberIn(cell) === undefined) return false;
-    some = true;
-  }
-  return some;
+type Measured = { letters: number; numbers: boolean; texts: boolean };
+
+/**
+ * What is in each column. It goes through the cells that are there and not through every row for every
+ * column: one long row among many short ones would make billions of empty ones.
+ */
+function measured(rows: readonly (readonly string[])[]): Measured[] {
+  const columns: Measured[] = [];
+  for (const [at, row] of rows.entries())
+    for (const [i, cell] of row.entries()) {
+      const column = columns[i] ?? { letters: 0, numbers: false, texts: false };
+      columns[i] = column;
+      if (cell === '') continue;
+      if (at < MEASURED) column.letters = Math.max(column.letters, lettersIn(cell));
+      if (column.texts) continue;
+      if (numberIn(cell) === undefined) column.texts = true;
+      else column.numbers = true;
+    }
+  return columns;
 }
 
 /** The columns with their titles and widths, and the rows without the head. */
 export function csvSheet(all: string[][], header: boolean): CsvSheet {
   const titles = header ? (all[0] ?? []) : [];
   const rows = header ? all.slice(1) : all;
-  let count = titles.length;
-  for (const row of rows) count = Math.max(count, row.length);
+  const found = measured(rows);
+  const count = Math.max(titles.length, found.length);
   const columns = Array.from({ length: count }, (_, i): SheetColumn => {
     const title = (titles[i] ?? '').trim() || columnLetters(i);
-    let letters = 0;
-    for (const row of rows.slice(0, MEASURED)) letters = Math.max(letters, lettersIn(row[i] ?? ''));
+    const { letters = 0, numbers = false, texts = false } = found[i] ?? {};
     const width = Math.max(letters * LETTER, lettersIn(title) * LETTER + ARROW) + ROOM;
     return {
       id: String(i),
       title,
-      end: isNumbers(rows, i),
+      end: numbers && !texts,
       width: Math.min(WIDEST, Math.max(NARROWEST, width)),
     };
   });

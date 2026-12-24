@@ -8,7 +8,7 @@ import { all, clear, draw, named, one } from '../stage';
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');
 const { readJson } = await import('../../packages/ui/jsx/lib/json');
-const { itemWith, jsonItems, openedTo, rowText } =
+const { aroundOf, itemWith, jsonHits, jsonItems, openedTo, rowText } =
   await import('../../packages/ui/jsx/lib/jsonItems');
 const { typeValue } = await import('../../packages/ui/jsx/lib/input');
 
@@ -74,6 +74,19 @@ describe('the items', () => {
     expect(openedTo(items, Infinity, 100)).toEqual(['/0', '/1', '/0/0']);
     expect(openedTo(items, Infinity, 3)).toEqual(['/0']);
     expect(openedTo(items, 0, 100)).toEqual([]);
+  });
+  test('many results at the bottom of a deep text are found at once', () => {
+    const [deep, many] = [3000, 10_000];
+    const text = `${'['.repeat(deep)}${Array.from({ length: many }, () => '1').join(',')}${']'.repeat(deep)}`;
+    const { root } = readJson(text);
+    if (root === undefined) throw new Error('not read');
+    const from = performance.now();
+    const hits = jsonHits(text, root, ['1'], many);
+    const around = aroundOf(root, hits.at(-1) ?? '');
+    // All that is around each of them would take seconds
+    expect(performance.now() - from).toBeLessThan(700);
+    // And the group of 100 that it is in
+    expect([hits.length, around.length]).toEqual([many, deep]);
   });
   test('a long text is cut in its row', () => {
     const text = JSON.stringify('x'.repeat(500));

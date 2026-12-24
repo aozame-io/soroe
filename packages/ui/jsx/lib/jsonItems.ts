@@ -116,20 +116,14 @@ export function rowText(text: string, { from, to }: JsonNode): string {
 export const copiedText = (text: string, node: JsonNode): string =>
   node.kind === 'string' ? stringAt(text, node) : text.slice(node.from, node.to);
 
-export type JsonHit = {
-  id: string;
-  /** The items it is in, which have to be open for it to show. */
-  within: string[];
-};
-
-/** The values whose key or text has all the words, from top to bottom, and no more than `most`. */
+/** The ids of the values whose key or text has all the words, from top to bottom, and no more than `most`. */
 export function jsonHits(
   text: string,
   root: JsonNode,
   words: readonly string[],
   most: number,
-): JsonHit[] {
-  const hits: JsonHit[] = [];
+): string[] {
+  const hits: string[] = [];
   if (words.length === 0) return hits;
   const isHit = (key: string | number | undefined, node: JsonNode): boolean => {
     const name = typeof key === 'string' ? key : '';
@@ -137,8 +131,7 @@ export function jsonHits(
     const all = foldText(`${name}\n${value}`);
     return words.every((word) => all.includes(word));
   };
-  if ((root.entries ?? []).length === 0)
-    return isHit(undefined, root) ? [{ id: '/', within: [] }] : hits;
+  if ((root.entries ?? []).length === 0) return isHit(undefined, root) ? ['/'] : hits;
   // In a loop, as in json.ts: what is in each other may be deeper than calls can go
   type Level = { entries: readonly JsonEntry[]; id: string; next: number };
   const levels: Level[] = [{ entries: root.entries ?? [], id: '', next: 0 }];
@@ -150,15 +143,21 @@ export function jsonHits(
     }
     const id = `${level.id}/${String(level.next)}`;
     level.next += 1;
-    if (isHit(entry.key, entry.node)) hits.push({ id, within: withinOf(levels) });
+    if (isHit(entry.key, entry.node)) hits.push(id);
     if (entry.node.entries !== undefined) levels.push({ entries: entry.node.entries, id, next: 0 });
   }
   return hits;
 }
 
-function withinOf(levels: readonly { entries: readonly unknown[]; id: string; next: number }[]) {
-  return levels.flatMap(({ entries, id, next }, i) => [
-    ...(i === 0 ? [] : [id]),
-    ...(entries.length > GROUP ? [groupId(id, next - 1)] : []),
-  ]);
+/** The ids of all items that the one with an id is in, which have to be open for it to show. */
+export function aroundOf(root: JsonNode, id: string): string[] {
+  const around: string[] = [];
+  let [entries, own] = [root.entries ?? [], ''];
+  for (const place of id.split('/').slice(1).map(Number)) {
+    if (own !== '') around.push(own);
+    if (entries.length > GROUP) around.push(groupId(own, place));
+    own = `${own}/${String(place)}`;
+    entries = entries[place]?.node.entries ?? [];
+  }
+  return around;
 }
