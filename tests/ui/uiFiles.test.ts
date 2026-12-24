@@ -123,13 +123,17 @@ const folderEntry = (parts: readonly (readonly unknown[] | Error)[]) => ({
     };
   },
 });
+const asFile = (entry: unknown): File | null =>
+  typeof entry === 'object' && entry !== null && 'fullPath' in entry
+    ? new File(['x'], String(entry.fullPath).slice(1))
+    : null;
 const drop = (entries: readonly unknown[], files: readonly File[] = []): DataTransfer =>
   ({
     files,
     items: entries.map((entry) => ({
       kind: entry === 'text' ? 'string' : 'file',
       webkitGetAsEntry: () => entry,
-      getAsFile: () => files[0] ?? null,
+      getAsFile: () => files[0] ?? asFile(entry),
     })),
   }) as unknown as DataTransfer;
 
@@ -149,11 +153,12 @@ describe('what is dropped', () => {
       'c.jpg Trip/2026/c.jpg',
     ]);
   });
-  test('leaves out what cannot be read, and keeps the rest', async () => {
+  test('leaves out what is no file, and keeps the rest', async () => {
     const strange = { isFile: false, isDirectory: false };
-    expect(await paths(drop([fileEntry('gone.txt'), strange, fileEntry('x.txt')]))).toEqual([
-      'x.txt x.txt',
-    ]);
+    expect(await paths(drop([strange, fileEntry('x.txt')]))).toEqual(['x.txt x.txt']);
+  });
+  test('is the file itself where its entry cannot be read, as in Safari for one not from the disk', async () => {
+    expect(await paths(drop([fileEntry('gone.png')]))).toEqual(['gone.png gone.png']);
   });
   test('keeps the other files of a folder when one in it cannot be read', async () => {
     const inner = folderEntry([[fileEntry('Trip/in/gone.jpg'), fileEntry('Trip/in/d.jpg')]]);

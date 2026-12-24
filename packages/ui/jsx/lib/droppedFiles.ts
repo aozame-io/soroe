@@ -43,7 +43,7 @@ async function filesIn(entry: FileSystemEntry): Promise<DroppedFile[]> {
 
 /**
  * The files of a drop, those in dropped folders too. Call it in the event itself: the browser takes
- * the list away right after. What cannot be read, such as a file that is gone, is left out.
+ * the list away right after. What cannot be read in a dropped folder is left out.
  */
 export async function droppedFiles(data: DataTransfer | null): Promise<DroppedFile[]> {
   const found = [...(data?.items ?? [])]
@@ -52,11 +52,11 @@ export async function droppedFiles(data: DataTransfer | null): Promise<DroppedFi
   const plain = found.length === 0 ? [...(data?.files ?? [])] : [];
   const read = await Promise.all(
     found.map(async ({ entry, file }) => {
-      if (entry !== null) {
+      if (entry !== null && isFolder(entry)) {
         const files = await filesIn(entry);
         return files;
       }
-      // A file that is not from the disk, such as a picture from another page, has no entry
+      // Not by its entry: a picture from another page has none, or one that Safari cannot read
       return file === null ? [] : [{ file, path: file.name }];
     }),
   );
