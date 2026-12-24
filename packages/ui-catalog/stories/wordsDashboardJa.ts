@@ -1,5 +1,8 @@
 /** The Japanese of the texts in the dashboard stories and the newer charts (./wordsJa.ts has the others). */
 export const jaDashboard = {
+  'Time from the first commit to the release': '最初のコミットから公開までの時間',
+  'Three times as long': '3 倍に延びた',
+  'Median of last week and of this week': '先週と今週の中央値',
   Overview: '概要',
   'No widgets yet': 'まだウィジェットがありません',
   'Add the first one.': '最初の 1 つを追加してください。',

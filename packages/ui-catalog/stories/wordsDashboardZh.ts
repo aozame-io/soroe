@@ -1,5 +1,8 @@
 /** The Chinese of the texts in the dashboard stories and the newer charts (./wordsZh.ts has the others). */
 export const zhDashboard = {
+  'Time from the first commit to the release': '从首次提交到发布的时间',
+  'Three times as long': '变为三倍',
+  'Median of last week and of this week': '上周与本周的中位数',
   Overview: '概览',
   'No widgets yet': '还没有小组件',
   'Add the first one.': '请添加第一个。',

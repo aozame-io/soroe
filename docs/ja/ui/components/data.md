@@ -661,6 +661,26 @@ export default function Today() {
 }
 ```
 
+`size="l"` はページの主役になる 1 つの数字に使います。`before` を渡すと、前の数字が手前に小さく薄く出て、間に矢印が入ります。`size` と `before` は
+片方だけでも使えます。狭い画面では今の数字が次の行に折り返します。読み上げソフトには、2 つの数字が「前」「今」の言葉と一緒に伝わります。
+
+```tsx file=src/LeadTime.tsx live
+import { Stat } from '@soroe/ui/react';
+
+export default function LeadTime() {
+  return (
+    <Stat
+      size="l"
+      label="Time from the first commit to the release"
+      before="3.6 hours"
+      value="11.5 hours"
+      change="Three times as long"
+      tone="danger"
+    />
+  );
+}
+```
+
 <!-- props: Stat -->
 
 ## 起きたことと、その時刻 {#what-happened-and-when}
@@ -775,4 +795,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: afd5024ca5e3 -->
+<!-- translated from: 5657ca3c64ce -->
