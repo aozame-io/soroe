@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useRef, type ReactElement, type ReactNode } from '#jsx';
-import { LoadError, Loading, useLocale } from '#soroe-ui';
+import type { ReactElement, ReactNode } from '#jsx';
+import { useLocale } from '#soroe-ui';
 
 import { cx, styleOf } from './cx';
 import {
@@ -9,15 +9,17 @@ import {
   colorOf,
   namedEvery,
   nameOf,
-  tableWordOf,
   valuesOf,
   writerOf,
   type ChartFormat,
+  type ChartMark,
   type ChartRow,
   type ChartSeries,
 } from './data';
-import { DataTable } from './dataTable';
+import { Numbers } from './numbers';
 import { placeOf, type Scale } from './scale';
+import { isShown, stateOf } from './state';
+import { useQuiet } from './useQuiet';
 
 // The chart colors, which are no class
 import './colors.module.css';
@@ -39,6 +41,8 @@ export type ChartProps = {
   min?: number;
   /** Where the value axis ends. Left out, at a round number above the largest value. */
   max?: number;
+  /** Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out. */
+  marks?: readonly ChartMark[];
   /** The height of the plot in pixels, without the legend and the names. Left out, 200. */
   height?: number;
   /** The names of the series above the plot. Left out, they are there when there are two or more. */
@@ -76,20 +80,7 @@ export type FrameProps = Omit<ChartProps, 'min' | 'max'> & {
   renderColumn: (row: number) => ReactElement;
 };
 
-const isShown = (node: ReactNode): boolean =>
-  node !== undefined && node !== null && node !== false && node !== '';
-
-/** What there is to say of the numbers that are not there, or not all there. */
-function stateOf({ loading, error, onRetry }: ChartProps, isAlone: boolean): ReactNode {
-  if (isShown(error))
-    return (
-      <LoadError block={isAlone} onRetry={onRetry}>
-        {error}
-      </LoadError>
-    );
-  if (loading === undefined || loading === false) return null;
-  return <Loading block={isAlone}>{loading === true ? undefined : loading}</Loading>;
-}
+const NO_MARKS: readonly ChartMark[] = [];
 
 /** Up to this many names fit under a plot, and half of them under a narrow one. */
 const NAMES = 12;
@@ -98,50 +89,34 @@ const NAMES = 12;
  * Everything around the marks: the legend, the value axis, the names, the numbers on hover and the
  * table. The hover is CSS only, so a chart drawn on a server needs no script.
  */
-export function Frame(props: FrameProps) {
-  const {
-    label,
-    data,
-    x,
-    series,
-    format,
-    height = 200,
-    legend = series.length > 1,
-    table = true,
-    xLabel,
-    tableLabel,
-    className,
-    scale,
-    mark,
-    under,
-    renderColumn,
-    empty,
-  } = props;
-  const locale = useLocale(props.locale);
-  const figureRef = useRef<HTMLElement>(null);
-  // What shows on hover has to go away without moving the pointer (WCAG 1.4.13)
-  useEffect(() => {
-    const figure = figureRef.current;
-    const quiet = s['is-quiet'];
-    if (figure === null || quiet === undefined) return undefined;
-    const hide = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape' && figure.matches(':hover')) figure.classList.add(quiet);
-    };
-    const show = (): void => figure.classList.remove(quiet);
-    document.addEventListener('keydown', hide);
-    figure.addEventListener('pointerleave', show);
-    return () => {
-      document.removeEventListener('keydown', hide);
-      figure.removeEventListener('pointerleave', show);
-    };
-  }, []);
-
+export function Frame({
+  label,
+  data,
+  x,
+  series,
+  format,
+  marks: given = NO_MARKS,
+  height = 200,
+  legend = series.length > 1,
+  table = true,
+  xLabel,
+  tableLabel,
+  className,
+  scale,
+  mark,
+  under,
+  renderColumn,
+  empty,
+  ...own
+}: FrameProps) {
+  const locale = useLocale(own.locale);
+  const figureRef = useQuiet(s['is-quiet']);
   const hasRows = data.length > 0;
-  const state = stateOf(props, !hasRows);
+  const state = stateOf(own, !hasRows);
   const about = {
     className: cx(s['chart'], className),
     'aria-label': label,
-    'aria-busy': isShown(props.loading) && !isShown(props.error) ? ('true' as const) : undefined,
+    'aria-busy': isShown(own.loading) && !isShown(own.error) ? ('true' as const) : undefined,
     style: styleOf({ '--plot-height': `${height}px` }),
   };
   if (!hasRows && (state !== null || isShown(empty)))
@@ -155,6 +130,7 @@ export function Frame(props: FrameProps) {
   const writeAxis = axisWriterOf(locale, format, scale);
   const names = data.map((row) => nameOf(row, x));
   const values = valuesOf(data, series);
+  const marks = given.filter(({ value }) => Number.isFinite(value));
   const colors = series.map(({ color }, at) => colorOf(color, at));
   const [every, everyNarrow] = [
     namedEvery(names.length, NAMES),
@@ -162,18 +138,12 @@ export function Frame(props: FrameProps) {
   ];
   const key = (at: number): ReactElement => (
     <span
-      className={cx(s['key'], mark === 'line' && s['is-line'])}
+      className={cx(
+        s['key'],
+        mark === 'line' && s['is-line'],
+        mark === 'line' && series[at]?.dashed === true && s['is-dashed'],
+      )}
       style={styleOf({ '--mark': colors[at] ?? '' })}
-    />
-  );
-  const numbers = (
-    <DataTable
-      label={label}
-      xLabel={xLabel}
-      names={names}
-      series={series}
-      values={values}
-      write={write}
     />
   );
   return (
@@ -235,6 +205,20 @@ export function Frame(props: FrameProps) {
               </div>
             ))}
           </div>
+          {marks
+            .filter(({ value }) => value >= scale.min && value <= scale.max)
+            .map(({ label: name, value, color }) => (
+              <span
+                key={`${name} ${value}`}
+                className={s['mark']}
+                style={styleOf({
+                  bottom: `${placeOf(scale, value)}%`,
+                  ...(color === undefined ? {} : { '--mark': colorOf(color, 0) }),
+                })}
+              >
+                <span className={s['mark-name']}>{name}</span>
+              </span>
+            ))}
         </div>
         <div className={s['names']}>
           {names.map((name, row) => (
@@ -248,17 +232,15 @@ export function Frame(props: FrameProps) {
           ))}
         </div>
       </div>
-      {table ? (
-        <details>
-          <summary className={s['summary']}>{tableLabel ?? tableWordOf(locale)}</summary>
-          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a wide table can be moved with the keyboard too */}
-          <div className={s['scroll']} role="region" aria-label={label} tabIndex={0}>
-            {numbers}
-          </div>
-        </details>
-      ) : (
-        <div className={s['hidden']}>{numbers}</div>
-      )}
+      {marks.map(({ label: name, value }) => (
+        <div key={`${name} ${value}`} className={s['hidden']}>
+          {`${name}: ${write(value)}`}
+        </div>
+      ))}
+      <Numbers
+        isOpenable={table}
+        {...{ label, xLabel, tableLabel, locale, names, series, values, write }}
+      />
       {state}
     </figure>
   );

@@ -10,6 +10,7 @@ import { editorWordsOf, type MarkdownEditorWords } from './editorWords';
 import { coded, continued, led, linked, marked, type Edit, type Typed } from './edits';
 import { edit, isApple, isComposing, shortcutOf, typedOf, type FieldKeyEvent } from './field';
 import { Markdown, type MarkdownProps } from './markdown';
+import { onBarKey } from './toolbarKeys';
 
 import s from './markdownEditor.module.css';
 
@@ -29,32 +30,6 @@ const TOOLS: readonly EditTool[] = [
   { name: 'numberedList', run: (typed) => led(typed, 'ordered') },
   { name: 'taskList', run: (typed) => led(typed, 'task') },
 ];
-
-const MOVES: Partial<Record<string, 'next' | 'previous' | 'first' | 'last'>> = {
-  ArrowRight: 'next',
-  ArrowLeft: 'previous',
-  Home: 'first',
-  End: 'last',
-};
-
-/** In the row of buttons: the arrows, Home and End go to another button. Tab leaves the row. */
-function onBarKey(e: FieldKeyEvent): void {
-  const move = e.altKey || e.ctrlKey || e.metaKey ? undefined : MOVES[e.key];
-  if (move === undefined || !(e.currentTarget instanceof HTMLElement)) return;
-  const row = e.currentTarget;
-  const buttons = [...row.querySelectorAll<HTMLElement>('button:not(:disabled)')];
-  const active = row.ownerDocument.activeElement;
-  const at = active instanceof HTMLElement ? buttons.indexOf(active) : -1;
-  const isBack = (move === 'previous') !== (getComputedStyle(row).direction === 'rtl');
-  const step = move === 'next' || move === 'previous' ? (isBack ? -1 : 1) : 0;
-  const next =
-    step === 0
-      ? buttons.at(move === 'first' ? 0 : -1)
-      : buttons.at((at + step + buttons.length) % buttons.length);
-  if (next === undefined) return;
-  e.preventDefault();
-  next.focus();
-}
 
 export type MarkdownEditorProps = {
   /** The id of the text field, for a `<label>`. A `FormField` gives it: `(control) => <MarkdownEditor {...control} />`. */
@@ -132,6 +107,12 @@ export function MarkdownEditor({
     const now = fieldRef.current?.value ?? '';
     setOwn(now);
     onChange?.(now);
+  };
+  // A form was not sent because of this field. The browser goes to it and says why, which it cannot
+  // do with a hidden one: it would say nothing. It looks right after this event, before the next drawing
+  const onInvalid = (): void => {
+    if (fieldRef.current !== null) fieldRef.current.hidden = false;
+    setIsShown(false);
   };
   const onFieldKey = (e: FieldKeyEvent): void => {
     const field = fieldRef.current;
@@ -216,6 +197,7 @@ export function MarkdownEditor({
         hidden={isShown}
         {...typedText(text)}
         onInput={onInput}
+        onInvalid={onInvalid}
         onKeyDown={onFieldKey}
       />
       {isShown ? (

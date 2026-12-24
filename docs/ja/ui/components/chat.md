@@ -1,6 +1,6 @@
 # チャット
 
-アシスタントやほかの人との会話です。メッセージの一覧と、次のメッセージを書く入力欄でできています。部品は会話を描くだけで、どこにも送りません。メッセージはアプリが持ち、`onSend` でサーバーやモデルとやり取りして、できたメッセージを部品に渡します。
+アシスタントやほかの人との会話です。メッセージの一覧と、次のメッセージを書く入力欄でできています。部品は会話を描くだけで、どこにも送りません。メッセージはアプリが持ち、`onSend` でサーバーやモデルとやり取りして、できたメッセージを部品に渡します。リアクション、返信、既読など、人どうしのやり取りに要るものは[メッセージのやり取り](./messaging.md)にあります。
 
 ```tsx file=src/Assistant.tsx live=420
 import { Chat, ChatInput, ChatMessage, ChatMessages } from '@soroe/ui/react';
@@ -166,4 +166,4 @@ export default function WithFiles() {
 
 <!-- props: ChatSuggestions -->
 
-<!-- translated from: abd8d470d810 -->
+<!-- translated from: 09fa1ecbac43 -->

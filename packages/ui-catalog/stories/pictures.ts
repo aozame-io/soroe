@@ -63,3 +63,16 @@ export const CACTUS = picture(
 
 /** An address that gives no picture, without asking the network. */
 export const MISSING = 'data:image/png;base64,AAAA';
+/** A file in a format no browser shows. */
+export const UNKNOWN_FORMAT = 'data:image/x-soroe-sample;base64,AAAA';
+
+/** A person in front of a wall, drawn, 480 by 600: taller than the frame of an avatar. */
+export const PORTRAIT = picture(
+  480,
+  600,
+  '<rect width="480" height="600" fill="#d9e6f2"/><rect y="430" width="480" height="170" fill="#b7c9da"/>' +
+    '<path d="M90 600 Q90 400 240 400 T390 600Z" fill="#3b6ea5"/><rect x="205" y="330" width="70" height="90" rx="30" fill="#e9b999"/>' +
+    '<circle cx="240" cy="250" r="105" fill="#f2c9a7"/><path d="M135 240 Q140 120 240 125 T345 240 Q300 180 240 185 T135 240Z" fill="#4a3426"/>' +
+    '<circle cx="200" cy="255" r="10" fill="#33261d"/><circle cx="280" cy="255" r="10" fill="#33261d"/>' +
+    '<path d="M205 300 Q240 328 275 300" fill="none" stroke="#b5654a" stroke-width="7" stroke-linecap="round"/>',
+);

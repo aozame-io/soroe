@@ -198,6 +198,12 @@ export const zhShow = {
   'And how do I change the accent color?': '那强调色怎么改？',
   'Never mind, I found it.': '没事了，我找到了。',
   Message: '消息',
+  'Soroe is speaking': 'Soroe 正在说话',
+  'What was said': '对话记录',
+  'What is the weather like tomorrow?': '明天天气怎么样？',
+  'Tomorrow is sunny, with a high of 12 degrees.': '明天晴，最高气温 12 度。',
+  'The microphone is not allowed. Allow it for this site in the settings of the browser, then try again.':
+    '麦克风未获允许。请在浏览器设置中允许此网站使用麦克风，然后重试。',
   Places: '地点',
   'Two sails on the sea at dusk': '黄昏海面上的两面帆',
   'A row of houses in three colors': '一排三种颜色的房子',
@@ -215,6 +221,8 @@ export const zhShow = {
   'All talks': '所有讲座',
   'Scroll down, or go to the list: the talk goes on in the corner.':
     '向下滚动，或者去列表：讲座会在角落里继续。',
+  'A square on its way': '前进中的方块',
+  English: '英语',
   'Loading the orders': '正在加载订单',
   'The members could not be loaded.': '无法加载成员。',
   'The members still could not be loaded.': '仍然无法加载成员。',

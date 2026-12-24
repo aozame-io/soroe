@@ -49,6 +49,8 @@ export default function Fields() {
 - `SearchField`: Escape で空になります
 - `PasswordField`: ボタンを押すと、打った文字が見えます。パスワードマネージャーが働けるように、`autoComplete` を付けてください
 - `CodeField`: メールやメッセージで届いた数字。欄は 1 つなので、貼り付けも自動入力もできます
+- `PasswordStrength`: 入力している間の、新しいパスワードの強さ。`PasswordField` の下に出します。
+  [新しいパスワード](../screens/sign-in.md#a-new-password)を見てください
 
 ブラウザーが答えを知っていそうな欄には、`autoComplete` を付けてください（`name`、`email`、`street-address` など）。打つ手間が減りますし、WCAG でも求められています。
 
@@ -198,4 +200,4 @@ export default function Attachments() {
 
 <!-- props: UploadList Upload -->
 
-<!-- translated from: 867a88036951 -->
+<!-- translated from: 778931c7118a -->

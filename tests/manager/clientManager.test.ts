@@ -293,7 +293,8 @@ describe('manager', () => {
       parameters: {},
       storyGlobals: {},
     });
-    expect($('.soroe-panel-body').textContent).toContain('This story has no args');
+    // Another story's: whether this one has args is not known yet
+    expect($('.soroe-panel-body').textContent).toBe('Loading…');
     fromPreview({
       type: 'storyPrepared',
       id: 'components-button--secondary',

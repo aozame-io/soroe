@@ -137,15 +137,38 @@ const URL = /^https?:\/\/\S+$/u;
 /** Stands where the address goes, selected, so that typing or pasting replaces it. */
 const ADDRESS = 'url';
 
+/** Code between backticks, a sign behind a backslash, a backslash at the very end, or a bracket. */
+const LINK_SIGN = /(?<fence>`+)(?!`)[^]*?(?<!`)\k<fence>(?!`)|\\[^]|\\$|[[\]]/gu;
+
+/**
+ * The words of a link. Markdown takes brackets in them that come in pairs; with one alone, the link
+ * would end too early or not begin, and marked reads no pairs nested deep. Then each gets a backslash. One at the end gets another, or it
+ * would take the closing bracket.
+ */
+function linkWords(chosen: string): string {
+  let open = 0;
+  let isFlat = true;
+  for (const [sign] of chosen.matchAll(LINK_SIGN)) {
+    if (sign === '[') open += 1;
+    if (sign === ']') open -= 1;
+    if (open < 0 || open > 1) isFlat = false;
+  }
+  const isWhole = isFlat && open === 0;
+  return chosen.replaceAll(LINK_SIGN, (sign) =>
+    sign === '\\' || (!isWhole && (sign === '[' || sign === ']')) ? `\\${sign}` : sign,
+  );
+}
+
 /** A link around the selection. A selected address becomes the address, and the caret waits for the words. */
 export function linked({ text, start, end }: Typed): Edit {
   const chosen = text.slice(start, end);
   if (URL.test(chosen)) {
     return { from: start, to: end, insert: `[](${chosen})`, start: start + 1, end: start + 1 };
   }
-  const insert = `[${chosen}](${ADDRESS})`;
+  const inner = linkWords(chosen);
+  const insert = `[${inner}](${ADDRESS})`;
   if (chosen === '') return { from: start, to: end, insert, start: start + 1, end: start + 1 };
-  const at = start + chosen.length + 3;
+  const at = start + inner.length + 3;
   return { from: start, to: end, insert, start: at, end: at + ADDRESS.length };
 }
 

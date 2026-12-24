@@ -17,6 +17,26 @@ export type ChartSeries = {
   label: string;
   /** Left out, the series take the chart colors in order: the first is 1, the second 2. */
   color?: ChartColor;
+  /** In a line chart, a broken line: for what is not measured now, such as last month or a forecast. */
+  dashed?: boolean;
+};
+
+/** A number that matters, as a line across the plot. */
+export type ChartMark = {
+  value: number;
+  /** What it is, written on the line: `Goal`. */
+  label: string;
+  /** Left out, the color of the text. */
+  color?: ChartColor;
+};
+
+/** One thing with one number, for the charts without an axis. */
+export type ChartItem = {
+  /** Its name. */
+  label: string;
+  value: number;
+  /** One of the eight chart colors by its number, or any CSS color. */
+  color?: ChartColor;
 };
 
 /** How the numbers are written: options of `Intl.NumberFormat`, or your own function. */
@@ -72,11 +92,18 @@ export function stackOf(values: readonly (number | null)[]): (Part | null)[] {
 export const fromZero = (values: readonly (number | null)[]): (Part | null)[] =>
   values.map((to) => (to === null ? null : { from: 0, to }));
 
-type Ends = { min?: number | undefined; max?: number | undefined };
+type Ends = {
+  min?: number | undefined;
+  max?: number | undefined;
+  marks?: readonly ChartMark[] | undefined;
+};
 
 /** The axis for these parts. It has zero on it unless `min` or `max` say otherwise. */
 export function axisOf(rows: readonly (readonly (Part | null)[])[], ends: Ends = {}): Scale {
-  const all = rows.flat().flatMap((part) => (part === null ? [] : [part.from, part.to]));
+  const all = [
+    ...rows.flat().flatMap((part) => (part === null ? [] : [part.from, part.to])),
+    ...(ends.marks ?? []).map(({ value }) => value).filter((value) => Number.isFinite(value)),
+  ];
   const low = ends.min ?? Math.min(0, ...all);
   const high = ends.max ?? Math.max(0, ...all);
   return scaleOf(low, Math.max(low, high));
@@ -116,4 +143,17 @@ export const tableWordOf = (locale: string): string =>
 /** Which of `count` names are written under the axis: every one, or every second, third… */
 export function namedEvery(count: number, most: number): number {
   return Math.max(1, Math.ceil(count / most));
+}
+
+/** A number that can be a share of a whole: what is below zero, or no number, is none of it. */
+export const partOf = (value: number): number => (Number.isFinite(value) && value > 0 ? value : 0);
+
+/** From the lightest to the strongest color of a heatmap. */
+export const STEPS = 5;
+
+/** The step of a value between the least and the largest, from 1 to `STEPS`. */
+export function stepOf(value: number, low: number, high: number): number {
+  if (high <= low) return STEPS;
+  const at = Math.ceil(((value - low) / (high - low)) * STEPS);
+  return Math.min(STEPS, Math.max(1, at));
 }

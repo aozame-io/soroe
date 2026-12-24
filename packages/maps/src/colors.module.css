@@ -1,0 +1,18 @@
+/*
+ * The chart colors, in a fixed order: neighbors stay apart for people who see colors differently, and
+ * each is clear enough on the surface of its theme (3:1). The first is the accent of Soroe UI.
+ * They are tokens of this package: the design system has no charts, so it has no colors for them.
+ */
+/* stylelint-disable soroe/token-values -- チャートの 8 色と同じ値（packages/charts/src/colors.module.css。試験が同じであることを見る） */
+:root,
+[data-soroe-theme] {
+  --soroe-chart-1: light-dark(#5b5bd6, #8f8ff0);
+  --soroe-chart-2: light-dark(#d9541e, #e76624);
+  --soroe-chart-3: light-dark(#00907a, #00a888);
+  --soroe-chart-4: light-dark(#a87400, #d28e05);
+  --soroe-chart-5: light-dark(#d6478a, #e24d8b);
+  --soroe-chart-6: light-dark(#008a17, #0aac23);
+  --soroe-chart-7: light-dark(#257de0, #338ced);
+  --soroe-chart-8: light-dark(#e03a3c, #eb6263);
+}
+/* stylelint-enable soroe/token-values */

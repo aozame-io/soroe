@@ -69,14 +69,39 @@ export function BusyArea(props: BusyAreaProps) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!page || dialog === null) return undefined;
-    if (busy && !dialog.open) dialog.showModal();
-    else if (!busy && dialog.open) dialog.close();
-    const onEscape = (e: Event): void => {
+    if (!busy) {
+      if (dialog.open) dialog.close();
+      return undefined;
+    }
+    if (!dialog.open) dialog.showModal();
+    // Refusing `cancel` is not enough: the browser lets a page do that only so often, and closes the
+    // dialog on the third Escape. Stopped as a key, Escape never gets as far as `cancel`. On the
+    // document: a press beside the sign leaves the focus on the page
+    const onKey = (e: KeyboardEvent): void => {
+      const isElsewhere =
+        e.target instanceof Element && e.target !== document.body && !dialog.contains(e.target);
+      if (e.key !== 'Escape' || isElsewhere) return;
+      e.preventDefault();
+      if (!e.repeat) cancelRef.current?.();
+    };
+    // What still asks, such as the back button of a phone, and what no longer asks
+    const onAsk = (e: Event): void => {
       e.preventDefault();
       cancelRef.current?.();
     };
-    dialog.addEventListener('cancel', onEscape);
-    return () => dialog.removeEventListener('cancel', onEscape);
+    const onClosed = (): void => {
+      if (dialog.open) return;
+      dialog.showModal();
+      cancelRef.current?.();
+    };
+    document.addEventListener('keydown', onKey);
+    dialog.addEventListener('cancel', onAsk);
+    dialog.addEventListener('close', onClosed);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      dialog.removeEventListener('cancel', onAsk);
+      dialog.removeEventListener('close', onClosed);
+    };
   }, [busy, page]);
 
   const sign =

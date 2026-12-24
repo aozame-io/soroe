@@ -128,8 +128,8 @@ export type SwitchProps = Omit<
   'type' | 'role' | 'className' | 'size' | 'style'
 > &
   LookProps & {
-    /** The label. */
-    children: ReactNode;
+    /** The label. Left out only where something else names it, as the title of a `SettingRow`. */
+    children?: ReactNode;
     /**
      * The change is being saved: its knob turns, and a press does nothing until that is over. It
      * keeps the focus, which a `disabled` one loses.

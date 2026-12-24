@@ -114,15 +114,48 @@ describe('the whole page', () => {
       'Loading',
     ]);
   });
-  test('Escape does not close it by itself: it presses cancel, when there is one', async () => {
+  test('one press of Escape cancels once, and never reaches the `cancel` of the dialog', async () => {
     stubDialog();
-    const onCancel = mock();
+    const onCancel = mock((): void => undefined);
     draw(ui.BusyArea, { page: true, busy: true, label: 'Paying', onCancel });
     await flush(60);
-    const escape = fire(one('dialog'), 'cancel');
-    expect(escape.defaultPrevented).toBe(true);
+    expect(fire(one('dialog'), 'keydown', { key: 'Escape' }).defaultPrevented).toBe(true);
     expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(one('dialog').hasAttribute('open')).toBe(true);
+    // Held down it is still one press, and it goes on being stopped
+    const held = fire(one('dialog'), 'keydown', { key: 'Escape', repeat: true });
+    expect(held.defaultPrevented).toBe(true);
+    // A press beside the sign leaves the focus on the page
+    expect(fire(document.body, 'keydown', { key: 'Escape' }).defaultPrevented).toBe(true);
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    // Other keys, and what lies above it, such as a toast, are not its business
+    expect(fire(one('dialog'), 'keydown', { key: 'a' }).defaultPrevented).toBe(false);
+    const above = document.createElement('button');
+    document.body.append(above);
+    expect(fire(above, 'keydown', { key: 'Escape' }).defaultPrevented).toBe(false);
+    above.remove();
+    expect(onCancel).toHaveBeenCalledTimes(2);
+  });
+  test('asked in another way it cancels too, and closed all the same it opens again', async () => {
+    stubDialog();
+    const onCancel = mock((): void => undefined);
+    draw(ui.BusyArea, { page: true, busy: true, label: 'Paying', onCancel });
+    await flush(60);
+    const dialog = one('dialog');
+    expect(fire(dialog, 'cancel').defaultPrevented).toBe(true);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    // The word of an earlier closing comes late, when it is open again: nothing was asked
+    fire(dialog, 'close');
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    dialog.removeAttribute('open');
+    fire(dialog, 'close');
+    expect([dialog.hasAttribute('open'), onCancel.mock.calls.length]).toEqual([true, 2]);
+    // When it is over it closes for good, and listens no more
+    draw(ui.BusyArea, { page: true, busy: false, label: 'Paying', onCancel });
+    await flush(60);
+    fire(dialog, 'close');
+    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(fire(dialog, 'keydown', { key: 'Escape' }).defaultPrevented).toBe(false);
+    expect(onCancel).toHaveBeenCalledTimes(2);
     clear();
     draw(ui.BusyArea, { page: true, busy: true });
     await flush(60);

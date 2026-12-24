@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ChevronRightIcon } from '#icons';
-import type { ReactNode } from '#jsx';
+import { useEffect, useRef, type ReactNode } from '#jsx';
 
 import { Icon } from '../icon';
 
@@ -21,8 +21,23 @@ export type DisclosureProps = {
 /** Details that only some readers want, closed until asked for. Works without client JavaScript. */
 export function Disclosure({ title, level, name, open = false, children }: DisclosureProps) {
   const Title = level === undefined ? 'span' : (`h${level}` as const);
+  const ref = useRef<HTMLDetailsElement>(null);
+  // With a heading in its summary, NVDA said nothing when it opened or closed. `aria-expanded` makes it
+  // speak. Set here and not in the HTML: where no script runs, it would stay as it first was
+  useEffect(() => {
+    const details = ref.current;
+    const summary = details?.firstElementChild;
+    if (level === undefined || details === null || !summary) return undefined;
+    const tell = (): void => summary.setAttribute('aria-expanded', String(details.open));
+    tell();
+    details.addEventListener('toggle', tell);
+    return () => {
+      details.removeEventListener('toggle', tell);
+      summary.removeAttribute('aria-expanded');
+    };
+  }, [level]);
   return (
-    <details className={s['disclosure']} name={name} open={open}>
+    <details ref={ref} className={s['disclosure']} name={name} open={open}>
       <summary>
         <Icon name={ChevronRightIcon} />
         <Title>{title}</Title>

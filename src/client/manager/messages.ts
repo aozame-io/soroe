@@ -10,6 +10,7 @@ import {
 import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
+import { canvasArrived, previewFailed, previewStarted } from './canvas/canvasLoading';
 import { drawDevice } from './canvas/canvasSize';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
@@ -17,7 +18,6 @@ import { dispatchEvent, registry } from './registry';
 import { docsColors } from './settings/uiMode';
 import { diffArgs, state } from './state';
 import { isHeld } from './toolbar/autoplay';
-import { setCanvasLoading } from './ui';
 import { applyUrlGlobals, readUrl, syncUrl, urlArgsApplied } from './url';
 
 /** Storybook's default for `configureActions({ limit })`. */
@@ -55,6 +55,7 @@ export function resetStoryState(): void {
   state.argTypes = {};
   if (!keepActions) state.actions = [];
   state.play = undefined;
+  state.awaited = true;
   state.a11y = undefined;
   state.storyGlobals = {};
   state.source = undefined;
@@ -88,6 +89,7 @@ export function handlePreviewMessage(
   switch (msg.type) {
     case 'previewReady': {
       state.previewReady = true;
+      previewStarted(app);
       syncA11y(app, true);
       state.globalTypes = msg.globalTypes;
       state.initialGlobals = msg.initialGlobals;
@@ -117,6 +119,7 @@ export function handlePreviewMessage(
       urlArgsApplied();
       state.source = msg.source;
       state.error = undefined;
+      state.awaited = false;
       applyViewport();
       app.renderPanel();
       app.renderToolbar();
@@ -134,8 +137,12 @@ export function handlePreviewMessage(
       dispatchEvent(STORY_ARGS_UPDATED, [{ storyId: msg.id, args: msg.args }]);
       break;
     }
+    case 'previewFailed': {
+      previewFailed(app, msg.message);
+      break;
+    }
     case 'storyRendered': {
-      setCanvasLoading(false);
+      canvasArrived();
       state.renderMs = msg.ms;
       state.error = undefined;
       drawDevice();
@@ -144,7 +151,8 @@ export function handlePreviewMessage(
       break;
     }
     case 'storyError': {
-      setCanvasLoading(false);
+      canvasArrived();
+      state.awaited = false;
       state.error = { message: msg.message, stack: msg.stack };
       app.renderPanel();
       dispatchEvent(STORY_ERRORED, [{ title: msg.message, description: msg.stack ?? '' }]);
@@ -186,7 +194,7 @@ export function handlePreviewMessage(
       break;
     }
     case 'docsRendered': {
-      setCanvasLoading(false);
+      canvasArrived();
       // A page that finishes after another entry was opened says nothing about that one
       if (msg.id === state.selectedId && state.viewMode === 'docs') {
         state.renderMs = msg.ms;
