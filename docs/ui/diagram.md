@@ -98,8 +98,8 @@ again when the drawing is saved as `.drawio`. Only elements that do not belong t
 “Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
 like any others from then on: they can be moved, written on and joined. The text itself is not kept. It can be
 
-- a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram or an entity
-  relationship diagram
+- a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
+  relationship diagram or a sequence diagram
 - `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
   its columns, and each foreign key a line
 

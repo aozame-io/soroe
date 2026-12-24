@@ -82,7 +82,7 @@ export default function OpenPlan() {
 
 “文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。文本本身不会保留。可以使用的文本有：
 
-- [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图或 ER 图
+- [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图或时序图
 - SQL 的 `CREATE TABLE`，以及之后添加键的 `ALTER TABLE … ADD FOREIGN KEY`。每个表变成列出各列的方框，每个外键变成一条线
 
 写错的地方不会靠猜测补全：窗口会说明哪一行无法读取。编辑器不认识的形状名称会被忽略，Mermaid 图中的链接、图标、图片和主题也不会加入。
@@ -311,4 +311,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 112d035abbc8 -->
+<!-- translated from: a97fae5bb642 -->
