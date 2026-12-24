@@ -181,7 +181,12 @@ function Run({ steps, onEnd, step, onStep, onMissing, dim = true }: Omit<GuidePr
   const hasNext = action !== 'press' || target === undefined || isMissing;
   return (
     <div ref={homeRef} className={s['home']}>
-      <div {...MANUAL} ref={ringRef} className={cx(s['ring'], dim && s['is-dim'])} />
+      <div
+        {...MANUAL}
+        ref={ringRef}
+        data-guide-ring=""
+        className={cx(s['ring'], dim && s['is-dim'])}
+      />
       <div
         {...MANUAL}
         ref={cardRef}

@@ -42,7 +42,7 @@
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
 - `InstallSteps`：[可安装的网页应用](../installable.md#offer-to-install)
-- `Guide`、`GuideTips`：[屏幕上的引导](./guides.md)
+- `Guide`、`GuideEditor`、`GuideTips`：[屏幕上的引导](./guides.md)
 - `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
@@ -94,4 +94,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: fd9cb1115ceb -->
+<!-- translated from: a760d49924a7 -->

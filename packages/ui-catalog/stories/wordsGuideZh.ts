@@ -24,5 +24,7 @@ export const zhGuide = {
   'Four digits. It is on the back of your badge.': '四位数字，印在工牌背面。',
   'Once approved, only accounting can change it.': '批准之后，只有财务可以修改。',
   'Cost center': '成本中心',
+  'It takes a minute.': '一分钟就能完成。',
+  'Edit the guide': '编辑引导',
   Approve: '批准',
 };
