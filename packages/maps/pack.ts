@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { generateDtsBundle } from 'dts-bundle-generator';
 
 import { FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
-import { buildMaps, DATA } from './build';
+import { buildMaps, DATA, MAPS } from './build';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
@@ -77,10 +77,12 @@ const TEXTS = ['README.md', 'LICENSE'];
 const dataTypes = (name: string): string => `export declare const ${name}: {
   source: string;
   precision: number;
+  projection?: 'equal-earth' | 'equirectangular' | 'mercator' | 'conic';
   frame?: { west: number; south: number; east: number; north: number };
   insets?: readonly {
     from: { west: number; south: number; east: number; north: number };
     to: readonly [lon: number, lat: number];
+    scale?: number;
   }[];
   heading?: Readonly<Record<string, string>>;
   shapes: readonly {
@@ -92,10 +94,6 @@ const dataTypes = (name: string): string => `export declare const ${name}: {
   }[];
 };
 `;
-
-/** What a file of outlines gives: one map of its own name, and for Japan a second one. */
-const namesIn = (data: string): string[] =>
-  data === 'japan' ? [data, 'japanWithNorthernTerritories'] : [data];
 
 export async function packMaps(outdir: string): Promise<void> {
   await buildMaps(outdir);
@@ -148,7 +146,7 @@ export async function packMaps(outdir: string): Promise<void> {
     Bun.write(join(outdir, file), `${JSON.stringify(value, null, 2)}\n`);
   await Promise.all([
     ...DATA.map((data) =>
-      Bun.write(join(outdir, `${data}.d.ts`), namesIn(data).map(dataTypes).join('')),
+      Bun.write(join(outdir, `${data}.d.ts`), (MAPS[data] ?? []).map(dataTypes).join('')),
     ),
     write('package.json', manifest),
     // As in @soroe/ui: Bun 1.5 keeps every stylesheet when `sideEffects` is a list, so each folder says it

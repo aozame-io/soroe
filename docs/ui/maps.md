@@ -175,15 +175,16 @@ Without `center`, the middle is that of `focus`, so a frame around the Pacific i
 
 No flat map keeps everything the globe has. `projection` chooses what is kept:
 
-| `projection`            | What it keeps                                                              |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `equal-earth`           | Areas. A country is as large on the map as it is on the globe. The default |
-| `mollweide`             | Areas too, on an oval                                                      |
-| `winkel-tripel`         | Nothing exactly, and nothing is far off: the look of many atlases          |
-| `equirectangular`       | Degrees: longitude and latitude are a plain grid                           |
-| `mercator`              | Angles, as web maps do. Countries near the poles are far too large         |
-| `orthographic`          | The look of the globe from outside. One half of it is on the map           |
-| `azimuthal-equidistant` | Distances and directions from the middle, for the whole world on a disc    |
+| `projection`            | What it keeps                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `equal-earth`           | Areas. A country is as large on the map as it is on the globe. The default                                                        |
+| `mollweide`             | Areas too, on an oval                                                                                                             |
+| `winkel-tripel`         | Nothing exactly, and nothing is far off: the look of many atlases                                                                 |
+| `equirectangular`       | Degrees: longitude and latitude are a plain grid                                                                                  |
+| `mercator`              | Angles, as web maps do. Countries near the poles are far too large                                                                |
+| `conic`                 | Areas, and nearly the shape of one country. It is fitted to the latitudes of a map of one country, and is not for the whole world |
+| `orthographic`          | The look of the globe from outside. One half of it is on the map                                                                  |
+| `azimuthal-equidistant` | Distances and directions from the middle, for the whole world on a disc                                                           |
 
 For a map colored by numbers, keep `equal-earth` or `mollweide`: on the others, a large country far north takes more
 of the color than it should.
@@ -277,6 +278,57 @@ export default function Shops() {
   (with Okinawa). `fit="main"` leaves the far islands out of the frame, which `kanto` needs because of Tokyo's.
 - Lakes are not cut out: Lake Biwa is a part of Shiga.
 
+## The states and provinces of other countries
+
+Five more countries have a map like that of Japan, each with an import of its own, so an app carries only those it
+uses.
+
+| `map`                                           | Shapes                                                            | Codes                                                | `focus` also takes                                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `unitedStates` of `@soroe/maps/united-states`   | 50 states and the District of Columbia                            | ISO 3166-2: `US-CA`                                  | `northeast`, `midwest`, `south`, `west`                                                                     |
+| `china` of `@soroe/maps/china`                  | 31 provinces, regions and municipalities, Hong Kong and Macau     | ISO 3166-2: `CN-GD`                                  | `north-china`, `northeast-china`, `east-china`, `south-central-china`, `southwest-china`, `northwest-china` |
+| `unitedKingdom` of `@soroe/maps/united-kingdom` | Scotland, Wales, Northern Ireland and the nine regions of England | Office for National Statistics: `E12000007` (London) | `england`                                                                                                   |
+| `france` of `@soroe/maps/france`                | 18 regions                                                        | ISO 3166-2: `FR-IDF`                                 | `metropolitan`, `overseas`                                                                                  |
+| `germany` of `@soroe/maps/germany`              | 16 states                                                         | ISO 3166-2: `DE-BY`                                  |                                                                                                             |
+
+```tsx file=src/States.tsx live=460
+import { WorldMap } from '@soroe/maps/react';
+import { unitedStates } from '@soroe/maps/united-states';
+
+const customers = [
+  { state: 'US-CA', customers: 3900 },
+  { state: 'US-TX', customers: 3050 },
+  { state: 'US-FL', customers: 2250 },
+  { state: 'US-NY', customers: 1960 },
+  { state: 'US-WA', customers: 780 },
+  { state: 'US-HI', customers: 140 },
+  { state: 'US-AK', customers: 70 },
+];
+
+export default function States() {
+  return (
+    <WorldMap
+      label="Customers by state"
+      map={unitedStates}
+      data={customers}
+      country="state"
+      value="customers"
+      valueLabel="Customers"
+    />
+  );
+}
+```
+
+- The names are in English, Japanese and Chinese, and for France and Germany in the language of the country too.
+- These maps are drawn with the projection `conic`, which keeps the shape of a country as well as its area.
+  `projection` changes it.
+- What lies far away is in a frame of its own until you give a `focus`: Alaska (at less than a third of the scale) and
+  Hawaii, and the five overseas regions of France, each at a scale of its own. Do not compare areas between frames.
+- Puerto Rico, Guam and the other territories of the United States, New Caledonia and French Polynesia have country
+  codes of their own and are not on these maps. The Isle of Man and the Channel Islands are not part of the United
+  Kingdom.
+- The Great Lakes are cut out of the states around them. Smaller lakes are not.
+
 ## Choosing and zooming
 
 With `onSelect`, the countries are options. A click, <kbd>Enter</kbd> or <kbd>Space</kbd> calls it with the code
@@ -305,20 +357,28 @@ A country that is too small to see has a dot when it has data: Singapore, Malta,
 ## The outlines
 
 The outlines are [Natural Earth](https://www.naturalearthdata.com/) 5.1.1, "Admin 0 – Countries", and for
-Japan "Admin 1 – States, Provinces". Natural Earth is in the public domain: no permission and no credit is needed. `map.source` has its name, if you want to say it.
+the parts of one country "Admin 1 – States, Provinces". Natural Earth is in the public domain: no permission and no credit is needed. `map.source` has its name, if you want to say it.
 
-| Import                               | Made from                | Shapes | Size   | Gzipped |
-| ------------------------------------ | ------------------------ | ------ | ------ | ------- |
-| `light` of `@soroe/maps/light`       | 1:110m, small ones 1:50m | 242    | 46 KB  | 30 KB   |
-| `detailed` of `@soroe/maps/detailed` | 1:50m                    | 242    | 231 KB | 152 KB  |
-| `japan` of `@soroe/maps/japan`       | 1:10m                    | 47     | 38 KB  | 26 KB   |
+| Import                                          | Made from                | Shapes | Size   | Gzipped |
+| ----------------------------------------------- | ------------------------ | ------ | ------ | ------- |
+| `light` of `@soroe/maps/light`                  | 1:110m, small ones 1:50m | 242    | 46 KB  | 30 KB   |
+| `detailed` of `@soroe/maps/detailed`            | 1:50m                    | 242    | 231 KB | 152 KB  |
+| `japan` of `@soroe/maps/japan`                  | 1:10m                    | 47     | 38 KB  | 26 KB   |
+| `unitedStates` of `@soroe/maps/united-states`   | 1:10m                    | 51     | 51 KB  | 36 KB   |
+| `china` of `@soroe/maps/china`                  | 1:10m                    | 33     | 45 KB  | 31 KB   |
+| `unitedKingdom` of `@soroe/maps/united-kingdom` | 1:10m                    | 12     | 17 KB  | 12 KB   |
+| `france` of `@soroe/maps/france`                | 1:10m                    | 18     | 18 KB  | 12 KB   |
+| `germany` of `@soroe/maps/germany`              | 1:10m                    | 16     | 15 KB  | 11 KB   |
 
-`WorldMap` draws `light` unless you give `map`. An app that never imports `@soroe/maps/detailed` or
-`@soroe/maps/japan` does not carry them.
+`WorldMap` draws `light` unless you give `map`. An app carries only the other maps that it imports.
 To load it only on the page that shows one country, import it there with `import()`.
 
 In Natural Earth's prefectures, eight islands of Kagoshima (Amami Oshima and those around it, Nagashima and
 Shishijima) are counted in Okinawa or Kumamoto. `japan` has them in Kagoshima.
+
+The maps of the other countries have fewer corners than Natural Earth, and neighbors still share their borders. The
+areas of their shapes were compared with official ones. South Korea is missing because it did not pass: in Natural
+Earth, Busan and Gwangju have less than half of their area.
 
 ### Where a border is disputed
 
@@ -337,6 +397,9 @@ borders by who controls an area in fact (_de facto_), not by what is claimed. So
 - On the map of the prefectures, `japan` leaves out Etorofu, Kunashiri, Shikotan and the Habomai islands, which
   Russia controls and Japan claims. `japanWithNorthernTerritories`, from the same import, draws them as a part of
   Hokkaido, as maps made in Japan do. Both have the Senkaku islands in Okinawa, and neither has Takeshima.
+- On the map of China, `china` leaves out Taiwan, which the People's Republic of China claims and does not control.
+  `chinaWithTaiwan`, from the same import, has it as `CN-TW`, as maps made there do. In both, Aksai Chin is in China and
+  Arunachal Pradesh is not, and the islands of the South China Sea are too small and are not drawn.
 
 If your app needs another view, give it a map of your own. Natural Earth publishes its 1:10m countries from the
 point of view of about thirty countries, each as a file of its own.
@@ -411,4 +474,4 @@ line:
 ## What is not here
 
 Cities, roads, rivers and anything else that a map of streets has; points and lines of your own on the map; states
-and provinces of countries other than Japan as data (give your own, as above). For a map to find your way on, take a map service.
+and provinces of the countries that are not named above (give your own). For a map to find your way on, take a map service.

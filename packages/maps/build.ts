@@ -6,8 +6,8 @@
  * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
  *   without a bundler. In hono's, `MapStyles` draws the CSS
  * - `styles.css`: all the CSS in one file, to link by hand
- * - `light.js`, `detailed.js`, `japan.js`: the outlines of the world, and of the prefectures of Japan.
- *   They are the same for every framework, so there is one copy of each: the scripts above import
+ * - `light.js`, `detailed.js`, `japan.js`, `france.js`…: the outlines of the world, and of the parts of
+ *   one country. They are the same for every framework, so there is one copy of each: the scripts above import
  *   `light.js`, and an app imports the others when it wants them
  *
  * The framework and `@soroe/ui` stay imports: the app brings them, and the map read the locale from
@@ -17,6 +17,7 @@ import { basename, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { COUNTRIES } from '../../scripts/maps/countryList';
 import { fixNames, FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
 
 /** How the CSS gets to the page: the map import theirs, `MapStyles` draws it all, or neither. */
@@ -24,8 +25,19 @@ type Styles = 'import' | 'component' | 'none';
 
 const SRC = join(import.meta.dir, 'src');
 
-/** The outlines, by the name an app imports them by. */
-export const DATA = ['light', 'detailed', 'japan'] as const;
+/** The outlines by the name an app imports them by: the maps in each, the first with the name of its file. */
+export const MAPS: Readonly<Record<string, readonly [string, ...string[]]>> = {
+  light: ['light'],
+  detailed: ['detailed'],
+  japan: ['japan', 'japanWithNorthernTerritories'],
+  ...Object.fromEntries(
+    COUNTRIES.map(({ file, name, extra }) => [
+      file,
+      extra === undefined ? [name] : [name, extra.name],
+    ]),
+  ),
+};
+export const DATA = Object.keys(MAPS);
 
 /**
  * `data` is where the outlines are, seen from the script that is written: beside it, or one folder up.
@@ -141,9 +153,9 @@ export async function buildMaps(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
-    ...DATA.map((name) =>
-      outputs({ entrypoints: [join(SRC, 'data', `${name}.ts`)], naming: '[name].[ext]' }).then(
-        (files) => write(`${name}.js`, files.get(`${name}.js`) ?? ''),
+    ...Object.entries(MAPS).map(([name, [source]]) =>
+      outputs({ entrypoints: [join(SRC, 'data', `${source}.ts`)], naming: '[name].[ext]' }).then(
+        (files) => write(`${name}.js`, files.get(`${source}.js`) ?? ''),
       ),
     ),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),

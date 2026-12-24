@@ -26,6 +26,11 @@
     "./detailed": "./src/data/detailed.ts",
     "./hono": "./src/index.ts",
     "./japan": "./src/data/japan.ts",
+    "./united-states": "./src/data/unitedStates.ts",
+    "./china": "./src/data/china.ts",
+    "./united-kingdom": "./src/data/unitedKingdom.ts",
+    "./france": "./src/data/france.ts",
+    "./germany": "./src/data/germany.ts",
     "./light": "./src/data/light.ts",
     "./preact": "./src/index.ts",
     "./react": "./src/index.ts"

@@ -1,6 +1,12 @@
 /** What part of the map is in the frame: the whole world, a part of it, or one country. */
 import type { MapBox, MapData } from './geo/data';
-import { discOf, latitudesOf, projectionOf, type MapProjection } from './geo/project';
+import {
+  discOf,
+  latitudesOf,
+  projectionOf,
+  type MapProjection,
+  type Parallels,
+} from './geo/project';
 import {
   boxAround,
   latitudesIn,
@@ -52,11 +58,15 @@ export const regionOf = (focus: MapFocus | undefined): MapRegion | null =>
 /** The frame a map comes with, with the parts in it that a sheet has in an inset and a globe has not. */
 function wholeOf({ frame, insets = [] }: MapData): MapBox | undefined {
   if (frame === undefined) return undefined;
+  // Counted from the middle of the frame, so that a part across 180° is beside it
+  const middle = frame.west + spanOf(frame) / 2;
   const boxes = [frame, ...insets.map(({ from }) => from)];
+  const wests = boxes.map(({ west }) => wrap(west - middle));
+  const easts = boxes.map((box, at) => (wests[at] ?? 0) + spanOf(box));
   return {
-    west: Math.min(...boxes.map(({ west }) => west)),
+    west: middle + Math.min(...wests),
     south: Math.min(...boxes.map(({ south }) => south)),
-    east: Math.max(...boxes.map(({ east }) => east)),
+    east: middle + Math.max(...easts),
     north: Math.max(...boxes.map(({ north }) => north)),
   };
 }
@@ -160,8 +170,14 @@ export function tiltOf(
 }
 
 /** A frame in degrees as a rectangle on the sheet: the box around its edges, which may be curved. */
-function boxOf(frame: MapBox, projection: MapProjection, center: number, tilt: number): Box | null {
-  const flat = projectionOf(projection, tilt);
+function boxOf(
+  frame: MapBox,
+  projection: MapProjection,
+  center: number,
+  tilt: number,
+  parallels?: Parallels,
+): Box | null {
+  const flat = projectionOf(projection, tilt, parallels);
   const span = spanOf(frame);
   // Where the frame would go over the edge of the sheet, it ends there
   const west = span === 360 ? -180 : wrap(frame.west - center);
@@ -204,7 +220,7 @@ export function mainPieces(pieces: readonly Piece[]): Piece[] {
 }
 
 /** The whole world on the sheet. */
-export function worldBox(projection: MapProjection): Box {
+export function worldBox(projection: MapProjection, parallels?: Parallels): Box {
   const disc = discOf(projection);
   if (disc !== undefined) {
     // A little air, so that the line around the disc is whole
@@ -213,7 +229,7 @@ export function worldBox(projection: MapProjection): Box {
   }
   const [south, north] = latitudesOf(projection);
   return (
-    boxOf({ west: -180, south, east: 180, north }, projection, 0, 0) ?? {
+    boxOf({ west: -180, south, east: 180, north }, projection, 0, 0, parallels) ?? {
       x: 0,
       y: 0,
       width: 1,
@@ -241,11 +257,12 @@ export function frameBox(
   focus: MapFocus | undefined,
   fit: 'all' | 'main',
   tilt = 0,
+  parallels?: Parallels,
 ): Box {
-  const world = worldBox(projection);
+  const world = worldBox(projection, parallels);
   const frame = frameOf(focus);
   if (frame !== null) {
-    const box = boxOf(frame, projection, center, tilt);
+    const box = boxOf(frame, projection, center, tilt, parallels);
     return box === null || (spanOf(frame) === 360 && frame.north - frame.south >= 150)
       ? world
       : padded(box, world);

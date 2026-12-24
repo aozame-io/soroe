@@ -165,15 +165,16 @@ export default function Pacific() {
 
 平らな地図は、地球のすべてをそのまま写すことができません。何をそのままにするかを `projection` で選びます。
 
-| `projection`            | 変わらないもの                                                 |
-| ----------------------- | -------------------------------------------------------------- |
-| `equal-earth`           | 面積。国は地図の上でも地球の上と同じ広さになる。既定           |
-| `mollweide`             | これも面積。だ円の地図（モルワイデ図法）                       |
-| `winkel-tripel`         | 正確なものは無いが、どれも大きくはずれない。地図帳でよく見る形 |
-| `equirectangular`       | 度。経度と緯度がそのまま格子になる                             |
-| `mercator`              | 角度。ウェブの地図と同じ。極に近い国は大きくなりすぎる         |
-| `orthographic`          | 地球を外から見た形。地図に出るのは地球の半分                   |
-| `azimuthal-equidistant` | 真ん中からの距離と方角。世界の全体が円に入る（正距方位図法）   |
+| `projection`            | 変わらないもの                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `equal-earth`           | 面積。国は地図の上でも地球の上と同じ広さになる。既定                                     |
+| `mollweide`             | これも面積。だ円の地図（モルワイデ図法）                                                 |
+| `winkel-tripel`         | 正確なものは無いが、どれも大きくはずれない。地図帳でよく見る形                           |
+| `equirectangular`       | 度。経度と緯度がそのまま格子になる                                                       |
+| `mercator`              | 角度。ウェブの地図と同じ。極に近い国は大きくなりすぎる                                   |
+| `conic`                 | 面積と、1 つの国のおおよその形。1 つの国の地図の緯度に合わせるので、世界全体には向かない |
+| `orthographic`          | 地球を外から見た形。地図に出るのは地球の半分                                             |
+| `azimuthal-equidistant` | 真ん中からの距離と方角。世界の全体が円に入る（正距方位図法）                             |
 
 数で塗る地図では `equal-earth` か `mollweide` にしてください。ほかの方法では、北のほうにある大きい国が本来より多くの色を占めます。
 
@@ -263,6 +264,54 @@ export default function Shops() {
   `fit="main"` を付けると、遠い島は枠に入りません。`kanto` には東京都の島があるので、付けないと枠が広くなります。
 - 湖はくり抜いていません。琵琶湖は滋賀県の一部として塗られます。
 
+## ほかの国の州や省 {#the-states-and-provinces-of-other-countries}
+
+日本と同じような地図が、あと 5 つの国にあります。import は国ごとに分かれていて、アプリには使う国の地図だけが入ります。
+
+| `map`                                           | 形                                                                  | コード                                      | `focus` に書ける地方の名前                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `@soroe/maps/united-states` の `unitedStates`   | 50 州とワシントン D.C.                                              | ISO 3166-2。`US-CA`                         | `northeast`、`midwest`、`south`、`west`                                                                     |
+| `@soroe/maps/china` の `china`                  | 31 の省、自治区、直轄市と、香港、マカオ                             | ISO 3166-2。`CN-GD`                         | `north-china`、`northeast-china`、`east-china`、`south-central-china`、`southwest-china`、`northwest-china` |
+| `@soroe/maps/united-kingdom` の `unitedKingdom` | スコットランド、ウェールズ、北アイルランドと、イングランドの 9 地域 | イギリス国家統計局。`E12000007`（ロンドン） | `england`                                                                                                   |
+| `@soroe/maps/france` の `france`                | 18 の地域圏                                                         | ISO 3166-2。`FR-IDF`                        | `metropolitan`（本土）、`overseas`（海外）                                                                  |
+| `@soroe/maps/germany` の `germany`              | 16 州                                                               | ISO 3166-2。`DE-BY`                         |                                                                                                             |
+
+```tsx file=src/States.tsx live=460
+import { WorldMap } from '@soroe/maps/react';
+import { unitedStates } from '@soroe/maps/united-states';
+
+const customers = [
+  { state: 'US-CA', customers: 3900 },
+  { state: 'US-TX', customers: 3050 },
+  { state: 'US-FL', customers: 2250 },
+  { state: 'US-NY', customers: 1960 },
+  { state: 'US-WA', customers: 780 },
+  { state: 'US-HI', customers: 140 },
+  { state: 'US-AK', customers: 70 },
+];
+
+export default function States() {
+  return (
+    <WorldMap
+      label="Customers by state"
+      map={unitedStates}
+      data={customers}
+      country="state"
+      value="customers"
+      valueLabel="Customers"
+    />
+  );
+}
+```
+
+- 名前は英語、日本語、中国語でデータに入っています。フランスとドイツには、その国の言葉の名前もあります。
+- どの地図も `conic` の図法で描きます。面積だけでなく、国の形もほぼそのまま保てる図法です。`projection` で変えられます。
+- 遠く離れた所は、`focus` を付けるまで別の枠に描きます。アラスカ（縮尺は 3 分の 1 より小さい）とハワイ、フランスの海外の 5 地域圏です。
+  フランスの枠は縮尺が 1 つずつ違うので、枠をまたいで広さを比べることはできません。
+- プエルトリコやグアムなどのアメリカの領土、ニューカレドニア、フランス領ポリネシアには国としてのコードがあり、これらの地図には入っていません。
+  マン島とチャンネル諸島は、イギリスの一部ではないので入っていません。
+- 五大湖は、周りの州からくり抜いてあります。それより小さい湖はくり抜いていません。
+
 ## 選ぶ、拡大する {#choosing-and-zooming}
 
 `onSelect` を付けると、国は選べる項目になります。クリックするか、<kbd>Enter</kbd> か <kbd>Space</kbd> を押すと、国のコードと行を渡して呼ばれます。
@@ -287,22 +336,29 @@ export default function Shops() {
 
 ## 輪郭 {#the-outlines}
 
-輪郭は [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 の「Admin 0 – Countries」で、日本の都道府県は
+輪郭は [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 の「Admin 0 – Countries」で、1 つの国の州や県は
 「Admin 1 – States, Provinces」です。Natural Earth はパブリックドメインなので、
 許可もクレジットも要りません。名前を出したいときは `map.source` に入っています。
 
-| import                               | 元のデータ               | 形の数 | 大きさ | gzip 後 |
-| ------------------------------------ | ------------------------ | ------ | ------ | ------- |
-| `@soroe/maps/light` の `light`       | 1:110m。小さい国は 1:50m | 242    | 46 KB  | 30 KB   |
-| `@soroe/maps/detailed` の `detailed` | 1:50m                    | 242    | 231 KB | 152 KB  |
-| `@soroe/maps/japan` の `japan`       | 1:10m                    | 47     | 38 KB  | 26 KB   |
+| import                                          | 元のデータ               | 形の数 | 大きさ | gzip 後 |
+| ----------------------------------------------- | ------------------------ | ------ | ------ | ------- |
+| `@soroe/maps/light` の `light`                  | 1:110m。小さい国は 1:50m | 242    | 46 KB  | 30 KB   |
+| `@soroe/maps/detailed` の `detailed`            | 1:50m                    | 242    | 231 KB | 152 KB  |
+| `@soroe/maps/japan` の `japan`                  | 1:10m                    | 47     | 38 KB  | 26 KB   |
+| `@soroe/maps/united-states` の `unitedStates`   | 1:10m                    | 51     | 51 KB  | 36 KB   |
+| `@soroe/maps/china` の `china`                  | 1:10m                    | 33     | 45 KB  | 31 KB   |
+| `@soroe/maps/united-kingdom` の `unitedKingdom` | 1:10m                    | 12     | 17 KB  | 12 KB   |
+| `@soroe/maps/france` の `france`                | 1:10m                    | 18     | 18 KB  | 12 KB   |
+| `@soroe/maps/germany` の `germany`              | 1:10m                    | 16     | 15 KB  | 11 KB   |
 
-`map` を渡さなければ、`WorldMap` は `light` を描きます。`@soroe/maps/detailed` や `@soroe/maps/japan` を import しないアプリには、
-それらの地図は入りません。
+`map` を渡さなければ、`WorldMap` は `light` を描きます。ほかの地図は、import したものだけがアプリに入ります。
 1 つの国を見せるページでだけ読み込むには、そのページで `import()` を使って読み込みます。
 
 Natural Earth の都道府県では、鹿児島県の 8 つの島（奄美大島とその周りの島、長島、獅子島）が沖縄県か熊本県に入っています。
 `japan` では鹿児島県に直してあります。
+
+ほかの国の地図は、Natural Earth より点を減らしてあります。隣り合う州の境は、減らしたあとも同じ線です。それぞれの形の面積は、公式の面積と比べて確かめました。
+韓国の地図が無いのは、この確認に通らなかったからです。Natural Earth では、釜山と光州の面積が実際の半分もありません。
 
 ### 国境に争いのある所 {#where-a-border-is-disputed}
 
@@ -319,6 +375,9 @@ Soroe はどの国境についても立場を取りません。輪郭は Natural
 - 都道府県の地図では、ロシアが治め、日本が領有を主張している択捉島、国後島、色丹島、歯舞群島を `japan` は描きません。
   同じ所から import できる `japanWithNorthernTerritories` は日本で作られる地図と同じように北海道の一部として描きます。
   尖閣諸島はどちらでも沖縄県に入っていて、竹島はどちらにもありません。
+- 中国の地図では、中華人民共和国が領有を主張し、治めてはいない台湾を `china` は描きません。同じ所から import できる `chinaWithTaiwan` は、
+  中国で作られる地図と同じように、台湾を `CN-TW` として描きます。どちらの地図でも、アクサイチンは中国に入り、アルナーチャル・プラデーシュは入りません。
+  南シナ海の島は小さいので、どちらにも描かれません。
 
 別の見方が要るアプリでは、自分の地図を渡してください。Natural Earth は 1:10m の国のデータを、およそ 30 の国それぞれの見方で、別々のファイルとして出しています。
 
@@ -386,7 +445,7 @@ export function Regions({ rows }) {
 
 ## ここに無いもの {#what-is-not-here}
 
-都市、道路、川など、街の地図にあるものはありません。地図の上に自分の点や線を置くこともできません。日本以外の国の州や省のデータも入っていません（上のように自分のデータを渡します）。
+都市、道路、川など、街の地図にあるものはありません。地図の上に自分の点や線を置くこともできません。上に挙げていない国の州や省のデータも入っていません（自分のデータを渡します）。
 道を調べるための地図には、地図のサービスを使ってください。
 
-<!-- translated from: 6bc45d1962e1 -->
+<!-- translated from: 87e1f3f0af84 -->

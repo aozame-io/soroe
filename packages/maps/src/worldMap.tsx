@@ -6,7 +6,7 @@ import { useLocale } from '#soroe-ui';
 import { cx, styleOf } from './cx';
 import { light } from './data/light';
 import { insetsOf } from './geo/insets';
-import { discOf } from './geo/project';
+import { discOf, parallelsOf } from './geo/project';
 import { rimOf } from './geo/round';
 import { drawShapes } from './geo/shapes';
 import { paintOf, writerOf, type MapRow } from './paint';
@@ -65,9 +65,9 @@ export function WorldMap({
   fit = 'all',
   only = false,
   center,
-  projection = 'equal-earth',
   aspect,
   map = light,
+  projection = map.projection ?? 'equal-earth',
   markers = 'data',
   zoom = false,
   turn = zoom,
@@ -110,7 +110,8 @@ export function WorldMap({
     () => (isFitted ? drawShapes(map, projection, start.lon, start.lat) : null),
     [isFitted, map, projection, start.lon, start.lat],
   );
-  const natural = frameBox(begun ?? drawn, projection, start.lon, focus, fit, start.lat);
+  const parallels = parallelsOf(map.frame);
+  const natural = frameBox(begun ?? drawn, projection, start.lon, focus, fit, start.lat, parallels);
   const frame = shaped(natural, aspect ?? Math.max(1, natural.width / natural.height));
   const view = useView(frame, maxZoom, zoom, svgRef, isTurning);
 

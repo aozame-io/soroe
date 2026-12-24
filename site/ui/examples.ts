@@ -129,7 +129,7 @@ if (Example !== undefined && container !== null) {
             path: join(charts, `${basename(path)}.server.js`),
           }));
           // 地図のデータ（light・detailed・japan）は、フレームワークによらない 1 つのファイル
-          build.onResolve({ filter: /^@soroe\/maps\/\w+$/u }, ({ path }) => ({
+          build.onResolve({ filter: /^@soroe\/maps\/[\w-]+$/u }, ({ path }) => ({
             path: join(
               maps,
               MAP_DATA.some((name) => name === basename(path))

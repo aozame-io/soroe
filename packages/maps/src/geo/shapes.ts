@@ -2,8 +2,8 @@
 import { decodeRings, type Point } from './codec';
 import { placeRing, unwrap } from './cut';
 import type { MapData, MapShape } from './data';
-import { shiftOf, type Inset } from './insets';
-import { discOf, projectionOf, type MapProjection } from './project';
+import { insetOf, type Inset } from './insets';
+import { discOf, parallelsOf, projectionOf, type MapProjection } from './project';
 import { placeOnDisc, rimOf } from './round';
 
 /** A rectangle on the sheet. */
@@ -121,20 +121,18 @@ export function drawShapes(
   tilt = 0,
   insets: readonly Inset[] = [],
 ): DrawnShape[] {
-  const flat = projectionOf(projection);
+  const sheet = projectionOf(projection, tilt, parallelsOf(map.frame));
   const isRound = discOf(projection) !== undefined;
   // A unit of the sheet is a twenty-fifth of a degree: enough for countries, too coarse for the parts
   // of one, whose outlines are written with more decimals
   const grid = 10 ** Math.max(0, map.precision - 2);
   const drawRing = (ring: readonly Point[]): (Drawn | null)[] => {
     if (isRound) return [drawRound(ring, projection, center, tilt, grid)];
-    const [dx, dy] = shiftOf(ring, insets);
-    return placeRing(ring, center).map((piece) =>
+    const inset = insetOf(ring, insets);
+    const flat = inset?.flat ?? sheet;
+    return placeRing(ring, inset?.center ?? center).map((piece) =>
       draw(
-        piece.map(([lon, lat]) => {
-          const [x, y] = flat(lon, lat);
-          return [x + dx, y + dy];
-        }),
+        piece.map(([lon, lat]) => flat(lon, lat)),
         grid,
       ),
     );

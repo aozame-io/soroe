@@ -1115,12 +1115,12 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '只绘制 `focus` 中的内容：列出的国家，或该地区的国家。',
   'What is in the middle of the map: a longitude (`150`), the code of a country (`JP`), or a place (`[139.7, 35.7]`: longitude, latitude). A flat map takes the meridian and is cut open on the other side of the globe; a round one has the place itself in its middle. Left out: the middle of `focus`, or Greenwich.':
     '地图正中的内容：经度（`150`）、国家代码（`JP`）或一个地点（`[139.7, 35.7]`，先经度后纬度）。平面地图取其经线，并在地球的另一侧切开；圆形地图以该地点为正中。省略时为 `focus` 的中央，没有 `focus` 时为格林尼治。',
-  'How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, `equal-earth`, which keeps the areas.':
-    '把地球展平的方式：平面的有 `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator`，圆形的有 `orthographic`（从外面看地球）和 `azimuthal-equidistant`（到中心的距离准确）。省略时为保持面积的 `equal-earth`。',
+  'How the globe is laid flat: as a sheet (`equal-earth`, `mollweide`, `winkel-tripel`, `equirectangular`, `mercator`, `conic` for one country) or round (`orthographic`, the globe from outside; `azimuthal-equidistant`, distances from the middle). Left out, that of `map`, or `equal-earth`, which keeps the areas.':
+    '把地球展平的方式：平面的有 `equal-earth`、`mollweide`、`winkel-tripel`、`equirectangular`、`mercator` 和适合单个国家的 `conic`，圆形的有 `orthographic`（从外面看地球）和 `azimuthal-equidistant`（到中心的距离准确）。省略时为 `map` 自带的方式，没有则为保持面积的 `equal-earth`。',
   'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
     '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
-  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the prefectures of Japan (`japan` of `@soroe/maps/japan`), or your own.':
-    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`、日本的都道府县（`@soroe/maps/japan` 的 `japan`），或你自己的数据。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, the parts of one country (`japan` of `@soroe/maps/japan`), or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`、一个国家的州或省（如 `@soroe/maps/japan` 的 `japan`），或你自己的数据。',
   'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
     '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
   'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
