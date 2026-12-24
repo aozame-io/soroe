@@ -23,6 +23,7 @@ describe('manager state', () => {
       review: false,
       reviews: {},
       serverChannel: false,
+      share: undefined,
     });
   });
 

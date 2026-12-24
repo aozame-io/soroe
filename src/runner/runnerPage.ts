@@ -218,6 +218,13 @@ export function startBrowser(browser: string | undefined): { close: () => void }
   return { close: () => view?.close() };
 }
 
+/** A page of the browser that shows something else than a catalog. */
+export async function openPage(url: string, browser: string | undefined): Promise<Bun.WebView> {
+  const view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+  await view.navigate(url);
+  return view;
+}
+
 export async function openView(
   url: string,
   browser: string | undefined,
