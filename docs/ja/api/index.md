@@ -28,6 +28,7 @@
 | `@soroe/soroe/blocks`                                  | MDX 用の Doc blocks                                                                               | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest プラグイン                                                                                 | `@storybook/addon-vitest`             |
 | `@soroe/soroe/bun-test`                                | `testAllStories`、`testStories`                                                                   | —                                     |
+| `@soroe/soroe/playwright`                              | `gotoStory`（Playwright のテスト用）                                                              | —                                     |
 | `@soroe/soroe/<renderer>`                              | `react`、`preact`、`vue`、`svelte`、`lit`、`hono`、`vanilla` のレンダラー                         | `@storybook/<renderer>`               |
 | `@soroe/soroe/plugins/vue`、`/plugins/svelte`          | `.vue` と `.svelte` の Bun プラグイン                                                             | —                                     |
 | `@soroe/soroe/nextjs`、`/nuxt`、`/sveltekit`、`/astro` | フレームワークのプリセット・プラグイン・モック                                                    | `@storybook/nextjs` など              |
@@ -37,4 +38,4 @@
 `@soroe/soroe` 自体がエクスポートする `fn`、`find`、`type`、`waitFor`、`assert`、`sleep` は、互換のために残している古い
 ヘルパーです。新しいコードでは、`storybook/test` を使うのと同じように `@soroe/soroe/test` のものを使ってください。
 
-<!-- translated from: 79d726eaaba6 -->
+<!-- translated from: f1e4182851c6 -->

@@ -212,6 +212,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Place to drop files', have: 'DropZone', aria: 'DropZone', mantine: 'Dropzone' },
     { title: 'Files of a storage', have: 'FileBrowser' },
     { title: 'File over the whole window', have: 'FilePreview' },
+    { title: 'What is in a file', have: 'FileContent' },
     { title: 'Sign of a file', have: 'FileThumbnail' },
     { title: 'Look into a font', have: 'FontViewer' },
     { title: 'Bar for what is chosen', have: 'SelectionBar' },

@@ -112,6 +112,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Place to drop files': 'ファイルを落とす場所',
   'Files of a storage': 'ストレージのファイル',
   'File over the whole window': 'ウィンドウいっぱいのファイル',
+  'What is in a file': 'ファイルの中身',
   'Sign of a file': 'ファイルの印',
   'Look into a font': 'フォントの中身を見る',
   'Bar for what is chosen': '選んだものの操作',

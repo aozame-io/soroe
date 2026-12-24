@@ -18,6 +18,8 @@ export const FILES_JA: Readonly<Record<string, string>> = {
   Downloading: 'ダウンロード中',
   Characters: '文字の一覧',
   Details: '詳細',
+  Viewers: 'ビューアーで開く',
+  'Too Large': '大きすぎるファイル',
 };
 
 export const FILES_ZH: Readonly<Record<string, string>> = {
@@ -38,4 +40,6 @@ export const FILES_ZH: Readonly<Record<string, string>> = {
   Downloading: '下载中',
   Characters: '字符列表',
   Details: '详细信息',
+  Viewers: '用查看器打开',
+  'Too Large': '过大的文件',
 };

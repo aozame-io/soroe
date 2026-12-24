@@ -55,7 +55,7 @@
 ## データを見せる {#show-data}
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
-- `FileBrowser`、`FilePreview`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
+- `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
 - `FontViewer`: [フォント](./fonts.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
@@ -83,4 +83,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: aa8b0f4598ea -->
+<!-- translated from: c5170a3947ae -->

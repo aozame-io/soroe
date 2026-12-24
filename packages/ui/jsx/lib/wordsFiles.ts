@@ -23,6 +23,9 @@ export type FileWords = {
   previousFile: string;
   nextFile: string;
   noPreview: string;
+  /** FileContent: a file that did not come, and one with more bytes than its viewer takes. */
+  fileFailed: string;
+  fileTooLarge: string;
 };
 
 const plural = (count: number, one: string): string =>
@@ -56,6 +59,8 @@ export const enFiles: FileWords = {
   previousFile: 'Previous file',
   nextFile: 'Next file',
   noPreview: 'There is no preview for this file.',
+  fileFailed: 'The file could not be loaded.',
+  fileTooLarge: 'This file is too large to show here.',
 };
 
 export const jaFiles: FileWords = {
@@ -86,6 +91,8 @@ export const jaFiles: FileWords = {
   previousFile: '前のファイル',
   nextFile: '次のファイル',
   noPreview: 'このファイルはプレビューできません。',
+  fileFailed: 'ファイルを読み込めませんでした。',
+  fileTooLarge: 'このファイルは大きすぎるため、ここでは表示できません。',
 };
 
 export const zhHansFiles: FileWords = {
@@ -116,4 +123,6 @@ export const zhHansFiles: FileWords = {
   previousFile: '上一个文件',
   nextFile: '下一个文件',
   noPreview: '此文件无法预览。',
+  fileFailed: '无法加载文件。',
+  fileTooLarge: '此文件过大，无法在此显示。',
 };
