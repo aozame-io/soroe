@@ -9,6 +9,7 @@ import { command } from '../command';
 import { Icon } from '../icon';
 import { useWords } from './context';
 import { useDecoded, type ImageDecode } from './imageDecode';
+import { useKeptFocus } from './keepFocus';
 import { useChange } from './useChange';
 
 import s from './image.module.css';
@@ -113,6 +114,7 @@ function useLoading(src: string) {
 export function Image(props: ImageProps) {
   const { src, alt, ratio, fit = 'cover', width, height, caption, zoom = false, className } = props;
   const words = useWords();
+  const keptRef = useKeptFocus();
   const id = useId();
   const { imgRef, is: loading, setState } = useLoading(src);
   const decoded = useDecoded(src, props.decode);
@@ -161,7 +163,7 @@ export function Image(props: ImageProps) {
       style={ratio === undefined ? undefined : { aspectRatio: String(ratio) }}
     >
       {is === 'failed' ? (
-        <div className={s['failed']}>
+        <div ref={keptRef} className={s['failed']}>
           {props.fallback ?? [
             <Icon key="icon" name={ImageIcon} />,
             alt === '' ? null : <span key="alt">{alt}</span>,

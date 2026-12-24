@@ -150,9 +150,13 @@ describe('while a picture loads and when it does not', () => {
     fire('error');
     await flush(60);
     expect(one('.soroe-failed button').textContent).toBe('Try again');
+    one('.soroe-failed button').focus();
     one('.soroe-failed button').click();
     await flush(60);
     expect([img().getAttribute('src'), all('.soroe-failed').length]).toEqual([SRC, 0]);
+    // The button is gone, and the focus is at the picture
+    expect(document.activeElement?.contains(img())).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
     expect(onRetry).toHaveBeenCalledTimes(1);
     fire('error');
     await flush(60);

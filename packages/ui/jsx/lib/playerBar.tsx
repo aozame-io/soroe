@@ -16,6 +16,7 @@ import { Button, IconButton } from '../button';
 import { lookOf, type LookProps } from '../look';
 import { useWords } from './context';
 import { Cover } from './cover';
+import { useKeptFocus } from './keepFocus';
 import { VisuallyHidden } from './layout';
 import { MediaSeek } from './mediaSeek';
 import { MediaVolume } from './mediaVolume';
@@ -90,13 +91,14 @@ export function Transport({ player, large = false }: { player: Player; large?: b
  */
 export function PlayerStatus({ player, error }: { player: Player; error?: ReactNode }) {
   const words = useWords();
+  const keptRef = useKeptFocus();
   const { state, controls } = player;
   const failed = error ?? (state.error === undefined ? undefined : words.cannotPlay);
   return (
     <>
       <VisuallyHidden status>{state.waiting ? words.buffering : ''}</VisuallyHidden>
       {failed === undefined ? null : (
-        <span className={s['error']} role="status">
+        <span ref={keptRef} className={s['error']} role="status">
           <span>{failed}</span>
           <Button size="s" onClick={controls.retry}>
             {words.retry}

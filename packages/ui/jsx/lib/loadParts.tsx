@@ -7,6 +7,7 @@ import { cx } from '../../src/dom';
 import { Button } from '../button';
 import { Icon } from '../icon';
 import { useWords } from './context';
+import { useKeptFocus } from './keepFocus';
 import type { LoadState } from './loadState';
 import { Spinner } from './progress';
 
@@ -28,8 +29,12 @@ export type LoadingProps = {
  */
 export function Loading({ children, now = false, block = false, className }: LoadingProps) {
   const words = useWords();
+  const ref = useKeptFocus();
   return (
-    <div className={cx(s['load'], block && s['is-block'], !now && s['is-late'], className)}>
+    <div
+      ref={ref}
+      className={cx(s['load'], block && s['is-block'], !now && s['is-late'], className)}
+    >
       <Spinner />
       <span role="status">{children ?? words.loading}</span>
     </div>
@@ -57,8 +62,12 @@ export type LoadErrorProps = {
 export function LoadError(props: LoadErrorProps) {
   const words = useWords();
   const { children, onRetry, retryLabel = words.retry, block = false, alert = false } = props;
+  const ref = useKeptFocus();
   return (
-    <div className={cx(s['load'], s['is-error'], block && s['is-block'], props.className)}>
+    <div
+      ref={ref}
+      className={cx(s['load'], s['is-error'], block && s['is-block'], props.className)}
+    >
       <Icon name={CircleXIcon} />
       <span role={alert ? 'alert' : 'status'}>{children}</span>
       {onRetry === undefined ? null : (
@@ -88,9 +97,13 @@ export type LoadLineProps = {
 export function LoadLine(props: LoadLineProps) {
   const { state, onRetry, block = false, inline = false, inRow = false } = props;
   const words = useWords();
+  const ref = useKeptFocus();
   if (state.said === null) return null;
   return (
     <div
+      // Another one while it loads again: the focus goes on to it from the button
+      key={state.isFailed ? 'failed' : 'loading'}
+      ref={ref}
       className={cx(
         s['load'],
         state.isFailed ? s['is-error'] : s['is-late'],

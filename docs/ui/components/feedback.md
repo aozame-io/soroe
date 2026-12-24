@@ -379,6 +379,7 @@ Components that show fetched content take the same props, so you do not put anyt
 - With nothing there yet, the line takes the place of the content. With some already there, they stay as they are and the line follows
   them: nothing is taken away or dimmed while more comes
 - An error counts before loading: take the error away when you try again. `empty` only shows when nothing is loading and nothing failed
+- When `Try again` goes away, the keyboard focus goes on to what says that it loads, and then to the content. An app that moves the focus itself has the last word
 - The component sets `aria-busy` and says the words once to screen readers. In a `ComboBox`, a `RichSelect` and a `CommandPalette` the
   focus stays in the field, and Enter tries again while nothing is under the arrows
 

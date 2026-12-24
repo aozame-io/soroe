@@ -1,5 +1,5 @@
 /** Which key sends a message, and how a list follows its end. */
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, mock, spyOn, test } from 'bun:test';
 
 import { END_SLACK, followEnd, isAtEnd } from '../../packages/ui/jsx/lib/chatFollow';
 import { sendKeyOf, sends, typesOnScreen, type SendKey } from '../../packages/ui/jsx/lib/chatKeys';
@@ -113,6 +113,36 @@ describe('a list that follows its end', () => {
     expect(el.scrollTop).toBe(100);
     expect(onAway.mock.calls).toEqual([[true]]);
     follow.stop();
+  });
+  test.each([
+    ['at the very top, where no browser does', 0, true, 400],
+    ['further down in a browser that does not keep it itself', 100, false, 500],
+    ['further down the browser does it', 100, true, 100],
+  ])('older messages leave what is read in its place: %s', async (_, at, anchors, then) => {
+    const { el, grow, scrollTo } = scroller(100, 500);
+    const list = el.firstElementChild ?? el;
+    const first = document.createElement('article');
+    list.append(first);
+    let above = 0;
+    const topAt = (top: () => number) => () => ({ top: top() }) as DOMRect;
+    first.getBoundingClientRect = topAt(() => above - el.scrollTop);
+    el.getBoundingClientRect = topAt(() => 0);
+    const css = spyOn(globalThis, 'CSS', 'get').mockReturnValue({
+      supports: () => anchors,
+    } as never);
+    const follow = followEnd(el, () => undefined);
+    scrollTo(at);
+    // The line that says it loads: seen at the top, and nothing moves for it
+    above = 40;
+    list.prepend('Loading');
+    await grow(540);
+    expect(el.scrollTop).toBe(at === 0 || anchors ? at : at + 40);
+    above = 400;
+    list.prepend(document.createElement('article'));
+    await grow(900);
+    expect(el.scrollTop).toBe(at === 0 ? then - 40 : then);
+    follow.stop();
+    css.mockRestore();
   });
   test('scrolling back to the end follows again', async () => {
     const { el, grow, scrollTo } = scroller(100, 500);

@@ -1,7 +1,7 @@
 /** The charts without an axis, and the lines at a number that matters. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { setupDom } from '../../../tests/dom';
+import { flush, setupDom } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';
 import { stepOf } from '../src/data';
 import type { BarListItem, BarListProps, LineChartProps } from '../src/index';
@@ -197,21 +197,28 @@ describe('numbers that are on their way, or did not come', () => {
     ['BarList', charts.BarList, { items }, { items: [] }, '.soroe-list'],
     ['Heatmap', charts.Heatmap, grid, { ...grid, rows: [] }, 'figure'],
   ] as const;
-  test.each(kinds)('%s: with none yet, the words take its place', (_, Chart, __, none, root) => {
-    const props = { label: 'Orders', ...none, empty: 'No orders yet' };
-    const show = (more: object): void => draw(Chart as never, { ...props, ...more } as never);
-    show({ loading: true });
-    expect(one(root).getAttribute('aria-busy')).toBe('true');
-    expect(one(root).textContent).toBe('Loading');
-    let tries = 0;
-    show({ loading: true, error: 'No orders came.', onRetry: () => (tries += 1) });
-    expect(one(root).hasAttribute('aria-busy')).toBe(false);
-    expect(one('[role="status"]').textContent).toBe('No orders came.');
-    one('button').click();
-    expect(tries).toBe(1);
-    show({});
-    expect(one(root).textContent).toBe('No orders yet');
-  });
+  test.each(kinds)(
+    '%s: with none yet, the words take its place',
+    async (_, Chart, __, none, root) => {
+      const props = { label: 'Orders', ...none, empty: 'No orders yet' };
+      const show = (more: object): void => draw(Chart as never, { ...props, ...more } as never);
+      show({ loading: true });
+      expect(one(root).getAttribute('aria-busy')).toBe('true');
+      expect(one(root).textContent).toBe('Loading');
+      let tries = 0;
+      show({ loading: true, error: 'No orders came.', onRetry: () => (tries += 1) });
+      expect(one(root).hasAttribute('aria-busy')).toBe(false);
+      expect(one('[role="status"]').textContent).toBe('No orders came.');
+      one('button').focus();
+      one('button').click();
+      expect(tries).toBe(1);
+      show({});
+      expect(one(root).textContent).toBe('No orders yet');
+      // The button is gone. The focus is not
+      await flush(0);
+      expect(document.activeElement).not.toBe(document.body);
+    },
+  );
   test.each(kinds)(
     '%s: what is there stays, and the words are below',
     (_, Chart, some, __, root) => {

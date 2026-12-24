@@ -25,6 +25,7 @@ import { useLocale, useWords } from './context';
 import { followFingers } from './cropFingers';
 import { drawCrop } from './cropPicture';
 import type { ImageCropHandle } from './imageCropTypes';
+import { useKeptFocus } from './keepFocus';
 import { VisuallyHidden } from './layout';
 import { Slider } from './slider';
 
@@ -104,6 +105,7 @@ function useView(crop: ImageCropHandle) {
  */
 export function ImageCrop({ crop, label, round = false, ratios, className }: ImageCropProps) {
   const words = useWords();
+  const [waitRef, keptRef] = [useKeptFocus(), useKeptFocus()];
   const locale = useLocale(undefined);
   const { state, controls } = crop;
   const { frameRef, viewRef } = useView(crop);
@@ -140,9 +142,13 @@ export function ImageCrop({ crop, label, round = false, ratios, className }: Ima
       >
         <canvas ref={viewRef} className={s['view']} aria-hidden="true" />
         {round ? <span className={s['ring']} /> : null}
-        {state.status === 'loading' ? <span className={s['wait']}>{words.loading}</span> : null}
+        {state.status === 'loading' ? (
+          <span ref={waitRef} className={s['wait']}>
+            {words.loading}
+          </span>
+        ) : null}
         {state.error === undefined ? null : (
-          <div className={s['failed']} role="alert">
+          <div ref={keptRef} className={s['failed']} role="alert">
             <span>
               {state.error.kind === 'unsupported'
                 ? words.cannotOpen(state.error.format)

@@ -7,6 +7,7 @@ import { Button } from '../button';
 import { Link } from '../link';
 import { useWords } from './context';
 import { isWeb } from './frameParts';
+import { useKeptFocus } from './keepFocus';
 import { Spinner } from './progress';
 
 import s from './frame.module.css';
@@ -24,16 +25,17 @@ export function FrameCover({
   onRetry: () => void;
 }) {
   const words = useWords();
+  const [waitRef, keptRef] = [useKeptFocus(), useKeptFocus()];
   if (phase === 'loading')
     return (
-      <div className={cx(s['cover'], s['is-loading'])} role="status">
+      <div key="loading" ref={waitRef} className={cx(s['cover'], s['is-loading'])} role="status">
         <Spinner />
         {words.loading}
       </div>
     );
   if (phase !== 'failed') return null;
   return (
-    <div className={cx(s['cover'], s['is-failed'])}>
+    <div key="failed" ref={keptRef} className={cx(s['cover'], s['is-failed'])}>
       <div role="status">{fallback ?? words.frameFailed}</div>
       <div className={s['actions']}>
         <Button size="s" onClick={onRetry}>
