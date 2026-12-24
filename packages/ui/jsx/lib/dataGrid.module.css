@@ -39,6 +39,11 @@
   text-align: end;
 }
 
+/* Every cell has a line at its end already: no second one beside the names (./table.module.css) */
+.grid th::after {
+  content: none;
+}
+
 .cell {
   cursor: cell;
 }
