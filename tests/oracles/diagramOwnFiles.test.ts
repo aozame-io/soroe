@@ -196,6 +196,7 @@ const page: Arbitrary<Page> = record({
   grid: boolean(),
   gridSize: integer({ min: 1, max: 100 }),
   background: maybe(color),
+  math: maybe(constant(true)),
   kept: constant(undefined),
 });
 

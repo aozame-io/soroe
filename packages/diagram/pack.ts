@@ -14,9 +14,10 @@ import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
 
-/** The declarations of the editor in one file, with the types of the framework. */
-async function declarations(framework: Framework, temp: string): Promise<string> {
-  const config = join(temp, `${framework}.json`);
+/** The declarations of a source file and all it uses in one file, with the types of the framework. */
+async function declarations(framework: Framework, temp: string, source: string): Promise<string> {
+  const config = join(temp, 'tsconfig.json');
+  const file = join(HERE, source);
   await Bun.write(
     config,
     JSON.stringify({
@@ -32,20 +33,20 @@ async function declarations(framework: Framework, temp: string): Promise<string>
         customConditions: [framework],
         types: [],
       },
-      files: [join(HERE, 'types.ts')],
+      files: [file],
     }),
   );
   const [dts] = generateDtsBundle(
     [
       {
-        filePath: join(HERE, 'types.ts'),
+        filePath: file,
         libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
         output: { noBanner: true },
       },
     ],
     { preferredConfigPath: config },
   );
-  if (dts === undefined) throw new Error(`no declarations for ${framework}`);
+  if (dts === undefined) throw new Error(`no declarations of ${source}`);
   return dts.replaceAll('#jsx/', `${SOURCES[framework]}/`);
 }
 
@@ -78,9 +79,13 @@ export async function packDiagram(outdir: string): Promise<void> {
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
+    const write = async (file: string, framework: Framework, source: string): Promise<void> => {
+      await Bun.write(join(outdir, file), await declarations(framework, temp, source));
+    };
     for (const framework of FRAMEWORKS)
       // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
-      await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
+      await write(`${framework}.d.ts`, framework, 'types.ts');
+    await write('math.d.ts', 'preact', 'src/math/mathjax.ts');
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -97,6 +102,8 @@ export async function packDiagram(outdir: string): Promise<void> {
     repository,
     files: [
       ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
+      'math',
+      'math.d.ts',
       'styles',
       'styles.css',
       ...TEXTS,
@@ -104,6 +111,7 @@ export async function packDiagram(outdir: string): Promise<void> {
     sideEffects: ['*.css'],
     exports: {
       ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
+      './math': { types: './math.d.ts', default: './math/mathjax.js' },
       './styles.css': './styles.css',
       './package.json': './package.json',
     },
@@ -111,8 +119,13 @@ export async function packDiagram(outdir: string): Promise<void> {
     peerDependencies: {
       '@soroe/ui': `>=${version}`,
       ...Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
+      // The next one has another name and other files
+      'mathjax-full': `^${own.devDependencies['mathjax-full']}`,
     },
-    peerDependenciesMeta: Object.fromEntries(FRAMEWORKS.map((f) => [f, { optional: true }])),
+    peerDependenciesMeta: Object.fromEntries(
+      // One of the frameworks is there anyway, and MathJax only in an app with formulas
+      [...FRAMEWORKS, 'mathjax-full'].map((peer) => [peer, { optional: true }]),
+    ),
   };
   await Promise.all(TEXTS.map((file) => Bun.write(join(outdir, file), Bun.file(join(HERE, file)))));
   const write = (file: string, value: object): Promise<number> =>

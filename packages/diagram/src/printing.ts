@@ -3,6 +3,7 @@
  * sharp, and a text that can be searched.
  */
 import { svgText, mark } from './canvas/marks';
+import type { Formulas } from './draw/formulas';
 import { drawSvg } from './draw/svg';
 import type { Diagram } from './model';
 
@@ -10,9 +11,10 @@ import type { Diagram } from './model';
 const MOST = 200 * 96;
 
 /** A document with a sheet for each page of the drawing, as large as what is on it. */
-export function printed(diagram: Diagram, name: string): string {
+export function printed(diagram: Diagram, name: string, formulas?: Formulas): string {
   const sheets = diagram.pages.map((page, i) => {
-    const svg = drawSvg(diagram, { page: i, background: page.background ?? '#ffffff' });
+    const background = page.background ?? '#ffffff';
+    const svg = drawSvg(diagram, { page: i, background, formulas });
     const [width = 1, height = 1] = ['width', 'height'].map((side) =>
       Number(new RegExp(`^<svg[^>]* ${side}="(?<size>[\\d.]+)"`, 'u').exec(svg)?.groups?.['size']),
     );
@@ -38,13 +40,14 @@ export function printed(diagram: Diagram, name: string): string {
 }
 
 /** Opens the browser's window for printing. */
-export function printDiagram(diagram: Diagram, name: string, page: Document = document): void {
+export function printDiagram(diagram: Diagram, name: string, formulas?: Formulas): void {
+  const page = document;
   // oxlint-disable-next-line react/iframe-missing-sandbox -- nothing in it is from elsewhere, and a sandbox would keep it from printing
   const frame = page.createElement('iframe');
   // Not `hidden`: Firefox prints nothing then
   frame.style.cssText = 'position:fixed;inset:auto 0 0 auto;width:0;height:0;border:0';
   frame.ariaHidden = 'true';
-  frame.srcdoc = printed(diagram, name);
+  frame.srcdoc = printed(diagram, name, formulas);
   frame.addEventListener('load', () => {
     const view = frame.contentWindow;
     view?.addEventListener('afterprint', () => frame.remove());

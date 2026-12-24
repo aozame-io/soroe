@@ -170,6 +170,7 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('grid', page.grid ? undefined : false),
       part('gridSize', page.gridSize === 10 ? undefined : page.gridSize),
       part('background', page.background),
+      part('math', page.math === true ? true : undefined),
       part('drawio', drawio),
       `"things": [\n${things.join(',\n')}\n      ]`,
     ],
