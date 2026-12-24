@@ -122,6 +122,7 @@ export const en: DiagramWords = {
   page: 'Page',
   grid: 'Grid',
   gridSize: 'Grid size',
+  whitePaper: 'White paper in the dark theme',
   background: 'Background',
   container: 'Container',
   isIn: 'Lies in',

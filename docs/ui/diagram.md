@@ -441,8 +441,16 @@ The editor is 640 pixels high unless `className` gives it another height. Below 
 shapes and the format panel lie over the drawing, and are closed at first.
 
 The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
-`words` replaces single words: `words={{ save: 'Publish' }}`. The panels follow the theme. The page stays white in
-the dark theme too, because the colors of a drawing are those of its file.
+`words` replaces single words: `words={{ save: 'Publish' }}`.
+
+In the dark theme the paper is dark too, and each color of the drawing gets one that stands out from it about as much as
+before: white fills become dark, black lines light, and a blue stays a blue. The file keeps its colors, and so do the color
+fields in the format panel. Where a `.drawio` file has a dark color of its own, that one is used. A page whose background
+is dark by itself looks the same in both themes, and pictures are not changed.
+
+With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
+one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`.
 
 ## Large drawings
 

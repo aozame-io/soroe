@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
 import { readDrawio } from '../src/file/read';
-import { clear, open, shape, thing } from './editorStage';
+import { clear, open, shape, thing, inked } from './editorStage';
 import { cells, fileOf, vertex } from './samples';
 
 setupDom();
@@ -32,18 +32,15 @@ describe('how a lane is drawn', () => {
   test('only the title is filled, and a press below it goes through', async () => {
     await laneOf('swimlane;startSize=30;fillColor=#ff0000;');
     const [title, edge] = thing('lane').querySelectorAll('path');
-    expect([title?.getAttribute('d'), title?.getAttribute('fill')]).toEqual([
+    expect([title?.getAttribute('d'), inked(title, 'fill')]).toEqual([
       'M0 30L0 0L300 0L300 30Z',
       '#ff0000',
     ]);
-    expect([edge?.getAttribute('fill'), edge?.getAttribute('pointer-events')]).toEqual([
-      'none',
-      'stroke',
-    ]);
+    expect([inked(edge, 'fill'), edge?.getAttribute('pointer-events')]).toEqual(['none', 'stroke']);
   });
   test('a color below the title lies under everything', async () => {
     await laneOf('swimlane;startSize=30;swimlaneFillColor=#00ff00;');
-    expect(thing('lane').querySelector('path')?.getAttribute('fill')).toBe('#00ff00');
+    expect(inked(thing('lane').querySelector('path'), 'fill')).toBe('#00ff00');
   });
   test('round corners are only at the edge of the lane, on top and on the side', async () => {
     await laneOf('swimlane;startSize=30;rounded=1;');

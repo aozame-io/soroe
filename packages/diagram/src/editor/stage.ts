@@ -6,6 +6,7 @@ import type { Point } from '../canvas/geometry';
 import { holdGestures, type Drag } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { toSheet, type Size } from '../canvas/view';
+import { paperStyle } from '../draw/dark';
 import { measuring } from '../draw/text';
 import type { Diagram } from '../model';
 import { holdClipboard } from './clipboard';
@@ -101,14 +102,10 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     const transform = `scale(${String(scale)}) translate(${String(-view.x)} ${String(-view.y)})`;
     paint(
       paper,
-      mark(
-        'svg',
-        { style: shown.background === undefined ? undefined : `background: ${shown.background}` },
-        [
-          ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
-          mark('g', { transform }, seen.marks, 'things'),
-        ],
-      ),
+      mark('svg', { style: paperStyle(shown) }, [
+        ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
+        mark('g', { transform }, seen.marks, 'things'),
+      ]),
     );
     paint(
       over,
@@ -127,7 +124,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     );
     field.draw();
     map?.draw();
-    Object.assign(host.dataset, { tool });
+    Object.assign(host.dataset, { tool, paper: editor.isPlain() ? 'white' : 'theme' });
     options.onState();
   };
   let typed: string | undefined;

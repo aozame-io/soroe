@@ -207,6 +207,24 @@ export const LinksAndData: Story = {
   }),
 };
 
+/** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
+export const DarkPaper: Story = {
+  args: { label: 'Prices', defaultDiagram: prices },
+  globals: { theme: 'Dark' },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
+    // On a phone the panel is closed at first
+    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    const white = await canvas.findByRole('checkbox', { name: 'White paper in the dark theme' });
+    await userEvent.click(white);
+    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'white'));
+    await userEvent.click(white);
+    await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
+  }),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   args: { readOnly: true },

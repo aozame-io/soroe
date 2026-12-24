@@ -134,6 +134,7 @@ export const ja: DiagramWords = {
   page: 'ページ',
   grid: 'グリッド',
   gridSize: 'グリッドの間隔',
+  whitePaper: 'ダークテーマでも紙を白くする',
   background: '背景',
   container: 'コンテナー',
   isIn: '入っている所',

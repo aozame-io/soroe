@@ -19,6 +19,7 @@ import {
 } from '../shapes/place';
 import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
+import { colored } from './dark';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
 export type Laid = {
@@ -97,9 +98,11 @@ function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions):
     if (now === undefined) return undefined;
     const known = marked.get(now);
     if (known !== undefined) return known;
-    const made = 'line' in now ? lineMark(now, options) : shapeMark(now, options);
-    marked.set(now, made);
-    return made;
+    const [thing, made] =
+      'line' in now ? [now.line, lineMark(now, options)] : [now.shape, shapeMark(now, options)];
+    const drawn = colored(made, options.colors ?? 'light', thing.kept);
+    marked.set(now, drawn);
+    return drawn;
   };
   let all: readonly Mark[] | undefined;
   return {

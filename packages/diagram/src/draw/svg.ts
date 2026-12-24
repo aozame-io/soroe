@@ -2,7 +2,8 @@
 import { grow } from '../canvas/geometry';
 import { mark, svgText, tidy } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
-import type { Diagram } from '../model';
+import type { Diagram, Page } from '../model';
+import { darkOf, isDarkPage } from './dark';
 import { sceneOf } from './scene';
 import { guessed, measuring, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
@@ -14,11 +15,17 @@ export type SvgOptions = {
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
   readonly background?: string | undefined;
+  /** `dark` for a picture on a dark page: the paper becomes dark, and each color gets one that stands out from it as much. Left out, `light`. */
+  readonly theme?: 'light' | 'dark' | undefined;
   /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited. */
   readonly embed?: boolean | undefined;
   /** How wide a text is. Left out, the browser is asked; where there is none, it is guessed. */
   readonly measure?: Measure | undefined;
 };
+
+/** The color of the page. White has none: a picture is put on something white or dark itself. */
+const paperOf = ({ background }: Page, colors: 'light' | 'dark'): string | undefined =>
+  background === undefined || colors === 'light' ? background : darkOf(background);
 
 /** The drawing as the text of an SVG file, as large as what is on the page. */
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
@@ -26,10 +33,11 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   if (page === undefined) throw new RangeError('the drawing has no such page');
   const measure =
     options.measure ?? (typeof document === 'undefined' ? guessed : measuring(document));
-  const scene = sceneOf(page, { measure, live: false });
+  const colors = options.theme === 'dark' && !isDarkPage(page) ? 'dark' : 'light';
+  const scene = sceneOf(page, { measure, live: false, colors });
   const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
   const { x, y, width, height } = grow(bounds, options.margin ?? 10);
-  const background = options.background ?? page.background;
+  const background = options.background ?? paperOf(page, colors);
   return svgText(
     mark(
       'svg',

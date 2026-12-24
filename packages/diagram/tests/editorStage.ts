@@ -1,7 +1,8 @@
 /** What the tests of the editor share: an editor on the page, and a pointer and keys to use it with. */
 import { flush, waitFor } from '../../../tests/dom';
 import { all, draw, one } from '../../../tests/stage';
-import { DiagramEditor, type DiagramEditorProps } from '../src/diagramEditor';
+import { DiagramEditor } from '../src/diagramEditor';
+import type { DiagramEditorProps } from '../src/diagramEditorProps';
 import { plain, type Diagram, type Shape, type Thing } from '../src/model';
 
 export { clear } from '../../../tests/stage';
@@ -57,6 +58,10 @@ export function onScreen(x: number, y: number): [number, number] {
   );
   return [(x + left) * scale, (y + top) * scale];
 }
+
+/** A color of the drawing as it is on white paper: on the screen each has one for dark paper beside it. */
+export const inked = (of: Element | null | undefined, name: 'fill' | 'stroke'): string | null =>
+  of?.getAttribute(name)?.replace(/^light-dark\((?<light>.*), [^,]*\)$/u, '$<light>') ?? null;
 
 /** The element a pointer at a thing, or at a handle, is over. */
 export const thing = (id: string): Element => one(`[data-thing="${id}"]`);
