@@ -13,6 +13,8 @@ export type InlineContext = {
   note: (kind: 'footnote' | 'endnote', id: string) => number | undefined;
   /** The blocks of a box of text, which come after the paragraph. */
   box: (content: XmlNode) => void;
+  /** Counts the pieces of text. It says `false` once there are more than the viewer draws. */
+  piece: () => boolean;
   /** A bookmark that begins here. */
   place: (name: string) => void;
 };
@@ -130,7 +132,7 @@ function runOf(run: XmlNode, base: TextLook, context: InlineContext): Inline[] {
       }
     }
   };
-  return elements(run).flatMap(read);
+  return elements(run).flatMap((node) => (context.piece() ? read(node) : []));
 }
 
 /** Two pieces with one look are one piece: Word cuts its text at every place it was ever edited. */

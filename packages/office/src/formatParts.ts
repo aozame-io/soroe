@@ -172,11 +172,15 @@ function readToken(code: string, at: number, section: FormatSection): number {
   return at + 1;
 }
 
+/** Excel takes no longer format than 255 characters. */
+const LONGEST = 1000;
+
 const start = (): FormatSection => ({ tokens: [], isDate: false });
 const sections = new Map<string, FormatSection[]>();
 
 /** The one to four parts of a format, for numbers above, below and at zero, and for text. */
-export function sectionsOf(code: string): FormatSection[] {
+export function sectionsOf(written: string): FormatSection[] {
+  const code = written.slice(0, LONGEST);
   const known = sections.get(code);
   if (known !== undefined) return known;
   const found = [start()];

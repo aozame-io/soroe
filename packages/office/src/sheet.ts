@@ -38,6 +38,8 @@ export type SheetData = {
 /** More cells than this would take hundreds of megabytes in the page. */
 export const MOST_CELLS = 500_000;
 const MOST_MERGES = 20_000;
+/** As many as a sheet of Excel has. */
+const MOST_COLUMNS = 16_384;
 /** How far cells with only a look reach past the last one with something in it. */
 const MARGIN = 10;
 
@@ -135,7 +137,7 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
     const [from, to] = [numberOf(attrs['min']) ?? 1, numberOf(attrs['max']) ?? 1];
     const width = numberOf(attrs['width']);
     const isHidden = attrs['hidden'] === '1' || attrs['hidden'] === 'true';
-    if (!isHidden && width === undefined) return;
+    if ((!isHidden && width === undefined) || spans.length >= MOST_COLUMNS) return;
     spans.push({
       from: from - 1,
       to: to - 1,

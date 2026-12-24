@@ -22,6 +22,8 @@ export type WordDocument = {
 
 /** More paragraphs and tables than this would make the page slow. */
 const MOST_BLOCKS = 20_000;
+/** How many cells and how many pieces of text there can be for each of them, which no real file comes near. */
+const [CELLS, PIECES] = [5, 20];
 
 export async function openDocument(
   bytes: Uint8Array<ArrayBuffer>,
@@ -49,7 +51,7 @@ export async function openDocument(
 
   const named: { kind: 'footnote' | 'endnote'; node: XmlNode }[] = [];
   const places = new Map<string, string>();
-  let count = 0;
+  let [count, cells, pieces] = [0, 0, 0];
   const context: BlockContext = {
     styles: stylesOf(styles),
     numbers: numbersOf(numbering),
@@ -67,10 +69,19 @@ export async function openDocument(
       count += 1;
       return count <= most;
     },
+    cell() {
+      cells += 1;
+      return cells <= most * CELLS;
+    },
+    piece() {
+      pieces += 1;
+      return pieces <= most * PIECES;
+    },
   };
   const blocks = blocksOf(body, {}, context);
   const notes = named.map(({ kind, node }) =>
     blocksOf(node, {}, { ...context, relations: from[kind], note: () => undefined }),
   );
-  return { blocks, notes, isCut: count > most, places, pictures: picturesOf(zip) };
+  const isCut = count > most || cells > most * CELLS || pieces > most * PIECES;
+  return { blocks, notes, isCut, places, pictures: picturesOf(zip) };
 }

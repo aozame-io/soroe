@@ -12,6 +12,8 @@ export type BlockContext = Omit<InlineContext, 'box' | 'place'> & {
   places: (names: readonly string[]) => void;
   /** Counts the blocks. It says `false` once there are more than the viewer draws. */
   more: () => boolean;
+  /** Counts the cells of the tables in the same way. */
+  cell: () => boolean;
 };
 
 const MOST_COLUMNS = 200;
@@ -86,7 +88,8 @@ function cellsOf(row: XmlNode, look: TextLook, context: BlockContext): Placed[] 
         ? [node]
         : [],
   );
-  return cells.slice(0, MOST_COLUMNS).map((node) => {
+  const drawn = cells.slice(0, MOST_COLUMNS).filter(() => context.cell());
+  return drawn.map((node) => {
     const about = inside(node, 'tcPr');
     const columns = Math.min(
       Math.max(numberOf(inside(about, 'gridSpan')?.attrs['val']) ?? 1, 1),
@@ -125,16 +128,18 @@ function tableOf(node: XmlNode, context: BlockContext): Table {
   return {
     type: 'table',
     lined: linedBy(inside(about, 'tblBorders')) ?? style.lined ?? cellLines,
-    rows: rows.map((row) => {
+    rows: rows.flatMap((row) => {
       const cells: TableCell[] = [];
-      for (const { cell, column, goesOn } of cellsOf(row, style.text, context)) {
+      const placed = cellsOf(row, style.text, context);
+      if (placed.length === 0) return [];
+      for (const { cell, column, goesOn } of placed) {
         const upper = goesOn ? above.get(column) : undefined;
         if (upper === undefined) {
           cells.push(cell);
           above.set(column, cell);
         } else upper.rows += 1;
       }
-      return { isHead: flag(inside(row, 'trPr'), 'tblHeader') === true, cells };
+      return [{ isHead: flag(inside(row, 'trPr'), 'tblHeader') === true, cells }];
     }),
   };
 }

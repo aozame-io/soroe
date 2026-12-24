@@ -204,6 +204,22 @@ describe('blocks', () => {
     const { blocks, isCut } = await openDocument(bytes, { most: 5 });
     expect([blocks.length, isCut]).toEqual([5, false]);
   });
+
+  test('a table or a line made to be endless is cut off too', async () => {
+    const table = sampleDocx({
+      body: `<w:tbl>${'<w:tr><w:tc/><w:tc/></w:tr>'.repeat(50)}</w:tbl>`,
+    });
+    const cut = await openDocument(table, { most: 2 });
+    expect(cut.isCut).toBe(true);
+    // Five cells for each block that may be drawn: the rest of the rows are not there
+    expect(cut.blocks[0]?.type === 'table' ? cut.blocks[0].rows.length : 0).toBe(5);
+    const breaks = sampleDocx({ body: p('<w:r><w:br/></w:r>'.repeat(500)) });
+    const { blocks, isCut } = await openDocument(breaks, { most: 2 });
+    expect([isCut, blocks[0]?.type === 'paragraph' ? blocks[0].children.length : 0]).toEqual([
+      true,
+      40,
+    ]);
+  });
 });
 
 test('another kind of file says so', async () => {

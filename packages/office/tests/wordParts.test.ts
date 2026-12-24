@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { sampleDocx } from '../../ui-catalog/stories/office/samples';
 import { openDocument } from '../src/document';
 import { signOf, written } from '../src/wordNumbers';
-import { lines, p, r } from './wordLines';
+import { line, lines, p, r } from './wordLines';
 
 describe('numbers', () => {
   const lvl = (at: number, kind: string, text: string): string =>
@@ -41,6 +41,8 @@ describe('numbers', () => {
       [3, 'upperLetter', 'C'],
       [7, 'decimalZero', '07'],
       [12, 'decimalFullWidth', '１２'],
+      [3, 'decimalFullWidth2', '３'],
+      [3, 'none', ''],
       [3, 'decimalEnclosedCircle', '③'],
       [60, 'decimalEnclosedCircle', '60'],
       [2, 'aiueo', 'イ'],
@@ -100,4 +102,30 @@ describe('drawings', () => {
     expect(await pictures.get('word/media/odd.emf')).toBeUndefined();
     expect(await pictures.get('gone')).toBeUndefined();
   });
+});
+
+test('notes at the end of a file come with those of its pages, and a note has no notes of its own', async () => {
+  const sign = (kind: string, id: number): string =>
+    `<w:r><w:${kind}Reference w:id="${id}"/></w:r>`;
+  const { blocks, notes } = await openDocument(
+    sampleDocx({
+      body: p(`${r('a')}${sign('endnote', 1)}${sign('footnote', 1)}${sign('endnote', 1)}`),
+      footnotes: `<w:footnote w:id="1">${p(`${r('foot')}${sign('footnote', 1)}`)}</w:footnote>`,
+      links: [{ id: 'end', type: 'endnotes', target: 'media/endnotes.xml' }],
+      media: {
+        'endnotes.xml': new TextEncoder().encode(
+          `<w:endnotes xmlns:w="w"><w:endnote w:id="1">${p(r('end'))}</w:endnote></w:endnotes>`,
+        ),
+      },
+    }),
+  );
+  const [paragraph] = blocks;
+  const signs = paragraph?.type === 'paragraph' ? paragraph.children : [];
+  expect(signs.map((inline) => (inline.type === 'note' ? inline.note : inline.type))).toEqual([
+    'text',
+    0,
+    1,
+    0,
+  ]);
+  expect(notes.map((note) => note.map(line))).toEqual([['end'], ['foot']]);
 });
