@@ -76,7 +76,11 @@ const photoThere = async (canvasElement: HTMLElement): Promise<void> => {
 const meta: Meta<DrawAreaProps> = {
   title: 'Components/DrawArea',
   component: DrawArea,
-  args: { label: 'Photo of the hills', children: <Image src={HILLS} alt="Hills under the sun" /> },
+  args: {
+    label: 'Photo of the hills',
+    // With its size the photo has its room from the start: the drawing over it is not drawn beside it
+    children: <Image src={HILLS} alt="Hills under the sun" width={640} height={360} />,
+  },
   argTypes: { children: { control: false } },
 };
 export default meta;
