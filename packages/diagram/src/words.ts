@@ -155,6 +155,13 @@ export type DiagramWords = {
   connector: string;
   otherShape: string;
   shapeNames: ShapeWords;
+  /** Other words that a shape is found by, such as what it stands for. */
+  shapeUses: ShapeWords;
+  /** The titles in the list of shapes. */
+  shapeKinds: Readonly<Record<'general' | 'containers' | 'flowchart' | 'uml' | 'arrows', string>>;
+  /** The field to look for a shape in, and what stands there when there is none. */
+  findShape: string;
+  noShape: string;
   colorNames: Readonly<Record<ColorName, string>>;
   arrowNames: ArrowWords;
   /** The chosen file could not be read. */
@@ -163,7 +170,7 @@ export type DiagramWords = {
 
 /** Words of the app's own: any of ours, and any of those in a group. */
 export type DiagramOwnWords = {
-  readonly [Key in keyof DiagramWords]?: Key extends 'shapeNames' | 'arrowNames'
+  readonly [Key in keyof DiagramWords]?: Key extends 'shapeNames' | 'shapeUses' | 'arrowNames'
     ? DiagramWords[Key]
     : DiagramWords[Key] extends Readonly<Record<string, string>>
       ? Partial<DiagramWords[Key]>
@@ -186,6 +193,8 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },
+    shapeUses: { ...words.shapeUses, ...own.shapeUses },
+    shapeKinds: { ...words.shapeKinds, ...own.shapeKinds },
     colorNames: { ...words.colorNames, ...own.colorNames },
     arrowNames: { ...words.arrowNames, ...own.arrowNames },
   };

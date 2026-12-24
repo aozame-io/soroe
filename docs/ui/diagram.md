@@ -107,6 +107,18 @@ shows with which.
 On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
 
+## The list of shapes
+
+The list has the shapes in five kinds: general ones, containers, the signs of flowcharts, those of UML, and arrows.
+“Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
+English name in any language.
+
+A class comes with its title, a row for its fields and one for its methods. They are texts in a container, so press one
+twice to write in it, and copy a row for the next field.
+
+For a sequence diagram, place lifelines side by side and draw the messages between their dashed stems. A message stays
+at the height where you let its end go, and moves with the lifeline.
+
 ## Bending a line
 
 A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece

@@ -1,83 +1,55 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ImageIcon, TypeIcon } from '#icons';
-import { useRef } from '#jsx';
+import { useRef, useState } from '#jsx';
 
 import { dragIn } from './dragIn';
-import { LANE_ON_SIDE } from './editor/newShapes';
 import { PICTURES } from './editor/pictures';
 import type { Stage } from './editor/stage';
-import { filesOf, type FieldEvent, type PressEvent } from './events';
+import { stampOf } from './editor/templates';
+import { filesOf, valueOf, type FieldEvent, type PressEvent } from './events';
+import { OFFERED, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
 import s from './palette.module.css';
 
-/** The shapes that are offered, the most used first. */
-const SHAPES: readonly string[] = [
-  'rectangle',
-  'ellipse',
-  'rhombus',
-  'text',
-  'swimlane',
-  LANE_ON_SIDE,
-  'cylinder',
-  'document',
-  'process',
-  'parallelogram',
-  'person',
-  'cloud',
-  'note',
-  'callout',
-  'cube',
-  'card',
-  'hexagon',
-  'triangle',
-  'trapezoid',
-  'step',
-  'delay',
-  'manualInput',
-  'offPageConnector',
-  'internalStorage',
-  'dataStorage',
-  'tape',
-  'doubleEllipse',
-  'line',
-];
-
-export type PaletteProps = {
+type OfferProps = {
   stage: () => Stage | undefined;
   words: DiagramWords;
   /** Shapes were put on the page by a press. */
   onAdded: () => void;
+};
+export type PaletteProps = OfferProps & {
   /** Files were chosen to be put on the page as pictures. */
   onPictures: (files: readonly File[]) => void;
 };
 
-/** The shapes to put on the page: a press puts one in the middle, a mouse drags one to its place. */
-export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
+function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: string }) {
+  const name = words.shapeNames[shape] ?? shape;
+  return (
+    <button
+      type="button"
+      className={s['shape']}
+      title={name}
+      aria-label={name}
+      onPointerDown={(event: PressEvent) => dragIn(event, stage, stampOf(shape, name))}
+      onClick={() => {
+        const what = stampOf(shape, name);
+        if (typeof what === 'string') stage()?.commands.addToMiddle(what);
+        else stage()?.commands.stamp(what);
+        onAdded();
+      }}
+    >
+      {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}
+    </button>
+  );
+}
+
+function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPictures'>) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
-    <div className={s['palette']}>
-      {SHAPES.map((shape) => {
-        const name = words.shapeNames[shape] ?? shape;
-        return (
-          <button
-            key={shape}
-            type="button"
-            className={s['shape']}
-            title={name}
-            aria-label={name}
-            onPointerDown={(event: PressEvent) => dragIn(event, stage, shape)}
-            onClick={() => {
-              stage()?.commands.addToMiddle(shape);
-              onAdded();
-            }}
-          >
-            {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}
-          </button>
-        );
-      })}
+    <>
       <button
         type="button"
         className={s['shape']}
@@ -95,6 +67,51 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
         hidden
         onChange={(event: FieldEvent) => onPictures(filesOf(event))}
       />
+    </>
+  );
+}
+
+/** The shapes to put on the page: a press puts one in the middle, a mouse drags one to its place. */
+export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
+  const [wanted, setWanted] = useState('');
+  const offer = { stage, words, onAdded };
+  const found = wanted.trim() === '' ? undefined : shapesFor(wanted, words);
+  return (
+    <div>
+      <div className={s['find']}>
+        <input
+          type="search"
+          className={s['find-field']}
+          aria-label={words.findShape}
+          placeholder={words.findShape}
+          onInput={(event: FieldEvent) => setWanted(valueOf(event))}
+        />
+      </div>
+      {found === undefined ? null : (
+        <div className={s['palette']}>
+          {found.map((shape) => (
+            <OfferedShape key={shape} shape={shape} {...offer} />
+          ))}
+        </div>
+      )}
+      <p className={s['nothing']} role="status">
+        {found?.length === 0 ? words.noShape : ''}
+      </p>
+      {found === undefined
+        ? OFFERED.map(([kind, shapes]) => (
+            <details key={kind} className={s['kind']} open={kind === 'general'}>
+              <summary className={s['kind-name']}>{words.shapeKinds[kind]}</summary>
+              <div className={s['palette']}>
+                {shapes.map((shape) => (
+                  <OfferedShape key={shape} shape={shape} {...offer} />
+                ))}
+                {kind === 'general' ? (
+                  <PictureButton words={words} onPictures={onPictures} />
+                ) : null}
+              </div>
+            </details>
+          ))
+        : null}
     </div>
   );
 }

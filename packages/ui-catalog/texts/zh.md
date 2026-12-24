@@ -1821,6 +1821,10 @@
 
 “我的图形”可以保存常用的内容：选中后点按加号按钮，就可以放到任何一页上。
 
+## diagrams-diagrameditor--sequence-diagram
+
+“查找图形”会在所有类别的图形中查找。连接到生命线的消息会固定在松开时的高度。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。

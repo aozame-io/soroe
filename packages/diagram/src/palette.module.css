@@ -1,9 +1,61 @@
 /* The shapes to put on the page */
+.find {
+  padding: var(--soroe-space-s) var(--soroe-space-s) 0;
+}
+
+.find-field {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-s);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.find-field:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.nothing {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.nothing:not(:empty) {
+  padding: var(--soroe-space-s);
+}
+
+.kind + .kind {
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.kind-name {
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  cursor: pointer;
+}
+
+.kind-name:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.kind-name:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
 .palette {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
   gap: var(--soroe-space-2xs);
-  padding: var(--soroe-space-s);
+  padding: 0 var(--soroe-space-s) var(--soroe-space-s);
 }
 
 .shape {
@@ -35,6 +87,11 @@
   stroke: currentcolor;
   stroke-width: 1.25px;
   stroke-linejoin: round;
+}
+
+/* A part that hides what is behind it */
+.covers {
+  fill: var(--soroe-surface);
 }
 
 /* The shapes that the reader kept */
