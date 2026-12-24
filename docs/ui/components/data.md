@@ -6,7 +6,7 @@
 - Items below each other, also when they come part by part: `List`
 - Thousands of rows: `VirtualList`
 - A table to work in as in a spreadsheet: `DataGrid`
-- An order that the user decides: `SortableList`
+- An order that the user decides: `SortableList`, or [`DragArea`](./drag-and-drop.md) for elements of your own
 - Cards that go from one column to another: `Board`
 - Short words that belong to something: `Tags`
 

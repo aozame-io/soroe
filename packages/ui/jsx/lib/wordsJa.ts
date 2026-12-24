@@ -8,6 +8,7 @@ import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
 import { jaDevice } from './wordsDevice';
 import { jaDownloads } from './wordsDownloads';
+import { jaDrag } from './wordsDrag';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaFiles } from './wordsFiles';
@@ -37,6 +38,7 @@ export const ja: Words = {
   ...jaDashboard,
   ...jaDevice,
   ...jaDownloads,
+  ...jaDrag,
   ...jaMedia,
   ...jaVideo,
   ...jaKeyboard,
@@ -76,13 +78,6 @@ export const ja: Words = {
   skipToContent: '本文へ移動',
   cancel: 'キャンセル',
   done: '完了',
-  move: (title) => `${title}を移動`,
-  moveUp: '上へ',
-  moveDown: '下へ',
-  moved: (title, place, count) => `${title}、${String(count)} 件中 ${String(place)} 番目`,
-  moveTo: (column) => `${column}へ移動`,
-  movedTo: (title, column, place, count) =>
-    `${title}、${column}、${String(count)} 件中 ${String(place)} 番目`,
   today: '今日',
   previousWeek: '前の週',
   nextWeek: '次の週',

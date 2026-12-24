@@ -2020,4 +2020,19 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
+    '中に入れるもの。`dragList`、`dragItem`、`dropPlace` で印を付けた要素なら何でも入ります。ボタンをつかんで動かす項目には `DragHandle` を入れます。',
+  'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':
+    '項目が一覧の中の別の位置か、別の一覧に動いたときに呼ばれます。`moveItems`、`moveBetween`、`moveInTree` で新しいデータを作れます。',
+  'Called when items come onto a `dropPlace`, with where in it: a folder, a bin, a canvas.':
+    'フォルダ、ゴミ箱、キャンバスなどの `dropPlace` に項目が落とされたときに呼ばれます。その中のどこに落ちたかも受け取ります。',
+  'The ids of the selected items: who drags one of them takes all along.':
+    '選んである項目の id。そのうちの 1 つをドラッグすると、全部が一緒に動きます。',
+  'Whether these items may go to the list or the place with this id. Left out, all may.':
+    'この id の一覧や置き場所に、これらの項目を動かしてよいか。省くと、どこへでも動かせます。',
+  'How it shows where an item goes. `room`: the item follows the pointer, and the others make way. `line`: nothing moves until it is let go, for long texts. A table always has the line.':
+    '項目が入る場所の見せ方。`room` では項目がポインターに付いて動き、ほかの項目が場所を空けます。`line` では離すまで何も動きません。長い文章が並ぶときに使います。表ではいつも線になります。',
+  'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
+    '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
+  'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
 };

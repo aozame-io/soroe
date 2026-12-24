@@ -221,6 +221,7 @@ export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export * from './lib/indexDashboard';
+export * from './lib/indexDrag';
 export {
   Schedule,
   type ScheduleEvent,
