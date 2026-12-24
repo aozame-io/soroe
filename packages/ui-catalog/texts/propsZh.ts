@@ -336,6 +336,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '手柄的名称：`(title) => "Move " + title`。',
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '移动后朗读的文字：`(title, place, count) => title + ", " + place + " of " + count`。',
+  'At the end of each row, where they stay while the text wraps: a button, a menu.':
+    '放在每一行末端的内容：按钮、菜单。文字换行时，它们仍留在末端。',
+  'As wide as the place it is in, such as a phone. Else as wide as its days.':
+    '占满所在位置的宽度，例如在手机上。省略时，宽度与日期的排列一致。',
   'What shows of an item. Else its title.': '项目的显示内容。省略时显示标题。',
   '`s` for rows and narrow bars, `l` for the main thing on a page and for fingers.':
     '`s` 用于行和窄栏，`l` 用于页面上最重要的内容和手指操作。',
@@ -1000,6 +1004,33 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
   '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
     '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
+  'The icon that is chosen, with its style and its color. `null` for none yet. With it, change it in `onChange`.':
+    '选中的图标，包括样式和颜色。尚未选择时为 `null`。传入时在 `onChange` 中更改。',
+  'What the user chose, to keep and to give to a `PickedIcon`: plain text, also for a database.':
+    '用户选择的内容，保存后传给 `PickedIcon`。它是纯文本，也可以存入数据库。',
+  'Called with the icon that was pressed, and when the style or the color of the chosen icon changes.':
+    '用按下的图标调用。所选图标的样式或颜色改变时也会调用。',
+  "Called only when an icon is pressed, after `onChange`: to close a popup of the app's own.":
+    '仅在按下图标时调用，在 `onChange` 之后。用于关闭应用自己的弹出层。',
+  'The name of the picker for screen readers. `Icon` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Icon`。',
+  "Only these icons, by their names in `@soroe/icons`: `['StarIcon', 'HeartIcon']`.":
+    "只提供这些图标，用 `@soroe/icons` 中的名称书写：`['StarIcon', 'HeartIcon']`。",
+  'The styles to choose from. With only one, every icon has it and there is no choice.':
+    '可选的样式。只有一种时，所有图标都使用它，不显示选择栏。',
+  'The colors to choose from beside that of the text, in place of the seven that come along.':
+    '除文字颜色以外可选的颜色，代替自带的七种。',
+  'Takes away the button for any other color. With `colors={[]}`, icons have the color of the text.':
+    '去掉选择其他颜色的按钮。与 `colors={[]}` 一起使用时，图标为文字的颜色。',
+  'The name of the component in `@soroe/icons`: `StarIcon`.':
+    '`@soroe/icons` 中组件的名称：`StarIcon`。',
+  'Left out, a `PickedIcon` has the style of the theme.': '省略时，`PickedIcon` 使用主题的样式。',
+  'Any CSS color. `currentColor` is the color of the text around the icon.':
+    '任意 CSS 颜色。`currentColor` 是图标周围文字的颜色。',
+  'The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it.':
+    '宽度和高度：像素或 CSS 长度。省略时与周围的文字一样大。',
+  'The name for screen readers, for an icon that says something by itself.':
+    '供屏幕阅读器使用的名称，用于单独表达含义的图标。',
   'The accounts that were used on this device and not taken off the list.':
     '在此设备上用过、且没有从列表中移除的账号。',
   'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
@@ -1933,6 +1964,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始时显示的文字。省略时为应用语言的一句话，或字体包含的字符。',
   'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
     '在不向页面提供 WOFF2（Brotli）解压的浏览器（例如 Chrome）中用来解压的函数，可以来自 `brotli-dec-wasm` 这样的包。省略时，这些浏览器只显示示例。',
+  'Comments on the font and on its characters: the app keeps them, and the viewer shows them.':
+    '对字体和其中字符的评论：由应用保存，由查看器显示。',
   'The font is there: what is in it.': '字体加载完成时调用，得到它的内容。',
   'The font could not be shown: `missing`, `network` or `invalid`.':
     '字体无法显示时调用，原因是 `missing`、`network` 或 `invalid`。',
@@ -2034,8 +2067,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '行按哪一列排序，用于标题中的箭头。',
   'The head of a column was pressed. Without it the heads only name the columns.':
     '点击列标题时调用。不传时，标题只显示列名。',
-  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
-    '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac. `browser` is for a page that opened inside another app, such as a messenger: how to open it in the browser first.':
+    '显示哪种步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。页面在消息应用等其他应用里打开时用 `browser`：先说明如何在浏览器中重新打开。',
   'What it is so far: `[]` for a new one. All of it can be kept as JSON, and given to a `Guide`.':
     '目前的步骤。新建时为 `[]`。全部可以保存为 JSON，并直接传给 `Guide`。',
   'Called with every change, also while somebody types. Keeping it is up to the app.':
@@ -2261,6 +2294,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
+  'What is rolled, as players write it: `d20`, `2d6 + 3`, `1d8 + 1d4`. Dice have 4, 6, 8, 10, 12, 20 or 100 sides; up to 20 dice.':
+    '要掷的骰子，采用玩家常用的写法：`d20`、`2d6 + 3`、`1d8 + 1d4`。面数为 4、6、8、10、12、20 或 100，最多 20 个。',
+  'Called when the dice have come to rest, with each value and the total.':
+    '骰子停下后调用，传入每个点数和总和。',
+  'A roll made elsewhere, such as on your server; `null` before the first one. A new object is thrown onto the tray. There is no button then: your app decides when to roll.':
+    '在别处（例如服务器上）掷出的结果；第一次之前为 `null`。传入新的对象时，骰子会掷到托盘上。这时没有按钮，由应用决定何时掷。',
+  'Its name for screen readers. Left out, `Dice` in the language of the app.':
+    '供屏幕阅读器读出的名称。省略时为应用语言中的 `Dice`。',
   'What it measures, written at the axis: `Lines changed`.':
     '它衡量什么，写在轴旁：`Lines changed`。',
   'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':

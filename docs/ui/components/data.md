@@ -441,6 +441,41 @@ Keep the items that have come outside the component that shows them, in the stat
 
 A table that has only a part of its rows cannot sort or filter them: [let your server do it](#when-your-server-sorts-and-filters), and start again from the first part when the order or a filter changes.
 
+### Buttons in the rows
+
+`actions` puts a button or a `Menu` at the end of each row. A long text wraps, and the buttons stay at the end. `SortableList` takes it too. Name the button after its row, so that a screen reader tells them apart.
+
+```tsx file=src/Tasks.tsx live
+import { TrashIcon } from '@soroe/icons/react';
+import { IconButton, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Tasks() {
+  const [tasks, setTasks] = useState([
+    {
+      id: 'a',
+      title: 'Water the plants on the balcony, and those at the window of the kitchen too',
+    },
+    { id: 'b', title: 'Buy milk' },
+  ]);
+  return (
+    <List
+      label="Tasks"
+      items={tasks}
+      actions={({ id, title }) => (
+        <IconButton
+          icon={<TrashIcon />}
+          label={`Delete ${title}`}
+          onClick={() => setTasks(tasks.filter((task) => task.id !== id))}
+        />
+      )}
+    >
+      {({ title }) => title}
+    </List>
+  );
+}
+```
+
 <!-- props: List -->
 
 ## Thousands of rows

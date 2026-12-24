@@ -1,17 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { SearchIcon } from '#icons';
-import { useEffect, useId, useMemo, useRef, useState } from '#jsx';
+import { useId, useMemo, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { TextField } from '../field';
-import { isComposing, takeKey, type ListKeyEvent } from '../listNav';
 import { lookOf, type LookProps } from '../look';
 import { useLocale, useWords } from './context';
 import { EmojiBar } from './emojiBar';
 import { EmojiCells, type EmojiSection } from './emojiCells';
 import { EMOJI_FONT } from './emojiDrawn';
-import { emojiMove } from './emojiKeys';
 import {
   drawnOnly,
   EMOJI_GROUPS,
@@ -27,6 +25,7 @@ import { VisuallyHidden } from './layout';
 import { LoadLine } from './loadParts';
 import { loadState } from './loadState';
 import { useEmoji } from './useEmoji';
+import { cellsIn, usePickerCells } from './usePickerCells';
 
 import s from './emojiPicker.module.css';
 
@@ -57,9 +56,6 @@ const NONE: readonly string[] = [];
 /** Two rows of the ones used lately. */
 const RECENT = 16;
 
-const cellsIn = (body: Element | null): HTMLElement[] =>
-  body === null ? [] : [...body.querySelectorAll<HTMLElement>('[data-emoji]')];
-
 /**
  * All emoji to choose from: a search by name in the language of the app, groups, the ones used lately,
  * and skin tones. The device draws the emoji, so none is shown that it has no picture for. The names
@@ -87,10 +83,6 @@ export function EmojiPicker({
   const [ownRecent, setOwnRecent] = useState(defaultRecent);
   const [isToneOpen, setIsToneOpen] = useState(false);
   const [group, setGroup] = useState<string | undefined>(undefined);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  /** The one emoji the Tab key stops at. */
-  const stopRef = useRef<HTMLElement | null>(null);
   const toneNow = tone ?? ownTone;
   const recentNow = recent ?? ownRecent;
   const isSearching = query.trim() !== '';
@@ -118,24 +110,6 @@ export function EmojiPicker({
   );
   const count = sections.reduce((sum, section) => sum + section.items.length, 0);
 
-  const stopAt = (cell: HTMLElement | undefined): void => {
-    if (stopRef.current !== null && stopRef.current !== cell) stopRef.current.tabIndex = -1;
-    stopRef.current = cell ?? null;
-    if (cell !== undefined) cell.tabIndex = 0;
-  };
-  // A framework may write the attribute again when it draws, and a search takes the emoji away
-  useEffect(() => {
-    const now = stopRef.current;
-    stopAt(now?.isConnected === true ? now : cellsIn(bodyRef.current)[0]);
-  });
-  useEffect(() => {
-    stopAt(cellsIn(bodyRef.current)[0]);
-    if (bodyRef.current !== null) bodyRef.current.scrollTop = 0;
-  }, [query]);
-  useEffect(() => {
-    if (autoFocus) rootRef.current?.querySelector('input')?.focus();
-  }, [autoFocus]);
-
   const choose = (cell: HTMLElement): void => {
     const { emoji = '', plain = '' } = cell.dataset;
     stopAt(cell);
@@ -144,6 +118,12 @@ export function EmojiPicker({
     onRecentChange?.(next);
     onSelect(emoji, { emoji, plain, name: cell.getAttribute('aria-label') ?? '' });
   };
+  const { rootRef, bodyRef, stopAt, onCellKey, onSearchKey } = usePickerCells({
+    selector: '[data-emoji]',
+    query,
+    autoFocus,
+    choose,
+  });
   const setTone = (next: EmojiTone): void => {
     setOwnTone(next);
     onToneChange?.(next);
@@ -155,7 +135,7 @@ export function EmojiPicker({
     const found = body?.querySelector<HTMLElement>(`[data-section="${section}"]`);
     if (body === null || found === null || found === undefined) return;
     body.scrollTop = found.offsetTop;
-    stopAt(cellsIn(found)[0]);
+    stopAt(cellsIn(found, '[data-emoji]')[0]);
     setGroup(section);
   };
   const onScroll = (): void => {
@@ -166,37 +146,6 @@ export function EmojiPicker({
     );
     setGroup(passed?.dataset['section']);
   };
-  const onCellKey = (e: ListKeyEvent & { target: unknown }): void => {
-    const all = cellsIn(bodyRef.current);
-    const at = e.target instanceof HTMLElement ? all.indexOf(e.target) : -1;
-    if (at === -1 || !/^(?:Arrow|Home$|End$)/u.test(e.key)) return;
-    const isRtl = getComputedStyle(all[at] ?? document.body).direction === 'rtl';
-    const to = emojiMove(
-      e.key,
-      at,
-      all.length,
-      (i) => {
-        const { left, top } = (all[i] ?? document.body).getBoundingClientRect();
-        return { left, top };
-      },
-      isRtl,
-    );
-    takeKey(e);
-    if (to !== undefined) {
-      stopAt(all[to]);
-      all[to]?.focus();
-    } else if (e.key === 'ArrowUp') rootRef.current?.querySelector('input')?.focus();
-  };
-  const onSearchKey = (e: ListKeyEvent): void => {
-    if (isComposing(e)) return;
-    const first = cellsIn(bodyRef.current)[0];
-    if (first === undefined) return;
-    if (e.key === 'ArrowDown') (stopRef.current ?? first).focus();
-    else if (e.key === 'Enter' && isSearching) choose(first);
-    else return;
-    takeKey(e);
-  };
-
   const load = loadState(words, {
     loading: set === undefined,
     error: isFailed ? words.emojiFailed : undefined,

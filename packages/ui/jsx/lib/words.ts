@@ -13,14 +13,15 @@ import { enComments, type CommentWords } from './wordsComments';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
 import { enDevice, type DeviceWords } from './wordsDevice';
+import { enDice, type DiceWords } from './wordsDice';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enDrag, type DragWords } from './wordsDrag';
 import { enDraw, type DrawWords } from './wordsDraw';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
-import { enEvents, type EventWords } from './wordsEvents';
 import { enFiles, type FileWords } from './wordsFiles';
 import { enGuide, type GuideWords } from './wordsGuide';
+import { enIcons, type IconWords } from './wordsIcons';
 import { enInstall, type InstallWords } from './wordsInstall';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
@@ -46,12 +47,13 @@ export type Words = ChatWords &
   MusicWords &
   DashboardWords &
   DeviceWords &
+  DiceWords &
   DownloadWords &
   DragWords &
   DrawWords &
   FileWords &
-  EventWords &
   GuideWords &
+  IconWords &
   InstallWords &
   MediaWords &
   KeyboardWords &
@@ -177,12 +179,13 @@ export const en: Words = {
   ...enViewers,
   ...enMusic,
   ...enFiles,
-  ...enEvents,
   ...enGuide,
+  ...enIcons,
   ...enInstall,
   ...enDashboard,
   ...enCards,
   ...enDevice,
+  ...enDice,
   ...enDownloads,
   ...enDrag,
   ...enDraw,

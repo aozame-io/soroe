@@ -352,6 +352,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '持ち手の名前。例: `(title) => "Move " + title`',
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '動かした後に読み上げられる言葉。例: `(title, place, count) => title + ", " + place + " of " + count`',
+  'At the end of each row, where they stay while the text wraps: a button, a menu.':
+    '行の右端に置くもの。ボタンやメニューを渡します。文が長くて折り返しても、右端に残ります。',
+  'As wide as the place it is in, such as a phone. Else as wide as its days.':
+    '置いた場所の幅いっぱいに広げます。スマートフォンの画面などで使います。省くと、日の並びに合わせた幅になります。',
   'What shows of an item. Else its title.': '項目の見せ方。省くと題が出ます。',
   '`s` for rows and narrow bars, `l` for the main thing on a page and for fingers.':
     '`s` は行や狭いバーに、`l` はページでいちばん大事なものや指で押すものに。',
@@ -1044,6 +1048,34 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
   '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
     '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
+  'The icon that is chosen, with its style and its color. `null` for none yet. With it, change it in `onChange`.':
+    '選ばれているアイコン。スタイルと色も入ります。まだ無ければ `null` です。渡すときは `onChange` で変えます。',
+  'What the user chose, to keep and to give to a `PickedIcon`: plain text, also for a database.':
+    '利用者が選んだもの。保存して `PickedIcon` に渡します。ただの文字なので、データベースにも入れられます。',
+  'Called with the icon that was pressed, and when the style or the color of the chosen icon changes.':
+    '押されたアイコンで呼ばれます。選んだアイコンのスタイルか色が変わったときにも呼ばれます。',
+  "Called only when an icon is pressed, after `onChange`: to close a popup of the app's own.":
+    'アイコンが押されたときだけ、`onChange` のあとに呼ばれます。アプリが自分で作るポップアップを閉じるために使います。',
+  'The name of the picker for screen readers. `Icon` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Icon` になります。',
+  "Only these icons, by their names in `@soroe/icons`: `['StarIcon', 'HeartIcon']`.":
+    "選べるアイコンをこれだけにします。`@soroe/icons` での名前で書きます。例: `['StarIcon', 'HeartIcon']`。",
+  'The styles to choose from. With only one, every icon has it and there is no choice.':
+    '選べるスタイル。1 つだけにすると、どのアイコンもそのスタイルになり、選ぶ欄は出ません。',
+  'The colors to choose from beside that of the text, in place of the seven that come along.':
+    '文字の色のほかに選べる色。はじめから入っている 7 色の代わりになります。',
+  'Takes away the button for any other color. With `colors={[]}`, icons have the color of the text.':
+    'ほかの色を作るボタンを外します。`colors={[]}` と一緒に渡すと、アイコンは文字の色になります。',
+  'The name of the component in `@soroe/icons`: `StarIcon`.':
+    '`@soroe/icons` での部品の名前。例: `StarIcon`。',
+  'Left out, a `PickedIcon` has the style of the theme.':
+    '無ければ、`PickedIcon` はテーマのスタイルになります。',
+  'Any CSS color. `currentColor` is the color of the text around the icon.':
+    'CSS の色なら何でも使えます。`currentColor` はアイコンの周りの文字の色です。',
+  'The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it.':
+    '幅と高さ。ピクセルか CSS の長さです。無ければ周りの文字と同じ大きさになります。',
+  'The name for screen readers, for an icon that says something by itself.':
+    '読み上げソフト用の名前。アイコンだけで意味を伝えるときに渡します。',
   'The accounts that were used on this device and not taken off the list.':
     'この端末で使われ、一覧から外されていないアカウント。',
   'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
@@ -2005,6 +2037,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '最初に出す文。省くと、アプリの言語の文か、フォントに入っている文字になります。',
   'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
     'Chrome のように、WOFF2（Brotli）の展開をページに提供していないブラウザーで使う関数。`brotli-dec-wasm` のようなパッケージで作ります。省くと、そのブラウザーでは見本だけが出ます。',
+  'Comments on the font and on its characters: the app keeps them, and the viewer shows them.':
+    'フォント全体と 1 つずつの文字へのコメント。アプリが保存し、ビューアーが表示します。',
   'The font is there: what is in it.': 'フォントを読み込めたときに、その中身を渡して呼ばれます。',
   'The font could not be shown: `missing`, `network` or `invalid`.':
     'フォントを表示できなかったときに呼ばれます。理由は `missing`、`network`、`invalid` のどれかです。',
@@ -2109,8 +2143,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '行を並べ替えている列。見出しの矢印に使います。',
   'The head of a column was pressed. Without it the heads only name the columns.':
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
-  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
-    'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac. `browser` is for a page that opened inside another app, such as a messenger: how to open it in the browser first.':
+    'どの手順を出すか。iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。メッセージアプリなど、ほかのアプリの中でページが開いたときは `browser` にすると、先にブラウザーで開き直す手順が出ます。',
   'What it is so far: `[]` for a new one. All of it can be kept as JSON, and given to a `Guide`.':
     'いまの手順。新しく作るときは `[]`。すべて JSON で保存でき、そのまま `Guide` に渡せる。',
   'Called with every change, also while somebody types. Keeping it is up to the app.':
@@ -2350,6 +2384,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何のコードか。読み上げソフトが読みます。例: `Code for the menu`。省くと `QR code` です。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '真ん中に置く小さな画像。目で見るためだけのものです。コードの一部を隠すので、`level` は `H` になります。',
+  'What is rolled, as players write it: `d20`, `2d6 + 3`, `1d8 + 1d4`. Dice have 4, 6, 8, 10, 12, 20 or 100 sides; up to 20 dice.':
+    '振るダイス。`d20`、`2d6 + 3`、`1d8 + 1d4` のように、ゲームで使う書き方で書きます。面の数は 4、6、8、10、12、20、100 で、20 個までです。',
+  'Called when the dice have come to rest, with each value and the total.':
+    'ダイスが止まったときに呼ばれ、1 個ずつの目と合計を受け取ります。',
+  'A roll made elsewhere, such as on your server; `null` before the first one. A new object is thrown onto the tray. There is no button then: your app decides when to roll.':
+    'サーバーなど、ほかの所で振った結果。まだ振っていないときは `null` です。新しいオブジェクトを渡すと、ダイスがトレイに投げられます。このときボタンは出ず、いつ振るかはアプリが決めます。',
+  'Its name for screen readers. Left out, `Dice` in the language of the app.':
+    '読み上げソフトが読む名前。省くと、アプリの言語の `Dice` です。',
   'What it measures, written at the axis: `Lines changed`.':
     '何の数か。軸のそばに書きます。`Lines changed` など。',
   'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':

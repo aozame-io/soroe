@@ -63,6 +63,7 @@ export const GROUPS: Record<string, Planned[]> = {
     },
     { title: 'Rating in stars', have: 'Rating', mantine: 'Rating' },
     { title: 'Emoji picker', have: 'EmojiPicker' },
+    { title: 'Icon picker', have: 'IconPicker' },
     { title: 'Keyboard on the screen', have: 'Keyboard' },
   ],
   '2. Telling': [
@@ -265,6 +266,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Scanner for codes', have: 'CodeScanner' },
     { title: 'QR code', have: 'QrCode' },
     { title: 'Barcode', have: 'Barcode' },
+    { title: 'Dice', have: 'Dice' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'List that loads more', have: 'List' },

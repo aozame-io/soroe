@@ -166,6 +166,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Buttons joined together': '连在一起的按钮',
   'Rating in stars': '星级评分',
   'Emoji picker': '表情符号选择器',
+  'Icon picker': '图标选择器',
   'Keyboard on the screen': '屏幕键盘',
   'Progress as a ring': '环形进度',
   'Several people': '多个人',
@@ -193,4 +194,5 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Button for the current location': '当前位置按钮',
   'QR code': '二维码',
   Barcode: '条形码',
+  Dice: '骰子',
 };

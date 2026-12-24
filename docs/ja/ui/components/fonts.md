@@ -49,6 +49,35 @@ const unpack = async (packed) => {
 
 フォントを表示できなかった理由は `onError` で受け取れます。`missing`、`network`、`invalid` のどれかです。
 
+## コメント {#comments}
+
+`comments` を渡すと、1 つの文字にも、フォント全体にもコメントを付けられます。
+
+```tsx file=src/CommentedFont.tsx
+import { FontViewer, type CommentThread, type FontPlace } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function CommentedFont() {
+  const [threads, setThreads] = useState<CommentThread<FontPlace>[]>([]);
+  const onAdd = (words: string, place: FontPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([
+      ...threads,
+      { id, place, entries: [{ id, name: 'You', mine: true, text: words }] },
+    ]);
+  };
+  return <FontViewer src="/fonts/our-font.woff" comments={{ threads, onAdd }} />;
+}
+```
+
+- 文字を選び、その下の「コメント」を押します。文字の一覧を開いているときは、コメントの一覧のプラスを押しても同じです。見本と詳細を開いているときのプラスでは、フォント全体へのコメントになります
+- `FontPlace` は `{ character: 'Q' }` のように文字を持ちます。フォント全体なら `{}` です
+- 未解決のコメントがある文字には、角に印が付きます。一覧でコメントを選ぶと、その文字に移動します
+- 新しいフォントにその文字が無くなっても、コメントは一覧に残り、文字が無いことを伝える文が出ます
+- `comments` を渡したビューアーの高さは 560 px です。`className` で別の高さにできます
+
+`comments` に渡せるほかのものは、[コメント](./comments.md#what-the-app-gives)のページにあります。
+
 ## ファイルのプレビューで開く {#in-a-file-preview}
 
 `fontFiles` を使うと、[`FilePreview`](./files.md#with-viewers) で 50 MB までのフォントを開けます。例: `viewers={[fontFiles]}`
@@ -59,4 +88,4 @@ const unpack = async (packed) => {
 
 <!-- props: FontViewer -->
 
-<!-- translated from: 95df16c110e3 -->
+<!-- translated from: 80812591a334 -->

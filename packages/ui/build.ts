@@ -14,6 +14,7 @@
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
  *   scripts above import them only when a picker shows
+ * - `icons/`: the drawings and the names of the icons for the icon picker, imported in the same way
  * - `drag.js`, `draw.js`: drag and drop, and drawing, without a framework and without CSS. The
  *   components of each framework import them from here, so they are there once
  * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
@@ -110,9 +111,9 @@ const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
       path,
       external: true,
     }));
-    // The data of the emoji picker is one copy for all frameworks, loaded when a picker first shows
-    build.onResolve({ filter: /^\.\/emojiData\//u }, ({ path }) => ({
-      path: `${styles === 'none' ? '.' : '..'}/emoji/${basename(path)}.js`,
+    // The data of the emoji and the icon picker is one copy for all frameworks, loaded when one first shows
+    build.onResolve({ filter: /^\.\/(?:emoji|icon)Data\//u }, ({ path }) => ({
+      path: `${styles === 'none' ? '.' : '..'}/${path.includes('/emojiData/') ? 'emoji' : 'icons'}/${basename(path)}.js`,
       external: true,
     }));
     // Drag and drop, and drawing, are one copy too. The single file has them in itself, like the rest
@@ -164,15 +165,17 @@ async function find(...globs: string[]): Promise<string[]> {
   return found.flat().toSorted();
 }
 
-const EMOJI = join(JSX, 'lib/emojiData');
-
 /**
- * The data of the emoji picker, as scripts that the components import when they need them. The files
- * have nothing that is not JavaScript, and go out as they are: a build would write each emoji as escapes.
+ * The names for the emoji and the icon picker, as scripts that the components import when they need
+ * them. The files have nothing that is not JavaScript, and go out as they are: a build would write each
+ * emoji as escapes.
  */
-async function emoji(): Promise<[name: string, text: Blob][]> {
-  const files = await Array.fromAsync(new Bun.Glob('*.{ts,txt}').scan({ cwd: EMOJI }));
-  return files.map((file) => [file.replace(/\.ts$/u, '.js'), Bun.file(join(EMOJI, file))]);
+async function namesIn(dir: string, to: string, glob: string): Promise<[string, Blob][]> {
+  const files = await Array.fromAsync(new Bun.Glob(glob).scan({ cwd: join(JSX, 'lib', dir) }));
+  return files.map((file) => [
+    join(to, file.replace(/\.ts$/u, '.js')),
+    Bun.file(join(JSX, 'lib', dir, file)),
+  ]);
 }
 
 /** Everything of the design system is in one layer, so the app's own CSS wins. */
@@ -204,12 +207,14 @@ const MINIFY = { whitespace: true, syntax: true, identifiers: false };
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources, data, plain] = await Promise.all([
+  const [css, sources, emoji, icons, drawings, plain] = await Promise.all([
     pieces(),
     // `lib/indexColors.ts` and the like only pass on the names of others: index.js takes those from the
     // files with the code, which say for themselves whether they are for the browser
     find('*.tsx', 'lib/!(index[A-Z]*).{ts,tsx}'),
-    emoji(),
+    namesIn('emojiData', 'emoji', '*.{ts,txt}'),
+    namesIn('iconData', 'icons', '??.ts'),
+    outputs({ entrypoints: [join(JSX, 'lib/iconData/drawings.ts')], minify: MINIFY }),
     Promise.all(
       Object.entries(PLAIN).map(async ([name, entry]) => {
         const files = await outputs({ entrypoints: [join(JSX, entry)], minify: MINIFY });
@@ -253,7 +258,8 @@ export async function buildUi(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
-    ...data.map(([name, text]) => Bun.write(join(outdir, 'emoji', name), text)),
+    ...[...emoji, ...icons].map(([name, text]) => Bun.write(join(outdir, name), text)),
+    ...[...drawings].map(([name, text]) => write(`icons/${name}`, text)),
     outputs({ entrypoints: [join(JSX, FRAME_ENTRY)] }).then((files) =>
       write('frame.js', files.get('frameChannel.js') ?? ''),
     ),

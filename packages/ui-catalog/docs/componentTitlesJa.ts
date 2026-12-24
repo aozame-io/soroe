@@ -166,6 +166,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Buttons joined together': 'つなげたボタン',
   'Rating in stars': '星の評価',
   'Emoji picker': '絵文字ピッカー',
+  'Icon picker': 'アイコンピッカー',
   'Keyboard on the screen': '画面内キーボード',
   'Progress as a ring': '輪の進み具合',
   'Several people': '何人かの人',
@@ -193,4 +194,5 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Button for the current location': '現在地のボタン',
   'QR code': 'QR コード',
   Barcode: 'バーコード',
+  Dice: 'ダイス',
 };

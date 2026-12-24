@@ -1,4 +1,4 @@
-/** The words of a timeline of many events. They are part of `Words` (./words.ts). */
+/** The words of a timeline of many events. They are part of `TimeWords` (./wordsTime.ts). */
 export type EventWords = {
   /** `3 events` */
   eventCount: (count: number) => string;

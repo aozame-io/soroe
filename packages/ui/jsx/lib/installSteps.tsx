@@ -5,8 +5,11 @@ import { useWords } from './context';
 import s from './installSteps.module.css';
 
 export type InstallStepsProps = {
-  /** Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac. */
-  way: 'ios' | 'mac';
+  /**
+   * Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac. `browser` is for
+   * a page that opened inside another app, such as a messenger: how to open it in the browser first.
+   */
+  way: 'ios' | 'mac' | 'browser';
 };
 
 /** A box with an arrow out of it, as the button looks on an iPhone. `ShareIcon` is the one of Android. */

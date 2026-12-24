@@ -439,6 +439,41 @@ export default function OrderList({ first, load }: Props) {
 
 只有一部分行的表格无法排序或筛选：请[交给服务器](#when-your-server-sorts-and-filters)，并在顺序或筛选改变时从第一批重新开始。
 
+### 行里的按钮 {#buttons-in-the-rows}
+
+`actions` 在每一行末端放按钮或 `Menu`。长文字会换行，按钮仍留在末端。`SortableList` 也可以使用。请在按钮的名称里写上所在行的名称，让屏幕阅读器能够区分。
+
+```tsx file=src/Tasks.tsx live
+import { TrashIcon } from '@soroe/icons/react';
+import { IconButton, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Tasks() {
+  const [tasks, setTasks] = useState([
+    {
+      id: 'a',
+      title: 'Water the plants on the balcony, and those at the window of the kitchen too',
+    },
+    { id: 'b', title: 'Buy milk' },
+  ]);
+  return (
+    <List
+      label="Tasks"
+      items={tasks}
+      actions={({ id, title }) => (
+        <IconButton
+          icon={<TrashIcon />}
+          label={`Delete ${title}`}
+          onClick={() => setTasks(tasks.filter((task) => task.id !== id))}
+        />
+      )}
+    >
+      {({ title }) => title}
+    </List>
+  );
+}
+```
+
 <!-- props: List -->
 
 ## 成千上万行 {#thousands-of-rows}
@@ -735,4 +770,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 98ebc7964c95 -->
+<!-- translated from: afd5024ca5e3 -->

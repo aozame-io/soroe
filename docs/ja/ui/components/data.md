@@ -441,6 +441,41 @@ export default function OrderList({ first, load }: Props) {
 
 行の一部しか持たない表は、並べ替えも絞り込みもできません。[サーバーに任せ](#when-your-server-sorts-and-filters)、並び順や絞り込みが変わったら最初の分から読み直します。
 
+### 行の中のボタン {#buttons-in-the-rows}
+
+`actions` で、行の右端にボタンや `Menu` を置けます。文が長いと折り返し、ボタンは右端に残ります。`SortableList` でも使えます。スクリーンリーダーで区別できるように、ボタンの名前には行の名前を入れてください。
+
+```tsx file=src/Tasks.tsx live
+import { TrashIcon } from '@soroe/icons/react';
+import { IconButton, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Tasks() {
+  const [tasks, setTasks] = useState([
+    {
+      id: 'a',
+      title: 'Water the plants on the balcony, and those at the window of the kitchen too',
+    },
+    { id: 'b', title: 'Buy milk' },
+  ]);
+  return (
+    <List
+      label="Tasks"
+      items={tasks}
+      actions={({ id, title }) => (
+        <IconButton
+          icon={<TrashIcon />}
+          label={`Delete ${title}`}
+          onClick={() => setTasks(tasks.filter((task) => task.id !== id))}
+        />
+      )}
+    >
+      {({ title }) => title}
+    </List>
+  );
+}
+```
+
 <!-- props: List -->
 
 ## 何千もの行 {#thousands-of-rows}
@@ -740,4 +775,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 98ebc7964c95 -->
+<!-- translated from: afd5024ca5e3 -->

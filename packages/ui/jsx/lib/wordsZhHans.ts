@@ -10,14 +10,15 @@ import { zhHansComments } from './wordsComments';
 import { zhHansCrop } from './wordsCrop';
 import { zhHansDashboard } from './wordsDashboard';
 import { zhHansDevice } from './wordsDevice';
+import { zhHansDice } from './wordsDice';
 import { zhHansDownloads } from './wordsDownloads';
 import { zhHansDrag } from './wordsDrag';
 import { zhHansDraw } from './wordsDraw';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
-import { zhHansEvents } from './wordsEvents';
 import { zhHansFiles } from './wordsFiles';
 import { zhHansGuide } from './wordsGuide';
+import { zhHansIcons } from './wordsIcons';
 import { zhHansInstall } from './wordsInstall';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
@@ -42,12 +43,13 @@ export const zhHans: Words = {
   ...zhHansViewers,
   ...zhHansMusic,
   ...zhHansFiles,
-  ...zhHansEvents,
   ...zhHansGuide,
+  ...zhHansIcons,
   ...zhHansInstall,
   ...zhHansDashboard,
   ...zhHansCards,
   ...zhHansDevice,
+  ...zhHansDice,
   ...zhHansDownloads,
   ...zhHansDrag,
   ...zhHansDraw,

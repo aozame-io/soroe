@@ -10,14 +10,15 @@ import { jaComments } from './wordsComments';
 import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
 import { jaDevice } from './wordsDevice';
+import { jaDice } from './wordsDice';
 import { jaDownloads } from './wordsDownloads';
 import { jaDrag } from './wordsDrag';
 import { jaDraw } from './wordsDraw';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
-import { jaEvents } from './wordsEvents';
 import { jaFiles } from './wordsFiles';
 import { jaGuide } from './wordsGuide';
+import { jaIcons } from './wordsIcons';
 import { jaInstall } from './wordsInstall';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
@@ -42,12 +43,13 @@ export const ja: Words = {
   ...jaViewers,
   ...jaMusic,
   ...jaFiles,
-  ...jaEvents,
   ...jaGuide,
+  ...jaIcons,
   ...jaInstall,
   ...jaDashboard,
   ...jaCards,
   ...jaDevice,
+  ...jaDice,
   ...jaDownloads,
   ...jaDrag,
   ...jaDraw,

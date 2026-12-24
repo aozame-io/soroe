@@ -245,6 +245,7 @@ export * from './lib/indexEvents';
 export * from './lib/indexFrame';
 export * from './lib/indexMessages';
 export * from './lib/indexEmoji';
+export * from './lib/indexIcons';
 export * from './lib/indexFiles';
 export * from './lib/indexFonts';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
@@ -263,4 +264,5 @@ export {
   type DeviceKind,
 } from './lib/devices';
 export * from './lib/indexCodes';
+export * from './lib/indexDice';
 export * from './lib/indexShare';

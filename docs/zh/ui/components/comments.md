@@ -75,7 +75,7 @@ export default function Prices({ text }: { text: string }) {
 
 对于在 [`FilePreview`](./files.md#with-viewers) 中打开的文件，请在绘制查看器的地方传入 `comments`：`{ ...csvFiles, view: (text, file) => <CsvViewer text={text} label={file.name} comments={commentsOf(file)} /> }`。
 
-[Excel 和 Word 查看器](../office.md#comments)也接受 `comments`，各有自己的位置形式。
+[Excel 和 Word 查看器](../office.md#comments)和[字体查看器](./fonts.md#comments)也接受 `comments`，各有自己的位置形式。
 
 ## 应用提供什么 {#what-the-app-gives}
 
@@ -214,4 +214,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: b0e12e5ecd06 -->
+<!-- translated from: 610b44117cf7 -->
