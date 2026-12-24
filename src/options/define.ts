@@ -5,7 +5,7 @@ import type { LogLevel } from '../log';
 import type { VisualSettings } from '../visual/visualSettings';
 import type { CompareConfig, RefConfig } from './refs';
 import type { CoreOptions, SecurityOptions } from './serverOptions';
-import type { ShareConfig } from './share';
+import type { ShareOption } from './share';
 
 /** One item of `addons` (Storybook's form). */
 export type AddonEntry = string | { name: string; options?: Record<string, unknown> | undefined };
@@ -202,7 +202,7 @@ export type UserConfig = {
    * picture if there is one. `{ url: 'https://ui.example.com/' }` is where the catalog will be;
    * `pictures: true` takes one of every story.
    */
-  share?: ShareConfig | undefined;
+  share?: ShareOption | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
   /** Storybook's `core` options. `allowedHosts` and `crossOriginIsolated` have an effect. */
