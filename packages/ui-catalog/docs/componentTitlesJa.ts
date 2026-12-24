@@ -113,6 +113,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Files of a storage': 'ストレージのファイル',
   'File over the whole window': 'ウィンドウいっぱいのファイル',
   'Sign of a file': 'ファイルの印',
+  'Look into a font': 'フォントの中身を見る',
   'Bar for what is chosen': '選んだものの操作',
   'Files that are being sent': '送っている途中のファイル',
   'Files that are being downloaded': 'ダウンロード中のファイル',

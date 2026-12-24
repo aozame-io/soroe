@@ -113,6 +113,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Files of a storage': '存储中的文件',
   'File over the whole window': '占满窗口的文件',
   'Sign of a file': '文件的图标',
+  'Look into a font': '查看字体的内容',
   'Bar for what is chosen': '所选内容的操作栏',
   'Files that are being sent': '正在上传的文件',
   'Files that are being downloaded': '正在下载的文件',

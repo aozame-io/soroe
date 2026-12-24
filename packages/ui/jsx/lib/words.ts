@@ -12,6 +12,7 @@ import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enFiles, type FileWords } from './wordsFiles';
+import { enFont, type FontWords } from './wordsFont';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMessages, type MessagesWords } from './wordsMessages';
@@ -31,6 +32,7 @@ export type Words = ChatWords &
   DashboardWords &
   DownloadWords &
   FileWords &
+  FontWords &
   MediaWords &
   KeyboardWords &
   TimeWords &
@@ -167,6 +169,7 @@ export const en: Words = {
   ...enVoice,
   ...enMusic,
   ...enFiles,
+  ...enFont,
   ...enDashboard,
   ...enDownloads,
   ...enMedia,

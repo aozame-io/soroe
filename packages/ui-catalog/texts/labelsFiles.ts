@@ -16,6 +16,8 @@ export const FILES_JA: Readonly<Record<string, string>> = {
   'Every Kind': '全部の種類',
   'Nothing Chosen': '選んでいないとき',
   Downloading: 'ダウンロード中',
+  Characters: '文字の一覧',
+  Details: '詳細',
 };
 
 export const FILES_ZH: Readonly<Record<string, string>> = {
@@ -34,4 +36,6 @@ export const FILES_ZH: Readonly<Record<string, string>> = {
   'Every Kind': '所有种类',
   'Nothing Chosen': '未选中时',
   Downloading: '下载中',
+  Characters: '字符列表',
+  Details: '详细信息',
 };

@@ -213,6 +213,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Files of a storage', have: 'FileBrowser' },
     { title: 'File over the whole window', have: 'FilePreview' },
     { title: 'Sign of a file', have: 'FileThumbnail' },
+    { title: 'Look into a font', have: 'FontViewer' },
     { title: 'Bar for what is chosen', have: 'SelectionBar' },
     { title: 'Files that are being sent', have: 'UploadList' },
     { title: 'Files that are being downloaded', have: 'DownloadList' },
