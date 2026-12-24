@@ -152,6 +152,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Time until a moment': '距离某个时刻还剩多久',
   Stopwatch: '秒表',
   'Timer that counts down': '倒计时的计时器',
+  Calculator: '计算器',
   'Line of a player': '播放位置的滑轨',
   'Volume of a player': '播放器的音量',
   'Bar of a music player': '音乐播放器的播放条',
