@@ -58,6 +58,18 @@ export const Empty: Story = {
   }),
 };
 
+/** Ctrl+F finds a text on any page, and the overview in the corner shows which part of the page is in sight. */
+export const Finding: Story = {
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
+    await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
+    await userEvent.type(await canvas.findByRole('textbox', { name: 'Find a text' }), 'pass');
+    await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
+  }),
+};
+
 /** With `readOnly` the drawing can be moved, zoomed and downloaded, and not changed. */
 export const ReadOnly: Story = {
   args: { readOnly: true },

@@ -5,17 +5,9 @@ import { picked } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { endAt } from '../model';
 import type { Commands } from './commands';
-import {
-  framing,
-  linking,
-  moving,
-  nearOf,
-  reconnecting,
-  resizing,
-  turning,
-  type DragTools,
-} from './drags';
+import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
+import { moving } from './moving';
 import { meant, thingAt } from './picking';
 import { aimAt } from './ports';
 

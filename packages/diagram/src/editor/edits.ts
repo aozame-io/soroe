@@ -25,17 +25,6 @@ export const patched = (
 };
 const allIds = (page: Page): string[] => page.things.map((thing) => thing.id);
 
-/** The layer that new things go into: the front one that can be seen and changed. */
-export function layerOf(page: Page): string {
-  const family = familyOf(page.things);
-  const layers = page.things.filter(
-    (thing) =>
-      thing.kind === 'layer' &&
-      (family.within.get(thing.id) ?? []).every((one) => one.kind !== 'layer'),
-  );
-  return (layers.findLast((layer) => !layer.hidden && !layer.locked) ?? layers.at(-1))?.id ?? '';
-}
-
 export const inserted = (page: Page, things: readonly Thing[]): Page =>
   things.length === 0 ? page : { ...page, things: [...page.things, ...things] };
 

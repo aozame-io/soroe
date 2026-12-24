@@ -6,11 +6,13 @@ import {
   FileIcon,
   LayersIcon,
   LineIcon,
+  MapIcon,
   MoveIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PointerIcon,
   RedoIcon,
+  SearchIcon,
   TrashIcon,
   UndoIcon,
   ZoomInIcon,
@@ -33,6 +35,9 @@ export type DiagramBarProps = {
   narrow: boolean;
   shapes: boolean;
   format: boolean;
+  map: boolean;
+  onMap: () => void;
+  onSearch: () => void;
   onShapes: () => void;
   onFormat: () => void;
   onOpen: () => void;
@@ -114,6 +119,15 @@ export function DiagramBar(props: DiagramBarProps) {
             <MenuItem title={words.forward} onClick={() => commands?.arrange('forward')} />
             <MenuItem title={words.backward} onClick={() => commands?.arrange('backward')} />
             <MenuItem title={words.toBack} onClick={() => commands?.arrange('back')} />
+            <MenuSeparator />
+            {count < 2 ? null : <MenuItem title={words.group} onClick={() => commands?.group()} />}
+            {commands?.hasGroup() === true ? (
+              <MenuItem title={words.ungroup} onClick={() => commands.ungroup()} />
+            ) : null}
+            {nothing ? null : <MenuItem title={words.lock} onClick={() => commands?.lock()} />}
+            {commands?.hasLocked() === true ? (
+              <MenuItem title={words.unlockAll} onClick={() => commands.unlockAll()} />
+            ) : null}
           </Menu>
           {between}
         </>
@@ -138,6 +152,13 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={() => commands?.zoomBy(1)}
         />
         <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
+        <ToolButton
+          icon={<MapIcon />}
+          label={words.map}
+          pressed={props.map}
+          onClick={props.onMap}
+        />
+        <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
       </span>
       {readOnly ? null : (
         <>

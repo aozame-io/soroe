@@ -7,6 +7,7 @@ import type { End, Line, Page, Shape, Thing } from '../model';
 import {
   cornersOn,
   familyOf,
+  isOnLine,
   isShown,
   placeOf,
   around,
@@ -80,12 +81,10 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     placed.set(shape.id, kept);
     return kept;
   };
-  const isOnLine = (thing: Thing): boolean =>
-    around(family, thing).some((outer) => outer.kind === 'line');
   const late: Shape[] = [];
   for (const thing of family.byId.values()) {
     if (thing.kind !== 'shape' || !isShown(family, thing)) continue;
-    if (isOnLine(thing)) late.push(thing);
+    if (isOnLine(family, thing)) late.push(thing);
     else place(thing);
   }
 
