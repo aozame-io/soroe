@@ -17,6 +17,7 @@ import { newDiagram, type Diagram } from './model';
 import { PageTabs } from './pageTabs';
 import { Palette } from './palette';
 import { saveText } from './save';
+import { SearchBar } from './searchBar';
 import { wordsOf, type DiagramOwnWords } from './words';
 
 import s from './diagram.module.css';
@@ -64,6 +65,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
     format: true,
     narrow: false,
   });
+  // How often it was asked for since it was opened: again puts the focus back into its field
+  const [searches, setSearches] = useState(0);
+  const [mapped, setMapped] = useState(false);
+  const mapRef = useRef<SVGSVGElement>(null);
   const [failed, setFailed] = useState(false);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
@@ -93,6 +98,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         const { onSave } = now.props;
         return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
       },
+      search: () => setSearches((times) => times + 1),
       onChange(next) {
         now.shown = next;
         now.echoes.told(next);
@@ -134,6 +140,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
     stage.editor.open(diagram);
     stage.commands.fit();
   }, [stage, diagram]);
+
+  useEffect(() => {
+    stage?.mapOn(mapRef.current ?? undefined);
+  }, [stage, mapped]);
 
   const open = async (event: FieldEvent): Promise<void> => {
     const field = event.currentTarget;
@@ -186,6 +196,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
         narrow={panels.narrow}
         shapes={panels.shapes}
         format={panels.format}
+        map={mapped}
+        onMap={() => setMapped(!mapped)}
+        onSearch={() => setSearches((times) => times + 1)}
         onShapes={() => toggle('shapes')}
         onFormat={() => toggle('format')}
         onOpen={() => fileRef.current?.click()}
@@ -234,6 +247,21 @@ export function DiagramEditor(props: DiagramEditorProps) {
           aria-label={words.canvas}
           aria-describedby={readOnly ? undefined : helpId}
         />
+        <div className={s['over-canvas']}>
+          {searches > 0 && stage !== undefined ? (
+            <SearchBar
+              asked={searches}
+              stage={stage}
+              words={words}
+              onClose={() => {
+                setSearches(0);
+                hostRef.current?.focus({ preventScroll: true });
+              }}
+            />
+          ) : null}
+          {/* For a mouse or a finger; the keyboard has the arrow keys and “Show everything” */}
+          {mapped ? <svg ref={mapRef} className={s['map']} aria-hidden="true" /> : null}
+        </div>
         {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
           <aside className={s['format']} aria-label={words.format}>
             <FormatPanel editor={editor} commands={stage.commands} words={words} />

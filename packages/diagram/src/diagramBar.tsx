@@ -6,11 +6,13 @@ import {
   FileIcon,
   LayersIcon,
   LineIcon,
+  MapIcon,
   MoveIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PointerIcon,
   RedoIcon,
+  SearchIcon,
   TrashIcon,
   UndoIcon,
   ZoomInIcon,
@@ -33,6 +35,9 @@ export type DiagramBarProps = {
   narrow: boolean;
   shapes: boolean;
   format: boolean;
+  map: boolean;
+  onMap: () => void;
+  onSearch: () => void;
   onShapes: () => void;
   onFormat: () => void;
   onOpen: () => void;
@@ -147,6 +152,13 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={() => commands?.zoomBy(1)}
         />
         <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
+        <ToolButton
+          icon={<MapIcon />}
+          label={words.map}
+          pressed={props.map}
+          onClick={props.onMap}
+        />
+        <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
       </span>
       {readOnly ? null : (
         <>

@@ -343,3 +343,76 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
+
+/* Lies over the corner of the drawing: an element without a width of its own beside it */
+.over-canvas {
+  position: relative;
+  flex: none;
+  width: 0;
+}
+
+.search {
+  position: absolute;
+  inset-block-start: var(--soroe-space-s);
+  inset-inline-end: var(--soroe-space-s);
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: var(--soroe-space-xs);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.search-field {
+  box-sizing: border-box;
+  width: 11em;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-s);
+  font: inherit;
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.search-field:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.search-count {
+  min-width: 5em;
+  padding: 0 var(--soroe-space-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+.map {
+  /* stylelint-disable-next-line soroe/token-values -- the drawing is on white paper, in both themes */
+  --paper: #fff;
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
+  --ink: #2a5bd7;
+
+  position: absolute;
+  inset-block-end: var(--soroe-space-s);
+  inset-inline-end: var(--soroe-space-s);
+  width: 11rem;
+  height: 8rem;
+  touch-action: none;
+  cursor: pointer;
+  background: var(--paper);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.map [data-part="sight"] {
+  fill: var(--ink);
+  fill-opacity: 0.08;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}

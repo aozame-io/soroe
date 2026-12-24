@@ -93,7 +93,7 @@ Some of it looks different here than in the program the file comes from:
 | Choose several                  | Drag a frame around them, or hold Shift                                    |
 | Move a copy                     | Hold Alt while you drag                                                    |
 | Move along one axis             | Hold Shift while you drag                                                  |
-| Move without the grid           | Hold Ctrl or ⌘ while you drag                                              |
+| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines           |
 | Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays              |
 | Move the view                   | The wheel, the middle button, or Space and drag                            |
 | Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there |
@@ -101,8 +101,33 @@ Some of it looks different here than in the program the file comes from:
 A line that ends at a shape follows it, and finds its way around the two shapes. Let go near the middle of a side,
 it stays fixed there. A line that you let go beside every shape ends at that point.
 
+While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
+shows with which.
+
 On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
 view, and two fingers zoom.
+
+## Lining up, groups and layers
+
+With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the
+gaps between them equal (from three on), or give them one size. They go by the outermost edges of what is chosen,
+and the size is that of the largest.
+
+The menu “Order and groups” makes a group and takes it apart. A press chooses the whole group, and a second press
+the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
+everything”.
+
+With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
+hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
+chosen, the same panel moves it to another layer.
+
+## Finding your way
+
+Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
+the next one, Shift+Enter to the one before, and Esc closes the search. What is hidden or locked is not found.
+
+“Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
+move the view.
 
 ## The keyboard
 
@@ -121,6 +146,9 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                  |
 | Ctrl+D, Ctrl+A             | Duplicate, choose everything                                      |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                         |
+| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                    |
+| Ctrl+L                     | Locks what is chosen                                              |
+| Ctrl+F                     | Finds a text                                                      |
 | Shift+1                    | Shows everything                                                  |
 
 On a Mac, ⌘ is used in place of Ctrl. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
@@ -131,7 +159,7 @@ A screen reader reads what is chosen, with its text and its place among the othe
 
 ## To look at only
 
-`readOnly` leaves the zoom, the pages and the downloads, and takes the rest away.
+`readOnly` leaves the zoom, the overview, the search, the pages and the downloads, and takes the rest away.
 
 ```tsx file=src/Shown.tsx
 import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
@@ -170,9 +198,8 @@ after `@soroe/ui/styles.css`.
 
 ## Not here yet
 
-Aligning and distributing, grouping, layers, corners of a line moved by hand, lines that go around other shapes,
-libraries of shapes, PNG and PDF, and working on a drawing together. Groups, layers and corners that a file already
-has are drawn and kept.
+Corners of a line moved by hand, lines that go around other shapes, libraries of shapes, PNG and PDF, and working on
+a drawing together. Corners that a file already has are drawn and kept.
 
 ## Props
 

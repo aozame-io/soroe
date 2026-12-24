@@ -14,6 +14,7 @@ import type { DragTools } from './drags';
 import { createEditor, type Editor } from './editor';
 import { gridMarks } from './gridMarks';
 import { pressKey } from './keys';
+import { createMinimap, type Minimap } from './minimap';
 import { overlayOf, type Guides } from './overlay';
 import { meant, thingAt } from './picking';
 import { aimAt } from './ports';
@@ -35,12 +36,16 @@ export type StageOptions = {
   /** Something that the panels show is another now. */
   onState: () => void;
   save: () => (() => void) | undefined;
+  /** Ctrl+F: the field to look for a text in. */
+  search: () => void;
 };
 export type Stage = {
   readonly editor: Editor;
   readonly commands: Commands;
   /** Shows a shape that is dragged in from outside where it would land; `undefined` when it left again. */
   place: (shape: string, at: { clientX: number; clientY: number }, drops: boolean) => void;
+  /** Draws the small picture of the page there; nowhere with `undefined`. */
+  mapOn: (svg: SVGSVGElement | undefined) => void;
   destroy: () => void;
 };
 
@@ -67,6 +72,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let isDragging = false;
   let frame = 0;
   let pressed: string | undefined;
+  let map: Minimap | undefined;
 
   const draw = (): void => {
     frame = 0;
@@ -102,6 +108,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       ]),
     );
     field.draw();
+    map?.draw();
     Object.assign(host.dataset, { tool });
     options.onState();
   };
@@ -205,7 +212,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
       if (isField(event.target)) return;
       delete host.dataset['pointer'];
       const save = options.save();
-      if (pressKey({ editor, commands, cancel: gestures.cancel, save }, event))
+      if (
+        pressKey({ editor, commands, cancel: gestures.cancel, save, search: options.search }, event)
+      )
         event.preventDefault();
     },
     { signal },
@@ -232,8 +241,14 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         commands.add(shape, pointOf(at));
       } else editor.draft(commands.withNew(shape, pointOf(at)));
     },
+    mapOn(svg) {
+      map?.destroy();
+      map = svg === undefined ? undefined : createMinimap(svg, editor, screen);
+      onDraw();
+    },
     destroy() {
       stop.abort();
+      map?.destroy();
       gestures.destroy();
       resize.disconnect();
       field.destroy();

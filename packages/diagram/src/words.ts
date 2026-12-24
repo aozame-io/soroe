@@ -38,6 +38,13 @@ export type DiagramWords = {
   fit: string;
   /** The button with the scale on it, which goes back to 100%. */
   actualSize: string;
+  map: string;
+  search: string;
+  /** Which of the found ones is shown; 0 of 0 when there is none. */
+  found: (at: number, count: number) => string;
+  previous: string;
+  next: string;
+  closeSearch: string;
   file: string;
   open: string;
   save: string;

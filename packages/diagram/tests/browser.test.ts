@@ -155,6 +155,34 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await view.evaluate<number>('window.edits')).toBe(1);
   }, 30_000);
 
+  test('finds a text, makes a group, and shows the whole page in the corner', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[data-thing="a"]');
+    await view.press('f', { modifiers: ['Control'] });
+    await seen(`document.activeElement.closest('[role="search"]')`, '1');
+    await view.type('two');
+    const count = `document.querySelector('[role="search"] [role="status"]').textContent`;
+    await seen(`${count} === '1 of 1'`, '1');
+    await view.press('Escape');
+    await seen(`document.activeElement.getAttribute('role') === 'application'`, '1');
+    // What was found is chosen: the arrow key moves it
+    await view.press('ArrowRight');
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain('x="310" y="40"');
+
+    await view.press('a', { modifiers: ['Control'] });
+    await view.press('g', { modifiers: ['Control'] });
+    expect(await seen<string>('window.edits === 2', 'window.file')).toMatch(/style="group/u);
+
+    await click('[aria-label="Overview"]');
+    const sight = `document.querySelector('[data-part="sight"]').getAttribute('x')`;
+    const before = await seen<string>(`document.querySelector('[data-part="sight"]')`, sight);
+    // Its middle is what is in the middle now
+    const [x, y] = await spotOf('svg:has(> [data-part="sight"])');
+    await drag([x, y], [x + 30, y]);
+    await seen(`${sight} !== '${before}'`, '1');
+    expect(await view.evaluate<number>('window.edits')).toBe(2);
+  }, 30_000);
+
   test('the fields of the format panel say their numbers, also 0', async () => {
     await view.navigate(`${app.url}${framework}.html`);
     await click('[data-thing="a"]');
