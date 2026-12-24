@@ -34,6 +34,8 @@ export type DiagramEditorProps = {
   onChange?: (diagram: Diagram) => void;
   /** Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's. */
   onSave?: (diagram: Diagram) => void;
+  /** “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened. */
+  onOpen?: () => void;
   /** The shapes of the reader's own below the list of shapes, when the app keeps them. */
   ownShapes?: readonly OwnShape[];
   /** The reader's own shapes to begin with, when the editor keeps them itself. */
@@ -212,7 +214,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         onSearch={() => setSearches((times) => times + 1)}
         onShapes={() => toggle('shapes')}
         onFormat={() => toggle('format')}
-        onOpen={() => fileRef.current?.click()}
+        onOpen={props.onOpen ?? (() => fileRef.current?.click())}
         onSave={
           onSave === undefined
             ? undefined
