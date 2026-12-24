@@ -1,7 +1,7 @@
 /** A picture behind a frame: its buttons, sliders and keys, what is said, and the steps that are taken back. */
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 
-import { flush, setupDom } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, named, one } from '../stage';
 import { cropStage, off } from './cropStage';
 import { fakePictures, type FakePictures } from './fakePictures';
@@ -31,6 +31,14 @@ afterEach(async () => {
   setSystemTime();
 });
 
+// Reading a picture and drawing it into the canvas both come some time after a draw, later on a slow machine
+const isReady = (): boolean => now().state.status === 'ready';
+const size = (): number[] => {
+  const view = one('canvas') as HTMLCanvasElement;
+  return [view.width, view.height];
+};
+const isDrawn = (width: number, height: number) => (): boolean =>
+  size()[0] === width && size()[1] === height;
 const frame = (): HTMLElement => one('canvas').parentElement as HTMLElement;
 const said = (): string => one('[role="status"]').textContent;
 const value = (name: string): string => (named(name) as HTMLInputElement).value;
@@ -70,11 +78,10 @@ describe('before there is a picture', () => {
     expect(frame().getAttribute('aria-busy')).toBe('true');
     expect(frame().textContent).toBe('Loading');
     fakes.arrive();
-    await flush(60);
+    await waitFor(isDrawn(200, 200));
     expect(now().state).toMatchObject({ status: 'ready', width: 400, height: 200, ratio: 1 });
     expect(frame().getAttribute('aria-busy')).toBeNull();
-    const view = one('canvas') as HTMLCanvasElement;
-    expect([view.width, view.height]).toEqual([200, 200]);
+    expect(size()).toEqual([200, 200]);
     expect(fakes.calls.at(-1)).toEqual(['drawImage', 'CANVAS', 0, 0]);
     expect(off()).toEqual(['Undo', 'Reset']);
   });
@@ -173,12 +180,11 @@ describe('the shape of the frame', () => {
     expect(named('Shape').getAttribute('role')).toBe('radiogroup');
     const [, second] = all('input[type="radio"]');
     second?.click();
-    await flush();
+    await waitFor(isDrawn(200, 100));
     expect(now().state.ratio).toBe(2);
     // happy-dom writes the ratio out
     expect(frame().style.aspectRatio).toBe('2 / 1');
-    const view = one('canvas') as HTMLCanvasElement;
-    expect([view.width, view.height]).toEqual([200, 100]);
+    expect(size()).toEqual([200, 100]);
     await press('Undo');
     expect(now().state.ratio).toBe(1);
   });
@@ -194,7 +200,7 @@ describe('the shape of the frame', () => {
     await show({ file: wide, options: { ratio: 2 } });
     expect(now().state).toMatchObject({ ratio: 2, status: 'loading' });
     fakes.arrive();
-    await flush(60);
+    await waitFor(isReady);
     expect(now().state).toMatchObject({ ratio: 2, status: 'ready', canUndo: false });
   });
   test('a circle is drawn over it for an avatar', async () => {
@@ -226,7 +232,7 @@ describe('a picture that cannot be shown', () => {
     expect(now().state).toMatchObject({ status: 'failed', canRetry: true });
     fakes.at('/me.png', 300, 300);
     one('[role="alert"] button').click();
-    await flush();
+    await waitFor(isReady);
     expect(now().state).toMatchObject({ status: 'ready', width: 300 });
     expect(all('[role="alert"]')).toEqual([]);
   });
@@ -235,7 +241,7 @@ describe('a picture that cannot be shown', () => {
     await show({ file: wide });
     await show({ file: fakes.file('tall.png', 'image/png', 100, 300) });
     fakes.arrive();
-    await flush();
+    await waitFor(isReady);
     expect(now().state).toMatchObject({ width: 100, height: 300 });
     await show({ file: new File(['x'], 'a.heic', { type: 'image/heic' }) });
     await show({ file: null });
