@@ -3,7 +3,7 @@
 `@soroe/markdown` 以 Soroe UI 的外观显示用 Markdown 写的文本。它是独立的包，所以不用 Markdown 的应用不会带上它。
 
 > `@soroe/markdown` 还没有发布到 npm。包名注册后的第一个版本会包含它；在那之前，它在仓库的
-> `packages/markdown` 里。[Markdown 编辑器](./markdown-editor.md)在同一个包里；富文本编辑器正在旁边开发。
+> `packages/markdown` 里。[Markdown 编辑器](./markdown-editor.md)和[富文本编辑器](./rich-text-editor.md)在同一个包里。
 
 ```sh
 bun add @soroe/markdown @soroe/ui
@@ -122,4 +122,4 @@ export default function Comment() {
 读取 Markdown 的是 [marked](https://github.com/markedjs/marked)；只使用它读取的部分，不使用写 HTML 的部分。
 它在包的内部，所以不需要另外安装任何东西。显示 Markdown 的应用，压缩后的脚本大约增加 22 KB。
 
-<!-- translated from: dbe9eea516f0 -->
+<!-- translated from: 314a2c7045b2 -->

@@ -3,6 +3,7 @@
  *
  *   Bold on "a [b ]c"        → "a **b** c", with "b" still selected; Bold again → "a b c"
  *   Bulleted list on lines   → each line of the selection begins with "- "; again → as before
+ *   Link on "a [b]] c"       → one link that shows "b]" and leads to `url`, which is selected
  *   Enter after "9. a"       → the list has one more item, "10. "; Enter on that empty item ends it
  *
  * The expected text is put together here from the rule in the guide, and the lists are counted in
@@ -22,7 +23,8 @@ import { oracle } from './oracle';
 
 setupDom();
 const { Markdown } = await import('../../packages/markdown/src/index');
-const { continued, editedText, led, marked } = await import('../../packages/markdown/src/edits');
+const { continued, editedText, led, linked, marked } =
+  await import('../../packages/markdown/src/edits');
 
 const AUTHORITY = 'docs/ui/markdown-editor.md, "Buttons and keys"';
 const MARKS = ['**', '*', '~~', '`'] as const;
@@ -204,6 +206,53 @@ oracle<Listing>({
     const twice = continued({ text: longer, start: once.start, end: once.end });
     if (twice === undefined) throw new Error('Enter was left to the browser');
     expect(editedText(longer, twice)).toBe(`${text}\n`);
+    return Promise.resolve();
+  },
+});
+
+type Linking = { before: string; chosen: string; after: string };
+const plain = stringMatching(/^[a-zあ-お漢 ]{0,6}$/u);
+/** Four spaces at the start would make the line a block of code, where Markdown has no links at all. */
+const lineBegin = stringMatching(/^(?:[a-zあ-お漢][a-zあ-お漢 ]{0,5})?$/u);
+/** Words with brackets and backslashes in them, and no other sign: what they show is what the reader says. */
+const bracketed = stringMatching(/^[a-cあ漢[\]\\]{1,8}$/u);
+
+oracle<Linking>({
+  law: 'for every selection in a paragraph, of words with brackets and backslashes in them, the link button makes one link that shows the same words as before and leads to the address that is then selected',
+  authority: AUTHORITY,
+  inputs: record({ before: lineBegin, chosen: bracketed, after: plain }),
+  edges: [
+    { before: 'see ', chosen: 'the guide', after: ' now' },
+    { before: '', chosen: 'a]b', after: '' },
+    { before: '', chosen: '[a', after: '' },
+    { before: '', chosen: ']a[', after: '' },
+    { before: '', chosen: '[a]', after: '' },
+    { before: '', chosen: '[[[]]]', after: '' },
+    { before: '', chosen: String.raw`a\]b`, after: '' },
+    { before: '', chosen: 'a\\', after: '' },
+    { before: '', chosen: String.raw`a\\]`, after: '' },
+  ],
+  check: ({ before, chosen, after }) => {
+    const wordsOf = (markdown: string): string => {
+      draw(Markdown, { text: markdown });
+      const text = all('p')[0]?.textContent ?? '';
+      clear();
+      return text;
+    };
+    // The letter at each side keeps the reader from dropping spaces, and a backslash from the letter after it
+    const shown = wordsOf(`x${chosen} x`).slice(1, -2);
+
+    const text = before + chosen + after;
+    const made = linked({ text, start: before.length, end: before.length + chosen.length });
+    const written = editedText(text, made);
+    expect(written.slice(made.start, made.end)).toBe('url');
+    expect(written.startsWith(before)).toBe(true);
+    expect(written.endsWith(after)).toBe(true);
+
+    draw(Markdown, { text: written });
+    const links = all('a').map((link) => [link.textContent, link.getAttribute('href')]);
+    clear();
+    expect(links).toEqual([[shown, 'url']]);
     return Promise.resolve();
   },
 });

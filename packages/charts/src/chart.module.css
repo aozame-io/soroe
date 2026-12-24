@@ -38,6 +38,11 @@
   border-radius: var(--soroe-radius-full);
 }
 
+.key.is-dashed {
+  background: linear-gradient(90deg, var(--mark) 0 40%, transparent 40% 60%, var(--mark) 60%);
+  border-radius: 0;
+}
+
 /*
  * Numbers go up and time goes to the right in every language, as on paper: the plot is not mirrored
  * where the page is written from the right. The legend and the table are.
@@ -94,6 +99,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+}
+
+.line.is-dashed {
+  stroke-dasharray: 5 5;
 }
 
 .area {
@@ -228,6 +237,28 @@
   margin-inline-start: auto;
   font-weight: var(--soroe-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+
+/* A line at a number that matters. Over the marks, and under the numbers on hover */
+.mark {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  border-block-start: 1px dashed var(--mark, var(--soroe-text));
+}
+
+.mark-name {
+  position: absolute;
+  inset-block-end: var(--soroe-space-2xs);
+  inset-inline-end: 0;
+  max-width: 100%;
+  padding-inline: var(--soroe-space-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soroe-text);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--soroe-surface-raised) 85%, transparent);
+  border-radius: var(--soroe-radius-s);
 }
 
 .names {

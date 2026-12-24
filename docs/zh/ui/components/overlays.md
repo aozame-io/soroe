@@ -212,6 +212,8 @@ export default function OrderDetails() {
 
 点击其中的链接后它会关闭，所以可以放应用的页面列表。[`AppLayout`](./layout.md#the-page-around-an-app) 已经替你做好了。
 
+设置 `side="bottom"` 后，它会像手机应用那样从底部出现，见[手机和平板](../phones.md#a-sheet-from-the-bottom)。
+
 <!-- props: Drawer -->
 
 ## 小面板 {#a-small-panel}
@@ -329,4 +331,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: a145e66745f4 -->
+<!-- translated from: cd49a2f797ad -->

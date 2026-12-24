@@ -17,7 +17,10 @@ also has a table of the props, made from the source.
 - `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 - `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)
+- `ConversationList`, `ChatReactions`, `ReactionButton`, `ChatQuote`, `ChatReplies`, `ChatReceipt`, `ChatTyping`, `ChatDivider`, `ChatEvent`, `ChatText`, `ChatMentions`: [Messaging](./messaging.md)
+- `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
+- `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
 
 ## Choose something
 
@@ -52,16 +55,25 @@ also has a table of the props, made from the source.
 ## Show data
 
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
+- `FileBrowser`, `FilePreview`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
+- `Dashboard`: [Dashboards](./dashboards.md)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
-- `Image`, `Gallery`, `Carousel`, `MiniWindowHost`: [Pictures and video](./media.md)
+- `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
+- `Image`, `Gallery`, `Carousel`, `Video`, `MiniWindowHost`: [Pictures and video](./media.md)
+- `Keyboard`: [On-screen keyboard](./keyboard.md)
 
 ## Arrange the page
 
 - `AppLayout`, `Splitter`, `Stack`, `Grid`, `Card`, `AspectRatio`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)
 - `Frame`, `useFrameLink`, `connectParent`: [Frames](./frames.md)
+- `SettingRow`, `UnsavedBar`: [Settings](../screens/settings.md#a-row-for-each-setting)
 
 ## Play something
 
 - `useMedia`, `MediaSeek`, `MediaVolume`, `formatTime`: [Playback](./playback.md)
 - `usePlayer`, `PlayerBar`, `NowPlaying`, `TrackList`, `Lyrics`, `AlbumCard`, `Cover`, `useCoverBackdrop`, `parseLyrics`: [Music](./music.md)
+
+## Keep the time
+
+- `Clock`, `Countdown`, `Stopwatch`, `Timer`, `useStopwatch`, `useTimer`, `formatElapsed`: [Clocks and timers](./time.md)

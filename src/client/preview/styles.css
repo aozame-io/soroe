@@ -110,7 +110,7 @@ body[data-soroe-outline] #storybook-root * {
 }
 
 /* Without the drawing (a page that has only the boxes), everything is one column */
-#error-display > :not(#error-art, h1, #error-hint) {
+#error-display > :not(#error-art, h1, #error-hint, #error-reload) {
   grid-column: 1 / -1;
 }
 
@@ -119,6 +119,29 @@ body[data-soroe-outline] #storybook-root * {
   max-width: 44em;
   margin: 0;
   color: var(--soroe-text-muted);
+}
+
+#error-display #error-reload {
+  grid-column: 2;
+  justify-self: start;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-l);
+  margin-top: var(--soroe-space-s);
+  font: inherit;
+  color: var(--soroe-text);
+  cursor: pointer;
+  background: var(--soroe-button-bg);
+  border: 1px solid var(--soroe-button-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+#error-display #error-reload:hover {
+  background: var(--soroe-surface-hover);
+}
+
+#error-display #error-reload:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: 2px;
 }
 
 #error-display pre {

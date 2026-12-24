@@ -98,6 +98,15 @@
   flex: none;
 }
 
+/* Closer to the one before, which has the avatar: its room stays */
+.message.is-joined {
+  margin-block-start: calc(-1 * var(--soroe-space-m));
+}
+
+.is-joined > .avatar {
+  visibility: hidden;
+}
+
 .body {
   display: flex;
   flex-direction: column;
@@ -153,6 +162,35 @@
 .is-mine .bubble {
   color: var(--soroe-on-accent);
   background: var(--soroe-accent);
+}
+
+/* The bubble, and the buttons on its inner side */
+.row {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  max-width: 100%;
+}
+
+.is-mine .row {
+  flex-direction: row-reverse;
+}
+
+.row > .bubble {
+  min-width: 0;
+}
+
+.tools {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Not `display`: the keys must still reach them. An open menu or panel keeps them in sight */
+@media (hover: hover) {
+  .message:not(:hover, :focus-within, :has([open], :popover-open)) .tools {
+    opacity: 0;
+  }
 }
 
 .is-plain .bubble {

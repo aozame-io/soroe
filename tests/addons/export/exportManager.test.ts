@@ -34,12 +34,15 @@ let tools: typeof visibleTools;
 let state: { viewMode: string; page: string | undefined };
 /** Files handed to the browser: name, type and size. */
 const saved: [string, string, number][] = [];
+/** What the files after the first wait for. */
+let held: Promise<unknown> | undefined;
 const pages: Record<string, string> = { 'index.html': '<p>hi</p>', 'assets/a.js': 'let a' };
 
 beforeAll(async () => {
   const fn = async (input: string | URL | Request): Promise<Response> => {
     const path = urlOf(input).slice(`${ORIGIN}/`.length);
     if (path === FILES_FILE) return Response.json(Object.keys(pages));
+    if (path !== 'index.html') await held;
     return pages[path] === undefined
       ? new Response('', { status: 404 })
       : new Response(pages[path]);
@@ -161,7 +164,43 @@ test('the catalog as a ZIP: every listed file and the note, under the catalog’
   options().get('This catalog: ZIP archive')?.click();
   await flush();
   expect(saved.map(([name, type]) => [name, type])).toEqual([['Acme- UI.zip', 'application/zip']]);
-  expect(notes).toEqual(['Reading the catalog: 2 of 2 files', 'Saved the catalog (2 files)']);
+  expect(notes).toEqual(['Saved the catalog (2 files)']);
+  expect(bar()).toBeNull();
+});
+
+const bar = (): HTMLElement | null => document.querySelector('[role="progressbar"]');
+
+test('while the catalog downloads, a bar says how many files are done; its button stops it', async () => {
+  const answer = Promise.withResolvers<undefined>();
+  held = answer.promise;
+  options().get('This catalog: ZIP archive')?.click();
+  await flush();
+  expect(bar()?.getAttribute('aria-label')).toBe('Downloading the catalog');
+  // `index.html` is there, the other file is still on its way
+  expect(bar()?.getAttribute('aria-valuenow')).toBe('1');
+  expect(bar()?.getAttribute('aria-valuetext')).toBe('1 of 2 files');
+  expect(bar()?.querySelector('span')?.style.width).toBe('50%');
+  const cancel = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Cancel');
+  cancel?.click();
+  answer.resolve(undefined);
+  await flush();
+  expect(bar()).toBeNull();
+  expect(saved).toEqual([]);
+  expect(notes).toEqual([]); // the reader stopped it: nothing to say
+  held = undefined;
+});
+
+test('a picture that takes a while shows a bar until the preview answers; a PDF has its dialog', async () => {
+  options().get('Whole page: PDF (opens the print dialog)')?.click();
+  await Bun.sleep(450);
+  expect(bar()).toBeNull();
+  options().get('Whole page: PNG picture')?.click();
+  expect(bar()).toBeNull();
+  await Bun.sleep(450);
+  expect(bar()?.getAttribute('aria-label')).toBe('Making the picture…');
+  expect(bar()?.hasAttribute('aria-valuenow')).toBe(false);
+  listeners[SAVED]?.({ ok: true, skipped: [] });
+  expect(bar()).toBeNull();
 });
 
 test('into a folder, where the browser has the dialog for it; closing the dialog is not an error', async () => {

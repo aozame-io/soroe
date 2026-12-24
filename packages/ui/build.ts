@@ -12,6 +12,8 @@
  * - `preact.server.js`: all components in one file without CSS, also for a page that loads it from a
  *   CDN with nothing installed (docs/ui/artifacts.md): a browser cannot read `imports`
  * - `styles.css`: all the CSS in one file, to link by hand
+ * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
+ *   scripts above import them only when a picker shows
  * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
  *   The page inside takes it alone
  *
@@ -24,6 +26,8 @@
 import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
+
+import { fold, isChunk } from './fold';
 
 /** The condition of `#jsx` in package.json → where the framework's JSX runtime is. */
 export const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as const;
@@ -101,6 +105,11 @@ const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
       path,
       external: true,
     }));
+    // The data of the emoji picker is one copy for all frameworks, loaded when a picker first shows
+    build.onResolve({ filter: /^\.\/emojiData\//u }, ({ path }) => ({
+      path: `${styles === 'none' ? '.' : '..'}/emoji/${basename(path)}.js`,
+      external: true,
+    }));
     build.onLoad({ filter: /\.module\.css$/u }, async ({ path }) => {
       const file = basename(path, '.module.css');
       const { names } = fixNames(file, await Bun.file(path).text());
@@ -143,6 +152,17 @@ async function find(...globs: string[]): Promise<string[]> {
   return found.flat();
 }
 
+const EMOJI = join(JSX, 'lib/emojiData');
+
+/**
+ * The data of the emoji picker, as scripts that the components import when they need them. The files
+ * have nothing that is not JavaScript, and go out as they are: a build would write each emoji as escapes.
+ */
+async function emoji(): Promise<[name: string, text: Blob][]> {
+  const files = await Array.fromAsync(new Bun.Glob('*.{ts,txt}').scan({ cwd: EMOJI }));
+  return files.map((file) => [file.replace(/\.ts$/u, '.js'), Bun.file(join(EMOJI, file))]);
+}
+
 /** Everything of the design system is in one layer, so the app's own CSS wins. */
 const layer = (css: string): string => `@layer soroe {\n${css}\n}\n`;
 
@@ -173,7 +193,7 @@ function indexOf(files: ReadonlyMap<string, string>): string {
   const left = new Set(exportsOf(files.get('index.js') ?? ''));
   const lines: string[] = [];
   for (const [file, js] of files) {
-    if (file === 'index.js' || file.startsWith('chunk-')) continue;
+    if (file === 'index.js' || isChunk(file)) continue;
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
   }
@@ -184,7 +204,13 @@ function indexOf(files: ReadonlyMap<string, string>): string {
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources] = await Promise.all([pieces(), find('*.tsx', 'lib/*.{ts,tsx}')]);
+  const [css, sources, data] = await Promise.all([
+    pieces(),
+    // `lib/indexColors.ts` and the like only pass on the names of others: index.js takes those from the
+    // files with the code, which say for themselves whether they are for the browser
+    find('*.tsx', 'lib/!(index[A-Z]*).{ts,tsx}'),
+    emoji(),
+  ]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
   const compile = (
@@ -219,6 +245,7 @@ export async function buildUi(outdir: string): Promise<void> {
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
+    ...data.map(([name, text]) => Bun.write(join(outdir, 'emoji', name), text)),
     outputs({ entrypoints: [join(JSX, FRAME_ENTRY)] }).then((files) =>
       write('frame.js', files.get('frameChannel.js') ?? ''),
     ),
@@ -234,15 +261,14 @@ export async function buildUi(outdir: string): Promise<void> {
     ...FRAMEWORKS.flatMap((framework) => [
       compile(framework, named(framework) ? 'named' : 'import', ...sources).then((files) => {
         const index = indexOf(files);
-        // Each source file is an entry of the build, so that its code lands in a chunk of its own. The
-        // entry itself is only read through index.js: one that index.js does not name is never loaded.
-        const reached = (name: string): boolean =>
-          name.startsWith('chunk-') || index.includes(`'./${name}'`);
+        // Each source file is an entry of the build, so that its code lands in a file of its own. One that
+        // index.js does not name is loaded only by the others, if at all.
+        const shown = [...files.keys()].filter((name) => index.includes(`'./${name}'`));
+        const scripts = fold(files, shown, (name) => framework === 'react' && components.has(name));
         return Promise.all(
-          // One text for each name: the build's own index.js must not be written too
-          [...new Map([...files, ['index.js', index]])]
-            .filter(([name]) => name === 'index.js' || reached(name))
-            .map(([name, js]) => write(`${framework}/${name}`, marked(framework, name, js))),
+          [...scripts, ['index.js', index] as const].map(([name, js]) =>
+            write(`${framework}/${name}`, marked(framework, name, js)),
+          ),
         );
       }),
     ]),

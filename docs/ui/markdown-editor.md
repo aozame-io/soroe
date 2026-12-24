@@ -49,6 +49,9 @@ typed and listens to keys, so in a React framework with server components it is 
 A sign before a line is followed by a space. On a Mac, an iPhone and an iPad the shortcuts are pressed with `⌘` in place of `Ctrl`. `Ctrl` with a letter moves
 the caret there, and is left alone.
 
+While the caret is in the field, these keys belong to the editor and not to the browser: in Firefox `Ctrl` `K`, for one,
+no longer goes to the search bar. Anywhere else on the page they do what they always do.
+
 - **Signs around words** go just around the words: spaces at the ends of the selection stay outside, because
   `** bold **` is not bold. With nothing selected, the pair is written and the caret stands between the two.
   Pressed again, the signs go, and the same words are selected
@@ -149,7 +152,8 @@ export default function Notiz() {
 
 ## What it does not do
 
-- It does not show the text formatted while it is typed: the field shows Markdown, the preview shows the result
+- It does not show the text formatted while it is typed: the field shows Markdown, the preview shows the result.
+  The [rich text editor](./rich-text-editor.md) does, and gives the same Markdown
 - It does not upload pictures or files. A picture is written as `![description](address)`
 - It does not color the signs
 - It writes no table. One typed by hand is read by `Markdown`

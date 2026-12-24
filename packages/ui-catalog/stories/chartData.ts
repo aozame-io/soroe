@@ -28,3 +28,32 @@ export const DAYS = Array.from({ length: 30 }, (_, index) => {
 });
 
 export const WEEKS = [120, 132, 128, 141, 150, 147, 139, 158, 163, 160, 171, 176];
+
+export const THIS_WEEK = [
+  { day: 'Mon', now: 62, before: 51 },
+  { day: 'Tue', now: 58, before: 60 },
+  { day: 'Wed', now: 71, before: 55 },
+  { day: 'Thu', now: 80, before: 64 },
+  { day: 'Fri', now: 96, before: 82 },
+  { day: 'Sat', now: null, before: 90 },
+  { day: 'Sun', now: null, before: 47 },
+];
+
+/** Where the orders of a month came from. */
+export const SOURCES = [
+  { label: 'Online', value: 430 },
+  { label: 'Store', value: 140 },
+  { label: 'Phone', value: 20 },
+];
+
+/** Orders by weekday and hour: noon and the evening are busy, and on Sunday the shop is closed. */
+export const HOURS = Array.from({ length: 12 }, (_, index) => String(index + 9));
+export const BUSY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, day) => ({
+  label,
+  values: HOURS.map((_, hour) => {
+    if (day === 6) return null;
+    const noon = 22 * Math.exp(-((hour - 3) ** 2) / 2);
+    const evening = (14 + day * 3) * Math.exp(-((hour - 9) ** 2) / 3);
+    return Math.round(noon + evening + ((day * 5 + hour * 3) % 4));
+  }),
+}));

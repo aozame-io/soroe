@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { useLocale, useWords } from './context';
 import type { Download } from './downloadList';
+import { formatBytes } from './files';
 import { readFile, saveFile, type ReadProgress } from './readFile';
 
 /** Where a file comes from: its address, or what fetches it. Pass the `signal` on, or it cannot be stopped. */
@@ -29,15 +30,6 @@ export type DownloadsState = {
 };
 
 type Job = { source: DownloadSource; name: string; stop: AbortController };
-
-const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
-
-function sizeText(bytes: number, locale: string): string {
-  const step = Math.min(UNITS.length - 1, Math.floor(Math.log10(Math.max(1, bytes)) / 3));
-  const unit = UNITS[step] ?? 'byte';
-  const format = { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 } as const;
-  return new Intl.NumberFormat(locale, format).format(bytes / 1000 ** step);
-}
 
 /**
  * Fetches files and keeps how far each is. A file is held in memory until it is there, so for one of
@@ -76,7 +68,7 @@ export function useDownloads(options: DownloadsOptions = {}): DownloadsState {
     put({ id, name, busy: true });
     const tell = ({ received, total }: ReadProgress): void => {
       if (signal.aborted) return;
-      const detail = sizeText(total ?? received, nowRef.current.locale);
+      const detail = formatBytes(total ?? received, nowRef.current.locale);
       const progress = total === undefined ? {} : { progress: received / total };
       put({ id, name, busy: true, detail, ...progress });
     };
@@ -89,7 +81,7 @@ export function useDownloads(options: DownloadsOptions = {}): DownloadsState {
       const file = await readFile(response, tell);
       if (signal.aborted) return;
       (nowRef.current.options.onArrive ?? saveFile)(file, name);
-      put({ id, name, detail: sizeText(file.size, nowRef.current.locale) });
+      put({ id, name, detail: formatBytes(file.size, nowRef.current.locale) });
     } catch (error) {
       if (signal.aborted) return;
       const { options: now, downloadFailed: failed } = nowRef.current;

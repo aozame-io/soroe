@@ -1,26 +1,21 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { cx } from './cx';
-import type { ChartSeries } from './data';
+import { tableWordOf, type ChartSeries } from './data';
 
 import s from './chart.module.css';
 
-/** The numbers of the chart, for those who do not see the plot or want to read exact values. */
-export function DataTable({
-  label,
-  xLabel,
-  names,
-  series,
-  values,
-  write,
-}: {
+type NumbersProps = {
   label: string;
   xLabel: string | undefined;
   names: readonly string[];
   series: readonly ChartSeries[];
   values: readonly (readonly (number | null)[])[];
   write: (value: number) => string;
-}) {
+};
+
+/** The numbers of the chart, for those who do not see the plot or want to read exact values. */
+function DataTable({ label, xLabel, names, series, values, write }: NumbersProps) {
   return (
     <table className={s['table']}>
       <caption className={s['hidden']}>{label}</caption>
@@ -60,5 +55,32 @@ export function DataTable({
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * The table of a chart: behind a link that opens it, or, with `isOpenable` off, for screen readers
+ * only.
+ */
+export function Numbers({
+  isOpenable,
+  tableLabel,
+  locale,
+  ...props
+}: NumbersProps & { isOpenable: boolean; tableLabel: string | undefined; locale: string }) {
+  if (!isOpenable)
+    return (
+      <div className={s['hidden']}>
+        <DataTable {...props} />
+      </div>
+    );
+  return (
+    <details>
+      <summary className={s['summary']}>{tableLabel ?? tableWordOf(locale)}</summary>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a wide table can be moved with the keyboard too */}
+      <div className={s['scroll']} role="region" aria-label={props.label} tabIndex={0}>
+        <DataTable {...props} />
+      </div>
+    </details>
   );
 }

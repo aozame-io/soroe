@@ -2,7 +2,8 @@
 
 A conversation with an assistant or with other people: the messages, and the field to write the next
 one. The components draw the conversation and send nothing anywhere. The app keeps the messages,
-talks to its server or its model in `onSend`, and hands the messages back.
+talks to its server or its model in `onSend`, and hands the messages back. What people need among themselves, such as reactions,
+replies and read receipts, is in [Messaging](./messaging.md).
 
 ```tsx file=src/Assistant.tsx live=420
 import { Chat, ChatInput, ChatMessage, ChatMessages } from '@soroe/ui/react';

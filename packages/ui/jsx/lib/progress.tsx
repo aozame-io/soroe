@@ -32,6 +32,29 @@ export function Progress({ label, value, max, text, ...look }: ProgressProps) {
   );
 }
 
+/** The ring alone, for the eye: also the face of a `Timer`, where it is large and its line `thin`. It fills its box. */
+export function Ring({ value, max, thin = false }: { value: number; max: number; thin?: boolean }) {
+  const empty = value <= 0 || max <= 0;
+  return (
+    <svg
+      className={cx(s['dial'], thin && s['is-thin'], empty && s['is-empty'])}
+      viewBox="0 0 36 36"
+      aria-hidden="true"
+    >
+      <circle className={s['ring']} cx="18" cy="18" r="15" />
+      <circle
+        className={s['arc']}
+        cx="18"
+        cy="18"
+        r="15"
+        pathLength="100"
+        // In `style`: the three frameworks write the attribute of an SVG in different ways
+        style={{ strokeDasharray: `${String(max > 0 ? (value / max) * 100 : 0)} 100` }}
+      />
+    </svg>
+  );
+}
+
 export type ProgressCircleProps = Omit<LookProps, 'size'> & {
   /** What is going on, for screen readers. */
   label: string;
@@ -62,18 +85,7 @@ export function ProgressCircle({
       aria-valuemin={0}
       aria-valuemax={max}
     >
-      <svg viewBox="0 0 36 36" aria-hidden="true">
-        <circle className={s['ring']} cx="18" cy="18" r="15" />
-        <circle
-          className={s['arc']}
-          cx="18"
-          cy="18"
-          r="15"
-          pathLength="100"
-          // In `style`: the three frameworks write the attribute of an SVG in different ways
-          style={{ strokeDasharray: `${String(max > 0 ? (now / max) * 100 : 0)} 100` }}
-        />
-      </svg>
+      <Ring value={now} max={max} />
       {size === 'l' && children !== undefined && (
         <span className={s['inside']} aria-hidden="true">
           {children}

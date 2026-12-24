@@ -214,6 +214,8 @@ export default function OrderDetails() {
 
 中のリンクで移動すると閉じるので、アプリのメニューを入れられます。[`AppLayout`](./layout.md#the-page-around-an-app) にははじめから入っています。
 
+`side="bottom"` にすると、スマホのアプリのように下から出るシートになります。[スマホとタブレット](../phones.md#a-sheet-from-the-bottom)で説明します。
+
 <!-- props: Drawer -->
 
 ## 小さい面 {#a-small-panel}
@@ -331,4 +333,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: a145e66745f4 -->
+<!-- translated from: cd49a2f797ad -->

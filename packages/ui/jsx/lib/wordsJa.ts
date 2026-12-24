@@ -1,18 +1,35 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { jaCrop } from './wordsCrop';
+import { jaDashboard } from './wordsDashboard';
 import { jaDownloads } from './wordsDownloads';
+import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
+import { jaFiles } from './wordsFiles';
+import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
+import { jaMessages } from './wordsMessages';
 import { jaMusic } from './wordsMusic';
+import { paletteJa } from './wordsPalette';
+import { jaTime } from './wordsTime';
+import { jaVideo } from './wordsVideo';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaMessages,
+  ...jaCrop,
+  ...jaEmoji,
   ...jaVoice,
   ...jaMusic,
-  ...jaMedia,
+  ...jaFiles,
+  ...jaDashboard,
   ...jaDownloads,
+  ...jaMedia,
+  ...jaVideo,
+  ...jaKeyboard,
+  ...jaTime,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -41,6 +58,7 @@ export const ja: Words = {
   blue: '青',
   colorFormat: '書き方',
   pickFromScreen: '画面から色を取る',
+  palette: paletteJa,
   close: '閉じる',
   menu: 'メニュー',
   skipToContent: '本文へ移動',
@@ -82,6 +100,8 @@ export const ja: Words = {
   enlarge: '拡大',
   picture: '画像',
   retry: 'やり直す',
+  unsaved: '保存していない変更があります',
+  putBack: '元に戻す',
   filterBy: (column) => `${column}で絞り込む`,
   filteredBy: (column) => `${column}で絞り込み中`,
   clearFilters: '絞り込みをやめる',

@@ -45,8 +45,8 @@ of AAA, because the screens of a tool put many things in one view.
 - **axe**: every story, with the 24px targets … **mise run test:stories**
 - **Keys**: the `play` of each component's stories … **mise run test:stories**
 - **Contrast**: text 7:1, purple text 4.5:1, frames, switches and the focus line 3:1, in light and dark … **tokens.test.ts**
-- **Dark and high contrast**: the Tab key goes through every story, looking for the 2px line … **a11y.test.ts**
-- **A width of 320px and wide letter spacing**: no text is cut off, nothing sticks out … **a11y.test.ts**
+- **Dark and high contrast**: the Tab key goes through every story, looking for the 2px line … **a11y.test.ts, a11yContrast.test.ts**
+- **A width of 320px and wide letter spacing**: no text is cut off, nothing sticks out … **a11yNarrow.test.ts**
 - **Three frameworks**: keys and focus of menus, tabs and forms … **jsx.test.ts**
 
 ## What people have to check
@@ -69,6 +69,7 @@ Automatic checks find only a part of the problems. The following needs real scre
   - `ColorPicker`: do people have to move it without knowing which color it is?
   - `ColorPlane`, `ColorDisc`, `ColorTriangle`: are both values heard, and is it clear which arrow changes which?
   - `ColorSwatches`: is the name of each color read, and that it is chosen?
+  - `ColorScale`, `ColorHarmony`: is the code of each color read, and which one is the color itself?
   - `Tags`: after removing one, is it clear where the focus is?
 - Does it look right in the real high contrast of Windows, also with a light theme?
 - Does voice control ("click Save") work with the words that are visible?

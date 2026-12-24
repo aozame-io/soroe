@@ -41,7 +41,7 @@
 
 ## 配る大きさとビルドの上限（tests/budget.json）
 
-- `mise run test:budget`（CI の test ジョブ）が、公開する tarball のファイルの数・大きさと、examples/react のビルドが読むモジュール・書き出すファイルの量を、上限と比べる。
+- `mise run test:budget`（CI の check ジョブ）が、公開する tarball のファイルの数・大きさと、examples/react のビルドが読むモジュール・書き出すファイルの量を、上限と比べる。
 - 落ちたら、まず減らせないかを見る（使う側が読まないファイルを配っていないか、ビルドで要らないモジュールを読んでいないか）。要る増加なら `mise run test:budget -- --update` で上限を上げ、何が増えたかを PR に書く。
 
 ## 画面の見た目（packages/ui）

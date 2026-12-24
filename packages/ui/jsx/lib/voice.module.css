@@ -1,0 +1,97 @@
+.call {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-width: 0;
+  color: var(--soroe-text);
+  text-align: center;
+}
+
+/* The shape: a middle that says who has the turn, in a ring that grows with the voice */
+.orb {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 9em;
+  height: 9em;
+}
+
+.halo,
+.core {
+  position: absolute;
+  border-radius: var(--soroe-radius-full);
+}
+
+.halo {
+  inset: 22%;
+  background: var(--soroe-surface-hover);
+  transition:
+    transform var(--soroe-motion-fast) ease-out,
+    opacity var(--soroe-motion-fast) ease-out;
+}
+
+.core {
+  inset: 30%;
+  background: var(--soroe-text-muted);
+}
+
+.orb.is-idle .core {
+  background: var(--soroe-border);
+}
+
+/* The person has the turn: an open ring, as an ear */
+.orb.is-listening .halo,
+.orb.is-speaking .halo {
+  background: var(--soroe-accent-soft);
+}
+
+.orb.is-listening .core {
+  background: var(--soroe-surface);
+  border: var(--soroe-space-xs) solid var(--soroe-accent);
+}
+
+/* The answer has the turn: filled */
+.orb.is-speaking .core {
+  background: var(--soroe-accent);
+}
+
+.orb.is-connecting .core,
+.orb.is-thinking .core {
+  animation: soroe-voice-wait var(--soroe-motion-loop) ease-in-out infinite;
+}
+
+@keyframes soroe-voice-wait {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The line keeps its height while it is empty, so that nothing jumps when the state comes */
+.state {
+  min-height: 1lh;
+  margin: 0;
+  font-weight: var(--soroe-weight-medium);
+}
+
+.caption {
+  max-width: 32em;
+  margin: 0;
+  color: var(--soroe-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  max-width: 32em;
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-danger);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+  justify-content: center;
+}
