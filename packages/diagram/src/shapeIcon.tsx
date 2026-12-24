@@ -37,15 +37,21 @@ export function ShapeIcon({ shape }: { shape: string }) {
     <svg className={s['icon']} viewBox={box} aria-hidden="true">
       {BARE.has(shape) ? null : (
         <path
+          className={(form.pen?.(params)?.wide ?? 1) > 1 ? s['heavy'] : undefined}
           d={small(
             isRounded(shape) ? rounded(outline, radiusOf(width, height, { arcSize: 30 })) : outline,
           )}
         />
       )}
       {parts
-        .map((part) => ({ d: small(part.path), covers: part.as === 'paper' }))
-        .map(({ d, covers }) => (
-          <path key={d} d={d} className={covers ? s['covers'] : undefined} />
+        .map((part) => ({ d: small(part.path), as: part.as, pen: part.pen }))
+        .map(({ d, as, pen }) => (
+          <path
+            key={`${as} ${d}`}
+            d={d}
+            className={as === 'paper' ? s['covers'] : as === 'solid' ? s['solid'] : undefined}
+            strokeDasharray={pen?.dash === undefined ? undefined : '2 1'}
+          />
         ))}
     </svg>
   );

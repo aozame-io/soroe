@@ -1,9 +1,11 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
+import { BPMN_WORDS } from './bpmnWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsJa';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
@@ -29,7 +31,9 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...LAYOUT_WORDS.ja,
   ...ABOUT_WORDS.ja,
+  ...BPMN_WORDS.ja,
   ...EFFECT_WORDS.ja,
+  ...RULE_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
@@ -136,6 +140,7 @@ export const ja: DiagramWords = {
   page: 'ページ',
   grid: 'グリッド',
   gridSize: 'グリッドの間隔',
+  formulas: '数式',
   whitePaper: 'ダークテーマでも紙を白くする',
   background: '背景',
   container: 'コンテナー',
@@ -150,6 +155,7 @@ export const ja: DiagramWords = {
   titleSize: '見出しの大きさ',
   body: '中の色',
   picture: 'ファイルの画像',
+  noFormulas: '数式を読み込めなかったので、書いたままの文字で表示しています。',
   noPicture: '表示できる画像ではありません。',
   ownShapes: 'マイ図形',
   keepShape: '選んだものを図形として登録',
@@ -183,6 +189,8 @@ export const ja: DiagramWords = {
     containers: 'コンテナー',
     flowchart: 'フローチャート',
     uml: 'UML',
+    bpmn: 'BPMN',
+    network: 'ネットワーク',
     arrows: '矢印',
   },
   findShape: '図形を探す',

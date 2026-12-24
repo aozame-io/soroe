@@ -1,9 +1,11 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
+import { BPMN_WORDS } from './bpmnWords';
 import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
@@ -29,7 +31,9 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
   ...ABOUT_WORDS.zh,
+  ...BPMN_WORDS.zh,
   ...EFFECT_WORDS.zh,
+  ...RULE_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
@@ -136,6 +140,7 @@ export const zh: DiagramWords = {
   page: '页面',
   grid: '网格',
   gridSize: '网格间距',
+  formulas: '公式',
   whitePaper: '深色主题下也使用白纸',
   background: '背景',
   container: '容器',
@@ -150,6 +155,7 @@ export const zh: DiagramWords = {
   titleSize: '标题大小',
   body: '内部颜色',
   picture: '文件中的图片',
+  noFormulas: '无法加载公式，因此按原文显示。',
   noPicture: '这不是可以显示的图片。',
   ownShapes: '我的图形',
   keepShape: '将所选内容保存为图形',
@@ -183,6 +189,8 @@ export const zh: DiagramWords = {
     containers: '容器',
     flowchart: '流程图',
     uml: 'UML',
+    bpmn: 'BPMN',
+    network: '网络',
     arrows: '箭头',
   },
   findShape: '查找图形',

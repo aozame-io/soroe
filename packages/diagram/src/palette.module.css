@@ -56,6 +56,16 @@
   fill: var(--soroe-surface);
 }
 
+/* A sign that is filled */
+.solid {
+  fill: currentcolor;
+}
+
+/* An edge that is wider than the others, where that says something */
+.heavy {
+  stroke-width: 2.5px;
+}
+
 /* The shapes that the reader kept */
 .owns {
   padding: var(--soroe-space-s);

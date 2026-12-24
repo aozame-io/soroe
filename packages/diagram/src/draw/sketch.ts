@@ -71,7 +71,7 @@ function handDrawn(of: Mark, { sketch, wide, live }: Paint, chance: () => number
     marks.push(
       mark(
         'path',
-        sketch.fill === 'solid'
+        sketch.fill === 'solid' || fill === stroke
           ? { ...of.attrs, stroke: undefined, 'pointer-events': undefined }
           : {
               d: pathText(filling(path, sketch, wide, hand)),
