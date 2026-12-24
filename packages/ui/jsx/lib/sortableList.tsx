@@ -29,6 +29,8 @@ export type SortableListProps<T extends { id: string; title: string }> = {
   movedText?: (title: string, place: number, count: number) => string;
   /** What shows of an item. Else its title. */
   children?: (item: T) => ReactNode;
+  /** At the end of each row, where they stay while the text wraps: a button, a menu. */
+  actions?: (item: T) => ReactNode;
 };
 
 /** Its one list has no name that anyone sees. */
@@ -42,7 +44,7 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
   const words = useWords();
   const { label, items, onOrder, moveLabel = words.move, movedText = words.moved } = props;
   const { upLabel = words.moveUp, downLabel = words.moveDown } = props;
-  const { children = ({ title }: T) => title } = props;
+  const { children = ({ title }: T) => title, actions } = props;
   const listRef = useRef<HTMLUListElement>(null);
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const { area, said } = useDragArea(listRef, {
@@ -88,6 +90,7 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
                   />
                 </span>
               ) : null}
+              {actions === undefined ? null : <div className={s['actions']}>{actions(item)}</div>}
             </li>
           );
         })}

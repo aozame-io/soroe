@@ -3,8 +3,8 @@
 import { Button, Dialog, DialogActions, InstallSteps, Notice, NoticeArea } from '@soroe/ui/preact';
 
 export type InstallHintProps = {
-  /** `prompt`: the browser asks when the button is pressed. `ios`, `mac`: only its own menu has it. */
-  way: 'prompt' | 'ios' | 'mac';
+  /** `prompt`: the browser asks when the button is pressed. `ios`, `mac`: only its own menu has it. `browser`: not from inside this app. */
+  way: 'prompt' | 'ios' | 'mac' | 'browser';
   onInstall: () => void;
   /** Not now. The app keeps it, and does not ask again soon. */
   onLater: () => void;

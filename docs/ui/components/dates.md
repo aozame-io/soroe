@@ -153,6 +153,8 @@ They cannot be chosen in the calendar, but they can still be typed into a `DateP
 Without `today`, a calendar marks the day of the device. If your server draws the page, give it the day of the
 user, because the server may be in another time zone: `today={todayIn('Asia/Tokyo')}`.
 
+A calendar is as wide as its days. On a phone, `fill` makes it as wide as the place it is in.
+
 <!-- props: Calendar RangeCalendar -->
 
 ## Holidays

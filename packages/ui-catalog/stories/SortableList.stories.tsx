@@ -1,7 +1,8 @@
 /** @jsxImportSource #jsx */
+import { TrashIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
-import { SortableList, type SortableListProps } from '@soroe/ui/preact';
+import { IconButton, SortableList, type SortableListProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
@@ -16,6 +17,8 @@ type Args = SortableListProps<Task>;
  * - Drag the handle. Escape cancels
  * - On the handle, up and down arrows, Home and End
  * - Press the handle for buttons that move it up and down, for people who can use neither
+ *
+ * `actions` puts a button or a menu at the end of each row.
  */
 const meta: Meta<Args> = {
   title: 'Components/SortableList',
@@ -46,4 +49,15 @@ export const Default: StoryObj<Args> = {
     await waitFor(() => expect(handle).toHaveFocus());
     await expect(canvas.getByRole('status')).toHaveTextContent('Buy milk, 3 of 3');
   }),
+};
+/** The text wraps, and the button stays at the end of the row. */
+export const Actions: StoryObj<Args> = {
+  args: {
+    items: [
+      'Water the plants on the balcony, and those at the window of the kitchen too',
+      'Buy milk',
+    ].map((title) => ({ id: title, title })),
+    actions: ({ title }) => <IconButton icon={<TrashIcon />} label={`Delete ${title}`} />,
+  },
+  render: (args) => <Tasks {...args} />,
 };

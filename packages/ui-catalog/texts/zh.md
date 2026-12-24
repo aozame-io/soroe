@@ -147,7 +147,12 @@
 - 在末尾自动加载，或用按钮加载（`more="button"`）：后面有页脚时请用按钮
 - `loading` 和 `error` 时，已有的项目会保留，提示显示在末尾
 - 没有更多时请省略 `onLoadMore`。用 `noMore` 说明
+- `actions` 在每一行末端放按钮或菜单
 - 屏幕阅读器会读出正在加载，以及到达了多少个
+
+## components-list--actions
+
+文字换行时，按钮仍留在行的末端。
 
 ## components-list--infinite-scroll
 
@@ -487,8 +492,13 @@
 - 文字、数字、一周的第一天、周末、书写方向和历法都跟随 `locale`。这些全部由浏览器提供
 - 要显示其他历法，可以写成 `ja-JP-u-ca-japanese`（日本年号）。传入和得到的日期始终是公历的 `2026-12-22`
 - 节假日等用 `noteOf` 传入：日期上会出现圆点，名称显示在下方。组件不自带节假日列表
+- `fill` 让日历占满所在位置的宽度，例如在手机上
 - 如果"今天"由店铺所在地的时间决定，使用 `today={todayIn('Asia/Tokyo')}`
 - 方向键也能到达不可选的日期（`min`、`max`、`isOff`），这样听屏幕阅读器的人也能知道哪些日期不可选
+
+## components-calendar--wide
+
+`fill` 让日历占满所在位置的宽度，例如在手机上。
 
 ## components-calendar--countries
 
@@ -1261,9 +1271,14 @@
 把网页应用添加到主屏幕或程序坞的步骤，用于浏览器只在菜单里提供这个操作的情况。
 
 - iPhone 和 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。这两种菜单都不能由页面打开
+- 在消息应用等其他应用里打开的页面，通常无法安装：`browser` 说明如何在浏览器中重新打开
 - Chrome 和 Edge 在应用调用时会自己询问用户，那里只要一个 `Button`
 - 菜单的名称与设备上显示的一致，语言跟随 `UiProvider`
 - 放进由按钮打开的 `Dialog`。“示例 / 可安装的应用”里有和提示搭配的例子
+
+## components-installsteps--inside-another-app
+
+页面在其他应用里打开时的步骤。菜单里的名称因应用而异。
 
 ## components-keyboard
 
@@ -1721,6 +1736,12 @@
 - 拖动手柄。按 Escape 取消
 - 在手柄上按上下方向键和 Home、End
 - 按下手柄后出现的上移和下移按钮（为既不能拖动也不能用键盘的人准备）
+
+`actions` 在每一行末端放按钮或菜单。
+
+## components-sortablelist--actions
+
+文字换行时，按钮仍留在行的末端。
 
 ## components-splitter
 

@@ -8,16 +8,17 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 
 ## 建议安装 {#offer-to-install}
 
-浏览器安装应用的方式有两种：
+浏览器安装应用的方式有两种，而在其他应用里打开的页面通常没有安装方式：
 
 - **Chrome、Edge 和 Samsung Internet** 通过 `beforeinstallprompt` 事件告诉页面可以安装。把事件保存下来，在用户按下你的按钮时调用它的 `prompt()`，然后由浏览器询问用户
 - **iPhone 和 iPad，以及 Mac 上的 Safari** 只在菜单里提供安装。页面无法打开这个菜单，所以用 `InstallSteps` 显示步骤：iPhone 和 iPad 上的任何浏览器用 `ios`，macOS 14 及以上的 Safari 17 及以上用 `mac`
+- **在 LINE、Instagram 等其他应用里打开的页面** 通常无法安装。用 `browser` 显示如何先在浏览器中重新打开
 
 ```tsx file=src/InstallHint.tsx
 import { Button, Dialog, DialogActions, InstallSteps, Notice } from '@soroe/ui/react';
 
 type Props = {
-  way: 'prompt' | 'ios' | 'mac';
+  way: 'prompt' | 'ios' | 'mac' | 'browser';
   onInstall: () => void;
   onLater: () => void;
 };
@@ -54,7 +55,6 @@ export function InstallHint({ way, onInstall, onLater }: Props) {
 - 只在有用的时候建议一次，例如第一次下单之后。在 `onLater` 中保存用户的回答，不要再问已经拒绝的人
 - 页面已经作为应用打开时，什么都不要显示。这时 `matchMedia('(display-mode: standalone)').matches` 为 true
 - 不知道安装方法时，什么都不要显示。例如 Android 上的 Firefox 在自己的菜单里提供安装，不会告诉页面
-- 在 iPhone 上，消息应用等其他应用里的浏览器往往没有这个菜单
 
 只显示步骤，语言跟随 [`UiProvider`](./languages.md)：
 
@@ -132,6 +132,6 @@ export function OfflineHint({ online }: { online: boolean }) {
 
 示例在 Linux 上的 Chrome 中试过，状态由手动切换。
 
-**尚未检查：** 没有在真正的 iPhone、iPad 或 Mac 上试过这些步骤。步骤依据 2026 年 12 月的 Apple 指南。
+**尚未检查：** 没有在真正的 iPhone、iPad 或 Mac 上试过这些步骤。步骤依据 2026 年 12 月的 Apple 指南。其他应用菜单里的名称来自网上的说明；它们因应用而异，也会变化，所以步骤里写的是常见的名称。
 
-<!-- translated from: 597b2e49ee04 -->
+<!-- translated from: c1ba3dcdacbb -->
