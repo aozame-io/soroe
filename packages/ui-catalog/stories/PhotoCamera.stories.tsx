@@ -34,6 +34,9 @@ const meta: Meta<PhotoCameraProps> = {
 };
 export default meta;
 
+/** Chrome writes the file of a photo when it has nothing else to do, or after a second. */
+const SOON = { timeout: 10_000 };
+
 function Taken(props: PhotoCameraProps) {
   const [told, setTold] = useState('');
   return (
@@ -56,7 +59,7 @@ export const Default: StoryObj<PhotoCameraProps> = {
     const take = await canvas.findByRole('button', { name: 'Take a photo' });
     await waitFor(() => expect(take).toHaveFocus());
     await userEvent.click(take);
-    const use = await canvas.findByRole('button', { name: 'Use this photo' });
+    const use = await canvas.findByRole('button', { name: 'Use this photo' }, SOON);
     await expect(canvas.getByRole('img', { name: 'Receipt: Photo taken' })).toBeVisible();
     await userEvent.click(use);
     await expect(await canvas.findByText('640 × 480, image/jpeg')).toBeVisible();

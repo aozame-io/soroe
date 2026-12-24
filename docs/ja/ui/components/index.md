@@ -19,6 +19,7 @@
 - `ChatReasoning`、`ChatTool`、`ChatSources`、`ChatBranch`、`ChatFeedback`、`ChatEdit`: [アシスタントとのチャット](./assistant.md)
 - `ConversationList`、`ChatReactions`、`ReactionButton`、`ChatQuote`、`ChatReplies`、`ChatReceipt`、`ChatTyping`、`ChatDivider`、`ChatEvent`、`ChatText`、`ChatMentions`: [メッセージのやり取り](./messaging.md)
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
+- `IconPicker`、`IconPickerButton`、`PickedIcon`: [アイコンピッカー](./icon-picker.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 - `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
@@ -58,7 +59,7 @@
 
 ## データを見せる {#show-data}
 
-- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
+- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`、`EventTimeline`: [データ](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
 - `FontViewer`: [フォント](./fonts.md)
 - `CsvViewer`、`JsonViewer`、`SheetView`: [CSV と JSON のビューアー](./viewers.md)
@@ -98,4 +99,8 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 8c96bbdd02a0 -->
+## ゲームで使う {#play-a-game}
+
+- `Dice`、`rollDice`、`parseDice`: [ダイス](./dice.md)
+
+<!-- translated from: a49b5f8aa2c5 -->

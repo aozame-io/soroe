@@ -507,6 +507,37 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何の一覧か。読み上げソフト用です。例: `History of the order`',
   '`TimelineItem`s, in the order they happened or will happen.':
     '`TimelineItem` を、起きた順か起きる順に入れます。',
+  'Tells the events apart.': '出来事を見分けるための id。',
+  'When it happened, as a clock on the wall shows it: `2026-12-22T09:30`. A day alone has no time.':
+    '起きた時刻。壁の時計が示すとおりに書きます。例: `2026-12-22T09:30`。日だけなら時刻は出ません。',
+  'The `key` of one of `kinds`: it gives the dot its color and shape.':
+    '`kinds` のどれかの `key`。点の色と形が決まります。',
+  'How large the dot is. Say in `title` what makes it large: the size is for the eye.':
+    '点の大きさ。目で見るためのものなので、大きくした訳は `title` にも書きます。',
+  'What is under `kind` in the events of this kind.': 'この種類の出来事の `kind` に入っている値。',
+  'Its name, above the rows and at each event.': '名前。行の上と、それぞれの出来事に出ます。',
+  'The color of its dots.': '点の色。',
+  'A filled dot or a ring, so that the color is not the only sign.':
+    '塗った点か輪か。色だけに頼らずに見分けるためのものです。',
+  'Tells the periods apart.': '期間を見分けるための id。',
+  'What went on: `Outage`.': '続いていたこと。例: `Outage`。',
+  'When it began: `2026-12-22T09:40`, or a whole day, `2026-12-22`.':
+    '始まり。`2026-12-22T09:40` のような時刻か、`2026-12-22` のような日。',
+  'When it ended. A whole day is the last one it was on. Left out, it still goes on.':
+    '終わり。日で書くと、その日いっぱいまで続きます。省くと、まだ続いています。',
+  'The color of the band. Left out, `danger`.': '帯の色。省くと `danger`。',
+  'What the list is of, for screen readers: `Events of the server`.':
+    '何の一覧か。読み上げソフト用です。例: `Events of the server`',
+  'What happened, in any order.': '起きたこと。順は問いません。',
+  'What a row stands for.': '1 行が表す長さ。',
+  'The kinds of events, with their names, colors and shapes.':
+    '出来事の種類。名前と色と形を持ちます。',
+  'What went on for a while: a band beside the rows.': 'しばらく続いたこと。行の横の帯になります。',
+  'The first time to show, even if nothing happened: `2026-12-22T00:00`. Left out, the first event or period.':
+    '出し始める時刻。何も起きていなくても出ます。例: `2026-12-22T00:00`。省くと、最初の出来事か期間から。',
+  'The last time to show. The hour or day it is in is still there. Left out, the last event or end of a period.':
+    '出し終える時刻。その時刻を含む時間や日までは出ます。省くと、最後の出来事か、期間の終わりまで。',
+  'Instead of the rows when there are none.': '行が 1 つも無いときに、代わりに出すもの。',
   'What happened, in a few words.': '起きたことを短く書きます。',
   'When, as text: a `RelativeTime`, a date.':
     'いつのことか。文字で渡します。`RelativeTime` や日付など。',
@@ -1017,6 +1048,34 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
   '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
     '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
+  'The icon that is chosen, with its style and its color. `null` for none yet. With it, change it in `onChange`.':
+    '選ばれているアイコン。スタイルと色も入ります。まだ無ければ `null` です。渡すときは `onChange` で変えます。',
+  'What the user chose, to keep and to give to a `PickedIcon`: plain text, also for a database.':
+    '利用者が選んだもの。保存して `PickedIcon` に渡します。ただの文字なので、データベースにも入れられます。',
+  'Called with the icon that was pressed, and when the style or the color of the chosen icon changes.':
+    '押されたアイコンで呼ばれます。選んだアイコンのスタイルか色が変わったときにも呼ばれます。',
+  "Called only when an icon is pressed, after `onChange`: to close a popup of the app's own.":
+    'アイコンが押されたときだけ、`onChange` のあとに呼ばれます。アプリが自分で作るポップアップを閉じるために使います。',
+  'The name of the picker for screen readers. `Icon` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Icon` になります。',
+  "Only these icons, by their names in `@soroe/icons`: `['StarIcon', 'HeartIcon']`.":
+    "選べるアイコンをこれだけにします。`@soroe/icons` での名前で書きます。例: `['StarIcon', 'HeartIcon']`。",
+  'The styles to choose from. With only one, every icon has it and there is no choice.':
+    '選べるスタイル。1 つだけにすると、どのアイコンもそのスタイルになり、選ぶ欄は出ません。',
+  'The colors to choose from beside that of the text, in place of the seven that come along.':
+    '文字の色のほかに選べる色。はじめから入っている 7 色の代わりになります。',
+  'Takes away the button for any other color. With `colors={[]}`, icons have the color of the text.':
+    'ほかの色を作るボタンを外します。`colors={[]}` と一緒に渡すと、アイコンは文字の色になります。',
+  'The name of the component in `@soroe/icons`: `StarIcon`.':
+    '`@soroe/icons` での部品の名前。例: `StarIcon`。',
+  'Left out, a `PickedIcon` has the style of the theme.':
+    '無ければ、`PickedIcon` はテーマのスタイルになります。',
+  'Any CSS color. `currentColor` is the color of the text around the icon.':
+    'CSS の色なら何でも使えます。`currentColor` はアイコンの周りの文字の色です。',
+  'The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it.':
+    '幅と高さ。ピクセルか CSS の長さです。無ければ周りの文字と同じ大きさになります。',
+  'The name for screen readers, for an icon that says something by itself.':
+    '読み上げソフト用の名前。アイコンだけで意味を伝えるときに渡します。',
   'The accounts that were used on this device and not taken off the list.':
     'この端末で使われ、一覧から外されていないアカウント。',
   'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
@@ -2344,6 +2403,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何のコードか。読み上げソフトが読みます。例: `Code for the menu`。省くと `QR code` です。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '真ん中に置く小さな画像。目で見るためだけのものです。コードの一部を隠すので、`level` は `H` になります。',
+  'What is rolled, as players write it: `d20`, `2d6 + 3`, `1d8 + 1d4`. Dice have 4, 6, 8, 10, 12, 20 or 100 sides; up to 20 dice.':
+    '振るダイス。`d20`、`2d6 + 3`、`1d8 + 1d4` のように、ゲームで使う書き方で書きます。面の数は 4、6、8、10、12、20、100 で、20 個までです。',
+  'Called when the dice have come to rest, with each value and the total.':
+    'ダイスが止まったときに呼ばれ、1 個ずつの目と合計を受け取ります。',
+  'A roll made elsewhere, such as on your server; `null` before the first one. A new object is thrown onto the tray. There is no button then: your app decides when to roll.':
+    'サーバーなど、ほかの所で振った結果。まだ振っていないときは `null` です。新しいオブジェクトを渡すと、ダイスがトレイに投げられます。このときボタンは出ず、いつ振るかはアプリが決めます。',
+  'Its name for screen readers. Left out, `Dice` in the language of the app.':
+    '読み上げソフトが読む名前。省くと、アプリの言語の `Dice` です。',
   'What it measures, written at the axis: `Lines changed`.':
     '何の数か。軸のそばに書きます。`Lines changed` など。',
   'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':

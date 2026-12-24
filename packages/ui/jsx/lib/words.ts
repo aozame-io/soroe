@@ -13,22 +13,22 @@ import { enComments, type CommentWords } from './wordsComments';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
 import { enDevice, type DeviceWords } from './wordsDevice';
+import { enDice, type DiceWords } from './wordsDice';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enDrag, type DragWords } from './wordsDrag';
-import { enDraw, type DrawWords } from './wordsDraw';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enFiles, type FileWords } from './wordsFiles';
 import { enGuide, type GuideWords } from './wordsGuide';
+import { enIcons, type IconWords } from './wordsIcons';
 import { enInstall, type InstallWords } from './wordsInstall';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
-import { enPage, type PageToolWords } from './wordsPage';
 import { paletteEn, type PaletteWords } from './wordsPalette';
-import { enPicture, type PictureWords } from './wordsPicture';
 import { enTime, type TimeWords } from './wordsTime';
+import { enTools, type ToolWords } from './wordsTools';
 import { enVideo, type VideoWords } from './wordsVideo';
 import { enViewers, type ViewerWords } from './wordsViewers';
 import { enVoice, type VoiceWords } from './wordsVoice';
@@ -47,13 +47,13 @@ export type Words = ChatWords &
   MusicWords &
   DashboardWords &
   DeviceWords &
+  DiceWords &
   DownloadWords &
   DragWords &
-  DrawWords &
-  PageToolWords &
-  PictureWords &
+  ToolWords &
   FileWords &
   GuideWords &
+  IconWords &
   InstallWords &
   MediaWords &
   KeyboardWords &
@@ -180,15 +180,15 @@ export const en: Words = {
   ...enMusic,
   ...enFiles,
   ...enGuide,
+  ...enIcons,
   ...enInstall,
   ...enDashboard,
   ...enCards,
   ...enDevice,
+  ...enDice,
   ...enDownloads,
   ...enDrag,
-  ...enDraw,
-  ...enPage,
-  ...enPicture,
+  ...enTools,
   ...enMedia,
   ...enVideo,
   ...enKeyboard,

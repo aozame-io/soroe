@@ -9,6 +9,7 @@
 - An order that the user decides: `SortableList`, or [`DragArea`](./drag-and-drop.md) for elements of your own
 - Cards that go from one column to another: `Board`
 - Short words that belong to something: `Tags`
+- A few things that happened: `Timeline`. Hundreds of them, by the hour or day: `EventTimeline`
 
 ## Tables
 
@@ -694,6 +695,62 @@ export default function OrderHistory() {
 ```
 
 <!-- props: Timeline TimelineItem RelativeTime -->
+
+## Many events {#many-events}
+
+`EventTimeline` is for hundreds of events: a row stands for an hour, or for a day with `unit="day"`. The events of a row are dots side by
+side, and a press on the row opens it and shows them in words. Hours or days in which nothing happened share one row.
+
+```tsx file=src/ShopEvents.tsx live
+import {
+  EventTimeline,
+  type EventKind,
+  type EventPeriod,
+  type TimelineEvent,
+} from '@soroe/ui/react';
+
+const kinds: EventKind[] = [
+  { key: 'deploy', label: 'Deploy', tone: 'accent' },
+  { key: 'alert', label: 'Alert', tone: 'danger' },
+  { key: 'fix', label: 'Fixed', tone: 'success', shape: 'ring' },
+];
+const events: TimelineEvent[] = [
+  { id: '1', at: '2026-12-22T08:05', title: 'Release 4.2 is out', kind: 'deploy' },
+  { id: '2', at: '2026-12-22T09:38', title: 'Slow answers', kind: 'alert' },
+  {
+    id: '3',
+    at: '2026-12-22T09:40',
+    title: 'The shop does not answer',
+    detail: 'All 12 servers.',
+    kind: 'alert',
+    size: 'l',
+  },
+  { id: '4', at: '2026-12-22T11:20', title: 'The shop answers', kind: 'fix', size: 'l' },
+  { id: '5', at: '2026-12-22T17:45', title: 'Release 4.3 is out', kind: 'deploy' },
+];
+const periods: EventPeriod[] = [
+  { id: 'outage', label: 'Outage', start: '2026-12-22T09:40', end: '2026-12-22T11:20' },
+];
+
+export default function ShopEvents() {
+  return (
+    <EventTimeline label="Events of the shop" events={events} kinds={kinds} periods={periods} />
+  );
+}
+```
+
+- `kinds` name the kinds of events and give them a color, and a dot or a `ring`. The names are above the rows and at each event of an
+  open row. `size` makes a dot larger; say in `title` why it is
+- `periods` are what went on for a while, such as an outage: a band beside the rows, with its name where it begins and where it ends.
+  Periods at the same time stand side by side. Without `end` a period still goes on
+- Times are what a clock on the wall shows, `2026-12-22T09:30`, without a time zone, as in `Schedule`. Turn them into the time of the
+  reader, or of the place it is about, before you pass them
+- A row draws up to 60 dots, the large ones first, and writes how many are left. The number at the end of the row and the open row
+  have all of them
+- `from` and `to` show quiet hours at the ends too. A row in which nothing happened does not open
+- Pass the same arrays again while nothing in them changed, so that the rows are not worked out anew at each draw
+
+<!-- props: EventTimeline TimelineEvent EventKind EventPeriod -->
 
 ## Words that were searched for
 

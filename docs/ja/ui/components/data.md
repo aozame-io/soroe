@@ -9,6 +9,7 @@
 - 使う人が決める順番: `SortableList`。自分で作った要素なら [`DragArea`](./drag-and-drop.md)
 - 列から列へ動かすカード: `Board`
 - 付いている短い言葉: `Tags`
+- 起きたことが数件なら `Timeline`。数百件を時間や日ごとに見せるなら `EventTimeline`
 
 ## 表 {#tables}
 
@@ -695,6 +696,61 @@ export default function OrderHistory() {
 
 <!-- props: Timeline TimelineItem RelativeTime -->
 
+## 多くの出来事 {#many-events}
+
+`EventTimeline` は数百件の出来事に使います。1 行が 1 時間を表し、`unit="day"` なら 1 日を表します。行の中の出来事は横に並ぶ点になり、行を
+押すと開いて言葉で出ます。何も起きなかった時間や日は 1 行にまとまります。
+
+```tsx file=src/ShopEvents.tsx live
+import {
+  EventTimeline,
+  type EventKind,
+  type EventPeriod,
+  type TimelineEvent,
+} from '@soroe/ui/react';
+
+const kinds: EventKind[] = [
+  { key: 'deploy', label: 'Deploy', tone: 'accent' },
+  { key: 'alert', label: 'Alert', tone: 'danger' },
+  { key: 'fix', label: 'Fixed', tone: 'success', shape: 'ring' },
+];
+const events: TimelineEvent[] = [
+  { id: '1', at: '2026-12-22T08:05', title: 'Release 4.2 is out', kind: 'deploy' },
+  { id: '2', at: '2026-12-22T09:38', title: 'Slow answers', kind: 'alert' },
+  {
+    id: '3',
+    at: '2026-12-22T09:40',
+    title: 'The shop does not answer',
+    detail: 'All 12 servers.',
+    kind: 'alert',
+    size: 'l',
+  },
+  { id: '4', at: '2026-12-22T11:20', title: 'The shop answers', kind: 'fix', size: 'l' },
+  { id: '5', at: '2026-12-22T17:45', title: 'Release 4.3 is out', kind: 'deploy' },
+];
+const periods: EventPeriod[] = [
+  { id: 'outage', label: 'Outage', start: '2026-12-22T09:40', end: '2026-12-22T11:20' },
+];
+
+export default function ShopEvents() {
+  return (
+    <EventTimeline label="Events of the shop" events={events} kinds={kinds} periods={periods} />
+  );
+}
+```
+
+- `kinds` で出来事の種類に名前を付け、色と、点か輪（`ring`）かを決めます。名前は行の上と、開いた行のそれぞれの出来事に出ます。`size` で点を
+  大きくできます。大きくした理由は `title` に書いてください
+- `periods` には、障害のようにしばらく続いたことを渡します。行の横に帯が出て、始まりと終わりの行に名前が出ます。同じ時間に重なる期間は横に
+  並びます。`end` の無い期間はまだ続いています
+- 時刻は `Schedule` と同じく、壁の時計が示すとおりに `2026-12-22T09:30` と書きます。タイムゾーンは持ちません。読む人のいる場所か、出来事の
+  あった場所の時刻に直してから渡してください
+- 1 行に描く点は 60 個までで、大きいものを優先し、残りの数を書きます。行の端の件数と、開いた行には全部が入ります
+- `from` と `to` を渡すと、両端の静かな時間も出ます。何も起きなかった行は開きません
+- 中身が変わらない間は同じ配列を渡してください。描くたびに行を計算し直さずに済みます
+
+<!-- props: EventTimeline TimelineEvent EventKind EventPeriod -->
+
 ## 検索した言葉 {#words-that-were-searched-for}
 
 `Highlight` は文の中の検索した言葉に印を付けます。大文字と小文字は区別しません。
@@ -719,4 +775,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: f8fbdf3c4cbc -->
+<!-- translated from: afd5024ca5e3 -->

@@ -63,6 +63,7 @@ export const GROUPS: Record<string, Planned[]> = {
     },
     { title: 'Rating in stars', have: 'Rating', mantine: 'Rating' },
     { title: 'Emoji picker', have: 'EmojiPicker' },
+    { title: 'Icon picker', have: 'IconPicker' },
     { title: 'Keyboard on the screen', have: 'Keyboard' },
   ],
   '2. Telling': [
@@ -161,6 +162,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Several people', have: 'AvatarGroup', mantine: 'Avatar.Group' },
     { title: 'Number that matters', have: 'Stat', mantine: 'Stat' },
     { title: 'What happened, in order', have: 'Timeline', mantine: 'Timeline' },
+    { title: 'Many events by the hour or day', have: 'EventTimeline' },
     { title: 'Box that keeps its shape', have: 'AspectRatio', mantine: 'AspectRatio' },
     { title: 'Phone or laptop around a picture', have: 'DeviceFrame' },
     { title: 'Picture', have: 'Image', mantine: 'Image' },
@@ -266,6 +268,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Scanner for codes', have: 'CodeScanner' },
     { title: 'QR code', have: 'QrCode' },
     { title: 'Barcode', have: 'Barcode' },
+    { title: 'Dice', have: 'Dice' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'List that loads more', have: 'List' },

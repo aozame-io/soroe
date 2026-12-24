@@ -71,6 +71,28 @@
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
 
+## components-eventtimeline
+
+把大量事件按每小时或每天一行排列。
+
+- 同一行的事件是并排的圆点。按下该行即可展开，用文字显示
+- 颜色、形状和大小是给眼睛看的。`kinds` 的名称和 `title` 用文字说明同样的内容
+- 故障等持续一段时间的情况，显示为行旁边的色带
+- 没有事件的小时或日期合并为一行
+- 事件不多、希望文字始终可见时，请使用 `Timeline`
+
+## components-eventtimeline--days
+
+每行代表一天。事件非常多的日子只画 60 个圆点，优先画大的，并写出剩余数量。
+
+## components-eventtimeline--half-a-year
+
+半年的日期。看不见的行在滚动到之前不会计算布局。
+
+## components-eventtimeline--still-going-on
+
+传入 `from` 和 `to` 时，两端没有事件的时间也会显示。没有结束时间的时段表示仍在继续。
+
 ## components-filebrowser
 
 以行或平铺方式排列存储中的文件和文件夹。
@@ -139,6 +161,36 @@
 ## components-filethumbnail--every-kind
 
 图片、文件夹，以及每个种类的图标。
+
+## components-iconpicker
+
+从 `@soroe/icons` 的图标中按名称搜索并选择，还可以选定样式和颜色。用于用户在应用中创建的文件夹、标签或项目。
+
+- `onChange` 给出一个值 `{ name, iconStyle, color }`。它是纯文本，可以直接保存，由 `PickedIcon` 绘制
+- 自带的颜色在浅色和深色背景上都能看清。用 `colors` 传入自己的颜色，用 `onlyColors` 去掉选择其他颜色的按钮
+- 用 `icons` 和 `iconStyles` 限定可选项
+- 名称和搜索词有英语、日语和中文。它们与图形一起在选择器首次显示时加载；没有选择器的应用不会加载
+- `IconPickerButton` 是显示所选图标的按钮，按下后在旁边打开选择器
+
+## components-iconpicker--beside-a-name
+
+放在文件夹名称旁边的例子：按钮显示所选的图标，按下另一个图标后选择器关闭。
+
+## components-iconpicker--drawn-again
+
+`PickedIcon` 根据保存的值绘制已选图标的例子，大小与文字一致。
+
+## components-iconpicker--chosen
+
+已经选好图标时的例子：选择器打开时停在该图标的位置，并以所选的样式和颜色显示。
+
+## components-iconpicker--few-to-choose-from
+
+只提供部分图标、两种样式和品牌颜色的例子。
+
+## components-iconpicker--japanese
+
+日语的例子：名称、分组和搜索的语言由提供者的语言决定。
 
 ## components-list
 
@@ -920,6 +972,36 @@
 ## components-deviceframe--pick-device
 
 `devices` 是机型列表，可用来做自己的菜单。
+
+## components-dice
+
+把骰子掷到托盘上。骰子滚动后停下，掷出的点数朝上，并显示总和。
+
+- 按下按钮或托盘，或者在托盘上轻扫即可掷骰子。轻扫时，骰子朝那个方向滚动
+- `dice` 采用玩家常用的写法：`d20`、`2d6 + 3`、`1d8 + 1d4`。面数有 4、6、8、10、12、20 和 100，一次最多 20 个
+- 每一面出现的概率相同。点数在骰子滚动之前就已确定
+- 骰子停下后，屏幕阅读器会读出结果。对于设置了减少动态效果的用户，直接显示结果
+- `rollDice` 只返回数字，在服务器上也能运行；`roll` 用来显示在别处掷出的结果
+
+## components-dice--every-die
+
+每种各一个。100 面骰由十位和个位两个骰子组成，`00` 和 `0` 表示 100。
+
+## components-dice--with-modifier
+
+加到骰子上的数也会出现在算式中。`accent` 是骰子的颜色。
+
+## components-dice--your-own-dice
+
+输入想要的骰子并掷出，会列出最近的结果：`onRoll` 给出每一次的结果。
+
+## components-dice--rolled-elsewhere
+
+需要所有人看到相同的骰子时，由服务器来掷，再用 `roll` 显示。这时由应用提供按钮。
+
+## components-dice--not-dice
+
+无法作为骰子读取时，会显示一句说明来代替骰子。`parseDice` 可以事先检查。
 
 ## components-dragarea
 

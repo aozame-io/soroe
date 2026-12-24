@@ -1,0 +1,22 @@
+/** The Japanese of the texts in the stories of the event timeline (./wordsJa.ts has the others). */
+export const jaEvents = {
+  'Events of the shop': '店の出来事',
+  Deploy: '公開',
+  Alert: '警告',
+  Fixed: '解決',
+  Outage: '障害中',
+  Slow: '遅延',
+  'No releases': '公開停止',
+  Jobs: 'ジョブ',
+  'Release 4.2 is out': 'バージョン 4.2 を公開',
+  'Release 4.3 is out': 'バージョン 4.3 を公開',
+  'Slow answers': '応答が遅い',
+  'The shop does not answer': '店につながらない',
+  'All 12 servers, in both regions.': '両方の地域の 12 台すべて。',
+  'Payments fail': '支払いが失敗',
+  'Back to release 4.1': 'バージョン 4.1 に戻す',
+  'Payments work again': '支払いが復旧',
+  'The shop answers': '店につながる',
+  'Report of the outage': '障害の報告',
+  'Nothing happened yet.': 'まだ何も起きていません。',
+};

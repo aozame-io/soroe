@@ -1,5 +1,7 @@
+import { enEvents, jaEvents, zhHansEvents, type EventWords } from './wordsEvents';
+
 /** The words of the stopwatch and the timer. They are part of `Words` (./words.ts). */
-export type TimeWords = {
+export type TimeWords = EventWords & {
   /** The names of the two for screen readers, where the app gives none. */
   stopwatch: string;
   timer: string;
@@ -20,6 +22,7 @@ export type TimeWords = {
 };
 
 export const enTime: TimeWords = {
+  ...enEvents,
   stopwatch: 'Stopwatch',
   timer: 'Timer',
   start: 'Start',
@@ -34,6 +37,7 @@ export const enTime: TimeWords = {
 };
 
 export const jaTime: TimeWords = {
+  ...jaEvents,
   stopwatch: 'ストップウォッチ',
   timer: 'タイマー',
   start: 'スタート',
@@ -48,6 +52,7 @@ export const jaTime: TimeWords = {
 };
 
 export const zhHansTime: TimeWords = {
+  ...zhHansEvents,
   stopwatch: '秒表',
   timer: '计时器',
   start: '开始',

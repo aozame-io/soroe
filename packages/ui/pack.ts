@@ -10,11 +10,9 @@ import { generateDtsBundle } from 'dts-bundle-generator';
 
 import {
   buildUi,
-  FRAME_ENTRY,
   FRAMEWORKS,
   NAMED,
   NO_STYLE,
-  PLAIN,
   PROVIDER_STYLES,
   SINGLE,
   SOURCES,
@@ -22,6 +20,7 @@ import {
   type Framework,
 } from './build';
 import own from './package.json' with { type: 'json' };
+import { FRAME_ENTRY, PLAIN } from './plainEntries';
 
 const HERE = import.meta.dir;
 
@@ -190,6 +189,7 @@ export async function packUi(outdir: string): Promise<void> {
       'styles',
       'styles.css',
       'emoji',
+      'icons',
       'fonts',
       'fonts.css',
       ...TEXTS,
@@ -229,6 +229,7 @@ export async function packUi(outdir: string): Promise<void> {
     ),
     write('styles/package.json', { sideEffects: true }),
     write('emoji/package.json', { type: 'module', sideEffects: false }),
+    write('icons/package.json', { type: 'module', sideEffects: false }),
   ]);
 }
 

@@ -9,6 +9,7 @@
 - 由用户决定的顺序：`SortableList`；自己的元素用 [`DragArea`](./drag-and-drop.md)
 - 在列之间移动的卡片：`Board`
 - 附属于某物的短词：`Tags`
+- 少量已发生的事件：`Timeline`。按小时或按天显示数百个事件：`EventTimeline`
 
 ## 表格 {#tables}
 
@@ -691,6 +692,60 @@ export default function OrderHistory() {
 
 <!-- props: Timeline TimelineItem RelativeTime -->
 
+## 大量事件 {#many-events}
+
+`EventTimeline` 适用于数百个事件：一行代表一小时，使用 `unit="day"` 时代表一天。同一行的事件是并排的圆点，按下该行即可展开，用文字显示。没有
+事件的小时或日期合并为一行。
+
+```tsx file=src/ShopEvents.tsx live
+import {
+  EventTimeline,
+  type EventKind,
+  type EventPeriod,
+  type TimelineEvent,
+} from '@soroe/ui/react';
+
+const kinds: EventKind[] = [
+  { key: 'deploy', label: 'Deploy', tone: 'accent' },
+  { key: 'alert', label: 'Alert', tone: 'danger' },
+  { key: 'fix', label: 'Fixed', tone: 'success', shape: 'ring' },
+];
+const events: TimelineEvent[] = [
+  { id: '1', at: '2026-12-22T08:05', title: 'Release 4.2 is out', kind: 'deploy' },
+  { id: '2', at: '2026-12-22T09:38', title: 'Slow answers', kind: 'alert' },
+  {
+    id: '3',
+    at: '2026-12-22T09:40',
+    title: 'The shop does not answer',
+    detail: 'All 12 servers.',
+    kind: 'alert',
+    size: 'l',
+  },
+  { id: '4', at: '2026-12-22T11:20', title: 'The shop answers', kind: 'fix', size: 'l' },
+  { id: '5', at: '2026-12-22T17:45', title: 'Release 4.3 is out', kind: 'deploy' },
+];
+const periods: EventPeriod[] = [
+  { id: 'outage', label: 'Outage', start: '2026-12-22T09:40', end: '2026-12-22T11:20' },
+];
+
+export default function ShopEvents() {
+  return (
+    <EventTimeline label="Events of the shop" events={events} kinds={kinds} periods={periods} />
+  );
+}
+```
+
+- `kinds` 为事件的种类命名，并指定颜色，以及实心圆点还是圆环（`ring`）。名称显示在各行上方，以及展开的行中的每个事件旁。`size` 可以让圆点
+  变大；请在 `title` 中写明原因
+- `periods` 是持续一段时间的情况，例如故障：行旁边会显示色带，在开始和结束的行显示名称。同时发生的时段并排显示。没有 `end` 的时段表示仍在
+  继续
+- 时间与 `Schedule` 一样，按墙上时钟显示的写法 `2026-12-22T09:30`，不带时区。请先转换为读者所在地或事件发生地的时间再传入
+- 一行最多画 60 个圆点，优先画大的，并写出剩余数量。行末的数字和展开的行包含全部事件
+- 传入 `from` 和 `to` 时，两端没有事件的时间也会显示。没有事件的行不能展开
+- 内容没有变化时请传入同一个数组，这样不会在每次绘制时重新计算各行
+
+<!-- props: EventTimeline TimelineEvent EventKind EventPeriod -->
+
 ## 搜索的词 {#words-that-were-searched-for}
 
 `Highlight` 在文字中标出搜索的词，不区分大小写。
@@ -715,4 +770,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: f8fbdf3c4cbc -->
+<!-- translated from: afd5024ca5e3 -->

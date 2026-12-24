@@ -56,6 +56,12 @@ const drawn = (canvasElement: HTMLElement): ShadowRoot | null | undefined =>
   canvasElement.querySelector('[data-soroe-draw]')?.shadowRoot;
 const shapes = (canvasElement: HTMLElement): number =>
   drawn(canvasElement)?.querySelectorAll('.board > *').length ?? 0;
+/** The red text reads on the photo, not on the empty box before the photo is there: axe looks after this. */
+const photoThere = async (canvasElement: HTMLElement): Promise<void> => {
+  await waitFor(() =>
+    expect(canvasElement.querySelector('img')?.naturalWidth ?? 0).toBeGreaterThan(0),
+  );
+};
 
 /**
  * Draws and writes over what is in it: a photo, a page of a PDF, a plan. For photos of a place with
@@ -70,7 +76,11 @@ const shapes = (canvasElement: HTMLElement): number =>
 const meta: Meta<DrawAreaProps> = {
   title: 'Components/DrawArea',
   component: DrawArea,
-  args: { label: 'Photo of the hills', children: <Image src={HILLS} alt="Hills under the sun" /> },
+  args: {
+    label: 'Photo of the hills',
+    // With its size the photo has its room from the start: the drawing over it is not drawn beside it
+    children: <Image src={HILLS} alt="Hills under the sun" width={640} height={360} />,
+  },
   argTypes: { children: { control: false } },
 };
 export default meta;
@@ -96,6 +106,7 @@ export const Default: StoryObj<DrawAreaProps> = {
 export const ReadOnly: StoryObj<DrawAreaProps> = {
   args: { value: NOTES, readOnly: true },
   play: async ({ canvasElement }) => {
+    await photoThere(canvasElement);
     await waitFor(() => expect(shapes(canvasElement)).toBe(3));
   },
 };
@@ -120,6 +131,7 @@ function Kept(props: DrawAreaProps) {
 /** The app keeps the drawing, and gives it out as a picture. */
 export const KeptByTheApp: StoryObj<DrawAreaProps> = {
   render: (args) => <Kept {...args} />,
+  play: ({ canvasElement }) => photoThere(canvasElement),
 };
 
 /** Anything can be under it, and an app chooses the tools and the colors. */

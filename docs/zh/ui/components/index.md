@@ -19,6 +19,7 @@
 - `ChatReasoning`、`ChatTool`、`ChatSources`、`ChatBranch`、`ChatFeedback`、`ChatEdit`：[与助手对话](./assistant.md)
 - `ConversationList`、`ChatReactions`、`ReactionButton`、`ChatQuote`、`ChatReplies`、`ChatReceipt`、`ChatTyping`、`ChatDivider`、`ChatEvent`、`ChatText`、`ChatMentions`：[消息往来](./messaging.md)
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`：[表情符号选择器](./emoji.md)
+- `IconPicker`、`IconPickerButton`、`PickedIcon`：[图标选择器](./icon-picker.md)
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
 - `LocationButton`、`useCurrentLocation`：[当前位置](./location.md)
@@ -57,7 +58,7 @@
 
 ## 显示数据 {#show-data}
 
-- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`、`EventTimeline`：[数据](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
 - `FontViewer`：[字体](./fonts.md)
 - `CsvViewer`、`JsonViewer`、`SheetView`：[CSV 和 JSON 查看器](./viewers.md)
@@ -97,4 +98,8 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 8c96bbdd02a0 -->
+## 用于游戏 {#play-a-game}
+
+- `Dice`、`rollDice`、`parseDice`：[骰子](./dice.md)
+
+<!-- translated from: a49b5f8aa2c5 -->

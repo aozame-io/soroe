@@ -485,6 +485,36 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '这是什么的列表，供屏幕阅读器使用，例如 `History of the order`。',
   '`TimelineItem`s, in the order they happened or will happen.':
     '按发生或将要发生的顺序放入 `TimelineItem`。',
+  'Tells the events apart.': '用来区分各个事件。',
+  'When it happened, as a clock on the wall shows it: `2026-12-22T09:30`. A day alone has no time.':
+    '发生的时间，按墙上时钟显示的写法：`2026-12-22T09:30`。只写日期则不显示时间。',
+  'The `key` of one of `kinds`: it gives the dot its color and shape.':
+    '`kinds` 中某一项的 `key`，决定圆点的颜色和形状。',
+  'How large the dot is. Say in `title` what makes it large: the size is for the eye.':
+    '圆点的大小。大小是给眼睛看的，请在 `title` 中写明为什么大。',
+  'What is under `kind` in the events of this kind.': '这一类事件的 `kind` 中的值。',
+  'Its name, above the rows and at each event.': '名称，显示在各行上方以及每个事件旁。',
+  'The color of its dots.': '圆点的颜色。',
+  'A filled dot or a ring, so that the color is not the only sign.':
+    '实心圆点或圆环，这样颜色就不是唯一的标志。',
+  'Tells the periods apart.': '用来区分各个时段。',
+  'What went on: `Outage`.': '持续的情况：`Outage`。',
+  'When it began: `2026-12-22T09:40`, or a whole day, `2026-12-22`.':
+    '开始时间：`2026-12-22T09:40`，或整天 `2026-12-22`。',
+  'When it ended. A whole day is the last one it was on. Left out, it still goes on.':
+    '结束时间。写日期时，表示持续到那一天结束。省略则表示仍在继续。',
+  'The color of the band. Left out, `danger`.': '色带的颜色。省略时为 `danger`。',
+  'What the list is of, for screen readers: `Events of the server`.':
+    '列表的内容，供屏幕阅读器使用：`Events of the server`。',
+  'What happened, in any order.': '发生的事件，顺序不限。',
+  'What a row stands for.': '一行代表的时间单位。',
+  'The kinds of events, with their names, colors and shapes.': '事件的种类，包括名称、颜色和形状。',
+  'What went on for a while: a band beside the rows.': '持续一段时间的情况，显示为行旁边的色带。',
+  'The first time to show, even if nothing happened: `2026-12-22T00:00`. Left out, the first event or period.':
+    '开始显示的时间，即使没有事件也会显示：`2026-12-22T00:00`。省略时从第一个事件或时段开始。',
+  'The last time to show. The hour or day it is in is still there. Left out, the last event or end of a period.':
+    '显示到的时间，包含该时间所在的小时或日期。省略时到最后一个事件或时段结束为止。',
+  'Instead of the rows when there are none.': '没有任何行时显示的内容。',
   'What happened, in a few words.': '用几个词说明发生了什么。',
   'When, as text: a `RelativeTime`, a date.': '时间，以文字表示：`RelativeTime` 或日期。',
   'In the dot on the line: `<CheckIcon />`. It says nothing by itself.':
@@ -974,6 +1004,33 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
   '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
     '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
+  'The icon that is chosen, with its style and its color. `null` for none yet. With it, change it in `onChange`.':
+    '选中的图标，包括样式和颜色。尚未选择时为 `null`。传入时在 `onChange` 中更改。',
+  'What the user chose, to keep and to give to a `PickedIcon`: plain text, also for a database.':
+    '用户选择的内容，保存后传给 `PickedIcon`。它是纯文本，也可以存入数据库。',
+  'Called with the icon that was pressed, and when the style or the color of the chosen icon changes.':
+    '用按下的图标调用。所选图标的样式或颜色改变时也会调用。',
+  "Called only when an icon is pressed, after `onChange`: to close a popup of the app's own.":
+    '仅在按下图标时调用，在 `onChange` 之后。用于关闭应用自己的弹出层。',
+  'The name of the picker for screen readers. `Icon` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Icon`。',
+  "Only these icons, by their names in `@soroe/icons`: `['StarIcon', 'HeartIcon']`.":
+    "只提供这些图标，用 `@soroe/icons` 中的名称书写：`['StarIcon', 'HeartIcon']`。",
+  'The styles to choose from. With only one, every icon has it and there is no choice.':
+    '可选的样式。只有一种时，所有图标都使用它，不显示选择栏。',
+  'The colors to choose from beside that of the text, in place of the seven that come along.':
+    '除文字颜色以外可选的颜色，代替自带的七种。',
+  'Takes away the button for any other color. With `colors={[]}`, icons have the color of the text.':
+    '去掉选择其他颜色的按钮。与 `colors={[]}` 一起使用时，图标为文字的颜色。',
+  'The name of the component in `@soroe/icons`: `StarIcon`.':
+    '`@soroe/icons` 中组件的名称：`StarIcon`。',
+  'Left out, a `PickedIcon` has the style of the theme.': '省略时，`PickedIcon` 使用主题的样式。',
+  'Any CSS color. `currentColor` is the color of the text around the icon.':
+    '任意 CSS 颜色。`currentColor` 是图标周围文字的颜色。',
+  'The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it.':
+    '宽度和高度：像素或 CSS 长度。省略时与周围的文字一样大。',
+  'The name for screen readers, for an icon that says something by itself.':
+    '供屏幕阅读器使用的名称，用于单独表达含义的图标。',
   'The accounts that were used on this device and not taken off the list.':
     '在此设备上用过、且没有从列表中移除的账号。',
   'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
@@ -2256,6 +2313,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
+  'What is rolled, as players write it: `d20`, `2d6 + 3`, `1d8 + 1d4`. Dice have 4, 6, 8, 10, 12, 20 or 100 sides; up to 20 dice.':
+    '要掷的骰子，采用玩家常用的写法：`d20`、`2d6 + 3`、`1d8 + 1d4`。面数为 4、6、8、10、12、20 或 100，最多 20 个。',
+  'Called when the dice have come to rest, with each value and the total.':
+    '骰子停下后调用，传入每个点数和总和。',
+  'A roll made elsewhere, such as on your server; `null` before the first one. A new object is thrown onto the tray. There is no button then: your app decides when to roll.':
+    '在别处（例如服务器上）掷出的结果；第一次之前为 `null`。传入新的对象时，骰子会掷到托盘上。这时没有按钮，由应用决定何时掷。',
+  'Its name for screen readers. Left out, `Dice` in the language of the app.':
+    '供屏幕阅读器读出的名称。省略时为应用语言中的 `Dice`。',
   'What it measures, written at the axis: `Lines changed`.':
     '它衡量什么，写在轴旁：`Lines changed`。',
   'Logarithmic: each step is ten times the one before. For numbers from very small to very large, such as sizes and durations. Numbers that are not above zero have no place on it.':

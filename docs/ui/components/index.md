@@ -21,6 +21,7 @@ also has a table of the props, made from the source.
   [Chat with an assistant](./assistant.md)
 - `ConversationList`, `ChatReactions`, `ReactionButton`, `ChatQuote`, `ChatReplies`, `ChatReceipt`, `ChatTyping`, `ChatDivider`, `ChatEvent`, `ChatText`, `ChatMentions`: [Messaging](./messaging.md)
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
+- `IconPicker`, `IconPickerButton`, `PickedIcon`: [Icon picker](./icon-picker.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
 - `LocationButton`, `useCurrentLocation`: [Location](./location.md)
@@ -60,7 +61,7 @@ also has a table of the props, made from the source.
 
 ## Show data
 
-- `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
+- `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`, `EventTimeline`: [Data](./data.md)
 - `FileBrowser`, `FilePreview`, `FileContent`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
 - `FontViewer`: [Fonts](./fonts.md)
 - `CsvViewer`, `JsonViewer`, `SheetView`: [Viewers for CSV and JSON](./viewers.md)
@@ -99,3 +100,7 @@ also has a table of the props, made from the source.
 ## Work out a number
 
 - `Calculator`: [Calculator](./calculator.md)
+
+## Play a game
+
+- `Dice`, `rollDice`, `parseDice`: [Dice](./dice.md)

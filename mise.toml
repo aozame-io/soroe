@@ -94,6 +94,11 @@ description = "絵文字ピッカーのデータ（packages/ui/jsx/lib/emojiData
 depends = ["setup"]
 run = "bun scripts/emojiData.ts"
 
+[tasks."ui:icons"]
+description = "アイコンピッカーの英語の名前と検索語（packages/ui/jsx/lib/iconData/en.ts）を、packages/icons/src/icons.ts のコメントから書き出し直す。アイコンを足したときに走らせる。日本語と中国語の名前は、隣の ja.ts と zh.ts に手で足す"
+depends = ["setup"]
+run = "bun scripts/iconNames.ts"
+
 [tasks."pack:icons"]
 description = "アイコン（packages/icons）を、npm に出す形（JS・型）で dist/icons に書き出す"
 depends = ["setup"]
@@ -394,7 +399,8 @@ run = "bun test --parallel --timeout 20000"
 description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
 depends = ["setup"]
 # 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
-run = "bun test --isolate --changed=origin/main"
+# 時間の上限は test・test:coverage と同じにする（既定の 5 秒だと、CI では通る packages/ui/tests/appGallery.test.ts が時間切れになる）
+run = "bun test --isolate --timeout 20000 --changed=origin/main"
 
 [tasks."test:rust"]
 description = "Rust の試験（cargo test）。Rust が無ければ何もしない"
@@ -405,9 +411,10 @@ run = "bun scripts/rust.ts test"
 description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
 depends = ["setup"]
 # 時間のかかる packages/ui-catalog/tests/a11y*.test.ts は test:a11y が回す（作ったカタログを Chrome で見る試験で、カバレッジには数えない）。
+# 部品を本物の Chrome で動かす試験（browser*・*Gallery）は test:browser が回す。部品は Chrome の中で動くので、外してもファイルごとの下限は割らない。
 # --path-ignore-patterns を書くと bunfig.toml の pathIgnorePatterns は使われないので、同じものも並べる
 run = [
-  "bun test --parallel --timeout 20000 --coverage --path-ignore-patterns='examples/**' --path-ignore-patterns='e2e/**' --path-ignore-patterns='bench/**' --path-ignore-patterns='packages/ui-catalog/tests/a11y*'",
+  "bun test --parallel --timeout 20000 --coverage --path-ignore-patterns='examples/**' --path-ignore-patterns='e2e/**' --path-ignore-patterns='bench/**' --path-ignore-patterns='packages/ui-catalog/tests/a11y*' --path-ignore-patterns='packages/*/tests/browser*' --path-ignore-patterns='packages/ui/tests/*allery*'",
   "bun scripts/coverageCheck.ts",
 ]
 
@@ -415,6 +422,12 @@ run = [
 description = "Soroe UI のカタログの全ストーリーを、ダークテーマ・ハイコントラスト・幅 320px で確かめる（axe、フォーカスの線、はみ出し）"
 depends = ["setup"]
 run = "bun test --parallel --timeout 20000 packages/ui-catalog/tests/a11y"
+
+[tasks."test:browser"]
+description = "Soroe UI と図・地図・3D・PDF・Office の部品を、束ねてから本物の Chrome で動かす"
+depends = ["setup"]
+# ここに足したファイルは、test:coverage の --path-ignore-patterns にも足す（足さないと 2 回走る）
+run = "bun test --parallel --timeout 20000 packages/*/tests/browser*.test.ts packages/ui/tests/*allery*.test.ts"
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"
@@ -772,6 +785,7 @@ depends = [
   "typecheck",
   "test:coverage",
   "test:a11y",
+  "test:browser",
   "test:rust",
   "test:examples",
   "docs:check",
