@@ -85,6 +85,11 @@ export const isIn = (area: SheetArea, row: number, column: number): boolean =>
 const pasted = (cell: string): string =>
   /[\t\n\r"]/u.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell;
 
+/** So many cells are copied at the most. More would stop the page: a sheet can have 17 billion. */
+const MOST_COPIED = 5_000_000;
+export const isTooLargeToCopy = ({ top, bottom, left, right }: SheetArea): boolean =>
+  (bottom - top + 1) * (right - left + 1) > MOST_COPIED;
+
 /** What copying gives: the text of one cell as it is, of several as a table for a spreadsheet. */
 export function copiedCells(
   { top, bottom, left, right }: SheetArea,

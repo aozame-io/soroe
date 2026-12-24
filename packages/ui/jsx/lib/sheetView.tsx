@@ -5,14 +5,14 @@ import { useId, useMemo, useRef, useState, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { takeKey, type ListKeyEvent } from '../listNav';
 import { useWords } from './context';
-import { CopyButton } from './data';
 import { SheetHead, SheetRow } from './sheetCells';
+import { SheetCopy } from './sheetCopy';
 import {
   areaOf,
   copiedCells,
+  isTooLargeToCopy,
   placeForKey,
   scrolledTo,
-  type SheetArea,
   type SheetPlace,
 } from './sheetNav';
 import { cellOf, isKeyFocus, pressedLink, useDragging } from './sheetPress';
@@ -116,10 +116,9 @@ export function SheetView(props: SheetViewProps) {
     seen.start + SEEN_STEP + seen.width,
     SPARE.columns,
   );
-  const { near, drawnRows, drawn } = drawnOf(merges, rowSpan, columnSpan, {
-    rows: heldRows,
-    columns: heldColumns,
-  });
+  const tracks = { rows: rowTracks, columns: columnTracks };
+  const spans = { rows: rowSpan, columns: columnSpan };
+  const drawn = drawnOf(merges, tracks, spans, { rows: heldRows, columns: heldColumns });
 
   const show = (to: SheetPlace): void => {
     const box = scrollRef.current;
@@ -168,8 +167,7 @@ export function SheetView(props: SheetViewProps) {
     } else {
       const rtl = getComputedStyle(e.target).direction === 'rtl';
       const page = Math.max(0, seen.height - HEAD - rowTracks.start(heldRows));
-      const sheet = { rows: rowTracks, columns: columnTracks, merges };
-      const to = placeForKey(e, now, sheet, { page, rtl });
+      const to = placeForKey(e, now, { ...tracks, merges }, { page, rtl });
       if (to === undefined) return;
       choose(to, e.shiftKey);
       show(to);
@@ -186,7 +184,6 @@ export function SheetView(props: SheetViewProps) {
         at: { row: on.row, column: columns.length - 1 },
       }));
   };
-  const copied = (part: SheetArea): string => copiedCells(part, textIn);
   const isOne = area !== undefined && area.top === area.bottom && area.left === area.right;
   const cells: SheetCells = {
     id,
@@ -198,9 +195,10 @@ export function SheetView(props: SheetViewProps) {
     query,
     rowTracks,
     columnTracks,
-    merges: near,
+    merges: drawn.near,
     held: heldColumns,
-    drawn,
+    heldDrawn: drawn.held.columns,
+    drawn: drawn.rest.columns,
     at,
     area,
     sort,
@@ -208,8 +206,8 @@ export function SheetView(props: SheetViewProps) {
   };
   const isDrawn =
     at !== undefined &&
-    (at.row < heldRows || drawnRows.includes(at.row)) &&
-    (at.column < heldColumns || drawn.includes(at.column));
+    (at.row < heldRows || drawn.rest.rows.includes(at.row)) &&
+    (at.column < heldColumns || drawn.rest.columns.includes(at.column));
   const placeName = (place: SheetPlace): string =>
     [columns[place.column]?.title, place.row < 0 ? '' : rowTitle(place.row)].join(' ').trim();
   return (
@@ -237,8 +235,9 @@ export function SheetView(props: SheetViewProps) {
         }}
         onCopy={(e: CopyEvent) => {
           if (area === undefined) return;
-          e.clipboardData?.setData('text/plain', copied(area));
           e.preventDefault();
+          if (isTooLargeToCopy(area)) return;
+          e.clipboardData?.setData('text/plain', copiedCells(area, textIn));
         }}
         // A finger scrolls, and chooses with a tap
         onPointerDown={(e: PressEvent & { pointerType: string; button: number }) => {
@@ -272,12 +271,12 @@ export function SheetView(props: SheetViewProps) {
             style={{ height: `${String(HEAD + rowTracks.start(heldRows))}px` }}
           >
             <SheetHead sheet={cells} />
-            {Array.from({ length: heldRows }, (_, row) => (
+            {drawn.held.rows.map((row) => (
               <SheetRow key={row} sheet={cells} row={row} top={HEAD + rowTracks.start(row)} />
             ))}
           </div>
           <div role="rowgroup">
-            {drawnRows.map((row) => (
+            {drawn.rest.rows.map((row) => (
               <SheetRow key={row} sheet={cells} row={row} top={HEAD + rowTracks.start(row)} />
             ))}
           </div>
@@ -293,7 +292,7 @@ export function SheetView(props: SheetViewProps) {
         }
         text={at === undefined ? '' : textIn(at.row, at.column)}
       >
-        {area === undefined ? null : <CopyButton text={() => copied(area)} />}
+        <SheetCopy area={area} text={textIn} />
       </ValueBar>
     </div>
   );

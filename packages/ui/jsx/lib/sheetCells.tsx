@@ -29,7 +29,6 @@ function Lead({ sheet, children }: { sheet: SheetCells; children: ReactNode }) {
     </div>
   );
 }
-const heldIn = ({ held }: SheetCells): number[] => Array.from({ length: held }, (_, i) => i);
 
 /** The place of a column in its row, for the cells that are drawn one by one. */
 const placeOf = ({ columnTracks }: SheetCells, column: number, count = 1) => ({
@@ -79,7 +78,7 @@ export function SheetHead({ sheet }: { sheet: SheetCells }) {
     <div role="row" aria-rowindex={1} className={s['head-row']} style={{ height: px(HEAD) }}>
       <Lead sheet={sheet}>
         <div className={cx(s['cell'], s['number'], s['title'])} role="none" />
-        {heldIn(sheet).map(head)}
+        {sheet.heldDrawn.map(head)}
       </Lead>
       {sheet.drawn.map(head)}
     </div>
@@ -154,7 +153,7 @@ export function SheetRow({ sheet, row, top }: { sheet: SheetCells; row: number; 
         >
           {sheet.rowTitle(row)}
         </div>
-        {heldIn(sheet).map(cell)}
+        {sheet.heldDrawn.map(cell)}
       </Lead>
       {sheet.drawn.map(cell)}
     </div>

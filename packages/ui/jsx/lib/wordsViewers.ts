@@ -6,6 +6,7 @@ export type ViewerWords = {
   /** SheetView, below the cells: before one is chosen, and when there are several. */
   chooseCell: string;
   chosenCells: (rows: number, columns: number) => string;
+  tooManyCells: string;
   /** CsvViewer: how large the table is. */
   tableSize: (rows: number, columns: number) => string;
   /** JsonViewer: how much is in an object or a list. */
@@ -27,6 +28,7 @@ export const enViewers: ViewerWords = {
   emptyFile: 'This file is empty.',
   chooseCell: 'Choose a cell to see all of it.',
   chosenCells: (rows, columns) => `${english(rows, 'row')} × ${english(columns, 'column')}`,
+  tooManyCells: 'Too many cells to copy',
   tableSize: (rows, columns) => `${english(rows, 'row')}, ${english(columns, 'column')}`,
   jsonKeys: (count) => english(count, 'key'),
   jsonValues: (count) => english(count, 'value'),
@@ -45,6 +47,7 @@ export const jaViewers: ViewerWords = {
   emptyFile: 'このファイルは空です。',
   chooseCell: 'セルを選ぶと、中身が全部出ます。',
   chosenCells: (rows, columns) => `${inJa(rows)} 行 × ${inJa(columns)} 列`,
+  tooManyCells: 'セルが多すぎてコピーできません',
   tableSize: (rows, columns) => `${inJa(rows)} 行、${inJa(columns)} 列`,
   jsonKeys: (count) => `${inJa(count)} 個のキー`,
   jsonValues: (count) => `${inJa(count)} 個の値`,
@@ -63,6 +66,7 @@ export const zhHansViewers: ViewerWords = {
   emptyFile: '此文件为空。',
   chooseCell: '选择单元格即可查看全部内容。',
   chosenCells: (rows, columns) => `${inZh(rows)} 行 × ${inZh(columns)} 列`,
+  tooManyCells: '单元格过多，无法复制',
   tableSize: (rows, columns) => `${inZh(rows)} 行，${inZh(columns)} 列`,
   jsonKeys: (count) => `${inZh(count)} 个键`,
   jsonValues: (count) => `${inZh(count)} 个值`,
