@@ -7,7 +7,8 @@ import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { Select, TextField } from '../field';
 import { useWords } from './context';
-import { CopyButton, DataList } from './data';
+import { CopyButton } from './copyButton';
+import { DataList } from './data';
 import { emojiMove } from './emojiKeys';
 import { codeOf, drawnOf, findCharacters, groupCharacters, isSeen, scriptName } from './fontText';
 

@@ -19,7 +19,13 @@ export const FILES_JA: Readonly<Record<string, string>> = {
   Characters: '文字の一覧',
   Details: '詳細',
   Viewers: 'ビューアーで開く',
+  'Table Preview': '表のプレビュー',
   'Too Large': '大きすぎるファイル',
+  'As On Paper': '紙のような表',
+  Lines: '1 行に 1 つの値',
+  'Many Values': 'たくさんの値',
+  Mistake: '誤りのある JSON',
+  'Without Titles': '見出しがないとき',
 };
 
 export const FILES_ZH: Readonly<Record<string, string>> = {
@@ -41,5 +47,11 @@ export const FILES_ZH: Readonly<Record<string, string>> = {
   Characters: '字符列表',
   Details: '详细信息',
   Viewers: '用查看器打开',
+  'Table Preview': '表格预览',
   'Too Large': '过大的文件',
+  'As On Paper': '如同纸上的表格',
+  Lines: '每行一个值',
+  'Many Values': '大量的值',
+  Mistake: '有错误的 JSON',
+  'Without Titles': '没有标题时',
 };

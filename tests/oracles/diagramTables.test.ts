@@ -120,6 +120,7 @@ oracle({
     const commands = createCommands(editor, {
       screen: () => ({ width: 800, height: 600 }),
       newText: () => 'Text',
+      visit: nothing,
     });
     commands.add(stampOf(kind, 'Name'), { x: 0, y: 0 });
     const first = gridIn(editor.page().things);

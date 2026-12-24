@@ -6,13 +6,15 @@
 import { enAssistant, type AssistantWords } from './wordsAssistant';
 import { enCalc, type CalcWords } from './wordsCalc';
 import { enChat, type ChatWords } from './wordsChat';
+import { enComments, type CommentWords } from './wordsComments';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
+import { enDevice, type DeviceWords } from './wordsDevice';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enFiles, type FileWords } from './wordsFiles';
-import { enFont, type FontWords } from './wordsFont';
+import { enInstall, type InstallWords } from './wordsInstall';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMessages, type MessagesWords } from './wordsMessages';
@@ -20,19 +22,23 @@ import { enMusic, type MusicWords } from './wordsMusic';
 import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
 import { enVideo, type VideoWords } from './wordsVideo';
+import { enViewers, type ViewerWords } from './wordsViewers';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
   AssistantWords &
   MessagesWords &
   CropWords &
+  CommentWords &
   EmojiWords &
   VoiceWords &
+  ViewerWords &
   MusicWords &
   DashboardWords &
+  DeviceWords &
   DownloadWords &
   FileWords &
-  FontWords &
+  InstallWords &
   MediaWords &
   KeyboardWords &
   TimeWords &
@@ -80,8 +86,6 @@ export type Words = ChatWords &
     menu: string;
     skipToContent: string;
     cancel: string;
-    copy: string;
-    copied: string;
     done: string;
     /** SortableList */
     move: (title: string) => string;
@@ -164,13 +168,16 @@ export const en: Words = {
   ...enChat,
   ...enMessages,
   ...enCrop,
+  ...enComments,
   ...enAssistant,
   ...enEmoji,
   ...enVoice,
+  ...enViewers,
   ...enMusic,
   ...enFiles,
-  ...enFont,
+  ...enInstall,
   ...enDashboard,
+  ...enDevice,
   ...enDownloads,
   ...enMedia,
   ...enVideo,
@@ -213,8 +220,6 @@ export const en: Words = {
   menu: 'Menu',
   skipToContent: 'Skip to the content',
   cancel: 'Cancel',
-  copy: 'Copy',
-  copied: 'Copied',
   done: 'Done',
   move: (title) => `Move ${title}`,
   moveUp: 'Move up',

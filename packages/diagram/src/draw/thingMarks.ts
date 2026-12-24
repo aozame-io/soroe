@@ -1,16 +1,21 @@
 /** What one thing of a page looks like, as marks. */
 import { add, type Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
+import { addressOf } from '../file/address';
 import { arrowAt } from '../lines/arrows';
 import { besideLine } from '../lines/route';
-import type { Line, Look } from '../model';
+import type { About, Line, Look, Shape, Sketch } from '../model';
 import type { Part } from '../shapes/form';
 import { BARE, canRound, formOf, radiusOf, rounded } from '../shapes/forms';
 import { isLane, laneRadius, paramsOf } from '../shapes/lanes';
 import { open, pathText, roundedCorners, type Path } from '../shapes/path';
 import { drawnSize, settled, textBox, type Edge, type Placed } from '../shapes/place';
+import type { Said } from '../shapes/saying';
 import { TABLE } from '../shapes/tables';
+import type { Colors } from './dark';
+import { flowingDashes, flowMarks } from './flow';
 import { laneMarks } from './laneMarks';
+import { sketched } from './sketch';
 import { tableMarks } from './tableMarks';
 import type { Measure } from './text';
 import { boxText, lineText } from './textMarks';
@@ -19,6 +24,8 @@ export type DrawOptions = {
   readonly measure: Measure;
   /** For the screen: with what a pointer can hit, and the ids to know it by. */
   readonly live: boolean;
+  /** The colors for the paper it is drawn on. */
+  readonly colors?: Colors | undefined;
 };
 
 const dashes = ({ dash, strokeWidth }: Edge): string | undefined =>
@@ -84,8 +91,34 @@ export const movedMark = (before: Mark, placed: Placed): Mark => ({
   attrs: { ...before.attrs, transform: transformOf(placed) },
 });
 
+/** What comes up while a pointer rests on a thing: its tooltip, and in the editor else its data. */
+function tooltipMarks(
+  { tooltip, data = [] }: About,
+  said: Said | undefined,
+  live: boolean,
+): Mark[] {
+  const known = live ? data.map(({ name, value }) => `${name}: ${value}`).join('\n') : '';
+  const words = said?.tooltip ?? tooltip ?? known;
+  return words === '' ? [] : [mark('title', {}, [words])];
+}
+/** In a file, a thing with a link is one that can be clicked. */
+const linked = (made: Mark, link: string | undefined, live: boolean): Mark => {
+  const address = live ? undefined : addressOf(link);
+  if (address === undefined) return made;
+  return mark('a', { href: address, target: '_blank', rel: 'noopener' }, [made], made.key);
+};
+
+/** As they are, or as a hand draws them. */
+function inStyle(marks: Mark[], { id, kind, look }: Shape | Line, live: boolean): Mark[] {
+  const { sketch, strokeWidth } = look;
+  if (sketch === undefined) return marks;
+  // The sign at the end of a line is too small to be hatched
+  const now: Sketch = kind === 'line' ? { ...sketch, fill: 'solid' } : sketch;
+  return sketched(marks, { sketch: now, wide: strokeWidth, id, live });
+}
+
 export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark {
-  const { shape, box } = placed;
+  const { shape, box, said } = placed;
   const { look } = shape;
   const { width, height } = box;
   const size = drawnSize(shape, box);
@@ -99,7 +132,8 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
   const parts = on.flatMap((part) =>
     partMark({ ...part, path: settled(shape, box, part.path) }, look, fill),
   );
-  const children: Mark[] = [
+  const forms: Mark[] = [
+    ...tooltipMarks(shape, said, live),
     ...(hasGradient ? [gradientMark(look)] : []),
     ...(look.shadow && !isBare
       ? [mark('path', { d, transform: 'translate(2 3)', fill: '#000000', 'fill-opacity': 0.25 })]
@@ -133,14 +167,17 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
           }),
         ]),
     ...parts,
+  ];
+  const children: Mark[] = [
+    ...inStyle(forms, shape, live),
     ...(shape.image === undefined
       ? []
       : [
           mark('image', { href: shape.image, width, height, preserveAspectRatio: 'xMidYMid meet' }),
         ]),
-    ...boxText(shape.text, shape.textLook, textBox(placed), measure),
+    ...boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
   ];
-  return mark(
+  const made = mark(
     'g',
     {
       transform: transformOf(placed),
@@ -150,6 +187,7 @@ export function shapeMark(placed: Placed, { measure, live }: DrawOptions): Mark 
     children,
     shape.id,
   );
+  return linked(made, shape.link, live);
 }
 
 const SOFT = 0.5;
@@ -161,11 +199,13 @@ function linePath(points: readonly Point[], line: Line): Path {
     : open(...points.map(({ x, y }) => [x, y] as const));
 }
 
-export function lineMark(
-  line: Line,
-  points: readonly Point[],
-  { measure, live }: DrawOptions,
-): Mark {
+/** A line with its way, and with what it says when that is not what is written on it. */
+type Drawn = {
+  readonly line: Line;
+  readonly points: readonly Point[];
+  readonly said: Said | undefined;
+};
+export function lineMark({ line, points, said }: Drawn, { measure, live }: DrawOptions): Mark {
   const { look } = line;
   const [first, second, last, beforeLast] = [points[0], points[1], points.at(-1), points.at(-2)];
   if (first === undefined || second === undefined || last === undefined || beforeLast === undefined)
@@ -175,6 +215,12 @@ export function lineMark(
   const drawn = [start?.line ?? first, ...points.slice(1, -1), end?.line ?? last];
   const d = pathText(linePath(drawn, line));
   const ink = look.stroke ?? 'none';
+  const way = mark('path', {
+    d,
+    fill: 'none',
+    ...pen(look),
+    ...flowingDashes(line.flow, dashes(look)),
+  });
   const arrows = [
     { arrow: start, filled: line.start.filled },
     { arrow: end, filled: line.end.filled },
@@ -192,13 +238,14 @@ export function lineMark(
         ],
   );
   const spot = add(besideLine(points, line.textAt), line.textBy);
-  return mark(
+  const made = mark(
     'g',
     {
       opacity: look.opacity === 1 ? undefined : look.opacity,
       'data-thing': live ? line.id : undefined,
     },
     [
+      ...tooltipMarks(line, said, live),
       ...(live
         ? [
             mark('path', {
@@ -210,10 +257,11 @@ export function lineMark(
             }),
           ]
         : []),
-      mark('path', { d, fill: 'none', ...pen(look) }),
-      ...arrows,
-      ...lineText(line.text, line.textLook, spot, measure),
+      ...inStyle([way, ...arrows], line, live),
+      ...(look.stroke === undefined ? [] : flowMarks(line.flow, d, ink, look.strokeWidth)),
+      ...lineText(said?.text ?? line.text, line.textLook, spot, measure),
     ],
     line.id,
   );
+  return linked(made, line.link, live);
 }

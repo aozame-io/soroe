@@ -6,6 +6,7 @@ import type { Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Selection } from '../canvas/selection';
 import type { View } from '../canvas/view';
+import { isDarkPage } from '../draw/dark';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
@@ -24,6 +25,10 @@ export type EditorState = {
   /** The thing whose text is being typed. */
   readonly typing: string | undefined;
   readonly fixed: boolean;
+  /** Whether the paper is white in the dark theme too. */
+  readonly whitePaper: boolean;
+  /** Whether what flows along the lines stands still. */
+  readonly still: boolean;
   /** The layer that new things go into, while it can be seen and changed. */
   readonly layer: string | undefined;
 };
@@ -54,8 +59,11 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     tool: 'select',
     typing: undefined,
     fixed: false,
+    whitePaper: false,
+    still: false,
     layer: undefined,
   };
+  const drawing = { measure, live: true, colors: 'both' } as const;
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
   let bare: { page: Page; typing: string; shown: Page } | undefined;
@@ -86,11 +94,20 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     const { diagram: all } = now();
     return { ...all, pages: all.pages.map((one) => (one.id === next.id ? next : one)) };
   };
+  const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
 
   return {
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    /** Whether the colors are shown as they are in the file, whatever the theme is. */
+    isPlain,
+    /** What the styles of the canvas go by, as its `data-` attributes. */
+    signs: () => ({
+      tool: state.tool,
+      paper: isPlain() ? 'white' : 'theme',
+      flow: state.still ? 'still' : 'on',
+    }),
     layer: (): string => layerOf(page(), state.layer),
     selection: (): Selection => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
@@ -102,7 +119,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
           bare = { page: shown, typing, shown: withText(shown, typing, []) };
         ({ shown } = bare);
       }
-      if (scene?.page !== shown) scene = sceneOf(shown, { measure, live: true }, scene);
+      if (scene?.page !== shown) scene = sceneOf(shown, drawing, scene);
       return scene;
     },
     chosen(): Thing[] {
@@ -182,6 +199,6 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       boundsOfAll(sceneOf(other, { measure, live: false }), ids),
     /** The way that a line would have on another state of the page. */
     wayIn: (other: Page, id: string): readonly Point[] =>
-      sceneOf(other, { measure, live: true }, scene).lines.get(id)?.points ?? [],
+      sceneOf(other, drawing, scene).lines.get(id)?.points ?? [],
   };
 }

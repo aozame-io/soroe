@@ -196,6 +196,10 @@
 
 切换到其他文件夹后，下载仍会显示在底部。正在下载的可以逐个停止。
 
+## examples-file-storage--table-preview
+
+以文本形式保存的表格，用对应的查看器打开。方向键在单元格之间移动，而不是切换文件。
+
 ## examples-file-storage--no-preview
 
 应用无法显示的文件：显示其图标，以及下载的方法。
@@ -203,6 +207,31 @@
 ## examples-file-storage--move
 
 不用拖动也能移动：从菜单或上方的栏里操作。
+
+## examples-installable-app
+
+可以安装、离线也能用的网页应用给用户看的提示，由 `Notice`、`Dialog` 和 `InstallSteps` 组成，可以整个复制。代码在 `packages/ui-catalog/stories/appHints.tsx`。
+
+- 应用知道的状态通过 props 传入。示例本身不调用浏览器的功能，也不调用 Service Worker
+- 只在有用的时候建议安装一次，对已经拒绝的人不再提示
+- 不要自行重新加载页面：正在输入而没有保存的内容会丢失
+- 在页面里说明处于离线状态，页面保持原样。页面完全无法显示时，使用 `kind="offline"` 的 `ErrorPage`
+
+## examples-installable-app--install
+
+在 Chrome 和 Edge 中，按下按钮后由浏览器询问。
+
+## examples-installable-app--install-from-menu
+
+在 iPhone 上，按钮会打开步骤。
+
+## examples-installable-app--new-version
+
+一直显示到按下按钮为止：没有人能保证在几秒内按到它。
+
+## examples-installable-app--offline
+
+没有网络连接时，一直显示在内容上方。
 
 ## examples-small-app
 
@@ -696,13 +725,28 @@
 - 列用 `edit` 说明如何编辑：文字、数字，或几个选项之一。没有 `edit` 的列，单元格只能读，例如合计
 - 值都是字符串。`onEdit` 会收到新的值，由应用检查后放进行里
 
+## components-copybutton
+
+把文本或图片放进剪贴板。
+
+- 复制成功后会用文字显示，也会告诉屏幕阅读器
+- 没能复制时，会显示原因和接下来该做什么
+- 浏览器只在 `https` 和 `localhost` 上允许复制
+
+## components-copybutton--not-copied
+
+图片没能生成时。原因作为警告显示。要换成别的文字，请传入 `errors`。
+
+## components-copybutton--picture
+
+`image` 可以是文件、地址，或生成文件的函数。复制时会转成所有浏览器都接受的 PNG。
+
 ## components-datalist
 
 一个事物的各个项目和值。要比较多个同类事物，用 `Table`。
 
 - `Avatar`：旁边已经写有名字时加上 `isNamed`，避免同一个名字被读两遍。图片加载失败时显示名字的首字母。团队或项目用 `square`
 - `AvatarGroup`：在很小的地方排列多个人。超过 `max` 的部分显示为数字
-- `CopyButton`：复制成功后会用文字显示，也会读出来
 - `CodeBlock`：代码太长时可以用键盘滚动。在 `label` 中写明是什么代码
 - `Grid`：排成等宽的列。列数由可用宽度决定
 
@@ -1027,6 +1071,15 @@
 ## components-inlineedit--failure
 
 保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
+
+## components-installsteps
+
+把网页应用添加到主屏幕或程序坞的步骤，用于浏览器只在菜单里提供这个操作的情况。
+
+- iPhone 和 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。这两种菜单都不能由页面打开
+- Chrome 和 Edge 在应用调用时会自己询问用户，那里只要一个 `Button`
+- 菜单的名称与设备上显示的一致，语言跟随 `UiProvider`
+- 放进由按钮打开的 `Dialog`。“示例 / 可安装的应用”里有和提示搭配的例子
 
 ## components-keyboard
 
@@ -1357,6 +1410,20 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-locationbutton
+
+获取设备的当前位置：用来查找附近的店铺，或填写地址。
+
+- 只有按下按钮之后，浏览器才会询问用户；打开页面时不会询问
+- `onLocate` 把位置交给应用，其中有 `latitude`、`longitude` 和以米为单位的误差 `accuracy` 等。组件不会把它发送到任何地方
+- 没能得到位置时，会显示原因和接下来该做什么。请始终留有别的办法，例如填写地址的输入框
+
+本页的故事不会获取你的位置，而是用东京站的位置代替。
+
+## components-locationbutton--refused
+
+用户拒绝时。原因和接下来该做什么会作为警告显示。要换成别的文字，请传入 `errors`。
 
 ## components-recorder
 
@@ -2045,6 +2112,31 @@
 
 放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让 Markdown 随表单一起提交。
 
+## components-comments
+
+对文件的评论，适用于任何类型的查看器：文件中有标记，旁边的列表里有评论和回复。
+
+- `PdfViewer` 已内置评论功能，传入 `comments` 即可。这里的组件用于你自己的查看器
+- `useComments` 保存当前选中的评论和正在书写的位置。`CommentArea` 包住文件并绘制列表，`CommentToggle` 显示列表，`CommentPin` 标记位置，`CommentOffer` 出现在选中文字的旁边
+- 评论由应用保存。`comments` 的每个函数都可以返回 Promise：按钮会等待它完成，失败时文字仍留在输入框中
+- 不传 `onAdd`、`onReply` 等函数时，评论只能阅读
+
+## components-comments--on-a-picture
+
+图片上的图钉。按下后，列表中会显示对应的评论。
+
+## components-comments--new-comment
+
+按下加号后，先要指定位置：按图片上的某处，或用键盘按提示旁的按钮。
+
+## components-comments--only-to-read
+
+只传入 `threads` 时，评论可以阅读，但不能添加任何内容。
+
+## components-comments--beside-selected-text
+
+在文件中选中文字后，出现在它旁边的按钮。
+
 ## pdf-pdfviewer
 
 在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
@@ -2081,6 +2173,10 @@
 ## pdf-pdfviewer--links
 
 文件里的链接可以使用：指向文件中某一页的链接会到那一页，指向网页地址或邮件地址的链接在另一个标签页中打开。其他种类的地址，以及链接会执行的东西，都会去掉。`links={false}` 会去掉所有链接。
+
+## pdf-pdfviewer--with-comments
+
+传入 `comments` 后，可以对文字、某个位置或整页发表评论。选中文字后按“评论”，或按列表中的加号。评论由应用保存。换成较新的文件时，会重新查找这些文字；文字已不存在的评论仍留在列表中，并会加以说明。
 
 ## pdf-pdfviewer--loading
 
@@ -2334,6 +2430,18 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 “文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
 
+## diagrams-diagrameditor--links-and-data
+
+文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
+
+## diagrams-diagrameditor--hand-drawn-and-flow
+
+像手绘一样的图形，以及用移动的虚线、圆点或圆环表示流向的线。可以用按钮停止移动。
+
+## diagrams-diagrameditor--dark-paper
+
+深色主题下纸张也会变暗，每种颜色都会换成与纸张对比度和原来相近的颜色。`paper="white"` 则保持白纸。
+
 ## diagrams-diagrameditor--read-only
 
 加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
@@ -2482,3 +2590,154 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-fontviewer--failure
 
 不论名称如何，内容都不是字体的文件。
+
+## code-codeviewer
+
+按语言上色显示代码。
+
+- 它来自 `@soroe/ui` 之外的独立包 `@soroe/code`。语言在该语言的文本第一次出现时获取，在那之前文本为单色
+- 语言由 `name` 的扩展名或 `language` 决定
+- 在页面中，它的高度与代码相同。用 `className` 指定高度，或用 `fill` 填满有高度的框，内容就会在内部滚动
+- 行号不会随代码一起复制
+
+## code-codeviewer--marked-lines
+
+标出要讨论的行。传入 `line` 还会滚动到那一行。
+
+## code-codeviewer--from-the-middle
+
+文件中间的一段。
+
+## code-codeviewer--long-file
+
+50,000 行。只有接近可见区域的行才会逐行绘制。
+
+## code-codeviewer--in-markdown
+
+在助手的回答中：`Markdown` 把代码块交给它。
+
+## code-codeviewer--in-a-preview
+
+`codeFiles` 在 `FilePreview` 中打开代码和纯文本文件。
+
+## code-diffviewer
+
+按语言上色，显示两段文本之间的更改。
+
+- 传入两段文本，或把 `git diff` 的输出传给 `patch`
+- 用户选择单列或双列。没有足够宽度时保持单列
+- 没有更改的行会折叠。补丁中没有这些行，因此会说明每一段从第几行开始
+- 行内更改的词会标出，除非整行已变成不同的内容
+- 符号和行号不会被复制；左右并排时只复制开始选择的那一侧。屏幕阅读器会在这些行之前读出“添加”和“删除”
+
+## code-diffviewer--a-patch
+
+`git diff` 的输出，其中有更改的文件、新文件、移动的文件、删除的文件和一张图片。
+
+## components-csvviewer
+
+像电子表格一样显示 CSV 或 TSV 文件。文件只会被读取。
+
+- 点击列标题按该列排序，再次点击则反转顺序。数字列按大小排序。行首的编号仍是文件中的编号
+- 搜索后保留包含所有词语的行
+- 用方向键在单元格之间移动，按住 Shift 可选择多个。按 Ctrl+C 复制后可粘贴到电子表格。单元格的全部内容显示在下方
+- 分隔符根据开头几行判断。文件没有标题时，请传入 `header={false}`
+- 只绘制可见的部分，因此几十万行也没有问题
+
+## components-csvviewer--many-rows
+
+50,000 行。
+
+## components-csvviewer--without-titles
+
+第一行也是数据：各列的名称与电子表格相同。
+
+## components-jsonviewer
+
+把 JSON 显示为可以展开和收起的树。
+
+- 按文件中的写法显示：长数字的所有位数、键的顺序，以及出现两次的键
+- 搜索会查找键和值。按 Enter 转到下一个，按 Shift+Enter 返回
+- 所选值的全部内容及其路径（`$.items[0].price`）显示在下方，两者都可以复制
+- 如果文本不是 JSON，会指出出错的行和列
+- 超过 100 个值的列表会分组，因此大文件也没有问题
+
+## components-jsonviewer--many-values
+
+一个列表中有 20,000 个值。
+
+## components-jsonviewer--lines
+
+每行一个值，许多日志都是这样写的（JSON Lines）。
+
+## components-jsonviewer--mistake
+
+不是 JSON：会指出位置。
+
+## components-sheetview
+
+单独的 `CsvViewer` 表格，用于来自其他地方的行：电子表格、数据库。
+
+- `rows` 是文本，或者行数加上一个返回单元格文本的函数
+- `frozen` 的行和列始终可见，`merges` 是合并的单元格，高度或宽度为 0 会隐藏行或列
+- `cell` 绘制单元格的内容，`cellStyle` 决定颜色和边框。内容不变时请保持函数不变
+- 单元格只能查看。要编辑请用 `DataGrid`，较短的列表请用 `DataTable`
+
+## components-sheetview--as-on-paper
+
+合并的单元格、自己的颜色，以及高度不同的行。在深色主题中表格仍保持浅色。
+
+## components-linkcard
+
+展示链接以及目标页面对自身的介绍，用于人们粘贴链接的地方：消息、笔记、评论。
+
+- 由应用在服务器上请求目标页面，再把读到的内容交给组件。组件本身不发出查询
+- 按下卡片的任何位置都会打开链接，标题就是链接。没有提供信息的页面显示其地址
+- 始终显示主机名，因为页面可以随意自称
+- 不是网页地址的内容（例如脚本）无法打开
+- `ShareTags` 是另一端：您自己的页面链接被粘贴到别处时展示的内容
+
+## components-linkcard--default
+
+文字旁边是一张方形图片。
+
+## components-linkcard--in-a-message
+
+放在含有链接的消息下面。发送之前，可以用按钮移除卡片。
+
+## components-linkcard--large
+
+图片在文字上方，比例与多数网站准备的图片一致。
+
+## components-linkcard--little-known
+
+许多页面没有图片，或者什么信息都没有。无法加载的图片不会留下空位。
+
+## components-linkcard--loading
+
+服务器正在查询时。地址从一开始就显示。
+
+## components-shareimage
+
+其他网站随您的页面链接一起展示的图片，大小为 1200 × 630 像素。这里缩小显示。
+
+- 生成 PNG 的方法：在服务器上使用 `next/og` 或 satori，或者在构建时用浏览器截图。指南中有各自的示例
+- 文字会自行选择大小，过长的部分会被截断
+- 图片会出现在其他网站上，因此使用 `theme` 和 `accent`，而不是页面的主题
+- `ShareTags` 把图片地址、标题和说明写入页面的 `<head>`
+
+## components-shareimage--dark
+
+`theme` 和您自己的 `accent`。
+
+## components-shareimage--long-title
+
+较长的文字会缩小，仍放不下时截断。网站名称的位置不变。
+
+## components-shareimage--tags
+
+`ShareTags` 写入 `<head>` 的内容，以及用于 GitHub 的 Markdown 卡片。在 GitHub 上，链接只是一行文字。
+
+## components-shareimage--with-picture
+
+照片，或页面本身的画面。

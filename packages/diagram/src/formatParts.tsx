@@ -54,6 +54,7 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
   );
 }
 
+const FLOWS = ['dash', 'dot', 'ring'] as const;
 const ROUTES = ['straight', 'orthogonal', 'around'] as const;
 
 /** The way of lines, and what stands at their ends. */
@@ -93,6 +94,30 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
           onChange={(key) => set({ [end]: arrowOf(key, line[end]) })}
         />
       ))}
+      <ChooseRow
+        label={words.flow}
+        value={line.flow?.as ?? 'none'}
+        options={[
+          ['none', words.flows.none],
+          ['dash', words.flows.dash],
+          ['dot', words.flows.dot],
+          ['ring', words.flows.ring],
+        ]}
+        onChange={(to) => {
+          const as = FLOWS.find((one) => one === to);
+          // The time means something else for each of them, so it does not go over to another
+          set({ flow: as && { as, reverse: line.flow?.reverse ?? false } });
+        }}
+      />
+      {line.flow === undefined ? null : (
+        <Choice
+          type="checkbox"
+          checked={line.flow.reverse}
+          onChange={(reverse: boolean) => set({ flow: line.flow && { ...line.flow, reverse } })}
+        >
+          {words.flowReverse}
+        </Choice>
+      )}
     </section>
   );
 }
@@ -108,6 +133,13 @@ export function PagePart({ editor, words }: PanelProps) {
       <h3 className={s['title']}>{words.page}</h3>
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
+      </Choice>
+      <Choice
+        type="checkbox"
+        checked={editor.state().whitePaper}
+        onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
+      >
+        {words.whitePaper}
       </Choice>
       <NumberRow
         label={words.gridSize}

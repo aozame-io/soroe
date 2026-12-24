@@ -1,9 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Spinner, useLocale } from '#soroe-ui';
+import { CommentToggle, useLocale, type Comments } from '#soroe-ui';
 
-import { THUMB_CLASSES, VIEWER_CLASSES } from './classes';
+import { VIEWER_CLASSES } from './classes';
+import type { PdfPlace } from './commentPlaces';
 import { cx } from './cx';
 import type { PdfEngine, PdfError, PdfSource } from './engine';
 import { FindBar } from './findBar';
@@ -11,11 +12,13 @@ import { NOTHING_FOUND } from './finder';
 import type { PdfZoom } from './layout';
 import { PdfBar } from './pdfBar';
 import { pdfjsEngine } from './pdfjs';
+import { PdfPages } from './pdfPages';
 import { saveBytes } from './save';
 import { sameAs } from './source';
-import { createThumbs, type Thumbs } from './thumbs';
+import { usePdfComments } from './usePdfComments';
+import { useThumbs } from './useThumbs';
 import { createViewer, type Viewer, type ViewerState } from './viewer';
-import { fileNameOf, percentOf, wordsOf, type PdfOwnWords } from './words';
+import { fileNameOf, wordsOf, type PdfOwnWords } from './words';
 
 import s from './pdf.module.css';
 
@@ -40,6 +43,11 @@ export type PdfViewerProps = {
   thumbnails?: boolean | 'open';
   /** `false` takes the search away: the button, and Ctrl+F while the viewer has the keyboard. */
   search?: boolean;
+  /**
+   * Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the
+   * rest. Left out, there is nothing about comments in the viewer.
+   */
+  comments?: Comments<PdfPlace>;
   /** The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens. */
   worker?: string;
   /** The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`. */
@@ -95,8 +103,8 @@ export function PdfViewer(props: PdfViewerProps) {
   const [state, setState] = useState<ViewerState>(START);
   const [finding, setFinding] = useState(false);
   const [listing, setListing] = useState(props.thumbnails === 'open');
-  const panelRef = useRef<HTMLElement>(null);
-  const thumbsRef = useRef<Thumbs | undefined>(undefined);
+  /** How many files were opened so far. */
+  const [opened, setOpened] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | undefined>(undefined);
   // What the viewer calls later is what the app passes now
@@ -105,6 +113,11 @@ export function PdfViewer(props: PdfViewerProps) {
     latestRef.current.props = props;
     latestRef.current.words = words;
   });
+
+  const { comments } = props;
+  // Before the viewer is made, which paints its pages into what this prepares
+  const noted = usePdfComments({ comments, scrollerRef, viewerRef, opened });
+  const { marksRef } = noted;
 
   const [where, from, length] = sameAs(src);
   useEffect(() => {
@@ -126,12 +139,16 @@ export function PdfViewer(props: PdfViewerProps) {
         link: now.words.goToPage,
         retry: now.words.retry,
       },
+      onText: (index, text) => marksRef.current?.shown(index, text),
+      onGone: (index) => marksRef.current?.gone(index),
       onState(next) {
         const before = now.state;
         now.state = next;
         setState(next);
-        if (next.status === 'ready' && before.status !== 'ready')
+        if (next.status === 'ready' && before.status !== 'ready') {
+          setOpened((count) => count + 1);
           now.props.onLoad?.({ pages: next.pages });
+        }
         if (next.status !== 'ready') return;
         if (next.page !== before.page) now.props.onPageChange?.(next.page);
         if (next.zoom !== before.zoom) now.props.onZoomChange?.(next.zoom);
@@ -146,7 +163,7 @@ export function PdfViewer(props: PdfViewerProps) {
       viewerRef.current = undefined;
       now.state = START;
     };
-  }, [where, from, length, engine, worker, assets, password, withCredentials]);
+  }, [where, from, length, engine, worker, assets, password, withCredentials, marksRef]);
 
   useEffect(() => {
     if (page !== undefined) viewerRef.current?.goTo(page);
@@ -160,31 +177,8 @@ export function PdfViewer(props: PdfViewerProps) {
   }, [words.pageName, words.failedPage, words.goToPage, words.retry]);
 
   const ready = state.status === 'ready';
-  // The pictures are made anew for another file, which has other pages
   const shown = listing && ready && props.thumbnails !== false ? state.pages : 0;
-  useEffect(() => {
-    const [panel, opened] = [panelRef.current, viewerRef.current?.opened()];
-    if (shown === 0 || panel === null || opened === undefined) return undefined;
-    const now = latestRef.current;
-    const made = createThumbs(panel, {
-      ...opened,
-      classes: THUMB_CLASSES,
-      label: now.words.pageName,
-      current: now.state.page,
-      onPick: (to) => viewerRef.current?.goTo(to),
-    });
-    thumbsRef.current = made;
-    return () => {
-      made.destroy();
-      thumbsRef.current = undefined;
-    };
-  }, [shown]);
-  useEffect(() => {
-    thumbsRef.current?.setCurrent(state.page);
-  }, [state.page]);
-  useEffect(() => {
-    thumbsRef.current?.setLabel(words.pageName);
-  }, [words.pageName]);
+  const panelRef = useThumbs({ viewerRef, shown, page: state.page, label: words.pageName });
   const save = async (): Promise<void> => {
     const bytes = await viewerRef.current?.data();
     if (bytes !== undefined) saveBytes(bytes, fileNameOf(download, src));
@@ -227,7 +221,11 @@ export function PdfViewer(props: PdfViewerProps) {
           if (finding) closeFind();
           else setFinding(true);
         }}
-      />
+      >
+        {comments === undefined ? null : (
+          <CommentToggle comments={comments} state={noted.state} disabled={!ready} />
+        )}
+      </PdfBar>
       {finding && ready ? (
         <FindBar
           words={words}
@@ -244,41 +242,15 @@ export function PdfViewer(props: PdfViewerProps) {
           aria-label={words.thumbnails}
           hidden={shown === 0}
         />
-        <div className={s['main']}>
-          {/* The pages are put in here by viewer.ts: nothing is drawn inside */}
-          <div
-            ref={scrollerRef}
-            className={s['pages']}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- what scrolls has to take the keyboard: the arrow keys and Page Down move the pages
-            tabIndex={0}
-            role="group"
-            aria-label={words.document}
-            aria-busy={state.status === 'loading' ? 'true' : undefined}
-          />
-          <div className={s['cover']} hidden={ready}>
-            <p
-              className={cx(
-                s['status'],
-                state.status === 'error' ? s['is-error'] : s['is-loading'],
-              )}
-              role="status"
-            >
-              {state.status === 'loading' ? <Spinner /> : null}
-              {state.status === 'loading' ? (
-                <span>
-                  {words.loading}
-                  {state.progress === undefined || state.progress >= 1
-                    ? ''
-                    : ` ${percentOf(state.progress, locale)}`}
-                </span>
-              ) : null}
-              {state.status === 'error' ? words.errors[state.error ?? 'unknown'] : null}
-            </p>
-            {state.status === 'error' && state.error !== 'password' ? (
-              <Button onClick={() => viewerRef.current?.retry()}>{words.retry}</Button>
-            ) : null}
-          </div>
-        </div>
+        <PdfPages
+          scrollerRef={scrollerRef}
+          state={state}
+          words={words}
+          locale={locale}
+          comments={comments}
+          noted={noted}
+          onRetry={() => viewerRef.current?.retry()}
+        />
       </div>
     </section>
   );

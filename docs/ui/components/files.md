@@ -218,6 +218,8 @@ export default function PreviewWithViewers({ files, open, onOpen }: Props) {
   use hooks only in the component that it returns
 - A file of more than `maxBytes` is not opened: 10 MB when left out
 
+There are viewers to install: `codeFiles` of [`@soroe/code`](../code.md#files) opens code, plain text and patches.
+
 `FileContent` shows one file with a viewer in a page, such as beside its details.
 
 <!-- props: FileContent -->

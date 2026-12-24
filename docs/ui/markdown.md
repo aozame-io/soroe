@@ -72,7 +72,8 @@ export default function Week() {
   and its columns are its name for screen readers
 - The box of a task shows what is done. It cannot be pressed: the text is shown, not edited
 - Code keeps every character as it was typed. The language after the fence is the class `language-…` of the
-  `<code>`, which is what highlighters look for; `Markdown` colors nothing itself
+  `<code>`, which is what highlighters look for; `Markdown` colors nothing itself. `code` hands the blocks over to a viewer
+  with colors: see [In a chat and in Markdown](./code.md#markdown)
 - A line end in a paragraph is a space, as in HTML. Between two characters of Japanese or Chinese it is nothing,
   because those are written without spaces
 - Of the named character references, those of HTML 4 are read (`&copy;`, `&nbsp;`, `&rarr;` and 250 more), and all

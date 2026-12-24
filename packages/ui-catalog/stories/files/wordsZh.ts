@@ -23,6 +23,8 @@ export const zhFiles = {
   'Team photo.jpg': '团队照片.jpg',
   Summer: '夏天',
   'Floor plan.pdf': '平面图.pdf',
+  'Stock.csv': '库存.csv',
+  'First order.json': '第一份订单.json',
   'Old price list.xlsx': '旧价目表.xlsx',
   'Choose one file to see more about it.': '选择一个文件即可查看详细信息。',
   'Owned by': '所有者',

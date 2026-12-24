@@ -1,4 +1,6 @@
+import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Chinese (words.ts). */
+import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
@@ -26,6 +28,8 @@ export const zh: DiagramWords = {
   unlockAll: '全部解锁',
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
+  ...ABOUT_WORDS.zh,
+  ...EFFECT_WORDS.zh,
   ...TABLE_WORDS.zh,
   ...FROM_TEMPLATE_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
@@ -132,6 +136,7 @@ export const zh: DiagramWords = {
   page: '页面',
   grid: '网格',
   gridSize: '网格间距',
+  whitePaper: '深色主题下也使用白纸',
   background: '背景',
   container: '容器',
   isIn: '所在容器',

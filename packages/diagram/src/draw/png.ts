@@ -3,6 +3,7 @@ import { PNG_NAME } from '../file/open';
 import { withPngText } from '../file/pngText';
 import { writeDrawio } from '../file/write';
 import type { Diagram } from '../model';
+import { DARK_PAPER } from './dark';
 import { drawSvg, type SvgOptions } from './svg';
 
 export type PngOptions = SvgOptions & {
@@ -38,13 +39,15 @@ const blobOf = (canvas: HTMLCanvasElement): Promise<Blob> =>
     }, 'image/png');
   });
 
-/** The drawing as a PNG file. Only in a browser. It is white behind, unless `background` says another color. */
+/** The drawing as a PNG file. Only in a browser. It is white behind, or dark in the dark `theme`, unless `background` says another color. */
 export async function drawPng(diagram: Diagram, options: PngOptions = {}): Promise<Blob> {
   const { embed = false, scale = 2, ...rest } = options;
   const shown = diagram.pages[options.page ?? 0];
+  const paper = options.theme === 'dark' ? DARK_PAPER : '#ffffff';
   const svg = drawSvg(diagram, {
     ...rest,
-    background: options.background ?? shown?.background ?? '#ffffff',
+    // Left out, it is the color of the page
+    background: options.background ?? (shown?.background === undefined ? paper : undefined),
   });
   const image = document.createElement('img');
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));

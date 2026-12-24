@@ -5,6 +5,7 @@
 import { sameBox, samePoint, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import type { Diagram, End, Line, Page, RichText, Shape, TextLook, Thing } from '../model';
+import { withAboutIn } from './about';
 import { colorOf } from './color';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { blank } from './fresh';
@@ -122,6 +123,14 @@ function styleFor(style: string, before: Thing, now: Thing): string {
   return patchStyle(style, { ...gone, ...form, ...changes });
 }
 
+/** A cell alone has no place for a link or data: an `object` around it carries them, with its text and its id. */
+function wrapped(cell: XmlElement, thing: Thing): XmlElement {
+  const about = withAboutIn({}, {}, thing);
+  if (Object.keys(about).length === 0) return cell;
+  const inside = withAttrs(cell, { id: undefined, value: undefined });
+  return el('object', { label: cell.attrs['value'] ?? '', ...about, id: thing.id }, [inside]);
+}
+
 function elementOf(thing: Thing): XmlElement {
   const kept = thing.kept ?? blank(thing);
   const before = readCell(kept);
@@ -160,9 +169,10 @@ function elementOf(thing: Thing): XmlElement {
       ...cell,
       children: [...cell.children.filter((node) => node !== geometry), moved],
     };
-  if (kept.around === undefined) return cell;
+  if (kept.around === undefined) return wrapped(cell, thing);
   const inside = kept.around.children.map((node) => (node === kept.cell ? cell : node));
-  return withAttrs({ ...kept.around, children: inside }, owner);
+  const { attrs: own } = withAttrs(kept.around, owner);
+  return { ...kept.around, attrs: withAboutIn(own, before, thing), children: inside };
 }
 
 function pageElement(page: Page): XmlElement {

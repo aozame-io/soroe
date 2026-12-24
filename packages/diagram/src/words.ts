@@ -1,6 +1,8 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
+import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
 import type { DownloadKind } from './downloads';
+import type { EffectWords } from './effectWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
@@ -16,7 +18,9 @@ export type ShapeWords = Readonly<Record<string, string>>;
 /** The names of what can stand at the end of a line. */
 type ArrowWords = Readonly<Record<string, string>>;
 
-export type DiagramWords = FromTemplateWords &
+export type DiagramWords = AboutWords &
+  EffectWords &
+  FromTemplateWords &
   FromTextWords &
   LayoutWords &
   TableWords & {
@@ -117,6 +121,8 @@ export type DiagramWords = FromTemplateWords &
     grid: string;
     gridSize: string;
     background: string;
+    /** The check mark that keeps the paper white in the dark theme. */
+    whitePaper: string;
     /** The title over what is about shapes that hold others. */
     container: string;
     /** Before the name of the container that the chosen shapes are in. */
@@ -214,6 +220,8 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
+    sketchFills: { ...words.sketchFills, ...own.sketchFills },
+    flows: { ...words.flows, ...own.flows },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },
