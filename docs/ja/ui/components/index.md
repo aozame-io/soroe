@@ -56,6 +56,7 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
+- `CsvViewer`、`JsonViewer`、`SheetView`: [CSV と JSON のビューアー](./viewers.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
@@ -82,4 +83,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 1112a548b3d9 -->
+<!-- translated from: 847a849bfa08 -->

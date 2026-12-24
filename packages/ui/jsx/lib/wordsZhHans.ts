@@ -16,6 +16,7 @@ import { zhHansMusic } from './wordsMusic';
 import { paletteZhHans } from './wordsPalette';
 import { zhHansTime } from './wordsTime';
 import { zhHansVideo } from './wordsVideo';
+import { zhHansViewers } from './wordsViewers';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
@@ -25,6 +26,7 @@ export const zhHans: Words = {
   ...zhHansAssistant,
   ...zhHansEmoji,
   ...zhHansVoice,
+  ...zhHansViewers,
   ...zhHansMusic,
   ...zhHansFiles,
   ...zhHansDashboard,

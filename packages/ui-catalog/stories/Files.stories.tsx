@@ -70,6 +70,13 @@ export const Downloading: Story = {
   }),
 };
 export const Preview: Story = { args: { preview: 'hills' } };
+/** A table that is kept as text, in the viewer for it. The arrows go through its cells, not the files. */
+export const TablePreview: Story = {
+  args: { page: '/files/shop', preview: 'stock' },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(await canvas.findByRole('grid', { name: 'Stock.csv' })).toBeVisible();
+  }),
+};
 /** A file that the app cannot show: its sign, and a way to download it. */
 export const NoPreview: Story = { args: { preview: 'logo' } };
 export const EmptyFolder: Story = { args: { page: '/files/contracts' } };

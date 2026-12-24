@@ -23,6 +23,8 @@ export const jaFiles = {
   'Team photo.jpg': 'チームの写真.jpg',
   Summer: '夏',
   'Floor plan.pdf': '間取り図.pdf',
+  'Stock.csv': '在庫.csv',
+  'First order.json': '最初の注文.json',
   'Old price list.xlsx': '前の価格表.xlsx',
   'Choose one file to see more about it.': 'ファイルを 1 つ選ぶと、詳しい情報が出ます。',
   'Owned by': 'オーナー',
