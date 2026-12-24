@@ -7,7 +7,8 @@ import { DOCUMENT, JAPANESE_DOCUMENT } from '../../ui-catalog/stories/office/fil
 import { sampleDocx } from '../../ui-catalog/stories/office/samples';
 import type { DocxViewerProps } from '../src/docxViewer';
 import type { OfficeError } from '../src/errors';
-import { DocxViewer, settled, UiProvider } from './drawn';
+import type { OfficeStylesProps } from '../src/officeStyles';
+import { DocxViewer, OfficeStyles, settled, StyleTag, UiProvider } from './drawn';
 import { p, r } from './wordLines';
 
 afterEach(clear);
@@ -217,4 +218,17 @@ test('the button saves the file under the name it is given', async () => {
   named('Download').click();
   press.mockRestore();
   expect(saved).toEqual(['report.docx']);
+});
+
+describe('the styles for a server without a bundler', () => {
+  test('OfficeStyles draws nothing here, where the viewers import their CSS', () => {
+    draw<OfficeStylesProps>(OfficeStyles, {});
+    expect(all('style')).toHaveLength(0);
+  });
+
+  test('a style tag with the CSS and the nonce, where the build put the CSS in', () => {
+    draw(StyleTag, { text: '.soroe-paper{}', nonce: 'abc' });
+    expect(one('style').textContent).toBe('.soroe-paper{}');
+    expect(one('style').getAttribute('nonce')).toBe('abc');
+  });
 });

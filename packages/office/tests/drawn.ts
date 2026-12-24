@@ -3,9 +3,9 @@ import { setupDom, waitFor } from '../../../tests/dom';
 
 setupDom();
 export const { UiProvider } = await import('../../ui/jsx/index');
-export const { DocxViewer } = await import('../src/docxViewer');
-export const { XlsxViewer } = await import('../src/xlsxViewer');
-export const { xlsxFiles, docxFiles } = await import('../src/officeFiles');
+export const { DocxViewer, OfficeStyles, XlsxViewer, docxFiles, xlsxFiles } =
+  await import('../src/index');
+export const { StyleTag } = await import('../src/styleTag');
 
 /** How often the page is looked at while it settles, and how many looks alike say that it has. */
 const [LOOK, ALIKE, LOOKS] = [20, 4, 250];
