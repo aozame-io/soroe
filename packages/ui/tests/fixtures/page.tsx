@@ -21,6 +21,7 @@ import { createCodeGallery } from './codeGallery';
 import { createCropGallery } from './cropGallery';
 import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
+import { createGuideGallery } from './guideGallery';
 import { IconGallery } from './iconGallery';
 import { ProviderGallery } from './providerGallery';
 
@@ -37,6 +38,7 @@ export function createPage(useState: UseState) {
   const CropGallery = createCropGallery(useState);
   const Gallery = createGallery(useState);
   const DataGallery = createDataGallery(useState);
+  const GuideGallery = createGuideGallery(useState);
   return function Page() {
     const [name, setName] = useState('');
     const [on, setOn] = useState(false);
@@ -91,6 +93,7 @@ export function createPage(useState: UseState) {
         <AppGallery />
         <AppHints />
         <CropGallery />
+        <GuideGallery />
         <CodeGallery />
       </main>
     );

@@ -1,6 +1,7 @@
 /** The Word viewer as it is drawn: the document, its links and notes, and what it says when there is none. */
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
+import { waitFor } from '../../../tests/dom';
 import { all, clear, draw, named, one } from '../../../tests/stage';
 import { jsx } from '../../../vendor/preact';
 import { DOCUMENT, JAPANESE_DOCUMENT } from '../../ui-catalog/stories/office/files';
@@ -143,8 +144,7 @@ describe('the document', () => {
     await show();
     const src = one('img').getAttribute('src') ?? '';
     clear();
-    await Bun.sleep(40);
-    expect(revoke.mock.calls.flat()).toContain(src);
+    await waitFor(() => revoke.mock.calls.flat().includes(src));
     revoke.mockRestore();
   });
 });

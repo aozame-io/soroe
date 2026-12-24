@@ -2004,6 +2004,16 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
+    '依次显示的步骤。只要不使用带标记的 `text` 和函数形式的 `target`，就可以保存为 JSON。',
+  'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
+    '引导结束时调用：走完最后一步为 `done`，用户中途关闭为 `closed`，并附上当时的步骤。',
+  'The step to show, from 0, for an app that keeps it, such as over a new page. Else the guide keeps it.':
+    '要显示的步骤，从 0 开始。供自行保存步骤的应用使用，例如跨越新加载的页面。省略时由引导自己保存。',
+  'What a step is about is not on the screen: the page has changed, and the guide has not.':
+    '步骤所说明的位置不在屏幕上时调用：页面变了，而引导没有更新。',
+  'Whether all but what the step is about gets darker. It can be used all the same.':
+    '是否让所说明位置以外的部分变暗。变暗的部分照常可用。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     '地址。只有网页地址或您自己网站的路径才会成为链接。',
   'What the page calls itself. Left out, its address.': '页面自己的标题。省略时显示其地址。',

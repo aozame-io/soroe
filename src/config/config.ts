@@ -113,6 +113,8 @@ export type ResolvedConfig = {
   refs: Ref[];
   /** The catalogs to compare with, the one shown first first. A title is empty when the config has none. */
   compare: CompareRef[];
+  /** Where the catalog will be, for the pages that its links lead to (`share`). */
+  share: UserConfig['share'];
   /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
   mcpEndpoint: string;
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
@@ -267,6 +269,7 @@ export async function loadConfig(
     // As in Storybook, a catalog built for tests composes nothing
     refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
     compare: test === true ? [] : toCompareRefs(user.compare),
+    share: test === true ? undefined : user.share,
     mcpEndpoint: mcpEndpoint(user.addons ?? []),
     coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),

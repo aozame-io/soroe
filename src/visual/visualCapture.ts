@@ -80,13 +80,14 @@ export async function capture(
   view: Bun.WebView,
   area: Area,
   viewport: Viewport,
+  scale = 1,
 ): Promise<Uint8Array> {
   const beyond = area.x + area.width > viewport.width || area.y + area.height > viewport.height;
   const shot: unknown = await view.cdp('Page.captureScreenshot', {
     format: 'png',
     // Only when the content is taller / wider than the viewport: it costs a relayout.
     captureBeyondViewport: beyond,
-    clip: { ...area, scale: 1 },
+    clip: { ...area, scale },
   });
   if (!isRecord(shot) || typeof shot['data'] !== 'string')
     throw new Error('Chrome returned no screenshot');
@@ -129,16 +130,18 @@ export async function shoot(
   s: VisualSettings,
   viewport: Viewport,
   baseline: Uint8Array | undefined,
+  /** Pixels of the picture for each one of the page. */
+  scale = 1,
 ): Promise<{ png: Uint8Array; note?: string | undefined; ignore: Area[] }> {
   let frame = await prepare(view, s);
   if (frame.busy) {
-    const png = await capture(view, frame.area, viewport);
+    const png = await capture(view, frame.area, viewport, scale);
     if (baseline !== undefined && sameBytes(png, baseline)) return { png, ignore: frame.ignore };
     await view.evaluate(`globalThis.__SOROE__.untilLoaded(${String(MAX_LOADING)})`);
     frame = await prepare(view, s);
   }
   const { area, ignore } = frame;
-  return { ...(await stableShot(() => capture(view, area, viewport), baseline)), ignore };
+  return { ...(await stableShot(() => capture(view, area, viewport, scale), baseline)), ignore };
 }
 
 export type Shot = {

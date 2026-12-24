@@ -143,7 +143,10 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   build: async (o) => {
     const { buildStatic } = await import('./build/static');
     const { cwd, statsJson, check, review, mcp } = o;
-    await buildStatic({ cwd, statsJson, check, review, mcp, ...o.overrides });
+    const built = await buildStatic({ cwd, statsJson, check, review, mcp, ...o.overrides });
+    if (check || built.share?.pictures !== true) return;
+    const { writeSharePictures } = await import('./runner/sharePictures');
+    await writeSharePictures({ ...built, share: built.share });
   },
   preview: servePreview,
   index: printIndex,
