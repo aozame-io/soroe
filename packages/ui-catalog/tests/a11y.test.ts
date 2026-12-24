@@ -24,9 +24,9 @@ const PHONE = { width: 390, height: 700 };
 
 describe('the edges a phone covers', () => {
   /** Draws the story as on that phone and returns what `measure` finds. The page cannot have a notch: the tokens get its widths. */
-  async function onPhone<T>(id: string, measure: string): Promise<T> {
+  async function onPhone<T>(id: string, measure: string, size = PHONE): Promise<T> {
     await page.view().cdp('Emulation.setDeviceMetricsOverride', {
-      ...PHONE,
+      ...size,
       deviceScaleFactor: 1,
       mobile: false,
     });
@@ -88,6 +88,22 @@ describe('the edges a phone covers', () => {
     expect(padding).toEqual([`${String(16 + COVERED.start)}px`, '16px']);
   }, 30_000);
 
+  test('the side at the end of an app, on a phone held sideways: below the bar, its text clear of the end and the bottom', async () => {
+    const at = await onPhone<{ bar: number; side: number; padding: number[] }>(
+      'components-applayout--with-aside',
+      `(() => {
+        const side = document.querySelector('aside');
+        const { paddingTop, paddingBottom, paddingLeft, paddingRight } = getComputedStyle(side.firstElementChild);
+        const top = (el) => el.getBoundingClientRect();
+        return { bar: top(document.querySelector('header')).bottom, side: top(side).top, padding: [paddingBottom, paddingTop, paddingRight, paddingLeft].map(parseFloat) };
+      })()`,
+      { width: 900, height: 420 },
+    );
+    expect([at.bar >= COVERED.top + 48, at.side]).toEqual([true, at.bar]);
+    const [bottom = 0, top = 0, right = 0, left = 0] = at.padding;
+    expect([bottom - top, right - left]).toEqual([COVERED.bottom, COVERED.end]);
+  }, 30_000);
+
   test('the bar of an app: its color goes under the top, what is in it does not', async () => {
     const at = await onPhone<{ bar: Box; first: Box; last: Box; mainBottom: string }>(
       'components-applayout--default',
@@ -103,6 +119,34 @@ describe('the edges a phone covers', () => {
     expect(at.first.left).toBeGreaterThanOrEqual(at.bar.left + COVERED.start);
     expect(at.last.right).toBeLessThanOrEqual(at.bar.right - COVERED.end);
     expect(Number.parseFloat(at.mainBottom)).toBeGreaterThanOrEqual(COVERED.bottom);
+  }, 30_000);
+
+  test('the main pages at the bottom: the bar goes to the edge, its links stay clear, and toasts know its height', async () => {
+    const at = await onPhone<{ bar: Box; links: Box[]; padding: number; kept: number }>(
+      'components-applayout--tabs',
+      `(() => {
+        const box = ${BOX};
+        const bar = document.querySelector('nav[aria-label="Main pages"]');
+        const main = getComputedStyle(document.querySelector('main'));
+        return {
+          bar: box(bar),
+          links: [...bar.querySelectorAll('a')].map(box),
+          padding: parseFloat(main.paddingBottom),
+          kept: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom),
+        };
+      })()`,
+    );
+    expect(at.bar.bottom).toBe(PHONE.height);
+    expect(at.links).toHaveLength(3);
+    for (const link of at.links) {
+      expect(link.bottom).toBeLessThanOrEqual(PHONE.height - COVERED.bottom);
+      expect(link.left).toBeGreaterThanOrEqual(at.bar.left + COVERED.start);
+      expect(link.right).toBeLessThanOrEqual(at.bar.right - COVERED.end);
+    }
+    // The bar covers the bottom edge already, so the content does not keep clear of it once more
+    expect(at.padding).toBe(16);
+    // What toasts and scrolling keep free is as high as the bar really is
+    expect(at.kept).toBeCloseTo(at.bar.bottom - at.bar.top, 0);
   }, 30_000);
 
   test('a toast stays above the bar to swipe home', async () => {

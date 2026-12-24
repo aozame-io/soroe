@@ -46,6 +46,44 @@ export default function SortSheet() {
 - 面板里的输入框获得焦点时，面板会留在屏幕键盘的上方
 - 在宽窗口中，它最宽 560px，位于中间。在桌面上，`Dialog` 或 `Popover` 往往更合适
 
+## 底部的主要页面 {#the-main-pages-at-the-bottom}
+
+手机应用把几个主要页面放在底部的栏里，那里是拇指够得到的地方。把 `BottomNav` 作为 `tabs` 传给 `AppLayout`：
+
+```tsx file=src/PhoneShop.tsx live=420
+import { BagIcon, ReceiptIcon, UserIcon } from '@soroe/icons/react';
+import { AppLayout, BottomNav, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '/orders', icon: <ReceiptIcon /> },
+  { title: 'Products', href: '/products', icon: <BagIcon /> },
+  { title: 'Account', href: '/account', icon: <UserIcon /> },
+];
+
+export default function PhoneShop() {
+  return (
+    <AppLayout
+      title="Order 1042"
+      back={{ href: '/orders', label: 'Back to the orders' }}
+      nav={<NavList label="Pages" items={PAGES} />}
+      tabs={<BottomNav label="Main pages" items={PAGES} />}
+    >
+      <Stack>
+        <Heading level={1}>Order 1042</Heading>
+        <p>Two flat whites, to go.</p>
+      </Stack>
+    </AppLayout>
+  );
+}
+```
+
+- 这条栏只在窄窗口（760px 以下）显示，页面滚动时留在底部。宽窗口在侧边显示 `nav`，所以同样的页面也要放进 `nav`
+- 放两到五个，每个有一个图标和一两个词。再多就放不下了：它们应该放进菜单按钮后面的 `nav`
+- 它们是链接。用 `current` 标出当前显示的页面
+- `back` 会在顶部栏的开头放一个链接，用于位于另一个页面之下的页面。它的 `label` 写明去哪里
+
+<!-- props: BottomNav -->
+
 ## 行背后的操作 {#actions-behind-a-row}
 
 手机应用把对列表中一行的操作放在这一行的背后：用手指把行推到一边就会出现。`SwipeActions` 就是这样的行：
@@ -135,4 +173,4 @@ export default function Inbox() {
 
 **尚未检查：** 真正的 iPhone 和 Android 手机。没有真机就无法试设备的边缘和屏幕键盘。
 
-<!-- translated from: b2c89159f664 -->
+<!-- translated from: 6051aaffe95c -->

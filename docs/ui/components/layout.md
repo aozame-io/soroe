@@ -33,6 +33,7 @@ export default function Shop() {
 - In a narrow window the pages move behind a menu button. Following a link closes the menu
 - Your content is in `<main>`. The first press of Tab offers a link that skips to it
 - `width="s"` and `center` put one small thing in the middle, such as a form to sign in. Leave `title`, `actions` and `nav` out, and there is no bar
+- For phones, `tabs` takes a bar of the main pages for the bottom, and `back` a link to the level above; see [Phones and tablets](../phones.md#the-main-pages-at-the-bottom)
 
 ### A side panel at the end
 

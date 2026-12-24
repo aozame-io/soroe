@@ -416,6 +416,15 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '一覧の名前。読み上げソフトが使います。例: `Pages`。',
   'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
     'アイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。アイコンの無い項目は、題の最初の 1 文字を見せます。ページを畳む `AppLayout`（`navCollapsible="rail"`）の中では、自動でこの形になります。',
+  'The few main pages, as a `BottomNav`: a bar at the bottom of a narrow window, as phone apps have it. A wide window does not show it, so the same pages belong in `nav` too.':
+    '主なページ（`BottomNav`）。スマホのアプリのように、狭い窓の下にバーで出ます。広い窓には出ないので、同じページを `nav` にも入れます。',
+  "A link at the start of the bar that goes one level up: `{ href: '/orders', label: 'Orders' }`.":
+    "バーの始まりに置く、1 つ上へ戻るリンク。例: `{ href: '/orders', label: 'Orders' }`",
+  'One or two words: it is always shown below the icon.':
+    '1 語か 2 語。いつもアイコンの下に出ます。',
+  'The name of this part of the page: `Main pages`.': 'ページのこの部分の名前。例: `Main pages`',
+  'Two to five places: more do not fit a phone.':
+    '2 つから 5 つ。それより多いとスマホに収まりません。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
