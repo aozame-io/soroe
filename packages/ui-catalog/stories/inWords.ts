@@ -3,10 +3,12 @@ import { isTranslating, translated } from './language';
 
 /** Props that hold text for people. Any other may be compared with something. */
 const TEXTS =
-  /^(?:children|label|title|placeholder|text|name|hint|note|description|error|message|draft|detail|question|group|header|empty|unit|aria-label|alt)$/u;
+  /^(?:children|label|title|placeholder|text|name|nameLabel|hint|note|description|error|message|draft|detail|question|group|header|empty|unit|aria-label|alt)$/u;
 /** Lists of things with such texts in them. */
 const LISTS =
   /^(?:children|items|options|columns|rows|groups|commands|steps|series|marks|presets|colors|files|pins|initial|tips)$/u;
+/** One thing with such texts in it. In other parts the same prop is a plain value, which stays. */
+const THINGS = /^(?:x|y|highlight)$/u;
 /** More is a list to scroll through, such as the 10,000 lines of `VirtualList`. */
 const MOST = 200;
 
@@ -23,7 +25,11 @@ const isPlain = (value: unknown): value is Record<string, unknown> =>
 function propsInWords(props: Record<string, unknown>, host = false): Record<string, unknown> {
   const next: Record<string, unknown> = { ...props };
   for (const [name, value] of Object.entries(props)) {
-    if ((typeof value === 'string' && TEXTS.test(name)) || LISTS.test(name))
+    if (
+      (typeof value === 'string' && TEXTS.test(name)) ||
+      LISTS.test(name) ||
+      (isPlain(value) && THINGS.test(name))
+    )
       next[name] = inWords(value);
     // An `<option>` without a value has its text as the value
     else if (host && name === 'value') next[name] = inWords(value);

@@ -9,9 +9,11 @@ type NumbersProps = {
   label: string;
   xLabel: string | undefined;
   names: readonly string[];
-  series: readonly ChartSeries[];
-  values: readonly (readonly (number | null)[])[];
-  write: (value: number) => string;
+  series: readonly Pick<ChartSeries, 'key' | 'label'>[];
+  /** A text is written as it is. */
+  values: readonly (readonly (number | string | null)[])[];
+  /** Writes a number of the column `at`. */
+  write: (value: number, at: number) => string;
 };
 
 /** The numbers of the chart, for those who do not see the plot or want to read exact values. */
@@ -47,7 +49,7 @@ function DataTable({ label, xLabel, names, series, values, write }: NumbersProps
               const value = values[row]?.[at] ?? null;
               return (
                 <td key={key} className={s['cell']}>
-                  {value === null ? '' : write(value)}
+                  {typeof value === 'number' ? write(value, at) : (value ?? '')}
                 </td>
               );
             })}
