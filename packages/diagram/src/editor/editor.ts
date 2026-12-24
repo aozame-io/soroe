@@ -106,8 +106,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     },
     chosen(): Thing[] {
       const { things } = page();
-      const { selection } = now();
-      return things.filter((thing) => selection.includes(thing.id));
+      const selection = new Set(now().selection);
+      return things.filter((thing) => selection.has(thing.id));
     },
     set,
     select(selection: Selection): void {

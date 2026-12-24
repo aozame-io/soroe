@@ -1492,6 +1492,63 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '待たせるフォームやページの一部。`page` と一緒には使いません。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
+  'The address that is open: `/files`, `/files/photos`, `/starred` or `/trash`.':
+    '開いているアドレス。`/files`、`/files/photos`、`/starred`、`/trash` のどれか。',
+  'The file that the preview shows at first.': '最初にプレビューで見せるファイル。',
+  'What is in the storage at first.': '最初に入っているファイル。',
+  'What the files are, for screen readers: the name of the folder.':
+    '何のファイルか。読み上げソフト用に、フォルダの名前を書きます。',
+  "What is in the folder that is open: files, and the folders in it (`kind: 'folder'`).":
+    "開いているフォルダの中身。ファイルと、その中のフォルダ（`kind: 'folder'`）です。",
+  'Rows with columns, or tiles with pictures.': '列のある行か、画像の付いたタイル。',
+  'A file or a folder is opened: with a press on its name, a double click, Enter or a tap.':
+    'ファイルかフォルダが開かれたとき。名前を押す、ダブルクリック、Enter、タップのどれでも呼ばれます。',
+  'The ids of the chosen files. With `onSelect`, each one has a checkbox.':
+    '選んだファイルの id。`onSelect` を渡すと、どのファイルにもチェックボックスが付きます。',
+  'The columns of the list after the name.': 'リストで名前のあとに並べる列。',
+  'Left out, the browser keeps the order the user asks for. `null`: none, `items` are in order.':
+    '省くと、使う人が選んだ並び順を部品が覚えます。`null` なら並べ替えず、`items` の順に出ます。',
+  'The order at first, while the browser keeps it: by name when it is left out.':
+    '部品が並び順を覚えるときの、最初の順。省くと名前の順です。',
+  'The actions for a file: `MenuItem`s. They open with the button at its end and with a right click. For a file that is one of several chosen ones, `items` are all of them.':
+    'ファイルの操作。`MenuItem` を並べます。行の終わりのボタンと右クリックで開きます。選んだ複数のファイルのうちの 1 つで開いたときは、`items` に選んだもの全部が入ります。',
+  'Files are dragged into a folder of the list. Offer the same in the `menu`: not everyone drags.':
+    'リストの中のフォルダへファイルがドラッグされたとき。ドラッグできない人もいるので、同じことを `menu` にも入れます。',
+  'Files were dropped from the computer, on the list or on a folder in it. Those of a dropped folder come one by one, with the path they had in it.':
+    'パソコンのファイルがリストかその中のフォルダの上に落とされたとき。フォルダごと落とされたときは、中のファイルがフォルダの中でのパスと一緒に 1 つずつ入ります。',
+  'A file got a new name. With it, F2 turns the name into a field.':
+    'ファイルの名前が変えられたとき。渡すと、F2 で名前が入力欄になります。',
+  'The id of the file whose name is a field now, to start it from the `menu`.':
+    '名前がいま入力欄になっているファイルの id。`menu` から名前の変更を始めるときに使います。',
+  'The field of a name is opened (its id) or is done with (`undefined`).':
+    '名前の入力欄が開いたとき（そのファイルの id）と、終わったとき（`undefined`）に呼ばれます。',
+  'The Delete key was pressed on a chosen file. Ask first, or offer a way back.':
+    '選んだファイルで Delete キーが押されたとき。先に確認するか、元に戻せるようにします。',
+  'Shown when there are no files: an `Empty`.':
+    'ファイルが無いときに出すもの。`Empty` を渡します。',
+  'The language of the dates, the sizes and the order: `ja`. Left out, it is that of the provider.':
+    '日付、サイズ、並び順の言語。例: `ja`。省くと `UiProvider` の言語です。',
+  'The files to go through, in the order of the list. Folders are passed over.':
+    '順に見ていくファイル。リストと同じ順に並べます。フォルダは飛ばします。',
+  'The id of the file that is shown. Left out, the preview is closed.':
+    '見せるファイルの id。省くとプレビューは閉じています。',
+  'Another file is asked for, or `undefined` when it is closed.':
+    '別のファイルに移るときに、その id が渡されます。閉じるときは `undefined` です。',
+  'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
+    'ファイルの中身。種類に合わせて `Image`、`Video`、`PdfViewer` などを返します。見せられないファイルでは何も返しません。その種類の印と短い文が代わりに出ます。',
+  'The buttons at the top, such as to download and to share.':
+    '上に並べるボタン。ダウンロードや共有などです。',
+  'Left out, it is told from the end of the name. A folder has to say `folder`.':
+    '省くと、名前の終わりの拡張子から決まります。フォルダには `folder` と書きます。',
+  'A small picture of what is in it.': '中身を表す小さい画像。',
+  '`s` for a line of text, `m` for a row, `l` fills the width it has, as on a tile.':
+    '`s` は文字の行に、`m` は表の行に合う大きさ。`l` はタイルのように、ある幅いっぱいに広がります。',
+  'How many are chosen. With 0 the bar shows `idle`.': '選んだ数。0 のときは `idle` が出ます。',
+  'Lets go of all of them.': '選択を全部解除するとき。',
+  'What can be done with them: quiet `Button`s, or a `Menu` for what has no room.':
+    '選んだものにできること。`quiet` の `Button` を並べ、入りきらないものは `Menu` に入れます。',
+  'What stands in the same place while nothing is chosen, such as the filters.':
+    '何も選んでいない間、同じ場所に出すもの。絞り込みなどです。',
   'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
     '確認した操作の途中です。省くと、確認のボタンを押したときにダイアログが閉じます。`false` でも渡しておくと、押しても閉じません。`true` の間は中のものを何も押せず、終わると自分で閉じます。`error` があれば開いたままです。',
   'Why it did not work, for the user. It shows over the buttons, and is read at once.':
@@ -1612,6 +1669,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選べるファイル。HTML と同じ書き方です。例: `image/png,image/jpeg`',
   'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
     '受け取るファイルの大きさの上限。単位はバイトです。写真はブラウザーの中で小さくするので、要るアプリは多くありません。',
+  'For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed.':
+    'HEIC のようにブラウザーが表示できないファイルを変換する関数です。ファイルの場所を受け取り、ブラウザーが表示できる画像の場所か中身を返します。ブラウザーが表示に失敗したあとにだけ呼びます。',
   'A button that takes a photo with the camera of the device, where it has one.':
     '端末のカメラで写真を撮るボタンを出します。カメラのある端末でだけ出ます。',
   'A line below the buttons: `PNG, JPEG or WebP`.':

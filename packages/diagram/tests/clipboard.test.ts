@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all } from '../../../tests/stage';
+import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../src/file/read';
 import type { Diagram } from '../src/model';
 import {
@@ -43,6 +43,31 @@ async function clipboard(type: 'copy' | 'cut' | 'paste', text = ''): Promise<str
   await flush();
   return event.defaultPrevented ? held : '';
 }
+
+test('after a click on a button, the keys with Ctrl and the clipboard still go to the drawing', async () => {
+  const editor = await open({ diagram: pair });
+  one('button[aria-label="Zoom in"]').focus();
+  expect(await key('a', { ctrlKey: true })).toBe(true);
+  expect(said()).toBe('3 selected');
+  expect(await clipboard('copy')).toStartWith('<mxfile');
+  // Not the keys that a button has a use for itself
+  expect(await key('Enter')).toBe(false);
+  expect(await key('Delete')).toBe(false);
+  expect(thingsOf(editor.now())).toHaveLength(3);
+});
+test('a field in a panel keeps its keys, and so does what is outside of the editor', async () => {
+  await open({ diagram: pair });
+  one('input[type="search"], aside input').focus();
+  expect(await key('a', { ctrlKey: true })).toBe(false);
+  expect(await clipboard('copy')).toBe('');
+  const other = document.createElement('button');
+  document.body.append(other);
+  other.focus();
+  expect(await key('a', { ctrlKey: true })).toBe(false);
+  expect(await clipboard('copy')).toBe('');
+  other.remove();
+  expect(said()).toBe('');
+});
 
 describe('the clipboard', () => {
   test('a copy lands beside the first one, and once more beside that', async () => {

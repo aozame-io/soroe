@@ -1,20 +1,15 @@
 /** The whole page as a small picture, with a frame around the part that is in sight. */
 import { boxAround, grow, type Box, type Point } from '../canvas/geometry';
 import { mark, paint } from '../canvas/marks';
-import type { Size, View } from '../canvas/view';
+import type { Size } from '../canvas/view';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import type { Editor } from './editor';
+import { sightOf } from './sight';
 
 const cornersOf = ({ x, y, width, height }: Box): Point[] => [
   { x, y },
   { x: x + width, y: y + height },
 ];
-const sightOf = ({ x, y, scale }: View, { width, height }: Size): Box => ({
-  x,
-  y,
-  width: width / scale,
-  height: height / scale,
-});
 const GAP = 10;
 
 /** What the picture shows: everything that is drawn, and the part in sight also where nothing is. */

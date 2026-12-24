@@ -51,6 +51,7 @@
 ## 显示数据 {#show-data}
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `FileBrowser`、`FilePreview`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Dashboard`：[仪表盘](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
@@ -73,4 +74,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
 
-<!-- translated from: e466d3a77f8f -->
+<!-- translated from: 751c2f736d05 -->

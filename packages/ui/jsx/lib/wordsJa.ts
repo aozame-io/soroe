@@ -5,6 +5,7 @@ import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
+import { jaFiles } from './wordsFiles';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMessages } from './wordsMessages';
@@ -21,6 +22,7 @@ export const ja: Words = {
   ...jaEmoji,
   ...jaVoice,
   ...jaMusic,
+  ...jaFiles,
   ...jaDashboard,
   ...jaMedia,
   ...jaVideo,

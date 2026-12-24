@@ -13,6 +13,7 @@ import {
   type PictureFile,
 } from './cropPicture';
 import type { ImageCropControls, ImageCropHandle, ImageCropOptions } from './imageCropTypes';
+import type { ImageDecode } from './imageDecode';
 
 const MAX_ZOOM = 5;
 /** 16 megapixels at most: what a phone's browser still gives a canvas. */
@@ -42,7 +43,7 @@ export function useImageCrop(
   file: PictureFile | null | undefined,
   options: ImageCropOptions = {},
 ): ImageCropHandle {
-  const { ratio: givenRatio = 1, maxZoom = MAX_ZOOM, limit = LIMIT, start } = options;
+  const { ratio: givenRatio = 1, maxZoom = MAX_ZOOM, limit = LIMIT, start, decode } = options;
   const [loaded, setLoaded] = useState<Loaded>({ status: 'empty' });
   const [placed, setPlaced] = useState<Placed>({
     crop: WHOLE,
@@ -52,8 +53,8 @@ export function useImageCrop(
   const [steps, setSteps] = useState<readonly Step[]>([]);
   const [tries, setTries] = useState(0);
   // What the controls work on: they are made once, and a finger tells faster than anything draws
-  const nowRef = useRef({ loaded, placed, steps, maxZoom, start });
-  nowRef.current = { ...nowRef.current, loaded, maxZoom, start };
+  const nowRef = useRef({ loaded, placed, steps, maxZoom, start, decode });
+  nowRef.current = { ...nowRef.current, loaded, maxZoom, start, decode };
 
   useEffect(() => {
     let isLatest = true;
@@ -64,9 +65,16 @@ export function useImageCrop(
       setPlaced(first);
       setSteps([]);
     };
+    /** The decoder the app gives now. Nobody waits any more for a picture that was replaced. */
+    const convert: ImageDecode = (address) => {
+      const { decode: decoder } = nowRef.current;
+      return isLatest && decoder !== undefined
+        ? decoder(address)
+        : Promise.reject(new Error('no decoder'));
+    };
     const read = async (picture: PictureFile): Promise<void> => {
       try {
-        const source = await readPicture(picture, limit);
+        const source = await readPicture(picture, limit, convert);
         if (!isLatest) return;
         // The app may have given the frame another shape while the picture was on its way
         const { start: from, maxZoom: most, placed: where } = nowRef.current;
