@@ -72,6 +72,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Page around an app': 'アプリの枠',
   'Two parts with a line to drag': 'ドラッグできる線で分けた 2 つの部分',
   'Another page in a frame': 'フレームに入れた別のページ',
+  'Code that is run apart from the app': 'アプリから切り離して実行するコード',
   Conversation: '会話',
   'List of conversations': '会話の一覧',
   'Reactions to a message': 'メッセージへのリアクション',
