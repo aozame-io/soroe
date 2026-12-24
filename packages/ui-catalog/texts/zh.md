@@ -2401,6 +2401,65 @@
 
 在日本地图上，`focus` 也可以写地方的名称：`hokkaido`、`tohoku`、`kanto`、`chubu`、`kinki`、`chugoku`、`shikoku`、`kyushu`。
 
+## maps-streetmap
+
+可以一直放大到街道、并标出你的地点的地图。
+
+- 它来自 `@soroe/street-map`，是 `@soroe/ui` 之外的独立包。地图由 MapLibre 绘制：应用一并安装 `maplibre-gl`，它在第一张地图出现时才加载
+- 用 `map` 指定地图的来源，不会从没有写明的地方加载任何内容。这里的小镇是虚构的，就在这个页面里
+- 地图的来源始终写在角落。没有写明来源时显示 OpenStreetMap
+- Tab 键在图钉上只停一次，方向键在图钉之间移动。所有图钉也在列表中，因此看不到地图也能找到地点
+- 要给各国着色的世界地图，请用 `@soroe/maps` 的 `WorldMap`
+
+## maps-streetmap--details
+
+按下图钉会打开气泡。`details` 绘制其中的内容：这里是一句话和一个按钮。
+
+## maps-streetmap--many-pins
+
+两千个图钉。靠得很近的会合并成一个并显示数量，按下后地图放大。
+
+## maps-streetmap--list-of-places
+
+上方的按钮打开图钉列表；`list="open"` 从一开始就显示它。按下列表中的地点会移动到对应的图钉。
+
+## maps-streetmap--where-you-are
+
+`location` 标出使用者的位置，圆圈的大小表示误差范围，列表会写出到每个地点的距离。地图不会向浏览器询问位置：由应用在使用者需要时询问。
+
+## maps-streetmap--refused
+
+在 `actions` 中放入 `LocationButton`，它会向浏览器询问使用者的位置，得不到时在地图上说明原因。此示例总是被拒绝。
+
+## maps-streetmap--in-a-long-page
+
+加上 `polite` 后，滚轮和单指移动的是地图周围的页面。适合放在长页面中间的地图，否则只想继续往下读的人会在地图上停住。
+
+## maps-streetmap--loading
+
+地图加载期间。最初 0.3 秒不显示任何内容，因此马上就能显示的地图不会闪烁。
+
+## maps-streetmap--failure
+
+地图无法加载时。地点列表仍然可以阅读。
+
+## maps-placefield
+
+询问地点的字段：按下地图，图钉就放在那里。
+
+- 也可以直接写纬度和经度，因此不需要看到地图，也不需要使用鼠标。用键盘时，方向键移动地图，Enter 键把图钉放在地图中央
+- 传入 `search` 会加上按地址或名称查找的字段。地点由应用查找：本包不含地址，也不会向任何服务查询
+- `onChange` 传入选中的地点，移除时传入 `null`。加上 `name` 后会随表单一起发送
+- 它与 `StreetMap` 一样来自 `@soroe/street-map`，使用相同的 `map`
+
+## maps-placefield--search
+
+传入 `search` 后，可以按地址或名称查找地点。可以试试“图书馆”。只有按 Enter 键或按钮时才查询，不会每输入一个字就查询。
+
+## maps-placefield--in-a-form
+
+放在表单中的示例，带有初始地点，应用的错误信息显示在字段下方。
+
 ## maps-states-and-provinces
 
 一个国家的州、省或地区的地图。把该国的轮廓作为 `map` 传给 `WorldMap` 来绘制。
