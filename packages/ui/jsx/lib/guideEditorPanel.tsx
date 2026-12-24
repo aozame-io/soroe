@@ -186,7 +186,7 @@ export function GuideEditorPanel(props: GuideEditorPanelProps) {
   );
   return (
     <div ref={homeRef} className={s['home']}>
-      <div {...MANUAL} ref={ringRef} className={s['ring']} />
+      <div {...MANUAL} ref={ringRef} data-guide-ring="" className={s['ring']} />
       <div
         {...MANUAL}
         ref={panelRef}

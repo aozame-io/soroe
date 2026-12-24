@@ -78,18 +78,32 @@ export function holdPick(own: HTMLElement, { onPoint, onPick, onCancel }: GuideP
 
 const LONGEST = 40;
 
+/** Far more than what is shown of it, also when a letter is made of many characters. */
+const ENOUGH = 1000;
+
+const inOneLine = (text: string): string => text.replaceAll(/\s+/gu, ' ').trim();
+
+/** How its words begin. Not all of them: it may be a table of thousands of rows, and this runs in every frame. */
+function startOfText(el: Element): string {
+  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let start = '';
+  while (start.length < ENOUGH && texts.nextNode() !== null)
+    start = `${start}${texts.currentNode.textContent ?? ''}`.replaceAll(/\s+/gu, ' ').trimStart();
+  return start.slice(0, ENOUGH).trim();
+}
+
 /** What a person would call it: its label, its words, or else what it is. */
 export function nameOfPicked(el: Element): string {
   const field = 'labels' in el && el.labels instanceof NodeList ? el.labels[0] : undefined;
   const said = [
     el.getAttribute('aria-label'),
     field?.textContent,
-    el.matches('input, select, textarea') ? undefined : el.textContent,
+    el.matches('input, select, textarea') ? undefined : startOfText(el),
     el.getAttribute('placeholder'),
     el.getAttribute('title'),
     el.getAttribute('alt'),
   ]
-    .map((text) => (text ?? '').replaceAll(/\s+/gu, ' ').trim())
+    .map((text) => inOneLine((text ?? '').slice(0, ENOUGH)))
     .find((text) => text !== '');
   const name = said ?? el.localName;
   const letters = [...new Intl.Segmenter().segment(name)];

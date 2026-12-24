@@ -1,5 +1,5 @@
 /** Making a guide on the screen: choosing what a step is about, its fields, and the order. */
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
 import type { GuideDraft } from '../../packages/ui/jsx/index';
 import { flush, setupDom } from '../dom';
@@ -197,6 +197,21 @@ describe('a step that is there', () => {
   });
 });
 
+test.each(['title', 'text', 'side', 'action'])(
+  'the panel is no part of the page: a step is never about its own field %s',
+  async (name) => {
+    await show([{ title: 'One', target: `[name="${name}"]` }]);
+    expect(field(name).isConnected).toBe(true);
+    expect(el('[data-guide]').textContent).toContain('Not on the screen right now.');
+    expect(document.querySelector('[data-around]')).toBeNull();
+    // One of that name on the page is found, and is the only one to have it
+    page.insertAdjacentHTML('beforeend', `<input name="${name}" placeholder="Of the page">`);
+    expect(selectorFor(el(`main [name="${name}"]`))).toBe(`[name="${name}"]`);
+    await flush(60);
+    expect(el('[data-guide]').textContent).toContain('Of the page');
+  },
+);
+
 test('trying it shows the guide from the step, and comes back to it', async () => {
   await show(THREE);
   await does('show:1');
@@ -245,6 +260,15 @@ describe('the name of a place', () => {
     made('<div id="box"><p>Words</p><p>More</p></div>');
     expect(namedAround(el('p'))).toBe(el('p'));
     expect(namedAround(made('<hr>'))).toBe(el('hr'));
+  });
+
+  test('only the start of a long text is read', () => {
+    const table = document.createElement('div');
+    table.innerHTML = '<p> Name \n of it </p>'.repeat(3000);
+    const read = spyOn(Intl.Segmenter.prototype, 'segment');
+    expect(nameOfPicked(table)).toBe('Name of it Name of it Name of it Name o…');
+    expect(read.mock.calls.map(([text]) => text.length <= 1000)).toEqual([true]);
+    read.mockRestore();
   });
 
   test('what people call it is short, and never empty', () => {

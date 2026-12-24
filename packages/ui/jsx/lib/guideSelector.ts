@@ -1,5 +1,7 @@
 /** Names an element of a page with a CSS selector that still finds it when the page has changed a little. */
 
+import { isOfGuide } from './guideTarget';
+
 /** Attributes that people put there to find it again, the best first. */
 const NAMES = ['id', 'data-guide-target', 'data-testid', 'data-test', 'data-cy', 'name'];
 
@@ -16,7 +18,9 @@ const ODD = /["\\\p{Cc}]/u;
 const BY_PLACE = ':nth-of-type(';
 
 const findsOnly = (selector: string, el: Element): boolean => {
-  const [first, second] = el.ownerDocument.querySelectorAll(selector);
+  const [first, second] = [...el.ownerDocument.querySelectorAll(selector)].filter(
+    (one) => !isOfGuide(one),
+  );
   return first === el && second === undefined;
 };
 
