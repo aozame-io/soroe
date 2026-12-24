@@ -264,4 +264,18 @@ export const jaShow = {
   Download: 'ダウンロードする',
   'Loading the page': 'ページを読み込んでいます',
   'Next page': '次のページ',
+  'Use it as an app': 'アプリとして使う',
+  'Show how': '手順を見る',
+  'It opens in a window of its own, also without a connection.':
+    '専用のウィンドウで開き、オフラインでも使えます。',
+  'A new version is here': '新しいバージョンがあります',
+  'Save what you are writing first.': '書きかけのものを先に保存してください。',
+  'You are offline. What you see may be old, and changes cannot be saved.':
+    'オフラインです。表示が古いことがあり、変更は保存できません。',
+  'The browser asks now.': 'ここでブラウザーが確認します。',
+  'Not asked again.': 'もう出しません。',
+  'Let a new version arrive': '新しいバージョンを届ける',
+  'Lose the connection': '接続を切る',
+  'Connect again': 'もう一度つなぐ',
+  Close: '閉じる',
 };

@@ -58,6 +58,7 @@ npm view @soroe/soroe dist-tags
   [エラー画面](./ui/components/feedback.md#a-page-that-cannot-be-shown)、[ダウンロードの進み具合](./ui/components/feedback.md#downloads)、
   [ページを移る間の線](./ui/components/feedback.md#between-pages)
 - スマホ: [下から出るシート、画面の下のタブバー、行の後ろの操作](./ui/phones.md)
+- [インストールできる Web アプリ](./ui/installable.md): iPhone のホーム画面や Mac の Dock に追加する手順を見せる `InstallSteps` と、新しいバージョンやオフラインを知らせる例
 - サーバーから取った内容を出す部品はどれも、[読み込み中・エラー・やり直しを同じ props](./ui/components/feedback.md#loading-and-failing-inside-a-component) で受け取ります
 - [コピーして使う画面](./ui/screens/index.md)に、ログイン、設定、アカウントのメール 15 通を足しました
 - [アイコン](./ui/icons.md#styles)を、ソリッド、2 トーン、シャープにできます。アプリ全体でも 1 つずつでも選べます
@@ -436,4 +437,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c7e5484ba00d -->
+<!-- translated from: 4a870389168e -->
