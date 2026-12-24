@@ -1740,3 +1740,64 @@
 ## components-avatarupload--refused
 
 文件太大或不是图片时，会在按钮旁边说明。
+
+## examples-account-settings
+
+账号和团队的设置页面，全部由组件搭成。复制 `stories/settings/` 中的文件，把应用的请求写在 `later` 的位置即可。宽窗口中页面列表位于侧边，手机上则从页面列表开始。立即生效的设置和需要按钮保存的设置分别放在不同的页面。
+
+## examples-account-settings--profile
+
+需要按钮保存的页面。修改姓名后会出现提示条。
+
+## examples-account-settings--appearance
+
+立即生效的页面。没有保存按钮，也没有提示条。
+
+## examples-account-settings--page-list
+
+手机上最先显示的页面。在宽窗口中，这个列表位于侧边。
+
+## examples-account-settings--saving
+
+保存期间无法进行任何更改，按钮显示为等待状态。
+
+## examples-account-settings--save-failed
+
+提示条会说明原因。已输入的内容会保留。
+
+## examples-account-settings--leave-unsaved
+
+有未保存的更改时前往其他页面，会先进行确认。
+
+## examples-account-settings--delete-account
+
+无法撤销的操作：必须输入邮箱地址才能继续。
+
+## examples-account-settings--new-api-key
+
+密钥只显示一次：勾选之后才能关闭。
+
+## components-settingrow
+
+一项设置占一行：写明是什么设置、会改变什么，并在行尾放置控件。
+
+- 连续排列的行之间会有分隔线。请直接放入 `Card`
+- 需要标签的控件用函数绘制：标题成为控件的标签，说明也会一并朗读
+- 空间较窄时，控件会自动移到文字下方。加上 `below` 则始终放在下方
+- 像 `Switch` 这样立即生效的设置，和需要按钮保存的字段，不要放在同一页面。后者要配上 `UnsavedBar`
+
+## components-settingrow--rows
+
+开关、列表、按钮和仅用于显示的值。
+
+## components-settingrow--below
+
+加上 `below` 后，控件位于文字下方并占满整个宽度。
+
+## components-settingrow--unsaved
+
+`UnsavedBar`：有更改时出现，并提交它所在的表单。保存的值与字段的值恢复一致后消失。焦点会回到原来的位置。
+
+## components-settingrow--save-failed
+
+传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。

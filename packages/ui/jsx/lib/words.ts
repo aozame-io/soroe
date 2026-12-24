@@ -113,6 +113,9 @@ export type Words = ChatWords &
     picture: string;
     /** The button that loads again what could not be loaded. */
     retry: string;
+    /** UnsavedBar: what it says, and the button that puts the saved values back. */
+    unsaved: string;
+    putBack: string;
     /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
     filterBy: (column: string) => string;
     filteredBy: (column: string) => string;
@@ -211,6 +214,8 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  unsaved: 'You have unsaved changes',
+  putBack: 'Reset',
   filterBy: (column) => `Filter by ${column}`,
   filteredBy: (column) => `Filtered by ${column}`,
   clearFilters: 'Clear filters',

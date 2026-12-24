@@ -86,6 +86,8 @@ export const ja: Words = {
   enlarge: '拡大',
   picture: '画像',
   retry: 'やり直す',
+  unsaved: '保存していない変更があります',
+  putBack: '元に戻す',
   filterBy: (column) => `${column}で絞り込む`,
   filteredBy: (column) => `${column}で絞り込み中`,
   clearFilters: '絞り込みをやめる',

@@ -1743,3 +1743,64 @@ Ctrl+F で、どのページの文字も探せます。隅の全体図には、�
 ## components-avatarupload--refused
 
 大きすぎるファイルや画像ではないファイルのときは、ボタンの横にそう出る。
+
+## examples-account-settings
+
+アカウントとチームの設定画面です。部品だけで組んであります。`stories/settings/` のファイルをコピーして、`later` の所にアプリのリクエストを書きます。幅の広い窓ではページの一覧が横に並び、スマホではページの一覧から始まります。すぐ反映する設定と、ボタンで保存する設定は、別のページに分けてあります。
+
+## examples-account-settings--profile
+
+ボタンで保存するページです。名前を変えると帯が出ます。
+
+## examples-account-settings--appearance
+
+すぐ反映するページです。保存のボタンも帯もありません。
+
+## examples-account-settings--page-list
+
+スマホで最初に出るページです。幅の広い窓では、この一覧が横に並びます。
+
+## examples-account-settings--saving
+
+保存している間は何も変えられず、ボタンは待っている表示になります。
+
+## examples-account-settings--save-failed
+
+帯が理由を伝えます。入力した内容は残ります。
+
+## examples-account-settings--leave-unsaved
+
+保存していない変更があるままほかのページへ移ろうとすると、先に確かめます。
+
+## examples-account-settings--delete-account
+
+元に戻せない操作です。メールアドレスを入力しないと進めません。
+
+## examples-account-settings--new-api-key
+
+キーを見せるのは 1 回だけです。チェックを入れるまで閉じません。
+
+## components-settingrow
+
+設定 1 つ分の行です。何の設定か、何が変わるかを書き、行の終わりに操作を置きます。
+
+- 続けて並べた行の間には線が入る。`Card` にそのまま入れる
+- ラベルの要る操作は関数で描く。題名が操作のラベルになり、説明も一緒に読み上げられる
+- 幅が狭い所では、操作がひとりでに文の下へ回る。`below` を付けるといつも下に置く
+- `Switch` のようにすぐ反映する設定と、ボタンで保存する欄は、同じページに置かない。ボタンで保存するほうには `UnsavedBar` を付ける
+
+## components-settingrow--rows
+
+スイッチ、リスト、ボタン、見せるだけの値を並べた例です。
+
+## components-settingrow--below
+
+`below` を付けると、操作が文の下で幅いっぱいに広がります。
+
+## components-settingrow--unsaved
+
+`UnsavedBar` です。何かを変えると出て、自分が入っているフォームを送ります。保存した値と欄の値が同じに戻ると消えます。フォーカスは元の場所に戻ります。
+
+## components-settingrow--save-failed
+
+`error` を渡すと、帯の文の代わりに、保存できなかった理由が出ます。入力した内容は残ります。

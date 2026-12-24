@@ -84,6 +84,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Notices from anywhere', have: 'Toasts', mantine: 'Notifications system' },
     { title: 'Meter for an amount', have: 'Meter', aria: 'Meter', mantine: 'Progress' },
     { title: 'Shape while loading', have: 'Skeleton', mantine: 'Skeleton' },
+    { title: 'Row of a setting', have: 'SettingRow' },
+    { title: 'Bar for unsaved changes', have: 'UnsavedBar' },
     {
       title: 'Progress as a ring',
       have: 'ProgressCircle',

@@ -86,6 +86,8 @@ export const zhHans: Words = {
   enlarge: '放大',
   picture: '图片',
   retry: '重试',
+  unsaved: '有尚未保存的更改',
+  putBack: '还原',
   filterBy: (column) => `按${column}筛选`,
   filteredBy: (column) => `已按${column}筛选`,
   clearFilters: '清除筛选',

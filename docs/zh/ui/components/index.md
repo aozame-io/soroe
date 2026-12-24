@@ -58,6 +58,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
+- `SettingRow`、`UnsavedBar`：[设置页面](../screens/settings.md#a-row-for-each-setting)
 
 ## 播放 {#play-something}
 
@@ -68,4 +69,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
 
-<!-- translated from: 05d1dab15050 -->
+<!-- translated from: be653c5c6ed2 -->

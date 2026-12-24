@@ -1152,6 +1152,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'The label. Left out only where something else names it, as the title of a `SettingRow`.':
+    '标签。仅当有其他内容为它命名时才省略，例如 `SettingRow` 的标题。',
+  'What the setting is, in a few words.': '用几个词说明这是什么设置。',
+  'What it changes, and for whom, below the title.': '会改变什么、影响谁，显示在标题下方。',
+  'At the end of the row: a `Button`, a `Badge`. A control that needs a label is drawn by a function, and the title becomes its label: `(control) => <Switch {...control} />`.':
+    '放在行尾的内容，例如 `Button`、`Badge`。需要标签的控件用函数绘制，标题会成为它的标签，例如 `(control) => <Switch {...control} />`。',
+  'The control goes below the text and takes the whole width: a text field, a list of choices.':
+    '控件位于文字下方并占满整个宽度，用于文本框或选项列表。',
+  'Whether something is changed and not saved. The bar is on the page only then.':
+    '是否有尚未保存的更改。只有这时提示条才会出现在页面上。',
+  'What the bar says: `You have unsaved changes`.':
+    '提示条显示的文字，默认为 `You have unsaved changes`。',
+  'Called by the button that saves. Left out, the button sends the form the bar is in, or `form`.':
+    '由保存按钮调用。省略时，按钮会提交提示条所在的表单，或 `form` 指定的表单。',
+  'Called by the button that puts the saved values back.': '由恢复已保存值的按钮调用。',
+  'The id of the form the button sends, where the bar is not inside it.':
+    '提示条不在表单内时，按钮要提交的表单的 id。',
+  'While it is saved: the button that saves waits, and the other one cannot be pressed.':
+    '保存期间使用：保存按钮显示为等待状态，另一个按钮无法按下。',
+  'Why it could not be saved, in place of the text. It is read at once.':
+    '未能保存的原因，代替原来的文字显示，并会立即朗读。',
+  'The name of the button that saves: `Save`.': '保存按钮的名称，默认为 `Save`。',
+  'The name of the button that puts the saved values back: `Reset`.':
+    '恢复已保存值的按钮的名称，默认为 `Reset`。',
   'Whose picture it is. Its first letters show while there is none.':
     '图片属于谁。没有图片时显示名字的首字母。',
   'The picture as it is kept now.': '当前保存的图片。',
