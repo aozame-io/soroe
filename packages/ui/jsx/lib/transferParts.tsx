@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { CloseIcon, FileIcon } from '#icons';
+import { CheckIcon, CloseIcon, FileIcon } from '#icons';
 
 import { cx } from '../../src/dom';
 import { Button, IconButton } from '../button';
@@ -28,10 +28,11 @@ type RowProps<T extends Transfer> = TransferCalls<T> & { item: T; words: Transfe
 /** What is in the row of one file: its sign, its name, how far it has come and its buttons. */
 export function TransferRow<T extends Transfer>(props: RowProps<T>) {
   const { item, words, onCancel, onRetry, onRemove } = props;
-  const { name, detail, src, busy = false, progress, error } = item;
+  const { name, detail, src, busy = false, progress, done = false, error } = item;
   const own = useWords();
   const percent = new Intl.NumberFormat(useLocale(undefined), { style: 'percent' });
   const hasError = isShown(error) && !busy;
+  const isDone = done && !busy;
   const end = busy ? onCancel : onRemove;
   return (
     <>
@@ -50,12 +51,18 @@ export function TransferRow<T extends Transfer>(props: RowProps<T>) {
         <span className={s['name']}>{name}</span>
         {hasError ? (
           <span className={s['error']}>{error}</span>
-        ) : isShown(detail) || (busy && progress !== undefined) ? (
+        ) : isShown(detail) || isDone || (busy && progress !== undefined) ? (
           <span className={s['detail']}>
             {detail}
             {busy && progress !== undefined ? (
               // The bar says it to screen readers
               <span aria-hidden="true">{percent.format(progress)}</span>
+            ) : null}
+            {isDone ? (
+              <span className={s['done']}>
+                <Icon name={CheckIcon} size="s" />
+                {words.done}
+              </span>
             ) : null}
           </span>
         ) : null}

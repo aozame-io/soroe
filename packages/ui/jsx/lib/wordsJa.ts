@@ -116,6 +116,7 @@ export const ja: Words = {
   loadMore: 'もっと見る',
   uploaded: (name) => `${name}をアップロードしました`,
   uploading: (name) => `${name}をアップロード中`,
+  uploadDone: 'アップロード済み',
   cancelUpload: (name) => `${name}のアップロードをやめる`,
   frameFailed: 'ページを読み込めませんでした。',
   frameOpen: '新しいタブで開く',

@@ -1,7 +1,7 @@
 /** What `UploadList`, `DownloadList` and `DownloadStatus` share: a file on its way, and its end. */
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
-/** A file: waiting for nothing, on its way (`busy`), or not arrived (`error`). */
+/** A file: only chosen, on its way (`busy`), arrived (`done`), or not arrived (`error`). */
 export type Transfer = {
   id: string;
   /** The name of the file. */
@@ -14,6 +14,8 @@ export type Transfer = {
   busy?: boolean;
   /** How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar. */
   progress?: number;
+  /** It has arrived: a check says so. Left out, nothing is said of a file that has not started. */
+  done?: boolean;
   /** Why it did not arrive, for the user: `The connection was lost.` */
   error?: ReactNode;
 };
@@ -22,6 +24,8 @@ export type Transfer = {
 export type TransferWords = {
   going: (name: string) => string;
   arrived: (name: string) => string;
+  /** What stands in the row of one that arrived. */
+  done: string;
   stop: (name: string) => string;
 };
 

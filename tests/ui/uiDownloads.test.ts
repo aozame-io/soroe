@@ -128,6 +128,7 @@ describe('downloads as state', () => {
     end();
     await flush(60);
     expect(all('progress')).toEqual([]);
+    expect(one('.soroe-detail').textContent).toBe('2 MBDownloaded');
     expect(onArrive.mock.calls.map(([file, name]) => [file.size, name])).toEqual([
       [2_000_000, 'a.zip'],
     ]);
@@ -173,7 +174,7 @@ describe('downloads as state', () => {
     await flush(60);
     expect(get.mock.calls.map(([url]) => url)).toEqual(['/a.zip', '/a.zip']);
     get.mockRestore();
-    expect(state.items).toEqual([{ id: '1', name: 'a.zip', detail: '2 byte' }]);
+    expect(state.items).toEqual([{ id: '1', name: 'a.zip', detail: '2 byte', done: true }]);
     state.retry({ id: 'gone' });
     state.start(() => Promise.reject(new TypeError('offline')), 'b.zip');
     await flush(60);
@@ -228,6 +229,7 @@ describe('one download', () => {
     };
     expect(saidIn('ja')).toEqual(['a.zipをダウンロード中', 'a.zipのダウンロードをやめる']);
     expect(saidIn('zh-CN')).toEqual(['正在下载 a.zip', '取消下载 a.zip']);
+    expect([ui.ja.downloadDone, ui.zhHans.downloadDone]).toEqual(['ダウンロード済み', '已下载']);
     const ended = [ui.ja, ui.zhHans].map(({ downloaded }) => downloaded('a.zip'));
     expect(ended).toEqual(['a.zipをダウンロードしました', 'a.zip 已下载']);
   });
