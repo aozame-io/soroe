@@ -22,6 +22,7 @@ import { enMusic, type MusicWords } from './wordsMusic';
 import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
 import { enVideo, type VideoWords } from './wordsVideo';
+import { enViewers, type ViewerWords } from './wordsViewers';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
@@ -31,6 +32,7 @@ export type Words = ChatWords &
   CommentWords &
   EmojiWords &
   VoiceWords &
+  ViewerWords &
   MusicWords &
   DashboardWords &
   DownloadWords &
@@ -87,14 +89,6 @@ export type Words = ChatWords &
     copy: string;
     copied: string;
     done: string;
-    /** SortableList */
-    move: (title: string) => string;
-    moveUp: string;
-    moveDown: string;
-    moved: (title: string, place: number, count: number) => string;
-    /** Board: the buttons that take a card to the column beside, and what is said after a move. */
-    moveTo: (column: string) => string;
-    movedTo: (title: string, column: string, place: number, count: number) => string;
     /** Schedule */
     today: string;
     previousWeek: string;
@@ -172,6 +166,7 @@ export const en: Words = {
   ...enAssistant,
   ...enEmoji,
   ...enVoice,
+  ...enViewers,
   ...enMusic,
   ...enFiles,
   ...enInstall,
@@ -222,13 +217,6 @@ export const en: Words = {
   copy: 'Copy',
   copied: 'Copied',
   done: 'Done',
-  move: (title) => `Move ${title}`,
-  moveUp: 'Move up',
-  moveDown: 'Move down',
-  moved: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
-  moveTo: (column) => `Move to ${column}`,
-  movedTo: (title, column, place, count) =>
-    `${title}, ${column}, ${String(place)} of ${String(count)}`,
   today: 'Today',
   previousWeek: 'Previous week',
   nextWeek: 'Next week',

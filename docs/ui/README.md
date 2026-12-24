@@ -50,6 +50,7 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Navigation](./components/navigation.md)
 - [Data](./components/data.md)
 - [Files](./components/files.md)
+- [Viewers for CSV and JSON](./components/viewers.md)
 - [Comments on files](./components/comments.md)
 - [Drag and drop](./components/drag-and-drop.md)
 - [Dashboards](./components/dashboards.md)

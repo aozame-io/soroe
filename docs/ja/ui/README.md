@@ -49,6 +49,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [ナビゲーション](./components/navigation.md)
 - [データ](./components/data.md)
 - [ファイル](./components/files.md)
+- [CSV と JSON のビューアー](./components/viewers.md)
 - [ファイルへのコメント](./components/comments.md)
 - [ドラッグ&ドロップ](./components/drag-and-drop.md)
 - [ダッシュボード](./components/dashboards.md)
@@ -69,4 +70,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [時計とタイマー](./components/time.md)
 - [電卓](./components/calculator.md)
 
-<!-- translated from: 0e2c4595d1db -->
+<!-- translated from: c263b12732dc -->

@@ -19,6 +19,7 @@ import { zhHansMusic } from './wordsMusic';
 import { paletteZhHans } from './wordsPalette';
 import { zhHansTime } from './wordsTime';
 import { zhHansVideo } from './wordsVideo';
+import { zhHansViewers } from './wordsViewers';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
@@ -29,6 +30,7 @@ export const zhHans: Words = {
   ...zhHansAssistant,
   ...zhHansEmoji,
   ...zhHansVoice,
+  ...zhHansViewers,
   ...zhHansMusic,
   ...zhHansFiles,
   ...zhHansInstall,
@@ -76,13 +78,6 @@ export const zhHans: Words = {
   copy: '复制',
   copied: '已复制',
   done: '已完成',
-  move: (title) => `移动${title}`,
-  moveUp: '上移',
-  moveDown: '下移',
-  moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
-  moveTo: (column) => `移到${column}`,
-  movedTo: (title, column, place, count) =>
-    `${title}，${column}，第 ${String(place)} 项，共 ${String(count)} 项`,
   today: '今天',
   previousWeek: '上一周',
   nextWeek: '下一周',

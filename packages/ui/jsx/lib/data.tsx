@@ -28,8 +28,8 @@ export function DataList({ items }: DataListProps) {
 }
 
 export type CopyButtonProps = {
-  /** What is copied. */
-  text: string;
+  /** What is copied, or a function that makes it once the button is pressed. */
+  text: string | (() => string);
   /** Else `Copy`. */
   label?: string;
   /** Shown, and said, once it is done: `Copied`. */
@@ -49,7 +49,7 @@ export function CopyButton({ text, label, copiedLabel, onError }: CopyButtonProp
   }, [copied]);
   const copy = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(typeof text === 'string' ? text : text());
       setCopied(true);
     } catch (error) {
       onError?.(error);
