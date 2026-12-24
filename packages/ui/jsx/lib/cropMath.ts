@@ -30,7 +30,8 @@ const within = (value: number, low: number, high: number): number =>
 /** The same angle between -180 (not included) and 180. */
 export function angle(degrees: number): number {
   // As it is where it can stay: the sum below loses the last digit of some
-  if (degrees > -HALF && degrees <= HALF) return degrees;
+  // `+ 0` makes a -0 a 0: a number format writes the first as `-0`
+  if (degrees > -HALF && degrees <= HALF) return degrees + 0;
   const turned = ((degrees % 360) + 360) % 360;
   return turned > HALF ? turned - 360 : turned;
 }

@@ -134,6 +134,8 @@ oracle<Case>({
       ratio: 1,
       crop: { ...WHOLE, rotation: -149.27934608830853 },
     },
+    // Found by ORACLE_RUNS=1000 ORACLE_SEED=5: not turned at all, but a -0 that a mirror made a 0
+    { picture: { width: 1, height: 1 }, ratio: 1, crop: { ...WHOLE, rotation: -0 } },
   ],
   check: async ({ picture, ratio, crop }) => {
     const fitted = fit(crop, picture, ratio, MOST);
