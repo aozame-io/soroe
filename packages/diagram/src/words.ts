@@ -1,6 +1,7 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
 import type { AlignIconName } from './alignIcon';
 import type { DownloadKind } from './downloads';
+import type { LayoutWords } from './layoutWords';
 import type { ColorName } from './swatches';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
@@ -11,7 +12,7 @@ type ShapeWords = Readonly<Record<string, string>>;
 /** The names of what can stand at the end of a line. */
 type ArrowWords = Readonly<Record<string, string>>;
 
-export type DiagramWords = {
+export type DiagramWords = LayoutWords & {
   /** The name of the bar of buttons. */
   tools: string;
   select: string;
@@ -196,6 +197,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     downloads: { ...words.downloads, ...own.downloads },
     dashes: { ...words.dashes, ...own.dashes },
     lineUps: { ...words.lineUps, ...own.lineUps },
+    layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
     routes: { ...words.routes, ...own.routes },

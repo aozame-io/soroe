@@ -1,4 +1,5 @@
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
+import { LAYOUT_WORDS } from './layoutWords';
 import type { DiagramWords } from './words';
 
 export const en: DiagramWords = {
@@ -20,6 +21,7 @@ export const en: DiagramWords = {
   lock: 'Lock',
   unlockAll: 'Unlock everything',
   lineUp: 'Line up',
+  ...LAYOUT_WORDS.en,
   lineUps: {
     left: 'Align left edges',
     center: 'Align centers',

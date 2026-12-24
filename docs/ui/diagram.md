@@ -189,6 +189,25 @@ With nothing chosen, the format panel lists the layers of the page. New things g
 hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
 chosen, the same panel moves it to another layer.
 
+## Arranging by the lines
+
+With two or more shapes chosen, the buttons under “Arrange by the lines” find new places for them all at once:
+
+- “Flow down” and “Flow to the right” put each shape after those whose lines lead to it, in rows or in columns.
+  Where the lines go in a circle, some of them lead back.
+- “Rings around the first one” puts the shape where the lines begin in the middle, and the others on rings around it.
+- “One circle” puts all of them on a circle.
+- “Groups by their lines” brings together what many lines join, which shows the groups in a large drawing.
+- “Move apart what overlaps” only moves shapes that lie on each other or have less than 10 pixels
+  between them, by as little as it can.
+
+With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
+which keeps its size. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
+a line to such a shape counts as a line to the container.
+
+The lines between the shapes find new ways, without the corners that were put in by hand. Moving apart leaves those
+as they are. One press of “Undo” brings everything back.
+
 ## Containers
 
 A container holds shapes under a title: a lane of a flow, for example, or the parts of a system. The list of shapes
@@ -330,7 +349,7 @@ The ways of the lines are worked out by a small program in WebAssembly, which is
 to put anywhere. A page whose Content-Security-Policy names `script-src` has to allow it with `'wasm-unsafe-eval'`.
 
 Without it, and in a browser that cannot start the program, the editor works all the same, but lines go around their
-own two shapes only. The files stay as they are.
+own two shapes only, and “Groups by their lines” takes longer in a large drawing. The files stay as they are.
 
 ## On a server
 

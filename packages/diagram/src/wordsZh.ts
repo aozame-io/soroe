@@ -1,4 +1,5 @@
 /** The words of the editor in Chinese (words.ts). */
+import { LAYOUT_WORDS } from './layoutWords';
 import type { DiagramWords } from './words';
 
 export const zh: DiagramWords = {
@@ -20,6 +21,7 @@ export const zh: DiagramWords = {
   lock: '锁定',
   unlockAll: '全部解锁',
   lineUp: '对齐',
+  ...LAYOUT_WORDS.zh,
   lineUps: {
     left: '左对齐',
     center: '水平居中',
