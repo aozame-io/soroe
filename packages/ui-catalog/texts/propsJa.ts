@@ -1640,6 +1640,18 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'すべてのキーで呼ばれます。入力欄がなくても呼ばれるので、ゲームや、アプリが自分で処理するキーに使えます。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '1 行の欄で確定のキーがすること。渡さないときは欄のフォームを送ります。',
+  'Its name for screen readers. Left out, `Calculator` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「電卓」になります。',
+  'The number it starts with, such as what stands in the field it was opened from.':
+    '最初に出す数。開いた元の入力欄に入っている数などを渡します。',
+  'Called at each `=` with the result, as a number and as text with all its digits (`"0.3"`).':
+    '`=` のたびに呼ばれます。結果を数値と、すべての桁が入った文字列（`"0.3"`）で受け取ります。',
+  'Adds a button that gives the app the number and its text. A sum that waits for `=` is done first.':
+    '数値とその文字列をアプリに渡すボタンを足します。`=` を待っている計算は先に済ませます。',
+  'The text of that button. Left out, `Use this number` in the language of the app.':
+    'そのボタンの文字。省くと、アプリの言語の「この数を使う」になります。',
+  'The language of the digits, the point and the grouping. Left out, the language of the app.':
+    '数字、小数点、桁区切りの言語。省くと、アプリの言語になります。',
   'The label. Left out only where something else names it, as the title of a `SettingRow`.':
     'ラベル。省くのは、`SettingRow` の題名のように、ほかのものが名前を付けるときだけです。',
   'What the setting is, in a few words.': '何の設定かを短い言葉で書きます。',

@@ -260,4 +260,5 @@ export const ja = {
   'Actions for Call Ada': '「エイダに電話する」の操作',
   'Until the new year': '新年まで',
   'Until the sale': 'セールまで',
+  Calculator: '電卓',
 };

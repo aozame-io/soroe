@@ -1574,6 +1574,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'Its name for screen readers. Left out, `Calculator` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计算器”。',
+  'The number it starts with, such as what stands in the field it was opened from.':
+    '开始时显示的数，例如打开它的输入框里的数。',
+  'Called at each `=` with the result, as a number and as text with all its digits (`"0.3"`).':
+    '每次按 `=` 时调用，得到结果的数值和包含全部位数的文本（`"0.3"`）。',
+  'Adds a button that gives the app the number and its text. A sum that waits for `=` is done first.':
+    '添加一个按钮，把数值和它的文本交给应用。还在等 `=` 的计算会先算完。',
+  'The text of that button. Left out, `Use this number` in the language of the app.':
+    '这个按钮的文字。省略时为应用语言中的“使用这个数”。',
+  'The language of the digits, the point and the grouping. Left out, the language of the app.':
+    '数字、小数点和分组所用的语言。省略时为应用的语言。',
   'The label. Left out only where something else names it, as the title of a `SettingRow`.':
     '标签。仅当有其他内容为它命名时才省略，例如 `SettingRow` 的标题。',
   'What the setting is, in a few words.': '用几个词说明这是什么设置。',

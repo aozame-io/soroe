@@ -152,6 +152,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Time until a moment': 'ある時点までの残り',
   Stopwatch: 'ストップウォッチ',
   'Timer that counts down': '数え下ろすタイマー',
+  Calculator: '電卓',
   'Line of a player': '再生位置の線',
   'Volume of a player': 'プレイヤーの音量',
   'Bar of a music player': '音楽プレイヤーのバー',
