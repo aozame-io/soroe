@@ -6,6 +6,8 @@ import { keepWhileTyping, renderControls } from '../../controls/controls';
 import type { App } from '../app';
 import { Dom } from '../canvas/view';
 import { state } from '../state';
+import { Awaited } from './awaited';
+import { isAwaited } from './isAwaited';
 import { SaveBar } from './saveBar';
 import { canSave } from './saveStory';
 
@@ -36,6 +38,7 @@ function controls(app: App): HTMLElement {
 export function ControlsPanel({ app }: { app: App }) {
   if (state.error !== undefined && Object.keys(state.argTypes).length === 0)
     return <ErrorBox>{state.error.message}</ErrorBox>;
+  if (isAwaited()) return <Awaited />;
   return (
     <div class={s['controls-view']}>
       <Dom node={controls(app)} />

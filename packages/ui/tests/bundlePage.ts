@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import type { Framework } from '../build';
+import { unstyled, unstyledEntry, type Framework } from '../build';
 
 /** The page fixture with the compiled components of `dir`, as a script that sets `window.ui`. */
 export async function bundlePage(framework: Framework, dir: string): Promise<string> {
@@ -9,11 +9,12 @@ export async function bundlePage(framework: Framework, dir: string): Promise<str
     define: { 'process.env.NODE_ENV': '"production"' },
     conditions: [framework],
     plugins: [
+      unstyled,
       {
         name: 'compiled-components',
         setup(build) {
           build.onResolve({ filter: /\/jsx\/index$|^@soroe\/ui\/preact$/u }, () => ({
-            path: join(dir, `${framework}.server.js`),
+            path: unstyledEntry(dir, framework),
           }));
           // The compiled file is in a temp folder, without node_modules
           build.onResolve({ filter: /^(?:preact|react|hono)(?:\/|$)/u }, ({ path }) => ({

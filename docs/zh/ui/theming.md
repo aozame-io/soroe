@@ -162,6 +162,7 @@ export default function OwnLook() {
 - `--soroe-control-s`、`--soroe-control-m`、`--soroe-control-l`、`--soroe-control-xl`：控件高度，24、28、32、40px
 - `--soroe-shadow-s`、`--soroe-shadow-m`：阴影
 - `--soroe-motion-fast`、`--soroe-motion-slow`、`--soroe-motion-loop`：动画时长。对于在系统中选择减少动态效果的用户，全部为 0
+- `--soroe-motion-wait`：显示“加载中”之前等待的时长，0.3 秒。对于选择减少动态效果的用户也保持不变
 
 在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)的令牌页面可以看到所有变量和它们的值。`--soroe-base-*` 是这些名称背后的原始颜色，会在没有通知的情况下改变，请不要使用。
 
@@ -232,4 +233,4 @@ export default function OwnButtons() {
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: 089aad55817f -->
+<!-- translated from: 2d9dd5b14279 -->

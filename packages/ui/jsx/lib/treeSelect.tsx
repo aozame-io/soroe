@@ -9,33 +9,38 @@ import { Icon } from '../icon';
 import { lookOf, type LookProps } from '../look';
 import { Tree } from '../tree';
 import type { TreeItem } from '../treeNav';
+import { useWords } from './context';
 import { FormValue } from './formValue';
+import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 import { AUTO, holdPopover } from './popup';
 import { findInTree } from './treePath';
 
 import f from '../../src/field.module.css';
 import s from './choose.module.css';
 
-export type TreeSelectProps = LookProps & {
-  /** Given by a `FormField`. */
-  id?: string;
-  'aria-label'?: string;
-  'aria-describedby'?: string | undefined;
-  invalid?: boolean;
-  required?: boolean;
-  disabled?: boolean;
-  /** The tree to choose from. An item with `children` holds others. */
-  items: readonly TreeItem[];
-  /** The id of what is chosen. */
-  value: string | undefined;
-  onChange: (value: string) => void;
-  /** Shown while nothing is chosen: `Choose a folder`. */
-  placeholder: string;
-  /** Only an item that holds no others can be chosen. One that does opens and closes. */
-  leavesOnly?: boolean;
-  /** Its name in a form that is sent. */
-  name?: string;
-};
+export type TreeSelectProps = LookProps &
+  LoadProps & {
+    /** Given by a `FormField`. */
+    id?: string;
+    'aria-label'?: string;
+    'aria-describedby'?: string | undefined;
+    invalid?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    /** The tree to choose from. An item with `children` holds others. */
+    items: readonly TreeItem[];
+    /** The id of what is chosen. */
+    value: string | undefined;
+    onChange: (value: string) => void;
+    /** Shown while nothing is chosen: `Choose a folder`. */
+    placeholder: string;
+    /** Only an item that holds no others can be chosen. One that does opens and closes. */
+    leavesOnly?: boolean;
+    /** Its name in a form that is sent. */
+    name?: string;
+  };
 
 /**
  * One item out of a tree: a folder to move a file to, a category with categories in it. The tree
@@ -59,6 +64,7 @@ export function TreeSelect(props: TreeSelectProps) {
     style,
   } = props;
   const popupId = useId();
+  const state = loadState(useWords(), props);
   const popupRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const chosen = findInTree(items, value);
@@ -124,7 +130,10 @@ export function TreeSelect(props: TreeSelectProps) {
           onExpand={(next) => setExpanded(next)}
           selected={value}
           onSelect={choose}
+          aria-busy={state.busy}
         />
+        <LoadLine state={state} onRetry={props.onRetry} />
+        <VisuallyHidden status>{isOpen ? state.said : null}</VisuallyHidden>
       </div>
       <FormValue name={name} value={value ?? ''} disabled={disabled} />
     </span>

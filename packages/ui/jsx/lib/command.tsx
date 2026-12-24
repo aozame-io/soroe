@@ -17,6 +17,8 @@ import {
 import { useWords } from './context';
 import { inputOf, type FieldEvent } from './input';
 import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 import { optionId } from './optionId';
 import { Options } from './options';
 
@@ -28,7 +30,7 @@ export type Command = ListItem & {
   keys?: string;
 };
 
-export type CommandPaletteProps = {
+export type CommandPaletteProps = LoadProps & {
   /** What the `opens` of a `Button` names. For a shortcut of the app, call `showModal()` on it. */
   id: string;
   /** `Commands` */
@@ -49,9 +51,11 @@ export function CommandPalette({
   searchLabel,
   commands,
   countText,
+  ...load
 }: CommandPaletteProps) {
   const words = useWords();
   const countOf = countText ?? words.found;
+  const state = loadState(words, load);
   const listId = useId();
   const [text, setText] = useState('');
   const [active, setActive] = useState<string | undefined>(undefined);
@@ -70,6 +74,8 @@ export function CommandPalette({
     else if (e.key === 'Enter') {
       const command = shown.find((item) => item.id === at);
       if (command !== undefined) run(command);
+      // Nothing to run and an error showing: the way to try again without a mouse
+      else if (state.isFailed) load.onRetry?.();
     } else return;
     takeKey(e);
   };
@@ -105,18 +111,22 @@ export function CommandPalette({
         id={listId}
         className={s['list']}
         aria-label={title}
+        aria-busy={state.busy}
         items={shown}
         active={at}
         selected={[]}
         onChoose={run}
         after={shortcut}
       />
-      {shown.length === 0 ? (
+      <LoadLine state={state} onRetry={load.onRetry} />
+      {shown.length === 0 && state.said === null ? (
         <div className={s['none']} aria-hidden="true">
           {countOf(0)}
         </div>
       ) : null}
-      <VisuallyHidden status>{text === '' ? null : countOf(shown.length)}</VisuallyHidden>
+      <VisuallyHidden status>
+        {state.said ?? (text === '' ? null : countOf(shown.length))}
+      </VisuallyHidden>
     </Dialog>
   );
 }

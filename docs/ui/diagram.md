@@ -1,0 +1,231 @@
+# Diagram editor
+
+`@soroe/diagram` is an editor for diagrams in the look of Soroe UI: shapes that are joined by lines, on one page
+or several, opened and saved as `.drawio` files. It is a package of its own, so an app without diagrams carries
+none of it.
+
+> `@soroe/diagram` is not on npm yet, and its name may still change. Until its first version it is in the
+> repository, in `packages/diagram`.
+
+```sh
+bun add @soroe/diagram @soroe/ui
+```
+
+```tsx file=src/Plan.tsx
+import { DiagramEditor, newDiagram, writeDrawio } from '@soroe/diagram/react';
+
+export default function Plan() {
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      defaultDiagram={newDiagram('Sign in')}
+      onSave={(diagram) => {
+        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(diagram) });
+      }}
+    />
+  );
+}
+```
+
+The [catalog](https://aozame-io.github.io/soroe/demo/ui/) shows the editor with a small flow, empty, and to look
+at only.
+
+## Opening and saving
+
+`readDrawio` reads a file and `writeDrawio` writes one. In between, the drawing is a value that never changes: an
+edit makes a new one, and `onChange` passes it on, once for each step that can be undone and not while something is
+dragged.
+
+```tsx file=src/OpenPlan.tsx
+import { DiagramEditor, readDrawio, writeDrawio, type Diagram } from '@soroe/diagram/react';
+import { useEffect, useState } from 'react';
+
+export default function OpenPlan() {
+  const [diagram, setDiagram] = useState<Diagram>();
+  useEffect(() => {
+    const open = async () => {
+      const answer = await fetch('/plan.drawio');
+      setDiagram(await readDrawio(await answer.text()));
+    };
+    void open();
+  }, []);
+  if (diagram === undefined) return <p>Loading…</p>;
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      diagram={diagram}
+      onChange={setDiagram}
+      onSave={(now) => {
+        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(now) });
+      }}
+    />
+  );
+}
+```
+
+With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call it. The same menu opens a file from the
+device and downloads the drawing as `.drawio` or the page as SVG; `name` is the name of those files.
+
+`readDrawio` takes a `.drawio` file, also with compressed pages, a page alone (`<mxGraphModel>`), and an SVG that
+carries its drawing. For anything else it throws a `DiagramError`.
+
+## What is kept in a file
+
+What this editor does not know stays in the file. Saving a file without an edit gives the same elements and
+attributes back, and an edit changes only the things it is about.
+
+Some of it looks different here than in the program the file comes from:
+
+- Shapes from libraries, such as the icons of cloud services, are drawn as rectangles with their text.
+- Pictures are shown when they are inside the file. One that is only linked to is not fetched.
+- A label with several looks in it (one bold word, for example) becomes one look when its text is edited here.
+- Hand-drawn style and formulas are drawn as plain shapes and text.
+
+## With a mouse
+
+| To do this                      | Do this                                                                    |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| Add a shape                     | Press it in the list, or drag it to its place                              |
+| Join two shapes                 | Choose one and drag from the arrow beside it to the other                  |
+| Add a joined shape              | Press the arrow beside a shape                                             |
+| Write on a shape or a line      | Double-click it; Esc or a press elsewhere ends it                          |
+| Add a text                      | Double-click an empty place                                                |
+| Choose several                  | Drag a frame around them, or hold Shift                                    |
+| Move a copy                     | Hold Alt while you drag                                                    |
+| Move along one axis             | Hold Shift while you drag                                                  |
+| Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines           |
+| Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays              |
+| Move the view                   | The wheel, the middle button, or Space and drag                            |
+| Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there |
+
+A line that ends at a shape follows it, and finds its way around the two shapes. Let go near the middle of a side,
+it stays fixed there. A line that you let go beside every shape ends at that point.
+
+While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
+shows with which.
+
+On a touch screen a tap chooses, and what is chosen can then be dragged. One finger on anything else moves the
+view, and two fingers zoom.
+
+## Bending a line
+
+A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece
+across, and the dot in the middle of a straight piece to make a corner there. A corner that you drag back to the
+straight way is gone. The dot below its text moves the text along the line, or beside it.
+
+The format panel does the same without a mouse. “Way of the line” has the place of each corner in numbers, and
+buttons that add a corner, turn the line around, and let it find its own way again.
+
+## Lining up, groups and layers
+
+With two or more things chosen, the buttons at the top of the format panel line up their edges or middles, make the
+gaps between them equal (from three on), or give them one size. They go by the outermost edges of what is chosen,
+and the size is that of the largest.
+
+The menu “Order and groups” makes a group and takes it apart. A press chooses the whole group, and a second press
+the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
+everything”.
+
+With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
+hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
+chosen, the same panel moves it to another layer.
+
+## Containers
+
+A container holds shapes under a title: a lane of a flow, for example, or the parts of a system. The list of shapes
+has one with its title on top and one with its title on the left side. Any other shape becomes a container with “Holds
+shapes” in the format panel.
+
+Drag a shape over a container, and an outline shows that it would go in; let go beside it, and the shape comes out.
+What lies in a container moves with it, is copied with it, and is deleted with it. Take hold of the container by its
+title: a press below that is for what lies in it.
+
+The sign at the title folds a container to its title and opens it again. A line to something in a folded container ends
+at the container for that time.
+
+Without a mouse, choose a shape and pick its container under “Lies in” in the format panel. The panel also folds a
+container, and has the side and the size of its title and the color below it. The size of a container does not follow
+what lies in it: make it larger yourself when you need room.
+
+## Finding your way
+
+Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
+the next one, Shift+Enter to the one before, and Esc closes the search. What is hidden or locked is not found.
+
+“Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
+move the view.
+
+## The keyboard
+
+Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing.
+
+| Key                        | What it does                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| Enter                      | Chooses the first shape, then writes on the one that is chosen    |
+| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page |
+| Arrow keys                 | Move by one step of the grid, with Shift by 1                     |
+| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                     |
+| F2, or a letter            | Writes on the chosen shape                                        |
+| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing  |
+| Delete, Backspace          | Takes away what is chosen, with the lines that end there          |
+| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                        |
+| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                  |
+| Ctrl+D, Ctrl+A             | Duplicate, choose everything                                      |
+| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                         |
+| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                    |
+| Ctrl+L                     | Locks what is chosen                                              |
+| Ctrl+F                     | Finds a text                                                      |
+| Shift+1                    | Shows everything                                                  |
+
+On a Mac, ⌘ is used in place of Ctrl. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
+that opens the field itself comes before the input method. Copies go through the clipboard as the text of a
+`.drawio` file.
+
+A screen reader reads what is chosen, with its text and its place among the others.
+
+## To look at only
+
+`readOnly` leaves the zoom, the overview, the search, the pages and the downloads, and takes the rest away.
+
+```tsx file=src/Shown.tsx
+import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
+
+export default function Shown({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Sign-in flow" diagram={diagram} readOnly />;
+}
+```
+
+## A picture without the editor
+
+`drawSvg` gives a page as the text of an SVG file. It also runs on a server, where the widths of texts are
+estimated, since there are no fonts to measure; `measure` takes a function of your own.
+
+```ts file=picture.ts
+import { drawSvg, readDrawio } from '@soroe/diagram/react';
+
+const drawing = await readDrawio(await Bun.file('plan.drawio').text());
+await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
+```
+
+## Size, words and theme
+
+The editor is 640 pixels high unless `className` gives it another height. Below a width of 720 pixels the list of
+shapes and the format panel lie over the drawing, and are closed at first.
+
+The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
+`words` replaces single words: `words={{ save: 'Publish' }}`. The panels follow the theme. The page stays white in
+the dark theme too, because the colors of a drawing are those of its file.
+
+## On a server
+
+The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
+bundler for CSS puts `<DiagramStyles />` on the page once. A page without a build links `@soroe/diagram/styles.css`
+after `@soroe/ui/styles.css`.
+
+## Not here yet
+
+Lines that go around other shapes, libraries of shapes, PNG and PDF, and working on a drawing together.
+
+## Props
+
+<!-- props: DiagramEditorProps -->
