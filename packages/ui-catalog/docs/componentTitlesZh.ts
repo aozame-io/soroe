@@ -114,6 +114,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Place to drop files': '拖放文件的区域',
   'Files of a storage': '存储中的文件',
   'File over the whole window': '占满窗口的文件',
+  'What is in a file': '文件的内容',
   'Sign of a file': '文件的图标',
   'Bar for what is chosen': '所选内容的操作栏',
   'Files that are being sent': '正在上传的文件',
