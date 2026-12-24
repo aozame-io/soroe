@@ -1,5 +1,6 @@
 /** What is chosen, in words: said to a screen reader as the choice changes. */
 import type { Editor } from './editor/editor';
+import { targetOf } from './file/address';
 import { plain, type Thing } from './model';
 import type { DiagramWords } from './words';
 
@@ -14,10 +15,11 @@ export function describe(editor: Editor, words: DiagramWords): string {
   if (only === undefined) return words.nothingChosen;
   if (chosen.length > 1) return words.chosenMany(chosen.length);
   const all = editor.page().things.filter((thing) => thing.kind !== 'layer');
-  return words.chosen({
+  const said = words.chosen({
     name: nameOf(only, words),
     text: plain(only.text).replaceAll('\n', ' '),
     at: all.findIndex((thing) => thing.id === only.id) + 1,
     count: all.length,
   });
+  return targetOf(only.link) === undefined ? said : `${said}, ${words.hasLink}`;
 }

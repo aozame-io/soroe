@@ -1,5 +1,5 @@
 /** A page as it is drawn: where everything is, the ways of the lines, and the marks. */
-import { add, boxAround, sameBox, type Box, type Point } from '../canvas/geometry';
+import { add, boxAround, sameBox, wholeTurn, type Box, type Point } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import { answersAfter, changesIn, type Changes } from '../lines/changes';
 import { askedAgain, askingFor, obstaclesOf, type Asked, type Obstacles } from '../lines/obstacles';
@@ -17,7 +17,11 @@ import {
   type Family,
   type Placed,
 } from '../shapes/place';
+import { ruledThings } from '../shapes/ruling';
+import { sameSaid, saidOf, type Said } from '../shapes/saying';
 import { edgesOf, sameEdges } from '../shapes/tableEdges';
+import { colored } from './dark';
+import { measureOn } from './text';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
 export type Laid = {
@@ -27,6 +31,10 @@ export type Laid = {
   readonly from: Placed | undefined;
   readonly to: Placed | undefined;
   readonly origin: Point;
+  /** What it says, when that is not what is written on it. */
+  readonly said: Said | undefined;
+  /** How it looks by the rules of the page, when that is not how it is made. */
+  readonly ruled: Line | undefined;
   /** What a line that goes around shapes asked about them. */
   readonly asked: readonly Asked[] | undefined;
 };
@@ -94,9 +102,11 @@ function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions):
     if (now === undefined) return undefined;
     const known = marked.get(now);
     if (known !== undefined) return known;
-    const made = 'line' in now ? lineMark(now.line, now.points, options) : shapeMark(now, options);
-    marked.set(now, made);
-    return made;
+    const [thing, made] =
+      'line' in now ? [now.line, lineMark(now, options)] : [now.shape, shapeMark(now, options)];
+    const drawn = colored(made, options.colors ?? 'light', thing.kept);
+    marked.set(now, drawn);
+    return drawn;
   };
   let all: readonly Mark[] | undefined;
   return {
@@ -110,18 +120,28 @@ function withMarks(laid: Omit<Scene, 'markOf' | 'marks'>, options: DrawOptions):
 }
 
 /** Lays the page out, ready to be drawn. What did not change since `before` is taken from there. */
-export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene {
+export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
+  // With and without formulas, the same text looks different
+  const before = (last?.page.math === true) === (page.math === true) ? last : undefined;
   const family = familyOf(page.things);
+  const looking = familyOf(ruledThings(page));
   const order = painted(family);
   const placed = new Map<string, Placed>();
   const lines = new Map<string, Laid>();
   const place = (shape: Shape): Placed => {
     const at = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
-    const edges = edgesOf(family, shape);
-    const now = edges === undefined ? at : { ...at, edges };
+    const drawn = looking.byId.get(shape.id);
+    const ruled = drawn === shape || drawn?.kind !== 'shape' ? undefined : drawn;
+    const edges = edgesOf(looking, ruled ?? shape);
     const was = before?.placed.get(shape.id);
+    const said = sameSaid(was?.said, saidOf(family, page, shape));
+    const isPlain = edges === undefined && said === undefined && ruled === undefined;
+    const rotation = wholeTurn(at.rotation + (ruled ?? shape).rotation - shape.rotation);
+    const now: Placed = isPlain ? at : { ...at, rotation, edges, said, ruled };
     const isSame =
       was?.shape === shape &&
+      was.ruled === ruled &&
+      was.said === said &&
       was.rotation === now.rotation &&
       sameBox(was.box, now.box) &&
       sameEdges(was.edges, edges);
@@ -188,6 +208,9 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     };
     const ends = [from ?? settled.from.point, to ?? settled.to.point];
     const was = before?.lines.get(line.id);
+    const said = sameSaid(was?.said, saidOf(family, page, line));
+    const look = looking.byId.get(line.id);
+    const ruled = look === line || look?.kind !== 'line' ? undefined : look;
     const by = was === undefined ? undefined : movedBy(was, { line, from, to, origin });
     if (before !== undefined && was !== undefined && by !== undefined) {
       const asked =
@@ -196,13 +219,14 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
           askedAgain(obstacles(), line, { ends, asked: was.asked, by }));
       if (was.asked === undefined || asked !== undefined) {
         const points = by === ZERO ? was.points : was.points.map((point) => add(point, by));
-        lines.set(line.id, by === ZERO ? was : { line, points, from, to, origin, asked });
+        const isStill = by === ZERO && was.said === said && was.ruled === ruled;
+        lines.set(line.id, isStill ? was : { line, points, from, to, origin, asked, said, ruled });
         return;
       }
     }
     const asking = line.route === 'around' ? askingFor(obstacles(), line, ends) : undefined;
     const points = routeOf(settled, (id) => placed.get(id), asking?.walls);
-    lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked });
+    lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked, said, ruled });
   };
   const endsOnLine = (line: Line): boolean =>
     [line.from.thing, line.to.thing].some(
@@ -219,7 +243,8 @@ export function sceneOf(page: Page, options: DrawOptions, before?: Scene): Scene
     const old = was === undefined || was === now ? undefined : marked.get(was);
     if (old !== undefined && shiftOf(was, now) !== undefined) marked.set(now, movedMark(old, now));
   }
-  return withMarks({ page, family, order, placed, lines }, options);
+  const measure = measureOn(page, options.measure);
+  return withMarks({ page, family, order, placed, lines }, { ...options, measure });
 }
 
 /** The box around a thing as it is seen on the sheet. */

@@ -3,13 +3,15 @@ import type { Words } from './words';
 import { zhHansAssistant } from './wordsAssistant';
 import { zhHansCalc } from './wordsCalc';
 import { zhHansChat } from './wordsChat';
-import { zhHansCode } from './wordsCode';
+import { zhHansComments } from './wordsComments';
 import { zhHansCrop } from './wordsCrop';
 import { zhHansDashboard } from './wordsDashboard';
+import { zhHansDevice } from './wordsDevice';
 import { zhHansDownloads } from './wordsDownloads';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansFiles } from './wordsFiles';
+import { zhHansInstall } from './wordsInstall';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMessages } from './wordsMessages';
@@ -17,19 +19,23 @@ import { zhHansMusic } from './wordsMusic';
 import { paletteZhHans } from './wordsPalette';
 import { zhHansTime } from './wordsTime';
 import { zhHansVideo } from './wordsVideo';
+import { zhHansViewers } from './wordsViewers';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
   ...zhHansMessages,
-  ...zhHansCode,
   ...zhHansCrop,
+  ...zhHansComments,
   ...zhHansAssistant,
   ...zhHansEmoji,
   ...zhHansVoice,
+  ...zhHansViewers,
   ...zhHansMusic,
   ...zhHansFiles,
+  ...zhHansInstall,
   ...zhHansDashboard,
+  ...zhHansDevice,
   ...zhHansDownloads,
   ...zhHansMedia,
   ...zhHansVideo,
@@ -69,8 +75,6 @@ export const zhHans: Words = {
   menu: '菜单',
   skipToContent: '跳到正文',
   cancel: '取消',
-  copy: '复制',
-  copied: '已复制',
   done: '已完成',
   move: (title) => `移动${title}`,
   moveUp: '上移',

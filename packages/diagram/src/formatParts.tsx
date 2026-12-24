@@ -54,6 +54,7 @@ export function PlacePart({ editor, words, shape }: PanelProps & { shape: Shape 
   );
 }
 
+const FLOWS = ['dash', 'dot', 'ring'] as const;
 const ROUTES = ['straight', 'orthogonal', 'around'] as const;
 
 /** The way of lines, and what stands at their ends. */
@@ -93,12 +94,36 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
           onChange={(key) => set({ [end]: arrowOf(key, line[end]) })}
         />
       ))}
+      <ChooseRow
+        label={words.flow}
+        value={line.flow?.as ?? 'none'}
+        options={[
+          ['none', words.flows.none],
+          ['dash', words.flows.dash],
+          ['dot', words.flows.dot],
+          ['ring', words.flows.ring],
+        ]}
+        onChange={(to) => {
+          const as = FLOWS.find((one) => one === to);
+          // The time means something else for each of them, so it does not go over to another
+          set({ flow: as && { as, reverse: line.flow?.reverse ?? false } });
+        }}
+      />
+      {line.flow === undefined ? null : (
+        <Choice
+          type="checkbox"
+          checked={line.flow.reverse}
+          onChange={(reverse: boolean) => set({ flow: line.flow && { ...line.flow, reverse } })}
+        >
+          {words.flowReverse}
+        </Choice>
+      )}
     </section>
   );
 }
 
 /** The page, while nothing on it is chosen. */
-export function PagePart({ editor, words }: PanelProps) {
+export function PagePart({ editor, words, math }: PanelProps & { math: boolean }) {
   const page = editor.page();
   const set = (change: Partial<Page>, group?: string): void => {
     editor.edit((now) => ({ ...now, ...change }), group === undefined ? {} : { group });
@@ -109,6 +134,22 @@ export function PagePart({ editor, words }: PanelProps) {
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
       </Choice>
+      <Choice
+        type="checkbox"
+        checked={editor.state().whitePaper}
+        onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
+      >
+        {words.whitePaper}
+      </Choice>
+      {math ? (
+        <Choice
+          type="checkbox"
+          checked={page.math === true}
+          onChange={(on: boolean) => set({ math: on ? true : undefined })}
+        >
+          {words.formulas}
+        </Choice>
+      ) : null}
       <NumberRow
         label={words.gridSize}
         value={page.gridSize}

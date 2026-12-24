@@ -22,12 +22,6 @@
   overflow-wrap: anywhere;
 }
 
-.copy {
-  display: inline-flex;
-  gap: var(--soroe-space-m);
-  align-items: center;
-}
-
 .code {
   padding: 0 var(--soroe-space-xs);
   font-family: var(--soroe-font-mono);

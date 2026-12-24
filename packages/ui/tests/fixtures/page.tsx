@@ -15,6 +15,7 @@ import {
   TextField,
 } from '../../jsx/index';
 import { createAppGallery } from './appGallery';
+import { createAppHints } from './appHints';
 import { createBar } from './bar';
 import { createCodeGallery } from './codeGallery';
 import { createCropGallery } from './cropGallery';
@@ -30,6 +31,7 @@ type UseState = <T>(first: T) => [T, (next: T) => void];
 
 export function createPage(useState: UseState) {
   const AppGallery = createAppGallery(useState);
+  const AppHints = createAppHints(useState);
   const Bar = createBar(useState);
   const CodeGallery = createCodeGallery(useState);
   const CropGallery = createCropGallery(useState);
@@ -87,6 +89,7 @@ export function createPage(useState: UseState) {
         <ProviderGallery />
         <IconGallery />
         <AppGallery />
+        <AppHints />
         <CropGallery />
         <CodeGallery />
       </main>

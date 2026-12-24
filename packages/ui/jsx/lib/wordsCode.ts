@@ -1,4 +1,4 @@
-/** The words of the part that runs code. They are part of `Words` (./words.ts). */
+/** The words of the part that runs code. They are part of `ViewerWords` (./wordsViewers.ts). */
 export type CodeWords = {
   runCode: string;
   codeRunning: string;

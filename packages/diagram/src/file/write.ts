@@ -5,12 +5,14 @@
 import { sameBox, samePoint, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import type { Diagram, End, Line, Page, RichText, Shape, TextLook, Thing } from '../model';
+import { withAboutIn } from './about';
 import { colorOf } from './color';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { blank } from './fresh';
 import { writeHtml } from './html';
 import { styleOfNew } from './names';
 import { geometryOf, readCell } from './readCell';
+import { withRulesIn } from './rules';
 import { strangeOf } from './strange';
 import { NAME, parseStyle, patchStyle } from './style';
 import { el, elementsOf, withAttrs, writeXml, type XmlElement, type XmlNode } from './xml';
@@ -122,6 +124,14 @@ function styleFor(style: string, before: Thing, now: Thing): string {
   return patchStyle(style, { ...gone, ...form, ...changes });
 }
 
+/** A cell alone has no place for a link or data: an `object` around it carries them, with its text and its id. */
+function wrapped(cell: XmlElement, thing: Thing): XmlElement {
+  const about = withAboutIn({}, {}, thing);
+  if (Object.keys(about).length === 0) return cell;
+  const inside = withAttrs(cell, { id: undefined, value: undefined });
+  return el('object', { label: cell.attrs['value'] ?? '', ...about, id: thing.id }, [inside]);
+}
+
 function elementOf(thing: Thing): XmlElement {
   const kept = thing.kept ?? blank(thing);
   const before = readCell(kept);
@@ -160,9 +170,10 @@ function elementOf(thing: Thing): XmlElement {
       ...cell,
       children: [...cell.children.filter((node) => node !== geometry), moved],
     };
-  if (kept.around === undefined) return cell;
+  if (kept.around === undefined) return wrapped(cell, thing);
   const inside = kept.around.children.map((node) => (node === kept.cell ? cell : node));
-  return withAttrs({ ...kept.around, children: inside }, owner);
+  const { attrs: own } = withAttrs(kept.around, owner);
+  return { ...kept.around, attrs: withAboutIn(own, before, thing), children: inside };
 }
 
 function pageElement(page: Page): XmlElement {
@@ -205,11 +216,12 @@ function pageElement(page: Page): XmlElement {
     strange.delete(element);
     return found.flatMap((one) => ['\n', one]);
   };
-  const rows: XmlNode[] = hasTop ? [] : ['\n', el('mxCell', { id: base })];
+  const rows: XmlNode[] = hasTop ? [] : ['\n', withRulesIn(el('mxCell', { id: base }), page.rules)];
   rows.push(...behind(undefined));
   // A line of the file for each thing: what changed can be seen in a version control system
   for (const thing of things) {
-    rows.push('\n', elementOf(thing));
+    const element = elementOf(thing);
+    rows.push('\n', hasTop && thing === top ? withRulesIn(element, page.rules) : element);
     if (thing.kept !== undefined) rows.push(...behind(thing.kept.around ?? thing.kept.cell));
   }
   const root = el('root', kept.root?.attrs ?? {}, rows);
@@ -226,6 +238,9 @@ function pageElement(page: Page): XmlElement {
       ...(colorOf(kept.model.attrs['background']) === page.background
         ? {}
         : { background: page.background }),
+      ...((kept.model.attrs['math'] === '1') === (page.math === true)
+        ? {}
+        : { math: page.math === true ? '1' : '0' }),
     },
   );
   const inside = replaced(elementsOf(kept.page), kept.model, model);

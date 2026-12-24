@@ -69,10 +69,18 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
   );
 }
 
-export type TextRowProps = { label: string; value: string; onChange: (value: string) => void };
+export type TextRowProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** Whether nothing is a value too. */
+  mayBeEmpty?: boolean;
+  /** The id of a `datalist` with what is offered. */
+  list?: string;
+};
 
-/** A name with what it is called before it. An empty field changes nothing. */
-export function TextRow({ label, value, onChange }: TextRowProps) {
+/** A name with what it is called before it. An empty field changes nothing, unless it `mayBeEmpty`. */
+export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: TextRowProps) {
   const ref = useRef<HTMLLabelElement>(null);
   useEffect(() => {
     const field = fieldIn(ref.current);
@@ -83,10 +91,11 @@ export function TextRow({ label, value, onChange }: TextRowProps) {
       <span className={s['name']}>{label}</span>
       <TextField
         className={s['words']}
+        list={list}
         defaultValue={value}
         onInput={(event: FieldEvent) => {
           const typed = valueOf(event).trim();
-          if (typed !== '') onChange(typed);
+          if (typed !== '' || mayBeEmpty) onChange(typed);
         }}
         onBlur={() => {
           const field = fieldIn(ref.current);

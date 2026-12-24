@@ -47,12 +47,17 @@ test('every component of React is for the browser, and a function for a server l
     );
   const all = await text('index.js');
   const index = all.split('\n').filter((line) => line !== '');
-  const components = index.filter((line) => /[{ ][A-Z][a-z]/u.test(line)).flatMap(from);
+  // The tags and the picture of a shared link are made on the server: they have no hooks and no handlers
+  const onServer = ['shareHead.js', 'shareImage.js', 'shareTags.js'];
+  const components = index
+    .filter((line) => /[{ ][A-Z][a-z]/u.test(line))
+    .flatMap(from)
+    .filter((file) => !onServer.includes(file));
   // Also the ones that lib/index….ts passes on
   expect(components).toContain('imageCrop.js');
   const texts = await Promise.all(components.map(text));
   expect(components.filter((_, i) => !(texts[i] ?? '').startsWith("'use client';"))).toEqual([]);
-  const loaded = new Set(['dates.js']);
+  const loaded = new Set(['dates.js', ...onServer]);
   for (const name of loaded) {
     // oxlint-disable-next-line no-await-in-loop -- 読んだファイルから、次に読むものが分かる
     const js = await text(name);

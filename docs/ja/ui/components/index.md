@@ -4,7 +4,7 @@
 
 ## 何かをする {#do-something}
 
-- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`: [ボタン](./buttons.md)
+- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`、`useCopy`: [ボタン](./buttons.md)
 - `Menu`（操作の一覧が開くボタン）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-list-of-actions)
 - `CommandPalette`（すべての操作を名前で探す）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#all-actions-by-name)
 - `Tool`、`ToolButton`、`ToolMenu`、`ToolSelect`、`ToolSeparator`: [ツールバー](./toolbars.md)
@@ -21,6 +21,7 @@
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
+- `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
 
 ## 選ぶ {#choose-something}
 
@@ -39,6 +40,7 @@
 - `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`: [知らせる](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
+- `InstallSteps`: [インストールできる Web アプリ](../installable.md#offer-to-install)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
@@ -56,6 +58,9 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
+- `FontViewer`: [フォント](./fonts.md)
+- `CsvViewer`、`JsonViewer`、`SheetView`: [CSV と JSON のビューアー](./viewers.md)
+- `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`: [ファイルへのコメント](./comments.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
@@ -68,6 +73,7 @@
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
 - `CodeRunner`、`runCode`: [コードを実行する](./code-runner.md)
+- `LinkCard`、`ShareTags`、`ShareImage`、`shareTags`、`shareTagsHtml`、`shareMarkdown`: [リンクのプレビュー](./links.md)
 - `SettingRow`、`UnsavedBar`: [設定画面](../screens/settings.md#a-row-for-each-setting)
 
 ## 再生する {#play-something}
@@ -83,4 +89,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 2fa463755207 -->
+<!-- translated from: a67d76e8d56a -->

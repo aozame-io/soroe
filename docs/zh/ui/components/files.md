@@ -201,6 +201,8 @@ export default function PreviewWithViewers({ files, open, onOpen }: Props) {
 - `view` 在一个有高度的框里绘制文件：请占满它，并在内部滚动。它是函数而不是组件，因此只能在它返回的组件里使用 Hook
 - 超过 `maxBytes` 的文件不会打开，省略时为 10 MB
 
+也有可以安装的查看器：[`@soroe/code`](../code.md#files) 的 `codeFiles` 打开代码、纯文本和补丁。
+
 `FileContent` 用查看器在页面中显示一个文件，例如放在详细信息旁边。
 
 <!-- props: FileContent -->
@@ -217,4 +219,4 @@ export default function PreviewWithViewers({ files, open, onOpen }: Props) {
 
 组件目录里有一个用这些组件搭建的示例：带有上级链接的文件夹、上传、共享、移动、回收站和预览。[复制它的文件](https://github.com/aozame-io/soroe/tree/main/packages/ui-catalog/stories/files)，并把你的请求写进 `useStorage.ts`。
 
-<!-- translated from: afc10e5b246a -->
+<!-- translated from: 8089259cff9e -->

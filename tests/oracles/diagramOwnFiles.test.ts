@@ -21,23 +21,28 @@ import {
   record,
   string,
   tuple,
+  uniqueArray,
   type Arbitrary,
 } from 'fast-check';
 
 import { readDiagram, writeDiagram } from '../../packages/diagram/src/file/open';
-import type {
-  Arrow,
-  Diagram,
-  End,
-  Layer,
-  Line,
-  Look,
-  Page,
-  RichText,
-  Shape,
-  TextLook,
-  Thing,
+import {
+  SKETCH_FILLS,
+  type Arrow,
+  type Diagram,
+  type End,
+  type Flow,
+  type Layer,
+  type Line,
+  type Look,
+  type Page,
+  type RichText,
+  type Shape,
+  type Sketch,
+  type TextLook,
+  type Thing,
 } from '../../packages/diagram/src/model';
+import { RULE_SIGNS, type Rule } from '../../packages/diagram/src/rule';
 import { oracle } from './oracle';
 
 const withId = (thing: Thing, i: number): Thing => ({ ...thing, id: `t${String(i)}` });
@@ -54,6 +59,13 @@ const name = constantFrom('a', 'size', 'constructor', '__proto__', 'x y');
 const color = constantFrom('#ff0000', '#000000', '#ffffff', 'red', 'rgb(1, 2, 3)');
 const point = record({ x: num, y: num });
 
+const sketch: Arbitrary<Sketch> = record({
+  fill: constantFrom(...SKETCH_FILLS),
+  gap: maybe(positive),
+  angle: maybe(num),
+  weight: maybe(positive),
+  jiggle: maybe(positive),
+});
 const look: Arbitrary<Look> = record({
   fill: maybe(color),
   gradient: maybe(color),
@@ -65,6 +77,7 @@ const look: Arbitrary<Look> = record({
   opacity: double({ min: 0, max: 1, noNaN: true }),
   rounded: boolean(),
   shadow: boolean(),
+  sketch: maybe(sketch),
 });
 const textLook: Arbitrary<TextLook> = record({
   size: positive,
@@ -94,7 +107,30 @@ const text: Arbitrary<RichText> = array(
   }),
   { maxLength: 3 },
 );
-const common = { text, hidden: boolean(), locked: boolean(), kept: constant(undefined) };
+const common = {
+  text,
+  hidden: boolean(),
+  locked: boolean(),
+  kept: constant(undefined),
+  link: maybe(words),
+  tooltip: maybe(words),
+  data: maybe(
+    uniqueArray(record({ name: constantFrom('a', 'owner', '担当', '__proto__'), value: words }), {
+      minLength: 1,
+      maxLength: 3,
+      selector: (one) => one.name,
+    }),
+  ),
+  placeholders: maybe(constant(true)),
+  unruled: maybe(constant(true)),
+};
+const rule: Arbitrary<Rule> = record({
+  property: words,
+  tags: maybe(words),
+  op: constantFrom(...RULE_SIGNS),
+  value: words,
+  style: dictionary(name, words, { maxKeys: 2 }),
+});
 const picture = constantFrom('data:image/png;base64,AAAA', 'data:image/svg+xml,%3Csvg/%3E');
 const layer: Arbitrary<Layer> = record({
   ...common,
@@ -132,6 +168,13 @@ const arrow: Arbitrary<Arrow> = record({
   size: positive,
   filled: boolean(),
 });
+const flow: Arbitrary<Flow> = record({
+  as: constantFrom('dash', 'dot', 'ring'),
+  reverse: boolean(),
+  time: maybe(positive),
+  count: maybe(positive),
+  size: maybe(positive),
+});
 const line: Arbitrary<Line> = record({
   ...common,
   kind: constant('line'),
@@ -144,6 +187,7 @@ const line: Arbitrary<Line> = record({
   curved: boolean(),
   start: arrow,
   end: arrow,
+  flow: maybe(flow),
   textAt: point,
   textBy: point,
   look,
@@ -161,6 +205,8 @@ const page: Arbitrary<Page> = record({
   grid: boolean(),
   gridSize: integer({ min: 1, max: 100 }),
   background: maybe(color),
+  math: maybe(constant(true)),
+  rules: maybe(array(rule, { maxLength: 3 })),
   kept: constant(undefined),
 });
 

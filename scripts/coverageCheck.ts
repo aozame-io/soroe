@@ -49,10 +49,10 @@ async function typeOnly(path: string, code: string): Promise<boolean> {
  * - bin/cli.js is the Node entry of the npm package: it only finds bun and re-runs src/cli.ts, and
  *   runs under Node in tests/install.ts (`mise run test:install`). Its logic lives in
  *   bin/locateBun.js and what that uses, which are counted.
- * - The design system, the icons, the charts, the map, the Markdown parts, the PDF viewer and the diagram editor are written once and bundled for React, Preact and
- *   hono/jsx (packages/ui/pack.ts, packages/icons/pack.ts, packages/charts/pack.ts, packages/maps/pack.ts, packages/markdown/pack.ts, packages/pdf/pack.ts, packages/diagram/pack.ts). What differs per framework is in these few
+ * - The design system, the icons, the charts, the map, the Markdown parts, the PDF viewer, the code viewer, the Office viewers and the diagram editor are written once and bundled for React, Preact and
+ *   hono/jsx (packages/ui/pack.ts, packages/icons/pack.ts, packages/charts/pack.ts, packages/maps/pack.ts, packages/markdown/pack.ts, packages/pdf/pack.ts, packages/code/pack.ts, packages/office/pack.ts, packages/diagram/pack.ts). What differs per framework is in these few
  *   lines of names. The tests of the packed packages (packages/ui/tests/pack.test.ts and
- *   jsx.test.ts, packages/icons/tests/icons.test.ts, packages/charts/tests/pack.test.ts, packages/maps/tests/pack.test.ts, packages/markdown/tests/pack.test.ts, packages/pdf/tests/browser.test.ts, packages/diagram/tests/browser.test.ts) bundle them and run the result for each
+ *   jsx.test.ts, packages/icons/tests/icons.test.ts, packages/charts/tests/pack.test.ts, packages/maps/tests/pack.test.ts, packages/markdown/tests/pack.test.ts, packages/pdf/tests/browser.test.ts, packages/code/tests/pack.test.ts, packages/office/tests/browser.test.ts, packages/diagram/tests/browser.test.ts) bundle them and run the result for each
  *   framework, in Chrome or in another process, where the coverage does not look.
  * - packages/addon-a11y/src/index.ts is one line that passes on `runAxe` (src/run.ts, counted).
  */
@@ -65,6 +65,12 @@ const NOT_COUNTED = new Set([
   'packages/pdf/src/runtime.hono.ts',
   'packages/pdf/src/runtime.preact.ts',
   'packages/pdf/src/runtime.react.ts',
+  'packages/code/src/runtime.hono.ts',
+  'packages/code/src/runtime.preact.ts',
+  'packages/code/src/runtime.react.ts',
+  'packages/office/src/runtime.hono.ts',
+  'packages/office/src/runtime.preact.ts',
+  'packages/office/src/runtime.react.ts',
   'packages/diagram/src/runtime.hono.ts',
   'packages/diagram/src/runtime.preact.ts',
   'packages/diagram/src/runtime.react.ts',

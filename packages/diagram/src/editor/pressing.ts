@@ -8,6 +8,7 @@ import type { Commands } from './commands';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
 import { moving } from './moving';
+import type { Guides } from './overlay';
 import { chosenBy, meant, thingAt } from './picking';
 import { aimAt } from './ports';
 
@@ -84,10 +85,26 @@ export function beginPress(
     return {
       pan: true,
       tap() {
+        if (fixed && id !== undefined && commands.follow(id)) return;
         editor.select(
           found === undefined ? [] : chosenBy(editor.scene(), selection, found, { adds: at.shift }),
         );
       },
     };
   return found === undefined ? framing(tools, at) : moving(tools, at, found);
+}
+
+/** A pointer over the drawing that is not pressed: what a line would begin at, or whether a click opens something. */
+export function hovered(
+  tools: DragTools,
+  commands: Commands,
+  { at, host, target }: { at: Pressed; host: HTMLElement; target: Guides['target'] },
+): void {
+  const { editor } = tools;
+  const { tool, view, fixed } = editor.state();
+  const on = fixed && tool !== 'hand' ? thingAt(at.target) : undefined;
+  host.toggleAttribute('data-link', on !== undefined && commands.hasLink(on));
+  if (tool !== 'line' || fixed) return;
+  const { over } = aimAt(editor.scene(), toSheet(view, at.at), { near: 0, grid: 0 });
+  if (over !== target) tools.guide({ target: over });
 }

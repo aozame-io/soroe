@@ -6,8 +6,11 @@ import type { Point } from '../canvas/geometry';
 import { begin, record, redo, settle, undo, type History } from '../canvas/history';
 import type { Selection } from '../canvas/selection';
 import type { View } from '../canvas/view';
+import { isDarkPage } from '../draw/dark';
+import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
-import type { Measure } from '../draw/text';
+import { withFormulas, type Measure } from '../draw/text';
+import type { DrawOptions } from '../draw/thingMarks';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { withText } from './edits';
 import { layerOf } from './layers';
@@ -24,6 +27,10 @@ export type EditorState = {
   /** The thing whose text is being typed. */
   readonly typing: string | undefined;
   readonly fixed: boolean;
+  /** Whether the paper is white in the dark theme too. */
+  readonly whitePaper: boolean;
+  /** Whether what flows along the lines stands still. */
+  readonly still: boolean;
   /** The layer that new things go into, while it can be seen and changed. */
   readonly layer: string | undefined;
 };
@@ -54,8 +61,11 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     tool: 'select',
     typing: undefined,
     fixed: false,
+    whitePaper: false,
+    still: false,
     layer: undefined,
   };
+  let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
   let bare: { page: Page; typing: string; shown: Page } | undefined;
@@ -86,11 +96,22 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     const { diagram: all } = now();
     return { ...all, pages: all.pages.map((one) => (one.id === next.id ? next : one)) };
   };
+  const isPlain = (): boolean => state.whitePaper || isDarkPage(page());
 
   return {
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    /** How wide a text is on this screen. */
+    measure,
+    /** Whether the colors are shown as they are in the file, whatever the theme is. */
+    isPlain,
+    /** What the styles of the canvas go by, as its `data-` attributes. */
+    signs: () => ({
+      tool: state.tool,
+      paper: isPlain() ? 'white' : 'theme',
+      flow: state.still ? 'still' : 'on',
+    }),
     layer: (): string => layerOf(page(), state.layer),
     selection: (): Selection => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
@@ -102,7 +123,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
           bare = { page: shown, typing, shown: withText(shown, typing, []) };
         ({ shown } = bare);
       }
-      if (scene?.page !== shown) scene = sceneOf(shown, { measure, live: true }, scene);
+      if (scene?.page !== shown) scene = sceneOf(shown, drawing, scene);
       return scene;
     },
     chosen(): Thing[] {
@@ -111,6 +132,14 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       return things.filter((thing) => selection.has(thing.id));
     },
     set,
+    /** Draws the formulas from now on. */
+    setFormulas(formulas: Formulas | undefined): void {
+      drawing = { ...drawing, measure: withFormulas(measure, formulas) };
+      scene = undefined;
+      onDraw();
+    },
+    /** What draws them, for a picture that is no part of the editor. */
+    formulas: (): Formulas | undefined => drawing.measure.formulas,
     select(selection: Selection): void {
       if (selection !== now().selection) aside({ selection });
     },
@@ -182,6 +211,6 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       boundsOfAll(sceneOf(other, { measure, live: false }), ids),
     /** The way that a line would have on another state of the page. */
     wayIn: (other: Page, id: string): readonly Point[] =>
-      sceneOf(other, { measure, live: true }, scene).lines.get(id)?.points ?? [],
+      sceneOf(other, drawing, scene).lines.get(id)?.points ?? [],
   };
 }

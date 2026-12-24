@@ -32,6 +32,7 @@ export function withTableLook(page: Page, ids: readonly string[], change: Partia
   const lines = {
     ...(strokeWidth === undefined ? {} : { strokeWidth }),
     ...(dash === undefined ? {} : { dash }),
+    ...('sketch' in change ? { sketch: change.sketch } : {}),
   };
   const next = withLook(withLook(page, ids, change), partsOf(page, ids), lines);
   if (!('fill' in change)) return next;

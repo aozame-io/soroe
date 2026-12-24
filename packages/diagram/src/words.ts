@@ -1,9 +1,13 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
+import type { AboutWords } from './aboutWords';
 import type { AlignIconName } from './alignIcon';
+import type { BpmnWords } from './bpmnWords';
 import type { DownloadKind } from './downloads';
+import type { EffectWords } from './effectWords';
 import type { FromTemplateWords } from './fromTemplateWords';
 import type { FromTextWords } from './fromTextWords';
 import type { LayoutWords } from './layoutWords';
+import type { RuleWords } from './ruleWords';
 import type { ColorName } from './swatches';
 import type { TableWords } from './tableWords';
 import type { Language } from './templates/template';
@@ -16,9 +20,13 @@ export type ShapeWords = Readonly<Record<string, string>>;
 /** The names of what can stand at the end of a line. */
 type ArrowWords = Readonly<Record<string, string>>;
 
-export type DiagramWords = FromTemplateWords &
+export type DiagramWords = AboutWords &
+  BpmnWords &
+  EffectWords &
+  FromTemplateWords &
   FromTextWords &
   LayoutWords &
+  RuleWords &
   TableWords & {
     /** The name of the bar of buttons. */
     tools: string;
@@ -117,6 +125,10 @@ export type DiagramWords = FromTemplateWords &
     grid: string;
     gridSize: string;
     background: string;
+    /** The check mark that keeps the paper white in the dark theme. */
+    whitePaper: string;
+    /** Whether the formulas on the page are drawn. */
+    formulas: string;
     /** The title over what is about shapes that hold others. */
     container: string;
     /** Before the name of the container that the chosen shapes are in. */
@@ -137,6 +149,7 @@ export type DiagramWords = FromTemplateWords &
     picture: string;
     /** None of the files that were pasted or let go is a picture. */
     noPicture: string;
+    noFormulas: string;
     ownShapes: string;
     keepShape: string;
     /** What a shape of one's own without a text is called. */
@@ -169,7 +182,9 @@ export type DiagramWords = FromTemplateWords &
     /** Other words that a shape is found by, such as what it stands for. */
     shapeUses: ShapeWords;
     /** The titles in the list of shapes. */
-    shapeKinds: Readonly<Record<'general' | 'containers' | 'flowchart' | 'uml' | 'arrows', string>>;
+    shapeKinds: Readonly<
+      Record<'general' | 'containers' | 'flowchart' | 'uml' | 'bpmn' | 'network' | 'arrows', string>
+    >;
     /** The field to look for a shape in, and what stands there when there is none. */
     findShape: string;
     noShape: string;
@@ -214,6 +229,16 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     layouts: { ...words.layouts, ...own.layouts },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
+    sketchFills: { ...words.sketchFills, ...own.sketchFills },
+    eventsAt: { ...words.eventsAt, ...own.eventsAt },
+    eventSigns: { ...words.eventSigns, ...own.eventSigns },
+    taskKinds: { ...words.taskKinds, ...own.taskKinds },
+    taskEdges: { ...words.taskEdges, ...own.taskEdges },
+    taskMarks: { ...words.taskMarks, ...own.taskMarks },
+    gatewayKinds: { ...words.gatewayKinds, ...own.gatewayKinds },
+    dataWays: { ...words.dataWays, ...own.dataWays },
+    flows: { ...words.flows, ...own.flows },
+    ruleSigns: { ...words.ruleSigns, ...own.ruleSigns },
     routes: { ...words.routes, ...own.routes },
     titleSides: { ...words.titleSides, ...own.titleSides },
     shapeNames: { ...words.shapeNames, ...own.shapeNames },

@@ -5,6 +5,7 @@
  */
 import type { Box, Point } from './canvas/geometry';
 import type { XmlElement } from './file/xml';
+import type { Rule } from './rule';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
 export type Run = {
@@ -18,6 +19,29 @@ export type Run = {
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];
+
+/** How the inside of a thing drawn by hand is filled. */
+export const SKETCH_FILLS = [
+  'hachure',
+  'cross-hatch',
+  'zigzag',
+  'zigzag-line',
+  'dashed',
+  'dots',
+  'solid',
+] as const;
+export type SketchFill = (typeof SKETCH_FILLS)[number];
+export type Sketch = {
+  readonly fill: SketchFill;
+  /** From one line of the filling to the next. Left out, it goes by the width of the outline, as `weight` does. */
+  readonly gap?: number | undefined;
+  /** In degrees, clockwise. Left out, the lines rise to the right. */
+  readonly angle?: number | undefined;
+  /** How wide the lines of the filling are. */
+  readonly weight?: number | undefined;
+  /** How much the hand shakes: 1 is as usual. */
+  readonly jiggle?: number | undefined;
+};
 
 export type Look = {
   /** A CSS color, or nothing for no fill. */
@@ -35,6 +59,8 @@ export type Look = {
   readonly opacity: number;
   readonly rounded: boolean;
   readonly shadow: boolean;
+  /** Drawn as if by hand. */
+  readonly sketch: Sketch | undefined;
 };
 
 export type TextLook = {
@@ -70,13 +96,29 @@ export type Kept = {
   readonly around: XmlElement | undefined;
 };
 
-type Common = {
+/** One thing that is known about a thing: `owner`, `Mika`. */
+export type Datum = { readonly name: string; readonly value: string };
+/** What is kept with a thing beside its text and its look. */
+export type About = {
+  /** Where a click leads: an address, or a page of the drawing. */
+  readonly link?: string | undefined;
+  /** Shown while the pointer rests on it. */
+  readonly tooltip?: string | undefined;
+  /** Each name once. */
+  readonly data?: readonly Datum[] | undefined;
+  /** Whether `%name%` in the text is filled in with the data of that name. */
+  readonly placeholders?: boolean | undefined;
+};
+
+type Common = About & {
   readonly id: string;
   /** What it lies in: a layer, or another shape. */
   readonly parent: string | undefined;
   readonly text: RichText;
   readonly hidden: boolean;
   readonly locked: boolean;
+  /** Whether the rules of the page leave it as it is. */
+  readonly unruled?: boolean | undefined;
   readonly kept: Kept | undefined;
 };
 export type Layer = Common & { readonly kind: 'layer' };
@@ -121,6 +163,16 @@ export type End = {
   readonly point: Point | undefined;
 };
 export type Arrow = { readonly head: string; readonly size: number; readonly filled: boolean };
+/** What moves along a line, to show which way something goes. */
+export type Flow = {
+  readonly as: 'dash' | 'dot' | 'ring';
+  readonly reverse: boolean;
+  /** In milliseconds: for the dashes the time for 16 units of the way, and for the others that for the whole way. */
+  readonly time?: number | undefined;
+  /** How many dots or rings are on their way at once, and how wide they are. */
+  readonly count?: number | undefined;
+  readonly size?: number | undefined;
+};
 /** `around` has right angles too, and goes around the shapes in between. */
 type Route = 'straight' | 'orthogonal' | 'around';
 
@@ -134,6 +186,7 @@ export type Line = Common & {
   readonly curved: boolean;
   readonly start: Arrow;
   readonly end: Arrow;
+  readonly flow?: Flow | undefined;
   /** Where its text stands along it, from -1 to 1, and how far beside; and how far that is moved. */
   readonly textAt: Point;
   readonly textBy: Point;
@@ -151,6 +204,10 @@ export type Page = {
   readonly gridSize: number;
   /** The color of the paper. */
   readonly background: string | undefined;
+  /** Whether formulas in the texts are drawn: `$$…$$`, `\\(…\\)` and AsciiMath between backticks. */
+  readonly math?: boolean | undefined;
+  /** What changes the look of things by their data. The first rule that sets something wins. */
+  readonly rules?: readonly Rule[] | undefined;
   readonly kept:
     | {
         readonly page: XmlElement;
@@ -179,6 +236,7 @@ export const LOOK: Look = {
   opacity: 1,
   rounded: false,
   shadow: false,
+  sketch: undefined,
 };
 export const TEXT_LOOK: TextLook = {
   size: 12,

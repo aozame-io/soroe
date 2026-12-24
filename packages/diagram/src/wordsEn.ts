@@ -1,7 +1,11 @@
+import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in English (words.ts), also for a language that we do not have. */
+import { BPMN_WORDS } from './bpmnWords';
+import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
+import { RULE_WORDS } from './ruleWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import { TABLE_WORDS } from './tableWords';
 import type { DiagramWords } from './words';
@@ -26,6 +30,10 @@ export const en: DiagramWords = {
   unlockAll: 'Unlock everything',
   lineUp: 'Line up',
   ...LAYOUT_WORDS.en,
+  ...ABOUT_WORDS.en,
+  ...BPMN_WORDS.en,
+  ...EFFECT_WORDS.en,
+  ...RULE_WORDS.en,
   ...TABLE_WORDS.en,
   ...FROM_TEMPLATE_WORDS.en,
   ...FROM_TEXT_WORDS.en,
@@ -120,6 +128,8 @@ export const en: DiagramWords = {
   page: 'Page',
   grid: 'Grid',
   gridSize: 'Grid size',
+  formulas: 'Formulas',
+  whitePaper: 'White paper in the dark theme',
   background: 'Background',
   container: 'Container',
   isIn: 'Lies in',
@@ -133,6 +143,7 @@ export const en: DiagramWords = {
   titleSize: 'Title size',
   body: 'Inside',
   picture: 'Picture from a file',
+  noFormulas: 'The formulas could not be loaded, so they are shown as they are written.',
   noPicture: 'That is no picture that can be shown here.',
   ownShapes: 'My shapes',
   keepShape: 'Keep what is chosen as a shape',
@@ -166,6 +177,8 @@ export const en: DiagramWords = {
     containers: 'Containers',
     flowchart: 'Flowchart',
     uml: 'UML',
+    bpmn: 'BPMN',
+    network: 'Network',
     arrows: 'Arrows',
   },
   findShape: 'Find a shape',
