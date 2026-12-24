@@ -7,7 +7,7 @@
 # 本文に印が無い PR では、ジョブごと飛ばす（分数を使わない）。本文を直したとき（edited）にも撮り直す。
 #
 # 写真は、リポジトリにもブランチにも置かない。成果物は zip にしない形（archive: false）で上げるので、
-# GitHub にログインしていればブラウザーでそのまま開ける。30 日で消える。
+# GitHub にログインしていればブラウザーでそのまま開ける。7 日で消える。
 # **必須チェックにはしない。** 撮れなくても PR は止めない。
 name: Review shots
 
@@ -90,7 +90,7 @@ jobs:
           # archive: false のときは、ファイルの名前が成果物の名前になる（review-shots.html）
           path: ${{ runner.temp }}/review-shots.html
           archive: false
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: ignore
       - name: PR のコメントの文を作る
         id: comment
