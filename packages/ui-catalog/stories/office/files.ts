@@ -80,14 +80,14 @@ const quarter: SampleSheet = {
 
 const staff: SampleSheet = {
   name: 'Staff',
-  xml: rowsOf(
+  xml: `<cols><col min="1" max="3" width="14"/></cols>${rowsOf(
     [
       ['Name', 'Shop', 'Since'],
       ['Aiko', 'Harbor', day('2024-04-01')],
       ['Ben', 'Station', day('2025-10-15')],
     ],
     (row, column) => (row === 0 ? 2 : column === 2 ? 3 : 0),
-  ),
+  )}`,
 };
 
 export const WORKBOOK = sampleXlsx({ styles: STYLES, sheets: [quarter, staff] });
