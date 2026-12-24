@@ -1,7 +1,7 @@
 /** A thread of comments in Soroe UI: replies, and texts that are resolved, changed and deleted. */
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
-import { waitFor } from '../dom';
+import { flush, waitFor } from '../dom';
 import { all, clear, named, one } from '../stage';
 import {
   button,
@@ -31,6 +31,17 @@ describe('a thread', () => {
       ['Thanks', 'a'],
     ]);
     expect(field('Reply').value).toBe('');
+  });
+
+  test('what is written the moment its field appears stays', async () => {
+    await show({ onReply: () => undefined });
+    named(PIN_A).click();
+    // Before the effects that run a frame after the draw
+    // oxlint-disable-next-line no-await-in-loop -- looks after each step of the draw
+    while (all('textarea').length === 0) await Promise.resolve();
+    field('Reply').value = 'I';
+    await flush(60);
+    expect(field('Reply').value).toBe('I');
   });
 
   test('is resolved and opened again; the resolved ones have a list of their own', async () => {

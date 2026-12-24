@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useRef, useState } from '#jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from '#jsx';
 
 import { Button } from '../button';
 import { sendKeyOf, sends, type KeyOf } from './chatKeys';
@@ -34,7 +34,8 @@ export function CommentField(props: CommentFieldProps) {
   const [isEmpty, setIsEmpty] = useState(value.trim() === '');
   const saving = useSaving();
   const firstRef = useRef(value);
-  useEffect(() => {
+  // Before anybody can write in it: an effect that comes a frame later would wipe the first letter
+  useLayoutEffect(() => {
     // Set here: the frameworks do not agree on how the first text of a textarea is written
     if (fieldRef.current !== null) fieldRef.current.value = firstRef.current;
   }, []);
