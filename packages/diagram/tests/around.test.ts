@@ -112,9 +112,9 @@ describe('the bar', () => {
     await item('File', 'Save');
     expect(kept).toEqual([pair]);
     await press(thing('a'), 60, 60);
-    await item('Order', 'Bring forward');
-    await item('Order', 'Send backward');
-    await item('Order', 'Bring to front');
+    await item('Order and groups', 'Bring forward');
+    await item('Order and groups', 'Send backward');
+    await item('Order and groups', 'Bring to front');
     expect(editor.edits()).toBe(3);
   });
   test('the look of a text: slanted, under a line, and a color', async () => {

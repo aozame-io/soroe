@@ -1,5 +1,7 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
+import type { AlignIconName } from './alignIcon';
 import type { ColorName } from './swatches';
+import { en } from './wordsEn';
 import { ja } from './wordsJa';
 import { zh } from './wordsZh';
 
@@ -24,6 +26,13 @@ export type DiagramWords = {
   backward: string;
   toFront: string;
   toBack: string;
+  group: string;
+  ungroup: string;
+  lock: string;
+  unlockAll: string;
+  /** The title over the buttons that align, and each of them. */
+  lineUp: string;
+  lineUps: Readonly<Record<AlignIconName, string>>;
   zoomIn: string;
   zoomOut: string;
   fit: string;
@@ -96,149 +105,6 @@ export type DiagramWords = {
   notOpened: string;
 };
 
-const en: DiagramWords = {
-  tools: 'Diagram tools',
-  select: 'Select',
-  hand: 'Move the view',
-  line: 'Draw a line',
-  undo: 'Undo',
-  redo: 'Redo',
-  remove: 'Delete',
-  duplicate: 'Duplicate',
-  arrange: 'Order',
-  forward: 'Bring forward',
-  backward: 'Send backward',
-  toFront: 'Bring to front',
-  toBack: 'Send to back',
-  zoomIn: 'Zoom in',
-  zoomOut: 'Zoom out',
-  fit: 'Show everything',
-  actualSize: 'Zoom to 100%',
-  file: 'File',
-  open: 'Open…',
-  save: 'Save',
-  downloadFile: 'Download .drawio',
-  downloadSvg: 'Download SVG',
-  shapes: 'Shapes',
-  format: 'Format',
-  canvas: 'Drawing',
-  canvasHelp:
-    'Enter chooses the first shape, Tab the next. Arrow keys move it, Enter edits its text, Alt+Shift+arrow adds a connected shape.',
-  typing: 'Text',
-  newText: 'Text',
-  pages: 'Pages',
-  addPage: 'Add a page',
-  renamePage: 'Name of the page',
-  removePage: 'Delete this page',
-  pageName: (number) => `Page ${number}`,
-  fill: 'Fill',
-  stroke: 'Line',
-  strokeWidth: 'Line width',
-  dash: 'Dashes',
-  dashes: { solid: 'Solid', dashed: 'Dashed', dotted: 'Dotted' },
-  rounded: 'Rounded corners',
-  shadow: 'Shadow',
-  opacity: 'Opacity',
-  look: 'Look',
-  text: 'Text',
-  textColor: 'Text color',
-  fontSize: 'Text size',
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  align: 'Horizontal',
-  aligns: { left: 'Left', center: 'Center', right: 'Right' },
-  valign: 'Vertical',
-  valigns: { top: 'Top', middle: 'Middle', bottom: 'Bottom' },
-  place: 'Position and size',
-  x: 'X',
-  y: 'Y',
-  width: 'Width',
-  height: 'Height',
-  rotation: 'Rotation',
-  route: 'Route',
-  routes: { straight: 'Straight', orthogonal: 'Right angles', curved: 'Curved' },
-  lineStart: 'Start',
-  lineEnd: 'End',
-  page: 'Page',
-  grid: 'Grid',
-  gridSize: 'Grid size',
-  background: 'Background',
-  swatches: 'Common colors',
-  chosen: ({ name, text, at, count }) =>
-    `${name}${text === '' ? '' : ` “${text}”`}, ${at} of ${count}`,
-  chosenMany: (count) => `${count} selected`,
-  nothingChosen: 'Nothing selected',
-  connector: 'Line',
-  otherShape: 'Shape',
-  shapeNames: {
-    rectangle: 'Rectangle',
-    ellipse: 'Ellipse',
-    rhombus: 'Diamond',
-    triangle: 'Triangle',
-    text: 'Text',
-    line: 'Rule',
-    cylinder: 'Cylinder',
-    cloud: 'Cloud',
-    document: 'Document',
-    process: 'Subprocess',
-    parallelogram: 'Parallelogram',
-    trapezoid: 'Trapezoid',
-    hexagon: 'Hexagon',
-    step: 'Step',
-    delay: 'Delay',
-    manualInput: 'Manual input',
-    offPageConnector: 'Off-page connector',
-    internalStorage: 'Internal storage',
-    dataStorage: 'Stored data',
-    tape: 'Tape',
-    card: 'Card',
-    note: 'Note',
-    cube: 'Cube',
-    callout: 'Callout',
-    person: 'Person',
-    doubleEllipse: 'Double ellipse',
-    swimlane: 'Container',
-    group: 'Group',
-    image: 'Image',
-  },
-  colorNames: {
-    white: 'White',
-    lightGray: 'Light gray',
-    lightOrange: 'Light orange',
-    lightYellow: 'Light yellow',
-    lightGreen: 'Light green',
-    lightBlue: 'Light blue',
-    lightPurple: 'Light purple',
-    lightRed: 'Light red',
-    black: 'Black',
-    gray: 'Gray',
-    orange: 'Orange',
-    yellow: 'Yellow',
-    green: 'Green',
-    blue: 'Blue',
-    purple: 'Purple',
-    red: 'Red',
-  },
-  arrowNames: {
-    none: 'None',
-    classic: 'Arrow',
-    open: 'Open arrow',
-    block: 'Triangle',
-    blockHollow: 'Hollow triangle',
-    oval: 'Dot',
-    diamond: 'Diamond',
-    diamondHollow: 'Hollow diamond',
-    ERone: 'One',
-    ERmandOne: 'Exactly one',
-    ERmany: 'Many',
-    ERoneToMany: 'One or more',
-    ERzeroToOne: 'Zero or one',
-    ERzeroToMany: 'Zero or more',
-  },
-  notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
-};
-
 /** Words of the app's own: any of ours, and any of those in a group. */
 export type DiagramOwnWords = {
   readonly [Key in keyof DiagramWords]?: Key extends 'shapeNames' | 'arrowNames'
@@ -258,6 +124,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
     ...words,
     ...own,
     dashes: { ...words.dashes, ...own.dashes },
+    lineUps: { ...words.lineUps, ...own.lineUps },
     aligns: { ...words.aligns, ...own.aligns },
     valigns: { ...words.valigns, ...own.valigns },
     routes: { ...words.routes, ...own.routes },

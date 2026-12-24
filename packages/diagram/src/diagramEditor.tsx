@@ -234,9 +234,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
           aria-label={words.canvas}
           aria-describedby={readOnly ? undefined : helpId}
         />
-        {readOnly || !panels.format || editor === undefined ? null : (
+        {readOnly || !panels.format || stage === undefined || editor === undefined ? null : (
           <aside className={s['format']} aria-label={words.format}>
-            <FormatPanel editor={editor} words={words} />
+            <FormatPanel editor={editor} commands={stage.commands} words={words} />
           </aside>
         )}
       </div>

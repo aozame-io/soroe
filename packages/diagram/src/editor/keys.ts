@@ -58,13 +58,17 @@ function withCtrl({ editor, commands, save }: KeyOptions, event: KeyboardEvent):
     return true;
   }
   if (event.shiftKey) {
-    if (key !== 'f' && key !== 'b') return false;
-    commands.arrange(key === 'f' ? 'front' : 'back');
+    if (key === 'f') commands.arrange('front');
+    else if (key === 'b') commands.arrange('back');
+    else if (key === 'u') commands.ungroup();
+    else return false;
     return true;
   }
   if (key === 'y') editor.redo();
   else if (key === 'a') commands.selectAll();
   else if (key === 'd') commands.duplicate();
+  else if (key === 'g') commands.group();
+  else if (key === 'l') commands.lock();
   else if (key === 's' && save !== undefined) save();
   else return false;
   return true;
