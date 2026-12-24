@@ -158,7 +158,7 @@ const svg = drawSvg(diagram);
 - 图形库中的图形（例如云服务的图标）画成带文字的矩形
 - 文件内含的图片会显示。只有链接的图片不会去获取
 - 含有多种样式的文字（例如其中一个词是粗体），在这里编辑后会变成一种样式
-- 手绘风格和公式画成普通的图形和文字
+- 公式画成普通的文字
 
 ## 使用鼠标 {#with-a-mouse}
 
@@ -204,6 +204,18 @@ const svg = drawSvg(diagram);
 新画的线会绕开图形。在从 `.drawio` 文件打开的图中，新画的线则是直角线，因为 diagrams.net 没有这种线：在那里，绕开图形的线会显示为直角线，直接穿过中间的图形。所选的走向会保存在文件中，用本编辑器再次打开时，线又会绕开图形。
 
 线可以穿过组合和生命线，也不会避开两端图形所在的容器，以及两端图形里面的内容。
+
+## 流动的线 {#lines-on-which-something-moves}
+
+在格式面板的“流动”中选择虚线、圆点或圆环，它们就会沿着线移动，表示流向。“反向流动”会把方向反过来。文件中的写法与 diagrams.net 相同；文件里写明的时间、圆点的数量和大小都会照用。
+
+图上方的“停止流动”按钮会让所有移动停下来。如果系统设置了减少动态效果，则一开始就不会移动。SVG 文件中也会移动，并遵循同一设置。在 PNG 文件和打印件中，圆点静止在线上。
+
+## 手绘风格的图形 {#hand-drawn-shapes}
+
+选中格式面板中的“手绘风格”后，图形或线会用略不整齐的笔画来画。“填充方式”决定内部怎么填充：斜线、交叉斜线、之字形、之字形线条、虚线、圆点或纯色。除纯色外，都能透过图形看到后面的内容。同一个图形每次画出来都一样，文字保持不变。
+
+在 `.drawio` 文件中，这就是 diagrams.net 的草图样式，但每一笔与那里并不相同。填充线的间距、角度和粗细，以及笔画抖动的程度，都取自文件。较早的漫画样式画成普通的图形。
 
 ## 对齐、组合与图层 {#lining-up-groups-and-layers}
 
@@ -327,7 +339,7 @@ export default function OwnShapes() {
 
 ## 只供查看 {#to-look-at-only}
 
-加上 `readOnly` 后，只能缩放、查看全图、查找、切换页面和下载。
+加上 `readOnly` 后，只能缩放、查看全图、查找、切换页面、停止线的流动和下载。
 
 ```tsx file=src/Shown.tsx
 import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
@@ -382,4 +394,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 79fdf25180fb -->
+<!-- translated from: f89ee420d257 -->

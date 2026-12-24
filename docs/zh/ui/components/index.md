@@ -57,6 +57,7 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
 - `CsvViewer`、`JsonViewer`、`SheetView`：[CSV 和 JSON 查看器](./viewers.md)
+- `CommentArea`、`CommentPin`、`CommentToggle`、`CommentOffer`、`useComments`、`quoteAt`、`findQuote`：[对文件的评论](./comments.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Dashboard`：[仪表盘](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
@@ -83,4 +84,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 7afcc9c0d01a -->
+<!-- translated from: 49ba3c4bc773 -->

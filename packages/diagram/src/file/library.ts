@@ -8,9 +8,9 @@ import { newDiagram, type Diagram, type Page } from '../model';
 import { cornersOn } from '../shapes/place';
 import { inflated } from './deflate';
 import { DiagramError } from './error';
+import { numberOf } from './find';
 import { newShape } from './fresh';
 import { readDrawio } from './read';
-import { numberOf } from './readCell';
 import { writeDrawio } from './write';
 import { el, elementsOf, parseXml, textIn, writeXml } from './xml';
 

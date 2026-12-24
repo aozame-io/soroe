@@ -240,6 +240,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'What happened in a conversation', have: 'ChatEvent' },
     { title: 'Text with links and mentions', have: 'ChatText' },
     { title: 'Mention people in a field', have: 'ChatMentions' },
+    { title: 'Comments on a file', have: 'CommentArea' },
+    { title: 'Mark of a comment', have: 'CommentPin' },
     { title: 'Voice recording', have: 'Recorder' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },

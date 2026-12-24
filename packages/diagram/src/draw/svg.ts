@@ -4,6 +4,7 @@ import { mark, svgText, tidy } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
 import { darkOf, isDarkPage } from './dark';
+import { FLOW_STYLE } from './flow';
 import { sceneOf } from './scene';
 import { guessed, measuring, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
@@ -37,6 +38,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const scene = sceneOf(page, { measure, live: false, colors });
   const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };
   const { x, y, width, height } = grow(bounds, options.margin ?? 10);
+  const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const background = options.background ?? paperOf(page, colors);
   return svgText(
     mark(
@@ -52,6 +54,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
         ...(background === undefined
           ? []
           : [mark('rect', { x, y, width, height, fill: background })]),
+        ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
         ...scene.marks,
       ],
     ),

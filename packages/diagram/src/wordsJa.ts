@@ -1,5 +1,6 @@
 import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
+import { EFFECT_WORDS } from './effectWords';
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
@@ -28,6 +29,7 @@ export const ja: DiagramWords = {
   lineUp: '整列',
   ...LAYOUT_WORDS.ja,
   ...ABOUT_WORDS.ja,
+  ...EFFECT_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
