@@ -238,7 +238,9 @@ export async function buildUi(outdir: string): Promise<void> {
     ...sources
       .filter((path) => path.endsWith('.tsx'))
       .map((path) => `${basename(path, '.tsx')}.js`),
-    'words.js',
+    ...sources
+      .filter((path) => /^lib\/words[A-Z]?\w*\.ts$/u.test(path))
+      .map((path) => `${basename(path, '.ts')}.js`),
     'useToast.js',
   ]);
   const marked = (framework: Framework, name: string, js: string): string =>
