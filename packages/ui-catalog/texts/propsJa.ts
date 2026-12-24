@@ -1536,21 +1536,23 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
-  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
-    '`readDrawio` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
   'The drawing to begin with, when the editor keeps it itself.':
     '最初の図。図をエディター自身が持つときに使います。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
     '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    'メニューの「開く」で呼ばれます。アプリの方法でファイルを選ぶときに使います。省くと端末のファイルを開きます。',
   "The shapes of the reader's own below the list of shapes, when the app keeps them.":
     '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
-  'The name of the files that are downloaded, without `.drawio`.':
-    'ダウンロードするファイルの名前。`.drawio` は付けません。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

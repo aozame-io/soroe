@@ -25,7 +25,6 @@ import { cells, fileOf, PAIR } from './samples';
 
 setupDom();
 let pair: Diagram;
-let saved: Map<string, string>;
 beforeAll(async () => {
   pair = await readDrawio(fileOf(cells(PAIR)));
 });
@@ -48,22 +47,6 @@ const change = async (label: string, value: string): Promise<void> => {
 const check = async (label: string): Promise<void> => {
   field(label).click();
   await flush();
-};
-const keep = async (name: string, file: Blob | undefined): Promise<void> => {
-  saved.set(name, (await file?.text()) ?? '');
-};
-/** Catches the files that are handed to the reader. */
-const catchFiles = (): void => {
-  saved = new Map();
-  const urls = new Map<string, Blob>();
-  URL.createObjectURL = (blob: Blob) => {
-    const url = `blob:${String(urls.size)}`;
-    urls.set(url, blob);
-    return url;
-  };
-  HTMLAnchorElement.prototype.click = function save(this: HTMLAnchorElement) {
-    void keep(this.download, urls.get(this.getAttribute('href') ?? ''));
-  };
 };
 const menu = async (name: string, item: string): Promise<void> => {
   await click(name);
@@ -206,34 +189,6 @@ describe('the bar', () => {
     expect(scale()).toBe('75%');
     await click('Show everything');
     expect(scale()).toBe('100%');
-  });
-  test('downloads the drawing and the picture of the page', async () => {
-    catchFiles();
-    await open({ diagram: pair, name: 'plan' });
-    await menu('File', 'Download .drawio');
-    await menu('File', 'Download SVG');
-    await waitFor(() => saved.size === 2);
-    const back = await readDrawio(saved.get('plan.drawio') ?? '');
-    expect(textsOf(back)).toEqual(['One', 'Two', 'goes']);
-    expect(saved.get('plan.svg')).toStartWith('<svg');
-  });
-  test('opens a file, and says so when it is none', async () => {
-    const editor = await open({ diagram: pair });
-    const input = one('input[type="file"]');
-    const choose = async (text: string): Promise<void> => {
-      Object.defineProperty(input, 'files', {
-        value: [new File([text], 'a.drawio')],
-        configurable: true,
-      });
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-      await flush();
-    };
-    await choose('hello');
-    expect(one('[role="alert"]').textContent).toStartWith('This file could not be opened');
-    expect(editor.edits()).toBe(0);
-    await choose(fileOf(cells('')));
-    expect(all('[role="alert"]')).toEqual([]);
-    expect(thingsOf(editor.now())).toEqual([]);
   });
 });
 

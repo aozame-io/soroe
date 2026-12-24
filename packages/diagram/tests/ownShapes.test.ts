@@ -3,8 +3,9 @@ import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { DiagramError } from '../src/file/error';
 import { readLibrary, writeLibrary, type OwnShape } from '../src/file/library';
-import { DiagramError, readDrawio } from '../src/file/read';
+import { readDrawio } from '../src/file/read';
 import type { Diagram } from '../src/model';
 import {
   canvas,

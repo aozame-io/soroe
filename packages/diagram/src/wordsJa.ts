@@ -45,8 +45,15 @@ export const ja: DiagramWords = {
   file: 'ファイル',
   open: '開く…',
   save: '保存',
-  downloadFile: 'drawio 形式でダウンロード',
-  downloadSvg: 'SVG でダウンロード',
+  downloads: {
+    json: '専用形式（.soroe）でダウンロード',
+    drawio: 'drawio 形式でダウンロード',
+    png: 'PNG でダウンロード',
+    svg: 'SVG でダウンロード',
+    'drawio.png': 'あとで編集できる PNG（.drawio.png）',
+    'drawio.svg': 'あとで編集できる SVG（.drawio.svg）',
+  },
+  print: '印刷・PDF で保存…',
   shapes: '図形',
   format: '書式',
   canvas: '図',
@@ -280,4 +287,7 @@ export const ja: DiagramWords = {
     ERzeroToMany: '0以上',
   },
   notOpened: 'ファイルを開けませんでした。壊れているか、図のファイルではありません。',
+  tooNew:
+    'このファイルは、もっと新しい版のエディターで作られています。ページを読み込み直すか、更新を待ってください。',
+  notMade: '画像を作れませんでした。このブラウザーには図が大きすぎるのかもしれません。',
 };

@@ -1,6 +1,7 @@
 /** A page as an SVG file, which every program that shows pictures can open. */
 import { grow } from '../canvas/geometry';
 import { mark, svgText, tidy } from '../canvas/marks';
+import { writeDrawio } from '../file/write';
 import type { Diagram } from '../model';
 import { boundsOfAll, sceneOf } from './scene';
 import { guessed, measuring, type Measure } from './text';
@@ -12,6 +13,8 @@ export type SvgOptions = {
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
   readonly background?: string | undefined;
+  /** Puts the drawing itself into the file as well (`.drawio.svg`), so that it can be opened again and edited. */
+  readonly embed?: boolean | undefined;
   /** How wide a text is. Left out, the browser is asked; where there is none, it is guessed. */
   readonly measure?: Measure | undefined;
 };
@@ -34,6 +37,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
         width,
         height,
         viewBox: [x, y, width, height].map((value) => String(tidy(value))).join(' '),
+        content: options.embed === true ? writeDrawio(diagram) : undefined,
       },
       [
         ...(background === undefined

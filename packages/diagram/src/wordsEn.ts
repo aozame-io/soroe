@@ -45,8 +45,15 @@ export const en: DiagramWords = {
   file: 'File',
   open: 'Open…',
   save: 'Save',
-  downloadFile: 'Download .drawio',
-  downloadSvg: 'Download SVG',
+  downloads: {
+    json: 'Download .soroe',
+    drawio: 'Download .drawio',
+    png: 'Download PNG',
+    svg: 'Download SVG',
+    'drawio.png': 'Download PNG that can be edited (.drawio.png)',
+    'drawio.svg': 'Download SVG that can be edited (.drawio.svg)',
+  },
+  print: 'Print or save as PDF…',
   shapes: 'Shapes',
   format: 'Format',
   canvas: 'Drawing',
@@ -264,4 +271,7 @@ export const en: DiagramWords = {
     ERzeroToMany: 'Zero or more',
   },
   notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
+  tooNew:
+    'This file was made by a later version of this editor. Load the page again, or ask for an update.',
+  notMade: 'The picture could not be made. The page may be too large for this browser.',
 };
