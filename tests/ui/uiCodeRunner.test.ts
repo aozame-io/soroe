@@ -189,3 +189,15 @@ test('a runner that goes away takes its run with it', async () => {
   await flush();
   expect([isConnected, run.isConnected, ends.length]).toEqual([true, false, 0]);
 });
+
+test('says how long it took, where, and what is left out in Japanese and Chinese', () => {
+  const said = [ui.ja, ui.zhHans].map((words) => [
+    words.codeDone(3),
+    words.codeLine(2),
+    words.codeFull(1000),
+  ]);
+  expect(said).toEqual([
+    ['3 ms で完了', '2 行目', '最初の 1000 行だけを表示しています。'],
+    ['已完成，用时 3 毫秒', '第 2 行', '仅显示前 1000 行。'],
+  ]);
+});
