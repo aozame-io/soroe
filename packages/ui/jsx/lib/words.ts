@@ -21,6 +21,7 @@ import { enMusic, type MusicWords } from './wordsMusic';
 import { paletteEn, type PaletteWords } from './wordsPalette';
 import { enTime, type TimeWords } from './wordsTime';
 import { enVideo, type VideoWords } from './wordsVideo';
+import { enViewers, type ViewerWords } from './wordsViewers';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
@@ -30,6 +31,7 @@ export type Words = ChatWords &
   CommentWords &
   EmojiWords &
   VoiceWords &
+  ViewerWords &
   MusicWords &
   DashboardWords &
   DownloadWords &
@@ -170,6 +172,7 @@ export const en: Words = {
   ...enAssistant,
   ...enEmoji,
   ...enVoice,
+  ...enViewers,
   ...enMusic,
   ...enFiles,
   ...enInstall,

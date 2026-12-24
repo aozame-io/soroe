@@ -1,6 +1,6 @@
 /** Goes through the page of a story with the Tab key, for a11y.test.ts and a11yContrast.test.ts. */
 
-/** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), along the shape of a map, or on a field's frame only while focused. */
+/** The focused element, and whether a 2px line shows it: on it, on the next (a switch's track), along the shape of a map, or only while focused on a field's frame or on the cell that a table says the focus is in. */
 const FOCUSED = `(() => {
   const el = document.activeElement;
   if (el === null || el === document.body) return null;
@@ -10,7 +10,9 @@ const FOCUSED = `(() => {
     return outlineStyle !== 'none' && parseFloat(outlineWidth) >= 2;
   };
   const up = el.matches('textarea, [role="textbox"]') ? [el.parentElement, el.parentElement?.parentElement] : [];
-  const frame = up.find(lined);
+  // A table keeps the focus itself, and the keys go from cell to cell
+  const cell = el.matches('[role="grid"]') ? document.getElementById(el.getAttribute('aria-activedescendant') ?? '') : null;
+  const frame = [...up, cell].find(lined);
   // A shape of a map: an outline would be a box around it, so a line is drawn along the shape itself
   const ring = el.ownerSVGElement?.querySelector('[data-ring="' + (el.dataset.id ?? '') + '"]') ?? null;
   const ringed = ring !== null && (() => {
