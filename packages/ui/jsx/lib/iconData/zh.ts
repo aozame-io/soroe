@@ -160,6 +160,9 @@ Keyboard|键盘|按键|快捷键|输入
 Terminal|终端|控制台|命令
 Code|代码|源码|开发
 GitBranch|分支|版本|分叉
+GitCommit|提交|更改|历史|版本
+GitMerge|合并|结合|汇合
+GitPullRequest|拉取请求|合并请求|审查|代码评审
 Bug|虫子|漏洞|错误|问题
 Database|数据库|存储|数据
 Server|服务器|托管|后端|机架
@@ -169,6 +172,9 @@ Plug|插头|连接|集成|扩展
 Key|钥匙|密码|访问|令牌
 Flask|烧瓶|测试|实验
 Sparkles|闪光|AI|魔法|新|生成
+Robot|机器人|人工智能|智能体|自动化
+Gauge|仪表盘|速度|性能|测量
+Rocket|火箭|发布|上线|部署
 Play|播放|开始|运行
 Pause|暂停|等待
 Stop|停止|结束|取消
@@ -191,6 +197,7 @@ Music|音乐|音符|歌曲
 Calendar|日历|日期|日程
 Clock|时钟|时间|小时
 History|历史|最近|过去|日志
+Hourglass|沙漏|等待|剩余时间
 Globe|地球|世界|网页|互联网
 Language|语言|翻译|地区
 MapPin|地图图钉|位置|地点|地址
@@ -211,6 +218,8 @@ ChartBar|柱状图|统计|分析|报告
 ChartLine|折线图|统计|分析|趋势
 ChartPie|饼图|统计|占比
 TrendingUp|上升趋势|增长|增加
+TrendingDown|下降趋势|减少|下跌
+Target|靶心|目标|瞄准|专注
 Activity|活动曲线|脉搏|健康|监控
 Zap|闪电|快速|电力|动作
 Lightbulb|灯泡|想法|提示

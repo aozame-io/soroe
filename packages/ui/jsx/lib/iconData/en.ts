@@ -168,6 +168,9 @@ Keyboard|Keyboard|keys|shortcut|type
 Terminal|Terminal|console|command|shell
 Code|Code|source|developer
 GitBranch|Git branch|version|fork
+GitCommit|Git commit|version|change|history
+GitMerge|Git merge|merged|join|combine|version
+GitPullRequest|Git pull request|review|merge request|propose a change
 Bug|Bug|error|issue|insect
 Database|Database|storage|data|sql
 Server|Server|hosting|backend|rack
@@ -177,6 +180,9 @@ Plug|Plug|connect|integration|extension
 Key|Key|password|access|token
 Flask|Flask|test|experiment|lab
 Sparkles|Sparkles|ai|magic|new|generate
+Robot|Robot|ai|bot|agent|automation
+Gauge|Gauge|speed|performance|meter|dashboard
+Rocket|Rocket|release|launch|deploy|ship
 # media
 Play|Play|start|run
 Pause|Pause|wait|hold
@@ -201,6 +207,7 @@ Music|Music|sound|song|note
 Calendar|Calendar|date|schedule|day
 Clock|Clock|time|hour
 History|History|recent|past|log
+Hourglass|Hourglass|wait|pending|time left
 Globe|Globe|world|web|internet
 Language|Language|language|locale|translate|文 and a
 MapPin|Map pin|location|place|address
@@ -222,6 +229,8 @@ ChartBar|Chart bar|graph|statistics|analytics|report
 ChartLine|Chart line|graph|statistics|analytics|trend
 ChartPie|Chart pie|graph|statistics|share
 TrendingUp|Trending up|growth|increase
+TrendingDown|Trending down|decline|decrease|loss
+Target|Target|goal|aim|objective|focus
 Activity|Activity|pulse|health|monitor
 Zap|Zap|fast|lightning|power|action
 Lightbulb|Lightbulb|idea|tip|hint
