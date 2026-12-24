@@ -1248,4 +1248,48 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
   '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
     '`bottom` 是像手机上那样从底部出现的面板：高度随内容而定，把手柄往下拉可以关闭，关闭按钮也可以。',
+  'What it does, in words: `Search the web`.': '用文字说明它做什么：`Search the web`。',
+  'What it is called with, in short, beside the name: the words of a search, the name of a file.':
+    '简短地写出调用时传入的内容，显示在名称旁：搜索词、文件名等。',
+  'Says the state in place of `Running`, `Done`, `Failed`, `Waiting for your answer`, `Not run`.':
+    '代替 `Running`、`Done`、`Failed`、`Waiting for your answer`、`Not run` 显示的状态文字。',
+  'An icon in place of the check mark that it shows once it is `done`.':
+    '代替 `done` 时显示的对勾的图标。',
+  'While it is `waiting`, what is asked, above the buttons: `Send this email to Mio?`':
+    '处于 `waiting` 时显示在按钮上方的问题：`Send this email to Mio?`',
+  'With these, a `waiting` tool shows the buttons. The app then sets the next `state`.':
+    '传入后，`waiting` 的工具会显示按钮。之后的 `state` 由应用设置。',
+  'Whether what went in and what came out starts open.': '传入和返回的内容是否一开始就展开。',
+  'What went in and what came out, folded away: a `CodeBlock`, a `Table`, a picture.':
+    '传入和返回的内容，默认折叠：`CodeBlock`、`Table`、图片等。',
+  'What the assistant thought. Text, or what the app draws from Markdown.':
+    '助手的思考内容。可以是文本，也可以是应用由 Markdown 绘制的内容。',
+  'The line that opens it: `Thought for 8 seconds`. Without it, `Thinking` while it comes in and `Thought process` after.':
+    '点击后展开的那一行文字：`Thought for 8 seconds`。不传时，接收过程中显示 `Thinking`，之后显示 `Thought process`。',
+  'It is still coming in: it is open, and closes when this is over, unless the person chose.':
+    '内容仍在接收：保持展开，接收结束后收起；如果用户自己展开或收起过，则保持不变。',
+  'Whether it starts open.': '是否一开始就展开。',
+  'How far a tool is. `waiting`: it runs only after the person allows it.':
+    '工具进行到哪一步。`waiting`：用户允许后才运行。',
+  'The pages, in the order of the numbers that the answer uses for them.':
+    '答案所依据的页面，按答案中使用的编号排列。',
+  'The line that opens them, in place of `3 sources`.':
+    '点击后展开的那一行文字，代替 `3 sources`。',
+  'Links open in a new tab, so that the conversation stays.': '在新标签页中打开链接，让对话保留。',
+  'Which version shows, from 0.': '显示哪个版本，从 0 开始。',
+  'How many there are. With one, nothing is drawn.': '版本数量。只有一个时不绘制任何内容。',
+  'Told the version to show.': '接收要显示的版本。',
+  'What they are, for screen readers, in place of `Versions of this reply`.':
+    '供屏幕阅读器使用的名称，说明这是什么的版本，代替 `Versions of this reply`。',
+  'Told the choice. Pressing the chosen one again takes it back: `undefined`.':
+    '接收所选的评价。再次按下已选的按钮会取消选择：`undefined`。',
+  'What the person chose, if anything.': '用户选择的评价（如果有）。',
+  'What the field is, for screen readers: `Edit message`.':
+    '供屏幕阅读器使用的输入框名称：`Edit message`。',
+  'The text as it was sent.': '发送时的文本。',
+  'Told the new text, without the space around it. Not told for an empty one.':
+    '接收去掉首尾空白的新文本。文本为空时不会调用。',
+  'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
+  'The names of the buttons, in place of `Send` and `Cancel`.':
+    '按钮的名称，代替 `Send` 和 `Cancel`。',
 };

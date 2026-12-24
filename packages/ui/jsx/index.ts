@@ -147,6 +147,7 @@ export {
   type ChatAttachmentProps,
   type ChatInputProps,
 } from './lib/chatInput';
+export * from './lib/indexAssistant';
 export * from './lib/indexVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';

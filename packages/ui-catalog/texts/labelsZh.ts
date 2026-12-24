@@ -293,4 +293,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Save: '导出',
   'Save Fails': '保存失败时',
   Square: '方形',
+  Approval: '询问许可',
+  'Reply Actions': '回复下方的按钮',
+  'Thought And Sources': '思考过程与来源',
+  Tools: '工具',
 };

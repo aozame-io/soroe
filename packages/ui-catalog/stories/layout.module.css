@@ -61,3 +61,61 @@
   max-width: 640px;
   height: 420px;
 }
+
+/* A whole screen with an assistant: the chats beside the conversation */
+.assistant {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  max-width: 880px;
+  height: 600px;
+  overflow: hidden;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.assistant-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-l);
+  padding: var(--soroe-space-l);
+  border-inline-end: 1px solid var(--soroe-border);
+}
+
+.assistant-main {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: var(--soroe-space-l);
+}
+
+.assistant-head {
+  display: flex;
+}
+
+.assistant-head > * {
+  width: auto;
+}
+
+@media (width <= 640px) {
+  .assistant {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assistant-side {
+    display: none;
+  }
+}
+
+/* The parts of one reply, one below the other */
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-m);
+  align-items: flex-start;
+  max-width: 640px;
+}
+
+.reply > * {
+  max-width: 100%;
+}

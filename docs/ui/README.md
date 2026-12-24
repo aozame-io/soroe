@@ -47,6 +47,7 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Navigation](./components/navigation.md)
 - [Data](./components/data.md)
 - [Chat](./components/chat.md)
+- [Chat with an assistant](./components/assistant.md)
 - [Recorder](./components/recorder.md)
 - [Voice conversation](./components/voice.md)
 - [Layout](./components/layout.md)

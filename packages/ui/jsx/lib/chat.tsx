@@ -1,35 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ArrowDownIcon } from '#icons';
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from '#jsx';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { Button } from '../button';
 import { Icon } from '../icon';
 import { lookOf, type LookProps } from '../look';
 import { followEnd, type Follow } from './chatFollow';
+import { ChatListContext, type ChatList } from './chatList';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
 
 import s from './chat.module.css';
-
-/** What a message asks of the list it is in. */
-type ChatList = {
-  /** Reads it to screen readers, once. */
-  say: (text: string) => void;
-  /** Whether the list has been drawn before: what is there at first is not read. */
-  isDrawn: () => boolean;
-  toEnd: () => void;
-};
-const ChatListContext = /* @__PURE__ */ createContext<ChatList | undefined>(undefined);
 
 export type ChatProps = Omit<LookProps, 'size' | 'accent'> & {
   /** `ChatMessages`, and a `ChatInput` below. */

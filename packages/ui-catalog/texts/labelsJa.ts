@@ -293,4 +293,8 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Save: '書き出す',
   'Save Fails': '保存に失敗したとき',
   Square: '四角',
+  Approval: '許可を聞く',
+  'Reply Actions': '返答の下のボタン',
+  'Thought And Sources': '考えたことと出典',
+  Tools: 'ツール',
 };

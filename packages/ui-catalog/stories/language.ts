@@ -5,6 +5,8 @@ import { jaEmails } from './emails/wordsViewJa';
 import { zhEmails } from './emails/wordsViewZh';
 import { jaSettings } from './settings/wordsJa';
 import { zhSettings } from './settings/wordsZh';
+import { jaAssistant } from './wordsAssistantJa';
+import { zhAssistant } from './wordsAssistantZh';
 import { jaCharts } from './wordsChartsJa';
 import { zhCharts } from './wordsChartsZh';
 import { ja } from './wordsJa';
@@ -15,8 +17,26 @@ import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...jaAuth, ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaSettings, ...jaEmails },
-  zh: { ...zhAuth, ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhSettings, ...zhEmails },
+  ja: {
+    ...jaAuth,
+    ...ja,
+    ...jaShow,
+    ...jaCharts,
+    ...jaMarkdown,
+    ...jaSettings,
+    ...jaEmails,
+    ...jaAssistant,
+  },
+  zh: {
+    ...zhAuth,
+    ...zh,
+    ...zhShow,
+    ...zhCharts,
+    ...zhMarkdown,
+    ...zhSettings,
+    ...zhEmails,
+    ...zhAssistant,
+  },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

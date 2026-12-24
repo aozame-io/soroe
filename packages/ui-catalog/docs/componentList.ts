@@ -211,6 +211,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Row with actions behind it', have: 'SwipeActions' },
     { title: 'Cards in columns', have: 'Board' },
     { title: 'Conversation', have: 'Chat' },
+    { title: 'Assistant replies', have: 'ChatTool' },
     { title: 'Voice recording', have: 'Recorder' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
