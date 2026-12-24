@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-a11y",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "description": "Accessibility checks for Soroe with axe-core: the Accessibility panel, the vision simulator and a11y in soroe test",
   "license": "MIT",
   "type": "module",

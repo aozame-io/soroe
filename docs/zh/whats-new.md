@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，这是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.5：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。页面中标有“0.0.2 之后新增”“0.0.3 之后新增”“0.0.4 之后新增”，以及“0.1.0-alpha.1 之后新增”到“0.1.0-alpha.5 之后新增”的章节，其功能都已包含在 0.0.5 中。标有“0.0.5 之后新增”的章节需要 0.1.0-alpha.8 或更高版本，标有“0.1.0-alpha.8 之后新增”的章节需要 0.1.0-alpha.9。它们都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.5：
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.8
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.9
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -16,6 +16,34 @@ npm view @soroe/soroe dist-tags
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-alpha.9 {#010-alpha9}
+
+自 0.1.0-alpha.8 以来，目录的新增内容：
+
+- 在设置中写入 `share` 后，粘贴到 Slack、Discord 或 X 的[故事链接](./sharing/links.md)会显示故事的标题和图片
+- `@soroe/soroe/playwright` 的 [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) 可以在你自己的 Playwright 测试中打开故事，在 WebKit 和 Firefox 中也可以使用
+
+自 0.1.0-alpha.8 以来，[Soroe UI](./ui/index.md) 的新增内容：
+
+- [`DragArea`](./ui/components/drag-and-drop.md) 可以通过拖动或方向键移动你自己的元素：在一个列表中、在列表之间以及在树中。不使用框架时可以用 `@soroe/ui/drag`
+- [`Guide` 和 `GuideTips`](./ui/components/guides.md) 在屏幕上讲解操作步骤；使用 [`GuideEditor`](./ui/components/guides.md#make-guides-on-the-screen)，不写代码的人也能制作这样的引导
+- [`CsvViewer`、`JsonViewer` 和 `SheetView`](./ui/components/viewers.md) 显示 CSV 和 JSON 文件，以及有数十万行的表格。[`FontViewer`](./ui/components/fonts.md) 显示字体文件。[`FilePreview`](./ui/components/files.md#with-viewers) 可以用它们打开文件
+- [对文件的评论](./ui/components/comments.md)：在这些查看器中可以评论单元格和值，在你自己的查看器中可以使用 `CommentArea`。文件更新后，评论会重新找到原来的位置
+- [`QrCode` 和 `Barcode`](./ui/components/codes.md) 生成二维码和条形码，[`CodeScanner`](./ui/components/camera.md#read-a-code) 读取它们，[`PhotoCamera`](./ui/components/camera.md) 用于拍照
+- [`TiltCard`、`PaymentCard`、`MemberCard` 和 `Ticket`](./ui/components/cards.md)：可以用手转动的 3D 卡片
+- [`DeviceFrame`](./ui/components/devices.md) 在图片或应用的一部分周围绘制手机、平板、笔记本电脑或显示器的边框
+- 用于链接预览的 [`LinkCard`、`ShareTags` 和 `ShareImage`](./ui/components/links.md)：应用中的卡片，以及你的页面提供给其他网站的信息
+- [`CodeRunner`](./ui/components/code-runner.md) 在与应用隔离的环境中运行以文本形式给出的 JavaScript
+- [`InstallSteps`](./ui/installable.md) 说明如何将网页应用添加到 iPhone 的主屏幕或 Mac 的程序坞
+- [`CopyButton`](./ui/components/buttons.md) 也可以复制图片，[`LocationButton`](./ui/components/location.md) 可以获取当前位置
+
+变更：
+
+- 在 `Board`、`Dashboard` 和 `SortableList` 中，被拖动的内容会跟随指针移动，其他内容会让出位置。此前它留在原处，只用一条线显示将要放置的位置
+- 将文件拖到 `FileBrowser` 的边缘时，列表会滚动
+
+以下内容已在源代码中，但尚未发布到 npm。插件有[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)；Soroe UI 有[图表](./ui/charts.md)、[地图](./ui/maps.md)、[街道地图](./ui/street-map.md)、[Markdown](./ui/markdown.md) 及其[编辑器](./ui/markdown-editor.md)、[富文本编辑器](./ui/rich-text-editor.md)、[PDF 查看器](./ui/pdf.md)、[代码与更改查看器](./ui/code.md)、[Excel 和 Word 查看器](./ui/office.md)、[3D 模型查看器](./ui/model.md)和[绘图编辑器](./ui/diagram.md)。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -63,8 +91,6 @@ npm view @soroe/soroe dist-tags
 - 比较时，变更前的一侧不再延迟显示和滚动
 - 打印文档页时不再包含目录，故事也不会在纸张边缘被截断
 - Soroe UI：NVDA 会读出带标题的 `Disclosure` 是否已展开，并且轻提示的关闭按钮只读一次
-
-以下内容已在源代码中，但尚未发布到 npm。插件有[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)；Soroe UI 有[图表](./ui/charts.md)、[地图](./ui/maps.md)、[Markdown](./ui/markdown.md) 及其[编辑器](./ui/markdown-editor.md)、[富文本编辑器](./ui/rich-text-editor.md)、[PDF 查看器](./ui/pdf.md)和[绘图编辑器](./ui/diagram.md)。
 
 ## 0.0.5 {#005}
 
@@ -346,4 +372,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c7e5484ba00d -->
+<!-- translated from: 331048d7c1ad -->
