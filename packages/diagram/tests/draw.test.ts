@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { Point } from '../src/canvas/geometry';
 import { mark } from '../src/canvas/marks';
-import { sceneOf } from '../src/draw/scene';
+import { sceneOf, type Scene } from '../src/draw/scene';
 import { drawSvg } from '../src/draw/svg';
 import { broken, guessed } from '../src/draw/text';
 import { moved } from '../src/editor/edits';
@@ -174,6 +174,25 @@ describe('the scene', () => {
     const anew = sceneOf(both, options);
     expect(reused.lines.get('l')?.points).toEqual(anew.lines.get('l')?.points ?? []);
     expect(reused.marks).toEqual(anew.marks);
+  });
+  test('a long drag keeps none of the scenes it went through', async () => {
+    const before = await page(PAIR);
+    const passed: WeakRef<Scene>[] = [];
+    const dragged = (): Scene => {
+      let last = sceneOf(before, options);
+      for (let i = 1; i <= 100; i += 1) {
+        last = sceneOf(moved(before, ['b'], { x: i, y: 0 }), options, last);
+        expect(last.marks).toHaveLength(3);
+        passed.push(new WeakRef(last));
+      }
+      return last;
+    };
+    const last = dragged();
+    await Bun.sleep(0);
+    Bun.gc(true);
+    // The collector may take a few for still in use
+    expect(passed.filter((one) => one.deref() !== undefined).length).toBeLessThan(20);
+    expect(last.marks).toHaveLength(3);
   });
   test('what is hidden, or in something hidden, is not drawn', async () => {
     const hidden = vertex('g', '', 'group', 'x="0" y="0" width="80" height="40"', ' visible="0"');

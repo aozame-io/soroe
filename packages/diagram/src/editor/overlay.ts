@@ -36,6 +36,8 @@ export type OverlayOptions = {
   scene: Scene;
   view: View;
   selection: readonly string[];
+  /** Whether a thing is near enough to what is in sight to be drawn. */
+  seen: (id: string) => boolean;
   guides: Guides;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;
@@ -217,7 +219,7 @@ export function overlayOf(options: OverlayOptions): Mark {
     });
   return mark('g', {}, [
     ...(handles ? foldSigns(options) : []),
-    ...selection.flatMap((id) => outline(options, id)),
+    ...selection.filter(options.seen).flatMap((id) => outline(options, id)),
     ...(around === undefined ? [] : [frame(grow(around, 4), 'around')]),
     ...(home === undefined ? [] : [edgeOf(home)]),
     ...(target === undefined
