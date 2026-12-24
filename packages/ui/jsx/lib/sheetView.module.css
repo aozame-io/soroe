@@ -156,11 +156,11 @@
   rotate: 180deg;
 }
 
-/* High contrast: colors behind the text are gone */
+/* High contrast: colors behind the text are gone. What a cell brings of its own must not win over the choice */
 @media (forced-colors: active) {
   .cell.is-chosen {
-    color: SelectedItemText;
+    color: SelectedItemText !important;
     forced-color-adjust: none;
-    background: SelectedItem;
+    background: SelectedItem !important;
   }
 }
