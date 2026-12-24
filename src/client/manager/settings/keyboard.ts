@@ -14,6 +14,7 @@ import { isNarrow } from '../narrow';
 import { openSelectedInEditor } from '../openInEditor';
 import { findShortcut, getConfig } from '../registry';
 import { sidebarIndex } from '../search/tagFilter';
+import { linkToCopy } from '../shareLink';
 import { closeNarrowSidebar } from '../sidebar/narrowSidebar';
 import { rootRules } from '../sidebar/refs';
 import { openRowMenu } from '../sidebar/rowMenu';
@@ -84,7 +85,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     openInIsolation: () => {
       globalThis.open(iframeUrl(), '_blank');
     },
-    copyStoryLink: () => void copy(location.href, t('Link copied')),
+    copyStoryLink: () => void copy(linkToCopy(), t('Link copied')),
     shortcutsPage: () => openSettings(app, 'shortcuts'),
     aboutPage: () => openSettings(app, 'about'),
     openInEditor: openSelectedInEditor,

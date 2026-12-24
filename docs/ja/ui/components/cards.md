@@ -97,7 +97,7 @@ export default function Pay() {
 
 ## 会員証 {#member-card}
 
-`MemberCard` は会員証、学生証、社員証に使います。読み取り機にかざすものは `code` に渡すと裏に載ります。QR コードやバーコードの画像はアプリで作ってください。ダークテーマでも白地に置かれ、光は重なりません。
+`MemberCard` は会員証、学生証、社員証に使います。読み取り機にかざすものは `code` に渡すと裏に載ります。[`QrCode` か `Barcode`](./codes.md)、または自分で用意した画像を渡してください。ダークテーマでも白地に置かれ、光は重なりません。
 
 <!-- props: MemberCard -->
 
@@ -155,4 +155,4 @@ export default function Library() {
 
 <!-- props: TiltCard -->
 
-<!-- translated from: 9f0165d63361 -->
+<!-- translated from: 8379b82eaad8 -->

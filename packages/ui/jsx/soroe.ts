@@ -13,6 +13,7 @@ export {
   type ButtonTone,
   type IconButtonProps,
 } from './button';
+export { DeviceArt } from './deviceArt';
 export { Dialog, DialogActions, type DialogProps } from './dialog';
 export { Empty, ErrorBox, Muted, type EmptyProps, type ErrorBoxProps } from './feedback';
 export {
@@ -42,6 +43,7 @@ export {
   type MenuItemProps,
 } from './menu';
 export { Log, LogName, LogText, PanelHead } from './panel';
+export { ShareImage, type ShareImageProps } from './shareImage';
 export {
   Tab,
   TabList,
@@ -70,3 +72,4 @@ export { ToolSelect, type ToolSelectProps } from './toolSelect';
 export { Tree, type TreeProps } from './tree';
 export type { TreeRow } from './treeRowView';
 export type { TreeItem } from './treeNav';
+export { TurnPad, type TurnPadProps } from './turnPad';

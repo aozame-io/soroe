@@ -674,6 +674,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'What the code is, for screen readers: `The example with a loop`.':
+    'コードの説明。読み上げソフト用です。例: `The example with a loop`',
+  'The JavaScript to run. `await` works at the top, `return` gives a value back, and so does a single expression such as `1 + 1`. TypeScript is not JavaScript: it does not run.':
+    '実行する JavaScript。いちばん外側で `await` を使えます。値は `return` で返します。`1 + 1` のような 1 つの式だけなら、その値を返します。TypeScript は JavaScript ではないので動きません。',
+  'Variables for the code, by name. They are copied (`structuredClone`): no functions, no elements.':
+    'コードに渡す変数を、名前ごとに書きます。コピーして渡す（`structuredClone`）ので、関数や要素は渡せません。',
+  "The HTML of the page the code runs in, `''` for an empty one. The page is shown. Without it the code runs in a worker: there is no `document`, and an endless loop can always be ended. Scripts and `onclick` in the HTML do not run, only `code` does.":
+    "コードが動くページの HTML。空なら `''`。ページは表示されます。渡さないとコードは Worker で動きます。そのときは `document` が無く、無限ループもいつでも終了できます。HTML の中のスクリプトと `onclick` は動かず、動くのは `code` だけです。",
+  'The height of that page, in pixels or as any CSS length.':
+    'そのページの高さ。ピクセルの数か、CSS の長さ。',
+  'Gives that page the theme of where it is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use.':
+    'そのページに、置いた場所のテーマを渡します。ライトとダークの別と、CSS で使う `--soroe-*` のプロパティ（色と大きさ）です。',
+  "What the code may do: `network` (`true`, or a list of origins), `dialogs`, `popups`, `downloads`. It may do none of these unless you say so. The app's page, its cookies and its storage are out of its reach whatever you say.":
+    'コードに許すこと: `network`（`true` かオリジンの一覧）、`dialogs`、`popups`、`downloads`。書かなければどれもできません。どう書いても、アプリのページ、Cookie、保存したデータには触れられません。',
+  'After this many milliseconds the code is ended. `0` never ends it.':
+    'このミリ秒が過ぎるとコードを終了します。`0` なら終了しません。',
+  'The console takes this many lines in one run. The rest is dropped.':
+    '1 回の実行でコンソールが受け取る行数。残りは捨てます。',
+  'Runs the code as soon as it is there, and again after it has changed. Else it waits for the button.':
+    'コードが表示されたときに実行し、変わったあとにも実行します。付けなければボタンを待ちます。',
+  'The code has come to its end, or has been ended: what it gave, or the error.':
+    'コードが終わったか、終了させられたときに呼ばれます。返した値かエラーを受け取ります。',
   'What is in the frame, for screen readers: `Map of the office`.':
     'フレームの中身。読み上げソフト用です。例: `Map of the office`',
   'The address of the page to show.': '見せるページのアドレス。',
@@ -2036,6 +2058,16 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
+    '案内する手順。並べた順に進みます。マークアップの入った `text` と関数の `target` を使わなければ、JSON で書けます。',
+  'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
+    'ガイドが終わったときに呼ばれます。最後の手順まで進めば `done`、途中で閉じれば `closed` と、そのときの手順の番号が渡ります。',
+  'The step to show, from 0, for an app that keeps it, such as over a new page. Else the guide keeps it.':
+    '表示する手順の番号（0 から）。ページを読み込み直しても続けるときなど、アプリが覚えておく場合に渡します。省くとガイドが覚えます。',
+  'What a step is about is not on the screen: the page has changed, and the guide has not.':
+    '手順の指す場所が画面に無いときに呼ばれます。画面が変わったのに、ガイドが古いままになっています。',
+  'Whether all but what the step is about gets darker. It can be used all the same.':
+    '説明している場所の外を暗くするか。暗くなった所も、そのまま使えます。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     'アドレス。Web のアドレスか、自分のサイトのパスのときだけリンクになります。',
   'What the page calls itself. Left out, its address.':
@@ -2128,8 +2160,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What kind of member: `Gold`.': '会員の種類。例は `Gold`。',
   'What else is on it: since when, until when.':
     'ほかに載せること。いつからの会員か、いつまで使えるかなど。',
-  'What is held to a scanner, on the back: a picture of a QR code or a barcode. It lies on white, and no light moves over it.':
-    '裏に載せる、読み取り機にかざすもの。QR コードやバーコードの画像を渡します。白地に置かれ、光は重なりません。',
+  'What is held to a scanner, on the back: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it.':
+    '裏に載せる、読み取り機にかざすもの。`QrCode` か `Barcode`、またはその画像を渡します。白地に置かれ、光は重なりません。',
   'Small print on the back.': '裏に小さく載せる文章。',
   'What the card is, for screen readers. Else `Payment card`.':
     '読み上げソフトに伝えるカードの名前。省くと「支払いカード」になります。',
@@ -2153,8 +2185,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '題名の上に載せる言葉。`Admit one` や航空会社の名前など。',
   'A picture at the top of the ticket.': 'チケットの上部に載せる画像。',
   'Date, gate, seat.': '日付、ゲート、座席など。',
-  'What is held to a scanner, on the stub: a picture of a QR code or a barcode. It lies on white, and no light moves over it.':
-    '半券に載せる、読み取り機にかざすもの。QR コードやバーコードの画像を渡します。白地に置かれ、光は重なりません。',
+  'What is held to a scanner, on the stub: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it.':
+    '半券に載せる、読み取り機にかざすもの。`QrCode` か `Barcode`、またはその画像を渡します。白地に置かれ、光は重なりません。',
   'Below the code: the number of the ticket.': 'コードの下に載せるもの。チケットの番号など。',
   'It was let in: the stub is torn off, and it has a stamp.':
     '入場済みにします。半券が切り離され、スタンプが付きます。',
@@ -2165,4 +2197,82 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What is on its front.': '表に載せるもの。',
   'What is on its back. Without one it cannot be turned over, and only leans.':
     '裏に載せるもの。省くと裏返せず、傾くだけになります。',
+  'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
+    '一覧にある機種の id。`iphone18pro`、`pixel11`、`macbookair13` など。一覧にない機種では、画面の大きさを渡します。`devices` に全機種が名前付きで入っています。',
+  'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
+    '画面に映すもの。写真、動画、`<iframe>` は画面いっぱいに広がります。ほかのものは本物と同じ大きさの画面に並び、端末と一緒に縮みます。',
+  'A phone or a tablet on its side.': 'スマートフォンやタブレットを横にします。',
+  'How wide the whole device is drawn, in pixels. Left out, it is as large as its screen says. It is never wider than its place on the page.':
+    '端末全体を描く幅（px）。省くと、画面の大きさから決まる実寸になります。置いた場所の幅は超えません。',
+  'The color of the screen where nothing is on it, and of the strip beside the camera of a phone.':
+    '画面の何もない所と、スマートフォンのカメラの横の帯の色。',
+  'The side it is seen from: `left`, `right`, `above`, `below` or `corner`, or degrees up to 75. `x` tips it, more than 0 faces up; `y` turns it, more than 0 faces right.':
+    'どこから見るか。`left`、`right`、`above`、`below`、`corner` か、75 までの角度。`x` は上下の傾きで、0 より大きいと上を向きます。`y` は左右の向きで、0 より大きいと右を向きます。',
+  'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
+    '使う人がドラッグか矢印キーで向きを変えられるようにします。新しい `angle` を渡して呼ばれます。渡している間は、端末を押すと向きが変わり、画面の中のものは押せません。',
+  'The camera to begin with: `back`.': '最初に使うカメラ。省くと `back` です。',
+  'Another place the picture comes from, in place of the camera: for a test, or for an app in a shell of its own.':
+    'カメラの代わりに使う映像。テストや、独自の枠の中で動くアプリに使います。',
+  'The kinds to look for. Fewer are read faster, and with fewer mistakes. Else QR codes and the barcodes on goods and parcels.':
+    '探すコードの種類。少ないほど速く読め、読み違いも減ります。省くと、QR コードと、商品や荷物のバーコードを探します。',
+  'Makes a reader for the browsers that have none, such as every one on an iPhone. It is called only there.':
+    'iPhone のすべてのブラウザーのように、自分でコードを読み取れないブラウザーのために、読み取るものを作る関数。そうしたブラウザーでだけ呼ばれます。',
+  'What is scanned, for screen readers: `Ticket`.':
+    '何を読み取るか。読み上げソフトが読みます。例: `Ticket`',
+  'Gets what was read. Anyone can print a code: check it before you open an address or add a product.':
+    '読み取った内容を受け取ります。コードは誰でも印刷できるので、アドレスを開いたり商品を足したりする前に確かめてください。',
+  'Told why nothing can be read. The words are shown here already.':
+    '読み取れない理由を受け取ります。理由の文はこの部品がもう出しています。',
+  'Stays on for the next code: for a list of products. The same code counts again once it was out of sight for 2 seconds.':
+    '読み取ったあともカメラを映したままにします。商品を続けて読むときに使います。同じコードは、2 秒間映らなければまた数えます。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Scan` opened.':
+    'ページに置かれたときに自動で始めます。`Scan` のボタンで開いたダイアログの中で使います。',
+  "Other words for the reasons: `{ noReader: 'Type the number of the ticket.' }`.":
+    "理由ごとの文を変えます。例: `{ noReader: 'Type the number of the ticket.' }`",
+  'The text of the button that starts: `Scan a code`.':
+    '始めるボタンの文字。省くと `Scan a code` です。',
+  'The line below the picture: `Hold the code inside the frame`.':
+    '映像の下に出る文。省くと `Hold the code inside the frame` です。',
+  'The size of the picture to ask for, in pixels: 1,920 by 1,080. The browser gives the nearest it has.':
+    'カメラに求める映像の大きさ。単位はピクセルで、省くと 1,920 × 1,080 です。ブラウザーはいちばん近い大きさを使います。',
+  'Told why there is no camera.': 'カメラを使えない理由を受け取ります。',
+  'The format: `image/jpeg`. A browser that cannot write it gives a PNG, and the `type` of the blob says so.':
+    '写真の形式。省くと `image/jpeg` です。その形式で書き出せないブラウザーでは PNG になり、`blob` の `type` で分かります。',
+  'From 0 to 1, for WebP and JPEG: 0.92.':
+    'WebP と JPEG の画質。0 から 1 までで、省くと 0.92 です。',
+  'What is photographed, for screen readers: `Receipt`.':
+    '何を撮るか。読み上げソフトが読みます。例: `Receipt`',
+  'Gets the photo. Nothing is sent anywhere: the app uploads the `blob`, or shows it.':
+    '写真を受け取ります。部品はどこにも送らないので、`blob` を送るか表示するかはアプリが決めます。',
+  'Hands over each photo at once, and stays on for the next. Else the person looks at it first, and can take it again.':
+    '撮るたびに写真を渡し、カメラを映したままにします。付けなければ、使う人が先に写真を見て、撮り直すこともできます。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Take a photo` opened.':
+    'ページに置かれたときに自動で始めます。`Take a photo` のボタンで開いたダイアログの中で使います。',
+  "Other words for the reasons: `{ denied: 'Choose a file below.' }`.":
+    "理由ごとの文を変えます。例: `{ denied: 'Choose a file below.' }`",
+  'The text of the button that starts: `Use the camera`.':
+    '始めるボタンの文字。省くと `Use the camera` です。',
+  "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
+    "コードを作れない理由ごとの文を変えます。例: `{ tooLong: 'Use a shorter address.' }`",
+  'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':
+    '使い道で選びます。商品は `ean_13`（JAN）と `upc_a`、段ボール箱は `itf`、宅配便の伝票と図書館は `codabar`（NW-7）、ASCII の文字なら何でも入れるときは `code_128` です。',
+  'How wide the narrowest bar is, in pixels.': 'いちばん細いバーの幅。単位はピクセルです。',
+  'How high the bars are, in pixels.': 'バーの高さ。単位はピクセルです。',
+  'Whether the value stands below in letters, for people, and for when the code cannot be read.':
+    '値を文字でも下に出すか。人が読むときと、コードを読み取れないときのためです。',
+  'What it holds. The last digit of a product code may be left out: it is worked out from the others.':
+    'コードに入れる値。商品のコードの最後の数字は省けます。省くとほかの数字から計算します。',
+  'What it is for, said to screen readers. Else `Barcode` and the value.':
+    '何のコードか。読み上げソフトが読みます。省くと `Barcode` と値です。',
+  'How much of it may be dirty or covered: about 7, 15, 25 or 30 percent. It becomes stronger by itself where that costs no space.':
+    'どこまで汚れたり隠れたりしても読めるか。`L`、`M`、`Q`、`H` の順に、およそ 7、15、25、30 パーセントです。コードが大きくならない範囲で、自動で強くなります。',
+  'The light edge, in cells. Readers need the 4 it has: less only where the page around it is white too.':
+    'まわりの白い余白。単位はマスです。読み取りには、省いたときの 4 マスが要ります。減らすのは、コードのまわりのページも白いときだけにします。',
+  'In pixels, with the edge.': '余白も含めた幅。単位はピクセルです。',
+  'What it holds: an address, or any other text. Up to 2,331 bytes, but a short one is easier to read.':
+    'コードに入れるアドレスや文字。2,331 バイトまで入りますが、短いほうが読み取りやすくなります。',
+  'What it is for, said to screen readers: `Code for the menu`. Else `QR code`.':
+    '何のコードか。読み上げソフトが読みます。例: `Code for the menu`。省くと `QR code` です。',
+  'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
+    '真ん中に置く小さな画像。目で見るためだけのものです。コードの一部を隠すので、`level` は `H` になります。',
 };

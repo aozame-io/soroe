@@ -2,7 +2,7 @@
  * The device seen from another side: the angle, and the CSS that shows it. This turns a flat picture in
  * space. It says nothing about the colors that a real screen shifts at an angle.
  */
-import type { Size } from './viewportSize';
+import type { Size } from './deviceShape';
 
 /** Degrees. `x` tips the device: more than 0 faces up. `y` turns it: more than 0 faces right. */
 export type Angle = { x: number; y: number };

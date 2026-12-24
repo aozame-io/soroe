@@ -2,6 +2,7 @@
 /** @jsxImportSource #preact */
 import {
   CompareIcon,
+  CopyIcon,
   EllipsisIcon,
   ExpandIcon,
   ExternalIcon,
@@ -31,6 +32,7 @@ import { getConfig, visibleTools, type ToolSpec } from '../registry';
 import { toggleCompare } from '../review/compare';
 import { canCompare, sources } from '../review/compareSource';
 import { shortcutLabel } from '../settings/shortcuts';
+import { linkToCopy, markdownToCopy } from '../shareLink';
 import { feature, state } from '../state';
 import { onDocsPage, onGrid, storyOnly, withoutStory } from '../storyOnly';
 import { copy } from '../ui';
@@ -157,9 +159,19 @@ function endItems(app: App): Item[] {
       <ToolButton
         icon={<LinkIcon />}
         label={t('Copy link')}
-        onClick={() => void copy(location.href, t('Link copied'))}
+        onClick={() => void copy(linkToCopy(), t('Link copied'))}
       />,
     ),
+    ...(markdownToCopy() === undefined
+      ? []
+      : core(
+          'copy-markdown',
+          <ToolButton
+            icon={<CopyIcon />}
+            label={t('Copy as Markdown')}
+            onClick={() => void copy(markdownToCopy() ?? location.href, t('Link copied'))}
+          />,
+        )),
     ...(selectedFile() === undefined || onGrid()
       ? []
       : core(

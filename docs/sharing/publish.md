@@ -62,6 +62,7 @@ jobs:
 Every story and docs page has a stable URL: `?path=/story/<id>` and `?path=/docs/<id>`. Changed args and
 globals are kept in the URL (`&args=…&globals=…`), and so is the sidebar's tag filter, so you can link
 to exactly what you see. The "copy link" button in the toolbar (`⌥ ⇧ L`) copies it.
+To show a title and a picture where you paste it, see [Links in other places](./links.md).
 
 Other catalogs can include yours in their sidebar through [composition](./composition.md): `index.json`
 is served for that.

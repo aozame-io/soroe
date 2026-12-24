@@ -103,8 +103,9 @@ export default function Pay() {
 
 ## Member card
 
-`MemberCard` is for members, students and employees. What a scanner reads goes on the back with `code`, a picture of a QR
-code or a barcode that your app makes. It lies on white in the dark theme too, and no light moves over it.
+`MemberCard` is for members, students and employees. What a scanner reads goes on the back with `code`: a
+[`QrCode` or a `Barcode`](./codes.md), or a picture of your own. It lies on white in the dark theme too, and no light
+moves over it.
 
 <!-- props: MemberCard -->
 

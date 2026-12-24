@@ -1,0 +1,28 @@
+/** The Chinese of the texts in the stories of the guides. A text that is not here stays English. */
+export const zhGuide = {
+  'Send your first expense': '第一次提交报销',
+  'It takes a minute. You do it yourself, and this card says what comes next.':
+    '只需一分钟。由你自己操作，这张卡片会告诉你下一步做什么。',
+  'Start a new expense': '新建报销',
+  'Press this button.': '请按这个按钮。',
+  'How much was it?': '填写金额',
+  'The amount with tax, as it is on the receipt.': '请按收据填写含税金额。',
+  'What was it for?': '选择类型',
+  'The team that pays goes by this.': '财务会按这个类型付款。',
+  'Send it': '提交',
+  'Your manager gets it at once.': '你的上司会立刻收到。',
+  'That was all': '完成了',
+  'Here you see how far it is.': '在这里可以看到进度。',
+  'New expense': '报销申请',
+  'Show me how': '查看操作引导',
+  'Waiting for your manager.': '正在等待上司批准。',
+  'No expenses yet.': '还没有报销。',
+  'Train and bus': '火车和公交',
+  Meals: '餐饮',
+  Send: '发送',
+  'Export the list': '导出列表',
+  'Four digits. It is on the back of your badge.': '四位数字，印在工牌背面。',
+  'Once approved, only accounting can change it.': '批准之后，只有财务可以修改。',
+  'Cost center': '成本中心',
+  Approve: '批准',
+};

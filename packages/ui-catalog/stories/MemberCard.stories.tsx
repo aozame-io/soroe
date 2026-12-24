@@ -9,7 +9,7 @@ import { FACE } from './pictures';
  * The card of a member, a student or an employee.
  *
  * - What a scanner reads goes on the back with `code`: on white in the dark too, and without light over it
- * - Soroe UI makes no QR codes: give a picture of yours
+ * - Give `code` a `QrCode` or a `Barcode`, or a picture of your own
  * - `appears` lets it come in with a turn, right after somebody joined
  */
 const meta: Meta<MemberCardProps> = {

@@ -3,6 +3,8 @@ import { jaAuth } from './auth/wordsJa';
 import { zhAuth } from './auth/wordsZh';
 import { jaCards } from './cards/wordsJa';
 import { zhCards } from './cards/wordsZh';
+import { jaCodes } from './codes/wordsJa';
+import { zhCodes } from './codes/wordsZh';
 import { jaEmails } from './emails/wordsViewJa';
 import { zhEmails } from './emails/wordsViewZh';
 import { jaFiles } from './files/wordsJa';
@@ -19,6 +21,8 @@ import { jaDashboard } from './wordsDashboardJa';
 import { zhDashboard } from './wordsDashboardZh';
 import { jaDrag } from './wordsDragJa';
 import { zhDrag } from './wordsDragZh';
+import { jaGuide } from './wordsGuideJa';
+import { zhGuide } from './wordsGuideZh';
 import { ja } from './wordsJa';
 import { jaMaps } from './wordsMapsJa';
 import { zhMaps } from './wordsMapsZh';
@@ -38,6 +42,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...ja,
     ...jaShow,
     ...jaCharts,
+    ...jaCodes,
     ...jaComments,
     ...jaAssistant,
     ...jaMaps,
@@ -49,6 +54,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...jaCards,
     ...jaDrag,
     ...jaFiles,
+    ...jaGuide,
     ...jaShare,
   },
   zh: {
@@ -56,6 +62,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zh,
     ...zhShow,
     ...zhCharts,
+    ...zhCodes,
     ...zhComments,
     ...zhAssistant,
     ...zhMaps,
@@ -67,6 +74,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zhCards,
     ...zhDrag,
     ...zhFiles,
+    ...zhGuide,
     ...zhShare,
   },
 };

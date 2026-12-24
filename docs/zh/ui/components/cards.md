@@ -97,7 +97,7 @@ export default function Pay() {
 
 ## 会员卡 {#member-card}
 
-`MemberCard` 用于会员、学生和员工。供扫描的内容用 `code` 放在背面，也就是由应用生成的二维码或条形码图片。它在深色主题下也放在白底上，光不会从上面经过。
+`MemberCard` 用于会员、学生和员工。供扫描的内容用 `code` 放在背面，可以是 [`QrCode` 或 `Barcode`](./codes.md)，也可以是自己的图片。它在深色主题下也放在白底上，光不会从上面经过。
 
 <!-- props: MemberCard -->
 
@@ -155,4 +155,4 @@ export default function Library() {
 
 <!-- props: TiltCard -->
 
-<!-- translated from: 9f0165d63361 -->
+<!-- translated from: 8379b82eaad8 -->

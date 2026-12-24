@@ -20,7 +20,7 @@ export type TicketProps = Omit<CardLook, 'image'> & {
   image?: string | undefined;
   /** Date, gate, seat. */
   details?: readonly CardDetail[] | undefined;
-  /** What is held to a scanner, on the stub: a picture of a QR code or a barcode. It lies on white, and no light moves over it. */
+  /** What is held to a scanner, on the stub: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it. */
   code?: ReactNode;
   /** Below the code: the number of the ticket. */
   stub?: ReactNode;

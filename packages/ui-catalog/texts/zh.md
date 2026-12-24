@@ -1,3 +1,24 @@
+## components-barcode
+
+把内容变成条形码，供扫描器读取：商品、包裹、会员卡、货架。
+
+- 种类（`kind`）由读取的一方决定。名称与浏览器的 `BarcodeDetector` 相同
+- 商品代码的最后一位省略时会自动算出，写了则会检查是否正确
+- 深色主题下也是白底黑条，并带有扫描器需要的白边
+- `barcodeSvg` 和 `codeImage` 可以把同样的代码做成文件
+
+## components-barcode--kinds
+
+商品用 `ean_13`、`ean_8` 和 `upc_a`，箱子用 `itf`，快递和图书馆用 `codabar`。`code_128` 可以放入任意 ASCII 文本。
+
+## components-barcode--small
+
+不显示下方的文字，高度较低，条较细：用在已经显示了号码的地方。
+
+## components-barcode--wrong-number
+
+有一位数字输错，最后一位对不上。原因会显示在代码的位置。
+
 ## components-calculator
 
 和桌上的计算器用法相同：四则运算、百分比和正负号。
@@ -135,6 +156,31 @@
 ## components-list--load-more-button
 
 按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-qrcode
+
+把文本变成二维码，供手机扫描。代码在页面上算出，不会发送到任何地方；在服务器上也能运行。
+
+- 深色主题下也是白底黑格，因为扫描需要这样
+- 印在纸上宽度不要小于 2 厘米，屏幕上不要小于 120 像素
+- 请在旁边也放上链接，供已经在用手机的人和看不到二维码的人使用
+- `qrCodeSvg` 和 `codeImage` 可以把同样的二维码做成文件
+
+## components-qrcode--make-and-save
+
+生成代码的页面：输入文本，看到代码，然后复制，或保存为 PNG 或 SVG。
+
+## components-qrcode--no-code
+
+内容为空，或超出一个二维码的容量时，原因会显示在它的位置。要换成别的文字，请传入 `errors`。
+
+## components-qrcode--with-link
+
+指向同一个地方的链接，供不需要相机的人使用。
+
+## components-qrcode--with-logo
+
+`logo` 在正中放一张图片。它会遮住一部分，因此二维码会用最强的纠错级别。
 
 ## components-selectionbar
 
@@ -609,6 +655,36 @@
 
 `Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
 
+## components-coderunner
+
+与应用隔开运行文本形式的 JavaScript，例如用户写的代码或 AI 给出的代码，并显示它的页面、控制台、返回的值和错误。
+
+- 代码接触不到应用：页面、Cookie 和存储都不行
+- 除非用 `allow` 允许，它不能发送请求、显示对话框、打开标签页或保存文件
+- 默认在 Worker 中运行，无限循环随时可以结束
+- 有 `html` 时，它在自己的页面中运行，并显示这个页面
+- 它会等待按钮；加上 `auto` 则自动运行
+
+## components-coderunner--default
+
+控制台，以及代码用 `return` 返回的值。
+
+## components-coderunner--endless-loop
+
+超过 `timeout` 后代码会被结束。在 Worker 中，没有尽头的循环也是如此。
+
+## components-coderunner--playground
+
+加上 `auto` 时，代码一显示就运行，并在改变后稍等片刻再次运行。
+
+## components-coderunner--throws
+
+错误会说明它在代码的第几行抛出。
+
+## components-coderunner--with-page
+
+有 `html` 时，代码在自己的页面中运行，结束后页面仍继续工作。`theme` 把所在位置的颜色和大小作为 `--soroe-*` 属性交给页面。
+
 ## components-colorgroup
 
 用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
@@ -802,6 +878,38 @@
 
 - 用 `<Button opens="id">` 打开，用 `<Button closes="id">` 或 Escape 关闭。没有 JavaScript 也能工作
 - 标题用动词写明接下来要做什么。按钮放进 `DialogActions`，表示继续的按钮放在最后
+
+## components-deviceframe
+
+用手机、平板、笔记本电脑或显示器的图形，把图片或应用的一部分框起来。可用于介绍应用的页面，或查看应用在手机上的样子。
+
+- `device` 传入列表中 83 种机型的 id，或屏幕的尺寸
+- 里面的内容先按真实屏幕的大小排版，再随设备一起缩小
+- `angle` 从其他角度展示。传入 `onAngle` 后，用户可以拖动或用方向键转动它
+
+## components-deviceframe--default
+
+手机里的应用的一部分。
+
+## components-deviceframe--kinds
+
+同一个应用放在四种屏幕上。
+
+## components-deviceframe--landscape
+
+横放时，原来在屏幕上方的部分来到左边。
+
+## components-deviceframe--angled
+
+从其他角度看。
+
+## components-deviceframe--turnable
+
+拖动或用方向键转动。双击或按 Home 键回到正面。
+
+## components-deviceframe--pick-device
+
+`devices` 是机型列表，可用来做自己的菜单。
 
 ## components-dragarea
 
@@ -1048,6 +1156,36 @@
 ## components-gallery--shape
 
 `column` 设定图片的最小宽度，`ratio` 设定形状。
+
+## components-guide
+
+在实际的屏幕上带领用户完成一项操作。卡片依次指向各个位置。
+
+- `target` 是 CSS 选择器，因此不必改动被说明的屏幕。所指的位置可以稍后才出现，例如在打开的对话框里
+- `action: 'press'` 会等到用户自己按下该位置，`fill` 会等到用户填写完
+- 引导打开时页面照常可用，不会困住用户。按 Escape 或关闭按钮即可结束
+- 步骤所指的位置已经不在时，`onMissing` 会通知应用
+
+## components-guide--default
+
+按“查看操作引导”开始。引导会跟着用户进入对话框，并等待用户操作。
+
+## components-guide--missing
+
+编写引导之后屏幕改变了，所说明的位置已经不在。2 秒后卡片会说明这一点，并让用户继续，`onMissing` 会通知应用。
+
+## components-guide--shown
+
+进行到中间的一步。所说明位置以外的部分变暗，但照常可用。
+
+## components-guidetips
+
+不改动屏幕就能说明输入框和按钮。指针或焦点停留时显示说明，屏幕阅读器会把它和名称一起读出。
+
+- `target` 是 CSS 选择器。所指的位置可以随时出现或消失
+- 不要写所有人都必须知道的内容：在触摸屏上，进入输入框之后才会显示
+- `Guide` 打开时不显示这些说明
+- 如果控件由你自己编写，请使用 `FormField` 的 `hint` 或 `Tooltip`
 
 ## components-image
 
@@ -1440,6 +1578,41 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-photocamera
+
+用设备的相机拍照：收据、包裹、仪表等。
+
+- 第一次使用时，浏览器会在按下按钮之后询问是否允许使用相机
+- 用户先查看照片，再决定使用还是重新拍摄。加上 `continuous` 后，每张照片会立即交出，相机保持打开
+- `onPhoto` 把照片交给应用：`blob` 以及它的 `width` 和 `height`。不会发送到任何地方
+- 补光灯按钮和切换相机的按钮只在设备支持时显示
+- 没有相机时，会显示原因和接下来该做什么。请始终留有别的办法，例如选择文件
+
+本页的故事不会使用你的相机，而是用一幅画代替。
+
+## components-photocamera--started
+
+加上 `autoStart` 后会自动开始：用于按下按钮后打开的对话框。
+
+## components-photocamera--refused
+
+用户拒绝时。原因和接下来该做什么会作为警告显示。要换成别的文字，请传入 `errors`。
+
+## components-codescanner
+
+用设备的相机读取二维码或条形码：门票、商品、包裹等。
+
+- `onScan` 把 `text` 和 `kind` 交给应用。任何人都可以打印码，所以打开网址之前请先检查内容
+- 读到第一个码后相机会关闭。加上 `continuous` 后会保持打开，等待下一个码
+- 在 `kinds` 中写明预期的种类：越少读取越快，出错也越少
+- Android 和 Mac 上的 Chrome 自己能读取码。对于其他浏览器，例如 iPhone 上的所有浏览器，用 `loadDetector` 加载读取库。写法见指南
+
+本页的故事不会使用你的相机，而是用一张门票的图画代替。
+
+## components-codescanner--continuous
+
+加上 `continuous` 后相机保持打开，可以一个接一个地扫描商品。
 
 ## components-locationbutton
 
@@ -2901,7 +3074,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 会员卡、学生证或员工证。
 
 - 供扫描的内容用 `code` 放在背面：深色主题下也是白底，光不会从上面经过
-- Soroe UI 不生成二维码，请传入应用自己的图片
+- `code` 可以传入 `QrCode` 或 `Barcode`，也可以是自己的图片
 - 加上 `appears` 会转着进入，适合刚入会时
 
 ## components-ticket
