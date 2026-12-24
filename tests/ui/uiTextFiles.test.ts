@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { viewerFor } from '../../packages/ui/jsx/lib/fileReading';
-import { setupDom, waitFor } from '../dom';
+import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, one } from '../stage';
 
 setupDom();
@@ -53,6 +53,27 @@ describe('a file of a storage', () => {
     open('broken.json', '{"id": }');
     await waitFor(() => all('[role="tree"]').length === 0 && all('[role="alert"], pre').length > 0);
   });
+});
+
+test('the button below a table copies what is chosen in it', async () => {
+  const copied: string[] = [];
+  const real = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: (text: string) => Promise.resolve(void copied.push(text)) },
+  });
+  try {
+    draw(ui.CsvViewer, { label: 'Stock', text: 'Name,Count\nCups,340\nTea,12' });
+    await flush(60);
+    one('[role="rowheader"][data-row="1"]').click();
+    await flush(60);
+    one('.soroe-copy button').click();
+    await flush(60);
+  } finally {
+    if (real === undefined) Reflect.deleteProperty(navigator, 'clipboard');
+    else Object.defineProperty(navigator, 'clipboard', real);
+  }
+  expect(copied).toEqual(['Tea\t12']);
 });
 
 test('the viewers have their words in each language', () => {
