@@ -911,6 +911,36 @@
 
 `devices` 是机型列表，可用来做自己的菜单。
 
+## components-dice
+
+把骰子掷到托盘上。骰子滚动后停下，掷出的点数朝上，并显示总和。
+
+- 按下按钮或托盘，或者在托盘上轻扫即可掷骰子。轻扫时，骰子朝那个方向滚动
+- `dice` 采用玩家常用的写法：`d20`、`2d6 + 3`、`1d8 + 1d4`。面数有 4、6、8、10、12、20 和 100，一次最多 20 个
+- 每一面出现的概率相同。点数在骰子滚动之前就已确定
+- 骰子停下后，屏幕阅读器会读出结果。对于设置了减少动态效果的用户，直接显示结果
+- `rollDice` 只返回数字，在服务器上也能运行；`roll` 用来显示在别处掷出的结果
+
+## components-dice--every-die
+
+每种各一个。100 面骰由十位和个位两个骰子组成，`00` 和 `0` 表示 100。
+
+## components-dice--with-modifier
+
+加到骰子上的数也会出现在算式中。`accent` 是骰子的颜色。
+
+## components-dice--your-own-dice
+
+输入想要的骰子并掷出，会列出最近的结果：`onRoll` 给出每一次的结果。
+
+## components-dice--rolled-elsewhere
+
+需要所有人看到相同的骰子时，由服务器来掷，再用 `roll` 显示。这时由应用提供按钮。
+
+## components-dice--not-dice
+
+无法作为骰子读取时，会显示一句说明来代替骰子。`parseDice` 可以事先检查。
+
 ## components-dragarea
 
 让你自己的元素可以拖放。用 `dragList` 标记列表，用 `dragItem` 标记项目，用 `dropPlace` 标记接收项目的位置。`onMove` 和 `onDrop` 告诉你发生了什么，`moveItems`、`moveBetween` 和 `moveInTree` 由此得出新的数据。

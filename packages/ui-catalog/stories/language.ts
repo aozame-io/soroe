@@ -3,6 +3,8 @@ import { jaAuth } from './auth/wordsJa';
 import { zhAuth } from './auth/wordsZh';
 import { jaCodes } from './codes/wordsJa';
 import { zhCodes } from './codes/wordsZh';
+import { jaDiceStories } from './dice/wordsJa';
+import { zhDiceStories } from './dice/wordsZh';
 import { jaEmails } from './emails/wordsViewJa';
 import { zhEmails } from './emails/wordsViewZh';
 import { jaFiles } from './files/wordsJa';
@@ -41,6 +43,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...jaShow,
     ...jaCharts,
     ...jaCodes,
+    ...jaDiceStories,
     ...jaComments,
     ...jaAssistant,
     ...jaMaps,
@@ -60,6 +63,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zhShow,
     ...zhCharts,
     ...zhCodes,
+    ...zhDiceStories,
     ...zhComments,
     ...zhAssistant,
     ...zhMaps,

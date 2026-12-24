@@ -1,0 +1,97 @@
+.dice {
+  display: grid;
+  gap: var(--soroe-space-l);
+  width: 100%;
+  min-width: 0;
+  max-width: 28rem;
+}
+
+.tray {
+  overflow: hidden;
+  background: var(--soroe-bg);
+  border: 1px solid var(--soroe-border);
+  border-radius: calc(var(--soroe-radius-m) * 2);
+}
+
+/* A flick to the side throws; up and down still scrolls the page */
+.tray[data-throws] {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tray svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* stylelint-disable soroe/token-values -- shade is black and an edge catches white light, in both themes */
+.shadow {
+  fill: black;
+  stroke: rgb(0 0 0 / 35%);
+  stroke-width: 7px;
+}
+
+/* The line around it covers the seam to the next face, and makes the corners round */
+.edge {
+  --lit: color-mix(in srgb, var(--soroe-accent), white 22%);
+
+  fill: color-mix(in srgb, var(--lit), black var(--shade));
+  stroke: color-mix(in srgb, var(--lit), black var(--shade));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.face {
+  fill: color-mix(in srgb, var(--soroe-accent), black var(--shade));
+  stroke: color-mix(in srgb, var(--soroe-accent), black var(--shade));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* stylelint-enable soroe/token-values */
+
+.tray text,
+.tray circle,
+.tray rect {
+  fill: var(--soroe-on-accent);
+}
+
+.tray text {
+  font-family: var(--soroe-font);
+  font-weight: var(--soroe-weight-bold);
+  text-anchor: middle;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-l);
+  align-items: center;
+  min-height: calc(var(--soroe-text-2xl) * 1.2);
+}
+
+.result {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.sum {
+  color: var(--soroe-text-muted);
+  white-space: pre-wrap;
+}
+
+.total {
+  font-size: var(--soroe-text-2xl);
+  font-weight: var(--soroe-weight-medium);
+  line-height: 1.2;
+}
+
+.wrong {
+  margin: 0;
+  color: var(--soroe-text-muted);
+}

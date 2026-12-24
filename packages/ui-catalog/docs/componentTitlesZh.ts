@@ -186,4 +186,5 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Button for the current location': '当前位置按钮',
   'QR code': '二维码',
   Barcode: '条形码',
+  Dice: '骰子',
 };

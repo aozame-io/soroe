@@ -2210,4 +2210,12 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何のコードか。読み上げソフトが読みます。例: `Code for the menu`。省くと `QR code` です。',
   'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
     '真ん中に置く小さな画像。目で見るためだけのものです。コードの一部を隠すので、`level` は `H` になります。',
+  'What is rolled, as players write it: `d20`, `2d6 + 3`, `1d8 + 1d4`. Dice have 4, 6, 8, 10, 12, 20 or 100 sides; up to 20 dice.':
+    '振るダイス。`d20`、`2d6 + 3`、`1d8 + 1d4` のように、ゲームで使う書き方で書きます。面の数は 4、6、8、10、12、20、100 で、20 個までです。',
+  'Called when the dice have come to rest, with each value and the total.':
+    'ダイスが止まったときに呼ばれ、1 個ずつの目と合計を受け取ります。',
+  'A roll made elsewhere, such as on your server; `null` before the first one. A new object is thrown onto the tray. There is no button then: your app decides when to roll.':
+    'サーバーなど、ほかの所で振った結果。まだ振っていないときは `null` です。新しいオブジェクトを渡すと、ダイスがトレイに投げられます。このときボタンは出ず、いつ振るかはアプリが決めます。',
+  'Its name for screen readers. Left out, `Dice` in the language of the app.':
+    '読み上げソフトが読む名前。省くと、アプリの言語の `Dice` です。',
 };
