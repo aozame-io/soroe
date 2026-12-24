@@ -80,10 +80,37 @@ export default function OpenPlan() {
 
 ## テキストから図を作る {#from-a-text}
 
-「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。元のテキストは残りません。使えるテキストは次の 2 種類です。
+「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。元のテキストは残りません。使えるテキストは次の 3 種類です。
 
 - [Mermaid](https://mermaid.js.org) のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図
 - SQL の `CREATE TABLE`。あとから足すキーの `ALTER TABLE … ADD FOREIGN KEY` も読み取ります。テーブルは列の並んだ箱になり、外部キーは線になります
+- カンマで区切った表（CSV）と、表計算ソフトからコピーした行。1 行が 1 つの図形になり、`name` 列の値を表示します。`name` 列がなければ最初の列を使います
+
+表の前に `#` で始まる行を書くと、見た目やつなぎ方を指定できます。書き方は diagrams.net と同じです。`%name%` は、その行の `name` 列の値に置き換わります。
+
+```csv
+# label: %name%<br>%job%
+# style: rounded=1;fillColor=%color%;
+# connect: {"from": "boss", "to": "name", "invert": true, "style": "endArrow=block;"}
+# layout: verticalflow
+name,job,boss,color
+Ann,CFO,,#dae8fc
+Bo,IT,Ann,#d5e8d4
+Cy,HR,Ann,#d5e8d4
+```
+
+| 語                                                           | 指定すること                                                                                                                       |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `label`、`style`                                             | 図形の文字と見た目。見た目は `.drawio` ファイルと同じ書き方                                                                        |
+| `stylename`、`styles`、`unknownstyle`、`labelname`、`labels` | 列の値ごとの見た目と文字                                                                                                           |
+| `connect`                                                    | `from` 列に書いた名前を `to` 列から探し、見つかった行と線でつなぐ。`label`、`fromlabel`、`tolabel`、`style`、`invert` は省略できる |
+| `parent`、`parentstyle`、`identity`                          | どの行の図形の中に入れるかを書いた列と、中に入れる側の見た目                                                                       |
+| `width`、`height`、`padding`                                 | 数値、`auto`、または `@` と列の名前                                                                                                |
+| `layout`                                                     | `auto`、`verticalflow`、`horizontalflow`、`organic`、`circle`。`none` のときは `left` と `top` に指定した列の位置に置く            |
+| `levelspacing`                                               | 流れの段と段の間の、最小の間隔                                                                                                     |
+| `ignore`、`link`                                             | 図形と一緒に残さない列と、リンク先が入った列                                                                                       |
+
+`list`、`container`、`nodespacing`、`edgespacing` は効きません。ほかのサーバーにある画像は読み込みません。
 
 書き方が間違っているときは推測で補わず、読み取れなかった行の番号を表示します。このエディターが知らない形の名前は無視します。Mermaid のリンク、アイコン、画像、テーマも図には入りません。
 
@@ -311,4 +338,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: a97fae5bb642 -->
+<!-- translated from: 6afc26a23ec4 -->

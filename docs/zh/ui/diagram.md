@@ -84,6 +84,33 @@ export default function OpenPlan() {
 
 - [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图或时序图
 - SQL 的 `CREATE TABLE`，以及之后添加键的 `ALTER TABLE … ADD FOREIGN KEY`。每个表变成列出各列的方框，每个外键变成一条线
+- 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
+
+表格前以 `#` 开头的行可以指定更多内容，写法与 diagrams.net 相同。`%name%` 会替换为该行 `name` 列的值：
+
+```csv
+# label: %name%<br>%job%
+# style: rounded=1;fillColor=%color%;
+# connect: {"from": "boss", "to": "name", "invert": true, "style": "endArrow=block;"}
+# layout: verticalflow
+name,job,boss,color
+Ann,CFO,,#dae8fc
+Bo,IT,Ann,#d5e8d4
+Cy,HR,Ann,#d5e8d4
+```
+
+| 词                                                           | 指定的内容                                                                                                            |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `label`、`style`                                             | 图形的文字和外观。外观的写法与 `.drawio` 文件相同                                                                     |
+| `stylename`、`styles`、`unknownstyle`、`labelname`、`labels` | 按某一列的值决定的外观和文字                                                                                          |
+| `connect`                                                    | 在 `to` 列中查找 `from` 列里写的名称，并与找到的行连线。`label`、`fromlabel`、`tolabel`、`style` 和 `invert` 可以省略 |
+| `parent`、`parentstyle`、`identity`                          | 写明放入哪一行图形中的列，以及那个图形的外观                                                                          |
+| `width`、`height`、`padding`                                 | 数字、`auto`，或 `@` 加列名                                                                                           |
+| `layout`                                                     | `auto`、`verticalflow`、`horizontalflow`、`organic`、`circle`；为 `none` 时放在 `left` 和 `top` 指定的列所写的位置    |
+| `levelspacing`                                               | 流程中两层之间的最小间距                                                                                              |
+| `ignore`、`link`                                             | 不随图形保留的列，以及写有链接地址的列                                                                                |
+
+`list`、`container`、`nodespacing` 和 `edgespacing` 不起作用。其他服务器上的图片不会加载。
 
 写错的地方不会靠猜测补全：窗口会说明哪一行无法读取。编辑器不认识的形状名称会被忽略，Mermaid 图中的链接、图标、图片和主题也不会加入。
 
@@ -311,4 +338,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: a97fae5bb642 -->
+<!-- translated from: 6afc26a23ec4 -->

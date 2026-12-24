@@ -51,6 +51,8 @@ export type Sketch = {
   readonly edges: readonly SketchEdge[];
   readonly groups: readonly SketchGroup[];
   readonly direction: Direction;
+  /** How far apart two rows are at least. */
+  readonly between?: number | undefined;
 };
 
 const DIRECTIONS: Readonly<Record<string, Direction>> = {

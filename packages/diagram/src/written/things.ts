@@ -33,7 +33,7 @@ type Placing = { readonly boxes: ReadonlyMap<string, Box>; readonly size: Size }
 const lyingDown = ({ width, height }: Size): Size => ({ width: height, height: width });
 
 /** Lays out what is directly in one group, and before that what lies in the groups in it. */
-function placing(sketch: Sketch, measure: Measure) {
+export function placing(sketch: Sketch, measure: Measure) {
   const homes = new Map(
     [...sketch.nodes, ...sketch.groups].map(({ id, group }) => [id, group] as const),
   );
@@ -71,7 +71,7 @@ function placing(sketch: Sketch, measure: Measure) {
     ];
     const numbers = new Map(inner.map(({ id }, i) => [id, i]));
     const isAcross = direction === 'right' || direction === 'left';
-    let between = 50;
+    let between = sketch.between ?? 50;
     const edges = sketch.edges.flatMap((edge): [number, number][] => {
       const from = numbers.get(seenIn(edge.from, group) ?? '');
       const to = numbers.get(seenIn(edge.to, group) ?? '');
