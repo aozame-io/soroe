@@ -16,6 +16,7 @@ import { jaMusic } from './wordsMusic';
 import { paletteJa } from './wordsPalette';
 import { jaTime } from './wordsTime';
 import { jaVideo } from './wordsVideo';
+import { jaViewers } from './wordsViewers';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
@@ -25,6 +26,7 @@ export const ja: Words = {
   ...jaAssistant,
   ...jaEmoji,
   ...jaVoice,
+  ...jaViewers,
   ...jaMusic,
   ...jaFiles,
   ...jaDashboard,
