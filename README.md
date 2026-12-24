@@ -172,6 +172,9 @@ sets up the tools and dependencies.
 ```sh
 mise run dev          # the React example catalog (dev:preact, dev:vue, dev:svelte, dev:lit, dev:hono, dev:vanilla...)
 mise run check        # the same checks as CI
+mise run test:e2e:watch  # watch the end-to-end tests run in a real browser window, one at a time (add -- addonControls to pick some)
+mise run test:e2e:ui  # pick end-to-end tests in Playwright's UI mode and step through what they did
+mise run test:e2e:record  # record every end-to-end test and play them back to back (e2e-recording/index.html)
 mise run docs:check   # type-check and build every code sample in docs/
 mise run docs:screenshots -- controls  # retake a screenshot in docs/images/ (all of them: run site:catalogs first, then give no name)
 mise run fmt          # format and auto-fix

@@ -5,16 +5,25 @@
  *   片方だけ回すときは `E2E_MODE=dev` / `E2E_MODE=build`（立てるサーバーも減る）。
  * - ブラウザは Chromium。`E2E_BROWSER=webkit`（`mise run test:e2e:webkit`）で Safari のエンジン（WebKit）に、
  *   `E2E_BROWSER=firefox`（`mise run test:e2e:firefox`）で Firefox に替わる。
+ * - 人が画面を見るための回は `E2E_WATCH`。`headed`（`mise run test:e2e:watch`）は 1 手ごとに `E2E_SLOW_MO` ミリ秒
+ *   待ちながら進み、`ui`（`mise run test:e2e:ui`）は Playwright の UI モードで選んで回し、`record`
+ *   （`mise run test:e2e:record`）は全部を録画して 1 枚のページにまとめる（recording.ts）。同じ試験を 2 度見せない
+ *   ように、dev を相手にし、dev に無い試験だけをビルドで回す。`E2E_MODE` を付ければ、その片方だけになる。
  * - Chrome は Playwright が入れたもの。別の Chromium を使うときは BUN_CHROME_PATH
  *   （`soroe test` と同じ変数）にパスを入れる。
  */
 import { defineConfig, devices } from '@playwright/test';
 
 import type { CatalogOptions } from './fixtures';
-import { CATALOGS, commandOf, SERVERS, urlOf, type Mode } from './servers';
+import { CATALOGS, commandOf, SERVERS, urlOf, type Catalog, type Mode } from './servers';
 
 const ci = process.env['CI'] !== undefined;
+const watch = process.env['E2E_WATCH'];
 const only = process.env['E2E_MODE'];
+/** 1 手ごとに待つ時間（ミリ秒）。見ている人が目で追えるだけの長さにする */
+const slowMo =
+  watch === 'headed' || watch === 'record' ? Number(process.env['E2E_SLOW_MO'] ?? 300) : 0;
+const record = watch === 'record';
 const modes: Mode[] = only === 'dev' || only === 'build' ? [only] : ['dev', 'build'];
 const webkit = process.env['E2E_BROWSER'] === 'webkit';
 const firefox = process.env['E2E_BROWSER'] === 'firefox';
@@ -26,6 +35,10 @@ const HMR = ['**/hmr.spec.ts', '**/managerFirstVisit.spec.ts'];
 const UI = ['**/uiApp.spec.ts', '**/uiFiles.spec.ts', '**/uiIcons.spec.ts'];
 /** 合成（refs）の試験。並べる相手がビルドしたカタログなので、ビルドでだけ回す */
 const REFS = '**/refs.spec.ts';
+/** 人が見る回で、ビルドを相手に回すのは、dev に無い試験だけ */
+const onlyRest = watch !== undefined && only !== 'build';
+/** onlyRest のときにビルドから立てるカタログ。vanilla は refs が並べる相手 */
+const REST: Catalog[] = ['ui', 'uiReact', 'refs', 'vanilla'];
 const chrome = process.env['BUN_CHROME_PATH'];
 
 /**
@@ -33,16 +46,23 @@ const chrome = process.env['BUN_CHROME_PATH'];
  * dev とビルドの食い違いは Chromium の回で拾えるので、CI の時間を倍にしない。`E2E_MODE=dev` なら全部回す。
  */
 function specsOf(mode: Mode): { testIgnore?: string[]; testMatch?: string[] } {
+  if (mode === 'build' && onlyRest) return { testMatch: [...UI, REFS] };
   if (mode === 'build') return { testIgnore: HMR };
   return other && only !== 'dev'
     ? { testMatch: [...HMR, '**/testWidget.spec.ts'] }
     : { testIgnore: [...UI, REFS] };
 }
 
+function catalogsOf(mode: Mode): Catalog[] {
+  if (mode === 'build' && onlyRest) return REST;
+  return CATALOGS.filter((c) => SERVERS[c].port[mode] !== 0);
+}
+
 export default defineConfig<CatalogOptions>({
   testDir: '.',
   testMatch: '**/*.spec.ts',
-  timeout: 30_000,
+  // ゆっくり進める回は、待つ時間のぶんで時間切れにしない
+  timeout: slowMo > 0 ? 300_000 : 30_000,
   expect: { timeout: 5000 },
   fullyParallel: true,
   forbidOnly: ci,
@@ -54,14 +74,27 @@ export default defineConfig<CatalogOptions>({
   ...(ci ? { workers: 2 } : {}),
   reporter: ci
     ? [['list'], ['github'], ['html', { open: 'never', outputFolder: '../playwright-report' }]]
-    : 'list',
+    : record
+      ? [['list'], ['./recording.ts']]
+      : 'list',
   outputDir: '../test-results',
   use: {
     ...devices[webkit ? 'Desktop Safari' : firefox ? 'Desktop Firefox' : 'Desktop Chrome'],
     trace: 'retain-on-failure',
-    ...(other || chrome === undefined || chrome === ''
-      ? {}
-      : { launchOptions: { executablePath: chrome } }),
+    // 録画には、ポインターと、何をしたかも写す。上に出すとツールバーが隠れるので、下に出す
+    ...(record
+      ? {
+          video: {
+            mode: 'on' as const,
+            size: { width: 1280, height: 720 },
+            show: { actions: { duration: 300, position: 'bottom-right' as const } },
+          },
+        }
+      : {}),
+    launchOptions: {
+      slowMo,
+      ...(other || chrome === undefined || chrome === '' ? {} : { executablePath: chrome }),
+    },
   },
   projects: modes.map((mode) => ({
     name: mode,
@@ -69,7 +102,7 @@ export default defineConfig<CatalogOptions>({
     ...specsOf(mode),
   })),
   webServer: modes.flatMap((mode) =>
-    CATALOGS.filter((c) => SERVERS[c].port[mode] !== 0).map((c) => ({
+    catalogsOf(mode).map((c) => ({
       command: commandOf(c, mode),
       cwd: '..',
       url: `${urlOf(c, mode)}/index.json`,

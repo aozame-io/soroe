@@ -18,6 +18,7 @@ e2e/.compose
 e2e/.out
 test-results
 playwright-report
+e2e-recording
 /vendor
 /dist
 # cargo の出力
