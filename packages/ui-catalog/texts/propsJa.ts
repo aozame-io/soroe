@@ -416,6 +416,15 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '一覧の名前。読み上げソフトが使います。例: `Pages`。',
   'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
     'アイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。アイコンの無い項目は、題の最初の 1 文字を見せます。ページを畳む `AppLayout`（`navCollapsible="rail"`）の中では、自動でこの形になります。',
+  'The few main pages, as a `BottomNav`: a bar at the bottom of a narrow window, as phone apps have it. A wide window does not show it, so the same pages belong in `nav` too.':
+    '主なページ（`BottomNav`）。スマホのアプリのように、狭い窓の下にバーで出ます。広い窓には出ないので、同じページを `nav` にも入れます。',
+  "A link at the start of the bar that goes one level up: `{ href: '/orders', label: 'Orders' }`.":
+    "バーの始まりに置く、1 つ上へ戻るリンク。例: `{ href: '/orders', label: 'Orders' }`",
+  'One or two words: it is always shown below the icon.':
+    '1 語か 2 語。いつもアイコンの下に出ます。',
+  'The name of this part of the page: `Main pages`.': 'ページのこの部分の名前。例: `Main pages`',
+  'Two to five places: more do not fit a phone.':
+    '2 つから 5 つ。それより多いとスマホに収まりません。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -1644,6 +1653,18 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'すべてのキーで呼ばれます。入力欄がなくても呼ばれるので、ゲームや、アプリが自分で処理するキーに使えます。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '1 行の欄で確定のキーがすること。渡さないときは欄のフォームを送ります。',
+  'Its name for screen readers. Left out, `Calculator` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「電卓」になります。',
+  'The number it starts with, such as what stands in the field it was opened from.':
+    '最初に出す数。開いた元の入力欄に入っている数などを渡します。',
+  'Called at each `=` with the result, as a number and as text with all its digits (`"0.3"`).':
+    '`=` のたびに呼ばれます。結果を数値と、すべての桁が入った文字列（`"0.3"`）で受け取ります。',
+  'Adds a button that gives the app the number and its text. A sum that waits for `=` is done first.':
+    '数値とその文字列をアプリに渡すボタンを足します。`=` を待っている計算は先に済ませます。',
+  'The text of that button. Left out, `Use this number` in the language of the app.':
+    'そのボタンの文字。省くと、アプリの言語の「この数を使う」になります。',
+  'The language of the digits, the point and the grouping. Left out, the language of the app.':
+    '数字、小数点、桁区切りの言語。省くと、アプリの言語になります。',
   'The label. Left out only where something else names it, as the title of a `SettingRow`.':
     'ラベル。省くのは、`SettingRow` の題名のように、ほかのものが名前を付けるときだけです。',
   'What the setting is, in a few words.': '何の設定かを短い言葉で書きます。',

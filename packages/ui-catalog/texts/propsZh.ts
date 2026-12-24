@@ -399,6 +399,13 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '列表的名称，供屏幕阅读器使用。例如 `Pages`。',
   'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
     '只显示图标。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。在会收起页面列表的 `AppLayout`（`navCollapsible="rail"`）中，会自动变成这种形式。',
+  'The few main pages, as a `BottomNav`: a bar at the bottom of a narrow window, as phone apps have it. A wide window does not show it, so the same pages belong in `nav` too.':
+    '几个主要页面（`BottomNav`）：像手机应用那样，在窄窗口的底部显示为一条栏。宽窗口不显示它，所以同样的页面也要放进 `nav`。',
+  "A link at the start of the bar that goes one level up: `{ href: '/orders', label: 'Orders' }`.":
+    "放在栏开头、回到上一级的链接：`{ href: '/orders', label: 'Orders' }`。",
+  'One or two words: it is always shown below the icon.': '一两个词：始终显示在图标下面。',
+  'The name of this part of the page: `Main pages`.': '页面这一部分的名称：`Main pages`。',
+  'Two to five places: more do not fit a phone.': '两到五个：再多手机上就放不下了。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     '页面列表（`NavList`）：显示在侧边，在小屏幕上则收进由按钮打开的 `Drawer`。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -1580,6 +1587,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
   'What the enter key does in a one-line field. Without it the form of the field is sent.':
     '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'Its name for screen readers. Left out, `Calculator` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计算器”。',
+  'The number it starts with, such as what stands in the field it was opened from.':
+    '开始时显示的数，例如打开它的输入框里的数。',
+  'Called at each `=` with the result, as a number and as text with all its digits (`"0.3"`).':
+    '每次按 `=` 时调用，得到结果的数值和包含全部位数的文本（`"0.3"`）。',
+  'Adds a button that gives the app the number and its text. A sum that waits for `=` is done first.':
+    '添加一个按钮，把数值和它的文本交给应用。还在等 `=` 的计算会先算完。',
+  'The text of that button. Left out, `Use this number` in the language of the app.':
+    '这个按钮的文字。省略时为应用语言中的“使用这个数”。',
+  'The language of the digits, the point and the grouping. Left out, the language of the app.':
+    '数字、小数点和分组所用的语言。省略时为应用的语言。',
   'The label. Left out only where something else names it, as the title of a `SettingRow`.':
     '标签。仅当有其他内容为它命名时才省略，例如 `SettingRow` 的标题。',
   'What the setting is, in a few words.': '用几个词说明这是什么设置。',

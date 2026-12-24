@@ -1,3 +1,26 @@
+## components-calculator
+
+和桌上的计算器用法相同：四则运算、百分比和正负号。
+
+- 每一步在按下一个键时计算，从左到右：`2 + 3 × 4 =` 是 20，和桌上的计算器一样
+- 小数按十进制计算，所以 `0.1 + 0.2` 是 `0.3`。结果最多显示 12 位
+- 除以 0，或者位数太多无法显示时，数字的位置显示一条消息。按 `C` 清除
+- 可以用键盘输入：数字、`+ - * /`、Enter 或 `=`、Backspace、`%`，清除用 Escape 或 Delete
+- 小数点、分组和负号随语言而定
+- 不会把文本当作算式来执行
+
+## components-calculator--division-by-zero
+
+无法得到数字时，原因显示在数字的位置，之后只有 `C` 可以继续。
+
+## components-calculator--for-a-field
+
+放在金额输入框旁边：计算器打开时带着输入框里的数，`onUse` 把结果放回输入框。
+
+## components-calculator--in-german
+
+小数点、分组和负号随语言而定：这里是德语。
+
 ## components-conversationlist
 
 消息应用的对话列表。每一行显示最后一条消息、正在输入的提示或未发送的草稿，以及未读数量。
@@ -253,6 +276,7 @@
 - `width` 是内容宽度的上限。像登录这样只有一个小内容时，用 `width="s"` 和 `center`
 - 不写 `title`、`actions` 和 `nav` 时，不显示栏
 - `aside` 是内容旁边、末端一侧的第二个侧边：详情、设置、聊天等。栏里的按钮可以关闭和打开它，`asideLabel` 是它的名称
+- 面向手机有两项：把放主要页面的 `BottomNav` 传给 `tabs`，它只在窄窗口的底部显示；传入 `back`，栏的开头会多一个回到上一级的链接
 
 ## components-applayout--aside-narrow
 
@@ -262,6 +286,10 @@
 
 加上 `asideResizable` 后，可以拖动边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End。
 `onAsideWidthChange` 会告知宽度，可以保存下来供下次访问使用。
+
+## components-applayout--back
+
+位于另一个页面之下的页面。栏开头的链接回到上一级。
 
 ## components-applayout--folded
 
@@ -275,6 +303,10 @@
 ## components-applayout--nav-collapsible
 
 加上 `navCollapsible` 后，菜单按钮在宽窗口中也会出现，可以把页面列表收起来。
+
+## components-applayout--tabs
+
+手机应用的样子：主要页面排在底部的栏里，页面滚动时它留在原处。宽窗口不显示它。
 
 ## components-applayout--with-aside
 

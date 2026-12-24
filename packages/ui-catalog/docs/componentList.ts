@@ -108,6 +108,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Pagination', have: 'Pagination', mantine: 'Pagination' },
     { title: 'Steps', have: 'Steps', aria: 'Wizard', mantine: 'Stepper' },
     { title: 'List of places to go', have: 'NavList', aria: 'NavigationTree', mantine: 'NavLink' },
+    { title: 'Bar of main pages at the bottom', have: 'BottomNav' },
     { title: 'Link to the main content', have: 'SkipLink' },
   ],
   '4. On top of the page': [
@@ -163,6 +164,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Time until a moment', have: 'Countdown' },
     { title: 'Stopwatch', have: 'Stopwatch' },
     { title: 'Timer that counts down', have: 'Timer' },
+    { title: 'Calculator', have: 'Calculator' },
     { title: 'Line of a player', have: 'MediaSeek' },
     { title: 'Volume of a player', have: 'MediaVolume' },
     { title: 'Bar of a music player', have: 'PlayerBar' },

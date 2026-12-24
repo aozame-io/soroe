@@ -3,12 +3,14 @@
  * are names in the code, and stay as they are.
  */
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
+import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
 import { MESSAGES_JA, MESSAGES_ZH } from './labelsMessages';
+import { PHONE_JA, PHONE_ZH } from './labelsPhone';
 import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
@@ -82,7 +84,9 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MESSAGES_JA,
     ...DASHBOARD_JA,
     ...BUSY_JA,
+    ...CALCULATOR_JA,
     ...FILES_JA,
+    ...PHONE_JA,
   },
   zh: {
     ...NAMES_ZH,
@@ -91,6 +95,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MESSAGES_ZH,
     ...DASHBOARD_ZH,
     ...BUSY_ZH,
+    ...CALCULATOR_ZH,
     ...FILES_ZH,
+    ...PHONE_ZH,
   },
 };
