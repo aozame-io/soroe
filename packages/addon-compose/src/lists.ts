@@ -1,9 +1,18 @@
 /** Two lists of the panel: the parts to add, and what is on the screen. */
 import { h } from '@soroe/soroe/manager';
+import {
+  dragArea,
+  type DragDrop,
+  dragHandle,
+  dragItem,
+  dragList,
+  type DragMove,
+  dropPlace,
+} from '@soroe/ui/drag';
 
 import { LAYOUTS, type LayoutName } from './layouts';
 import type { Actions } from './panel';
-import { labelOf, type State, stepTo } from './state';
+import { holds, labelOf, type State, stepTo } from './state';
 import { t, type Text } from './texts';
 import type { ScreenNode, Step } from './tree';
 import { button, dragged } from './widgets';
@@ -70,10 +79,14 @@ export function palette(state: State, query: string, actions: Actions): (Node | 
 
 function layer(state: State, node: ScreenNode, actions: Actions): HTMLElement {
   const name = 'layout' in node.part ? t(LAYOUT_TEXTS[node.part.layout]) : labelOf(state, node);
+  const isRoot = node.id === state.root.id;
   const text = typeof node.props['text'] === 'string' ? ` “${node.props['text']}”` : '';
+  const title = `${name ?? ''}${text}`;
   const el = h(
     'button',
     {
+      ...(!isRoot && dragHandle(title)),
+      ...(holds(state, node) && dropPlace(node.id, title)),
       type: 'button',
       class: s['layer'],
       'data-at': node.id,
@@ -86,24 +99,43 @@ function layer(state: State, node: ScreenNode, actions: Actions): HTMLElement {
         if (event.key === 'Delete' || event.key === 'Backspace') actions.remove();
       },
     },
-    `${name ?? ''}${text}`,
+    title,
   );
-  if (node.id !== state.root.id) {
-    el.draggable = true;
-    el.addEventListener('dragstart', dragged({ node: node.id }));
-  }
   return h(
     'li',
-    null,
+    isRoot ? null : dragItem(node.id),
     el,
     node.children.length === 0
       ? null
       : h(
           'ul',
-          { class: s['layers'] },
+          { class: s['layers'], ...dragList(node.id, title) },
           node.children.map((child) => layer(state, child, actions)),
         ),
   );
+}
+
+/** The parts can be dragged between the others, and onto one that holds parts. */
+export function sortLayers(el: HTMLElement, { place }: Actions): void {
+  const options = {
+    onMove: ({ ids: [id = ''], to }: DragMove) => place(id, to.list, to.index),
+    onDrop: ({ ids: [id = ''], onto }: DragDrop) => place(id, onto),
+    words: {
+      moved: (title: string, at: number, of: number) =>
+        t('{title}, {place} of {count}', { title, place: String(at), count: String(of) }),
+      movedTo: (title: string, list: string, at: number, of: number) =>
+        t('{title}, {list}, {place} of {count}', {
+          title,
+          list,
+          place: String(at),
+          count: String(of),
+        }),
+      movedOnto: (title: string, list: string) => t('{title}, {list}', { title, list }),
+      // One at a time: the panel selects one
+      several: String,
+    },
+  };
+  dragArea(el, () => options);
 }
 
 export function layers(state: State, actions: Actions): Node[] {

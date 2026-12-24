@@ -67,6 +67,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [現在地](./components/location.md)
 - [レイアウト](./components/layout.md)
 - [フレーム](./components/frames.md)
+- [コードを実行する](./components/code-runner.md)
 - [画像と動画](./components/media.md)
 - [切り抜きとプロフィール画像](./components/cropping.md)
 - [画面内キーボード](./components/keyboard.md)
@@ -76,4 +77,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [時計とタイマー](./components/time.md)
 - [電卓](./components/calculator.md)
 
-<!-- translated from: cb8e6ff86406 -->
+<!-- translated from: 46e3aeecf6f6 -->

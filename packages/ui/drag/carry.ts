@@ -185,7 +185,13 @@ export function carry(
     const nearest = nearestOf(lists, point, itemsNow);
     return nearest === undefined ? { target: undefined, refused: false } : inList(nearest);
   };
+  /** Whether something scrolled since the marks were set. */
+  let isScrolled = false;
+  const scrolled = (): void => {
+    isScrolled = true;
+  };
   const update = (): void => {
+    isScrolled = false;
     preview?.to(point);
     const scope = scopeOf(root);
     // Not in every DOM, whatever the types say
@@ -232,6 +238,7 @@ export function carry(
     scroll.stop();
     removeEventListener('dragstart', hold, true);
     removeEventListener('selectstart', hold, true);
+    removeEventListener('scroll', scrolled, true);
     if (!isUp) {
       ended();
       return;
@@ -255,6 +262,7 @@ export function carry(
   };
   addEventListener('dragstart', hold, true);
   addEventListener('selectstart', hold, true);
+  addEventListener('scroll', scrolled, true);
 
   let isDropped = false;
   if (isLifted) {
@@ -270,9 +278,11 @@ export function carry(
         update();
       },
       drop: (at) => {
+        const isSame = isUp && !isScrolled && at.x === point.x && at.y === point.y;
         point = at;
         if (!isUp) lift();
-        update();
+        // It goes where the marks say: the others may have glided under a pointer that rests
+        if (!isSame) update();
         isDropped = true;
       },
       stop: () => finish(isDropped),
