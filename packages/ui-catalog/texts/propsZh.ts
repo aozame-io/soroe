@@ -2057,4 +2057,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '它移动的是什么，例如 `Buy milk`。按钮的名称是 `Move Buy milk`。',
   'The whole name of the button instead.': '改用的完整按钮名称。',
+  "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
+    "替换无法生成代码的各个原因的文字：`{ tooLong: 'Use a shorter address.' }`。",
+  'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':
+    '按用途选择：商品用 `ean_13`（JAN）和 `upc_a`，箱子用 `itf`，快递和图书馆用 `codabar`（NW-7），任意 ASCII 文本用 `code_128`。',
+  'How wide the narrowest bar is, in pixels.': '最窄的条的宽度，以像素为单位。',
+  'How high the bars are, in pixels.': '条的高度，以像素为单位。',
+  'Whether the value stands below in letters, for people, and for when the code cannot be read.':
+    '是否在下方用文字显示内容，供人阅读，也用于代码无法扫描时。',
+  'What it holds. The last digit of a product code may be left out: it is worked out from the others.':
+    '代码的内容。商品代码的最后一位可以省略，会由其他数字算出。',
+  'What it is for, said to screen readers. Else `Barcode` and the value.':
+    '代码的用途，供屏幕阅读器读出。省略时为 `Barcode` 加上内容。',
+  'How much of it may be dirty or covered: about 7, 15, 25 or 30 percent. It becomes stronger by itself where that costs no space.':
+    '可以被弄脏或遮住多少：`L`、`M`、`Q`、`H` 依次约为 7%、15%、25%、30%。在不增大代码的前提下会自动提高。',
+  'The light edge, in cells. Readers need the 4 it has: less only where the page around it is white too.':
+    '周围的白边，以格为单位。扫描需要默认的 4 格；只有周围的页面也是白色时才可以减少。',
+  'In pixels, with the edge.': '包括白边在内的宽度，以像素为单位。',
+  'What it holds: an address, or any other text. Up to 2,331 bytes, but a short one is easier to read.':
+    '代码的内容：地址或任何文本。最多 2,331 字节，但越短越容易扫描。',
+  'What it is for, said to screen readers: `Code for the menu`. Else `QR code`.':
+    '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
+  'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
+    '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
 };
