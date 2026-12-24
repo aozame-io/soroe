@@ -60,9 +60,10 @@ export async function openPages(): Promise<Pages> {
     },
     read: async (selector) => {
       // The frameworks draw after the event, in a later task. Then what comes in has to be in its place. No longer
-      // than a second: a spinner has no end, and what is in a closed `<details>` never says that it is finished
+      // than a second: a spinner has no end, and what is in a closed `<details>` never says that it is finished.
+      // What follows scrolling and not the clock (the first column of a table on a phone) is not waited for
       await view.evaluate(`new Promise((r) => setTimeout(() => requestAnimationFrame(r), 50)).then(() => {
-        const moving = document.getAnimations().filter((one) => one.effect?.getComputedTiming().endTime !== Infinity);
+        const moving = document.getAnimations().filter((one) => one.timeline === document.timeline && one.effect?.getComputedTiming().endTime !== Infinity);
         return Promise.race([
           Promise.allSettled(moving.map((one) => one.finished)),
           new Promise((r) => setTimeout(r, 1000)),
