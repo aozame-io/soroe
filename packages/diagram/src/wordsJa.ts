@@ -1,4 +1,5 @@
 /** The words of the editor in Japanese (words.ts). */
+import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import type { DiagramWords } from './words';
 
@@ -22,6 +23,7 @@ export const ja: DiagramWords = {
   unlockAll: 'すべてのロックを解除',
   lineUp: '整列',
   ...LAYOUT_WORDS.ja,
+  ...FROM_TEXT_WORDS.ja,
   lineUps: {
     left: '左端をそろえる',
     center: '左右の中央をそろえる',
@@ -280,6 +282,7 @@ export const ja: DiagramWords = {
     block: '三角',
     blockHollow: '白抜きの三角',
     oval: '点',
+    cross: 'ばつ印',
     diamond: 'ひし形',
     diamondHollow: '白抜きのひし形',
     ERone: '1',

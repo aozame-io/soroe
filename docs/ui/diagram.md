@@ -93,6 +93,29 @@ again when the drawing is saved as `.drawio`. Only elements that do not belong t
 
 > The extension `.soroe` may still change before the first version.
 
+## From a text
+
+“Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
+like any others from then on: they can be moved, written on and joined. The text itself is not kept. It can be
+
+- a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram or an entity
+  relationship diagram
+- `CREATE TABLE` of SQL, with `ALTER TABLE … ADD FOREIGN KEY` for keys that are added later. Each table becomes a box with
+  its columns, and each foreign key a line
+
+What is written wrong is not guessed at: the window says which line it could not read. Names of forms that the editor
+does not know are left out. So are links, icons, pictures and the theme of a Mermaid diagram.
+
+In code, `diagramFromText` makes a new drawing. It works on a server too, and throws a `DiagramError` with the number of
+the line in `line`:
+
+```tsx nocheck
+import { diagramFromText, drawSvg } from '@soroe/diagram/react';
+
+const diagram = diagramFromText('flowchart LR\n  A[Order] --> B{Paid?}');
+const svg = drawSvg(diagram);
+```
+
 ## Pictures, printing and PDF
 
 The File menu downloads the page as PNG or SVG. Both also come in a kind that can be edited again (`.drawio.png` and

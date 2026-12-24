@@ -111,6 +111,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
     'file/open.ts',
     'file/read.ts',
     'file/write.ts',
+    'written/written.ts',
   ];
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 

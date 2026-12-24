@@ -18,12 +18,14 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from '#icons';
+import { useId } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
 
 import type { DownloadKind } from './downloads';
 import type { ToolName } from './editor/editor';
 import type { Stage } from './editor/stage';
 import { formatOf } from './file/open';
+import { FromText } from './fromText';
 import { percentOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -61,6 +63,7 @@ export function DiagramBar(props: DiagramBarProps) {
   // The form that the drawing came in is the first
   const isDrawio = editor !== undefined && formatOf(editor.diagram()) === 'drawio';
   const files: readonly DownloadKind[] = isDrawio ? ['drawio', 'json'] : ['json', 'drawio'];
+  const fromTextId = useId();
   const between = narrow ? null : <ToolSeparator />;
   const tool = (name: ToolName, label: string, icon: typeof MoveIcon) => {
     const Icon = icon;
@@ -86,7 +89,12 @@ export function DiagramBar(props: DiagramBarProps) {
       <Menu label={words.file} icon={<FileIcon />}>
         {readOnly ? null : <MenuItem title={words.open} onClick={props.onOpen} />}
         {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
-        {readOnly ? null : <MenuSeparator />}
+        {readOnly ? null : (
+          <>
+            <MenuItem title={words.fromText} opens={fromTextId} />
+            <MenuSeparator />
+          </>
+        )}
         {files.map((kind) => (
           <MenuItem key={kind} title={words.downloads[kind]} onClick={() => onDownload(kind)} />
         ))}
@@ -179,6 +187,7 @@ export function DiagramBar(props: DiagramBarProps) {
             pressed={format}
             onClick={props.onFormat}
           />
+          {stage === undefined ? null : <FromText id={fromTextId} stage={stage} words={words} />}
         </>
       )}
     </div>

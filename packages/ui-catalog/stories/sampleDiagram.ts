@@ -1,4 +1,4 @@
-import { newDiagram, readDrawio, type Diagram } from '@soroe/diagram/preact';
+import { diagramFromText, newDiagram, readDrawio, type Diagram } from '@soroe/diagram/preact';
 
 const box = (id: string, text: string, style: string, place: string): string =>
   `<mxCell id="${id}" value="${text}" style="${style}html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry ${place} as="geometry"/></mxCell>`;
@@ -111,3 +111,13 @@ const AROUND = page('Around shapes', [
 ]);
 /** Lines whose ends have other shapes in between. */
 export const around: Diagram = await readDrawio(`<mxfile>${AROUND}</mxfile>`);
+
+export const fromText: Diagram = diagramFromText(`flowchart LR
+  order[Order] --> paid{Paid?}
+  subgraph shop [In the shop]
+    stock[(Stock)] --> pack[Pack it]
+  end
+  paid -- yes --> stock
+  paid -- no --> wait([Remind them])
+  wait -.-> paid
+  pack ==> sent((Sent))`);

@@ -84,6 +84,16 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
       add(things, point);
       show();
     },
+    /** Things from elsewhere, below all that is on the page. */
+    stampBelow(things: readonly Thing[]): void {
+      const { page, ids } = withNew(things, center(), undefined);
+      const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
+      const by =
+        all === undefined || box === undefined
+          ? ZERO
+          : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
+      editor.edit(() => moved(page, ids, by), { select: ids });
+    },
     /** A new shape in the middle of what is seen; beside another one that stands just there. */
     addToMiddle(shape: string): void {
       const page = editor.page();
@@ -194,6 +204,8 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
   };
 }
 
+/** Between what is on the page and what comes below it. */
+const APART = 40;
 const ZERO: Point = { x: 0, y: 0 };
 const onGridBy = (page: Page, to: Point, from: Point): Point => ({
   x: onGrid(to.x - from.x, page.gridSize),

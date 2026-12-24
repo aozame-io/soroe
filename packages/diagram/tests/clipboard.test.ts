@@ -151,7 +151,7 @@ describe('keys', () => {
     canvas().focus();
     await key('Enter');
     await key('Enter');
-    expect(all('textarea')).toEqual([]);
+    expect(all('[role="application"] textarea')).toEqual([]);
     all('[aria-label="Draw a line"]')[0]?.click();
     canvas().focus();
     await key('Escape');

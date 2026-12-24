@@ -78,6 +78,24 @@ export default function OpenPlan() {
 
 > 扩展名 `.soroe` 在第一个版本发布之前可能改变。
 
+## 从文本生成图 {#from-a-text}
+
+“文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。文本本身不会保留。可以使用的文本有：
+
+- [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图或 ER 图
+- SQL 的 `CREATE TABLE`，以及之后添加键的 `ALTER TABLE … ADD FOREIGN KEY`。每个表变成列出各列的方框，每个外键变成一条线
+
+写错的地方不会靠猜测补全：窗口会说明哪一行无法读取。编辑器不认识的形状名称会被忽略，Mermaid 图中的链接、图标、图片和主题也不会加入。
+
+在代码中，`diagramFromText` 会生成一张新图，在服务器上也能使用。无法读取时抛出 `DiagramError`，行号在 `line` 中：
+
+```tsx nocheck
+import { diagramFromText, drawSvg } from '@soroe/diagram/react';
+
+const diagram = diagramFromText('flowchart LR\n  A[Order] --> B{Paid?}');
+const svg = drawSvg(diagram);
+```
+
 ## 图片、打印与 PDF {#pictures-printing-and-pdf}
 
 “文件”菜单可以把当前页下载为 PNG 或 SVG。两者都有可以再编辑的版本（`.drawio.png` 和 `.drawio.svg`）：在 README 或 Wiki 中它们和普通图片一样显示，同时带有完整的绘图数据，这个编辑器和 diagrams.net 都能打开。把这样的图片交给别人，也就把图的所有页面交给了对方。
@@ -293,4 +311,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: d8e593adbe03 -->
+<!-- translated from: 112d035abbc8 -->

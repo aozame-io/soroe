@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
 import { inEnglish } from './language';
-import { around, empty, order, signIn, sequence } from './sampleDiagram';
+import { around, empty, fromText, order, signIn, sequence } from './sampleDiagram';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -132,6 +132,15 @@ export const AroundShapes: Story = {
   play: inEnglish(async ({ canvas }) => {
     const drawing = await canvas.findByRole('application', { name: 'Drawing' });
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(9));
+  }),
+};
+
+/** A text of Mermaid or SQL becomes shapes and lines that can be edited, with “Insert from text” in the File menu. */
+export const FromText: Story = {
+  args: { label: 'From a text', defaultDiagram: fromText },
+  play: inEnglish(async ({ canvas }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(13));
   }),
 };
 

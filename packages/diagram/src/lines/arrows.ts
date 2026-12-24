@@ -43,6 +43,14 @@ const HEADS: Readonly<Record<string, Head>> = {
   diamond: lozenge(0.6),
   diamondThin: lozenge(0.35),
   dash: { path: (long) => open([0, -long / 2], [0, long / 2]), fills: false, back: 0 },
+  cross: {
+    path: (long) => [
+      ...open([-long, -long / 2], [0, long / 2]),
+      ...open([-long, long / 2], [0, -long / 2]),
+    ],
+    fills: false,
+    back: 0,
+  },
   ERone: { path: (long) => open([-long, -long / 2], [-long, long / 2]), fills: false, back: 0 },
   ERmandOne: {
     path: (long) => [

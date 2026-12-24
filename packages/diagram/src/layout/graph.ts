@@ -6,6 +6,8 @@ export type Graph = {
   readonly nodes: readonly Size[];
   /** From one node to another, by their numbers. */
   readonly edges: readonly (readonly [from: number, to: number])[];
+  /** How far a flow puts its rows apart, where there is something to write beside the lines. */
+  readonly between?: number | undefined;
 };
 /** The middle of each node. Where the whole stands on the sheet is up to the caller. */
 export type Places = Point[];
@@ -57,7 +59,7 @@ function partsOf(graph: Graph): number[][] {
   return parts;
 }
 
-function partOf({ nodes, edges }: Graph, part: readonly number[]): Graph {
+function partOf({ nodes, edges, between }: Graph, part: readonly number[]): Graph {
   const numbers = new Map(part.map((node, i) => [node, i]));
   return {
     nodes: part.flatMap((node) => nodes[node] ?? []),
@@ -65,6 +67,7 @@ function partOf({ nodes, edges }: Graph, part: readonly number[]): Graph {
       const [a, b] = [numbers.get(from), numbers.get(to)];
       return a === undefined || b === undefined ? [] : [[a, b]];
     }),
+    between,
   };
 }
 

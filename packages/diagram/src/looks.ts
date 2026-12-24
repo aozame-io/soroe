@@ -18,6 +18,7 @@ export const ARROW_KEYS: readonly string[] = [
   'block',
   'blockHollow',
   'oval',
+  'cross',
   'diamond',
   'diamondHollow',
   'ERone',
