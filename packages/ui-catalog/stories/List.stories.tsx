@@ -1,7 +1,8 @@
 /** @jsxImportSource #jsx */
+import { TrashIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
-import { Empty as Nothing, List, type ListProps } from '@soroe/ui/preact';
+import { Empty as Nothing, IconButton, List, type ListProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
@@ -17,6 +18,7 @@ type Args = ListProps<Order>;
  *
  * - By itself at the end, or with a button (`more="button"`): take the button when a footer follows
  * - `loading` and `error` leave the items that are there, and show at the end
+ * - `actions` puts a button or a menu at the end of each row
  * - Leave `onLoadMore` out once there is no more. `noMore` says so
  * - Screen readers hear that more is loading, and how many came
  */
@@ -29,6 +31,18 @@ const meta: Meta<Args> = {
 export default meta;
 
 export const Default: StoryObj<Args> = {};
+
+/** The text wraps, and the button stays at the end of the row. */
+export const Actions: StoryObj<Args> = {
+  args: {
+    label: 'Tasks',
+    items: [
+      { id: 'Water the plants on the balcony, and those at the window of the kitchen too' },
+      { id: 'Buy milk' },
+    ],
+    actions: ({ id }) => <IconButton icon={<TrashIcon />} label={`Delete ${id}`} />,
+  },
+};
 
 /** Three parts of five. The third one fails once. */
 function Parts(props: Args) {

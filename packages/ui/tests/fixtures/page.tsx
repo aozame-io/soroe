@@ -23,6 +23,7 @@ import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
 import { createGuideGallery } from './guideGallery';
 import { IconGallery } from './iconGallery';
+import { createNarrowGallery } from './narrowGallery';
 import { ProviderGallery } from './providerGallery';
 
 /** The field that fired an event, whichever type the framework gives the event. */
@@ -39,6 +40,7 @@ export function createPage(useState: UseState) {
   const Gallery = createGallery(useState);
   const DataGallery = createDataGallery(useState);
   const GuideGallery = createGuideGallery(useState);
+  const NarrowGallery = createNarrowGallery(useState);
   return function Page() {
     const [name, setName] = useState('');
     const [on, setOn] = useState(false);
@@ -95,6 +97,7 @@ export function createPage(useState: UseState) {
         <CropGallery />
         <GuideGallery />
         <CodeGallery />
+        <NarrowGallery />
       </main>
     );
   };

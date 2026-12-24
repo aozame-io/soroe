@@ -10,18 +10,20 @@ Web アプリはホーム画面や Dock に追加して、オフラインでも�
 
 ## インストールを勧める {#offer-to-install}
 
-ブラウザーがアプリをインストールする方法は 2 通りあります。
+ブラウザーがアプリをインストールする方法は 2 通りあります。ほかのアプリの中で開いたページには、たいていその方法がありません。
 
 - **Chrome、Edge、Samsung Internet** はインストールできることを `beforeinstallprompt` イベントでページに知らせます。イベントを取っておき、
   自分のボタンが押されたら `prompt()` を呼びます。するとブラウザーが使う人に確認します
 - **iPhone と iPad、Mac の Safari** ではメニューからしかインストールできません。ページからそのメニューは開けないので、`InstallSteps` で手順を
   見せます。iPhone と iPad ではどのブラウザーでも `ios`、macOS 14 以降の Safari 17 以降では `mac` を渡します
+- **LINE や Instagram など、ほかのアプリの中で開いたページ** はたいていインストールできません。`browser` を渡すと、先にブラウザーで
+  開き直す手順を見せます
 
 ```tsx file=src/InstallHint.tsx
 import { Button, Dialog, DialogActions, InstallSteps, Notice } from '@soroe/ui/react';
 
 type Props = {
-  way: 'prompt' | 'ios' | 'mac';
+  way: 'prompt' | 'ios' | 'mac' | 'browser';
   onInstall: () => void;
   onLater: () => void;
 };
@@ -58,7 +60,6 @@ export function InstallHint({ way, onInstall, onLater }: Props) {
 - 最初の注文のあとなど、役に立つ場面で 1 回だけ勧めます。`onLater` で答えを保存し、断った人にはもう勧めません
 - すでにアプリとして開いているときは何も出しません。そのときは `matchMedia('(display-mode: standalone)').matches` が true になります
 - 方法が分からないブラウザーでは何も出しません。たとえば Android の Firefox は自分のメニューにインストールがあり、ページには知らせません
-- iPhone では、メッセージアプリなどの中で開くブラウザーにこのメニューが無いことがよくあります
 
 手順だけを、[`UiProvider`](./languages.md) の言語で出す例です。
 
@@ -141,5 +142,6 @@ export function OfflineHint({ online }: { online: boolean }) {
 例は、状態を手で切り替えて、Linux の Chrome で試しました。
 
 **まだ確かめていないこと:** 本物の iPhone、iPad、Mac では手順を試していません。手順は 2026 年 12 月の Apple のガイドに合わせています。
+ほかのアプリのメニューの名前は Web 上の解説で調べました。名前はアプリによって違い、変わることもあるので、手順にはよくある名前を挙げています。
 
-<!-- translated from: 3a0ce9464203 -->
+<!-- translated from: 727e5587f8e2 -->

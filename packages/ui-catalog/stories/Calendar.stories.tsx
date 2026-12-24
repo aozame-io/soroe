@@ -6,6 +6,7 @@ import {
   Grid,
   RangeCalendar,
   Muted,
+  Stack,
   type CalendarProps,
   type DateRange,
 } from '@soroe/ui/preact';
@@ -27,6 +28,7 @@ import { inEnglish } from './language';
  *   pass and get are always Gregorian: `2026-12-22`
  * - Pass holidays and the like with `noteOf`: the day gets a dot, and its name shows below. No list
  *   of holidays is included
+ * - `fill` makes it as wide as the place it is in, as on a phone
  * - If the time of the shop decides what today is, use `today={todayIn('Asia/Tokyo')}`
  * - Arrow keys also reach the days that cannot be chosen (`min`, `max`, `isOff`), so that everyone
  *   can find out which they are
@@ -158,6 +160,16 @@ export const SomeDaysOff: StoryObj<CalendarProps> = {
       'true',
     );
   }),
+};
+/** `fill` takes the width of the place, as on a phone. */
+export const Wide: StoryObj<CalendarProps> = {
+  args: { fill: true },
+  render: (args) => (
+    <Stack>
+      <One {...args} />
+      <Range {...args} />
+    </Stack>
+  ),
 };
 export const FromTo: StoryObj<CalendarProps> = {
   render: (args) => <Range {...args} />,

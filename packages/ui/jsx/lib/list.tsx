@@ -14,6 +14,8 @@ export type ListProps<T extends { id: string }> = MoreProps & {
   items: readonly T[];
   /** Draws an item: a line of text, or a row of your own. */
   children: (item: T, index: number) => ReactNode;
+  /** At the end of each row, where they stay while the text wraps: a button, a menu. */
+  actions?: (item: T) => ReactNode;
   /** Shown when there are no items: an `Empty`. */
   empty?: ReactNode;
 };
@@ -26,7 +28,7 @@ const WAITING = [0, 1, 2];
  * `SortableList`, to choose one `ListBox`.
  */
 export function List<T extends { id: string }>(props: ListProps<T>) {
-  const { label, items, children, empty, ...more } = props;
+  const { label, items, children, actions, empty, ...more } = props;
   const isWaiting = isBusy(more);
   const hasError = isShown(more.error);
   return (
@@ -36,7 +38,14 @@ export function List<T extends { id: string }>(props: ListProps<T>) {
       <ul className={s['list']} role="list" aria-label={label}>
         {items.map((item, index) => (
           <li key={item.id} className={s['item']}>
-            {children(item, index)}
+            {actions === undefined ? (
+              children(item, index)
+            ) : (
+              <>
+                <div className={s['content']}>{children(item, index)}</div>
+                <div className={s['actions']}>{actions(item)}</div>
+              </>
+            )}
           </li>
         ))}
       </ul>
