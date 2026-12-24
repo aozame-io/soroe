@@ -1,7 +1,9 @@
 .sheet {
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+
+  /* Below the cells the whole text of one, with less room where there is little */
+  grid-template-rows: minmax(0, 1fr) min(104px, 30%);
   min-width: 0;
   height: 480px;
   max-height: 100%;
@@ -120,6 +122,17 @@
 
 .scroll:focus .cell.is-here {
   outline: 2px solid var(--soroe-accent-text);
+}
+
+/* Beside the text, which gives way to it */
+.mark {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.cell.is-end .mark {
+  margin-inline-start: 0;
 }
 
 /* The end of the columns that stay */

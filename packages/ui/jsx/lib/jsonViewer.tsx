@@ -7,6 +7,9 @@ import { cx } from '../../src/dom';
 import { Button, IconButton } from '../button';
 import { isComposing, takeKey, type ListKeyEvent } from '../listNav';
 import { Tree } from '../tree';
+import { CommentArea } from './commentArea';
+import { CommentToggle } from './commentMarks';
+import type { Comments } from './commentTypes';
 import { useWords } from './context';
 import { CopyButton } from './data';
 import { wordsIn } from './foldText';
@@ -22,11 +25,13 @@ import {
   type JsonItem,
 } from './jsonItems';
 import { JsonMistake } from './jsonMistake';
+import type { JsonPlace } from './jsonPlaces';
 import { jsonRow } from './jsonRow';
 import { LoadLine } from './loadParts';
 import { loadState, type LoadProps } from './loadState';
 import { NoText } from './noText';
 import { SearchField } from './textFields';
+import { useJsonComments } from './useJsonComments';
 import { ValueBar } from './valueBar';
 
 import s from './jsonViewer.module.css';
@@ -44,6 +49,8 @@ export type JsonViewerProps = LoadProps & {
   open?: number | undefined;
   /** `false` takes away the field that searches keys and values. */
   search?: boolean | undefined;
+  /** Comments on the values: the app keeps them, and the viewer shows them. */
+  comments?: Comments<JsonPlace> | undefined;
   /** For its place on the page, such as the height. */
   className?: string | undefined;
 };
@@ -61,6 +68,8 @@ type View = {
   hits: readonly string[];
   /** Which of the hits is shown. */
   hit: number;
+  /** The value to bring into sight, once for each object. */
+  wanted: { id: string } | undefined;
 };
 
 /**
@@ -70,7 +79,7 @@ type View = {
  * than 100 values comes in groups.
  */
 export function JsonViewer(props: JsonViewerProps) {
-  const { text, label, open = 1, search = true, className } = props;
+  const { text, label, open = 1, search = true, comments, className } = props;
   const words = useWords();
   const state = loadState(words, props);
   const { root, mistake } = useMemo(() => readJson(text), [text]);
@@ -78,49 +87,57 @@ export function JsonViewer(props: JsonViewerProps) {
   const [own, setOwn] = useState<View | undefined>(undefined);
   const fresh = useMemo<View>(() => {
     const expanded = openedTo(items, open, MOST_ROWS);
-    return { items, expanded, selected: undefined, query: '', hits: [], hit: 0 };
+    return { items, expanded, selected: undefined, query: '', hits: [], hit: 0, wanted: undefined };
   }, [items, open]);
   const view = own?.items === items ? own : fresh;
   const change = (to: Partial<View>): void => setOwn({ ...view, ...to });
   const { selected, query, hits, hit } = view;
   const looked = useMemo(() => wordsIn(query), [query]);
-  const row = useMemo(() => jsonRow(text, words, looked), [text, words, looked]);
+  /** Shows a value: all that it is in is opened. */
+  const reach = (id: string | undefined, more: Partial<View> = {}): void => {
+    const around = root === undefined || id === undefined ? [] : aroundOf(root, id);
+    change({
+      ...more,
+      wanted: id === undefined ? undefined : { id },
+      selected: id ?? selected,
+      expanded: [...new Set([...view.expanded, ...around])],
+    });
+  };
+  const chosen = itemWith(items, selected);
+  const noted = useJsonComments(comments, {
+    text,
+    root,
+    items,
+    chosen,
+    onGoTo: reach,
+  });
+  const { pins, onPick } = noted;
+  const row = useMemo(() => jsonRow(text, words, looked, pins), [text, words, looked, pins]);
 
   const boxRef = useRef<HTMLDivElement>(null);
-  /** The value a search went to. It comes into sight once it is drawn. */
-  const wantedRef = useRef<string | undefined>(undefined);
+  const { wanted } = view;
   useEffect(() => {
-    const [box, id] = [boxRef.current, wantedRef.current];
-    if (box === null || id === undefined) return;
-    wantedRef.current = undefined;
+    const box = boxRef.current;
+    if (box === null || wanted === undefined) return;
     const [seen, at] = [
       box.getBoundingClientRect(),
-      box.querySelector(`[data-item="${CSS.escape(id)}"]`)?.getBoundingClientRect(),
+      box.querySelector(`[data-item="${CSS.escape(wanted.id)}"]`)?.getBoundingClientRect(),
     ];
     if (at !== undefined && (at.top < seen.top || at.bottom > seen.bottom))
       box.scrollTop += at.top - seen.top - seen.height / 3;
-  });
+  }, [wanted]);
 
   if (state.said !== null && text === '') return <NoText {...props} state={state} />;
   if (text.trim() === '') return <NoText className={className} state={state} />;
   /** Shows one of the hits. Behind the last comes the first. */
   const showHit = (all: readonly string[], to: number, more: Partial<View> = {}): void => {
     const next = all.length === 0 ? 0 : (to + all.length) % all.length;
-    const found = all[next];
-    const around = root === undefined || found === undefined ? [] : aroundOf(root, found);
-    wantedRef.current = found;
-    change({
-      ...more,
-      hit: next,
-      selected: found ?? selected,
-      expanded: [...new Set([...view.expanded, ...around])],
-    });
+    reach(all[next], { ...more, hit: next });
   };
   const look = (typed: string): void => {
     const all = root === undefined ? [] : jsonHits(text, root, wordsIn(typed), MOST_HITS);
     showHit(all, 0, { query: typed, hits: all });
   };
-  const chosen = itemWith(items, selected);
   const node = chosen === undefined ? root : chosen.node;
   const path = chosen?.path ?? '$';
   const inside = node?.entries?.length;
@@ -183,41 +200,61 @@ export function JsonViewer(props: JsonViewerProps) {
             <Button quiet size="s" onClick={() => change({ expanded: [] })}>
               {words.closeAll}
             </Button>
+            {comments === undefined ? null : (
+              <CommentToggle comments={comments} state={noted.area.state} />
+            )}
           </span>
         </div>
       )}
       <LoadLine state={state} onRetry={props.onRetry} />
-      {mistake === undefined ? (
-        <div ref={boxRef} className={s['tree']}>
-          <Tree
-            label={label}
-            items={items}
-            expanded={view.expanded}
-            onExpand={(expanded, id) => change({ expanded, selected: id })}
-            selected={selected}
-            onSelect={(id) => change({ selected: id })}
-          >
-            {row}
-          </Tree>
+      <CommentArea {...noted.area}>
+        <div className={v['stack']}>
+          {mistake === undefined ? (
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the pin of a comment takes the press and the keys; its value is chosen with it
+            <div
+              ref={boxRef}
+              className={s['tree']}
+              onClick={({ target }: { target: EventTarget | null }) => {
+                const pin = target instanceof Element ? target.closest('button') : null;
+                const id = pin?.closest<HTMLElement>('[data-item]')?.dataset['item'];
+                if (id !== undefined && pins?.has(id) === true) change({ selected: id });
+              }}
+            >
+              <Tree
+                label={label}
+                items={items}
+                expanded={view.expanded}
+                onExpand={(expanded, id) => change({ expanded, selected: id })}
+                selected={selected}
+                onSelect={(id) => {
+                  change({ selected: id });
+                  onPick?.(id);
+                }}
+              >
+                {row}
+              </Tree>
+            </div>
+          ) : (
+            <JsonMistake text={text} mistake={mistake} />
+          )}
+          {node === undefined ? null : (
+            <ValueBar
+              name={path}
+              text={
+                inside === undefined
+                  ? copiedText(text, node)
+                  : node.kind === 'object'
+                    ? words.jsonKeys(inside)
+                    : words.jsonValues(inside)
+              }
+            >
+              <CopyButton label={words.copyPath} text={path} />
+              <CopyButton text={() => copiedText(text, node)} />
+              {noted.action}
+            </ValueBar>
+          )}
         </div>
-      ) : (
-        <JsonMistake text={text} mistake={mistake} />
-      )}
-      {node === undefined ? null : (
-        <ValueBar
-          name={path}
-          text={
-            inside === undefined
-              ? copiedText(text, node)
-              : node.kind === 'object'
-                ? words.jsonKeys(inside)
-                : words.jsonValues(inside)
-          }
-        >
-          <CopyButton label={words.copyPath} text={path} />
-          <CopyButton text={() => copiedText(text, node)} />
-        </ValueBar>
-      )}
+      </CommentArea>
     </div>
   );
 }

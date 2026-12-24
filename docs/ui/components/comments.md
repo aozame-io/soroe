@@ -45,6 +45,40 @@ export default function Report() {
 To comment, select text and press the button beside it, or press the plus in the list and then the place. With the
 keyboard, the plus offers the page you are on. Ctrl or ⌘ with Enter sends.
 
+## In the viewers for CSV and JSON
+
+[`CsvViewer`](./viewers.md) and [`JsonViewer`](./viewers.md#a-tree-of-json) take the same `comments`. Only the place is another one:
+
+```tsx file=src/Prices.tsx
+import { CsvViewer, type CommentThread, type CsvPlace } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Thread = CommentThread<CsvPlace>;
+
+export default function Prices({ text }: { text: string }) {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const onAdd = (words: string, place: CsvPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([
+      ...threads,
+      { id, place, entries: [{ id, name: 'You', mine: true, text: words }] },
+    ]);
+  };
+  return <CsvViewer label="Prices" text={text} comments={{ threads, onAdd }} />;
+}
+```
+
+- In a table people choose a cell or a title and press `Comment` below it. A `CsvPlace` has the `row` as it is
+  numbered in the file, with the titles in row 0, and the `column` from 1
+- In JSON they choose a value. A `JsonPlace` has the `path` to it: `$.items[0].price`, or `$` for the whole file
+- The plus in the list takes what is chosen, and asks for a cell or a value while nothing is. With the keyboard, the
+  arrows go there and Enter takes it in a table; in both, the button in the question takes what is chosen
+- A comment goes with its cell when the rows are sorted, and choosing it in the list ends a search that left it out
+- Several comments on one cell have one mark. The list has them all
+
+For files in a [`FilePreview`](./files.md#with-viewers), give `comments` where the viewer is drawn:
+`{ ...csvFiles, view: (text, file) => <CsvViewer text={text} label={file.name} comments={commentsOf(file)} /> }`.
+
 ## What the app gives
 
 `comments` has the `threads` and a function for each thing that people can do. A function that is left out takes
@@ -82,6 +116,12 @@ characters on each side, in `place.quote`. The viewer looks for them in the file
 
 A comment on a point of a page has no words to go by: it stays at the same point of the same page, whatever is
 there now.
+
+In a table and in JSON the words are the text of the cell or the value, and what is around it are its neighbours in the
+same row or object. So a comment on a `0` goes with its row when others are put before it, and is not put on the `0` of
+another row. A title is looked for among the titles, and a value in JSON under the same key. When the text itself was
+changed, the comment stays in the list and says that its place is gone. An empty cell, an object and a list have no text
+of their own: a comment on one stays at its row and column, or at its path.
 
 ## In a viewer of your own
 

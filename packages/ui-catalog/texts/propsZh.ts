@@ -1780,6 +1780,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Light in the dark theme too, for cells that bring their own colors.':
     '在深色主题中也保持浅色，用于自带颜色的单元格。',
   'Words to mark in the cells.': '在单元格中标记的词语。',
+  'Comments on the cells: the app keeps them, and the viewer shows them.':
+    '对单元格的评论：由应用保存，查看器负责显示。',
+  'Comments on the values: the app keeps them, and the viewer shows them.':
+    '对值的评论：由应用保存，查看器负责显示。',
+  'Something at the end of a cell, such as the pin of a comment. The titles are in row -1.':
+    '单元格末尾的内容，例如评论的标记。标题在第 -1 行。',
+  'Another cell was chosen, with a press or the keys. The titles are in row -1.':
+    '通过点按或按键选择了另一个单元格。标题在第 -1 行。',
+  'While somebody is asked to point at a cell: the next press or Enter is for this.':
+    '请用户指定单元格时传入：下一次点按或 Enter 会交给它。',
+  'Chooses a cell and brings it into sight, each time it is another object.':
+    '选择一个单元格并让它进入视野，每次传入另一个对象时执行。',
+  'Buttons for what is chosen, beside `Copy`.': '用于所选内容的按钮，位于“复制”旁。',
   'Which column the rows are sorted by, for the arrow in its head.':
     '行按哪一列排序，用于标题中的箭头。',
   'The head of a column was pressed. Without it the heads only name the columns.':

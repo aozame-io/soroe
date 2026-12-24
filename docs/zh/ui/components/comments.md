@@ -42,6 +42,37 @@ export default function Report() {
 
 发表评论时，选中文字后按旁边的按钮，或先按列表中的加号，再按要评论的位置。使用键盘时，按加号后可以选择当前页面。按 Ctrl 或 ⌘ 加 Enter 发送。
 
+## 在 CSV 和 JSON 查看器中 {#in-the-viewers-for-csv-and-json}
+
+[`CsvViewer`](./viewers.md) 和 [`JsonViewer`](./viewers.md#a-tree-of-json) 接受同样的 `comments`，只有位置的形式不同：
+
+```tsx file=src/Prices.tsx
+import { CsvViewer, type CommentThread, type CsvPlace } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Thread = CommentThread<CsvPlace>;
+
+export default function Prices({ text }: { text: string }) {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const onAdd = (words: string, place: CsvPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([
+      ...threads,
+      { id, place, entries: [{ id, name: 'You', mine: true, text: words }] },
+    ]);
+  };
+  return <CsvViewer label="Prices" text={text} comments={{ threads, onAdd }} />;
+}
+```
+
+- 在表格中，选择单元格或标题，再按表格下方的“评论”。`CsvPlace` 的 `row` 是该行在文件中的编号，标题为第 0 行；`column` 从 1 开始
+- 在 JSON 中，选择一个值。`JsonPlace` 的 `path` 是通向它的路径，例如 `$.items[0].price`；整个文件为 `$`
+- 按列表中的加号，会对当前选中的内容发表评论；没有选中时会询问位置。在表格中，可以用方向键移动到单元格，再按 Enter 确定。在两种查看器中，提示旁的按钮都会使用当前选中的内容
+- 行重新排序时，评论会跟随它的单元格。在列表中选择被搜索隐藏的评论时，搜索会结束
+- 一个单元格有多条评论时只有一个标记，列表中会显示全部
+
+对于在 [`FilePreview`](./files.md#with-viewers) 中打开的文件，请在绘制查看器的地方传入 `comments`：`{ ...csvFiles, view: (text, file) => <CsvViewer text={text} label={file.name} comments={commentsOf(file)} /> }`。
+
 ## 应用提供什么 {#what-the-app-gives}
 
 `comments` 包含 `threads`，以及用户每种操作对应的函数。省略某个函数，对应的按钮就不会出现；只有 `threads` 时，评论只能阅读。
@@ -73,6 +104,8 @@ export default function Report() {
 - 评论绝不会被移到只是看起来相同的位置。文字已不存在，或只剩下处于不同上下文中的短词时，评论仍留在列表中，并说明它的位置已不在文件中。
 
 针对页面上某一点的评论没有可供查找的文字：无论那里现在是什么，它都留在同一页的同一位置。
+
+在表格和 JSON 中，用来查找的文字是单元格或值本身的文字，前后文字则是同一行或同一对象中相邻的内容。因此，针对某个 `0` 的评论在前面插入其他行后会跟随自己的行，而不会移到另一行的 `0` 上。标题只在标题中查找，JSON 的值只在相同的键下查找。如果文字本身已更改，评论会留在列表中，并说明它的位置已不存在。空单元格、对象和列表没有自己的文字：针对它们的评论留在原来的行和列，或原来的路径。
 
 ## 在你自己的查看器中 {#in-a-viewer-of-your-own}
 
@@ -177,4 +210,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: 9877a73cc452 -->
+<!-- translated from: 91b002c976b0 -->

@@ -1853,6 +1853,20 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Light in the dark theme too, for cells that bring their own colors.':
     'ダークテーマでも表を明るいままにします。自分の色を持つセルに使います。',
   'Words to mark in the cells.': 'セルの中で印を付ける言葉。',
+  'Comments on the cells: the app keeps them, and the viewer shows them.':
+    'セルへのコメント。保存するのはアプリで、ビューアーはそれを見せる。',
+  'Comments on the values: the app keeps them, and the viewer shows them.':
+    '値へのコメント。保存するのはアプリで、ビューアーはそれを見せる。',
+  'Something at the end of a cell, such as the pin of a comment. The titles are in row -1.':
+    'コメントの印など、セルの端に置くもの。見出しは -1 行目。',
+  'Another cell was chosen, with a press or the keys. The titles are in row -1.':
+    'クリックかキーで、別のセルが選ばれた。見出しは -1 行目。',
+  'While somebody is asked to point at a cell: the next press or Enter is for this.':
+    'セルを指すように頼んでいるあいだに渡す。次のクリックか Enter で選んだセルを受け取る。',
+  'Chooses a cell and brings it into sight, each time it is another object.':
+    '渡したセルを選び、見える所に出す。別のオブジェクトを渡すたびに動く。',
+  'Buttons for what is chosen, beside `Copy`.':
+    '選んでいるものに使うボタン。「コピー」の横に出る。',
   'Which column the rows are sorted by, for the arrow in its head.':
     '行を並べ替えている列。見出しの矢印に使います。',
   'The head of a column was pressed. Without it the heads only name the columns.':

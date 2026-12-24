@@ -2562,6 +2562,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 第一行也是数据：各列的名称与电子表格相同。
 
+## components-csvviewer--with-comments
+
+传入 `comments` 后，可以对单元格和标题发表评论：选择单元格，再按表格下方的“评论”。评论由应用保存。换成较新的文件时，会连同所在的行重新查找；单元格已不存在的评论仍留在列表中，并会加以说明。
+
 ## components-jsonviewer
 
 把 JSON 显示为可以展开和收起的树。
@@ -2583,6 +2587,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## components-jsonviewer--mistake
 
 不是 JSON：会指出位置。
+
+## components-jsonviewer--with-comments
+
+传入 `comments` 后，可以对值发表评论：选择一个值，再按树下方的“评论”。换成较新的文件时，会在相同的键下，按相邻的内容重新查找。
 
 ## components-sheetview
 
