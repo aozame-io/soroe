@@ -90,6 +90,37 @@ export default function Shop() {
 
 <!-- props: TimeSelect MonthSelect -->
 
+## 一按即选的时间段 {#periods-with-one-press}
+
+`presets` 在 `DateRangePicker` 的日历旁边列出时间段，例如[仪表盘](./dashboards.md)中的最近 7 天。按一下就选定两个日期并关闭日历。日期由你的应用计算，文字也由它提供，因为只有它知道一周或营业年度从哪天开始。
+
+```tsx file=src/Period.tsx live=420
+import { DateRangePicker, type DateRange } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const TODAY = '2026-12-22';
+const presets = [
+  { label: 'Last 7 days', value: { start: '2026-12-16', end: TODAY } },
+  { label: 'Last 30 days', value: { start: '2026-11-23', end: TODAY } },
+  { label: 'This month', value: { start: '2026-12-01', end: TODAY } },
+];
+
+export default function Period() {
+  const [period, setPeriod] = useState<DateRange>({ start: '2026-12-16', end: TODAY });
+  return (
+    <DateRangePicker
+      value={period}
+      onChange={setPeriod}
+      presets={presets}
+      today={TODAY}
+      max={TODAY}
+    />
+  );
+}
+```
+
+<!-- props: RangePreset -->
+
 ## 不能选择的日子 {#days-that-cannot-be-chosen}
 
 `min` 和 `max` 设置第一天和最后一天。`isOff` 可以关闭个别日子：
@@ -244,4 +275,4 @@ export default function MovableSchedule() {
 
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: 4422f2c54641 -->
+<!-- translated from: 7e70e0959366 -->

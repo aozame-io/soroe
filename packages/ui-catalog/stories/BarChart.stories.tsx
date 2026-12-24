@@ -65,6 +65,14 @@ export const Stacked: StoryObj<BarChartProps> = {
   },
 };
 
+/** `marks` draws a line at a number that matters. The axis reaches it, and screen readers get it too. */
+export const Goal: StoryObj<BarChartProps> = {
+  args: { marks: [{ value: 550, label: 'Goal' }] },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByText('Goal: 550')).toBeInTheDocument();
+  }),
+};
+
 /** Numbers below zero go down from the zero line. `format` writes them as money. */
 export const BelowZero: StoryObj<BarChartProps> = {
   args: {

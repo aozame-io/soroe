@@ -112,6 +112,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Row with actions behind it': '背后带操作的行',
   'Table to edit': '可编辑的表格',
   'Cards in columns': '分列的卡片',
+  'Widgets to arrange': '可排列的小组件',
   Schedule: '日程表',
   'List that loads more': '加载更多的列表',
   'Very long list': '很长的列表',

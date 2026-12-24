@@ -53,6 +53,7 @@
 
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
+- `Dashboard`: [ダッシュボード](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`: [切り抜きとプロフィール画像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`: [画像と動画](./media.md)
@@ -73,4 +74,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
 
-<!-- translated from: 2251a501ee16 -->
+<!-- translated from: 53a92cd2bd8e -->

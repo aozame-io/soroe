@@ -39,10 +39,10 @@ import { Meta } from '@soroe/soroe/blocks';
 ## 操作
 
 - キーボードだけで使える。ARIA の手引き（APG）にある部品は、そのとおりのキーで動く … **ストーリーの play**
-- フォーカスの位置は 2px 以上の線（`outline`）で見せる。影や色だけにすると、ハイコントラストで消える … **a11y.test.ts**
+- フォーカスの位置は 2px 以上の線（`outline`）で見せる。影や色だけにすると、ハイコントラストで消える … **a11y.test.ts・a11yContrast.test.ts**
 - 押せるものは 24px 四方以上 … **axe**
 - 背景と影が消えるハイコントラストでも、入・切や選んだものが分かる（`@media (forced-colors: active)`） … **レビュー**
-- 幅 320px でも、横にはみ出さない … **a11y.test.ts**
+- 幅 320px でも、横にはみ出さない … **a11yNarrow.test.ts**
 - アイコンだけのボタンには名前（`aria-label`）を付ける … **axe**
 - 動きの長さは `--soroe-motion-*`。動きを減らす設定（`prefers-reduced-motion`）では全部 0 になる … **Stylelint・a11y.test.ts**
 - くわしくは[アクセシビリティ](?path=/docs/デザインシステム-アクセシビリティ--docs)
@@ -62,7 +62,7 @@ import { Meta } from '@soroe/soroe/blocks';
 - 右と左を書かない。`margin-left` でなく `margin-inline-start`。アラビア語やヘブライ語では、画面が左右逆になる … **Stylelint**
 - 左右の矢印キーと、進む・戻るのアイコンも、文字の向きに合わせる … **uiCountries.test.ts**
 - コード・色の番号・キーの名前は、どの言葉でも左から書く（`dir="ltr"`） … **レビュー**
-- 幅を言葉の長さに合わせない。ドイツ語は英語の 2 倍になることがある。折り返せるようにする … **a11y.test.ts**
+- 幅を言葉の長さに合わせない。ドイツ語は英語の 2 倍になることがある。折り返せるようにする … **a11yNarrow.test.ts**
 - 探すときは、全角と半角・大文字と小文字・ひらがなとカタカナ・`é` と `e` を同じとみなす … **oracles/search.test.ts**
 
 `NumberField` はブラウザーの欄なので、小数点の書き方は使う人のブラウザーの言葉に合います。

@@ -230,7 +230,7 @@ export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
-export { Board, type BoardColumn, type BoardProps } from './lib/board';
+export * from './lib/indexDashboard';
 export {
   Schedule,
   type ScheduleEvent,
