@@ -16,6 +16,7 @@
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
+- `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 

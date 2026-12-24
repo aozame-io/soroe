@@ -829,6 +829,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '用选中的表情符号调用，带有当前设置的肤色。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Emoji`。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名称和搜索的语言：日语、中文，其他语言为英语。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肤色：0 为表情符号原样，1（浅）到 5（深）。传入时在 `onToneChange` 中更改。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使用的表情符号，最新的在前。传入时保存 `onRecentChange` 给出的列表。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '选择之后用新的列表调用，用于把它保存在浏览器或服务器上。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    '选择器显示时把焦点放到搜索框，用在应用自己的弹出层里。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    '按钮和选择器的名称。没有时为应用语言中的 `Emoji`。请写明用途，例如 `Add a reaction`。',
+  'The side of the button that the picker lines up with.': '选择器与按钮的哪一侧对齐。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
   'The accounts that were used on this device and not taken off the list.':
     '在此设备上用过、且没有从列表中移除的账号。',
   'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',

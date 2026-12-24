@@ -2,6 +2,7 @@
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
 import { jaCrop } from './wordsCrop';
+import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
@@ -13,6 +14,7 @@ import { jaVoice } from './wordsVoice';
 export const ja: Words = {
   ...jaChat,
   ...jaCrop,
+  ...jaEmoji,
   ...jaVoice,
   ...jaMusic,
   ...jaMedia,

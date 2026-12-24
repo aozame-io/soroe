@@ -245,6 +245,7 @@ export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export * from './lib/indexTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export * from './lib/indexEmoji';
 export { Frame, type FrameProps } from './lib/frame';
 export type { FrameSandbox } from './lib/frameParts';
 export { useFrameLink } from './lib/useFrameLink';
