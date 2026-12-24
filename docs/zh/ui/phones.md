@@ -14,6 +14,38 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 - **设备的边缘**：`Drawer`、轻提示和 `AppLayout` 的横条会避开刘海和返回主屏幕的横条，
   见[下文](#the-edges-of-the-device)
 
+## 从底部出现的面板 {#a-sheet-from-the-bottom}
+
+`<Drawer side="bottom">` 从窗口底部出现，那里是拇指够得到的地方。高度随内容而定，太长的内容在面板里滚动。
+
+```tsx file=src/SortSheet.tsx live=320
+import { Button, Drawer, NavList } from '@soroe/ui/react';
+
+export default function SortSheet() {
+  return (
+    <>
+      <Button opens="sort">Sort…</Button>
+      <Drawer id="sort" title="Sort the orders" side="bottom">
+        <NavList
+          label="Sort the orders"
+          items={[
+            { title: 'Newest first', href: '?sort=new', current: true },
+            { title: 'Oldest first', href: '?sort=old' },
+            { title: 'By total', href: '?sort=total' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+- 用关闭按钮、Escape 或把手柄往下拉都可以关闭。往下拉超过高度的十分之三就会关闭，拉得再慢也一样；
+  只拉一点并停住，或者往上拉，它会回到原位。快速往下一划也会关闭
+- 下拉是给手指的额外操作。面板里不要放只能靠滑动完成的操作
+- 面板里的输入框获得焦点时，面板会留在屏幕键盘的上方
+- 在宽窗口中，它最宽 560px，位于中间。在桌面上，`Dialog` 或 `Popover` 往往更合适
+
 ## 行背后的操作 {#actions-behind-a-row}
 
 手机应用把对列表中一行的操作放在这一行的背后：用手指把行推到一边就会出现。`SwipeActions` 就是这样的行：
@@ -103,4 +135,4 @@ export default function Inbox() {
 
 **尚未检查：** 真正的 iPhone 和 Android 手机。没有真机就无法试设备的边缘和屏幕键盘。
 
-<!-- translated from: 1e8a640b9baa -->
+<!-- translated from: b2c89159f664 -->

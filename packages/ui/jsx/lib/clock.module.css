@@ -1,0 +1,81 @@
+.clock {
+  display: inline-grid;
+  gap: var(--soroe-space-xs);
+  justify-items: start;
+  vertical-align: middle;
+}
+
+.clock.is-analog {
+  justify-items: center;
+}
+
+.digits {
+  font-size: var(--soroe-text-2xl);
+  font-weight: var(--soroe-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.date {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.face {
+  display: block;
+  width: calc(4 * var(--soroe-control-m));
+  height: calc(4 * var(--soroe-control-m));
+}
+
+.rim {
+  fill: var(--soroe-surface);
+  stroke: var(--soroe-input-border);
+  stroke-width: 2px;
+}
+
+.mark {
+  stroke: var(--soroe-text-muted);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.hand {
+  stroke: var(--soroe-text);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+
+.hand.is-minute {
+  stroke-width: 3px;
+}
+
+.hand.is-second {
+  stroke: var(--soroe-accent-mark);
+  stroke-width: 1.5px;
+}
+
+.pin {
+  fill: var(--soroe-text);
+}
+
+/* High contrast: the system's own colors, and the second hand as the one that stands out */
+@media (forced-colors: active) {
+  .rim {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .mark,
+  .hand {
+    stroke: CanvasText;
+  }
+
+  .hand.is-second {
+    stroke: Highlight;
+  }
+
+  .pin {
+    fill: CanvasText;
+  }
+}

@@ -1,0 +1,145 @@
+.heatmap {
+  display: grid;
+  gap: var(--soroe-space-m);
+  min-width: 0;
+  margin: 0;
+  container-type: inline-size;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+/* The names of the rows take what they need, the fields share the rest */
+.plot {
+  display: grid;
+  grid-template-columns: fit-content(30%) repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--soroe-space-2xs);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.name {
+  padding-inline-end: var(--soroe-space-s);
+  overflow-wrap: anywhere;
+}
+
+.field {
+  position: relative;
+  height: 24px;
+}
+
+.field,
+.sample {
+  background: color-mix(in srgb, var(--mark) var(--strength), var(--soroe-surface-raised));
+  border-radius: calc(var(--soroe-radius-s) / 2);
+}
+
+.is-1 {
+  --strength: 12%;
+}
+
+.is-2 {
+  --strength: 32%;
+}
+
+.is-3 {
+  --strength: 54%;
+}
+
+.is-4 {
+  --strength: 77%;
+}
+
+.is-5 {
+  --strength: 100%;
+}
+
+/* Nothing was counted, which is not the same as little */
+.field.is-gap {
+  background: none;
+  border: 1px dashed var(--soroe-border);
+}
+
+.field:hover {
+  outline: 2px solid var(--soroe-text);
+}
+
+/* The name of a column, over the edges of its place to both sides */
+.column {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+@container (max-width: 480px) {
+  .column.is-extra {
+    visibility: hidden;
+  }
+}
+
+.scale {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.sample {
+  width: 16px;
+  height: 10px;
+}
+
+.sample.is-1 {
+  margin-inline-start: var(--soroe-space-xs);
+}
+
+.sample.is-5 {
+  margin-inline-end: var(--soroe-space-xs);
+}
+
+/* The pointer goes through it to the next field */
+.tip {
+  position: absolute;
+  inset-block-end: calc(100% + var(--soroe-space-s));
+  inset-inline-start: 0;
+  z-index: var(--soroe-layer-raised);
+  display: none;
+  gap: var(--soroe-space-2xs);
+  width: max-content;
+  max-width: 200px;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  color: var(--soroe-text);
+  pointer-events: none;
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.field.is-end .tip {
+  inset-inline: auto 0;
+}
+
+.field:hover .tip {
+  display: grid;
+}
+
+/* Escape puts the number away until the pointer comes back */
+.heatmap.is-quiet .tip {
+  display: none;
+}
+
+.tip-title {
+  color: var(--soroe-text-muted);
+}
+
+.tip-value {
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+}

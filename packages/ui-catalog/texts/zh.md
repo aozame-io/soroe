@@ -1,3 +1,19 @@
+## components-conversationlist
+
+消息应用的对话列表。每一行显示最后一条消息、正在输入的提示或未发送的草稿，以及未读数量。
+
+- 顺序由应用决定：先放置顶的对话，再按从新到旧排列
+- 每一行是按钮，传入 `href` 时是链接。图标和圆点的含义也会以文字告诉读屏软件
+- 对对话的操作以 `Menu` 的形式放在 `actions` 中
+
+## components-conversationlist--actions
+
+每一行的末尾都有一个 `Menu`。
+
+## components-conversationlist--nothing
+
+第一个对话开始之前，或者搜索没有结果时。
+
 ## components-datatable--load-more-button
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
@@ -156,6 +172,62 @@
 一个有两个页面的小型应用。它把外框（`AppLayout`）、页面跳转（`navigate`）、表格中的菜单、对话框中的表单和轻提示组合在一起，
 没有写任何 CSS。键盘和指针的操作由 `e2e/uiApp.spec.ts` 在真实的浏览器中验证。
 
+## examples-account-emails
+
+账号发出的邮件：确认邮箱地址、登录、通知账号发生了变化。每封邮件都有主题、邮件列表中显示的一行文字、HTML 和纯文本，
+由同一份内容生成，提供英文、日文和中文。
+
+- 它们是可以复制的示例（`stories/emails/`），不是 `@soroe/ui` 的组件：邮件客户端不读取 CSS 变量，所以设计令牌以具体值写在每个 `style` 中
+- HTML 由表格和内联样式组成，没有图片、脚本和网络字体。深色用于遵循 `prefers-color-scheme` 的邮件客户端
+- 填入的每个值（名称、邮箱地址、链接）都会先做无害化处理；链接如果不是指向你自己主机的 `https` 地址，邮件就不会生成
+- 每封邮件都说明发生了什么、要做的一件事、它的有效时间，以及收到意料之外的邮件时该怎么做
+
+这里没有发送邮件的代码。此页面只是在框架中显示邮件，并不是邮件客户端。
+
+## examples-account-emails--confirm-address
+
+注册之后，在一天内点击一次的链接。
+
+## examples-account-emails--verification-code
+
+需要输入的验证码。邮件写明不要把验证码告诉任何人，以及没有在登录时该怎么做。主题在锁屏的手机上也会显示，所以验证码不放在主题中。
+
+## examples-account-emails--reset-password
+
+只在该地址有账号时发送。请求重置的页面在两种情况下显示相同的文字。
+
+## examples-account-emails--password-changed
+
+在修改之后发送，并说明如何取回账号。
+
+## examples-account-emails--new-sign-in
+
+说明时间、设备和大致地点。
+
+## examples-account-emails--invitation
+
+邀请人和团队的名称来自他人，所以作为长度有限的纯文字显示，并且不放进按钮。
+
+## examples-account-emails--confirm-new-address
+
+发往新地址。确认之前，账号仍使用原来的地址。
+
+## examples-account-emails--address-changing
+
+发往原地址。阻止更改的链接在更改之后仍然有效。原地址现在可能已经属于别人，所以新地址只显示一部分。
+
+## examples-account-emails--deletion-planned
+
+说明删除的日期，以及在此之前如何取消。
+
+## examples-account-emails--payment-failed
+
+邮件写明绝不会通过邮件索取卡号。
+
+## examples-account-emails--receipt
+
+列出付款的内容。发票依法必须包含的项目因国家而异，这里不包含。
+
 ## components-accordion
 
 把同类的 `Disclosure` 排在一起，例如常见问题。
@@ -246,6 +318,10 @@
 
 加上 `page` 后，整个页面会像对话框那样停住，结束后焦点回到原处。按 Escape 等于按下停止按钮。没有 `onCancel` 就无法退出，所以只用于几秒内结束的操作。
 
+## components-busyarea--whole-window-locked
+
+没有 `onCancel` 时，什么都不能关闭它：无论按多少次 Escape，还是按手机的返回键，都一样。
+
 ## components-busyarea--with-action
 
 传入 `onCancel` 后，提示中会出现一个按钮。停住期间只有这个按钮可以使用。
@@ -335,6 +411,42 @@
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
 
+## components-chat--loading
+
+更早的消息出现在其他消息的上方，`ChatMessages` 的 `loading` 和 `error` 也显示在那里。`ChatAttachment` 显示已到达多少（`busy`、`progress`），或没有到达的原因（`error`）。
+
+## components-chatreactions
+
+人与人交流所需的组件，与 `Chat` 的组件一起使用：回应、回复、已读、正在输入、提及。把它们全部组合起来的界面见 `Examples/Messaging app`。
+
+- `ChatReactions` 和 `ChatReceipt` 放在 `ChatMessage` 的 `actions` 中，`ReactionButton` 放在 `tools` 中，`ChatQuote` 放在正文的开头
+- `ChatText` 绘制带链接和提及的纯文本。用 `ChatMentions` 包住 `ChatInput` 后，输入 `@` 会打开人员列表
+- `ChatDivider` 和 `ChatEvent` 放在消息之间，`ChatTyping` 放在消息下方
+
+## components-chatreactions--default
+
+按一下添加回应，再按一下收回。末尾的按钮可以添加另一个回应。
+
+## components-chatreactions--mentions
+
+输入 `@` 打开列表。用方向键移动，Enter 或 Tab 选定，Escape 关闭。
+
+## components-chatreactions--quotes
+
+消息中的引用、输入框上方带取消按钮的引用，以及置顶的消息。
+
+## components-chatreactions--receipts
+
+已到服务器、已送达对方、已读。群组中可以显示已读人数，或者显示是谁。
+
+## components-chatreactions--talk
+
+同一个人连续写的消息不再显示名字（`joined`）。未读消息从一条线开始，对话中发生的事以小字显示在中间。提及读者本人的地方会突出显示。
+
+## components-chatreactions--writing
+
+一个人、两个人，以及名字放不下的人数。没有人输入时，这一行的高度不变。
+
 ## components-choice
 
 选项。只能选一个用 `radio`，可以选任意多个用 `checkbox`。
@@ -346,6 +458,36 @@
 ## components-choice--cards
 
 卡片形式：整张卡片都可以点击，按键与单选按钮相同。
+
+## components-clock
+
+现在的时刻，以数字或带指针的表盘显示。`Countdown` 是距离某个时刻的天数和时间。
+
+- `timeZone` 接受 IANA 名称（`Asia/Tokyo`）。省略时显示设备的时间
+- 每次更新时读取浏览器的时钟，自己不计数，所以标签页在后台待过之后仍然正确。页面上所有时钟在同一瞬间更新
+- 在浏览器绘制一次之前，数字是 `--:--`，表盘没有指针：服务器不知道读者的时间。传入 `now` 后显示那个时刻并停住
+- 屏幕阅读器读到时钟时才读出时间。变化时不会朗读
+- 指针是跳动的，不是平滑转动，所以对要求减少动态效果的人没有需要关闭的东西
+
+## components-clock--analog
+
+带指针的表盘。屏幕阅读器得到的是文字形式的时间。
+
+## components-clock--counting-down
+
+它自己继续计数，到那个时刻时调用一次 `onDone`。
+
+## components-clock--live
+
+不传 `now`：显示设备的时间，并随时钟更新。
+
+## components-clock--time-zones
+
+同一时刻在三个地方。加上 `date`，每个地方显示自己的日期。
+
+## components-clock--until-a-moment
+
+`Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
 
 ## components-colorgroup
 
@@ -399,6 +541,35 @@
 - 如果只从几种固定的颜色中选择，用 `ListBox` 或 `Choices`，并写出颜色的名称
 - 需要色相环、可以点选的方形、只有色板或半透明颜色时，把部件放进 `ColorGroup`
 - 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
+
+## components-colorscale
+
+由一种颜色得到的颜色，用于搭建主题：`ColorScale` 给出它的深浅色阶，`ColorHarmony` 给出与它搭配的颜色，`ColorContrast` 说明用它写的文字能否看清。每一个都可以用 `value` 单独使用，放在 `ColorGroup` 里则跟随组里的颜色。
+
+- 每种颜色都附有代码，对比度同时用文字和记号表示：绝不只靠颜色
+- 色阶的明度在视觉上是均匀的，所以两种颜色的第 3 级大致一样亮
+- 不需要界面、只要数值时，`colorScale`、`colorHarmony` 和 `contrastOf` 给出同样的结果
+- 把颜色放进主题之前，先用 `ColorContrast` 检查它上面的文字
+
+## components-colorscale--contrast
+
+用这种颜色写的文字在白底上能否看清，以及反过来的情况。
+
+## components-colorscale--five-steps
+
+较少的色阶。
+
+## components-colorscale--harmony
+
+与一种颜色搭配的颜色，并带有选择取色方式的列表。
+
+## components-colorscale--steps
+
+从最浅到最深的 11 级。原来的颜色也是其中一级，并带有标记。
+
+## components-colorscale--with-picker
+
+与选择器放在同一个组里：色阶、搭配色和对比度都跟随所选的颜色。
 
 ## components-combobox
 
@@ -504,6 +675,10 @@
 - `Drawer`：从窗口边缘出现。用于小屏幕上的导航，或所选行的详细内容
 - `ConfirmDialog`：在无法撤销的操作之前询问。标题写明是什么事，按钮写明会做什么（不要写"确定"）。如果可以撤销，就不要询问，在 `Toast` 中放一个"撤销"会更好
 
+## components-drawer--bottom
+
+从底部出现的面板，手机应用里常见。高度随内容而定。把手柄往下拉可以关闭，关闭按钮和 Escape 也可以。
+
 ## components-drawer--confirm-open
 
 展开状态的示例。
@@ -512,6 +687,14 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-drawer--busy
+
+传入 `busy` 后，对话框会一直打开，直到收到回应。这期间里面的内容都不能按。成功后会自行关闭。
+
+## components-drawer--failure
+
+没有成功时，对话框保持打开并显示 `error`，可以用同一个按钮重试。
+
 ## components-dropzone
 
 拖放文件的区域。
@@ -519,7 +702,38 @@
 - 里面有浏览器自带的"选择文件"按钮，无法拖动的人也能使用
 - 放入的文件会按 `accept` 检查。不符合的会传给 `onRefuse`，请用 `Notice` 告诉用户
 - 服务器上也一定要检查。文件类型只是根据文件名判断的
+- 上传期间用 `UploadList` 显示文件。传入 `busy` 后不能再添加
 - 没有空间时用 `FileField`，它也可以接收拖放
+
+## components-dropzone--busy
+
+`busy` 期间不能再添加文件。焦点保留在浏览器的按钮上。
+
+## components-emojipicker
+
+列出所有可选的表情符号，并可按名称搜索。
+
+- 表情符号由设备绘制，不附带图片和字体。设备没有图形的表情符号会被去掉，因此不会出现空方框
+- 名称和搜索词有英语、日语和中文三种，由应用的语言决定。选择器第一次显示时才加载，没有选择器的应用不会加载
+- 在搜索框中，下箭头键移到表情符号，Enter 选择找到的第一个。在表情符号中用箭头键移动，Home 和 End 移到行的两端
+- 最近使用的表情符号和肤色由应用保存：`onRecentChange`、`onToneChange`
+- `EmojiButton` 在按钮旁边打开选择器。`insertAtCaret` 把表情符号输入到输入框
+
+## components-emojipicker--as-a-reaction
+
+消息下方的回应：带计数的按钮是应用自己的，`EmojiButton` 用来添加新的回应。
+
+## components-emojipicker--in-a-chat-field
+
+放在聊天输入框的工具栏里：把 `EmojiButton` 放进 `tools`，`insertAtCaret` 把表情符号输入到光标原来的位置。选择器关闭，焦点回到输入框。
+
+## components-emojipicker--japanese
+
+日语的例子：语言由 provider 的语言决定，名称、分组和搜索都是日语。平假名能找到片假名的词，英语单词也能找到表情符号。
+
+## components-emojipicker--recent-and-tone
+
+最近使用的表情符号排在最前。肤色会用于所有可以带肤色的表情符号。
 
 ## components-errorpage
 
@@ -677,6 +891,10 @@
 
 图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
 
+## components-image--decoded
+
+`decode` 是应用自己的解码函数，用于浏览器无法显示的格式，例如 HEIC 或 TIFF。只有在浏览器显示失败后才会调用，并返回浏览器能显示的文件。
+
 ## components-image--own-fallback
 
 `fallback` 可以在那里放别的内容，例如重试按钮。
@@ -692,6 +910,48 @@
 ## components-inlineedit--empty
 
 没有文字时，`placeholder` 说明这里该填什么。
+
+## components-inlineedit--failure
+
+保存期间（`busy`）已经显示新的文字。这个示例的第一次会失败：恢复原来的文字，旁边显示 `error`，再次编辑时输入框里是之前输入的文字。
+
+## components-keyboard
+
+显示在屏幕上的键盘，用于自助终端、PIN 码、触摸屏和游戏。
+
+- `for` 是它输入到的输入框的 id。文字插入到光标处，有选中的内容时替换它；焦点留在输入框里，设备键盘不会在该输入框弹出
+- `layout` 是按键，以数据的形式给出：自带 `numberKeys`、`decimalKeys`、`latinKeys` 和 `kanaKeys`，应用也可以写自己的布局
+- 按住删除键会连续删除
+- 平假名按原样输入，不转换成汉字：转换需要词典
+- 用实体键盘时，Tab 进入按键，方向键在按键之间移动
+
+## components-keyboard--amount
+
+金额：`decimalKeys` 带小数点。
+
+## components-keyboard--any-field
+
+不传 `for` 时，它输入到有焦点的输入框，或最后有过焦点的输入框。
+
+## components-keyboard--hiragana
+
+平假名。浊点等符号在假名之后按：先按 か，再按 ゛，得到 が。
+
+## components-keyboard--own-layout
+
+应用自己的布局：若干行按键，按键是一个字符或一个对象。
+
+## components-keyboard--pin
+
+只有数字。输入框最多容纳四位，多按的不会输入。
+
+## components-keyboard--shuffled
+
+加上 `shuffle` 后，每次键盘出现时数字的位置都不同，别人就无法从手指的位置读出 PIN 码。每个键仍然会向屏幕阅读器报出自己的数字。
+
+## components-keyboard--without-field
+
+不用输入框：每按一个键都会调用 `onKey`，可用于游戏。
 
 ## components-layout
 
@@ -899,6 +1159,11 @@
 - 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
 - 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
 - 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+- 设置新密码时，放在 `hint` 中的 `PasswordStrength` 会在输入时显示强度。分数由应用计算
+
+## components-passwordfield--strength
+
+用文字和四段显示新密码的强度。文字变化时屏幕阅读器会读出；输入框由提示说明，所以读到输入框时也会读出。
 
 ## components-playerbar
 
@@ -1070,6 +1335,24 @@
 
 每个放进一个 `Card` 并排显示。错误增多是坏的变化，即使箭头朝上。
 
+## components-stopwatch
+
+从 0 开始向上计时，可以暂停和计次。
+
+- 时间是与开始时刻之差，不数跳动的次数，所以标签页在后台或设备休眠都不会少算
+- `precision` 是显示的精度：秒、十分之一秒或百分之一秒
+- 它带有 `role="timer"`。屏幕阅读器读到这里时读出时间；每次计次都会朗读，但不会每次跳动都朗读
+- 最新的计次在最上面。每一行有这次计次用了多久，以及从开始算起的时间
+- `useStopwatch` 以值的形式给出同样的内容，用于自己的布局
+
+## components-stopwatch--seconds-only
+
+只到秒，没有计次：用来显示一项工作花了多久。
+
+## components-stopwatch--with-use-stopwatch
+
+与 `useStopwatch` 一起使用：由应用绘制，钩子负责计时。
+
 ## components-swipeactions
 
 背后带操作的列表行，手机应用里常见的样子。
@@ -1085,6 +1368,14 @@
 ## components-switch
 
 立即生效的开关。在稍后提交的表单中，请使用复选框。
+
+## components-switch--busy
+
+正在保存更改时的样子：滑块上有圆环转动，按下不起作用，焦点保留。
+
+## components-switch--saving
+
+每次更改都会立即保存。保存期间按下不算，结束后再按才会更改。
 
 ## components-table
 
@@ -1159,6 +1450,25 @@
 ## components-timeline--with-icons
 
 不同种类的事件，可以在圆点中加图标并使用不同的颜色。
+
+## components-timer
+
+从 `duration` 秒向下计时，圆环显示还剩多少。
+
+- 可以暂停、重置，也可以增加时间（增加 `extendBy` 秒，省略时为一分钟）
+- 结束是时钟上的一个时刻，不是跳动的次数，所以在后台标签页里也会准时结束
+- 时间到时 `onDone` 被调用一次。声音或通知由应用发出
+- 它带有 `role="timer"`。屏幕阅读器会在还剩 10 分钟、5 分钟、1 分钟、30 秒和 10 秒时，以及时间到时听到提示，而不是每秒
+- 圆环每秒走一格；对要求减少动态效果的人，不做平滑移动
+- `useTimer` 以值的形式给出同样的内容，用于自己的布局
+
+## components-timer--long
+
+一小时以上时也显示小时。
+
+## components-timer--time-up
+
+时间到时：圆环为空，`onDone` 已被调用，屏幕阅读器也得到了提示。
 
 ## components-timeselect
 
@@ -1288,6 +1598,43 @@
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
 
+## components-uploadlist
+
+选中的文件的列表，放在 `DropZone` 或 `FileField` 的下方。
+
+- 传入 `busy` 和 0 到 1 的 `progress` 时显示进度条。没有 `progress` 时，圆环会转动
+- `error` 说明文件没有到达的原因。传入 `onRetry` 后会显示重新发送的按钮
+- `onCancel` 停止正在上传的文件，`onRemove` 把文件从列表中移除
+- 已到达和失败的文件会向屏幕阅读器播报一次。它本身不发送任何内容，由应用来发送
+
+## components-uploadlist--default
+
+一个知道大小、正在上传的文件，一个不知道大小的，一个失败的，一个已到达的。
+
+## components-uploadlist--with-drop-zone
+
+与 `DropZone` 一起使用：先选的文件正在上传时，仍然可以添加文件。
+
+## components-video
+
+带有自己按钮的视频组件，在每个浏览器中都一样。
+
+- 按钮一直显示在画面下方：播放、后退和前进 10 秒、时间线、音量、速度和全屏。字幕、浏览器的小窗口和影院模式在可用时出现
+- 按键与视频网站相同：空格或 K、J 和 L、方向键、M、F、C、数字、`<` 和 `>`
+- 在 `sources` 中给出几种格式，浏览器会播放它能播放的第一个。一个都不能播放时，播放器会说明是哪些格式，并提供文件下载
+
+## components-video--captions
+
+`tracks` 是 WebVTT 格式的字幕。用菜单或 C 键打开。
+
+## components-video--theater
+
+传入 `onTheaterChange` 后会出现影院模式按钮。把播放器变宽的是页面：这里是去掉了外层盒子的宽度上限。
+
+## components-video--cannot-play
+
+没有浏览器能播放的格式：播放器会说明是什么格式，并提供文件下载。
+
 ## components-virtuallist
 
 对几千项的列表，只绘制可见的部分。
@@ -1296,6 +1643,29 @@
 - 浏览器的页内查找找不到不可见的行，请加上筛选用的输入框
 - 几百项以内，普通列表更合适
 - 屏幕阅读器会告诉用户这是第几项、共多少项
+
+## components-voicecall
+
+与助手或他人的语音对话：轮到谁、随声音变化的图形、正在说的内容的文字，以及静音和结束按钮。
+
+- `state` 表示轮到谁：`listening`（使用者可以说话）、`thinking`（正在生成回答）、`speaking`（正在播放回答）。`level` 是当前听到的声音的大小
+- `caption` 是正在说的内容的文字：给听不到的人，以及身处嘈杂环境的人看
+- 状态变化时会告诉屏幕阅读器。字幕不会：声音已经在说了
+- 组件只负责显示。打开麦克风（`useMicrophone`）、把声音发送到服务器或模型、播放回答，都由应用来做。`useVoiceLevel` 可以从流中测出 `level` 的值
+
+这一页的故事不听也不说：由一段脚本来改变状态。
+
+## components-voicecall--refused
+
+麦克风没有被允许时，用 `error` 说明原因，按钮可以重新开始。
+
+## components-voicecall--states
+
+单独的 `VoiceOrb`，按状态排列。`listening` 是空心的环，`speaking` 是实心的圆，不靠颜色也能区分。旁边没有文字说明状态时，请加上 `label`。
+
+## components-voicecall--transcript
+
+到目前为止说过的内容，作为聊天消息放在下方。回答在播放期间显示为字幕。
 
 ## charts-barchart
 
@@ -1320,6 +1690,14 @@
 ## charts-barchart--many-rows
 
 行数多时柱子变细，只写出部分名称，在较窄的地方写得更少。没有数值的行没有柱子。
+
+## charts-barchart--loading
+
+获取数据期间，`loading` 的文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。
+
+## charts-barchart--failure
+
+`error` 说明什么没有获取到。传入 `onRetry` 后会显示重试按钮。
 
 ## charts-linechart
 
@@ -1372,6 +1750,133 @@
 ## markdown-markdown--from-anybody
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
+
+## examples-sign-in-sign-in
+
+可以复制使用的页面示例。只用 Soroe UI 的组件组成，没有写任何 CSS，也不会真的登录。
+源代码在 `packages/ui-catalog/stories/auth/`。
+
+- `autoComplete` 是 `username` 和 `current-password`，密码管理器可以填写这两项。也不阻止粘贴（WCAG 3.3.8）
+- 邮箱地址错误和密码错误显示同一句话。从这句话看不出谁有账号
+- 发送期间，输入框可以读但不能改，按钮会转动
+- 其他服务的图标由应用传入。Soroe UI 中一个也没有
+
+## examples-sign-in-sign-in--other-ways
+
+表单下方是其他服务和通行密钥。
+
+## examples-sign-in-sign-in--mistakes
+
+没有填写的内容显示在各个输入框下方，焦点移到其中第一个输入框。
+
+## examples-sign-in-sign-in--sign-in-failed
+
+服务器拒绝的时候。不说明两项中哪一项不对。
+
+## examples-sign-in-sign-in--too-many-tries
+
+多次输错之后：说明要等多久，并给出不用等待的办法。
+
+## examples-sign-in-sign-in--try-it
+
+把所有页面连在一起，服务器是虚构的。用 `aoi@example.com` 和密码 `correct horse` 登录，
+然后输入验证码 `123456`。
+
+## examples-sign-in-sign-up
+
+创建新账号的流程，从表单到最初的几个问题：注册、等待邮件或输入验证码、通过邀请加入、初次设置。
+
+- 已有账号的地址在表单中不会被拒绝。下一个页面相同，由邮件说明这一点
+- `autoComplete` 是 `name`、`email` 和 `new-password`
+- 服务条款是由用户自己勾选的复选框，不预先勾选
+
+## examples-sign-in-sign-up--check-your-email
+
+等待用户点击邮件中的链接。
+
+## examples-sign-in-sign-up--email-code
+
+或者在这里输入邮件中的验证码：适合在另一台设备上读邮件的应用。
+
+## examples-sign-in-two-step-verification
+
+登录的第二步，包含账号可以拥有的所有方式：身份验证器应用的验证码、短信或邮件验证码、
+通行密钥或安全密钥、备用验证码。
+
+- 验证码是一个带有 `autoComplete="one-time-code"` 的输入框：手机会给出短信中的验证码，也可以粘贴。不需要记住，也不需要照着输入（WCAG 3.3.8）
+- 每个页面都有通向其他方式的入口，再往后有找回账号的入口
+- “在此设备上不再要求”在用户勾选之前是关闭的
+- 用二维码和备用验证码开启两步验证，属于设置页面
+
+## examples-sign-in-two-step-verification--default
+
+身份验证器应用的验证码。
+
+## examples-sign-in-two-step-verification--text-message
+
+通过短信发送：显示发送到哪里（号码的大部分被隐藏），并有重新发送的按钮。
+
+## examples-sign-in-two-step-verification--wrong-code
+
+验证码不正确或已过期。输入框重新变空，并获得焦点。
+
+## examples-sign-in-two-step-verification--passkey-failed
+
+浏览器的窗口被关闭，或者密钥不属于这个账号。
+
+## examples-sign-in-two-step-verification--choose-a-way
+
+只显示这个账号设置过的方式。
+
+## examples-sign-in-company-sign-in
+
+通过公司自己的页面登录（单点登录）：从公司邮箱前往那个页面，再返回。
+
+- 只凭地址就能知道该去哪里，所以先询问地址
+- 公司只允许自己的页面时，不显示可以尝试的密码框
+- 公司的页面没有让用户登录就把用户送回来时，用户多半无法自己解决。页面说明该问谁，并为管理员保留那个页面的回答
+
+## examples-sign-in-company-sign-in--email-first-of-all
+
+先只询问地址。之后由服务器决定是前往密码还是前往公司。
+
+## examples-sign-in-company-sign-in--only-through-company
+
+地址属于只允许通过自己的页面登录的公司。
+
+## examples-sign-in-password-reset
+
+重置密码，从申请到结束：申请、邮件已发送、设置新密码、完成，以及链接已失效。
+
+- “邮件已发送”对任何地址都显示同一句话。否则任何人只要申请就能查出谁是用户
+- 新密码只输入一次。输入框中的按钮可以显示它
+- 输入框是 `new-password`，地址也作为 `username` 放在表单中：密码管理器会提议生成密码，并保存到正确的账号下
+- 规则只有长度，在出错之前就说明。强度在输入时显示
+
+## examples-sign-in-password-reset--new-one-refused
+
+服务器拒绝的时候：太短，或者已在泄露事件中出现过。
+
+## examples-sign-in-password-reset--link-expired
+
+链接已被使用，或超过了一小时：在申请新链接的表单上方说明。
+
+## examples-sign-in-accounts-and-sessions
+
+一台设备上有多个账号时的页面，以及会话发生变化时的页面：选择账号、从列表移除、登录状态下切换、
+选择团队、重新登录、已退出登录、账号被暂停。
+
+- 列表中的地址大部分被隐藏。在公用电脑上，不应让下一个人看出谁用过。在设备通常是共用的地方，不要保留列表
+- 每一行只有一个按钮，名称中带有人名，例如“继续 Aoi Tanaka”
+- 重新登录时只询问密码，并说明工作内容仍然保留
+
+## examples-sign-in-accounts-and-sessions--switch
+
+在应用中：通过栏中的账号菜单，不用退出登录就能切换到其他账号。
+
+## examples-sign-in-accounts-and-sessions--sign-in-once-more
+
+一段时间没有操作而退出登录之后。
 
 ## markdown-markdowneditor
 
@@ -1452,3 +1957,286 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## charts-barchart--goal
+
+`marks` 在重要的数值（如目标）处画一条线。数值轴会延伸到这条线，屏幕阅读器也会读到它。
+
+## charts-linechart--before
+
+带 `dashed` 的系列画成虚线：这里是用来和本周比较的上周。
+
+## charts-donutchart
+
+用圆环显示整体中的各个部分，旁边列出每个部分的数字和占比。
+
+- 用于总和有意义的几个部分，最多约六个。小的部分合并为“其他”
+- 要比较很多项时，请用 `BarList`：长度比角度更容易比较
+- 圆环旁的列表写出了所有数字，不必把指针移上去。屏幕阅读器读的也是这个列表
+
+## charts-donutchart--reached
+
+`total` 在中间显示别的内容，`color` 用来选颜色：这里是目标的完成度。
+
+## charts-barlist
+
+排名：名称和数字，每项下面有一根用来比较的条。
+
+- 用于按访问量排列的页面、按销售额排列的商品，名称很长或行数很多也可以
+- 顺序保持传入时的样子：请自行排序，最好从大到小
+- 每个数字都写出来了，不必把指针移上去
+
+## charts-barlist--shares
+
+把 `max` 设为 1，条的长度就是占整行的比例。用 `Link` 作名称，可以前往该行的页面。
+
+## charts-heatmap
+
+用颜色显示两个维度的交叉：按星期和时段统计的订单，或第几周有多少人回来。
+
+- 数字越大颜色越深，共五级。它用来看规律：把指针移到格子上会显示确切的数字
+- 虚线格子是空缺。那里没有统计，这和零不一样
+- 数字也在“数据表”中，屏幕阅读器读的就是这张表
+
+## charts-heatmap--percent
+
+用另一种图表颜色显示 0 到 100% 的比例：首次购买几个月后仍在下单的人。
+
+## components-dashboard
+
+并排的小组件：数字、图表、列表。在 `editing` 时，每个人可以按自己的需要排列。
+
+- 拖动手柄移动小组件，拖动角落调整大小。按 Escape 取消
+- 在手柄和角落上按方向键，效果相同
+- 对于两者都不能用的人，按下手柄会出现效果相同的按钮
+
+空间足够时有四列，然后是两列、一列，顺序始终不变。小组件是应用状态中的一个列表：`onChange` 会传回整个列表，可以直接保存。
+
+## components-dashboard--actions
+
+不在编辑时，`actions` 在标题行末尾放置内容。
+
+## components-dashboard--no-widgets
+
+所有小组件都移除后，显示 `empty`。
+
+## examples-shop-overview
+
+一个小商店应用的首页，可以直接复制使用。它把带快捷选项的时间段（`DateRangePicker`）、带变化的数字（`Stat`）、`@soroe/charts` 的图表和每个人可自行排列的小组件（`Dashboard`）组合在一起，没有写任何 CSS。
+
+- 顶部的时间段对所有小组件生效，每个小组件都会与上一期比较
+- “排列”进入编辑。被移除的小组件可以用“撤销”或从菜单中找回
+- 为每个人只保存 id 和大小，所以更改标题或增加小组件都不需要迁移
+
+## examples-shop-overview--arranging
+
+排列时：每个小组件都有手柄、角落和移除按钮。
+
+## examples-messaging-app
+
+可以复制使用的消息应用界面。左侧是对话列表，旁边是打开的对话；在手机上只显示其中一个。回复来自定时器，不会发送到任何地方。
+
+## maps-worldmap
+
+按你对各国掌握的内容为国家着色的世界地图。
+
+- 国家用 ISO 3166-1 代码（`JP`）指定。国家名称由浏览器（`Intl.DisplayNames`）按页面语言给出
+- 颜色从不是唯一的标志：图例写出各级的范围，指针停在国家上时显示名称和数值，屏幕阅读器也读到同样的内容，各行还在“数据表”里
+- 按 Tab 进入地图，方向键在国家之间移动，输入字母会移到下一个以该字母开头的国家
+- 轮廓来自 Natural Earth（公有领域）。Natural Earth 按实际控制一个地区的一方来画边界。可以用 `map` 换成你自己的地图
+- 它来自 `@soroe/maps`，是 `@soroe/ui` 之外的一个独立的包
+
+## maps-worldmap--categories
+
+有了 `category`，每个类别有自己的颜色。有了 `patterns`，颜色上叠加线条和圆点，不靠颜色也能区分类别。
+
+## maps-worldmap--one-by-one
+
+`color` 写的是为每个国家单独指定的颜色所在的键。
+
+## maps-worldmap--select
+
+有了 `onSelect`，国家成为选项：点击或按 Enter 选择一个。选中的国家轮廓变粗，屏幕阅读器会读出它已被选中。
+
+## maps-worldmap--zoom
+
+有了 `zoom`，可以用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。
+显示整张地图时，单指滚动页面；放大之后，单指移动地图。
+
+## maps-worldmap--part-of-the-world
+
+`focus` 写上世界某一部分的名称，就把那一部分放进画面。
+
+## maps-worldmap--some-countries
+
+`focus` 写上代码，就把这些国家放进画面；有了 `only`，其他国家不再绘制。
+
+## maps-worldmap--one-country
+
+只有一个国家。轻量地图在这个大小下显得粗糙，所以这个故事使用精细地图（`@soroe/maps/detailed`），应用只在需要的地方加载它。
+
+## maps-worldmap--around-the-pacific
+
+`center` 指定哪条经线在正中，这里是东经 150 度，和日本制作的地图一样。
+地图在地球的另一侧切开，跨过通常边缘的国家（俄罗斯、斐济）保持完整。
+
+## maps-worldmap--small-countries
+
+小得看不见的国家有一个圆点（这里是马耳他、新加坡和斐济）。`markers="all"` 给每个小国都加上，`none` 则都不加。
+
+## maps-worldmap--mercator
+
+`projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
+
+## diagrams-diagrameditor
+
+绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。
+
+- 它来自 `@soroe/diagram`，是 `@soroe/ui` 之外的独立包
+- 从选中图形旁边的箭头拖到另一个图形，就会用线连接；点按箭头会添加一个已连接的图形
+- 双击图形可以写文字。键盘也能完成所有操作：Enter 选中第一个图形，Tab 选中下一个，方向键移动
+- 编辑器不认识的内容，保存后仍原样留在文件里
+- 在 `label` 中写明这是什么图，高度用 `className` 设置
+
+## diagrams-diagrameditor--empty
+
+一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
+
+## diagrams-diagrameditor--finding
+
+按 Ctrl+F 可以查找任何一页上的文字。角落里的全图显示页面的哪一部分正在显示。
+
+## diagrams-diagrameditor--containers
+
+容器中可以放置图形：把图形拖入或拖出，移动容器时其中的图形也会一起移动，点按标题上的标记可以折叠容器。
+
+## diagrams-diagrameditor--own-shapes
+
+“我的图形”可以保存常用的内容：选中后点按加号按钮，就可以放到任何一页上。
+
+## diagrams-diagrameditor--sequence-diagram
+
+“查找图形”会在所有类别的图形中查找。连接到生命线的消息会固定在松开时的高度。
+
+## diagrams-diagrameditor--read-only
+
+加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
+
+## components-imagecrop
+
+把图片放在框的后面，选择要保留的部分。
+
+- `useImageCrop` 在浏览器中读取文件，并先把大照片缩小。`ImageCrop` 显示它，`controls.toBlob()` 把框内的部分作为新文件返回
+- 用一根手指或鼠标移动图片，用两根手指或滚轮放大，用两根手指旋转。按钮和滑块也能完成全部操作，供使用键盘和不拖动的人使用
+- 新文件只包含像素：照片携带的拍摄地点和时间不会写入
+- 设置个人或团队的图片时，`AvatarUpload` 包含了全部步骤
+
+## components-imagecrop--round
+
+`round` 显示 `Avatar` 会显示的圆形范围。写出的文件仍是方形。
+
+## components-imagecrop--ratios
+
+传入 `ratios` 后，用户可以选择框的形状。
+
+## components-imagecrop--save
+
+`controls.toBlob()` 返回框内的部分：宽度按要求，格式取列表中浏览器能写出的第一个。
+
+## components-imagecrop--file
+
+用自己的文件试一试。文件不会离开浏览器。
+
+## components-imagecrop--failed
+
+文件不是图片，或者是浏览器打不开的格式时，会在框内说明。从地址读取的图片可以重试。
+
+## components-avatarupload
+
+设置个人或团队的图片。
+
+- 选择文件、把文件拖到图片上、粘贴，或者拍一张照片。然后在框内移动、缩放、旋转并保存
+- `onSave` 以 `Blob` 接收新图片：按要求的尺寸和格式生成的小图片，不含照片携带的拍摄地点和时间。应用把它发送到保存图片的地方。所选的原始文件不会离开浏览器
+- `onSave` 的 Promise 结束之前，按钮显示等待状态。被拒绝时会告知用户，并且可以再按一次
+- 在服务器上也要检查：到达服务器的可能是客户端发送的任何内容
+
+## components-avatarupload--empty
+
+没有图片时显示名字的首字母，也没有可删除的内容。
+
+## components-avatarupload--square
+
+`square` 用于团队、项目或公司。圆角保持不变。
+
+## components-avatarupload--camera
+
+`camera` 会增加一个拍照按钮，仅在有相机的设备上出现。
+
+## components-avatarupload--save-fails
+
+这里第一次保存会失败。对话框保持打开，图片保持调整后的样子，按 `Save` 可以重试。
+
+## components-avatarupload--refused
+
+文件太大或不是图片时，会在按钮旁边说明。
+
+## examples-account-settings
+
+账号和团队的设置页面，全部由组件搭成。复制 `stories/settings/` 中的文件，把应用的请求写在 `later` 的位置即可。宽窗口中页面列表位于侧边，手机上则从页面列表开始。立即生效的设置和需要按钮保存的设置分别放在不同的页面。
+
+## examples-account-settings--profile
+
+需要按钮保存的页面。修改姓名后会出现提示条。
+
+## examples-account-settings--appearance
+
+立即生效的页面。没有保存按钮，也没有提示条。
+
+## examples-account-settings--page-list
+
+手机上最先显示的页面。在宽窗口中，这个列表位于侧边。
+
+## examples-account-settings--saving
+
+保存期间无法进行任何更改，按钮显示为等待状态。
+
+## examples-account-settings--save-failed
+
+提示条会说明原因。已输入的内容会保留。
+
+## examples-account-settings--leave-unsaved
+
+有未保存的更改时前往其他页面，会先进行确认。
+
+## examples-account-settings--delete-account
+
+无法撤销的操作：必须输入邮箱地址才能继续。
+
+## examples-account-settings--new-api-key
+
+密钥只显示一次：勾选之后才能关闭。
+
+## components-settingrow
+
+一项设置占一行：写明是什么设置、会改变什么，并在行尾放置控件。
+
+- 连续排列的行之间会有分隔线。请直接放入 `Card`
+- 需要标签的控件用函数绘制：标题成为控件的标签，说明也会一并朗读
+- 空间较窄时，控件会自动移到文字下方。加上 `below` 则始终放在下方
+- 像 `Switch` 这样立即生效的设置，和需要按钮保存的字段，不要放在同一页面。后者要配上 `UnsavedBar`
+
+## components-settingrow--rows
+
+开关、列表、按钮和仅用于显示的值。
+
+## components-settingrow--below
+
+加上 `below` 后，控件位于文字下方并占满整个宽度。
+
+## components-settingrow--unsaved
+
+`UnsavedBar`：有更改时出现，并提交它所在的表单。保存的值与字段的值恢复一致后消失。焦点会回到原来的位置。
+
+## components-settingrow--save-failed
+
+传入 `error` 后，提示条会显示未能保存的原因，代替原来的文字。已输入的内容会保留。

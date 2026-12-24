@@ -129,10 +129,13 @@ describe('a carousel that goes on by itself', () => {
     laidOut('.soroe-track');
     expect(one('section button').getAttribute('aria-label')).toBe('Stop the slides');
     named('Stop the slides').click();
+    await flush(0);
+    // On a busy computer it can have gone on once before the press
+    const stopped = count();
     await flush(150);
-    expect([count(), one('.soroe-track').getAttribute('aria-live')]).toEqual(['1 of 3', 'polite']);
+    expect([count(), one('.soroe-track').getAttribute('aria-live')]).toEqual([stopped, 'polite']);
     named('Start the slides').click();
-    await waitFor(() => count() === '2 of 3');
+    await waitFor(() => count() !== stopped);
   });
   test('waits while the pointer or the focus is in it, also when the other one leaves', async () => {
     draw(ui.Carousel, { label: 'Places', slides: SLIDES, autoplay: 0.05 });

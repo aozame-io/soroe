@@ -1,5 +1,5 @@
 /** What the preview shows in place of a story: one that threw, and one that is not in the catalog. */
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { setupDom } from '../dom';
 
@@ -64,6 +64,32 @@ describe('a story that is not there', () => {
     expect(box().dataset['missing']).toBeUndefined();
     expect(text('h1')).toBe('Failed to render story');
     expect(stack().hidden).toBe(false);
+  });
+});
+
+describe('a story whose file did not come', () => {
+  test.each([
+    'Failed to fetch dynamically imported module: http://x/assets/a.js',
+    'error loading dynamically imported module: http://x/assets/a.js',
+    'Importing a module script failed.',
+  ])('%s: says so, with a button that loads the page again, not a stack', (message) => {
+    showError(box(), new TypeError(message));
+    expect(text('h1')).toBe('The story could not be loaded');
+    expect(text('#error-hint')).toContain('published again');
+    expect(text('#error-message')).toBe(message);
+    expect(stack().hidden).toBe(true);
+    const reload = spyOn(globalThis.location, 'reload').mockImplementation(() => undefined);
+    box().querySelector<HTMLElement>('#error-reload')?.click();
+    expect(reload).toHaveBeenCalledTimes(1);
+    reload.mockRestore();
+  });
+  test('the button is there once, and gone with the next error', () => {
+    showError(box(), new TypeError('Importing a module script failed.'));
+    showError(box(), new TypeError('Importing a module script failed.'));
+    expect(box().querySelectorAll('#error-reload')).toHaveLength(1);
+    showError(box(), new TypeError('x is not a function'));
+    expect(box().querySelector('#error-reload')).toBeNull();
+    expect(text('h1')).toBe('Failed to render story');
   });
 });
 

@@ -246,6 +246,18 @@
         "react": "19.3.1",
       },
     },
+    "packages/diagram": {
+      "name": "@soroe/diagram",
+      "version": "0.0.5",
+      "devDependencies": {
+        "@soroe/icons": "workspace:*",
+        "@soroe/ui": "workspace:*",
+        "dts-bundle-generator": "10.0.0",
+        "hono": "5.0.3",
+        "preact": "11.3.0",
+        "react": "19.3.1",
+      },
+    },
     "packages/eslint-plugin": {
       "name": "@soroe/eslint-plugin",
       "version": "0.0.5",
@@ -266,6 +278,17 @@
       "name": "@soroe/icons",
       "version": "0.0.5",
       "devDependencies": {
+        "dts-bundle-generator": "10.0.0",
+        "hono": "5.0.3",
+        "preact": "11.3.0",
+        "react": "19.3.1",
+      },
+    },
+    "packages/maps": {
+      "name": "@soroe/maps",
+      "version": "0.0.5",
+      "devDependencies": {
+        "@soroe/ui": "workspace:*",
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
         "preact": "11.3.0",
@@ -324,7 +347,9 @@
         "@soroe/addon-a11y": "workspace:*",
         "@soroe/addon-mdx": "workspace:*",
         "@soroe/charts": "workspace:*",
+        "@soroe/diagram": "workspace:*",
         "@soroe/icons": "workspace:*",
+        "@soroe/maps": "workspace:*",
         "@soroe/markdown": "workspace:*",
         "@soroe/pdf": "workspace:*",
         "@soroe/soroe": "workspace:*",
@@ -958,9 +983,13 @@
 
     "@soroe/charts": ["@soroe/charts@workspace:packages/charts"],
 
+    "@soroe/diagram": ["@soroe/diagram@workspace:packages/diagram"],
+
     "@soroe/eslint-plugin": ["@soroe/eslint-plugin@workspace:packages/eslint-plugin"],
 
     "@soroe/icons": ["@soroe/icons@workspace:packages/icons"],
+
+    "@soroe/maps": ["@soroe/maps@workspace:packages/maps"],
 
     "@soroe/markdown": ["@soroe/markdown@workspace:packages/markdown"],
 

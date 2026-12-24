@@ -427,7 +427,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '放在底部分隔线下方：后续的操作，或修改的时间。',
   'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
     '图片。没有或无法加载时，显示名字的首字母。',
-  '`s` for a row of a table or a line of text.': '`s` 用于表格的行或文字行内。',
+  '`s` for a row of a table or a line of text, `xl` for the page of a person.':
+    '`s` 用于表格的行或文字行内，`xl` 用于个人的页面。',
   'With corners: a team, a project or a company, where a circle is a person.':
     '带角的形状：用于团队、项目或公司，圆形则表示人。',
   'Who they are, for screen readers: `Members`.': '这些人是谁，供屏幕阅读器使用，例如 `Members`。',
@@ -793,6 +794,98 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Buttons below the message: copy, try again, a rating.': '消息下方的按钮：复制、重试、评价。',
   'The message. Text, or what the app draws from Markdown.':
     '消息内容。可以是文字，也可以是应用根据 Markdown 绘制的内容。',
+  'The person, or the name of the group.': '人名或群组的名称。',
+  'The picture. Without one, the first letters of the name show.': '图片。没有时显示名字的首字母。',
+  'A group: a picture with corners, where a circle is a person.':
+    '群组：图片带边角，而个人是圆形。',
+  'The last message, on one line.': '最后一条消息，显示为一行。',
+  'When it came, as the app writes times: `10:42`, `Yesterday`.':
+    '收到的时间，按应用的写法传入。例如：`10:42`、`Yesterday`',
+  'How many messages have not been read.': '未读消息的数量。',
+  'One of them mentions the person at the screen.': '未读消息中有一条提及了屏幕前的人。',
+  'No notifications: the number of unread ones is not in the accent color.':
+    '不发通知：未读数量不使用强调色。',
+  'Kept at the top. The app puts it there.': '固定在顶部的对话。排列顺序由应用决定。',
+  'The other person is writing. Said in place of the last message.':
+    '对方正在输入。代替最后一条消息显示。',
+  'What was written and not sent. Shown in place of the last message.':
+    '已写但未发送的内容。代替最后一条消息显示。',
+  'A page of its own: the row is a link.': '对话自己的页面：这一行成为链接。',
+  'What is in it, for screen readers: `Conversations`.':
+    '列表的内容，供读屏软件使用。例如：`Conversations`',
+  'In the order they show, the newest first.': '按显示的顺序排列，新的在前。',
+  'The `id` of the one that is open.': '当前打开的对话的 `id`。',
+  'Told the `id` of the one that is pressed.': '传入被按下的对话的 `id`。',
+  'At the end of a row: a `Menu` to pin it, mute it or leave.':
+    '放在行末的内容：用于置顶、静音或退出的 `Menu`。',
+  'Shown when there are none: an `Empty`.': '没有对话时显示的内容：`Empty`。',
+  'The day, or that what follows is new: `Today`, `New messages`.':
+    '日期，或说明之后是新消息的文字。例如：`Today`、`New messages`',
+  'What follows has not been read yet: the line is in the accent color.':
+    '之后的内容还没有读过：线条使用强调色。',
+  'What happened: `Grace joined`, `Ada deleted a message`.':
+    '发生的事。例如：`Grace joined`、`Ada deleted a message`',
+  'Before the words: `<UserPlusIcon />`.': '文字前的图标。例如：`<UserPlusIcon />`',
+  'How far the message got: to the server, to the others, or seen by them.':
+    '消息到达的程度：已到服务器、已送达对方、已被阅读。',
+  'How many have read it, where more than two people talk: `Read by 3`.':
+    '已读的人数，用于两人以上的对话。例如：`Read by 3`',
+  'Who has read it. Shown as small pictures in place of the words.':
+    '已读的人。以小图片代替文字显示。',
+  'Who is writing now. Nobody: the line stays empty, so that nothing moves.':
+    '正在输入的人。没有人时保留空行，画面不会移动。',
+  'With more people than this, only how many they are.': '人数超过这个值时，只显示人数。',
+  'How the names are joined, as in `Intl`. Left out, that of the provider.':
+    '连接名字的语言，写法与 `Intl` 相同。省略时使用 Provider 的语言。',
+  'Who wrote the message that is quoted.': '被引用的消息的作者。',
+  'What it is, in place of the name, for another use: `Pinned by Ada`.':
+    '用于其他用途时，代替名字的说明。例如：`Pinned by Ada`',
+  'Before the words: `<PinIcon />`.': '文字前的图标。例如：`<PinIcon />`',
+  'The start of the message. It is cut off after a line.': '消息的开头。超出一行的部分会被截断。',
+  'A small picture, for a message with one.': '带图片的消息的小图。',
+  'Pressed: go to that message.': '按下时调用：请跳转到那条消息。',
+  'With it a button takes it away: above the field, while the reply is being written.':
+    '传入后会显示移除引用的按钮：在写回复时，用于输入框上方。',
+  'The name of that button: `Cancel the reply`.': '该按钮的名称。例如：`Cancel the reply`',
+  'How many replies there are.': '回复的数量。',
+  'Who replied.': '回复的人。',
+  'When the last one came: `10:42`, a `RelativeTime`.':
+    '最后一条回复的时间。例如：`10:42`、`RelativeTime`',
+  'Opens the replies: in a panel beside the conversation, or on a page of their own.':
+    '打开回复：显示在对话旁边的面板中，或单独的页面上。',
+  'What screen readers call it: `Thumbs up`. Left out, they read the emoji in their own words.':
+    '供读屏软件使用的名称。例如：`Thumbs up`。省略时，读屏软件会用自己的说法读出表情。',
+  'The person at the screen is one of them.': '屏幕前的人也在其中。',
+  'Who they are, as far as the app knows.': '做出回应的人，传入应用已知的部分。',
+  'Told the emoji that is pressed: put it there, or take it back if it is `mine`. Without it they only show.':
+    '传入被按下的表情：添加回应，如果是 `mine` 则收回。省略时只显示。',
+  'After them: a `ReactionButton`.': '放在末尾的内容：`ReactionButton`。',
+  'The few that are at hand. A string, or with the name for screen readers.':
+    '可以直接选择的几个表情。传入字符串，或带有读屏软件名称的对象。',
+  'Told the one that is chosen. The panel closes.': '传入选中的表情。面板随后关闭。',
+  'The name of the button: `Add a reaction`.': '按钮的名称。例如：`Add a reaction`',
+  'Below them, for more: a picker with all of them.':
+    '放在表情下方的内容，用于更多选择：包含全部表情的选择器。',
+  'What was written, as plain text.': '写下的内容，为纯文本。',
+  "The names that can be mentioned: `['Ada Lovelace', 'everyone']`. `@Ada Lovelace` then stands out.":
+    "可以提及的名字。例如：`['Ada Lovelace', 'everyone']`。文中的 `@Ada Lovelace` 会突出显示。",
+  'Those of them that mean the person at the screen, which stand out more.':
+    '其中指屏幕前的人的名字，会更加突出。',
+  'What is written after the `@`: `Ada Lovelace`, `everyone`.':
+    '写在 `@` 后面的名字。例如：`Ada Lovelace`、`everyone`',
+  'A second line: what they do, or whom `everyone` reaches.':
+    '第二行：此人的工作，或 `everyone` 会通知到谁。',
+  'Other words that find them: how the name is read, a short name.':
+    '可以用来找到此人的其他词：名字的读音、简称。',
+  'What is chosen from, for screen readers: `People to mention`.':
+    '供选择的内容，供读屏软件使用。例如：`People to mention`',
+  'Who can be mentioned, those who wrote last first.': '可以提及的人，最近发过消息的在前。',
+  'Told who is chosen. The name is in the text already.': '传入被选中的人。名字已经写入文本。',
+  'The `ChatInput`.': '放入 `ChatInput`。',
+  'It goes on from the message before it, of the same person: closer to it, without the avatar and the name. Screen readers still say who wrote it.':
+    '接着同一个人的上一条消息：间距更小，不显示头像和名字。读屏软件仍会读出作者。',
+  'Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the focus is on the message, and always on a touch screen.':
+    '气泡旁边的按钮：回应、回复，以及包含其他操作的 `Menu`。指针或焦点在消息上时显示，在触摸屏上始终显示。',
   'What they are, for screen readers: `Suggestions`.':
     '这些是什么，供屏幕阅读器使用：`Suggestions`。',
   'Things to say, each short enough for a button.': '可以说的话，每条都要短到能放进按钮。',
@@ -828,6 +921,58 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '用选中的表情符号调用，带有当前设置的肤色。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    '选择器的名称，供屏幕阅读器使用。没有时为应用语言中的 `Emoji`。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名称和搜索的语言：日语、中文，其他语言为英语。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肤色：0 为表情符号原样，1（浅）到 5（深）。传入时在 `onToneChange` 中更改。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使用的表情符号，最新的在前。传入时保存 `onRecentChange` 给出的列表。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '选择之后用新的列表调用，用于把它保存在浏览器或服务器上。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    '选择器显示时把焦点放到搜索框，用在应用自己的弹出层里。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    '按钮和选择器的名称。没有时为应用语言中的 `Emoji`。请写明用途，例如 `Add a reaction`。',
+  'The side of the button that the picker lines up with.': '选择器与按钮的哪一侧对齐。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '选择之后保持打开，用于连续选择多个表情符号。按 Escape 或点击别处会关闭。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 为表情符号原样；1 到 5 与 Unicode 相同，由浅到深。',
+  'The accounts that were used on this device and not taken off the list.':
+    '在此设备上用过、且没有从列表中移除的账号。',
+  'Goes to the sign-in screen with empty fields.': '前往输入框为空的登录页面。',
+  'Shows the list with a button to take each one off.': '显示带有逐个移除按钮的列表。',
+  'The link the user came with does not work any more: said above the form.':
+    '用户打开的链接已失效：在表单上方说明。',
+  'The services the app lets its users sign in with.': '应用允许用户用来登录的服务。',
+  'Shows the button for a passkey. The app then asks the browser (`navigator.credentials.get`).':
+    '显示通行密钥的按钮。之后由应用向浏览器请求（`navigator.credentials.get`）。',
+  'What the server said. One sentence for a wrong address and a wrong password alike, so that nobody learns from it which addresses have an account.':
+    '服务器的回答。地址错误和密码错误用同一句话，这样谁也无法从中得知哪些地址有账号。',
+  'The address to start with: after signing out, or from a link.':
+    '一开始就填入的地址：退出登录之后，或从链接进入时。',
+  'No company uses that address. Say so: which companies are customers is not a secret of a user.':
+    '没有公司使用该地址。直接说明：哪些公司是客户并不是用户的秘密。',
+  'Where the code comes from: an app that makes one, or a message that was just sent.':
+    '验证码来自哪里：生成验证码的应用，或刚刚发送的消息。',
+  'The heading, where the code is not a second step: `Check your email` after signing up.':
+    '标题，用于验证码不是第二步的场合：例如注册之后的 `Check your email`。',
+  'Below the card. Left out, the way to the other ways of the second step.':
+    '卡片下方的内容。省略时，是通向第二步其他方式的链接。',
+  'Where it was sent, with most of it hidden: `•••• 5678`.':
+    '发送到哪里，大部分被隐藏：`•••• 5678`。',
+  'Sends another one. Left out for an app, which always has one.':
+    '再发送一个。应用总是有验证码，所以应用的场合省略。',
+  'How hard the password is to guess, from 0 (nothing typed, or guessed at once) to 4. The app works it out, with its own rules or a library: this only shows it.':
+    '密码有多难猜，从 0（什么都没输入，或一猜就中）到 4。由应用按自己的规则或用库算出：这个组件只负责显示。',
+  'The score in words, and what would make it better: `Weak. Use 12 or more characters.` Screen readers read it when it changes. Empty while nothing is typed.':
+    '用文字表示的分数，以及怎样能更好：`Weak. Use 12 or more characters.`。变化时屏幕阅读器会读出。什么都没输入时为空。',
+  'A word in the middle of the line: `or`, between two ways to do the same thing.':
+    '线中间的文字：例如在做同一件事的两种方式之间的 `or`。',
   'It stops by itself after so many seconds.': '到了这个秒数会自动停止。',
   'Another way to record, in place of the microphone of the browser.':
     '代替浏览器麦克风的另一种录音方式。',
@@ -850,6 +995,40 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '已经播放了多少，从 0 到 1：到那里为止的竖条使用强调色。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '录音期间使用：最新的音量在末尾，一开始它前面的竖条是空的。',
+  'Digits, or a face with hands.': '数字，或带指针的表盘。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '显示的时区，用 IANA 名称：`Asia/Tokyo`。省略时为设备的时区。',
+  'Shows the seconds too: as digits, or as a third hand.': '也显示秒：数字形式，或第三根指针。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '带上午、下午的 12 小时制，或 24 小时制。省略时按该语言所在国家的习惯。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '在时间下方显示日期：在别的时区可能是另一天。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '要显示的固定时刻：`Date`、毫秒数，或 `Date` 能读取的文字。传入后时钟停住，服务器与浏览器输出相同。省略时使用浏览器的时钟，时间随之更新。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“秒表”。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '时间显示的精度：`1:05`、`1:05.3` 或 `1:05.32`。',
+  'Without the lap button and the list of laps.': '不显示计次按钮和计次列表。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    '每次计次时调用，传入这次计次用了多久和从开始算起的时间，单位为毫秒。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '运行多久，以秒为单位。改变它会让计时器回到开头。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计时器”。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '增加时间的按钮每次增加的秒数。0 表示不显示这个按钮。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '时间到时调用一次：应用在这里发出声音或通知。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '倒计时的目标时刻：`Date`、毫秒数，或 `Date` 能读取的文字。',
+  'What comes then, for screen readers: `Until the sale`.':
+    '到时会发生什么，供屏幕阅读器使用：`Until the sale`。',
+  'Without the seconds: it then changes once a minute.': '不显示秒：这时每分钟变化一次。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
+  'Called once when the moment comes while the page is open.':
+    '页面打开期间那个时刻到来时调用一次。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
@@ -887,6 +1066,87 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
+    '用几个词写出地图显示的内容：屏幕阅读器读出的名称，也是表格的标题。',
+  'One row for each country you know something about: its code, and what you know, under keys of your choice.':
+    '每个有数据的国家一行：国家代码，以及你掌握的内容，键名自定。',
+  "The key of the code of a row: `iso` for `{ iso: 'JP', users: 12 }`. Left out, `country`.":
+    "行中国家代码所在的键：`{ iso: 'JP', users: 12 }` 就写 `iso`。省略时为 `country`。",
+  'The key of a number. The countries are shaded by it, in steps: the more, the stronger.':
+    '数值所在的键。国家按这个数值分级着色，数值越大颜色越深。',
+  "The key of a kind (`plan` for `{ country: 'JP', plan: 'pro' }`). Each kind has a color of its own.":
+    "类别所在的键（`{ country: 'JP', plan: 'pro' }` 就写 `plan`）。每个类别有自己的颜色。",
+  'The key of a color said for that country alone: a chart color by its number, or any CSS color.':
+    '为该国家单独指定的颜色所在的键：用编号写图表颜色，或写任意 CSS 颜色。',
+  'The kinds, with their names and colors, in the order of the legend. Left out, the kinds of `data` as they come.':
+    '类别及其名称和颜色，按图例的顺序。省略时，按 `data` 中出现的顺序。',
+  'How many steps the shading has, or where they begin and end (`[0, 10, 100, 1000]`). Left out, 5.':
+    '深浅分成几级，或者各级的起止（`[0, 10, 100, 1000]`）。省略时为 5。',
+  'The color of the shading. Left out, the first chart color.':
+    '深浅所用的颜色。省略时为第 1 种图表颜色。',
+  'Lines and dots over the colors of the kinds, so that they are told apart without color.':
+    '在类别的颜色上叠加线条和圆点，不靠颜色也能区分类别。',
+  '`false` takes away the legend.': '设为 `false` 时不显示图例。',
+  '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
+    '设为 `false` 时，不显示把各行展开为表格的链接。无论哪种情况，屏幕阅读器都能读到表格。',
+  'The heading of the first column of the table. Left out: "Country".':
+    '表格第一列的表头。省略时为“国家”。',
+  'What the numbers are, such as `Users`: the heading of their column.':
+    '数值表示什么，例如 `Users`：数值一列的表头。',
+  'What the kinds are, such as `Plan`: the heading of their column.':
+    '类别表示什么，例如 `Plan`：类别一列的表头。',
+  'Names of your own, by code. Left out, a country has the name `Intl.DisplayNames` gives it in the language of the page.':
+    '按代码写的自定义名称。省略时，国家使用 `Intl.DisplayNames` 按页面语言给出的名称。',
+  'The code of the chosen country, or of several.': '已选中国家的代码，也可以是多个。',
+  'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
+    '点击了某个国家，或在它上面按下了 Enter。设置后，国家成为可选择的选项。',
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
+    "画面里显示什么：世界的一部分（`europe`）、一个国家（`JP`）、多个国家（`['FR', 'DE']`），或用度数写的范围（`{ west, south, east, north }`）。省略时为整个世界。",
+  'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
+    '设为 `main` 时，`focus` 中的国家只按最大的一块及其附近取景，不包括远处的岛屿和领地。',
+  'Draws only what is in focus: the countries named, or the countries of that part of the world.':
+    '只绘制 `focus` 中的内容：列出的国家，或该地区的国家。',
+  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
+    '地图正中的经线，用经度（`150`）或国家代码（`JP`）来写。地图在地球的另一侧切开。省略时为 `focus` 的中央，没有 `focus` 时为格林尼治。',
+  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
+    '把地球展平的方式。省略时为保持面积的 `equal-earth`。',
+  'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
+    '地图的宽度除以高度。省略时为画面内容的比例，且不小于 1。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
+    '轮廓数据。省略时为轻量的世界地图；也可以传入 `@soroe/maps/detailed` 的 `detailed`，或你自己的数据。',
+  'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
+    '给小得看不见的国家加的圆点：加在有数据的国家上、全部加上（`all`），或都不加（`none`）。',
+  'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
+    '用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。',
+  'How many times closer the map can get. Left out, 8.': '地图最多能放大多少倍。省略时为 8。',
+  'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '名称和数字使用的区域设置，例如 `de-DE`。省略时使用 `UiProvider` 的，再没有则使用页面的。',
+  'What the rows have under the key of `category`.': '各行在 `category` 的键下的值。',
+  'Its name, for the legend, the hover and the table.': '类别的名称，用于图例、悬停提示和表格。',
+  'Left out, the kinds take the chart colors in order.': '省略时，类别按顺序使用图表颜色。',
+  'What the steps are: `Shades of the accent color`.':
+    '说明这些色阶是什么的名称：`Shades of the accent color`。',
+  'How many steps, with the color itself as one of them.': '色阶的数量，原来的颜色也是其中一级。',
+  'The name of the colors for screen readers, in place of the name of the kind.':
+    '供屏幕阅读器使用的这组颜色的名称。省略时为配色种类的名称。',
+  'Where on the wheel of hues the other colors lie: `complementary` is the one across.':
+    '其他颜色取自色相环的哪些位置：`complementary` 是正对面的颜色。',
+  "More than one shows a list to choose the kind from: `['complementary', 'triadic']`.":
+    "多于一种时会显示选择种类的列表：`['complementary', 'triadic']`。",
+  'Only for a part outside of a `ColorGroup`: the color of the text, as `#5b5bd6`.':
+    '仅在 `ColorGroup` 之外单独使用时指定：文字的颜色，形如 `#5b5bd6`。',
+  'The color behind the text: `#ffffff`.': '文字后面的颜色：`#ffffff`。',
+  'The color is the one behind, and `against` is the color of the text.':
+    '把这个颜色当作背景色，`against` 则是文字的颜色。',
+  'Its name for screen readers, in place of `Contrast`.':
+    '供屏幕阅读器使用的名称。省略时为 `Contrast`。',
+  'The text of the sample.': '示例中显示的文字。',
+  'For the digits of the number: `ar-EG`.': '决定数字写法的区域设置：`ar-EG`。',
+  'Which mail of ./mails.ts.': './mails.ts 中的哪一封邮件。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja` 或 `zh`：邮件使用的语言。',
+  'Starts with the colors of a mail program in its dark mode.':
+    '一开始就使用深色模式下邮件客户端的颜色。',
   'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
   '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
@@ -894,6 +1154,27 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '一到三个，最常用的放在最后：它在边上。',
   'The row itself.': '行本身。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '当前声音的大小，从 0 到 1：声音越大，周围的环越大。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '显示的是什么，供屏幕阅读器使用。不传时，它只是旁边那段相同文字的装饰。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '当前听到的声音的大小，从 0 到 1：聆听时是使用者的声音，说话时是回答的声音。',
+  'Other words for the state: `Soroe is speaking`.': '表示状态的其他文字：`Soroe is speaking`。',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '正在说的内容的文字：使用者的话，或回答的话。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    '麦克风是否静音。传入 `onMuteChange` 后，会显示切换它的按钮。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '开始对话：状态为 `idle` 时显示的按钮会调用它。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '结束对话：对话进行期间显示的按钮会调用它。',
+  'The text of the button that starts: `Start talking`.': '开始按钮的文字：`Start talking`。',
+  'The text of the button that ends: `End`.': '结束按钮的文字：`End`。',
+  'What went wrong, and what to do about it.': '出了什么问题，以及该怎么做。',
+  'More buttons beside mute and end.': '静音和结束旁边的其他按钮。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '放在下方的内容：用 `ChatMessages` 显示到目前为止的对话。',
   'What `usePlayer` gives.': '`usePlayer` 返回的值。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',
@@ -973,6 +1254,70 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '预览如何读取文本：`Markdown` 的 props，与之后显示文本的地方相同。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     '按钮的其他文字。省略时按区域设置使用英语、日语或中文。',
+  'The widgets, in their order. Plain data: save it, and hand it back the next time.':
+    '小组件，按顺序排列。它只是普通数据：保存下来，下次再传入。',
+  'What a widget shows.': '小组件显示的内容。',
+  'Whether the user can move, resize and remove the widgets now.':
+    '用户现在是否可以移动、调整大小和移除小组件。',
+  'Called with all widgets after one was moved, resized or removed.':
+    '移动、调整大小或移除某个小组件后调用，并传入全部小组件。',
+  'At the end of the line of its title, while it is not edited: a `Menu`, a `Link`.':
+    '不在编辑时，放在标题行末尾的内容，如 `Menu` 或 `Link`。',
+  'The level of the titles.': '标题的级别。',
+  'Instead of the widgets when there are none: an `Empty` that says how to add one.':
+    '没有小组件时代替显示的内容，如说明怎样添加的 `Empty`。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out.':
+    '在重要的数值（如目标）处横穿图表的线。数值轴会延伸到这些线，除非它们在 `min` 或 `max` 之外。',
+  'What is compared, in a few words: the name of the list for screen readers.':
+    '用几个词说明比较的是什么：屏幕阅读器读出的列表名称。',
+  'In the order they are shown: sort them yourself, best with the largest first.':
+    '按显示的顺序。请自行排序，最好从大到小。',
+  'How numbers are written: options of `Intl.NumberFormat`, or a function.':
+    '数字的写法：`Intl.NumberFormat` 的选项，或一个函数。',
+  'The number that fills the whole line, such as 1 for shares. Left out, the largest.':
+    '占满整行的数值，例如比例用 1。省略时为最大的数值。',
+  'The color of all bars. Left out, the first chart color.':
+    '所有条形的颜色。省略时为第一种图表颜色。',
+  'What the chart shows, in a few words: its name for screen readers.':
+    '用几个词说明图表显示的内容：屏幕阅读器读出的名称。',
+  'The parts, best from the largest to the smallest. Up to about six; put the rest together.':
+    '各个部分，最好从大到小。最多约六个，其余的合并成一个。',
+  'In the middle of the ring. Left out, the sum of the parts.':
+    '圆环中间的内容。省略时为各部分之和。',
+  'Small, under the number in the middle: what it counts, such as `Orders`.':
+    '中间数字下方的小字：数的是什么，如 `Orders`。',
+  'The names of the columns, from start to end: the hours of a day.':
+    '各列的名称，从头到尾，如一天中的各个小时。',
+  'From top to bottom: the days of a week.': '各行，从上到下，如一周的各天。',
+  'The number with the lightest color. Left out, the smallest there is.':
+    '颜色最浅的数值。省略时为现有的最小值。',
+  'The number with the strongest color. Left out, the largest there is.':
+    '颜色最深的数值。省略时为现有的最大值。',
+  'The heading of the first column of the table: what the rows are, such as `Day`.':
+    '表格第一列的标题：各行是什么，如 `Day`。',
+  'What it shows. A heading, and the name of its handle.':
+    '显示的是什么。它是标题，也是拖动手柄的名称。',
+  'How many of the four columns it takes, 1 to 4. Left out, 1.':
+    '占四列中的几列，1 到 4。省略时为 1。',
+  'How many rows it takes, 1 to 4. Left out, 1. A row grows with what is in it.':
+    '占几行，1 到 4。省略时为 1。行高会随内容增加。',
+  'For what says its title itself, such as a `Stat`: the title shows only while `editing`.':
+    '用于自己会显示标题的内容，如 `Stat`：标题只在 `editing` 时显示。',
+  'Periods to choose with one press, beside the calendar: `Last 7 days`, `This month`.':
+    '日历旁边一按即选的时间段，如 `Last 7 days`、`This month`。',
+  'In a line chart, a broken line: for what is not measured now, such as last month or a forecast.':
+    '在折线图中画成虚线：用于不是当前测得的数据，如上个月或预测。',
+  'What it is, written on the line: `Goal`.': '这条线是什么，写在线上，如 `Goal`。',
+  'Left out, the color of the text.': '省略时为文字的颜色。',
+  'Its name.': '名称。',
+  'Its name. A `Link` makes the way to its page.': '名称。传入 `Link` 就能前往对应的页面。',
+  'A color of its own, such as for the one that is meant.':
+    '这一行单独的颜色，例如用于要突出的那一个。',
+  'One of the eight chart colors by its number, or any CSS color.':
+    '八种图表颜色之一的编号，或任意 CSS 颜色。',
+  'Its name, at the start of the line: `Mon`.': '写在行首的名称，如 `Mon`。',
+  'One number for each column, in their order. `null` is a gap: nothing was counted.':
+    '每列一个数字，按列的顺序。`null` 是空缺：没有统计。',
   'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
     '编辑框的 id。`FormField` 会给出它，并为编辑框命名：`(control) => <RichTextEditor {...control} />`。',
   'The name for screen readers, where no `FormField` names the field.':
@@ -1012,6 +1357,43 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
   'What is here while that content is not shown: a button that starts it.':
     '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  'Its format, as `video/webm`. With it the browser skips a file it cannot play without loading it.':
+    '格式，写成 `video/webm`。有了它，浏览器不加载就跳过无法播放的文件。',
+  'A WebVTT file.': 'WebVTT 文件。',
+  'Its language, as `ja`.': '语言，写成 `ja`。',
+  'What the menu calls it: `日本語`.': '菜单中显示的名称：`日本語`。',
+  'Shows from the start.': '从一开始就显示。',
+  'The file. For several formats give `sources` instead.':
+    '文件。要给出几种格式时，改用 `sources`。',
+  'The same video in several formats, the best first. The browser plays the first it can.':
+    '同一视频的几种格式，最好的在前。浏览器播放它能播放的第一个。',
+  'What the video is, for screen readers: `How to brew`.':
+    '视频的内容，供屏幕阅读器使用：`How to brew`。',
+  'A picture that shows until it plays.': '播放前显示的图片。',
+  'Captions or subtitles. With them there is a menu that turns them on.':
+    '字幕。给出后会有一个打开字幕的菜单。',
+  'Width by height of the picture, as `16 / 9`.': '画面的宽高比，写成 `16 / 9`。',
+  'Starts by itself. Browsers allow that only without sound: give `muted` too.':
+    '自动开始播放。浏览器只在静音时允许：同时给出 `muted`。',
+  'Starts over at the end.': '结束后从头开始。',
+  'How much is loaded before it plays.': '播放前加载多少。',
+  'The speeds in the menu.': '菜单中的速度。',
+  'How far the two buttons beside play go, in seconds.': '播放旁边的两个按钮移动的秒数。',
+  'Whether the page shows it wide. The player only has the button: the page changes its layout.':
+    '页面是否把它显示得很宽。播放器只有按钮：布局由页面改变。',
+  'With it there is a theater button. Called with what it should become.':
+    '给出后会有影院模式按钮。调用时传入应变成的值。',
+  'Said in place of our message, with the same buttons. Also for what only the app knows, such as a failure of its library.':
+    '代替默认提示的文字，按钮不变。也用于只有应用知道的失败，例如它的库出错。',
+  'Called when the button that tries again is pressed: take a given `error` away here.':
+    '按下重试按钮时调用：如果给了 `error`，在这里把它去掉。',
+  'What to show when it cannot be played, in place of the message and the download link.':
+    '无法播放时显示的内容，代替提示和下载链接。',
+  'Called when it cannot be played, with why.': '无法播放时调用，并传入原因。',
+  'For formats the browser cannot show, as HEIC or TIFF: asked only when the picture failed, it gives a file the browser can show.':
+    '用于浏览器无法显示的格式，例如 HEIC 或 TIFF：只有在图片显示失败时才调用，并返回浏览器能显示的文件。',
+  "For streams the browser cannot play itself, as HLS or DASH: asked only then, it feeds the video with the app's own library.":
+    '用于浏览器自己无法播放的流，例如 HLS 或 DASH：只有那时才调用，用应用自己的库来播放视频。',
   'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
     '内容正在获取时设置。`true` 显示 `Loading`，传入文字则显示该文字，例如 `Searching`。为了让很快返回的结果不闪烁，它等 0.3 秒才显示。已经显示的内容会保留。',
   'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
@@ -1104,4 +1486,133 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '可以对它们做的操作：使用 `quiet` 的 `Button`，放不下的放进 `Menu`。',
   'What stands in the same place while nothing is chosen, such as the filters.':
     '没有选择任何内容时在同一位置显示的内容，例如筛选器。',
+  'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
+    '已确认的操作正在进行。省略时，确认后对话框就会关闭。只要传入（`false` 也算），对话框就会保持打开：为 `true` 期间里面的内容都不能按，结束后自行关闭；有 `error` 时则保持打开。',
+  'Why it did not work, for the user. It shows over the buttons, and is read at once.':
+    '没有成功的原因，写给用户看。显示在按钮上方，并立即朗读。',
+  'Files are on their way, and no more can be added until that is over. Where more can be, leave it out and show each file in an `UploadList`.':
+    '文件正在上传，结束之前不能再添加。如果允许添加，请省略它，并用 `UploadList` 显示每个文件。',
+  'The new text is being saved: it shows already, and cannot be changed until that is over.':
+    '正在保存新的文字：它已经显示出来，结束之前不能修改。',
+  'Why it could not be saved, for the user. `value` shows again, and the field starts with the text that was not saved.':
+    '没有保存成功的原因，写给用户看。会重新显示 `value`，输入框从没有保存成功的文字开始。',
+  'The change is being saved: its knob turns, and a press does nothing until that is over. It keeps the focus, which a `disabled` one loses.':
+    '正在保存更改：滑块上有圆环转动，结束之前按下不起作用。与 `disabled` 不同，它会保留焦点。',
+  'What it does is going on: it turns, and another press does nothing. As in `Button`.':
+    '按下后的操作正在进行：圆环转动，再次按下不起作用。与 `Button` 相同。',
+  'What the files are, for screen readers: `Attachments`.':
+    '这些是什么文件，供屏幕阅读器使用：`Attachments`。',
+  'With it, a file that is on its way can be stopped.': '传入后，可以停止正在上传的文件。',
+  'With it, a file with an `error` gets a button that sends it again.':
+    '传入后，带有 `error` 的文件会有一个重新发送的按钮。',
+  'With it, a file that is not on its way can be taken off the list.':
+    '传入后，不在上传中的文件可以从列表中移除。',
+  'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
+    '正在获取数据：传入 `true`，或用来说明的文字。还没有行时，文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。',
+  'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
+    '数据没有获取到时写给用户的句子。优先于 `loading`。',
+  'What shows in place of the plot when there is no row, and nothing is loading or failed.':
+    '没有行，并且既不在加载也没有失败时，代替图表显示的内容。',
+  'More about it, such as the size.': '关于它的更多信息，例如大小。',
+  'A small picture of it. Without one, the sign of a file shows.': '它的小图。没有时显示文件图标。',
+  'It is on its way.': '正在上传。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
+    '已到达多少，从 0 到 1。省略时，用转动的圆环代替进度条。',
+  'Why it did not arrive, for the user: `The connection was lost.`':
+    '没有到达的原因，写给用户看：`The connection was lost.`',
+  'It is on its way to the server.': '正在发送到服务器。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns.':
+    '已到达多少，从 0 到 1。省略时显示转动的圆环。',
+  'Why it did not arrive, for the user. It shows in place of the `detail`.':
+    '没有到达的原因，写给用户看。代替 `detail` 显示。',
+  'With an `error`, a button that sends it again.': '与 `error` 一起传入时，显示重新发送的按钮。',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '初始的图，用于由编辑器自己保存图的情况。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
+  'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    '下载文件的名称，不含 `.drawio`。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '只供查看：可以移动、缩放和下载，不能修改。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用自己的文字替换内置文字：`{ save: 'Publish' }`。",
+  "The keys: `numberKeys`, `decimalKeys`, `latinKeys`, `kanaKeys`, or a layout of the app's own.":
+    '按键：`numberKeys`、`decimalKeys`、`latinKeys`、`kanaKeys`，或应用自己的布局。',
+  'The id of the field it types into. The keyboard of the device then stays away from that field. Without one it types into the field that has the focus, or had it last.':
+    '它输入到的输入框的 id。设备键盘不会在该输入框弹出。不传时，它输入到有焦点的输入框，或最后有过焦点的输入框。',
+  'What it is, for screen readers.': '说明它是什么，供屏幕阅读器使用。',
+  'The typing keys stand at other places each time, so that nobody reads a PIN from where the fingers go. Each key still says what it types.':
+    '输入字符的键每次都在不同的位置，别人就无法从手指的位置读出 PIN 码。每个键仍然会报出它输入的字符。',
+  'Lets the keyboard of the device come up too for the field named by `for`.':
+    '让设备键盘也在 `for` 指定的输入框弹出。',
+  'Hears every key, also where there is no field: a game, a pad of its own.':
+    '每按一个键都会调用，没有输入框时也一样：游戏，或应用自己处理的键盘。',
+  'What the enter key does in a one-line field. Without it the form of the field is sent.':
+    '确定键在单行输入框中做的事。不传时提交输入框所在的表单。',
+  'The label. Left out only where something else names it, as the title of a `SettingRow`.':
+    '标签。仅当有其他内容为它命名时才省略，例如 `SettingRow` 的标题。',
+  'What the setting is, in a few words.': '用几个词说明这是什么设置。',
+  'What it changes, and for whom, below the title.': '会改变什么、影响谁，显示在标题下方。',
+  'At the end of the row: a `Button`, a `Badge`. A control that needs a label is drawn by a function, and the title becomes its label: `(control) => <Switch {...control} />`.':
+    '放在行尾的内容，例如 `Button`、`Badge`。需要标签的控件用函数绘制，标题会成为它的标签，例如 `(control) => <Switch {...control} />`。',
+  'The control goes below the text and takes the whole width: a text field, a list of choices.':
+    '控件位于文字下方并占满整个宽度，用于文本框或选项列表。',
+  'Whether something is changed and not saved. The bar is on the page only then.':
+    '是否有尚未保存的更改。只有这时提示条才会出现在页面上。',
+  'What the bar says: `You have unsaved changes`.':
+    '提示条显示的文字，默认为 `You have unsaved changes`。',
+  'Called by the button that saves. Left out, the button sends the form the bar is in, or `form`.':
+    '由保存按钮调用。省略时，按钮会提交提示条所在的表单，或 `form` 指定的表单。',
+  'Called by the button that puts the saved values back.': '由恢复已保存值的按钮调用。',
+  'The id of the form the button sends, where the bar is not inside it.':
+    '提示条不在表单内时，按钮要提交的表单的 id。',
+  'While it is saved: the button that saves waits, and the other one cannot be pressed.':
+    '保存期间使用：保存按钮显示为等待状态，另一个按钮无法按下。',
+  'Why it could not be saved, in place of the text. It is read at once.':
+    '未能保存的原因，代替原来的文字显示，并会立即朗读。',
+  'The name of the button that saves: `Save`.': '保存按钮的名称，默认为 `Save`。',
+  'The name of the button that puts the saved values back: `Reset`.':
+    '恢复已保存值的按钮的名称，默认为 `Reset`。',
+  'Whose picture it is. Its first letters show while there is none.':
+    '图片属于谁。没有图片时显示名字的首字母。',
+  'The picture as it is kept now.': '当前保存的图片。',
+  'Gets the picture that was cut, to send it where the app keeps pictures. While its promise is not settled the button turns; when it rejects, the person is told and can press again.':
+    '接收裁剪好的图片，由应用把它发送到保存图片的地方。返回的 Promise 结束之前，按钮显示等待状态；被拒绝时会告知用户，并且可以再按一次。',
+  'With it there is a button that takes the picture away. It waits and fails as `onSave` does.':
+    '传入后会出现删除图片的按钮。等待和失败的方式与 `onSave` 相同。',
+  'The sides of the saved picture, in pixels.': '保存的图片的边长，单位为像素。',
+  'Its format, or several, the best first: a browser that cannot write one takes the next.':
+    '保存的格式。可以传入多个，按优先顺序排列：浏览器无法写出某个格式时，使用下一个。',
+  'From 0 to 1, for WebP and JPEG.': 'WebP 和 JPEG 的质量，取 0 到 1。',
+  'The files that can be chosen, as in HTML: `image/png,image/jpeg`.':
+    '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
+  'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
+    '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'A button that takes a photo with the camera of the device, where it has one.':
+    '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
+  'A line below the buttons: `PNG, JPEG or WebP`.':
+    '按钮下方的一行文字，例如 `PNG, JPEG or WebP`。',
+  'What `useImageCrop` gave for the picture.': '`useImageCrop` 为这张图片返回的内容。',
+  'What is being cut, for screen readers: `Profile picture`.':
+    '正在裁剪的内容的名称，供屏幕阅读器使用，例如 `Profile picture`。',
+  'The frame is a circle, as an `Avatar` is shown. The file that is written is still a square.':
+    '框是圆形，与 `Avatar` 显示的形状相同。写出的文件仍是方形。',
+  "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
+    "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
+  '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
+    '`bottom` 是像手机上那样从底部出现的面板：高度随内容而定，把手柄往下拉可以关闭，关闭按钮也可以。',
 };

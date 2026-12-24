@@ -12,11 +12,14 @@
 ## 入力する {#type-something}
 
 - `TextField`、`TextArea`、`NumberField`、`SearchField`、`PasswordField`、`CodeField`、`InlineEdit`: [文字と数](./text-fields.md)
-- `FileField`、`DropZone`: [文字と数](./text-fields.md#files)
+- `FileField`、`DropZone`、`UploadList`: [文字と数](./text-fields.md#files)
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
+- `ConversationList`、`ChatReactions`、`ReactionButton`、`ChatQuote`、`ChatReplies`、`ChatReceipt`、`ChatTyping`、`ChatDivider`、`ChatEvent`、`ChatText`、`ChatMentions`: [メッセージのやり取り](./messaging.md)
+- `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
+- `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 
 ## 選ぶ {#choose-something}
 
@@ -51,17 +54,25 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`: [データ](./data.md)
 - `FileBrowser`、`FilePreview`、`FileThumbnail`、`SelectionBar`: [ファイル](./files.md)
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
+- `Dashboard`: [ダッシュボード](./dashboards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
-- `Image`、`Gallery`、`Carousel`、`MiniWindowHost`: [画像と動画](./media.md)
+- `AvatarUpload`、`ImageCrop`、`useImageCrop`: [切り抜きとプロフィール画像](./cropping.md)
+- `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`: [画像と動画](./media.md)
+- `Keyboard`: [画面内キーボード](./keyboard.md)
 
 ## ページを組み立てる {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
+- `SettingRow`、`UnsavedBar`: [設定画面](../screens/settings.md#a-row-for-each-setting)
 
 ## 再生する {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`: [音楽](./music.md)
 
-<!-- translated from: c4ff5e1cb91d -->
+## 時間を数える {#keep-the-time}
+
+- `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
+
+<!-- translated from: 751c2f736d05 -->

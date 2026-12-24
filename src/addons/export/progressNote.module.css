@@ -1,0 +1,73 @@
+.note {
+  position: fixed;
+  bottom: var(--soroe-space-2xl);
+  left: 50%;
+  z-index: var(--soroe-layer-menu);
+  display: grid;
+  gap: var(--soroe-space-m);
+  width: min(360px, calc(100vw - 2 * var(--soroe-space-xl)));
+  padding: var(--soroe-space-l) var(--soroe-space-xl);
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+  transform: translateX(-50%);
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-l);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.amount {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.track {
+  height: 4px;
+  overflow: hidden;
+  background: var(--soroe-border);
+  border-radius: var(--soroe-radius-full);
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  background: var(--soroe-accent-mark);
+  transition: width var(--soroe-motion-slow);
+}
+
+.track.is-unknown > span {
+  width: 40%;
+  animation: soroe-progress-note var(--soroe-motion-loop) ease-in-out infinite;
+}
+
+@keyframes soroe-progress-note {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track.is-unknown > span {
+    width: 100%;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+
+  .track > span {
+    background: Highlight;
+  }
+}

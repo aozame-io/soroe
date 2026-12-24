@@ -155,6 +155,37 @@ export default function DeleteFile() {
 </ConfirmDialog>
 ```
 
+サーバーの返事を待つときは `busy` を渡します。待っていない間も `false` を渡しておくと、ボタンを押してもダイアログは閉じません。`busy` が `true` の間は
+中のものを何も押せず、Escape も働きません。終わるとダイアログは自分で閉じます。`error` があるときは開いたまま、その文を出します。`busy` を `false` に
+するのと `error` を渡すのは、同じ更新で行ってください。
+
+```tsx file=src/DeleteReport.tsx live=260
+import { Button, ConfirmDialog } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function DeleteReport() {
+  const [state, setState] = useState<'ready' | 'deleting' | 'failed'>('ready');
+  const remove = () => {
+    setState('deleting');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <>
+      <Button opens="delete-report">Delete…</Button>
+      <ConfirmDialog
+        id="delete-report"
+        title="Delete “Report.pdf”?"
+        description="It is gone for everyone, and cannot be brought back."
+        confirmLabel="Delete"
+        onConfirm={remove}
+        busy={state === 'deleting'}
+        error={state === 'failed' ? 'It could not be deleted. Try again.' : undefined}
+      />
+    </>
+  );
+}
+```
+
 <!-- props: ConfirmDialog -->
 
 ## 画面の端に出す {#at-the-side}
@@ -182,6 +213,8 @@ export default function OrderDetails() {
 ```
 
 中のリンクで移動すると閉じるので、アプリのメニューを入れられます。[`AppLayout`](./layout.md#the-page-around-an-app) にははじめから入っています。
+
+`side="bottom"` にすると、スマホのアプリのように下から出るシートになります。[スマホとタブレット](../phones.md#a-sheet-from-the-bottom)で説明します。
 
 <!-- props: Drawer -->
 
@@ -300,4 +333,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: f151ed76d9a5 -->
+<!-- translated from: cd49a2f797ad -->

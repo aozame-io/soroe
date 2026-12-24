@@ -91,6 +91,37 @@ The values are `09:30` and `2026-03` in every language, and the words in the lis
 
 <!-- props: TimeSelect MonthSelect -->
 
+## Periods with one press
+
+`presets` puts periods beside the calendar of a `DateRangePicker`, such as the last 7 days in a [dashboard](./dashboards.md). One press takes both days and closes the calendar. Your app works out the days and writes the words, because only it knows when its week or its business year begins.
+
+```tsx file=src/Period.tsx live=420
+import { DateRangePicker, type DateRange } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const TODAY = '2026-12-22';
+const presets = [
+  { label: 'Last 7 days', value: { start: '2026-12-16', end: TODAY } },
+  { label: 'Last 30 days', value: { start: '2026-11-23', end: TODAY } },
+  { label: 'This month', value: { start: '2026-12-01', end: TODAY } },
+];
+
+export default function Period() {
+  const [period, setPeriod] = useState<DateRange>({ start: '2026-12-16', end: TODAY });
+  return (
+    <DateRangePicker
+      value={period}
+      onChange={setPeriod}
+      presets={presets}
+      today={TODAY}
+      max={TODAY}
+    />
+  );
+}
+```
+
+<!-- props: RangePreset -->
+
 ## Days that cannot be chosen
 
 `min` and `max` set the first and the last day. `isOff` turns off single days:

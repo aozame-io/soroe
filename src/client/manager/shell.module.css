@@ -286,6 +286,7 @@
 .canvas {
   position: relative;
   grid-row: 2;
+  grid-column: 1;
   min-height: 0;
   overflow: hidden;
   background: var(--soroe-preview-bg);
@@ -636,6 +637,7 @@
 }
 
 .app.is-over-canvas .canvas,
+.app.is-over-canvas .canvas-sign,
 .app.is-over-canvas .canvas-bars {
   visibility: hidden;
 }

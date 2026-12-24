@@ -1,5 +1,4 @@
 /** Files and folders: a part of the index (../index.ts), which has no room for more lines. */
-export { DropZone, type DropZoneProps } from './dropZone';
 export { FileBrowser, type FileBrowserProps } from './fileBrowser';
 export type { FileColumn } from './fileColumns';
 export { FilePreview, type FilePreviewProps } from './filePreview';

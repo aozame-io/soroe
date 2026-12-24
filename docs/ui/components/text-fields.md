@@ -50,6 +50,8 @@ export default function Fields() {
 - `SearchField`: Escape empties it
 - `PasswordField`: a button shows what was typed. Set `autoComplete`, so that password managers know what to do
 - `CodeField`: the digits from an email or a message, in one field, so that they can be pasted and filled in
+- `PasswordStrength`: how strong a new password is while it is typed, below a `PasswordField`. See
+  [A new password](../screens/sign-in.md#a-new-password)
 
 Set `autoComplete` wherever the browser may know the answer: `name`, `email`, `street-address`. It saves typing, and WCAG asks for it.
 
@@ -102,6 +104,9 @@ export default function PageTitle() {
 
 `onSave` gets the new text, and is not called when nothing changed. It needs JavaScript in the browser, so on a page that hono draws on the server alone, use a `TextField` in a form.
 
+While the text is sent to the server, set `busy`: the new text shows already, and cannot be changed until the answer is there. With an `error`, `value`
+shows again with the sentence beside it, and the field starts with the text that was not saved.
+
 <!-- props: InlineEdit -->
 
 ## Files
@@ -143,3 +148,55 @@ export default function Pictures() {
 The browser goes by the name of the file, so look at the content on the server.
 
 <!-- props: DropZone FileField -->
+
+### Files on their way
+
+`UploadList` shows the files that were chosen: how far each has come, which ones failed, and buttons to stop, to try again and to take away. It sends
+nothing. Your code does that, and tells it with `busy`, `progress` and `error`.
+
+```tsx file=src/Attachments.tsx live=330
+import { DropZone, Stack, UploadList, type Upload } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Attachments() {
+  const [items, setItems] = useState<Upload[]>([
+    { id: 'plan', name: 'plan.pdf', detail: '2.4 MB', busy: true, progress: 0.4 },
+    { id: 'photo', name: 'photo.png', error: 'The connection was lost.' },
+    { id: 'budget', name: 'budget.xlsx', detail: '48 KB' },
+  ]);
+  const remove = (gone: Upload) => setItems((all) => all.filter(({ id }) => id !== gone.id));
+  const send = (again: Upload) =>
+    setItems((all) =>
+      all.map((item) =>
+        item.id === again.id ? { id: item.id, name: item.name, busy: true } : item,
+      ),
+    );
+  return (
+    <Stack gap="l">
+      <DropZone
+        title="Drop files here, or choose them"
+        multiple
+        onFiles={(files) =>
+          setItems((all) => [
+            ...all,
+            ...files.map(({ name }) => ({ id: crypto.randomUUID(), name, busy: true })),
+          ])
+        }
+      />
+      <UploadList
+        label="Attachments"
+        items={items}
+        onCancel={remove}
+        onRemove={remove}
+        onRetry={send}
+      />
+    </Stack>
+  );
+}
+```
+
+- `progress` goes from 0 to 1. Without it a ring turns, for when the size is not known
+- What arrived and what failed is said to screen readers once
+- People can add files while others are on their way. Where that must not be, give the `DropZone` `busy`: it takes no more, and keeps the focus
+
+<!-- props: UploadList Upload -->

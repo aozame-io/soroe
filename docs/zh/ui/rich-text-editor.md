@@ -43,6 +43,8 @@ export default function Note() {
 
 在 Mac、iPhone 和 iPad 上，快捷键用 `⌘` 代替 `Ctrl`。
 
+光标在编辑框里时，这些按键由编辑器处理，而不是浏览器：例如在 Firefox 中按 `Ctrl` `K` 不会跳到搜索栏。在页面的其他地方，它们照常由浏览器处理。
+
 - **按钮显示光标所在的位置。** 光标在粗体文字里时，粗体按钮处于按下状态（`aria-pressed`）；在列表里时，对应种类的按钮处于按下状态。再按一次，这种格式就去掉
 - **代码**按钮在选中文字时把这些文字标为代码。没有选中内容时，它把段落变成代码块，把代码块变回段落。`Ctrl` `E` 只用于文字：标记选中的内容，或接下来输入的内容。按 `Shift` `Enter` 离开代码块
 - **链接**按钮在按钮栏下面打开一行，用来填写地址。按 Enter 或“应用”生成链接，按 Escape 关闭这一行，光标回到文本里。`example.com` 会变成 `https://example.com`。光标在链接上时，这一行显示它的地址和一个移除链接的按钮
@@ -126,4 +128,4 @@ export default function Notiz() {
 - 不支持多人同时编辑同一份文本
 - 不给出 HTML。要显示文本，把 Markdown 交给 [`Markdown`](./markdown.md)
 
-<!-- translated from: ee2ba71f3d10 -->
+<!-- translated from: 28b64d7cb91f -->

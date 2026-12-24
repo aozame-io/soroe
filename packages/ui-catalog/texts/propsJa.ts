@@ -445,7 +445,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '下の線の下に置くもの。この先の操作や、変更した日など。',
   'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
     '写真。無いときと読み込めないときは、名前の頭文字が出ます。',
-  '`s` for a row of a table or a line of text.': '`s` は表の行や文の中に置くとき。',
+  '`s` for a row of a table or a line of text, `xl` for the page of a person.':
+    '`s` は表の行や文の中に置くとき、`xl` はその人のページに置くとき。',
   'With corners: a team, a project or a company, where a circle is a person.':
     '角のある形にします。チーム・プロジェクト・会社に使い、丸は人に使います。',
   'Who they are, for screen readers: `Members`.': '誰なのか。読み上げソフト用です。例: `Members`',
@@ -824,6 +825,105 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'メッセージの下のボタン。コピー、やり直し、評価など。',
   'The message. Text, or what the app draws from Markdown.':
     'メッセージ。文字か、アプリが Markdown から描いたもの。',
+  'The person, or the name of the group.': '人の名前か、グループの名前。',
+  'The picture. Without one, the first letters of the name show.':
+    '画像。無ければ、名前の頭文字が出ます。',
+  'A group: a picture with corners, where a circle is a person.':
+    'グループです。人の丸い画像に対して、角のある画像になります。',
+  'The last message, on one line.': '最後のメッセージ。1 行で出ます。',
+  'When it came, as the app writes times: `10:42`, `Yesterday`.':
+    '届いた時刻。アプリの書き方で渡します。例: `10:42`、`Yesterday`',
+  'How many messages have not been read.': 'まだ読んでいないメッセージの数。',
+  'One of them mentions the person at the screen.':
+    '未読の中に、画面の前の人へのメンションがあります。',
+  'No notifications: the number of unread ones is not in the accent color.':
+    '通知を出さない会話です。未読の数はアクセントの色になりません。',
+  'Kept at the top. The app puts it there.': '上に固定した会話です。並べるのはアプリです。',
+  'The other person is writing. Said in place of the last message.':
+    '相手が書いています。最後のメッセージの代わりに出ます。',
+  'What was written and not sent. Shown in place of the last message.':
+    '書いて、まだ送っていない文字。最後のメッセージの代わりに出ます。',
+  'A page of its own: the row is a link.': '会話ごとのページの URL。行がリンクになります。',
+  'What is in it, for screen readers: `Conversations`.':
+    '何の一覧か。読み上げソフト用です。例: `Conversations`',
+  'In the order they show, the newest first.': '出す順に並べます。新しいものを先にします。',
+  'The `id` of the one that is open.': '開いている会話の `id`。',
+  'Told the `id` of the one that is pressed.': '押された会話の `id` が渡されます。',
+  'At the end of a row: a `Menu` to pin it, mute it or leave.':
+    '行の最後に置くもの。ピン留め、通知オフ、退出などの `Menu`。',
+  'Shown when there are none: an `Empty`.': '1 つも無いときに出すもの。`Empty` を渡します。',
+  'The day, or that what follows is new: `Today`, `New messages`.':
+    '日付か、ここから新しいことを示す言葉。例: `Today`、`New messages`',
+  'What follows has not been read yet: the line is in the accent color.':
+    'この下はまだ読まれていません。線がアクセントの色になります。',
+  'What happened: `Grace joined`, `Ada deleted a message`.':
+    '起きたこと。例: `Grace joined`、`Ada deleted a message`',
+  'Before the words: `<UserPlusIcon />`.': '言葉の前のアイコン。例: `<UserPlusIcon />`',
+  'How far the message got: to the server, to the others, or seen by them.':
+    'メッセージがどこまで届いたか。サーバーに届いた、相手に届いた、読まれた、の 3 つです。',
+  'How many have read it, where more than two people talk: `Read by 3`.':
+    '読んだ人の数。3 人以上の会話で使います。例: `Read by 3`',
+  'Who has read it. Shown as small pictures in place of the words.':
+    '読んだ人。言葉の代わりに小さい画像で出ます。',
+  'Who is writing now. Nobody: the line stays empty, so that nothing moves.':
+    'いま書いている人。誰もいないときも空の行が残るので、画面は動きません。',
+  'With more people than this, only how many they are.':
+    'これより多いときは、名前を出さずに人数だけを出します。',
+  'How the names are joined, as in `Intl`. Left out, that of the provider.':
+    '名前のつなぎ方の言語。`Intl` と同じ書き方です。省くとプロバイダーのものになります。',
+  'Who wrote the message that is quoted.': '引用したメッセージを書いた人。',
+  'What it is, in place of the name, for another use: `Pinned by Ada`.':
+    'ほかの用途で、名前の代わりに出す説明。例: `Pinned by Ada`',
+  'Before the words: `<PinIcon />`.': '言葉の前のアイコン。例: `<PinIcon />`',
+  'The start of the message. It is cut off after a line.': 'メッセージの始まり。1 行で切れます。',
+  'A small picture, for a message with one.': '画像付きのメッセージのときの、小さい画像。',
+  'Pressed: go to that message.': '押されたときに呼ばれます。元のメッセージに移動してください。',
+  'With it a button takes it away: above the field, while the reply is being written.':
+    'これがあると、引用を外すボタンが出ます。返信を書いている間、入力欄の上で使います。',
+  'The name of that button: `Cancel the reply`.': 'そのボタンの名前。例: `Cancel the reply`',
+  'How many replies there are.': '返信の数。',
+  'Who replied.': '返信した人。',
+  'When the last one came: `10:42`, a `RelativeTime`.':
+    '最後の返信が届いた時刻。例: `10:42`、`RelativeTime`',
+  'Opens the replies: in a panel beside the conversation, or on a page of their own.':
+    '返信を開きます。会話の横のパネルや、別のページに出してください。',
+  'What screen readers call it: `Thumbs up`. Left out, they read the emoji in their own words.':
+    '読み上げソフト用の名前。例: `Thumbs up`。省くと、読み上げソフトが絵文字を自分の言葉で読みます。',
+  'The person at the screen is one of them.': '画面の前の人もその中にいます。',
+  'Who they are, as far as the app knows.':
+    'リアクションした人。アプリが知っている範囲で渡します。',
+  'Told the emoji that is pressed: put it there, or take it back if it is `mine`. Without it they only show.':
+    '押された絵文字が渡されます。リアクションを付けるか、`mine` なら取り消してください。省くと、見せるだけになります。',
+  'After them: a `ReactionButton`.': '並びの最後に置くもの。`ReactionButton` を渡します。',
+  'The few that are at hand. A string, or with the name for screen readers.':
+    'すぐ選べる少しの絵文字。文字列か、読み上げソフト用の名前を付けたもの。',
+  'Told the one that is chosen. The panel closes.':
+    '選ばれた絵文字が渡されます。パネルは閉じます。',
+  'The name of the button: `Add a reaction`.': 'ボタンの名前。例: `Add a reaction`',
+  'Below them, for more: a picker with all of them.':
+    '絵文字の下に置くもの。もっと選べるように、全部の絵文字のピッカーなどを入れます。',
+  'What was written, as plain text.': '書かれた文字。書式の無いもの。',
+  "The names that can be mentioned: `['Ada Lovelace', 'everyone']`. `@Ada Lovelace` then stands out.":
+    "メンションできる名前。例: `['Ada Lovelace', 'everyone']`。文中の `@Ada Lovelace` が目立つようになります。",
+  'Those of them that mean the person at the screen, which stand out more.':
+    '画面の前の人を指す名前。ほかのメンションより目立ちます。',
+  'What is written after the `@`: `Ada Lovelace`, `everyone`.':
+    '`@` の後に書く名前。例: `Ada Lovelace`、`everyone`',
+  'A second line: what they do, or whom `everyone` reaches.':
+    '2 行目の説明。担当や、`everyone` が誰に届くかなど。',
+  'Other words that find them: how the name is read, a short name.':
+    '検索で見つけるためのほかの言葉。名前の読み方や、短い呼び名など。',
+  'What is chosen from, for screen readers: `People to mention`.':
+    '何を選ぶ一覧か。読み上げソフト用です。例: `People to mention`',
+  'Who can be mentioned, those who wrote last first.':
+    'メンションできる人。最近書いた人を先にします。',
+  'Told who is chosen. The name is in the text already.':
+    '選ばれた人が渡されます。名前はもう文に入っています。',
+  'The `ChatInput`.': '`ChatInput` を入れます。',
+  'It goes on from the message before it, of the same person: closer to it, without the avatar and the name. Screen readers still say who wrote it.':
+    '同じ人の前のメッセージの続きです。間を詰め、アバターと名前を出しません。読み上げソフトは、書いた人を変わらず読みます。',
+  'Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the focus is on the message, and always on a touch screen.':
+    '吹き出しの横のボタン。リアクション、返信、残りをまとめた `Menu` など。ポインターかフォーカスがメッセージにある間に出ます。タッチ画面ではいつも出ます。',
   'What they are, for screen readers: `Suggestions`.':
     '何の並びか。読み上げソフト用です。例: `Suggestions`',
   'Things to say, each short enough for a button.':
@@ -861,6 +961,61 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'Called with the emoji that was chosen, in the skin tone that is set.':
+    '選ばれた絵文字で呼ばれます。設定されている肌の色が付いています。',
+  'The name of the picker for screen readers. `Emoji` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Emoji` になります。',
+  'The language of the names and of the search: Japanese, Chinese, or English for any other.':
+    '名前と検索の言語。日本語と中国語のほかは英語になります。',
+  'The skin tone: 0 as the emoji are, 1 (light) to 5 (dark). With it, change it in `onToneChange`.':
+    '肌の色。0 は絵文字そのまま、1（薄い）から 5（濃い）まで。渡すときは `onToneChange` で変えます。',
+  'The emoji used lately, the newest first. With it, keep the list that `onRecentChange` gives.':
+    '最近使った絵文字。新しいものが先です。渡すときは `onRecentChange` に来る一覧を持っておきます。',
+  'Called after a choice with the new list, to keep it: in the browser, on a server.':
+    '選んだあとに新しい一覧で呼ばれます。ブラウザーやサーバーに保存するために使います。',
+  "Puts the focus in the search field when the picker shows: in a popup of the app's own.":
+    'ピッカーが表示されたときに検索欄へフォーカスを置きます。アプリが自分で作るポップアップで使います。',
+  'The name of the button and of the picker. `Emoji` in the language of the app without it: say what it is for, as `Add a reaction`.':
+    'ボタンとピッカーの名前。無ければアプリの言語での `Emoji` になります。`Add a reaction` のように、何のためのボタンかを書きます。',
+  'The side of the button that the picker lines up with.':
+    'ピッカーをボタンのどちら側にそろえるか。',
+  'Stays open after a choice, for more than one emoji. Escape or a press elsewhere closes it.':
+    '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
+  '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
+    '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
+  'The accounts that were used on this device and not taken off the list.':
+    'この端末で使われ、一覧から外されていないアカウント。',
+  'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
+  'Shows the list with a button to take each one off.':
+    '1 つずつ外すボタンの付いた一覧を出します。',
+  'The link the user came with does not work any more: said above the form.':
+    '利用者が開いたリンクがもう使えないことを、フォームの上で伝えます。',
+  'The services the app lets its users sign in with.':
+    'アプリがログインに使えるようにしているサービス。',
+  'Shows the button for a passkey. The app then asks the browser (`navigator.credentials.get`).':
+    'パスキーのボタンを出します。押されたら、アプリがブラウザーに頼みます（`navigator.credentials.get`）。',
+  'What the server said. One sentence for a wrong address and a wrong password alike, so that nobody learns from it which addresses have an account.':
+    'サーバーの答え。アドレスが違うときもパスワードが違うときも同じ 1 文にして、どのアドレスにアカウントがあるかを誰にも知らせません。',
+  'The address to start with: after signing out, or from a link.':
+    '最初から入れておくアドレス。ログアウトのあとや、リンクから来たときに使います。',
+  'No company uses that address. Say so: which companies are customers is not a secret of a user.':
+    'そのアドレスを使う会社がないとき。そのまま伝えます。どの会社が顧客かは、利用者の秘密ではありません。',
+  'Where the code comes from: an app that makes one, or a message that was just sent.':
+    'コードがどこから来るか。コードを作るアプリか、いま送ったメッセージです。',
+  'The heading, where the code is not a second step: `Check your email` after signing up.':
+    '見出し。コードが 2 つ目の確認ではないときに使います。登録のあとの `Check your email` など。',
+  'Below the card. Left out, the way to the other ways of the second step.':
+    'カードの下に出すもの。省くと、2 つ目の確認の別の方法へ進むリンクになります。',
+  'Where it was sent, with most of it hidden: `•••• 5678`.':
+    '送り先。大部分を隠して書きます。`•••• 5678` など。',
+  'Sends another one. Left out for an app, which always has one.':
+    'もう 1 つ送ります。アプリにはいつもコードがあるので、アプリのときは省きます。',
+  'How hard the password is to guess, from 0 (nothing typed, or guessed at once) to 4. The app works it out, with its own rules or a library: this only shows it.':
+    'パスワードの当てられにくさ。0（何も入力していないか、すぐに当てられる）から 4 まで。アプリが自分の決まりかライブラリで出します。この部品は見せるだけです。',
+  'The score in words, and what would make it better: `Weak. Use 12 or more characters.` Screen readers read it when it changes. Empty while nothing is typed.':
+    '点数を言葉にしたものと、どうすれば良くなるか。`Weak. Use 12 or more characters.` など。変わると読み上げソフトが読みます。何も入力していない間は空にします。',
+  'A word in the middle of the line: `or`, between two ways to do the same thing.':
+    '線の真ん中に入れる言葉。同じことをする 2 つの方法の間の `or` など。',
   'It stops by itself after so many seconds.': 'この秒数でひとりでに止まります。',
   'Another way to record, in place of the microphone of the browser.':
     'ブラウザーのマイクの代わりに使う、別の録音のしかた。',
@@ -885,6 +1040,42 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'どこまで再生したか。0 から 1 です。そこまでの棒がアクセントの色になります。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '録音している間に使います。一番新しい音が最後に来て、始めのうちはその前の棒が空です。',
+  'Digits, or a face with hands.': '数字か、針のある文字盤か。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '見せるタイムゾーン。IANA の名前で渡します。例: `Asia/Tokyo`。省くと端末のタイムゾーンになります。',
+  'Shows the seconds too: as digits, or as a third hand.':
+    '秒も見せます。数字では秒の桁、文字盤では 3 本目の針になります。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '午前・午後の付く 12 時間制か、24 時間制か。省くと、言語の国の書き方に従います。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '時刻の下に日付を出します。タイムゾーンが違うと日付も違うことがあります。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '見せる時点を固定します。`Date`、ミリ秒の数値、`Date` が読める文字列のどれかを渡します。渡すと時計は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使い、時刻は時計に合わせて変わります。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「ストップウォッチ」になります。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '時間をどこまで細かく出すか。`1:05`、`1:05.3`、`1:05.32` のどれかです。',
+  'Without the lap button and the list of laps.': 'ラップのボタンとラップの一覧を出しません。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    'ラップのたびに呼ばれます。そのラップにかかった時間と、スタートからの時間を、ミリ秒で受け取ります。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '動かす長さ。秒で渡します。変えると、タイマーは最初に戻ります。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「タイマー」になります。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '時間を足すボタンが足す秒数。0 にするとボタンを出しません。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '時間になったときに 1 回呼ばれます。アプリが音や通知を出すのはここです。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '数え下ろす先の時点。`Date`、ミリ秒の数値、`Date` が読める文字列のどれかを渡します。',
+  'What comes then, for screen readers: `Until the sale`.':
+    'そのとき何が来るのか。読み上げソフト用です。例: `Until the sale`',
+  'Without the seconds: it then changes once a minute.':
+    '秒を出しません。数字は 1 分に 1 回変わります。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
+  'Called once when the moment comes while the page is open.':
+    'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
@@ -923,6 +1114,90 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'What the map shows, in a few words: its name for screen readers, and the caption of its table.':
+    '地図が何を表すかを短く書きます。読み上げソフトが読む名前と、表のキャプションになります。',
+  'One row for each country you know something about: its code, and what you know, under keys of your choice.':
+    '何か分かっている国ごとに 1 行。国のコードと、分かっていることを、好きなキーで書きます。',
+  "The key of the code of a row: `iso` for `{ iso: 'JP', users: 12 }`. Left out, `country`.":
+    "行の中で国のコードが入っているキー。`{ iso: 'JP', users: 12 }` なら `iso`。省くと `country`。",
+  'The key of a number. The countries are shaded by it, in steps: the more, the stronger.':
+    '数が入っているキー。国はその数で段に分けて塗られ、多いほど濃くなります。',
+  "The key of a kind (`plan` for `{ country: 'JP', plan: 'pro' }`). Each kind has a color of its own.":
+    "種類が入っているキー（`{ country: 'JP', plan: 'pro' }` なら `plan`）。種類ごとに別の色になります。",
+  'The key of a color said for that country alone: a chart color by its number, or any CSS color.':
+    'その国だけの色が入っているキー。チャートの色を番号で書くか、CSS の色を書きます。',
+  'The kinds, with their names and colors, in the order of the legend. Left out, the kinds of `data` as they come.':
+    '種類と、その名前と色。凡例に出る順に書きます。省くと、`data` に出てくる順の種類。',
+  'How many steps the shading has, or where they begin and end (`[0, 10, 100, 1000]`). Left out, 5.':
+    '濃淡の段の数。段の始まりと終わりを書くこともできます（`[0, 10, 100, 1000]`）。省くと 5。',
+  'The color of the shading. Left out, the first chart color.':
+    '濃淡の色。省くと、チャートの 1 番の色。',
+  'Lines and dots over the colors of the kinds, so that they are told apart without color.':
+    '種類の色の上に線や点を重ねます。色が無くても種類を見分けられます。',
+  '`false` takes away the legend.': '`false` にすると凡例が出ません。',
+  '`false` takes away the link that opens the rows as a table. Screen readers get the table either way.':
+    '`false` にすると、行を表として開くリンクが出ません。読み上げソフトには、どちらでも表が伝わります。',
+  'The heading of the first column of the table. Left out: "Country".':
+    '表の 1 列目の見出し。省くと「国」。',
+  'What the numbers are, such as `Users`: the heading of their column.':
+    '数が何を表すか（`Users` など）。数の列の見出しになります。',
+  'What the kinds are, such as `Plan`: the heading of their column.':
+    '種類が何を表すか（`Plan` など）。種類の列の見出しになります。',
+  'Names of your own, by code. Left out, a country has the name `Intl.DisplayNames` gives it in the language of the page.':
+    '自分で決めた名前を、コードごとに書きます。省くと、`Intl.DisplayNames` がページの言語で出す名前になります。',
+  'The code of the chosen country, or of several.':
+    '選ばれている国のコード。いくつか書くこともできます。',
+  'A country is clicked, or Enter is pressed on it. With this, the countries are options to choose from.':
+    '国がクリックされたか、国の上で Enter が押されたとき。これを付けると、国は選べる項目になります。',
+  "What is in the frame: a part of the world (`europe`), a country (`JP`), several (`['FR', 'DE']`), or a frame in degrees (`{ west, south, east, north }`). Left out, the whole world.":
+    "枠に収めるもの。地域（`europe`）、国（`JP`）、いくつかの国（`['FR', 'DE']`）、度で書いた枠（`{ west, south, east, north }`）のどれか。省くと世界の全体。",
+  'With `main`, a country in focus is framed by its largest piece and what is near it, without far islands and territories.':
+    '`main` にすると、`focus` の国はいちばん大きい部分とその近くだけで枠に収まります。遠い島や領土は枠に入れません。',
+  'Draws only what is in focus: the countries named, or the countries of that part of the world.':
+    '`focus` に書いたものだけを描きます。名前を挙げた国か、その地域の国です。',
+  'The meridian in the middle of the map, as a longitude (`150`) or the code of a country (`JP`). The map is cut open on the other side of the globe. Left out: the middle of `focus`, or Greenwich.':
+    '地図の真ん中に来る経線。経度（`150`）か国のコード（`JP`）で書きます。地図は地球の反対側で切り開かれます。省くと `focus` の真ん中、`focus` も無ければグリニッジ。',
+  'How the globe is laid flat. Left out, `equal-earth`, which keeps the areas.':
+    '地球を平らにする方法。省くと、面積が変わらない `equal-earth`。',
+  'The width of the map divided by its height. Left out, that of what is in the frame, at least 1.':
+    '地図の幅を高さで割った数。省くと、枠に収めたものの比。ただし 1 より小さくはなりません。',
+  'The outlines. Left out, the light map of the world; `detailed` of `@soroe/maps/detailed`, or your own.':
+    '輪郭のデータ。省くと軽い世界地図。`@soroe/maps/detailed` の `detailed` か、自分のデータも渡せます。',
+  'A dot on each country that is too small to see: on those with data, on `all`, or on `none`.':
+    '小さくて見えない国に付ける点。データのある国に付けるか、すべてに付けるか（`all`）、付けないか（`none`）。',
+  'Buttons, the wheel with Ctrl or ⌘, a drag and two fingers zoom and move the map.':
+    'ボタン、Ctrl か ⌘ を押しながらのホイール、ドラッグ、2 本の指で、地図を拡大したり動かしたりできます。',
+  'How many times closer the map can get. Left out, 8.': '何倍まで拡大できるか。省くと 8。',
+  'A locale for the names and numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '名前と数字のロケール（`de-DE` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  'What the rows have under the key of `category`.': '行の `category` のキーに入っている値。',
+  'Its name, for the legend, the hover and the table.':
+    '種類の名前。凡例、ポインターを重ねたときの表示、表に出ます。',
+  'Left out, the kinds take the chart colors in order.':
+    '省くと、種類はチャートの色を順に使います。',
+  'What the steps are: `Shades of the accent color`.':
+    '何の段かを表す名前。例: `Shades of the accent color`',
+  'How many steps, with the color itself as one of them.': '段の数。元の色もそのうちの 1 段です。',
+  'The name of the colors for screen readers, in place of the name of the kind.':
+    '読み上げソフト用の、色の並びの名前。省くと、配色の種類の名前になります。',
+  'Where on the wheel of hues the other colors lie: `complementary` is the one across.':
+    'ほかの色を色相環のどこから取るか。`complementary` は向かい側の色です。',
+  "More than one shows a list to choose the kind from: `['complementary', 'triadic']`.":
+    "2 つ以上を渡すと、種類を選ぶ一覧が出ます。例: `['complementary', 'triadic']`",
+  'Only for a part outside of a `ColorGroup`: the color of the text, as `#5b5bd6`.':
+    '`ColorGroup` の外で単体で使うときだけ指定します。`#5b5bd6` の形の、文字の色。',
+  'The color behind the text: `#ffffff`.': '文字の後ろの色。例: `#ffffff`',
+  'The color is the one behind, and `against` is the color of the text.':
+    'この色を後ろの色として扱い、`against` を文字の色にします。',
+  'Its name for screen readers, in place of `Contrast`.':
+    '読み上げソフト用の名前。省くと `Contrast` になります。',
+  'The text of the sample.': '見本に出す文字。',
+  'For the digits of the number: `ar-EG`.': '数字の書き方を決めるロケール。例: `ar-EG`',
+  'Which mail of ./mails.ts.': './mails.ts のどのメールか。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja`、`zh` のどれか。メールを書く言語です。',
+  'Starts with the colors of a mail program in its dark mode.':
+    'ダークモードのメールソフトの色で始めます。',
   'What it does, in a word or two: `Archive`.': '何をするかを 1 語か 2 語で書きます（`Archive`）。',
   '`danger` for what takes something away.': '何かを消す操作には `danger` を付けます。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
@@ -930,6 +1205,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One to three, the most used one last: it is at the edge.':
     '1 つから 3 つ。いちばんよく使う操作を最後に書きます。最後の操作が端に来ます。',
   'The row itself.': '行そのもの。',
+  'How loud the voice is now, from 0 to 1: the ring around it grows with it.':
+    '今の声の大きさ。0 から 1 です。声が大きいほど、まわりの輪が大きくなります。',
+  'What it shows, for screen readers. Without it, it is only decoration beside a text that says the same.':
+    '何を見せているか。読み上げソフト用です。渡さないと、同じことを書いた文字の横の飾りとして扱われます。',
+  "How loud the voice that is heard now is, from 0 to 1: the person's while listening, the answer's while speaking.":
+    '今聞こえている声の大きさ。0 から 1 です。聞いている間は使う人の声、話している間は答えの声を渡します。',
+  'Other words for the state: `Soroe is speaking`.': '状態を表す別の文。例: `Soroe is speaking`',
+  'What is being said, as text: the words of the person, or of the answer.':
+    '話している内容の文字。使う人の言葉か、答えの言葉を渡します。',
+  'The microphone is muted. With `onMuteChange`, a button changes it.':
+    'マイクがミュート中かどうか。`onMuteChange` を渡すと、切り替えるボタンが出ます。',
+  'Starts the conversation: the button that shows while the state is `idle`.':
+    '会話を始めます。状態が `idle` の間に出るボタンで呼ばれます。',
+  'Ends the conversation: the button that shows while it goes on.':
+    '会話を終えます。会話が続いている間に出るボタンで呼ばれます。',
+  'The text of the button that starts: `Start talking`.':
+    '会話を始めるボタンの文字。例: `Start talking`',
+  'The text of the button that ends: `End`.': '会話を終えるボタンの文字。例: `End`',
+  'What went wrong, and what to do about it.': 'うまくいかなかったことと、次にすること。',
+  'More buttons beside mute and end.': 'ミュートと終了の横に足すボタン。',
+  'What goes below: the conversation so far as `ChatMessages`.':
+    '下に置くもの。ここまでの会話を `ChatMessages` で渡します。',
   'What `usePlayer` gives.': '`usePlayer` が返す値。',
   'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
     '読み上げソフト用のバーの名前。省くと、アプリの言語の「プレイヤー」になります。',
@@ -1015,6 +1312,70 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'プレビューが文章をどう読むか。`Markdown` の props を、あとで文章を表示する場所と同じに書きます。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     'ボタンの言葉を差し替えます。省くと、ロケールに合わせて英語、日本語、中国語のどれかになります。',
+  'The widgets, in their order. Plain data: save it, and hand it back the next time.':
+    'ウィジェットを並び順に。ただのデータなので、保存しておいて次に渡せます。',
+  'What a widget shows.': 'ウィジェットに表示する中身。',
+  'Whether the user can move, resize and remove the widgets now.':
+    '使う人が今、ウィジェットを動かし、大きさを変え、外せるかどうか。',
+  'Called with all widgets after one was moved, resized or removed.':
+    '1 つを動かしたか、大きさを変えたか、外したあとに、全部のウィジェットを渡して呼びます。',
+  'At the end of the line of its title, while it is not edited: a `Menu`, a `Link`.':
+    '編集していないとき、題名の行の終わりに置くもの。`Menu` や `Link` など。',
+  'The level of the titles.': '題名の見出しのレベル。',
+  'Instead of the widgets when there are none: an `Empty` that says how to add one.':
+    'ウィジェットが 1 つも無いときに代わりに出すもの。追加のしかたを伝える `Empty` など。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out.':
+    '目標など、大事な数の位置に引く線。値の軸はこの線まで伸びます。`min` か `max` の外にある線は引きません。',
+  'What is compared, in a few words: the name of the list for screen readers.':
+    '何を比べるかを短い言葉で。読み上げソフトに伝わる、リストの名前です。',
+  'In the order they are shown: sort them yourself, best with the largest first.':
+    '表示する順に。並べ替えはアプリの側でします。大きいものから並べるのがおすすめです。',
+  'How numbers are written: options of `Intl.NumberFormat`, or a function.':
+    '数の書き方。`Intl.NumberFormat` のオプションか関数。',
+  'The number that fills the whole line, such as 1 for shares. Left out, the largest.':
+    '線の端まで届く数。割合なら 1。省くと、いちばん大きい数です。',
+  'The color of all bars. Left out, the first chart color.':
+    '全部の棒の色。省くと、チャートの色の 1 番目です。',
+  'What the chart shows, in a few words: its name for screen readers.':
+    'チャートが何を表すかを短い言葉で。読み上げソフトに伝わる名前です。',
+  'The parts, best from the largest to the smallest. Up to about six; put the rest together.':
+    '部分。大きいものから並べるのがおすすめです。6 つくらいまでにして、残りは 1 つにまとめます。',
+  'In the middle of the ring. Left out, the sum of the parts.':
+    '輪の真ん中に出すもの。省くと、部分の合計です。',
+  'Small, under the number in the middle: what it counts, such as `Orders`.':
+    '真ん中の数の下に小さく出す、何の数かを表す言葉。`Orders` など。',
+  'The names of the columns, from start to end: the hours of a day.':
+    '列の名前を始まりから順に。1 日の時刻など。',
+  'From top to bottom: the days of a week.': '行を上から順に。曜日など。',
+  'The number with the lightest color. Left out, the smallest there is.':
+    'いちばん薄い色にする数。省くと、ある中でいちばん小さい数です。',
+  'The number with the strongest color. Left out, the largest there is.':
+    'いちばん濃い色にする数。省くと、ある中でいちばん大きい数です。',
+  'The heading of the first column of the table: what the rows are, such as `Day`.':
+    '表の最初の列の見出し。行が何かを表す言葉。`Day` など。',
+  'What it shows. A heading, and the name of its handle.':
+    '何を表示するか。見出しと、つまみの名前になります。',
+  'How many of the four columns it takes, 1 to 4. Left out, 1.':
+    '4 列のうち何列を使うか。1〜4。省くと 1 です。',
+  'How many rows it takes, 1 to 4. Left out, 1. A row grows with what is in it.':
+    '何行を使うか。1〜4。省くと 1 です。行は中身に合わせて高くなります。',
+  'For what says its title itself, such as a `Stat`: the title shows only while `editing`.':
+    '`Stat` のように自分で題名を出すもののため。題名は `editing` の間だけ見えます。',
+  'Periods to choose with one press, beside the calendar: `Last 7 days`, `This month`.':
+    'カレンダーの横に並ぶ、1 回押すだけで選べる期間。`Last 7 days` や `This month` など。',
+  'In a line chart, a broken line: for what is not measured now, such as last month or a forecast.':
+    '折れ線グラフで破線にします。先月の数や予測など、今測ったものではない数のため。',
+  'What it is, written on the line: `Goal`.': '何の線か。線の上に書きます。`Goal` など。',
+  'Left out, the color of the text.': '省くと、文字の色です。',
+  'Its name.': '名前。',
+  'Its name. A `Link` makes the way to its page.': '名前。`Link` を渡すと、そのページへ行けます。',
+  'A color of its own, such as for the one that is meant.':
+    'この行だけの色。目立たせたい 1 つに使います。',
+  'One of the eight chart colors by its number, or any CSS color.':
+    '8 色のチャートの色の番号か、CSS の色。',
+  'Its name, at the start of the line: `Mon`.': '行の始まりに書く名前。`Mon` など。',
+  'One number for each column, in their order. `null` is a gap: nothing was counted.':
+    '列ごとに 1 つの数を、列の順に。`null` は、数えていないことを表す空きです。',
   'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
     '欄の id。`FormField` の中では `(control) => <RichTextEditor {...control} />` と書けば渡され、欄に名前も付きます。',
   'The name for screen readers, where no `FormField` names the field.':
@@ -1055,6 +1416,43 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '置き場所の形。`16 / 9` のように書きます。',
   'What is here while that content is not shown: a button that starts it.':
     'その中身が出ていない間、ここに出すもの。再生を始めるボタンなどです。',
+  'Its format, as `video/webm`. With it the browser skips a file it cannot play without loading it.':
+    '形式。`video/webm` のように書きます。書いておくと、ブラウザーは再生できないファイルを読み込まずに飛ばします。',
+  'A WebVTT file.': 'WebVTT のファイル。',
+  'Its language, as `ja`.': '言語。`ja` のように書きます。',
+  'What the menu calls it: `日本語`.': 'メニューに出る名前。例: `日本語`',
+  'Shows from the start.': '最初から表示します。',
+  'The file. For several formats give `sources` instead.':
+    'ファイル。いくつかの形式で渡すときは、代わりに `sources` を使います。',
+  'The same video in several formats, the best first. The browser plays the first it can.':
+    '同じ動画のいくつかの形式。良いものから順に書きます。ブラウザーは再生できる最初のものを再生します。',
+  'What the video is, for screen readers: `How to brew`.':
+    '何の動画か。読み上げソフト用です。例: `How to brew`',
+  'A picture that shows until it plays.': '再生するまで出しておく画像。',
+  'Captions or subtitles. With them there is a menu that turns them on.':
+    '字幕。渡すと、表示を切り替えるメニューが出ます。',
+  'Width by height of the picture, as `16 / 9`.': '画面の横と縦の比。`16 / 9` のように書きます。',
+  'Starts by itself. Browsers allow that only without sound: give `muted` too.':
+    '自動で再生を始めます。ブラウザーは音なしのときだけ許すので、`muted` も付けます。',
+  'Starts over at the end.': '終わったら最初から繰り返します。',
+  'How much is loaded before it plays.': '再生の前にどこまで読み込むか。',
+  'The speeds in the menu.': 'メニューに出す速度。',
+  'How far the two buttons beside play go, in seconds.': '再生の横の 2 つのボタンで動く秒数。',
+  'Whether the page shows it wide. The player only has the button: the page changes its layout.':
+    'ページが広く表示しているかどうか。プレイヤーにあるのはボタンだけで、レイアウトはページが変えます。',
+  'With it there is a theater button. Called with what it should become.':
+    '渡すと、シアター表示のボタンが出ます。切り替えたあとの値が渡されます。',
+  'Said in place of our message, with the same buttons. Also for what only the app knows, such as a failure of its library.':
+    '用意された文の代わりに出す文。ボタンは同じものが出ます。ライブラリーの失敗のように、アプリだけが知っている失敗を伝えるときにも使います。',
+  'Called when the button that tries again is pressed: take a given `error` away here.':
+    'やり直すボタンが押されたときに呼ばれます。`error` を渡しているなら、ここで消します。',
+  'What to show when it cannot be played, in place of the message and the download link.':
+    '再生できないときに、メッセージとダウンロードのリンクの代わりに出すもの。',
+  'Called when it cannot be played, with why.': '再生できないときに呼ばれます。理由が渡されます。',
+  'For formats the browser cannot show, as HEIC or TIFF: asked only when the picture failed, it gives a file the browser can show.':
+    'HEIC や TIFF のようにブラウザーが表示できない形式のための関数。画像の表示に失敗したときだけ呼ばれ、ブラウザーが表示できるファイルを返します。',
+  "For streams the browser cannot play itself, as HLS or DASH: asked only then, it feeds the video with the app's own library.":
+    'HLS や DASH のようにブラウザーだけでは再生できない配信のための関数。そのときだけ呼ばれ、アプリの側のライブラリーで動画を再生します。',
   'The content is on its way. `true` says `Loading`, a text says that instead: `Searching`. It shows after 0.3 seconds, so that a quick answer does not flicker. What is already there stays.':
     '中身を取ってきている間に付けます。`true` なら `Loading` と出て、文字列ならその文が出ます。例: `Searching`。すぐ届いたときにちらつかないよう、0.3 秒たってから見えます。すでに出ているものは残ります。',
   'The content could not be fetched: the sentence for the user. It shows in place of the content, or after what is already there.':
@@ -1149,4 +1547,137 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選んだものにできること。`quiet` の `Button` を並べ、入りきらないものは `Menu` に入れます。',
   'What stands in the same place while nothing is chosen, such as the filters.':
     '何も選んでいない間、同じ場所に出すもの。絞り込みなどです。',
+  'What was confirmed is under way. Left out, the dialog closes when it is confirmed. Given, `false` too, it stays: while it is `true` nothing in it can be pressed, and once it is over the dialog closes by itself, or stays when there is an `error`.':
+    '確認した操作の途中です。省くと、確認のボタンを押したときにダイアログが閉じます。`false` でも渡しておくと、押しても閉じません。`true` の間は中のものを何も押せず、終わると自分で閉じます。`error` があれば開いたままです。',
+  'Why it did not work, for the user. It shows over the buttons, and is read at once.':
+    'うまくいかなかった理由を、使う人に伝える文。ボタンの上に出て、すぐに読み上げられます。',
+  'Files are on their way, and no more can be added until that is over. Where more can be, leave it out and show each file in an `UploadList`.':
+    'ファイルを送っている途中です。終わるまで、ほかのファイルを足せません。足せるようにするときは省き、ファイルを `UploadList` で見せます。',
+  'The new text is being saved: it shows already, and cannot be changed until that is over.':
+    '新しい文字を保存している途中です。新しい文字がもう出ていて、終わるまで変えられません。',
+  'Why it could not be saved, for the user. `value` shows again, and the field starts with the text that was not saved.':
+    '保存できなかった理由を、使う人に伝える文。`value` の表示に戻り、欄は保存できなかった文字から始まります。',
+  'The change is being saved: its knob turns, and a press does nothing until that is over. It keeps the focus, which a `disabled` one loses.':
+    '変更を保存している途中です。つまみの上で輪が回り、終わるまでは押しても何も起きません。`disabled` と違って、フォーカスは残ります。',
+  'What it does is going on: it turns, and another press does nothing. As in `Button`.':
+    '押した操作の途中です。輪が回り、もう一度押しても何も起きません。`Button` と同じです。',
+  'What the files are, for screen readers: `Attachments`.':
+    '何のファイルかを、読み上げソフトに伝える名前。例: `Attachments`',
+  'With it, a file that is on its way can be stopped.':
+    '渡すと、送っている途中のファイルを止められます。',
+  'With it, a file with an `error` gets a button that sends it again.':
+    '渡すと、`error` のあるファイルに送り直すボタンが付きます。',
+  'With it, a file that is not on its way can be taken off the list.':
+    '渡すと、送っている途中でないファイルを一覧から外せます。',
+  'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
+    '数を取ってきている途中です。`true` か、伝える言葉を渡します。まだ行が無ければ、チャートが入る場所に同じ高さで言葉が出ます。行があれば残り、言葉はその下に出ます。',
+  'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
+    '数を取ってこられなかったときに、使う人に見せる文。`loading` より先に出ます。',
+  'What shows in place of the plot when there is no row, and nothing is loading or failed.':
+    '行が無く、読み込み中でもエラーでもないときに、チャートの代わりに出すもの。',
+  'More about it, such as the size.': '大きさなど、ファイルについての補足。',
+  'A small picture of it. Without one, the sign of a file shows.':
+    'ファイルの小さな画像。無ければ、ファイルの印が出ます。',
+  'It is on its way.': '送っている途中です。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
+    'どこまで届いたか。0 から 1 までの数で渡します。省くと、バーの代わりに輪が回ります。',
+  'Why it did not arrive, for the user: `The connection was lost.`':
+    '届かなかった理由を、使う人に伝える文。例: `The connection was lost.`',
+  'It is on its way to the server.': 'サーバーへ送っている途中です。',
+  'How much of it has arrived, from 0 to 1. Left out, a ring turns.':
+    'どこまで届いたか。0 から 1 までの数で渡します。省くと、輪が回ります。',
+  'Why it did not arrive, for the user. It shows in place of the `detail`.':
+    '届かなかった理由を、使う人に伝える文。`detail` の代わりに出ます。',
+  'With an `error`, a button that sends it again.':
+    '`error` と一緒に渡すと、送り直すボタンが出ます。',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDrawio` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '最初の図。図をエディター自身が持つときに使います。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
+  'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` は付けません。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用意された言葉の代わりに使う言葉。`{ save: 'Publish' }` のように書きます。",
+  "The keys: `numberKeys`, `decimalKeys`, `latinKeys`, `kanaKeys`, or a layout of the app's own.":
+    'キーの配列。`numberKeys`、`decimalKeys`、`latinKeys`、`kanaKeys` か、アプリが自分で書いた配列を渡します。',
+  'The id of the field it types into. The keyboard of the device then stays away from that field. Without one it types into the field that has the focus, or had it last.':
+    '入力先の欄の id。その欄には端末のキーボードが出なくなります。渡さないときは、フォーカスのある欄か、最後にフォーカスのあった欄に入力します。',
+  'What it is, for screen readers.': '何のキーボードか。読み上げソフト用です。',
+  'The typing keys stand at other places each time, so that nobody reads a PIN from where the fingers go. Each key still says what it types.':
+    '文字を打つキーの場所が毎回変わります。指の動きから暗証番号を読み取られないようにするためです。どのキーも何を打つキーかを読み上げソフトに伝えます。',
+  'Lets the keyboard of the device come up too for the field named by `for`.':
+    '`for` で指した欄に、端末のキーボードも出るようにします。',
+  'Hears every key, also where there is no field: a game, a pad of its own.':
+    'すべてのキーで呼ばれます。入力欄がなくても呼ばれるので、ゲームや、アプリが自分で処理するキーに使えます。',
+  'What the enter key does in a one-line field. Without it the form of the field is sent.':
+    '1 行の欄で確定のキーがすること。渡さないときは欄のフォームを送ります。',
+  'The label. Left out only where something else names it, as the title of a `SettingRow`.':
+    'ラベル。省くのは、`SettingRow` の題名のように、ほかのものが名前を付けるときだけです。',
+  'What the setting is, in a few words.': '何の設定かを短い言葉で書きます。',
+  'What it changes, and for whom, below the title.':
+    '何が、だれにとって変わるか。題名の下に出ます。',
+  'At the end of the row: a `Button`, a `Badge`. A control that needs a label is drawn by a function, and the title becomes its label: `(control) => <Switch {...control} />`.':
+    '行の終わりに置くもの。`Button` や `Badge` など。ラベルの要る操作は関数で描き、題名がそのラベルになります。例: `(control) => <Switch {...control} />`',
+  'The control goes below the text and takes the whole width: a text field, a list of choices.':
+    '操作を文の下に置き、幅いっぱいに広げます。入力欄や選択肢の一覧に使います。',
+  'Whether something is changed and not saved. The bar is on the page only then.':
+    '保存していない変更があるかどうか。帯がページに出るのはそのときだけです。',
+  'What the bar says: `You have unsaved changes`.':
+    '帯に出す文。省くと `You have unsaved changes` です。',
+  'Called by the button that saves. Left out, the button sends the form the bar is in, or `form`.':
+    '保存のボタンが呼びます。省くと、ボタンは帯が入っているフォームか `form` のフォームを送ります。',
+  'Called by the button that puts the saved values back.': '保存してある値に戻すボタンが呼びます。',
+  'The id of the form the button sends, where the bar is not inside it.':
+    '帯がフォームの外にあるときに、ボタンが送るフォームの id。',
+  'While it is saved: the button that saves waits, and the other one cannot be pressed.':
+    '保存している間に付けます。保存のボタンは待っている表示になり、もう 1 つのボタンは押せません。',
+  'Why it could not be saved, in place of the text. It is read at once.':
+    '保存できなかった理由。帯の文の代わりに出て、すぐに読み上げられます。',
+  'The name of the button that saves: `Save`.': '保存のボタンの名前。省くと `Save` です。',
+  'The name of the button that puts the saved values back: `Reset`.':
+    '保存してある値に戻すボタンの名前。省くと `Reset` です。',
+  'Whose picture it is. Its first letters show while there is none.':
+    '誰の画像かを表す名前。画像がない間は、名前の頭文字が出ます。',
+  'The picture as it is kept now.': '今保存されている画像。',
+  'Gets the picture that was cut, to send it where the app keeps pictures. While its promise is not settled the button turns; when it rejects, the person is told and can press again.':
+    '切り抜いた画像を受け取ります。アプリが画像を置く場所へ、ここから送ります。返した Promise が終わるまでボタンは待っている印になり、reject されたときは失敗が伝えられて、もう一度押せます。',
+  'With it there is a button that takes the picture away. It waits and fails as `onSave` does.':
+    '渡すと、画像を削除するボタンが出ます。待ち方と失敗の伝え方は `onSave` と同じです。',
+  'The sides of the saved picture, in pixels.': '保存する画像の 1 辺の長さ。単位はピクセルです。',
+  'Its format, or several, the best first: a browser that cannot write one takes the next.':
+    '保存する形式。いくつか渡すときは、使いたい順に並べます。ブラウザーが書き出せない形式は飛ばして、次の形式を使います。',
+  'From 0 to 1, for WebP and JPEG.': 'WebP と JPEG の画質。0 から 1 までの数です。',
+  'The files that can be chosen, as in HTML: `image/png,image/jpeg`.':
+    '選べるファイル。HTML と同じ書き方です。例: `image/png,image/jpeg`',
+  'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
+    '受け取るファイルの大きさの上限。単位はバイトです。写真はブラウザーの中で小さくするので、要るアプリは多くありません。',
+  'A button that takes a photo with the camera of the device, where it has one.':
+    '端末のカメラで写真を撮るボタンを出します。カメラのある端末でだけ出ます。',
+  'A line below the buttons: `PNG, JPEG or WebP`.':
+    'ボタンの下に出す 1 行。例: `PNG, JPEG or WebP`',
+  'What `useImageCrop` gave for the picture.': 'その画像について `useImageCrop` が返したもの。',
+  'What is being cut, for screen readers: `Profile picture`.':
+    '切り抜いているものの名前。読み上げソフトに伝わります。例: `Profile picture`',
+  'The frame is a circle, as an `Avatar` is shown. The file that is written is still a square.':
+    '枠を丸にします。`Avatar` に出るときの形です。書き出すファイルは四角のままです。',
+  "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
+    "選べる枠の形。例: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`",
+  '`bottom` is a sheet that comes up from the bottom, as on phones: as high as what is in it, and pulling its handle down closes it, as the close button does.':
+    '`bottom` は、スマホのように下から出るシートです。高さは中身に合わせます。つまみを下に引くと閉じます。閉じるボタンでも閉じます。',
 };

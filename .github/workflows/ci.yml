@@ -64,7 +64,7 @@ jobs:
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
-          e2e=(src packages/ui packages/ui-catalog packages/icons packages/charts packages/markdown packages/pdf packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
+          e2e=(src packages/ui packages/ui-catalog packages/icons packages/charts packages/maps packages/markdown packages/pdf packages/diagram packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
           decide() {
@@ -78,7 +78,7 @@ jobs:
           decide e2e "${e2e[@]}"
 
   check:
-    name: 検査とビルド（整形・lint・CSS・型・脆弱性・鍵）
+    name: 検査とビルド（lint・型・鍵・導入・配る大きさ）
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -118,9 +118,16 @@ jobs:
       - run: mise run build
       # 公開するサイト（ドキュメントと例のカタログ）。切れたリンクもここで落ちる
       - run: mise run site:build
+      # ここから下は、公開する形のパッケージを見る 3 つ。test ジョブに置くと上限の 10 分に当たるので、短く終わるこちらに置く
+      # npm / pnpm / yarn で入れて、依存の bun で起動できるか（bun の無い PATH で）
+      - run: mise run test:install
+      # 公開する形のパッケージを入れたふつうのプロジェクトで、使う側の tsc が通るか（Soroe のソースではなく型の宣言を読むか）
+      - run: mise run test:types
+      # 配る大きさと、ビルドが読む量が上限（tests/budget.json）を超えていないか。増えたことに、増やした PR で気づくため
+      - run: mise run test:budget
 
   test:
-    name: テスト（カバレッジ込み・npm / pnpm / yarn での導入）
+    name: テスト（カバレッジ込み）
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -140,12 +147,6 @@ jobs:
       - run: mise run test:coverage
       # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
       - run: mise run test:examples
-      # npm / pnpm / yarn で入れて、依存の bun で起動できるか（bun の無い PATH で）
-      - run: mise run test:install
-      # 公開する形のパッケージを入れたふつうのプロジェクトで、使う側の tsc が通るか（Soroe のソースではなく型の宣言を読むか）
-      - run: mise run test:types
-      # 配る大きさと、ビルドが読む量が上限（tests/budget.json）を超えていないか。増えたことに、増やした PR で気づくため
-      - run: mise run test:budget
 
   stories:
     needs: changes
