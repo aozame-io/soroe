@@ -224,6 +224,22 @@
   stroke-width: 1.5px;
 }
 
+/* Where a line can be bent, and the place of its text: fainter than what is there already */
+.over [data-part="bend"] {
+  fill: var(--ink);
+  fill-opacity: 0.45;
+}
+
+.over [data-part="text"] {
+  fill: var(--guide);
+  stroke: var(--paper);
+  stroke-width: 1.5px;
+}
+
+.over [data-text] {
+  cursor: move;
+}
+
 .over [data-part="side"] {
   fill: var(--ink);
   fill-opacity: 0.45;

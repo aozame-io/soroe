@@ -16,7 +16,7 @@ import {
 } from '../shapes/place';
 import { lineMark, movedMark, shapeMark, type DrawOptions } from './thingMarks';
 
-type Laid = {
+export type Laid = {
   readonly line: Line;
   readonly points: readonly Point[];
   /** What the way was made from: while these are the same, so is the way. */

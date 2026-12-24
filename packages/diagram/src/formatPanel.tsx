@@ -11,6 +11,7 @@ import {
 import { Choice, ToolButton } from '#soroe-ui';
 
 import { ArrangePart } from './arrangePart';
+import { BendPart } from './bendPart';
 import type { Commands } from './editor/commands';
 import { withLook, withTextLook } from './editor/edits';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
@@ -209,6 +210,7 @@ export function FormatPanel({ editor, commands, words }: PanelProps & { commands
       <LayerRow {...some} />
       <LookPart {...some} look={first.look} shape={shape} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
+      {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />
       {shape !== undefined && chosen.length === 1 ? <PlacePart {...some} shape={shape} /> : null}
     </>

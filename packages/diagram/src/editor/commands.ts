@@ -6,6 +6,7 @@ import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } fro
 import { newShape } from '../file/fresh';
 import { richOf, type Page, type Shape } from '../model';
 import { arranging } from './arranging';
+import { bendCommands } from './bending';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
@@ -80,6 +81,7 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
 
   return {
     ...arranging(editor),
+    ...bendCommands(editor),
     show,
     order,
     add,
