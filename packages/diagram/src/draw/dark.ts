@@ -152,7 +152,7 @@ export function colored(of: Mark, colors: Colors, kept: Kept | undefined): Mark 
   const again = (one: Mark): Mark => {
     const { tag, attrs, children, key } = one;
     // What only darkens, as a shadow does, does so on every paper
-    const found = attrs['fill-opacity'] === undefined ? PAINTS : [];
+    const found = (attrs['fill-opacity'] ?? attrs['stroke-opacity']) === undefined ? PAINTS : [];
     const changed = found.flatMap((name): [string, string][] => {
       const value = attrs[name];
       return typeof value === 'string' && isColor(value) ? [[name, paint(value)]] : [];

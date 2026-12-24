@@ -6,6 +6,7 @@ import { expect, waitFor } from '@soroe/soroe/test';
 import { inEnglish } from './language';
 import {
   around,
+  drawn,
   empty,
   fromText,
   order,
@@ -204,6 +205,20 @@ export const LinksAndData: Story = {
     await waitFor(() =>
       expect(drawing.querySelector('[data-thing="shop"]')).toHaveTextContent('Aoi'),
     );
+  }),
+};
+
+/** Shapes as a hand draws them, and lines on which dashes, dots or rings show which way something goes. A button stops them. */
+export const HandDrawnAndFlow: Story = {
+  args: { label: 'From order to mail', defaultDiagram: drawn },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+    // A ring is drawn as two
+    await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
+    await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
+    await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
+    await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
   }),
 };
 
