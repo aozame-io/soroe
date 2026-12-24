@@ -40,7 +40,7 @@ export function BarChart({ stacked = false, min, max, ...props }: BarChartProps)
   const rows = valuesOf(data, series).map((values) =>
     stacked ? stackOf(values) : fromZero(values),
   );
-  const scale = axisOf(rows, { min, max });
+  const scale = axisOf(rows, { min, max, marks: props.marks });
   // The part of a stack that is farthest from zero has the round end
   const isEnd = (parts: readonly (Part | null)[], at: number): boolean => {
     const part = parts[at];
