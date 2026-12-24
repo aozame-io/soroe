@@ -1592,6 +1592,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    '深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

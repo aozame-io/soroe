@@ -119,6 +119,8 @@ export type DiagramWords = AboutWords &
     grid: string;
     gridSize: string;
     background: string;
+    /** The check mark that keeps the paper white in the dark theme. */
+    whitePaper: string;
     /** The title over what is about shapes that hold others. */
     container: string;
     /** Before the name of the container that the chosen shapes are in. */

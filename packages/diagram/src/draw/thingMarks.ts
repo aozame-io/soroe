@@ -12,6 +12,7 @@ import { open, pathText, roundedCorners, type Path } from '../shapes/path';
 import { drawnSize, settled, textBox, type Edge, type Placed } from '../shapes/place';
 import type { Said } from '../shapes/saying';
 import { TABLE } from '../shapes/tables';
+import type { Colors } from './dark';
 import { laneMarks } from './laneMarks';
 import { tableMarks } from './tableMarks';
 import type { Measure } from './text';
@@ -21,6 +22,8 @@ export type DrawOptions = {
   readonly measure: Measure;
   /** For the screen: with what a pointer can hit, and the ids to know it by. */
   readonly live: boolean;
+  /** The colors for the paper it is drawn on. */
+  readonly colors?: Colors | undefined;
 };
 
 const dashes = ({ dash, strokeWidth }: Edge): string | undefined =>
