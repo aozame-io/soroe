@@ -246,6 +246,18 @@
         "react": "19.3.1",
       },
     },
+    "packages/diagram": {
+      "name": "@soroe/diagram",
+      "version": "0.0.5",
+      "devDependencies": {
+        "@soroe/icons": "workspace:*",
+        "@soroe/ui": "workspace:*",
+        "dts-bundle-generator": "10.0.0",
+        "hono": "5.0.3",
+        "preact": "11.3.0",
+        "react": "19.3.1",
+      },
+    },
     "packages/eslint-plugin": {
       "name": "@soroe/eslint-plugin",
       "version": "0.0.5",
@@ -316,6 +328,7 @@
         "@soroe/addon-a11y": "workspace:*",
         "@soroe/addon-mdx": "workspace:*",
         "@soroe/charts": "workspace:*",
+        "@soroe/diagram": "workspace:*",
         "@soroe/icons": "workspace:*",
         "@soroe/markdown": "workspace:*",
         "@soroe/pdf": "workspace:*",
@@ -949,6 +962,8 @@
     "@soroe/addon-slides": ["@soroe/addon-slides@workspace:packages/addon-slides"],
 
     "@soroe/charts": ["@soroe/charts@workspace:packages/charts"],
+
+    "@soroe/diagram": ["@soroe/diagram@workspace:packages/diagram"],
 
     "@soroe/eslint-plugin": ["@soroe/eslint-plugin@workspace:packages/eslint-plugin"],
 

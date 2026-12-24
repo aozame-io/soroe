@@ -1003,4 +1003,23 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '位置的形状，写成 `16 / 9`。',
   'What is here while that content is not shown: a button that starts it.':
     '该内容未显示时这里显示的东西：例如开始播放的按钮。',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '初始的图，用于由编辑器自己保存图的情况。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    '下载文件的名称，不含 `.drawio`。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '只供查看：可以移动、缩放和下载，不能修改。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用自己的文字替换内置文字：`{ save: 'Publish' }`。",
 };

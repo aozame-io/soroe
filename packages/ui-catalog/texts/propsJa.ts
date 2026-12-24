@@ -1045,4 +1045,23 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The shape of the place, as `16 / 9`.': '置き場所の形。`16 / 9` のように書きます。',
   'What is here while that content is not shown: a button that starts it.':
     'その中身が出ていない間、ここに出すもの。再生を始めるボタンなどです。',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDrawio` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '最初の図。図をエディター自身が持つときに使います。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` は付けません。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用意された言葉の代わりに使う言葉。`{ save: 'Publish' }` のように書きます。",
 };

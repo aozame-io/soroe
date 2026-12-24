@@ -1,0 +1,142 @@
+/**
+ * The editor as an app gets it from npm, bundled as an app would and opened in a real Chrome: that a mouse and the
+ * keyboard of a browser reach it, that texts are measured with real fonts, and that all three frameworks do the same.
+ */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
+
+import { warmChrome } from '../../../tests/chrome';
+import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
+import { cells, fileOf, PAIR } from './samples';
+
+warmChrome();
+
+let app: SampleApp;
+let view: Bun.WebView;
+
+beforeAll(async () => {
+  app = await sampleApp(fileOf(cells(PAIR)));
+  const path = process.env['BUN_CHROME_PATH'];
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  view = new Bun.WebView({
+    backend:
+      path === undefined || path === ''
+        ? { type: 'chrome', url: false, argv }
+        : { type: 'chrome', url: false, path, argv },
+    width: 1100,
+    height: 700,
+  });
+}, 180_000);
+afterAll(async () => {
+  view.close();
+  await app.stop();
+});
+
+/** What the page says about itself, once `ready` is true there. */
+async function seen<T>(ready: string, value: string): Promise<T> {
+  const look = async (tries: number): Promise<T> => {
+    if (await view.evaluate<boolean>(`Boolean(${ready})`)) return view.evaluate<T>(value);
+    if (tries === 0)
+      throw new Error(
+        `never true in the page: ${ready}\n${await view.evaluate<string>('window.file')}`,
+      );
+    await Bun.sleep(50);
+    return look(tries - 1);
+  };
+  return look(200);
+}
+/** The middle of an element on the screen. */
+const spotOf = async (selector: string): Promise<[number, number]> => {
+  const element = `document.querySelector('${selector}')`;
+  return seen(
+    element,
+    `(() => { const box = ${element}.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`,
+  );
+};
+const click = async (selector: string): Promise<void> => {
+  const [x, y] = await spotOf(selector);
+  await view.click(x, y);
+};
+/** The mouse goes down on one place and up on another. WebView has a click, but no drag of its own. */
+const drag = async (
+  from: readonly [number, number],
+  to: readonly [number, number],
+): Promise<void> => {
+  const at = ([x, y]: readonly [number, number], type: string, buttons: number): Promise<unknown> =>
+    view.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
+  await at(from, 'mousePressed', 1);
+  await at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 'mouseMoved', 1);
+  await at(to, 'mouseMoved', 1);
+  await at(to, 'mouseReleased', 0);
+};
+
+describe.each(FRAMEWORKS)('%s', (framework) => {
+  test('draws the file, and moves, joins and types as a hand does', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    const [x, y] = await spotOf('[data-thing="a"]');
+    expect(
+      await view.evaluate<string>(`document.querySelector('[data-thing="b"]').textContent`),
+    ).toBe('Two');
+
+    await drag([x, y], [x, y + 200]);
+    expect(await seen<string>('window.edits === 1', 'window.file')).toContain('x="40" y="240"');
+
+    // From the side of the one that is chosen to the other shape
+    const other = await spotOf('[data-thing="b"]');
+    await drag(await spotOf('[data-side="e"]'), other);
+    expect(await seen<string>('window.edits === 2', 'window.file')).toMatch(
+      /edge="1"[^>]*source="a"[^>]*target="b"/u,
+    );
+
+    await click('[data-thing="a"]');
+    await view.press('Enter');
+    await seen(`document.activeElement.tagName === 'TEXTAREA'`, '1');
+    await view.press('a', { modifiers: ['Control'] });
+    await view.type('Sign in 図');
+    await view.press('Escape');
+    expect(await seen<string>('window.edits === 3', 'window.file')).toContain('value="Sign in 図"');
+
+    await view.press('Delete');
+    expect(await seen<string>('window.edits === 4', 'window.file')).not.toContain(
+      'vertex="1" parent="1" id="a"',
+    );
+    await seen(`document.querySelectorAll('[data-thing]').length === 1`, '1');
+
+    await click('[aria-label="Undo"]');
+    await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
+  }, 30_000);
+
+  test('a text of the page is as wide as the field it is typed in says', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await spotOf('[data-thing="a"]');
+    // “Two” stands in the middle of its shape: the measure is that of the font on the screen
+    const off = await view.evaluate<number>(`(() => {
+      const thing = document.querySelector('[data-thing="b"]');
+      const [text, form] = ['text', 'path, ellipse, rect'].map((name) => thing.querySelector(name).getBoundingClientRect());
+      return Math.abs(text.x + text.width / 2 - form.x - form.width / 2);
+    })()`);
+    expect(off).toBeLessThan(1.5);
+  }, 30_000);
+});
+
+test('the package is drawn on a server without a page, and the rest of it runs there', async () => {
+  const script = `
+    import { renderToString } from 'react-dom/server';
+    import { createElement } from 'react';
+    import { DiagramEditor, drawSvg, readDrawio, writeDrawio } from '@soroe/diagram/react';
+    const drawing = await readDrawio(await Bun.file('sample.drawio').text());
+    console.log(renderToString(createElement(DiagramEditor, { label: 'On a server', defaultDiagram: drawing })).includes('On a server'));
+    console.log(drawSvg(drawing).startsWith('<svg'), writeDrawio(drawing).startsWith('<mxfile'));`;
+  await Bun.write(join(app.dir, 'server.ts'), script);
+  const run = Bun.spawn([process.execPath, 'server.ts'], {
+    cwd: app.dir,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [out, err] = await Promise.all([
+    new Response(run.stdout).text(),
+    new Response(run.stderr).text(),
+  ]);
+  expect(err).toBe('');
+  expect(out).toBe('true\ntrue true\n');
+});

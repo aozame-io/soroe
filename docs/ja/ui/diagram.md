@@ -1,0 +1,160 @@
+# 図のエディター {#diagram-editor}
+
+`@soroe/diagram` は、Soroe UI の見た目の図のエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。独立したパッケージなので、図を使わないアプリには何も入りません。
+
+> `@soroe/diagram` はまだ npm にありません。名前も変わるかもしれません。最初の版が出るまでは、リポジトリの `packages/diagram` にあります。
+
+```sh
+bun add @soroe/diagram @soroe/ui
+```
+
+```tsx file=src/Plan.tsx
+import { DiagramEditor, newDiagram, writeDrawio } from '@soroe/diagram/react';
+
+export default function Plan() {
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      defaultDiagram={newDiagram('Sign in')}
+      onSave={(diagram) => {
+        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(diagram) });
+      }}
+    />
+  );
+}
+```
+
+[カタログ](https://aozame-io.github.io/soroe/demo/ui/)では小さな流れ図を開いたもの、空のもの、表示だけのものを見られます。
+
+## 開くと保存 {#opening-and-saving}
+
+`readDrawio` でファイルを読み、`writeDrawio` でファイルの中身を作ります。その間、図は変化しない値です。編集すると新しい値ができ、`onChange` に渡ります。`onChange` が呼ばれるのは元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。
+
+```tsx file=src/OpenPlan.tsx
+import { DiagramEditor, readDrawio, writeDrawio, type Diagram } from '@soroe/diagram/react';
+import { useEffect, useState } from 'react';
+
+export default function OpenPlan() {
+  const [diagram, setDiagram] = useState<Diagram>();
+  useEffect(() => {
+    const open = async () => {
+      const answer = await fetch('/plan.drawio');
+      setDiagram(await readDrawio(await answer.text()));
+    };
+    void open();
+  }, []);
+  if (diagram === undefined) return <p>Loading…</p>;
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      diagram={diagram}
+      onChange={setDiagram}
+      onSave={(now) => {
+        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(now) });
+      }}
+    />
+  );
+}
+```
+
+`onSave` は、図の上での Ctrl+S（⌘S）と「ファイル」メニューの「保存」で呼ばれます。同じメニューから、端末のファイルを開いたり、図を `.drawio` で、ページを SVG でダウンロードしたりできます。ダウンロードするファイルの名前は `name` で決めます。
+
+`readDrawio` が読めるのは、`.drawio` ファイル（ページが圧縮されていてもよい）、1 ページだけのもの（`<mxGraphModel>`）、図のデータを含む SVG です。それ以外を渡すと `DiagramError` を投げます。
+
+## ファイルに残るもの {#what-is-kept-in-a-file}
+
+このエディターが知らないものは、ファイルにそのまま残ります。編集せずに保存すると同じ要素と属性に戻り、編集するとその対象だけが変わります。
+
+次のものは、元のソフトとは見た目が変わります。
+
+- クラウドサービスのアイコンのようなライブラリの図形は、文字の入った長方形で描く
+- 画像はファイルの中に入っていれば表示する。リンクだけの画像は取りに行かない
+- 1 語だけ太字にするなど、途中で見た目が変わる文字は、ここで編集すると 1 つの見た目になる
+- 手書き風の図形と数式は、ふつうの図形と文字で描く
+
+## マウス {#with-a-mouse}
+
+| したいこと               | 操作                                                                 |
+| ------------------------ | -------------------------------------------------------------------- |
+| 図形を足す               | 一覧の図形を押すか、置きたい場所までドラッグする                     |
+| 図形をつなぐ             | 片方を選び、横に出る矢印からもう片方までドラッグする                 |
+| つながった図形を足す     | 図形の横に出る矢印を押す                                             |
+| 図形や線に文字を書く     | ダブルクリックする。Esc か、ほかの場所を押すと終わる                 |
+| テキストを足す           | 何もない場所をダブルクリックする                                     |
+| いくつか選ぶ             | 囲むようにドラッグするか、Shift を押しながら選ぶ                     |
+| コピーを動かす           | Alt を押しながらドラッグする                                         |
+| 縦か横だけに動かす       | Shift を押しながらドラッグする                                       |
+| グリッドに合わせず動かす | Ctrl か ⌘ を押しながらドラッグする                                   |
+| 縦横の比を保つ           | Shift を押しながら角をドラッグする。Alt も押すと中心の位置が保たれる |
+| 表示位置を動かす         | ホイール、中ボタン、または Space を押しながらドラッグする            |
+| 拡大・縮小する           | Ctrl か ⌘ とホイール、またはピンチ。ポインターの下の場所は動かない   |
+
+図形につないだ線は図形について動き、つないだ 2 つの図形をよけて通ります。辺の中央の近くで離すと、線の端はそこに固定されます。図形のない場所で離すと、そこが線の端になります。
+
+タッチ画面ではタップで選び、選んだものをドラッグで動かします。それ以外の場所を 1 本の指で動かすと表示位置が動き、2 本の指で拡大・縮小できます。
+
+## キーボード {#the-keyboard}
+
+ページにあるものはすべてキーボードで選べ、動かせます。Tab で図に移れます。
+
+| キー                       | 動作                                                             |
+| -------------------------- | ---------------------------------------------------------------- |
+| Enter                      | 最初の図形を選ぶ。選んだあとは、その図形に文字を書く             |
+| Tab、Shift+Tab             | 次へ、前へ。最後の次は、図の外へ移る                             |
+| 矢印キー                   | グリッド 1 つ分動かす。Shift を押すと 1 ずつ                     |
+| Alt+Shift+矢印キー         | その向きに、線でつながった図形を足す                             |
+| F2、または文字のキー       | 選んだ図形に文字を書く                                           |
+| Ctrl+Enter、Esc            | 文字を書き終える。Esc はドラッグの取り消しと、選択の解除にも使う |
+| Delete、Backspace          | 選んだものと、そこにつながる線を消す                             |
+| Ctrl+Z、Ctrl+Shift+Z       | 元に戻す、やり直す                                               |
+| Ctrl+C、Ctrl+X、Ctrl+V     | コピー、切り取り、貼り付け                                       |
+| Ctrl+D、Ctrl+A             | 複製、すべて選択                                                 |
+| Ctrl+Shift+F、Ctrl+Shift+B | 最前面へ、最背面へ                                               |
+| Shift+1                    | 全体を表示                                                       |
+
+Mac では Ctrl の代わりに ⌘ を使います。日本語や中国語の入力では、Enter か F2 で書き始めてください。文字のキーで書き始めると、最初の 1 文字は入力ソフトを通りません。コピーしたものは `.drawio` ファイルの文字列としてクリップボードに入ります。
+
+スクリーンリーダーは選んだものの種類と文字、全体の何番目かを読み上げます。
+
+## 表示だけにする {#to-look-at-only}
+
+`readOnly` を付けると、拡大・縮小、ページの切り替え、ダウンロードだけができます。
+
+```tsx file=src/Shown.tsx
+import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
+
+export default function Shown({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Sign-in flow" diagram={diagram} readOnly />;
+}
+```
+
+## エディターなしで絵にする {#a-picture-without-the-editor}
+
+`drawSvg` はページを SVG ファイルの文字列にします。サーバーでも動きます。サーバーには文字の幅を測るフォントがないので、幅は見積もりになります。自分の関数で測るときは `measure` に渡します。
+
+```ts file=picture.ts
+import { drawSvg, readDrawio } from '@soroe/diagram/react';
+
+const drawing = await readDrawio(await Bun.file('plan.drawio').text());
+await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
+```
+
+## 大きさと言葉とテーマ {#size-words-and-theme}
+
+エディターの高さは 640 ピクセルで、`className` で変えられます。幅が 720 ピクセルより狭いと、図形の一覧と書式のパネルは図の上に重なり、最初は閉じています。
+
+言葉は `UiProvider` に合わせて、英語、日本語、中国語になります。エディター 1 つだけの言語は `locale` で決め、言葉を 1 つずつ変えるときは `words={{ save: 'Publish' }}` のように書きます。パネルはテーマに合わせて変わります。図の色はファイルの色なので、ページはダークテーマでも白のままです。
+
+## サーバーで描くとき {#on-a-server}
+
+バンドラーでアプリを作ると、スタイルはエディターと一緒に入ります。CSS をまとめるバンドラーを使わず、hono/jsx がサーバーで描くページには、`<DiagramStyles />` を 1 回置きます。ビルドしないページでは `@soroe/ui/styles.css` のあとに `@soroe/diagram/styles.css` を読み込みます。
+
+## まだないもの {#not-here-yet}
+
+整列と等間隔の配置、グループ化、レイヤー、手で動かせる線の角、ほかの図形をよける線、図形のライブラリ、PNG と PDF、共同編集はまだありません。ファイルにすでにあるグループ、レイヤー、線の角は、図に描き、保存しても残します。
+
+## Props {#props}
+
+<!-- props: DiagramEditorProps -->
+
+<!-- translated from: e6f9e9968de9 -->
