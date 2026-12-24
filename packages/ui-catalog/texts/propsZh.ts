@@ -1984,6 +1984,16 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
+    '依次显示的步骤。只要不使用带标记的 `text` 和函数形式的 `target`，就可以保存为 JSON。',
+  'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
+    '引导结束时调用：走完最后一步为 `done`，用户中途关闭为 `closed`，并附上当时的步骤。',
+  'The step to show, from 0, for an app that keeps it, such as over a new page. Else the guide keeps it.':
+    '要显示的步骤，从 0 开始。供自行保存步骤的应用使用，例如跨越新加载的页面。省略时由引导自己保存。',
+  'What a step is about is not on the screen: the page has changed, and the guide has not.':
+    '步骤所说明的位置不在屏幕上时调用：页面变了，而引导没有更新。',
+  'Whether all but what the step is about gets darker. It can be used all the same.':
+    '是否让所说明位置以外的部分变暗。变暗的部分照常可用。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     '地址。只有网页地址或您自己网站的路径才会成为链接。',
   'What the page calls itself. Left out, its address.': '页面自己的标题。省略时显示其地址。',
@@ -2056,4 +2066,65 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '从哪一侧看：`left`、`right`、`above`、`below`、`corner`，或最大 75 的角度。`x` 是上下倾斜，大于 0 时朝上；`y` 是左右转动，大于 0 时朝右。',
   'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
     '让用户通过拖动或方向键转动它，调用时传入新的 `angle`。传入期间，按住设备会转动它，无法点到屏幕上的内容。',
+  'The camera to begin with: `back`.': '最先使用的相机：`back`。',
+  'Another place the picture comes from, in place of the camera: for a test, or for an app in a shell of its own.':
+    '代替相机的画面来源：用于测试，或运行在自有外壳中的应用。',
+  'The kinds to look for. Fewer are read faster, and with fewer mistakes. Else QR codes and the barcodes on goods and parcels.':
+    '要查找的种类。越少读取越快，出错也越少。省略时查找二维码以及商品和包裹上的条形码。',
+  'Makes a reader for the browsers that have none, such as every one on an iPhone. It is called only there.':
+    '为自己不能读取码的浏览器创建读取器，例如 iPhone 上的所有浏览器。只在这些浏览器中调用。',
+  'What is scanned, for screen readers: `Ticket`.': '扫描的是什么，供屏幕阅读器使用：`Ticket`。',
+  'Gets what was read. Anyone can print a code: check it before you open an address or add a product.':
+    '接收读到的内容。任何人都可以打印码：打开网址或添加商品之前请先检查。',
+  'Told why nothing can be read. The words are shown here already.':
+    '接收无法读取的原因。原因的文字已由此组件显示。',
+  'Stays on for the next code: for a list of products. The same code counts again once it was out of sight for 2 seconds.':
+    '读到之后保持打开，等待下一个码：用于连续扫描商品。同一个码离开画面 2 秒后会再次计入。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Scan` opened.':
+    '出现在页面上时自动开始：用于按下 `Scan` 后打开的对话框。',
+  "Other words for the reasons: `{ noReader: 'Type the number of the ticket.' }`.":
+    "替换各个原因的文字：`{ noReader: 'Type the number of the ticket.' }`。",
+  'The text of the button that starts: `Scan a code`.': '开始按钮的文字：`Scan a code`。',
+  'The line below the picture: `Hold the code inside the frame`.':
+    '画面下方的一行文字：`Hold the code inside the frame`。',
+  'The size of the picture to ask for, in pixels: 1,920 by 1,080. The browser gives the nearest it has.':
+    '向相机请求的画面大小，单位为像素：1,920 × 1,080。浏览器会使用最接近的大小。',
+  'Told why there is no camera.': '接收没有相机的原因。',
+  'The format: `image/jpeg`. A browser that cannot write it gives a PNG, and the `type` of the blob says so.':
+    '照片的格式：`image/jpeg`。不能写出该格式的浏览器会给出 PNG，可从 `blob` 的 `type` 得知。',
+  'From 0 to 1, for WebP and JPEG: 0.92.': '0 到 1，用于 WebP 和 JPEG：0.92。',
+  'What is photographed, for screen readers: `Receipt`.':
+    '拍摄的是什么，供屏幕阅读器使用：`Receipt`。',
+  'Gets the photo. Nothing is sent anywhere: the app uploads the `blob`, or shows it.':
+    '接收照片。不会发送到任何地方：由应用上传或显示 `blob`。',
+  'Hands over each photo at once, and stays on for the next. Else the person looks at it first, and can take it again.':
+    '每拍一张就立即交出，并保持打开以便继续拍摄。否则用户会先查看照片，也可以重新拍摄。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Take a photo` opened.':
+    '出现在页面上时自动开始：用于按下 `Take a photo` 后打开的对话框。',
+  "Other words for the reasons: `{ denied: 'Choose a file below.' }`.":
+    "替换各个原因的文字：`{ denied: 'Choose a file below.' }`。",
+  'The text of the button that starts: `Use the camera`.': '开始按钮的文字：`Use the camera`。',
+  "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
+    "替换无法生成代码的各个原因的文字：`{ tooLong: 'Use a shorter address.' }`。",
+  'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':
+    '按用途选择：商品用 `ean_13`（JAN）和 `upc_a`，箱子用 `itf`，快递和图书馆用 `codabar`（NW-7），任意 ASCII 文本用 `code_128`。',
+  'How wide the narrowest bar is, in pixels.': '最窄的条的宽度，以像素为单位。',
+  'How high the bars are, in pixels.': '条的高度，以像素为单位。',
+  'Whether the value stands below in letters, for people, and for when the code cannot be read.':
+    '是否在下方用文字显示内容，供人阅读，也用于代码无法扫描时。',
+  'What it holds. The last digit of a product code may be left out: it is worked out from the others.':
+    '代码的内容。商品代码的最后一位可以省略，会由其他数字算出。',
+  'What it is for, said to screen readers. Else `Barcode` and the value.':
+    '代码的用途，供屏幕阅读器读出。省略时为 `Barcode` 加上内容。',
+  'How much of it may be dirty or covered: about 7, 15, 25 or 30 percent. It becomes stronger by itself where that costs no space.':
+    '可以被弄脏或遮住多少：`L`、`M`、`Q`、`H` 依次约为 7%、15%、25%、30%。在不增大代码的前提下会自动提高。',
+  'The light edge, in cells. Readers need the 4 it has: less only where the page around it is white too.':
+    '周围的白边，以格为单位。扫描需要默认的 4 格；只有周围的页面也是白色时才可以减少。',
+  'In pixels, with the edge.': '包括白边在内的宽度，以像素为单位。',
+  'What it holds: an address, or any other text. Up to 2,331 bytes, but a short one is easier to read.':
+    '代码的内容：地址或任何文本。最多 2,331 字节，但越短越容易扫描。',
+  'What it is for, said to screen readers: `Code for the menu`. Else `QR code`.':
+    '代码的用途，供屏幕阅读器读出，例如 `Code for the menu`。省略时为 `QR code`。',
+  'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
+    '放在正中的小图片，只供观看。它会遮住代码的一部分，因此 `level` 会变为 `H`。',
 };

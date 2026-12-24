@@ -133,6 +133,8 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Handle to move something by': '移动用的手柄',
   'Row with actions behind it': '背后带操作的行',
   'Steps to install a web app': '安装网页应用的步骤',
+  'Guide over the screen': '屏幕上的引导',
+  'Words about the fields of a screen': '屏幕上输入框的说明',
   'Table to edit': '可编辑的表格',
   'Cards in columns': '分列的卡片',
   'Assistant replies': '助手的回复',
@@ -179,5 +181,9 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Large view of a music player': '音乐播放器的大画面',
   'Lyrics that follow the song': '跟随歌曲的歌词',
   'Card of an album': '专辑卡片',
+  'Photo with the camera': '用相机拍照',
+  'Scanner for codes': '扫码',
   'Button for the current location': '当前位置按钮',
+  'QR code': '二维码',
+  Barcode: '条形码',
 };

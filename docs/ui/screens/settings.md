@@ -161,5 +161,5 @@ Each one is a story of its own under
 
 - The requests, and what your server allows: every `later` in the sample
 - Keeping the picture: `onSave` of `AvatarUpload` gets it, cut and small, as a `Blob`
-- The QR code of two-step verification: draw it with the QR library of your app, and keep the key as text beside it
+- The QR code of two-step verification: the address in [`QrCode`](../components/codes.md) comes from your server. Keep the key as text beside it
 - Payment: the card is typed on the page of your payment service, never in your own form

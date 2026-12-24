@@ -7,6 +7,8 @@ export const DEVICE_JA: Readonly<Record<string, string>> = {
   Angled: '斜めから',
   Turnable: '向きを変える',
   'Pick Device': '機種を選ぶ',
+  Started: '自動で始まる',
+  Continuous: '続けて読む',
 };
 
 export const DEVICE_ZH: Readonly<Record<string, string>> = {
@@ -17,4 +19,6 @@ export const DEVICE_ZH: Readonly<Record<string, string>> = {
   Angled: '其他角度',
   Turnable: '转动',
   'Pick Device': '选择机型',
+  Started: '自动开始',
+  Continuous: '连续扫描',
 };

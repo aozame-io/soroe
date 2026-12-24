@@ -73,6 +73,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Overview](./sharing/index.md)
 - [Publish](./sharing/publish.md)
 - [Embed](./sharing/embed.md)
+- [Links in other places](./sharing/links.md)
 - [Composition](./sharing/composition.md)
 - [Compare before and after](./sharing/compare.md)
 

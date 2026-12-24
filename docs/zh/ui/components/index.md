@@ -22,6 +22,7 @@
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
 - `LocationButton`、`useCurrentLocation`：[当前位置](./location.md)
+- `PhotoCamera`、`CodeScanner`、`useCamera`、`readCodes`：[相机](./camera.md)
 
 ## 选择 {#choose-something}
 
@@ -41,6 +42,7 @@
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
 - `InstallSteps`：[可安装的网页应用](../installable.md#offer-to-install)
+- `Guide`、`GuideTips`：[屏幕上的引导](./guides.md)
 - `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
@@ -66,6 +68,7 @@
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`：[图片和视频](./media.md)
+- `QrCode`、`Barcode`、`qrCodeSvg`、`barcodeSvg`、`codeImage`、`qrCodeError`、`barcodeError`：[二维码和条形码](./codes.md)
 - `Keyboard`：[屏幕键盘](./keyboard.md)
 
 ## 组织页面 {#arrange-the-page}
@@ -90,4 +93,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 84153aa69239 -->
+<!-- translated from: 36e98a052319 -->

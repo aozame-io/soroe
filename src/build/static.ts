@@ -12,6 +12,7 @@ import { log } from '../log';
 import { collectManifest } from '../manifest/build';
 import { buildManifests } from '../manifest/files';
 import { buildSearch } from '../manifest/searchBuild';
+import type { ShareConfig } from '../options/share';
 import { changedReviews, reviewPoints } from '../review/changed';
 import { SEARCH_FILE } from '../search/parts';
 import type { StoryIndex } from '../types';
@@ -30,6 +31,9 @@ export type BuildResult = {
   /** `visual` of the config, whose modes the tests run in. */
   visual: VisualSettings;
   index: StoryIndex;
+  /** The name of the catalog, and `share` of the config when the build has a page for each link. */
+  title: string;
+  share: ShareConfig | undefined;
   /** Paths in the output (with `check`: the ones a build would write). */
   files: string[];
   ms: number;
@@ -153,6 +157,9 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     mcpEntry === undefined ? [] : mcpFunction(mcpEntry),
   ]);
 
+  const { share } = config;
+  const shared = share === undefined || manager === undefined ? undefined : await import('./share');
+
   // the compile cache keeps what this build used (edits would otherwise pile up in it)
   await pruneCompileCache(config.root);
 
@@ -167,6 +174,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
               reviews: Object.fromEntries(
                 points.flatMap((p) => (p.id === undefined ? [] : [[p.id, p.file]])),
               ),
+              ...(share && shared ? { tags: shared.catalogTags(share, config.title) } : {}),
             }),
           ] as [string, string],
         ]),
@@ -181,6 +189,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ),
     ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
     ...mcpFiles,
+    ...(share && shared ? shared.sharePages(share, config.title, index) : []),
   ];
   if (check !== true) await writeOutput(config, output);
   // Read only by a build with the export addon: the others do not load the module
@@ -220,6 +229,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     coverage: config.coverage,
     visual: config.visual,
     index,
+    title: config.title,
+    share: shared === undefined ? undefined : share,
     files: output.map(([path]) => path).toSorted(),
     ms,
   };

@@ -24,6 +24,7 @@ also has a table of the props, made from the source.
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
 - `LocationButton`, `useCurrentLocation`: [Location](./location.md)
+- `PhotoCamera`, `CodeScanner`, `useCamera`, `readCodes`: [Camera](./camera.md)
 
 ## Choose something
 
@@ -43,6 +44,7 @@ also has a table of the props, made from the source.
 - `ErrorPage`, `ErrorArt`: [Feedback](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`, `LoadError`: [Feedback](./feedback.md#loading-and-failing-inside-a-component)
 - `InstallSteps`: [Installable web apps](../installable.md#offer-to-install)
+- `Guide`, `GuideTips`: [Guides on the screen](./guides.md)
 - `BusyArea`: [Feedback](./feedback.md#a-form-that-is-being-saved)
 - `Badge`, `Dot`, `Tooltip`: [Feedback](./feedback.md#a-state-in-a-word) and
   [Menus, dialogs and popovers](./overlays.md#a-few-words-more)
@@ -69,6 +71,7 @@ also has a table of the props, made from the source.
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
 - `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
 - `Image`, `Gallery`, `Carousel`, `Video`, `MiniWindowHost`: [Pictures and video](./media.md)
+- `QrCode`, `Barcode`, `qrCodeSvg`, `barcodeSvg`, `codeImage`, `qrCodeError`, `barcodeError`: [QR codes and barcodes](./codes.md)
 - `Keyboard`: [On-screen keyboard](./keyboard.md)
 
 ## Arrange the page

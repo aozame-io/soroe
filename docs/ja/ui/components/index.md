@@ -22,6 +22,7 @@
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 - `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
+- `PhotoCamera`、`CodeScanner`、`useCamera`、`readCodes`: [カメラ](./camera.md)
 
 ## 選ぶ {#choose-something}
 
@@ -41,6 +42,7 @@
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
 - `InstallSteps`: [インストールできる Web アプリ](../installable.md#offer-to-install)
+- `Guide`、`GuideTips`: [画面の上のガイド](./guides.md)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
@@ -67,6 +69,7 @@
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`: [切り抜きとプロフィール画像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`: [画像と動画](./media.md)
+- `QrCode`、`Barcode`、`qrCodeSvg`、`barcodeSvg`、`codeImage`、`qrCodeError`、`barcodeError`: [QR コードとバーコード](./codes.md)
 - `Keyboard`: [画面内キーボード](./keyboard.md)
 
 ## ページを組み立てる {#arrange-the-page}
@@ -91,4 +94,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 84153aa69239 -->
+<!-- translated from: 36e98a052319 -->

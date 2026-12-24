@@ -220,6 +220,7 @@ export * from './lib/indexCode';
 export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
+export * from './lib/indexCamera';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export * from './lib/indexDashboard';
 export * from './lib/indexDrag';
@@ -236,6 +237,7 @@ export { Rating, type RatingProps } from './lib/rating';
 export { Calculator, type CalculatorProps } from './lib/calculator';
 export * from './lib/indexTime';
 export * from './lib/indexDevice';
+export * from './lib/indexGuide';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
 export * from './lib/indexFrame';
@@ -258,4 +260,5 @@ export {
   type DeviceId,
   type DeviceKind,
 } from './lib/devices';
+export * from './lib/indexCodes';
 export * from './lib/indexShare';
