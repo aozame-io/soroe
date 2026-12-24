@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { FontViewerProps } from '../../packages/ui/jsx/index';
 import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, named, one } from '../stage';
+import { fakeFonts } from './fakeFonts';
 import { cmapOf, fontOf, FONTS, format12, WOFF2 } from './fontBytes';
 
 setupDom();
@@ -21,23 +22,7 @@ const realFetch = globalThis.fetch;
 beforeEach(() => {
   onPage.clear();
   refuses = false;
-  class FakeFace {
-    readonly family: string;
-    constructor(family: string) {
-      this.family = family;
-    }
-    load(): Promise<this> {
-      return refuses ? Promise.reject(new SyntaxError('not drawn')) : Promise.resolve(this);
-    }
-  }
-  Object.defineProperty(globalThis, 'FontFace', { value: FakeFace, configurable: true });
-  Object.defineProperty(document, 'fonts', {
-    configurable: true,
-    value: {
-      add: ({ family }: FakeFace) => onPage.add(family),
-      delete: ({ family }: FakeFace) => onPage.delete(family),
-    },
-  });
+  fakeFonts({ onPage, refuses: () => refuses });
 });
 afterEach(async () => {
   clear();

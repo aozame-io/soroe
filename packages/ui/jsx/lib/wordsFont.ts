@@ -38,6 +38,8 @@ export type FontWords = {
   fontFeatures: string;
   /** In place of the characters and the details of a file that was not looked into. */
   fontUnread: string;
+  /** The place of a comment that is about no single character. */
+  fontWhole: string;
   fontErrors: Readonly<Record<'missing' | 'network' | 'invalid', string>>;
 };
 
@@ -77,6 +79,7 @@ export const enFont: FontWords = {
   fontGlyphs: 'Glyphs',
   fontFeatures: 'Features',
   fontUnread: 'This browser cannot look into a WOFF2 file. The sample still shows the font.',
+  fontWhole: 'Whole font',
   fontErrors: {
     missing: 'The font was not found.',
     network: 'The font could not be loaded. Check the connection and try again.',
@@ -120,6 +123,7 @@ export const jaFont: FontWords = {
   fontGlyphs: 'グリフの数',
   fontFeatures: '機能',
   fontUnread: 'このブラウザーでは WOFF2 の中身を調べられません。見本は表示できます。',
+  fontWhole: 'フォント全体',
   fontErrors: {
     missing: 'フォントが見つかりません。',
     network: 'フォントを読み込めませんでした。接続を確かめて、もう一度試してください。',
@@ -163,6 +167,7 @@ export const zhHansFont: FontWords = {
   fontGlyphs: '字形数量',
   fontFeatures: '特性',
   fontUnread: '此浏览器无法查看 WOFF2 文件的内容，但示例仍可显示。',
+  fontWhole: '整个字体',
   fontErrors: {
     missing: '未找到字体。',
     network: '无法加载字体。请检查网络连接后重试。',

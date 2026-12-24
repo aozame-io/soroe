@@ -2,4 +2,5 @@
 export { fontFiles } from './fontFiles';
 export { FontViewer, type FontViewerProps } from './fontViewer';
 export type { FontAxis, FontInfo, FontStyle } from './fontFile';
+export type { FontPlace } from './useFontComments';
 export type { FontErrorKind, FontSource } from './useFontFile';

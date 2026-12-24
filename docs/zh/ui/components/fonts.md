@@ -49,6 +49,35 @@ const unpack = async (packed) => {
 
 `onError` 说明字体无法显示的原因：`missing`、`network` 或 `invalid`。
 
+## 评论 {#comments}
+
+传入 `comments` 后，可以对单个字符或整个字体发表评论：
+
+```tsx file=src/CommentedFont.tsx
+import { FontViewer, type CommentThread, type FontPlace } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function CommentedFont() {
+  const [threads, setThreads] = useState<CommentThread<FontPlace>[]>([]);
+  const onAdd = (words: string, place: FontPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([
+      ...threads,
+      { id, place, entries: [{ id, name: 'You', mine: true, text: words }] },
+    ]);
+  };
+  return <FontViewer src="/fonts/our-font.woff" comments={{ threads, onAdd }} />;
+}
+```
+
+- 选择一个字符，再按它下方的“评论”。显示字符时，评论列表中的加号作用相同；在示例和详细信息中，加号用于评论整个字体
+- `FontPlace` 包含 `character`，例如 `{ character: 'Q' }`；整个字体为 `{}`
+- 有未解决评论的字符，角上有标记。在列表中选择评论会转到对应的字符
+- 新字体中不再有该字符时，评论仍留在列表中，并会说明这一点
+- 传入 `comments` 后，查看器高 560 px，可以用 `className` 指定其他高度
+
+`comments` 的其他内容见[评论](./comments.md#what-the-app-gives)。
+
 ## 在文件预览中 {#in-a-file-preview}
 
 `fontFiles` 可以在 [`FilePreview`](./files.md#with-viewers) 中打开最大 50 MB 的字体：`viewers={[fontFiles]}`。
@@ -59,4 +88,4 @@ const unpack = async (packed) => {
 
 <!-- props: FontViewer -->
 
-<!-- translated from: 95df16c110e3 -->
+<!-- translated from: 80812591a334 -->

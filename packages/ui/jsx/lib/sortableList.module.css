@@ -43,3 +43,10 @@ button.handle {
 .buttons {
   display: inline-flex;
 }
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-s);
+  align-items: center;
+}

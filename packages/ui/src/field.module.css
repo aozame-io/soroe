@@ -264,6 +264,7 @@ select.input:not([multiple]):hover:not(:disabled) {
 }
 
 .option input {
+  flex: none; /* Beside a text of several lines too */
   margin: 0;
   accent-color: var(--soroe-accent-mark);
 }

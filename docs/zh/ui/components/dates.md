@@ -152,6 +152,8 @@ export default function Appointment() {
 没有 `today` 时，日历会标记设备上的今天。如果页面由服务器绘制，请传入用户所在地的今天，因为服务器可能在另一个时区：
 `today={todayIn('Asia/Tokyo')}`。
 
+日历的宽度与日期的排列一致。在手机上，`fill` 让它占满所在位置的宽度。
+
 <!-- props: Calendar RangeCalendar -->
 
 ## 节假日 {#holidays}
@@ -275,4 +277,4 @@ export default function MovableSchedule() {
 
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: 7e70e0959366 -->
+<!-- translated from: e9e9bdbd8bff -->

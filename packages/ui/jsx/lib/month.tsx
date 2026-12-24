@@ -48,6 +48,7 @@ export type MonthProps = Omit<LookProps, 'size'> & {
 };
 
 type OwnProps = {
+  fill?: boolean | undefined;
   /** The day whose month shows first. */
   first: string | undefined;
   isSelected: (day: string) => boolean;
@@ -138,7 +139,7 @@ export function Month(props: MonthProps & OwnProps) {
   const noted = noteOf?.(pointed ?? at);
   return (
     <div
-      {...lookOf(s['month'], { accent, className, style })}
+      {...lookOf(cx(s['month'], props.fill === true && s['is-fill']), { accent, className, style })}
       lang={locale}
       dir={directionOf(locale)}
     >
