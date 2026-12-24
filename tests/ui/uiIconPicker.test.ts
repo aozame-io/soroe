@@ -136,6 +136,13 @@ describe('the icon picker', () => {
     expect(all('[aria-pressed="true"]')).toEqual([]);
   });
 
+  test('a kept color is only ever a color, and loads no picture', async () => {
+    await picker({ value: { name: 'StarIcon', color: 'url(https://example.com/a.png)' } });
+    const styles = all('[class*="chip"]').map((el) => el.getAttribute('style') ?? '');
+    expect(styles.length).toBeGreaterThan(7);
+    expect(styles.filter((style) => /url|background:/u.test(style))).toEqual([]);
+  });
+
   test('a color that is not in the list is on the button for other colors', async () => {
     await picker({ defaultValue: { name: 'StarIcon', color: '#123456' } });
     expect(all('input[type="radio"][aria-label]:checked')).toEqual([]);
@@ -278,9 +285,13 @@ describe('the chosen icon', () => {
     expect(icon.querySelector('path')).not.toBeNull();
   });
 
-  test('without a style it has that of the theme, and a name that is not there draws nothing', async () => {
+  test('without a style, or with one that is none, it has that of the theme, and a name that is not there draws nothing', async () => {
     const icon = await picked({ name: 'StarIcon' });
     expect(icon.getAttribute('style')).not.toContain('--soroe-icon-');
+    clear();
+    const odd = await picked({ name: 'StarIcon', iconStyle: 'wavy' as Picked['iconStyle'] });
+    expect(odd.getAttribute('style')).toBe(icon.getAttribute('style'));
+    expect(odd.querySelector('path')).not.toBeNull();
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     clear();
     const unknown = await picked({ name: 'NoSuchIcon' });

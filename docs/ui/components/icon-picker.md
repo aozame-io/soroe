@@ -40,6 +40,9 @@ Before there is an icon, the picker keeps the style and the color for the one th
 Its drawings load when the first one shows, and its place stays empty until then. Give it a `label`
 where the icon says something by itself; else screen readers skip it.
 
+A kept value can be wrong, for example after an icon was renamed. A name that is no icon draws nothing,
+and a style that is none leaves the style of the theme.
+
 An icon that you know while you write the app does not need it: import that icon from `@soroe/icons`,
 and the app gets one drawing instead of all of them.
 

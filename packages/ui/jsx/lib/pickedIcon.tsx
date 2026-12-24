@@ -3,8 +3,8 @@
 import { svg } from '#icons/svg';
 import { useLayoutEffect, useState } from '#jsx';
 
-import { drawingOf, iconStyleVars, type IconValue } from './iconList';
-import { drawingsHere, loadDrawings, type IconDrawings } from './iconLoad';
+import { iconStyleVars, type IconValue } from './iconList';
+import { drawingsHere, drawnBy, loadDrawings, type IconDrawings } from './iconLoad';
 
 export type PickedIconProps = IconValue & {
   /** The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it. */
@@ -40,9 +40,10 @@ export function PickedIcon({ name, iconStyle, color, size, label, className }: P
       isShown = false;
     };
   }, []);
-  const key = drawingOf(name);
+  const { line, filled } =
+    drawings === undefined ? { line: '', filled: undefined } : drawnBy(drawings, name);
   const drawn = svg(
-    drawings?.LINE[key] ?? '',
+    line,
     {
       ...(size === undefined ? {} : { size }),
       ...(color === undefined ? {} : { color }),
@@ -51,7 +52,7 @@ export function PickedIcon({ name, iconStyle, color, size, label, className }: P
       ...(iconStyle === undefined ? {} : { style: iconStyleVars(iconStyle) }),
     },
     false,
-    drawings?.SOLID[key],
+    filled,
   );
   // The frameworks do not agree on what a function may return, but on what is in a tag
   return <>{drawn}</>;

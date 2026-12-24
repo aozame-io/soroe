@@ -33,6 +33,8 @@ export default function FolderIcon() {
 
 `PickedIcon` 接收这个值并绘制图标，大小与周围的文字相同，也可以用 `size` 指定。图形在第一个图标显示时加载，在此之前它的位置是空的。图标单独表达含义时请传入 `label`；否则屏幕阅读器会跳过它。
 
+保存的值可能会失效，例如图标改名之后。不存在的图标名称什么也不绘制，不存在的样式则保持主题的样式。
+
 编写应用时就已确定的图标不需要它：从 `@soroe/icons` 导入该图标，应用就只包含一个图形，而不是全部。
 
 <!-- props: PickedIcon -->
@@ -122,4 +124,4 @@ export function ServerIcon({ name, color }: { name: string; color: string }) {
 
 **尚未支持**：应用自己的图标，以及最近使用的图标列表。
 
-<!-- translated from: f49cdbe05343 -->
+<!-- translated from: b304d8378b90 -->

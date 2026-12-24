@@ -54,11 +54,15 @@ const LOOKS: Record<IconStyle, Look> = {
 
 /**
  * The variables of a style, on an icon or on an element around icons. Each style sets all of them, so
- * that it looks the same in a theme that has a style of its own.
+ * that it looks the same in a theme that has a style of its own. A style that is none, as a kept value
+ * may have, sets nothing and leaves that of the theme.
  */
 export const iconStyleVars = (style: IconStyle): Record<string, string> =>
   Object.fromEntries(
-    Object.entries(LOOKS[style]).map(([name, value]) => [`--soroe-icon-${name}`, String(value)]),
+    Object.entries(Object.hasOwn(LOOKS, style) ? LOOKS[style] : {}).map(([name, value]) => [
+      `--soroe-icon-${name}`,
+      String(value),
+    ]),
   );
 
 /** The name of the drawing of an icon: `StarIcon` → `star`. */

@@ -2,8 +2,8 @@
 /** @jsxImportSource #jsx */
 import { svg } from '#icons/svg';
 
-import { drawingOf, type ListedIcon } from './iconList';
-import type { IconDrawings } from './iconLoad';
+import type { ListedIcon } from './iconList';
+import { drawnBy, type IconDrawings } from './iconLoad';
 
 import s from './emojiPicker.module.css';
 
@@ -17,6 +17,10 @@ type Props = {
   /** The icon that is chosen. */
   chosen: string | undefined;
 };
+
+function Drawing({ line, filled }: ReturnType<typeof drawnBy>) {
+  return <>{svg(line, {}, false, filled)}</>;
+}
 
 /**
  * The icons of the picker, a button for each under the heading of its group. The picker listens for
@@ -47,12 +51,7 @@ export function IconCells({ id, sections, drawings, chosen }: Props) {
                 title={title}
                 data-icon={name}
               >
-                {svg(
-                  drawings.LINE[drawingOf(name)] ?? '',
-                  {},
-                  false,
-                  drawings.SOLID[drawingOf(name)],
-                )}
+                <Drawing {...drawnBy(drawings, name)} />
               </button>
             ))}
           </div>

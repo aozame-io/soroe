@@ -41,7 +41,7 @@ function OtherColor({
         title={otherColor}
         aria-label={isOn ? `${otherColor}: ${color}` : otherColor}
       >
-        <span className={s['chip']} style={isOn ? { background: color } : {}}>
+        <span className={s['chip']} style={isOn ? { backgroundColor: color } : {}}>
           {isOn ? null : <Icon name={PaletteIcon} size="s" />}
         </span>
       </button>
@@ -94,7 +94,7 @@ export function IconColors({ color, onColor, swatches, anyColor }: Props) {
               aria-label={title}
               onChange={() => onColor(value)}
             />
-            <span className={s['chip']} style={{ background: value }} />
+            <span className={s['chip']} style={{ backgroundColor: value }} />
           </label>
         ))}
       </span>

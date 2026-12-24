@@ -33,6 +33,8 @@ export default function FolderIcon() {
 
 `PickedIcon` は値を受け取ってアイコンを描きます。大きさは周りの文字と同じで、`size` で変えられます。絵は最初の 1 つが表示されるときに読み込み、それまでその場所は空いたままです。アイコンだけで意味を伝える所では `label` を渡します。渡さなければ、読み上げソフトはアイコンを読み飛ばします。
 
+保存した値は、アイコンの名前があとから変わったときなどに、合わなくなることがあります。アイコンにない名前では何も描かず、スタイルにない値ではテーマのスタイルのままにします。
+
 アプリを書く時点で決まっているアイコンに `PickedIcon` は要りません。`@soroe/icons` からそのアイコンを import すれば、アプリに入る絵は全部ではなく 1 つで済みます。
 
 <!-- props: PickedIcon -->
@@ -122,4 +124,4 @@ export function ServerIcon({ name, color }: { name: string; color: string }) {
 
 **未対応**: アプリが自分で用意したアイコン、最近使ったアイコンの一覧。
 
-<!-- translated from: f49cdbe05343 -->
+<!-- translated from: b304d8378b90 -->
