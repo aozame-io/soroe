@@ -14,7 +14,7 @@ export type Pages = {
   html: ReadonlyMap<Framework, string>;
   /** Opens the page. Without `isStarted` there is only the HTML of the server. */
   load: (framework: Framework, isStarted?: boolean) => Promise<void>;
-  /** Waits until what changed is drawn, and reads the JSON that the page writes into an element. */
+  /** Waits until what changed is drawn and nothing moves to its place any more, and reads the JSON that the page writes into an element. */
   read: (selector: string) => Promise<unknown>;
   close: () => Promise<void>;
 };
@@ -59,10 +59,15 @@ export async function openPages(): Promise<Pages> {
       await view.navigate(`${server.url.href}${framework}.html`);
     },
     read: async (selector) => {
-      // The frameworks draw after the event, in a later task
-      await view.evaluate(
-        'new Promise((r) => setTimeout(() => requestAnimationFrame(() => r(1)), 50))',
-      );
+      // The frameworks draw after the event, in a later task. Then what comes in has to be in its place. No longer
+      // than a second: a spinner has no end, and what is in a closed `<details>` never says that it is finished
+      await view.evaluate(`new Promise((r) => setTimeout(() => requestAnimationFrame(r), 50)).then(() => {
+        const moving = document.getAnimations().filter((one) => one.effect?.getComputedTiming().endTime !== Infinity);
+        return Promise.race([
+          Promise.allSettled(moving.map((one) => one.finished)),
+          new Promise((r) => setTimeout(r, 1000)),
+        ]).then(() => 1);
+      })`);
       const json: unknown = JSON.parse(
         await view.evaluate<string>(`document.querySelector('${selector}').textContent`),
       );
