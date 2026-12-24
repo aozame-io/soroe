@@ -28,6 +28,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [言語と国](./languages.md)
 - [アクセシビリティ](./accessibility.md)
 - [スマホとタブレット](./phones.md)
+- [インストールできる Web アプリ](./installable.md)
 
 ## コピーして使う画面
 

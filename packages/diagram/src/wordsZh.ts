@@ -134,6 +134,7 @@ export const zh: DiagramWords = {
   page: '页面',
   grid: '网格',
   gridSize: '网格间距',
+  whitePaper: '深色主题下也使用白纸',
   background: '背景',
   container: '容器',
   isIn: '所在容器',

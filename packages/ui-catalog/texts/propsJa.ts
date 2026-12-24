@@ -1659,6 +1659,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    'ダークテーマで図を描く紙。`theme` は暗い紙に合う色で、`white` は白い紙にファイルの色のまま描きます。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1789,9 +1791,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The text as it was sent.': '送ったときの文字。',
   'Told the new text, without the space around it. Not told for an empty one.':
     '前後の空白を除いた新しい文字を受け取ります。空のときは呼ばれません。',
-  'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
-  'The names of the buttons, in place of `Send` and `Cancel`.':
-    '`Send` と `Cancel` の代わりに使うボタンの名前。',
   'The code.': 'コードの文字。',
   'The name of the file, shown over it. It tells the language, and what the code is to a screen reader.':
     '上に出すファイル名。言語もこれで決まり、読み上げソフトはこの名前で読みます。',
@@ -1839,4 +1838,9 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '入れた箱と同じ高さになり、中でスクロールします。付けないと、変更点と同じ高さです。',
   'Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time.':
     'コードのブロックを描く関数。`@soroe/code` の `CodeViewer` などを使います。省いたときと何も返さないときは 1 色です。毎回描き直さないように、部品の外に置きます。',
+  'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
+  'The names of the buttons, in place of `Send` and `Cancel`.':
+    '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
 };

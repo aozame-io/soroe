@@ -1592,6 +1592,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    '深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1718,9 +1720,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The text as it was sent.': '发送时的文本。',
   'Told the new text, without the space around it. Not told for an empty one.':
     '接收去掉首尾空白的新文本。文本为空时不会调用。',
-  'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
-  'The names of the buttons, in place of `Send` and `Cancel`.':
-    '按钮的名称，代替 `Send` 和 `Cancel`。',
   'The code.': '代码文本。',
   'The name of the file, shown over it. It tells the language, and what the code is to a screen reader.':
     '显示在上方的文件名。它决定语言，也是屏幕阅读器读出的名称。',
@@ -1768,4 +1767,9 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '与所在的框一样高，并在内部滚动。否则与更改内容一样高。',
   'Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time.':
     '绘制代码块的函数，例如使用 `@soroe/code` 的 `CodeViewer`。省略或没有返回内容时，代码块为单色。请放在组件外面，以免每次都重新绘制文本。',
+  'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
+  'The names of the buttons, in place of `Send` and `Cancel`.':
+    '按钮的名称，代替 `Send` 和 `Cancel`。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
 };
