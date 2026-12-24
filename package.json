@@ -37,6 +37,10 @@
       "types": "./src/vitest.ts",
       "default": "./bin/vitest.js"
     },
+    "./playwright": {
+      "types": "./src/playwright.ts",
+      "default": "./bin/playwright.js"
+    },
     "./preact": "./src/renderers/preact.tsx",
     "./vue": "./src/renderers/vue.ts",
     "./svelte": "./src/renderers/svelte.ts",
