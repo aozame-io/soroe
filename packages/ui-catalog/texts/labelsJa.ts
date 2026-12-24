@@ -188,4 +188,11 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Autoplay: '自動で進む',
   Shape: '形',
   Corner: '隅',
+  Amount: '金額',
+  'Any Field': 'フォーカスのある欄へ',
+  Hiragana: 'ひらがな',
+  'Own Layout': '自分の配列',
+  Pin: '暗証番号',
+  Shuffled: '並びを混ぜる',
+  'Without Field': '入力欄なし',
 };

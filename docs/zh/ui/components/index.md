@@ -51,6 +51,7 @@
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `Image`、`Gallery`、`Carousel`、`MiniWindowHost`：[图片和视频](./media.md)
+- `Keyboard`：[屏幕键盘](./keyboard.md)
 
 ## 组织页面 {#arrange-the-page}
 
@@ -62,4 +63,4 @@
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 - `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`：[音乐](./music.md)
 
-<!-- translated from: 8eb1d569bde5 -->
+<!-- translated from: 6f7ce2a239ce -->

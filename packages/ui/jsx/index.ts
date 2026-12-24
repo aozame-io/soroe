@@ -297,3 +297,4 @@ export {
   type ParentLinkOptions,
 } from './lib/frameChannel';
 export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';
+export * from './lib/indexKeyboard';
