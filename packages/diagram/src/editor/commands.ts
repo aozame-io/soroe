@@ -5,16 +5,19 @@ import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
 import { routeFor } from '../file/fresh';
 import { richOf, type Page, type Shape, type Thing } from '../model';
-import type { Placed } from '../shapes/place';
+import { familyOf, type Placed } from '../shapes/place';
+import { spotOf } from '../shapes/tables';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
 import { containerAt, containing, rehomed, standingIn } from './containers';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
-import { continuedTo, inserted, moved, ordered, removed, type Place, type Side } from './edits';
+import { continuedTo, inserted, moved, ordered, type Place, type Side } from './edits';
 import { freshShape, sizeOf } from './newShapes';
 import { meant } from './picking';
+import { tableCommands } from './tableCommands';
+import { cleared, wholeTables } from './tableEdits';
 
 export type CommandOptions = {
   /** The size of the canvas on the screen. */
@@ -71,10 +74,17 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     if (ids.length > 0) editor.edit(() => page, { select: ids });
   };
 
+  /** The chosen cells, which stay when their texts are taken away. */
+  const tabled = (): string[] => {
+    const { family } = editor.scene();
+    return editor.selection().filter((id) => spotOf(family, family.byId.get(id)) !== undefined);
+  };
+
   return {
     ...arranging(editor),
     ...bendCommands(editor),
     ...containing(editor),
+    ...tableCommands(editor),
     show,
     order,
     add,
@@ -120,7 +130,7 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
       editor.set({ typing: id });
     },
     remove(): void {
-      editor.edit((page) => removed(page, editor.selection()), { select: [] });
+      editor.edit((page) => cleared(page, editor.selection()), { select: tabled() });
     },
     duplicate(): void {
       const page = editor.page();
@@ -149,7 +159,9 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
       show();
     },
     arrange(to: Place): void {
-      editor.edit((page) => ordered(page, editor.selection(), to));
+      editor.edit((page) =>
+        ordered(page, wholeTables(familyOf(page.things), editor.selection()), to),
+      );
     },
     /** A copy of the chosen shape beside it, with a line to it. */
     continue(side: Side, id = editor.selection()[0]): void {

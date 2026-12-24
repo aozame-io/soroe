@@ -44,6 +44,7 @@ function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean 
     commands.continue(way.side);
     return true;
   }
+  if (commands.stepInTable(way)) return true;
   const { grid, gridSize } = editor.page();
   // One step of the grid, and with Shift the finest one
   const step = event.shiftKey || !grid ? 1 : gridSize;

@@ -278,6 +278,21 @@ Without a mouse, choose a shape and pick its container under “Lies in” in th
 container, and has the side and the size of its title and the color below it. The size of a container does not follow
 what lies in it: make it larger yourself when you need room.
 
+## Tables
+
+The list of shapes has a table, one with a title, and one of lanes for a flow through several departments. The first
+press chooses the whole table, the next one a cell. Hold Shift and press another cell to choose all cells up to it.
+
+With the whole table chosen, the format panel has the number of its rows and columns, and a color goes to all cells.
+With cells chosen it has buttons that add, move, delete and select rows and columns, and that merge cells or split them
+again. A merged cell shows the text of its first cell; the others come back when it is split.
+
+Pull a cell at its right or lower edge to make its column or row larger, and the table grows with it. A table that is
+pulled itself shares its new size among its cells. Dragging a cell moves the whole table.
+
+Tab ends the writing in a cell and goes on in the next; after the last cell it adds a row. The arrow keys go from cell to
+cell, and Delete empties the cells that are chosen. Tables are written to `.drawio` files as diagrams.net has them.
+
 ## Pictures
 
 Paste a picture, let its file go over the drawing, or press “Picture from a file” in the list of shapes. PNG, JPEG,

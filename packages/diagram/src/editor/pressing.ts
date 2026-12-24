@@ -1,7 +1,6 @@
 /** What a press on the drawing begins: moving, resizing, turning, drawing a line or a frame, or moving the sheet. */
 import type { Drag, GestureOptions, Pressed } from '../canvas/gestures';
 import { isHandle } from '../canvas/handles';
-import { picked } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
 import { endAt } from '../model';
 import { bending, movingText } from './bending';
@@ -9,7 +8,7 @@ import type { Commands } from './commands';
 import { framing, linking, nearOf, reconnecting, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
 import { moving } from './moving';
-import { meant, thingAt } from './picking';
+import { chosenBy, meant, thingAt } from './picking';
 import { aimAt } from './ports';
 
 const isSide = (name: string | undefined): name is Side =>
@@ -85,7 +84,9 @@ export function beginPress(
     return {
       pan: true,
       tap() {
-        editor.select(found === undefined ? [] : picked(selection, found, at.shift));
+        editor.select(
+          found === undefined ? [] : chosenBy(editor.scene(), selection, found, { adds: at.shift }),
+        );
       },
     };
   return found === undefined ? framing(tools, at) : moving(tools, at, found);

@@ -14,7 +14,7 @@ import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { ContainerPart } from './containerPart';
 import type { Commands } from './editor/commands';
-import { withLook, withTextLook } from './editor/edits';
+import { lookSeen, withTableLook, withTableText } from './editor/tableLooks';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
 import { LayerRow, LayersPart } from './layersPart';
@@ -22,7 +22,9 @@ import { LayoutPart } from './layoutPart';
 import { dashName, DASHES } from './looks';
 import type { Look, Shape, TextLook } from './model';
 import { canRound } from './shapes/forms';
+import { CELL } from './shapes/tables';
 import { swatchesOf } from './swatches';
+import { TablePart } from './tablePart';
 
 import s from './panel.module.css';
 
@@ -34,7 +36,7 @@ function LookPart({
   shape,
 }: SomeProps & { look: Look; shape: Shape | undefined }) {
   const set = (change: Partial<Look>, group?: string): void => {
-    editor.edit((page) => withLook(page, ids, change), group === undefined ? {} : { group });
+    editor.edit((page) => withTableLook(page, ids, change), group === undefined ? {} : { group });
   };
   const colors = { swatches: swatchesOf(words.colorNames), swatchesLabel: words.swatches };
   return (
@@ -115,7 +117,7 @@ function TextPart({
   shape,
 }: SomeProps & { look: TextLook; shape: Shape | undefined }) {
   const set = (change: Partial<TextLook>, group?: string): void => {
-    editor.edit((page) => withTextLook(page, ids, change), group === undefined ? {} : { group });
+    editor.edit((page) => withTableText(page, ids, change), group === undefined ? {} : { group });
   };
   const aligns = [
     { to: 'left', icon: <AlignLeftIcon /> },
@@ -207,17 +209,24 @@ export function FormatPanel({ editor, commands, words }: PanelProps & { commands
     );
   const ids = editor.selection();
   const some = { editor, words, ids };
+  const look = shape === undefined ? first.look : lookSeen(editor.page(), shape);
+  const isCell = shape?.shape === CELL;
   return (
     <>
+      <TablePart commands={commands} words={words} />
       <ArrangePart commands={commands} words={words} />
       <LayoutPart commands={commands} words={words} />
       <LayerRow {...some} />
-      <LookPart {...some} look={first.look} shape={shape} />
+      <LookPart {...some} look={look} shape={shape} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />
-      {shape === undefined ? null : <ContainerPart {...some} commands={commands} shape={shape} />}
-      {shape !== undefined && chosen.length === 1 ? <PlacePart {...some} shape={shape} /> : null}
+      {shape === undefined || isCell ? null : (
+        <ContainerPart {...some} commands={commands} shape={shape} />
+      )}
+      {shape !== undefined && chosen.length === 1 && !isCell ? (
+        <PlacePart {...some} shape={shape} />
+      ) : null}
     </>
   );
 }

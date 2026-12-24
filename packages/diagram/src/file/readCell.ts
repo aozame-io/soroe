@@ -14,6 +14,7 @@ import {
   type TextLook,
   type Thing,
 } from '../model';
+import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { colorOf } from './color';
 import { readHtml } from './html';
@@ -183,6 +184,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
   const turns = TURNS.indexOf(find('direction') ?? '');
   if (turns > 0) params.push(['turns', turns]);
   if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);
+  if (find('tableRender') === 'collapsed') params.push([CELL_LINES, 1]);
   return {
     ...common,
     kind: 'shape',

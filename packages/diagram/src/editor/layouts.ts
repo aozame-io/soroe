@@ -7,6 +7,7 @@ import { organic } from '../layout/organic';
 import { circle, radial } from '../layout/round';
 import type { End, Line, Page, Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
+import { ROW } from '../shapes/tables';
 import { movedLine, patched, turnAround } from './edits';
 
 export const LAYOUTS = ['down', 'right', 'radial', 'circle', 'organic', 'apart'] as const;
@@ -38,7 +39,8 @@ export const canBeLaidOut = (thing: Thing | undefined): boolean =>
   thing?.kind === 'shape' &&
   !thing.locked &&
   thing.placed === undefined &&
-  thing.shape !== 'umlLifeline';
+  thing.shape !== 'umlLifeline' &&
+  thing.shape !== ROW;
 
 /** The corner of all together. */
 const cornerOf = (boxes: readonly Box[]): Point => {

@@ -58,6 +58,11 @@ const STYLES: Readonly<Record<string, string>> = {
   image: 'shape=image;html=1;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=0;',
   group: 'group;',
   swimlane: `swimlane;${WRAPS}`,
+  table:
+    'shape=table;startSize=0;container=1;collapsible=0;childLayout=tableLayout;tableRender=collapsed;',
+  tableRow:
+    'shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;strokeColor=inherit;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;',
+  partialRectangle: `shape=partialRectangle;${WRAPS}connectable=0;strokeColor=inherit;overflow=hidden;fillColor=none;pointerEvents=1;`,
 };
 export const LINE_STYLE =
   'edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;';
@@ -127,7 +132,7 @@ const DEFAULTS: Readonly<Record<string, StyleMap>> = Object.fromEntries(
     text: 'fillColor=none;strokeColor=none;align=left;verticalAlign=top;',
     edgeLabel: 'fillColor=none;strokeColor=none;fontSize=11;labelBackgroundColor=default;',
     group: 'fillColor=none;strokeColor=none;verticalAlign=top;',
-    swimlane: 'verticalAlign=top;fontStyle=1;startSize=23;',
+    swimlane: 'fontStyle=1;startSize=23;',
     line: 'strokeWidth=4;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=default;',
     image: 'fillColor=none;strokeColor=none;verticalAlign=top;verticalLabelPosition=bottom;',
     icon: 'fillColor=none;strokeColor=none;verticalAlign=top;verticalLabelPosition=bottom;',
@@ -160,6 +165,15 @@ export const PARAMS = [
   'jettyHeight',
   'width',
   'height',
+  // Of tables and their cells: which lines are drawn, and how far a merged cell reaches
+  'rowLines',
+  'columnLines',
+  'top',
+  'right',
+  'bottom',
+  'left',
+  'rowspan',
+  'colspan',
 ] as const;
 /** `1` when `size` is a length, and else it is a part of the width or height. */
 export const FIXED = 'fixedSize';

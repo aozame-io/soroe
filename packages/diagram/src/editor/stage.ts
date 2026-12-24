@@ -156,6 +156,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     done: () => {
       host.focus({ preventScroll: true });
     },
+    next: (id, by) => {
+      commands.typeNext(id, by);
+    },
   });
   const tools: DragTools = {
     editor,

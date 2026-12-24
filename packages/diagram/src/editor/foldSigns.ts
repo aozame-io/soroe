@@ -15,7 +15,7 @@ export function foldSigns({ scene, view, touch }: OverlayOptions): Mark[] {
     if (placed === undefined) return [];
     const { shape, box, rotation } = placed;
     if (!shape.container || !shape.foldable || isLocked(scene.family, shape)) return [];
-    const title = textBox(shape, box);
+    const title = textBox(placed);
     const room = Math.min(title.width, title.height) * view.scale;
     // Far away there is no room for it, and the panel folds as well
     if (room < 14) return [];

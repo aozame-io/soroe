@@ -16,6 +16,7 @@ import { toScreen, type View } from '../canvas/view';
 import { boundsOfAll, type Scene } from '../draw/scene';
 import { bendsOf } from '../lines/bends';
 import { cornersOn, type Placed } from '../shapes/place';
+import { spotOf } from '../shapes/tables';
 import { textSpot } from './bending';
 import type { Side } from './edits';
 import { foldSigns } from './foldSigns';
@@ -197,6 +198,14 @@ function handlesOf(options: OverlayOptions): Mark[] {
   const own = frameOf(scene, view, selection);
   if (own === undefined || !hasShape) return [];
   const around = roomy(own, touch);
+  const inTable = selection.filter((id) => spotOf(scene.family, scene.family.byId.get(id)));
+  // The right and the lower edge of a cell pull its column and its row
+  if (inTable.length > 0)
+    return selection.length > 1
+      ? []
+      : sizeHandles(around, touch).filter(({ attrs }) =>
+          ['e', 's', 'se'].includes(String(attrs['data-handle'])),
+        );
   if (selection.length > 1) return sizeHandles(around, touch);
   return [...sideArrows(around, touch), turnHandle(around, touch), ...sizeHandles(around, touch)];
 }

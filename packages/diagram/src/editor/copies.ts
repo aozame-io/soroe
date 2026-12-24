@@ -7,12 +7,14 @@ import { writeDrawio } from '../file/write';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf } from '../shapes/place';
 import { copied, inserted, moved, renamed } from './edits';
+import { wholeTables } from './tableEdits';
 
-/** The things that were chosen themselves, and not something they lie in. */
+/** The things that were chosen themselves, and not something they lie in. For a cell that is its table. */
 export function topmost(page: Page, ids: readonly string[]): string[] {
   const family = familyOf(page.things);
-  const chosen = new Set(ids);
-  return ids.filter((id) => {
+  const whole = wholeTables(family, ids);
+  const chosen = new Set(whole);
+  return whole.filter((id) => {
     const thing = family.byId.get(id);
     return thing !== undefined && !around(family, thing).some((outer) => chosen.has(outer.id));
   });
@@ -38,7 +40,7 @@ const within = (thing: Thing, parent: string): Thing => ({ ...thing, parent });
 function loose(page: Page, ids: readonly string[]): Thing[] {
   const family = familyOf(page.things);
   const top = new Set(topmost(page, ids));
-  const things = copied(page, ids);
+  const things = copied(page, [...top]);
   const coming = new Set(things.map((thing) => thing.id));
   const { lines, placed } = sceneOf(page, { measure: guessed, live: false });
   return things.map((thing) => {
