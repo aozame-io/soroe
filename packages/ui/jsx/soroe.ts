@@ -42,6 +42,7 @@ export {
   type MenuItemProps,
 } from './menu';
 export { Log, LogName, LogText, PanelHead } from './panel';
+export { ShareImage, type ShareImageProps } from './shareImage';
 export {
   Tab,
   TabList,

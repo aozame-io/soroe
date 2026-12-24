@@ -39,6 +39,9 @@ const ja = {
   'Saved as {name}': '「{name}」として保存しました',
   'Could not save: {error}': '保存できませんでした: {error}',
   'Start the dev server to save screens.': '画面を保存するには、開発サーバーで開いてください。',
+  '{title}, {place} of {count}': '{title}、{count} 件中 {place} 番目',
+  '{title}, {list}, {place} of {count}': '{title}、{list}、{count} 件中 {place} 番目',
+  '{title}, {list}': '{title}、{list}へ移動しました',
   'Drop a component here': 'ここにコンポーネントを置く',
   'Drawing the screen…': '画面を描画しています…',
 } as const;
@@ -84,6 +87,9 @@ const zhCn: Record<Text, string> = {
   'Saved as {name}': '已保存为“{name}”',
   'Could not save: {error}': '无法保存：{error}',
   'Start the dev server to save screens.': '要保存页面，请在开发服务器中打开。',
+  '{title}, {place} of {count}': '{title}，第 {place} 项，共 {count} 项',
+  '{title}, {list}, {place} of {count}': '{title}，{list}，第 {place} 项，共 {count} 项',
+  '{title}, {list}': '{title}，已移到{list}',
   'Drop a component here': '将组件拖到此处',
   'Drawing the screen…': '正在渲染页面…',
 };

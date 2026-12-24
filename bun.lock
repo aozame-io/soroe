@@ -188,6 +188,9 @@
     "packages/addon-compose": {
       "name": "@soroe/addon-compose",
       "version": "0.1.0-alpha.8",
+      "dependencies": {
+        "@soroe/ui": "workspace:*",
+      },
       "peerDependencies": {
         "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4",
       },

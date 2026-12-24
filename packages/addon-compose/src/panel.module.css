@@ -106,7 +106,7 @@
 }
 
 .button[draggable="true"],
-.layer[draggable="true"] {
+.layer[data-drag-handle] {
   cursor: grab;
 }
 
@@ -146,6 +146,19 @@
 .layer[aria-current="true"] {
   color: var(--soroe-accent-text);
   background: var(--soroe-accent-soft);
+}
+
+/* What follows the pointer is above the panel, as the eye sees it */
+.scroll > [data-drag-preview] > * {
+  background: var(--soroe-surface-raised);
+  border-radius: var(--soroe-radius-s);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+/* What it goes into when it is let go */
+.layer[data-drag-over] {
+  outline: 2px solid var(--soroe-accent-mark);
+  outline-offset: -2px;
 }
 
 .field {

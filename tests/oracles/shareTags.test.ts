@@ -3,7 +3,7 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record, string } from 'fast-check';
 
-import { fitText, linesOf } from '../../packages/ui/jsx/lib/shareText';
+import { fitText, linesOf } from '../../packages/ui/jsx/shareText';
 import { shareMarkdown, shareTagsHtml } from '../../packages/ui/src/shareTags';
 import { setupDom } from '../dom';
 import { oracle } from './oracle';
