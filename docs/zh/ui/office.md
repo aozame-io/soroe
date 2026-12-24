@@ -73,9 +73,35 @@ export default function Sales() {
 
 文档是一张随可用宽度变化的长页。会显示标题、带编号的列表、表格、图片、链接、脚注、汉字上方的注音和简单的公式。作者分页的地方有一条虚线。
 
-修订按全部接受来显示：添加的内容会出现，删除的内容不会。批注不显示。
+修订按全部接受来显示：添加的内容会出现，删除的内容不会。
 
 标题、列表和表格都是真正的元素，读屏软件可以据此移动。注释的编号通向注释，注释后面的箭头通回正文。
+
+## 评论 {#comments}
+
+传入 `comments` 后，可以对工作簿的单元格和文档的文字发表评论。与其他查看器一样，评论由应用保存。应用要提供什么、会收到什么，见[对文件的评论](./components/comments.md)。
+
+```tsx file=src/Review.tsx
+import { DocxViewer, type DocxPlace } from '@soroe/office/react';
+import type { CommentThread } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Review() {
+  const [threads, setThreads] = useState<CommentThread<DocxPlace>[]>([]);
+  const onAdd = (text: string, place: DocxPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([...threads, { id, place, entries: [{ id, name: 'You', mine: true, text }] }]);
+  };
+  return <DocxViewer src="/files/report.docx" label="Report" comments={{ threads, onAdd }} />;
+}
+```
+
+- 在工作簿中，选择一个单元格，再按表格下方的按钮。`XlsxPlace` 包含工作表的名称 `sheet`，以及按 Excel 的写法表示的单元格 `cell`，例如 `B12`。合并的单元格算作其中的第一个
+- 在文档中，选择文字后按旁边的按钮，或者先按列表中的加号，再点按段落。`DocxPlace` 包含 `block`，即段落、表格或注释从 1 开始的编号
+
+被评论的文字会和位置一起保存，所以换成较新的文件时，评论会跟着这些文字走。文字已不存在或被改动时，评论仍留在列表中，并会加以说明。在工作簿中，要等某个工作表打开过一次，才知道它的情况；工作表改名后，它的评论算作位置已不存在。
+
+评论与文件分开保存：不会读取 Excel 或 Word 保存在文件中的批注，也不会写入任何批注。
 
 ## 用于文件预览 {#in-a-preview-of-files}
 
@@ -103,8 +129,8 @@ export default function Preview({ files, open, onOpen }: Props) {
 ## 不显示的内容 {#what-is-not-shown}
 
 - 两者：文件指定的字体（文字使用应用的字体）、绘图、图表，以及 EMF、WMF 或 SVG 格式的图片
-- Excel 文件：图片、批注、条件格式的颜色、表格样式的条纹、筛选和分组。工作表中有图片或图表时，查看器会在下方说明没有显示
-- Word 文件：打印时的换行和分页、页眉和页脚、分栏，以及环绕图片的文字
+- Excel 文件：图片、保存在文件中的批注、条件格式的颜色、表格样式的条纹、筛选和分组。工作表中有图片或图表时，查看器会在下方说明没有显示
+- Word 文件：保存在文件中的批注、打印时的换行和分页、页眉和页脚、分栏，以及环绕图片的文字
 
 目前还没有查找和缩放。受密码保护的文件无法打开。
 
@@ -153,4 +179,4 @@ export default function Preview({ files, open, onOpen }: Props) {
 
 <!-- props: DocxViewerProps -->
 
-<!-- translated from: 7d07524debaa -->
+<!-- translated from: 9c68932312a9 -->

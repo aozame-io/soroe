@@ -12,8 +12,8 @@ const KEPT = join(ROOT, 'node_modules/.cache/soroe-packed-ui');
 const DAY = 86_400_000;
 
 /**
- * How long a hook that calls `installUi` may take. The files that need it wait for the one that packs, which took
- * about a minute in CI beside the other tests, and over two on a slow machine.
+ * How long a hook that packs `@soroe/ui`, or that calls `installUi`, may take. The files that need it wait for the one
+ * that packs, which took about a minute in CI beside the other tests, and over two on a slow machine.
  */
 export const PACK_TIME = 240_000;
 

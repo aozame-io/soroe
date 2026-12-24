@@ -1870,6 +1870,22 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
+  // FontViewer
+  'The font: its address, or the bytes of the file. TrueType, OpenType, WOFF or WOFF2.':
+    '字体的地址，或文件的字节。支持 TrueType、OpenType、WOFF 和 WOFF2。',
+  'The name of the viewer for screen readers. Left out, the name in the font.':
+    '供屏幕阅读器使用的查看器名称。省略时为字体中的名称。',
+  'The text to begin with. Left out, a sentence in the language of the app, or what the font has.':
+    '开始时显示的文字。省略时为应用语言的一句话，或字体包含的字符。',
+  'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
+    '在不向页面提供 WOFF2（Brotli）解压的浏览器（例如 Chrome）中用来解压的函数，可以来自 `brotli-dec-wasm` 这样的包。省略时，这些浏览器只显示示例。',
+  'The font is there: what is in it.': '字体加载完成时调用，得到它的内容。',
+  'The font could not be shown: `missing`, `network` or `invalid`.':
+    '字体无法显示时调用，原因是 `missing`、`network` 或 `invalid`。',
+  'The language of the names and numbers. Left out, the language of the app.':
+    '名称和数字所用的语言。省略时为应用的语言。',
+  'For its place on the page, such as the height: what does not fit scrolls.':
+    '用于它在页面上的位置，例如高度。放不下的部分会滚动。',
   'The text that is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -1946,6 +1962,50 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'The address. It becomes a link only when it is a web address or a path of your own site.':
+    '地址。只有网页地址或您自己网站的路径才会成为链接。',
+  'What the page calls itself. Left out, its address.': '页面自己的标题。省略时显示其地址。',
+  'What the page says is on it. A long one is cut off.': '页面对自身内容的说明。过长时会被截断。',
+  'The address of its picture. One that cannot be loaded is left out.':
+    '页面图片的地址。无法加载的图片不会显示。',
+  'What the picture shows, if the page says so.': '图片所展示的内容（如果页面提供了的话）。',
+  'The name of the site. The host of the address always stands beside it.':
+    '网站名称。旁边始终显示地址的主机名。',
+  'The address of the small sign of the site.': '网站小图标的地址。',
+  '`large` puts the picture above the words, `small` a square beside them.':
+    '`large` 把图片放在文字上方，`small` 在文字旁边放一张方形图片。',
+  'While the app is asking for the page: the address can be followed already.':
+    '应用正在请求页面信息时使用。此时地址已经可以打开。',
+  'At the end of the card: an `IconButton` that takes it away.':
+    '放在卡片末端的内容，例如移除卡片的 `IconButton`。',
+  '`_blank` opens the page in a new tab.': '`_blank` 会在新标签页中打开页面。',
+  'What the link is to your page, as in `<a rel>`: `nofollow ugc` for one that a visitor wrote.':
+    '链接与您页面的关系，与 `<a rel>` 相同。访客写的链接用 `nofollow ugc`。',
+  'What the page is called. A long one is written smaller, and cut when it is still too long.':
+    '页面标题。较长时会缩小，仍放不下时截断。',
+  'A sentence below it, for up to three lines.': '标题下面的说明，最多三行。',
+  'The name of the site or the app, at the bottom.': '显示在底部的网站或应用名称。',
+  'Its sign before the name, about 44 pixels high: an `<img>` with a width and a height. React and Preact take an `<svg>` too.':
+    '名称前的标志，高约 44 像素：写明宽和高的 `<img>`。React 和 Preact 也可以使用 `<svg>`。',
+  'A picture on the right: a whole address, or the file itself as a `data:` address.':
+    '右侧的图片：完整地址，或以 `data:` 地址写入的文件本身。',
+  '`cover` fills the box and cuts the edges, `contain` shows all of the picture.':
+    '`cover` 填满边框并裁掉边缘，`contain` 显示整张图片。',
+  'Your own color for the line above the title: `#0a7d55`.': '标题上方线条的颜色，例如 `#0a7d55`。',
+  'The typeface, where the page or the program that draws has one of yours: `Inter`.':
+    '字体名称，用于绘制图片的页面或程序已加载您自己字体的情况，例如 `Inter`。',
+  'What the page is called, without the name of the site.': '页面标题，不含网站名称。',
+  'The whole address of the page with its `https://`, without what only tracks or signs in the visitor.':
+    '页面的完整地址，以 `https://` 开头，不含仅用于跟踪或登录的参数。',
+  'What is on the page, in one or two sentences.': '用一两句话说明页面内容。',
+  'The picture of the card. 1200 by 630 fits most sites.': '卡片的图片。1200 × 630 适合多数网站。',
+  'The name of the site or the app.': '网站或应用的名称。',
+  'The language of the page: `ja`, `en-US`.': '页面的语言，例如 `ja`、`en-US`。',
+  '`article` for a post or a piece of news.': '文章或新闻使用 `article`。',
+  'On X: a `large` picture above the words, or a `small` square beside them. Left out, `large` with a picture.':
+    '在 X 上的显示方式：`large` 在文字上方显示大图，`small` 在旁边显示方形图。省略时，有图片即为 `large`。',
+  "The address of the page's oEmbed answer, for places that show the page itself.":
+    '页面 oEmbed 响应的地址，用于直接嵌入页面的网站。',
   'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
     '里面的内容：用 `dragList`、`dragItem` 和 `dropPlace` 标记的任何元素。需要用按钮拖动的项目里放一个 `DragHandle`。',
   'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':

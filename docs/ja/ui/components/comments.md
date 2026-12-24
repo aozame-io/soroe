@@ -75,6 +75,8 @@ export default function Prices({ text }: { text: string }) {
 
 [`FilePreview`](./files.md#with-viewers) で開くファイルでは、ビューアーを描く所で `comments` を渡します。例: `{ ...csvFiles, view: (text, file) => <CsvViewer text={text} label={file.name} comments={commentsOf(file)} /> }`
 
+[Excel と Word のビューアー](../office.md#comments)にも `comments` を渡せます。場所の形は、それぞれ別にあります。
+
 ## アプリが渡すもの {#what-the-app-gives}
 
 `comments` には、`threads` と、使う人ができることごとの関数を渡します。省いた関数のボタンは出ません。`threads` だけなら、コメントは読むだけになります。
@@ -212,4 +214,4 @@ export const found = place.quote && findQuote(newer, place.quote); // [32, 35]
 
 <!-- props: CommentOffer -->
 
-<!-- translated from: eeffa7883819 -->
+<!-- translated from: a543ea5e5046 -->
