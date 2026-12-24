@@ -1,0 +1,59 @@
+import { newDiagram, readDrawio, type Diagram } from '@soroe/diagram/preact';
+
+const box = (id: string, text: string, style: string, place: string): string =>
+  `<mxCell id="${id}" value="${text}" style="${style}html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry ${place} as="geometry"/></mxCell>`;
+const line = (id: string, from: string, to: string, text = '', style = ''): string =>
+  `<mxCell id="${id}" value="${text}" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;${style}" edge="1" parent="1" source="${from}" target="${to}"><mxGeometry relative="1" as="geometry"/></mxCell>`;
+
+const page = (name: string, cells: readonly string[]): string =>
+  `<diagram id="${name}" name="${name}"><mxGraphModel grid="1" gridSize="10"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram>`;
+
+const SIGN_IN = page('Sign in', [
+  box(
+    'start',
+    'Open the app',
+    'ellipse;fillColor=#d6e8fb;strokeColor=#1f5fbf;',
+    'x="60" y="20" width="140" height="60"',
+  ),
+  box('form', 'Email and password', 'rounded=1;', 'x="60" y="130" width="140" height="60"'),
+  box(
+    'right',
+    'Correct?',
+    'rhombus;fillColor=#fbf3c0;strokeColor=#8a6d00;',
+    'x="75" y="240" width="110" height="90"',
+  ),
+  box('code', 'Code from the phone', 'rounded=1;', 'x="280" y="255" width="140" height="60"'),
+  box(
+    'users',
+    'Users',
+    'shape=cylinder3;boundedLbl=1;size=12;fillColor=#e6defa;strokeColor=#6b3fc4;',
+    'x="310" y="120" width="80" height="80"',
+  ),
+  box(
+    'home',
+    'Home',
+    'ellipse;fillColor=#d8f0dc;strokeColor=#1e7a3c;',
+    'x="280" y="380" width="140" height="60"',
+  ),
+  line('a', 'start', 'form'),
+  line('b', 'form', 'right'),
+  line('c', 'form', 'users', 'look up', 'dashed=1;'),
+  line('d', 'right', 'code', 'yes'),
+  line('e', 'code', 'home'),
+  line('f', 'right', 'form', 'no', 'exitX=0;exitY=0.5;entryX=0;entryY=0.5;'),
+]);
+const TABLES = page('Tables', [
+  box('user', 'user', 'rounded=0;', 'x="40" y="40" width="120" height="60"'),
+  box('order', 'order', 'rounded=0;', 'x="280" y="40" width="120" height="60"'),
+  line(
+    'has',
+    'user',
+    'order',
+    '',
+    'startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=0;startFill=0;endSize=10;startSize=10;',
+  ),
+]);
+
+/** A flow of a sign-in, and a second page with two tables. */
+export const signIn: Diagram = await readDrawio(`<mxfile>${SIGN_IN}${TABLES}</mxfile>`);
+export const empty: Diagram = newDiagram();

@@ -1,0 +1,95 @@
+.carousel {
+  display: grid;
+  gap: var(--soroe-space-m);
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.count {
+  margin-inline-end: auto;
+  font-size: var(--soroe-text-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+}
+
+/* At an end there is nowhere to go, and the button keeps the focus */
+.arrow[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* The arrows point the way the row runs */
+.arrow:dir(rtl) > svg {
+  transform: scaleX(-1);
+}
+
+.track {
+  display: flex;
+  gap: var(--soroe-space-m);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--soroe-radius-m);
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+}
+
+.slide {
+  flex: none;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* 24px to press, a small circle to see */
+.dot {
+  display: grid;
+  place-items: center;
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-full);
+}
+
+.dot::before {
+  width: var(--soroe-space-m);
+  height: var(--soroe-space-m);
+  content: "";
+  border: 1px solid var(--soroe-text-muted);
+  border-radius: var(--soroe-radius-full);
+}
+
+.dot[aria-current="true"]::before {
+  background: var(--soroe-text);
+  border-color: var(--soroe-text);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}

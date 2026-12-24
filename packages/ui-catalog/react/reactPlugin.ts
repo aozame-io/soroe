@@ -18,6 +18,9 @@ const plugin: BunPlugin = {
     build.onResolve({ filter: /^#icon-runtime$/u }, () => ({
       path: join(import.meta.dir, '../../icons/src/runtime.react.ts'),
     }));
+    build.onResolve({ filter: /^#editing$/u }, () => ({
+      path: join(import.meta.dir, '../../markdown/src/editing.react.ts'),
+    }));
   },
 };
 export default plugin;

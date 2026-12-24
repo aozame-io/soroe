@@ -47,3 +47,10 @@ One thing: the link in step 2 is broken.
 
 [Click here](javascript:alert('hello')) to see what I mean.
 ![A photo of my cup](https://example.com/cup.jpg)`;
+
+/** What somebody is writing in the editor. */
+export const NOTE = `Tea for the meeting
+
+- Order **green tea**
+- Ask who wants *milk*
+- Wash the cups`;

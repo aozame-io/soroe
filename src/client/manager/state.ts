@@ -117,6 +117,8 @@ export type State = {
   actions: ActionLog[];
   play: { status: PlayStatus; steps: PlayStep[]; error?: string | undefined } | undefined;
   a11y: ({ mode: A11yMode } & A11yResults) | undefined;
+  /** The story was chosen, and has not said yet what it has: args, a play function, its code. */
+  awaited: boolean;
   error: { message: string; stack?: string | undefined } | undefined;
   renderMs: number | undefined;
   query: string;
@@ -169,6 +171,7 @@ export const state: State = {
   actions: [],
   play: undefined,
   a11y: undefined,
+  awaited: false,
   error: undefined,
   renderMs: undefined,
   query: '',

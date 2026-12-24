@@ -50,6 +50,8 @@ export default function Fields() {
 - `SearchField`: Escape empties it
 - `PasswordField`: a button shows what was typed. Set `autoComplete`, so that password managers know what to do
 - `CodeField`: the digits from an email or a message, in one field, so that they can be pasted and filled in
+- `PasswordStrength`: how strong a new password is while it is typed, below a `PasswordField`. See
+  [A new password](../screens/sign-in.md#a-new-password)
 
 Set `autoComplete` wherever the browser may know the answer: `name`, `email`, `street-address`. It saves typing, and WCAG asks for it.
 

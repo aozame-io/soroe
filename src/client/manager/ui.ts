@@ -1,4 +1,4 @@
-import { cx, h, icon, tabList, toggleClass } from '#ui';
+import { cx, h, hasClass, icon, tabList, toggleClass } from '#ui';
 
 import { t } from '../i18n';
 import { mustFind } from './dom';
@@ -50,6 +50,7 @@ export const iframe = h('iframe', {
 export function setCanvasLoading(loading: boolean): void {
   toggleClass(iframe, s['is-loading'], loading);
 }
+export const isCanvasBlank = (): boolean => hasClass(iframe, s['is-loading']);
 setCanvasLoading(true);
 /** Over the canvas while comparing: the story before the change, and the slider (./compare.ts). */
 export const compareLayer = h('div', { class: c['layer'], hidden: true });
@@ -63,6 +64,8 @@ export const deviceArt = h('div', { class: s['device-art'] });
 export const turnBox = h('div', { class: s['turn-box'] }, deviceArt, frameWrap);
 export const frameBox = h('div', { class: s['frame-box'] }, turnBox, viewportHandles);
 export const canvas = h('div', { class: s['canvas'] }, frameBox);
+/** Over the canvas while it is waited for (./canvas/canvasLoading.ts). */
+export const canvasSign = h('div', { class: s['canvas-sign'] });
 /** The size fields above the canvas (./viewportFrame.tsx draws them). */
 export const viewportBar = h('div');
 export const banner = h('div', { class: s['banner'], role: 'alert', hidden: true });
@@ -106,7 +109,7 @@ export const main = h(
   'main',
   { class: s['main'] },
   toolbar,
-  h('div', { class: s['canvas-area'] }, canvasBars, canvas, pageOverCanvas, banner),
+  h('div', { class: s['canvas-area'] }, canvasBars, canvas, canvasSign, pageOverCanvas, banner),
   resizer,
   panel,
 );
