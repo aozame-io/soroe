@@ -54,6 +54,7 @@ export function createMinimap(host: HTMLElement, editor: Editor, screen: () => S
     paint(frame, mark('svg', { viewBox }, [mark('rect', { ...sight(), 'data-part': 'sight' })]));
   };
   const drawAll = (): void => {
+    Object.assign(host.dataset, { paper: editor.isPlain() ? 'white' : 'theme' });
     const scene = editor.scene();
     area = areaOf(scene, sight());
     page = editor.page().id;

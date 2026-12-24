@@ -21,11 +21,13 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [Markdown 编辑器](./markdown-editor.md)
 - [富文本编辑器](./rich-text-editor.md)
 - [PDF 查看器](./pdf.md)
+- [代码与更改](./code.md)
 - [绘图编辑器](./diagram.md)
 - [绘图应用](./diagram-app.md)
 - [语言和地区](./languages.md)
 - [无障碍](./accessibility.md)
 - [手机和平板](./phones.md)
+- [可安装的网页应用](./installable.md)
 
 ## 可复制的页面
 
@@ -47,6 +49,8 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [导航](./components/navigation.md)
 - [数据](./components/data.md)
 - [文件](./components/files.md)
+- [CSV 和 JSON 查看器](./components/viewers.md)
+- [对文件的评论](./components/comments.md)
 - [仪表盘](./components/dashboards.md)
 - [聊天](./components/chat.md)
 - [与助手对话](./components/assistant.md)
@@ -55,6 +59,7 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [表情符号选择器](./components/emoji.md)
 - [录音](./components/recorder.md)
 - [语音对话](./components/voice.md)
+- [当前位置](./components/location.md)
 - [布局](./components/layout.md)
 - [内嵌框架](./components/frames.md)
 - [图片和视频](./components/media.md)
@@ -66,4 +71,4 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [时钟与计时器](./components/time.md)
 - [计算器](./components/calculator.md)
 
-<!-- translated from: f136820d9686 -->
+<!-- translated from: 1f63967efea3 -->

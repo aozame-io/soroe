@@ -5,7 +5,7 @@ also has a table of the props, made from the source.
 
 ## Do something
 
-- `Button`, `ButtonLink`, `ButtonGroup`, `IconButton`, `ToggleButton`, `CopyButton`: [Buttons](./buttons.md)
+- `Button`, `ButtonLink`, `ButtonGroup`, `IconButton`, `ToggleButton`, `CopyButton`, `useCopy`: [Buttons](./buttons.md)
 - `Menu`, a button with a list of actions: [Menus, dialogs and popovers](./overlays.md#a-list-of-actions)
 - `CommandPalette`, all actions by name: [Menus, dialogs and popovers](./overlays.md#all-actions-by-name)
 - `Tool`, `ToolButton`, `ToolMenu`, `ToolSelect`, `ToolSeparator`: [Toolbars](./toolbars.md)
@@ -23,6 +23,7 @@ also has a table of the props, made from the source.
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
+- `LocationButton`, `useCurrentLocation`: [Location](./location.md)
 
 ## Choose something
 
@@ -41,6 +42,7 @@ also has a table of the props, made from the source.
 - `DownloadList`, `DownloadStatus`, `useDownloads`, `readFile`, `saveFile`: [Feedback](./feedback.md#downloads)
 - `ErrorPage`, `ErrorArt`: [Feedback](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`, `LoadError`: [Feedback](./feedback.md#loading-and-failing-inside-a-component)
+- `InstallSteps`: [Installable web apps](../installable.md#offer-to-install)
 - `BusyArea`: [Feedback](./feedback.md#a-form-that-is-being-saved)
 - `Badge`, `Dot`, `Tooltip`: [Feedback](./feedback.md#a-state-in-a-word) and
   [Menus, dialogs and popovers](./overlays.md#a-few-words-more)
@@ -57,7 +59,9 @@ also has a table of the props, made from the source.
 ## Show data
 
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
-- `FileBrowser`, `FilePreview`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
+- `FileBrowser`, `FilePreview`, `FileContent`, `FileThumbnail`, `SelectionBar`: [Files](./files.md)
+- `CsvViewer`, `JsonViewer`, `SheetView`: [Viewers for CSV and JSON](./viewers.md)
+- `CommentArea`, `CommentPin`, `CommentToggle`, `CommentOffer`, `useComments`, `quoteAt`, `findQuote`: [Comments on files](./comments.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Dashboard`: [Dashboards](./dashboards.md)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)

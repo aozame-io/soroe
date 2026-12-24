@@ -3,12 +3,15 @@ import type { Words } from './words';
 import { jaAssistant } from './wordsAssistant';
 import { jaCalc } from './wordsCalc';
 import { jaChat } from './wordsChat';
+import { jaComments } from './wordsComments';
 import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
+import { jaDevice } from './wordsDevice';
 import { jaDownloads } from './wordsDownloads';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaFiles } from './wordsFiles';
+import { jaInstall } from './wordsInstall';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMessages } from './wordsMessages';
@@ -16,18 +19,23 @@ import { jaMusic } from './wordsMusic';
 import { paletteJa } from './wordsPalette';
 import { jaTime } from './wordsTime';
 import { jaVideo } from './wordsVideo';
+import { jaViewers } from './wordsViewers';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
   ...jaMessages,
   ...jaCrop,
+  ...jaComments,
   ...jaAssistant,
   ...jaEmoji,
   ...jaVoice,
+  ...jaViewers,
   ...jaMusic,
   ...jaFiles,
+  ...jaInstall,
   ...jaDashboard,
+  ...jaDevice,
   ...jaDownloads,
   ...jaMedia,
   ...jaVideo,
@@ -67,8 +75,6 @@ export const ja: Words = {
   menu: 'メニュー',
   skipToContent: '本文へ移動',
   cancel: 'キャンセル',
-  copy: 'コピー',
-  copied: 'コピーしました',
   done: '完了',
   move: (title) => `${title}を移動`,
   moveUp: '上へ',

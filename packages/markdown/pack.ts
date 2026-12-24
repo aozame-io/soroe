@@ -11,6 +11,7 @@ import { generateDtsBundle } from 'dts-bundle-generator';
 import reader from 'marked/package.json' with { type: 'json' };
 
 import { FRAMEWORKS, SOURCES, type Framework } from '../ui/build';
+import { onlyUsed } from '../ui/dtsImports';
 import { buildMarkdown } from './build';
 import own from './package.json' with { type: 'json' };
 
@@ -52,7 +53,7 @@ async function declarations(
     { preferredConfigPath: config },
   );
   if (dts === undefined) throw new Error(`no declarations for ${framework}`);
-  return dts.replaceAll('#jsx/', `${SOURCES[framework]}/`);
+  return onlyUsed(dts.replaceAll('#jsx/', `${SOURCES[framework]}/`));
 }
 
 /** The declarations of the two ways in: all parts but the rich text editor, and that one. */

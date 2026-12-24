@@ -158,10 +158,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '名字就写在旁边：屏幕阅读器不必读两遍。',
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
     '这是什么，供屏幕阅读器使用。较长的内容可用键盘滚动。',
-  'What is copied.': '要复制的内容。',
   'Else `Copy`.': '省略时为 `Copy`。',
   'Shown, and said, once it is done: `Copied`.': '完成后显示并朗读的文字：`Copied`。',
-  'When the browser does not allow it.': '浏览器不允许时。',
   'The least width of a column. As many as fit stand next to each other.':
     '列的最小宽度。能放下几列就并排几列。',
   'What changes in it is read at once. Keep it on the page while it is empty.':
@@ -1037,7 +1035,35 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
   'Called once when the moment comes while the page is open.':
     '页面打开期间那个时刻到来时调用一次。',
+  // CommentArea
+  'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
+    '图钉尖端所指的位置。省略时，它位于文字行内，例如放在一行代码旁边。',
+  'The comments on a file, for the `comments` of a viewer. What is left out cannot be done: with `threads` alone they can only be read. Each function may return a promise: until it is over the buttons wait, and if it is rejected the viewer says so and keeps what was written.':
+    '对文件的评论，用于查看器的 `comments`。省略的函数对应的操作无法进行：只有 `threads` 时，评论只能阅读。每个函数都可以返回 Promise：完成之前按钮会等待；如果被拒绝，查看器会说明失败，并保留已写的文字。',
+  'Beside the end of the selected text.': '选中文字末尾旁边的位置。',
+  'The comments, as the app gave them to the viewer. Without them only the file is drawn.':
+    '应用传给查看器的评论。没有时只绘制文件。',
+  'What `useComments` gives. The marks in the file use the same.':
+    '`useComments` 返回的值。文件中的标记也使用同一个值。',
+  'A place in words: `Page 3`, `Line 12`. Without a thread it is that of a new comment.':
+    '用文字表示的位置：`Page 3`、`Line 12`。没有传入讨论串时，是新评论的位置。',
+  'Where a thread is in the file, as a number: the list is in this order. Left out, as the app gives them.':
+    '讨论串在文件中的位置，用数字表示：列表按此排序。省略时按应用给出的顺序。',
+  'Whether what a thread was about is gone from the file. It stays in the list, which says so.':
+    '评论所针对的内容是否已不在文件中。这样的讨论串仍留在列表里，并会加以说明。',
+  'A thread was chosen in the list: bring its place into sight.':
+    '在列表中选择了一个讨论串时调用：请让它的位置进入视野。',
+  'The button for a new comment was pressed. Call `state.start` with what is selected in the file, or `state.pick(true)` to have the person point at it.':
+    '按下新评论按钮时调用。用文件中选中的内容调用 `state.start`，或调用 `state.pick(true)` 让用户指出位置。',
+  'What to do while pointing: `Press where the comment goes.`':
+    '指出位置期间显示的提示。例如：`Press where the comment goes.`',
+  'A place that needs no pointing, for the keyboard: the page, the chosen cell.':
+    '无需指点即可评论的位置，供键盘用户使用：当前页面、选中的单元格。',
+  'The file. It gets the height and the width that the list leaves.':
+    '文件。它使用列表之外剩余的宽度和高度。',
   // PdfViewer
+  'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    '对文件的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
   'What the file is, in a few words: the name of the viewer for screen readers.':
@@ -1484,6 +1510,14 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '切换到其他文件时收到它的 id；关闭时为 `undefined`。',
   'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
     '文件的内容，按种类返回 `Image`、`Video`、`PdfViewer` 等。无法显示的文件不返回任何内容，这时会显示该种类的图标和一句话。',
+  'What opens the files that `children` returns nothing for, by the ends of their names. The first that fits is used.':
+    '用来打开 `children` 没有返回内容的文件，按扩展名选择，使用第一个匹配的。',
+  'Where the `viewers` get a file from: its address, a function that fetches it, or a `Blob`.':
+    '`viewers` 从哪里获取文件：地址、获取文件的函数或 `Blob`。',
+  'The file. Another `id` is read anew.': '要显示的文件。`id` 改变时会重新读取。',
+  'Its address, what fetches it, or the file itself.':
+    '文件的地址、获取文件的函数，或文件本身（`Blob`）。',
+  'What shows it.': '显示内容的查看器。',
   'The buttons at the top, such as to download and to share.': '顶部的按钮，例如下载和共享。',
   'Left out, it is told from the end of the name. A folder has to say `folder`.':
     '省略时根据名称末尾的扩展名判断。文件夹必须写 `folder`。',
@@ -1580,8 +1614,12 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
+  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
+    '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    '深色主题下的纸张：`theme` 使用深色纸张和与之相配的颜色，`white` 使用白纸和文件中的颜色。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1708,9 +1746,119 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The text as it was sent.': '发送时的文本。',
   'Told the new text, without the space around it. Not told for an empty one.':
     '接收去掉首尾空白的新文本。文本为空时不会调用。',
+  'The code.': '代码文本。',
+  'The name of the file, shown over it. It tells the language, and what the code is to a screen reader.':
+    '显示在上方的文件名。它决定语言，也是屏幕阅读器读出的名称。',
+  'The language, when no `name` tells it: `tsx`, `python`. Without either the text has one color.':
+    '无法从 `name` 得知时的语言：`tsx`、`python`。两者都没有时，文本为单色。',
+  'What the code is, for screen readers, when `name` does not say it.':
+    '当 `name` 不能说明时，告诉屏幕阅读器这是什么代码。',
+  '`false` leaves the numbers out, as for a few lines in a chat.':
+    '`false` 时不显示行号，例如聊天中的几行代码。',
+  'The number of the first line, for a piece from the middle of a file.':
+    '第一行的行号，用于文件中间的一段。',
+  'Lines to point out: `[3, [8, 12]]`.': '要标出的行：`[3, [8, 12]]`。',
+  'Scrolls to this line, and to another one when it changes.':
+    '滚动到这一行；值改变时滚动到新的行。',
+  'Breaks long lines at the edge from the start. The user can change it with the button.':
+    '从一开始就在边缘换行。用户可以用按钮切换。',
+  '`false` leaves out the bar with the name and the buttons.':
+    '`false` 时不显示带有名称和按钮的栏。',
+  'More buttons for the bar.': '添加到栏中的按钮。',
+  'Something of yours before the number of a line, such as a mark or a small button.':
+    '放在行号前的内容，例如标记或小按钮。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
+    '与所在的框一样高，并在内部滚动。否则与代码一样高。',
+  'The text before the change.': '更改前的文本。',
+  'The text after it.': '更改后的文本。',
+  'In place of the two texts: what `git diff` or `diff -u` wrote, of one file or of several.':
+    '代替两段文本：`git diff` 或 `diff -u` 的输出，可以包含一个或多个文件。',
+  'The name of the file, shown over the changes. It tells the language. A patch says the names itself.':
+    '显示在更改上方的文件名，并决定语言。补丁本身带有文件名。',
+  'The language, when no name tells it: `tsx`, `python`.':
+    '无法从名称得知时的语言：`tsx`、`python`。',
+  'What the changes are, for screen readers, when `name` does not say it.':
+    '当 `name` 不能说明时，告诉屏幕阅读器这是什么更改。',
+  'One column (`unified`), or before and after side by side (`split`). The user can change it. In a narrow place it is always one column.':
+    '单列（`unified`），或更改前后左右并排（`split`）。用户可以切换。在较窄的地方始终是单列。',
+  'So many lines that did not change stay around each change. The others wait behind a button. `Infinity` shows all.':
+    '每处更改前后保留多少未更改的行。其余的行用按钮展开。`Infinity` 显示全部。',
+  'Breaks long lines at the edge from the start, in one column. Side by side they always break.':
+    '单列时从一开始就在边缘换行。左右并排时始终换行。',
+  '`false` leaves out the bar with the name, the counts and the buttons.':
+    '`false` 时不显示带有名称、行数和按钮的栏。',
+  'Something of yours before the numbers of a line, such as a mark or a small button.':
+    '放在一行的行号前的内容，例如标记或小按钮。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the changes.':
+    '与所在的框一样高，并在内部滚动。否则与更改内容一样高。',
+  'Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time.':
+    '绘制代码块的函数，例如使用 `@soroe/code` 的 `CodeViewer`。省略或没有返回内容时，代码块为单色。请放在组件外面，以免每次都重新绘制文本。',
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
+  'The text that is copied, or a function that makes it once the button is pressed.':
+    '要复制的文本，或在按下按钮时生成文本的函数。',
+  'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
+    '要复制的图片：文件、地址，或生成文件的函数。会以 PNG 格式复制。如果同时传入 `text`，粘贴的地方会使用它能显示的那一个。',
+  'Told when it is on the clipboard.': '放进剪贴板后调用。',
+  'Told what the browser said when nothing was copied, and what that means: `denied`, `unsupported` or `failed`. The words are shown here already.':
+    '没能复制时，接收浏览器返回的错误和它的原因：`denied`、`unsupported` 或 `failed`。原因的文字已由此组件显示。',
+  "Other words for the reasons: `{ unsupported: 'Select the address and copy it.' }`.":
+    "替换各个原因的文字：`{ unsupported: 'Select the address and copy it.' }`。",
+  'Asks for the best the device can do, such as GPS. It takes longer and uses more of the battery.':
+    '使用设备最精确的方式，例如 GPS。需要更长时间，也更耗电。',
+  'How many seconds it may take after the person allowed it: 15.':
+    '用户允许之后最多等待多少秒：15。',
+  'Takes a location that is at most so many seconds old, without measuring again: 0.':
+    '如果已有不早于这个秒数的位置，就直接使用，不再重新测量：0。',
+  'Another way to find it, in place of the browser: for a test, or for an app in a shell of its own.':
+    '代替浏览器获取位置的方式：用于测试，或运行在自有外壳中的应用。',
+  'Told where the device is. Nothing is sent: the app decides what to do with it.':
+    '接收设备的位置。不会发送到任何地方，如何使用由应用决定。',
+  'Told why there is no location. The words are shown here already.':
+    '接收没有得到位置的原因。原因的文字已由此组件显示。',
+  "Other words for the reasons: `{ denied: 'Type your address below.' }`.":
+    "替换各个原因的文字：`{ denied: 'Type your address below.' }`。",
+  'Else `Use current location`.': '省略时为 `Use current location`。',
+  'Said to screen readers once it is found: `Location found`.':
+    '找到之后屏幕阅读器读出的文字：`Location found`。',
+  'As in `Button`.': '与 `Button` 相同。',
+  'What is in the file: its text, not its address.': '文件的文本内容，不是它的地址。',
+  'What the file is, in a few words: the name of the table for screen readers.':
+    '用几个词说明这是什么文件：读屏软件读出的表格名称。',
+  'What is between the cells. Left out, it is told from the first rows: `,`, a tab, `;` or `|`.':
+    '单元格之间的分隔符。不传时根据开头几行判断：`,`、制表符、`;` 或 `|`。',
+  '`false` when the first row is data too. The columns are then called A, B, C.':
+    '第一行也是数据时传 `false`。各列命名为 A、B、C。',
+  '`false` takes away the field that searches the rows.': '传 `false` 可去掉搜索行的输入框。',
+  'What is in the file: its text, not its address. Several values on a line each (JSON Lines) are fine too. For a value of your program give `JSON.stringify(value)`.':
+    '文件的文本内容，不是它的地址。每行一个值（JSON Lines）也可以。程序中的值请传入 `JSON.stringify(value)`。',
+  'What the file is, in a few words: the name of the tree for screen readers.':
+    '用几个词说明这是什么文件：读屏软件读出的树的名称。',
+  'How many levels are open at first, else 1.': '最初展开的层数，默认为 1。',
+  '`false` takes away the field that searches keys and values.':
+    '传 `false` 可去掉搜索键和值的输入框。',
+  'The texts of the cells, row by row; or how many rows there are and a function that gives a text.':
+    '按行排列的单元格文本；或者行数加上一个返回文本的函数。',
+  'What stands in front of a row, else its number from 1.':
+    '行首显示的文字，默认为从 1 开始的编号。',
+  'The height of the rows in pixels, or of each one. With 0 a row is hidden. Else 28.':
+    '行高（像素），也可以逐行指定。为 0 时隐藏该行。默认为 28。',
+  'Draws what is in a cell, in place of its text.': '绘制单元格的内容，代替文本。',
+  'The look of a cell: its color, its lines, how its text is aligned.':
+    '单元格的外观：颜色、边框和文字对齐方式。',
+  'Cells that are one. Rows and columns count from 0.': '合并的单元格。行和列从 0 开始计数。',
+  'The first rows and columns that stay in sight. Not where they would take more than half of it.':
+    '始终可见的前几行和前几列。如果会占去一半以上的可见区域，则不固定。',
+  'Light in the dark theme too, for cells that bring their own colors.':
+    '在深色主题中也保持浅色，用于自带颜色的单元格。',
+  'Words to mark in the cells.': '在单元格中标记的词语。',
+  'Which column the rows are sorted by, for the arrow in its head.':
+    '行按哪一列排序，用于标题中的箭头。',
+  'The head of a column was pressed. Without it the heads only name the columns.':
+    '点击列标题时调用。不传时，标题只显示列名。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     '地址。只有网页地址或您自己网站的路径才会成为链接。',
   'What the page calls itself. Left out, its address.': '页面自己的标题。省略时显示其地址。',

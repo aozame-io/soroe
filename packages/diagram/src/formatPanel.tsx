@@ -10,6 +10,7 @@ import {
 } from '#icons';
 import { Choice, ToolButton } from '#soroe-ui';
 
+import { AboutPart } from './aboutPart';
 import { ArrangePart } from './arrangePart';
 import { BendPart } from './bendPart';
 import { ContainerPart } from './containerPart';
@@ -20,7 +21,7 @@ import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from '
 import { LayerRow, LayersPart } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { dashName, DASHES } from './looks';
-import type { Look, Shape, TextLook } from './model';
+import { SKETCH_FILLS, type Look, type Shape, type TextLook } from './model';
 import { canRound } from './shapes/forms';
 import { CELL } from './shapes/tables';
 import { swatchesOf } from './swatches';
@@ -104,7 +105,25 @@ function LookPart({
             {words.shadow}
           </Choice>
         )}
+        <Choice
+          type="checkbox"
+          checked={look.sketch !== undefined}
+          onChange={(on: boolean) => set({ sketch: on ? { fill: 'hachure' } : undefined })}
+        >
+          {words.sketch}
+        </Choice>
       </div>
+      {shape === undefined || look.sketch === undefined ? null : (
+        <ChooseRow
+          label={words.sketchFill}
+          value={look.sketch.fill}
+          options={SKETCH_FILLS.map((fill) => [fill, words.sketchFills[fill]])}
+          onChange={(to) => {
+            const fill = SKETCH_FILLS.find((one) => one === to) ?? 'hachure';
+            set({ sketch: { ...look.sketch, fill } });
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -227,6 +246,7 @@ export function FormatPanel({ editor, commands, words }: PanelProps & { commands
       {shape !== undefined && chosen.length === 1 && !isCell ? (
         <PlacePart {...some} shape={shape} />
       ) : null}
+      {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
     </>
   );
 }

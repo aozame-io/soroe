@@ -114,7 +114,12 @@
   cursor: grabbing;
 }
 
-/* The drawing is on white paper in both themes: its colors are those of the file, chosen for paper */
+/* The colors of the drawing are light-dark() pairs (draw/dark.ts), so the scheme of the theme chooses them. On white paper it is light */
+.canvas[data-paper="white"],
+.map[data-paper="white"] {
+  color-scheme: light;
+}
+
 .paper,
 .over {
   position: absolute;
@@ -126,12 +131,34 @@
 .paper {
   /* stylelint-disable-next-line soroe/token-values -- under the focus line of the drawing, and only inside it (isolation) */
   z-index: -1;
-  /* stylelint-disable-next-line soroe/token-values -- paper, in both themes */
-  background: #fff;
+  /* stylelint-disable-next-line soroe/token-values -- paper, the dark one as in draw/dark.ts */
+  background: light-dark(#fff, #1a1a1a);
+}
+
+/* What moves along lines (draw/flow.ts, which has the same rule for files) */
+@keyframes flow {
+  from {
+    stroke-dashoffset: var(--flow);
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas[data-flow="on"] .paper [data-flow] {
+    animation: flow var(--time) linear var(--wait) infinite var(--way);
+  }
 }
 
 .paper [data-thing] {
   cursor: move;
+}
+
+/* Looked at only, over something with a link */
+.canvas[data-link] .paper [data-thing] {
+  cursor: pointer;
 }
 
 .canvas[data-tool="line"] .paper [data-thing],
@@ -143,24 +170,24 @@
 .paper [data-part="grid"],
 .paper [data-part="grid-wide"] {
   fill: none;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  stroke: #eef0f3;
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  stroke: light-dark(#eef0f3, #242426);
   stroke-width: 1px;
 }
 
 .paper [data-part="grid-wide"] {
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  stroke: #dcdfe5;
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  stroke: light-dark(#dcdfe5, #333438);
 }
 
-/* What lies over the drawing is on white paper too: --ink is one blue for both themes */
+/* What lies over the drawing is on its paper too */
 .over {
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  --ink: #2a5bd7;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  --guide: #c2257f;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  --paper: #fff;
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  --ink: light-dark(#2a5bd7, #7ba0ff);
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  --guide: light-dark(#c2257f, #f27ab8);
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  --paper: light-dark(#fff, #1a1a1a);
 
   pointer-events: none;
 }
@@ -266,16 +293,16 @@
   margin: 0;
   overflow: hidden;
   line-height: 1.2;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  color: #111;
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  color: light-dark(#111, #eee);
   overflow-wrap: break-word;
   white-space: pre-wrap;
   resize: none;
   user-select: text;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  outline: 2px solid #2a5bd7;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  background: #fff;
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  outline: 2px solid light-dark(#2a5bd7, #7ba0ff);
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  background: light-dark(#fff, #1a1a1a);
   border: 0;
   border-radius: var(--soroe-radius-s);
 }
@@ -368,10 +395,10 @@
 }
 
 .map {
-  /* stylelint-disable-next-line soroe/token-values -- the drawing is on white paper, in both themes */
-  --paper: #fff;
-  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
-  --ink: #2a5bd7;
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  --paper: light-dark(#fff, #1a1a1a);
+  /* stylelint-disable-next-line soroe/token-values -- on paper, not on a panel */
+  --ink: light-dark(#2a5bd7, #7ba0ff);
 
   position: absolute;
   inset-block-end: var(--soroe-space-s);

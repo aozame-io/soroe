@@ -15,6 +15,7 @@ import type { Look, Page, Shape, Thing } from '../model';
 import { formOf } from './forms';
 import { isLane, paramsOf } from './lanes';
 import { mapped, type Path } from './path';
+import type { Said } from './saying';
 
 export type Placed = {
   readonly shape: Shape;
@@ -23,6 +24,8 @@ export type Placed = {
   readonly rotation: number;
   /** The lines around a cell of a table, which it has together with its neighbors. */
   readonly edges?: Edges | undefined;
+  /** What it says, when that is not what is written in it. */
+  readonly said?: Said | undefined;
 };
 
 /** How one side of a cell is drawn. */

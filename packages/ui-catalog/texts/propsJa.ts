@@ -164,11 +164,9 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '隣に名前が書いてあります。読み上げソフトが 2 回読まずに済みます。',
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
     '何のコードか。読み上げソフト用です。長いものはキーボードでスクロールします。',
-  'What is copied.': 'コピーするもの。',
   'Else `Copy`.': '省くと `Copy` です。',
   'Shown, and said, once it is done: `Copied`.':
     '終わったときに画面に出て、読み上げられる言葉。例: `Copied`',
-  'When the browser does not allow it.': 'ブラウザーが許さなかったとき。',
   'The least width of a column. As many as fit stand next to each other.':
     '列の最小の幅。入るだけ横に並びます。',
   'What changes in it is read at once. Keep it on the page while it is empty.':
@@ -1086,7 +1084,35 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
   'Called once when the moment comes while the page is open.':
     'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
+  // CommentArea
+  'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
+    'ピンの先が指す位置。省くと、コードの行の横に置くときのように、文字の並びの中に出ます。',
+  'The comments on a file, for the `comments` of a viewer. What is left out cannot be done: with `threads` alone they can only be read. Each function may return a promise: until it is over the buttons wait, and if it is rejected the viewer says so and keeps what was written.':
+    'ファイルへのコメント。ビューアーの `comments` に渡します。省いた関数の操作はできず、`threads` だけなら読むだけになります。どの関数も Promise を返せます。終わるまでボタンは待ち、拒否されると、ビューアーは失敗を知らせて書いた文章を残します。',
+  'Beside the end of the selected text.': '選んだ文字の終わりの横の位置。',
+  'The comments, as the app gave them to the viewer. Without them only the file is drawn.':
+    'アプリがビューアーに渡したコメント。無ければファイルだけを描きます。',
+  'What `useComments` gives. The marks in the file use the same.':
+    '`useComments` が返す値。ファイルの中の印にも同じものを渡します。',
+  'A place in words: `Page 3`, `Line 12`. Without a thread it is that of a new comment.':
+    '場所を表す言葉。`Page 3` や `Line 12` のように書きます。スレッドが渡されないときは、新しいコメントの場所です。',
+  'Where a thread is in the file, as a number: the list is in this order. Left out, as the app gives them.':
+    'スレッドがファイルのどこにあるかを表す数。一覧はこの順に並びます。省くと、アプリが渡した順です。',
+  'Whether what a thread was about is gone from the file. It stays in the list, which says so.':
+    'コメントを付けた部分がファイルから無くなったかどうか。無くなったスレッドも一覧に残り、そのことを表示します。',
+  'A thread was chosen in the list: bring its place into sight.':
+    '一覧でスレッドが選ばれたときに呼ばれます。その場所が見えるようにします。',
+  'The button for a new comment was pressed. Call `state.start` with what is selected in the file, or `state.pick(true)` to have the person point at it.':
+    '新しいコメントのボタンが押されたときに呼ばれます。ファイルの中で選ばれている部分を渡して `state.start` を呼ぶか、`state.pick(true)` を呼んで場所を指してもらいます。',
+  'What to do while pointing: `Press where the comment goes.`':
+    '場所を指してもらう間に出す案内。例: `Press where the comment goes.`',
+  'A place that needs no pointing, for the keyboard: the page, the chosen cell.':
+    '指さなくても付けられる場所。キーボードで使う人のためのもので、今のページや選んでいるセルを渡します。',
+  'The file. It gets the height and the width that the list leaves.':
+    'ファイルの表示。一覧を除いた残りの幅と高さを使います。',
   // PdfViewer
+  'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    'ファイルへのコメント。アプリが保存しているスレッドと、新しいコメントや返信などを受け取る関数を渡します。省くと、コメントの機能は何も出ません。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
   'What the file is, in a few words: the name of the viewer for screen readers.':
@@ -1546,6 +1572,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '別のファイルに移るときに、その id が渡されます。閉じるときは `undefined` です。',
   'What is in the file, by its kind: an `Image`, a `Video`, a `PdfViewer`. Return nothing for one that cannot be shown: its sign and a few words stand there then.':
     'ファイルの中身。種類に合わせて `Image`、`Video`、`PdfViewer` などを返します。見せられないファイルでは何も返しません。その種類の印と短い文が代わりに出ます。',
+  'What opens the files that `children` returns nothing for, by the ends of their names. The first that fits is used.':
+    '`children` が何も返さなかったファイルを開くもの。拡張子に合う最初の 1 つを使います。',
+  'Where the `viewers` get a file from: its address, a function that fetches it, or a `Blob`.':
+    '`viewers` に渡すファイルの取り込み元。URL、取り込む関数、`Blob` のどれかを返します。',
+  'The file. Another `id` is read anew.': '見せるファイル。`id` が変わると読み直します。',
+  'Its address, what fetches it, or the file itself.':
+    'ファイルの URL、取り込む関数、またはファイルそのもの（`Blob`）。',
+  'What shows it.': '中身を見せるビューアー。',
   'The buttons at the top, such as to download and to share.':
     '上に並べるボタン。ダウンロードや共有などです。',
   'Left out, it is told from the end of the name. A folder has to say `folder`.':
@@ -1647,8 +1681,12 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
   'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
+  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
+    'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
+  'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
+    'ダークテーマで図を描く紙。`theme` は暗い紙に合う色で、`white` は白い紙にファイルの色のまま描きます。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1779,9 +1817,121 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The text as it was sent.': '送ったときの文字。',
   'Told the new text, without the space around it. Not told for an empty one.':
     '前後の空白を除いた新しい文字を受け取ります。空のときは呼ばれません。',
+  'The code.': 'コードの文字。',
+  'The name of the file, shown over it. It tells the language, and what the code is to a screen reader.':
+    '上に出すファイル名。言語もこれで決まり、読み上げソフトはこの名前で読みます。',
+  'The language, when no `name` tells it: `tsx`, `python`. Without either the text has one color.':
+    '`name` から分からないときの言語。`tsx`、`python` など。どちらも無いと 1 色で表示します。',
+  'What the code is, for screen readers, when `name` does not say it.':
+    '読み上げソフトに伝える、何のコードかの説明。`name` で分からないときに渡します。',
+  '`false` leaves the numbers out, as for a few lines in a chat.':
+    '`false` にすると行番号を出しません。チャットの数行のコードなどに。',
+  'The number of the first line, for a piece from the middle of a file.':
+    '最初の行の番号。ファイルの途中だけを出すときに使います。',
+  'Lines to point out: `[3, [8, 12]]`.': '印を付ける行。`[3, [8, 12]]` のように書きます。',
+  'Scrolls to this line, and to another one when it changes.':
+    'この行までスクロールします。値を変えると、変えた先の行へ動きます。',
+  'Breaks long lines at the edge from the start. The user can change it with the button.':
+    '最初から長い行を端で折り返します。使う人はボタンで切り替えられます。',
+  '`false` leaves out the bar with the name and the buttons.':
+    '`false` にすると、名前とボタンのバーを出しません。',
+  'More buttons for the bar.': 'バーに足すボタン。',
+  'Something of yours before the number of a line, such as a mark or a small button.':
+    '行番号の前に置くもの。印や小さいボタンなど。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
+    '入れた箱と同じ高さになり、中でスクロールします。付けないと、コードと同じ高さです。',
+  'The text before the change.': '変更前の文章。',
+  'The text after it.': '変更後の文章。',
+  'In place of the two texts: what `git diff` or `diff -u` wrote, of one file or of several.':
+    '2 つの文章の代わりに渡す、`git diff` か `diff -u` の出力。複数のファイルが入っていてもかまいません。',
+  'The name of the file, shown over the changes. It tells the language. A patch says the names itself.':
+    '変更点の上に出すファイル名。言語もこれで決まります。パッチには名前が入っています。',
+  'The language, when no name tells it: `tsx`, `python`.':
+    '名前から分からないときの言語。`tsx`、`python` など。',
+  'What the changes are, for screen readers, when `name` does not say it.':
+    '読み上げソフトに伝える、何の変更かの説明。`name` で分からないときに渡します。',
+  'One column (`unified`), or before and after side by side (`split`). The user can change it. In a narrow place it is always one column.':
+    '1 列（`unified`）か、変更前と変更後を左右に並べる（`split`）か。使う人が切り替えられます。狭い場所ではいつも 1 列です。',
+  'So many lines that did not change stay around each change. The others wait behind a button. `Infinity` shows all.':
+    '変更の前後に残す、変わっていない行の数。ほかの行はボタンで開きます。`Infinity` で全部出ます。',
+  'Breaks long lines at the edge from the start, in one column. Side by side they always break.':
+    '1 列のとき、最初から長い行を端で折り返します。左右に並べるときはいつも折り返します。',
+  '`false` leaves out the bar with the name, the counts and the buttons.':
+    '`false` にすると、名前、行数、ボタンのバーを出しません。',
+  'Something of yours before the numbers of a line, such as a mark or a small button.':
+    '行の番号の前に置くもの。印や小さいボタンなど。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the changes.':
+    '入れた箱と同じ高さになり、中でスクロールします。付けないと、変更点と同じ高さです。',
+  'Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time.':
+    'コードのブロックを描く関数。`@soroe/code` の `CodeViewer` などを使います。省いたときと何も返さないときは 1 色です。毎回描き直さないように、部品の外に置きます。',
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  'The text that is copied, or a function that makes it once the button is pressed.':
+    'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
+  'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
+    'コピーする画像。ファイル、アドレス、ファイルを作る関数のどれかを渡します。PNG にしてコピーします。`text` も渡すと、貼り付ける先が表示できるほうを使います。',
+  'Told when it is on the clipboard.': 'クリップボードに入ったときに呼ばれます。',
+  'Told what the browser said when nothing was copied, and what that means: `denied`, `unsupported` or `failed`. The words are shown here already.':
+    'コピーできなかったときに、ブラウザーが返したエラーと、その理由（`denied`、`unsupported`、`failed` のどれか）を受け取ります。理由の文はこの部品がもう出しています。',
+  "Other words for the reasons: `{ unsupported: 'Select the address and copy it.' }`.":
+    "理由ごとの文を変えます。例: `{ unsupported: 'Select the address and copy it.' }`",
+  'Asks for the best the device can do, such as GPS. It takes longer and uses more of the battery.':
+    'GPS など、端末でいちばん正確な方法で調べます。時間がかかり、電池も多く使います。',
+  'How many seconds it may take after the person allowed it: 15.':
+    '使う人が許可してから、何秒まで待つか。省くと 15 です。',
+  'Takes a location that is at most so many seconds old, without measuring again: 0.':
+    'この秒数より新しい位置があれば、調べ直さずに使います。省くと 0 です。',
+  'Another way to find it, in place of the browser: for a test, or for an app in a shell of its own.':
+    'ブラウザーの代わりに現在地を調べる方法。テストや、独自の枠の中で動くアプリに使います。',
+  'Told where the device is. Nothing is sent: the app decides what to do with it.':
+    '現在地を受け取ります。どこにも送らないので、何に使うかはアプリが決めます。',
+  'Told why there is no location. The words are shown here already.':
+    '現在地が分からなかった理由を受け取ります。理由の文はこの部品がもう出しています。',
+  "Other words for the reasons: `{ denied: 'Type your address below.' }`.":
+    "理由ごとの文を変えます。例: `{ denied: 'Type your address below.' }`",
+  'Else `Use current location`.': '省くと `Use current location` です。',
+  'Said to screen readers once it is found: `Location found`.':
+    '見つかったときに読み上げソフトが読む言葉。例: `Location found`',
+  'As in `Button`.': '`Button` と同じです。',
+  'What is in the file: its text, not its address.':
+    'ファイルの中身のテキスト。アドレスではありません。',
+  'What the file is, in a few words: the name of the table for screen readers.':
+    '何のファイルかを短く表す言葉。読み上げソフトに伝わる表の名前になります。',
+  'What is between the cells. Left out, it is told from the first rows: `,`, a tab, `;` or `|`.':
+    'セルを区切る文字。渡さなければ最初の数行から判断します。`,`、タブ、`;`、`|` に対応しています。',
+  '`false` when the first row is data too. The columns are then called A, B, C.':
+    '1 行目もデータのときは `false`。列の名前は A、B、C になります。',
+  '`false` takes away the field that searches the rows.':
+    '`false` にすると、行を検索する欄がなくなります。',
+  'What is in the file: its text, not its address. Several values on a line each (JSON Lines) are fine too. For a value of your program give `JSON.stringify(value)`.':
+    'ファイルの中身のテキスト。アドレスではありません。1 行に 1 つずつ値を書いたもの（JSON Lines）でもかまいません。プログラムの中の値は `JSON.stringify(value)` で渡します。',
+  'What the file is, in a few words: the name of the tree for screen readers.':
+    '何のファイルかを短く表す言葉。読み上げソフトに伝わるツリーの名前になります。',
+  'How many levels are open at first, else 1.': '最初に開いておく段の数。渡さなければ 1。',
+  '`false` takes away the field that searches keys and values.':
+    '`false` にすると、キーと値を検索する欄がなくなります。',
+  'The texts of the cells, row by row; or how many rows there are and a function that gives a text.':
+    'セルの文字を行ごとに並べた配列。または、行の数と、セルの文字を返す関数。',
+  'What stands in front of a row, else its number from 1.':
+    '行の先頭に出す文字。渡さなければ 1 から数えた番号。',
+  'The height of the rows in pixels, or of each one. With 0 a row is hidden. Else 28.':
+    '行の高さ（ピクセル）。関数を渡すと行ごとに決められます。0 の行は隠れます。渡さなければ 28。',
+  'Draws what is in a cell, in place of its text.': '文字の代わりに、セルの中身を描きます。',
+  'The look of a cell: its color, its lines, how its text is aligned.':
+    'セルの見た目。色、罫線、文字のそろえ方を決めます。',
+  'Cells that are one. Rows and columns count from 0.': '結合したセル。行と列は 0 から数えます。',
+  'The first rows and columns that stay in sight. Not where they would take more than half of it.':
+    'スクロールしても残す、最初の行と列の数。見えている範囲の半分より大きくなるときは固定しません。',
+  'Light in the dark theme too, for cells that bring their own colors.':
+    'ダークテーマでも表を明るいままにします。自分の色を持つセルに使います。',
+  'Words to mark in the cells.': 'セルの中で印を付ける言葉。',
+  'Which column the rows are sorted by, for the arrow in its head.':
+    '行を並べ替えている列。見出しの矢印に使います。',
+  'The head of a column was pressed. Without it the heads only name the columns.':
+    '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
   'The address. It becomes a link only when it is a web address or a path of your own site.':
     'アドレス。Web のアドレスか、自分のサイトのパスのときだけリンクになります。',
   'What the page calls itself. Left out, its address.':

@@ -57,6 +57,9 @@ export type ViewerOptions = {
   labels: ViewerLabels;
   /** `false` leaves the links of the pages out. */
   links?: boolean | undefined;
+  /** The text of a page is on the page, in this element; and what a page showed is gone. */
+  onText?: (index: number, text: HTMLElement) => void;
+  onGone?: (index: number) => void;
   onState: (state: ViewerState) => void;
   onError?: (error: PdfError) => void;
 };

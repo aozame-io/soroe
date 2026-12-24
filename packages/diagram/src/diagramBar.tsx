@@ -10,6 +10,8 @@ import {
   MoveIcon,
   PanelLeftIcon,
   PanelRightIcon,
+  PauseIcon,
+  PlayIcon,
   PointerIcon,
   RedoIcon,
   SearchIcon,
@@ -18,23 +20,30 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from '#icons';
-import { useId } from '#jsx';
+import { useId, useState } from '#jsx';
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton, ToolSeparator } from '#soroe-ui';
 
 import type { DownloadKind } from './downloads';
 import type { ToolName } from './editor/editor';
 import type { Stage } from './editor/stage';
+import type { OwnShape } from './file/library';
 import { formatOf } from './file/open';
+import { FromTemplate } from './fromTemplate';
 import { FromText } from './fromText';
-import { percentOf, type DiagramWords } from './words';
+import type { Thing } from './model';
+import { languageOf, percentOf, type DiagramWords } from './words';
 
 import s from './diagram.module.css';
+
+const hasFlow = (thing: Thing): boolean => thing.kind === 'line' && thing.flow !== undefined;
 
 export type DiagramBarProps = {
   stage: Stage | undefined;
   words: DiagramWords;
   locale: string;
   readOnly: boolean;
+  /** The drawings to begin with that the app brings. */
+  templates: readonly OwnShape[];
   /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
   narrow: boolean;
   shapes: boolean;
@@ -64,6 +73,8 @@ export function DiagramBar(props: DiagramBarProps) {
   const isDrawio = editor !== undefined && formatOf(editor.diagram()) === 'drawio';
   const files: readonly DownloadKind[] = isDrawio ? ['drawio', 'json'] : ['json', 'drawio'];
   const fromTextId = useId();
+  const fromTemplateId = useId();
+  const [asked, setAsked] = useState(false);
   const between = narrow ? null : <ToolSeparator />;
   const tool = (name: ToolName, label: string, icon: typeof MoveIcon) => {
     const Icon = icon;
@@ -91,6 +102,11 @@ export function DiagramBar(props: DiagramBarProps) {
         {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
         {readOnly ? null : (
           <>
+            <MenuItem
+              title={words.fromTemplate}
+              opens={fromTemplateId}
+              onClick={() => setAsked(true)}
+            />
             <MenuItem title={words.fromText} opens={fromTextId} />
             <MenuSeparator />
           </>
@@ -176,6 +192,13 @@ export function DiagramBar(props: DiagramBarProps) {
           pressed={props.map}
           onClick={props.onMap}
         />
+        {editor?.page().things.some(hasFlow) === true ? (
+          <ToolButton
+            icon={state?.still === true ? <PlayIcon /> : <PauseIcon />}
+            label={state?.still === true ? words.flowOn : words.flowOff}
+            onClick={() => editor.set({ still: state?.still !== true })}
+          />
+        ) : null}
         <ToolButton icon={<SearchIcon />} label={words.search} onClick={props.onSearch} />
       </span>
       {readOnly ? null : (
@@ -187,7 +210,19 @@ export function DiagramBar(props: DiagramBarProps) {
             pressed={format}
             onClick={props.onFormat}
           />
-          {stage === undefined ? null : <FromText id={fromTextId} stage={stage} words={words} />}
+          {stage === undefined ? null : (
+            <>
+              <FromTemplate
+                id={fromTemplateId}
+                stage={stage}
+                words={words}
+                language={languageOf(locale)}
+                own={props.templates}
+                shown={asked}
+              />
+              <FromText id={fromTextId} stage={stage} words={words} />
+            </>
+          )}
         </>
       )}
     </div>

@@ -78,6 +78,24 @@ export default function OpenPlan() {
 
 > 扩展名 `.soroe` 在第一个版本发布之前可能改变。
 
+## 模板 {#templates}
+
+“文件”菜单的“从模板创建”中有 15 种可以作为起点的图：业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。
+
+用 `templates` 可以添加应用自己的模板，它们排在最前面。`drawing` 是 `.drawio` 文件的文本，只使用其中的第一页。
+
+```tsx file=src/OurTemplates.tsx
+import { DiagramEditor, diagramFromText, writeDiagram } from '@soroe/diagram/react';
+
+const answer = diagramFromText(`flowchart LR
+  ask[Question] --> look[Look it up] --> tell[Answer]`);
+const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
+
+export default function OurTemplates() {
+  return <DiagramEditor label="New diagram" templates={templates} />;
+}
+```
+
 ## 从文本生成图 {#from-a-text}
 
 “文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。文本本身不会保留。可以使用的文本有：
@@ -140,7 +158,7 @@ const svg = drawSvg(diagram);
 - 图形库中的图形（例如云服务的图标）画成带文字的矩形
 - 文件内含的图片会显示。只有链接的图片不会去获取
 - 含有多种样式的文字（例如其中一个词是粗体），在这里编辑后会变成一种样式
-- 手绘风格和公式画成普通的图形和文字
+- 公式画成普通的文字
 
 ## 使用鼠标 {#with-a-mouse}
 
@@ -186,6 +204,18 @@ const svg = drawSvg(diagram);
 新画的线会绕开图形。在从 `.drawio` 文件打开的图中，新画的线则是直角线，因为 diagrams.net 没有这种线：在那里，绕开图形的线会显示为直角线，直接穿过中间的图形。所选的走向会保存在文件中，用本编辑器再次打开时，线又会绕开图形。
 
 线可以穿过组合和生命线，也不会避开两端图形所在的容器，以及两端图形里面的内容。
+
+## 流动的线 {#lines-on-which-something-moves}
+
+在格式面板的“流动”中选择虚线、圆点或圆环，它们就会沿着线移动，表示流向。“反向流动”会把方向反过来。文件中的写法与 diagrams.net 相同；文件里写明的时间、圆点的数量和大小都会照用。
+
+图上方的“停止流动”按钮会让所有移动停下来。如果系统设置了减少动态效果，则一开始就不会移动。SVG 文件中也会移动，并遵循同一设置。在 PNG 文件和打印件中，圆点静止在线上。
+
+## 手绘风格的图形 {#hand-drawn-shapes}
+
+选中格式面板中的“手绘风格”后，图形或线会用略不整齐的笔画来画。“填充方式”决定内部怎么填充：斜线、交叉斜线、之字形、之字形线条、虚线、圆点或纯色。除纯色外，都能透过图形看到后面的内容。同一个图形每次画出来都一样，文字保持不变。
+
+在 `.drawio` 文件中，这就是 diagrams.net 的草图样式，但每一笔与那里并不相同。填充线的间距、角度和粗细，以及笔画抖动的程度，都取自文件。较早的漫画样式画成普通的图形。
 
 ## 对齐、组合与图层 {#lining-up-groups-and-layers}
 
@@ -263,6 +293,18 @@ export default function OwnShapes() {
 
 在应用或脚本中，可以用 `readLibrary` 和 `writeLibrary` 读写图形库文件。
 
+## 链接和数据 {#links-and-data}
+
+在格式面板的最下方，可以给图形或线加上链接、提示文字和数据。
+
+- 链接指向一个地址，或者图中的另一页。只会打开 `http`、`https` 和 `mailto` 链接；`example.com` 会当作 `https://example.com`。其他链接保留在文件中，点击时没有任何作用。编辑时用链接旁边的按钮打开；使用 `readOnly` 时，点击图形，或者选中图形后按 Enter 即可打开。地址会在新标签页中打开。
+- 指针停在图形上时会显示提示文字。没有提示文字时，显示数据。
+- 数据是带名称的值，例如 `owner` 和 `Mika`。名称以字母或汉字开头，不含空格。
+
+选中“用数据填充文字中的 %名称%”后，数据会出现在文字中：`Shop: %owner%` 显示为 `Shop: Mika`。图形自身没有的名称，会到它所在的容器中查找。`%page%` 是页面的名称，`%id%` 是图形的 id，`%%owner%` 则显示为 `%owner%`。
+
+`drawSvg` 和下载的 SVG 会包含可以打开的链接和提示文字。数据只有用在文字或提示文字中时才会写入图片。在 `.drawio` 文件中，这些内容都保存在与 diagrams.net 相同的位置。
+
 ## 查找与总览 {#finding-your-way}
 
 在图上按 Ctrl+F 或点按“查找文字”，可以在所有页面的文字中查找，不区分大小写。Enter 转到下一个，Shift+Enter 转到上一个，Esc 关闭查找。隐藏或锁定的内容不会被找到。
@@ -297,7 +339,7 @@ export default function OwnShapes() {
 
 ## 只供查看 {#to-look-at-only}
 
-加上 `readOnly` 后，只能缩放、查看全图、查找、切换页面和下载。
+加上 `readOnly` 后，只能缩放、查看全图、查找、切换页面、停止线的流动和下载。
 
 ```tsx file=src/Shown.tsx
 import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
@@ -324,7 +366,11 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 编辑器高 640 像素，可以用 `className` 改变。宽度小于 720 像素时，图形列表和格式面板会盖在图上，并且一开始是关闭的。
 
-界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。面板跟随主题。图的颜色来自文件，所以页面在深色主题下也保持白色。
+界面文字跟随 `UiProvider`：英文、日文或中文。`locale` 设置单个编辑器的语言，`words` 替换个别文字：`words={{ save: 'Publish' }}`。
+
+深色主题下纸张也会变暗，图中的每种颜色都会换成与纸张对比度和原来相近的颜色：白色填充变暗，黑色线条变亮，蓝色仍是蓝色。文件中的颜色不变，格式面板的颜色栏也显示文件中的颜色。如果 `.drawio` 文件自带深色主题的颜色，就使用该颜色。背景本来就是深色的页面在两种主题下看起来相同，图片的颜色也不会改变。
+
+没有选中任何内容时，格式面板中有“深色主题下也使用白纸”，选中后图与浅色主题下相同。在应用中传入 `paper="white"` 也有同样的效果。下载和打印始终使用白纸的颜色；要在深色页面中放图片，请使用 `drawSvg(diagram, { theme: 'dark' })`，`drawPng` 也有同样的 `theme`。
 
 ## 大型图 {#large-drawings}
 
@@ -348,4 +394,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 94ce50818dda -->
+<!-- translated from: f89ee420d257 -->

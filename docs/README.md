@@ -66,6 +66,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Testing in CI](./writing-tests/in-ci.md)
 - [Vitest and bun test](./writing-tests/integrations/vitest.md)
 - [Stories in unit tests](./writing-tests/integrations/stories-in-unit-tests.md)
+- [Stories in end-to-end tests](./writing-tests/integrations/stories-in-end-to-end-tests.md)
 
 ## Sharing
 

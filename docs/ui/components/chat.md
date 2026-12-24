@@ -55,7 +55,8 @@ person at the screen on the other side. `plain` leaves the bubble away, for a lo
 headings, lists and code.
 
 The message itself is the children. Plain text keeps its line breaks. For Markdown, the app draws it
-with the library it likes and puts the result in.
+with the library it likes and puts the result in, such as [`Markdown`](../markdown.md) with
+[code in colors](../code.md#markdown).
 
 Buttons below a message go in `actions`: use `IconButton`s and a `CopyButton`. Files that came with
 it go in `attachments`, as `ChatAttachment`s.

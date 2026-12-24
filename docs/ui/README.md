@@ -23,11 +23,13 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Markdown editor](./markdown-editor.md)
 - [Rich text editor](./rich-text-editor.md)
 - [PDF viewer](./pdf.md)
+- [Code and changes](./code.md)
 - [Diagram editor](./diagram.md)
 - [Diagram app](./diagram-app.md)
 - [Languages and countries](./languages.md)
 - [Accessibility](./accessibility.md)
 - [Phones and tablets](./phones.md)
+- [Installable web apps](./installable.md)
 
 ## Screens to copy
 
@@ -49,6 +51,8 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Navigation](./components/navigation.md)
 - [Data](./components/data.md)
 - [Files](./components/files.md)
+- [Viewers for CSV and JSON](./components/viewers.md)
+- [Comments on files](./components/comments.md)
 - [Dashboards](./components/dashboards.md)
 - [Chat](./components/chat.md)
 - [Chat with an assistant](./components/assistant.md)
@@ -57,6 +61,7 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 - [Emoji picker](./components/emoji.md)
 - [Recorder](./components/recorder.md)
 - [Voice conversation](./components/voice.md)
+- [Location](./components/location.md)
 - [Layout](./components/layout.md)
 - [Frames](./components/frames.md)
 - [Pictures and video](./components/media.md)

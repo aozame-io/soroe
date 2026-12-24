@@ -1,11 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { CheckIcon, CopyIcon } from '#icons';
-import { useEffect, useState, type ReactNode } from '#jsx';
-
-import { Button } from '../button';
-import { Icon } from '../icon';
-import { useWords } from './context';
+import type { ReactNode } from '#jsx';
 
 import s from './data.module.css';
 
@@ -24,46 +19,6 @@ export function DataList({ items }: DataListProps) {
         </div>
       ))}
     </dl>
-  );
-}
-
-export type CopyButtonProps = {
-  /** What is copied. */
-  text: string;
-  /** Else `Copy`. */
-  label?: string;
-  /** Shown, and said, once it is done: `Copied`. */
-  copiedLabel?: string;
-  /** When the browser does not allow it. */
-  onError?: (error: unknown) => void;
-};
-
-/** Copies a text, and says that it did. */
-export function CopyButton({ text, label, copiedLabel, onError }: CopyButtonProps) {
-  const words = useWords();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), 3000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch (error) {
-      onError?.(error);
-    }
-  };
-  return (
-    <span className={s['copy']}>
-      <Button onClick={() => void copy()}>
-        <Icon name={copied ? CheckIcon : CopyIcon} />
-        {label ?? words.copy}
-      </Button>
-      {/* The name of the button stays: what changes in it is not read for sure */}
-      <span role="status">{copied ? (copiedLabel ?? words.copied) : null}</span>
-    </span>
   );
 }
 

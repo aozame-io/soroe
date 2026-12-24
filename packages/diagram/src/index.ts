@@ -2,7 +2,8 @@
  * An editor for diagrams in the look of Soroe UI, for Preact, React and hono/jsx, with files of its own and `.drawio`
  * files. One source; `build.ts` compiles it for each.
  */
-export { DiagramEditor, type DiagramEditorProps } from './diagramEditor';
+export { DiagramEditor } from './diagramEditor';
+export type { DiagramEditorProps } from './diagramEditorProps';
 export { DiagramStyles, type DiagramStylesProps } from './diagramStyles';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Font, Measure } from './draw/text';
@@ -15,7 +16,9 @@ export { readLibrary, writeLibrary, type OwnShape } from './file/library';
 export { writeDrawio } from './file/write';
 export {
   newDiagram,
+  type About,
   type Arrow,
+  type Datum,
   type Diagram,
   type DiagramFormat,
   type End,

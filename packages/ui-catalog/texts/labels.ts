@@ -5,7 +5,10 @@
 import { ASSISTANT_JA, ASSISTANT_ZH } from './labelsAssistant';
 import { BUSY_JA, BUSY_ZH } from './labelsBusy';
 import { CALCULATOR_JA, CALCULATOR_ZH } from './labelsCalculator';
+import { CODE_JA, CODE_ZH } from './labelsCode';
+import { COMMENTS_JA, COMMENTS_ZH } from './labelsComments';
 import { DASHBOARD_JA, DASHBOARD_ZH } from './labelsDashboard';
+import { DEVICE_JA, DEVICE_ZH } from './labelsDevice';
 import { DIAGRAM_JA, DIAGRAM_ZH } from './labelsDiagram';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { NAMES_JA } from './labelsJa';
@@ -33,6 +36,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'File storage': 'ファイルの保管',
     'Shop overview': '店のダッシュボード',
     'Messaging app': 'メッセージアプリ',
+    'Installable app': 'インストールできるアプリ',
     'Sign in': 'ログイン',
     'Sign up': '新規登録',
     'Two-step verification': '2 段階認証',
@@ -44,6 +48,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Change the look': '見た目を変える',
     Components: '部品',
     Charts: 'チャート',
+    Code: 'コード',
     Diagrams: '図',
     PDF: 'PDF',
     Maps: '地図',
@@ -62,6 +67,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'File storage': '文件存储',
     'Shop overview': '商店仪表板',
     'Messaging app': '消息应用',
+    'Installable app': '可安装的应用',
     'Sign in': '登录',
     'Sign up': '注册',
     'Two-step verification': '两步验证',
@@ -73,6 +79,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Change the look': '改变外观',
     Components: '组件',
     Charts: '图表',
+    Code: '代码',
     Diagrams: '绘图',
     PDF: 'PDF',
     Maps: '地图',
@@ -88,8 +95,11 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MEDIA_JA,
     ...MESSAGES_JA,
     ...DASHBOARD_JA,
+    ...DEVICE_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
+    ...CODE_JA,
+    ...COMMENTS_JA,
     ...DIAGRAM_JA,
     ...FILES_JA,
     ...PHONE_JA,
@@ -102,8 +112,11 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...MEDIA_ZH,
     ...MESSAGES_ZH,
     ...DASHBOARD_ZH,
+    ...DEVICE_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
+    ...CODE_ZH,
+    ...COMMENTS_ZH,
     ...DIAGRAM_ZH,
     ...FILES_ZH,
     ...PHONE_ZH,
