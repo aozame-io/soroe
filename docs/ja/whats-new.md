@@ -3,11 +3,12 @@
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。ページの中で
 「0.0.2 より後に追加」「0.0.3 より後に追加」「0.0.4 より後に追加」と書いてある節と、「0.1.0-alpha.1 より後に追加」から
 「0.1.0-alpha.5 より後に追加」までの節の機能は、すべて 0.0.5 に入っています。
-「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が必要です。これは `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
+「0.0.5 より後に追加」の節には 0.1.0-alpha.8 以降が、「0.1.0-alpha.8 より後に追加」の節には 0.1.0-alpha.9 が必要です。
+どちらも `@alpha` で入れるプレリリースです。普通に入れると 0.0.5 になります。
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.5
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.8
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.9
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -19,6 +20,47 @@ npm view @soroe/soroe dist-tags
 
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-alpha.9 {#010-alpha9}
+
+0.1.0-alpha.8 から、カタログに次のものが増えました。
+
+- [ストーリーへのリンク](./sharing/links.md)を Slack・Discord・X に貼ると、ストーリーの題と画像が出ます。設定に `share` を書くと使えます
+- `@soroe/soroe/playwright` の [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) で、自分の Playwright のテストから
+  ストーリーを開けます。WebKit と Firefox でも動きます
+
+0.1.0-alpha.8 から、[Soroe UI](./ui/index.md) に次のものが増えました。
+
+- [`DragArea`](./ui/components/drag-and-drop.md) で、自分の要素をドラッグや矢印キーで動かせます。1 つの一覧の中、一覧から一覧、ツリーの中で使えます。
+  フレームワークなしで使うときは `@soroe/ui/drag` を使います
+- [`Guide` と `GuideTips`](./ui/components/guides.md) で、操作のしかたを画面の上で教えられます。
+  [`GuideEditor`](./ui/components/guides.md#make-guides-on-the-screen) を使うと、コードを書かない人もガイドを作れます
+- [`CsvViewer`・`JsonViewer`・`SheetView`](./ui/components/viewers.md) で、CSV と JSON のファイルや数十万行の表を見せられます。
+  [`FontViewer`](./ui/components/fonts.md) はフォントのファイルを見せます。[`FilePreview`](./ui/components/files.md#with-viewers) からもこれらのビューアーで開けます
+- [ファイルにコメント](./ui/components/comments.md)を付けられます。上のビューアーではセルや値に付けられ、自作のビューアーには `CommentArea` を使います。
+  ファイルが新しくなっても、コメントは元の場所を探して付き直します
+- [`QrCode` と `Barcode`](./ui/components/codes.md) で QR コードとバーコードを作り、[`CodeScanner`](./ui/components/camera.md#read-a-code) で読み取れます。
+  [`PhotoCamera`](./ui/components/camera.md) は写真を撮ります
+- [`TiltCard`・`PaymentCard`・`MemberCard`・`Ticket`](./ui/components/cards.md) は、手で回せる 3D のカードです
+- [`DeviceFrame`](./ui/components/devices.md) で、画像やアプリの一部をスマートフォン・タブレット・ノートパソコン・モニターの枠に入れられます
+- リンクのプレビューのために [`LinkCard`・`ShareTags`・`ShareImage`](./ui/components/links.md) を足しました。アプリの中のカードと、ほかのサイトに伝える
+  ページの情報を作れます
+- [`CodeRunner`](./ui/components/code-runner.md) で、文字で渡した JavaScript をアプリから切り離して動かせます
+- [`InstallSteps`](./ui/installable.md) で、Web アプリを iPhone のホーム画面や Mac の Dock に追加する手順を見せられます
+- [`CopyButton`](./ui/components/buttons.md) で画像もコピーできます。[`LocationButton`](./ui/components/location.md) で現在地を取れます
+
+次の動作が変わりました。
+
+- `Board`・`Dashboard`・`SortableList` では、つかんだものがポインターに付いて動き、ほかのものが場所を空けます。前は元の場所に残り、
+  入る所に線が出ていました
+- `FileBrowser` は、ファイルをドラッグしたまま端に近づけるとスクロールします
+
+次のものはソースにはありますが、まだ npm にはありません。アドオンでは[スライド](./writing-docs/slides.md)、
+[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
+[画面を組み立てる](./writing-stories/compose-screens.md)です。Soroe UI では[チャート](./ui/charts.md)、[地図](./ui/maps.md)、
+[道まで見られる地図](./ui/street-map.md)、[Markdown](./ui/markdown.md) とその[エディター](./ui/markdown-editor.md)、
+[リッチテキストエディター](./ui/rich-text-editor.md)、[PDF ビューアー](./ui/pdf.md)、[コードと変更点のビューアー](./ui/code.md)、
+[Excel と Word のビューアー](./ui/office.md)、[3D モデルビューアー](./ui/model.md)、[図のエディター](./ui/diagram.md)です。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -83,12 +125,6 @@ npm view @soroe/soroe dist-tags
 - 比較で、変更前の側の表示とスクロールが遅れていた
 - ドキュメントページを印刷すると、目次が一緒に出たり、ストーリーが用紙の境目で切れたりしていた
 - Soroe UI で、見出しの付いた `Disclosure` が開いているかを NVDA が読まなかった。トーストの閉じるボタンは 2 回読まれていた
-
-次のものはソースにはありますが、まだ npm にはありません。アドオンでは[スライド](./writing-docs/slides.md)、
-[Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。Soroe UI では[チャート](./ui/charts.md)、[地図](./ui/maps.md)、
-[Markdown](./ui/markdown.md) とその[エディター](./ui/markdown-editor.md)、[リッチテキストエディター](./ui/rich-text-editor.md)、
-[PDF ビューアー](./ui/pdf.md)、[図のエディター](./ui/diagram.md)です。
 
 ## 0.0.5 {#005}
 
@@ -436,4 +472,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: c7e5484ba00d -->
+<!-- translated from: 331048d7c1ad -->

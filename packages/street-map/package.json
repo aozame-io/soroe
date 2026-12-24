@@ -1,6 +1,6 @@
 {
   "name": "@soroe/street-map",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "private": true,
   "description": "A street map for Preact, React and hono/jsx, in the look of Soroe UI: pins, groups of pins, where you are, and a field to choose a place, on OpenStreetMap or any other tiles, on top of MapLibre",
   "keywords": [
