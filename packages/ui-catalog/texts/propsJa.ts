@@ -1832,6 +1832,53 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The text as it was sent.': '送ったときの文字。',
   'Told the new text, without the space around it. Not told for an empty one.':
     '前後の空白を除いた新しい文字を受け取ります。空のときは呼ばれません。',
+  'The code.': 'コードの文字。',
+  'The name of the file, shown over it. It tells the language, and what the code is to a screen reader.':
+    '上に出すファイル名。言語もこれで決まり、読み上げソフトはこの名前で読みます。',
+  'The language, when no `name` tells it: `tsx`, `python`. Without either the text has one color.':
+    '`name` から分からないときの言語。`tsx`、`python` など。どちらも無いと 1 色で表示します。',
+  'What the code is, for screen readers, when `name` does not say it.':
+    '読み上げソフトに伝える、何のコードかの説明。`name` で分からないときに渡します。',
+  '`false` leaves the numbers out, as for a few lines in a chat.':
+    '`false` にすると行番号を出しません。チャットの数行のコードなどに。',
+  'The number of the first line, for a piece from the middle of a file.':
+    '最初の行の番号。ファイルの途中だけを出すときに使います。',
+  'Lines to point out: `[3, [8, 12]]`.': '印を付ける行。`[3, [8, 12]]` のように書きます。',
+  'Scrolls to this line, and to another one when it changes.':
+    'この行までスクロールします。値を変えると、変えた先の行へ動きます。',
+  'Breaks long lines at the edge from the start. The user can change it with the button.':
+    '最初から長い行を端で折り返します。使う人はボタンで切り替えられます。',
+  '`false` leaves out the bar with the name and the buttons.':
+    '`false` にすると、名前とボタンのバーを出しません。',
+  'More buttons for the bar.': 'バーに足すボタン。',
+  'Something of yours before the number of a line, such as a mark or a small button.':
+    '行番号の前に置くもの。印や小さいボタンなど。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
+    '入れた箱と同じ高さになり、中でスクロールします。付けないと、コードと同じ高さです。',
+  'The text before the change.': '変更前の文章。',
+  'The text after it.': '変更後の文章。',
+  'In place of the two texts: what `git diff` or `diff -u` wrote, of one file or of several.':
+    '2 つの文章の代わりに渡す、`git diff` か `diff -u` の出力。複数のファイルが入っていてもかまいません。',
+  'The name of the file, shown over the changes. It tells the language. A patch says the names itself.':
+    '変更点の上に出すファイル名。言語もこれで決まります。パッチには名前が入っています。',
+  'The language, when no name tells it: `tsx`, `python`.':
+    '名前から分からないときの言語。`tsx`、`python` など。',
+  'What the changes are, for screen readers, when `name` does not say it.':
+    '読み上げソフトに伝える、何の変更かの説明。`name` で分からないときに渡します。',
+  'One column (`unified`), or before and after side by side (`split`). The user can change it. In a narrow place it is always one column.':
+    '1 列（`unified`）か、変更前と変更後を左右に並べる（`split`）か。使う人が切り替えられます。狭い場所ではいつも 1 列です。',
+  'So many lines that did not change stay around each change. The others wait behind a button. `Infinity` shows all.':
+    '変更の前後に残す、変わっていない行の数。ほかの行はボタンで開きます。`Infinity` で全部出ます。',
+  'Breaks long lines at the edge from the start, in one column. Side by side they always break.':
+    '1 列のとき、最初から長い行を端で折り返します。左右に並べるときはいつも折り返します。',
+  '`false` leaves out the bar with the name, the counts and the buttons.':
+    '`false` にすると、名前、行数、ボタンのバーを出しません。',
+  'Something of yours before the numbers of a line, such as a mark or a small button.':
+    '行の番号の前に置くもの。印や小さいボタンなど。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the changes.':
+    '入れた箱と同じ高さになり、中でスクロールします。付けないと、変更点と同じ高さです。',
+  'Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time.':
+    'コードのブロックを描く関数。`@soroe/code` の `CodeViewer` などを使います。省いたときと何も返さないときは 1 色です。毎回描き直さないように、部品の外に置きます。',
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',

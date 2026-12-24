@@ -1761,6 +1761,53 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The text as it was sent.': '发送时的文本。',
   'Told the new text, without the space around it. Not told for an empty one.':
     '接收去掉首尾空白的新文本。文本为空时不会调用。',
+  'The code.': '代码文本。',
+  'The name of the file, shown over it. It tells the language, and what the code is to a screen reader.':
+    '显示在上方的文件名。它决定语言，也是屏幕阅读器读出的名称。',
+  'The language, when no `name` tells it: `tsx`, `python`. Without either the text has one color.':
+    '无法从 `name` 得知时的语言：`tsx`、`python`。两者都没有时，文本为单色。',
+  'What the code is, for screen readers, when `name` does not say it.':
+    '当 `name` 不能说明时，告诉屏幕阅读器这是什么代码。',
+  '`false` leaves the numbers out, as for a few lines in a chat.':
+    '`false` 时不显示行号，例如聊天中的几行代码。',
+  'The number of the first line, for a piece from the middle of a file.':
+    '第一行的行号，用于文件中间的一段。',
+  'Lines to point out: `[3, [8, 12]]`.': '要标出的行：`[3, [8, 12]]`。',
+  'Scrolls to this line, and to another one when it changes.':
+    '滚动到这一行；值改变时滚动到新的行。',
+  'Breaks long lines at the edge from the start. The user can change it with the button.':
+    '从一开始就在边缘换行。用户可以用按钮切换。',
+  '`false` leaves out the bar with the name and the buttons.':
+    '`false` 时不显示带有名称和按钮的栏。',
+  'More buttons for the bar.': '添加到栏中的按钮。',
+  'Something of yours before the number of a line, such as a mark or a small button.':
+    '放在行号前的内容，例如标记或小按钮。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the code.':
+    '与所在的框一样高，并在内部滚动。否则与代码一样高。',
+  'The text before the change.': '更改前的文本。',
+  'The text after it.': '更改后的文本。',
+  'In place of the two texts: what `git diff` or `diff -u` wrote, of one file or of several.':
+    '代替两段文本：`git diff` 或 `diff -u` 的输出，可以包含一个或多个文件。',
+  'The name of the file, shown over the changes. It tells the language. A patch says the names itself.':
+    '显示在更改上方的文件名，并决定语言。补丁本身带有文件名。',
+  'The language, when no name tells it: `tsx`, `python`.':
+    '无法从名称得知时的语言：`tsx`、`python`。',
+  'What the changes are, for screen readers, when `name` does not say it.':
+    '当 `name` 不能说明时，告诉屏幕阅读器这是什么更改。',
+  'One column (`unified`), or before and after side by side (`split`). The user can change it. In a narrow place it is always one column.':
+    '单列（`unified`），或更改前后左右并排（`split`）。用户可以切换。在较窄的地方始终是单列。',
+  'So many lines that did not change stay around each change. The others wait behind a button. `Infinity` shows all.':
+    '每处更改前后保留多少未更改的行。其余的行用按钮展开。`Infinity` 显示全部。',
+  'Breaks long lines at the edge from the start, in one column. Side by side they always break.':
+    '单列时从一开始就在边缘换行。左右并排时始终换行。',
+  '`false` leaves out the bar with the name, the counts and the buttons.':
+    '`false` 时不显示带有名称、行数和按钮的栏。',
+  'Something of yours before the numbers of a line, such as a mark or a small button.':
+    '放在一行的行号前的内容，例如标记或小按钮。',
+  'As high as the box it is in, and scrolls inside. Else it is as high as the changes.':
+    '与所在的框一样高，并在内部滚动。否则与更改内容一样高。',
+  'Draws a block of code, such as with the `CodeViewer` of `@soroe/code`. Left out, or when it returns nothing, the block has one color. Keep it outside of your component, so that the text is not drawn anew each time.':
+    '绘制代码块的函数，例如使用 `@soroe/code` 的 `CodeViewer`。省略或没有返回内容时，代码块为单色。请放在组件外面，以免每次都重新绘制文本。',
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',

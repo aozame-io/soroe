@@ -1,0 +1,182 @@
+.viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+/* The box it fills has a frame of its own */
+.viewer.is-filling {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-s) var(--soroe-space-xs) var(--soroe-space-l);
+  font-family: var(--soroe-font);
+  background: var(--soroe-bar-bg);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.name {
+  flex: 1;
+  min-width: 6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+.scroll {
+  grid-row: 2;
+  min-width: 0;
+  padding-block: var(--soroe-space-m);
+  margin: 0;
+  overflow: auto;
+  font-family: var(--soroe-font-mono);
+  font-size: inherit;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+/* As wide as its longest line, also while that one is not drawn yet */
+.body {
+  --numbers: calc(var(--digits) * 1ch);
+
+  display: block;
+  width: max-content;
+  min-width: max(100%, var(--longest) * 1ch);
+  font: inherit;
+  text-align: start;
+}
+
+.body.is-wrapped {
+  width: 100%;
+  min-width: 0;
+}
+
+.part,
+.line {
+  display: block;
+}
+
+/* Never near the window: one text, which the search of the browser still finds */
+.part.is-far {
+  contain-intrinsic-block-size: auto calc(var(--lines) * 1.6em);
+  padding-inline: var(--soroe-space-l);
+  content-visibility: auto;
+  white-space: pre;
+}
+
+.part.is-far.is-numbered {
+  padding-inline-start: calc(var(--numbers) + 2 * var(--soroe-space-l));
+}
+
+.line {
+  display: flex;
+}
+
+.line.is-marked {
+  background: var(--soroe-accent-soft);
+  box-shadow: inset 3px 0 var(--soroe-accent-mark);
+}
+
+/* Stays while a long line is scrolled to the side */
+.gutter {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--soroe-layer-raised);
+  display: flex;
+  flex: none;
+  gap: var(--soroe-space-xs);
+  align-items: start;
+  padding-inline-start: var(--soroe-space-l);
+  color: var(--soroe-text-muted);
+  user-select: none;
+  background: var(--soroe-surface);
+}
+
+.line.is-marked > .gutter {
+  background: linear-gradient(var(--soroe-accent-soft)) var(--soroe-surface);
+  box-shadow: inset 3px 0 var(--soroe-accent-mark);
+}
+
+/* Drawn by CSS, so that neither a copy nor a screen reader has the numbers between the lines */
+.number {
+  width: var(--numbers);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.number::before {
+  content: attr(data-number) / "";
+}
+
+.own {
+  display: inline-flex;
+  min-width: 1.6em;
+  height: 1.6em;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--soroe-space-l);
+  white-space: pre;
+}
+
+.body.is-wrapped :is(.text, .is-far) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.is-attr {
+  color: var(--soroe-code-attr);
+}
+
+.is-comment {
+  color: var(--soroe-code-comment);
+}
+
+.is-keyword {
+  color: var(--soroe-code-keyword);
+}
+
+.is-number {
+  color: var(--soroe-code-number);
+}
+
+.is-string {
+  color: var(--soroe-code-string);
+}
+
+.is-tag {
+  color: var(--soroe-code-tag);
+}
+
+/* A word that a diff found on one side only (diff.module.css) */
+.is-changed {
+  background: var(--word);
+  border-radius: 2px;
+}
+
+@media (forced-colors: active) {
+  .line.is-marked > .gutter {
+    border-inline-start: 3px solid Highlight;
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx・packages/charts/src・packages/maps/src・packages/markdown/src・packages/pdf/src・packages/office/src・packages/diagram/src）の型・既定値・コメントから作るので、
+ * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx・packages/charts/src・packages/maps/src・packages/markdown/src・packages/pdf/src・packages/code/src・packages/office/src・packages/diagram/src）の型・既定値・コメントから作るので、
  * ページには `<!-- props: Button IconButton -->` とだけ書く。GitHub ではただのコメントなので見えない。
  * 説明の訳は packages/ui-catalog/texts/ の propsJa.ts・propsZh.ts にあり、無いものは英語のまま出る。
  */
@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
 
 /** 部品のあるパッケージ。それぞれの types.ts が、出しているものの入口（別の入口があるものは ENTRIES に足す） */
-const PACKAGES = ['ui', 'charts', 'maps', 'markdown', 'pdf', 'office', 'diagram'].map((name) =>
+const PACKAGES = ['ui', 'charts', 'maps', 'markdown', 'pdf', 'code', 'office', 'diagram'].map((name) =>
   resolve(import.meta.dirname, '../../packages', name),
 );
 
