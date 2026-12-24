@@ -10,7 +10,6 @@ import {
   drawnOnly,
   EMOJI_GROUPS,
   emojiOf,
-  fold,
   handIn,
   inTone,
   recentWith,
@@ -18,6 +17,7 @@ import {
   type Emoji,
 } from '../../packages/ui/jsx/lib/emojiList';
 import { emojiLanguage, loadEmoji } from '../../packages/ui/jsx/lib/emojiLoad';
+import { fold } from '../../packages/ui/jsx/lib/namedSearch';
 
 const { all: en, probed } = await loadEmoji('en');
 const { all: ja } = await loadEmoji('ja');

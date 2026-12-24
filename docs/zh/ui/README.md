@@ -64,6 +64,7 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [消息往来](./components/messaging.md)
 - [链接预览](./components/links.md)
 - [表情符号选择器](./components/emoji.md)
+- [图标选择器](./components/icon-picker.md)
 - [录音](./components/recorder.md)
 - [语音对话](./components/voice.md)
 - [当前位置](./components/location.md)
@@ -84,4 +85,4 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [计算器](./components/calculator.md)
 - [骰子](./components/dice.md)
 
-<!-- translated from: f3db2232ca9f -->
+<!-- translated from: 9e24a50ff3bd -->

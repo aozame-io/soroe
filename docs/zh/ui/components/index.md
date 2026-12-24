@@ -19,6 +19,7 @@
 - `ChatReasoning`、`ChatTool`、`ChatSources`、`ChatBranch`、`ChatFeedback`、`ChatEdit`：[与助手对话](./assistant.md)
 - `ConversationList`、`ChatReactions`、`ReactionButton`、`ChatQuote`、`ChatReplies`、`ChatReceipt`、`ChatTyping`、`ChatDivider`、`ChatEvent`、`ChatText`、`ChatMentions`：[消息往来](./messaging.md)
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`：[表情符号选择器](./emoji.md)
+- `IconPicker`、`IconPickerButton`、`PickedIcon`：[图标选择器](./icon-picker.md)
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
 - `LocationButton`、`useCurrentLocation`：[当前位置](./location.md)
@@ -99,4 +100,4 @@
 
 - `Dice`、`rollDice`、`parseDice`：[骰子](./dice.md)
 
-<!-- translated from: 2320d8afd1f5 -->
+<!-- translated from: 09306c23c3c9 -->

@@ -19,6 +19,7 @@
 - `ChatReasoning`、`ChatTool`、`ChatSources`、`ChatBranch`、`ChatFeedback`、`ChatEdit`: [アシスタントとのチャット](./assistant.md)
 - `ConversationList`、`ChatReactions`、`ReactionButton`、`ChatQuote`、`ChatReplies`、`ChatReceipt`、`ChatTyping`、`ChatDivider`、`ChatEvent`、`ChatText`、`ChatMentions`: [メッセージのやり取り](./messaging.md)
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
+- `IconPicker`、`IconPickerButton`、`PickedIcon`: [アイコンピッカー](./icon-picker.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 - `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
@@ -100,4 +101,4 @@
 
 - `Dice`、`rollDice`、`parseDice`: [ダイス](./dice.md)
 
-<!-- translated from: 2320d8afd1f5 -->
+<!-- translated from: 09306c23c3c9 -->

@@ -17,6 +17,7 @@ import { DRAG_JA, DRAG_ZH } from './labelsDrag';
 import { DRAW_JA, DRAW_ZH } from './labelsDraw';
 import { FILES_JA, FILES_ZH } from './labelsFiles';
 import { GUIDE_JA, GUIDE_ZH } from './labelsGuide';
+import { ICONS_JA, ICONS_ZH } from './labelsIcons';
 import { NAMES_JA } from './labelsJa';
 import { MAPS_JA, MAPS_ZH } from './labelsMaps';
 import { MEDIA_JA, MEDIA_ZH } from './labelsMedia';
@@ -112,6 +113,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DEVICE_JA,
     ...DICE_JA,
     ...GUIDE_JA,
+    ...ICONS_JA,
     ...BUSY_JA,
     ...CALCULATOR_JA,
     ...MODEL_JA,
@@ -137,6 +139,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     ...DEVICE_ZH,
     ...DICE_ZH,
     ...GUIDE_ZH,
+    ...ICONS_ZH,
     ...BUSY_ZH,
     ...CALCULATOR_ZH,
     ...MODEL_ZH,

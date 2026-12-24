@@ -21,6 +21,7 @@ also has a table of the props, made from the source.
   [Chat with an assistant](./assistant.md)
 - `ConversationList`, `ChatReactions`, `ReactionButton`, `ChatQuote`, `ChatReplies`, `ChatReceipt`, `ChatTyping`, `ChatDivider`, `ChatEvent`, `ChatText`, `ChatMentions`: [Messaging](./messaging.md)
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
+- `IconPicker`, `IconPickerButton`, `PickedIcon`: [Icon picker](./icon-picker.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
 - `LocationButton`, `useCurrentLocation`: [Location](./location.md)

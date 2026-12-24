@@ -1017,6 +1017,34 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '選んだあとも開いたままにします。絵文字を続けて選ぶときに使います。Escape かほかの場所を押すと閉じます。',
   '0 is the emoji as it is; 1 to 5 go from light to dark, as in Unicode.':
     '0 は絵文字そのまま。1 から 5 は Unicode と同じく、薄い色から濃い色の順です。',
+  'The icon that is chosen, with its style and its color. `null` for none yet. With it, change it in `onChange`.':
+    '選ばれているアイコン。スタイルと色も入ります。まだ無ければ `null` です。渡すときは `onChange` で変えます。',
+  'What the user chose, to keep and to give to a `PickedIcon`: plain text, also for a database.':
+    '利用者が選んだもの。保存して `PickedIcon` に渡します。ただの文字なので、データベースにも入れられます。',
+  'Called with the icon that was pressed, and when the style or the color of the chosen icon changes.':
+    '押されたアイコンで呼ばれます。選んだアイコンのスタイルか色が変わったときにも呼ばれます。',
+  "Called only when an icon is pressed, after `onChange`: to close a popup of the app's own.":
+    'アイコンが押されたときだけ、`onChange` のあとに呼ばれます。アプリが自分で作るポップアップを閉じるために使います。',
+  'The name of the picker for screen readers. `Icon` in the language of the app without it.':
+    'ピッカーの名前。読み上げソフト用です。無ければアプリの言語での `Icon` になります。',
+  "Only these icons, by their names in `@soroe/icons`: `['StarIcon', 'HeartIcon']`.":
+    "選べるアイコンをこれだけにします。`@soroe/icons` での名前で書きます。例: `['StarIcon', 'HeartIcon']`。",
+  'The styles to choose from. With only one, every icon has it and there is no choice.':
+    '選べるスタイル。1 つだけにすると、どのアイコンもそのスタイルになり、選ぶ欄は出ません。',
+  'The colors to choose from beside that of the text, in place of the seven that come along.':
+    '文字の色のほかに選べる色。はじめから入っている 7 色の代わりになります。',
+  'Takes away the button for any other color. With `colors={[]}`, icons have the color of the text.':
+    'ほかの色を作るボタンを外します。`colors={[]}` と一緒に渡すと、アイコンは文字の色になります。',
+  'The name of the component in `@soroe/icons`: `StarIcon`.':
+    '`@soroe/icons` での部品の名前。例: `StarIcon`。',
+  'Left out, a `PickedIcon` has the style of the theme.':
+    '無ければ、`PickedIcon` はテーマのスタイルになります。',
+  'Any CSS color. `currentColor` is the color of the text around the icon.':
+    'CSS の色なら何でも使えます。`currentColor` はアイコンの周りの文字の色です。',
+  'The width and the height: pixels, or a CSS length. Left out, it is as large as the text around it.':
+    '幅と高さ。ピクセルか CSS の長さです。無ければ周りの文字と同じ大きさになります。',
+  'The name for screen readers, for an icon that says something by itself.':
+    '読み上げソフト用の名前。アイコンだけで意味を伝えるときに渡します。',
   'The accounts that were used on this device and not taken off the list.':
     'この端末で使われ、一覧から外されていないアカウント。',
   'Goes to the sign-in screen with empty fields.': '欄が空のログイン画面へ進みます。',
