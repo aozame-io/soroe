@@ -1,4 +1,16 @@
-/** A browser for the pages of pack.test.ts, and what it looks for in them. */
+/** A file of an app for pack.test.ts, a browser for its pages, and what it looks for in them. */
+
+/** A file of the user, for one framework. */
+export const small = (
+  framework: string,
+): string => `/** @jsxImportSource ${framework}${framework === 'hono' ? '/jsx' : ''} */
+import { Button, UiProvider } from '@soroe/ui/${framework}';
+export const page = (nonce?: string, styles = true) => (
+  <html lang="en"><head><title>t</title></head><body>
+    <UiProvider {...(nonce === undefined ? {} : { nonce })} styles={styles}><Button tone="primary">Go</Button></UiProvider>
+  </body></html>
+);
+`;
 
 export function openView(): Bun.WebView {
   const path = process.env['BUN_CHROME_PATH'];

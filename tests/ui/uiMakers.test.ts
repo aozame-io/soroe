@@ -154,10 +154,10 @@ describe('a list that is put in order', () => {
       });
     };
     await draw(jsx(App, {}));
-    // happy-dom lays nothing out: each row is 10 high
+    // happy-dom lays nothing out: each row is 10 high, and one that is dragged takes no room
+    const inFlow = () => [...get('ul').children].filter((el) => !el.matches('[data-dragging]'));
     [...get('ul').children].forEach((row) => {
-      row.getBoundingClientRect = () =>
-        new DOMRect(0, [...get('ul').children].indexOf(row) * 10, 100, 10);
+      row.getBoundingClientRect = () => new DOMRect(0, inFlow().indexOf(row) * 10, 100, 10);
     });
   };
   const order = () => [...document.querySelectorAll('li')].map((el) => el.textContent).join('');
@@ -199,16 +199,23 @@ describe('a list that is put in order', () => {
     await drawList();
     await point('pointerdown', 5, handle('a'));
     await point('pointermove', 7); // not yet a drag
-    expect(document.querySelector('[class*="is-dragged"]')).toBeNull();
+    expect(document.querySelector('[data-dragging]')).toBeNull();
+    // The room is a copy of it, where it goes
+    const shown = () => {
+      const rows = [...get('ul').children].filter((el) => !el.matches('[data-drag-preview]'));
+      return rows.map((el) => (el.matches('[data-dragging]') ? '' : el.textContent)).join('');
+    };
     await point('pointermove', 18);
-    expect(get('[class*="is-dragged"]').textContent).toBe('a');
-    expect(get('[class*="is-before"]').textContent).toBe('c');
+    expect(get('[data-dragging]').textContent).toBe('a');
+    expect(get('[data-drag-preview]').textContent).toBe('a');
+    expect(shown()).toBe('bac');
     await point('pointermove', 40);
-    expect(get('[class*="is-after"]').textContent).toBe('c');
-    await point('pointerup', 40);
+    expect(shown()).toBe('bca');
+    const dropped = point('pointerup', 40);
+    handle('a').click(); // the click that the browser adds to a drag
+    await dropped;
     expect(order()).toBe('bca');
-    expect(document.querySelector('[class*="is-dragged"]')).toBeNull();
-    await click('Move a'); // the click that the browser adds to a drag
+    expect(document.querySelector('[data-dragging], [data-drag-preview]')).toBeNull();
     expect(document.querySelector('button[aria-label="Up"]')).toBeNull();
     await point('pointermove', 0);
     expect(order()).toBe('bca');
