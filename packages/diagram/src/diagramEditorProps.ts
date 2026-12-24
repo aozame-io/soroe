@@ -1,4 +1,5 @@
 /** What an app gives the editor. */
+import type { Formulas } from './draw/formulas';
 import type { OwnShape } from './file/library';
 import type { Diagram } from './model';
 import type { DiagramOwnWords } from './words';
@@ -24,6 +25,8 @@ export type DiagramEditorProps = {
   onOwnShapesChange?: (shapes: readonly OwnShape[]) => void;
   /** Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file. */
   templates?: readonly OwnShape[];
+  /** What draws the formulas in the texts: `mathjax` from `@soroe/diagram/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */
+  formulas?: () => Promise<Formulas>;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
   /** To look at: it can be moved, zoomed and downloaded, not changed. */

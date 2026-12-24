@@ -158,7 +158,7 @@ const svg = drawSvg(diagram);
 - クラウドサービスのアイコンのようなライブラリの図形は、文字の入った長方形で描く
 - 画像はファイルの中に入っていれば表示する。リンクだけの画像は取りに行かない
 - 1 語だけ太字にするなど、途中で見た目が変わる文字は、ここで編集すると 1 つの見た目になる
-- 数式はふつうの文字で描く
+- 数式は、アプリが [MathJax](#formulas) を渡していなければふつうの文字で描く
 
 ## マウス {#with-a-mouse}
 
@@ -322,6 +322,48 @@ export default function OwnShapes() {
 
 `drawSvg` と SVG のダウンロードでは、開けるリンクとツールチップも画像に入ります。データが入るのは、図形の文字かツールチップの中で使ったときだけです。`.drawio` ファイルでは、どれも diagrams.net と同じ場所に書かれます。
 
+## 数式 {#formulas}
+
+文字の中に、diagrams.net と同じ書き方で数式を書けます。数式は [MathJax](https://www.mathjax.org) が描きます。アプリに MathJax を
+インストールし、`mathjax` を渡します。
+
+```sh
+bun add mathjax-full
+```
+
+```tsx file=src/Proof.tsx
+import { mathjax } from '@soroe/diagram/math';
+import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
+
+export default function Proof({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Proof" defaultDiagram={diagram} formulas={mathjax} />;
+}
+```
+
+何も選んでいないときの書式パネルに「数式」が出るようになり、そのページの数式を描くかどうかを切り替えられます。MathJax は圧縮して
+送ると約 600 KB で、「数式」をオンにしたページを最初に開いたときに読み込みます。`formulas` を渡さないときと、MathJax を読み込めない
+ときは、書いたままの文字で表示します。
+
+| 書き方                | 表示                                                                  |
+| --------------------- | --------------------------------------------------------------------- |
+| `\(a^2 + b^2\)`       | 行の中の TeX                                                          |
+| `$$\frac{a}{b}$$`     | 1 行を占める TeX。`\[` と `\]` で囲んでも同じです                     |
+| `` `sum_(i=1)^n i` `` | 行の中の [AsciiMath](https://asciimath.org)。バッククォートで囲みます |
+
+数式の色と大きさは周りの文字と同じで、数式の途中では改行しません。図形の文字を編集しているあいだは、書いたままの文字が見えます。
+MathJax が読めない数式も、書いたままの文字で表示します。TeX では、AMS の命令と、化学式の `\ce`、`\cancel`、`\boldsymbol` を使えます。
+`\newcommand`、`\href`、`\color` は使えません。
+
+「ファイル」メニューから保存する画像と印刷にも、数式が入ります。数式は図形として描くので、フォントは要りません。
+ただし、日本語のように MathJax が形を持たない文字は、見る人の端末のフォントで出ます。コードから画像を作るときは、`mathjax` が返すものを渡します。
+
+```tsx nocheck
+import { mathjax } from '@soroe/diagram/math';
+import { drawSvg } from '@soroe/diagram/react';
+
+const svg = drawSvg(diagram, { formulas: await mathjax() });
+```
+
 ## 探すと見渡す {#finding-your-way}
 
 図の上で Ctrl+F を押すか「文字を探す」を押すと、すべてのページの文字を、大文字と小文字を区別せずに探せます。Enter で次へ、Shift+Enter で前へ移り、Esc で検索を閉じます。隠したものとロックしたものは見つかりません。
@@ -411,4 +453,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: c9f2a71e7984 -->
+<!-- translated from: 312e29676821 -->

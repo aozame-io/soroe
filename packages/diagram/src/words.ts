@@ -125,6 +125,8 @@ export type DiagramWords = AboutWords &
     background: string;
     /** The check mark that keeps the paper white in the dark theme. */
     whitePaper: string;
+    /** Whether the formulas on the page are drawn. */
+    formulas: string;
     /** The title over what is about shapes that hold others. */
     container: string;
     /** Before the name of the container that the chosen shapes are in. */
@@ -145,6 +147,7 @@ export type DiagramWords = AboutWords &
     picture: string;
     /** None of the files that were pasted or let go is a picture. */
     noPicture: string;
+    noFormulas: string;
     ownShapes: string;
     keepShape: string;
     /** What a shape of one's own without a text is called. */

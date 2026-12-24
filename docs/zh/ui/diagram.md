@@ -158,7 +158,7 @@ const svg = drawSvg(diagram);
 - 图形库中的图形（例如云服务的图标）画成带文字的矩形
 - 文件内含的图片会显示。只有链接的图片不会去获取
 - 含有多种样式的文字（例如其中一个词是粗体），在这里编辑后会变成一种样式
-- 公式画成普通的文字
+- 公式画成普通的文字，除非应用传入了 [MathJax](#formulas)
 
 ## 使用鼠标 {#with-a-mouse}
 
@@ -322,6 +322,45 @@ export default function OwnShapes() {
 
 `drawSvg` 和下载的 SVG 会包含可以打开的链接和提示文字。数据只有用在文字或提示文字中时才会写入图片。在 `.drawio` 文件中，这些内容都保存在与 diagrams.net 相同的位置。
 
+## 公式 {#formulas}
+
+文字中可以包含公式，写法与 diagrams.net 相同。公式由 [MathJax](https://www.mathjax.org) 绘制。请在应用中安装它，并传入 `mathjax`：
+
+```sh
+bun add mathjax-full
+```
+
+```tsx file=src/Proof.tsx
+import { mathjax } from '@soroe/diagram/math';
+import { DiagramEditor, type Diagram } from '@soroe/diagram/react';
+
+export default function Proof({ diagram }: { diagram: Diagram }) {
+  return <DiagramEditor label="Proof" defaultDiagram={diagram} formulas={mathjax} />;
+}
+```
+
+这样，未选中任何内容时，格式面板中会出现“公式”，用于切换该页是否绘制公式。MathJax 压缩传输后约为 600 KB，在首次打开启用了公式的
+页面时加载。未传入 `formulas` 或无法加载 MathJax 时，公式按原文显示。
+
+| 写法                  | 含义                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `\(a^2 + b^2\)`       | 行内的 TeX                                                    |
+| `$$\frac{a}{b}$$`     | 独占一行的 TeX，也可以写在 `\[` 与 `\]` 之间                  |
+| `` `sum_(i=1)^n i` `` | 行内的 [AsciiMath](https://asciimath.org)，写在两个反引号之间 |
+
+公式的颜色和大小与周围文字相同，并且不会在公式中间换行。编辑图形的文字时，看到的是原文。MathJax 无法读取的公式也按原文显示。TeX 支持
+AMS 的命令、用于化学式的 `\ce`，以及 `\cancel` 和 `\boldsymbol`，不支持 `\newcommand`、`\href` 和 `\color`。
+
+从“文件”菜单下载的图片和打印结果中也有公式。公式以图形绘制，不需要字体；MathJax 没有字形的
+文字（例如汉字）则使用读者设备上的字体。在代码中，请传入 `mathjax` 的返回值：
+
+```tsx nocheck
+import { mathjax } from '@soroe/diagram/math';
+import { drawSvg } from '@soroe/diagram/react';
+
+const svg = drawSvg(diagram, { formulas: await mathjax() });
+```
+
 ## 查找与总览 {#finding-your-way}
 
 在图上按 Ctrl+F 或点按“查找文字”，可以在所有页面的文字中查找，不区分大小写。Enter 转到下一个，Shift+Enter 转到上一个，Esc 关闭查找。隐藏或锁定的内容不会被找到。
@@ -411,4 +450,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: c9f2a71e7984 -->
+<!-- translated from: 312e29676821 -->

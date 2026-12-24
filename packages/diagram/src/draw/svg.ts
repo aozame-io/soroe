@@ -5,8 +5,9 @@ import { writeDrawio } from '../file/write';
 import type { Diagram, Page } from '../model';
 import { darkOf, isDarkPage } from './dark';
 import { FLOW_STYLE } from './flow';
+import type { Formulas } from './formulas';
 import { sceneOf } from './scene';
-import { guessed, measuring, type Measure } from './text';
+import { guessed, measureOn, measuring, withFormulas, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
 
 export type SvgOptions = {
@@ -22,6 +23,8 @@ export type SvgOptions = {
   readonly embed?: boolean | undefined;
   /** How wide a text is. Left out, the browser is asked; where there is none, it is guessed. */
   readonly measure?: Measure | undefined;
+  /** What draws the formulas in the texts: `await mathjax()` from `@soroe/diagram/math`. Left out, they stay as they are written. */
+  readonly formulas?: Formulas | undefined;
 };
 
 /** The color of the page. White has none: a picture is put on something white or dark itself. */
@@ -32,8 +35,9 @@ const paperOf = ({ background }: Page, colors: 'light' | 'dark'): string | undef
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
-  const measure =
+  const letters =
     options.measure ?? (typeof document === 'undefined' ? guessed : measuring(document));
+  const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
   const colors = options.theme === 'dark' && !isDarkPage(page) ? 'dark' : 'light';
   const scene = sceneOf(page, { measure, live: false, colors });
   const bounds = boundsWithTexts(scene, measure) ?? { x: 0, y: 0, width: 1, height: 1 };

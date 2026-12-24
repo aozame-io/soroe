@@ -32,6 +32,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
     grid: model.attrs['grid'] !== '0',
     gridSize: Math.max(1, numberOf(model.attrs['gridSize'], 10)),
     background: colorOf(model.attrs['background']),
+    math: model.attrs['math'] === '1' ? true : undefined,
     kept: { page, model, root },
   };
 }
