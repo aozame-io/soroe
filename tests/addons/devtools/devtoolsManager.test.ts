@@ -87,6 +87,10 @@ test('Rendering: every choice goes into one global; the menu stays open, with it
   const second = menu();
   await flush();
   expect(second.open).toBe(true);
+  // It does not come in again under the pointer, only the next time it is opened
+  const list = second.lastElementChild;
+  if (!(list instanceof HTMLElement)) throw new Error('no list');
+  expect(list.style.transition).toBe('none');
   expect(second.querySelector('summary')?.classList.contains('is-active')).toBe(true);
   pick(second, 1, '0');
   const box = menu().querySelector('input');

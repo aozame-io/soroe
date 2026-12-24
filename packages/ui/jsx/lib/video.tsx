@@ -7,6 +7,7 @@ import { cx } from '../../src/dom';
 import { Button } from '../button';
 import { Icon } from '../icon';
 import { useWords } from './context';
+import { useKeptFocus } from './keepFocus';
 import { VisuallyHidden } from './layout';
 import { useMedia, type MediaErrorKind } from './media';
 import { useChange } from './useChange';
@@ -104,6 +105,7 @@ export function Video({
   className,
 }: VideoProps) {
   const words = useWords();
+  const keptRef = useKeptFocus();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const files = sources ?? (src === undefined ? [] : [{ src }]);
@@ -211,7 +213,7 @@ export function Video({
           </p>
         ) : null}
         {isOut ? (
-          <div className={s['failed']} role="status">
+          <div ref={keptRef} className={s['failed']} role="status">
             {fallback ?? (
               <>
                 <p>

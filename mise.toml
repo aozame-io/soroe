@@ -590,6 +590,28 @@ depends = ["setup"]
 env = { E2E_MODE = "build" }
 run = "bunx --bun playwright test -c e2e"
 
+[tasks."test:e2e:watch"]
+description = "E2E が動いているところを目で見る。ブラウザの窓を出し、1 本ずつ（並列にせず）ゆっくり回す"
+depends = ["setup"]
+# 見たい試験だけなら `mise run test:e2e:watch -- addonControls`。速さは E2E_SLOW_MO（1 手ごとに待つミリ秒。既定 300）。
+# 相手は dev サーバー（dev に無い試験だけビルド）。全部を静的ビルドで見るなら E2E_MODE=build を付ける
+env = { E2E_WATCH = "headed" }
+run = "bunx --bun playwright test -c e2e --headed --workers 1"
+
+[tasks."test:e2e:ui"]
+description = "E2E を Playwright の UI モードで開く。試験を選んで回し、1 手ごとの画面をあとから見返せる"
+depends = ["setup"]
+# 相手の選び方は test:e2e:watch と同じ。ビルドの試験は、開いた画面の Projects で build に印を付けると出る
+env = { E2E_WATCH = "ui" }
+run = "bunx --bun playwright test -c e2e --ui --workers 1"
+
+[tasks."test:e2e:record"]
+description = "E2E を全部録画し、続けて再生できる 1 枚のページ（e2e-recording/index.html）にまとめる"
+depends = ["setup"]
+# 窓は出さない。1 本だけ撮るなら `mise run test:e2e:record -- addonControls`。相手と速さの選び方は test:e2e:watch と同じ
+env = { E2E_WATCH = "record" }
+run = "bunx --bun playwright test -c e2e"
+
 [tasks."test:e2e:install"]
 description = "E2E が使う Chromium を入れる（初回と @playwright/test を上げたとき）。CI は --with-deps で OS のライブラリも入れる"
 depends = ["setup"]

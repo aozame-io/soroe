@@ -9,6 +9,7 @@ import { IconButton } from '../button';
 import { useLocale, useWords } from './context';
 import { AUTO, holdPopover } from './popup';
 
+import m from '../../src/motion.module.css';
 import s from './chatReactions.module.css';
 
 export type Reaction = {
@@ -111,7 +112,14 @@ export function ReactionButton({ emojis, onChoose, label, children }: ReactionBu
   return (
     <span className={s['anchor']}>
       <IconButton {...opener} icon={<SmileIcon />} label={name} />
-      <div {...AUTO} ref={ref} id={id} className={s['panel']} role="dialog" aria-label={name}>
+      <div
+        {...AUTO}
+        ref={ref}
+        id={id}
+        className={cx(s['panel'], m['pops'])}
+        role="dialog"
+        aria-label={name}
+      >
         <div className={s['row']}>
           {emojis.map((item) => {
             const { emoji, label: own } = typeof item === 'string' ? { emoji: item } : item;

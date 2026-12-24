@@ -9,7 +9,8 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { analyzeCsf } from '../../src/indexer/indexer';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
 import * as vanilla from '../../src/renderers/vanilla';
-import { prepareStory, runAfterEach, runBeforeAll } from '../../src/story/compose';
+import { runAfterEach } from '../../src/story/afterEach';
+import { prepareStory, runBeforeAll } from '../../src/story/compose';
 import {
   createMounter,
   getUsedProps,

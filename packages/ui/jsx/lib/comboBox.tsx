@@ -3,6 +3,7 @@
 import { ChevronDownIcon } from '#icons';
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { TextField } from '../field';
 import type { ListItem } from '../listNav';
@@ -17,6 +18,7 @@ import { keepFocus, MANUAL, showBeside } from './popup';
 import { Tags } from './tags';
 import { useCombo } from './useCombo';
 
+import m from '../../src/motion.module.css';
 import s from './choose.module.css';
 
 type FieldProps<T extends ListItem> = LookProps &
@@ -109,7 +111,7 @@ function Field<T extends ListItem>(
         value={props.multiple === true ? selected : (selected[0] ?? '')}
         disabled={disabled}
       />
-      <div {...MANUAL} ref={popup} className={s['popup']}>
+      <div {...MANUAL} ref={popup} className={cx(s['popup'], m['pops'])}>
         <Options
           {...combo.list}
           aria-label={

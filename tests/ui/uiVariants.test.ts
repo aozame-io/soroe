@@ -154,9 +154,14 @@ describe('buttons and dialogs', () => {
   test('a dialog without a description refers to none', () => {
     const { Dialog } = ui;
     const plain = draw(jsx(Dialog, { id: 'd', title: 'T' }));
-    expect(attributes(plain, 'class', 'aria-describedby')).toEqual(['soroe-dialog', null]);
+    expect(attributes(plain, 'class', 'aria-describedby')).toEqual([
+      'soroe-dialog soroe-shows',
+      null,
+    ]);
     expect(plain.querySelectorAll('p')).toHaveLength(0);
-    expect(looks(jsx(Dialog, { id: 'd', title: 'T', wide: true }))).toEqual(['dialog is-wide']);
+    expect(looks(jsx(Dialog, { id: 'd', title: 'T', wide: true }))).toEqual([
+      'dialog shows is-wide',
+    ]);
   });
 
   test('an error is read at once only when it is an alert', () => {
@@ -209,7 +214,7 @@ describe('menus', () => {
       null,
       'menu',
       'More',
-      'soroe-menu-body',
+      'soroe-menu-body soroe-pops',
       'More',
     ]);
     const icon = jsx(EllipsisIcon, {});
@@ -219,7 +224,7 @@ describe('menus', () => {
       'More',
       'menu',
       '',
-      'soroe-menu-body is-end',
+      'soroe-menu-body soroe-pops is-end',
       'More',
     ]);
   });

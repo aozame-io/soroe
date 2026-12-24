@@ -20,6 +20,8 @@ const middleOf = async (el: Locator): Promise<{ x: number; y: number }> => {
   if (box === null) throw new Error('not on the page');
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
+/** The same place for a finger, on a phone. A window of a browser has a scroll bar, which moves the menu button to 259. */
+const besideName = { position: { x: 220, y: 10 } };
 const chosen = (page: Page): Locator => page.getByRole('row', { selected: true });
 
 for (const catalog of ['ui', 'uiReact'] as const)
@@ -163,11 +165,11 @@ for (const catalog of ['ui', 'uiReact'] as const)
       test('should open with a tap, and choose with taps once one is chosen', async ({ page }) => {
         await open(page, catalog);
         await rowOf(page, 'Jingle.mp3').getByRole('checkbox').tap();
-        await rowOf(page, 'Logo files.zip').tap({ position: { x: 250, y: 10 } });
+        await rowOf(page, 'Logo files.zip').tap(besideName);
         await expect(chosen(page)).toHaveCount(2);
         await page.getByRole('button', { name: 'Clear the selection' }).tap();
         await expect(chosen(page)).toHaveCount(0);
-        await rowOf(page, 'Photos').tap({ position: { x: 250, y: 10 } });
+        await rowOf(page, 'Photos').tap(besideName);
         await expect(page.getByRole('heading', { name: 'Photos' })).toBeVisible();
       });
     });

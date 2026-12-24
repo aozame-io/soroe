@@ -81,4 +81,15 @@
 .notices > * {
   pointer-events: auto;
   box-shadow: var(--soroe-shadow-m);
+  transition:
+    opacity var(--soroe-motion-slow) ease-out,
+    translate var(--soroe-motion-slow) ease-out;
+}
+
+/* From the edge of the window that it is at */
+@starting-style {
+  .notices > * {
+    opacity: 0.01;
+    translate: 0 var(--soroe-space-xl);
+  }
 }

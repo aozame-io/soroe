@@ -1,10 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useMemo, useState, type ReactNode } from '#jsx';
+import { useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import { Button } from '../button';
-import { NoticeArea } from './notice';
+import { leave } from '../motion';
+import { AREA } from './noticeArea';
 import { Toast } from './toast';
+import { useGlide } from './useGlide';
 import { ToastContext, type ShowToast, type ToastOptions } from './useToast';
 
 type Shown = ToastOptions & { id: number; text: ReactNode };
@@ -26,14 +28,18 @@ export function Toasts({ children }: { children?: ReactNode }) {
     last: 0,
     shown: [],
   });
+  const areaRef = useRef<HTMLDivElement>(null);
+  const hold = useGlide(areaRef, state.shown.map(({ id }) => id).join(' '));
   // The same function always, so that showing a toast draws nothing else again
   const show = useMemo(
     (): ShowToast => (text, options) => {
-      const add = (): void =>
+      const add = (): void => {
+        hold();
         setState(({ last, shown }) => ({
           last: last + 1,
           shown: [...shown, { ...options, id: last + 1, text }],
         }));
+      };
       // The button that confirms in a dialog runs its `onClick` before the dialog closes. A toast
       // shown then would be behind the dialog, so it waits until the dialog is closed, and a moment
       // more: a screen reader has to see the page again first, to notice that something appears
@@ -46,14 +52,16 @@ export function Toasts({ children }: { children?: ReactNode }) {
         modal.addEventListener('close', later, { once: true });
       }
     },
-    [],
+    [hold],
   );
-  const close = (id: number): void =>
+  const close = (id: number): void => {
+    hold();
     setState(({ last, shown }) => ({ last, shown: shown.filter((one) => one.id !== id) }));
+  };
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <NoticeArea>
+      <div {...AREA} ref={areaRef}>
         {state.shown.map(({ id, text, tone = 'info', action, seconds }) => (
           <Toast
             key={id}
@@ -65,9 +73,14 @@ export function Toasts({ children }: { children?: ReactNode }) {
               : {
                   actions: (
                     <Button
-                      onClick={() => {
+                      onClick={(e: { currentTarget: EventTarget | null }) => {
                         action.onPress();
-                        close(id);
+                        const { currentTarget } = e;
+                        const toast =
+                          currentTarget instanceof Element
+                            ? currentTarget.closest<HTMLElement>('[data-toast]')
+                            : null;
+                        leave(toast, () => close(id));
                       }}
                     >
                       {action.label}
@@ -78,7 +91,7 @@ export function Toasts({ children }: { children?: ReactNode }) {
             {text}
           </Toast>
         ))}
-      </NoticeArea>
+      </div>
     </ToastContext.Provider>
   );
 }

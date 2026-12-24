@@ -271,14 +271,6 @@ export async function runBeforeEach(
   return cleanup;
 }
 
-/** Runs `afterEach` hooks story → meta → preview (the reverse of `beforeEach`), one at a time. */
-export async function runAfterEach(prepared: PreparedStory, context: StoryContext): Promise<void> {
-  for (const hook of prepared.afterEach.toReversed()) {
-    // oxlint-disable-next-line no-await-in-loop -- Storybook と同じく 1 つずつ順に待つ
-    await hook(hookContext(context));
-  }
-}
-
 /**
  * Runs the preview's `beforeAll` hooks in order and returns one cleanup that calls theirs in
  * reverse order (Storybook's `composeBeforeAllHooks`).

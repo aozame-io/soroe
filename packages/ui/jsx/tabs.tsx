@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { ComponentProps, ReactNode } from '#jsx';
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
 import { onTabKey } from '../src/keys';
 import { ariaBool } from './aria';
 import { lookOf, type Look } from './look';
+import { slideMark } from './motion';
 
 import s from '../src/tabs.module.css';
 
@@ -20,8 +21,14 @@ export type TabProps = ComponentProps<'button'> & { selected: boolean };
 
 /** One tab. The Tab key goes to the selected one; the arrows, Home and End go to the others. */
 export function Tab({ selected, className, ...props }: TabProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const row = ref.current?.closest('[role="tablist"]');
+    if (selected && ref.current !== null && row) slideMark(row, ref.current);
+  }, [selected]);
   return (
     <button
+      ref={ref}
       type="button"
       role="tab"
       aria-selected={ariaBool(selected)}

@@ -20,6 +20,7 @@ import { useTreeLines } from './treeLines';
 import { findInTree } from './treePath';
 
 import f from '../../src/field.module.css';
+import m from '../../src/motion.module.css';
 import s from './choose.module.css';
 
 export type TreeSelectProps = LookProps &
@@ -139,7 +140,7 @@ export function TreeSelect(props: TreeSelectProps) {
           <Icon name={ChevronRightIcon} size="s" />
         </span>
       </button>
-      <div {...AUTO} ref={popupRef} id={popupId} className={cx(s['popup'], s['tree'])}>
+      <div {...AUTO} ref={popupRef} id={popupId} className={cx(s['popup'], s['tree'], m['pops'])}>
         <Tree
           label={props['aria-label'] ?? placeholder}
           items={items}

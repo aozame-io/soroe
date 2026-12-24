@@ -10,6 +10,7 @@ import { lookOf, type LookProps } from '../look';
 import { followEnd, type Follow } from './chatFollow';
 import { ChatListContext, useChatList } from './chatList';
 import { useWords } from './context';
+import { useKeptFocus } from './keepFocus';
 import { VisuallyHidden } from './layout';
 import { LoadLine } from './loadParts';
 import { loadState, type LoadProps } from './loadState';
@@ -162,6 +163,7 @@ export function ChatMessage({
   children,
 }: ChatMessageProps) {
   const words = useWords();
+  const [sendingRef, keptRef] = [useKeptFocus(), useKeptFocus()];
   const list = useContext(ChatListContext);
   const rootRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -230,9 +232,13 @@ export function ChatMessage({
             <span className={s['tools']}>{tools}</span>
           </div>
         )}
-        {busy ? <span className={s['sending']}>{words.sending}</span> : null}
+        {busy ? (
+          <span ref={sendingRef} className={s['sending']}>
+            {words.sending}
+          </span>
+        ) : null}
         {error === undefined ? null : (
-          <div className={s['error']} role="alert">
+          <div ref={keptRef} className={s['error']} role="alert">
             <span>{error}</span>
             {onRetry === undefined ? null : (
               <Button quiet size="s" onClick={onRetry}>

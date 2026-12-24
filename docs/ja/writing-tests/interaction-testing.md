@@ -66,6 +66,9 @@ _0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
 書け、この順に動きます。`afterEach` は play 関数の後に（ストーリー、meta、プレビューの順に）動き、その中のアサーションもストーリーの
 結果に含まれます。プレビューの `beforeAll` は最初のストーリーの前に 1 回だけ動きます。
 
+Storybook と同じく、`afterEach` とアクセシビリティの検査は、ページのアニメーションとトランジションが終わるまで、最長 5 秒待ちます。
+終わりなく繰り返すアニメーションは待ちません。
+
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
 
@@ -122,4 +125,4 @@ play 関数の実行中に、どこでも処理されなかったエラー（イ
 すべてのストーリーを Chrome で実行するには [`soroe test`](./in-ci.md) を、単体テストと一緒に実行するには
 [Vitest / bun test](./integrations/vitest.md) を使います。
 
-<!-- translated from: 9a93a112d46b -->
+<!-- translated from: e495da6483e3 -->

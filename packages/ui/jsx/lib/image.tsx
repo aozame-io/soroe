@@ -9,8 +9,10 @@ import { command } from '../command';
 import { Icon } from '../icon';
 import { useWords } from './context';
 import { useDecoded, type ImageDecode } from './imageDecode';
+import { useKeptFocus } from './keepFocus';
 import { useChange } from './useChange';
 
+import m from '../../src/motion.module.css';
 import s from './image.module.css';
 
 export type ImageProps = {
@@ -113,6 +115,7 @@ function useLoading(src: string) {
 export function Image(props: ImageProps) {
   const { src, alt, ratio, fit = 'cover', width, height, caption, zoom = false, className } = props;
   const words = useWords();
+  const keptRef = useKeptFocus();
   const id = useId();
   const { imgRef, is: loading, setState } = useLoading(src);
   const decoded = useDecoded(src, props.decode);
@@ -161,7 +164,7 @@ export function Image(props: ImageProps) {
       style={ratio === undefined ? undefined : { aspectRatio: String(ratio) }}
     >
       {is === 'failed' ? (
-        <div className={s['failed']}>
+        <div ref={keptRef} className={s['failed']}>
           {props.fallback ?? [
             <Icon key="icon" name={ImageIcon} />,
             alt === '' ? null : <span key="alt">{alt}</span>,
@@ -233,7 +236,7 @@ function Lightbox({ id, src, sources, alt, label, caption, closeLabel }: Lightbo
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a press beside the picture closes; the keys have Escape and the button
     <dialog
       id={id}
-      className={s['lightbox']}
+      className={cx(s['lightbox'], m['shows'])}
       aria-label={label}
       onClick={(e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
         if (e.target === e.currentTarget && e.target instanceof HTMLDialogElement) e.target.close();

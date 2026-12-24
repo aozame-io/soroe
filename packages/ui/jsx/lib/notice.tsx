@@ -14,6 +14,7 @@ import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { Icon } from '../icon';
 import { useWords } from './context';
+import { AREA } from './noticeArea';
 
 import s from './notice.module.css';
 
@@ -89,9 +90,5 @@ export function Notice({
  * it is empty, too: screen readers only read what appears in an element they already know.
  */
 export function NoticeArea({ children }: { children?: ReactNode }) {
-  return (
-    <div className={s['notices']} role="status">
-      {children}
-    </div>
-  );
+  return <div {...AREA}>{children}</div>;
 }

@@ -10,6 +10,7 @@
 }
 
 .tab {
+  position: relative;
   display: inline-flex;
   flex: none;
   gap: var(--soroe-space-s);
@@ -45,12 +46,23 @@
 
 .tab.is-active {
   color: var(--soroe-bar-selected);
-  box-shadow: inset 0 -2px 0 var(--soroe-bar-selected);
 }
 
-/* High contrast: shadows are not drawn */
+/* The line below the chosen one, which comes from the tab that was chosen before (jsx/chosenMark.ts) */
+.tab.is-active::after {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  pointer-events: none;
+  content: "";
+  background: var(--soroe-bar-selected);
+}
+
+/* High contrast: backgrounds are not drawn */
 @media (forced-colors: active) {
-  .tab.is-active {
-    border-bottom: 2px solid Highlight;
+  .tab.is-active::after {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }

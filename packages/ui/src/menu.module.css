@@ -11,6 +11,14 @@
   display: none;
 }
 
+/*
+ * A browser only skips what is in a closed `<details>`: without this the list would come in unseen when the
+ * page is drawn, and not when the menu opens (./motion.module.css).
+ */
+.menu:not([open])::details-content {
+  display: none;
+}
+
 .menu-body {
   position: absolute;
   inset-inline-start: 0;

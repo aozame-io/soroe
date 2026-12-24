@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from '#jsx';
 import { cx } from '../src/dom';
 
 import s from '../src/dialog.module.css';
+import m from '../src/motion.module.css';
 
 export type DialogProps = Omit<ComponentProps<'dialog'>, 'id' | 'title' | 'open'> & {
   /** What the `opens` and `closes` of a `Button` name. */
@@ -31,7 +32,7 @@ export function Dialog({
       aria-describedby={description === undefined ? undefined : `${id}-description`}
       {...props}
       id={id}
-      className={cx(s['dialog'], wide && s['is-wide'], className)}
+      className={cx(s['dialog'], m['shows'], wide && s['is-wide'], className)}
     >
       <h2 id={titleId}>{title}</h2>
       {description === undefined ? null : <p id={`${id}-description`}>{description}</p>}

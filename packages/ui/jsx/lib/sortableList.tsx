@@ -10,6 +10,7 @@ import { LIST_MOVES, takeKey, type ListKeyEvent } from '../listNav';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
 import { followDrag, gapAt, withMoved } from './reorder';
+import { useGlide } from './useGlide';
 
 import s from './sortableList.module.css';
 
@@ -51,6 +52,7 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
   /** What had the focus when its row went to another place in the page. */
   const heldRef = useRef<HTMLElement | undefined>(undefined);
   const order = items.map(({ id }) => id).join(' ');
+  const hold = useGlide(listRef, order);
   useEffect(() => {
     // Unless the user has already gone on
     if (document.activeElement === document.body) heldRef.current?.focus();
@@ -63,6 +65,7 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
     const { activeElement } = document;
     if (activeElement instanceof HTMLElement && listRef.current?.contains(activeElement) === true)
       heldRef.current = activeElement;
+    hold();
     onOrder(withMoved(items, from, to));
     setSaid(movedText(item.title, to + 1, items.length));
   };

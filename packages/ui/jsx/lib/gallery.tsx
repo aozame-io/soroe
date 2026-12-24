@@ -10,6 +10,7 @@ import { useWords } from './context';
 import type { ImageSource } from './image';
 import { useSnap } from './snap';
 
+import m from '../../src/motion.module.css';
 import s from './gallery.module.css';
 
 export type GalleryPicture = {
@@ -98,7 +99,7 @@ export function Gallery({ label, pictures, column = 'm', ratio = 1, className }:
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a press beside the picture closes, and the arrow keys turn the page; Escape and the buttons do the same */}
       <dialog
         ref={dialogRef}
-        className={s['viewer']}
+        className={cx(s['viewer'], m['shows'])}
         aria-label={label}
         onKeyDown={onKeyDown}
         onClick={(e: { target: EventTarget | null }) => {

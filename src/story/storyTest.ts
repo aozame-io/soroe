@@ -4,10 +4,10 @@ import { csfMeta, isTagged, storyTests } from '../csf/factoryTags';
 import { isRecord } from '../guards';
 import { ensureTestApi } from '../testing/instrument';
 import type { Globals } from '../types';
+import { runAfterEach } from './afterEach';
 import {
   createContext,
   prepareStory,
-  runAfterEach,
   runBeforeAll,
   runBeforeEach,
   storiesOf,

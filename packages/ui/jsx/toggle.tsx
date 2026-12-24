@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useId, type ReactNode } from '#jsx';
+import { useId, useLayoutEffect, useRef, type ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
 import { ariaBool } from './aria';
 import { Button, type ButtonProps } from './button';
 import { lookOf, type LookProps } from './look';
+import { slideMark } from './motion';
 
 import s from '../src/toggle.module.css';
 
@@ -49,8 +50,13 @@ export function SegmentedControl<Id extends string>({
   ...look
 }: SegmentedControlProps<Id>) {
   const ownName = useId();
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const title = ref.current?.querySelector('input:checked + span');
+    if (ref.current !== null && title) slideMark(ref.current, title);
+  }, [selected]);
   return (
-    <span {...lookOf(s['segments'], look)} role="radiogroup" aria-label={label}>
+    <span ref={ref} {...lookOf(s['segments'], look)} role="radiogroup" aria-label={label}>
       {items.map(({ id, title, disabled = false }) => (
         <label key={id} className={s['segment']}>
           <input
