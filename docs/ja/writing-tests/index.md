@@ -22,6 +22,8 @@
 - **Vitest か bun test**: 既存の単体テストの中で、各ストーリーがテストケースになります
   （[Vitest と bun test](./integrations/vitest.md)）。
 - **自分のテスト**: [ポータブルストーリー](./integrations/stories-in-unit-tests.md)で、どのテストにもストーリーをインポートできます。
+- **Playwright**: すでにあるテストからストーリーを開けます。Safari のエンジンと Firefox でも動きます
+  （[E2E テストでストーリーを使う](./integrations/stories-in-end-to-end-tests.md)）。
 
 `!test` タグの付いたストーリーはどこでも対象外です。失敗したストーリーの結果にはエラーと、その元になったファイルの行
 （`at src/components/Button.tsx:12`）が出ます。
@@ -55,4 +57,4 @@ React などのライブラリは開発サーバーと同じ開発用コード�
 ビルドの失敗や Chrome が無いなどの理由でテストを実行できなかったときは、そのことがウィジェットに出ます。理由は
 **エラーの全文を見る**で確かめられます。Chrome が見つからないときは `BUN_CHROME_PATH` を設定してください（[CI でのテスト](./in-ci.md)）。
 
-<!-- translated from: fac7a5d188eb -->
+<!-- translated from: d6aabccb6b61 -->

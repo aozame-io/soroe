@@ -16,6 +16,8 @@ export const FILES_JA: Readonly<Record<string, string>> = {
   'Every Kind': '全部の種類',
   'Nothing Chosen': '選んでいないとき',
   Downloading: 'ダウンロード中',
+  Viewers: 'ビューアーで開く',
+  'Too Large': '大きすぎるファイル',
 };
 
 export const FILES_ZH: Readonly<Record<string, string>> = {
@@ -34,4 +36,6 @@ export const FILES_ZH: Readonly<Record<string, string>> = {
   'Every Kind': '所有种类',
   'Nothing Chosen': '未选中时',
   Downloading: '下载中',
+  Viewers: '用查看器打开',
+  'Too Large': '过大的文件',
 };
