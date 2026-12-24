@@ -1,3 +1,4 @@
+import { ABOUT_WORDS } from './aboutWords';
 /** The words of the editor in Japanese (words.ts). */
 import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
@@ -26,6 +27,7 @@ export const ja: DiagramWords = {
   unlockAll: 'すべてのロックを解除',
   lineUp: '整列',
   ...LAYOUT_WORDS.ja,
+  ...ABOUT_WORDS.ja,
   ...TABLE_WORDS.ja,
   ...FROM_TEMPLATE_WORDS.ja,
   ...FROM_TEXT_WORDS.ja,
@@ -132,6 +134,7 @@ export const ja: DiagramWords = {
   page: 'ページ',
   grid: 'グリッド',
   gridSize: 'グリッドの間隔',
+  whitePaper: 'ダークテーマでも紙を白くする',
   background: '背景',
   container: 'コンテナー',
   isIn: '入っている所',

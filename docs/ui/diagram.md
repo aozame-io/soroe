@@ -353,6 +353,24 @@ export default function OwnShapes() {
 
 `readLibrary` and `writeLibrary` read and write the library files in an app or a script.
 
+## Links and data
+
+At the end of the format panel, a shape or a line can be given a link, a tooltip and data.
+
+- A link goes to an address, or to another page of the drawing. Only `http`, `https` and `mailto` links are opened;
+  `example.com` counts as `https://example.com`. Any other link stays in the file and does nothing. While you edit, the
+  button beside the link opens it. With `readOnly`, a click on the shape does, and so does Enter once it is chosen. An
+  address opens in a new tab.
+- A tooltip comes up while the pointer rests on the shape. Without one, the data comes up.
+- Data are values with a name, such as `owner` and `Mika`. A name begins with a letter and has no spaces.
+
+With “Fill in %name% in the text”, the data stands in the text: `Shop: %owner%` is drawn as `Shop: Mika`. A name that the
+shape does not have is looked up in the containers around it. `%page%` is the name of the page, `%id%` the id of the shape,
+and `%%owner%` is drawn as `%owner%`.
+
+`drawSvg` and the download as SVG put the links that may be opened and the tooltips into the picture. Data goes there only
+as a part of a text or a tooltip. In a `.drawio` file, all of it is where diagrams.net has it.
+
 ## Finding your way
 
 Ctrl+F on the drawing, or “Find a text”, looks through the texts of every page, whatever their case. Enter goes to
@@ -423,8 +441,16 @@ The editor is 640 pixels high unless `className` gives it another height. Below 
 shapes and the format panel lie over the drawing, and are closed at first.
 
 The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the language for one editor, and
-`words` replaces single words: `words={{ save: 'Publish' }}`. The panels follow the theme. The page stays white in
-the dark theme too, because the colors of a drawing are those of its file.
+`words` replaces single words: `words={{ save: 'Publish' }}`.
+
+In the dark theme the paper is dark too, and each color of the drawing gets one that stands out from it about as much as
+before: white fills become dark, black lines light, and a blue stays a blue. The file keeps its colors, and so do the color
+fields in the format panel. Where a `.drawio` file has a dark color of its own, that one is used. A page whose background
+is dark by itself looks the same in both themes, and pictures are not changed.
+
+With nothing chosen, the format panel has “White paper in the dark theme”, which shows the drawing as it is in the light
+one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
+`drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`.
 
 ## Large drawings
 
