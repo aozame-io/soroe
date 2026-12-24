@@ -274,6 +274,153 @@ beside it.
 
 <!-- props: ErrorArt -->
 
+## Loading and failing inside a component
+
+Content that comes from a server has four states: on its way, failed, none, and there. Say each of them where the content goes, and
+keep the rest of the page working.
+
+- `Loading` goes where the content will be. It shows after 0.3 seconds, so a quick answer does not flicker. Screen readers hear it at once
+- `LoadError` says what could not be loaded, with a button to try again. Write what failed in the user's words, not the status code
+- `Skeleton` is for a part whose shape you know. It says nothing to screen readers, so `Loading` or `aria-busy` goes with it
+
+```tsx file=src/Members.tsx live=220
+import { Card, LoadError, Loading } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Members() {
+  const [state, setState] = useState<'loading' | 'failed'>('failed');
+  const again = () => {
+    setState('loading');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <Card title="Members">
+      {state === 'loading' ? (
+        <Loading block>Loading the members</Loading>
+      ) : (
+        <LoadError block onRetry={again}>
+          The members could not be loaded.
+        </LoadError>
+      )}
+    </Card>
+  );
+}
+```
+
+<!-- props: Loading LoadError -->
+
+Components that show fetched content take the same props, so you do not put anything around them:
+
+- `loading`: `true`, or the words to say it with. `error`: the sentence for the user. `onRetry`: shows `Try again` beside the error
+- With nothing there yet, the line takes the place of the content. With some already there, they stay as they are and the line follows
+  them: nothing is taken away or dimmed while more comes
+- An error counts before loading: take the error away when you try again. `empty` only shows when nothing is loading and nothing failed
+- The component sets `aria-busy` and says the words once to screen readers. In a `ComboBox`, a `RichSelect` and a `CommandPalette` the
+  focus stays in the field, and Enter tries again while nothing is under the arrows
+
+```tsx file=src/MemberList.tsx
+import { ListBox, type ListItem } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Props = { members: ListItem[] | undefined; failed: boolean; reload: () => void };
+
+export function MemberList({ members, failed, reload }: Props) {
+  const [selected, setSelected] = useState<string[]>([]);
+  return (
+    <ListBox
+      label="Members"
+      items={members ?? []}
+      selected={selected}
+      onSelect={setSelected}
+      loading={members === undefined && !failed}
+      error={failed ? 'The members could not be loaded.' : undefined}
+      onRetry={reload}
+      empty="No members yet"
+    />
+  );
+}
+```
+
+Which name says what, in all components:
+
+| What is going on                         | Where                                                                                                                                                           | How                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Content is on its way                    | `ListBox`, `RichSelect`, `ComboBox`, `MultiSelect`, `CommandPalette`, `DataGrid`, `Tree`, `TreeSelect`, `Board`, `Schedule`, `List`, `DataTable`, `VirtualList` | `loading`                                         |
+| Content is on its way                    | A card, a panel, your own layout                                                                                                                                | `Loading`, or a `Skeleton` with it                |
+| Content could not be loaded              | The same components                                                                                                                                             | `error`, with `onRetry`                           |
+| Content could not be loaded              | A card, a panel, your own layout                                                                                                                                | `LoadError`                                       |
+| The page could not be shown              | The whole page, or a large part of it                                                                                                                           | `ErrorPage`                                       |
+| There is nothing                         | `ListBox`, `DataGrid`, `DataTable`                                                                                                                              | `empty`, often an `Empty`                         |
+| Nothing was found                        | `ComboBox`, `MultiSelect`, `CommandPalette`                                                                                                                     | `countText`                                       |
+| What the user did is under way           | `Button`                                                                                                                                                        | `busy`                                            |
+| What the user did is under way           | A form, a part of the page                                                                                                                                      | `BusyArea`                                        |
+| A message is being sent, or was not sent | `ChatMessage`                                                                                                                                                   | `busy`, `error` with `onRetry`                    |
+| What the user did failed                 | Beside what they did                                                                                                                                            | `Notice` with `alert`, or a toast                 |
+| A value is wrong                         | Fields, `FormField`, `Fieldset`                                                                                                                                 | `invalid` on the field, `error` with the sentence |
+| A picture did not come                   | `Avatar`                                                                                                                                                        | Nothing: it shows the initials                    |
+| A picture did not come                   | `Image`                                                                                                                                                         | `fallback`, with `onRetry`                        |
+| More items are on their way              | `List`, `DataTable`, `VirtualList`                                                                                                                              | `onLoadMore`, with the same `loading` and `error` |
+
+`loading` is never for what the user did, and `busy` never for fetching. Two components show loading in their own way: a `Board` that
+has no card yet shows the shape of one card in each column, and a `Schedule` puts the words beside its title, so that the days do not
+move.
+
+Components whose content you write yourself take none of these props: `Card`, `Tabs`, `Accordion`, `Dialog`, `Table`, `DataList`,
+`Timeline`, `Stat`. Put a `Loading`, a `LoadError` or a `Skeleton` inside them. A `Skeleton` says nothing, so one `VisuallyHidden` with
+`status` beside it says the words.
+
+## A form that is being saved
+
+While what the user did is under way, the form has to stay as it is: a second press must not send it twice, and a change made now would
+be lost or sent half. `BusyArea` goes around the form, or around the part of the page that waits.
+
+- Nothing in the area can be pressed, typed or pasted while `busy` is set. Unlike `disabled`, the focus stays on the button that was
+  pressed, what was typed stays, and Tab still moves on
+- `label` says what is under way. Screen readers hear it at once, and it shows after 0.3 seconds, so what is over at once shows nothing.
+  Leave it out where a `Button` with `busy` already says it
+- When it is over, say the result: a toast when it went well, a `Notice` with `alert` beside the form when it did not. After a failure
+  everything works again, with what was typed
+- `onCancel` shows a button that stops it, the one thing in the area that still works
+- `page` stops the whole page, as a dialog does, and gives the focus back when it is over. Keep it for what must not be interrupted, such
+  as a payment, and give it `onCancel` whenever stopping is possible: Escape presses that button
+
+```tsx file=src/ProfileForm.tsx live=260
+import { BusyArea, Button, FormField, Notice, Stack, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function ProfileForm() {
+  const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing');
+  const save = () => {
+    setState('saving');
+    setTimeout(() => setState('failed'), 1500);
+  };
+  return (
+    <Stack gap="l">
+      <BusyArea busy={state === 'saving'} label="Saving">
+        <Stack gap="l">
+          <FormField label="Name">
+            {(control) => <TextField {...control} defaultValue="Aoki" />}
+          </FormField>
+          <Button tone="primary" busy={state === 'saving'} onClick={save}>
+            Save
+          </Button>
+        </Stack>
+      </BusyArea>
+      {state === 'failed' ? (
+        <Notice tone="danger" alert>
+          It could not be saved. Your changes are still here: try again.
+        </Notice>
+      ) : null}
+    </Stack>
+  );
+}
+```
+
+<!-- props: BusyArea -->
+
+`BusyArea` stops what the user does in the page. It does not stop a request: a form that can be sent in another way, such as from a
+second window, still needs the server to refuse a second copy.
+
 ## An error page without JavaScript
 
 The page for a 500 is sent when the app itself is broken, and the page for being offline is shown when nothing can be loaded. Both have to be

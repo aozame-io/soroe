@@ -13,6 +13,11 @@ export const zhCn: Messages = {
   'Black: no change. A small shift lights up everything after it.':
     '黑色表示没有变化。稍有偏移，其后的内容都会亮起。',
   'Show only this version': '仅显示此版本',
+  'Loading…': '正在加载…',
+  'This is taking longer than usual.': '所需时间比平时长。',
+  'Load again': '重新加载',
+  'The page that shows the stories could not start.': '显示故事的页面无法启动。',
+  'The list of stories could not be loaded.': '无法加载故事列表。',
   'Loading “{title}”…': '正在加载“{title}”…',
   'Could not load “{title}” from {url}.': '无法从 {url} 加载“{title}”。',
   'This story is not in “{title}”: it is new, or was renamed.':
@@ -622,7 +627,9 @@ export const zhCn: Messages = {
   'This catalog': '此目录',
   'ZIP archive': 'ZIP 压缩包',
   'Into a folder…': '保存到文件夹…',
-  'Reading the catalog: {done} of {n} files': '正在读取目录: {done} / {n} 个文件',
+  'Downloading the catalog': '正在下载目录',
+  '{done} of {n} files': '{done} / {n} 个文件',
+  'Making the picture…': '正在生成图片…',
   'Saved the catalog ({n} files)': '已保存目录（{n} 个文件）',
   'Could not save': '无法保存',
   'Saved. Not in the drawing:': '已保存。未包含在 SVG 中:',

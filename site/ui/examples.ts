@@ -5,12 +5,12 @@
  * サイトの CSS と混ざらないように iframe で出す。1 枚の HTML（`?show=<ページ>-<名前>`）を全部の見本で使う。
  */
 import { rm } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 
 import { buildCharts } from '../../packages/charts/build';
 import { buildIcons } from '../../packages/icons/build';
 import { buildMarkdown } from '../../packages/markdown/build';
-import { buildUi } from '../../packages/ui/build';
+import { buildUi, unstyled, unstyledEntry } from '../../packages/ui/build';
 import { parseBlocks } from '../../scripts/docsSnippets';
 import { exampleKey, EXAMPLES_DIR } from './markdown';
 
@@ -105,12 +105,13 @@ if (Example !== undefined && container !== null) {
     naming: { entry: '[name].[ext]', chunk: '[name]-[hash].[ext]' },
     define: { 'process.env.NODE_ENV': '"production"' },
     plugins: [
+      unstyled,
       {
         name: 'packed-ui',
         setup: (build) => {
           build.onResolve({ filter: /^@soroe\/ui\/\w+$/u }, ({ path }) => ({
             // CSS を読み込まないほう。スタイルは PAGE が styles.css をリンクする
-            path: join(ui, `${basename(path)}.server.js`),
+            path: unstyledEntry(ui, basename(path)),
           }));
           build.onResolve({ filter: /^@soroe\/icons\/\w+$/u }, ({ path }) => ({
             path: join(icons, `${basename(path)}.js`),
@@ -121,6 +122,10 @@ if (Example !== undefined && container !== null) {
           }));
           build.onResolve({ filter: /^@soroe\/markdown\/\w+$/u }, ({ path }) => ({
             path: join(markdown, `${basename(path)}.server.js`),
+          }));
+          // リッチテキストのエディターは別の入口（編集のエンジンが入る）
+          build.onResolve({ filter: /^@soroe\/markdown\/\w+\/rich$/u }, ({ path }) => ({
+            path: join(markdown, `${basename(dirname(path))}.rich.server.js`),
           }));
         },
       },

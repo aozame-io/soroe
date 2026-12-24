@@ -1,0 +1,155 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import {
+  CopyIcon,
+  ExpandIcon,
+  FileIcon,
+  LayersIcon,
+  LineIcon,
+  MoveIcon,
+  PanelLeftIcon,
+  PanelRightIcon,
+  PointerIcon,
+  RedoIcon,
+  TrashIcon,
+  UndoIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from '#icons';
+import { Menu, MenuItem, MenuSeparator, ToolButton, ToolSeparator } from '#soroe-ui';
+
+import type { ToolName } from './editor/editor';
+import type { Stage } from './editor/stage';
+import { percentOf, type DiagramWords } from './words';
+
+import s from './diagram.module.css';
+
+export type DiagramBarProps = {
+  stage: Stage | undefined;
+  words: DiagramWords;
+  locale: string;
+  readOnly: boolean;
+  /** Without room for everything on a line or two: no lines between the groups, and no hand, as a finger is one. */
+  narrow: boolean;
+  shapes: boolean;
+  format: boolean;
+  onShapes: () => void;
+  onFormat: () => void;
+  onOpen: () => void;
+  onSave: (() => void) | undefined;
+  onDownload: (kind: 'drawio' | 'svg') => void;
+};
+
+/** The bar above the drawing. */
+export function DiagramBar(props: DiagramBarProps) {
+  const { stage, words, locale, readOnly, narrow, shapes, format, onSave, onDownload } = props;
+  const editor = stage?.editor;
+  const commands = stage?.commands;
+  const state = editor?.state();
+  const count = editor?.selection().length ?? 0;
+  const nothing = count === 0;
+  const between = narrow ? null : <ToolSeparator />;
+  const tool = (name: ToolName, label: string, icon: typeof MoveIcon) => {
+    const Icon = icon;
+    return (
+      <ToolButton
+        icon={<Icon />}
+        label={label}
+        pressed={state === undefined ? name === 'select' : state.tool === name}
+        onClick={() => editor?.set({ tool: name })}
+      />
+    );
+  };
+  return (
+    <div className={s['bar']} role="group" aria-label={words.tools}>
+      {readOnly ? null : (
+        <ToolButton
+          icon={<PanelLeftIcon />}
+          label={words.shapes}
+          pressed={shapes}
+          onClick={props.onShapes}
+        />
+      )}
+      <Menu label={words.file} icon={<FileIcon />}>
+        {readOnly ? null : <MenuItem title={words.open} onClick={props.onOpen} />}
+        {onSave === undefined || readOnly ? null : <MenuItem title={words.save} onClick={onSave} />}
+        {readOnly ? null : <MenuSeparator />}
+        <MenuItem title={words.downloadFile} onClick={() => onDownload('drawio')} />
+        <MenuItem title={words.downloadSvg} onClick={() => onDownload('svg')} />
+      </Menu>
+      {between}
+      {tool('select', words.select, PointerIcon)}
+      {narrow ? null : tool('hand', words.hand, MoveIcon)}
+      {readOnly ? null : tool('line', words.line, LineIcon)}
+      {between}
+      {readOnly ? null : (
+        <>
+          <ToolButton
+            icon={<UndoIcon />}
+            label={words.undo}
+            disabled={editor?.canUndo() !== true}
+            onClick={() => editor?.undo()}
+          />
+          <ToolButton
+            icon={<RedoIcon />}
+            label={words.redo}
+            disabled={editor?.canRedo() !== true}
+            onClick={() => editor?.redo()}
+          />
+          {between}
+          <ToolButton
+            icon={<CopyIcon />}
+            label={words.duplicate}
+            disabled={nothing}
+            onClick={() => commands?.duplicate()}
+          />
+          <ToolButton
+            icon={<TrashIcon />}
+            label={words.remove}
+            disabled={nothing}
+            onClick={() => commands?.remove()}
+          />
+          <Menu label={words.arrange} icon={<LayersIcon />}>
+            <MenuItem title={words.toFront} onClick={() => commands?.arrange('front')} />
+            <MenuItem title={words.forward} onClick={() => commands?.arrange('forward')} />
+            <MenuItem title={words.backward} onClick={() => commands?.arrange('backward')} />
+            <MenuItem title={words.toBack} onClick={() => commands?.arrange('back')} />
+          </Menu>
+          {between}
+        </>
+      )}
+      <span className={s['zoom']}>
+        <ToolButton
+          icon={<ZoomOutIcon />}
+          label={words.zoomOut}
+          onClick={() => commands?.zoomBy(-1)}
+        />
+        <button
+          type="button"
+          className={s['scale']}
+          title={words.actualSize}
+          onClick={() => commands?.zoomTo(1)}
+        >
+          {percentOf(state?.view.scale ?? 1, locale)}
+        </button>
+        <ToolButton
+          icon={<ZoomInIcon />}
+          label={words.zoomIn}
+          onClick={() => commands?.zoomBy(1)}
+        />
+        <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
+      </span>
+      {readOnly ? null : (
+        <>
+          <span className={s['space']} />
+          <ToolButton
+            icon={<PanelRightIcon />}
+            label={words.format}
+            pressed={format}
+            onClick={props.onFormat}
+          />
+        </>
+      )}
+    </div>
+  );
+}

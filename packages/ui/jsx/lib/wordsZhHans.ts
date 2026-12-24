@@ -2,10 +2,18 @@
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
 import { errorsZhHans } from './wordsErrors';
+import { zhHansKeyboard } from './wordsKeyboard';
+import { zhHansMedia } from './wordsMedia';
+import { zhHansMusic } from './wordsMusic';
 import { zhHansTime } from './wordsTime';
+import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansVoice,
+  ...zhHansMusic,
+  ...zhHansMedia,
+  ...zhHansKeyboard,
   ...zhHansTime,
   previousMonth: '上个月',
   nextMonth: '下个月',
@@ -84,4 +92,7 @@ export const zhHans: Words = {
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
   loading: '正在加载',
   loadMore: '加载更多',
+  frameFailed: '页面未能加载。',
+  frameOpen: '在新标签页中打开',
+  frameLoad: (title) => `加载${title}`,
 };

@@ -16,7 +16,11 @@ import {
 } from '../listNav';
 import { lookOf, type LookProps } from '../look';
 import { createTyped } from '../typed';
+import { useWords } from './context';
 import { FormValue } from './formValue';
+import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 import { optionId } from './optionId';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
@@ -24,23 +28,24 @@ import { keepFocus, MANUAL, showBeside } from './popup';
 import f from '../../src/field.module.css';
 import s from './choose.module.css';
 
-export type RichSelectProps = LookProps & {
-  /** Given by a `FormField`. */
-  id?: string;
-  'aria-label'?: string;
-  'aria-describedby'?: string | undefined;
-  invalid?: boolean;
-  required?: boolean;
-  disabled?: boolean;
-  items: readonly ListItem[];
-  /** The id of what is chosen. */
-  value: string | undefined;
-  onChange: (value: string) => void;
-  /** Shown while nothing is chosen: `Choose one`. */
-  placeholder: string;
-  /** Its name in a form that is sent. */
-  name?: string;
-};
+export type RichSelectProps = LookProps &
+  LoadProps & {
+    /** Given by a `FormField`. */
+    id?: string;
+    'aria-label'?: string;
+    'aria-describedby'?: string | undefined;
+    invalid?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    items: readonly ListItem[];
+    /** The id of what is chosen. */
+    value: string | undefined;
+    onChange: (value: string) => void;
+    /** Shown while nothing is chosen: `Choose one`. */
+    placeholder: string;
+    /** Its name in a form that is sent. */
+    name?: string;
+  };
 
 /**
  * One value out of a list, whose items have icons, a second line or groups. For plain text `Select`
@@ -62,6 +67,7 @@ export function RichSelect(props: RichSelectProps) {
     style,
   } = props;
   const listId = useId();
+  const state = loadState(useWords(), props);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | undefined>(undefined);
   const typed = useRef(createTyped());
@@ -89,7 +95,10 @@ export function RichSelect(props: RichSelectProps) {
       if (!open) return;
       setOpen(false);
     } else if (e.key === 'Enter' || e.key === ' ') {
-      if (open) choose(active);
+      // Nothing under the arrows and an error showing: the way to try again without a mouse
+      if (open && active === undefined && state.isFailed && props.onRetry !== undefined)
+        props.onRetry();
+      else if (open) choose(active);
       else show();
     } else if (move !== undefined) {
       if (open) setActive(moved(items, active, move));
@@ -135,9 +144,15 @@ export function RichSelect(props: RichSelectProps) {
           active={active}
           selected={value === undefined ? [] : [value]}
           onChoose={(item) => choose(item.id)}
+          aria-busy={state.busy}
           onMouseDown={keepFocus}
         />
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- 押してもボタンのフォーカスを保つだけ */}
+        <div onMouseDown={keepFocus}>
+          <LoadLine state={state} onRetry={props.onRetry} />
+        </div>
       </div>
+      <VisuallyHidden status>{open ? state.said : null}</VisuallyHidden>
     </span>
   );
 }

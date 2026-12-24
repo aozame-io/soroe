@@ -1,0 +1,81 @@
+/** What a press on the drawing begins: moving, resizing, turning, drawing a line or a frame, or moving the sheet. */
+import type { Drag, GestureOptions, Pressed } from '../canvas/gestures';
+import { isHandle } from '../canvas/handles';
+import { picked } from '../canvas/selection';
+import { toSheet } from '../canvas/view';
+import { endAt } from '../model';
+import type { Commands } from './commands';
+import {
+  framing,
+  linking,
+  moving,
+  nearOf,
+  reconnecting,
+  resizing,
+  turning,
+  type DragTools,
+} from './drags';
+import type { Side } from './edits';
+import { meant, thingAt } from './picking';
+import { aimAt } from './ports';
+
+const isSide = (name: string | undefined): name is Side =>
+  name === 'n' || name === 'e' || name === 's' || name === 'w';
+
+function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | undefined {
+  const grip =
+    at.target instanceof Element
+      ? at.target.closest<SVGElement>('[data-handle],[data-side],[data-turn],[data-end]')
+      : null;
+  if (grip === null) return undefined;
+  const { handle, side, turn, end } = grip.dataset;
+  if (handle !== undefined && isHandle(handle)) return resizing(tools, at, handle);
+  if (turn !== undefined) return turning(tools, at);
+  if (end === 'from' || end === 'to') return reconnecting(tools, end);
+  const [id] = tools.editor.selection();
+  if (!isSide(side) || id === undefined) return undefined;
+  return linking(tools, endAt(id), {
+    click() {
+      commands.continue(side, id);
+    },
+  });
+}
+
+function newLine(tools: DragTools, at: Pressed): Drag {
+  const { editor } = tools;
+  const { grid, gridSize } = editor.page();
+  const { end } = aimAt(editor.scene(), toSheet(editor.state().view, at.at), {
+    near: nearOf(editor, at.touch),
+    grid: grid ? gridSize : 0,
+  });
+  return linking(tools, end, {
+    ended() {
+      editor.set({ tool: 'select' });
+    },
+  });
+}
+
+export function beginPress(
+  tools: DragTools,
+  commands: Commands,
+  at: Pressed,
+): ReturnType<GestureOptions['press']> {
+  const { editor } = tools;
+  const { fixed, tool } = editor.state();
+  if (tool === 'hand') return { pan: true };
+  if (!fixed && tool === 'line') return newLine(tools, at);
+  const grip = fixed ? undefined : onHandle(tools, commands, at);
+  if (grip !== undefined) return grip;
+  const id = thingAt(at.target);
+  const selection = editor.selection();
+  const found = id === undefined ? undefined : meant(editor.scene(), id, selection);
+  // A finger moves the sheet, until it has chosen the thing it is on
+  if (fixed || (at.touch && (found === undefined || !selection.includes(found))))
+    return {
+      pan: true,
+      tap() {
+        editor.select(found === undefined ? [] : picked(selection, found, at.shift));
+      },
+    };
+  return found === undefined ? framing(tools, at) : moving(tools, at, found);
+}

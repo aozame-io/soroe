@@ -169,3 +169,22 @@ test('a fieldset is described by its hint and its error, when there is one', () 
 test('files are chosen with the button of the browser', () => {
   expect(input(draw(jsx(ui.FileField, { accept: 'image/png' }))).type).toBe('file');
 });
+
+test('the strength of a password is steps to see and words to hear', () => {
+  const steps = (box: Element): number => box.querySelectorAll('.is-on').length;
+  const weak = draw(jsx(ui.PasswordStrength, { score: 1, text: 'Weak.' }));
+  expect([steps(weak), weak.querySelector('[role="status"]')?.textContent]).toEqual([1, 'Weak.']);
+  expect(weak.querySelector('.is-weak [aria-hidden="true"]')).not.toBeNull();
+  expect(steps(draw(jsx(ui.PasswordStrength, { score: 4, text: 'Strong.' })))).toBe(4);
+  const none = draw(jsx(ui.PasswordStrength, { score: 0, text: '' }));
+  // The element that speaks is there before there is anything to say
+  expect([steps(none), none.querySelector('[role="status"]')?.textContent]).toEqual([0, '']);
+  expect(none.firstElementChild?.className).toBe('soroe-strength');
+});
+
+test('a separator with a word is not a line that hides the word from screen readers', () => {
+  const box = draw([jsx(ui.Separator, {}), jsx(ui.Separator, { children: 'or' })]);
+  expect(box.querySelectorAll('hr')).toHaveLength(1);
+  const worded = find(box, '.soroe-worded', HTMLElement);
+  expect([worded.textContent, worded.getAttribute('role')]).toEqual(['or', null]);
+});

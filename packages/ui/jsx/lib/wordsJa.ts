@@ -2,10 +2,18 @@
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
 import { errorsJa } from './wordsErrors';
+import { jaKeyboard } from './wordsKeyboard';
+import { jaMedia } from './wordsMedia';
+import { jaMusic } from './wordsMusic';
 import { jaTime } from './wordsTime';
+import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaVoice,
+  ...jaMusic,
+  ...jaMedia,
+  ...jaKeyboard,
   ...jaTime,
   previousMonth: '前の月',
   nextMonth: '次の月',
@@ -84,4 +92,7 @@ export const ja: Words = {
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
   loading: '読み込み中',
   loadMore: 'もっと見る',
+  frameFailed: 'ページを読み込めませんでした。',
+  frameOpen: '新しいタブで開く',
+  frameLoad: (title) => `${title}を読み込む`,
 };
