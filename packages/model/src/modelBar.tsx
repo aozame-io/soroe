@@ -41,6 +41,9 @@ export type ModelBarProps = {
   onDetails: () => void;
   onAnimation: (name: string) => void;
   onPlay: () => void;
+  /** The face that is chosen in the list. */
+  expression: string | undefined;
+  onExpression: (name: string | undefined) => void;
   /** More at the end: the button of the comments. */
   children?: ReactNode;
 };
@@ -60,6 +63,14 @@ export function ModelBar(props: ModelBarProps) {
   useEffect(() => {
     if (animationsRef.current !== null) animationsRef.current.value = animation ?? '';
   }, [animation, animations]);
+  const canPlay = animations.length > 0 || state.isAlive !== undefined;
+  const isPlaying = state.playing !== undefined || state.isAlive === true;
+  const { expression } = props;
+  const faces = state.info?.expressions ?? NONE;
+  const facesRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (facesRef.current !== null) facesRef.current.value = expression ?? '';
+  }, [expression, faces]);
   return (
     <div className={s['bar']} role="group" aria-label={words.tools}>
       <ToolButton
@@ -111,14 +122,14 @@ export function ModelBar(props: ModelBarProps) {
           </option>
         ))}
       </select>
-      {animations.length === 0 ? null : <ToolSeparator />}
-      {animations.length === 0 ? null : (
+      {canPlay ? <ToolSeparator /> : null}
+      {canPlay ? (
         <ToolButton
-          icon={state.playing === undefined ? <PlayIcon /> : <PauseIcon />}
-          label={state.playing === undefined ? words.play : words.pause}
+          icon={isPlaying ? <PauseIcon /> : <PlayIcon />}
+          label={isPlaying ? words.pause : words.play}
           onClick={props.onPlay}
         />
-      )}
+      ) : null}
       {animations.length < 2 ? null : (
         <select
           ref={animationsRef}
@@ -131,6 +142,24 @@ export function ModelBar(props: ModelBarProps) {
           {animations.map((name) => (
             <option key={name} value={name}>
               {name}
+            </option>
+          ))}
+        </select>
+      )}
+      {faces.length === 0 ? null : (
+        <select
+          ref={facesRef}
+          className={s['choice']}
+          aria-label={words.expression}
+          onChange={(event: FieldEvent) => {
+            const name = chosenIn(event);
+            props.onExpression(name === '' ? undefined : name);
+          }}
+        >
+          <option value="">{words.noExpression}</option>
+          {faces.map((name) => (
+            <option key={name} value={name}>
+              {words.expressions[name] ?? name}
             </option>
           ))}
         </select>

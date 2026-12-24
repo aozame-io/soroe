@@ -31,6 +31,7 @@ of points.
 | Format         | What is shown                                                                         |
 | -------------- | ------------------------------------------------------------------------------------- |
 | `.glb` `.gltf` | Everything glTF 2.0 has: materials, textures, animations. The best choice for the web |
+| `.vrm`         | A person, as avatars are: VRM 1.0 and 0.x. See [Avatars](#avatars)                    |
 | `.stl`         | The shape, in gray                                                                    |
 | `.obj`         | The shape, in gray. Its colors are in another file (`.mtl`), which is not read        |
 | `.ply`         | The shape or the cloud of points, with the colors of its points                       |
@@ -55,8 +56,9 @@ STL and 3MF have z up and the others y up, as the programs that write them do. G
 A page scrolls past a model as past a picture: the wheel, and a finger that goes up or down, are for the page until the
 model is pressed once or reached with Tab.
 
-Nothing moves by itself. An animation in the file starts with its button and stops with it, and the glide to another view
-is left out for those who asked their device for less motion.
+An animation in the file starts with its button and stops with it. Only the person in a VRM moves by itself, until the pause
+button is pressed. For those who asked their device for less motion the person stands still until the play button is pressed,
+and the glide to another view is left out.
 
 ## For those who do not see the picture
 
@@ -65,6 +67,41 @@ each turn the viewer says from where it is seen now ("Front right, from above").
 bar, are text: the format, the size and how much there is to draw.
 
 When the shape itself matters, such as in a shop, describe it in the page as well.
+
+## Avatars
+
+VRM is glTF for people: characters for streams, games and meetings. Such a file opens as it is, and stands there with its arms
+stretched out. To bring the person to life, install [`@pixiv/three-vrm`](https://github.com/pixiv/three-vrm) (MIT) and hand it
+over with `vrm`:
+
+```sh
+bun add @pixiv/three-vrm
+```
+
+```tsx file=src/Avatar.tsx
+import { ModelViewer } from '@soroe/model/react';
+
+export default function Avatar() {
+  return (
+    <ModelViewer
+      src="/models/mina.vrm"
+      label="Mina, a girl with purple hair"
+      vrm={() => import('@pixiv/three-vrm')}
+    />
+  );
+}
+```
+
+- The arms hang down, the person breathes and blinks, and hair and clothes swing. The pause button stops all of it, and a
+  viewer that is scrolled out of sight stops by itself
+- The list of expressions in the bar shows the faces that the file has, such as happy or surprised
+- The details say who made the avatar and what it may be used for: by whom, for money, changed or passed on. They are
+  the words of the file, and the viewer does not hold anybody to them. Read them before you show an avatar of somebody else
+
+`vrm` is called when the first VRM is opened, so a page without one does not load the library, which is about 38 kB of
+compressed script. Give the function as it is written here: a bundler then makes a file of its own from it.
+
+Motions (`.vrma`) and eyes that follow the camera are not here yet.
 
 ## Comments
 
@@ -99,12 +136,12 @@ export default function Reviewed() {
 - `place` is plain data: a `point` in the numbers of the file, and the `camera` from which it was seen. Choosing the comment in the
   list goes back there
 - In a newer file the point stays the same. When nothing of the model is there any more, the comment stays in the list, which says
-  so. In a file with animations this cannot be told, and the mark stays where it was
+  so. In a file with animations and in an avatar this cannot be told, and the mark stays where it was
 - The marks do not go along with the parts of an animation
 
 ## A camera of your own
 
-`view` is the name of a side (`corner`, which is the start, `front`, `back`, `left`, `right`, `top`, `bottom`) or a camera. When it
+`view` is the name of a side (`corner`, which is the start but for avatars, `front`, `back`, `left`, `right`, `top`, `bottom`) or a camera. When it
 changes, the viewer goes there.
 
 ```tsx file=src/Views.tsx
@@ -192,16 +229,16 @@ export default function Files({ files, open, onOpen }: Props) {
 `onLoad` tells the size of the model, its triangles and its animations. When a model cannot be shown, the viewer says why, and
 `onError` tells the app. `error.kind` is one of these:
 
-| `kind`       | Why                                                                  |
-| ------------ | -------------------------------------------------------------------- |
-| `missing`    | The address answered 404 or 410                                      |
-| `network`    | The file could not be fetched                                        |
-| `invalid`    | Not a model of these formats, or damaged                             |
-| `parts`      | It names other files that are not there, or that are on another site |
-| `compressed` | Draco without `assets`, or KTX2                                      |
-| `large`      | It asks for more than a page can give                                |
-| `engine`     | three.js could not be loaded, or the browser has no WebGL            |
-| `unknown`    | Anything else                                                        |
+| `kind`       | Why                                                                   |
+| ------------ | --------------------------------------------------------------------- |
+| `missing`    | The address answered 404 or 410                                       |
+| `network`    | The file could not be fetched                                         |
+| `invalid`    | Not a model of these formats, or damaged                              |
+| `parts`      | It names other files that are not there, or that are on another site  |
+| `compressed` | Draco without `assets`, or KTX2                                       |
+| `large`      | It asks for more than a page can give                                 |
+| `engine`     | three.js or what `vrm` gets could not be loaded, or there is no WebGL |
+| `unknown`    | Anything else                                                         |
 
 ## Words and language
 

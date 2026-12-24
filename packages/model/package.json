@@ -51,6 +51,7 @@
     }
   },
   "devDependencies": {
+    "@pixiv/three-vrm": "3.7.0",
     "@soroe/icons": "workspace:*",
     "@soroe/ui": "workspace:*",
     "@types/three": "0.188.0",

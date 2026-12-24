@@ -1985,8 +1985,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'モデルのアドレスか、バイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡してください。',
   'What the model shows, in a few words: a screen reader says it in place of the picture.':
     '何のモデルかを短く書いたもの。読み上げソフトが絵の代わりに読みます。',
-  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
-    'モデルを見る向き。向きの名前か、自分で決めたカメラを渡します。変わると、ビューアーはそこへ移ります。省くと `corner`。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`, and `front` for the person in a VRM.':
+    'モデルを見る向き。向きの名前か、自分で決めたカメラを渡します。変わると、ビューアーはそこへ移ります。省くと `corner` で、VRM の人物なら `front`。',
+  "Brings the person in a VRM to life: `() => import('@pixiv/three-vrm')`, which the app installs. It is called when a VRM is opened. Left out, the person is shown standing as in the file.":
+    "VRM の人物を動かすもの。アプリがインストールした `@pixiv/three-vrm` を `() => import('@pixiv/three-vrm')` で渡します。VRM を開くときに呼ばれます。省くと、人物はファイルにある姿勢のまま立ちます。",
   'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
     'ファイルの中でどちらが上か。モデルが横倒しになるときに使います。省くと STL と 3MF は `z`、ほかは `y`。',
   "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":

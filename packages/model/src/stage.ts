@@ -2,69 +2,15 @@
  * The picture of the model: it opens the file, keeps the camera and paints when something changed. A
  * model that stands still costs nothing. It knows no framework; `modelViewer.tsx` draws what is around it.
  */
-import {
-  ModelError,
-  type ModelEngine,
-  type ModelErrorKind,
-  type ModelInfo,
-  type ModelOpenOptions,
-  type ModelPoint,
-  type ModelScene,
-  type ModelSource,
-} from './engine';
+import { ModelError, type ModelPoint, type ModelScene } from './engine';
 import { upOf } from './format';
 import { watchHands } from './hands';
 import { loadModel } from './load';
-import { between, isSame, moved, nearer, possible, turned, type Camera } from './orbit';
-import { createPins, type Pin } from './pins';
+import { between, isSame, moved, nearer, possible, turned, VIEWS, type Camera } from './orbit';
+import { createPins } from './pins';
+import type { Stage, StageOptions, StageState } from './stageTypes';
 
-export type StageState = {
-  status: 'loading' | 'ready' | 'error';
-  error: ModelErrorKind | undefined;
-  info: ModelInfo | undefined;
-  /** Where the camera came to rest: while it moves this stays as it was. */
-  camera: Camera;
-  /** The movement that plays. */
-  playing: string | undefined;
-};
-
-/** A place on the model that was pressed, and from where it was seen. */
-export type Pressed = { point: ModelPoint; camera: Camera };
-
-export type StageOptions = {
-  engine: ModelEngine;
-  source: ModelSource;
-  /** Left out, as programs that write the format have it. */
-  up: ModelOpenOptions['up'] | undefined;
-  assets: string | undefined;
-  camera: Camera;
-  onState: (state: StageState) => void;
-  onLoad: (info: ModelInfo) => void;
-  onError: (error: ModelError) => void;
-  /** A place on the model was pressed. The answer: whether that was for something else than looking. */
-  onPress: (pressed: Pressed) => boolean;
-};
-
-export type Stage = {
-  /** Takes the camera there, gliding where motion is welcome. */
-  goTo: (camera: Camera) => void;
-  turn: (turn: number, tilt: number) => void;
-  /** Moves the model in the picture, in parts of its height. */
-  move: (x: number, y: number) => void;
-  zoom: (factor: number) => void;
-  /** Brings a place on the model to the middle of the picture. */
-  lookAt: (point: ModelPoint) => void;
-  /** Presses what is in the middle of the picture, for the keyboard. */
-  pressMiddle: () => void;
-  isOnModel: (point: ModelPoint) => boolean;
-  /** Elements over the picture that stay at their places on the model. */
-  setPins: (pins: readonly Pin[]) => void;
-  setLines: (on: boolean) => void;
-  /** Plays a movement of the model from where it stopped, or stops it. */
-  play: (animation: string | undefined) => void;
-  retry: () => void;
-  destroy: () => void;
-};
+export type { Pressed, Stage, StageOptions, StageState } from './stageTypes';
 
 /** Degrees for a pixel. */
 const TURNING = 0.5;
@@ -88,8 +34,9 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
     status: 'loading',
     error: undefined,
     info: undefined,
-    camera: possible(options.camera),
+    camera: possible(options.camera ?? VIEWS.corner),
     playing: undefined,
+    isAlive: undefined,
   };
   let scene: ModelScene | undefined;
   let canvas: HTMLCanvasElement | undefined;
@@ -102,6 +49,8 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
   let [played, lastTime] = [0, 0];
   let playedName: string | undefined;
   let frame: number | undefined;
+  /** Whether the picture is in sight on the page: what moves beside it would only use the battery. */
+  let isSeen = true;
   const pins = createPins();
   /** When a press was taken for something else: a second one right after it belongs to it. */
   let takenAt = -Infinity;
@@ -125,10 +74,12 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
         rest();
       }
     }
+    const passed = Math.max(0, time - lastTime) / 1000;
     if (state.playing !== undefined) {
-      played += Math.max(0, time - lastTime) / 1000;
+      played += passed;
       scene.pose(state.playing, played);
     }
+    if (state.isAlive === true) scene.live?.(passed);
     lastTime = time;
     const [width, height] = [box.clientWidth, box.clientHeight];
     if (width > 0 && height > 0) {
@@ -139,7 +90,8 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
       });
       pins.follow(scene);
     }
-    if (glide !== undefined || state.playing !== undefined) ask();
+    const isMoving = state.playing !== undefined || state.isAlive === true;
+    if (glide !== undefined || (isMoving && isSeen)) ask();
   }
   function ask(): void {
     frame ??= requestAnimationFrame(paint);
@@ -188,7 +140,13 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
     shut();
     opening = new AbortController();
     const { signal } = opening;
-    tell({ status: 'loading', error: undefined, info: undefined, playing: undefined });
+    tell({
+      status: 'loading',
+      error: undefined,
+      info: undefined,
+      playing: undefined,
+      isAlive: undefined,
+    });
     const own = document.createElement('canvas');
     // What it shows is said by the box around it
     own.setAttribute('aria-hidden', 'true');
@@ -201,6 +159,7 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
       const file = await loadModel(options.source, signal);
       if (isStopped()) return;
       const made = await options.engine.open(own, file, {
+        vrm: options.vrm,
         up: options.up ?? upOf(file.format),
         assets:
           options.assets === undefined ? undefined : new URL(options.assets, document.baseURI).href,
@@ -211,7 +170,21 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
       }
       scene = made;
       made.setLines(hasLines);
-      tell({ status: 'ready', info: made.info });
+      // People are looked in the face, unless the app or the reader wanted another side
+      if (
+        options.camera === undefined &&
+        made.info.avatar !== undefined &&
+        isSame(aim, VIEWS.corner)
+      )
+        [now, aim] = [VIEWS.front, VIEWS.front];
+      lastTime = performance.now();
+      tell({
+        status: 'ready',
+        info: made.info,
+        camera: aim,
+        // Not for those who asked for less motion, until they press the button
+        isAlive: made.live === undefined ? undefined : glideMs(box) > 0,
+      });
       ask();
       options.onLoad(made.info);
     } catch (error) {
@@ -244,6 +217,13 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
   });
   const sizes = new ResizeObserver(ask);
   sizes.observe(box);
+  const sight = new IntersectionObserver((entries) => {
+    isSeen = entries.at(-1)?.isIntersecting ?? true;
+    if (!isSeen) return;
+    lastTime = performance.now();
+    ask();
+  });
+  sight.observe(box);
   void open();
 
   return {
@@ -281,12 +261,23 @@ export function createStage(box: HTMLElement, options: StageOptions): Stage {
       tell({ playing: animation });
       ask();
     },
+    setAlive(on) {
+      if (scene?.live === undefined) return;
+      lastTime = performance.now();
+      tell({ isAlive: on });
+      ask();
+    },
+    express(name) {
+      scene?.express?.(name);
+      ask();
+    },
     retry: () => {
       void open();
     },
     destroy() {
       stopHands();
       sizes.disconnect();
+      sight.disconnect();
       shut();
     },
   };

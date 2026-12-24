@@ -20,6 +20,7 @@
     }
   },
   "devDependencies": {
+    "@pixiv/three-vrm": "3.7.0",
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
     "@soroe/charts": "workspace:*",
