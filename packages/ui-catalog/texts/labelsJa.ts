@@ -18,6 +18,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Right Click': '右クリック',
   Shapes: '形',
   All: '全部',
+  Bottom: '下から出す',
   Busy: '待っている間',
   Buttons: 'ボタン',
   Cards: 'カード',
