@@ -16,6 +16,17 @@ export type MarkdownEditorWords = {
   preview: string;
 };
 
+/** The words of the rich text editor: those of the buttons, and those for a link and a task. */
+export type RichTextEditorWords = Omit<MarkdownEditorWords, 'preview'> & {
+  /** The name of the field for the address of a link. */
+  linkAddress: string;
+  apply: string;
+  removeLink: string;
+  cancel: string;
+  /** The name of the box of a task. */
+  done: string;
+};
+
 const en: MarkdownEditorWords = {
   formatting: 'Formatting',
   bold: 'Bold',
@@ -61,13 +72,52 @@ const zh: MarkdownEditorWords = {
   preview: '预览',
 };
 
+type RichOnly = Omit<RichTextEditorWords, keyof MarkdownEditorWords>;
+
+const richEn: RichOnly = {
+  linkAddress: 'Link address',
+  apply: 'Apply',
+  removeLink: 'Remove link',
+  cancel: 'Cancel',
+  done: 'Done',
+};
+
+const RICH: Partial<Record<string, RichOnly>> = {
+  en: richEn,
+  ja: {
+    linkAddress: 'リンク先のアドレス',
+    apply: '適用',
+    removeLink: 'リンクを外す',
+    cancel: 'キャンセル',
+    done: '完了',
+  },
+  zh: {
+    linkAddress: '链接地址',
+    apply: '应用',
+    removeLink: '移除链接',
+    cancel: '取消',
+    done: '已完成',
+  },
+};
+
 const WORDS: Partial<Record<string, MarkdownEditorWords>> = { en, ja, zh };
+
+const languageOf = (locale: string): string => locale.split('-')[0]?.toLowerCase() ?? '';
 
 /** The words in the language of `locale`, with those the app gave in their place. */
 export const editorWordsOf = (
   locale: string,
   own: Partial<MarkdownEditorWords> = {},
 ): MarkdownEditorWords => ({
-  ...(WORDS[locale.split('-')[0]?.toLowerCase() ?? ''] ?? en),
+  ...(WORDS[languageOf(locale)] ?? en),
   ...own,
 });
+
+/** The same for the rich text editor. */
+export const richWordsOf = (
+  locale: string,
+  own: Partial<RichTextEditorWords> = {},
+): RichTextEditorWords => {
+  const { preview: _, ...shared } = WORDS[languageOf(locale)] ?? en;
+  return { ...shared, ...(RICH[languageOf(locale)] ?? richEn), ...own };
+};

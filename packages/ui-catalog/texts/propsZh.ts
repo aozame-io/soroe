@@ -973,6 +973,15 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '预览如何读取文本：`Markdown` 的 props，与之后显示文本的地方相同。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     '按钮的其他文字。省略时按区域设置使用英语、日语或中文。',
+  'The id of the field. A `FormField` gives it, and names the field: `(control) => <RichTextEditor {...control} />`.':
+    '编辑框的 id。`FormField` 会给出它，并为编辑框命名：`(control) => <RichTextEditor {...control} />`。',
+  'The name for screen readers, where no `FormField` names the field.':
+    '供屏幕阅读器使用的名称，用于没有 `FormField` 为编辑框命名的情况。',
+  'Called with the whole text as Markdown at every change.':
+    '每次更改时以 Markdown 形式的全文调用。',
+  'How many lines high the field is at least. It grows with the text.':
+    '编辑框的最小高度（行数）。它会随文本增高。',
+  'The text can be read and selected, and not changed.': '文本可以阅读和选择，但不能更改。',
   'What the slides are, for screen readers: `New products`.':
     '这些幻灯片是什么，供屏幕阅读器使用：`New products`。',
   'One for each stop: a picture, a card. Each needs a `key`.':

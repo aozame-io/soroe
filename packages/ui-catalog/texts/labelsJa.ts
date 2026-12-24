@@ -40,6 +40,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'From Anybody': '誰が書いたか分からない文章',
   Preview: 'プレビュー',
   'In A Form': 'フォームの中',
+  'Kept As Written': '書かれたまま残る Markdown',
   Details: '詳しい話',
   Disabled: '使えないとき',
   Docs: 'ドキュメント',

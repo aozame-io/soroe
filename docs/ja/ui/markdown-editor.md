@@ -124,9 +124,9 @@ export default function Notiz() {
 
 ## しないこと {#what-it-does-not-do}
 
-- 入力している間に、書式の付いた見た目では表示しない。欄には Markdown が出て、結果はプレビューに出る
+- 入力している間に、書式の付いた見た目では表示しない。欄には Markdown が出て、結果はプレビューに出る。[リッチテキストエディター](./rich-text-editor.md)は書式の付いた見た目で表示し、同じ Markdown を渡す
 - 画像やファイルをアップロードしない。画像は `![説明](アドレス)` と書く
 - 記号に色を付けない
 - 表を書くボタンはない。手で書いた表は `Markdown` が読む
 
-<!-- translated from: 529ae6c9cecf -->
+<!-- translated from: 1acebabcfe7f -->

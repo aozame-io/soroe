@@ -57,4 +57,6 @@ sleep 180 && echo "お茶が入りました"
   Comment: 'コメント',
   'Markdown works here.': 'Markdown で書けます。',
   'Write a comment first.': '先にコメントを書いてください。',
+  'Lists and links work here.': 'リストとリンクが使えます。',
+  'Write here': 'ここに書きます',
 };
