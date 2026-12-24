@@ -6,8 +6,11 @@ type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** Shows the format panel. On a phone it is closed at first. */
 export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent']): Promise<void> {
-  if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
-    await user.click(canvas.getByRole('button', { name: 'Format' }));
+  const isShown = (): boolean => canvas.queryByRole('complementary', { name: 'Format' }) !== null;
+  const button = await canvas.findByRole('button', { name: 'Format' });
+  // Open or closed: an open one is drawn a moment after its button
+  await waitFor(() => expect(isShown()).toBe(button.getAttribute('aria-pressed') === 'true'));
+  if (!isShown()) await user.click(button);
 }
 
 /** Turns the formulas of the page off, and on again. */
