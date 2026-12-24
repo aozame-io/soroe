@@ -5,17 +5,19 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { packUi } from '../../ui/pack';
 import { packMarkdown } from '../pack';
 
 const FRAMEWORKS = ['react', 'preact', 'hono'] as const;
 type Framework = (typeof FRAMEWORKS)[number];
 
 let app: string;
-const packed = (): string => join(app, 'node_modules/@soroe/markdown');
+const packed = (name = 'markdown'): string => join(app, 'node_modules/@soroe', name);
 
 beforeAll(async () => {
   app = await mkdtemp(join(tmpdir(), 'soroe-markdown-'));
-  await packMarkdown(packed());
+  // The editor takes its buttons from @soroe/ui, as an app has it: from the package
+  await Promise.all([packMarkdown(packed()), packUi(packed('ui'))]);
   await mkdir(join(app, 'node_modules/@types'), { recursive: true });
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
@@ -71,6 +73,7 @@ const pages = [
   <Markdown text={text} />,
   <Markdown text={text} headingLevel={3} breaks images={false} newTab />,
   <MarkdownStyles nonce="abc" />,
+  <MarkdownEditor id="note" aria-label="Note" name="note" defaultValue="- a <b>" viewer={{ breaks: true }} />,
 ];`;
 
 /** What each framework writes for the same text. */
@@ -81,7 +84,7 @@ async function drawn(framework: Framework): Promise<string[]> {
     file,
     `/** @jsxRuntime automatic */
 /** @jsxImportSource ${source} */
-import { Markdown, MarkdownStyles } from '@soroe/markdown/${framework}';
+import { Markdown, MarkdownEditor, MarkdownStyles } from '@soroe/markdown/${framework}';
 ${PAGE[framework]}
 ${PAGES}
 console.log(JSON.stringify(pages.map(html)));`,
@@ -194,9 +197,11 @@ test('the types fit each framework and refuse a wrong prop', async () => {
     const dir = join(app, `types-${framework}`);
     await Bun.write(
       join(dir, 'use.tsx'),
-      `import { Markdown, MarkdownStyles, type MarkdownProps } from '@soroe/markdown/${framework}';
+      `import { Markdown, MarkdownEditor, MarkdownStyles, type MarkdownEditorProps, type MarkdownEditorWords, type MarkdownProps } from '@soroe/markdown/${framework}';
 const props: MarkdownProps = { text: '# a', headingLevel: 2, breaks: true, images: false, newTab: true };
-export const all = [<Markdown {...props} />, <MarkdownStyles />, ${use}];`,
+const words: Partial<MarkdownEditorWords> = { bold: 'Strong' };
+const editor: MarkdownEditorProps = { value: '# a', onChange: (text: string) => text, viewer: { breaks: true }, words, rows: 4 };
+export const all = [<Markdown {...props} />, <MarkdownStyles />, <MarkdownEditor {...editor} />, ${use}];`,
     );
     await Bun.write(
       join(dir, 'tsconfig.json'),
@@ -233,3 +238,62 @@ export const all = [<Markdown {...props} />, <MarkdownStyles />, ${use}];`,
     // oxlint-enable no-await-in-loop
   }
 }, 120_000);
+
+test('the editor is complete in the HTML of a server: the field with its text, every button named, nothing locked', () => {
+  // Preact draws in a page here, where the text of a field is no HTML; hono also writes it as an attribute
+  const bare = (framework: Framework): string =>
+    plain(pageOf(framework, 3))
+      .replace(/ value="[^"]*"/u, '')
+      .replace(/(?<=<textarea[^>]*>)[^<]*/u, '');
+  const html = bare('react');
+  expect(bare('preact')).toBe(html);
+  expect(bare('hono')).toBe(html);
+  for (const framework of ['react', 'hono'] as const)
+    expect(pageOf(framework, 3)).toContain('>- a &lt;b&gt;</textarea>');
+  expect(html).toStartWith(
+    '<div class="soroe-markdownEditor-editor"><div role="toolbar" aria-label="Formatting" aria-controls="note" class="soroe-markdownEditor-tools"><button type="button" title="Bold" aria-label="Bold" tabindex="0" class="soroe-toolbar-tool"><svg class="soroe-markdownEditor-icon" viewBox="0 0 16 16" aria-hidden="true">',
+  );
+  expect(html).toEndWith(
+    '<textarea aria-label="Note" id="note" name="note" class="soroe-markdownEditor-text" rows="8"></textarea></div>',
+  );
+  expect(html.match(/<button /gu)).toHaveLength(11);
+  expect(html).not.toMatch(/readonly|disabled| hidden/iu);
+});
+
+test('in React the editor is for the browser, and showing Markdown alone does not bring it', async () => {
+  const [editor, viewer, index] = await Promise.all(
+    ['react/markdownEditor.js', 'react/markdown.js', 'react/index.js'].map((file) =>
+      Bun.file(join(packed(), file)).text(),
+    ),
+  );
+  expect(editor).toStartWith("'use client';");
+  expect(index).toContain("export { MarkdownEditor } from './markdownEditor.js';");
+  // Everything `Markdown` reaches: a framework refuses a server component that imports state
+  const read = (file: string): Promise<string> => Bun.file(join(packed(), 'react', file)).text();
+  const reached = new Map<string, string>([['markdown.js', viewer ?? '']]);
+  const follow = async (js: string): Promise<void> => {
+    const next = Array.from(
+      js.matchAll(/["']\.\/(?<file>[\w.-]+\.js)["']/gu),
+      ([, file = '']) => file,
+    ).filter((file) => !reached.has(file));
+    const texts = await Promise.all(next.map(read));
+    for (const [i, file] of next.entries()) reached.set(file, texts[i] ?? '');
+    await Promise.all(texts.map(follow));
+  };
+  await follow(viewer ?? '');
+  expect(reached.size).toBeGreaterThan(1);
+  for (const [file, js] of reached)
+    expect(js, file).not.toMatch(/useState|useEffect|useRef|@soroe\/ui/u);
+  // The editors themselves are in files that only they reach; `markdownEditor.js` reaches its one
+  const files = await Array.fromAsync(new Bun.Glob('*.js').scan({ cwd: join(packed(), 'react') }));
+  const texts = await Promise.all(
+    files.map(
+      async (file) => [file, await Bun.file(join(packed(), 'react', file)).text()] as const,
+    ),
+  );
+  const withUi = texts
+    .filter(([, js]) => js.includes('from "@soroe/ui/react"'))
+    .map(([file]) => file);
+  expect(withUi.filter((file) => reached.has(file))).toEqual([]);
+  expect(withUi.some((file) => (editor ?? '').includes(`from "./${file}"`))).toBe(true);
+});

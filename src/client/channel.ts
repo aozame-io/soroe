@@ -93,6 +93,11 @@ export type ToManager =
       /** The i18n addons' locales: code to name. */
       locales?: Record<string, string>;
     }
+  /**
+   * Something failed before the preview could start: from the page itself (src/build/iframe.ts), as
+   * the preview's own script may be what did not come.
+   */
+  | { type: 'previewFailed'; message: string }
   /** Story modules were hot-updated: send the current selection again. */
   | { type: 'storiesUpdated' }
   | {
@@ -160,6 +165,7 @@ const TO_PREVIEW = new Set([
 ]);
 const TO_MANAGER = new Set([
   'previewReady',
+  'previewFailed',
   'storiesUpdated',
   'storyPrepared',
   'storyRendered',

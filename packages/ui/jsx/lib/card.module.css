@@ -7,14 +7,16 @@
 
 .head {
   display: flex;
-  gap: var(--soroe-space-m);
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s) var(--soroe-space-m);
   align-items: center;
   min-height: var(--soroe-control-s);
   margin-bottom: var(--soroe-space-m);
 }
 
 .title {
-  flex: 1;
+  /* In a narrow card the actions go below the title before the title breaks into single words */
+  flex: 1 1 8rem;
   min-width: 0;
   margin: 0;
   font-size: var(--soroe-text-m);

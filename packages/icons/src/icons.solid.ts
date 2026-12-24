@@ -23,6 +23,7 @@ export const ChevronsUpDownSolidIcon: Icon = (props) => svg(d.chevronsUpDown, pr
 export const ChevronsLeftSolidIcon: Icon = (props) => svg(d.chevronsLeft, props, true);
 export const ChevronsRightSolidIcon: Icon = (props) => svg(d.chevronsRight, props, true);
 export const CornerDownLeftSolidIcon: Icon = (props) => svg(d.cornerDownLeft, props, true);
+export const BackspaceSolidIcon: Icon = (props) => svg(s.backspace, props, true);
 export const UndoSolidIcon: Icon = (props) => svg(d.undo, props, true);
 export const RedoSolidIcon: Icon = (props) => svg(d.redo, props, true);
 export const ReloadSolidIcon: Icon = (props) => svg(d.reload, props, true);
@@ -145,6 +146,9 @@ export const PaletteSolidIcon: Icon = (props) => svg(s.palette, props, true);
 export const EyedropperSolidIcon: Icon = (props) => svg(d.eyedropper, props, true);
 export const RulerSolidIcon: Icon = (props) => svg(s.ruler, props, true);
 export const AngleSolidIcon: Icon = (props) => svg(d.angle, props, true);
+export const RotateLeftSolidIcon: Icon = (props) => svg(d.rotateLeft, props, true);
+export const RotateRightSolidIcon: Icon = (props) => svg(d.rotateRight, props, true);
+export const FlipHorizontalSolidIcon: Icon = (props) => svg(d.flipHorizontal, props, true);
 export const Rotate3dSolidIcon: Icon = (props) => svg(s.rotate3d, props, true);
 
 // Layout
@@ -190,6 +194,10 @@ export const PauseSolidIcon: Icon = (props) => svg(s.pause, props, true);
 export const StopSolidIcon: Icon = (props) => svg(d.stop, props, true);
 export const SkipBackSolidIcon: Icon = (props) => svg(d.skipBack, props, true);
 export const SkipForwardSolidIcon: Icon = (props) => svg(d.skipForward, props, true);
+export const ShuffleSolidIcon: Icon = (props) => svg(d.shuffle, props, true);
+export const RepeatSolidIcon: Icon = (props) => svg(d.repeat, props, true);
+export const RepeatOneSolidIcon: Icon = (props) => svg(d.repeatOne, props, true);
+export const QueueSolidIcon: Icon = (props) => svg(d.queue, props, true);
 export const VolumeSolidIcon: Icon = (props) => svg(d.volume, props, true);
 export const VolumeOffSolidIcon: Icon = (props) => svg(d.volumeOff, props, true);
 export const MicSolidIcon: Icon = (props) => svg(d.mic, props, true);

@@ -1,0 +1,38 @@
+/* The shapes to put on the page */
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: var(--soroe-space-2xs);
+  padding: var(--soroe-space-s);
+}
+
+.shape {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--soroe-text);
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.shape:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.shape:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.icon {
+  max-width: 1.75rem;
+  max-height: 1.4rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}

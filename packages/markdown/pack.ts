@@ -17,8 +17,12 @@ import own from './package.json' with { type: 'json' };
 const HERE = import.meta.dir;
 
 /** The declarations of all parts in one file, with the types of the framework. */
-async function declarations(framework: Framework, temp: string): Promise<string> {
-  const config = join(temp, `${framework}.json`);
+async function declarations(
+  framework: Framework,
+  temp: string,
+  from = 'types.ts',
+): Promise<string> {
+  const config = join(temp, `${framework}.${from}.json`);
   await Bun.write(
     config,
     JSON.stringify({
@@ -34,13 +38,13 @@ async function declarations(framework: Framework, temp: string): Promise<string>
         customConditions: [framework],
         types: [],
       },
-      files: [join(HERE, 'types.ts')],
+      files: [join(HERE, from)],
     }),
   );
   const [dts] = generateDtsBundle(
     [
       {
-        filePath: join(HERE, 'types.ts'),
+        filePath: join(HERE, from),
         libraries: { importedLibraries: [...FRAMEWORKS], allowedTypesLibraries: [] },
         output: { noBanner: true },
       },
@@ -51,17 +55,26 @@ async function declarations(framework: Framework, temp: string): Promise<string>
   return dts.replaceAll('#jsx/', `${SOURCES[framework]}/`);
 }
 
+/** The declarations of the two ways in: all parts but the rich text editor, and that one. */
+async function writeTypes(outdir: string, framework: Framework, temp: string): Promise<void> {
+  await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
+  await Bun.write(
+    join(outdir, `${framework}.rich.d.ts`),
+    await declarations(framework, temp, 'typesRich.ts'),
+  );
+}
+
 /** The framework an app needs: from the major version the parts are tested with. */
 const since = (framework: Framework): string =>
   `>=${own.devDependencies[framework].split('.')[0] ?? ''}`;
 
 /** Which script runs where: as in `@soroe/ui`, so that both read the same provider. */
-const entry = (framework: Framework): Record<string, string> => {
-  const styled = `./${framework}/index.js`;
-  const server = `./${framework}.server.js`;
+const entry = (framework: Framework, rich = false): Record<string, string> => {
+  const styled = `./${framework}/${rich ? 'rich' : 'index'}.js`;
+  const server = `./${framework}${rich ? '.rich' : ''}.server.js`;
   const bundled = { module: styled };
   return {
-    types: `./${framework}.d.ts`,
+    types: `./${framework}${rich ? '.rich' : ''}.d.ts`,
     ...(framework === 'react' ? { 'react-server': styled } : {}),
     ...(framework === 'hono' ? {} : bundled),
     ...Object.fromEntries(
@@ -76,11 +89,61 @@ const entry = (framework: Framework): Record<string, string> => {
 const TEXTS = ['README.md', 'LICENSE'];
 const NOTICES = 'THIRD_PARTY_NOTICES.md';
 
-/** marked is inside the scripts, so its license goes with them: the one of the version that was bundled. */
+/** What src/pm.ts brings into `prosemirror.js`, with what those packages need themselves. */
+const ENGINE = [
+  'prosemirror-commands',
+  'prosemirror-history',
+  'prosemirror-inputrules',
+  'prosemirror-keymap',
+  'prosemirror-model',
+  'prosemirror-schema-list',
+  'prosemirror-state',
+  'prosemirror-transform',
+  'prosemirror-view',
+  'orderedmap',
+  'rope-sequence',
+  'w3c-keyname',
+];
+
+/** The packages this one asks for, which ask for the others of the engine. */
+const ASKING = [
+  'prosemirror-state',
+  'prosemirror-model',
+  'prosemirror-history',
+  'prosemirror-keymap',
+];
+
+/** The folder of an installed package, also of one that only ProseMirror asks for. */
+function folderOf(name: string): string {
+  for (const from of [import.meta.url, ...ASKING.map((asking) => import.meta.resolve(asking))]) {
+    try {
+      return dirname(fileURLToPath(import.meta.resolve(`${name}/package.json`, from)));
+    } catch {
+      // Not from here: the next one may ask for it
+    }
+  }
+  throw new Error(`${name} is not installed`);
+}
+
+/** What is inside the scripts goes with its license: the one of the version that was bundled. */
 async function notices(): Promise<string> {
   const license = await Bun.file(
     join(dirname(fileURLToPath(import.meta.resolve('marked/package.json'))), 'LICENSE'),
   ).text();
+  const engine = await Promise.all(
+    ENGINE.map(async (name) => {
+      const folder = folderOf(name);
+      const manifest: unknown = await Bun.file(join(folder, 'package.json')).json();
+      const version =
+        typeof manifest === 'object' && manifest !== null && 'version' in manifest
+          ? String(manifest.version)
+          : '';
+      const text = await Bun.file(join(folder, 'LICENSE')).text();
+      return { name, version, license: text.trim() };
+    }),
+  );
+  // Most of them have the same text: each text once, with the packages it is for
+  const texts = Map.groupBy(engine, (each) => each.license);
   return [
     '# Third-party notices',
     '',
@@ -90,6 +153,17 @@ async function notices(): Promise<string> {
     '````text',
     license.trim(),
     '````',
+    '',
+    '`prosemirror.js` and the three `*.rich.server.js` contain parts of [ProseMirror](https://prosemirror.net)',
+    'and of what it is built on, which the rich text editor edits with.',
+    ...[...texts].flatMap(([text, packages]) => [
+      '',
+      `${packages.map((each) => `${each.name} ${each.version}`).join(', ')}:`,
+      '',
+      '````text',
+      text,
+      '````',
+    ]),
     '',
   ].join('\n');
 }
@@ -102,7 +176,7 @@ export async function packMarkdown(outdir: string): Promise<void> {
   try {
     for (const framework of FRAMEWORKS)
       // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
-      await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
+      await writeTypes(outdir, framework, temp);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
@@ -118,8 +192,15 @@ export async function packMarkdown(outdir: string): Promise<void> {
     bugs,
     repository,
     files: [
-      ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
+      ...FRAMEWORKS.flatMap((f) => [
+        f,
+        `${f}.server.js`,
+        `${f}.d.ts`,
+        `${f}.rich.server.js`,
+        `${f}.rich.d.ts`,
+      ]),
       'marked.js',
+      'prosemirror.js',
       'styles',
       'styles.css',
       ...TEXTS,
@@ -127,7 +208,12 @@ export async function packMarkdown(outdir: string): Promise<void> {
     ],
     sideEffects: ['*.css'],
     exports: {
-      ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
+      ...Object.fromEntries(
+        FRAMEWORKS.flatMap((f) => [
+          [`./${f}`, entry(f)],
+          [`./${f}/rich`, entry(f, true)],
+        ]),
+      ),
       './styles.css': './styles.css',
       './package.json': './package.json',
     },

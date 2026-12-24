@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import { waitForRuntime } from '../../../src/runner/runnerPage';
 import { warmChrome } from '../../../tests/chrome';
+import { tabThrough } from './tabKey';
 
 warmChrome();
 
@@ -64,13 +65,20 @@ const media = (settings: { 'forced-colors'?: 'active'; 'prefers-reduced-motion'?
 
 type Result = { status: string; error?: string };
 
-/** Draws each story, runs its play function and axe, then `look`. Returns what is wrong, by story. */
+/**
+ * The stories are gone through in parts, each a test with a time limit of its own: one test for all
+ * of them comes nearer to its limit with every story that is added.
+ */
+const PARTS = [1, 2, 3, 4];
+
+/** Draws each story of a part, runs its play function and axe, then `look`. Returns what is wrong, by story. */
 async function onEach(
+  part: number,
   theme: 'Light' | 'Dark',
   look: () => Promise<string[]> = async () => [],
 ): Promise<string[]> {
   const wrong: string[] = [];
-  for (const id of stories) {
+  for (const id of stories.filter((_, at) => at % PARTS.length === part - 1)) {
     // oxlint-disable-next-line no-await-in-loop -- 1 つのページで順に描く
     const { status, error, ...rest } = await view.evaluate<Result>(
       `globalThis.__SOROE__.test(${JSON.stringify(id)}, ${JSON.stringify({ theme })})`,
@@ -83,70 +91,14 @@ async function onEach(
   return wrong;
 }
 
-/** The element with the focus, and whether a line of 2px or more shows it (on the switch, its track). */
-const FOCUSED = `(() => {
-  const el = document.activeElement;
-  if (el === null || el === document.body) return null;
-  const seen = [el, el.nextElementSibling].some((x) => {
-    if (x === null) return false;
-    const { outlineStyle, outlineWidth } = getComputedStyle(x);
-    return outlineStyle !== 'none' && parseFloat(outlineWidth) >= 2;
-  });
-  const box = el.getBoundingClientRect();
-  const name = el.getAttribute('aria-label') ?? (el.textContent.trim() || el.id);
-  el.dataset.seen = String(Number(el.dataset.seen ?? 0) + 1);
-  return { name: el.localName + ' ' + name, seen, again: el.dataset.seen !== '1', size: box.width * box.height };
-})()`;
-type Focused = { name: string; seen: boolean; again: boolean; size: number } | null;
-
-/** More than any story has, so that only a focus that is caught gets there. */
-const MOST_STOPS = 400;
-
-/**
- * The Tab key goes on from where the story had the focus, and past the end of the page to nothing. So
- * it starts from an element before all others: in the dialog when one is open, as the rest is inert.
- */
-const START = `(() => {
-  const start = document.createElement('span');
-  start.id = 'tab-start';
-  start.tabIndex = -1;
-  (document.querySelector('dialog:modal') ?? document.body).prepend(start);
-  start.focus();
-  return document.activeElement === start;
-})()`;
-
-/** Goes through the story with the Tab key. */
-async function tabThrough(): Promise<string[]> {
-  if (!(await view.evaluate<boolean>(START))) return ['the focus cannot be put at its start'];
-  try {
-    return await tabOn();
-  } finally {
-    await view.evaluate(`document.querySelector('#tab-start')?.remove()`);
-  }
-}
-
-async function tabOn(): Promise<string[]> {
-  const wrong: string[] = [];
-  for (let i = 0; i < MOST_STOPS; i += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ進む
-    await view.press('Tab');
-    // oxlint-disable-next-line no-await-in-loop -- 同上
-    const at = await view.evaluate<Focused>(FOCUSED);
-    if (at === null || at.again) return wrong;
-    if (!at.seen) wrong.push(`no focus line on ${at.name}`);
-    if (at.size === 0) wrong.push(`the focus is on ${at.name}, which is not visible`);
-  }
-  return [...wrong, 'the focus does not get out'];
-}
-
-describe('every story', () => {
+describe.each(PARTS)('every story, part %d', (part) => {
   test('in the dark theme: axe, and a focus line of 2px on all that Tab reaches', async () => {
-    expect(await onEach('Dark', tabThrough)).toEqual([]);
+    expect(await onEach(part, 'Dark', () => tabThrough(view))).toEqual([]);
   }, 60_000);
 
   test('in high contrast: the same', async () => {
     await media({ 'forced-colors': 'active' });
-    expect(await onEach('Light', tabThrough)).toEqual([]);
+    expect(await onEach(part, 'Light', () => tabThrough(view))).toEqual([]);
     await media({});
   }, 60_000);
 
@@ -170,7 +122,7 @@ describe('every story', () => {
         style.remove();
         return wrong;
       })()`);
-    const wrong = await onEach('Light', look);
+    const wrong = await onEach(part, 'Light', look);
     await view.cdp('Emulation.clearDeviceMetricsOverride');
     expect(wrong).toEqual([]);
   }, 60_000);

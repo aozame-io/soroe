@@ -69,7 +69,7 @@ test('static build produces a self-contained catalog', async () => {
   expect(css.includes('.acme-btn{')).toBe(true);
   expect(iframe).not.toContain('<style>');
   expect(index).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
-  expect(index).toMatch(/<script type="module" src="\.\/assets\/manager-\w+\.js">/u);
+  expect(index).toMatch(/<script type="module" src="\.\/assets\/manager-\w+\.js" onerror="/u);
   // the docgen of Button (props, doc comments, enum values, defaults) ships with its stories
   const chunks = await Promise.all(
     res.files.filter((f) => f.endsWith('.js')).map((f) => Bun.file(join(outDir, f)).text()),

@@ -45,6 +45,8 @@ export const ChevronsLeftIcon: Icon = (props) => svg(d.chevronsLeft, props);
 export const ChevronsRightIcon: Icon = (props) => svg(d.chevronsRight, props);
 /** Enter, return, reply. */
 export const CornerDownLeftIcon: Icon = (props) => svg(d.cornerDownLeft, props);
+/** Delete the character before, erase, on-screen keyboard. */
+export const BackspaceIcon: Icon = (props) => svg(d.backspace, props, false, s.backspace);
 /** Back, revert. */
 export const UndoIcon: Icon = (props) => svg(d.undo, props);
 /** Again, repeat. */
@@ -281,6 +283,12 @@ export const EyedropperIcon: Icon = (props) => svg(d.eyedropper, props);
 export const RulerIcon: Icon = (props) => svg(d.ruler, props, false, s.ruler);
 /** Degrees, rotation, perspective. */
 export const AngleIcon: Icon = (props) => svg(d.angle, props);
+/** Turn, counterclockwise, quarter turn. */
+export const RotateLeftIcon: Icon = (props) => svg(d.rotateLeft, props);
+/** Turn, clockwise, quarter turn. */
+export const RotateRightIcon: Icon = (props) => svg(d.rotateRight, props);
+/** Mirror, reflect, left and right. */
+export const FlipHorizontalIcon: Icon = (props) => svg(d.flipHorizontal, props);
 /** Turn, orbit, spin. */
 export const Rotate3dIcon: Icon = (props) => svg(d.rotate3d, props, false, s.rotate3d);
 
@@ -365,6 +373,14 @@ export const StopIcon: Icon = (props) => svg(d.stop, props);
 export const SkipBackIcon: Icon = (props) => svg(d.skipBack, props);
 /** Next, track. */
 export const SkipForwardIcon: Icon = (props) => svg(d.skipForward, props);
+/** Random, mix, order. */
+export const ShuffleIcon: Icon = (props) => svg(d.shuffle, props);
+/** Loop, again, all. */
+export const RepeatIcon: Icon = (props) => svg(d.repeat, props);
+/** Loop, again, single. */
+export const RepeatOneIcon: Icon = (props) => svg(d.repeatOne, props);
+/** Up next, playlist, list. */
+export const QueueIcon: Icon = (props) => svg(d.queue, props);
 /** Sound, audio, speaker. */
 export const VolumeIcon: Icon = (props) => svg(d.volume, props);
 /** Mute, sound, audio. */

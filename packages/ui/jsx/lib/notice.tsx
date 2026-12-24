@@ -69,7 +69,14 @@ export function Notice({
         <div className={s['actions']}>
           {actions}
           {onClose !== undefined && (
-            <IconButton icon={<CloseIcon />} label={closeLabel ?? words.close} onClick={onClose} />
+            // No tooltip: NVDA reads a `title` after the name when a notice appears, so it said the
+            // name twice ("Close Close")
+            <IconButton
+              icon={<CloseIcon />}
+              label={closeLabel ?? words.close}
+              title={undefined}
+              onClick={onClose}
+            />
           )}
         </div>
       )}

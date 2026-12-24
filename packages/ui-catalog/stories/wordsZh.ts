@@ -79,6 +79,10 @@ export const zh: Record<keyof typeof ja, string> = {
   Ink: '墨色',
   'Label colors': '标签颜色',
   'Brand colors': '品牌颜色',
+  'Shades of the accent color': '强调色的深浅',
+  'Accent on white': '白底上的强调色',
+  'White on accent': '强调色上的白色',
+  'Light accent on white': '白底上的浅强调色',
   Australia: '澳大利亚',
   Brazil: '巴西',
   Canada: '加拿大',
@@ -248,4 +252,6 @@ export const zh: Record<keyof typeof ja, string> = {
   'Actions for Buy milk': '“买牛奶”的操作',
   'Actions for Water the plants': '“给植物浇水”的操作',
   'Actions for Call Ada': '“给 Ada 打电话”的操作',
+  'Until the new year': '距离新年',
+  'Until the sale': '距离促销',
 };

@@ -173,6 +173,7 @@ Sizes and type, the same in both themes:
 - `--soroe-shadow-s`, `--soroe-shadow-m`: shadows
 - `--soroe-motion-fast`, `--soroe-motion-slow`, `--soroe-motion-loop`: how long things move. All are 0 for
   people who ask their system for less motion
+- `--soroe-motion-wait`: how long loading may take before anything says so, 0.3s. It stays for people who ask for less motion
 
 The [Soroe UI catalog](https://aozame-io.github.io/soroe/demo/ui/) shows all of them with their values, on
 its page about tokens. `--soroe-base-*` are the raw colors behind these names. Do not use them: they change without notice.

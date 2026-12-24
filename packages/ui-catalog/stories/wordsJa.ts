@@ -77,6 +77,10 @@ export const ja = {
   Ink: '墨',
   'Label colors': 'ラベルの色',
   'Brand colors': 'ブランドの色',
+  'Shades of the accent color': 'アクセント色の濃淡',
+  'Accent on white': '白の上のアクセント色',
+  'White on accent': 'アクセント色の上の白',
+  'Light accent on white': '白の上の薄いアクセント色',
   Australia: 'オーストラリア',
   Brazil: 'ブラジル',
   Canada: 'カナダ',
@@ -246,4 +250,6 @@ export const ja = {
   'Actions for Buy milk': '「牛乳を買う」の操作',
   'Actions for Water the plants': '「植物に水をやる」の操作',
   'Actions for Call Ada': '「エイダに電話する」の操作',
+  'Until the new year': '新年まで',
+  'Until the sale': 'セールまで',
 };
