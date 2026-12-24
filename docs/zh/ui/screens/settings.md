@@ -74,7 +74,7 @@ export default function Notifications() {
 页面上有内容被更改时，`UnsavedBar` 就会出现，页面滚动时它始终停在窗口底部。放在表单内时，它的按钮会提交该表单。
 
 ```tsx file=src/TeamName.tsx live=220
-import { Card, FormField, Stack, TextField, UnsavedBar } from '@soroe/ui/react';
+import { BusyArea, Card, FormField, Stack, TextField, UnsavedBar } from '@soroe/ui/react';
 import { useState } from 'react';
 
 export default function TeamName() {
@@ -94,17 +94,19 @@ export default function TeamName() {
       }}
     >
       <Stack>
-        <Card>
-          <FormField label="Name of the team">
-            {(control) => (
-              <TextField
-                {...control}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            )}
-          </FormField>
-        </Card>
+        <BusyArea busy={busy}>
+          <Card>
+            <FormField label="Name of the team">
+              {(control) => (
+                <TextField
+                  {...control}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              )}
+            </FormField>
+          </Card>
+        </BusyArea>
         <UnsavedBar open={name !== saved} busy={busy} onReset={() => setName(saved)} />
       </Stack>
     </form>
@@ -112,8 +114,8 @@ export default function TeamName() {
 }
 ```
 
-- 保存期间使用 `busy`：按钮显示为等待状态，再次按下不会有任何反应。这段时间也要用 `Fieldset` 的 `disabled` 停用字段，
-  使发送的内容与字段显示的内容一致
+- 保存期间使用 `busy`：按钮显示为等待状态，再次按下不会有任何反应。请把字段放在传入相同 `busy` 的
+  `BusyArea` 中，使发送的内容与字段显示的内容一致，焦点也留在原来的字段里
 - 未能保存时传入 `error`：提示条会说明原因，已输入的内容会保留
 - 焦点在提示条内时提示条消失，焦点会回到原来的字段
 - 有未保存的更改时离开页面，会先询问：应用内的链接使用 `ConfirmDialog`，关闭标签页时使用浏览器自己的确认（`beforeunload`）。
@@ -141,7 +143,7 @@ API 密钥和两步验证的备用验证码，只在创建后显示一次。
 | 状态         | 示例显示的内容                                             |
 | ------------ | ---------------------------------------------------------- |
 | 加载中       | 页面位置显示 `Skeleton`，并向屏幕阅读器说明 `Loading`      |
-| 页面未能加载 | `ErrorBox` 和重试按钮                                      |
+| 页面未能加载 | 带 `onRetry` 的 `LoadError`                                |
 | 保存中       | 提示条的按钮显示为等待状态，字段被停用                     |
 | 已保存       | 提示条消失，提示消息显示 `Saved.`                          |
 | 未能保存     | 提示条说明原因。立即生效的设置会恢复原状，并用提示消息说明 |
@@ -157,4 +159,4 @@ API 密钥和两步验证的备用验证码，只在创建后显示一次。
 - 两步验证的二维码：用你应用中的二维码库绘制，并在旁边以文字形式显示密钥
 - 付款：卡号在支付服务的页面上输入，绝不在你自己的表单中输入
 
-<!-- translated from: f5fd1ef95e0a -->
+<!-- translated from: 59b7a2a2606d -->

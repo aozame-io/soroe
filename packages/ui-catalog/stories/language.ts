@@ -1,4 +1,6 @@
 /** The language chosen in the toolbar, for the text of the stories (../translated.ts). */
+import { jaAuth } from './auth/wordsJa';
+import { zhAuth } from './auth/wordsZh';
 import { jaSettings } from './settings/wordsJa';
 import { zhSettings } from './settings/wordsZh';
 import { jaCharts } from './wordsChartsJa';
@@ -11,8 +13,8 @@ import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaSettings },
-  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhSettings },
+  ja: { ...jaAuth, ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaSettings },
+  zh: { ...zhAuth, ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhSettings },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

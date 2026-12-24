@@ -13,12 +13,11 @@ import {
 } from '@soroe/icons';
 import {
   AppLayout,
-  Button,
   ConfirmDialog,
   Empty,
-  ErrorBox,
   Heading,
   Link,
+  LoadError,
   Muted,
   NavList,
   SearchField,
@@ -171,12 +170,9 @@ function Failed({ onRetry }: { onRetry: () => void }) {
   return (
     <Stack>
       <Heading level={1}>Settings</Heading>
-      <ErrorBox alert>
+      <LoadError onRetry={onRetry}>
         The settings could not be loaded. Check the connection and try again.
-      </ErrorBox>
-      <Stack row>
-        <Button onClick={onRetry}>Try again</Button>
-      </Stack>
+      </LoadError>
     </Stack>
   );
 }

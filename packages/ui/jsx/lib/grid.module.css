@@ -19,6 +19,23 @@
   border-top: 1px solid var(--soroe-border);
 }
 
+/* The word, with the line going on at both sides of it */
+.worded {
+  display: flex;
+  gap: var(--soroe-space-l);
+  align-items: center;
+  width: 100%;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.worded::before,
+.worded::after {
+  flex: 1;
+  content: "";
+  border-top: 1px solid var(--soroe-border);
+}
+
 .hidden {
   position: absolute;
   width: 1px;

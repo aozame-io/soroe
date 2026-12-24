@@ -18,6 +18,9 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [アイコン](./icons.md)
 - [チャート](./charts.md)
 - [Markdown](./markdown.md)
+- [Markdown エディター](./markdown-editor.md)
+- [リッチテキストエディター](./rich-text-editor.md)
+- [PDF ビューアー](./pdf.md)
 - [言語と国](./languages.md)
 - [アクセシビリティ](./accessibility.md)
 - [スマホとタブレット](./phones.md)
@@ -25,6 +28,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 ## コピーして使う画面
 
 - [コピーして使う画面](./screens/index.md)
+- [ログイン](./screens/sign-in.md)
 - [設定画面](./screens/settings.md)
 
 ## 部品
@@ -33,15 +37,20 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [ボタン](./components/buttons.md)
 - [文字と数](./components/text-fields.md)
 - [選ぶ](./components/choosing.md)
+- [色](./components/colors.md)
 - [日付と時刻](./components/dates.md)
 - [知らせる](./components/feedback.md)
 - [メニュー、ダイアログ、ポップオーバー](./components/overlays.md)
 - [ナビゲーション](./components/navigation.md)
 - [データ](./components/data.md)
 - [チャット](./components/chat.md)
+- [録音](./components/recorder.md)
 - [レイアウト](./components/layout.md)
+- [フレーム](./components/frames.md)
 - [画像と動画](./components/media.md)
+- [画面内キーボード](./components/keyboard.md)
 - [ツールバー](./components/toolbars.md)
 - [再生](./components/playback.md)
+- [音楽](./components/music.md)
 
-<!-- translated from: 6d6b3d551d7e -->
+<!-- translated from: 9e2cf254cb18 -->

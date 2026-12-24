@@ -79,7 +79,7 @@ A setting either works at once or is saved with a button. One page has only one 
 scrolls. Inside a form, its button sends the form.
 
 ```tsx file=src/TeamName.tsx live=220
-import { Card, FormField, Stack, TextField, UnsavedBar } from '@soroe/ui/react';
+import { BusyArea, Card, FormField, Stack, TextField, UnsavedBar } from '@soroe/ui/react';
 import { useState } from 'react';
 
 export default function TeamName() {
@@ -99,17 +99,19 @@ export default function TeamName() {
       }}
     >
       <Stack>
-        <Card>
-          <FormField label="Name of the team">
-            {(control) => (
-              <TextField
-                {...control}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            )}
-          </FormField>
-        </Card>
+        <BusyArea busy={busy}>
+          <Card>
+            <FormField label="Name of the team">
+              {(control) => (
+                <TextField
+                  {...control}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              )}
+            </FormField>
+          </Card>
+        </BusyArea>
         <UnsavedBar open={name !== saved} busy={busy} onReset={() => setName(saved)} />
       </Stack>
     </form>
@@ -117,8 +119,8 @@ export default function TeamName() {
 }
 ```
 
-- `busy` while it is saved: the button waits, and a second press does nothing. Turn the fields off for that time
-  too, with the `disabled` of a `Fieldset`, so that what is sent is what the fields show
+- `busy` while it is saved: the button waits, and a second press does nothing. Put the fields in
+  a `BusyArea` with the same `busy`, so that what is sent is what the fields show, and the focus stays in its field
 - `error` when it could not be saved: the bar says why, and what was typed stays
 - When the bar goes while the focus is in it, the focus goes back to the field it came from
 - Leaving the page with something unsaved asks first: a `ConfirmDialog` for the links of the app, and the
@@ -146,8 +148,8 @@ An API key and the backup codes of two-step verification are shown once, right a
 | State                 | What the sample shows                                                         |
 | --------------------- | ----------------------------------------------------------------------------- |
 | Loading               | `Skeleton`s in the place of the page, and `Loading` for screen readers        |
-| The page did not come | An `ErrorBox` and a button to try again                                       |
-| Saving                | The button of the bar waits, and the fields are off                           |
+| The page did not come | `LoadError` with `onRetry`                                                    |
+| Saving                | The button of the bar waits, and the fields are in a `BusyArea`               |
 | Saved                 | The bar goes, and a toast says `Saved.`                                       |
 | Not saved             | The bar says why. A setting that works at once goes back, and a toast says so |
 | Leaving unsaved       | A dialog asks; the button that stays on the page has the focus                |

@@ -79,8 +79,6 @@ export const jaSettings = {
   'Cancel the change': '変更をやめる',
   'Current password': '今のパスワード',
   'New password': '新しいパスワード',
-  'At least 12 characters.': '12 文字以上。',
-  'Use at least 12 characters.': '12 文字以上にしてください。',
   'New password, once more': '新しいパスワード（もう一度）',
   'The two passwords are not the same.': '2 つのパスワードが同じではありません。',
   'Change the password': 'パスワードを変える',

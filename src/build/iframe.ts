@@ -4,6 +4,22 @@ import { isRecord } from '../guards';
 /** Bun output path (`./assets/x.js`) -> URL path without leading slash (`assets/x.js`). */
 export const outputPath = (p: string): string => p.replace(/^\.\//u, '').replaceAll('\\', '/');
 
+/**
+ * Tells the manager around the page what fails while the page starts: its script does not come, or the
+ * project's preview file throws. Without it the canvas would stay empty and nobody would say why. The
+ * manager stops listening once the preview is ready (src/client/manager/canvas/canvasLoading.ts).
+ */
+export const TELL_FAILURES = `(() => {
+  if (parent === window) return;
+  const tell = (message) => parent.postMessage({ soroe: true, type: 'previewFailed', message: String(message) }, location.origin);
+  addEventListener('error', (e) => {
+    if (e.target instanceof HTMLScriptElement) {
+      if (e.target.type === 'module') tell('Could not load ' + e.target.src);
+    } else if (e.message) tell(e.message);
+  }, true);
+  addEventListener('unhandledrejection', (e) => tell(e.reason?.message ?? e.reason));
+})()`;
+
 /** `iframe.html`, shared by the dev server and the static build. Paths are relative to the page. */
 export function iframeHtml(styles: string, script: string, head: string, body = ''): string {
   return `<!doctype html>
@@ -12,13 +28,14 @@ export function iframeHtml(styles: string, script: string, head: string, body = 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preview</title>
+<script>${TELL_FAILURES}</script>
 <link rel="stylesheet" href="${styles}">
 ${head}
 </head>
 <body class="sb-show-main sb-main-padded" data-layout="padded">
 ${body}<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
-<div id="error-display" role="alert" hidden><h1>Failed to render story</h1><pre id="error-message"></pre><pre id="error-stack"></pre></div>
+<div id="error-display" role="alert" hidden><div id="error-art"></div><h1>Failed to render story</h1><p id="error-hint"></p><pre id="error-message"></pre><pre id="error-stack"></pre></div>
 <script type="module" src="./${script}"></script>
 </body>
 </html>`;

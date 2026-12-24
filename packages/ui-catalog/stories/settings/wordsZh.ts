@@ -77,8 +77,6 @@ export const zhSettings = {
   'Cancel the change': '取消更改',
   'Current password': '当前密码',
   'New password': '新密码',
-  'At least 12 characters.': '至少 12 个字符。',
-  'Use at least 12 characters.': '请至少使用 12 个字符。',
   'New password, once more': '再次输入新密码',
   'The two passwords are not the same.': '两次输入的密码不一致。',
   'Change the password': '更改密码',

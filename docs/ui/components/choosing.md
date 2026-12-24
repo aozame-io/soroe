@@ -12,6 +12,7 @@ Which one fits depends on how many things there are, and on when the choice take
 - One of many: `ComboBox`
 - Several of many: `MultiSelect`
 - About right is enough: `Slider`, `RangeSlider`
+- A color: `ColorPicker`, or its parts in a `ColorGroup` ([Colors](./colors.md))
 
 If two fit, take the plainer one. Everyone knows how a `Select` works, and phones show their own list for it.
 
@@ -287,7 +288,8 @@ Only what is in the list can be chosen. When the focus leaves the field, other w
 
 When the list is on your server, search there: `onSearch` gives you the words at each change, `items` takes what
 you found, and `loading` says that you are still looking. Wait a moment before you ask the server, and ignore answers that come
-back too late:
+back too late. When the search fails, give `error` the sentence for the user and `onRetry` the way to search again: the list shows both,
+and Enter tries again. More in [Feedback](./feedback.md#loading-and-failing-inside-a-component).
 
 ```tsx file=src/PersonField.tsx
 import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
@@ -387,23 +389,3 @@ export default function Review() {
 ```
 
 <!-- props: Rating -->
-
-## Colors
-
-```tsx file=src/BrandColor.tsx live
-import { ColorPicker } from '@soroe/ui/react';
-import { useState } from 'react';
-
-const SWATCHES = [
-  { value: '#5b5bd6', title: 'Indigo' },
-  { value: '#0f7b4d', title: 'Green' },
-  { value: '#c2410c', title: 'Orange' },
-];
-
-export default function BrandColor() {
-  const [color, setColor] = useState('#5b5bd6');
-  return <ColorPicker label="Brand color" value={color} onChange={setColor} swatches={SWATCHES} />;
-}
-```
-
-<!-- props: ColorPicker -->

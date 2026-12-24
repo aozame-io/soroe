@@ -74,7 +74,7 @@ export default function Notifications() {
 `UnsavedBar` は、ページの何かを変えると出ます。ページをスクロールしても窓の下に残ります。フォームの中に置くと、帯のボタンがそのフォームを送ります。
 
 ```tsx file=src/TeamName.tsx live=220
-import { Card, FormField, Stack, TextField, UnsavedBar } from '@soroe/ui/react';
+import { BusyArea, Card, FormField, Stack, TextField, UnsavedBar } from '@soroe/ui/react';
 import { useState } from 'react';
 
 export default function TeamName() {
@@ -94,17 +94,19 @@ export default function TeamName() {
       }}
     >
       <Stack>
-        <Card>
-          <FormField label="Name of the team">
-            {(control) => (
-              <TextField
-                {...control}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            )}
-          </FormField>
-        </Card>
+        <BusyArea busy={busy}>
+          <Card>
+            <FormField label="Name of the team">
+              {(control) => (
+                <TextField
+                  {...control}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              )}
+            </FormField>
+          </Card>
+        </BusyArea>
         <UnsavedBar open={name !== saved} busy={busy} onReset={() => setName(saved)} />
       </Stack>
     </form>
@@ -112,8 +114,8 @@ export default function TeamName() {
 }
 ```
 
-- 保存している間は `busy` を付けます。ボタンは待っている表示になり、もう一度押しても何も起きません。その間は `Fieldset` の `disabled` で
-  入力欄も止めて、送る内容と欄の表示が同じになるようにします
+- 保存している間は `busy` を付けます。ボタンは待っている表示になり、もう一度押しても何も起きません。入力欄は同じ `busy` を渡した
+  `BusyArea` の中に置きます。送る内容と欄の表示が同じになり、フォーカスも元の欄に残ります
 - 保存できなかったときは `error` を渡します。帯が理由を伝え、入力した内容は残ります
 - フォーカスが帯の中にあるときに帯が消えると、フォーカスは元の入力欄に戻ります
 - 保存していない変更があるままページを離れようとすると、先に尋ねます。アプリの中のリンクには `ConfirmDialog` を、タブを閉じるときには
@@ -141,7 +143,7 @@ API キーと 2 段階認証の予備のコードは作った直後に 1 回だ�
 | 状態                     | 見本が見せるもの                                                     |
 | ------------------------ | -------------------------------------------------------------------- |
 | 読み込み中               | ページの場所に `Skeleton`。スクリーンリーダーには `Loading` と伝える |
-| ページが届かなかった     | `ErrorBox` と、やり直すボタン                                        |
+| ページが届かなかった     | `onRetry` を付けた `LoadError`                                       |
 | 保存中                   | 帯のボタンが待っている表示になり、入力欄は止まる                     |
 | 保存した                 | 帯が消え、トーストが `Saved.` と伝える                               |
 | 保存できなかった         | 帯が理由を伝える。すぐ反映する設定は元に戻り、トーストが伝える       |
@@ -157,4 +159,4 @@ API キーと 2 段階認証の予備のコードは作った直後に 1 回だ�
 - 2 段階認証の QR コード。アプリの QR ライブラリで描き、横にキーを文字でも出します
 - 支払い。カードの番号は支払いサービスのページで入力し、自分のフォームには入力させません
 
-<!-- translated from: f5fd1ef95e0a -->
+<!-- translated from: 59b7a2a2606d -->

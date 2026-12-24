@@ -1,5 +1,6 @@
 /** @jsxImportSource #jsx */
 import {
+  BusyArea,
   Button,
   Card,
   Dialog,
@@ -8,6 +9,7 @@ import {
   Heading,
   Notice,
   PasswordField,
+  PasswordStrength,
   SettingRow,
   Stack,
   TextField,
@@ -16,6 +18,7 @@ import {
 
 import { useState } from '#jsx';
 
+import { strengthOf } from '../auth/strength';
 import { focusOn, dialog, later, valueOf, type FieldEvent, type SubmitEvent } from './shared';
 
 const EMAIL = 'aoi@example.com';
@@ -48,28 +51,30 @@ function ChangeEmail({ onAsked }: { onAsked: (email: string) => void }) {
       description="We send a link to the new address. The address changes when you open the link."
     >
       <form noValidate onSubmit={submit}>
-        <Stack>
-          <FormField id="new-email" label="New email address" required="Required" error={error}>
-            {(control) => (
-              <TextField
-                {...control}
-                type="email"
-                autoComplete="email"
-                value={email}
-                onInput={(event: FieldEvent) => setEmail(valueOf(event))}
-              />
-            )}
-          </FormField>
-          <FormField label="Password" hint="To be sure it is you.">
-            {(control) => <PasswordField {...control} autoComplete="current-password" />}
-          </FormField>
-          <DialogActions>
-            <Button closes="change-email">Cancel</Button>
-            <Button type="submit" tone="primary" busy={isBusy}>
-              Send the link
-            </Button>
-          </DialogActions>
-        </Stack>
+        <BusyArea busy={isBusy}>
+          <Stack>
+            <FormField id="new-email" label="New email address" required="Required" error={error}>
+              {(control) => (
+                <TextField
+                  {...control}
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onInput={(event: FieldEvent) => setEmail(valueOf(event))}
+                />
+              )}
+            </FormField>
+            <FormField label="Password" hint="To be sure it is you.">
+              {(control) => <PasswordField {...control} autoComplete="current-password" />}
+            </FormField>
+            <DialogActions>
+              <Button closes="change-email">Cancel</Button>
+              <Button type="submit" tone="primary" busy={isBusy}>
+                Send the link
+              </Button>
+            </DialogActions>
+          </Stack>
+        </BusyArea>
       </form>
     </Dialog>
   );
@@ -85,7 +90,7 @@ function ChangePassword() {
   const submit = (event: SubmitEvent): void => {
     event.preventDefault();
     const found = {
-      next: next.length < 12 ? 'Use at least 12 characters.' : '',
+      next: next.length < 8 ? 'Use at least 8 characters.' : '',
       again: again === next ? '' : 'The two passwords are not the same.',
     };
     setErrors(found);
@@ -103,41 +108,48 @@ function ChangePassword() {
   return (
     <Card title="Password" level={2}>
       <form noValidate onSubmit={submit}>
-        <Stack>
-          <FormField label="Current password">
-            {(control) => <PasswordField {...control} autoComplete="current-password" />}
-          </FormField>
-          <FormField
-            id="new-password"
-            label="New password"
-            hint="At least 12 characters."
-            error={errors.next}
-          >
-            {(control) => (
-              <PasswordField
-                {...control}
-                autoComplete="new-password"
-                value={next}
-                onInput={(event: FieldEvent) => setNext(valueOf(event))}
-              />
-            )}
-          </FormField>
-          <FormField id="new-password-again" label="New password, once more" error={errors.again}>
-            {(control) => (
-              <PasswordField
-                {...control}
-                autoComplete="new-password"
-                value={again}
-                onInput={(event: FieldEvent) => setAgain(valueOf(event))}
-              />
-            )}
-          </FormField>
-          <Stack row>
-            <Button type="submit" busy={isBusy}>
-              Change the password
-            </Button>
+        <BusyArea busy={isBusy}>
+          <Stack>
+            <FormField label="Current password">
+              {(control) => <PasswordField {...control} autoComplete="current-password" />}
+            </FormField>
+            <FormField
+              id="new-password"
+              label="New password"
+              hint={
+                <>
+                  At least 8 characters. A few words in a row are easy to keep and hard to guess.
+                  <PasswordStrength {...strengthOf(next)} />
+                </>
+              }
+              error={errors.next}
+            >
+              {(control) => (
+                <PasswordField
+                  {...control}
+                  autoComplete="new-password"
+                  value={next}
+                  onInput={(event: FieldEvent) => setNext(valueOf(event))}
+                />
+              )}
+            </FormField>
+            <FormField id="new-password-again" label="New password, once more" error={errors.again}>
+              {(control) => (
+                <PasswordField
+                  {...control}
+                  autoComplete="new-password"
+                  value={again}
+                  onInput={(event: FieldEvent) => setAgain(valueOf(event))}
+                />
+              )}
+            </FormField>
+            <Stack row>
+              <Button type="submit" busy={isBusy}>
+                Change the password
+              </Button>
+            </Stack>
           </Stack>
-        </Stack>
+        </BusyArea>
       </form>
     </Card>
   );

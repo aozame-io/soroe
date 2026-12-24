@@ -1,6 +1,7 @@
 /** @jsxImportSource #jsx */
 import {
   Avatar,
+  BusyArea,
   Button,
   Card,
   Fieldset,
@@ -62,53 +63,56 @@ export function Profile({
             <Button>Change the picture…</Button>
           </SettingRow>
         </Card>
-        <Card>
-          {/* While it is saved nothing can be changed: what is sent is what the fields show */}
-          <Fieldset legend="Shown to others" disabled={isSaving}>
-            <Stack>
-              <FormField
-                id="profile-name"
-                label="Name"
-                required="Required"
-                hint="Shown beside what you write."
-                error={nameError}
-              >
-                {(control) => (
-                  <TextField
-                    {...control}
-                    name="name"
-                    autoComplete="name"
-                    value={draft.name}
-                    onInput={(event: FieldEvent) => set({ name: valueOf(event) })}
-                  />
-                )}
-              </FormField>
-              <FormField label="About you" hint="Up to 160 characters.">
-                {(control) => (
-                  <TextArea
-                    {...control}
-                    name="about"
-                    maxLength={160}
-                    value={draft.about}
-                    onInput={(event: FieldEvent) => set({ about: valueOf(event) })}
-                  />
-                )}
-              </FormField>
-              <FormField label="Website">
-                {(control) => (
-                  <TextField
-                    {...control}
-                    name="site"
-                    type="url"
-                    autoComplete="url"
-                    value={draft.site}
-                    onInput={(event: FieldEvent) => set({ site: valueOf(event) })}
-                  />
-                )}
-              </FormField>
-            </Stack>
-          </Fieldset>
-        </Card>
+        {/* While it is saved nothing can be changed: what is sent is what the fields show. No label:
+            the button in the bar says that it is saved */}
+        <BusyArea busy={isSaving}>
+          <Card>
+            <Fieldset legend="Shown to others">
+              <Stack>
+                <FormField
+                  id="profile-name"
+                  label="Name"
+                  required="Required"
+                  hint="Shown beside what you write."
+                  error={nameError}
+                >
+                  {(control) => (
+                    <TextField
+                      {...control}
+                      name="name"
+                      autoComplete="name"
+                      value={draft.name}
+                      onInput={(event: FieldEvent) => set({ name: valueOf(event) })}
+                    />
+                  )}
+                </FormField>
+                <FormField label="About you" hint="Up to 160 characters.">
+                  {(control) => (
+                    <TextArea
+                      {...control}
+                      name="about"
+                      maxLength={160}
+                      value={draft.about}
+                      onInput={(event: FieldEvent) => set({ about: valueOf(event) })}
+                    />
+                  )}
+                </FormField>
+                <FormField label="Website">
+                  {(control) => (
+                    <TextField
+                      {...control}
+                      name="site"
+                      type="url"
+                      autoComplete="url"
+                      value={draft.site}
+                      onInput={(event: FieldEvent) => set({ site: valueOf(event) })}
+                    />
+                  )}
+                </FormField>
+              </Stack>
+            </Fieldset>
+          </Card>
+        </BusyArea>
         <UnsavedBar
           open={isUnsaved}
           busy={isSaving}

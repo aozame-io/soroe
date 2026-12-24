@@ -49,3 +49,36 @@ kbd {
     font-size: var(--soroe-text-l);
   }
 }
+
+/*
+ * Before the UI's script has run the page is empty (src/build/managerHtml.ts): after a moment a line
+ * runs along its top. A script that does not come puts its words here instead.
+ */
+#app:empty::before {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 3px;
+  content: "";
+  background: var(--soroe-accent-mark);
+  opacity: 0;
+  animation: soroe-start var(--soroe-motion-loop) ease-in-out var(--soroe-motion-slow) infinite;
+}
+
+@keyframes soroe-start {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(250%);
+  }
+}
+
+#app > p:only-child {
+  padding: var(--soroe-space-2xl);
+  text-align: center;
+}

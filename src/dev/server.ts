@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import type { Server, TLSOptions } from 'bun';
 
 import { writeDevIframeHtml } from '../build/builder';
+import { notFound } from '../build/notFoundPage';
 import { loadConfig, type ConfigOverrides } from '../config/config';
 import { staticFile } from '../config/staticDirs';
 import { buildIndex } from '../indexer/indexer';
@@ -171,7 +172,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         const asset = manager.asset(url.pathname.slice(1));
         if (asset !== undefined) return new Response(asset);
         const file = await staticFile(state.config.staticDirs, url.pathname);
-        if (file === undefined) return new Response('Not found', { status: 404 });
+        if (file === undefined) return notFound(req, url.pathname);
         return new Response(file, { headers: devHeaders(state.config) });
       },
       websocket: socketHandlers(sockets, proxy, link, (ws) => {

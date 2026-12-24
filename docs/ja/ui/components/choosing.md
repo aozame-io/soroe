@@ -12,6 +12,7 @@
 - たくさんの中から 1 つ: `ComboBox`
 - たくさんの中からいくつも: `MultiSelect`
 - だいたいでよい値: `Slider`、`RangeSlider`
+- 色: `ColorPicker`。または `ColorGroup` に置くパーツ（[色](./colors.md)）
 
 2 つ合うなら、単純なほうにしてください。`Select` の使い方はだれでも知っていて、スマートフォンでは端末の一覧が出ます。
 
@@ -284,7 +285,9 @@ export default function Countries() {
 選べるのは一覧にあるものだけです。一覧にない言葉は、欄から離れると消えます。自由に書いてもらうなら `TextField` を使ってください。
 
 一覧がサーバーにあるなら、サーバーで探します。打った言葉は変わるたびに `onSearch` に来ます。見つかったものを `items` に渡し、探している間は
-`loading` で伝えます。サーバーに聞く前に少し待ち、遅れて届いた答えは捨ててください。
+`loading` で伝えます。サーバーに聞く前に少し待ち、遅れて届いた答えは捨ててください。検索が失敗したら、使う人に見せる文を `error` に、
+探し直す関数を `onRetry` に渡します。一覧に文とボタンが出て、Enter でもやり直せます。詳しくは
+[知らせる](./feedback.md#loading-and-failing-inside-a-component)にあります。
 
 ```tsx file=src/PersonField.tsx
 import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
@@ -385,24 +388,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-## 色 {#colors}
-
-```tsx file=src/BrandColor.tsx live
-import { ColorPicker } from '@soroe/ui/react';
-import { useState } from 'react';
-
-const SWATCHES = [
-  { value: '#5b5bd6', title: 'Indigo' },
-  { value: '#0f7b4d', title: 'Green' },
-  { value: '#c2410c', title: 'Orange' },
-];
-
-export default function BrandColor() {
-  const [color, setColor] = useState('#5b5bd6');
-  return <ColorPicker label="Brand color" value={color} onChange={setColor} swatches={SWATCHES} />;
-}
-```
-
-<!-- props: ColorPicker -->
-
-<!-- translated from: 132e41107dc8 -->
+<!-- translated from: c7ee7b600d63 -->
