@@ -39,6 +39,7 @@
 - `DownloadList`、`DownloadStatus`、`useDownloads`、`readFile`、`saveFile`: [知らせる](./feedback.md#downloads)
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
+- `InstallSteps`: [インストールできる Web アプリ](../installable.md#offer-to-install)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
@@ -83,4 +84,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: fd7d49846b62 -->
+<!-- translated from: cab22150b61e -->

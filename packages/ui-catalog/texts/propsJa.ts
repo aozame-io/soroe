@@ -1822,4 +1822,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
+    'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
 };

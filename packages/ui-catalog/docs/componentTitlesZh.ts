@@ -121,6 +121,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Files that are being downloaded': '正在下载的文件',
   'Drag to reorder': '拖动排序',
   'Row with actions behind it': '背后带操作的行',
+  'Steps to install a web app': '安装网页应用的步骤',
   'Table to edit': '可编辑的表格',
   'Cards in columns': '分列的卡片',
   'Assistant replies': '助手的回复',

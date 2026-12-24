@@ -121,6 +121,7 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Files that are being downloaded': 'ダウンロード中のファイル',
   'Drag to reorder': 'つかんで並べ替える',
   'Row with actions behind it': '操作が後ろにある行',
+  'Steps to install a web app': 'Web アプリを入れる手順',
   'Table to edit': '編集できる表',
   'Cards in columns': '列に並べるカード',
   'Assistant replies': 'アシスタントの返答',
