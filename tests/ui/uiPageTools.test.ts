@@ -31,7 +31,7 @@ beforeEach(() => {
     value: { supports: (_: string, value: string) => value.startsWith('#') },
   });
   style = document.createElement('style');
-  style.textContent = `body { --brand: ${RED}; --space: 4px }`;
+  style.textContent = `body { --brand: ${RED}; --soroe-accent: ${RED}; --tw-ring: ${RED}; --space: 4px }`;
   document.head.append(style);
 });
 afterEach(() => {
@@ -154,6 +154,8 @@ describe('picking a color', () => {
     ]);
     expect(all('[aria-label^="CSS variables"] button').map((el) => el.textContent)).toEqual([
       '--brand',
+      // An app made with Soroe UI wants its tokens; those Tailwind sets for itself are nobody's
+      '--soroe-accent',
     ]);
   });
 

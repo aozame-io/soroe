@@ -96,7 +96,7 @@ describe('in the canvas', () => {
       value: { supports: (_name: string, value: string) => value !== '4px' },
     });
     document.head.innerHTML =
-      '<style>#p { --brand: #ff0000; --tw-x: #ff0000; --size: 4px; --other: #00ff00 } @media all { #p { --brand-too: #ff0000 } }</style>';
+      '<style>#p { --brand: #ff0000; --tw-x: #ff0000; --soroe-x: #ff0000; --size: 4px; --other: #00ff00 } @media all { #p { --brand-too: #ff0000 } }</style>';
     p().style.color = '#ff0000';
     p().style.backgroundColor = '#00ff00';
     document.elementFromPoint = () => p();

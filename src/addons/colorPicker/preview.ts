@@ -16,7 +16,9 @@ export default definePreviewAddon({
     let stop: (() => void) | undefined;
     const answer = async (color: Rgba, el: Element): Promise<void> => {
       const { variablesWith } = await import('#ui/page/tokens');
-      api.emit(VARIABLES, color, variablesWith(color, el));
+      // Those of Soroe are there for the parts of docs pages, and not of the project
+      const names = variablesWith(color, el).filter((name) => !name.startsWith('--soroe-'));
+      api.emit(VARIABLES, color, names);
     };
     const point = async (): Promise<void> => {
       const { pointAtColor } = await import('#ui/page/pointer');
