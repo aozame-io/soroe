@@ -38,8 +38,27 @@ describe('where the rows are', () => {
       { row: 0, column: 8, rows: 2, columns: 1 },
     ];
     const none = { rows: 0, columns: 0 };
-    const { near, drawnRows, drawn } = drawnOf(merges, [30, 33], [1, 4], none);
-    expect([near.length, drawnRows, drawn]).toEqual([1, [1, 30, 31, 32], [0, 1, 2, 3]]);
+    const tracks = { rows: tracksOf(100, 20), columns: tracksOf(9, 20) };
+    const { near, rest } = drawnOf(merges, tracks, { rows: [30, 33], columns: [1, 4] }, none);
+    expect([near.length, rest.rows, rest.columns]).toEqual([1, [1, 30, 31, 32], [0, 1, 2, 3]]);
+  });
+  test('of a million that a filter hides, only the others are drawn, and merges that reach into them', () => {
+    const many = 1_000_000;
+    const rows = tracksOf(many, (i) => (i % 30_000 === 0 ? 20 : 0));
+    const columns = tracksOf(16_384, (i) => (i === 1 || i === 16_383 ? 100 : 0));
+    const merges = [
+      { row: 29_999, column: 1, rows: 2, columns: 1 },
+      // All of it is hidden
+      { row: 5, column: 1, rows: 90, columns: 1 },
+    ];
+    const spans = { rows: spanOf(rows, 0, 700, 6), columns: spanOf(columns, 0, 700, 2) };
+    const { near, held, rest } = drawnOf(merges, { rows, columns }, spans, {
+      rows: 40_000,
+      columns: 1,
+    });
+    expect(near).toEqual(merges.slice(0, 1));
+    expect(held).toEqual({ rows: [0, 29_999, 30_000], columns: [] });
+    expect([rest.rows.length, rest.rows[0], rest.columns]).toEqual([32, 60_000, [1, 16_383]]);
   });
   test('what would take more than half of the room does not stay', () => {
     const tracks = tracksOf(10, 20);
@@ -184,6 +203,15 @@ describe('the sheet', () => {
     await press(cell(0, 1));
     await press(cell(1, 2), { shiftKey: true });
     expect(chosen()).toEqual(['a\tb', '', '"', 'c']);
+  });
+  test('does not copy more cells than the page can take, and says so', async () => {
+    await show({ rows: { count: 2_000_000, text: () => '' } });
+    await key('a', { ctrlKey: true });
+    expect([copy(), all('button').length]).toEqual(['', 0]);
+    expect(document.body.textContent).toContain('Too many cells to copy');
+    await key('ArrowUp');
+    expect(all('button').length).toBe(1);
+    expect(document.body.textContent).not.toContain('Too many cells to copy');
   });
   test('drags over cells with the mouse, and not with a finger', async () => {
     await show();

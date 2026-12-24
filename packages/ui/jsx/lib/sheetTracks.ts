@@ -83,38 +83,62 @@ export const mergeAt = (
       crosses(one.column, one.columns, [column, column + 1]),
   );
 
-/** The numbers of a span, and those in front of it where a merge begins that reaches into it. */
-function withStarts([from, to]: Span, starts: readonly number[]): number[] {
-  const before = new Set(starts.filter((start) => start < from));
-  return [
-    ...[...before].toSorted((a, b) => a - b),
-    ...Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i),
-  ];
+/**
+ * The numbers of a span without those that are hidden, and `starts`. It leaps over what is hidden: a
+ * filter in a spreadsheet hides hundreds of thousands of rows in a row.
+ */
+function shownIn(tracks: Tracks, [from, to]: Span, starts: readonly number[]): number[] {
+  const shown = new Set(starts);
+  for (let at = from; at < to;) {
+    if (tracks.size(at) > 0) shown.add(at);
+    at = Math.max(at + 1, tracks.find(tracks.start(at + 1)));
+  }
+  return [...shown].toSorted((a, b) => a - b);
 }
 
+type Both<T> = { rows: T; columns: T };
+/** The numbers of the rows and columns to draw: those that are held in sight, and the others. */
+type Drawn = {
+  /** The merges that reach into what is seen. */
+  near: SheetMerge[];
+  held: Both<number[]>;
+  rest: Both<number[]>;
+};
+
 /**
- * What is drawn besides the rows and columns that are held in sight: those of the spans, and those in
- * front of them where a merge begins that reaches into what is seen. `near` are all such merges.
+ * What is drawn: the rows and columns that are held in sight, those of the spans, and those in front of
+ * them where a merge begins that reaches into what is seen.
  */
 export function drawnOf(
   merges: readonly SheetMerge[],
-  rows: Span,
-  columns: Span,
-  held: { rows: number; columns: number },
-): { near: SheetMerge[]; drawnRows: number[]; drawn: number[] } {
-  const isSeen = (from: number, count: number, span: Span, first: number): boolean =>
-    from < first || crosses(from, count, span);
+  tracks: Both<Tracks>,
+  spans: Both<Span>,
+  held: Both<number>,
+): Drawn {
+  const isSeen = (from: number, count: number, side: keyof Both<unknown>): boolean => {
+    const { start, count: all } = tracks[side];
+    const isHidden = start(Math.min(all, from + count)) <= start(from);
+    return !isHidden && (from < held[side] || crosses(from, count, spans[side]));
+  };
   const near = merges.filter(
-    (one) =>
-      isSeen(one.row, one.rows, rows, held.rows) &&
-      isSeen(one.column, one.columns, columns, held.columns),
+    (one) => isSeen(one.row, one.rows, 'rows') && isSeen(one.column, one.columns, 'columns'),
   );
-  const rowStarts = near.map(({ row }) => row);
-  const columnStarts = near.map(({ column }) => column);
+  const starts = { rows: near.map(({ row }) => row), columns: near.map(({ column }) => column) };
+  const heldOn = (side: keyof Both<unknown>): number[] =>
+    shownIn(
+      tracks[side],
+      [0, held[side]],
+      starts[side].filter((at) => at < held[side]),
+    );
+  const restOn = (side: keyof Both<unknown>): number[] => {
+    const [from, to] = spans[side];
+    const others = starts[side].filter((at) => at >= held[side]);
+    return shownIn(tracks[side], [Math.max(from, held[side]), to], others);
+  };
   return {
     near,
-    drawnRows: withStarts(rows, rowStarts).filter((row) => row >= held.rows),
-    drawn: withStarts(columns, columnStarts).filter((column) => column >= held.columns),
+    held: { rows: heldOn('rows'), columns: heldOn('columns') },
+    rest: { rows: restOn('rows'), columns: restOn('columns') },
   };
 }
 

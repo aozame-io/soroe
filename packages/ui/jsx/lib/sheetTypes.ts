@@ -31,8 +31,9 @@ export type SheetCells = {
   columnTracks: Tracks;
   /** The merges that reach into what is drawn. */
   merges: readonly SheetMerge[];
-  /** How many columns stay in sight, and the numbers of the others that are drawn. */
+  /** How many columns stay in sight, the numbers of those that are drawn, and of the others. */
   held: number;
+  heldDrawn: readonly number[];
   drawn: readonly number[];
   at: SheetPlace | undefined;
   area: SheetArea | undefined;

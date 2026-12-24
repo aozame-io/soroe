@@ -42,7 +42,8 @@ export default function Stock() {
 | To the first and the last cell |                             | Ctrl or Cmd with Home, End |
 | Sort                           | A press on the title        | Enter on the title         |
 
-Several cells are copied with tabs between them, so that a spreadsheet takes them as cells. A cell that is too narrow
+Several cells are copied with tabs between them, so that a spreadsheet takes them as cells. More than 5 million cells
+are not copied: the line below the table says so. A cell that is too narrow
 for its text cuts it: the whole text of the chosen cell shows below the table.
 
 `parseCsv` gives the rows as lists of texts, for what your app does with them. `numberIn` tells the number that a cell
