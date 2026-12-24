@@ -24,6 +24,7 @@ also has a table of the props, made from the source.
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
 - `LocationButton`, `useCurrentLocation`: [Location](./location.md)
+- `PhotoCamera`, `CodeScanner`, `useCamera`, `readCodes`: [Camera](./camera.md)
 
 ## Choose something
 

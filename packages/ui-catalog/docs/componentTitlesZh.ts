@@ -180,6 +180,8 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Large view of a music player': '音乐播放器的大画面',
   'Lyrics that follow the song': '跟随歌曲的歌词',
   'Card of an album': '专辑卡片',
+  'Photo with the camera': '用相机拍照',
+  'Scanner for codes': '扫码',
   'Button for the current location': '当前位置按钮',
   'QR code': '二维码',
   Barcode: '条形码',

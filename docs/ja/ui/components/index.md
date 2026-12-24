@@ -22,6 +22,7 @@
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 - `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
+- `PhotoCamera`、`CodeScanner`、`useCamera`、`readCodes`: [カメラ](./camera.md)
 
 ## 選ぶ {#choose-something}
 
@@ -92,4 +93,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 92bed925d48a -->
+<!-- translated from: caaf6d5806ba -->

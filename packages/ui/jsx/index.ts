@@ -220,6 +220,7 @@ export * from './lib/indexCode';
 export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export * from './lib/indexCrop';
+export * from './lib/indexCamera';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export * from './lib/indexDashboard';
 export * from './lib/indexDrag';

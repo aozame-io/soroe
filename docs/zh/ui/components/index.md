@@ -22,6 +22,7 @@
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
 - `LocationButton`、`useCurrentLocation`：[当前位置](./location.md)
+- `PhotoCamera`、`CodeScanner`、`useCamera`、`readCodes`：[相机](./camera.md)
 
 ## 选择 {#choose-something}
 
@@ -91,4 +92,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 92bed925d48a -->
+<!-- translated from: caaf6d5806ba -->

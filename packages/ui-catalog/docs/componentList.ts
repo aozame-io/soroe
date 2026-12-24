@@ -253,6 +253,8 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Mark of a comment', have: 'CommentPin' },
     { title: 'Voice recording', have: 'Recorder' },
     { title: 'Button for the current location', have: 'LocationButton' },
+    { title: 'Photo with the camera', have: 'PhotoCamera' },
+    { title: 'Scanner for codes', have: 'CodeScanner' },
     { title: 'QR code', have: 'QrCode' },
     { title: 'Barcode', have: 'Barcode' },
     { title: 'Voice conversation', have: 'VoiceCall' },
