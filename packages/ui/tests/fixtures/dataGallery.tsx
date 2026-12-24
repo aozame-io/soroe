@@ -2,12 +2,15 @@
 /** The components for a lot of things: a table, a tree and a long list, with what they report. */
 import {
   ColorPicker,
+  DataGrid,
   DataTable,
   DropZone,
   SortableList,
+  Table,
   Tree,
   VirtualList,
   type Column,
+  type GridColumn,
   type Sort,
 } from '../../jsx/index';
 
@@ -21,6 +24,24 @@ const COLUMNS: Column<Row>[] = [
   { id: 'name', title: 'Name', sortable: true, cell: ({ name }) => name },
   { id: 'count', title: 'Count', end: true, cell: ({ count }) => String(count) },
 ];
+/** Wider than a phone, with a name that is a sentence. */
+const TASK = {
+  id: 'task',
+  name: '配送先を入れる前に合計の金額を見せるようにする',
+  state: 'レビュー中です',
+  owner: 'Aoi Tanaka',
+  changed: '2026年12月24日',
+};
+type Task = typeof TASK;
+const PARTS = ['name', 'state', 'owner', 'changed'] as const;
+const TASK_COLUMNS: (Column<Task> & GridColumn<Task>)[] = PARTS.map((id) => ({
+  id,
+  title: id,
+  nowrap: id !== 'name',
+  value: (task) => task[id],
+  cell: (task) =>
+    id === 'name' ? task[id] : <span style={{ whiteSpace: 'nowrap' }}>{task[id]}</span>,
+}));
 const TREE = [
   { id: 'fruit', title: 'Fruit', children: ROWS.map(({ id, name }) => ({ id, title: name })) },
   { id: 'nuts', title: 'Nuts', children: [] },
@@ -82,6 +103,37 @@ export function createDataGallery(useState: UseState) {
           downLabel="Down"
           movedText={(title, place) => `${title} ${String(place)}`}
         />
+        <div id="tasks">
+          <Table label="Tasks">
+            <thead>
+              <tr>
+                {PARTS.map((id) => (
+                  <th key={id} scope="col">
+                    {id}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{TASK.name}</th>
+                <td>{TASK.state}</td>
+                <td>{TASK.owner}</td>
+                <td>
+                  <button type="button">{TASK.changed}</button>
+                </td>
+              </tr>
+            </tbody>
+          </Table>
+          <DataTable
+            label="Tasks to choose"
+            columns={TASK_COLUMNS}
+            rows={[TASK]}
+            selected={['task']}
+            onSelect={() => {}}
+          />
+          <DataGrid label="Tasks to edit" columns={TASK_COLUMNS} rows={[TASK]} onEdit={() => {}} />
+        </div>
         <output id="made">{JSON.stringify([color, files, order.map(({ title }) => title)])}</output>
         <output>{JSON.stringify([sort ?? null, rows, open, item ?? null])}</output>
       </section>

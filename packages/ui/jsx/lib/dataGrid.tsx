@@ -11,6 +11,7 @@ import { LoadLine } from './loadParts';
 import { loadState, type LoadProps } from './loadState';
 
 import s from './dataGrid.module.css';
+import t from './table.module.css';
 
 export type GridColumn<Row> = {
   id: string;
@@ -212,6 +213,8 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
           column.end === true && s['is-end'],
           column.edit === undefined && s['is-fixed'],
           isEdited && s['is-edited'],
+          columnAt === 0 && t['name'],
+          columnAt === 0 && t['readable'],
         )}
         role={columnAt === 0 ? 'rowheader' : 'gridcell'}
         scope={columnAt === 0 ? 'row' : undefined}
@@ -230,7 +233,7 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
     );
   };
   return (
-    <div className={s['scroll']}>
+    <div className={cx(t['scroll'], s['scroll'])}>
       <table
         ref={gridRef}
         className={s['grid']}
@@ -241,8 +244,12 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
       >
         <thead>
           <tr>
-            {columns.map(({ id, title, end: isEnd }) => (
-              <th key={id} scope="col" className={cx(isEnd === true && s['is-end'])}>
+            {columns.map(({ id, title, end: isEnd }, i) => (
+              <th
+                key={id}
+                scope="col"
+                className={cx(isEnd === true && s['is-end'], i === 0 && t['name'])}
+              >
                 {title}
               </th>
             ))}

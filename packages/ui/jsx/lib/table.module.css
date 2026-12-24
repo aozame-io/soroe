@@ -34,3 +34,82 @@
 .table tbody th {
   font-weight: var(--soroe-weight-medium);
 }
+
+/*
+ * On a phone the column that names the rows keeps a width that can be read, and stays in sight while
+ * the rest scrolls sideways. In `Table` it is the first one with `<th>` in the body, unless cells are
+ * merged: then the first cell of a row can be in another column. `DataTable` and `DataGrid` say it
+ * with `name`, and with `readable` where the text may break.
+ */
+@media (width <= 760px) {
+  .scroll {
+    --table-name-width: 10em;
+
+    isolation: isolate;
+  }
+
+  /* What gets the focus does not stop below the names. As wide as they are, with their padding */
+  .scroll:has(.name, tbody th:first-child) {
+    scroll-padding-inline-start: calc(var(--table-name-width) + 2 * var(--soroe-space-l));
+  }
+
+  .readable,
+  .table tbody th:first-child:not(.name) {
+    min-width: var(--table-name-width);
+
+    /* A long word breaks: a wider column would leave no room for the others */
+    overflow-wrap: anywhere;
+  }
+
+  .name,
+  .table:not(:has([rowspan], [colspan])) tbody th:first-child,
+  .table:not(:has([rowspan], [colspan])):has(tbody th:first-child) thead th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--soroe-layer-raised);
+    background: var(--table-row-tint, none) var(--soroe-surface-raised);
+  }
+
+  /* Where they end. A border of the cell itself would scroll away with the table */
+  .name::after,
+  .table:not(:has([rowspan], [colspan])) tbody th:first-child::after,
+  .table:not(:has([rowspan], [colspan])):has(tbody th:first-child) thead th:first-child::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    content: "";
+    border-inline-end: 1px solid var(--soroe-border);
+  }
+
+  /* Where the browser can tell, only while something is below them: the page may have another color */
+  @supports (animation-timeline: scroll()) {
+    .name,
+    .table:not(:has([rowspan], [colspan])) tbody th:first-child,
+    .table:not(:has([rowspan], [colspan])):has(tbody th:first-child) thead th:first-child {
+      background: none;
+      animation: over linear both;
+      animation-timeline: scroll(inline);
+      animation-range: 0 4px;
+    }
+
+    .name::after,
+    .table:not(:has([rowspan], [colspan])) tbody th:first-child::after,
+    .table:not(:has([rowspan], [colspan])):has(tbody th:first-child) thead th:first-child::after {
+      animation: shown linear both;
+      animation-timeline: scroll(inline);
+      animation-range: 0 4px;
+    }
+  }
+}
+
+@keyframes over {
+  to {
+    background: var(--table-row-tint, none) var(--soroe-surface-raised);
+  }
+}
+
+@keyframes shown {
+  from {
+    opacity: 0;
+  }
+}
