@@ -1,10 +1,12 @@
 /** The commands that bring several things in order: lined up, in groups, locked. */
 import type { Box } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
+import { familyOf } from '../shapes/place';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { grouped, isGroup, ungrouped } from './groups';
+import { canBeLaidOut, laidOut, type LayoutName } from './layouts';
 import { aligned, sameSize, spreadOut, type AlignTo, type Axis } from './lineUp';
 
 const withLock = (page: Page, ids: Iterable<string>, locked: boolean): Page =>
@@ -24,7 +26,25 @@ export function arranging(editor: Editor) {
       }),
     );
   };
+  /** What a layout finds places for: the chosen ones, what lies in one chosen container, or all of the layer. */
+  const forLayout = (): string[] => {
+    const page = editor.page();
+    const { byId, within } = familyOf(page.things);
+    const chosen = topmost(page, editor.selection()).filter((id) => canBeLaidOut(byId.get(id)));
+    if (chosen.length > 1) return chosen;
+    const inside = within.get(chosen[0] ?? editor.layer()) ?? [];
+    return inside.flatMap((thing) => (canBeLaidOut(thing) ? [thing.id] : []));
+  };
   return {
+    inLayout: (): number => forLayout().length,
+    layOut(name: LayoutName): void {
+      const { placed } = editor.scene();
+      const seen = forLayout().flatMap((id): [string, Box][] => {
+        const box = placed.has(id) ? editor.bounds([id]) : undefined;
+        return box === undefined ? [] : [[id, box]];
+      });
+      editor.edit((page) => laidOut(page, new Map(seen), name));
+    },
     /** How many shapes would be lined up. */
     inRow: (): number => boxes(true).size,
     align(to: AlignTo): void {
