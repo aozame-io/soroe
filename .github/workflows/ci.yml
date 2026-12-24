@@ -152,7 +152,8 @@ jobs:
       # Chrome を 1 度だけ単独で起こして、本体をディスクから読んでおく。まっさらなランナーでは最初の起動が遅く、
       # 並列に走る試験のファイルが一斉に起こすと、60 秒の待ちでも足りないことがある。
       # ここで失敗しても、使えるかどうかは後の試験が確かめる
-      - name: Chrome を温める
+      - &warm-chrome
+        name: Chrome を温める
         run: google-chrome --headless --user-data-dir="$RUNNER_TEMP/chrome-warm" --dump-dom about:blank
         timeout-minutes: 3
         continue-on-error: true
@@ -162,6 +163,21 @@ jobs:
       - run: mise run test:rust
       # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
       - run: mise run test:examples
+
+  # 部品を本物の Chrome で動かす試験。CPU を多く使い、部品が増えるほど長くなる。test ジョブに置くと上限の 10 分に当たる
+  test-browser:
+    name: テスト（部品を Chrome で）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 鍵（GITHUB_TOKEN）を .git に残さない（zizmor の artipacked）
+          persist-credentials: false
+      - *bun-cache
+      - *mise
+      - *warm-chrome
+      - run: mise run test:browser
 
   stories:
     needs: changes

@@ -7,6 +7,7 @@ import { useState } from '#jsx';
 
 import { inEnglish } from './language';
 import { PORTRAIT } from './pictures';
+import { WRITTEN } from './pictureWait';
 
 /** As a server that takes a moment. */
 const later = (): Promise<void> =>
@@ -69,9 +70,12 @@ export const Default: StoryObj<AvatarUploadProps> = {
     await waitFor(() => expect(save).toBeEnabled());
     await userEvent.click(canvas.getByRole('button', { name: 'Zoom in' }));
     await userEvent.click(save);
-    await waitFor(() => expect(args.onSave).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(args.onSave).toHaveBeenCalledTimes(1), WRITTEN);
     await waitFor(() => expect(dialog).not.toBeVisible());
-    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Picture saved'));
+    await waitFor(
+      () => expect(canvas.getByRole('status')).toHaveTextContent('Picture saved'),
+      WRITTEN,
+    );
   }),
 };
 
@@ -114,9 +118,15 @@ export const SaveFails: StoryObj<AvatarUploadProps> = {
     const save = canvas.getByRole('button', { name: 'Save' });
     await waitFor(() => expect(save).toBeEnabled());
     await userEvent.click(save);
-    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('could not be saved'));
+    await waitFor(
+      () => expect(canvas.getByRole('alert')).toHaveTextContent('could not be saved'),
+      WRITTEN,
+    );
     await userEvent.click(save);
-    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Picture saved'));
+    await waitFor(
+      () => expect(canvas.getByRole('status')).toHaveTextContent('Picture saved'),
+      WRITTEN,
+    );
   }),
 };
 
