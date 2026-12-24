@@ -8,6 +8,7 @@ import { valueOf } from '../src/events';
 import { readDrawio } from '../src/file/read';
 import { DiagramStyles as StyledPage } from '../src/index';
 import type { Diagram } from '../src/model';
+import { StyleTag } from '../src/styleTag';
 import { percentOf, wordsOf } from '../src/words';
 import {
   canvas,
@@ -63,6 +64,12 @@ describe('words', () => {
 test('the styles come with the editor here, and the element for them draws nothing', () => {
   draw(StyledPage, { nonce: 'abc' });
   expect(all('*')).toEqual([]);
+});
+
+test('where the build put the CSS in, it is written with the nonce of the page', () => {
+  draw(StyleTag, { text: '.soroe-diagram{}', nonce: 'abc' });
+  expect(one('style').textContent).toBe('.soroe-diagram{}');
+  expect(one('style').getAttribute('nonce')).toBe('abc');
 });
 
 test('on a phone the panels are closed, and one takes the place of the other', async () => {
