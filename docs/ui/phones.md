@@ -49,6 +49,45 @@ export default function SortSheet() {
 - When a field in it has the focus, the sheet stays above the keyboard on the screen
 - On a wide window it is at most 560px wide, in the middle. For a desktop, a `Dialog` or a `Popover` is often the better choice
 
+## The main pages at the bottom
+
+A phone app has its few main pages in a bar at the bottom, where the thumb is. Give `AppLayout` a `BottomNav` as `tabs`:
+
+```tsx file=src/PhoneShop.tsx live=420
+import { BagIcon, ReceiptIcon, UserIcon } from '@soroe/icons/react';
+import { AppLayout, BottomNav, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '/orders', icon: <ReceiptIcon /> },
+  { title: 'Products', href: '/products', icon: <BagIcon /> },
+  { title: 'Account', href: '/account', icon: <UserIcon /> },
+];
+
+export default function PhoneShop() {
+  return (
+    <AppLayout
+      title="Order 1042"
+      back={{ href: '/orders', label: 'Back to the orders' }}
+      nav={<NavList label="Pages" items={PAGES} />}
+      tabs={<BottomNav label="Main pages" items={PAGES} />}
+    >
+      <Stack>
+        <Heading level={1}>Order 1042</Heading>
+        <p>Two flat whites, to go.</p>
+      </Stack>
+    </AppLayout>
+  );
+}
+```
+
+- The bar shows in a narrow window only (up to 760px) and stays at the bottom while the page scrolls. A wide window shows
+  `nav` at the side, so put the same pages there too
+- Two to five places, each with an icon and one or two words. More do not fit: they belong in `nav`, behind the menu button
+- They are links. Mark the page that is shown with `current`
+- `back` puts a link at the start of the bar on top, for a page that lies below another one. Its `label` says where it goes
+
+<!-- props: BottomNav -->
+
 ## Actions behind a row
 
 A phone app keeps what you do with a row of a list behind the row: a finger pushes the row aside. `SwipeActions` is such a

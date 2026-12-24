@@ -245,6 +245,7 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - `width` は中身の幅の上限。ログインのように小さいもの 1 つなら、`width="s"` と `center`
 - `title`・`actions`・`nav` を書かなければ、バーは出ない
 - `aside` は中身の横の終わりの側に置くもう 1 つのサイド。詳細、設定、チャットなど。バーのボタンで閉じたり開いたりでき、`asideLabel` がその名前になる
+- スマホ向けには 2 つある。`tabs` に主なページの `BottomNav` を渡すと、狭い窓でだけ下に出る。`back` を渡すと、1 つ上へ戻るリンクがバーの始まりに付く
 
 ## components-applayout--aside-narrow
 
@@ -254,6 +255,10 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 
 `asideResizable` を付けると、端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します。
 `onAsideWidthChange` が幅を知らせるので、次に開いたときのために保存できます。
+
+## components-applayout--back
+
+別のページの下にあるページ。バーの始まりのリンクで 1 つ上へ戻ります。
 
 ## components-applayout--folded
 
@@ -267,6 +272,10 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 ## components-applayout--nav-collapsible
 
 `navCollapsible` を付けると、メニューのボタンが広い窓にも出て、行き先をしまえます。
+
+## components-applayout--tabs
+
+スマホのアプリの形。主なページは下のバーに並び、ページをスクロールしてもそこに残ります。広い窓には出ません。
 
 ## components-applayout--with-aside
 

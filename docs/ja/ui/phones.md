@@ -46,6 +46,45 @@ export default function SortSheet() {
 - 中の入力欄にフォーカスがあるとき、シートは画面のキーボードの上に出たままになります
 - 広いウィンドウでは、幅は 560px までで、中央に出ます。パソコンでは `Dialog` か `Popover` のほうが合うことが多いです
 
+## 下に並べる主なページ {#the-main-pages-at-the-bottom}
+
+スマホのアプリは数個の主なページを親指の届く下のバーに並べます。`AppLayout` の `tabs` に `BottomNav` を渡します。
+
+```tsx file=src/PhoneShop.tsx live=420
+import { BagIcon, ReceiptIcon, UserIcon } from '@soroe/icons/react';
+import { AppLayout, BottomNav, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '/orders', icon: <ReceiptIcon /> },
+  { title: 'Products', href: '/products', icon: <BagIcon /> },
+  { title: 'Account', href: '/account', icon: <UserIcon /> },
+];
+
+export default function PhoneShop() {
+  return (
+    <AppLayout
+      title="Order 1042"
+      back={{ href: '/orders', label: 'Back to the orders' }}
+      nav={<NavList label="Pages" items={PAGES} />}
+      tabs={<BottomNav label="Main pages" items={PAGES} />}
+    >
+      <Stack>
+        <Heading level={1}>Order 1042</Heading>
+        <p>Two flat whites, to go.</p>
+      </Stack>
+    </AppLayout>
+  );
+}
+```
+
+- バーは狭いウィンドウ（760px まで）でだけ出て、ページをスクロールしても下に残ります。広いウィンドウでは横に `nav` が出るので、
+  同じページを `nav` にも入れてください
+- 並べるのは 2 つから 5 つで、それぞれにアイコンと 1 語か 2 語の名前を付けます。それより多いと収まらないので、メニューのボタンで開く `nav` に入れます
+- 中身はリンクです。表示しているページには `current` を付けます
+- `back` を渡すと、上のバーの始まりにリンクが付きます。別のページの下にあるページで使います。`label` には行き先を書きます
+
+<!-- props: BottomNav -->
+
 ## 行の後ろに置く操作 {#actions-behind-a-row}
 
 スマホのアプリはリストの行にする操作を行の後ろに置きます。指で行を横へ押すと操作が出ます。`SwipeActions` はその行です。
@@ -135,4 +174,4 @@ CSS で変数を書きます。
 
 **まだ確かめていないこと:** 本物の iPhone と Android のスマホでは試していません。端末の端と画面のキーボードは、実機が無いと試せません。
 
-<!-- translated from: b2c89159f664 -->
+<!-- translated from: 6051aaffe95c -->

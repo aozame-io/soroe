@@ -8,6 +8,7 @@ import { all, clear, draw, named, one } from '../stage';
 
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');
+const { jsx } = await import('#preact');
 
 afterEach(clear);
 
@@ -100,7 +101,6 @@ describe('toasts', () => {
       toast = ui.useToast();
       return null;
     }
-    const { jsx } = await import('#preact');
     draw(ui.Toasts, { children: jsx(Page, {}) });
     const first = toast;
     toast?.('One', { tone: 'danger' });
@@ -118,7 +118,6 @@ describe('toasts', () => {
       toast = ui.useToast();
       return null;
     }
-    const { jsx } = await import('#preact');
     draw(ui.Toasts, { children: jsx(Page, {}) });
     const dialog = document.createElement('dialog');
     // The DOM of the tests has no `:modal`. Real browsers are tried in e2e/uiApp.spec.ts
@@ -208,4 +207,43 @@ test('a drawer closes when a link in it is followed, and stays for anything else
   expect(press(a)).toBe(false);
   expect(press(drawer)).toBe(true);
   expect(press(a, { ctrlKey: true })).toBe(true);
+});
+
+describe('an app on a phone', () => {
+  const tabs = jsx(ui.BottomNav, {
+    label: 'Main pages',
+    items: [
+      { title: 'Orders', href: '/orders', icon: jsx('svg', {}), current: true },
+      { title: 'Account', href: '/account', icon: jsx('svg', {}) },
+    ],
+  });
+
+  test('the bar at the bottom is a named list of links, and says which page is shown', () => {
+    draw(ui.BottomNav, tabs.props);
+    expect(one('nav').getAttribute('aria-label')).toBe('Main pages');
+    expect(all('nav li a').map((a) => [a.textContent, a.getAttribute('aria-current')])).toEqual([
+      ['Orders', 'page'],
+      ['Account', null],
+    ]);
+    expect(all('nav a svg')).toHaveLength(2);
+  });
+
+  test('the app has it after the content, and only when it is given', () => {
+    draw(ui.AppLayout, { title: 'Shop', children: 'x' });
+    expect(all('nav')).toEqual([]);
+    draw(ui.AppLayout, { title: 'Shop', tabs, children: 'x' });
+    const main = one('main');
+    const bar = one('nav');
+    expect(main.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  test('a link back is at the start of the bar, with a name, and makes a bar by itself', () => {
+    draw(ui.AppLayout, { back: { href: '/orders', label: 'Back to the orders' }, children: 'x' });
+    const back = one('header a');
+    expect([back.getAttribute('href'), back.getAttribute('aria-label')]).toEqual([
+      '/orders',
+      'Back to the orders',
+    ]);
+    expect(one('header').firstElementChild).toBe(back);
+  });
 });

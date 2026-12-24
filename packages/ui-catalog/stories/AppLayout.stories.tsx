@@ -1,9 +1,17 @@
 /** @jsxImportSource #jsx */
-import { ComponentIcon, FileTextIcon, SettingsIcon } from '@soroe/icons';
+import {
+  BagIcon,
+  ComponentIcon,
+  FileTextIcon,
+  ReceiptIcon,
+  SettingsIcon,
+  UserIcon,
+} from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import {
   AppLayout,
+  BottomNav,
   Button,
   FormField,
   Heading,
@@ -28,10 +36,13 @@ import { inEnglish } from './language';
  * - Without `title`, `actions` and `nav`, there is no bar
  * - `aside` is a second side at the end, beside the content: details, settings, a chat. Its button
  *   in the bar closes and opens it, and `asideLabel` names it
+ * - For a phone: `tabs` takes a `BottomNav` with the few main pages, shown at the bottom of a narrow
+ *   window only, and `back` puts a link to the level above at the start of the bar
  */
 const meta: Meta<AppLayoutProps> = {
   title: 'Components/AppLayout',
   component: AppLayout,
+  subcomponents: { BottomNav },
   args: {
     title: 'Coffee shop',
     actions: <IconButton icon={<SettingsIcon />} label="Settings" />,
@@ -57,6 +68,8 @@ const meta: Meta<AppLayoutProps> = {
     title: { control: 'text' },
     actions: { control: false },
     nav: { control: false },
+    tabs: { control: false },
+    back: { control: false },
     children: { control: false },
     aside: { control: false },
     navWidth: { control: false },
@@ -172,6 +185,43 @@ export const Folded: StoryObj<AppLayoutProps> = {
     const link = canvas.getByRole('link', { name: 'Products' });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('title', 'Products');
+  }),
+};
+const tabs = (
+  <BottomNav
+    label="Main pages"
+    items={[
+      { title: 'Orders', href: '?page=orders', icon: <ReceiptIcon />, current: true },
+      { title: 'Products', href: '?page=products', icon: <BagIcon /> },
+      { title: 'Account', href: '?page=account', icon: <UserIcon /> },
+    ]}
+  />
+);
+
+/**
+ * As a phone app: the main pages are a bar at the bottom, which stays there while the page scrolls.
+ * A wide window does not show it.
+ */
+export const Tabs: StoryObj<AppLayoutProps> = {
+  args: { tabs },
+  globals: { viewport: { value: 'mobile1' } },
+};
+/** A page below another one: the link at the start of the bar goes back up. */
+export const Back: StoryObj<AppLayoutProps> = {
+  args: {
+    tabs,
+    title: 'Order 1042',
+    back: { href: '?page=orders', label: 'Back to the orders' },
+    children: (
+      <Stack>
+        <Heading level={1}>Order 1042</Heading>
+        <p>Two flat whites, to go.</p>
+      </Stack>
+    ),
+  },
+  globals: { viewport: { value: 'mobile1' } },
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Back to the orders' })).toBeVisible();
   }),
 };
 export const SignIn: StoryObj<AppLayoutProps> = {

@@ -104,8 +104,11 @@ export async function buildDiagram(outdir: string): Promise<void> {
   const sources = [
     ...parts,
     'model.ts',
+    'draw/png.ts',
     'draw/svg.ts',
+    'file/error.ts',
     'file/library.ts',
+    'file/open.ts',
     'file/read.ts',
     'file/write.ts',
   ];
