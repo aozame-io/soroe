@@ -27,6 +27,14 @@ beforeAll(async () => {
 });
 afterEach(clear);
 
+test('the line around the drawing is back when the focus comes back after a press', async () => {
+  await open({ diagram: pair });
+  await press(thing('a'), 60, 60);
+  expect(canvas().dataset['pointer']).toBe('');
+  one('aside button').focus();
+  expect(canvas().dataset['pointer']).toBeUndefined();
+});
+
 describe('text', () => {
   test('a double click types it, and Escape keeps what was typed', async () => {
     const editor = await open({ diagram: pair });

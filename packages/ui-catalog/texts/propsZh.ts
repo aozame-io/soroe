@@ -1035,6 +1035,19 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
   'Called once when the moment comes while the page is open.':
     '页面打开期间那个时刻到来时调用一次。',
+  // XlsxViewer, DocxViewer
+  'The file: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    '文件的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
+  'The file could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `password`, `old`, `large`…':
+    '文件无法显示。`error.kind` 说明原因：`missing`、`network`、`invalid`、`password`、`old`、`large` 等。',
+  'A locale for the words, the numbers and the days, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '文字、数字和日期使用的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  'The file is open.': '文件已打开。',
+  'The sheet to show, by its name. When it changes, the viewer goes there. Left out, the one that was open when the file was saved.':
+    '要显示的工作表的名称。改变时，查看器会切换到那里。省略时，为保存文件时打开的工作表。',
+  'The reader went to another sheet.': '读者切换到了另一个工作表。',
+  'The file is open: the names of its sheets, without the hidden ones.':
+    '文件已打开：工作表的名称，不含隐藏的。',
   // CommentArea
   'Where the tip of the pin points. Left out, it stands in the line, as beside a line of code.':
     '图钉尖端所指的位置。省略时，它位于文字行内，例如放在一行代码旁边。',
@@ -1616,6 +1629,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
     '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
+  'What draws the formulas in the texts: `mathjax` from `@soroe/diagram/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
+    '绘制文字中公式的函数：传入 `@soroe/diagram/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':

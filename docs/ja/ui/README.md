@@ -23,6 +23,7 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [リッチテキストエディター](./rich-text-editor.md)
 - [PDF ビューアー](./pdf.md)
 - [コードと変更点](./code.md)
+- [Excel と Word のビューアー](./office.md)
 - [図のエディター](./diagram.md)
 - [図のアプリ](./diagram-app.md)
 - [言語と国](./languages.md)
@@ -72,4 +73,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [時計とタイマー](./components/time.md)
 - [電卓](./components/calculator.md)
 
-<!-- translated from: 1f63967efea3 -->
+<!-- translated from: c4b34316ad7f -->

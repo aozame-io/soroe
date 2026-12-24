@@ -7,8 +7,10 @@ import { begin, record, redo, settle, undo, type History } from '../canvas/histo
 import type { Selection } from '../canvas/selection';
 import type { View } from '../canvas/view';
 import { isDarkPage } from '../draw/dark';
+import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
-import type { Measure } from '../draw/text';
+import { withFormulas, type Measure } from '../draw/text';
+import type { DrawOptions } from '../draw/thingMarks';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { withText } from './edits';
 import { layerOf } from './layers';
@@ -63,7 +65,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     still: false,
     layer: undefined,
   };
-  const drawing = { measure, live: true, colors: 'both' } as const;
+  let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
   let bare: { page: Page; typing: string; shown: Page } | undefined;
@@ -100,6 +102,8 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    /** How wide a text is on this screen. */
+    measure,
     /** Whether the colors are shown as they are in the file, whatever the theme is. */
     isPlain,
     /** What the styles of the canvas go by, as its `data-` attributes. */
@@ -128,6 +132,14 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
       return things.filter((thing) => selection.has(thing.id));
     },
     set,
+    /** Draws the formulas from now on. */
+    setFormulas(formulas: Formulas | undefined): void {
+      drawing = { ...drawing, measure: withFormulas(measure, formulas) };
+      scene = undefined;
+      onDraw();
+    },
+    /** What draws them, for a picture that is no part of the editor. */
+    formulas: (): Formulas | undefined => drawing.measure.formulas,
     select(selection: Selection): void {
       if (selection !== now().selection) aside({ selection });
     },

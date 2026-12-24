@@ -1,9 +1,12 @@
 /** @jsxImportSource #jsx */
+import { mathjax } from '@soroe/diagram/math';
 import { DiagramEditor, writeDrawio, type DiagramEditorProps } from '@soroe/diagram/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
+import { changeRules, openFormat, turnFormulas } from './diagramPanels';
 import { inEnglish } from './language';
+import { process } from './sampleBpmn';
 import {
   around,
   drawn,
@@ -15,6 +18,9 @@ import {
   signIn,
   sequence,
 } from './sampleDiagram';
+import { circle } from './sampleMath';
+import { office } from './sampleNetwork';
+import { running } from './sampleServices';
 
 /**
  * Draws diagrams: shapes that are joined by lines, on one page or several, opened and saved as `.drawio` files.
@@ -88,9 +94,7 @@ export const Containers: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
     drawing.focus();
     await userEvent.keyboard('{Enter}');
-    // On a phone the panel is closed at first
-    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await openFormat(canvas, userEvent);
     await userEvent.click(await canvas.findByRole('button', { name: 'Fold' }));
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(7));
     await userEvent.click(await canvas.findByRole('button', { name: 'Unfold' }));
@@ -162,9 +166,7 @@ export const Tables: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(21));
     drawing.focus();
     await userEvent.keyboard('{Enter}');
-    // On a phone the panel is closed at first
-    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await openFormat(canvas, userEvent);
     await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
   }),
 };
@@ -196,9 +198,7 @@ export const LinksAndData: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(3));
     drawing.focus();
     await userEvent.keyboard('{Enter}');
-    // On a phone the panel is closed at first
-    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await openFormat(canvas, userEvent);
     const owner = await canvas.findByRole('textbox', { name: 'owner' });
     await userEvent.clear(owner);
     await userEvent.type(owner, 'Aoi');
@@ -222,15 +222,57 @@ export const HandDrawnAndFlow: Story = {
   }),
 };
 
+/** A process in BPMN. The panel on the right changes the sign of the chosen event, task or gateway. */
+export const BpmnProcess: Story = {
+  args: { label: 'An order', defaultDiagram: process },
+  play: inEnglish(async ({ canvas, canvasElement, userEvent }) => {
+    await canvas.findByRole('application', { name: 'Drawing' });
+    const look = await waitFor(() => {
+      const found = canvasElement.querySelector('[data-thing="look"]');
+      if (found === null) throw new Error('nothing drawn yet');
+      return found;
+    });
+    await userEvent.click(look);
+    await openFormat(canvas, userEvent);
+    const task = await canvas.findByRole('combobox', { name: 'Task' });
+    await expect(task).toHaveValue('user');
+    await userEvent.selectOptions(task, 'script');
+    await waitFor(() => expect(task).toHaveValue('script'));
+  }),
+};
+
+/** The devices of an office and the cables between them. The list has more of them under “Network”. */
+export const OfficeNetwork: Story = {
+  args: { label: 'The office', defaultDiagram: office },
+  play: inEnglish(async ({ canvas, userEvent }) => {
+    await canvas.findByRole('application', { name: 'Drawing' });
+    // On a phone the list is closed at first
+    if (canvas.queryByRole('searchbox', { name: 'Find a shape' }) === null)
+      await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a shape' }), 'server');
+    await expect(await canvas.findByRole('button', { name: 'Mail server' })).toBeVisible();
+  }),
+};
+
+/** Formulas in the texts, drawn by MathJax, which is loaded with the first page that has some. They are written as in draw.io. */
+export const Formulas: Story = {
+  args: { label: 'The area of a circle', defaultDiagram: circle, formulas: mathjax },
+  play: inEnglish(turnFormulas),
+};
+
+/** The rules of the page color shapes and lines by their data: here a service that is down, and how busy the others are. */
+export const StyleRules: Story = {
+  args: { label: 'Services', defaultDiagram: running },
+  play: inEnglish(changeRules),
+};
+
 /** In the dark theme the paper is dark, and each color stands out from it as much as before. `paper="white"` keeps it white. */
 export const DarkPaper: Story = {
   args: { label: 'Prices', defaultDiagram: prices },
   play: inEnglish(async ({ canvas, userEvent }) => {
     const drawing = await canvas.findByRole('application', { name: 'Drawing' });
     await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
-    // On a phone the panel is closed at first
-    if (canvas.queryByRole('complementary', { name: 'Format' }) === null)
-      await userEvent.click(canvas.getByRole('button', { name: 'Format' }));
+    await openFormat(canvas, userEvent);
     const white = await canvas.findByRole('checkbox', { name: 'White paper in the dark theme' });
     await userEvent.click(white);
     await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'white'));

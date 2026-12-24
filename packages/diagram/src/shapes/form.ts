@@ -3,8 +3,14 @@ import type { Box } from '../canvas/geometry';
 import { closed, type Path } from './path';
 
 export type Params = Readonly<Record<string, number>>;
-/** A part of a form: `paper` is filled, `shade` a little darker, and `ink` is only a line. */
-export type Part = { readonly path: Path; readonly as: 'paper' | 'shade' | 'ink' };
+/** How a line is drawn where that says something: so many times as wide as the others, and with its own dashes. */
+export type Pen = { readonly wide?: number; readonly dash?: readonly number[] };
+/** A part of a form: `paper` is filled, `shade` a little darker, `ink` is only a line, and `solid` filled with its color. */
+export type Part = {
+  readonly path: Path;
+  readonly as: 'paper' | 'shade' | 'ink' | 'solid';
+  readonly pen?: Pen | undefined;
+};
 export type Form = {
   /** What is filled, and its edge, which lines end at. */
   readonly outline: (width: number, height: number, params: Params) => Path;
@@ -12,6 +18,8 @@ export type Form = {
   readonly edge?: (width: number, height: number, params: Params) => Path;
   /** What is drawn on it. */
   readonly on?: (width: number, height: number, params: Params) => Part[];
+  /** How its edge is drawn. */
+  readonly pen?: (params: Params) => Pen | undefined;
   /** Where its text goes, when that is not the whole box. */
   readonly inside?: (width: number, height: number, params: Params) => Box;
 };

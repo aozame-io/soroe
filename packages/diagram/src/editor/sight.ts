@@ -7,7 +7,7 @@ import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
 import type { Laid, Scene } from '../draw/scene';
 import type { RichText, TextLook } from '../model';
-import { cornersOn, type Placed } from '../shapes/place';
+import { asRuled, cornersOn, type Placed } from '../shapes/place';
 
 /** With fewer things than this, all are drawn: leaving some out would save nothing. */
 const FEW = 300;
@@ -28,7 +28,8 @@ const textRoom = (text: RichText, look: TextLook): number =>
 
 /** For the shadow, and for what a pointer can hit beside a thin line. */
 const EDGE = 16;
-function shapeReach({ shape, box, rotation, said }: Placed): Box {
+function shapeReach(placed: Placed): Box {
+  const { shape, box, rotation, said } = asRuled(placed);
   const { look, textLook } = shape;
   const { x, y } = textLook.beside;
   const beside = x === 0 && y === 0 ? 0 : Math.max(box.width, box.height);
@@ -37,7 +38,9 @@ function shapeReach({ shape, box, rotation, said }: Placed): Box {
     EDGE + look.strokeWidth + beside + textRoom(said?.text ?? shape.text, textLook),
   );
 }
-function lineReach({ line, points, said }: Laid): Box | undefined {
+function lineReach(laid: Laid): Box | undefined {
+  const { points, said } = laid;
+  const line = laid.ruled ?? laid.line;
   const { look, start, end, textAt, textBy } = line;
   const around = boxAround(points);
   if (around === undefined) return undefined;

@@ -42,6 +42,7 @@ import {
   type TextLook,
   type Thing,
 } from '../../packages/diagram/src/model';
+import { RULE_SIGNS, type Rule } from '../../packages/diagram/src/rule';
 import { oracle } from './oracle';
 
 const withId = (thing: Thing, i: number): Thing => ({ ...thing, id: `t${String(i)}` });
@@ -121,7 +122,15 @@ const common = {
     }),
   ),
   placeholders: maybe(constant(true)),
+  unruled: maybe(constant(true)),
 };
+const rule: Arbitrary<Rule> = record({
+  property: words,
+  tags: maybe(words),
+  op: constantFrom(...RULE_SIGNS),
+  value: words,
+  style: dictionary(name, words, { maxKeys: 2 }),
+});
 const picture = constantFrom('data:image/png;base64,AAAA', 'data:image/svg+xml,%3Csvg/%3E');
 const layer: Arbitrary<Layer> = record({
   ...common,
@@ -196,6 +205,8 @@ const page: Arbitrary<Page> = record({
   grid: boolean(),
   gridSize: integer({ min: 1, max: 100 }),
   background: maybe(color),
+  math: maybe(constant(true)),
+  rules: maybe(array(rule, { maxLength: 3 })),
   kept: constant(undefined),
 });
 
