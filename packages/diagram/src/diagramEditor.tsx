@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { useLocale } from '#soroe-ui';
+import { Notice, useLocale } from '#soroe-ui';
 
 import { cx } from './cx';
 import { describe } from './describe';
@@ -232,9 +232,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
         }}
       />
       {failed === undefined ? null : (
-        <p className={s['failed']} role="alert">
+        <Notice tone="danger" alert onClose={() => setFailed(undefined)}>
           {words[failed]}
-        </p>
+        </Notice>
       )}
       <div className={s['body']}>
         {readOnly || !panels.shapes ? null : (

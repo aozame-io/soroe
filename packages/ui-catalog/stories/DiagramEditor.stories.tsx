@@ -65,7 +65,7 @@ export const Finding: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(12));
     await userEvent.click(canvas.getByRole('button', { name: 'Overview' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Find a text' }));
-    await userEvent.type(await canvas.findByRole('textbox', { name: 'Find a text' }), 'pass');
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a text' }), 'pass');
     await waitFor(() => expect(canvas.getByText('1 of 1')).toBeVisible());
   }),
 };

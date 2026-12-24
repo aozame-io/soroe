@@ -9,7 +9,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from '#icons';
-import { ToolButton } from '#soroe-ui';
+import { Tool, ToolButton } from '#soroe-ui';
 
 import { ordered, patched, removed, withText } from './editor/edits';
 import { layersOf, movedToLayer, withLayer } from './editor/layers';
@@ -47,14 +47,14 @@ export function LayersPart({ editor, words }: PanelProps) {
           .toReversed()
           .map(({ one, name }) => (
             <li key={one.id} className={s['layer']}>
-              <button
-                type="button"
+              <Tool
                 className={s['layer-name']}
+                active={one.id === now}
                 aria-current={one.id === now ? 'true' : undefined}
                 onClick={() => editor.set({ layer: one.id })}
               >
                 {name}
-              </button>
+              </Tool>
               <ToolButton
                 icon={one.hidden ? <EyeOffIcon /> : <EyeIcon />}
                 label={words.hideLayer(name)}

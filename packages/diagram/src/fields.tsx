@@ -2,12 +2,13 @@
 /** @jsxImportSource #jsx */
 import { useEffect, useRef } from '#jsx';
 import {
+  Choice,
   ColorPlane,
   ColorPopover,
   ColorSlider,
   ColorSwatches,
-  Choice,
   Select,
+  TextField,
   type ColorSwatch,
 } from '#soroe-ui';
 
@@ -25,26 +26,30 @@ export type NumberRowProps = {
   unit?: string;
 };
 
+/** The field in its label: the part of Soroe UI passes no `ref` on in every framework. */
+const fieldIn = (label: HTMLElement | null): HTMLInputElement | null =>
+  label?.querySelector('input') ?? null;
+
 const shown = (value: number): string => String(Math.round(value * 100) / 100);
 
 /** A number with its name before it. What is typed counts at once; an empty field changes nothing. */
 export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: NumberRowProps) {
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLLabelElement>(null);
   // Set here and not drawn, so that a draw in between does not take away a half-typed number
   useEffect(() => {
-    const field = ref.current;
+    const field = fieldIn(ref.current);
     if (field === null) return;
     // Empty is 0 as a number; hono/jsx draws the field empty, as it knows no `defaultValue`
     const isEmpty = field.value === '' && field !== field.ownerDocument.activeElement;
     if (isEmpty || Number(field.value) !== Number(shown(value))) field.value = shown(value);
   }, [value]);
   return (
-    <label className={s['row']}>
+    <label ref={ref} className={s['row']}>
       <span className={s['name']}>{label}</span>
-      <input
-        ref={ref}
+      <TextField
         className={s['number']}
         type="number"
+        after={unit}
         min={min}
         max={max}
         step={step}
@@ -56,10 +61,10 @@ export function NumberRow({ label, value, onChange, min, max, step = 1, unit }: 
           onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next)));
         }}
         onBlur={() => {
-          if (ref.current !== null) ref.current.value = shown(value);
+          const field = fieldIn(ref.current);
+          if (field !== null) field.value = shown(value);
         }}
       />
-      {unit === undefined ? null : <span className={s['unit']}>{unit}</span>}
     </label>
   );
 }
@@ -68,16 +73,15 @@ export type TextRowProps = { label: string; value: string; onChange: (value: str
 
 /** A name with what it is called before it. An empty field changes nothing. */
 export function TextRow({ label, value, onChange }: TextRowProps) {
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLLabelElement>(null);
   useEffect(() => {
-    const field = ref.current;
+    const field = fieldIn(ref.current);
     if (field !== null && field !== field.ownerDocument.activeElement) field.value = value;
   }, [value]);
   return (
-    <label className={s['row']}>
+    <label ref={ref} className={s['row']}>
       <span className={s['name']}>{label}</span>
-      <input
-        ref={ref}
+      <TextField
         className={s['words']}
         defaultValue={value}
         onInput={(event: FieldEvent) => {
@@ -85,7 +89,8 @@ export function TextRow({ label, value, onChange }: TextRowProps) {
           if (typed !== '') onChange(typed);
         }}
         onBlur={() => {
-          if (ref.current !== null) ref.current.value = value;
+          const field = fieldIn(ref.current);
+          if (field !== null) field.value = value;
         }}
       />
     </label>
