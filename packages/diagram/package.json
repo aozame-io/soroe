@@ -1,6 +1,6 @@
 {
   "name": "@soroe/diagram",
-  "version": "0.0.5",
+  "version": "0.1.0-alpha.8",
   "private": true,
   "description": "An editor for diagrams for Preact, React and hono/jsx, in the look of Soroe UI: shapes joined by lines, on several pages, opened from and saved to .drawio files",
   "keywords": [

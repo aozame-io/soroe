@@ -1,6 +1,6 @@
 {
   "name": "@soroe/diagram-app",
-  "version": "0.0.5",
+  "version": "0.1.0-alpha.8",
   "private": true,
   "description": "The diagram editor as an app that is installed from the site and opens .drawio files on a Mac or a Windows PC",
   "//": "npm には出さない。build.ts が静的なファイルにして、scripts/siteChannels.ts がサイトの apps/diagram/ に 1 つだけ置く。エディターは @soroe/diagram で、ここにはファイルを開く・上書きする・オフラインで開く所だけを書く",
