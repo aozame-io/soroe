@@ -11,7 +11,7 @@
  */
 import { test } from 'bun:test';
 
-import { asyncProperty, check as run, defaultReportMessage, type Arbitrary } from 'fast-check';
+import { assert, property, type Arbitrary } from 'fast-check';
 
 export type Law<T> = {
   /** "For every …": the promise, which is also the name of the test. */
@@ -30,15 +30,18 @@ const RUNS = 100;
 export function oracle<T>({ law, authority, inputs, edges, check }: Law<T>): void {
   test(law, async () => {
     const { ORACLE_RUNS: runs, ORACLE_SEED: seed, ORACLE_PATH: path } = process.env;
-    const result = await run(asyncProperty(inputs, check), {
-      numRuns: Number(runs ?? RUNS),
-      seed: Number(seed ?? 1),
-      ...(path === undefined ? {} : { path }),
-      examples: edges.map((edge): [T] => [edge]),
-    });
-    if (result.failed)
-      throw new Error(`${defaultReportMessage(result) ?? law}\n\nAuthority: ${authority}`, {
-        cause: result.errorInstance,
+    // Without the second argument that fast-check gives, which is not a part of the law
+    const promise = property(inputs, (input) => check(input));
+    try {
+      await assert(promise, {
+        numRuns: Number(runs ?? RUNS),
+        seed: Number(seed ?? 1),
+        ...(path === undefined ? {} : { path }),
+        examples: edges.map((edge): [T] => [edge]),
       });
+    } catch (error) {
+      const report = error instanceof Error ? error.message : law;
+      throw new Error(`${report}\n\nAuthority: ${authority}`, { cause: error });
+    }
   });
 }

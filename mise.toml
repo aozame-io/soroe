@@ -129,6 +129,11 @@ description = "図のエディター（packages/diagram）を、npm に出す形
 depends = ["setup"]
 run = "bun packages/diagram/pack.ts dist/diagram"
 
+[tasks."build:diagram-app"]
+description = "図のエディターのアプリ（packages/diagram-app。Mac や Windows にインストールして .soroe と .drawio を開く）を dist/diagram-app に書き出す。サイトの apps/diagram/ に置くのもこれ"
+depends = ["setup"]
+run = "bun packages/diagram-app/build.ts dist/diagram-app"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
