@@ -21,7 +21,7 @@ describe('the inside, that runs the code', () => {
     ...more,
   });
   const run = async (code: string, more: Partial<Order> = {}): Promise<Message> => {
-    codeInside({ isPage: false, hasNetwork: false }, textOf);
+    codeInside({ isPage: false, isOpen: false }, textOf);
     expect(sent).toEqual([{ kind: 'here' }]);
     sent.length = 0;
     fire('message', { data: order(code, more) });
@@ -126,22 +126,22 @@ describe('the inside, that runs the code', () => {
   test('in a page it listens to the page around it only', () => {
     put('parent', around);
     put('RTCPeerConnection', () => undefined);
-    codeInside({ isPage: true, hasNetwork: true }, textOf);
+    codeInside({ isPage: true, isOpen: true }, textOf);
     expect(Reflect.get(globalThis, 'RTCPeerConnection')).toBeDefined();
     fire('message', { data: 'ask', source: {} });
     expect(kinds()).toEqual(['here']);
     fire('message', { data: 'ask', source: around });
     expect(kinds()).toEqual(['here', 'alive']);
   });
-  test('in a page without the network there is no WebRTC, which no policy would hold back', () => {
+  test('in a page that may not reach every address there is no WebRTC, which no policy would hold back', () => {
     put('parent', around);
     put('RTCPeerConnection', () => undefined);
-    codeInside({ isPage: true, hasNetwork: false }, textOf);
+    codeInside({ isPage: true, isOpen: false }, textOf);
     expect(Reflect.get(globalThis, 'RTCPeerConnection')).toBeUndefined();
   });
   test('where text may not be run, it says so', async () => {
     const real = globalThis.Function;
-    codeInside({ isPage: false, hasNetwork: false }, textOf);
+    codeInside({ isPage: false, isOpen: false }, textOf);
     globalThis.Function = (() => {
       throw new EvalError('no unsafe-eval');
     }) as unknown as FunctionConstructor;

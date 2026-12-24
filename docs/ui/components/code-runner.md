@@ -46,19 +46,21 @@ export default function Counter() {
 ```
 
 - Scripts in `html` do not run, and neither do attributes such as `onclick`. Only `code` does
+- Links to a part of the page (`#part`) work. In Chrome, any other link or form that you do not stop with `preventDefault()` puts
+  an error in the place of the page
 - `theme` gives the page light or dark, and the `--soroe-*` tokens for its CSS
 
 ## How much the code may do
 
 Whatever you set, the code cannot reach your page, its cookies or its storage. All else is off until you allow it:
 
-| `allow`                                | What the code may do then                                                                                                  |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `network: true`                        | Send requests to any address, and load pictures, styles and modules (`import()`) from there                                |
-| `network: ['https://api.example.com']` | The same, for these origins only. `https://*.example.com` stands for all below it, and WebSockets need their own `wss://…` |
-| `dialogs: true`                        | Show `alert`, `confirm` and `prompt` (with `html`). They hold your whole app until they are answered                       |
-| `popups: true`                         | Open new tabs (with `html`). A new tab can go to any address, whatever `network` says                                      |
-| `downloads: true`                      | Save files (with `html`)                                                                                                   |
+| `allow`                                | What the code may do then                                                                                                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network: true`                        | Send requests to any address, and load pictures, styles and modules (`import()`) from there                                                                                                                 |
+| `network: ['https://api.example.com']` | The same, for these origins only. `https://*.example.com` stands for all below it, and WebSockets need their own `wss://…`. With `html`, `import()` does not work from a list: a script could get around it |
+| `dialogs: true`                        | Show `alert`, `confirm` and `prompt` (with `html`). They hold your whole app until they are answered                                                                                                        |
+| `popups: true`                         | Open new tabs (with `html`). A new tab can go to any address, whatever `network` says                                                                                                                       |
+| `downloads: true`                      | Save files (with `html`)                                                                                                                                                                                    |
 
 And these say what a run may cost:
 
@@ -88,8 +90,10 @@ export default function Weather({ code }: { code: string }) {
   `for (;;) {}` with `html` freezes the whole tab, and neither the button nor `timeout` can help. Chrome on a computer gives the page
   a process of its own, and ends it. For code you do not know, leave `html` out
 - **Memory and the processor.** No browser lets a page limit them. Code that asks for too much can bring the tab down
-- **The name of a server.** With `html` and without `network`, no request goes out, but a page can still ask the browser to look up a
-  name or to open a connection (`<link rel="preconnect">`). Do not put a secret in `values` for code you do not trust
+- **Every last way out of a page.** With `html`, the rules of the browser and of this part stop requests to addresses you did not
+  allow, but not all of them: in Chrome, `<link rel="prerender">` still sends one, and any browser may be asked to look up a name
+  or to open a connection (`<link rel="preconnect">`). Code that wants to can tell another server something this way. A worker has
+  none of these. Do not put a secret in `values` for code you do not trust, and leave `html` out where nothing may get out
 - **Messages to your page.** With `html`, the code can call `postMessage` on your window. If your app listens to `message` events, it
   has to check `event.origin`, which is `'null'` here
 - **What the code shows.** It can draw a page that looks like a sign-in. Make clear around it that it is not yours

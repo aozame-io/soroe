@@ -23,6 +23,8 @@ export type HostSetup = {
   nonce: string;
   /** The text of the script that runs the code (sandboxInside.ts). */
   inside: string;
+  /** What comes between that script and the HTML of the page. */
+  head: string;
 };
 
 /**
@@ -31,7 +33,7 @@ export type HostSetup = {
  * `frame-src 'none'` is what keeps the inner page from going to another address.
  */
 export function hostInside(setup: HostSetup): void {
-  const { isPage, sandbox, title, nonce, inside } = setup;
+  const { isPage, sandbox, title, nonce, inside, head } = setup;
   const app = parent;
   let left = Infinity;
   let isAsked = false;
@@ -81,7 +83,7 @@ export function hostInside(setup: HostSetup): void {
     page.title = title;
     // First, so that HTML that is not closed cannot swallow it
     const script = `<script nonce="${nonce}">${inside.replaceAll('</', String.raw`<\/`)}</script>`;
-    page.srcdoc = `<!doctype html>${script}${order.html ?? ''}`;
+    page.srcdoc = `<!doctype html>${script}${head}${order.html ?? ''}`;
     let isHere = false;
     end = () => page.remove();
     post = (data) => page.contentWindow?.postMessage(data, '*');

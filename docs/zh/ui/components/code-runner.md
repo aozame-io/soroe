@@ -44,19 +44,20 @@ export default function Counter() {
 ```
 
 - `html` 中的脚本不会运行，`onclick` 之类的属性也不会。只有 `code` 会运行
+- 指向页面某一部分的链接（`#part`）可以使用。在 Chrome 中，其他链接或表单如果没有用 `preventDefault()` 阻止，页面会被错误提示取代
 - `theme` 把浅色或深色，以及供 CSS 使用的 `--soroe-*` 令牌交给页面
 
 ## 代码可以做多少事 {#how-much-the-code-may-do}
 
 无论怎样设置，代码都接触不到你的页面、Cookie 和存储。其他事情在你允许之前也都不能做：
 
-| `allow`                                | 代码因此可以做的事                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `network: true`                        | 向任何地址发送请求，并从那里加载图片、样式和模块（`import()`）                                 |
-| `network: ['https://api.example.com']` | 同上，但只限这些源。`https://*.example.com` 表示它下面的所有源，WebSocket 需要另外写 `wss://…` |
-| `dialogs: true`                        | 显示 `alert`、`confirm` 和 `prompt`（有 `html` 时）。在回答之前，整个应用都会停住              |
-| `popups: true`                         | 打开新标签页（有 `html` 时）。无论 `network` 怎样设置，新标签页都可以前往任何地址              |
-| `downloads: true`                      | 保存文件（有 `html` 时）                                                                       |
+| `allow`                                | 代码因此可以做的事                                                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network: true`                        | 向任何地址发送请求，并从那里加载图片、样式和模块（`import()`）                                                                                                      |
+| `network: ['https://api.example.com']` | 同上，但只限这些源。`https://*.example.com` 表示它下面的所有源，WebSocket 需要另外写 `wss://…`。有 `html` 时，不能从列表中的源使用 `import()`，因为脚本可以绕过列表 |
+| `dialogs: true`                        | 显示 `alert`、`confirm` 和 `prompt`（有 `html` 时）。在回答之前，整个应用都会停住                                                                                   |
+| `popups: true`                         | 打开新标签页（有 `html` 时）。无论 `network` 怎样设置，新标签页都可以前往任何地址                                                                                   |
+| `downloads: true`                      | 保存文件（有 `html` 时）                                                                                                                                            |
 
 下面两项决定一次运行可以花费多少：
 
@@ -83,7 +84,7 @@ export default function Weather({ code }: { code: string }) {
 
 - **页面中的无限循环。** Worker 随时可以结束。页面则可能与你的应用共用一个线程：在 Firefox 和 Safari 中，带有 `html` 的 `for (;;) {}` 会让整个标签页卡死，按钮和 `timeout` 都无能为力。电脑上的 Chrome 让页面在自己的进程中运行，因此可以结束它。对于来历不明的代码，请不要传 `html`
 - **内存和处理器。** 没有浏览器允许页面限制它们。要求过多的代码可能使标签页崩溃
-- **服务器的名称。** 有 `html` 而没有 `network` 时，不会发出请求，但页面仍然可以让浏览器查询名称或建立连接（`<link rel="preconnect">`）。对于不信任的代码，请不要在 `values` 中放入机密
+- **页面通往外部的所有途径。** 有 `html` 时，浏览器和这个组件会阻止发往未允许地址的请求，但不是全部：在 Chrome 中，`<link rel="prerender">` 仍会发出一个请求；在任何浏览器中，都可以让它查询名称或建立连接（`<link rel="preconnect">`）。有意为之的代码可以借此向别的服务器传递信息。Worker 没有这些途径。对于不信任的代码，请不要在 `values` 中放入机密；什么都不能外泄时，请不要传 `html`
 - **发给你的页面的消息。** 有 `html` 时，代码可以调用你的窗口的 `postMessage`。如果应用监听 `message` 事件，就必须检查 `event.origin`，来自这里的是 `'null'`
 - **代码显示的内容。** 它可以画出看起来像登录页的页面。请在周围说明那不是你的页面
 - **严格的 Content-Security-Policy。** 应用的规则在里面同样有效。如果规则不允许内联脚本和 `unsafe-eval`，就什么都不会运行，组件会说明这一点（`status: 'blocked'`）
@@ -111,4 +112,4 @@ export async function check(code: string): Promise<boolean> {
 - `run.stop()` 结束仍在运行的东西：定时器，或 `html` 的页面
 - 只能在浏览器中使用，不能在服务器上使用
 
-<!-- translated from: 09023107c996 -->
+<!-- translated from: ac07a1f653d4 -->

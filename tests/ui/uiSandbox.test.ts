@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { hostInside, type Order } from '../../packages/ui/jsx/lib/sandboxHost';
-import { flagsOf, hostHtml, policiesOf } from '../../packages/ui/jsx/lib/sandboxPolicy';
+import { flagsOf, hostHtml, pageHead, policiesOf } from '../../packages/ui/jsx/lib/sandboxPolicy';
 import { setupDom } from '../dom';
 import {
   around,
@@ -19,7 +19,13 @@ setupDom();
 standIn();
 
 describe('the page around it', () => {
-  const setup = { sandbox: 'allow-scripts', title: 'Code', nonce: 'n', inside: 'run("</script>")' };
+  const setup = {
+    sandbox: 'allow-scripts',
+    title: 'Code',
+    nonce: 'n',
+    inside: 'run("</script>")',
+    head: '<meta>',
+  };
   const ORDER: Order = { code: '1', values: {}, maxLines: 1, html: '<p>hi' };
 
   test('starts a worker, passes on what it says, and ends it when it says too much', () => {
@@ -83,7 +89,7 @@ describe('the page around it', () => {
     if (page === null) throw new Error('no page');
     expect(page.getAttribute('sandbox')).toBe('allow-scripts');
     expect(page.srcdoc).toBe(
-      String.raw`<!doctype html><script nonce="n">run("<\/script>")</script><p>hi`,
+      String.raw`<!doctype html><script nonce="n">run("<\/script>")</script><meta><p>hi`,
     );
     const inner = { postMessage: (data: Message) => void inside.push(data) };
     const inside: Message[] = [];
@@ -130,6 +136,12 @@ describe('what the code may do', () => {
     );
     for (const policy of some)
       expect(policy).toContain("'unsafe-eval' https://api.example.com wss://*.example.com:8080;");
+  });
+  test('in a page no script but the code runs, unless every address is open', () => {
+    const only = `content="script-src 'unsafe-eval'"`;
+    expect(pageHead({})).toContain(only);
+    expect(pageHead({ network: ['https://api.example.com'] })).toContain(only);
+    expect(pageHead({ network: true })).toContain(`content="script-src 'unsafe-eval' *"`);
   });
   test('an address that is no origin is refused, and cannot write another rule', () => {
     const wrong = [

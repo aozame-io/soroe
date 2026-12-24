@@ -3,7 +3,8 @@ import type { Order } from './sandboxHost';
 export type InsideSetup = {
   /** The code runs in a page, and not in a worker. */
   isPage: boolean;
-  hasNetwork: boolean;
+  /** The code may send requests to every address. */
+  isOpen: boolean;
 };
 
 /**
@@ -14,7 +15,7 @@ export type InsideSetup = {
  * needed later is taken before the code runs.
  */
 export function codeInside(
-  { isPage, hasNetwork }: InsideSetup,
+  { isPage, isOpen }: InsideSetup,
   textOf: (value: unknown, isQuoted: boolean) => string,
 ): void {
   const FILE = 'code.js';
@@ -31,8 +32,9 @@ export function codeInside(
 
   if (isPage) {
     document.currentScript?.remove();
-    // No Content-Security-Policy holds back WebRTC. No other window is in reach to take it from
-    if (!hasNetwork)
+    // No Content-Security-Policy holds back WebRTC, so a list of origins would not hold either. No
+    // other window is in reach to take it from, and none can run scripts (`pageHead`)
+    if (!isOpen)
       for (const name of Object.getOwnPropertyNames(globalThis))
         if (name.includes('RTC'))
           Object.defineProperty(globalThis, name, { value: undefined, configurable: true });

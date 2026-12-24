@@ -36,7 +36,7 @@ type Options = {
   html?: string;
   timeout?: number;
   values?: Record<string, unknown>;
-  allow?: { network?: boolean | string[]; popups?: boolean };
+  allow?: { network?: boolean | readonly string[]; popups?: boolean };
 };
 type Outcome = { result: CodeResult; lines: string[] };
 
@@ -121,7 +121,7 @@ describe('the sandbox', () => {
       database: 'refused',
       webrtc: 'undefined',
       app: 'refused',
-      address: 'https://sandbox.invalid/',
+      address: 'about:srcdoc',
       'webrtc of another window': 'refused',
       script: 'undefined',
       window: 'null',
@@ -132,16 +132,67 @@ describe('the sandbox', () => {
   test('with `network` it reaches the origins that are listed, and no others', async () => {
     asked.length = 0;
     const code = `${TRY} return tried;`;
+    const listed = { network: [SITE] };
+    const other = { network: ['https://other.example'] };
+    const inWorker = await run(code, { allow: listed });
+    expect(inWorker.result.value).toMatchObject({ fetch: '200', import: '42', storage: 'refused' });
+    // A script in a page could get around the list: none is loaded, and there is no WebRTC
+    const inPage = await run(code, { html: '', allow: listed });
+    expect(inPage.result.value).toMatchObject({
+      fetch: '200',
+      import: 'refused',
+      storage: 'refused',
+      webrtc: 'undefined',
+    });
     for (const html of [undefined, '']) {
-      const more = html === undefined ? {} : { html };
       // oxlint-disable-next-line no-await-in-loop -- one after the other: they ask the same site
-      const { result } = await run(code, { ...more, allow: { network: [SITE] } });
-      expect(result.value).toMatchObject({ fetch: '200', import: '42', storage: 'refused' });
-      // oxlint-disable-next-line no-await-in-loop -- the same
-      const other = await run(code, { ...more, allow: { network: ['https://other.example'] } });
-      expect(other.result.value).toMatchObject({ fetch: 'refused', import: 'refused' });
+      const { result } = await run(code, {
+        ...(html === undefined ? {} : { html }),
+        allow: other,
+      });
+      expect(result.value).toMatchObject({ fetch: 'refused', import: 'refused' });
     }
-    expect(asked).toEqual(['/fetch', '/import.js', '/fetch', '/import.js']);
+    const open = await run(code, { html: '', allow: { network: true } });
+    expect(open.result.value).toMatchObject({ fetch: '200', import: '42', webrtc: 'function' });
+    expect(asked).toEqual(['/fetch', '/import.js', '/fetch', '/fetch', '/import.js']);
+  });
+
+  /** A window of its own has the WebRTC that is taken from the page: no script may run in one. */
+  const IN_A_FRAME = `
+    const policies = [];
+    addEventListener('securitypolicyviolation', (event) => policies.push(event.originalPolicy));
+    const heard = [];
+    addEventListener('message', ({ data }) => heard.push(data));
+    document.body.append(Object.assign(document.createElement('script'), { textContent: '1' }));
+    await new Promise((r) => setTimeout(r, 100));
+    const nonce = /nonce-([0-9a-f]+)/.exec(policies.join())?.[1];
+    const say = "parent.postMessage('script in a frame', '*')";
+    for (const srcdoc of [
+      '<script nonce="' + nonce + '">' + say + '</' + 'script>',
+      '<script src="${SITE}/frame.js"></' + 'script>',
+      '<img src="data:," onerror="' + say + '">',
+    ]) document.body.append(Object.assign(document.createElement('iframe'), { srcdoc }));
+    await new Promise((r) => setTimeout(r, 400));
+    return { hasNonce: nonce !== undefined, heard };`;
+
+  test.each([{}, { network: [SITE] }])(
+    'with %j no script runs in a frame that the code makes, even with the nonce',
+    async (allow) => {
+      asked.length = 0;
+      const { result } = await run(IN_A_FRAME, { html: '', allow });
+      expect(result.value).toEqual({ hasNonce: true, heard: [] });
+      expect(asked).toEqual([]);
+    },
+  );
+
+  test('a link to a part of the page stays in the page', async () => {
+    const { result, lines } = await run(
+      `setTimeout(() => console.log('still here'), 200); document.querySelector('a').click();`,
+      { html: '<a href="#part">to the part</a><p id="part">here</p>' },
+      500,
+    );
+    expect(result.status).toBe('done');
+    expect(lines).toEqual(['log still here']);
   });
 
   test('an endless loop in a worker is ended, and the app goes on meanwhile', async () => {

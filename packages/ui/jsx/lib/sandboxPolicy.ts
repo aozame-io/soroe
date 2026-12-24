@@ -7,7 +7,8 @@ import { textOf } from './sandboxText';
 export type CodeAllow = {
   /**
    * Requests: to any address (`true`), or to these origins only: `['https://api.example.com']`. It is
-   * for `fetch`, pictures, styles, and scripts taken with `import()`.
+   * for `fetch`, pictures, styles, and scripts taken with `import()`. A page (`html`) may load scripts
+   * with `true` only: from a list, they would open a way past the list.
    */
   network?: boolean | readonly string[];
   /** `alert`, `confirm` and `prompt`. They hold the whole app until they are answered. */
@@ -63,6 +64,18 @@ export function policiesOf(allow: CodeAllow, isPage: boolean, nonce: string): st
 }
 
 /**
+ * The start of the page the code runs in, after the script that runs it: one more policy, without that
+ * script's nonce. The code can read the nonce (a `securitypolicyviolation` event tells the policies),
+ * and with it, or with a script from a listed origin, a frame of its own could run scripts: a fresh
+ * window with the WebRTC that is taken away from this one. So no other script runs here at all, unless
+ * every address is open anyway. `eval` goes on: it stays in this window.
+ */
+export const pageHead = (allow: CodeAllow): string =>
+  `<meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-eval'${allow.network === true ? ' *' : ''}">` +
+  // `<a href="#part">` stays in the page. By the address of the outer page it would lead out of it
+  '<base href="about:srcdoc">';
+
+/**
  * The `sandbox` attribute. Never `allow-same-origin`: the page would have the app's own origin, and
  * could reach its storage and take the sandbox off. Forms are allowed for their events; the policy
  * lets none of them be sent.
@@ -90,10 +103,17 @@ export function hostHtml(allow: CodeAllow, isPage: boolean, title: string): stri
   const nonce = createNonce();
   const own: InsideSetup = {
     isPage,
-    hasNetwork: sourcesOf(allow.network).length > 0,
+    isOpen: allow.network === true,
   };
   const inside = `${NAMES}(${String(codeInside)})(${JSON.stringify(own)}, ${String(textOf)})`;
-  const setup: HostSetup = { isPage, sandbox: flagsOf(allow), title, nonce, inside };
+  const setup: HostSetup = {
+    isPage,
+    sandbox: flagsOf(allow),
+    title,
+    nonce,
+    inside,
+    head: pageHead(allow),
+  };
   const script = `${NAMES}(${String(hostInside)})(${JSON.stringify(setup)})`;
   return [
     '<!doctype html>',
