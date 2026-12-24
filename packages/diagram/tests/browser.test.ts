@@ -183,6 +183,28 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await view.evaluate<number>('window.edits')).toBe(2);
   }, 30_000);
 
+  // hono/jsx takes the listener of an effect off some 20 ms before it puts the next one on
+  test('the search hears its keys also while it draws what a letter has changed', async () => {
+    await view.navigate(`${app.url}${framework}.html`);
+    await click('[aria-label="Find a text"]');
+    await seen(`document.activeElement.closest('[role="search"]')`, '1');
+    await view.evaluate(`(async () => {
+      const field = document.activeElement;
+      window.unheard = 0;
+      field.value = 'two';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      const until = performance.now() + 100;
+      while (performance.now() < until) {
+        await new Promise((next) => setTimeout(next, 1));
+        const key = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        field.dispatchEvent(key);
+        if (!key.defaultPrevented) window.unheard += 1;
+      }
+      window.done = true;
+    })()`);
+    expect(await seen<number>('window.done', 'window.unheard')).toBe(0);
+  }, 30_000);
+
   test('the fields of the format panel say their numbers, also 0', async () => {
     await view.navigate(`${app.url}${framework}.html`);
     await click('[data-thing="a"]');

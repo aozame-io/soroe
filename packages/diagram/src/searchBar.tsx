@@ -44,21 +44,26 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   const step = (by: 1 | -1): void => {
     if (all.length > 0) go(all, (now + by + all.length) % all.length);
   };
+  const press = (event: KeyboardEvent): void => {
+    if (isComposing(event)) return;
+    if (event.key === 'Enter') step(event.shiftKey ? -1 : 1);
+    else if (event.key === 'Escape') onClose();
+    else return;
+    event.preventDefault();
+  };
+  // One listener for all of the time: hono/jsx leaves a gap between taking one off and putting the next one on
+  const pressRef = useRef(press);
+  useEffect(() => {
+    pressRef.current = press;
+  });
   useEffect(() => {
     const field = ref.current;
-    if (field === null) return undefined;
-    const press = (event: KeyboardEvent): void => {
-      if (isComposing(event)) return;
-      if (event.key === 'Enter') step(event.shiftKey ? -1 : 1);
-      else if (event.key === 'Escape') onClose();
-      else return;
-      event.preventDefault();
-    };
-    field.addEventListener('keydown', press);
+    const listen = (event: KeyboardEvent): void => pressRef.current(event);
+    field?.addEventListener('keydown', listen);
     return () => {
-      field.removeEventListener('keydown', press);
+      field?.removeEventListener('keydown', listen);
     };
-  });
+  }, []);
   return (
     <div className={s['search']} role="search">
       <input
