@@ -1,6 +1,6 @@
 # 聊天
 
-与助手或其他人的对话：消息列表，以及用来写下一条消息的输入框。组件只负责绘制对话，不会向任何地方发送内容。消息由应用保存，应用在 `onSend` 中与自己的服务器或模型通信，再把消息交回给组件。
+与助手或其他人的对话：消息列表，以及用来写下一条消息的输入框。组件只负责绘制对话，不会向任何地方发送内容。消息由应用保存，应用在 `onSend` 中与自己的服务器或模型通信，再把消息交回给组件。人与人之间需要的回应、回复、已读等，见[消息往来](./messaging.md)。
 
 ```tsx file=src/Assistant.tsx live=420
 import { Chat, ChatInput, ChatMessage, ChatMessages } from '@soroe/ui/react';
@@ -161,4 +161,4 @@ export default function WithFiles() {
 
 <!-- props: ChatSuggestions -->
 
-<!-- translated from: 6b74ad58446c -->
+<!-- translated from: 71a7783ca0aa -->

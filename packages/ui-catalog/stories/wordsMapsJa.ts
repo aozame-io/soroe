@@ -1,0 +1,23 @@
+/** The Japanese of the texts in the map stories (./wordsJa.ts has the others). */
+export const jaMaps = {
+  'Users by country': '国ごとの利用者',
+  Users: '利用者',
+  'Most used plan by country': '国ごとにいちばん使われているプラン',
+  Plan: 'プラン',
+  Free: '無料',
+  Team: 'チーム',
+  Pro: 'プロ',
+  'Our offices': 'オフィスのある国',
+  Office: 'オフィス',
+  'Rollout in Europe': 'ヨーロッパでの提供の進み具合',
+  'Rollout in the Benelux and around': 'ベネルクスとその周りでの提供の進み具合',
+  Stage: '段階',
+  Live: '提供中',
+  Trial: '試験中',
+  Planned: '予定',
+  Japan: '日本',
+  Tokyo: '東京',
+  Berlin: 'ベルリン',
+  Austin: 'オースティン',
+  Singapore: 'シンガポール',
+};

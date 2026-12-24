@@ -223,6 +223,8 @@ export const jaShow = {
   'All talks': 'すべての話',
   'Scroll down, or go to the list: the talk goes on in the corner.':
     '下へスクロールするか、一覧へ移ってください。話は隅で続きます。',
+  'A square on its way': '進んでいく四角',
+  English: '英語',
   'Loading the orders': '注文を読み込んでいます',
   'The members could not be loaded.': 'メンバーを読み込めませんでした。',
   'The members still could not be loaded.': 'メンバーをまだ読み込めません。',

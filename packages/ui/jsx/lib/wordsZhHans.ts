@@ -6,18 +6,22 @@ import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
+import { zhHansMessages } from './wordsMessages';
 import { zhHansMusic } from './wordsMusic';
 import { paletteZhHans } from './wordsPalette';
 import { zhHansTime } from './wordsTime';
+import { zhHansVideo } from './wordsVideo';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansMessages,
   ...zhHansCrop,
   ...zhHansEmoji,
   ...zhHansVoice,
   ...zhHansMusic,
   ...zhHansMedia,
+  ...zhHansVideo,
   ...zhHansKeyboard,
   ...zhHansTime,
   previousMonth: '上个月',

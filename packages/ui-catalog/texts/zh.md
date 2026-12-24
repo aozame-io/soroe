@@ -1,3 +1,19 @@
+## components-conversationlist
+
+消息应用的对话列表。每一行显示最后一条消息、正在输入的提示或未发送的草稿，以及未读数量。
+
+- 顺序由应用决定：先放置顶的对话，再按从新到旧排列
+- 每一行是按钮，传入 `href` 时是链接。图标和圆点的含义也会以文字告诉读屏软件
+- 对对话的操作以 `Menu` 的形式放在 `actions` 中
+
+## components-conversationlist--actions
+
+每一行的末尾都有一个 `Menu`。
+
+## components-conversationlist--nothing
+
+第一个对话开始之前，或者搜索没有结果时。
+
 ## components-datatable--load-more-button
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
@@ -305,6 +321,38 @@
 ## components-chat--states
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
+
+## components-chatreactions
+
+人与人交流所需的组件，与 `Chat` 的组件一起使用：回应、回复、已读、正在输入、提及。把它们全部组合起来的界面见 `Examples/Messaging app`。
+
+- `ChatReactions` 和 `ChatReceipt` 放在 `ChatMessage` 的 `actions` 中，`ReactionButton` 放在 `tools` 中，`ChatQuote` 放在正文的开头
+- `ChatText` 绘制带链接和提及的纯文本。用 `ChatMentions` 包住 `ChatInput` 后，输入 `@` 会打开人员列表
+- `ChatDivider` 和 `ChatEvent` 放在消息之间，`ChatTyping` 放在消息下方
+
+## components-chatreactions--default
+
+按一下添加回应，再按一下收回。末尾的按钮可以添加另一个回应。
+
+## components-chatreactions--mentions
+
+输入 `@` 打开列表。用方向键移动，Enter 或 Tab 选定，Escape 关闭。
+
+## components-chatreactions--quotes
+
+消息中的引用、输入框上方带取消按钮的引用，以及置顶的消息。
+
+## components-chatreactions--receipts
+
+已到服务器、已送达对方、已读。群组中可以显示已读人数，或者显示是谁。
+
+## components-chatreactions--talk
+
+同一个人连续写的消息不再显示名字（`joined`）。未读消息从一条线开始，对话中发生的事以小字显示在中间。提及读者本人的地方会突出显示。
+
+## components-chatreactions--writing
+
+一个人、两个人，以及名字放不下的人数。没有人输入时，这一行的高度不变。
 
 ## components-choice
 
@@ -736,6 +784,10 @@
 ## components-image--failed
 
 图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
+
+## components-image--decoded
+
+`decode` 是应用自己的解码函数，用于浏览器无法显示的格式，例如 HEIC 或 TIFF。只有在浏览器显示失败后才会调用，并返回浏览器能显示的文件。
 
 ## components-image--own-fallback
 
@@ -1428,6 +1480,26 @@
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
 
+## components-video
+
+带有自己按钮的视频组件，在每个浏览器中都一样。
+
+- 按钮一直显示在画面下方：播放、后退和前进 10 秒、时间线、音量、速度和全屏。字幕、浏览器的小窗口和影院模式在可用时出现
+- 按键与视频网站相同：空格或 K、J 和 L、方向键、M、F、C、数字、`<` 和 `>`
+- 在 `sources` 中给出几种格式，浏览器会播放它能播放的第一个。一个都不能播放时，播放器会说明是哪些格式，并提供文件下载
+
+## components-video--captions
+
+`tracks` 是 WebVTT 格式的字幕。用菜单或 C 键打开。
+
+## components-video--theater
+
+传入 `onTheaterChange` 后会出现影院模式按钮。把播放器变宽的是页面：这里是去掉了外层盒子的宽度上限。
+
+## components-video--cannot-play
+
+没有浏览器能播放的格式：播放器会说明是什么格式，并提供文件下载。
+
 ## components-virtuallist
 
 对几千项的列表，只绘制可见的部分。
@@ -1742,6 +1814,62 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## examples-messaging-app
+
+可以复制使用的消息应用界面。左侧是对话列表，旁边是打开的对话；在手机上只显示其中一个。回复来自定时器，不会发送到任何地方。
+
+## maps-worldmap
+
+按你对各国掌握的内容为国家着色的世界地图。
+
+- 国家用 ISO 3166-1 代码（`JP`）指定。国家名称由浏览器（`Intl.DisplayNames`）按页面语言给出
+- 颜色从不是唯一的标志：图例写出各级的范围，指针停在国家上时显示名称和数值，屏幕阅读器也读到同样的内容，各行还在“数据表”里
+- 按 Tab 进入地图，方向键在国家之间移动，输入字母会移到下一个以该字母开头的国家
+- 轮廓来自 Natural Earth（公有领域）。Natural Earth 按实际控制一个地区的一方来画边界。可以用 `map` 换成你自己的地图
+- 它来自 `@soroe/maps`，是 `@soroe/ui` 之外的一个独立的包
+
+## maps-worldmap--categories
+
+有了 `category`，每个类别有自己的颜色。有了 `patterns`，颜色上叠加线条和圆点，不靠颜色也能区分类别。
+
+## maps-worldmap--one-by-one
+
+`color` 写的是为每个国家单独指定的颜色所在的键。
+
+## maps-worldmap--select
+
+有了 `onSelect`，国家成为选项：点击或按 Enter 选择一个。选中的国家轮廓变粗，屏幕阅读器会读出它已被选中。
+
+## maps-worldmap--zoom
+
+有了 `zoom`，可以用按钮、按住 Ctrl 或 ⌘ 的滚轮、拖动和双指来缩放和移动地图。
+显示整张地图时，单指滚动页面；放大之后，单指移动地图。
+
+## maps-worldmap--part-of-the-world
+
+`focus` 写上世界某一部分的名称，就把那一部分放进画面。
+
+## maps-worldmap--some-countries
+
+`focus` 写上代码，就把这些国家放进画面；有了 `only`，其他国家不再绘制。
+
+## maps-worldmap--one-country
+
+只有一个国家。轻量地图在这个大小下显得粗糙，所以这个故事使用精细地图（`@soroe/maps/detailed`），应用只在需要的地方加载它。
+
+## maps-worldmap--around-the-pacific
+
+`center` 指定哪条经线在正中，这里是东经 150 度，和日本制作的地图一样。
+地图在地球的另一侧切开，跨过通常边缘的国家（俄罗斯、斐济）保持完整。
+
+## maps-worldmap--small-countries
+
+小得看不见的国家有一个圆点（这里是马耳他、新加坡和斐济）。`markers="all"` 给每个小国都加上，`none` 则都不加。
+
+## maps-worldmap--mercator
+
+`projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
 
 ## diagrams-diagrameditor
 
