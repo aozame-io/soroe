@@ -93,6 +93,27 @@ again when the drawing is saved as `.drawio`. Only elements that do not belong t
 
 > The extension `.soroe` may still change before the first version.
 
+## Templates
+
+“Insert a template” in the File menu has fifteen drawings to begin with: flows, the parts and steps of software, and
+ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
+there already, in the language of the editor, and is made of ordinary shapes and lines.
+
+With `templates` the app adds its own, which come first. `drawing` is the text of a `.drawio` file, of which the first
+page is taken:
+
+```tsx file=src/OurTemplates.tsx
+import { DiagramEditor, diagramFromText, writeDiagram } from '@soroe/diagram/react';
+
+const answer = diagramFromText(`flowchart LR
+  ask[Question] --> look[Look it up] --> tell[Answer]`);
+const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
+
+export default function OurTemplates() {
+  return <DiagramEditor label="New diagram" templates={templates} />;
+}
+```
+
 ## From a text
 
 “Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are

@@ -1,4 +1,5 @@
 /** The words of the editor in Chinese (words.ts). */
+import { FROM_TEMPLATE_WORDS } from './fromTemplateWords';
 import { FROM_TEXT_WORDS } from './fromTextWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsZh';
@@ -26,6 +27,7 @@ export const zh: DiagramWords = {
   lineUp: '对齐',
   ...LAYOUT_WORDS.zh,
   ...TABLE_WORDS.zh,
+  ...FROM_TEMPLATE_WORDS.zh,
   ...FROM_TEXT_WORDS.zh,
   lineUps: {
     left: '左对齐',
