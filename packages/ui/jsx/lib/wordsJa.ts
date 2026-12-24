@@ -11,6 +11,7 @@ import { jaDownloads } from './wordsDownloads';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaFiles } from './wordsFiles';
+import { jaGuide } from './wordsGuide';
 import { jaInstall } from './wordsInstall';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
@@ -33,6 +34,7 @@ export const ja: Words = {
   ...jaViewers,
   ...jaMusic,
   ...jaFiles,
+  ...jaGuide,
   ...jaInstall,
   ...jaDashboard,
   ...jaDevice,
@@ -120,10 +122,6 @@ export const ja: Words = {
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
   loading: '読み込み中',
   loadMore: 'もっと見る',
-  uploaded: (name) => `${name}をアップロードしました`,
-  uploading: (name) => `${name}をアップロード中`,
-  uploadDone: 'アップロード済み',
-  cancelUpload: (name) => `${name}のアップロードをやめる`,
   frameFailed: 'ページを読み込めませんでした。',
   frameOpen: '新しいタブで開く',
   frameLoad: (title) => `${title}を読み込む`,

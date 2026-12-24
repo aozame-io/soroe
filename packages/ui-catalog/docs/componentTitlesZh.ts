@@ -125,6 +125,8 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Drag to reorder': '拖动排序',
   'Row with actions behind it': '背后带操作的行',
   'Steps to install a web app': '安装网页应用的步骤',
+  'Guide over the screen': '屏幕上的引导',
+  'Words about the fields of a screen': '屏幕上输入框的说明',
   'Table to edit': '可编辑的表格',
   'Cards in columns': '分列的卡片',
   'Assistant replies': '助手的回复',

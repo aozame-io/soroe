@@ -1934,4 +1934,14 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
+    '案内する手順。並べた順に進みます。マークアップの入った `text` と関数の `target` を使わなければ、JSON で書けます。',
+  'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
+    'ガイドが終わったときに呼ばれます。最後の手順まで進めば `done`、途中で閉じれば `closed` と、そのときの手順の番号が渡ります。',
+  'The step to show, from 0, for an app that keeps it, such as over a new page. Else the guide keeps it.':
+    '表示する手順の番号（0 から）。ページを読み込み直しても続けるときなど、アプリが覚えておく場合に渡します。省くとガイドが覚えます。',
+  'What a step is about is not on the screen: the page has changed, and the guide has not.':
+    '手順の指す場所が画面に無いときに呼ばれます。画面が変わったのに、ガイドが古いままになっています。',
+  'Whether all but what the step is about gets darker. It can be used all the same.':
+    '説明している場所の外を暗くするか。暗くなった所も、そのまま使えます。',
 };

@@ -41,6 +41,7 @@
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
 - `InstallSteps`: [インストールできる Web アプリ](../installable.md#offer-to-install)
+- `Guide`、`GuideTips`: [画面の上のガイド](./guides.md)
 - `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
@@ -86,4 +87,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 4426b8331866 -->
+<!-- translated from: f4016995bca2 -->

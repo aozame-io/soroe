@@ -1,0 +1,28 @@
+/** The Japanese of the texts in the stories of the guides. A text that is not here stays English. */
+export const jaGuide = {
+  'Send your first expense': 'はじめての経費申請',
+  'It takes a minute. You do it yourself, and this card says what comes next.':
+    '1 分で終わります。操作はご自分で。次にすることは、このカードが案内します。',
+  'Start a new expense': '新しい申請を始める',
+  'Press this button.': 'このボタンを押してください。',
+  'How much was it?': '金額を入れる',
+  'The amount with tax, as it is on the receipt.': '領収書のとおり、税込みの金額を入れてください。',
+  'What was it for?': '種類を選ぶ',
+  'The team that pays goes by this.': '経理がこの種類を見て支払います。',
+  'Send it': '申請する',
+  'Your manager gets it at once.': 'すぐに上司に届きます。',
+  'That was all': 'これで終わりです',
+  'Here you see how far it is.': 'どこまで進んだかは、ここに出ます。',
+  'New expense': '経費を申請する',
+  'Show me how': '操作の案内を見る',
+  'Waiting for your manager.': '上司の承認を待っています。',
+  'No expenses yet.': '申請はまだありません。',
+  'Train and bus': '電車・バス',
+  Meals: '食事',
+  Send: '送る',
+  'Export the list': '一覧を書き出す',
+  'Four digits. It is on the back of your badge.': '4 桁の数字です。社員証の裏に書いてあります。',
+  'Once approved, only accounting can change it.': '承認したあとは、経理だけが変更できます。',
+  'Cost center': '部門コード',
+  Approve: '承認する',
+};

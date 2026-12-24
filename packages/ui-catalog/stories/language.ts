@@ -15,6 +15,8 @@ import { jaComments } from './wordsCommentsJa';
 import { zhComments } from './wordsCommentsZh';
 import { jaDashboard } from './wordsDashboardJa';
 import { zhDashboard } from './wordsDashboardZh';
+import { jaGuide } from './wordsGuideJa';
+import { zhGuide } from './wordsGuideZh';
 import { ja } from './wordsJa';
 import { jaMaps } from './wordsMapsJa';
 import { zhMaps } from './wordsMapsZh';
@@ -41,6 +43,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...jaMessages,
     ...jaDashboard,
     ...jaFiles,
+    ...jaGuide,
   },
   zh: {
     ...zhAuth,
@@ -56,6 +59,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zhMessages,
     ...zhDashboard,
     ...zhFiles,
+    ...zhGuide,
   },
 };
 

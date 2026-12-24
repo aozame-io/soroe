@@ -11,6 +11,7 @@ import { zhHansDownloads } from './wordsDownloads';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansFiles } from './wordsFiles';
+import { zhHansGuide } from './wordsGuide';
 import { zhHansInstall } from './wordsInstall';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
@@ -33,6 +34,7 @@ export const zhHans: Words = {
   ...zhHansViewers,
   ...zhHansMusic,
   ...zhHansFiles,
+  ...zhHansGuide,
   ...zhHansInstall,
   ...zhHansDashboard,
   ...zhHansDevice,
@@ -120,10 +122,6 @@ export const zhHans: Words = {
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
   loading: '正在加载',
   loadMore: '加载更多',
-  uploaded: (name) => `${name} 已上传`,
-  uploading: (name) => `正在上传 ${name}`,
-  uploadDone: '已上传',
-  cancelUpload: (name) => `取消上传 ${name}`,
   frameFailed: '页面未能加载。',
   frameOpen: '在新标签页中打开',
   frameLoad: (title) => `加载${title}`,

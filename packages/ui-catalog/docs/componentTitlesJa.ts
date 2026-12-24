@@ -125,6 +125,8 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Drag to reorder': 'つかんで並べ替える',
   'Row with actions behind it': '操作が後ろにある行',
   'Steps to install a web app': 'Web アプリを入れる手順',
+  'Guide over the screen': '画面の上のガイド',
+  'Words about the fields of a screen': '画面の欄の説明',
   'Table to edit': '編集できる表',
   'Cards in columns': '列に並べるカード',
   'Assistant replies': 'アシスタントの返答',
