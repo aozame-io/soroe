@@ -14,6 +14,7 @@ import { zhHansDownloads } from './wordsDownloads';
 import { zhHansDrag } from './wordsDrag';
 import { zhHansEmoji } from './wordsEmoji';
 import { errorsZhHans } from './wordsErrors';
+import { zhHansEvents } from './wordsEvents';
 import { zhHansFiles } from './wordsFiles';
 import { zhHansGuide } from './wordsGuide';
 import { zhHansInstall } from './wordsInstall';
@@ -40,6 +41,7 @@ export const zhHans: Words = {
   ...zhHansViewers,
   ...zhHansMusic,
   ...zhHansFiles,
+  ...zhHansEvents,
   ...zhHansGuide,
   ...zhHansInstall,
   ...zhHansDashboard,

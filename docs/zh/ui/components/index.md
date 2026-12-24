@@ -57,7 +57,7 @@
 
 ## 显示数据 {#show-data}
 
-- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
+- `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`、`EventTimeline`：[数据](./data.md)
 - `FileBrowser`、`FilePreview`、`FileContent`、`FileThumbnail`、`SelectionBar`：[文件](./files.md)
 - `FontViewer`：[字体](./fonts.md)
 - `CsvViewer`、`JsonViewer`、`SheetView`：[CSV 和 JSON 查看器](./viewers.md)
@@ -94,4 +94,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: a760d49924a7 -->
+<!-- translated from: 53a32b42cb7e -->

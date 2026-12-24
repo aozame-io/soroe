@@ -481,6 +481,36 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '这是什么的列表，供屏幕阅读器使用，例如 `History of the order`。',
   '`TimelineItem`s, in the order they happened or will happen.':
     '按发生或将要发生的顺序放入 `TimelineItem`。',
+  'Tells the events apart.': '用来区分各个事件。',
+  'When it happened, as a clock on the wall shows it: `2026-12-22T09:30`. A day alone has no time.':
+    '发生的时间，按墙上时钟显示的写法：`2026-12-22T09:30`。只写日期则不显示时间。',
+  'The `key` of one of `kinds`: it gives the dot its color and shape.':
+    '`kinds` 中某一项的 `key`，决定圆点的颜色和形状。',
+  'How large the dot is. Say in `title` what makes it large: the size is for the eye.':
+    '圆点的大小。大小是给眼睛看的，请在 `title` 中写明为什么大。',
+  'What is under `kind` in the events of this kind.': '这一类事件的 `kind` 中的值。',
+  'Its name, above the rows and at each event.': '名称，显示在各行上方以及每个事件旁。',
+  'The color of its dots.': '圆点的颜色。',
+  'A filled dot or a ring, so that the color is not the only sign.':
+    '实心圆点或圆环，这样颜色就不是唯一的标志。',
+  'Tells the periods apart.': '用来区分各个时段。',
+  'What went on: `Outage`.': '持续的情况：`Outage`。',
+  'When it began: `2026-12-22T09:40`, or a whole day, `2026-12-22`.':
+    '开始时间：`2026-12-22T09:40`，或整天 `2026-12-22`。',
+  'When it ended. A whole day is the last one it was on. Left out, it still goes on.':
+    '结束时间。写日期时，表示持续到那一天结束。省略则表示仍在继续。',
+  'The color of the band. Left out, `danger`.': '色带的颜色。省略时为 `danger`。',
+  'What the list is of, for screen readers: `Events of the server`.':
+    '列表的内容，供屏幕阅读器使用：`Events of the server`。',
+  'What happened, in any order.': '发生的事件，顺序不限。',
+  'What a row stands for.': '一行代表的时间单位。',
+  'The kinds of events, with their names, colors and shapes.': '事件的种类，包括名称、颜色和形状。',
+  'What went on for a while: a band beside the rows.': '持续一段时间的情况，显示为行旁边的色带。',
+  'The first time to show, even if nothing happened: `2026-12-22T00:00`. Left out, the first event or period.':
+    '开始显示的时间，即使没有事件也会显示：`2026-12-22T00:00`。省略时从第一个事件或时段开始。',
+  'The last time to show. The hour or day it is in is still there. Left out, the last event or end of a period.':
+    '显示到的时间，包含该时间所在的小时或日期。省略时到最后一个事件或时段结束为止。',
+  'Instead of the rows when there are none.': '没有任何行时显示的内容。',
   'What happened, in a few words.': '用几个词说明发生了什么。',
   'When, as text: a `RelativeTime`, a date.': '时间，以文字表示：`RelativeTime` 或日期。',
   'In the dot on the line: `<CheckIcon />`. It says nothing by itself.':

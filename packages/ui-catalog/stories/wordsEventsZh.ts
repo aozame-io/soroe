@@ -1,0 +1,22 @@
+/** The Chinese of the texts in the stories of the event timeline (./wordsZh.ts has the others). */
+export const zhEvents = {
+  'Events of the shop': '商店的事件',
+  Deploy: '发布',
+  Alert: '警报',
+  Fixed: '已解决',
+  Outage: '故障',
+  Slow: '缓慢',
+  'No releases': '暂停发布',
+  Jobs: '任务',
+  'Release 4.2 is out': '发布 4.2 版',
+  'Release 4.3 is out': '发布 4.3 版',
+  'Slow answers': '响应缓慢',
+  'The shop does not answer': '商店无法访问',
+  'All 12 servers, in both regions.': '两个区域的全部 12 台服务器。',
+  'Payments fail': '支付失败',
+  'Back to release 4.1': '回退到 4.1 版',
+  'Payments work again': '支付恢复',
+  'The shop answers': '商店恢复访问',
+  'Report of the outage': '故障报告',
+  'Nothing happened yet.': '还没有任何事件。',
+};

@@ -17,6 +17,7 @@ import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enDrag, type DragWords } from './wordsDrag';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enEvents, type EventWords } from './wordsEvents';
 import { enFiles, type FileWords } from './wordsFiles';
 import { enGuide, type GuideWords } from './wordsGuide';
 import { enInstall, type InstallWords } from './wordsInstall';
@@ -47,6 +48,7 @@ export type Words = ChatWords &
   DownloadWords &
   DragWords &
   FileWords &
+  EventWords &
   GuideWords &
   InstallWords &
   MediaWords &
@@ -173,6 +175,7 @@ export const en: Words = {
   ...enViewers,
   ...enMusic,
   ...enFiles,
+  ...enEvents,
   ...enGuide,
   ...enInstall,
   ...enDashboard,

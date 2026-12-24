@@ -161,6 +161,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Several people', have: 'AvatarGroup', mantine: 'Avatar.Group' },
     { title: 'Number that matters', have: 'Stat', mantine: 'Stat' },
     { title: 'What happened, in order', have: 'Timeline', mantine: 'Timeline' },
+    { title: 'Many events by the hour or day', have: 'EventTimeline' },
     { title: 'Box that keeps its shape', have: 'AspectRatio', mantine: 'AspectRatio' },
     { title: 'Phone or laptop around a picture', have: 'DeviceFrame' },
     { title: 'Picture', have: 'Image', mantine: 'Image' },

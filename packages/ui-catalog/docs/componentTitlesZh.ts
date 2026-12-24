@@ -170,6 +170,7 @@ export const TITLES_ZH: Readonly<Record<string, string>> = {
   'Several people': '多个人',
   'Number that matters': '重要的数字',
   'What happened, in order': '按顺序列出的事件',
+  'Many events by the hour or day': '按小时或按天排列的大量事件',
   'Box that keeps its shape': '保持形状的盒子',
   'Words that were searched for': '标出搜索的词',
   'How long ago': '距今多久',

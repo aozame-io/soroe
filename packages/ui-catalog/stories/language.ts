@@ -21,6 +21,8 @@ import { jaDashboard } from './wordsDashboardJa';
 import { zhDashboard } from './wordsDashboardZh';
 import { jaDrag } from './wordsDragJa';
 import { zhDrag } from './wordsDragZh';
+import { jaEvents } from './wordsEventsJa';
+import { zhEvents } from './wordsEventsZh';
 import { jaGuide } from './wordsGuideJa';
 import { zhGuide } from './wordsGuideZh';
 import { ja } from './wordsJa';
@@ -53,6 +55,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...jaDashboard,
     ...jaCards,
     ...jaDrag,
+    ...jaEvents,
     ...jaFiles,
     ...jaGuide,
     ...jaShare,
@@ -73,6 +76,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zhDashboard,
     ...zhCards,
     ...zhDrag,
+    ...zhEvents,
     ...zhFiles,
     ...zhGuide,
     ...zhShare,
