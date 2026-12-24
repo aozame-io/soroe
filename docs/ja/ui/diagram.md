@@ -82,7 +82,7 @@ export default function OpenPlan() {
 
 「ファイル」メニューの「テキストから図を作る」に貼り付けたテキストは図形と線になり、ページにあるものの下に入ります。入った図形と線は、手で描いたものと同じように動かしたり、文字を書いたり、つないだりできます。元のテキストは残りません。使えるテキストは次の 2 種類です。
 
-- [Mermaid](https://mermaid.js.org) のフローチャート、状態遷移図、クラス図、ER 図
+- [Mermaid](https://mermaid.js.org) のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図
 - SQL の `CREATE TABLE`。あとから足すキーの `ALTER TABLE … ADD FOREIGN KEY` も読み取ります。テーブルは列の並んだ箱になり、外部キーは線になります
 
 書き方が間違っているときは推測で補わず、読み取れなかった行の番号を表示します。このエディターが知らない形の名前は無視します。Mermaid のリンク、アイコン、画像、テーマも図には入りません。
@@ -311,4 +311,4 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 112d035abbc8 -->
+<!-- translated from: a97fae5bb642 -->

@@ -17,7 +17,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   en: {
     fromText: 'Insert from text',
     fromTextHint:
-      'A flowchart, state, class or entity relationship diagram of Mermaid, or CREATE TABLE of SQL.',
+      'A flowchart, state, class, entity relationship or sequence diagram of Mermaid, or CREATE TABLE of SQL.',
     fromTextField: 'Text',
     insert: 'Insert',
     cancel: 'Cancel',
@@ -27,7 +27,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   ja: {
     fromText: 'テキストから図を作る',
     fromTextHint:
-      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図か、SQL の CREATE TABLE を貼り付けてください。',
+      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図か、SQL の CREATE TABLE を貼り付けてください。',
     fromTextField: 'テキスト',
     insert: '図に入れる',
     cancel: 'キャンセル',
@@ -36,7 +36,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
   },
   zh: {
     fromText: '从文本生成图',
-    fromTextHint: '请粘贴 Mermaid 的流程图、状态图、类图或 ER 图，或 SQL 的 CREATE TABLE 语句。',
+    fromTextHint:
+      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图或时序图，或 SQL 的 CREATE TABLE 语句。',
     fromTextField: '文本',
     insert: '插入',
     cancel: '取消',

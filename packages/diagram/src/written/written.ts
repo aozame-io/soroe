@@ -6,34 +6,42 @@ import { readClasses } from './classes';
 import { readEntities } from './entities';
 import { readFlow } from './flow';
 import { bare } from './lines';
+import { readSequence } from './sequence';
 import type { Sketch } from './sketch';
 import { isSql, readSql } from './sql';
+import { playedThings } from './staged';
 import { readStates } from './states';
 import { thingsOf, type Home } from './things';
 
-const MERMAID: readonly (readonly [RegExp, (text: string) => Sketch])[] = [
-  [/^(?:flowchart(?:-elk)?|graph)\b/u, readFlow],
-  [/^stateDiagram(?:-v2)?\b/u, readStates],
-  [/^classDiagram(?:-v2)?\b/u, readClasses],
-  [/^erDiagram\b/u, readEntities],
+type Drawing = (text: string, home: Home) => Thing[];
+const sketched =
+  (read: (text: string) => Sketch): Drawing =>
+  (text, home) =>
+    thingsOf(read(text), home);
+const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
+  [/^(?:flowchart(?:-elk)?|graph)\b/u, sketched(readFlow)],
+  [/^stateDiagram(?:-v2)?\b/u, sketched(readStates)],
+  [/^classDiagram(?:-v2)?\b/u, sketched(readClasses)],
+  [/^erDiagram\b/u, sketched(readEntities)],
+  [/^sequenceDiagram\b/u, (text, home) => playedThings(readSequence(text), home)],
 ];
 
 /** The text of a code block of a Markdown file, when it is one. */
 const unfenced = (text: string): string =>
   /^\s*```[^\n]*\n(?<inner>[\s\S]*?)\n[^\S\n]*```\s*$/u.exec(text)?.groups?.['inner'] ?? text;
 
-function sketchOf(text: string): Sketch {
+function drawn(text: string, home: Home): Thing[] {
   const clean = unfenced(text);
   const start = bare(clean).trimStart();
   const reader = MERMAID.find(([header]) => header.test(start))?.[1];
-  if (reader !== undefined) return reader(clean);
-  if (isSql(clean)) return readSql(clean);
+  if (reader !== undefined) return reader(clean, home);
+  if (isSql(clean)) return thingsOf(readSql(clean), home);
   throw new DiagramError('neither a Mermaid diagram that is known here nor CREATE TABLE of SQL');
 }
 
 /** The things that a text tells. */
 export function writtenThings(text: string, home: Home): Thing[] {
-  const things = thingsOf(sketchOf(text), home);
+  const things = drawn(text, home);
   if (things.length === 0) throw new DiagramError('the text has nothing to draw in it');
   return things;
 }
@@ -45,7 +53,7 @@ export type FromTextOptions = {
   measure?: Measure | undefined;
 };
 /**
- * A diagram from a text: a flowchart, state, class or entity relationship diagram of Mermaid, or `CREATE TABLE` of SQL.
+ * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram of Mermaid, or `CREATE TABLE` of SQL.
  * Throws a `DiagramError` with the line that cannot be read.
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
