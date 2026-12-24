@@ -119,7 +119,7 @@ With Soroe UI, the [theme](./theming.md#your-own-colors) has the same under `ico
   icon of lines alone, such as an arrow, is as heavy as a filled one next to it. `solid={false}` keeps one icon a line icon in
   a solid theme
 - **Two-tone** fills the closed shapes of an icon lightly, from 0 (empty) to 1 (filled). An icon of lines alone stays as it is
-- **An app gets only the icons it imports.** An icon that is drawn again for solid (76 of the 198) brings both drawings, about
+- **An app gets only the icons it imports.** An icon that is drawn again for solid (82 of the 221) brings both drawings, about
   0.1 kB each. An app that is solid everywhere can leave the line drawings out: `@soroe/icons/react/solid` has the solid icons
   under the plain names, and `StarSolidIcon` is one of them by name. These are always solid, with a line of 1.6
   (`--soroe-icon-solid-stroke`)
