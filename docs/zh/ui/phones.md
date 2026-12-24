@@ -11,6 +11,7 @@ _0.0.5 之后新增（[更新内容](../whats-new.md)）_
 - **输入框不会被放大**：手机上的 Safari 在文字小于 16px 的输入框获得焦点时会放大页面，并且不会还原。
   在触屏设备上，输入框的文字是 16px
 - **窄窗口**：任何组件都不会超出 320px 宽的窗口。`AppLayout` 在 760px 以下把菜单收进 `Drawer`
+- **表格**：行名称的列保持可读的宽度，其他列[横向滚动](./components/data.md#tables-on-a-phone)时始终可见
 - **设备的边缘**：`Drawer`、轻提示和 `AppLayout` 的横条会避开刘海和返回主屏幕的横条，
   见[下文](#the-edges-of-the-device)
 
@@ -173,4 +174,4 @@ export default function Inbox() {
 
 **尚未检查：** 真正的 iPhone 和 Android 手机。没有真机就无法试设备的边缘和屏幕键盘。
 
-<!-- translated from: 6051aaffe95c -->
+<!-- translated from: 55232da8fb2d -->

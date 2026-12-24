@@ -74,6 +74,9 @@ table td.box {
 }
 
 .is-selected {
+  /* For the name, which has a background of its own while the rest scrolls below it */
+  --table-row-tint: linear-gradient(var(--soroe-accent-soft), var(--soroe-accent-soft));
+
   background: var(--soroe-accent-soft);
 }
 

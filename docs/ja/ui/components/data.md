@@ -196,6 +196,13 @@ export default function ServerOrders({ load }: Props) {
 
 日付や金額のように、短くて 1 行のままにしたい列には `nowrap` を付けます。入りきらないときは表が横にスクロールします。
 
+### スマホで見る表 {#tables-on-a-phone}
+
+幅が 760px 以下のウィンドウでは、行の名前の列は 10 文字分（`10em`）より狭くならず、ほかの列を横にスクロールしている間もその列は見えたままです。`Table`、`DataTable`、`DataGrid` のどれも、設定しなくてもこう動きます。
+
+- `Table` では、セルが `<th scope="row">` になっている最初の列が対象です。セルを結合した表（`rowSpan`、`colSpan`）では、幅は同じですが、スクロールすると一緒に動きます
+- 注文番号のように短い名前だけなら、`DataTable` と `DataGrid` の列は名前に要る幅で足ります。`Table` では短くても 10 文字分になるので、狭くするには `<th>` に `style={{ minWidth: 0 }}` を付けてください
+
 <!-- props: DataTable Column Sort Table -->
 
 ## 編集できる表 {#a-table-to-edit}
@@ -733,4 +740,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: 8547ac0e4560 -->
+<!-- translated from: 98ebc7964c95 -->
