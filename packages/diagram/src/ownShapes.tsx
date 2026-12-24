@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { EllipsisIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Menu, MenuItem, ToolButton } from '#soroe-ui';
+import { Menu, MenuItem, Tool, ToolButton } from '#soroe-ui';
 
 import { dragIn } from './dragIn';
 import { drawSvg } from './draw/svg';
@@ -53,8 +53,7 @@ function OneShape({ shape, stage, words, onAdded, onRemove }: OneProps) {
   }, [shape.drawing]);
   return (
     <li className={s['own']}>
-      <button
-        type="button"
+      <Tool
         className={s['own-shape']}
         title={shape.name}
         disabled={read.things.length === 0}
@@ -68,7 +67,7 @@ function OneShape({ shape, stage, words, onAdded, onRemove }: OneProps) {
           {read.picture === '' ? null : <img src={read.picture} alt="" draggable={false} />}
         </span>
         <span className={s['own-name']}>{shape.name}</span>
-      </button>
+      </Tool>
       <ToolButton icon={<TrashIcon />} label={words.removeShape(shape.name)} onClick={onRemove} />
     </li>
   );

@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { ToolButton } from '#soroe-ui';
+import { SearchField, ToolButton } from '#soroe-ui';
 
 import { isComposing } from './editor/composing';
 import { found } from './editor/search';
@@ -24,10 +24,11 @@ export type SearchBarProps = {
 export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   const [wanted, setWanted] = useState('');
   const [at, setAt] = useState(0);
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.focus();
-    ref.current?.select();
+    const field = ref.current?.querySelector('input');
+    field?.focus();
+    field?.select();
   }, [asked]);
   const { editor, commands } = stage;
   const all = found(editor.diagram(), wanted);
@@ -57,7 +58,7 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
     pressRef.current = press;
   });
   useEffect(() => {
-    const field = ref.current;
+    const field = ref.current?.querySelector('input');
     const listen = (event: KeyboardEvent): void => pressRef.current(event);
     field?.addEventListener('keydown', listen);
     return () => {
@@ -65,10 +66,8 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
     };
   }, []);
   return (
-    <div className={s['search']} role="search">
-      <input
-        ref={ref}
-        type="text"
+    <div ref={ref} className={s['search']} role="search">
+      <SearchField
         className={s['search-field']}
         aria-label={words.search}
         onInput={(event: FieldEvent) => {
