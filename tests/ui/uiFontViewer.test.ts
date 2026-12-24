@@ -79,7 +79,8 @@ describe('the sample', () => {
     expect(one('.soroe-large').textContent).toContain('quick brown fox');
     expect(onLoad.mock.calls[0]?.[0].family).toBe('Geist');
     clear();
-    await flush();
+    // Preact cleans up after an effect in a later frame, which has no fixed time
+    await waitFor(() => onPage.size === 0);
     expect(onPage.size).toBe(0);
   });
   test('follows the text, the size, the style and the axis', async () => {
