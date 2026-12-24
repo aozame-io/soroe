@@ -1,7 +1,9 @@
-import type { PreviewApi } from '../../previewApi';
+import type { Rgba } from '#ui/page/contrast';
+
 /** Color picker (preview): finds the CSS variables of a color, and picks from elements. */
+import { t } from '../../client/i18n';
+import type { PreviewApi } from '../../previewApi';
 import { definePreviewAddon } from '../../story/addon';
-import type { Rgba } from '../devtools/contrast';
 import { LOOKUP, PICKED, POINT, VARIABLES } from './shared';
 
 /** The story rather than the page: a decorator often sets the theme on an element around it. */
@@ -13,18 +15,18 @@ export default definePreviewAddon({
     let wanted = false;
     let stop: (() => void) | undefined;
     const answer = async (color: Rgba, el: Element): Promise<void> => {
-      const { variablesWith } = await import('./tokens');
+      const { variablesWith } = await import('#ui/page/tokens');
       api.emit(VARIABLES, color, variablesWith(color, el));
     };
     const point = async (): Promise<void> => {
-      const { pointAtColor } = await import('./pointer');
+      const { pointAtColor } = await import('#ui/page/pointer');
       if (!wanted || stop !== undefined) return; // called off, or asked twice, while loading
       stop = pointAtColor((picked, el) => {
         stop = undefined;
         wanted = false;
         api.emit(PICKED, picked);
         if (picked !== undefined && el !== undefined) void answer(picked.color, el);
-      });
+      }, t);
     };
     api.on(LOOKUP, (color: never) => void answer(color, storyElement()));
     api.on(POINT, (on: never) => {

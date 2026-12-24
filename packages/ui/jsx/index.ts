@@ -225,6 +225,8 @@ export { SortableList, type SortableListProps } from './lib/sortableList';
 export * from './lib/indexDashboard';
 export * from './lib/indexDrag';
 export * from './lib/indexDraw';
+export * from './lib/indexPage';
+export * from './lib/indexPicture';
 export {
   Schedule,
   type ScheduleEvent,

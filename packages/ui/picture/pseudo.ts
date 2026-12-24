@@ -47,7 +47,7 @@ const VOID = new Set([
   'CANVAS',
 ]);
 
-/** Runs `work` while the pseudo-elements below `root` are real elements. */
+/** Runs `work` while the pseudo-elements of `root` and of all below it are real elements. */
 export function withRealPseudo<T>(root: Element, work: () => T): T {
   const sheet = new CSSStyleSheet();
   // oxlint-disable-next-line node/no-sync -- the browser's CSSStyleSheet, not a file
@@ -56,7 +56,7 @@ export function withRealPseudo<T>(root: Element, work: () => T): T {
   const added: HTMLElement[] = [];
   const marked: Element[] = [];
   // Read everything first: an element put in could change what a later one computes
-  const found = [...elements(root)]
+  const found = [root, ...elements(root)]
     .filter((el) => !VOID.has(el.tagName) && !(el instanceof SVGElement))
     .map((el) => ({ el, before: standIn(el, 'before'), after: standIn(el, 'after') }))
     .filter(({ before, after }) => before !== undefined || after !== undefined);

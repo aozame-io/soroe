@@ -3,30 +3,16 @@
  * which reads any pixel; where there is none, the user points at an element in the canvas.
  */
 import { menuAnchor } from '#ui';
+import { sameColor } from '#ui/page/color';
+import type { Rgba } from '#ui/page/contrast';
+import { pickPixel } from '#ui/page/pixel';
+import type { Picked } from '#ui/page/pointer';
 
 import { t } from '../../client/i18n';
 import { addons, type API, toolButton, types } from '../../manager';
-import { toRgba, type Rgba } from '../devtools/contrast';
 import { drawnAgain } from '../stayOpen';
-import { sameColor } from './color';
 import { resultBox, type Result } from './result';
-import { ADDON_ID, LOOKUP, PICKED, POINT, VARIABLES, type Picked } from './shared';
-
-type Dropper = new () => { open: () => Promise<{ sRGBHex: string }> };
-
-const isDropper = (value: unknown): value is Dropper => typeof value === 'function';
-
-/** The picked color; `'none'` when the user gave up, `'unsupported'` where it does not work. */
-async function pickPixel(): Promise<Rgba | 'none' | 'unsupported'> {
-  const EyeDropper: unknown = Reflect.get(globalThis, 'EyeDropper');
-  if (!isDropper(EyeDropper)) return 'unsupported';
-  try {
-    const { sRGBHex } = await new EyeDropper().open();
-    return toRgba(sRGBHex) ?? 'none';
-  } catch (error) {
-    return error instanceof DOMException && error.name === 'AbortError' ? 'none' : 'unsupported';
-  }
-}
+import { ADDON_ID, LOOKUP, PICKED, POINT, VARIABLES } from './shared';
 
 /** The "…" button of the toolbar, for a tool in its box, which closes when the tool is pressed. */
 const standIn = (tool: HTMLElement): HTMLElement | null =>

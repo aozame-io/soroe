@@ -4,13 +4,13 @@
  */
 import { download as downloadIcon } from '#icons/drawings';
 import { drawing, icon, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
+import { download } from '#ui/picture/download';
 
 import { t } from '../../client/i18n';
 import { config } from '../../client/manager/state';
 import { onDocsPage, onGrid } from '../../client/manager/storyOnly';
 import { addons, type API, types } from '../../manager';
 import { catalogFiles, writeCatalog, zipCatalog } from './catalog';
-import { download } from './download';
 import { type Progress, type ProgressNote, progressNote } from './progressNote';
 import {
   ADDON_ID,

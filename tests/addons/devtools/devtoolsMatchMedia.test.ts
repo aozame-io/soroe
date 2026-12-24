@@ -1,10 +1,8 @@
 /** The `matchMedia` of the devtools addon: it answers and tells its listeners as a real one does. */
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import {
-  emulatedMatchMedia,
-  type EmulatedMatchMedia,
-} from '../../../src/addons/devtools/matchMedia';
+import { emulatedMatchMedia, type EmulatedMatchMedia } from '#ui/page/matchMedia';
+
 import { setupDom } from '../../dom';
 
 setupDom();

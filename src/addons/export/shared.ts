@@ -1,5 +1,5 @@
 /** Names and value shapes shared by the halves of the export addon, and by the build (the list of files). */
-import type { MessageKey } from '../../client/locales/ja';
+import type { Skipped } from '#ui/picture/skipped';
 
 export const ADDON_ID = 'soroe/export';
 
@@ -24,24 +24,6 @@ export type Format = (typeof FORMATS)[number];
 export type Target = 'component' | 'page';
 
 export type SaveRequest = { format: Format; target: Target; name: string };
-
-/** What a vector picture leaves out, as the messages that tell the user. */
-const SKIPPED = [
-  'Inset shadows',
-  'Some gradients',
-  'Background images that repeat',
-  'Text shadows',
-  'Vertical text',
-  'Some list markers',
-  'Rotated and skewed elements',
-  'Fields that the browser draws itself',
-  'Line breaks that a text area adds',
-  'Images that are not scaled to their box',
-  'A canvas with pictures from another site',
-  'Frames, videos and plug-ins',
-  'Images that could not be read',
-] as const satisfies readonly MessageKey[];
-export type Skipped = (typeof SKIPPED)[number];
 
 export type SaveResult =
   | { ok: true; skipped: Skipped[] }

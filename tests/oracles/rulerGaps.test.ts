@@ -11,7 +11,8 @@ import { describe, expect } from 'bun:test';
 
 import { boolean, integer, record } from 'fast-check';
 
-import { gapsBetween, lengthOf, type Box, type Line } from '../../src/addons/measure/geometry';
+import { gapsBetween, lengthOf, type Box, type Line } from '#ui/page/geometry';
+
 import { oracle } from './oracle';
 
 const side = integer({ min: 1, max: 400 });

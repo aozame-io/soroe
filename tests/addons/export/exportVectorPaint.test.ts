@@ -4,13 +4,14 @@
  */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import type { toVector as ToVector } from '../../../src/addons/export/vector';
+import type { toVector as ToVector } from '#ui/picture/vector';
+
 import { urlOf } from '../../dom';
 import { find, look, page, place, root } from '../../exportPage';
 
 let toVector: typeof ToVector;
 beforeAll(async () => {
-  ({ toVector } = await import('../../../src/addons/export/vector'));
+  ({ toVector } = await import('#ui/picture/vector'));
 });
 const realFetch = globalThis.fetch;
 afterEach(() => {

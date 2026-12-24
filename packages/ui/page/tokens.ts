@@ -1,7 +1,7 @@
-/** The CSS variables of the project that hold a color. */
-import { toRgba, type Rgba } from '../devtools/contrast';
-import { innerRules, rulesOf, sheetsOf, styleRoots } from '../devtools/styleSheets';
 import { sameColor } from './color';
+/** The CSS variables of the project that hold a color. */
+import { toRgba, type Rgba } from './contrast';
+import { innerRules, rulesOf, sheetsOf, styleRoots } from './styleSheets';
 
 /** Set by Tailwind for its own use, and by Soroe for the parts of docs pages. */
 const NOT_OF_THE_PROJECT = /^--(?:tw|soroe)-/u;

@@ -14,7 +14,7 @@
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `emoji/`: the names of the emoji for the picker, a file for each language, with their license. The
  *   scripts above import them only when a picker shows
- * - `drag.js`, `draw.js`: drag and drop, and drawing, without a framework and without CSS. The
+ * - `drag.js`, `draw.js`, `page.js`, `picture.js`: drag and drop, drawing, tools over a page, and pictures of it, without a framework and without CSS. The
  *   components of each framework import them from here, so they are there once
  * - `frame.js`: the two ends of the link to a page in an iframe, without a framework and without CSS.
  *   The page inside takes it alone
@@ -95,8 +95,13 @@ export const unstyled: BunPlugin = {
 const JSX = join(import.meta.dir, 'jsx');
 /** What `@soroe/ui/frame` is made from: it imports no framework. */
 export const FRAME_ENTRY = 'lib/frameChannel.ts';
-/** What `@soroe/ui/drag` and `@soroe/ui/draw` are made from: neither do they. */
-export const PLAIN = { drag: '../drag/index.ts', draw: '../draw/index.ts' } as const;
+/** What `@soroe/ui/drag`, `/draw`, `/page` and `/picture` are made from: neither do they. */
+export const PLAIN = {
+  drag: '../drag/index.ts',
+  draw: '../draw/index.ts',
+  page: '../page/index.ts',
+  picture: '../picture/index.ts',
+} as const;
 
 const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
   name: 'compiled-ui',
@@ -115,9 +120,9 @@ const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
       path: `${styles === 'none' ? '.' : '..'}/emoji/${basename(path)}.js`,
       external: true,
     }));
-    // Drag and drop, and drawing, are one copy too. The single file has them in itself, like the rest
+    // What is made without a framework is one copy too. The single file has them in itself, like the rest
     if (styles !== 'none')
-      build.onResolve({ filter: /\/(?:drag|draw)\/index$/u }, ({ path }) => ({
+      build.onResolve({ filter: /\/(?:drag|draw|page|picture)\/index$/u }, ({ path }) => ({
         path: `../${basename(dirname(path))}.js`,
         external: true,
       }));

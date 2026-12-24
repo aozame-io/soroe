@@ -66,6 +66,8 @@
 - `Schedule`: [日付と時刻](./dates.md#a-schedule)
 - `DragArea`、`DragHandle`: [ドラッグ&ドロップ](./drag-and-drop.md)
 - `DrawArea`、`drawingSvg`: [写真やページへの書き込み](./drawing.md)
+- `PageTools`: [ページを調べる道具](./page-tools.md)
+- `PictureButton`: [画面の一部を画像で保存する](./picture-button.md)
 - `Dashboard`: [ダッシュボード](./dashboards.md)
 - `TiltCard`、`PaymentCard`、`MemberCard`、`Ticket`: [カードとチケット](./cards.md)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
@@ -96,4 +98,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 45e31e30dc67 -->
+<!-- translated from: 8c96bbdd02a0 -->

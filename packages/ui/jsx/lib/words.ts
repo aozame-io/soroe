@@ -25,7 +25,9 @@ import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { enPage, type PageToolWords } from './wordsPage';
 import { paletteEn, type PaletteWords } from './wordsPalette';
+import { enPicture, type PictureWords } from './wordsPicture';
 import { enTime, type TimeWords } from './wordsTime';
 import { enVideo, type VideoWords } from './wordsVideo';
 import { enViewers, type ViewerWords } from './wordsViewers';
@@ -48,6 +50,8 @@ export type Words = ChatWords &
   DownloadWords &
   DragWords &
   DrawWords &
+  PageToolWords &
+  PictureWords &
   FileWords &
   GuideWords &
   InstallWords &
@@ -183,6 +187,8 @@ export const en: Words = {
   ...enDownloads,
   ...enDrag,
   ...enDraw,
+  ...enPage,
+  ...enPicture,
   ...enMedia,
   ...enVideo,
   ...enKeyboard,

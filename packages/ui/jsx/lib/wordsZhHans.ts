@@ -22,7 +22,9 @@ import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMessages } from './wordsMessages';
 import { zhHansMusic } from './wordsMusic';
+import { zhHansPage } from './wordsPage';
 import { paletteZhHans } from './wordsPalette';
+import { zhHansPicture } from './wordsPicture';
 import { zhHansTime } from './wordsTime';
 import { zhHansVideo } from './wordsVideo';
 import { zhHansViewers } from './wordsViewers';
@@ -49,6 +51,8 @@ export const zhHans: Words = {
   ...zhHansDownloads,
   ...zhHansDrag,
   ...zhHansDraw,
+  ...zhHansPage,
+  ...zhHansPicture,
   ...zhHansMedia,
   ...zhHansVideo,
   ...zhHansKeyboard,

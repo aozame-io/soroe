@@ -1,7 +1,8 @@
 /** Picking a color by pointing, for browsers without an eyedropper: which color, and the label (happy-dom). */
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import type { Picked } from '../../../src/addons/colorPicker/shared';
+import type { Picked } from '#ui/page/pointer';
+
 import { setupDom } from '../../dom';
 
 setupDom();
@@ -38,7 +39,7 @@ beforeAll(() => {
 
 describe('at a point', () => {
   test('the text color on the lines of the text, edges included, and the background beside them', async () => {
-    const { colorAt } = await import('../../../src/addons/colorPicker/pointer');
+    const { colorAt } = await import('#ui/page/pointer');
     const el = document.createElement('p');
     el.textContent = 'Hi';
     Object.assign(el.style, { color: '#ff0000', backgroundColor: '#00ff00' });
@@ -63,7 +64,7 @@ describe('at a point', () => {
   });
 
   test('a shape without a fill or stroke gives what is behind it', async () => {
-    const { colorAt } = await import('../../../src/addons/colorPicker/pointer');
+    const { colorAt } = await import('#ui/page/pointer');
     const box = document.createElement('div');
     box.style.backgroundColor = '#00ff00';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -98,7 +99,7 @@ describe('pointing', () => {
       });
     document.body.append(button);
     document.elementFromPoint = () => button;
-    const { pointAtColor } = await import('../../../src/addons/colorPicker/pointer');
+    const { pointAtColor } = await import('#ui/page/pointer');
     stop = pointAtColor((what, el) => {
       picked.push([what, el]);
     });

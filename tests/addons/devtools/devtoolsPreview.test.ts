@@ -1,7 +1,8 @@
 /** The preview half of the devtools addon, driven through its hooks (happy-dom). */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { rulesOf } from '../../../src/addons/devtools/styleSheets';
+import { rulesOf } from '#ui/page/styleSheets';
+
 import type { PreviewApi } from '../../../src/previewApi';
 import type { StoryContext } from '../../../src/types';
 import { flush, setupDom } from '../../dom';

@@ -5,27 +5,27 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ## リポジトリの地図
 
-| 場所                                         | 中身                                                                                                                                                         |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                         |
-| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                    |
-| `packages/ui`・`packages/icons`              | Soroe の画面のデザインシステムとアイコン。Soroe の外でも使えるパッケージ。`ui/drag`・`ui/draw` は部品を知らない土台で、本体のアドオンも同じ `ui/draw` で描く |
-| `packages/charts`                            | Soroe UI の見た目のチャート。`@soroe/ui` のトークンと `UiProvider` を使う別パッケージ                                                                        |
-| `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ                                                                                 |
-| `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ                                                                            |
-| `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる                                                                                 |
-| `packages/model`                             | Soroe UI の見た目の 3D モデルのビューアー。読んで描くのは three.js で、使う人が入れる                                                                        |
-| `packages/code`                              | Soroe UI の見た目のコードのビューアー。色分けする highlight.js は、言語ごとに分けて同梱する                                                                  |
-| `packages/office`                            | Soroe UI の見た目の Excel（xlsx）と Word（docx）のビューアー。ファイルは自前で読む                                                                           |
-| `packages/street-map`                        | 拡大して道まで見る地図と、場所を選ぶ欄。地図を描くのは MapLibre で、使う人が入れる                                                                           |
-| `packages/diagram`                           | Soroe UI の見た目の図のエディター。`.drawio` を読み書きする。`src/canvas` は図を知らない土台                                                                 |
-| `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない）                                                              |
-| `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                                                                                       |
-| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                     |
-| `packages/dev-config`                        | lint と整形の決まり。soroe とほかのリポジトリ（okeru）が同じものを読む                                                                                       |
-| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                       |
-| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                       |
-| `scripts/`                                   | mise のタスクから起こすスクリプト                                                                                                                            |
+| 場所                                         | 中身                                                                                                                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                                                                                                |
+| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                                                                                           |
+| `packages/ui`・`packages/icons`              | Soroe の画面のデザインシステムとアイコン。Soroe の外でも使えるパッケージ。`ui/drag`・`ui/draw`・`ui/page`・`ui/picture` は部品を知らない土台で、本体のアドオンも同じ `ui/draw` で描き、`ui/page` で測り、`ui/picture` で SVG を作る |
+| `packages/charts`                            | Soroe UI の見た目のチャート。`@soroe/ui` のトークンと `UiProvider` を使う別パッケージ                                                                                                                                               |
+| `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ                                                                                                                                                        |
+| `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ                                                                                                                                                   |
+| `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる                                                                                                                                                        |
+| `packages/model`                             | Soroe UI の見た目の 3D モデルのビューアー。読んで描くのは three.js で、使う人が入れる                                                                                                                                               |
+| `packages/code`                              | Soroe UI の見た目のコードのビューアー。色分けする highlight.js は、言語ごとに分けて同梱する                                                                                                                                         |
+| `packages/office`                            | Soroe UI の見た目の Excel（xlsx）と Word（docx）のビューアー。ファイルは自前で読む                                                                                                                                                  |
+| `packages/street-map`                        | 拡大して道まで見る地図と、場所を選ぶ欄。地図を描くのは MapLibre で、使う人が入れる                                                                                                                                                  |
+| `packages/diagram`                           | Soroe UI の見た目の図のエディター。`.drawio` を読み書きする。`src/canvas` は図を知らない土台                                                                                                                                        |
+| `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない）                                                                                                                                     |
+| `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                                                                                                                                                              |
+| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                                                                                            |
+| `packages/dev-config`                        | lint と整形の決まり。soroe とほかのリポジトリ（okeru）が同じものを読む                                                                                                                                                              |
+| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                                                                                              |
+| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                                                                                              |
+| `scripts/`                                   | mise のタスクから起こすスクリプト                                                                                                                                                                                                   |
 
 ## 動く場所は 3 つ
 

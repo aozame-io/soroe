@@ -2176,6 +2176,25 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '用意してある 6 色の代わりに使う色と、その名前。最初の色が選ばれた状態で始まります。',
   'Only shows the drawing: no bar, and what is under it can be used.':
     '書き込みを表示するだけにします。バーは出ず、下にあるものを操作できます。',
+  'The tools in the bar, in this order.': 'バーに並べる道具。この順に並びます。',
+  'Told the color that was picked, and the element it was read from where the browser has no eyedropper.':
+    '取った色を受け取ります。ブラウザーにスポイトがないときは、色を読んだ要素も渡されます。',
+  'Pixels of the picture for one of the page. A very large element gets fewer. Default: 2.':
+    'ページの 1 ピクセルを画像の何ピクセルにするか。とても大きな要素では減らします。省くと 2 です。',
+  'Space around the element, in pixels of the page, so that its shadow is in the picture. Default: 0.':
+    '要素の周りに取る余白。影まで画像に入れるときに使います。単位はページのピクセルで、省くと 0 です。',
+  'A CSS color behind it. Without one, it is see-through where the element paints nothing.':
+    '背景に塗る CSS の色。省くと、要素が何も塗っていない所は透明になります。',
+  'The element that the picture is of: a CSS selector, or a function that finds it. This button is never in the picture.':
+    '画像にする要素。CSS セレクターか、要素を探す関数を渡します。このボタン自体は画像に入りません。',
+  'The name of the file, without its ending.': 'ファイルの名前。拡張子は付けません。',
+  'What it offers, in this order: formats to save, and `copy`. With one, the button does it at once; with more, it opens a menu.':
+    '選べる操作。保存する形式と `copy` を、並べたい順に渡します。1 つならボタンを押すとすぐに実行し、2 つ以上ならメニューを開きます。',
+  'Else `Save as a picture`.': '省くと `Save as a picture` です。',
+  'Told when the file is saved, or the picture is on the clipboard.':
+    'ファイルを保存したとき、または画像をクリップボードに入れたときに呼びます。',
+  'Told why there is no picture. The words are shown here already.':
+    '画像を作れなかった理由を受け取ります。利用者向けの文は、部品が表示します。',
   'The color of the card, for both themes or one for each. The text on it is black or white by itself.':
     'カードの色。ライトとダークで同じ色にも、別々の色にもできます。上の文字は自動で黒か白になります。',
   'A picture over the whole front. Choose `color` close to it: the text is black or white after that.':

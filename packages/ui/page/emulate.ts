@@ -8,12 +8,15 @@
  * conditions are turned off. The browser's zoom is not here: the manager sizes the canvas for it.
  */
 import { emulatedMatchMedia } from './matchMedia';
-import { emulateQuery } from './mediaQuery';
-import type { Rendering } from './shared';
+import { emulateQuery, type Conditions } from './mediaQuery';
 import { innerRules, rulesOf, sheetsOf, styleRoots } from './styleSheets';
 import { createTextSizer } from './textSize';
 
-export type Emulator = { apply: (rendering: Rendering) => void };
+export type Emulator = {
+  apply: (rendering: Conditions) => void;
+  /** Puts back everything, `matchMedia` too. */
+  stop: () => void;
+};
 
 /** Media queries of the page as they were written, for those that were changed. */
 function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
@@ -21,20 +24,20 @@ function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
   const lists = new Map<MediaList, string>();
   const sources = new Map<Element, string>();
 
-  const rewriteList = (list: MediaList, rendering: Rendering): void => {
+  const rewriteList = (list: MediaList, rendering: Conditions): void => {
     const original = lists.get(list) ?? list.mediaText;
     const next = emulateQuery(original, rendering);
     if (next !== original) lists.set(list, original);
     if (lists.has(list) && list.mediaText !== next) list.mediaText = next;
   };
 
-  const rewriteSheet = (sheet: CSSStyleSheet, rendering: Rendering): void => {
+  const rewriteSheet = (sheet: CSSStyleSheet, rendering: Conditions): void => {
     if (text.ownsSheet(sheet)) return;
     rewriteList(sheet.media, rendering);
     rewriteRules(rulesOf(sheet), rendering);
   };
 
-  const rewriteRules = (rules: CSSRule[], rendering: Rendering): void => {
+  const rewriteRules = (rules: CSSRule[], rendering: Conditions): void => {
     for (const rule of rules) {
       if (rule instanceof CSSMediaRule) rewriteList(rule.media, rendering);
       if (rule instanceof CSSImportRule) {
@@ -48,7 +51,7 @@ function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
   };
 
   return {
-    rewrite(rendering: Rendering): void {
+    rewrite(rendering: Conditions): void {
       for (const root of styleRoots()) {
         for (const sheet of sheetsOf(root)) rewriteSheet(sheet, rendering);
         // <picture><source media="(prefers-color-scheme: dark)">
@@ -72,7 +75,7 @@ function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
 /** `color-scheme: light dark` leaves the choice to the browser; this makes it for `light-dark()` and form controls. */
 function createSchemeOverride() {
   let before: string | undefined;
-  return (scheme: Rendering['colorScheme']): void => {
+  return (scheme: Conditions['colorScheme']): void => {
     const { style } = document.documentElement;
     if (before !== undefined) style.colorScheme = before;
     before = undefined;
@@ -124,14 +127,13 @@ const bringsStyles = (node: Node): boolean =>
     [node, ...node.querySelectorAll('*')].some((el) => el.shadowRoot !== null));
 
 export function createEmulator(): Emulator {
-  let current: Rendering = {};
+  let current: Conditions = {};
   const text = createTextSizer();
   const media = createMediaRewriter(text);
   const setScheme = createSchemeOverride();
   const setSpeed = createAnimationSpeed();
-  const query = emulatedMatchMedia(globalThis.matchMedia.bind(globalThis), (asked) =>
-    emulateQuery(asked, current),
-  );
+  const own = globalThis.matchMedia;
+  const query = emulatedMatchMedia(own.bind(globalThis), (asked) => emulateQuery(asked, current));
   globalThis.matchMedia = query.matchMedia;
 
   const isOn = (): boolean =>
@@ -152,25 +154,30 @@ export function createEmulator(): Emulator {
     if (event.target instanceof HTMLLinkElement) rewrite();
   };
 
+  const apply = (rendering: Conditions): void => {
+    const changed = JSON.stringify(rendering) !== JSON.stringify(current);
+    current = rendering;
+    if (changed) text.set(rendering);
+    // Called before and after each render: the second time finds the styles the story brought.
+    rewrite();
+    if (!changed) return;
+    if (isOn()) {
+      observer.observe(document, { childList: true, subtree: true });
+      document.addEventListener('load', onLoad, true);
+    } else {
+      observer.disconnect();
+      document.removeEventListener('load', onLoad, true);
+      media.restore();
+    }
+    setScheme(rendering.colorScheme);
+    setSpeed(rendering.animationSpeed ?? 1);
+    query.update();
+  };
   return {
-    apply(rendering) {
-      const changed = JSON.stringify(rendering) !== JSON.stringify(current);
-      current = rendering;
-      if (changed) text.set(rendering);
-      // Called before and after each render: the second time finds the styles the story brought.
-      rewrite();
-      if (!changed) return;
-      if (isOn()) {
-        observer.observe(document, { childList: true, subtree: true });
-        document.addEventListener('load', onLoad, true);
-      } else {
-        observer.disconnect();
-        document.removeEventListener('load', onLoad, true);
-        media.restore();
-      }
-      setScheme(rendering.colorScheme);
-      setSpeed(rendering.animationSpeed ?? 1);
-      query.update();
+    apply,
+    stop() {
+      apply({});
+      if (globalThis.matchMedia === query.matchMedia) globalThis.matchMedia = own;
     },
   };
 }

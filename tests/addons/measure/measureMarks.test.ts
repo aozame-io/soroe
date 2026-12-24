@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe('dragged distances', () => {
   const draw = async (scale: number, from: [number, number], to: [number, number]) => {
-    const { drawMeasured } = await import('../../../src/addons/measure/marks');
+    const { drawMeasured } = await import('#ui/page/marks');
     const marks = document.createElement('div');
     drawMeasured(marks, scale, { x: from[0], y: from[1] }, { x: to[0], y: to[1] });
     return marks;
@@ -63,7 +63,7 @@ describe('dragged distances', () => {
   });
 
   test('labels stay in the window, and off the rulers', async () => {
-    const { THICKNESS } = await import('../../../src/addons/measure/rulerSize');
+    const { THICKNESS } = await import('#ui/page/rulerSize');
     const far = await draw(1, [0, 0], [5000, 6000]);
     expect(labelsOf(far)[0]?.slice(1)).toEqual([
       `${String(innerWidth - 2)}px`,
@@ -78,7 +78,7 @@ describe('dragged distances', () => {
 });
 
 test('gaps: both elements, the lines between them, and dashes where they do not face each other', async () => {
-  const { drawGaps } = await import('../../../src/addons/measure/marks');
+  const { drawGaps } = await import('#ui/page/marks');
   const marks = document.createElement('div');
   // Below and to the right, not overlapping on either side
   drawGaps(marks, 1, boxed(new DOMRect(100, 100, 40, 20)), boxed(new DOMRect(200, 180, 60, 30)));
@@ -107,8 +107,8 @@ test('gaps: both elements, the lines between them, and dashes where they do not 
 
 describe('scales', () => {
   test('numbers stand at the pixels of the page they name, also when it is scrolled', async () => {
-    const { createScales } = await import('../../../src/addons/measure/scales');
-    const { THICKNESS } = await import('../../../src/addons/measure/rulerSize');
+    const { createScales } = await import('#ui/page/scales');
+    const { THICKNESS } = await import('#ui/page/rulerSize');
     const scales = createScales();
     expect([scales.top.type, scales.left.type]).toEqual(['button', 'button']);
     const numbers = (ruler: Element) =>
@@ -141,7 +141,7 @@ describe('scales', () => {
   });
 
   test('they mark the pointer until it leaves', async () => {
-    const { createScales } = await import('../../../src/addons/measure/scales');
+    const { createScales } = await import('#ui/page/scales');
     const scales = createScales();
     const marks = [scales.top, scales.left].map((r) => {
       const mark = r.querySelector<HTMLElement>('.at');

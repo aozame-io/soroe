@@ -1,17 +1,16 @@
-/**
- * What makes Measure a ruler: scales along the canvas, a distance measured by dragging, the gaps
- * between two elements while Alt is held, and guide lines (./guides.ts). Loaded when Measure is
- * first turned on.
- */
-import { canvasScale } from '#ui/page/scale';
-
-import { t } from '../../client/i18n';
 import { snapTo, straighten, type Point } from './geometry';
 import { createGuides } from './guides';
 import { createHint } from './hint';
 import { drawGaps, drawMeasured } from './marks';
 import { elementAt } from './overlay';
 import { RULER_CSS } from './rulerStyles';
+import { sayWith, type Say } from './say';
+/**
+ * What makes Measure a ruler: scales along the canvas, a distance measured by dragging, the gaps
+ * between two elements while Alt is held, and guide lines (./guides.ts). Loaded when Measure is
+ * first turned on.
+ */
+import { canvasScale } from './scale';
 import { createScales, rulerElement as el } from './scales';
 
 /** A pointer that moved less than this was clicking. */
@@ -19,7 +18,7 @@ const DRAG_FROM = 4;
 const SNAP = 5;
 /** Dragging in these means something else. */
 const OWN_DRAG =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [draggable="true"], [role="slider"]';
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [draggable="true"], [role="slider"], [data-soroe-tools]';
 
 export type Rulers = {
   enable: () => void;
@@ -41,7 +40,7 @@ function swallow(e: Event): void {
 }
 
 /** `setPaused(true)` while the boxes of the hovered element would be in the way. */
-export function createRulers(setPaused: (paused: boolean) => void): Rulers {
+export function createRulers(setPaused: (paused: boolean) => void, say: Say = sayWith()): Rulers {
   const host = document.createElement('div');
   host.dataset['soroeRuler'] = '';
   const root = host.attachShadow({ mode: 'open' });
@@ -66,8 +65,8 @@ export function createRulers(setPaused: (paused: boolean) => void): Rulers {
     return { x: snapTo(at.x, [left, right], reach), y: snapTo(at.y, [top, bottom], reach) };
   };
 
-  const hint = createHint();
-  const guides = createGuides({ scales, scale: () => scale, snap, onAdd: hint.dismiss });
+  const hint = createHint(say);
+  const guides = createGuides({ scales, scale: () => scale, snap, onAdd: hint.dismiss, say });
   root.append(style, marks, guides.layer, scales.top, scales.left, guides.corner, hint.el);
 
   const draw = (): void => {
@@ -186,11 +185,11 @@ export function createRulers(setPaused: (paused: boolean) => void): Rulers {
       listening = new AbortController();
       const { signal } = listening;
       const capture = { signal, capture: true };
-      scales.top.ariaLabel = t('Horizontal ruler: add a vertical guide');
-      scales.left.ariaLabel = t('Vertical ruler: add a horizontal guide');
+      scales.top.ariaLabel = say('Horizontal ruler: add a vertical guide');
+      scales.left.ariaLabel = say('Vertical ruler: add a horizontal guide');
       for (const ruler of [scales.top, scales.left])
-        ruler.title = t('Click to add a guide, or drag one out');
-      guides.corner.title = t('Remove all guides');
+        ruler.title = say('Click to add a guide, or drag one out');
+      guides.corner.title = say('Remove all guides');
       guides.corner.ariaLabel = guides.corner.title;
       hint.label();
       document.body.append(host);

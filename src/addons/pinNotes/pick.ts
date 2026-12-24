@@ -1,6 +1,7 @@
+import { createHoverOverlay, elementAt, px } from '#ui/page/overlay';
+
 /** Points at an element to pin a note to. Loaded when first used. */
 import { t } from '../../client/i18n';
-import { createHoverOverlay, elementAt, px } from '../measure/overlay';
 import { nameOf, selectorOf, textOf } from './selector';
 import type { Target } from './shared';
 

@@ -3,7 +3,7 @@
  * devtools addon): its margin (orange), border (yellow), padding (green) and content (blue) boxes,
  * like the browser's inspector, with a label next to them.
  */
-import { canvasScale } from '#ui/page/scale';
+import { canvasScale } from './scale';
 
 const COLORS = {
   margin: 'rgb(246 178 107 / 55%)',
@@ -61,6 +61,15 @@ export const formatSides = (s: Sides): string =>
   s.top === s.right && s.right === s.bottom && s.bottom === s.left
     ? px(s.top)
     : `${px(s.top)} ${px(s.right)} ${px(s.bottom)} ${px(s.left)}`;
+
+/** What Measure says: the size of an element, and each of its boxes. */
+export function describeBoxes(target: Element, { margin, border, padding }: BoxSides): string {
+  const r = target.getBoundingClientRect();
+  return [
+    `${target.tagName.toLowerCase()}  ${px(r.width)} × ${px(r.height)}`,
+    `margin ${formatSides(margin)}  border ${formatSides(border)}  padding ${formatSides(padding)}`,
+  ].join('\n');
+}
 
 type Overlay = { el: HTMLElement; draw: (target: Element | null) => void };
 
@@ -133,16 +142,19 @@ function createOverlay(options: HoverOptions): Overlay {
   return { el, draw };
 }
 
-const isRuler = (el: Element): boolean => el instanceof HTMLElement && 'soroeRuler' in el.dataset;
+/** Buttons of the app that turn the tools on: an element with this, and all in it. */
+export const TOOLS = '[data-soroe-tools]';
+const isOurs = (el: Element): boolean => el.closest(`[data-soroe-ruler], ${TOOLS}`) !== null;
 
 /**
- * The element at a point, also inside open shadow roots. The rulers are not part of the story: there
- * is nothing at a point that they cover, or what is below them with `through`.
+ * The element at a point, also inside open shadow roots. The rulers and the buttons of the tools are
+ * not part of what is looked at: there is nothing at a point that they cover, or what is below them
+ * with `through`.
  */
 export function elementAt(x: number, y: number, through = false): Element | null {
   let found = document.elementFromPoint(x, y);
-  if (found !== null && isRuler(found))
-    found = through ? (document.elementsFromPoint(x, y).find((el) => !isRuler(el)) ?? null) : null;
+  if (found !== null && isOurs(found))
+    found = through ? (document.elementsFromPoint(x, y).find((el) => !isOurs(el)) ?? null) : null;
   while (found?.shadowRoot) {
     const inner = found.shadowRoot.elementFromPoint(x, y);
     if (inner === null || inner === found) break;
@@ -177,7 +189,7 @@ export function createHoverOverlay(options: HoverOptions): HoverOverlay {
   const onFocus = (e: FocusEvent): void => {
     const [target] = e.composedPath();
     if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
-    if (e.target instanceof Element && isRuler(e.target)) return;
+    if (e.target instanceof Element && isOurs(e.target)) return;
     last = target;
     redraw();
   };

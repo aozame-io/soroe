@@ -140,6 +140,7 @@
     "#ui/jsx": "./packages/ui/jsx/soroe.ts",
     "#ui/*": "./packages/ui/src/*.ts",
     "#ui/page/*": "./packages/ui/page/*.ts",
+    "#ui/picture/*": "./packages/ui/picture/*.ts",
     "#ui/*.css": "./packages/ui/src/*.css",
     "#ui/*.woff2": "./packages/ui/src/*.woff2",
     "#vendor/*": "./vendor/*"
@@ -158,6 +159,9 @@
     "!packages/ui/jsx/index.ts",
     "!packages/ui/jsx/runtime.{hono,react}.ts",
     "packages/ui/page",
+    "!packages/ui/page/{index,look,measure,pick}.ts",
+    "packages/ui/picture",
+    "!packages/ui/picture/{index,picture}.ts",
     "packages/ui/src",
     "vendor",
     "/LICENSE",

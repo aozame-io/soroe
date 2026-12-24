@@ -43,6 +43,7 @@
 }
 
 .menu-item {
+  box-sizing: border-box;
   display: flex;
   gap: var(--soroe-space-m);
   align-items: center;
