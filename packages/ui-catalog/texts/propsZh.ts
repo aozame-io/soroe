@@ -158,10 +158,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '名字就写在旁边：屏幕阅读器不必读两遍。',
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
     '这是什么，供屏幕阅读器使用。较长的内容可用键盘滚动。',
-  'What is copied.': '要复制的内容。',
   'Else `Copy`.': '省略时为 `Copy`。',
   'Shown, and said, once it is done: `Copied`.': '完成后显示并朗读的文字：`Copied`。',
-  'When the browser does not allow it.': '浏览器不允许时。',
   'The least width of a column. As many as fit stand next to each other.':
     '列的最小宽度。能放下几列就并排几列。',
   'What changes in it is read at once. Keep it on the page while it is empty.':
@@ -1711,4 +1709,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': '按下按钮或 Escape 时调用。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '按钮的名称，代替 `Send` 和 `Cancel`。',
+  'The text that is copied.': '要复制的文本。',
+  'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
+    '要复制的图片：文件、地址，或生成文件的函数。会以 PNG 格式复制。如果同时传入 `text`，粘贴的地方会使用它能显示的那一个。',
+  'Told when it is on the clipboard.': '放进剪贴板后调用。',
+  'Told what the browser said when nothing was copied, and what that means: `denied`, `unsupported` or `failed`. The words are shown here already.':
+    '没能复制时，接收浏览器返回的错误和它的原因：`denied`、`unsupported` 或 `failed`。原因的文字已由此组件显示。',
+  "Other words for the reasons: `{ unsupported: 'Select the address and copy it.' }`.":
+    "替换各个原因的文字：`{ unsupported: 'Select the address and copy it.' }`。",
+  'Asks for the best the device can do, such as GPS. It takes longer and uses more of the battery.':
+    '使用设备最精确的方式，例如 GPS。需要更长时间，也更耗电。',
+  'How many seconds it may take after the person allowed it: 15.':
+    '用户允许之后最多等待多少秒：15。',
+  'Takes a location that is at most so many seconds old, without measuring again: 0.':
+    '如果已有不早于这个秒数的位置，就直接使用，不再重新测量：0。',
+  'Another way to find it, in place of the browser: for a test, or for an app in a shell of its own.':
+    '代替浏览器获取位置的方式：用于测试，或运行在自有外壳中的应用。',
+  'Told where the device is. Nothing is sent: the app decides what to do with it.':
+    '接收设备的位置。不会发送到任何地方，如何使用由应用决定。',
+  'Told why there is no location. The words are shown here already.':
+    '接收没有得到位置的原因。原因的文字已由此组件显示。',
+  "Other words for the reasons: `{ denied: 'Type your address below.' }`.":
+    "替换各个原因的文字：`{ denied: 'Type your address below.' }`。",
+  'Else `Use current location`.': '省略时为 `Use current location`。',
+  'Said to screen readers once it is found: `Location found`.':
+    '找到之后屏幕阅读器读出的文字：`Location found`。',
+  'As in `Button`.': '与 `Button` 相同。',
 };

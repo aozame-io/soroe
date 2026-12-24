@@ -4,7 +4,7 @@
 
 ## 何かをする {#do-something}
 
-- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`: [ボタン](./buttons.md)
+- `Button`、`ButtonLink`、`ButtonGroup`、`IconButton`、`ToggleButton`、`CopyButton`、`useCopy`: [ボタン](./buttons.md)
 - `Menu`（操作の一覧が開くボタン）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-list-of-actions)
 - `CommandPalette`（すべての操作を名前で探す）: [メニュー、ダイアログ、ポップオーバー](./overlays.md#all-actions-by-name)
 - `Tool`、`ToolButton`、`ToolMenu`、`ToolSelect`、`ToolSeparator`: [ツールバー](./toolbars.md)
@@ -21,6 +21,7 @@
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`: [絵文字ピッカー](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
+- `LocationButton`、`useCurrentLocation`: [現在地](./location.md)
 
 ## 選ぶ {#choose-something}
 
@@ -82,4 +83,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: f6e2a6dcd8df -->
+<!-- translated from: 5a61c5a310c4 -->

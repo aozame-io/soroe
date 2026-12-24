@@ -8,6 +8,7 @@ import { enCalc, type CalcWords } from './wordsCalc';
 import { enChat, type ChatWords } from './wordsChat';
 import { enCrop, type CropWords } from './wordsCrop';
 import { enDashboard, type DashboardWords } from './wordsDashboard';
+import { enDevice, type DeviceWords } from './wordsDevice';
 import { enDownloads, type DownloadWords } from './wordsDownloads';
 import { enEmoji, type EmojiWords } from './wordsEmoji';
 import { errorsEn, type ErrorWords } from './wordsErrors';
@@ -29,6 +30,7 @@ export type Words = ChatWords &
   VoiceWords &
   MusicWords &
   DashboardWords &
+  DeviceWords &
   DownloadWords &
   FileWords &
   MediaWords &
@@ -168,6 +170,7 @@ export const en: Words = {
   ...enMusic,
   ...enFiles,
   ...enDashboard,
+  ...enDevice,
   ...enDownloads,
   ...enMedia,
   ...enVideo,

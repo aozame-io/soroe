@@ -5,6 +5,7 @@ import { jaCalc } from './wordsCalc';
 import { jaChat } from './wordsChat';
 import { jaCrop } from './wordsCrop';
 import { jaDashboard } from './wordsDashboard';
+import { jaDevice } from './wordsDevice';
 import { jaDownloads } from './wordsDownloads';
 import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
@@ -28,6 +29,7 @@ export const ja: Words = {
   ...jaMusic,
   ...jaFiles,
   ...jaDashboard,
+  ...jaDevice,
   ...jaDownloads,
   ...jaMedia,
   ...jaVideo,

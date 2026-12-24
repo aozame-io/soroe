@@ -236,6 +236,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Text with links and mentions', have: 'ChatText' },
     { title: 'Mention people in a field', have: 'ChatMentions' },
     { title: 'Voice recording', have: 'Recorder' },
+    { title: 'Button for the current location', have: 'LocationButton' },
     { title: 'Voice conversation', have: 'VoiceCall' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'List that loads more', have: 'List' },
