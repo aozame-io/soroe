@@ -7,6 +7,8 @@ import { jaFiles } from './files/wordsJa';
 import { zhFiles } from './files/wordsZh';
 import { jaSettings } from './settings/wordsJa';
 import { zhSettings } from './settings/wordsZh';
+import { jaAssistant } from './wordsAssistantJa';
+import { zhAssistant } from './wordsAssistantZh';
 import { jaCharts } from './wordsChartsJa';
 import { zhCharts } from './wordsChartsZh';
 import { jaDashboard } from './wordsDashboardJa';
@@ -28,6 +30,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...ja,
     ...jaShow,
     ...jaCharts,
+    ...jaAssistant,
     ...jaMaps,
     ...jaMarkdown,
     ...jaSettings,
@@ -41,6 +44,7 @@ const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     ...zh,
     ...zhShow,
     ...zhCharts,
+    ...zhAssistant,
     ...zhMaps,
     ...zhMarkdown,
     ...zhSettings,

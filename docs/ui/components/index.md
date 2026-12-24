@@ -17,6 +17,8 @@ also has a table of the props, made from the source.
 - `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 - `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)
+- `ChatReasoning`, `ChatTool`, `ChatSources`, `ChatBranch`, `ChatFeedback`, `ChatEdit`:
+  [Chat with an assistant](./assistant.md)
 - `ConversationList`, `ChatReactions`, `ReactionButton`, `ChatQuote`, `ChatReplies`, `ChatReceipt`, `ChatTyping`, `ChatDivider`, `ChatEvent`, `ChatText`, `ChatMentions`: [Messaging](./messaging.md)
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)

@@ -144,6 +144,7 @@ export {
 } from './lib/chat';
 export { ChatAttachment, type ChatAttachmentProps } from './lib/chatAttachment';
 export { ChatInput, type ChatInputProps } from './lib/chatInput';
+export * from './lib/indexAssistant';
 export * from './lib/indexVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';

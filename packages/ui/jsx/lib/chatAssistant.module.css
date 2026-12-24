@@ -1,0 +1,184 @@
+/* One line that opens what is folded away below it: a thought, the pages of an answer, a tool */
+.line {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-m);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  list-style: none;
+  border-radius: var(--soroe-radius-m);
+}
+
+.line::-webkit-details-marker {
+  display: none;
+}
+
+summary.line {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+summary.line:hover {
+  color: var(--soroe-text);
+}
+
+summary.line:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.line > svg,
+.line > span > svg {
+  flex: none;
+}
+
+.arrow {
+  display: inline-flex;
+  transition: rotate var(--soroe-motion-fast);
+}
+
+.arrow:dir(rtl) {
+  scale: -1 1;
+}
+
+.fold[open] > summary > .arrow {
+  rotate: 90deg;
+}
+
+.fold[open] > summary > .arrow:dir(rtl) {
+  rotate: -90deg;
+}
+
+/* A thought that is still coming in: the line breathes. The token stops it where motion is not wanted */
+.is-coming {
+  animation: soroe-chat-coming var(--soroe-motion-loop) ease-in-out infinite alternate;
+}
+
+@keyframes soroe-chat-coming {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.thought {
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  margin-block: var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  overflow-wrap: anywhere;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-m);
+}
+
+.tool {
+  box-sizing: border-box;
+  max-width: 100%;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.tool:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.tool .line {
+  padding-inline: var(--soroe-space-l);
+}
+
+.tool summary.line {
+  width: auto;
+}
+
+/* Inside the frame of the tool, along its corners */
+.tool summary.line:focus-visible {
+  outline-offset: -1px;
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+}
+
+.is-done .mark {
+  color: var(--soroe-success);
+}
+
+.is-failed .mark,
+.is-denied .mark {
+  color: var(--soroe-danger);
+}
+
+/* A long name wraps, so that the state stays inside. It is often the name of a function, without spaces */
+.name {
+  min-width: 0;
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.inside {
+  padding: var(--soroe-space-s) var(--soroe-space-l) var(--soroe-space-l);
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--soroe-border);
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-m);
+  padding: var(--soroe-space-m) var(--soroe-space-l) var(--soroe-space-l);
+  border-top: 1px solid var(--soroe-border);
+}
+
+.question {
+  margin: 0;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-xs);
+  padding-inline-start: var(--soroe-space-2xl);
+  margin-block: var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
+}
+
+.sources a {
+  color: var(--soroe-accent-text);
+  overflow-wrap: anywhere;
+  border-radius: var(--soroe-radius-s);
+}
+
+.sources a:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.site {
+  margin-inline-start: var(--soroe-space-s);
+  color: var(--soroe-text-muted);
+}
