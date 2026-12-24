@@ -1170,6 +1170,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
+  'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
   'The name of the files that are downloaded, without `.drawio`.':
     '下载文件的名称，不含 `.drawio`。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':

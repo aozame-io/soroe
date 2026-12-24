@@ -119,6 +119,40 @@ export default function OpenPlan() {
 
 不用鼠标时，先选中图形，再在格式面板的“所在容器”中选择容器。这个面板还可以折叠容器，并设置标题的位置和大小，以及标题以外区域的颜色。容器的大小不会随其中的内容变化，空间不够时请自行放大。
 
+## 图片 {#pictures}
+
+可以粘贴图片，把图片文件拖放到图上，或在图形列表中点按“文件中的图片”。支持 PNG、JPEG、GIF、WebP、AVIF 和 SVG。大于 400 像素的图片在页面上会缩小显示，但会原样存入文件，所以大图片会让文件变大。图片的文字显示在图片下方。
+
+## 自己的图形 {#shapes-of-your-own}
+
+图形列表下方的“我的图形”可以保存常用的内容。在页面上选中内容（也可以是多个图形和它们之间的线），然后点按加号按钮。保存的内容和其他图形一样，点按或拖动即可放到页面上。旁边的菜单可以打开和下载图形库，也就是 diagrams.net 用来保存图形的 `.xml` 文件。
+
+如果应用不保存这些图形，关闭页面后它们就会消失。保存的方法如下：
+
+```tsx file=src/OwnShapes.tsx
+import { DiagramEditor, type OwnShape } from '@soroe/diagram/react';
+import { useState } from 'react';
+
+const KEY = 'my-shapes';
+const saved = (): OwnShape[] => JSON.parse(localStorage.getItem(KEY) ?? '[]') as OwnShape[];
+
+export default function OwnShapes() {
+  const [shapes, setShapes] = useState<readonly OwnShape[]>(saved);
+  return (
+    <DiagramEditor
+      label="Sign-in flow"
+      ownShapes={shapes}
+      onOwnShapesChange={(next) => {
+        localStorage.setItem(KEY, JSON.stringify(next));
+        setShapes(next);
+      }}
+    />
+  );
+}
+```
+
+在应用或脚本中，可以用 `readLibrary` 和 `writeLibrary` 读写图形库文件。
+
 ## 查找与总览 {#finding-your-way}
 
 在图上按 Ctrl+F 或点按“查找文字”，可以在所有页面的文字中查找，不区分大小写。Enter 转到下一个，Shift+Enter 转到上一个，Esc 关闭查找。隐藏或锁定的内容不会被找到。
@@ -186,10 +220,10 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 ## 尚未提供 {#not-here-yet}
 
-绕开其他图形的线、图形库、PNG 和 PDF，以及多人协作。
+绕开其他图形的线、云服务的图标、PNG 和 PDF，以及多人协作。
 
 ## 属性 {#props}
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: aae5930e8e75 -->
+<!-- translated from: d124508dbb09 -->
