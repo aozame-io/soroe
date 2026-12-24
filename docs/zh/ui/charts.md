@@ -63,6 +63,8 @@ Preact 从 `@soroe/charts/preact` 导入，hono/jsx 从 `@soroe/charts/hono` 导
 获取数据期间，给图表传入 `loading`。还没有任何行时，文字会显示在图表的位置上，高度相同，所以数据到达时周围不会移动。已有的行会保留，文字显示在下方。
 `error` 说明什么没有获取到，传入 `onRetry` 后会显示重试按钮。`empty` 用于没有内容可显示的时候。
 
+下面的 `DonutChart`、`BarList` 和 `Heatmap` 也接受这四个属性。`Sparkline` 没有：请用它旁边的文字来说明。
+
 ## 柱状图 {#bars}
 
 `BarChart` 比较数量。两个或更多系列在每组中并排。除上面的属性外，它还接受 `stacked`。
@@ -360,4 +362,4 @@ export default function Profit() {
 散点图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
 世界地图在 [`@soroe/maps`](./maps.md) 中。
 
-<!-- translated from: 81daf5134bf3 -->
+<!-- translated from: feba72a1b30f -->

@@ -1,3 +1,7 @@
+.list {
+  min-width: 0;
+}
+
 .bars {
   display: grid;
   gap: var(--soroe-space-l);

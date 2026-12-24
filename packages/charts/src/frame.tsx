@@ -18,7 +18,7 @@ import {
 } from './data';
 import { Numbers } from './numbers';
 import { placeOf, type Scale } from './scale';
-import { isShown, stateOf } from './state';
+import { busyOf, isShown, stateOf } from './state';
 import { useQuiet } from './useQuiet';
 
 // The chart colors, which are no class
@@ -116,7 +116,7 @@ export function Frame({
   const about = {
     className: cx(s['chart'], className),
     'aria-label': label,
-    'aria-busy': isShown(own.loading) && !isShown(own.error) ? ('true' as const) : undefined,
+    'aria-busy': busyOf(own),
     style: styleOf({ '--plot-height': `${height}px` }),
   };
   if (!hasRows && (state !== null || isShown(empty)))

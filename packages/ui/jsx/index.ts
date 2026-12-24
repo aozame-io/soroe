@@ -66,7 +66,7 @@ export {
   type ToolProps,
 } from './toolbar';
 export { ToolSelect, type ToolSelectProps } from './toolSelect';
-export type { TreeRow } from './tree';
+export type { TreeRow } from './treeRowView';
 export type { TreeItem } from './treeNav';
 export type { ListItem } from './listNav';
 export { UiProvider, type UiProviderProps } from './lib/provider';

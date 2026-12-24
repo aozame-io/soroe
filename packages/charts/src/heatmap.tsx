@@ -13,6 +13,7 @@ import {
   type ChartFormat,
 } from './data';
 import { Numbers } from './numbers';
+import { busyOf, isShown, stateOf, type StateProps } from './state';
 import { useQuiet } from './useQuiet';
 
 // The chart colors, which are no class
@@ -26,7 +27,7 @@ export type HeatmapRow = {
   values: readonly (number | null)[];
 };
 
-export type HeatmapProps = {
+export type HeatmapProps = StateProps & {
   /** What the chart shows, in a few words: its name for screen readers, and the caption of its table. */
   label: string;
   /** The names of the columns, from start to end: the hours of a day. */
@@ -73,10 +74,26 @@ export function Heatmap({
   rowLabel,
   tableLabel,
   className,
+  empty,
   ...own
 }: HeatmapProps) {
   const locale = useLocale(own.locale);
   const figureRef = useQuiet(s['is-quiet']);
+  const isNone = rows.length === 0 || columns.length === 0;
+  const state = stateOf(own, isNone);
+  const about = {
+    className: cx(s['heatmap'], className),
+    'aria-label': label,
+    'aria-busy': busyOf(own),
+    style: styleOf({ '--mark': colorOf(color, 0), '--columns': String(columns.length) }),
+  };
+  if (isNone && (state !== null || isShown(empty)))
+    return (
+      <figure ref={figureRef} {...about}>
+        {state ?? empty}
+      </figure>
+    );
+
   const write = writerOf(locale, format);
   const values = rows.map((row) =>
     columns.map((_, at) => {
@@ -92,12 +109,7 @@ export function Heatmap({
     namedEvery(columns.length, NAMES / 2),
   ];
   return (
-    <figure
-      ref={figureRef}
-      className={cx(s['heatmap'], className)}
-      aria-label={label}
-      style={styleOf({ '--mark': colorOf(color, 0), '--columns': String(columns.length) })}
-    >
+    <figure ref={figureRef} {...about}>
       <div className={s['plot']} aria-hidden="true">
         {rows.map(({ label: name }, row) => (
           // oxlint-disable-next-line react/no-array-index-key -- two rows may have the same name
@@ -151,6 +163,7 @@ export function Heatmap({
         series={columns.map((name, at) => ({ key: String(at), label: name }))}
         {...{ label, tableLabel, locale, values, write }}
       />
+      {state}
     </figure>
   );
 }

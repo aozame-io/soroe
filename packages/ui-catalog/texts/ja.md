@@ -5,6 +5,7 @@
 - 並び順はアプリが決める。ピン留めした会話を先に、その次に新しい順で渡す
 - 行はボタンで、`href` を渡すとリンクになる。アイコンと丸の意味は、読み上げソフトには言葉で伝わる
 - 会話に対する操作は、`Menu` にして `actions` に入れる
+- `loading` と `error` の表示は、会話の代わりに出る。すでに会話があれば、その下に出る
 
 ## components-conversationlist--actions
 
@@ -13,6 +14,14 @@
 ## components-conversationlist--nothing
 
 最初の会話を始める前や、検索で見つからなかったとき。
+
+## components-conversationlist--loading
+
+会話を取ってきている間です。
+
+## components-conversationlist--failure
+
+すでにある会話は残ります。`onRetry` を渡すと、やり直すボタンが出ます。
 
 ## components-datatable--load-more-button
 
@@ -1481,6 +1490,11 @@ HTML を独立したページとして、その高さのまま見せる。
 - ページの行き先を並べるだけなら `NavList`
 - 行の中身は `children` で描ける。リンクやボタンを置くと、Enter で最初の 1 つが押される
 - 何千行あってもよい。見える分を先に出し、残りはすぐ後から足す。ページ内検索でも見つかる
+- 開いたときに中身を取ってくるフォルダでは、項目の `loading` と `error` で様子を伝える
+
+## components-tree--on-demand
+
+開いたときに中身を取ってくるフォルダです。`onExpand` には、開いたフォルダの id が渡ります。中身が届くまでは `children: []` と `loading` を、取ってこられなかったときは `error` を渡します。失敗を伝える行へは矢印キーで行けて、そこで Enter を押すと `onRetryItem` が呼ばれます。
 
 ## components-treeselect
 
@@ -1892,6 +1906,10 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 
 `total` で真ん中に別のものを出し、`color` で色を選びます。ここでは目標までの割合です。
 
+## charts-donutchart--loading
+
+数を取ってきている間は、輪が入る場所に `loading` の言葉が同じ高さで出ます。
+
 ## charts-barlist
 
 順位を見せます。名前と数が並び、それぞれの下に比べるための棒が付きます。
@@ -1904,6 +1922,10 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 
 `max` を 1 にすると、棒の長さは線全体に対する割合になります。名前に `Link` を渡すと、その行のページへ行けます。
 
+## charts-barlist--failure
+
+`error` で何が届かなかったかを伝えます。`onRetry` を渡すと、やり直すボタンが出ます。
+
 ## charts-heatmap
 
 2 つのものが交わる所を色で見せます。曜日と時間ごとの注文や、何週目に何人が戻ってきたかなどです。
@@ -1915,6 +1937,10 @@ PDF ではないファイルです。「もう一度試す」ボタンが出ま�
 ## charts-heatmap--percent
 
 0 から 100% までの割合を、チャートの色の別の 1 つで見せます。最初に買ってから何か月後にも注文している人の割合です。
+
+## charts-heatmap--loading
+
+新しい数を取ってきている間も、すでに出ている数は残ります。言葉はその下に出ます。
 
 ## components-dashboard
 

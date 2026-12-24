@@ -818,7 +818,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Told the `id` of the one that is pressed.': '传入被按下的对话的 `id`。',
   'At the end of a row: a `Menu` to pin it, mute it or leave.':
     '放在行末的内容：用于置顶、静音或退出的 `Menu`。',
-  'Shown when there are none: an `Empty`.': '没有对话时显示的内容：`Empty`。',
+  'Shown when there are none, and nothing is loading or failed: an `Empty`.':
+    '没有对话，并且既不在加载也没有失败时显示的内容：`Empty`。',
   'The day, or that what follows is new: `Today`, `New messages`.':
     '日期，或说明之后是新消息的文字。例如：`Today`、`New messages`',
   'What follows has not been read yet: the line is in the accent color.':
@@ -1456,6 +1457,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '传入后，不在上传中的文件可以从列表中移除。',
   'The numbers are on their way: `true`, or the words to say it with. With no rows yet, the words are where the plot will be, as high as it. With some, they stay, and the words are below.':
     '正在获取数据：传入 `true`，或用来说明的文字。还没有行时，文字显示在图表的位置上，高度相同。已有的行会保留，文字显示在下方。',
+  'What is in it is on its way: `true`, or the words to say it with. It shows inside while the item is open, after the `children` that are there. Give an item that was never opened `children: []`.':
+    '正在获取里面的内容：传入 `true`，或用来说明的文字。项目展开时显示在里面，位于已有的 `children` 之后。从未展开过的项目请传入 `children: []`。',
+  'What is in it could not be fetched: the sentence for the user. It counts before `loading`.':
+    '里面的内容没有获取到时写给用户的句子。优先于 `loading`。',
+  'Shows `Try again` beside the `error` of an item, and gets its id when it is pressed.':
+    '在项目的 `error` 旁边显示 `Try again`，按下时收到该项目的 id。',
+  'Gets what is open then, and the item that was opened or closed: to fetch what is in it.':
+    '收到此后展开的项目，以及刚展开或收起的项目，可用来获取里面的内容。',
+  'The numbers are on their way: `true`, or the words to say it with. What is already there stays, and the words are below.':
+    '正在获取数据：传入 `true`，或用来说明的文字。已有的内容会保留，文字显示在下方。',
+  'What shows when there are no numbers, and nothing is loading or failed.':
+    '没有数据，并且既不在加载也没有失败时显示的内容。',
   'The numbers could not be fetched: the sentence for the user. It counts before `loading`.':
     '数据没有获取到时写给用户的句子。优先于 `loading`。',
   'What shows in place of the plot when there is no row, and nothing is loading or failed.':

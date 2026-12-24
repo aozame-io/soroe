@@ -176,3 +176,23 @@ describe('a field that chooses from a tree', () => {
     expect(button.className).toContain('is-invalid');
   });
 });
+
+describe('folders that are fetched when they are opened', () => {
+  const items = [{ id: 'docs', title: 'Docs', children: [], error: 'No answer.' }];
+  test.each([true, false])('says once what was opened, with leavesOnly %p', async (leavesOnly) => {
+    const [onExpand, onRetryItem, onChange] = [mock(), mock(), mock()];
+    const more = { items, leavesOnly, onExpand, onRetryItem, onChange };
+    draw(ui.TreeSelect, { ...BASE, ...more, value: undefined });
+    await open();
+    row('Docs').focus();
+    if (leavesOnly) row('Docs').click();
+    else
+      row('Docs').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await flush(60);
+    expect(onExpand.mock.calls).toEqual([[['docs'], 'docs']]);
+    expect(one('[role="status"]').textContent.trim()).toBe('Docs: No answer.');
+    row('No answer.').querySelector('button')?.click();
+    expect(onRetryItem.mock.calls).toEqual([['docs']]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

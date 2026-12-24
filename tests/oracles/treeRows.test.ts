@@ -5,6 +5,8 @@
  *   round n:  the same rows as the same objects, and more of them
  *   the end:  every row that shows, from top to bottom
  *
+ * An open folder whose content did not come has one more row at its end, which says so.
+ *
  * The rows that show are worked out here from the tree as it was made, not with the code under test.
  */
 import { describe, expect } from 'bun:test';
@@ -27,11 +29,12 @@ const rowsOf = (parts: Part<View>[]): string[] =>
 const total = (parts: Part<View>[]): number =>
   flat(parts).reduce<number>((sum, part) => sum + (typeof part === 'number' ? part : 1), 0);
 
-/** `folders` items with `files` each. */
-const treeOf = (folders: number, files: number): TreeItem[] =>
+/** `folders` items with `files` each. What is in the `failed` ones did not all come. */
+const treeOf = (folders: number, files: number, failed: number[]): TreeItem[] =>
   Array.from({ length: folders }, (_, f) => ({
     id: `f${String(f)}`,
     title: `folder ${String(f)}`,
+    error: failed.includes(f) ? 'No answer.' : undefined,
     children: Array.from({ length: files }, (__, i) => ({
       id: `f${String(f)}/${String(i)}`,
       title: `file ${String(i)}`,
@@ -46,25 +49,35 @@ describe('the rows of a tree', () => {
       folders: integer({ min: 0, max: 60 }),
       files: integer({ min: 0, max: 30 }),
       open: uniqueArray(integer({ min: 0, max: 59 }), { maxLength: 60 }),
+      failed: uniqueArray(integer({ min: 0, max: 59 }), { maxLength: 10 }),
       at: integer({ min: 0, max: 59 }),
     }),
     edges: [
-      { folders: 0, files: 0, open: [], at: 0 },
-      { folders: 1, files: 0, open: [0], at: 0 },
-      { folders: 60, files: 30, open: Array.from({ length: 60 }, (_, i) => i), at: 59 },
-      { folders: 60, files: 30, open: [59], at: 0 },
+      { folders: 0, files: 0, open: [], failed: [], at: 0 },
+      { folders: 2, files: 0, open: [0], failed: [0, 1], at: 0 },
+      { folders: 1, files: 0, open: [0], failed: [], at: 0 },
+      {
+        folders: 60,
+        files: 30,
+        open: Array.from({ length: 60 }, (_, i) => i),
+        failed: [0, 59],
+        at: 59,
+      },
+      { folders: 60, files: 30, open: [59], failed: [59], at: 0 },
     ],
-    check: async ({ folders, files, open, at }) => {
+    check: async ({ folders, files, open, failed, at }) => {
       const expected: string[] = [];
       for (let f = 0; f < folders; f += 1) {
         expected.push(`f${String(f)}`);
         for (let i = 0; i < files && open.includes(f); i += 1)
           expected.push(`f${String(f)}/${String(i)}`);
+        if (open.includes(f) && failed.includes(f)) expected.push(`failed:f${String(f)}`);
       }
       const rows = createTreeRows<TreeItem, View>();
       const shown = rows.shown(
-        treeOf(folders, files),
+        treeOf(folders, files, failed),
         open.map((f) => `f${String(f)}`),
+        ({ error }) => error !== undefined,
       );
       const current = `f${String(at)}`;
       const draw = () =>

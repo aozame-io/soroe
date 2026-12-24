@@ -10,11 +10,13 @@ import { lookOf, type LookProps } from '../look';
 import { Tree } from '../tree';
 import type { TreeItem } from '../treeNav';
 import { useWords } from './context';
+import { FolderNotes } from './folderNotes';
 import { FormValue } from './formValue';
 import { VisuallyHidden } from './layout';
 import { LoadLine } from './loadParts';
 import { loadState, type LoadProps } from './loadState';
 import { AUTO, holdPopover } from './popup';
+import { useTreeLines } from './treeLines';
 import { findInTree } from './treePath';
 
 import f from '../../src/field.module.css';
@@ -34,6 +36,10 @@ export type TreeSelectProps = LookProps &
     /** The id of what is chosen. */
     value: string | undefined;
     onChange: (value: string) => void;
+    /** Gets what is open then, and the item that was opened or closed: to fetch what is in it. */
+    onExpand?: ((expanded: string[], id: string) => void) | undefined;
+    /** Shows `Try again` beside the `error` of an item, and gets its id when it is pressed. */
+    onRetryItem?: ((id: string) => void) | undefined;
     /** Shown while nothing is chosen: `Choose a folder`. */
     placeholder: string;
     /** Only an item that holds no others can be chosen. One that does opens and closes. */
@@ -53,6 +59,7 @@ export function TreeSelect(props: TreeSelectProps) {
     value,
     onChange,
     placeholder,
+    onExpand,
     leavesOnly = false,
     name,
     invalid = false,
@@ -67,8 +74,17 @@ export function TreeSelect(props: TreeSelectProps) {
   const state = loadState(useWords(), props);
   const popupRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const lines = useTreeLines(props.onRetryItem);
   const chosen = findInTree(items, value);
   const [expanded, setExpanded] = useState<readonly string[]>(() => chosen?.above ?? []);
+  const openRef = useRef(expanded);
+  const expand = (next: string[], at: string): void => {
+    // A press on a folder comes as a choice and as an opening: once is enough
+    if (openRef.current.includes(at) === next.includes(at)) return;
+    openRef.current = next;
+    setExpanded(next);
+    onExpand?.(next, at);
+  };
   useEffect(
     () =>
       popupRef.current === null ? undefined : holdPopover(popupRef.current, 'start', setIsOpen),
@@ -88,8 +104,9 @@ export function TreeSelect(props: TreeSelectProps) {
   const choose = (next: string): void => {
     const isFolder = findInTree(items, next)?.item.children !== undefined;
     if (leavesOnly && isFolder) {
-      setExpanded(
+      expand(
         expanded.includes(next) ? expanded.filter((one) => one !== next) : [...expanded, next],
+        next,
       );
       return;
     }
@@ -127,13 +144,17 @@ export function TreeSelect(props: TreeSelectProps) {
           label={props['aria-label'] ?? placeholder}
           items={items}
           expanded={expanded}
-          onExpand={(next) => setExpanded(next)}
+          onExpand={expand}
           selected={value}
           onSelect={choose}
           aria-busy={state.busy}
+          lines={lines}
         />
         <LoadLine state={state} onRetry={props.onRetry} />
-        <VisuallyHidden status>{isOpen ? state.said : null}</VisuallyHidden>
+        <VisuallyHidden status>
+          {isOpen ? state.said : null}
+          {isOpen ? <FolderNotes items={items} expanded={expanded} /> : null}
+        </VisuallyHidden>
       </div>
       <FormValue name={name} value={value ?? ''} disabled={disabled} />
     </span>

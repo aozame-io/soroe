@@ -224,6 +224,8 @@ export default function MoveTo() {
 }
 ```
 
+開いたときに中身を取ってくるフォルダも、[`Tree` と同じ](./data.md#folders-that-are-fetched-when-they-are-opened)書き方で置けます。`onExpand` と `onRetryItem`、それに項目の `loading` と `error` を使います。
+
 <!-- props: TreeSelect -->
 
 ## いつも開いている一覧 {#a-list-that-is-always-open}
@@ -391,4 +393,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-<!-- translated from: 72a9e29b93d3 -->
+<!-- translated from: 22d3331bcc8b -->

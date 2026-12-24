@@ -31,6 +31,23 @@ describe('the list of conversations', () => {
     time: '10:46',
     text: 'Lunch?',
   };
+  test('says that it is on its way or did not come, in place of the rows or below them', () => {
+    const base = { label: 'Talks', empty: 'No talks yet' };
+    const status = (): string => one('[role="status"]').textContent;
+    draw(ui.ConversationList, { ...base, items: [], loading: true });
+    expect([all('ul').length, status()]).toEqual([0, 'Loading']);
+    draw(ui.ConversationList, { ...base, items: [trip], loading: true });
+    expect(named('Talks').getAttribute('aria-busy')).toBe('true');
+    expect(named('Talks').nextElementSibling?.textContent).toBe('Loading');
+    const onRetry = mock();
+    draw(ui.ConversationList, { ...base, items: [], loading: true, error: 'No answer.', onRetry });
+    expect(status()).toBe('No answer.');
+    one('button').click();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    draw(ui.ConversationList, { ...base, items: [] });
+    expect(document.body.textContent).toContain('No talks yet');
+    expect(status()).toBe('');
+  });
   test('a row says all that its icons mean', () => {
     draw(ui.ConversationList, { label: 'Talks', items: [trip], selected: 'trip' });
     expect(named('Talks').getAttribute('role')).toBe('list');

@@ -256,6 +256,8 @@ export const jaShow = {
   'Drop files here, or choose them': 'ここにファイルを置くか、選んでください',
   'Loading older messages': '古いメッセージを読み込んでいます',
   'The older messages could not be loaded.': '古いメッセージを読み込めませんでした。',
+  'The newest messages could not be loaded.': '新しいメッセージを読み込めませんでした。',
+  'The folder could not be loaded.': 'フォルダを読み込めませんでした。',
   'Too large.': '大きすぎます。',
   'Conversation with the team': 'チームとの会話',
 };

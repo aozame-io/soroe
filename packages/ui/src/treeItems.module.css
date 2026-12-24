@@ -25,6 +25,13 @@
   background: var(--soroe-surface-hover);
 }
 
+/* The words in an open item while its content is on its way, or did not come */
+.item.is-line,
+.item.is-line:hover {
+  cursor: default;
+  background: none;
+}
+
 .item.is-selected {
   font-weight: var(--soroe-weight-bold);
   background: var(--soroe-accent-soft);

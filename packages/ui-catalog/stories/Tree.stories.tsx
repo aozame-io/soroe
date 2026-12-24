@@ -1,7 +1,7 @@
 /** @jsxImportSource #jsx */
 import { ComponentIcon, FileIcon, FileTextIcon, FolderIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect, fn, waitFor } from '@soroe/soroe/test';
 import { Dot, Tree, type TreeItem, type TreeProps, type TreeRow } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
@@ -37,6 +37,7 @@ const FILES: TreeItem[] = [
  * - Draw your own rows with `children`. If a row has links or buttons, Enter presses the first
  * - Thousands of rows are fine: what is in view comes first, the rest right after, so find in page
  *   works
+ * - Content that is fetched when a folder is opened: `loading` and `error` of the item say how it goes
  */
 const meta: Meta<TreeProps> = {
   title: 'Components/Tree',
@@ -133,4 +134,40 @@ export const Thousands: StoryObj<TreeProps> = {
     await waitFor(() => expect(document.activeElement).toHaveTextContent('Story 199.9'), slow);
     await waitFor(() => expect(busy()).toBe(false), slow);
   },
+};
+
+/**
+ * Folders that are fetched when they are opened. `onExpand` gets the id of the folder. Give it
+ * `children: []` and `loading` until its content is there, or `error`. The arrows reach the line that
+ * says so, and Enter on it calls `onRetryItem`.
+ */
+export const OnDemand: StoryObj<TreeProps> = {
+  args: {
+    items: [
+      { id: 'src', title: 'src', icon: <FolderIcon />, children: [], loading: true },
+      {
+        id: 'docs',
+        title: 'docs',
+        icon: <FolderIcon />,
+        children: [],
+        error: 'The folder could not be loaded.',
+      },
+      { id: 'tests', title: 'tests', icon: <FolderIcon />, children: [] },
+    ],
+    expanded: ['src', 'docs'],
+    selected: 'docs',
+    onRetryItem: fn(),
+  },
+  render: (args) => <Files {...args} />,
+  play: inEnglish(async ({ args, canvas, userEvent }) => {
+    const docs = canvas.getByRole('treeitem', { name: 'docs' });
+    await expect(canvas.getByRole('status')).toHaveTextContent('src: Loading');
+    await userEvent.tab();
+    await expect(docs).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Try again'));
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onRetryItem).toHaveBeenCalledWith('docs');
+    await waitFor(() => expect(docs).toHaveFocus());
+  }),
 };

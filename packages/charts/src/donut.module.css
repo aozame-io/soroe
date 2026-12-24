@@ -19,6 +19,18 @@
   aspect-ratio: 1;
 }
 
+/* In place of the ring, and as high as it */
+.none {
+  display: grid;
+  place-content: center;
+  min-height: 160px;
+}
+
+/* Below the ring and its parts, over the whole width */
+.state {
+  flex: 1 0 100%;
+}
+
 /* The first part starts at the top */
 .drawing {
   display: block;
