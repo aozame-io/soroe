@@ -115,6 +115,9 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Files of a storage': 'ストレージのファイル',
   'File over the whole window': 'ウィンドウいっぱいのファイル',
   'What is in a file': 'ファイルの中身',
+  'CSV file': 'CSV ファイル',
+  'JSON file': 'JSON ファイル',
+  'Large table to look at': '見るための大きな表',
   'Sign of a file': 'ファイルの印',
   'Bar for what is chosen': '選んだものの操作',
   'Files that are being sent': '送っている途中のファイル',
@@ -168,4 +171,5 @@ export const TITLES_JA: Readonly<Record<string, string>> = {
   'Large view of a music player': '音楽プレイヤーの大きな画面',
   'Lyrics that follow the song': '歌に合わせて進む歌詞',
   'Card of an album': 'アルバムのカード',
+  'Button for the current location': '現在地のボタン',
 };

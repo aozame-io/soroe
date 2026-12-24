@@ -1,0 +1,40 @@
+.bar {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: "name actions" auto "text text" 1fr / minmax(0, 1fr) auto;
+  gap: var(--soroe-space-xs) var(--soroe-space-m);
+  align-items: center;
+  height: 104px;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  background: var(--soroe-surface);
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  min-height: var(--soroe-control-m);
+}
+
+.text {
+  grid-area: text;
+  align-self: stretch;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.text:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+}

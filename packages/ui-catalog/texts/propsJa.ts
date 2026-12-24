@@ -164,11 +164,9 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '隣に名前が書いてあります。読み上げソフトが 2 回読まずに済みます。',
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
     '何のコードか。読み上げソフト用です。長いものはキーボードでスクロールします。',
-  'What is copied.': 'コピーするもの。',
   'Else `Copy`.': '省くと `Copy` です。',
   'Shown, and said, once it is done: `Copied`.':
     '終わったときに画面に出て、読み上げられる言葉。例: `Copied`',
-  'When the browser does not allow it.': 'ブラウザーが許さなかったとき。',
   'The least width of a column. As many as fit stand next to each other.':
     '列の最小の幅。入るだけ横に並びます。',
   'What changes in it is read at once. Keep it on the page while it is empty.':
@@ -1824,6 +1822,69 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  'The text that is copied, or a function that makes it once the button is pressed.':
+    'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
+  'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
+    'コピーする画像。ファイル、アドレス、ファイルを作る関数のどれかを渡します。PNG にしてコピーします。`text` も渡すと、貼り付ける先が表示できるほうを使います。',
+  'Told when it is on the clipboard.': 'クリップボードに入ったときに呼ばれます。',
+  'Told what the browser said when nothing was copied, and what that means: `denied`, `unsupported` or `failed`. The words are shown here already.':
+    'コピーできなかったときに、ブラウザーが返したエラーと、その理由（`denied`、`unsupported`、`failed` のどれか）を受け取ります。理由の文はこの部品がもう出しています。',
+  "Other words for the reasons: `{ unsupported: 'Select the address and copy it.' }`.":
+    "理由ごとの文を変えます。例: `{ unsupported: 'Select the address and copy it.' }`",
+  'Asks for the best the device can do, such as GPS. It takes longer and uses more of the battery.':
+    'GPS など、端末でいちばん正確な方法で調べます。時間がかかり、電池も多く使います。',
+  'How many seconds it may take after the person allowed it: 15.':
+    '使う人が許可してから、何秒まで待つか。省くと 15 です。',
+  'Takes a location that is at most so many seconds old, without measuring again: 0.':
+    'この秒数より新しい位置があれば、調べ直さずに使います。省くと 0 です。',
+  'Another way to find it, in place of the browser: for a test, or for an app in a shell of its own.':
+    'ブラウザーの代わりに現在地を調べる方法。テストや、独自の枠の中で動くアプリに使います。',
+  'Told where the device is. Nothing is sent: the app decides what to do with it.':
+    '現在地を受け取ります。どこにも送らないので、何に使うかはアプリが決めます。',
+  'Told why there is no location. The words are shown here already.':
+    '現在地が分からなかった理由を受け取ります。理由の文はこの部品がもう出しています。',
+  "Other words for the reasons: `{ denied: 'Type your address below.' }`.":
+    "理由ごとの文を変えます。例: `{ denied: 'Type your address below.' }`",
+  'Else `Use current location`.': '省くと `Use current location` です。',
+  'Said to screen readers once it is found: `Location found`.':
+    '見つかったときに読み上げソフトが読む言葉。例: `Location found`',
+  'As in `Button`.': '`Button` と同じです。',
+  'What is in the file: its text, not its address.':
+    'ファイルの中身のテキスト。アドレスではありません。',
+  'What the file is, in a few words: the name of the table for screen readers.':
+    '何のファイルかを短く表す言葉。読み上げソフトに伝わる表の名前になります。',
+  'What is between the cells. Left out, it is told from the first rows: `,`, a tab, `;` or `|`.':
+    'セルを区切る文字。渡さなければ最初の数行から判断します。`,`、タブ、`;`、`|` に対応しています。',
+  '`false` when the first row is data too. The columns are then called A, B, C.':
+    '1 行目もデータのときは `false`。列の名前は A、B、C になります。',
+  '`false` takes away the field that searches the rows.':
+    '`false` にすると、行を検索する欄がなくなります。',
+  'What is in the file: its text, not its address. Several values on a line each (JSON Lines) are fine too. For a value of your program give `JSON.stringify(value)`.':
+    'ファイルの中身のテキスト。アドレスではありません。1 行に 1 つずつ値を書いたもの（JSON Lines）でもかまいません。プログラムの中の値は `JSON.stringify(value)` で渡します。',
+  'What the file is, in a few words: the name of the tree for screen readers.':
+    '何のファイルかを短く表す言葉。読み上げソフトに伝わるツリーの名前になります。',
+  'How many levels are open at first, else 1.': '最初に開いておく段の数。渡さなければ 1。',
+  '`false` takes away the field that searches keys and values.':
+    '`false` にすると、キーと値を検索する欄がなくなります。',
+  'The texts of the cells, row by row; or how many rows there are and a function that gives a text.':
+    'セルの文字を行ごとに並べた配列。または、行の数と、セルの文字を返す関数。',
+  'What stands in front of a row, else its number from 1.':
+    '行の先頭に出す文字。渡さなければ 1 から数えた番号。',
+  'The height of the rows in pixels, or of each one. With 0 a row is hidden. Else 28.':
+    '行の高さ（ピクセル）。関数を渡すと行ごとに決められます。0 の行は隠れます。渡さなければ 28。',
+  'Draws what is in a cell, in place of its text.': '文字の代わりに、セルの中身を描きます。',
+  'The look of a cell: its color, its lines, how its text is aligned.':
+    'セルの見た目。色、罫線、文字のそろえ方を決めます。',
+  'Cells that are one. Rows and columns count from 0.': '結合したセル。行と列は 0 から数えます。',
+  'The first rows and columns that stay in sight. Not where they would take more than half of it.':
+    'スクロールしても残す、最初の行と列の数。見えている範囲の半分より大きくなるときは固定しません。',
+  'Light in the dark theme too, for cells that bring their own colors.':
+    'ダークテーマでも表を明るいままにします。自分の色を持つセルに使います。',
+  'Words to mark in the cells.': 'セルの中で印を付ける言葉。',
+  'Which column the rows are sorted by, for the arrow in its head.':
+    '行を並べ替えている列。見出しの矢印に使います。',
+  'The head of a column was pressed. Without it the heads only name the columns.':
+    '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
 };
