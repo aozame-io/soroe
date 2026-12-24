@@ -14,6 +14,9 @@
   align-items: center;
   min-height: var(--soroe-control-xl);
   padding: var(--soroe-space-s) 0;
+}
+
+.transfer:not(:last-child) {
   border-block-end: 1px solid var(--soroe-border);
 }
 
@@ -64,6 +67,14 @@
   font-size: var(--soroe-text-s);
   font-variant-numeric: tabular-nums;
   color: var(--soroe-text-muted);
+}
+
+.done {
+  display: inline-flex;
+  flex: none;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  color: var(--soroe-success);
 }
 
 .error {

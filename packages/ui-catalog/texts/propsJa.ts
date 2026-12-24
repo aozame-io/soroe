@@ -1618,6 +1618,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'It is on its way.': '送っている途中です。',
   'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
     'どこまで届いたか。0 から 1 までの数で渡します。省くと、バーの代わりに輪が回ります。',
+  'It has arrived: a check says so. Left out, nothing is said of a file that has not started.':
+    '届いた印。チェックが付きます。まだ始めていないファイルでは省きます。省くと何も出ません。',
   'Why it did not arrive, for the user: `The connection was lost.`':
     '届かなかった理由を、使う人に伝える文。例: `The connection was lost.`',
   'It is on its way to the server.': 'サーバーへ送っている途中です。',

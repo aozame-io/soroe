@@ -147,6 +147,8 @@ export type Words = ChatWords &
     /** UploadList: said when a file has arrived, and the names of its bar and of the button that stops it. */
     uploaded: (name: string) => string;
     uploading: (name: string) => string;
+    /** Beside the check, in the row of a file that has arrived. */
+    uploadDone: string;
     cancelUpload: (name: string) => string;
     /** Frame: when the page did not come, the link that opens it elsewhere, and the button of a poster. */
     frameFailed: string;
@@ -254,6 +256,7 @@ export const en: Words = {
   loadMore: 'Load more',
   uploaded: (name) => `${name} uploaded`,
   uploading: (name) => `Uploading ${name}`,
+  uploadDone: 'Uploaded',
   cancelUpload: (name) => `Cancel the upload of ${name}`,
   frameFailed: 'This page did not load.',
   frameOpen: 'Open in a new tab',

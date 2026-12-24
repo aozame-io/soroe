@@ -7,7 +7,7 @@ import { TransferList, TransferRow, TransferSaid } from './transferParts';
 
 import s from './transfer.module.css';
 
-/** What is being downloaded: on its way (`busy`), arrived, or not arrived (`error`). */
+/** What is being downloaded: on its way (`busy`), arrived (`done`), or not arrived (`error`). */
 export type Download = Transfer;
 
 type DownloadCalls<T extends Download> = {
@@ -32,8 +32,13 @@ export type DownloadStatusProps<T extends Download = Download> = DownloadCalls<T
 };
 
 function useDownloadWords(): TransferWords {
-  const { downloading: going, downloaded: arrived, cancelDownload: stop } = useWords();
-  return { going, arrived, stop };
+  const {
+    downloading: going,
+    downloaded: arrived,
+    downloadDone: done,
+    cancelDownload: stop,
+  } = useWords();
+  return { going, arrived, done, stop };
 }
 
 /**

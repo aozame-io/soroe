@@ -1552,6 +1552,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'It is on its way.': '正在上传。',
   'How much of it has arrived, from 0 to 1. Left out, a ring turns in place of the bar.':
     '已到达多少，从 0 到 1。省略时，用转动的圆环代替进度条。',
+  'It has arrived: a check says so. Left out, nothing is said of a file that has not started.':
+    '已经到达，会显示对勾。省略时不显示，适合还没有开始的文件。',
   'Why it did not arrive, for the user: `The connection was lost.`':
     '没有到达的原因，写给用户看：`The connection was lost.`',
   'It is on its way to the server.': '正在发送到服务器。',
