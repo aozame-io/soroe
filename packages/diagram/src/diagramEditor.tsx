@@ -9,15 +9,16 @@ import { DiagramBar } from './diagramBar';
 import { drawSvg } from './draw/svg';
 import { createEchoes } from './echoes';
 import { createStage, type Stage } from './editor/stage';
-import type { FieldEvent } from './events';
+import { filesOf, type FieldEvent } from './events';
+import type { OwnShape } from './file/library';
 import { readDrawio } from './file/read';
 import { writeDrawio } from './file/write';
 import { FormatPanel } from './formatPanel';
 import { newDiagram, type Diagram } from './model';
 import { PageTabs } from './pageTabs';
-import { Palette } from './palette';
 import { saveText } from './save';
 import { SearchBar } from './searchBar';
+import { ShapesPanel } from './shapesPanel';
 import { wordsOf, type DiagramOwnWords } from './words';
 
 import s from './diagram.module.css';
@@ -33,6 +34,12 @@ export type DiagramEditorProps = {
   onChange?: (diagram: Diagram) => void;
   /** Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's. */
   onSave?: (diagram: Diagram) => void;
+  /** The shapes of the reader's own below the list of shapes, when the app keeps them. */
+  ownShapes?: readonly OwnShape[];
+  /** The reader's own shapes to begin with, when the editor keeps them itself. */
+  defaultOwnShapes?: readonly OwnShape[];
+  /** A shape was kept, or taken out of them. */
+  onOwnShapesChange?: (shapes: readonly OwnShape[]) => void;
   /** The name of the files that are downloaded, without `.drawio`. */
   name?: string;
   /** To look at: it can be moved, zoomed and downloaded, not changed. */
@@ -45,6 +52,7 @@ export type DiagramEditorProps = {
   className?: string | undefined;
 };
 
+type Failure = 'notOpened' | 'noPicture';
 type Panels = { shapes: boolean; format: boolean; narrow: boolean };
 
 /**
@@ -69,7 +77,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const [searches, setSearches] = useState(0);
   const [mapped, setMapped] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  // What went wrong with a file, until the next one
+  const [failed, setFailed] = useState<Failure | undefined>(undefined);
+  const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
     props,
@@ -99,6 +109,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
       },
       search: () => setSearches((times) => times + 1),
+      noPicture: () => setFailed('noPicture'),
       onChange(next) {
         now.shown = next;
         now.echoes.told(next);
@@ -146,13 +157,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, [stage, mapped]);
 
   const open = async (event: FieldEvent): Promise<void> => {
-    const field = event.currentTarget;
-    if (!(field instanceof HTMLInputElement)) return;
-    const [file] = field.files ?? [];
+    const [file] = filesOf(event);
     if (file === undefined || stage === undefined) return;
     try {
       const next = await readDrawio(await file.text());
-      setFailed(false);
+      setFailed(undefined);
       stage.editor.open(next);
       stage.commands.fit();
       const now = latestRef.current;
@@ -160,10 +169,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
       now.echoes.told(now.shown);
       now.props.onChange?.(now.shown);
     } catch {
-      setFailed(true);
+      setFailed('notOpened');
     }
-    // So that the same file can be chosen again
-    field.value = '';
   };
   const download = (kind: 'drawio' | 'svg'): void => {
     if (stage === undefined) return;
@@ -179,6 +186,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
       ...(before.narrow ? { shapes: false, format: false } : {}),
       [which]: !before[which],
     }));
+  };
+  /** Where the list lies over the drawing, it makes way for what was just put there. */
+  const added = (): void => {
+    if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
   const { onSave } = props;
   const editor = stage?.editor;
@@ -220,22 +231,26 @@ export function DiagramEditor(props: DiagramEditorProps) {
           void open(event);
         }}
       />
-      {failed ? (
+      {failed === undefined ? null : (
         <p className={s['failed']} role="alert">
-          {words.notOpened}
+          {words[failed]}
         </p>
-      ) : null}
+      )}
       <div className={s['body']}>
         {readOnly || !panels.shapes ? null : (
-          <aside className={s['shapes']} aria-label={words.shapes}>
-            <Palette
-              stage={() => stage}
-              words={words}
-              onAdded={() => {
-                if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
-              }}
-            />
-          </aside>
+          <ShapesPanel
+            className={s['shapes']}
+            stage={stage}
+            words={words}
+            name={name}
+            own={props.ownShapes ?? kept}
+            onOwn={(shapes) => {
+              setKept(shapes);
+              props.onOwnShapesChange?.(shapes);
+            }}
+            onAdded={added}
+            onFailed={setFailed}
+          />
         )}
         {/* The drawing is put in here by editor/stage.ts: nothing is drawn inside */}
         <div

@@ -1196,6 +1196,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  "The shapes of the reader's own below the list of shapes, when the app keeps them.":
+    '図形の一覧の下に出す、利用者が自分で登録した図形。アプリが保存するときに使います。',
+  "The reader's own shapes to begin with, when the editor keeps them itself.":
+    '利用者が自分で登録した図形の初期値。エディター自身が持つときに使います。',
+  'A shape was kept, or taken out of them.': '図形が登録されたか、削除されたときに呼ばれます。',
   'The name of the files that are downloaded, without `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` は付けません。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':

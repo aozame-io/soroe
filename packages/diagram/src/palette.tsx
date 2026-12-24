@@ -1,10 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { TypeIcon } from '#icons';
+import { ImageIcon, TypeIcon } from '#icons';
+import { useRef } from '#jsx';
 
+import { dragIn } from './dragIn';
 import { LANE_ON_SIDE } from './editor/newShapes';
+import { PICTURES } from './editor/pictures';
 import type { Stage } from './editor/stage';
-import type { PressEvent } from './events';
+import { filesOf, type FieldEvent, type PressEvent } from './events';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
@@ -45,34 +48,15 @@ const SHAPES: readonly string[] = [
 export type PaletteProps = {
   stage: () => Stage | undefined;
   words: DiagramWords;
-  /** A shape was put on the page by a press. */
-  onAdded: (shape: string) => void;
+  /** Shapes were put on the page by a press. */
+  onAdded: () => void;
+  /** Files were chosen to be put on the page as pictures. */
+  onPictures: (files: readonly File[]) => void;
 };
 
 /** The shapes to put on the page: a press puts one in the middle, a mouse drags one to its place. */
-export function Palette({ stage, words, onAdded }: PaletteProps) {
-  const press = (event: PressEvent, shape: string): void => {
-    // A finger scrolls the list
-    if (event.button !== 0 || event.pointerType === 'touch') return;
-    const { clientX, clientY } = event;
-    const stop = new AbortController();
-    const { signal } = stop;
-    let isDragging = false;
-    const end = (at: PointerEvent, drops: boolean): void => {
-      stop.abort();
-      if (isDragging) stage()?.place(shape, drops ? at : NOWHERE, drops);
-    };
-    document.addEventListener(
-      'pointermove',
-      (at) => {
-        isDragging ||= Math.hypot(at.clientX - clientX, at.clientY - clientY) > 4;
-        if (isDragging) stage()?.place(shape, at, false);
-      },
-      { signal },
-    );
-    document.addEventListener('pointerup', (at) => end(at, true), { signal });
-    document.addEventListener('pointercancel', (at) => end(at, false), { signal });
-  };
+export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
     <div className={s['palette']}>
       {SHAPES.map((shape) => {
@@ -84,18 +68,33 @@ export function Palette({ stage, words, onAdded }: PaletteProps) {
             className={s['shape']}
             title={name}
             aria-label={name}
-            onPointerDown={(event: PressEvent) => press(event, shape)}
+            onPointerDown={(event: PressEvent) => dragIn(event, stage, shape)}
             onClick={() => {
               stage()?.commands.addToMiddle(shape);
-              onAdded(shape);
+              onAdded();
             }}
           >
             {shape === 'text' ? <TypeIcon /> : <ShapeIcon shape={shape} />}
           </button>
         );
       })}
+      <button
+        type="button"
+        className={s['shape']}
+        title={words.picture}
+        aria-label={words.picture}
+        onClick={() => fileRef.current?.click()}
+      >
+        <ImageIcon />
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={PICTURES}
+        multiple
+        hidden
+        onChange={(event: FieldEvent) => onPictures(filesOf(event))}
+      />
     </div>
   );
 }
-/** Beside every drawing: takes the shape that was dragged away again. */
-const NOWHERE = { clientX: -1e6, clientY: -1e6 };

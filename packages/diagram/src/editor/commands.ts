@@ -3,7 +3,7 @@ import { grow, middle, type Point } from '../canvas/geometry';
 import { onGrid } from '../canvas/grid';
 import { neighbor } from '../canvas/selection';
 import { fitted, nextStep, reveal, toSheet, zoomedAt, type Size, type View } from '../canvas/view';
-import { richOf, type Page, type Shape } from '../model';
+import { richOf, type Page, type Shape, type Thing } from '../model';
 import type { Placed } from '../shapes/place';
 import { arranging } from './arranging';
 import { bendCommands } from './bending';
@@ -21,6 +21,9 @@ export type CommandOptions = {
   /** What a new text says until it is typed over. */
   newText: () => string;
 };
+/** What can be put on the page: a new shape by its name, or copies of things. */
+export type Stamp = string | readonly Thing[];
+type Copies = { readonly page: Page; readonly ids: readonly string[] };
 export type Commands = ReturnType<typeof createCommands>;
 
 export function createCommands(editor: Editor, { screen, newText }: CommandOptions) {
@@ -49,11 +52,22 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     const thing = shape === 'text' ? { ...fresh, text: richOf(newText()) } : fresh;
     return home === undefined ? thing : { ...standingIn(home, thing), parent: home.shape.id };
   };
-  /** Puts a new shape there, into the container that it is let go over. */
-  const add = (shape: string, point: Point): string => {
-    const thing = made(shape, point, containerAt(editor.scene(), point));
-    editor.edit((page) => inserted(page, [thing]), { select: [thing.id] });
-    return thing.id;
+  /** The page with something new on it, with its middle at the point, in a container when there is one. */
+  const withNew = (what: Stamp, point: Point, home: Placed | undefined): Copies => {
+    const page = editor.page();
+    if (typeof what === 'string') {
+      const thing = made(what, point, home);
+      return { page: inserted(page, [thing]), ids: [thing.id] };
+    }
+    const { page: next, ids } = copiedInto(page, what, ZERO, editor.layer());
+    const box = editor.boundsIn(next, ids);
+    const by = box === undefined ? ZERO : onGridBy(page, point, middle(box));
+    return { page: rehomed(moved(next, ids, by), ids, home?.shape.id), ids };
+  };
+  /** Puts something new there, into the container that it is let go over. */
+  const add = (what: Stamp, point: Point): void => {
+    const { page, ids } = withNew(what, point, containerAt(editor.scene(), point));
+    if (ids.length > 0) editor.edit(() => page, { select: ids });
   };
 
   return {
@@ -63,9 +77,12 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     show,
     order,
     add,
-    /** The page as it would be with a new shape there, for while one is dragged in. */
-    withNew: (shape: string, point: Point, home: Placed | undefined): Page =>
-      inserted(editor.page(), [made(shape, point, home)]),
+    withNew,
+    /** Things from elsewhere, there or in the middle of what is seen. */
+    stamp(things: readonly Thing[], point = center()): void {
+      add(things, point);
+      show();
+    },
     /** A new shape in the middle of what is seen; beside another one that stands just there. */
     addToMiddle(shape: string): void {
       const page = editor.page();
@@ -144,18 +161,15 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
         return;
       }
       const page = editor.page();
-      // Beside the ones it was copied from; what comes from elsewhere goes to the middle of what is seen
-      const isHere = things.some((thing) => page.things.some((one) => one.id === thing.id));
-      const beside = copiedInto(
-        page,
-        things,
-        isHere ? { x: page.gridSize, y: page.gridSize } : ZERO,
-        editor.layer(),
-      );
-      if (beside.ids.length === 0) return;
-      const box = isHere ? undefined : editor.boundsIn(beside.page, beside.ids);
-      const by = box === undefined ? ZERO : onGridBy(page, center(), middle(box));
-      editor.edit(() => moved(beside.page, beside.ids, by), { select: beside.ids });
+      if (things.some((thing) => page.things.some((one) => one.id === thing.id))) {
+        // Beside the ones it was copied from
+        const by = { x: page.gridSize, y: page.gridSize };
+        const beside = copiedInto(page, things, by, editor.layer());
+        editor.edit(() => beside.page, { select: beside.ids });
+      } else {
+        const { page: next, ids } = withNew(things, center(), undefined);
+        if (ids.length > 0) editor.edit(() => next, { select: ids });
+      }
       show();
     },
     zoomBy(by: 1 | -1): void {
