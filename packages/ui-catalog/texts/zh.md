@@ -736,6 +736,27 @@
 
 没有成功时，对话框保持打开并显示 `error`，可以用同一个按钮重试。
 
+## components-downloadlist
+
+正在下载的内容及其进度的列表。
+
+- `useDownloads` 获取并保存文件，并返回要传给 `items`、`onCancel`、`onRetry`、`onRemove` 的内容
+- 服务器没有给出大小时，圆环会转动，并显示已收到的数据量
+- 在一排按钮这样的狭窄位置只显示一项时，用 `DownloadStatus`
+- 几百 MB 的文件请用链接，浏览器会自己显示进度
+
+## components-downloadlist--default
+
+一个知道大小的，一个不知道大小的，一个失败的，一个已到达的。
+
+## components-downloadlist--one-in-a-narrow-place
+
+把 `DownloadStatus` 放在狭窄的位置。
+
+## components-downloadlist--with-use-downloads
+
+用 `useDownloads` 接收一点一点到达的文件。
+
 ## components-dropzone
 
 拖放文件的区域。
@@ -1185,6 +1206,19 @@
 - `min`、`max`、`step` 与 HTML 相同。按钮和方向键不会超出这个范围
 - 电话号码、邮政编码等不会增减的号码，用 `TextField` 加上 `inputMode="numeric"`
 - 大致的值就可以时，用 `Slider`
+
+## components-pageprogress
+
+应用切换到另一个页面期间，沿窗口顶部移动的线。
+
+- 在布局中只放一个，并把路由的状态传给 `busy`
+- 过了 0.3 秒才出现。很快打开的页面什么也不显示，也不朗读
+- 没有人知道进行到哪里，所以不显示比例。知道比例时用 `Progress`
+- 之前的页面会保留。只加载页面的一部分时用 `Loading`
+
+## components-pageprogress--between-pages
+
+下一个页面到达之前，之前的页面会保留。
 
 ## components-pagination
 
