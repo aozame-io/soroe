@@ -174,7 +174,7 @@
 
 ## examples-file-storage--downloading
 
-ダウンロードの進み具合をバーで見せます。別のフォルダに移っても、終わるか、やめるまで出ています。
+ダウンロードは、別のフォルダに移っても下に出たままです。途中のものは 1 つずつやめられます。
 
 ## examples-file-storage--no-preview
 

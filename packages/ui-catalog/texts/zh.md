@@ -174,7 +174,7 @@
 
 ## examples-file-storage--downloading
 
-用进度条显示下载进度。切换到其他文件夹后也会一直显示，直到完成或取消。
+切换到其他文件夹后，下载仍会显示在底部。正在下载的可以逐个停止。
 
 ## examples-file-storage--no-preview
 

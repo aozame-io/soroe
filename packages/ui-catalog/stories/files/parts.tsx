@@ -10,18 +10,20 @@ import {
 import {
   Button,
   Card,
+  DownloadList,
+  DownloadStatus,
   Empty,
   Meter,
   NavList,
-  Progress,
   Stack,
   VisuallyHidden,
+  type DownloadsState,
 } from '@soroe/ui/preact';
 
 import type { ReactElement } from '#jsx';
 
 import type { Stored } from './data';
-import type { Download } from './useStorage';
+import { sourceOf } from './server';
 
 import s from './filesApp.module.css';
 
@@ -68,27 +70,41 @@ export function Nothing({ section, isSearching }: { section: string; isSearching
   );
 }
 
-/** How far a download is, at the bottom of the window: it stays there in every folder. */
-export function DownloadBar({ now, onCancel }: { now: Download; onCancel: () => void }) {
+/** The downloads, at the bottom of the window: they stay there in every folder. */
+export function Downloads({ of }: { of: DownloadsState }) {
+  const { items, cancel, retry, remove } = of;
+  if (items.length === 0) return null;
   return (
-    <Card className={s['download']}>
-      <DownloadProgress {...now} />
-      <Button quiet size="s" onClick={onCancel}>
-        Cancel
-      </Button>
+    <Card className={s['downloads']}>
+      <DownloadList
+        label="Downloads"
+        items={items}
+        onCancel={cancel}
+        onRetry={retry}
+        onRemove={remove}
+      />
     </Card>
   );
 }
 
-export function DownloadProgress({ name, progress }: Download) {
+/** Downloads the file that the preview shows. How far it is stands in the place of the button. */
+export function DownloadOne({ file, of }: { file: Stored; of: DownloadsState }) {
+  const item = of.items.findLast(({ name }) => name === file.name);
   return (
-    <Progress
-      className={s['progress']}
-      label={name}
-      value={progress}
-      max={1}
-      text={`${String(Math.round(progress * 100))}%`}
-    />
+    <>
+      <DownloadStatus
+        className={s['one']}
+        item={item}
+        onCancel={of.cancel}
+        onRetry={of.retry}
+        onRemove={of.remove}
+      />
+      {item === undefined ? (
+        <Button quiet onClick={() => of.start(sourceOf([file]), file.name)}>
+          Download
+        </Button>
+      ) : null}
+    </>
   );
 }
 
