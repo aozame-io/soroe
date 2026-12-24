@@ -1,0 +1,97 @@
+.chip {
+  width: 12.5cqi;
+  fill: none;
+  stroke: color-mix(in srgb, var(--dark) 55%, transparent);
+  stroke-width: 0.8;
+}
+
+.gold {
+  /* stylelint-disable-next-line soroe/token-values -- the contacts are of gold in both themes */
+  fill: oklch(83% 0.09 88deg);
+}
+
+.waves {
+  flex: none;
+  width: 7cqi;
+  height: 7cqi;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.number {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3.4cqi;
+  font-family: var(--soroe-font-mono);
+  font-size: max(var(--soroe-text-m), 6.3cqi);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-size: max(var(--soroe-text-m), 6cqi);
+  font-weight: var(--soroe-weight-medium);
+}
+
+.logo :is(svg, img) {
+  max-width: 20cqi;
+  height: 9cqi;
+}
+
+/* --- The back --- */
+.back {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5cqi;
+  min-width: 0;
+  padding-block: 6.5cqi 5cqi;
+}
+
+.strip {
+  height: 14cqi;
+  background: color-mix(in oklab, var(--dark) 88%, var(--card));
+}
+
+/* A strip of paper, with the code at its end: the light of the card is not on it */
+.sign {
+  z-index: var(--soroe-layer-raised);
+  display: flex;
+  align-items: stretch;
+  min-height: 11cqi;
+  margin-inline: 6cqi;
+  color: var(--dark);
+  background: var(--lamp);
+}
+
+.signature {
+  flex: 1 1 0;
+  align-self: center;
+  min-width: 0;
+  padding-inline: var(--soroe-space-l);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: max(var(--soroe-text-m), 4.8cqi);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.code {
+  display: grid;
+  place-items: center;
+  padding-inline: var(--soroe-space-l);
+  font-family: var(--soroe-font-mono);
+  font-size: max(var(--soroe-text-m), 5cqi);
+  border-inline-start: 1px dashed currentcolor;
+}
+
+.print {
+  padding-inline: 6cqi;
+  font-size: var(--soroe-text-s);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
