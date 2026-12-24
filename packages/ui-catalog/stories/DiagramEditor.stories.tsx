@@ -217,7 +217,7 @@ export const HandDrawnAndFlow: Story = {
     await waitFor(() => expect(drawing.querySelectorAll('path[data-flow]')).toHaveLength(4));
     await userEvent.click(canvas.getByRole('button', { name: 'Stop the flow' }));
     await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'still'));
-    await userEvent.click(canvas.getByRole('button', { name: 'Let it flow' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Let it flow' }));
     await waitFor(() => expect(drawing).toHaveAttribute('data-flow', 'on'));
   }),
 };
