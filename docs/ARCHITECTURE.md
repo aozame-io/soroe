@@ -19,6 +19,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない） |
 | `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                          |
 | `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                        |
+| `packages/dev-config`                        | lint と整形の決まり。soroe とほかのリポジトリ（okeru）が同じものを読む                          |
 | `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                          |
 | `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                          |
 | `scripts/`                                   | mise のタスクから起こすスクリプト                                                               |

@@ -70,7 +70,21 @@ export type Kept = {
   readonly around: XmlElement | undefined;
 };
 
-type Common = {
+/** One thing that is known about a thing: `owner`, `Mika`. */
+export type Datum = { readonly name: string; readonly value: string };
+/** What is kept with a thing beside its text and its look. */
+export type About = {
+  /** Where a click leads: an address, or a page of the drawing. */
+  readonly link?: string | undefined;
+  /** Shown while the pointer rests on it. */
+  readonly tooltip?: string | undefined;
+  /** Each name once. */
+  readonly data?: readonly Datum[] | undefined;
+  /** Whether `%name%` in the text is filled in with the data of that name. */
+  readonly placeholders?: boolean | undefined;
+};
+
+type Common = About & {
   readonly id: string;
   /** What it lies in: a layer, or another shape. */
   readonly parent: string | undefined;
