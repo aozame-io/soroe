@@ -2,16 +2,12 @@
  * The viewer as an app gets it from npm, bundled as an app would and opened in a real Chrome, with the
  * real pdf.js: what is painted, what can be selected, and that all three frameworks do the same.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { warmChrome } from '../../../tests/chrome';
 import { JAPANESE, LINKED, manyPages, REPORT, samplePdf } from '../../ui-catalog/stories/samplePdf';
-import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
-
-warmChrome();
-
-type Framework = (typeof FRAMEWORKS)[number];
+import { chromePage, PAINTED, TEXT } from './chromePage';
+import { FRAMEWORKS } from './sampleApp';
 
 const FILES: Record<string, Uint8Array<ArrayBuffer>> = {
   'report.pdf': samplePdf(REPORT),
@@ -23,48 +19,9 @@ const FILES: Record<string, Uint8Array<ArrayBuffer>> = {
   'not-a.pdf': new TextEncoder().encode('<!doctype html><title>Sign in</title>'),
 };
 
-let app: SampleApp;
-let view: Bun.WebView;
+const page = chromePage(FILES);
+const { seen, open } = page;
 
-beforeAll(async () => {
-  app = await sampleApp(FILES);
-  const path = process.env['BUN_CHROME_PATH'];
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  view = new Bun.WebView({
-    backend:
-      path === undefined || path === ''
-        ? { type: 'chrome', url: false, argv }
-        : { type: 'chrome', url: false, path, argv },
-    width: 900,
-    height: 700,
-  });
-}, 180_000);
-afterAll(async () => {
-  view.close();
-  await app.stop();
-});
-
-/** What the page says about itself, once `ready` is true there. */
-async function seen<T>(ready: string, value: string): Promise<T> {
-  for (let tries = 0; tries < 200; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- asks again until the page has got there
-    if (await view.evaluate<boolean>(`Boolean(${ready})`)) return view.evaluate<T>(value);
-    // oxlint-disable-next-line no-await-in-loop -- as above
-    await Bun.sleep(50);
-  }
-  throw new Error(
-    `never true in the page: ${ready}\n${await view.evaluate<string>('document.body.innerText')}`,
-  );
-}
-
-const open = (framework: Framework, query: string): Promise<void> =>
-  view.navigate(`${app.url}${framework}.html?${query}`);
-
-/** A page is painted when its canvas and the text over it are there. */
-const PAINTED = (page: number): string =>
-  `document.querySelector('[data-page="${page}"] canvas') && document.querySelector('[data-page="${page}"] span')`;
-const TEXT = (page: number): string =>
-  `[...document.querySelectorAll('[data-page="${page}"] span')].map((span) => span.textContent).join('|')`;
 /** The color of a pixel of the canvas of page 1, by its place as a part of the page. */
 const PIXEL = (x: number, y: number): string =>
   `(() => { const c = document.querySelector('[data-page="1"] canvas'); return [...c.getContext('2d').getImageData(Math.floor(c.width * ${x}), Math.floor(c.height * ${y}), 1, 1).data].join(','); })()`;
@@ -75,17 +32,21 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   test('paints the pages in sight, with their text over them', async () => {
     await open(framework, 'file=report.pdf');
     expect(await seen<number>(PAINTED(1), 'window.opened')).toBe(4);
-    expect(await view.evaluate<string>(TEXT(1))).toContain('Quarterly report|');
+    expect(await page.view.evaluate<string>(TEXT(1))).toContain('Quarterly report|');
     // The band of color at the top of the page, and the paper below it
-    expect(await view.evaluate<string>(PIXEL(0.5, 0.05))).not.toBe('255,255,255,255');
-    expect(await view.evaluate<string>(PIXEL(0.5, 0.8))).toBe('255,255,255,255');
-    expect(await view.evaluate<number>(`document.querySelectorAll('[data-page]').length`)).toBe(4);
+    expect(await page.view.evaluate<string>(PIXEL(0.5, 0.05))).not.toBe('255,255,255,255');
+    expect(await page.view.evaluate<string>(PIXEL(0.5, 0.8))).toBe('255,255,255,255');
+    expect(
+      await page.view.evaluate<number>(`document.querySelectorAll('[data-page]').length`),
+    ).toBe(4);
     // At 100% an A4 sheet is 793 CSS pixels wide, and the canvas has the pixels of the screen
     expect(
-      await view.evaluate<string>(`document.querySelector('[data-page="1"]').style.width`),
+      await page.view.evaluate<string>(`document.querySelector('[data-page="1"]').style.width`),
     ).toBe('793px');
     expect(
-      await view.evaluate<string>(`document.querySelector('section').getAttribute('aria-label')`),
+      await page.view.evaluate<string>(
+        `document.querySelector('section').getAttribute('aria-label')`,
+      ),
     ).toBe('A sample');
   }, 30_000);
 
@@ -94,7 +55,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(PAINTED(1), '1');
     // The title is painted 56 of 595 points from the left, standing on a line 62 of 842 from the top,
     // in letters of 24 points
-    const place = await view.evaluate<{ left: number; top: number; height: number }>(`(() => {
+    const place = await page.view.evaluate<{ left: number; top: number; height: number }>(`(() => {
       const page = document.querySelector('[data-page="1"]').getBoundingClientRect();
       const span = [...document.querySelectorAll('[data-page="1"] span')].find((s) => s.textContent === 'Quarterly report').getBoundingClientRect();
       return { left: (span.left - page.left) / page.width, top: (span.top - page.top) / page.height, height: span.height / page.height };
@@ -109,9 +70,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   test('the buttons turn the pages and zoom, and the fields follow', async () => {
     await open(framework, 'file=report.pdf');
     await seen(PAINTED(1), '1');
-    await view.evaluate(click('Next page'));
+    await page.view.evaluate(click('Next page'));
     expect(await seen<string>(`${FIELD} === '2'`, FIELD)).toBe('2');
-    await view.evaluate(click('Zoom in'));
+    await page.view.evaluate(click('Zoom in'));
     expect(
       await seen<string>(
         `document.querySelector('select').value === '1.1'`,
@@ -119,14 +80,14 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       ),
     ).toBe('872px');
     expect(
-      await view.evaluate<string>(
+      await page.view.evaluate<string>(
         `document.querySelector('select').selectedOptions[0].textContent`,
       ),
     ).toBe('110%');
     // Still on page 2 after the zoom
-    expect(await view.evaluate<string>(FIELD)).toBe('2');
+    expect(await page.view.evaluate<string>(FIELD)).toBe('2');
     // What a browser sends when a value of the list is chosen: both events
-    await view.evaluate(
+    await page.view.evaluate(
       `(() => { const s = document.querySelector('select'); s.value = 'width'; for (const type of ['input', 'change']) s.dispatchEvent(new Event(type, { bubbles: true })); })()`,
     );
     // 900 wide, less the border of the viewer and a gap on each side
@@ -141,21 +102,21 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   test('a long file opens at the page it is given, and keeps a handful of canvases', async () => {
     await open(framework, 'file=long.pdf&page=400&zoom=0.5');
     expect(await seen<number>(PAINTED(400), 'window.opened')).toBe(500);
-    expect(await view.evaluate<string>(FIELD)).toBe('400');
-    expect(await view.evaluate<string>(TEXT(400))).toContain('Chapter 400');
+    expect(await page.view.evaluate<string>(FIELD)).toBe('400');
+    expect(await page.view.evaluate<string>(TEXT(400))).toContain('Chapter 400');
     expect(
-      await view.evaluate<number>(`document.querySelectorAll('[data-page] canvas').length`),
+      await page.view.evaluate<number>(`document.querySelectorAll('[data-page] canvas').length`),
     ).toBeLessThanOrEqual(8);
-    expect(await view.evaluate<number>(`document.querySelectorAll('[data-page]').length`)).toBe(
-      500,
-    );
+    expect(
+      await page.view.evaluate<number>(`document.querySelectorAll('[data-page]').length`),
+    ).toBe(500);
   }, 30_000);
 
   test('a file that is not a PDF, and an address with nothing behind it, say so', async () => {
     await open(framework, 'file=not-a.pdf');
     expect(await seen<string>('window.failed', 'window.failed')).toBe('invalid');
     expect(
-      await view.evaluate<string>(`document.querySelector('[role="status"]').textContent`),
+      await page.view.evaluate<string>(`document.querySelector('[role="status"]').textContent`),
     ).toBe('This file is not a PDF, or it is damaged.');
     await open(framework, 'file=gone.pdf');
     expect(await seen<string>('window.failed', 'window.failed')).toBe('missing');
@@ -165,10 +126,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 test('the search counts the places in the whole file, colors them and brings them into sight', async () => {
   await open('preact', 'file=long.pdf');
   await seen(PAINTED(1), '1');
-  await view.evaluate(click('Find in the file'));
+  await page.view.evaluate(click('Find in the file'));
   // Every page of the long file says its own number: "page 250" is on one page only
   await seen(`document.querySelector('input[type="search"]')`, '1');
-  await view.evaluate(`(() => {
+  await page.view.evaluate(`(() => {
     const field = document.querySelector('input[type="search"]');
     field.value = 'page 250';
     field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -190,30 +151,32 @@ test('the search counts the places in the whole file, colors them and brings the
     })()`,
   );
   expect(place).toEqual({ text: 'page 250', inSight: true, found: 1 });
-  expect(await view.evaluate<string>(FIELD)).toBe('250');
+  expect(await page.view.evaluate<string>(FIELD)).toBe('250');
 }, 60_000);
 
 test('the small pictures are painted for the pages in the column, and a press goes to the page', async () => {
   await open('hono', 'file=long.pdf');
   await seen(PAINTED(1), '1');
-  await view.evaluate(click('Pages'));
+  await page.view.evaluate(click('Pages'));
   const PICTURES = `document.querySelectorAll('nav canvas').length`;
   const shown = await seen<number>(`${PICTURES} > 2`, PICTURES);
   // 500 buttons, and pictures only for the few in the column and just below it
-  expect(await view.evaluate<number>(`document.querySelectorAll('nav button').length`)).toBe(500);
+  expect(await page.view.evaluate<number>(`document.querySelectorAll('nav button').length`)).toBe(
+    500,
+  );
   expect(shown).toBeLessThan(20);
   // A picture is the page: not blank, and as tall as the page is to its width
-  const picture = await view.evaluate<{ ink: boolean; shape: number }>(`(() => {
+  const picture = await page.view.evaluate<{ ink: boolean; shape: number }>(`(() => {
     const canvas = document.querySelector('nav canvas');
     const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
     return { ink: pixels.some((value, at) => at % 4 !== 3 && value < 128), shape: canvas.height / canvas.width };
   })()`);
   expect(picture.ink).toBe(true);
   expect(picture.shape).toBeCloseTo(842 / 595, 1);
-  await view.evaluate(`document.querySelector('nav button[data-thumb="4"]').click()`);
+  await page.view.evaluate(`document.querySelector('nav button[data-thumb="4"]').click()`);
   expect(await seen<string>(`${FIELD} === '4'`, FIELD)).toBe('4');
   expect(
-    await view.evaluate<string>(`document.querySelector('nav [aria-current]').dataset.thumb`),
+    await page.view.evaluate<string>(`document.querySelector('nav [aria-current]').dataset.thumb`),
   ).toBe('4');
 }, 60_000);
 
@@ -223,7 +186,12 @@ test('a link of the file is over its words: a press goes to the page it names', 
   const LINK = `document.querySelector('[data-page="1"] a[aria-label="Go to page 4"]')`;
   await seen(`${LINK} !== null`, '1');
   // What is under the pointer in the middle of the words is the link, not the text under it
-  const at = await view.evaluate<{ x: number; y: number; hit: boolean; words: boolean }>(`(() => {
+  const at = await page.view.evaluate<{
+    x: number;
+    y: number;
+    hit: boolean;
+    words: boolean;
+  }>(`(() => {
     const link = ${LINK};
     const box = link.getBoundingClientRect();
     const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
@@ -232,45 +200,45 @@ test('a link of the file is over its words: a press goes to the page it names', 
     return { x, y, hit: document.elementFromPoint(x, y) === link, words: line.top < y && y < line.bottom && line.left < x };
   })()`);
   expect(at).toMatchObject({ hit: true, words: true });
-  await view.click(at.x, at.y);
+  await page.view.click(at.x, at.y);
   expect(await seen<string>(`${FIELD} === '4'`, FIELD)).toBe('4');
-  const outside = await view.evaluate<string[]>(
+  const outside = await page.view.evaluate<string[]>(
     `[...document.querySelectorAll('[data-page="1"] a[target="_blank"]')].map((link) => link.href + ' ' + link.rel)`,
   );
   expect(outside).toEqual(['https://example.com/ noopener noreferrer']);
 }, 60_000);
 
 test('Japanese text whose font is not in the file is read with pdf.js’s character maps, on a worker', async () => {
-  app.asked.length = 0;
+  page.app.asked.length = 0;
   await open('react', 'file=ja.pdf&worker');
   await seen(PAINTED(1), '1');
-  expect(await view.evaluate<string>(TEXT(1))).toContain('四半期レポート|');
-  expect(await view.evaluate<string>(TEXT(1))).toContain('返品はどの月も');
-  expect(app.asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
-  expect(app.asked).toContain('/pdfjs/cmaps/UniJIS-UTF16-H.bcmap');
+  expect(await page.view.evaluate<string>(TEXT(1))).toContain('四半期レポート|');
+  expect(await page.view.evaluate<string>(TEXT(1))).toContain('返品はどの月も');
+  expect(page.app.asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
+  expect(page.app.asked).toContain('/pdfjs/cmaps/UniJIS-UTF16-H.bcmap');
 }, 30_000);
 
 test('a script inside a PDF does not run: nothing that could run it is ever loaded', async () => {
-  app.asked.length = 0;
+  page.app.asked.length = 0;
   await open('preact', 'file=script.pdf&worker');
   expect(await seen<number>(PAINTED(1), 'window.opened')).toBe(4);
   // The page is as it was: no dialog stopped it, and nothing asked to print
-  expect(await view.evaluate<string>(TEXT(1))).toContain('Quarterly report|');
+  expect(await page.view.evaluate<string>(TEXT(1))).toContain('Quarterly report|');
   // pdf.js runs the scripts of a file only in its sandbox, which an app would have to set up
-  expect(app.asked.filter((path) => /sandbox|quickjs/u.test(path))).toEqual([]);
-  expect(app.asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
-  expect(app.asked).toContain('/files/script.pdf');
+  expect(page.app.asked.filter((path) => /sandbox|quickjs/u.test(path))).toEqual([]);
+  expect(page.app.asked).toContain('/pdfjs/build/pdf.worker.min.mjs');
+  expect(page.app.asked).toContain('/files/script.pdf');
 }, 30_000);
 
 test('pdf.js is a part of the app that is fetched when a viewer appears, not with the app', async () => {
   const files = await Array.fromAsync(
-    new Bun.Glob('*.js').scan({ cwd: join(app.dir, 'dist/react') }),
+    new Bun.Glob('*.js').scan({ cwd: join(page.app.dir, 'dist/react') }),
   );
   // A name that only pdf.js has
   const withPdfjs: string[] = [];
   for (const file of files) {
     // oxlint-disable-next-line no-await-in-loop -- a few files
-    const js = await Bun.file(join(app.dir, 'dist/react', file)).text();
+    const js = await Bun.file(join(page.app.dir, 'dist/react', file)).text();
     if (js.includes('PDFDocumentLoadingTask')) withPdfjs.push(file);
   }
   expect(withPdfjs.length).toBeGreaterThan(0);

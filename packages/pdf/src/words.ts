@@ -37,6 +37,9 @@ export type PdfWords = {
   failedPage: string;
   /** The name of a link in a page that leads to another page: `Go to page 3`. */
   goToPage: (page: number) => string;
+  /** While the reader points at the place of a comment, and the button for the whole page. */
+  pickHint: string;
+  commentOnPage: (page: number) => string;
   /** Why the file could not be opened. */
   errors: Readonly<Record<PdfErrorKind, string>>;
 };
@@ -67,6 +70,8 @@ export const en: PdfWords = {
   retry: 'Try again',
   failedPage: 'This page could not be shown.',
   goToPage: (page) => `Go to page ${page}`,
+  pickHint: 'Select text, or press the place to comment on.',
+  commentOnPage: (page) => `Comment on page ${page}`,
   errors: {
     missing: 'The PDF was not found.',
     network: 'The PDF could not be loaded. Check the connection and try again.',
@@ -103,6 +108,8 @@ export const ja: PdfWords = {
   retry: 'もう一度試す',
   failedPage: 'このページを表示できませんでした。',
   goToPage: (page) => `${page} ページへ移動`,
+  pickHint: '文字を選ぶか、コメントを付ける場所を押してください。',
+  commentOnPage: (page) => `${page} ページにコメント`,
   errors: {
     missing: 'PDF が見つかりません。',
     network: 'PDF を読み込めませんでした。接続を確かめて、もう一度試してください。',
@@ -139,6 +146,8 @@ export const zh: PdfWords = {
   retry: '重试',
   failedPage: '此页无法显示。',
   goToPage: (page) => `前往第 ${page} 页`,
+  pickHint: '请选择文字，或点按要评论的位置。',
+  commentOnPage: (page) => `评论第 ${page} 页`,
   errors: {
     missing: '未找到 PDF。',
     network: '无法加载 PDF。请检查网络连接后重试。',
