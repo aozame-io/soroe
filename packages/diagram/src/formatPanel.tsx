@@ -15,6 +15,7 @@ import type { Commands } from './editor/commands';
 import { withLook, withTextLook } from './editor/edits';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { LinePart, PagePart, PlacePart, type PanelProps, type SomeProps } from './formatParts';
+import { LayerRow, LayersPart } from './layersPart';
 import { dashName, DASHES } from './looks';
 import type { Look, Shape, TextLook } from './model';
 import { canRound } from './shapes/forms';
@@ -193,12 +194,19 @@ export function FormatPanel({ editor, commands, words }: PanelProps & { commands
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
   const first = shape ?? line;
-  if (first === undefined) return <PagePart editor={editor} words={words} />;
+  if (first === undefined)
+    return (
+      <>
+        <PagePart editor={editor} words={words} />
+        <LayersPart editor={editor} words={words} />
+      </>
+    );
   const ids = editor.selection();
   const some = { editor, words, ids };
   return (
     <>
       <ArrangePart commands={commands} words={words} />
+      <LayerRow {...some} />
       <LookPart {...some} look={first.look} shape={shape} />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       <TextPart {...some} look={first.textLook} shape={shape} />

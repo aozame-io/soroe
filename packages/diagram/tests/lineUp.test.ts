@@ -101,7 +101,7 @@ describe('groups', () => {
     [...seen(page)].filter(([id]) => id !== group);
   test('nothing moves when things become a group, nor when they are taken apart', async () => {
     const page = await read(PAIR);
-    const made = grouped(page, ['a', 'b', 'l']);
+    const made = grouped(page, ['a', 'b', 'l'], '1');
     const [id = ''] = made?.ids ?? [];
     if (made === undefined) throw new Error('no group');
     expect(rest(made.page, id)).toEqual([...seen(page)]);
@@ -112,7 +112,7 @@ describe('groups', () => {
     expect(back?.page.things).toHaveLength(page.things.length);
   });
   test('a group is written as other programs read one', async () => {
-    const made = grouped(await read(PAIR), ['a', 'b']);
+    const made = grouped(await read(PAIR), ['a', 'b'], '1');
     const [id = ''] = made?.ids ?? [];
     const text = writeDrawio({ pages: made === undefined ? [] : [made.page], kept: undefined });
     expect(text).toMatch(new RegExp(`style="group;[^"]*"[^>]*id="${id}"`, 'u'));
@@ -150,12 +150,12 @@ describe('groups', () => {
         within('h', line) +
         box('o', 0, 0, 10, 10),
     );
-    const made = grouped(page, ['i', 'l', 'o']);
+    const made = grouped(page, ['i', 'l', 'o'], '1');
     expect(new Map(rest(made?.page ?? page, made?.ids[0] ?? ''))).toEqual(seen(page));
   });
   test('one thing makes no group, and what is no group is not taken apart', async () => {
     const page = await read(PAIR);
-    expect(grouped(page, ['a'])).toBeUndefined();
+    expect(grouped(page, ['a'], '1')).toBeUndefined();
     expect(ungrouped(page, ['a', 'nobody'])).toBeUndefined();
   });
 });

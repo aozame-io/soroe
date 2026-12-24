@@ -118,8 +118,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     };
   }, []);
   useEffect(() => {
-    // The panels have just made room
-    if (panels.narrow) stage?.commands.fit();
+    // The panels have just taken their room, or made some
+    stage?.commands.fit();
   }, [stage, panels.narrow]);
   useEffect(() => {
     stage?.editor.set({ fixed: readOnly });

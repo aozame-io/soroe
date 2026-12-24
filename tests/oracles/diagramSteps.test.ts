@@ -14,13 +14,8 @@ import { array, constantFrom, integer, record } from 'fast-check';
 import { guessed } from '../../packages/diagram/src/draw/text';
 import { copyOf } from '../../packages/diagram/src/editor/copies';
 import { createEditor } from '../../packages/diagram/src/editor/editor';
-import {
-  inserted,
-  layerOf,
-  moved,
-  ordered,
-  removed,
-} from '../../packages/diagram/src/editor/edits';
+import { inserted, moved, ordered, removed } from '../../packages/diagram/src/editor/edits';
+import { layerOf } from '../../packages/diagram/src/editor/layers';
 import { newShape } from '../../packages/diagram/src/file/fresh';
 import { newDiagram, type Page } from '../../packages/diagram/src/model';
 import { oracle } from './oracle';
@@ -53,7 +48,7 @@ const EDITS: Partial<Record<Step['does'], (page: Page, id: string, by: number) =
   add: (page, _, by) =>
     inserted(page, [newShape('ellipse', layerOf(page), { x: by, y: by, width: 40, height: 40 })]),
   move: (page, id, by) => moved(page, [id], { x: by, y: 0 }),
-  copy: (page, id, by) => copyOf(page, [id], { x: by, y: by }).page,
+  copy: (page, id, by) => copyOf(page, [id], { x: by, y: by }, layerOf(page)).page,
   delete: (page, id) => removed(page, [id]),
   front: (page, id) => ordered(page, [id], 'front'),
 };

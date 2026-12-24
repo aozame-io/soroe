@@ -9,16 +9,7 @@ import { arranging } from './arranging';
 import { copiedInto, copyOf, fromClipboard, toClipboard, topmost } from './copies';
 import { boxAt } from './drags';
 import type { Editor } from './editor';
-import {
-  continuedTo,
-  inserted,
-  layerOf,
-  moved,
-  ordered,
-  removed,
-  type Place,
-  type Side,
-} from './edits';
+import { continuedTo, inserted, moved, ordered, removed, type Place, type Side } from './edits';
 import { meant } from './picking';
 
 /** How large a new shape is. */
@@ -78,7 +69,7 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
   };
   const made = (shape: string, point: Point): Shape => {
     const page = editor.page();
-    const thing = newShape(shape, layerOf(page), boxAt(page, point, sizeOf(shape)));
+    const thing = newShape(shape, editor.layer(), boxAt(page, point, sizeOf(shape)));
     return shape === 'text' ? { ...thing, text: richOf(newText()) } : thing;
   };
   const add = (shape: string, point: Point): string => {
@@ -129,7 +120,7 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
     duplicate(): void {
       const page = editor.page();
       const { gridSize } = page;
-      const copy = copyOf(page, editor.selection(), { x: gridSize, y: gridSize });
+      const copy = copyOf(page, editor.selection(), { x: gridSize, y: gridSize }, editor.layer());
       if (copy.ids.length > 0) editor.edit(() => copy.page, { select: copy.ids });
     },
     selectAll(): void {
@@ -159,7 +150,9 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
       show();
     },
     copied: (): string | undefined =>
-      editor.selection().length === 0 ? undefined : toClipboard(editor.page(), editor.selection()),
+      editor.selection().length === 0
+        ? undefined
+        : toClipboard(editor.page(), editor.selection(), editor.layer()),
     async paste(text: string): Promise<void> {
       const things = await fromClipboard(text);
       if (things === undefined) {
@@ -176,6 +169,7 @@ export function createCommands(editor: Editor, { screen, newText }: CommandOptio
         page,
         things,
         isHere ? { x: page.gridSize, y: page.gridSize } : ZERO,
+        editor.layer(),
       );
       if (beside.ids.length === 0) return;
       const box = isHere ? undefined : editor.boundsIn(beside.page, beside.ids);

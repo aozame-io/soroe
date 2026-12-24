@@ -9,6 +9,7 @@ import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
 import { withText } from './edits';
+import { layerOf } from './layers';
 
 export type ToolName = 'select' | 'hand' | 'line';
 type Moment = { readonly diagram: Diagram; readonly page: string; readonly selection: Selection };
@@ -21,6 +22,8 @@ export type EditorState = {
   /** The thing whose text is being typed. */
   readonly typing: string | undefined;
   readonly fixed: boolean;
+  /** The layer that new things go into, while it can be seen and changed. */
+  readonly layer: string | undefined;
 };
 export type EditorOptions = {
   measure: Measure;
@@ -49,6 +52,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     tool: 'select',
     typing: undefined,
     fixed: false,
+    layer: undefined,
   };
   let scene: Scene | undefined;
   /** The page without the text that is being typed: the field shows that. */
@@ -85,6 +89,7 @@ export function createEditor(diagram: Diagram, { measure, onChange, onDraw }: Ed
     state: (): EditorState => state,
     diagram: (): Diagram => now().diagram,
     page,
+    layer: (): string => layerOf(page(), state.layer),
     selection: (): Selection => now().selection,
     /** What is on the screen: the draft of a drag, or the page. */
     scene(): Scene {

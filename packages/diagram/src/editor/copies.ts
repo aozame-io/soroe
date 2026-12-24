@@ -6,7 +6,7 @@ import { readDrawio } from '../file/read';
 import { writeDrawio } from '../file/write';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf } from '../shapes/place';
-import { copied, inserted, layerOf, moved, renamed } from './edits';
+import { copied, inserted, moved, renamed } from './edits';
 
 /** The things that were chosen themselves, and not something they lie in. */
 export function topmost(page: Page, ids: readonly string[]): string[] {
@@ -57,8 +57,9 @@ export function copyOf(
   page: Page,
   ids: readonly string[],
   by: Point,
+  layer: string,
 ): { page: Page; ids: string[] } {
-  return copiedInto(page, loose(page, ids), by);
+  return copiedInto(page, loose(page, ids), by, layer);
 }
 
 /** The page with copies of things from this page or another. */
@@ -66,9 +67,10 @@ export function copiedInto(
   page: Page,
   things: readonly Thing[],
   by: Point,
+  layer: string,
 ): { page: Page; ids: string[] } {
   const inside = new Set(things.map((thing) => thing.id));
-  const fresh = renamed(things, layerOf(page));
+  const fresh = renamed(things, layer);
   const tops = fresh
     .filter((_, i) => !inside.has(things[i]?.parent ?? ''))
     .map((thing) => thing.id);
@@ -76,8 +78,7 @@ export function copiedInto(
 }
 
 /** The chosen things as a file of their own. */
-export function toClipboard(page: Page, ids: readonly string[]): string {
-  const layer = layerOf(page);
+export function toClipboard(page: Page, ids: readonly string[], layer: string): string {
   const layers = page.things.filter((thing) => thing.kind === 'layer');
   const inside = loose(page, ids);
   const known = new Set(inside.map((thing) => thing.id));

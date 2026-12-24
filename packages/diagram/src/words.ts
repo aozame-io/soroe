@@ -91,6 +91,17 @@ export type DiagramWords = {
   grid: string;
   gridSize: string;
   background: string;
+  layers: string;
+  layer: string;
+  /** What a layer without a name is called. */
+  layerName: (number: number) => string;
+  hideLayer: (name: string) => string;
+  lockLayer: (name: string) => string;
+  addLayer: string;
+  removeLayer: string;
+  layerUp: string;
+  layerDown: string;
+  name: string;
   swatches: string;
   /** What is chosen: `Rectangle “Login”, 2 of 5`. */
   chosen: (what: { name: string; text: string; at: number; count: number }) => string;

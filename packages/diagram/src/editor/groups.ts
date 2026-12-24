@@ -13,7 +13,6 @@ import { newShape } from '../file/fresh';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf, withInner, type Family } from '../shapes/place';
 import { topmost } from './copies';
-import { layerOf } from './edits';
 
 const ZERO: Point = { x: 0, y: 0 };
 const shiftedEnd = (end: End, by: Point): End =>
@@ -31,7 +30,7 @@ function originOf(family: Family, thing: Thing): Point {
   return outer === undefined ? ZERO : placeOf(family, outer).box;
 }
 /** A thing as it stands on the sheet, for one that leaves what it lies in. */
-function onSheet(family: Family, thing: Thing): Thing {
+export function onSheet(family: Family, thing: Thing): Thing {
   if (thing.kind === 'line') return shiftedLine(thing, originOf(family, thing));
   if (thing.kind === 'layer') return thing;
   const { box, rotation } = placeOf(family, thing);
@@ -45,8 +44,8 @@ function pointsOf(thing: Thing): readonly Point[] {
 
 type Outcome = { page: Page; ids: string[] };
 
-/** Puts things in a group in front of the one of them that was in front. Fewer than two make none. */
-export function grouped(page: Page, ids: readonly string[]): Outcome | undefined {
+/** Puts things in a group, in `layer` when they come from several places, in front of the one of them that was in front. Fewer than two make none. */
+export function grouped(page: Page, ids: readonly string[], layer: string): Outcome | undefined {
   const family = familyOf(page.things);
   const top = new Set(topmost(page, ids));
   const mine = page.things.filter(
@@ -66,7 +65,7 @@ export function grouped(page: Page, ids: readonly string[]): Outcome | undefined
   const loose = stays ? mine : mine.map((thing) => onSheet(family, thing));
   const box = boxAround(loose.flatMap(pointsOf));
   if (box === undefined) return undefined;
-  const group = newShape('group', stays ? parent : layerOf(page), box);
+  const group = newShape('group', stays ? parent : layer, box);
   const by = minus(ZERO, box);
   const inside = new Map(
     loose.map((thing): [string, Thing] => {

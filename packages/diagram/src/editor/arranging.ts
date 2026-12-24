@@ -37,7 +37,7 @@ export function arranging(editor: Editor) {
       editor.edit((page) => sameSize(page, boxes(false), axis));
     },
     group(): void {
-      const made = grouped(editor.page(), editor.selection());
+      const made = grouped(editor.page(), editor.selection(), editor.layer());
       if (made !== undefined) editor.edit(() => made.page, { select: made.ids });
     },
     ungroup(): void {
