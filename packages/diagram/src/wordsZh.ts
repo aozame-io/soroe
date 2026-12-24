@@ -186,6 +186,7 @@ export const zh: DiagramWords = {
     flowchart: '流程图',
     uml: 'UML',
     bpmn: 'BPMN',
+    network: '网络',
     arrows: '箭头',
   },
   findShape: '查找图形',

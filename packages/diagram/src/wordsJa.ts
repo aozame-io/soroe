@@ -186,6 +186,7 @@ export const ja: DiagramWords = {
     flowchart: 'フローチャート',
     uml: 'UML',
     bpmn: 'BPMN',
+    network: 'ネットワーク',
     arrows: '矢印',
   },
   findShape: '図形を探す',

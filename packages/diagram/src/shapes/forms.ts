@@ -10,6 +10,7 @@ import { FLOW_FORMS } from './flowForms';
 import { FLOW_SIGNS } from './flowSigns';
 import { box, cut, ink, lengthOf, type Form, type Params } from './form';
 import { ON_SIDE, titleOf } from './lanes';
+import { NETWORK_FORMS } from './networkForms';
 import { closed, CLOSE, curve, ellipse, jump, line, open, roundedCorners, type Path } from './path';
 import { UML_FORMS } from './umlForms';
 
@@ -171,6 +172,7 @@ export const FORMS = {
   ...FIGURES,
   ...UML_FORMS,
   ...BPMN_FORMS,
+  ...NETWORK_FORMS,
 } as const satisfies Record<string, Form>;
 
 /** Forms whose edge is not drawn: they are only what lies in them. */

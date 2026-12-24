@@ -2318,6 +2318,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 文字中的名称会用数据填充。使用 `readOnly` 时，点击图形会打开它的链接。
 
+## diagrams-diagrameditor--office-network
+
+办公室的设备以及连接它们的线缆。图形列表的“网络”中还有更多设备。
+
 ## diagrams-diagrameditor--bpmn-process
 
 用 BPMN 绘制的业务流程。在右侧面板中可以更改所选事件、任务或网关的标记。

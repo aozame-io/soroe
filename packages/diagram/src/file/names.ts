@@ -1,4 +1,5 @@
 /** The names of forms in `.drawio` files, and the style that a new thing of each form gets there. */
+import { deviceFor, NETWORK_STYLES } from './networkNames';
 import { NAME, parseStyle, type StyleMap } from './style';
 
 const WRAPS = 'whiteSpace=wrap;html=1;';
@@ -68,6 +69,7 @@ const STYLES: Readonly<Record<string, string>> = {
     'mxgraph.bpmn.conversation2',
     `${BELOW}perimeter=hexagonPerimeter2;size=15;`,
   ),
+  ...NETWORK_STYLES,
   callout: named('callout', 'perimeter=calloutPerimeter;size=20;position=0.5;base=20;'),
   person: 'shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;',
   text: `text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;${WRAPS}`,
@@ -151,7 +153,7 @@ export function shapeOf(style: StyleMap): string {
     const sign = name.slice(FLOWCHART_NAMES.length);
     return Object.hasOwn(FLOWCHART, sign) ? (FLOWCHART[sign] ?? name) : name;
   }
-  return Object.hasOwn(SAME, name) ? (SAME[name] ?? name) : name;
+  return deviceFor(name, style) ?? (Object.hasOwn(SAME, name) ? (SAME[name] ?? name) : name);
 }
 
 /** What the name of a style before the keys stands for. */
