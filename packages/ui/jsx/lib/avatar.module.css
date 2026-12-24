@@ -24,6 +24,12 @@
   font-size: var(--soroe-text-xl);
 }
 
+.avatar.is-xl {
+  width: calc(3 * var(--soroe-control-l));
+  height: calc(3 * var(--soroe-control-l));
+  font-size: var(--soroe-text-2xl);
+}
+
 .avatar.is-s {
   width: var(--soroe-control-s);
   height: var(--soroe-control-s);

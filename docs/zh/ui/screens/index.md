@@ -4,5 +4,6 @@
 
 - [登录](./sign-in.md)：登录和注册、两步验证、公司登录、重置密码、选择账号
 - [设置页面](./settings.md)：账号和团队的设置页面，共九页
+- [账号邮件](./emails.md)：账号发出的邮件，包括 HTML 和纯文本
 
-<!-- translated from: 3833a3fc3b0a -->
+<!-- translated from: 7b178a681560 -->

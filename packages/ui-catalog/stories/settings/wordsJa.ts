@@ -35,6 +35,7 @@ export const jaSettings = {
   'Plan and billing': 'プランと支払い',
   'Apps and API keys': '連携と API キー',
   Picture: '画像',
+  'PNG, JPEG or WebP': 'PNG、JPEG、WebP が使えます',
   'About you': '自己紹介',
   'Shown to others': 'ほかの人に見える情報',
   'Email address': 'メールアドレス',
@@ -55,9 +56,6 @@ export const jaSettings = {
   Invoices: '請求書',
   'Connected apps': '連携しているアプリ',
   'API keys': 'API キー',
-  'A square picture of at least 200 by 200 pixels. PNG, JPEG or WebP.':
-    '200×200 ピクセル以上の正方形の画像。PNG、JPEG、WebP が使えます。',
-  'Change the picture…': '画像を変える…',
   Required: '必須',
   'Shown beside what you write.': 'あなたが書いたものの横に表示されます。',
   'Up to 160 characters.': '160 文字まで。',

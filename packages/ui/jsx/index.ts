@@ -256,6 +256,7 @@ export {
 export { ColorPopover, type ColorPopoverProps } from './lib/colorPopover';
 export { formatColor, parseColor, type ColorFormat } from './lib/colorSpaces';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
+export * from './lib/indexCrop';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export { Board, type BoardColumn, type BoardProps } from './lib/board';
 export {
@@ -269,6 +270,7 @@ export { ButtonGroup, type ButtonGroupProps } from './lib/buttonGroup';
 export { Highlight, type HighlightProps } from './lib/highlight';
 export { Rating, type RatingProps } from './lib/rating';
 export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
+export * from './lib/indexTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
 export { Frame, type FrameProps } from './lib/frame';

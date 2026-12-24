@@ -1,0 +1,245 @@
+/**
+ * The drawing on the screen, with everything that a pointer or a key does to it. It keeps its own elements inside
+ * the one it is given, and knows no framework; the panels around it talk to `editor` and `commands`.
+ */
+import type { Point } from '../canvas/geometry';
+import { holdGestures, type Drag } from '../canvas/gestures';
+import { mark, paint } from '../canvas/marks';
+import { toSheet, type Size } from '../canvas/view';
+import { measuring } from '../draw/text';
+import type { Diagram } from '../model';
+import { holdClipboard } from './clipboard';
+import { createCommands, type Commands } from './commands';
+import type { DragTools } from './drags';
+import { createEditor, type Editor } from './editor';
+import { gridMarks } from './gridMarks';
+import { pressKey } from './keys';
+import { overlayOf, type Guides } from './overlay';
+import { meant, thingAt } from './picking';
+import { aimAt } from './ports';
+import { beginPress } from './pressing';
+import { createTyping } from './typing';
+
+type StageClasses = {
+  paper: string | undefined;
+  over: string | undefined;
+  field: string | undefined;
+};
+export type StageOptions = {
+  diagram: Diagram;
+  fixed: boolean;
+  classes: StageClasses;
+  /** What a new text says, and the name of the field a text is typed in. */
+  words: () => { newText: string; typing: string };
+  onChange: (diagram: Diagram) => void;
+  /** Something that the panels show is another now. */
+  onState: () => void;
+  save: () => (() => void) | undefined;
+};
+export type Stage = {
+  readonly editor: Editor;
+  readonly commands: Commands;
+  /** Shows a shape that is dragged in from outside where it would land; `undefined` when it left again. */
+  place: (shape: string, at: { clientX: number; clientY: number }, drops: boolean) => void;
+  destroy: () => void;
+};
+
+const SVG = 'http://www.w3.org/2000/svg';
+const isField = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest('textarea') !== null;
+
+let count = 0;
+
+export function createStage(host: HTMLElement, options: StageOptions): Stage {
+  const page = host.ownerDocument;
+  const { classes } = options;
+  count += 1;
+  const gridId = `soroe-diagram-grid-${String(count)}`;
+  const [paper, over] = [classes.paper, classes.over].map((name) => {
+    const svg = page.createElementNS(SVG, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    if (name !== undefined) svg.setAttribute('class', name);
+    host.append(svg);
+    return svg;
+  });
+  let guides: Guides = {};
+  let touch = false;
+  let isDragging = false;
+  let frame = 0;
+  let pressed: string | undefined;
+
+  const draw = (): void => {
+    frame = 0;
+    if (paper === undefined || over === undefined) return;
+    const { view, typing, fixed, tool } = editor.state();
+    const scene = editor.scene();
+    const shown = editor.page();
+    const { scale } = view;
+    const transform = `scale(${String(scale)}) translate(${String(-view.x)} ${String(-view.y)})`;
+    paint(
+      paper,
+      mark(
+        'svg',
+        { style: shown.background === undefined ? undefined : `background: ${shown.background}` },
+        [
+          ...(shown.grid ? gridMarks(view, shown.gridSize, gridId) : []),
+          mark('g', { transform }, scene.marks, 'things'),
+        ],
+      ),
+    );
+    paint(
+      over,
+      mark('svg', {}, [
+        overlayOf({
+          scene,
+          view,
+          // What was undone a moment ago has no frame any more
+          selection: editor.selection().filter((id) => scene.family.byId.has(id)),
+          guides,
+          handles: !fixed && !isDragging && typing === undefined && tool !== 'hand',
+          touch,
+        }),
+      ]),
+    );
+    field.draw();
+    Object.assign(host.dataset, { tool });
+    options.onState();
+  };
+  let typed: string | undefined;
+  const onDraw = (): void => {
+    const { typing } = editor.state();
+    if (typing !== typed) {
+      // At once: the letter that began it is already on its way to the field
+      typed = typing;
+      page.defaultView?.cancelAnimationFrame(frame);
+      draw();
+      return;
+    }
+    frame ||= page.defaultView?.requestAnimationFrame(draw) ?? 0;
+  };
+  const editor = createEditor(options.diagram, {
+    measure: measuring(page),
+    onChange: options.onChange,
+    onDraw,
+  });
+  editor.set({ fixed: options.fixed });
+  const screen = (): Size => ({ width: host.clientWidth, height: host.clientHeight });
+  const commands = createCommands(editor, { screen, newText: () => options.words().newText });
+  const field = createTyping(host, editor, {
+    className: classes.field,
+    label: () => options.words().typing,
+    done: () => {
+      host.focus({ preventScroll: true });
+    },
+  });
+  const tools: DragTools = {
+    editor,
+    guide(next) {
+      guides = next;
+      onDraw();
+    },
+  };
+
+  /** The handles are away while something is dragged, and back when it ends in any way. */
+  const during = (drag: Drag): Drag => {
+    isDragging = true;
+    const finish = (): void => {
+      isDragging = false;
+      onDraw();
+    };
+    return {
+      move: drag.move,
+      end(at, hasMoved) {
+        drag.end(at, hasMoved);
+        finish();
+      },
+      cancel() {
+        drag.cancel();
+        finish();
+      },
+    };
+  };
+  const gestures = holdGestures(host, {
+    view: () => editor.state().view,
+    setView(view) {
+      editor.set({ view });
+    },
+    press(at) {
+      if (isField(at.target)) return undefined;
+      ({ touch } = at);
+      Object.assign(host.dataset, { pointer: '' });
+      host.focus({ preventScroll: true });
+      pressed = thingAt(at.target);
+      const answer = beginPress(tools, commands, at);
+      return answer === undefined || 'pan' in answer ? answer : during(answer);
+    },
+    hover(at) {
+      ({ touch } = at);
+      const { tool, view, fixed } = editor.state();
+      if (tool !== 'line' || fixed) return;
+      const { over: target } = aimAt(editor.scene(), toSheet(view, at.at), { near: 0, grid: 0 });
+      if (target !== guides.target) tools.guide({ target });
+    },
+  });
+
+  const pointOf = (at: { clientX: number; clientY: number }): Point => {
+    const box = host.getBoundingClientRect();
+    return toSheet(editor.state().view, { x: at.clientX - box.left, y: at.clientY - box.top });
+  };
+  const stop = new AbortController();
+  const { signal } = stop;
+  host.addEventListener(
+    'dblclick',
+    (event) => {
+      if (isField(event.target) || editor.state().fixed) return;
+      const id =
+        pressed === undefined ? undefined : meant(editor.scene(), pressed, editor.selection());
+      if (id !== undefined) commands.type(id);
+      else if (pressed === undefined) commands.type(commands.add('text', pointOf(event)));
+    },
+    { signal },
+  );
+  host.addEventListener(
+    'keydown',
+    (event) => {
+      if (isField(event.target)) return;
+      delete host.dataset['pointer'];
+      const save = options.save();
+      if (pressKey({ editor, commands, cancel: gestures.cancel, save }, event))
+        event.preventDefault();
+    },
+    { signal },
+  );
+  holdClipboard(host, { editor, commands, signal });
+  const resize = new ResizeObserver(onDraw);
+  resize.observe(host);
+  onDraw();
+
+  return {
+    editor,
+    commands,
+    place(shape, at, drops) {
+      const box = host.getBoundingClientRect();
+      const isOver =
+        at.clientX >= box.left &&
+        at.clientX <= box.right &&
+        at.clientY >= box.top &&
+        at.clientY <= box.bottom;
+      editor.draft(undefined);
+      if (!isOver || editor.state().fixed) return;
+      if (drops) {
+        host.focus({ preventScroll: true });
+        commands.add(shape, pointOf(at));
+      } else editor.draft(commands.withNew(shape, pointOf(at)));
+    },
+    destroy() {
+      stop.abort();
+      gestures.destroy();
+      resize.disconnect();
+      field.destroy();
+      page.defaultView?.cancelAnimationFrame(frame);
+      paper?.remove();
+      over?.remove();
+    },
+  };
+}

@@ -1,0 +1,28 @@
+/** What a form is, and what the forms are drawn with. */
+import type { Box } from '../canvas/geometry';
+import { closed, type Path } from './path';
+
+export type Params = Readonly<Record<string, number>>;
+/** A part of a form: `paper` is filled, `shade` a little darker, and `ink` is only a line. */
+export type Part = { readonly path: Path; readonly as: 'paper' | 'shade' | 'ink' };
+export type Form = {
+  /** The edge, which lines end at. */
+  readonly outline: (width: number, height: number, params: Params) => Path;
+  /** What is drawn on it. */
+  readonly on?: (width: number, height: number, params: Params) => Part[];
+  /** Where its text goes, when that is not the whole box. */
+  readonly inside?: (width: number, height: number, params: Params) => Box;
+};
+
+/** `size` as a length, given as one or as a part of the side; never longer than `most` of that side. */
+export function cut(params: Params, side: number, part: number, fixed: number, most = 0.5): number {
+  const isFixed = params['fixedSize'] === 1;
+  const size = params['size'] ?? (isFixed ? fixed : part);
+  return Math.max(0, Math.min(isFixed ? size : size * side, side * most));
+}
+export const lengthOf = (params: Params, name: string, standard: number, most: number): number =>
+  Math.max(0, Math.min(params[name] ?? standard, most));
+
+export const ink = (path: Path): Part => ({ path, as: 'ink' });
+export const box = (width: number, height: number): Path =>
+  closed([0, 0], [width, 0], [width, height], [0, height]);

@@ -26,9 +26,11 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Password reset': 'パスワードの再設定',
     'Accounts and sessions': 'アカウントの選択とセッション',
     'Account settings': 'アカウントの設定',
+    'Account emails': 'アカウントのメール',
     'Change the look': '見た目を変える',
     Components: '部品',
     Charts: 'チャート',
+    Diagrams: '図',
     PDF: 'PDF',
   },
   zh: {
@@ -48,9 +50,11 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Password reset': '重置密码',
     'Accounts and sessions': '账号选择与会话',
     'Account settings': '账号设置',
+    'Account emails': '账号邮件',
     'Change the look': '改变外观',
     Components: '组件',
     Charts: '图表',
+    Diagrams: '绘图',
     PDF: 'PDF',
   },
 };

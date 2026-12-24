@@ -150,7 +150,7 @@ export function UnsavedBar({
           </div>
           <div className={s['buttons']}>
             <Button quiet disabled={busy} onClick={onReset}>
-              {resetLabel ?? words.reset}
+              {resetLabel ?? words.putBack}
             </Button>
             <Button
               tone="primary"

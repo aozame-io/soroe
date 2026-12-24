@@ -1,18 +1,22 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { jaCrop } from './wordsCrop';
 import { errorsJa } from './wordsErrors';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
 import { jaMusic } from './wordsMusic';
+import { jaTime } from './wordsTime';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaCrop,
   ...jaVoice,
   ...jaMusic,
   ...jaMedia,
   ...jaKeyboard,
+  ...jaTime,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -83,8 +87,7 @@ export const ja: Words = {
   picture: '画像',
   retry: 'やり直す',
   unsaved: '保存していない変更があります',
-  save: '保存',
-  reset: '元に戻す',
+  putBack: '元に戻す',
   filterBy: (column) => `${column}で絞り込む`,
   filteredBy: (column) => `${column}で絞り込み中`,
   clearFilters: '絞り込みをやめる',

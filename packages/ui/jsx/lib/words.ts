@@ -4,17 +4,21 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { enCrop, type CropWords } from './wordsCrop';
 import { errorsEn, type ErrorWords } from './wordsErrors';
 import { enKeyboard, type KeyboardWords } from './wordsKeyboard';
 import { enMedia, type MediaWords } from './wordsMedia';
 import { enMusic, type MusicWords } from './wordsMusic';
+import { enTime, type TimeWords } from './wordsTime';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  CropWords &
   VoiceWords &
   MusicWords &
   MediaWords &
-  KeyboardWords & {
+  KeyboardWords &
+  TimeWords & {
     /** Calendar */
     previousMonth: string;
     nextMonth: string;
@@ -109,10 +113,9 @@ export type Words = ChatWords &
     picture: string;
     /** The button that loads again what could not be loaded. */
     retry: string;
-    /** UnsavedBar: what it says, and its two buttons. */
+    /** UnsavedBar: what it says, and the button that puts the saved values back. */
     unsaved: string;
-    save: string;
-    reset: string;
+    putBack: string;
     /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
     filterBy: (column: string) => string;
     filteredBy: (column: string) => string;
@@ -133,10 +136,12 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enCrop,
   ...enVoice,
   ...enMusic,
   ...enMedia,
   ...enKeyboard,
+  ...enTime,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
@@ -210,8 +215,7 @@ export const en: Words = {
   picture: 'Picture',
   retry: 'Try again',
   unsaved: 'You have unsaved changes',
-  save: 'Save',
-  reset: 'Reset',
+  putBack: 'Reset',
   filterBy: (column) => `Filter by ${column}`,
   filteredBy: (column) => `Filtered by ${column}`,
   clearFilters: 'Clear filters',

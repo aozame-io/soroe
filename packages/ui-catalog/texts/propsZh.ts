@@ -427,7 +427,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '放在底部分隔线下方：后续的操作，或修改的时间。',
   'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
     '图片。没有或无法加载时，显示名字的首字母。',
-  '`s` for a row of a table or a line of text.': '`s` 用于表格的行或文字行内。',
+  '`s` for a row of a table or a line of text, `xl` for the page of a person.':
+    '`s` 用于表格的行或文字行内，`xl` 用于个人的页面。',
   'With corners: a team, a project or a company, where a circle is a person.':
     '带角的形状：用于团队、项目或公司，圆形则表示人。',
   'Who they are, for screen readers: `Members`.': '这些人是谁，供屏幕阅读器使用，例如 `Members`。',
@@ -881,6 +882,40 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '已经播放了多少，从 0 到 1：到那里为止的竖条使用强调色。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '录音期间使用：最新的音量在末尾，一开始它前面的竖条是空的。',
+  'Digits, or a face with hands.': '数字，或带指针的表盘。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '显示的时区，用 IANA 名称：`Asia/Tokyo`。省略时为设备的时区。',
+  'Shows the seconds too: as digits, or as a third hand.': '也显示秒：数字形式，或第三根指针。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '带上午、下午的 12 小时制，或 24 小时制。省略时按该语言所在国家的习惯。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '在时间下方显示日期：在别的时区可能是另一天。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '要显示的固定时刻：`Date`、毫秒数，或 `Date` 能读取的文字。传入后时钟停住，服务器与浏览器输出相同。省略时使用浏览器的时钟，时间随之更新。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“秒表”。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '时间显示的精度：`1:05`、`1:05.3` 或 `1:05.32`。',
+  'Without the lap button and the list of laps.': '不显示计次按钮和计次列表。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    '每次计次时调用，传入这次计次用了多久和从开始算起的时间，单位为毫秒。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '运行多久，以秒为单位。改变它会让计时器回到开头。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“计时器”。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '增加时间的按钮每次增加的秒数。0 表示不显示这个按钮。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '时间到时调用一次：应用在这里发出声音或通知。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '倒计时的目标时刻：`Date`、毫秒数，或 `Date` 能读取的文字。',
+  'What comes then, for screen readers: `Until the sale`.':
+    '到时会发生什么，供屏幕阅读器使用：`Until the sale`。',
+  'Without the seconds: it then changes once a minute.': '不显示秒：这时每分钟变化一次。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '开始计算的时刻。传入后数字停住，服务器与浏览器输出相同。省略时使用浏览器的时钟。',
+  'Called once when the moment comes while the page is open.':
+    '页面打开期间那个时刻到来时调用一次。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',
@@ -918,6 +953,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'Which mail of ./mails.ts.': './mails.ts 中的哪一封邮件。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja` 或 `zh`：邮件使用的语言。',
+  'Starts with the colors of a mail program in its dark mode.':
+    '一开始就使用深色模式下邮件客户端的颜色。',
   'What it does, in a word or two: `Archive`.': '用一两个词说它做什么：`Archive`。',
   '`danger` for what takes something away.': '会去掉东西的操作用 `danger`。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
@@ -1080,6 +1120,25 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '需要等待的表单或页面的一部分。不与 `page` 一起使用。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '没有项目，且既不在加载也没有出错时显示的内容，例如 `No files yet`',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '初始的图，用于由编辑器自己保存图的情况。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    '下载文件的名称，不含 `.drawio`。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '只供查看：可以移动、缩放和下载，不能修改。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '界面文字的语言区域，例如 `ja`。省略时用 `UiProvider` 的，其次用页面的。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用自己的文字替换内置文字：`{ save: 'Publish' }`。",
   "The keys: `numberKeys`, `decimalKeys`, `latinKeys`, `kanaKeys`, or a layout of the app's own.":
     '按键：`numberKeys`、`decimalKeys`、`latinKeys`、`kanaKeys`，或应用自己的布局。',
   'The id of the field it types into. The keyboard of the device then stays away from that field. Without one it types into the field that has the focus, or had it last.':
@@ -1117,4 +1176,30 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The name of the button that saves: `Save`.': '保存按钮的名称，默认为 `Save`。',
   'The name of the button that puts the saved values back: `Reset`.':
     '恢复已保存值的按钮的名称，默认为 `Reset`。',
+  'Whose picture it is. Its first letters show while there is none.':
+    '图片属于谁。没有图片时显示名字的首字母。',
+  'The picture as it is kept now.': '当前保存的图片。',
+  'Gets the picture that was cut, to send it where the app keeps pictures. While its promise is not settled the button turns; when it rejects, the person is told and can press again.':
+    '接收裁剪好的图片，由应用把它发送到保存图片的地方。返回的 Promise 结束之前，按钮显示等待状态；被拒绝时会告知用户，并且可以再按一次。',
+  'With it there is a button that takes the picture away. It waits and fails as `onSave` does.':
+    '传入后会出现删除图片的按钮。等待和失败的方式与 `onSave` 相同。',
+  'The sides of the saved picture, in pixels.': '保存的图片的边长，单位为像素。',
+  'Its format, or several, the best first: a browser that cannot write one takes the next.':
+    '保存的格式。可以传入多个，按优先顺序排列：浏览器无法写出某个格式时，使用下一个。',
+  'From 0 to 1, for WebP and JPEG.': 'WebP 和 JPEG 的质量，取 0 到 1。',
+  'The files that can be chosen, as in HTML: `image/png,image/jpeg`.':
+    '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
+  'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
+    '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'A button that takes a photo with the camera of the device, where it has one.':
+    '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
+  'A line below the buttons: `PNG, JPEG or WebP`.':
+    '按钮下方的一行文字，例如 `PNG, JPEG or WebP`。',
+  'What `useImageCrop` gave for the picture.': '`useImageCrop` 为这张图片返回的内容。',
+  'What is being cut, for screen readers: `Profile picture`.':
+    '正在裁剪的内容的名称，供屏幕阅读器使用，例如 `Profile picture`。',
+  'The frame is a circle, as an `Avatar` is shown. The file that is written is still a square.':
+    '框是圆形，与 `Avatar` 显示的形状相同。写出的文件仍是方形。',
+  "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
+    "可供选择的框的形状，例如 `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`。",
 };

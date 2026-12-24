@@ -52,6 +52,7 @@ also has a table of the props, made from the source.
 - `Table`, `DataTable`, `DataGrid`, `DataList`, `Tree`, `VirtualList`, `SortableList`, `Board`, `Tags`, `Stat`, `Timeline`: [Data](./data.md)
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
+- `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
 - `Image`, `Gallery`, `Carousel`, `MiniWindowHost`: [Pictures and video](./media.md)
 - `Keyboard`: [On-screen keyboard](./keyboard.md)
 
@@ -65,3 +66,7 @@ also has a table of the props, made from the source.
 
 - `useMedia`, `MediaSeek`, `MediaVolume`, `formatTime`: [Playback](./playback.md)
 - `usePlayer`, `PlayerBar`, `NowPlaying`, `TrackList`, `Lyrics`, `AlbumCard`, `Cover`, `useCoverBackdrop`, `parseLyrics`: [Music](./music.md)
+
+## Keep the time
+
+- `Clock`, `Countdown`, `Stopwatch`, `Timer`, `useStopwatch`, `useTimer`, `formatElapsed`: [Clocks and timers](./time.md)

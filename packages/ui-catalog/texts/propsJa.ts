@@ -445,7 +445,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '下の線の下に置くもの。この先の操作や、変更した日など。',
   'The picture. Without one, or when it cannot be loaded, the first letters of the name show.':
     '写真。無いときと読み込めないときは、名前の頭文字が出ます。',
-  '`s` for a row of a table or a line of text.': '`s` は表の行や文の中に置くとき。',
+  '`s` for a row of a table or a line of text, `xl` for the page of a person.':
+    '`s` は表の行や文の中に置くとき、`xl` はその人のページに置くとき。',
   'With corners: a team, a project or a company, where a circle is a person.':
     '角のある形にします。チーム・プロジェクト・会社に使い、丸は人に使います。',
   'Who they are, for screen readers: `Members`.': '誰なのか。読み上げソフト用です。例: `Members`',
@@ -918,6 +919,42 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'どこまで再生したか。0 から 1 です。そこまでの棒がアクセントの色になります。',
   'While it records: the newest level is at the end, and the bars before it are empty at first.':
     '録音している間に使います。一番新しい音が最後に来て、始めのうちはその前の棒が空です。',
+  'Digits, or a face with hands.': '数字か、針のある文字盤か。',
+  'The time zone it shows, by its IANA name: `Asia/Tokyo`. Left out, that of the device.':
+    '見せるタイムゾーン。IANA の名前で渡します。例: `Asia/Tokyo`。省くと端末のタイムゾーンになります。',
+  'Shows the seconds too: as digits, or as a third hand.':
+    '秒も見せます。数字では秒の桁、文字盤では 3 本目の針になります。',
+  '12 hours with AM and PM, or 24 hours. Left out, as the country of the language does.':
+    '午前・午後の付く 12 時間制か、24 時間制か。省くと、言語の国の書き方に従います。',
+  'Shows the day below the time: in another time zone it may be another day.':
+    '時刻の下に日付を出します。タイムゾーンが違うと日付も違うことがあります。',
+  "A fixed moment to show: a `Date`, a time in milliseconds, or text that `Date` reads. With it the clock stands still, and a server writes the same as the browser. Without it, the browser's clock is used and the time keeps up with it.":
+    '見せる時点を固定します。`Date`、ミリ秒の数値、`Date` が読める文字列のどれかを渡します。渡すと時計は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使い、時刻は時計に合わせて変わります。',
+  'Its name for screen readers. Left out, `Stopwatch` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「ストップウォッチ」になります。',
+  'How fine the time is shown: `1:05`, `1:05.3` or `1:05.32`.':
+    '時間をどこまで細かく出すか。`1:05`、`1:05.3`、`1:05.32` のどれかです。',
+  'Without the lap button and the list of laps.': 'ラップのボタンとラップの一覧を出しません。',
+  'Called at each lap with how long it took and the time since the start, in milliseconds.':
+    'ラップのたびに呼ばれます。そのラップにかかった時間と、スタートからの時間を、ミリ秒で受け取ります。',
+  'How long it runs, in seconds. Changing it sets the timer back.':
+    '動かす長さ。秒で渡します。変えると、タイマーは最初に戻ります。',
+  'Its name for screen readers. Left out, `Timer` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「タイマー」になります。',
+  'How many seconds the button for more time adds. 0 leaves the button out.':
+    '時間を足すボタンが足す秒数。0 にするとボタンを出しません。',
+  'Called once when the time is up: the place for a sound or a notification of the app.':
+    '時間になったときに 1 回呼ばれます。アプリが音や通知を出すのはここです。',
+  'The moment it counts down to: a `Date`, a time in milliseconds, or text that `Date` reads.':
+    '数え下ろす先の時点。`Date`、ミリ秒の数値、`Date` が読める文字列のどれかを渡します。',
+  'What comes then, for screen readers: `Until the sale`.':
+    'そのとき何が来るのか。読み上げソフト用です。例: `Until the sale`',
+  'Without the seconds: it then changes once a minute.':
+    '秒を出しません。数字は 1 分に 1 回変わります。',
+  "The moment to count from. With it the numbers stand still, and a server writes the same as the browser. Without it, the browser's clock is used.":
+    '数え始める時点。渡すと数字は止まり、サーバーとブラウザーが同じものを書きます。省くとブラウザーの時計を使います。',
+  'Called once when the moment comes while the page is open.':
+    'ページを開いている間にその時点が来たときに、1 回呼ばれます。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
@@ -956,6 +993,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'Which mail of ./mails.ts.': './mails.ts のどのメールか。',
+  '`en`, `ja` or `zh`: the language the mail is written in.':
+    '`en`、`ja`、`zh` のどれか。メールを書く言語です。',
+  'Starts with the colors of a mail program in its dark mode.':
+    'ダークモードのメールソフトの色で始めます。',
   'What it does, in a word or two: `Archive`.': '何をするかを 1 語か 2 語で書きます（`Archive`）。',
   '`danger` for what takes something away.': '何かを消す操作には `danger` を付けます。',
   'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
@@ -1125,6 +1167,25 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '待たせるフォームやページの一部。`page` と一緒には使いません。',
   'What shows when there is no item, and nothing is loading or failed: `No files yet`.':
     '項目が無く、読み込み中でもエラーでもないときに出すもの。例: `No files yet`',
+  // DiagramEditor
+  'What the drawing is, in a few words: the name of the editor for screen readers.':
+    '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
+  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '`readDrawio` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The drawing to begin with, when the editor keeps it itself.':
+    '最初の図。図をエディター自身が持つときに使います。',
+  'An edit was made: once for each step that can be undone, not while something is dragged.':
+    '編集したときに呼ばれます。元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。',
+  "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
+    '図の上での Ctrl+S か ⌘S と、メニューの「保存」で呼ばれます。省くとメニューに「保存」は出ず、キーはブラウザーの動作のままです。',
+  'The name of the files that are downloaded, without `.drawio`.':
+    'ダウンロードするファイルの名前。`.drawio` は付けません。',
+  'To look at: it can be moved, zoomed and downloaded, not changed.':
+    '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
+  'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ save: 'Publish' }`.":
+    "用意された言葉の代わりに使う言葉。`{ save: 'Publish' }` のように書きます。",
   "The keys: `numberKeys`, `decimalKeys`, `latinKeys`, `kanaKeys`, or a layout of the app's own.":
     'キーの配列。`numberKeys`、`decimalKeys`、`latinKeys`、`kanaKeys` か、アプリが自分で書いた配列を渡します。',
   'The id of the field it types into. The keyboard of the device then stays away from that field. Without one it types into the field that has the focus, or had it last.':
@@ -1163,4 +1224,30 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The name of the button that saves: `Save`.': '保存のボタンの名前。省くと `Save` です。',
   'The name of the button that puts the saved values back: `Reset`.':
     '保存してある値に戻すボタンの名前。省くと `Reset` です。',
+  'Whose picture it is. Its first letters show while there is none.':
+    '誰の画像かを表す名前。画像がない間は、名前の頭文字が出ます。',
+  'The picture as it is kept now.': '今保存されている画像。',
+  'Gets the picture that was cut, to send it where the app keeps pictures. While its promise is not settled the button turns; when it rejects, the person is told and can press again.':
+    '切り抜いた画像を受け取ります。アプリが画像を置く場所へ、ここから送ります。返した Promise が終わるまでボタンは待っている印になり、reject されたときは失敗が伝えられて、もう一度押せます。',
+  'With it there is a button that takes the picture away. It waits and fails as `onSave` does.':
+    '渡すと、画像を削除するボタンが出ます。待ち方と失敗の伝え方は `onSave` と同じです。',
+  'The sides of the saved picture, in pixels.': '保存する画像の 1 辺の長さ。単位はピクセルです。',
+  'Its format, or several, the best first: a browser that cannot write one takes the next.':
+    '保存する形式。いくつか渡すときは、使いたい順に並べます。ブラウザーが書き出せない形式は飛ばして、次の形式を使います。',
+  'From 0 to 1, for WebP and JPEG.': 'WebP と JPEG の画質。0 から 1 までの数です。',
+  'The files that can be chosen, as in HTML: `image/png,image/jpeg`.':
+    '選べるファイル。HTML と同じ書き方です。例: `image/png,image/jpeg`',
+  'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
+    '受け取るファイルの大きさの上限。単位はバイトです。写真はブラウザーの中で小さくするので、要るアプリは多くありません。',
+  'A button that takes a photo with the camera of the device, where it has one.':
+    '端末のカメラで写真を撮るボタンを出します。カメラのある端末でだけ出ます。',
+  'A line below the buttons: `PNG, JPEG or WebP`.':
+    'ボタンの下に出す 1 行。例: `PNG, JPEG or WebP`',
+  'What `useImageCrop` gave for the picture.': 'その画像について `useImageCrop` が返したもの。',
+  'What is being cut, for screen readers: `Profile picture`.':
+    '切り抜いているものの名前。読み上げソフトに伝わります。例: `Profile picture`',
+  'The frame is a circle, as an `Avatar` is shown. The file that is written is still a square.':
+    '枠を丸にします。`Avatar` に出るときの形です。書き出すファイルは四角のままです。',
+  "Shapes of the frame to choose from: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`.":
+    "選べる枠の形。例: `[{ title: 'Square', ratio: 1 }, { title: '16:9', ratio: 16 / 9 }]`",
 };

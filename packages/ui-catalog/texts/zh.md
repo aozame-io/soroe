@@ -67,6 +67,62 @@
 一个有两个页面的小型应用。它把外框（`AppLayout`）、页面跳转（`navigate`）、表格中的菜单、对话框中的表单和轻提示组合在一起，
 没有写任何 CSS。键盘和指针的操作由 `e2e/uiApp.spec.ts` 在真实的浏览器中验证。
 
+## examples-account-emails
+
+账号发出的邮件：确认邮箱地址、登录、通知账号发生了变化。每封邮件都有主题、邮件列表中显示的一行文字、HTML 和纯文本，
+由同一份内容生成，提供英文、日文和中文。
+
+- 它们是可以复制的示例（`stories/emails/`），不是 `@soroe/ui` 的组件：邮件客户端不读取 CSS 变量，所以设计令牌以具体值写在每个 `style` 中
+- HTML 由表格和内联样式组成，没有图片、脚本和网络字体。深色用于遵循 `prefers-color-scheme` 的邮件客户端
+- 填入的每个值（名称、邮箱地址、链接）都会先做无害化处理；链接如果不是指向你自己主机的 `https` 地址，邮件就不会生成
+- 每封邮件都说明发生了什么、要做的一件事、它的有效时间，以及收到意料之外的邮件时该怎么做
+
+这里没有发送邮件的代码。此页面只是在框架中显示邮件，并不是邮件客户端。
+
+## examples-account-emails--confirm-address
+
+注册之后，在一天内点击一次的链接。
+
+## examples-account-emails--verification-code
+
+需要输入的验证码。邮件写明不要把验证码告诉任何人，以及没有在登录时该怎么做。主题在锁屏的手机上也会显示，所以验证码不放在主题中。
+
+## examples-account-emails--reset-password
+
+只在该地址有账号时发送。请求重置的页面在两种情况下显示相同的文字。
+
+## examples-account-emails--password-changed
+
+在修改之后发送，并说明如何取回账号。
+
+## examples-account-emails--new-sign-in
+
+说明时间、设备和大致地点。
+
+## examples-account-emails--invitation
+
+邀请人和团队的名称来自他人，所以作为长度有限的纯文字显示，并且不放进按钮。
+
+## examples-account-emails--confirm-new-address
+
+发往新地址。确认之前，账号仍使用原来的地址。
+
+## examples-account-emails--address-changing
+
+发往原地址。阻止更改的链接在更改之后仍然有效。原地址现在可能已经属于别人，所以新地址只显示一部分。
+
+## examples-account-emails--deletion-planned
+
+说明删除的日期，以及在此之前如何取消。
+
+## examples-account-emails--payment-failed
+
+邮件写明绝不会通过邮件索取卡号。
+
+## examples-account-emails--receipt
+
+列出付款的内容。发票依法必须包含的项目因国家而异，这里不包含。
+
 ## components-accordion
 
 把同类的 `Disclosure` 排在一起，例如常见问题。
@@ -261,6 +317,36 @@
 ## components-choice--cards
 
 卡片形式：整张卡片都可以点击，按键与单选按钮相同。
+
+## components-clock
+
+现在的时刻，以数字或带指针的表盘显示。`Countdown` 是距离某个时刻的天数和时间。
+
+- `timeZone` 接受 IANA 名称（`Asia/Tokyo`）。省略时显示设备的时间
+- 每次更新时读取浏览器的时钟，自己不计数，所以标签页在后台待过之后仍然正确。页面上所有时钟在同一瞬间更新
+- 在浏览器绘制一次之前，数字是 `--:--`，表盘没有指针：服务器不知道读者的时间。传入 `now` 后显示那个时刻并停住
+- 屏幕阅读器读到时钟时才读出时间。变化时不会朗读
+- 指针是跳动的，不是平滑转动，所以对要求减少动态效果的人没有需要关闭的东西
+
+## components-clock--analog
+
+带指针的表盘。屏幕阅读器得到的是文字形式的时间。
+
+## components-clock--counting-down
+
+它自己继续计数，到那个时刻时调用一次 `onDone`。
+
+## components-clock--live
+
+不传 `now`：显示设备的时间，并随时钟更新。
+
+## components-clock--time-zones
+
+同一时刻在三个地方。加上 `date`，每个地方显示自己的日期。
+
+## components-clock--until-a-moment
+
+`Countdown`：距离某个时刻还剩多久，单位的名称使用应用的语言。
 
 ## components-colorgroup
 
@@ -1028,6 +1114,24 @@
 
 每个放进一个 `Card` 并排显示。错误增多是坏的变化，即使箭头朝上。
 
+## components-stopwatch
+
+从 0 开始向上计时，可以暂停和计次。
+
+- 时间是与开始时刻之差，不数跳动的次数，所以标签页在后台或设备休眠都不会少算
+- `precision` 是显示的精度：秒、十分之一秒或百分之一秒
+- 它带有 `role="timer"`。屏幕阅读器读到这里时读出时间；每次计次都会朗读，但不会每次跳动都朗读
+- 最新的计次在最上面。每一行有这次计次用了多久，以及从开始算起的时间
+- `useStopwatch` 以值的形式给出同样的内容，用于自己的布局
+
+## components-stopwatch--seconds-only
+
+只到秒，没有计次：用来显示一项工作花了多久。
+
+## components-stopwatch--with-use-stopwatch
+
+与 `useStopwatch` 一起使用：由应用绘制，钩子负责计时。
+
 ## components-swipeactions
 
 背后带操作的列表行，手机应用里常见的样子。
@@ -1117,6 +1221,25 @@
 ## components-timeline--with-icons
 
 不同种类的事件，可以在圆点中加图标并使用不同的颜色。
+
+## components-timer
+
+从 `duration` 秒向下计时，圆环显示还剩多少。
+
+- 可以暂停、重置，也可以增加时间（增加 `extendBy` 秒，省略时为一分钟）
+- 结束是时钟上的一个时刻，不是跳动的次数，所以在后台标签页里也会准时结束
+- 时间到时 `onDone` 被调用一次。声音或通知由应用发出
+- 它带有 `role="timer"`。屏幕阅读器会在还剩 10 分钟、5 分钟、1 分钟、30 秒和 10 秒时，以及时间到时听到提示，而不是每秒
+- 圆环每秒走一格；对要求减少动态效果的人，不做平滑移动
+- `useTimer` 以值的形式给出同样的内容，用于自己的布局
+
+## components-timer--long
+
+一小时以上时也显示小时。
+
+## components-timer--time-up
+
+时间到时：圆环为空，`onDone` 已被调用，屏幕阅读器也得到了提示。
 
 ## components-timeselect
 
@@ -1537,6 +1660,82 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## diagrams-diagrameditor
+
+绘制示意图的编辑器：用线连接图形，可以有一页或多页，以 `.drawio` 文件打开和保存。
+
+- 它来自 `@soroe/diagram`，是 `@soroe/ui` 之外的独立包
+- 从选中图形旁边的箭头拖到另一个图形，就会用线连接；点按箭头会添加一个已连接的图形
+- 双击图形可以写文字。键盘也能完成所有操作：Enter 选中第一个图形，Tab 选中下一个，方向键移动
+- 编辑器不认识的内容，保存后仍原样留在文件里
+- 在 `label` 中写明这是什么图，高度用 `className` 设置
+
+## diagrams-diagrameditor--empty
+
+一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
+
+## diagrams-diagrameditor--read-only
+
+加上 `readOnly` 后，图可以移动、缩放和下载，但不能修改。
+
+## components-imagecrop
+
+把图片放在框的后面，选择要保留的部分。
+
+- `useImageCrop` 在浏览器中读取文件，并先把大照片缩小。`ImageCrop` 显示它，`controls.toBlob()` 把框内的部分作为新文件返回
+- 用一根手指或鼠标移动图片，用两根手指或滚轮放大，用两根手指旋转。按钮和滑块也能完成全部操作，供使用键盘和不拖动的人使用
+- 新文件只包含像素：照片携带的拍摄地点和时间不会写入
+- 设置个人或团队的图片时，`AvatarUpload` 包含了全部步骤
+
+## components-imagecrop--round
+
+`round` 显示 `Avatar` 会显示的圆形范围。写出的文件仍是方形。
+
+## components-imagecrop--ratios
+
+传入 `ratios` 后，用户可以选择框的形状。
+
+## components-imagecrop--save
+
+`controls.toBlob()` 返回框内的部分：宽度按要求，格式取列表中浏览器能写出的第一个。
+
+## components-imagecrop--file
+
+用自己的文件试一试。文件不会离开浏览器。
+
+## components-imagecrop--failed
+
+文件不是图片，或者是浏览器打不开的格式时，会在框内说明。从地址读取的图片可以重试。
+
+## components-avatarupload
+
+设置个人或团队的图片。
+
+- 选择文件、把文件拖到图片上、粘贴，或者拍一张照片。然后在框内移动、缩放、旋转并保存
+- `onSave` 以 `Blob` 接收新图片：按要求的尺寸和格式生成的小图片，不含照片携带的拍摄地点和时间。应用把它发送到保存图片的地方。所选的原始文件不会离开浏览器
+- `onSave` 的 Promise 结束之前，按钮显示等待状态。被拒绝时会告知用户，并且可以再按一次
+- 在服务器上也要检查：到达服务器的可能是客户端发送的任何内容
+
+## components-avatarupload--empty
+
+没有图片时显示名字的首字母，也没有可删除的内容。
+
+## components-avatarupload--square
+
+`square` 用于团队、项目或公司。圆角保持不变。
+
+## components-avatarupload--camera
+
+`camera` 会增加一个拍照按钮，仅在有相机的设备上出现。
+
+## components-avatarupload--save-fails
+
+这里第一次保存会失败。对话框保持打开，图片保持调整后的样子，按 `Save` 可以重试。
+
+## components-avatarupload--refused
+
+文件太大或不是图片时，会在按钮旁边说明。
 
 ## examples-account-settings
 

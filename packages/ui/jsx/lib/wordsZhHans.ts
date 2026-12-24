@@ -1,18 +1,22 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { zhHansCrop } from './wordsCrop';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansKeyboard } from './wordsKeyboard';
 import { zhHansMedia } from './wordsMedia';
 import { zhHansMusic } from './wordsMusic';
+import { zhHansTime } from './wordsTime';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansCrop,
   ...zhHansVoice,
   ...zhHansMusic,
   ...zhHansMedia,
   ...zhHansKeyboard,
+  ...zhHansTime,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',
@@ -83,8 +87,7 @@ export const zhHans: Words = {
   picture: '图片',
   retry: '重试',
   unsaved: '有尚未保存的更改',
-  save: '保存',
-  reset: '还原',
+  putBack: '还原',
   filterBy: (column) => `按${column}筛选`,
   filteredBy: (column) => `已按${column}筛选`,
   clearFilters: '清除筛选',

@@ -10,17 +10,17 @@ Nothing is sent anywhere: `later` in `shared.ts` stands where the requests of yo
 
 ## The pages
 
-| Page              | What is on it                                                            | How it is saved                 |
-| ----------------- | ------------------------------------------------------------------------ | ------------------------------- |
-| Profile           | Picture, name, a few lines about you, website                            | With a button, all together     |
-| Account           | Email address, password, deleting the account                            | Each in its own form or dialog  |
-| Appearance        | Theme, language, text size                                               | At once                         |
-| Notifications     | A switch for all, and email and push for each topic; a summary by email  | At once                         |
-| Security          | Two-step verification with backup codes, passkeys, the devices signed in | Each step asks or confirms      |
-| Privacy and data  | Who sees the profile, usage data, a copy of your data                    | At once; the copy comes by mail |
-| Members           | Roles, removing a member, invitations                                    | At once, with a way back        |
-| Plan and billing  | Plan, payment method, invoices                                           | With a button that asks first   |
-| Apps and API keys | Connected apps, API keys                                                 | Each in its own dialog          |
+| Page              | What is on it                                                            | How it is saved                                            |
+| ----------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Profile           | Picture, name, a few lines about you, website                            | With a button, all together; the picture in its own dialog |
+| Account           | Email address, password, deleting the account                            | Each in its own form or dialog                             |
+| Appearance        | Theme, language, text size                                               | At once                                                    |
+| Notifications     | A switch for all, and email and push for each topic; a summary by email  | At once                                                    |
+| Security          | Two-step verification with backup codes, passkeys, the devices signed in | Each step asks or confirms                                 |
+| Privacy and data  | Who sees the profile, usage data, a copy of your data                    | At once; the copy comes by mail                            |
+| Members           | Roles, removing a member, invitations                                    | At once, with a way back                                   |
+| Plan and billing  | Plan, payment method, invoices                                           | With a button that asks first                              |
+| Apps and API keys | Connected apps, API keys                                                 | Each in its own dialog                                     |
 
 A wide window has the pages at the side, with a search that also finds a page by the settings on it. Under 760px
 there is no side: the screen starts with the list of pages and goes into one page at a time, with a link back.
@@ -160,6 +160,6 @@ Each one is a story of its own under
 ## What the sample leaves to you
 
 - The requests, and what your server allows: every `later` in the sample
-- The picture of the profile: the row has a button only
+- Keeping the picture: `onSave` of `AvatarUpload` gets it, cut and small, as a `Blob`
 - The QR code of two-step verification: draw it with the QR library of your app, and keep the key as text beside it
 - Payment: the card is typed on the page of your payment service, never in your own form

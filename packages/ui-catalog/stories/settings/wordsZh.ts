@@ -34,6 +34,7 @@ export const zhSettings = {
   'Plan and billing': '套餐与账单',
   'Apps and API keys': '应用与 API 密钥',
   Picture: '头像',
+  'PNG, JPEG or WebP': '支持 PNG、JPEG 和 WebP',
   'About you': '个人简介',
   'Shown to others': '对他人可见的信息',
   'Email address': '邮箱地址',
@@ -54,9 +55,6 @@ export const zhSettings = {
   Invoices: '账单',
   'Connected apps': '已连接的应用',
   'API keys': 'API 密钥',
-  'A square picture of at least 200 by 200 pixels. PNG, JPEG or WebP.':
-    '至少 200×200 像素的正方形图片，支持 PNG、JPEG 或 WebP。',
-  'Change the picture…': '更换头像…',
   Required: '必填',
   'Shown beside what you write.': '显示在您发布的内容旁边。',
   'Up to 160 characters.': '最多 160 个字符。',

@@ -1,0 +1,31 @@
+.timer {
+  display: inline-grid;
+  gap: var(--soroe-space-l);
+  justify-items: center;
+}
+
+/* The ring, with the time in its middle */
+.dial {
+  display: grid;
+  place-items: center;
+  width: calc(5 * var(--soroe-control-m));
+  height: calc(5 * var(--soroe-control-m));
+}
+
+.left {
+  grid-area: 1 / 1;
+  font-size: var(--soroe-text-xl);
+  font-weight: var(--soroe-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.dial.is-done .left {
+  color: var(--soroe-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  justify-content: center;
+}
