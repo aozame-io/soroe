@@ -4,7 +4,7 @@ import { expect } from 'bun:test';
 import { constantFrom, integer, jsonValue, oneof, record, string, tuple } from 'fast-check';
 
 import { readJson, stringAt, type JsonNode } from '../../packages/ui/jsx/lib/json';
-import { itemWith, jsonHits, jsonItems } from '../../packages/ui/jsx/lib/jsonItems';
+import { aroundOf, itemWith, jsonHits, jsonItems } from '../../packages/ui/jsx/lib/jsonItems';
 import { oracle } from './oracle';
 
 /** The value that a node stands for, put together from its parts. */
@@ -121,10 +121,10 @@ oracle({
     if (root === undefined) throw new Error('not read');
     const items = jsonItems(root);
     // The empty word is in every value
-    for (const { id, within } of jsonHits(text, root, [''], 10_000)) {
+    for (const id of jsonHits(text, root, [''], 10_000)) {
       expect(itemWith(items, id)?.id).toBe(id);
       let level = items;
-      for (const around of within) {
+      for (const around of aroundOf(root, id)) {
         const item = level.find((one) => one.id === around);
         expect(item).toBeDefined();
         level = [...((item?.children ?? []) as typeof items)];

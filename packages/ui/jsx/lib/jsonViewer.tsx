@@ -13,12 +13,12 @@ import { wordsIn } from './foldText';
 import { inputOf, type FieldEvent } from './input';
 import { readJson } from './json';
 import {
+  aroundOf,
   copiedText,
   itemWith,
   jsonHits,
   jsonItems,
   openedTo,
-  type JsonHit,
   type JsonItem,
 } from './jsonItems';
 import { JsonMistake } from './jsonMistake';
@@ -58,7 +58,7 @@ type View = {
   expanded: readonly string[];
   selected: string | undefined;
   query: string;
-  hits: readonly JsonHit[];
+  hits: readonly string[];
   /** Which of the hits is shown. */
   hit: number;
 };
@@ -104,15 +104,16 @@ export function JsonViewer(props: JsonViewerProps) {
   if (state.said !== null && text === '') return <NoText {...props} state={state} />;
   if (text.trim() === '') return <NoText className={className} state={state} />;
   /** Shows one of the hits. Behind the last comes the first. */
-  const showHit = (all: readonly JsonHit[], to: number, more: Partial<View> = {}): void => {
+  const showHit = (all: readonly string[], to: number, more: Partial<View> = {}): void => {
     const next = all.length === 0 ? 0 : (to + all.length) % all.length;
     const found = all[next];
-    wantedRef.current = found?.id;
+    const around = root === undefined || found === undefined ? [] : aroundOf(root, found);
+    wantedRef.current = found;
     change({
       ...more,
       hit: next,
-      selected: found?.id ?? selected,
-      expanded: [...new Set([...view.expanded, ...(found?.within ?? [])])],
+      selected: found ?? selected,
+      expanded: [...new Set([...view.expanded, ...around])],
     });
   };
   const look = (typed: string): void => {
