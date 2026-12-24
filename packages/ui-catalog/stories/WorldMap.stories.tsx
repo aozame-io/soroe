@@ -1,14 +1,26 @@
 /** @jsxImportSource #jsx */
 import { detailed } from '@soroe/maps/detailed';
 import { japan } from '@soroe/maps/japan';
-import { WorldMap, type WorldMapProps } from '@soroe/maps/preact';
+import { withNorthernTerritories, WorldMap, type WorldMapProps } from '@soroe/maps/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, userEvent } from '@soroe/soroe/test';
 
 import { useState } from '#jsx';
 
 import { inEnglish } from './language';
-import { EUROPE, KINKI, OFFICES, PLANS, SHOPS, STAGES, TEAMS, USERS } from './mapData';
+import {
+  AROUND_HOKKAIDO,
+  CAPTIONED,
+  EUROPE,
+  KINKI_SHOWN,
+  OFFICES,
+  PLANS,
+  PROJECTIONS,
+  SHOPS_SHOWN,
+  SIDE_BY_SIDE,
+  STAGES,
+  USERS,
+} from './mapData';
 
 /**
  * A map of the world whose countries are colored by what you know about them.
@@ -176,9 +188,90 @@ export const SmallCountries: StoryObj<WorldMapProps> = {
   },
 };
 
+/** Made once, outside of what is drawn, so that the outlines are not laid flat again each time. */
+const AS_IN_JAPAN = withNorthernTerritories(detailed);
+
+/**
+ * `projection` says how the globe is laid flat. No flat map keeps everything: `equal-earth` and
+ * `mollweide` keep the areas, `mercator` the angles, and `winkel-tripel` is a little off in all.
+ * `orthographic` and `azimuthal-equidistant` are round, around the place in `center`.
+ */
+export const Projections: StoryObj<WorldMapProps> = {
+  args: { ...USERS_SHOWN, legend: false, table: false, aspect: 1.9, zoom: true },
+  render: (args) => (
+    <div style={SIDE_BY_SIDE}>
+      {PROJECTIONS.map((projection) => (
+        <div key={projection} style={CAPTIONED}>
+          <WorldMap {...args} label={projection} projection={projection} />
+          <code>{projection}</code>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 /** `projection` lays the globe flat in another way: here Mercator, as on web maps. */
 export const Mercator: StoryObj<WorldMapProps> = {
   args: { ...USERS_SHOWN, projection: 'mercator' },
+};
+
+/**
+ * The globe as it is seen from outside, with `center` in its middle. With `zoom`, a drag of the mouse or
+ * a finger turns it, a click turns it to that place, and two fingers or the buttons zoom. The countries
+ * behind the globe are in the table.
+ */
+export const Globe: StoryObj<WorldMapProps> = {
+  args: { ...USERS_SHOWN, projection: 'orthographic', center: [140, 20], zoom: true },
+  render: (args) => (
+    <div style={{ maxWidth: 480 }}>
+      <WorldMap {...args} />
+    </div>
+  ),
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Japan: 12,900' })).toBeVisible();
+    // Brazil is behind the globe
+    await expect(canvas.queryByRole('img', { name: 'Brazil: 5,200' })).toBeNull();
+  }),
+};
+
+/**
+ * With `azimuthal-equidistant`, every place is as far from the middle, and in the direction, that it is
+ * on the globe: here from Tokyo. The far side of the globe is stretched along the rim.
+ */
+export const FromOnePlace: StoryObj<WorldMapProps> = {
+  args: {
+    ...USERS_SHOWN,
+    projection: 'azimuthal-equidistant',
+    center: [139.7, 35.7],
+    zoom: true,
+    turn: false,
+  },
+  render: (args) => (
+    <div style={{ maxWidth: 560 }}>
+      <WorldMap {...args} />
+    </div>
+  ),
+};
+
+/**
+ * The maps draw borders by who controls an area. For an app that draws Etorofu, Kunashiri, Shikotan
+ * and the Habomai islands as part of Japan, `withNorthernTerritories` makes that map from either of the two:
+ * on the left `detailed` as it is, on the right the map it makes.
+ */
+export const NorthernTerritories: StoryObj<WorldMapProps> = {
+  args: AROUND_HOKKAIDO,
+  render: (args) => (
+    <div style={SIDE_BY_SIDE}>
+      <div style={CAPTIONED}>
+        <WorldMap {...args} label="detailed" map={detailed} />
+        <code>detailed</code>
+      </div>
+      <div style={CAPTIONED}>
+        <WorldMap {...args} label="withNorthernTerritories(detailed)" map={AS_IN_JAPAN} />
+        <code>withNorthernTerritories(detailed)</code>
+      </div>
+    </div>
+  ),
 };
 
 /**
@@ -186,15 +279,7 @@ export const Mercator: StoryObj<WorldMapProps> = {
  * by its ISO 3166-2 code (`JP-13`), and all of Japan is in the frame without a `focus`.
  */
 export const Prefectures: StoryObj<WorldMapProps> = {
-  args: {
-    label: 'Shops by prefecture',
-    data: SHOPS,
-    country: 'prefecture',
-    value: 'shops',
-    valueLabel: 'Shops',
-    map: japan,
-    zoom: true,
-  },
+  args: { ...SHOPS_SHOWN, map: japan, zoom: true },
   play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Tokyo: 96' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'Okinawa: 12' })).toBeVisible();
@@ -208,16 +293,5 @@ export const Prefectures: StoryObj<WorldMapProps> = {
  * `kinki`, `chugoku`, `shikoku` or `kyushu`.
  */
 export const RegionOfJapan: StoryObj<WorldMapProps> = {
-  args: {
-    label: 'Teams around Osaka',
-    data: KINKI,
-    country: 'prefecture',
-    category: 'team',
-    categories: TEAMS,
-    categoryLabel: 'Team in charge',
-    map: japan,
-    focus: 'kinki',
-    only: true,
-    patterns: true,
-  },
+  args: { ...KINKI_SHOWN, map: japan, focus: 'kinki', only: true, patterns: true },
 };

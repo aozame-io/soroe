@@ -221,6 +221,8 @@ export const zhShow = {
   'All talks': '所有讲座',
   'Scroll down, or go to the list: the talk goes on in the corner.':
     '向下滚动，或者去列表：讲座会在角落里继续。',
+  'A square on its way': '前进中的方块',
+  English: '英语',
   'Loading the orders': '正在加载订单',
   'The members could not be loaded.': '无法加载成员。',
   'The members still could not be loaded.': '仍然无法加载成员。',

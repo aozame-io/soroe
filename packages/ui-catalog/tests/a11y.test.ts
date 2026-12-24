@@ -98,8 +98,10 @@ describe.each(PARTS)('every story, part %d', (part) => {
 
   test('in high contrast: the same', async () => {
     await media({ 'forced-colors': 'active' });
-    expect(await onEach(part, 'Light', () => tabThrough(view))).toEqual([]);
+    const wrong = await onEach(part, 'Light', () => tabThrough(view));
+    // Before the result is looked at: else a story that fails here makes the next part fail too
     await media({});
+    expect(wrong).toEqual([]);
   }, 60_000);
 
   test('320px wide, with the text spacing of WCAG 1.4.12: nothing is cut off or pushed out', async () => {

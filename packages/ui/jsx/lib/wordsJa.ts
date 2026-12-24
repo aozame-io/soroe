@@ -6,18 +6,22 @@ import { jaEmoji } from './wordsEmoji';
 import { errorsJa } from './wordsErrors';
 import { jaKeyboard } from './wordsKeyboard';
 import { jaMedia } from './wordsMedia';
+import { jaMessages } from './wordsMessages';
 import { jaMusic } from './wordsMusic';
 import { paletteJa } from './wordsPalette';
 import { jaTime } from './wordsTime';
+import { jaVideo } from './wordsVideo';
 import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaMessages,
   ...jaCrop,
   ...jaEmoji,
   ...jaVoice,
   ...jaMusic,
   ...jaMedia,
+  ...jaVideo,
   ...jaKeyboard,
   ...jaTime,
   previousMonth: '前の月',

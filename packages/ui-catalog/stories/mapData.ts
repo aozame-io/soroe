@@ -63,8 +63,19 @@ export const STAGES = [
   { key: 'planned', label: 'Planned' },
 ];
 
+/** Every way to lay the globe flat: the sheets, then the round ones. */
+export const PROJECTIONS = [
+  'equal-earth',
+  'mollweide',
+  'winkel-tripel',
+  'equirectangular',
+  'mercator',
+  'orthographic',
+  'azimuthal-equidistant',
+] as const;
+
 /** The shops of a small chain in Japan, by prefecture. */
-export const SHOPS = [
+const SHOPS = [
   { prefecture: 'JP-01', shops: 31 },
   { prefecture: 'JP-02', shops: 8 },
   { prefecture: 'JP-03', shops: 7 },
@@ -115,7 +126,7 @@ export const SHOPS = [
 ];
 
 /** Who looks after the shops around Osaka. */
-export const KINKI = [
+const KINKI = [
   { prefecture: 'JP-24', team: 'east' },
   { prefecture: 'JP-25', team: 'east' },
   { prefecture: 'JP-26', team: 'east' },
@@ -125,8 +136,49 @@ export const KINKI = [
   { prefecture: 'JP-30', team: 'south' },
 ];
 
-export const TEAMS = [
+const TEAMS = [
   { key: 'east', label: 'East' },
   { key: 'west', label: 'West' },
   { key: 'south', label: 'South' },
 ];
+
+export const SHOPS_SHOWN = {
+  label: 'Shops by prefecture',
+  data: SHOPS,
+  country: 'prefecture',
+  value: 'shops',
+  valueLabel: 'Shops',
+};
+
+export const KINKI_SHOWN = {
+  label: 'Teams around Osaka',
+  data: KINKI,
+  country: 'prefecture',
+  category: 'team',
+  categories: TEAMS,
+  categoryLabel: 'Team in charge',
+};
+
+/** The sea between Hokkaido and Urup. */
+export const AROUND_HOKKAIDO = {
+  label: 'Around Hokkaido',
+  data: [{ country: 'JP', mark: 1 }],
+  color: 'mark',
+  legend: false,
+  table: false,
+  focus: { west: 139, south: 41, east: 151, north: 47 },
+};
+
+/** Several maps beside each other, each with a line of text below it. */
+export const SIDE_BY_SIDE = {
+  display: 'grid',
+  gap: 'var(--soroe-space-l)',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
+};
+
+export const CAPTIONED = {
+  display: 'grid',
+  gap: 'var(--soroe-space-s)',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  overflowWrap: 'anywhere' as const,
+};

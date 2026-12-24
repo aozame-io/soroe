@@ -16,6 +16,7 @@
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`：[日期和时间](./dates.md)
 - `FormField`、`Fieldset`、标签、提示和错误：[表单](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`：[聊天](./chat.md)
+- `ConversationList`、`ChatReactions`、`ReactionButton`、`ChatQuote`、`ChatReplies`、`ChatReceipt`、`ChatTyping`、`ChatDivider`、`ChatEvent`、`ChatText`、`ChatMentions`：[消息往来](./messaging.md)
 - `EmojiPicker`、`EmojiButton`、`insertAtCaret`：[表情符号选择器](./emoji.md)
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
@@ -53,7 +54,7 @@
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
-- `Image`、`Gallery`、`Carousel`、`MiniWindowHost`：[图片和视频](./media.md)
+- `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`：[图片和视频](./media.md)
 - `Keyboard`：[屏幕键盘](./keyboard.md)
 
 ## 组织页面 {#arrange-the-page}
@@ -71,4 +72,4 @@
 
 - `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
 
-<!-- translated from: cde1ee4da517 -->
+<!-- translated from: 2251a501ee16 -->

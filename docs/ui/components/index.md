@@ -17,6 +17,7 @@ also has a table of the props, made from the source.
 - `DateField`, `TimeField`, `TimeSelect`, `MonthSelect`, `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`: [Dates and times](./dates.md)
 - `FormField`, `Fieldset`, labels, hints and errors: [Forms](../forms.md)
 - `Chat`, `ChatMessages`, `ChatMessage`, `ChatInput`, `ChatAttachment`, `ChatSuggestions`: [Chat](./chat.md)
+- `ConversationList`, `ChatReactions`, `ReactionButton`, `ChatQuote`, `ChatReplies`, `ChatReceipt`, `ChatTyping`, `ChatDivider`, `ChatEvent`, `ChatText`, `ChatMentions`: [Messaging](./messaging.md)
 - `EmojiPicker`, `EmojiButton`, `insertAtCaret`: [Emoji picker](./emoji.md)
 - `Recorder`, `Waveform`, `useRecorder`: [Recorder](./recorder.md)
 - `VoiceCall`, `VoiceOrb`, `useMicrophone`, `useVoiceLevel`: [Voice conversation](./voice.md)
@@ -55,7 +56,7 @@ also has a table of the props, made from the source.
 - `Schedule`: [Dates and times](./dates.md#a-schedule)
 - `Avatar`, `AvatarGroup`, `Code`, `CodeBlock`, `Kbd`, `Highlight`, `RelativeTime`: [Data](./data.md#people-code-and-keys)
 - `AvatarUpload`, `ImageCrop`, `useImageCrop`: [Cropping and profile pictures](./cropping.md)
-- `Image`, `Gallery`, `Carousel`, `MiniWindowHost`: [Pictures and video](./media.md)
+- `Image`, `Gallery`, `Carousel`, `Video`, `MiniWindowHost`: [Pictures and video](./media.md)
 - `Keyboard`: [On-screen keyboard](./keyboard.md)
 
 ## Arrange the page

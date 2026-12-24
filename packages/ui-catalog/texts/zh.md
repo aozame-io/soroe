@@ -1,3 +1,19 @@
+## components-conversationlist
+
+消息应用的对话列表。每一行显示最后一条消息、正在输入的提示或未发送的草稿，以及未读数量。
+
+- 顺序由应用决定：先放置顶的对话，再按从新到旧排列
+- 每一行是按钮，传入 `href` 时是链接。图标和圆点的含义也会以文字告诉读屏软件
+- 对对话的操作以 `Menu` 的形式放在 `actions` 中
+
+## components-conversationlist--actions
+
+每一行的末尾都有一个 `Menu`。
+
+## components-conversationlist--nothing
+
+第一个对话开始之前，或者搜索没有结果时。
+
 ## components-datatable--load-more-button
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
@@ -305,6 +321,38 @@
 ## components-chat--states
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
+
+## components-chatreactions
+
+人与人交流所需的组件，与 `Chat` 的组件一起使用：回应、回复、已读、正在输入、提及。把它们全部组合起来的界面见 `Examples/Messaging app`。
+
+- `ChatReactions` 和 `ChatReceipt` 放在 `ChatMessage` 的 `actions` 中，`ReactionButton` 放在 `tools` 中，`ChatQuote` 放在正文的开头
+- `ChatText` 绘制带链接和提及的纯文本。用 `ChatMentions` 包住 `ChatInput` 后，输入 `@` 会打开人员列表
+- `ChatDivider` 和 `ChatEvent` 放在消息之间，`ChatTyping` 放在消息下方
+
+## components-chatreactions--default
+
+按一下添加回应，再按一下收回。末尾的按钮可以添加另一个回应。
+
+## components-chatreactions--mentions
+
+输入 `@` 打开列表。用方向键移动，Enter 或 Tab 选定，Escape 关闭。
+
+## components-chatreactions--quotes
+
+消息中的引用、输入框上方带取消按钮的引用，以及置顶的消息。
+
+## components-chatreactions--receipts
+
+已到服务器、已送达对方、已读。群组中可以显示已读人数，或者显示是谁。
+
+## components-chatreactions--talk
+
+同一个人连续写的消息不再显示名字（`joined`）。未读消息从一条线开始，对话中发生的事以小字显示在中间。提及读者本人的地方会突出显示。
+
+## components-chatreactions--writing
+
+一个人、两个人，以及名字放不下的人数。没有人输入时，这一行的高度不变。
 
 ## components-choice
 
@@ -736,6 +784,10 @@
 ## components-image--failed
 
 图片无法加载时，`alt` 显示在它的位置。传入 `onRetry` 后，还会出现一个重试按钮。
+
+## components-image--decoded
+
+`decode` 是应用自己的解码函数，用于浏览器无法显示的格式，例如 HEIC 或 TIFF。只有在浏览器显示失败后才会调用，并返回浏览器能显示的文件。
 
 ## components-image--own-fallback
 
@@ -1428,6 +1480,26 @@
 
 里面再放一个。只改变传入的国家，主题保持外层的。书写方向也会跟随国家，变成从右到左。
 
+## components-video
+
+带有自己按钮的视频组件，在每个浏览器中都一样。
+
+- 按钮一直显示在画面下方：播放、后退和前进 10 秒、时间线、音量、速度和全屏。字幕、浏览器的小窗口和影院模式在可用时出现
+- 按键与视频网站相同：空格或 K、J 和 L、方向键、M、F、C、数字、`<` 和 `>`
+- 在 `sources` 中给出几种格式，浏览器会播放它能播放的第一个。一个都不能播放时，播放器会说明是哪些格式，并提供文件下载
+
+## components-video--captions
+
+`tracks` 是 WebVTT 格式的字幕。用菜单或 C 键打开。
+
+## components-video--theater
+
+传入 `onTheaterChange` 后会出现影院模式按钮。把播放器变宽的是页面：这里是去掉了外层盒子的宽度上限。
+
+## components-video--cannot-play
+
+没有浏览器能播放的格式：播放器会说明是什么格式，并提供文件下载。
+
 ## components-virtuallist
 
 对几千项的列表，只绘制可见的部分。
@@ -1743,6 +1815,10 @@
 
 一个不是 PDF 的文件，带有重试的按钮。
 
+## examples-messaging-app
+
+可以复制使用的消息应用界面。左侧是对话列表，旁边是打开的对话；在手机上只显示其中一个。回复来自定时器，不会发送到任何地方。
+
 ## maps-worldmap
 
 按你对各国掌握的内容为国家着色的世界地图。
@@ -1794,6 +1870,25 @@
 ## maps-worldmap--mercator
 
 `projection` 用另一种方式把地球展平：这里是墨卡托投影，和网络地图一样。
+
+## maps-worldmap--projections
+
+`projection` 指定把地球展平的方式。没有哪张平面地图能保留一切：`equal-earth` 和 `mollweide` 保持面积，`mercator` 保持角度，
+`winkel-tripel` 每一项都略有偏差。`orthographic` 和 `azimuthal-equidistant` 是圆形的，以 `center` 中的地点为正中。
+
+## maps-worldmap--globe
+
+从外面看地球的样子，`center` 是正中的地点。有了 `zoom`，用鼠标或手指拖动会转动它，点击会转到那个地点，双指或按钮可以缩放。
+地球背面的国家在表格里。
+
+## maps-worldmap--from-one-place
+
+使用 `azimuthal-equidistant` 时，每个地点到中心的距离和方向都与地球上一致：这里以东京为中心。地球的另一侧沿着边缘被拉长。
+
+## maps-worldmap--northern-territories
+
+地图按实际控制一个地区的一方来画边界。如果应用要把择捉岛、国后岛、色丹岛和齿舞群岛画为日本的一部分，`withNorthernTerritories` 可以从两张地图中的任意一张生成这样的地图：
+左边是原样的 `detailed`，右边是它生成的地图。
 
 ## maps-worldmap--prefectures
 
