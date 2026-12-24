@@ -24,6 +24,13 @@ export type OfficeWords = {
   notes: string;
   note: (number: number) => string;
   backToText: (number: number) => string;
+  /** Where a comment is. */
+  paragraph: (number: number) => string;
+  table: string;
+  /** While the reader points at the place of a comment, and the button for a place without pointing. */
+  pickHint: string;
+  pickCell: string;
+  commentOn: (place: string) => string;
   /** Why the file could not be shown. */
   errors: Readonly<Record<OfficeErrorKind, string>>;
 };
@@ -43,6 +50,11 @@ export const en: OfficeWords = {
   notes: 'Notes',
   note: (number) => `Note ${number}`,
   backToText: (number) => `Back to the text of note ${number}`,
+  paragraph: (number) => `Paragraph ${number}`,
+  table: 'Table',
+  pickHint: 'Select text, or press the paragraph to comment on.',
+  pickCell: 'Press the cell to comment on.',
+  commentOn: (place) => `Comment on ${place}`,
   errors: {
     missing: 'The file was not found.',
     network: 'The file could not be loaded. Check the connection and try again.',
@@ -69,6 +81,11 @@ export const ja: OfficeWords = {
   notes: '注',
   note: (number) => `注 ${number}`,
   backToText: (number) => `注 ${number} の本文へ戻る`,
+  paragraph: (number) => `段落 ${number}`,
+  table: '表',
+  pickHint: 'コメントする文字を選ぶか、段落を押してください。',
+  pickCell: 'コメントするセルを押してください。',
+  commentOn: (place) => `${place}${/\d$/u.test(place) ? ' ' : ''}にコメント`,
   errors: {
     missing: 'ファイルが見つかりません。',
     network: 'ファイルを読み込めませんでした。接続を確かめて、もう一度試してください。',
@@ -95,6 +112,11 @@ export const zh: OfficeWords = {
   notes: '注释',
   note: (number) => `注释 ${number}`,
   backToText: (number) => `返回注释 ${number} 的正文`,
+  paragraph: (number) => `第 ${number} 段`,
+  table: '表格',
+  pickHint: '请选择文字，或点按要评论的段落。',
+  pickCell: '请点按要评论的单元格。',
+  commentOn: (place) => `评论${/^[A-Z]/u.test(place) ? ' ' : ''}${place}`,
   errors: {
     missing: '未找到文件。',
     network: '无法加载文件。请检查网络连接后重试。',

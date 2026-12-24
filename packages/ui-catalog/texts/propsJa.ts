@@ -1941,6 +1941,22 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Told on the button and on Escape.': 'ボタンか Escape を押すと呼ばれます。',
   'The names of the buttons, in place of `Send` and `Cancel`.':
     '`Send` と `Cancel` の代わりに使うボタンの名前。',
+  // FontViewer
+  'The font: its address, or the bytes of the file. TrueType, OpenType, WOFF or WOFF2.':
+    'フォントのアドレスか、ファイルのバイト列。TrueType、OpenType、WOFF、WOFF2 を渡せます。',
+  'The name of the viewer for screen readers. Left out, the name in the font.':
+    '読み上げソフトに伝えるビューアーの名前。省くと、フォントに入っている名前になります。',
+  'The text to begin with. Left out, a sentence in the language of the app, or what the font has.':
+    '最初に出す文。省くと、アプリの言語の文か、フォントに入っている文字になります。',
+  'Unpacks a WOFF2 (Brotli) in browsers that do not do it for a page, such as Chrome: from a package like `brotli-dec-wasm`. Without it, those show the sample only.':
+    'Chrome のように、WOFF2（Brotli）の展開をページに提供していないブラウザーで使う関数。`brotli-dec-wasm` のようなパッケージで作ります。省くと、そのブラウザーでは見本だけが出ます。',
+  'The font is there: what is in it.': 'フォントを読み込めたときに、その中身を渡して呼ばれます。',
+  'The font could not be shown: `missing`, `network` or `invalid`.':
+    'フォントを表示できなかったときに呼ばれます。理由は `missing`、`network`、`invalid` のどれかです。',
+  'The language of the names and numbers. Left out, the language of the app.':
+    '名前と数の言語。省くと、アプリの言語になります。',
+  'For its place on the page, such as the height: what does not fit scrolls.':
+    '高さなど、ページの中での置き方。入りきらない部分はスクロールします。',
   'The text that is copied, or a function that makes it once the button is pressed.':
     'コピーする文字。ボタンを押したときに文字を作る関数も渡せます。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -2020,6 +2036,55 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '列の見出しを押すと呼ばれます。渡さなければ、見出しは列の名前を示すだけです。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     'iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac`。',
+  'The address. It becomes a link only when it is a web address or a path of your own site.':
+    'アドレス。Web のアドレスか、自分のサイトのパスのときだけリンクになります。',
+  'What the page calls itself. Left out, its address.':
+    'ページが名乗っている題名。省くとアドレスを出します。',
+  'What the page says is on it. A long one is cut off.':
+    'ページに書いてある説明。長いときは途中で省略します。',
+  'The address of its picture. One that cannot be loaded is left out.':
+    'ページの画像のアドレス。読み込めない画像は出しません。',
+  'What the picture shows, if the page says so.':
+    '画像に写っているもの。ページが伝えているときに渡します。',
+  'The name of the site. The host of the address always stands beside it.':
+    'サイトの名前。横にアドレスのホスト名がいつも出ます。',
+  'The address of the small sign of the site.': 'サイトの小さいアイコンのアドレス。',
+  '`large` puts the picture above the words, `small` a square beside them.':
+    '`large` は画像を文字の上に、`small` は正方形の画像を文字の横に置きます。',
+  'While the app is asking for the page: the address can be followed already.':
+    'アプリがページの情報を取りに行っている間に付けます。アドレスはもう開けます。',
+  'At the end of the card: an `IconButton` that takes it away.':
+    'カードの端に置くもの。カードを外す `IconButton` など。',
+  '`_blank` opens the page in a new tab.': '`_blank` でページを新しいタブに開きます。',
+  'What the link is to your page, as in `<a rel>`: `nofollow ugc` for one that a visitor wrote.':
+    '`<a rel>` と同じ、リンク先との関係。利用者が書いたリンクなら `nofollow ugc`。',
+  'What the page is called. A long one is written smaller, and cut when it is still too long.':
+    'ページの題名。長いと小さく書き、それでも入らない分は省略します。',
+  'A sentence below it, for up to three lines.': '題名の下の説明。3 行まで入ります。',
+  'The name of the site or the app, at the bottom.': 'いちばん下に出す、サイトかアプリの名前。',
+  'Its sign before the name, about 44 pixels high: an `<img>` with a width and a height. React and Preact take an `<svg>` too.':
+    '名前の前に置くロゴ。高さは 44 ピクセルくらいで、幅と高さを書いた `<img>` にします。React と Preact では `<svg>` も使えます。',
+  'A picture on the right: a whole address, or the file itself as a `data:` address.':
+    '右側の画像。`https://` から始まるアドレスか、ファイルの中身を入れた `data:` のアドレス。',
+  '`cover` fills the box and cuts the edges, `contain` shows all of the picture.':
+    '`cover` は枠いっぱいに広げて端を切り、`contain` は画像の全部を見せます。',
+  'Your own color for the line above the title: `#0a7d55`.': '題名の上の線の色。例: `#0a7d55`。',
+  'The typeface, where the page or the program that draws has one of yours: `Inter`.':
+    '書体の名前。描くページやプログラムに自分の書体を読み込んであるときに書きます。例: `Inter`。',
+  'What the page is called, without the name of the site.':
+    'ページの題名。サイトの名前は入れません。',
+  'The whole address of the page with its `https://`, without what only tracks or signs in the visitor.':
+    '`https://` から始まるページのアドレス。追跡やログインのためのパラメーターは除きます。',
+  'What is on the page, in one or two sentences.': 'ページの内容を 1、2 文で書いた説明。',
+  'The picture of the card. 1200 by 630 fits most sites.':
+    'カードの画像。1200 × 630 ならほとんどのサイトに合います。',
+  'The name of the site or the app.': 'サイトかアプリの名前。',
+  'The language of the page: `ja`, `en-US`.': 'ページの言語。例: `ja`、`en-US`。',
+  '`article` for a post or a piece of news.': '投稿やニュースなら `article`。',
+  'On X: a `large` picture above the words, or a `small` square beside them. Left out, `large` with a picture.':
+    'X での出方。`large` は文字の上に大きな画像、`small` は文字の横に正方形の画像。省くと、画像があれば `large`。',
+  "The address of the page's oEmbed answer, for places that show the page itself.":
+    'ページの oEmbed の応答のアドレス。ページそのものを埋め込んで見せる場所のためのもの。',
   'What is in it: any elements, marked with `dragList`, `dragItem` and `dropPlace`, and a `DragHandle` in the items that have a button to drag them by.':
     '中に入れるもの。`dragList`、`dragItem`、`dropPlace` で印を付けた要素なら何でも入ります。ボタンをつかんで動かす項目には `DragHandle` を入れます。',
   'Called when items come to another place in their list, or to another list. `moveItems`, `moveBetween` and `moveInTree` make the new data of it.':

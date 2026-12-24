@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { CloseIcon, ExpandIcon, ImageIcon } from '#icons';
-import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from '#jsx';
+import { useId, type ReactElement, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { Button, IconButton } from '../button';
@@ -9,6 +9,7 @@ import { command } from '../command';
 import { Icon } from '../icon';
 import { useWords } from './context';
 import { useDecoded, type ImageDecode } from './imageDecode';
+import { useLoading } from './imageLoading';
 import { useKeptFocus } from './keepFocus';
 import { useChange } from './useChange';
 
@@ -81,31 +82,6 @@ function inPicture(sources: readonly ImageSource[] | undefined, img: ReactElemen
       {img}
     </picture>
   );
-}
-
-type Loading = { src: string; is: 'loading' | 'failed' };
-
-/** Which file is loading or failed, not a flag: another `src` gets its own try. */
-function useLoading(src: string) {
-  const imgRef = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<Loading | undefined>(undefined);
-  useEffect(() => {
-    const ask = async (img: HTMLImageElement): Promise<void> => {
-      try {
-        await img.decode();
-      } catch {
-        setState({ src, is: 'failed' });
-      }
-    };
-    const img = imgRef.current;
-    if (img === null) return;
-    // Only from here on: a page a server wrote shows the picture without client JavaScript
-    // Unless it has failed already, before this ran
-    if (!img.complete) setState((now) => (now?.src === src ? now : { src, is: 'loading' }));
-    // It may have failed before anything listened. A drawing without a size is 0 wide too, so ask
-    else if (img.naturalWidth === 0 && typeof img.decode === 'function') void ask(img);
-  }, [src]);
-  return { imgRef, is: state?.src === src ? state.is : undefined, setState };
 }
 
 /**

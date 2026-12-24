@@ -47,6 +47,15 @@
   border-block-start: 1px solid var(--soroe-border);
 }
 
+/* The cells, and the sheets below them */
+.workbook {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 .sheet {
   flex: 1;
   min-height: 0;
@@ -90,6 +99,7 @@
 
 /* A sheet of paper: white in both themes, as the colors of the file are chosen for it */
 .paper {
+  position: relative;
   box-sizing: border-box;
   max-width: 794px;
   min-height: 100%;
@@ -117,6 +127,27 @@
   /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
   outline: 2px solid #1a4fd6;
   outline-offset: 2px;
+}
+
+/* The words of a comment. Its button is that of Soroe UI, at the edge of the paper */
+.remark {
+  position: absolute;
+  pointer-events: none;
+  /* stylelint-disable-next-line soroe/token-values -- a marker on white paper, in both themes */
+  background: rgb(150 90 255 / 18%);
+  /* stylelint-disable-next-line soroe/token-values -- as above */
+  border-block-end: 2px solid rgb(120 60 220);
+  mix-blend-mode: multiply;
+}
+
+.remark.is-selected {
+  /* stylelint-disable-next-line soroe/token-values -- as above, stronger */
+  background: rgb(150 90 255 / 34%);
+}
+
+/* While the reader points at the place of a comment */
+.is-pointing :is([data-block], [data-block] a) {
+  cursor: crosshair;
 }
 
 /* Paragraphs out of sight are not laid out: a long file scrolls as a short one does */
