@@ -2132,6 +2132,71 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
   'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
+  'The color of the card, for both themes or one for each. The text on it is black or white by itself.':
+    'カードの色。ライトとダークで同じ色にも、別々の色にもできます。上の文字は自動で黒か白になります。',
+  'A picture over the whole front. Choose `color` close to it: the text is black or white after that.':
+    '表の全体に敷く画像。文字の黒か白は `color` で決まるので、画像に近い色を選んでください。',
+  'What it is made of: how it shines when it is turned.':
+    'カードの素材。向きを変えたときの光り方が変わります。',
+  'Which side is seen, where the app decides: the back while the security code is typed.':
+    '見せる面をアプリが決めるときに渡します。セキュリティコードの入力中は裏にする、などです。',
+  'The side it starts with, where the card itself keeps it.':
+    'どちらの面かをカード自身が覚えるときの、最初の面。',
+  'Told when the person turns it over.': '使う人が裏返したときに呼ばれます。',
+  'It comes in with a turn when it is first seen: for one card that was just added or opened.':
+    '初めて画面に入ったときに、回りながら現れます。追加した直後や開いた直後の 1 枚に使います。',
+  'It only shows: nothing turns it, and it has no button. For cards in a list.':
+    '見せるだけにします。回せず、ボタンも出ません。一覧に並べるカードに使います。',
+  'Without the button below that turns it over. Then give another way: not everybody can drag.':
+    '下にある裏返すボタンを出しません。ドラッグできない人もいるので、代わりの方法を用意してください。',
+  'What the card is, for screen readers. Else `Member card`.':
+    '読み上げソフトに伝えるカードの名前。省くと「会員証」になります。',
+  'Whose members they are: the name of a shop, a gym, a library.':
+    'どこの会員か。店、ジム、図書館などの名前です。',
+  'Its sign, before the name.': '名前の前に置くロゴ。',
+  'The name of the member.': '会員の名前。',
+  'A picture of the member.': '会員の写真。',
+  'The number of the member.': '会員番号。',
+  'What kind of member: `Gold`.': '会員の種類。例は `Gold`。',
+  'What else is on it: since when, until when.':
+    'ほかに載せること。いつからの会員か、いつまで使えるかなど。',
+  'What is held to a scanner, on the back: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it.':
+    '裏に載せる、読み取り機にかざすもの。`QrCode` か `Barcode`、またはその画像を渡します。白地に置かれ、光は重なりません。',
+  'Small print on the back.': '裏に小さく載せる文章。',
+  'What the card is, for screen readers. Else `Payment card`.':
+    '読み上げソフトに伝えるカードの名前。省くと「支払いカード」になります。',
+  'Who gave it out: a name, or a picture of it.':
+    'カードを発行した会社。名前か、その画像を渡します。',
+  'The sign of the network, such as Visa. None comes along: they belong to the networks.':
+    'Visa などのブランドのマーク。各社の商標なので、同梱していません。',
+  'What is typed so far, in a form. The digits that are missing are dots.':
+    'フォームで、いままでに入力された番号。足りない桁は点になります。',
+  'The last four digits of a card that is kept: all an app should know of it.':
+    '保存してあるカードの番号の末尾 4 桁。アプリが知っておくのは、この 4 桁だけにしてください。',
+  'The name on the card.': 'カードの名義。',
+  'Until when it can be used, as it is written on the card: `09/29`.':
+    '有効期限。カードに書いてあるとおりに渡します。例は `09/29`。',
+  'The security code, on the back.': '裏にあるセキュリティコード。',
+  'With the sign that it pays without being put in.':
+    'タッチ決済ができることを示すマークを付けます。',
+  'What it lets in to: the name of the event, or `Tokyo → Kyoto`.':
+    '何のチケットか。催しの名前や `Tokyo → Kyoto` など。',
+  'Above the title: `Admit one`, the name of the airline.':
+    '題名の上に載せる言葉。`Admit one` や航空会社の名前など。',
+  'A picture at the top of the ticket.': 'チケットの上部に載せる画像。',
+  'Date, gate, seat.': '日付、ゲート、座席など。',
+  'What is held to a scanner, on the stub: a `QrCode`, a `Barcode` or a picture of one. It lies on white, and no light moves over it.':
+    '半券に載せる、読み取り機にかざすもの。`QrCode` か `Barcode`、またはその画像を渡します。白地に置かれ、光は重なりません。',
+  'Below the code: the number of the ticket.': 'コードの下に載せるもの。チケットの番号など。',
+  'It was let in: the stub is torn off, and it has a stamp.':
+    '入場済みにします。半券が切り離され、スタンプが付きます。',
+  'What is on the back: the way there, the rules. Without it the ticket only leans.':
+    '裏に載せるもの。会場への行き方や注意書きなど。省くと裏返せず、傾くだけになります。',
+  'What the card is, for screen readers: `Library card`.':
+    '読み上げソフトに伝えるカードの名前。例は `Library card`。',
+  'What is on its front.': '表に載せるもの。',
+  'What is on its back. Without one it cannot be turned over, and only leans.':
+    '裏に載せるもの。省くと裏返せず、傾くだけになります。',
   'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
     '一覧にある機種の id。`iphone18pro`、`pixel11`、`macbookair13` など。一覧にない機種では、画面の大きさを渡します。`devices` に全機種が名前付きで入っています。',
   'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
