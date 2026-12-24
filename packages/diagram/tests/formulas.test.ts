@@ -125,6 +125,13 @@ describe('MathJax', () => {
     ])
       expect(formulas(source, 'line')).toBeUndefined();
   });
+  test('draws a formula the same whatever was drawn before it', async () => {
+    const formulas = await mathjax();
+    expect(formulas(String.raw`E=mc^2 \tag{1}\label{e}`, 'block')).toBeDefined();
+    expect(formulas(String.raw`mc^3 \label{e}`, 'block')).toBeDefined();
+    expect(formulas(String.raw`\DeclareMathOperator{\foo}{foo}\foo x`, 'line')).toBeDefined();
+    expect(formulas(String.raw`\foo y`, 'line')).toBeUndefined();
+  });
 });
 
 describe('the editor', () => {

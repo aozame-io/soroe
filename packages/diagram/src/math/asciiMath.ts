@@ -25,17 +25,31 @@ const said = (text: string): string =>
     })
     .join('');
 
+/** What the readers of one formula have together: the whole and each cell of its tables have one. */
+type Shared = {
+  /** The cells that were read. A table in a table is met once for each one around it. */
+  readonly cells: Map<string, string>;
+  /** How often the text was looked at. */
+  looks: number;
+};
+/** A formula as long as a book page needs a few thousand. One that needs more was made to keep the page busy. */
+const MOST_LOOKS = 100_000;
+
 class Reader {
   readonly #text: string;
   #at = 0;
   /** Bars that were tried as the left one of a pair, and have no right one. */
   readonly #alone = new Set<number>();
+  readonly #all: Shared;
 
-  constructor(text: string) {
+  constructor(text: string, all: Shared) {
     this.#text = text;
+    this.#all = all;
   }
 
   #next(): ReturnType<typeof symbolAt> {
+    this.#all.looks += 1;
+    if (this.#all.looks > MOST_LOOKS) throw new RangeError('the formula is too deep');
     while (/\s/u.test(this.#text[this.#at] ?? '')) this.#at += 1;
     return symbolAt(this.#text, this.#at);
   }
@@ -180,16 +194,30 @@ class Reader {
     const close = this.#next();
     this.#at = Math.min(this.#at + (close?.name.length ?? 0), this.#text.length);
     const right = close?.tex ?? '.';
-    const table = tableOf(this.#text.slice(start, end), right === '.' ? 'l' : 'c');
+    const rows = rowsOf(this.#text.slice(start, end));
+    // Cases, without a bracket at the end, begin at the left
+    const table = rows && this.#table(rows, right === '.' ? 'l' : 'c');
     const tex = fence(left, table ?? inside, right);
     return { tex, inside: table === undefined && left !== String.raw`\{` ? inside : undefined };
+  }
+  #table(rows: readonly (readonly string[])[], align: string): string {
+    const lines = rows.map((row) => row.map((cell) => this.#cell(cell)).join(' & '));
+    const columns = align.repeat(rows[0]?.length ?? 0);
+    return `\\begin{array}{${columns}}${lines.join(String.raw` \\ `)}\\end{array}`;
+  }
+  #cell(text: string): string {
+    const known = this.#all.cells.get(text);
+    if (known !== undefined) return known;
+    const tex = new Reader(text, this.#all).whole();
+    this.#all.cells.set(text, tex);
+    return tex;
   }
 }
 
 const plain = (sign: string): string => (/[\\{}$&#%^_~]/u.test(sign) ? said(sign) : sign);
 
-/** `[a,b],[c,d]` as the rows of a table: more than one, of the same length. Cases, without a bracket at the end, begin at the left. */
-function tableOf(text: string, align: string): string | undefined {
+/** `[a,b],[c,d]` as the rows of a table: more than one, of the same length. */
+function rowsOf(text: string): string[][] | undefined {
   const rows = cut(text.trim());
   if (rows.length < 2) return undefined;
   const cells = rows.map((row) => {
@@ -199,9 +227,7 @@ function tableOf(text: string, align: string): string | undefined {
   });
   const length = cells[0]?.length ?? 0;
   // `(1, 2), (3, 4)` with one cell in each is a list of brackets
-  if (length === 0 || cells.some((row) => row.length !== length)) return undefined;
-  const lines = cells.map((row) => row.map((cell) => new Reader(cell).whole()).join(' & '));
-  return `\\begin{array}{${align.repeat(length)}}${lines.join(String.raw` \\ `)}\\end{array}`;
+  return length === 0 || cells.some((row) => row.length !== length) ? undefined : cells;
 }
 /** The parts between the commas that are in no bracket. */
 function cut(text: string): string[] {
@@ -221,5 +247,6 @@ function cut(text: string): string[] {
   return parts;
 }
 
-/** AsciiMath as TeX. Anything can be read: what is no name is drawn as it is. */
-export const texOf = (ascii: string): string => `\\displaystyle ${new Reader(ascii).whole()}`;
+/** AsciiMath as TeX. What is no name is drawn as it is. Throws for a formula that would take too long. */
+export const texOf = (ascii: string): string =>
+  `\\displaystyle ${new Reader(ascii, { cells: new Map(), looks: 0 }).whole()}`;
