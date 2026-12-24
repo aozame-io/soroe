@@ -13,10 +13,11 @@ describe.each(PARTS)('every story, part %d', (part) => {
       deviceScaleFactor: 1,
       mobile: false,
     });
+    // Without animations: the corners of a turning spinner stick out of its line, and no text is cut off
     const look = (): Promise<string[]> =>
       page.view().evaluate<string[]>(`(() => {
         const style = document.createElement('style');
-        style.textContent = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }';
+        style.textContent = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; animation: none !important }';
         document.head.append(style);
         const root = document.querySelector('#storybook-root');
         const wrong = [...root.querySelectorAll('button, a, label, summary, th, p')]

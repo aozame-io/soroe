@@ -64,9 +64,10 @@ function answer<T>(ask: () => T): T | null {
   }
 }
 
-const make = <T>(of: Arbitrary<T>, numRuns: number): T[] => [
-  ...new Map(sample(of, { numRuns, seed: 1 }).map((v) => [JSON.stringify(v), v])).values(),
-];
+async function make<T>(of: Arbitrary<T>, numRuns: number): Promise<T[]> {
+  const made = await sample(of, { numRuns, seed: 1 });
+  return [...new Map(made.map((value) => [JSON.stringify(value), value])).values()];
+}
 
 const charsOf = (text: string): Arbitrary<string> => constantFrom(...text.split(/(?:)/u));
 
@@ -76,18 +77,19 @@ const char = oneof(
   string({ unit: 'grapheme', minLength: 1, maxLength: 1 }),
 );
 const text = array(char, { maxLength: 10 }).map((chars) => chars.join(''));
-const ids = make(tuple(text, text), 150).map(([title, name]): Answers['ids'][number] => [
+const pairs = await make(tuple(text, text), 150);
+const ids = pairs.map(([title, name]): Answers['ids'][number] => [
   title,
   name,
   answer(() => sb.toId(title, name)),
 ]);
-const names = make(
+const keys = await make(
   array(charsOf('aZbQ019_$.- 通ボÉ'), { minLength: 1, maxLength: 10 }).map((c) => c.join('')),
   150,
-).map((key): Answers['names'][number] => [key, sb.storyNameFromExport(key)]);
-const tags = make(array(constantFrom('a', 'b', '!a', '!b', '!!a', '!', '', ' ')), 60).map(
-  (list): Answers['tags'][number] => [list, sb.combineTags(...list)],
 );
+const names = keys.map((key): Answers['names'][number] => [key, sb.storyNameFromExport(key)]);
+const tagLists = await make(array(constantFrom('a', 'b', '!a', '!b', '!!a', '!', '', ' ')), 60);
+const tags = tagLists.map((list): Answers['tags'][number] => [list, sb.combineTags(...list)]);
 
 const folder = constantFrom('src', 'ui', 'Button', 'button', 'index', 'stories', 'a.b', '通常');
 const base = constantFrom('Button', 'button', 'index', 'INDEX', 'stories', 'a.b', 'Card.story');
@@ -108,7 +110,8 @@ const stories = oneof(
 const ownTitle = option(constantFrom('X', 'A/B', '/A', 'A/', 'A//B', ' A / B '), {
   nil: undefined,
 });
-const titles = make(tuple(file, stories, ownTitle), 1200)
+const titleInputs = await make(tuple(file, stories, ownTitle), 1200);
+const titles = titleInputs
   .flatMap(([path, entry, title]): TitleCase[] => {
     const dirs = { configDir: '/w', workingDir: '/w' };
     const got = sb.userOrAutoTitleFromSpecifier(
@@ -153,7 +156,8 @@ function oneOrder(list: Indexed[], sort: unknown): boolean {
     ),
   );
 }
-const sorts = make(tuple(entries, config), 700).flatMap(([list, sort]): Answers['sorts'] => {
+const sortInputs = await make(tuple(entries, config), 700);
+const sorts = sortInputs.flatMap(([list, sort]): Answers['sorts'] => {
   // Storybook's index hands its sort the entries file by file
   const inFiles = list
     .map((e, i) => ({ ...e, id: String(i), importPath: `./${String(e.file)}` }))

@@ -9,10 +9,11 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { buildApp } from '../packages/diagram-app/build';
 import { channelEnv, channels } from '../site/channels';
 import { forwardUi } from '../site/forward';
 import { CATALOG_DIR, OPEN_SOURCE } from '../site/gallery';
-import { SITE } from '../site/meta';
+import { DIAGRAM_APP, SITE } from '../site/meta';
 
 const root = resolve(import.meta.dir, '..');
 const out = join(root, 'site/.vitepress/channels');
@@ -77,6 +78,8 @@ try {
   }
   const paths = plan.map(({ path }) => path).filter((path) => path !== '');
   await forwardUi(out, paths, SITE);
+  // 版に分けると、同じアプリがいくつもインストールできてしまう
+  await buildApp(join(out, DIAGRAM_APP));
   if (OPEN_SOURCE.length > 0) await cp(catalogs, join(out, CATALOG_DIR), { recursive: true });
 } finally {
   for (const dir of trees.values()) await git`git worktree remove --force ${dir}`;
