@@ -13,6 +13,7 @@ import { Camera, type Shutter } from './avatarCamera';
 import { useLocale, useWords } from './context';
 import type { PictureType } from './cropPicture';
 import { ImageCrop } from './imageCrop';
+import type { ImageDecode } from './imageDecode';
 import { VisuallyHidden } from './layout';
 import { pickFiles, type StopEvent } from './pickFiles';
 import { useImageCrop } from './useImageCrop';
@@ -40,6 +41,8 @@ export type AvatarUploadProps = {
   accept?: string;
   /** The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it. */
   maxFileSize?: number;
+  /** For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed. */
+  decode?: ImageDecode | undefined;
   /** A button that takes a photo with the camera of the device, where it has one. */
   camera?: boolean;
   /** A line below the buttons: `PNG, JPEG or WebP`. */
@@ -77,7 +80,7 @@ export function AvatarUpload(props: AvatarUploadProps) {
   const [hasCamera, setHasCamera] = useState(false);
   const [shutter, setShutter] = useState<Shutter | undefined>(undefined);
   const [shown, setShown] = useState<Shown | undefined>(undefined);
-  const crop = useImageCrop(file, { ratio: 1 });
+  const crop = useImageCrop(file, { ratio: 1, decode: props.decode });
 
   // Only the browser knows, so not in what a server writes
   useEffect(() => {
@@ -117,8 +120,9 @@ export function AvatarUpload(props: AvatarUploadProps) {
   };
   const take = (picked: File | undefined): void => {
     if (picked === undefined || disabled || busy !== undefined) return;
-    const isPicture = picked.type === '' || picked.type.startsWith('image/');
-    if (!isPicture || !accepts(picked, accept)) {
+    // A file has no type where the system does not know its kind, as HEIC on some: reading it tells
+    const type = picked.type === '' ? 'image/' : picked.type;
+    if (!type.startsWith('image/') || !accepts({ name: picked.name, type }, accept)) {
       refuse(words.cannotRead);
     } else if (maxFileSize !== undefined && picked.size > maxFileSize) {
       const most = new Intl.NumberFormat(locale, {

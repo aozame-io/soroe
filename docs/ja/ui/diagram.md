@@ -1,6 +1,6 @@
 # 図のエディター {#diagram-editor}
 
-`@soroe/diagram` は、Soroe UI の見た目の図のエディターです。図形を線でつないだ図を 1 ページか複数のページに描き、`.drawio` ファイルとして開いたり保存したりできます。独立したパッケージなので、図を使わないアプリには何も入りません。
+`@soroe/diagram` は、Soroe UI の見た目の図のエディターです。図形を線でつないだ図を 1 ページか複数のページに描けます。専用のファイル形式を持ち、`.drawio` ファイルも開いたり保存したりできます。独立したパッケージなので、図を使わないアプリには何も入りません。
 
 > `@soroe/diagram` はまだ npm にありません。名前も変わるかもしれません。最初の版が出るまでは、リポジトリの `packages/diagram` にあります。
 
@@ -9,7 +9,7 @@ bun add @soroe/diagram @soroe/ui
 ```
 
 ```tsx file=src/Plan.tsx
-import { DiagramEditor, newDiagram, writeDrawio } from '@soroe/diagram/react';
+import { DiagramEditor, newDiagram, writeDiagram } from '@soroe/diagram/react';
 
 export default function Plan() {
   return (
@@ -17,7 +17,7 @@ export default function Plan() {
       label="Sign-in flow"
       defaultDiagram={newDiagram('Sign in')}
       onSave={(diagram) => {
-        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(diagram) });
+        void fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(diagram) });
       }}
     />
   );
@@ -28,18 +28,18 @@ export default function Plan() {
 
 ## 開くと保存 {#opening-and-saving}
 
-`readDrawio` でファイルを読み、`writeDrawio` でファイルの中身を作ります。その間、図は変化しない値です。編集すると新しい値ができ、`onChange` に渡ります。`onChange` が呼ばれるのは元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。
+`readDiagram` でファイルを読み、`writeDiagram` でファイルの中身を作ります。その間、図は変化しない値です。編集すると新しい値ができ、`onChange` に渡ります。`onChange` が呼ばれるのは元に戻せる操作 1 つにつき 1 回で、ドラッグしている途中には呼ばれません。
 
 ```tsx file=src/OpenPlan.tsx
-import { DiagramEditor, readDrawio, writeDrawio, type Diagram } from '@soroe/diagram/react';
+import { DiagramEditor, readDiagram, writeDiagram, type Diagram } from '@soroe/diagram/react';
 import { useEffect, useState } from 'react';
 
 export default function OpenPlan() {
   const [diagram, setDiagram] = useState<Diagram>();
   useEffect(() => {
     const open = async () => {
-      const answer = await fetch('/plan.drawio');
-      setDiagram(await readDrawio(await answer.text()));
+      const answer = await fetch('/plan.soroe');
+      setDiagram(await readDiagram(await answer.blob()));
     };
     void open();
   }, []);
@@ -50,16 +50,41 @@ export default function OpenPlan() {
       diagram={diagram}
       onChange={setDiagram}
       onSave={(now) => {
-        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(now) });
+        void fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(now) });
       }}
     />
   );
 }
 ```
 
-`onSave` は、図の上での Ctrl+S（⌘S）と「ファイル」メニューの「保存」で呼ばれます。同じメニューから、端末のファイルを開いたり、図を `.drawio` で、ページを SVG でダウンロードしたりできます。ダウンロードするファイルの名前は `name` で決めます。
+`onSave` は、図の上での Ctrl+S（⌘S）と「ファイル」メニューの「保存」で呼ばれます。同じメニューから端末のファイルも開けます。`onOpen` を渡すと、代わりにアプリの方法でファイルを開きます。
 
-`readDrawio` が読めるのは、`.drawio` ファイル（ページが圧縮されていてもよい）、1 ページだけのもの（`<mxGraphModel>`）、図のデータを含む SVG です。それ以外を渡すと `DiagramError` を投げます。
+`readDiagram` には、ファイルの文字列か、ファイルそのもの（`Blob`）を渡します。読めるのは、専用形式のファイル、`.drawio` ファイル（ページが圧縮されていてもよい）、1 ページだけのもの（`<mxGraphModel>`）、図のデータを含む SVG と PNG です。それ以外を渡すと `DiagramError` を投げます。もっと新しい版のエディターで作られたファイルでは、エラーの `isNewer` が true になります。ここで保存して中身が減らないように、そのようなファイルはまったく読み込みません。
+
+## 2 つのファイル形式 {#two-forms-of-files}
+
+図は開いたときと同じ形式で保存します。このエディターで描き始めた図は専用形式の `.soroe` で保存します。`.drawio` ファイルから開いた図は `.drawio` のまま保存するので、同じファイルを使うほかの人も続きを描けます。
+
+|                  | `.soroe`                                                           | `.drawio`                         |
+| ---------------- | ------------------------------------------------------------------ | --------------------------------- |
+| 中身             | JSON。図形や線 1 つにつき 1 行                                     | diagrams.net の XML               |
+| 向いている使い方 | コードと一緒に置く図。どの図形が変わったかをレビューで見られる     | diagrams.net を使う人とのやり取り |
+| 保存できるもの   | このエディターでできることすべて。`.drawio` では表せないものも含む | diagrams.net でできること         |
+| 開けるもの       | 今はこのエディターだけ                                             | 多くのソフト                      |
+
+図がどちらの形式かは `formatOf` で分かります（`'json'` か `'drawio'`）。`writeDiagram(diagram, 'drawio')` のように、`writeDiagram` の 2 つ目の引数で形式を選べます。`DIAGRAM_FILES` には、形式ごとの拡張子とファイルの種類が入っています。「ファイル」メニューからはどちらの形式でもダウンロードできます。
+
+もう一方の形式で保存して元の形式に戻しても、図形、線、レイヤー、ページ、見た目は同じです。`.drawio` ファイルにあってこのエディターが知らないものは `.soroe` ファイルにも入り、`.drawio` で保存すると元に戻ります。引き継がれないのは、ページにも図形にも属さない要素だけです。
+
+> 拡張子の `.soroe` は、最初の版が出るまでに変わるかもしれません。
+
+## 画像と印刷と PDF {#pictures-printing-and-pdf}
+
+「ファイル」メニューから、ページを PNG か SVG でダウンロードできます。どちらにもあとで編集できるもの（`.drawio.png` と `.drawio.svg`）があります。README や Wiki ではふつうの画像として表示され、図のデータがすべて入っているので、このエディターと diagrams.net で開けます。この画像を渡すと、図のすべてのページが相手に渡ります。
+
+「印刷・PDF で保存…」を選ぶと、ブラウザーの印刷画面が開きます。図は 1 ページごとに、そのページと同じ大きさの用紙に印刷されます。文字と線は拡大してもぼやけません。印刷画面で PDF への保存を選ぶと、ファイルになります。
+
+これらのファイルの名前は `name` で決めます。拡張子は付けません。
 
 ## ファイルに残るもの {#what-is-kept-in-a-file}
 
@@ -189,7 +214,7 @@ export default function OwnShapes() {
 | Ctrl+F                     | 文字を探す                                                       |
 | Shift+1                    | 全体を表示                                                       |
 
-Mac では Ctrl の代わりに ⌘ を使います。日本語や中国語の入力では、Enter か F2 で書き始めてください。文字のキーで書き始めると、最初の 1 文字は入力ソフトを通りません。コピーしたものは `.drawio` ファイルの文字列としてクリップボードに入ります。
+Mac では Ctrl の代わりに ⌘ を使います。Ctrl と組み合わせるキーはエディターのボタンにフォーカスがあるときも使えます。日本語や中国語の入力では、Enter か F2 で書き始めてください。文字のキーで書き始めると、最初の 1 文字は入力ソフトを通りません。コピーしたものは `.drawio` ファイルの文字列としてクリップボードに入ります。
 
 スクリーンリーダーは選んだものの種類と文字、全体の何番目かを読み上げます。
 
@@ -210,11 +235,13 @@ export default function Shown({ diagram }: { diagram: Diagram }) {
 `drawSvg` はページを SVG ファイルの文字列にします。サーバーでも動きます。サーバーには文字の幅を測るフォントがないので、幅は見積もりになります。自分の関数で測るときは `measure` に渡します。
 
 ```ts file=picture.ts
-import { drawSvg, readDrawio } from '@soroe/diagram/react';
+import { drawSvg, readDiagram } from '@soroe/diagram/react';
 
-const drawing = await readDrawio(await Bun.file('plan.drawio').text());
+const drawing = await readDiagram(Bun.file('plan.soroe'));
 await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
+
+`drawPng` はページを PNG ファイル（`Blob`）にします。図の 1 ピクセルを 2 ピクセルで描き、倍率は `scale` で変えられます。`drawPng` はブラウザーでだけ動きます。`drawSvg` と `drawPng` に `embed: true` を渡すと、画像に図のデータも入り、`.drawio.svg` や `.drawio.png` として使えます。
 
 ## 大きさと言葉とテーマ {#size-words-and-theme}
 
@@ -222,16 +249,20 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 言葉は `UiProvider` に合わせて、英語、日本語、中国語になります。エディター 1 つだけの言語は `locale` で決め、言葉を 1 つずつ変えるときは `words={{ save: 'Publish' }}` のように書きます。パネルはテーマに合わせて変わります。図の色はファイルの色なので、ページはダークテーマでも白のままです。
 
+## 大きな図 {#large-drawings}
+
+図形と線が合わせて 300 個以上あると、見えている所とそのまわりのものだけをページに置きます。残りは表示がそこに近づくと置かれます。全体図、検索、保存したファイルには、いつもすべてが入っています。自分のテストで図形の要素を探すときは、先にその図形が見える所まで表示を動かしてください。
+
 ## サーバーで描くとき {#on-a-server}
 
 バンドラーでアプリを作ると、スタイルはエディターと一緒に入ります。CSS をまとめるバンドラーを使わず、hono/jsx がサーバーで描くページには、`<DiagramStyles />` を 1 回置きます。ビルドしないページでは `@soroe/ui/styles.css` のあとに `@soroe/diagram/styles.css` を読み込みます。
 
 ## まだないもの {#not-here-yet}
 
-ほかの図形をよける線、クラウドサービスのアイコン、PNG と PDF、共同編集はまだありません。
+ほかの図形をよける線、クラウドサービスのアイコン、共同編集はまだありません。
 
 ## Props {#props}
 
 <!-- props: DiagramEditorProps -->
 
-<!-- translated from: 2accf9b973da -->
+<!-- translated from: acdba8bbb749 -->

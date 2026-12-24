@@ -1,8 +1,8 @@
 # Diagram editor
 
 `@soroe/diagram` is an editor for diagrams in the look of Soroe UI: shapes that are joined by lines, on one page
-or several, opened and saved as `.drawio` files. It is a package of its own, so an app without diagrams carries
-none of it.
+or several. It has a form of its own for files, and opens and saves `.drawio` files as well. It is a package of its
+own, so an app without diagrams carries none of it.
 
 > `@soroe/diagram` is not on npm yet, and its name may still change. Until its first version it is in the
 > repository, in `packages/diagram`.
@@ -12,7 +12,7 @@ bun add @soroe/diagram @soroe/ui
 ```
 
 ```tsx file=src/Plan.tsx
-import { DiagramEditor, newDiagram, writeDrawio } from '@soroe/diagram/react';
+import { DiagramEditor, newDiagram, writeDiagram } from '@soroe/diagram/react';
 
 export default function Plan() {
   return (
@@ -20,7 +20,7 @@ export default function Plan() {
       label="Sign-in flow"
       defaultDiagram={newDiagram('Sign in')}
       onSave={(diagram) => {
-        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(diagram) });
+        void fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(diagram) });
       }}
     />
   );
@@ -32,20 +32,20 @@ at only.
 
 ## Opening and saving
 
-`readDrawio` reads a file and `writeDrawio` writes one. In between, the drawing is a value that never changes: an
+`readDiagram` reads a file and `writeDiagram` writes one. In between, the drawing is a value that never changes: an
 edit makes a new one, and `onChange` passes it on, once for each step that can be undone and not while something is
 dragged.
 
 ```tsx file=src/OpenPlan.tsx
-import { DiagramEditor, readDrawio, writeDrawio, type Diagram } from '@soroe/diagram/react';
+import { DiagramEditor, readDiagram, writeDiagram, type Diagram } from '@soroe/diagram/react';
 import { useEffect, useState } from 'react';
 
 export default function OpenPlan() {
   const [diagram, setDiagram] = useState<Diagram>();
   useEffect(() => {
     const open = async () => {
-      const answer = await fetch('/plan.drawio');
-      setDiagram(await readDrawio(await answer.text()));
+      const answer = await fetch('/plan.soroe');
+      setDiagram(await readDiagram(await answer.blob()));
     };
     void open();
   }, []);
@@ -56,7 +56,7 @@ export default function OpenPlan() {
       diagram={diagram}
       onChange={setDiagram}
       onSave={(now) => {
-        void fetch('/plan.drawio', { method: 'PUT', body: writeDrawio(now) });
+        void fetch('/plan.soroe', { method: 'PUT', body: writeDiagram(now) });
       }}
     />
   );
@@ -64,10 +64,45 @@ export default function OpenPlan() {
 ```
 
 With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call it. The same menu opens a file from the
-device and downloads the drawing as `.drawio` or the page as SVG; `name` is the name of those files.
+device; with `onOpen`, the app opens one in a way of its own instead.
 
-`readDrawio` takes a `.drawio` file, also with compressed pages, a page alone (`<mxGraphModel>`), and an SVG that
-carries its drawing. For anything else it throws a `DiagramError`.
+`readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
+compressed pages, a page alone (`<mxGraphModel>`), and an SVG or PNG that carries its drawing. For anything else it
+throws a `DiagramError`. Its `isNewer` is true when the file was made by a later version of the editor: such a file
+is refused as a whole, so that saving it here takes nothing out of it.
+
+## Two forms of files
+
+A drawing is saved in the form it came in. One that began in this editor is saved in our own form, `.soroe`, and one
+that was opened from a `.drawio` file stays one, so that the others who have the file can go on with it.
+
+|                      | `.soroe`                                                          | `.drawio`                                |
+| -------------------- | ----------------------------------------------------------------- | ---------------------------------------- |
+| What it is           | JSON, with one line for each shape and line                       | The XML of diagrams.net                  |
+| Good for             | Drawings beside code: a review shows which shape was changed      | Exchange with diagrams.net and its users |
+| What it knows        | Everything this editor can do, also what `.drawio` has no way for | What diagrams.net can do                 |
+| Who else can open it | Only this editor so far                                           | Many programs                            |
+
+`formatOf` says which form a drawing is in (`'json'` or `'drawio'`), and `writeDiagram` takes one as its second
+argument: `writeDiagram(diagram, 'drawio')`. `DIAGRAM_FILES` has the end of the name and the type of the files in each
+form. The File menu downloads both.
+
+A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
+pages and looks. What came from a `.drawio` file and is not known here goes along into the `.soroe` file, and is there
+again when the drawing is saved as `.drawio`. Only elements that do not belong to a page or a shape are left behind.
+
+> The extension `.soroe` may still change before the first version.
+
+## Pictures, printing and PDF
+
+The File menu downloads the page as PNG or SVG. Both also come in a kind that can be edited again (`.drawio.png` and
+`.drawio.svg`): they look like any other picture in a README or a wiki, and carry the whole drawing, which this editor
+and diagrams.net open. Whoever gets such a picture gets every page of the drawing with it.
+
+“Print or save as PDF…” opens the browser's window for printing. Each page of the drawing is on a sheet of its own
+size, and texts and lines stay sharp at any zoom. Choose “Save as PDF” there to get a file.
+
+`name` is the name of all these files, without the end.
 
 ## What is kept in a file
 
@@ -228,7 +263,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+F                     | Finds a text                                                      |
 | Shift+1                    | Shows everything                                                  |
 
-On a Mac, ⌘ is used in place of Ctrl. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
+On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. With an input method for Japanese or Chinese, begin with Enter or F2: a letter
 that opens the field itself comes before the input method. Copies go through the clipboard as the text of a
 `.drawio` file.
 
@@ -252,11 +287,15 @@ export default function Shown({ diagram }: { diagram: Diagram }) {
 estimated, since there are no fonts to measure; `measure` takes a function of your own.
 
 ```ts file=picture.ts
-import { drawSvg, readDrawio } from '@soroe/diagram/react';
+import { drawSvg, readDiagram } from '@soroe/diagram/react';
 
-const drawing = await readDrawio(await Bun.file('plan.drawio').text());
+const drawing = await readDiagram(Bun.file('plan.soroe'));
 await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 ```
+
+`drawPng` gives a page as a PNG file (a `Blob`), with two pixels for each one of the drawing; `scale` changes that. It
+needs a browser. With `embed: true`, both `drawSvg` and `drawPng` put the drawing into the picture, for a `.drawio.svg`
+or a `.drawio.png`.
 
 ## Size, words and theme
 
@@ -267,6 +306,12 @@ The words follow `UiProvider`: English, Japanese or Chinese. `locale` sets the l
 `words` replaces single words: `words={{ save: 'Publish' }}`. The panels follow the theme. The page stays white in
 the dark theme too, because the colors of a drawing are those of its file.
 
+## Large drawings
+
+From 300 shapes and lines on, only those in and around the part in sight are put on the page. The others follow as
+the view comes near them. The overview, the search and the saved files always have everything. In a test of your own,
+bring a shape into sight before you look for its element.
+
 ## On a server
 
 The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
@@ -275,7 +320,7 @@ after `@soroe/ui/styles.css`.
 
 ## Not here yet
 
-Lines that go around other shapes, the icons of cloud services, PNG and PDF, and working on a drawing together.
+Lines that go around other shapes, the icons of cloud services, and working on a drawing together.
 
 ## Props
 

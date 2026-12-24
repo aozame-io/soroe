@@ -1,29 +1,19 @@
 /** Opens a `.drawio` file. Everything in it that we do not know is kept, and is written back. */
-import { newDiagram, newId, newLayer, type Diagram, type Page, type Thing } from '../model';
+import { newDiagram, newId, type Diagram, type Page, type Thing } from '../model';
 import { colorOf } from './color';
 import { inflated } from './deflate';
+import { DiagramError } from './error';
 import { keptOf, numberOf, readCell } from './readCell';
+import { soundThings } from './sound';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
-/** The text is no drawing: no XML, or XML of something else. */
-export class DiagramError extends Error {
-  override name = 'DiagramError';
-}
-
-function thingsOf(root: XmlElement | undefined): Thing[] {
-  const ids = new Set<string>();
-  const things: Thing[] = [];
-  for (const element of root === undefined ? [] : elementsOf(root)) {
-    const kept = keptOf(element);
-    if (kept === undefined) continue;
-    const thing = readCell(kept);
-    // Two of one id cannot be told apart: the first keeps it
-    const id = thing.id === '' || ids.has(thing.id) ? newId() : thing.id;
-    ids.add(id);
-    things.push(id === thing.id ? thing : { ...thing, id });
-  }
-  return things;
-}
+const thingsOf = (root: XmlElement | undefined): Thing[] =>
+  soundThings(
+    (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
+      const kept = keptOf(element);
+      return kept === undefined ? [] : [readCell(kept)];
+    }),
+  );
 
 async function pageOf(page: XmlElement, at: number): Promise<Page> {
   const [inside] = elementsOf(page, 'mxGraphModel');
@@ -34,11 +24,10 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
       ? { name: 'mxGraphModel', attrs: {}, children: [] }
       : parseXml(packed.startsWith('<') ? packed : await inflated(packed)));
   const [root] = elementsOf(model, 'root');
-  const things = thingsOf(root);
   return {
     id: page.attrs['id'] ?? newId(),
     name: page.attrs['name'] ?? `Page-${String(at + 1)}`,
-    things: things.some((thing) => thing.kind === 'layer') ? things : [newLayer(), ...things],
+    things: thingsOf(root),
     grid: model.attrs['grid'] !== '0',
     gridSize: Math.max(1, numberOf(model.attrs['gridSize'], 10)),
     background: colorOf(model.attrs['background']),
@@ -68,9 +57,9 @@ async function read(text: string): Promise<Diagram> {
  * something else. An empty text is an empty drawing.
  */
 export async function readDrawio(text: string): Promise<Diagram> {
-  if (text.trim() === '') return newDiagram();
   try {
-    return await read(text);
+    const diagram = text.trim() === '' ? newDiagram() : await read(text);
+    return { ...diagram, format: 'drawio' };
   } catch (error) {
     if (error instanceof DiagramError) throw error;
     throw new DiagramError(error instanceof XmlError ? error.message : 'the drawing is damaged', {

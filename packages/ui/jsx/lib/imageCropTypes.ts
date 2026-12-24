@@ -1,6 +1,7 @@
 /** What `useImageCrop` takes and gives. */
 import type { Crop, Point } from './cropMath';
 import type { CropOutput, CropSource, PictureError } from './cropPicture';
+import type { ImageDecode } from './imageDecode';
 
 export type ImageCropOptions = {
   /** Width by height of the frame: `1`, `16 / 9`. */
@@ -11,6 +12,8 @@ export type ImageCropOptions = {
   limit?: number;
   /** Where it starts. Left out, as much of the picture as fits, from its middle. */
   start?: Partial<Crop>;
+  /** For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed. */
+  decode?: ImageDecode | undefined;
 };
 
 export type ImageCropState = {

@@ -158,8 +158,12 @@ export type Page = {
       }
     | undefined;
 };
+/** `json` is the form of our own, and `drawio` that of diagrams.net. */
+export type DiagramFormat = 'json' | 'drawio';
 export type Diagram = {
   readonly pages: readonly Page[];
+  /** The form of the file it came from, in which it is saved again. Left out, it is `json`. */
+  readonly format?: DiagramFormat | undefined;
   readonly kept: XmlElement | undefined;
 };
 

@@ -1,5 +1,6 @@
 /** The words of the editor. `words` of the editor replaces any of them. */
 import type { AlignIconName } from './alignIcon';
+import type { DownloadKind } from './downloads';
 import type { ColorName } from './swatches';
 import { en } from './wordsEn';
 import { ja } from './wordsJa';
@@ -48,8 +49,10 @@ export type DiagramWords = {
   file: string;
   open: string;
   save: string;
-  downloadFile: string;
-  downloadSvg: string;
+  /** By what comes out: the drawing, a picture of the page, or a picture that carries the drawing. */
+  downloads: Readonly<Record<DownloadKind, string>>;
+  /** Opens the browser's window for printing, which also makes a PDF. */
+  print: string;
   /** The name of the list of shapes, and of the button that shows it. */
   shapes: string;
   /** The name of the panel with the look, and of the button that shows it. */
@@ -166,6 +169,10 @@ export type DiagramWords = {
   arrowNames: ArrowWords;
   /** The chosen file could not be read. */
   notOpened: string;
+  /** It was made by a later version of the editor. */
+  tooNew: string;
+  /** The browser made no picture of the page. */
+  notMade: string;
 };
 
 /** Words of the app's own: any of ours, and any of those in a group. */
@@ -186,6 +193,7 @@ export function wordsOf(locale: string, own: DiagramOwnWords | undefined): Diagr
   return {
     ...words,
     ...own,
+    downloads: { ...words.downloads, ...own.downloads },
     dashes: { ...words.dashes, ...own.dashes },
     lineUps: { ...words.lineUps, ...own.lineUps },
     aligns: { ...words.aligns, ...own.aligns },

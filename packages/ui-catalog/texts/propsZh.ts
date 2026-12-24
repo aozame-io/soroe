@@ -1474,21 +1474,23 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   // DiagramEditor
   'What the drawing is, in a few words: the name of the editor for screen readers.':
     '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
-  'The drawing, as `readDrawio` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
-    '由 `readDrawio` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
+    '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
   'The drawing to begin with, when the editor keeps it itself.':
     '初始的图，用于由编辑器自己保存图的情况。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
     '编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。',
   "Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.":
     '在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。',
+  '“Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.':
+    '选择菜单中的“打开”时调用，用于应用以自己的方式选择文件的情况。省略时打开设备上的文件。',
   "The shapes of the reader's own below the list of shapes, when the app keeps them.":
     '用户自己的图形，显示在图形列表下方，用于由应用保存的情况。',
   "The reader's own shapes to begin with, when the editor keeps them itself.":
     '用户自己的图形的初始值，用于由编辑器自己保存的情况。',
   'A shape was kept, or taken out of them.': '保存或删除图形时调用。',
-  'The name of the files that are downloaded, without `.drawio`.':
-    '下载文件的名称，不含 `.drawio`。',
+  'The name of the files that are downloaded, without the end such as `.drawio`.':
+    '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'To look at: it can be moved, zoomed and downloaded, not changed.':
     '只供查看：可以移动、缩放和下载，不能修改。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -1547,6 +1549,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '可以选择的文件，写法与 HTML 相同，例如 `image/png,image/jpeg`。',
   'The largest file that is taken, in bytes. Photos are made smaller in the browser, so few apps need it.':
     '接收的文件大小上限，单位为字节。照片会在浏览器中缩小，所以很少有应用需要它。',
+  'For a file the browser cannot show, such as HEIC: gets its address and gives the address or the bytes of a picture the browser can. It is asked only after the browser failed.':
+    '用于浏览器无法显示的文件，例如 HEIC：拿到文件的地址，返回浏览器能显示的图片的地址或内容。只在浏览器显示失败之后才会调用。',
   'A button that takes a photo with the camera of the device, where it has one.':
     '显示一个用设备的相机拍照的按钮，仅在有相机的设备上出现。',
   'A line below the buttons: `PNG, JPEG or WebP`.':
