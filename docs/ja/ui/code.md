@@ -145,6 +145,51 @@ export default function Files({ files, open, onOpen }: Props) {
 }
 ```
 
+## コメント {#comments}
+
+どちらのビューアーでも、`comments` を渡すと、レビューのときのように行にコメントを付けられます。コメントを保存するのはアプリです。`comments` に入れるものと、それぞれの関数の役割は[ファイルへのコメント](./components/comments.md)にあります。
+
+```tsx file=src/Review.tsx live=460
+import { DiffViewer, type DiffPlace } from '@soroe/code/react';
+import type { CommentThread } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const before = 'const sum = price;\nshow(sum);\n';
+const after = 'const sum = price * count;\nshow(sum);\n';
+
+const first: CommentThread<DiffPlace> = {
+  id: '1',
+  place: {
+    side: 'after',
+    line: 1,
+    file: 'price.js',
+    quote: { text: 'const sum = price * count;' },
+  },
+  entries: [{ id: '1', name: 'Ada', text: 'Can the count be 0?' }],
+};
+
+export default function Review() {
+  const [threads, setThreads] = useState([first]);
+  const onAdd = (text: string, place: DiffPlace) => {
+    const id = crypto.randomUUID();
+    setThreads([...threads, { id, place, entries: [{ id, name: 'You', mine: true, text }] }]);
+  };
+  return (
+    <div style={{ height: 420 }}>
+      <DiffViewer {...{ before, after }} name="price.js" comments={{ threads, onAdd }} fill />
+    </div>
+  );
+}
+```
+
+- コメントするには、コードを選んで横に出るボタンを押すか、一覧のプラスを押してから行を押します。コメントは行の単位で付きます。キーボードでは、プラスを押したあと上下の矢印キーで行を選びます
+- 場所は `CodeViewer` では `{ line, quote }`、`DiffViewer` では `{ side, line, file, quote }` です。名前のないファイルには `file` が付きません。`quote` に行の文字が入っているので、ファイルが新しくなってもコメントは同じ行に付いていきます。その行がなくなると、コメントは一覧に残り、場所がなくなったことを一覧に表示します。空の行には `quote` がないので、同じ番号の行に残ります
+- 変更点の表示では、解決していないコメントがある行は折りたたまずに表示します
+- 一覧がコードの横でスクロールするように、ビューアーの高さを決めておきます
+- `bar={false}` のときは一覧を開くボタンがありません。印を押すか新しいコメントを書き始めると、一覧が開きます
+
+`FilePreview` で開くファイルには、`codeFiles` の `view` を自分のものに替えて使います: `{ ...codeFiles, view: (text, file) => <CodeViewer text={text} name={file.name} comments={comments} fill /> }`
+
 ## 行の横に置くもの {#gutter}
 
 `gutter` を使うと行番号の前に印や小さいボタンなどを置けます。呼ばれるときに、行の場所を受け取ります。`CodeViewer` では `{ line }`、`DiffViewer` では `{ side, line, file }` です。`side` は `before` か `after` です。変わっていない行は両方の文章にありますが、場所は変更後の側になります。場所はただのデータなので、保存できます。
@@ -165,4 +210,4 @@ CSS をまとめるバンドラーを使わずに、hono/jsx がサーバーで�
 
 言語を読むのは [highlight.js](https://highlightjs.org)（BSD-3-Clause）、文章を比べるのは [jsdiff](https://github.com/kpdecker/jsdiff)（BSD-3-Clause）です。どちらもパッケージの中に入っているので、ほかに入れるものはありません。
 
-<!-- translated from: 03b55e265e77 -->
+<!-- translated from: 332200edc4e8 -->

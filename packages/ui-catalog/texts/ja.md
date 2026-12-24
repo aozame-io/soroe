@@ -2645,6 +2645,10 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 話に出す行に印を付けます。`line` を渡すと、その行までスクロールもします。
 
+## code-codeviewer--with-comments
+
+行に付いたコメント。コードを選ぶか、一覧のプラスを押してから行を押します。
+
 ## code-codeviewer--from-the-middle
 
 ファイルの途中の一部です。
@@ -2674,6 +2678,10 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 ## code-diffviewer--a-patch
 
 `git diff` の出力です。変えたファイル、新しいファイル、名前を変えたファイル、削除したファイル、画像が入っています。
+
+## code-diffviewer--with-comments
+
+レビューのときのように、変更点の行に付いたコメント。変更前か変更後のどちらかの文章に付きます。
 
 ## components-csvviewer
 
