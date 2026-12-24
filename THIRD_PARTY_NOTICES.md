@@ -83,6 +83,13 @@ picture so that it can be selected) follow the text layer rules in `web/pdf_view
 `pdfjs-dist` needs. PDF.js itself is not bundled: an app installs `pdfjs-dist` beside `@soroe/pdf`.
 Source: <https://github.com/mozilla/pdf.js>, Apache License 2.0, Copyright (c) Mozilla Foundation.
 
+## MapLibre GL JS
+
+A few rules in `packages/street-map/src/map.module.css` (how the map's canvas fills its box, takes touches and
+shows the message over a map that leaves the wheel to the page) follow `maplibre-gl.css` of MapLibre GL JS. MapLibre
+itself is not bundled: an app installs `maplibre-gl` beside `@soroe/street-map`.
+Source: <https://github.com/maplibre/maplibre-gl-js>, BSD 3-Clause License, Copyright (c) MapLibre contributors.
+
 ## Storybook
 
 `src/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
