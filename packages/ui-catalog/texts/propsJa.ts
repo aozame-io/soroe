@@ -2035,4 +2035,27 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What it moves: `Buy milk`. The button is called `Move Buy milk`.':
     '何を動かすか。例は `Buy milk`。ボタンの名前は `Move Buy milk` になります。',
   'The whole name of the button instead.': '代わりに使う、ボタンの名前の全体。',
+  "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
+    "コードを作れない理由ごとの文を変えます。例: `{ tooLong: 'Use a shorter address.' }`",
+  'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':
+    '使い道で選びます。商品は `ean_13`（JAN）と `upc_a`、段ボール箱は `itf`、宅配便の伝票と図書館は `codabar`（NW-7）、ASCII の文字なら何でも入れるときは `code_128` です。',
+  'How wide the narrowest bar is, in pixels.': 'いちばん細いバーの幅。単位はピクセルです。',
+  'How high the bars are, in pixels.': 'バーの高さ。単位はピクセルです。',
+  'Whether the value stands below in letters, for people, and for when the code cannot be read.':
+    '値を文字でも下に出すか。人が読むときと、コードを読み取れないときのためです。',
+  'What it holds. The last digit of a product code may be left out: it is worked out from the others.':
+    'コードに入れる値。商品のコードの最後の数字は省けます。省くとほかの数字から計算します。',
+  'What it is for, said to screen readers. Else `Barcode` and the value.':
+    '何のコードか。読み上げソフトが読みます。省くと `Barcode` と値です。',
+  'How much of it may be dirty or covered: about 7, 15, 25 or 30 percent. It becomes stronger by itself where that costs no space.':
+    'どこまで汚れたり隠れたりしても読めるか。`L`、`M`、`Q`、`H` の順に、およそ 7、15、25、30 パーセントです。コードが大きくならない範囲で、自動で強くなります。',
+  'The light edge, in cells. Readers need the 4 it has: less only where the page around it is white too.':
+    'まわりの白い余白。単位はマスです。読み取りには、省いたときの 4 マスが要ります。減らすのは、コードのまわりのページも白いときだけにします。',
+  'In pixels, with the edge.': '余白も含めた幅。単位はピクセルです。',
+  'What it holds: an address, or any other text. Up to 2,331 bytes, but a short one is easier to read.':
+    'コードに入れるアドレスや文字。2,331 バイトまで入りますが、短いほうが読み取りやすくなります。',
+  'What it is for, said to screen readers: `Code for the menu`. Else `QR code`.':
+    '何のコードか。読み上げソフトが読みます。例: `Code for the menu`。省くと `QR code` です。',
+  'A small picture in the middle, for the eye only. It covers a part of the code, so the level becomes `H`.':
+    '真ん中に置く小さな画像。目で見るためだけのものです。コードの一部を隠すので、`level` は `H` になります。',
 };

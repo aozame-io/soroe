@@ -1,3 +1,24 @@
+## components-barcode
+
+把内容变成条形码，供扫描器读取：商品、包裹、会员卡、货架。
+
+- 种类（`kind`）由读取的一方决定。名称与浏览器的 `BarcodeDetector` 相同
+- 商品代码的最后一位省略时会自动算出，写了则会检查是否正确
+- 深色主题下也是白底黑条，并带有扫描器需要的白边
+- `barcodeSvg` 和 `codeImage` 可以把同样的代码做成文件
+
+## components-barcode--kinds
+
+商品用 `ean_13`、`ean_8` 和 `upc_a`，箱子用 `itf`，快递和图书馆用 `codabar`。`code_128` 可以放入任意 ASCII 文本。
+
+## components-barcode--small
+
+不显示下方的文字，高度较低，条较细：用在已经显示了号码的地方。
+
+## components-barcode--wrong-number
+
+有一位数字输错，最后一位对不上。原因会显示在代码的位置。
+
 ## components-calculator
 
 和桌上的计算器用法相同：四则运算、百分比和正负号。
@@ -135,6 +156,31 @@
 ## components-list--load-more-button
 
 按下按钮加载下一批。下面的页脚仍然够得着。
+
+## components-qrcode
+
+把文本变成二维码，供手机扫描。代码在页面上算出，不会发送到任何地方；在服务器上也能运行。
+
+- 深色主题下也是白底黑格，因为扫描需要这样
+- 印在纸上宽度不要小于 2 厘米，屏幕上不要小于 120 像素
+- 请在旁边也放上链接，供已经在用手机的人和看不到二维码的人使用
+- `qrCodeSvg` 和 `codeImage` 可以把同样的二维码做成文件
+
+## components-qrcode--make-and-save
+
+生成代码的页面：输入文本，看到代码，然后复制，或保存为 PNG 或 SVG。
+
+## components-qrcode--no-code
+
+内容为空，或超出一个二维码的容量时，原因会显示在它的位置。要换成别的文字，请传入 `errors`。
+
+## components-qrcode--with-link
+
+指向同一个地方的链接，供不需要相机的人使用。
+
+## components-qrcode--with-logo
+
+`logo` 在正中放一张图片。它会遮住一部分，因此二维码会用最强的纠错级别。
 
 ## components-selectionbar
 
