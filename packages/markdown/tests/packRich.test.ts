@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { installUi } from '../../../tests/packedUi';
+import { installUi, PACK_TIME } from '../../../tests/packedUi';
 import { packMarkdown } from '../pack';
 
 const FRAMEWORKS = ['react', 'preact', 'hono'] as const;
@@ -25,7 +25,7 @@ beforeAll(async () => {
       symlink(installed(name), join(app, 'node_modules', name)),
     ),
   );
-}, 120_000);
+}, PACK_TIME);
 afterAll(() => rm(app, { recursive: true, force: true }));
 
 const PAGE: Record<Exclude<Framework, 'preact'>, string> = {

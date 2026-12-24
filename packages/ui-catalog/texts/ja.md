@@ -204,6 +204,31 @@
 
 ドラッグしなくても、メニューかバーから移動できます。
 
+## examples-installable-app
+
+インストールできてオフラインでも動く Web アプリが、使う人に見せる案内の見本です。`Notice`、`Dialog`、`InstallSteps` で作ってあり、そのまま写して使えます。コードは `packages/ui-catalog/stories/appHints.tsx` にあります。
+
+- アプリの状態は props で受け取る。見本の中では、ブラウザーの機能も Service Worker も呼ばない
+- インストールは役に立つ場面で 1 回だけ勧め、断った人にはもう出さない
+- ページを勝手に読み込み直さない。入力の途中で保存していないものが消える
+- オフラインであることはページの中で伝え、ページはそのまま残す。ページをまったく表示できないときは、`kind="offline"` の `ErrorPage` を使う
+
+## examples-installable-app--install
+
+Chrome と Edge では、ボタンを押すとブラウザーが確認の画面を出す。
+
+## examples-installable-app--install-from-menu
+
+iPhone では、ボタンを押すと手順が開く。
+
+## examples-installable-app--new-version
+
+ボタンが押されるまで残る。数秒で消えると、押すのが間に合わない人がいる。
+
+## examples-installable-app--offline
+
+つながっていない間、内容の上に出し続ける。
+
 ## examples-small-app
 
 部品だけで組んだ小さい Web アプリです。画面のための CSS は 1 行も書いていません。
@@ -1028,6 +1053,15 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-inlineedit--failure
 
 保存している間（`busy`）は、新しい文字がもう出ています。この例では 1 回目が失敗します。元の文字に戻って横に `error` が出て、もう一度始めると、入力した文字が欄に入っています。
+
+## components-installsteps
+
+Web アプリをホーム画面や Dock に追加する手順です。追加の操作がブラウザーのメニューにしかないときに見せます。
+
+- iPhone と iPad ではどのブラウザーでも `ios`、Mac の Safari では `mac` にする。どちらのメニューも、ページからは開けない
+- Chrome と Edge は、アプリから呼ぶとブラウザーが確認の画面を出す。そこでは `Button` だけで足りる
+- メニューの名前は端末の表示に合わせてあり、`UiProvider` の言語で出る
+- ボタンで開く `Dialog` に入れる。案内と組み合わせた例は「見本 / インストールできるアプリ」にある
 
 ## components-keyboard
 
