@@ -163,14 +163,19 @@ describe('a drawer at the bottom', () => {
 
 describe('the keyboard on the screen', () => {
   test('what it covers is what the visible part leaves of the window', () => {
-    expect(keyboardHeight(800, { height: 500, offsetTop: 0 })).toBe(300);
-    expect(keyboardHeight(800, { height: 500, offsetTop: 40 })).toBe(260);
-    // A page zoomed with two fingers can show more than the window is said to have
-    expect(keyboardHeight(800, { height: 820, offsetTop: 0 })).toBe(0);
+    expect(keyboardHeight(800, { height: 500, offsetTop: 0, scale: 1 })).toBe(300);
+    expect(keyboardHeight(800, { height: 500, offsetTop: 40, scale: 1 })).toBe(260);
+    expect(keyboardHeight(800, { height: 820, offsetTop: 0, scale: 1 })).toBe(0);
+  });
+
+  test('a page zoomed with two fingers shows less of itself, and that is no keyboard', () => {
+    expect(keyboardHeight(800, { height: 400, offsetTop: 0, scale: 2 })).toBe(0);
+    expect(keyboardHeight(800, { height: 400, offsetTop: 200, scale: 2 })).toBe(0);
+    expect(keyboardHeight(800, { height: 727, offsetTop: 0, scale: 1.1 })).toBe(0);
   });
 
   test('the sheet is told when it shows and goes, until it is taken away', () => {
-    const visual = Object.assign(new EventTarget(), { height: 768, offsetTop: 0 });
+    const visual = Object.assign(new EventTarget(), { height: 768, offsetTop: 0, scale: 1 });
     Object.defineProperty(globalThis, 'visualViewport', { value: visual, configurable: true });
     const dialog = document.createElement('dialog');
     const stop = aboveKeyboard(dialog);
@@ -178,6 +183,11 @@ describe('the keyboard on the screen', () => {
     visual.height = 468;
     visual.dispatchEvent(new Event('resize'));
     expect(dialog.style.getPropertyValue('--keyboard')).toBe('300px');
+    Object.assign(visual, { height: 384, scale: 2 });
+    visual.dispatchEvent(new Event('resize'));
+    expect(dialog.style.getPropertyValue('--keyboard')).toBe('0px');
+    Object.assign(visual, { height: 468, scale: 1 });
+    visual.dispatchEvent(new Event('resize'));
     stop();
     visual.height = 768;
     visual.dispatchEvent(new Event('resize'));

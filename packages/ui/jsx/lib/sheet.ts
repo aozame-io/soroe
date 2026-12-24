@@ -35,10 +35,15 @@ export function pullToClose(handle: HTMLElement, dialog: HTMLDialogElement): () 
   });
 }
 
-type Viewport = Pick<VisualViewport, 'height' | 'offsetTop'>;
+type Viewport = Pick<VisualViewport, 'height' | 'offsetTop' | 'scale'>;
 
-/** How much of the window's bottom the keyboard on the screen covers, in px. */
+/**
+ * How much of the window's bottom the keyboard on the screen covers, in px. On a page zoomed with
+ * two fingers the visible part is smaller without any keyboard, and the two cannot be told apart
+ * for sure: the sheet then stays at the bottom.
+ */
 export function keyboardHeight(windowHeight: number, visual: Viewport): number {
+  if (visual.scale > 1) return 0;
   return Math.max(0, Math.round(windowHeight - visual.height - visual.offsetTop));
 }
 
