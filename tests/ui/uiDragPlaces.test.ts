@@ -52,6 +52,22 @@ test('while it is dragged the browser selects no text and drags no picture, and 
   expect([isKept('selectstart'), isKept('dragstart')]).toEqual([false, false]);
 });
 
+test('a grid that has one column left, as on a phone, still takes all four arrows', () => {
+  const grid = 'style="display: grid; grid-template-columns: 100px"';
+  const { area } = draw(listHtml('a', '0,0,100,200', ['1', '2', '3'], grid));
+  const orders = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].map((key) => {
+    press(byId('1'), key);
+    return seen('a');
+  });
+  expect(orders).toEqual(['213', '231', '213', '123']);
+  // A list beside it is where the arrows across lead, as from any other column
+  area.stop();
+  document.body.replaceChildren();
+  draw(listHtml('a', '0,0,100,200', ['1', '2'], grid) + listHtml('b', '200,0,100,200', ['3']));
+  press(byId('1'), 'ArrowRight');
+  expect([seen('a'), seen('b')]).toEqual(['2', '13']);
+});
+
 describe('places and what is refused', () => {
   const BIN = '<div data-drop-place="bin" data-drag-label="Bin" data-at="400,0,100,100"></div>';
   test('a place takes it, and says where in it', async () => {

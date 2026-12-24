@@ -9,6 +9,7 @@ import { ITEM, PLACE } from './names';
 import {
   allIn,
   attribute,
+  isGrid,
   isInRows,
   isRtl,
   itemsOf,
@@ -190,8 +191,9 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
     const direction = isAside ? (key === back ? -1 : 1) : by;
     const ids = idsWith(item);
     const lists = listsFor(item, ids);
-    if (isAside === isInRows(list) || (!isAside && lists.length === 1))
-      return direction < 0 ? 'previous' : 'next';
+    // Alone, a row takes all arrows, and so does a grid: on a phone it may have one column left
+    const isAlone = lists.length === 1 && (!isAside || isGrid(list));
+    if (isAlone || isAside === isInRows(list)) return direction < 0 ? 'previous' : 'next';
     const now = placeNow(item, ids)?.list;
     const next = lists[lists.findIndex((one) => idOf(one) === now) + direction];
     return next === undefined ? undefined : { to: idOf(next) };

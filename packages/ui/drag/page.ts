@@ -63,6 +63,8 @@ export function isInRows(list: Element, items?: HTMLElement[]): boolean {
   if (display.endsWith('grid')) return gridTemplateColumns.trim().split(/\s+/u).length > 1;
   return display === 'table-row';
 }
+export const isGrid = (list: Element): boolean =>
+  getComputedStyle(boxOf(list)).display.endsWith('grid');
 /**
  * The list that a point beside all of them belongs to. A list goes on in its own direction: below a
  * short column is that column, and not the long one next to it.
