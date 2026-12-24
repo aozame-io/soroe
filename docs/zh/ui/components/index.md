@@ -68,6 +68,7 @@
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`：[裁剪和头像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`：[图片和视频](./media.md)
+- `QrCode`、`Barcode`、`qrCodeSvg`、`barcodeSvg`、`codeImage`、`qrCodeError`、`barcodeError`：[二维码和条形码](./codes.md)
 - `Keyboard`：[屏幕键盘](./keyboard.md)
 
 ## 组织页面 {#arrange-the-page}
@@ -91,4 +92,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: 32a8937a4a55 -->
+<!-- translated from: a40c9cd46b1e -->

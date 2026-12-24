@@ -250,4 +250,5 @@ export * from './lib/indexKeyboard';
 export * from './lib/indexViewers';
 export * from './lib/indexComments';
 export { InstallSteps, type InstallStepsProps } from './lib/installSteps';
+export * from './lib/indexCodes';
 export * from './lib/indexShare';

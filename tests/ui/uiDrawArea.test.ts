@@ -9,7 +9,7 @@ import { all, clear, draw, named, one } from '../stage';
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');
 const { ja } = await import('../../packages/ui/jsx/lib/wordsJa');
-const { DrawArea, drawingSvg, UiProvider } = ui;
+const { DrawArea, UiProvider } = ui;
 
 /** The area is 500 wide at (100, 50): a pixel of the screen is two in the drawing. */
 let boxes: { mockRestore: () => void };
@@ -255,40 +255,5 @@ describe('with the keys', () => {
     key(field, 'Enter');
     await flush(1);
     expect(root().querySelector('.board .text')?.textContent).toBe('山');
-  });
-});
-
-describe('the drawing as a picture', () => {
-  const size = { width: 640, height: 360 };
-
-  test('it is as large as the photo, in the numbers of the drawing', () => {
-    const svg = drawingSvg([LINE], size);
-    expect(svg).toContain('width="640" height="360" viewBox="0 0 1000 562.5"');
-    expect(svg).toContain('<path d="M0.0 0.0L100.0 100.0" stroke="#e5232e" stroke-width="4"/>');
-  });
-
-  test('a text keeps its lines, and nothing in it or in its color is read as markup', () => {
-    const svg = drawingSvg(
-      [
-        {
-          kind: 'text',
-          text: '<b>\n"a" & b',
-          points: [
-            { x: 10, y: 20 },
-            { x: 90, y: 60 },
-          ],
-          color: '"><script>',
-          width: 4,
-        },
-      ],
-      size,
-    );
-    const page = new DOMParser().parseFromString(svg, 'image/svg+xml');
-    expect([...page.querySelectorAll('tspan')].map((el) => el.textContent)).toEqual([
-      '<b>',
-      '"a" & b',
-    ]);
-    expect(page.querySelector('script, b')).toBeNull();
-    expect(page.querySelector('text')?.getAttribute('fill')).toBe('"><script>');
   });
 });

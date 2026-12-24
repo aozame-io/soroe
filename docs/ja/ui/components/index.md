@@ -69,6 +69,7 @@
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`: [データ](./data.md#people-code-and-keys)
 - `AvatarUpload`、`ImageCrop`、`useImageCrop`: [切り抜きとプロフィール画像](./cropping.md)
 - `Image`、`Gallery`、`Carousel`、`Video`、`MiniWindowHost`: [画像と動画](./media.md)
+- `QrCode`、`Barcode`、`qrCodeSvg`、`barcodeSvg`、`codeImage`、`qrCodeError`、`barcodeError`: [QR コードとバーコード](./codes.md)
 - `Keyboard`: [画面内キーボード](./keyboard.md)
 
 ## ページを組み立てる {#arrange-the-page}
@@ -92,4 +93,4 @@
 
 - `Calculator`: [電卓](./calculator.md)
 
-<!-- translated from: 32a8937a4a55 -->
+<!-- translated from: a40c9cd46b1e -->
