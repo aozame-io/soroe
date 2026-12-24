@@ -4,6 +4,8 @@ import type { StorySort } from '../csf/storySort';
 import type { LogLevel } from '../log';
 import type { VisualSettings } from '../visual/visualSettings';
 import type { CompareConfig, RefConfig } from './refs';
+import type { CoreOptions, SecurityOptions } from './serverOptions';
+import type { ShareConfig } from './share';
 
 /** One item of `addons` (Storybook's form). */
 export type AddonEntry = string | { name: string; options?: Record<string, unknown> | undefined };
@@ -195,6 +197,12 @@ export type UserConfig = {
    * was built from, for `soroe build --review`. `--compare <url>` wins, and can be given several times.
    */
   compare?: string | CompareConfig | (string | CompareConfig)[] | undefined;
+  /**
+   * How links to the catalog look where they are pasted (Slack, X, Confluence): with a title, and with a
+   * picture if there is one. `{ url: 'https://ui.example.com/' }` is where the catalog will be;
+   * `pictures: true` takes one of every story.
+   */
+  share?: ShareConfig | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
   /** Storybook's `core` options. `allowedHosts` and `crossOriginIsolated` have an effect. */
@@ -205,33 +213,6 @@ export type UserConfig = {
   build?: { test?: TestBuildOptions | undefined } | undefined;
   /** How much the CLI prints (Storybook's `logLevel`): `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. `--loglevel` and `--quiet` win. */
   logLevel?: LogLevel | undefined;
-};
-
-/** Storybook's `core` in main.ts. */
-type CoreOptions = {
-  /**
-   * More names the dev server answers to, such as the name a reverse proxy serves it under.
-   * `.example.com` also covers every subdomain. This machine's own names (`localhost`), addresses and
-   * the `--host` name are always allowed. `true` turns the check off (insecure): a website you visit
-   * could then reach the dev server under a name of its own.
-   */
-  allowedHosts?: string[] | true | undefined;
-  /** The dev server sends the two headers that give its pages `SharedArrayBuffer` (COOP and COEP). */
-  crossOriginIsolated?: boolean | undefined;
-};
-
-/** Storybook's `security` in main.ts. */
-type SecurityOptions = {
-  /**
-   * Lets any website show the dev server in a frame. By default only pages of the dev server itself
-   * and of `localhost` can. Static builds are never restricted.
-   */
-  insecureRemoteIframeEmbed?: boolean | undefined;
-  /**
-   * Accepted so that a main.ts can be copied, but without effect: the catalog UI and the canvas are
-   * always on one origin and only talk to each other.
-   */
-  insecureIframeMessaging?: boolean | undefined;
 };
 
 /** `previewHead` / `previewBody` / `managerHead`: HTML, or a function from the HTML so far to the new HTML. */

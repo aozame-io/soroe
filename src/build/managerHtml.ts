@@ -29,6 +29,8 @@ export function managerHtml(
     review?: boolean;
     /** The catalogs of `compare` that have a list of their own: id to file. */
     reviews?: Record<string, string>;
+    /** What other sites show with a link to the catalog (`share`). */
+    tags?: string;
   } = {},
 ): string {
   const cfg = JSON.stringify({
@@ -43,6 +45,8 @@ export function managerHtml(
     wsToken: more.wsToken,
     review: more.review === true ? true : undefined,
     reviews: Object.keys(more.reviews ?? {}).length > 0 ? more.reviews : undefined,
+    // The dev server has no pages for the links
+    share: dev ? undefined : config.share,
     serverChannel: config.addons.some((a) => a.serverChannel !== undefined),
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>
@@ -50,7 +54,7 @@ export function managerHtml(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(config.title)}</title>
+<title>${escapeHtml(config.title)}</title>${more.tags === undefined ? '' : `\n${more.tags}`}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E">
 <script>${FIRST_PAINT}</script>
 <link rel="stylesheet" href="./${bundle.css}">

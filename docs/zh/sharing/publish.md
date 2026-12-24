@@ -58,11 +58,11 @@ jobs:
 
 每个故事和文档页都有固定的 URL：`?path=/story/<id>` 和 `?path=/docs/<id>`。修改过的 args 和 globals 会保留在 URL 中
 （`&args=…&globals=…`），侧边栏的标签筛选也是如此，因此你可以链接到与眼前完全一致的画面。工具栏的复制链接按钮（`⌥ ⇧ L`）可以
-复制这个 URL。
+复制这个 URL。要在粘贴的地方显示标题和图片，请参阅[粘贴到其他地方的链接](./links.md)。
 
 其他目录可以通过[组合](./composition.md)把你的目录加入它们的侧边栏：提供 `index.json` 就是为了这个用途。
 
 AI 代理可以通过 MCP 读取已发布的目录：在它们的机器上运行 `soroe mcp <url>`，或使用 `soroe build --mcp cloudflare` 加到输出中的函数
 （[MCP 服务器](../ai/mcp.md#a-built-catalog)）。
 
-<!-- translated from: 1f3902360055 -->
+<!-- translated from: ccbe72e45bbf -->
