@@ -6,6 +6,7 @@ import { all, draw, one } from '../../../tests/stage';
 import { DiagramEditor } from '../src/diagramEditor';
 import { valueOf } from '../src/events';
 import { readDrawio } from '../src/file/read';
+import { DiagramStyles as StyledPage } from '../src/index';
 import type { Diagram } from '../src/model';
 import { percentOf, wordsOf } from '../src/words';
 import {
@@ -57,6 +58,11 @@ describe('words', () => {
   test('a scale in a locale that there is not is still a scale', () => {
     expect(percentOf(1.5, 'not a locale')).toBe('150%');
   });
+});
+
+test('the styles come with the editor here, and the element for them draws nothing', () => {
+  draw(StyledPage, { nonce: 'abc' });
+  expect(all('*')).toEqual([]);
 });
 
 test('on a phone the panels are closed, and one takes the place of the other', async () => {

@@ -119,6 +119,18 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   }, 30_000);
 });
 
+test('hono/jsx on a server without a bundler writes the styles where the app asks for them', async () => {
+  const script = `
+    import { jsx } from 'hono/jsx';
+    import { DiagramStyles } from '@soroe/diagram/hono';
+    console.log(String(jsx(DiagramStyles, { nonce: 'abc' })));`;
+  await Bun.write(join(app.dir, 'styles.ts'), script);
+  const run = Bun.spawn([process.execPath, 'styles.ts'], { cwd: app.dir, stdout: 'pipe' });
+  const out = await new Response(run.stdout).text();
+  expect(out).toStartWith('<style nonce="abc">');
+  expect(out).toContain('--soroe-accent');
+});
+
 test('the package is drawn on a server without a page, and the rest of it runs there', async () => {
   const script = `
     import { renderToString } from 'react-dom/server';
