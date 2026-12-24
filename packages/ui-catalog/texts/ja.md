@@ -880,6 +880,38 @@ HTML 形式、テキスト形式があり、1 つの中身から書き出しま�
 - 開くのは `<Button opens="id">`、閉じるのは `<Button closes="id">` か Escape。JavaScript が無くても動く
 - 題は動詞で、これからすることを書く。ボタンは `DialogActions` に入れ、進むほうを最後に置く
 
+## components-deviceframe
+
+スマートフォン、タブレット、ノートパソコン、モニターの絵で、写真やアプリの一部を囲みます。アプリの紹介ページや、スマートフォンでの見え方の確認に使います。
+
+- `device` には一覧にある 83 機種の id か、画面の大きさを渡す
+- 中身は本物と同じ大きさの画面に並べてから、端末と一緒に縮む
+- `angle` で斜めから見せる。`onAngle` を渡すと、使う人がドラッグか矢印キーで向きを変えられる
+
+## components-deviceframe--default
+
+スマートフォンに入れた、アプリの一部です。
+
+## components-deviceframe--kinds
+
+同じアプリを 4 種類の画面に入れています。
+
+## components-deviceframe--landscape
+
+横にすると、画面の上にあったものは左に来ます。
+
+## components-deviceframe--angled
+
+斜めから見たところです。
+
+## components-deviceframe--turnable
+
+ドラッグか矢印キーで向きを変えます。ダブルクリックか Home で正面に戻ります。
+
+## components-deviceframe--pick-device
+
+`devices` は機種の一覧です。自分のメニューを作るときに使います。
+
 ## components-dragarea
 
 自分で作った要素をドラッグで動かせるようにします。並べる要素に `dragList`、項目に `dragItem`、項目を受け取る場所に `dropPlace` で印を付けます。何が起きたかは `onMove` と `onDrop` で受け取り、`moveItems`、`moveBetween`、`moveInTree` で新しいデータを作れます。
@@ -1171,6 +1203,22 @@ HTML を独立したページとして、その高さのまま見せる。
 ## components-guide--shown
 
 途中の手順。説明している場所の外は暗くなるが、そのまま使える。
+
+## components-guideeditor
+
+実際の画面の上で、コードを書かずに `Guide` の手順を作ります。チームの中でガイドを書く人のための部品です。
+
+- 「手順を追加」を押してから、説明したい場所を押す。Shift を押しながら押すと、メニューやダイアログをいつもどおり開ける
+- パネルが出ている間も、ページはそのまま使える。ダイアログを開くと、パネルもその中に移る
+- `onChange` には JSON の手順が渡る。保存はアプリが行い、表示は `Guide` が行う。`Guide` はエディターが無くても動く
+
+## components-guideeditor--default
+
+何も無いところから、手順が 1 つのガイドを作って試します。
+
+## components-guideeditor--existing
+
+すでにあるガイドを開いたところです。3 つ目の手順は、ページの中の位置でしか指せていません。そのことをパネルに出します。
 
 ## components-guidetips
 
@@ -1573,6 +1621,41 @@ Web アプリをホーム画面や Dock に追加する手順です。追加の�
 ## components-rating--read-only
 
 見せるだけの評価です。半分の星も描き、値と一緒に 1 枚の絵として読み上げます。
+
+## components-photocamera
+
+端末のカメラで写真を撮ります。レシート、荷物、メーターなどに使います。
+
+- 最初の 1 回は、ボタンを押したあとにブラウザーがカメラの許可を尋ねる
+- 使う人が写真を見てから、使うか撮り直すかを選ぶ。`continuous` を付けると、撮るたびに写真を渡し、カメラは映ったままになる
+- `onPhoto` で写真がアプリに渡る。中身は `blob` と、その `width` と `height`。部品はどこにも送らない
+- ライトのボタンとカメラを切り替えるボタンは、端末にあるときだけ出る
+- カメラを使えないときは、理由と次にすることが出る。ファイルを選ぶ欄など、ほかの方法もいつも用意する
+
+このページのストーリーは、見ている人のカメラを使いません。代わりに絵を映します。
+
+## components-photocamera--started
+
+`autoStart` を付けると自動で始まる。ボタンを押して開くダイアログの中で使う。
+
+## components-photocamera--refused
+
+使う人が断ったとき。理由と次にすることがアラートで出る。ほかの文にするには `errors` に渡す。
+
+## components-codescanner
+
+端末のカメラで QR コードとバーコードを読み取ります。チケット、商品、荷物などに使います。
+
+- `onScan` で `text` と `kind` がアプリに渡る。コードは誰でも印刷できるので、アドレスを開く前に中身を確かめる
+- 1 つ読み取るとカメラは止まる。`continuous` を付けると、次のコードのために映ったままになる
+- `kinds` には、読み取るはずの種類を書く。少ないほど速く読め、読み違いも減る
+- Android と Mac の Chrome は自分でコードを読み取れる。iPhone のすべてのブラウザーのような、ほかのブラウザーのために、`loadDetector` で読み取りのライブラリを読み込む。書き方はガイドにある
+
+このページのストーリーは、見ている人のカメラを使いません。代わりにチケットの絵を映します。
+
+## components-codescanner--continuous
+
+`continuous` を付けると、カメラが映ったままになり、商品を続けて読み取れる。
 
 ## components-locationbutton
 
@@ -2275,6 +2358,44 @@ Markdown を書く欄です。プレビューは `Markdown` が描きます。
 ## markdown-richtexteditor--in-a-form
 
 `FormField` の中に置いた見本。`FormField` がラベル、ヒント、エラーの文を付けます。`name` を付けると、Markdown がフォームと一緒に送られます。
+
+## 3d-modelviewer
+
+3D モデルをアプリの見た目で表示します。読者はモデルを回し、近くから見られます。開けるのは GLB と glTF、STL、OBJ、PLY、3MF です。
+
+- `@soroe/ui` とは別のパッケージ `@soroe/model` に入っている。モデルを読んで描くのは three.js で、アプリが `three` を一緒にインストールする。three.js は最初のモデルが現れたときに読み込まれる
+- `label` に何のモデルかを書く。読み上げソフトは絵を読めないので、`label` と、回すたびに今どこから見ているかを伝える
+- ドラッグで回し、Shift を押しながらか右ボタンでのドラッグで動かす。ある場所を 2 回押すと、そこを中心に見る。ホイールはモデルを押すまではページを動かし、押したあとは拡大と縮小に使う
+- 矢印キーで回し、Shift を押しながらの矢印キーで動かす。`+` と `-` で拡大と縮小、Home で最初の向きに戻る
+- モデルが勝手に動くことはない。ファイルの中のアニメーションはボタンで始まる
+
+## 3d-modelviewer--front
+
+`view` には向きの名前か、自分で決めたカメラ `{ turn, tilt, distance, target }` を渡します。
+
+## 3d-modelviewer--for-printing
+
+STL には色も単位も無く、z が上です。モデルが横倒しになるときは `up` で直します。
+
+## 3d-modelviewer--point-cloud
+
+面の無い PLY は点の集まりです。スキャナーがこの形で書き出します。
+
+## 3d-modelviewer--details
+
+バーの端のボタンを押すと、形式と大きさ、三角形と点の数が出ます。
+
+## 3d-modelviewer--with-comments
+
+`comments` を渡すと、モデルの上の場所にコメントを付けられます。一覧のプラスのボタンを押してから、場所を押します。モデルを回しても印は付けた場所にあり、裏側に回ると薄くなります。コメントを選ぶと、付けたときの向きに戻ります。新しいファイルでその場所にモデルの面が無くなったコメントは、そのことを示して一覧に残ります。
+
+## 3d-modelviewer--loading
+
+モデルが届くまでの表示です。
+
+## 3d-modelviewer--failure
+
+モデルではないファイルです。
 
 ## components-comments
 

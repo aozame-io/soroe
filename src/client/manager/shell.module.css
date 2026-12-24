@@ -333,10 +333,6 @@
   transform-style: preserve-3d;
 }
 
-.device-art > svg {
-  display: block;
-}
-
 .viewport-handles {
   display: contents;
 }

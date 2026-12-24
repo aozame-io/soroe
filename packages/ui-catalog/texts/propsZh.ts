@@ -1154,6 +1154,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The file. It gets the height and the width that the list leaves.':
     '文件。它使用列表之外剩余的宽度和高度。',
   // PdfViewer
+  'Comments on the model, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
+    '对模型的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'Comments on the file, which the app keeps: the threads, and what to do with a new one, a reply and the rest. Left out, there is nothing about comments in the viewer.':
     '对文件的评论，由应用保存：传入讨论串，以及处理新评论、回复等操作的函数。省略时，查看器中不会出现任何评论功能。',
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
@@ -1908,6 +1910,24 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '名称和数字所用的语言。省略时为应用的语言。',
   'For its place on the page, such as the height: what does not fit scrolls.':
     '用于它在页面上的位置，例如高度。放不下的部分会滚动。',
+  'The model: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    '模型的地址或字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请保持同一个对象。',
+  'What the model shows, in a few words: a screen reader says it in place of the picture.':
+    '用几个词说明模型是什么：读屏软件会读出它来代替图像。',
+  'Where the model is seen from: a name, or a camera of your own. When it changes, the viewer goes there. Left out, `corner`.':
+    '从哪里看模型：视角的名称，或自定义的相机。改变时查看器会转到那里。省略时为 `corner`。',
+  'Which way is up in the file, for a model that lies on its side. Left out, `z` for STL and 3MF and `y` for the others.':
+    '文件中哪个方向朝上，用于横躺着的模型。省略时，STL 和 3MF 为 `z`，其他为 `y`。',
+  "The address of a folder with a copy of three.js's `draco/`, for a glTF that is compressed with Draco.":
+    '存放 three.js 的 `draco/` 副本的文件夹地址，用于以 Draco 压缩的 glTF。',
+  'The model is there: its size, how many triangles it has, its animations.':
+    '模型已加载：告知它的尺寸、三角形数量和动画。',
+  'The model could not be shown. `error.kind` says why: `missing`, `network`, `invalid`, `parts`…':
+    '模型无法显示时调用。原因在 `error.kind` 中：`missing`、`network`、`invalid`、`parts` 等。',
+  'What reads and draws the model. Left out, three.js (`three`, which the app installs).':
+    '读取并绘制模型的引擎。省略时为 three.js（由应用安装的 `three`）。',
+  "Words of your own in place of ours: `{ details: 'About it' }`.":
+    "用自己的文字替换内置文字：`{ details: 'About it' }`。",
   'The text that is copied, or a function that makes it once the button is pressed.':
     '要复制的文本，或在按下按钮时生成文本的函数。',
   'The picture that is copied: a file, an address, or a function that makes the file. It is copied as a PNG. With `text` too, the place it is pasted into takes the one it can show.':
@@ -1984,6 +2004,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '点击列标题时调用。不传时，标题只显示列名。',
   'Whose steps: `ios` for any browser on an iPhone or iPad, `mac` for Safari on a Mac.':
     '哪种设备的步骤：iPhone 或 iPad 上的任何浏览器用 `ios`，Mac 上的 Safari 用 `mac`。',
+  'What it is so far: `[]` for a new one. All of it can be kept as JSON, and given to a `Guide`.':
+    '目前的步骤。新建时为 `[]`。全部可以保存为 JSON，并直接传给 `Guide`。',
+  'Called with every change, also while somebody types. Keeping it is up to the app.':
+    '每次修改都会调用，输入文字时也一样。由应用负责保存。',
   'One after the other. All but `text` with markup and `target` functions can be kept as JSON.':
     '依次显示的步骤。只要不使用带标记的 `text` 和函数形式的 `target`，就可以保存为 JSON。',
   'It is over: `done` after the last step, `closed` when the person had enough. With the step they were at.':
@@ -2071,6 +2095,57 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '用来代替自带六种颜色的颜色及其名称。开始时选中第一个。',
   'Only shows the drawing: no bar, and what is under it can be used.':
     '只显示绘图：没有工具栏，下面的内容可以操作。',
+  'The id of a device in the list, such as `iphone18pro`, `pixel11` or `macbookair13`; or the size of its screen, for one that is not in it. `devices` has them all with their names.':
+    '列表中机型的 id，例如 `iphone18pro`、`pixel11`、`macbookair13`；不在列表中的机型则传入屏幕的尺寸。`devices` 中有全部机型及其名称。',
+  'What is on the screen. A picture, a video or an `<iframe>` fills it; anything else has the size of the real screen to lay itself out in, and gets smaller with the device.':
+    '屏幕上显示的内容。图片、视频和 `<iframe>` 会铺满屏幕；其他内容按真实屏幕的大小排版，再随设备一起缩小。',
+  'A phone or a tablet on its side.': '把手机或平板横放。',
+  'How wide the whole device is drawn, in pixels. Left out, it is as large as its screen says. It is never wider than its place on the page.':
+    '整个设备绘制的宽度（像素）。省略时按屏幕的实际尺寸绘制。不会超出所在位置的宽度。',
+  'The color of the screen where nothing is on it, and of the strip beside the camera of a phone.':
+    '屏幕空白处以及手机摄像头两侧区域的颜色。',
+  'The side it is seen from: `left`, `right`, `above`, `below` or `corner`, or degrees up to 75. `x` tips it, more than 0 faces up; `y` turns it, more than 0 faces right.':
+    '从哪一侧看：`left`、`right`、`above`、`below`、`corner`，或最大 75 的角度。`x` 是上下倾斜，大于 0 时朝上；`y` 是左右转动，大于 0 时朝右。',
+  'Lets the user turn it, by dragging or with the arrow keys: called with the new `angle`. While it is given, a press on the device turns it, and does not reach what is on the screen.':
+    '让用户通过拖动或方向键转动它，调用时传入新的 `angle`。传入期间，按住设备会转动它，无法点到屏幕上的内容。',
+  'The camera to begin with: `back`.': '最先使用的相机：`back`。',
+  'Another place the picture comes from, in place of the camera: for a test, or for an app in a shell of its own.':
+    '代替相机的画面来源：用于测试，或运行在自有外壳中的应用。',
+  'The kinds to look for. Fewer are read faster, and with fewer mistakes. Else QR codes and the barcodes on goods and parcels.':
+    '要查找的种类。越少读取越快，出错也越少。省略时查找二维码以及商品和包裹上的条形码。',
+  'Makes a reader for the browsers that have none, such as every one on an iPhone. It is called only there.':
+    '为自己不能读取码的浏览器创建读取器，例如 iPhone 上的所有浏览器。只在这些浏览器中调用。',
+  'What is scanned, for screen readers: `Ticket`.': '扫描的是什么，供屏幕阅读器使用：`Ticket`。',
+  'Gets what was read. Anyone can print a code: check it before you open an address or add a product.':
+    '接收读到的内容。任何人都可以打印码：打开网址或添加商品之前请先检查。',
+  'Told why nothing can be read. The words are shown here already.':
+    '接收无法读取的原因。原因的文字已由此组件显示。',
+  'Stays on for the next code: for a list of products. The same code counts again once it was out of sight for 2 seconds.':
+    '读到之后保持打开，等待下一个码：用于连续扫描商品。同一个码离开画面 2 秒后会再次计入。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Scan` opened.':
+    '出现在页面上时自动开始：用于按下 `Scan` 后打开的对话框。',
+  "Other words for the reasons: `{ noReader: 'Type the number of the ticket.' }`.":
+    "替换各个原因的文字：`{ noReader: 'Type the number of the ticket.' }`。",
+  'The text of the button that starts: `Scan a code`.': '开始按钮的文字：`Scan a code`。',
+  'The line below the picture: `Hold the code inside the frame`.':
+    '画面下方的一行文字：`Hold the code inside the frame`。',
+  'The size of the picture to ask for, in pixels: 1,920 by 1,080. The browser gives the nearest it has.':
+    '向相机请求的画面大小，单位为像素：1,920 × 1,080。浏览器会使用最接近的大小。',
+  'Told why there is no camera.': '接收没有相机的原因。',
+  'The format: `image/jpeg`. A browser that cannot write it gives a PNG, and the `type` of the blob says so.':
+    '照片的格式：`image/jpeg`。不能写出该格式的浏览器会给出 PNG，可从 `blob` 的 `type` 得知。',
+  'From 0 to 1, for WebP and JPEG: 0.92.': '0 到 1，用于 WebP 和 JPEG：0.92。',
+  'What is photographed, for screen readers: `Receipt`.':
+    '拍摄的是什么，供屏幕阅读器使用：`Receipt`。',
+  'Gets the photo. Nothing is sent anywhere: the app uploads the `blob`, or shows it.':
+    '接收照片。不会发送到任何地方：由应用上传或显示 `blob`。',
+  'Hands over each photo at once, and stays on for the next. Else the person looks at it first, and can take it again.':
+    '每拍一张就立即交出，并保持打开以便继续拍摄。否则用户会先查看照片，也可以重新拍摄。',
+  'Starts by itself when it comes on the page: for a dialog that a press on `Take a photo` opened.':
+    '出现在页面上时自动开始：用于按下 `Take a photo` 后打开的对话框。',
+  "Other words for the reasons: `{ denied: 'Choose a file below.' }`.":
+    "替换各个原因的文字：`{ denied: 'Choose a file below.' }`。",
+  'The text of the button that starts: `Use the camera`.': '开始按钮的文字：`Use the camera`。',
   "Other words for the reasons why there is no code: `{ tooLong: 'Use a shorter address.' }`.":
     "替换无法生成代码的各个原因的文字：`{ tooLong: 'Use a shorter address.' }`。",
   'What it is for decides it: `ean_13` (JAN) and `upc_a` for products, `itf` for boxes, `codabar` (NW-7) for parcels and libraries, `code_128` for any ASCII text.':

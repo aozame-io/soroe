@@ -22,6 +22,7 @@
 - `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 - `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`：[语音对话](./voice.md)
 - `LocationButton`、`useCurrentLocation`：[当前位置](./location.md)
+- `PhotoCamera`、`CodeScanner`、`useCamera`、`readCodes`：[相机](./camera.md)
 
 ## 选择 {#choose-something}
 
@@ -41,7 +42,7 @@
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
 - `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
 - `InstallSteps`：[可安装的网页应用](../installable.md#offer-to-install)
-- `Guide`、`GuideTips`：[屏幕上的引导](./guides.md)
+- `Guide`、`GuideEditor`、`GuideTips`：[屏幕上的引导](./guides.md)
 - `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
@@ -75,6 +76,7 @@
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 - `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
+- `DeviceFrame`、`devices`：[设备边框](./devices.md)
 - `CodeRunner`、`runCode`：[运行代码](./code-runner.md)
 - `LinkCard`、`ShareTags`、`ShareImage`、`shareTags`、`shareTagsHtml`、`shareMarkdown`：[链接预览](./links.md)
 - `SettingRow`、`UnsavedBar`：[设置页面](../screens/settings.md#a-row-for-each-setting)
@@ -92,4 +94,4 @@
 
 - `Calculator`：[计算器](./calculator.md)
 
-<!-- translated from: a40c9cd46b1e -->
+<!-- translated from: 3131b54ab3b8 -->

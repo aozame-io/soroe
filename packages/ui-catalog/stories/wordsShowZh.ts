@@ -275,4 +275,10 @@ export const zhShow = {
   'Lose the connection': '断开连接',
   'Connect again': '重新连接',
   Close: '关闭',
+  'Roasted this morning': '今早烘焙',
+  'Dark roast': '深度烘焙',
+  Decaf: '低因咖啡',
+  Reserve: '珍藏',
+  Device: '机型',
+  Landscape: '横向',
 };

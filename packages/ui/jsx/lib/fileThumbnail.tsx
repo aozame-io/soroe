@@ -4,6 +4,7 @@ import {
   ArchiveIcon,
   ChartPieIcon,
   CodeIcon,
+  ComponentIcon,
   FileIcon,
   FileTextIcon,
   FolderIcon,
@@ -34,6 +35,7 @@ const SIGNS: Record<FileKind, IconProps['name']> = {
   presentation: ChartPieIcon,
   archive: ArchiveIcon,
   font: TypeIcon,
+  model: ComponentIcon,
   code: CodeIcon,
   other: FileIcon,
 };

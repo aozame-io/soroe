@@ -41,6 +41,7 @@ export default defineConfig({
       'Maps',
       'Markdown',
       'PDF',
+      '3D',
       'Office',
       'Diagrams',
     ],

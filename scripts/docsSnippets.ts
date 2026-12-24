@@ -159,6 +159,7 @@ async function main(): Promise<number> {
     uses('maps') ||
     uses('markdown') ||
     uses('pdf') ||
+    uses('model') ||
     uses('code') ||
     uses('office') ||
     uses('street-map') ||
@@ -191,6 +192,10 @@ async function main(): Promise<number> {
   if (uses('pdf')) {
     const { packPdf } = await import('../packages/pdf/pack');
     await packPdf(join(OUT, 'node_modules/@soroe/pdf'));
+  }
+  if (uses('model')) {
+    const { packModel } = await import('../packages/model/pack');
+    await packModel(join(OUT, 'node_modules/@soroe/model'));
   }
   if (uses('code')) {
     const { packCode } = await import('../packages/code/pack');

@@ -62,6 +62,14 @@ const words = document.createRange();
     await seen(`document.querySelector('[data-pin="new"]')`, '1');
   }, 30_000);
 
+  test('the pages stay while a place is asked for', async () => {
+    await open(framework, 'file=report.pdf&comments');
+    await seen(`${PAINTED(1)} && ${PIN}`, `${PIN}.click()`);
+    await press('Add a comment');
+    await seen(BUTTON('Comment on page 1'), '1');
+    await seen(`${PAINTED(1)} && ${PIN}`, '1');
+  }, 30_000);
+
   test('a reply and a deletion, and the keyboard is never lost', async () => {
     await open(framework, 'file=report.pdf&comments');
     await seen(`${PAINTED(1)} && ${PIN}`, `${PIN}.click()`);

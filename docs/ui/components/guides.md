@@ -1,6 +1,6 @@
 # Guides on the screen
 
-`Guide` walks a person through a task on the screen itself: a card points at one thing after the other, and can wait until they have pressed it or filled it in. `GuideTips` explains single fields and buttons.
+`Guide` walks a person through a task on the screen itself: a card points at one thing after the other, and can wait until they have pressed it or filled it in. `GuideTips` explains single fields and buttons. With `GuideEditor`, people who write no code make guides on the screen.
 
 Both find what they are about with a CSS selector, so the screen that they explain does not have to change.
 
@@ -129,6 +129,58 @@ A guide gets old when the screen changes. Three things help:
 - `onEnd` says whether the person got to the end (`done`) or had enough (`closed`), and at which step
 
 A selector that is not valid finds nothing. It does not take the page down.
+
+## Make guides on the screen
+
+`GuideEditor` makes the steps on the screen itself, for the people in your team who write guides and not code. `Guide` does not need it: an app that only shows guides leaves it out.
+
+```tsx file=src/GuideMaker.tsx live=560
+import { Button, Guide, GuideEditor, Notice, Stack, type GuideDraft } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const KEY = 'my-guide';
+
+export default function GuideMaker() {
+  const [steps, setSteps] = useState<GuideDraft[]>([]);
+  const [shown, setShown] = useState<'editor' | 'guide'>();
+  const keep = (next: GuideDraft[]) => {
+    setSteps(next);
+    // Or send it to your server
+    localStorage.setItem(KEY, JSON.stringify(next));
+  };
+  return (
+    <Stack>
+      <Stack row>
+        <Button id="invite">Invite somebody</Button>
+        <Button onClick={() => setShown('editor')}>Edit the guide</Button>
+        <Button onClick={() => setShown('guide')}>Show the guide</Button>
+      </Stack>
+      <div id="members">
+        <Notice>Nobody is here yet.</Notice>
+      </div>
+      <GuideEditor
+        steps={steps}
+        onChange={keep}
+        open={shown === 'editor'}
+        onClose={() => setShown(undefined)}
+      />
+      <Guide steps={steps} open={shown === 'guide'} onEnd={() => setShown(undefined)} />
+    </Stack>
+  );
+}
+```
+
+- “Add a step”, then press what the step is about. The press chooses it, and the page does nothing. With Shift, a press opens a menu or a dialog as usual. With the keyboard, go there with Tab and press Enter
+- The panel goes into the dialog that opens, so that its fields can be explained too
+- “Try from here” shows the guide as others see it, from the step that is chosen
+- `onChange` is called with every change, also while somebody types. Keeping the steps is up to your app: they are JSON
+- Show the editor only to those who may write guides. It checks nobody
+
+It names a place by its `id`, by `data-guide-target`, `data-testid`, `data-test` or `data-cy`, or by the `name` of a field. An `id` that a framework has counted up is left out. Where there is nothing of the kind, it takes the way to the place through the page, and the panel says that the guide may lose it. Give such a place a `data-guide-target`.
+
+What is in an `<iframe>` or a shadow root cannot be chosen.
+
+<!-- props: GuideEditor -->
 
 ## Explain single fields
 
