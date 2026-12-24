@@ -160,7 +160,7 @@ describe('the sheet', () => {
     const grid = one('[role="grid"]');
     // happy-dom does not know where a focus comes from
     let isByKeys = false;
-    grid.matches = () => isByKeys;
+    Object.defineProperty(grid, 'matches', { value: () => isByKeys });
     grid.focus();
     await flush(60);
     expect(chosen()).toEqual([]);
