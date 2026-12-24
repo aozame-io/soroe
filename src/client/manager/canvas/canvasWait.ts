@@ -22,6 +22,8 @@ export type CanvasWait = {
   start: (waiting: Waiting) => void;
   /** The canvas shows what was asked for, or its own error. */
   done: () => void;
+  /** The preview runs after all: a maybe was wrong. `true`: it was already shown, and is taken away. */
+  recover: () => boolean;
   /** What was asked for will not come. `after` leaves the preview time to prove it wrong. */
   fail: (failure: Failure, after?: number) => void;
 };
@@ -35,6 +37,7 @@ export function canvasWait(host: HTMLElement): CanvasWait {
   let stage: 'quiet' | 'shown' | 'slow' = 'quiet';
   let failing: ReturnType<typeof setTimeout> | undefined;
   let hasFailed = false;
+  let isMaybe = false;
 
   const draw = (): void => {
     if (waiting !== undefined && stage !== 'quiet')
@@ -69,10 +72,23 @@ export function canvasWait(host: HTMLElement): CanvasWait {
       stop();
       render(null, host);
     },
+    recover: () => {
+      if (!isMaybe) return false;
+      isMaybe = false;
+      clearTimeout(failing);
+      failing = undefined;
+      const wasShown = hasFailed;
+      if (wasShown) {
+        hasFailed = false;
+        render(null, host);
+      }
+      return wasShown;
+    },
     fail: (failure, after = 0) => {
       // The first reason counts, as what fails later often fails because of it; a sure one before a maybe
       if (hasFailed || (failing !== undefined && after > 0)) return;
       clearTimeout(failing);
+      isMaybe = after > 0;
       failing = setTimeout(() => {
         stop();
         hasFailed = true;

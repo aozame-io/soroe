@@ -10,7 +10,7 @@ import {
 import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
-import { canvasArrived, previewFailed } from './canvas/canvasLoading';
+import { canvasArrived, previewFailed, previewStarted } from './canvas/canvasLoading';
 import { drawDevice } from './canvas/canvasSize';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
@@ -89,6 +89,7 @@ export function handlePreviewMessage(
   switch (msg.type) {
     case 'previewReady': {
       state.previewReady = true;
+      previewStarted(app);
       syncA11y(app, true);
       state.globalTypes = msg.globalTypes;
       state.initialGlobals = msg.initialGlobals;

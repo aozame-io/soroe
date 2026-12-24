@@ -22,6 +22,32 @@ test.describe('waiting for the canvas', () => {
     await expect(page.locator(part('canvas-sign'))).toBeEmpty();
   });
 
+  test('a script of the page that fails does not count once the page runs', async ({
+    catalog,
+    page,
+  }) => {
+    const release = Promise.withResolvers<undefined>();
+    await page.route(/\/iframe\.html/u, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      const failing = "<script>throw new Error('analytics blocked')</script></head>";
+      await route.fulfill({ response, body: body.replace('</head>', failing) });
+    });
+    await page.route(/\/assets\/Tip\.stories-\w+\.js$/u, async (route) => {
+      await release.promise;
+      await route.continue();
+    });
+    await page.goto(`${catalog.url('vanilla')}/?path=/story/${TIP}`);
+    const sign = page.locator(part('canvas-sign'));
+    await expect(sign).toHaveText('Loading “Tip / Default”…');
+    // Longer than a failure of the page is waited for
+    await page.waitForTimeout(1500);
+    await expect(sign).toHaveText('Loading “Tip / Default”…');
+    release.resolve(undefined);
+    await expect(catalog.previewRoot().getByText('Click to change this text.')).toBeVisible();
+    await expect(sign).toBeEmpty();
+  });
+
   test('names a story that takes a while, over the one before', async ({ catalog, page }) => {
     await catalog.open('vanilla', 'path=/story/html-alert--error');
     const release = Promise.withResolvers<undefined>();

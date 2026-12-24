@@ -42,6 +42,14 @@ function reloadCanvas(app: App): void {
   iframe.src = new URL(iframe.src, document.baseURI).href;
 }
 
+/** The page in the canvas runs: what failed in it until now did not stop it. */
+export function previewStarted(app: App): void {
+  if (!wait.recover()) return;
+  state.error = undefined;
+  waitForCanvas(app);
+  app.renderPanel();
+}
+
 /** The page in the canvas said that something failed. It counts only while no story was ever shown. */
 export function previewFailed(app: App, message: string): void {
   if (state.previewReady) return;

@@ -94,3 +94,24 @@ test('the first reason stays; a sure one goes before a maybe; a new start takes 
   expect(host.innerHTML).toBe('');
   wait.done();
 });
+
+test('a preview that runs after all takes a maybe back, before it shows and after, but not a sure one', () => {
+  const wait = canvasWait(host);
+  wait.start({ title: 'A / B', blank: true, retry });
+  wait.fail(failure('maybe'), FAILED_MS);
+  jest.advanceTimersByTime(FAILED_MS - 1);
+  expect(wait.recover()).toBe(false);
+  // The story itself is still on its way
+  jest.advanceTimersByTime(FAILED_MS);
+  expect(words()).toEqual(['Loading “A / B”…']);
+  wait.fail(failure('maybe'), FAILED_MS);
+  jest.advanceTimersByTime(FAILED_MS);
+  expect(words()).toEqual(['maybe', 'why']);
+  expect(wait.recover()).toBe(true);
+  expect(host.innerHTML).toBe('');
+  wait.fail(failure('sure'));
+  expect(wait.recover()).toBe(false);
+  jest.advanceTimersByTime(0);
+  expect(words()).toEqual(['sure', 'why']);
+  wait.done();
+});

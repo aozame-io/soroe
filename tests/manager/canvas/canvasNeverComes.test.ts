@@ -67,11 +67,21 @@ test('what the page itself reports is a message that the manager takes', async (
   expect(panel()).toContain('Could not load http://x/iframe.js');
 });
 
-test('trying again loads the page anew, and a story that comes takes the words away', async () => {
+test('trying again loads the page anew, and what fails then does not count once the page runs', async () => {
   $('.soroe-canvas-sign button').click();
   expect(sign()).toBe('');
   expect(panel()).toContain('Loading…');
+  deliver({ type: 'previewFailed', message: 'analytics blocked' }, booted.preview.win);
+  await Bun.sleep(1050);
+  expect(sign()).toContain('analytics blocked');
+  expect(panel()).toContain('analytics blocked');
   deliver({ type: 'previewReady', globalTypes: {}, initialGlobals: {} }, booted.preview.win);
+  await flush();
+  // The story is still on its way
+  expect(sign()).not.toContain('analytics blocked');
+  expect(panel()).toBe('Loading…');
+  await Bun.sleep(350);
+  expect(sign()).toContain('Loading “Button / One”…');
   // From now on an error is the story's own business
   deliver({ type: 'previewFailed', message: 'late' }, booted.preview.win);
   deliver({ type: 'storyRendered', id: 'button--one', ms: 3 }, booted.preview.win);
