@@ -17,6 +17,8 @@ const SOURCES = [
 const key = (value: string, on: Element = one('section')): boolean =>
   on.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }));
 const press = (name: string): void => named(name).click();
+const nowIn = (what: 'fullscreenElement' | 'pictureInPictureElement', value: unknown): void =>
+  void Object.defineProperty(document, what, { configurable: true, value });
 const settle = async (): Promise<void> => flush(120);
 
 beforeEach(() => {
@@ -160,29 +162,23 @@ describe('a video', () => {
     press('Full screen');
     key('f');
     expect(asked.fullscreen).toHaveBeenCalledTimes(3);
-    Object.defineProperty(document, 'fullscreenElement', {
-      configurable: true,
-      value: one('section'),
-    });
+    nowIn('fullscreenElement', one('section'));
     tell(document as unknown as Element, 'fullscreenchange');
     await settle();
     expect(one('section').className).toBe('soroe-video is-full');
     expect(one('.soroe-stage').style.aspectRatio).toBe('');
     press('Exit full screen');
     expect(asked.exit).toHaveBeenCalledTimes(1);
-    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
+    nowIn('fullscreenElement', null);
     tell(document as unknown as Element, 'fullscreenchange');
     await settle();
     press('Picture in picture');
     key('i');
     expect(asked.pip).toHaveBeenCalledTimes(2);
-    Object.defineProperty(document, 'pictureInPictureElement', { configurable: true, value: el });
+    nowIn('pictureInPictureElement', el);
     press('Picture in picture');
     expect(asked.leave).toHaveBeenCalledTimes(1);
-    Object.defineProperty(document, 'pictureInPictureElement', {
-      configurable: true,
-      value: null,
-    });
+    nowIn('pictureInPictureElement', null);
     tell(el, 'enterpictureinpicture');
     await settle();
     expect(named('Picture in picture').getAttribute('aria-pressed')).toBe('true');
@@ -212,6 +208,32 @@ describe('a video', () => {
     press('Theater view');
     key('t');
     expect(onTheaterChange.mock.calls).toEqual([[false], [false]]);
+  });
+  test('nothing happens when the browser refuses full screen or its small window', async () => {
+    draw(ui.Video, { src: '/talk.mp4', title: 'Harbor talk' });
+    const el = faked();
+    await settle();
+    // Bun fails the test for a refusal that nobody caught
+    const no = mock(async () => {
+      await Promise.resolve();
+      throw new Error('not now');
+    });
+    Object.assign(one('section'), { requestFullscreen: no });
+    Object.assign(el, { requestPictureInPicture: no });
+    Object.assign(document, { exitFullscreen: no, exitPictureInPicture: no });
+    const shown = (full: Element | null, small: Element | null): void => {
+      nowIn('fullscreenElement', full);
+      nowIn('pictureInPictureElement', small);
+    };
+    key('f');
+    key('i');
+    shown(one('section'), el);
+    key('f');
+    key('i');
+    await settle();
+    shown(null, null);
+    expect(no).toHaveBeenCalledTimes(4);
+    expect(all('.soroe-failed')).toEqual([]);
   });
   test('says that it is loading while it waits', async () => {
     draw(ui.Video, { src: '/talk.mp4', title: 'Harbor talk' });

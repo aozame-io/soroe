@@ -2,6 +2,15 @@ import { useEffect, useMemo, useState } from '#jsx';
 
 type Switch = { can: boolean; on: boolean; toggle: () => void };
 
+/** The browser may refuse, as before the video has loaded: then it stays as it was, and nothing is wrong. */
+async function ask(action: () => Promise<unknown>): Promise<void> {
+  try {
+    await action();
+  } catch {
+    // What shows is read off the events, not off this answer
+  }
+}
+
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
 /** Full screen for the whole player, so that its own buttons stay. An iPhone can only show the video itself. */
@@ -19,9 +28,9 @@ export function useFullscreen(root: HTMLElement | null, video: HTMLVideoElement 
   const toggle = useMemo(
     () => (): void => {
       if (root === null || video === null) return;
-      if (document.fullscreenElement === root) void document.exitFullscreen();
+      if (document.fullscreenElement === root) void ask(() => document.exitFullscreen());
       else if (typeof root.requestFullscreen === 'function' && document.fullscreenEnabled)
-        void root.requestFullscreen();
+        void ask(() => root.requestFullscreen());
       else (video as WebkitVideo).webkitEnterFullscreen?.();
     },
     [root, video],
@@ -48,8 +57,9 @@ export function usePictureInPicture(video: HTMLVideoElement | null): Switch {
   const toggle = useMemo(
     () => (): void => {
       if (video === null) return;
-      if (document.pictureInPictureElement === video) void document.exitPictureInPicture();
-      else void video.requestPictureInPicture();
+      if (document.pictureInPictureElement === video)
+        void ask(() => document.exitPictureInPicture());
+      else void ask(() => video.requestPictureInPicture());
     },
     [video],
   );
