@@ -27,3 +27,12 @@ test('a revoked proxy is logged as something that cannot be read', () => {
   revoke();
   expect(actionLog([proxy, 'next']).args).toEqual(['[Throws]', 'next']);
 });
+
+test('the bytes of a file are logged up to the limit, without a list of all their keys', () => {
+  const bytes = new Uint8Array(8_000_000).fill(7);
+  const started = performance.now();
+  expect(Object.keys(serializable(bytes) as object)).toHaveLength(100);
+  expect(performance.now() - started).toBeLessThan(200);
+  expect(serializable(new Uint8Array([1, 2]))).toEqual({ 0: 1, 1: 2 });
+  expect(serializable(new DataView(new ArrayBuffer(4)))).toEqual({});
+});

@@ -29,6 +29,7 @@
 .frame > iframe.is-focused {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-m);
 }
 
 /* Over the frame: what is under it keeps its place and its size */

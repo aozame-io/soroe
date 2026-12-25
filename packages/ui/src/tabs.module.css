@@ -42,6 +42,7 @@
 .tab:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-s);
 }
 
 .tab.is-active {

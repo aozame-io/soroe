@@ -22,6 +22,7 @@ import {
 import { vueArgTypes } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule, StoryContext } from '../types';
+import { valueSource } from './valueSource';
 import { forget, isComponent, keptStory, type Kept } from './vueKept';
 
 // Vue's esm-bundler builds read these flags, which bundlers usually define; unset, Vue warns in dev.
@@ -212,7 +213,7 @@ function propSource(k: string, v: unknown): string {
   }
   if (v === true) return k;
   if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
-  return `:${k}='${JSON.stringify(v)}'`;
+  return `:${k}='${valueSource(v)}'`;
 }
 
 /** The names of the component's slots, as its docgen lists them. */

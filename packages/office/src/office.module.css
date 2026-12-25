@@ -95,6 +95,7 @@
 .desk:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-m);
 }
 
 /* A sheet of paper: white in both themes, as the colors of the file are chosen for it */
@@ -127,6 +128,7 @@
   /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
   outline: 2px solid #1a4fd6;
   outline-offset: 2px;
+  border-radius: var(--soroe-radius-s);
 }
 
 /* The words of a comment. Its button is that of Soroe UI, at the edge of the paper */
@@ -341,4 +343,5 @@
   /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes */
   outline: 2px solid #1a4fd6;
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-s);
 }

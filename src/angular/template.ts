@@ -4,6 +4,7 @@
  * `@storybook/angular` (ComputesTemplateFromComponent, argsToTemplate), so the same story gives
  * the same markup and the same snippet in the docs.
  */
+import { numbersSource } from '../csf/numbersSource';
 import { className, componentMetadata, inputsOutputs } from './analyze';
 
 export type Props = Record<string, unknown>;
@@ -97,7 +98,7 @@ function inputSource(name: string, value: unknown): string {
   if (typeof value === 'string') return `[${name}]="'${value}'"`;
   if (typeof value === 'function') return `[${name}]="${value.name}"`;
   if (typeof value !== 'object' || value === null) return `[${name}]="${plain(value)}"`;
-  const text = circularSafe(value)
+  const text = (numbersSource(value) ?? circularSafe(value))
     .replaceAll("'", '\u2019')
     .replaceAll(String.raw`\"`, '\u201D')
     .replaceAll(/"(?<key>[^-"]+)":/gu, '$<key>: ')
