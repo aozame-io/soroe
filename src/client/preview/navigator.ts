@@ -13,9 +13,9 @@ const isBranch = (node: Branch | IndexEntry): node is Branch => 'children' in no
 
 function toTree(entries: IndexEntry[], current: string): Branch {
   const root: Branch = { title: '', active: true, children: [] };
-  for (const entry of entries) {
+  entries.forEach((entry) => {
     let node = root;
-    for (const title of entry.title.split('/')) {
+    entry.title.split('/').forEach((title) => {
       let next = node.children.filter((c) => isBranch(c)).find((c) => c.title === title);
       if (next === undefined) {
         next = { title, active: false, children: [] };
@@ -23,9 +23,9 @@ function toTree(entries: IndexEntry[], current: string): Branch {
       }
       next.active ||= entry.id === current;
       node = next;
-    }
+    });
     node.children.push(entry);
-  }
+  });
   return root;
 }
 
@@ -34,7 +34,7 @@ const pageOf = (entry: IndexEntry): string =>
 
 function listOf(nodes: (Branch | IndexEntry)[], current: string): HTMLUListElement {
   const list = document.createElement('ul');
-  for (const node of nodes) {
+  nodes.forEach((node) => {
     const item = document.createElement('li');
     if (isBranch(node)) {
       const details = document.createElement('details');
@@ -53,7 +53,7 @@ function listOf(nodes: (Branch | IndexEntry)[], current: string): HTMLUListEleme
       item.append(link);
     }
     list.append(item);
-  }
+  });
   return list;
 }
 

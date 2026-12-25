@@ -52,7 +52,9 @@ export function createDocsArgs(edits = new Map<string, Args>()): DocsArgs {
   const listeners = new Map<string, Set<() => void>>();
   const change = (id: string, patch: Args): void => {
     edits.set(id, patch);
-    for (const listener of listeners.get(id) ?? []) listener();
+    listeners.get(id)?.forEach((listener) => {
+      listener();
+    });
   };
   const update = (id: string, patch: Args): void => {
     change(id, { ...edits.get(id), ...patch });
@@ -93,7 +95,9 @@ export function createDocsArgs(edits = new Map<string, Args>()): DocsArgs {
       }
     },
     stop: () => {
-      for (const stop of stops) stop();
+      stops.forEach((stop) => {
+        stop();
+      });
       listeners.clear();
     },
   };

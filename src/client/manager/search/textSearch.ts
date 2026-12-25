@@ -44,26 +44,30 @@ const queryWords = (query: string): string[] => [
 /** Where `words` are in a folded text, in order and without overlaps. */
 function placesOf(folded: string, words: readonly string[]): [start: number, end: number][] {
   const found: [number, number][] = [];
-  for (const word of words)
+  words.forEach((word) => {
+    // oxlint-disable-next-line no-restricted-syntax -- the next place is looked for behind the one before
     for (let i = folded.indexOf(word); i !== -1; i = folded.indexOf(word, i + word.length))
       found.push([i, i + word.length]);
+  });
   const places: [number, number][] = [];
-  for (const [start, end] of found.toSorted((a, b) => a[0] - b[0] || b[1] - a[1])) {
-    const last = places.at(-1);
-    if (last !== undefined && start <= last[1]) last[1] = Math.max(last[1], end);
-    else places.push([start, end]);
-  }
+  found
+    .toSorted((a, b) => a[0] - b[0] || b[1] - a[1])
+    .forEach(([start, end]) => {
+      const last = places.at(-1);
+      if (last !== undefined && start <= last[1]) last[1] = Math.max(last[1], end);
+      else places.push([start, end]);
+    });
   return places;
 }
 
 function pieces(text: string, words: readonly string[]): Piece[] {
   const out: Piece[] = [];
   let at = 0;
-  for (const [start, end] of placesOf(fold(text), words)) {
+  placesOf(fold(text), words).forEach(([start, end]) => {
     if (start > at) out.push({ text: text.slice(at, start), hit: false, at });
     out.push({ text: text.slice(start, end), hit: true, at: start });
     at = end;
-  }
+  });
   if (at < text.length) out.push({ text: text.slice(at), hit: false, at });
   return out;
 }
@@ -92,11 +96,11 @@ const isAutodocs = (e: IndexEntry): boolean => e.type === 'docs' && e.tags.inclu
 /** The entries that show a component: its docs page, else its first story. */
 function homes(entries: IndexEntry[]): Map<string, IndexEntry> {
   const found = new Map<string, IndexEntry>();
-  for (const e of entries) {
+  entries.forEach((e) => {
     const kind = kindOf(e.id);
     const known = found.get(kind);
     if (known === undefined || (known.type !== 'docs' && e.type === 'docs')) found.set(kind, e);
-  }
+  });
   return found;
 }
 
@@ -168,19 +172,19 @@ export function textSearch(
         },
       });
     };
-    for (const p of prepared) {
+    prepared.forEach((p) => {
       const { kind, id } = p.part;
       const owner = kind === 'component' || kind === 'prop' ? home.get(id) : index.entries[id];
-      if (owner === undefined) continue;
+      if (owner === undefined) return;
       // A story's description is on the docs page, when the page has the story
       const page = kind === 'story' ? home.get(kindOf(id)) : undefined;
       const onPage = page !== undefined && isAutodocs(page) && owner.tags.includes('autodocs');
       look(p, kind, owner, onPage ? page : owner);
-    }
-    for (const p of tagParts(entries, hiddenTag)) {
+    });
+    tagParts(entries, hiddenTag).forEach((p) => {
       const owner = index.entries[p.part.id];
       if (owner !== undefined) look(p, 'tag', owner);
-    }
+    });
     return found.toSorted((a, b) => a.rank - b.rank).map((f) => f.hit);
   };
 }

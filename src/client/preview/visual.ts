@@ -60,7 +60,7 @@ const isBusy = (): boolean =>
 /** Waits until nothing visible is `aria-busy` any more, for at most `ms`. */
 export async function untilLoaded(ms: number): Promise<void> {
   const end = performance.now() + ms;
-  // oxlint-disable-next-line no-await-in-loop -- 1 フレームずつ待つ
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 1 フレームずつ待つ
   while (isBusy() && performance.now() < end) await nextFrame();
 }
 

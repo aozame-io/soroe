@@ -17,14 +17,13 @@ export function closestLocale(
   offered: readonly string[],
 ): string | undefined {
   const parsed = offered.map((tag) => ({ tag, locale: parse(tag) }));
-  for (const want of wanted) {
+  const closest = wanted.flatMap((want) => {
     const w = parse(want);
-    if (w === undefined) continue;
+    if (w === undefined) return [];
     const readable = parsed.filter(
       ({ locale }) => locale?.language === w.language && locale.script === w.script,
     );
-    const found = readable.find(({ locale }) => locale?.region === w.region) ?? readable[0];
-    if (found !== undefined) return found.tag;
-  }
-  return undefined;
+    return readable.find(({ locale }) => locale?.region === w.region) ?? readable.slice(0, 1);
+  });
+  return closest[0]?.tag;
 }

@@ -39,6 +39,8 @@ export function hotUpdates(
   };
   Reflect.set(globalThis, Symbol.for(HOT_HOOK), add);
   return (mods) => {
-    for (const [i, mod] of mods.entries()) add(stories[i]?.[0] ?? '', mod);
+    mods.forEach((mod, i) => {
+      add(stories[i]?.[0] ?? '', mod);
+    });
   };
 }

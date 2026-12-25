@@ -60,8 +60,12 @@ function reactiveProps(map: SvelteMap<string | symbol, unknown>): Record<string,
 }
 
 function sync(map: SvelteMap<string | symbol, unknown>, next: Record<string, unknown>): void {
-  for (const key of map.keys()) if (!Object.hasOwn(next, key)) map.delete(key);
-  for (const [key, value] of Object.entries(next)) if (map.get(key) !== value) map.set(key, value);
+  [...map.keys()].forEach((key) => {
+    if (!Object.hasOwn(next, key)) map.delete(key);
+  });
+  Object.entries(next).forEach(([key, value]) => {
+    if (map.get(key) !== value) map.set(key, value);
+  });
 }
 
 /**

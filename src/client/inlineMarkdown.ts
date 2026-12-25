@@ -17,10 +17,10 @@ function inlineNode(tok: string): Node | string {
 /** Appends `text` to `el`. */
 export function inline(el: HTMLElement, text: string): HTMLElement {
   let last = 0;
-  for (const m of text.matchAll(INLINE)) {
+  [...text.matchAll(INLINE)].forEach((m) => {
     el.append(text.slice(last, m.index), inlineNode(m[0]));
     last = m.index + m[0].length;
-  }
+  });
   el.append(text.slice(last));
   return el;
 }

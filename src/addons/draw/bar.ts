@@ -126,15 +126,19 @@ export function createBar({ take, act, close: onClose }: Options): Bar {
   return {
     el,
     update(pen, can) {
-      for (const { tool, el: button } of tools)
+      tools.forEach(({ tool, el: button }) => {
         button.setAttribute('aria-pressed', String(tool === pen.tool));
-      for (const { color, el: button } of colors)
+      });
+      colors.forEach(({ color, el: button }) => {
         button.setAttribute('aria-pressed', String(color === pen.color));
-      for (const { width, el: button } of widths)
+      });
+      widths.forEach(({ width, el: button }) => {
         button.setAttribute('aria-pressed', String(width === pen.width));
+      });
       // `disabled` would take the focus away from the button that was just pressed
-      for (const { what, el: button } of acts)
+      acts.forEach(({ what, el: button }) => {
         button.setAttribute('aria-disabled', String(!can[what]));
+      });
       current.style.background = pen.color;
     },
   };

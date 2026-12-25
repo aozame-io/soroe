@@ -53,7 +53,7 @@ export function closeSettings(app: App): void {
 }
 
 export function registerSettings(app: App): void {
-  for (const { id: tab, title } of settingsTabs())
+  settingsTabs().forEach(({ id: tab, title }) => {
     addPage('settings', { url: `/settings/${tab}`, title }, () =>
       jsx(SettingsPage, {
         app,
@@ -64,4 +64,5 @@ export function registerSettings(app: App): void {
         onClose: () => closeSettings(app),
       }),
     );
+  });
 }

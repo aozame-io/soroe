@@ -15,7 +15,6 @@ import { emit, on, onStory, renderedContext } from '../../story/hub';
 import { scrollMotion } from '../jump';
 import {
   type Box,
-  cssName,
   eventDetails,
   type Highlight,
   isTargeted,
@@ -28,6 +27,7 @@ import {
 } from './highlightBoxes';
 import { markBox, pointUnder } from './highlightKeys';
 import { MENU_ID, renderMenu, showPopover } from './highlightMenu';
+import { keyframeStyles, setStyles } from './highlightStyles';
 
 const ROOT_ID = 'storybook-highlights-root';
 const SCROLL_ID = 'scrollIntoView-highlight';
@@ -40,15 +40,11 @@ function disabled(): boolean {
   return isRecord(highlight) && highlight['disable'] === true;
 }
 
-function setStyles(el: HTMLElement, styles: Record<string, string>): void {
-  for (const [k, v] of Object.entries(styles)) el.style.setProperty(cssName(k), v);
-}
-
 /** Starts listening on the channel. Returns a function that removes everything again. */
 export function installHighlights(doc: Document = document): () => void {
   const highlights = new Map<string, Highlight>();
   const boxEls = new Map<Element, HTMLElement>();
-  const keyframes = new Map<string, HTMLStyleElement>();
+  const keyframes = keyframeStyles(doc);
   let boxes: Box[] = [];
   let open: Open | undefined;
   let focused: Box | undefined;
@@ -65,29 +61,12 @@ export function installHighlights(doc: Document = document): () => void {
     return root;
   };
 
-  function syncKeyframes(): void {
-    const wanted = new Set([...highlights.values()].flatMap((x) => x.keyframes ?? []));
-    for (const [css, style] of keyframes)
-      if (!wanted.has(css)) {
-        style.remove();
-        keyframes.delete(css);
-      }
-    for (const css of wanted)
-      if (!keyframes.has(css)) {
-        const style = doc.createElement('style');
-        style.dataset['highlight'] = 'keyframes';
-        style.textContent = css;
-        doc.head.append(style);
-        keyframes.set(css, style);
-      }
-  }
-
   function styleBoxes(): void {
     const list = open?.selected === undefined ? (open?.targets ?? []) : [open.selected];
     const focus = list.length === 1 ? list[0] : focused;
-    for (const box of boxes) {
+    boxes.forEach((box) => {
       const el = boxEls.get(box.element);
-      if (el === undefined) continue;
+      if (el === undefined) return;
       const isFocused = focus?.element === box.element;
       const isHovered =
         open === undefined
@@ -123,7 +102,7 @@ export function installHighlights(doc: Document = document): () => void {
       });
       markBox(el, box);
       showPopover(el);
-    }
+    });
   }
 
   const actions = {
@@ -172,15 +151,16 @@ export function installHighlights(doc: Document = document): () => void {
 
   function update(): void {
     frame = 0;
-    syncKeyframes();
+    keyframes.show([...highlights.values()].flatMap((x) => x.keyframes ?? []));
     boxes = highlights.size === 0 ? [] : mapBoxes(mapElements(highlights.values(), doc));
     const live = new Set(boxes.map((b) => b.element));
-    for (const [element, el] of boxEls)
+    boxEls.forEach((el, element) => {
       if (!live.has(element)) {
         el.remove();
         boxEls.delete(element);
       }
-    for (const box of boxes)
+    });
+    boxes.forEach((box) => {
       if (!boxEls.has(box.element)) {
         const el = doc.createElement('div');
         el.setAttribute('popover', 'manual');
@@ -188,6 +168,7 @@ export function installHighlights(doc: Document = document): () => void {
         rootEl().append(el);
         boxEls.set(box.element, el);
       }
+    });
     const prev = open;
     if (prev !== undefined) {
       const targets = boxes.filter((b) => prev.targets.some((t) => t.element === b.element));
@@ -284,7 +265,9 @@ export function installHighlights(doc: Document = document): () => void {
   resizes.observe(doc.body);
 
   return () => {
-    for (const off of offs) off();
+    offs.forEach((off) => {
+      off();
+    });
     clearTimeout(scrollTimer);
     if (frame !== 0) cancelAnimationFrame(frame);
     doc.removeEventListener('click', onClick);
@@ -293,7 +276,7 @@ export function installHighlights(doc: Document = document): () => void {
     doc.removeEventListener('scroll', schedule, true);
     mutations.disconnect();
     resizes.disconnect();
-    for (const style of keyframes.values()) style.remove();
+    keyframes.show([]);
     root?.remove();
   };
 }

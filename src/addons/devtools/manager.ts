@@ -169,12 +169,12 @@ export function appendMessages(
   messages: readonly ConsoleMessage[],
 ): Line[] {
   const out = [...lines];
-  for (const { level, text } of messages) {
+  messages.forEach(({ level, text }) => {
     const last = out.at(-1);
     if (last?.level === level && last.text === text)
       out[out.length - 1] = { ...last, count: last.count + 1 };
     else out.push({ level, text, count: 1 });
-  }
+  });
   return out.slice(-MAX_MESSAGES);
 }
 

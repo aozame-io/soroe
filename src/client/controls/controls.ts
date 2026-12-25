@@ -132,10 +132,10 @@ export function keepWhileTyping(
     !(focused instanceof HTMLButtonElement) &&
     table.dataset['rows'] === rowKeys(visibleRows(p));
   if (!typing) return false;
-  for (const tr of table.querySelectorAll<HTMLElement>('tbody tr[data-arg]')) {
+  table.querySelectorAll<HTMLElement>('tbody tr[data-arg]').forEach((tr) => {
     const key = tr.dataset['arg'] ?? '';
     toggleClass(tr, s['is-changed'], isChanged(p.args[key], p.initialArgs[key]));
-  }
+  });
   return true;
 }
 
@@ -195,21 +195,22 @@ export function renderControls(p: ControlsProps): HTMLElement {
     },
     h('thead', null, head),
   );
-  for (const [cat, items] of groupByCategory(sortArgTypes(rows, sort))) {
+  groupByCategory(sortArgTypes(rows, sort)).forEach((items, cat) => {
     const body = h('tbody');
     if (cat !== '')
       body.append(
         h('tr', { class: s['category'] }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
       );
-    for (const [sub, rowsOfSub] of groupBySubcategory(items)) {
+    groupBySubcategory(items).forEach((rowsOfSub, sub) => {
       if (sub !== '')
         body.append(
           h('tr', { class: s['subcategory'] }, h('td', { colspan: expanded ? '5' : '3' }, sub)),
         );
-      for (const [key, at] of rowsOfSub)
+      rowsOfSub.forEach(([key, at]) => {
         body.append(row(p, key, withPresetColors(at, presetColors), expanded));
-    }
+      });
+    });
     table.append(body);
-  }
+  });
   return table;
 }

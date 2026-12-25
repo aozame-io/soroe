@@ -82,8 +82,12 @@ function withTooltip(badge: HTMLElement, tooltip: string | BadgeTooltipMessage):
       place(tip, badge);
     };
     const hide = (): void => tip.hidePopover();
-    for (const type of ['mouseenter', 'focus']) badge.addEventListener(type, show);
-    for (const type of ['mouseleave', 'blur']) badge.addEventListener(type, hide);
+    ['mouseenter', 'focus'].forEach((type) => {
+      badge.addEventListener(type, show);
+    });
+    ['mouseleave', 'blur'].forEach((type) => {
+      badge.addEventListener(type, hide);
+    });
     badge.setAttribute('aria-describedby', id);
     return [badge, tip];
   }
@@ -96,12 +100,13 @@ function withTooltip(badge: HTMLElement, tooltip: string | BadgeTooltipMessage):
   box.addEventListener('toggle', () => place(box, badge));
   badge.setAttribute('popovertarget', id);
   // Escape is also a shortcut of the UI, which would keep the browser from closing the message
-  for (const el of [badge, box])
+  [badge, box].forEach((el) => {
     el.addEventListener('keydown', (e) => {
       if (!(e instanceof KeyboardEvent) || e.key !== 'Escape') return;
       e.stopPropagation();
       box.hidePopover();
     });
+  });
   return [badge, box];
 }
 

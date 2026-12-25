@@ -23,13 +23,13 @@ export function watchConsole(send: (messages: ConsoleMessage[]) => void): Consol
       if (messages.length > 0) send(messages);
     }, INTERVAL);
   };
-  for (const level of LEVELS) {
+  LEVELS.forEach((level) => {
     const original = console[level].bind(console);
     console[level] = (...args: unknown[]) => {
       original(...args);
       add(level, formatMessage(args));
     };
-  }
+  });
   globalThis.addEventListener('error', (event) => {
     // Without an error it is a failed image or a script of another origin
     if (!('message' in event)) return;

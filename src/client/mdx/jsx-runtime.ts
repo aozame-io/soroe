@@ -39,7 +39,9 @@ export const reactIslands = (): Islands | undefined => islands;
 export function append(parent: Element | DocumentFragment, child: unknown): void {
   if (child === null || child === undefined || typeof child === 'boolean') return;
   if (Array.isArray(child)) {
-    for (const c of child) append(parent, c);
+    child.forEach((c) => {
+      append(parent, c);
+    });
   } else if (child instanceof Node) {
     parent.append(child);
   } else if (typeof child === 'string' || typeof child === 'number') {
@@ -74,7 +76,9 @@ function element(tag: string, props: Props): HTMLElement {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 上の注記
       (document.createElementNS('http://www.w3.org/2000/svg', tag) as unknown as HTMLElement)
     : document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) setProp(el, k, v);
+  Object.entries(props).forEach(([k, v]) => {
+    setProp(el, k, v);
+  });
   append(el, props['children']);
   // Markdown headings get ids, as Storybook's MDX setup does with rehype-slug
   if (HEADING.test(tag) && el.id === '') el.id = activeScope().slugger.slug(el.textContent);

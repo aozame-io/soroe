@@ -24,7 +24,7 @@ function remount(mount: HTMLElement): void {
 
 function drawing(d: string): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
-  for (const [k, v] of Object.entries({
+  Object.entries({
     width: '14',
     height: '14',
     viewBox: '0 0 16 16',
@@ -34,8 +34,9 @@ function drawing(d: string): SVGSVGElement {
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
     'aria-hidden': 'true',
-  }))
+  }).forEach(([k, v]) => {
     svg.setAttribute(k, v);
+  });
   const path = document.createElementNS(SVG, 'path');
   path.setAttribute('d', d);
   svg.append(path);

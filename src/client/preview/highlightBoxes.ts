@@ -45,10 +45,10 @@ function menuOf(menu: HighlightOptions['menu']): HighlightMenuItem[][] | undefin
   if (!Array.isArray(menu)) return undefined;
   const groups: HighlightMenuItem[][] = [];
   const loose: HighlightMenuItem[] = [];
-  for (const item of menu) {
+  menu.forEach((item: HighlightMenuItem | HighlightMenuItem[]) => {
     if (Array.isArray(item)) groups.push(item);
     else loose.push(item);
-  }
+  });
   return loose.length > 0 ? [...groups, loose] : groups;
 }
 
@@ -93,28 +93,28 @@ export function mapElements(
   const own = '[id^="storybook-"], [id^="storybook-"] *, [class^="soroe-"], [class^="soroe-"] *';
   const root = doc.querySelector('#storybook-root');
   const map = new Map<Element, Highlight>();
-  for (const highlight of highlights) {
-    for (const selector of highlight.selectors) {
+  [...highlights].forEach((highlight) => {
+    highlight.selectors.forEach((selector) => {
       const found = [
         ...query(doc, `:is(${selector}):not(${own})`),
         ...(root === null ? [] : query(root, selector)),
       ];
-      for (const element of found) {
+      found.forEach((element) => {
         const existing = map.get(element);
         if (existing === undefined || existing.priority <= highlight.priority) {
           const selectors = [...new Set([...(existing?.selectors ?? []), selector])];
           map.set(element, { ...highlight, selectors });
         }
-      }
-    }
-  }
+      });
+    });
+  });
   return map;
 }
 
 /** Page coordinates of each element; bigger boxes first so smaller ones sit on top. */
 export function mapBoxes(elements: Map<Element, Highlight>): Box[] {
   const boxes: Box[] = [];
-  for (const [element, highlight] of elements) {
+  elements.forEach((highlight, element) => {
     const { top, left, width, height } = element.getBoundingClientRect();
     const fixed = getComputedStyle(element).position === 'fixed';
     boxes.push({
@@ -126,7 +126,7 @@ export function mapBoxes(elements: Map<Element, Highlight>): Box[] {
       width,
       height,
     });
-  }
+  });
   return boxes.toSorted((x, y) => y.width * y.height - x.width * x.height);
 }
 

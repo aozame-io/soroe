@@ -96,8 +96,9 @@ export const defaultSetup: SetupFunction = async () => {
     // While the old worker is on its way out, the new start may never be answered, and every canvas
     // behind this lock would wait with it: it is given up and tried again at an address nothing has used.
     let isStarted = false;
+    // oxlint-disable-next-line no-restricted-syntax -- one after another: each replaces the one before
     for (let n = 0; !isStarted && n < TRIES; n += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- one after another: each replaces the one before
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await worker.stop();
       // oxlint-disable-next-line no-await-in-loop -- the same
       isStarted = await answered(start(`${url}?new${n === 0 ? '' : String(Date.now())}`));

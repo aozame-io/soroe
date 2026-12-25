@@ -39,5 +39,7 @@ export function onTestsMessage(msg: Record<string, unknown>): void {
   if (!isState(state)) return;
   const previous = current;
   current = state;
-  for (const listener of listeners) listener(current, previous);
+  listeners.forEach((listener) => {
+    listener(current, previous);
+  });
 }

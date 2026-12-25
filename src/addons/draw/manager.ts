@@ -139,7 +139,9 @@ addons.register(ADDON_ID, (api) => {
     shown = bar === undefined ? undefined : (page?.id ?? 'preview');
     fit();
     api.emit(PEN, bar === undefined || page !== undefined ? undefined : pen);
-    for (const [el, board] of boards) if (el !== page?.el) board.take();
+    boards.forEach((board, el) => {
+      if (el !== page?.el) board.take();
+    });
     if (page !== undefined) void drawHere(page);
   };
   const act = (what: Act): void => {

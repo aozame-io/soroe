@@ -38,7 +38,9 @@ let themed: string[] = [];
 export function applyTheme(app: App): void {
   addFonts();
   const html = document.documentElement;
-  for (const k of themed) html.style.removeProperty(k);
+  themed.forEach((k) => {
+    html.style.removeProperty(k);
+  });
   themed = [];
   const { mode, theme } = uiTheme();
   html.dataset['soroeTheme'] = mode;
@@ -49,10 +51,10 @@ export function applyTheme(app: App): void {
   if (theme !== undefined) {
     const touch = matchMedia('(pointer: coarse)').matches;
     const vars = { ...themeToCssVars(theme), ...themeSizeVars(theme, touch) };
-    for (const [k, v] of Object.entries(vars)) {
+    Object.entries(vars).forEach(([k, v]) => {
       html.style.setProperty(k, v);
       themed.push(k);
-    }
+    });
   }
   renderBrand({
     title: theme?.brandTitle ?? config.title,
@@ -149,8 +151,9 @@ export function applyLayout(app: App): void {
   // shell.module.css shows it only where no toolbar button does the same
   showSidebar.hidden = shown.sidebar || !allowed;
   // In a narrow window the sidebar lies over the rest, which would hide what has the focus there
-  for (const el of [mainEl, bottomBar, root.querySelector<HTMLElement>(`.${s['page']}`)])
+  [mainEl, bottomBar, root.querySelector<HTMLElement>(`.${s['page']}`)].forEach((el) => {
     if (el !== null) el.inert = shown.sidebar && isNarrow();
+  });
   syncNavValue();
   syncPanelValue();
   app.renderToolbar();

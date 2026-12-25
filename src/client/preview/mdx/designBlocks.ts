@@ -13,7 +13,9 @@ type Children = { children?: unknown };
 function div(className: string | undefined, ...children: unknown[]): HTMLElement {
   const node = document.createElement('div');
   if (className !== undefined) node.className = className;
-  for (const child of children) append(node, child);
+  children.forEach((child) => {
+    append(node, child);
+  });
   return node;
 }
 

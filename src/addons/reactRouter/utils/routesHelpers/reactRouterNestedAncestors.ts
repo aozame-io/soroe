@@ -34,12 +34,12 @@ export function reactRouterNestedAncestors(
   const ancestorsRoot: RouterRoute = { path: '/' };
   let lastAncestor = ancestorsRoot;
 
-  for (const ancestor of ancestors) {
+  ancestors.forEach((ancestor) => {
     const ancestorDefinitionObjet = castRouterRoute(ancestor);
     ancestorDefinitionObjet.path ??= '';
     lastAncestor.children = [ancestorDefinitionObjet];
     lastAncestor = ancestorDefinitionObjet;
-  }
+  });
 
   lastAncestor.children = [
     {

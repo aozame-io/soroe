@@ -15,8 +15,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) if (v !== undefined) el.setAttribute(k, v);
-  for (const c of children) if (c !== null && c !== undefined) el.append(c);
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (v !== undefined) el.setAttribute(k, v);
+  });
+  children.forEach((c) => {
+    if (c !== null && c !== undefined) el.append(c);
+  });
   return el;
 }
 
@@ -63,11 +67,13 @@ export function argsTable(
     const body = h('tbody');
     if (category !== '')
       body.append(h('tr', { class: a['args-category'] }, h('td', { colspan: '3' }, category)));
-    for (const [sub, rowsOfSub] of groupBySubcategory(items)) {
+    groupBySubcategory(items).forEach((rowsOfSub, sub) => {
       if (sub !== '')
         body.append(h('tr', { class: a['args-subcategory'] }, h('td', { colspan: '3' }, sub)));
-      for (const [key, at] of rowsOfSub) body.append(argRow(key, at, lang));
-    }
+      rowsOfSub.forEach(([key, at]) => {
+        body.append(argRow(key, at, lang));
+      });
+    });
     return body;
   });
   return h(
@@ -102,14 +108,17 @@ function argRow(key: string, at: ArgType, lang: unknown): HTMLElement {
 /** Tiny safe markdown for runtime strings: paragraphs, `- ` lists, `code`, **bold**, [links](https://...). */
 export function markdownish(text: string): HTMLElement {
   const wrap = h('div', { 'data-part': 'description' });
-  for (const para of text.trim().split(/\n{2,}/u)) {
-    const items = para.split(/^[-*] /mu);
-    wrap.append(
-      items.length > 1 && items[0] === ''
-        ? h('ul', {}, ...items.slice(1).map((item) => inline(h('li'), item.trimEnd())))
-        : inline(h('p'), para),
-    );
-  }
+  text
+    .trim()
+    .split(/\n{2,}/u)
+    .forEach((para) => {
+      const items = para.split(/^[-*] /mu);
+      wrap.append(
+        items.length > 1 && items[0] === ''
+          ? h('ul', {}, ...items.slice(1).map((item) => inline(h('li'), item.trimEnd())))
+          : inline(h('p'), para),
+      );
+    });
   return wrap;
 }
 
@@ -137,12 +146,12 @@ export type CanvasAction = { title: string; onClick: () => void };
 export function actionBar(actions: readonly CanvasAction[] | undefined): HTMLElement | null {
   if (actions === undefined || actions.length === 0) return null;
   const bar = h('div', { class: s['docs-actions'] });
-  for (const action of actions) {
+  actions.forEach((action) => {
     const button = h('button', { type: 'button' }, action.title);
     button.addEventListener('click', () => {
       action.onClick();
     });
     bar.append(button);
-  }
+  });
   return bar;
 }

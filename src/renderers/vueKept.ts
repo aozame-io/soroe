@@ -86,8 +86,9 @@ export function decorated(
 }
 
 function sync(target: Record<string, unknown>, next: Record<string, unknown> = {}): void {
-  for (const key of Object.keys(target))
+  Object.keys(target).forEach((key) => {
     if (!Object.hasOwn(next, key)) Reflect.deleteProperty(target, key);
+  });
   Object.assign(target, next);
 }
 

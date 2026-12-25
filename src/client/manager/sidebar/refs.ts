@@ -52,9 +52,10 @@ type RefAnswer = { data: unknown } | { loginUrl: string } | undefined;
 
 async function fetchWith(ref: Ref, credentials: RequestCredentials): Promise<RefAnswer> {
   let loginUrl: string | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- 新しい形式から順に試し、最初に読めたものを使う
   for (const url of indexUrls(ref)) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 新しい形式から順に試し、最初に読めたものを使う
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const res = await fetch(url, { cache: 'no-store', credentials, headers: refHeaders(ref) });
       if (!res.ok && res.status !== 401) continue;
       // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -107,20 +108,22 @@ async function loadAll(): Promise<void> {
   lookup.clear();
   logins.clear();
   failed.clear();
-  for (const { ref, answer } of results) {
+  results.forEach(({ ref, answer }) => {
     if (answer === undefined) {
       failed.add(ref.id);
-      continue;
+      return;
     }
     if ('loginUrl' in answer) {
       logins.set(ref.id, answer.loginUrl);
-      continue;
+      return;
     }
     const { entries, refEntries } = composeRefIndex(ref, answer.data);
     composed.push(...entries);
-    for (const [id, entry] of refEntries) lookup.set(id, entry);
+    refEntries.forEach((entry, id) => {
+      lookup.set(id, entry);
+    });
     if (ref.expanded && entries.length > 0) state.expanded.add(ref.title);
-  }
+  });
 }
 
 /** How long the first screen waits for the composed catalogs before it shows the reader's own stories. */

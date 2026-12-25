@@ -55,7 +55,9 @@ export function fileInput({ id, name, config, set }: Input): HTMLElement {
     accept: config.accept,
     onChange: (e) => {
       if (!(e.target instanceof HTMLInputElement)) return;
-      for (const url of urls) URL.revokeObjectURL(url);
+      urls.forEach((url) => {
+        URL.revokeObjectURL(url);
+      });
       urls = [...(e.target.files ?? [])].map((file) => URL.createObjectURL(file));
       set(urls.length === 0 ? undefined : urls);
     },

@@ -114,7 +114,7 @@ type Stored = { storage: Storage; entries: [string, string][] };
 /** A page that blocks storage (a sandboxed frame) throws on reading the property itself. */
 function stored(): Stored[] {
   const found: Stored[] = [];
-  for (const name of ['localStorage', 'sessionStorage'] as const) {
+  (['localStorage', 'sessionStorage'] as const).forEach((name) => {
     try {
       const storage = globalThis[name];
       const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i) ?? '');
@@ -122,14 +122,16 @@ function stored(): Stored[] {
     } catch {
       // nothing to put back
     }
-  }
+  });
   return found;
 }
 
 function restore({ storage, entries }: Stored): void {
   try {
     storage.clear();
-    for (const [key, value] of entries) storage.setItem(key, value);
+    entries.forEach(([key, value]) => {
+      storage.setItem(key, value);
+    });
   } catch {
     // a full or blocked storage: the story that needs it reports that itself
   }
@@ -151,8 +153,12 @@ export function keepPage(): () => void {
     const { body } = first;
     // (A copy: the list changes while elements are removed.)
     const left = [...doc.body.children].filter((el) => !body.has(el));
-    for (const el of left) if (shows(el)) el.remove();
-    for (const store of first.stores) restore(store);
+    left.forEach((el) => {
+      if (shows(el)) el.remove();
+    });
+    first.stores.forEach((store) => {
+      restore(store);
+    });
     doc.defaultView?.scrollTo(0, 0);
   };
 }

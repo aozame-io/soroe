@@ -46,7 +46,9 @@ function hidePopover(target: HTMLElement): void {
 
 function el(tag: string, props: Record<string, string> = {}, children: Child[] = []): HTMLElement {
   const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) node.setAttribute(k, v);
+  Object.entries(props).forEach(([k, v]) => {
+    node.setAttribute(k, v);
+  });
   node.append(...children.filter((c) => c !== null));
   return node;
 }

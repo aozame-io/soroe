@@ -65,13 +65,14 @@ function list(items: Item[]): HTMLUListElement {
   const stack: { level: number; ul: HTMLUListElement; last?: HTMLLIElement }[] = [
     { level: items[0]?.level ?? 0, ul: root },
   ];
-  for (const item of items) {
-    let top = stack.at(-1) ?? stack[0];
+  items.forEach((item) => {
+    let top = stack.at(-1);
+    // oxlint-disable-next-line no-restricted-syntax -- goes back up as many levels as the heading says
     while (top !== undefined && item.level < top.level && stack.length > 1) {
       stack.pop();
       top = stack.at(-1);
     }
-    if (top === undefined) break;
+    if (top === undefined) return;
     if (item.level > top.level && top.last !== undefined) {
       const ul = document.createElement('ul');
       top.last.append(ul);
@@ -82,7 +83,7 @@ function list(items: Item[]): HTMLUListElement {
     li.append(item.link);
     top.ul.append(li);
     top.last = li;
-  }
+  });
   return root;
 }
 
@@ -101,13 +102,13 @@ function headings(article: HTMLElement, p: TocParameters): HTMLElement[] {
 function follow(items: Item[]): () => void {
   const update = (): void => {
     let current: Item | undefined;
-    for (const item of items) {
+    items.forEach((item) => {
       if (item.heading.getBoundingClientRect().top <= 40) current = item;
-    }
+    });
     current ??= items[0];
-    for (const item of items) {
+    items.forEach((item) => {
       item.link.setAttribute('aria-current', String(item === current));
-    }
+    });
   };
   update();
   window.addEventListener('scroll', update, { passive: true });

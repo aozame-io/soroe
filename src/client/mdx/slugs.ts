@@ -13,6 +13,7 @@ export function createSlugger(): Slugger {
         .replaceAll(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
         .replaceAll(' ', '-');
       let slug = base;
+      // oxlint-disable-next-line no-restricted-syntax -- counts up until a slug is free
       while (seen.has(slug)) {
         const count = (seen.get(base) ?? 0) + 1;
         seen.set(base, count);
@@ -31,8 +32,8 @@ const IN_STORY = '.docs-story *, [data-mdx-component] *, .sb-unstyled *, .skip-t
  * of the page itself name theirs in `data-slug`, so that it is the same in every UI language.
  */
 export function slugHeadings(root: HTMLElement, slugger: Slugger): void {
-  for (const heading of root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')) {
+  root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((heading) => {
     if (heading.id === '' && !heading.matches(IN_STORY))
       heading.id = slugger.slug(heading.dataset['slug'] ?? heading.textContent);
-  }
+  });
 }

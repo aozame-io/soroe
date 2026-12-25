@@ -22,6 +22,7 @@ export function fittingTabs(
 ): Set<number> {
   const shown = new Set<number>(widths[active] === undefined ? [] : [active]);
   let left = room - (widths[active] ?? 0);
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first tab that no longer fits
   for (const [i, width] of widths.entries()) {
     if (i === active) continue;
     left -= width + (shown.size === 0 ? 0 : gap);
@@ -88,7 +89,9 @@ function fit(): void {
 function layOut(): void {
   const tabs = tabsOf();
   more.hidden = true;
-  for (const tab of tabs) tab.hidden = false;
+  tabs.forEach((tab) => {
+    tab.hidden = false;
+  });
   const widths = tabs.map((tab) => tab.getBoundingClientRect().width);
   const active = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
   const style = getComputedStyle(panelTabs);
@@ -96,7 +99,9 @@ function layOut(): void {
   if (fittingTabs(widths, gap, roomForTabs(style), active).size === tabs.length) return;
   more.hidden = false; // takes room of its own
   const shown = fittingTabs(widths, gap, roomForTabs(style), active);
-  for (const [i, tab] of tabs.entries()) tab.hidden = !shown.has(i);
+  tabs.forEach((tab, i) => {
+    tab.hidden = !shown.has(i);
+  });
 }
 
 /** Fits the tabs now, and again whenever they or the width of the panel change. */

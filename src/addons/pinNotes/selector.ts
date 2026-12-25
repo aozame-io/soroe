@@ -32,6 +32,7 @@ export function selectorOf(el: Element): string {
   const root = el.getRootNode();
   const within = root instanceof ShadowRoot ? root : document;
   const steps: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- climbs parent by parent, and stops at the first one with a short selector
   for (let at: Element | null = el; at !== null && at !== document.body; at = at.parentElement) {
     const shortcut = shortcutTo(at, within);
     steps.unshift(shortcut ?? stepTo(at));

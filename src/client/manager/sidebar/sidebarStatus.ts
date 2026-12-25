@@ -59,7 +59,9 @@ export function treeStatuses(
     if (value.change !== UNKNOWN || value.test !== UNKNOWN) out.set(n.key, value);
     return value;
   };
-  for (const n of nodes) visit(n);
+  nodes.forEach((n) => {
+    visit(n);
+  });
   return out;
 }
 

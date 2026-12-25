@@ -52,9 +52,9 @@ async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugge
     const { Marked } = await import('#vendor/markdown.js');
     // Markdown written by the project itself, as in an MDX page (Storybook renders its HTML too)
     target.innerHTML = await new Marked({ gfm: true }).parse(dedent(text));
-    for (const code of target.querySelectorAll<HTMLElement>('pre > code')) {
+    target.querySelectorAll<HTMLElement>('pre > code').forEach((code) => {
       highlightInto(code, code.textContent);
-    }
+    });
     slugHeadings(target, slugger);
   } catch (error) {
     target.textContent = toError(error).message;
@@ -68,17 +68,17 @@ async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugge
  */
 export function highlightFences(root: HTMLElement): void {
   const boxed = s['docs-code-block'] ?? '';
-  for (const code of root.querySelectorAll<HTMLElement>('pre > code[class*="language-"]')) {
+  root.querySelectorAll<HTMLElement>('pre > code[class*="language-"]').forEach((code) => {
     const pre = code.parentElement;
     // Not what a `<Source>` or a story wrote
-    if (pre === null || code.closest(`.${boxed}, .sb-unstyled`) !== null) continue;
+    if (pre === null || code.closest(`.${boxed}, .sb-unstyled`) !== null) return;
     const text = code.textContent.replace(/\n$/u, '');
     highlightInto(code, text);
     const wrap = document.createElement('div');
     wrap.className = boxed;
     pre.replaceWith(wrap);
     wrap.append(pre, copyButton(text, t('Copy code')));
-  }
+  });
 }
 
 /** Renders a Markdown string (for example a README imported as text). */

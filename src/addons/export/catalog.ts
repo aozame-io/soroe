@@ -70,12 +70,13 @@ async function eachFile(
   const failed = new AbortController();
   const either = signal === undefined ? failed.signal : AbortSignal.any([signal, failed.signal]);
   const worker = async (): Promise<void> => {
+    // oxlint-disable-next-line no-restricted-syntax -- a few at a time, on purpose
     while (next < paths.length) {
       const path = paths[next] ?? '';
       next += 1;
       // Each part of the path alone: a `#` or a `?` in a file's name is a part of the name
       const url = new URL(path.split('/').map(encodeURIComponent).join('/'), base);
-      // oxlint-disable-next-line no-await-in-loop -- a few at a time, on purpose
+      // oxlint-disable-next-line no-await-in-loop -- as above
       const response = await fetch(url, { signal: either });
       if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
       // oxlint-disable-next-line no-await-in-loop
@@ -117,7 +118,7 @@ export async function writeCatalog(
     const parts = path.split('/');
     const name = parts.pop() ?? '';
     let dir = folder;
-    // oxlint-disable-next-line no-await-in-loop -- each folder is inside the one before
+    // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- each folder is inside the one before
     for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true });
     const file = await dir.getFileHandle(name, { create: true });
     const writable = await file.createWritable();

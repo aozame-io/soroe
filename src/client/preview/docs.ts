@@ -240,9 +240,9 @@ export async function renderDocs(options: DocsOptions): Promise<() => void> {
   return () => {
     o.args.stop();
     stopToc?.();
-    for (const m of mounted) {
+    mounted.forEach((m) => {
       o.renderer.unmount(m.mount);
       void m.cleanup();
-    }
+    });
   };
 }

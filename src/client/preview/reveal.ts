@@ -31,18 +31,21 @@ const SKIPPED = '.docs-story, script, style, [hidden], details:not([open]) > :no
 function rangesOf(root: Element, words: readonly string[]): Range[] {
   const ranges: Range[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
   while (walker.nextNode() !== null) {
     const node = walker.currentNode;
     const text = fold(node.textContent ?? '');
     if (!words.some((w) => text.includes(w))) continue;
     if (node.parentElement?.closest(SKIPPED) !== null) continue;
-    for (const word of words)
+    words.forEach((word) => {
+      // oxlint-disable-next-line no-restricted-syntax -- the next place is looked for behind the one before
       for (let i = text.indexOf(word); i !== -1; i = text.indexOf(word, i + word.length)) {
         const range = document.createRange();
         range.setStart(node, i);
         range.setEnd(node, i + word.length);
         ranges.push(range);
       }
+    });
   }
   return ranges;
 }

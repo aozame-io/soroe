@@ -259,6 +259,8 @@ export function controlFor(
 function lock(el: HTMLElement): void {
   const fields = el.matches('input,select,textarea,button')
     ? [el]
-    : el.querySelectorAll('input,select,textarea,button');
-  for (const field of fields) field.setAttribute('disabled', '');
+    : [...el.querySelectorAll('input,select,textarea,button')];
+  fields.forEach((field) => {
+    field.setAttribute('disabled', '');
+  });
 }

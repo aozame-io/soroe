@@ -62,7 +62,9 @@ export function scrollTogether(frames: Frames): ScrollTogether {
     if (movedItself(win, page, at)) return;
     seen.set(win, at);
     wanted = at;
-    for (const other of frames()) if (other && other !== win) put(other, at);
+    frames().forEach((other) => {
+      if (other && other !== win) put(other, at);
+    });
   };
 
   return {
@@ -84,7 +86,9 @@ export function scrollTogether(frames: Frames): ScrollTogether {
         if (wanted !== undefined) put(win, wanted);
       });
       const root = win.document.querySelector('#storybook-root');
-      for (const el of [win.document.body, root]) if (el !== null) observer.observe(el);
+      [win.document.body, root].forEach((el) => {
+        if (el !== null) observer.observe(el);
+      });
       stop.signal.addEventListener('abort', () => {
         observer.disconnect();
       });
@@ -92,10 +96,14 @@ export function scrollTogether(frames: Frames): ScrollTogether {
     },
     to(position) {
       wanted = position;
-      for (const win of frames()) if (win) put(win, position);
+      frames().forEach((win) => {
+        if (win) put(win, position);
+      });
     },
     stop() {
-      for (const stop of watching.values()) stop.abort();
+      watching.forEach((stop) => {
+        stop.abort();
+      });
       watching.clear();
       seen.clear();
       wanted = undefined;
