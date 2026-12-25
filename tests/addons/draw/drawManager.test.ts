@@ -256,16 +256,17 @@ test('every tool has its name, and choosing it tells the preview which one', () 
     'Text',
     'Eraser',
   ]);
-  for (const [i, name] of names.entries()) {
+  names.forEach((name, i) => {
     sent = [];
     button(name ?? '').click();
     expect(sent).toEqual([[PEN, { tool: ids[i], color: '#e5232e', width: 4 }]]);
     expect(pressed()).toEqual([name, 'Red', 'Medium']);
-  }
+  });
 });
 
 test('the buttons that do something once are not on or off', () => {
   tool().click();
-  for (const name of ['Undo', 'Redo', 'Erase everything', 'Color and thickness'])
+  ['Undo', 'Redo', 'Erase everything', 'Color and thickness'].forEach((name) => {
     expect(button(name).hasAttribute('aria-pressed')).toBe(false);
+  });
 });

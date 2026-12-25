@@ -57,7 +57,9 @@ export function fakeCamera(): FakeCamera {
     isAsking: false,
     answer: () => {
       fake.isAsking = false;
-      for (const tell of waiting.splice(0)) tell();
+      waiting.splice(0).forEach((tell) => {
+        tell();
+      });
     },
     settings: [{}],
     devices: ['one'],
@@ -65,13 +67,17 @@ export function fakeCamera(): FakeCamera {
     lights: [],
     open: () => tracks.size,
     unplug: () => {
-      for (const track of tracks) track.dispatchEvent(new Event('ended'));
+      tracks.forEach((track) => {
+        track.dispatchEvent(new Event('ended'));
+      });
     },
     doesNotPlay: false,
     size: { width: 640, height: 480 },
     restore: () => {
       Reflect.deleteProperty(navigator, 'mediaDevices');
-      for (const name of VIDEO) Reflect.deleteProperty(HTMLVideoElement.prototype, name);
+      VIDEO.forEach((name) => {
+        Reflect.deleteProperty(HTMLVideoElement.prototype, name);
+      });
     },
   };
   Object.defineProperty(navigator, 'mediaDevices', {

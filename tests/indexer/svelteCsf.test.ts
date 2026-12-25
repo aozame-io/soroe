@@ -228,9 +228,10 @@ describe('rendering', () => {
       titles.push(pick(payload, 'updatedArgs', 'title'));
     });
     const { el } = await show(settingsFile, 'Toggle');
+    // oxlint-disable-next-line no-restricted-syntax -- 押すたびに届くのを順に見る
     for (const expected of [['on'], ['on', 'off'], ['on', 'off', 'on']]) {
       el.querySelector('button')?.click();
-      // oxlint-disable-next-line no-await-in-loop -- 押すたびに届くのを順に見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await flush();
       expect(titles).toEqual(expected);
     }

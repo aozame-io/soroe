@@ -32,9 +32,9 @@ test('「試してみよう」の文には日本語と中国語があり、使�
     'Nothing special here: open Controls and play.',
     ...modules.flatMap((m) => (isRecord(m) ? Object.values(m).flatMap(textsOf) : [])),
   ]);
-  for (const texts of Object.values(translations)) {
+  Object.values(translations).forEach((texts) => {
     expect(Object.keys(texts).toSorted()).toEqual([...used].toSorted());
-  }
+  });
 });
 
 test('案内のページのリンクは、あるストーリーかページを指す', async () => {

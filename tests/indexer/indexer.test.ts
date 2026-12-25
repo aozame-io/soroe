@@ -243,6 +243,7 @@ test('docs pages come from the autodocs tag, as in Storybook (preview, meta or s
     const { index } = await buildIndex(await loadConfig(root));
     expect(index.entries['a--docs']?.tags).toEqual(['dev', 'test', 'manifest', 'autodocs']);
     // CSF Factories のプレビューも、書き方によらず同じ
+    // oxlint-disable-next-line no-restricted-syntax -- 同じファイルを書き換えて読む
     for (const code of [
       "export default definePreview({ tags: ['autodocs'] });",
       "const preview = definePreview({ tags: ['autodocs'] });\nexport default preview;",

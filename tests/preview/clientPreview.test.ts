@@ -465,7 +465,7 @@ describe('preview runtime', () => {
   /** Waits for the page itself: how long 14 stories take depends on the machine's load. */
   const docsRendered = async (count: number): Promise<void> => {
     const deadline = Date.now() + 4000;
-    // oxlint-disable-next-line no-await-in-loop -- 描画が終わるまで順にポーリングする
+    // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 描画が終わるまで順にポーリングする
     while (posted('docsRendered').length < count && Date.now() < deadline) await flush(5);
   };
 
@@ -714,7 +714,9 @@ describe('preview runtime', () => {
 
     // A renderer that mounts nothing without throwing must not pass (a blank Vue / Svelte build did).
     // (the docs page above rendered Portaled too; drop its dialog so it doesn't count as output)
-    for (const el of document.querySelectorAll('body > [role="dialog"]')) el.remove();
+    document.querySelectorAll('body > [role="dialog"]').forEach((el) => {
+      el.remove();
+    });
     const empty = await runtime.test('button--empty');
     expect(empty).toMatchObject({ status: 'failed' });
     expect(empty.error).toContain('rendered nothing');

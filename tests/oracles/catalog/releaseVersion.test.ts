@@ -64,7 +64,9 @@ describe('releases', () => {
       const versions = versionsOf(state);
       const next = listed(state);
       expect(allowedNext(versions, ask, false)).toBe(next.includes(ask));
-      for (const version of next) expect(allowedNext(versions, version, false)).toBe(true);
+      next.forEach((version) => {
+        expect(allowedNext(versions, version, false)).toBe(true);
+      });
     },
   });
 
@@ -79,9 +81,9 @@ describe('releases', () => {
     check: async ({ state, ask }) => {
       const versions = versionsOf(state);
       if (!allowedNext(versions, ask, false)) return;
-      for (const version of versions) {
+      versions.forEach((version) => {
         if (distTag(version) === distTag(ask)) expect(Bun.semver.order(ask, version)).toBe(1);
-      }
+      });
     },
   });
 });

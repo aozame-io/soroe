@@ -32,8 +32,9 @@ const DEV_WAIT_MS = 60_000;
 const exists = (path: string): Promise<boolean> => Bun.file(path).exists();
 
 async function mustExist(...paths: string[]): Promise<void> {
-  for (const path of paths)
-    if (!(await exists(path))) throw new Error(`ファイルがありません: ${path}`);
+  const found = await Promise.all(paths.map(exists));
+  const missing = paths.filter((_, i) => found[i] !== true);
+  if (missing.length > 0) throw new Error(`ファイルがありません: ${missing.join('、')}`);
 }
 
 /** CLI を起こして終わるのを待つ。出力はそのまま流す。0 以外で終わったら止める。 */
@@ -88,11 +89,13 @@ async function project(packages: string[]): Promise<string> {
     ['@soroe/addon-mdx', join(repo, 'packages/addon-mdx')],
     ...packages.map((name) => [name, join(repo, 'node_modules', name)]),
   ];
-  for (const [name = '', target = ''] of links) {
-    await mkdir(join(dir, 'node_modules', name, '..'), { recursive: true });
-    // Windows では、管理者でなくても張れる junction にする
-    await symlink(target, join(dir, 'node_modules', name), 'junction');
-  }
+  await Promise.all(
+    links.map(async ([name = '', target = '']) => {
+      await mkdir(join(dir, 'node_modules', name, '..'), { recursive: true });
+      // Windows では、管理者でなくても張れる junction にする
+      await symlink(target, join(dir, 'node_modules', name), 'junction');
+    }),
+  );
   return dir;
 }
 
@@ -115,6 +118,7 @@ async function dev(dir: string): Promise<void> {
   try {
     const until = Date.now() + DEV_WAIT_MS;
     let page = await fetched('/');
+    // oxlint-disable-next-line no-restricted-syntax -- 応答するまで、間を空けて順に確かめる
     while (page?.ok !== true) {
       if (proc.exitCode !== null)
         throw new Error(`soroe dev が終了コード ${String(proc.exitCode)} で終わりました`);
@@ -249,6 +253,7 @@ const asked = process.argv.slice(2);
 const names = asked.length > 0 ? asked : Object.keys(steps);
 const failed: string[] = [];
 console.error(`${process.platform} ${process.arch}、bun ${Bun.version}、${dir}`);
+// oxlint-disable-next-line no-restricted-syntax -- 前の段が作ったものを次の段が使うので、順に動かす
 for (const name of names) {
   const step = steps[name];
   if (step === undefined)

@@ -37,8 +37,9 @@ test('only the Code panel and the zoom buttons are left', () => {
   );
   expect(names).toContain('Zoom in');
   const joined = names.join('\n');
-  for (const gone of ['theme', 'Background color', 'grid', 'outline', 'Viewport', 'Vision'])
+  ['theme', 'Background color', 'grid', 'outline', 'Viewport', 'Vision'].forEach((gone) => {
     expect(joined).not.toContain(gone);
+  });
   expect($('.soroe-panel-body').textContent).toContain('No source available.');
 });
 

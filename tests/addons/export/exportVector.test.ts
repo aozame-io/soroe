@@ -86,7 +86,9 @@ test('the picture starts where the asked area starts', async () => {
 
 test('round corners: one radius is a rect, several are a path, and none overlaps its neighbour', async () => {
   const { a, b, c } = page('<div id="a"></div><div id="b"></div><div id="c"></div>', 'a', 'b', 'c');
-  for (const el of [a, b, c]) look(el, { backgroundColor: 'rgb(0, 0, 0)' });
+  [a, b, c].forEach((el) => {
+    look(el, { backgroundColor: 'rgb(0, 0, 0)' });
+  });
   place(a, [0, 0, 100, 40]);
   look(a, {
     borderTopLeftRadius: '8px',
@@ -193,14 +195,16 @@ test('children are drawn in the order CSS paints them, and cut where their paren
     borderBottomRightRadius: '4px',
     borderBottomLeftRadius: '4px',
   });
-  for (const [el, color] of [
-    [top, 'rgb(3, 0, 0)'],
-    [flat, 'rgb(2, 0, 0)'],
-    [low, 'rgb(1, 0, 0)'],
-  ] as const) {
+  (
+    [
+      [top, 'rgb(3, 0, 0)'],
+      [flat, 'rgb(2, 0, 0)'],
+      [low, 'rgb(1, 0, 0)'],
+    ] as const
+  ).forEach(([el, color]) => {
     place(el, [0, 0, 60, 10]);
     look(el, { backgroundColor: color });
-  }
+  });
   look(top, { position: 'absolute', zIndex: '2' });
   look(low, { position: 'relative', zIndex: '-1' });
   const bar = (color: string): string =>

@@ -104,16 +104,20 @@ oracle<[[number, number][], number]>({
       const [[ax, ay], [bx, by]] = [pixels[a] ?? [0, 0], pixels[b] ?? [0, 0]];
       return Math.hypot(ax - bx, ay - by);
     };
-    for (const { members } of groups)
-      for (const a of members)
-        for (const b of members) expect(apart(a, b)).toBeLessThan(2 * NEAR + 0.001);
-    for (const [index] of pixels.entries()) {
+    groups.forEach(({ members }) => {
+      members.forEach((a) => {
+        members.forEach((b) => {
+          expect(apart(a, b)).toBeLessThan(2 * NEAR + 0.001);
+        });
+      });
+    });
+    pixels.forEach((_pixel, index) => {
       const isAlone = pixels.every(
         (_, other) => other === index || apart(index, other) > NEAR + 0.001,
       );
       if (isAlone)
         expect(groups.find(({ members }) => members.includes(index))?.members).toEqual([index]);
-    }
+    });
   },
 });
 
@@ -152,13 +156,13 @@ oracle<[GeoPoint[], number]>({
     expect(view.zoom).toBeGreaterThanOrEqual(0);
     // The whole world is 512 pixels at zoom 0, and a small map cannot show it all
     if (view.zoom === 0) return;
-    for (const at of places) {
+    places.forEach((at) => {
       const [x, y] = placeIn(worldOf(at), view, size);
       expect(x).toBeGreaterThan(40 - 0.01);
       expect(x).toBeLessThan(width - 40 + 0.01);
       expect(y).toBeGreaterThan(40 - 0.01);
       expect(y).toBeLessThan(400 - 40 + 0.01);
-    }
+    });
   },
 });
 

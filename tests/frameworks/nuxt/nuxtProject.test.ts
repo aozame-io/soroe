@@ -154,15 +154,16 @@ describe('the catalog of a Nuxt project', () => {
       return texts.join('\n');
     };
     const js = await read('.js');
-    for (const text of [
+    [
       'r1',
       'a bare alias',
       'only nuxt has it',
       'in the client',
       'through the alias',
       'https://api.test',
-    ])
+    ].forEach((text) => {
       expect(js.includes(text) ? text : `no ${text}`).toBe(text);
+    });
     expect(js.includes('on the server')).toBe(false);
     expect(js.includes('do-not-ship')).toBe(false);
     expect(js.includes('location.href=')).toBe(false);

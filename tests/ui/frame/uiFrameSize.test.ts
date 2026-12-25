@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { pageHeight } from '../../../packages/ui/jsx/lib/frameMeasure';
+import { range } from '../../range';
 
 const { clampHeight, follow, frameScale, frameStyles, HOLD_TIME, NOT_FOLLOWING, release } =
   await import('../../../packages/ui/jsx/lib/frameSize');
@@ -117,7 +118,9 @@ describe('following the height of the page inside', () => {
   /** Five growths in a row, 30 ms apart, from 300: the fifth is held back. */
   const held = (): ReturnType<typeof follow> => {
     let state = follow(NOT_FOLLOWING, 300, 0);
-    for (let step = 1; step <= 5; step += 1) state = follow(state, 300 + step * 20, step * 30);
+    range(1, 6).forEach((step) => {
+      state = follow(state, 300 + step * 20, step * 30);
+    });
     return state;
   };
   test('takes each new height, and keeps the state for the same one', () => {
@@ -128,7 +131,9 @@ describe('following the height of the page inside', () => {
   });
   test('after a few growths in a row the frame stands still once', () => {
     let state = follow(NOT_FOLLOWING, 300, 0);
-    for (let step = 1; step <= 4; step += 1) state = follow(state, 300 + step * 20, step * 30);
+    range(1, 5).forEach((step) => {
+      state = follow(state, 300 + step * 20, step * 30);
+    });
     expect([state.height, state.held]).toEqual([380, undefined]);
     state = follow(state, 400, 150);
     expect([state.height, state.held]).toEqual([380, 400]);
@@ -138,11 +143,11 @@ describe('following the height of the page inside', () => {
     let state = follow(held(), 420, 180);
     expect([state.height, state.held, state.steps]).toEqual([420, undefined, 0]);
     // Text that streams in: fifty lines, each a moment after the last
-    for (let step = 1; step <= 50; step += 1) {
+    range(1, 51).forEach((step) => {
       state = follow(state, 420 + step * 20, 180 + step * 16);
       // Where it ends on a height that was held back, the frame takes it a moment later
       if (step === 50) state = release(state, 180 + step * 16 + HOLD_TIME);
-    }
+    });
     expect([state.height, state.isLoop]).toEqual([1420, false]);
   });
   test('a page that answers the held height with more growth at once grows with the frame: the frame goes back to where the row began and stays', () => {
@@ -171,11 +176,14 @@ describe('following the height of the page inside', () => {
   });
   test('growing slowly, or shrinking in between, is never held', () => {
     let slow = follow(NOT_FOLLOWING, 300, 0);
-    for (let step = 1; step <= 20; step += 1) slow = follow(slow, 300 + step, step * 1000);
+    range(1, 21).forEach((step) => {
+      slow = follow(slow, 300 + step, step * 1000);
+    });
     expect([slow.height, slow.held]).toEqual([320, undefined]);
     let mixed = follow(NOT_FOLLOWING, 300, 0);
-    for (const [index, height] of [320, 340, 330, 350, 370, 390, 410].entries())
+    [320, 340, 330, 350, 370, 390, 410].forEach((height, index) => {
       mixed = follow(mixed, height, (index + 1) * 10);
+    });
     expect([mixed.height, mixed.held]).toEqual([410, undefined]);
   });
 });

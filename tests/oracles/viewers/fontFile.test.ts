@@ -27,7 +27,9 @@ const changed: Arbitrary<Uint8Array> = record({
   cut: nat({ max: 3 }),
 }).map(({ font, changes, cut }) => {
   const bytes = new Uint8Array(font);
-  for (const [at, value] of changes) if (at >= 4 && at < bytes.length) bytes[at] = value;
+  changes.forEach(([at, value]) => {
+    if (at >= 4 && at < bytes.length) bytes[at] = value;
+  });
   return cut === 0 ? bytes.subarray(0, Math.floor(bytes.length / 2)) : bytes;
 });
 
@@ -36,10 +38,10 @@ async function check(bytes: Uint8Array): Promise<void> {
   if (font === undefined) return;
   let before = 0x1f;
   let wrong = 0;
-  for (const code of font.characters) {
+  font.characters.forEach((code) => {
     if (code <= before || code > 0x10_ff_ff || (code >= 0xd8_00 && code < 0xe0_00)) wrong += 1;
     before = code;
-  }
+  });
   expect(wrong).toBe(0);
   if (!font.read) expect(font.characters).toEqual([]);
 }

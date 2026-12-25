@@ -33,14 +33,17 @@ function countsOf(name: Name, looks: readonly Look[]): number[] {
     looks.slice(0, index + 1).reduce((sum, { after }) => sum + after, 0),
   );
   const stays: number[][] = [];
-  for (const index of looks.flatMap(({ seen }, at) => (seen.includes(name) ? [at] : []))) {
-    const stay = stays.at(-1);
-    const last = stay?.at(-1);
-    const isSameStay =
-      last !== undefined && (last === index - 1 || (times[index] ?? 0) - (times[last] ?? 0) < 2000);
-    if (isSameStay) stay?.push(index);
-    else stays.push([index]);
-  }
+  looks
+    .flatMap(({ seen }, at) => (seen.includes(name) ? [at] : []))
+    .forEach((index) => {
+      const stay = stays.at(-1);
+      const last = stay?.at(-1);
+      const isSameStay =
+        last !== undefined &&
+        (last === index - 1 || (times[index] ?? 0) - (times[last] ?? 0) < 2000);
+      if (isSameStay) stay?.push(index);
+      else stays.push([index]);
+    });
   return stays.flatMap((stay) =>
     stay
       .filter((at) => looks[at]?.seen[0] === name)
@@ -96,9 +99,9 @@ oracle<Look[]>({
       }));
       return newOf(codes, now)?.rawValue;
     });
-    for (const name of NAMES) {
+    NAMES.forEach((name) => {
       const at = counted.flatMap((text, index) => (text === name ? [index] : []));
       expect(at).toEqual(countsOf(name, looks));
-    }
+    });
   },
 });

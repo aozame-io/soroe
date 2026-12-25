@@ -63,19 +63,24 @@ function decorateMembers(cls: AnyClass, members: Members): void {
   const on = (decorator: unknown, key: string): void => {
     Reflect.apply(decorator as PropertyDecorator, undefined, [cls.prototype, key]);
   };
-  for (const entry of members.inputs ?? [])
+  (members.inputs ?? []).forEach((entry) => {
     if (typeof entry === 'string') on(Input(), entry);
     else on(Input(entry[1]), entry[0]);
-  for (const entry of members.outputs ?? [])
+  });
+  (members.outputs ?? []).forEach((entry) => {
     if (typeof entry === 'string') on(Output(), entry);
     else on(Output(entry[1]), entry[0]);
-  for (const name of members.signalInputs ?? [])
+  });
+  (members.signalInputs ?? []).forEach((name) => {
     on(Input({ isSignal: true, alias: name, required: false } as never), name);
-  for (const name of members.signalOutputs ?? []) on(Output(name), name);
-  for (const name of members.models ?? []) {
+  });
+  (members.signalOutputs ?? []).forEach((name) => {
+    on(Output(name), name);
+  });
+  (members.models ?? []).forEach((name) => {
     on(Input({ isSignal: true, alias: name, required: false } as never), name);
     on(Output(`${name}Change`), name);
-  }
+  });
 }
 
 /** `<app-button>` the classic way: decorators on fields. */

@@ -75,12 +75,11 @@ describe('URL args in Storybook format', () => {
   });
 
   test('names that reach a prototype or hold unsafe characters are dropped', () => {
-    for (const path of [
-      '__proto__.polluted',
-      'constructor.prototype.polluted',
-      'a.__proto__.polluted',
-    ])
-      expect(parseArgsParam(`${path}:1;ok:1`)).toEqual({ ok: 1 });
+    ['__proto__.polluted', 'constructor.prototype.polluted', 'a.__proto__.polluted'].forEach(
+      (path) => {
+        expect(parseArgsParam(`${path}:1;ok:1`)).toEqual({ ok: 1 });
+      },
+    );
     expect('polluted' in {}).toBe(false);
     expect(parseArgsParam('a%3Cb:1;a.b%3C:1;ok:1')).toEqual({ ok: 1 });
     expect(buildArgsParam({}, { 'a<b': 1, '': 1, o: { 'x"': 1 }, ok: 1 })).toBe('ok:1');

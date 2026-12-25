@@ -77,9 +77,8 @@ const barcodes = (kind: BarcodeKind, values: Arbitrary<string>): Arbitrary<Bars>
 
 /** GS1: from the right, every second digit counts three times, and all of them make a multiple of ten. */
 const withCheck = (digits: string): string => {
-  let sum = 0;
-  for (let i = digits.length - 1, weight = 3; i >= 0; i -= 1, weight = 4 - weight)
-    sum += Number(digits[i]) * weight;
+  const fromRight = digits.split('').toReversed();
+  const sum = fromRight.reduce((all, digit, i) => all + Number(digit) * (i % 2 === 0 ? 3 : 1), 0);
   return `${digits}${String((10 - (sum % 10)) % 10)}`;
 };
 

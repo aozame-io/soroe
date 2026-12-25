@@ -9,6 +9,7 @@ import {
   policiesOf,
 } from '../../../packages/ui/jsx/lib/sandboxPolicy';
 import { setupDom } from '../../dom';
+import { range } from '../../range';
 import {
   around,
   fire,
@@ -60,7 +61,9 @@ describe('the page around it', () => {
     heard['message']?.({ data: { kind: 'here' } });
     expect(posted).toEqual([ORDER]);
     heard['error']?.({});
-    for (let i = 0; i < 200; i += 1) heard['message']?.({ data: i });
+    range(0, 200).forEach((i) => {
+      heard['message']?.({ data: i });
+    });
     expect(sent).toHaveLength(1 + 101 + 1);
     expect(sent.at(-1)).toEqual({ kind: 'flood' });
     expect(isEnded).toBe(true);
@@ -108,7 +111,9 @@ describe('the page around it', () => {
     fire('message', { data: { kind: 'alive' }, source: inner });
     fire('message', { data: { kind: 'alive' }, source: inner });
     expect(kinds()).toEqual(['hello', 'alive']);
-    for (let i = 0; i < 200; i += 1) fire('message', { data: i, source: inner });
+    range(0, 200).forEach((i) => {
+      fire('message', { data: i, source: inner });
+    });
     expect(kinds().at(-1)).toBe('flood');
     expect(document.querySelector('iframe')).toBeNull();
   });
@@ -139,8 +144,9 @@ describe('what the code may do', () => {
       false,
       'n',
     );
-    for (const policy of some)
+    some.forEach((policy) => {
       expect(policy).toContain("'unsafe-eval' https://api.example.com wss://*.example.com:8080;");
+    });
   });
   test('in a page no script but the code runs, unless every address is open', () => {
     const only = `content="script-src 'unsafe-eval'"`;
@@ -160,8 +166,9 @@ describe('what the code may do', () => {
       "'self'",
       '',
     ];
-    for (const origin of wrong)
+    wrong.forEach((origin) => {
       expect(() => policiesOf({ network: [origin] }, false, 'n')).toThrow(TypeError);
+    });
   });
   test('the outer page has the rules before its script, a new nonce each time, and no way to end the script early', () => {
     const html = hostHtml({}, true, '</script><b>');

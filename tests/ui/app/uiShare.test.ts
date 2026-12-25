@@ -167,11 +167,11 @@ describe('ShareImage', () => {
   test('draws only with what a program without a browser knows', () => {
     draw(ui.ShareImage, { title: 'A', description: 'B', siteName: 'C', logo: 'D', picture: 'x' });
     expect(all('[class]')).toEqual([]);
-    for (const el of [one('div'), ...all('div div')]) {
+    [one('div'), ...all('div div')].forEach((el) => {
       // satori: "Expected <div> to have explicit display if it has more than one child node"
       expect(el.style.display).not.toBe('');
       expect(el.getAttribute('style')).not.toMatch(/var\(|calc\(|grid|color-mix/u);
-    }
+    });
     expect(styles().length).toBeGreaterThan(6);
   });
   test('the colors are those of the tokens', async () => {
@@ -186,14 +186,18 @@ describe('ShareImage', () => {
       const raw = new RegExp(`--soroe-${name}: var\\((?<raw>[\\w-]+)\\)`, 'u').exec(css)?.[1];
       return new RegExp(`${raw ?? 'none'}: (?<value>#\\w+);`, 'u').exec(base)?.[1];
     };
-    for (const [css, theme] of [
-      [light, 'light'],
-      [dark, 'dark'],
-    ] as const) {
+    (
+      [
+        [light, 'light'],
+        [dark, 'dark'],
+      ] as const
+    ).forEach(([css, theme]) => {
       const { muted, ...same } = SHARE_COLORS[theme];
       expect(token(css, 'text-muted')).toBe(muted);
       expect(token(css, 'accent')).toBe(SHARE_ACCENTS[theme]);
-      for (const [name, value] of Object.entries(same)) expect(token(css, name)).toBe(value);
-    }
+      Object.entries(same).forEach(([name, value]) => {
+        expect(token(css, name)).toBe(value);
+      });
+    });
   });
 });

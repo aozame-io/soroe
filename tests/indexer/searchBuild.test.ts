@@ -90,8 +90,9 @@ describe('the texts of a catalog', () => {
 
   test('the build writes it, with and without the manifests', async () => {
     const outDir = join(root, 'out');
+    // oxlint-disable-next-line no-restricted-syntax -- 同じフォルダーに順に書き出す
     for (const componentsManifest of [true, false]) {
-      // oxlint-disable-next-line no-await-in-loop -- 同じフォルダーに順に書き出す
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await buildStatic({
         ...options,
         cwd: root,

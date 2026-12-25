@@ -87,23 +87,23 @@ oracle<Step[]>({
         seen.push(diagram);
       },
     });
-    for (const { does, at, by } of steps) {
+    steps.forEach(({ does, at, by }) => {
       const shapes = editor.page().things.filter((thing) => thing.kind === 'shape');
       const id = shapes[at % Math.max(1, shapes.length)]?.id ?? 'nobody';
       if (does === 'choose') editor.select([id]);
       else if (does === 'page') editor.addPage('Next');
       else editor.edit((page) => EDITS[does]?.(page, id, by) ?? page);
-    }
+    });
     const wanted = [...seen];
-    for (const diagram of wanted.toReversed()) {
+    wanted.toReversed().forEach((diagram) => {
       expect(editor.diagram()).toBe(diagram);
       editor.undo();
-    }
+    });
     expect(editor.canUndo()).toBe(false);
-    for (const diagram of wanted) {
+    wanted.forEach((diagram) => {
       expect(editor.diagram()).toBe(diagram);
       editor.redo();
-    }
+    });
     expect(editor.canRedo()).toBe(false);
   },
 });

@@ -78,6 +78,7 @@ import * as ExampleStories from '../src/stories/Example.stories';
 /** node_modules の中（深さ 4 まで）に @oven/bun-* があるか */
 async function hasBunPackage(project: string): Promise<boolean> {
   const glob = new Bun.Glob('**/@oven/bun-*');
+  // oxlint-disable-next-line no-restricted-syntax -- 見つけたところで、残りのフォルダを読まずに抜ける
   for await (const path of glob.scan({
     cwd: join(project, 'node_modules'),
     onlyFiles: false,
@@ -175,15 +176,17 @@ async function check(manager: string, firstFetch: boolean): Promise<string> {
   assertIncludes(index, '"example-button--primary"', 'index');
   assertIncludes(index, '"guides-intro--docs"', 'index');
   await run$`${run} build --out catalog-static`;
-  for (const file of ['catalog-static/index.html', 'catalog-static/index.json']) {
-    if (!(await exists(join(project, file)))) fail(`${file} がありません`);
-  }
+  const built = ['catalog-static/index.html', 'catalog-static/index.json'];
+  const found = await Promise.all(built.map((file) => exists(join(project, file))));
+  const missing = built.filter((_, i) => found[i] !== true);
+  if (missing.length > 0) fail(`${missing.join('、')} がありません`);
   console.log(`ok: ${manager}`);
   return project;
 }
 
 async function main(): Promise<void> {
   let npmProject: string | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- パッケージマネージャーは 1 つずつ。並べるとネットワークを取り合い、ログも混ざる
   for (const [i, manager] of managers.entries()) {
     const project = await check(manager, i === 0);
     if (manager.startsWith('npm') && npmProject === undefined) npmProject = project;

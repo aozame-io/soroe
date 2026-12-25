@@ -56,7 +56,9 @@ async function served(goesAway: boolean, ...messages: unknown[]): Promise<Worker
     },
     exit: () => resolve(undefined),
   });
-  for (const msg of messages) listeners['message']?.(msg);
+  messages.forEach((msg) => {
+    listeners['message']?.(msg);
+  });
   if (goesAway) listeners['disconnect']?.();
   await promise;
   return sent;
@@ -91,8 +93,9 @@ test('stops when asked to, or when the dev server goes away', async () => {
   run.cancel();
   await run.exited;
   expect(sent.at(-1)?.type).toBe('error');
-  for (const stopped of [await served(true, options), await served(false, options, 'cancel')])
+  [await served(true, options), await served(false, options, 'cancel')].forEach((stopped) => {
     expect(stopped.at(-1)?.type).toBe('error');
+  });
 }, 60_000);
 
 test('a build that fails is reported with its message', async () => {

@@ -37,7 +37,7 @@ oracle({
     const corners = [-1, 1].flatMap((i) =>
       [-1, 1].flatMap((j) => [0, -depth].map((z) => [(i * w) / 2, (j * h) / 2, z] as const)),
     );
-    for (const [px, py, pz] of corners) {
+    corners.forEach(([px, py, pz]) => {
       // rotateY, then rotateX, then the division by the distance
       const x1 = px * Math.cos(b) + pz * Math.sin(b);
       const z1 = pz * Math.cos(b) - px * Math.sin(b);
@@ -46,7 +46,7 @@ oracle({
       const k = scale / (1 - z2 / far);
       expect(Math.abs(x1 * k)).toBeLessThanOrEqual(w / 2 + 0.01);
       expect(Math.abs(y2 * k)).toBeLessThanOrEqual(h / 2 + 0.01);
-    }
+    });
   },
 });
 

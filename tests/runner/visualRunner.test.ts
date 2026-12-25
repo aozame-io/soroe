@@ -54,11 +54,11 @@ const statuses = (results: VisualResult[] | undefined): Record<string, string> =
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-visual-run-'));
   await Bun.write(join(dir, 'src/Shots.stories.js'), story('#1f5fd6'));
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
-  }
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

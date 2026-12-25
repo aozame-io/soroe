@@ -53,7 +53,9 @@ export const csf = (parameters: Record<string, unknown> = {}): CsfModule => ({
 
 export const cleanups: (() => void)[] = [];
 afterEach(() => {
-  for (const c of cleanups.splice(0)) c();
+  cleanups.splice(0).forEach((c) => {
+    c();
+  });
   document.body.innerHTML = '';
 });
 

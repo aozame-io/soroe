@@ -65,11 +65,11 @@ function labelFor(html: string): { title: string; rows: Map<string, HTMLElement>
   const label = overlay()?.lastElementChild?.firstElementChild;
   const [title, grid] = [...(label?.children ?? [])];
   const cells = [...(grid?.children ?? [])] as HTMLElement[];
+  // 名前と値が交互に並ぶ
   const rows = new Map<string, HTMLElement>();
-  for (let i = 0; i + 1 < cells.length; i += 2) {
-    const [name, value] = [cells[i], cells[i + 1]];
-    if (name !== undefined && value !== undefined) rows.set(name.textContent, value);
-  }
+  cells.forEach((value, i) => {
+    if (i % 2 === 1) rows.set(cells[i - 1]?.textContent ?? '', value);
+  });
   return {
     title: title?.textContent ?? '',
     rows,
@@ -109,11 +109,11 @@ test('the rows of plain text: colors with a swatch, contrast, and no gap', () =>
 });
 
 test('a gap for flex and grid only; no contrast without text of its own', () => {
-  for (const display of ['flex', 'inline-grid']) {
+  ['flex', 'inline-grid'].forEach((display) => {
     const { rows } = labelFor(`<div style="display: ${display}; gap: 4px"><b>x</b></div>`);
     expect(rows.get('gap')?.textContent).toBe(`4px (${display})`);
     expect(rows.has('Contrast')).toBe(false);
-  }
+  });
 });
 
 test('variables: a swatch for colors only, eight at most, and how many more there are', () => {

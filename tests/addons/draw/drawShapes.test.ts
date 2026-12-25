@@ -86,12 +86,12 @@ describe('the eraser', () => {
   });
 
   test('goes through the inside of a rectangle and an ellipse', () => {
-    for (const kind of ['rectangle', 'ellipse'] as const) {
+    (['rectangle', 'ellipse'] as const).forEach((kind) => {
       const shape = stroke(kind, at(0, 0), at(100, 60));
       expect(touching(shape, at(50, 30))).toBe(false);
       expect(touching(shape, at(50, 60))).toBe(true);
       expect(touching(shape, at(0, 30))).toBe(true);
-    }
+    });
     // The corner of the box is not on the ellipse
     expect(touching(stroke('ellipse', at(0, 0), at(100, 60)), at(0, 0))).toBe(false);
   });

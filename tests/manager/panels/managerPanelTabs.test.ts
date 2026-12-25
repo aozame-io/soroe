@@ -17,8 +17,9 @@ let room = 0;
 beforeAll(async () => {
   await bootManager({ url: '/?path=/story/card--basic', entries: [entry('Card', 'Basic')] });
   Object.defineProperty($('.soroe-panel-tabs'), 'clientWidth', { get: () => room });
-  for (const el of $$(TABS))
+  $$(TABS).forEach((el) => {
     spyOn(el, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 36));
+  });
 });
 
 test('shows every tab, and no button, while there is room', async () => {
@@ -54,9 +55,10 @@ test('lists the tabs that do not fit, and brings the chosen one into the row', a
 
 test('the panel is the tab panel of the chosen tab (WCAG 4.1.2)', async () => {
   room = 2000;
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ選ぶ
   for (const id of ['actions', 'controls']) {
     tab(id).click();
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ選ぶ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await flush();
     const panel = $('[role="tabpanel"]');
     expect(tab(id).getAttribute('aria-controls')).toBe(panel.id);

@@ -42,7 +42,7 @@ function told(steps: readonly Step[]): Told {
   const [messages, notes]: [Told['messages'], Told['notes']] = [[], []];
   const open: number[] = [];
   let frames = 0;
-  for (const [i, { kind, from, to, words }] of steps.entries()) {
+  steps.forEach(({ kind, from, to, words }, i) => {
     const [a, b] = [`p${String(from)}`, `p${String(to)}`];
     const label = `s${String(i)}${' word'.repeat(words)}`;
     const what = KINDS[kind];
@@ -61,7 +61,7 @@ function told(steps: readonly Step[]): Told {
     } else if (what === 'close' && open.pop() !== undefined) lines.push('end');
     else if (what === 'part' && open.length > 0) lines.push('else');
     else if (what === 'on') lines.push(`${words > 4 ? 'de' : ''}activate ${a}`);
-  }
+  });
   return { lines, messages, notes };
 }
 
@@ -129,25 +129,25 @@ oracle({
     expect(sent.map(({ label, from, to }) => [from.on, to.on, label])).toEqual(
       messages.map(({ from, to, label }) => [from, to, label]),
     );
-    for (const [i, { from, to }] of sent.entries()) {
+    sent.forEach(({ from, to }, i) => {
       if (from.on !== to.on) expect(from.point.y).toBeCloseTo(to.point.y, 6);
       const before = sent[i - 1];
       if (before !== undefined) expect(from.point.y).toBeGreaterThan(before.to.point.y);
-      for (const number of messages[i]?.frames ?? []) {
+      (messages[i]?.frames ?? []).forEach((number) => {
         expect(isIn(from.point, frameOf(number))).toBe(true);
         expect(isIn(to.point, frameOf(number))).toBe(true);
-      }
-    }
-    for (const [i, { label, frames: around }] of notes.entries()) {
+      });
+    });
+    notes.forEach(({ label, frames: around }, i) => {
       const box = boxes.get(label);
       if (box === undefined) throw new Error('a note is missing');
       const before = i === 0 ? undefined : boxes.get(notes[i - 1]?.label ?? '');
       if (before !== undefined) expect(box.y).toBeGreaterThanOrEqual(before.y + before.height);
-      for (const number of around) {
+      around.forEach((number) => {
         expect(isIn(box, frameOf(number))).toBe(true);
         const corner = { x: box.x + box.width, y: box.y + box.height };
         expect(isIn(corner, frameOf(number))).toBe(true);
-      }
-    }
+      });
+    });
   },
 });

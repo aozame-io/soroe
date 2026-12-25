@@ -60,11 +60,11 @@ oracle<Typed>({
     });
     expect(value).toBe(head + typed.join('') + tail);
     expect(caret).toBe(head.length + typed.join('').length);
-    for (const _ of typed) {
+    typed.forEach(() => {
       const back = deleting(value, caret, caret);
       if (back === undefined) throw new Error('nothing to delete');
       [value, caret] = edited(value, back);
-    }
+    });
     expect([value, caret]).toEqual([head + tail, head.length]);
     // At the start of the text there is nothing before the caret
     expect(deleting(tail, 0, 0)).toBeUndefined();

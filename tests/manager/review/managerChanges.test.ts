@@ -44,7 +44,9 @@ beforeAll(async () => {
         : undefined,
   });
   await flush();
-  for (const branch of $$('.soroe-branch')) branch.click();
+  $$('.soroe-branch').forEach((branch) => {
+    branch.click();
+  });
   await flush();
 });
 
@@ -65,9 +67,9 @@ describe('change detection', () => {
     expect(statusesParam()).toBe('modified;new');
     expect(toggle().textContent).toBe('Showing new and modified stories');
     expect(toggle().getAttribute('aria-pressed')).toBe('true');
-    for (const branch of $$('.soroe-branch')) {
+    $$('.soroe-branch').forEach((branch) => {
       if (branch.closest('li')?.getAttribute('aria-expanded') === 'false') branch.click();
-    }
+    });
     await flush();
     expect(shown().toSorted()).toEqual(['badge--basic', 'button--primary', 'button--secondary']);
     // with the modified filter on, modified rows show their mark too

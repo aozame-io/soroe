@@ -99,12 +99,12 @@ test('the config hides each tool by its id', () => {
     'open-in-editor': 'Open in editor',
     addons: 'Toggle addons panel',
   };
-  for (const [id, name] of Object.entries(ids)) {
+  Object.entries(ids).forEach(([id, name]) => {
     registry.setConfig({ toolbar: { [id]: { hidden: true } } });
     bar();
     expect(names()).toEqual(Object.values(ids).filter((other) => other !== name));
     registry.setConfig({ toolbar: { [id]: { hidden: false } } });
-  }
+  });
 });
 
 test('the sidebar button is pressed only while the sidebar can be seen', () => {

@@ -57,10 +57,11 @@ describe('the button', () => {
   });
   test('each reason has its words, and the app is told', async () => {
     const onError = mock<(error: string) => void>(() => undefined);
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ描いて読む
     for (const ask of [failing(1), failing(2), failing(3), undefined]) {
       geolocation(ask);
       draw(ui.LocationButton, { onLocate: () => undefined, onError });
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ描いて読む
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await press();
       expect(alerts()).toHaveLength(1);
       clear();

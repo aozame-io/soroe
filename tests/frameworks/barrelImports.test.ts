@@ -68,10 +68,10 @@ const LEFT_ALONE = {
   'the name is not there': { index: "export { b } from './a.js';" },
   'two files have the name': { index: "export * from './a.js';\nexport * from './b.js';" },
 };
-for (const [why, { index, sideEffects = false }] of Object.entries<{
+Object.entries<{
   index?: string;
   sideEffects?: unknown;
-}>(LEFT_ALONE))
+}>(LEFT_ALONE).forEach(([why, { index, sideEffects = false }]) => {
   test(`left alone: ${why}`, async () => {
     const name = why.replaceAll(' ', '-');
     const lib = await pkg(
@@ -86,6 +86,7 @@ for (const [why, { index, sideEffects = false }] of Object.entries<{
     const code = `import { a } from '${name}';`;
     expect(lib.run(code)).toBe(code);
   });
+});
 
 test('only the imports a module starts with are touched', async () => {
   const lib = await pkg('top', {

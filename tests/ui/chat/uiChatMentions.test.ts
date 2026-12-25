@@ -74,7 +74,7 @@ describe('mentions', () => {
     field().setSelectionRange(4, 4);
     field().dispatchEvent(new Event('input', { bubbles: true }));
     // The list is drawn without a frame in between, as for somebody who types fast on a busy page
-    // oxlint-disable-next-line no-await-in-loop -- one step at a time, until it is drawn
+    // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- one step at a time, until it is drawn
     for (let i = 0; i < 20 && options().length === 0; i += 1) await Promise.resolve();
     expect(options()).toEqual(['Ada Lovelace', 'Grace Hopper']);
     const down = await press('ArrowDown');

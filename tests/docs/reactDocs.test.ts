@@ -155,7 +155,9 @@ describe('useOf', () => {
     });
     await page({ content: attached(() => jsx(() => tryOf('story', ['meta']), {})) });
     expect(errors).toHaveLength(5);
-    for (const e of errors.slice(0, 3)) expect(e).toContain('No CSF file attached');
+    errors.slice(0, 3).forEach((e) => {
+      expect(e).toContain('No CSF file attached');
+    });
     expect(errors[3]).toContain("Unexpected 'of' value");
     expect(errors[4]).toContain("resolved to a 'story' type");
   });

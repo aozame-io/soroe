@@ -123,7 +123,9 @@ describe('Dice in motion', () => {
   let frames: FrameRequestCallback[] = [];
   /** Goes to a moment, in ms. */
   const go = async (now: number): Promise<void> => {
-    for (const frame of frames.splice(0)) frame(now);
+    frames.splice(0).forEach((frame) => {
+      frame(now);
+    });
     await flush(SETTLED);
   };
   const faces = (): string[] => all('svg > g > g').map((el) => el.getAttribute('transform') ?? '');

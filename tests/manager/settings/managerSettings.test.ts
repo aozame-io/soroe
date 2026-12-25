@@ -181,12 +181,12 @@ describe('sidebar menu', () => {
   };
 
   test('the Language and Theme entries open their pages', () => {
-    for (const title of ['Language', 'Theme']) {
+    ['Language', 'Theme'].forEach((title) => {
       open();
       item(title).click();
       expect(path()).toBe(`/settings/${title.toLowerCase()}`);
       expect($('.soroe-settings h1').textContent).toBe(title);
-    }
+    });
     api?.closeSettings();
   });
 

@@ -83,13 +83,13 @@ test('asks for the story once, and again after it was drawn again', () => {
   answer({});
   expect(draw().textContent).toContain('Target: widely available');
   expect(draw().textContent).toContain('Everything in the HTML and CSS meets the target.');
-  for (const again of [() => listeners['storyRendered']?.(), () => button('Rerun').click()]) {
+  [() => listeners['storyRendered']?.(), () => button('Rerun').click()].forEach((again) => {
     sent = [];
     again();
     expect(draw().textContent).toBe('Checking the story…');
     expect(sent).toEqual([['soroe/baseline/check', 'tip--a']]);
     answer({});
-  }
+  });
   storyId = 'tip--b';
   expect(draw().textContent).toBe('Checking the story…');
   listeners[RESULT]?.(storyId, 'Error: no data');

@@ -14,21 +14,23 @@ describe('bunDist.json', () => {
       readFileSync(join(import.meta.dir, '../..', 'package.json'), 'utf8'),
     );
     expect(pkg).toHaveProperty('packageManager', `bun@${dist.version}`);
-    for (const [platform, arch, musl] of [
-      ['linux', 'x64', false],
-      ['linux', 'x64', true],
-      ['linux', 'arm64', false],
-      ['linux', 'arm64', true],
-      ['darwin', 'arm64', false],
-      ['darwin', 'x64', false],
-      ['win32', 'x64', false],
-      ['win32', 'arm64', false],
-      ['android', 'arm64', false],
-      ['freebsd', 'x64', false],
-    ] as const) {
+    (
+      [
+        ['linux', 'x64', false],
+        ['linux', 'x64', true],
+        ['linux', 'arm64', false],
+        ['linux', 'arm64', true],
+        ['darwin', 'arm64', false],
+        ['darwin', 'x64', false],
+        ['win32', 'x64', false],
+        ['win32', 'arm64', false],
+        ['android', 'arm64', false],
+        ['freebsd', 'x64', false],
+      ] as const
+    ).forEach(([platform, arch, musl]) => {
       const first = platformPackages(platform, arch, musl)[0] ?? '';
       expect(dist.packages[first]?.integrity).toStartWith('sha512-');
-    }
+    });
   });
 
   test('package.json lists every bun package as an optional peer with the engines range', () => {
@@ -36,11 +38,11 @@ describe('bunDist.json', () => {
     const pkg: unknown = JSON.parse(
       readFileSync(join(import.meta.dir, '../..', 'package.json'), 'utf8'),
     );
-    for (const name of Object.keys(dist.packages)) {
+    Object.keys(dist.packages).forEach((name) => {
       expect(pkg).toHaveProperty(['peerDependencies', name], `>=${dist.version}`);
       expect(pkg).toHaveProperty(['engines', 'bun'], `>=${dist.version}`);
       expect(pkg).toHaveProperty(['peerDependenciesMeta', name, 'optional'], true);
-    }
+    });
     // npm installs optionalDependencies by default: no bun package may be one (80 MB)
     const optional = Object.keys(
       (pkg as { optionalDependencies?: object }).optionalDependencies ?? {},

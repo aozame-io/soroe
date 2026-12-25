@@ -31,9 +31,10 @@ oracle<Record<string, Uint8Array>>({
   ],
   async check(files) {
     const zip = openZip(packedZip(files));
-    for (const [part, bytes] of Object.entries(files))
-      // oxlint-disable-next-line no-await-in-loop -- a few parts
-      expect([...(await zip.bytes(part))]).toEqual([...bytes]);
+    const read = await Promise.all(Object.keys(files).map((part) => zip.bytes(part)));
+    expect(read.map((bytes) => bytes.toHex())).toEqual(
+      Object.values(files).map((bytes) => bytes.toHex()),
+    );
   },
 });
 
@@ -57,7 +58,8 @@ oracle<Damaged>({
     packed[at % packed.length] = to;
     try {
       const zip = openZip(packed.slice(0, packed.length - cut));
-      for (const part of Object.keys(files)) if (zip.has(part)) await zip.bytes(part);
+      const kept = Object.keys(files).filter((part) => zip.has(part));
+      await Promise.all(kept.map((part) => zip.bytes(part)));
     } catch (error) {
       expect(error).toBeInstanceOf(OfficeError);
     }

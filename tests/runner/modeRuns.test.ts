@@ -86,11 +86,11 @@ beforeAll(async () => {
     join(dir, 'node_modules/@soroe/addon-a11y'),
   );
   await Bun.write(join(dir, 'src/Modes.stories.js'), stories);
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
-  }
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

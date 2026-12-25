@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'bun:test';
 
 import { createConsoleCapture } from '../../src/client/preview/consoleCapture';
+import { range } from '../range';
 
 const { warn, error } = console;
 const limit = Error.stackTraceLimit;
@@ -33,7 +34,9 @@ test('keeps the warnings and errors written between two calls, each message once
   expect(passed.length).toBe(5);
 
   const second = capture();
-  for (let i = 0; i < 30; i += 1) console.warn(`message ${String(i)}`);
+  range(0, 30).forEach((i) => {
+    console.warn(`message ${String(i)}`);
+  });
   expect(second.length).toBe(20);
   expect(first.length).toBe(3);
 });

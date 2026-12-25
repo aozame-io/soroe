@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, jest, mock, test } from 'bun:t
 
 import { jsx } from '../../../vendor/preact';
 import { flush } from '../../dom';
+import { range } from '../../range';
 import { all, draw, one } from '../../stage';
 import {
   angle,
@@ -116,10 +117,10 @@ describe('under the hand', () => {
     // It is on its way, and swings a little beyond
     expect(angle('y')).toBeLessThan(60);
     const seen: number[] = [];
-    for (let i = 0; i < 180; i += 1) {
+    range(0, 180).forEach(() => {
       run(1);
       seen.push(angle('y'));
-    }
+    });
     expect(Math.max(...seen)).toBeGreaterThan(181);
     expect(Math.max(...seen)).toBeLessThan(230);
     expect(angle('y')).toBe(180);

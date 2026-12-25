@@ -134,11 +134,11 @@ test('side by side draws both at half the size, and the difference at full size'
   button('Side by side').click();
   await flush();
   expect($$('[role="slider"]')).toEqual([]);
-  for (const f of [canvas, frame()]) {
+  [canvas, frame()].forEach((f) => {
     expect(f?.style.width).toBe('100%');
     expect(f?.style.height).toBe('200%');
     expect(f?.style.transform).toBe('scale(0.5)');
-  }
+  });
   expect(location.search).toContain('compare=side');
   button('Difference').click();
   await flush();
@@ -173,11 +173,11 @@ test('the scroll position goes from one version to the other', async () => {
 });
 
 test('a frame that loads, also again, starts at the shared scroll position', () => {
-  for (const f of [$('#storybook-preview-iframe'), frame()]) {
+  [$('#storybook-preview-iframe'), frame()].forEach((f) => {
     booted.preview.posted.length = 0;
     f?.dispatchEvent(new Event('load'));
     expect(booted.preview.posted).toEqual([{ soroeScroll: { x: 0, y: 120 } }]);
-  }
+  });
 });
 
 test('the button ends the comparison, and the next one opens the last view', async () => {

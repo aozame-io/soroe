@@ -24,30 +24,34 @@ function idOrNull(title: string, name: string): string | null {
 
 describe(`the same answers as Storybook ${answers.storybook}`, () => {
   test('story ids', () => {
-    for (const [title, name, id] of answers.ids)
+    answers.ids.forEach(([title, name, id]) => {
       expect({ title, name, id: idOrNull(title, name) }).toEqual({ title, name, id });
+    });
   });
 
   test('story names from export names', () => {
-    for (const [key, name] of answers.names)
+    answers.names.forEach(([key, name]) => {
       expect({ key, name: storyNameFromExport(key) }).toEqual({ key, name });
+    });
   });
 
   test('tags, with `!tag` removing one', () => {
-    for (const [tags, answer] of answers.tags)
+    answers.tags.forEach(([tags, answer]) => {
       expect({ tags, answer: combineTags(...tags) }).toEqual({ tags, answer });
+    });
   });
 
   test('titles, written or from the path, behind the titlePrefix', () => {
-    for (const { answer, ...input } of answers.titles)
+    answers.titles.forEach(({ answer, ...input }) => {
       expect({
         ...input,
         answer: titleOf(input.file, [toTitleSpec(input.stories)], input.title),
       }).toEqual({ ...input, answer });
+    });
   });
 
   test('storySort', () => {
-    for (const { answer, ...input } of answers.sorts) {
+    answers.sorts.forEach(({ answer, ...input }) => {
       const entries = input.entries.map(({ title, name, file }, i): IndexEntry => ({
         id: String(i),
         title,
@@ -59,6 +63,6 @@ describe(`the same answers as Storybook ${answers.storybook}`, () => {
       }));
       const sorted = sortEntries(entries, input.sort, answers.files).map((e) => Number(e.id));
       expect({ ...input, answer: sorted }).toEqual({ ...input, answer });
-    }
+    });
   });
 });

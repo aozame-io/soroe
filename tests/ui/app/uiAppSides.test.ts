@@ -11,7 +11,9 @@ let isNarrow = false;
 const watchers = new Set<() => void>();
 function resizeTo(narrow: boolean): void {
   isNarrow = narrow;
-  for (const tell of watchers) tell();
+  watchers.forEach((tell) => {
+    tell();
+  });
 }
 beforeEach(() => {
   isNarrow = false;

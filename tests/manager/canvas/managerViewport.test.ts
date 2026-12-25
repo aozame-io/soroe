@@ -62,19 +62,21 @@ describe('device frame', () => {
     // The story keeps its size, and the global says nothing about the frame
     expect(size()).toBe('402px 874px');
     expect(viewport()).toEqual({ value: 'iphone17', isRotated: false });
-    for (const [id, kind] of [
-      ['iphone14', 'notch'],
-      ['iphoneSE3', 'home'],
-      ['pixel10', 'punch'],
-      ['ipadpro11m4', 'tablet'],
-      ['macbookair13', 'laptop'],
-      ['monitorfhd', 'monitor'],
-    ] as const) {
+    (
+      [
+        ['iphone14', 'notch'],
+        ['iphoneSE3', 'home'],
+        ['pixel10', 'punch'],
+        ['ipadpro11m4', 'tablet'],
+        ['macbookair13', 'laptop'],
+        ['monitorfhd', 'monitor'],
+      ] as const
+    ).forEach(([id, kind]) => {
       pick(toolSelectOf('Viewport'), id);
       expect(art()?.dataset['device']).toBe(kind);
       button('Rotate viewport').click();
       expect(art()).not.toBeNull();
-    }
+    });
     pick(toolSelectOf('Viewport'), '');
     expect(art()).toBeNull();
     pick(toolSelectOf('Viewport'), 'iphone17');

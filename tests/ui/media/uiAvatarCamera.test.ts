@@ -31,14 +31,17 @@ beforeEach(() => {
     configurable: true,
     value: async () => undefined,
   });
-  for (const [name, value] of [
-    ['videoWidth', 640],
-    ['videoHeight', 480],
-  ] as const)
+  (
+    [
+      ['videoWidth', 640],
+      ['videoHeight', 480],
+    ] as const
+  ).forEach(([name, value]) => {
     Object.defineProperty(HTMLVideoElement.prototype, name, {
       configurable: true,
       get: () => value,
     });
+  });
 });
 afterEach(async () => {
   clear();
@@ -47,8 +50,9 @@ afterEach(async () => {
   await flush(60);
   fakes.restore();
   Reflect.deleteProperty(navigator, 'mediaDevices');
-  for (const name of ['play', 'videoWidth', 'videoHeight'])
+  ['play', 'videoWidth', 'videoHeight'].forEach((name) => {
     Reflect.deleteProperty(HTMLVideoElement.prototype, name);
+  });
 });
 
 const show = async (props: Partial<Parameters<typeof ui.AvatarUpload>[0]> = {}): Promise<void> => {
@@ -139,14 +143,14 @@ describe('the camera', () => {
 });
 
 test('cutting a picture and setting an avatar have their words in each language', () => {
-  for (const words of [en, ja, zhHans]) {
+  [en, ja, zhHans].forEach((words) => {
     expect(words.cropNow('150%', '90°', false)).toContain('150%');
     expect(words.cropNow('150%', '90°', true).length).toBeGreaterThan(
       words.cropNow('150%', '90°', false).length,
     );
     expect(words.cannotOpen('HEIC')).toContain('HEIC');
     expect(words.tooLarge('5 MB')).toContain('5 MB');
-  }
+  });
   expect(ja.cropNow('150%', '90°', true)).toBe('150%、90°、左右反転');
   expect(zhHans.cannotOpen('HEIC')).toBe(
     '此浏览器无法打开 HEIC 图片。请选择 JPEG、PNG 或 WebP 文件。',

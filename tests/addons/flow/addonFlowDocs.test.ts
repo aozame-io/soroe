@@ -134,8 +134,9 @@ const section = (): Element | null => document.querySelector('article > section'
 const shows = async (page = docs, parameters = {}): Promise<void> => {
   runDocsHooks(page, parameters);
   // Its code is loaded first
+  // oxlint-disable-next-line no-restricted-syntax -- polls
   for (let i = 0; i < 50 && section() === null; i += 1)
-    // oxlint-disable-next-line no-await-in-loop -- polls
+    // oxlint-disable-next-line no-await-in-loop -- as above
     await flush(5);
 };
 

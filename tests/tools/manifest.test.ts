@@ -143,7 +143,9 @@ import Badge from './Badge.vue';
     const config = await loadConfig(fixture);
     const { index } = await buildIndex(config);
     const broken = structuredClone(index);
-    for (const e of Object.values(broken.entries)) e.importPath = './src/Missing.stories.tsx';
+    Object.values(broken.entries).forEach((e) => {
+      e.importPath = './src/Missing.stories.tsx';
+    });
     const files = await buildManifests(config, broken);
     const components = parse(files.get(COMPONENTS_MANIFEST));
     expect(pick(components, 'components', 'components-button', 'error', 'message')).toContain(

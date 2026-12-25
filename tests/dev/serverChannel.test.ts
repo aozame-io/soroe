@@ -107,7 +107,7 @@ describe('in the dev server', () => {
       of,
       /** The first `n` messages of a kind. */
       wait: async (type: string, n = 1): Promise<Message[]> => {
-        // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+        // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- ポーリングなので順番に待つ
         for (let i = 0; i < 200 && of(type).length < n; i += 1) await Bun.sleep(5);
         return of(type);
       },

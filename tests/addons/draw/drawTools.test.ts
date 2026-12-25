@@ -177,10 +177,10 @@ test('the tail of the laser is thinner and fainter the older it is, and a hand h
   expect([number(older, 'x1'), number(older, 'x2')]).toEqual([10, 30]);
   expect([number(newer, 'x1'), number(newer, 'x2')]).toEqual([30, 60]);
   const size = number(only('[data-laser] circle'), 'r');
-  for (const name of ['stroke-width', 'stroke-opacity']) {
+  ['stroke-width', 'stroke-opacity'].forEach((name) => {
     expect(number(older, name)).toBeGreaterThan(0);
     expect(number(older, name)).toBeLessThan(number(newer, name));
-  }
+  });
   // Never wider than the dot, never as strong as the dot
   expect(number(newer, 'stroke-width')).toBeLessThanOrEqual(size * 2);
   expect(number(newer, 'stroke-width')).toBeGreaterThan(size);

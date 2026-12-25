@@ -32,16 +32,17 @@ describe('an area that is busy', () => {
     expect(one('[role="status"]').textContent).toBe('Saving');
     one('#save').click();
     expect(onClick).not.toHaveBeenCalled();
-    for (const type of BLOCKED) {
+    BLOCKED.forEach((type) => {
       const init = type === 'keydown' ? { key: 'a' } : {};
       expect([type, fire(one('#save'), type, init).defaultPrevented]).toEqual([type, true]);
-    }
+    });
   });
   test('lets the focus move on, and Escape reach what is around it', async () => {
     draw(ui.BusyArea, { busy: true, children: form(nothing) });
     await flush(60);
-    for (const key of ['Tab', 'Escape', 'F6'])
+    ['Tab', 'Escape', 'F6'].forEach((key) => {
       expect([key, fire(one('#save'), 'keydown', { key }).defaultPrevented]).toEqual([key, false]);
+    });
     expect(fire(one('#save'), 'keydown', { key: 'Enter' }).defaultPrevented).toBe(true);
     // Events it does not know change nothing, and go on
     expect(fire(one('#save'), 'focusin').defaultPrevented).toBe(false);

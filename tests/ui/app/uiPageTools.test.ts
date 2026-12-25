@@ -224,8 +224,9 @@ describe('how the page looks', () => {
     );
     if (!(select instanceof HTMLSelectElement)) throw new Error(`no ${label}`);
     select.value = value;
-    for (const type of ['input', 'change'])
+    ['input', 'change'].forEach((type) => {
       select.dispatchEvent(new Event(type, { bubbles: true }));
+    });
     await flush();
   };
   const isDark = (): boolean => matchMedia('(prefers-color-scheme: dark)').matches;

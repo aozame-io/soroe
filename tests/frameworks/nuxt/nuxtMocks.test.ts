@@ -177,8 +177,9 @@ describe('#app route, navigation and state', () => {
     router.back();
     router.forward();
     router.go(-1);
-    for (const hook of [router.beforeEach, router.afterEach, router.beforeResolve, router.onError])
+    [router.beforeEach, router.afterEach, router.beforeResolve, router.onError].forEach((hook) => {
       hook()();
+    });
     await router.isReady();
     expect(router.getRoutes()).toEqual([]);
     expect(router.hasRoute()).toBe(false);

@@ -50,15 +50,15 @@ oracle<Part[]>({
   check(all) {
     const expected: (string | { source: string; kind: FormulaKind })[] = [];
     let between = '';
-    for (const part of all) {
+    all.forEach((part) => {
       if (part.signs === 'none') {
         between += part.inside;
-        continue;
+        return;
       }
       if (between !== '') expected.push(between);
       between = '';
       expected.push({ source: part.inside, kind: KINDS[part.signs] });
-    }
+    });
     if (between !== '') expected.push(between);
     const found = splitAtFormulas(all.map(written).join(''));
     expect(

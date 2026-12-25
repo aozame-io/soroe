@@ -146,11 +146,12 @@ describe('save from controls', () => {
       },
     ]);
     // what the preview could not send whole: writing it would lose the rest
+    // oxlint-disable-next-line no-restricted-syntax -- 保存のたびに出る知らせを順に見る
     for (const lost of [/a/u, ['[Circular]'], { list: '[…]' }, Array.from({ length: 100 })]) {
       $('.soroe-toast').textContent = '';
       prepare({ ...INITIAL, size: lost });
       click('Update story');
-      // oxlint-disable-next-line no-await-in-loop -- 保存のたびに出る知らせを順に見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await waitFor(() => $('.soroe-toast').textContent.includes('Cannot save arg "size"'));
     }
     expect(sent).toHaveLength(1);

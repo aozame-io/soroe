@@ -38,7 +38,7 @@ beforeAll(() => {
 
 /** Waits (up to 2 s) until `check` passes. */
 async function until(check: () => boolean): Promise<void> {
-  // oxlint-disable-next-line no-await-in-loop -- 待つのは 1 つずつ（ポーリング）
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 待つのは 1 つずつ（ポーリング）
   for (let i = 0; i < 100 && !check(); i += 1) await flush();
   expect(check()).toBe(true);
 }

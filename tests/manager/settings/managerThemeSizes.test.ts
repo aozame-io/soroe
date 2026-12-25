@@ -44,15 +44,17 @@ describe('theme of the catalog UI', () => {
       }),
     });
     await flush();
-    for (const part of ['--soroe-text-m: 16px', '--soroe-space-m: 10px', '--soroe-radius-s: 9px'])
+    ['--soroe-text-m: 16px', '--soroe-space-m: 10px', '--soroe-radius-s: 9px'].forEach((part) => {
       expect(style()).toContain(part);
+    });
     expect(style()).toContain('--soroe-control-m: 32px');
 
     await pick('Dark');
     expect(mode()).toBe('dark');
     expect(style()).not.toContain('#fedcba');
-    for (const part of ['--soroe-text-m: 16px', '--soroe-space-m: 10px', '--soroe-radius-s: 9px'])
+    ['--soroe-text-m: 16px', '--soroe-space-m: 10px', '--soroe-radius-s: 9px'].forEach((part) => {
       expect(style()).toContain(part);
+    });
 
     addons.setConfig({ theme: create({ base: 'light', brandTitle: 'Acme UI' }) });
     await flush();

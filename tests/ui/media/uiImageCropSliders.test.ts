@@ -42,8 +42,9 @@ describe('the sliders', () => {
     await show({ file: wide });
     const go = async (tilts: readonly number[]): Promise<number[]> => {
       const rotations: number[] = [];
+      // oxlint-disable-next-line no-restricted-syntax -- スライダーを順に動かす
       for (const tilt of tilts) {
-        // oxlint-disable-next-line no-await-in-loop -- スライダーを順に動かす
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await slide('Straighten', tilt);
         expect(value('Straighten')).toBe(String(tilt));
         rotations.push(Math.round(now().state.crop.rotation * 1e9) / 1e9);

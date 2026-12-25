@@ -34,8 +34,9 @@ describe('scaleSize', () => {
   });
 
   test('the browser font size leaves everything else to the root element', () => {
-    for (const value of ['1.5rem', '14px', 'inherit', 'larger', 'var(--rem)', 'var(--px)'])
+    ['1.5rem', '14px', 'inherit', 'larger', 'var(--rem)', 'var(--px)'].forEach((value) => {
       expect(size(value, large)).toBe(value);
+    });
     expect(size('16px', large, true)).toBe('16px');
     expect(size('var(--px)', large, true)).toBe('var(--px)');
   });
@@ -48,8 +49,9 @@ describe('scaleSize', () => {
     expect(size('var(--none, 12px)', all)).toBe('calc((var(--none, 12px)) * 2)');
     // rem already grows with the root element, so only a part of the variable may
     expect(size('var(--both)', all)).toBe('clamp(1rem, calc(2vw * 2), calc(20px * 2))');
-    for (const value of ['1.5rem', '1.2em', 'var(--rem)', 'var(--loop)', '1.4'])
+    ['1.5rem', '1.2em', 'var(--rem)', 'var(--loop)', '1.4'].forEach((value) => {
       expect(size(value, all)).toBe(value);
+    });
   });
 });
 

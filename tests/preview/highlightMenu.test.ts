@@ -36,11 +36,14 @@ beforeAll(() => {
         : Reflect.apply(matches, this, [selector]);
     },
   });
-  for (const [name, value] of [
-    ['scrollX', scroll.x],
-    ['scrollY', scroll.y],
-  ] as const)
+  (
+    [
+      ['scrollX', scroll.x],
+      ['scrollY', scroll.y],
+    ] as const
+  ).forEach(([name, value]) => {
     Object.defineProperty(globalThis, name, { configurable: true, value });
+  });
   connectBridge({
     post: () => undefined,
     navigate: () => undefined,

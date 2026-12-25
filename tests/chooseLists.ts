@@ -34,9 +34,10 @@ export const get = (selector: string): HTMLElement => {
 };
 export const input = (): HTMLInputElement => get('input[role="combobox"]') as HTMLInputElement;
 export const press = async (el: Element, ...keys: string[]): Promise<void> => {
+  // oxlint-disable-next-line no-restricted-syntax -- キーは順に押す
   for (const key of keys) {
     el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-    // oxlint-disable-next-line no-await-in-loop -- キーは順に押す
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await flush(60);
   }
 };

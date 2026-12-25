@@ -151,8 +151,8 @@ describe('a combobox', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
   // `null` is what a `useState` for the error often starts with
-  for (const error of [undefined, null, false, ''])
-    for (const name of ['ComboBox', 'MultiSelect'] as const)
+  [undefined, null, false, ''].forEach((error) => {
+    (['ComboBox', 'MultiSelect'] as const).forEach((name) => {
       test(`without an error (${JSON.stringify(error)}), Enter on nothing in a ${name} is left to the form`, async () => {
         const onRetry = mock();
         const load = { ...props, error, onRetry };
@@ -168,6 +168,8 @@ describe('a combobox', () => {
         expect(enter.defaultPrevented).toBe(false);
         expect(onRetry).not.toHaveBeenCalled();
       });
+    });
+  });
 });
 
 describe('a rich select', () => {

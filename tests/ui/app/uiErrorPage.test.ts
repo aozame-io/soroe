@@ -14,12 +14,14 @@ afterEach(clear);
 
 describe('the words of a kind', () => {
   test('each kind has a title and a text in every language, and no two kinds say the same', () => {
-    for (const words of [en, ja, zhHans]) {
+    [en, ja, zhHans].forEach((words) => {
       expect(Object.keys(words.errors).toSorted()).toEqual([...ERROR_KINDS].toSorted());
       const titles = ERROR_KINDS.map((kind) => words.errors[kind].title);
       expect(new Set(titles).size).toBe(ERROR_KINDS.length);
-      for (const kind of ERROR_KINDS) expect(words.errors[kind].text.length).toBeGreaterThan(5);
-    }
+      ERROR_KINDS.forEach((kind) => {
+        expect(words.errors[kind].text.length).toBeGreaterThan(5);
+      });
+    });
   });
   test('with nothing given, the page says the words of the kind under one heading', () => {
     draw(ui.ErrorPage, { kind: 'notFound' as const });
@@ -90,23 +92,23 @@ describe('what the app gives', () => {
 
 describe('the drawings', () => {
   test('each kind has one, hidden from screen readers, with as many shapes as its data', () => {
-    for (const kind of ERROR_KINDS) {
+    ERROR_KINDS.forEach((kind) => {
       draw(ui.ErrorArt, { kind });
       const svg = one('svg');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
       expect(svg.getAttribute('viewBox')).toBe('0 0 160 120');
       expect(svg.children.length).toBe(ERROR_ART[kind].length);
       clear();
-    }
+    });
   });
   test('as text, a drawing has the same shapes, colors from the tokens, and nothing to escape', () => {
-    for (const kind of ERROR_KINDS) {
+    ERROR_KINDS.forEach((kind) => {
       const text = errorArtSvg(kind);
       expect(text.startsWith('<svg viewBox="0 0 160 120" width="160" height="120"')).toBe(true);
       expect(text.match(/<(?:rect|circle|path|line) /gu)?.length).toBe(ERROR_ART[kind].length);
       expect(text).toContain('aria-hidden="true"');
       expect(text).not.toMatch(/undefined|&/u);
-    }
+    });
     expect(errorArtSvg('offline', 'art')).toContain('<svg class="art" ');
     expect(errorArtSvg('offline')).toContain('stroke-linecap:round');
     expect(errorArtSvg('notFound')).toContain('fill:var(--soroe-accent)');

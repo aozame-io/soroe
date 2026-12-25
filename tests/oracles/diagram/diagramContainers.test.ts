@@ -90,34 +90,38 @@ function drawn(input: Input): { diagram: Diagram; page: Page } {
 /** Everything that is seen, as numbers in one order: corners, sizes, turns and the points of the line. */
 function places(page: Page): Map<string, number[]> {
   const { placed, lines } = sceneOf(page, { measure: guessed, live: false });
-  const found = new Map<string, number[]>();
-  for (const [id, { box, rotation }] of placed)
-    found.set(id, [
-      box.x,
-      box.y,
-      box.width,
-      box.height,
-      // 360° is 0°
-      Math.cos((rotation * Math.PI) / 180),
-      Math.sin((rotation * Math.PI) / 180),
-    ]);
-  for (const [id, { points }] of lines)
+  const found = new Map<string, number[]>(
+    [...placed].map(([id, { box, rotation }]) => [
+      id,
+      [
+        box.x,
+        box.y,
+        box.width,
+        box.height,
+        // 360° is 0°
+        Math.cos((rotation * Math.PI) / 180),
+        Math.sin((rotation * Math.PI) / 180),
+      ],
+    ]),
+  );
+  lines.forEach(({ points }, id) => {
     found.set(
       id,
       points.flatMap(({ x, y }) => [x, y]),
     );
+  });
   return found;
 }
 function expectSame(now: Page, before: Page): void {
   const [is, was] = [places(now), places(before)];
   expect([...is.keys()].toSorted()).toEqual([...was.keys()].toSorted());
-  for (const [id, numbers] of was) {
+  was.forEach((numbers, id) => {
     const others = is.get(id) ?? [];
     expect(others).toHaveLength(numbers.length);
     numbers.forEach((number, i) => {
       expect(others[i]).toBeCloseTo(number, 1);
     });
-  }
+  });
 }
 const parentOf = (page: Page, id: string): string | undefined =>
   page.things.find((thing) => thing.id === id)?.parent;

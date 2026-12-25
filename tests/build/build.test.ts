@@ -57,7 +57,9 @@ test('static build produces a self-contained catalog', async () => {
   const index = await Bun.file(join(outDir, 'index.html')).text();
   const refs = [...`${iframe}${index}`.matchAll(/(?:href|src)="\.\/([^"]+)"/gu)].map((m) => m[1]);
   expect(refs.length).toBeGreaterThanOrEqual(4);
-  for (const ref of refs) expect(res.files).toContain(ref ?? '');
+  refs.forEach((ref) => {
+    expect(res.files).toContain(ref ?? '');
+  });
   // the preview's own styles and the CSS it imports are one bundled stylesheet,
   // with the CSS of the lazily loaded stories, which is not downloaded a second time
   expect(iframe).toMatch(/<script type="module" crossorigin src="\.\/assets\/iframe-\w+\.js">/u);

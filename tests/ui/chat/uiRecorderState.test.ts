@@ -3,6 +3,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 
 import type { Capture, Recording } from '../../../packages/ui/jsx/index';
 import { flush, setupDom } from '../../dom';
+import { range } from '../../range';
 import { all, clear, draw, one } from '../../stage';
 import { standIn } from '../../standInMic';
 
@@ -50,8 +51,9 @@ describe('a microphone that gives nothing', () => {
   });
   test('each reason has its words', async () => {
     const shown: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ描いて読む
     for (const name of ['NotFoundError', 'NotReadableError', 'Other']) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ描いて読む
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await recorder({ capture: refused(name) });
       // oxlint-disable-next-line no-await-in-loop -- 同上
       await press(main());
@@ -147,7 +149,9 @@ describe('recording as state, for an app that draws its own', () => {
     const { now } = own({ capture: mic.capture });
     now().start();
     await flush(40);
-    for (let at = 0; at < 205; at += 1) mic.asked[0]?.onLevel?.(at / 1000, at / 20);
+    range(0, 205).forEach((at) => {
+      mic.asked[0]?.onLevel?.(at / 1000, at / 20);
+    });
     await flush(40);
     expect(now().levels).toHaveLength(200);
     expect([now().levels[0], now().levels.at(-1), now().seconds]).toEqual([0.005, 0.204, 10.2]);

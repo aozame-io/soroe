@@ -57,12 +57,12 @@ oracle({
     const lists = { x: items(inList('x')), y: items(inList('y')), z: items(inList('z')) };
     const after = moveBetween(lists, { ids, to: { list: to, index: at } });
     expect(Object.keys(after)).toEqual([...LISTS]);
-    for (const list of LISTS) {
+    LISTS.forEach((list) => {
       const stay = inList(list).filter((id) => to === 'elsewhere' || !ids.includes(id));
       const isGoal = list === to;
       const goal = [...stay.slice(0, at), ...(isGoal ? ids : []), ...stay.slice(at)];
       expect(idsOf(after[list])).toBe(goal.join(''));
-    }
+    });
   },
 });
 

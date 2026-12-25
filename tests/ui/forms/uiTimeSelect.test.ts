@@ -53,8 +53,9 @@ describe('a month of a year in words', () => {
   });
   test('the parts of a value are its year and month, or neither', () => {
     expect(partsOfMonth('2027-03')).toEqual({ year: '2027', month: '03' });
-    for (const none of [undefined, '', '2027-13', '2027-3', '27-03', '2027-03-01'])
+    [undefined, '', '2027-13', '2027-3', '27-03', '2027-03-01'].forEach((none) => {
       expect(partsOfMonth(none)).toEqual({ year: '', month: '' });
+    });
   });
   test('the years go from that of the first month to that of the last', () => {
     expect(yearsBetween('2026-12', '2029-01')).toEqual([2026, 2027, 2028, 2029]);

@@ -136,8 +136,9 @@ describe('two fingers', () => {
 const wheel = (init: WheelEventInit): WheelEvent => {
   const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
   const { clientX = 110, clientY = 70, ctrlKey = false } = init;
-  for (const [name, value] of Object.entries({ clientX, clientY, ctrlKey }))
+  Object.entries({ clientX, clientY, ctrlKey }).forEach(([name, value]) => {
     Object.defineProperty(event, name, { value });
+  });
   frame.dispatchEvent(event);
   return event;
 };

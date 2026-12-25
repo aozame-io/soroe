@@ -20,10 +20,10 @@ const attributes = (el: Element | null, ...names: string[]): (string | null)[] =
   names.map((name) => el?.getAttribute(name) ?? null);
 
 test('a field that is wrong says so, and one that is right says nothing', () => {
-  for (const part of [ui.TextField, ui.TextArea, ui.Select]) {
+  [ui.TextField, ui.TextArea, ui.Select].forEach((part) => {
     expect(attributes(draw(jsx(part, { invalid: true })), 'aria-invalid')).toEqual(['true']);
     expect(attributes(draw(jsx(part, {})), 'aria-invalid')).toEqual([null]);
-  }
+  });
 });
 
 test('a form field ties the control to its label, hint and error', () => {

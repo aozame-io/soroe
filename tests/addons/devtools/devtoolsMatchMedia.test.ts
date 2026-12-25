@@ -25,7 +25,9 @@ const listening = (query: string): number => sources.get(query)?.size ?? 0;
 function windowNow(query: string, matches: boolean): void {
   if (matches) matching.add(query);
   else matching.delete(query);
-  for (const fn of sources.get(query) ?? []) fn();
+  sources.get(query)?.forEach((fn) => {
+    fn();
+  });
 }
 
 beforeEach(() => {

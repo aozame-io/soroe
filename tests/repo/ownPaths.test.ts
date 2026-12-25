@@ -32,11 +32,10 @@ describe('ownPaths', () => {
   });
 
   test('every #internal and #ui specifier written in src resolves to a file', async () => {
-    const specs = new Set<string>();
-    for await (const file of new Bun.Glob('src/**/*.{ts,tsx}').scan(ROOT)) {
-      const code = await Bun.file(join(ROOT, file)).text();
-      for (const m of code.matchAll(/'(#(?:internal|ui)\/[^'`$]+)'/gu)) specs.add(m[1] ?? '');
-    }
+    const files = await Array.fromAsync(new Bun.Glob('src/**/*.{ts,tsx}').scan(ROOT));
+    const codes = await Promise.all(files.map((file) => Bun.file(join(ROOT, file)).text()));
+    const found = [...codes.join('\n').matchAll(/'(#(?:internal|ui)\/[^'`$]+)'/gu)];
+    const specs = new Set(found.map((m) => m[1] ?? ''));
     expect(specs.size).toBeGreaterThan(20);
     const exists = await Promise.all(
       [...specs].map((spec) => Bun.file(ownPath(spec as OwnModule)).exists()),
@@ -47,16 +46,13 @@ describe('ownPaths', () => {
   test('template specifiers (mock tables) resolve too', async () => {
     const { default: nextPlugin } = await import('../../src/frameworks/nextjs/plugin');
     expect(nextPlugin.name).toBe('soroe:nextjs');
-    for (const name of ['image', 'link', 'navigation', 'router', 'head', 'script', 'dynamic'])
+    ['image', 'link', 'navigation', 'router', 'head', 'script', 'dynamic'].forEach((name) => {
       expect(ownPath(`#internal/frameworks/nextjs/mocks/${name}`)).toMatch(/\.tsx?$/u);
-    for (const name of [
-      'navigation',
-      'stores.svelte.ts',
-      'environment',
-      'paths',
-      'forms',
-      'state.svelte.ts',
-    ])
-      expect(ownPath(`#internal/frameworks/sveltekit/mocks/${name}`)).toMatch(/\.ts$/u);
+    });
+    ['navigation', 'stores.svelte.ts', 'environment', 'paths', 'forms', 'state.svelte.ts'].forEach(
+      (name) => {
+        expect(ownPath(`#internal/frameworks/sveltekit/mocks/${name}`)).toMatch(/\.ts$/u);
+      },
+    );
   });
 });

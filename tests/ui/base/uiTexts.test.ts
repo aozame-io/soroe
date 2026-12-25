@@ -128,7 +128,9 @@ describe('how long ago', () => {
         clock += 150;
         await flush(30);
         expect(one('time').textContent).toBe('now');
-        for (const tick of running.values()) tick();
+        running.forEach((tick) => {
+          tick();
+        });
         await waitFor(() => one('time').textContent === '1 minute ago');
       } finally {
         read.mockRestore();
@@ -248,7 +250,7 @@ test('recording has its words in each language', () => {
     '已录音，0:12',
   ]);
   // Each reason says what to do next, in every language
-  for (const words of [en, ja, zhHans]) {
+  [en, ja, zhHans].forEach((words) => {
     const reasons = [
       words.micDenied,
       words.micMissing,
@@ -257,7 +259,7 @@ test('recording has its words in each language', () => {
       words.micFailed,
     ];
     expect(new Set(reasons).size).toBe(5);
-  }
+  });
 });
 
 test('a music player names its repeat button by what it is now, in each language', () => {

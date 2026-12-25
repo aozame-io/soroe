@@ -134,11 +134,11 @@ describe('layoutFlow', () => {
     expect(box('a').x + box('a').width).toBeLessThan(box('if').x);
     expect(box('if').x + box('if').width).toBeLessThan(box('b').x);
     const all = [...boxes.values()];
-    for (const b of all) {
+    all.forEach((b) => {
       expect(Math.min(b.x, b.y)).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(width);
       expect(b.y + b.height).toBeLessThanOrEqual(height);
-      for (const o of all)
+      all.forEach((o) => {
         if (o !== b)
           expect(
             b.x + b.width <= o.x ||
@@ -146,7 +146,8 @@ describe('layoutFlow', () => {
               b.y + b.height <= o.y ||
               o.y + o.height <= b.y,
           ).toBe(true);
-    }
+      });
+    });
   });
 
   test('a phone is drawn at half its size, a wide screen 320px wide, both under their name', () => {
@@ -156,7 +157,9 @@ describe('layoutFlow', () => {
 
   test('every move has a line, which ends on the edge of a diamond', () => {
     expect([...lines.keys()]).toEqual(['a-if', 'if-b', 'if-c', 'b-if', 'a-a']);
-    for (const { path } of lines.values()) expect(path).toMatch(/^M[\d.]+ [\d.]+(?:Q|L)[^N]+$/u);
+    lines.forEach(({ path }) => {
+      expect(path).toMatch(/^M[\d.]+ [\d.]+(?:Q|L)[^N]+$/u);
+    });
     const end = /L(?<x>[\d.]+) (?<y>[\d.]+)$/u.exec(lines.get('a-if')?.path ?? '')?.groups;
     const d = box('if');
     const dx = Math.abs(Number(end?.['x']) - (d.x + d.width / 2)) / (d.width / 2);
@@ -177,8 +180,12 @@ describe('layoutFlow', () => {
   test('lines leave and reach a diamond on its edge, also at a slant', () => {
     // 'b' and 'c' are one above the other, so a line to each cannot leave at the right corner
     expect(box('b').y).not.toBe(box('c').y);
-    for (const move of ['if-b', 'if-c']) expect(onDiamond(move, 'first')).toBeCloseTo(1, 2);
-    for (const move of ['a-if', 'b-if']) expect(onDiamond(move, 'last')).toBeCloseTo(1, 2);
+    ['if-b', 'if-c'].forEach((move) => {
+      expect(onDiamond(move, 'first')).toBeCloseTo(1, 2);
+    });
+    ['a-if', 'b-if'].forEach((move) => {
+      expect(onDiamond(move, 'last')).toBeCloseTo(1, 2);
+    });
     // The other end is on a screen, which is no diamond
     expect(onDiamond('if-b', 'last')).toBeGreaterThan(1.5);
   });

@@ -283,11 +283,11 @@ describe('tabs, tables and forms', () => {
       draw(
         jsx(FormField, { id: 'x', label: 'Name', hint, children: (own) => jsx(TextField, own) }),
       );
-    for (const hint of [undefined, null, false, ''] as const) {
+    ([undefined, null, false, ''] as const).forEach((hint) => {
       const el = field(hint);
       expect(el.querySelectorAll('p, .soroe-required')).toHaveLength(0);
       expect(attributes(el.querySelector('input'), 'aria-describedby')).toEqual([null]);
-    }
+    });
     expect(field('Short').querySelector('p')?.textContent).toBe('Short');
   });
 

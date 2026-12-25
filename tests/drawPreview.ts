@@ -82,7 +82,9 @@ export function point(
 export function drag(points: [number, number][], init: Init = {}): void {
   const [first = [0, 0], ...rest] = points;
   point('pointerdown', { x: first[0], y: first[1], ...init });
-  for (const [x, y] of rest) point('pointermove', { x, y, ...init });
+  rest.forEach(([x, y]) => {
+    point('pointermove', { x, y, ...init });
+  });
   const [x, y] = points.at(-1) ?? first;
   point('pointerup', { x, y, ...init });
 }

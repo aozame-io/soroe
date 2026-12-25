@@ -90,13 +90,11 @@ test('the glass takes the pointer; a button of the catalog beside it still gets 
 
 test("the keys are the catalog's, but Escape, which closes when nothing is being drawn", () => {
   start();
-  for (const init of [
-    { key: 'ArrowLeft' },
-    { key: 'Enter' },
-    { key: ' ' },
-    { key: 'z', ctrlKey: true },
-  ])
-    expect(key(document.body, init).defaultPrevented).toBe(false);
+  [{ key: 'ArrowLeft' }, { key: 'Enter' }, { key: ' ' }, { key: 'z', ctrlKey: true }].forEach(
+    (init) => {
+      expect(key(document.body, init).defaultPrevented).toBe(false);
+    },
+  );
   expect(calls).toEqual([]);
   // Escape in a field of the catalog is that field's
   expect(key(el('field'), { key: 'Escape' }).defaultPrevented).toBe(false);

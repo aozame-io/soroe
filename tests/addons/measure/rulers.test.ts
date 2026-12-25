@@ -154,15 +154,17 @@ describe('on the page', () => {
   test('dragging in a field, a touch and another button do not measure', () => {
     rulers.enable();
     const field = document.querySelector('#field') ?? undefined;
-    for (const [more, on] of [
-      [{}, field],
-      [{ pointerType: 'touch' }, undefined],
-      [{ button: 2 }, undefined],
-    ] as const) {
+    (
+      [
+        [{}, field],
+        [{ pointerType: 'touch' }, undefined],
+        [{ button: 2 }, undefined],
+      ] as const
+    ).forEach(([more, on]) => {
       pointer('pointerdown', 0, 0, more, on);
       pointer('pointermove', 90, 90, more, on);
       expect(labels()).toEqual([]);
-    }
+    });
   });
 
   test('Alt shows the gap from the element it was pressed on', () => {

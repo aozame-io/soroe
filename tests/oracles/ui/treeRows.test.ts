@@ -15,6 +15,7 @@ import { integer, record, uniqueArray } from 'fast-check';
 
 import type { TreeItem } from '../../../packages/ui/jsx/treeNav';
 import { createTreeRows, type Part } from '../../../packages/ui/jsx/treeRows';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 type View = { row: string } | { in: string; parts: Part<View>[] };
@@ -67,12 +68,12 @@ describe('the rows of a tree', () => {
     ],
     check: async ({ folders, files, open, failed, at }) => {
       const expected: string[] = [];
-      for (let f = 0; f < folders; f += 1) {
+      range(0, folders).forEach((f) => {
         expected.push(`f${String(f)}`);
-        for (let i = 0; i < files && open.includes(f); i += 1)
-          expected.push(`f${String(f)}/${String(i)}`);
+        if (open.includes(f))
+          expected.push(...range(0, files).map((i) => `f${String(f)}/${String(i)}`));
         if (open.includes(f) && failed.includes(f)) expected.push(`failed:f${String(f)}`);
-      }
+      });
       const rows = createTreeRows<TreeItem, View>();
       const shown = rows.shown(
         treeOf(folders, files, failed),
@@ -90,6 +91,7 @@ describe('the rows of a tree', () => {
         });
       let before: string[] = [];
       let round = draw();
+      // oxlint-disable-next-line no-restricted-syntax -- draws again until the tree is whole, however many rounds it takes
       for (; !round.isWhole; round = draw()) {
         const now = rowsOf(round.parts);
         expect(total(round.parts)).toBe(expected.length);

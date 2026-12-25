@@ -178,6 +178,7 @@ describe('inspect (headless Chrome)', () => {
     const { index } = await buildIndex(config);
     const sources = toolSources(() => Promise.resolve({ config, index }));
     const outside = join(tmpdir(), `soroe-outside-${String(Date.now())}.png`);
+    // oxlint-disable-next-line no-restricted-syntax -- ブラウザーは 1 つずつ
     for (const path of [
       outside,
       '../outside.png',
@@ -195,7 +196,7 @@ describe('inspect (headless Chrome)', () => {
           params: { name: 'inspect-screenshot', arguments: { storyId: 'form--empty', path } },
         }),
       });
-      // oxlint-disable-next-line no-await-in-loop -- ブラウザーは 1 つずつ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const res = await mcpResponse(req, sources);
       // oxlint-disable-next-line no-await-in-loop -- 同上
       const result = pick(await res.json(), 'result');

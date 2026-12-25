@@ -19,7 +19,9 @@ type Seen = (entries: { isIntersecting: boolean }[]) => void;
 const watched: { seen: Seen; el: Element }[] = [];
 const sight = (isIntersecting: boolean): void => {
   const now = [...watched];
-  for (const { seen } of now) seen([{ isIntersecting }]);
+  now.forEach(({ seen }) => {
+    seen([{ isIntersecting }]);
+  });
 };
 beforeEach(() => {
   watched.length = 0;
@@ -153,10 +155,10 @@ describe('a table and a long list', () => {
     expect(watched[0]?.el.closest('[role="region"]')).not.toBeNull();
   });
   test('the words are there in Japanese and Chinese', () => {
-    for (const words of [ja, zhHans]) {
+    [ja, zhHans].forEach((words) => {
       expect(words.loading).not.toBe(en.loading);
       expect(words.loadMore).not.toBe(en.loadMore);
       expect(words.retry).not.toBe(en.retry);
-    }
+    });
   });
 });

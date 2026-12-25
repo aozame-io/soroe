@@ -85,10 +85,12 @@ describe('moving the events of a schedule', () => {
    * 25 pixels are an hour.
    */
   const place = (): void => {
-    for (const [i, day] of all('section[data-day]').entries())
+    all('section[data-day]').forEach((day, i) => {
       day.getBoundingClientRect = () => new DOMRect(i * 100, 0, 100, 700);
-    for (const hours of all('[data-minutes]'))
+    });
+    all('[data-minutes]').forEach((hours) => {
       hours.getBoundingClientRect = () => new DOMRect(0, 100, 100, 600);
+    });
   };
 
   test('without `onMove` the events are as before, and nothing tells of keys', async () => {
@@ -127,10 +129,11 @@ describe('moving the events of a schedule', () => {
     await show();
     const standup = chip('standup', '2026-12-22');
     standup.focus();
-    for (const k of ['ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowDown'])
+    ['ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowDown'].forEach((k) => {
       standup.dispatchEvent(
         new KeyboardEvent('keydown', { key: k, shiftKey: true, bubbles: true, cancelable: true }),
       );
+    });
     await flush(60);
     expect(moves.at(-1)).toEqual([
       'standup',
@@ -235,9 +238,10 @@ describe('moving the events of a schedule', () => {
     await flush(60);
     expect(moves).toEqual([['holiday', { start: '2026-12-21', end: '2026-12-22' }]]);
     await show({ view: 'month' });
-    for (const [i, cell] of all('td[data-day]').entries())
+    all('td[data-day]').forEach((cell, i) => {
       cell.getBoundingClientRect = () =>
         new DOMRect((i % 7) * 100, Math.floor(i / 7) * 80, 100, 80);
+    });
     // The month begins with Sunday, November 29: December 22 is the third day of the fourth week
     chip('standup', '2026-12-22').dispatchEvent(pointer('pointerdown', 250, 280));
     dispatchEvent(pointer('pointermove', 450, 20));

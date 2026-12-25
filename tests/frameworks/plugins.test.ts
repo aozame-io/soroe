@@ -34,6 +34,7 @@ test('dev started from another directory still runs the project bunfig plugins',
     let out = '';
     const decoder = new TextDecoder();
     let url: string | undefined;
+    // oxlint-disable-next-line no-restricted-syntax -- 出力を届いた分から読み、アドレスが出たら読むのをやめる
     for await (const chunk of proc.stdout) {
       out += decoder.decode(chunk);
       url = /http:\/\/\S+?\//u.exec(out)?.[0];

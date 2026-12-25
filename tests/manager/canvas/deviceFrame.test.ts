@@ -60,16 +60,16 @@ describe('the device around a viewport', () => {
 
   test('every device shrinks to be seen whole', () => {
     const room = { w: 700, h: 500 };
-    for (const id of Object.keys(DEVICE_VIEWPORTS)) {
-      for (const isRotated of [false, true]) {
+    Object.keys(DEVICE_VIEWPORTS).forEach((id) => {
+      [false, true].forEach((isRotated) => {
         const shape = shapeOf(id, isRotated);
         const { insets, screen } = shape;
         const scale = fitScale(shape, room);
         expect(scale).toBeLessThan(1);
         expect((insets.left + screen.w + insets.right) * scale).toBeLessThanOrEqual(700.01);
         expect((insets.top + screen.h + insets.bottom) * scale).toBeLessThanOrEqual(500.01);
-      }
-    }
+      });
+    });
     expect(fitScale(shapeOf('iphone17'), { w: 5000, h: 5000 })).toBe(1);
   });
 });

@@ -277,8 +277,9 @@ describe('components and the whole catalog', () => {
       files.filter((f) => f.endsWith('.js')).map((f) => Bun.file(join(outDir, f)).text()),
     );
     const js = texts.join('\n');
-    for (const part of [/after /u, /["'`]found["'`]/u, /["'`]done["'`]| done/u])
+    [/after /u, /["'`]found["'`]/u, /["'`]done["'`]| done/u].forEach((part) => {
       expect([part.source, part.test(js)]).toEqual([part.source, true]);
+    });
     expect(js.includes('BEFORE')).toBe(false);
     expect(js.includes("'LATE'") || js.includes('"LATE"')).toBe(false);
   });

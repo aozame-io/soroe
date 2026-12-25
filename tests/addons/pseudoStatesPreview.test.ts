@@ -95,8 +95,9 @@ test('styles: each rule is copied once, also in @media', () => {
   </style>`;
   hooks.rendered?.(context({ hover: true }));
   const once = css();
-  for (const name of ['first', 'media', 'last'])
+  ['first', 'media', 'last'].forEach((name) => {
     expect(count(once, `.${name}.pseudo-hover`), name).toBe(1);
+  });
   expect(count(once, '.plain')).toBe(1);
   // In its place: a copy at the end would win over rules that follow the original
   expect(once.indexOf('.first.pseudo-hover')).toBeLessThan(once.indexOf('.plain'));

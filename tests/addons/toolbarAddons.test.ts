@@ -104,12 +104,12 @@ describe('Measure', () => {
     globals = { measureEnabled: true };
     state.viewMode = 'docs';
     try {
-      for (const id of [ID, 'soroe/devtools/inspect']) {
+      [ID, 'soroe/devtools/inspect'].forEach((id) => {
         const button = tool(id, 'docs');
         expect(button?.matches(':disabled, [aria-disabled="true"]'), id).toBe(true);
         expect(button?.getAttribute('aria-pressed'), id).toBe('false');
         expect(button?.getAttribute('aria-label'), id).toContain('(on stories only)');
-      }
+      });
     } finally {
       state.viewMode = 'story';
     }

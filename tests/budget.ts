@@ -124,8 +124,9 @@ try {
   } else {
     const limits = (await Bun.file(FILE).json()) as Budget;
     table('build', now.build, limits.build);
-    for (const [name, numbers] of Object.entries(now.packages))
+    Object.entries(now.packages).forEach(([name, numbers]) => {
       table(name, numbers, limits.packages[name]);
+    });
     const problems = [
       ...over('build', now.build, limits.build),
       ...Object.entries(now.packages).flatMap(([name, numbers]) =>

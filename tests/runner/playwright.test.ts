@@ -34,7 +34,10 @@ function fakePage({ opened = { status: 'passed' }, status = 200, pageError }: Fa
   const page: StoryPage<string> = {
     goto: (url) => {
       visited.push(url);
-      if (pageError !== undefined) for (const listen of listeners) listen(new Error(pageError));
+      if (pageError !== undefined)
+        listeners.forEach((listen) => {
+          listen(new Error(pageError));
+        });
       return Promise.resolve(answer);
     },
     waitForFunction: () =>
@@ -137,8 +140,9 @@ describe('urlParam', () => {
   });
 
   test('refuses what the URL would lose', () => {
-    for (const value of ['<b>', 'a:b', Number.NaN, () => 1, new Map(), [], {}, { 'a.b': 1 }])
+    ['<b>', 'a:b', Number.NaN, () => 1, new Map(), [], {}, { 'a.b': 1 }].forEach((value) => {
       expect(() => urlParam('args', { value })).toThrow('args.value cannot be written');
+    });
     expect(() => urlParam('globals', { 'a;b': 1 })).toThrow('"a;b" cannot be a key of globals');
   });
 });

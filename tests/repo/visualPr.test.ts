@@ -41,13 +41,13 @@ const result = (status: VisualResult['status'], label: string): VisualResult => 
 /** A report folder as `mise run test:visual:base` leaves it: one folder per example. */
 async function reportDir(name: string, examples: Record<string, VisualResult[]>): Promise<string> {
   const dir = join(work, name);
-  for (const [example, results] of Object.entries(examples)) {
-    // oxlint-disable-next-line no-await-in-loop -- a handful of small folders
-    await writeReport(join(dir, example), results);
-    for (const file of ['a', 'b', 'd'])
-      // oxlint-disable-next-line no-await-in-loop -- a handful of small files
-      await Bun.write(join(dir, example, `images/${file}.png`), PNG);
-  }
+  await Promise.all(
+    Object.entries(examples).map(async ([example, results]) => {
+      await writeReport(join(dir, example), results);
+      const image = (file: string): string => join(dir, example, `images/${file}.png`);
+      await Promise.all(['a', 'b', 'd'].map((file) => Bun.write(image(file), PNG)));
+    }),
+  );
   return dir;
 }
 

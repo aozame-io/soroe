@@ -108,7 +108,9 @@ describe('MDX runtime and doc blocks', () => {
     expect(out.querySelector('[data-mdx-component]')?.innerHTML).toBe('<b>hey</b>');
     expect(out.querySelector('i')?.textContent).toBe('nested');
     expect(() => jsx(42, {})).toThrow('Unsupported JSX element type');
-    for (const c of cleanups) c();
+    cleanups.forEach((c) => {
+      c();
+    });
     cleanups = [];
     expect(out.querySelector('[data-mdx-component]')?.innerHTML).toBe('');
   });

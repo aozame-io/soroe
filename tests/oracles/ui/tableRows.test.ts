@@ -41,14 +41,14 @@ oracle<[(number | undefined)[], 'ascending' | 'descending']>({
     const sorted = sortRows(rows, columns, { column: 'size', direction: way });
     expect(sorted.map(({ id }) => id).toSorted((a, b) => a - b)).toEqual(rows.map(({ id }) => id));
     const turn = way === 'ascending' ? 1 : -1;
-    for (const [i, row] of sorted.entries()) {
+    sorted.forEach((row, i) => {
       const next = sorted[i + 1];
-      if (next === undefined) break;
+      if (next === undefined) return;
       if (row.size === undefined) expect(next.size).toBeUndefined();
       else if (next.size !== undefined)
         expect(turn * (next.size - row.size)).toBeGreaterThanOrEqual(0);
       if (row.size === next.size) expect(next.id).toBeGreaterThan(row.id);
-    }
+    });
     await Promise.resolve();
   },
 });

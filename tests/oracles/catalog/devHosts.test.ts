@@ -80,12 +80,12 @@ oracle<Case>({
     { host: '192.168.1.20:6006', answered: true },
   ],
   check: async ({ host, answered }) => {
-    for (const method of ['GET', 'POST']) {
+    ['GET', 'POST'].forEach((method) => {
       const refused = hostRefusal(new Request('http://localhost/', { method, headers: { host } }), {
         allowed: [],
       });
       expect(refused === undefined).toBe(answered);
-    }
+    });
     await Promise.resolve();
   },
 });

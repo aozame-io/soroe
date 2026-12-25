@@ -32,11 +32,11 @@ beforeAll(async () => {
     join(dir, 'soroe.config.ts'),
     `export default { renderer: 'vanilla', addons: [{ name: '@storybook/addon-coverage', options: { istanbul: { include: ['src/**'] } } }] };`,
   );
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
-  }
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

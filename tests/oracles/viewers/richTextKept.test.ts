@@ -120,13 +120,13 @@ const LOOKS = [
 function letters(page: Element): string[] {
   const out: string[] = [];
   const walker = page.ownerDocument.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const within = node.parentElement;
     const look = LOOKS.map(([tag, sign]) => (within?.closest(tag) ? sign : '')).join('');
     const href = within?.closest('a')?.getAttribute('href') ?? '';
-    for (const letter of node.textContent ?? '') {
-      if (!/\s/u.test(letter)) out.push(`${letter}|${look}|${href}`);
-    }
+    const seen = [...(node.textContent ?? '').matchAll(/\S/gu)];
+    out.push(...seen.map(([letter]) => `${letter}|${look}|${href}`));
   }
   return out;
 }

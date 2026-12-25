@@ -61,11 +61,12 @@ describe('the grid page', () => {
 
   test('marks no row of the sidebar, because no story is on screen', async () => {
     // Open the groups down to the stories
+    // oxlint-disable-next-line no-restricted-syntax -- 1 段ずつ開く
     for (let level = 0; level < 3; level += 1) {
-      for (const row of $$('nav [role="treeitem"][aria-expanded="false"] > :first-child')) {
+      $$('nav [role="treeitem"][aria-expanded="false"] > :first-child').forEach((row) => {
         if (row instanceof HTMLElement) row.click();
-      }
-      // oxlint-disable-next-line no-await-in-loop -- 1 段ずつ開く
+      });
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await flush();
     }
     expect($$('nav [role="treeitem"]').length).toBeGreaterThan(4);

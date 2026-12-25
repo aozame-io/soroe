@@ -208,8 +208,9 @@ describe('<soroe-astro> in a static build', () => {
         },
       },
     ];
+    // oxlint-disable-next-line no-restricted-syntax -- 1 件ずつ別の読み込み（別のマニフェスト）で確かめる
     for (const { tag, load, manifest } of cases) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 件ずつ別の読み込み（別のマニフェスト）で確かめる
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const { AstroElement } = await load();
       customElements.define(tag, AstroElement);
       route = (url, init) => (url.endsWith('/index.json') ? manifest() : devServer(url, init));

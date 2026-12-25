@@ -5,6 +5,7 @@ import { deflateSync } from 'node:zlib';
 import { colourDelta, compareImages, isAntiAliased } from '../../src/visual/imageDiff';
 import { decodePng, encodePng } from '../../src/visual/png';
 import { solid } from '../helpers';
+import { range } from '../range';
 
 /** Hand-made PNG: one filter type per row, so every unfilter path is exercised. */
 function filteredPng(
@@ -18,7 +19,7 @@ function filteredPng(
   rows.forEach((row, y) => {
     const type = y % 5;
     raw.push(type);
-    for (let x = 0; x < stride; x += 1) {
+    range(0, stride).forEach((x) => {
       const a = x >= channels ? (row[x - channels] ?? 0) : 0;
       const b = y > 0 ? (rows[y - 1]?.[x] ?? 0) : 0;
       const c = x >= channels && y > 0 ? (rows[y - 1]?.[x - channels] ?? 0) : 0;
@@ -27,7 +28,7 @@ function filteredPng(
       const paeth = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
       const pred = [0, a, b, (a + b) >> 1, paeth][type] ?? 0;
       raw.push(((row[x] ?? 0) - pred) & 0xff);
-    }
+    });
   });
   const ihdr = new Uint8Array(13);
   new DataView(ihdr.buffer).setUint32(0, width);
@@ -71,13 +72,13 @@ describe('PNG codec', () => {
     const image = await decodePng(filteredPng(4, rows, 3, 2));
     expect(image.width).toBe(4);
     expect(image.height).toBe(10);
-    for (let y = 0; y < 10; y += 1) {
-      for (let x = 0; x < 4; x += 1) {
+    range(0, 10).forEach((y) => {
+      range(0, 4).forEach((x) => {
         const at = (y * 4 + x) * 4;
         const row = rows[y] ?? [];
         expect([...image.data.subarray(at, at + 4)]).toEqual([...row.slice(x * 3, x * 3 + 3), 255]);
-      }
-    }
+      });
+    });
   });
 
   test('expands grey and grey+alpha to RGBA', async () => {
@@ -207,19 +208,19 @@ describe('compareImages', () => {
     expect(r).toMatchObject({ sameSize: false, diffPixels: 2, diffRatio: 0.5 });
     expect([...(r.diff?.data.subarray(8, 12) ?? [])]).toEqual([255, 0, 64, 255]);
     expect(compareImages(solid(0, 0, white), solid(0, 0, white)).diffRatio).toBe(0);
-    for (const colour of [black, [0, 0, 0, 0] as typeof black]) {
+    [black, [0, 0, 0, 0] as typeof black].forEach((colour) => {
       expect(compareImages(solid(2, 1, colour), solid(2, 2, colour)).diffPixels).toBe(2);
       expect(compareImages(solid(2, 2, colour), solid(1, 2, colour)).diffPixels).toBe(2);
-    }
+    });
   });
 
   // A black square on white whose left edge moved by a sub-pixel: the edge column turns grey.
   const edge = (column: [number, number, number, number]) => {
     const pixels: Record<string, [number, number, number, number]> = {};
-    for (let y = 0; y < 8; y += 1) {
-      for (let x = 4; x < 8; x += 1) pixels[`${String(x)},${String(y)}`] = black;
+    range(0, 8).forEach((y) => {
+      Object.assign(pixels, Object.fromEntries([4, 5, 6, 7].map((x) => [`${x},${y}`, black])));
       pixels[`3,${String(y)}`] = column;
-    }
+    });
     return solid(8, 8, white, pixels);
   };
 
@@ -242,8 +243,9 @@ describe('compareImages', () => {
     expect(r).toMatchObject({ diffPixels: 1, antiAliasedPixels: 0 });
     // a 3×3 block: its centre has 8 identical neighbours
     const block: Record<string, [number, number, number, number]> = {};
-    for (let y = 1; y < 4; y += 1)
-      for (let x = 1; x < 4; x += 1) block[`${String(x)},${String(y)}`] = black;
+    ['1,1', '2,1', '3,1', '1,2', '2,2', '3,2', '1,3', '2,3', '3,3'].forEach((at) => {
+      block[at] = black;
+    });
     expect(compareImages(solid(5, 5, white), solid(5, 5, white, block)).diffPixels).toBe(9);
   });
 
@@ -253,11 +255,12 @@ describe('compareImages', () => {
     expect(isAntiAliased(after, 3, 3, before)).toBe(true);
     // a noisy photo-like area: every pixel a different grey, so no flat area anchors an edge
     const noise: Record<string, [number, number, number, number]> = {};
-    for (let y = 0; y < 5; y += 1)
-      for (let x = 0; x < 5; x += 1) {
+    range(0, 5).forEach((y) => {
+      range(0, 5).forEach((x) => {
         const v = ((x * 7 + y * 3) % 25) * 10;
         noise[`${String(x)},${String(y)}`] = [v, v, v, 255];
-      }
+      });
+    });
     const busy = solid(5, 5, white, noise);
     expect(isAntiAliased(busy, 2, 2, busy)).toBe(false);
     // the edge pixel of the image: one neighbour row fewer

@@ -22,10 +22,10 @@ describe('the look of the pages written to disk', () => {
       base.get(/var\((--[\w-]+)\)/u.exec(rule.get(name) ?? '')?.[1] ?? '');
     const light = declarations(purpose, '[data-soroe-theme="system"]');
     const dark = declarations(purpose, '[data-soroe-theme="dark"]');
-    for (const [name, [inLight, inDark]] of Object.entries(REPORT_STATUS_COLORS)) {
+    Object.entries(REPORT_STATUS_COLORS).forEach(([name, [inLight, inDark]]) => {
       expect([name, resolved(light, name)]).toEqual([name, inLight]);
       expect([name, resolved(dark, name)]).toEqual([name, inDark]);
-    }
+    });
   });
 
   test('a page needs nothing from the network, and follows the system in dark', () => {

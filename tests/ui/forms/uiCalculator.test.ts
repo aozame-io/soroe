@@ -27,7 +27,9 @@ const keyNamed = (name: string): HTMLButtonElement => {
   return found as HTMLButtonElement;
 };
 async function click(...names: string[]): Promise<void> {
-  for (const name of names) keyNamed(name).click();
+  names.forEach((name) => {
+    keyNamed(name).click();
+  });
   await flush(SETTLED);
 }
 /** Keys of the keyboard, typed where the focus is. */
@@ -35,7 +37,9 @@ async function type(keys: string[], on: Element = display(), more: KeyboardEvent
   const events = keys.map(
     (key) => new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more }),
   );
-  for (const event of events) on.dispatchEvent(event);
+  events.forEach((event) => {
+    on.dispatchEvent(event);
+  });
   await flush(SETTLED);
   return events;
 }

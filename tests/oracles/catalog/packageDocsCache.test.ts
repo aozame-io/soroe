@@ -200,9 +200,10 @@ oracle<Run>({
     let files = START;
     await write(pkg, files);
     expect(await propsNow(root, chipFirst)).toEqual(expected(files));
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つ前の手順のキャッシュを次の手順が見る
     for (const s of steps) {
       files = after(files, s);
-      // oxlint-disable-next-line no-await-in-loop -- 1 つ前の手順のキャッシュを次の手順が見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await write(pkg, files);
       // oxlint-disable-next-line no-await-in-loop -- 同上
       expect(await propsNow(root, chipFirst)).toEqual(expected(files));

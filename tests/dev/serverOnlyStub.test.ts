@@ -10,20 +10,19 @@ const vite: Record<string, unknown> = { ...realVite };
 
 describe('server-only modules', () => {
   test("which files are the server's", () => {
-    for (const id of [
+    [
       '/app/db.server.ts',
       '/app/a.server.mjs',
       '/app/.server/db.ts',
       String.raw`C:\app\.server\db.ts`,
-    ])
+    ].forEach((id) => {
       expect(SERVER_ONLY.test(id)).toBe(true);
-    for (const id of [
-      '/app/server.ts',
-      '/app/db.server.css',
-      '/app/server/db.ts',
-      '/app/db.client.ts',
-    ])
-      expect(SERVER_ONLY.test(id)).toBe(false);
+    });
+    ['/app/server.ts', '/app/db.server.css', '/app/server/db.ts', '/app/db.client.ts'].forEach(
+      (id) => {
+        expect(SERVER_ONLY.test(id)).toBe(false);
+      },
+    );
   });
 
   test('each export is a spy that throws when it is called', async () => {

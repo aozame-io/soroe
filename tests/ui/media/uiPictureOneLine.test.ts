@@ -44,6 +44,7 @@ function copied(change: (copy: Element) => void = () => undefined): Record<strin
   if (from === null) throw new Error('no page');
   const { filter, onCloneNode } = oneLine();
   const nodes = document.createTreeWalker(from, NodeFilter.SHOW_ALL);
+  // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
   while (nodes.nextNode()) expect(filter(nodes.currentNode)).toBe(true);
   const copy = from.cloneNode(true) as Element;
   change(copy);

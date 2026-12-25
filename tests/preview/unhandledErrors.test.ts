@@ -56,8 +56,9 @@ let dir: string;
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-loose-'));
   await Bun.write(join(dir, 'src/Loose.stories.js'), STORIES);
-  for (const method of ['log', 'warn', 'error'] as const)
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation(() => {});
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -68,10 +69,10 @@ test('an error nothing caught fails the story it happened in', async () => {
   const errors = Object.fromEntries(
     summary.results.map((r) => [r.id.replace('loose--', ''), r.error]),
   );
-  for (const fine of ['fine', 'expected', 'caught', 'last']) {
+  ['fine', 'expected', 'caught', 'last'].forEach((fine) => {
     expect(errors).toHaveProperty(fine);
     expect(errors[fine]).toBeUndefined();
-  }
+  });
   expect(errors['thrown']).toContain('timer broke');
   expect(errors['before-play']).toContain('early');
   // What broke the story comes first

@@ -75,7 +75,9 @@ describe('a run', () => {
   test('takes nothing that looks wrong for what it is', async () => {
     const { run, say, lines } = start();
     say({ kind: 'hello' });
-    for (const data of [null, 'done', 1, {}, { kind: 'line', level: 'html', text: 'x' }]) say(data);
+    [null, 'done', 1, {}, { kind: 'line', level: 'html', text: 'x' }].forEach((data) => {
+      say(data);
+    });
     say({ kind: 'line', level: 'log', text: { a: 1 }, line: 'x' });
     expect(lines).toEqual([{ level: 'log', text: '' }]);
     say({ kind: 'failed', error: 'x', ms: 'x' });

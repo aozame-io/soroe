@@ -61,8 +61,9 @@ describe('a calendar', () => {
       return event.defaultPrevented;
     };
     expect(isTaken('Tab')).toBe(false);
-    for (const more of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }])
-      expect(isTaken('ArrowLeft', more)).toBe(false); // the browser goes back with Alt
+    [{ altKey: true }, { ctrlKey: true }, { metaKey: true }].forEach((more) => {
+      expect(isTaken('ArrowLeft', more)).toBe(false);
+    }); // the browser goes back with Alt
     expect(isTaken('ArrowLeft')).toBe(true);
   });
 });
@@ -198,8 +199,9 @@ describe('the fields', () => {
     expect(inputOf({ currentTarget: null })).toBeNull();
     expect(inputOf({ currentTarget: document.createElement('b') })).toBeNull();
     const heard: string[] = [];
-    for (const name of ['input', 'change'])
+    ['input', 'change'].forEach((name) => {
       row.addEventListener(name, (e) => void heard.push(e.type));
+    });
     tellChange(input as HTMLInputElement);
     expect(heard).toEqual(['input', 'change']);
   });

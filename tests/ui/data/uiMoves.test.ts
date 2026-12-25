@@ -64,8 +64,9 @@ describe('a tree', () => {
   });
   test('leaves the shortcuts, and an empty one leaves every key', () => {
     drawTree();
-    for (const more of SHORTCUTS)
+    SHORTCUTS.forEach((more) => {
       expect(key(one('[role="tree"]'), 'ArrowDown', more).defaultPrevented).toBe(false);
+    });
     const nothing = { items: [], expanded: [], onExpand: mock(), onSelect: mock() };
     draw(ui.Tree<TreeItem>, { ...plain, ...nothing });
     expect(key(one('[role="tree"]'), 'Enter').defaultPrevented).toBe(false);
@@ -99,8 +100,9 @@ describe('a list that is put in order', () => {
   test('leaves the shortcuts', () => {
     const onOrder = mock();
     draw(ui.SortableList<Item>, { ...words, items, onOrder });
-    for (const more of SHORTCUTS)
+    SHORTCUTS.forEach((more) => {
       expect(key(named('Move a'), 'ArrowDown', more).defaultPrevented).toBe(false);
+    });
     expect(onOrder).not.toHaveBeenCalled();
   });
   test('an item goes past the middle of another one, not before', () => {

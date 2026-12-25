@@ -45,12 +45,16 @@ export const sentToDevServer: unknown[] = [];
 
 /** The dev server's socket opened. */
 export function devSocketOpened(): void {
-  for (const listener of openListeners) listener({ data: '' });
+  openListeners.forEach((listener) => {
+    listener({ data: '' });
+  });
 }
 
 /** A message of the dev server's socket, as the manager gets it. */
 export async function devMessage(msg: unknown): Promise<void> {
-  for (const listener of devListeners) listener({ data: JSON.stringify(msg) });
+  devListeners.forEach((listener) => {
+    listener({ data: JSON.stringify(msg) });
+  });
   await flush();
 }
 

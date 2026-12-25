@@ -6,8 +6,9 @@ const CLI = join(import.meta.dir, '../src/cli.ts');
 /** The text of `#msg` once it is `text`; what it shows after 10 s otherwise. */
 export async function shown(view: Bun.WebView, text: string): Promise<string | undefined> {
   const deadline = Date.now() + 10_000;
+  // oxlint-disable-next-line no-restricted-syntax -- ページの変化を順番にポーリングするため
   for (;;) {
-    // oxlint-disable-next-line no-await-in-loop -- ページの変化を順番にポーリングするため
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const now = await view.evaluate<string | undefined>(
       'document.querySelector("#msg")?.textContent',
     );
@@ -20,9 +21,10 @@ export async function shown(view: Bun.WebView, text: string): Promise<string | u
 /** Waits until the dev server answers. */
 async function answers(url: string): Promise<void> {
   const deadline = Date.now() + 20_000;
+  // oxlint-disable-next-line no-restricted-syntax -- 起動するまで順番に待つため
   for (;;) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 起動するまで順番に待つため
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await fetch(url);
       return;
     } catch (error) {

@@ -43,7 +43,9 @@ describe('tabs', () => {
 
   test('the arrows go round, over a disabled one, and choose', () => {
     row();
-    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) press(key);
+    ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft'].forEach((key) => {
+      press(key);
+    });
     expect(chosen).toEqual(['C', 'D', 'A', 'D']);
     expect(focused()).toBe('D');
   });

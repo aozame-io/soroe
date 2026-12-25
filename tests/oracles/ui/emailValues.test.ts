@@ -222,7 +222,7 @@ oracle({
     );
     const inText = mail.text.match(/\S+:\/\/\S+/gu) ?? [];
     expect(links.length).toBeGreaterThan(2);
-    for (const link of [...links, ...inText]) {
+    [...links, ...inText].forEach((link) => {
       const { protocol, hostname, username, password } = new URL(link);
       expect([protocol, hostname, username, password], link).toEqual([
         'https:',
@@ -230,7 +230,7 @@ oracle({
         '',
         '',
       ]);
-    }
+    });
     expect(shape(mail.html)).toHaveLength(shape(email(id, en, BRAND, samples[id]).html).length);
   },
 });

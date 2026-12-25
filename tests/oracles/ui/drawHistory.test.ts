@@ -27,7 +27,7 @@ describe('undo and redo', () => {
       let states: number[][] = [[]];
       let index = 0;
       let history = emptyHistory<number>();
-      for (const step of input) {
+      input.forEach((step) => {
         if (step === 'undo') {
           index = Math.max(0, index - 1);
           history = undo(history);
@@ -43,7 +43,7 @@ describe('undo and redo', () => {
         expect(history.now).toEqual(states[index] ?? []);
         expect(history.past).toHaveLength(index);
         expect(history.future).toHaveLength(states.length - 1 - index);
-      }
+      });
     },
   });
 });

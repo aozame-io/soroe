@@ -105,19 +105,25 @@ describe('the hints name only what exists', () => {
     expect(options.length).toBeGreaterThan(10);
     // `soroe tools` has its own options: `--json` and `--storyId` are in its help, checked below
     const own = new Set(['--json', '--storyId', '--help']);
-    for (const option of options) if (!own.has(option)) expect(HELP).toContain(option);
+    options.forEach((option) => {
+      if (!own.has(option)) expect(HELP).toContain(option);
+    });
   });
 
   test('every command a hint names is in the help', () => {
     const commands = quoted.flatMap((text) => /^soroe ([a-z]+)/u.exec(text)?.[1] ?? []);
     expect(commands.length).toBeGreaterThan(10);
-    for (const command of commands) expect(HELP).toMatch(new RegExp(`^  ${command}\\b`, 'mu'));
+    commands.forEach((command) => {
+      expect(HELP).toMatch(new RegExp(`^  ${command}\\b`, 'mu'));
+    });
   });
 
   test('no hint is for a command or an option that exists', () => {
-    for (const command of Object.keys(COMMAND_HINTS))
+    Object.keys(COMMAND_HINTS).forEach((command) => {
       expect(HELP).not.toMatch(new RegExp(`^  ${command}\\b`, 'mu'));
-    for (const option of Object.keys(OPTION_HINTS))
+    });
+    Object.keys(OPTION_HINTS).forEach((option) => {
       expect(HELP).not.toMatch(new RegExp(`(^|[ ,])${option}[ ,]`, 'mu'));
+    });
   });
 });

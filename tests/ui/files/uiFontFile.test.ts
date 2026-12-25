@@ -12,6 +12,7 @@ import {
   sampleFor,
   scriptName,
 } from '../../../packages/ui/jsx/lib/fontText';
+import { range } from '../../range';
 import { cmapOf, fontOf, FONTS, format12, letters, namesOf, u16, u32, WOFF2 } from './fontBytes';
 
 async function charactersOf(cmap: number[]) {
@@ -77,8 +78,9 @@ describe('a file that is no font', () => {
   test('a WOFF that says less than it unpacks to is not looked into', async () => {
     const bytes = await Bun.file(join(FONTS, 'geist.woff')).bytes();
     const view = new DataView(bytes.buffer);
-    for (let at = 44; at < 44 + 20 * view.getUint16(12); at += 20)
+    range(44, 44 + 20 * view.getUint16(12), 20).forEach((at) => {
       view.setUint32(at + 12, view.getUint32(at + 8) + 1);
+    });
     expect(await readFont(bytes)).toMatchObject({ format: 'woff', read: false });
   });
 });

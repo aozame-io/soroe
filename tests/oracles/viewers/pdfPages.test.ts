@@ -36,12 +36,12 @@ type Box = { top: number; bottom: number };
 function boxesOf(pages: readonly { height: number }[], at: number): Box[] {
   const boxes: Box[] = [];
   let y = 0;
-  for (const page of pages) {
+  pages.forEach((page) => {
     y += GAP;
     const height = Math.max(1, Math.floor(page.height * at));
     boxes.push({ top: y, bottom: y + height });
     y += height;
-  }
+  });
   return boxes;
 }
 

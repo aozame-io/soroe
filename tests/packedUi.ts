@@ -29,8 +29,9 @@ async function sourceHash(): Promise<string> {
       async (file) => [file, await Bun.file(join(ROOT, file)).bytes()] as const,
     ),
   );
-  for (const [file, bytes] of texts)
+  texts.forEach(([file, bytes]) => {
     hash.update(`\n${file} ${String(bytes.length)}\n`).update(bytes);
+  });
   return hash.digest('hex').slice(0, 16);
 }
 
@@ -108,6 +109,7 @@ export async function installUi(outdir: string): Promise<void> {
   const kept = join(KEPT, await sourceHash());
   const lock = `${kept}.lock`;
   /* oxlint-disable no-await-in-loop -- ほかのプロセスが作り終わるのを、順に待つ */
+  // oxlint-disable-next-line no-restricted-syntax -- ほかのプロセスが作り終わるのを、順に待つ
   while (!(await isThere(kept))) {
     if (await take(lock)) {
       try {

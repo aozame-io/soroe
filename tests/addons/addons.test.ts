@@ -85,10 +85,11 @@ describe('links', () => {
   ];
 
   test('by name, export name or sanitized name', () => {
-    for (const name of ['Large Button', 'LargeButton', 'large-button'])
+    ['Large Button', 'LargeButton', 'large-button'].forEach((name) => {
       expect(resolveStoryId(entries, { title: 'Inputs/Button', name })).toBe(
         'inputs-button--largebutton',
       );
+    });
   });
 
   test('title only picks the first story, not the docs page', () => {

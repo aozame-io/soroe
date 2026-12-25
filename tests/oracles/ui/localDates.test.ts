@@ -13,6 +13,7 @@ import { constantFrom, integer, record, tuple } from 'fast-check';
 import { addMonths, monthStart, weeksOf } from '../../../packages/ui/jsx/lib/calendars';
 import { typedDate } from '../../../packages/ui/jsx/lib/dateParts';
 import { typedTime } from '../../../packages/ui/jsx/lib/timeParts';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 const DAY = 86_400_000;
@@ -24,20 +25,22 @@ type Month = { start: string; length: number };
 /** The months one after the other, from the year 1. */
 const MONTHS: Record<'islamic-civil' | 'coptic', Month[]> = { 'islamic-civil': [], coptic: [] };
 let days = 0;
-for (let year = 1; year <= 1600; year += 1)
-  for (let month = 1; month <= 12; month += 1) {
+range(1, 1601).forEach((year) => {
+  range(1, 13).forEach((month) => {
     const length = month === 12 && LEAP_ISLAMIC.has(year % 30) ? 30 : 30 - ((month + 1) % 2);
     MONTHS['islamic-civil'].push({ start: on('0622-07-19', days), length });
     days += length;
-  }
+  });
+});
 days = 0;
-for (let year = 1; year <= 1900; year += 1)
-  for (let month = 1; month <= 13; month += 1) {
+range(1, 1901).forEach((year) => {
+  range(1, 14).forEach((month) => {
     const last = year % 4 === 3 ? 6 : 5;
     const length = month === 13 ? last : 30;
     MONTHS.coptic.push({ start: on('0284-08-29', days), length });
     days += length;
-  }
+  });
+});
 
 oracle<['islamic-civil' | 'coptic', number, number, number]>({
   law: 'for every day, the month of another calendar has its own first day, days and next month',

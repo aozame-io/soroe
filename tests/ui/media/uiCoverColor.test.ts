@@ -49,7 +49,9 @@ describe('the color of a cover', () => {
       [200, 0, 200],
       [200, 0, 100],
     ];
-    for (const hue of hues) expect(mainColor(pixels([3, hue], [2, [128, 128, 128]]))).toEqual(hue);
+    hues.forEach((hue) => {
+      expect(mainColor(pixels([3, hue], [2, [128, 128, 128]]))).toEqual(hue);
+    });
   });
   test('as a backdrop it is dark, and stays as it is when it is dark already', () => {
     expect(backdropOf([10, 0, 30])).toEqual([10, 0, 30]);
@@ -131,12 +133,13 @@ describe('useCoverBackdrop', () => {
     restore();
   });
   test('gives none for a picture that may not be read, where there is no canvas, and without a cover', async () => {
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ確かめる
     for (const kind of ['tainted', 'none'] as const) {
       fakeImages();
       const restore = canvasGives(kind);
       const seen: Seen = { draws: 0 };
       draw(Probe, { src: `/${kind}.png`, seen });
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ確かめる
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await flush(60);
       made[0]?.dispatchEvent(new Event('load'));
       // oxlint-disable-next-line no-await-in-loop -- 同上

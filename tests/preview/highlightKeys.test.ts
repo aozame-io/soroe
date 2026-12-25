@@ -50,7 +50,7 @@ test('an outline is a named button only while it has a menu', () => {
   expect(box()?.hasAttribute('role')).toBe(false);
 });
 
-for (const key of ['Enter', ' '])
+['Enter', ' '].forEach((key) => {
   test(`"${key}" opens the menu with the focus in it, Escape gives the focus back`, () => {
     dispatch(HIGHLIGHT, [withMenu]);
     box()?.focus();
@@ -63,6 +63,7 @@ for (const key of ['Enter', ' '])
     expect(menu()?.style.display).toBe('none');
     expect(document.activeElement).toBe(box());
   });
+});
 
 test('the focus stays on its button when the page changes and the menu is drawn again', () => {
   dispatch(HIGHLIGHT, [withMenu]);
@@ -88,7 +89,9 @@ test('other keys, and Escape with nothing open, are left to the story', () => {
   };
   document.addEventListener('keydown', count);
   document.querySelector<HTMLElement>('#b')?.focus();
-  for (const key of ['Enter', 'Escape', 'a']) press(key);
+  ['Enter', 'Escape', 'a'].forEach((key) => {
+    press(key);
+  });
   document.removeEventListener('keydown', count);
   expect(seen).toBe(3);
   expect(menu()?.style.display).toBe('none');

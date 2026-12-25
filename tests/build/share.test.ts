@@ -23,10 +23,11 @@ beforeAll(async () => {
 export const Primary = { render: () => '<button style="padding:8px">Go</button>' };
 export const Broken = { render: () => { throw new Error('render broke'); } };`,
   );
-  for (const method of ['log', 'warn', 'error'] as const)
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
+  });
 });
 afterAll(() => rm(dir, { recursive: true, force: true }));
 

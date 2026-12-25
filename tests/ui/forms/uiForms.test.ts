@@ -80,7 +80,9 @@ test('the buttons of a number step in its range, and only a change is told', () 
       },
     }),
   );
-  for (const name of ['More', 'More', 'Less']) click(box, name);
+  ['More', 'More', 'Less'].forEach((name) => {
+    click(box, name);
+  });
   expect([input(box).value, told]).toEqual(['1', 2]);
 });
 

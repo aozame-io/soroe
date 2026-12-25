@@ -199,7 +199,9 @@ test('a shadow tree is drawn in place of the element’s own children, with the 
   const { a } = page('<div id="a"><b>light</b></div>', 'a');
   const shadow = a.attachShadow({ mode: 'open' });
   shadow.innerHTML = '<i>in </i><slot></slot><slot name="none">fallback</slot>';
-  for (const el of shadow.querySelectorAll('slot')) look(el, { display: 'contents' });
+  shadow.querySelectorAll('slot').forEach((el) => {
+    look(el, { display: 'contents' });
+  });
   expect(await bodyOf()).toBe(
     ['in', 'light', 'fallback'].map((t) => `<text x="0" y="10" ${FONT}>${t}</text>`).join(''),
   );

@@ -7,7 +7,9 @@ let field: Field | undefined;
 /** A field on the page, beside what is drawn. */
 function fieldOf<T extends Field>(el: T, attrs: Record<string, string> = {}): T {
   el.id = 'field';
-  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  Object.entries(attrs).forEach(([name, value]) => {
+    el.setAttribute(name, value);
+  });
   document.body.append(el);
   field = el;
   return el;

@@ -37,8 +37,12 @@ const KEPT = [
 ];
 
 test('script, data and other urls are no ref urls; web addresses and paths are', () => {
-  for (const url of REFUSED) expect([url, isRefUrl(url)]).toEqual([url, false]);
-  for (const url of KEPT) expect([url, isRefUrl(url)]).toEqual([url, true]);
+  REFUSED.forEach((url) => {
+    expect([url, isRefUrl(url)]).toEqual([url, false]);
+  });
+  KEPT.forEach((url) => {
+    expect([url, isRefUrl(url)]).toEqual([url, true]);
+  });
 });
 
 test('refs with such a url are dropped from the config', () => {

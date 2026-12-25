@@ -98,8 +98,12 @@ describe('next/link and next/form', () => {
         new Event('submit', { bubbles: true, cancelable: true }),
       );
     };
-    for (const sel of ['#plain', '#obj', '#clicked', '#legacy', '#span']) click(sel);
-    for (const sel of ['#get', '#replace', '#own']) submit(sel);
+    ['#plain', '#obj', '#clicked', '#legacy', '#span'].forEach((sel) => {
+      click(sel);
+    });
+    ['#get', '#replace', '#own'].forEach((sel) => {
+      submit(sel);
+    });
     await flush();
     expect(linkAction.mock.calls.map(([href]) => href)).toEqual([
       '/plain',

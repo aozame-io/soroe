@@ -12,6 +12,7 @@ import { expect } from 'bun:test';
 import { array, constantFrom, integer, option, record, type Arbitrary } from 'fast-check';
 
 import { eventRows } from '../../../packages/ui/jsx/lib/eventRows';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 /** In minutes since the start of the first day. */
@@ -77,19 +78,20 @@ oracle({
         .map(({ id, at }) => ({ id, row: slotOf(at) })),
     );
 
-    for (const [id, { start, length }] of periods.entries()) {
+    periods.forEach(({ start, length }, id) => {
       const end = length === null ? Infinity : start + length;
-      for (const row of rows) {
-        for (let slot = row.start; slot < row.end; slot += 1) {
+      rows.forEach((row) => {
+        range(row.start, row.end).forEach((slot) => {
           const from = (slot - first) * size;
           const taken = Math.max(0, Math.min(end, from + size) - Math.max(start, from)) / size;
           const band = row.bands.find(({ period }) => period.id === id);
           expect(band === undefined ? 0 : band.to - band.from).toBeCloseTo(taken, 6);
-        }
-      }
-    }
+        });
+      });
+    });
     // Two periods at once are never in the same lane
-    for (const { bands } of rows)
+    rows.forEach(({ bands }) => {
       expect(new Set(bands.map((band) => band.lane)).size).toBe(bands.length);
+    });
   },
 });

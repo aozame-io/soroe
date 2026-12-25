@@ -44,7 +44,7 @@ export function audio(values: Partial<Fake> = {}): FakeAudio {
     buffered: ranges(),
     ...values,
   };
-  for (const key of Object.keys(state) as (keyof Fake)[]) {
+  (Object.keys(state) as (keyof Fake)[]).forEach((key) => {
     Object.defineProperty(el, key, {
       configurable: true,
       get: () => state[key],
@@ -52,7 +52,7 @@ export function audio(values: Partial<Fake> = {}): FakeAudio {
         state[key] = value;
       },
     });
-  }
+  });
   const did = {
     play: mock(async () => {
       state.paused = false;

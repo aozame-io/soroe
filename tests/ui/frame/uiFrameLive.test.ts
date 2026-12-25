@@ -78,7 +78,9 @@ describe('a frame with a link', () => {
     const port = await linked({ fit: true });
     port.postMessage({ height: 120 });
     await waitFor(() => styleOf(box()).includes('120px'));
-    for (const height of [200, 300, 400, 500, 600]) port.postMessage({ height });
+    [200, 300, 400, 500, 600].forEach((height) => {
+      port.postMessage({ height });
+    });
     await flush(100);
     expect(styleOf(box())).not.toContain('600px');
     await waitFor(() => styleOf(box()).includes('600px'));
@@ -143,7 +145,9 @@ describe('a frame with something to put in', () => {
     draw(ui.Frame, props);
   };
   afterEach(() => {
-    for (const style of document.querySelectorAll('style[data-test]')) style.remove();
+    document.querySelectorAll('style[data-test]').forEach((style) => {
+      style.remove();
+    });
     delete document.documentElement.dataset['soroeTheme'];
   });
   test('HTML is written with the CSS and the scripts', async () => {

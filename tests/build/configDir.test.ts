@@ -83,7 +83,9 @@ describe('--config-dir', () => {
       expect(printed.join('')).toContain('one--first');
       expect(printed.join('')).not.toContain('two--second');
     } finally {
-      for (const s of spies) s.mockRestore();
+      spies.forEach((s) => {
+        s.mockRestore();
+      });
     }
     const skill = await skillsCommand(['write-stories', '--cwd', dir, '-c', 'conf/a']);
     expect(skill.out).toContain('conf/a/preview.ts');

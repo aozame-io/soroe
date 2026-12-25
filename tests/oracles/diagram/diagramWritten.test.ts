@@ -75,7 +75,11 @@ const isOn = ({ box: a }: Shape, { box: b }: Shape): boolean =>
 
 function isBack(lines: Chart['lines'], from: number, to: number): boolean {
   const seen = new Set([to]);
-  for (const at of seen) for (const line of lines) if (line.from === at) seen.add(line.to);
+  seen.forEach((at) => {
+    lines.forEach((line) => {
+      if (line.from === at) seen.add(line.to);
+    });
+  });
   return seen.has(from);
 }
 
@@ -111,11 +115,11 @@ oracle<Chart>({
     expect(all).toHaveLength(byName.size);
     const idOf = (name: string): string | undefined => byName.get(name)?.id;
     const homes = [things[0]?.id, idOf('g1'), idOf('g2'), idOf('g3')];
-    for (const [i, { group, words }] of known.shapes.entries()) {
+    known.shapes.forEach(({ group, words }, i) => {
       const shape = byName.get(`n${String(i)}`);
       expect(shape?.parent).toBe(homes[group]);
       expect(plain(shape?.text ?? [])).toBe(nameOf(i, words));
-    }
+    });
     const joins = things.flatMap((thing) =>
       thing.kind === 'line' ? [[thing.from.thing, thing.to.thing, plain(thing.text)]] : [],
     );
@@ -127,21 +131,23 @@ oracle<Chart>({
       ]),
     );
 
-    for (const [i, a] of all.entries()) {
-      for (const b of all.slice(i + 1)) if (a.parent === b.parent) expect(isOn(a, b)).toBe(false);
+    all.forEach((a, i) => {
+      all.slice(i + 1).forEach((b) => {
+        if (a.parent === b.parent) expect(isOn(a, b)).toBe(false);
+      });
       const home = all.find(({ id }) => id === a.parent);
-      if (home === undefined) continue;
+      if (home === undefined) return;
       // Below the title, and not beyond the edges
       expect(a.box.x).toBeGreaterThanOrEqual(0);
       expect(a.box.y).toBeGreaterThanOrEqual(home.params['startSize'] ?? Infinity);
       expect(a.box.x + a.box.width).toBeLessThanOrEqual(home.box.width);
       expect(a.box.y + a.box.height).toBeLessThanOrEqual(home.box.height);
-    }
+    });
     if (known.shapes.some(({ group }) => group !== 0)) return;
-    for (const { from, to } of known.lines) {
+    known.lines.forEach(({ from, to }) => {
       const [a, b] = [byName.get(`n${String(from)}`), byName.get(`n${String(to)}`)];
-      if (a === undefined || b === undefined || isBack(known.lines, from, to)) continue;
+      if (a === undefined || b === undefined || isBack(known.lines, from, to)) return;
       expect(b.box.y).toBeGreaterThanOrEqual(a.box.y + a.box.height);
-    }
+    });
   },
 });

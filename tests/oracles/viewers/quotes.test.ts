@@ -15,6 +15,7 @@ import { expect } from 'bun:test';
 import { array, constantFrom, integer, string, tuple } from 'fast-check';
 
 import { findQuote, quoteAt } from '../../../packages/ui/jsx/lib/quotes';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 /** Letters that repeat a lot, so that the same words stand in several places, with characters of two units. */
@@ -82,12 +83,12 @@ oracle<Moved>({
     if (quote === undefined) throw new Error('the words are not empty');
     // A line end after every few characters of the old text
     let [text, start, end] = [added[0] ?? '', -1, -1];
-    for (let i = 0; i < old.length; i += 1) {
+    range(0, old.length).forEach((i) => {
       if (i > 0 && i % breaks === 0) text += '\n';
       if (i === before.length) start = text.length;
       text += old.charAt(i);
       if (i === before.length + words.length - 1) end = text.length;
-    }
+    });
     expect(findQuote(text + (added[1] ?? ''), quote)).toEqual([start, end]);
     await Promise.resolve();
   },

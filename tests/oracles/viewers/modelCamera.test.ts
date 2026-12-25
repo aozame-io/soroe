@@ -63,10 +63,10 @@ oracle({
   ],
   async check(steps) {
     let camera: Camera = VIEWS.corner;
-    for (const each of steps) {
+    steps.forEach((each) => {
       camera = after(camera, each);
       isSeen(camera);
-    }
+    });
     // As an app saves it
     const text = JSON.stringify(camera);
     // oxlint-disable-next-line typescript/no-unsafe-assignment -- it is the camera written above

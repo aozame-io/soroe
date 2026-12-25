@@ -2,6 +2,7 @@
 import { spyOn } from 'bun:test';
 
 import { flush, setupDom } from '../../dom';
+import { range } from '../../range';
 import { clear, draw, one } from '../../stage';
 
 setupDom();
@@ -31,12 +32,14 @@ let styles: { mockRestore: () => void } | undefined;
 let frames: FrameRequestCallback[] = [];
 let now = 0;
 export const run = (count: number): void => {
-  for (let i = 0; i < count; i += 1) {
+  range(0, count).forEach(() => {
     now += 1000 / 60;
     const due = frames;
     frames = [];
-    for (const frame of due) frame(now);
-  }
+    due.forEach((frame) => {
+      frame(now);
+    });
+  });
 };
 const real = {
   request: globalThis.requestAnimationFrame,

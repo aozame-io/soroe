@@ -96,8 +96,9 @@ describe('tooltips', () => {
     const tip = el.querySelector<HTMLElement>('[role="tooltip"]');
     expect(tip?.textContent).toBe('Fresh');
     expect(badge?.getAttribute('aria-describedby')).toBe(tip?.id ?? '');
-    for (const type of ['mouseenter', 'mouseleave', 'focus', 'blur'])
+    ['mouseenter', 'mouseleave', 'focus', 'blur'].forEach((type) => {
       badge?.dispatchEvent(new Event(type));
+    });
     expect(calls).toEqual(['show', 'hide', 'show', 'hide']);
     expect(tip?.style.top).toBe('6px');
   });

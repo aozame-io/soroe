@@ -187,8 +187,10 @@ function lettersOf(all: readonly Inline[]): string[] {
     if (each === 'break') return ['<br>'];
     // The stretch of code in the same link is one piece of code, however it was put together
     let from = at;
+    // oxlint-disable-next-line no-restricted-syntax -- steps back as long as the look is the same
     while (from > 0 && looks(all[from - 1] ?? 'break') === looks(each)) from -= 1;
     let to = at;
+    // oxlint-disable-next-line no-restricted-syntax -- steps on as long as the look is the same
     while (to < all.length - 1 && looks(all[to + 1] ?? 'break') === looks(each)) to += 1;
     const stretch = all.slice(from, to + 1).map((one) => (one === 'break' ? '' : one.text));
     const isPlain = each.href !== null && /`|\]:/u.test(stretch.join(''));
@@ -201,8 +203,7 @@ function lettersOf(all: readonly Inline[]): string[] {
       return `${letter}|${each.href ?? ''}|${isCode ? 'C' : ''}|${emphasis}`;
     });
   });
-  while (out.at(-1) === '<br>') out.pop();
-  return out;
+  return out.slice(0, out.findLastIndex((one) => one !== '<br>') + 1);
 }
 /** What is expected of the document that is read back: made from the description alone. */
 export function expected(each: Block): unknown {

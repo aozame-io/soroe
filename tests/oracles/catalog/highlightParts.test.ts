@@ -47,9 +47,9 @@ oracle<Search>({
     const asked = words.filter((word) => word !== '').map(lower);
     expect(parts.map((part) => part.text).join('')).toBe(text);
     expect(parts.filter((part) => part.text === '')).toEqual([]);
-    for (const part of parts) {
+    parts.forEach((part) => {
       if (part.hit) expect(asked).toContain(lower(part.text));
       else expect(asked.filter((word) => lower(part.text).includes(word))).toEqual([]);
-    }
+    });
   },
 });

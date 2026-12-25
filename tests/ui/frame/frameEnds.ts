@@ -10,7 +10,9 @@ type Closing = { close: () => void };
 const open: Closing[] = [];
 const realParent = Object.getOwnPropertyDescriptor(globalThis, 'parent');
 afterEach(() => {
-  for (const link of open.splice(0)) link.close();
+  open.splice(0).forEach((link) => {
+    link.close();
+  });
   if (realParent !== undefined) Object.defineProperty(globalThis, 'parent', realParent);
 });
 export const kept = <Link extends Closing>(link: Link): Link => {
@@ -44,7 +46,9 @@ export function frameLike(
   attributes: Record<string, string> = {},
 ): HTMLIFrameElement {
   const frame = document.createElement('iframe');
-  for (const [name, value] of Object.entries(attributes)) frame.setAttribute(name, value);
+  Object.entries(attributes).forEach(([name, value]) => {
+    frame.setAttribute(name, value);
+  });
   Object.defineProperty(frame, 'contentWindow', { value: inside });
   return frame;
 }

@@ -21,6 +21,7 @@ import { writeDrawio } from '../../../packages/diagram/src/file/write';
 import { newDiagram, type Shape, type Thing } from '../../../packages/diagram/src/model';
 import { familyOf } from '../../../packages/diagram/src/shapes/place';
 import { gridOf, isTable, type Grid } from '../../../packages/diagram/src/shapes/tables';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 const STEPS = [
@@ -59,26 +60,27 @@ function expectWhole({ table, rows, cells }: Grid, columns: number, left: number
   expect(cells.map((row) => row.length)).toEqual(rows.map(() => columns));
   const xs = [left];
   // A column is as wide as its cells that are not merged; the last edge is the table's
-  for (let j = 1; j <= columns; j += 1) {
+  range(1, columns + 1).forEach((j) => {
     const lone = cells.find(
       (row) => row[j - 1]?.hidden === false && row[j - 1]?.params['colspan'] === undefined,
     );
     const own = lone?.[j - 1]?.box;
     xs.push(own === undefined ? Number.NaN : own.x + own.width);
-  }
+  });
   xs[columns] = table.box.width;
   cells.forEach((row, i) => {
     row.forEach((cell, j) => {
       if (cell.hidden) return;
       const high = cell.params['rowspan'] ?? 1;
       const wide = cell.params['colspan'] ?? 1;
-      for (let y = i; y < i + high; y += 1)
-        for (let x = j; x < j + wide; x += 1) {
+      range(i, i + high).forEach((y) => {
+        range(j, j + wide).forEach((x) => {
           const line = held[y];
           const times = line?.[x];
           if (line === undefined || times === undefined) throw new Error('out of the table');
           line[x] = times + 1;
-        }
+        });
+      });
       const height = rows.slice(i, i + high).reduce((sum, { box }) => sum + box.height, 0);
       expect(near(cell.box.height, height)).toBe(true);
       const end = xs[j + wide] ?? Number.NaN;
@@ -127,6 +129,7 @@ oracle({
     const left = first?.cells[0]?.[0]?.box.x ?? 0;
     const past: [number, number][] = [];
     let size: [number, number] = [first?.rows.length ?? 0, first?.cells[0]?.length ?? 0];
+    // oxlint-disable-next-line no-restricted-syntax -- each step works on what the one before left, and an emptied table ends them
     for (const { act, a, b, by } of steps) {
       const grid = gridIn(editor.page().things);
       if (grid === undefined) break;

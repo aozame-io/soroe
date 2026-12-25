@@ -21,11 +21,11 @@ const { addons } = await import('../../../src/previewApi');
 
 beforeAll(() => {
   Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
-  for (const name of Object.values(EVENTS)) {
+  Object.values(EVENTS).forEach((name) => {
     addons.getChannel().on(name, (data: never) => {
       logged.push({ name, data });
     });
-  }
+  });
 });
 afterAll(() => {
   Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');

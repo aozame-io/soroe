@@ -61,14 +61,17 @@ oracle<Rgb>({
     expect(ratio(TEXT, made)).toBeGreaterThanOrEqual(7);
     expect(ratio(MUTED, made)).toBeGreaterThanOrEqual(4.5);
     // Never lighter, in any channel
-    for (const [i, value] of made.entries()) expect(value).toBeLessThanOrEqual(input[i] ?? 0);
+    made.forEach((value, i) => {
+      expect(value).toBeLessThanOrEqual(input[i] ?? 0);
+    });
     // The strongest channel stays one of the strongest, the weakest one of the weakest
     const most = input.indexOf(Math.max(...input));
     const least = input.indexOf(Math.min(...input));
     expect(made[most]).toBe(Math.max(...made));
     expect(made[least]).toBe(Math.min(...made));
     // A backdrop is its own backdrop, give or take the rounding to whole numbers
-    for (const [i, value] of backdropOf(made).entries())
+    backdropOf(made).forEach((value, i) => {
       expect(Math.abs(value - (made[i] ?? 0))).toBeLessThanOrEqual(1);
+    });
   },
 });

@@ -201,7 +201,7 @@ describe('runStory', () => {
         },
       },
     );
-    // oxlint-disable-next-line no-await-in-loop -- 記録の順番を見るので 1 つずつ走らせる
+    // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 記録の順番を見るので 1 つずつ走らせる
     for (const t of tests) await t.run();
     expect(seen).toEqual([
       ['dark', 'en', 'compact'],

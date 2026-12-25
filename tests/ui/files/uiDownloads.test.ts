@@ -120,7 +120,7 @@ describe('downloads as state', () => {
     send(500_000);
     // Drawn when the piece has been read, which a busy machine takes its time for
     const isHalf = (): boolean => all('.soroe-detail').some((el) => el.textContent.endsWith('50%'));
-    // oxlint-disable-next-line eslint/no-await-in-loop -- looks again until it is there
+    // oxlint-disable-next-line no-restricted-syntax, eslint/no-await-in-loop -- looks again until it is there
     for (let left = 100; left > 0 && !isHalf(); left -= 1) await Bun.sleep(10);
     expect(one('progress').getAttribute('aria-label')).toBe('Downloading a.zip');
     expect(one('.soroe-detail').textContent).toBe('2 MB50%');

@@ -148,6 +148,7 @@ describe.each(['written', 'source'] as const)(
         ['docs-show-story', { storyId: 'components-button--primary' }],
         ['docs-show', { id: 'components-buton' }],
       ];
+      // oxlint-disable-next-line no-restricted-syntax -- `read` is one call's: the next one waits for it
       for (const [name, args] of calls) {
         // eslint-disable-next-line no-await-in-loop -- `read` is one call's
         expect(text(await edge(name, args))).toBe(await local(name, args));

@@ -87,10 +87,12 @@ describe('a finger on a schedule, and the length of its events', () => {
     });
   /** Seven days of 100 pixels side by side; all 24 hours over 600 pixels: 25 pixels are an hour. */
   const place = (): void => {
-    for (const [i, day] of all('section[data-day]').entries())
+    all('section[data-day]').forEach((day, i) => {
       day.getBoundingClientRect = () => new DOMRect(i * 100, 0, 100, 700);
-    for (const hours of all('[data-minutes]'))
+    });
+    all('[data-minutes]').forEach((hours) => {
       hours.getBoundingClientRect = () => new DOMRect(0, 100, 100, 600);
+    });
   };
   const touchMove = (): boolean => {
     const e = new Event('touchmove', { bubbles: true, cancelable: true });

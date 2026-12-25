@@ -15,11 +15,11 @@ beforeAll(async () => {
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,
   );
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
-  }
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -47,6 +47,7 @@ describe('build: the output folder', () => {
       await Bun.write(join(project, 'app/public/logo.txt'), 'logo');
       await Bun.write(join(project, 'app/notes.txt'), 'mine');
       const root = join(project, 'app');
+      // oxlint-disable-next-line no-restricted-syntax -- 同じ出力と終了コードを順に見る
       for (const [target, what] of [
         ['.', 'and it holds the project'],
         ['..', 'and it holds the project'],
@@ -55,7 +56,7 @@ describe('build: the output folder', () => {
       ] as const) {
         out.length = 0;
         process.exitCode = 0;
-        // oxlint-disable-next-line no-await-in-loop -- 同じ出力と終了コードを順に見る
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await cli(['build', '--cwd', root, '--renderer', 'vanilla', '-o', target]);
         expect(process.exitCode).toBe(1);
         expect(out.join('\n')).toContain(what);

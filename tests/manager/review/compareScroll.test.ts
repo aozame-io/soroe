@@ -5,6 +5,7 @@ import { scrollTogether } from '../../../src/client/manager/review/compareScroll
 import { scrollPage } from '../../scrollPage';
 
 function settle(pages: ReturnType<typeof scrollPage>[]): void {
+  // oxlint-disable-next-line no-restricted-syntax -- 片方の動きがもう片方を動かすので、どちらも止まるまで繰り返す
   while (pages.map((p) => p.drain()).some(Boolean));
 }
 
@@ -22,7 +23,9 @@ test('a frame that joins later goes where the others are', () => {
 test('after stop, the frames scroll on their own', () => {
   const [a, b] = [scrollPage(2000), scrollPage(2000)];
   const together = scrollTogether(() => [a.win, b.win]);
-  for (const p of [a, b]) together.watch(p.win);
+  [a, b].forEach((p) => {
+    together.watch(p.win);
+  });
   together.to({ x: 0, y: 300 });
   settle([a, b]);
   together.stop();

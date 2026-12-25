@@ -4,6 +4,7 @@ import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { parseDice, rollDice } from '../../../packages/ui/jsx/lib/dice';
 import { diceSolid } from '../../../packages/ui/jsx/lib/diceSolids';
 import { piecesOf, throwsFor, trayFor } from '../../../packages/ui/jsx/lib/diceThrow';
+import { range } from '../../range';
 
 afterEach(() => mock.restore());
 
@@ -60,17 +61,19 @@ describe('the shapes', () => {
     const solid = diceSolid(sides);
     expect(solid.faces).toHaveLength(sides);
     expect(solid.corners).toHaveLength(corners);
-    for (const face of solid.faces) expect(face.outline.split('L')).toHaveLength(each);
+    solid.faces.forEach((face) => {
+      expect(face.outline.split('L')).toHaveLength(each);
+    });
   });
 
   test.each([6, 8, 10, 12, 20] as const)('sides across from each other add up on %p', (sides) => {
     const { faces } = diceSolid(sides);
-    for (const [i, face] of faces.entries()) {
+    faces.forEach((face, i) => {
       const across = faces.findIndex(({ normal }) =>
         normal.every((n, axis) => Math.abs(n + (face.normal[axis] ?? 0)) < 1e-9),
       );
       expect(i + 1 + across + 1).toBe(sides + 1);
-    }
+    });
   });
 
   test.each([
@@ -84,13 +87,13 @@ describe('the shapes', () => {
   });
 
   test('as many as 40 have their own place on the tray', () => {
-    for (let count = 1; count <= 40; count += 1) {
+    range(1, 41).forEach((count) => {
       const { width, height, places } = trayFor(count);
       expect(new Set(places.map(({ x, y }) => `${String(x)} ${String(y)}`)).size).toBe(count);
       expect(places.every(({ x, y }) => x >= 50 && x <= width - 50 && y > 50 && y < height)).toBe(
         true,
       );
-    }
+    });
   });
 
   test('a flick gives the way, and else they come from the reader', () => {

@@ -157,11 +157,12 @@ describe('the two ends together', () => {
     const onHeight = mock<(height: number) => void>(() => undefined);
     const onConnect = mock<() => void>(() => undefined);
     const link = kept(connectFrame(frame, { onHeight, onConnect }));
-    for (const el of [document.documentElement, document.body])
+    [document.documentElement, document.body].forEach((el) => {
       Object.defineProperty(el, 'getBoundingClientRect', {
         value: () => ({ height: 321.4, top: 0, bottom: 321.4 }),
         configurable: true,
       });
+    });
     kept(connectParent({ origin: ORIGIN }));
     await link.ready;
     await flush(60);

@@ -121,15 +121,15 @@ oracle({
     if (root === undefined) throw new Error('not read');
     const items = jsonItems(root);
     // The empty word is in every value
-    for (const id of jsonHits(text, root, [''], 10_000)) {
+    jsonHits(text, root, [''], 10_000).forEach((id) => {
       expect(itemWith(items, id)?.id).toBe(id);
       let level = items;
-      for (const around of aroundOf(root, id)) {
+      aroundOf(root, id).forEach((around) => {
         const item = level.find((one) => one.id === around);
         expect(item).toBeDefined();
         level = [...((item?.children ?? []) as typeof items)];
-      }
+      });
       expect(level.some((one) => one.id === id)).toBe(true);
-    }
+    });
   },
 });

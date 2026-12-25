@@ -53,7 +53,9 @@ function counter() {
   const state = { runs: 0, reads: [] as string[] };
   const compile = async (read: (path: string) => void): Promise<Compiled> => {
     state.runs += 1;
-    for (const r of state.reads) read(r);
+    state.reads.forEach((r) => {
+      read(r);
+    });
     return value;
   };
   return { state, compile };
@@ -134,6 +136,7 @@ test('broken entries are compiled again', async () => {
   await cached(root, ['k'], compile);
   const [name = ''] = await entries(root);
   const file = join(compileCacheDir(root), name);
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ壊して確かめる
   for (const bad of [
     'not json',
     '{"value": 1}',
@@ -141,7 +144,7 @@ test('broken entries are compiled again', async () => {
     '{"value": {"contents": "x", "loader": "js"}, "deps": "x"}',
     '{"value": {"contents": "x", "loader": "js"}, "deps": [[1, 2]]}',
   ]) {
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ壊して確かめる
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.write(file, bad);
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await cached(root, ['k'], compile);

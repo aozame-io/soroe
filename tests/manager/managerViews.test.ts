@@ -180,13 +180,13 @@ describe('the tools', () => {
       vision: 'blurred',
       outline: true,
     };
-    for (const Tools of [tools.BackgroundTools, tools.ViewportTools, tools.OutlineTool]) {
+    [tools.BackgroundTools, tools.ViewportTools, tools.OutlineTool].forEach((Tools) => {
       draw(Tools, { app });
       const buttons = all('button');
       expect(buttons.length).toBeGreaterThan(0);
       expect(buttons.map((b) => b.title)).toEqual(buttons.map(() => 'Set by this story (globals)'));
       expect(buttons.every((b) => b.hasAttribute('disabled'))).toBe(true);
-    }
+    });
     draw(tools.VisionTool, { app });
     expect(one('button').title).toBe('Vision filter set by story globals');
   });
@@ -194,14 +194,14 @@ describe('the tools', () => {
   test('`disable` in the parameters takes them away', async () => {
     const { BackgroundTools, ViewportTools } =
       await import('../../src/client/manager/toolbar/essentialTools');
-    for (const Tools of [BackgroundTools, ViewportTools]) {
+    [BackgroundTools, ViewportTools].forEach((Tools) => {
       state.parameters = {};
       draw(Tools, { app });
       expect(all('button').length).toBeGreaterThan(0);
       state.parameters = { backgrounds: { disable: true }, viewport: { disable: true } };
       draw(Tools, { app });
       expect(all('button')).toEqual([]);
-    }
+    });
   });
 
   test('the grid keeps the color, another size keeps the rotation, and a reset ends it', async () => {
@@ -214,10 +214,10 @@ describe('the tools', () => {
     draw(BackgroundTools, { app });
     named('Apply a grid to the preview').click();
     draw(ViewportTools, { app });
-    for (const value of ['tablet', '']) {
+    ['tablet', ''].forEach((value) => {
       one('[data-tool="Viewport"]').click();
       document.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)?.click();
-    }
+    });
     expect(calls).toEqual([
       { backgrounds: { value: 'dark', grid: true } },
       { viewport: { value: 'tablet', isRotated: true } },
@@ -258,7 +258,9 @@ test('the controls change the args at once, and reset one or all of them', async
   expect(state.args).toEqual({ label: 'typed', size: 2 });
   expect(calls).toEqual([{ type: 'updateArgs', args: { label: 'typed' } }]);
   calls.length = 0;
-  for (const el of all('button[title^="Reset"], button[aria-label^="Reset"]')) el.click();
+  all('button[title^="Reset"], button[aria-label^="Reset"]').forEach((el) => {
+    el.click();
+  });
   expect(calls).toContainEqual({ type: 'resetArgs' });
   expect(calls).toContainEqual({ type: 'resetArgs', keys: ['label'] });
   state.argTypes = {};

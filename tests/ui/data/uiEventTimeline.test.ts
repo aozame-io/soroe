@@ -212,7 +212,7 @@ describe('a row', () => {
 });
 
 test('the words are there in Japanese and Chinese', () => {
-  for (const words of [en, ja, zhHans]) {
+  [en, ja, zhHans].forEach((words) => {
     const said = [
       words.eventCount(1),
       words.eventCount(3),
@@ -224,5 +224,5 @@ test('the words are there in Japanese and Chinese', () => {
       words.eventWithin('X', '9:00', '9:30'),
     ];
     expect(new Set(said).size).toBe(8);
-  }
+  });
 });

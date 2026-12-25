@@ -54,7 +54,7 @@ afterAll(async () => {
 
 async function until(expr: string, timeout = 10_000): Promise<void> {
   const deadline = Date.now() + timeout;
-  // oxlint-disable-next-line no-await-in-loop -- ページの変化を順番にポーリングするため
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- ページの変化を順番にポーリングするため
   while (!(await view.evaluate<boolean>(expr))) {
     if (Date.now() > deadline) throw new Error(`timed out waiting for ${expr}`);
     // oxlint-disable-next-line no-await-in-loop -- 同上
