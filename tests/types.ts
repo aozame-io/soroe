@@ -7,6 +7,7 @@
  * ソースを「使う側の tsconfig」で検査し、`lib` が ES2022 のふつうの React のプロジェクトで、Soroe の中のエラーが
  * 35 件出ていた。いまは型の宣言（scripts/declarations.ts）を一緒に配る。ここで見るのは次の 2 つ。
  *   1. プロジェクトごとの tsconfig（フレームワークの雛形が書くもの）で、`tsc` のエラーが 0 件
+ *      （TypeScript 7 と 6 の両方で。下の COMPILERS）
  *   2. `tsc` が Soroe のパッケージから読んだファイルが、宣言（.d.ts）だけ。ソースを 1 つでも読んでいたら落とす。
  *      いまエラーが出ていなくても、使う側の設定しだいで出るため
  *
@@ -25,6 +26,15 @@ import { manifest, packages } from '../scripts/releasePackages';
 import { packed } from './packed';
 
 const root = resolve(import.meta.dir, '..');
+/**
+ * 使う側が入れている `tsc`。7 は Go で書き直された別の実装で、6 から上げていない人も多いので、両方で見る。
+ * リポジトリの `typescript` が 6 の別名なのは、`typescript` を import する道具（dts-bundle-generator・
+ * typescript-eslint・Vue）が 7 では動かないため（.github/dependabot.yml）
+ */
+const COMPILERS = [
+  ['tsc 7', join(root, 'node_modules/@typescript/native/bin/tsc')],
+  ['tsc 6', join(root, 'node_modules/typescript/bin/tsc6')],
+] as const;
 // scripts/ の道具は、リポジトリの先頭からの相対パスで読む
 process.chdir(root);
 
@@ -149,20 +159,24 @@ async function check(name: string): Promise<string[]> {
   const placed = new Set<string>();
   const wantedPackages = await dependencyNames(project, true);
   await Promise.all(wantedPackages.map((dependency) => install(project, dependency, placed)));
+  const found = await Promise.all(
+    COMPILERS.map(([label, bin]) => checkWith(label, bin, name, project)),
+  );
+  return found.flat();
+}
 
+/** 作ったプロジェクトを、1 つの tsc で確かめる */
+async function checkWith(
+  label: string,
+  bin: string,
+  name: string,
+  project: string,
+): Promise<string[]> {
   // tsc の出力はファイルに受ける。パイプで受けると、tsc が書き終える前に終わったとき、一覧が途中で切れる
   // （CI で 526 個のうち 387 個で切れ、切れた行が「宣言ではないファイル」に見えた）
-  const listed = join(project, 'tsc-output.txt');
+  const listed = join(project, `${label.replace(' ', '-')}-output.txt`);
   const tsc = Bun.spawn(
-    [
-      process.execPath,
-      join(root, 'node_modules/typescript/bin/tsc'),
-      '-p',
-      project,
-      '--listFiles',
-      '--pretty',
-      'false',
-    ],
+    [process.execPath, bin, '-p', project, '--listFiles', '--pretty', 'false'],
     { cwd: project, stdout: Bun.file(listed), stderr: 'pipe' },
   );
   const code = await tsc.exited;
@@ -180,9 +194,9 @@ async function check(name: string): Promise<string[]> {
   // 何も読んでいなければ、この試験は何も確かめていない
   if (own.length === 0) problems.push('Soroe の型の宣言を 1 つも読んでいない');
   console.log(
-    `${problems.length === 0 ? 'ok  ' : 'FAIL'} ${name}（Soroe の宣言 ${String(own.length - sources.length)} 個）`,
+    `${problems.length === 0 ? 'ok  ' : 'FAIL'} ${name}・${label}（Soroe の宣言 ${String(own.length - sources.length)} 個）`,
   );
-  return problems.map((problem) => `${name}: ${problem}`);
+  return problems.map((problem) => `${name}（${label}）: ${problem}`);
 }
 
 const checked = await Promise.all(projects.map(check));

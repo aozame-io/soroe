@@ -20,6 +20,7 @@
  */
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { prune, unclosed, withExtensions } from './declarationImports';
 import { entries, isRecord, TYPES_DIR, type Json } from './publishManifest';
@@ -27,6 +28,12 @@ import { manifest, packages } from './releasePackages';
 
 // node_modules の下に置く。tsconfig の `types`（bun）を、ここから上にたどって見つけさせるため
 const WORK = 'node_modules/.cache/soroe-declarations';
+
+/** TypeScript 7。`typescript` のほうは、API を使う道具のための 6（.github/dependabot.yml） */
+const TSC = join(
+  dirname(fileURLToPath(import.meta.resolve('@typescript/native/package.json'))),
+  'bin/tsc',
+);
 
 /** 宣言を作るパッケージ。ソースを exports に持つもの（作ったフォルダを出す ui・icons と、JS の ESLint プラグインは違う） */
 export async function declared(): Promise<string[]> {
@@ -64,9 +71,6 @@ async function emit(dirs: readonly string[]): Promise<string> {
     JSON.stringify({
       compilerOptions: {
         ...options,
-        // tsc（6.0）は ES2026 をまだ知らない。型を書き出すだけなので、いちばん新しいものにする
-        target: 'ESNext',
-        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
         noEmit: false,
         declaration: true,
         emitDeclarationOnly: true,
@@ -84,7 +88,10 @@ async function emit(dirs: readonly string[]): Promise<string> {
       include: [resolve('types')],
     }),
   );
-  const tsc = Bun.spawn(['bunx', 'tsc', '-p', config], { stdout: 'pipe', stderr: 'inherit' });
+  const tsc = Bun.spawn([process.execPath, TSC, '-p', config], {
+    stdout: 'pipe',
+    stderr: 'inherit',
+  });
   const [text, code] = await Promise.all([new Response(tsc.stdout).text(), tsc.exited]);
   if (code !== 0) {
     process.stderr.write(text);
