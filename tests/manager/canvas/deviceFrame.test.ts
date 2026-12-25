@@ -1,7 +1,8 @@
 /** Which device is drawn around a viewport, how much room it takes, and that it can be seen whole. */
 import { describe, expect, test } from 'bun:test';
 
-import type { DeviceShape } from '../../../packages/ui/src/deviceShape';
+import type { DeviceShape } from '#ui/deviceShape';
+
 import { viewportSize } from '../../../src/client/addons';
 import { fitScale, viewportDevice } from '../../../src/client/manager/canvas/deviceFrame';
 import { DEVICE_VIEWPORTS } from '../../../src/viewport';

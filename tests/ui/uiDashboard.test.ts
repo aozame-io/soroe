@@ -3,8 +3,8 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 
 import type { DashboardItem, DashboardProps } from '../../packages/ui/jsx/index';
 import { flush, setupDom } from '../dom';
+import { layOut, point, press } from '../dragPage';
 import { all, clear, draw, named, one } from '../stage';
-import { layOut, point, press } from './dragPage';
 
 setupDom();
 const { jsx } = await import('#preact');

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { setupDom, waitFor } from '../dom';
-import { areaWith, byId, drag, layOut, listHtml, point, press, seen, type Told } from './dragPage';
+import { areaWith, byId, drag, layOut, listHtml, point, press, seen, type Told } from '../dragPage';
 
 setupDom();
 const { dragArea, dragHandle, dragItem, dragList, dropPlace } =

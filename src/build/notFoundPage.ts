@@ -3,16 +3,16 @@
  * browser. One file with nothing to load, in the look of the catalog. Scripts, stylesheets and
  * `fetch` still get the plain `Not found`.
  */
-import { join } from 'node:path';
-
 import { errorArtSvg } from '#ui/errorArt';
 
-import { ownPath, PACKAGE_ROOT } from '../ownPaths';
+import { ownPath } from '../ownPaths';
 import { FIRST_PAINT } from './managerHtml';
 
-const TOKENS = ['base', 'purpose', 'scheme'].map((name) =>
-  join(PACKAGE_ROOT, 'packages/ui/src/tokens', `${name}.css`),
-);
+const TOKENS = [
+  ownPath('#ui/tokens/base.css'),
+  ownPath('#ui/tokens/purpose.css'),
+  ownPath('#ui/tokens/scheme.css'),
+];
 const PAGE_CSS = ownPath('#internal/build/notFoundPage.css');
 
 type Words = { title: string; text: (path: string) => string; link: string };

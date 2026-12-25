@@ -27,12 +27,12 @@ import {
   dropRepeatedCss,
   finishIframeHtml,
   iframeHtml,
+  PREVIEW_STYLES,
 } from './iframe';
 import { withOddNames } from './oddNames';
 import { linksFrom } from './pageLinks';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
-const PREVIEW_CSS = ownPath('#internal/client/preview/styles.css');
 const REFRESH = ownPath('#internal/story/refresh');
 const HOT = ownPath('#internal/client/preview/hot');
 const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
@@ -146,7 +146,7 @@ export async function writePreviewHtml(
   const entry = await writePreviewEntry(config, storyFiles, true);
   // In its own folder, so a dev server running on the same project never sees it change.
   const source = join(config.cacheDir, 'static', 'iframe.html');
-  const [css = '', script = ''] = await linksFrom(dirname(source), [PREVIEW_CSS, entry]);
+  const [script = '', ...css] = await linksFrom(dirname(source), [entry, ...PREVIEW_STYLES]);
   // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDirs`, which the bundler
   // can't resolve), so it is not bundled: it is added to the finished page, as Storybook does.
   await writeIfChanged(source, iframeHtml(css, script, ''));
@@ -284,7 +284,7 @@ export async function writeDevIframeHtml(
   // The entry can be on another drive, which the page has no relative path to
   const script = join(config.cacheDir, 'iframe.ts');
   await writeIfChanged(script, `import ${JSON.stringify(entry)};\n`);
-  const [css = '', page = ''] = await linksFrom(config.cacheDir, [PREVIEW_CSS, script]);
+  const [page = '', ...css] = await linksFrom(config.cacheDir, [script, ...PREVIEW_STYLES]);
   const file = join(config.cacheDir, 'iframe.html');
   await writeIfChanged(
     file,
