@@ -18,7 +18,7 @@ import {
   type PageSize,
   type PdfZoom,
 } from './layout';
-import { createSheets } from './sheets';
+import { createSheets, middleOf } from './sheets';
 import type { Viewer, ViewerOptions, ViewerState } from './viewerTypes';
 
 export type { Viewer, ViewerOptions, ViewerState } from './viewerTypes';
@@ -112,10 +112,17 @@ export function createViewer(scroller: HTMLElement, options: ViewerOptions): Vie
     const [before, across] = [state.scale, scroller.scrollLeft + at.x];
     const scale = scaleOf(state.zoom, sheets.first(), windowSize());
     const changed = scale !== before;
+    const isWide = scroller.scrollWidth > scroller.clientWidth;
+    const aside = middleOf(list) - middleOf(scroller);
     set({ scale });
     sheets.setScale(scale);
     scroller.scrollTop = topOf(sheets.tops(), anchor) - at.y;
     if (at.x !== 0 && before > 0) scroller.scrollLeft = across * (scale / before) - at.x;
+    else if (isWide && before > 0) {
+      // A file with wider pages further down: what fits stands in the middle, else what was there stays there
+      const next = typeof state.zoom === 'number' ? aside * (scale / before) : 0;
+      scroller.scrollLeft += middleOf(list) - middleOf(scroller) - next;
+    }
     if (!changed) {
       look();
       return;

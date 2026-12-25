@@ -1,6 +1,7 @@
 /** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
 import { blobOf } from '#ui/picture/blob';
 import { download } from '#ui/picture/download';
+import { oneLine } from '#ui/picture/oneLine';
 import type { Box } from '#ui/picture/vectorParts';
 
 import type { SaveRequest, SaveResult, Target } from './shared';
@@ -62,6 +63,7 @@ async function raster(area: Box, format: 'png' | 'webp', backdrop?: string): Pro
     width: page.w,
     height: page.h,
     scale,
+    ...oneLine(),
   });
   const cut = document.createElement('canvas');
   cut.width = Math.round(area.w * scale);

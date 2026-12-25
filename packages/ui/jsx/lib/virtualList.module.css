@@ -7,6 +7,7 @@
 
 .scroll:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
+  border-radius: var(--soroe-radius-m);
 }
 
 .list {

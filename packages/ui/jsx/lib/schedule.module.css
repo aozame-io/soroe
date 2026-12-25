@@ -33,6 +33,7 @@
 .scroll:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-m);
 }
 
 /* The month: seven columns of the same width, whatever is in them */
@@ -246,6 +247,7 @@ button.event:focus-visible,
 button.more:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-s);
 }
 
 /* The week: a column for the hours, then one for each day. All have the same three rows */

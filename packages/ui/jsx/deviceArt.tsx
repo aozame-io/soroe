@@ -185,7 +185,8 @@ export function DeviceArt({ shape, scale = 1, background, tilted = false }: ArtP
     <svg
       width={width * scale}
       height={height * scale}
-      style={{ display: 'block' }}
+      // Over the edge also where nothing is sorted by depth, as in a browser that draws without the graphics card
+      style={{ display: 'block', position: 'relative' }}
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
       data-device={kind}

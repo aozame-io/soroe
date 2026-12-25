@@ -130,6 +130,7 @@ html:has(.viewer:modal) {
 .pages:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
+  border-radius: var(--soroe-radius-m);
 }
 
 @media (prefers-reduced-motion: reduce) {

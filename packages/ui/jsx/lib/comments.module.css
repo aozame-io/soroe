@@ -55,6 +55,7 @@
 }
 
 .panel {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex: none;
@@ -67,17 +68,22 @@
   border-inline-start: 1px solid var(--soroe-border);
 }
 
+/* The line of the focus lies over the cards, which would cover a part of it */
+.panel:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  border: 2px solid var(--soroe-accent-text);
+  border-radius: var(--soroe-radius-m);
+}
+
 .panel[hidden] {
   display: none;
 }
 
 .panel:focus {
   outline: none;
-}
-
-.panel:focus-visible {
-  outline: 2px solid var(--soroe-accent-text);
-  outline-offset: -2px;
 }
 
 /*

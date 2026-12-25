@@ -4,6 +4,7 @@ import { domToCanvas } from 'modern-screenshot';
 import { blobOf } from './blob';
 import { download } from './download';
 import { NO_PICTURE } from './leaveOut';
+import { oneLine } from './oneLine';
 import type { Skipped } from './skipped';
 import { toVector } from './vector';
 
@@ -68,6 +69,7 @@ export async function pictureOf(
     },
     features: { restoreScrollPosition: true },
     onCloneEachNode: leaveOut,
+    ...oneLine(),
   });
   return { blob: await blobOf(canvas, format), skipped: [] };
 }

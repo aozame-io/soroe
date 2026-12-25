@@ -32,10 +32,11 @@ export function watchHeight(page: Document, onHeight: (height: number) => void):
   const view = page.defaultView ?? globalThis.window;
   let next = 0;
   let last: number | undefined;
-  // On the next frame: a frame that is resized while the browser still reports sizes is an error too
+  // On the next frame: a frame that is resized while the browser still reports sizes is an error too. On
+  // the frame of the page around: Safari and Firefox never call the one of a page that may run no scripts
   const measure = (): void => {
-    view.cancelAnimationFrame(next);
-    next = view.requestAnimationFrame(() => {
+    cancelAnimationFrame(next);
+    next = requestAnimationFrame(() => {
       const height = pageHeight(page);
       if (height === last) return;
       last = height;
@@ -50,10 +51,6 @@ export function watchHeight(page: Document, onHeight: (height: number) => void):
   measure();
   return () => {
     observer?.disconnect();
-    try {
-      view.cancelAnimationFrame(next);
-    } catch {
-      // The frame has gone on to a page of another origin: its window is no longer this page's to ask
-    }
+    cancelAnimationFrame(next);
   };
 }
