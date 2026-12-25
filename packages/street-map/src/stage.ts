@@ -89,7 +89,7 @@ export function createStage(host: HTMLElement, over: HTMLElement, options: Stage
   };
 
   const place = (): void => {
-    for (const element of over.querySelectorAll<HTMLElement>('[data-at]')) {
+    over.querySelectorAll<HTMLElement>('[data-at]').forEach((element) => {
       const [x, y] = placeIn(readAt(element), view, state.size);
       element.style.translate = `${x}px ${y}px`;
       const { meters } = element.dataset;
@@ -97,7 +97,7 @@ export function createStage(host: HTMLElement, over: HTMLElement, options: Stage
         const wide = circleSize(Number(meters), location, view, state.size);
         element.style.setProperty('--wide', `${wide}px`);
       }
-    }
+    });
   };
 
   const look = (next: MapView): void => {

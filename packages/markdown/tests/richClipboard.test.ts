@@ -13,10 +13,10 @@ const last = (): unknown => onChange.mock.calls.at(-1)?.[0];
 const opened: { rich: Rich; host: HTMLElement }[] = [];
 
 afterEach(() => {
-  for (const { rich, host } of opened.splice(0)) {
+  opened.splice(0).forEach(({ rich, host }) => {
     rich.destroy();
     host.remove();
-  }
+  });
   onChange.mockClear();
 });
 
@@ -100,7 +100,7 @@ test('letters that are not bold in the page they come from are not bold here', (
 
 /** As the browser tells the editor about typed letters, one at a time. */
 function type({ view }: Rich, text: string): void {
-  for (const letter of text) {
+  text.split('').forEach((letter) => {
     const { from, to } = view.state.selection;
     const insert = (): ReturnType<typeof view.state.tr.insertText> =>
       view.state.tr.insertText(letter, from, to);
@@ -108,7 +108,7 @@ function type({ view }: Rich, text: string): void {
       handle(view, from, to, letter, insert),
     );
     if (handled !== true) view.dispatch(insert());
-  }
+  });
 }
 /** The caret before the first letter of the last paragraph. */
 function toLastLine({ view }: Rich, words: string): void {

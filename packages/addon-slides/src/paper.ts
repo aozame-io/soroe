@@ -31,22 +31,25 @@ export function toSheets(
   classes: Sheets,
 ): () => void {
   const sheets: HTMLElement[] = [];
-  for (const [i, slide] of slides.entries()) {
+  slides.forEach((slide, i) => {
     const [first] = slide;
-    if (first === undefined) continue;
+    if (first === undefined) return;
     const sheet = document.createElement('section');
     sheet.className = classes.sheet;
     sheet.classList.toggle(classes.away, i !== current);
     const look = looks[i];
     if (look?.theme !== undefined) sheet.dataset['slideTheme'] = look.theme;
     if (look?.layout !== undefined) sheet.dataset['slideLayout'] = look.layout;
-    for (const [name, value] of Object.entries(look?.vars ?? {}))
+    Object.entries(look?.vars ?? {}).forEach(([name, value]) => {
       sheet.style.setProperty(name, value);
+    });
     first.before(sheet);
     sheet.append(...slide);
     sheets.push(sheet);
-  }
+  });
   return () => {
-    for (const sheet of sheets) sheet.replaceWith(...sheet.childNodes);
+    sheets.forEach((sheet) => {
+      sheet.replaceWith(...sheet.childNodes);
+    });
   };
 }

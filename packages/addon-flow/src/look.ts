@@ -33,7 +33,9 @@ export function lookOf({ body }: Document): Look {
     if (['input', 'select', 'textarea'].includes(node.localName)) {
       fields.push(String(Reflect.get(node, 'value')), String(Reflect.get(node, 'checked')));
     }
-    for (const child of [...(node.shadowRoot?.childNodes ?? []), ...node.childNodes]) read(child);
+    [...(node.shadowRoot?.childNodes ?? []), ...node.childNodes].forEach((child) => {
+      read(child);
+    });
     page.push('</>');
   };
   read(body);

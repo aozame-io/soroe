@@ -83,11 +83,13 @@ describe('a file that is not what it should be', () => {
 
   test('a file cut off anywhere, or with a byte changed anywhere, fails as a damaged one or reads', async () => {
     const kinds = new Set<string>();
+    // oxlint-disable-next-line no-restricted-syntax -- one after the other: there is a copy of the file for every byte of it
     for (let at = 0; at < whole.length; at += 1) {
       const changed = new Uint8Array(whole);
       changed[at] = 255 - (changed[at] ?? 0);
+      // oxlint-disable-next-line no-restricted-syntax -- one after the other
       for (const bytes of [whole.slice(0, at), changed])
-        // oxlint-disable-next-line no-await-in-loop -- one after the other
+        // oxlint-disable-next-line no-await-in-loop -- as above
         kinds.add(await kindOf(() => openZip(bytes).bytes('a')));
     }
     // A flag that says "encrypted" and a size past the limit can come of a changed byte too

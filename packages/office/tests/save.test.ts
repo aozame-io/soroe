@@ -16,7 +16,9 @@ test('the name is that of the app, of the file, of the address, or a plain one',
     [true, 'https://example.com/download/12', 'document.xlsx'],
     ['', new Uint8Array(), 'document.xlsx'],
   ];
-  for (const [given, source, name] of cases) expect(fileNameOf(given, source, 'xlsx')).toBe(name);
+  cases.forEach(([given, source, name]) => {
+    expect(fileNameOf(given, source, 'xlsx')).toBe(name);
+  });
 });
 
 test('the bytes are saved under the name, and their address is given back a while later', () => {
@@ -39,9 +41,13 @@ test('the bytes are saved under the name, and their address is given back a whil
     expect(document.querySelectorAll('a')).toHaveLength(0);
     // Safari still reads the address right after the click
     expect(revoke).not.toHaveBeenCalled();
-    for (const work of later) work();
+    later.forEach((work) => {
+      work();
+    });
     expect(revoke).toHaveBeenCalledWith('blob:saved');
   } finally {
-    for (const spy of [timer, create, revoke, click]) spy.mockRestore();
+    [timer, create, revoke, click].forEach((spy) => {
+      spy.mockRestore();
+    });
   }
 });

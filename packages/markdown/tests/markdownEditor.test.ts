@@ -68,21 +68,23 @@ describe('the buttons', () => {
     expect([field().selectionStart, field().selectionEnd]).toEqual([4, 5]);
     named('Bold').click();
     expect(field().value).toBe('a b c');
-    for (const [name, text] of [
-      ['Italic', 'a *b* c'],
-      ['Strikethrough', 'a ~~b~~ c'],
-      ['Heading', '## a b c'],
-      ['Quote', '> a b c'],
-      ['Code', 'a `b` c'],
-      ['Link', 'a [b](url) c'],
-      ['Bulleted list', '- a b c'],
-      ['Numbered list', '1. a b c'],
-      ['Task list', '- [ ] a b c'],
-    ] as const) {
+    (
+      [
+        ['Italic', 'a *b* c'],
+        ['Strikethrough', 'a ~~b~~ c'],
+        ['Heading', '## a b c'],
+        ['Quote', '> a b c'],
+        ['Code', 'a `b` c'],
+        ['Link', 'a [b](url) c'],
+        ['Bulleted list', '- a b c'],
+        ['Numbered list', '1. a b c'],
+        ['Task list', '- [ ] a b c'],
+      ] as const
+    ).forEach(([name, text]) => {
       type('a b c', 2, 3);
       named(name).click();
       expect(field().value).toBe(text);
-    }
+    });
   });
 
   test('write as typing does where the browser has a way, so that undo takes it back', () => {
@@ -158,17 +160,19 @@ describe('the keys in the field', () => {
 
   test('Ctrl with B, I, E and K are bold, italic, code and link', () => {
     show();
-    for (const [key, text] of [
-      ['b', '**a**'],
-      ['B', '**a**'],
-      ['i', '*a*'],
-      ['e', '`a`'],
-      ['k', '[a](url)'],
-    ] as const) {
+    (
+      [
+        ['b', '**a**'],
+        ['B', '**a**'],
+        ['i', '*a*'],
+        ['e', '`a`'],
+        ['k', '[a](url)'],
+      ] as const
+    ).forEach(([key, text]) => {
       type('a', 0, 1);
       expect(press(field(), key, { ctrlKey: true })).toBe(false);
       expect(field().value).toBe(text);
-    }
+    });
     type('a', 0, 1);
     expect(press(field(), 'b', { ctrlKey: true, shiftKey: true })).toBe(true);
     expect(press(field(), 'b', { ctrlKey: true, altKey: true })).toBe(true);

@@ -129,6 +129,7 @@ describe('a document', () => {
         `${open.repeat(120)}${p(r('a')).repeat(50_000)}${close.repeat(120)}`,
       );
       let depth = 0;
+      // oxlint-disable-next-line no-restricted-syntax -- goes into table in table until there is none
       for (let block: Block | undefined = file.blocks[0]; block?.type === 'table'; depth += 1)
         block = block.rows[0]?.cells[0]?.blocks[0];
       expect([depth, file.isCut]).toEqual([12, true]);

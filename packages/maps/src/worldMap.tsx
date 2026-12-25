@@ -16,7 +16,7 @@ import type { WorldMapProps } from './props';
 import { useMapEvents } from './useMapEvents';
 import { useTurn } from './useTurn';
 import { useView } from './useView';
-import { centerOf, focusOn, frameBox, idsOf, regionOf, shaped, tiltOf } from './view';
+import { centerOf, focusOn, frameBox, idsOf, listOf, regionOf, shaped, tiltOf } from './view';
 import { namerOf, textIn, wordsOf } from './words';
 
 // The chart colors, which are no class
@@ -25,11 +25,6 @@ import s from './map.module.css';
 
 /** A map without data: the same list every time. */
 const NO_ROWS: readonly MapRow[] = [];
-
-const listOf = (selected: string | readonly string[] | undefined): readonly string[] => {
-  if (selected === undefined) return [];
-  return typeof selected === 'string' ? [selected] : selected;
-};
 
 /**
  * A map of the world whose countries are colored by what you know about them: by a number (`value`),
@@ -167,8 +162,9 @@ export function WorldMap({
   // One shape is the stop of the Tab key, and the arrow keys go on from it. The attribute is set on
   // the elements: in SVG its name is `tabindex`, which the frameworks write in different ways
   useEffect(() => {
-    for (const one of figureRef.current?.querySelectorAll<SVGElement>('[role][data-id]') ?? [])
+    figureRef.current?.querySelectorAll<SVGElement>('[role][data-id]').forEach((one) => {
       one.setAttribute('tabindex', one.dataset['id'] === tabStop ? '0' : '-1');
+    });
   });
 
   useMapEvents(figureRef, {

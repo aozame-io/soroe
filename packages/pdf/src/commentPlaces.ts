@@ -25,16 +25,17 @@ export function selectedPlace(
 ): PdfPlace | undefined {
   if (selection === null || selection.rangeCount === 0 || selection.isCollapsed) return undefined;
   const range = selection.getRangeAt(0);
+  // oxlint-disable-next-line no-restricted-syntax -- reading a page is slow: stops at the first one with a quote
   for (const [index, element] of [...texts].toSorted(([a], [b]) => a - b)) {
     if (!range.intersectsNode(element)) continue;
     const { text, pieces } = piecesOf(element);
     let part: [number, number] | undefined;
-    for (const { node, start } of pieces) {
-      if (!range.intersectsNode(node)) continue;
+    pieces.forEach(({ node, start }) => {
+      if (!range.intersectsNode(node)) return;
       const from = node === range.startContainer ? range.startOffset : 0;
       const to = node === range.endContainer ? range.endOffset : node.length;
       if (to > from) part = [part?.[0] ?? start + from, start + to];
-    }
+    });
     const quote = part === undefined ? undefined : quoteAt(text, ...part);
     if (quote !== undefined) return { page: index + 1, quote };
   }
@@ -98,20 +99,23 @@ export async function locateAll(
   if (isStale()) return;
   onFound(new Map(located));
   if (missing.length === 0) return;
+  // oxlint-disable-next-line no-restricted-syntax -- one page after the other: a long file is not read all at once
   for (let page = 1; page <= file.pages; page += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- one page after the other: a long file is not read all at once
+    // oxlint-disable-next-line no-await-in-loop -- as above
     const text = await read(page);
     if (isStale()) return;
-    for (const { id, place } of missing) {
+    missing.forEach(({ id, place }) => {
       const known = located.get(id);
       const isNearer =
         typeof known !== 'object' ||
         Math.abs(page - place.page) < Math.abs(known.page - place.page);
-      if (text === undefined || place.quote === undefined || !isNearer) continue;
+      if (text === undefined || place.quote === undefined || !isNearer) return;
       const found = findQuote(text, place.quote);
       if (found !== undefined) located.set(id, { page, down: downOf(text, found) });
-    }
+    });
   }
-  for (const { id } of missing) if (!located.has(id)) located.set(id, 'lost');
+  missing.forEach(({ id }) => {
+    if (!located.has(id)) located.set(id, 'lost');
+  });
   onFound(located);
 }

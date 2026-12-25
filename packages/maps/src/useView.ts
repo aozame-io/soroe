@@ -172,7 +172,9 @@ export function useView(
     const stops = [touch(svg, apply, isTurning), wheel(svg, apply)];
     if (!isTurning) stops.push(mouse(svg, apply));
     return () => {
-      for (const stop of stops) stop();
+      stops.forEach((stop) => {
+        stop();
+      });
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the frame is in `key`; the ref is the same object every time
   }, [key, most, isOn, isTurning]);

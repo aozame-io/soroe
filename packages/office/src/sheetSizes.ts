@@ -9,6 +9,7 @@ const WIDE = /[\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFF00-\uFF60
 
 export function textWidth(text: string, look: CellLook | undefined): number {
   let units = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every letter of the cells that are measured
   for (const character of text) units += WIDE.test(character) ? 1 : 0.55;
   return units * (look?.size ?? PLAIN_SIZE) * (look?.bold === true ? 1.06 : 1);
 }
@@ -19,8 +20,12 @@ export function textRows(text: string, width: number, look: CellLook | undefined
   if (look?.wrap !== true) return Math.round(line);
   const room = Math.max(width - 8, 20);
   let lines = 0;
-  for (const part of text.slice(0, 5000).split('\n'))
-    lines += Math.max(1, Math.ceil(textWidth(part, look) / room));
+  text
+    .slice(0, 5000)
+    .split('\n')
+    .forEach((part) => {
+      lines += Math.max(1, Math.ceil(textWidth(part, look) / room));
+    });
   // Excel makes no row higher than 409 points
   return Math.min(Math.round(lines * line), 545);
 }

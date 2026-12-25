@@ -32,6 +32,7 @@ function partsOfGlb(bytes: Uint8Array): { json: Uint8Array; body?: Uint8Array | 
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (view.getUint32(4, true) !== 2) throw new ModelError('invalid', 'Not version 2 of glTF');
   const found: { json: Uint8Array[]; body?: Uint8Array } = { json: [] };
+  // oxlint-disable-next-line no-restricted-syntax -- the next part begins where this one ends
   for (let at = 12; at < view.getUint32(8, true);) {
     if (at + 8 > bytes.byteLength) throw new ModelError('invalid', 'The file ends too early');
     const [length, kind] = [view.getUint32(at, true), view.getUint32(at + 4, true)];

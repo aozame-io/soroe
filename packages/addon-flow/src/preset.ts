@@ -14,8 +14,9 @@ const PAGE = fileURLToPath(new URL('page.ts', import.meta.url));
 
 /** `node_modules/.cache/soroe-flow` of the project that `file` is in. */
 async function cacheDirOf(file: string): Promise<string> {
+  // oxlint-disable-next-line no-restricted-syntax -- the nearest one wins
   for (let dir = dirname(file); dirname(dir) !== dir; dir = dirname(dir)) {
-    // oxlint-disable-next-line no-await-in-loop -- the nearest one wins
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (await Bun.file(join(dir, 'package.json')).exists())
       return join(dir, 'node_modules', '.cache', 'soroe-flow');
   }

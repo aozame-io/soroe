@@ -24,15 +24,18 @@ export function groupsOf(places: readonly WorldPoint[], zoom: number, near = NEA
   /** The groups whose first pin is in a square of `reach`. No two first pins are nearer than that. */
   const squares = new Map<string, { first: WorldPoint; members: number[] }[]>();
   const found: { first: WorldPoint; members: number[] }[] = [];
-  for (const [index, at] of places.entries()) {
+  places.forEach((at, index) => {
     const [column, row] = [Math.floor(at.x / reach), Math.floor(at.y / reach)];
     let [best, least] = [undefined as number[] | undefined, reach];
-    for (let x = column - 1; x <= column + 1; x += 1)
-      for (let y = row - 1; y <= row + 1; y += 1)
-        for (const { first, members } of squares.get(`${x}:${y}`) ?? []) {
+    // This square and the 8 around it
+    [column - 1, column, column + 1].forEach((x) => {
+      [row - 1, row, row + 1].forEach((y) => {
+        squares.get(`${x}:${y}`)?.forEach(({ first, members }) => {
           const away = Math.hypot(first.x - at.x, first.y - at.y);
           if (away < least) [best, least] = [members, away];
-        }
+        });
+      });
+    });
     if (best === undefined) {
       const group = { first: at, members: [index] };
       found.push(group);
@@ -41,13 +44,13 @@ export function groupsOf(places: readonly WorldPoint[], zoom: number, near = NEA
       if (there === undefined) squares.set(square, [group]);
       else there.push(group);
     } else best.push(index);
-  }
+  });
   return found.map(({ members }) => {
     let [x, y] = [0, 0];
-    for (const index of members) {
+    members.forEach((index) => {
       x += places[index]?.x ?? 0;
       y += places[index]?.y ?? 0;
-    }
+    });
     return {
       key: `${members[0] ?? 0}-${members.length}`,
       members,
@@ -64,10 +67,10 @@ export function groupsIn(
   around = NEAR,
 ): PinGroup[] {
   const seen: { group: PinGroup; x: number; y: number }[] = [];
-  for (const group of groups) {
+  groups.forEach((group) => {
     const [x, y] = placeIn(group.at, view, size);
     if (x > -around && y > -around && x < size.width + around && y < size.height + around)
       seen.push({ group, x, y });
-  }
+  });
   return seen.toSorted((a, b) => a.y - b.y || a.x - b.x).map(({ group }) => group);
 }

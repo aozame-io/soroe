@@ -92,10 +92,10 @@ describe('searching a file', () => {
     await flush(60);
     expect(found()).toBe('1 of 6');
     const seen: number[] = [];
-    for (const by of [1, 1, 1, 1, 1, 1, -1, -1] as const) {
+    ([1, 1, 1, 1, 1, 1, -1, -1] as const).forEach((by) => {
       viewer.findStep(by);
       seen.push(lastState(stage).found.current);
-    }
+    });
     expect(seen).toEqual([2, 3, 4, 5, 6, 1, 6, 5]);
     // A place on a page that is not painted brings the page into sight
     expect(lastState(stage).page).toBe(9);

@@ -48,7 +48,7 @@ export function mapFromGeoJson(
   { source, id, name, region, precision = 2 }: GeoJsonOptions,
 ): MapData {
   const shapes = new Map<string, MapShape>();
-  for (const feature of features) {
+  features.forEach((feature) => {
     const properties = feature.properties ?? {};
     const own = id(properties);
     const rings = encodeRings(ringsOf(feature.geometry), precision);
@@ -63,6 +63,6 @@ export function mapFromGeoJson(
         rings: before === undefined ? rings : `${before.rings} ${rings}`,
       });
     }
-  }
+  });
   return { source, precision, shapes: [...shapes.values()] };
 }

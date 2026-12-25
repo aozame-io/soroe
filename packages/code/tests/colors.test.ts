@@ -56,10 +56,10 @@ describe('the colors', () => {
   test('every language loads and loses nothing of a text', async () => {
     const text = `a <b c="d">\n\n\t/* e */ "\${f}" // g\n# h\n`;
     await Promise.all(Object.keys(LANGUAGES).map(loadLanguage));
-    for (const language of Object.keys(LANGUAGES)) {
+    Object.keys(LANGUAGES).forEach((language) => {
       const lines = colorsOf(text, language)?.map((line) => line.map((p) => p.text).join(''));
       expect([language, lines?.join('\n')]).toEqual([language, text]);
-    }
+    });
   });
   test('know a comment over several lines, code in a string, and one language in another', async () => {
     await loadLanguage('typescript');

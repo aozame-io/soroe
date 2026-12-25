@@ -70,15 +70,19 @@ function checkTrees(gltf: Gltf, nodes: readonly Json[]): void {
     throw new ModelError('invalid', 'A node is in two places');
   const walk = nodes.map((_, i) => i).filter((i) => !below.has(i));
   // It grows while it is walked
-  for (const node of walk) for (const child of children[node] ?? []) walk.push(child);
+  // oxlint-disable-next-line no-restricted-syntax -- it grows while it is walked, which `forEach` does not follow
+  for (const node of walk)
+    (children[node] ?? []).forEach((child) => {
+      walk.push(child);
+    });
   if (walk.filter((node) => node < nodes.length).length !== nodes.length)
     throw new ModelError('invalid', 'A node is below itself');
   const scenes = jsonsOf(gltf.scenes);
-  for (const scene of scenes) {
+  scenes.forEach((scene) => {
     const roots = listOf(scene['nodes']);
     if (new Set(roots).size !== roots.length || roots.some((root) => below.has(numberOf(root))))
       throw new ModelError('invalid', 'A scene has a node twice');
-  }
+  });
   // Each scene is gone through on its own
   within('corners', scenes.length * nodes.length);
 }
@@ -90,25 +94,27 @@ function checkDrawing(gltf: Gltf, counts: readonly number[]): void {
   const meshes = meshesOf(gltf, counts);
   const bones = jsonsOf(gltf.skins).map((skin) => listOf(skin['joints']).length);
   let [corners, parts] = [0, 0];
-  for (const node of nodes) {
+  nodes.forEach((node) => {
     const mesh = pick(meshes, node['mesh']);
     const many = jsonOf(jsonOf(node['extensions'])['EXT_mesh_gpu_instancing'])['attributes'];
     const times = Object.values(jsonOf(many)).map((place) => at(counts, place));
     corners += (mesh?.corners ?? 0) * Math.max(1, ...times) + at(bones, node['skin']);
     parts += mesh?.parts ?? 0;
-  }
+  });
   within('parts', parts);
   within('corners', corners);
 }
 
 function checkMoves(gltf: Gltf, counts: readonly number[]): void {
   let steps = 0;
-  for (const animation of jsonsOf(gltf.animations)) {
+  jsonsOf(gltf.animations).forEach((animation) => {
     const samplers = jsonsOf(animation['samplers']).map(
       ({ input, output }) => at(counts, input) + at(counts, output),
     );
-    for (const { sampler } of jsonsOf(animation['channels'])) steps += at(samplers, sampler);
-  }
+    jsonsOf(animation['channels']).forEach(({ sampler }) => {
+      steps += at(samplers, sampler);
+    });
+  });
   within('corners', steps);
 }
 
@@ -123,6 +129,7 @@ function insideOf(address: string): Uint8Array {
   try {
     const text = atob(address.slice(begin));
     const bytes = new Uint8Array(text.length);
+    // oxlint-disable-next-line no-restricted-syntax -- runs once for every byte of the file
     for (let i = 0; i < text.length; i += 1) bytes[i] = text.codePointAt(i) ?? 0;
     return bytes;
   } catch (error) {
@@ -157,13 +164,13 @@ function checkPictures(gltf: Gltf): void {
   within('parts', images.length * 100);
   const bytesOf = picturesOf(gltf);
   let pixels = 0;
-  for (const image of images) {
+  images.forEach((image) => {
     const bytes = bytesOf(image);
-    if (bytes === undefined) continue;
+    if (bytes === undefined) return;
     const own = pixelsOf(bytes);
     if (own === undefined) throw new ModelError('invalid', 'A picture does not tell its size');
     pixels += own;
-  }
+  });
   within('pixels', pixels);
 }
 

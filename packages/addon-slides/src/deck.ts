@@ -2,7 +2,7 @@
  * Shows a docs page as slides. The page stays as it was drawn: its elements are not moved (the renderer
  * that drew them may come back to them), they only get marks that the style sheet reads.
  */
-import { button, relabel } from './bar';
+import { button, onControl, relabel } from './bar';
 import { openNotes, type NotesWindow } from './notes';
 import { toSheets } from './paper';
 import { readDeck, titleOf } from './parts';
@@ -24,17 +24,6 @@ const MARGIN = 24;
 const IN_SHEET = new Set(['light', 'dark', 'accent']);
 
 const cls = (name: string): string => css[name] ?? '';
-
-/** The focus is on something that takes keys itself: a control of a story, a link, a field. */
-function onControl(e: Event, bar: HTMLElement): 'none' | 'ours' | 'theirs' {
-  const target = e.composedPath()[0] ?? e.target;
-  if (!(target instanceof Element)) return 'none';
-  const control = target.closest(
-    'input, textarea, select, button, a[href], summary, [tabindex], [contenteditable], [role]',
-  );
-  if (control === null || control === document.body) return 'none';
-  return bar.contains(control) ? 'ours' : 'theirs';
-}
 
 /**
  * The speaker's window and the deck it follows. They outlive one drawing of the page: saving the file draws
@@ -125,26 +114,33 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     else article.dataset['slideLayout'] = layout;
     backdrop.hidden = asPage;
     bar.classList.toggle(cls('is-page'), asPage);
-    for (const el of others) {
+    others.forEach((el) => {
       el.classList.toggle(cls('off'), !asPage);
       el.classList.toggle(cls('beside'), !gone);
-    }
-    for (const el of lines) el.classList.toggle(cls('off'), !asPage);
-    for (const [i, slide] of slides.entries()) {
-      for (const el of slide) {
+    });
+    lines.forEach((el) => {
+      el.classList.toggle(cls('off'), !asPage);
+    });
+    slides.forEach((slide, i) => {
+      slide.forEach((el) => {
         el.classList.toggle(cls('off'), !asPage && i !== at.slide);
         el.classList.toggle(cls('is-title'), !asPage && i === 0);
-      }
-      for (const [j, el] of (steps[i] ?? []).entries())
+      });
+      (steps[i] ?? []).forEach((el, j) => {
         el.classList.toggle(cls('waiting'), !asPage && i === at.slide && j >= at.step);
-    }
+      });
+    });
     // The notes are for the speaker's window only
-    for (const el of hidden) el.classList.toggle(cls('note'), !gone);
+    hidden.forEach((el) => {
+      el.classList.toggle(cls('note'), !gone);
+    });
     count.textContent = placeText();
     progress.style.setProperty('--slide-progress', String((at.slide + 1) / slides.length));
     previous.disabled = at.slide === 0 && at.step === 0;
     next.disabled = at.slide === slides.length - 1 && at.step >= (stepCounts[at.slide] ?? 0);
-    for (const el of [previous, next, count, full, speaker, progress]) el.hidden = asPage;
+    [previous, next, count, full, speaker, progress].forEach((el) => {
+      el.hidden = asPage;
+    });
     relabel(mode, asPage ? 'slides' : 'page', asPage ? 'Show as slides' : 'Read as a page');
     place();
     showNotes();
@@ -294,7 +290,9 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     asPage = true;
     gone = true;
     draw();
-    for (const el of [backdrop, progress, bar]) el.remove();
+    [backdrop, progress, bar].forEach((el) => {
+      el.remove();
+    });
     article.style.removeProperty('--slide-scale');
   };
 }

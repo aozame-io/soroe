@@ -62,9 +62,9 @@ export default defineRule(
               const pascal = toPascalCase(name);
               const suffix = context.sourceCode.getText(id).slice(name.length);
               yield fixer.replaceText(id, pascal + suffix);
-              for (const ref of findVariable(context, id, name)?.references ?? []) {
-                if (ref.init !== true) yield fixer.replaceText(ref.identifier, pascal);
-              }
+              yield* (findVariable(context, id, name)?.references ?? [])
+                .filter((ref) => ref.init !== true)
+                .map((ref) => fixer.replaceText(ref.identifier, pascal));
             },
           },
         ],
@@ -86,17 +86,17 @@ export default defineRule(
       },
       ExportNamedDeclaration(node) {
         if (node.declaration?.type !== 'VariableDeclaration') return;
-        for (const declarator of node.declaration.declarations) {
-          if (declarator.id.type === 'Identifier') exported.push(declarator.id);
-        }
+        node.declaration.declarations.forEach(({ id }) => {
+          if (id.type === 'Identifier') exported.push(id);
+        });
       },
       'Program:exit'() {
         if (hasStoriesOf) return;
         const filters = storyFilters(meta);
-        for (const id of exported) {
+        exported.forEach((id) => {
           if ((!isFactory || isFactoryStoryExport(id)) && isExportStory(id.name, filters))
             check(id);
-        }
+        });
       },
     };
   },

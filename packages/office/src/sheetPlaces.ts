@@ -9,9 +9,11 @@ export const [MOST_ROWS, MOST_COLUMNS] = [1_048_576, 16_384];
 export function placeOf(reference: string): { row: number; column: number } | undefined {
   const [, letters, digits] = /^\$?([a-z]{1,3})\$?(\d{1,7})$/iu.exec(reference) ?? [];
   if (letters === undefined) return undefined;
-  let column = 0;
-  for (const letter of letters.toUpperCase())
-    column = column * 26 + (letter.codePointAt(0) ?? 0) - 64;
+  const places = letters
+    .toUpperCase()
+    .split('')
+    .map((letter) => (letter.codePointAt(0) ?? 0) - 64);
+  const column = places.reduce((sum, place) => sum * 26 + place, 0);
   const row = Number(digits);
   if (row < 1 || row > MOST_ROWS || column > MOST_COLUMNS) return undefined;
   return { row: row - 1, column: column - 1 };

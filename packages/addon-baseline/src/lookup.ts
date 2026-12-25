@@ -19,13 +19,13 @@ export type Lookup = {
 
 export function createLookup(keys: Readonly<Record<string, Entry>>): Lookup {
   const functions = new Map<string, string>();
-  for (const key of Object.keys(keys)) {
+  Object.keys(keys).forEach((key) => {
     const name = TYPE.exec(key)?.groups?.['name'];
-    if (name === undefined || key.startsWith('css.types.length.')) continue;
+    if (name === undefined || key.startsWith('css.types.length.')) return;
     const known = functions.get(name);
     // `css.types.color.oklch` over a detail of something else with the same last name
     if (known === undefined || key.length < known.length) functions.set(name, key);
-  }
+  });
   const has = (key: string): boolean => Object.hasOwn(keys, key);
   return {
     has,

@@ -112,12 +112,12 @@ const pageOf = (framework: Framework, at: number): string => pages[framework][at
 test('all three frameworks write the same page on a server, complete without a script', async () => {
   const [react = [], preact = [], hono = []] = await Promise.all(FRAMEWORKS.map(drawn));
   pages = { react, preact, hono };
-  for (const at of [0, 1]) {
+  [0, 1].forEach((at) => {
     const html = plain(pageOf('react', at));
     expect(html).not.toBe('');
     expect(plain(pageOf('preact', at))).toBe(html);
     expect(plain(pageOf('hono', at))).toBe(html);
-  }
+  });
   const page = plain(pageOf('react', 0));
   expect(page).toStartWith(
     '<div class="soroe-markdown"><h1 class="soroe-markdown-heading soroe-markdown-is-1">Title</h1><p>A <strong>bold</strong> <a class="soroe-markdown-link" href="https://a.example" title="T">link</a> and <code class="soroe-markdown-code" dir="ltr">code</code> ©<br>next <img class="soroe-markdown-image" src="/box.png" alt="Box" loading="lazy"></p>',
@@ -148,7 +148,7 @@ test('every class in the HTML has its rule in the stylesheet, in the layer of So
   );
   const own = [...used].filter((name) => name.startsWith('soroe-markdown'));
   expect(own.length).toBeGreaterThan(12);
-  for (const name of own) expect(css, name).toContain(`.${name}`);
+  expect(own.filter((name) => !css.includes(`.${name}`))).toEqual([]);
 });
 
 test('only hono on a server draws the styles itself, with the nonce of the page', async () => {
@@ -226,8 +226,8 @@ export const all = [<Markdown {...props} />, <MarkdownStyles />, <MarkdownEditor
       .quiet();
     return exitCode === 0 ? '' : stdout.toString() + stderr.toString();
   };
+  /* oxlint-disable no-await-in-loop, no-restricted-syntax -- 同じフォルダに書いて、1 つずつ見る */
   for (const framework of FRAMEWORKS) {
-    // oxlint-disable no-await-in-loop -- 同じフォルダに書いて、1 つずつ見る
     expect(await check(framework, '<Markdown text="a" />'), framework).toBe('');
     expect(await check(framework, '<Markdown text={1} />'), framework).toContain(
       "Type 'number' is not assignable",
@@ -235,8 +235,8 @@ export const all = [<Markdown {...props} />, <MarkdownStyles />, <MarkdownEditor
     expect(await check(framework, '<Markdown text="a" headingLevel={7} />'), framework).toContain(
       'is not assignable',
     );
-    // oxlint-enable no-await-in-loop
   }
+  /* oxlint-enable no-await-in-loop, no-restricted-syntax */
 }, 120_000);
 
 test('the editor is complete in the HTML of a server: the field with its text, every button named, nothing locked', () => {
@@ -248,8 +248,9 @@ test('the editor is complete in the HTML of a server: the field with its text, e
   const html = bare('react');
   expect(bare('preact')).toBe(html);
   expect(bare('hono')).toBe(html);
-  for (const framework of ['react', 'hono'] as const)
+  (['react', 'hono'] as const).forEach((framework) => {
     expect(pageOf(framework, 3)).toContain('>- a &lt;b&gt;</textarea>');
+  });
   expect(html).toStartWith(
     '<div class="soroe-markdownEditor-editor"><div role="toolbar" aria-label="Formatting" aria-controls="note" class="soroe-markdownEditor-tools"><button type="button" title="Bold" aria-label="Bold" tabindex="0" class="soroe-toolbar-tool"><svg class="soroe-markdownEditor-icon" viewBox="0 0 16 16" aria-hidden="true">',
   );
@@ -277,13 +278,12 @@ test('in React the editor is for the browser, and showing Markdown alone does no
       ([, file = '']) => file,
     ).filter((file) => !reached.has(file));
     const texts = await Promise.all(next.map(read));
-    for (const [i, file] of next.entries()) reached.set(file, texts[i] ?? '');
+    next.forEach((file, i) => void reached.set(file, texts[i] ?? ''));
     await Promise.all(texts.map(follow));
   };
   await follow(viewer ?? '');
   expect(reached.size).toBeGreaterThan(1);
-  for (const [file, js] of reached)
-    expect(js, file).not.toMatch(/useState|useEffect|useRef|@soroe\/ui/u);
+  expect([...reached.values()].join('\n')).not.toMatch(/useState|useEffect|useRef|@soroe\/ui/u);
   // The editors themselves are in files that only they reach; `markdownEditor.js` reaches its one
   const files = await Array.fromAsync(new Bun.Glob('*.js').scan({ cwd: join(packed(), 'react') }));
   const texts = await Promise.all(

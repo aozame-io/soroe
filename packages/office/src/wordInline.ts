@@ -44,6 +44,7 @@ const chosen = (node: XmlNode): XmlNode[] => {
 
 /** The elements of these names, without looking for more inside the ones it found. */
 function* outermost(node: XmlNode, names: readonly string[]): Generator<XmlNode> {
+  // oxlint-disable-next-line no-restricted-syntax -- a generator: `yield` cannot be in a callback
   for (const child of node.name === 'AlternateContent' ? chosen(node) : elements(node))
     if (names.includes(child.name)) yield child;
     else yield* outermost(child, names);
@@ -52,7 +53,7 @@ function* outermost(node: XmlNode, names: readonly string[]): Generator<XmlNode>
 /** What a drawing shows: pictures, and boxes of text, of which it can hold several. */
 function drawingOf(node: XmlNode, { relations, box, piece }: InlineContext): Inline[] {
   const found = outermost(node, ['txbxContent', 'blip', 'imagedata']).toArray();
-  for (const content of found) if (content.name === 'txbxContent') box(content);
+  found.filter(({ name }) => name === 'txbxContent').forEach(box);
   const [about] = deep(node, 'docPr');
   const alt = about?.attrs['descr'] ?? '';
   const pictures = found.filter(({ name }) => name !== 'txbxContent');
@@ -150,14 +151,14 @@ function runOf(run: XmlNode, base: TextLook, context: InlineContext): Inline[] {
 function joined(inlines: readonly Inline[]): Inline[] {
   const all: Inline[] = [];
   let key = '';
-  for (const inline of inlines) {
+  inlines.forEach((inline) => {
     const last = all.at(-1);
     const own = inline.type === 'text' ? JSON.stringify(inline.look) : '';
     if (inline.type === 'text' && last?.type === 'text' && own === key)
       all[all.length - 1] = { ...last, text: last.text + inline.text };
     else all.push(inline);
     key = own;
-  }
+  });
   return all;
 }
 

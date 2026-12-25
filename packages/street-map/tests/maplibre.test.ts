@@ -40,7 +40,9 @@ class FakeLibre {
     this.handlers.set(name, [...(this.handlers.get(name) ?? []), handler]);
   }
   fire(name: string, event: Record<string, unknown> = {}): void {
-    for (const handler of this.handlers.get(name) ?? []) handler(event);
+    (this.handlers.get(name) ?? []).forEach((handler) => {
+      handler(event);
+    });
   }
   getStyle = () => ({ sources: this.sources });
   getSource = (id: string) => this.sources[id];
@@ -93,10 +95,8 @@ function start(options: Partial<MapOpenOptions> = {}, worker?: string) {
 }
 
 async function libre(): Promise<FakeLibre> {
-  while (made.length === 0) {
-    // oxlint-disable-next-line no-await-in-loop -- the library is imported first
-    await Bun.sleep(1);
-  }
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- the library is imported first
+  while (made.length === 0) await Bun.sleep(1);
   const [map] = made;
   if (map === undefined) throw new Error('no map');
   return map;

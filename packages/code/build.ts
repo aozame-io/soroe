@@ -104,11 +104,11 @@ const exportsOf = (js: string): string[] => new Bun.Transpiler({ loader: 'js' })
 function indexOf(files: ReadonlyMap<string, string>): string {
   const left = new Set(exportsOf(files.get('index.js') ?? ''));
   const lines: string[] = [];
-  for (const [file, js] of files) {
-    if (file === 'index.js' || file.startsWith('chunk-')) continue;
+  files.forEach((js, file) => {
+    if (file === 'index.js' || file.startsWith('chunk-')) return;
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
-  }
+  });
   if (left.size > 0) throw new Error(`not in a file of its own: ${[...left].join(', ')}`);
   return `${lines.toSorted().join('\n')}\n`;
 }

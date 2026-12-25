@@ -34,16 +34,12 @@ export const TEST_MODULES = new Set([TEST_MODULE, 'storybook/test', '@storybook/
  * @returns {Node}
  */
 export function unwrap(node) {
-  let current = node;
-  while (
-    current.type === 'TSAsExpression' ||
-    current.type === 'TSSatisfiesExpression' ||
-    current.type === 'TSNonNullExpression' ||
-    current.type === 'TSTypeAssertion'
-  ) {
-    current = current.expression;
-  }
-  return current;
+  return node.type === 'TSAsExpression' ||
+    node.type === 'TSSatisfiesExpression' ||
+    node.type === 'TSNonNullExpression' ||
+    node.type === 'TSTypeAssertion'
+    ? unwrap(node.expression)
+    : node;
 }
 
 /**
@@ -56,6 +52,7 @@ export function unwrap(node) {
 export function findVariable(context, node, name) {
   /** @type {Scope | null} */
   let scope = context.sourceCode.getScope(node);
+  // oxlint-disable-next-line no-restricted-syntax -- walks from scope to scope, outward
   while (scope !== null) {
     const found = scope.set.get(name);
     if (found !== undefined) return found;
@@ -71,16 +68,13 @@ export function findVariable(context, node, name) {
  * @returns {TSESTree.Expression | null}
  */
 export function topLevelInit(program, name) {
-  for (const statement of program.body) {
-    const declaration =
-      statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
-    if (declaration?.type !== 'VariableDeclaration') continue;
-    for (const declarator of declaration.declarations) {
-      if (declarator.id.type === 'Identifier' && declarator.id.name === name)
-        return declarator.init;
-    }
-  }
-  return null;
+  const declarators = program.body
+    .map((statement) =>
+      statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement,
+    )
+    .flatMap((node) => (node?.type === 'VariableDeclaration' ? node.declarations : []));
+  const found = declarators.find(({ id }) => id.type === 'Identifier' && id.name === name);
+  return found?.init ?? null;
 }
 
 /**
@@ -108,10 +102,9 @@ export function staticKey(property) {
  * @returns {TSESTree.Property | undefined}
  */
 export function findProperty(object, name) {
-  for (const property of object.properties) {
-    if (property.type === 'Property' && staticKey(property) === name) return property;
-  }
-  return undefined;
+  return object.properties
+    .filter((property) => property.type === 'Property')
+    .find((property) => staticKey(property) === name);
 }
 
 /**

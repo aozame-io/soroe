@@ -69,9 +69,10 @@ test('a large part is read in pieces, and the page can do other things in betwee
   let [count, turns] = [0, 0];
   const reading = { isDone: false };
   const other = (async () => {
+    // oxlint-disable-next-line no-restricted-syntax -- one turn after the other
     while (!reading.isDone) {
       turns += 1;
-      // oxlint-disable-next-line no-await-in-loop -- one turn after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await Bun.sleep(0);
     }
   })();

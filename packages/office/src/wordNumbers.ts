@@ -21,11 +21,13 @@ const ROMAN = [
 function roman(number: number): string {
   if (number > 5000) return String(number);
   let [left, text] = [number, ''];
-  for (const [size, letters] of ROMAN)
+  ROMAN.forEach(([size, letters]) => {
+    // oxlint-disable-next-line no-restricted-syntax -- each round depends on what is left
     while (left >= size) {
       text += letters;
       left -= size;
     }
+  });
   return text;
 }
 
@@ -182,13 +184,15 @@ export function numbersOf(numbering: XmlNode | undefined): Numbers {
       const kind = inside(node, 'abstractNumId')?.attrs['val'] ?? '';
       const levels = new Map(kinds.get(kind));
       const starts = new Map<number, number>();
-      for (const over of elements(node, 'lvlOverride').slice(0, LEVELS)) {
-        const level = numberOf(over.attrs['ilvl']) ?? 0;
-        const own = inside(over, 'lvl');
-        if (own !== undefined) levels.set(level, levelOf(own));
-        const start = startIn(inside(over, 'startOverride'));
-        if (start !== undefined) starts.set(level, start);
-      }
+      elements(node, 'lvlOverride')
+        .slice(0, LEVELS)
+        .forEach((over) => {
+          const level = numberOf(over.attrs['ilvl']) ?? 0;
+          const own = inside(over, 'lvl');
+          if (own !== undefined) levels.set(level, levelOf(own));
+          const start = startIn(inside(over, 'startOverride'));
+          if (start !== undefined) starts.set(level, start);
+        });
       return [node.attrs['numId'], { counts: kind, levels, starts }];
     }),
   );
@@ -205,12 +209,16 @@ export function numbersOf(numbering: XmlNode | undefined): Numbers {
       counted.set(list.counts, counts);
       if (!begun.has(id)) {
         begun.add(id);
-        for (const [at, start] of list.starts) counts.set(at, start - 1);
+        list.starts.forEach((start, at) => {
+          counts.set(at, start - 1);
+        });
       }
       const startOf = (at: number): number => list.levels.get(at)?.start ?? 1;
       counts.set(level, (counts.get(level) ?? own.start - 1) + 1);
       // What is deeper begins again
-      for (const at of counts.keys()) if (at > level) counts.delete(at);
+      [...counts.keys()].forEach((at) => {
+        if (at > level) counts.delete(at);
+      });
       if (own.way === 'bullet') return { mark: signOf(own.text, own.font), indent: own.indent };
       const mark = own.text.replaceAll(/%([1-9])/gu, (_, digit: string) => {
         const at = Number(digit) - 1;

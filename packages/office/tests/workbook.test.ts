@@ -229,8 +229,9 @@ describe('what the reader must not trust', () => {
 
   test('another kind of file says so', async () => {
     const wrong = [sampleDocx({ body: '' }), zipOf({ a: 'b' }), sampleXlsx({ sheets: [] })];
+    // oxlint-disable-next-line no-restricted-syntax -- one file after the other
     for (const bytes of wrong)
-      // oxlint-disable-next-line no-await-in-loop -- one file after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await expect(openWorkbook(bytes)).rejects.toMatchObject({ kind: 'invalid' });
     const book = await openWorkbook(WORKBOOK);
     await expect(book.sheet(7)).rejects.toMatchObject({ kind: 'invalid' });

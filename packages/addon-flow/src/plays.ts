@@ -24,18 +24,18 @@ const same = (a: Look, b: Look): boolean => a.page === b.page && a.fields === b.
 /** Joins what follows an action to it; the first part is the page before the first action. */
 function partsOf(stops: Stop[]): Part[] {
   const parts: Part[] = [];
-  for (const { label, look, until, words } of stops) {
+  stops.forEach(({ label, look, until, words }) => {
     const action = ACTION.exec(label)?.groups;
     const last = parts.at(-1);
     if (last === undefined || action !== undefined) {
       const named = words.length > 0 || action === undefined;
       parts.push({ words: named ? words : [action['name'] ?? action['own'] ?? ''], until, look });
-      continue;
+      return;
     }
     last.words.push(...words);
     // The first moment with this look: later ones only wait or check
     if (!same(last.look, look)) Object.assign(last, { look, until });
-  }
+  });
   return parts;
 }
 
@@ -46,9 +46,9 @@ export function flowOfPlays(plays: Play[], size: ScreenSize, names: Names): Flow
   const screens = new Map<string, Screen & { named: boolean }>();
   const moves = new Map<string, Flow['moves'][number] & { scenarios: string[] }>();
 
-  for (const play of plays) {
+  plays.forEach((play) => {
     const [first, ...parts] = partsOf(play.stops);
-    if (first === undefined) continue;
+    if (first === undefined) return;
     const screenOf = ({ look, until }: Part): Screen & { named: boolean } => {
       const id = `${look.page}\n\n${look.fields}`;
       const known = screens.get(id) ?? {
@@ -69,11 +69,11 @@ export function flowOfPlays(plays: Play[], size: ScreenSize, names: Names): Flow
     let from = screenOf(first);
     if (!from.named) Object.assign(from, { label: names.start, named: true });
     let words: string[] = [];
-    for (const [i, part] of parts.entries()) {
+    parts.forEach((part, i) => {
       words.push(...part.words);
       const isLast = i === parts.length - 1;
       // Filling in a field makes no new screen, unless the page answers or the play ends there
-      if (isLast ? same(part.look, at.look) : part.look.page === at.look.page) continue;
+      if (isLast ? same(part.look, at.look) : part.look.page === at.look.page) return;
       const to = screenOf(part);
       const label = words.join(', ');
       const id = [from.id, to.id, label].join('\n');
@@ -81,10 +81,10 @@ export function flowOfPlays(plays: Play[], size: ScreenSize, names: Names): Flow
       moves.set(id, move);
       if (!move.scenarios.includes(play.id)) move.scenarios.push(play.id);
       [at, from, words] = [part, to, []];
-    }
+    });
     // A story is named after what it ends with
     if (!from.named) Object.assign(from, { label: play.name, named: true });
-  }
+  });
 
   if (moves.size === 0) return undefined;
   return {

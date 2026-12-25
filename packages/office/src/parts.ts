@@ -9,10 +9,10 @@ export type Relation = { type: string; part?: string; address?: string };
 /** A name as one part says it of another, from the root of the zip. */
 export function resolvePart(from: string, target: string): string {
   const parts = target.startsWith('/') ? [] : from.split('/').slice(0, -1);
-  for (const step of target.split('/')) {
+  target.split('/').forEach((step) => {
     if (step === '..') parts.pop();
     else if (step !== '' && step !== '.') parts.push(step);
-  }
+  });
   return parts.join('/');
 }
 
@@ -22,7 +22,7 @@ export async function relationsOf(zip: Zip, part: string): Promise<Map<string, R
   const name = `${folder}_rels/${file}.rels`;
   const relations = new Map<string, Relation>();
   if (!zip.has(name)) return relations;
-  for (const { attrs } of elements(await parseXml(await zip.text(name)), 'Relationship')) {
+  elements(await parseXml(await zip.text(name)), 'Relationship').forEach(({ attrs }) => {
     const target = attrs['Target'] ?? '';
     // The end of the type is the same in the two editions of the standard
     const type = (attrs['Type'] ?? '').split('/').at(-1) ?? '';
@@ -32,7 +32,7 @@ export async function relationsOf(zip: Zip, part: string): Promise<Map<string, R
         ? { type, address: target }
         : { type, part: resolvePart(part, target) },
     );
-  }
+  });
   return relations;
 }
 

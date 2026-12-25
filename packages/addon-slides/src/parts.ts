@@ -15,13 +15,13 @@ const isNote = (el: Element): boolean => data(el, 'slideNotes') !== undefined;
 /** The parts of a slide that come one by one: the items of the lists in an element with `data-slide-steps`. */
 function stepsOf(slide: readonly Element[]): Element[] {
   const steps: Element[] = [];
-  for (const el of slide) {
-    if (data(el, 'slideSteps') === undefined) continue;
+  slide.forEach((el) => {
+    if (data(el, 'slideSteps') === undefined) return;
     const items = el.querySelectorAll(
       /^(?:UL|OL)$/iu.test(el.tagName) ? ':scope > li' : ':scope > ul > li, :scope > ol > li',
     );
     steps.push(...(items.length > 0 ? items : el.children));
-  }
+  });
   return steps;
 }
 

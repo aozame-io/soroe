@@ -75,6 +75,7 @@ function scanner(xml: string, on: XmlHandlers): Scanner {
     const name = take(TAG_NAME)?.[0];
     if (name === undefined) throw invalid('a tag without a name');
     const attrs: Record<string, string> = {};
+    // oxlint-disable-next-line no-restricted-syntax -- the next attribute begins where this one ends
     for (let found = take(ATTRIBUTE); found !== null; found = take(ATTRIBUTE)) {
       const [, key = '', double, single = ''] = found;
       // `xmlns:r` would hide an attribute named `r`
@@ -120,6 +121,7 @@ function scanner(xml: string, on: XmlHandlers): Scanner {
 
   return {
     run(enough) {
+      // oxlint-disable-next-line no-restricted-syntax -- runs for every tag of the file, and stops when the time is up
       for (let steps = 1; at < xml.length; steps += 1) {
         step();
         if (steps % 2000 === 0 && enough?.() === true) return false;
@@ -156,7 +158,7 @@ export async function scanCalmly(
 ): Promise<void> {
   const reader = scanner(xml, on);
   const breathe = breather(signal);
-  // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two pieces
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- lets the page draw between two pieces
   while (!reader.run(breathe.isDue)) await breathe.pause();
 }
 
@@ -197,10 +199,11 @@ export const elements = (node: XmlNode | undefined, name?: string): XmlNode[] =>
 /** The first element of this name inside, and inside that the next name. */
 export function inside(node: XmlNode | undefined, ...names: string[]): XmlNode | undefined {
   let found = node;
-  for (const name of names)
+  names.forEach((name) => {
     found = found?.children.find(
       (child): child is XmlNode => typeof child !== 'string' && child.name === name,
     );
+  });
   return found;
 }
 
@@ -212,6 +215,7 @@ const APART = new Set(['txbxContent', 'tc']);
  * by itself, and tables in tables would be gone through once for every table around them.
  */
 export function* deep(node: XmlNode, name: string): Generator<XmlNode> {
+  // oxlint-disable-next-line no-restricted-syntax -- a generator: `yield` cannot be in a callback
   for (const child of elements(node)) {
     if (child.name === name) yield child;
     if (!APART.has(child.name)) yield* deep(child, name);

@@ -18,17 +18,14 @@ export function neighborOf(places: readonly Place[], from: string, key: string):
   const [dx, dy] = DIRECTIONS[key] ?? [0, 0];
   const start = places.find(({ id }) => id === from);
   if (start === undefined || (dx === 0 && dy === 0)) return null;
-  let best: { id: string; cost: number } | null = null;
-  for (const place of places) {
+  const ahead = places.flatMap((place) => {
     const [x, y] = [place.x - start.x, place.y - start.y];
     const [along, aside] = [x * dx + y * dy, Math.abs(x * dy) + Math.abs(y * dx)];
     // Within 45° of the direction
-    if (place.id !== from && along > 0 && aside <= along) {
-      const cost = along + 2 * aside;
-      if (best === null || cost < best.cost) best = { id: place.id, cost };
-    }
-  }
-  return best?.id ?? null;
+    const isAhead = place.id !== from && along > 0 && aside <= along;
+    return isAhead ? [{ id: place.id, cost: along + 2 * aside }] : [];
+  });
+  return ahead.toSorted((a, b) => a.cost - b.cost)[0]?.id ?? null;
 }
 
 /** The next shape, after `from`, whose name starts with what was typed. */

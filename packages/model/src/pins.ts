@@ -40,11 +40,11 @@ export function createPins(): Pins {
     },
     follow(scene) {
       clearTimeout(timer);
-      for (const { element, point } of pins) {
+      pins.forEach(({ element, point }) => {
         const { left, top, isOutside } = scene.onScreen(point);
         element.style.setProperty('translate', `${left}px ${top}px`);
         element.dataset['at'] = isOutside ? 'outside' : 'picture';
-      }
+      });
       timer = setTimeout(look, STILL, scene, 0);
     },
     stop() {

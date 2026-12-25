@@ -6,6 +6,7 @@ import type { Workbook } from './workbook';
 /** A, B … Z, AA, as Excel names its columns. `column` counts from 0. */
 export function columnName(column: number): string {
   let [left, name] = [column + 1, ''];
+  // oxlint-disable-next-line no-restricted-syntax -- a digit at a time: how many there are is known when nothing is left
   while (left > 0) {
     name = String.fromCodePoint(65 + ((left - 1) % 26)) + name;
     left = Math.floor((left - 1) / 26);

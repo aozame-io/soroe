@@ -122,13 +122,14 @@ describe('in a newer file', () => {
       Array.from({ length: count }, () =>
         Array.from({ length: 6 }, () => words[next(words.length)]).join(' '),
       );
+    // oxlint-disable-next-line no-restricted-syntax -- one page after the other
     for (let round = 0; round < 200; round += 1) {
       const file = paper(...lines(5));
       const other = lines(5).join('\n');
       const start = next(other.length - 12);
       const some = quoteAt(next(2) === 0 ? file.text : other, start, start + 1 + next(10));
       if (some === undefined) continue;
-      // oxlint-disable-next-line no-await-in-loop -- one page after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       const found = await find(file, { block: 1, quote: some });
       const expected = findQuote(file.text, some);
       expect(typeof found === 'object' ? found.part?.[0] : undefined).toBe(expected?.[0]);

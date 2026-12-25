@@ -116,6 +116,7 @@ const ASKING = [
 
 /** The folder of an installed package, also of one that only ProseMirror asks for. */
 function folderOf(name: string): string {
+  // oxlint-disable-next-line no-restricted-syntax -- looks from the next place only when one throws
   for (const from of [import.meta.url, ...ASKING.map((asking) => import.meta.resolve(asking))]) {
     try {
       return dirname(fileURLToPath(import.meta.resolve(`${name}/package.json`, from)));
@@ -175,8 +176,9 @@ export async function packMarkdown(outdir: string): Promise<void> {
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
     for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await writeTypes(outdir, framework, temp);
   } finally {
     await rm(temp, { recursive: true, force: true });

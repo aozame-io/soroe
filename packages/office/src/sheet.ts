@@ -236,12 +236,13 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
   const widths = widthsOf(spans);
   const width = (column: number): number => widths.get(column) ?? plainWidth;
   // A merged title can be wider than the table under it
-  for (const { row, column, columns } of merges)
+  merges.forEach(({ row, column, columns }) => {
     if (rows.get(row)?.get(column)?.value !== undefined)
       filled.columns = Math.max(
         filled.columns,
         Math.min(column + columns, filled.columns + MARGIN),
       );
+  });
   const size = {
     rows: Math.max(filled.rows, Math.min(dressed.rows, filled.rows + MARGIN)),
     columns: Math.max(filled.columns, Math.min(dressed.columns, filled.columns + MARGIN)),
@@ -249,15 +250,17 @@ export async function readSheet(xml: string, about: Reading): Promise<SheetData>
   const breathe = breather(signal);
   const textRows = rowsMeasured();
   const merged = new Set(merges.map(({ row, column }) => `${row} ${column}`));
+  // oxlint-disable-next-line no-restricted-syntax -- lets the page draw between two rows
   for (const [at, row] of rows) {
-    // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two rows
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (breathe.isDue()) await breathe.pause();
     if (heights.has(at)) continue;
     // A row without a height is as high as its text needs, which Excel works out when it opens the file
     let height = plainHeight;
-    for (const [column, { value, look }] of row)
+    row.forEach(({ value, look }, column) => {
       if (value !== undefined && !merged.has(`${at} ${column}`))
         height = Math.max(height, textRows(String(value), width(column), looks[look]));
+    });
     heights.set(at, height);
   }
   const kept = apart(

@@ -129,7 +129,9 @@ export function createCommentMarks(scroller: HTMLElement, options: MarkOptions):
   const wipe = (index: number): void => {
     layers.get(index)?.remove();
     layers.delete(index);
-    for (const { id, page } of marks) if (page === index + 1) drawn.delete(id);
+    marks.forEach(({ id, page }) => {
+      if (page === index + 1) drawn.delete(id);
+    });
   };
 
   const draw = (index: number): void => {
@@ -143,7 +145,7 @@ export function createCommentMarks(scroller: HTMLElement, options: MarkOptions):
     page.append(layer);
     layers.set(index, layer);
     const edge: { pin: HTMLElement; top: number }[] = [];
-    for (const mark of mine) {
+    mine.forEach((mark) => {
       const words = wordsOf(mark, text, box);
       const pin = pinOf(mark);
       const { x, y } = mark.place;
@@ -157,14 +159,15 @@ export function createCommentMarks(scroller: HTMLElement, options: MarkOptions):
       }
       layer.append(...words, pin);
       drawn.set(mark.id, words.length > 0 ? words : [pin]);
-    }
+    });
     // Two comments on one line: their buttons stand one below the other
     let free = GAP;
-    for (const { pin, top } of edge.toSorted((a, b) => a.top - b.top)) {
+    const downward = edge.toSorted((a, b) => a.top - b.top);
+    downward.forEach(({ pin, top }) => {
       const at = Math.max(free, top);
       pin.style.top = box.height > 0 ? percent(at / box.height) : '0';
       free = at + (pin.offsetHeight || PIN) + GAP;
-    }
+    });
     if (awaited !== undefined) bringIn(awaited);
   };
 
@@ -193,9 +196,13 @@ export function createCommentMarks(scroller: HTMLElement, options: MarkOptions):
         doc.activeElement instanceof HTMLElement && scroller.contains(doc.activeElement)
           ? doc.activeElement.dataset['pin']
           : undefined;
-      for (const index of layers.keys()) wipe(index);
+      [...layers.keys()].forEach((index) => {
+        wipe(index);
+      });
       marks = next;
-      for (const index of texts.keys()) draw(index);
+      [...texts.keys()].forEach((index) => {
+        draw(index);
+      });
       if (held === undefined) return;
       const again = [...scroller.querySelectorAll<HTMLElement>('[data-pin]')].find(
         (pin) => pin.dataset['pin'] === held,
@@ -231,7 +238,9 @@ export function createCommentMarks(scroller: HTMLElement, options: MarkOptions):
     },
     destroy() {
       scroller.removeEventListener('click', onClick);
-      for (const index of layers.keys()) wipe(index);
+      [...layers.keys()].forEach((index) => {
+        wipe(index);
+      });
     },
   };
 }

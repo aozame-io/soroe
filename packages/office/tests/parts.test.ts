@@ -111,7 +111,9 @@ test('the words are there in three languages, and the app can replace any', () =
     'Too old.',
     en.errors.large,
   ]);
-  for (const words of [en, ja, zh]) expect(words.note(2) + words.backToText(2)).toMatch(/2.*2/u);
+  [en, ja, zh].forEach((words) => {
+    expect(words.note(2) + words.backToText(2)).toMatch(/2.*2/u);
+  });
 });
 
 test('a comment names its place in each language', () => {

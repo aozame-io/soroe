@@ -36,7 +36,9 @@ export default defineRule(
       },
       'Program:exit'() {
         if (imported) return;
-        for (const node of calls) context.report({ node, messageId: 'useExpectFromStorybook' });
+        calls.forEach((node) => {
+          context.report({ node, messageId: 'useExpectFromStorybook' });
+        });
       },
     };
   },

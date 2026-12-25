@@ -1,28 +1,16 @@
 /** The docs page of a flow: the diagram, with the real stories in its boxes. Plain DOM, for every renderer. */
-import { indexEntries, navigate, storyFrame } from '@soroe/soroe/preview-api';
+import { indexEntries } from '@soroe/soroe/preview-api';
 
 import { h, svg } from './dom';
 import { type Flow, onPath, readFlow, type Screen, type ScreenStory } from './flow';
-import { type Box, DIAMOND, layoutFlow, scaleOf } from './layout';
+import { cls, emptyFrame, openStory, smallScreen } from './frame';
+import { type Box, DIAMOND, layoutFlow } from './layout';
 import { t, uiLanguage } from './texts';
-
-import css from './page.module.css';
-
-const cls = (...names: string[]): string => names.map((n) => css[n] ?? '').join(' ');
 
 function button(text: string, onClick: () => void, label = text): HTMLButtonElement {
   const el = h('button', { type: 'button', class: cls('button'), 'aria-label': label }, text);
   el.addEventListener('click', onClick);
   return el;
-}
-
-/** Shows the story in the catalog; with a modifier key, or without the catalog, it is a plain link. */
-function openStory(link: HTMLAnchorElement, id: () => string): void {
-  link.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || globalThis.parent === globalThis.window) return;
-    e.preventDefault();
-    navigate({ storyId: id() });
-  });
 }
 
 function place(el: HTMLElement, { x, y, width, height }: Box): HTMLElement {
@@ -33,30 +21,6 @@ function place(el: HTMLElement, { x, y, width, height }: Box): HTMLElement {
     height: `${String(height)}px`,
   });
   return el;
-}
-
-const emptyFrame = (text: string): HTMLElement =>
-  h('div', { class: cls('frame', 'is-empty') }, h('p', {}, text));
-
-/** The story of a screen in a window of its own size, made smaller. A click opens the story. */
-function smallScreen({ label, size }: Screen, { id, until }: ScreenStory): HTMLElement {
-  const frame = storyFrame(id, { until });
-  frame.title = label;
-  frame.tabIndex = -1;
-  Object.assign(frame.style, {
-    width: `${String(size.width)}px`,
-    height: `${String(size.height)}px`,
-    transform: `scale(${String(scaleOf(size))})`,
-  });
-  const cover = h('a', {
-    class: cls('cover'),
-    href: `./?path=/story/${id}`,
-    target: '_top',
-    tabindex: '-1',
-    'aria-hidden': 'true',
-  });
-  openStory(cover, () => id);
-  return h('div', { class: cls('frame') }, frame, cover);
 }
 
 function decisionBox(label: string): HTMLElement {
@@ -202,14 +166,14 @@ export function diagram(flow: Flow): HTMLElement[] {
   );
 
   const screens = new Map<string, HTMLElement>();
-  for (const s of flow.screens) {
+  flow.screens.forEach((s) => {
     const box = boxes.get(s.id);
     if (box !== undefined) screens.set(s.id, place(screenBox(s, names), box));
-  }
+  });
   const moves = new Map<string, Element[]>();
-  for (const m of flow.moves) {
+  flow.moves.forEach((m) => {
     const line = lines.get(m.id);
-    if (line === undefined) continue;
+    if (line === undefined) return;
     const planned = !hasStory.has(m.source) || !hasStory.has(m.target);
     const path = svg('path', {
       d: line.path,
@@ -220,7 +184,7 @@ export function diagram(flow: Flow): HTMLElement[] {
     label.style.left = `${String(line.label.x)}px`;
     label.style.top = `${String(line.label.y)}px`;
     moves.set(m.id, m.label === '' ? [path] : [path, label]);
-  }
+  });
   const drawn = [...moves.values()].flat();
   const lineLayer = svg(
     'svg',
@@ -241,7 +205,9 @@ export function diagram(flow: Flow): HTMLElement[] {
     ...drawn.filter((el) => el instanceof SVGElement),
   );
   const labels = drawn.filter((el) => el instanceof HTMLElement);
-  for (const el of labels) el.setAttribute('aria-hidden', 'true'); // the list has them in words
+  labels.forEach((el) => {
+    el.setAttribute('aria-hidden', 'true');
+  }); // the list has them in words
   const map = h('div', { class: cls('map') }, lineLayer, ...screens.values(), ...labels);
   Object.assign(map.style, { width: `${String(width)}px`, height: `${String(height)}px` });
 
@@ -251,22 +217,30 @@ export function diagram(flow: Flow): HTMLElement[] {
   return [bar, view, moveList(flow)];
 }
 
+function dim(el: Element, off: boolean): void {
+  el.classList.toggle(cls('is-off'), off);
+}
+
 /** Picks a scenario: what it does not pass is dimmed. */
 function scenarioButtons(
   flow: Flow,
   screens: ReadonlyMap<string, Element>,
   moves: ReadonlyMap<string, Element[]>,
 ): HTMLElement {
-  const dim = (el: Element, off: boolean): void => {
-    el.classList.toggle(cls('is-off'), off);
-  };
   const choices: { el: HTMLButtonElement; id: string | undefined }[] = [];
   const choose = (scenario: string | undefined): void => {
-    for (const { el, id } of choices) el.setAttribute('aria-pressed', String(id === scenario));
+    choices.forEach(({ el, id }) => {
+      el.setAttribute('aria-pressed', String(id === scenario));
+    });
     const path = scenario === undefined ? undefined : onPath(flow, scenario);
-    for (const [id, el] of screens) dim(el, path !== undefined && !path.screens.has(id));
-    for (const [id, els] of moves)
-      for (const el of els) dim(el, path !== undefined && !path.moves.has(id));
+    screens.forEach((el, id) => {
+      dim(el, path !== undefined && !path.screens.has(id));
+    });
+    moves.forEach((els, id) => {
+      els.forEach((el) => {
+        dim(el, path !== undefined && !path.moves.has(id));
+      });
+    });
   };
   const choice = (id: string | undefined, text: string): HTMLButtonElement => {
     const el = button(text, () => {

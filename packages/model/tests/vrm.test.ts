@@ -77,7 +77,9 @@ describe('the person in a VRM', () => {
     expect(hand.x).toBeGreaterThan(shoulder.x);
 
     const before = placeOf(loaded, 'leftHair4');
-    for (let step = 0; step < 60; step += 1) living?.live(1 / 60);
+    Array.from({ length: 60 }).forEach(() => {
+      living?.live(1 / 60);
+    });
     expect(placeOf(loaded, 'leftHair4').distanceTo(before)).toBeGreaterThan(0.0001);
 
     const bent = (): number[] => {
@@ -139,8 +141,9 @@ describe('the person in a VRM', () => {
       withParts({ VRMC_vrm: { ...VRMC_vrm, ...face } }),
       withParts({ VRM: older }),
     ];
+    // oxlint-disable-next-line no-restricted-syntax -- one after the other
     for (const file of refused)
-      // oxlint-disable-next-line no-await-in-loop -- one after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await expect(load(file)).rejects.toMatchObject({ kind: 'large' });
 
     // Places written as texts, which would be found all the same

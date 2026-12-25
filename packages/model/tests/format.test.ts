@@ -44,18 +44,19 @@ describe('a glTF', () => {
       images: [{ uri: 'wood.png' }, null, { uri: 4 }],
       extensionsUsed: ['KHR_draco_mesh_compression'],
     };
-    for (const bytes of [text(JSON.stringify(gltf)), glb(gltf, new Uint8Array(4))]) {
+    [text(JSON.stringify(gltf)), glb(gltf, new Uint8Array(4))].forEach((bytes) => {
       const said = gltfOf(bytes);
       expect(partsOf(said)).toEqual(['chair.bin', 'wood.png']);
       expect(uses(said, 'KHR_draco_mesh_compression')).toBe(true);
       expect(uses(said, 'KHR_texture_basisu')).toBe(false);
-    }
+    });
   });
   test('that is none is said to be invalid', () => {
     const old = windmill();
     old[4] = 1;
-    for (const bytes of [text('{'), text('[]'), text('{}'), windmill().subarray(0, 12), old])
+    [text('{'), text('[]'), text('{}'), windmill().subarray(0, 12), old].forEach((bytes) => {
       expect(() => gltfOf(bytes)).toThrow(expect.objectContaining({ kind: 'invalid' }));
+    });
   });
   test('gets files from the site it came from, and from no other', () => {
     const base = 'https://example.com/models/chair.gltf';

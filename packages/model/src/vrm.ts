@@ -82,7 +82,9 @@ export function bringToLife(made: unknown, isOlder: boolean): Living | undefined
     face?.setValue('blink', blinkAt(time));
   };
   pose();
-  for (let step = 0; step < FALL; step += 1) made.update(1 / 60);
+  Array.from({ length: FALL }).forEach(() => {
+    made.update(1 / 60);
+  });
 
   return {
     expressions: Object.keys(face?.expressionMap ?? {}).filter((name) => !OWN.test(name)),

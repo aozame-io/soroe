@@ -121,7 +121,7 @@ async function prepare(key: string, context: StoryContext): Promise<() => Promis
   const shown = open.get(key);
   const cleanups: (() => Promise<void>)[] = [];
   const cleanup = async (): Promise<void> => {
-    // oxlint-disable-next-line no-await-in-loop -- undone one after another, the last first
+    // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- undone one after another, the last first
     for (const undo of cleanups.toReversed()) await undo();
   };
   const loaded = await Promise.all(
@@ -141,8 +141,9 @@ async function prepare(key: string, context: StoryContext): Promise<() => Promis
   if (isMsw(msw) && handlers.length > 0) msw.use(...handlers);
   const next = new Map<string, Part>();
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- `beforeEach` hooks run one after another, as for a story
     for (const { node, story } of parts) {
-      // oxlint-disable-next-line no-await-in-loop -- `beforeEach` hooks run one after another, as for a story
+      // oxlint-disable-next-line no-await-in-loop -- as above
       const done = await story.prepare(context);
       cleanups.push(done.cleanup);
       next.set(node.id, { story, loaded: done.loaded });

@@ -121,7 +121,7 @@ export default defineRule(
       },
       'Program:exit'() {
         if (foreignUserEvent) return;
-        for (const { node, method } of found) {
+        found.forEach(({ node, method }) => {
           const fn = enclosingFunction(node);
           /** @type {import('../types').FixFn} */
           const fix = (fixer) => [
@@ -137,7 +137,7 @@ export default defineRule(
             fix,
             suggest: [{ messageId: 'fixSuggestion', fix }],
           });
-        }
+        });
       },
     };
   },

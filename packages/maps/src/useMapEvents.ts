@@ -55,8 +55,9 @@ export function useMapEvents(figureRef: { current: HTMLElement | null }, events:
     let typed = '';
     let typedAt = 0;
     const focus = (id: string): void => {
-      for (const shape of figure.querySelectorAll<SVGElement>('[role][data-id]'))
+      figure.querySelectorAll<SVGElement>('[role][data-id]').forEach((shape) => {
         if (shape.dataset['id'] === id) shape.focus();
+      });
     };
     const move = (event: PointerEvent): void => {
       const id = event.pointerType === 'touch' ? null : idOf(event.target);

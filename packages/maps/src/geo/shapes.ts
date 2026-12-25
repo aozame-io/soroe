@@ -155,10 +155,10 @@ export function drawShapes(
 const areaOf = (pieces: readonly (readonly Point[])[]): number =>
   pieces.reduce((total, piece) => {
     let [sum, before] = [0, piece.at(-1)];
-    for (const corner of piece) {
+    piece.forEach((corner) => {
       if (before !== undefined) sum += before[0] * corner[1] - corner[0] * before[1];
       before = corner;
-    }
+    });
     return total + Math.abs(sum) / 2;
   }, 0);
 
@@ -168,11 +168,11 @@ function largestRing(map: MapData, id: string): { ring: Point[]; pieces: Point[]
   let largest = -1;
   let found: { ring: Point[]; pieces: Point[][] } | null = null;
   // A map of someone's own may have its rings in any order
-  for (const ring of shape === undefined ? [] : decodeRings(shape.rings, map.precision)) {
+  (shape === undefined ? [] : decodeRings(shape.rings, map.precision)).forEach((ring) => {
     const pieces = placeRing(ring, ring[0]?.[0] ?? 0);
     const area = areaOf(pieces);
     if (pieces.length > 0 && area > largest) [largest, found] = [area, { ring, pieces }];
-  }
+  });
   return found;
 }
 
@@ -181,7 +181,9 @@ export function latitudesIn(map: MapData, id: string): [south: number, north: nu
   const found = largestRing(map, id);
   if (found === null) return null;
   let [south, north] = [Infinity, -Infinity];
-  for (const [, lat] of found.ring) [south, north] = [Math.min(south, lat), Math.max(north, lat)];
+  found.ring.forEach(([, lat]) => {
+    [south, north] = [Math.min(south, lat), Math.max(north, lat)];
+  });
   // A shape around a pole reaches to that pole
   if (unwrap(found.ring).turns !== 0) return south < 0 ? [-90, -90] : [90, 90];
   return [south, north];
@@ -193,6 +195,8 @@ export function longitudesOf(map: MapData, id: string): [west: number, east: num
   if (found === null) return null;
   const from = found.ring[0]?.[0] ?? 0;
   let [west, east] = [Infinity, -Infinity];
-  for (const [x] of found.pieces.flat()) [west, east] = [Math.min(west, x), Math.max(east, x)];
+  found.pieces.flat().forEach(([x]) => {
+    [west, east] = [Math.min(west, x), Math.max(east, x)];
+  });
   return [west + from, east + from];
 }

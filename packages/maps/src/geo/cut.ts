@@ -16,12 +16,12 @@ export function unwrap(ring: readonly Point[]): { corners: Corner[]; turns: numb
   const corners: Corner[] = [];
   let shift = 0;
   let before: number | null = null;
-  for (const [lon, lat] of ring) {
+  ring.forEach(([lon, lat]) => {
     if (before !== null && lon - before > 180) shift -= 360;
     if (before !== null && lon - before < -180) shift += 360;
     corners.push([lon + shift, lat]);
     before = lon;
-  }
+  });
   const [first, last] = [corners.at(0), corners.at(-1)];
   if (first === undefined || last === undefined) return { corners, turns: 0 };
   return { corners, turns: Math.round((last[0] - first[0]) / 360) };
@@ -62,9 +62,11 @@ function alongEdge(corners: readonly Corner[]): Corner[] {
     const before = corners.at(at - 1) ?? corner;
     const isEdge = Math.abs(corner[0]) === 180 && corner[0] === before[0];
     const steps = isEdge ? Math.floor(Math.abs(corner[1] - before[1])) : 0;
-    for (let step = 1; step < steps; step += 1)
-      result.push([corner[0], before[1] + ((corner[1] - before[1]) * step) / steps]);
-    result.push(corner);
+    const between = Array.from({ length: Math.max(0, steps - 1) }, (_, i): Corner => {
+      const step = i + 1;
+      return [corner[0], before[1] + ((corner[1] - before[1]) * step) / steps];
+    });
+    result.push(...between, corner);
   });
   return result;
 }
@@ -85,14 +87,15 @@ export function placeRing(ring: readonly Point[], center: number): Corner[][] {
     y,
   ]);
   let [min, max] = [Infinity, -Infinity];
-  for (const [x] of corners) {
+  corners.forEach(([x]) => {
     min = Math.min(min, x);
     max = Math.max(max, x);
-  }
+  });
   const pieces: Corner[][] = [];
   // Every copy of the ring, 360° apart, that reaches into the sheet
   const [from, to] =
     turns === 0 ? [Math.floor((-180 - max) / 360) + 1, Math.ceil((180 - min) / 360) - 1] : [0, 0];
+  // oxlint-disable-next-line no-restricted-syntax -- `from` and `to` are places on the globe, not a list
   for (let copy = from; copy <= Math.max(from, to); copy += 1) {
     const moved = corners.map(([x, y]): Corner => [x + copy * 360, y]);
     const isInside = min + copy * 360 >= -180 && max + copy * 360 <= 180;

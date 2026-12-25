@@ -10,7 +10,9 @@ import { a4, fakeEngine } from './fakeEngine';
 
 const spies: { mockRestore: () => void }[] = [];
 afterEach(() => {
-  for (const spy of spies.splice(0)) spy.mockRestore();
+  spies.splice(0).forEach((spy) => {
+    spy.mockRestore();
+  });
   document.getSelection()?.removeAllRanges();
   clear();
 });

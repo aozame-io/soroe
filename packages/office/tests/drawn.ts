@@ -15,8 +15,9 @@ export async function settled(): Promise<void> {
   await Bun.sleep(40);
   await waitFor(() => document.querySelector('[aria-busy="true"]') === null);
   let [before, alike] = [document.body.innerHTML, 0];
+  // oxlint-disable-next-line no-restricted-syntax -- one look after the other
   for (let look = 0; look < LOOKS && alike < ALIKE; look += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- one look after the other
+    // oxlint-disable-next-line no-await-in-loop -- as above
     await Bun.sleep(LOOK);
     const now = document.body.innerHTML;
     const isBusy = document.querySelector('[aria-busy="true"]') !== null;

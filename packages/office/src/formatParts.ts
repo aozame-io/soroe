@@ -98,10 +98,10 @@ const FIELDS: Readonly<Record<string, DateField>> = {
 /** `m` is minutes behind hours and before seconds, and a month everywhere else. */
 function settleMinutes(section: FormatSection): void {
   const times = section.tokens.filter((token) => token.type === 'date' || token.type === 'elapsed');
-  for (const [at, token] of times.entries()) {
-    if (token.type !== 'date' || token.field !== 'm' || token.length > 2) continue;
+  times.forEach((token, at) => {
+    if (token.type !== 'date' || token.field !== 'm' || token.length > 2) return;
     if (times[at - 1]?.field === 'h' || times[at + 1]?.field === 's') token.field = 'minute';
-  }
+  });
 }
 
 /** The next piece of the code from `at`, put into the section. Returns where the one after it begins. */
@@ -158,6 +158,7 @@ function readToken(code: string, at: number, section: FormatSection): number {
   const field = FIELDS[letter];
   if (field !== undefined) {
     let length = 1;
+    // oxlint-disable-next-line no-restricted-syntax -- counts the same letter up to the first other one
     while (rest[length]?.toLowerCase() === letter) length += 1;
     // A single `a` is no field
     if (field === 'aaa' && length < 3) return literal(rest.slice(0, length), length);
@@ -188,13 +189,16 @@ export function sectionsOf(written: string): FormatSection[] {
   if (known !== undefined) return known;
   const found = [start()];
   let at = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- how long a token is comes out of reading it
   while (at < code.length) {
     if (code[at] === ';') {
       found.push(start());
       at += 1;
     } else at = readToken(code, at, found.at(-1) ?? start());
   }
-  for (const section of found) settleMinutes(section);
+  found.forEach((section) => {
+    settleMinutes(section);
+  });
   // A file names a few dozen formats. One that names endless ones must not fill the memory
   if (sections.size > 1000) sections.clear();
   sections.set(code, found);

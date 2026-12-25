@@ -18,8 +18,7 @@ function matcher(root: Root): Matches {
     if (root instanceof ShadowRoot && selector.includes(':host')) return true;
     try {
       if (/^(?::root|html|body)$/u.test(selector)) return true;
-      for (const el of root.querySelectorAll(selector)) if (!isOwn(el)) return true;
-      return false;
+      return [...root.querySelectorAll(selector)].some((el) => !isOwn(el));
     } catch {
       return true;
     }
@@ -41,21 +40,21 @@ function elementUses(el: Element, lookup: Lookup): Use[] {
     return true;
   };
   add(base, `<${tag}>`, tag);
-  for (const { name, value } of el.attributes) {
+  [...el.attributes].forEach(({ name, value }) => {
     if (name === 'style') {
       uses.push(...checkStyle(value, `${tag}[style]`, lookup));
-      continue;
+      return;
     }
     const selector = `${tag}[${CSS.escape(name)}]`;
     const code = `<${tag} ${name}>`;
     const withValue = `<${tag} ${name}="${value}">`;
     const exact = `${selector.slice(0, -1)}="${CSS.escape(value)}"]`;
     const attribute = [`${base}.${name}`, `html.global_attributes.${name}`];
-    for (const key of attribute) {
+    attribute.forEach((key) => {
       add(key, code, selector);
       if (!add(`${key}.${value}`, withValue, exact)) add(`${key}_${value}`, withValue, exact);
-    }
-  }
+    });
+  });
   return uses;
 }
 

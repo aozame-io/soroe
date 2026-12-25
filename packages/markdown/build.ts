@@ -111,11 +111,11 @@ const ENTRIES = ['index', 'rich'] as const;
 function indexOf(files: ReadonlyMap<string, string>, entry: (typeof ENTRIES)[number]): string {
   const left = new Set(exportsOf(files.get(`${entry}.js`) ?? ''));
   const lines: string[] = [];
-  for (const [file, js] of files) {
-    if (ENTRIES.some((name) => file === `${name}.js`) || file.startsWith('chunk-')) continue;
+  files.forEach((js, file) => {
+    if (ENTRIES.some((name) => file === `${name}.js`) || file.startsWith('chunk-')) return;
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
-  }
+  });
   if (left.size > 0) throw new Error(`not in a file of its own: ${[...left].join(', ')}`);
   return `${lines.toSorted().join('\n')}\n`;
 }

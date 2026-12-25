@@ -113,12 +113,12 @@ type Group = { from: number; isList: boolean; blocks: Block[] };
 
 function groupsOf(blocks: readonly Block[]): Group[] {
   const groups: Group[] = [];
-  for (const [at, block] of blocks.entries()) {
+  blocks.forEach((block, at) => {
     const isList = block.type === 'paragraph' && block.list !== undefined;
     const last = groups.at(-1);
     if (isList && last?.isList === true) last.blocks.push(block);
     else groups.push({ from: at, isList, blocks: [block] });
-  }
+  });
   return groups;
 }
 

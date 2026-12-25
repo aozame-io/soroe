@@ -25,6 +25,7 @@ function foldUnit(unit: string): string {
 /** The text as it is compared: as long as the text itself, unit for unit. */
 export function fold(text: string): string {
   let folded = '';
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every letter of the file
   for (let index = 0; index < text.length; index += 1) folded += foldUnit(text.charAt(index));
   return folded;
 }
@@ -42,6 +43,7 @@ function joined(text: string): { hay: string; at: number[] } {
   const folded = fold(text);
   const at: number[] = [];
   let hay = '';
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every letter of the file
   for (let index = 0; index < text.length; index += 1) {
     const inside = isWide(text.charAt(index - 1)) && isWide(text.charAt(index + 1));
     if (text.charAt(index) !== '\n' || !inside) {
@@ -61,6 +63,7 @@ export function findAll(text: string, query: string): [start: number, end: numbe
   if (needle.trim() === '') return [];
   const found: [number, number][] = [];
   let from = hay.indexOf(needle);
+  // oxlint-disable-next-line no-restricted-syntax -- looks for the next place after the end of this one
   while (from !== -1) {
     const [start, last] = [at[from], at[from + needle.length - 1]];
     if (start !== undefined && last !== undefined) found.push([start, last + 1]);

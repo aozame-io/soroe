@@ -48,10 +48,11 @@ console.log(html(<RichTextEditor id="note" aria-label="Note" name="note" default
     return Bun.$`bun ${entry}`.cwd(app).text();
   };
   const [react, hono] = await Promise.all([drawn('react'), drawn('hono')]);
-  for (const html of [react, hono]) {
+  [react, hono].forEach((html) => {
     expect(html).toContain('role="toolbar" aria-label="Formatting" aria-controls="note"');
-    for (const name of ['Bold', 'Italic', 'Link', 'Task list'])
+    ['Bold', 'Italic', 'Link', 'Task list'].forEach((name) => {
       expect(html).toContain(`aria-label="${name}"`);
+    });
     // The text as the viewer draws it, HTML in it as letters, until the editor takes its place
     expect(html).toContain('<strong>bold</strong> &lt;b&gt;');
     expect(html).toContain('min-height:calc(4lh + var(--soroe-space-s) * 2)');
@@ -60,7 +61,7 @@ console.log(html(<RichTextEditor id="note" aria-label="Note" name="note" default
       /<input type="hidden" name="note" value="A \*\*bold\*\* &lt;b&gt;\s+- \[x\] done"\/?>/u,
     );
     expect(html).not.toContain('contenteditable');
-  }
+  });
 }, 60_000);
 
 test('the engine is one file beside the folders, which only the rich text editor reaches', async () => {
@@ -69,7 +70,7 @@ test('the engine is one file beside the folders, which only the rich text editor
     await Promise.all(names.map(async (name) => [name, await file(name)] as const)),
   );
   expect(texts.get('prosemirror.js')).toContain('contenteditable');
-  for (const framework of FRAMEWORKS) {
+  FRAMEWORKS.forEach((framework) => {
     const inFolder = (name: string): string => texts.get(`${framework}/${name}`) ?? '';
     expect(inFolder('rich.js')).toContain("export { RichTextEditor } from './richTextEditor.js';");
     expect(inFolder('index.js')).not.toContain('richTextEditor');
@@ -78,13 +79,17 @@ test('the engine is one file beside the folders, which only the rich text editor
     const follow = (name: string): void => {
       if (reached.has(name)) return;
       reached.add(name);
-      for (const [, next = ''] of inFolder(name).matchAll(/["']\.\/(?<file>[\w.-]+\.js)["']/gu))
-        follow(next);
+      [...inFolder(name).matchAll(/["']\.\/(?<file>[\w.-]+\.js)["']/gu)].forEach(
+        ([, next = '']) => {
+          follow(next);
+        },
+      );
     };
     follow('index.js');
     expect(reached.size, framework).toBeGreaterThan(3);
-    for (const name of reached)
+    reached.forEach((name) => {
       expect(inFolder(name), `${framework}/${name}`).not.toContain('prosemirror.js');
+    });
     const withEngine = names.filter(
       (name) =>
         name.startsWith(`${framework}/`) && (texts.get(name) ?? '').includes('../prosemirror.js'),
@@ -94,7 +99,7 @@ test('the engine is one file beside the folders, which only the rich text editor
     expect(texts.get(`${framework}.rich.server.js`)).toContain('contenteditable');
     expect(texts.get(`${framework}.server.js`)).not.toContain('contenteditable');
     expect(texts.get(`${framework}.rich.server.js`)).not.toContain('prosemirror.js');
-  }
+  });
   expect(texts.get('react/richTextEditor.js')).toStartWith("'use client';");
 });
 
@@ -129,20 +134,17 @@ test('an app that shows Markdown pays nothing for the editor, and one that edits
 
 test('the package says where it is from, what it exports and whose code is inside', async () => {
   const json = await file('package.json');
-  for (const framework of FRAMEWORKS) {
+  FRAMEWORKS.forEach((framework) => {
     expect(json).toContain(`"./${framework}/rich": {`);
     expect(json).toContain(`"./${framework}.rich.server.js"`);
     expect(json).toContain(`"./${framework}.rich.d.ts"`);
-  }
+  });
   const notices = await file('THIRD_PARTY_NOTICES.md');
-  for (const name of [
-    'prosemirror-model',
-    'prosemirror-view',
-    'orderedmap',
-    'rope-sequence',
-    'w3c-keyname',
-  ])
-    expect(notices).toContain(name);
+  ['prosemirror-model', 'prosemirror-view', 'orderedmap', 'rope-sequence', 'w3c-keyname'].forEach(
+    (name) => {
+      expect(notices).toContain(name);
+    },
+  );
 });
 
 test('the types fit each framework and refuse a wrong prop', async () => {
@@ -178,6 +180,7 @@ export const all = [<RichTextEditor {...props} />, ${use}];`,
       .quiet();
     return exitCode === 0 ? '' : stdout.toString() + stderr.toString();
   };
+  // oxlint-disable-next-line no-restricted-syntax -- 同じフォルダに書いて、1 つずつ見る
   for (const framework of FRAMEWORKS) {
     // oxlint-disable no-await-in-loop -- 同じフォルダに書いて、1 つずつ見る
     expect(await check(framework, '<RichTextEditor />'), framework).toBe('');

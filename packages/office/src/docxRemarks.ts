@@ -22,6 +22,7 @@ export type Remark = {
 /** The last piece that begins at a place of the text or before it. A long file has very many: it is not read through. */
 function pieceAt(pieces: readonly Piece[], at: number): number {
   let [low, high] = [0, pieces.length];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the range each time
   while (high - low > 1) {
     const middle = Math.floor((low + high) / 2);
     if ((pieces[middle]?.start ?? 0) <= at) low = middle;
@@ -33,6 +34,7 @@ function pieceAt(pieces: readonly Piece[], at: number): number {
 /** The lines on the screen of a part of the text. */
 export function linesOf(file: DocxText, [start, end]: readonly [number, number]): DOMRect[] {
   const rects: DOMRect[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- a long file has very many pieces: stops at the end of the remark
   for (let i = pieceAt(file.pieces, start); i < file.pieces.length; i += 1) {
     const piece = file.pieces[i];
     if (piece === undefined || piece.start >= end) break;

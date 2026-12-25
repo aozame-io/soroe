@@ -189,3 +189,8 @@ describe('a link', () => {
     expect(after('plain¦ words', unlink)).toBeUndefined();
   });
 });
+
+test('a paragraph longer than a call takes arguments is written as it is', () => {
+  const words = 'word '.repeat(200_000).trimEnd();
+  expect(write(read(words), read).trimEnd() === words).toBe(true);
+});

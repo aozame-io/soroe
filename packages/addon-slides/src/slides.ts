@@ -9,10 +9,10 @@ export const isDeck = (importPath: string): boolean => importPath.endsWith('.sli
  */
 export function slidesOf<T extends { tagName: string }>(elements: readonly T[]): T[][] {
   const slides: T[][] = [[]];
-  for (const el of elements) {
+  elements.forEach((el) => {
     if (el.tagName.toUpperCase() === 'HR') slides.push([]);
     else slides.at(-1)?.push(el);
-  }
+  });
   return slides.filter((s) => s.length > 0);
 }
 

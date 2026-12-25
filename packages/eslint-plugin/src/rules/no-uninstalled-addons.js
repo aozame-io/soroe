@@ -108,15 +108,15 @@ export default defineRule(
       const entries = addonEntries(value);
       if (entries.length === 0) return;
       const deps = installed();
-      for (const { name, node } of entries) {
+      entries.forEach(({ name, node }) => {
         const pkg = packageOf(name);
-        if (pkg === undefined || deps.has(pkg) || ignore.has(name)) continue;
+        if (pkg === undefined || deps.has(pkg) || ignore.has(name)) return;
         context.report({
           node,
           messageId: 'addonIsNotInstalled',
           data: { addonName: name, packageJsonPath },
         });
-      }
+      });
     };
     /** @param {TSESTree.ObjectExpression | null} object */
     const checkConfig = (object) => {
@@ -140,9 +140,9 @@ export default defineRule(
       // `export const addons = [...]`
       ExportNamedDeclaration(node) {
         if (node.declaration?.type !== 'VariableDeclaration') return;
-        for (const { id, init } of node.declaration.declarations) {
+        node.declaration.declarations.forEach(({ id, init }) => {
           if (id.type === 'Identifier' && id.name === 'addons') check(init);
-        }
+        });
       },
     };
   },

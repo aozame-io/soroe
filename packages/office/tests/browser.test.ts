@@ -57,8 +57,9 @@ afterAll(async () => {
 
 /** What the page says about itself, once `ready` is true there. */
 async function seen<T>(ready: string, value: string): Promise<T> {
+  // oxlint-disable-next-line no-restricted-syntax -- asks again until the page has got there
   for (let tries = 0; tries < 200; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- asks again until the page has got there
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (await view.evaluate<boolean>(`Boolean(${ready})`)) return view.evaluate<T>(value);
     // oxlint-disable-next-line no-await-in-loop -- as above
     await Bun.sleep(50);

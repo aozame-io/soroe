@@ -155,13 +155,13 @@ function tableOf(node: XmlNode, context: BlockContext): Table {
       const cells: TableCell[] = [];
       const placed = cellsOf(row, style.text, context);
       if (placed.length === 0) return [];
-      for (const { cell, column, goesOn } of placed) {
+      placed.forEach(({ cell, column, goesOn }) => {
         const upper = goesOn ? above.get(column) : undefined;
         if (upper === undefined) {
           cells.push(cell);
           above.set(column, cell);
         } else upper.rows += 1;
-      }
+      });
       return [{ isHead: flag(inside(row, 'trPr'), 'tblHeader') === true, cells }];
     }),
   };
@@ -196,17 +196,22 @@ export function blocksOf(
       case 'customXml':
       case 'ins':
       case 'moveTo': {
-        for (const child of elements(node)) read(child);
+        elements(node).forEach((child) => {
+          read(child);
+        });
         break;
       }
       case 'AlternateContent': {
-        for (const child of elements(inside(node, 'Choice') ?? inside(node, 'Fallback')))
+        elements(inside(node, 'Choice') ?? inside(node, 'Fallback')).forEach((child) => {
           read(child);
+        });
         break;
       }
       default:
     }
   };
-  for (const node of elements(parent)) read(node);
+  elements(parent).forEach((node) => {
+    read(node);
+  });
   return blocks;
 }

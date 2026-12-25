@@ -66,9 +66,12 @@ export function placeOnDisc(
   const [oppositeLon, lat] = oppositeOf(tilt);
   const closed = turns === 0 ? line : closedAtPole(line, turns);
   let [west, east] = [Infinity, -Infinity];
-  for (const [x] of closed) [west, east] = [Math.min(west, x), Math.max(east, x)];
+  closed.forEach(([x]) => {
+    [west, east] = [Math.min(west, x), Math.max(east, x)];
+  });
   let isOutside = false;
   const start = Math.ceil((west - center - oppositeLon) / 360);
+  // oxlint-disable-next-line no-restricted-syntax -- steps around the globe in whole turns
   for (let lon = center + oppositeLon + start * 360; lon <= east; lon += 360)
     isOutside ||= isInside(closed, lon, Math.max(-89.99, Math.min(89.99, lat)));
   return { corners, isOutside };

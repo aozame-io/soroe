@@ -24,12 +24,12 @@ function safeHref(href: string | null | undefined): string | undefined {
 /** The app's own first, then those of the map data, each once. OpenStreetMap when nobody is named. */
 export function creditsOf(given: readonly MapCredit[], ofData: readonly MapCredit[]): MapCredit[] {
   const named = new Map<string, MapCredit>();
-  for (const { text, href } of [...given, ...ofData]) {
+  [...given, ...ofData].forEach(({ text, href }) => {
     const name = text.trim();
     const link = safeHref(href);
     if (name !== '' && !named.has(name))
       named.set(name, link === undefined ? { text: name } : { text: name, href: link });
-  }
+  });
   return named.size === 0 ? [OPENSTREETMAP] : [...named.values()];
 }
 
@@ -62,7 +62,9 @@ export function readCredits(html: string): MapCredit[] {
       return;
     }
     if (node.childNodes.length === 0) loose += node.nodeType === 3 ? (node.textContent ?? '') : '';
-    for (const child of node.childNodes) read(child);
+    node.childNodes.forEach((child) => {
+      read(child);
+    });
   };
   read(body);
   end();

@@ -13,10 +13,10 @@ describe('the words', () => {
   });
 
   test('every language has every word, and a name for a page', () => {
-    for (const words of [ja, zh]) {
+    [ja, zh].forEach((words) => {
       expect(Object.keys(words).toSorted()).toEqual(Object.keys(en).toSorted());
       expect(Object.keys(words.errors).toSorted()).toEqual(Object.keys(en.errors).toSorted());
-    }
+    });
     expect([en, ja, zh].map((words) => words.pageName(3))).toEqual([
       'Page 3',
       '3 ページ',

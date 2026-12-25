@@ -132,9 +132,11 @@ function useDiffColors(
   const ready = useLanguage(language);
   return useMemo(() => {
     const colors = { before: new Map<number, Line>(), after: new Map<number, Line>() };
-    for (const { side, first, text } of scraps)
-      for (const [at, line] of (colorsOf(text, ready) ?? []).entries())
+    scraps.forEach(({ side, first, text }) => {
+      (colorsOf(text, ready) ?? []).forEach((line, at) => {
         colors[side].set(first + at, line);
+      });
+    });
     return colors;
   }, [scraps, ready]);
 }
@@ -191,11 +193,12 @@ export function DiffFile(props: DiffFileProps) {
     ) <= SHORT;
   const [longest, last] = useMemo(() => {
     let [length, line] = [0, 1];
-    for (const block of diff.blocks)
-      for (const row of block.kind === 'gap' ? [] : block.rows) {
+    diff.blocks.forEach((block) => {
+      (block.kind === 'gap' ? [] : block.rows).forEach((row) => {
         length = Math.max(length, row.text.length);
         line = Math.max(line, row.before ?? 0, row.after ?? 0);
-      }
+      });
+    });
     return [length, line];
   }, [diff]);
 

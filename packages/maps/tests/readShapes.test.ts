@@ -106,8 +106,9 @@ describe('what is cut at 180°', () => {
   test('is one ring again', () => {
     const joined = joinAtSeam([EAST, WEST]);
     expect(joined).toHaveLength(1);
-    for (const corner of [EAST[0], EAST[1], WEST[2], WEST[3]])
+    [EAST[0], EAST[1], WEST[2], WEST[3]].forEach((corner) => {
       expect(joined[0]).toContainEqual(corner ?? [0, 0]);
+    });
     expect(joined[0]).toHaveLength(6);
   });
 

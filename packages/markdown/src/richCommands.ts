@@ -29,15 +29,14 @@ function isMarked(state: EditorState, name: MarkName): boolean {
 
 /** The block around the caret that is of this kind, the nearest one: its node, place and depth. */
 function around(
-  state: EditorState,
+  { selection: { $from } }: Pick<EditorState, 'selection'>,
   test: (node: Node) => boolean,
 ): { node: Node; pos: number; depth: number } | undefined {
-  const { $from } = state.selection;
-  for (let { depth } = $from; depth > 0; depth -= 1) {
-    const node = $from.node(depth);
-    if (test(node)) return { node, pos: $from.before(depth), depth };
-  }
-  return undefined;
+  const depths = Array.from({ length: $from.depth }, (_, i) => $from.depth - i);
+  const depth = depths.find((at) => test($from.node(at)));
+  return depth === undefined
+    ? undefined
+    : { node: $from.node(depth), pos: $from.before(depth), depth };
 }
 
 const isList = (node: Node): boolean =>
@@ -134,13 +133,8 @@ export const list =
       return true;
     }
     return wrapInList(type)(state, (tr) => {
-      const made = tr.selection.$from;
-      for (let { depth } = made; depth > 0; depth -= 1) {
-        if (isList(made.node(depth))) {
-          boxes(tr, made.before(depth), kind === 'task');
-          break;
-        }
-      }
+      const made = around(tr, isList);
+      if (made !== undefined) boxes(tr, made.pos, kind === 'task');
       dispatch?.(tr);
     });
   };

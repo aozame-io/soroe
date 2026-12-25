@@ -10,6 +10,7 @@ export function widthsOf(spans: readonly Span[]): Map<number, number> {
   const next = Int32Array.from({ length: MOST_COLUMNS + 1 }, (_, column) => column);
   const free = (column: number): number => {
     let at = column;
+    // oxlint-disable-next-line no-restricted-syntax -- follows the links to the next free column, and shortens them on the way
     while (next[at] !== at) {
       const further = next[next[at] ?? at] ?? at;
       next[at] = further;
@@ -17,13 +18,14 @@ export function widthsOf(spans: readonly Span[]): Map<number, number> {
     }
     return at;
   };
-  for (const { from, to, width } of spans.toReversed()) {
+  spans.toReversed().forEach(({ from, to, width }) => {
     const end = Math.min(Math.floor(to), MOST_COLUMNS - 1);
+    // oxlint-disable-next-line no-restricted-syntax -- jumps over the columns that have their width
     for (let at = free(Math.max(0, Math.ceil(from))); at <= end; at = free(at)) {
       widths.set(at, width);
       next[at] = at + 1;
     }
-  }
+  });
   return widths;
 }
 

@@ -31,24 +31,34 @@ export function treeOf(nodes: readonly { children?: unknown }[]): Tree {
   const children = nodes.map(({ children: own }) =>
     listOf(own).filter((child) => typeof child === 'number'),
   );
-  for (const [node, own] of children.entries()) for (const child of own) parents[child] = node;
+  children.forEach((own, node) => {
+    own.forEach((child) => {
+      parents[child] = node;
+    });
+  });
   const order = nodes.map((_, node) => node).filter((node) => parents[node] === undefined);
   // It grows while it is walked
-  for (const node of order) for (const child of children[node] ?? []) order.push(child);
+  // oxlint-disable-next-line no-restricted-syntax -- it grows while it is walked, which `forEach` does not follow
+  for (const node of order)
+    (children[node] ?? []).forEach((child) => {
+      order.push(child);
+    });
 
   const above = (own: readonly number[]): number[] => {
     const all = [...own];
-    for (const node of order) all[node] = (all[node] ?? 0) + (all[parents[node] ?? -1] ?? 0);
+    order.forEach((node) => {
+      all[node] = (all[node] ?? 0) + (all[parents[node] ?? -1] ?? 0);
+    });
     return all;
   };
   return {
     above,
     below(own) {
       const all = [...own];
-      for (const node of order.toReversed()) {
+      order.toReversed().forEach((node) => {
         const parent = parents[node];
         if (parent !== undefined) all[parent] = (all[parent] ?? 0) + (all[node] ?? 0);
-      }
+      });
       return all;
     },
     // The way is written down from its other end, so all of it is moved along for each node

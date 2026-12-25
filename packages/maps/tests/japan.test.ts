@@ -95,11 +95,11 @@ describe('the prefectures', () => {
     expect(name('JP-13')).toEqual(['Tokyo', '東京都', '东京都']);
     expect(name('JP-28')).toEqual(['Hyogo', '兵庫県', '兵库县']);
     expect(name('JP-44')).toEqual(['Oita', '大分県', '大分县']);
-    for (const shape of japan.shapes) {
+    japan.shapes.forEach((shape) => {
       expect(shape.name).toMatch(/^[A-Z][a-z]+$/u);
       expect(shape.names?.['ja']).toMatch(/[都道府県]$/u);
       expect(shape.names?.['zh']).toMatch(/[都道府县]$/u);
-    }
+    });
   });
 
   test('the islands that Natural Earth has in the next prefecture are in Kagoshima', () => {
@@ -113,8 +113,9 @@ describe('the prefectures', () => {
       okinoerabu: [128.6, 27.39],
       yoron: [128.43, 27.045],
     };
-    for (const [island, place] of Object.entries(islands))
+    Object.entries(islands).forEach(([island, place]) => {
       expect(at(place), island).toEqual(['JP-46']);
+    });
     // What lies beside them stays: Iheya in Okinawa, Amakusa in Kumamoto
     expect(at([127.97, 27.05])).toEqual(['JP-47']);
     expect(at([130.06, 32.36])).toEqual(['JP-43']);
@@ -127,11 +128,11 @@ describe('the prefectures', () => {
       shikotan: [146.75, 43.8],
       habomai: [146.15, 43.51],
     };
-    for (const [island, place] of Object.entries(islands)) {
+    Object.entries(islands).forEach(([island, place]) => {
       expect(at(place), island).toEqual([]);
       expect(at(place, japanWithNorthernTerritories), island).toEqual(['JP-01']);
       expect(place[0]).toBeLessThan(japanWithNorthernTerritories.frame?.east ?? 0);
-    }
+    });
     expect(japanWithNorthernTerritories.shapes.slice(1)).toEqual(japan.shapes.slice(1));
   });
 });
@@ -220,32 +221,28 @@ describe('the islands in a frame of their own', () => {
   };
 
   test('are in the north-west of the whole map, inside its frame, in every projection', () => {
-    for (const projection of [
-      'equal-earth',
-      'mollweide',
-      'winkel-tripel',
-      'equirectangular',
-      'mercator',
-    ] as const) {
-      show({ projection });
-      const { x, y, width, height } = rect();
-      const [okinawaX = 0, okinawaY = 0] = start('JP-47');
-      expect(okinawaX).toBeGreaterThan(x);
-      expect(okinawaX).toBeLessThan(x + width);
-      expect(okinawaY).toBeGreaterThan(y);
-      expect(okinawaY).toBeLessThan(y + height);
-      const [left = 0, top = 0, wide = 0] = (one('svg[data-plot]').getAttribute('viewBox') ?? '')
-        .split(' ')
-        .map(Number);
-      expect(x).toBeGreaterThan(left);
-      expect(y).toBeGreaterThan(top);
-      expect(x + width).toBeLessThan(left + wide / 2);
-      // No other prefecture reaches into it: the first corners of all but Okinawa are outside
-      for (const { id } of japan.shapes.slice(0, 46)) {
-        const [px = 0, py = 0] = start(id);
-        expect(px > x && px < x + width && py > y && py < y + height, id).toBe(false);
-      }
-    }
+    (['equal-earth', 'mollweide', 'winkel-tripel', 'equirectangular', 'mercator'] as const).forEach(
+      (projection) => {
+        show({ projection });
+        const { x, y, width, height } = rect();
+        const [okinawaX = 0, okinawaY = 0] = start('JP-47');
+        expect(okinawaX).toBeGreaterThan(x);
+        expect(okinawaX).toBeLessThan(x + width);
+        expect(okinawaY).toBeGreaterThan(y);
+        expect(okinawaY).toBeLessThan(y + height);
+        const [left = 0, top = 0, wide = 0] = (one('svg[data-plot]').getAttribute('viewBox') ?? '')
+          .split(' ')
+          .map(Number);
+        expect(x).toBeGreaterThan(left);
+        expect(y).toBeGreaterThan(top);
+        expect(x + width).toBeLessThan(left + wide / 2);
+        // No other prefecture reaches into it: the first corners of all but Okinawa are outside
+        japan.shapes.slice(0, 46).forEach(({ id }) => {
+          const [px = 0, py = 0] = start(id);
+          expect(px > x && px < x + width && py > y && py < y + height, id).toBe(false);
+        });
+      },
+    );
   });
 
   test('are where they really are as soon as something is in focus', () => {
@@ -256,7 +253,7 @@ describe('the islands in a frame of their own', () => {
   });
 
   test('are where they really are on a round map, and the frame reaches to them', () => {
-    for (const projection of ['orthographic', 'azimuthal-equidistant'] as const) {
+    (['orthographic', 'azimuthal-equidistant'] as const).forEach((projection) => {
       show({ projection });
       expect(all('rect')).toHaveLength(0);
       const [x = 0, y = 0] = start('JP-47');
@@ -272,6 +269,6 @@ describe('the islands in a frame of their own', () => {
       expect(y).toBeLessThan(top + height);
       // Japan is in the frame, not half of the globe
       expect(width).toBeLessThan(1500);
-    }
+    });
   });
 });

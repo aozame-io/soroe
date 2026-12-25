@@ -95,8 +95,9 @@ describe('a person', () => {
     press('Details');
     await waitFor(() => all('[role="group"][aria-label="Details"]').length === 1);
     const text = all('[role="group"][aria-label="Details"]')[0]?.textContent ?? '';
-    for (const part of ['Mina', 'Soroe', 'Individuals only', 'Not needed', 'VRM 1.0'])
+    ['Mina', 'Soroe', 'Individuals only', 'Not needed', 'VRM 1.0'].forEach((part) => {
       expect(text).toContain(part);
+    });
     expect(all('[role="group"] a')).toHaveLength(0);
   });
 });

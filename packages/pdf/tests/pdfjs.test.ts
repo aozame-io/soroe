@@ -38,7 +38,9 @@ beforeAll(() => {
   });
 });
 afterAll(async () => {
-  for (const file of files) file.close();
+  files.forEach((file) => {
+    file.close();
+  });
   await server?.stop(true);
 });
 
@@ -122,9 +124,10 @@ describe('opening', () => {
     // Without a worker pdf.js reads on this thread, and what its reading throws when the file goes away
     // under it ("Worker was terminated") lands on the page itself. Such an error fails this test
     const ends: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- one opening at a time, each given up a step later
     for (let hops = 0; hops < 60; hops += 1) {
       const opening = pdfjsEngine().open(bytes, {});
-      // oxlint-disable-next-line no-await-in-loop -- one opening at a time, each given up a step later
+      // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- each round lets one more step of the opening run
       for (let hop = 0; hop < hops; hop += 1) await Promise.resolve();
       opening.cancel();
       // An opening that had come to its end before it was given up has a file, which is closed as the viewer does

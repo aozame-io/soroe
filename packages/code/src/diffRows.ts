@@ -54,14 +54,14 @@ function wordsOf(before: string, after: string): Record<Side, Span[]> | undefine
   const spans: Record<Side, Span[]> = { before: [], after: [] };
   const at = { before: 0, after: 0 };
   let shared = 0;
-  for (const { value, added, removed } of diffWordsWithSpace(before, after)) {
+  diffWordsWithSpace(before, after).forEach(({ value, added, removed }) => {
     if (!added && !removed) shared += value.trim().length;
-    for (const side of ['before', 'after'] as const) {
-      if (side === 'before' ? added : removed) continue;
+    (['before', 'after'] as const).forEach((side) => {
+      if (side === 'before' ? added : removed) return;
       if (added || removed) spans[side].push([at[side], at[side] + value.length]);
       at[side] += value.length;
-    }
-  }
+    });
+  });
   const longer = Math.max(before.trim().length, after.trim().length);
   return shared < longer * LEAST_SHARED ? undefined : spans;
 }
@@ -70,11 +70,11 @@ function wordsOf(before: string, after: string): Record<Side, Span[]> | undefine
 export function runsOf(rows: readonly Row[]): { same?: Row; removed: Row[]; added: Row[] }[] {
   const runs: { same?: Row; removed: Row[]; added: Row[] }[] = [];
   let isOpen = false;
-  for (const row of rows) {
+  rows.forEach((row) => {
     if (isSame(row)) {
       runs.push({ same: row, removed: [], added: [] });
       isOpen = false;
-      continue;
+      return;
     }
     const last = runs.at(-1);
     // Removed lines after added ones are the next change
@@ -82,14 +82,16 @@ export function runsOf(rows: readonly Row[]): { same?: Row; removed: Row[]; adde
       runs.push({ removed: [], added: [] });
     isOpen = true;
     runs.at(-1)?.[row.before === undefined ? 'added' : 'removed'].push(row);
-  }
+  });
   return runs;
 }
 
 /** Marks the changed words in lines that stand for each other. */
 function markWords(rows: readonly Row[]): void {
   let compared = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- comparing words is slow: gives up after `MOST_COMPARED` lines
   for (const { removed, added } of runsOf(rows))
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (const [row, other] of pairsOf(removed, added)) {
       if (row === undefined || other === undefined) continue;
       compared += 1;
@@ -105,11 +107,12 @@ function markWords(rows: readonly Row[]): void {
 function folded(rows: readonly Row[], context: number): Block[] {
   const near = new Uint8Array(rows.length);
   let last = Number.NEGATIVE_INFINITY;
-  for (const [at, row] of rows.entries()) {
+  rows.forEach((row, at) => {
     if (!isSame(row)) last = at;
     if (at - last <= context) near[at] = 1;
-  }
+  });
   last = Number.POSITIVE_INFINITY;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every line of the file, from the end
   for (let at = rows.length - 1; at >= 0; at -= 1) {
     const row = rows[at];
     if (row !== undefined && !isSame(row)) last = at;
@@ -117,8 +120,10 @@ function folded(rows: readonly Row[], context: number): Block[] {
   }
   const blocks: { kind: 'rows' | 'fold'; rows: Row[] }[] = [];
   let from = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- each round begins where the block before ended
   while (from < rows.length) {
     let to = from;
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     while (to < rows.length && near[to] === near[from]) to += 1;
     const isFold = near[from] === 0 && to - from >= LEAST_FOLDED;
     const previous = blocks.at(-1);
@@ -145,13 +150,15 @@ export function diffOf(before: string, after: string, context: number): FileDiff
   ];
   const rows: Row[] = [];
   const at = { before: 0, after: 0 };
-  for (const { value, added, removed } of parts)
-    for (const text of value)
+  parts.forEach(({ value, added, removed }) => {
+    value.forEach((text) => {
       rows.push({
         text,
         ...(added ? {} : { before: (at.before += 1) }),
         ...(removed ? {} : { after: (at.after += 1) }),
       });
+    });
+  });
   markWords(rows);
   const [added, removed] = [count(rows, 'after'), count(rows, 'before')];
   const isUnchanged = added + removed === 0;
@@ -183,15 +190,15 @@ function fileOf(patch: StructuredPatch): FileDiff {
   const scraps: Scrap[] = [];
   const all: Row[] = [];
   let next = 1;
-  for (const { oldStart, newStart, newLines, lines } of hunks) {
+  hunks.forEach(({ oldStart, newStart, newLines, lines }) => {
     const at = { before: oldStart, after: newStart };
     const rows: Row[] = [];
-    for (const line of lines) {
+    lines.forEach((line) => {
       const sign = line[0];
       const last = rows.at(-1);
       if (sign === '\\') {
         if (last !== undefined) last.isEnd = true;
-        continue;
+        return;
       }
       const row: Row = { text: line.slice(1).replace(/\r$/u, '') };
       if (sign !== '+') {
@@ -203,19 +210,20 @@ function fileOf(patch: StructuredPatch): FileDiff {
         at.after += 1;
       }
       rows.push(row);
-    }
+    });
     markWords(rows);
     if (newStart > next) blocks.push({ kind: 'gap', line: newStart });
     next = newStart + newLines;
     blocks.push({ kind: 'rows', rows });
     all.push(...rows);
-    for (const side of ['before', 'after'] as const)
+    (['before', 'after'] as const).forEach((side) => {
       scraps.push({
         side,
         first: side === 'before' ? oldStart : newStart,
         text: rows.flatMap((row) => (row[side] === undefined ? [] : [row.text])).join('\n'),
       });
-  }
+    });
+  });
   return {
     name: now ?? was,
     was: now === undefined || was === now ? undefined : was,
@@ -253,18 +261,18 @@ export function piecesOf({ text, changed }: Row, colors: Line | undefined): read
   if (changed === undefined || changed.length === 0) return line;
   const pieces: DrawnPiece[] = [];
   let start = 0;
-  for (const piece of line) {
+  line.forEach((piece) => {
     const end = start + piece.text.length;
     let at = start;
-    for (const [from, to] of changed) {
+    changed.forEach(([from, to]) => {
       const [first, last] = [Math.max(from, at), Math.min(to, end)];
-      if (first >= last) continue;
+      if (first >= last) return;
       if (first > at) pieces.push({ ...piece, text: text.slice(at, first) });
       pieces.push({ ...piece, text: text.slice(first, last), isChanged: true });
       at = last;
-    }
+    });
     if (at < end) pieces.push({ ...piece, text: text.slice(at, end) });
     start = end;
-  }
+  });
   return pieces;
 }

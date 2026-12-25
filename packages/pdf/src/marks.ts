@@ -18,6 +18,7 @@ export function piecesOf(element: HTMLElement): { text: string; pieces: Piece[] 
   const walker = element.ownerDocument.createTreeWalker(element, 5 /* elements and texts */);
   const pieces: Piece[] = [];
   let text = '';
+  // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if (node.nodeName === 'BR') text += '\n';
     if (!isText(node)) continue;
@@ -89,8 +90,12 @@ export function createPainter(view: (Window & typeof globalThis) | null): Painte
 
   const set = (key: number, ranges: readonly Range[]): void => {
     const all = highlightOf(ALL);
-    for (const range of mine.get(key) ?? []) all?.delete(range);
-    for (const range of ranges) all?.add(range);
+    (mine.get(key) ?? []).forEach((range) => {
+      all?.delete(range);
+    });
+    ranges.forEach((range) => {
+      all?.add(range);
+    });
     if (ranges.length === 0) mine.delete(key);
     else mine.set(key, ranges);
   };
@@ -106,7 +111,9 @@ export function createPainter(view: (Window & typeof globalThis) | null): Painte
     set,
     point,
     clear() {
-      for (const key of mine.keys()) set(key, []);
+      [...mine.keys()].forEach((key) => {
+        set(key, []);
+      });
       point(undefined);
     },
   };

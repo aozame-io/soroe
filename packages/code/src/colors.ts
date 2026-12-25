@@ -54,10 +54,10 @@ class Lines implements Emitter {
 
   addText(text: string): void {
     const role = this.#roles.at(-1);
-    for (const [at, part] of text.split('\n').entries()) {
+    text.split('\n').forEach((part, at) => {
       if (at > 0) this.lines.push([]);
       if (part !== '') this.#put({ text: part, role });
-    }
+    });
   }
   startScope(name: string): void {
     // `title.function` is a sort of `title`
@@ -76,10 +76,12 @@ class Lines implements Emitter {
   }
   __addSublanguage(inside: Emitter): void {
     if (!(inside instanceof Lines)) return;
-    for (const [at, line] of inside.lines.entries()) {
+    inside.lines.forEach((line, at) => {
       if (at > 0) this.lines.push([]);
-      for (const piece of line) this.#put(piece);
-    }
+      line.forEach((piece) => {
+        this.#put(piece);
+      });
+    });
   }
   /** Neighbors of one color are one piece: fewer elements in the page. */
   #put(piece: Piece): void {
@@ -114,10 +116,11 @@ export async function loadLanguage(language: string): Promise<void> {
     engine.configure({ __emitter: Lines });
   }
   // The language itself comes last, so that `isLoaded` is true only when all are there
-  for (const [at, name] of [...names.entries()].toReversed()) {
+  const highlighter = engine;
+  [...names.entries()].toReversed().forEach(([at, name]) => {
     const each = found[at];
-    if (each !== undefined && !isLoaded(name)) engine.registerLanguage(name, each.default);
-  }
+    if (each !== undefined && !isLoaded(name)) highlighter.registerLanguage(name, each.default);
+  });
 }
 
 const isWhole = (lines: readonly Line[], text: string): boolean =>

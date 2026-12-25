@@ -24,10 +24,10 @@ async function layOut(height: number): Promise<void> {
   // The column is made once the file is open, which under load is later than `show` waits
   await waitFor(() => thumbs().length > 0);
   Object.defineProperty(column(), 'clientHeight', { value: height, configurable: true });
-  for (const [index, button] of thumbs().entries()) {
+  thumbs().forEach((button, index) => {
     Object.defineProperty(button, 'offsetTop', { value: index * 200, configurable: true });
     Object.defineProperty(button, 'offsetHeight', { value: 190, configurable: true });
-  }
+  });
 }
 async function scrollTo(top: number): Promise<void> {
   column().scrollTop = top;

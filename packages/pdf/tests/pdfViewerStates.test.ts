@@ -38,8 +38,9 @@ describe('while the file is on its way', () => {
     expect(status.querySelector('[aria-hidden="true"]')).not.toBeNull();
     expect(field().value).toBe('');
     expect(field().parentElement?.textContent).toBe('/ –');
-    for (const name of ['Previous page', 'Next page', 'Zoom in', 'Zoom out', 'Download'])
+    ['Previous page', 'Next page', 'Zoom in', 'Zoom out', 'Download'].forEach((name) => {
       expect(disabled(name)).toBe(true);
+    });
     expect(field().disabled).toBe(true);
     expect(list().disabled).toBe(true);
     fake.arrive();
@@ -70,8 +71,9 @@ describe('a file that cannot be opened', () => {
 
   test('each kind of failure has its words', async () => {
     const said: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- one viewer at a time on the page
     for (const kind of ['network', 'invalid', 'engine', 'unknown'] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- one viewer at a time on the page
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await show({ engine: failing(kind).engine });
       said.push(one('[role="status"]').textContent);
     }
