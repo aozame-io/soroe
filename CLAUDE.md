@@ -20,6 +20,13 @@
 - mise.toml の `run` やワークフローの `run:` に書く 1〜数行のコマンドはそのままでよい。長くなる・分岐する・使い回すなら .ts に切り出す。
 - 例外はシェルでしか書けない `.claude/hooks/session-start.sh`（bun と mise を入れる前に動く）だけ。shellcheck / shfmt で見る。
 
+## ループの文を書かない
+
+- `for`・`for…of`・`while` などは lint が止める。`map`・`filter`・`find` などで書く。速さのため、途中で抜けるため、`await` で順番に待つためなど、
+  ループが要るときだけ、直前の行に `// oxlint-disable-next-line no-restricted-syntax -- <理由>` と書いて使う。
+- 決まりより前からあるループの数は、ファイルごとに `oxlint-suppressions.json` にある。**減らすだけで、増やさない**（`--suppress-all` や
+  `--suppress-rule` で書き直さない）。減ったら `mise run fmt` が一覧を直すので、一緒にコミットする。
+
 ## Rust を足すとき
 
 - 整形（rustfmt）・検査（clippy）・試験（cargo test）は `scripts/rust.ts` が行い、`mise run fmt`・`check`・pre-push（試験は除く）・CI に入っている。`.rs` か `Cargo.toml` を置いた時点で効く。版は `rust-toolchain.toml`。

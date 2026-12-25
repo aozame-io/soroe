@@ -4,8 +4,6 @@
   "extends": ["./node_modules/@aozame/dev-tools/oxlint.json"],
   // 効いていない `oxlint-disable` コメントを検出する（ルールを直したあとの消し忘れを溜めない）。extends では引き継がれない
   "options": { "reportUnusedDisableDirectives": "error" },
-  // ループの文の禁止（共通の決まり）は、今ある分を一覧に残す形で次の PR から効かせる
-  "rules": { "no-restricted-syntax": "off" },
   // 例とテストのストーリーを、このリポジトリの lint プラグイン（packages/eslint-plugin）で見る
   "jsPlugins": ["./packages/eslint-plugin/src/index.js"],
   "ignorePatterns": [
@@ -186,6 +184,11 @@
         "no-restricted-syntax": [
           "error",
           {
+            // 共通の決まりと同じ。ここに no-restricted-syntax を書くと共通のほうが置き換わるので、もう一度書く
+            "selector": ":is(ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement)",
+            "message": "ループの文は使わず、map・filter・find などで書く。要るときは直前の行に `// oxlint-disable-next-line no-restricted-syntax -- 理由` と書く"
+          },
+          {
             "selector": "MemberExpression[object.type='MetaProperty'][property.name=/^(dir|dirname|filename|path|url)$/]",
             "message": "自前のファイルは ownPath('#internal/...')（src/ownPaths.ts）で指す。import.meta.dir などからパスを組み立てない。"
           }
@@ -213,6 +216,11 @@
         "no-restricted-syntax": [
           "error",
           {
+            // 共通の決まりと同じ。ここに no-restricted-syntax を書くと共通のほうが置き換わるので、もう一度書く
+            "selector": ":is(ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement)",
+            "message": "ループの文は使わず、map・filter・find などで書く。要るときは直前の行に `// oxlint-disable-next-line no-restricted-syntax -- 理由` と書く"
+          },
+          {
             "selector": "JSXOpeningElement[name.name=/^(input|textarea|TextField)$/]:not(:has(> JSXAttribute[name.name='type'][value.value=/^(checkbox|radio|file)$/])):not(:has(> JSXAttribute[name.name='type'][value.type='JSXExpressionContainer'])) > JSXAttribute[name.name='onChange']",
             "message": "文字の欄は onInput と書く。Preact の onChange は、欄を離れるまで動かない。"
           }
@@ -225,6 +233,11 @@
       "rules": {
         "no-restricted-syntax": [
           "error",
+          {
+            // 共通の決まりと同じ。ここに no-restricted-syntax を書くと共通のほうが置き換わるので、もう一度書く
+            "selector": ":is(ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement)",
+            "message": "ループの文は使わず、map・filter・find などで書く。要るときは直前の行に `// oxlint-disable-next-line no-restricted-syntax -- 理由` と書く"
+          },
           {
             "selector": "MemberExpression[object.type='MetaProperty'][property.name=/^(dir|dirname|filename|path|url)$/]",
             "message": "自前のファイルは ownPath('#internal/...')（src/ownPaths.ts）で指す。import.meta.dir などからパスを組み立てない。"

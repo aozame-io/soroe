@@ -246,7 +246,7 @@ description = "bun fmt で整形し、bun lint --fix と stylelint --fix で直�
 depends = ["setup"]
 run = [
   "bun fmt --no-script .",
-  "bun lint --no-script --type-aware --fix",
+  "bun lint --no-script --type-aware --fix --prune-suppressions",
   "bunx --bun stylelint --fix '**/*.css'",
   "tombi format",
   "shfmt --write $(git ls-files '*.sh')",

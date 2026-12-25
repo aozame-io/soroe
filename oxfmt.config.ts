@@ -6,6 +6,8 @@ import shared from '@aozame/dev-tools/oxfmt';
 export default {
   ...shared,
   ignorePatterns: [
+    // bun lint が書き直す一覧（形が oxfmt と少し違う）
+    'oxlint-suppressions.json',
     '**/node_modules',
     '**/catalog-static',
     '**/coverage',

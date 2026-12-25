@@ -189,7 +189,7 @@ describe('what it tells', () => {
     map.fire('idle');
     expect(repaints()).toBe(0);
     map.fire('sourcedata', { tile: {} });
-    for (const event of ['idle', 'idle']) map.fire(event);
+    ['idle', 'idle'].forEach((event) => map.fire(event));
     expect(repaints()).toBe(1);
   });
 
