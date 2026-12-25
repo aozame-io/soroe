@@ -26,6 +26,7 @@ const findsOnly = (selector: string, el: Element): boolean => {
 
 /** By a name that is there on purpose and that nothing else on the page has. */
 function byName(el: Element): string | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- every try looks through the page: stops at the first name that finds only this
   for (const name of NAMES) {
     const value = el.getAttribute(name);
     if (value === null || value.trim() === '' || MADE.test(value) || ODD.test(value)) continue;
@@ -52,6 +53,7 @@ export function selectorFor(el: Element): string {
   const own = byName(el);
   if (own !== undefined) return own;
   let path = byPlace(el);
+  // oxlint-disable-next-line no-restricted-syntax -- walks from parent to parent up to one with a name
   for (let at = el.parentElement; at !== null; at = at.parentElement) {
     const name = byName(at);
     path = `${name ?? byPlace(at)} > ${path}`;
@@ -70,6 +72,7 @@ export const isByPlace = (selector: string): boolean => selector.includes(' > ')
 export function namedAround(el: Element): Element {
   const words = el.textContent.trim();
   if (words === '') return el;
+  // oxlint-disable-next-line no-restricted-syntax -- walks from parent to parent while the words are the same
   for (
     let at: Element | null = el;
     at !== null && at !== document.body && at.textContent.trim() === words;

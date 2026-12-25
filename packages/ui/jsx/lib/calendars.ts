@@ -54,6 +54,7 @@ export function addMonths(day: string, count: number, calendar = 'gregory'): str
   if (isLikeGregory(calendar)) return addGregorianMonths(day, count);
   const { date } = inCalendar(day, calendar);
   let first = monthStart(day, calendar);
+  // oxlint-disable-next-line no-restricted-syntax -- months have different lengths: each begins where the one before ended
   for (let i = 0; i < Math.abs(count); i += 1)
     first = count > 0 ? nextStart(first, calendar) : monthStart(addDays(first, -1), calendar);
   const last = addDays(nextStart(first, calendar), -1);

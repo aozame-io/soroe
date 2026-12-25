@@ -84,8 +84,9 @@ export function useCaptions(
     () =>
       (index: number): void => {
         if (video === null) return;
-        for (const [at, track] of [...video.textTracks].entries())
+        [...video.textTracks].forEach((track, at) => {
           track.mode = at === index ? 'showing' : 'disabled';
+        });
         setShown(index);
       },
     [video],

@@ -57,6 +57,7 @@ export function useCodeReading(reading: Reading): void {
       try {
         const detector = await detectorFor(readingRef.current.options);
         // oxlint-disable no-await-in-loop -- 1 枚ずつ、前のを読み終えてから次を見る
+        // oxlint-disable-next-line no-restricted-syntax -- 1 枚ずつ、前のを読み終えてから次を見る
         while (!isGone()) {
           const { video } = readingRef.current;
           try {

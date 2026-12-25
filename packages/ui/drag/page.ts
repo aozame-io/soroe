@@ -31,14 +31,15 @@ export function itemsWith(root: HTMLElement, ids: readonly string[]): HTMLElemen
  */
 export function selectedIn(root: HTMLElement, selected: ReadonlySet<string>): string[] {
   const taken = new Set<Element>();
-  for (const item of allIn(root, ITEM)) {
-    if (item.dataset['dragLocked'] !== undefined) continue;
-    if (!selected.has(attribute(item, 'drag-item'))) continue;
+  allIn(root, ITEM).forEach((item) => {
+    if (item.dataset['dragLocked'] !== undefined) return;
+    if (!selected.has(attribute(item, 'drag-item'))) return;
     let around = item.parentElement?.closest(ITEM) ?? null;
+    // oxlint-disable-next-line no-restricted-syntax -- walks outward from item to item
     while (around !== null && !taken.has(around))
       around = around.parentElement?.closest(ITEM) ?? null;
     if (around === null) taken.add(item);
-  }
+  });
   return [...taken].map((item) => attribute(item, 'drag-item'));
 }
 export const handleOf = (item: Element): HTMLElement | undefined =>
@@ -75,7 +76,7 @@ export function nearestOf(
   itemsIn: (list: HTMLElement) => HTMLElement[],
 ): HTMLElement | undefined {
   let nearest: { list: HTMLElement; aside: number; along: number } | undefined;
-  for (const list of lists) {
+  lists.forEach((list) => {
     const { left, right, top, bottom } = list.getBoundingClientRect();
     const [across, down] = [Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0)];
     const [aside, along] = isInRows(list, itemsIn(list)) ? [down, across] : [across, down];
@@ -85,7 +86,7 @@ export function nearestOf(
       (aside === nearest.aside && along < nearest.along)
     )
       nearest = { list, aside, along };
-  }
+  });
   return nearest?.list;
 }
 /** The parts of a table cannot leave it, nor make room. */

@@ -15,17 +15,18 @@ function rowOf(
   const own = spot(at);
   let first = at;
   let last = at;
+  // oxlint-disable-next-line no-restricted-syntax -- steps to the start of the row
   while (first > 0 && inRow(spot(first - 1), own)) first -= 1;
+  // oxlint-disable-next-line no-restricted-syntax -- steps to the end of the row
   while (last < count - 1 && inRow(spot(last + 1), own)) last += 1;
   return [first, last];
 }
 
 /** The button of a row that is nearest to a place from left to right. */
 function nearest(spot: (i: number) => Spot, [first, last]: [number, number], left: number): number {
-  let best = first;
-  for (let i = first; i <= last; i += 1)
-    if (Math.abs(spot(i).left - left) < Math.abs(spot(best).left - left)) best = i;
-  return best;
+  const row = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  const away = row.map((i) => Math.abs(spot(i).left - left));
+  return first + away.indexOf(Math.min(...away));
 }
 
 /**

@@ -24,7 +24,7 @@ const isPlain = (value: unknown): value is Record<string, unknown> =>
 
 function propsInWords(props: Record<string, unknown>, host = false): Record<string, unknown> {
   const next: Record<string, unknown> = { ...props };
-  for (const [name, value] of Object.entries(props)) {
+  Object.entries(props).forEach(([name, value]) => {
     if (
       (typeof value === 'string' && TEXTS.test(name)) ||
       LISTS.test(name) ||
@@ -33,7 +33,7 @@ function propsInWords(props: Record<string, unknown>, host = false): Record<stri
       next[name] = inWords(value);
     // An `<option>` without a value has its text as the value
     else if (host && name === 'value') next[name] = inWords(value);
-  }
+  });
   return next;
 }
 

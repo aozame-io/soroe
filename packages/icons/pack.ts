@@ -74,6 +74,7 @@ export async function packIcons(outdir: string): Promise<void> {
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
     for (const framework of FRAMEWORKS) {
       // oxlint-disable no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
@@ -85,8 +86,9 @@ export async function packIcons(outdir: string): Promise<void> {
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
+  // oxlint-disable-next-line no-restricted-syntax -- 2 つだけ
   for (const file of ['README.md', 'LICENSE'])
-    // oxlint-disable-next-line no-await-in-loop -- 2 つだけ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.write(join(outdir, file), Bun.file(join(HERE, file)));
   const { name, version, description, keywords, license, homepage, bugs, repository } = own;
   const manifest = {

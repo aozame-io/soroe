@@ -44,6 +44,7 @@ export function useNoSource(
     if (video === null) return undefined;
     let stop: (() => void) | undefined;
     const offer = (): void => {
+      // oxlint-disable-next-line no-restricted-syntax -- offers one file after another until one is taken
       for (const file of files) {
         stop = attach?.(video, file);
         if (stop !== undefined) break;

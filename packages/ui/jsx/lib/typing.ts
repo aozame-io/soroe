@@ -74,6 +74,7 @@ const DIGIT = /^\p{Nd}$/u;
 function worth(digit: string): number {
   const at = digit.codePointAt(0) ?? 0;
   let n = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- counts back to the zero of the script
   while (n < 9 && DIGIT.test(String.fromCodePoint(at - n - 1))) n += 1;
   return n;
 }

@@ -91,10 +91,8 @@ const within = (value: number, low: number, high: number): number =>
 /** The end of the loaded stretch that the time is in. */
 function loadedTo(el: HTMLMediaElement): number {
   const { buffered, currentTime } = el;
-  for (let i = 0; i < buffered.length; i += 1) {
-    if (buffered.start(i) <= currentTime && currentTime <= buffered.end(i)) return buffered.end(i);
-  }
-  return 0;
+  const ends = Array.from({ length: buffered.length }, (_, i) => buffered.end(i));
+  return ends.find((end, i) => buffered.start(i) <= currentTime && currentTime <= end) ?? 0;
 }
 
 /** All of it is read off the element, so that whatever changed it (the page, a key of the headset) is seen. */
@@ -150,11 +148,19 @@ const EVENTS = [
 const CAPTURED = ['error'] as const;
 
 function listen(el: HTMLMediaElement, changed: () => void): () => void {
-  for (const type of EVENTS) el.addEventListener(type, changed);
-  for (const type of CAPTURED) el.addEventListener(type, changed, true);
+  EVENTS.forEach((type) => {
+    el.addEventListener(type, changed);
+  });
+  CAPTURED.forEach((type) => {
+    el.addEventListener(type, changed, true);
+  });
   return () => {
-    for (const type of EVENTS) el.removeEventListener(type, changed);
-    for (const type of CAPTURED) el.removeEventListener(type, changed, true);
+    EVENTS.forEach((type) => {
+      el.removeEventListener(type, changed);
+    });
+    CAPTURED.forEach((type) => {
+      el.removeEventListener(type, changed, true);
+    });
   };
 }
 

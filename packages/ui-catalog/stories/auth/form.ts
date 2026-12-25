@@ -10,8 +10,9 @@ export function valuesOf(event: Sent): Record<string, string> {
   const form = event.currentTarget;
   const values: Record<string, string> = {};
   if (!(form instanceof HTMLFormElement)) return values;
-  for (const [name, value] of new FormData(form))
+  new FormData(form).forEach((value, name) => {
     if (typeof value === 'string') values[name] = /password/iu.test(name) ? value : value.trim();
+  });
   return values;
 }
 

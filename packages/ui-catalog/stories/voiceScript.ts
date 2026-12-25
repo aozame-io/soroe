@@ -28,6 +28,7 @@ export function playScript(onScene: (scene: Scene) => void): () => void {
     ticks += 1;
     let left = Date.now() - started;
     let step = SCRIPT.at(-1);
+    // oxlint-disable-next-line no-restricted-syntax -- takes the time of each part off until one is left that is not over
     for (const next of SCRIPT) {
       if (left < next.ms) {
         step = next;

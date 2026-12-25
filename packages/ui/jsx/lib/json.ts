@@ -43,12 +43,14 @@ const HEX = /[\dA-Fa-f]{4}/uy;
 
 function afterSpace(text: string, from: number): number {
   let at = from;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every sign between the values of the file
   while (text[at] === ' ' || text[at] === '\n' || text[at] === '\r' || text[at] === '\t') at += 1;
   return at;
 }
 
 /** Where a string ends whose first quote is at `from`. In a loop: a string may be megabytes long. */
 function afterString(text: string, from: number): number {
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every letter, and jumps over escaped ones
   for (let at = from + 1; at < text.length; at += 1) {
     const char = text[at] ?? '';
     if (char === '"') return at + 1;
@@ -100,6 +102,7 @@ function valueAt(text: string, start: number): JsonNode {
     at = afterSpace(text, at + 1);
     return stringAt(text, key);
   };
+  // oxlint-disable-next-line no-restricted-syntax -- reads value after value without recursion: a deep file must not overflow the stack
   for (;;) {
     const inside = open.at(-1);
     const key = inside === undefined ? '' : keyFor(inside);
@@ -122,6 +125,7 @@ function valueAt(text: string, start: number): JsonNode {
     }
     node.to = at;
     // The ends of what this was the last thing in
+    // oxlint-disable-next-line no-restricted-syntax -- as above, back out of what has ended
     for (;;) {
       const around = open.at(-1);
       if (around === undefined) return node;
@@ -153,6 +157,7 @@ export function readJson(source: string): JsonRead {
     const root = valueAt(text, from);
     const entries: JsonEntry[] = [{ key: 0, node: root }];
     let end = root.to;
+    // oxlint-disable-next-line no-restricted-syntax -- the next value begins where this one ends
     for (;;) {
       const next = afterSpace(text, end);
       if (next === text.length) break;

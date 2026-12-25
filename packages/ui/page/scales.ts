@@ -107,10 +107,10 @@ export function createScales(): Scales {
     point,
     shade,
     draw(scale) {
-      for (const { axis, button } of [x, y]) {
+      [x, y].forEach(({ axis, button }) => {
         button.querySelector('svg')?.remove();
         button.prepend(drawScale(axis, scale));
-      }
+      });
     },
   };
 }

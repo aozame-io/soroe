@@ -81,8 +81,9 @@ describe.each([
       [colors.onAccent, colors.accent],
       [colors.warning, colors.warningSoft],
     ] as const;
-    for (const [front, back] of pairs)
+    pairs.forEach(([front, back]) => {
       expect(contrast(front, back), `${front} on ${back}`).toBeGreaterThanOrEqual(4.5);
+    });
   });
 });
 
@@ -109,23 +110,24 @@ describe('the words', () => {
 
   test.each(['ja', 'zh'] as const)('%s has the same texts with the same names as English', (l) => {
     const other = WORDS[l] as unknown as Record<string, unknown>;
-    for (const [key, value] of Object.entries(en)) {
+    Object.entries(en).forEach(([key, value]) => {
       if (typeof value === 'object') {
         const texts = other[key] as Record<string, string>;
         expect(Object.keys(texts), key).toEqual(Object.keys(value));
-        for (const [name, text] of Object.entries(value))
+        Object.entries(value).forEach(([name, text]) => {
           expect(names(texts[name]), `${key}.${name}`).toEqual(names(text));
+        });
       } else expect(names(other[key]), key).toEqual(names(value));
-    }
+    });
   });
 });
 
 describe.each(all)('%s', (_, mail) => {
   test('has a subject and a line for the list of mails, each one short line', () => {
-    for (const line of [mail.subject, mail.preview]) {
+    [mail.subject, mail.preview].forEach((line) => {
       expect(line).not.toMatch(/[{}\n\r]/u);
       expect(line.length).toBeGreaterThan(4);
-    }
+    });
     // More is cut off in the list of most mail programs
     expect(mail.subject.length).toBeLessThanOrEqual(70);
     expect(mail.preview.length).toBeLessThanOrEqual(110);
@@ -144,10 +146,10 @@ describe.each(all)('%s', (_, mail) => {
     expect(html).toContain('<meta name="color-scheme" content="light dark">');
     // Every color and size is on its element: the mail is whole without `<style>`
     const bare = html.replaceAll(/<style>[\s\S]*?<\/style>/gu, '');
-    for (const tag of bare.match(/<(?:p|h1|a)\b[^>]*>/gu) ?? []) {
+    bare.match(/<(?:p|h1|a)\b[^>]*>/gu)?.forEach((tag) => {
       expect(tag).toContain('font-family:');
       expect(tag).toMatch(/color:#[\da-f]{6}|<p style/u);
-    }
+    });
   });
 
   test('says the same as text', () => {
@@ -170,15 +172,15 @@ describe.each(all)('%s', (_, mail) => {
     // In the text, a label and its value share a line, and a link has its label before it
     const inHtml = new Set(lines(shown));
     const links = new Set(Array.from(html.matchAll(/href="(?<to>[^"]+)"/gu), (m) => m[1]));
-    for (const line of lines(text)) {
+    lines(text).forEach((line) => {
       if (line.startsWith('https://')) {
         expect(links, line).toContain(line.replaceAll('&', '&amp;'));
-        continue;
+        return;
       }
       const parts = line.includes(': ') ? line.split(': ') : [line.replace(/:$/u, '')];
       const found = inHtml.has(line) || parts.every((part) => inHtml.has(part.trim()));
       expect(found, line).toBe(true);
-    }
+    });
   });
 });
 
@@ -209,7 +211,7 @@ describe('values from outside', () => {
       'https://app.example.com/reset?token=a%20b',
     );
     expect(safeUrl('https://other.example/')).toBe('https://other.example/');
-    for (const bad of [
+    [
       'http://app.example.com/',
       'javascript:alert(1)',
       'https://app.example.com@evil.example/',
@@ -217,8 +219,9 @@ describe('values from outside', () => {
       'https://app.example.com.evil.example/',
       '/reset',
       '',
-    ])
+    ].forEach((bad) => {
       expect(() => safeUrl(bad, hosts), bad).toThrow(TypeError);
+    });
   });
 
   test('an address is shown in part', () => {

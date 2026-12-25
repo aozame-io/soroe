@@ -16,6 +16,7 @@ type Keys = { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean }
 
 /** The next one that is not hidden. Where there is none, it stays. */
 function next(tracks: Tracks, from: number, by: 1 | -1, before: number, first: number): number {
+  // oxlint-disable-next-line no-restricted-syntax -- steps over the hidden ones, up to a whole sheet of them
   for (let at = from; at >= first && at < tracks.count; at += by)
     if (at === -1 || tracks.size(at) > 0) return at;
   return before;
@@ -96,13 +97,9 @@ export function copiedCells(
   text: (row: number, column: number) => string,
 ): string {
   if (top === bottom && left === right) return text(top, left);
-  const lines: string[] = [];
-  for (let row = top; row <= bottom; row += 1) {
-    const cells: string[] = [];
-    for (let column = left; column <= right; column += 1) cells.push(pasted(text(row, column)));
-    lines.push(cells.join('\t'));
-  }
-  return lines.join('\n');
+  const line = (row: number): string =>
+    Array.from({ length: right - left + 1 }, (_, i) => pasted(text(row, left + i))).join('\t');
+  return Array.from({ length: bottom - top + 1 }, (_, i) => line(top + i)).join('\n');
 }
 
 /** Where to scroll to, so that something from `start` to `end` is in the part from `from` to `to`. */

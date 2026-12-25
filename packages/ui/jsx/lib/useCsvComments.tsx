@@ -51,14 +51,13 @@ export function useCsvComments(comments: Comments<CsvPlace> | undefined, table: 
   /** One mark for a cell: that of the chosen thread, else of the first. The list has the others beside it. */
   const marked = useMemo(() => {
     const own = new Map<string, ReactNode>();
-    for (const thread of threads ?? []) {
+    (threads ?? []).forEach((thread) => {
       const spot = located.get(thread.id);
       const isChosen = thread.id === selected;
-      if (spot === undefined || spot === 'lost' || (thread.resolved === true && !isChosen))
-        continue;
+      if (spot === undefined || spot === 'lost' || (thread.resolved === true && !isChosen)) return;
       const key = keyOf(spot);
       if (isChosen || !own.has(key)) own.set(key, <CommentPin thread={thread} state={state} />);
-    }
+    });
     return own;
   }, [threads, located, state, selected]);
   // Kept while no mark comes or goes: all widths are read anew for other columns

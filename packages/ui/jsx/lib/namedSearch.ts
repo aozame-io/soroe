@@ -36,13 +36,14 @@ export function searchNamed<T extends Named>(
   if (words.length === 0) return [];
   const whole = words.join(' ');
   const found: { item: T; score: number }[] = [];
-  for (const item of all) {
+  all.forEach((item) => {
     const isNamed = item.words[0]?.startsWith(whole) === true;
     if (isMeant(item) || isNamed || item.words.includes(whole)) {
       found.push({ item, score: item.words[0] === whole ? -3 : isNamed ? -2 : -1 });
-      continue;
+      return;
     }
     let score = 0;
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every item on every key: stops at the first word that does not fit
     for (const word of words) {
       const own = fit(item, word);
       if (own === undefined) {
@@ -52,7 +53,7 @@ export function searchNamed<T extends Named>(
       score += own;
     }
     if (!Number.isNaN(score)) found.push({ item, score });
-  }
+  });
   // Array.prototype.sort keeps the order of equals
   return found.toSorted((a, b) => a.score - b.score).map(({ item }) => item);
 }

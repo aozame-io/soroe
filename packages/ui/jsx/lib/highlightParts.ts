@@ -15,12 +15,12 @@ export function partsOf(text: string, query: string | readonly string[]): Part[]
   const found = new RegExp(words.map(escaped).join('|'), 'giu');
   const parts: Part[] = [];
   let end = 0;
-  for (const match of text.matchAll(found)) {
-    if (match[0] === '') continue;
+  [...text.matchAll(found)].forEach((match) => {
+    if (match[0] === '') return;
     if (match.index > end) parts.push({ text: text.slice(end, match.index), hit: false });
     parts.push({ text: match[0], hit: true });
     end = match.index + match[0].length;
-  }
+  });
   if (end < text.length) parts.push({ text: text.slice(end), hit: false });
   return parts;
 }

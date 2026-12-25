@@ -79,11 +79,12 @@ function labelOf(media: (query: string) => MediaQueryList, say: Say) {
         .map(({ name, value }): [string, Node] => [name, valueNode(value)]),
     ];
     const grid = styled({ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '1px 10px' });
-    for (const [name, value] of rows)
+    rows.forEach(([name, value]) => {
       grid.append(
         styled({ opacity: '0.7' }, name),
         styled({ maxWidth: '27em', overflow: 'hidden', textOverflow: 'ellipsis' }, value),
       );
+    });
     const rest = variables.length - MAX_VARIABLES;
     if (rest > 0) grid.append(styled({ opacity: '0.7' }, `+${String(rest)} var()`));
     return styled(

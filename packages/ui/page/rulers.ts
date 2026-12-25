@@ -187,8 +187,9 @@ export function createRulers(setPaused: (paused: boolean) => void, say: Say = sa
       const capture = { signal, capture: true };
       scales.top.ariaLabel = say('Horizontal ruler: add a vertical guide');
       scales.left.ariaLabel = say('Vertical ruler: add a horizontal guide');
-      for (const ruler of [scales.top, scales.left])
+      [scales.top, scales.left].forEach((ruler) => {
         ruler.title = say('Click to add a guide, or drag one out');
+      });
       guides.corner.title = say('Remove all guides');
       guides.corner.ariaLabel = guides.corner.title;
       hint.label();

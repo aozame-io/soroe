@@ -92,6 +92,7 @@ test('sections of a translation go by their heading', () => {
 
 test('the list of components is in Japanese and Chinese', () => {
   const titles = Object.values(GROUPS).flatMap((parts) => parts.map((part) => part.title));
-  for (const translated of Object.values(COMPONENT_TITLES))
+  Object.values(COMPONENT_TITLES).forEach((translated) => {
     expect(Object.keys(translated).toSorted()).toEqual(titles.toSorted());
+  });
 });

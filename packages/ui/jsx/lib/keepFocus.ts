@@ -17,6 +17,7 @@ type Place = { parent: Element; before: Element | null; after: Element | null };
 
 const placesOf = (el: Element): Place[] => {
   const places: Place[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- walks from parent to parent
   for (let at = el; places.length < LEVELS;) {
     const parent = at.parentElement;
     if (parent === null || parent === document.body) break;
@@ -52,6 +53,7 @@ function moveFrom(places: readonly Place[]): void {
   if (document.activeElement !== null && document.activeElement !== document.body) return;
   // What scrolls and is moved with the keys, such as a chat, is a better place than one far up in it
   const area = places.find(({ parent }) => parent.matches('[tabindex="0"]'))?.parent;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first place that takes the focus
   for (const [level, { parent, before, after }] of places.entries()) {
     if (!parent.isConnected) continue;
     if (level > 0 && area?.isConnected === true && isPlace(area)) {

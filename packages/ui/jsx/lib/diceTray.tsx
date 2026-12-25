@@ -114,15 +114,15 @@ function move(die: Element, { faces, shadow }: SeenDie): void {
   const [under, ...sides] = die.children;
   under?.setAttribute('transform', shadow.transform);
   if (under instanceof SVGElement) under.style.opacity = shadow.opacity;
-  for (const [i, side] of sides.entries()) {
+  sides.forEach((side, i) => {
     const seen = faces[i];
-    if (seen === undefined || !(side instanceof SVGElement)) continue;
+    if (seen === undefined || !(side instanceof SVGElement)) return;
     side.style.display = seen.display;
     // What is on the back is not worked out until it comes round
-    if (seen.display === 'none') continue;
+    if (seen.display === 'none') return;
     side.setAttribute('transform', seen.transform);
     side.style.setProperty('--shade', seen.shade);
-  }
+  });
 }
 
 const LYING: Throw = { way: 0, askew: 0, time: 0 };
@@ -161,20 +161,20 @@ export function DiceTray({ dice, throws, onRest, onThrow }: DiceTrayProps) {
     const step = (now: number): void => {
       start ??= now;
       const ms = time === 0 ? Infinity : now - start;
-      for (const [i, piece] of pieces.entries()) {
+      pieces.forEach((piece, i) => {
         const die = drawing.children[i];
         if (die !== undefined) move(die, lie(piece, i, ms));
-      }
+      });
       if (ms >= time) calledRef.current.onRest();
       else frame = requestAnimationFrame(step);
     };
     if (time === 0) calledRef.current.onRest();
     else {
       // The first moment is drawn before the page is painted: the result does not flash up
-      for (const [i, piece] of pieces.entries()) {
+      pieces.forEach((piece, i) => {
         const die = drawing.children[i];
         if (die !== undefined) move(die, lie(piece, i, 0));
-      }
+      });
       frame = requestAnimationFrame(step);
     }
     return () => cancelAnimationFrame(frame);

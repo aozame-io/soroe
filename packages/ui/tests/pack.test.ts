@@ -80,9 +80,9 @@ test('a bundler takes the same files for the page and for the server, except for
     Object.entries(exports[`./${framework}`] ?? {}).find(([name]) =>
       conditions.includes(name),
     )?.[1];
-  for (const framework of ['react', 'preact']) {
+  ['react', 'preact'].forEach((framework) => {
     expect(resolve(framework, 'node', 'module')).toBe(resolve(framework, 'browser', 'module'));
-  }
+  });
   // Without a bundler: Preact has one file without CSS. React and hono/jsx read the same scripts as a
   // bundler, and `imports` beside them says what their CSS is there, in the order of `exports`
   expect(resolve('preact', 'node')).toBe('./preact.server.js');

@@ -138,11 +138,11 @@ describe('the edges a phone covers', () => {
     );
     expect(at.bar.bottom).toBe(PHONE.height);
     expect(at.links).toHaveLength(3);
-    for (const link of at.links) {
+    at.links.forEach((link) => {
       expect(link.bottom).toBeLessThanOrEqual(PHONE.height - COVERED.bottom);
       expect(link.left).toBeGreaterThanOrEqual(at.bar.left + COVERED.start);
       expect(link.right).toBeLessThanOrEqual(at.bar.right - COVERED.end);
-    }
+    });
     // The bar covers the bottom edge already, so the content does not keep clear of it once more
     expect(at.padding).toBe(16);
     // What toasts and scrolling keep free is as high as the bar really is

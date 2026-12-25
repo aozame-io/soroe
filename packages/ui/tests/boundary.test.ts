@@ -102,8 +102,9 @@ test('the JSX components say how they are compiled, whatever the tsconfig of the
   const texts = await Promise.all(files.map((file) => Bun.file(join(jsx, file)).text()));
   expect(texts.length).toBeGreaterThan(20);
   // Without the first, `"jsx": "react"` in the user's tsconfig still wins
-  for (const text of texts)
+  texts.forEach((text) => {
     expect(text).toStartWith('/** @jsxRuntime automatic */\n/** @jsxImportSource #jsx */\n');
+  });
 });
 
 test('has no dependencies', async () => {

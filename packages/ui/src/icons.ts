@@ -150,7 +150,9 @@ export function drawIcon(markup: string, size: IconSize = 'm'): SVGSVGElement {
     'stroke-linejoin': 'var(--soroe-icon-join, round)',
     'aria-hidden': 'true',
   };
-  for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+  Object.entries(attrs).forEach(([k, v]) => {
+    svg.setAttribute(k, v);
+  });
   svg.innerHTML = markup;
   return svg;
 }

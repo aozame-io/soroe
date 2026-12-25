@@ -197,6 +197,7 @@ export const one = <p>${use}</p>;`.replace(
       .quiet();
     return exitCode === 0 ? '' : stdout.toString() + stderr.toString();
   };
+  // oxlint-disable-next-line no-restricted-syntax -- 同じフォルダに書いて、1 つずつ見る
   for (const framework of FRAMEWORKS) {
     // oxlint-disable no-await-in-loop -- 同じフォルダに書いて、1 つずつ見る
     expect(await check(framework, '<SearchIcon label="Find" />')).toBe('');

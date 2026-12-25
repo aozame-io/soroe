@@ -62,8 +62,9 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
 
 async function tabOn(view: Bun.WebView): Promise<string[]> {
   const wrong: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ進む
   for (let i = 0; i < MOST_STOPS; i += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ進む
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await view.press('Tab');
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const at = await view.evaluate<Focused>(FOCUSED);

@@ -1,6 +1,8 @@
 /** A camera for the stories of `PhotoCamera` and `CodeScanner`: it films a drawing, and sees nothing of the reader. */
 import type { CameraAsk, CodeDetector } from '@soroe/ui/preact';
 
+import { range } from './range';
+
 /** A real QR code that says `SOROE-2026`, so that a browser that reads codes reads this one too. */
 const CODE = [
   '#######.....#.#######',
@@ -41,18 +43,22 @@ function landscape(context: CanvasRenderingContext2D): void {
   context.beginPath();
   context.arc(440, 210, 42, 0, Math.PI * 2);
   context.fill();
-  for (const [color, top, wave] of [
-    ['#6b6a94', 270, 150],
-    ['#46507a', 330, 110],
-    ['#26304f', 400, 80],
-  ] as const) {
+  (
+    [
+      ['#6b6a94', 270, 150],
+      ['#46507a', 330, 110],
+      ['#26304f', 400, 80],
+    ] as const
+  ).forEach(([color, top, wave]) => {
     context.fillStyle = color;
     context.beginPath();
     context.moveTo(0, HEIGHT);
-    for (let x = 0; x <= WIDTH; x += 8) context.lineTo(x, top + Math.sin(x / wave + top) * 34);
+    range(0, WIDTH + 1, 8).forEach((x) => {
+      context.lineTo(x, top + Math.sin(x / wave + top) * 34);
+    });
     context.lineTo(WIDTH, HEIGHT);
     context.fill();
-  }
+  });
 }
 
 /** A ticket on a table. */
@@ -65,11 +71,11 @@ function ticket(context: CanvasRenderingContext2D): void {
   const cell = 11;
   const left = (WIDTH - CODE.length * cell) / 2;
   const top = (HEIGHT - CODE.length * cell) / 2;
-  for (const [y, row] of CODE.entries()) {
-    for (let x = 0; x < row.length; x += 1) {
+  CODE.forEach((row, y) => {
+    range(0, row.length).forEach((x) => {
       if (row[x] === '#') context.fillRect(left + x * cell, top + y * cell, cell, cell);
-    }
-  }
+    });
+  });
 }
 
 const films = (paint: (context: CanvasRenderingContext2D) => void) => (): Promise<MediaStream> => {

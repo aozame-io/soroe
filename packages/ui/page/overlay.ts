@@ -155,6 +155,7 @@ export function elementAt(x: number, y: number, through = false): Element | null
   let found = document.elementFromPoint(x, y);
   if (found !== null && isOurs(found))
     found = through ? (document.elementsFromPoint(x, y).find((el) => !isOurs(el)) ?? null) : null;
+  // oxlint-disable-next-line no-restricted-syntax -- goes into shadow tree in shadow tree
   while (found?.shadowRoot) {
     const inner = found.shadowRoot.elementFromPoint(x, y);
     if (inner === null || inner === found) break;

@@ -16,17 +16,19 @@ export const isByApp = (changes: readonly MutationRecord[]): boolean =>
 /** A copy that only shows: no ids, no part of the area, nothing to press or to read. */
 function copyOf(item: HTMLElement): HTMLElement {
   const copy = document.importNode(item, true);
-  for (const el of [copy, ...copy.querySelectorAll<HTMLElement>('*')])
-    for (const name of el.getAttributeNames())
+  [copy, ...copy.querySelectorAll<HTMLElement>('*')].forEach((el) => {
+    el.getAttributeNames().forEach((name) => {
       if (name === 'id' || name === 'name' || /^data-dr(?:ag|op)/u.test(name))
         el.removeAttribute(name);
+    });
+  });
   // A copied canvas is empty
   const drawn = item.querySelectorAll('canvas');
-  for (const [at, canvas] of copy.querySelectorAll('canvas').entries()) {
+  [...copy.querySelectorAll('canvas').entries()].forEach(([at, canvas]) => {
     const from = drawn[at];
     if (from !== undefined && from.width > 0 && from.height > 0)
       canvas.getContext('2d')?.drawImage(from, 0, 0);
-  }
+  });
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   return copy;

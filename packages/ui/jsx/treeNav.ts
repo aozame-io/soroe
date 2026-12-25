@@ -49,19 +49,19 @@ export function shownItems<T extends TreeItem>(
     level: number,
     count: number,
   ): void => {
-    for (const [i, item] of list.entries()) {
+    list.forEach((item, i) => {
       const { id, title, children } = item;
       out.push({ id, title, item, parent, level, place: i + 1, count });
-      if (children === undefined || !expanded.has(id)) continue;
+      if (children === undefined || !expanded.has(id)) return;
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 中にあるものも同じ種類。TypeScript では書けない
       const inside = children as readonly T[];
       const isFailed = hasFailed(item);
       const all = inside.length + (isFailed ? 1 : 0);
       walk(inside, id, level + 1, all);
-      if (!isFailed) continue;
+      if (!isFailed) return;
       const at = { parent: id, level: level + 1, place: all, count: all };
       out.push({ id: failedIn(id), title: '', item, ...at, failed: true });
-    }
+    });
   };
   walk(items, undefined, 1, items.length);
   return out;

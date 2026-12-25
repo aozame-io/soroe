@@ -150,11 +150,11 @@ export function codeWatch(): (
     const keys = new Set(seen.map(keyOf));
     const last = before;
     before = keys;
-    for (const [key, at] of told) {
+    told.forEach((at, key) => {
       // A slow look is no absence: one that the last look saw too was never gone
       if (now - at >= GONE && !(keys.has(key) && last.has(key))) told.delete(key);
       else if (keys.has(key)) told.set(key, now);
-    }
+    });
     const [meant] = seen;
     if (meant === undefined) return undefined;
     const key = keyOf(meant);

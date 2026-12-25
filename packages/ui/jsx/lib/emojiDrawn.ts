@@ -55,11 +55,11 @@ export function emojiDrawn(probes: string, pen: Pen | null | undefined): EmojiDr
     pen.textBaseline = 'top';
     if (!isPicture(pen, KNOWN)) return ALL_DRAWN;
     const versions = new Set<string>();
-    for (const probe of probes.split(' ')) {
+    probes.split(' ').forEach((probe) => {
       const emoji = probe.slice(1);
       if (emoji.includes(JOINER) ? isJoined(pen, emoji) : isPicture(pen, emoji))
         versions.add(probe.charAt(0));
-    }
+    });
     const letters = FLAG.map((letter) => pen.measureText(letter).width);
     const apart = (letters[0] ?? 0) + (letters[1] ?? 0);
     return { versions, flags: pen.measureText(FLAG.join('')).width < apart * 0.75 };

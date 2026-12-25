@@ -56,7 +56,9 @@ export function useMicrophone(options: MicrophoneOptions = {}): MicrophoneState 
   const release = (): void => {
     runRef.current += 1;
     // Else the browser goes on showing that the microphone is in use
-    for (const track of streamRef.current?.getTracks() ?? []) track.stop();
+    (streamRef.current?.getTracks() ?? []).forEach((track) => {
+      track.stop();
+    });
     streamRef.current = undefined;
   };
   // Leaving the page: the microphone is given back
@@ -82,16 +84,18 @@ export function useMicrophone(options: MicrophoneOptions = {}): MicrophoneState 
         });
         // Stopped, or gone, while the browser asked
         if (run !== runRef.current) {
-          for (const track of stream.getTracks()) track.stop();
+          stream.getTracks().forEach((track) => {
+            track.stop();
+          });
           return;
         }
-        for (const track of stream.getTracks()) {
+        stream.getTracks().forEach((track) => {
           track.enabled = !mutedRef.current;
           // Unplugged, or taken away in the settings of the browser
           track.addEventListener('ended', () => {
             if (streamRef.current === stream) stop();
           });
-        }
+        });
         streamRef.current = stream;
         setOpen({ state: 'on', stream, error: undefined });
       } catch (error) {
@@ -101,7 +105,9 @@ export function useMicrophone(options: MicrophoneOptions = {}): MicrophoneState 
   };
   const setMuted = (next: boolean): void => {
     mutedRef.current = next;
-    for (const track of streamRef.current?.getTracks() ?? []) track.enabled = !next;
+    (streamRef.current?.getTracks() ?? []).forEach((track) => {
+      track.enabled = !next;
+    });
     setIsMuted(next);
   };
   return { ...open, muted: isMuted, start, stop, setMuted };

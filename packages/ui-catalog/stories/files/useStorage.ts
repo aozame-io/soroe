@@ -31,7 +31,9 @@ export function useStorage(first: readonly Stored[] = FIRST): Storage {
   useEffect(() => {
     const timers = timersRef.current;
     return () => {
-      for (const timer of timers) clearInterval(timer);
+      timers.forEach((timer) => {
+        clearInterval(timer);
+      });
     };
   }, []);
   const add = (file: Pick<Stored, 'name' | 'parent'> & Partial<Stored>): string => {
@@ -60,20 +62,24 @@ export function useStorage(first: readonly Stored[] = FIRST): Storage {
     files,
     change: (ids, what) => {
       const before = files.filter(({ id }) => ids.includes(id));
-      for (const id of ids) set(id, what);
+      ids.forEach((id) => {
+        set(id, what);
+      });
       return () => {
-        for (const file of before) set(file.id, file);
+        before.forEach((file) => {
+          set(file.id, file);
+        });
       };
     },
     remove: (ids) => setFiles((all) => all.filter(({ id }) => !ids.includes(id))),
     addFolder: (parent) => add({ name: 'New folder', kind: 'folder', parent }),
     upload: (dropped, parent) => {
-      for (const { file } of dropped) {
+      dropped.forEach(({ file }) => {
         const id = add({ name: file.name, size: file.size, parent, busy: true, progress: 0 });
         run((progress) => {
           set(id, progress === 1 ? { busy: false, progress: undefined } : { progress });
         });
-      }
+      });
     },
     downloads,
   };

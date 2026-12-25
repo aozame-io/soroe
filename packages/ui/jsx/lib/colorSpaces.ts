@@ -111,6 +111,7 @@ export function rgbOfOklch([light, chroma, hue]: Rgb): Rgb {
   const l = clamp(light, 1);
   let [low, high] = [0, Math.max(chroma, 0)];
   if (!fits(linearOfOklch([l, high, hue]))) {
+    // oxlint-disable-next-line no-restricted-syntax -- halves the range each time
     for (let i = 0; i < 24; i += 1) {
       const middle = (low + high) / 2;
       if (fits(linearOfOklch([l, middle, hue]))) low = middle;

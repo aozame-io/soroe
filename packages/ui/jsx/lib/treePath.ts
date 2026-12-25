@@ -7,6 +7,7 @@ export function findInTree(
   id: string | undefined,
   above: readonly string[] = [],
 ): { item: TreeItem; above: readonly string[] } | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the item: the branches after it are not looked through
   for (const item of items) {
     if (item.id === id) return { item, above };
     const below = findInTree(item.children ?? [], id, [...above, item.id]);

@@ -80,7 +80,9 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
       return [{ path, body }];
     });
   });
-  await Promise.all(files.map(({ path, body }) => Bun.write(path, body)));
+  // 同じ page に同じ file が 2 つあれば、後ろのほうを書く
+  const bodies = new Map(files.map(({ path, body }) => [path, body]));
+  await Promise.all([...bodies].map(([path, body]) => Bun.write(path, body)));
   const imports = [...shown].map(
     ([key, path]) => `${JSON.stringify(key)}: () => import(${JSON.stringify(path)}),`,
   );

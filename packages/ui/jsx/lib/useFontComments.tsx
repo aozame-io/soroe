@@ -62,10 +62,10 @@ export function useFontComments(comments: Comments<FontPlace> | undefined, given
   const has = useMemo(() => new Set(info?.characters), [info]);
   const counts = useMemo(() => {
     const own = new Map<number, number>();
-    for (const { place, resolved } of threads ?? []) {
+    (threads ?? []).forEach(({ place, resolved }) => {
       const code = codeIn(place);
       if (code !== undefined && resolved !== true) own.set(code, (own.get(code) ?? 0) + 1);
-    }
+    });
     return own;
   }, [threads]);
 

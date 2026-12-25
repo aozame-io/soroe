@@ -73,8 +73,9 @@ const LOOK = `async (blob) => {
 describe.each(FRAMEWORKS)('%s', (framework) => {
   const report = async (): Promise<Report> => (await pages.read('#crop > output')) as Report;
   const until = async (is: (now: Report) => boolean): Promise<Report> => {
+    // oxlint-disable-next-line no-restricted-syntax -- 描かれるまで順に待つ
     for (let i = 0; i < 60; i += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- 描かれるまで順に待つ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const now = await report();
       if (is(now)) return now;
     }
@@ -193,8 +194,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       for (const type of ['input', 'change']) input.dispatchEvent(new Event(type, { bubbles: true }));
     })`);
     const save = `[...document.querySelectorAll('#crop dialog button')].find((b) => b.textContent === 'Save')`;
+    // oxlint-disable-next-line no-restricted-syntax -- 読み込まれるまで順に待つ
     for (let i = 0; i < 40; i += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- 読み込まれるまで順に待つ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       if (await run<boolean>(`${save} !== undefined && !${save}.disabled`)) break;
     }
     expect(await run(`document.querySelector('#crop dialog').open`)).toBe(true);

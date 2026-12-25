@@ -85,6 +85,7 @@ export function formatBytes(bytes: number, locale?: string): string {
   let value = Math.round(bytes);
   let unit = 0;
   // Rounded first: 999,999 bytes are 1 MB and not 1,000 kB
+  // oxlint-disable-next-line no-restricted-syntax -- goes on to the next unit while the number is too large for this one
   while (Math.round(value) >= 1000 && unit < UNITS.length - 1) {
     value /= 1000;
     unit += 1;

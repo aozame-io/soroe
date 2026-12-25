@@ -178,6 +178,7 @@ export const Link: StoryObj<FrameProps> = {
 
 /** The catalog stretches its page to the window. A page that is to be fitted is as tall as what is in it. */
 function unstretch(from: HTMLElement | null): void {
+  // oxlint-disable-next-line no-restricted-syntax -- walks from parent to parent up to the page
   for (let el = from; el !== null; el = el.parentElement) {
     el.style.height = 'auto';
     el.style.minHeight = '0';
@@ -262,11 +263,11 @@ export const Scripts: StoryObj<FrameProps> = {
     scripts: [
       frameScript(
         (drinks: string[]) => {
-          for (const drink of drinks) {
+          drinks.forEach((drink) => {
             const item = document.createElement('li');
             item.textContent = drink;
             document.querySelector('#drinks')?.append(item);
-          }
+          });
         },
         ['Tea', 'Coffee', 'Water'],
       ),

@@ -9,8 +9,9 @@ const RULE = `[${OFF}~="before"]::before,[${OFF}~="after"]::after{content:none!i
 /** The text of `content`, when it is text only: `"a" "b"`. Counters and images give an empty box. */
 function textOf(content: string): string {
   let text = '';
-  for (const part of content.matchAll(/"(?<text>(?:[^"\\]|\\.)*)"/gu))
+  [...content.matchAll(/"(?<text>(?:[^"\\]|\\.)*)"/gu)].forEach((part) => {
     text += (part.groups?.['text'] ?? '').replaceAll(/\\(?<c>.)/gu, '$<c>');
+  });
   return text;
 }
 
@@ -18,13 +19,16 @@ function standIn(el: Element, which: 'before' | 'after'): HTMLElement | undefine
   const cs = getComputedStyle(el, `::${which}`);
   if (cs.content === 'none' || cs.content === 'normal' || cs.display === 'none') return undefined;
   const span = document.createElement('span');
-  for (const name of cs) span.style.setProperty(name, cs.getPropertyValue(name));
+  [...cs].forEach((name) => {
+    span.style.setProperty(name, cs.getPropertyValue(name));
+  });
   span.textContent = textOf(cs.content);
   return span;
 }
 
 /** Elements of the tree below `root`, shadow trees included. */
 function* elements(root: Element | ShadowRoot): Generator<Element> {
+  // oxlint-disable-next-line no-restricted-syntax -- a generator: `yield` cannot be in a callback
   for (const el of root.querySelectorAll('*')) {
     yield el;
     if (el.shadowRoot !== null) yield* elements(el.shadowRoot);
@@ -61,7 +65,7 @@ export function withRealPseudo<T>(root: Element, work: () => T): T {
     .map((el) => ({ el, before: standIn(el, 'before'), after: standIn(el, 'after') }))
     .filter(({ before, after }) => before !== undefined || after !== undefined);
   try {
-    for (const { el, before, after } of found) {
+    found.forEach(({ el, before, after }) => {
       const scope = el.getRootNode();
       if (isScope(scope)) roots.add(scope);
       const into = el.shadowRoot ?? el;
@@ -71,13 +75,20 @@ export function withRealPseudo<T>(root: Element, work: () => T): T {
       const which = [before === undefined ? '' : 'before', after === undefined ? '' : 'after'];
       el.setAttribute(OFF, which.join(' ').trim());
       marked.push(el);
-    }
-    for (const scope of roots) scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
+    });
+    roots.forEach((scope) => {
+      scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
+    });
     return work();
   } finally {
-    for (const scope of roots)
+    roots.forEach((scope) => {
       scope.adoptedStyleSheets = scope.adoptedStyleSheets.filter((s) => s !== sheet);
-    for (const span of added) span.remove();
-    for (const el of marked) el.removeAttribute(OFF);
+    });
+    added.forEach((span) => {
+      span.remove();
+    });
+    marked.forEach((el) => {
+      el.removeAttribute(OFF);
+    });
   }
 }

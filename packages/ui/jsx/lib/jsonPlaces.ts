@@ -24,6 +24,7 @@ function keysOf(path: string): Key[] | undefined {
   if (!path.startsWith('$')) return undefined;
   const keys: Key[] = [];
   STEP.lastIndex = 1;
+  // oxlint-disable-next-line no-restricted-syntax -- each step of the path begins where the one before ended
   while (STEP.lastIndex < path.length) {
     const step = STEP.exec(path);
     if (step === null) return undefined;
@@ -55,7 +56,7 @@ const rootOf = (root: JsonNode): Held => ({
 /** What is at a path. A key may be there twice. */
 function atPath(root: JsonNode, keys: readonly Key[]): Held[] {
   let held = [rootOf(root)];
-  for (const key of keys)
+  keys.forEach((key) => {
     held = held.flatMap(({ id, node: { entries = [] } }) =>
       (typeof key === 'number' ? [key] : [...entries.keys()]).flatMap((at) => {
         const entry = entries[at];
@@ -64,6 +65,7 @@ function atPath(root: JsonNode, keys: readonly Key[]): Held[] {
           : [];
       }),
     );
+  });
   return held;
 }
 
@@ -111,15 +113,15 @@ export function locateValues(
   const known = cache.get(root) ?? new Map<string, JsonSpot | 'lost'>();
   cache.set(root, known);
   const missing = new Map<string, Sought<Held>>();
-  for (const { place } of threads) {
+  threads.forEach(({ place }) => {
     const saved = JSON.stringify(place);
-    if (known.has(saved)) continue;
+    if (known.has(saved)) return;
     const { quote } = place;
     const keys = keysOf(place.path);
     const held = keys === undefined ? [] : atPath(root, keys);
     if (quote === undefined || keys === undefined) {
       known.set(saved, held[0] ?? 'lost');
-      continue;
+      return;
     }
     // Without a number in it a path leads to the same value, whatever else has changed
     const isSure = keys.every((key) => typeof key === 'string');
@@ -136,7 +138,7 @@ export function locateValues(
     } else {
       known.set(saved, same);
     }
-  }
+  });
   if (missing.size > 0) {
     const seek = seekValues([...missing.values()]);
     visitJson(root, ({ key, node }, id, { entries, at }) => {
@@ -147,7 +149,9 @@ export function locateValues(
       return true;
     });
     const found = seek.found();
-    for (const [i, saved] of [...missing.keys()].entries()) known.set(saved, found[i] ?? 'lost');
+    [...missing.keys()].forEach((saved, i) => {
+      known.set(saved, found[i] ?? 'lost');
+    });
   }
   return new Map(threads.map(({ id, place }) => [id, known.get(JSON.stringify(place)) ?? 'lost']));
 }

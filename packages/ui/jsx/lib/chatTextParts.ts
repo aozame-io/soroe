@@ -18,6 +18,7 @@ const count = (text: string, sign: string): number => text.split(sign).length - 
 /** `(see https://example.com/a).`: the end of the sentence is not of the address, unless `(` is in it. */
 function withoutEnd(link: string): string {
   let end = link;
+  // oxlint-disable-next-line no-restricted-syntax -- each sign that goes can change whether the next one belongs to the address
   for (;;) {
     const last = end.at(-1) ?? '';
     const isOpen = last === ')' && count(end, '(') >= count(end, ')');
@@ -51,6 +52,7 @@ export function textPartsOf(text: string, mentions: readonly string[] = []): Tex
     text: withoutEnd(found[0]),
   })).filter((link) => URL.canParse(link.text));
   const lookForNames = (end: number): void => {
+    // oxlint-disable-next-line no-restricted-syntax -- a name that is found moves the place on by its length
     for (let at = from; at < end; at += 1) {
       const name = /[@＠]/u.test(text[at] ?? '') ? nameAt(text, at, names) : undefined;
       if (name === undefined || at + 1 + name.length > end) continue;
@@ -58,10 +60,10 @@ export function textPartsOf(text: string, mentions: readonly string[] = []): Tex
       at = from - 1;
     }
   };
-  for (const link of links) {
+  links.forEach((link) => {
     lookForNames(link.at);
     add(link.at, { kind: 'link', text: link.text });
-  }
+  });
   lookForNames(text.length);
   if (from < text.length) parts.push({ kind: 'text', text: text.slice(from) });
   return parts;

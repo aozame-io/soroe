@@ -72,14 +72,14 @@ export function splitTop(text: string, at: ',' | ' '): string[] {
   const parts: string[] = [];
   let depth = 0;
   let part = '';
-  for (const ch of text) {
+  text.split('').forEach((ch) => {
     if (ch === '(') depth += 1;
     if (ch === ')') depth -= 1;
     if (ch === at && depth === 0) {
       if (part.trim() !== '') parts.push(part.trim());
       part = '';
     } else part += ch;
-  }
+  });
   if (part.trim() !== '') parts.push(part.trim());
   return parts;
 }

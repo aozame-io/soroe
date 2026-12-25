@@ -8,11 +8,12 @@ import { lettersOf, type KeyboardKey, type KeyboardLayout } from './keyboardKeys
 function pairs(text: string, also: Record<string, string> = {}): Record<string, string> {
   const change: Record<string, string> = { ...also };
   const letters = lettersOf(text);
-  for (let at = 0; at + 1 < letters.length; at += 2) {
-    const [plain = '', marked = ''] = letters.slice(at, at + 2);
+  letters.forEach((marked, at) => {
+    if (at % 2 === 0) return;
+    const plain = letters[at - 1] ?? '';
     change[plain] = marked;
     change[marked] = plain;
-  }
+  });
   return change;
 }
 
@@ -22,7 +23,9 @@ const B_ROW = 'はばひびふぶへべほぼ';
 const across = (from: string, to: string): Record<string, string> => {
   const change: Record<string, string> = {};
   const [a, b] = [lettersOf(from), lettersOf(to)];
-  for (let at = 1; at < a.length; at += 2) change[a[at] ?? ''] = b[at] ?? '';
+  a.forEach((letter, at) => {
+    if (at % 2 === 1) change[letter] = b[at] ?? '';
+  });
   return change;
 };
 

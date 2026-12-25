@@ -49,6 +49,7 @@ export function colorAt(el: Element, at?: At): Picked {
   const text = visible(style.color);
   const onText = at === undefined ? el.textContent.trim() !== '' : isOverText(el, at);
   if (onText && text !== undefined) return { color: text, use: 'Text color' };
+  // oxlint-disable-next-line no-restricted-syntax -- walks outward to the first background
   for (let node: Element | null = el; node !== null; node = parentOf(node)) {
     const color = visible(getComputedStyle(node).backgroundColor);
     if (color !== undefined) return { color, use: 'Background color' };
@@ -146,8 +147,9 @@ export function pointAtColor(
     options,
   );
   // The story does not see the click that picks
-  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup'] as const)
+  (['pointerdown', 'mousedown', 'pointerup', 'mouseup'] as const).forEach((type) => {
     document.addEventListener(type, take, options);
+  });
   document.addEventListener(
     'click',
     (e) => {

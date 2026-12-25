@@ -44,12 +44,12 @@ function settle(from: Element, to: Element): void {
     return;
   }
   const isText = from.tagName === 'text' || from.tagName === 'tspan';
-  for (const name of isText ? [...SHAPE, ...LETTERS] : SHAPE) {
+  (isText ? [...SHAPE, ...LETTERS] : SHAPE).forEach((name) => {
     const value = cs.getPropertyValue(name);
-    if (value === '') continue;
+    if (value === '') return;
     if (name === 'fill' || name === 'stroke') paintAttributes(to, name, value, cs);
     else to.setAttribute(name, value.replaceAll('"', "'"));
-  }
+  });
   if (Number(cs.opacity) < 1) to.setAttribute('opacity', cs.opacity);
   to.removeAttribute('class');
   to.removeAttribute('style');
@@ -57,7 +57,9 @@ function settle(from: Element, to: Element): void {
     child,
     to.children[i],
   ]);
-  for (const [child, copy] of pairs) if (copy !== undefined) settle(child, copy);
+  pairs.forEach(([child, copy]) => {
+    if (copy !== undefined) settle(child, copy);
+  });
 }
 
 /** An inline `<svg>`, with what its `<use>` elements point at elsewhere on the page. */
@@ -67,22 +69,23 @@ function inlineSvg(el: SVGSVGElement, box: Box): string {
   settle(el, copy);
   const root = el.getRootNode();
   const outside = new Map<string, Element>();
-  for (const use of el.querySelectorAll('use')) {
+  el.querySelectorAll('use').forEach((use) => {
     const id = (use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '').slice(1);
     const target = id === '' || !isScope(root) ? null : root.querySelector(`#${CSS.escape(id)}`);
     if (target !== null && !el.contains(target)) outside.set(id, target);
-  }
+  });
   if (outside.size > 0) {
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    for (const target of outside.values()) {
+    outside.forEach((target) => {
       const part = target.cloneNode(true);
       if (part instanceof Element) settle(target, part);
       defs.append(part);
-    }
+    });
     copy.prepend(defs);
   }
-  for (const [name, value] of Object.entries({ x: box.x, y: box.y, width: box.w, height: box.h }))
+  Object.entries({ x: box.x, y: box.y, width: box.w, height: box.h }).forEach(([name, value]) => {
     copy.setAttribute(name, n(value));
+  });
   if (getComputedStyle(el).overflow === 'visible') copy.setAttribute('overflow', 'visible');
   return new XMLSerializer().serializeToString(copy);
 }

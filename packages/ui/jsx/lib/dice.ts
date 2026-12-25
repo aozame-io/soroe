@@ -34,6 +34,7 @@ export function parseDice(text: string): DiceSet | undefined {
   // Full-width letters and digits too, as a Japanese keyboard types them
   const plain = text.normalize('NFKC').replaceAll('−', '-').toLowerCase();
   const set: DiceSet = { dice: [], modifier: 0 };
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first part that is no dice
   for (const [i, part] of plain.split(/(?=[+-])/u).entries()) {
     const sign = /^[+-]/u.exec(part)?.[0];
     if (i > 0 && sign === undefined) return undefined;
@@ -58,6 +59,7 @@ function pick(sides: number): number {
   // The last numbers would make the first sides a little more likely: they are drawn again
   const fair = RANGE - (RANGE % sides);
   const drawn = new Uint32Array(1);
+  // oxlint-disable-next-line no-restricted-syntax -- draws again until the number is a fair one
   do crypto.getRandomValues(drawn);
   while ((drawn[0] ?? 0) >= fair);
   return ((drawn[0] ?? 0) % sides) + 1;
@@ -77,11 +79,11 @@ const signed = (n: number): string => (n < 0 ? ` − ${String(-n)}` : ` + ${Stri
 /** `2d6 + 1d4 + 3`, the same dice next to each other as one. */
 export function writeDice({ dice, modifier }: DiceSet): string {
   const terms: { sides: DieSides; count: number }[] = [];
-  for (const sides of dice) {
+  dice.forEach((sides) => {
     const last = terms.at(-1);
     if (last?.sides === sides) last.count += 1;
     else terms.push({ sides, count: 1 });
-  }
+  });
   const written = terms.map(({ sides, count }) => `${String(count)}d${String(sides)}`).join(' + ');
   return modifier === 0 ? written : written + signed(modifier);
 }

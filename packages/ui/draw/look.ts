@@ -31,7 +31,9 @@ export const haloOf = (color: string): string =>
 
 export function svgElement(tag: string, attributes: Record<string, string | number>): SVGElement {
   const el = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, String(value));
+  Object.entries(attributes).forEach(([name, value]) => {
+    el.setAttribute(name, String(value));
+  });
   return el;
 }
 

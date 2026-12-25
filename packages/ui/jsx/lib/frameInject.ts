@@ -117,19 +117,20 @@ const listIn = (owner: unknown, name: string): unknown[] => {
 export function tokenNames(page: { styleSheets: unknown }): string[] {
   const names = new Set<string>();
   const walk = (rules: unknown[]): void => {
-    for (const rule of rules) {
-      for (const name of listIn(rule, 'style'))
+    rules.forEach((rule) => {
+      listIn(rule, 'style').forEach((name) => {
         if (typeof name === 'string' && name.startsWith('--soroe-')) names.add(name);
+      });
       walk(listIn(rule, 'cssRules'));
-    }
+    });
   };
-  for (const sheet of listIn(page, 'styleSheets')) {
+  listIn(page, 'styleSheets').forEach((sheet) => {
     try {
       walk(listIn(sheet, 'cssRules'));
     } catch {
       // CSS from another origin cannot be read: it is not the design system's
     }
-  }
+  });
   return [...names].toSorted();
 }
 

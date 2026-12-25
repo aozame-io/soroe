@@ -23,9 +23,10 @@ export async function openPages(): Promise<Pages> {
   const dir = await mkdtemp(join(tmpdir(), 'soroe-ui-'));
   await buildUi(dir);
   const html = new Map<Framework, string>();
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ作るほうが、落ちたものが分かる
   for (const framework of FRAMEWORKS) {
     const file = join(dir, `page-${framework}.js`);
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ作るほうが、落ちたものが分かる
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.write(file, await bundlePage(framework, dir));
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const page = (await import(file)) as { html: () => string };

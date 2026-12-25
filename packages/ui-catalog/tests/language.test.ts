@@ -92,8 +92,8 @@ test('the sidebar starts in the language the catalog is about to choose for the 
 
 test('it is the language the catalog chooses', () => {
   // The same answers as `closestLocale` of the catalog itself, for the languages of the toolbar
-  for (const wanted of [['ja'], ['zh-TW', 'ja'], ['de', 'ja'], ['en-GB'], ['fr'], ['zh-Hans']]) {
+  [['ja'], ['zh-TW', 'ja'], ['de', 'ja'], ['en-GB'], ['fr'], ['zh-Hans']].forEach((wanted) => {
     const chosen = closestLocale(wanted, Object.keys(LOCALES)) ?? 'en-US';
     expect(browserLanguage(wanted)).toBe(chosen.slice(0, 2));
-  }
+  });
 });

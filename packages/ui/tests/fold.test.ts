@@ -58,16 +58,21 @@ test('every component of React is for the browser, and a function for a server l
   const texts = await Promise.all(components.map(text));
   expect(components.filter((_, i) => !(texts[i] ?? '').startsWith("'use client';"))).toEqual([]);
   const loaded = new Set(['dates.js', ...onServer]);
+  // oxlint-disable-next-line no-restricted-syntax -- 読んだファイルから、次に読むものが分かる
   for (const name of loaded) {
-    // oxlint-disable-next-line no-await-in-loop -- 読んだファイルから、次に読むものが分かる
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const js = await text(name);
     expect(js, name).not.toContain('use client');
-    for (const next of from(js)) loaded.add(next);
+    from(js).forEach((next) => {
+      loaded.add(next);
+    });
   }
 });
 
 test('no file is empty', async () => {
   const names = await Array.fromAsync(new Bun.Glob('*/*.js').scan({ cwd: dir }));
-  for (const framework of FRAMEWORKS) expect(names).toContain(`${framework}/button.js`);
+  FRAMEWORKS.forEach((framework) => {
+    expect(names).toContain(`${framework}/button.js`);
+  });
   expect(names.filter((name) => Bun.file(join(dir, name)).size === 0)).toEqual([]);
 });

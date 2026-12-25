@@ -132,6 +132,7 @@ export function createTreeRows<T extends TreeItem, V>(): TreeRows<T, V> {
       /** The rows of one level, from the one at `i`. */
       const drawLevel = (level: number): Part<V>[] => {
         const parts: Part<V>[] = [];
+        // oxlint-disable-next-line no-restricted-syntax -- drawing the rows inside moves `i` on
         for (let from = list[i]; from?.level === level; from = list[i]) {
           add(parts, drawRow(from, i));
           i += 1;

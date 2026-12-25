@@ -60,9 +60,13 @@ export function BusyArea(props: BusyAreaProps) {
       e.preventDefault();
       e.stopImmediatePropagation();
     };
-    for (const type of BLOCKED) area.addEventListener(type, stop, true);
+    BLOCKED.forEach((type) => {
+      area.addEventListener(type, stop, true);
+    });
     return () => {
-      for (const type of BLOCKED) area.removeEventListener(type, stop, true);
+      BLOCKED.forEach((type) => {
+        area.removeEventListener(type, stop, true);
+      });
     };
   }, [page]);
   // The browser keeps the rest of the page still, and gives the focus back when it is over

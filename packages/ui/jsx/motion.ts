@@ -36,17 +36,19 @@ const glides = new WeakMap<Element, Animation>();
 
 /** Lets the children of a list that were at `before` go from there to their new places. */
 export function glide(list: Element, before: Tops): void {
-  for (const el of list.children) glides.get(el)?.cancel();
+  [...list.children].forEach((el) => {
+    glides.get(el)?.cancel();
+  });
   const now = topsOf(list);
-  for (const [el, top] of now) {
+  now.forEach((top, el) => {
     const from = before.get(el);
-    if (from === undefined || Math.abs(from - top) < 1) continue;
+    if (from === undefined || Math.abs(from - top) < 1) return;
     const animation = play(el, 'fast', [
       { translate: `0 ${String(from - top)}px` },
       { translate: '0 0' },
     ]);
     if (animation !== undefined) glides.set(el, animation);
-  }
+  });
 }
 
 const chosen = new WeakMap<Element, Element>();

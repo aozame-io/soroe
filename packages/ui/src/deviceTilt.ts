@@ -56,16 +56,16 @@ export function tilt({ w, h }: Size, depth: number, { x, y }: Angle): string {
     Math.cos(radians(y)),
   ];
   let over = 1;
-  for (const px of [-w / 2, w / 2]) {
-    for (const py of [-h / 2, h / 2]) {
-      for (const pz of [0, -depth]) {
+  [-w / 2, w / 2].forEach((px) => {
+    [-h / 2, h / 2].forEach((py) => {
+      [0, -depth].forEach((pz) => {
         const z = pz * cosY - px * sinY;
         const near = far / (far - (py * sinX + z * cosX));
         const right = Math.abs(px * cosY + pz * sinY) * near;
         const down = Math.abs(py * cosX - z * sinX) * near;
         over = Math.max(over, right / (w / 2), down / (h / 2));
-      }
-    }
-  }
+      });
+    });
+  });
   return `scale(${1 / over}) perspective(${far}px) rotateX(${x}deg) rotateY(${y}deg)`;
 }

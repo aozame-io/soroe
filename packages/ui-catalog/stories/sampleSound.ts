@@ -1,3 +1,4 @@
+import { range } from './range';
 /** A short tune made here from sine waves, so that the stories of the players carry no sound file. */
 
 const RATE = 11_025;
@@ -14,7 +15,9 @@ const NOTE_SECONDS = 0.5;
 function wav(samples: Int16Array<ArrayBuffer>): Blob {
   const header = new DataView(new ArrayBuffer(44));
   const text = (at: number, value: string): void => {
-    for (let i = 0; i < value.length; i += 1) header.setUint8(at + i, value.codePointAt(i) ?? 0);
+    range(0, value.length).forEach((i) => {
+      header.setUint8(at + i, value.codePointAt(i) ?? 0);
+    });
   };
   text(0, 'RIFF');
   header.setUint32(4, 36 + samples.byteLength, true);
@@ -41,8 +44,9 @@ export function sampleSound(tune = 0): string {
   const notes = TUNES[tune % TUNES.length] ?? [];
   const perNote = RATE * NOTE_SECONDS;
   const samples = new Int16Array(notes.length * perNote);
-  for (const [n, note] of notes.entries()) {
+  notes.forEach((note, n) => {
     const hz = NOTES[note] ?? 0;
+    // oxlint-disable-next-line no-restricted-syntax -- one step for each sample of the sound, tens of thousands
     for (let i = 0; i < perNote; i += 1) {
       const t = i / RATE;
       // Each note fades out, with a quiet octave above it
@@ -50,7 +54,7 @@ export function sampleSound(tune = 0): string {
       const wave = Math.sin(2 * Math.PI * hz * t) + 0.3 * Math.sin(4 * Math.PI * hz * t);
       samples[n * perNote + i] = Math.round(wave * loud * 20_000);
     }
-  }
+  });
   const url = URL.createObjectURL(wav(samples));
   urls.set(tune, url);
   return url;

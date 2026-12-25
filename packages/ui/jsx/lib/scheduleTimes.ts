@@ -87,13 +87,13 @@ export function inLanes<E>(segments: readonly Segment<E>[]): Laid<E>[] {
     group = [];
     ends = [];
   };
-  for (const segment of sorted) {
+  sorted.forEach((segment) => {
     if (ends.every((end) => end <= segment.from)) close();
     const free = ends.findIndex((end) => end <= segment.from);
     const lane = free === -1 ? ends.length : free;
     ends[lane] = Math.max(segment.to, segment.from + LEAST);
     group.push({ ...segment, lane });
-  }
+  });
   close();
   return laid;
 }

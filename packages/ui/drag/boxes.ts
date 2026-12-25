@@ -20,12 +20,12 @@ export function seenBox(el: Element): Box {
 function offsetOf(el: Element): Point {
   let [x, y] = [0, 0];
   if (onTheWay.size === 0) return { x, y };
-  for (const [moving] of onTheWay) {
-    if (!moving.contains(el)) continue;
+  [...onTheWay.keys()].forEach((moving) => {
+    if (!moving.contains(el)) return;
     const parts = getComputedStyle(moving).translate.split(' ');
     x += Number.parseFloat(parts[0] ?? '') || 0;
     y += Number.parseFloat(parts[1] ?? '') || 0;
-  }
+  });
   return { x, y };
 }
 
@@ -51,10 +51,10 @@ function play(el: HTMLElement, { x, y }: Point, duration: number): void {
 
 /** Lets elements come from where they were seen to where they are now. */
 export function comeFrom(before: ReadonlyMap<HTMLElement, Box>, duration: number): void {
-  for (const el of before.keys()) {
+  [...before.keys()].forEach((el) => {
     onTheWay.get(el)?.cancel();
     onTheWay.delete(el);
-  }
+  });
   // `animate` is not in every DOM, whatever the types say
   if (duration <= 0 || !('animate' in document.documentElement)) return;
   const ways = new Map(
@@ -63,14 +63,15 @@ export function comeFrom(before: ReadonlyMap<HTMLElement, Box>, duration: number
       return [el, { x: from.left - now.left, y: from.top - now.top }] as const;
     }),
   );
-  for (const [el, way] of ways) {
+  ways.forEach((way, el) => {
     // What it is in takes it along: only the rest of the way is its own
     let around = el.parentElement;
+    // oxlint-disable-next-line no-restricted-syntax -- walks outward to the nearest one that moves
     while (around !== null && !ways.has(around)) around = around.parentElement;
     const along = (around && ways.get(around)) ?? { x: 0, y: 0 };
     const own = { x: way.x - along.x, y: way.y - along.y };
     if (Math.abs(own.x) >= 1 || Math.abs(own.y) >= 1) play(el, own, duration);
-  }
+  });
 }
 
 /**
@@ -79,6 +80,7 @@ export function comeFrom(before: ReadonlyMap<HTMLElement, Box>, duration: number
  */
 function gapDown(items: readonly Element[], y: number): number {
   let [from, to] = [0, items.length];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the range each time: runs on every move of the pointer
   while (from < to) {
     const at = Math.floor((from + to) / 2);
     const item = items[at];
@@ -113,10 +115,10 @@ function isPast(at: number, box: Box, along: number, room: Making): boolean {
 function gapAcross(items: readonly Element[], point: Point, rtl: boolean, room?: Making): Gap {
   const boxes = items.map((item) => restingBox(item));
   let nearest = 0;
-  for (const [at, box] of boxes.entries()) {
+  boxes.forEach((box, at) => {
     const best = boxes[nearest];
     if (best !== undefined && farFrom(box, point) < farFrom(best, point)) nearest = at;
-  }
+  });
   const box = boxes[nearest];
   if (box === undefined) return { index: 0, beside: undefined, side: 'start' };
   const isAlone =

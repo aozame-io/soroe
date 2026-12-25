@@ -56,7 +56,9 @@ export function createMiniWindowStore(): MiniWindowStore {
   const listeners = new Set<() => void>();
   const set = (next: Partial<Snapshot>): void => {
     now = { ...now, ...next };
-    for (const changed of listeners) changed();
+    listeners.forEach((changed) => {
+      changed();
+    });
   };
   return {
     box: null,

@@ -106,7 +106,7 @@ function onListKey(options: HTMLElement[], e: KeyboardEvent): void {
 function grouped(items: readonly SelectItem[], options: HTMLElement[]): HTMLElement[] {
   const rows: HTMLElement[] = [];
   let box: HTMLElement | undefined;
-  for (const [i, option] of options.entries()) {
+  options.forEach((option, i) => {
     const group = items[i]?.group;
     if (group === undefined) rows.push(option);
     else if (group === items[i - 1]?.group) box?.append(option);
@@ -119,7 +119,7 @@ function grouped(items: readonly SelectItem[], options: HTMLElement[]): HTMLElem
       );
       rows.push(box);
     }
-  }
+  });
   return rows;
 }
 

@@ -57,7 +57,9 @@ export function Camera({ label, round, onReady, onFail }: CameraProps) {
         const video = videoRef.current;
         // Closed while the browser asked for leave
         if (isGone || video === null) {
-          for (const track of stream.getTracks()) track.stop();
+          stream.getTracks().forEach((track) => {
+            track.stop();
+          });
           return;
         }
         showIn(video, stream);
@@ -72,7 +74,9 @@ export function Camera({ label, round, onReady, onFail }: CameraProps) {
     return () => {
       isGone = true;
       // The light of the camera goes out
-      for (const track of stream?.getTracks() ?? []) track.stop();
+      (stream?.getTracks() ?? []).forEach((track) => {
+        track.stop();
+      });
       toldRef.current.onReady(undefined);
     };
   }, []);

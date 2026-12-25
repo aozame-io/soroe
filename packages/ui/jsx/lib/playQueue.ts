@@ -36,6 +36,7 @@ const playable = (tracks: readonly Track[]): string[] =>
 /** The ids in another order, each exactly once (Fisher and Yates). */
 function mixed(ids: readonly string[], random: Random): string[] {
   const out = [...ids];
+  // oxlint-disable-next-line no-restricted-syntax -- each swap works on what the ones before left
   for (let i = out.length - 1; i > 0; i -= 1) {
     const j = Math.min(Math.floor(random() * (i + 1)), i);
     const held = out[i];

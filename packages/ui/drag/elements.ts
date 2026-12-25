@@ -5,9 +5,13 @@ export function dress(el: HTMLElement, styles: Record<string, string>): () => vo
   const before = Object.keys(styles).map(
     (name) => [name, el.style.getPropertyValue(name)] as const,
   );
-  for (const [name, value] of Object.entries(styles)) el.style.setProperty(name, value);
+  Object.entries(styles).forEach(([name, value]) => {
+    el.style.setProperty(name, value);
+  });
   return () => {
-    for (const [name, value] of before) el.style.setProperty(name, value);
+    before.forEach(([name, value]) => {
+      el.style.setProperty(name, value);
+    });
   };
 }
 

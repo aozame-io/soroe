@@ -100,28 +100,28 @@ function rewrite(
   next: (value: string, property: string) => string,
 ): Rewritten | undefined {
   const record: Rewritten = { ...before };
-  for (const property of PROPERTIES) {
+  PROPERTIES.forEach((property) => {
     const now = style.getPropertyValue(property);
-    if (now === '') continue;
+    if (now === '') return;
     const known = before?.[property];
     // Something else than what was put there: the page changed it since
     const own = known?.ours === now ? known : undefined;
     const original = own?.original ?? now;
     const priority = style.getPropertyPriority(property);
     const wanted = next(original, property);
-    if (wanted === original && own === undefined) continue;
+    if (wanted === original && own === undefined) return;
     if (wanted !== now) style.setProperty(property, wanted, priority);
     record[property] = { original, priority, ours: style.getPropertyValue(property) };
-  }
+  });
   return Object.keys(record).length === 0 ? undefined : record;
 }
 
 function putBack(style: CSSStyleDeclaration, record: Rewritten): void {
-  for (const property of PROPERTIES) {
+  PROPERTIES.forEach((property) => {
     const written = record[property];
     if (written !== undefined && style.getPropertyValue(property) === written.ours)
       style.setProperty(property, written.original, written.priority);
-  }
+  });
 }
 
 const readFrom =
@@ -156,14 +156,16 @@ export function createTextSizer() {
 
   // Inline styles change with the component's state
   const observer = new MutationObserver((records) => {
-    for (const { type, target, addedNodes } of records) {
+    records.forEach(({ type, target, addedNodes }) => {
       if (type === 'attributes' && target instanceof Element) rewriteElement(target);
-      for (const node of addedNodes) {
-        if (!(node instanceof Element)) continue;
+      addedNodes.forEach((node) => {
+        if (!(node instanceof Element)) return;
         rewriteElement(node);
-        for (const el of node.querySelectorAll('[style]')) rewriteElement(el);
-      }
-    }
+        node.querySelectorAll('[style]').forEach((el) => {
+          rewriteElement(el);
+        });
+      });
+    });
   });
 
   /** What the browser gives where the page says nothing: in the first layer, so that any rule wins. */
@@ -182,14 +184,16 @@ export function createTextSizer() {
     observer.disconnect();
     own?.remove();
     own = undefined;
-    for (const [style, record] of rules) putBack(style, record);
+    rules.forEach((record, style) => {
+      putBack(style, record);
+    });
     rules.clear();
-    for (const root of styleRoots()) {
-      for (const el of root.querySelectorAll('[style]')) {
+    styleRoots().forEach((root) => {
+      root.querySelectorAll('[style]').forEach((el) => {
         const record = inline.get(el);
         if (record !== undefined && hasStyle(el)) putBack(el.style, record);
-      }
-    }
+      });
+    });
     inline = new WeakMap();
   };
 
@@ -211,15 +215,17 @@ export function createTextSizer() {
       if (own.textContent !== css) own.textContent = css;
       if (!own.isConnected) document.head.prepend(own);
       rewriteElement(html);
-      for (const root of current.textZoom === undefined ? [] : styleRoots()) {
-        for (const el of root.querySelectorAll('[style]')) rewriteElement(el);
+      (current.textZoom === undefined ? [] : styleRoots()).forEach((root) => {
+        root.querySelectorAll('[style]').forEach((el) => {
+          rewriteElement(el);
+        });
         observer.observe(root, {
           subtree: true,
           childList: true,
           attributes: true,
           attributeFilter: ['style'],
         });
-      }
+      });
     },
     /** `selector` is missing for declarations nested in a rule. */
     rule(style: CSSStyleDeclaration, selector: string | undefined): void {

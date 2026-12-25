@@ -40,6 +40,7 @@ export function quoteAt(text: string, start: number, end: number): Quote | undef
 function squeezed(text: string): { units: string; places: number[] } {
   let units = '';
   const places: number[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every letter of the file
   for (let i = 0; i < text.length; i += 1) {
     const unit = text.charAt(i);
     if (/\s/u.test(unit)) continue;
@@ -52,6 +53,7 @@ function squeezed(text: string): { units: string; places: number[] } {
 /** How many units two texts have in common, from the end of both or from the start. */
 function common(a: string, b: string, from: 'start' | 'end'): number {
   const most = Math.min(a.length, b.length);
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first letters that differ
   for (let i = 0; i < most; i += 1) {
     const [x, y] = from === 'start' ? [i, i] : [a.length - 1 - i, b.length - 1 - i];
     if (a[x] !== b[y]) return i;
@@ -89,6 +91,7 @@ export function findQuote(text: string, quote: Quote): [start: number, end: numb
   };
   if (words === '') return undefined;
   let best: { at: number; score: number } | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- looks for the next place after this one
   for (let at = units.indexOf(words); at !== -1; at = units.indexOf(words, at + 1)) {
     const end = at + words.length;
     const score = likeness(

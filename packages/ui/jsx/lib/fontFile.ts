@@ -61,6 +61,7 @@ async function inflate(
     .stream()
     .pipeThrough(new DecompressionStream(known));
   const reader = stream.getReader();
+  // oxlint-disable-next-line no-restricted-syntax -- reads piece by piece, and stops at the end or when there is too much
   for (;;) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- each piece comes after the one before
     const { done, value } = await reader.read();
@@ -78,11 +79,10 @@ async function inflate(
 
 function openPlain(view: DataView, bytes: Uint8Array): Tables {
   const tables = new Map<string, Uint8Array>();
-  for (let i = 0; i < view.getUint16(4); i += 1) {
-    const at = 12 + i * 16;
+  Array.from({ length: view.getUint16(4) }, (_, i) => 12 + i * 16).forEach((at) => {
     const start = view.getUint32(at + 8);
     tables.set(tagAt(view, at), bytes.subarray(start, start + view.getUint32(at + 12)));
-  }
+  });
   return tables;
 }
 
@@ -124,6 +124,7 @@ async function openWoff2(view: DataView, bytes: Uint8Array, unpack: Unpack): Pro
   let at = 48;
   const length = (): number => {
     let value = 0;
+    // oxlint-disable-next-line no-restricted-syntax -- up to five bytes: the last one is the one that says so
     for (let i = 0; i < 5; i += 1) {
       const byte = view.getUint8(at);
       at += 1;

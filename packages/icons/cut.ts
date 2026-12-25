@@ -10,19 +10,21 @@ type Point = readonly [number, number];
 export function corners(d: string): Point[] {
   const points: Point[] = [];
   let [x, y] = [0, 0];
-  for (const [, letter = '', rest = ''] of d.matchAll(/(?<letter>[a-z])(?<rest>[^a-z]*)/giu)) {
+  [...d.matchAll(/(?<letter>[a-z])(?<rest>[^a-z]*)/giu)].forEach(([, letter = '', rest = '']) => {
     const numbers = (rest.match(/-?\d*\.?\d+/gu) ?? []).map(Number);
     const isRelative = letter === letter.toLowerCase();
     const step = /[hv]/iu.test(letter) ? 1 : 2;
     if (!/[mlhv]/iu.test(letter)) throw new Error(`only straight lines: ${letter}`);
-    for (let at = 0; at < numbers.length; at += step) {
-      const [a = 0, b = 0] = numbers.slice(at, at + step);
+    const pairs = Array.from({ length: Math.ceil(numbers.length / step) }, (_, i) =>
+      numbers.slice(i * step, (i + 1) * step),
+    );
+    pairs.forEach(([a = 0, b = 0]) => {
       if (/h/iu.test(letter)) x = isRelative ? x + a : a;
       else if (/v/iu.test(letter)) y = isRelative ? y + a : a;
       else [x, y] = isRelative ? [x + a, y + b] : [a, b];
       points.push([x, y]);
-    }
-  }
+    });
+  });
   return points;
 }
 

@@ -37,13 +37,13 @@ test('each drawing has one component of the same name, a group and words to find
   );
   expect(listed.map(({ name }) => name).toSorted()).toEqual(Object.keys(icons).toSorted());
   expect(new Set(listed.map(({ d }) => d)).size).toBe(listed.length);
-  for (const { group, name, words, d } of listed) {
+  listed.forEach(({ group, name, words, d }) => {
     expect(group, name).not.toBe('');
     expect(words, name).toMatch(/^[A-Z][^.]+\.$/u);
     expect(d, name).toBe(
       new Map(Object.entries(drawings)).get(name.charAt(0).toLowerCase() + name.slice(1, -4)) ?? '',
     );
-  }
+  });
 });
 
 test('each icon has a solid one, and a drawing has its closed shapes first', async () => {
@@ -58,24 +58,24 @@ test('each icon has a solid one, and a drawing has its closed shapes first', asy
   const lines = new Map(Object.entries(drawings));
   const filled = new Map(Object.entries(solidDrawings));
   expect(Object.keys(solidDrawings).filter((key) => !lines.has(key))).toEqual([]);
-  for (const { name, d, solid } of listed) {
+  listed.forEach(({ name, d, solid }) => {
     const key = name.charAt(0).toLowerCase() + name.slice(1, -4);
     expect(solid, name).toBe(filled.get(key) ?? d);
     expect(filled.get(key), name).not.toBe(d);
     const filledIcon = new Map(Object.entries(solidIcons)).get(solidName(name))?.({});
     expect(parts(solid), name).toEqual(shown(filledIcon?.props.children));
-    for (const drawing of [d, solid]) {
+    [d, solid].forEach((drawing) => {
       // Only what is before the last `Z` is filled: a `z`, or a line that does not start anew, would be lost
       expect(drawing, name).not.toMatch(/z|m/u);
       expect(parts(drawing).lines, name).toMatch(/^(?:M|$)/u);
-    }
-  }
+    });
+  });
 });
 
 test('each component draws its own drawing, also with the Preact of Soroe itself', () => {
   const paths = new Map(Object.entries(drawings));
   const filled = new Map(Object.entries(solidDrawings));
-  for (const [name, icon] of Object.entries(icons)) {
+  Object.entries(icons).forEach(([name, icon]) => {
     const { type, props } = icon({ style: 'color:red' });
     expect(type).toBe('svg');
     expect(props).toMatchObject({
@@ -87,7 +87,7 @@ test('each component draws its own drawing, also with the Preact of Soroe itself
     // For a solid theme it has the drawing that is made to be filled, where there is one
     expect(shown(props.children, true), name).toEqual(parts(filled.get(key) ?? ''));
     expect(icon({}).props).toMatchObject({ style: { verticalAlign: '-0.125em' } });
-  }
+  });
 });
 
 test('no icon leaves its box', async () => {

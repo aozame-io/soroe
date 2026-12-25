@@ -72,9 +72,13 @@ export function useMediaSession(doing: Doing, on: boolean): void {
       ['seekbackward', (asked) => controls.skip(-(asked.seekOffset ?? SKIP))],
       ['seekforward', (asked) => controls.skip(asked.seekOffset ?? SKIP)],
     ];
-    for (const [action, run] of set) handle(session, action, run);
+    set.forEach(([action, run]) => {
+      handle(session, action, run);
+    });
     return () => {
-      for (const [action] of set) handle(session, action, null);
+      set.forEach(([action]) => {
+        handle(session, action, null);
+      });
     };
   }, [on, has, controls, next, previous]);
 

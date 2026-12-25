@@ -76,6 +76,7 @@ function add(row: number[] | undefined, r: number, g: number, b: number): void {
 export function mainColor(pixels: ArrayLike<number>): Rgb | undefined {
   // One row for each hue and a last one for all pixels: red, green, blue, how many
   const sums = Array.from({ length: HUES + 1 }, () => [0, 0, 0, 0]);
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every pixel of the picture
   for (let i = 0; i + 3 < pixels.length; i += 4) {
     const [r, g, b, a] = [
       pixels[i] ?? 0,
