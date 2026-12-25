@@ -89,6 +89,18 @@ function recordingFs(
   };
 }
 
+/**
+ * The project's `typescript` at `path`. TypeScript 7 no longer has the API that the compiler finds
+ * types with, so the compiler would stop at "ts2.findConfigFile is not a function".
+ */
+function typescriptApi(load: NodeJS.Require, path: string): object {
+  const found: unknown = load(path);
+  if (typeof found === 'object' && found !== null && 'findConfigFile' in found) return found;
+  throw new Error(
+    'TypeScript 7 has no API that Vue can find this type with. Install TypeScript 6 as `typescript`, and 7 beside it for `tsc`: bun add -d typescript@npm:@typescript/typescript6 @typescript/native@npm:typescript',
+  );
+}
+
 let typescriptRegistered = false;
 
 /**
@@ -103,7 +115,7 @@ function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: s
     const path = load.resolve('typescript');
     const lazy: object = new Proxy(
       {},
-      { get: (_target, key): unknown => Reflect.get(load(path), key) },
+      { get: (_target, key): unknown => Reflect.get(typescriptApi(load, path), key) },
     );
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- typescript そのものとして使われる Proxy
     compiler.registerTS(() => lazy as TypeScript);
