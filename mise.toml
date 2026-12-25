@@ -79,6 +79,11 @@ description = "同じ部品とストーリーのカタログを、React で開�
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui-catalog/react"
 
+[tasks."dev:ui-hono"]
+description = "同じ部品とストーリーのカタログを、hono/jsx で開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd packages/ui-catalog/hono"
+
 [tasks.declarations]
 description = "公開物に入れる型の宣言（.d.ts）を、本体と packages/* の dts/ に作る。使う側の tsc に、Soroe のソースではなくこれを読ませる（scripts/declarations.ts）"
 depends = ["setup"]
@@ -437,6 +442,7 @@ run = [
   "bun src/cli.ts test --cwd packages/ui-catalog/dom",
   "bun src/cli.ts test --cwd packages/ui-catalog",
   "bun src/cli.ts test --cwd packages/ui-catalog/react",
+  "bun src/cli.ts test --cwd packages/ui-catalog/hono",
   "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",

@@ -122,9 +122,11 @@ export function ModelBar(props: ModelBarProps) {
           </option>
         ))}
       </select>
-      {canPlay ? <ToolSeparator /> : null}
+      {/* They come when the model is there. Without a key, hono/jsx makes them of the buttons after them, and the focus is on another one */}
+      {canPlay ? <ToolSeparator key="separator" /> : null}
       {canPlay ? (
         <ToolButton
+          key="play"
           icon={isPlaying ? <PauseIcon /> : <PlayIcon />}
           label={isPlaying ? words.pause : words.play}
           onClick={props.onPlay}
@@ -132,6 +134,7 @@ export function ModelBar(props: ModelBarProps) {
       ) : null}
       {animations.length < 2 ? null : (
         <select
+          key="animation"
           ref={animationsRef}
           className={s['choice']}
           aria-label={words.animation}
@@ -148,6 +151,7 @@ export function ModelBar(props: ModelBarProps) {
       )}
       {faces.length === 0 ? null : (
         <select
+          key="face"
           ref={facesRef}
           className={s['choice']}
           aria-label={words.expression}

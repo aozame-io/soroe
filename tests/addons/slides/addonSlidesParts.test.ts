@@ -2,13 +2,16 @@
 import { afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 
 import type { showDeck as ShowDeck } from '../../../packages/addon-slides/src/deck';
+import type { openNotes as OpenNotes } from '../../../packages/addon-slides/src/notes';
 import { setupDom } from '../../dom';
 
 setupDom();
 
 let showDeck: typeof ShowDeck;
+let openNotes: typeof OpenNotes;
 beforeAll(async () => {
   ({ showDeck } = await import('../../../packages/addon-slides/src/deck'));
+  ({ openNotes } = await import('../../../packages/addon-slides/src/notes'));
 });
 
 const PLAIN =
@@ -153,11 +156,50 @@ test('should show the notes of the slide, and what comes next, in the speaker wi
     // The window moves the deck, by its buttons and by the deck's keys
     win.document.querySelector<HTMLButtonElement>('button[aria-label="Previous slide"]')?.click();
     expect(status()).toBe('Slide 1 of 3');
-    win.document.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    win.document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     expect(status()).toBe('Slide 3 of 3');
     expect(text()).toContain('Last slide');
     key('n');
     expect(win.closed).toBe(true);
+  } finally {
+    globalThis.open = realOpen;
+  }
+});
+
+test('should say so when the browser keeps the speaker window from opening', () => {
+  document.body.innerHTML = RICH;
+  const realOpen = globalThis.open;
+  globalThis.open = () => null;
+  try {
+    leave = showDeck('talk--docs');
+    key('n');
+    expect(status()).toBe('Pop-ups are blocked');
+    key('ArrowRight');
+    expect(status()).toBe('Slide 2 of 3');
+  } finally {
+    globalThis.open = realOpen;
+  }
+});
+
+test('should move by one slide from a speaker window that was open before the page was loaded again', () => {
+  document.body.innerHTML = RICH.replaceAll('data-slide-steps', '');
+  const realOpen = globalThis.open;
+  const win = realOpen.call(globalThis, '', 'soroe-slides-notes');
+  // The browser gives the window of that name again, with what the page before it had put there
+  globalThis.open = () => win;
+  try {
+    leave = showDeck('talk--docs');
+    openNotes(
+      () => undefined,
+      () => {
+        key('ArrowRight');
+      },
+    );
+    key('n');
+    win?.document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    expect(status()).toBe('Slide 2 of 3');
   } finally {
     globalThis.open = realOpen;
   }

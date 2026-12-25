@@ -144,6 +144,25 @@ describe('a tool', () => {
     await inList({ name: 'Send the email', state: 'done' });
     expect(said()).toBe('Send the email, Not run');
   });
+  test('one in a message from before, loaded later, is not read; one of the newest message is', async () => {
+    const ask = { name: 'Send the email', state: 'waiting' } as const;
+    const message = (id: string, tool?: Tool): unknown =>
+      jsx(
+        ui.ChatMessage,
+        { name: 'Soroe', tools: tool === undefined ? undefined : jsx(ui.ChatTool, tool) },
+        id,
+      );
+    const show = async (children: unknown[]): Promise<void> => {
+      draw(ui.ChatMessages, { label: 'Talk', children });
+      await flush(60);
+    };
+    await show([message('b'), message('c')]);
+    await show([message('a', ask), message('b'), message('c')]);
+    expect(said()).toBe('');
+    // Asked in a message that was there, while the person had already written the next one
+    await show([message('a', ask), message('b', ask), message('c')]);
+    expect(said()).toBe('Send the email, Waiting for your answer');
+  });
   test('one that waits when the list is first drawn is not read', async () => {
     await inList({ name: 'Send the email', state: 'waiting' });
     expect(said()).toBe('');

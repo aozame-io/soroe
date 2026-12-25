@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
+import { showIn } from './camera';
 
 import s from './avatarUpload.module.css';
 
@@ -59,7 +60,7 @@ export function Camera({ label, round, onReady, onFail }: CameraProps) {
           for (const track of stream.getTracks()) track.stop();
           return;
         }
-        video.srcObject = stream;
+        showIn(video, stream);
         await video.play();
         setIsOn(true);
         toldRef.current.onReady({ shoot: () => shot(video) });

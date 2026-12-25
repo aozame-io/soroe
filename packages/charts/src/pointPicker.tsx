@@ -172,7 +172,7 @@ export function PointPicker({
             id={id}
             className={chart['hidden']}
             role="option"
-            aria-selected={current === chosen}
+            aria-selected={current === chosen ? 'true' : 'false'}
             aria-setsize={line.length}
             aria-posinset={line.indexOf(current) + 1}
           >

@@ -74,6 +74,18 @@ describe('comments', () => {
     await put('input[type="search"]', 'A', 'input');
     expect(cells().map((cell) => cell.getAttribute('aria-label'))).toEqual(['A U+0041']);
   });
+  test('another font does not go to the character that was chosen in the one before', async () => {
+    const comments = { threads: [thread('far', '\u5057')] };
+    await show({ src: LONG, comments });
+    await press('1 open comment');
+    one('[data-comment="far"] button.soroe-place').click();
+    const chosen = '.soroe-cell[aria-pressed="true"]';
+    await waitFor(() => all(chosen).some((cell) => cell.textContent === '\u5057'));
+    draw(ui.FontViewer, { src: GEIST, comments });
+    await waitFor(() => cells().some((cell) => cell.textContent === 'B'));
+    await flush();
+    expect(all(chosen).map((cell) => cell.textContent)).toEqual(['!']);
+  });
   test('are written on the chosen character, or on the font', async () => {
     const onAdd = mock((_text: string, _place: object) => undefined);
     await show({ src: GEIST, comments: { threads: [], onAdd } });

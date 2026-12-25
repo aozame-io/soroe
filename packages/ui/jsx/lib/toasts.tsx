@@ -11,15 +11,37 @@ import { ToastContext, type ShowToast, type ToastOptions } from './useToast';
 
 type Shown = ToastOptions & { id: number; text: ReactNode };
 
+/** How long after a dialog closes a toast shows, in milliseconds. */
+const AFTER_DIALOG = 300;
+
 /**
  * The modal dialog that is open now. All behind it is inert: screen readers do not read what appears
  * there, and its buttons cannot be pressed.
  */
-/** How long after a dialog closes a toast shows, in milliseconds. */
-const AFTER_DIALOG = 300;
-
 function openModal(): Element | null {
   return document.querySelector('dialog:modal');
+}
+
+/**
+ * Runs it once no modal dialog is open: at once, or a moment after the last one closed. A dialog that
+ * the app takes off the page without closing it says nothing, so its place is watched too.
+ */
+function afterModals(run: () => void): void {
+  const modal = openModal();
+  if (modal === null) {
+    run();
+    return;
+  }
+  const over = (): void => {
+    watch.disconnect();
+    modal.removeEventListener('close', over);
+    setTimeout(() => afterModals(run), AFTER_DIALOG);
+  };
+  const watch = new MutationObserver(() => {
+    if (!modal.isConnected) over();
+  });
+  modal.addEventListener('close', over);
+  watch.observe(document, { childList: true, subtree: true });
 }
 
 /** Shows what `useToast` says, for all that is in it. Once in the app, inside `UiProvider`. */
@@ -43,14 +65,7 @@ export function Toasts({ children }: { children?: ReactNode }) {
       // The button that confirms in a dialog runs its `onClick` before the dialog closes. A toast
       // shown then would be behind the dialog, so it waits until the dialog is closed, and a moment
       // more: a screen reader has to see the page again first, to notice that something appears
-      const modal = openModal();
-      if (modal === null) add();
-      else {
-        const later = (): void => {
-          setTimeout(add, AFTER_DIALOG);
-        };
-        modal.addEventListener('close', later, { once: true });
-      }
+      afterModals(add);
     },
     [hold],
   );

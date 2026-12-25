@@ -120,6 +120,7 @@ describe('toasts', () => {
     }
     draw(ui.Toasts, { children: jsx(Page, {}) });
     const dialog = document.createElement('dialog');
+    document.body.append(dialog);
     // The DOM of the tests has no `:modal`. Real browsers are tried in e2e/uiApp.spec.ts
     const query = spyOn(document, 'querySelector').mockImplementation((selector: string) => {
       if (selector !== 'dialog:modal') throw new Error(`asked for ${selector}`);
@@ -134,6 +135,30 @@ describe('toasts', () => {
     // Not at once: a screen reader has to see the page again first
     expect(one('[role="status"]').textContent).toBe('');
     await waitFor(() => one('[role="status"]').textContent === 'Removed');
+    dialog.remove();
+  });
+  test('do not wait for ever for a dialog that is taken off the page without closing', async () => {
+    let toast: ShowToast | undefined;
+    function Page() {
+      toast = ui.useToast();
+      return null;
+    }
+    draw(ui.Toasts, { children: jsx(Page, {}) });
+    const dialogs = [document.createElement('dialog'), document.createElement('dialog')];
+    document.body.append(...dialogs);
+    // The last one that is on the page is on top
+    const query = spyOn(document, 'querySelector').mockImplementation(
+      () => dialogs.findLast((dialog) => dialog.isConnected) ?? null,
+    );
+    toast?.('Removed');
+    dialogs[1]?.remove();
+    await flush(400);
+    // The other one is still open
+    const text = (): string => all('[role="status"]')[0]?.textContent ?? '';
+    expect(text()).toBe('');
+    dialogs[0]?.remove();
+    await waitFor(() => text() === 'Removed');
+    query.mockRestore();
   });
   test('need their place in the app', () => {
     function Page() {

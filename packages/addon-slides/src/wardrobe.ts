@@ -19,8 +19,10 @@ export function wardrobe(el: HTMLElement): Wardrobe {
   let builtIn: Themes | undefined;
   let worn: string[] = [];
   const varsOf = (theme: string | undefined): Record<string, string> => {
-    const found = theme === undefined ? undefined : builtIn?.THEMES[theme];
-    return found === undefined ? {} : (builtIn?.themeVars(found) ?? {});
+    if (theme === undefined || builtIn === undefined) return {};
+    // Not `constructor` and the like, which every object has
+    const found = Object.hasOwn(builtIn.THEMES, theme) ? builtIn.THEMES[theme] : undefined;
+    return found === undefined ? {} : builtIn.themeVars(found);
   };
   return {
     varsOf,

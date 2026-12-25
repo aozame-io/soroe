@@ -14,6 +14,7 @@ const ja = {
   'Next: {title}': '次: {title}',
   'Last slide': '最後のスライドです',
   'Time since the window was opened': 'ウィンドウを開いてからの時間',
+  'Pop-ups are blocked': 'ポップアップがブロックされています',
   'This page has no slides yet. Cut it into slides with lines (---).':
     'このページにはまだスライドがありません。区切り線（---）でスライドに分けます。',
 } as const;
@@ -34,6 +35,7 @@ const zhCn: Record<Text, string> = {
   'Next: {title}': '下一张：{title}',
   'Last slide': '这是最后一张幻灯片',
   'Time since the window was opened': '打开窗口后经过的时间',
+  'Pop-ups are blocked': '弹出窗口已被拦截',
   'This page has no slides yet. Cut it into slides with lines (---).':
     '此页面还没有幻灯片。请用分隔线（---）将其分成幻灯片。',
 };

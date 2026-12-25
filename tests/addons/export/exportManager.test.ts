@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, expect, test } from 'bun:test';
 import { HOW_TO_OPEN } from '../../../src/addons/export/catalog';
 import { FILES_FILE, SAVE, SAVED } from '../../../src/addons/export/shared';
 import type { ManagerContext, visibleTools } from '../../../src/client/manager/registry';
+import { SET_GLOBALS } from '../../../src/coreEvents';
 import type { API } from '../../../src/manager';
 import { flush, ORIGIN, setupDom, urlOf } from '../../dom';
 
@@ -200,6 +201,14 @@ test('a picture that takes a while shows a bar until the preview answers; a PDF 
   expect(bar()?.getAttribute('aria-label')).toBe('Making the picture…');
   expect(bar()?.hasAttribute('aria-valuenow')).toBe(false);
   listeners[SAVED]?.({ ok: true, skipped: [] });
+  expect(bar()).toBeNull();
+});
+
+test('the bar goes when the preview is loaded again, which then has no picture to answer with', async () => {
+  options().get('Whole page: PNG picture')?.click();
+  await Bun.sleep(450);
+  expect(bar()).not.toBeNull();
+  listeners[SET_GLOBALS]?.({ globals: {}, globalTypes: {} });
   expect(bar()).toBeNull();
 });
 

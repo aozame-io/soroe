@@ -1,0 +1,3 @@
+# 部品とストーリーの `#jsx` を hono/jsx につなぐ（../bunfig.toml は Preact）。
+[serve.static]
+plugins = ["./honoPlugin.ts"]

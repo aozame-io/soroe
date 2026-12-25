@@ -9,6 +9,7 @@ import { download } from '#ui/picture/download';
 import { t } from '../../client/i18n';
 import { config } from '../../client/manager/state';
 import { onDocsPage, onGrid } from '../../client/manager/storyOnly';
+import { SET_GLOBALS } from '../../coreEvents';
 import { addons, type API, types } from '../../manager';
 import { catalogFiles, writeCatalog, zipCatalog } from './catalog';
 import { type Progress, type ProgressNote, progressNote } from './progressNote';
@@ -133,6 +134,9 @@ addons.register(ADDON_ID, (api) => {
     else if (result.skipped.length > 0)
       note(api, t('Saved. Not in the drawing:'), result.skipped.map((key) => t(key)).join(t(', ')));
   });
+
+  // A preview that is loaded again has forgotten the picture it was making
+  api.on(SET_GLOBALS, made);
 
   const items = (): SelectItem[] => {
     const catalog =

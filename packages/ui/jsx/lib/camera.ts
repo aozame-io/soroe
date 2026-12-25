@@ -125,6 +125,9 @@ export async function setCameraLight(stream: MediaStream, isOn: boolean): Promis
 
 /** Puts the picture of the camera into a video, or takes it out. */
 export function showIn(video: HTMLVideoElement, stream: MediaStream | null): void {
+  // hono/jsx only writes the attribute, which a video that is there already does not read. A browser
+  // plays without a press only what is silent
+  video.muted = true;
   video.srcObject = stream;
 }
 

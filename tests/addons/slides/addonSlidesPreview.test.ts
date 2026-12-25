@@ -58,6 +58,17 @@ test('should not stack two decks when the page is drawn again', async () => {
   expect(bars()).toBe(1);
 });
 
+test('should not make a deck of the page that was opened while the code of the deck came', async () => {
+  runDocsHooks(page('./src/Talk.slides.mdx'), {});
+  runDocsHooks(page('./src/Guide.mdx'), {});
+  await settled();
+  expect(bars()).toBe(0);
+  runDocsHooks(page('./src/Talk.slides.mdx'), {});
+  await runStoryHooks('rendered', {} as StoryContext);
+  await settled();
+  expect(bars()).toBe(0);
+});
+
 test('should let go of the keys when a story is opened', async () => {
   runDocsHooks(page('./src/Talk.slides.mdx'), {});
   await settled();
