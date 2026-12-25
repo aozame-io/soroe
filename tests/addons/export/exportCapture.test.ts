@@ -9,7 +9,7 @@ import type { PreviewApi } from '../../../src/previewApi';
 import { flush, waitFor } from '../../dom';
 import { drawn, find, look, page, place, root, writes } from '../../exportPage';
 
-/** What keeps text on one line, tried in tests/ui/uiPictureOneLine.test.ts. */
+/** What keeps text on one line, tried in tests/ui/media/uiPictureOneLine.test.ts. */
 const HOOKS: Record<string, unknown> = {
   filter: expect.any(Function),
   onCloneNode: expect.any(Function),

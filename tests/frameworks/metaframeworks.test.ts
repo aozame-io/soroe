@@ -103,7 +103,7 @@ describe('next.js', () => {
 
   test('the example builds: CSS Modules, Tailwind and env are bundled', async () => {
     const outDir = join(outRoot, 'nextjs');
-    process.env['SOROE_GOOGLE_FONTS'] = 'off'; // no network in the tests (tests/frameworks/nextjsFonts.test.ts has the fonts)
+    process.env['SOROE_GOOGLE_FONTS'] = 'off'; // no network in the tests (tests/frameworks/nextjs/nextjsFonts.test.ts has the fonts)
     const res = await buildStatic({ cwd: join(examples, 'nextjs'), outDir, quiet: true });
     Reflect.deleteProperty(process.env, 'SOROE_GOOGLE_FONTS');
     const files = await Promise.all(res.files.map(async (f) => Bun.file(join(outDir, f)).text()));

@@ -28,7 +28,11 @@ import {
 const root = process.cwd();
 const graph = await readGraph(root, FILES);
 const all = await Array.fromAsync(new Bun.Glob('src/**/*').scan({ cwd: root }));
-const tests = await Array.fromAsync(new Bun.Glob('tests/{*,*/*,*/*/*}').scan({ cwd: root }));
+// 波かっこの中に / がある glob は使わない（Bun 1.5.0 の scan は、黙って何も返さない）
+const tests = await Array.fromAsync(new Bun.Glob('tests/**/*').scan({ cwd: root }));
+for (const [base, files] of Object.entries({ src: all, tests })) {
+  if (files.length === 0) throw new Error(`${base}/ のファイルが 1 つも見つからない`);
+}
 
 const problems = [
   ...browserProblems(graph, BROWSER),
@@ -50,4 +54,6 @@ if (problems.length > 0) {
   );
   process.exit(1);
 }
-console.log(`構成の決まり: ${String(graph.size)} ファイルを確かめた`);
+console.log(
+  `構成の決まり: ${String(graph.size)} ファイルと、試験の ${String(tests.length)} ファイルの置き場所を確かめた`,
+);

@@ -1,6 +1,6 @@
 /**
  * Records what Storybook's own functions answer for story ids, names, titles and order, on inputs
- * fast-check makes. tests/oracles/storybookAnswers.test.ts holds Soroe to the answers, so Storybook
+ * fast-check makes. tests/oracles/catalog/storybookAnswers.test.ts holds Soroe to the answers, so Storybook
  * itself is not a dependency. Run it again when a new Storybook version is followed:
  *
  *   mkdir /tmp/storybook && cd /tmp/storybook && npm pack storybook@11.0.7 && tar xf storybook-*.tgz
@@ -24,7 +24,7 @@ import {
 } from 'fast-check';
 
 import { isRecord } from '../src/guards';
-import type { Answers, SortCase, TitleCase } from '../tests/oracles/storybookAnswers';
+import type { Answers, SortCase, TitleCase } from '../tests/oracles/catalog/storybookAnswers';
 
 const [dir] = Bun.argv.slice(2);
 if (dir === undefined)
@@ -177,4 +177,4 @@ const out: Answers = {
   titles,
   sorts: sorts.slice(0, 200),
 };
-await Bun.write('tests/oracles/storybookAnswers.json', `${JSON.stringify(out)}\n`);
+await Bun.write('tests/oracles/catalog/storybookAnswers.json', `${JSON.stringify(out)}\n`);

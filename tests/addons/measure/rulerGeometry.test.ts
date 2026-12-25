@@ -1,4 +1,4 @@
-/** The arithmetic of the rulers by example; tests/oracles/rulerGaps.test.ts has the gaps for any boxes. */
+/** The arithmetic of the rulers by example; tests/oracles/catalog/rulerGaps.test.ts has the gaps for any boxes. */
 import { describe, expect, test } from 'bun:test';
 
 import { gapsBetween, snapTo, straighten, ticksOf } from '#ui/page/geometry';

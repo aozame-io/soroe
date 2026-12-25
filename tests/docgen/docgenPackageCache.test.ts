@@ -1,7 +1,7 @@
 /**
  * The docgen of package components kept between builds (src/docgen/packageCache.ts): when it is used,
  * when it is dropped, and what a damaged file does. That a kept result is never out of date, whatever
- * changed in the package, is tests/oracles/packageDocsCache.test.ts.
+ * changed in the package, is tests/oracles/catalog/packageDocsCache.test.ts.
  */
 import { afterAll, afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, readdir, realpath, rm } from 'node:fs/promises';

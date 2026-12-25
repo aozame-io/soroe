@@ -71,7 +71,7 @@ test('the note in the archive says why a double click shows nothing, and what to
   expect(text).toContain('bunx @soroe/soroe preview -o .');
 });
 
-/** The names in an archive and the text of each file (the format is checked in tests/oracles/zip.test.ts). */
+/** The names in an archive and the text of each file (the format is checked in tests/oracles/catalog/zip.test.ts). */
 async function unzip(blob: Blob): Promise<Record<string, string>> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const view = new DataView(bytes.buffer);

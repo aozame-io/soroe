@@ -224,3 +224,20 @@ test('a file in a place that is not for it is reported with the rule of the plac
     { rule: 'places', message: 'tests/c.test.tsx\n    into a topic folder' },
   ]);
 });
+
+test('the command itself looks at the tests: one put directly in tests/ fails it', async () => {
+  const root = join(dir, 'command');
+  await Promise.all(
+    ['package.json', 'src/a.ts', 'tests/loose.test.ts', 'tests/dev/kept.test.ts'].map(async (f) =>
+      Bun.write(join(root, f), f.endsWith('.json') ? '{}' : 'export {};'),
+    ),
+  );
+  const script = join(import.meta.dir, '../../scripts/architecture.ts');
+  const { exitCode, stderr } = Bun.spawnSync([process.execPath, script], { cwd: root });
+  expect(exitCode).toBe(1);
+  const places = stderr
+    .toString()
+    .split('\n')
+    .filter((line) => line.startsWith('✗ places'));
+  expect(places).toEqual(['✗ places: tests/loose.test.ts']);
+});
