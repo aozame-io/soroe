@@ -54,14 +54,16 @@ function erasOf(locale: string, read: (day: string) => CalendarDay): Era[] {
   const titleOf = (day: string): string =>
     intl.formatToParts(dateOf(day)).find(({ type }) => type === 'era')?.value ?? '';
   const eras: Era[] = [];
-  for (let year = 1873; year <= yearOf(localToday()) + 1; year += 1)
-    for (const day of [`${String(year)}-01-01`, `${String(year)}-12-31`]) {
+  const years = Array.from({ length: yearOf(localToday()) + 2 - 1873 }, (_, i) => 1873 + i);
+  years.forEach((year) => {
+    [`${String(year)}-01-01`, `${String(year)}-12-31`].forEach((day) => {
       const { era: id, year: inEra } = read(day);
       const known = eras.find((era) => era.id === id);
       if (known === undefined)
         eras.unshift({ id, title: titleOf(day), first: year - inEra + 1, last: year });
       else known.last = year;
-    }
+    });
+  });
   const [now] = eras;
   if (now !== undefined) now.last = 9999;
   return eras;
@@ -71,6 +73,7 @@ function erasOf(locale: string, read: (day: string) => CalendarDay): Era[] {
 function search(wanted: CalendarDay, read: (day: string) => CalendarDay): string | undefined {
   const start = '0700-01-01';
   let [low, high] = [0, 3_300_000];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the range each time
   while (low <= high) {
     const at = Math.floor((low + high) / 2);
     const day = addDays(start, at);

@@ -48,6 +48,7 @@ const parentOf = (el: Element): Element | null => {
  */
 function backdrop(el: Element, page: Rgba): Rgba | undefined {
   const layers: Rgba[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- walks outward to the first color that lets nothing through
   for (let at: Element | null = el; at !== null; at = parentOf(at)) {
     const { backgroundColor, backgroundImage, opacity } = getComputedStyle(at);
     const color = toRgba(backgroundColor);

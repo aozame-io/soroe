@@ -94,7 +94,7 @@ export function samplePdf(pages: readonly SamplePage[], script?: string): Uint8A
       .join(' ')}] >>`,
     ...FONTS,
   ];
-  for (const [index, page] of pages.entries()) {
+  pages.forEach((page, index) => {
     const size = page.size ?? [595, 842];
     const notes = (page.links ?? []).map(({ line, to }) => {
       // About as wide as the line is in 12 point Helvetica, from under it to over it
@@ -112,7 +112,7 @@ export function samplePdf(pages: readonly SamplePage[], script?: string): Uint8A
       }${notes.length === 0 ? '' : ` /Annots [${notes.join(' ')}]`} /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${FIRST_PAGE + index * 2 + 1} 0 R >>`,
       `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
     );
-  }
+  });
   let file = '%PDF-1.7\n';
   const offsets = objects.map((object, index) => {
     const offset = file.length;

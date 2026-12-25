@@ -44,7 +44,11 @@ function facade(js: string): { chunk: string; names: [from: string, to: string][
 /** All files that these ones load. */
 function reach(files: Files, from: readonly string[]): Set<string> {
   const seen = new Set(from);
-  for (const name of seen) for (const next of importsOf(files.get(name) ?? '')) seen.add(next);
+  seen.forEach((name) => {
+    importsOf(files.get(name) ?? '').forEach((next) => {
+      seen.add(next);
+    });
+  });
   return seen;
 }
 
@@ -64,10 +68,10 @@ export function fold(
   );
   const moved = new Map<string, string>();
   const aliases = new Map<string, string>();
-  for (const name of shown) {
+  shown.forEach((name) => {
     const found = facade(files.get(name) ?? '');
-    if (found === undefined || moved.has(found.chunk)) continue;
-    if (isClient(name) && plain.has(found.chunk)) continue;
+    if (found === undefined || moved.has(found.chunk)) return;
+    if (isClient(name) && plain.has(found.chunk)) return;
     moved.set(found.chunk, name);
     // The code already exports its own names; a second time would be an error
     const given = found.names.filter(([from, to]) => from !== to);
@@ -75,7 +79,7 @@ export function fold(
       name,
       given.length > 0 ? `export{${given.map((pair) => pair.join(' as ')).join(',')}};\n` : '',
     );
-  }
+  });
   const renamed = (js: string): string =>
     js
       .replaceAll(/import\s*"\.\/(?<file>chunk-\w+\.js)";?/gu, (all, file: string) =>
@@ -84,10 +88,10 @@ export function fold(
       .replaceAll(FROM, (all, _quote, file: string) => all.replace(file, moved.get(file) ?? file));
   const used = reach(files, shown);
   const folded = new Map<string, string>();
-  for (const [name, js] of files) {
-    if (!used.has(name) || js.trim() === '' || aliases.has(name)) continue;
+  files.forEach((js, name) => {
+    if (!used.has(name) || js.trim() === '' || aliases.has(name)) return;
     const to = moved.get(name);
     folded.set(to ?? name, renamed(js) + (to === undefined ? '' : (aliases.get(to) ?? '')));
-  }
+  });
   return folded;
 }

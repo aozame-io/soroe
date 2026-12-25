@@ -41,9 +41,9 @@ export function locateCells(
   const known = cache.get(sheet) ?? new Map<string, CellSpot>();
   cache.set(sheet, known);
   const missing = new Map<string, Sought<SheetPlace>>();
-  for (const { place } of threads) {
+  threads.forEach(({ place }) => {
     const key = JSON.stringify(place);
-    if (known.has(key)) continue;
+    if (known.has(key)) return;
     const { quote } = place;
     const cell: SheetPlace = { row: place.row - 1, column: place.column - 1 };
     const isThere =
@@ -61,16 +61,20 @@ export function locateCells(
         far: ({ row, column }) =>
           Math.abs(row - cell.row) + Math.abs(column - cell.column) / (sheet.columns.length + 1),
       });
-  }
+  });
   if (missing.size > 0) {
     const seek = seekValues([...missing.values()]);
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every row of the file, from the titles (-1) on
     for (let row = -1; row < sheet.rows.length; row += 1) {
       const cells = rowOf(sheet, row);
-      for (const [column, text] of cells.entries())
+      cells.forEach((text, column) => {
         seek.offer(text, { row, column }, () => besideIn(cells, column));
+      });
     }
     const found = seek.found();
-    for (const [i, key] of [...missing.keys()].entries()) known.set(key, found[i] ?? 'lost');
+    [...missing.keys()].forEach((key, i) => {
+      known.set(key, found[i] ?? 'lost');
+    });
   }
   return new Map(threads.map(({ id, place }) => [id, known.get(JSON.stringify(place)) ?? 'lost']));
 }

@@ -112,8 +112,9 @@ export function PartsField(props: OwnProps) {
   const nextRef = useRef<Control | undefined>(undefined);
   useEffect(() => {
     // hono/jsx does not write the value of a <select>
-    for (const el of controlsIn(groupRef.current))
+    controlsIn(groupRef.current).forEach((el) => {
       if (el instanceof HTMLSelectElement) el.value = wordOf(partOf(el));
+    });
     // hono/jsx draws twice after a part is typed, and writing the value again drops the selection:
     // the next digit would then be put after the old ones, and thrown away
     const next = nextRef.current;

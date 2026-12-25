@@ -68,8 +68,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     const focus = (name: string) =>
       view.evaluate(`document.querySelector('#gallery [aria-label="${name}"]').focus()`);
     const press = async (...keys: Parameters<typeof view.press>[0][]) => {
+      // oxlint-disable-next-line no-restricted-syntax -- キーは順に押す
       for (const key of keys) {
-        // oxlint-disable-next-line no-await-in-loop -- キーは順に押す
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await view.press(key);
         // oxlint-disable-next-line no-await-in-loop -- 同上
         await gallery();
@@ -96,8 +97,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await load();
     const days = () => pages.read('#days');
     const press = async (...keys: Parameters<typeof view.press>[0][]) => {
+      // oxlint-disable-next-line no-restricted-syntax -- キーは順に押す
       for (const key of keys) {
-        // oxlint-disable-next-line no-await-in-loop -- キーは順に押す
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await view.press(key);
         // oxlint-disable-next-line no-await-in-loop -- 同上
         await days();

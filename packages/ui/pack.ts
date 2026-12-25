@@ -153,14 +153,16 @@ export async function packUi(outdir: string): Promise<void> {
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
     for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
     // Any of the configurations: nothing of a framework is in them
     const config = join(temp, 'preact.json');
     await Bun.write(join(outdir, 'frame.d.ts'), plainDeclarations(FRAME_ENTRY, config));
+    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
     for (const [name, entryFile] of Object.entries(PLAIN))
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await Bun.write(join(outdir, `${name}.d.ts`), plainDeclarations(entryFile, config));
   } finally {
     await rm(temp, { recursive: true, force: true });

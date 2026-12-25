@@ -17,8 +17,9 @@ async function inFolder(folder: FileSystemDirectoryEntry): Promise<FileSystemEnt
   const reader = folder.createReader();
   const all: FileSystemEntry[] = [];
   // It hands over 100 at a time, and none when it is through
+  // oxlint-disable-next-line no-restricted-syntax -- the next part can be asked for only after this one
   for (;;) {
-    // oxlint-disable-next-line no-await-in-loop -- the next part can be asked for only after this one
+    // oxlint-disable-next-line no-await-in-loop -- as above
     const part = await new Promise<FileSystemEntry[]>((resolve) => {
       reader.readEntries(resolve, () => resolve([]));
     });

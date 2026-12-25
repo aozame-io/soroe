@@ -102,10 +102,10 @@ export function emulatedMatchMedia(real: Match, emulate: Emulate): EmulatedMatch
   return {
     matchMedia: (query) => new EmulatedList(query),
     update: () => {
-      for (const list of live) {
+      live.forEach((list) => {
         list.connect();
         list.check();
-      }
+      });
     },
   };
 }

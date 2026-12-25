@@ -2,8 +2,10 @@
 
 function crcOf(bytes: Uint8Array): number {
   let crc = 0xff_ff_ff_ff;
+  // oxlint-disable-next-line no-restricted-syntax -- runs once for every byte of the file
   for (const byte of bytes) {
     crc ^= byte;
+    // oxlint-disable-next-line no-restricted-syntax -- eight times for every byte: a list for each would be thrown away at once
     for (let bit = 0; bit < 8; bit += 1) crc = crc & 1 ? (crc >>> 1) ^ 0xed_b8_83_20 : crc >>> 1;
   }
   return ~crc >>> 0;
@@ -13,21 +15,21 @@ function crcOf(bytes: Uint8Array): number {
 function fields(...parts: readonly (readonly [bytes: 2 | 4, value: number])[]): Uint8Array {
   const view = new DataView(new ArrayBuffer(parts.reduce((sum, [bytes]) => sum + bytes, 0)));
   let at = 0;
-  for (const [bytes, value] of parts) {
+  parts.forEach(([bytes, value]) => {
     if (bytes === 2) view.setUint16(at, value, true);
     else view.setUint32(at, value, true);
     at += bytes;
-  }
+  });
   return new Uint8Array(view.buffer);
 }
 
 function joined(parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
   const whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let at = 0;
-  for (const part of parts) {
+  parts.forEach((part) => {
     whole.set(part, at);
     at += part.length;
-  }
+  });
   return whole;
 }
 
@@ -37,7 +39,7 @@ export function zipOf(
   const encoder = new TextEncoder();
   const [bodies, list]: [Uint8Array[], Uint8Array[]] = [[], []];
   let at = 0;
-  for (const [path, content] of Object.entries(files)) {
+  Object.entries(files).forEach(([path, content]) => {
     const name = encoder.encode(path);
     const bytes = typeof content === 'string' ? encoder.encode(content) : content;
     // Needs version 2.0, no flags, not packed, January 1, 1980
@@ -61,7 +63,7 @@ export function zipOf(
       name,
     );
     at += 30 + name.length + bytes.length;
-  }
+  });
   const directory = joined(list);
   const count = Object.keys(files).length;
   const end = fields(

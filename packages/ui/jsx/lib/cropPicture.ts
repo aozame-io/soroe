@@ -116,7 +116,9 @@ export async function readPicture(
     // oxlint-disable-next-line typescript/only-throw-error -- the reason is data for the page, not a fault of the code
     throw whyNot(file);
   } finally {
-    for (const made of own) URL.revokeObjectURL(made);
+    own.forEach((made) => {
+      URL.revokeObjectURL(made);
+    });
   }
 }
 
@@ -163,9 +165,10 @@ export async function writeCrop(
   canvas.width = size.width;
   canvas.height = size.height;
   let last: Blob | null = null;
+  // oxlint-disable-next-line no-restricted-syntax -- the next format is tried only when this one was not written
   for (const wanted of typeof type === 'string' ? [type] : type) {
     drawCrop(canvas, source, crop, ratio, wanted === 'image/jpeg' ? background : undefined);
-    // oxlint-disable-next-line no-await-in-loop -- the next format is tried only when this one was not written
+    // oxlint-disable-next-line no-await-in-loop -- as above
     last = await written(canvas, wanted, quality);
     if (last?.type === wanted) return last;
   }

@@ -177,8 +177,9 @@ export function callsOver(
     }
   };
   const failAll = (which: (call: Waiting) => boolean, message: string): void => {
-    for (const [id, call] of waiting)
+    waiting.forEach((call, id) => {
       if (which(call)) settle(id)?.reject(new FrameError('closed', message));
+    });
   };
   const call = (name: string, args: unknown[]): Promise<unknown> =>
     new Promise((resolve, reject) => {
@@ -223,7 +224,9 @@ export function callsOver(
       failAll((entry) => entry.message === undefined, 'the page inside was loaded again');
       if (next === undefined) return;
       listen(next);
-      for (const entry of waiting.values()) send(entry);
+      waiting.forEach((entry) => {
+        send(entry);
+      });
     },
     tell(data) {
       port?.postMessage(data);

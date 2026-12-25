@@ -42,12 +42,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs ?? {})) {
-    if (v === undefined || v === null || v === false || k === 'value') continue;
+  Object.entries(attrs ?? {}).forEach(([k, v]) => {
+    if (v === undefined || v === null || v === false || k === 'value') return;
     if (typeof v === 'function') {
       if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
     } else setProp(el, k, v);
-  }
+  });
   append(el, children);
   // Last: an input fits its value to the type, min, max and step it has at that moment, and a
   // select picks among the options it has
@@ -58,11 +58,11 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 function append(el: HTMLElement, children: Child[]): void {
-  for (const c of children) {
-    if (c === null || c === undefined || c === false) continue;
+  children.forEach((c) => {
+    if (c === null || c === undefined || c === false) return;
     if (Array.isArray(c)) append(el, c);
     else el.append(c instanceof Node ? c : String(c));
-  }
+  });
 }
 
 /** Sets or removes a class of a CSS Module on an element that stays on the page. */

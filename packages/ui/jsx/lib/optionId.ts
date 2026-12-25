@@ -13,10 +13,10 @@ export function optionId(
 /** Items under the name of their group, in the order they come in. */
 export function byGroup<T extends ListItem>(items: readonly T[]): [string | undefined, T[]][] {
   const groups: [string | undefined, T[]][] = [];
-  for (const item of items) {
+  items.forEach((item) => {
     const last = groups.at(-1);
     if (last !== undefined && last[0] === item.group) last[1].push(item);
     else groups.push([item.group, [item]]);
-  }
+  });
   return groups;
 }

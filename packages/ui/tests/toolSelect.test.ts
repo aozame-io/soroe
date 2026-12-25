@@ -93,14 +93,14 @@ describe('toolSelect', () => {
     const listen = (e: KeyboardEvent): void => void heard.push(e.key);
     document.addEventListener('keydown', listen);
     const el = make('dark');
-    for (const k of ['Escape', 'Tab']) {
+    ['Escape', 'Tab'].forEach((k) => {
       openList(el);
       press('ArrowRight', { altKey: true }); // a shortcut of the page
       press(k);
       expect(list()).toBeNull();
       expect(el.getAttribute('aria-expanded')).toBe('false');
       expect(document.activeElement).toBe(el);
-    }
+    });
     document.removeEventListener('keydown', listen);
     expect(heard).toEqual(['ArrowRight', 'ArrowRight']);
     expect(picked).toEqual([]);
@@ -150,7 +150,9 @@ describe('toolSelect', () => {
     const groups = [...(list()?.querySelectorAll('[role="group"]') ?? [])];
     expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Android', 'Tablets']);
     expect(groups.map((g) => g.querySelectorAll('[role="option"]').length)).toEqual([3, 1]);
-    for (const c of 'galaxy s26') press(c);
+    'galaxy s26'.split('').forEach((c) => {
+      press(c);
+    });
     expect(at()).toBe('g26');
     press('Enter');
     expect(picked).toEqual(['g26']);

@@ -212,13 +212,13 @@ export function avatar(): Uint8Array<ArrayBuffer> {
     return nodes.length - 1;
   };
   const places = new Map<string, number>();
-  for (const [name, { parent, at, parts }] of Object.entries(BONES)) {
+  Object.entries(BONES).forEach(([name, { parent, at, parts }]) => {
     const children = parts.map((part) => put(part));
     nodes.push({ name, translation: at, children });
     places.set(name, nodes.length - 1);
     const above = nodes[places.get(parent ?? '') ?? -1];
     above?.children?.push(nodes.length - 1);
-  }
+  });
   const face = FACE.map((part) => [part.solid, put(part, bends.get(part.solid))] as const);
   nodes[places.get('head') ?? -1]?.children?.push(...face.map(([, node]) => node));
   const node = (name: string): number => places.get(name) ?? -1;

@@ -15,17 +15,17 @@ const STAMP = /\[(?<minutes>\d{1,3}):(?<seconds>\d{1,2}(?:[.:]\d{1,3})?)\]/gu;
  */
 export function parseLyrics(lrc: string): LyricLine[] {
   const lines: LyricLine[] = [];
-  for (const row of lrc.split(/\r?\n/u)) {
+  lrc.split(/\r?\n/u).forEach((row) => {
     const stamps = [...row.matchAll(STAMP)];
     const last = stamps.at(-1);
-    if (last === undefined) continue;
+    if (last === undefined) return;
     const text = row.slice(last.index + last[0].length).trim();
-    for (const stamp of stamps) {
+    stamps.forEach((stamp) => {
       const minutes = Number(stamp.groups?.['minutes']);
       const seconds = Number(stamp.groups?.['seconds']?.replace(':', '.'));
       lines.push({ time: minutes * 60 + seconds, text });
-    }
-  }
+    });
+  });
   return lines.toSorted((a, b) => a.time - b.time);
 }
 
@@ -33,6 +33,7 @@ export function parseLyrics(lrc: string): LyricLine[] {
 export function lineAt(lines: readonly LyricLine[], time: number): number {
   let low = 0;
   let high = lines.length;
+  // oxlint-disable-next-line no-restricted-syntax -- halves the range each time: runs while the music plays
   while (low < high) {
     const middle = Math.floor((low + high) / 2);
     if ((lines[middle]?.time ?? Infinity) <= time) low = middle + 1;

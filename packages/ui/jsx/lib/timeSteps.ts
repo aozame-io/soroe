@@ -12,9 +12,10 @@ export function timesBetween(min: string, max: string, step: number): string[] {
   const [from, to] = [minutesOf(min), minutesOf(max)];
   const by = Math.floor(step);
   if (from === undefined || to === undefined || !(by >= 1)) return [];
-  const times: string[] = [];
-  for (let at = from; at <= to; at += by) times.push(`${two(Math.floor(at / 60))}:${two(at % 60)}`);
-  return times;
+  return Array.from({ length: Math.max(0, Math.floor((to - from) / by) + 1) }, (_, i) => {
+    const at = from + i * by;
+    return `${two(Math.floor(at / 60))}:${two(at % 60)}`;
+  });
 }
 
 /** A time as a country writes it: `9:30 AM`, `9:30`. */

@@ -103,11 +103,11 @@ export function tokenTable(group: TokenGroup, language: 'en' | 'ja' | 'zh' = 'en
 /** The base colors by family, such as `gray`, from light to dark. */
 export function basePalette(): { title: string; colors: Record<string, string> }[] {
   const families = new Map<string, Record<string, string>>();
-  for (const [name, value] of BY_THEME.light) {
+  BY_THEME.light.forEach((value, name) => {
     const m = /^--soroe-base-(?<family>[a-z]+)-(?<step>\d+)$/u.exec(name);
-    if (m?.groups === undefined) continue;
+    if (m?.groups === undefined) return;
     const { family = '', step = '' } = m.groups;
     families.set(family, { ...families.get(family), [step]: value });
-  }
+  });
   return [...families].map(([title, colors]) => ({ title, colors }));
 }

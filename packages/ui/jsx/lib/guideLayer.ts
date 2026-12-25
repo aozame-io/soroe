@@ -28,12 +28,12 @@ export function holdLayer(
     const layer = layerFor(home, target());
     const away = parts.filter((el) => el.parentElement !== layer || !el.matches(':popover-open'));
     if (away.length === 0) return;
-    for (const el of away) {
+    away.forEach((el) => {
       // Only put back where it was: nobody should see it come in again
       el.toggleAttribute('data-still', isShown);
       layer.append(el);
       el.showPopover();
-    }
+    });
     isShown = true;
     // Whoever moves an element takes the focus out of it
     if (focused?.isConnected === true && document.activeElement === document.body)
@@ -54,7 +54,9 @@ export function holdLayer(
     letGo: () => {
       drawn.disconnect();
       document.removeEventListener('focusin', onFocus, true);
-      for (const el of parts) if (el.isConnected && el.matches(':popover-open')) el.hidePopover();
+      parts.forEach((el) => {
+        if (el.isConnected && el.matches(':popover-open')) el.hidePopover();
+      });
     },
   };
 }
@@ -74,8 +76,9 @@ export function moveTo(
     next['width'] = px(size.width + 2 * ROOM);
     next['height'] = px(size.height + 2 * ROOM);
   }
-  for (const [name, value] of Object.entries(next))
+  Object.entries(next).forEach(([name, value]) => {
     if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+  });
 }
 
 /** Puts the line around something, or nowhere: then what it darkens is the whole window. */

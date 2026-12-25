@@ -74,21 +74,21 @@ const variable = (name: string): string =>
 export function tokenStyle(tokens: Tokens): TokenStyle {
   const { radius, controlHeight, fontSize, iconCorners, iconStyle, ...given } = tokens;
   const style: Record<string, string> = {};
-  for (const name of ['accent', 'danger', 'success', 'warning'] as const) {
+  (['accent', 'danger', 'success', 'warning'] as const).forEach((name) => {
     if (given[name] !== undefined) style[`--soroe-${name}-soft`] = softOf(name);
-  }
-  for (const name of ['accent', 'danger'] as const) {
+  });
+  (['accent', 'danger'] as const).forEach((name) => {
     if (given[name] !== undefined) style[`--soroe-on-${name}`] = on(name);
-  }
+  });
   if (given.accent !== undefined) {
     style['--soroe-accent-text'] = ACCENT_TEXT;
     style['--soroe-accent-mark'] = ACCENT_MARK;
     style['--soroe-on-accent-mark'] = on('accent-mark');
     style['--soroe-switch-knob'] = 'var(--soroe-surface)';
   }
-  for (const [name, value] of Object.entries(given)) {
+  Object.entries(given).forEach(([name, value]) => {
     style[variable(name)] = typeof value === 'number' ? String(value) : inTheme(value);
-  }
+  });
   if (iconStyle !== undefined) {
     style['--soroe-icon-solid'] = iconStyle === 'solid' ? '1' : '0';
     // A strength of its own (`iconTone`) is already there

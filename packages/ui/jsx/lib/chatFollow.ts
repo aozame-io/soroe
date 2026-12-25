@@ -74,7 +74,9 @@ export function followEnd(scroller: HTMLElement, onAway: (isAway: boolean) => vo
   // A picture that loads and a keyboard that opens change the height without changing the page
   const sized = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(onMore);
   sized?.observe(scroller);
-  for (const child of scroller.children) sized?.observe(child);
+  [...scroller.children].forEach((child) => {
+    sized?.observe(child);
+  });
   toEnd();
   top = topOf(scroller);
   return {

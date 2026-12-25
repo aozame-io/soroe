@@ -12,6 +12,7 @@ const middle = (el: Element): number => {
 /** The row above or below that has a key, however many empty ones lie between. */
 function rowBeside(row: Element, step: 'previousElementSibling' | 'nextElementSibling') {
   let next = row[step];
+  // oxlint-disable-next-line no-restricted-syntax -- steps over the empty rows
   while (next !== null && keysOf(next).length === 0) next = next[step];
   return next;
 }
@@ -33,8 +34,8 @@ export function keyBeside(from: HTMLElement, arrow: string): HTMLElement | undef
   const x = middle(from);
   // The one nearest above or below; of two as near, the first
   let best: HTMLElement | undefined;
-  for (const key of keysOf(beside)) {
+  keysOf(beside).forEach((key) => {
     if (best === undefined || Math.abs(middle(key) - x) < Math.abs(middle(best) - x)) best = key;
-  }
+  });
   return best;
 }

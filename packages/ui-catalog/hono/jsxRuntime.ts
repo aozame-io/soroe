@@ -16,11 +16,11 @@ function propsOf<Props>(type: unknown, props: Props): Props {
   if (typeof props !== 'object' || props === null) return props;
   const next = { ...props, ...elementInWords(type, props) };
   if (typeof type !== 'string') return next;
-  for (const [name, now] of Object.entries(AT_FIRST)) {
-    if (!(name in next)) continue;
+  Object.entries(AT_FIRST).forEach(([name, now]) => {
+    if (!(name in next)) return;
     Reflect.set(next, now, Reflect.get(next, name));
     Reflect.deleteProperty(next, name);
-  }
+  });
   return next;
 }
 

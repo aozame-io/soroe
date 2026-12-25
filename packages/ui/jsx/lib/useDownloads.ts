@@ -49,7 +49,9 @@ export function useDownloads(options: DownloadsOptions = {}): DownloadsState {
   useEffect(() => {
     const jobs = jobsRef.current;
     return () => {
-      for (const { stop } of jobs.values()) stop.abort();
+      jobs.forEach(({ stop }) => {
+        stop.abort();
+      });
       jobs.clear();
     };
   }, []);

@@ -26,10 +26,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         return { size: [width, height], lines: new Set([...text.getClientRects()].map(({ top }) => top)).size };
       })`);
     expect(boxes).toHaveLength(4);
-    for (const { size, lines } of boxes) {
+    boxes.forEach(({ size, lines }) => {
       expect(lines).toBeGreaterThan(1);
       expect(size).toEqual([13, 13]);
-    }
+    });
   });
 
   test.each(['list', 'sortable'])(
@@ -45,10 +45,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         return { gap: a.right - b.right, isBeside: b.top < c.bottom && b.bottom > c.top, textEnd: c.right, start: b.left };
       })`);
       expect(rows).toHaveLength(2);
-      for (const { isBeside, textEnd, start } of rows) {
+      rows.forEach(({ isBeside, textEnd, start }) => {
         expect(isBeside).toBe(true);
         expect(textEnd).toBeLessThanOrEqual(start);
-      }
+      });
       // At the same place in every row, inside the edge of the row
       expect(rows[0]?.gap).toBe(rows[1]?.gap ?? Number.NaN);
       expect(rows[0]?.gap).toBeLessThan(16);

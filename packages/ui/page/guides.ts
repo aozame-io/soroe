@@ -154,14 +154,18 @@ export function createGuides({ scales, scale, snap, onAdd, say }: GuideOptions):
   serve(scales.top, 'x');
   serve(scales.left, 'y');
   corner.addEventListener('click', () => {
-    for (const guide of guides) remove(guide);
+    guides.forEach((guide) => {
+      remove(guide);
+    });
     scales.top.focus({ preventScroll: true });
   });
   return {
     layer,
     corner,
     draw: () => {
-      for (const guide of guides) place(guide);
+      guides.forEach((guide) => {
+        place(guide);
+      });
     },
   };
 }

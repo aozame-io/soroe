@@ -87,21 +87,21 @@ export function eventRows<E extends Moment, P extends Lasting>(
   const size = UNIT_MS[unit];
   const stretches = stretchesOf(periods, size);
   const bySlot = new Map<number, { ms: number; event: E }[]>();
-  for (const event of events) {
+  events.forEach((event) => {
     const ms = msOf(event.at);
-    if (Number.isNaN(ms)) continue;
+    if (Number.isNaN(ms)) return;
     const slot = Math.floor(ms / size);
     const same = bySlot.get(slot);
     if (same === undefined) bySlot.set(slot, [{ ms, event }]);
     else same.push({ ms, event });
-  }
+  });
 
   // A row of its own too where a period begins or ends: an empty stretch is in it as a whole or not at all
   const busy = new Set(bySlot.keys());
-  for (const { first, last } of stretches) {
+  stretches.forEach(({ first, last }) => {
     busy.add(first);
     if (last !== Infinity) busy.add(last);
-  }
+  });
   const known = [...busy].toSorted((a, b) => a - b);
   const edge = (at: string | undefined, other: number | undefined): number | undefined => {
     const ms = at === undefined ? Number.NaN : msOf(at);
@@ -132,8 +132,8 @@ export function eventRows<E extends Moment, P extends Lasting>(
 
   const rows: EventRow<E, P>[] = [];
   let next = begin;
-  for (const slot of known) {
-    if (slot < begin || slot > finish) continue;
+  known.forEach((slot) => {
+    if (slot < begin || slot > finish) return;
     if (slot > next) rows.push(emptyRow(next, slot));
     const here = (bySlot.get(slot) ?? []).toSorted((a, b) => a.ms - b.ms);
     rows.push({
@@ -144,7 +144,7 @@ export function eventRows<E extends Moment, P extends Lasting>(
       bands: bandsOf(slot),
     });
     next = slot + 1;
-  }
+  });
   if (next <= finish) rows.push(emptyRow(next, finish + 1));
   return rows;
 }

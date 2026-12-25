@@ -25,11 +25,8 @@ export function distanceOf(then: number, now: number): Distance {
   const diff = then - now;
   const size = Math.abs(diff);
   if (size < 45 * SECOND) return { value: 0, unit: 'second' };
-  for (const [limit, unit, name] of STEPS) {
-    if (size < limit)
-      return { value: Math.sign(diff) * Math.max(1, Math.round(size / unit)), unit: name };
-  }
-  return { value: Math.sign(diff) * Math.max(1, Math.round(size / YEAR)), unit: 'year' };
+  const [, length, unit] = STEPS.find(([limit]) => size < limit) ?? [Infinity, YEAR, 'year'];
+  return { value: Math.sign(diff) * Math.max(1, Math.round(size / length)), unit };
 }
 
 /** How long until the words for a distance may change, in milliseconds. */

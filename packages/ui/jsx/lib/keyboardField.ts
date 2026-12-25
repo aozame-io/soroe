@@ -100,6 +100,7 @@ export function deleteBack(field: TextField): boolean {
   if (change === undefined) return false;
   const { end } = change;
   let { start } = change;
+  // oxlint-disable-next-line no-restricted-syntax -- goes back until the browser would keep what is left
   while (start > 0 && !keeps(field, edited(field.value, { start, end, text: '' })[0])) start -= 1;
   return edit(field, { start, end, text: '' }, 'deleteContentBackward');
 }

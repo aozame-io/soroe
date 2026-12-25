@@ -24,18 +24,20 @@ function differences(base: string, orders: readonly string[][]): string[] {
   const still = document.createElement('style');
   still.textContent = '* { transition: none !important; animation: none !important; }';
   document.head.append(style, still);
-  for (const el of document.querySelectorAll('dialog, details')) el.setAttribute('open', '');
+  document.querySelectorAll('dialog, details').forEach((el) => {
+    el.setAttribute('open', '');
+  });
   // One of each kind of element is enough, and sizes follow from the rest
   const kinds = new Map<string, Element>();
-  for (const el of document.querySelectorAll('body *')) {
-    if (el.closest('svg') !== null && el.localName !== 'svg') continue;
+  document.querySelectorAll('body *').forEach((el) => {
+    if (el.closest('svg') !== null && el.localName !== 'svg') return;
     const key = [el, el.parentElement]
       .map((e) =>
         [e?.localName, e?.getAttribute('class'), ...(e?.getAttributeNames() ?? [])].join(','),
       )
       .join('>');
     if (!kinds.has(key)) kinds.set(key, el);
-  }
+  });
   const names = [...getComputedStyle(document.body)].filter(
     (name) => !/^--|size|origin|inset|top|left|right|bottom|webkit/u.test(name),
   );
@@ -48,7 +50,7 @@ function differences(base: string, orders: readonly string[][]): string[] {
   if (whole !== null) whole.disabled = true;
   const found = new Set<string>();
   const elements = [...kinds.values()];
-  for (const order of orders) {
+  orders.forEach((order) => {
     style.textContent = [base, ...order].join('\n');
     look().forEach((values, i) =>
       values.forEach((value, j) => {
@@ -57,7 +59,7 @@ function differences(base: string, orders: readonly string[][]): string[] {
           found.add(`${elements[i]?.getAttribute('class')} ${names[j]}: ${was} / ${value}`);
       }),
     );
-  }
+  });
   return [String(elements.length), ...found];
 }
 

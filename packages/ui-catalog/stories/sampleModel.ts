@@ -1,5 +1,6 @@
 /** Models for the stories, made here: a windmill that turns (GLB), a bracket (STL) and a cloud of points (PLY). */
 
+import { range } from './range';
 import { box, numbersOfGlb, round, type Triple } from './sampleGlb';
 
 const SOLIDS = {
@@ -124,28 +125,34 @@ export function bracket(): Uint8Array<ArrayBuffer> {
     view.setFloat32(place, value, true);
     place += 4;
   };
-  for (const [at, size] of boxes)
-    for (let first = 0; first < indices.length; first += 3) {
+  boxes.forEach(([at, size]) => {
+    range(0, indices.length, 3).forEach((first) => {
       const corners = indices.slice(first, first + 3);
-      for (const axis of [0, 1, 2]) write(normals[(corners[0] ?? 0) * 3 + axis] ?? 0);
-      for (const corner of corners)
-        for (const axis of [0, 1, 2] as const)
+      [0, 1, 2].forEach((axis) => {
+        write(normals[(corners[0] ?? 0) * 3 + axis] ?? 0);
+      });
+      corners.forEach((corner) => {
+        ([0, 1, 2] as const).forEach((axis) => {
           write((positions[corner * 3 + axis] ?? 0) * size[axis] + at[axis]);
+        });
+      });
       place += 2;
-    }
+    });
+  });
   return file;
 }
 
 /** Points on a wave, as a scanner makes them: in PLY, each with its color. */
 export function cloud(): Uint8Array<ArrayBuffer> {
   const points: string[] = [];
-  for (let x = -30; x <= 30; x += 1)
-    for (let z = -30; z <= 30; z += 1) {
+  range(-30, 31).forEach((x) => {
+    range(-30, 31).forEach((z) => {
       const y = 5 * Math.cos(Math.hypot(x, z) / 5);
       const part = (y + 5) / 10;
       const color = [Math.round(40 + 190 * part), Math.round(110 + 60 * part), 190];
       points.push([x, y.toFixed(2), z, ...color].join(' '));
-    }
+    });
+  });
   const header = [
     'ply',
     'format ascii 1.0',

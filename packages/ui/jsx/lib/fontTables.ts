@@ -66,6 +66,7 @@ export function readNames(tables: Tables): FontNames {
   let left = MOST_NAMES;
   return readTable(tables, 'name', names, (view, bytes) => {
     const [count, texts] = [view.getUint16(2), view.getUint16(4)];
+    // oxlint-disable-next-line no-restricted-syntax -- stops when the names take too much room
     for (let i = 0; i < count; i += 1) {
       const at = 6 + i * 12;
       const platform = view.getUint16(at);
@@ -93,12 +94,14 @@ function format12(view: DataView, start: number): number[] {
   const found: number[] = [];
   const count = view.getUint32(start + 12);
   let before = -1;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first damaged range
   for (let i = 0; i < count; i += 1) {
     const at = start + 16 + i * 12;
     const first = view.getUint32(at);
     const last = view.getUint32(at + 4);
     const glyph = view.getUint32(at + 8);
     if (first <= before || last < first || last > LAST) break;
+    // oxlint-disable-next-line no-restricted-syntax -- a range can have tens of thousands of characters
     for (let code = first; code <= last; code += 1) if (glyph + code - first > 0) found.push(code);
     before = last;
   }
@@ -111,6 +114,7 @@ function format4(view: DataView, start: number): number[] {
   const ends = start + 14;
   const starts = ends + size + 2;
   let before = -1;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first damaged range
   for (let i = 0; i < size; i += 2) {
     const last = view.getUint16(ends + i);
     const first = view.getUint16(starts + i);
@@ -118,6 +122,7 @@ function format4(view: DataView, start: number): number[] {
     const delta = view.getUint16(starts + size + i);
     const place = starts + 2 * size + i;
     const offset = view.getUint16(place);
+    // oxlint-disable-next-line no-restricted-syntax -- a range can have tens of thousands of characters
     for (let code = first; code <= last && code < 0xff_ff; code += 1) {
       const at = place + offset + 2 * (code - first);
       const glyph = offset === 0 ? code : at + 2 > view.byteLength ? 0 : view.getUint16(at);
@@ -150,13 +155,12 @@ const isShown = (code: number): boolean =>
 export function readCharacters(tables: Tables): number[] {
   return readTable<number[]>(tables, 'cmap', [], (view) => {
     let best: { rank: number; at: number } | undefined;
-    for (let i = 0; i < view.getUint16(2); i += 1) {
-      const at = 4 + i * 8;
+    Array.from({ length: view.getUint16(2) }, (_, i) => 4 + i * 8).forEach((at) => {
       const own = rank(view.getUint16(at), view.getUint16(at + 2));
       const start = view.getUint32(at + 4);
       if (own > (best?.rank ?? 0) && view.getUint16(start) in FORMATS)
         best = { rank: own, at: start };
-    }
+    });
     if (best === undefined) return [];
     return (FORMATS[view.getUint16(best.at)]?.(view, best.at) ?? []).filter(isShown);
   });

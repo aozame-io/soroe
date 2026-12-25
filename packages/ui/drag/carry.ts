@@ -61,11 +61,11 @@ export function carry(
   let isUp = false;
 
   const unmark = (): void => {
-    for (const el of marked) {
+    marked.forEach((el) => {
       delete el.dataset['dragLine'];
       delete el.dataset['dragOver'];
       delete el.dataset['dragRefused'];
-    }
+    });
     marked = [];
   };
   const mark = (el: HTMLElement, name: 'dragOver' | 'dragRefused'): void => {
@@ -94,19 +94,19 @@ export function carry(
     const tables = new Set(
       [...new Set(lists.values())].filter((list) => list !== null && isInTable(list)),
     );
-    for (const [el, list] of lists) {
+    lists.forEach((list, el) => {
       el.dataset['dragging'] = '';
       undo.push(() => {
         delete el.dataset['dragging'];
       });
       // A row of a table only fades: out of the table, its cells would lose their widths
-      if (isLine || isFromPalette || tables.has(list)) continue;
+      if (isLine || isFromPalette || tables.has(list)) return;
       // Out of the way, but there: it still has the finger, or the focus, and glides from there. Of
       // so many that none glides, the others go: thousands above each other take the browser long
       const isNeeded = lists.size <= MOST || el === item || list === null || el.contains(active);
       const unseen = list === null ? { opacity: '0' } : { opacity: '0', position: 'absolute' };
       undo.push(dress(el, isNeeded ? unseen : { display: 'none' }));
-    }
+    });
   };
   const lift = (): void => {
     isUp = true;
@@ -161,6 +161,7 @@ export function carry(
     const lists = listsFor(item, ids);
     const group = attribute(own ?? item, 'drag-group');
     let refusing: HTMLElement | undefined;
+    // oxlint-disable-next-line no-restricted-syntax -- walks outward, and stops at the first place or list that takes it
     for (let el = hit; el !== null && root.contains(el); el = el.parentElement) {
       if (!(el instanceof HTMLElement)) continue;
       if (
@@ -218,7 +219,9 @@ export function carry(
   /** Takes the drag off the page. The item stays unseen until its picture has landed on it. */
   const clear = (): void => {
     room?.remove();
-    for (const back of undo.splice(0)) back();
+    undo.splice(0).forEach((back) => {
+      back();
+    });
   };
   const land = (): void => {
     const now = itemWith(root, ids[0] ?? '') ?? (item.isConnected ? item : undefined);

@@ -116,7 +116,9 @@ export function TurnedCard(props: TurnedCardProps) {
           '--front': isFront ? 'visible' : 'hidden',
           '--back': isFront ? 'hidden' : 'visible',
         };
-        for (const [name, value] of Object.entries(values)) area.style.setProperty(name, value);
+        Object.entries(values).forEach(([name, value]) => {
+          area.style.setProperty(name, value);
+        });
       },
     });
     turningRef.current = turning;

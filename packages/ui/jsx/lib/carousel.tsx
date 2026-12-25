@@ -65,9 +65,13 @@ function useAutoplay(seconds: number | undefined, next: () => void) {
       ['focusin', set('focus', true)],
       ['focusout', set('focus', false)],
     ] as const;
-    for (const [type, listener] of events) root.addEventListener(type, listener);
+    events.forEach(([type, listener]) => {
+      root.addEventListener(type, listener);
+    });
     return () => {
-      for (const [type, listener] of events) root.removeEventListener(type, listener);
+      events.forEach(([type, listener]) => {
+        root.removeEventListener(type, listener);
+      });
     };
   }, [seconds]);
   return { isMoving, setIsMoving, rootRef };

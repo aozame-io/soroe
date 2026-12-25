@@ -125,13 +125,13 @@ function normalsOf(sides: SolidSides): Vec[] {
     return corners.map((corner) => scale(unit(corner), -1));
   }
   const normals: Vec[] = [];
-  for (const [i, half] of HALVES[sides].entries()) {
+  HALVES[sides].forEach((half, i) => {
     const one = unit(half);
     // High and low by turns, so that they do not gather on one half
     const at = i % 2 === 0 ? i : sides - 1 - i;
     normals[at] = one;
     normals[sides - 1 - at] = scale(one, -1);
-  }
+  });
   return normals;
 }
 
@@ -163,11 +163,11 @@ function cornersOf(normal: Vec, normals: readonly Vec[], reach: number): Vec[] {
     [far, far],
     [-far, far],
   ];
-  for (const other of normals) {
-    if (other === normal) continue;
+  normals.forEach((other) => {
+    if (other === normal) return;
     const c = reach * (1 - dot(normal, other));
     shape = cut(shape, dot(right, other), dot(down, other), c);
-  }
+  });
   const middle = scale(normal, reach);
   const points = shape.map(([x, y]) => add(middle, add(scale(right, x), scale(down, y))));
   // Where three planes meet, a corner comes out twice
@@ -188,9 +188,9 @@ function solidOf(sides: SolidSides): Solid {
   const corners: Vec[] = [];
   const faces = normals.map((normal, side): Face => {
     const own = cornersOf(normal, normals, reach);
-    for (const p of own) {
+    own.forEach((p) => {
       if (corners.every((q) => Math.hypot(...minus(p, q)) > 0.01)) corners.push(p);
-    }
+    });
     const center = scale(
       own.reduce((sum, p) => add(sum, p), [0, 0, 0]),
       1 / own.length,

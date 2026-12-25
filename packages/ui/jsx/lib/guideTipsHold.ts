@@ -47,6 +47,7 @@ export function holdGuideTips(area: HTMLElement, targets: () => readonly string[
   /** What an event is about, and the words for it. */
   const found = (e: Event): { el: Element; tip: HTMLElement } | undefined => {
     if (!(e.target instanceof Element)) return undefined;
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every move of the pointer: stops at the first one that matches
     for (const [i, selector] of targets().entries()) {
       const el = matchOf(e.target, selector);
       const tip = area.children[i];
@@ -85,10 +86,13 @@ export function holdGuideTips(area: HTMLElement, targets: () => readonly string[
       hide();
     },
   };
-  for (const [type, run] of Object.entries(listeners)) document.addEventListener(type, run, true);
+  Object.entries(listeners).forEach(([type, run]) => {
+    document.addEventListener(type, run, true);
+  });
   return () => {
-    for (const [type, run] of Object.entries(listeners))
+    Object.entries(listeners).forEach(([type, run]) => {
       document.removeEventListener(type, run, true);
+    });
     hide();
   };
 }

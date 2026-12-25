@@ -38,7 +38,7 @@ function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
   };
 
   const rewriteRules = (rules: CSSRule[], rendering: Conditions): void => {
-    for (const rule of rules) {
+    rules.forEach((rule) => {
       if (rule instanceof CSSMediaRule) rewriteList(rule.media, rendering);
       if (rule instanceof CSSImportRule) {
         rewriteList(rule.media, rendering);
@@ -47,25 +47,31 @@ function createMediaRewriter(text: ReturnType<typeof createTextSizer>) {
       if ('style' in rule && rule.style instanceof CSSStyleDeclaration)
         text.rule(rule.style, rule instanceof CSSStyleRule ? rule.selectorText : undefined);
       rewriteRules(innerRules(rule), rendering);
-    }
+    });
   };
 
   return {
     rewrite(rendering: Conditions): void {
-      for (const root of styleRoots()) {
-        for (const sheet of sheetsOf(root)) rewriteSheet(sheet, rendering);
+      styleRoots().forEach((root) => {
+        sheetsOf(root).forEach((sheet) => {
+          rewriteSheet(sheet, rendering);
+        });
         // <picture><source media="(prefers-color-scheme: dark)">
-        for (const el of root.querySelectorAll('source[media]')) {
+        root.querySelectorAll('source[media]').forEach((el) => {
           const original = sources.get(el) ?? el.getAttribute('media') ?? '';
           const next = emulateQuery(original, rendering);
           if (next !== original) sources.set(el, original);
           if (sources.has(el) && el.getAttribute('media') !== next) el.setAttribute('media', next);
-        }
-      }
+        });
+      });
     },
     restore(): void {
-      for (const [list, original] of lists) list.mediaText = original;
-      for (const [el, original] of sources) el.setAttribute('media', original);
+      lists.forEach((original, list) => {
+        list.mediaText = original;
+      });
+      sources.forEach((original, el) => {
+        el.setAttribute('media', original);
+      });
       lists.clear();
       sources.clear();
     },
@@ -96,12 +102,14 @@ function createAnimationSpeed() {
   let frame: number | undefined;
   const tick = (): void => {
     const running = new Set(styleRoots().flatMap((root) => root.getAnimations()));
-    for (const animation of rates.keys()) if (!running.has(animation)) rates.delete(animation);
-    for (const animation of running) {
+    [...rates.keys()].forEach((animation) => {
+      if (!running.has(animation)) rates.delete(animation);
+    });
+    running.forEach((animation) => {
       const normal = rates.get(animation) ?? animation.playbackRate;
       rates.set(animation, normal);
       if (animation.playbackRate !== normal * speed) animation.updatePlaybackRate(normal * speed);
-    }
+    });
     frame = requestAnimationFrame(tick);
   };
   return (next: number): void => {
@@ -112,7 +120,9 @@ function createAnimationSpeed() {
     }
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
-    for (const [animation, normal] of rates) animation.updatePlaybackRate(normal);
+    rates.forEach((normal, animation) => {
+      animation.updatePlaybackRate(normal);
+    });
     rates.clear();
   };
 }

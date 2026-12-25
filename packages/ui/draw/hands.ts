@@ -73,6 +73,7 @@ function scrollableAt({ x, y }: Point, glass: Element): Element {
   const root = glass.getRootNode();
   const host = root instanceof ShadowRoot ? root.host : glass;
   let el = document.elementsFromPoint(x, y).find((e) => e !== host) ?? null;
+  // oxlint-disable-next-line no-restricted-syntax -- walks outward to the first box that scrolls
   while (el !== null) {
     const room = el.scrollHeight > el.clientHeight;
     if (room && /auto|scroll/u.test(getComputedStyle(el).overflowY)) return el;
@@ -156,8 +157,9 @@ export function takeHands({ glass, field, hands, cross, historyKey, reach }: Opt
     if (drawing !== undefined && drawing !== e.pointerId) return;
     // All that the browser saw since the last frame, for a smooth line
     const steps = drawing !== undefined && 'getCoalescedEvents' in e ? e.getCoalescedEvents() : [];
-    for (const { clientX, clientY } of steps.length === 0 ? [e] : steps)
+    (steps.length === 0 ? [e] : steps).forEach(({ clientX, clientY }) => {
       hands.move({ x: clientX, y: clientY }, e.shiftKey);
+    });
   };
   const up = (e: PointerEvent): void => {
     fingers.delete(e.pointerId);
@@ -227,9 +229,9 @@ export function takeHands({ glass, field, hands, cross, historyKey, reach }: Opt
     e.stopImmediatePropagation();
   };
 
-  for (const type of BLOCKED) {
+  BLOCKED.forEach((type) => {
     // What is around the glass may want to know where the focus is
-    if (reach === 'area' && type.startsWith('focus')) continue;
+    if (reach === 'area' && type.startsWith('focus')) return;
     globalThis.addEventListener(
       type,
       (e: Event) => {
@@ -240,7 +242,7 @@ export function takeHands({ glass, field, hands, cross, historyKey, reach }: Opt
       },
       options,
     );
-  }
+  });
   globalThis.addEventListener('keydown', onKey, options);
   // The wheel goes on scrolling the part of the page below the glass
   if (reach === 'part')

@@ -1,3 +1,4 @@
+import { range } from './range';
 /** What the sample models are made of: round and square solids, and the file (GLB) they are written to. */
 
 export type Triple = readonly [number, number, number];
@@ -17,7 +18,7 @@ export function round(below: number, above: number, sides: number): Solid {
     solid.normals.push(...normal);
     return solid.positions.length / 3 - 1;
   };
-  for (let side = 0; side < sides; side += 1) {
+  range(0, sides).forEach((side) => {
     const [a, b] = [(side * 2 * Math.PI) / sides, ((side + 1) * 2 * Math.PI) / sides];
     const out = (angle: number): Triple => around(angle, 1, below - above);
     const wall = [
@@ -27,33 +28,37 @@ export function round(below: number, above: number, sides: number): Solid {
       add(around(a, above, 1), out(a)),
     ] as const;
     solid.indices.push(wall[0], wall[1], wall[2], wall[0], wall[2], wall[3]);
-    for (const [radius, y, up] of [
-      [below, 0, -1],
-      [above, 1, 1],
-    ] as const) {
+    (
+      [
+        [below, 0, -1],
+        [above, 1, 1],
+      ] as const
+    ).forEach(([radius, y, up]) => {
       const middle = add([0, y, 0], [0, up, 0]);
       const [one, two] = [
         add(around(a, radius, y), [0, up, 0]),
         add(around(b, radius, y), [0, up, 0]),
       ];
       solid.indices.push(middle, ...(up === 1 ? [one, two] : [two, one]));
-    }
-  }
+    });
+  });
   return solid;
 }
 
 /** A box of 1 × 1 × 1 around the middle. */
 export function box(): Solid {
   const solid: Solid = { positions: [], normals: [], indices: [] };
-  for (const axis of [0, 1, 2])
-    for (const way of [-0.5, 0.5]) {
+  [0, 1, 2].forEach((axis) => {
+    [-0.5, 0.5].forEach((way) => {
       const first = solid.positions.length / 3;
-      for (const [u, v] of [
-        [-0.5, -0.5],
-        [0.5, -0.5],
-        [0.5, 0.5],
-        [-0.5, 0.5],
-      ] as const) {
+      (
+        [
+          [-0.5, -0.5],
+          [0.5, -0.5],
+          [0.5, 0.5],
+          [-0.5, 0.5],
+        ] as const
+      ).forEach(([u, v]) => {
         const [position, normal] = [
           [0, 0, 0],
           [0, 0, 0],
@@ -64,27 +69,29 @@ export function box(): Solid {
         normal[axis] = way * 2;
         solid.positions.push(...position);
         solid.normals.push(...normal);
-      }
+      });
       const turn = way > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
       solid.indices.push(...turn.map((corner) => first + corner));
-    }
+    });
+  });
   return solid;
 }
 
 /** A ball of 1 across, around the middle. */
 export function ball(rows: number, sides: number): Solid {
   const solid: Solid = { positions: [], normals: [], indices: [] };
-  for (let row = 0; row <= rows; row += 1)
-    for (let side = 0; side <= sides; side += 1) {
+  range(0, rows + 1).forEach((row) => {
+    range(0, sides + 1).forEach((side) => {
       const up = (row * Math.PI) / rows - Math.PI / 2;
       const out = around((side * 2 * Math.PI) / sides, Math.cos(up), Math.sin(up));
       solid.normals.push(...out);
       solid.positions.push(...out.map((value) => value / 2));
-      if (row === rows || side === sides) continue;
+      if (row === rows || side === sides) return;
       const first = row * (sides + 1) + side;
       const above = first + sides + 1;
       solid.indices.push(first, first + 1, above + 1, first, above + 1, above);
-    }
+    });
+  });
   return solid;
 }
 
@@ -160,10 +167,10 @@ export function numbersOfGlb(): Numbers {
     file(json) {
       const numbers = new Uint8Array(length);
       let place = 0;
-      for (const piece of pieces) {
+      pieces.forEach((piece) => {
         numbers.set(piece, place);
         place += piece.length;
-      }
+      });
       return glb({ ...json, buffers: [{ byteLength: length }], bufferViews, accessors }, numbers);
     },
   };

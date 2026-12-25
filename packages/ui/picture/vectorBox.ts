@@ -20,17 +20,18 @@ function shadows(sheet: Sheet, value: string, box: Box, radii: Radii): string {
   if (value === 'none') return '';
   let out = '';
   // The first shadow is the one on top
-  for (const layer of splitTop(value, ',').toReversed()) {
+  const layers = splitTop(value, ',').toReversed();
+  layers.forEach((layer) => {
     const parts = splitTop(layer, ' ');
     if (parts.includes('inset')) {
       sheet.skipped.add('Inset shadows');
-      continue;
+      return;
     }
     const paint = paintOf(parts.find((part) => Number.isNaN(Number.parseFloat(part))) ?? '');
     const [dx = 0, dy = 0, blur = 0, spread = 0] = parts
       .filter((part) => !Number.isNaN(Number.parseFloat(part)))
       .map(px);
-    if (paint === undefined) continue;
+    if (paint === undefined) return;
     const at = grow({ ...box, x: box.x + dx, y: box.y + dy }, spread);
     let filter = '';
     if (blur > 0) {
@@ -42,7 +43,7 @@ function shadows(sheet: Sheet, value: string, box: Box, radii: Radii): string {
       filter = ` filter="url(#${id})"`;
     }
     out += `${shape(at, inset(radii, -spread))} ${fill(paint)}${filter}/>`;
-  }
+  });
   return out;
 }
 
@@ -112,23 +113,23 @@ function backgroundImages(sheet: Sheet, cs: CSSStyleDeclaration, box: Box, radii
   let out = '';
   const sizes = splitTop(cs.backgroundSize, ',');
   const layers = splitTop(cs.backgroundImage, ',');
-  for (const [i, layer] of [...layers.entries()].toReversed()) {
+  [...layers.entries()].toReversed().forEach(([i, layer]) => {
     if (layer.startsWith('linear-gradient(')) {
       const id = linearGradient(sheet, layer, box);
       if (id === undefined) sheet.skipped.add('Some gradients');
       else out += `${shape(box, radii)} fill="url(#${id})"/>`;
-      continue;
+      return;
     }
     const url = /^url\("(?<url>.*)"\)$/u.exec(layer)?.groups?.['url'];
     const fit = FITS[sizes[i % sizes.length] ?? ''];
     if (url === undefined || fit === undefined) {
       sheet.skipped.add(url === undefined ? 'Some gradients' : 'Background images that repeat');
-      continue;
+      return;
     }
     const id = sheet.nextId();
     sheet.defs.push(`<clipPath id="${id}">${shape(box, radii)}/></clipPath>`);
     out += `<image x="${n(box.x)}" y="${n(box.y)}" width="${n(box.w)}" height="${n(box.h)}" preserveAspectRatio="${fit}" clip-path="url(#${id})" href="${imageRef(sheet, url)}"/>`;
-  }
+  });
   return out;
 }
 

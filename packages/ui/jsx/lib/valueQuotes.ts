@@ -21,8 +21,10 @@ const headOf = (value: string): string => {
 export function valueQuote(value: string, { at, count, text }: Beside): Quote | undefined {
   const own = headOf(value);
   let [before, after] = ['', ''];
+  // oxlint-disable-next-line no-restricted-syntax -- takes neighbors only until there are enough letters
   for (let i = at - 1; i >= 0 && before.length < AROUND; i -= 1)
     before = text(i).slice(-AROUND) + BETWEEN + before;
+  // oxlint-disable-next-line no-restricted-syntax -- as above, to the other side
   for (let i = at + 1; i < count && after.length < AROUND; i += 1)
     after += BETWEEN + text(i).slice(0, AROUND);
   return quoteAt(before + own + after, before.length, before.length + own.length);
@@ -51,25 +53,26 @@ export function seekValues<Where>(sought: readonly Sought<Where>[]): {
   found: () => (Where | undefined)[];
 } {
   const byText = new Map<string, number[]>();
-  for (const [i, { quote }] of sought.entries())
+  sought.forEach(({ quote }, i) => {
     byText.set(quote.text, [...(byText.get(quote.text) ?? []), i]);
+  });
   const best: (Found<Where> | undefined)[] = sought.map(() => undefined);
   return {
     offer(value, where, beside) {
       const asked = byText.get(headOf(value));
       if (asked === undefined) return;
       const here = valueQuote(value, beside());
-      for (const i of asked) {
+      asked.forEach((i) => {
         const one = sought[i];
-        if (one === undefined || !one.fits(where)) continue;
+        if (one === undefined || !one.fits(where)) return;
         const score = likeness(one.quote, here?.before ?? '', here?.after ?? '');
-        if (score === undefined) continue;
+        if (score === undefined) return;
         const [far, known] = [one.far(where), best[i]];
         const others = known === undefined ? 0 : known.others + 1;
         const isBetter =
           known === undefined || score > known.score || (score === known.score && far < known.far);
         best[i] = isBetter ? { where, score, far, others } : { ...known, others };
-      }
+      });
     },
     found: () =>
       sought.map(({ quote }, i) => {

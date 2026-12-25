@@ -1,6 +1,8 @@
 /** A microphone for the stories of `Recorder`: it gives levels and an empty file, and hears nothing. */
 import type { Capture, CaptureOptions } from '@soroe/ui/preact';
 
+import { range } from './range';
+
 /** A voice that says a few words, as levels from 0 to 1. */
 export const LEVELS: number[] = Array.from({ length: 96 }, (_, at) => {
   const word = Math.sin(at / 5) ** 2;
@@ -14,7 +16,9 @@ function silence(): Blob {
   const bytes = new Uint8Array(44 + rate).fill(128);
   const view = new DataView(bytes.buffer);
   const text = (at: number, word: string): void => {
-    for (let i = 0; i < word.length; i += 1) view.setUint8(at + i, word.codePointAt(i) ?? 0);
+    range(0, word.length).forEach((i) => {
+      view.setUint8(at + i, word.codePointAt(i) ?? 0);
+    });
   };
   text(0, 'RIFF');
   view.setUint32(4, 36 + rate, true);

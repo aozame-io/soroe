@@ -57,6 +57,7 @@ export const canRecord = (): boolean => hasMicrophone() && typeof MediaRecorder 
 export function levelOf(samples: Uint8Array): number {
   if (samples.length === 0) return 0;
   let sum = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every sample, many times a second
   for (const sample of samples) sum += ((sample - 128) / 128) ** 2;
   // A voice at a normal distance has a mean of about a quarter of the full range
   return Math.min(1, Math.sqrt(sum / samples.length) * 4);
@@ -65,13 +66,11 @@ export function levelOf(samples: Uint8Array): number {
 /** `count` bars for the whole of `levels`: each the loudest of its part. With fewer levels, as many bars. */
 export function barsOf(levels: readonly number[], count: number): number[] {
   if (levels.length <= count) return [...levels];
-  const bars: number[] = [];
-  for (let bar = 0; bar < count; bar += 1) {
+  return Array.from({ length: count }, (_, bar) => {
     const from = Math.floor((bar * levels.length) / count);
     const to = Math.max(from + 1, Math.floor(((bar + 1) * levels.length) / count));
-    bars.push(Math.max(...levels.slice(from, to)));
-  }
-  return bars;
+    return Math.max(...levels.slice(from, to));
+  });
 }
 
 const two = (n: number): string => String(n).padStart(2, '0');
@@ -160,13 +159,17 @@ export async function capture(options: CaptureOptions = {}): Promise<Capture> {
   const release = (): void => {
     isOver = true;
     // Else the browser goes on showing that the microphone is in use
-    for (const track of stream.getTracks()) track.stop();
+    stream.getTracks().forEach((track) => {
+      track.stop();
+    });
     unlisten();
   };
   const onEnded = (): void => {
     if (!isOver) options.onEnd?.();
   };
-  for (const track of stream.getTracks()) track.addEventListener('ended', onEnded);
+  stream.getTracks().forEach((track) => {
+    track.addEventListener('ended', onEnded);
+  });
   recorder.start();
 
   return {

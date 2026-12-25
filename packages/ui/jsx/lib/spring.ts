@@ -19,6 +19,7 @@ export function swing(
   seconds: number,
 ): Moving {
   let { at, speed } = from;
+  // oxlint-disable-next-line no-restricted-syntax -- each step moves on from where the one before ended
   for (let left = Math.min(seconds, LONGEST); left > 0; left -= STEP) {
     const step = Math.min(left, STEP);
     speed += (pull * (goal - at) - brake * speed) * step;

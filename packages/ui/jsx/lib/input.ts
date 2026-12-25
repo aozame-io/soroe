@@ -22,7 +22,9 @@ export function typeValue(input: HTMLInputElement, value: string): void {
 }
 
 export function tellChange(input: HTMLInputElement): void {
-  for (const type of ['input', 'change']) input.dispatchEvent(new Event(type, { bubbles: true }));
+  ['input', 'change'].forEach((type) => {
+    input.dispatchEvent(new Event(type, { bubbles: true }));
+  });
 }
 
 const kept = new WeakSet<HTMLInputElement>();

@@ -15,15 +15,15 @@ export function indexOf(
 ): string {
   const left = new Set(exportsOf(files.get('index.js') ?? ''));
   const lines: string[] = [];
-  for (const [file, js] of files) {
-    if (file === 'index.js' || isChunk(file)) continue;
+  files.forEach((js, file) => {
+    if (file === 'index.js' || isChunk(file)) return;
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from './${file}';`);
-  }
-  for (const { path, js } of shared) {
+  });
+  shared.forEach(({ path, js }) => {
     const names = exportsOf(js).filter((name) => left.delete(name));
     if (names.length > 0) lines.push(`export { ${names.join(', ')} } from '${path}';`);
-  }
+  });
   if (left.size > 0) throw new Error(`not in a file of its own: ${[...left].join(', ')}`);
   return `${lines.toSorted().join('\n')}\n`;
 }

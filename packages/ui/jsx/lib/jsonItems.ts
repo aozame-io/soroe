@@ -78,6 +78,7 @@ function holds({ id, node }: JsonItem, other: string): boolean {
 /** The item with an id. Only the items on the way to it are made. */
 export function itemWith(items: readonly JsonItem[], id: string | undefined): JsonItem | undefined {
   if (id === undefined) return undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- goes one level deeper each time
   for (let level: readonly JsonItem[] | undefined = items; level !== undefined;) {
     const own: JsonItem | undefined =
       level.find((item) => item.id === id) ?? level.find((item) => holds(item, id));
@@ -92,15 +93,19 @@ export function openedTo(items: readonly JsonItem[], levels: number, most: numbe
   const open: string[] = [];
   let shown = items.length;
   let level = items;
+  // oxlint-disable-next-line no-restricted-syntax -- each level is made from the one above
   for (let i = 0; i < levels && level.length > 0; i += 1) {
     const next: JsonItem[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- stops when more would be shown than allowed
     for (const item of level) {
       const inside = insideOf(item);
       if (inside === undefined) continue;
       shown += inside.length;
       if (shown > most) return open;
       open.push(item.id);
-      for (const one of inside) next.push(one);
+      inside.forEach((one) => {
+        next.push(one);
+      });
     }
     level = next;
   }
@@ -151,6 +156,7 @@ export function visitJson(root: JsonNode, visit: JsonVisit): void {
   // In a loop, as in json.ts: what is in each other may be deeper than calls can go
   type Level = { entries: readonly JsonEntry[]; id: string; next: number };
   const levels: Level[] = [{ entries: root.entries ?? [], id: '', next: 0 }];
+  // oxlint-disable-next-line no-restricted-syntax -- walks without recursion: a deep file must not overflow the stack
   for (let level = levels.at(-1); level !== undefined; level = levels.at(-1)) {
     const { entries, next: at } = level;
     const entry = entries[at];
@@ -169,11 +175,14 @@ export function visitJson(root: JsonNode, visit: JsonVisit): void {
 export function aroundOf(root: JsonNode, id: string): string[] {
   const around: string[] = [];
   let [entries, own] = [root.entries ?? [], ''];
-  for (const place of id.split('/').slice(1).map(Number)) {
-    if (own !== '') around.push(own);
-    if (entries.length > GROUP) around.push(groupId(own, place));
-    own = `${own}/${String(place)}`;
-    entries = entries[place]?.node.entries ?? [];
-  }
+  id.split('/')
+    .slice(1)
+    .map(Number)
+    .forEach((place) => {
+      if (own !== '') around.push(own);
+      if (entries.length > GROUP) around.push(groupId(own, place));
+      own = `${own}/${String(place)}`;
+      entries = entries[place]?.node.entries ?? [];
+    });
   return around;
 }

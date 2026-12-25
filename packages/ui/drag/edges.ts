@@ -19,6 +19,7 @@ const canScroll = (value: string): boolean => value === 'auto' || value === 'scr
 /** The boxes that scroll around an element, from the inside out, and the page. */
 function* scrollersOf(el: Element | null): Generator<[Element, Box]> {
   const page = document.scrollingElement;
+  // oxlint-disable-next-line no-restricted-syntax -- a generator: `yield` cannot be in a callback, and who asks may stop at the first box
   for (
     let box = el;
     box !== null && box !== page && box !== document.body;
@@ -33,6 +34,7 @@ function* scrollersOf(el: Element | null): Generator<[Element, Box]> {
 /** Scrolls by a part of a second, the innermost box that can. Returns whether something moved. */
 function scrollOnce(under: Element | null, { x, y }: Point, seconds: number): boolean {
   let [isDoneX, isDoneY] = [false, false];
+  // oxlint-disable-next-line no-restricted-syntax -- each box is measured only after the one inside it has scrolled
   for (const [el, box] of scrollersOf(under)) {
     const [left, top] = [el.scrollLeft, el.scrollTop];
     const by = (part: number): number => Math.sign(part) * Math.ceil(part ** 2 * FAST * seconds);

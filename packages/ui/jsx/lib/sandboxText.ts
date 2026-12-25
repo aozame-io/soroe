@@ -17,6 +17,7 @@ export function textOf(given: unknown, isQuoted: boolean): string {
   };
   const list = (count: number, at: (index: number) => string): string => {
     const parts: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- `at` uses up the room: stops when there is none left
     for (let i = 0; i < Math.min(count, ENTRIES); i += 1) {
       if (room <= 0) break;
       parts.push(at(i));

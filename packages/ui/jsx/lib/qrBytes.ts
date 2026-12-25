@@ -48,6 +48,7 @@ function dataBytes(written: Written, version: number, size: number): Uint8Array 
   const bytes = new Uint8Array(size);
   let at = 0;
   const put = ([value, length]: Bits): void => {
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every bit of the code
     for (let i = length - 1; i >= 0; i -= 1) {
       if (Math.floor(value / 2 ** i) % 2 === 1) {
         const place = Math.floor(at / 8);
@@ -58,16 +59,22 @@ function dataBytes(written: Written, version: number, size: number): Uint8Array 
   };
   put([written.mark, 4]);
   put([written.count, lengthBitsIn(written, version)]);
-  for (const bits of written.bits) put(bits);
+  written.bits.forEach((bits) => {
+    put(bits);
+  });
   // Up to four zeros end the text, then the byte is filled with zeros, and the rest with these two in turn
   const used = Math.ceil(Math.min(at + 4, size * 8) / 8);
-  for (let i = used; i < size; i += 1) bytes[i] = (i - used) % 2 === 0 ? 0xec : 0x11;
+  bytes.set(
+    bytes.subarray(used).map((_, i) => (i % 2 === 0 ? 0xec : 0x11)),
+    used,
+  );
   return bytes;
 }
 
 /** Powers of 2 and their logarithms in the field of 256 numbers that QR codes count in. */
 const POWERS = new Uint8Array(255);
 const LOGS = new Uint8Array(256);
+// oxlint-disable-next-line no-restricted-syntax -- each power comes from the one before
 for (let i = 0, value = 1; i < 255; i += 1) {
   POWERS[i] = value;
   LOGS[value] = i;
@@ -82,24 +89,33 @@ const times = (a: number, b: number): number =>
 function divisorOf(length: number): Uint8Array {
   const divisor = new Uint8Array(length);
   divisor[length - 1] = 1;
-  for (let power = 0; power < length; power += 1) {
-    for (let i = 0; i < length; i += 1) {
-      divisor[i] = times(divisor[i] ?? 0, POWERS[power] ?? 0) ^ (divisor[i + 1] ?? 0);
-    }
-  }
+  POWERS.subarray(0, length).forEach((power) => {
+    divisor.forEach((value, i) => {
+      divisor[i] = times(value, power) ^ (divisor[i + 1] ?? 0);
+    });
+  });
   return divisor;
 }
 
 /** What is left when the bytes are divided: the Reed-Solomon bytes that correct them. */
 function correctingBytes(data: Uint8Array, divisor: Uint8Array): Uint8Array {
   const rest = new Uint8Array(divisor.length);
-  for (const byte of data) {
+  data.forEach((byte) => {
     const factor = byte ^ (rest[0] ?? 0);
     rest.copyWithin(0, 1);
     rest[rest.length - 1] = 0;
-    for (const [i, value] of divisor.entries()) rest[i] = (rest[i] ?? 0) ^ times(value, factor);
-  }
+    divisor.forEach((value, i) => {
+      rest[i] = (rest[i] ?? 0) ^ times(value, factor);
+    });
+  });
   return rest;
+}
+
+/** The first byte of every hand, then the second of every hand, and so on. */
+function deal(hands: readonly Uint8Array[], length: number): number[] {
+  return Array.from({ length }, (_, i) =>
+    hands.filter((hand) => i < hand.length).map((hand) => hand[i] ?? 0),
+  ).flat();
 }
 
 /** Cuts the bytes into blocks, corrects each, and deals them out in turn: a stain then hits each a little. */
@@ -114,18 +130,7 @@ function inBlocks(data: Uint8Array, { all, blocks, correcting }: Room): Uint8Arr
   });
   const corrections = parts.map((part) => correctingBytes(part, divisor));
   const dealt = new Uint8Array(all);
-  let at = 0;
-  const deal = (hands: Uint8Array[], length: number): void => {
-    for (let i = 0; i < length; i += 1) {
-      for (const hand of hands) {
-        if (i >= hand.length) continue;
-        dealt[at] = hand[i] ?? 0;
-        at += 1;
-      }
-    }
-  };
-  deal(parts, short + 1);
-  deal(corrections, correcting);
+  dealt.set([...deal(parts, short + 1), ...deal(corrections, correcting)]);
   return dealt;
 }
 
@@ -137,14 +142,12 @@ export function qrBytes(text: string, least: QrLevel): QrBytes | undefined {
   const length = written.bits.reduce((sum, [, bits]) => sum + bits, 4);
   const isRoom = (version: number, level: QrLevel): boolean =>
     length + lengthBitsIn(written, version) <= roomIn(version, level).data * 8;
-  for (let version = 1; version <= LAST_VERSION; version += 1) {
-    if (!isRoom(version, least)) continue;
-    // A stronger level that needs no larger code costs nothing
-    const level =
-      LEVELS.slice(LEVELS.indexOf(least)).findLast((stronger) => isRoom(version, stronger)) ??
-      least;
-    const room = roomIn(version, level);
-    return { version, level, bytes: inBlocks(dataBytes(written, version, room.data), room) };
-  }
-  return undefined;
+  const versions = Array.from({ length: LAST_VERSION }, (_, i) => i + 1);
+  const version = versions.find((one) => isRoom(one, least));
+  if (version === undefined) return undefined;
+  // A stronger level that needs no larger code costs nothing
+  const level =
+    LEVELS.slice(LEVELS.indexOf(least)).findLast((stronger) => isRoom(version, stronger)) ?? least;
+  const room = roomIn(version, level);
+  return { version, level, bytes: inBlocks(dataBytes(written, version, room.data), room) };
 }

@@ -15,6 +15,7 @@ const SAMPLE_ROWS = 50;
 /** Where a cell without quotes ends: at a separator, at the end of the line or of the text. */
 function endOfCell(text: string, from: number, separator: number): number {
   let at = from;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every letter of the file
   for (; at < text.length; at += 1) {
     const code = text.codePointAt(at);
     if (code === separator || code === 10 || code === 13) break;
@@ -32,6 +33,7 @@ function rowsIn(text: string, separator: string, most = Infinity): string[][] {
   const between = separator.codePointAt(0) ?? 44;
   let row: string[] = [];
   let at = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a cell begins where the one before ended
   while (at < text.length && rows.length < most) {
     let cell = '';
     if (row.length === 0 && (text[at] === '\n' || text[at] === '\r')) {
@@ -40,6 +42,7 @@ function rowsIn(text: string, separator: string, most = Infinity): string[][] {
     }
     if (text[at] === '"') {
       at += 1;
+      // oxlint-disable-next-line no-restricted-syntax -- goes from quote to quote until one is not doubled
       for (;;) {
         const quote = text.indexOf('"', at);
         cell += text.slice(at, quote === -1 ? undefined : quote);
@@ -67,16 +70,16 @@ function rowsIn(text: string, separator: string, most = Infinity): string[][] {
 function separatorOf(text: string): string {
   const sample = text.slice(0, SAMPLE);
   let best = { separator: ',', score: 0 };
-  for (const separator of SEPARATORS) {
+  SEPARATORS.forEach((separator) => {
     const rows = rowsIn(sample, separator, SAMPLE_ROWS);
     // The sample may end in the middle of a row
     if (rows.length > 1 && rows.length < SAMPLE_ROWS && sample.length < text.length) rows.pop();
     const width = rows[0]?.length ?? 0;
-    if (width < 2) continue;
+    if (width < 2) return;
     const same = rows.filter(({ length }) => length === width).length / rows.length;
     const score = same + Math.min(width, 100) / 1000;
     if (score > best.score) best = { separator, score };
-  }
+  });
   return best.separator;
 }
 

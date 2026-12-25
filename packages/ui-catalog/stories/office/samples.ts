@@ -77,10 +77,10 @@ export function sampleXlsx({ sheets, styles = '', shared }: SampleBook): Uint8Ar
   if (shared !== undefined)
     files['xl/sharedStrings.xml'] =
       `${HEAD}<sst ${SHEETS}>${shared.map((text) => `<si>${text}</si>`).join('')}</sst>`;
-  for (const [at, { xml, links = [] }] of sheets.entries()) {
+  sheets.forEach(({ xml, links = [] }, at) => {
     files[`xl/${path(at)}`] = `${HEAD}<worksheet ${SHEETS}>${xml}</worksheet>`;
     if (links.length > 0) files[`xl/worksheets/_rels/sheet${at + 1}.xml.rels`] = relations(links);
-  }
+  });
   return zipOf(files);
 }
 

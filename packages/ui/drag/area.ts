@@ -37,6 +37,7 @@ const idOf = (el: Element): string => attribute(el, 'drag-list') || attribute(el
 
 /** Whether an element is one of these items, or in one of them. */
 const isInTaken = (el: Element, ids: readonly string[]): boolean => {
+  // oxlint-disable-next-line no-restricted-syntax -- walks outward from item to item
   for (let item = el.closest(ITEM); item !== null; item = item.parentElement?.closest(ITEM) ?? null)
     if (ids.includes(attribute(item, 'drag-item'))) return true;
   return false;
@@ -68,6 +69,7 @@ export function dragArea(root: HTMLElement, options: () => DragOptions): DragAre
   /** The item that goes when this one is taken: a selected one that it is in takes it along. */
   const leadOf = (item: HTMLElement): HTMLElement => {
     const ids = idsWith(item);
+    // oxlint-disable-next-line no-restricted-syntax -- walks outward from parent to parent
     for (
       let one: Element | null = item;
       one !== null && root.contains(one);

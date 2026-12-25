@@ -67,7 +67,9 @@ export function openCamera(ask: CameraAsk): Promise<MediaStream> {
 
 /** The light of the camera goes out. */
 export function closeCamera(stream: MediaStream | undefined): void {
-  for (const track of stream?.getTracks() ?? []) track.stop();
+  (stream?.getTracks() ?? []).forEach((track) => {
+    track.stop();
+  });
 }
 
 /** The names of all cameras. The browser tells them only once one was allowed. */

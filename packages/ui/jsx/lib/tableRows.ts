@@ -127,10 +127,10 @@ export function valuesOf<Row>(
   locale?: string,
 ): string[] {
   const all = new Set<string>();
-  for (const row of rows) {
+  rows.forEach((row) => {
     const cell = value(row);
     if (!isEmpty(cell)) all.add(String(cell));
-  }
+  });
   const compare = comparer(locale);
   return [...all].toSorted(compare);
 }

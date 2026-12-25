@@ -60,6 +60,7 @@ export function useChatList(
       // The effects of what is inside a message run before its own, so it is not known yet
       isFromBefore: (inside) => {
         if (!isAboveNewest(inside)) return false;
+        // oxlint-disable-next-line no-restricted-syntax -- walks from parent to parent
         for (let at: Element | null = inside; at !== null; at = at.parentElement)
           if (knownRef.current.has(at)) return false;
         return true;

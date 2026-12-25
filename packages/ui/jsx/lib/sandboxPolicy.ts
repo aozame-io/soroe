@@ -25,9 +25,10 @@ const ORIGIN = /^(?:https?|wss?):\/\/(?:\*\.)?[\w.-]+(?::(?:\d+|\*))?$/iu;
 function sourcesOf(network: CodeAllow['network']): string[] {
   if (network === true) return ['*'];
   if (network === undefined || network === false) return [];
-  for (const origin of network)
+  network.forEach((origin) => {
     if (!ORIGIN.test(origin))
       throw new TypeError(`allow.network takes origins such as https://api.example.com: ${origin}`);
+  });
   return [...network];
 }
 

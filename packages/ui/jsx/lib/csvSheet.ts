@@ -8,6 +8,7 @@ export type CsvSheet = { columns: SheetColumn[]; rows: string[][] };
 /** The name of a column without a title, as spreadsheets have it: A, B … Z, AA, AB. */
 export function columnLetters(index: number): string {
   let [left, name] = [index + 1, ''];
+  // oxlint-disable-next-line no-restricted-syntax -- a letter at a time: how many there are is known when nothing is left
   while (left > 0) {
     left -= 1;
     name = String.fromCodePoint(65 + (left % 26)) + name;
@@ -41,16 +42,17 @@ type Measured = { letters: number; numbers: boolean; texts: boolean };
  */
 function measured(rows: readonly (readonly string[])[]): Measured[] {
   const columns: Measured[] = [];
-  for (const [at, row] of rows.entries())
-    for (const [i, cell] of row.entries()) {
+  rows.forEach((row, at) => {
+    row.forEach((cell, i) => {
       const column = columns[i] ?? { letters: 0, numbers: false, texts: false };
       columns[i] = column;
-      if (cell === '') continue;
+      if (cell === '') return;
       if (at < MEASURED) column.letters = Math.max(column.letters, lettersIn(cell));
-      if (column.texts) continue;
+      if (column.texts) return;
       if (numberIn(cell) === undefined) column.texts = true;
       else column.numbers = true;
-    }
+    });
+  });
   return columns;
 }
 

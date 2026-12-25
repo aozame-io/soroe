@@ -117,14 +117,17 @@ export function createBoard(told: Told, layer: Surface) {
     lastErased = to;
     // A fast move skips places
     const steps = Math.ceil(distance(from, to) / sized(ERASER / 2)) || 1;
-    for (let i = 0; i <= steps; i += 1) {
-      const x = from.x + ((to.x - from.x) * i) / steps;
-      const y = from.y + ((to.y - from.y) * i) / steps;
-      for (const shape of drawing().now) {
-        const offset = layer.offsetOf(shape);
-        if (touches(shape, { x: x - offset.x, y: y - offset.y }, sized(ERASER))) erased?.add(shape);
-      }
-    }
+    const passed = Array.from({ length: steps + 1 }, (_, i) => ({
+      x: from.x + ((to.x - from.x) * i) / steps,
+      y: from.y + ((to.y - from.y) * i) / steps,
+    }));
+    drawing().now.forEach((shape) => {
+      const offset = layer.offsetOf(shape);
+      const isHit = passed.some(({ x, y }) =>
+        touches(shape, { x: x - offset.x, y: y - offset.y }, sized(ERASER)),
+      );
+      if (isHit) erased?.add(shape);
+    });
     draw();
   };
   const drawTo = (p: Point, shift: boolean): void => {

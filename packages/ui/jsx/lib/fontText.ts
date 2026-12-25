@@ -21,6 +21,7 @@ export function groupCharacters(characters: readonly number[]): FontGroup[] {
     { id: 'other', test: /^/u, characters: [] },
   ];
   let last: (typeof groups)[number] | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every character of the font, up to tens of thousands
   for (const code of characters) {
     const text = String.fromCodePoint(code);
     // Most are of the same script as the one before

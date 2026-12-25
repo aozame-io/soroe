@@ -28,13 +28,8 @@ function parse(tag: string): Intl.Locale | undefined {
  */
 export function browserLanguage(wanted: readonly string[]): string {
   const offered = Object.keys(LOCALES).map((tag) => parse(tag));
-  for (const tag of wanted) {
-    const want = parse(tag);
-    const found = offered.find(
-      (locale) =>
-        want !== undefined && locale?.language === want.language && locale.script === want.script,
-    );
-    if (found !== undefined) return found.language;
-  }
-  return 'en';
+  const isOffered = (want: Intl.Locale | undefined): boolean =>
+    want !== undefined &&
+    offered.some((own) => own?.language === want.language && own.script === want.script);
+  return wanted.map((tag) => parse(tag)).find(isOffered)?.language ?? 'en';
 }

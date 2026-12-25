@@ -18,8 +18,9 @@ afterAll(() => pages.close());
 describe.each(FRAMEWORKS)('%s', (framework) => {
   const data = () => pages.read('#data > output:last-child');
   const press = async (...keys: Parameters<typeof view.press>[0][]) => {
+    // oxlint-disable-next-line no-restricted-syntax -- キーは順に押す
     for (const key of keys) {
-      // oxlint-disable-next-line no-await-in-loop -- キーは順に押す
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await view.press(key);
       // oxlint-disable-next-line no-await-in-loop -- 同上
       await data();

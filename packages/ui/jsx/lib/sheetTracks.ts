@@ -37,6 +37,7 @@ export function tracksOf(count: number, size: number | ((index: number) => numbe
     };
   }
   const starts = new Float64Array(count + 1);
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every row of the sheet, up to a million
   for (let i = 0; i < count; i += 1) starts[i + 1] = (starts[i] ?? 0) + sizeOf(size(i));
   const start = (index: number): number => starts[index] ?? 0;
   return {
@@ -46,6 +47,7 @@ export function tracksOf(count: number, size: number | ((index: number) => numbe
     size: (index) => start(index + 1) - start(index),
     find: (place) => {
       let [low, high] = [0, last];
+      // oxlint-disable-next-line no-restricted-syntax -- halves the range each time: runs on every scroll
       while (low < high) {
         const middle = Math.ceil((low + high) / 2);
         if (start(middle) <= place) low = middle;
@@ -89,6 +91,7 @@ export const mergeAt = (
  */
 function shownIn(tracks: Tracks, [from, to]: Span, starts: readonly number[]): number[] {
   const shown = new Set(starts);
+  // oxlint-disable-next-line no-restricted-syntax -- jumps over the hidden rows
   for (let at = from; at < to;) {
     if (tracks.size(at) > 0) shown.add(at);
     at = Math.max(at + 1, tracks.find(tracks.start(at + 1)));

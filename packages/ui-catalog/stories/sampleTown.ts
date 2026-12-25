@@ -4,6 +4,8 @@
  */
 import type { MapStyle } from '@soroe/street-map/preact';
 
+import { range } from './range';
+
 const [LATITUDE, LONGITUDE] = [30, 160];
 const DEGREE = 111_195;
 
@@ -62,7 +64,7 @@ function town(): Shape[] {
     box('park', -5 * BLOCK, BLOCK, 3 * BLOCK, 3 * BLOCK),
     box('water', -4.5 * BLOCK, 1.7 * BLOCK, BLOCK, 0.8 * BLOCK),
   );
-  for (let index = -BLOCKS; index <= BLOCKS; index += 1) {
+  range(-BLOCKS, BLOCKS + 1).forEach((index) => {
     const kind = index % 4 === 0 ? 'road' : 'street';
     shapes.push(
       line(kind, [
@@ -77,7 +79,7 @@ function town(): Shape[] {
           [end, index * BLOCK],
         ]),
       );
-  }
+  });
   shapes.push(
     line('rail', [
       [-2400, 210],
@@ -86,10 +88,10 @@ function town(): Shape[] {
       [2400, 260],
     ]),
   );
-  for (let column = -BLOCKS; column < BLOCKS; column += 1)
-    for (let row = -BLOCKS; row < BLOCKS; row += 1) {
-      if (isPark(column, row)) continue;
-      for (let part = 0; part < 4; part += 1) {
+  range(-BLOCKS, BLOCKS).forEach((column) => {
+    range(-BLOCKS, BLOCKS).forEach((row) => {
+      if (isPark(column, row)) return;
+      range(0, 4).forEach((part) => {
         const seed = column * 97 + row * 13 + part * 7 + 1000;
         const [x, y] = [
           column * BLOCK + 14 + (part % 2) * 54,
@@ -98,8 +100,9 @@ function town(): Shape[] {
         const [width, height] = [26 + chance(seed) * 20, 26 + chance(seed + 0.5) * 20];
         if (chance(seed + 0.25) > 0.12 && !isWet(y + 20, x + 20) && Math.abs(y + 10 - 40) > 45)
           shapes.push(box('building', x, y, width, height));
-      }
-    }
+      });
+    });
+  });
   shapes.push(box('station', -70, 8, 140, 44));
   return shapes;
 }

@@ -68,7 +68,9 @@ export function holdPick(own: HTMLElement, { onPoint, onPick, onCancel }: GuideP
   // On the window: before every listener of the app
   const until = new AbortController();
   const how = { capture: true, passive: false, signal: until.signal };
-  for (const type of SWALLOWED) addEventListener(type, swallow, how);
+  SWALLOWED.forEach((type) => {
+    addEventListener(type, swallow, how);
+  });
   addEventListener('click', onClick, how);
   addEventListener('pointerover', onLook, how);
   addEventListener('focusin', onLook, how);
@@ -87,6 +89,7 @@ const inOneLine = (text: string): string => text.replaceAll(/\s+/gu, ' ').trim()
 function startOfText(el: Element): string {
   const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   let start = '';
+  // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node, only until there are enough letters
   while (start.length < ENOUGH && texts.nextNode() !== null)
     start = `${start}${texts.currentNode.textContent ?? ''}`.replaceAll(/\s+/gu, ' ').trimStart();
   return start.slice(0, ENOUGH).trim();

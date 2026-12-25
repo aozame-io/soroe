@@ -144,8 +144,9 @@ describe('the sandbox', () => {
       storage: 'refused',
       webrtc: 'undefined',
     });
+    // oxlint-disable-next-line no-restricted-syntax -- one after the other: they ask the same site
     for (const html of [undefined, '']) {
-      // oxlint-disable-next-line no-await-in-loop -- one after the other: they ask the same site
+      // oxlint-disable-next-line no-await-in-loop -- as above
       const { result } = await run(code, {
         ...(html === undefined ? {} : { html }),
         allow: other,
@@ -238,8 +239,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   const click = (): Promise<unknown> =>
     view.evaluate(`document.querySelector('#code button').click()`);
   const until = async <T>(script: string, is: (value: T) => boolean): Promise<T> => {
+    // oxlint-disable-next-line no-restricted-syntax -- 描かれるまで順に待つ
     for (let i = 0; i < 100; i += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- 描かれるまで順に待つ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const value = await view.evaluate<T>(script);
       if (is(value)) return value;
       // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -279,8 +281,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
       `codeGallery.setProps({ html: '<button>go</button>', code: 'setTimeout(() => console.log(innerWidth > 100), 50)' })`,
     );
     await pages.read('#code > output');
+    // oxlint-disable-next-line no-restricted-syntax -- one run after the other
     for (let i = 0; i < 2; i += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- one run after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await click();
       // oxlint-disable-next-line no-await-in-loop -- the same
       await until<string>(

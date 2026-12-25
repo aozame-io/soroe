@@ -119,9 +119,9 @@ export function holdEditor({ home, panel, ring }: EditorParts, events: EditorEve
 
 /** Writes the step into the fields. One that says it already is left alone: somebody is typing in it. */
 export function fillIn(panel: HTMLElement, values: Record<string, string | undefined>): void {
-  for (const field of panel.querySelectorAll('input, select, textarea')) {
-    if (!isControl(field)) continue;
+  panel.querySelectorAll('input, select, textarea').forEach((field) => {
+    if (!isControl(field)) return;
     const value = values[field.name] ?? '';
     if (field.value !== value) field.value = value;
-  }
+  });
 }

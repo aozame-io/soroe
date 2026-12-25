@@ -10,11 +10,11 @@ function onOneLine(element: Element): boolean {
   range.selectNodeContents(element);
   let top = -Infinity;
   let bottom = Infinity;
-  for (const rect of range.getClientRects()) {
-    if (rect.width === 0) continue;
+  [...range.getClientRects()].forEach((rect) => {
+    if (rect.width === 0) return;
     top = Math.max(top, rect.top);
     bottom = Math.min(bottom, rect.bottom);
-  }
+  });
   return top !== -Infinity && top < bottom;
 }
 
@@ -39,10 +39,12 @@ export function oneLine(): { filter: (node: Node) => boolean; onCloneNode: (copy
     onCloneNode: (copy) => {
       const texts = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
       let at = 0;
+      // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
       while (texts.nextNode()) {
         const { textContent: text, parentElement } = texts.currentNode;
         // A few elements are copied as something else, with text that the page does not have
         let found = at;
+        // oxlint-disable-next-line no-restricted-syntax -- goes on from the last text that was found
         while (found < seen.length && seen[found]?.text !== text) found += 1;
         if (found === seen.length) continue;
         at = found + 1;

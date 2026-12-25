@@ -130,7 +130,9 @@ export function frameLink<
     if (ranIn !== page) ran = new Set();
     ranIn = page;
     const codes = (wanted.scripts ?? []).map(({ code }) => code).filter((code) => !ran.has(code));
-    for (const code of codes) ran.add(code);
+    codes.forEach((code) => {
+      ran.add(code);
+    });
     return codes;
   };
   const inject = (): void => {
@@ -141,14 +143,19 @@ export function frameLink<
     if (page !== undefined) {
       putStyle(page, 'theme', theme);
       putStyle(page, 'css', css);
-      if (view !== null && view !== undefined) for (const code of toRun(page)) runIn(view, code);
+      if (view !== null && view !== undefined)
+        toRun(page).forEach((code) => {
+          runIn(view, code);
+        });
       return;
     }
     // A page that cannot be read is asked, once it has said hello. What it does not take, it refuses
     if (session === undefined) return;
     if (theme !== undefined) void quietly(ask(INJECT.theme, theme));
     if (css !== undefined) void quietly(ask(INJECT.css, css));
-    for (const code of toRun(session)) void quietly(ask(INJECT.run, code));
+    toRun(session).forEach((code) => {
+      void quietly(ask(INJECT.run, code));
+    });
   };
   const calls = callsOver(options, (data) => {
     const height = frameHeight(data['height']);

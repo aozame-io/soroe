@@ -75,13 +75,15 @@ export function drawGaps(marks: HTMLElement, scale: number, from: Element, to: E
     areaNode(to.getBoundingClientRect()),
     ...lines.map((line) => lineNode(line, k)),
   );
-  for (const line of lines.filter(({ dashed }) => dashed !== true)) {
-    const down = line.from.x === line.to.x;
-    const x = (line.from.x + line.to.x) / 2;
-    const y = (line.from.y + line.to.y) / 2;
-    addLabel(marks, scale, px(lengthOf(line)), {
-      x: x + (down ? 4 * k : -8 * k),
-      y: y + (down ? -8 * k : 4 * k),
+  lines
+    .filter(({ dashed }) => dashed !== true)
+    .forEach((line) => {
+      const down = line.from.x === line.to.x;
+      const x = (line.from.x + line.to.x) / 2;
+      const y = (line.from.y + line.to.y) / 2;
+      addLabel(marks, scale, px(lengthOf(line)), {
+        x: x + (down ? 4 * k : -8 * k),
+        y: y + (down ? -8 * k : 4 * k),
+      });
     });
-  }
 }

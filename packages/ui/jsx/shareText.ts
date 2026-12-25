@@ -39,7 +39,7 @@ const HALF_WORD = new RegExp(`\\s(?:(?!${WIDE.source})\\S)+$`, 'u');
 export function linesOf(text: string, width: number): number {
   let lines = 1;
   let used = 0;
-  for (const [piece] of text.matchAll(PIECES)) {
+  [...text.matchAll(PIECES)].forEach(([piece]) => {
     // The space at the end of a line takes no room
     const needs = widthOf(lettersOf(piece.trimEnd()));
     if (used > 0 && used + needs > width) {
@@ -49,7 +49,7 @@ export function linesOf(text: string, width: number): number {
     // A word that is longer than a line breaks inside
     if (needs > width) lines += Math.ceil(needs / width) - 1;
     used = needs > width ? needs % width : used + widthOf(lettersOf(piece));
-  }
+  });
   return lines;
 }
 
@@ -77,6 +77,7 @@ export function fitText(text: string, width: number, steps: readonly [Step, ...S
     return `${whole.trimEnd()}…`;
   };
   let [fits, tooLong] = [0, letters.length];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the range each time: every try measures the text
   while (tooLong - fits > 1) {
     const middle = Math.floor((fits + tooLong) / 2);
     if (isIn(cut(middle), last)) fits = middle;

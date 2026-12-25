@@ -108,9 +108,9 @@ export function createLayer(within?: HTMLElement): Surface {
   const place = (): void => {
     if (watching !== undefined && within === undefined && host.parentNode !== home()) raise();
     cover();
-    for (const [shape, picture] of drawn) {
+    drawn.forEach((picture, shape) => {
       const anchor = anchors.get(shape);
-      if (anchor === undefined) continue; // still being drawn
+      if (anchor === undefined) return; // still being drawn
       const { el } = anchor;
       // An element that was drawn anew is another one: the shape stays where it was last
       if (el.isConnected) {
@@ -123,7 +123,7 @@ export function createLayer(within?: HTMLElement): Surface {
       }
       const { x, y } = anchor.offset;
       picture.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    }
+    });
   };
   const later = (): void => {
     cancelAnimationFrame(frame);
@@ -176,17 +176,17 @@ export function createLayer(within?: HTMLElement): Surface {
     },
     draw(shapes, draft) {
       const wanted = new Set(draft === undefined ? shapes : [...shapes, draft]);
-      for (const [shape, picture] of drawn) {
-        if (wanted.has(shape)) continue;
+      drawn.forEach((picture, shape) => {
+        if (wanted.has(shape)) return;
         picture.remove();
         drawn.delete(shape);
-      }
-      for (const shape of wanted) {
+      });
+      wanted.forEach((shape) => {
         const picture = drawn.get(shape) ?? drawShape(shape, sized(2));
         drawn.set(shape, picture);
         if (shape !== draft && !anchors.has(shape)) anchors.set(shape, anchorTo(shape));
         if (!picture.isConnected) board.append(picture);
-      }
+      });
       place();
     },
     offsetOf: (shape) => anchors.get(shape)?.offset ?? { x: 0, y: 0 },

@@ -28,7 +28,7 @@ export async function listIcons(): Promise<ListedIcon[]> {
   const icons: ListedIcon[] = [];
   const entries =
     /^\/\/ (?<group>.+)$|^\/\*\* (?<words>.+) \*\/\nexport const (?<name>\w+): Icon = \(props\) => svg\(d\.(?<key>\w+), props(?:, false, s\.\k<key>)?\);$/gmu;
-  for (const { groups } of source.matchAll(entries)) {
+  [...source.matchAll(entries)].forEach(({ groups }) => {
     const { name, words, key } = groups ?? {};
     if (name === undefined || words === undefined || key === undefined) {
       group = groups?.['group'] ?? group;
@@ -36,7 +36,7 @@ export async function listIcons(): Promise<ListedIcon[]> {
       const d = paths.get(key) ?? '';
       icons.push({ name, group, words, d, solid: filled.get(key) ?? d });
     }
-  }
+  });
   return icons;
 }
 

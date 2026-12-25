@@ -60,6 +60,7 @@ function linesOf(node: Text): Line[] {
   const lines: Line[] = [];
   let line: Line | undefined;
   let at = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- asks the page for the box of every letter, and the boxes make up the lines in order
   for (const letter of node.data) {
     range.setStart(node, at);
     at += letter.length;
@@ -91,14 +92,14 @@ export function textOf(sheet: Sheet, node: Text, cs: CSSStyleDeclaration): strin
   const font = fontOf(cs, sheet);
   const { ascent } = metrics(cs);
   let out = '';
-  for (const line of linesOf(node)) {
+  linesOf(node).forEach((line) => {
     const text = transformed(line.text, cs.textTransform).replace(/\s+$/u, '');
-    if (text === '') continue;
+    if (text === '') return;
     // Right-to-left letters start at the right end; other text in a right-to-left box is as anywhere
     const rtl = RTL.test(text);
     const x = (rtl ? line.right : line.left) - sheet.left;
     out += `<text x="${n(x)}" y="${n(line.top + ascent - sheet.top)}"${rtl ? ' direction="rtl"' : ''} ${font} xml:space="preserve">${esc(text)}</text>`;
-  }
+  });
   return out;
 }
 
@@ -160,6 +161,7 @@ export function markerOf(
   // Inside the box, the marker stands right before the first letter
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   let first = walker.nextNode();
+  // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
   while (first !== null && (first.nodeValue ?? '').trim() === '') first = walker.nextNode();
   const [line] = first instanceof Text ? linesOf(first) : [];
   if (line === undefined) return labelOf(sheet, mark, cs, { x: left, middle });

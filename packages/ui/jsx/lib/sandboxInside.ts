@@ -35,9 +35,10 @@ export function codeInside(
     // No Content-Security-Policy holds back WebRTC, so a list of origins would not hold either. No
     // other window is in reach to take it from, and none can run scripts (`pageHead`)
     if (!isOpen)
-      for (const name of Object.getOwnPropertyNames(globalThis))
+      Object.getOwnPropertyNames(globalThis).forEach((name) => {
         if (name.includes('RTC'))
           Object.defineProperty(globalThis, name, { value: undefined, configurable: true });
+      });
   }
 
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- nothing outside of codeInside goes along
@@ -130,9 +131,9 @@ export function codeInside(
   });
 
   // Safari says only `Script error.` of what is thrown in these, so it is caught here
-  for (const name of ['setTimeout', 'setInterval', 'queueMicrotask', 'requestAnimationFrame']) {
+  ['setTimeout', 'setInterval', 'queueMicrotask', 'requestAnimationFrame'].forEach((name) => {
     const real: unknown = Reflect.get(globalThis, name);
-    if (typeof real !== 'function') continue;
+    if (typeof real !== 'function') return;
     const caught = (call: unknown, ...rest: unknown[]): unknown => {
       if (typeof call !== 'function') return Reflect.apply(real, globalThis, [call, ...rest]);
       const safe = (...given: unknown[]): void => {
@@ -145,7 +146,7 @@ export function codeInside(
       return Reflect.apply(real, globalThis, [safe, ...rest]);
     };
     Object.assign(globalThis, { [name]: caught });
-  }
+  });
 
   const run = async ({ code, values, maxLines }: Order): Promise<void> => {
     left = maxLines;

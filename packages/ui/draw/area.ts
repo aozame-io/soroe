@@ -75,18 +75,18 @@ function createArea(area: HTMLElement, name: () => string): Surface & { stop: ()
     },
     draw(shapes, draft) {
       const wanted = new Set(draft === undefined ? shapes : [...shapes, draft]);
-      for (const [shape, picture] of drawn) {
-        if (wanted.has(shape)) continue;
+      drawn.forEach((picture, shape) => {
+        if (wanted.has(shape)) return;
         picture.remove();
         drawn.delete(shape);
-      }
-      for (const shape of wanted) {
-        if (drawn.has(shape)) continue;
+      });
+      wanted.forEach((shape) => {
+        if (drawn.has(shape)) return;
         // Relative to the line, not to the screen: the same drawing looks the same everywhere
         const picture = drawShape(shape, HALO);
         drawn.set(shape, picture);
         board.append(picture);
-      }
+      });
     },
     offsetOf: () => ({ x: 0, y: 0 }),
     stop() {

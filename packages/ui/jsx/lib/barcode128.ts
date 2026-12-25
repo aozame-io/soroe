@@ -38,27 +38,29 @@ function shortest(text: string): { set: SetName; values: number[] } {
   // From the end: how many values the rest takes in each set, and in which set it goes on
   const lengths = Array.from({ length: text.length + 1 }, () => ({ A: 0, B: 0, C: 0 }));
   const ways = Array.from({ length: text.length }, (): Partial<Record<SetName, Way>> => ({}));
+  // oxlint-disable-next-line no-restricted-syntax -- from the end: every place builds on the ones after it
   for (let at = text.length - 1; at >= 0; at -= 1) {
-    for (const set of SETS) {
+    SETS.forEach((set) => {
       const value = valueAt(text, at, set);
       const rest = lengths[at + (set === 'C' ? 2 : 1)];
       const here = lengths[at];
-      if (here === undefined) continue;
+      if (here === undefined) return;
       here[set] = Infinity;
-      if (value === undefined || rest === undefined) continue;
-      for (const next of SETS) {
+      if (value === undefined || rest === undefined) return;
+      SETS.forEach((next) => {
         const isSame = next === set || at + (set === 'C' ? 2 : 1) >= text.length;
         const length = rest[next] + (isSame ? 1 : 2);
-        if (length >= here[set]) continue;
+        if (length >= here[set]) return;
         here[set] = length;
         const way = ways[at];
         if (way) way[set] = { values: isSame ? [value] : [value, SWITCH[next]], next };
-      }
-    }
+      });
+    });
   }
   const first = lengths[0] ?? { A: 0, B: 0, C: 0 };
   const start = SETS.reduce((best, set) => (first[set] < first[best] ? set : best), 'B');
   const values: number[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- how far a step goes, one letter or two, is in the way itself
   for (let at = 0, set = start; at < text.length;) {
     const way = ways[at]?.[set];
     if (way === undefined) break;

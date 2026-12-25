@@ -38,6 +38,7 @@ export async function readFile(
   tell();
   const reader = response.body.getReader();
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- each piece comes after the one before
     for (;;) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- each piece comes after the one before
       const { done, value } = await reader.read();

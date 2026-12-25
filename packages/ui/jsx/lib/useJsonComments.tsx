@@ -46,14 +46,14 @@ export function useJsonComments(comments: Comments<JsonPlace> | undefined, file:
   const pins = useMemo(() => {
     if (threads === undefined) return undefined;
     const own = new Map<string, ReactNode>();
-    for (const thread of threads) {
+    threads.forEach((thread) => {
       const spot = located?.get(thread.id);
       const isChosen = thread.id === selected;
-      if (typeof spot !== 'object' || (thread.resolved === true && !isChosen)) continue;
+      if (typeof spot !== 'object' || (thread.resolved === true && !isChosen)) return;
       // One mark for a value: that of the chosen thread, else of the first. The list has the others beside it
       if (isChosen || !own.has(spot.id))
         own.set(spot.id, <CommentPin thread={thread} state={state} />);
-    }
+    });
     return own;
   }, [threads, located, state, selected]);
 

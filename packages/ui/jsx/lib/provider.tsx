@@ -114,9 +114,13 @@ export function UiProvider({
   useEffect(() => {
     if (!isOutermost || style === undefined) return undefined;
     const page = document.documentElement.style;
-    for (const [name, value] of Object.entries(style)) page.setProperty(name, value);
+    Object.entries(style).forEach(([name, value]) => {
+      page.setProperty(name, value);
+    });
     return () => {
-      for (const name of Object.keys(style)) page.removeProperty(name);
+      Object.keys(style).forEach((name) => {
+        page.removeProperty(name);
+      });
     };
   }, [isOutermost, style]);
   const follow = (e: LinkClick & Pick<MouseEvent, 'defaultPrevented' | 'preventDefault'>): void => {

@@ -58,9 +58,13 @@ export function holdTooltip(anchor: HTMLElement, where: Where = ABOVE): () => vo
     focusout: hide,
     click: hide,
   };
-  for (const [type, run] of Object.entries(listeners)) anchor.addEventListener(type, run);
+  Object.entries(listeners).forEach(([type, run]) => {
+    anchor.addEventListener(type, run);
+  });
   return () => {
-    for (const [type, run] of Object.entries(listeners)) anchor.removeEventListener(type, run);
+    Object.entries(listeners).forEach(([type, run]) => {
+      anchor.removeEventListener(type, run);
+    });
     hide();
   };
 }

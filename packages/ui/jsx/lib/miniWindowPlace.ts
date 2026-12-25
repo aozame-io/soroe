@@ -33,7 +33,9 @@ export function useOnScreen(slot: HTMLElement | undefined): boolean {
 }
 
 function clear(box: HTMLElement): void {
-  for (const one of ['top', 'left', 'width', 'height']) box.style.removeProperty(one);
+  ['top', 'left', 'width', 'height'].forEach((one) => {
+    box.style.removeProperty(one);
+  });
 }
 
 function follow(box: HTMLElement, slot: HTMLElement): () => void {

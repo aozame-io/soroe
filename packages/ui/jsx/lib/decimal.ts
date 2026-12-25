@@ -21,6 +21,7 @@ function make(digits: bigint, scale: number): Decimal {
   if (digits === 0n) return ZERO;
   if (scale < 0) return { digits: digits * pow10(-scale), scale: 0 };
   let [d, s] = [digits, scale];
+  // oxlint-disable-next-line no-restricted-syntax -- takes off one zero at a time while there are any
   while (s > 0 && d % 10n === 0n) [d, s] = [d / 10n, s - 1];
   return { digits: d, scale: s };
 }

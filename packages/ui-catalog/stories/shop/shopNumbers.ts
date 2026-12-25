@@ -70,10 +70,10 @@ export function split(total: number, shares: readonly number[]): number[] {
 /** Orders by weekday, Monday first, and by hour. */
 export function byHour(period: Period, hours: readonly number[]): number[][] {
   const week = Array.from({ length: 7 }, () => 0);
-  for (const day of daysOf(period)) {
+  daysOf(period).forEach((day) => {
     const weekday = (day + 3) % 7;
     week[weekday] = (week[weekday] ?? 0) + ordersOn(day);
-  }
+  });
   const weights = hours.map(
     (hour) => 0.3 + 2 * Math.exp(-((hour - 12) ** 2) / 3) + 1.6 * Math.exp(-((hour - 19) ** 2) / 4),
   );

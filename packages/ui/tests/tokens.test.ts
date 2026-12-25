@@ -88,13 +88,13 @@ describe('sizes', () => {
   });
 
   test('scales go up', () => {
-    for (const group of ['text', 'weight', 'space', 'icon', 'control', 'layer'] as const) {
+    (['text', 'weight', 'space', 'icon', 'control', 'layer'] as const).forEach((group) => {
       // The fill, the style and the ends of the icons are no sizes
       const sizes = Object.keys(TOKENS[group])
         .filter((n) => !/^--soroe-icon-(?:tone|solid|cap|join)$/u.test(n))
         .map((n) => Number.parseInt(all.light.get(n) ?? '', 10));
       expect(sizes).toEqual(sizes.toSorted((a, b) => a - b));
-    }
+    });
   });
 });
 
@@ -210,12 +210,12 @@ describe('phones', () => {
     expect(entry.indexOf('tokens/touch.css')).toBeGreaterThan(entry.indexOf('tokens/purpose.css'));
     const [coarse] = parseBlocks(await read('touch.css'));
     const [sizes] = parseBlocks(purpose);
-    for (const size of ['s', 'm', 'l', 'xl']) {
+    ['s', 'm', 'l', 'xl'].forEach((size) => {
       const name = `--soroe-control-${size}`;
       expect(Number.parseInt(coarse?.vars.get(name) ?? '', 10)).toBeGreaterThan(
         Number.parseInt(sizes?.vars.get(name) ?? '', 10),
       );
-    }
+    });
   });
 
   test('where lines go from right to left, the covered sides of the device change places', async () => {
