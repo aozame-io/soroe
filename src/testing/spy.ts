@@ -92,14 +92,14 @@ function watch<M extends MockInstance>(mock: M): M {
 }
 
 function notify(mock: MockInstance, args: unknown[]): void {
-  for (const listener of listeners) {
+  listeners.forEach((listener) => {
     // A failing listener must not break the call of the component that called the spy
     try {
       listener(mock, args);
     } catch (error) {
       console.error(error);
     }
-  }
+  });
 }
 
 /** Creates a spy, as `fn()` of `storybook/test`. Without an implementation it returns `undefined`. */
@@ -140,23 +140,25 @@ function keepingName(mock: MockInstance, reset: () => void): void {
 
 /** `mockClear()` on every spy: forgets the calls, keeps the implementation. */
 export function clearAllMocks(): void {
-  for (const mock of mocks()) mock.mockClear();
+  mocks().forEach((mock) => {
+    mock.mockClear();
+  });
 }
 
 /** `mockReset()` on every spy: forgets the calls and every implementation set since. */
 export function resetAllMocks(): void {
-  for (const mock of mocks()) {
+  mocks().forEach((mock) => {
     keepingName(mock, () => {
       mock.mockReset();
     });
-  }
+  });
 }
 
 /** `mockRestore()` on every spy: also puts back what `spyOn` replaced. Storybook's default per story. */
 export function restoreAllMocks(): void {
-  for (const mock of mocks()) {
+  mocks().forEach((mock) => {
     keepingName(mock, () => {
       mock.mockRestore();
     });
-  }
+  });
 }

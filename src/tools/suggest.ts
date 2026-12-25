@@ -10,11 +10,13 @@ function tokens(value: string): Set<string> {
     .toLowerCase()
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
-  const runs = new Set<string>();
-  for (let start = 0; start < words.length; start += 1)
-    for (let end = start + 1; end <= Math.min(words.length, start + 5); end += 1)
-      runs.add(words.slice(start, end).join(''));
-  return runs;
+  // 1 to 5 words in a row, from each word on
+  return new Set(
+    words.flatMap((_, start) => {
+      const run = words.slice(start, start + 5);
+      return run.map((_word, i) => run.slice(0, i + 1).join(''));
+    }),
+  );
 }
 
 const joined = (name: string): string => name.toLowerCase().replaceAll(/[^\p{L}\p{M}\p{N}]/gu, '');
@@ -38,7 +40,11 @@ export function suggest(
   const sources = new Set(entries.map((e) => e.source));
   const wanted = new Set([...tokens(componentId)].filter((t) => !sources.has(t)));
   const seen = new Map<string, number>();
-  for (const e of entries) for (const t of tokens(e.id)) seen.set(t, (seen.get(t) ?? 0) + 1);
+  entries.forEach((e) => {
+    tokens(e.id).forEach((t) => {
+      seen.set(t, (seen.get(t) ?? 0) + 1);
+    });
+  });
   const rare = [...wanted].filter((t) => (seen.get(t) ?? 0) <= Math.max(2, entries.length / 4));
   const partOf = (e: Named): string | undefined => e.parts?.find((p) => wanted.has(joined(p)));
   const score = (e: Named): number => {

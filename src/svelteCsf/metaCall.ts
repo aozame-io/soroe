@@ -47,22 +47,24 @@ const LEGACY = new Set(['Meta', 'Story', 'Template']);
 
 function readImports(statements: readonly Node[]): Imports {
   const found: Imports = { previews: new Set() };
-  for (const statement of statements.filter((s) => s.type === 'ImportDeclaration')) {
-    const source = child(statement, 'source');
-    const from = stringOf(source) ?? '';
-    for (const specifier of nodes(statement['specifiers'])) {
-      const local = nameOf(child(specifier, 'local'));
-      const imported = nameOf(child(specifier, 'imported'));
-      if (source === undefined || local === undefined) continue;
-      if (PREVIEW_FILE.test(from)) found.previews.add(local);
-      if (!PACKAGES.has(from)) continue;
-      if (LEGACY.has(imported ?? '') && statement['importKind'] !== 'type')
-        throw new Error(
-          'the <Meta>, <Story> and <Template> components of the old Svelte CSF are not supported: use defineMeta() in <script module>',
-        );
-      if (imported === 'defineMeta') found.defineMeta = { local, source };
-    }
-  }
+  statements
+    .filter((s) => s.type === 'ImportDeclaration')
+    .forEach((statement) => {
+      const source = child(statement, 'source');
+      const from = stringOf(source) ?? '';
+      nodes(statement['specifiers']).forEach((specifier) => {
+        const local = nameOf(child(specifier, 'local'));
+        const imported = nameOf(child(specifier, 'imported'));
+        if (source === undefined || local === undefined) return;
+        if (PREVIEW_FILE.test(from)) found.previews.add(local);
+        if (!PACKAGES.has(from)) return;
+        if (LEGACY.has(imported ?? '') && statement['importKind'] !== 'type')
+          throw new Error(
+            'the <Meta>, <Story> and <Template> components of the old Svelte CSF are not supported: use defineMeta() in <script module>',
+          );
+        if (imported === 'defineMeta') found.defineMeta = { local, source };
+      });
+    });
   return found;
 }
 

@@ -34,11 +34,11 @@ const byMeta = new WeakMap<object, object>();
 /** Called with a story module and the docgen of the components its file imports. */
 export function registerDocgen(mod: unknown, rows: readonly DocgenRow[]): void {
   const named = new Map(rows.map((row) => [row[2].displayName, row[2]]));
-  for (const [ns, exported, info] of rows) {
+  rows.forEach(([ns, exported, info]) => {
     byName.set(info.displayName, info);
     const component: unknown = isObject(ns) ? Reflect.get(ns, exported) : undefined;
     if (isObject(component)) byComponent.set(component, info);
-  }
+  });
   const meta: unknown = isObject(mod) ? Reflect.get(mod, 'default') : undefined;
   if (!isObject(meta)) return;
   const subs: unknown = Reflect.get(meta, 'subcomponents');
@@ -46,11 +46,11 @@ export function registerDocgen(mod: unknown, rows: readonly DocgenRow[]): void {
     Reflect.get(meta, 'component'),
     ...(isObject(subs) ? (Object.values(subs) as unknown[]) : []),
   ];
-  for (const c of components) {
+  components.forEach((c) => {
     const name = isObject(c) ? nameOf(c) : undefined;
     const info = name === undefined ? undefined : named.get(name);
     if (isObject(c) && info !== undefined) byComponent.set(c, info);
-  }
+  });
   const main = rows.find((row) => row[3] === true)?.[2];
   if (main === undefined) return;
   // a package component's name (`@scope/pkg/Button`) differs from its export's

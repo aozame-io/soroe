@@ -51,11 +51,9 @@ function sectionOf(key: string, item: Json): string {
 }
 
 function findEntry(name: string, json: Json): Json | undefined {
-  for (const group of ['components', 'directives', 'pipes', 'injectables', 'classes']) {
-    const found = rows(json[group]).find((c) => c['name'] === name);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+  return ['components', 'directives', 'pipes', 'injectables', 'classes']
+    .flatMap((group) => rows(json[group]))
+    .find((c) => c['name'] === name);
 }
 
 function misc(json: Json, group: 'typealiases' | 'enumerations', name: unknown): Json | undefined {
@@ -114,10 +112,10 @@ function defaultOf(item: Json): unknown {
   const written = stringOr(item['defaultValue'])?.replace(/^'(?<v>.*)'$/u, '$<v>');
   let value = castDefault(item, written);
   if (value !== null && value !== undefined) return value;
-  for (const tag of rows(item['jsdoctags'])) {
+  rows(item['jsdoctags']).forEach((tag) => {
     const name = isRecord(tag['tagName']) ? tag['tagName']['escapedText'] : undefined;
     if (name === 'default' || name === 'defaultvalue') value = unwrapHtml(tag['comment']);
-  }
+  });
   return value;
 }
 
@@ -152,12 +150,12 @@ export function argTypesFromCompodoc(entry: Json, json: Json): ArgTypes {
   const add = (section: string, row: ArgType): void => {
     sections.set(section, [...(sections.get(section) ?? []), row]);
   };
-  for (const key of keys) {
-    for (const item of rows(entry[key])) {
+  keys.forEach((key) => {
+    rows(entry[key]).forEach((item) => {
       const name = String(item['name']);
       const method = item['args'] !== undefined;
       const section = sectionOf(key, item);
-      if (key === 'outputsClass' && modelNames.has(name)) continue;
+      if (key === 'outputsClass' && modelNames.has(name)) return;
       const value = method ? undefined : defaultOf(item);
       const typed = !method && (section === 'inputs' || section === 'properties');
       const type = typed ? typeOf(item, value, json) : { name: 'other', value: 'void' };
@@ -177,9 +175,9 @@ export function argTypesFromCompodoc(entry: Json, json: Json): ArgTypes {
           ...(shown === undefined ? {} : { defaultValue: { summary: shown } }),
         },
       });
-    }
-  }
-  for (const item of models) {
+    });
+  });
+  models.forEach((item) => {
     const name = `${String(item['name'])}Change`;
     add('outputs', {
       name,
@@ -191,7 +189,7 @@ export function argTypesFromCompodoc(entry: Json, json: Json): ArgTypes {
         type: { summary: `(e: ${String(item['type'])}) => void` },
       },
     });
-  }
+  });
   return Object.fromEntries(
     SECTIONS.flatMap((s) => sections.get(s) ?? []).map((row) => [row.name ?? '', row]),
   );

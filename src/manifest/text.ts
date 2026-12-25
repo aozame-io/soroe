@@ -7,11 +7,13 @@ export function docsSummary(content: string): string | undefined {
   let s = content
     .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/u, '')
     .replaceAll(/^\s*import\s+(?:[\s\S]*?from\s+)?['"][^'"]+['"];?\s*$/gmu, '');
+  // oxlint-disable-next-line no-restricted-syntax -- from the inside out: repeats until nothing is left to take away
   for (let prev = ''; prev !== s;) {
     prev = s;
     s = s.replaceAll(/\{[^{}]*\}/gu, '');
   }
   s = s.replaceAll(/<[^>]+\/>/gu, '');
+  // oxlint-disable-next-line no-restricted-syntax -- as above
   for (let prev = ''; prev !== s;) {
     prev = s;
     s = s.replaceAll(/<(?<tag>\w+)[^>]*>(?<body>[\s\S]*?)<\/\k<tag>>/gu, '$<body>');
@@ -35,7 +37,7 @@ function typeText(t: DocgenType): string {
 /** Storybook's `apiDescription` of a Vue component: its props and events as TypeScript types. */
 export function vueApiDescription(name: string, info: DocgenInfo): string {
   const parts = ['## Props', '', '```', `export type ${name}Props = {`];
-  for (const [key, p] of Object.entries(info.props)) {
+  Object.entries(info.props).forEach(([key, p]) => {
     const notes = [
       p.description,
       p.defaultValue === undefined ? '' : `@default ${p.defaultValue.value}`,
@@ -44,15 +46,15 @@ export function vueApiDescription(name: string, info: DocgenInfo): string {
       .join(' ');
     if (notes !== '') parts.push(`  /** ${notes} */`);
     parts.push(`  ${key}${p.required ? '' : '?'}: ${typeText(p.type)};`);
-  }
+  });
   parts.push('}', '```');
   const events = Object.entries(info.events ?? {});
   if (events.length > 0) {
     parts.push('', '## Events', '', '```', `export type ${name}Events = {`);
-    for (const [key, e] of events) {
+    events.forEach(([key, e]) => {
       if (e.description !== '') parts.push(`  /** ${e.description} */`);
       parts.push(`  ${/^[\w$]+$/u.test(key) ? key : JSON.stringify(key)}: unknown[];`);
-    }
+    });
     parts.push('}', '```');
   }
   return parts.join('\n');

@@ -24,8 +24,13 @@ const listeners = new Set<() => void>();
 function enterStory(context: Pick<StoryContext, 'id' | 'parameters'>): void {
   const changed = current.id !== context.id;
   current = { id: context.id, parameters: context.parameters };
-  if (changed) for (const spy of spies) spy.mockClear();
-  for (const listener of listeners) listener();
+  if (changed)
+    spies.forEach((spy) => {
+      spy.mockClear();
+    });
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 /** Runs `listener` whenever a story is (re-)rendered, e.g. to reset mocked state. */

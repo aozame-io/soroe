@@ -94,10 +94,10 @@ function lookupOf(stories: IndexEntry[]): StoryLookup {
   if (known !== undefined) return known;
   const storyOf = new Map<string, IndexEntry>();
   const byId = new Map<string, IndexEntry>();
-  for (const e of stories) {
+  stories.forEach((e) => {
     if (e.type === 'story' && !storyOf.has(e.importPath)) storyOf.set(e.importPath, e);
     if (!byId.has(e.id)) byId.set(e.id, e);
-  }
+  });
   const created = { storyOf, byId };
   lookups.set(stories, created);
   return created;

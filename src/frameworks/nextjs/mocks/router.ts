@@ -77,12 +77,12 @@ const singletonRouter: Singleton & typeof routerActions & { events: typeof route
 
 function overrideSpies(spies: Record<string, MockInstance>, overrides: unknown): void {
   if (typeof overrides !== 'object' || overrides === null) return;
-  for (const [key, spy] of Object.entries(spies)) {
+  Object.entries(spies).forEach(([key, spy]) => {
     const impl: unknown = Reflect.get(overrides, key);
     if (typeof impl === 'function') {
       spy.mockImplementation((...args: unknown[]): unknown => Reflect.apply(impl, undefined, args));
     }
-  }
+  });
 }
 
 /**
@@ -101,7 +101,9 @@ export function createRouter(overrides: Record<string, unknown> = {}): NextRoute
   };
   state.router = router;
   singletonRouter.router = router;
-  for (const onReady of singletonRouter.readyCallbacks) onReady();
+  singletonRouter.readyCallbacks.forEach((onReady) => {
+    onReady();
+  });
   singletonRouter.readyCallbacks = [];
   return router;
 }

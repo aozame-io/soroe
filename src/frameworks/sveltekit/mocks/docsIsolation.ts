@@ -44,7 +44,9 @@ function forget(canvas: HTMLElement): void {
 }
 
 function forgetRemoved(): void {
-  for (const canvas of renders.keys()) if (!canvas.isConnected) forget(canvas);
+  [...renders.keys()].forEach((canvas) => {
+    if (!canvas.isConnected) forget(canvas);
+  });
 }
 
 const isSettingUp = (): boolean => [...renders.values()].some((r) => r.settingUp);
@@ -98,19 +100,17 @@ export function resetMocks(reset: () => void): void {
 
 /** Notes when a story gives `mocks` an implementation (`mockResolvedValue` and the like included). */
 export function noteConfiguration(...mocks: MockInstance[]): void {
-  for (const mock of mocks) {
-    for (const method of [
-      'mockImplementation',
-      'mockImplementationOnce',
-      'withImplementation',
-    ] as const) {
-      const original: unknown = Reflect.get(mock, method);
-      if (typeof original !== 'function') continue;
-      Reflect.set(mock, method, (...args: unknown[]): unknown => {
-        noteMockSet();
-        const result: unknown = Reflect.apply(original, mock, args);
-        return result;
-      });
-    }
-  }
+  mocks.forEach((mock) => {
+    (['mockImplementation', 'mockImplementationOnce', 'withImplementation'] as const).forEach(
+      (method) => {
+        const original: unknown = Reflect.get(mock, method);
+        if (typeof original !== 'function') return;
+        Reflect.set(mock, method, (...args: unknown[]): unknown => {
+          noteMockSet();
+          const result: unknown = Reflect.apply(original, mock, args);
+          return result;
+        });
+      },
+    );
+  });
 }

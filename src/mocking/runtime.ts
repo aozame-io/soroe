@@ -46,10 +46,10 @@ export function automock(
 
 /** Back to the state right after `automock`: calls forgotten, story-specific implementations dropped. */
 export function resetModuleMocks(): void {
-  for (const mock of registry()) {
+  registry().forEach((mock) => {
     // Since Vitest 4 `mockReset()` forgets the name, which the Actions panel and errors show
     const name = mock.getMockName();
     mock.mockReset();
     mock.mockName(name);
-  }
+  });
 }

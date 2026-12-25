@@ -23,6 +23,7 @@ export function kitConfig(root: string): KitConfig {
     assets: join(root, 'static'),
     alias: {},
   };
+  // oxlint-disable-next-line no-restricted-syntax -- the first config file there is decides, also when it cannot be read
   for (const name of ['svelte.config.js', 'svelte.config.mjs', 'svelte.config.ts']) {
     const file = join(root, name);
     // oxlint-disable-next-line node/no-sync -- Bun の dev サーバーに渡すプラグインの setup / onResolve は同期で答える

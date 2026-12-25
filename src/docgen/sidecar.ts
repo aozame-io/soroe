@@ -69,16 +69,16 @@ async function storyDocgen(
   let mainLocal: { file: string; exported: string } | undefined;
   const named = new Map<string, Map<string, string>>();
   const read = kept?.doc ?? packageComponentDoc;
-  for (const name of [main, ...found.subcomponents.map((s) => s.local)]) {
+  [main, ...found.subcomponents.map((s) => s.local)].forEach((name) => {
     const [local = '', member] = name?.split('.') ?? [];
     const binding = found.bindings.get(local);
-    if (binding === undefined || binding.spec.startsWith('/')) continue;
+    if (binding === undefined || binding.spec.startsWith('/')) return;
     const file = fileOf(binding.spec);
     if (file !== undefined && name === main && member === undefined)
       mainLocal = { file, exported: binding.imported };
     if (file !== undefined && name !== undefined && member === undefined)
       named.set(file, (named.get(file) ?? new Map<string, string>()).set(name, binding.imported));
-    if (file !== undefined || binding.spec.startsWith('.')) continue;
+    if (file !== undefined || binding.spec.startsWith('.')) return;
     if (lazy) {
       const query = {
         spec: binding.spec,
@@ -93,7 +93,7 @@ async function storyDocgen(
         ...(name === main ? { main: binding.imported } : {}),
         lazy: query,
       });
-      continue;
+      return;
     }
     const key = `${binding.spec}\0${binding.imported}\0${member ?? ''}`;
     if (!packageDocs.has(key))
@@ -107,7 +107,7 @@ async function storyDocgen(
         named: new Map([[name ?? '', doc.exported]]),
         ...(name === main ? { main: binding.imported } : {}),
       });
-  }
+  });
   const own = docs.map(({ file, docs: declared }): FileDocs => {
     const names = [...found.bindings.values()]
       .filter((b) => fileOf(b.spec) === file)
@@ -285,15 +285,16 @@ export async function documentedComponent(
   cache = new Map<string, Promise<FileDocs>>(),
   local?: string,
 ): Promise<{ doc: ComponentDoc; file: string } | undefined> {
-  for (const f of await storyDocgen(root, story, cache, false)) {
-    const exported = local === undefined ? f.main : f.named?.get(local);
-    const doc =
-      exported === undefined
-        ? undefined
-        : f.docs.find((d): d is ComponentDoc => 'name' in d && d.exported === exported);
-    if (doc !== undefined) return { doc, file: doc.file ?? f.file };
-  }
-  return undefined;
+  const files = await storyDocgen(root, story, cache, false);
+  return files
+    .flatMap((f) => {
+      const exported = local === undefined ? f.main : f.named?.get(local);
+      const isIt = (d: FileDocs['docs'][number]): d is ComponentDoc =>
+        'name' in d && d.exported === exported;
+      const doc = exported === undefined ? undefined : f.docs.find(isIt);
+      return doc === undefined ? [] : [{ doc, file: doc.file ?? f.file }];
+    })
+    .at(0);
 }
 
 export type { FileDocs };

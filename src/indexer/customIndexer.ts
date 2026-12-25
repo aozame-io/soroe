@@ -42,8 +42,9 @@ export async function applyIndexers(
   hooks: readonly IndexerHook[],
 ): Promise<Indexer[]> {
   let indexers = builtin;
+  // oxlint-disable-next-line no-restricted-syntax -- each hook gets the previous one's result
   for (const hook of hooks) {
-    // oxlint-disable-next-line no-await-in-loop -- each hook gets the previous one's result
+    // oxlint-disable-next-line no-await-in-loop -- as above
     const out = await hook(indexers);
     if (!Array.isArray(out) || !out.every((i) => isIndexer(i)))
       throw new TypeError('experimental_indexers must return a list of { test, createIndex }');

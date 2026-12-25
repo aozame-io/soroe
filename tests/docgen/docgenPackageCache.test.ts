@@ -83,7 +83,9 @@ async function count(file: string): Promise<number> {
 /** Changes the description in the kept file, so a result that comes from it can be told apart. */
 async function mark(file: string): Promise<void> {
   const stored = await kept(file);
-  for (const entry of Object.values(stored.entries)) entry.doc.info.description = 'from the cache';
+  Object.values(stored.entries).forEach((entry) => {
+    entry.doc.info.description = 'from the cache';
+  });
   await Bun.write(file, JSON.stringify(stored));
 }
 
@@ -142,7 +144,9 @@ test.each([
     'with entries of the wrong shape',
     (text: string) => {
       const stored = JSON.parse(text) as { entries: Record<string, unknown>; nodes: unknown[] };
-      for (const key of Object.keys(stored.entries)) stored.entries[key] = { doc: 1, node: 'x' };
+      Object.keys(stored.entries).forEach((key) => {
+        stored.entries[key] = { doc: 1, node: 'x' };
+      });
       stored.nodes = ['x'];
       return JSON.stringify(stored);
     },

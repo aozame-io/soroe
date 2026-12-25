@@ -102,11 +102,12 @@ function setupResolve(build: PluginBuilder, container: Container): void {
     return isSoroes(args.importer, project) ? undefined : answer(args.path, from(args));
   });
   // Soroe's own plugins may stand in for a module whoever imports it, packages included
-  for (const { everywhere } of project.plugins)
+  project.plugins.forEach(({ everywhere }) => {
     if (everywhere instanceof RegExp)
       build.onResolve({ filter: everywhere }, (args) =>
         skipped(args.path, args.importer) ? undefined : answer(args.path, from(args)),
       );
+  });
   if (container.has('resolveId'))
     build.onResolve({ filter: /./u }, (args) => {
       if (skipped(args.path, args.importer) || isSoroes(args.importer, project)) return undefined;

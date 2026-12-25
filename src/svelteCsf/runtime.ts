@@ -109,7 +109,9 @@ function syncArgs(
       isCloneable(value)
     );
   });
-  for (const [key, value] of changed) known.set(key, value);
+  changed.forEach(([key, value]) => {
+    known.set(key, value);
+  });
   if (changed.length > 0)
     emit(UPDATE_STORY_ARGS, { storyId: context.id, updatedArgs: Object.fromEntries(changed) });
 }
@@ -141,9 +143,11 @@ function toStory(exportName: string, info: StaticStory, file: File): StoryInput<
     play: player?.name,
   };
   const args = new Map<string, ArgSource>();
-  for (const { name, props: p } of chain.toReversed())
-    for (const [key, value] of Object.entries(isRecord(p['args']) ? p['args'] : {}))
+  chain.toReversed().forEach(({ name, props: p }) => {
+    Object.entries(isRecord(p['args']) ? p['args'] : {}).forEach(([key, value]) => {
       args.set(key, { exportName: name, value: snapshot(value) });
+    });
+  });
   // `play` as declared by the component on screen: it may read and write that component's state.
   const mounted = new WeakMap<HTMLElement, PlayFunction>();
   const story: StoryInput<Args> = {

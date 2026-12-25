@@ -50,6 +50,7 @@ export function errorSource(outDir: string, root: string): ErrorSource {
     const map = readSourceMap(await mapFile.text(), code);
     if (map === undefined) return undefined;
     const starts = [0];
+    // oxlint-disable-next-line no-restricted-syntax -- speed: jumps from line break to line break without cutting the bundle into lines
     for (let i = code.indexOf('\n'); i !== -1; i = code.indexOf('\n', i + 1)) starts.push(i + 1);
     return { code, starts, map };
   };

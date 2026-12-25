@@ -45,6 +45,7 @@ function startsExpression(prev: Token | undefined): boolean {
 /** Index just past the template literal that starts at `start`. */
 function templateEnd(code: string, start: number, jsx: boolean): number {
   let i = start + 1;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `${…}`
   while (i < code.length) {
     if (code[i] === '`') return i + 1;
     if (code[i] === '\\') i += 2;
@@ -61,6 +62,7 @@ function openingTag(
 ): { end: number; name: string; closed: boolean } | undefined {
   const name = matchAt(TAG_NAME, code, start + 1) ?? '';
   let i = start + 1 + name.length;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over attribute values
   while (i < code.length) {
     const c = code[i] ?? '';
     if (c === '>') return { end: i + 1, name, closed: false };
@@ -85,6 +87,7 @@ function jsxEnd(code: string, start: number): number | undefined {
   const tag = openingTag(code, start);
   if (tag === undefined || tag.closed) return tag?.end;
   let i = tag.end;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over the elements and `{…}` inside
   while (i < code.length) {
     if (code.startsWith('</', i)) {
       const close = code.indexOf('>', i);
@@ -145,6 +148,7 @@ function scan(
   const tokens: Token[] = [];
   let depth = 0;
   let i = from;
+  // oxlint-disable-next-line no-restricted-syntax -- a tokenizer: where a token ends is known only once it is read
   for (;;) {
     i += matchAt(SPACE, code, i)?.length ?? 0;
     if (i >= code.length) break;
@@ -171,11 +175,11 @@ export function tokenize(code: string, jsx: boolean): Tokens {
   const list = scan(code, 0, jsx, false).tokens;
   const closing = new Map<number, number>();
   const open: number[] = [];
-  for (const [i, { kind, text }] of list.entries()) {
-    if (kind !== 'punct') continue;
+  list.forEach(({ kind, text }, i) => {
+    if (kind !== 'punct') return;
     if ('([{'.includes(text)) open.push(i);
     else if (')]}'.includes(text)) closing.set(open.pop() ?? -1, i);
-  }
+  });
   return { code, list, closing };
 }
 
@@ -189,6 +193,7 @@ const AFTER_TYPE_ARGS = new Set(['(', ')', ']', '}', ',', ';', ':', '.', '=']);
 function typeArgsEnd({ list, closing }: Tokens, i: number): number | undefined {
   if (list[i - 1]?.kind !== 'word') return undefined;
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- jumps over what is in brackets
   for (let j = i; j < list.length; j = (closing.get(j) ?? j) + 1) {
     const t = list[j];
     if (isPunct(t, '<')) depth += 1;

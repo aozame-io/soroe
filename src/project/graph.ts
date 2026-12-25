@@ -114,23 +114,24 @@ export async function importGraph(
     [...storyFiles].map(async (storyFile) => {
       const seen = new Set([storyFile]);
       let layer = [storyFile];
+      // oxlint-disable-next-line no-restricted-syntax -- one layer of imports at a time
       for (let depth = 0; layer.length > 0; depth += 1) {
         const next: string[] = [];
-        for (const file of layer) {
+        layer.forEach((file) => {
           let hits = graph.get(file);
           if (hits === undefined) {
             hits = new Map();
             graph.set(file, hits);
           }
           hits.set(storyFile, Math.min(hits.get(storyFile) ?? depth, depth));
-        }
-        // oxlint-disable-next-line no-await-in-loop -- one layer of imports at a time
+        });
+        // oxlint-disable-next-line no-await-in-loop -- as above
         const found = await Promise.all(layer.map(read));
-        for (const f of found.flat()) {
-          if (seen.has(f)) continue;
+        found.flat().forEach((f) => {
+          if (seen.has(f)) return;
           seen.add(f);
           next.push(f);
-        }
+        });
         layer = next;
       }
     }),
@@ -161,8 +162,10 @@ export async function withBarrel(file: string): Promise<string[]> {
 /** The story files that reach any of `files`, each at its smallest depth. */
 export function storiesFor(graph: StoryGraph, files: string[]): Hit[] {
   const best = new Map<string, number>();
-  for (const file of files)
-    for (const [storyFile, depth] of graph.get(normalize(file)) ?? [])
+  files.forEach((file) => {
+    graph.get(normalize(file))?.forEach((depth, storyFile) => {
       best.set(storyFile, Math.min(best.get(storyFile) ?? depth, depth));
+    });
+  });
   return [...best].map(([storyFile, depth]) => ({ storyFile, depth }));
 }

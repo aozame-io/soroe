@@ -4,7 +4,8 @@
  * `export let` props, the events they dispatch or forward and their slots. Read from the source
  * text with the type reader the other renderers use; Storybook runs svelte2tsx and TypeScript.
  */
-import { jsDoc, matching, splitMembers, stripComments } from './source';
+import { jsDoc } from './jsDoc';
+import { matching, splitMembers, stripComments } from './source';
 import { legacyEvents, legacyProps, legacySlots } from './svelteLegacy';
 import {
   braced,
@@ -85,13 +86,13 @@ function runeProps(source: Source, path: string): SvelteProp[] {
       defaultValue: value === undefined ? undefined : defaultText(value, script),
     }));
   const props = fromType(declared, script, path);
-  for (const { name, value, bindable } of items) {
+  items.forEach(({ name, value, bindable }) => {
     const prop = props.get(name);
-    if (prop === undefined) continue;
+    if (prop === undefined) return;
     if (bindable) prop.tags = { ...prop.tags, bindable: [''] };
     const text = value === undefined ? undefined : defaultText(value, script);
     if (text !== undefined) prop.defaultValue = text;
-  }
+  });
   return [...props.values()];
 }
 

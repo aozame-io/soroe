@@ -28,6 +28,7 @@ const isEnding = (animation: Animation): boolean =>
 export async function animationsEnded(longest = LONGEST): Promise<void> {
   if (typeof document === 'undefined' || !('getAnimations' in document)) return;
   const end = performance.now() + longest;
+  // oxlint-disable-next-line no-restricted-syntax -- one that ends can start another
   for (;;) {
     const running = roots(document)
       .flatMap((root) => root.getAnimations())
@@ -35,7 +36,7 @@ export async function animationsEnded(longest = LONGEST): Promise<void> {
     const left = end - performance.now();
     if (running.length === 0 || left <= 0) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // oxlint-disable-next-line no-await-in-loop -- one that ends can start another
+    // oxlint-disable-next-line no-await-in-loop -- as above
     await Promise.race([
       Promise.allSettled(running.map(({ finished }) => finished)),
       new Promise<void>((resolve) => {

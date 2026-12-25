@@ -52,7 +52,9 @@ const subscribers = new Set<() => void>();
 /** Called before every redraw of the UI: hooks re-read their values. */
 function bump(): void {
   version += 1;
-  for (const fn of subscribers) fn();
+  subscribers.forEach((fn) => {
+    fn();
+  });
 }
 
 function subscribe(fn: () => void): () => void {
@@ -190,7 +192,9 @@ export function useChannel(eventMap: Record<string, Listener>, deps: unknown[] =
         }),
       );
     return () => {
-      for (const off of offs) off();
+      offs.forEach((off) => {
+        off();
+      });
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- Storybook と同じく、呼び出し側が deps を決める
   }, [api, events, ...deps]);

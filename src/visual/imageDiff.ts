@@ -94,7 +94,9 @@ export function colourDelta(a: [number, number, number], b: [number, number, num
 function isFlat(img: RgbaImage, x: number, y: number): boolean {
   if (x === 0 || y === 0 || x >= img.width - 1 || y >= img.height - 1) return false;
   const i = (y * img.width + x) * 4;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: looks around a pixel, for every pixel of a picture
   for (let ny = y - 1; ny <= y + 1; ny += 1)
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let nx = x - 1; nx <= x + 1; nx += 1)
       if (!samePixel(img.data, i, (ny * img.width + nx) * 4)) return false;
   return true;
@@ -108,7 +110,9 @@ function samePixel(d: Uint8Array, i: number, j: number): boolean {
 function hasManySiblings(img: RgbaImage, x: number, y: number): boolean {
   const i = (y * img.width + x) * 4;
   let same = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: looks around a pixel, for every pixel of a picture
   for (let ny = Math.max(0, y - 1); ny <= Math.min(img.height - 1, y + 1); ny += 1) {
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let nx = Math.max(0, x - 1); nx <= Math.min(img.width - 1, x + 1); nx += 1) {
       if ((nx !== x || ny !== y) && samePixel(img.data, i, (ny * img.width + nx) * 4)) {
         same += 1;
@@ -134,7 +138,9 @@ export function isAntiAliased(img: RgbaImage, x: number, y: number, other: RgbaI
   let minY = 0;
   let maxX = 0;
   let maxY = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: looks around a pixel, for every pixel of a picture
   for (let ny = Math.max(0, y - 1); ny <= Math.min(img.height - 1, y + 1); ny += 1) {
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let nx = Math.max(0, x - 1); nx <= Math.min(img.width - 1, x + 1); nx += 1) {
       if (nx === x && ny === y) continue;
       const d = brightness(img.data, (ny * img.width + nx) * 4) - centre;
@@ -164,14 +170,15 @@ export function isAntiAliased(img: RgbaImage, x: number, y: number, other: RgbaI
 function ignoredMask(width: number, height: number, areas: Area[]): Uint8Array | undefined {
   if (areas.length === 0) return undefined;
   const mask = new Uint8Array(width * height);
-  for (const a of areas) {
+  areas.forEach((a) => {
     const x0 = Math.max(0, Math.floor(a.x));
     const y0 = Math.max(0, Math.floor(a.y));
     const x1 = Math.min(width, Math.ceil(a.x + a.width));
     const y1 = Math.min(height, Math.ceil(a.y + a.height));
+    // oxlint-disable-next-line no-restricted-syntax -- speed: fills an area row by row
     for (let y = y0; y < y1; y += 1)
       mask.fill(1, y * width + x0, Math.max(y * width + x0, y * width + x1));
-  }
+  });
   return mask;
 }
 
@@ -180,9 +187,11 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a.byteOffset % 4 === 0 && b.byteOffset % 4 === 0 && a.length % 4 === 0) {
     const wa = new Uint32Array(a.buffer, a.byteOffset, a.length / 4);
     const wb = new Uint32Array(b.buffer, b.byteOffset, b.length / 4);
+    // oxlint-disable-next-line no-restricted-syntax -- speed: compares every pixel, and stops at the first that differs
     for (let i = 0; i < wa.length; i += 1) if (wa[i] !== wb[i]) return false;
     return true;
   }
+  // oxlint-disable-next-line no-restricted-syntax -- as above
   for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
   return true;
 }
@@ -231,7 +240,9 @@ export function compareImages(
     diffPixels += 1;
     paint(p * 4, DIFF_COLOUR);
   };
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every pixel of a picture
   for (let y = 0; y < height; y += 1) {
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let x = 0; x < width; x += 1) {
       const p = y * width + x;
       const o = p * 4;
@@ -267,7 +278,10 @@ export function compareImages(
     }
   }
   const faintPixels = faint.length >= FAINT_AREA ? faint.length : 0;
-  if (faintPixels > 0) for (const p of faint) differs(p);
+  if (faintPixels > 0)
+    faint.forEach((p) => {
+      differs(p);
+    });
   return {
     diffPixels,
     faintPixels,

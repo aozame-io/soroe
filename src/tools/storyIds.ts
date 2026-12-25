@@ -21,8 +21,10 @@ type Found = { entry: IndexEntry } | { errorMessage: string };
 /** Edit distance between two strings (insertions, deletions, substitutions). */
 function leven(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  // oxlint-disable-next-line no-restricted-syntax -- each row of the table is made from the row before it
   for (let i = 0; i < a.length; i += 1) {
     const next = [i + 1];
+    // oxlint-disable-next-line no-restricted-syntax -- as above, from the cell before it
     for (let j = 0; j < b.length; j += 1) {
       const cost = a[i] === b[j] ? 0 : 1;
       next.push(Math.min((row[j + 1] ?? 0) + 1, (next[j] ?? 0) + 1, (row[j] ?? 0) + cost));

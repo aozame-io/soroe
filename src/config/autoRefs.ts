@@ -33,8 +33,9 @@ const parents = (dir: string): string[] => {
 
 /** The closest file `name` in `dirs`, from the first folder on. */
 async function closest(dirs: string[], name: string): Promise<string | undefined> {
+  // oxlint-disable-next-line no-restricted-syntax -- 近いフォルダーから順に探し、最初に見つけたものを使う
   for (const dir of dirs) {
-    // oxlint-disable-next-line no-await-in-loop -- 近いフォルダーから順に探し、最初に見つけたものを使う
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const text = await readText(join(dir, name));
     if (text !== undefined) return text;
   }

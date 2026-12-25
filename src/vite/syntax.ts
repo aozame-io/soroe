@@ -25,12 +25,13 @@ const staticPart = (pattern: string): string =>
 async function scan(patterns: readonly string[], hidden = false): Promise<string[]> {
   const leftOut = patterns.filter((p) => p.startsWith('!')).map((p) => new Bun.Glob(p.slice(1)));
   const found = new Set<string>();
+  // oxlint-disable-next-line no-restricted-syntax -- 書いた順に集める
   for (const pattern of patterns) {
     if (pattern.startsWith('!')) continue;
     const cwd = staticPart(pattern);
     const glob = new Bun.Glob(pattern.slice(cwd.length));
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 書いた順に集める
+      // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 同上
       for await (const name of glob.scan({ cwd, dot: hidden })) {
         const file = join(cwd, name);
         const skipped = !hidden && slashes(name).includes('node_modules/');
@@ -107,9 +108,12 @@ class Rewriter {
   }
 
   toString(): string {
-    let out = this.code;
-    for (const { start, end, text } of this.#edits.toSorted((a, b) => b.start - a.start))
-      out = out.slice(0, start) + text + out.slice(end);
+    const out = this.#edits
+      .toSorted((a, b) => b.start - a.start)
+      .reduce(
+        (code, { start, end, text }) => code.slice(0, start) + text + code.slice(end),
+        this.code,
+      );
     return this.#imports.length === 0 ? out : `${out}\n;${this.#imports.join('')}\n`;
   }
 }
@@ -128,6 +132,7 @@ async function globs(out: Rewriter, id: string, container: Container): Promise<v
   const { code } = out;
   const dir = isAbsolute(id) ? dirname(id) : container.project.root;
   const { root } = container.project;
+  // oxlint-disable-next-line no-restricted-syntax -- 足す import の名前が、書かれた順に付くように
   for (const m of code.matchAll(/\bimport\.meta\.glob(?=\s*[<(])/gu)) {
     if (inComment(code, m.index)) continue;
     const open = afterTypeArguments(code, m.index + m[0].length);
@@ -155,7 +160,7 @@ async function globs(out: Rewriter, id: string, container: Container): Promise<v
       const path = slashes(relative(root, file));
       return path.startsWith('.') ? path : `/${path}`;
     };
-    // oxlint-disable-next-line no-await-in-loop -- 1 つのファイルに数個
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const found = await scan(absolute, options.hidden);
     const files = found.filter((file) => file !== id);
     const entries = files.map((file) => {
@@ -196,33 +201,37 @@ const IMPORT_VARIABLE =
   /(?<![\w$.])import\(\s*(?:\/\*[\s\S]*?\*\/\s*)*`(?<template>[^`]*\$\{[^`]*)`\s*,?\s*\)/gu;
 
 async function dynamicImports(out: Rewriter, id: string, container: Container): Promise<void> {
-  for (const m of out.code.matchAll(IMPORT_VARIABLE)) {
-    if (inComment(out.code, m.index)) continue;
-    // oxlint-disable-next-line no-await-in-loop -- 1 つのファイルに数個
-    const found = await variable(m.groups?.['template'] ?? '', id, container);
-    if (found === undefined) continue;
-    const entries = found.files.map(
-      (file) => `${JSON.stringify(relativeTo(found.dir, file))}: ${lazily(file, undefined)}`,
-    );
-    out.replace(
-      m.index,
-      m.index + m[0].length,
-      `((files, path) => files[path]?.() ?? Promise.reject(new Error('Unknown variable dynamic import: ' + path)))({ ${entries.join(', ')} }, \`${found.template}\`)`,
-    );
-  }
+  const imports = [...out.code.matchAll(IMPORT_VARIABLE)].filter(
+    (m) => !inComment(out.code, m.index),
+  );
+  await Promise.all(
+    imports.map(async (m) => {
+      const found = await variable(m.groups?.['template'] ?? '', id, container);
+      if (found === undefined) return;
+      const entries = found.files.map(
+        (file) => `${JSON.stringify(relativeTo(found.dir, file))}: ${lazily(file, undefined)}`,
+      );
+      out.replace(
+        m.index,
+        m.index + m[0].length,
+        `((files, path) => files[path]?.() ?? Promise.reject(new Error('Unknown variable dynamic import: ' + path)))({ ${entries.join(', ')} }, \`${found.template}\`)`,
+      );
+    }),
+  );
 }
 
 const NEW_URL =
   /(?<worker>\bnew\s+(?:Shared)?Worker\(\s*)?\bnew\s+URL\(\s*(?<q>['"`])(?<path>[^'"`]+)\k<q>\s*,\s*import\.meta\.url\s*,?\s*\)/gu;
 
 async function urls(out: Rewriter, id: string, container: Container): Promise<void> {
+  // oxlint-disable-next-line no-restricted-syntax -- 足す import の名前が、書かれた順に付くように
   for (const m of out.code.matchAll(NEW_URL)) {
     const { worker = '', q = '', path = '' } = m.groups ?? {};
     if (inComment(out.code, m.index) || /^(?:\/|[a-z][\w+.-]*:)/iu.test(path)) continue;
     const start = m.index + worker.length;
     const end = m.index + m[0].length;
     if (q === '`' && path.includes('${')) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つのファイルに数個
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const found = await variable(path, id, container);
       if (found === undefined) continue;
       const entries = found.files.map(

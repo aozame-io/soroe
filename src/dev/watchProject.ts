@@ -74,8 +74,12 @@ export async function watchProject(
   return {
     close() {
       top.close();
-      for (const timer of timers) clearTimeout(timer);
-      for (const name of folders.keys()) unwatch(name);
+      timers.forEach((timer) => {
+        clearTimeout(timer);
+      });
+      [...folders.keys()].forEach((name) => {
+        unwatch(name);
+      });
     },
   };
 }

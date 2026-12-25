@@ -39,8 +39,9 @@ export async function compileStylus(
     filename: file,
     paths: [dir, ...(stringArray(paths) ?? []), ...packageFolders(dir)],
   });
-  for (const [name, value] of Object.entries(isRecord(define) ? define : {}))
+  Object.entries(isRecord(define) ? define : {}).forEach(([name, value]) => {
     renderer.define(name, value);
+  });
   const css = renderer.render();
   return { css, files: renderer.deps().map((path) => resolve(path)) };
 }

@@ -47,10 +47,12 @@ function componentParts(
   const first = <T>(read: (f: FileTexts) => T | undefined): T | undefined =>
     files.map(read).find((v) => v !== undefined);
   const props = new Map((o.known?.members ?? []).map((m) => [m.name, m.description]));
-  for (const p of files.flatMap((f) => f.props)) {
-    if (p.hidden) props.delete(p.name);
-    else props.set(p.name, p.description ?? props.get(p.name) ?? '');
-  }
+  files
+    .flatMap((f) => f.props)
+    .forEach((p) => {
+      if (p.hidden) props.delete(p.name);
+      else props.set(p.name, p.description ?? props.get(p.name) ?? '');
+    });
   const written = first((f) => f.description);
   // As on the docs page: the parameter, the meta's JSDoc, the component's own
   const description =
@@ -102,12 +104,12 @@ export async function buildSearch(
   ]);
   const components = Map.groupBy(stories, (e) => kindOf(e.id));
   const parts = pages.flat();
-  for (const [id, own] of components) {
+  components.forEach((own, id) => {
     const docs = index.entries[`${id}--docs`];
     parts.push(
       ...componentParts(id, own, { files, docs, known: known.get(id) }),
       ...storyParts(own, files),
     );
-  }
+  });
   return JSON.stringify({ v: 1, parts } satisfies SearchFile);
 }

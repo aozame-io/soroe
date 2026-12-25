@@ -9,8 +9,9 @@ import { hookContext } from './storyContext';
  */
 export async function runAfterEach(prepared: PreparedStory, context: StoryContext): Promise<void> {
   await animationsEnded();
+  // oxlint-disable-next-line no-restricted-syntax -- Storybook と同じく 1 つずつ順に待つ
   for (const hook of prepared.afterEach.toReversed()) {
-    // oxlint-disable-next-line no-await-in-loop -- Storybook と同じく 1 つずつ順に待つ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await hook(hookContext(context));
   }
 }

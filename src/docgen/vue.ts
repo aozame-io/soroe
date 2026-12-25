@@ -22,12 +22,12 @@ function typeArg(src: string, name: string): { type: string; end: number } | und
 /** `{ a: 1, b: 'x' }` → defaults by key (the second argument of `withDefaults`). */
 function objectDefaults(body: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const { part } of splitMembers(body)) {
+  splitMembers(body).forEach(({ part }) => {
     const m = /^\s*(?<q>['"]?)(?<name>[\w$-]+)\k<q>\s*:(?<value>[\s\S]+)$/u.exec(
       stripComments(part),
     );
     if (m?.groups !== undefined) out.set(m.groups['name'] ?? '', squash(m.groups['value'] ?? ''));
-  }
+  });
   return out;
 }
 
@@ -51,17 +51,20 @@ function eventsOf(src: string): Record<string, { description: string }> {
   const typed = typeArg(src, 'defineEmits');
   if (typed === undefined) {
     const list = /defineEmits\s*\(\s*\[(?<list>[^\]]*)\]/u.exec(src)?.groups?.['list'] ?? '';
-    for (const m of list.matchAll(/['"](?<name>[^'"]+)['"]/gu)) names.add(m.groups?.['name'] ?? '');
+    [...list.matchAll(/['"](?<name>[^'"]+)['"]/gu)].forEach((m) => {
+      names.add(m.groups?.['name'] ?? '');
+    });
   } else {
     const t = typed.type.trim();
     // { click: [id: string] }  or  { (e: 'click', id: string): void }
-    for (const m of t.matchAll(/\(\s*\w+\s*:\s*['"](?<name>[^'"]+)['"]/gu))
+    [...t.matchAll(/\(\s*\w+\s*:\s*['"](?<name>[^'"]+)['"]/gu)].forEach((m) => {
       names.add(m.groups?.['name'] ?? '');
+    });
     if (t.startsWith('{')) {
-      for (const { part } of splitMembers(t.slice(1, matching(t, 0)))) {
+      splitMembers(t.slice(1, matching(t, 0))).forEach(({ part }) => {
         const m = /^\s*(?<q>['"]?)(?<name>[\w$:-]+)\k<q>\s*\??\s*:/u.exec(stripComments(part));
         if (m?.groups !== undefined) names.add(m.groups['name'] ?? '');
-      }
+      });
     }
   }
   return Object.fromEntries(
@@ -87,17 +90,17 @@ export function vueDocgen(
   const exposed = some(exposedOf(scriptSetup));
   const found = props === undefined ? {} : propsOfType(props.type, scriptSetup, path);
   if (props !== undefined) {
-    for (const [k, value] of defaultsOf(scriptSetup, props.end)) {
+    defaultsOf(scriptSetup, props.end).forEach((value, k) => {
       const prop = found[k];
       if (prop !== undefined) found[k] = { ...prop, defaultValue: { value } };
-    }
+    });
   }
   // `defineModel` is a prop and the event that updates it
   const modelEvents: typeof events = {};
-  for (const [k, model] of models) {
+  models.forEach((model, k) => {
     found[k] = model;
     modelEvents[`update:${k}`] = { description: '' };
-  }
+  });
   const all = { ...modelEvents, ...events };
   const empty = props === undefined && models.size === 0 && Object.keys(events).length === 0;
   if (empty && slots === undefined && exposed === undefined) return undefined;

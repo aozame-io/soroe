@@ -47,6 +47,7 @@ function packageJson(dir: string): Record<string, unknown> {
 
 /** The folder where the search ends: the workspace root, or the project itself outside a workspace. */
 function workspaceRoot(root: string): string {
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the root of the workspace
   for (let dir = root; ; dir = dirname(dir)) {
     if (['pnpm-workspace.yaml', 'lerna.json'].some((f) => existsSync(join(dir, f)))) return dir;
     if (packageJson(dir)['workspaces'] !== undefined) return dir;
@@ -65,6 +66,7 @@ export function findPostcssConfig(root: string): string | undefined {
 
 function projectConfig(root: string): string | undefined {
   const stop = workspaceRoot(root);
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the first config
   for (let dir = root; ; dir = dirname(dir)) {
     const name = PLACES.find((place) =>
       place === 'package.json'
@@ -133,16 +135,17 @@ async function postcssOf(root: string, file: string, raw: unknown): Promise<unkn
     ? Object.keys(raw)
     : (Array.isArray(raw) ? raw : []).flatMap((p: unknown) => stringOr(p) ?? []);
   const places = [root, dirname(file)];
-  for (const name of names) {
+  names.forEach((name) => {
     try {
       places.push(dirname(Bun.resolveSync(name, dirname(file))));
     } catch {
       // Reported when the plugin itself is loaded
     }
-  }
+  });
+  // oxlint-disable-next-line no-restricted-syntax -- 先に見つかった 1 つを使う
   for (const from of places) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 先に見つかった 1 つを使う
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       return await load('postcss', from);
     } catch {
       // Not there: try the next place

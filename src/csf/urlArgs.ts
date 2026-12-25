@@ -56,15 +56,17 @@ function deepDiff(value: unknown, update: unknown): unknown {
       const d = deepDiff(value[i], u);
       if (d !== EQUAL) out[i] = d;
     });
-    for (let i = update.length; i < value.length; i += 1) out[i] = undefined;
+    value.slice(update.length).forEach((_, i) => {
+      out[update.length + i] = undefined;
+    });
     return out;
   }
   if (isPlainObject(value) && isPlainObject(update)) {
     const out: Plain = {};
-    for (const key of new Set([...Object.keys(value), ...Object.keys(update)])) {
+    new Set([...Object.keys(value), ...Object.keys(update)]).forEach((key) => {
       const d = deepDiff(value[key], update[key]);
       if (d !== EQUAL) out[key] = d;
-    }
+    });
     return out;
   }
   return update;
@@ -105,7 +107,9 @@ function flatten(prefix: string, value: unknown, out: string[]): void {
     return;
   }
   if (isPlainObject(value)) {
-    for (const [k, v] of Object.entries(value)) flatten(`${prefix}.${k}`, v, out);
+    Object.entries(value).forEach(([k, v]) => {
+      flatten(`${prefix}.${k}`, v, out);
+    });
     return;
   }
   out.push(`${encode(prefix)}:${encode(String(value))}`);
@@ -117,7 +121,9 @@ export function buildArgsParam(initial: Plain | undefined, args: Plain): string 
   if (!isPlainObject(update)) return '';
   const safe = Object.entries(update).filter(([k, v]) => validate(k, v));
   const parts: string[] = [];
-  for (const [key, value] of safe) flatten(key, encodeSpecial(value), parts);
+  safe.forEach(([key, value]) => {
+    flatten(key, encodeSpecial(value), parts);
+  });
   return parts.join(';');
 }
 
@@ -183,14 +189,14 @@ function setPath(target: Plain, path: string, value: unknown): void {
 export function parseArgsParam(param: string | null | undefined): Plain {
   if (param === null || param === undefined || param === '') return {};
   const out: Plain = {};
-  for (const part of param.split(';')) {
+  param.split(';').forEach((part) => {
     const colon = part.indexOf(':');
-    if (colon <= 0) continue;
+    if (colon <= 0) return;
     const raw = part.slice(colon + 1);
     // Looked at before the `+` of 1e+21 is read as a space
     const value = EXPONENT.test(raw) ? Number(raw) : decodeValue(decode(raw));
     setPath(out, decode(part.slice(0, colon)), value);
-  }
+  });
   return Object.fromEntries(Object.entries(out).filter(([k, v]) => validate(k, v)));
 }
 
@@ -208,10 +214,10 @@ function combineArgs(value: unknown, update: unknown): unknown {
   }
   if (!isPlainObject(value) || !isPlainObject(update)) return update;
   const out: Plain = {};
-  for (const key of new Set([...Object.keys(value), ...Object.keys(update)])) {
+  new Set([...Object.keys(value), ...Object.keys(update)]).forEach((key) => {
     const next = key in update ? combineArgs(value[key], update[key]) : value[key];
     if (next !== undefined) out[key] = next;
-  }
+  });
   return out;
 }
 

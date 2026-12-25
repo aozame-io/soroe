@@ -34,7 +34,9 @@ function current(name: string): Frame {
 }
 
 function end(scope: Scope): void {
-  for (const e of scope.effects.values()) e.cleanup?.();
+  scope.effects.forEach((e) => {
+    e.cleanup?.();
+  });
   scope.effects.clear();
   scope.slots.clear();
 }
@@ -103,7 +105,11 @@ const scopesOf = (place?: HTMLElement): Scope[] => {
  * the story rendered.
  */
 export function runEffects(place?: HTMLElement): void {
-  for (const scope of scopesOf(place)) for (const e of scope.effects.values()) runEffect(e);
+  scopesOf(place).forEach((scope) => {
+    scope.effects.forEach((e) => {
+      runEffect(e);
+    });
+  });
 }
 
 function runEffect(e: Effect): void {
@@ -120,7 +126,9 @@ function runEffect(e: Effect): void {
  * (another story is shown).
  */
 export function cleanupHooks(place?: HTMLElement): void {
-  for (const scope of scopesOf(place)) end(scope);
+  scopesOf(place).forEach((scope) => {
+    end(scope);
+  });
   if (place === undefined) scopes.clear();
   else scopes.delete(place);
 }
@@ -226,9 +234,13 @@ export function useChannel(
 ): (event: string, ...args: unknown[]) => void {
   effect(() => {
     const entries = Object.entries(eventMap);
-    for (const [event, fn] of entries) on(event, fn);
+    entries.forEach(([event, fn]) => {
+      on(event, fn);
+    });
     return () => {
-      for (const [event, fn] of entries) off(event, fn);
+      entries.forEach(([event, fn]) => {
+        off(event, fn);
+      });
     };
   }, deps);
   return emit;

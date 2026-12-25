@@ -40,9 +40,11 @@ async function fileHash(path: string): Promise<string | null> {
 
 /** The project's lockfile (in its folder or a workspace root above), hashed; undefined if none. */
 async function lockHash(root: string): Promise<string | undefined> {
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the first lockfile
   for (let dir = root; ; dir = dirname(dir)) {
+    // oxlint-disable-next-line no-restricted-syntax -- 見つかるまで 1 つずつ（ふつうは最初のフォルダーにある）
     for (const name of LOCKFILES) {
-      // oxlint-disable-next-line no-await-in-loop -- 見つかるまで 1 つずつ（ふつうは最初のフォルダーにある）
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const hash = await fileHash(join(dir, name));
       if (hash !== null) return hash;
     }
@@ -84,7 +86,9 @@ async function open(root: string): Promise<CompileCache | undefined> {
   used.set(dir, keys);
   const keyOf = (parts: readonly string[]): string => {
     const h = new Bun.CryptoHasher('sha256');
-    for (const p of [version, lock, ...parts]) h.update(`${p.length}:${p}`);
+    [version, lock, ...parts].forEach((p) => {
+      h.update(`${p.length}:${p}`);
+    });
     return h.digest('hex');
   };
   return {

@@ -109,8 +109,9 @@ let cleanups: (() => unknown)[] = [];
 async function cleanUp(): Promise<void> {
   const undo = cleanups.toReversed();
   cleanups = [];
+  // oxlint-disable-next-line no-restricted-syntax -- 片付けは逆順に 1 つずつ
   for (const fn of undo) {
-    // oxlint-disable-next-line no-await-in-loop -- 片付けは逆順に 1 つずつ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await fn();
   }
 }

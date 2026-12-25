@@ -93,7 +93,9 @@ export function lightModeGuard(): BunPlugin {
 
 /** `name` from the first folder that has it, then from the package `via` (found from the same folders). */
 function resolveFrom(name: string, folders: string[], via: string): string {
+  // oxlint-disable-next-line no-restricted-syntax -- the first folder that resolves wins, and the next is tried only when it throws
   for (const spec of [name, via]) {
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (const folder of folders) {
       try {
         // oxlint-disable-next-line node/no-sync -- onResolve は同期で答える API

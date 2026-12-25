@@ -79,9 +79,11 @@ const INHERITED = new Set([
 
 function mergeList(own: CemItem[], inherited: readonly CemItem[][]): CemItem[] {
   const items = new Map<string, CemItem>();
-  for (const item of own) if (!items.has(item.name)) items.set(item.name, item);
-  for (const list of inherited) {
-    for (const item of list) {
+  own.forEach((item) => {
+    if (!items.has(item.name)) items.set(item.name, item);
+  });
+  inherited.forEach((list) => {
+    list.forEach((item) => {
       const mine = items.get(item.name);
       if (mine === undefined) items.set(item.name, item);
       else {
@@ -90,8 +92,8 @@ function mergeList(own: CemItem[], inherited: readonly CemItem[][]): CemItem[] {
         );
         items.set(item.name, { ...mine, ...Object.fromEntries(missing) });
       }
-    }
-  }
+    });
+  });
   return [...items.values()];
 }
 
@@ -224,6 +226,7 @@ export const firstOf = <T, V>(
   sources: readonly T[],
   read: (source: T) => V | undefined,
 ): V | undefined => {
+  // oxlint-disable-next-line no-restricted-syntax -- the first source that knows wins, and the rest are not read
   for (const s of sources) {
     const v = read(s);
     if (v !== undefined) return v;

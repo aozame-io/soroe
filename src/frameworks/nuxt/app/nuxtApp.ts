@@ -29,12 +29,13 @@ let apps = 0;
 /** `over` on top of `base`, object by object; neither is changed. */
 export function merged(base: Values, over: Values): Values {
   const out: Values = { ...base };
-  for (const [key, value] of Object.entries(base))
+  Object.entries(base).forEach(([key, value]) => {
     if (isRecord(value)) out[key] = merged(value, {});
-  for (const [key, value] of Object.entries(over)) {
+  });
+  Object.entries(over).forEach(([key, value]) => {
     const below = out[key];
     out[key] = isRecord(value) ? merged(isRecord(below) ? below : {}, value) : value;
-  }
+  });
   return out;
 }
 
@@ -111,8 +112,9 @@ async function boot(vueApp: App, parameters: Parameters): Promise<NuxtApp> {
   await nuxt.hooks.callHook('app:created', vueApp);
   completeRoute(nuxt, route);
   // From here on the story stays where it is, and the calls show in the Actions panel
-  for (const name of ['push', 'replace', 'back', 'forward', 'go'] as const)
+  (['push', 'replace', 'back', 'forward', 'go'] as const).forEach((name) => {
     Reflect.set(nuxt.$router, name, spies[name]);
+  });
   vueApp.provide(PageRouteSymbol, nuxt._route);
   void nuxt.runWithContext(() => useHead(catalog.head));
   await nuxt.hooks.callHook('app:beforeMount', vueApp);
@@ -155,10 +157,10 @@ export async function setupNuxtApp(
     unmounted: () => {
       el.removeEventListener('click', onLinkClick, true);
       nuxt._scope.stop();
-      for (const id of [APP_ID, nuxt._id]) {
+      [APP_ID, nuxt._id].forEach((id) => {
         const context = getNuxtAppCtx(id);
         if (context.tryUse() === nuxt) context.unset();
-      }
+      });
     },
   };
 }

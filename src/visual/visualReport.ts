@@ -23,7 +23,9 @@ export function countByStatus(results: VisualResult[]): Record<VisualStatus, num
     error: 0,
     obsolete: 0,
   };
-  for (const r of results) counts[r.status] += 1;
+  results.forEach((r) => {
+    counts[r.status] += 1;
+  });
   return counts;
 }
 

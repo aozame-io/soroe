@@ -103,7 +103,10 @@ export function useState<T>(key: string, init?: () => T): Ref<T> {
 
 export function clearNuxtState(keys?: string | string[]): void {
   if (keys === undefined) states.clear();
-  else for (const k of Array.isArray(keys) ? keys : [keys]) states.delete(k);
+  else
+    (Array.isArray(keys) ? keys : [keys]).forEach((k) => {
+      states.delete(k);
+    });
 }
 
 // ---- config ----

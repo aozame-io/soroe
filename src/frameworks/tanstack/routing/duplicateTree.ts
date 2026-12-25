@@ -35,6 +35,7 @@ function parentOf(route: AnyRoute): AnyRoute | undefined {
 
 export function findRootRoute(route: AnyRoute): AnyRoute | undefined {
   let current: AnyRoute | undefined = route;
+  // oxlint-disable-next-line no-restricted-syntax -- climbs parent by parent, with an end in case they go round
   for (let i = 0; i < MAX_PARENT_WALK && current !== undefined; i += 1) {
     if (current instanceof RootRoute) return current;
     current = parentOf(current);
@@ -50,7 +51,9 @@ function initSourceTree(route: AnyRoute, counter: { i: number }): void {
   // A number since router 1.169, `{ originalIndex }` before: this is both
   route.init(Object.assign(new Object(counter.i), { originalIndex: counter.i }) as never);
   counter.i += 1;
-  for (const one of childrenOf(route)) initSourceTree(one, counter);
+  childrenOf(route).forEach((one) => {
+    initSourceTree(one, counter);
+  });
 }
 
 const layoutIdFor = (id: string): string =>
@@ -103,6 +106,7 @@ export function duplicateRouteTree(root: AnyRoute, overrides?: Overrides): Tree 
 export function mountPathFor(route: AnyRoute): string {
   const segments: string[] = [];
   let current: AnyRoute | undefined = route;
+  // oxlint-disable-next-line no-restricted-syntax -- climbs parent by parent, with an end in case they go round
   for (let i = 0; i < MAX_PARENT_WALK && current !== undefined; i += 1) {
     const { path } = optionsOf(current);
     if (typeof path === 'string' && path !== '' && path !== '/') segments.unshift(path);
@@ -134,15 +138,15 @@ export function resolveStoryLeaf(tree: Tree, { path, boundRouteId, params }: Wan
       if (candidate === path || filled(candidate) === path) return bound;
     }
     let best: { route: AnyRoute; literal: boolean; length: number } | undefined;
-    for (const route of byId.values()) {
-      if (route === root) continue;
+    byId.forEach((route) => {
+      if (route === root) return;
       const candidate = mountPathFor(route);
       const literal = candidate === path;
-      if (!literal && filled(candidate) !== path) continue;
+      if (!literal && filled(candidate) !== path) return;
       const better =
         best === undefined || (literal === best.literal ? candidate.length > best.length : literal);
       if (better) best = { route, literal, length: candidate.length };
-    }
+    });
     if (best !== undefined) return best.route;
   }
   return bound ?? childrenOf(root)[0] ?? root;

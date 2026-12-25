@@ -146,6 +146,7 @@ const LOCKFILES: [string, SkillInputs['packageManager']][] = [
 /** The package manager of the project, from the nearest lockfile up (bun when there is none). */
 async function packageManager(root: string): Promise<SkillInputs['packageManager']> {
   const dirs = [root];
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder up to the root of the disk
   for (let dir = root; dirname(dir) !== dir; dir = dirname(dir)) dirs.push(dirname(dir));
   const candidates = dirs.flatMap((dir) =>
     LOCKFILES.map(([file, pm]) => ({ path: join(dir, file), pm })),

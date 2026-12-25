@@ -6,7 +6,8 @@
  */
 import { locate, readFile } from './declarations';
 import { enumDefault } from './enums';
-import { jsDoc, matching, splitMembers, squash, stripComments } from './source';
+import { jsDoc } from './jsDoc';
+import { matching, splitMembers, squash, stripComments } from './source';
 import { propsOfTypeMap, splitAtCommas, type DocgenInfo, type DocgenProp } from './types';
 
 /** `exported`: the name the module exports it under (`default` for a default export). */
@@ -46,12 +47,12 @@ export function reexportedDocs(
 /** `{ a, b = 'x', c: alias = 1, ...rest }` → defaults by prop name. */
 export function destructuredDefaults(pattern: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const { part } of splitMembers(pattern)) {
+  splitMembers(pattern).forEach(({ part }) => {
     const m = /^\s*(?<name>[\w$]+)\s*(?::\s*[\w$]+\s*)?=(?<value>[\s\S]+)$/u.exec(
       stripComments(part),
     );
     if (m?.groups !== undefined) out.set(m.groups['name'] ?? '', squash(m.groups['value'] ?? ''));
-  }
+  });
   return out;
 }
 
@@ -100,11 +101,11 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
         : propsOfTypeMap(propsType, src, path);
     const defaults =
       pattern === undefined ? new Map<string, string>() : destructuredDefaults(pattern);
-    for (const [k, value] of defaults) {
+    defaults.forEach((value, k) => {
       const prop = props.get(k);
       if (prop !== undefined)
         props.set(k, { ...prop, defaultValue: { value: enumDefault(prop.type, value) } });
-    }
+    });
     const isDefault =
       /^\s*export\s+default\b/u.test(src.slice(at, at + 40)) ||
       (hasDefault &&
@@ -124,18 +125,18 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
       jsDocTags: doc.tags,
     });
   };
-  for (const m of src.matchAll(FUNCTION)) {
+  [...src.matchAll(FUNCTION)].forEach((m) => {
     const at = m.index + (m[0].length - m[0].trimStart().length);
     add(m.groups?.['name'] ?? '', at, m.index + m[0].length - 1);
-  }
-  for (const m of src.matchAll(CONST)) {
+  });
+  [...src.matchAll(CONST)].forEach((m) => {
     const at = m.index + (m[0].length - m[0].trimStart().length);
     const rest = src.slice(m.index + m[0].length);
     const wrapper = /^(?:React\.)?(?:memo|forwardRef)\s*(?<targs><[^(]*>)?\s*\(\s*/u.exec(rest);
     const body = wrapper === null ? rest : rest.slice(wrapper[0].length);
     const fn = /^(?:async\s+)?(?:function\s*[\w$]*\s*(?:<[^(]*>)?\s*\(|\()/u.exec(body);
     const annotation = propsTypeArg(m.groups?.['ann'] ?? '') ?? propsTypeArg(wrapper?.[0] ?? '');
-    if (fn === null && annotation === undefined) continue;
+    if (fn === null && annotation === undefined) return;
     const open =
       fn === null ? -1 : m.index + m[0].length + (wrapper?.[0].length ?? 0) + fn[0].length - 1;
     // `const Theme = (a, b) => …` that isn't an arrow (a call) is not a component
@@ -144,8 +145,8 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
       fn[0] === '(' &&
       !/^\s*(?::[^=]*)?=>/u.test(src.slice(matching(src, open) + 1))
     )
-      continue;
+      return;
     add(m.groups?.['name'] ?? '', at, open, annotation);
-  }
+  });
   return found;
 }

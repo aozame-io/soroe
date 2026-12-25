@@ -93,27 +93,27 @@ function compiled(type: AnyClass, base: InputsOutputs): InputsOutputs {
     return result;
   }
   if (!isRecord(def)) return result;
-  for (const bucket of ['inputs', 'outputs'] as const) {
+  (['inputs', 'outputs'] as const).forEach((bucket) => {
     const map = isRecord(def[bucket]) ? def[bucket] : {};
-    for (const [templateName, raw] of Object.entries(map)) {
+    Object.entries(map).forEach(([templateName, raw]) => {
       const first: unknown = Array.isArray(raw) ? raw[0] : raw;
       const binding = { propName: stringOr(first, templateName), templateName };
       if (!has(result[bucket], binding)) result[bucket].push(binding);
-    }
-  }
+    });
+  });
   const hosts: unknown = def['hostDirectives'];
   const configs = (Array.isArray(hosts) ? hosts : []).flatMap((entry: unknown): unknown[] =>
     typeof entry === 'function' ? flat(Reflect.apply(entry, undefined, [])) : [entry],
   );
-  for (const config of configs) {
-    if (!isRecord(config)) continue;
-    for (const bucket of ['inputs', 'outputs'] as const) {
-      for (const templateName of hostNames(config[bucket])) {
+  configs.forEach((config) => {
+    if (!isRecord(config)) return;
+    (['inputs', 'outputs'] as const).forEach((bucket) => {
+      hostNames(config[bucket]).forEach((templateName) => {
         if (!result[bucket].some((e) => e.templateName === templateName))
           result[bucket].push({ propName: templateName, templateName });
-      }
-    }
-  }
+      });
+    });
+  });
   return result;
 }
 
@@ -122,25 +122,26 @@ export function inputsOutputs(type: unknown): InputsOutputs {
   const result: InputsOutputs = { inputs: [], outputs: [] };
   if (!isClass(type)) return result;
   const metadata = componentMetadata(type);
-  for (const input of metadata?.inputs ?? []) {
+  (metadata?.inputs ?? []).forEach((input) => {
     result.inputs.push(
       typeof input === 'string'
         ? { propName: input, templateName: input }
         : { propName: input.name, templateName: input.alias ?? input.name },
     );
-  }
-  for (const output of metadata?.outputs ?? [])
+  });
+  (metadata?.outputs ?? []).forEach((output) => {
     result.outputs.push({ propName: output, templateName: output });
-  for (const [propName, decorators] of Object.entries(reflection.propMetadata(type))) {
+  });
+  Object.entries(reflection.propMetadata(type)).forEach(([propName, decorators]) => {
     const found: unknown = (decorators as unknown[]).find(
       (d) => d instanceof Input || d instanceof Output,
     );
-    if (!isRecord(found)) continue;
+    if (!isRecord(found)) return;
     const bucket = found instanceof Input ? result.inputs : result.outputs;
     const templateName = stringOr(found['bindingPropertyName'], stringOr(found['alias'], propName));
     const kept = bucket.filter((e) => e.templateName !== propName);
     bucket.splice(0, bucket.length, ...kept, { propName, templateName });
-  }
+  });
   return compiled(type, result);
 }
 

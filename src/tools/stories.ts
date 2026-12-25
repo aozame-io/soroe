@@ -77,7 +77,9 @@ function section(r: ComponentResult, maxDistance: number): string {
       ? `${r.componentPath}: no stories found`
       : `${r.componentPath}: no stories within \`maxDistance: ${String(maxDistance)}\` — ${clippedTail(r.clipped, maxDistance)}.`;
   const byDistance = new Map<number, Match[]>();
-  for (const m of r.matches) byDistance.set(m.distance, [...(byDistance.get(m.distance) ?? []), m]);
+  r.matches.forEach((m) => {
+    byDistance.set(m.distance, [...(byDistance.get(m.distance) ?? []), m]);
+  });
   const distances = [...byDistance.keys()];
   const components = new Set(r.matches.map((m) => m.title)).size;
   const summary = distances
@@ -87,12 +89,12 @@ function section(r: ComponentResult, maxDistance: number): string {
     `${r.componentPath}:`,
     `→ ${String(r.matches.length)} ${plural(r.matches.length, 'story', 'stories')} across ${String(components)} ${plural(components, 'component')}, distances ${String(distances[0] ?? 0)}..${String(distances.at(-1) ?? 0)} (${summary})`,
   ];
-  for (const d of distances) {
+  distances.forEach((d) => {
     lines.push(
       `distance ${String(d)}:`,
       ...(byDistance.get(d) ?? []).map((m) => `  ${storyLine(m)}`),
     );
-  }
+  });
   if (r.clipped !== undefined) lines.push(`  (${clippedTail(r.clipped, maxDistance)}.)`);
   return lines.join('\n');
 }
@@ -155,14 +157,16 @@ export const storiesToolset: Toolset = {
         const parts = [
           `Detected ${String(stories.length)} changed ${plural(stories.length, 'story', 'stories')}${sinceText} (${String(counts.new)} new, ${String(counts.modified)} modified, ${String(counts.affected)} related).`,
         ];
-        for (const [status, heading] of [
-          ['new', 'New stories'],
-          ['modified', 'Modified stories'],
-          ['affected', 'Related stories'],
-        ] as const) {
+        (
+          [
+            ['new', 'New stories'],
+            ['modified', 'Modified stories'],
+            ['affected', 'Related stories'],
+          ] as const
+        ).forEach(([status, heading]) => {
           const list = stories.filter((s) => s.status === status);
           if (list.length > 0) parts.push(`${heading}:\n${list.map(storyLine).join('\n')}`);
-        }
+        });
         const gap =
           shownUnreachable.length > 0 ? ' and any you found for the files listed above' : '';
         const next = `\n\nNext: when the user (or the agent instructions of the project) asked for a review, or the user asked to see the stories of the change, call **${ctx.ref('review', 'create')}** curating these story IDs${gap}. A review shows the stories as they are when it is created, so an edit after it needs a new review; individual preview URLs do not replace it. A change with no visible effect, such as to a callback, tests or types, gets no review: say that nothing visible changed. This list covers your edits so far.`;

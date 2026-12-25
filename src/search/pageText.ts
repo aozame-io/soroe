@@ -47,6 +47,7 @@ function withoutJs(source: string): string {
     .replaceAll(/\{\s*\/\*[\s\S]*?\*\/\s*\}/gu, '')
     .replaceAll(/^import\s(?:[\s\S]*?\sfrom\s*)?(?<q>['"])[^'"\n]*\k<q>;?[ \t]*$/gmu, '')
     .replaceAll(/(?<!=)\{\s*(?<q>['"`])(?<text>[^'"`{}]*)\k<q>\s*\}/gu, '$<text>');
+  // oxlint-disable-next-line no-restricted-syntax -- from the inside out: repeats until no braces are left
   for (let before = ''; before !== s;) {
     before = s;
     s = s.replaceAll(/\{[^{}]*\}/gu, '');

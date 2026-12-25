@@ -41,14 +41,14 @@ export function storyArgs(code: string, exportName: string): { args: Arg[]; unre
   const merged = new Map<string, string>();
   const unresolved: string[] = [];
   const add = (members: ObjectMember[], seen: Set<string>): void => {
-    for (const m of members) {
+    members.forEach((m) => {
       if ('key' in m && m.method === true) {
         unresolved.push(m.value);
-        continue;
+        return;
       }
       if ('key' in m) {
         merged.set(m.key, m.value);
-        continue;
+        return;
       }
       const other = /^(?<name>[A-Za-z_$][\w$]*)\.args$/u.exec(m.spread)?.groups?.['name'];
       const obj = other === undefined ? undefined : storyObject(code, other);
@@ -56,10 +56,10 @@ export function storyArgs(code: string, exportName: string): { args: Arg[]; unre
       const args = obj === undefined ? undefined : (topLevelProps(obj).get('args') ?? '{}');
       if (other === undefined || seen.has(other) || args?.startsWith('{') !== true) {
         unresolved.push(`...${m.spread}`);
-        continue;
+        return;
       }
       add(objectMembers(args), new Set([...seen, other]));
-    }
+    });
   };
   const metaArgs = topLevelProps(extractMetaSource(code) ?? '{}').get('args');
   if (metaArgs?.startsWith('{') === true) add(objectMembers(metaArgs), new Set());

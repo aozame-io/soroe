@@ -23,13 +23,13 @@ function toFrame(target: FigmaTarget | undefined): Frame | undefined {
  */
 export function framesIn(sources: string[]): Frame[] {
   const found = new Map<string, Frame>();
-  for (const source of sources) {
-    for (const [url] of source.matchAll(FIGMA_URL)) {
+  sources.forEach((source) => {
+    [...source.matchAll(FIGMA_URL)].forEach(([url]) => {
       // `&amp;` is how a query is written in MDX or HTML
       const frame = toFrame(figmaTarget(url.replaceAll('&amp;', '&')));
       if (frame !== undefined) found.set(frame.file, frame);
-    }
-  }
+    });
+  });
   return [...found.values()].toSorted((a, b) => (a.file < b.file ? -1 : 1));
 }
 

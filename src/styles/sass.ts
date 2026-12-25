@@ -83,6 +83,7 @@ export async function compileSass(
       if (/^[a-z][\w+.-]*:/iu.test(url)) return null;
       const from = containingUrl === null ? dir : dirname(fileURLToPath(containingUrl));
       const name = decodeURIComponent(url);
+      // oxlint-disable-next-line no-restricted-syntax -- the first folder that has the file wins, and the rest are not looked at on the disk
       for (const base of [from, ...folders]) {
         const found = findSass(name, base, fromImport);
         if (found !== undefined) return pathToFileURL(found);

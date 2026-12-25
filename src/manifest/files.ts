@@ -59,7 +59,7 @@ async function coreManifests(collected: Promise<Collected>): Promise<ManifestFil
   const { components, docs } = await collected;
   const files: ManifestFiles = new Map();
   const entries: Record<string, unknown> = {};
-  for (const c of components) {
+  components.forEach((c) => {
     const hasDocgen =
       c.reactDocgenTypescript !== undefined ||
       c.apiDescription !== undefined ||
@@ -113,8 +113,10 @@ async function coreManifests(collected: Promise<Collected>): Promise<ManifestFil
         ? { docs: Object.fromEntries(c.docs.map((d) => [d.id, docPointer(d, c.id)])) }
         : {}),
     };
-  }
-  for (const d of docs) files.set(`services/addon-docs/mdx/${d.id}.json`, mdxFile(d.id, [d]));
+  });
+  docs.forEach((d) => {
+    files.set(`services/addon-docs/mdx/${d.id}.json`, mdxFile(d.id, [d]));
+  });
 
   const usesDocgen = components.some((c) => c.reactDocgenTypescript !== undefined);
   files.set(

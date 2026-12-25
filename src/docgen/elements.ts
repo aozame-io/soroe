@@ -67,16 +67,17 @@ export async function elementFinder(
     const start = readFile(entry);
     const queue = start === undefined ? [] : [start];
     const seen = new Set([entry]);
+    // oxlint-disable-next-line no-restricted-syntax -- `queue` grows while it is walked: each file adds the files it imports
     for (const ctx of queue) {
       const file = sourceFile(ctx);
       if (file.tags.has(tag)) return file;
-      for (const spec of file.imports) {
+      file.imports.forEach((spec) => {
         const next = readModule(ctx.path, spec);
         if (next === undefined || seen.has(next.path) || next.path.includes('/node_modules/'))
-          continue;
+          return;
         seen.add(next.path);
         queue.push(next);
-      }
+      });
     }
     return undefined;
   };

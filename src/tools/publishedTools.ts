@@ -94,10 +94,12 @@ export const searchTool = ({ read }: PublishedFiles): Tool => ({
     // the search file also has what is kept out of the manifests (`!manifest`): the docs tools cannot show it
     const { components, docs } = await ctx.catalog({ stories: false });
     const shows = new Set(docs.map((d) => d.id));
-    for (const c of components) {
+    components.forEach((c) => {
       shows.add(c.id);
-      for (const page of Object.keys(c.docs ?? {})) shows.add(page);
-    }
+      Object.keys(c.docs ?? {}).forEach((page) => {
+        shows.add(page);
+      });
+    });
     const known = toParts(data).filter((p) =>
       p.kind === 'page' ? shows.has(p.id) : shows.has(componentOf(p.id)),
     );

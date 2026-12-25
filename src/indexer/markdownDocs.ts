@@ -37,11 +37,11 @@ const FM_LINE = /^(?<key>\w+)\s*:\s*(?<value>.*)$/u;
 function frontMatter(raw: string): { meta: Map<string, string>; body: string } {
   const fm = FRONT_MATTER.exec(raw);
   const meta = new Map<string, string>();
-  for (const line of (fm?.groups?.['body'] ?? '').split('\n')) {
+  (fm?.groups?.['body'] ?? '').split('\n').forEach((line) => {
     const g = FM_LINE.exec(line.trim())?.groups;
     const key = g?.['key'];
     if (key !== undefined) meta.set(key, (g?.['value'] ?? '').replaceAll(/^['"]|['"]$/gu, ''));
-  }
+  });
   return { meta, body: fm === null ? raw : raw.slice(fm[0].length) };
 }
 

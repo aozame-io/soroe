@@ -14,9 +14,10 @@ import {
   typeEnd,
   type FileCtx,
 } from './declarations';
+import { jsDoc } from './jsDoc';
 import { typesEntry } from './packageTypes';
 import type { ComponentDoc } from './react';
-import { jsDoc, matching, skipTrivia, splitMembers, splitTop, stripComments } from './source';
+import { matching, skipTrivia, splitMembers, splitTop, stripComments } from './source';
 import { propsOfTypeMap, splitAtCommas, type DocgenProp } from './types';
 
 const COMPONENT_TYPES =
@@ -25,11 +26,12 @@ const COMPONENT_TYPES =
 /** The props types a component's declared type takes: `FC<P>` arguments and `(props: P) =>` parameters. */
 function propsTypesIn(type: string): string[] {
   const out: string[] = [];
-  for (const m of type.matchAll(COMPONENT_TYPES)) {
+  [...type.matchAll(COMPONENT_TYPES)].forEach((m) => {
     const open = m.index + m[0].length - 1;
     const arg = splitMembers(type.slice(open + 1, matching(type, open)))[0]?.part.trim();
     if (arg !== undefined && arg !== '') out.push(arg);
-  }
+  });
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over strings and comments
   for (let i = 0; i < type.length; i += 1) {
     const skipped = skipTrivia(type, i);
     if (skipped !== i) {
@@ -144,6 +146,7 @@ function memberComponent(name: string, member: string, ctx: FileCtx): Found | un
     ctx.src.slice(decl.index, typeEnd(ctx.src, decl.index + decl[0].length)),
     ns === null ? '' : ctx.src.slice(ns.index, matching(ctx.src, ns.index + ns[0].length - 1)),
   ];
+  // oxlint-disable-next-line no-restricted-syntax -- the narrowest scope that declares it wins
   for (const scope of scopes) {
     const ref = new RegExp(String.raw`\b${m}\s*:\s*typeof\s+(?<ref>[\w$]+)`, 'u').exec(scope);
     if (ref?.groups !== undefined) return locate(ref.groups['ref'] ?? '', ctx, declaredComponent);
@@ -186,12 +189,14 @@ export function packageEntryDoc(
         );
   if (found === undefined || found.types.length === 0) return undefined;
   const props = new Map<string, DocgenProp>();
-  for (const { type, ctxs } of found.types) {
+  found.types.forEach(({ type, ctxs }) => {
     // names resolve where the type is written first, then in the alias that brought it in
-    for (const c of ctxs.toReversed()) {
-      for (const [k, v] of propsOfTypeMap(type, c.src, c.path)) props.set(k, v);
-    }
-  }
+    ctxs.toReversed().forEach((c) => {
+      propsOfTypeMap(type, c.src, c.path).forEach((v, k) => {
+        props.set(k, v);
+      });
+    });
+  });
   // Storybook's tables leave out `ref`
   props.delete('ref');
   const own = name === 'default' ? (spec.split('/').at(-1) ?? name) : name;

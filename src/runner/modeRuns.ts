@@ -87,9 +87,10 @@ export async function checkModes(
   const shots = planned.filter((s) => s.mode !== undefined);
   if (shots.length === 0) return [];
   const failures: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- 同じページでモードを順に切り替える
   for (const [i, shot] of shots.entries()) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 同じページでモードを順に切り替える
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await enterShot(view, entry, shot, i === 0, settings, timeout, flags);
     } catch (error) {
       failures.push(

@@ -79,14 +79,16 @@ export function off(event: string, handler: Listener): void {
 
 /** Calls the preview's own listeners of an event. */
 export function dispatch(event: string, args: unknown[]): void {
-  for (const fn of hub().events.get(event) ?? []) {
-    try {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
-      (fn as (...a: unknown[]) => void)(...args);
-    } catch (error) {
-      console.error(`[soroe] listener for "${event}" failed`, error);
-    }
-  }
+  hub()
+    .events.get(event)
+    ?.forEach((fn) => {
+      try {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
+        (fn as (...a: unknown[]) => void)(...args);
+      } catch (error) {
+        console.error(`[soroe] listener for "${event}" failed`, error);
+      }
+    });
 }
 
 /**
@@ -104,7 +106,9 @@ export function emit(event: string, ...args: unknown[]): void {
 export function connectBridge(bridge: HubBridge): void {
   const h = hub();
   h.bridge = bridge;
-  for (const [event, args] of h.queued.splice(0)) bridge.post(event, args);
+  h.queued.splice(0).forEach(([event, args]) => {
+    bridge.post(event, args);
+  });
 }
 
 export function onStory(phase: Lifecycle, fn: StoryListener): () => void {
@@ -130,13 +134,13 @@ export async function runStoryHooks(phase: Lifecycle, context: StoryContext): Pr
 
 export function runDocsHooks(entry: IndexEntry, parameters: Parameters): void {
   dispatch(DOCS_RENDERED, [entry.id]);
-  for (const fn of hub().docs) {
+  hub().docs.forEach((fn) => {
     try {
       void fn(entry, parameters);
     } catch (error) {
       console.error('[soroe] addon docs hook failed', error);
     }
-  }
+  });
 }
 
 // Context of the last successful render: what the `cleanup` hooks receive later.

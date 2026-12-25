@@ -1,6 +1,7 @@
 /** Docgen of a component without runes: its `export let` props, events and slots. */
 import { escapeRe } from './declarations';
-import { describeType, jsDoc, matching, skipTrivia, squash } from './source';
+import { jsDoc } from './jsDoc';
+import { describeType, matching, skipTrivia, squash } from './source';
 import {
   braced,
   defaultText,
@@ -16,6 +17,7 @@ import { propsWithTags, type DocgenType } from './types';
 /** Index where the expression or type starting at `i` ends: a top-level `;`, `stop` or line end. */
 function endOf(src: string, i: number, stop: string): number {
   let j = i;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets, strings and comments
   while (j < src.length) {
     const skipped = skipTrivia(src, j);
     if (skipped !== j) {
@@ -49,7 +51,10 @@ export function legacyProps(source: Source, path: string): SvelteProp[] {
   const own = /\b(?:interface|type)\s+\$\$Props\b/u.test(script)
     ? propsWithTags('$$Props', script, path)
     : undefined;
-  if (own !== undefined) for (const [k, p] of fromType(own, script, path)) out.set(k, p);
+  if (own !== undefined)
+    fromType(own, script, path).forEach((p, k) => {
+      out.set(k, p);
+    });
   const renamed = new Map(
     [...instance.matchAll(/\bexport\s*\{(?<list>[^}]*)\}/gu)].flatMap((m) =>
       (m.groups?.['list'] ?? '').split(',').flatMap((item): [string, string][] => {
@@ -88,7 +93,7 @@ export function legacyProps(source: Source, path: string): SvelteProp[] {
       defaultValue: value === undefined ? doc.tags['default']?.[0] : defaultText(value, script),
     });
   };
-  for (const m of instance.matchAll(EXPORT)) {
+  [...instance.matchAll(EXPORT)].forEach((m) => {
     const at = m.index + m[0].length - (m.groups?.['all'] ?? '').length;
     const end = m.index + m[0].length;
     const { name, fn, kind } = m.groups ?? {};
@@ -106,16 +111,16 @@ export function legacyProps(source: Source, path: string): SvelteProp[] {
         type: describeType(`${squash(instance.slice(open, close + 1))} => ${result ?? 'void'}`),
       });
     }
-  }
-  for (const [local, name] of renamed) {
+  });
+  renamed.forEach((name, local) => {
     const decl = new RegExp(
       String.raw`(?:^|[\n;}])\s*(?<all>let\s+${escapeRe(local)})\b`,
       'u',
     ).exec(instance);
-    if (decl === null) continue;
+    if (decl === null) return;
     const end = decl.index + decl[0].length;
     add(name, end - (decl.groups?.['all'] ?? '').length, end, false);
-  }
+  });
   return [...out.values()];
 }
 
@@ -134,9 +139,10 @@ const DOM_EVENTS: [RegExp, string][] = [
 /** The elements of the markup with their attributes' text. */
 function elements(markup: string): { tag: string; attrs: string }[] {
   const out: { tag: string; attrs: string }[] = [];
-  for (const m of markup.matchAll(/<(?<tag>[A-Za-z][\w.:-]*)/gu)) {
+  [...markup.matchAll(/<(?<tag>[A-Za-z][\w.:-]*)/gu)].forEach((m) => {
     const start = m.index + m[0].length;
     let i = start;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `{…}` and strings
     while (i < markup.length && markup[i] !== '>') {
       const c = markup[i];
       if (c === '{') i = matching(markup, i);
@@ -144,22 +150,22 @@ function elements(markup: string): { tag: string; attrs: string }[] {
       i += 1;
     }
     out.push({ tag: m.groups?.['tag'] ?? '', attrs: markup.slice(start, i) });
-  }
+  });
   return out;
 }
 
 /** The events a component without runes forwards (`on:click`) or dispatches. */
 export function legacyEvents(source: Source, path: string): SvelteMember[] {
   const out = new Map<string, SvelteMember>();
-  for (const { tag, attrs } of elements(source.markup)) {
-    for (const m of attrs.matchAll(/(?:^|\s)on:(?<name>[\w-]+)(?:\|\w+)*(?=[\s/]|$)/gu)) {
+  elements(source.markup).forEach(({ tag, attrs }) => {
+    [...attrs.matchAll(/(?:^|\s)on:(?<name>[\w-]+)(?:\|\w+)*(?=[\s/]|$)/gu)].forEach((m) => {
       const name = m.groups?.['name'] ?? '';
       const type = /^[a-z][^.]*$/u.test(tag)
         ? (DOM_EVENTS.find(([re]) => re.test(name))?.[1] ?? 'Event')
         : 'CustomEvent<any>';
       if (!out.has(name)) out.set(name, { name, description: '', type });
-    }
-  }
+    });
+  });
   const create =
     /(?:const|let)\s+(?<fn>[\w$]+)\s*(?::[^=]+)?=\s*createEventDispatcher\s*(?<typed><)?/u.exec(
       source.instance,
@@ -175,21 +181,22 @@ export function legacyEvents(source: Source, path: string): SvelteMember[] {
           source.script,
           path,
         );
-  for (const [name, p] of typed ?? [])
+  typed?.forEach((p, name) => {
     out.set(name, {
       name,
       description: p.description,
       type: `CustomEvent<${p.type.raw ?? p.type.name}>`,
     });
+  });
   if (typed === undefined) {
     const calls = new RegExp(
       String.raw`(?<![\w$.])${escapeRe(fn)}\(\s*(?<q>['"])(?<name>[^'"]+)\k<q>`,
       'gu',
     );
-    for (const m of `${source.instance}\n${source.markup}`.matchAll(calls)) {
+    [...`${source.instance}\n${source.markup}`.matchAll(calls)].forEach((m) => {
       const name = m.groups?.['name'] ?? '';
       if (!out.has(name)) out.set(name, { name, description: '', type: 'CustomEvent<any>' });
-    }
+    });
   }
   return [...out.values()];
 }
@@ -197,8 +204,8 @@ export function legacyEvents(source: Source, path: string): SvelteMember[] {
 /** The `<slot>`s of a component without runes, with the props each passes. */
 export function legacySlots(source: Source, props: SvelteProp[]): SvelteMember[] {
   const out = new Map<string, SvelteMember>();
-  for (const { tag, attrs } of elements(source.markup)) {
-    if (tag !== 'slot') continue;
+  elements(source.markup).forEach(({ tag, attrs }) => {
+    if (tag !== 'slot') return;
     const name = /(?:^|\s)name\s*=\s*["']?(?<n>[\w-]+)/u.exec(attrs)?.groups?.['n'] ?? 'default';
     const passed = [
       ...attrs.matchAll(
@@ -212,12 +219,12 @@ export function legacySlots(source: Source, props: SvelteProp[]): SvelteMember[]
       const from = props.find((p) => p.name === (value ?? short)?.trim())?.type;
       return [[id, from === undefined ? 'any' : (from.raw ?? from.name)]];
     });
-    if (out.has(name)) continue;
+    if (out.has(name)) return;
     out.set(name, {
       name,
       description: passed.map(([k]) => `\`${k}\``).join(' '),
       type: passed.length === 0 ? '{}' : `{ ${passed.map(([k, t]) => `${k}: ${t};`).join(' ')} }`,
     });
-  }
+  });
   return [...out.values()];
 }

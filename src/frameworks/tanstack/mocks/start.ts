@@ -157,7 +157,9 @@ export const setResponseHeader = named(
   (name: string, value: string | string[]) => {
     const headers = getState().responseHeaders;
     headers.delete(name);
-    for (const one of [value].flat()) headers.append(name, one);
+    [value].flat().forEach((one) => {
+      headers.append(name, one);
+    });
   },
 );
 export const removeResponseHeader = named('removeResponseHeader', (name: string) => {
@@ -165,7 +167,10 @@ export const removeResponseHeader = named('removeResponseHeader', (name: string)
 });
 export const clearResponseHeaders = named('clearResponseHeaders', (names?: string[]) => {
   if (names === undefined || names.length === 0) getState().responseHeaders = new Headers();
-  else for (const name of names) getState().responseHeaders.delete(name);
+  else
+    names.forEach((name) => {
+      getState().responseHeaders.delete(name);
+    });
 });
 export const getResponseStatus = named(
   'getResponseStatus',

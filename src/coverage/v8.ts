@@ -31,12 +31,15 @@ function pointCounts(points: MappedPoint[], functions: V8Function[]): (number | 
   const stack: V8Range[] = [];
   let next = 0;
   return points.map(({ offset }) => {
+    // oxlint-disable-next-line no-restricted-syntax -- opens the ranges up to this point, however many there are
     for (let range = ranges[next]; range !== undefined && range.startOffset <= offset; ) {
+      // oxlint-disable-next-line no-restricted-syntax -- closes the ranges that end before it, however many there are
       while ((stack.at(-1)?.endOffset ?? Infinity) <= range.startOffset) stack.pop();
       stack.push(range);
       next += 1;
       range = ranges[next];
     }
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     while ((stack.at(-1)?.endOffset ?? Infinity) <= offset) stack.pop();
     return stack.at(-1)?.count;
   });
@@ -46,6 +49,7 @@ function pointCounts(points: MappedPoint[], functions: V8Function[]): (number | 
 function firstPointFrom(points: MappedPoint[], offset: number): number {
   let lo = 0;
   let hi = points.length;
+  // oxlint-disable-next-line no-restricted-syntax -- binary search
   while (lo < hi) {
     const mid = (lo + hi) >>> 1;
     if ((points[mid]?.offset ?? Infinity) < offset) lo = mid + 1;
@@ -66,38 +70,38 @@ export function addScript(
 ): void {
   const paths = sourceMap.sources.map((s) => pathOf(s));
   const { points } = sourceMap;
-  for (const [i, count] of pointCounts(points, functions).entries()) {
+  pointCounts(points, functions).forEach((count, i) => {
     const point = points[i];
     const path = point === undefined ? undefined : paths[point.source];
-    if (point === undefined || path === undefined || count === undefined) continue;
+    if (point === undefined || path === undefined || count === undefined) return;
     const { lines } = fileOf(map, path);
     lines.set(point.line, Math.max(lines.get(point.line) ?? 0, count));
-  }
-  for (const fn of functions) {
+  });
+  functions.forEach((fn) => {
     const [whole] = fn.ranges;
     // The chunk's own top level is not a function of any source file.
-    if (whole === undefined || (whole.startOffset === 0 && fn.functionName === '')) continue;
+    if (whole === undefined || (whole.startOffset === 0 && fn.functionName === '')) return;
     const point = points[firstPointFrom(points, whole.startOffset)];
     const path = point === undefined ? undefined : paths[point.source];
-    if (point === undefined || path === undefined || point.offset >= whole.endOffset) continue;
+    if (point === undefined || path === undefined || point.offset >= whole.endOffset) return;
     const name = fn.functionName === '' ? `(anonymous_${String(point.line)})` : fn.functionName;
     const key = `${name}:${String(point.line)}`;
     const { functions: counts } = fileOf(map, path);
     const seen = counts.get(key);
     counts.set(key, { name, line: point.line, count: (seen?.count ?? 0) + whole.count });
-  }
+  });
 }
 
 /** Adds the counts of `from` to `into` (another page ran the same chunks). */
 export function mergeCoverage(into: CoverageMap, from: CoverageMap): void {
-  for (const [path, file] of from) {
+  from.forEach((file, path) => {
     const target = fileOf(into, path);
-    for (const [line, count] of file.lines) {
+    file.lines.forEach((count, line) => {
       target.lines.set(line, (target.lines.get(line) ?? 0) + count);
-    }
-    for (const [key, fn] of file.functions) {
+    });
+    file.functions.forEach((fn, key) => {
       const seen = target.functions.get(key);
       target.functions.set(key, { ...fn, count: (seen?.count ?? 0) + fn.count });
-    }
-  }
+    });
+  });
 }

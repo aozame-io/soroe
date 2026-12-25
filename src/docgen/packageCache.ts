@@ -211,7 +211,9 @@ export async function openPackageDocs(root: string): Promise<PackageDocs> {
         written.set(seen, at);
         return at;
       };
-      for (const [key, { doc, seen }] of used) next.entries[key] = { doc, node: write(seen) };
+      used.forEach(({ doc, seen }, key) => {
+        next.entries[key] = { doc, node: write(seen) };
+      });
       // written aside and renamed, so a reader never sees half a file
       const tmp = `${file}.${process.pid}.tmp`;
       try {

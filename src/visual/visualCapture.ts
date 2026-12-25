@@ -105,8 +105,9 @@ export async function stableShot(
 ): Promise<{ png: Uint8Array; note?: string | undefined }> {
   let png = await take();
   if (baseline !== undefined && sameBytes(png, baseline)) return { png };
+  // oxlint-disable-next-line no-restricted-syntax -- 前の 1 枚と比べながら順に撮り直す
   for (let shots = 1; shots < MAX_SHOTS; shots += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 前の 1 枚と比べながら順に撮り直す
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const next = await take();
     if (sameBytes(next, png)) return { png: next };
     if (baseline !== undefined && sameBytes(next, baseline)) return { png: next };
@@ -172,11 +173,12 @@ export async function planShots(view: Bun.WebView, s: VisualSettings): Promise<S
   const modes = Object.entries(s.modes ?? {}).filter(([, m]) => m.disable !== true);
   if (modes.length === 0) return (s.viewports ?? [storyViewport]).map((viewport) => ({ viewport }));
   const shots: Shot[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- モードごとにプレビューへ問い合わせる
   for (const [mode, { disable: _disable, prefersColorScheme: scheme, ...globals }] of modes) {
     const prefersColorScheme = toColorScheme(scheme);
     const own = toViewport(globals['viewport']);
     if (own !== undefined) delete globals['viewport'];
-    // oxlint-disable-next-line no-await-in-loop -- モードごとにプレビューへ問い合わせる
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const viewport = (await pageViewport(view, globals, own)) ?? storyViewport;
     shots.push({ mode, globals, prefersColorScheme, viewport });
   }

@@ -44,6 +44,7 @@ function objectAt(tokens: Tokens, open: number): ObjectLiteral {
   const close = tokens.closing.get(open) ?? open;
   const members: Member[] = [];
   let from = open + 1;
+  // oxlint-disable-next-line no-restricted-syntax -- `next` jumps over what is in brackets
   for (let i = from; i <= close; i = next(tokens, i)) {
     if (i !== close && !reads(tokens, i, ',')) continue;
     if (i > from) members.push(memberOf(tokens, { from, to: i }));

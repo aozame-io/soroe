@@ -202,11 +202,11 @@ export async function collectManifest(
 ): Promise<Collected> {
   const kind = rendererKind(config);
   const groups = new Map<string, IndexEntry[]>();
-  for (const e of Object.values(index.entries)) {
-    if (e.type !== 'story' || e.subtype === 'test' || !include(e)) continue;
+  Object.values(index.entries).forEach((e) => {
+    if (e.type !== 'story' || e.subtype === 'test' || !include(e)) return;
     const id = componentId(e.id);
     groups.set(id, [...(groups.get(id) ?? []), e]);
-  }
+  });
   const shared = {
     config,
     kind,
@@ -227,9 +227,9 @@ export async function collectManifest(
   );
   const docs = await Promise.all(pages.map((e) => docPage(config, e)));
   const byId = new Map(components.map((c) => [c.id, c]));
-  for (const d of docs) {
+  docs.forEach((d) => {
     if (d.attachedTo !== undefined) byId.get(d.attachedTo)?.docs.push(d);
-  }
+  });
   return {
     components,
     docs: docs.filter((d) => d.attachedTo === undefined || !byId.has(d.attachedTo)),

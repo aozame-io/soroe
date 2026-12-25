@@ -6,5 +6,7 @@ export const packageMemos: { clear: () => void }[] = [];
 
 /** Forgets all of it, as a new process has (for tests that change packages between builds). */
 export function forgetPackages(): void {
-  for (const memo of packageMemos) memo.clear();
+  packageMemos.forEach((memo) => {
+    memo.clear();
+  });
 }

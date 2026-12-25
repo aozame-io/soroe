@@ -58,26 +58,26 @@ function toResult(summary: TestSummary, a11y: boolean): RunResult {
     consoleOutput: [],
     storyIds: summary.results.map((r) => r.id),
   };
-  for (const r of summary.results) {
+  summary.results.forEach((r) => {
     const failed = testFailed(r);
     result.componentTestStatuses.push({
       storyId: r.id,
       value: failed ? 'failed' : 'passed',
       description: [r.error, r.stack].filter((t) => t !== undefined).join('\n\n'),
     });
-    for (const { level, text } of r.console ?? []) {
+    (r.console ?? []).forEach(({ level, text }) => {
       const known = result.consoleOutput.find((o) => o.level === level && o.text === text);
       if (known === undefined) result.consoleOutput.push({ level, text, storyIds: [r.id] });
       else known.storyIds.push(r.id);
-    }
+    });
     result.componentTestCount[failed ? 'error' : 'success'] += 1;
     // a story whose test failed has no accessibility result, as in Storybook
     const value = a11yOutcome(r);
-    if (value === undefined || !a11y) continue;
+    if (value === undefined || !a11y) return;
     result.a11yStatuses.push({ storyId: r.id, value, description: '' });
     result.a11yCount[value] += 1;
     if (r.a11y.length > 0) result.a11yReports[r.id] = r.a11y;
-  }
+  });
   return result;
 }
 

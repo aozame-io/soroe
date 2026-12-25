@@ -20,6 +20,7 @@ export function skipTrivia(src: string, i: number): number {
   }
   if (c === '"' || c === "'" || c === '`') {
     let j = i + 1;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over escapes and `${…}`
     while (j < src.length && src[j] !== c) {
       if (src[j] === '\\') j += 1;
       else if (c === '`' && src[j] === '$' && src[j + 1] === '{') j = matching(src, j + 1);
@@ -39,6 +40,7 @@ export function matching(src: string, open: number): number {
   const stack: string[] = [];
   let top = '';
   let i = open;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: a scanner that stops at the bracket that closes, called for nearly every bracket
   while (i < src.length) {
     const c = src[i] ?? '';
     if (c === '/' || c === '"' || c === "'" || c === '`') {
@@ -73,80 +75,19 @@ export function matching(src: string, open: number): number {
   return src.length - 1;
 }
 
-/** Whether `text[i]` (a `<`) follows a name, i.e. opens type arguments (`Name <`). */
-function afterName(text: string, i: number): boolean {
-  let k = i - 1;
-  while (k >= 0 && /\s/u.test(text[k] ?? '')) k -= 1;
-  return k >= 0 && /[\w$]/u.test(text[k] ?? '');
+/** Where the text before `end` ends, without the spaces there. */
+export function endOfText(text: string, end: number, from = 0): number {
+  let k = end;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: steps back over spaces without copying the text in front of them
+  while (k > from && /\s/u.test(text[k - 1] ?? '')) k -= 1;
+  return k;
 }
 
-/** The `/** … *\/` comment that ends right before `at` (only whitespace and `//` comments between), as lines. */
-function commentLines(src: string, at: number): string[] {
-  let end = at;
-  for (;;) {
-    while (end > 0 && /\s/u.test(src[end - 1] ?? '')) end -= 1;
-    // line comments between the JSDoc and the declaration (lint directives) are skipped, as in TypeScript
-    const lineStart = src.lastIndexOf('\n', end - 1) + 1;
-    if (!src.slice(lineStart, end).trimStart().startsWith('//')) break;
-    end = lineStart;
-  }
-  if (!src.slice(0, end).endsWith('*/')) return [];
-  const start = src.lastIndexOf('/**', end);
-  if (start === -1) return [];
-  return src
-    .slice(start + 3, end - 2)
-    .split('\n')
-    .map((line) => line.replace(/^\s*\*?\s?/u, ''));
+/** Whether `text[i]` (a `<`) follows a name, i.e. opens type arguments (`Name <`), looking back to `from`. */
+export function afterName(text: string, i: number, from = 0): boolean {
+  const end = endOfText(text, i, from);
+  return end > from && /[\w$]/u.test(text[end - 1] ?? '');
 }
-
-/** Where tags start in a JSDoc text: `@name` after whitespace, outside `code` and `{@link …}`. */
-function tagStarts(text: string): number[] {
-  const out: number[] = [];
-  let code = false;
-  let braces = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    const c = text[i];
-    if (c === '`') code = !code;
-    else if (!code && c === '{') braces += 1;
-    else if (!code && c === '}') braces = Math.max(0, braces - 1);
-    else if (
-      c === '@' &&
-      !code &&
-      braces === 0 &&
-      /^\s?$/u.test(text[i - 1] ?? '') &&
-      /[A-Za-z]/u.test(text[i + 1] ?? '')
-    )
-      out.push(i);
-  }
-  return out;
-}
-
-/**
- * The JSDoc comment right before `at`: its description (up to the first `@tag`, as TypeScript
- * reads it, also mid-line: `Size @default 'md'`) and its tags (`{ default: ["'md'"] }`).
- */
-export function jsDoc(
-  src: string,
-  at: number,
-): { description: string; tags: Record<string, string[]> } {
-  return jsDocText(commentLines(src, at).join('\n'));
-}
-
-/** The description and tags of a doc comment's text (without its `*` margin). */
-export function jsDocText(text: string): { description: string; tags: Record<string, string[]> } {
-  const starts = tagStarts(text);
-  const description = text.slice(0, starts[0] ?? text.length).trim();
-  const tags: Record<string, string[]> = {};
-  for (const [i, start] of starts.entries()) {
-    const m = /^@(?<name>[\w-]+)(?<text>[\s\S]*)$/u.exec(text.slice(start, starts[i + 1]));
-    if (m?.groups !== undefined)
-      (tags[m.groups['name'] ?? ''] ??= []).push((m.groups['text'] ?? '').trim());
-  }
-  return { description, tags };
-}
-
-/** The description of the JSDoc comment right before `at`. */
-export const docComment = (src: string, at: number): string => jsDoc(src, at).description;
 
 /**
  * Splits `text` at the top level (outside brackets, strings and comments) on `;`, `,` and line
@@ -161,6 +102,7 @@ export function splitMembers(text: string): { part: string; at: number }[] {
     if (part.trim() !== '') parts.push({ part, at: start });
     start = end + 1;
   };
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets, strings and comments
   while (i < text.length) {
     const skipped = skipTrivia(text, i);
     if (skipped !== i) {
@@ -194,6 +136,7 @@ export function stripComments(text: string): string {
   const out: string[] = [];
   let from = 0;
   let i = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over strings and comments
   while (i < text.length) {
     const c = text[i];
     if (c !== '/' && c !== '"' && c !== "'" && c !== '`') {
@@ -221,6 +164,7 @@ export function splitTop(type: string, sep: '|' | '&'): string[] {
   const parts: string[] = [];
   let start = 0;
   let i = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets, strings and comments
   while (i < type.length) {
     const skipped = skipTrivia(type, i);
     if (skipped !== i) {

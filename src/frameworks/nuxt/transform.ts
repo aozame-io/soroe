@@ -28,8 +28,9 @@ async function createInject(manifest: NuxtManifest): Promise<Inject> {
 /** The component of each name; of a `.client` / `.server` pair, the client one. */
 export function componentMap(components: readonly NuxtComponent[]): Map<string, NuxtComponent> {
   const map = new Map<string, NuxtComponent>();
-  for (const c of components)
+  components.forEach((c) => {
     if (!map.has(c.name) || map.get(c.name)?.mode === 'server') map.set(c.name, c);
+  });
   return map;
 }
 
@@ -92,10 +93,9 @@ export function injectKeys(code: string, keyed: NuxtManifest['keyed'], id: strin
     const key = JSON.stringify(`$${Bun.hash(`${id}:${n}`).toString(36)}`);
     edits.push([last + 1, empty || trailing ? key : `, ${key}`]);
   });
-  let out = code;
-  for (const [at, text] of edits.toSorted(([a], [b]) => b - a))
-    out = out.slice(0, at) + text + out.slice(at);
-  return out;
+  return edits
+    .toSorted(([a], [b]) => b - a)
+    .reduce((out, [at, text]) => out.slice(0, at) + text + out.slice(at), code);
 }
 
 const CONSTANTS: Record<string, string> = {

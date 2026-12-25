@@ -91,6 +91,7 @@ export function extractFile(tgz, want) {
   let offset = 0;
   /** @type {string | undefined} */
   let longName;
+  // oxlint-disable-next-line no-restricted-syntax -- 次のエントリーの位置は、前のヘッダーの大きさを読むまで分からない。見つけたら抜ける
   while (offset + 512 <= tar.length) {
     const header = tar.subarray(offset, offset + 512);
     if (header.every((b) => b === 0)) break;

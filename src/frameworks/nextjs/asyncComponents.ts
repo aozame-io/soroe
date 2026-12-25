@@ -53,7 +53,9 @@ const bridge = { on: false };
 function followRefresh(): void {
   if (bridge.on) return;
   bridge.on = bridgeFastRefresh(() => {
-    for (const again of mounted) again();
+    mounted.forEach((again) => {
+      again();
+    });
   });
 }
 

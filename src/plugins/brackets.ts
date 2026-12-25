@@ -5,11 +5,13 @@ function skipLiteral(code: string, i: number): number {
   const ch = code.charAt(i);
   if (ch === '"' || ch === "'") {
     let end = i + 1;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner: a backslash takes the next sign with it
     while (end < code.length && code.charAt(end) !== ch) end += code.charAt(end) === '\\' ? 2 : 1;
     return end + 1;
   }
   if (ch === '`') {
     let end = i + 1;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `${…}`
     while (end < code.length && code.charAt(end) !== '`') {
       if (code.startsWith('${', end)) end = closing(code, end + 1).end + 1;
       else end += code.charAt(end) === '\\' ? 2 : 1;
@@ -36,6 +38,7 @@ export function closing(code: string, open: number): { end: number; commas: numb
   let depth = 0;
   let commas = 0;
   let last = open;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over strings and comments
   for (let i = open; i < code.length;) {
     const next = skipLiteral(code, i);
     if (next !== i) {
@@ -59,6 +62,7 @@ export function closing(code: string, open: number): { end: number; commas: numb
 export function afterTypeArguments(code: string, start: number): number {
   if (code.charAt(start) !== '<') return start;
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that counts angle brackets and stops at the one that closes
   for (let i = start; i < code.length; i += 1) {
     if (code.charAt(i) === '<') depth += 1;
     else if (code.charAt(i) === '>' && code.charAt(i - 1) !== '=') {

@@ -58,7 +58,9 @@ function destroy(app: ApplicationRef | undefined): void {
   try {
     // The views first, while the injector they may read on teardown is still there
     const views = [...app.components];
-    for (const view of views) view.destroy();
+    views.forEach((view) => {
+      view.destroy();
+    });
   } finally {
     app.destroy();
   }

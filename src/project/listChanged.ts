@@ -22,13 +22,13 @@ export type StoryRef = { storyId: string; title: string; name: string; importPat
 /** Story entries by their file (absolute), in index order. */
 export function storiesByFile(project: Project): Map<string, StoryRef[]> {
   const out = new Map<string, StoryRef[]>();
-  for (const e of Object.values(project.index.entries)) {
-    if (e.type !== 'story') continue;
+  Object.values(project.index.entries).forEach((e) => {
+    if (e.type !== 'story') return;
     const file = resolve(project.root, e.importPath);
     const list = out.get(file) ?? [];
     list.push({ storyId: e.id, title: e.title, name: e.name, importPath: e.importPath });
     out.set(file, list);
-  }
+  });
   return out;
 }
 
@@ -49,7 +49,7 @@ async function changedStories(
   const unreachable: string[] = [];
   const config: string[] = [];
   const inProject = (abs: string): boolean => abs.startsWith(project.root + sep);
-  for (const file of new Set([...files.changed, ...files.new])) {
+  new Set([...files.changed, ...files.new]).forEach((file) => {
     const absolute = changedPath(files, file);
     const hits = storiesFor(graph, [absolute]);
     if (project.configFiles.includes(absolute)) config.push(file);
@@ -61,16 +61,16 @@ async function changedStories(
         parts[0] === 'scripts' ||
         config.includes(file);
       if (RENDERING.test(name) && !NOT_RENDERING.test(name) && !skipped) unreachable.push(file);
-      continue;
+      return;
     }
     const closest = Math.min(...hits.map((h) => h.depth));
-    for (const { storyFile, depth } of hits) {
+    hits.forEach(({ storyFile, depth }) => {
       const status: Status =
         files.new.has(file) && depth === 0 ? 'new' : depth === closest ? 'modified' : 'affected';
       const before = statuses.get(storyFile);
       if (before === undefined || RANK[status] < RANK[before]) statuses.set(storyFile, status);
-    }
-  }
+    });
+  });
   // the project's own files first: they are the likeliest to be components
   unreachable.sort(
     (a, b) => Number(!inProject(changedPath(files, a))) - Number(!inProject(changedPath(files, b))),

@@ -89,14 +89,15 @@ export const withComposedArgs = (tool: Tool): Tool => ({
 /** Problems with the arguments of a call, one line each; empty when they are fine. */
 export function argProblems(tool: Tool, input: Record<string, unknown>): string[] {
   const problems: string[] = [];
-  for (const [key, value] of Object.entries(input)) {
+  Object.entries(input).forEach(([key, value]) => {
     const spec = tool.args[key];
     if (spec === undefined) problems.push(`- Unknown flag \`--${key}\`.`);
     else if (!fits(spec, value))
       problems.push(`- \`${key}\`: expected ${spec.type}, got ${JSON.stringify(value)}`);
-  }
-  for (const [key, spec] of Object.entries(tool.args))
+  });
+  Object.entries(tool.args).forEach(([key, spec]) => {
     if (spec.required === true && input[key] === undefined) problems.push(`- \`${key}\`: required`);
+  });
   return problems;
 }
 

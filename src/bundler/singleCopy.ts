@@ -30,6 +30,7 @@ export function isOwnFile(path: string): boolean {
 
 /** The real directory of package `name` as seen from `from` (Node's lookup), if any. */
 export function packageDir(name: string, from: string): string | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the first copy (Node's lookup)
   for (let dir = from; ; dir = dirname(dir)) {
     const candidate = join(dir, 'node_modules', name);
     if (existsSync(join(candidate, 'package.json'))) return realpathSync(candidate);
@@ -40,6 +41,7 @@ export function packageDir(name: string, from: string): string | undefined {
 function pickCondition(target: unknown, conditions: readonly string[]): string | undefined {
   if (typeof target === 'string') return target;
   if (Array.isArray(target)) {
+    // oxlint-disable-next-line no-restricted-syntax -- Node takes the first target that resolves, and does not look at the rest
     for (const t of target) {
       const found = pickCondition(t, conditions);
       if (found !== undefined) return found;
@@ -47,6 +49,7 @@ function pickCondition(target: unknown, conditions: readonly string[]): string |
     return undefined;
   }
   if (!isRecord(target)) return undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- as above
   for (const condition of conditions) {
     if (condition in target) {
       const found = pickCondition(target[condition], conditions);
@@ -71,16 +74,21 @@ export function resolveExports(
   if (!Object.keys(exports).some((k) => k.startsWith('.')))
     return subpath === '.' ? pickCondition(exports, conditions) : undefined;
   if (subpath in exports) return pickCondition(exports[subpath], conditions);
-  for (const [key, target] of Object.entries(exports)) {
-    const star = key.indexOf('*');
-    if (star === -1) continue;
-    const [head, tail] = [key.slice(0, star), key.slice(star + 1)];
-    if (subpath.startsWith(head) && subpath.endsWith(tail) && subpath.length >= key.length - 1) {
-      const match = subpath.slice(head.length, subpath.length - tail.length);
-      return pickCondition(target, conditions)?.replaceAll('*', match);
-    }
-  }
-  return undefined;
+  const patterns = Object.entries(exports)
+    .filter(([key]) => key.includes('*'))
+    .map(([key, target]) => {
+      const star = key.indexOf('*');
+      return { head: key.slice(0, star), tail: key.slice(star + 1), target };
+    });
+  const found = patterns.find(
+    ({ head, tail }) =>
+      subpath.startsWith(head) &&
+      subpath.endsWith(tail) &&
+      subpath.length >= head.length + tail.length,
+  );
+  if (found === undefined) return undefined;
+  const match = subpath.slice(found.head.length, subpath.length - found.tail.length);
+  return pickCondition(found.target, conditions)?.replaceAll('*', match);
 }
 
 /** The file `sub` (`''` or `/x`) points at inside the package at `dir`. */

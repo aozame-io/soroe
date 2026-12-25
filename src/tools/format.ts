@@ -76,18 +76,18 @@ function tagLines(
   keep: (tag: string) => boolean,
 ): string[] {
   const out: string[] = [];
-  for (const [tag, values] of Object.entries(tags ?? {})) {
-    if (!keep(tag)) continue;
+  Object.entries(tags ?? {}).forEach(([tag, values]) => {
+    if (!keep(tag)) return;
     const label = tag.charAt(0).toUpperCase() + tag.slice(1);
     const described = values.filter((v) => v.trim() !== '');
-    for (const value of described.length > 0 ? described : ['']) {
+    (described.length > 0 ? described : ['']).forEach((value) => {
       const [first = '', ...rest] = value.trim().split('\n');
       out.push(
         first === '' ? `> **${label}**` : `> **${label}:** ${first}`,
         ...rest.map((line) => (line === '' ? '>' : `> ${line}`)),
       );
-    }
-  }
+    });
+  });
   if (out.length > 0) out.push('');
   return out;
 }
@@ -104,7 +104,7 @@ function propsLines(doc: Props | undefined, title = '## Props', typeName = 'Prop
   if (doc === undefined || doc.props.length === 0) return [];
   const params = doc.typeParams === undefined ? '' : `<${doc.typeParams}>`;
   const out = [title, '', '```', `export interface ${typeName}${params} {`];
-  for (const [name, p] of doc.props) {
+  doc.props.forEach(([name, p]) => {
     if (p.description !== undefined) {
       if (p.description.includes('\n')) out.push('  /**', `    ${p.description}`, '  */');
       else out.push(`  /** ${p.description} */`);
@@ -112,7 +112,7 @@ function propsLines(doc: Props | undefined, title = '## Props', typeName = 'Prop
     const optional = p.required === false ? '?' : '';
     const fallback = p.defaultValue === undefined ? '' : ` = ${p.defaultValue}`;
     out.push(`  ${name}${optional}: ${p.type ?? 'any'}${fallback};`);
-  }
+  });
   out.push('}', '```', '');
   return out;
 }
@@ -133,10 +133,11 @@ function subcomponentLines(subs: Record<string, Subcomponent> | undefined): stri
   const all = Object.values(subs ?? {});
   if (all.length === 0) return [];
   const out = ['## Subcomponents', ''];
-  for (const c of all) {
+  all.forEach((c) => {
     out.push(`### ${c.name}`, '', ...tagLines(c.jsDocTags, isTop));
-    for (const said of [c.summary, c.description])
+    [c.summary, c.description].forEach((said) => {
       if (said !== undefined && said !== '') out.push(said, '');
+    });
     out.push(...tagLines(c.jsDocTags, isOther), ...exampleLines(c.jsDocTags));
     if (c.import !== undefined && c.import !== '') out.push('```', c.import, '```', '');
     if (c.error !== undefined)
@@ -147,7 +148,7 @@ function subcomponentLines(subs: Record<string, Subcomponent> | undefined): stri
       out.push(
         ...propsLines(docgenProps(c), '#### Props', `${c.name.replaceAll(/\W+/gu, '')}Props`),
       );
-  }
+  });
   return out;
 }
 
@@ -165,20 +166,20 @@ function storyLines(c: Component, documented: boolean, showStory: string): strin
   const out = ['## Stories', ''];
   const withCode = c.stories.filter((s) => s.snippet !== undefined && s.snippet !== '');
   const shown = documented ? withCode.slice(0, SHOWN_STORIES) : withCode;
-  for (const s of shown) {
+  shown.forEach((s) => {
     out.push(`### ${s.name}`, '');
     if (s.id !== undefined) out.push(`Story ID: ${s.id}`, '');
     out.push(...storyCode(s, c.import), '');
-  }
+  });
   const rest = c.stories.filter((s) => !shown.includes(s));
   if (rest.length === 0) return out;
   if (shown.length > 0) out.push('### Other Stories', '');
   out.push(`Get the code of one of these stories with the ${showStory} tool and its story ID.`, '');
-  for (const s of rest) {
+  rest.forEach((s) => {
     const label = s.id === undefined ? s.name : `${s.name} (${s.id})`;
     const short = shortText(s);
     out.push(`- ${label}${short === undefined ? '' : `: ${short}`}`);
-  }
+  });
   out.push('');
   return out;
 }
@@ -200,7 +201,9 @@ export function formatComponent(c: Component, showStory: string): string {
   const pages = Object.values(c.docs ?? {}).filter((d) => (d.content ?? '').trim() !== '');
   if (pages.length > 0) {
     out.push('## Docs', '');
-    for (const d of pages) out.push(`### ${d.name}`, '', d.content ?? '', '');
+    pages.forEach((d) => {
+      out.push(`### ${d.name}`, '', d.content ?? '', '');
+    });
   }
   return out.join('\n').trim();
 }

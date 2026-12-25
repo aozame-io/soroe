@@ -247,9 +247,9 @@ export function resetMocks(parameters: StoryParameters, args: Record<string, unk
   if ('mockReset' in opts && opts.mockReset === true) resetAllMocks();
   else if ('clearMocks' in opts && opts.clearMocks === true) clearAllMocks();
   else if (!('restoreMocks' in opts) || opts.restoreMocks !== false) restoreAllMocks();
-  for (const [key, value] of Object.entries(args)) {
+  Object.entries(args).forEach(([key, value]) => {
     if (isMockFunction(value) && value.getMockName() === 'vi.fn()') value.mockName(key);
-  }
+  });
 }
 
 /** `canvas` and `userEvent` on the play context, as Storybook 9 provides them. */

@@ -9,7 +9,8 @@ import { withInherited, type CemCssProperty, type CemDeclaration, type CemItem }
 import { docFields, readMembers, unquoted, type Doc } from './classMembers';
 import { blankedOf, classMembers, findClass, parentNames, type ClassText } from './classSource';
 import { escapeRe, locate, type FileCtx } from './declarations';
-import { jsDoc, matching } from './source';
+import { jsDoc } from './jsDoc';
+import { matching } from './source';
 
 const PLATFORM = new Set(['LitElement', 'ReactiveElement', 'HTMLElement', 'T', 'Base']);
 
@@ -51,11 +52,13 @@ function dispatched(cls: ClassText): CemItem[] {
 
 function eventsOf(cls: ClassText, doc: Doc): CemItem[] {
   const out = new Map<string, CemItem>();
-  for (const e of dispatched(cls)) if (!out.has(e.name)) out.set(e.name, e);
-  for (const e of tagged(doc, 'fires', 'event', 'emits')) {
-    if (e.name === '') continue;
+  dispatched(cls).forEach((e) => {
+    if (!out.has(e.name)) out.set(e.name, e);
+  });
+  tagged(doc, 'fires', 'event', 'emits').forEach((e) => {
+    if (e.name === '') return;
     out.set(e.name, { ...e, type: e.type ?? out.get(e.name)?.type ?? { text: 'Event' } });
-  }
+  });
   return [...out.values()];
 }
 
@@ -130,23 +133,27 @@ export function registeredTags(ctx: FileCtx): Map<string, string> {
         'u',
       ).exec(src)?.groups?.['v'],
     );
-  for (const m of src.matchAll(
-    /@customElement\(\s*(?<tag>[^)\s]+)\s*\)(?:\s*@[\w$.]+(?:\([^)]*\))?|\s*\/\*[\s\S]*?\*\/|\s*\/\/[^\n]*)*\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(?<name>[\w$]+)/gu,
-  )) {
+  [
+    ...src.matchAll(
+      /@customElement\(\s*(?<tag>[^)\s]+)\s*\)(?:\s*@[\w$.]+(?:\([^)]*\))?|\s*\/\*[\s\S]*?\*\/|\s*\/\/[^\n]*)*\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(?<name>[\w$]+)/gu,
+    ),
+  ].forEach((m) => {
     const tag = tagOf(m.groups?.['tag'] ?? '');
     if (tag !== undefined) out.set(tag, m.groups?.['name'] ?? '');
-  }
-  for (const m of src.matchAll(
-    /\bcustomElements\s*\.\s*define\(\s*(?<tag>[^,\s]+)\s*,\s*(?<name>[\w$]+)/gu,
-  )) {
+  });
+  [
+    ...src.matchAll(/\bcustomElements\s*\.\s*define\(\s*(?<tag>[^,\s]+)\s*,\s*(?<name>[\w$]+)/gu),
+  ].forEach((m) => {
     const tag = tagOf(m.groups?.['tag'] ?? '');
     if (tag !== undefined && !out.has(tag)) out.set(tag, m.groups?.['name'] ?? '');
-  }
-  for (const m of src.matchAll(
-    /\*\s*@(?:element|tagname|tag)\s+(?<tag>[a-z][\w.-]*-[\w.-]*)[\s\S]*?\*\/[\s\S]*?\bclass\s+(?<name>[\w$]+)/gu,
-  )) {
+  });
+  [
+    ...src.matchAll(
+      /\*\s*@(?:element|tagname|tag)\s+(?<tag>[a-z][\w.-]*-[\w.-]*)[\s\S]*?\*\/[\s\S]*?\bclass\s+(?<name>[\w$]+)/gu,
+    ),
+  ].forEach((m) => {
     const { tag = '', name = '' } = m.groups ?? {};
     if (!out.has(tag)) out.set(tag, name);
-  }
+  });
   return out;
 }

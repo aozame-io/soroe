@@ -7,7 +7,8 @@ import { join } from 'node:path';
  * How docgen picks the component a story file documents (Storybook's findMatchingComponent), and the
  * type forms package declarations use (JSDoc tags mid-line, unions, indexed access, conditionals).
  */
-import { describeType, jsDoc } from '../../src/docgen/source';
+import { jsDoc } from '../../src/docgen/jsDoc';
+import { describeType } from '../../src/docgen/source';
 import { mainComponent, readStory, storyComponents } from '../../src/docgen/storyComponents';
 import { propsOfType } from '../../src/docgen/types';
 

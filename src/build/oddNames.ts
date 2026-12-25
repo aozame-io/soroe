@@ -19,14 +19,14 @@ export function oddNames(paths: Iterable<string>): ((text: string) => string) | 
   names.sort((a, b) => b.length - a.length);
   return (text) => {
     let out = text;
-    for (const name of names) {
+    names.forEach((name) => {
       const safe = spelled(name);
       // What is already respelled (a longer name that holds this one) is left alone
       out = out
         .split(safe)
         .map((part) => part.replaceAll(name, safe))
         .join(safe);
-    }
+    });
     return out;
   };
 }

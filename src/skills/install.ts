@@ -64,8 +64,11 @@ const read = async (path: string): Promise<string | undefined> => {
 /** Writes the skills and the AGENTS.md section; returns the files it wrote, from `root`. */
 export async function installSkills(root: string): Promise<string[]> {
   const files = new Map<string, string>();
-  for (const dir of SKILL_DIRS)
-    for (const id of SKILL_IDS) files.set(`${dir}/${id}/SKILL.md`, skillFile(id));
+  SKILL_DIRS.forEach((dir) => {
+    SKILL_IDS.forEach((id) => {
+      files.set(`${dir}/${id}/SKILL.md`, skillFile(id));
+    });
+  });
   const [agents, claude] = await Promise.all([
     read(join(root, 'AGENTS.md')),
     read(join(root, CLAUDE_FILE)),

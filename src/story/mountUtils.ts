@@ -20,6 +20,7 @@ function splitByComma(s: string): string[] {
   const result: string[] = [];
   const stack: string[] = [];
   let start = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: a comma counts only outside brackets
   for (let i = 0; i < s.length; i += 1) {
     const ch = s[i];
     if (ch === '{' || ch === '[') stack.push(ch === '{' ? '}' : ']');

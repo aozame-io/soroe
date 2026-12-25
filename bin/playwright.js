@@ -53,7 +53,9 @@ export function urlParam(option, values) {
       Object.getPrototypeOf(value) === Object.prototype;
     const keys = plain ? Object.entries(value) : [];
     if (keys.length > 0 && keys.every(([key]) => key !== '' && SAFE.test(key))) {
-      for (const [key, item] of keys) add(`${path}.${key}`, item);
+      keys.forEach(([key, item]) => {
+        add(`${path}.${key}`, item);
+      });
       return;
     }
     const text = written(value);
@@ -63,11 +65,11 @@ export function urlParam(option, values) {
       );
     parts.push(`${path}:${text}`);
   };
-  for (const [key, value] of Object.entries(values)) {
+  Object.entries(values).forEach(([key, value]) => {
     if (key === '' || !SAFE.test(key))
       throw new Error(`gotoStory: "${key}" cannot be a key of ${option} in the catalog's URL.`);
     add(key, value);
-  }
+  });
   return parts.join(';');
 }
 
@@ -127,11 +129,12 @@ export async function gotoStory(page, story, options = {}) {
     'id',
     story.includes('/') ? await idOf(page, story, `${base}index.json`, timeout) : story,
   );
-  for (const [key, value] of [
+  [
     ['args', urlParam('args', args)],
     ['globals', urlParam('globals', globals)],
-  ])
+  ].forEach(([key, value]) => {
     if (value !== '') query.set(key ?? '', value ?? '');
+  });
 
   /** @type {string[]} */
   const errors = [];

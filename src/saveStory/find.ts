@@ -35,9 +35,11 @@ type Exported = { local: string; exported: string };
 /** Local and exported names of the `export { … }` lists. */
 function exportLists(tokens: Tokens): Exported[] {
   const names: Exported[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- `next` jumps over what is in brackets
   for (let i = 0; i < tokens.list.length; i = next(tokens, i)) {
     if (!reads(tokens, i, 'export', '{')) continue;
     const close = tokens.closing.get(i + 1) ?? i;
+    // oxlint-disable-next-line no-restricted-syntax -- a name takes one token, or three with `as`
     for (let j = i + 2; j < close; j += 1) {
       const local = tokens.list[j]?.text ?? '';
       if (reads(tokens, j + 1, 'as')) j += 2;
@@ -62,6 +64,7 @@ function localName(tokens: Tokens, exportName: string): string {
 /** Index of the token after the expression that starts at `from` (a declaration's value). */
 function expressionEnd(tokens: Tokens, from: number): number {
   let i = from;
+  // oxlint-disable-next-line no-restricted-syntax -- `next` jumps over what is in brackets
   while (i < tokens.list.length) {
     if (reads(tokens, i, ';') || reads(tokens, i, ',')) return i;
     const after = next(tokens, i);
@@ -81,6 +84,7 @@ function expressionEnd(tokens: Tokens, from: number): number {
 /** `meta.story(` / `Primary.extend(` around the whole value: index of its `(`. */
 function factoryCall(tokens: Tokens, init: Range): number | undefined {
   let i = init.from;
+  // oxlint-disable-next-line no-restricted-syntax -- steps along `a.b.c` as long as it goes on
   while (tokens.list[i]?.kind === 'word' && reads(tokens, i + 1, '.')) i += 2;
   const call = i > init.from && (reads(tokens, i, 'story', '(') || reads(tokens, i, 'extend', '('));
   if (!call) return undefined;
@@ -92,10 +96,12 @@ function factoryCall(tokens: Tokens, init: Range): number | undefined {
 
 export function findStory(tokens: Tokens, exportName: string): StoryDeclaration {
   const local = localName(tokens, exportName);
+  // oxlint-disable-next-line no-restricted-syntax -- `next` jumps over what is in brackets
   for (let i = 0; i < tokens.list.length; i = next(tokens, i)) {
     const declared = ['const', 'let', 'var'].some((kind) => reads(tokens, i, kind, local));
     if (!declared) continue;
     let equals = i + 2;
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     while (equals < tokens.list.length && !reads(tokens, equals, '='))
       equals = next(tokens, equals);
     const init = { from: equals + 1, to: expressionEnd(tokens, equals + 1) };
@@ -119,6 +125,7 @@ export function findStory(tokens: Tokens, exportName: string): StoryDeclaration 
 /** Values of the `Primary.args = …` statements. */
 function assignedArgs(tokens: Tokens, { local }: StoryDeclaration, exportName: string): Range[] {
   const values: Range[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- `next` jumps over what is in brackets
   for (let i = 0; i < tokens.list.length; i = next(tokens, i)) {
     if (!reads(tokens, i, local, '.', 'args') || reads(tokens, i - 1, '.')) continue;
     if (reads(tokens, i + 3, '=')) values.push({ from: i + 4, to: expressionEnd(tokens, i + 4) });
@@ -133,6 +140,7 @@ function assignedArgs(tokens: Tokens, { local }: StoryDeclaration, exportName: s
 /** Whether the member access that goes on at `i` is written to (`.args.label = …`). */
 function assigns(tokens: Tokens, i: number): boolean {
   let j = i;
+  // oxlint-disable-next-line no-restricted-syntax -- steps along `.a[b]` as long as it goes on
   while (reads(tokens, j, '.') || reads(tokens, j, '['))
     j = reads(tokens, j, '.') ? j + 2 : next(tokens, j);
   return reads(tokens, j, '=');

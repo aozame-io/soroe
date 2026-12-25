@@ -12,10 +12,10 @@ const globals: Record<symbol, State | undefined> = globalThis;
 
 function parseCookies(header: string | null): Map<string, string> {
   const cookies = new Map<string, string>();
-  for (const segment of (header ?? '').split(';')) {
+  (header ?? '').split(';').forEach((segment) => {
     const [name = '', ...value] = segment.trim().split('=');
     if (name !== '') cookies.set(name, decodeURIComponent(value.join('=')));
-  }
+  });
   return cookies;
 }
 
@@ -74,10 +74,10 @@ export function resetState(): void {
 function withResponseState(response: Response): Response {
   const state = getState();
   const headers = new Headers(response.headers);
-  for (const [key, value] of state.responseHeaders) {
+  [...state.responseHeaders].forEach(([key, value]) => {
     if (key.toLowerCase() === 'set-cookie') headers.append(key, value);
     else headers.set(key, value);
-  }
+  });
   return new Response(response.body, {
     status: state.responseStatus?.code ?? response.status,
     statusText: state.responseStatus?.text ?? response.statusText,
