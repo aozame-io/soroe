@@ -1,7 +1,7 @@
 /**
  * The components that Soroe's own screens are made of (`#ui/jsx`). They are in the package that
  * people install, so a component that only the library has stays in ./lib, and moves here when a
- * screen needs it. tests/ui/uiShipped.test.ts keeps the two apart.
+ * screen needs it. tests/ui/base/uiShipped.test.ts keeps the two apart.
  */
 export { Badge, Dot, type BadgeProps } from './badge';
 export {

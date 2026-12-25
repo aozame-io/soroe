@@ -28,7 +28,7 @@ export function contrast(a: Rgb, b: Rgb): number {
 
 /**
  * The lightest a backdrop may be. On it the text of the dark theme has a contrast of 7 and its
- * muted text one of 4.5, with room to spare (tests/oracles/coverColor.test.ts holds the numbers).
+ * muted text one of 4.5, with room to spare (tests/oracles/ui/coverColor.test.ts holds the numbers).
  */
 const BACKDROP_LIGHT = 0.06;
 

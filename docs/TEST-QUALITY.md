@@ -75,7 +75,7 @@
 - CI の導入の試験を、6 つの包み全部に広げること。
 - main の CI は、次の push が来ると前の回が取り消される（47 回中 12 回）。その回の結果は残らない。
 - `部品/Tree › Thousands` が 15 秒の制限で 1 回落ちた（47 回中 1 回）。再現していない。
-- `tests/frameworks/sveltekitDocs.test.ts` の 1 本は、何も確かめていない。
+- `tests/frameworks/sveltekit/sveltekitDocs.test.ts` の 1 本は、何も確かめていない。
 - 測っただけで試験を足していないもの: `preview/controller`・`draw/layer`・`draw/hands`・`preview/docs`・`imageDiff`・
   `manager/review` など。
 - 触っていないもの: 本物の Safari と iPhone、画面を組み立てるアドオン、レビューのページ。
@@ -346,7 +346,7 @@ bun bench/mutation/mutate.ts src/csf/storySort.ts src/visual/png.ts   # 結果�
   `argTypes.if` の `eq` / `neq` の不一致と、`false` に一致する場合。
 - `tests/runner/png.test.ts`: フィルタの試験画像を一次関数でない値にした（Paeth の誤りが見えるように）。片方にしか無い領域を、
   黒や透明でも差分として数えること。
-- `tests/frameworks/nextjsMocks.test.ts`: `mise run check`（ほかのタスクと並んで回る）で 1 回、試験の後に React の scheduler が
+- `tests/frameworks/nextjs/nextjsMocks.test.ts`: `mise run check`（ほかのタスクと並んで回る）で 1 回、試験の後に React の scheduler が
   `window is not defined` を出して落ちた。happy-dom を外す前に React の残りの仕事を待つ（`compat*.test.ts` と同じ形）。
 - `tests/docgen/docgenPackages.test.ts`: 1.1 秒の固定 `sleep` の後に「キューが空」と確かめていたのを、空になるまで待つ形に
   （キューは 1 秒後に動き出すので、遅い CI では 0.1 秒の余裕しか無かった）。

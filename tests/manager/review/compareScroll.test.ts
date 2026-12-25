@@ -1,4 +1,4 @@
-/** Scrolling the frames of a comparison together: what the oracle (tests/oracles/compareScroll.test.ts) leaves out. */
+/** Scrolling the frames of a comparison together: what the oracle (tests/oracles/catalog/compareScroll.test.ts) leaves out. */
 import { expect, test } from 'bun:test';
 
 import { scrollTogether } from '../../../src/client/manager/review/compareScroll';

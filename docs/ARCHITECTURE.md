@@ -152,8 +152,15 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                               |
 | `fixtures`                           | 試験が読むファイル                                                |
 
-`manager` と `addons` は数が多いので、中をもう 1 段分けてある（`tests/manager/sidebar`、`tests/addons/compose` など。
-`src/client/manager` のフォルダ、アドオンの名前と同じ）。1 つのフォルダは 45 ファイルまで。
+数が多いフォルダは、中をもう 1 段分けてある。1 つのフォルダは 45 ファイルまでで、超えると `lint:arch` が落ちる（budgets）。
+
+- `manager`・`addons`・`frameworks`: `src/client/manager` のフォルダ、アドオン、フレームワークの名前と同じ（`tests/manager/sidebar`、
+  `tests/addons/compose`、`tests/frameworks/nextjs` など。`vite` は `src/vite`）。
+- `ui`: 部品の種類。`base`（土台・トークン・`UiProvider`・ボタン）、`app`（ページの枠・メニュー・案内）、`forms`（入力と選ぶ欄、日付、時計）、
+  `data`（表・一覧・予定・ドラッグ）、`chat`（会話と録音）、`files`（ファイルとコメント）、`media`（画像・カメラ・再生）、
+  `cards`（手で回すカードとサイコロ）、`frame`（iframe とコードの実行）。
+- `oracles`: `catalog`（本体）、`ui`（Soroe UI とチャートと地図）、`viewers`（ファイルのビューアーとエディター）、`diagram`（図のエディター）。
+  使う補助（`oracle.ts`・`unsafeTexts.ts`）は直下に置く。
 
 試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。
 

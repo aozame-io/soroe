@@ -39,7 +39,7 @@
 
 - 「どんな入力でもこうなる」と言い切れる約束は、例を並べる試験に加えて `tests/oracles/` に書く。往復（URL に書いて読む、
   保存して読む）、操作を重ねる状態、並べ替えや統合の規則、Storybook と同じにすると決めた規則が向く。
-- 書き方は `tests/oracles/sharedLinks.test.ts` を手本にし、`oracle()`（`tests/oracles/oracle.ts`）を使う。約束の文、それが
+- 書き方は `tests/oracles/catalog/sharedLinks.test.ts` を手本にし、`oracle()`（`tests/oracles/oracle.ts`）を使う。約束の文、それが
   書いてある場所（docs・Storybook の動き・決定）、入力の作り方、必ず試す端の入力を書く。
 - 期待する値は、試すコードを呼ばずに出す。実装を書き写した期待値や、約束の書かれていない動きは試験にしない。
 - バグを直すときは、先に端の入力を足して落ちるのを見てから直す。落ちた入力を狭めて通すことはしない。
