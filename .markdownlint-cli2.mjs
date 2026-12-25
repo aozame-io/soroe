@@ -6,17 +6,17 @@
  */
 import shared from '@aozame/dev-tools/markdownlint';
 
-import { relativeLinks } from './scripts/markdownLinks';
-
 export default {
   globs: ['**/*.{md,mdx}'],
   // node_modules・ビルドの出力など
   gitignore: true,
   // 外から写したスキル（yomiyasu）。上流のまま置く
   ignores: ['.claude/skills/**'],
-  customRules: [relativeLinks],
+  customRules: ['@aozame/dev-tools/markdown-links'],
   config: {
     ...shared,
+    // MDX からのフォルダーへのリンクは、配信先の URL なので見ない
+    'relative-links': { folder_urls_in: ['.mdx'] },
     // PR のひな形は `##` から、MDX のページは import から始まる
     'first-line-heading': false,
     // front matter の title はサイドバーに出す名前。本文の `#` と両方書いてよい

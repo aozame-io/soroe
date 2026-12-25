@@ -11,7 +11,7 @@
 - どこに何を置き、何が何を import してよいかは docs/ARCHITECTURE.md。`mise run lint:arch` が import を辿って確かめる（check と pre-push に入っている）。
 - `src/` の直下にはファイルを足さない。話題のフォルダ（`src/visual/` など。表は docs/ARCHITECTURE.md）に置く。フォルダには層の並びがあり、下の層は上の層を import しない。
 - ブラウザーで動くコード（`src/client`・`src/renderers`・`src/addons`・`packages/ui`）から辿れるファイルで、`node:*`・`Bun.*` を使わない。
-- lint:arch で落ちたら、`scripts/architecture/boundaries.ts` の `known` や `over` に足さずに、置き場所か読み方を直す。`known` は、前からある違反を減らしていくための一覧。
+- lint:arch で落ちたら、`dev-tools.config.ts` の `known` や `over` に足さずに、置き場所か読み方を直す。`known` は、前からある違反を減らしていくための一覧。
 - ファイルやフォルダを動かすときは `mise run move -- <今の場所> <新しい場所>`。import・`#internal/...`・package.json の exports・設定・ドキュメントのパスまで直す。
 
 ## スクリプトは Bun の TypeScript で書く
@@ -29,9 +29,9 @@
 
 ## Rust を足すとき
 
-- 整形（rustfmt）・検査（clippy）・試験（cargo test）は `scripts/rust.ts` が行い、`mise run fmt`・`check`・pre-push（試験は除く）・CI に入っている。`.rs` か `Cargo.toml` を置いた時点で効く。版は `rust-toolchain.toml`。
+- 整形（rustfmt）・検査（clippy）・試験（cargo test）は npm の `@aozame/dev-tools`（`dev-tools rust`）が行い、`mise run fmt`・`check`・pre-push（試験は除く）・CI に入っている。`.rs` か `Cargo.toml` を置いた時点で効く。版は `rust-toolchain.toml`。
 - 新しい crate にも試験を書き、`Cargo.lock` をコミットする。
-- clippy の決まりを外すときは `#[expect(<決まり>, reason = "<理由>")]`。`LINTS` から消さない。
+- clippy の決まりを外すときは `#[expect(<決まり>, reason = "<理由>")]`。`dev-tools.config.ts` で決まりを足すのはよい。
 - 最初の crate を足す PR で、mise.toml の `audit` に `-L <Cargo.lock>`、dependabot.yml に `cargo`、ci.yml に `target` のキャッシュも足す。
 
 ## Claude Code のクラウドセッション

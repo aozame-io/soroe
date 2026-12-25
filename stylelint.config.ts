@@ -2,15 +2,38 @@
  * CSS の検査（`mise run lint:css`）。Bun の lint は CSS を読まないので Stylelint で見る。
  * どの CSS にも効く決まりは npm の @aozame/dev-tools（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く。
  */
-import shared from '@aozame/dev-tools/stylelint';
-import type { Config } from 'stylelint';
+import { join } from 'node:path';
 
-import tokenRules from './scripts/stylelint/tokenRules';
+import shared from '@aozame/dev-tools/stylelint';
+import tokenRules from '@aozame/dev-tools/token-rules';
+import type { Config } from 'stylelint';
 
 export default {
   ...shared,
   // Soroe の画面のデザインシステムの決まり（下の overrides で効かせる）
-  plugins: tokenRules,
+  plugins: tokenRules({
+    namespace: 'soroe',
+    prefix: '--soroe-',
+    source: '--soroe-base-',
+    tokens: join(import.meta.dir, 'packages/ui/src/tokens/purpose.css'),
+    decidedIn: 'packages/ui/src/tokens/',
+    // 利用者が「ここは Docs の見た目を当てない」と書くクラス。Storybook と同じ名前で、ハッシュを付けられない
+    globals: [':global(.sb-unstyled *)'],
+    // 画面の部品の決まり
+    url: 'packages/ui-catalog/dom/docs/Rules.mdx',
+    use: {
+      color: '--soroe-* の色のトークン',
+      fontSize: '--soroe-text-*',
+      font: '--soroe-text-*・--soroe-weight-*・--soroe-font',
+      fontWeight: '--soroe-weight-*',
+      fontFamily: '--soroe-font・--soroe-font-mono',
+      space: '--soroe-space-*',
+      radius: '--soroe-radius-*',
+      shadow: '--soroe-shadow-*',
+      layer: '--soroe-layer-*',
+      motion: '--soroe-motion-*',
+    },
+  }),
   // ビルドしたもの（.gitignore と同じ）は見ない
   ignoreFiles: [
     '**/node_modules/**',

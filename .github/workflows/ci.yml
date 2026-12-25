@@ -311,10 +311,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Playwright の Chromium（と OS のライブラリ）
-        run: bun scripts/retry.ts 240 3 mise run test:e2e:install -- --with-deps
+        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:install -- --with-deps
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: OS のライブラリだけ（Chromium はキャッシュから）
-        run: bun scripts/retry.ts 180 3 bunx --bun playwright install-deps chromium
+        run: bunx --bun --no-install dev-tools retry 180 3 bunx --bun playwright install-deps chromium
         if: steps.playwright-cache.outputs.cache-hit == 'true'
       - run: mise run test:e2e
       - &e2e-report
@@ -351,10 +351,10 @@ jobs:
           key: playwright-webkit-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Playwright の WebKit（と OS のライブラリ）
         # 外から取ってくる手順は、止まったら 4 分で切ってやり直す（1 度、ジョブの 15 分を使い切った）
-        run: bun scripts/retry.ts 240 3 mise run test:e2e:webkit:install -- --with-deps
+        run: bunx --bun --no-install dev-tools retry 240 3 mise run test:e2e:webkit:install -- --with-deps
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: OS のライブラリだけ（WebKit はキャッシュから）
-        run: bun scripts/retry.ts 180 3 bunx --bun playwright install-deps webkit
+        run: bunx --bun --no-install dev-tools retry 180 3 bunx --bun playwright install-deps webkit
         if: steps.playwright-cache.outputs.cache-hit == 'true'
       - run: mise run test:e2e:webkit
       - *e2e-report
