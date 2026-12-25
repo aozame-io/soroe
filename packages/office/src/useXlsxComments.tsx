@@ -100,11 +100,11 @@ export function useXlsxComments(options: Options): XlsxComments {
   /** One mark for a cell: that of the chosen thread, else of the first. The list has the others beside it. */
   const marked = useMemo(() => {
     const own = new Map<string, ReactNode>();
-    for (const thread of threads ?? []) {
+    (threads ?? []).forEach((thread) => {
       const spot = located.get(thread.id);
       const isChosen = thread.id === selected;
-      if (sheet === undefined || typeof spot !== 'object' || thread.place.sheet !== name) continue;
-      if (thread.resolved === true && !isChosen) continue;
+      if (sheet === undefined || typeof spot !== 'object' || thread.place.sheet !== name) return;
+      if (thread.resolved === true && !isChosen) return;
       const key = keyOf(firstOf(sheet, spot));
       if (isChosen || !own.has(key))
         own.set(
@@ -113,7 +113,7 @@ export function useXlsxComments(options: Options): XlsxComments {
             <CommentPin thread={thread} state={state} />
           </span>,
         );
-    }
+    });
     return own;
   }, [threads, located, state, selected, sheet, name]);
   const drafted = draft === undefined || draft.sheet !== name ? undefined : placeOf(draft.cell);

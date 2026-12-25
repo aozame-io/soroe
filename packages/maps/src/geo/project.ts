@@ -71,6 +71,7 @@ function mollweideAngle(lat: number): number {
   const aim = Math.PI * Math.sin(lat * RAD);
   if (Math.abs(lat) > 89.999) return (Math.sign(lat) * Math.PI) / 2;
   let t = lat * RAD;
+  // oxlint-disable-next-line no-restricted-syntax -- Newton's method, for every point of a map: each round starts from the one before
   for (let round = 0; round < 12; round += 1)
     t -= (2 * t + Math.sin(2 * t) - aim) / (2 + 2 * Math.cos(2 * t));
   return t;

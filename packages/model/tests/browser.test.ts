@@ -50,8 +50,9 @@ afterAll(async () => {
 
 /** What the page says about itself, once `ready` is true there. */
 async function seen<T>(ready: string, value: string): Promise<T> {
+  // oxlint-disable-next-line no-restricted-syntax -- asks again until the page has got there
   for (let tries = 0; tries < 400; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- asks again until the page has got there
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (await view.evaluate<boolean>(`Boolean(${ready})`)) return view.evaluate<T>(value);
     // oxlint-disable-next-line no-await-in-loop -- as above
     await Bun.sleep(50);
@@ -182,13 +183,15 @@ test('three.js comes only with a model, in parts of its own', async () => {
   // What the page fetches at once: a script and what it imports, but for `import()`
   const first = new Map<string, string>();
   const waiting = ['./react.js'];
+  // oxlint-disable-next-line no-restricted-syntax -- each names the next ones
   for (const name of waiting) {
     if (first.has(name)) continue;
     // oxlint-disable-next-line eslint/no-await-in-loop -- each names the next ones
     const script = await Bun.file(join(folder, name)).text();
     first.set(name, script);
-    for (const { kind, path } of new Bun.Transpiler().scanImports(script))
+    new Bun.Transpiler().scanImports(script).forEach(({ kind, path }) => {
       if (kind === 'import-statement') waiting.push(path);
+    });
   }
   const text = [...first.values()].join('\n');
   expect(text).toContain('Turn left');

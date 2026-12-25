@@ -144,7 +144,7 @@ describe('a ring on a map with any meridian in the middle', () => {
 
 describe('the sheet', () => {
   test('is as wide as the world in every projection, with the middle at 0', () => {
-    for (const name of ['equal-earth', 'equirectangular', 'mercator'] as const) {
+    (['equal-earth', 'equirectangular', 'mercator'] as const).forEach((name) => {
       const flat = projectionOf(name);
       expect(flat(0, 0)[0]).toBe(0);
       expect(flat(0, 0)[1]).toBeCloseTo(0, 6);
@@ -152,7 +152,7 @@ describe('the sheet', () => {
       expect(flat(-180, 0)[0]).toBeCloseTo(-WIDTH / 2, 6);
       // North is up
       expect(flat(0, 40)[1]).toBeLessThan(0);
-    }
+    });
     // Mercator has no poles: beyond its limit every latitude is the limit
     expect(projectionOf('mercator')(0, 90)).toEqual(projectionOf('mercator')(0, 86));
     expect(latitudesOf('mercator')).toEqual([-60, 84]);

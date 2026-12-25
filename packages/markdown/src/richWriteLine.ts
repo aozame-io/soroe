@@ -64,7 +64,9 @@ function plainCode(node: Node): ReadonlySet<Node> {
   let href: Mark | undefined;
   const close = (): void => {
     if (UNREAD.test(run.map((child) => child.text ?? '').join('')))
-      for (const child of run) plain.add(child);
+      run.forEach((child) => {
+        plain.add(child);
+      });
     run = [];
   };
   node.forEach((child) => {
@@ -98,23 +100,30 @@ function pieces(node: Node, care: 0 | 1 | 2): Piece[] {
       const marks = plain.has(child)
         ? child.marks.filter((mark) => mark.type.name !== 'code')
         : child.marks;
-      for (const char of child.text)
-        out.push({ text: char === '\n' ? ' ' : char, marks, kind: 'text' });
+      // One by one: `push(...)` does not take the letters of a very long line (about 120,000 in Chrome)
+      Array.from(child.text, (char): Piece => ({
+        text: char === '\n' ? ' ' : char,
+        marks,
+        kind: 'text',
+      })).forEach((piece) => {
+        out.push(piece);
+      });
     }
   });
   // Breaks at the end of a block say nothing in Markdown
-  while (out.at(-1)?.kind === 'break') out.pop();
+  out.splice(out.findLastIndex(({ kind }) => kind !== 'break') + 1);
   if (care > 0) {
-    for (const piece of out) {
+    out.forEach((piece) => {
       if (care === 2 || isSign(piece)) {
         piece.marks = piece.marks.filter(
           (mark) => !(EMPHASIS as readonly string[]).includes(mark.type.name),
         );
       }
-    }
+    });
     return out;
   }
   // Until nothing changes: a mark that got shorter may have a sign at its new end
+  // oxlint-disable-next-line no-restricted-syntax -- one pass can make the next one possible
   while (EMPHASIS.map((name) => shrunk(out, name)).includes(true));
   return out;
 }
@@ -126,6 +135,13 @@ function sign(mark: Mark, opening: boolean): string {
   if (name === 'strong' || name === 'em' || name === 'strike') return SIGN[name];
   return '';
 }
+
+/** The ends of these marks, the one opened last first. */
+const closed = (open: readonly Mark[]): string =>
+  open
+    .toReversed()
+    .map((mark) => sign(mark, false))
+    .join('');
 
 /** How many pieces from this one on have the mark: the mark that lasts longer is opened first. */
 function lasting(all: readonly Piece[], from: number, mark: Mark): number {
@@ -173,16 +189,16 @@ function written(
     const keep = differs === -1 ? open.length : differs;
     if (keep < open.length) {
       flush();
-      for (const mark of open.slice(keep).toReversed()) out += sign(mark, false);
+      out += closed(open.slice(keep));
       open = open.slice(0, keep);
     }
-    for (const mark of wanted.slice(keep)) {
+    wanted.slice(keep).forEach((mark) => {
       flush();
       // `!` before a link would make a picture of it
       if (mark.type.name === 'link' && out.endsWith('!')) out = `${out.slice(0, -1)}\\!`;
       out += sign(mark, true);
       open.push(mark);
-    }
+    });
     if (piece.kind === 'text') run += piece.text;
     else {
       flush();
@@ -190,7 +206,7 @@ function written(
     }
   });
   flush();
-  for (const mark of open.toReversed()) out += sign(mark, false);
+  out += closed(open);
   return out.split('\n').map(lineSafe).join('\n');
 }
 
@@ -209,7 +225,9 @@ function readsAs(text: string, all: readonly Piece[], oneLine: boolean, reader: 
   only.forEach((child) => {
     if (child.type.name === 'hard_break') got.push('\n');
     else if (child.isText && child.text !== undefined)
-      for (const char of child.text) got.push(`${char} ${named(child.marks)}`);
+      Array.from(child.text, (char) => `${char} ${named(child.marks)}`).forEach((each) => {
+        got.push(each);
+      });
     else got.push(`<${String(child.attrs['text'])}>`);
   });
   const wanted = all.flatMap((piece): string[] => {
@@ -249,6 +267,7 @@ export function line(node: Node, oneLine: boolean, reader: Reader): string {
   const known = kept.get(node);
   if (known !== undefined) return known;
   let text = '';
+  // oxlint-disable-next-line no-restricted-syntax -- writing and reading back is slow: stops at the first writing that holds
   for (const [care, order, stay] of TRIES) {
     const all = pieces(node, care);
     text = written(all, oneLine, order, stay);

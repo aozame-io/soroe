@@ -36,12 +36,13 @@ export function sheetOf(pieces: readonly Piece[]): Sheet {
   const numbers: number[] = [];
   const starts: number[] = [];
   let from = 0;
-  for (const piece of pieces)
-    for (const [at, line] of piece.text.split('\n').entries()) {
+  pieces.forEach((piece) => {
+    piece.text.split('\n').forEach((line, at) => {
       numbers.push(piece.first + at);
       starts.push(from);
       from += line.length + 1;
-    }
+    });
+  });
 
   const quoteOf = ([first, last]: LineSpan): Quote | undefined => {
     const [start, end] = [numbers.indexOf(first), numbers.indexOf(last)];

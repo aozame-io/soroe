@@ -90,12 +90,12 @@ function linesOf(border: XmlNode, theme: Theme): CellLook['lines'] {
     ['start', 'left'],
     ['end', 'right'],
   ] as const;
-  for (const [name, side] of sides) {
+  sides.forEach(([name, side]) => {
     const line = inside(border, name);
     const kind = LINES[line?.attrs['style'] ?? ''];
     if (kind !== undefined)
       lines[side] = `${kind} ${colorOf(inside(line, 'color')?.attrs, theme) ?? 'currentcolor'}`;
-  }
+  });
   return lines;
 }
 

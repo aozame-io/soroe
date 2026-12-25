@@ -28,7 +28,7 @@ export function packedZip(
   const end = zip.length - 22;
   let at = view.getUint32(end + 16, true);
   const extras: { at: number; size: number; packed: number; from: number }[] = [];
-  for (const source of sources) {
+  sources.forEach((source) => {
     const from = view.getUint32(at + 42, true);
     // Packed, in the list and in front of the part itself
     view.setUint16(at + 10, 8, true);
@@ -37,7 +37,7 @@ export function packedZip(
     view.setUint32(from + 22, named ?? source.length, true);
     extras.push({ at, size: source.length, packed: view.getUint32(at + 20, true), from });
     at += 46 + view.getUint16(at + 28, true);
-  }
+  });
   return wide ? widened(zip, view.getUint32(end + 16, true), extras) : zip;
 }
 
@@ -47,22 +47,25 @@ function widened(
   entries: readonly { at: number; size: number; packed: number; from: number }[],
 ): Uint8Array<ArrayBuffer> {
   const pieces: Uint8Array[] = [zip.slice(0, list)];
-  for (const { at, size, packed, from } of entries) {
+  entries.forEach(({ at, size, packed, from }) => {
     const length = new DataView(zip.buffer).getUint16(at + 28, true);
     const entry = zip.slice(at, at + 46 + length);
     const view = new DataView(entry.buffer);
-    for (const field of [20, 24, 42]) view.setUint32(field, 0xff_ff_ff_ff, true);
+    [20, 24, 42].forEach((field) => {
+      view.setUint32(field, 0xff_ff_ff_ff, true);
+    });
     // Another extra field stands in front of the one with the sizes
     const extra = new DataView(new ArrayBuffer(4 + 2 + 4 + 24));
     extra.setUint16(0, 0x54_55, true);
     extra.setUint16(2, 2, true);
     extra.setUint16(6, 1, true);
     extra.setUint16(8, 24, true);
-    for (const [index, value] of [size, packed, from].entries())
+    [size, packed, from].forEach((value, index) => {
       extra.setBigUint64(10 + index * 8, BigInt(value), true);
+    });
     view.setUint16(30, extra.byteLength, true);
     pieces.push(entry, new Uint8Array(extra.buffer));
-  }
+  });
   const place = pieces.reduce((sum, { length }) => sum + length, 0);
   const end = new DataView(new ArrayBuffer(56 + 20 + 22));
   end.setUint32(0, 0x06_06_4b_50, true);

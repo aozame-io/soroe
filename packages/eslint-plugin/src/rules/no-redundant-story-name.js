@@ -20,27 +20,27 @@ export default defineRule(
     // CSF 3: `export const Primary = { name: 'Primary' }`, CSF Factories: `meta.story({ name: … })`
     ExportNamedDeclaration(node) {
       if (node.declaration?.type !== 'VariableDeclaration') return;
-      for (const { id, init } of node.declaration.declarations) {
-        if (id.type !== 'Identifier' || init === null) continue;
+      node.declaration.declarations.forEach(({ id, init }) => {
+        if (id.type !== 'Identifier' || init === null) return;
         let story = unwrap(init);
         if (isFactoryStoryCall(story) && story.callee.property.name === 'story') {
           const [argument] = story.arguments;
-          if (argument === undefined) continue;
+          if (argument === undefined) return;
           story = argument;
         }
-        if (story.type !== 'ObjectExpression') continue;
+        if (story.type !== 'ObjectExpression') return;
         const property = findProperty(story, 'name') ?? findProperty(story, 'storyName');
         if (
           property?.value.type !== 'Literal' ||
           property.value.value !== storyNameFromExport(id.name)
         )
-          continue;
+          return;
         context.report({
           node: property,
           messageId: 'storyNameIsRedundant',
           suggest: [{ messageId: 'removeRedundantName', fix: removeProperty(context, property) }],
         });
-      }
+      });
     },
     // CSF 2: `Primary.storyName = 'Primary'`
     AssignmentExpression(node) {

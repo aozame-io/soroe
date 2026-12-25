@@ -19,6 +19,7 @@ function write(value: number): string {
   // Divided and not shifted: a shift keeps 32 bits, and 180 degrees with 7 decimals need more
   let rest = value < 0 ? -2 * value - 1 : 2 * value;
   let text = '';
+  // oxlint-disable-next-line no-restricted-syntax -- five bits at a time: how many there are is known when nothing is left
   while (rest >= 0x20) {
     text += letter(0x20 + (rest % 0x20));
     rest = Math.floor(rest / 0x20);
@@ -57,6 +58,7 @@ function decodeRing(text: string, unit: number): Point[] {
   let at = 0;
   const read = (): number => {
     let [value, scale, part] = [0, 1, 0];
+    // oxlint-disable-next-line no-restricted-syntax -- the last part of a number is the one without the sign for more
     do {
       const code = text.codePointAt(at) ?? OFFSET;
       part = (code === PLAIN ? ESCAPED : code) - OFFSET;
@@ -66,6 +68,7 @@ function decodeRing(text: string, unit: number): Point[] {
     } while (part >= 0x20);
     return value % 2 === 1 ? -(value + 1) / 2 : value / 2;
   };
+  // oxlint-disable-next-line no-restricted-syntax -- numbers have different lengths: the next one begins where this one ends
   while (at < text.length) {
     x += read();
     y += read();

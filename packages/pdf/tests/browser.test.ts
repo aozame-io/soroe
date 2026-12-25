@@ -264,12 +264,10 @@ test('pdf.js is a part of the app that is fetched when a viewer appears, not wit
     new Bun.Glob('*.js').scan({ cwd: join(page.app.dir, 'dist/react') }),
   );
   // A name that only pdf.js has
-  const withPdfjs: string[] = [];
-  for (const file of files) {
-    // oxlint-disable-next-line no-await-in-loop -- a few files
-    const js = await Bun.file(join(page.app.dir, 'dist/react', file)).text();
-    if (js.includes('PDFDocumentLoadingTask')) withPdfjs.push(file);
-  }
+  const scripts = await Promise.all(
+    files.map((file) => Bun.file(join(page.app.dir, 'dist/react', file)).text()),
+  );
+  const withPdfjs = files.filter((_, i) => scripts[i]?.includes('PDFDocumentLoadingTask') === true);
   expect(withPdfjs.length).toBeGreaterThan(0);
   expect(withPdfjs).not.toContain('react.js');
   expect(withPdfjs.every((file) => file.startsWith('chunk-'))).toBe(true);

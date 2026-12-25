@@ -95,7 +95,9 @@ function blocks(tokens: readonly Token[]): Node[] {
   return tokens.flatMap((token): Node[] => {
     try {
       const made = block(token);
-      for (const each of made) each.check();
+      made.forEach((each) => {
+        each.check();
+      });
       return made;
     } catch {
       // What the document cannot hold in this shape stays as its source

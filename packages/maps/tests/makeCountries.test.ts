@@ -73,12 +73,14 @@ describe('the outlines', () => {
   test('neighbors still have the same corners along their border after it is simplified', () => {
     const shapes = (tolerance: number): Ring[][] =>
       simplified([[LEFT], [RIGHT]], { tolerance, smallest: 0 });
-    for (const [ring] of shapes(0.01)) {
+    shapes(0.01).forEach(([ring]) => {
       expect(ring).not.toContainEqual([1.001, 1]);
       expect(ring).toContainEqual([1, 0]);
       expect(ring).toContainEqual([1, 2]);
-    }
-    for (const [ring] of shapes(0.0001)) expect(ring).toContainEqual([1.001, 1]);
+    });
+    shapes(0.0001).forEach(([ring]) => {
+      expect(ring).toContainEqual([1.001, 1]);
+    });
   });
 
   test('a small island goes, but not the only land of a shape', () => {

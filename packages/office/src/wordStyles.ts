@@ -31,7 +31,9 @@ const value = (node: XmlNode | undefined, name: string): string | undefined =>
 /** Only what is said, so that it can be laid over what a style says. */
 function said<T extends object>(look: T): Partial<T> {
   const kept: Partial<T> = { ...look };
-  for (const key in kept) if (kept[key] === undefined) Reflect.deleteProperty(kept, key);
+  Object.entries(kept).forEach(([key, own]) => {
+    if (own === undefined) Reflect.deleteProperty(kept, key);
+  });
   return kept;
 }
 

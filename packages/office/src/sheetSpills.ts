@@ -19,7 +19,9 @@ export function spillsOf(
   const { looks, width, columns } = sizes;
   const spills: Merge[] = [];
   let tries = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- runs for every cell of the sheet, and gives up after `MOST_SPILLS`
   for (const [row, cells] of rows) {
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (const [column, { value, look: number }] of cells) {
       const look = looks[number];
       if (typeof value !== 'string' || look?.wrap === true) continue;
@@ -37,6 +39,7 @@ export function spillsOf(
       );
       // The first merged cells from here on; at or before the text itself there is no room at all
       const stop = areas.reduce((first, area) => Math.min(first, area.column), columns);
+      // oxlint-disable-next-line no-restricted-syntax -- goes on to the right until the text fits or something is in the way
       while (room < need && end < stop && !cells.has(end)) {
         room += width(end);
         end += 1;

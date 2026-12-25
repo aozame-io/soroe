@@ -38,7 +38,9 @@ const at = (place: Point, map: MapData): string[] =>
 describe.each([...PLACES])('the map of $name', ({ map, places }) => {
   test('has each state once, with its capital in it and in no other', () => {
     expect(map.shapes.map(({ id }) => id).toSorted()).toEqual(Object.keys(places).toSorted());
-    for (const [id, place] of Object.entries(places)) expect(at(place, map), id).toEqual([id]);
+    Object.entries(places).forEach(([id, place]) => {
+      expect(at(place, map), id).toEqual([id]);
+    });
   });
 
   test('has a name for each in every language of the data', () => {
@@ -46,16 +48,16 @@ describe.each([...PLACES])('the map of $name', ({ map, places }) => {
     const languages = Object.keys(first);
     expect(languages).toContain('ja');
     expect(languages).toContain('zh');
-    for (const { id, name, names } of map.shapes) {
+    map.shapes.forEach(({ id, name, names }) => {
       expect(name, id).toMatch(/^\p{Lu}/u);
       expect(Object.keys(names ?? {}), id).toEqual(languages);
       expect(names?.['ja'], id).toMatch(/[\p{sc=Han}\p{sc=Katakana}]/u);
       expect(names?.['zh'], id).toMatch(/^[\p{sc=Han}-]+$/u);
-    }
-    for (const language of ['ja', 'zh', ...languages]) {
+    });
+    ['ja', 'zh', ...languages].forEach((language) => {
       const names = map.shapes.map((shape) => shape.names?.[language]);
       expect(new Set(names).size, language).toBe(names.length);
-    }
+    });
   });
 
   test('is drawn whole, inside its frame, and says what its shapes are', () => {
@@ -66,14 +68,14 @@ describe.each([...PLACES])('the map of $name', ({ map, places }) => {
     )
       .split(' ')
       .map(Number);
-    for (const path of all('path[role]')) {
+    all('path[role]').forEach((path) => {
       const [, x, y] = /^M(-?[\d.]+) (-?[\d.]+)/u.exec(path.getAttribute('d') ?? '') ?? [];
       const { id } = path.dataset;
       expect(Number(x), id).toBeGreaterThan(left);
       expect(Number(x), id).toBeLessThan(left + width);
       expect(Number(y), id).toBeGreaterThan(top);
       expect(Number(y), id).toBeLessThan(top + height);
-    }
+    });
     expect(map.heading?.['ja']).not.toBe('国');
   });
 });
@@ -82,13 +84,15 @@ describe('what is particular to a country', () => {
   test('Taiwan is on the second map of China only, and Kinmen with it', () => {
     expect(china.shapes).toHaveLength(33);
     expect(chinaWithTaiwan.shapes.slice(0, 33)).toEqual([...china.shapes]);
-    for (const place of [
-      [121.53, 25.04],
-      [118.35, 24.45],
-    ] as const) {
+    (
+      [
+        [121.53, 25.04],
+        [118.35, 24.45],
+      ] as const
+    ).forEach((place) => {
       expect(at(place, china)).toEqual([]);
       expect(at(place, chinaWithTaiwan)).toEqual(['CN-TW']);
-    }
+    });
   });
 
   test('borders in the Himalayas are those of who controls the area', () => {
@@ -104,7 +108,9 @@ describe('what is particular to a country', () => {
       [-81.2, 42.2],
       [-77.8, 43.6],
     ];
-    for (const lake of lakes) expect(at(lake, unitedStates)).toEqual([]);
+    lakes.forEach((lake) => {
+      expect(at(lake, unitedStates)).toEqual([]);
+    });
   });
 
   test('neighbors share every corner of their border', () => {
@@ -171,10 +177,10 @@ describe('a map of one country', () => {
       ),
     ];
     expect(starts.length).toBeGreaterThan(20);
-    for (const [, left, top] of starts) {
+    starts.forEach(([, left, top]) => {
       expect(Number(left)).toBeWithin(x ?? 0, (x ?? 0) + (width ?? 0) + 0.1);
       expect(Number(top)).toBeWithin(y ?? 0, (y ?? 0) + (height ?? 0) + 0.1);
-    }
+    });
   });
 });
 

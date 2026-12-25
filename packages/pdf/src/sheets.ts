@@ -109,7 +109,9 @@ export function createSheets(
   };
 
   const stop = (live: Live): void => {
-    for (const task of live.tasks) task.cancel();
+    live.tasks.forEach((task) => {
+      task.cancel();
+    });
     live.tasks = [];
   };
 
@@ -247,34 +249,46 @@ export function createSheets(
         return box;
       });
       list.replaceChildren(...boxes);
-      for (const index of boxes.keys()) place(index);
+      [...boxes.keys()].forEach((index) => {
+        place(index);
+      });
     },
     setScale(next) {
       const changed = next !== scale;
       scale = next;
       tops = topsOf(sizes, scale);
-      if (changed) for (const index of boxes.keys()) place(index);
+      if (changed)
+        [...boxes.keys()].forEach((index) => {
+          place(index);
+        });
     },
     show(seen) {
       if (file === undefined) return;
       const [first, end] = keptOf(seen, sizes.length, AHEAD);
-      for (let index = first; index < end; index += 1) void paint(index, file);
+      const shown = file;
+      sizes.slice(first, end).forEach((_, i) => void paint(first + i, shown));
       const [keptFirst, keptEnd] = keptOf(seen, sizes.length, KEPT);
-      for (const index of lives.keys()) if (index < keptFirst || index >= keptEnd) drop(index);
+      [...lives.keys()].forEach((index) => {
+        if (index < keptFirst || index >= keptEnd) drop(index);
+      });
     },
     relabel() {
-      for (const [index, box] of boxes.entries())
+      boxes.forEach((box, index) => {
         box.setAttribute('aria-label', labels().page(index + 1));
-      for (const note of list.querySelectorAll(`.${classes.failed}`)) {
+      });
+      list.querySelectorAll(`.${classes.failed}`).forEach((note) => {
         const [said, again] = [note.firstElementChild, note.lastElementChild];
         if (said !== null) said.textContent = labels().failed;
         if (again !== null) again.textContent = labels().retry;
-      }
-      for (const link of list.querySelectorAll<HTMLElement>('a[data-to]'))
+      });
+      list.querySelectorAll<HTMLElement>('a[data-to]').forEach((link) => {
         link.setAttribute('aria-label', labels().link(Number(link.dataset['to'])));
+      });
     },
     clear() {
-      for (const index of lives.keys()) drop(index);
+      [...lives.keys()].forEach((index) => {
+        drop(index);
+      });
       loaded.clear();
       list.replaceChildren();
       [file, sizes, boxes, tops] = [undefined, [], [], [GAP]];

@@ -63,11 +63,13 @@ export function layoutFlow(flow: Flow): Drawing {
   const graph = new Graph<GraphLabel, NodeLabel, EdgeLabel>({ multigraph: true });
   graph.setGraph({ rankdir: 'LR', ranksep: 48, nodesep: 48, marginx: MARGIN, marginy: MARGIN });
   graph.setDefaultEdgeLabel(() => ({}));
-  for (const s of flow.screens) graph.setNode(s.id, { ...boxSize(s) });
-  for (const m of flow.moves) {
+  flow.screens.forEach((s) => {
+    graph.setNode(s.id, { ...boxSize(s) });
+  });
+  flow.moves.forEach((m) => {
     const width = m.label === '' ? 0 : textWidth(m.label) + 24;
     graph.setEdge(m.source, m.target, { width, height: 28, labelpos: 'c' }, m.id);
-  }
+  });
   dagreLayout(graph);
 
   const decisions = new Set(flow.screens.filter((s) => s.decision).map((s) => s.id));

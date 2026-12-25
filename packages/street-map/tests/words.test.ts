@@ -5,8 +5,9 @@ import { distanceOf, wordsOf } from '../src/words';
 
 test('every language says everything', () => {
   const keys = Object.keys(wordsOf('en', undefined)).toSorted();
-  for (const locale of ['ja-JP', 'zh-CN'])
+  ['ja-JP', 'zh-CN'].forEach((locale) => {
     expect(Object.keys(wordsOf(locale, undefined)).toSorted()).toEqual(keys);
+  });
   const said = (['en', 'ja', 'zh'] as const).map((locale) => {
     const { more, group, hereWithin, found } = wordsOf(locale, undefined);
     return [more(50), group(12), hereWithin('20 m'), found(1), found(3)];

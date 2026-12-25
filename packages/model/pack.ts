@@ -78,8 +78,9 @@ export async function packModel(outdir: string): Promise<void> {
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- 型の生成は同期の重い処理なので、並べても速くならない
     for (const framework of FRAMEWORKS)
-      // oxlint-disable-next-line no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
   } finally {
     await rm(temp, { recursive: true, force: true });

@@ -21,6 +21,8 @@ export const isIn = (line: number, ranges: readonly LineRange[]): boolean =>
 /** How many characters the longest of the lines has. A loop: a file can have more lines than a call takes arguments. */
 export function longestOf(lines: readonly string[]): number {
   let longest = 0;
-  for (const { length } of lines) longest = Math.max(longest, length);
+  lines.forEach(({ length }) => {
+    longest = Math.max(longest, length);
+  });
   return longest;
 }

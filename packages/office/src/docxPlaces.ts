@@ -43,7 +43,7 @@ export function readText(paper: HTMLElement): DocxText {
     parts.push(part);
     length += part.length;
   };
-  for (const element of paper.querySelectorAll<HTMLElement>('[data-block]')) {
+  paper.querySelectorAll<HTMLElement>('[data-block]').forEach((element) => {
     add('\n');
     blocks.push({ element, start: length });
     const walker = element.ownerDocument.createTreeWalker(
@@ -54,12 +54,13 @@ export function readText(paper: HTMLElement): DocxText {
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT,
     );
+    // oxlint-disable-next-line no-restricted-syntax -- a TreeWalker is read node by node
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode())
       if (isText(node)) {
         pieces.push({ node, start: length });
         add(node.data);
       } else if (node instanceof Element && node.matches(LINES)) add('\n');
-  }
+  });
   return { text: parts.join(''), pieces, blocks };
 }
 
@@ -84,6 +85,7 @@ export function selectedPlace(selection: Selection | null, file: DocxText): Docx
   const first = file.pieces.findIndex(({ node }) => range.intersectsNode(node));
   if (first === -1) return undefined;
   let part: [number, number] | undefined;
+  // oxlint-disable-next-line no-restricted-syntax -- a long file has very many pieces: stops at the end of the selection
   for (const { node, start } of file.pieces.slice(first)) {
     if (!range.intersectsNode(node) || start - (part?.[0] ?? start) > MOST_WORDS) break;
     const from = node === range.startContainer ? range.startOffset : 0;
@@ -125,11 +127,13 @@ type Thread = Pick<CommentThread<DocxPlace>, 'id' | 'place'>;
 function squeezed(text: string): { units: string; places: Uint32Array } {
   const places = new Uint32Array(text.length);
   let count = 0;
-  for (const { 0: word, index } of text.matchAll(/\S+/gu))
+  [...text.matchAll(/\S+/gu)].forEach(({ 0: word, index }) => {
+    // oxlint-disable-next-line no-restricted-syntax -- runs once for every letter of the file
     for (let i = 0; i < word.length; i += 1) {
       places[count] = index + i;
       count += 1;
     }
+  });
   return { units: text.replaceAll(/\s+/gu, ''), places };
 }
 
@@ -171,8 +175,9 @@ export async function locateAll(
   const find = finders.get(file) ?? finderOf(file.text);
   finders.set(file, find);
   const located = new Map<string, Located | 'lost'>();
+  // oxlint-disable-next-line no-restricted-syntax -- lets the page draw between two of them
   for (const { id, place } of threads) {
-    // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two of them
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (breathe.isDue()) await breathe.pause();
     if (place.quote === undefined) {
       const start = file.blocks[place.block - 1]?.start;

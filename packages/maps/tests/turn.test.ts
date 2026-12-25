@@ -132,13 +132,14 @@ describe('a globe that turns', () => {
   });
 
   test('stays still without `zoom`, with `turn={false}`, and on a flat map', async () => {
+    // oxlint-disable-next-line no-restricted-syntax -- one map after the other on the same stage
     for (const props of [
       { ...globe, zoom: false },
       { ...globe, turn: false },
       { ...globe, projection: 'mollweide' as const },
     ]) {
       show(props);
-      // oxlint-disable-next-line no-await-in-loop -- one map after the other on the same stage
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await ready();
       sized();
       const before = path('JP');
@@ -161,13 +162,17 @@ describe('the motion', () => {
       },
       () => undefined,
     );
-    for (let at = 0; at < 6; at += 1) roll.by(4, 0, 1000 + at * 16);
+    [0, 1, 2, 3, 4, 5].forEach((at) => {
+      roll.by(4, 0, 1000 + at * 16);
+    });
     roll.letGo(1085);
     expect(lon).toBeCloseTo(24, 6);
     await waitFor(() => lon > 30);
     roll.stop();
     const stopped = lon;
-    for (let at = 0; at < 6; at += 1) roll.by(4, 0, 2000 + at * 16);
+    [0, 1, 2, 3, 4, 5].forEach((at) => {
+      roll.by(4, 0, 2000 + at * 16);
+    });
     roll.letGo(2300);
     await Bun.sleep(50);
     expect(lon).toBeCloseTo(stopped + 24, 6);
@@ -188,14 +193,14 @@ describe('the motion', () => {
 
   test('a place on the disc is the place that was put there', () => {
     const middle = { lon: 140, lat: 20 };
-    for (const name of ['orthographic', 'azimuthal-equidistant'] as const) {
+    (['orthographic', 'azimuthal-equidistant'] as const).forEach((name) => {
       const [x, y] = projectionOf(name, middle.lat)(100 - middle.lon, 45);
       const [lon = 0, lat = 0] = placeAt(name, middle, [x, y]) ?? [];
       expect(lon).toBeCloseTo(100, 1);
       expect(lat).toBeCloseTo(45, 1);
       expect(placeAt(name, middle, [0, 0])).toEqual([140, 20]);
       expect(placeAt(name, middle, [9000, 0])).toBeNull();
-    }
+    });
     expect(placeAt('mercator', middle, [0, 0])).toBeNull();
   });
 });

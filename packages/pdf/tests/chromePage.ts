@@ -45,8 +45,9 @@ export function chromePage(files: Readonly<Record<string, Uint8Array<ArrayBuffer
       return view;
     },
     async seen<T>(ready: string, value: string): Promise<T> {
+      // oxlint-disable-next-line no-restricted-syntax -- asks again until the page has got there
       for (let tries = 0; tries < 200; tries += 1) {
-        // oxlint-disable-next-line no-await-in-loop -- asks again until the page has got there
+        // oxlint-disable-next-line no-await-in-loop -- as above
         if (await page.view.evaluate<boolean>(`Boolean(${ready})`))
           return page.view.evaluate<T>(value);
         // oxlint-disable-next-line no-await-in-loop -- as above

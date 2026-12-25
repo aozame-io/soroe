@@ -117,17 +117,13 @@ export function centerOf(
   focus: MapFocus | undefined,
 ): number {
   const middle = (ids: readonly string[]): number | null => {
-    let stretch: [number, number] | null = null;
-    for (const id of ids) {
+    const stretch = ids.reduce<[number, number] | null>((all, id) => {
       const own = longitudesOf(map, id);
-      if (own !== null && stretch === null) stretch = own;
-      else if (own !== null && stretch !== null) {
-        // The copy of this shape that is nearest to the others
-        const turn: number =
-          Math.round(((stretch[0] + stretch[1]) / 2 - (own[0] + own[1]) / 2) / 360) * 360;
-        stretch = [Math.min(stretch[0], own[0] + turn), Math.max(stretch[1], own[1] + turn)];
-      }
-    }
+      if (own === null || all === null) return all ?? own;
+      // The copy of this shape that is nearest to the others
+      const turn = Math.round(((all[0] + all[1]) / 2 - (own[0] + own[1]) / 2) / 360) * 360;
+      return [Math.min(all[0], own[0] + turn), Math.max(all[1], own[1] + turn)];
+    }, null);
     return stretch === null ? null : (stretch[0] + stretch[1]) / 2;
   };
   const found = ((): number | null => {
@@ -211,6 +207,7 @@ export function mainPieces(pieces: readonly Piece[]): Piece[] {
   const near = Math.hypot(largest.box.width, largest.box.height) / 10;
   const main = [largest];
   let left = rest;
+  // oxlint-disable-next-line no-restricted-syntax -- goes on while pieces are found that are near the ones already in
   for (;;) {
     const found = left.filter((piece) => main.some((one) => gap(one.box, piece.box) <= near));
     if (found.length === 0) return main;
@@ -287,3 +284,9 @@ export function shaped(frame: Box, aspect: number): Box {
     height,
   };
 }
+
+/** One shape or several: the ones that are chosen. */
+export const listOf = (selected: string | readonly string[] | undefined): readonly string[] => {
+  if (selected === undefined) return [];
+  return typeof selected === 'string' ? [selected] : selected;
+};

@@ -36,7 +36,7 @@ function toEnd({ view }: Rich): void {
 }
 /** As the browser tells the editor about typed letters, one at a time. */
 function type({ view }: Rich, text: string): void {
-  for (const letter of text) {
+  text.split('').forEach((letter) => {
     const { from, to } = view.state.selection;
     const insert = (): ReturnType<typeof view.state.tr.insertText> =>
       view.state.tr.insertText(letter, from, to);
@@ -44,7 +44,7 @@ function type({ view }: Rich, text: string): void {
       handle(view, from, to, letter, insert),
     );
     if (handled !== true) view.dispatch(insert());
-  }
+  });
 }
 const press = ({ view }: Rich, key: string, more: KeyboardEventInit = {}): boolean =>
   view.dom.dispatchEvent(
@@ -64,21 +64,23 @@ describe('typing', () => {
   });
 
   test('the signs of Markdown at the start of a line make the block', () => {
-    for (const [typed, markdown] of [
-      ['# Title', '# Title'],
-      ['### Title', '### Title'],
-      ['- milk', '- milk'],
-      ['* milk', '- milk'],
-      ['1. milk', '1. milk'],
-      ['7. milk', '7. milk'],
-      ['> said', '> said'],
-      ['```code', '```\ncode\n```'],
-    ] as const) {
+    (
+      [
+        ['# Title', '# Title'],
+        ['### Title', '### Title'],
+        ['- milk', '- milk'],
+        ['* milk', '- milk'],
+        ['1. milk', '1. milk'],
+        ['7. milk', '7. milk'],
+        ['> said', '> said'],
+        ['```code', '```\ncode\n```'],
+      ] as const
+    ).forEach(([typed, markdown]) => {
       const editor = open();
       type(editor, typed);
       expect(last()).toBe(markdown);
       editor.destroy();
-    }
+    });
   });
 
   test('`[ ] ` and `[x] ` at the start of a list item make it a task, and nowhere else', () => {
@@ -106,19 +108,21 @@ describe('typing', () => {
 
 describe('the keys', () => {
   test('Ctrl with B, I, E and Shift with X switch a mark on for what is typed next', () => {
-    for (const [key, more, markdown] of [
-      ['b', {}, 'a**b**'],
-      ['i', {}, 'a*b*'],
-      ['e', {}, 'a`b`'],
-      ['x', { shiftKey: true }, 'a~~b~~'],
-    ] as const) {
+    (
+      [
+        ['b', {}, 'a**b**'],
+        ['i', {}, 'a*b*'],
+        ['e', {}, 'a`b`'],
+        ['x', { shiftKey: true }, 'a~~b~~'],
+      ] as const
+    ).forEach(([key, more, markdown]) => {
       const editor = open('a');
       toEnd(editor);
       expect(press(editor, key, { ctrlKey: true, ...more })).toBe(false);
       type(editor, 'b');
       expect(last()).toBe(markdown);
       editor.destroy();
-    }
+    });
   });
 
   test('Ctrl and K asks the app for the address of a link', () => {

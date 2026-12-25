@@ -15,6 +15,7 @@ function textWithParens(context, node) {
   let [start, end] = node.range;
   let before = sourceCode.getTokenBefore({ range: [start, end] });
   let after = sourceCode.getTokenAfter({ range: [start, end] });
+  // oxlint-disable-next-line no-restricted-syntax -- goes outward, pair by pair, as many as there are
   while (before?.value === '(' && after?.value === ')') {
     [start] = before.range;
     [, end] = after.range;

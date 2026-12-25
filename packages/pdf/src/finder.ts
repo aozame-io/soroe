@@ -89,8 +89,9 @@ export function createFinder(scroller: HTMLElement, options: FinderOptions): Fin
 
   const read = async (from: Source, mine: number): Promise<void> => {
     const start = options.page() - 1;
+    // oxlint-disable-next-line no-restricted-syntax -- one page after the other: a long file is not read all at once
     for (let index = 0; index < from.pages; index += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- one page after the other: a long file is not read all at once
+      // oxlint-disable-next-line no-await-in-loop -- as above
       const text = await from.text(index + 1);
       if (mine !== round) return;
       counts.push(findAll(text, query).length);
@@ -107,7 +108,9 @@ export function createFinder(scroller: HTMLElement, options: FinderOptions): Fin
   const search = (next: string): void => {
     round += 1;
     [query, counts, place] = [next, [], undefined];
-    for (const index of texts.keys()) mark(index);
+    [...texts.keys()].forEach((index) => {
+      mark(index);
+    });
     painter.point(undefined);
     searching = source !== undefined && next.trim() !== '';
     tell();
@@ -124,6 +127,7 @@ export function createFinder(scroller: HTMLElement, options: FinderOptions): Fin
       return;
     }
     // The next page that has a place, around the end of the file
+    // oxlint-disable-next-line no-restricted-syntax -- stops at the first page that has a place
     for (let away = place === undefined ? 0 : 1; away <= pages; away += 1) {
       const index = (((from.index + by * away) % pages) + pages) % pages;
       const count = counts[index] ?? 0;

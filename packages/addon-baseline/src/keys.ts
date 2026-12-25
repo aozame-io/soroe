@@ -35,15 +35,17 @@ export function compatKeys(
 ): Pick<BaselineManifest, 'features' | 'keys'> {
   const names: BaselineManifest['features'] = [];
   const keys: Record<string, Entry> = {};
-  for (const [id, feature] of Object.entries(features)) {
-    if (feature.kind !== 'feature') continue;
+  Object.entries(features).forEach(([id, feature]) => {
+    if (feature.kind !== 'feature') return;
     const entries = Object.entries(feature.status?.by_compat_key ?? {})
       .filter(([key]) => PAGE.test(key) && !key.startsWith(SKIPPED))
       .map(([key, support]) => [key, entryOf(support, names.length)] as const)
       .filter(([, entry]) => !isOld(entry));
-    if (entries.length === 0) continue;
+    if (entries.length === 0) return;
     names.push([id, feature.name ?? id]);
-    for (const [key, entry] of entries) keys[key] = entry;
-  }
+    entries.forEach(([key, entry]) => {
+      keys[key] = entry;
+    });
+  });
   return { features: names, keys };
 }

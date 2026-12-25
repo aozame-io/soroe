@@ -152,6 +152,7 @@ test('a file preview opens code as code, and a patch as its changes', () => {
   clear();
   host('fix.PATCH', '--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n');
   expect(lines()).toEqual(['before1', 'after1']);
-  for (const ending of ['ts', 'patch', 'diff', 'txt', 'dockerfile'])
+  ['ts', 'patch', 'diff', 'txt', 'dockerfile'].forEach((ending) => {
     expect(codeFiles.endings).toContain(ending);
+  });
 });

@@ -18,14 +18,14 @@ const seen = (center: number, tilt: number): string[] =>
     .map(({ id }) => id);
 
 test('the ovals are as wide as the world, with the middle at 0 and the poles above and below', () => {
-  for (const name of ['mollweide', 'winkel-tripel'] as const) {
+  (['mollweide', 'winkel-tripel'] as const).forEach((name) => {
     const flat = projectionOf(name);
     expect(Math.hypot(...flat(0, 0))).toBeCloseTo(0, 6);
     expect(flat(180, 0)[0]).toBeCloseTo(WIDTH / 2, 6);
     expect(flat(-180, 0)[0]).toBeCloseTo(-WIDTH / 2, 6);
     expect(flat(0, 90)[1]).toBeCloseTo(-flat(0, -90)[1], 6);
     expect(flat(0, 40)[1]).toBeLessThan(0);
-  }
+  });
   // The oval of Mollweide is half as high as it is wide, and its poles are points
   expect(worldBox('mollweide').height).toBeCloseTo(WIDTH / 2, 6);
   expect(projectionOf('mollweide')(180, 90)[0]).toBeCloseTo(0, 6);
@@ -40,11 +40,12 @@ describe('the globe from outside', () => {
     expect(brazil).toContain('BR');
     expect(brazil).not.toContain('JP');
     // What lies across the rim ends there
-    for (const { pieces } of drawShapes(light, 'orthographic', 139.7, 35.7))
-      for (const { box } of pieces) {
+    drawShapes(light, 'orthographic', 139.7, 35.7).forEach(({ pieces }) => {
+      pieces.forEach(({ box }) => {
         expect(box.x).toBeGreaterThanOrEqual(-RADIUS - 1);
         expect(box.x + box.width).toBeLessThanOrEqual(RADIUS + 1);
-      }
+      });
+    });
   });
 
   test('has the pole in its middle when it is asked for', () => {
@@ -129,7 +130,11 @@ describe('the Northern Territories as part of Japan', () => {
     expect(ringsOf(map, 'RU')).toHaveLength(ringsOf(detailed, 'RU').length - 6);
     // They are the same outlines
     const gone = ringsOf(detailed, 'RU').map((ring) => encodeRings([ring], 2));
-    for (const ring of ringsOf(map, 'JP').slice(-6)) expect(gone).toContain(encodeRings([ring], 2));
+    ringsOf(map, 'JP')
+      .slice(-6)
+      .forEach((ring) => {
+        expect(gone).toContain(encodeRings([ring], 2));
+      });
     const others = ({ shapes }: MapData): MapData['shapes'] =>
       shapes.filter(({ id }) => id !== 'JP' && id !== 'RU');
     expect(others(map)).toEqual(others(detailed));

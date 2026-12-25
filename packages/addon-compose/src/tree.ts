@@ -23,11 +23,9 @@ export const find = (tree: ScreenNode, id: string): ScreenNode | undefined =>
   walk(tree).find((node) => node.id === id);
 
 export function placeOf(tree: ScreenNode, id: string): Place | undefined {
-  for (const parent of walk(tree)) {
-    const index = parent.children.findIndex((child) => child.id === id);
-    if (index !== -1) return { parent: parent.id, index };
-  }
-  return undefined;
+  const placeIn = ({ children }: ScreenNode): number => children.findIndex((c) => c.id === id);
+  const parent = walk(tree).find((node) => placeIn(node) !== -1);
+  return parent && { parent: parent.id, index: placeIn(parent) };
 }
 
 function edit(

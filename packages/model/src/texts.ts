@@ -8,8 +8,9 @@ import { ModelError } from './engine';
 export function stlCorners(bytes: Uint8Array): Float32Array<ArrayBuffer> {
   const text = new TextDecoder().decode(bytes);
   const numbers: number[] = [];
-  for (const [, x, y, z] of text.matchAll(/\bvertex\s+([-+.\d]\S*)\s+(\S+)\s+(\S+)/giu))
+  [...text.matchAll(/\bvertex\s+([-+.\d]\S*)\s+(\S+)\s+(\S+)/giu)].forEach(([, x, y, z]) => {
     numbers.push(Number(x), Number(y), Number(z));
+  });
   if (numbers.length % 9 !== 0 || numbers.some((value) => !Number.isFinite(value)))
     throw new ModelError('invalid', 'A triangle is not whole');
   return new Float32Array(numbers);
@@ -27,11 +28,11 @@ export function checkPly(bytes: Uint8Array): void {
   const end = lines.indexOf('end_header');
   if (end === -1) throw new ModelError('invalid', 'The header has no end');
   let empty = false;
-  for (const line of [...lines.slice(0, end), 'element']) {
+  [...lines.slice(0, end), 'element'].forEach((line) => {
     const [word, , count] = line.trim().split(/\s+/u);
     if (word === 'property') empty = false;
-    if (word !== 'element') continue;
+    if (word !== 'element') return;
     if (empty) throw new ModelError('invalid', 'Something is written with nothing');
     empty = Number.parseInt(count ?? '', 10) > 0;
-  }
+  });
 }

@@ -105,10 +105,10 @@ function stretch(places: readonly WorldPoint[]): [from: number, wide: number] {
   const last = sorted.length - 1;
   // Round the back, from the last one to the first
   let [gap, from] = [(sorted[0] ?? 0) + 1 - (sorted[last] ?? 0), sorted[0] ?? 0];
-  for (let index = 1; index <= last; index += 1) {
-    const next = (sorted[index] ?? 0) - (sorted[index - 1] ?? 0);
-    if (next > gap) [gap, from] = [next, sorted[index] ?? 0];
-  }
+  sorted.forEach((x, index) => {
+    const next = x - (sorted[index - 1] ?? x);
+    if (next > gap) [gap, from] = [next, x];
+  });
   return [from, 1 - gap];
 }
 
@@ -122,10 +122,10 @@ export function viewOf(
   if (places.length === 0) return undefined;
   const [from, wide] = stretch(places);
   let [top, bottom] = [Infinity, -Infinity];
-  for (const { y } of places) {
+  places.forEach(({ y }) => {
     top = Math.min(top, y);
     bottom = Math.max(bottom, y);
-  }
+  });
   const room = (length: number): number => Math.max(1, length - 2 * padding);
   const scale = Math.min(room(size.width) / wide, room(size.height) / (bottom - top));
   return {

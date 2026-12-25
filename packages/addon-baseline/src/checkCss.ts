@@ -42,6 +42,7 @@ const nested = (
 function closing(text: string, open: number): number {
   let depth = 0;
   let quote = '';
+  // oxlint-disable-next-line no-restricted-syntax -- jumps over escaped letters, and stops at the bracket that closes
   for (let i = open; i < text.length; i += 1) {
     const c = text[i];
     if (c === '\\') i += 1;
@@ -80,9 +81,9 @@ function declarationUses(
 ): Use[] {
   const uses: Use[] = [];
   const seen = new Set<string>();
-  for (const { property = '', value } of declarations) {
+  declarations.forEach(({ property = '', value }) => {
     // Custom properties are only names; prefixed ones are written for one browser on purpose
-    if (property.startsWith('-') || typeof value !== 'object') continue;
+    if (property.startsWith('-') || typeof value !== 'object') return;
     const backed: Cover | undefined = seen.has(property) ? 'fallback' : undefined;
     seen.add(property);
     const code = `${property}: ${textOf(value)}`;
@@ -98,10 +99,11 @@ function declarationUses(
       else if (type === 'Dimension') add(unitKey(unit), cover);
       // Syntax newer than the parser, such as `if()`: its functions by name
       else if (type === 'Raw' && typeof node.value === 'string')
-        for (const m of node.value.matchAll(FUNCTION_NAMES))
+        [...node.value.matchAll(FUNCTION_NAMES)].forEach((m) => {
           add(functionKey(property, m.groups?.['name'] ?? ''), cover);
+        });
     });
-  }
+  });
   return uses;
 }
 
@@ -121,12 +123,13 @@ export function checkSheet(text: string, matches: Matches, lookup: Lookup): Use[
       .filter(([, s]) => matches(s));
     const [first] = live;
     if (first === undefined) return;
-    for (const [selector, resting] of live)
-      for (const m of selector.matchAll(PSEUDOS)) {
+    live.forEach(([selector, resting]) => {
+      [...selector.matchAll(PSEUDOS)].forEach((m) => {
         const key = `css.selectors.${m.groups?.['name'] ?? ''}`;
         if (lookup.has(key)) uses.push({ key, code: selector, cover, selector: resting });
-      }
-    for (const key of atRules)
+      });
+    });
+    atRules.forEach((key) => {
       if (lookup.has(key))
         uses.push({
           key,
@@ -134,15 +137,16 @@ export function checkSheet(text: string, matches: Matches, lookup: Lookup): Use[
           cover,
           selector: first[1],
         });
+    });
     uses.push(...declarationUses(declarations, first[1], { cover }, lookup));
   };
 
   const block = (node: CssNode | null | undefined, scope: Scope): void => {
     const declarations: CssNode[] = [];
-    for (const child of childrenOf(node)) {
+    childrenOf(node).forEach((child) => {
       if (child.type === 'Declaration') declarations.push(child);
       else visit(child, scope, declarations);
-    }
+    });
     own(declarations, scope);
   };
 
@@ -173,9 +177,10 @@ export function checkSheet(text: string, matches: Matches, lookup: Lookup): Use[
   /** `declarations`: those of the block the node is in. */
   const visit = (node: CssNode, scope: Scope, declarations: CssNode[] = []): void => {
     if (node.type === 'Raw' && typeof node.value === 'string') {
-      for (const child of unfold(node.value))
+      unfold(node.value).forEach((child) => {
         if (child.type === 'Declaration') declarations.push(child);
         else visit(child, scope, declarations);
+      });
     } else if (node.type === 'Atrule') atRule(node, scope);
     else if (node.type === 'Rule') {
       const { prelude } = node;
@@ -196,7 +201,8 @@ export function checkSheet(text: string, matches: Matches, lookup: Lookup): Use[
   };
 
   const sheet = parse(text, { onParseError: none });
-  for (const node of childrenOf(sheet))
+  childrenOf(sheet).forEach((node) => {
     visit(node, { selectors: undefined, cover: undefined, atRules: [] });
+  });
   return uses;
 }

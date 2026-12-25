@@ -11,6 +11,7 @@ const known = (pixels: number): number | undefined => (pixels > 0 ? pixels : und
 /** A JPEG is a row of parts, each with its length. The one that has the size begins the picture. */
 function jpeg(view: DataView): number | undefined {
   let at = 2;
+  // oxlint-disable-next-line no-restricted-syntax -- the next part begins where this one ends
   for (let step = 0; step < STEPS && at + 9 <= view.byteLength; step += 1) {
     if (view.getUint8(at) !== 0xff) return undefined;
     const kind = view.getUint8(at + 1);
@@ -51,7 +52,9 @@ function avif(view: DataView): number | undefined {
   // It grows while it is walked
   const walk: [from: number, to: number][] = [[0, view.byteLength]];
   let step = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- it grows while it is walked, which `forEach` does not follow
   for (const [from, to] of walk)
+    // oxlint-disable-next-line no-restricted-syntax -- as above, inside a box
     for (let at = from; at + 8 <= to;) {
       step += 1;
       const [length, kind] = [view.getUint32(at), view.getUint32(at + 4)];

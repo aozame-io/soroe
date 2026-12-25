@@ -112,12 +112,12 @@ const pageOf = (framework: Framework, at: number): string => pages[framework][at
 test('all three frameworks write the same map on a server, complete without a script', async () => {
   const [react = [], preact = [], hono = []] = await Promise.all(FRAMEWORKS.map(drawn));
   pages = { react, preact, hono };
-  for (const at of [0, 1, 2]) {
+  [0, 1, 2].forEach((at) => {
     const html = mapOf(pageOf('react', at));
     expect(html).not.toBe('');
     expect(mapOf(pageOf('preact', at)) === html, `preact ${at}`).toBe(true);
     expect(mapOf(pageOf('hono', at)) === html, `hono ${at}`).toBe(true);
-  }
+  });
   const users = mapOf(pageOf('react', 0));
   expect(users).toContain('aria-label="Users"');
   // The locale of the provider reaches the names and the numbers (`plain` takes the space after a colon).
@@ -149,7 +149,9 @@ test('every class in the HTML has its rule in the stylesheet, in the layer of So
   );
   const own = [...used].filter((name) => name.startsWith('soroe-map'));
   expect(own.length).toBeGreaterThan(12);
-  for (const name of own) expect(css, name).toContain(`.${name}`);
+  own.forEach((name) => {
+    expect(css, name).toContain(`.${name}`);
+  });
 });
 
 test('only hono on a server draws the styles itself, with the nonce of the page', async () => {
@@ -248,6 +250,7 @@ export const all = [
       .quiet();
     return exitCode === 0 ? '' : stdout.toString() + stderr.toString();
   };
+  // oxlint-disable-next-line no-restricted-syntax -- 同じフォルダに書いて、1 つずつ見る
   for (const framework of FRAMEWORKS) {
     // oxlint-disable no-await-in-loop -- 同じフォルダに書いて、1 つずつ見る
     expect(await check(framework, '<WorldMap label="b" zoom />'), framework).toBe('');

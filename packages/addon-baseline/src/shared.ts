@@ -91,9 +91,9 @@ const isSame = (a: Use, b: Use): boolean =>
 /** The features below the target with their uses, limited ones first. */
 function group(manifest: BaselineManifest, uses: Use[], target: Target): FeatureResult[] {
   const byId = new Map<string, FeatureResult>();
-  for (const use of uses) {
+  uses.forEach((use) => {
     const entry = manifest.keys[use.key];
-    if (entry === undefined || meets(entry, target)) continue;
+    if (entry === undefined || meets(entry, target)) return;
     const [status, index, since] = entry;
     const [id, name] = manifest.features[index] ?? ['', ''];
     const found = byId.get(id) ?? { id, name, status, since, uses: [] };
@@ -104,7 +104,7 @@ function group(manifest: BaselineManifest, uses: Use[], target: Target): Feature
     }
     if (!found.uses.some((u) => isSame(u, use))) found.uses.push(use);
     byId.set(id, found);
-  }
+  });
   return [...byId.values()].toSorted((a, b) => a.status - b.status || a.name.localeCompare(b.name));
 }
 

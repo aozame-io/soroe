@@ -40,8 +40,9 @@ afterAll(async () => {
 
 /** What the page says about itself, once `ready` is true there. */
 async function seen<T>(ready: string, value = ready): Promise<T> {
+  // oxlint-disable-next-line no-restricted-syntax -- asks again until the page has got there
   for (let tries = 0; tries < 160; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- asks again until the page has got there
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (await view.evaluate<boolean>(`Boolean(${ready})`)) return view.evaluate<T>(value);
     // oxlint-disable-next-line no-await-in-loop -- as above
     await Bun.sleep(50);
@@ -74,8 +75,9 @@ async function painted(): Promise<string[]> {
   })()`);
 }
 async function paints(isRight: (colors: string[]) => boolean): Promise<string[]> {
+  // oxlint-disable-next-line no-restricted-syntax -- looks again until the map is painted
   for (let tries = 0; tries < 60; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- looks again until the map is painted
+    // oxlint-disable-next-line no-await-in-loop -- as above
     const colors = await painted();
     if (isRight(colors)) return colors;
     // oxlint-disable-next-line no-await-in-loop -- as above

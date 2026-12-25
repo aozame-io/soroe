@@ -64,10 +64,10 @@ export const scaled = (length: number, scale: number): number =>
 export function topsOf(sizes: readonly PageSize[], scale: number): number[] {
   const tops: number[] = [];
   let top = GAP;
-  for (const size of sizes) {
+  sizes.forEach((size) => {
     tops.push(top);
     top += scaled(size.height, scale) + GAP;
-  }
+  });
   tops.push(top);
   return tops;
 }
@@ -75,6 +75,7 @@ export function topsOf(sizes: readonly PageSize[], scale: number): number[] {
 /** The index of the last entry of `tops` that is not below `y` (0 when all are). */
 function lastAtOrAbove(tops: readonly number[], y: number): number {
   let [low, high] = [0, tops.length - 1];
+  // oxlint-disable-next-line no-restricted-syntax -- halves the range each time: runs on every scroll
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
     if ((tops[middle] ?? Infinity) <= y) low = middle;
@@ -101,6 +102,7 @@ export function seenOf(tops: readonly number[], top: number, height: number): Se
   // The gap below a page is not the page: one that ends at the top edge of the window is not seen
   const first = Math.min(pages - 1, lastAtOrAbove(tops, from + GAP));
   let [end, current, most] = [first, first, -1];
+  // oxlint-disable-next-line no-restricted-syntax -- runs on every scroll: only the pages in the window are looked at
   while (end < pages && (tops[end] ?? Infinity) < to) {
     const bottom = (tops[end + 1] ?? 0) - GAP;
     const shown = Math.min(bottom, to) - Math.max(tops[end] ?? 0, from);

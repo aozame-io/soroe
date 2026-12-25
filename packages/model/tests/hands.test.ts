@@ -17,7 +17,9 @@ const heard = {
 };
 
 beforeEach(() => {
-  for (const each of Object.values(heard)) each.mockClear();
+  Object.values(heard).forEach((each) => {
+    each.mockClear();
+  });
   box = document.createElement('div');
   box.tabIndex = 0;
   box.setPointerCapture = () => undefined;
@@ -63,10 +65,10 @@ describe('a hand', () => {
     pointer('pointermove', 130, 70);
     pointer('pointermove', 110, 70);
     pointer('pointerup', 110, 70);
-    for (const more of [{ shiftKey: true }, { button: 2 }]) {
+    [{ shiftKey: true }, { button: 2 }].forEach((more) => {
       pointer('pointerdown', 110, 70, more);
       pointer('pointerup', 110, 70);
-    }
+    });
     pointer('pointerdown', 110, 70);
     pointer('pointerdown', 150, 70, { pointerId: 2 });
     pointer('pointerup', 150, 70, { pointerId: 2 });

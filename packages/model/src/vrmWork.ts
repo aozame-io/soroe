@@ -52,9 +52,15 @@ function swinging(
   const { nodes, tree, drawn } = body;
   // Colliders hang on their nodes, also those that are in no group
   const things = drawn.map((count) => count + 1);
-  for (const node of colliders.at) mark(things, node);
+  colliders.at.forEach((node) => {
+    mark(things, node);
+  });
   const joints = nodes.map(() => 0);
-  for (const { bones } of chains) for (const bone of bones) mark(joints, bone);
+  chains.forEach(({ bones }) => {
+    bones.forEach((bone) => {
+      mark(joints, bone);
+    });
+  });
 
   const below = tree.below(things);
   const met = tree.above(isDeep ? tree.above(joints) : joints);
@@ -142,7 +148,9 @@ function faces(body: Body, now: Json, before: Json): Work {
   const olderPaints = sum(older.map((face) => listOf(face['materialValues']).length));
 
   const inMesh = meshes.map(() => 0);
-  for (const [node, { mesh }] of nodes.entries()) mark(inMesh, placeOf(mesh), drawn[node]);
+  nodes.forEach(({ mesh }, node) => {
+    mark(inMesh, placeOf(mesh), drawn[node]);
+  });
   const parts = sum(drawn);
   // To find the parts of a node, all that is below it is gone through
   const below = tree.below(drawn.map((count) => count + 1));

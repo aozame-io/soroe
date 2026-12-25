@@ -58,12 +58,13 @@ function wholePart(tokens: readonly FormatToken[], digits: string, grouped: bool
     written.unshift(digit);
     count += 1;
   };
-  for (const [back, token] of tokens.toReversed().entries()) {
+  tokens.toReversed().forEach((token, back) => {
     const at = tokens.length - 1 - back;
     if (token.type === 'literal') written.unshift(token.text);
     if (token.type === 'percent') written.unshift('%');
-    if (token.type !== 'digit') continue;
+    if (token.type !== 'digit') return;
     // The first place takes all that is left
+    // oxlint-disable-next-line no-restricted-syntax -- the first place goes on until no digit is left
     for (;;) {
       const digit = left.at(-1);
       left = left.slice(0, -1);
@@ -71,7 +72,7 @@ function wholePart(tokens: readonly FormatToken[], digits: string, grouped: bool
       if (shown !== '') put(shown);
       if (at !== first || left === '') break;
     }
-  }
+  });
   return written.join('');
 }
 
@@ -141,6 +142,7 @@ function scientific(tokens: readonly FormatToken[], value: number): string {
 /** The nearest fraction whose lower number is at most `most`. */
 function nearestFraction(value: number, most: number): [upper: number, lower: number] {
   let best: [number, number] = [Math.round(value), 1];
+  // oxlint-disable-next-line no-restricted-syntax -- up to 999 tries for a cell, without a list for them
   for (let lower = 2; lower <= most; lower += 1) {
     const upper = Math.round(value * lower);
     if (Math.abs(value - upper / lower) < Math.abs(value - best[0] / best[1]) - 1e-12)
@@ -153,6 +155,7 @@ function nearestFraction(value: number, most: number): [upper: number, lower: nu
 function fraction(tokens: readonly FormatToken[], value: number): string {
   const slash = tokens.findIndex(({ type }) => type === 'slash');
   let start = slash;
+  // oxlint-disable-next-line no-restricted-syntax -- steps back over the digits in front of the slash
   while (isDigit(tokens[start - 1])) start -= 1;
   const written = tokens
     .slice(slash + 1)

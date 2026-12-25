@@ -132,13 +132,12 @@ export function createThumbs(panel: HTMLElement, options: ThumbOptions): Thumbs 
     const each = step();
     const from = Math.floor(panel.scrollTop / each);
     const to = Math.ceil((panel.scrollTop + Math.max(1, panel.clientHeight)) / each);
-    for (
-      let index = Math.max(0, from - AHEAD);
-      index < Math.min(file.pages, to + AHEAD);
-      index += 1
-    )
-      void paint(index);
-    for (const index of lives.keys()) if (index < from - KEPT || index >= to + KEPT) drop(index);
+    const begin = Math.max(0, from - AHEAD);
+    const ahead = Math.max(0, Math.min(file.pages, to + AHEAD) - begin);
+    Array.from({ length: ahead }, (_, i) => begin + i).forEach((index) => void paint(index));
+    [...lives.keys()].forEach((index) => {
+      if (index < from - KEPT || index >= to + KEPT) drop(index);
+    });
   };
 
   /** Brings a button into the column when it is not wholly there. */
@@ -152,12 +151,12 @@ export function createThumbs(panel: HTMLElement, options: ThumbOptions): Thumbs 
   };
 
   const mark = (): void => {
-    for (const [index, button] of buttons.entries()) {
+    buttons.forEach((button, index) => {
       // One stop for the Tab key: the arrow keys go through the pages
       button.tabIndex = index === current ? 0 : -1;
       if (index === current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
-    }
+    });
   };
 
   const onScroll = (): void => {
@@ -205,14 +204,17 @@ export function createThumbs(panel: HTMLElement, options: ThumbOptions): Thumbs 
       look();
     },
     setLabel(label) {
-      for (const [index, button] of buttons.entries())
+      buttons.forEach((button, index) => {
         button.setAttribute('aria-label', label(index + 1));
+      });
     },
     destroy() {
       gone = true;
       if (frame !== undefined) view?.cancelAnimationFrame(frame);
       panel.removeEventListener('scroll', onScroll);
-      for (const index of lives.keys()) drop(index);
+      [...lives.keys()].forEach((index) => {
+        drop(index);
+      });
       list.remove();
     },
   };

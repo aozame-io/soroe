@@ -20,6 +20,7 @@ export type Mark = '**' | '*' | '~~' | '`';
 /** How many of `sign` stand in a row before `at` (`step` -1) or from `at` on (`step` 1). */
 function row(text: string, at: number, step: 1 | -1, sign: string): number {
   let count = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- steps from letter to letter up to the first other one
   for (let i = step === 1 ? at : at - 1; text[i] === sign; i += step) count += 1;
   return count;
 }
@@ -146,14 +147,12 @@ const LINK_SIGN = /(?<fence>`+)(?!`)[^]*?(?<!`)\k<fence>(?!`)|\\[^]|\\$|[[\]]/gu
  * would take the closing bracket.
  */
 function linkWords(chosen: string): string {
-  let open = 0;
-  let isFlat = true;
-  for (const [sign] of chosen.matchAll(LINK_SIGN)) {
-    if (sign === '[') open += 1;
-    if (sign === ']') open -= 1;
-    if (open < 0 || open > 1) isFlat = false;
-  }
-  const isWhole = isFlat && open === 0;
+  const brackets = [...chosen.matchAll(LINK_SIGN)]
+    .map(([sign]) => sign)
+    .filter((sign) => sign === '[' || sign === ']');
+  // In pairs, and none in another: they open and close in turn
+  const isWhole =
+    brackets.length % 2 === 0 && brackets.every((sign, i) => sign === (i % 2 === 0 ? '[' : ']'));
   return chosen.replaceAll(LINK_SIGN, (sign) =>
     sign === '\\' || (!isWhole && (sign === '[' || sign === ']')) ? `\\${sign}` : sign,
   );

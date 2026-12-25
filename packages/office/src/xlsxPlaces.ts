@@ -72,7 +72,7 @@ export async function locateCells(
   const { rows, columns } = sheet.data;
   const located = new Map<string, CellSpot>();
   const missing = new Map<string, Sought<SheetPlace>>();
-  for (const { id, place } of threads) {
+  threads.forEach(({ id, place }) => {
     const { quote } = place;
     const cell = placeOf(place.cell);
     const isThere = cell !== undefined && cell.row < rows && cell.column < columns;
@@ -88,19 +88,23 @@ export async function locateCells(
           Math.abs(row - from.row) + Math.abs(column - from.column) / (columns + 1),
       });
     }
-  }
+  });
   if (missing.size === 0) return located;
   const seek = seekValues([...missing.values()]);
   const breathe = breather(signal);
+  // oxlint-disable-next-line no-restricted-syntax -- lets the page draw between two rows
   for (let row = 0; row < rows; row += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- lets the page draw between two rows
+    // oxlint-disable-next-line no-await-in-loop -- as above
     if (breathe.isDue()) await breathe.pause();
+    // oxlint-disable-next-line no-restricted-syntax -- runs for every cell of the sheet
     for (let column = 0; column < columns; column += 1) {
       const text = textOf(sheet, row, column);
       if (text !== '') seek.offer(text, { row, column }, () => besideIn(sheet, { row, column }));
     }
   }
   const found = seek.found();
-  for (const [i, id] of [...missing.keys()].entries()) located.set(id, found[i] ?? 'lost');
+  [...missing.keys()].forEach((id, i) => {
+    located.set(id, found[i] ?? 'lost');
+  });
   return located;
 }

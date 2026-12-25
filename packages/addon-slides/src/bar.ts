@@ -17,7 +17,7 @@ const ICONS = {
 function icon(name: keyof typeof ICONS): SVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const el = document.createElementNS(ns, 'svg');
-  for (const [k, v] of Object.entries({
+  Object.entries({
     viewBox: '0 0 16 16',
     width: '16',
     height: '16',
@@ -27,8 +27,9 @@ function icon(name: keyof typeof ICONS): SVGElement {
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
     'aria-hidden': 'true',
-  }))
+  }).forEach(([k, v]) => {
     el.setAttribute(k, v);
+  });
   const path = document.createElementNS(ns, 'path');
   path.setAttribute('d', ICONS[name]);
   el.append(path);
@@ -54,4 +55,15 @@ export function relabel(el: HTMLButtonElement, name: keyof typeof ICONS, label: 
   el.replaceChildren(icon(name));
   el.title = t(label);
   el.setAttribute('aria-label', t(label));
+}
+
+/** The focus is on something that takes keys itself: a control of a story, a link, a field. */
+export function onControl(e: Event, bar: HTMLElement): 'none' | 'ours' | 'theirs' {
+  const target = e.composedPath()[0] ?? e.target;
+  if (!(target instanceof Element)) return 'none';
+  const control = target.closest(
+    'input, textarea, select, button, a[href], summary, [tabindex], [contenteditable], [role]',
+  );
+  if (control === null || control === document.body) return 'none';
+  return bar.contains(control) ? 'ours' : 'theirs';
 }

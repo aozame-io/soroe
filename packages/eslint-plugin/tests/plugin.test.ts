@@ -40,15 +40,15 @@ test('meta matches package.json', () => {
 test('every rule documents itself and links to its section of the docs page', () => {
   expect(Object.keys(rules).toSorted()).toEqual(Object.keys(STORYBOOK_RULES).toSorted());
   // index.d.ts gives users ESLint's looser rule type; the rules are ours
-  for (const [name, rule] of Object.entries(rules as unknown as Record<string, Rule>)) {
+  Object.entries(rules as unknown as Record<string, Rule>).forEach(([name, rule]) => {
     expect(rule.meta.docs.url).toEndWith(`eslint-plugin.md#${name}`);
     expect(rule.meta.docs.description.length).toBeGreaterThan(0);
     expect(Object.keys(rule.meta.messages).length).toBeGreaterThan(0);
-  }
+  });
 });
 
 describe('flat configs', () => {
-  for (const name of NAMES) {
+  NAMES.forEach((name) => {
     test(`flat/${name} turns on the same rules as eslint-plugin-storybook`, () => {
       const blocks = configs[`flat/${name}`] as FlatConfig[];
       expect(blocks[0]?.plugins?.['@soroe']).toBe(plugin);
@@ -68,7 +68,7 @@ describe('flat configs', () => {
         ...(name === 'csf-strict' ? ['@soroe:csf-strict:rules'] : []),
       ]);
     });
-  }
+  });
 });
 
 describe('.eslintrc configs', () => {
@@ -77,12 +77,12 @@ describe('.eslintrc configs', () => {
     extends?: string[];
     overrides: { files: string[]; rules: Record<string, string> }[];
   };
-  for (const name of NAMES) {
+  NAMES.forEach((name) => {
     test(`${name} lists the plugin or extends a config that does`, () => {
       const config = configs[name] as Legacy;
       const base = config.extends?.[0] === 'plugin:@soroe/csf' ? (configs.csf as Legacy) : config;
       expect(base.plugins).toEqual(['@soroe']);
       expect(config.overrides[0]?.files).toContain('**/*.stories.@(ts|tsx|js|jsx|mjs|cjs)');
     });
-  }
+  });
 });

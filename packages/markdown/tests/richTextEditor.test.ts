@@ -156,6 +156,7 @@ describe('the buttons', () => {
   });
 
   test('change the block the caret is in, tell the app, show as pressed, and give the field the focus', async () => {
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つの画面を順に描き直す
     for (const [name, markdown] of [
       ['Heading', '## a b c'],
       ['Quote', '> a b c'],
@@ -164,7 +165,7 @@ describe('the buttons', () => {
       ['Numbered list', '1. a b c'],
       ['Task list', '- [ ] a b c'],
     ] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つの画面を順に描き直す
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await show({ defaultValue: 'a b c' });
       expect(named(name).getAttribute('aria-pressed')).toBe('false');
       named(name).click();
@@ -179,9 +180,10 @@ describe('the buttons', () => {
 
   test('switch a mark on for what is typed next, and off again', async () => {
     await show({ defaultValue: 'a' });
+    // oxlint-disable-next-line no-restricted-syntax -- 押すたびに描き直しを待つ
     for (const name of ['Bold', 'Italic', 'Strikethrough'] as const) {
       named(name).click();
-      // oxlint-disable-next-line no-await-in-loop -- 押すたびに描き直しを待つ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await tick();
       expect(named(name).getAttribute('aria-pressed')).toBe('true');
       named(name).click();

@@ -73,7 +73,9 @@ export async function openDocument(
       return at;
     },
     places(names) {
-      for (const name of names) if (!places.has(name)) places.set(name, names[0] ?? name);
+      names.forEach((name) => {
+        if (!places.has(name)) places.set(name, names[0] ?? name);
+      });
     },
     more() {
       count += 1;

@@ -45,10 +45,10 @@ const FILES: Record<string, string> = {
   // not a story file: left alone
   'src/helper.ts': 'export const helper = 1;\n',
 };
-for (const [name, text] of Object.entries(FILES)) {
+Object.entries(FILES).forEach(([name, text]) => {
   mkdirSync(join(dir, name, '..'), { recursive: true });
   writeFileSync(join(dir, name), text);
-}
+});
 
 /** What every linter should report, as `file:line rule`. */
 const EXPECTED = [

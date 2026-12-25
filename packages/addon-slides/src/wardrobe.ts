@@ -30,10 +30,14 @@ export function wardrobe(el: HTMLElement): Wardrobe {
       builtIn = await import('./themes');
     },
     dress(theme) {
-      for (const name of worn) el.style.removeProperty(name);
+      worn.forEach((name) => {
+        el.style.removeProperty(name);
+      });
       const vars = varsOf(theme);
       worn = Object.keys(vars);
-      for (const [name, value] of Object.entries(vars)) el.style.setProperty(name, value);
+      Object.entries(vars).forEach(([name, value]) => {
+        el.style.setProperty(name, value);
+      });
     },
   };
 }

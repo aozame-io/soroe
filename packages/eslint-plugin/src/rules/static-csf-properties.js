@@ -166,25 +166,25 @@ export default defineRule(
       ExportNamedDeclaration(node) {
         const { declaration } = node;
         if (declaration?.type === 'VariableDeclaration') {
-          for (const { id, init } of declaration.declarations) {
-            if (id.type !== 'Identifier' || init === null) continue;
+          declaration.declarations.forEach(({ id, init }) => {
+            if (id.type !== 'Identifier' || init === null) return;
             exported.set(id.name, false);
             collect(id.name, init);
-          }
+          });
           return;
         }
         if (declaration?.type === 'FunctionDeclaration' && declaration.id !== null) {
           exported.set(declaration.id.name, false);
           return;
         }
-        for (const specifier of node.specifiers) {
-          if (specifier.exportKind === 'type' || specifier.local.type !== 'Identifier') continue;
+        node.specifiers.forEach((specifier) => {
+          if (specifier.exportKind === 'type' || specifier.local.type !== 'Identifier') return;
           const name =
             specifier.exported.type === 'Identifier'
               ? specifier.exported.name
               : specifier.exported.value;
           const init = topLevelInit(context.sourceCode.ast, specifier.local.name);
-          if (init === null) continue;
+          if (init === null) return;
           const object = unwrap(init);
           if (name === 'default') {
             if (object.type === 'ObjectExpression') setMeta(object);
@@ -192,7 +192,7 @@ export default defineRule(
             exported.set(name, false);
             collect(name, object);
           }
-        }
+        });
       },
       ExpressionStatement(node) {
         const { expression } = node;
@@ -206,15 +206,15 @@ export default defineRule(
       'Program:exit'() {
         if (meta === null && !isFactory) return;
         const filters = storyFilters(meta);
-        for (const story of stories) {
+        stories.forEach((story) => {
           if (isExportStory(story.name, filters) && story.isFactory === isFactory) {
             checkObject(context, story.object, STORY);
           }
-        }
-        for (const { name, node } of tagAssignments) {
-          if (exported.get(name) !== isFactory || !isExportStory(name, filters)) continue;
+        });
+        tagAssignments.forEach(({ name, node }) => {
+          if (exported.get(name) !== isFactory || !isExportStory(name, filters)) return;
           context.report({ node, messageId: 'tagsAssignment', data: { story: name } });
-        }
+        });
       },
     };
   },

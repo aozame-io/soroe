@@ -62,7 +62,9 @@ export function picturesOf(zip: Zip): Pictures {
     },
     close() {
       isClosed = true;
-      for (const url of urls) URL.revokeObjectURL(url);
+      urls.forEach((url) => {
+        URL.revokeObjectURL(url);
+      });
     },
   };
 }

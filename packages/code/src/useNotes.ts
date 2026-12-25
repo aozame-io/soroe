@@ -67,23 +67,23 @@ export function useNotes<Place extends LinePlace>(
   const places = JSON.stringify(threads?.map(({ id, place }) => [id, place]) ?? []);
   const found = useMemo(() => {
     const all = new Map<string, Located>();
-    for (const { id, place } of threads ?? []) {
+    (threads ?? []).forEach(({ id, place }) => {
       const span = ground.sheetOf(place)?.find(place);
       const keys = span === undefined ? [] : keysOf(ground, place, span);
       if (span !== undefined && keys.length > 0) all.set(id, { span, keys });
-    }
+    });
     return all;
     // oxlint-disable-next-line react/exhaustive-deps -- `places` stands for the threads
   }, [places, ground]);
 
   const marks = useMemo(() => {
     const byKey = new Map<string, CommentThread<Place>[]>();
-    for (const thread of threads ?? []) {
+    (threads ?? []).forEach((thread) => {
       const key = found.get(thread.id)?.keys[0];
       // One that was dealt with leaves the file, and is back while it is looked at
-      if (key === undefined || (thread.resolved === true && thread.id !== selected)) continue;
+      if (key === undefined || (thread.resolved === true && thread.id !== selected)) return;
       byKey.set(key, [...(byKey.get(key) ?? []), thread]);
-    }
+    });
     return byKey;
   }, [threads, found, selected]);
 
@@ -91,7 +91,9 @@ export function useNotes<Place extends LinePlace>(
     const keys = new Set(selected === undefined ? [] : found.get(selected)?.keys);
     const span = draft === undefined ? undefined : ground.sheetOf(draft)?.find(draft);
     if (draft !== undefined && span !== undefined)
-      for (const key of keysOf(ground, draft, span)) keys.add(key);
+      keysOf(ground, draft, span).forEach((key) => {
+        keys.add(key);
+      });
     if (isPicking && pointedKey !== undefined) keys.add(pointedKey);
     return keys;
   }, [selected, found, draft, ground, isPicking, pointedKey]);

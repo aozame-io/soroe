@@ -48,11 +48,11 @@ export function watchGestures(scroller: HTMLElement, options: GestureOptions): (
    */
   const touched = new Set<HTMLElement>();
   const letGo = (): void => {
-    for (const target of touched) {
+    touched.forEach((target) => {
       target.removeEventListener('touchmove', onMove);
       target.removeEventListener('touchend', onEnd);
       target.removeEventListener('touchcancel', onEnd);
-    }
+    });
     touched.clear();
     from = undefined;
   };
@@ -62,13 +62,13 @@ export function watchGestures(scroller: HTMLElement, options: GestureOptions): (
     const [now, scale] = [held(event.touches), options.scale()];
     if (now === undefined || scale === undefined || now.apart === 0) return;
     from = { apart: now.apart, scale };
-    for (const { target } of event.touches) {
-      if (!isElement(target)) continue;
+    [...event.touches].forEach(({ target }) => {
+      if (!isElement(target)) return;
       touched.add(target);
       target.addEventListener('touchmove', onMove, { passive: false });
       target.addEventListener('touchend', onEnd);
       target.addEventListener('touchcancel', onEnd);
-    }
+    });
   }
   function onMove(event: TouchEvent): void {
     const now = held(event.touches);

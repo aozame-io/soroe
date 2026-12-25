@@ -118,9 +118,10 @@ describe('scrolling', () => {
   test('a file of thousands of pages keeps a handful of canvases', async () => {
     const fake = fakeEngine(a4(3000));
     const made = await open(fake);
+    // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a reader jumps around
     for (const page of [500, 1500, 2999, 7]) {
       made.goTo(page);
-      // oxlint-disable-next-line no-await-in-loop -- one after the other, as a reader jumps around
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await flush();
     }
     expect(state().page).toBe(7);

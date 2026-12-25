@@ -188,7 +188,9 @@ describe('zooming', () => {
     key(shape('JP'), '-');
     await flush();
     await soon(() => expect(box()).toEqual([-4500, -2250, 9000, 4500]));
-    for (let times = 0; times < 8; times += 1) key(shape('JP'), '+');
+    Array.from({ length: 8 }).forEach(() => {
+      key(shape('JP'), '+');
+    });
     await flush();
     // No closer than eight times
     await soon(() => expect(box()[2]).toBe(1125));

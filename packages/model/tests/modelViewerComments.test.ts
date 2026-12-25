@@ -9,11 +9,14 @@ import { box, key, press, show } from './drawn';
 import { fakeEngine } from './fakeEngine';
 
 beforeEach(() => {
-  for (const [name, value] of [
-    ['clientWidth', 400],
-    ['clientHeight', 300],
-  ] as const)
+  (
+    [
+      ['clientWidth', 400],
+      ['clientHeight', 300],
+    ] as const
+  ).forEach(([name, value]) => {
     Object.defineProperty(HTMLElement.prototype, name, { value, configurable: true });
+  });
   HTMLElement.prototype.setPointerCapture = () => undefined;
 });
 afterEach(clear);
@@ -40,10 +43,11 @@ const button = (text: string): HTMLElement => {
   return found;
 };
 const pressAt = (x: number, y: number): void => {
-  for (const type of ['pointerdown', 'pointerup'])
+  ['pointerdown', 'pointerup'].forEach((type) => {
     box().dispatchEvent(
       new PointerEvent(type, { pointerId: 1, clientX: x, clientY: y, button: 0, bubbles: true }),
     );
+  });
 };
 const write = async (text: string): Promise<void> => {
   await waitFor(() => all('textarea').length === 1);

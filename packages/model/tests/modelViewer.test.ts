@@ -25,11 +25,14 @@ const { StyleTag } = await import('../src/styleTag');
 const realFetch = globalThis.fetch;
 
 beforeEach(() => {
-  for (const [name, value] of [
-    ['clientWidth', 400],
-    ['clientHeight', 300],
-  ] as const)
+  (
+    [
+      ['clientWidth', 400],
+      ['clientHeight', 300],
+    ] as const
+  ).forEach(([name, value]) => {
     Object.defineProperty(HTMLElement.prototype, name, { value, configurable: true });
+  });
   HTMLElement.prototype.setPointerCapture = () => undefined;
 });
 afterEach(() => {

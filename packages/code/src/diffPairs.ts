@@ -7,8 +7,9 @@ const LEAST_ALIKE = 0.5;
 
 const piecesOf = (text: string): Map<string, number> => {
   const pieces = new Map<string, number>();
-  for (const [piece] of text.matchAll(/[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu))
+  [...text.matchAll(/[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu)].forEach(([piece]) => {
     pieces.set(piece, (pieces.get(piece) ?? 0) + 1);
+  });
   return pieces;
 };
 const sizeOf = (pieces: ReadonlyMap<string, number>): number =>
@@ -17,7 +18,9 @@ const sizeOf = (pieces: ReadonlyMap<string, number>): number =>
 /** From 0 for nothing in common to 1 for the same words, wherever they stand. */
 function alike(one: ReadonlyMap<string, number>, other: ReadonlyMap<string, number>): number {
   let shared = 0;
-  for (const [piece, count] of one) shared += Math.min(count, other.get(piece) ?? 0);
+  one.forEach((count, piece) => {
+    shared += Math.min(count, other.get(piece) ?? 0);
+  });
   const all = sizeOf(one) + sizeOf(other);
   return all === 0 ? 0 : (2 * shared) / all;
 }
@@ -30,11 +33,11 @@ export function pairsOf<T extends { text: string }>(
   const [rows, columns] = [removed.length, added.length];
   const pairs: [T | undefined, T | undefined][] = [];
   const fill = (from: number, to: number, first: number, last: number): void => {
-    for (let at = 0; at < Math.max(to - from, last - first); at += 1)
-      pairs.push([
-        from + at < to ? removed[from + at] : undefined,
-        first + at < last ? added[first + at] : undefined,
-      ]);
+    const [before, after] = [removed.slice(from, to), added.slice(first, last)];
+    const longer = before.length > after.length ? before : after;
+    longer.forEach((_, at) => {
+      pairs.push([before[at], after[at]]);
+    });
   };
   if (rows * columns > MOST_LOOKED_AT || rows * columns === 0) {
     fill(0, rows, 0, columns);
@@ -52,7 +55,9 @@ export function pairsOf<T extends { text: string }>(
   const scores = new Float64Array((rows + 1) * width);
   const get = (table: Float64Array, row: number, column: number): number =>
     table[row * width + column] ?? 0;
+  // oxlint-disable-next-line no-restricted-syntax -- fills a table of up to `MOST_LOOKED_AT` cells, each from the ones below and beside it
   for (let row = rows - 1; row >= 0; row -= 1)
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let column = columns - 1; column >= 0; column -= 1) {
       const own = score(row, column);
       scores[row * width + column] = own;
@@ -63,6 +68,7 @@ export function pairsOf<T extends { text: string }>(
       );
     }
   let [row, column, from, first] = [0, 0, 0, 0];
+  // oxlint-disable-next-line no-restricted-syntax -- walks through the table: each step depends on the cell it stands on
   while (row < rows && column < columns) {
     const here = get(best, row, column);
     const own = get(scores, row, column);

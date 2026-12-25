@@ -225,6 +225,7 @@ test('only what shines has a room around it, which takes long to make', async ()
   const own = windmill();
   const start = 20 + new DataView(own.buffer).getUint32(12, true);
   const json = new TextDecoder().decode(own.subarray(20, start));
+  // oxlint-disable-next-line no-restricted-syntax -- one after the other, to see which is which
   for (const metal of ['"metallicFactor":0', '"metallicFactor":1']) {
     // oxlint-disable-next-line typescript/no-unsafe-assignment -- the sample, with one number changed
     const changed: object = JSON.parse(json.replace('"metallicFactor":0', metal));

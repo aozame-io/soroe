@@ -15,15 +15,17 @@ export function diffGround(
   }));
   /** The key of a line of either text → that of its row, and where the row stands. */
   const rows = new Map<string, { key: string; order: number }>();
-  for (const [file, { blocks }] of diffs.entries())
-    for (const block of blocks)
-      for (const row of block.kind === 'gap' ? [] : block.rows) {
+  diffs.forEach(({ blocks }, file) => {
+    blocks.forEach((block) => {
+      (block.kind === 'gap' ? [] : block.rows).forEach((row) => {
         const drawn = { key: keyOfRow(file, row), order: rows.size };
-        for (const side of ['before', 'after'] as const) {
+        (['before', 'after'] as const).forEach((side) => {
           const line = row[side];
           if (line !== undefined) rows.set(keyIn(file, side, line), drawn);
-        }
-      }
+        });
+      });
+    });
+  });
   const fileOf = (place: DiffPlace): number =>
     place.file === undefined ? 0 : names.indexOf(place.file);
   return {

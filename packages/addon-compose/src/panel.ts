@@ -77,11 +77,11 @@ export function createPanel(actions: Actions): View {
 
   /** The language of the catalog can change while the panel is there. */
   function label(): void {
-    for (const [text, part] of sections) {
+    sections.forEach(([text, part]) => {
       part.setAttribute('aria-label', t(text));
       const heading = part.querySelector('h3');
       if (heading !== null) heading.textContent = t(text);
-    }
+    });
     named(search, 'Find a component');
     named(name, 'Name of the new screen');
     waiting.textContent = t('Drawing the screen…');
@@ -178,8 +178,9 @@ export function createPanel(actions: Actions): View {
         props = propsView(state, key, actions);
         fields.replaceChildren(...props.nodes);
       }
-      for (const [field, row] of props.rows)
+      props.rows.forEach((row, field) => {
         row.show(node.props[field] ?? values[field], field in node.props);
+      });
     },
   };
 }

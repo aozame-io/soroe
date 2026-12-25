@@ -36,18 +36,14 @@ const PREVIEW_PATH = /\/(?:catalog\.)?preview(?:\.(?:[cm]?js|jsx|[cm]?ts|tsx))?$
  * @returns {Node}
  */
 function withoutTypeCalls(node) {
-  let current = node;
-  while (
-    current.type === 'CallExpression' &&
-    current.arguments.length === 0 &&
-    current.callee.type === 'MemberExpression' &&
-    !current.callee.computed &&
-    current.callee.property.type === 'Identifier' &&
-    current.callee.property.name === 'type'
-  ) {
-    current = current.callee.object;
-  }
-  return current;
+  return node.type === 'CallExpression' &&
+    node.arguments.length === 0 &&
+    node.callee.type === 'MemberExpression' &&
+    !node.callee.computed &&
+    node.callee.property.type === 'Identifier' &&
+    node.callee.property.name === 'type'
+    ? withoutTypeCalls(node.callee.object)
+    : node;
 }
 
 /**
@@ -154,15 +150,17 @@ export function namedExportIds(node) {
 export function storyFilters(meta) {
   /** @type {StoryFilters} */
   const filters = {};
+  /** @type {(keyof StoryFilters)[]} */
+  const keys = ['includeStories', 'excludeStories'];
   if (meta === null || meta === undefined) return filters;
-  for (const key of /** @type {const} */ (['includeStories', 'excludeStories'])) {
+  keys.forEach((key) => {
     const value = findProperty(meta, key)?.value;
     if (isRegExpLiteral(value)) {
       filters[key] = new RegExp(value.regex.pattern, value.regex.flags);
     } else if (value?.type === 'ArrayExpression' && value.elements.every(isStringLiteral)) {
       filters[key] = value.elements.map((e) => /** @type {TSESTree.StringLiteral} */ (e).value);
     }
-  }
+  });
   return filters;
 }
 

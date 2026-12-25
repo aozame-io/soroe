@@ -99,6 +99,7 @@ export function startEditing({ root, holds, onSelect, onDrop }: Options): Editor
   /** The holder under the pointer, and the place in it. */
   function target(event: DragEvent) {
     let wrapper = closest(event.target);
+    // oxlint-disable-next-line no-restricted-syntax -- walks from parent to parent until one can hold parts
     while (wrapper !== null && !holds(idOf(wrapper) ?? ''))
       wrapper = closest(wrapper.parentElement);
     wrapper ??= wrapperOf(root().id);
@@ -163,8 +164,9 @@ export function startEditing({ root, holds, onSelect, onDrop }: Options): Editor
     const wrapper = wrapperOf(selected);
     const box = wrapper === null ? undefined : boxOf(wrapper);
     put(ring, box !== undefined && box.width + box.height > 0 ? inView(box) : undefined);
-    for (const el of document.querySelectorAll<HTMLElement>(`[${NODE}] > :not([${NODE}])`))
+    document.querySelectorAll<HTMLElement>(`[${NODE}] > :not([${NODE}])`).forEach((el) => {
       if (el.parentElement !== wrapperOf(root().id)) el.setAttribute('draggable', 'true');
+    });
     frame = requestAnimationFrame(follow);
   };
   follow();
@@ -178,8 +180,9 @@ export function startEditing({ root, holds, onSelect, onDrop }: Options): Editor
       controller.abort();
       ring.remove();
       line.remove();
-      for (const el of document.querySelectorAll(`[${NODE}] > [draggable]`))
+      document.querySelectorAll(`[${NODE}] > [draggable]`).forEach((el) => {
         el.removeAttribute('draggable');
+      });
     },
   };
 }

@@ -40,6 +40,7 @@ const big = (view: DataView, at: number): number => Number(view.getBigUint64(at,
 /** Where the list of the parts is. It is named at the end of the file, before a comment of up to 64 KB. */
 function listOf(view: DataView): { at: number; count: number } {
   const last = view.byteLength - 22;
+  // oxlint-disable-next-line no-restricted-syntax -- reads from the end of the file, and stops at the list
   for (let at = last; at >= 0 && at >= last - FULL_16; at -= 1) {
     if (view.getUint32(at, true) !== END) continue;
     const found = { at: view.getUint32(at + 16, true), count: view.getUint16(at + 10, true) };
@@ -56,14 +57,15 @@ function listOf(view: DataView): { at: number; count: number } {
 /** The sizes and the place of an entry that has them in 64 bits, each only where the short one is full. */
 function wide(view: DataView, entry: Entry, from: number, length: number): Entry {
   const found = { ...entry };
+  // oxlint-disable-next-line no-restricted-syntax -- the next field begins where this one ends
   for (let at = from; at + 4 <= from + length; at += 4 + view.getUint16(at + 2, true)) {
     if (view.getUint16(at, true) !== 1) continue;
     let next = at + 4;
-    for (const key of ['size', 'packed', 'at'] as const) {
-      if (found[key] !== FULL_32) continue;
+    (['size', 'packed', 'at'] as const).forEach((key) => {
+      if (found[key] !== FULL_32) return;
       found[key] = big(view, next);
       next += 8;
-    }
+    });
     break;
   }
   return found;
@@ -75,6 +77,7 @@ function entriesOf(view: DataView, bytes: Uint8Array, limits: ZipLimits): Map<st
   const entries = new Map<string, Entry>();
   const names = new TextDecoder();
   let { at } = list;
+  // oxlint-disable-next-line no-restricted-syntax -- the next entry begins where this one ends
   for (let index = 0; index < list.count; index += 1) {
     if (view.getUint32(at, true) !== CENTRAL) throw invalid('the list of the zip is damaged');
     const [name, extra, note] = [
@@ -108,8 +111,9 @@ async function inflate(
     .getReader();
   const pieces: Uint8Array[] = [];
   let size = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- one piece after the other
   for (;;) {
-    // oxlint-disable-next-line no-await-in-loop -- one piece after the other
+    // oxlint-disable-next-line no-await-in-loop -- as above
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
@@ -122,10 +126,10 @@ async function inflate(
   }
   const whole = new Uint8Array(size);
   let at = 0;
-  for (const piece of pieces) {
+  pieces.forEach((piece) => {
     whole.set(piece, at);
     at += piece.byteLength;
-  }
+  });
   return whole;
 }
 

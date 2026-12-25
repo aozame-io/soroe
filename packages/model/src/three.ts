@@ -44,11 +44,13 @@ const canDispose = (value: unknown): value is { dispose: () => void } =>
 function release(object: Object3D): void {
   object.traverse((part) => {
     if ('geometry' in part && canDispose(part.geometry)) part.geometry.dispose();
-    for (const material of materialsOf(part)) {
+    materialsOf(part).forEach((material) => {
       // Its textures
-      for (const value of Object.values(material)) if (canDispose(value)) value.dispose();
+      Object.values(material).forEach((value) => {
+        if (canDispose(value)) value.dispose();
+      });
       material.dispose();
-    }
+    });
   });
 }
 
@@ -264,8 +266,9 @@ export const threeEngine: ModelEngine = {
         ),
       setLines(on) {
         object.traverse((part) => {
-          for (const material of materialsOf(part))
+          materialsOf(part).forEach((material) => {
             if ('wireframe' in material) material.wireframe = on;
+          });
         });
       },
       pose(animation, seconds) {

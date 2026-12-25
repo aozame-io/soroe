@@ -90,7 +90,7 @@ test('a server writes the whole code and the changes, the same with each framewo
   const [, changes = ''] = react.map(plain);
   expect(preact.map(plain)[1]).toBe(changes);
   expect(hono.map(plain)[1]).toBe(changes);
-  for (const [viewer = ''] of [react, preact, hono]) {
+  [react, preact, hono].forEach(([viewer = '']) => {
     expect(textOf(viewer)).toEndWith(
       'const a = "&lt;b&gt;";\nconst b = 2;\n'.replaceAll(
         '"',
@@ -98,7 +98,7 @@ test('a server writes the whole code and the changes, the same with each framewo
       ),
     );
     expect(viewer).toContain('data-line="2"');
-  }
+  });
   expect(textOf(changes)).toBe('one\nRemoved: two\nAdded: three\n');
 
   const css = await read('styles.css');
@@ -107,7 +107,9 @@ test('a server writes the whole code and the changes, the same with each framewo
     .flatMap((match) => match.groups?.['names']?.split(' ') ?? [])
     .filter((name) => /^soroe-(?:code|diff)-/u.test(name));
   expect(used.length).toBeGreaterThan(10);
-  for (const name of new Set(used)) expect(css, name).toContain(`.${name}`);
+  new Set(used).forEach((name) => {
+    expect(css, name).toContain(`.${name}`);
+  });
   // Only hono on a server draws the styles itself, with the nonce of the page
   expect([react[2], preact[2]]).toEqual(['', '']);
   expect(hono[2]).toBe(`<style nonce="abc">${css}</style>`);
@@ -133,9 +135,12 @@ test('an app gets the engine and each language in files of their own, once, and 
     ),
   );
   const loaded = new Set(['one.js']);
-  for (const name of loaded)
-    for (const match of texts.get(name)?.matchAll(/(?:from|import)"\.\/(?<file>[^"]+)"/gu) ?? [])
+  loaded.forEach((name) => {
+    const text = texts.get(name) ?? '';
+    [...text.matchAll(/(?:from|import)"\.\/(?<file>[^"]+)"/gu)].forEach((match) => {
       loaded.add(match.groups?.['file'] ?? '');
+    });
+  });
   const js = Array.from(loaded, (name) => texts.get(name) ?? '').join('\n');
   expect(js).toContain('soroe-code-viewer');
   // What an app pays before a text shows: highlight.js is not in it
@@ -178,7 +183,9 @@ test('the scripts find the languages, from the folder and from the file for a se
     read('THIRD_PARTY_NOTICES.md'),
   ]);
   expect(viewer).toStartWith("'use client';");
-  for (const word of ['highlight.js', 'jsdiff', 'Redistribution']) expect(notices).toContain(word);
+  ['highlight.js', 'jsdiff', 'Redistribution'].forEach((word) => {
+    expect(notices).toContain(word);
+  });
 });
 
 test('the types fit each framework and refuse a wrong prop', async () => {
@@ -216,6 +223,7 @@ export const all = [<CodeViewer {...code} />, <DiffViewer {...diff} />, <DiffVie
       .quiet();
     return exitCode === 0 ? '' : stdout.toString() + stderr.toString();
   };
+  // oxlint-disable-next-line no-restricted-syntax -- 同じフォルダに書いて、1 つずつ見る
   for (const framework of FRAMEWORKS) {
     // oxlint-disable no-await-in-loop -- 同じフォルダに書いて、1 つずつ見る
     expect(await check(framework, '<CodeViewer text="a" />'), framework).toBe('');

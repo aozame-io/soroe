@@ -23,13 +23,17 @@ export function useSeen(
     const watch = new IntersectionObserver((entries) => {
       const near = entries.filter(({ isIntersecting }) => isIntersecting);
       if (near.length === 0) return;
-      for (const { target } of near) watch.unobserve(target);
+      near.forEach(({ target }) => {
+        watch.unobserve(target);
+      });
       const parts = near.map(({ target }) =>
         target instanceof HTMLElement ? (target.dataset['part'] ?? '') : '',
       );
       setSeen((before) => new Set([...before, ...parts]));
     }, options);
-    for (const part of body.querySelectorAll('[data-part]')) watch.observe(part);
+    body.querySelectorAll('[data-part]').forEach((part) => {
+      watch.observe(part);
+    });
     return () => watch.disconnect();
   }, [bodyRef, all]);
   return seen;
