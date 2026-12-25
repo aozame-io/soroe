@@ -56,11 +56,13 @@ function topLevelNodes(html: string): string[] {
     if (node !== '') out.push(node);
     start = end;
   };
-  for (const m of html.matchAll(
-    /<!--[\s\S]*?-->|<(?<end>\/)?(?<tag>[a-z][^\s/>]*)(?:"[^"]*"|'[^']*'|[^'">])*>/giu,
-  )) {
+  [
+    ...html.matchAll(
+      /<!--[\s\S]*?-->|<(?<end>\/)?(?<tag>[a-z][^\s/>]*)(?:"[^"]*"|'[^']*'|[^'">])*>/giu,
+    ),
+  ].forEach((m) => {
     const tag = m.groups?.['tag'];
-    if (tag === undefined) continue;
+    if (tag === undefined) return;
     if (m.groups?.['end'] === undefined) {
       if (depth === 0) close(m.index);
       if (!m[0].endsWith('/>') && !VOID.test(tag)) depth += 1;
@@ -71,7 +73,7 @@ function topLevelNodes(html: string): string[] {
       depth = 0;
       close(m.index + m[0].length);
     }
-  }
+  });
   close(html.length);
   return out;
 }
@@ -116,8 +118,8 @@ export function litMarkup(tag: string, args: MarkupArg[], attributeName: Attribu
   const listeners: string[] = [];
   const slots: { name: string; lines: string[] }[] = [];
   const rules: string[] = [];
-  for (const arg of args) {
-    if (isUnset(arg)) continue;
+  args.forEach((arg) => {
+    if (isUnset(arg)) return;
     const { key, text, value } = arg;
     const plain = value === undefined ? `\${${text}}` : inTemplate(String(value.of));
     const name = attributeName(key);
@@ -156,7 +158,7 @@ export function litMarkup(tag: string, args: MarkupArg[], attributeName: Attribu
         else listeners.push(`@${event}=\${${text}}`);
       }
     }
-  }
+  });
   const all = [
     ...attributes,
     ...(css.length === 0 ? [] : [`style="${css.join(' ').replaceAll('"', '&quot;')}"`]),

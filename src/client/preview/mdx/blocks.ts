@@ -181,7 +181,9 @@ export const Stories = block((props: { title?: string; includePrimary?: boolean 
   const out = document.createDocumentFragment();
   const stories = props.includePrimary === true ? r.stories : r.stories.slice(1);
   if (stories.length > 0) out.append(el('h2', undefined, props.title ?? t('Stories')));
-  for (const s of stories) out.append(scope.story(s, {}));
+  stories.forEach((s) => {
+    out.append(scope.story(s, {}));
+  });
   return out;
 });
 

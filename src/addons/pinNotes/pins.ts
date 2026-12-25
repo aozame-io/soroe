@@ -47,10 +47,10 @@ export function showPins(pins: readonly Pin[]): () => void {
     const size = SIZE / canvasScale(); // as large in a small canvas
     /** How many pins each element has so far: the next one goes beside them, or it would cover them. */
     const pinned = new Map<Element, number>();
-    for (const { el, selector } of markers) {
+    markers.forEach(({ el, selector }) => {
       const target = find(selector);
       el.style.display = target === undefined ? 'none' : 'grid';
-      if (target === undefined) continue;
+      if (target === undefined) return;
       const before = pinned.get(target) ?? 0;
       pinned.set(target, before + 1);
       const { right, top } = target.getBoundingClientRect();
@@ -62,7 +62,7 @@ export function showPins(pins: readonly Pin[]): () => void {
         left: `${String(Math.max(0, Math.min(corner, innerWidth - size)))}px`,
         top: `${String(Math.max(0, top - size / 2))}px`,
       });
-    }
+    });
   };
   document.body.append(layer);
   const stop = followStory(place);

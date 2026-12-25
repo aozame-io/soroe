@@ -31,7 +31,9 @@ export function shareScroll(manager: Window): void {
     // The story may render, and make the page long enough, after the position came
     const observer = new ResizeObserver(follow);
     const root = document.querySelector('#storybook-root');
-    for (const el of [document.body, root]) if (el !== null) observer.observe(el);
+    [document.body, root].forEach((el) => {
+      if (el !== null) observer.observe(el);
+    });
     sharing.signal.addEventListener('abort', () => observer.disconnect());
   };
 

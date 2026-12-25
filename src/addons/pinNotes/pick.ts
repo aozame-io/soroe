@@ -49,8 +49,9 @@ export function pickElement(done: (target?: Target) => void): () => void {
   overlay.enable();
   document.head.append(cursor);
   // The story does not see the click that picks
-  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup'] as const)
+  (['pointerdown', 'mousedown', 'pointerup', 'mouseup'] as const).forEach((type) => {
     document.addEventListener(type, take, options);
+  });
   document.addEventListener(
     'click',
     (e) => {

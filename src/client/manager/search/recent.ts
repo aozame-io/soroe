@@ -67,14 +67,14 @@ function itemOf(e: IndexEntry): RecentItem & { key: string } {
 export function recentItems(index: StoryIndex, opened: readonly string[]): RecentItem[] {
   const seen = new Set<string>();
   const out: RecentItem[] = [];
-  for (const id of opened) {
+  opened.forEach((id) => {
     const entry = index.entries[id];
-    if (entry === undefined) continue;
+    if (entry === undefined) return;
     const { key, ...item } = itemOf(entry);
-    if (seen.has(key)) continue;
+    if (seen.has(key)) return;
     seen.add(key);
     out.push(item);
-  }
+  });
   return out;
 }
 

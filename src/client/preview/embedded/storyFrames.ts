@@ -153,11 +153,12 @@ export function walkFrame(
 ): Promise<void> {
   return inTurn(frame, async () => {
     let at = await hold(frame, src);
+    // oxlint-disable-next-line no-restricted-syntax -- one interaction after the other
     while (typeof at === 'object' && frame.contentDocument !== null) {
       const ran = at.steps.filter((s) => s.status !== 'pending');
       visit({ done: ran.map((s) => s.label), document: frame.contentDocument });
       if (at.status !== 'paused') return;
-      // oxlint-disable-next-line no-await-in-loop -- one interaction after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       at = await control(frame, { type: 'playControl', action: 'next' });
     }
   });

@@ -24,6 +24,7 @@ import {
   type ManagerConfig,
   type ManagerContext,
 } from './registry';
+import { routerData } from './routerData';
 import type { KeyCollection } from './settings/shortcut';
 import type { StatusFilterApi } from './sidebar/statuses';
 
@@ -201,16 +202,12 @@ function run(id: string, loader: (api: API) => void, api: API): void {
 export function loadAddons(api: API): void {
   const s = store();
   s.api = api;
-  for (const [id, loader] of s.loaders) run(id, loader, api);
-  for (const resolve of s.waiting.splice(0)) resolve(api.getChannel());
-}
-
-export function routerData(ctx: Pick<ManagerContext, 'storyId' | 'viewMode'>): RenderData {
-  return {
-    storyId: ctx.storyId,
-    viewMode: ctx.viewMode,
-    path: `/${ctx.viewMode}/${ctx.storyId ?? ''}`,
-  };
+  s.loaders.forEach((loader, id) => {
+    run(id, loader, api);
+  });
+  s.waiting.splice(0).forEach((resolve) => {
+    resolve(api.getChannel());
+  });
 }
 
 /** Set by hooks.ts: runs a render with the hook slot of the addon element. */

@@ -42,21 +42,24 @@ function iconVars(t: ThemeVars): Record<string, string> {
  */
 export function themeSizeVars(t: ThemeVars, touch = false): Record<string, string> {
   const vars: Record<string, string> = {};
-  if (t.fontSize !== undefined)
-    for (const [name, size] of Object.entries(TEXT))
-      vars[`--soroe-text-${name}`] = px(Math.round((t.fontSize * size) / TEXT.m));
-  if (t.spacing !== undefined)
-    for (const [name, steps] of Object.entries(SPACE))
-      vars[`--soroe-space-${name}`] = px(round(t.spacing * steps));
+  const { fontSize, spacing } = t;
+  if (fontSize !== undefined)
+    Object.entries(TEXT).forEach(([name, size]) => {
+      vars[`--soroe-text-${name}`] = px(Math.round((fontSize * size) / TEXT.m));
+    });
+  if (spacing !== undefined)
+    Object.entries(SPACE).forEach(([name, steps]) => {
+      vars[`--soroe-space-${name}`] = px(round(spacing * steps));
+    });
   // Larger text needs taller controls: two px for each px of text
   const control =
-    t.controlHeight ??
-    (t.fontSize === undefined ? undefined : CONTROL_M + 2 * (t.fontSize - TEXT.m));
+    t.controlHeight ?? (fontSize === undefined ? undefined : CONTROL_M + 2 * (fontSize - TEXT.m));
   if (control !== undefined)
-    for (const [name, more] of Object.entries(CONTROL))
+    Object.entries(CONTROL).forEach(([name, more]) => {
       vars[`--soroe-control-${name}`] = px(
         Math.max(16, round(control + more + (touch ? TOUCH : 0))),
       );
+    });
   if (t.smallBorderRadius !== undefined) vars['--soroe-radius-s'] = px(t.smallBorderRadius);
   if (t.pillBorderRadius !== undefined) vars['--soroe-radius-full'] = px(t.pillBorderRadius);
   return { ...vars, ...iconVars(t) };

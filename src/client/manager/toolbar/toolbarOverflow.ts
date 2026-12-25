@@ -96,15 +96,15 @@ function measure(): Set<string> {
   const inBox = box();
   const tools: Fit[] = [];
   let always = false;
-  for (const el of slots()) {
+  slots().forEach((el) => {
     const id = el.dataset['slot'] ?? '';
     if (inBox?.contains(el) !== true) widths.set(id, toolWidth(el));
     else if (!overflow.boxed.has(id)) {
       always = true; // it lives in the box
-      continue;
+      return;
     }
     tools.push({ id, width: widths.get(id) ?? 0 });
-  }
+  });
   const more = moreButton();
   const fixed = [...toolbar.querySelectorAll('[data-fixed]')]
     .map((el) => widthOf(el) + gap)

@@ -95,7 +95,9 @@ function editInPlace(
 function addForm(tree: Tree, path: Path, isArray: boolean): HTMLElement {
   const key = isArray ? undefined : textField({ 'aria-label': t('Property name'), value: '' });
   const value = textField({ 'aria-label': t('Value'), value: '' });
-  for (const field of [key, value]) if (field !== undefined) toggleClass(field, s['edit'], true);
+  [key, value].forEach((field) => {
+    if (field !== undefined) toggleClass(field, s['edit'], true);
+  });
   const give = (): void => {
     if (key?.value === '') {
       key.focus();

@@ -17,11 +17,12 @@ function toolOf(el: Element | null): string | undefined {
 
 /** In the box, an icon has its name beside it (shell.module.css), without the shortcut. */
 function labelTools(): void {
-  for (const el of toolbar.querySelectorAll<HTMLElement>(
-    '[data-tool-box] :is(button, summary)[aria-label]',
-  ))
-    if (el.textContent.trim() === '')
-      el.dataset['label'] = el.getAttribute('aria-label')?.replace(/ \[[^\]]*\]/u, '') ?? '';
+  toolbar
+    .querySelectorAll<HTMLElement>('[data-tool-box] :is(button, summary)[aria-label]')
+    .forEach((el) => {
+      if (el.textContent.trim() === '')
+        el.dataset['label'] = el.getAttribute('aria-label')?.replace(/ \[[^\]]*\]/u, '') ?? '';
+    });
 }
 
 /** Draws the toolbar, the buttons at the end of the panel's tabs and the bar at the bottom. */

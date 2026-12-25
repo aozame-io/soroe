@@ -48,12 +48,12 @@ export type TagSelection = { included: string[]; excluded: string[] };
 
 export function parseTagsParam(param: string): TagSelection {
   const out: TagSelection = { included: [], excluded: [] };
-  for (const raw of param.split(';')) {
-    if (raw === '') continue;
+  param.split(';').forEach((raw) => {
+    if (raw === '') return;
     const excluded = raw.startsWith('!');
     const name = excluded ? raw.slice(1) : raw;
     (excluded ? out.excluded : out.included).push(URL_TAGS[name] ?? name);
-  }
+  });
   return out;
 }
 

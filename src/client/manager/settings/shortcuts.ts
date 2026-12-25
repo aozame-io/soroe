@@ -116,7 +116,9 @@ export function restoreAllShortcuts(): void {
 /** Every core binding, as `api.getShortcutKeys()` returns them. */
 export function shortcutKeys(): Record<ShortcutAction, KeyCollection> {
   const result: Record<ShortcutAction, KeyCollection> = { ...DEFAULT_SHORTCUTS };
-  for (const action of ACTIONS) result[action] = keysOf(action);
+  ACTIONS.forEach((action) => {
+    result[action] = keysOf(action);
+  });
   return result;
 }
 

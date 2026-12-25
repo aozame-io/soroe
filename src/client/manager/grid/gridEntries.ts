@@ -46,11 +46,11 @@ export function gridSections(
 ): GridSection[] {
   const sections = new Map<string, GridCell[]>();
   const seen = new Set<string>();
-  for (const { id, title, name } of entries) {
+  entries.forEach(({ id, title, name }) => {
     const parts = partsOf(title);
     const path = parts.join('/');
-    if (group !== '' && !`${path}/`.startsWith(`${group}/`)) continue;
-    if (of === 'components' && seen.has(path)) continue;
+    if (group !== '' && !`${path}/`.startsWith(`${group}/`)) return;
+    if (of === 'components' && seen.has(path)) return;
     seen.add(path);
     const component = parts.at(-1) ?? title;
     const key = of === 'components' ? groupOf(title) : path;
@@ -61,6 +61,6 @@ export function gridSections(
       label: `${component} / ${name}`,
     });
     sections.set(key, cells);
-  }
+  });
   return [...sections].map(([title, cells]) => ({ title, cells }));
 }

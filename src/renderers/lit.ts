@@ -103,11 +103,13 @@ class SpreadArgs extends Directive {
 
   override update(part: ElementPart, [args]: [Args]): typeof nothing {
     const { element: el } = part;
-    for (const [event, listener] of this.listeners) el.removeEventListener(event, listener);
+    this.listeners.forEach((listener, event) => {
+      el.removeEventListener(event, listener);
+    });
     this.listeners.clear();
     const { previous } = this;
     this.previous = args;
-    for (const [k, v] of Object.entries(args)) {
+    Object.entries(args).forEach(([k, v]) => {
       const target = targetOf(el, k);
       const event = target.kind === 'event' ? target.name : listenerEvent(k);
       if (event !== undefined && isListener(v)) {
@@ -116,7 +118,7 @@ class SpreadArgs extends Directive {
       } else if (!Object.hasOwn(previous, k) || previous[k] !== v) {
         this.assign(el, target, v);
       }
-    }
+    });
     return nothing;
   }
 
@@ -131,7 +133,9 @@ class SpreadArgs extends Directive {
     } else if (kind === 'slot') {
       const before = this.slotted.get(name) ?? [];
       const nodes = isUnset(v) ? [] : slotNodes(name, String(v));
-      for (const node of before) if (node.parentNode === el) node.remove();
+      before.forEach((node) => {
+        if (node.parentNode === el) node.remove();
+      });
       el.append(...nodes);
       this.slotted.set(name, nodes);
     } else if (kind === 'value') {

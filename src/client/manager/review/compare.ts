@@ -70,11 +70,11 @@ const together = (): typeof near => (from !== undefined && onThisOrigin(from) ? 
 function scrollBoth(to: ScrollPosition): void {
   scroll = to;
   const both = together();
-  if (both === undefined) {
-    for (const win of [iframe.contentWindow, otherWindow()]) if (win) sendScroll(win, to);
-  } else {
-    both.to(to);
-  }
+  if (both === undefined)
+    [iframe.contentWindow, otherWindow()].forEach((win) => {
+      if (win) sendScroll(win, to);
+    });
+  else both.to(to);
 }
 
 /** A frame has loaded while the two scroll together. */
@@ -150,8 +150,9 @@ function tell(next: Pick<Shown, 'id' | 'src'>): boolean {
   if (shown === undefined || next.id === undefined || !win || frame !== listening) return false;
   const now = { args: diffArgs(), globals: { ...state.globals }, held: holds() };
   const locale = currentLocale();
-  for (const msg of messagesFor(shown, next.id, now, { locale, colorMode: uiTheme().mode }))
+  messagesFor(shown, next.id, now, { locale, colorMode: uiTheme().mode }).forEach((msg) => {
     send(win, msg);
+  });
   if (next.id !== shown.id) scrollBoth({ x: 0, y: 0 });
   shown = { ...shown, ...next, ...now };
   return true;

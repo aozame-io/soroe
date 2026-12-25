@@ -12,7 +12,9 @@ const waiting = new Map<Element, Node>();
 
 function release(): void {
   pressed = undefined;
-  for (const [place, node] of waiting) if (place.firstChild !== node) place.replaceChildren(node);
+  waiting.forEach((node, place) => {
+    if (place.firstChild !== node) place.replaceChildren(node);
+  });
   waiting.clear();
 }
 
@@ -30,7 +32,7 @@ function watch(doc: Document): void {
     },
     true,
   );
-  for (const type of ['pointerup', 'pointercancel']) {
+  ['pointerup', 'pointercancel'].forEach((type) => {
     doc.addEventListener(
       type,
       () => {
@@ -39,7 +41,7 @@ function watch(doc: Document): void {
       },
       true,
     );
-  }
+  });
 }
 
 /** Puts `node` into `place`, now or after the press on what is there. */

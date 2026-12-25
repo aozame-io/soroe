@@ -5,12 +5,14 @@
 
 const TABLE = Uint32Array.from({ length: 256 }, (_, i) => {
   let c = i;
+  // oxlint-disable-next-line no-restricted-syntax -- fixed 8 turns of bit arithmetic: a list would say nothing more
   for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xed_b8_83_20 ^ (c >>> 1) : c >>> 1;
   return c >>> 0;
 });
 
 function crc32(data: Uint8Array): number {
   let crc = 0xff_ff_ff_ff;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every byte of every exported file
   for (const byte of data) crc = (TABLE[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
   return (crc ^ 0xff_ff_ff_ff) >>> 0;
 }
@@ -38,11 +40,11 @@ function record(fields: [size: 2 | 4, value: number][], tail: Uint8Array): Uint8
   const out = new Uint8Array(head + tail.length);
   const view = new DataView(out.buffer);
   let at = 0;
-  for (const [size, value] of fields) {
+  fields.forEach(([size, value]) => {
     if (size === 2) view.setUint16(at, value, true);
     else view.setUint32(at, value, true);
     at += size;
-  }
+  });
   out.set(tail, head);
   return out;
 }

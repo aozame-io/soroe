@@ -44,6 +44,7 @@ export function fitZoomed(cell: Box, zoom: number, fit: (cell: Box) => Fit): Fit
 export function fitContent(cell: Box, isPage: boolean, contentAt: (page: Box) => Box): Fit {
   const first = isPage ? Math.max(1, PAGE_WIDTH / cell.w) : 1;
   let fit: Fit = { ...cell, scale: 1, x: 0, y: 0 };
+  // oxlint-disable-next-line no-restricted-syntax -- each step lays the page out again, so it stops at the first one that fits
   for (const step of STEPS) {
     const times = first * step;
     const page = { w: Math.round(cell.w * times), h: Math.round(cell.h * times) };
@@ -53,4 +54,10 @@ export function fitContent(cell: Box, isPage: boolean, contentAt: (page: Box) =>
     if (content.w <= page.w + 1 && (isPage || content.h <= page.h + 1)) break;
   }
   return fit;
+}
+
+export function applyFit({ style }: HTMLElement, { w, h, scale, x, y }: Fit): void {
+  style.width = `${String(w)}px`;
+  style.height = `${String(h)}px`;
+  style.transform = `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})`;
 }

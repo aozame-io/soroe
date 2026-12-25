@@ -53,10 +53,10 @@ function expandItem(app: App, n: TreeNode): RowMenuItem[] {
   if (keys.length === 0) return [];
   const collapse = keys.every((k) => state.expanded.has(k));
   const run = (): void => {
-    for (const k of keys) {
+    keys.forEach((k) => {
       if (collapse) state.expanded.delete(k);
       else state.expanded.add(k);
-    }
+    });
     store.set('expanded', [...state.expanded]);
     app.renderSidebar();
   };
@@ -140,7 +140,9 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   close = () => {
     const hadFocus = menu.contains(document.activeElement);
     menu.remove();
-    for (const stop of stops) stop();
+    stops.forEach((stop) => {
+      stop();
+    });
     button.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('keydown', onKey, true);

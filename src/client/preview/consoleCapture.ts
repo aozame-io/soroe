@@ -23,16 +23,18 @@ export function createConsoleCapture(): () => ConsoleOutput[] {
     if (current === undefined) {
       // An assertion's stack starts in the test library: with Chrome's 10 the story's line can be cut off
       Error.stackTraceLimit = 50;
-      for (const [method, level] of [
-        ['warn', 'warning'],
-        ['error', 'error'],
-      ] as const) {
+      (
+        [
+          ['warn', 'warning'],
+          ['error', 'error'],
+        ] as const
+      ).forEach(([method, level]) => {
         const original = console[method].bind(console);
         console[method] = (...args: unknown[]) => {
           original(...args);
           add(level, args);
         };
-      }
+      });
     }
     current = [];
     return current;

@@ -70,12 +70,12 @@ function counts(): { added: number; modified: number } {
   const all = internal_fullStatusStore.getAll();
   let added = 0;
   let modified = 0;
-  for (const e of filterableEntries(state.index)) {
-    if (!matchesTags(e, state.tagFilters) || !matchesStatuses(e)) continue;
+  filterableEntries(state.index).forEach((e) => {
+    if (!matchesTags(e, state.tagFilters) || !matchesStatuses(e)) return;
     const values = new Set(Object.values(all[e.id] ?? {}).map(({ value }) => value));
     if (values.has(NEW)) added += 1;
     if (values.has(MOD)) modified += 1;
-  }
+  });
   return { added, modified };
 }
 

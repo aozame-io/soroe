@@ -12,6 +12,7 @@ let last: (() => void) | undefined;
 
 function run(draw: () => void): void {
   let next: (() => void) | undefined = draw;
+  // oxlint-disable-next-line no-restricted-syntax -- drawing can ask for another drawing, so how many there are is not known
   while (next !== undefined) {
     last = undefined;
     drawing = true;

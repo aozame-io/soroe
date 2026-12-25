@@ -82,10 +82,10 @@ export function buildTree(
   if (Object.keys(full.entries).length === Object.keys(index.entries).length) return tree;
   const hoisted = new Map<string, TreeNode>();
   const walk = (nodes: TreeNode[], visit: (n: TreeNode) => void): void => {
-    for (const n of nodes) {
+    nodes.forEach((n) => {
       visit(n);
       walk(n.children, visit);
-    }
+    });
   };
   walk(treeOf(full), (n) => {
     hoisted.set(n.key, n);
@@ -101,43 +101,49 @@ function treeOf(index: StoryIndex): TreeNode[] {
   const root: TreeNode = { key: '', label: '', kind: 'group', tags: [], children: [] };
   const leaves = new Map<string, TreeNode>();
   const all = Object.values(index.entries);
-  for (const entry of all.filter((e) => e.subtype !== 'test')) {
-    const parts = entry.title
-      .split('/')
-      .map((s) => s.trim())
-      .filter((s) => s !== '');
-    const node = parts.reduce(
-      (parent, part, i) =>
-        branchFor(parent, parts.slice(0, i + 1).join('/'), part, i === parts.length - 1),
-      root,
-    );
-    const leaf: TreeNode = {
-      key: entry.id,
-      label: entry.name,
-      kind: entry.type === 'docs' ? 'docs' : 'story',
-      id: entry.id,
-      parent: node.key === '' ? undefined : node.key,
-      tags: entry.tags,
-      children: [],
-    };
-    leaves.set(entry.id, leaf);
-    node.children.push(leaf);
-  }
-  // `<Story>.test()` entries sit under their story, as in Storybook.
-  for (const entry of all.filter((e) => e.subtype === 'test')) {
-    const parent = entry.parent === undefined ? undefined : leaves.get(entry.parent);
-    parent?.children.push({
-      key: entry.id,
-      label: entry.name,
-      kind: 'test',
-      id: entry.id,
-      parent: entry.parent,
-      tags: entry.tags,
-      children: [],
+  all
+    .filter((e) => e.subtype !== 'test')
+    .forEach((entry) => {
+      const parts = entry.title
+        .split('/')
+        .map((s) => s.trim())
+        .filter((s) => s !== '');
+      const node = parts.reduce(
+        (parent, part, i) =>
+          branchFor(parent, parts.slice(0, i + 1).join('/'), part, i === parts.length - 1),
+        root,
+      );
+      const leaf: TreeNode = {
+        key: entry.id,
+        label: entry.name,
+        kind: entry.type === 'docs' ? 'docs' : 'story',
+        id: entry.id,
+        parent: node.key === '' ? undefined : node.key,
+        tags: entry.tags,
+        children: [],
+      };
+      leaves.set(entry.id, leaf);
+      node.children.push(leaf);
     });
-  }
+  // `<Story>.test()` entries sit under their story, as in Storybook.
+  all
+    .filter((e) => e.subtype === 'test')
+    .forEach((entry) => {
+      const parent = entry.parent === undefined ? undefined : leaves.get(entry.parent);
+      parent?.children.push({
+        key: entry.id,
+        label: entry.name,
+        kind: 'test',
+        id: entry.id,
+        parent: entry.parent,
+        tags: entry.tags,
+        children: [],
+      });
+    });
   const top = hoistSingles(root.children, undefined);
-  for (const n of top) hoistTags(n);
+  top.forEach((n) => {
+    hoistTags(n);
+  });
   return top;
 }
 
@@ -173,10 +179,10 @@ export function filterEntries(index: StoryIndex, query: string): Set<string> | n
   const terms = words(query);
   if (terms.length === 0) return null;
   const out = new Set<string>();
-  for (const e of Object.values(index.entries)) {
+  Object.values(index.entries).forEach((e) => {
     const hay = words(`${e.title} ${e.name}`).join(' ');
     if (terms.every((t) => hay.includes(t))) out.add(e.id);
-  }
+  });
   return out;
 }
 
@@ -184,11 +190,11 @@ export function filterEntries(index: StoryIndex, query: string): Set<string> | n
 export function leafOrder(index: StoryIndex, rules: RootRules = {}): IndexEntry[] {
   const out: IndexEntry[] = [];
   const walk = (nodes: TreeNode[]): void => {
-    for (const n of nodes) {
+    nodes.forEach((n) => {
       const entry = n.id === undefined ? undefined : index.entries[n.id];
       if (entry !== undefined) out.push(entry);
       walk(n.children);
-    }
+    });
   };
   walk(buildTree(index, index, rules));
   return out;
@@ -198,11 +204,11 @@ export function leafOrder(index: StoryIndex, rules: RootRules = {}): IndexEntry[
 export function branchKeys(index: StoryIndex): string[] {
   const out: string[] = [];
   const walk = (nodes: TreeNode[]): void => {
-    for (const n of nodes) {
-      if (n.id !== undefined) continue;
+    nodes.forEach((n) => {
+      if (n.id !== undefined) return;
       out.push(n.key);
       walk(n.children);
-    }
+    });
   };
   walk(buildTree(index));
   return out;

@@ -190,14 +190,16 @@ export function send(event: string, args: unknown[]): void {
 /** Runs the manager-side listeners of an event. */
 export function dispatchEvent(event: string, args: unknown[]): void {
   registry().last.set(event, args);
-  for (const fn of registry().events.get(event) ?? []) {
-    try {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
-      (fn as (...a: unknown[]) => void)(...args);
-    } catch (error) {
-      console.error(`[soroe] addon listener for "${event}" failed`, error);
-    }
-  }
+  registry()
+    .events.get(event)
+    ?.forEach((fn) => {
+      try {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
+        (fn as (...a: unknown[]) => void)(...args);
+      } catch (error) {
+        console.error(`[soroe] addon listener for "${event}" failed`, error);
+      }
+    });
 }
 
 /** Merges into the manager config (`addons.setConfig`). Applied right away when the UI is up. */
@@ -210,7 +212,9 @@ export function setConfig(patch: ManagerConfig): void {
   );
   if (!changed) return;
   reg.config = { ...reg.config, ...patch };
-  for (const fn of reg.configListeners) fn(reg.config);
+  reg.configListeners.forEach((fn) => {
+    fn(reg.config);
+  });
 }
 
 export function getConfig(): ManagerConfig {

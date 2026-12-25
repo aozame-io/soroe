@@ -27,7 +27,9 @@ export function followStoryUpdates(
   on(UPDATE_GLOBALS, (payload: unknown) => {
     if (!isRecord(payload) || !isRecord(payload['globals'])) return;
     const { globals } = payload;
-    for (const key of Object.keys(globals)) changed.add(key);
+    Object.keys(globals).forEach((key) => {
+      changed.add(key);
+    });
     void run(() => controller.setGlobals(globals));
   });
 }

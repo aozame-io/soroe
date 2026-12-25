@@ -183,13 +183,13 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
   const declared = declaredProps(component);
   const props: Record<string, unknown> = {};
   const slots: Record<string, (...scope: unknown[]) => unknown> = {};
-  for (const [key, value] of Object.entries(args)) {
+  Object.entries(args).forEach(([key, value]) => {
     const slot = !declared.has(camelize(key)) && !/^on[A-Z]/u.test(key);
     // What can also be an attribute (`class`, `id`, `aria-label`) still goes to the component
     const attribute = key !== 'default' && typeof value !== 'function' && !isVNode(value);
     if (!slot || attribute) props[key] = value;
     if (slot && value !== undefined && value !== null) slots[key] = slotFn(value);
-  }
+  });
   return Object.keys(slots).length === 0 ? h(component, props) : h(component, props, slots);
 }
 

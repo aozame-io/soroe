@@ -70,20 +70,22 @@ export function useStorybookState(): StorybookState {
 export function useChannel(eventMap: Record<string, Listener>, _deps: unknown[] = []): API['emit'] {
   const api = useStorybookApi();
   if (slot === undefined) {
-    for (const [event, fn] of Object.entries(eventMap)) api.on(event, fn);
+    Object.entries(eventMap).forEach(([event, fn]) => {
+      api.on(event, fn);
+    });
     return api.emit;
   }
   const key = nextSiteKey(slot);
   const site = sites.get(key) ?? { handlers: {}, subscribed: new Set<string>() };
   sites.set(key, site);
   site.handlers = eventMap;
-  for (const event of Object.keys(eventMap)) {
-    if (site.subscribed.has(event)) continue;
+  Object.keys(eventMap).forEach((event) => {
+    if (site.subscribed.has(event)) return;
     site.subscribed.add(event);
     api.on(event, (...args: never[]) => {
       site.handlers[event]?.(...args);
     });
-  }
+  });
   return api.emit;
 }
 

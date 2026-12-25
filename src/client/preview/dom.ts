@@ -156,7 +156,9 @@ export function applyBackground(
   docs = false,
 ): void {
   const on = features['backgrounds'] !== false;
-  for (const property of GRID_PROPERTIES) el.style.removeProperty(property);
+  GRID_PROPERTIES.forEach((property) => {
+    el.style.removeProperty(property);
+  });
   el.style.background = on ? (backgroundColor(globals, parameters) ?? '') : '';
   const grid = on && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
   el.toggleAttribute('data-soroe-grid', grid);
@@ -203,7 +205,9 @@ function setLayout(layout: unknown): void {
   const name = typeof layout === 'string' ? layout : 'padded';
   document.body.dataset['layout'] = name;
   const applied = name === 'docs' ? 'fullscreen' : name;
-  for (const l of LAYOUTS) document.body.classList.toggle(`sb-main-${l}`, l === applied);
+  LAYOUTS.forEach((l) => {
+    document.body.classList.toggle(`sb-main-${l}`, l === applied);
+  });
 }
 
 let shown: string | undefined;

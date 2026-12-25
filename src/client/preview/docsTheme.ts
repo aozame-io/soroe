@@ -25,14 +25,18 @@ let ui: ThemeVars | undefined;
 
 function draw(): void {
   const el = mustFind('#docs-root');
-  for (const k of THEME_VARS) el.style.removeProperty(k);
+  THEME_VARS.forEach((k) => {
+    el.style.removeProperty(k);
+  });
   const theme = own ?? ui;
   const mode = theme?.base ?? uiMode;
   // Light and nothing set: the project's own page shows
   if (theme === undefined && mode === 'light') delete el.dataset['soroeTheme'];
   else el.dataset['soroeTheme'] = mode;
   if (theme !== undefined)
-    for (const [k, v] of Object.entries(themeToCssVars(theme))) el.style.setProperty(k, v);
+    Object.entries(themeToCssVars(theme)).forEach(([k, v]) => {
+      el.style.setProperty(k, v);
+    });
   el.style.colorScheme = theme === undefined && mode === 'light' ? '' : mode;
 }
 

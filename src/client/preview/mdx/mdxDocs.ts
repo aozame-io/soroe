@@ -55,6 +55,7 @@ function loadCsfFiles(o: MdxDocsOptions): Promise<CsfFile[]> {
 function resolver(files: CsfFile[]) {
   const toResolved = (f: CsfFile): Resolved => ({ kind: 'csf', ...f });
   return (of: unknown): Resolved | undefined => {
+    // oxlint-disable-next-line no-restricted-syntax -- the first file that knows it answers, as a file or as one of its stories
     for (const f of files) {
       const meta = csfMeta(f.mod);
       // A bundler may hand the page its own namespace object for the same module: compare the meta.
@@ -240,11 +241,11 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     stopToc?.();
     showScope(undefined);
     islands?.cleanup();
-    for (const m of mounted) {
-      if (m === undefined) continue;
+    mounted.forEach((m) => {
+      if (m === undefined) return;
       o.renderer.unmount(m.mount);
       void m.cleanup();
-    }
+    });
   };
 }
 

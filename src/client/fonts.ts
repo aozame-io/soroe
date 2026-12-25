@@ -14,10 +14,12 @@ let isAdded = false;
 export function addFonts(): void {
   if (isAdded || typeof FontFace === 'undefined') return;
   isAdded = true;
-  for (const [family, url] of [
-    ['Soroe Sans', sans],
-    ['Soroe Mono', mono],
-  ] as const) {
+  (
+    [
+      ['Soroe Sans', sans],
+      ['Soroe Mono', mono],
+    ] as const
+  ).forEach(([family, url]) => {
     document.fonts.add(
       new FontFace(
         family,
@@ -28,7 +30,7 @@ export function addFonts(): void {
         },
       ),
     );
-  }
+  });
 }
 
 /** Docs pages are Soroe's own, so they are what needs its fonts. */

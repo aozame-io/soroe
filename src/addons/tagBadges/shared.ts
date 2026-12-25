@@ -184,18 +184,19 @@ export function shouldDisplay(
 ): DisplayDecision {
   if (type === 'root') return 'never';
   const conditions: unknown[] = [config.display?.[context] ?? DISPLAY_DEFAULTS[context]].flat();
-  for (const condition of conditions) {
-    if (condition === true || condition === type) return 'always';
-    if (condition === false) return 'never';
+  const decisions = conditions.flatMap((condition): DisplayDecision[] => {
+    if (condition === true || condition === type) return ['always'];
+    if (condition === false) return ['never'];
     if (
       context === 'sidebar' &&
       typeof condition === 'object' &&
       condition !== null &&
       Reflect.get(condition, 'type') === type
     )
-      return Reflect.get(condition, 'skipInherited') === true ? 'skip-inherited' : 'always';
-  }
-  return 'never';
+      return [Reflect.get(condition, 'skipInherited') === true ? 'skip-inherited' : 'always'];
+    return [];
+  });
+  return decisions[0] ?? 'never';
 }
 
 function badgeOf(
@@ -233,16 +234,16 @@ export function badgesFor(
     shownAbove ??= new Set(badgesFor(configs, context, parent).map((b) => b.tag));
     return shownAbove.has(tag);
   };
-  for (const config of configs) {
+  configs.forEach((config) => {
     const decision = shouldDisplay(config, context, entry.type);
-    if (decision === 'never') continue;
-    for (const tag of matchTags(entry.tags, config.tags)) {
-      if (seen.has(tag)) continue;
-      if (decision === 'skip-inherited' && parentShows(tag)) continue;
+    if (decision === 'never') return;
+    matchTags(entry.tags, config.tags).forEach((tag) => {
+      if (seen.has(tag)) return;
+      if (decision === 'skip-inherited' && parentShows(tag)) return;
       seen.add(tag);
       out.push({ tag, badge: badgeOf(config, tag, context, known) });
-    }
-  }
+    });
+  });
   return out;
 }
 

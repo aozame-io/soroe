@@ -23,7 +23,7 @@ export function normalizeHistory({
     // `Object.values` drops the holes of a sparse array.
     const compactNavigationHistory = Object.values(navigationHistory);
 
-    for (const [i, entry] of compactNavigationHistory.entries()) {
+    compactNavigationHistory.forEach((entry, i) => {
       const { path: userPath, pathParams, searchParams, hash, state, isInitialLocation } = entry;
       if (isInitialLocation === true) initialIndex = i;
 
@@ -38,7 +38,7 @@ export function normalizeHistory({
       initialEntries.push(
         entryOf(generatePath(path, stringifiedPathParams), searchParams, hash, state),
       );
-    }
+    });
 
     initialIndex ??= initialEntries.length - 1;
 

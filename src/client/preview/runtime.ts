@@ -244,7 +244,9 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         const written = captureConsole();
         // Globals merge, so keys an earlier mode added are cleared before the new ones go on.
         const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
-        for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
+        Object.keys(modeGlobals).forEach((key) => {
+          modeKeys.add(key);
+        });
         testGlobals = { ...cleared, ...globals, ...modeGlobals };
         const parameters = () => controller.current?.prepared.parameters ?? {};
         const show = () => controller.select(storyId, 'story', { args }, testGlobals);
@@ -284,7 +286,9 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     async hotUpdate(updated) {
       if (reloadedFor(renderer)) return;
       const paths = new Set(Object.keys(updated));
-      for (const [path, mod] of Object.entries(updated)) loader.replace(path, mod);
+      Object.entries(updated).forEach(([path, mod]) => {
+        loader.replace(path, mod);
+      });
       // Render the new code right away; the index (names, source snippets) follows from the server.
       const mounted = document.querySelector<HTMLElement>('#storybook-root');
       if (renderer.remountOnUpdate === true && mounted !== null) renderer.unmount(mounted);

@@ -89,12 +89,13 @@ export function watchUnhandledErrors(
 /** Lets the browser report promises that were just rejected: it does so in a task of its own. */
 async function untilReported(): Promise<void> {
   const { port1, port2 } = new MessageChannel();
+  // oxlint-disable-next-line no-restricted-syntax -- タスクを 1 つずつ待つ
   for (let task = 0; task < 2; task += 1) {
     const { promise, resolve } = Promise.withResolvers<undefined>();
     port1.addEventListener('message', () => resolve(undefined), { once: true });
     port1.start();
     port2.postMessage(null);
-    // oxlint-disable-next-line no-await-in-loop -- タスクを 1 つずつ待つ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await promise;
   }
   port1.close();

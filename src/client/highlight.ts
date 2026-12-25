@@ -41,12 +41,12 @@ const KINDS: readonly TokenKind[] = [
 export function tokenize(code: string): Token[] {
   const tokens: Token[] = [];
   let last = 0;
-  for (const m of code.matchAll(SCRIPT)) {
+  [...code.matchAll(SCRIPT)].forEach((m) => {
     const kind = KINDS.find((k) => m.groups?.[k] !== undefined) ?? 'plain';
     if (m.index > last) tokens.push({ kind: 'plain', text: code.slice(last, m.index) });
     tokens.push({ kind, text: m[0] });
     last = m.index + m[0].length;
-  }
+  });
   if (last < code.length) tokens.push({ kind: 'plain', text: code.slice(last) });
   return tokens;
 }

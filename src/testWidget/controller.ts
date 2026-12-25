@@ -90,8 +90,9 @@ export function testWidget(o: {
     const { a11y, coverage } = request.config ?? state.config;
     const storyIds =
       request.storyIds === undefined ? undefined : withTests(index, request.storyIds);
-    for (const typeId of [COMPONENT_TEST_TYPE_ID, A11Y_TYPE_ID])
+    [COMPONENT_TEST_TYPE_ID, A11Y_TYPE_ID].forEach((typeId) => {
       getStatusStoreByTypeId(typeId).unset(storyIds);
+    });
     run.left = new Set(storyIds);
     // stopped while the index was being rebuilt
     if (run.cancelled) return { error: 'cancelled' };
@@ -196,8 +197,11 @@ export function testWidget(o: {
    */
   let queued: Set<string> | undefined;
   const watchRun = async (ids: string[]): Promise<void> => {
-    if (queued !== undefined) {
-      for (const id of ids) queued.add(id);
+    const waiting = queued;
+    if (waiting !== undefined) {
+      ids.forEach((id) => {
+        waiting.add(id);
+      });
       return;
     }
     const wanted = new Set(ids);
@@ -207,7 +211,9 @@ export function testWidget(o: {
       cancel();
       await before.finished;
       // what it had not come to
-      for (const id of before.left) wanted.add(id);
+      before.left.forEach((id) => {
+        wanted.add(id);
+      });
     }
     await startWhenIdle(() => {
       queued = undefined;

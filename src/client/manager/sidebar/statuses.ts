@@ -10,11 +10,11 @@ export type StatusSelection = { included: StatusValue[]; excluded: StatusValue[]
 
 export function parseStatusesParam(param: string | null): StatusSelection {
   const out: StatusSelection = { included: [], excluded: [] };
-  for (const raw of (param ?? '').split(';')) {
+  (param ?? '').split(';').forEach((raw) => {
     const excluded = raw.startsWith('!');
     const value = toStatusValue(excluded ? raw.slice(1) : raw);
     if (value !== undefined) (excluded ? out.excluded : out.included).push(value);
-  }
+  });
   return out;
 }
 

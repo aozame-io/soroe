@@ -136,7 +136,7 @@ function select(id: string, push: boolean): void {
   if (id !== revealed) {
     // Reveal a newly selected story once; the user can still collapse its component afterwards.
     revealed = id;
-    for (const key of ancestorKeys(entry.title)) state.expanded.add(key);
+    ancestorKeys(entry.title).forEach((key) => void state.expanded.add(key));
     store.set('expanded', [...state.expanded]);
   }
   state.selectedId = id;

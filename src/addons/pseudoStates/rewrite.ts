@@ -28,6 +28,7 @@ export function splitSelectors(list: string): string[] {
   let depth = 0;
   let quote: string | undefined;
   let start = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: what a sign means depends on the quote and brackets before it
   for (let i = 0; i < list.length; i += 1) {
     const c = list[i];
     if (quote !== undefined) {
@@ -46,10 +47,10 @@ export function splitSelectors(list: string): string[] {
 
 export function statesIn(selector: string): PseudoState[] {
   const found = new Set<PseudoState>();
-  for (const m of selector.matchAll(STATE_RE)) {
+  [...selector.matchAll(STATE_RE)].forEach((m) => {
     const name = PSEUDO_STATES.find((s) => s === m[1]);
     if (name !== undefined) found.add(name);
-  }
+  });
   return [...found];
 }
 
@@ -62,11 +63,9 @@ function fillEmptyCompounds(selector: string): string {
     .trim()
     .split(/\s+/u)
     .filter((t) => t !== '');
-  const out: string[] = [];
-  for (const t of tokens) {
-    if (isCombinator(t) && (out.length === 0 || isCombinator(out.at(-1)))) out.push('*');
-    out.push(t);
-  }
+  const out = tokens.flatMap((t, i) =>
+    isCombinator(t) && (i === 0 || isCombinator(tokens[i - 1])) ? ['*', t] : [t],
+  );
   // A trailing combinator or descendant space (`a :hover` → `a `) needs a subject too.
   if (out.length === 0 || isCombinator(out.at(-1)) || /\s$/u.test(selector)) out.push('*');
   return out.join(' ');

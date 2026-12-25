@@ -143,7 +143,9 @@ setIslands({
     });
   },
   cleanup() {
-    for (const root of roots) root.unmount();
+    roots.forEach((root) => {
+      root.unmount();
+    });
     roots.clear();
   },
 });

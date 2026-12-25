@@ -1,31 +1,23 @@
 /** Builds the Storybook-shaped `API` object on top of the manager app, and starts the addons. */
-import {
-  FORCE_RE_RENDER,
-  FORCE_REMOUNT,
-  RESET_STORY_ARGS,
-  SELECT_STORY,
-  UPDATE_GLOBALS,
-  UPDATE_STORY_ARGS,
-} from '../../coreEvents';
 import { resolveStoryId } from '../../csf/storyLinks';
-import { isRecord, stringArray, stringOr } from '../../guards';
 import type { Args, Globals } from '../../types';
 import type { App } from './app';
 import { managerContext } from './context';
+import { handleCoreEvent, type Ops } from './coreEventsIn';
 import { sendToServer } from './devServer';
 import { setStateReader } from './hooks';
 import { applyLayout, shownParts, togglePanelPosition, toggleToolbar } from './layout';
 import { storeOpen } from './narrow';
 import { openInEditor } from './openInEditor';
 import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from './registry';
+import { routerData } from './routerData';
 import { isPage, showPage } from './settings/pages';
 import { closeSettings, openSettings } from './settings/settings';
 import { shortcutKeys } from './settings/shortcuts';
 import { statusFilterApi } from './sidebar/statuses';
 import { state, store } from './state';
 import { clearStatuses, connectStatuses } from './statusApi';
-import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
-import { remount } from './toolbar/autoplay';
+import { loadAddons, type API, type Channel, type Listener } from './storybookApi';
 import { registerEssentials } from './toolbar/essentials';
 import { drawToolbarOnce } from './toolbar/toolbarOnce';
 import { notify } from './ui';
@@ -41,8 +33,6 @@ function unsafeCast<S>(value: unknown): S {
   return value as S;
 }
 
-type Ops = Pick<App, 'select' | 'setGlobals' | 'post' | 'renderPanel' | 'renderToolbar'>;
-
 function findStory(idOrTitle: string | undefined, name: string | undefined): string | undefined {
   if (idOrTitle === undefined) return state.selectedId;
   if (name === undefined && idOrTitle in state.index.entries) return idOrTitle;
@@ -53,37 +43,6 @@ function findStory(idOrTitle: string | undefined, name: string | undefined): str
   );
 }
 
-/** Core events an addon can emit to drive the UI, as in Storybook. Returns true when handled. */
-function handleCoreEvent(api: API, ops: Ops, event: string, payload: unknown): boolean {
-  const p = isRecord(payload) ? payload : {};
-  switch (event) {
-    case UPDATE_GLOBALS: {
-      if (isRecord(p['globals'])) api.updateGlobals(p['globals']);
-      return true;
-    }
-    case UPDATE_STORY_ARGS: {
-      if (isRecord(p['updatedArgs'])) api.updateStoryArgs(undefined, p['updatedArgs']);
-      return true;
-    }
-    case RESET_STORY_ARGS: {
-      api.resetStoryArgs(undefined, stringArray(p['argNames']));
-      return true;
-    }
-    case FORCE_RE_RENDER:
-    case FORCE_REMOUNT: {
-      remount(ops);
-      return true;
-    }
-    case SELECT_STORY: {
-      api.selectStory(stringOr(p['storyId']) ?? stringOr(p['kind']), stringOr(p['story']));
-      return true;
-    }
-    default: {
-      return false;
-    }
-  }
-}
-
 function channelFor(getApi: () => API, ops: Ops): Channel {
   const unsubscribers = new Map<Listener, (() => void)[]>();
   const on = (event: string, fn: Listener): void => {
@@ -91,7 +50,9 @@ function channelFor(getApi: () => API, ops: Ops): Channel {
     unsubscribers.set(fn, [...(unsubscribers.get(fn) ?? []), off]);
   };
   const off = (_event: string, fn: Listener): void => {
-    for (const u of unsubscribers.get(fn) ?? []) u();
+    unsubscribers.get(fn)?.forEach((unsubscribe) => {
+      unsubscribe();
+    });
     unsubscribers.delete(fn);
   };
   return {

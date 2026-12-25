@@ -50,11 +50,11 @@ export function openKeys(items: SidebarEntry[], p: Opened): string[] {
       : p.expanded.has(n.key) ||
         (n.id !== undefined && n.children.some((c) => c.id === p.selectedId)));
   const walk = (list: SidebarEntry[]): void => {
-    for (const item of list) {
-      if (item.children === undefined || !isOpen(item)) continue;
+    list.forEach((item) => {
+      if (item.children === undefined || !isOpen(item)) return;
       out.push(item.id);
       walk(item.children);
-    }
+    });
   };
   walk(items);
   return out;

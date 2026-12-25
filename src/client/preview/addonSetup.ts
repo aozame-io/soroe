@@ -12,11 +12,11 @@ function setupOf(addon: unknown): PreviewAddon['setup'] {
 }
 
 export function setUpAddons(addons: readonly unknown[]): void {
-  for (const addon of addons) {
+  addons.forEach((addon) => {
     try {
       setupOf(addon)?.(previewApi);
     } catch (error) {
       console.error('[soroe] addon setup failed', error);
     }
-  }
+  });
 }

@@ -25,9 +25,11 @@ export function revealSelected(sidebarBody: HTMLElement, firstPage: boolean): vo
   });
   requestAnimationFrame(() => {
     reveal();
-    for (const child of sidebarBody.children) resized.observe(child);
+    [...sidebarBody.children].forEach((child) => {
+      resized.observe(child);
+    });
   });
-  for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart'])
+  ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => {
     sidebarBody.addEventListener(
       type,
       () => {
@@ -35,4 +37,5 @@ export function revealSelected(sidebarBody: HTMLElement, firstPage: boolean): vo
       },
       { signal, passive: true },
     );
+  });
 }

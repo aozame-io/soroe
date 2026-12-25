@@ -113,12 +113,13 @@ export const messageOf = (error: unknown): string =>
 
 /** Selects a story once the index has it. */
 async function selectWhenIndexed(app: App, id: string): Promise<void> {
+  // oxlint-disable-next-line no-restricted-syntax -- index が届くのを順に待つ
   for (let attempt = 0; attempt < 50; attempt += 1) {
     if (id in state.index.entries) {
       app.select(id);
       return;
     }
-    // oxlint-disable-next-line no-await-in-loop -- index が届くのを順に待つ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });

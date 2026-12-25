@@ -15,8 +15,9 @@ export function boxLabel(element: Element): string {
 /** An outline with a menu is a button that Tab reaches; one without a menu is only a picture. */
 export function markBox(el: HTMLElement, box: Box): void {
   if (box.menu === undefined) {
-    for (const name of ['tabindex', 'role', 'aria-haspopup', 'aria-label'])
+    ['tabindex', 'role', 'aria-haspopup', 'aria-label'].forEach((name) => {
       el.removeAttribute(name);
+    });
     return;
   }
   el.tabIndex = 0;

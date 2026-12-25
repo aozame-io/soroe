@@ -107,11 +107,11 @@ export function sizeCanvas(size: Size | undefined, picked: string | undefined): 
     frameWrap.style.height = `${size.h * scale}px`;
   }
   toggleClass(frameWrap, s['is-side'], side);
-  for (const frame of frameWrap.querySelectorAll('iframe')) {
+  frameWrap.querySelectorAll('iframe').forEach((frame) => {
     frame.style.width = width;
     frame.style.height = height;
     frame.style.transform = scale * page === 1 ? '' : `scale(${scale * page})`;
-  }
+  });
   layOutDevice();
 }
 

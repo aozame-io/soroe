@@ -87,7 +87,9 @@ function tabs(panels: [string, HTMLElement][]): HTMLElement {
     panel.setAttribute('role', 'tabpanel');
     panel.hidden = i !== 0;
     tab.addEventListener('click', () => {
-      for (const other of list.children) other.setAttribute('aria-selected', String(other === tab));
+      [...list.children].forEach((other) => {
+        other.setAttribute('aria-selected', String(other === tab));
+      });
       panels.forEach(([, p], j) => {
         p.hidden = j !== i;
       });

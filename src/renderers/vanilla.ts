@@ -57,12 +57,12 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
     );
   }
   const el = document.createElement(component);
-  for (const [k, v] of Object.entries(args)) {
+  Object.entries(args).forEach(([k, v]) => {
     if (k.startsWith('on') && isListener(v)) el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (typeof v === 'boolean') el.toggleAttribute(k, v);
     else if (typeof v === 'string' || typeof v === 'number') el.setAttribute(k, String(v));
     else if (v !== undefined) Reflect.set(el, k, v);
-  }
+  });
   return el;
 }
 

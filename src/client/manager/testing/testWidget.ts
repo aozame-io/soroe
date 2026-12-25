@@ -72,13 +72,18 @@ function showError(): void {
 
 export function renderTestWidget(app: App): void {
   const counts: Partial<Record<string, number>> = {};
-  for (const byType of Object.values(fullStatusStore.getAll()))
-    for (const { value } of Object.values(byType)) counts[value] = (counts[value] ?? 0) + 1;
+  Object.values(fullStatusStore.getAll()).forEach((byType) => {
+    Object.values(byType).forEach(({ value }) => {
+      counts[value] = (counts[value] ?? 0) + 1;
+    });
+  });
   const of = (value: StatusValue): number => counts[value] ?? 0;
   const errors = of('status-value:error');
   const warnings = of('status-value:warning');
   // A filter whose last status went away no longer applies
-  for (const value of state.testFilters) if (of(value) === 0) state.testFilters.delete(value);
+  state.testFilters.forEach((value) => {
+    if (of(value) === 0) state.testFilters.delete(value);
+  });
 
   const runnable = canRunTests();
   const { status, fatalError, run } = testState();

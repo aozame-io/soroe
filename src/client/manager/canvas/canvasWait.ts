@@ -48,7 +48,9 @@ export function canvasWait(host: HTMLElement): CanvasWait {
     draw();
   };
   const stop = (): void => {
-    for (const timer of timers) clearTimeout(timer);
+    timers.forEach((timer) => {
+      clearTimeout(timer);
+    });
     clearTimeout(failing);
     timers = [];
     failing = undefined;

@@ -34,12 +34,12 @@ export function reactRouterNestedOutlets(
   const outletsRoot: RouterRoute = {};
   let lastOutlet = outletsRoot;
 
-  for (const outlet of outlets) {
+  outlets.forEach((outlet) => {
     const outletDefinitionObjet = castRouterRoute(outlet);
     outletDefinitionObjet.path ??= '';
     lastOutlet.children = [outletDefinitionObjet];
     lastOutlet = outletDefinitionObjet;
-  }
+  });
 
   return [
     {

@@ -7,7 +7,7 @@ import { isRecord } from '../../../guards';
 import type { Globals, Parameters } from '../../../types';
 import { viewportSize } from '../../addons';
 import { listenToPreview, send, type ToManager, type ToPreview } from '../../channel';
-import { type Fit, browserZoomOf, fitContent, fitViewport, fitZoomed } from './gridFit';
+import { applyFit, type Fit, browserZoomOf, fitContent, fitViewport, fitZoomed } from './gridFit';
 import { centered, inkOf } from './gridInk';
 
 import s from './componentGrid.module.css';
@@ -91,12 +91,6 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
     });
   }
 
-  function applyFit({ frame }: Preview, { w, h, scale, x, y }: Fit): void {
-    frame.style.width = `${String(w)}px`;
-    frame.style.height = `${String(h)}px`;
-    frame.style.transform = `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})`;
-  }
-
   /**
    * Before the story is drawn it gets the size it will most likely keep, `drawn` finds the one it needs.
    */
@@ -110,7 +104,7 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
     if (size !== undefined) {
       const page = { w: size.w / browserZoom, h: size.h / browserZoom };
       applyFit(
-        p,
+        p.frame,
         fitZoomed(cell, browserZoom, (room) => fitViewport(room, page)),
       );
       return;
@@ -137,7 +131,7 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
       if (ink !== undefined && (layout === undefined || layout === 'padded'))
         story.style.translate = centered(ink, found);
     }
-    applyFit(p, found);
+    applyFit(p.frame, found);
   }
 
   /** The story is drawn: fits it, and again when its size changes. */
@@ -212,6 +206,7 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
       .filter((cell) => !shown.has(cell))
       .map((cell) => ({ cell, far: distance(cell) }))
       .toSorted((a, b) => a.far - b.far);
+    // oxlint-disable-next-line no-restricted-syntax -- stops when enough previews are loading; `create` changes how many are
     for (const { cell } of waiting) {
       const p = free.shift();
       if (p !== undefined) give(p, cell);
@@ -222,21 +217,21 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
 
   const seen = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!(target instanceof HTMLElement)) continue;
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!(target instanceof HTMLElement)) return;
         if (isIntersecting) near.add(target);
         else near.delete(target);
-      }
+      });
       assign();
     },
     { root, rootMargin: '50% 0px' },
   );
 
   const sized = new ResizeObserver(() => {
-    for (const p of previews) {
+    previews.forEach((p) => {
       place(p);
       if (p.box.style.visibility === '') fit(p);
-    }
+    });
   });
   sized.observe(layer);
 
@@ -265,34 +260,39 @@ export function gridFrames({ root, layer, src, request, globals }: GridFramesOpt
   return {
     update(list) {
       const next = new Set(list);
-      for (const cell of cells)
+      cells.forEach((cell) => {
         if (!next.has(cell)) {
           seen.unobserve(cell);
           near.delete(cell);
         }
-      for (const cell of next) if (!cells.has(cell)) seen.observe(cell);
+      });
+      next.forEach((cell) => {
+        if (!cells.has(cell)) seen.observe(cell);
+      });
       cells = next;
-      for (const p of previews) {
-        if (p.cell === undefined) continue;
+      previews.forEach((p) => {
+        if (p.cell === undefined) return;
         if (!p.cell.isConnected) {
           p.cell = undefined;
           hide(p);
         } else if (p.cell.dataset['story'] === p.id) place(p);
         else give(p, p.cell);
-      }
+      });
       assign();
     },
     restart() {
-      for (const p of previews) ask(p);
+      previews.forEach(ask);
     },
     post(msg) {
-      for (const p of previews) tell(p, msg);
+      previews.forEach((p) => {
+        tell(p, msg);
+      });
     },
     stop() {
       deafen();
       seen.disconnect();
       sized.disconnect();
-      for (const p of previews) hide(p);
+      previews.forEach(hide);
       previews.length = 0;
       layer.replaceChildren();
     },

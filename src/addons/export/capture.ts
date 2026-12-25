@@ -30,17 +30,17 @@ const ROOTS = '#storybook-root, #docs-root';
 function componentBox(): Box {
   const page = pageBox();
   const edges = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
-  for (const el of document.body.querySelectorAll('*')) {
-    if (el.matches(ROOTS) || el.matches('script, style, template, link')) continue;
+  document.body.querySelectorAll('*').forEach((el) => {
+    if (el.matches(ROOTS) || el.matches('script, style, template, link')) return;
     const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.display === 'contents' || cs.visibility !== 'visible') continue;
+    if (cs.display === 'none' || cs.display === 'contents' || cs.visibility !== 'visible') return;
     const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) continue;
+    if (rect.width === 0 || rect.height === 0) return;
     edges.left = Math.min(edges.left, rect.left + scrollX);
     edges.top = Math.min(edges.top, rect.top + scrollY);
     edges.right = Math.max(edges.right, rect.right + scrollX);
     edges.bottom = Math.max(edges.bottom, rect.bottom + scrollY);
-  }
+  });
   if (edges.left === Infinity) return page;
   const x = Math.max(0, Math.floor(edges.left - MARGIN));
   const y = Math.max(0, Math.floor(edges.top - MARGIN));

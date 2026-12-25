@@ -19,6 +19,7 @@ const seen = new WeakSet<CSSRule>();
 
 function rewriteRules(rules: CSSRuleList, insert: (rule: string, index: number) => void): void {
   // Walk backwards so inserting after a rule does not shift the ones still to visit.
+  // oxlint-disable-next-line no-restricted-syntax -- `rules` is live and grows while this walks it from the end
   for (let i = rules.length - 1; i >= 0; i -= 1) {
     const rule = rules[i];
     if (rule === undefined || seen.has(rule)) continue;
@@ -48,17 +49,17 @@ function rewriteRules(rules: CSSRuleList, insert: (rule: string, index: number) 
 }
 
 function rewriteStyleSheets(): void {
-  for (const sheet of document.styleSheets) {
+  [...document.styleSheets].forEach((sheet) => {
     let rules: CSSRuleList;
     try {
       rules = sheet.cssRules;
     } catch {
-      continue; // cross-origin stylesheet
+      return; // cross-origin stylesheet
     }
     rewriteRules(rules, (r, at) => {
       sheet.insertRule(r, at);
     });
-  }
+  });
 }
 
 type Targets = Partial<Record<PseudoState, true | string[]>>;
@@ -69,13 +70,13 @@ function targetsOf(ctx: StoryContext): { targets: Targets; rootSelector: string 
   const fromGlobal: unknown = ctx.globals[PSEUDO_GLOBAL];
   const global = isRecord(fromGlobal) ? fromGlobal : {};
   const targets: Targets = {};
-  for (const s of PSEUDO_STATES) {
+  PSEUDO_STATES.forEach((s) => {
     const key = PSEUDO_KEYS[s];
     const v = fromParam[key];
     if (global[key] === true || v === true) targets[s] = true;
     else if (typeof v === 'string') targets[s] = [v];
     else if (Array.isArray(v)) targets[s] = v.filter((x): x is string => typeof x === 'string');
-  }
+  });
   const root = fromParam['rootSelector'];
   return { targets, rootSelector: typeof root === 'string' ? root : undefined };
 }
@@ -83,18 +84,21 @@ function targetsOf(ctx: StoryContext): { targets: Targets; rootSelector: string 
 const CLASS_RE = /^pseudo-[a-z-]+$/u;
 
 function clearClasses(root: Element): void {
-  for (const el of [root, ...root.querySelectorAll('[class*="pseudo-"]')]) {
+  [root, ...root.querySelectorAll('[class*="pseudo-"]')].forEach((el) => {
     el.classList.remove(...[...el.classList].filter((c) => CLASS_RE.test(c)));
-  }
+  });
 }
 
 function applyTargets(root: Element, targets: Targets): void {
-  for (const [state, target] of Object.entries(targets)) {
+  Object.entries(targets).forEach(([state, target]) => {
     if (target === true) root.classList.add(`pseudo-${state}-all`);
     else
-      for (const sel of target)
-        for (const el of root.querySelectorAll(sel)) el.classList.add(`pseudo-${state}`);
-  }
+      target.forEach((sel) => {
+        root.querySelectorAll(sel).forEach((el) => {
+          el.classList.add(`pseudo-${state}`);
+        });
+      });
+  });
 }
 
 function createApplier() {

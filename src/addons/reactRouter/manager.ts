@@ -85,12 +85,12 @@ function RouterPanel(api: API): HTMLElement {
 }
 
 addons.register(ADDON_ID, (api) => {
-  for (const type of Object.values(EVENTS)) {
-    if (type === EVENTS.CLEAR) continue;
+  Object.values(EVENTS).forEach((type) => {
+    if (type === EVENTS.CLEAR) return;
     api.on(type, (payload: never) => {
       void api.setAddonState(ADDON_ID, [...eventsOf(api), toEvent(payload, type)]);
     });
-  }
+  });
   api.on(STORY_CHANGED, () => {
     void api.setAddonState(ADDON_ID, []);
   });
