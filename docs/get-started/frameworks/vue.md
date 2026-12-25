@@ -54,6 +54,14 @@ defineEmits<{ click: [event: MouseEvent] }>();
 </style>
 ```
 
+TypeScript 7 does not have the API that Vue uses to find types in packages and behind path aliases such as `@/types`.
+If your project has TypeScript 7, install TypeScript 6 under the name `typescript`, and 7 beside it. Vue then reads types
+with 6, and `tsc` stays at 7:
+
+```sh
+bun add -d typescript@npm:@typescript/typescript6 @typescript/native@npm:typescript
+```
+
 TypeScript needs to know what a `.vue` import is. Declare it once in your project:
 
 ```ts file=src/env.d.ts

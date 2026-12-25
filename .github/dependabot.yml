@@ -5,6 +5,10 @@
 # - マイナーとパッチは 1 本の PR にまとめる。メジャーはどの groups にも入らないので、1 つずつ別の PR になる
 # - Dependabot が見ないもの: mise.toml のツール（bun 本体・node・zizmor など）、rust-toolchain.toml、package.json の packageManager、
 #   ワークフローの mise-action に渡す mise の版、bench/ の依存（計測の条件を固定するため、ここに書いていない）。これらは手で上げる
+#   package.json の `npm:` の別名（msw2 と、下の TypeScript）も見ない
+# - TypeScript は 2 つ入れてある（Microsoft が 7 で勧める並べ方）。`@typescript/native` が 7 で、`tsc` はこちら。型の宣言を作り、
+#   使う側の検査を試す。`typescript` は 6 の別名で、7 に無い API を import する道具（dts-bundle-generator・typescript-eslint・Vue・
+#   site/ui/props.ts）が使う。この道具がみな 7 で動くようになったら、`typescript` を 7 にして別名をやめる
 #
 # YAML のアンカー（&・*）は使わない。Dependabot が読めずに設定ごと落ちる（GitHub の画面でしか気づけない）
 version: 2

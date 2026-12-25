@@ -50,6 +50,13 @@ defineEmits<{ click: [event: MouseEvent] }>();
 </style>
 ```
 
+Vue 通过 TypeScript 的 API 查找包中的类型，以及 `@/types` 这类路径别名指向的类型，而 TypeScript 7 没有这个 API。
+如果项目使用 TypeScript 7，请以 `typescript` 这个名称安装 TypeScript 6，并同时安装 7。这样 Vue 用 6 查找类型，`tsc` 仍然是 7：
+
+```sh
+bun add -d typescript@npm:@typescript/typescript6 @typescript/native@npm:typescript
+```
+
 TypeScript 需要知道 `.vue` 的导入是什么。请在项目中声明一次：
 
 ```ts file=src/env.d.ts
@@ -129,4 +136,4 @@ export default preview;
 
 使用 [`storybook-compat` 插件](../../migration.md)时，从 `@storybook/vue3` 或 `@storybook/vue3-vite` 导入 `setup` 的预览文件无需修改即可运行。
 
-<!-- translated from: 5478b37846df -->
+<!-- translated from: 669bfc47f4a1 -->

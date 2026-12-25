@@ -52,6 +52,14 @@ defineEmits<{ click: [event: MouseEvent] }>();
 </style>
 ```
 
+Vue はパッケージの型と、`@/types` のようなパスエイリアスの先にある型を TypeScript の API で探しますが、TypeScript 7 には
+この API がありません。プロジェクトの TypeScript が 7 のときは、次のコマンドで 6 を `typescript` という名前で入れ、7 を別の名前で並べてください。
+Vue は 6 で型を探し、`tsc` は 7 のままです。
+
+```sh
+bun add -d typescript@npm:@typescript/typescript6 @typescript/native@npm:typescript
+```
+
 TypeScript 向けに、`.vue` のインポートの型を宣言する必要があります。宣言はプロジェクトに 1 つあれば足ります。
 
 ```ts file=src/env.d.ts
@@ -137,4 +145,4 @@ export default preview;
 [`storybook-compat` プラグイン](../../migration.md)を使っていれば、`setup` を `@storybook/vue3` や `@storybook/vue3-vite`
 からインポートするプレビューファイルも、そのまま動きます。
 
-<!-- translated from: 5478b37846df -->
+<!-- translated from: 669bfc47f4a1 -->
