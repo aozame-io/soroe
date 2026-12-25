@@ -22,7 +22,7 @@ import { takeUi, takenImports } from '../scripts/takenUi';
 const ROOT = resolve(import.meta.dir, '..');
 
 /** Soroe のリポジトリに残るパッケージ。ほかは Soroe UI と一緒に出ていく */
-const STAYS = /^(?:addon-.+|dev-config|eslint-plugin)$/u;
+const STAYS = /^(?:addon-.+|eslint-plugin)$/u;
 /** 受け取った UI を読む試験 */
 const TESTS = ['addons', 'build', 'compat', 'manager', 'preview'];
 /** ほかに写すファイル */

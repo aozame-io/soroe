@@ -169,7 +169,6 @@ describe('the camera', () => {
     const dark = {
       getVideoTracks: () => [{ applyConstraints: () => Promise.reject(new Error('No light')) }],
     };
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 使うのは映像のトラックだけ
     expect(await setCameraLight(dark as unknown as MediaStream, true)).toBe(false);
   });
 });

@@ -130,14 +130,14 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await open(framework, 'file=report.docx&comments');
     const pin = `document.querySelector('[aria-label="Comment by Ada: Which?"]')`;
     const mark = `document.querySelector('.soroe-remark, [class*="remark"]')`;
-    const off = await seen<number[]>(
-      `${pin} && ${mark}`,
-      `(() => {
+    // The marks are measured again a frame after the paragraphs above them get their real height
+    await seen(
+      `${pin} && ${mark} && (() => {
         const [words, mark] = [[...document.querySelectorAll('p span')].find((one) => one.textContent === 'three of five').getBoundingClientRect(), ${mark}.getBoundingClientRect()];
-        return ['left', 'top', 'bottom'].map((side) => Math.abs(mark[side] - words[side]));
+        return ['left', 'top', 'bottom'].every((side) => Math.abs(mark[side] - words[side]) < 3);
       })()`,
+      '1',
     );
-    expect(Math.max(...off)).toBeLessThan(3);
     await view.evaluate(`(() => {
       const item = [...document.querySelectorAll('li')].find((one) => one.textContent.includes('Fewer returns'));
       const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);

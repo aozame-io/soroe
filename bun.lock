@@ -9,6 +9,7 @@
         "@angular/compiler": "22.3.4",
         "@angular/core": "22.3.4",
         "@angular/platform-browser": "22.3.4",
+        "@aozame/dev-tools": "0.1.1",
         "@astrojs/compiler": "4.0.0",
         "@astrojs/react": "7.1.10",
         "@fontsource-variable/fira-code": "5.3.1",
@@ -265,10 +266,6 @@
         "react": "19.3.1",
       },
     },
-    "packages/dev-config": {
-      "name": "@soroe/dev-config",
-      "version": "0.1.0-alpha.9",
-    },
     "packages/diagram": {
       "name": "@soroe/diagram",
       "version": "0.1.0-alpha.9",
@@ -465,6 +462,8 @@
     "@angular/core": ["@angular/core@22.3.4", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/compiler": "22.3.4", "rxjs": "^6.5.3 || ^7.4.0", "zone.js": "~0.15.0 || ~0.16.0" }, "optionalPeers": ["@angular/compiler", "zone.js"] }, "sha512-j6TCDtgMzSEir749yvJocIWK/x+OEPDrdZ2gCTO/NLeMydH35if78ozgUIMMFO6s6HcFFK+i2XbGsfLBORTDjg=="],
 
     "@angular/platform-browser": ["@angular/platform-browser@22.3.4", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/animations": "22.3.4", "@angular/common": "22.3.4", "@angular/core": "22.3.4" }, "optionalPeers": ["@angular/animations"] }, "sha512-TUjE3rK+EgT1CGTRGcRtoQuFoge/SSdqWFUa/eAje4HU7I5bap8GdSaHlDB5ja2TeB/AqcJ/o2+tofAQD588Tw=="],
+
+    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.1", "", { "peerDependencies": { "@types/bun": ">=1.5", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "syncpack": ">=15" }, "optionalPeers": ["@types/bun", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-bZrTZ501hKjdZNSjjtZPbTu+X+E4QsIEDrMseI3jDA1kE1/q/8tLyFbIHJlqAkYcGx0jDt40t9AOJV4E2KTdRQ=="],
 
     "@astrojs/compiler": ["@astrojs/compiler@4.0.0", "", {}, "sha512-eouss7G8ygdZqHuke033VMcVw5HTZUu+PXd/h06DGDUg/jt5btPYPqh66ENWw/mU78rBrf/oeC4oqoBwMtDMNA=="],
 
@@ -1113,8 +1112,6 @@
     "@soroe/charts": ["@soroe/charts@workspace:packages/charts"],
 
     "@soroe/code": ["@soroe/code@workspace:packages/code"],
-
-    "@soroe/dev-config": ["@soroe/dev-config@workspace:packages/dev-config"],
 
     "@soroe/diagram": ["@soroe/diagram@workspace:packages/diagram"],
 

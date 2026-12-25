@@ -202,7 +202,6 @@ export function DiceTray({ dice, throws, onRest, onThrow }: DiceTrayProps) {
         aria-hidden="true"
       >
         {pieces.map((piece, i) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a die is its place on the tray
           <Die
             key={`${String(i)} ${String(piece.sides)}`}
             piece={piece}

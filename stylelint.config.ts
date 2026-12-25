@@ -1,15 +1,14 @@
 /**
  * CSS の検査（`mise run lint:css`）。Bun の lint は CSS を読まないので Stylelint で見る。
- *
- * - standard: 書き間違い・使われなくなった書き方・表記の揺れ
- * - recess-order: プロパティの並び（位置 → 箱 → 文字 → 見た目）を揃え、差分を読みやすくする
+ * どの CSS にも効く決まりは npm の @aozame/dev-tools（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く。
  */
+import shared from '@aozame/dev-tools/stylelint';
 import type { Config } from 'stylelint';
 
 import tokenRules from './scripts/stylelint/tokenRules';
 
 export default {
-  extends: ['stylelint-config-standard', 'stylelint-config-recess-order'],
+  ...shared,
   // Soroe の画面のデザインシステムの決まり（下の overrides で効かせる）
   plugins: tokenRules,
   // ビルドしたもの（.gitignore と同じ）は見ない
@@ -22,16 +21,6 @@ export default {
     'docs/.snippets/**',
     'dist/**',
   ],
-  reportNeedlessDisables: true,
-  reportInvalidScopeDisables: true,
-  reportDescriptionlessDisables: true,
-  rules: {
-    // 画面の部品は `soroe-` 始まりのケバブケース（BEM 風の `--` / `__` も許す）。例の部品は `acme-` 始まり
-    'selector-class-pattern': [
-      '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:(?:__|--)[a-z0-9]+(?:-[a-z0-9]+)*)*$',
-      { message: (selector: string) => `クラス名はケバブケースにする: ${selector}` },
-    ],
-  },
   overrides: [
     {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui-catalog/dom/docs/Rules.mdx）。

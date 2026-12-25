@@ -14,6 +14,8 @@ warmChrome();
 const TILE = Uint8Array.fromBase64(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4MM0GAAQ8AcPrMsukAAAAAElFTkSuQmCC',
 );
+/** The color of that pixel, as it is once the tile has faded in. */
+const ORANGE = '240,150,60';
 
 let app: SampleApp;
 let view: Bun.WebView;
@@ -111,6 +113,14 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         `(() => { const { left, top, width, height } = ${credit}.getBoundingClientRect(); return document.elementFromPoint(left + width / 2, top + height / 2) === ${credit}; })()`,
       ),
     ).toBe(true);
+  }, 40_000);
+
+  test('where painting is slow, tiles do not stay half faded in', async () => {
+    await open(framework, 'map=tiles&slow');
+    await seen(READY);
+    expect(await paints(([color, ...rest]) => rest.length === 0 && color === ORANGE)).toEqual([
+      ORANGE,
+    ]);
   }, 40_000);
 
   test('a pin opens its bubble, all in sight, and Escape gives the keyboard back', async () => {

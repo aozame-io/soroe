@@ -18,7 +18,7 @@
 
 - リポジトリのスクリプト（scripts/・tests/ の補助・bench/ など）は **シェル（.sh）ではなく、`bun <ファイル>.ts` で動く TypeScript** で書く。外のコマンドは `Bun.$` か `Bun.spawn` で呼ぶ。mise のタスクやワークフローからも `bun scripts/xxx.ts` で起こす。
 - mise.toml の `run` やワークフローの `run:` に書く 1〜数行のコマンドはそのままでよい。長くなる・分岐する・使い回すなら .ts に切り出す。
-- 例外はシェルでしか書けない 2 本だけ: `.claude/hooks/session-start.sh`（bun と mise を入れる前に動く）と `scripts/hook-env.sh`（lefthook の rc。sh が source する）。この 2 本は shellcheck / shfmt で見る。
+- 例外はシェルでしか書けない `.claude/hooks/session-start.sh`（bun と mise を入れる前に動く）だけ。shellcheck / shfmt で見る。
 
 ## Rust を足すとき
 

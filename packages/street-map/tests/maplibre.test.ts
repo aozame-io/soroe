@@ -50,6 +50,7 @@ class FakeLibre {
   easeTo = (to: unknown): void => void this.calls.push(['easeTo', to]);
   jumpTo = (to: unknown): void => void this.calls.push(['jumpTo', to]);
   setStyle = (...style: unknown[]): void => void this.calls.push(['setStyle', ...style]);
+  triggerRepaint = (): void => void this.calls.push(['triggerRepaint']);
   remove = (): void => {
     this.isRemoved = true;
   };
@@ -179,6 +180,17 @@ describe('what it tells', () => {
     expect(onRest).toHaveBeenCalledTimes(1);
     map.fire('click', { lngLat: { wrap: () => ({ lat: 1, lng: 2 }) } });
     expect(onPress).toHaveBeenLastCalledWith({ latitude: 1, longitude: 2 });
+  });
+
+  test('at rest after new tiles it paints once more, and then no more', async () => {
+    const { map } = await opened();
+    const repaints = () => map.calls.flat().filter((name) => name === 'triggerRepaint').length;
+    map.fire('sourcedata');
+    map.fire('idle');
+    expect(repaints()).toBe(0);
+    map.fire('sourcedata', { tile: {} });
+    for (const event of ['idle', 'idle']) map.fire(event);
+    expect(repaints()).toBe(1);
   });
 
   test('whom its sources name, when that changes', async () => {
