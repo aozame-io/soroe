@@ -185,9 +185,9 @@ export default {
         '**/.soroe/{manager,preview}.ts',
         '**/stories/**/*.stories.{ts,tsx}',
         '**/docs/*.mdx',
-        // react/reactPlugin.ts が React の JSX の import を、パスで差し替える先
-        'react/jsxRuntime.ts',
-        '{preactPlugin,react/reactPlugin}.ts',
+        // react/reactPlugin.ts と hono/honoPlugin.ts が JSX の import を、パスで差し替える先
+        '{react,hono}/jsxRuntime.ts',
+        '{preactPlugin,react/reactPlugin,hono/honoPlugin}.ts',
         '**/runtime*.ts',
       ],
       // soroe.config.ts の addons に、名前で書く

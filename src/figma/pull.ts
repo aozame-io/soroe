@@ -82,10 +82,11 @@ export async function pull(o: PullOptions): Promise<PullResult> {
   const config = await loadConfig(o.cwd, { configDir: o.configDir });
   const dir = join(staticFolder(config, o.out, o.cwd), FRAMES_DIR);
   const frames = framesIn(await sourcesOf(config));
-  if (frames.length === 0) return { folder: dir, saved: [], kept: [], problems: [] };
+  const before = await savedBefore(dir);
+  if (frames.length === 0 && Object.keys(before).length === 0)
+    return { folder: dir, saved: [], kept: [], problems: [] };
 
   const { svgs, problems } = await pullFrames(frames, o.token, o.fetch ?? fetch);
-  const before = await savedBefore(dir);
   const pulledAt = (o.now?.() ?? new Date()).toISOString();
   const list: SavedFrames = { frames: {} };
   // Not read this time: what was saved before stays, with its date

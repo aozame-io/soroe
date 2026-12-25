@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from '#jsx';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import { LIST_MOVES, moved, type ListItem } from '../listNav';
 import { Avatar } from './avatar';
@@ -113,7 +113,8 @@ export function ChatMentions({ label, people, onMention, children }: ChatMention
 
   // Listened to here and not as props: before the field itself, and whatever draws the field
   const heardRef = useRef({ look, onKey });
-  useEffect(() => {
+  // Not `useEffect`: a key that comes before the next frame would meet the list as it was before
+  useLayoutEffect(() => {
     heardRef.current = { look, onKey };
   });
   useEffect(() => {

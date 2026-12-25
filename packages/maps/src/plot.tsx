@@ -107,7 +107,7 @@ export function Plot({
             data-id={shape.id}
             role={isSelectable ? 'option' : 'img'}
             aria-label={shape.said}
-            aria-selected={isSelectable ? isSelected : undefined}
+            aria-selected={isSelectable ? (isSelected ? 'true' : 'false') : undefined}
           >
             {hasTitles ? <title>{shape.said}</title> : null}
           </path>

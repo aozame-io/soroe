@@ -122,6 +122,16 @@ test('a file that is gone stops the download with its name', async () => {
   );
 });
 
+test('after a file that is gone, no other file is asked for', async () => {
+  const names = Array.from({ length: 40 }, (_, i) => `${String(i)}.js`);
+  const asked = serve(Object.fromEntries(names.slice(1).map((name) => [name, name])));
+  await expect(zipCatalog(BASE, 'Acme', names, quiet)).rejects.toThrow('0.js: 404');
+  const before = asked.length;
+  await Bun.sleep(20);
+  expect(asked.length).toBe(before);
+  expect(before).toBeLessThan(names.length);
+});
+
 test('stopping it ends the download with an AbortError, and no archive', async () => {
   serve({ 'a.js': 'a', 'b.js': 'b' });
   const stop = new AbortController();

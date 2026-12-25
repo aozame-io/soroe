@@ -154,7 +154,11 @@ export function ChatTool({
     if (list === undefined || was === state) return;
     // A question must not wait for the end of the reply to be heard, nor what became of it
     if (state !== 'waiting' && was !== 'waiting') return;
-    if (was === undefined && !list.isDrawn()) return;
+    if (was === undefined) {
+      // One of the first messages, or of those from before that `ChatMessages` loads later
+      if (!list.isDrawn()) return;
+      if (rootRef.current !== null && list.isFromBefore(rootRef.current)) return;
+    }
     list.say(`${name}, ${said}`);
   }, [state, list, name, said]);
   /** The buttons go away with the answer, so the focus goes to the tool they belonged to. */

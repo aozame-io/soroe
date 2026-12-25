@@ -11,6 +11,8 @@ type ChatList = {
   isDrawn: () => boolean;
   /** Takes a new message in, and says whether it came before the ones that were there. */
   isOlder: (message: Element) => boolean;
+  /** Whether an element is in a message that is only now taken in, above those that were there. */
+  isFromBefore: (inside: Element) => boolean;
   toEnd: () => void;
 };
 export const ChatListContext = /* @__PURE__ */ createContext<ChatList | undefined>(undefined);
@@ -23,6 +25,8 @@ export function useChatList(
   const isDrawnRef = useRef(false);
   /** The newest message there is. */
   const newestRef = useRef<Element | undefined>(undefined);
+  /** Those that were taken in. */
+  const knownRef = useRef<WeakSet<Element>>(new WeakSet());
   const [said, setSaid] = useState('');
   useEffect(() => {
     // The first messages, which `loading` waits for, are as those that are there at once
@@ -36,21 +40,32 @@ export function useChatList(
     }, 0);
     return () => clearTimeout(drawn);
   }, [isLoading]);
-  const list = useMemo<ChatList>(
-    () => ({
+  const list = useMemo<ChatList>(() => {
+    const isAboveNewest = (element: Element): boolean => {
+      const newest = newestRef.current;
+      return (
+        newest?.isConnected === true &&
+        (element.compareDocumentPosition(newest) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+      );
+    };
+    return {
       say: setSaid,
       isDrawn: () => isDrawnRef.current,
       isOlder: (message) => {
-        const newest = newestRef.current;
-        const isOlder =
-          newest?.isConnected === true &&
-          (message.compareDocumentPosition(newest) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+        const isOlder = isAboveNewest(message);
         if (!isOlder) newestRef.current = message;
+        knownRef.current.add(message);
         return isOlder;
       },
+      // The effects of what is inside a message run before its own, so it is not known yet
+      isFromBefore: (inside) => {
+        if (!isAboveNewest(inside)) return false;
+        for (let at: Element | null = inside; at !== null; at = at.parentElement)
+          if (knownRef.current.has(at)) return false;
+        return true;
+      },
       toEnd: () => followRef.current?.toEnd(),
-    }),
-    [followRef],
-  );
+    };
+  }, [followRef]);
   return [list, said];
 }

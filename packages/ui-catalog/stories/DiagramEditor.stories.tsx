@@ -167,7 +167,7 @@ export const Tables: Story = {
     drawing.focus();
     await userEvent.keyboard('{Enter}');
     await openFormat(canvas, userEvent);
-    await expect(await canvas.findByRole('spinbutton', { name: 'Rows' })).toHaveValue(4);
+    await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'Rows' })).toHaveValue(4));
   }),
 };
 

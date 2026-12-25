@@ -39,6 +39,8 @@ export const Default: StoryObj<MarkdownEditorProps> = {
     await expect(field).toHaveValue(`## ${NOTE}`);
     await expect(field).toHaveFocus();
     await expect(args.onChange).toHaveBeenLastCalledWith(`## ${NOTE}`);
+    // In hono/jsx, `userEvent` puts the cursor at the end of a text that is drawn again. A browser leaves it
+    field.setSelectionRange(3, 3);
     await userEvent.click(canvas.getByRole('button', { name: 'Heading' }));
     await expect(field).toHaveValue(NOTE);
   }),

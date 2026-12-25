@@ -152,6 +152,22 @@ test('a frame Figma cannot give keeps the one saved before; one no story names i
   expect(await runPull({ cwd: dir, token: TOKEN, fetch: again.fetch })).toBe(false);
 });
 
+test('when no story names a frame any more, the frames saved before go', async () => {
+  await pull({ cwd: dir, token: TOKEN, fetch: figma().fetch });
+  const folder = join(dir, 'public/soroe-figma');
+  await Bun.write(join(folder, 'KeyA/note.txt'), 'mine');
+  await Bun.write(join(dir, 'src/Button.stories.ts'), 'export default {};\nexport const A = {};\n');
+  await pull({ cwd: dir, token: TOKEN, fetch: figma().fetch });
+  expect(await filesIn(folder)).toEqual(['KeyA/note.txt', 'frames.json']);
+  expect(await Bun.file(join(folder, 'frames.json')).json()).toEqual({ frames: {} });
+});
+
+test('where nothing was saved before, no folder is made for nothing', async () => {
+  await Bun.write(join(dir, 'src/Button.stories.ts'), 'export default {};\nexport const A = {};\n');
+  await pull({ cwd: dir, token: TOKEN, fetch: figma().fetch });
+  expect(await readdir(dir)).not.toContain('public');
+});
+
 test('refusals say what to do, and never the token', async () => {
   const frames = framesIn(['https://www.figma.com/design/K/x?node-id=1-2']);
   const told = async (status: number): Promise<string[]> => {

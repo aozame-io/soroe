@@ -3,7 +3,7 @@
   "version": "0.1.0-alpha.9",
   "private": true,
   "description": "The catalog of @soroe/ui: its stories and docs",
-  "//": "npm には出さない。`.` は Preact で描く Soroe UI のカタログ（サイトの demo/ui/）、react/ は同じストーリーを React で描くもの、dom/ は Soroe 自身の画面のための、フレームワークを使わない部品と決まり。部品は、使う人と同じ公開の名前（@soroe/ui/preact）で読む",
+  "//": "npm には出さない。`.` は Preact で描く Soroe UI のカタログ（サイトの demo/ui/）、react/ と hono/ は同じストーリーを React と hono/jsx で描くもの、dom/ は Soroe 自身の画面のための、フレームワークを使わない部品と決まり。部品は、使う人と同じ公開の名前（@soroe/ui/preact）で読む",
   "type": "module",
   "imports": {
     "#jsx": {

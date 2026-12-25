@@ -194,6 +194,37 @@ describe('without a camera', () => {
     await press('Use the camera');
     expect(await alert()).toBe('Choose a file below.');
   });
+  test('a picture that is put in place again while it starts is no failure', async () => {
+    const waiting: ((why: Error) => void)[] = [];
+    Object.defineProperty(HTMLVideoElement.prototype, 'play', {
+      configurable: true,
+      value: () =>
+        waiting.length > 0
+          ? Promise.resolve()
+          : new Promise((_resolve, reject) => {
+              waiting.push(reject);
+            }),
+    });
+    let camera: ReturnType<typeof ui.useCamera> | undefined;
+    const onError = mock(() => undefined);
+    function Page() {
+      camera = ui.useCamera({ onError });
+      return null;
+    }
+    draw(Page, {});
+    const videos = [document.createElement('video'), document.createElement('video')] as const;
+    camera?.attach(videos[0]);
+    camera?.start();
+    await waitFor(() => waiting.length === 1);
+    camera?.attach(videos[1]);
+    await waitFor(() => camera?.state === 'on');
+    // As a browser does with a video that loses its picture
+    waiting[0]?.(new DOMException('Interrupted', 'AbortError'));
+    await flush();
+    expect([camera?.state, onError.mock.calls.length]).toEqual(['on', 0]);
+    // A browser plays without a press only what is silent
+    expect(videos[1].muted).toBe(true);
+  });
   test('that was unplugged, or shows no picture, there is nothing to look at any more', async () => {
     await start();
     await press('Take a photo');

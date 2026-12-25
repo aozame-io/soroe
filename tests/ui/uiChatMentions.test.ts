@@ -67,6 +67,22 @@ describe('mentions', () => {
     expect(field().hasAttribute('aria-controls')).toBe(false);
   });
 
+  test('a key right after the list is drawn is heard, before the next frame', async () => {
+    await setup();
+    field().focus();
+    field().value = 'Hi @';
+    field().setSelectionRange(4, 4);
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+    // The list is drawn without a frame in between, as for somebody who types fast on a busy page
+    // oxlint-disable-next-line no-await-in-loop -- one step at a time, until it is drawn
+    for (let i = 0; i < 20 && options().length === 0; i += 1) await Promise.resolve();
+    expect(options()).toEqual(['Ada Lovelace', 'Grace Hopper']);
+    const down = await press('ArrowDown');
+    expect(down.defaultPrevented).toBe(true);
+    await press('Enter');
+    expect(field().value).toBe('Hi @Grace Hopper ');
+  });
+
   test('the arrows go through it, and Enter writes the name and sends nothing', async () => {
     const { onSend, onMention } = await setup();
     await write('Hi @');

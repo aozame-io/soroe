@@ -78,8 +78,11 @@ export function openNotes(
     button(t('Previous slide'), '←', 'previous'),
     button(t('Next slide'), '→', 'next'),
   );
-  doc.body.replaceChildren(header, main, footer);
-  doc.addEventListener('keydown', onKey);
+  // The browser gives a window that is open already again: with another body, the keys it had are gone
+  const body = doc.createElement('body');
+  body.append(header, main, footer);
+  body.addEventListener('keydown', onKey);
+  doc.body.replaceWith(body);
 
   const began = Date.now();
   const tick = (): void => {

@@ -1,5 +1,6 @@
 /** What only the editor needs from hono/jsx (`editing.react.ts`). */
-export { useEffect, useId, useRef, useState } from 'hono/jsx';
+export { useId, useRef, useState } from 'hono/jsx';
+export { useEffect } from '../../ui/jsx/runtime.honoEffects';
 
 /**
  * The text of a `<textarea>`. On a server hono/jsx writes `value` as an attribute, which a

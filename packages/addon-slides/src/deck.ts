@@ -173,6 +173,8 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
       (move) => live?.go(move),
       (e) => live?.key(e),
     );
+    // Said where the place stands, until the deck moves on
+    if (notesWindow === undefined) count.textContent = t('Pop-ups are blocked');
     showNotes();
   }
 

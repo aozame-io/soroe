@@ -126,7 +126,7 @@ export const WithComments: StoryObj<Props> = {
     await waitFor(() => expect(list).toHaveTextContent('Count 3'));
     await expect(list).toHaveTextContent('What this was about is no longer in the file.');
     await userEvent.click(canvas.getByRole('gridcell', { name: 'Cups' }));
-    await userEvent.click(canvas.getByRole('button', { name: 'Comment on Name 5' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Comment on Name 5' }));
     const field = await canvas.findByRole('textbox', { name: 'New comment' });
     await waitFor(() => expect(field).toHaveFocus());
   }),

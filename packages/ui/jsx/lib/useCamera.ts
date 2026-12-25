@@ -103,6 +103,8 @@ export function useCamera(options: CameraOptions = {}): CameraState {
   useEffect(() => {
     if (stream === undefined || video === null) return undefined;
     const run = runRef.current;
+    // Taken out of the video before it played: `play` fails then, though the camera is fine
+    let isOut = false;
     const measure = (): void => {
       const { videoWidth: width, videoHeight: height } = video;
       if (width > 0 && height > 0) setLive((was) => ({ ...was, size: { width, height } }));
@@ -110,11 +112,11 @@ export function useCamera(options: CameraOptions = {}): CameraState {
     const play = async (): Promise<void> => {
       try {
         await video.play();
-        if (run !== runRef.current) return;
+        if (isOut || run !== runRef.current) return;
         measure();
         setLive((was) => ({ ...was, state: 'on' }));
       } catch {
-        if (run === runRef.current) fail('failed');
+        if (!isOut && run === runRef.current) fail('failed');
       }
     };
     video.addEventListener('loadedmetadata', measure);
@@ -122,6 +124,7 @@ export function useCamera(options: CameraOptions = {}): CameraState {
     showIn(video, stream);
     void play();
     return () => {
+      isOut = true;
       video.removeEventListener('loadedmetadata', measure);
       video.removeEventListener('resize', measure);
       showIn(video, null);

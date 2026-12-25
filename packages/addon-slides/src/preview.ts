@@ -6,12 +6,15 @@ import { onDocsRendered, onStoryRendered } from '@soroe/soroe/preview-api';
 
 import { isDeck } from './slides';
 
+/** Counts what was opened: the code of a deck may come when something else is there already. */
+let opened = 0;
 let leave: (() => void) | undefined;
 /** Closes the speaker's window; there is none before a deck was shown. */
 let closeNotes: (() => void) | undefined;
 
 /** The deck's keys and marks go when something else is opened. */
 function close(): void {
+  opened += 1;
   leave?.();
   leave = undefined;
 }
@@ -30,8 +33,9 @@ onDocsRendered(async (page, parameters) => {
     closeNotes?.();
     return;
   }
+  const own = opened;
   const deck = await import('./deck');
-  close();
+  if (own !== opened) return;
   ({ closeNotes } = deck);
   leave = deck.showDeck(page.id, { theme: settings(parameters)['theme'] });
 });

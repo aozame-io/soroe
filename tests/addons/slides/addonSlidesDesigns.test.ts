@@ -77,6 +77,20 @@ test('should leave the themes of the style sheet and of the project to their sty
   expect(background()).toBe('');
 });
 
+test('should take a name that every object has for a theme of the project', async () => {
+  // The first slide loads the themes, the second one has the name
+  document.body.innerHTML = PAGE.replace(
+    '<h2>Plain</h2>',
+    '<span data-slide-theme="constructor"></span><h2>Plain</h2>',
+  );
+  leave = showDeck('talk--docs');
+  await loaded();
+  next();
+  expect(article().dataset['slideTheme']).toBe('constructor');
+  expect(document.querySelector('[role="status"]')?.textContent).toBe('Slide 2 of 4');
+  expect(background()).toBe('');
+});
+
 test('should take the theme off when the deck is let go', async () => {
   leave = showDeck('talk--docs');
   await loaded();

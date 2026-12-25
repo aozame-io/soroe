@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon } from '#icons';
-import { useEffect, useRef, useState } from '#jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from '#jsx';
 import { SearchField, ToolButton } from '#soroe-ui';
 
 import { isComposing } from './editor/composing';
@@ -54,7 +54,8 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
   };
   // One listener for all of the time: hono/jsx leaves a gap between taking one off and putting the next one on
   const pressRef = useRef(press);
-  useEffect(() => {
+  // Not `useEffect`: an Enter that comes before the next frame would go on in the list as it was before
+  useLayoutEffect(() => {
     pressRef.current = press;
   });
   useEffect(() => {

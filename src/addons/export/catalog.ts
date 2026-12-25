@@ -66,6 +66,9 @@ async function eachFile(
 ): Promise<void> {
   let next = 0;
   let done = 0;
+  // One that fails stops the others: nobody wants the rest of a catalog without it
+  const failed = new AbortController();
+  const either = signal === undefined ? failed.signal : AbortSignal.any([signal, failed.signal]);
   const worker = async (): Promise<void> => {
     while (next < paths.length) {
       const path = paths[next] ?? '';
@@ -73,16 +76,21 @@ async function eachFile(
       // Each part of the path alone: a `#` or a `?` in a file's name is a part of the name
       const url = new URL(path.split('/').map(encodeURIComponent).join('/'), base);
       // oxlint-disable-next-line no-await-in-loop -- a few at a time, on purpose
-      const response = await fetch(url, signal === undefined ? {} : { signal });
+      const response = await fetch(url, { signal: either });
       if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
       // oxlint-disable-next-line no-await-in-loop
       await sink(path, new Uint8Array(await response.arrayBuffer()));
-      signal?.throwIfAborted();
+      either.throwIfAborted();
       done += 1;
       onProgress(done, paths.length);
     }
   };
-  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  try {
+    await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  } catch (error) {
+    failed.abort();
+    throw error;
+  }
 }
 
 export async function zipCatalog(

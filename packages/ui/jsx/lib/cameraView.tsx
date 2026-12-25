@@ -5,6 +5,7 @@ import { CameraIcon, SyncIcon, ZapIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
+import { ariaBool } from '../aria';
 import { Button, IconButton } from '../button';
 import { Icon } from '../icon';
 import { lookOf, type LookProps } from '../look';
@@ -81,7 +82,7 @@ export function CameraView(props: CameraViewProps) {
             <IconButton
               icon={<ZapIcon />}
               label={words.cameraLight}
-              aria-pressed={light}
+              aria-pressed={ariaBool(light)}
               className={cx(light && s['is-lit'])}
               onClick={() => setLight(!light)}
             />

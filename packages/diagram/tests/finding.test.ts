@@ -77,6 +77,21 @@ describe('the search', () => {
     expect(all('[role="search"]')).toEqual([]);
     expect(document.activeElement).toBe(canvas());
   });
+  test('Enter right after a letter goes on in the new list, before the next frame', async () => {
+    await open({ diagram: two });
+    canvas().focus();
+    await key('f', { ctrlKey: true });
+    await flush();
+    const field = one('[role="search"] input');
+    if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
+    field.value = 'email';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    // oxlint-disable-next-line no-await-in-loop -- one step at a time, until it is drawn
+    for (let i = 0; i < 20 && count() === ''; i += 1) await Promise.resolve();
+    expect(count()).toBe('1 of 3');
+    await key('Enter');
+    expect(count()).toBe('2 of 3');
+  });
   test('says when there is none, and its buttons go both ways', async () => {
     await open({ diagram: two });
     await click('Find a text');

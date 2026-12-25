@@ -55,7 +55,9 @@ export function useFontComments(comments: Comments<FontPlace> | undefined, given
   const words = useWords();
   const state = useComments<FontPlace>();
   const [chosen, setChosen] = useState<number | undefined>(undefined);
-  const [goTo, setGoTo] = useState<{ character: number } | undefined>(undefined);
+  // Of this font only: another one may not have the character
+  const [asked, setAsked] = useState<{ character: number; info: FontInfo } | undefined>(undefined);
+  const goTo = asked?.info === info ? asked : undefined;
   const threads = comments?.threads;
   const has = useMemo(() => new Set(info?.characters), [info]);
   const counts = useMemo(() => {
@@ -88,9 +90,9 @@ export function useFontComments(comments: Comments<FontPlace> | undefined, given
       },
       onShow: ({ place }) => {
         const code = codeIn(place);
-        if (code === undefined || !has.has(code)) return;
+        if (code === undefined || info === undefined || !has.has(code)) return;
         onShowCharacters();
-        setGoTo({ character: code });
+        setAsked({ character: code, info });
       },
       onNew: () => {
         if (isOnCharacters && chosen !== undefined) start(chosen);

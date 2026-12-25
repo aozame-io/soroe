@@ -124,8 +124,10 @@ export function VideoBar({
             ))}
           </Menu>
         )}
+        {/* They come when the video is there. Without a key, hono/jsx makes one of the button after it, and the focus is on another one */}
         {pip.can ? (
           <IconButton
+            key="picture"
             icon={<PictureInPictureIcon />}
             label={words.pictureInPicture}
             aria-pressed={pip.on ? 'true' : 'false'}
@@ -134,6 +136,7 @@ export function VideoBar({
         ) : null}
         {theater === undefined ? null : (
           <IconButton
+            key="theater"
             icon={<TheaterIcon />}
             label={words.theater}
             aria-pressed={theater ? 'true' : 'false'}
@@ -142,6 +145,7 @@ export function VideoBar({
         )}
         {full.can ? (
           <IconButton
+            key="full"
             icon={full.on ? <ShrinkIcon /> : <ExpandIcon />}
             label={full.on ? words.exitFullScreen : words.fullScreen}
             onClick={full.toggle}
