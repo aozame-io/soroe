@@ -27,6 +27,15 @@ describe('published package', () => {
     expect(pkg).not.toHaveProperty('scripts');
   });
 
+  test('every peer is optional: npm installs the others by itself', async () => {
+    const { default: pkg } = await import('../../package.json');
+    const optional = Object.keys(pkg.peerDependenciesMeta);
+    expect(Object.keys(pkg.peerDependencies).filter((name) => !optional.includes(name))).toEqual(
+      [],
+    );
+    expect(Object.values(pkg.peerDependenciesMeta).every((meta) => meta.optional)).toBe(true);
+  });
+
   test('installs no dependencies: the libraries it runs are bundled into vendor/ (scripts/vendor.ts)', () => {
     const pkg: unknown = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg).not.toHaveProperty('dependencies');
