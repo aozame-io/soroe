@@ -6,6 +6,5 @@
 # 1 行だけのダミーなら、行末に `#gitleaks:allow` で黙らせる。
 
 [extend]
-# 既定ルール（約 170 本）を丸ごと継承する。まだ使っていない提供元のキーを、
-# 将来うっかり貼ったときにも止まるようにするため。
-useDefault = true
+# 決まりは npm の @aozame/dev-tools（ほかのリポジトリと共通）。場所は、gitleaks を起こしたフォルダから数える
+path = "node_modules/@aozame/dev-tools/gitleaks.toml"

@@ -1,7 +1,7 @@
 /**
- * 整形の設定（`mise run fmt`）。決まりは packages/dev-config/oxfmt.js（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く。
+ * 整形の設定（`mise run fmt`）。決まりは npm の @aozame/dev-tools（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く。
  */
-import shared from './packages/dev-config/oxfmt';
+import shared from '@aozame/dev-tools/oxfmt';
 
 export default {
   ...shared,

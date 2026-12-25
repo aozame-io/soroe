@@ -40,7 +40,6 @@ afterEach(() => {
 const own = { detect: async () => [code('from the app', 0, 0)] };
 const said = async (options: Parameters<typeof detectorFor>[0]): Promise<string | undefined> => {
   const detector = await detectorFor(options);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- この試験の読み手は画像を見ない
   const [first] = await detector.detect({} as ImageBitmap);
   return first?.rawValue;
 };
@@ -96,7 +95,6 @@ describe('the codes in a picture', () => {
       );
       expect(close).toHaveBeenCalledTimes(2);
       // One that the app opened stays open
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 使うのは close だけ
       const given = { close } as unknown as ImageBitmap;
       await readCodes(given, { loadDetector: () => own });
       expect(close).toHaveBeenCalledTimes(2);

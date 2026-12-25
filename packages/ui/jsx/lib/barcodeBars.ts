@@ -20,7 +20,6 @@ type ProductKind = keyof typeof PRODUCT;
 const isProduct = (kind: BarcodeKind): kind is ProductKind => kind in PRODUCT;
 
 const CHARACTERS: Record<BarcodeKind, RegExp> = {
-  // oxlint-disable-next-line eslint/no-control-regex -- Code 128 holds control characters too
   code_128: /^[\0-\u007F]+$/u,
   ean_13: /^\d+$/u,
   ean_8: /^\d+$/u,

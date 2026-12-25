@@ -6,11 +6,11 @@
  * 素の knip には「未使用」に見える。増やすときは、なぜ knip から見えないのかを横に書くこと。
  * 要らなくなった入口や ignore は `--treat-config-hints-as-errors` で knip 自身が落とす。
  */
+import shared from '@aozame/dev-tools/knip';
 import type { KnipConfig } from 'knip';
 
 export default {
-  // `bun lint`（mise.toml）を knip は「lint という名前のバイナリ」と読む。実際は Bun に組み込みのリンター
-  ignoreBinaries: ['lint'],
+  ...shared,
   // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）

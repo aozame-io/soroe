@@ -47,11 +47,14 @@ export async function declared(): Promise<string[]> {
   return found.filter((dir) => dir !== undefined);
 }
 
-/** リポジトリの tsconfig.json の compilerOptions（コメントつきの JSON） */
+/** 型の検査の決まり（コメントつきの JSON）。リポジトリの tsconfig.json が extends で読むもの */
+const RULES = 'node_modules/@aozame/dev-tools/tsconfig.json';
+
+/** 型の検査の決まりの compilerOptions */
 async function compilerOptions(): Promise<Json> {
-  const parsed: unknown = Bun.JSONC.parse(await readFile('tsconfig.json', 'utf8'));
+  const parsed: unknown = Bun.JSONC.parse(await readFile(RULES, 'utf8'));
   const options = isRecord(parsed) ? parsed['compilerOptions'] : undefined;
-  if (!isRecord(options)) throw new Error('tsconfig.json: compilerOptions が読めない');
+  if (!isRecord(options)) throw new Error(`${RULES}: compilerOptions が読めない`);
   return options;
 }
 
@@ -64,7 +67,7 @@ async function emit(dirs: readonly string[]): Promise<string> {
   const files = dirs.flatMap((dir, i) =>
     entries(manifests[i]?.raw ?? {}).map((entry) => resolve(dir, entry)),
   );
-  const { paths: _paths, ...options } = await compilerOptions();
+  const options = await compilerOptions();
   const config = join(WORK, 'tsconfig.json');
   await writeFile(
     config,

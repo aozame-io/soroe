@@ -1,7 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
-  // lint の決まりは packages/dev-config/oxlint.json（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く
-  "extends": ["./packages/dev-config/oxlint.json"],
+  // lint の決まりは npm の @aozame/dev-tools（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く
+  "extends": ["./node_modules/@aozame/dev-tools/oxlint.json"],
+  // 効いていない `oxlint-disable` コメントを検出する（ルールを直したあとの消し忘れを溜めない）。extends では引き継がれない
+  "options": { "reportUnusedDisableDirectives": "error" },
+  // ループの文の禁止（共通の決まり）は、今ある分を一覧に残す形で次の PR から効かせる
+  "rules": { "no-restricted-syntax": "off" },
   // 例とテストのストーリーを、このリポジトリの lint プラグイン（packages/eslint-plugin）で見る
   "jsPlugins": ["./packages/eslint-plugin/src/index.js"],
   "ignorePatterns": [
