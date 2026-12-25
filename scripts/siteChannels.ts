@@ -70,6 +70,7 @@ async function treeOf(version: string): Promise<string> {
 await rm(out, { recursive: true, force: true });
 try {
   /* oxlint-disable no-await-in-loop -- 1 つずつ。どのビルドも同じ dist に書く */
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ。どのビルドも同じ dist に書く
   for (const channel of plan) {
     console.log(`\n■ /${channel.path} ← ${channel.version ?? 'main'}`);
     const dir = channel.version === undefined ? root : await treeOf(channel.version);
@@ -82,6 +83,7 @@ try {
   await buildApp(join(out, DIAGRAM_APP));
   if (OPEN_SOURCE.length > 0) await cp(catalogs, join(out, CATALOG_DIR), { recursive: true });
 } finally {
+  // oxlint-disable-next-line no-restricted-syntax -- `git worktree remove` は同じリポジトリの一覧を書き換えるので、並べない
   for (const dir of trees.values()) await git`git worktree remove --force ${dir}`;
   await rm(work, { recursive: true, force: true });
 }

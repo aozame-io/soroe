@@ -84,12 +84,12 @@ function idOf(
 /** Of the features that give the same ISO code, the largest has it. */
 function ownersOf(features: readonly Feature[]): Map<string, string> {
   const best = new Map<string, { own: string; size: number }>();
-  for (const feature of features) {
+  features.forEach((feature) => {
     const iso = feature.props['ISO_A2_EH'] ?? '';
     const size = feature.rings.reduce((sum, ring) => sum + sizeOf(ring), 0);
     if ((best.get(iso)?.size ?? -1) < size)
       best.set(iso, { own: feature.props['ADM0_A3'] ?? '', size });
-  }
+  });
   return new Map(Array.from(best, ([iso, { own }]) => [iso, own]));
 }
 

@@ -15,10 +15,13 @@ const version = /^bun = "(?<v>[^"]+)"/mu.exec(mise)?.groups?.['v'];
 if (version === undefined) throw new Error('bun version not found in mise.toml');
 
 const targets: [string, string, boolean][] = [];
-for (const platform of ['darwin', 'linux', 'android', 'freebsd', 'win32'])
-  for (const arch of ['x64', 'arm64'])
-    for (const musl of platform === 'linux' ? [false, true] : [false])
+['darwin', 'linux', 'android', 'freebsd', 'win32'].forEach((platform) => {
+  ['x64', 'arm64'].forEach((arch) => {
+    (platform === 'linux' ? [false, true] : [false]).forEach((musl) => {
       targets.push([platform, arch, musl]);
+    });
+  });
+});
 const names = [...new Set(targets.flatMap(([p, a, m]) => platformPackages(p, a, m)))].toSorted();
 
 const registry = (process.env['npm_config_registry'] ?? 'https://registry.npmjs.org/').replace(

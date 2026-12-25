@@ -53,15 +53,15 @@ const get = async (url: string): Promise<string> => {
 function listOf(text: string): Listed[] {
   const all: Listed[] = [];
   let group = '';
-  for (const line of text.split('\n')) {
+  text.split('\n').forEach((line) => {
     const heading = /^# group: (?<name>.+)$/u.exec(line)?.groups?.['name'];
     if (heading !== undefined) group = heading;
     const found = /^[0-9A-F ]+; fully-qualified\s+# (?<emoji>\S+) E(?<version>[\d.]+) /u.exec(
       line,
     )?.groups;
-    if (found === undefined || !(group in GROUPS)) continue;
+    if (found === undefined || !(group in GROUPS)) return;
     all.push({ emoji: found['emoji'] ?? '', group, version: found['version'] ?? '' });
-  }
+  });
   return all;
 }
 
@@ -79,14 +79,14 @@ type Entry = Listed & {
 function entriesOf(listed: Listed[]): Entry[] {
   const toned = new Map<string, Listed[]>();
   const plain: Listed[] = [];
-  for (const item of listed) {
+  listed.forEach((item) => {
     const tones = item.emoji.match(TONE);
     if (tones === null) plain.push(item);
     else if (new Set(tones).size === 1) {
       const key = bare(item.emoji.replaceAll(TONE, ''));
       toned.set(key, [...(toned.get(key) ?? []), item]);
     }
-  }
+  });
   return plain.map((item) => {
     const variants = toned.get(bare(item.emoji));
     const { emoji, group, version } = item;
@@ -98,9 +98,10 @@ function entriesOf(listed: Listed[]): Entry[] {
       (with_) => template.replaceAll(PLACE, with_) === item.emoji,
     );
     if (fill === undefined) throw new Error(`no rule for the tones of ${item.emoji}`);
-    for (const [i, tone] of TONES.entries())
+    TONES.forEach((tone, i) => {
       if (template.replaceAll(PLACE, tone) !== variants[i]?.emoji)
         throw new Error(`tones out of order: ${item.emoji}`);
+    });
     return { emoji, group, version, template, plain: fill, toneVersion: variants[0]?.version };
   });
 }

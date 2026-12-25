@@ -83,7 +83,7 @@ function prefecturesOf(features: readonly Feature[]): Prefecture[] {
     .toSorted((a, b) => (a.id < b.id ? -1 : 1));
   if (found.length !== 47) throw new Error(`${found.length} prefectures`);
   const by = new Map(found.map((one) => [one.id, one]));
-  for (const { island, from, to, at } of MOVED) {
+  MOVED.forEach(({ island, from, to, at }) => {
     const [source, target] = [by.get(from), by.get(to)];
     const index = source?.rings.findIndex((ring) => holds(ring, at)) ?? -1;
     const [ring] = index === -1 ? [] : (source?.rings.splice(index, 1) ?? []);
@@ -92,8 +92,10 @@ function prefecturesOf(features: readonly Feature[]): Prefecture[] {
         `${island} is not in ${from}: if Natural Earth moved it, take it out of MOVED`,
       );
     target.rings.push(ring);
-  }
-  for (const { rings } of found) rings.sort((a, b) => sizeOf(b) - sizeOf(a));
+  });
+  found.forEach(({ rings }) => {
+    rings.sort((a, b) => sizeOf(b) - sizeOf(a));
+  });
   return found;
 }
 

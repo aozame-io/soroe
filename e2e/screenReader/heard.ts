@@ -68,6 +68,7 @@ export const test = screenReaderTest.extend<{ heard: Heard }>({
             (els) => document.hasFocus() && els.some((el) => el === document.activeElement),
           );
         /* oxlint-disable eslint/no-await-in-loop -- キーは 1 つずつ順に押す */
+        // oxlint-disable-next-line no-restricted-syntax -- キーは 1 つずつ順に押し、届いたら抜ける
         for (let i = 0; i < MAX_KEYS; i += 1) {
           if (await isThere()) return;
           await screenReader.press(key);
@@ -102,7 +103,7 @@ export const test = screenReaderTest.extend<{ heard: Heard }>({
         }
         // ほかは待つ長さを変えられないので、時間が来るまで押し直す
         const end = Date.now() + ms;
-        /* oxlint-disable-next-line eslint/no-await-in-loop -- 1 回ずつ順に聞く */
+        // oxlint-disable-next-line no-restricted-syntax, eslint/no-await-in-loop -- 時間が来るまで、1 回ずつ順に押し直す
         while (Date.now() < end) await screenReader.press('Shift');
       },
     });

@@ -71,7 +71,10 @@ async function stamp(): Promise<string> {
     PREACT_ENTRY,
     SCREENSHOT_ENTRY,
   ];
-  for (const text of await Promise.all(files.map((file) => readFile(file)))) hash.update(text);
+  const texts = await Promise.all(files.map((file) => readFile(file)));
+  texts.forEach((text) => {
+    hash.update(text);
+  });
   return hash.digest('hex');
 }
 
@@ -118,10 +121,10 @@ async function bundle(
   });
   if (!result.success) throw new AggregateError(result.logs, entries.join(', '));
   const dirs = new Set<string>();
-  for (const input of Object.keys(result.metafile?.inputs ?? {})) {
+  Object.keys(result.metafile?.inputs ?? {}).forEach((input) => {
     const dir = packageDir(input);
     if (dir !== undefined) dirs.add(dir);
-  }
+  });
   return dirs;
 }
 

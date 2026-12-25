@@ -43,23 +43,23 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
   const report: Report = { problems: [], notices: [], current: [] };
   const files = await Array.fromAsync(new Bun.Glob('**/*.md').scan({ cwd: join(DOCS, code) }));
   const translated = new Set(files.map((file) => file.replaceAll('\\', '/')));
-  for (const page of translated) {
+  translated.forEach((page) => {
     if (!english.includes(page)) {
       report.problems.push(`docs/${code}/${page} の原文 docs/${page} が無い`);
     }
-  }
+  });
 
   const sidebars = await Promise.all(PARTS.map((part) => readSidebar(DOCS, part, code)));
   const listed = new Set(
     sidebars.flat().flatMap(({ items }) => items.map(({ link }) => link.slice(code.length + 2))),
   );
-  for (const page of listed) {
+  listed.forEach((page) => {
     if (!translated.has(page)) {
       report.problems.push(
         `docs/${code}/${partOf(page)}README.md の ${page} が docs/${code}/ に無い`,
       );
     }
-  }
+  });
   const checked = await Promise.all(
     english.map(async (page) => {
       if (!translated.has(page)) return { page, state: 'missing' } as const;
@@ -69,7 +69,7 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
       return { page, state: same ? 'current' : 'code' } as const;
     }),
   );
-  for (const { page, state } of checked) {
+  checked.forEach(({ page, state }) => {
     const path = `docs/${code}/${page}`;
     if (state === 'missing') report.notices.push(`${path} がまだ無い`);
     if (state === 'outdated') report.notices.push(`${path} の訳が古い（原文が変わった）`);
@@ -78,7 +78,7 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
     if (state !== 'missing' && !UNLISTED.has(page) && !listed.has(page)) {
       report.problems.push(`${path} が目次（docs/${code}/${partOf(page)}README.md）に無い`);
     }
-  }
+  });
   return report;
 }
 
@@ -138,16 +138,19 @@ export async function headingProblems(current: readonly string[], dist: string):
 }
 
 async function main(paths: string[]): Promise<void> {
-  for (const path of paths) {
-    const page = relative(DOCS, resolve(path)).replaceAll('\\', '/');
-    const source = translationOf(page)?.source;
-    if (source === undefined) throw new Error(`${path} は訳のページではない（docs/<言語>/…）`);
-    // oxlint-disable-next-line no-await-in-loop -- 数ページなので並べない
-    await Bun.write(join(DOCS, page), stamp(await read(source), await read(page)));
-  }
+  await Promise.all(
+    paths.map(async (path) => {
+      const page = relative(DOCS, resolve(path)).replaceAll('\\', '/');
+      const source = translationOf(page)?.source;
+      if (source === undefined) throw new Error(`${path} は訳のページではない（docs/<言語>/…）`);
+      await Bun.write(join(DOCS, page), stamp(await read(source), await read(page)));
+    }),
+  );
   if (paths.length > 0) return;
   const { problems, notices } = await inspectTranslations();
-  for (const line of [...problems, ...notices]) console.log(line);
+  [...problems, ...notices].forEach((line) => {
+    console.log(line);
+  });
   if (problems.length + notices.length === 0) console.log('訳は全部そろっている');
 }
 

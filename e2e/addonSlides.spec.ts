@@ -55,8 +55,9 @@ test.describe('addon-slides', () => {
     await expect(page.getByRole('button', { name: 'Press' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Read as a page' }).click();
+    // oxlint-disable-next-line no-restricted-syntax -- one heading after the other
     for (const name of ['A talk', 'A card that is alive', 'The end'])
-      // oxlint-disable-next-line no-await-in-loop -- one heading after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await expect(page.getByRole('heading', { name })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next slide' })).toBeHidden();
     await page.getByRole('button', { name: 'Show as slides' }).click();
@@ -144,8 +145,9 @@ test.describe('addon-slides', () => {
     // 「大きな数字」の型: 数字の段落が、見出しよりずっと大きい
     await catalog.page.keyboard.press('End');
     await expect(slide).toHaveAttribute('data-slide-layout', 'agenda');
+    // oxlint-disable-next-line no-restricted-syntax -- one slide after the other
     for (let i = 0; i < 7; i += 1)
-      // oxlint-disable-next-line no-await-in-loop -- one slide after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await page.getByRole('button', { name: 'Previous slide' }).click();
     await expect(slide).toHaveAttribute('data-slide-layout', 'number');
     const size = (name: string): Promise<number> =>

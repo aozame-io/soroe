@@ -60,9 +60,11 @@ export async function readReports(reportDir: string): Promise<ExampleReport[]> {
 /** 見る必要のあるもの（通ったもの以外）。ラベルの頭に例の名前を付ける */
 export function needLook(reports: readonly ExampleReport[]): (VisualResult & { dir: string })[] {
   const look: (VisualResult & { dir: string })[] = [];
-  for (const { example, dir, results } of reports)
-    for (const r of results)
+  reports.forEach(({ example, dir, results }) => {
+    results.forEach((r) => {
       if (r.status !== 'passed') look.push({ ...r, label: `${example} › ${r.label}`, dir });
+    });
+  });
   return look;
 }
 
@@ -75,6 +77,7 @@ async function inlined(
 ): Promise<VisualResult[]> {
   let left = budget;
   const out: VisualResult[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- 上限まで順に足す。並べると、どれを外すかが毎回変わる
   for (const { dir, ...r } of results) {
     const entries = Object.entries(r.images);
     const files = entries.map(([, path]) => Bun.file(join(dir, path)));
@@ -91,13 +94,13 @@ async function inlined(
     }
     left -= cost;
     const images: Images = {};
-    // oxlint-disable-next-line no-await-in-loop -- 上限まで順に足す。並べると、どれを外すかが毎回変わる
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const bytes = await Promise.all(files.map((file) => file.bytes()));
-    for (const [index, [kind]] of entries.entries()) {
+    entries.forEach(([kind], index) => {
       const data = bytes[index];
       if (data !== undefined && (kind === 'baseline' || kind === 'actual' || kind === 'diff'))
         images[kind] = `data:image/png;base64,${data.toBase64()}`;
-    }
+    });
     out.push({ ...r, images });
   }
   return out;

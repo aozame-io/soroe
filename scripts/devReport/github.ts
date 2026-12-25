@@ -34,9 +34,10 @@ export const api = (path: string): Promise<unknown> => (useGh ? viaGh(path) : vi
 /** per_page=100 でページを順に読む。key は、ワークフローの実行のように配列が包まれているとき */
 export async function pages(path: string, key?: string, max = 50): Promise<Json[]> {
   const out: Json[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- 次のページがあるかは、前のページを読むまで分からない
   for (let page = 1; page <= max; page += 1) {
     const sep = path.includes('?') ? '&' : '?';
-    // oxlint-disable-next-line no-await-in-loop -- 次のページがあるかは、前のページを読むまで分からない
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const got = await api(`${path}${sep}per_page=100&page=${String(page)}`);
     const rows = list(key === undefined ? got : rec(got)[key]);
     out.push(...rows);
@@ -54,11 +55,12 @@ export async function pool<T, R>(
   const out: { index: number; value: R }[] = [];
   let next = 0;
   const worker = async (): Promise<void> => {
+    // oxlint-disable-next-line no-restricted-syntax -- 1 本の働き手は、1 つずつ順に片づける
     while (next < items.length) {
       const index = next;
       next += 1;
       const item = items[index];
-      // oxlint-disable-next-line no-await-in-loop -- 1 本の働き手は、1 つずつ順に片づける
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       if (item !== undefined) out.push({ index, value: await work(item) });
     }
   };

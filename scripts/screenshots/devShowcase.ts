@@ -73,6 +73,7 @@ export async function startDevShowcase(root: string): Promise<DevShowcase> {
   };
   const deadline = Date.now() + 30_000;
   /* oxlint-disable no-await-in-loop -- 起きるまで順に確かめる */
+  // oxlint-disable-next-line no-restricted-syntax -- 起きるまで順に確かめる
   while (Date.now() < deadline) {
     const answer = await fetch(`${url}/index.json`).catch(() => undefined);
     if (answer?.ok === true) return { url, stop };

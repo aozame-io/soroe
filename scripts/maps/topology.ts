@@ -22,19 +22,22 @@ function opened(ring: Ring): Ring {
  */
 export function merged(rings: readonly Ring[]): Ring[] {
   const sides = new Map<string, { from: Corner; to: Corner }>();
-  for (const ring of rings.map(opened))
+  rings.map(opened).forEach((ring) => {
     ring.forEach((from, at) => {
       const to = ring[(at + 1) % ring.length] ?? from;
       const [a, b] = [keyOf(from), keyOf(to)];
       if (!sides.delete(`${b}|${a}`) && a !== b) sides.set(`${a}|${b}`, { from, to });
     });
+  });
   const next = new Map<string, Corner[]>();
-  for (const { from, to } of sides.values())
+  sides.forEach(({ from, to }) => {
     next.set(keyOf(from), [...(next.get(keyOf(from)) ?? []), to]);
+  });
   const result: Ring[] = [];
-  for (const { from } of sides.values()) {
+  sides.forEach(({ from }) => {
     const ring: Ring = [];
     let corner: Corner | undefined = next.has(keyOf(from)) ? from : undefined;
+    // oxlint-disable-next-line no-restricted-syntax -- 辺を 1 本たどるごとに、次の角が決まる
     while (corner !== undefined) {
       const key = keyOf(corner);
       const to: Corner | undefined = next.get(key)?.pop();
@@ -42,7 +45,7 @@ export function merged(rings: readonly Ring[]): Ring[] {
       corner = to;
     }
     if (ring.length > 2) result.push(ring);
-  }
+  });
   return result;
 }
 
@@ -91,12 +94,17 @@ export function simplified(
   { tolerance, smallest }: { tolerance: number; smallest: number },
 ): Ring[][] {
   const beside = new Map<string, Set<string>>();
-  for (const ring of shapes.flat().map(opened))
-    ring.forEach((corner, at) => {
-      const near = beside.get(keyOf(corner)) ?? new Set();
-      for (const other of [ring.at(at - 1), ring[(at + 1) % ring.length]])
-        if (other !== undefined) near.add(keyOf(other));
-      beside.set(keyOf(corner), near);
+  shapes
+    .flat()
+    .map(opened)
+    .forEach((ring) => {
+      ring.forEach((corner, at) => {
+        const near = beside.get(keyOf(corner)) ?? new Set();
+        [ring.at(at - 1), ring[(at + 1) % ring.length]].forEach((other) => {
+          if (other !== undefined) near.add(keyOf(other));
+        });
+        beside.set(keyOf(corner), near);
+      });
     });
   const isMeeting = (corner: Corner): boolean => beside.get(keyOf(corner))?.size !== 2;
 

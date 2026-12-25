@@ -199,6 +199,7 @@ test.describe('addon-export', () => {
     expect(zip.readUInt32LE(end)).toBe(0x06_05_4b_50);
     const files = new Map<string, Buffer>();
     let at = zip.readUInt32LE(end + 16);
+    // oxlint-disable-next-line no-restricted-syntax -- 次の項目の位置は、前の項目の名前の長さを読むまで分からない
     for (let i = 0; i < zip.readUInt16LE(end + 10); i += 1) {
       const nameLength = zip.readUInt16LE(at + 28);
       const local = zip.readUInt32LE(at + 42);

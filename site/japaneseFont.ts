@@ -71,11 +71,11 @@ export function pieces(css: string): { file: string; range: string }[] {
 /** 符号位置（昇順）→ `U+3042-3044,U+4e00` */
 export function unicodeRange(chars: number[]): string {
   const runs: [number, number][] = [];
-  for (const char of chars) {
+  chars.forEach((char) => {
     const last = runs.at(-1);
     if (last?.[1] === char - 1) last[1] = char;
     else runs.push([char, char]);
-  }
+  });
   return runs
     .map(([from, to]) => `U+${from.toString(16)}${from === to ? '' : `-${to.toString(16)}`}`)
     .join(',');

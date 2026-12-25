@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 const WIDTHS = [270, 400];
 
 test.describe('addon panel on the right', () => {
-  for (const width of WIDTHS) {
+  WIDTHS.forEach((width) => {
     test(`should show the controls without scrolling sideways, ${width}px wide`, async ({
       catalog,
     }) => {
@@ -29,7 +29,7 @@ test.describe('addon panel on the right', () => {
       await catalog.controlRow('label').getByTitle('Reset label').click();
       await expect(catalog.previewRoot().getByRole('button')).not.toHaveText('Changed');
     });
-  }
+  });
 
   test('should list the tabs that do not fit behind a button', async ({ catalog }) => {
     const { page } = catalog;

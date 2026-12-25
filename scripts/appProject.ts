@@ -110,6 +110,7 @@ async function check(name: string, dir: string): Promise<string | undefined> {
   const built = await run(dir, [cli, 'build', '--out', outDir]);
   if (built.code !== 0) return built.output;
   // What .env keeps for the server must not reach the browser
+  // oxlint-disable-next-line no-restricted-syntax -- 見つけたところで、残りのファイルを読まずに抜ける
   for await (const file of new Bun.Glob('**/*').scan({ cwd: outDir })) {
     const text = await Bun.file(join(outDir, file)).text();
     if (text.includes('do-not-ship')) return `${file} contains a private value of .env`;

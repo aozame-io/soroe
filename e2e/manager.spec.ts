@@ -192,7 +192,7 @@ test.describe('manager', () => {
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
     });
 
-    for (const name of ['Settings', 'Tag filters']) {
+    ['Settings', 'Tag filters'].forEach((name) => {
       test(`closes what "${name}" opened when the canvas is pressed`, async ({ catalog }) => {
         const button = catalog.page.getByRole('button', { name });
         await button.click();
@@ -201,7 +201,7 @@ test.describe('manager', () => {
         await catalog.iframe().click();
         await expect(button).toHaveAttribute('aria-expanded', 'false');
       });
-    }
+    });
 
     test('focuses the search with Ctrl+K', async ({ catalog }) => {
       await catalog.page.locator('body').press('Control+k');

@@ -20,16 +20,17 @@ const nameOf = (component: string): string => {
 const wordsOf = (comment: string): string =>
   comment.replace(/\.$/u, '').toLowerCase().split(/[,:] /u).join('|');
 
+const lineOf = ({ name, words }: ListedIcon): string => {
+  const component = name.replace(/Icon$/u, '');
+  return `${component}|${nameOf(component)}|${wordsOf(words)}`;
+};
+
 export function englishNames(icons: readonly ListedIcon[]): string {
   const groups = Map.groupBy(icons, ({ group }) => group);
   const lines: string[] = [];
-  for (const [group, inGroup] of groups) {
-    lines.push(`# ${group.toLowerCase().split(' ')[0] ?? ''}`);
-    for (const { name, words } of inGroup) {
-      const component = name.replace(/Icon$/u, '');
-      lines.push(`${component}|${nameOf(component)}|${wordsOf(words)}`);
-    }
-  }
+  groups.forEach((inGroup, group) => {
+    lines.push(`# ${group.toLowerCase().split(' ')[0] ?? ''}`, ...inGroup.map(lineOf));
+  });
   return `/**
  * The icons of the picker in their order and groups (\`# <group>\`), with the names and the search words in
  * English: \`<component without Icon>|<name>|<search word>|…\`. Written by scripts/iconNames.ts from the

@@ -135,14 +135,16 @@ async function check(
   const problems: string[] = [];
   const tool = async (name: string, args: Record<string, unknown>): Promise<string> => {
     const theirs = await mcp(name, args).catch(failed);
-    for (const [label, ours] of [
-      ['soroe tools', await own(name, args).catch(failed)],
-      ['dev /mcp', await dev(name, args).catch(failed)],
-    ] as const) {
+    (
+      [
+        ['soroe tools', await own(name, args).catch(failed)],
+        ['dev /mcp', await dev(name, args).catch(failed)],
+      ] as const
+    ).forEach(([label, ours]) => {
       const diff = difference(theirs, ours);
       if (diff !== undefined)
         problems.push(`${label} ${name} ${JSON.stringify(args)} differs, ${diff}`);
-    }
+    });
     return theirs;
   };
   const components = keys(await read('manifests/components.json'), 'components');
@@ -152,9 +154,10 @@ async function check(
   await tool('docs-show', { id: 'button' });
   await tool('docs-show-story', { storyId: 'nothing--here' });
   const list = await tool('docs-list', { withStoryIds: true });
-  for (const id of [...components, ...docs]) {
+  [...components, ...docs].forEach((id) => {
     if (!list.includes(`(${id})`)) problems.push(`docs-list leaves out ${id}`);
-  }
+  });
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つのサーバーに順に聞き、問題を一覧と同じ順に並べる
   for (const id of components) {
     const shown = await tool('docs-show', { id }).catch(failed);
     if (shown.startsWith('ERROR') || shown.includes('not found')) {
@@ -168,12 +171,14 @@ async function check(
       (m) => m.groups?.['id'] ?? '',
     );
     stories += storyIds.length;
+    // oxlint-disable-next-line no-restricted-syntax -- 同上
     for (const storyId of storyIds) {
       const story = await tool('docs-show-story', { storyId }).catch(failed);
       if (story.startsWith('ERROR') || !story.includes('```'))
         problems.push(`docs-show-story ${storyId}: ${story.slice(0, 200)}`);
     }
   }
+  // oxlint-disable-next-line no-restricted-syntax -- 同上
   for (const id of docs) {
     const page = await tool('docs-show', { id }).catch(failed);
     if (page.startsWith('ERROR') || page.includes('not found'))
@@ -255,6 +260,7 @@ try {
     throw new Error(`${STORYBOOK_MCP} has no createStorybookMcpHandler`);
 
   let failures = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- カタログは 1 つずつ。ビルドと dev サーバーを並べると CPU を取り合い、ログも混ざる
   for (const dir of catalogs) {
     const outDir = join(work, 'out', relative(repo, dir).replaceAll('/', '_'));
     await buildStatic({ cwd: dir, outDir, quiet: true });

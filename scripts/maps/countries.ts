@@ -18,13 +18,13 @@ type Shape = { id: string; region: string; names: readonly string[]; rings: Ring
 /** The features of each shape: a region of France is several of Natural Earth's departments. */
 function partsOf({ from, idOf, regionOf }: Country, features: readonly Feature[]) {
   const parts = new Map<string, { region: string; rings: Ring[][] }>();
-  for (const { props, rings } of features) {
+  features.forEach(({ props, rings }) => {
     const id = from.includes(props['iso_a2'] ?? '') ? idOf(props) : null;
-    if (id === null) continue;
+    if (id === null) return;
     const part = parts.get(id) ?? { region: regionOf?.(id, props) ?? '', rings: [] };
     part.rings.push(rings);
     parts.set(id, part);
-  }
+  });
   return parts;
 }
 

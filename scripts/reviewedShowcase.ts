@@ -79,14 +79,15 @@ export async function buildReviewedShowcase(
   await rm(dir, { recursive: true, force: true });
   try {
     await cp(from, dir, { recursive: true });
+    // oxlint-disable-next-line no-restricted-syntax -- 同じファイルを続けて書き換えることがあるので、順に読んで書く
     for (const { file, now, before } of CHANGES) {
       const source = Bun.file(join(dir, file));
-      // oxlint-disable-next-line no-await-in-loop -- 2 つだけ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const text = await source.text();
       if (!text.includes(now)) {
         throw new Error(`${file} が変わった。scripts/reviewedShowcase.ts の CHANGES も直す`);
       }
-      // oxlint-disable-next-line no-await-in-loop -- 同じファイルを続けて書き換えることがある
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await source.write(text.replace(now, () => before));
     }
     await Promise.all(ADDED.map((file) => rm(join(dir, file))));

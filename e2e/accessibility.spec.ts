@@ -128,11 +128,11 @@ const SCREENS: Record<string, Screen> = {
   'the theme page': { query: 'path=/settings/theme' },
 };
 
-for (const colorScheme of ['light', 'dark'] as const) {
+(['light', 'dark'] as const).forEach((colorScheme) => {
   test.describe(`accessibility (${colorScheme})`, () => {
     test.use({ colorScheme });
 
-    for (const [name, { query = STORY, open }] of Object.entries(SCREENS))
+    Object.entries(SCREENS).forEach(([name, { query = STORY, open }]) => {
       test(`${name} should have no WCAG 2.2 AA violation`, async ({ catalog }) => {
         if (query.startsWith(STORY)) await catalog.open('react', query);
         else {
@@ -142,6 +142,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await open?.(catalog);
         expect(await violations(catalog.page)).toEqual([]);
       });
+    });
 
     test('a story that is not there should have no WCAG 2.2 AA violation', async ({ catalog }) => {
       await catalog.page.goto(`${catalog.url('react')}/iframe.html?id=nope--gone&viewMode=story`);
@@ -177,7 +178,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await violations(catalog.page)).toEqual([]);
     });
   });
-}
+});
 
 test('the sidebar over a narrow window should have no WCAG 2.2 AA violation', async ({
   catalog,

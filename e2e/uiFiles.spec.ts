@@ -24,7 +24,7 @@ const middleOf = async (el: Locator): Promise<{ x: number; y: number }> => {
 const besideName = { position: { x: 220, y: 10 } };
 const chosen = (page: Page): Locator => page.getByRole('row', { selected: true });
 
-for (const catalog of ['ui', 'uiReact'] as const)
+(['ui', 'uiReact'] as const).forEach((catalog) => {
   test.describe(catalog === 'ui' ? 'files in Preact' : 'files in React', () => {
     test('should drag the chosen files into a folder, and bring them back', async ({ page }) => {
       await open(page, catalog, 'chosen');
@@ -174,3 +174,4 @@ for (const catalog of ['ui', 'uiReact'] as const)
       });
     });
   });
+});

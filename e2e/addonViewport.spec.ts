@@ -82,12 +82,14 @@ test.describe('addon-viewport', () => {
     await expect(catalog.iframe()).toHaveCSS('width', '818px');
   });
 
-  for (const [name, kind, size] of [
-    [/^iPhone 17 402/u, 'island', '402x874'],
-    [/^iPad Pro 11-inch \(M4/u, 'tablet', '834x1210'],
-    [/^MacBook Air 13-inch/u, 'laptop', '1470x956'],
-    [/^Full HD/u, 'monitor', '1920x1080'],
-  ] as const) {
+  (
+    [
+      [/^iPhone 17 402/u, 'island', '402x874'],
+      [/^iPad Pro 11-inch \(M4/u, 'tablet', '834x1210'],
+      [/^MacBook Air 13-inch/u, 'laptop', '1470x956'],
+      [/^Full HD/u, 'monitor', '1920x1080'],
+    ] as const
+  ).forEach(([name, kind, size]) => {
     test(`should show the whole ${kind} around a story of the same size`, async ({ catalog }) => {
       await catalog.pickTool('Viewport', name);
       await catalog.page.getByRole('button', { name: 'Device frame' }).click();
@@ -97,7 +99,7 @@ test.describe('addon-viewport', () => {
       const html = catalog.preview().locator('html');
       expect(await html.evaluate(() => `${innerWidth}x${innerHeight}`)).toBe(size);
     });
-  }
+  });
 
   test('should remember the device frame', async ({ catalog }) => {
     const { page } = catalog;

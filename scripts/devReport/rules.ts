@@ -72,14 +72,14 @@ export function itemsOf(body: string): number {
   const start = lines.findIndex((line) => /^#{1,6} .*(?:変更内容|Changes|What)/iu.test(line));
   if (start === -1) return 1;
   const level = /^#+/u.exec(lines[start] ?? '')?.[0].length ?? 1;
-  let count = 0;
-  for (const line of lines.slice(start + 1)) {
+  const rest = lines.slice(start + 1);
+  // 同じ深さか、もっと上の見出しで節が終わる
+  const end = rest.findIndex((line) => {
     const heading = /^#+(?= )/u.exec(line)?.[0];
-    // 同じ深さか、もっと上の見出しで節が終わる
-    if (heading !== undefined && heading.length <= level) break;
-    if (/^[-*] /u.test(line)) count += 1;
-  }
-  return Math.max(1, count);
+    return heading !== undefined && heading.length <= level;
+  });
+  const section = end === -1 ? rest : rest.slice(0, end);
+  return Math.max(1, section.filter((line) => /^[-*] /u.test(line)).length);
 }
 
 /** p 分位（0〜1）。間は直線でつなぐ。空なら null */

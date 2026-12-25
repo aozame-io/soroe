@@ -17,6 +17,7 @@ test.describe('keyboard', () => {
     // 空の検索欄にいる間は「最近開いた項目」が木の代わりに出る。Tab で出ると木に戻る
     await page.keyboard.press('Tab');
     const selected = page.getByRole('treeitem', { selected: true });
+    // oxlint-disable-next-line no-restricted-syntax -- 選んだ行にフォーカスが届くまで、キーを順に押す
     for (let i = 0; i < 6 && !(await selected.evaluate((el) => el.matches(':focus'))); i += 1)
       await page.keyboard.press('Tab');
     await expect(selected).toBeFocused();
@@ -106,6 +107,7 @@ test.describe('keyboard', () => {
         return ring && inside ? undefined : el.outerHTML.slice(0, 160);
       });
     const hidden: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- キーを 1 回押すごとに、フォーカスした所を見る
     for (let i = 0; i < 40; i += 1) {
       await page.keyboard.press('Tab');
       // WebKit は、フォーカスした要素を見える所まで送るのを少し後に回す。キーの直後に 1 回だけ見ると、
@@ -138,6 +140,7 @@ test.describe('keyboard', () => {
     const opener = page.getByRole('button', { name: /: Show sidebar$/u });
     await opener.press('Enter');
     await expect(page.getByRole('tree')).toBeVisible();
+    // oxlint-disable-next-line no-restricted-syntax -- キーを 1 回押すごとに、フォーカスの場所を見る
     for (let i = 0; i < 12; i += 1) {
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => document.activeElement?.closest('main') === null)).toBe(

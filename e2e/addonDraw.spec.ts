@@ -45,7 +45,7 @@ test.describe('addon-draw', () => {
     await expect(glass(catalog)).toBeVisible();
   });
 
-  for (const tool of ['Pen', 'Line', 'Arrow', 'Rectangle', 'Ellipse'])
+  ['Pen', 'Line', 'Arrow', 'Rectangle', 'Ellipse'].forEach((tool) => {
     test(`should draw with the tool ${tool}, undo, redo and erase it`, async ({ catalog }) => {
       const { keyboard } = catalog.page;
       await take(catalog, tool, tool.toLowerCase());
@@ -69,6 +69,7 @@ test.describe('addon-draw', () => {
       await press(catalog, 'Erase everything');
       await expect(shapes(catalog)).toHaveCount(0);
     });
+  });
 
   test('should not let the story see the pointer, until its turn', async ({ catalog }) => {
     await button(catalog).evaluate((el) => {

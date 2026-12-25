@@ -12,9 +12,15 @@ export function sizeOf(ring: Ring): number {
   return Math.abs(sum);
 }
 
+/** One point: two numbers of eight bytes. */
+function pointAt(shp: DataView, at: number): [number, number] {
+  return [shp.getFloat64(at, true), shp.getFloat64(at + 8, true)];
+}
+
 function shapesOf(shp: DataView): Ring[][] {
   const shapes: Ring[][] = [];
   let at = 100;
+  // oxlint-disable-next-line no-restricted-syntax -- 次の図形の位置は、前の図形の長さを読むまで分からない
   while (at < shp.byteLength) {
     const length = shp.getInt32(at + 4, false) * 2;
     const body = at + 8;
@@ -26,13 +32,8 @@ function shapesOf(shp: DataView): Ring[][] {
       const starts = Array.from({ length: parts }, (_, i) => shp.getInt32(body + 44 + i * 4, true));
       const first = body + 44 + parts * 4;
       starts.forEach((start, i) => {
-        const ring: Ring = [];
-        for (let p = start; p < (starts[i + 1] ?? points); p += 1)
-          ring.push([
-            shp.getFloat64(first + p * 16, true),
-            shp.getFloat64(first + p * 16 + 8, true),
-          ]);
-        rings.push(ring);
+        const count = (starts[i + 1] ?? points) - start;
+        rings.push(Array.from({ length: count }, (_, k) => pointAt(shp, first + (start + k) * 16)));
       });
     } else if (type !== 0) throw new Error(`a shape of type ${type}: only polygons are read`);
     shapes.push(rings);
@@ -50,6 +51,7 @@ function rowsOf(bytes: Uint8Array): Record<string, string>[] {
   ];
   const text = new TextDecoder('utf-8');
   const fields: { name: string; size: number }[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- 欄がいくつあるかは書かれておらず、終わりの印に当たるまで読む
   for (let at = 32; bytes[at] !== 0x0d; at += 32)
     fields.push({
       name: text.decode(bytes.subarray(at, at + 11)).replace(/\0.*$/u, ''),
@@ -58,13 +60,13 @@ function rowsOf(bytes: Uint8Array): Record<string, string>[] {
   return Array.from({ length: count }, (_, row) => {
     let at = headerSize + row * rowSize + 1;
     const props: Record<string, string> = {};
-    for (const { name, size } of fields) {
+    fields.forEach(({ name, size }) => {
       props[name] = text
         .decode(bytes.subarray(at, at + size))
         .replaceAll(String.fromCodePoint(0), '')
         .trim();
       at += size;
-    }
+    });
     return props;
   });
 }

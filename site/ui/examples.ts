@@ -67,18 +67,20 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
   ]);
 
   const shown = new Map<string, string>();
-  for await (const page of new Bun.Glob('ui/**/*.md').scan({ cwd: docs })) {
-    const blocks = parseBlocks(page, await Bun.file(join(docs, page)).text());
-    if (!blocks.some(({ attrs }) => attrs.has('live'))) continue;
-    for (const { attrs, body } of blocks) {
+  const pages = await Array.fromAsync(new Bun.Glob('ui/**/*.md').scan({ cwd: docs }));
+  const texts = await Promise.all(pages.map((page) => Bun.file(join(docs, page)).text()));
+  const files = pages.flatMap((page, i) => {
+    const blocks = parseBlocks(page, texts[i] ?? '');
+    if (!blocks.some(({ attrs }) => attrs.has('live'))) return [];
+    return blocks.flatMap(({ attrs, body }) => {
       const file = attrs.get('file');
-      if (file === undefined || attrs.has('project')) continue;
+      if (file === undefined || attrs.has('project')) return [];
       const path = join(temp, exampleKey(page), file);
-      // oxlint-disable-next-line no-await-in-loop -- 小さいファイルを順に書くだけ
-      await Bun.write(path, body);
       if (attrs.has('live')) shown.set(exampleKey(page, file), path);
-    }
-  }
+      return [{ path, body }];
+    });
+  });
+  await Promise.all(files.map(({ path, body }) => Bun.write(path, body)));
   const imports = [...shown].map(
     ([key, path]) => `${JSON.stringify(key)}: () => import(${JSON.stringify(path)}),`,
   );

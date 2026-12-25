@@ -103,7 +103,7 @@ export async function packagesAligned(name: string, version: string): Promise<bo
   let ok = true;
   const dirs = await packages();
   const manifests = await Promise.all(dirs.map(async (dir) => ({ dir, pkg: await manifest(dir) })));
-  for (const { dir, pkg } of manifests) {
+  manifests.forEach(({ dir, pkg }) => {
     const { version: current, peers } = pkg;
     if (current !== version) {
       annotate(
@@ -115,13 +115,13 @@ export async function packagesAligned(name: string, version: string): Promise<bo
     // semver の範囲は、同じ x.y.z のプレリリースを書いていないとプレリリースを含まない（>=0.0.1 は 0.1.0-alpha.1 を含まない）。
     // 外れていると、本体と一緒に入れるときに npm が ERESOLVE で落ちる
     const range = peers[name];
-    if (range === undefined || Bun.semver.satisfies(version, range)) continue;
+    if (range === undefined || Bun.semver.satisfies(version, range)) return;
     annotate(
       `peerDependencies の ${name}（${range}）に ${version} が入っていない。プレリリースも入る範囲を足す（例: || >=0.1.0-0）`,
       `${dir}/package.json`,
     );
     ok = false;
-  }
+  });
   return ok;
 }
 
@@ -134,11 +134,12 @@ export async function filesPresent(dirs: string[]): Promise<boolean> {
       return paths.map((path) => ({ dir, path }));
     }),
   );
-  for (const { dir, path } of missing.flat())
+  missing.flat().forEach(({ dir, path }) => {
     annotate(
       `files の ${path} が無い（生成物なら mise の postinstall で作られるはず）`,
       `${dir}/package.json`,
     );
+  });
   return missing.flat().length === 0;
 }
 
@@ -178,8 +179,9 @@ async function missingFromRegistry(dirs: string[]): Promise<string[]> {
 export async function waitForRegistry(dirs: string[]): Promise<string[]> {
   const tries = Number(process.env['RELEASE_WAIT_TRIES'] ?? '40');
   const seconds = Number(process.env['RELEASE_WAIT_SECONDS'] ?? '15');
+  // oxlint-disable-next-line no-restricted-syntax -- 間を空けて見に行く
   for (let attempt = 1; ; attempt += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 間を空けて見に行く
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const missing = await missingFromRegistry(dirs);
     if (missing.length === 0 || attempt > tries) return missing;
     console.log(

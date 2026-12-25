@@ -12,13 +12,13 @@ import { BUCKET_LABEL, BUCKET_MS, floor, short } from './time';
 function perBucket(times: readonly number[], data: Collected): Point[] {
   if (times.length === 0) return [];
   const starts = times.map((at) => floor(at, data.bucket, TZ));
-  const out: Point[] = [];
-  for (let at = Math.min(...starts); at <= Math.max(...starts); at += BUCKET_MS[data.bucket])
-    out.push({
-      label: short(at, data.bucket, TZ),
-      value: starts.filter((start) => start === at).length,
-    });
-  return out;
+  const first = Math.min(...starts);
+  const step = BUCKET_MS[data.bucket];
+  const length = Math.floor((Math.max(...starts) - first) / step) + 1;
+  return Array.from({ length }, (_, i) => first + i * step).map((at) => ({
+    label: short(at, data.bucket, TZ),
+    value: starts.filter((start) => start === at).length,
+  }));
 }
 
 export function output({ data, s, stat, grid, chart, section }: Kit): Child {

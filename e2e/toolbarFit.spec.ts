@@ -28,10 +28,11 @@ const sideways = async (page: Page): Promise<string[]> => {
   return found.flat();
 };
 
-for (const width of [320, 600, 800, 1000, 1280]) {
+[320, 600, 800, 1000, 1280].forEach((width) => {
   test(`should not scroll sideways at ${width}px`, async ({ catalog }) => {
     const { page } = catalog;
     await page.setViewportSize({ width, height: 800 });
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つの画面を順番に見る
     for (const query of [STORY, DOCS, 'path=/settings/about']) {
       /* oxlint-disable no-await-in-loop -- 1 つの画面を順番に見る */
       await page.goto(`${catalog.url('react')}/?${query}`);
@@ -45,7 +46,7 @@ for (const width of [320, 600, 800, 1000, 1280]) {
       /* oxlint-enable no-await-in-loop */
     }
   });
-}
+});
 
 test('should have the tools that do not fit behind one button', async ({ catalog }) => {
   const { page } = catalog;
@@ -91,12 +92,13 @@ test('should pick a color from the box of more tools', async ({ catalog }) => {
   await expect(catalog.moreTools()).toBeFocused();
 });
 
-for (const width of [390, 1280])
+[390, 1280].forEach((width) => {
   test(`should open the menus of tools inside the window at ${width}px`, async ({ catalog }) => {
     const { page } = catalog;
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`${catalog.url('react')}/?${STORY}`);
     await expect(catalog.previewRoot()).toBeVisible();
+    // oxlint-disable-next-line no-restricted-syntax -- 同じ画面で、メニューを 1 つずつ開く
     for (const name of ['Rendering', 'Pseudo states']) {
       const menu = page.getByRole('group', { name });
       const summary = catalog.toolbar().locator(`summary[aria-label="${name}"]`);
@@ -116,3 +118,4 @@ for (const width of [390, 1280])
       /* oxlint-enable no-await-in-loop */
     }
   });
+});

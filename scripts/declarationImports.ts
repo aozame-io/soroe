@@ -52,11 +52,11 @@ export async function withExtensions(file: string): Promise<void> {
   const relatives = [...new Set(insideSpecifiers(text).filter((s) => s.startsWith('.')))];
   const written = await Promise.all(relatives.map((specifier) => explicit(file, specifier)));
   let next = text;
-  for (const [i, specifier] of relatives.entries()) {
+  relatives.forEach((specifier, i) => {
     const to = written[i];
-    if (to === undefined || to === specifier) continue;
+    if (to === undefined || to === specifier) return;
     next = next.replaceAll(`'${specifier}'`, `'${to}'`).replaceAll(`"${specifier}"`, `"${to}"`);
-  }
+  });
   if (next !== text) await writeFile(file, next);
 }
 
@@ -66,6 +66,7 @@ function aliasResolves(dir: string, published: Json, specifier: string): Promise
   const exact = imports[specifier];
   if (isRecord(exact) && typeof exact['types'] === 'string')
     return Bun.file(join(dir, exact['types'])).exists();
+  // oxlint-disable-next-line no-restricted-syntax -- 書いた順に見て、最初に合った別名で決まる
   for (const [key, target] of Object.entries(imports)) {
     const [prefix, suffix] = key.split('*');
     if (suffix === undefined || typeof target !== 'string') continue;
@@ -155,10 +156,13 @@ export async function prune(dir: string): Promise<number> {
   const published = await publishManifestOf(dir);
   const kept = new Set<string>();
   let next = typesTargets(published['exports']).map((target) => resolve(dir, target));
+  // oxlint-disable-next-line no-restricted-syntax -- 1 段ずつたどる（段の中は同時に読む）
   while (next.length > 0) {
     const fresh = [...new Set(next)].filter((file) => !kept.has(file));
-    for (const file of fresh) kept.add(file);
-    // oxlint-disable-next-line no-await-in-loop -- 1 段ずつたどる（段の中は同時に読む）
+    fresh.forEach((file) => {
+      kept.add(file);
+    });
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const found = await Promise.all(fresh.map((file) => reads(dir, published, file)));
     next = found.flat();
   }

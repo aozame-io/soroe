@@ -56,9 +56,10 @@ export const ADDONS: Feature[] = [
       // 数字を丸で囲む
       await page.mouse.move(x + 90, y);
       await page.mouse.down();
+      // oxlint-disable-next-line no-restricted-syntax -- 1 本の線を順に引く
       for (let step = 1; step <= 40; step += 1) {
         const angle = (step / 40) * Math.PI * 2.1;
-        // oxlint-disable-next-line no-await-in-loop -- 1 本の線を順に引く
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await page.mouse.move(x + Math.cos(angle) * 90, y + Math.sin(angle) * 34);
       }
       await page.mouse.up();

@@ -43,7 +43,7 @@ test.describe('sidebar width', () => {
     expect(await sidebarWidth(page)).toBe(300);
   });
 
-  for (const width of [1280, 390]) {
+  [1280, 390].forEach((width) => {
     test(`should show the hidden sidebar from the header, ${width}px wide`, async ({ catalog }) => {
       const { page } = catalog;
       const sidebar = page.locator(part('sidebar'));
@@ -56,6 +56,7 @@ test.describe('sidebar width', () => {
       await page.setViewportSize({ width, height: 700 });
       // The choice is kept for the next pages. A narrow window starts without the sidebar
       if (width > 760) await page.locator('body').press('Alt+s');
+      // oxlint-disable-next-line no-restricted-syntax -- 1 つのページで順番に開く
       for (const [path, name] of cases) {
         /* oxlint-disable no-await-in-loop -- 1 つのページで順番に開く */
         await page.goto(`${urlOf('react', catalog.mode)}/?path=${path}`);
@@ -72,7 +73,7 @@ test.describe('sidebar width', () => {
         /* oxlint-enable no-await-in-loop */
       }
     });
-  }
+  });
 
   test('should offer a button on the edge when the toolbar is hidden', async ({ catalog }) => {
     const { page } = catalog;
@@ -165,8 +166,9 @@ test.describe('sidebar scrolling', () => {
 
   test('should not show a scrollbar on the rows of tabs', async ({ catalog }) => {
     const { page } = catalog;
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つのページで順番に開く
     for (const path of ['/settings/about', '/story/components-button--primary']) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つのページで順番に開く
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await page.goto(`${urlOf('react', catalog.mode)}/?path=${path}`);
       const tabs = page.getByRole('tablist').first();
       // oxlint-disable-next-line no-await-in-loop -- 同上

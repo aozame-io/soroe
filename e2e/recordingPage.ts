@@ -49,6 +49,7 @@ export function play(clips: Clip[]): void {
 
   const next = (step: 1 | -1): void => {
     let i = current + step;
+    // oxlint-disable-next-line no-restricted-syntax -- 落ちた録画に当たるまで、前にも後ろにも飛ばしていく
     while (failedOnly.checked && clips[i]?.failed === false) i += step;
     show(i);
   };
@@ -65,9 +66,9 @@ export function play(clips: Clip[]): void {
   });
   failedOnly.addEventListener('change', () => {
     document.body.classList.toggle('failed-only', failedOnly.checked);
-    for (const [i, button] of buttons.entries()) {
+    buttons.forEach((button, i) => {
       button.hidden = failedOnly.checked && clips[i]?.failed === false;
-    }
+    });
     if (failedOnly.checked && clips[current]?.failed === false) {
       show(clips.findIndex((clip) => clip.failed));
     }

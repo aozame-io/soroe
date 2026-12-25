@@ -76,7 +76,9 @@ function stopOn(found: readonly string[]): void {
 
 const translations = await inspectTranslations();
 stopOn([...(await problems()), ...translations.problems]);
-for (const notice of translations.notices) console.warn(notice);
+translations.notices.forEach((notice) => {
+  console.warn(notice);
+});
 
 // VitePress が dist を作り直すので、例のカタログは後から入れる
 const built = await Bun.$`bunx --bun vitepress build site`.cwd(root).nothrow();
@@ -97,6 +99,7 @@ await buildExamples(
 );
 await writeJapaneseFont(root, dist);
 await writeLlms(SITE + channel.path);
+// oxlint-disable-next-line no-restricted-syntax -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
 for (const [name, dir] of Object.entries(DEMOS)) {
   const out = join(dist, DEMO_DIR, name);
   let folders = [out];
@@ -107,6 +110,7 @@ for (const [name, dir] of Object.entries(DEMOS)) {
     const url = `${SITE}${channel.path}${DEMO_DIR}/${name}/`;
     folders = await buildReviewedShowcase(root, out, isPublished ? url : '');
   } else await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${out}`.cwd(root);
+  // oxlint-disable-next-line no-restricted-syntax -- 同上
   for (const catalog of folders) await linkJapaneseFont(catalog, base);
   /* oxlint-enable no-await-in-loop */
 }

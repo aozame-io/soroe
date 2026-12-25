@@ -274,7 +274,7 @@ try {
   const base = served ?? `http://localhost:${String(server.port)}`;
   const capturing = createCapture(browser, base, root);
   capture = capturing;
-  /* oxlint-disable no-await-in-loop -- 1 枚ずつ撮る（並べると描画の待ちが揺れる） */
+  /* oxlint-disable no-await-in-loop, no-restricted-syntax -- 1 枚ずつ撮る（並べると描画の待ちが揺れる） */
   for (const shot of shots) await take(browser, base, shot);
   for (const feature of features) {
     for (const locale of locales) {
@@ -287,7 +287,7 @@ try {
       await attempt(`${video.name} (${locale})`, () => record(browser, base, video, root, locale));
     }
   }
-  /* oxlint-enable no-await-in-loop */
+  /* oxlint-enable no-await-in-loop, no-restricted-syntax */
   await server.stop(true);
   if (failed.length > 0) {
     console.error(`撮れなかった画像: ${failed.join(', ')}`);
