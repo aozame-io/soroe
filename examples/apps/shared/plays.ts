@@ -11,10 +11,10 @@ type Ctx = {
 };
 
 function all(root: ParentNode, sel: string, out: HTMLElement[] = []): HTMLElement[] {
-  for (const el of root.querySelectorAll<HTMLElement>('*')) {
+  root.querySelectorAll<HTMLElement>('*').forEach((el) => {
     if (el.matches(sel)) out.push(el);
     if (el.shadowRoot) all(el.shadowRoot, sel, out);
-  }
+  });
   return out;
 }
 const $$ = (root: ParentNode, sel: string) => all(root, sel);

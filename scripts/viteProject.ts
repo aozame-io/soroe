@@ -103,8 +103,9 @@ async function check(at: Case, index: number, soroe: string): Promise<string | u
     [process.execPath, join(dir, 'node_modules/@soroe/soroe/src/cli.ts'), 'test'],
     ...(at.vitest ? [['node', join(dir, 'node_modules/vitest/vitest.mjs'), 'run']] : []),
   ];
+  // oxlint-disable-next-line no-restricted-syntax -- 前のコマンドが済んでから次を動かす
   for (const command of commands) {
-    // oxlint-disable-next-line no-await-in-loop -- 前のコマンドが済んでから次を動かす
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const { code, output } = await run(dir, command);
     if (code !== 0) return output;
   }

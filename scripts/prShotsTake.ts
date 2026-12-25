@@ -39,8 +39,9 @@ async function serve(root: string, catalog: string, out: string, port: number): 
   });
   const url = `http://localhost:${String(port)}`;
   const until = Date.now() + READY_MS;
+  // oxlint-disable-next-line no-restricted-syntax -- 立ち上がるまで順に確かめる
   while (Date.now() < until) {
-    // oxlint-disable-next-line no-await-in-loop -- 立ち上がるまで順に確かめる
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const ok = await fetch(url).then(
       (r) => r.ok,
       () => false,
@@ -84,8 +85,9 @@ async function take(
     await page.goto(base + shot.path, { waitUntil: 'networkidle' });
     // 中のフレーム（preview）が描き終わるのを少し待つ
     await page.waitForTimeout(500);
+    // oxlint-disable-next-line no-restricted-syntax -- 操作は書いた順に
     for (const step of shot.steps) {
-      // oxlint-disable-next-line no-await-in-loop -- 操作は書いた順に
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await act(page, step);
       // oxlint-disable-next-line no-await-in-loop -- 同上
       await page.waitForTimeout(300);
@@ -121,26 +123,30 @@ export async function main([baseArg, headArg, outArg]: readonly string[]): Promi
   const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
   let port = 6400;
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- カタログは 1 つずつ。ビルドを並べると遅く、ログも混ざる
     for (const catalog of new Set(shots.map((s) => s.catalog))) {
+      // oxlint-disable-next-line no-restricted-syntax -- ビルドは 1 つずつ（並べると遅く、ログも混ざる）
       for (const side of ['before', 'after'] as const) {
         port += 1;
         const mine = results.flatMap((r, i) => (r.catalog === catalog ? [{ r, i }] : []));
         let served: Served | undefined;
         try {
-          // oxlint-disable-next-line no-await-in-loop -- ビルドは 1 つずつ（並べると遅く、ログも混ざる）
+          // oxlint-disable-next-line no-await-in-loop -- 同上
           served = await serve(roots[side], catalog, join(out, `build-${String(port)}`), port);
+          // oxlint-disable-next-line no-restricted-syntax -- 同じページを順に撮る
           for (const { r, i } of mine) {
             const file = `${side}-${String(i + 1)}.png`;
-            // oxlint-disable-next-line no-await-in-loop -- 同じページを順に撮る
+            // oxlint-disable-next-line no-await-in-loop -- 同上
             const video = await take(browser, served.url, r, join(out, file));
             r[side] = file;
             if (video !== undefined) r[side === 'before' ? 'videoBefore' : 'videoAfter'] = video;
           }
         } catch (error) {
           const word = side === 'before' ? '変更前' : '変更後';
-          for (const { r } of mine)
+          mine.forEach(({ r }) => {
             if (r[side] === undefined)
               r.note = [r.note, `${word}: ${message(error)}`].filter(Boolean).join(' / ');
+          });
         } finally {
           served?.stop();
         }

@@ -130,20 +130,20 @@ function fallbacks(component: ts.FunctionDeclaration): Map<string, string> {
   const found = new Map<string, string>();
   const read = (pattern: ts.Node | undefined): void => {
     if (pattern === undefined || !ts.isObjectBindingPattern(pattern)) return;
-    for (const { propertyName, name, initializer } of pattern.elements) {
+    pattern.elements.forEach(({ propertyName, name, initializer }) => {
       if (initializer !== undefined && LITERAL.test(initializer.getText())) {
         found.set((propertyName ?? name).getText(), initializer.getText());
       }
-    }
+    });
   };
   read(component.parameters[0]?.name);
-  for (const statement of component.body?.statements ?? []) {
-    if (!ts.isVariableStatement(statement)) continue;
-    for (const { name, initializer } of statement.declarationList.declarations) {
+  component.body?.statements.forEach((statement) => {
+    if (!ts.isVariableStatement(statement)) return;
+    statement.declarationList.declarations.forEach(({ name, initializer }) => {
       if (initializer !== undefined && ['props', 'rest'].includes(initializer.getText()))
         read(name);
-    }
-  }
+    });
+  });
   return found;
 }
 
@@ -173,11 +173,11 @@ export function describeUi(): Map<string, Described> {
 
   const described = new Map<string, Described>();
   const names = new Set(all.map(({ name }) => name.replace(/<.*/u, '')));
-  for (const exported of all) {
+  all.forEach((exported) => {
     const symbol =
       (exported.flags & ts.SymbolFlags.Alias) === 0 ? exported : checker.getAliasedSymbol(exported);
     const declaration = symbol.declarations?.[0];
-    if (declaration === undefined) continue;
+    if (declaration === undefined) return;
     let type: ts.TypeNode | undefined;
     let defaults = new Map<string, string>();
     if (ts.isFunctionDeclaration(declaration)) {
@@ -203,6 +203,6 @@ export function describeUi(): Map<string, Described> {
       props,
       element: type === undefined ? undefined : elementOf(type, checker),
     });
-  }
+  });
   return described;
 }

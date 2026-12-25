@@ -201,11 +201,13 @@ try {
   await cp(join(root, 'bench/oss/wcdeps.bun.lock'), join(tools, 'bun.lock'));
   await run([process.execPath, 'install', '--frozen-lockfile', '--ignore-scripts'], tools);
   /* oxlint-disable no-await-in-loop -- 1 つずつ。並べると CPU とネットワークを取り合い、ログも混ざる */
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ。並べると CPU とネットワークを取り合い、ログも混ざる
   for (const source of new Set(catalogs.map((catalog) => catalog.source))) {
     const install = INSTALL[source];
     if (install === undefined) throw new Error(`${source} の依存の入れ方が無い`);
     const repo = await checkout(source, work);
     await run(install.command, join(repo, install.cwd));
+    // oxlint-disable-next-line no-restricted-syntax -- 同上
     for (const catalog of catalogs) if (catalog.source === source) await build(catalog, repo);
   }
 } finally {

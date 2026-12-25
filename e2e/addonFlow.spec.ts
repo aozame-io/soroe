@@ -28,6 +28,7 @@ test.describe('addon-flow', () => {
     const opacity = (text: string) =>
       page.getByText(text, { exact: true }).evaluate((el) => {
         let seen = 1;
+        // oxlint-disable-next-line no-restricted-syntax -- climbs from the element to the root: there is no list of its ancestors
         for (let e: Element | null = el; e !== null; e = e.parentElement)
           seen *= Number(getComputedStyle(e).opacity);
         return seen;
@@ -48,12 +49,13 @@ test.describe('addon-flow', () => {
       'Screen 2 to Counted To Two: Clicks: 1',
     ]);
     // Each box stops where its screen was seen
+    // oxlint-disable-next-line no-restricted-syntax -- one box after the other
     for (const [name, count] of [
       ['Start', '0'],
       ['Screen 2', '1'],
       ['Counted To Two', '2'],
     ])
-      // oxlint-disable-next-line no-await-in-loop -- one box after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await expect(
         flow.frameLocator(`iframe[title="${String(name)}"]`).getByRole('button'),
       ).toHaveText(`Clicks: ${String(count)}`);

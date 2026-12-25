@@ -49,14 +49,14 @@ async function runs(event: 'push' | 'pull_request', branch: string): Promise<Run
 
 function redSpans(mainCi: readonly Run[]): Red[] {
   const out: Red[] = [];
-  let from: number | null = null;
-  for (const run of mainCi) {
+  let from = null as number | null;
+  mainCi.forEach((run) => {
     if (run.conclusion === 'failure') from ??= run.end;
     else if (run.conclusion === 'success' && from !== null && run.end > from) {
       out.push({ from, minutes: minutes(from, run.end) });
       from = null;
     }
-  }
+  });
   if (from !== null) out.push({ from, minutes: null });
   return out;
 }
@@ -66,18 +66,18 @@ function judge(prs: Pr[], mainCi: readonly Run[], prCi: readonly Run[], releases
   const prOf = new Map(prs.flatMap((pr) => pr.shas.map((sha) => [sha, pr] as const)));
   const decided = (run: Run): boolean =>
     run.conclusion === 'failure' || run.conclusion === 'success';
-  for (const run of prCi.filter(decided)) {
+  prCi.filter(decided).forEach((run) => {
     const pr = prOf.get(run.sha);
     if (pr !== undefined) pr.ciFails = (pr.ciFails ?? 0) + (run.conclusion === 'failure' ? 1 : 0);
-  }
+  });
   const failed = new Set(mainCi.filter((run) => run.conclusion === 'failure').map((r) => r.sha));
   const ran = new Set(mainCi.filter(decided).map((run) => run.sha));
-  for (const pr of prs) {
+  prs.forEach((pr) => {
     const { merged } = pr;
-    if (merged === null) continue;
+    if (merged === null) return;
     if (ran.has(pr.mergeSha)) pr.brokeMain = failed.has(pr.mergeSha);
     pr.release = releases.find((at) => at >= merged) ?? null;
-  }
+  });
 }
 
 async function git(dir: string, args: readonly string[]): Promise<string> {
@@ -91,13 +91,13 @@ async function git(dir: string, args: readonly string[]): Promise<string> {
 async function sizeOf(clone: string): Promise<Size[]> {
   const size = new Map(categoryNames().map((category) => [category, { files: 0, lines: 0 }]));
   const counts = await git(clone, ['grep', '-I', '-c', '', 'HEAD', '--', '.']);
-  for (const line of counts.split('\n')) {
+  counts.split('\n').forEach((line) => {
     const found = /^HEAD:(?<path>.*):(?<count>\d+)$/u.exec(line)?.groups;
     const row = size.get(categoryOf(found?.['path'] ?? ''));
-    if (found === undefined || row === undefined) continue;
+    if (found === undefined || row === undefined) return;
     row.files += 1;
     row.lines += Number(found['count']);
-  }
+  });
   return [...size].map(([category, row]) => ({ category, files: row.files, lines: row.lines }));
 }
 
@@ -105,15 +105,16 @@ function growthOf(prs: readonly Pr[], bucket: Bucket, now: number): Collected['g
   const merged = prs.flatMap((pr) => (pr.merged === null ? [] : [{ at: pr.merged, pr }]));
   const first = merged.toSorted((a, b) => a.at - b.at)[0];
   if (first === undefined) return [];
-  const out: Collected['growth'] = [];
   let lines = 0;
-  for (let at = floor(first.at, bucket, TZ); at <= now; at += BUCKET_MS[bucket]) {
-    const end = at + BUCKET_MS[bucket];
-    for (const { pr } of merged.filter((row) => row.at >= at && row.at < end))
-      lines += pr.netAdditions - pr.netDeletions;
-    out.push({ at, lines });
-  }
-  return out;
+  const start = floor(first.at, bucket, TZ);
+  const length = Math.max(0, Math.floor((now - start) / BUCKET_MS[bucket]) + 1);
+  return Array.from({ length }, (_, i) => {
+    const at = start + i * BUCKET_MS[bucket];
+    lines += merged
+      .filter((row) => row.at >= at && row.at < at + BUCKET_MS[bucket])
+      .reduce((sum, { pr }) => sum + pr.netAdditions - pr.netDeletions, 0);
+    return { at, lines };
+  });
 }
 
 function modelOf(commit: Json): string {

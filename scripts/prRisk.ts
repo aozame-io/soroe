@@ -118,10 +118,10 @@ export const uncounted = (file: string): boolean =>
 export function scoreItem(item: Item, sizes: Lines = new Map()): Scored {
   let impact = 0;
   let who = 'ファイルなし';
-  for (const file of item.files) {
+  item.files.forEach((file) => {
     const [score, where] = impactOf(file);
     if (score > impact) [impact, who] = [score, where];
-  }
+  });
   const lines = item.files.reduce(
     (sum, file) => sum + (uncounted(file) ? 0 : (sizes.get(file) ?? 0)),
     0,
@@ -240,11 +240,11 @@ export function riskJson(items: readonly Item[], sizes: Lines = new Map()): stri
 /** `git diff --numstat` の出力を、ファイルごとの行数にする（バイナリーは 0 行） */
 export function parseNumstat(out: string): Map<string, number> {
   const sizes = new Map<string, number>();
-  for (const line of out.split('\n')) {
+  out.split('\n').forEach((line) => {
     const [added, deleted, ...name] = line.split('\t');
-    if (added === undefined || deleted === undefined || name.length === 0) continue;
+    if (added === undefined || deleted === undefined || name.length === 0) return;
     sizes.set(name.join('\t'), (Number(added) || 0) + (Number(deleted) || 0));
-  }
+  });
   return sizes;
 }
 

@@ -55,27 +55,27 @@ export function joinAtSeam(rings: readonly Ring[]): Ring[] {
   const east: Turned[] = [];
   const west: Turned[] = [];
   const rest: Ring[] = [];
-  for (const ring of rings) {
+  rings.forEach((ring) => {
     if (ring.some(([, y]) => y <= -89.99)) {
       rest.push(aroundPole(ring));
-      continue;
+      return;
     }
     const [e, w] = [turned(ring, EDGE), turned(ring, -EDGE)];
     if (e !== null) east.push(e);
     else if (w === null) rest.push(ring);
     else west.push(w);
-  }
-  for (const a of east) {
+  });
+  east.forEach((a) => {
     const [top, bottom] = [a.ring.at(-a.run), a.ring.at(-1)];
     const at = top === undefined || bottom === undefined ? -1 : west.findIndex((b) => meets(a, b));
     const b = west[at];
     if (b === undefined || top === undefined || bottom === undefined) {
       rest.push(a.ring);
-      continue;
+      return;
     }
     west.splice(at, 1);
     // Along a, across at its first corner on the meridian, along b, and back at the last
     rest.push([...a.ring.slice(0, -a.run), top, ...b.ring.slice(0, -b.run), bottom]);
-  }
+  });
   return [...rest, ...west.map(({ ring }) => ring)];
 }

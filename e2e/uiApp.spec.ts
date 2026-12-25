@@ -29,7 +29,7 @@ const askToRemove = async (page: Page, name: string): Promise<void> => {
   await page.getByRole('menuitem', { name: 'Remove…' }).click();
 };
 
-for (const catalog of ['ui', 'uiReact'] as const)
+(['ui', 'uiReact'] as const).forEach((catalog) => {
   test.describe(catalog === 'ui' ? 'an app in Preact' : 'an app in React', () => {
     test.beforeEach(({ page }) => open(page, catalog));
 
@@ -204,6 +204,7 @@ for (const catalog of ['ui', 'uiReact'] as const)
       });
     });
   });
+});
 
 /** Starts what holds the whole page in a story of BusyArea. */
 const pay = async (page: Page, catalog: 'ui' | 'uiReact', story: string): Promise<Locator> => {
@@ -217,7 +218,7 @@ const pay = async (page: Page, catalog: 'ui' | 'uiReact', story: string): Promis
   return dialog;
 };
 
-for (const catalog of ['ui', 'uiReact'] as const)
+(['ui', 'uiReact'] as const).forEach((catalog) => {
   test.describe(`the whole page held by a BusyArea, in ${catalog === 'ui' ? 'Preact' : 'React'}`, () => {
     test('should stay when Escape is pressed again and again', async ({ page }) => {
       const dialog = await pay(page, catalog, 'whole-window-locked');
@@ -225,12 +226,14 @@ for (const catalog of ['ui', 'uiReact'] as const)
       // the third press, and what is behind it works again
       const closed = await dialog.evaluateHandle((el) => {
         const seen: string[] = [];
-        for (const type of ['cancel', 'close'])
+        ['cancel', 'close'].forEach((type) => {
           el.addEventListener(type, (e) => void seen.push(e.type));
+        });
         return seen;
       });
+      // oxlint-disable-next-line no-restricted-syntax -- 続けて押すことを試している
       for (let i = 0; i < 5; i += 1) {
-        // oxlint-disable-next-line no-await-in-loop -- 続けて押すことを試している
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await page.keyboard.press('Escape');
         // oxlint-disable-next-line no-await-in-loop -- 同上
         await expect(dialog).toBeVisible();
@@ -256,3 +259,4 @@ for (const catalog of ['ui', 'uiReact'] as const)
       await expect(page.getByRole('button', { name: 'Pay' })).toBeFocused();
     });
   });
+});

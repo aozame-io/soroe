@@ -44,6 +44,7 @@ async function check(version: string): Promise<string | undefined> {
   const outDir = join(dir, 'out');
   const built = await run(dir, [cli, 'build', '--out', outDir]);
   if (built.code !== 0) return built.output;
+  // oxlint-disable-next-line no-restricted-syntax -- 見つけたところで、残りのファイルを読まずに抜ける
   for await (const name of new Bun.Glob('**/*').scan({ cwd: outDir })) {
     const text = await Bun.file(join(outDir, name)).text();
     if (text.includes('do-not-ship')) return `${name} contains a private runtimeConfig value`;

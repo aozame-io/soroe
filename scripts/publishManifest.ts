@@ -90,9 +90,8 @@ export function publishManifest(raw: Json, has: (declaration: string) => boolean
 export async function publishManifestOf(dir: string): Promise<Json> {
   const raw: unknown = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
   if (!isRecord(raw)) throw new Error(`${join(dir, 'package.json')}: オブジェクトではない`);
-  const found = new Set<string>();
-  const glob = new Bun.Glob(`${TYPES_DIR}/**/*.d.ts`);
-  for await (const path of glob.scan({ cwd: dir })) found.add(`./${path}`);
+  const paths = await Array.fromAsync(new Bun.Glob(`${TYPES_DIR}/**/*.d.ts`).scan({ cwd: dir }));
+  const found = new Set(paths.map((path) => `./${path}`));
   return publishManifest(raw, (declaration) => found.has(declaration));
 }
 

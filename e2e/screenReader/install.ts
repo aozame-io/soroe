@@ -39,7 +39,9 @@ if (!['win32', 'darwin', 'linux'].includes(process.platform))
 
 if (changes !== undefined) {
   console.error('この用意は、この OS に次の変更を加えます:\n');
-  for (const change of changes) console.error(`  - ${change}`);
+  changes.forEach((change) => {
+    console.error(`  - ${change}`);
+  });
   console.error(
     '\n詳しくは https://www.guidepup.dev/docs/guides/manual-voiceover-setup と node_modules/@guidepup/setup',
   );

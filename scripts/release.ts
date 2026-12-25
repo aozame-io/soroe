@@ -150,6 +150,7 @@ async function bump(how: string | undefined): Promise<number> {
     console.error(`${how} で上げられる版が無い（決まりは docs/RELEASE.md の「版の上げ方」）`);
     return 2;
   }
+  // oxlint-disable-next-line no-restricted-syntax -- `npm version` を 1 つずつ動かす。落ちたら、そこから先の版を書き換えない
   for (const dir of await versioned()) {
     await npmVersion([next, '--allow-same-version'], dir);
     await syncSourceVersion(dir, next);
@@ -198,7 +199,7 @@ async function publishAll(): Promise<boolean> {
   // npm は非公開リポジトリからの provenance を受け付けず、付けると公開ごと落ちるので、公開リポジトリのときだけ付ける
   // （REPO_PRIVATE は release.yml が渡す。Trusted Publishing なら公開リポジトリでは付けなくても自動で付く）
   const provenance = process.env['REPO_PRIVATE'] === 'false' ? ['--provenance'] : [];
-  // 本体が先（ほかのパッケージが peer で本体を指すため）
+  // oxlint-disable-next-line no-restricted-syntax -- 本体が先（ほかのパッケージが peer で本体を指すため）。前のものが公開できてから次を出す
   for (const dir of dirs) {
     const pkg = await manifest(dir);
     if ((await registryStatus(dir)) === 200) {
@@ -223,6 +224,7 @@ async function publishAll(): Promise<boolean> {
 }
 
 async function retag(): Promise<boolean> {
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ寄せ、npm に見えない版があればそこで止める
   for (const dir of await packages()) {
     const { name, version } = await manifest(dir);
     const moved = tagsToMove(await distTags(name), version);
@@ -232,6 +234,7 @@ async function retag(): Promise<boolean> {
       annotate(`${name}@${version} が npm に見えないので、${moved.join('・')} を寄せられない`);
       return false;
     }
+    // oxlint-disable-next-line no-restricted-syntax -- 同じパッケージの dist-tag を、順に書き換える
     for (const tag of moved) {
       console.log(`${name}: ${tag} を ${version} に寄せる`);
       // Trusted Publishing では、信頼の設定で「npm dist-tag を許可」にしておく（npm 11.21.0 以上）

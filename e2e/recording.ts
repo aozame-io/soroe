@@ -24,7 +24,7 @@ export default class RecordingReporter implements Reporter {
     const videos = result.attachments.flatMap((a) =>
       a.name === 'video' && a.path !== undefined ? [a.path] : [],
     );
-    for (const [i, from] of videos.entries()) {
+    videos.forEach((from, i) => {
       const nth = videos.length > 1 ? `（画面 ${String(i + 1)}）` : '';
       this.recorded.push({
         file,
@@ -36,7 +36,7 @@ export default class RecordingReporter implements Reporter {
         },
         from,
       });
-    }
+    });
   }
 
   async onEnd(): Promise<void> {

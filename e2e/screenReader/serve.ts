@@ -29,5 +29,7 @@ const preview = Bun.spawn(
   [...cli, 'preview', '--cwd', cwd, '-o', out, '-p', String(SR_PORTS[catalog])],
   { cwd: root, stdout: 'inherit', stderr: 'inherit' },
 );
-for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => preview.kill());
+(['SIGINT', 'SIGTERM'] as const).forEach((signal) => {
+  process.on(signal, () => preview.kill());
+});
 process.exitCode = await preview.exited;

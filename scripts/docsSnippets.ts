@@ -44,22 +44,20 @@ export function parseBlocks(page: string, text: string): Snippet[] {
   const blocks: Snippet[] = [];
   const lines = text.split('\n');
   let open: { fence: string; block: Block; body: string[] } | undefined;
-  for (const [i, line] of lines.entries()) {
+  lines.forEach((line, i) => {
     if (open === undefined) {
       const start = /^(\s*)(`{3,}|~{3,})\s*(\S*)\s*(.*)$/u.exec(line);
-      if (start === null) continue;
-      const attrs = new Map<string, string>();
-      for (const word of (start[4] ?? '').split(/\s+/u).filter(Boolean)) {
-        const eq = word.indexOf('=');
-        if (eq === -1) attrs.set(word, '');
-        else attrs.set(word.slice(0, eq), word.slice(eq + 1));
-      }
+      if (start === null) return;
+      const words = [...(start[4] ?? '').matchAll(/([^\s=]*)(?:=(\S*))?/gu)].filter(
+        ([w]) => w !== '',
+      );
+      const attrs = new Map(words.map(([, key = '', value = '']) => [key, value]));
       open = {
         fence: start[2] ?? '```',
         block: { page, line: i + 1, lang: start[3] ?? '', attrs },
         body: [],
       };
-      continue;
+      return;
     }
     if (
       line.trim().startsWith(open.fence) &&
@@ -67,10 +65,10 @@ export function parseBlocks(page: string, text: string): Snippet[] {
     ) {
       blocks.push({ ...open.block, body: `${open.body.join('\n')}\n` });
       open = undefined;
-      continue;
+      return;
     }
     open.body.push(line);
-  }
+  });
   return blocks;
 }
 
@@ -102,35 +100,35 @@ async function run(cmd: string[], cwd = ROOT): Promise<boolean> {
 }
 
 async function main(): Promise<number> {
-  const pages: string[] = [];
-  for await (const file of new Bun.Glob('**/*.md').scan({ cwd: DOCS })) {
-    if (file.startsWith('_fixture/') || file.startsWith('.snippets/')) continue;
+  const files = await Array.fromAsync(new Bun.Glob('**/*.md').scan({ cwd: DOCS }));
+  const pages = files
+    .filter((file) => !file.startsWith('_fixture/') && !file.startsWith('.snippets/'))
     // 訳のサンプルは原文と同じもの（scripts/site.ts が見る）なので、原文の分だけ確かめる
-    if (translationOf(file) !== undefined) continue;
-    pages.push(join(DOCS, file));
-  }
-  pages.sort();
+    .filter((file) => translationOf(file) === undefined)
+    .map((file) => join(DOCS, file))
+    .toSorted();
 
   const problems: string[] = [];
   const projects = new Map<string, Snippet[]>();
   let unchecked = 0;
-  for (const page of pages) {
-    for (const block of parseBlocks(page, await Bun.file(page).text())) {
+  const texts = await Promise.all(pages.map((page) => Bun.file(page).text()));
+  pages.forEach((page, i) => {
+    parseBlocks(page, texts[i] ?? '').forEach((block) => {
       const file = block.attrs.get('file');
       if (file === undefined) {
         if (CODE.has(block.lang)) {
           if (block.attrs.has('nocheck')) unchecked += 1;
           else problems.push(`${where(block)}: ${block.lang} block without file=… or nocheck`);
         }
-        continue;
+        return;
       }
       if (file === '' || file.startsWith('/') || file.split('/').includes('..')) {
         problems.push(`${where(block)}: file= must be a relative path inside the project`);
-        continue;
+        return;
       }
       const slug = relative(DOCS, page).replace(/\.md$/u, '').replaceAll('/', '__');
       // project=a,b writes the block to several projects; `main` is the page's default one
-      for (const project of (block.attrs.get('project') ?? 'main').split(',')) {
+      (block.attrs.get('project') ?? 'main').split(',').forEach((project) => {
         const key = project === 'main' ? slug : `${slug}--${project}`;
         const list = projects.get(key) ?? [];
         if (list.some((s) => s.attrs.get('file') === file)) {
@@ -138,11 +136,11 @@ async function main(): Promise<number> {
         }
         list.push(block);
         projects.set(key, list);
-      }
-    }
-  }
+      });
+    });
+  });
   if (problems.length > 0) {
-    for (const p of problems) console.error(p);
+    console.error(problems.join('\n'));
     return 1;
   }
 
@@ -209,12 +207,14 @@ async function main(): Promise<number> {
     const { packDiagram } = await import('../packages/diagram/pack');
     await packDiagram(join(OUT, 'node_modules/@soroe/diagram'));
   }
+  // oxlint-disable-next-line no-restricted-syntax -- プロジェクトは多く、並べると写すファイルで詰まるので 1 つずつ作る
   for (const [key, snippets] of projects) {
     const dir = join(OUT, key);
     await cp(FIXTURE, dir, { recursive: true });
     await rm(join(dir, 'README.md'));
     await Bun.write(join(dir, 'package.json'), Bun.file(join(FIXTURE, 'package.fixture.json')));
     await rm(join(dir, 'package.fixture.json'));
+    // oxlint-disable-next-line no-restricted-syntax -- 同じ file= の後のブロックが前を上書きするので、書いた順に置く
     for (const s of snippets) {
       const target = join(dir, s.attrs.get('file') ?? '');
       await mkdir(dirname(target), { recursive: true });
@@ -275,6 +275,7 @@ async function main(): Promise<number> {
   if (!(await run(['bun', 'check', '--no-script', '-p', OUT]))) return 1;
 
   let failed = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつビルドする。並べると CPU を取り合い、ログも混ざる
   for (const key of projects.keys()) {
     const dir = join(OUT, key);
     const cmd = runTests

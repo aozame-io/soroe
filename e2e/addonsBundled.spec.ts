@@ -226,8 +226,9 @@ test('msw: should still answer after the catalog is reloaded again and again', a
   const name = catalog.previewRoot().getByRole('heading', { name: 'Aoki Sato' });
   await expect(name).toBeVisible();
   // The page before has its worker unregister itself while this one starts: a race, lost in about half
+  // oxlint-disable-next-line no-restricted-syntax -- 同じページを続けて読み直す試験
   for (let i = 0; i < 6; i += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 同じページを続けて読み直す試験
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await catalog.page.reload();
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await expect(name).toBeVisible();
@@ -243,10 +244,11 @@ test('msw: should answer in two canvases that start at once, also after a reload
     canvas.getByRole('heading', { name: 'Aoki Sato' }),
   );
   // They share one worker: starting it for one must not take it away from the other
+  // oxlint-disable-next-line no-restricted-syntax -- 同じページを続けて読み直す試験
   for (let i = 0; i < 4; i += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 同じページを続けて読み直す試験
-    if (i > 0) await page.reload();
     // oxlint-disable-next-line no-await-in-loop -- 同上
+    if (i > 0) await page.reload();
+    // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 1 回の読み直しごとに、両方が出るのを待つ
     for (const name of both) await expect(name).toBeVisible();
   }
 });

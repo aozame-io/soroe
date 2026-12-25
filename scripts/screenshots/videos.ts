@@ -91,6 +91,7 @@ function createHand(page: Page): Hand {
   const glide = async (to: { x: number; y: number }, pace = 14): Promise<void> => {
     const steps = Math.max(8, Math.round(Math.hypot(to.x - at.x, to.y - at.y) / pace));
     /* oxlint-disable no-await-in-loop -- 1 こまずつ動かす */
+    // oxlint-disable-next-line no-restricted-syntax -- 1 こまずつ動かす
     for (let step = 1; step <= steps; step += 1) {
       // 出だしと止まり際をゆっくりにする
       const eased = (1 - Math.cos((step / steps) * Math.PI)) / 2;
@@ -124,7 +125,7 @@ function createHand(page: Page): Hand {
       if (first === undefined) return;
       await glide(first);
       await page.mouse.down();
-      // oxlint-disable-next-line no-await-in-loop -- 順にたどる
+      // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 線の上の点を順にたどる
       for (const point of rest) await glide(point, rest.length > 4 ? 14 : 5);
       await page.mouse.up();
     },
@@ -275,10 +276,10 @@ export async function record(
         await Bun.write(join(work, `${String(index)}.jpg`), Buffer.from(data, 'base64'));
       }),
     );
-    for (const [index, { at }] of frames.entries()) {
+    frames.forEach(({ at }, index) => {
       const next = frames[index + 1]?.at ?? at + HOLD;
       list.push(`file '${String(index)}.jpg'`, `duration ${(next - at).toFixed(4)}`);
-    }
+    });
     // concat は、最後のこまの長さを読まない。同じこまをもう 1 度置く
     list.push(`file '${String(frames.length - 1)}.jpg'`);
     await Bun.write(join(work, 'frames.txt'), list.join('\n'));

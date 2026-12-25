@@ -235,19 +235,23 @@ export default defineConfig<ThemeConfig>({
           );
         }
         if (translationOf(page ?? '') !== undefined) {
-          for (const { children } of state.tokens) joinCjkLines(children ?? []);
+          state.tokens.forEach(({ children }) => {
+            joinCjkLines(children ?? []);
+          });
         }
-        for (const token of state.tokens.flatMap((block) => block.children ?? [])) {
-          // `style={{ … }}` のようなコードを Vue の式として読ませない
-          if (token.type === 'code_inline') token.attrSet('v-pre', '');
-          const href = token.type === 'link_open' ? token.attrGet('href') : null;
-          const to =
-            typeof href === 'string' && page !== undefined ? siteHref(page, href) : undefined;
-          if (to === undefined) continue;
-          token.attrSet('href', to);
-          // 例のカタログはこのサイトのページではないので、サイト内の画面遷移に乗せない
-          token.attrSet('target', to.startsWith('/') ? '_self' : '_blank');
-        }
+        state.tokens
+          .flatMap((block) => block.children ?? [])
+          .forEach((token) => {
+            // `style={{ … }}` のようなコードを Vue の式として読ませない
+            if (token.type === 'code_inline') token.attrSet('v-pre', '');
+            const href = token.type === 'link_open' ? token.attrGet('href') : null;
+            const to =
+              typeof href === 'string' && page !== undefined ? siteHref(page, href) : undefined;
+            if (to === undefined) return;
+            token.attrSet('href', to);
+            // 例のカタログはこのサイトのページではないので、サイト内の画面遷移に乗せない
+            token.attrSet('target', to.startsWith('/') ? '_self' : '_blank');
+          });
       });
     },
   },

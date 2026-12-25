@@ -62,8 +62,9 @@ test.describe('compare before and after', () => {
     await catalog.open('react', 'path=/story/components-button--primary&compare=side');
     await expect(other(page).locator('#storybook-root button')).toBeVisible();
     const both = [catalog.previewBody(), other(page).locator('body')];
+    // oxlint-disable-next-line no-restricted-syntax -- 高さを変えるともう片方の幅も動きうるので、1 つずつ変える
     for (const body of both) {
-      // oxlint-disable-next-line no-await-in-loop -- 2 つだけなので順番に見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       expect(await body.evaluate(() => innerWidth)).toBe(width);
       // oxlint-disable-next-line no-await-in-loop -- 同上
       await body.evaluate((el) => {

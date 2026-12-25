@@ -73,6 +73,7 @@ function validStep(prev: string, next: string, publicRelease: boolean): boolean 
 
 /** a が b より新しいか（x.y.z、段、番号の順に比べる） */
 function newer(a: Parsed, b: Parsed): boolean {
+  // oxlint-disable-next-line no-restricted-syntax -- 大きい桁から比べ、違った所で答えが決まる
   for (const key of ['x', 'y', 'z', 'stage', 'n'] as const) {
     if (a[key] !== b[key]) return a[key] > b[key];
   }
@@ -82,10 +83,10 @@ function newer(a: Parsed, b: Parsed): boolean {
 /** 版の並びのうち一番新しいもの（出してよい形のものだけを見る）。1 つも無ければ undefined */
 export function newest(versions: Iterable<string>): string | undefined {
   let best: string | undefined;
-  for (const v of versions) {
-    if (!VERSION_RE.test(v)) continue;
+  [...versions].forEach((v) => {
+    if (!VERSION_RE.test(v)) return;
     if (best === undefined || newer(parse(v), parse(best))) best = v;
-  }
+  });
   return best;
 }
 
@@ -158,10 +159,8 @@ export function nextVersion(
 function olderThanRelease(a: string, b: string): boolean {
   const pa = parse(a);
   const pb = parse(b);
-  for (const key of ['x', 'y', 'z'] as const) {
-    if (pa[key] !== pb[key]) return pa[key] < pb[key];
-  }
-  return a.includes('-');
+  const differs = (['x', 'y', 'z'] as const).find((key) => pa[key] !== pb[key]);
+  return differs === undefined ? a.includes('-') : pa[differs] < pb[differs];
 }
 
 /**

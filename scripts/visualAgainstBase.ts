@@ -50,6 +50,7 @@ async function shoot(snapshots: string): Promise<boolean> {
   }
 
   let ok = true;
+  // oxlint-disable-next-line no-restricted-syntax -- 例は 1 つずつ撮る。並べると CPU を取り合って見た目が揺れ、ログの折りたたみも混ざる
   for (const example of EXAMPLES) {
     const cwd = `examples/${example}`;
     const snap = join(snapshots, example);
