@@ -127,13 +127,13 @@ type Thread = Pick<CommentThread<DocxPlace>, 'id' | 'place'>;
 function squeezed(text: string): { units: string; places: Uint32Array } {
   const places = new Uint32Array(text.length);
   let count = 0;
-  [...text.matchAll(/\S+/gu)].forEach(({ 0: word, index }) => {
+  // oxlint-disable-next-line no-restricted-syntax -- reads the words one by one: a list of them all takes much more memory for a long file
+  for (const { 0: word, index } of text.matchAll(/\S+/gu))
     // oxlint-disable-next-line no-restricted-syntax -- runs once for every letter of the file
     for (let i = 0; i < word.length; i += 1) {
       places[count] = index + i;
       count += 1;
     }
-  });
   return { units: text.replaceAll(/\s+/gu, ''), places };
 }
 

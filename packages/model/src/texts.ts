@@ -8,9 +8,9 @@ import { ModelError } from './engine';
 export function stlCorners(bytes: Uint8Array): Float32Array<ArrayBuffer> {
   const text = new TextDecoder().decode(bytes);
   const numbers: number[] = [];
-  [...text.matchAll(/\bvertex\s+([-+.\d]\S*)\s+(\S+)\s+(\S+)/giu)].forEach(([, x, y, z]) => {
+  // oxlint-disable-next-line no-restricted-syntax -- reads the corners one by one: a list of them all takes twice the memory of a large file
+  for (const [, x, y, z] of text.matchAll(/\bvertex\s+([-+.\d]\S*)\s+(\S+)\s+(\S+)/giu))
     numbers.push(Number(x), Number(y), Number(z));
-  });
   if (numbers.length % 9 !== 0 || numbers.some((value) => !Number.isFinite(value)))
     throw new ModelError('invalid', 'A triangle is not whole');
   return new Float32Array(numbers);
