@@ -121,6 +121,8 @@ function listen(
   let lost: unknown;
   let named = '';
   let isOpen = false;
+  /** A tile has come since the map was last at rest. */
+  let hasNewTile = false;
   /** Before the map is there, its opening fails; after that, the map itself does. */
   const fail = (error: MapError): void => {
     if (isOpen) options.onError(error);
@@ -145,12 +147,20 @@ function listen(
     } else if (isStyled) options.onGap(error);
     else fail(new MapError('map', error));
   });
-  map.on('sourcedata', () => {
+  map.on('sourcedata', ({ tile }) => {
+    hasNewTile ||= tile !== undefined;
     const credits = creditsNow(map);
     const names = JSON.stringify(credits);
     if (names === named) return;
     named = names;
     options.onCredits(credits);
+  });
+  // MapLibre paints, and then asks if a tile still fades in. When the fade ends between the two, the tile
+  // stays as pale as it was painted: once more, now that every fade is over.
+  map.on('idle', () => {
+    if (!hasNewTile) return;
+    hasNewTile = false;
+    map.triggerRepaint();
   });
   map.on('move', (event) => {
     options.onView(viewNow(map), event.originalEvent !== undefined);

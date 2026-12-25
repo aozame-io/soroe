@@ -44,6 +44,15 @@ import { UiProvider } from '@soroe/ui/${framework}';
 import { DARK_TOWN, TOWN } from './town.json';
 ${MOUNT[framework]}
 const asked = new URLSearchParams(location.search);
+// Every tile takes longer to paint, as on a computer without a graphics card
+if (asked.has('slow')) {
+  const { drawElements } = WebGL2RenderingContext.prototype;
+  WebGL2RenderingContext.prototype.drawElements = function (...given) {
+    drawElements.apply(this, given);
+    const end = performance.now() + 40;
+    while (performance.now() < end);
+  };
+}
 const kind = asked.get('map') ?? 'town';
 const map = {
   town: TOWN,
