@@ -1,8 +1,9 @@
 /** A page to drag on: happy-dom lays nothing out, so the lists and what is in them get their places here. */
 import { mock, spyOn } from 'bun:test';
 
-import type { DragArea, DragDrop, DragMove, DragOptions } from '../../packages/ui/drag/index';
-import { flush } from '../dom';
+import type { DragArea, DragDrop, DragMove, DragOptions } from '@soroe/ui/drag';
+
+import { flush } from './dom';
 
 /** How high an item is, and how wide one in rows. */
 const HIGH = 20;

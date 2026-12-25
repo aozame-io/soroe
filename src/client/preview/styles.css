@@ -1,12 +1,8 @@
 /*
- * The only ordinary CSS of the preview page: the tokens, and what is Storybook's by name (`sb-*` classes
- * and the ids of its page), which projects style too. Docs pages are in *.module.css.
- * Not tokens/scheme.css: the page is the project's, its color scheme too.
+ * The only ordinary CSS of the preview page: what is Storybook's by name (`sb-*` classes and the ids of
+ * its page), which projects style too. Docs pages are in *.module.css. The tokens come before it on the
+ * page (src/build/iframe.ts): a stylesheet can't name the UI's files through package.json, a module can.
  */
-@import url("../../../packages/ui/src/tokens/base.css");
-@import url("../../../packages/ui/src/tokens/purpose.css");
-@import url("../../../packages/ui/src/tokens/motion.css");
-@import url("../../../packages/ui/src/tokens/touch.css");
 
 /*
  * Layouts as in Storybook's preview page: the classes go on <body>, so a project's own

@@ -147,12 +147,12 @@ describe('main.ts options', () => {
 
 describe('preview page helpers', () => {
   test('previewBody goes first in <body>', () => {
-    const html = iframeHtml('a.css', 'a.js', '', '<b>first</b>');
+    const html = iframeHtml(['a.css'], 'a.js', '', '<b>first</b>');
     expect(html).toContain(
       '<body class="sb-show-main sb-main-padded" data-layout="padded">\n<b>first</b><div id="storybook-root">',
     );
     const built = finishIframeHtml(
-      iframeHtml('a.css', 'a.js', ''),
+      iframeHtml(['a.css'], 'a.js', ''),
       new Map(),
       undefined,
       '',

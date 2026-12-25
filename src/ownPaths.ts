@@ -15,8 +15,8 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** A module of soroe itself, e.g. `#internal/client/manager/main`. */
-export type OwnModule = `#internal/${string}`;
+/** A module of soroe itself, e.g. `#internal/client/manager/main`, or of the UI it is built with (`#ui/tokens.css`). */
+export type OwnModule = `#internal/${string}` | `#ui/${string}`;
 
 /**
  * Absolute path of one of soroe's own modules. The path is the real one (symlinks resolved),

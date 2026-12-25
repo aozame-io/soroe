@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { jsx, useState } from '../../vendor/preact';
 import { standInForPopovers } from '../chooseLists';
 import { setupDom, waitFor } from '../dom';
+import { layOut, point, press } from '../dragPage';
 import { all, clear, draw, named, one } from '../stage';
-import { layOut, point, press } from './dragPage';
 
 setupDom();
 const ui = await import('../../packages/ui/jsx/index');

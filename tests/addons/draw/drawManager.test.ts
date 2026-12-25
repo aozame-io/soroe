@@ -164,7 +164,7 @@ const ownLayer = (): HTMLElement | null => document.querySelector('[data-soroe-d
 const glassTool = (): string | undefined =>
   ownLayer()?.shadowRoot?.querySelector<HTMLElement>('.glass')?.dataset['tool'];
 const settle = async (): Promise<void> => {
-  await import('../../../packages/ui/draw/board');
+  await import('#ui/draw/board');
   await flush();
 };
 

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
 import type { BoardProps } from '../../packages/ui/jsx/index';
 import { flush, setupDom } from '../dom';
+import { layOut, point, press as key } from '../dragPage';
 import { all, clear, draw, named, one } from '../stage';
-import { layOut, point, press as key } from './dragPage';
 
 setupDom();
 const { jsx } = await import('#preact');

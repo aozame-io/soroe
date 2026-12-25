@@ -57,6 +57,8 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
 7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/model`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` は本体を読まない。
    別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
+   Soroe UI は別のリポジトリに分けるので、本体が受け取るファイルは `scripts/takenUi.ts` が決め（package.json の `files` から取る）、受け取った分だけで本体が動くことを `mise run test:split` が確かめる。
+   CSS の `@import` には別名が使えない（Bun はエラーにせず、読まないまま残す）。トークンは、`ownPath('#ui/tokens.css')` のように TypeScript の側から読む。
 8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
    （下の「層」の節）。ファイルどうしの import の輪は 0 のまま保つ（cycles）。
 9. **1 つのフォルダに直に置くのは 40 ファイルまで**（budgets）。超えたら、話題ごとのフォルダに分ける。

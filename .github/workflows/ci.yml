@@ -178,6 +178,8 @@ jobs:
       - *mise
       - *warm-chrome
       - run: mise run test:browser
+      # Soroe UI を分けたあとの形でも、Soroe が動くか（30 秒ほど。test ジョブは上限に近いので、こちらに足す）
+      - run: mise run test:split
 
   stories:
     needs: changes

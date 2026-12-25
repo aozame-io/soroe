@@ -8,7 +8,7 @@ import { setupDom } from '../../dom';
 setupDom('<div id="a"></div><div id="b"></div><input id="field" />');
 
 test('the hover boxes: focus by Tab, a pause, and a canvas that is zoomed', async () => {
-  const { canvasScale } = await import('../../../packages/ui/page/scale');
+  const { canvasScale } = await import('#ui/page/scale');
   const { createHoverOverlay } = await import('#ui/page/overlay');
   const drawn: (string | undefined)[] = [];
   const overlay = createHoverOverlay({
