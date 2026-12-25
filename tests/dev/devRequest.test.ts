@@ -14,25 +14,20 @@ const req = (headers: Record<string, string>, method = 'GET'): Request =>
   new Request('http://localhost:6006/x', { method, headers });
 
 test('this machine, addresses, the --host name and the listed names are allowed hosts', () => {
-  for (const name of [
-    'localhost',
-    'LOCALHOST',
-    'localhost.',
-    'app.localhost',
-    '127.0.0.1',
-    '[::1]',
-  ])
-    expect(isAllowedHost(name, LOCAL)).toBe(true);
+  ['localhost', 'LOCALHOST', 'localhost.', 'app.localhost', '127.0.0.1', '[::1]'].forEach(
+    (name) => {
+      expect(isAllowedHost(name, LOCAL)).toBe(true);
+    },
+  );
   // an address cannot be pointed elsewhere by a website
-  for (const name of ['192.168.1.20', '10.0.0.5', '[fe80::1]'])
+  ['192.168.1.20', '10.0.0.5', '[fe80::1]'].forEach((name) => {
     expect(isAllowedHost(name, LOCAL)).toBe(true);
-  for (const name of [
-    'evil.example',
-    'localhost.evil.example',
-    'notlocalhost',
-    '127.0.0.1.evil.example',
-  ])
-    expect(isAllowedHost(name, LOCAL)).toBe(false);
+  });
+  ['evil.example', 'localhost.evil.example', 'notlocalhost', '127.0.0.1.evil.example'].forEach(
+    (name) => {
+      expect(isAllowedHost(name, LOCAL)).toBe(false);
+    },
+  );
   expect(isAllowedHost('my-mac.local', { host: 'my-mac.local', allowed: [] })).toBe(true);
   const listed: HostRules = { allowed: ['catalog.example.com', '.corp.example'] };
   expect(isAllowedHost('catalog.example.com', listed)).toBe(true);
@@ -63,20 +58,22 @@ test('only the catalog itself may send a request that changes something', () => 
     req(origin === undefined ? { host } : { host, origin }, method);
   expect(hostRefusal(from('http://localhost:6006'), LOCAL)).toBeUndefined();
   expect(hostRefusal(from(undefined), LOCAL)).toBeUndefined(); // a command line tool
-  for (const origin of [
+  [
     'https://evil.example',
     'http://localhost:3000',
     'http://127.0.0.1:6006',
     'null',
     'nonsense',
-  ])
+  ].forEach((origin) => {
     expect(hostRefusal(from(origin), LOCAL)?.status).toBe(403);
+  });
   // reading is left to CORS, except where told (the dev socket)
   expect(hostRefusal(from('https://evil.example', 'GET'), LOCAL)).toBeUndefined();
   expect(hostRefusal(from('https://evil.example', 'GET'), LOCAL, 'always')?.status).toBe(403);
   expect(hostRefusal(from('https://evil.example'), LOCAL, 'never')).toBeUndefined();
-  for (const method of ['PUT', 'DELETE', 'PATCH'])
+  ['PUT', 'DELETE', 'PATCH'].forEach((method) => {
     expect(hostRefusal(from('https://evil.example', method), LOCAL)?.status).toBe(403);
+  });
 });
 
 test('behind a proxy, the listed name is the catalog too, with or without TLS', () => {
@@ -118,13 +115,14 @@ test('a JSON request counts only with the JSON content type', () => {
   ).toBe(true);
   expect(isOwnJsonRequest(req({ ...own, 'content-type': 'APPLICATION/JSON' }, 'POST'))).toBe(true);
   // types a form of another site can send
-  for (const type of [
+  [
     'text/plain',
     'application/x-www-form-urlencoded',
     'application/jsonp',
     'text/plain; application/json',
-  ])
+  ].forEach((type) => {
     expect(isOwnJsonRequest(req({ ...own, 'content-type': type }, 'POST'))).toBe(false);
+  });
   expect(isOwnJsonRequest(req(own, 'POST'))).toBe(false);
   expect(
     isOwnJsonRequest(

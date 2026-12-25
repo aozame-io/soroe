@@ -18,7 +18,9 @@ const pointer = (type: string, clientX = 0, button = 0): void => {
 };
 const drag = (...xs: number[]): void => {
   pointer('pointerdown', 300);
-  for (const x of xs) pointer('pointermove', x);
+  xs.forEach((x) => {
+    pointer('pointermove', x);
+  });
 };
 
 beforeAll(async () => {

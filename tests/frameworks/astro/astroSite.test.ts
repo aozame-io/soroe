@@ -137,9 +137,10 @@ describe('what the server does with the files it imports', () => {
   test('.astro, .vue and .svelte files are compiled and remembered', async () => {
     const page = join(parts, 'Scss.astro');
     expect(await loaded(page)).toMatchObject({ loader: 'ts', resolveDir: parts });
+    // oxlint-disable-next-line no-restricted-syntax -- `css` と `mtimes` は `contents` が終わってから見る
     for (const name of ['Counter.vue', 'Counter.svelte']) {
       const file = join(parts, name);
-      // oxlint-disable-next-line no-await-in-loop -- 2 つだけ。順に見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       expect(await contents(file)).toContain('counter');
       expect(css.get(file)?.join('')).toContain('-counter');
       expect(mtimes.get(file)).toBe(Bun.file(file).lastModified);

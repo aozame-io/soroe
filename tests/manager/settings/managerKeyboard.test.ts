@@ -19,6 +19,7 @@ const at = (): string | undefined =>
   focused().querySelector(':scope > .soroe-row .soroe-node-label')?.textContent;
 const expanded = (el = focused()): string | null => el.getAttribute('aria-expanded');
 const press = async (...keys: string[]): Promise<void> => {
+  // oxlint-disable-next-line no-restricted-syntax -- one key after the other
   for (const k of keys) {
     key(k, {}, focused());
     // oxlint-disable-next-line eslint/no-await-in-loop -- one key after the other
@@ -239,7 +240,9 @@ describe('controls', () => {
   };
   const drawn: HTMLElement[] = [];
   afterEach(() => {
-    for (const el of drawn.splice(0)) el.remove();
+    drawn.splice(0).forEach((el) => {
+      el.remove();
+    });
   });
 
   test.each([

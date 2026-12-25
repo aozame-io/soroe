@@ -99,7 +99,7 @@ describe('the line of a player', () => {
     expect(times()).toEqual(['0:01:05', '1:02:05']);
   });
   test('cannot be moved until the length is known, or when it is off', () => {
-    for (const duration of [0, Number.NaN, Infinity]) {
+    [0, Number.NaN, Infinity].forEach((duration) => {
       draw(ui.MediaSeek, { time: 3, duration, onTimeChange: () => undefined });
       expect([line().disabled, line().hasAttribute('aria-valuetext'), ...times()]).toEqual([
         true,
@@ -107,7 +107,7 @@ describe('the line of a player', () => {
         '-:--',
         '-:--',
       ]);
-    }
+    });
     draw(ui.MediaSeek, { time: 3, duration: 9, disabled: true, onTimeChange: () => undefined });
     expect(line().disabled).toBe(true);
   });

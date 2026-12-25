@@ -57,8 +57,9 @@ describe('preview half', () => {
       styleSheet = null;
     }
     Reflect.set(globalThis, 'CSSImportRule', FakeImport);
-    for (const sheet of document.styleSheets)
+    [...document.styleSheets].forEach((sheet) => {
       Object.defineProperty(sheet, 'media', { value: { mediaText: '' } });
+    });
     try {
       addon.setup?.({
         emit: (event: string, messages: unknown) => {

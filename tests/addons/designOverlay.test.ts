@@ -131,7 +131,9 @@ test('one design at a time; pages, links and Figma embeds have no button', () =>
     { type: 'iframe', url: '/d' },
     { type: 'figma', url: 'https://www.figma.com/design/a?x=1' },
   ]);
-  for (const toggle of toggles(el)) press(toggle);
+  toggles(el).forEach((toggle) => {
+    press(toggle);
+  });
   expect(pressed(el)).toEqual([false, true]);
   expect(sent.at(-1)).toMatchObject({ src: new URL('/b.png', location.href).href });
 });
@@ -232,13 +234,14 @@ test('to show the difference, the page gets a color of its own until the image g
     style.backgroundColor = '';
 
     // The story paints the page itself, with a color or with an image
+    // oxlint-disable-next-line no-restricted-syntax -- one case after the other, on the same page
     for (const [property, value] of [
       ['backgroundColor', 'rgb(10, 20, 30)'],
       ['backgroundImage', 'linear-gradient(red, blue)'],
       ['backgroundImage', 'url("/paper.png")'],
     ] as const) {
       body.style[property] = value;
-      // oxlint-disable-next-line no-await-in-loop -- one case after the other, on the same page
+      // oxlint-disable-next-line no-await-in-loop -- as above
       expect([value, await during(overlay)]).toEqual([value, '']);
       body.style[property] = '';
     }

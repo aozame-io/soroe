@@ -129,6 +129,7 @@ oracle<Asked>({
     const walked = input.repeat === 'off' ? ('off' as const) : ('all' as const);
     const seen: string[] = [];
     let at = current;
+    // oxlint-disable-next-line no-restricted-syntax -- walks from track to track until there is no next one
     for (const _ of can) {
       const next = nextIn({ ...queue, repeat: walked, current: at }, true);
       if (next === undefined) break;

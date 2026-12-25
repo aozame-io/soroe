@@ -92,11 +92,12 @@ describe('findBun', () => {
   });
 
   test('reuses the running bun when it is new enough, any version from engines.bun up', () => {
-    for (const version of ['1.5.0', '1.5.7', '1.9.0', '2.0.0'])
+    ['1.5.0', '1.5.7', '1.9.0', '2.0.0'].forEach((version) => {
       expect(findBun(probe({ selfBun: '/self/bun', selfVersion: version }), options)).toEqual({
         path: '/self/bun',
         source: 'self',
       });
+    });
   });
 
   test('an old running bun (bunx with bun 1.4) is skipped for the next candidate', () => {

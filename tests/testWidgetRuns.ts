@@ -105,8 +105,9 @@ export const Off = { tags: ['!test'], render: () => '' };`,
 /** Registers the hooks of a test file: quiet logs, a fresh list of runs, and the project removed at the end. */
 export function setupWidget(): void {
   beforeAll(() => {
-    for (const method of ['log', 'warn', 'error'] as const)
+    (['log', 'warn', 'error'] as const).forEach((method) => {
       spyOn(console, method).mockImplementation(() => undefined);
+    });
   });
   beforeEach(() => {
     runs.length = 0;

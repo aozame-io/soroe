@@ -9,6 +9,7 @@ import {
   readCodes,
   type DetectedCode,
 } from '../../../packages/ui/jsx/lib/scan';
+import { range } from '../../range';
 
 const code = (rawValue: string, x: number, y: number, format = 'qr_code'): DetectedCode => ({
   rawValue,
@@ -141,7 +142,9 @@ describe('a code counts', () => {
   test('once while it stays in sight, and again once it was gone for 2 seconds', () => {
     const at = watch();
     expect(at(0, qr)).toBe('one');
-    for (let now = 100; now < 5000; now += 100) expect(at(now, qr)).toBeUndefined();
+    range(100, 5000, 100).forEach((now) => {
+      expect(at(now, qr)).toBeUndefined();
+    });
     // Lost for a moment, as a hand shakes
     expect(at(5000)).toBeUndefined();
     expect(at(6000, qr)).toBeUndefined();
@@ -152,21 +155,23 @@ describe('a code counts', () => {
     const at = watch();
     expect(at(0, qr, two)).toBe('one');
     expect(at(120, two, qr)).toBe('two');
-    for (let now = 240; now < 5000; now += 240) {
+    range(240, 5000, 240).forEach((now) => {
       expect(at(now, qr, two)).toBeUndefined();
       expect(at(now + 120, two, qr)).toBeUndefined();
-    }
+    });
     // Each look finds only one of them
-    for (let now = 5040; now < 9000; now += 240) {
+    range(5040, 9000, 240).forEach((now) => {
       expect(at(now, qr)).toBeUndefined();
       expect(at(now + 120, two)).toBeUndefined();
-    }
+    });
   });
   test('once when it moves to the side for long, and back to the middle', () => {
     const at = watch();
     expect(at(0, qr)).toBe('one');
     expect(at(100, two, qr)).toBe('two');
-    for (let now = 200; now < 5000; now += 100) expect(at(now, two, qr)).toBeUndefined();
+    range(200, 5000, 100).forEach((now) => {
+      expect(at(now, two, qr)).toBeUndefined();
+    });
     expect(at(5000, qr, two)).toBeUndefined();
   });
   test('once when the reader is slower than 2 seconds', () => {

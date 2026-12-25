@@ -40,8 +40,9 @@ describe('the boxes of an element', () => {
   const target = (rect: DOMRect): HTMLElement => {
     const el = boxed(rect);
     Object.assign(el.style, { margin: '1px 2px 3px 4px', padding: '10px 20px' });
-    for (const [side, width] of Object.entries({ top: 5, right: 6, bottom: 7, left: 8 }))
+    Object.entries({ top: 5, right: 6, bottom: 7, left: 8 }).forEach(([side, width]) => {
       el.style.setProperty(`border-${side}-width`, `${String(width)}px`);
+    });
     return el;
   };
 

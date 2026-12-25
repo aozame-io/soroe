@@ -68,9 +68,10 @@ oracle({
   async check({ rules, state, owner }) {
     const has: Readonly<Record<string, string>> = { state, owner };
     const expected: Record<string, string> = {};
-    for (const rule of rules.toReversed())
+    rules.toReversed().forEach((rule) => {
       if ((has[rule.property] === rule.value) === (rule.op === '='))
         Object.assign(expected, rule.style);
+    });
     const thing = thingIn(await readDrawio(FILE(state, owner)));
     expect(Object.fromEntries(styleBy(rules, thing))).toEqual(expected);
   },
@@ -96,7 +97,9 @@ oracle({
   ],
   check({ colors, place }) {
     const last = colors.length - 1;
-    for (const [i, one] of colors.entries()) expect(colorAlong(colors, i / last)).toBe(one);
+    colors.forEach((one, i) => {
+      expect(colorAlong(colors, i / last)).toBe(one);
+    });
     const found = partsOf(colorAlong(colors, place) ?? '');
     const isBetween = colors.slice(1).some((to, i) => {
       const [low, high] = [partsOf(colors[i] ?? ''), partsOf(to)];

@@ -49,8 +49,9 @@ const PATHS = [
 
 test('a website that points its own name at this machine gets nothing (DNS rebinding)', async () => {
   const host = `evil.example:${new URL(srv.url).port}`;
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ、どの道が開いていたか分かるように
   for (const path of PATHS) {
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ、どの道が開いていたか分かるように
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const res = await fetch(`${srv.url}${path}`, { headers: { host } });
     expect([path, res.status]).toEqual([path, 403]);
     // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -72,6 +73,7 @@ test('a website that points its own name at this machine gets nothing (DNS rebin
   );
   expect(await statusOf(post('mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }))).toBe(403);
   // the same requests under this machine's names are answered
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ、どの道が開いていたか分かるように
   for (const name of ['localhost', '127.0.0.1', 'catalog.localhost']) {
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const res = await fetch(`${srv.url}index.json`, {
@@ -83,8 +85,9 @@ test('a website that points its own name at this machine gets nothing (DNS rebin
 
 test('other websites cannot read the catalog, write to it or listen to its socket', async () => {
   const evil = { origin: 'https://evil.example' };
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ、どの道が開いていたか分かるように
   for (const path of ['index.json', 'manifests/components.json', 'soroe-search.json']) {
-    // oxlint-disable-next-line no-await-in-loop -- 1 つずつ、どの道が開いていたか分かるように
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const res = await fetch(`${srv.url}${path}`, { headers: evil });
     expect([path, res.headers.get('access-control-allow-origin')]).toEqual([path, null]);
     // a catalog on this machine composes it (`refs`)

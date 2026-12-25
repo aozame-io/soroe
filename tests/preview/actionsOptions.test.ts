@@ -5,6 +5,7 @@ import { configureActions } from '../../src/actions';
 import { actionLog } from '../../src/client/serialize';
 import { deliver, flush, setupDom } from '../dom';
 import { $, $$, bootManager, entry, managerConfigScript, path, type Boot } from '../managerBoot';
+import { range } from '../range';
 
 setupDom(managerConfigScript());
 
@@ -65,11 +66,12 @@ describe('the Actions panel', () => {
   });
 
   test('keeps 50 entries, or as many as `limit` says: the oldest go first', async () => {
-    for (let i = 0; i < 52; i += 1)
+    range(0, 52).forEach((i) => {
       deliver(
         { type: 'action', id: shown(), name: `call${String(i)}`, args: [], time: i },
         booted.preview.win,
       );
+    });
     await flush();
     expect(names()).toHaveLength(50);
     expect(names().at(-1)).toBe('call2');

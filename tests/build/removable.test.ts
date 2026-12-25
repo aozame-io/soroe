@@ -8,15 +8,14 @@ import { buildStatic } from '../../src/build/static';
 
 test('a folder that holds the project is never emptied', () => {
   const keep = ['/work/app/catalog'];
-  for (const dir of ['/work/app/catalog', '/work/app/catalog/', '/work/app', '/work', '/'])
+  ['/work/app/catalog', '/work/app/catalog/', '/work/app', '/work', '/'].forEach((dir) => {
     expect(() => assertRemovable(dir, keep, '`outDir`')).toThrow('holds the project');
-  for (const dir of [
-    '/work/app/catalog/out',
-    '/work/app/catalog-static',
-    '/work/app/cat',
-    '/tmp/out',
-  ])
-    expect(() => assertRemovable(dir, keep, '`outDir`')).not.toThrow();
+  });
+  ['/work/app/catalog/out', '/work/app/catalog-static', '/work/app/cat', '/tmp/out'].forEach(
+    (dir) => {
+      expect(() => assertRemovable(dir, keep, '`outDir`')).not.toThrow();
+    },
+  );
 });
 
 test('build refuses the project itself as its output folder and deletes nothing', async () => {
@@ -26,8 +25,9 @@ test('build refuses the project itself as its output folder and deletes nothing'
     await Bun.write(story, 'export default {};\nexport const One = {};\n');
     const build = (outDir: string): Promise<unknown> =>
       buildStatic({ cwd: join(dir, 'app'), renderer: 'vanilla', outDir, quiet: true });
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ、消えていないかを見る
     for (const outDir of ['.', '..', join(dir, 'app')])
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ、消えていないかを見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await expect(build(outDir)).rejects.toThrow('holds the project');
     expect(await Bun.file(story).exists()).toBe(true);
   } finally {

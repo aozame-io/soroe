@@ -57,9 +57,10 @@ describe('the shape of a voice', () => {
   });
   test('the ring grows with the voice, up to half as large again', async () => {
     const sizes: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ描いて読む
     for (const level of [0, 0.5, 1]) {
       orb({ state: 'listening', level });
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ描いて読む
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await flush(40);
       sizes.push(halo().style.transform);
       clear();
@@ -68,6 +69,7 @@ describe('the shape of a voice', () => {
   });
   test('a level that is no level counts as the nearest end', async () => {
     const sizes: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ描いて読む
     for (const level of [-2, 7, Number.NaN]) {
       orb({ state: 'listening', level });
       // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -116,8 +118,9 @@ describe('the screen of a conversation by voice', () => {
   });
   test('each state has its words, and idle has none', async () => {
     const said: string[] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ描いて読む
     for (const state of ['idle', 'connecting', 'listening', 'thinking', 'speaking'] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ描いて読む
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await call({ state });
       said.push(status());
       clear();

@@ -88,11 +88,11 @@ describe('the places of the keys', () => {
         .map((el) => el.textContent);
     expect(stops()).toEqual(['1']);
     // Each key is 40 wide, in its row and column
-    for (const [r, row] of [...named('On-screen keyboard').children].entries()) {
-      for (const [c, el] of [...row.children].entries()) {
+    [...named('On-screen keyboard').children].forEach((row, r) => {
+      [...row.children].forEach((el, c) => {
         el.getBoundingClientRect = () => new DOMRect(c * 50, r * 50, 40, 40);
-      }
-    }
+      });
+    });
     const hit = (key: string): boolean => {
       const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       return document.activeElement?.dispatchEvent(e) === false;

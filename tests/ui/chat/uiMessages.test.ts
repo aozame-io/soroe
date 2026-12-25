@@ -15,7 +15,9 @@ afterEach(clear);
 const said = (el: Element): string => {
   const copy = el.cloneNode(true);
   if (!(copy instanceof Element)) return '';
-  for (const hidden of copy.querySelectorAll('[aria-hidden]')) hidden.remove();
+  copy.querySelectorAll('[aria-hidden]').forEach((hidden) => {
+    hidden.remove();
+  });
   return copy.textContent.replaceAll(/\s+/gu, ' ').trim();
 };
 

@@ -84,13 +84,13 @@ oracle<Cell[]>({
     const { lines } = sceneOf(pageWith(shapes, [['s0', 's1']]), LOOK);
     const points = lines.get('line0')?.points ?? [];
     expect(points.length).toBeGreaterThan(1);
-    for (const [i, b] of points.entries()) {
+    points.forEach((b, i) => {
       const a = points[i - 1];
-      if (a === undefined) continue;
+      if (a === undefined) return;
       expect(a.x === b.x || a.y === b.y).toBe(true);
       const met = shapes.slice(2).filter(({ box }) => isThrough(a, b, box));
       expect(met.map(({ id }) => id)).toEqual([]);
-    }
+    });
   },
 });
 
@@ -179,18 +179,18 @@ oracle<Drawing>({
     const ways = shapes.slice(1).map(({ id }, i) => [`s${String(i)}`, id] as const);
     let page = pageWith(shapes, ways);
     let scene = sceneOf(page, LOOK);
-    for (const { does, at, by } of steps) {
+    steps.forEach(({ does, at, by }) => {
       page = EDITS[does](page, shapes[at % shapes.length]?.id ?? '', by);
       scene = sceneOf(page, LOOK, scene);
       const anew = new Map(waysIn(sceneOf(page, LOOK)));
-      for (const [id, points] of waysIn(scene)) {
+      waysIn(scene).forEach(([id, points]) => {
         const wanted = anew.get(id) ?? [];
         // Of two ways as good, either may stay
         if (JSON.stringify(points) !== JSON.stringify(wanted))
           expect({ id, ...goodness(points) }).toEqual({ id, ...goodness(wanted) });
-      }
+      });
       expect(scene.lines.size).toBe(anew.size);
-    }
+    });
   },
 });
 

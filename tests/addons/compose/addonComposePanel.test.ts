@@ -25,6 +25,7 @@ import {
 } from '../../composePanel';
 import { flush, waitFor } from '../../dom';
 import { layOut, point } from '../../dragPage';
+import { range } from '../../range';
 
 setupPanel();
 
@@ -128,10 +129,10 @@ test('a part let go over one that holds parts goes into it', async () => {
   const list = section('On the screen');
   const undo = layOut();
   // One below the other, 20 high; the lists are where their parts are
-  for (const [i, el] of [...list.querySelectorAll<HTMLElement>('ul button')].entries()) {
+  [...list.querySelectorAll<HTMLElement>('ul button')].forEach((el, i) => {
     el.dataset['at'] = `0,${i * 20},100,20`;
     if (i > 0 && el.parentElement !== null) el.parentElement.dataset['at'] = el.dataset['at'];
-  }
+  });
   const inner = list.querySelector<HTMLElement>('[data-drag-list]');
   if (inner !== null) inner.dataset['at'] = '0,20,100,60';
   await point('down', [10, 70], {}, button('Tag: New', list));
@@ -215,7 +216,9 @@ test('the buttons move and delete the selected part, and keep the focus', () => 
   expect(button('Delete').getAttribute('aria-disabled')).toBe('true');
   button('Delete').click();
   expect(layers()).toHaveLength(2);
-  for (let i = 0; i < 6; i += 1) button('Undo').click();
+  range(0, 6).forEach(() => {
+    button('Undo').click();
+  });
   expect(layers()).toEqual(['*Column', 'Heading “Hi”', 'Card: Plain', 'Tag: New']);
 });
 

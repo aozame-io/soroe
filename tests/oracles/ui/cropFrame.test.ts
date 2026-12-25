@@ -92,12 +92,12 @@ oracle<Case>({
     ).map((corner) => from(matrix, corner));
     // A thousandth of a pixel of the picture: what is left of adding up floats
     const slack = 1e-3 + Math.max(picture.width, picture.height) * 1e-9;
-    for (const [x, y] of corners) {
+    corners.forEach(([x, y]) => {
       expect(x).toBeGreaterThanOrEqual(-slack);
       expect(x).toBeLessThanOrEqual(picture.width + slack);
       expect(y).toBeGreaterThanOrEqual(-slack);
       expect(y).toBeLessThanOrEqual(picture.height + slack);
-    }
+    });
     expect(fitted.zoom).toBeGreaterThanOrEqual(1);
     expect(fitted.zoom).toBeLessThanOrEqual(MOST);
     // What is inside already is left alone

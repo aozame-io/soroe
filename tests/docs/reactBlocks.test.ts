@@ -199,7 +199,9 @@ describe('blocks shared with MDX', () => {
   test('blocks find the page on screen after the MDX call returned, not after it is gone', async () => {
     await page({ content: () => jsx('p', { children: 'x' }) });
     expect(activeScope().entry.id).toBe('page--docs');
-    for (const c of cleanups.splice(0)) c();
+    cleanups.splice(0).forEach((c) => {
+      c();
+    });
     expect(() => activeScope()).toThrow('only be used inside an MDX docs page');
   });
 });

@@ -12,6 +12,7 @@ import { expect } from 'bun:test';
 import { array, integer, record } from 'fast-check';
 
 import { afterStep, type Place } from '../../../packages/addon-slides/src/slides';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 const decks = array(integer({ min: 0, max: 4 }), { minLength: 1, maxLength: 8 });
@@ -26,19 +27,19 @@ oracle({
     const presses = steps.length - 1 + total;
     let at: Place = { slide: 0, step: 0 };
     const seen = [at];
-    for (let i = 0; i < presses + 2; i += 1) {
+    range(0, presses + 2).forEach(() => {
       at = afterStep('next', at, steps);
       seen.push(at);
-    }
+    });
     // Every press before the end leads somewhere new: one slide or one step further, never both
-    for (let i = 1; i <= presses; i += 1) {
+    range(1, presses + 1).forEach((i) => {
       const [before, after] = [seen[i - 1], seen[i]];
       if (before === undefined || after === undefined) throw new Error('unreachable');
       const moved = after.slide - before.slide;
       expect([0, 1]).toContain(moved);
       expect(after.step).toBe(moved === 0 ? before.step + 1 : 0);
       expect(after.step).toBeLessThanOrEqual(steps[after.slide] ?? 0);
-    }
+    });
     const end = { slide: steps.length - 1, step: steps.at(-1) ?? 0 };
     expect(seen[presses]).toEqual(end);
     expect(seen.at(-1)).toEqual(end);

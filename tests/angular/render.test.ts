@@ -27,10 +27,10 @@ function canvas(): HTMLElement {
 }
 
 afterEach(() => {
-  for (const el of mounted.splice(0)) {
+  mounted.splice(0).forEach((el) => {
     angular.unmount(el);
     el.remove();
-  }
+  });
 });
 
 const ctx = (el: HTMLElement, component_: unknown, id = 'example-button--primary'): StoryContext =>

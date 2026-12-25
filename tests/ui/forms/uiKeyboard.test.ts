@@ -42,12 +42,12 @@ describe('typing into a field', () => {
     el.focus();
     el.setSelectionRange(1, 3);
     const heard: string[] = [];
-    for (const kind of ['beforeinput', 'input', 'change']) {
+    ['beforeinput', 'input', 'change'].forEach((kind) => {
       el.addEventListener(kind, (e) => {
         const typed = e instanceof InputEvent ? `${e.inputType}:${e.data ?? ''}` : ':';
         heard.push(`${kind}:${typed}`);
       });
-    }
+    });
     draw(ui.Keyboard, { layout: ui.latinKeys, for: 'field' });
     await settle();
     await press('x');

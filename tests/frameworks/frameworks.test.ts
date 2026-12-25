@@ -165,8 +165,9 @@ describe('framework examples build', () => {
     const { compileSfc } = await import('../../src/plugins/vue');
     const { code } = await compileSfc(file);
     await rm(dir, { recursive: true, force: true });
-    for (const prop of ['label', 'value', 'disabled', 'asChild'])
+    ['label', 'value', 'disabled', 'asChild'].forEach((prop) => {
       expect(code).toMatch(new RegExp(`\\b${prop}: \\{ type:`, 'u'));
+    });
   });
 });
 

@@ -37,7 +37,7 @@ export function faked(values: Partial<Values> = {}, tracks: Track[] = []): Faked
     error: null,
     ...values,
   };
-  for (const key of Object.keys(state) as (keyof Values)[]) {
+  (Object.keys(state) as (keyof Values)[]).forEach((key) => {
     Object.defineProperty(el, key, {
       configurable: true,
       get: () => state[key],
@@ -45,7 +45,7 @@ export function faked(values: Partial<Values> = {}, tracks: Track[] = []): Faked
         state[key] = value;
       },
     });
-  }
+  });
   const list = Object.assign([...tracks], {
     addEventListener: (): void => {},
     removeEventListener: (): void => {},

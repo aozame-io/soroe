@@ -91,8 +91,9 @@ describe('the rules', () => {
     expect(sorted.map((row) => mixed.indexOf(row))).toEqual([5, 1, 3, 2, 0, 4]);
   });
   test('a filter that asks for nothing shows everything', () => {
-    for (const none of [{ text: ' ' }, { values: [] }, { min: undefined }, { from: '' }, {}])
+    [{ text: ' ' }, { values: [] }, { min: undefined }, { from: '' }, {}].forEach((none) => {
       expect([isFiltering(none), passes(undefined, none)]).toEqual([false, true]);
+    });
     expect(isFiltering(undefined)).toBe(false);
     expect(ui.filterRows(rows, columns, { name: { text: '' }, other: { text: 'x' } })).toBe(rows);
   });
@@ -237,10 +238,10 @@ describe('a data table with values', () => {
     expect(document.activeElement).toBe(get('input[type="search"]'));
   });
   test('the words are there in Japanese and Chinese', () => {
-    for (const words of [en, ja, zhHans]) {
+    [en, ja, zhHans].forEach((words) => {
       expect(words.filterBy('X')).toContain('X');
       expect(words.filteredBy('X')).not.toBe(words.filterBy('X'));
       expect(words.sortedBy('X', 'ascending')).not.toBe(words.sortedBy('X', 'descending'));
-    }
+    });
   });
 });

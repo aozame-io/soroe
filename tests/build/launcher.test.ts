@@ -21,10 +21,11 @@ async function answers(url: string): Promise<boolean> {
 
 async function until(check: () => Promise<boolean>, ms: number): Promise<boolean> {
   const end = Date.now() + ms;
+  // oxlint-disable-next-line no-restricted-syntax -- 順に待って見る
   while (Date.now() < end) {
-    // oxlint-disable-next-line no-await-in-loop -- 順に待って見る
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     if (await check()) return true;
-    // oxlint-disable-next-line no-await-in-loop -- 順に待って見る
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.sleep(50);
   }
   return false;

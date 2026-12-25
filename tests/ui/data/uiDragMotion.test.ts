@@ -110,7 +110,9 @@ test('what is on its way counts as there already, and what it is in takes it alo
   );
   expect(seenBox(inner).left).toBe(100);
   expect(restingBox(inner).left).toBe(140);
-  for (const { animation } of played) animation.dispatchEvent(new Event('finish'));
+  played.forEach(({ animation }) => {
+    animation.dispatchEvent(new Event('finish'));
+  });
   expect(restingBox(inner).left).toBe(100);
   styles.mockRestore();
 });

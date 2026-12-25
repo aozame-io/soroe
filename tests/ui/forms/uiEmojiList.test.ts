@@ -38,11 +38,11 @@ describe('the list of emoji', () => {
   });
 
   test('every emoji has a name in each language, and no skin tone of its own', () => {
-    for (const all of [en, ja, zh]) {
+    [en, ja, zh].forEach((all) => {
       expect(all.length).toBe(en.length);
       expect(all.filter((item) => item.name === '')).toEqual([]);
       expect(all.filter((item) => /[\u{1F3FB}-\u{1F3FF}]/u.test(item.emoji))).toEqual([]);
-    }
+    });
     expect([find(en, '🐱').name, find(ja, '🐱').name, find(zh, '🐱').name]).toEqual([
       'cat face',
       'ネコの顔',
@@ -52,7 +52,9 @@ describe('the list of emoji', () => {
   });
 
   test('a language other than English is searched in English too', () => {
-    for (const word of ['ねこの顔', 'cat face', '猫']) expect(find(ja, '🐱').words).toContain(word);
+    ['ねこの顔', 'cat face', '猫'].forEach((word) => {
+      expect(find(ja, '🐱').words).toContain(word);
+    });
     expect(find(en, '🐱').words).not.toContain('猫');
   });
 

@@ -100,8 +100,9 @@ beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-left-'));
   await Bun.write(join(dir, 'src/Left.stories.js'), STORIES);
   await Bun.write(join(dir, '.soroe/preview.ts'), "localStorage.setItem('theme', 'dark');\n");
-  for (const method of ['log', 'warn', 'error'] as const)
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation(() => {});
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

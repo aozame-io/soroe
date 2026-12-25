@@ -146,8 +146,9 @@ describe('steps back', () => {
     expect(now().state.crop).toMatchObject({ zoom: 1, rotation: 0 });
     expect(now().state.changed).toBe(false);
     const seen: number[][] = [];
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ戻す
     for (let i = 0; i < 5; i += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ戻す
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await press('Undo');
       seen.push([now().state.crop.zoom, now().state.crop.rotation]);
     }

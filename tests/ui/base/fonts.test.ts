@@ -16,7 +16,9 @@ beforeEach(() => {
   added = [];
 });
 afterEach(() => {
-  for (const [name, value] of own) Reflect.set(globalThis, name, value);
+  own.forEach(([name, value]) => {
+    Reflect.set(globalThis, name, value);
+  });
 });
 
 class FakeFontFace {

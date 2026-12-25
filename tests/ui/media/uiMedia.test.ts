@@ -142,7 +142,9 @@ describe('the controls', () => {
   });
   test('with no element, nothing happens', () => {
     const controls = controlsOf(() => null);
-    for (const act of [controls.play, controls.pause, controls.toggle, controls.retry]) act();
+    [controls.play, controls.pause, controls.toggle, controls.retry].forEach((act) => {
+      act();
+    });
     controls.seek(1);
     controls.skip(1);
     controls.setVolume(1);

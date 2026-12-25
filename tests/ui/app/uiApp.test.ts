@@ -228,6 +228,7 @@ test('a drawer closes when a link in it is followed, and stays for anything else
     return drawer.open;
   };
   // It listens from the first effect on, which has no fixed time
+  // oxlint-disable-next-line no-restricted-syntax -- one try after another
   for (let i = 0; i < 50 && press(a); i += 1) await flush(); // oxlint-disable-line no-await-in-loop -- one try after another
   expect(press(a)).toBe(false);
   expect(press(drawer)).toBe(true);

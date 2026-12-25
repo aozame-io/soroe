@@ -39,7 +39,9 @@ describe('a value as text', () => {
       [Object.create(null), '{}'],
       [new Point(), 'Point { x: 1 }'],
     ];
-    for (const [value, text] of cases) expect(textOf(value, true)).toBe(text);
+    cases.forEach(([value, text]) => {
+      expect(textOf(value, true)).toBe(text);
+    });
     expect(textOf('a "b"', false)).toBe('a "b"');
     const el = document.createElement('b');
     expect(textOf(el, true)).toBe('<b></b>');

@@ -62,13 +62,13 @@ oracle({
   check: async (rings: [number, number][][]) => {
     const back = decodeRings(encodeRings(rings, 2), 2);
     expect(back).toHaveLength(rings.length);
-    for (const [at, one] of rings.entries()) {
+    rings.forEach((one, at) => {
       expect(back[at]).toHaveLength(one.length);
-      for (const [n, [x, y]] of one.entries()) {
+      one.forEach(([x, y], n) => {
         expect(back[at]?.[n]?.[0]).toBeCloseTo(x, 9);
         expect(back[at]?.[n]?.[1]).toBeCloseTo(y, 9);
-      }
-    }
+      });
+    });
   },
 });
 
@@ -135,10 +135,10 @@ function boxOf([west, south, width, height]: readonly number[]): Point[] {
 /** The area of a piece in square degrees, by the shoelace formula. */
 function areaOf(piece: readonly (readonly number[])[]): number {
   let twice = 0;
-  for (const [at, [x = 0, y = 0]] of piece.entries()) {
+  piece.forEach(([x = 0, y = 0], at) => {
     const [nextX = 0, nextY = 0] = piece[(at + 1) % piece.length] ?? [];
     twice += x * nextY - nextX * y;
-  }
+  });
   return Math.abs(twice) / 2;
 }
 
@@ -177,11 +177,12 @@ oracle({
     const { 2: width = 0, 3: height = 0 } = sides;
     expect(pieces.length).toBeGreaterThanOrEqual(1);
     expect(pieces.length).toBeLessThanOrEqual(2);
-    for (const piece of pieces)
-      for (const [x] of piece) {
+    pieces.forEach((piece) => {
+      piece.forEach(([x]) => {
         expect(x).toBeGreaterThanOrEqual(-180);
         expect(x).toBeLessThanOrEqual(180);
-      }
+      });
+    });
     expect(pieces.reduce((sum, piece) => sum + areaOf(piece), 0)).toBeCloseTo(width * height, 6);
   },
 });

@@ -54,7 +54,9 @@ test('the parts without an icon', async () => {
     [jsx(ui.LogText, { children }), dom.logText(children)],
     [jsx(ui.ToolSeparator, {}), dom.toolSeparator()],
   ];
-  for (const [view, el] of pairs) expect(drawn(view)).toEqual([shape(el)]);
+  pairs.forEach(([view, el]) => {
+    expect(drawn(view)).toEqual([shape(el)]);
+  });
 });
 
 test('a disabled menu of a bar does not open', async () => {

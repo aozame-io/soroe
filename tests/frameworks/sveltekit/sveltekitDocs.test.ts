@@ -88,7 +88,9 @@ describe('stories that share a docs page', () => {
     state.page.url.pathname = '/x';
     const fourth = begin('kit--four');
     expect(state.page.url.pathname).toBe('/');
-    for (const story of [first, third, fourth]) story.cleanup();
+    [first, third, fourth].forEach((story) => {
+      story.cleanup();
+    });
   });
 
   test('stories taken off the page are forgotten', async () => {

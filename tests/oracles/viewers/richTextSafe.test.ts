@@ -43,18 +43,18 @@ const schemeOf = (written: string): string | undefined =>
   URL.canParse(written, SITE) ? new URL(written, SITE).protocol : undefined;
 
 function walk(page: HTMLElement): void {
-  for (const el of page.querySelectorAll('*')) {
+  page.querySelectorAll('*').forEach((el) => {
     const tag = el.tagName.toLowerCase();
     expect(ELEMENTS.has(tag), `<${tag}>`).toBe(true);
-    for (const { name } of el.attributes) {
+    [...el.attributes].forEach(({ name }) => {
       expect(name.startsWith('on'), `<${tag} ${name}>`).toBe(false);
       expect(['style', 'srcdoc', 'action', 'formaction'], `<${tag} ${name}>`).not.toContain(name);
-    }
+    });
     const href = el.getAttribute('href');
     if (href !== null) expect(LINKS, href).toContain(schemeOf(href));
     expect(el.getAttribute('src'), `<${tag} src>`).toBeNull();
     if (tag === 'input') expect(el.getAttribute('type')).toBe('checkbox');
-  }
+  });
 }
 
 const opened = (host: HTMLElement, markdown: string): ReturnType<typeof richView> =>
@@ -119,9 +119,10 @@ oracle({
     const empty = opened(host, '');
     empty.view.pasteHTML(pasted);
     empty.view.state.doc.descendants((node) => {
-      for (const mark of node.marks)
+      node.marks.forEach((mark) => {
         if (mark.type.name === 'link')
           expect(LINKS, String(mark.attrs['href'])).toContain(schemeOf(String(mark.attrs['href'])));
+      });
     });
     empty.destroy();
     host.remove();

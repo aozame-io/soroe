@@ -72,8 +72,8 @@ describe('score', () => {
   test('stays within 0 and 1 and never falls when a level gets worse', () => {
     const likelihoods = Object.keys(LIKELIHOOD) as (keyof typeof LIKELIHOOD)[];
     const checks = Object.keys(CHECKED) as (keyof typeof CHECKED)[];
-    for (const [l, likelihood] of likelihoods.entries())
-      for (const [c, checked] of checks.entries()) {
+    likelihoods.forEach((likelihood, l) => {
+      checks.forEach((checked, c) => {
         const { score } = scoreItem(item({ likelihood, checked }));
         expect(score).toBeGreaterThanOrEqual(0);
         expect(score).toBeLessThanOrEqual(1);
@@ -83,7 +83,8 @@ describe('score', () => {
         const less = checks[c + 1];
         if (less !== undefined)
           expect(scoreItem(item({ likelihood, checked: less })).score).toBeGreaterThan(score);
-      }
+      });
+    });
   });
 
   test('bands', () => {

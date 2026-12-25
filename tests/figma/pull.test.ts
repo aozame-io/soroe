@@ -192,15 +192,16 @@ test('refusals say what to do, and never the token', async () => {
 test('only a plain SVG is saved', () => {
   expect(isPlainSvg('<?xml version="1.0"?>\n<svg width="1"><path d="M0 0"/></svg>')).toBe(true);
   expect(isPlainSvg('<svg><a href="https://example.com">x</a></svg>')).toBe(true);
-  for (const bad of [
+  [
     '<html><svg></svg></html>',
     '<svg><SCRIPT>1</SCRIPT></svg>',
     '<svg onload="x()"></svg>',
     '<svg><a href="javascript:x()">x</a></svg>',
     '<svg><foreignObject><p>x</p></foreignObject></svg>',
     '{"err":"x"}',
-  ])
+  ].forEach((bad) => {
     expect(isPlainSvg(bad)).toBe(false);
+  });
 });
 
 test('without a token, without frames, with -o, and with no static folder at the root', async () => {

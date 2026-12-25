@@ -34,8 +34,9 @@ describe('the button that opens the emoji picker', () => {
     Object.assign(panel, { matches: (selector: string) => selector === ':popover-open' && isOpen });
     panel.dispatchEvent(new Event('toggle'));
     await flush(40);
+    // oxlint-disable-next-line no-restricted-syntax -- 名前が届くまで待つ
     for (let tries = 0; tries < 100 && all('[aria-busy]').length > 0; tries += 1)
-      // oxlint-disable-next-line no-await-in-loop -- 名前が届くまで待つ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await flush(20);
   }
 

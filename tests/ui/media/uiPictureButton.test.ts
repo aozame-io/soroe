@@ -16,7 +16,9 @@ await mock.module('modern-screenshot', () => ({
     { onCloneEachNode, ...options }: Asked & { onCloneEachNode: (node: Node) => void },
   ) => {
     asked.push(options);
-    for (const el of element.querySelectorAll('*')) onCloneEachNode(el);
+    element.querySelectorAll('*').forEach((el) => {
+      onCloneEachNode(el);
+    });
     return {
       toBlob: (done: (blob: Blob) => void) => done(new Blob(['pixels'], { type: written })),
     };

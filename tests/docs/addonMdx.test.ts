@@ -23,12 +23,12 @@ test('satteri by default, @mdx-js/mdx when satteri cannot be loaded: same page e
       (await createMdxCompiler({}, load))(source, opts),
     ),
   );
-  for (const code of outputs) {
+  outputs.forEach((code) => {
     expect(code).toContain(join(page, '../../src/components/Badge.stories'));
     expect(code).toContain('/runtime/jsx-runtime');
     expect(code).not.toContain('file://');
     expect(code).toContain('ステータスの見せ方');
-  }
+  });
 });
 
 test('says what to install when no compiler loads', async () => {
@@ -106,7 +106,9 @@ test.each(['satteri', '@mdx-js/mdx'])(
 function shout() {
   const visit = (node: { type: string; value?: string; children?: unknown[] }): void => {
     if (node.type === 'text' && node.value !== undefined) node.value = node.value.toUpperCase();
-    for (const child of node.children ?? []) visit(child as typeof node);
+    (node.children ?? []).forEach((child) => {
+      visit(child as typeof node);
+    });
   };
   return visit;
 }

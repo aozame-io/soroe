@@ -64,11 +64,11 @@ oracle({
   ],
   check: (trees) => {
     document.body.replaceChildren(...trees.map((one) => grow(one)));
-    for (const el of document.body.querySelectorAll('*')) {
+    document.body.querySelectorAll('*').forEach((el) => {
       const found = [...document.querySelectorAll(selectorFor(el))];
       expect(found.length).toBe(1);
       expect(found[0] === el).toBe(true);
-    }
+    });
     return Promise.resolve();
   },
 });

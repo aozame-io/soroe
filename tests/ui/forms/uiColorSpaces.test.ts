@@ -22,9 +22,9 @@ describe('the written forms of a color', () => {
     expect(parseColor('oklch(45.2% 0.3132 264.05 / 50%)')).toBe('#0000ff80');
   });
   test('what is no color is none', () => {
-    for (const text of ['', 'red', 'rgb(1 2)', 'rgb(1 2 3', '#12345', 'lab(50% 0 0)']) {
+    ['', 'red', 'rgb(1 2)', 'rgb(1 2 3', '#12345', 'lab(50% 0 0)'].forEach((text) => {
       expect(parseColor(text)).toBeUndefined();
-    }
+    });
   });
   test('a color that a screen cannot show keeps its lightness and hue, and loses chroma', () => {
     const shown = parseColor('oklch(70% 0.4 150)') ?? '';

@@ -29,12 +29,13 @@ const listen = (type: string, listener: Listener): void => {
   (listeners[type] ??= []).push(listener);
 };
 export const fire = (type: string, event: object): void => {
-  for (const listener of listeners[type] ?? [])
+  (listeners[type] ?? []).forEach((listener) => {
     listener({
       preventDefault: () => undefined,
       stopImmediatePropagation: () => undefined,
       ...event,
     });
+  });
 };
 export const around = {
   postMessage: (data: Message) => {
@@ -53,10 +54,10 @@ export function standIn(): void {
     put('postMessage', around.postMessage);
   });
   afterEach(() => {
-    for (const [name, descriptor] of kept) {
+    kept.forEach(([name, descriptor]) => {
       if (descriptor === undefined) Reflect.deleteProperty(globalThis, name);
       else Object.defineProperty(globalThis, name, descriptor);
-    }
+    });
     Object.assign(console, keptConsole);
     document.body.innerHTML = '';
   });

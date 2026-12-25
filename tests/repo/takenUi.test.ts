@@ -29,11 +29,11 @@ test('every name that src/ reads the UI by leads to a file that was taken', asyn
     /^\.\/vendor\/(?:ui|icons)\//u.test(to),
   );
   expect(targets.length).toBeGreaterThan(10);
-  for (const target of targets) {
+  targets.forEach((target) => {
     // The `*` of a name in package.json stands for folders too
     const glob = new Bun.Glob(target.slice(2).replace('*', '**/*'));
     expect(written.some((file) => glob.match(file))).toBe(true);
-  }
+  });
   expect(onDisk).toContain(join('ui', 'src', 'tokens.css'));
 });
 

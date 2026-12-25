@@ -9,6 +9,7 @@ import { inflateRawSync } from 'node:zlib';
 import { array, constantFrom, record, string, tuple, uint8Array } from 'fast-check';
 
 import { zipWriter } from '../../../src/addons/export/zip';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 type Entry = { name: string; data: Uint8Array };
@@ -23,7 +24,7 @@ function read(bytes: Uint8Array): Entry[] {
   let at = view.getUint32(end + 16, true);
   expect(at + view.getUint32(end + 12, true)).toBe(end);
   const entries: Entry[] = [];
-  for (let i = 0; i < count; i += 1) {
+  range(0, count).forEach(() => {
     expect(view.getUint32(at, true)).toBe(0x02_01_4b_50);
     const utf8 = (view.getUint16(at + 8, true) & 0x08_00) !== 0;
     const method = view.getUint16(at + 10, true);
@@ -46,7 +47,7 @@ function read(bytes: Uint8Array): Entry[] {
     expect(Bun.hash.crc32(data)).toBe(crc);
     entries.push({ name, data });
     at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
-  }
+  });
   expect(at).toBe(end);
   return entries;
 }

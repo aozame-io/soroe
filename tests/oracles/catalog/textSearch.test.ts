@@ -81,18 +81,19 @@ describe('search in texts', () => {
       const text = query.map((q) => `${write(q)}${q.gap}`).join('');
       const hits = textSearch(parts, () => false)(index, text);
       expect(hits.map((h) => h.entry.id).toSorted()).toEqual(expected);
-      for (const h of hits) {
+      hits.forEach((h) => {
         const p = pages[Number(h.entry.id)];
         // What is marked are the words, and nothing of the text is changed
         const shown = [...h.title, ...h.text];
-        for (const { text: t, hit } of shown)
+        shown.forEach(({ text: t, hit }) => {
           if (hit) expect(words.some((w) => t.includes(w))).toBe(true);
+        });
         expect(shown.some(({ hit }) => hit)).toBe(
           words.some((w) => p?.heading.includes(w) === true || p?.text.includes(w) === true),
         );
         const cut = plain(h.text).replaceAll('…', '');
         expect(parts[Number(h.entry.id)]?.text.includes(cut)).toBe(true);
-      }
+      });
     },
   });
 

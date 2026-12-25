@@ -162,8 +162,9 @@ describe('a card that is dragged', () => {
   afterEach(() => undo());
   const start = () => {
     const onMove = board();
-    for (const [i, list] of all('.soroe-cards').entries())
+    all('.soroe-cards').forEach((list, i) => {
       list.dataset['at'] = `${i * 100},40,90,200`;
+    });
     return onMove;
   };
   const over = () => all('[data-drag-over]').map((el) => el.dataset['dragList']);

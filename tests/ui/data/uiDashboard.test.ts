@@ -135,9 +135,10 @@ describe('while it is edited', () => {
     ]);
     steps[0]?.click(); // it leads nowhere
     expect(onChange).not.toHaveBeenCalled();
+    // oxlint-disable-next-line no-restricted-syntax -- each press is on what the one before has drawn
     for (const name of ['Move later', 'Wider', 'Taller']) {
       named(name).click();
-      // oxlint-disable-next-line no-await-in-loop -- each press is on what the one before has drawn
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await flush(20);
     }
     expect(onChange.mock.calls.map(([items]) => ids(items))).toEqual(['bac', 'bac', 'bac']);
@@ -186,10 +187,10 @@ describe('with the pointer', () => {
       [100, 0, 200, 200],
       [0, 200, 100, 100],
     ] as const;
-    for (const [at, [x, y, width, height]] of places.entries()) {
+    places.forEach(([x, y, width, height], at) => {
       const el = all('li')[at];
       if (el !== undefined) el.getBoundingClientRect = () => new DOMRect(x, y, width, height);
-    }
+    });
     return onChange;
   };
   const drag = async (name: string, to: [number, number], end = 'pointerup') => {

@@ -21,10 +21,10 @@ const sides = (corners: readonly Place[]): [Place, Place][] =>
 /** How often the sides go around the point. */
 function turns(corners: readonly Place[], x: number, y: number): number {
   let count = 0;
-  for (const [[ax, ay], [bx, by]] of sides(corners)) {
-    if (ay <= y === by <= y) continue;
+  sides(corners).forEach(([[ax, ay], [bx, by]]) => {
+    if (ay <= y === by <= y) return;
     if (ax + ((y - ay) / (by - ay)) * (bx - ax) > x) count += by > ay ? 1 : -1;
-  }
+  });
   return count;
 }
 
@@ -103,17 +103,20 @@ oracle<Input>({
     const [cos, sin] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
     const levels = found.map((row) =>
       row.map(([a, b]) => {
-        for (const part of [0.01, 0.5, 0.99])
+        [0.01, 0.5, 0.99].forEach((part) => {
           expect(turns(corners, a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part)).not.toBe(0);
+        });
         // How far beside the first line of the sheet it is: the same at both ends
         const [here, there] = [a, b].map(({ x, y }) => y * cos - x * sin);
         expect(there).toBeCloseTo(here ?? Number.NaN, 5);
         return here ?? Number.NaN;
       }),
     );
-    for (const [i, row] of levels.entries()) {
+    levels.forEach((row, i) => {
       const [first = 0] = row;
-      for (const level of row) expect(level).toBeCloseTo(first, 5);
+      row.forEach((level) => {
+        expect(level).toBeCloseTo(first, 5);
+      });
       // Whole gaps from the row before: more than one only where a row met nothing
       const before = levels[i - 1]?.[0];
       if (before !== undefined) {
@@ -121,7 +124,7 @@ oracle<Input>({
         expect(steps).toBeGreaterThan(0.99);
         expect(steps).toBeCloseTo(Math.round(steps), 4);
       }
-    }
+    });
     return Promise.resolve();
   },
 });

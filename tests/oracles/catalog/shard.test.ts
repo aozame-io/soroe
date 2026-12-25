@@ -61,10 +61,10 @@ oracle<Input>({
     expect(split.reduce((sum, part) => sum + part.skipped, 0)).toBe(matching.length - whole.length);
     const sizes = split.map((part) => part.run.length + part.skipped);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
-    for (const part of split) {
+    split.forEach((part) => {
       const places = part.run.map((e) => whole.indexOf(e.id));
       expect(places).toEqual(places.toSorted((a, b) => a - b));
-    }
+    });
     return Promise.resolve();
   },
 });

@@ -32,20 +32,22 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 afterEach(() => {
-  for (const s of spies.splice(0)) s.mockRestore();
+  spies.splice(0).forEach((s) => {
+    s.mockRestore();
+  });
   setLogLevel('info');
   process.exitCode = 0;
 });
 
 function capture(): void {
   out.length = 0;
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spies.push(
       spyOn(console, method).mockImplementation((...a: unknown[]) => {
         out.push(a.map(String).join(' '));
       }),
     );
-  }
+  });
 }
 
 describe('log levels', () => {
@@ -194,6 +196,7 @@ describe('cli options', () => {
       ],
       ['.soroe/manager.ts', `import './no-addon';\n`, './no-addon'],
     ];
+    // oxlint-disable-next-line no-restricted-syntax -- 壊れたファイルを 1 つずつ置いて試す
     for (const [file, code, message] of broken) {
       process.exitCode = 0;
       out.length = 0;

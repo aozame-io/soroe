@@ -68,11 +68,11 @@ function built(
 ): { text: string; places: [number, number][] } {
   let text = '';
   const places: [number, number][] = [];
-  for (const { before, spelling } of pieces) {
+  pieces.forEach(({ before, spelling }) => {
     text += before;
     places.push([text.length, text.length + spelling.length]);
     text += spelling;
-  }
+  });
   return { text: text + after, places };
 }
 

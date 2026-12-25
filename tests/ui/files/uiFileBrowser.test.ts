@@ -188,12 +188,13 @@ describe('a new name', () => {
   test('is dropped by Escape, by an empty field and by the same name', async () => {
     const onRename = forName();
     await show({ onRename });
+    // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a person does
     for (const [text, k] of [
       ['Other', 'Escape'],
       [' ', 'Enter'],
       ['Notes.md', 'Enter'],
     ] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- one after the other, as a person does
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await key(row('n'), 'F2');
       field().value = text;
       // oxlint-disable-next-line no-await-in-loop -- the same

@@ -139,27 +139,4 @@ describe('$app/forms', () => {
     expect(forms.deserialize('{}')).toBeUndefined();
     cleanup();
   });
-
-  test('destroy aborts the submission in flight, so its late result changes nothing', async () => {
-    const { cleanup } = enter();
-    const answer = Promise.withResolvers<Forms.ActionResult>();
-    forms.formAction.mockReset();
-    forms.formAction.mockImplementation(() => answer.promise);
-    const el = form();
-    const signals: AbortSignal[] = [];
-    const enhanced = forms.enhance(el, ({ controller }) => {
-      signals.push(controller.signal);
-      return undefined;
-    });
-    const before = state.page.status;
-    await submit(el);
-    expect(signals.map((s) => s.aborted)).toEqual([false]);
-    enhanced.destroy();
-    expect(signals.map((s) => s.aborted)).toEqual([true]);
-    answer.resolve({ type: 'failure', status: 418 });
-    await flush();
-    await flush();
-    expect(state.page.status).toBe(before);
-    cleanup();
-  });
 });

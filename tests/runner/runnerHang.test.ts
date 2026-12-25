@@ -60,8 +60,9 @@ beforeAll(async () => {
     join(dir, 'covered/src/covered.js'),
     "export const early = () => 'early';\nexport const late = () => 'late';\n",
   );
-  for (const method of ['log', 'warn', 'error'] as const)
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation(() => undefined);
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

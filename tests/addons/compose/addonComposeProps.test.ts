@@ -25,6 +25,7 @@ import {
   type,
 } from '../../composePanel';
 import { flush } from '../../dom';
+import { range } from '../../range';
 
 setupPanel();
 
@@ -79,10 +80,14 @@ test('the props of the selected part are fields; a change is kept, and can be ta
   expect(lastDraft().root.children[2]?.props).toEqual({ size: 2.5, tone: 2, pill: false });
   // A step back shows in the fields (a click on the button takes the focus out of them)
   field('text').blur();
-  for (let i = 0; i < 3; i += 1) button('Undo').click();
+  range(0, 3).forEach(() => {
+    button('Undo').click();
+  });
   expect(field('text').value).toBe('セール');
   expect(field<HTMLTextAreaElement>('data').value).toBe('{\n  "a": 1\n}');
-  for (let i = 0; i < 2; i += 1) button('Undo').click();
+  range(0, 2).forEach(() => {
+    button('Undo').click();
+  });
   expect(field('size').value).toBe('2.5');
   expect(field<HTMLSelectElement>('tone').value).toBe('0');
   expect(field('pill').checked).toBe(true);

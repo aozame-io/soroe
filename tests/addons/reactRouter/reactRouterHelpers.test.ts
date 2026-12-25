@@ -146,10 +146,10 @@ describe('first-version parameters', () => {
       path: '/a?x',
     });
     expect(castParametersV2()).toEqual({ location: {}, routing: { useStoryElement: true } });
-    for (const key of ['location', 'navigationHistory', 'routing', 'future']) {
+    ['location', 'navigationHistory', 'routing', 'future'].forEach((key) => {
       const current = { [key]: {} };
       expect(castParametersV2(current)).toBe(current);
-    }
+    });
   });
 });
 

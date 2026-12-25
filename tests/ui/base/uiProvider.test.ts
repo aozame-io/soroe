@@ -107,7 +107,7 @@ describe('the words', () => {
     expect(wordsFor('ja', undefined)).toBe(en);
   });
   test('every language says all of it, with what it is about', () => {
-    for (const words of [en, ja, zhHans]) {
+    [en, ja, zhHans].forEach((words) => {
       expect(Object.keys(words)).toEqual(Object.keys(en));
       expect([words.remove('X'), words.move('X')].every((text) => text.includes('X'))).toBe(true);
       expect(words.moved('X', 2, 5)).toMatch(/X.*[25].*[25]/u);
@@ -115,7 +115,7 @@ describe('the words', () => {
       expect(words.found(0)).not.toContain('0');
       expect(words.commentCount(3)).toContain('3');
       expect(words.commentBy('Ada', 'Too long')).toMatch(/Ada.*Too long/u);
-    }
+    });
     expect([en.found(1), en.found(2)]).toEqual(['1 result', '2 results']);
     expect([en.commentCount(1), en.commentCount(2)]).toEqual(['1 open comment', '2 open comments']);
   });

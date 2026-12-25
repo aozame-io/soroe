@@ -80,6 +80,7 @@ describe('soroe preview and soroe mcp', () => {
     const out: unknown[] = [];
     const said: string[] = [];
     const lines = (async function* lines() {
+      // oxlint-disable-next-line no-restricted-syntax -- ジェネレーターの `yield` は、コールバックの中には書けない
       for (const m of messages) yield typeof m === 'string' ? m : JSON.stringify(m);
       await Promise.resolve();
     })();
@@ -249,7 +250,9 @@ describe('soroe preview and soroe mcp', () => {
       expect(process.exitCode).toBe(1);
     } finally {
       process.exitCode = 0;
-      for (const spy of spies) spy.mockRestore();
+      spies.forEach((spy) => {
+        spy.mockRestore();
+      });
     }
     expect(said.join('\n')).toContain('serving');
   });

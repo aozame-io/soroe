@@ -62,10 +62,12 @@ beforeAll(async () => {
 
 /** The page is 800 wide and scrolls to 1200; the window shows it from 100 down. */
 function window800(): void {
-  for (const [name, value] of Object.entries({ scrollWidth: 800, scrollHeight: 1200 }))
+  Object.entries({ scrollWidth: 800, scrollHeight: 1200 }).forEach(([name, value]) => {
     Object.defineProperty(document.documentElement, name, { value, configurable: true });
-  for (const [name, value] of Object.entries({ scrollX: 0, scrollY: 100 }))
+  });
+  Object.entries({ scrollX: 0, scrollY: 100 }).forEach(([name, value]) => {
     Object.defineProperty(globalThis, name, { value, configurable: true });
+  });
 }
 
 beforeEach(() => {

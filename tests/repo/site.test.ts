@@ -259,13 +259,15 @@ describe('日本語の書体（site/japaneseFont.ts）', () => {
     const rest = await covered(REST_CSS);
     expect([...used].map((c) => String.fromCodePoint(c)).toSorted()).toEqual(['日', '本', '語']);
     // 例のカタログの入力欄に打たれるかもしれない字
-    for (const char of 'あア鬱髙鰯') expect(rest.has(char.codePointAt(0) ?? 0)).toBeTrue();
+    ['あ', 'ア', '鬱', '髙', '鰯'].forEach((char) => {
+      expect(rest.has(char.codePointAt(0) ?? 0)).toBeTrue();
+    });
     expect(used.isDisjointFrom(rest)).toBeTrue();
     const files = pieces(await Bun.file(join(dist, REST_CSS)).text()).map((p) => p.file);
-    for (const file of files) {
-      // oxlint-disable-next-line no-await-in-loop -- ファイルがあるかを見るだけ
-      expect(await Bun.file(join(dist, 'fonts', file.replaceAll('"', ''))).exists()).toBeTrue();
-    }
+    const there = await Promise.all(
+      files.map((file) => Bun.file(join(dist, 'fonts', file.replaceAll('"', ''))).exists()),
+    );
+    expect(there).toEqual(files.map(() => true));
     await rm(root, { recursive: true });
   });
 

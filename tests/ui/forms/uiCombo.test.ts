@@ -171,7 +171,9 @@ test('a multiple select stays open, and Backspace takes the last one away', asyn
 test('the command palette runs the best match', async () => {
   const run = mock();
   const commands: Command[] = [];
-  for (const item of ITEMS) commands.push({ ...item, onRun: () => void run(item.id), keys: 'K' });
+  ITEMS.forEach((item) => {
+    commands.push({ ...item, onRun: () => void run(item.id), keys: 'K' });
+  });
   const props = { id: 'c', title: 'Commands', searchLabel: 'Find', countText: FIELD.countText };
   await draw(jsx(ui.CommandPalette, { ...props, commands }));
   const dialog = get('dialog') as HTMLDialogElement;

@@ -23,8 +23,9 @@ describe('experimental_manifests', () => {
     expect([...files.keys()]).toEqual(['manifests/baseline.json']);
     const manifest = JSON.parse(files.get('manifests/baseline.json') ?? '') as BaselineManifest;
     // Real data: a property, a value and an attribute under the names the check looks for
-    for (const key of ['css.properties.corner-shape', 'css.properties.text-wrap.pretty'])
+    ['css.properties.corner-shape', 'css.properties.text-wrap.pretty'].forEach((key) => {
       expect(manifest.keys[key]).toBeDefined();
+    });
     // Only HTML and CSS are checked
     expect(Object.keys(manifest.keys).filter((key) => /^(?:api|javascript)\./u.test(key))).toEqual(
       [],

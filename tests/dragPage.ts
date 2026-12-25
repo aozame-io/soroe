@@ -69,8 +69,9 @@ export async function point(
 export async function drag(...way: (readonly [x: number, y: number])[]): Promise<void> {
   const [from = [0, 0], ...rest] = way;
   await point('down', from);
+  // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a hand does
   for (const at of rest) {
-    // oxlint-disable-next-line no-await-in-loop -- one after the other, as a hand does
+    // oxlint-disable-next-line no-await-in-loop -- as above
     await point('move', at);
   }
   await point('up', way.at(-1) ?? from);

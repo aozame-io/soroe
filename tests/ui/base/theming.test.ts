@@ -71,8 +71,9 @@ describe('sizes of a theme', () => {
       }),
     );
     expect(Object.keys(vars)).toHaveLength(19);
-    for (const [name, value] of Object.entries(vars))
+    Object.entries(vars).forEach(([name, value]) => {
       expect(`${name}: ${value}`).toBe(`${name}: ${inCss(name) ?? 'not in the stylesheet'}`);
+    });
   });
 
   test('text keeps its ratios, and controls grow with it', () => {
@@ -98,7 +99,9 @@ describe('sizes of a theme', () => {
   test('where the finger is the pointer, controls keep their extra height', async () => {
     const touch = await Bun.file('packages/ui/src/tokens/touch.css').text();
     const vars = themeSizeVars(create({ base: 'light', controlHeight: 28 }), true);
-    for (const [name, value] of Object.entries(vars)) expect(touch).toContain(`${name}: ${value};`);
+    Object.entries(vars).forEach(([name, value]) => {
+      expect(touch).toContain(`${name}: ${value};`);
+    });
   });
 
   test('corners: square small ones and square pills', () => {

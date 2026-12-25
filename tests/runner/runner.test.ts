@@ -48,8 +48,9 @@ test('one page fewer than the CPUs, but both CPUs of a small machine', () => {
 test('--maxWorkers: a number of pages or a share of the CPUs, nothing else', () => {
   expect(['1', '4', ' 12 ', '0'].map((text) => parseWorkers(text, 8))).toEqual([1, 4, 12, 1]);
   expect(['50%', '100%', '1%', '0%'].map((text) => parseWorkers(text, 8))).toEqual([4, 8, 1, 1]);
-  for (const text of ['abc', '', '2.5', '-1', '50 %', '%', '1e2', 'NaN'])
+  ['abc', '', '2.5', '-1', '50 %', '%', '1e2', 'NaN'].forEach((text) => {
     expect(() => parseWorkers(text, 8)).toThrow('--maxWorkers');
+  });
 });
 
 test('--shard: a part and the number of parts, nothing else', () => {
@@ -59,8 +60,9 @@ test('--shard: a part and the number of parts, nothing else', () => {
     { index: 3, count: 3 },
     { index: 10, count: 12 },
   ]);
-  for (const text of ['0/3', '4/3', '1/0', '2', '1/2/3', 'a/b', '1.5/3', '-1/3', ''])
+  ['0/3', '4/3', '1/0', '2', '1/2/3', 'a/b', '1.5/3', '-1/3', ''].forEach((text) => {
     expect(() => parseShard(text)).toThrow('--shard takes <part>/<parts>');
+  });
 });
 
 /** In a file of its own, so that the CLI test (default timeout, 15 s) can leave it out. */
@@ -101,11 +103,11 @@ beforeAll(async () => {
     join(dir, 'soroe.config.js'),
     "export default { addons: ['@soroe/addon-a11y'] };\n",
   );
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
-  }
+  });
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -143,7 +145,9 @@ test('--shard: the parts run every story once between them', async () => {
   );
   const ids = parts.flatMap((p) => p.results.map((r) => r.id));
   expect(ids.toSorted()).toEqual([...new Set(ids)].toSorted());
-  for (const id of whole.slice(0, 2)) expect(ids).toContain(id);
+  whole.slice(0, 2).forEach((id) => {
+    expect(ids).toContain(id);
+  });
   expect(ids).not.toContain('runner--skipped');
   expect(parts.reduce((sum, p) => sum + p.skipped, 0)).toBe(1);
 }, 60_000);
@@ -152,13 +156,14 @@ test('a catalog UI that does not build fails the tests, as it fails build --chec
   const manager = join(dir, '.soroe/manager.ts');
   await Bun.write(manager, `import './no-addon';\n`);
   try {
+    // oxlint-disable-next-line no-restricted-syntax -- 同じ出力と終了コードを順に見る
     for (const command of [
       ['test', 'pass'],
       ['build', '--check'],
     ]) {
       out.length = 0;
       process.exitCode = 0;
-      // oxlint-disable-next-line no-await-in-loop -- 同じ出力と終了コードを順に見る
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await cli([...command, '--cwd', dir, '--renderer', 'vanilla']);
       expect(process.exitCode).toBe(1);
       expect(out.join('\n')).toContain('./no-addon');
@@ -179,10 +184,11 @@ test('the CLI filters stories and sets the exit code', async () => {
 }, 60_000);
 
 test('a --maxWorkers that is no number is refused, not run with no page at all', async () => {
+  // oxlint-disable-next-line no-restricted-syntax -- 同じ出力と終了コードを順に見る
   for (const value of ['abc', 'NaN']) {
     out.length = 0;
     process.exitCode = 0;
-    // oxlint-disable-next-line no-await-in-loop -- 同じ出力と終了コードを順に見る
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await cli(['test', 'pass', '--cwd', dir, '--renderer', 'vanilla', '--maxWorkers', value]);
     expect(process.exitCode).toBe(1);
     expect(out.join('\n')).toContain('--maxWorkers');

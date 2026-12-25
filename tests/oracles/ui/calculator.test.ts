@@ -85,7 +85,7 @@ oracle<Sum>({
     ];
     // Whole numbers over a power of ten, so that no fraction of the machine is in the answer
     let [top, places] = [BigInt(first.units), first.places];
-    for (const [operator, typed] of rest) {
+    rest.forEach(([operator, typed]) => {
       const other = BigInt(typed.units);
       if (operator === 'multiply') [top, places] = [top * other, places + typed.places];
       else {
@@ -95,7 +95,7 @@ oracle<Sum>({
           top * 10n ** BigInt(both - places) + sign * other * 10n ** BigInt(both - typed.places);
         places = both;
       }
-    }
+    });
     const state = pressAll(keys);
     expect(state.error).toBeUndefined();
     expect(shownText(state)).toBe(written(top, places));

@@ -77,7 +77,10 @@ oracle({
     expect(joins).toEqual(
       rows.flatMap(({ to }, i) => to.filter((one) => one < rows.length).map((one) => [i, one])),
     );
-    for (const [i, a] of shapes.entries())
-      for (const b of shapes.slice(i + 1)) expect(isOn(a, b)).toBe(false);
+    shapes.forEach((a, i) => {
+      shapes.slice(i + 1).forEach((b) => {
+        expect(isOn(a, b)).toBe(false);
+      });
+    });
   },
 });

@@ -60,12 +60,14 @@ test('dev re-runs itself with a generated bunfig when the project has module moc
       ...process.listeners('SIGINT').filter((l) => !before.int.includes(l)),
       ...process.listeners('SIGTERM').filter((l) => !before.term.includes(l)),
     ];
-    for (const l of added) (l as () => void)();
+    added.forEach((l) => {
+      (l as () => void)();
+    });
     expect(killed).toEqual(['SIGINT', 'SIGTERM']);
-    for (const l of added) {
+    added.forEach((l) => {
       process.off('SIGINT', l);
       process.off('SIGTERM', l);
-    }
+    });
   } finally {
     spawn.mockRestore();
     exit.mockRestore();

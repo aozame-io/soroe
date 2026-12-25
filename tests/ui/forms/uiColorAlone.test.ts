@@ -41,7 +41,9 @@ describe('swatches', () => {
     expect(focused()).toBe('Red');
     key(named('Red'), 'ArrowRight');
     expect(focused()).toBe('Green');
-    for (const swatch of all('[role="radio"]')) swatch.style.direction = 'rtl';
+    all('[role="radio"]').forEach((swatch) => {
+      swatch.style.direction = 'rtl';
+    });
     key(named('Green'), 'ArrowRight');
     expect(focused()).toBe('Red');
     key(named('Red'), 'ArrowUp');

@@ -2,12 +2,15 @@
 import { describe, expect, test } from 'bun:test';
 
 import { findQuote, quoteAt, type Quote } from '../../../packages/ui/jsx/lib/quotes';
+import { range } from '../../range';
 
 const REPORT =
   'Orders: 12% in June. Returns: 12% in July. Orders grew over the last quarter in every shop.';
 const quoted = (text: string, words: string, nth = 0): Quote => {
   let at = text.indexOf(words);
-  for (let i = 0; i < nth; i += 1) at = text.indexOf(words, at + 1);
+  range(0, nth).forEach(() => {
+    at = text.indexOf(words, at + 1);
+  });
   const quote = quoteAt(text, at, at + words.length);
   if (quote === undefined) throw new Error('no words');
   return quote;

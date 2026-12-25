@@ -117,7 +117,9 @@ oracle<Box[]>({
     expect(row[0]?.x).toBe(boxes[order[0] ?? 0]?.x ?? Number.NaN);
     expect(row.at(-1)?.x).toBeCloseTo(boxes[order.at(-1) ?? 0]?.x ?? Number.NaN, 4);
     const gaps = row.slice(1).map((one, i) => one.x - (row[i]?.x ?? 0) - (row[i]?.width ?? 0));
-    for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0] ?? Number.NaN, 4);
+    gaps.forEach((gap) => {
+      expect(gap).toBeCloseTo(gaps[0] ?? Number.NaN, 4);
+    });
   },
 });
 

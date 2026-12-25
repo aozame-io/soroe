@@ -42,6 +42,7 @@ import {
   undo,
 } from '../../../packages/addon-compose/src/state';
 import type { ScreenNode } from '../../../packages/addon-compose/src/tree';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 const AUTHORITY = 'docs/writing-stories/compose-screens.md ("The file", "Steps back")';
@@ -208,18 +209,22 @@ oracle<[ScreenFileNode, Edit[]]>({
     const first = opened(root);
     let state = first;
     let steps = 0;
-    for (const [n, e] of edits.entries()) {
+    edits.forEach((e, n) => {
       const { next, expected } = make(state, e, n);
       expect(ids(next.root).toSorted()).toEqual(expected.toSorted());
       if (next.root !== state.root) steps += 1;
       expect(next.past).toHaveLength(steps);
       state = next;
-    }
+    });
     const last = state.root;
-    for (let i = 0; i < steps; i += 1) state = undo(state);
+    range(0, steps).forEach(() => {
+      state = undo(state);
+    });
     expect(state.root).toEqual(first.root);
     expect(undo(state)).toBe(state);
-    for (let i = 0; i < steps; i += 1) state = redo(state);
+    range(0, steps).forEach(() => {
+      state = redo(state);
+    });
     expect(state.root).toEqual(last);
     return Promise.resolve();
   },

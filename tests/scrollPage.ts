@@ -66,7 +66,9 @@ export function scrollPage(end: number) {
     /** Runs what the page has to tell, and says whether there was anything. */
     drain(): boolean {
       const now = pending.splice(0);
-      for (const run of now) run();
+      now.forEach((run) => {
+        run();
+      });
       return now.length > 0;
     },
   };

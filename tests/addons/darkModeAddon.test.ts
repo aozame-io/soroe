@@ -41,7 +41,9 @@ afterAll(async () => {
 
 const os = (dark: boolean): void => {
   osDark = dark;
-  for (const fn of osListeners) fn({ matches: dark });
+  osListeners.forEach((fn) => {
+    fn({ matches: dark });
+  });
 };
 
 describe('manager', () => {

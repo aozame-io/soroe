@@ -94,17 +94,21 @@ oracle({
   ] as [string, object][],
   check: async ([source, props]: [string, object]) => {
     draw(Markdown, { text: source, ...props });
-    for (const el of one('div').querySelectorAll('*')) {
-      const tag = el.tagName.toLowerCase();
-      const allowed = ELEMENTS[tag];
-      expect(allowed, `<${tag}>`).toBeDefined();
-      for (const { name } of el.attributes) expect(allowed, `<${tag} ${name}>`).toContain(name);
-      const href = el.getAttribute('href');
-      if (href !== null) expect([...LINKS, undefined], href).toContain(schemeOf(href));
-      const src = el.getAttribute('src');
-      if (src !== null) expect([...PICTURES, undefined], src).toContain(schemeOf(src));
-      if (tag === 'input') expect(el.getAttribute('type')).toBe('checkbox');
-    }
+    one('div')
+      .querySelectorAll('*')
+      .forEach((el) => {
+        const tag = el.tagName.toLowerCase();
+        const allowed = ELEMENTS[tag];
+        expect(allowed, `<${tag}>`).toBeDefined();
+        [...el.attributes].forEach(({ name }) => {
+          expect(allowed, `<${tag} ${name}>`).toContain(name);
+        });
+        const href = el.getAttribute('href');
+        if (href !== null) expect([...LINKS, undefined], href).toContain(schemeOf(href));
+        const src = el.getAttribute('src');
+        if (src !== null) expect([...PICTURES, undefined], src).toContain(schemeOf(src));
+        if (tag === 'input') expect(el.getAttribute('type')).toBe('checkbox');
+      });
     clear();
   },
 });

@@ -89,13 +89,15 @@ const globals: Record<string, unknown> = {
 };
 
 beforeAll(() => {
-  for (const [key, value] of Object.entries(globals)) {
+  Object.entries(globals).forEach(([key, value]) => {
     saved.set(key, Reflect.get(globalThis, key));
     Reflect.set(globalThis, key, value);
-  }
+  });
 });
 afterAll(() => {
-  for (const [key, value] of saved) Reflect.set(globalThis, key, value);
+  saved.forEach((value, key) => {
+    Reflect.set(globalThis, key, value);
+  });
 });
 beforeEach(() => {
   root.rect = box(0, 0, 1024, 768);

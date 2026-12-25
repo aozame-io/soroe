@@ -176,8 +176,9 @@ test('borders of one width and several colors follow the round corners, each sid
       line('M19 19L19 19L1 19L1 19', '#ff0000'),
   );
   // A circle of radius 10: the line runs at radius 9, and 9 × (1 − √½) = 2.64 from the box's edge
-  for (const corner of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'])
+  ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].forEach((corner) => {
     look(a, { [`border${corner}Radius`]: '50%' });
+  });
   expect(await bodyOf()).toStartWith(
     line('M3.64 3.64A9 9 0 0 1 10 1L10 1A9 9 0 0 1 16.36 3.64', '#0000ff'),
   );
@@ -228,7 +229,9 @@ test('list markers: bullets and numbers before the box, the triangle of a summar
 
     ...(['dot', 'num', 'sum', 'label', 'odd'] as const),
   );
-  for (const id of ['dot', 'num', 'sum', 'odd'] as const) look(els[id], { display: 'list-item' });
+  (['dot', 'num', 'sum', 'odd'] as const).forEach((id) => {
+    look(els[id], { display: 'list-item' });
+  });
   place(els.dot, [40, 0, 100, 20]);
   place(els.num, [40, 20, 100, 20]);
   look(els.num, { listStyleType: 'decimal' });

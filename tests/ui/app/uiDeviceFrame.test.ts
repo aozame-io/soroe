@@ -33,11 +33,11 @@ describe('the list of devices', () => {
     expect(new Set(ids).size).toBe(ids.length);
     const groups = ui.devices.map(({ group }) => group).filter((g, i, list) => g !== list[i - 1]);
     expect(new Set(groups).size).toBe(groups.length);
-    for (const { id, kind, width, height } of ui.devices) {
+    ui.devices.forEach(({ id, kind, width, height }) => {
       show({ device: id });
       expect(one('[data-device]').dataset['device']).toBe(kind);
       expect(sizeOf(screen())).toEqual([`${String(width)}px`, `${String(height)}px`]);
-    }
+    });
   });
   test('an id that is not in it is said', () => {
     const device = 'iphone1' as 'iphone17';

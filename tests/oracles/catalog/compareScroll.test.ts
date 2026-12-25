@@ -95,10 +95,13 @@ oracle<Run>({
   check: async ({ ends, steps: all }) => {
     const pages = [page(ends[0]), page(ends[1])] as const;
     const together = scrollTogether(() => pages.map((p) => p.win));
-    for (const p of pages) together.watch(p.win);
+    pages.forEach((p) => {
+      together.watch(p.win);
+    });
     together.to({ x: 0, y: 0 });
     const settle = (): void => {
       let rounds = 0;
+      // oxlint-disable-next-line no-restricted-syntax -- each page can move the other: goes on until both stand still
       while (pages.map((p) => p.drain()).some(Boolean)) {
         rounds += 1;
         if (rounds > 10) throw new Error('the two pages keep scrolling each other');
@@ -107,7 +110,7 @@ oracle<Run>({
     settle();
     /** Where the reader left the page they scrolled last. */
     let wanted = 0;
-    for (const s of all) {
+    all.forEach((s) => {
       const p = pages[s.on];
       if (s.kind === 'resize') p.resize(s.end);
       else if (Math.min(Math.max(0, s.y), p.state.end) !== p.state.y) {
@@ -117,7 +120,7 @@ oracle<Run>({
       settle();
       const asked = wanted;
       expect(pages.map((q) => q.state.y)).toEqual(pages.map((q) => Math.min(asked, q.state.end)));
-    }
+    });
     together.stop();
     await Promise.resolve();
   },

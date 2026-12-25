@@ -28,8 +28,9 @@ test('takes a url, or a url and a title', () => {
     url: 'https://a.example',
     title: 'main',
   });
-  for (const nothing of [undefined, '', 3, {}, { title: 'x' }])
+  [undefined, '', 3, {}, { title: 'x' }].forEach((nothing) => {
     expect(toCompareRef(nothing)).toBeUndefined();
+  });
 });
 
 test('comes from the config, and not into a catalog built for tests', async () => {

@@ -60,6 +60,7 @@ beforeAll(async () => {
   await api.resetStatusFilters();
   await flush();
   // every click redraws the tree, so look for the next collapsed branch each time
+  // oxlint-disable-next-line no-restricted-syntax -- every click redraws the tree: goes on until no branch is closed
   for (;;) {
     const collapsed = $$('.soroe-branch').find(
       (b) => b.closest('li')?.getAttribute('aria-expanded') === 'false',

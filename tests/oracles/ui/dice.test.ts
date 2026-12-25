@@ -63,10 +63,10 @@ oracle<Written>({
     const roll = rollDice(text);
     expect(roll.dice.map(({ sides }) => sides)).toEqual(dice);
     let sum = modifier;
-    for (const { sides, value } of roll.dice) {
+    roll.dice.forEach(({ sides, value }) => {
       expect(Number.isInteger(value) && value >= 1 && value <= sides).toBe(true);
       sum += value;
-    }
+    });
     expect(roll.total).toBe(sum);
   },
 });

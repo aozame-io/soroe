@@ -168,11 +168,12 @@ describe('docs tools with refs', () => {
     const unknown = await call('docs-show', { id: 'card', storybookId: 'nope' });
     expect(unknown.failed).toBe(true);
     expect(unknown.text).toContain('Available sources: local, design, locked');
+    // oxlint-disable-next-line no-restricted-syntax -- 2 つのツールを順に確かめる
     for (const [name, args] of [
       ['docs-show', { id: 'card' }],
       ['docs-show-story', { storyId: 'card--basic' }],
     ] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- 2 つのツールを順に確かめる
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const locked = await call(name, { ...args, storybookId: 'locked' });
       expect(locked.failed).toBe(false);
       expect(locked.text).toContain('/locked/mcp');
@@ -190,8 +191,9 @@ describe('the endpoint over HTTP', () => {
     expect(mcpEndpoint([])).toBe('/mcp');
     expect(mcpEndpoint([name])).toBe('/mcp');
     expect(mcpEndpoint([{ name, options: { endpoint: '/tools/mcp' } }])).toBe('/tools/mcp');
-    for (const endpoint of ['/', 'mcp', '/a?b', 3])
+    ['/', 'mcp', '/a?b', 3].forEach((endpoint) => {
       expect(() => mcpEndpoint([{ name, options: { endpoint } }])).toThrow('URL pathname');
+    });
   });
 
   test('refuses other websites and bodies that are not JSON', () => {
@@ -199,13 +201,11 @@ describe('the endpoint over HTTP', () => {
       refusal(new Request(url, origin === undefined ? {} : { headers: { origin } }), 'my.box')
         ?.status ?? 200;
     expect(status(undefined)).toBe(200);
-    for (const ok of [
-      'http://localhost:1',
-      'http://a.localhost',
-      'http://127.0.0.1',
-      'http://[::1]',
-    ])
-      expect(status(ok)).toBe(200);
+    ['http://localhost:1', 'http://a.localhost', 'http://127.0.0.1', 'http://[::1]'].forEach(
+      (ok) => {
+        expect(status(ok)).toBe(200);
+      },
+    );
     expect(status('http://my.box:6006')).toBe(200);
     expect(status('http://192.168.0.2:6006', 'http://192.168.0.2:6006/mcp')).toBe(200);
     expect(status('http://192.168.0.2:6006')).toBe(403);

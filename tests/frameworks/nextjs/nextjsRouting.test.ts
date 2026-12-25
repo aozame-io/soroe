@@ -165,7 +165,7 @@ describe('next/router (Pages Router)', () => {
 
     restoreAllMocks();
     const emitted: unknown[] = [];
-    for (const loader of loaders) {
+    loaders.forEach((loader) => {
       loader({
         globals: { locale: 'ja' },
         parameters: {
@@ -183,7 +183,7 @@ describe('next/router (Pages Router)', () => {
           },
         },
       } as unknown as HookContext);
-    }
+    });
     const r = pages.getRouter();
     expect(r.locale).toBe('ja');
     r.back();

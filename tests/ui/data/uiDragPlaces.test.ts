@@ -126,11 +126,12 @@ describe('places and what is refused', () => {
   test('what does not take it says so, and it goes back', async () => {
     const { drops, moves, root } = draw(TWO + BIN, { canDrop: (_ids, to) => to === 'a' });
     await point('down', [10, 5]);
+    // oxlint-disable-next-line no-restricted-syntax -- one place after the other
     for (const at of [
       [450, 50],
       [210, 150],
     ] as const) {
-      // oxlint-disable-next-line no-await-in-loop -- one place after the other
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await point('move', at);
       expect(root.querySelectorAll('[data-drag-refused]').length).toBe(2);
       expect(seen('a')).toBe('_23');

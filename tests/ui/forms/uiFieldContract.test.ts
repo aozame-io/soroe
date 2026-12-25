@@ -154,10 +154,10 @@ describe('a rich select', () => {
   test('tells only another choice, and leaves the shortcuts of the browser', async () => {
     const onChange = mock<(id: string) => void>();
     const button = drawOne(onChange);
-    for (const init of [{ ctrlKey: true }, { metaKey: true }]) {
+    [{ ctrlKey: true }, { metaKey: true }].forEach((init) => {
       const key = new KeyboardEvent('keydown', { key: 'f', cancelable: true, ...init });
       expect(button.dispatchEvent(key)).toBe(true);
-    }
+    });
     expect(button.getAttribute('aria-expanded')).toBe('false');
     await press(button, 'Enter', 'Enter');
     expect(onChange).not.toHaveBeenCalled();

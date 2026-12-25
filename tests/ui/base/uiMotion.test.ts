@@ -97,8 +97,9 @@ describe('a list', () => {
     show('a', 'b');
     await flush();
     // Where a row is follows from its place in the list
-    for (const row of all('li'))
+    all('li').forEach((row) => {
       row.getBoundingClientRect = () => new DOMRect(0, all('li').indexOf(row) * 30, 100, 30);
+    });
     const key = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
     named('Move a').dispatchEvent(key);
     await waitFor(() => played.length === 2);
@@ -134,7 +135,9 @@ describe('the mark of the chosen one', () => {
       draw(ui[name]<string>, { label: 'Views', items, selected, onSelect: mock() });
     show('a');
     await flush();
-    for (const el of all('*')) at(el, 0, 0);
+    all('*').forEach((el) => {
+      at(el, 0, 0);
+    });
     show('b');
     await waitFor(() => played.length === 1);
     expect(played[0]?.el.textContent).toBe('b');

@@ -45,21 +45,27 @@ describe('at a point', () => {
     Object.assign(el.style, { color: '#ff0000', backgroundColor: '#00ff00' });
     document.body.append(el);
     rects = [new DOMRect(10, 10, 20, 10), new DOMRect(10, 20, 5, 10)];
-    for (const [x, y] of [
-      [15, 15],
-      [10, 10],
-      [30, 20],
-      [12, 28],
-    ] as const)
+    (
+      [
+        [15, 15],
+        [10, 10],
+        [30, 20],
+        [12, 28],
+      ] as const
+    ).forEach(([x, y]) => {
       expect(colorAt(el, { x, y }), `${String(x)},${String(y)}`).toEqual(RED as Picked);
-    for (const [x, y] of [
-      [9, 15],
-      [31, 15],
-      [15, 9],
-      [20, 28],
-      [12, 31],
-    ] as const)
+    });
+    (
+      [
+        [9, 15],
+        [31, 15],
+        [15, 9],
+        [20, 28],
+        [12, 31],
+      ] as const
+    ).forEach(([x, y]) => {
       expect(colorAt(el, { x, y }), `${String(x)},${String(y)}`).toEqual(GREEN as Picked);
+    });
     el.remove();
   });
 
@@ -93,10 +99,11 @@ describe('pointing', () => {
     heard.length = 0;
     button = document.createElement('button');
     button.style.backgroundColor = '#00ff00';
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'keydown'])
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'keydown'].forEach((type) => {
       button.addEventListener(type, () => {
         heard.push(type);
       });
+    });
     document.body.append(button);
     document.elementFromPoint = () => button;
     const { pointAtColor } = await import('#ui/page/pointer');
@@ -131,8 +138,9 @@ describe('pointing', () => {
   });
 
   test('a tap picks what it lands on without a move before it, and the story hears nothing', () => {
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((type) => {
       button.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, detail: 1 }));
+    });
     expect(heard).toEqual([]);
     expect(picked).toEqual([[GREEN as Picked, button]]);
     expect([label(), cursors()]).toEqual([null, 0]);

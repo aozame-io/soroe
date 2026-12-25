@@ -58,8 +58,9 @@ const changes = async (): Promise<unknown> => {
 async function until(expected: unknown): Promise<unknown> {
   const deadline = Date.now() + 5000;
   let last: unknown;
+  // oxlint-disable-next-line no-restricted-syntax -- 待つあいだ繰り返し読む
   for (;;) {
-    // oxlint-disable-next-line no-await-in-loop -- 待つあいだ繰り返し読む
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     last = await changes();
     if (JSON.stringify(last) === JSON.stringify(expected) || Date.now() > deadline) return last;
     // oxlint-disable-next-line no-await-in-loop -- 同上

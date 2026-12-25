@@ -12,6 +12,7 @@ import { init } from '../../src/cli/init';
 import { loadConfig } from '../../src/config/config';
 import { log } from '../../src/log';
 import { entryIds } from '../helpers';
+import { runAll, takeOff } from '../listeners';
 
 let dir: string;
 const out: string[] = [];
@@ -32,16 +33,18 @@ afterAll(async () => {
 /** Captures console output (the CLI prints instead of returning). */
 function capture(): void {
   out.length = 0;
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spies.push(
       spyOn(console, method).mockImplementation((...a: unknown[]) => {
         out.push(a.map(String).join(' '));
       }),
     );
-  }
+  });
 }
 afterEach(() => {
-  for (const s of spies.splice(0)) s.mockRestore();
+  spies.splice(0).forEach((s) => {
+    s.mockRestore();
+  });
   process.exitCode = 0;
 });
 
@@ -171,14 +174,11 @@ describe('cli', () => {
     const exit = spyOn(process, 'exit').mockImplementation((() => undefined) as never);
     spies.push(exit);
     const listeners = process.listeners('SIGINT').slice(signals.before);
-    for (const l of listeners) (l as () => void)();
+    runAll(listeners);
     await Bun.sleep(50);
     expect(exit).toHaveBeenCalledWith(0);
     Reflect.deleteProperty(process.env, STORIES_ENV);
-    for (const l of [...listeners, ...process.listeners('SIGTERM').slice(-1)]) {
-      process.off('SIGINT', l);
-      process.off('SIGTERM', l);
-    }
+    takeOff([...listeners, ...process.listeners('SIGTERM').slice(-1)]);
   });
 });
 
@@ -217,12 +217,9 @@ describe('cli: dev with bundler plugins and preview', () => {
         ...process.listeners('SIGINT').filter((l) => !before.int.includes(l)),
         ...process.listeners('SIGTERM').filter((l) => !before.term.includes(l)),
       ];
-      for (const l of added) (l as () => void)();
+      runAll(added);
       expect(killed).toEqual(['SIGINT', 'SIGTERM']);
-      for (const l of added) {
-        process.off('SIGINT', l);
-        process.off('SIGTERM', l);
-      }
+      takeOff(added);
     } finally {
       await rm(project, { recursive: true, force: true });
     }

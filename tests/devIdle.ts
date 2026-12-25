@@ -40,6 +40,7 @@ async function start(): Promise<Server> {
     env: { ...process.env, EDITOR: 'true', VISUAL: '' },
   });
   const deadline = Date.now() + 60_000;
+  // oxlint-disable-next-line no-restricted-syntax -- サーバーが立つまで、間を空けて順に確かめる
   while (Date.now() < deadline) {
     const ok = await fetch(`${base}/index.json`).then(
       (r) => r.ok,
@@ -138,9 +139,11 @@ async function main(only: string[]): Promise<void> {
 
     if (wants('saves')) {
       // はじめの保存でキャッシュが温まるので、少し回してから比べる
+      // oxlint-disable-next-line no-restricted-syntax -- 保存は 1 回ずつ。前の保存が画面に届いてから次を保存する
       for (let i = 0; i < 20; i += 1) await save(page, original);
       const before = await usage(server.proc.pid);
       said('保存 20 回のあと', before);
+      // oxlint-disable-next-line no-restricted-syntax -- 同上
       for (let i = 0; i < SAVES; i += 1) await save(page, original);
       const after = await usage(server.proc.pid);
       said(`さらに保存 ${String(SAVES)} 回のあと`, after);

@@ -141,8 +141,9 @@ describe('the panel asks', () => {
     const sheets = spyOn(document, 'styleSheets', 'get');
     sheets.mockReturnValue([link, gone, elsewhere, made] as unknown as StyleSheetList);
     show('<p class="tip">Tip</p>');
+    // oxlint-disable-next-line no-restricted-syntax -- the second check comes after the first
     for (const times of [1, 2]) {
-      // oxlint-disable-next-line no-await-in-loop -- the second check comes after the first
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await draw(context('tip--a'));
       dispatch('soroe/baseline/check', ['tip--a']);
       // oxlint-disable-next-line no-await-in-loop -- as above

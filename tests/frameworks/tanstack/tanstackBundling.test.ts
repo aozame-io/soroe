@@ -148,15 +148,16 @@ describe('the plugins', () => {
   test('resolveId: the router and Start are the mocks, except for the mocks themselves', () => {
     expect(mockOf('@tanstack/react-router')).toMatch(/mocks[\\/]reactRouter\.ts$/u);
     expect(mockOf('@tanstack/react-router/ssr/client')).toMatch(/reactRouter\.ts$/u);
-    for (const id of [
+    [
       '@tanstack/react-start',
       '@tanstack/react-start/server',
       '@tanstack/react-start-server',
       '@tanstack/start-server-core',
       'virtual:cloudflare/worker-entry',
       './server-entry',
-    ])
+    ].forEach((id) => {
       expect(mockOf(id)).toMatch(/mocks[\\/]start\.ts$/u);
+    });
     expect(mockOf('@tanstack/start-storage-context')).toMatch(/startStorageContext\.ts$/u);
     expect(mockOf('@tanstack/react-query')).toBeUndefined();
     expect(mockOf('@tanstack/react-start/client')).toBeUndefined();

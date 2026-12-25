@@ -88,10 +88,10 @@ type EqualArea = ['equal-earth' | 'mollweide' | 'conic', number, number];
 /** The area of a small box on the sheet, by the shoelace formula. */
 function areaOf(corners: readonly (readonly [number, number])[]): number {
   let twice = 0;
-  for (const [at, [x, y]] of corners.entries()) {
+  corners.forEach(([x, y], at) => {
     const [nextX, nextY] = corners[(at + 1) % corners.length] ?? [x, y];
     twice += x * nextY - nextX * y;
-  }
+  });
   return Math.abs(twice) / 2;
 }
 
@@ -129,10 +129,10 @@ oracle({
 /** Is the place inside the ring? (even-odd) */
 function isIn(ring: readonly (readonly [number, number])[], x: number, y: number): boolean {
   let result = false;
-  for (const [at, [ax, ay]] of ring.entries()) {
+  ring.forEach(([ax, ay], at) => {
     const [bx, by] = ring[(at + 1) % ring.length] ?? [ax, ay];
     if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) result = !result;
-  }
+  });
   return result;
 }
 

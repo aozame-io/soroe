@@ -88,14 +88,13 @@ describe('PostCSS config', () => {
     await Promise.all(
       Object.entries(files).map(([name, text]) => Bun.write(join(root, name), text)),
     );
-    for (const config of ['object.config.mjs', 'list.config.mjs']) {
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ見る
-      const { postcss, plugins } = await loadPostcssConfig(join(root, config), root);
-      // oxlint-disable-next-line no-await-in-loop -- 同上
-      expect(await Promise.resolve<unknown>(postcss(plugins).process('', {}))).toBe(
-        'of the plugin',
-      );
-    }
+    const results = await Promise.all(
+      ['object.config.mjs', 'list.config.mjs'].map(async (config): Promise<unknown> => {
+        const { postcss, plugins } = await loadPostcssConfig(join(root, config), root);
+        return postcss(plugins).process('', {});
+      }),
+    );
+    expect(results).toEqual(['of the plugin', 'of the plugin']);
   });
 
   test('without PostCSS the message says what to install', async () => {

@@ -10,6 +10,7 @@ import { boolean, double, record } from 'fast-check';
 
 import { swing, type Moving } from '../../../packages/ui/jsx/lib/spring';
 import { pulled, restAt } from '../../../packages/ui/jsx/lib/turnAngles';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 type Throw = {
@@ -56,8 +57,9 @@ oracle<Throw>({
     // At most one whole turn more than where it was let go
     expect(Math.abs(goal - held.y)).toBeLessThanOrEqual(360 + 90 + 1e-6);
     let y: Moving = { at: held.y, speed };
-    for (let i = 0; i < 600; i += 1)
+    range(0, 600).forEach(() => {
       y = swing(y, goal, { pull: 110, brake: 13 }, Math.max(frame, 1 / 60));
+    });
     expect(Math.abs(y.at - goal)).toBeLessThan(0.01);
     await Promise.resolve();
   },

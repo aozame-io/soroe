@@ -114,16 +114,15 @@ describe('import.meta.glob', () => {
   test('keeps the lines, and leaves comments and other code alone', async () => {
     const code = "import.meta.glob(\n  './none/*',\n);\nlast;";
     expect(await written(code)).toBe('({  })\n\n;\nlast;');
-    for (const same of [
+    const untouched = [
       "// import.meta.glob('./*.js')",
       " * import.meta.glob('./*.js')",
       "x(); // import.meta.glob('./*.js')",
       'import.meta.glob(',
       'import.meta.url',
       "import('./a.js')",
-    ])
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ見る
-      expect(await written(same)).toBe(same);
+    ];
+    expect(await Promise.all(untouched.map(written))).toEqual(untouched);
   });
 
   test('says which file has an argument that is no literal', async () => {
@@ -153,15 +152,14 @@ describe('paths with variables', () => {
   });
 
   test('left as they are where Vite has no rule for them', async () => {
-    for (const same of [
+    const untouched = [
       'import(`${all}`)',
       'import(`./${noExtension}`)',
       'import(`pkg/${a}.js`)',
       '// import(`./${n}.js`)',
       'new URL(`${all}`, import.meta.url)',
-    ])
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ見る
-      expect(await written(same)).toBe(same);
+    ];
+    expect(await Promise.all(untouched.map(written))).toEqual(untouched);
   });
 });
 
@@ -183,14 +181,13 @@ describe('new URL(…, import.meta.url)', () => {
   });
 
   test('other addresses stay', async () => {
-    for (const same of [
+    const untouched = [
       "new URL('https://example.com/a.svg', import.meta.url)",
       "new URL('/logo.svg', import.meta.url)",
       "new URL('./none.svg', import.meta.url)",
       "// new URL('./logo.svg', import.meta.url)",
-    ])
-      // oxlint-disable-next-line no-await-in-loop -- 1 つずつ見る
-      expect(await written(same)).toBe(same);
+    ];
+    expect(await Promise.all(untouched.map(written))).toEqual(untouched);
   });
 });
 

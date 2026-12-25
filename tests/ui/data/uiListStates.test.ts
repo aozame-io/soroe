@@ -115,8 +115,9 @@ describe('a list box', () => {
     expect(onSelect).not.toHaveBeenCalled(); // the keys are at no item yet
     expect(key(list(), 'ArrowDown')).toEqual(TAKEN);
     expect(key(list(), 'Tab')).toEqual(LEFT);
-    for (const more of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }])
+    [{ altKey: true }, { ctrlKey: true }, { metaKey: true }].forEach((more) => {
       expect(key(list(), 'ArrowDown', more)).toEqual(LEFT);
+    });
     expect(key(list(), 'a', { ctrlKey: true })).toEqual(LEFT);
     draw(ui.ListBox, { ...props, multiple: true });
     expect(key(list(), 'a', { ctrlKey: true })).toEqual(TAKEN);

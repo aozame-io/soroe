@@ -53,7 +53,9 @@ export function fakePictures(): FakePictures {
     isHeld: false,
     arrive: () => {
       fakes.isHeld = false;
-      for (const tell of waiting.splice(0)) tell();
+      waiting.splice(0).forEach((tell) => {
+        tell();
+      });
     },
     writesNothing: false,
     made: [],
@@ -146,11 +148,11 @@ export function fakePictures(): FakePictures {
     Object.assign(globalThis, { Image: was.Image });
     URL.createObjectURL = was.create;
     URL.revokeObjectURL = was.revoke;
-    for (const name of ['getContext', 'toBlob'] as const) {
+    (['getContext', 'toBlob'] as const).forEach((name) => {
       const own = was[name];
       if (own === undefined) Reflect.deleteProperty(HTMLCanvasElement.prototype, name);
       else Object.defineProperty(HTMLCanvasElement.prototype, name, own);
-    }
+    });
   };
   return fakes;
 }

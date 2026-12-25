@@ -37,7 +37,9 @@ describe('files that are sent', () => {
       'Remove c.txt',
       'Remove d.zip',
     ]);
-    for (const el of all('button')) el.click();
+    all('button').forEach((el) => {
+      el.click();
+    });
     const ids = Object.values(calls).map((fn) => fn.mock.calls.map(([item]) => item.id));
     expect(ids).toEqual([['a', 'b'], ['c'], ['c', 'd']]);
   });

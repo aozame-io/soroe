@@ -32,7 +32,7 @@ async function project(): Promise<Set<string>> {
 
 /** Waits until `seen` has `path` (file events arrive asynchronously). */
 async function until(seen: Set<string>, path: string): Promise<void> {
-  // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- ポーリングなので順番に待つ
   for (let i = 0; i < 100 && !seen.has(path); i += 1) await Bun.sleep(10);
   expect(seen).toContain(path);
 }

@@ -266,13 +266,13 @@ describe('the data grid', () => {
     await show();
     // Drawn again between two keys, as in a browser, but with no time for the field to take the focus
     const quick = async (el: HTMLElement, keys: readonly string[]): Promise<void> => {
+      /* oxlint-disable no-await-in-loop, no-restricted-syntax -- キーは 1 つずつ届く */
       for (const k of keys) {
         el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-        // oxlint-disable-next-line no-await-in-loop -- キーは 1 つずつ届く
         await Promise.resolve();
-        // oxlint-disable-next-line no-await-in-loop -- 同上
         await Promise.resolve();
       }
+      /* oxlint-enable no-await-in-loop, no-restricted-syntax */
     };
     cell(0, 0).focus();
     await quick(cell(0, 0), ['T', 'e', 'a', 'ArrowLeft', 'Tab']);

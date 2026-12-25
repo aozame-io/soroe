@@ -69,9 +69,9 @@ oracle<Scaled>({
     expect(scale).toHaveLength(steps);
     expect(scale.filter((step) => step === codeOf(color))).toHaveLength(1);
     const lights = scale.map(lightOf);
-    for (const [i, light] of lights.entries()) {
+    lights.forEach((light, i) => {
       if (i > 0) expect(light).toBeLessThan(lights[i - 1] ?? 0);
-    }
+    });
   },
 });
 
@@ -114,7 +114,7 @@ oracle<Matched>({
     expect(colors[0]).toBe(codeOf(color));
     expect(colors).toHaveLength(TURNS[kind].length);
     const [most, least] = [Math.max(...color), Math.min(...color)];
-    for (const [i, code] of colors.entries()) {
+    colors.forEach((code, i) => {
       const parts = partsOf(code);
       // The brightness is the largest part and the saturation the share of the smallest in it
       expect(Math.abs(Math.max(...parts) - most)).toBeLessThanOrEqual(1);
@@ -125,7 +125,7 @@ oracle<Matched>({
         const turn = Math.abs(hueOf(parts) - ((hueOf(color) + (TURNS[kind][i] ?? 0)) % 360));
         expect(Math.min(turn, 360 - turn)).toBeLessThan(3);
       }
-    }
+    });
   },
 });
 

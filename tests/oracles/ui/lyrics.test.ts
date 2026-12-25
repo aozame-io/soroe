@@ -71,11 +71,11 @@ oracle<Asked>({
       .map((line, place) => ({ ...line, place }))
       .toSorted((a, b) => a.at - b.at || a.place - b.place);
     expect(read.map((line) => line.text)).toEqual(expected.map((line) => line.text));
-    for (const [i, line] of read.entries())
+    read.forEach((line, i) => {
       expect(line.time).toBeCloseTo((expected[i]?.at ?? 0) / 100, 6);
+    });
     // The last one that has begun, found by going through all of them
-    let sung = -1;
-    for (const [i, line] of expected.entries()) if (line.at <= input.now) sung = i;
+    const sung = expected.reduce((last, line, i) => (line.at <= input.now ? i : last), -1);
     expect(lineAt(read, input.now / 100)).toBe(sung);
   },
 });

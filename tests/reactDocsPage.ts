@@ -61,7 +61,9 @@ export const shared = csf();
 
 export const cleanups: (() => void)[] = [];
 afterEach(async () => {
-  for (const c of cleanups.splice(0)) c();
+  cleanups.splice(0).forEach((c) => {
+    c();
+  });
   document.body.innerHTML = '';
   // React finishes the unmount in a later task; let it run while happy-dom is still there
   await flush();

@@ -59,10 +59,10 @@ oracle<Kept>({
   check: async (input) => {
     const ratio = ratioOf(input.ratio);
     const { w, h } = fitSize(input, input.side, ratio);
-    for (const n of [w, h]) {
+    [w, h].forEach((n) => {
       expect(n).toBeGreaterThanOrEqual(MIN_SIDE);
       expect(n).toBeLessThanOrEqual(MAX_SIDE);
-    }
+    });
     // Each side is rounded once, so the other may be off by half a pixel times the ratio
     expect(Math.abs(w - h * ratio)).toBeLessThanOrEqual((1 + ratio) / 2 + 1e-9);
   },

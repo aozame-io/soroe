@@ -13,9 +13,9 @@ import nextPlugin from '../../../src/frameworks/nextjs/plugin';
 /** `length` zero bytes with `parts` written at their offsets. */
 function bytes(length: number, parts: [number, number[] | string][]): Uint8Array {
   const out = new Uint8Array(length);
-  for (const [at, value] of parts) {
+  parts.forEach(([at, value]) => {
     out.set(typeof value === 'string' ? new TextEncoder().encode(value) : value, at);
-  }
+  });
   return out;
 }
 

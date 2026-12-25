@@ -31,7 +31,9 @@ afterAll(async () => {
   await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })));
 });
 afterEach(() => {
-  for (const name of [MOCKS, LINKS, STORIES_ENV]) Reflect.deleteProperty(process.env, name);
+  [MOCKS, LINKS, STORIES_ENV].forEach((name) => {
+    Reflect.deleteProperty(process.env, name);
+  });
 });
 
 describe('reading the source', () => {

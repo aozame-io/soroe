@@ -224,11 +224,12 @@ oracle<Diagram>({
     expect(await readDiagram(file)).toEqual(diagram);
     // A line for each thing, so that a change of one shows as one line
     const things = diagram.pages.flatMap((one) => one.things);
-    for (const [i, one] of file
+    file
       .split('\n')
       .filter((row) => row.includes('"kind":'))
-      .entries())
-      expect(one).toContain(`"id":${JSON.stringify(things[i]?.id)}`);
+      .forEach((one, i) => {
+        expect(one).toContain(`"id":${JSON.stringify(things[i]?.id)}`);
+      });
   },
 });
 

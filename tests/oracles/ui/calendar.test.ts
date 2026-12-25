@@ -11,6 +11,7 @@ import { integer, record, tuple } from 'fast-check';
 
 import { addMonths, weeksOf } from '../../../packages/ui/jsx/lib/calendars';
 import { addDays, type Weekday } from '../../../packages/ui/jsx/lib/dates';
+import { range } from '../../range';
 import { oracle } from '../oracle';
 
 const isLeap = (y: number): boolean => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -42,7 +43,9 @@ oracle<[Day, number]>({
   ],
   check: async ([from, count]) => {
     let to = from;
-    for (let i = 0; i < count; i += 1) to = next(to);
+    range(0, count).forEach(() => {
+      to = next(to);
+    });
     await Promise.resolve();
     expect(addDays(write(from), count)).toBe(write(to));
     expect(addDays(write(to), -count)).toBe(write(from));
@@ -61,11 +64,11 @@ oracle<[Day, number]>({
   ],
   check: async ([{ y, m, d }, count]) => {
     let [year, month] = [y, m];
-    for (let i = 0; i < Math.abs(count); i += 1) {
+    range(0, Math.abs(count)).forEach(() => {
       month += Math.sign(count);
       if (month === 0) [year, month] = [year - 1, 12];
       if (month === 13) [year, month] = [year + 1, 1];
-    }
+    });
     await Promise.resolve();
     expect(addMonths(write({ y, m, d }), count)).toBe(
       write({ y: year, m: month, d: Math.min(d, lengthOf(year, month)) }),
@@ -93,7 +96,9 @@ oracle<[Day, number]>({
     const before = (year: number): number =>
       year * 365 + Math.floor(year / 4) - Math.floor(year / 100) + Math.floor(year / 400);
     let count = before(y - 1) - before(2022);
-    for (let month = 1; month < m; month += 1) count += lengthOf(y, month);
+    range(1, m).forEach((month) => {
+      count += lengthOf(y, month);
+    });
     const weekday = ((count % 7) + 7) % 7;
     expect(shown.indexOf(own[0] ?? '')).toBe((weekday - start + 7) % 7);
   },

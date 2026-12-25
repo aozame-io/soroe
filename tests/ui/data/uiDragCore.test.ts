@@ -203,9 +203,10 @@ describe('with the keys', () => {
     const { moves, said } = draw(TWO);
     byId('1').focus();
     const keys = ['ArrowDown', 'End', 'ArrowDown', 'ArrowRight', 'Home', 'ArrowLeft', 'ArrowLeft'];
+    // oxlint-disable-next-line no-restricted-syntax -- one after the other, as a hand does
     for (const key of keys) {
       press(byId('1'), key);
-      // oxlint-disable-next-line no-await-in-loop -- one after the other, as a hand does
+      // oxlint-disable-next-line no-await-in-loop -- as above
       await flush(1);
     }
     expect(moves.map(({ to }) => `${to.list}${to.index}`)).toEqual(['a1', 'a2', 'b2', 'b0', 'a0']);

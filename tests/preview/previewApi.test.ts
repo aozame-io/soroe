@@ -71,7 +71,9 @@ describe('preview API and links', () => {
     await runStoryHooks('finished', c);
     await runStoryHooks('cleanup', c);
     runDocsHooks(entries[0] as IndexEntry, {});
-    for (const off of offs) off();
+    offs.forEach((off) => {
+      off();
+    });
     expect(calls).toEqual(['rendered', 'finished', 'cleanup', 'docs']);
   });
 

@@ -76,13 +76,13 @@ test('today is the day of the place, also when the clocks change', () => {
   expect(dates.todayIn('America/New_York', at('2026-03-09T03:59:59'))).toBe('2026-03-08');
   expect(dates.todayIn('Asia/Tokyo', at('2026-12-21T15:00:00'))).toBe('2026-12-22');
   expect(dates.todayIn('Pacific/Kiritimati', at('2026-12-31T10:00:00'))).toBe('2027-01-01');
-  for (const place of ['America/New_York', 'Asia/Tokyo', 'America/Sao_Paulo', 'Pacific/Apia']) {
+  ['America/New_York', 'Asia/Tokyo', 'America/Sao_Paulo', 'Pacific/Apia'].forEach((place) => {
     process.env.TZ = place;
     // A day has no time: neither a missing hour nor a skipped day (Samoa, 2011-12-30) moves it
     expect(dates.addDays('2026-03-07', 2)).toBe('2026-03-09');
     expect(dates.addDays('2011-12-29', 1)).toBe('2011-12-30');
     expect(typedDate('en-US').textsOf('2026-03-08')).toMatchObject({ day: '08' });
-  }
+  });
 });
 
 test('what a country has', () => {

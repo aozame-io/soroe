@@ -242,8 +242,9 @@ describe('the name of a place', () => {
     return el('main > *');
   };
   test('ids that are counted up or made by a build are left out', () => {
-    for (const id of ['P0-12', ':r3:', '_R_1_', 'radix-7', 'field-20261224', 'a-9f3c1b2e'])
+    ['P0-12', ':r3:', '_R_1_', 'radix-7', 'field-20261224', 'a-9f3c1b2e'].forEach((id) => {
       expect(selectorFor(made(`<input id="${id}" name="amount">`))).toBe('[name="amount"]');
+    });
     expect(selectorFor(made('<p id="x" data-guide-target="y"></p>'))).toBe('#x');
   });
 

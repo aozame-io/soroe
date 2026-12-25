@@ -55,14 +55,15 @@ const DEFAULTS: Look = {
   fill: 'rgb(0, 0, 0)',
   stroke: 'none',
 };
-for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+['Top', 'Right', 'Bottom', 'Left'].forEach((side) => {
   DEFAULTS[`border${side}Width`] = '0px';
   DEFAULTS[`border${side}Style`] = 'none';
   DEFAULTS[`border${side}Color`] = 'rgb(0, 0, 0)';
   DEFAULTS[`padding${side}`] = '0px';
-}
-for (const corner of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'])
+});
+['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].forEach((corner) => {
   DEFAULTS[`border${corner}Radius`] = '0px';
+});
 
 const looks = new WeakMap<Element, Record<string, Look>>();
 
@@ -195,7 +196,9 @@ export function page<const K extends string>(html: string, ...ids: K[]): Record<
   boxesById.clear();
   root().innerHTML = html;
   const found = {} as Record<K, HTMLElement>;
-  for (const id of ids) found[id] = find(root(), `#${id}`);
+  ids.forEach((id) => {
+    found[id] = find(root(), `#${id}`);
+  });
   return found;
 }
 

@@ -70,13 +70,13 @@ const out = takenOut(e2e);
 test('the workflow has the lists, and every path in them is there', () => {
   // A path that was moved or renamed matches nothing, and says nothing
   expect(out.length).toBeGreaterThan(3);
-  for (const name of ['common', 'stories', 'e2e']) {
+  ['common', 'stories', 'e2e'].forEach((name) => {
     const paths = listOf(name).map(
       (word) => /^':!(?<path>.+)'$/u.exec(word)?.groups?.['path'] ?? word,
     );
     expect(paths.length).toBeGreaterThan(3);
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
-  }
+  });
 });
 
 test('what the E2E jobs skip is read by nothing that they run', async () => {

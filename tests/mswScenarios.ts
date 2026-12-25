@@ -154,7 +154,7 @@ export async function testMswAddon(
     const [options] = started;
     const paths = ['api/user', 'iframe.html', 'Button.stories.tsx', 'logo.png'];
     const warned: string[] = [];
-    for (const path of paths) {
+    paths.forEach((path) => {
       const request = new Request(`http://localhost/${path}`);
       const warn = (): number => warned.push(path);
       Reflect.apply(options?.onUnhandledRequest as () => void, undefined, [
@@ -164,7 +164,7 @@ export async function testMswAddon(
       Reflect.apply(options?.onUnhandledFrame as () => void, undefined, [
         { frame: { data: { request } }, defaults: { warn } },
       ]);
-    }
+    });
     expect(warned).toEqual(['api/user', 'api/user']);
   });
 
@@ -173,9 +173,10 @@ export async function testMswAddon(
     const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
     started.length = 0;
     try {
+      // oxlint-disable-next-line no-restricted-syntax -- `location` を 1 つずつ差し替えて見る
       for (const pathname of ['/iframe.html', '/ui/iframe.html', '/ui/iframe', '/vitest/a.html']) {
         Object.defineProperty(globalThis, 'location', { value: { pathname }, configurable: true });
-        // oxlint-disable-next-line no-await-in-loop -- `location` を 1 つずつ差し替えて見る
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await defaultSetup();
       }
     } finally {

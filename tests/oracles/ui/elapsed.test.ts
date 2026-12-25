@@ -86,7 +86,7 @@ oracle<Asked>({
     let lastLap = 0;
     let lapCount = 0;
     let run = IDLE;
-    for (const { what, after } of presses) {
+    presses.forEach(({ what, after }) => {
       at += after;
       run = press(run, what, at);
       if (what === 'start') since ??= at;
@@ -98,7 +98,7 @@ oracle<Asked>({
         lastLap = ran + (since === undefined ? 0 : at - since);
         lapCount += 1;
       }
-    }
+    });
     at += readAfter;
     const expected = ran + (since === undefined ? 0 : at - since);
     expect(elapsedAt(run, at)).toBe(expected);

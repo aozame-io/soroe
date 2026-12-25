@@ -107,9 +107,9 @@ describe('framework beforeEach', () => {
   });
 
   test('parameters.sveltekit / sveltekit_experimental fail like Storybook 11', () => {
-    for (const key of ['sveltekit', 'sveltekit_experimental']) {
+    ['sveltekit', 'sveltekit_experimental'].forEach((key) => {
       expect(() => enter({ [key]: { page: {} } })).toThrow(`parameters.${key} was removed`);
-    }
+    });
   });
 
   test('link clicks go to the `link` spy; new windows, downloads and modifiers are left alone', () => {
@@ -169,9 +169,9 @@ describe('$app/navigation', () => {
     nav.onNavigate(() => undefined);
     nav.snapshot({ capture: () => 1, restore: () => undefined });
     expect(nav.goto.mock.calls[0]).toEqual(['/a', { replaceState: true }]);
-    for (const name of ['goto', 'preloadCode', 'replaceState', 'disableScrollHandling']) {
+    ['goto', 'preloadCode', 'replaceState', 'disableScrollHandling'].forEach((name) => {
       expect(actions()).toContain(`$app/navigation::${name}`);
-    }
+    });
     expect(isMockFunction(nav.beforeNavigate)).toBe(true);
     // A story's own implementation is still reported
     nav.goto.mockImplementation(() => Promise.reject(new Error('blocked')));
@@ -233,7 +233,9 @@ describe('$app/stores', () => {
     expect(seen).toContain('/x');
     expect(seen).toContain('goto');
     expect(await updated.check()).toBe(false);
-    for (const unsubscribe of stop) unsubscribe();
+    stop.forEach((unsubscribe) => {
+      unsubscribe();
+    });
     cleanup();
   });
 });

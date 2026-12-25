@@ -54,7 +54,11 @@ const isOn = (a: Box, b: Box): boolean =>
 /** Whether the lines lead back to where they began. */
 function isBack(lines: Drawing['lines'], from: number, to: number): boolean {
   const seen = new Set([to]);
-  for (const at of seen) for (const line of lines) if (line.from === at) seen.add(line.to);
+  seen.forEach((at) => {
+    lines.forEach((line) => {
+      if (line.from === at) seen.add(line.to);
+    });
+  });
   return seen.has(from);
 }
 
@@ -101,8 +105,11 @@ oracle<Drawing>({
     const page = pageOf(drawing);
     const after = laidOut(page, boxesIn(page), name);
     const found = [...boxesIn(after).values()];
-    for (const [i, a] of found.entries())
-      for (const b of found.slice(i + 1)) expect(isOn(a, b)).toBe(false);
+    found.forEach((a, i) => {
+      found.slice(i + 1).forEach((b) => {
+        expect(isOn(a, b)).toBe(false);
+      });
+    });
     expect(found.map(({ width, height }) => [width, height])).toEqual(
       boxes.map(({ width, height }) => [width, height]),
     );
@@ -114,10 +121,10 @@ oracle<Drawing>({
       expect(Math.abs(corner(found, 'y') - corner(boxes, 'y'))).toBeLessThanOrEqual(1);
     }
     if (name !== 'down') return;
-    for (const { from, to } of lines) {
+    lines.forEach(({ from, to }) => {
       const [a, b] = [found[from], found[to]];
-      if (a === undefined || b === undefined || isBack(lines, from, to)) continue;
+      if (a === undefined || b === undefined || isBack(lines, from, to)) return;
       expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
-    }
+    });
   },
 });

@@ -54,14 +54,14 @@ oracle({
     { text: 'HTTPS://EXAMPLE.COM', names: [] },
   ],
   check: async ({ text, names }) => {
-    for (const part of textPartsOf(text, names)) {
+    textPartsOf(text, names).forEach((part) => {
       if (part.kind === 'link') expect(['http:', 'https:']).toContain(new URL(part.text).protocol);
       if (part.kind === 'mention') {
         expect(names).toContain(part.name);
         expect(['@', '＠']).toContain(part.text.slice(0, 1));
         expect(part.text.slice(1)).toBe(part.name);
       }
-    }
+    });
   },
 });
 

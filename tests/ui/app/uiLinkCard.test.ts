@@ -79,7 +79,9 @@ describe('the pictures', () => {
   test('do not tell the other site where its link is read', () => {
     draw(ui.LinkCard, { ...pictures, card: 'large' as const });
     expect(all('img').map((img) => img.getAttribute('alt'))).toEqual(['A bag', '']);
-    for (const img of all('img')) expect(img.getAttribute('referrerpolicy')).toBe('no-referrer');
+    all('img').forEach((img) => {
+      expect(img.getAttribute('referrerpolicy')).toBe('no-referrer');
+    });
     expect(all('[class*="is-large"]')).toHaveLength(1);
   });
   test('one that cannot be loaded leaves no hole, and the next address gets its own try', async () => {

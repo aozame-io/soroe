@@ -94,10 +94,10 @@ describe('a tool', () => {
     expect(all('#mine')).toHaveLength(1);
   });
   test('an icon of its own does not hide that it failed or waits', () => {
-    for (const state of ['failed', 'denied', 'waiting', 'running'] as const) {
+    (['failed', 'denied', 'waiting', 'running'] as const).forEach((state) => {
       toolOf({ name: 'Send', state, icon: jsx('i', { id: 'mine' }) });
       expect(all('#mine')).toHaveLength(0);
-    }
+    });
   });
   test('what went in and came out is folded away', () => {
     toolOf({ name: 'Search', children: 'three pages' });

@@ -24,9 +24,13 @@ const names = Object.keys(THEMES);
 test('should come with enough themes to choose from', () => {
   expect(names.length).toBeGreaterThanOrEqual(12);
   // A name stands in an attribute and in the docs: plain lower-case words
-  for (const name of names) expect(name).toMatch(/^[a-z]+$/u);
+  names.forEach((name) => {
+    expect(name).toMatch(/^[a-z]+$/u);
+  });
   // These three are the style sheet's: they follow the catalog's colors
-  for (const taken of ['light', 'dark', 'accent']) expect(names).not.toContain(taken);
+  ['light', 'dark', 'accent'].forEach((taken) => {
+    expect(names).not.toContain(taken);
+  });
 });
 
 describe.each(names)('theme %s', (name) => {
@@ -35,8 +39,11 @@ describe.each(names)('theme %s', (name) => {
 
   test('should keep every color of its text readable on everything it stands on (WCAG AA, 4.5:1)', () => {
     const texts = [theme.color, theme.muted, theme.accent, theme.heading ?? theme.color];
-    for (const over of theme.over)
-      for (const text of texts) expect(contrast(text, over)).toBeGreaterThanOrEqual(4.5);
+    theme.over.forEach((over) => {
+      texts.forEach((text) => {
+        expect(contrast(text, over)).toBeGreaterThanOrEqual(4.5);
+      });
+    });
   });
 
   test('should name every color its background runs through', () => {
@@ -46,8 +53,9 @@ describe.each(names)('theme %s', (name) => {
 
   test('should set only variables that the slide reads', async () => {
     const sheet = await Bun.file('packages/addon-slides/src/deck.module.css').text();
-    for (const variable of Object.keys(themeVars(theme)))
+    Object.keys(themeVars(theme)).forEach((variable) => {
       expect(sheet).toContain(`var(${variable}`);
+    });
   });
 
   test('should bring no font file and no address: only fonts that devices have', () => {

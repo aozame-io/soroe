@@ -9,8 +9,9 @@ type Metadata = {
 const reflect = Reflect as unknown as Partial<Metadata> & Record<string, unknown>;
 
 afterAll(() => {
-  for (const name of ['metadata', 'defineMetadata', 'getOwnMetadata'])
+  ['metadata', 'defineMetadata', 'getOwnMetadata'].forEach((name) => {
     Reflect.deleteProperty(reflect, name);
+  });
 });
 
 test('keeps what decorators write, by class and by member', async () => {

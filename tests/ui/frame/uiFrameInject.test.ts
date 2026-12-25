@@ -21,8 +21,9 @@ const { codeOf, htmlWith, putStyle, runIn, takenMethods, tokenNames, themeText }
 const put = (kind: string): string | null | undefined =>
   document.querySelector(`style[data-soroe-frame="${kind}"]`)?.textContent;
 afterEach(() => {
-  for (const style of document.querySelectorAll('style[data-soroe-frame], style[data-test]'))
+  document.querySelectorAll('style[data-soroe-frame], style[data-test]').forEach((style) => {
     style.remove();
+  });
   delete document.body.dataset['put'];
 });
 

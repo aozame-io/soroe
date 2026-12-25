@@ -149,7 +149,9 @@ describe('themeName', () => {
   test('should take a plain name and nothing else', () => {
     expect(themeName('dark')).toBe('dark');
     expect(themeName('my-brand_2')).toBe('my-brand_2');
-    for (const no of ['', 'a b', '"]{}', 3, undefined, null]) expect(themeName(no)).toBeUndefined();
+    ['', 'a b', '"]{}', 3, undefined, null].forEach((no) => {
+      expect(themeName(no)).toBeUndefined();
+    });
   });
 });
 

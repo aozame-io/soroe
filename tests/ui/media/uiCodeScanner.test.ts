@@ -26,7 +26,9 @@ beforeEach(() => {
   fake = fakeCamera();
   sight = [];
   isBroken = false;
-  for (const called of [looks, loadDetector, onScan]) called.mockClear();
+  [looks, loadDetector, onScan].forEach((called) => {
+    called.mockClear();
+  });
   looks.mockImplementation(() => undefined);
 });
 afterEach(async () => {

@@ -20,11 +20,11 @@ const statuses = (results: VisualResult[] | undefined): Record<string, string> =
   Object.fromEntries((results ?? []).map((r) => [r.file, r.status]));
 
 beforeAll(() => {
-  for (const method of ['log', 'warn', 'error'] as const) {
+  (['log', 'warn', 'error'] as const).forEach((method) => {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));
     });
-  }
+  });
 });
 
 const featureStories = `
@@ -130,8 +130,9 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
   test('the second run passes: ignored areas may change, media emulation is repeatable', async () => {
     const summary = await run({ filter: 'features--' });
     const s = statuses(summary.visual?.results);
-    for (const file of ['features--modes.dark.png', 'features--random.png', 'features--print.png'])
+    ['features--modes.dark.png', 'features--random.png', 'features--print.png'].forEach((file) => {
       expect(s[file]).toBe('passed');
+    });
   });
 
   test('isVisualTest() reads the flag the runner sets', async () => {

@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../../src/types';
 import { deliver, fakeWindow, flush, openList, pick, setupDom, toolSelectOf, urlOf } from '../dom';
+import { range } from '../range';
 
 const REFS = [
   { id: 'design', title: 'Design', url: 'https://design.example', expanded: true },
@@ -398,7 +399,9 @@ describe('manager', () => {
     change(kind);
     expect(updates()).toEqual({ kind: 'b' });
     const many = row('many').querySelector('select') as HTMLSelectElement;
-    for (const o of many.options) o.selected = true;
+    [...many.options].forEach((o) => {
+      o.selected = true;
+    });
     change(many);
     expect(updates()).toEqual({ many: ['x', 'y'] });
 
@@ -524,7 +527,9 @@ describe('manager', () => {
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
     expect($('.soroe-head').textContent).toContain('4 calls');
-    for (let i = 0; i < 55; i += 1) action([i]);
+    range(0, 55).forEach((i) => {
+      action([i]);
+    });
     expect($$('.soroe-log > li')).toHaveLength(50);
     $('.soroe-head .soroe-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
@@ -570,11 +575,11 @@ describe('manager', () => {
         { label: 'nested', status: 'pending', depth: 1 },
       ],
     });
-    for (const label of ['Go to start', 'Go back', 'Go forward', 'Go to end']) {
+    ['Go to start', 'Go back', 'Go forward', 'Go to end'].forEach((label) => {
       const button = $(`.soroe-play-controls .soroe-icon-btn[title="${label}"]`, 'button');
       expect(button.disabled).toBe(false);
       button.click();
-    }
+    });
     expect(postsOf('playControl').map((m) => m['action'])).toEqual([
       'start',
       'back',
@@ -725,16 +730,16 @@ describe('manager', () => {
     const { setCanvasLoading } = await import('../../src/client/manager/ui');
     const loading = (): boolean => $('#storybook-preview-iframe').classList.contains('is-loading');
     const id = 'components-button--secondary';
-    for (const drawn of [
+    [
       { type: 'storyRendered', id, ms: 12 },
       { type: 'storyError', id, message: 'kaboom' },
       { type: 'docsRendered', id: 'components-button--docs', ms: 34 },
-    ]) {
+    ].forEach((drawn) => {
       setCanvasLoading(true);
       expect(loading()).toBe(true);
       fromPreview(drawn);
       expect(loading()).toBe(false);
-    }
+    });
   });
 
   test('render time, errors without controls', async () => {

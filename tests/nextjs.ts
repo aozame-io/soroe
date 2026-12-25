@@ -36,7 +36,9 @@ export function enter(
 ): void {
   restoreAllMocks();
   const context = { globals, parameters: { nextjs } } as unknown as HookContext;
-  for (const loader of loaders) loader(context);
+  loaders.forEach((loader) => {
+    loader(context);
+  });
 }
 
 /** Runs the loader, then renders `node` through the framework's decorator and renderer. */

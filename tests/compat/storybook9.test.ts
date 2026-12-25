@@ -154,8 +154,9 @@ describe('shortcuts', () => {
 type Report = { status: PlayStatus; steps: PlayStep[] };
 
 async function until(check: () => boolean): Promise<void> {
+  // oxlint-disable-next-line no-restricted-syntax -- 状態が変わるまで順番に待つ
   for (let i = 0; i < 200 && !check(); i += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- 状態が変わるまで順番に待つ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.sleep(1);
   }
 }

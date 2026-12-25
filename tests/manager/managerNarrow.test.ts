@@ -16,7 +16,9 @@ const stored = (): string | null => localStorage.getItem('soroe:sidebarOpen');
 function resize(toNarrow: boolean): void {
   narrow = toNarrow;
   onItsSide = false;
-  for (const listener of listeners) listener();
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 beforeAll(async () => {
@@ -138,7 +140,9 @@ test('a wide window has no bar, and its panel is back', () => {
 test('on its side a phone has the panel beside the canvas', () => {
   expect(has('panel-right')).toBe(false);
   onItsSide = true;
-  for (const listener of listeners) listener();
+  listeners.forEach((listener) => {
+    listener();
+  });
   expect(has('panel-right')).toBe(true);
 });
 

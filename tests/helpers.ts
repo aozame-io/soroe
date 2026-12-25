@@ -1,6 +1,7 @@
 import { isRecord } from '../src/guards';
 import type { StoryContext } from '../src/types';
 import type { RgbaImage } from '../src/visual/png';
+import { range } from './range';
 
 export async function fetchJson(url: string): Promise<unknown> {
   const res = await fetch(url);
@@ -37,8 +38,10 @@ export function solid(
   pixels: Record<string, [number, number, number, number]> = {},
 ): RgbaImage {
   const data = new Uint8Array(width * height * 4);
-  for (let y = 0; y < height; y += 1)
-    for (let x = 0; x < width; x += 1)
+  range(0, height).forEach((y) => {
+    range(0, width).forEach((x) => {
       data.set(pixels[`${String(x)},${String(y)}`] ?? rgba, (y * width + x) * 4);
+    });
+  });
   return { width, height, data };
 }

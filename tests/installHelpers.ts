@@ -1,5 +1,4 @@
 /** tests/install.ts の道具: 失敗の止め方と、bun を外した PATH。 */
-/* oxlint-disable no-await-in-loop -- PATH のディレクトリを前から順に見る（順序が PATH の意味） */
 import { access, mkdir, symlink } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 
@@ -33,18 +32,20 @@ export async function exists(path: string): Promise<boolean> {
 export async function bunlessPath(work: string): Promise<string> {
   const tools = join(work, 'tools');
   await mkdir(tools, { recursive: true });
-  for (const cmd of ['node', 'npm', 'npx']) {
-    const found = Bun.which(cmd);
-    if (found === null) fail(`${cmd} が PATH にありません`);
-    await symlink(found, join(tools, cmd));
-  }
-  const dirs = [tools];
-  for (const dir of (process.env['PATH'] ?? '').split(delimiter)) {
-    if (dir === '' || (await exists(join(dir, 'bun'))) || (await exists(join(dir, 'bun.exe'))))
-      continue;
-    dirs.push(dir);
-  }
-  const path = dirs.join(delimiter);
+  await Promise.all(
+    ['node', 'npm', 'npx'].map(async (cmd) => {
+      const found = Bun.which(cmd);
+      if (found === null) fail(`${cmd} が PATH にありません`);
+      await symlink(found, join(tools, cmd));
+    }),
+  );
+  const given = (process.env['PATH'] ?? '').split(delimiter).filter((dir) => dir !== '');
+  const hasBun = await Promise.all(
+    given.map(
+      async (dir) => (await exists(join(dir, 'bun'))) || (await exists(join(dir, 'bun.exe'))),
+    ),
+  );
+  const path = [tools, ...given.filter((_, i) => hasBun[i] !== true)].join(delimiter);
   const leaked = Bun.which('bun', { PATH: path });
   if (leaked !== null) fail(`bun を PATH から外せませんでした: ${leaked}`);
   return path;

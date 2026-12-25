@@ -93,8 +93,9 @@ describe('save story endpoint', () => {
       [{ ...primary, name: 1 }, 400, /Invalid request/u],
       [{ args: {} }, 400, /Invalid request/u],
     ];
+    // oxlint-disable-next-line no-restricted-syntax -- 同じファイルを相手にするので順番に
     for (const [body, status, message] of cases) {
-      // oxlint-disable-next-line no-await-in-loop -- 同じファイルを相手にするので順番に
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       expect(await send(body)).toEqual([status, expect.stringMatching(message)]);
     }
     expect(await saved()).toBe(SOURCE);

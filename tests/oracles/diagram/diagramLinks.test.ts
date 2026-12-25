@@ -95,11 +95,11 @@ oracle({
   async check(now) {
     const text = writeDrawio(withAbout(await readDrawio(SOURCE), now));
     const again = thingsOf(await readDrawio(text));
-    for (const id of ['plain', 'carried'] as const) {
+    (['plain', 'carried'] as const).forEach((id) => {
       const thing = again.find((one) => one.id === id);
       expect(only(thing ?? {})).toEqual(only(now[id]));
       expect(thing?.text).toEqual([{ text: id === 'plain' ? 'One' : 'Two' }]);
-    }
+    });
     expect(text).toContain('tags="kept"');
   },
 });
@@ -149,7 +149,8 @@ oracle({
     );
     const address = target !== undefined && 'address' in target ? target.address : undefined;
     expect(hrefs.length).toBe(address === undefined ? 0 : 1);
-    for (const found of [address, ...hrefs])
+    [address, ...hrefs].forEach((found) => {
       if (found !== undefined) expect(found).toMatch(/^(?:https?:\/\/|mailto:)/u);
+    });
   },
 });

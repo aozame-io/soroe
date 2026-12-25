@@ -22,10 +22,12 @@ describe('pickLocale', () => {
   });
 
   test('Simplified Chinese only for those who read it', () => {
-    for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-HK'])
+    ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-HK'].forEach((tag) => {
       expect(pickLocale(undefined, undefined, [tag])).toBe('zh-CN');
-    for (const tag of ['zh-TW', 'zh-HK', 'zh-Hant'])
+    });
+    ['zh-TW', 'zh-HK', 'zh-Hant'].forEach((tag) => {
       expect(pickLocale(undefined, undefined, [tag])).toBe('en');
+    });
   });
 });
 
@@ -34,10 +36,10 @@ describe('dictionaries', () => {
     ['ja', ja],
     ['zh-CN', zhCn],
   ])('%s keeps the placeholders and leaves nothing empty', (_name, dictionary) => {
-    for (const [text, translated] of Object.entries(dictionary)) {
+    Object.entries(dictionary).forEach(([text, translated]) => {
       expect(translated).not.toBe('');
       expect(placeholders(translated)).toEqual(placeholders(text));
-    }
+    });
   });
 
   test('every message is used somewhere', async () => {

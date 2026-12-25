@@ -77,6 +77,7 @@ async function unzip(blob: Blob): Promise<Record<string, string>> {
   const view = new DataView(bytes.buffer);
   const out: Record<string, string> = {};
   let at = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- 次のファイルの位置は、前のファイルの長さを読むまで分からない
   while (view.getUint32(at, true) === 0x04_03_4b_50) {
     const packed = view.getUint32(at + 18, true);
     const nameLength = view.getUint16(at + 26, true);

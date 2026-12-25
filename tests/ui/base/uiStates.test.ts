@@ -132,12 +132,13 @@ describe('the ways to other pages', () => {
     expect(attributes(named('Back'), 'href', 'aria-disabled')).toEqual(['?p=1', null]);
     expect(attributes(named('On'), 'href', 'aria-disabled')).toEqual(['?p=3', null]);
     pages(1, 1);
-    for (const name of ['Back', 'On'])
+    ['Back', 'On'].forEach((name) => {
       expect(attributes(named(name), 'href', 'role', 'aria-disabled')).toEqual([
         null,
         'link',
         'true',
       ]);
+    });
   });
   test('have a gap where pages are left out, but not for a single one', () => {
     pages(5, 9);
@@ -196,11 +197,11 @@ describe('what holds other things', () => {
   });
   test('fields are off only when it is said, and have no empty hint', () => {
     const props = { legend: 'Name', children: 'x' };
-    for (const hint of [undefined, null, false, '']) {
+    [undefined, null, false, ''].forEach((hint) => {
       draw(ui.Fieldset, { ...props, hint });
       expect([one('fieldset').hasAttribute('disabled'), all('p').length]).toEqual([false, 0]);
       expect(one('fieldset').hasAttribute('aria-describedby')).toBe(false);
-    }
+    });
     draw(ui.Fieldset, { ...props, hint: 'As in your passport', disabled: true, error: 'Empty' });
     expect(one('fieldset').hasAttribute('disabled')).toBe(true);
     const [hint, error] = (one('fieldset').getAttribute('aria-describedby') ?? '').split(' ');

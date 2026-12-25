@@ -9,6 +9,7 @@ import { watchConsole } from '../../../src/addons/devtools/console';
 import { type ConsoleMessage, renderingOf } from '../../../src/addons/devtools/shared';
 import { formatMessage } from '../../../src/client/consoleText';
 import { flush, setupDom } from '../../dom';
+import { range } from '../../range';
 
 setupDom('<div id="storybook-root"></div>');
 
@@ -188,8 +189,10 @@ test('watchConsole sends in batches, with uncaught errors, and still writes to t
       'error Uncaught (in promise) no',
     ]);
     expect(log).toHaveBeenCalledWith('a');
-    // oxlint-disable-next-line no-console -- 横取りされる側の console.log を試す
-    for (let i = 0; i < 250; i += 1) console.log(i);
+    range(0, 250).forEach((i) => {
+      // oxlint-disable-next-line no-console -- 横取りされる側の console.log を試す
+      console.log(i);
+    });
     await flush(80);
     expect(sent[1]).toHaveLength(200);
     // oxlint-disable-next-line no-console -- 横取りされる側の console.log を試す
