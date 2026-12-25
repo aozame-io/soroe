@@ -1,6 +1,7 @@
-/* The only ordinary CSS of the catalog UI: the tokens, and what every element starts from. The rest is in *.module.css. */
-@import url("../../../packages/ui/src/tokens.css");
-@import url("../../../packages/ui/src/tokens/touch.css");
+/*
+ * The only ordinary CSS of the catalog UI: what every element starts from. The rest is in *.module.css.
+ * The tokens are imported before it (src/config/addonEntries.ts).
+ */
 
 * {
   box-sizing: border-box;

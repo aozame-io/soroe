@@ -9,6 +9,11 @@ import type { PreviewApi } from '../../../src/previewApi';
 import { flush, waitFor } from '../../dom';
 import { drawn, find, look, page, place, root, writes } from '../../exportPage';
 
+/** What keeps text on one line, tried in tests/ui/uiPictureOneLine.test.ts. */
+const HOOKS: Record<string, unknown> = {
+  filter: expect.any(Function),
+  onCloneNode: expect.any(Function),
+};
 /** What the library was asked to draw. */
 const asked: unknown[][] = [];
 await mock.module('#vendor/screenshot.js', () => ({
@@ -103,7 +108,9 @@ function card(): void {
 test('a component as a PNG: the page drawn at twice its size, cut to the box around what is shown and 16 more', async () => {
   card();
   expect(await save('png', 'component')).toEqual({ ok: true, skipped: [] });
-  expect(asked).toEqual([[document.documentElement, { width: 800, height: 1200, scale: 2 }]]);
+  expect(asked).toEqual([
+    [document.documentElement, { width: 800, height: 1200, scale: 2, ...HOOKS }],
+  ]);
   // From 200 − 16 to 510 + 16 across, from 300 − 16 to 350 + 16 down: 342 × 82, at twice the size
   expect(drawn).toEqual([['drawImage', -368, -568]]);
   expect(saved).toEqual([['a--b.png', 'image/png', '684x164']]);
@@ -128,7 +135,7 @@ test('a page too large for a canvas is drawn smaller; a box at the edge stays in
   place(a, [0, -100, 800, 50]);
   await save('png', 'component');
   // 64,000,000 pixels at most: 800 × 80,000 fits once
-  expect(asked[0]?.[1]).toEqual({ width: 800, height: 80_000, scale: 1 });
+  expect(asked[0]?.[1]).toEqual({ width: 800, height: 80_000, scale: 1, ...HOOKS });
   expect(saved).toEqual([['a--b.png', 'image/png', '800x66']]);
 });
 

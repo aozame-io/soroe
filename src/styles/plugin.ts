@@ -12,7 +12,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import type { BunPlugin, PluginBuilder } from 'bun';
 
 import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
-import { PACKAGE_ROOT } from '../ownPaths';
+import { ownDir, PACKAGE_ROOT } from '../ownPaths';
 import type { Style } from './compile';
 import { isCssModule, PREPROCESSED, STYLESHEET } from './languages';
 import { hasStyleSteps } from './postcssConfig';
@@ -22,7 +22,7 @@ import { classNames, styleSettings } from './settings';
 const CSS = /\.css$/u;
 const COMPILED_NAMESPACE = 'soroe-compiled-css';
 const TEXT_NAMESPACE = 'soroe-css-text';
-const OWN = ['src', 'packages/ui/src'].map((dir) => join(PACKAGE_ROOT, dir) + sep);
+const OWN = [join(PACKAGE_ROOT, 'src'), ownDir('#ui/tokens.css')].map((dir) => dir + sep);
 /** soroe's own stylesheets, which the project's PostCSS leaves alone (examples/ in this repository are projects, not soroe). */
 const isOwn = (path: string): boolean => OWN.some((dir) => path.startsWith(dir));
 const asWritten = async (path: string): Promise<Style> => ({

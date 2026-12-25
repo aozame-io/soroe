@@ -1,5 +1,6 @@
 /** The preview page (`iframe.html`): its template and the finishing touches of the static build. */
 import { isRecord } from '../guards';
+import { ownPath } from '../ownPaths';
 
 /** Bun output path (`./assets/x.js`) -> URL path without leading slash (`assets/x.js`). */
 export const outputPath = (p: string): string => p.replace(/^\.\//u, '').replaceAll('\\', '/');
@@ -20,8 +21,22 @@ export const TELL_FAILURES = `(() => {
   addEventListener('unhandledrejection', (e) => tell(e.reason?.message ?? e.reason));
 })()`;
 
+/** The tokens, then what uses them. Not tokens/scheme.css: the page is the project's, its color scheme too. */
+export const PREVIEW_STYLES = [
+  ownPath('#ui/tokens/base.css'),
+  ownPath('#ui/tokens/purpose.css'),
+  ownPath('#ui/tokens/motion.css'),
+  ownPath('#ui/tokens/touch.css'),
+  ownPath('#internal/client/preview/styles.css'),
+];
+
 /** `iframe.html`, shared by the dev server and the static build. Paths are relative to the page. */
-export function iframeHtml(styles: string, script: string, head: string, body = ''): string {
+export function iframeHtml(
+  styles: readonly string[],
+  script: string,
+  head: string,
+  body = '',
+): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -29,7 +44,7 @@ export function iframeHtml(styles: string, script: string, head: string, body = 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preview</title>
 <script>${TELL_FAILURES}</script>
-<link rel="stylesheet" href="${styles}">
+${styles.map((path) => `<link rel="stylesheet" href="${path}">`).join('\n')}
 ${head}
 </head>
 <body class="sb-show-main sb-main-padded" data-layout="padded">

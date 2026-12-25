@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { ownDir, ownPath, PACKAGE_JSON, PACKAGE_ROOT } from '../../src/ownPaths';
+import { ownDir, type OwnModule, ownPath, PACKAGE_JSON, PACKAGE_ROOT } from '../../src/ownPaths';
 
 const ROOT = realpathSync(resolve(import.meta.dir, '../..'));
 
@@ -31,15 +31,15 @@ describe('ownPaths', () => {
     expect(() => ownPath('#internal/nope/missing')).toThrow();
   });
 
-  test('every #internal specifier written in src resolves to a file', async () => {
+  test('every #internal and #ui specifier written in src resolves to a file', async () => {
     const specs = new Set<string>();
     for await (const file of new Bun.Glob('src/**/*.{ts,tsx}').scan(ROOT)) {
       const code = await Bun.file(join(ROOT, file)).text();
-      for (const m of code.matchAll(/'(#internal\/[^'`$]+)'/gu)) specs.add(m[1] ?? '');
+      for (const m of code.matchAll(/'(#(?:internal|ui)\/[^'`$]+)'/gu)) specs.add(m[1] ?? '');
     }
     expect(specs.size).toBeGreaterThan(20);
     const exists = await Promise.all(
-      [...specs].map((spec) => Bun.file(ownPath(spec as `#internal/${string}`)).exists()),
+      [...specs].map((spec) => Bun.file(ownPath(spec as OwnModule)).exists()),
     );
     expect(exists.every(Boolean)).toBe(true);
   });

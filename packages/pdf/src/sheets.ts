@@ -64,6 +64,10 @@ type SheetOptions = {
 /** How many viewers were made on this page: the ids of their pages must differ. */
 let made = 0;
 
+/** Where the middle of what an element holds is, from the left of the window: its scroll bar is not part of it. */
+export const middleOf = (element: HTMLElement): number =>
+  element.getBoundingClientRect().left + element.clientLeft + element.clientWidth / 2;
+
 const emptied = (canvas: HTMLCanvasElement | undefined): void => {
   // A canvas keeps its memory until it is collected, unless it is made empty
   if (canvas !== undefined) [canvas.width, canvas.height] = [0, 0];
@@ -156,10 +160,13 @@ export function createSheets(
     const size = sizes[index];
     if (size === undefined || (size.width === page.width && size.height === page.height)) return;
     const anchor = anchorOf(tops, scroller.scrollTop);
+    const middle = middleOf(list);
     sizes[index] = { width: page.width, height: page.height };
     tops = topsOf(sizes, scale);
     place(index);
     scroller.scrollTop = topOf(tops, anchor);
+    // The pages stand on one middle line. A page wider than the window moves it, and the others must not go with it
+    scroller.scrollLeft += middleOf(list) - middle;
   };
 
   /** Paints a page at the scale of now. What was painted before stays until the new is ready. */

@@ -1,9 +1,10 @@
 /** The draw addon on a page of the catalog's own (the grid, a comparison): one part of the page is drawn on (happy-dom). */
 import { afterEach, expect, test } from 'bun:test';
 
-import { type Hands, takeHands } from '../../../packages/ui/draw/hands';
-import { createLayer } from '../../../packages/ui/draw/layer';
-import { historyKey } from '../../../packages/ui/draw/pen';
+import { type Hands, takeHands } from '#ui/draw/hands';
+import { createLayer } from '#ui/draw/layer';
+import { historyKey } from '#ui/draw/pen';
+
 import { setupDom } from '../../dom';
 
 setupDom('<button id="tool">Dark mode</button><input id="field" /><div id="part"></div>');

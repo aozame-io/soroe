@@ -24,7 +24,7 @@ import {
   type,
 } from '../../composePanel';
 import { flush, waitFor } from '../../dom';
-import { layOut, point } from '../../ui/dragPage';
+import { layOut, point } from '../../dragPage';
 
 setupPanel();
 

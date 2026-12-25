@@ -35,6 +35,13 @@ function reading(read: () => unknown): unknown {
   }
 }
 
+/** The bytes of a file have a key each: listing millions of them keeps the page still for seconds, Safari for minutes. */
+function keysOf(obj: Record<string, unknown>): string[] {
+  if (!ArrayBuffer.isView(obj)) return Object.keys(obj).slice(0, MAX_ITEMS);
+  const length = 'length' in obj ? Number(obj['length']) : 0;
+  return Array.from({ length: Math.min(length, MAX_ITEMS) }, (_, at) => String(at));
+}
+
 function serializeObject(
   obj: Record<string, unknown>,
   depth: number,
@@ -46,9 +53,7 @@ function serializeObject(
   if (depth > MAX_DEPTH) return '[…]';
   seen.add(obj);
   const out = Object.fromEntries(
-    Object.keys(obj)
-      .slice(0, MAX_ITEMS)
-      .map((k) => [k, reading(() => serializable(obj[k], depth + 1, seen))]),
+    keysOf(obj).map((k) => [k, reading(() => serializable(obj[k], depth + 1, seen))]),
   );
   // `seen` holds the ancestors only: an object reached twice by different paths is not a cycle.
   seen.delete(obj);

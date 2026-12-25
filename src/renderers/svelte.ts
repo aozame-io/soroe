@@ -14,6 +14,7 @@ import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import { svelteCsfSnippet } from '../svelteCsf/source';
 import type { Args, DecoratorPlace, Parameters, RenderResult, RendererModule } from '../types';
+import { valueSource } from './valueSource';
 
 export { defineMeta, definePreview } from '../svelteCsf';
 export type { Args, StoryContext, SvelteMeta, SveltePreview } from '../svelteCsf';
@@ -187,7 +188,7 @@ export function sourceSnippet(
       if (typeof v === 'function') return `${k}={() => {}}`;
       if (v === true) return k;
       if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
-      return `${k}={${JSON.stringify(v)}}`;
+      return `${k}={${valueSource(v)}}`;
     });
   return `<${tag}${props.length > 0 ? ` ${props.join(' ')}` : ''} />`;
 }

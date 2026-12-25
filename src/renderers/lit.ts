@@ -23,6 +23,7 @@ import {
   type ArgTarget,
   type MarkupArg,
 } from './litMarkup';
+import { valueSource } from './valueSource';
 
 /**
  * Where Lit draws, as Storybook: a template goes into `<div id="root-inner">`, and the element of
@@ -237,7 +238,7 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
     if (typeof v === 'string') return { key, text: JSON.stringify(v), value: { of: v } };
     if (typeof v === 'number' || typeof v === 'boolean' || v === undefined || v === null)
       return { key, text: String(v), value: { of: v } };
-    return { key, text: typeof v === 'object' ? JSON.stringify(v) : '() => {}' };
+    return { key, text: typeof v === 'object' ? valueSource(v) : '() => {}' };
   });
   return litMarkup(component, list, (key) => attributeOf(component, key));
 }

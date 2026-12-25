@@ -123,6 +123,35 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   }, 30_000);
 });
 
+test('a file with a wider page further down shows its first page whole, in the middle', async () => {
+  // Fitted to the width, the page that lies on its side is wider than the window and moves the middle line
+  await open('preact', 'file=report.pdf&zoom=width');
+  await seen(PAINTED(1), '1');
+  const SCROLLER = `(() => { let el = document.querySelector('[data-page]').parentElement; while (!/auto|scroll/.test(getComputedStyle(el).overflowX)) el = el.parentElement; return el; })()`;
+  const WIDE = `[...document.querySelectorAll('[data-page]')].some((p) => p.offsetWidth > p.offsetHeight)`;
+  // Its size is known when it comes near the window. Only down and up again: nothing moves sideways by itself
+  await page.view.evaluate(`${SCROLLER}.scrollTop = 1500`);
+  expect(await seen<boolean>(WIDE, WIDE)).toBe(true);
+  await page.view.evaluate(`${SCROLLER}.scrollTop = 0`);
+  /** How far page 1 stands from the middle of what scrolls, and what scrolls sideways. */
+  const ASIDE = `(() => {
+    const [page, scroller] = [document.querySelector('[data-page="1"]'), ${SCROLLER}];
+    const [a, b] = [page.getBoundingClientRect(), scroller.getBoundingClientRect()];
+    return { off: Math.abs(a.left + a.width / 2 - b.left - scroller.clientWidth / 2), sideways: scroller.scrollWidth > scroller.clientWidth };
+  })()`;
+  const first = await page.view.evaluate<{ off: number; sideways: boolean }>(ASIDE);
+  expect(first.sideways).toBe(true);
+  expect(first.off).toBeLessThan(2);
+  // Larger by the button: what was in the middle stays there
+  const before = await page.view.evaluate<string>(
+    `document.querySelector('[data-page="1"]').style.width`,
+  );
+  await page.view.evaluate(click('Zoom in'));
+  await seen(`document.querySelector('[data-page="1"]').style.width !== '${before}'`, '1');
+  const zoomed = await page.view.evaluate<{ off: number; sideways: boolean }>(ASIDE);
+  expect(zoomed.off).toBeLessThan(3);
+}, 30_000);
+
 test('the search counts the places in the whole file, colors them and brings them into sight', async () => {
   await open('preact', 'file=long.pdf');
   await seen(PAINTED(1), '1');
