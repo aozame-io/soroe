@@ -35,6 +35,7 @@ const EXT_CLOSE: Partial<Record<string, string>> = {
 function segmentPattern(segment: string): string {
   let out = '';
   const groups: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: a sign can take the bracket behind it with it
   for (let i = 0; i < segment.length; i += 1) {
     const ch = segment.charAt(i);
     const ext = segment.charAt(i + 1) === '(' ? EXT_CLOSE[ch] : undefined;

@@ -31,7 +31,9 @@ export const createStore = (props: Props): PropsStore => ({ current: props, list
 
 export function sendProps(store: PropsStore, props: Props): void {
   store.current = props;
-  for (const listener of store.listeners) listener(props);
+  store.listeners.forEach((listener) => {
+    listener(props);
+  });
 }
 
 export const STORY_PROPS = new InjectionToken<PropsStore>('STORY_PROPS');
@@ -99,7 +101,9 @@ export function createWrapper(options: WrapperOptions): Type<unknown> {
     }
 
     ngOnDestroy(): void {
-      for (const listener of this.listeners) this.store.listeners.delete(listener);
+      this.listeners.forEach((listener) => {
+        this.store.listeners.delete(listener);
+      });
     }
 
     private listen(fn: (props: Props) => void): (props: Props) => void {

@@ -50,9 +50,12 @@ export class Edits {
             o !== e && o.start <= e.start && e.end <= o.end && o.end - o.start > e.end - e.start,
         ),
     );
-    let out = this.code;
-    for (const { start, end, text } of kept.toSorted((a, b) => b.start - a.start || b.end - a.end))
-      out = out.slice(0, start) + text + out.slice(end);
+    const out = kept
+      .toSorted((a, b) => b.start - a.start || b.end - a.end)
+      .reduce(
+        (code, { start, end, text }) => code.slice(0, start) + text + code.slice(end),
+        this.code,
+      );
     return this.#added.length === 0 ? out : `${out}\n;${this.#added.join('\n')}\n`;
   }
 }

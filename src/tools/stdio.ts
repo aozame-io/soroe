@@ -85,6 +85,7 @@ export async function runMcp(args: string[], io: Io = STDIO): Promise<number> {
     );
   const { handler, sources } = publishedMcp({ read, url, version: VERSION });
   const pending: Promise<void>[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- the lines come one by one for as long as the client is there
   for await (const line of io.lines) {
     if (line.trim() === '') continue;
     // answered as they finish, so a slow call does not hold the next one back

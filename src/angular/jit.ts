@@ -34,6 +34,7 @@ const OWN_DECORATORS = new Set(['Input', 'Output', ...Object.values(QUERIES)]);
 /** Index of the `>` closing the `<` at `open` in blanked code (`=>` is not one). */
 function angleEnd(code: string, open: number): number {
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets
   for (let i = open; i < code.length; i += 1) {
     const c = code[i];
     if (c === '(' || c === '{' || c === '[') i = closing(code, i);
@@ -58,6 +59,7 @@ export function signalCall(value: string | undefined): (Call & { required: boole
     const end = angleEnd(code, open);
     typeArgs = text.slice(open + 1, end).trim();
     open = end + 1;
+    // oxlint-disable-next-line no-restricted-syntax -- moves on to the next sign that is not a space
     while (/\s/u.test(code[open] ?? '')) open += 1;
   }
   if (code[open] !== '(') return undefined;
@@ -134,7 +136,7 @@ const CLASS_DECORATOR = /@(?<kind>Component|Directive|Pipe|Injectable|NgModule)\
 /** The Angular classes of a file: each decorator with the class it sits on. */
 export function angularClasses(src: string, code = blank(src).code): AngularClass[] {
   const out: AngularClass[] = [];
-  for (const m of code.matchAll(CLASS_DECORATOR)) {
+  [...code.matchAll(CLASS_DECORATOR)].forEach((m) => {
     const open = m.index + m[0].length - 1;
     const close = closing(code, open);
     // other decorators and modifiers may stand between this one and `class`
@@ -142,17 +144,18 @@ export function angularClasses(src: string, code = blank(src).code): AngularClas
       /^(?:\s|@[\w$.]+(?:\s*\([^]*?\))?|export\b|default\b|abstract\b)*class\s+(?<name>[\w$]+)/u.exec(
         code.slice(close + 1),
       );
-    if (head === null) continue;
+    if (head === null) return;
     let brace = close + 1 + head[0].length;
     // the class's own type parameters (`class A<T extends object>`) are not what it extends
     if (code[brace] === '<') brace = angleEnd(code, brace) + 1;
     const start = brace;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets
     while (brace < code.length && code[brace] !== '{') {
       if (code[brace] === '(') brace = closing(code, brace);
       else if (code[brace] === '<') brace = angleEnd(code, brace);
       brace += 1;
     }
-    if (brace >= code.length) continue;
+    if (brace >= code.length) return;
     const heritage = /\bextends\b(?<h>[\s\S]*?)(?:\bimplements\b[\s\S]*)?$/u.exec(
       code.slice(start, brace),
     );
@@ -166,7 +169,7 @@ export function angularClasses(src: string, code = blank(src).code): AngularClas
       at: exported?.index ?? m.index,
       heritage: heritage?.groups?.['h'] ?? '',
     });
-  }
+  });
   return out;
 }
 
@@ -191,13 +194,14 @@ function resourceEdits(
     return `ɵsoroeResource${String(resources.length - 1)}`;
   };
   const key = /(?<![\w$.])(?<key>templateUrl|styleUrls?)\s*:\s*/gu;
-  for (const m of code.slice(from, to).matchAll(key)) {
+  [...code.slice(from, to).matchAll(key)].forEach((m) => {
     const at = from + m.index;
     const value = at + m[0].length;
     const kind = m.groups?.['key'] ?? '';
     if (code[value] === '[') {
       const end = closing(code, value);
       const files: string[] = [];
+      // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps to the end of each literal it reads
       for (let i = value + 1; i < end; i += 1) {
         const one = literalAt(src, i);
         if (one === undefined) continue;
@@ -209,10 +213,10 @@ function resourceEdits(
         end: end + 1,
         text: `styles: [${files.map((f) => name(f, 'style')).join(', ')}]`,
       });
-      continue;
+      return;
     }
     const one = literalAt(src, value);
-    if (one === undefined) continue;
+    if (one === undefined) return;
     edits.push({
       at,
       end: one.end,
@@ -221,7 +225,7 @@ function resourceEdits(
           ? `template: ${name(one.text, 'template')}`
           : `styles: [${name(one.text, 'style')}]`,
     });
-  }
+  });
   return edits;
 }
 
@@ -245,18 +249,18 @@ export function jitSource(
   const edits: Edit[] = [];
   const used = new Set<string>();
   const resources: string[] = [];
-  for (const cls of classes) {
+  classes.forEach((cls) => {
     if (cls.kind === 'Component') edits.push(...resourceEdits(src, code, cls.meta, resources));
-    if (cls.kind !== 'Component' && cls.kind !== 'Directive') continue;
-    for (const member of classMembers(src, code, cls.body[0], cls.body[1])) {
+    if (cls.kind !== 'Component' && cls.kind !== 'Directive') return;
+    classMembers(src, code, cls.body[0], cls.body[1]).forEach((member) => {
       const text = decoratorsFor(member, used);
       if (text !== '') edits.push({ at: member.at, end: member.at, text });
-    }
-  }
+    });
+  });
   if (edits.length === 0) return { code: src, classes, resources };
-  let out = src;
-  for (const edit of edits.toSorted((a, b) => b.at - a.at))
-    out = out.slice(0, edit.at) + edit.text + out.slice(edit.end);
+  const out = edits
+    .toSorted((a, b) => b.at - a.at)
+    .reduce((text, edit) => text.slice(0, edit.at) + edit.text + text.slice(edit.end), src);
   const names = [...used].map((n) => `${n} as ɵsoroe${n}`).join(', ');
   const imports = [
     names === '' ? '' : `import { ${names} } from '@angular/core';`,

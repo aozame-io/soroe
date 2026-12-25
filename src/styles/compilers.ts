@@ -10,6 +10,7 @@ export async function projectCompiler<T>(
   root: string,
   accept: (mod: unknown) => T | undefined,
 ): Promise<T | undefined> {
+  // oxlint-disable-next-line no-restricted-syntax -- 先に見つかった 1 つだけを読む
   for (const name of names) {
     let path: string;
     try {
@@ -18,7 +19,7 @@ export async function projectCompiler<T>(
     } catch {
       continue;
     }
-    // oxlint-disable-next-line no-await-in-loop -- 先に見つかった 1 つだけを読む
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const mod: unknown = await import(path);
     const found = accept(mod) ?? accept(isRecord(mod) ? mod['default'] : undefined);
     if (found !== undefined) return found;

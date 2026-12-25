@@ -40,13 +40,13 @@ class RequestCookies {
 
   constructor(requestHeaders: Headers) {
     this.#headers = requestHeaders;
-    for (const pair of (requestHeaders.get('cookie') ?? '').split(/;\s*/u)) {
+    (requestHeaders.get('cookie') ?? '').split(/;\s*/u).forEach((pair) => {
       const at = pair.indexOf('=');
-      if (pair === '') continue;
+      if (pair === '') return;
       const name = at === -1 ? pair : pair.slice(0, at);
       const value = at === -1 ? 'true' : decodeURIComponent(pair.slice(at + 1));
       this.#parsed.set(name, { name, value });
-    }
+    });
   }
 
   get size(): number {

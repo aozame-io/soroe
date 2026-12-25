@@ -150,6 +150,7 @@ export function toCompareRefs(value: unknown): CompareRef[] {
     if (ref === undefined) return [];
     const base = sanitize(ref.title) || 'compare';
     let id = base;
+    // oxlint-disable-next-line no-restricted-syntax -- counts up until an id is free
     for (let n = 2; taken.has(id); n += 1) id = `${base}-${String(n)}`;
     taken.add(id);
     return [{ ...ref, id }];
@@ -234,13 +235,13 @@ export function composeRefIndex(
 ): { entries: IndexEntry[]; refEntries: Map<string, RefEntry> } {
   const entries: IndexEntry[] = [];
   const refEntries = new Map<string, RefEntry>();
-  for (const raw of rawEntries(data)) {
+  rawEntries(data).forEach((raw) => {
     const entry = toEntry(raw);
-    if (entry === undefined) continue;
+    if (entry === undefined) return;
     const id = `${ref.id}_${entry.id}`;
     entries.push({ ...entry, id, title: `${ref.title}/${entry.title}` });
     refEntries.set(id, { ref, id: entry.id, type: entry.type });
-  }
+  });
   return { entries, refEntries };
 }
 

@@ -211,6 +211,7 @@ export async function loadConfig(
   );
   let staticEntries = user.staticDirs ?? (await defaultStaticDirs(root));
   // One after another: each preset gets the list the one before it returned
+  // oxlint-disable-next-line no-restricted-syntax -- one after another: each preset gets the list the one before it returned
   for (const { staticDirs: hook } of addons)
     if (hook !== undefined) staticEntries = await hook(staticEntries, join(root, '.soroe'));
   const staticDirs = await resolveStaticDirs(staticEntries, root);

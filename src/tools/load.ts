@@ -80,11 +80,14 @@ async function deref(value: unknown, read: ManifestReader): Promise<unknown> {
   // a catalog that is not ours wrote this: decoded, it must not name a place outside the catalog
   if (!isInside(path)) return undefined;
   let node = parse(await read(path), path);
-  for (const key of pointer.split('/').filter(Boolean)) {
-    node = isRecord(node)
-      ? node[decodeURIComponent(key.replaceAll('~1', '/').replaceAll('~0', '~'))]
-      : undefined;
-  }
+  pointer
+    .split('/')
+    .filter(Boolean)
+    .forEach((key) => {
+      node = isRecord(node)
+        ? node[decodeURIComponent(key.replaceAll('~1', '/').replaceAll('~0', '~'))]
+        : undefined;
+    });
   return node;
 }
 
@@ -116,8 +119,9 @@ async function docEntry(value: unknown, read: ManifestReader): Promise<DocEntry 
 function tags(value: unknown): Record<string, string[]> | undefined {
   if (!isRecord(value)) return undefined;
   const out: Record<string, string[]> = {};
-  for (const [k, v] of Object.entries(value))
+  Object.entries(value).forEach(([k, v]) => {
     out[k] = Array.isArray(v) ? v.map(String) : [String(v)];
+  });
   return out;
 }
 

@@ -18,11 +18,10 @@ function callArgs(src: string, open: number): string[] {
 /** `default: 'm'` of an options object (`{ default: 'm', required: true }`). */
 function option(options: string | undefined, key: string): string | undefined {
   if (options === undefined) return undefined;
-  for (const { part } of splitMembers(options.slice(1, matching(options, 0)))) {
-    const m = /^\s*(?<name>\w+)\s*:(?<value>[\s\S]+)$/u.exec(stripComments(part));
-    if (m?.groups?.['name'] === key) return squash(m.groups['value'] ?? '');
-  }
-  return undefined;
+  const value = splitMembers(options.slice(1, matching(options, 0)))
+    .map(({ part }) => /^\s*(?<name>\w+)\s*:(?<value>[\s\S]+)$/u.exec(stripComments(part))?.groups)
+    .find((groups) => groups?.['name'] === key)?.['value'];
+  return value === undefined ? undefined : squash(value);
 }
 
 const RUNTIME_TYPES: Record<string, string> = {
@@ -36,7 +35,7 @@ const RUNTIME_TYPES: Record<string, string> = {
 /** Every `defineModel` of the script: the prop's name and what the docs say about it. */
 export function modelsOf(src: string): Map<string, DocgenProp> {
   const out = new Map<string, DocgenProp>();
-  for (const m of src.matchAll(/\bdefineModel\s*(?=[<(])/gu)) {
+  [...src.matchAll(/\bdefineModel\s*(?=[<(])/gu)].forEach((m) => {
     let at = m.index + m[0].length;
     let type: string | undefined;
     if (src[at] === '<') {
@@ -57,7 +56,7 @@ export function modelsOf(src: string): Map<string, DocgenProp> {
         ...(value === undefined ? {} : { defaultValue: { value } }),
       });
     }
-  }
+  });
   return out;
 }
 
@@ -68,17 +67,18 @@ export function slotsOf(src: string, path: string, template = ''): Described {
   if (typed !== null) {
     const open = typed.index + typed[0].length - 1;
     const type = src.slice(open + 1, matching(src, open));
-    for (const [name, prop] of Object.entries(propsOfType(type, src, path)))
+    Object.entries(propsOfType(type, src, path)).forEach(([name, prop]) => {
       out[name] = { description: prop.description };
+    });
   }
-  for (const m of template.matchAll(/<slot\b(?<attrs>[^>]*)>/gu)) {
+  [...template.matchAll(/<slot\b(?<attrs>[^>]*)>/gu)].forEach((m) => {
     const attrs = m.groups?.['attrs'] ?? '';
     // A name bound at runtime (`:name="x"`) can't be listed
     if (!/(?:^|\s)(?::|v-bind:)name\s*=/u.test(attrs)) {
       const name = /(?:^|\s)name\s*=\s*["'](?<name>[^"']+)["']/u.exec(attrs)?.groups?.['name'];
       out[name ?? 'default'] ??= { description: '' };
     }
-  }
+  });
   return out;
 }
 
@@ -88,11 +88,11 @@ export function exposedOf(src: string): Described {
   if (call === null) return {};
   const open = call.index + call[0].length - 1;
   const out: Described = {};
-  for (const { part } of splitMembers(src.slice(open + 1, matching(src, open)))) {
+  splitMembers(src.slice(open + 1, matching(src, open))).forEach(({ part }) => {
     const text = stripComments(part).trim();
     const name = /^(?:async\s+)?(?<q>['"]?)(?<name>[\w$]+)\k<q>\s*(?:[:(,]|$)/u.exec(text);
     if (name?.groups !== undefined && !text.startsWith('...'))
       out[name.groups['name'] ?? ''] = { description: '' };
-  }
+  });
   return out;
 }

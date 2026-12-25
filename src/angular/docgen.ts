@@ -2,7 +2,8 @@ import { sbType } from '../docgen/argTypes';
 import { blankedOf, classMembers, findClass, parentNames, type Raw } from '../docgen/classSource';
 import { aliasText, locate, type FileCtx } from '../docgen/declarations';
 import { enumDefault, enumType } from '../docgen/enums';
-import { describeType, jsDoc } from '../docgen/source';
+import { jsDoc } from '../docgen/jsDoc';
+import { describeType } from '../docgen/source';
 import { splitAtCommas, type ComponentDocInfo, type DocgenType } from '../docgen/types';
 import type { ArgType, ArgTypes } from '../types';
 /**
@@ -190,9 +191,9 @@ function memberRows(member: Raw, ctx: FileCtx): Row[] {
       }),
     ];
   }
-  for (const [decorator, section] of Object.entries(QUERIES))
-    if (names.has(decorator))
-      return [row(section, member.name, member, ctx, { summary: member.type ?? 'unknown' })];
+  const query = Object.entries(QUERIES).find(([decorator]) => names.has(decorator));
+  if (query !== undefined)
+    return [row(query[1], member.name, member, ctx, { summary: member.type ?? 'unknown' })];
   const signal = signalRows(member, ctx);
   if (signal !== undefined) return signal;
   if (hidden(member) || LIFECYCLE.has(member.name)) return [];
@@ -243,11 +244,11 @@ function accessorRow(first: Row, second: Row): Row {
 export function angularInfo(cls: AngularClass, ctx: FileCtx): ComponentDocInfo | undefined {
   const rows = new Map<string, Row>();
   // a later declaration of the same name wins: the class's own over its base's
-  for (const found of classRows(cls.body, cls.heritage, ctx)) {
+  classRows(cls.body, cls.heritage, ctx).forEach((found) => {
     const before = rows.get(found.name);
     if (!found.accessor || before?.accessor !== true) rows.set(found.name, found);
     else rows.set(found.name, accessorRow(before, found));
-  }
+  });
   const argTypes: ArgTypes = Object.fromEntries(
     SECTIONS.flatMap((section) => [...rows.values()].filter((r) => r.section === section)).map(
       (r) => [r.name, r.row],

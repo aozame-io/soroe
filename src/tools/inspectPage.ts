@@ -92,13 +92,13 @@ const text = (v: AxValue | undefined): string =>
 
 function states(node: AxNode): string {
   const out: string[] = [];
-  for (const key of STATES) {
+  STATES.forEach((key) => {
     const found = node.properties?.find((p) => p.name === key);
     const v = found?.value.value;
     if (v === true || v === 'true') out.push(key);
     else if ((typeof v === 'string' && v !== 'false') || typeof v === 'number')
       out.push(`${key}=${String(v)}`);
-  }
+  });
   return out.map((s) => ` [${s}]`).join('');
 }
 
@@ -122,10 +122,10 @@ export function formatAxTree(nodes: AxNode[]): string {
         `${'  '.repeat(depth)}- ${label}${name === '' ? '' : ` ${JSON.stringify(name)}`}${states(node)}${value === '' || value === name ? '' : `: ${JSON.stringify(value)}`}`,
       );
     }
-    for (const id of node.childIds ?? []) {
+    (node.childIds ?? []).forEach((id) => {
       const child = byId.get(id);
       if (child !== undefined) walk(child, shown ? depth + 1 : depth, shown ? name : parentName);
-    }
+    });
   };
   const root = nodes.find((n) => text(n.role) === 'RootWebArea') ?? nodes[0];
   if (root !== undefined) walk(root, 0, '');

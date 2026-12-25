@@ -164,6 +164,7 @@ function parentOf(story: Own, stories: readonly Own[], isFactory: boolean): Own 
 /** A story, then the one it extends, and so on. */
 function chainOf<T>(story: T, parents: ReadonlyMap<T, T>): [T, ...T[]] {
   const chain: [T, ...T[]] = [story];
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from story to story to the one it began with
   for (let p = parents.get(story); p !== undefined; p = parents.get(p)) {
     if (chain.includes(p)) throw new Error('stories extend each other in a cycle');
     chain.push(p);

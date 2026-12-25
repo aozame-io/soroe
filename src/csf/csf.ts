@@ -139,10 +139,10 @@ export const DEFAULT_TAGS = ['dev', 'test', 'manifest'];
 /** Storybook's `combineTags`: later layers add tags, `!tag` removes one. */
 export function combineTags(...tags: string[]): string[] {
   const out = new Set<string>();
-  for (const tag of tags) {
+  tags.forEach((tag) => {
     if (tag.startsWith('!')) out.delete(tag.slice(1));
     else if (tag.trim() !== '') out.add(tag);
-  }
+  });
   return [...out];
 }
 

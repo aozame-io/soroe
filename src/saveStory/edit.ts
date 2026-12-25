@@ -66,6 +66,7 @@ function addArgs(
 function isCsf2(tokens: Tokens, { init }: StoryDeclaration): boolean {
   if (reads(tokens, init.from, 'function') || reads(tokens, init.from + 1, '.', 'bind', '('))
     return true;
+  // oxlint-disable-next-line no-restricted-syntax -- `next` jumps over what is in brackets
   for (let i = init.from; i < init.to; i = next(tokens, i)) if (reads(tokens, i, '=>')) return true;
   return false;
 }

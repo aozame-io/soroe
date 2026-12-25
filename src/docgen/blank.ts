@@ -17,6 +17,7 @@ export type Blanked = {
 
 function regexEnd(src: string, start: number): number {
   let inClass = false;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: a slash ends the pattern only outside `[…]`
   for (let i = start + 1; i < src.length; i += 1) {
     const c = src[i];
     if (c === '\n') return start + 1;
@@ -31,6 +32,7 @@ function regexEnd(src: string, start: number): number {
 /** Index just past the template literal starting at `start` (its `${…}` may hold templates). */
 function templateEnd(src: string, start: number): number {
   let i = start + 1;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `${…}`
   while (i < src.length && src[i] !== '`') {
     if (src[i] === '\\') i += 2;
     else if (src[i] === '$' && src[i + 1] === '{') i = expressionEnd(src, i + 2);
@@ -43,6 +45,7 @@ function templateEnd(src: string, start: number): number {
 function expressionEnd(src: string, start: number): number {
   let depth = 0;
   let i = start;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over strings, comments and templates
   while (i < src.length) {
     const c = src[i];
     const end = tokenEnd(src, i, start);
@@ -65,6 +68,7 @@ function tokenEnd(src: string, i: number, from: number): number {
   const c = src[i];
   if (c === '"' || c === "'") {
     let j = i + 1;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner: a backslash takes the next sign with it
     while (j < src.length && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
     return j + 1;
   }
@@ -89,6 +93,7 @@ export function blank(src: string): Blanked {
   const comments: [number, number][] = [];
   let last = 0;
   let i = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps from token to token
   while (i < src.length) {
     const c = src[i];
     if (c !== '"' && c !== "'" && c !== '`' && c !== '/') {
@@ -124,6 +129,7 @@ export function blankTemplates(src: string): string {
     out = out.slice(0, at) + text + out.slice(at + text.length);
   };
   let i = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps from token to token
   while (i < src.length) {
     const end = tokenEnd(src, i, 0);
     if (src[i] !== '`') {
@@ -131,6 +137,7 @@ export function blankTemplates(src: string): string {
       continue;
     }
     let j = i + 1;
+    // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `${…}`
     while (j < end - 1) {
       if (src[j] === '\\') j += 2;
       else if (src[j] === '$' && src[j + 1] === '{') {
@@ -149,6 +156,7 @@ const CLOSING: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 /** Index of the bracket closing the one at `open` in blanked code. */
 export function closing(code: string, open: number): number {
   const stack: string[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- speed: a scanner that stops at the bracket that closes, called for nearly every bracket
   for (let i = open; i < code.length; i += 1) {
     const c = code[i] ?? '';
     const close = CLOSING[c];

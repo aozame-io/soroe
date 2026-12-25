@@ -101,6 +101,7 @@ export async function writeSharePictures({
     views.push(card);
     await setViewport(card, CARD);
     /* oxlint-disable no-await-in-loop -- 1 つのページではストーリーを順番に撮る */
+    // oxlint-disable-next-line no-restricted-syntax -- 1 つのページではストーリーを順番に撮る
     for (const entry of queue) {
       if (await isHeld(view)) {
         view.close();
@@ -121,7 +122,9 @@ export async function writeSharePictures({
     const count = Math.min(defaultWorkers(), stories.length);
     await Promise.all(Array.from({ length: count }, work));
   } finally {
-    for (const view of views) view.close();
+    views.forEach((view) => {
+      view.close();
+    });
     await Promise.all(servers.map((server) => server.stop(true)));
     await rm(cards, { recursive: true, force: true });
   }

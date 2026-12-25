@@ -18,6 +18,7 @@ export function decodeVlq(segment: string): number[] {
   const values: number[] = [];
   let value = 0;
   let shift = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every sign of a source map, which can have millions
   for (const char of segment) {
     const digit = DIGIT.get(char);
     if (digit === undefined) throw new Error(`invalid source map character ${char}`);
@@ -36,6 +37,7 @@ export function decodeVlq(segment: string): number[] {
 /** Offsets at which each line of `code` starts. */
 function lineStarts(code: string): number[] {
   const starts = [0];
+  // oxlint-disable-next-line no-restricted-syntax -- speed: jumps from line break to line break without cutting the code into lines
   for (let i = code.indexOf('\n'); i !== -1; i = code.indexOf('\n', i + 1)) starts.push(i + 1);
   return starts;
 }
@@ -46,19 +48,20 @@ export function decodeMappings(mappings: string, code: string): MappedPoint[] {
   const points: MappedPoint[] = [];
   let source = 0;
   let line = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- stops where the code has no more lines
   for (const [genLine, text] of mappings.split(';').entries()) {
     const start = starts[genLine];
     if (start === undefined) break;
     let column = 0;
-    for (const segment of text.split(',')) {
-      if (segment === '') continue;
+    text.split(',').forEach((segment) => {
+      if (segment === '') return;
       const [dc = 0, ds, dl] = decodeVlq(segment);
       column += dc;
-      if (ds === undefined || dl === undefined) continue;
+      if (ds === undefined || dl === undefined) return;
       source += ds;
       line += dl;
       points.push({ offset: start + column, source, line: line + 1 });
-    }
+    });
   }
   return points;
 }

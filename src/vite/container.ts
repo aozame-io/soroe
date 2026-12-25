@@ -66,6 +66,7 @@ export class Container {
   #start(): Promise<void> {
     this.#started ??= (async () => {
       const { resolved, plugins } = this.project;
+      // oxlint-disable-next-line no-restricted-syntax -- one after another, in the order of the plugins, as in Vite
       for (const plugin of plugins) {
         const hook = hookOf(plugin, 'buildStart');
         if (hook === undefined) continue;
@@ -87,6 +88,7 @@ export class Container {
 
   /** An alias of the config, applied; undefined when none matches. */
   alias(spec: string): string | undefined {
+    // oxlint-disable-next-line no-restricted-syntax -- the first alias that matches wins
     for (const { find, replacement } of this.project.aliases) {
       if (typeof find === 'string') {
         if (spec === find || spec.startsWith(find.endsWith('/') ? find : `${find}/`))
@@ -141,6 +143,7 @@ export class Container {
     importer: string,
     except: Plugin | undefined,
   ): Promise<string | undefined> {
+    // oxlint-disable-next-line no-restricted-syntax -- the first plugin that answers wins, and the rest are not asked, as in Vite
     for (const plugin of plugins) {
       const hook = plugin === except ? undefined : hookOf(plugin, 'resolveId');
       if (hook?.matches({ id: source }) !== true) continue;
@@ -158,6 +161,7 @@ export class Container {
   /** What a plugin's `load` gives for `id`. */
   async load(id: string, files: string[] = []): Promise<Loaded | undefined> {
     await this.#start();
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (const plugin of this.project.plugins) {
       const hook = hookOf(plugin, 'load');
       if (hook?.matches({ id }) !== true) continue;
@@ -179,6 +183,7 @@ export class Container {
     files: string[],
   ): Promise<Loaded> {
     let { code, moduleType } = loaded;
+    // oxlint-disable-next-line no-restricted-syntax -- each plugin gets the code the one before it returned
     for (const plugin of plugins) {
       const hook = hookOf(plugin, 'transform');
       const subject = moduleType === undefined ? { id, code } : { id, code, moduleType };

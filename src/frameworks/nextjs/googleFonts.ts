@@ -24,10 +24,12 @@ const RETRY_AFTER = [100, 200, 400];
 export function googleFontImports(source: string): { font: string; local: string }[] {
   const imports = source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]next\/font\/google['"]/gu);
   const found = new Map<string, { font: string; local: string }>();
-  for (const name of [...imports].flatMap((m) => (m[1] ?? '').split(','))) {
-    const [font = '', local = font] = name.trim().split(/\s+as\s+/u);
-    if (/^[A-Z]\w*$/u.test(font)) found.set(local, { font, local });
-  }
+  [...imports]
+    .flatMap((m) => (m[1] ?? '').split(','))
+    .forEach((name) => {
+      const [font = '', local = font] = name.trim().split(/\s+as\s+/u);
+      if (/^[A-Z]\w*$/u.test(font)) found.set(local, { font, local });
+    });
   return [...found.values()];
 }
 
@@ -128,9 +130,10 @@ async function mockedCss(root: string, file: string, url: string): Promise<strin
 }
 
 async function download(url: string): Promise<string> {
+  // oxlint-disable-next-line no-restricted-syntax -- 失敗したら間を空けて順にやり直す
   for (let attempt = 0; ; attempt += 1) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 失敗したら間を空けて順にやり直す
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const res = await fetch(url, {
         headers: { 'User-Agent': USER_AGENT },
         signal: AbortSignal.timeout(TIMEOUT),

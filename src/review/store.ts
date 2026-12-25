@@ -35,9 +35,9 @@ function isCollection(v: unknown): v is ReviewCollection {
 /** Problems with a review's shape, one line each; empty when it is fine. */
 export function reviewProblems(v: unknown): string[] {
   if (!isRecord(v)) return ['- the review must be an object'];
-  const problems: string[] = [];
-  for (const key of ['title', 'description'])
-    if (typeof v[key] !== 'string') problems.push(`- \`${key}\`: expected string`);
+  const problems: string[] = ['title', 'description']
+    .filter((key) => typeof v[key] !== 'string')
+    .map((key) => `- \`${key}\`: expected string`);
   const { collections } = v;
   if (!Array.isArray(collections) || !collections.every((c) => isCollection(c)))
     problems.push('- `collections`: expected an array of `{ title, rationale, storyIds }`');
@@ -93,13 +93,13 @@ export function createReviewStore(now: () => number = Date.now) {
     /** Files changed at `changedAt`: reviews made before then may be out of date. Whether any was. */
     markStale(changedAt: number): boolean {
       let marked = false;
-      for (const key of ['current', 'pending'] as const) {
+      (['current', 'pending'] as const).forEach((key) => {
         const r = state[key];
         if (r?.createdAt !== undefined && r.stale !== true && changedAt > r.createdAt) {
           state[key] = { ...r, stale: true };
           marked = true;
         }
-      }
+      });
       return marked;
     },
   };

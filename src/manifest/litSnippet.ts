@@ -83,6 +83,7 @@ function bindings(param: string, args: Arg[]): Map<string, string> | undefined {
     return out;
   }
   const taken = new Set<string>();
+  // oxlint-disable-next-line no-restricted-syntax -- gives up at the first pattern it cannot read, and `...rest` is what the ones before it left
   for (const { part } of splitMembers(text.slice(1, closing(blankTemplates(text), 0)))) {
     const g =
       /^\s*(?:\.\.\.(?<rest>[\w$]+)|(?:(?<key>[\w$]+)|'(?<quoted>[^']+)')\s*(?::\s*(?<local>[\w$]+))?)\s*$/u.exec(
@@ -114,6 +115,7 @@ const wrapped = (value: string, after: string): string => {
 function isShorthand(code: string, at: number, end: number): boolean {
   if (!/^\s*[,}]/u.test(code.slice(end)) || !/[{,]\s*$/u.test(code.slice(0, at))) return false;
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that walks back and stops at the bracket that holds it
   for (let i = at - 1; i >= 0; i -= 1) {
     const c = code[i] ?? '';
     if (')]}'.includes(c)) depth += 1;
@@ -132,34 +134,34 @@ function inlined(body: string, names: Map<string, string>, args: Arg[], whole: b
   const any = [...names.keys()].map(escapeRe).join('|');
   let out = '';
   let last = 0;
-  for (const m of code.matchAll(
-    new RegExp(String.raw`(?<![\w$.]|\.\s)(?:${any})(?![\w$])`, 'gu'),
-  )) {
-    if (m.index < last) continue;
-    let end = m.index + m[0].length;
-    let value = names.get(m[0]) ?? 'undefined';
-    let replaced = value;
-    // `{ label: x }`: a property's name, not the arg
-    const property = /^\s*:/u.test(code.slice(end)) && /[{,]\s*$/u.test(code.slice(0, m.index));
-    if (property) continue;
-    const member = whole
-      ? /^\??(?:\.(?<name>[\w$]+)|\.?\[\s*(?<q>['"])(?<key>[^'"]+)\k<q>\s*\])/u.exec(
-          body.slice(end),
-        )
-      : null;
-    if (member !== null) {
-      const key = member.groups?.['name'] ?? member.groups?.['key'];
-      value = args.find((a) => a.key === key)?.value ?? 'undefined';
-      end += member[0].length;
-      replaced = value;
-    }
-    // `args.onClick?.(e)` → `(fn())(e)`
-    if (code.startsWith('?.(', end)) end += 2;
-    replaced = wrapped(value, code.slice(end));
-    if (member === null && isShorthand(code, m.index, end)) replaced = `${m[0]}: ${value}`;
-    out += body.slice(last, m.index) + replaced;
-    last = end;
-  }
+  [...code.matchAll(new RegExp(String.raw`(?<![\w$.]|\.\s)(?:${any})(?![\w$])`, 'gu'))].forEach(
+    (m) => {
+      if (m.index < last) return;
+      let end = m.index + m[0].length;
+      let value = names.get(m[0]) ?? 'undefined';
+      let replaced = value;
+      // `{ label: x }`: a property's name, not the arg
+      const property = /^\s*:/u.test(code.slice(end)) && /[{,]\s*$/u.test(code.slice(0, m.index));
+      if (property) return;
+      const member = whole
+        ? /^\??(?:\.(?<name>[\w$]+)|\.?\[\s*(?<q>['"])(?<key>[^'"]+)\k<q>\s*\])/u.exec(
+            body.slice(end),
+          )
+        : null;
+      if (member !== null) {
+        const key = member.groups?.['name'] ?? member.groups?.['key'];
+        value = args.find((a) => a.key === key)?.value ?? 'undefined';
+        end += member[0].length;
+        replaced = value;
+      }
+      // `args.onClick?.(e)` → `(fn())(e)`
+      if (code.startsWith('?.(', end)) end += 2;
+      replaced = wrapped(value, code.slice(end));
+      if (member === null && isShorthand(code, m.index, end)) replaced = `${m[0]}: ${value}`;
+      out += body.slice(last, m.index) + replaced;
+      last = end;
+    },
+  );
   return out + body.slice(last);
 }
 

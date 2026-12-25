@@ -28,6 +28,7 @@ function ico(view: DataView): Size {
 /** JPEG: the first start-of-frame marker (SOF0–SOF15 but DHT, JPG and DAC) has the size. */
 function jpeg(view: DataView): Size | undefined {
   let at = 2;
+  // oxlint-disable-next-line no-restricted-syntax -- where the next segment starts is known only from the length of this one
   while (at + 9 < view.byteLength) {
     if (view.getUint8(at) !== 0xff) return undefined;
     const marker = view.getUint8(at + 1);

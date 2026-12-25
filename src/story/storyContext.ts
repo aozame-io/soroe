@@ -50,13 +50,16 @@ export async function withLoaders(
   context: StoryContext,
 ): Promise<StoryContext> {
   const loaded: Record<string, unknown> = {};
+  // oxlint-disable-next-line no-restricted-syntax -- 順に動かすのが決まり（preview → meta → story）
   for (const group of prepared.loaders) {
-    // oxlint-disable-next-line no-await-in-loop -- 順に動かすのが決まり（preview → meta → story）
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     const results: unknown[] = await Promise.all(
       group.map((loader) => loader(hookContext(context))),
     );
     // A loader may return nothing (it only sets something up, like msw-storybook-addon's)
-    for (const result of results) if (isRecord(result)) Object.assign(loaded, result);
+    results.forEach((result) => {
+      if (isRecord(result)) Object.assign(loaded, result);
+    });
   }
   return { ...context, loaded };
 }

@@ -178,9 +178,12 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     let reported = 0;
     // Results are printed in index order, whichever page finished first.
     const flush = (): void => {
+      // oxlint-disable-next-line no-restricted-syntax -- goes on as long as the next result in order is there
       for (let next = done[reported]; next !== undefined; next = done[reported]) {
         if (!quiet) report(next.entry, next.result);
-        for (const line of reportVisual(next.shots)) console.log(line);
+        reportVisual(next.shots).forEach((line) => {
+          console.log(line);
+        });
         reported += 1;
       }
     };
@@ -189,10 +192,11 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     // Each page runs one story at a time (mocks and globals are page-wide); the pages share the queue.
     const work = async (first: Bun.WebView): Promise<void> => {
       let view = first;
+      // oxlint-disable-next-line no-restricted-syntax -- 1つのページではストーリーを順番に実行する
       for (let i = cursor, entry = run[i]; entry !== undefined; i = cursor, entry = run[i]) {
         if (isAborted(signal)) return;
         cursor += 1;
-        // oxlint-disable-next-line no-await-in-loop -- 1つのページではストーリーを順番に実行する
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         if (await isHeld(view)) {
           // The story before hangs: only that one fails. What it covered is read at the end.
           if (!coverage) view.close();
@@ -243,7 +247,9 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     };
   } finally {
     started.close();
-    for (const view of views) view.close();
+    views.forEach((view) => {
+      view.close();
+    });
     await server.current?.stop(true);
     await rm(outDir, { recursive: true, force: true });
   }

@@ -143,7 +143,9 @@ function listeners<T extends unknown[]>(): {
       };
     },
     call: (...args) => {
-      for (const fn of set) fn(...args);
+      set.forEach((fn) => {
+        fn(...args);
+      });
     },
   };
 }
@@ -179,9 +181,9 @@ function withStatuses(
   statuses: Status[],
 ): StatusesByStoryIdAndTypeId {
   const next = { ...state };
-  for (const status of statuses) {
+  statuses.forEach((status) => {
     next[status.storyId] = { ...next[status.storyId], [status.typeId]: status };
-  }
+  });
   return next;
 }
 
@@ -246,13 +248,13 @@ export const mostCriticalStatus = (values: StatusValue[]): StatusValue =>
 export function toStatuses(value: unknown): StatusesByStoryIdAndTypeId {
   if (!isRecord(value)) return {};
   const out: StatusesByStoryIdAndTypeId = {};
-  for (const [storyId, byType] of Object.entries(value)) {
-    if (!isRecord(byType)) continue;
+  Object.entries(value).forEach(([storyId, byType]) => {
+    if (!isRecord(byType)) return;
     const kept = Object.entries(byType).filter(
       (entry): entry is [string, Status] => isRecord(entry[1]) && isStatusValue(entry[1]['value']),
     );
     out[storyId] = Object.fromEntries(kept);
-  }
+  });
   return out;
 }
 

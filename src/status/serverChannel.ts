@@ -44,14 +44,14 @@ function createChannel(send: (event: string, args: unknown[]) => void): {
     listeners.get(event)?.delete(listener);
   };
   const dispatch = (event: string, args: unknown[]): void => {
-    for (const listener of listeners.get(event) ?? []) {
+    listeners.get(event)?.forEach((listener) => {
       try {
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
         (listener as (...a: unknown[]) => void)(...args);
       } catch (error) {
         log.error(`addon listener for "${event}" failed: ${String(error)}`);
       }
-    }
+    });
   };
   const channel: ServerChannel = {
     emit: (event, ...args) => {
@@ -84,7 +84,9 @@ export function serverLink(
   const statuses = serverStatuses();
   const broadcast = (msg: ServerSyncMessage, except?: Socket): void => {
     const data = JSON.stringify(msg);
-    for (const socket of sockets) if (socket !== except) socket.send(data);
+    sockets.forEach((socket) => {
+      if (socket !== except) socket.send(data);
+    });
   };
   const { channel, dispatch } = createChannel((event, args) => {
     broadcast({ type: 'event', event, args });

@@ -50,12 +50,12 @@ export function createNavigation(
   navigation: Record<string, unknown> = {},
 ): AppRouterInstance {
   const spies: Record<string, MockInstance> = navigationAPI;
-  for (const [key, spy] of Object.entries(spies)) {
+  Object.entries(spies).forEach(([key, spy]) => {
     const impl = overrides[key];
     if (typeof impl === 'function') {
       spy.mockImplementation((...args: unknown[]): unknown => Reflect.apply(impl, undefined, args));
     }
-  }
+  });
   const { pathname } = navigation;
   state.route = {
     pathname: typeof pathname === 'string' ? pathname : '/',

@@ -100,6 +100,7 @@ export function jsDocBefore(code: string, pos: number): string | undefined {
   if (pos <= 0 || pos >= code.length) return undefined;
   // Walks back over whitespace instead of copying everything in front of `pos` (called per export).
   let end = pos;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: steps back over spaces without copying the code in front of them
   while (end > 0 && /\s/u.test(code[end - 1] ?? '')) end -= 1;
   if (!code.startsWith('*/', end - 2)) return undefined;
   const start = code.lastIndexOf('/**', end - 3);
@@ -204,14 +205,14 @@ export function findStoryTests(code: string): Map<string, string[]> {
   const tests = new Map<string, string[]>();
   if (!code.includes('.test(')) return tests;
   const mask = codeMask(code);
-  for (const m of code.matchAll(TEST_CALL)) {
+  [...code.matchAll(TEST_CALL)].forEach((m) => {
     const story = m.groups?.['story'];
     const name = m.groups?.['name'];
     // In a comment or a string the name is blank in the mask
     const inCode = mask[m.indices?.groups?.['story']?.[0] ?? 0] !== ' ';
     if (story !== undefined && name !== undefined && inCode)
       tests.set(story, [...(tests.get(story) ?? []), unescape(name)]);
-  }
+  });
   return tests;
 }
 

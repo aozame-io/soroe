@@ -117,6 +117,7 @@ export async function storySpecsOf(
 ): Promise<TitleSpec[]> {
   let entries = [...(own ?? DEFAULT_STORIES)];
   // One after another: each preset gets the list the one before it returned
+  // oxlint-disable-next-line no-restricted-syntax -- one after another: each preset gets the list the one before it returned
   for (const { stories } of addons) if (stories !== undefined) entries = await stories(entries);
   return entries.map((entry) => toTitleSpec(entry));
 }

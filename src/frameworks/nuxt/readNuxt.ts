@@ -133,11 +133,11 @@ export async function readNuxt(
     const name = text(Array.isArray(entry) ? list(entry)[0] : entry);
     return !TEST_UTILS.test(name) && !disabledModules.includes(name);
   };
-  for (const target of [
-    options,
-    ...list(options['_layers']).map((l) => record(record(l)['config'])),
-  ])
-    if (Array.isArray(target['modules'])) target['modules'] = target['modules'].filter(wanted);
+  [options, ...list(options['_layers']).map((l) => record(record(l)['config']))].forEach(
+    (target) => {
+      if (Array.isArray(target['modules'])) target['modules'] = target['modules'].filter(wanted);
+    },
+  );
   disableModules(hook, disabledModules);
   hook('modules:before', () => {
     withoutServer(options);
@@ -172,13 +172,18 @@ export async function readNuxt(
   const vite = await viteParts(nuxt, options);
   await call(kit, 'buildNuxt', [nuxt]);
 
-  const generated = new Map<string, string>();
-  for (const [path, code] of Object.entries(record(nuxt['vfs'])))
-    if (isAbsolute(path) && path.endsWith('js') && !relative(buildDir, path).startsWith('..'))
-      generated.set(path, text(code));
+  const generated = new Map<string, string>(
+    Object.entries(record(nuxt['vfs']))
+      .filter(
+        ([path]) =>
+          isAbsolute(path) && path.endsWith('js') && !relative(buildDir, path).startsWith('..'),
+      )
+      .map(([path, code]) => [path, text(code)]),
+  );
   const routes = routeRecords(pages);
-  for (const [name, code] of Object.entries(replacedTemplates(routes)))
+  Object.entries(replacedTemplates(routes)).forEach(([name, code]) => {
     generated.set(join(buildDir, name), code);
+  });
   const alias = Object.fromEntries(
     Object.entries(record(options['alias'])).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string',
@@ -187,10 +192,10 @@ export async function readNuxt(
   const known = [...Object.keys(alias), '#components', ...NITRO_ALIASES];
   Object.assign(alias, await virtualModules(generated, known, vite.plugins, buildDir));
   // `#build/plugins` is the client one here, as in Nuxt's client build
-  for (const [path, code] of generated) {
+  generated.forEach((code, path) => {
     const general = path.replace(/\.client(?=\.\w+$)/u, '');
     if (!generated.has(general)) generated.set(general, code);
-  }
+  });
   await Promise.all([...generated].map(([path, code]) => Bun.write(path, code)));
 
   // With NUXT_PUBLIC_* applied, as the running server would

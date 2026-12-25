@@ -7,13 +7,13 @@ const FILES = ['.env', '.env.development', '.env.local', '.env.development.local
 /** Parses `KEY=value` lines (quotes, `export ` and comments); later files win. */
 export function parseEnv(text: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const line of text.split(/\r?\n/u)) {
+  text.split(/\r?\n/u).forEach((line) => {
     const m = /^\s*(?:export\s+)?([A-Za-z_][\w.]*)\s*=\s*(.*)?$/u.exec(line);
-    if (m === null) continue;
+    if (m === null) return;
     const [, key = '', raw = ''] = m;
     const quoted = /^(['"`])(.*)\1$/u.exec(raw.trim());
     out[key] = quoted === null ? raw.replace(/\s+#.*$/u, '').trim() : (quoted[2] ?? '');
-  }
+  });
   return out;
 }
 
@@ -29,7 +29,9 @@ function read(path: string): string {
 /** The variables of the .env files, for development. */
 export function fileEnv(root: string): Record<string, string> {
   const fromFiles: Record<string, string> = {};
-  for (const f of FILES) Object.assign(fromFiles, parseEnv(read(join(root, f))));
+  FILES.forEach((f) => {
+    Object.assign(fromFiles, parseEnv(read(join(root, f))));
+  });
   return fromFiles;
 }
 

@@ -102,12 +102,15 @@ function filesIn(dir: string): string[] {
  */
 function fingerprint({ watched }: NuxtManifest): string {
   const parts: string[] = [];
-  for (const dir of watched.dirs) parts.push(dir, ...filesIn(dir));
-  for (const dir of watched.sources)
-    for (const name of filesIn(dir)) {
+  watched.dirs.forEach((dir) => {
+    parts.push(dir, ...filesIn(dir));
+  });
+  watched.sources.forEach((dir) => {
+    filesIn(dir).forEach((name) => {
       const file = join(dir, name);
       parts.push(`${file}:${exportsOf(file)}`);
-    }
+    });
+  });
   return Bun.hash(parts.join('\n')).toString(36);
 }
 
@@ -155,7 +158,9 @@ export function nuxtProject(from: string, settings?: NuxtSettings): NuxtManifest
   if (!result.success) throw failed(result.stderr.toString());
   process.env[MANIFEST_ENV] = file;
   const manifest = parse(file);
-  for (const warning of manifest.warnings) log.warn(`nuxt: ${warning}`);
+  manifest.warnings.forEach((warning) => {
+    log.warn(`nuxt: ${warning}`);
+  });
   return keep(root, manifest, settings ?? {});
 }
 

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { observeFile, type FileRead } from './observed';
 import { packageMemos } from './packageMemos';
 import { aliased, typesEntry } from './packageTypes';
-import { matching, skipTrivia, splitMembers, stripComments } from './source';
+import { afterName, matching, skipTrivia, splitMembers, stripComments } from './source';
 
 /** A file being read; `parent`: the declaration whose members are read. */
 export type FileCtx = { path: string; src: string; depth: number; parent?: string | undefined };
@@ -95,10 +95,13 @@ export function readModule(fromPath: string, spec: string): FileCtx | undefined 
   const known = resolvedModules.get(base);
   if (known !== undefined) {
     // the files that were looked for before this one count as looked at, for whoever is watching
-    for (const read of known.missed) observeFile(read);
+    known.missed.forEach((read) => {
+      observeFile(read);
+    });
     return readFile(known.path);
   }
   const missed: FileRead[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- the first extension that exists wins, and the rest are not looked for on the disk
   for (const ext of exts) {
     if (!inPackage) onRead?.(base + ext);
     const read = fileNow(base + ext);
@@ -124,16 +127,10 @@ export function readFile(path: string): FileCtx | undefined {
   return src === undefined ? undefined : { path, src, depth: 0 };
 }
 
-/** Whether `src[j]` follows a name (`Name<`, a type argument list), looking back to `from`. */
-function afterName(src: string, from: number, j: number): boolean {
-  let k = j - 1;
-  while (k >= from && /\s/u.test(src[k] ?? '')) k -= 1;
-  return k >= from && /[\w$]/u.test(src[k] ?? '');
-}
-
 /** Index after the type expression starting at `i` (ends at a top-level `;` or a final line break). */
 export function typeEnd(src: string, i: number): number {
   let j = i;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets, strings and comments
   while (j < src.length) {
     const skipped = skipTrivia(src, j);
     if (skipped !== j) {
@@ -141,7 +138,7 @@ export function typeEnd(src: string, i: number): number {
       continue;
     }
     const c = src[j] ?? '';
-    if (c === '(' || c === '[' || c === '{' || (c === '<' && afterName(src, i, j))) {
+    if (c === '(' || c === '[' || c === '{' || (c === '<' && afterName(src, j, i))) {
       j = matching(src, j) + 1;
       continue;
     }
@@ -180,15 +177,15 @@ function moduleNames(ctx: FileCtx): ModuleNames {
   const declared = new Set([...ctx.src.matchAll(DECLARED)].map((m) => m[1] ?? ''));
   if (/\bexport\s+default\b/u.test(ctx.src)) declared.add('default');
   const named = new Map<string, { imported: string; spec: string }>();
-  for (const m of ctx.src.matchAll(NAMED)) {
-    for (const item of (m[1] ?? '').split(',')) {
+  [...ctx.src.matchAll(NAMED)].forEach((m) => {
+    (m[1] ?? '').split(',').forEach((item) => {
       const [imported = '', local = imported] = item
         .replace(/^\s*type\s+/u, '')
         .split(/\s+as\s+/u)
         .map((x) => x.trim());
       if (local !== '' && !named.has(local)) named.set(local, { imported, spec: m[2] ?? '' });
-    }
-  }
+    });
+  });
   const names = { declared, named, stars: [...ctx.src.matchAll(STAR)].map((m) => m[1] ?? '') };
   fileNames.set(ctx.path, { src: ctx.src, names });
   return names;
@@ -214,6 +211,7 @@ export function locate<T>(
     const target = readModule(ctx.path, via.spec);
     return target === undefined ? undefined : locate(via.imported, deeper(target, ctx), find);
   }
+  // oxlint-disable-next-line no-restricted-syntax -- the first `export *` that has the name wins, and the files of the rest are not read
   for (const spec of names.stars) {
     const target = readModule(ctx.path, spec);
     const found = target === undefined ? undefined : locate(name, deeper(target, ctx), find);
@@ -236,14 +234,14 @@ export function typeParams(text: string): { name: string; fallback?: string }[] 
 /** `text` with the type parameters replaced by the arguments (or their defaults). */
 export function substitute(text: string, params: string, args: readonly string[]): string {
   let out = text;
-  for (const [i, p] of typeParams(params).entries()) {
+  typeParams(params).forEach((p, i) => {
     const value = args[i] ?? p.fallback;
-    if (p.name === '' || value === undefined) continue;
+    if (p.name === '' || value === undefined) return;
     out = out.replaceAll(
       new RegExp(String.raw`(?<![\w$.'"])${escapeRe(p.name)}(?![\w$'"])`, 'gu'),
       value,
     );
-  }
+  });
   return out;
 }
 
@@ -262,6 +260,7 @@ export function aliasText(name: string, ctx: FileCtx): string | undefined {
 
 /** The `{` of an interface body, after its `extends` list (whose type arguments may hold `{`). */
 export function bodyStart(src: string, from: number): number {
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets, strings and comments
   for (let i = from; i < src.length; i += 1) {
     const skipped = skipTrivia(src, i);
     if (skipped !== i) i = skipped - 1;

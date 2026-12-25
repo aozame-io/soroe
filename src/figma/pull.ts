@@ -69,7 +69,9 @@ async function removeOthers(dir: string, keep: Set<string>): Promise<void> {
 
 async function sourcesOf(config: ResolvedConfig): Promise<string[]> {
   const { files, errors } = await buildIndex(config);
-  for (const error of errors) log.warn(error);
+  errors.forEach((error) => {
+    log.warn(error);
+  });
   const read = [...files, ...(config.preview === undefined ? [] : [config.preview])];
   return Promise.all(read.map((file) => Bun.file(file).text()));
 }
@@ -93,11 +95,11 @@ export async function pull(o: PullOptions): Promise<PullResult> {
   const missed = frames.map((frame) => frame.file).filter((file) => !svgs.has(file));
   const there = await Promise.all(missed.map((file) => Bun.file(join(dir, file)).exists()));
   const kept = missed.filter((file, i) => before[file] !== undefined && there[i] === true);
-  for (const { file } of frames) {
+  frames.forEach(({ file }) => {
     const old = before[file];
     if (svgs.has(file)) list.frames[file] = { pulledAt };
     else if (old !== undefined && kept.includes(file)) list.frames[file] = old;
-  }
+  });
   await mkdir(dir, { recursive: true });
   await Promise.all(
     [...svgs].map(async ([file, svg]) => {
@@ -114,7 +116,9 @@ export async function pull(o: PullOptions): Promise<PullResult> {
 export async function runPull(o: PullOptions): Promise<boolean> {
   const { folder, saved, kept, problems } = await pull(o);
   const where = relative(o.cwd, folder) || '.';
-  for (const problem of problems) log.warn(problem);
+  problems.forEach((problem) => {
+    log.warn(problem);
+  });
   if (saved.length === 0 && problems.length === 0) {
     log.info(
       'no Figma frame found: stories name one with `parameters.design.url`, an address of figma.com with `node-id`',

@@ -131,7 +131,9 @@ export function rebuilder(state: DevState, parts: Parts) {
       log.error(String(error));
     } finally {
       rebuilt?.resolve(undefined);
-      for (const fn of waiters.splice(0)) fn();
+      waiters.splice(0).forEach((fn) => {
+        fn();
+      });
     }
   };
 

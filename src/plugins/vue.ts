@@ -75,7 +75,9 @@ function recordingFs(
   read: (path: string) => void,
   compiler: { invalidateTypeCache: (file: string) => void },
 ): SfcFs {
-  for (const file of typeFiles) compiler.invalidateTypeCache(file);
+  typeFiles.forEach((file) => {
+    compiler.invalidateTypeCache(file);
+  });
   const seen = (file: string): string => {
     // package types are left cached: they change only with the lockfile, which the cache key has
     if (!file.includes('/node_modules/')) typeFiles.add(file);

@@ -173,7 +173,9 @@ export const enhance = fn(
     return {
       destroy(): void {
         life.destroyed = true;
-        for (const controller of controllers) controller.abort();
+        controllers.forEach((controller) => {
+          controller.abort();
+        });
         HTMLFormElement.prototype.removeEventListener.call(formElement, 'submit', listener);
       },
     };

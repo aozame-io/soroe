@@ -69,12 +69,9 @@ export function atLeast(version, min) {
   const a = parseVersion(version);
   const b = parseVersion(min);
   if (!a || !b) return false;
-  for (let i = 0; i < 3; i += 1) {
-    const x = a[i] ?? 0;
-    const y = b[i] ?? 0;
-    if (x !== y) return x > y;
-  }
-  return true;
+  // 違っている桁のうち、いちばん大きい桁で決まる
+  const at = [0, 1, 2].find((i) => (a[i] ?? 0) !== (b[i] ?? 0));
+  return at === undefined || (a[at] ?? 0) > (b[at] ?? 0);
 }
 
 /**
@@ -128,6 +125,7 @@ export function minBunVersion(pkg) {
  */
 function fromPlatformPackage(probe, base) {
   const exe = probe.platform === 'win32' ? 'bin/bun.exe' : 'bin/bun';
+  // oxlint-disable-next-line no-restricted-syntax -- 使える bun が見つかったら、残りのパッケージは解決しない
   for (const name of platformPackages(probe.platform, probe.arch, probe.isMusl())) {
     const manifest = probe.resolve(base, `${name}/package.json`);
     if (manifest === undefined) continue;
@@ -211,6 +209,7 @@ export function systemProbe(run) {
     which: (name) => {
       // Windows では npm の .bin に bun.cmd（シェル経由でしか動かない）も並ぶので、.exe だけを見る
       const file = process.platform === 'win32' ? `${name}.exe` : name;
+      // oxlint-disable-next-line no-restricted-syntax -- 見つかったら、PATH の残りのフォルダーは見に行かない
       for (const dir of (process.env['PATH'] ?? '').split(delimiter)) {
         if (dir === '') continue;
         try {

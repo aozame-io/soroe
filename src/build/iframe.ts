@@ -77,11 +77,11 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
 export function devDefines(define: Record<string, string>): string {
   const env: string[] = [];
   const globals: string[] = [];
-  for (const [key, code] of Object.entries(define)) {
+  Object.entries(define).forEach(([key, code]) => {
     const name = key.startsWith('process.env.') ? key.slice('process.env.'.length) : undefined;
     if (name !== undefined && IDENTIFIER.test(name)) env.push(`${JSON.stringify(name)}:${code}`);
     else if (IDENTIFIER.test(key)) globals.push(`globalThis[${JSON.stringify(key)}]=${code};`);
-  }
+  });
   if (env.length === 0 && globals.length === 0) return '';
   const script = `globalThis.process??={};process.env=Object.assign(process.env??{},{${env.join(',')}});${globals.join('')}`;
   return `<script>${script.replaceAll('</', String.raw`<\/`)}</script>`;
@@ -110,10 +110,10 @@ export function dropRepeatedCss(html: string, files: Map<string, Blob>, metafile
   const inPage = new Set(
     [...sheets].flatMap(([path, inputs]) => (html.includes(`./${path}"`) ? inputs : [])),
   );
-  for (const [path, inputs] of sheets) {
+  sheets.forEach((inputs, path) => {
     if (!html.includes(`./${path}"`) && inputs.length > 0 && inputs.every((i) => inPage.has(i)))
       files.delete(path);
-  }
+  });
 }
 
 /**
@@ -161,15 +161,14 @@ export function finishIframeHtml(
 export function staticImports(metafile: unknown, html: string): string[] {
   const outputs = isRecord(metafile) ? metafile['outputs'] : undefined;
   if (!isRecord(outputs)) return [];
-  for (const [path, out] of Object.entries(outputs)) {
+  const entry = Object.entries(outputs).find(([path, out]) => {
     const p = outputPath(path);
-    if (!p.endsWith('.js') || !html.includes(`./${p}"`) || !isRecord(out)) continue;
-    const imports = Array.isArray(out['imports']) ? out['imports'] : [];
-    return imports.flatMap((i: unknown) =>
-      isRecord(i) && i['kind'] === 'import-statement' && typeof i['path'] === 'string'
-        ? [outputPath(i['path'])]
-        : [],
-    );
-  }
-  return [];
+    return p.endsWith('.js') && html.includes(`./${p}"`) && isRecord(out);
+  })?.[1];
+  const imports = isRecord(entry) && Array.isArray(entry['imports']) ? entry['imports'] : [];
+  return imports.flatMap((i: unknown) =>
+    isRecord(i) && i['kind'] === 'import-statement' && typeof i['path'] === 'string'
+      ? [outputPath(i['path'])]
+      : [],
+  );
 }

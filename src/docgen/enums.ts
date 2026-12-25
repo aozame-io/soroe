@@ -17,6 +17,7 @@ function enumMembers(name: string, ctx: FileCtx): Map<string, string> | undefine
     const open = found.index + found[0].length - 1;
     const members = new Map<string, string>();
     let next: number | undefined = 0;
+    // oxlint-disable-next-line no-restricted-syntax -- each value follows from the one before, and the first computed one ends it
     for (const { part } of splitMembers(c.src.slice(open + 1, matching(c.src, open)))) {
       const m = /^(?<q>['"]?)(?<key>[\w$]+)\k<q>\s*(?:=\s*(?<value>[\s\S]+))?$/u.exec(
         stripComments(part).trim(),

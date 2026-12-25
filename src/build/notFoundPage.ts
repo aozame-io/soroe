@@ -41,11 +41,10 @@ const escapeHtml = (s: string): string =>
 
 /** The first language of `Accept-Language` that the page has, else English. */
 export function pageLanguage(acceptLanguage: string | null): 'en' | 'ja' | 'zh' {
-  for (const part of (acceptLanguage ?? '').split(',')) {
-    const code = part.trim().slice(0, 2).toLowerCase();
-    if (code === 'en' || code === 'ja' || code === 'zh') return code;
-  }
-  return 'en';
+  const codes = (acceptLanguage ?? '')
+    .split(',')
+    .map((part) => part.trim().slice(0, 2).toLowerCase());
+  return codes.find((code) => code === 'en' || code === 'ja' || code === 'zh') ?? 'en';
 }
 
 /** Whether the request is a person opening a page, and not a script or a stylesheet being loaded. */

@@ -52,25 +52,27 @@ export async function addAddonManifests(
   );
   if (hooks.length === 0) return;
   let manifests: Record<string, unknown> = {};
-  for (const [path, text] of files) {
+  files.forEach((text, path) => {
     const name = PATH.exec(path)?.groups?.['name'];
     if (name !== undefined) manifests[name] = JSON.parse(text);
-  }
+  });
   const options: ManifestOptions = {
     manifestEntries: Object.values(index.entries).filter((e) => e.tags.includes('manifest')),
     index,
     root: config.root,
   };
+  // oxlint-disable-next-line no-restricted-syntax -- each preset gets what the one before it returned
   for (const { id, hook } of hooks) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- each preset gets what the one before it returned
+      // oxlint-disable-next-line no-await-in-loop -- as above
       manifests = await hook(manifests, options);
     } catch (error) {
       // As in Storybook, a manifest that cannot be made does not stop the build
       log.error(`addon "${id}": experimental_manifests failed: ${String(error)}`);
     }
   }
-  for (const [name, manifest] of Object.entries(manifests))
+  Object.entries(manifests).forEach(([name, manifest]) => {
     if (NAME.test(name) && manifest !== undefined)
       files.set(`manifests/${name}.json`, JSON.stringify(manifest, null, 2));
+  });
 }

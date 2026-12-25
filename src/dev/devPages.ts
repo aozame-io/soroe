@@ -37,7 +37,9 @@ export const devHeaders = (config: ResolvedConfig): Record<string, string> => ({
  * `security.insecureRemoteIframeEmbed: true` allows it). Static builds are not restricted.
  */
 function restrictFraming(res: Response, config: ResolvedConfig): Response {
-  for (const [name, value] of Object.entries(devHeaders(config))) res.headers.set(name, value);
+  Object.entries(devHeaders(config)).forEach(([name, value]) => {
+    res.headers.set(name, value);
+  });
   if (!config.insecureRemoteIframeEmbed)
     res.headers.set('content-security-policy', `frame-ancestors ${FRAME_ANCESTORS}`);
   return res;

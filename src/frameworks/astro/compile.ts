@@ -164,12 +164,14 @@ export function register(root: string): void {
   Bun.plugin({
     name: 'soroe:astro-server',
     setup(build) {
-      for (const [filter, hook] of hooks.resolve)
+      hooks.resolve.forEach(([filter, hook]) => {
         build.onResolve({ filter }, ({ path }) => hook(path));
-      for (const [filter, namespace, hook] of hooks.load)
+      });
+      hooks.load.forEach(([filter, namespace, hook]) => {
         build.onLoad(namespace === undefined ? { filter } : { filter, namespace }, ({ path }) =>
           hook(path),
         );
+      });
     },
   });
 }

@@ -184,10 +184,12 @@ export function prepareStories(mod: CsfModule, options: StoryTestOptions): Prepa
     );
   // A story's `.test()`s (CSF Factories) follow it, as in the index.
   const out: PreparedStory[] = [];
-  for (const exportName of storiesOf(mod)) {
+  storiesOf(mod).forEach((exportName) => {
     out.push(prepare(exportName, mod[exportName]));
-    for (const t of storyTests(mod[exportName])) out.push(prepare(exportName, t));
-  }
+    storyTests(mod[exportName]).forEach((t) => {
+      out.push(prepare(exportName, t));
+    });
+  });
   return out;
 }
 
@@ -203,9 +205,9 @@ export function registerStoryTests(
   const stories = prepareStories(mod, rest);
   const title = stories[0]?.title ?? rest.title ?? 'Stories';
   describe(title, () => {
-    for (const prepared of stories) {
+    stories.forEach((prepared) => {
       const mode = testMode(prepared.tags, rest.tags);
-      if (mode === 'exclude') continue;
+      if (mode === 'exclude') return;
       const run = async () => {
         await runStory(prepared, rest);
       };
@@ -215,7 +217,7 @@ export function registerStoryTests(
         parent === prepared ? prepared.name : `${String(parent?.name)} › ${prepared.name}`;
       if (mode === 'skip') test.skip(name, run);
       else test(name, run);
-    }
+    });
   });
   return stories;
 }

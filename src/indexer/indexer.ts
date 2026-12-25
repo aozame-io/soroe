@@ -235,7 +235,7 @@ export async function buildIndex(
   const all = [...csfEntries, ...pages, ...mdxEntries]
     .map((e) => named(e, config.docsDefaultName))
     .filter((e) => keptInTestBuild(e, config.testBuild));
-  for (const e of all) {
+  all.forEach((e) => {
     const prev = entries.get(e.id);
     if (prev === undefined) {
       entries.set(e.id, e);
@@ -249,7 +249,7 @@ export async function buildIndex(
     } else {
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
     }
-  }
+  });
   // A file that both `stories` and `docs` find keeps its place in `stories` (the first one counts)
   const fileOrder = [...new Set([...found, ...docFiles])].map((f) =>
     importPathOf(relative(config.root, f)),

@@ -61,9 +61,9 @@ export function beforeEach({
   canvasElement,
   viewMode,
 }: Pick<StoryContext, 'id' | 'parameters' | 'canvasElement' | 'viewMode'>): () => void {
-  for (const key of ['sveltekit_experimental', 'sveltekit']) {
+  ['sveltekit_experimental', 'sveltekit'].forEach((key) => {
     if (parameters[key] !== undefined) throw new SvelteKitMockParametersRemovedError(key);
-  }
+  });
   const endDocsStory =
     viewMode === 'docs' ? beginDocsStory(id, canvasElement, pageDefaultsChanged()) : undefined;
   resetMocks(() => {

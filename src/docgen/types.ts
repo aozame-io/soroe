@@ -19,9 +19,10 @@ import {
   declarationRes,
 } from './declarations';
 import { enumType } from './enums';
+import { jsDoc } from './jsDoc';
 import { observing, seenAgain, type Seen } from './observed';
 import { packageMemos } from './packageMemos';
-import { describeType, jsDoc, matching, splitMembers, splitTop, stripComments } from './source';
+import { describeType, matching, splitMembers, splitTop, stripComments } from './source';
 
 export type DocgenType = {
   name: string;
@@ -81,7 +82,9 @@ function declaredHere(name: string, here: FileCtx, args: readonly string[]): Pro
   const props: Props = new Map();
   const ext = /\bextends\b([\s\S]*)$/u.exec(head)?.[1];
   if (ext !== undefined) {
-    for (const base of splitAtCommas(ext)) merge(props, typeProps(base, ctx));
+    splitAtCommas(ext).forEach((base) => {
+      merge(props, typeProps(base, ctx));
+    });
   }
   const body = substitute(ctx.src.slice(open + 1, matching(ctx.src, open)), params, args);
   merge(props, members(body, ctx));
@@ -122,16 +125,24 @@ export function splitAtCommas(text: string): string[] {
 }
 
 function merge(into: Props, from: Props | undefined): void {
-  if (from === undefined) return;
-  for (const [k, v] of from) into.set(k, v);
+  from?.forEach((v, k) => {
+    into.set(k, v);
+  });
+}
+
+function mergedOf(all: readonly (Props | undefined)[]): Props {
+  const props: Props = new Map();
+  all.forEach((one) => {
+    merge(props, one);
+  });
+  return props;
 }
 
 /** Literal names in `'a' | 'b'` (the keys of `Omit` / `Pick`). */
 const keyNames = (text: string): string[] =>
   splitTop(text, '|').map((k) => k.replaceAll(/^['"]|['"]$/gu, ''));
 
-/** The props a type expression stands for. */
-/** `declCtx`: where the type's name is declared (`import("x").Name<…>`); its arguments are read in `ctx`. */
+/** The props a type expression stands for. `declCtx`: where the type's name is declared (`import("x").Name<…>`); its arguments are read in `ctx`. */
 function typeProps(type: string, ctx: FileCtx, declCtx: FileCtx = ctx): Props | undefined {
   const t = stripComments(type)
     .trim()
@@ -144,20 +155,14 @@ function typeProps(type: string, ctx: FileCtx, declCtx: FileCtx = ctx): Props | 
   if (branches.length > 1) return unionProps(branches.map((b) => typeProps(b, ctx)));
   const parts = splitTop(parenthesized, '&');
   if (parts.length > 1) {
-    const props: Props = new Map();
-    for (const p of parts) merge(props, typeProps(p, ctx));
-    return props;
+    return mergedOf(parts.map((p) => typeProps(p, ctx)));
   }
   const indexed = /^\{(?<body>[\s\S]*)\}\s*\[\s*['"](?<key>[\w$]+)['"]\s*\]$/u.exec(t)?.groups;
   if (indexed !== undefined) {
     // `{ props: P; … }['props']` (a generic filled in with an object type) is P
-    for (const { part } of splitMembers(indexed['body'] ?? '')) {
-      const m = new RegExp(String.raw`^\s*${escapeRe(indexed['key'] ?? '')}\??\s*:`, 'u').exec(
-        part,
-      );
-      if (m !== null) return typeProps(part.slice(m[0].length), ctx);
-    }
-    return undefined;
+    const key = new RegExp(String.raw`^\s*${escapeRe(indexed['key'] ?? '')}\??\s*:`, 'u');
+    const member = splitMembers(indexed['body'] ?? '').find(({ part }) => key.test(part));
+    return member === undefined ? undefined : typeProps(member.part.replace(key, ''), ctx);
   }
   if (t.startsWith('{')) {
     // the members keep their doc comments
@@ -207,9 +212,7 @@ function typeProps(type: string, ctx: FileCtx, declCtx: FileCtx = ctx): Props | 
         .map((a) => typeProps(a, ctx))
         .filter((p) => p !== undefined);
       if (fromArgs.length === 0) return undefined;
-      const props: Props = new Map();
-      for (const p of fromArgs) merge(props, p);
-      return props;
+      return mergedOf(fromArgs);
     }
   }
 }
@@ -220,11 +223,11 @@ function unionProps(branches: readonly (Props | undefined)[]): Props | undefined
   const [first, ...rest] = known;
   if (first === undefined) return undefined;
   const props: Props = new Map();
-  for (const [k, v] of first) {
+  first.forEach((v, k) => {
     const others = rest.map((r) => r.get(k));
-    if (others.some((o) => o === undefined)) continue;
+    if (others.some((o) => o === undefined)) return;
     props.set(k, { ...v, required: v.required && others.every((o) => o?.required === true) });
-  }
+  });
   return props;
 }
 
@@ -240,14 +243,14 @@ function resolveAlias(type: DocgenType, ctx: FileCtx): DocgenType {
 /** The members of an object type's body: `name?: type`, `method(): type`, with doc comments. */
 function members(body: string, ctx: FileCtx): Props {
   const props: Props = new Map();
-  for (const { part } of splitMembers(body)) {
+  splitMembers(body).forEach(({ part }) => {
     const trimmed = part.trimStart();
     const lead = part.length - trimmed.length;
     const code = stripComments(trimmed).trimStart();
     const m = /^(?:readonly\s+)?(?<q>['"]?)(?<name>[\w$-]+)\k<q>(?<opt>\?)?\s*(?<kind>[(:<])/u.exec(
       code,
     );
-    if (m?.groups === undefined) continue;
+    if (m?.groups === undefined) return;
     const name = m.groups['name'] ?? '';
     const typeText = m.groups['kind'] === ':' ? code.slice(m[0].length) : 'Function';
     const at = part.indexOf(code.slice(0, 20), lead);
@@ -255,7 +258,7 @@ function members(body: string, ctx: FileCtx): Props {
     // `@default x` is the default when destructuring gives none (TypeScript reads it the same way)
     const fallback = doc.tags['default']?.[0];
     // As react-docgen-typescript: a prop marked `@ignore` is not documented
-    if (doc.tags['ignore'] !== undefined) continue;
+    if (doc.tags['ignore'] !== undefined) return;
     props.set(name, {
       ...(ctx.parent === undefined ? {} : { source: ctx.path, parent: ctx.parent }),
       required: m.groups['opt'] === undefined,
@@ -264,7 +267,7 @@ function members(body: string, ctx: FileCtx): Props {
       ...(fallback === undefined || fallback === '' ? {} : { defaultValue: { value: fallback } }),
       ...(Object.keys(doc.tags).length === 0 ? {} : { tags: doc.tags }),
     });
-  }
+  });
   return props;
 }
 

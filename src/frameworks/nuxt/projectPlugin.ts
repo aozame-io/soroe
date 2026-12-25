@@ -90,6 +90,7 @@ function aliasesOf(manifest: NuxtManifest): Aliases {
     const target = `${entries[key] ?? ''}${spec.slice(key.length)}`.replaceAll(/\/{2,}/gu, '/');
     if (!isAbsolute(target))
       return packageEntry(target, root) ?? packageEntry(target, manifest.nuxtDir);
+    // oxlint-disable-next-line no-restricted-syntax -- the first file that resolves wins, and the next is tried only when it throws
     for (const extension of EXTENSIONS) {
       try {
         return Bun.resolveSync(target + extension, root);

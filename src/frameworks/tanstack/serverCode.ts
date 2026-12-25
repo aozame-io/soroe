@@ -40,16 +40,16 @@ const SPY = '__soroe_fn';
 /** Local names of what the module imports from TanStack packages → the names they are exported by. */
 function tanstackImports(root: Node): Map<string, string> {
   const imports = new Map<string, string>();
-  for (const statement of nodes(root, 'body')) {
-    if (statement.type !== 'ImportDeclaration') continue;
-    if (!(nameOf(child(statement, 'source')) ?? '').includes('@tanstack/')) continue;
-    for (const specifier of nodes(statement, 'specifiers')) {
+  nodes(root, 'body').forEach((statement) => {
+    if (statement.type !== 'ImportDeclaration') return;
+    if (!(nameOf(child(statement, 'source')) ?? '').includes('@tanstack/')) return;
+    nodes(statement, 'specifiers').forEach((specifier) => {
       const local = nameOf(child(specifier, 'local'));
       const imported = nameOf(child(specifier, 'imported'));
       if (specifier.type === 'ImportSpecifier' && local !== undefined && imported !== undefined)
         imports.set(local, imported);
-    }
-  }
+    });
+  });
   return imports;
 }
 
@@ -58,6 +58,7 @@ const calleeOf = (call: Node): Node | undefined => child(call, 'callee');
 /** `a` of `a().b().c()`: the call a chain of methods starts with. */
 function chainRoot(call: Node): string | undefined {
   let current: Node | undefined = call;
+  // oxlint-disable-next-line no-restricted-syntax -- goes back call by call to the start of the chain
   while (current !== undefined) {
     const callee = calleeOf(current);
     if (callee?.type === 'Identifier') return nameOf(callee);
@@ -122,8 +123,11 @@ export function withoutServerCode(code: string, root: Node): string | undefined 
     const options = routeOptions(node, factory);
     if (options !== undefined) {
       const properties = nodes(options, 'properties');
-      for (const property of properties.filter((p) => isServerOption(p)))
-        edits.remove(listItem(properties, property));
+      properties
+        .filter((p) => isServerOption(p))
+        .forEach((property) => {
+          edits.remove(listItem(properties, property));
+        });
     }
     const callee = calleeOf(node);
     const direct = callee?.type === 'Identifier' ? factory(nameOf(callee)) : undefined;

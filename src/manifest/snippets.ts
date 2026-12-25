@@ -95,8 +95,8 @@ export function vueSnippet(
   const consts: string[] = [];
   const skipped = [...unresolved];
   // the warning names the args in the order they are written, the attributes are sorted
-  for (const { key, value } of args) {
-    if (value === 'undefined') continue;
+  args.forEach(({ key, value }) => {
+    if (value === 'undefined') return;
     const s = stringValue(value);
     if (value === 'true') attrs.push([key, key]);
     else if (s !== undefined && !s.includes('"')) attrs.push([key, `${key}="${s}"`]);
@@ -105,7 +105,7 @@ export function vueSnippet(
       consts.push(`const ${key} = ${value};`);
       attrs.push([key, `:${key}="${key}"`]);
     } else skipped.push(`${key}: ${value}`);
-  }
+  });
   const sorted = attrs.toSorted(([a], [b]) => (a < b ? -1 : 1)).map(([, text]) => text);
   const list = skipped.map((u) => `\`${u}\``).join(', ');
   if (skipped.length > 0 && attrs.length === 0)
@@ -185,7 +185,7 @@ export function snippetImports(
       ),
     );
   const lines: { first: boolean; text: string }[] = [];
-  for (const d of valueImports(code)) {
+  valueImports(code).forEach((d) => {
     const def = d.def !== undefined && used(d.def) ? d.def : undefined;
     const ns = d.ns !== undefined && used(d.ns) ? `* as ${d.ns}` : undefined;
     const named = d.named.filter((n) => used(n.local));
@@ -198,12 +198,12 @@ export function snippetImports(
             `{ ${named.map((n) => (n.local === n.imported ? n.local : `${n.imported} as ${n.local}`)).join(', ')} }`,
           ]),
     ];
-    if (parts.length === 0) continue;
+    if (parts.length === 0) return;
     const first =
       component !== undefined &&
       [def, d.ns, ...named.map((n) => n.local)].includes(component.split('.')[0]);
     lines.push({ first, text: `import ${parts.join(', ')} from ${d.quote}${d.spec}${d.quote};` });
-  }
+  });
   const ordered = [...lines.filter((l) => l.first), ...lines.filter((l) => !l.first)];
   return ordered.length === 0 ? undefined : ordered.map((l) => l.text).join('\n');
 }

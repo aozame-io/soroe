@@ -33,14 +33,15 @@ function relativeFile(spec: string, from: string): string | undefined {
 }
 
 const parts = (list: string): { name: string; as: string }[] | undefined => {
-  const out: { name: string; as: string }[] = [];
-  for (const text of list.split(',').map((p) => p.trim())) {
-    if (text === '') continue;
+  const texts = list
+    .split(',')
+    .map((p) => p.trim())
+    .filter((text) => text !== '');
+  const found = texts.flatMap((text) => {
     const { name, as } = NAME.exec(text)?.groups ?? {};
-    if (name === undefined) return undefined;
-    out.push({ name, as: as ?? name });
-  }
-  return out;
+    return name === undefined ? [] : [{ name, as: as ?? name }];
+  });
+  return found.length === texts.length ? found : undefined;
 };
 
 /** The file's re-exports; undefined when it holds anything else. */
@@ -49,6 +50,7 @@ function readIndex(file: string): Index | undefined {
   const code = readFileSync(file, 'utf8').replaceAll(COMMENT, '').trimEnd();
   const index: Index = { names: new Map(), stars: [] };
   REEXPORT.lastIndex = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a sticky pattern goes on from where the one before ended, and gives up at the first line it does not know
   while (REEXPORT.lastIndex < code.length) {
     const m = REEXPORT.exec(code)?.groups;
     const target = relativeFile(m?.['spec'] ?? '', file);
@@ -57,7 +59,9 @@ function readIndex(file: string): Index | undefined {
     if (list !== undefined) {
       const named = parts(list);
       if (named === undefined) return undefined;
-      for (const { name, as } of named) index.names.set(as, { file: target, name });
+      named.forEach(({ name, as }) => {
+        index.names.set(as, { file: target, name });
+      });
     } else if (all === undefined) index.stars.push(target);
     else index.names.set(all, { file: target, name: '*' });
   }
@@ -99,6 +103,7 @@ function origins(file: string, name: string, seen = new Set<string>()): Origin[]
 const pure = new Map<string, boolean>();
 /** True if the package of `file` says that its modules do nothing by themselves. */
 function hasNoSideEffects(file: string): boolean {
+  // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder, and stops at the package
   for (let dir = dirname(file); dirname(dir) !== dir; dir = dirname(dir)) {
     const known = pure.get(dir);
     if (known !== undefined) return known;
@@ -140,6 +145,7 @@ export function directImports(code: string, resolve: (spec: string) => string | 
   let head = '';
   let end = 0;
   IMPORT.lastIndex = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a sticky pattern goes on from where the one before ended, and stops behind the imports
   for (let m = IMPORT.exec(code); m !== null; m = IMPORT.exec(code)) {
     const { list, spec = '' } = m.groups ?? {};
     const file = list === undefined || spec.startsWith('.') ? undefined : resolve(spec);

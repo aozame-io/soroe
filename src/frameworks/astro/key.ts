@@ -45,6 +45,7 @@ export function toRequest(id: string, args: Record<string, unknown>): AstroReque
 /** FNV-1a (32 bit) of the request: the file name of a prerendered result in a static build. */
 export function requestKey(req: AstroRequest): string {
   let hash = 0x81_1c_9d_c5;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every sign of what a request was given
   for (const ch of stableJson(req)) {
     hash ^= ch.codePointAt(0) ?? 0;
     hash = Math.imul(hash, 0x01_00_01_93) >>> 0;

@@ -50,17 +50,19 @@ function invalidate(root: string): void {
   // Bun keeps imported ES modules in require.cache too; removing them makes the next import re-run the plugin
   // oxlint-disable-next-line unicorn/prefer-module -- Bun のモジュールキャッシュはここからしか消せない
   const { cache } = require;
-  for (const key of Object.keys(cache))
+  Object.keys(cache).forEach((key) => {
     if (isOwn(key, root))
       // oxlint-disable-next-line typescript/no-dynamic-delete -- キャッシュのキーはファイルのパス。消すこと自体が目的
       delete cache[key];
+  });
 }
 
 /** Notes the project's modules that a render brought in, for {@link invalidate}. */
 function remember(root: string): void {
   // oxlint-disable-next-line unicorn/prefer-module -- Bun のモジュールキャッシュはここからしか読めない
-  for (const key of Object.keys(require.cache))
+  Object.keys(require.cache).forEach((key) => {
     if (isOwn(key, root) && !mtimes.has(key)) mtimes.set(key, Bun.file(key).lastModified);
+  });
 }
 
 type Container = experimental_AstroContainer;

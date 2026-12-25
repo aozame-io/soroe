@@ -32,6 +32,7 @@ export function blankedOf(ctx: FileCtx): Blanked {
 /** Index of the `>` closing the `<` at `open` in blanked code (`=>` is not one). */
 function closingAngle(code: string, open: number, end: number): number {
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets
   for (let i = open; i < end; i += 1) {
     const c = code[i];
     if (c === '(' || c === '{' || c === '[') i = closing(code, i);
@@ -47,6 +48,7 @@ function closingAngle(code: string, open: number, end: number): number {
 /** Where a type (`stop` is `=`) or an initializer starting at `from` ends. */
 export function valueEnd(code: string, from: number, end: number, type: boolean): number {
   let i = from;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets and type arguments
   while (i < end) {
     const c = code[i] ?? '';
     if (c === '(' || c === '[' || c === '{') {
@@ -84,6 +86,7 @@ const NAME = /^(?:(?<name>#?[\w$]+)|"(?<quoted>[^"]*)"|\[)/u;
 
 function afterSpace(code: string, from: number, to: number): number {
   let i = from;
+  // oxlint-disable-next-line no-restricted-syntax -- moves on to the next sign that is not a space
   while (i < to && /\s/u.test(code[i] ?? '')) i += 1;
   return i;
 }
@@ -92,6 +95,7 @@ function afterSpace(code: string, from: number, to: number): number {
 export function classMembers(src: string, code: string, from: number, to: number): Raw[] {
   const out: Raw[] = [];
   let i = from;
+  // oxlint-disable-next-line no-restricted-syntax -- a parser: where a member ends is known only once it is read
   while (i < to) {
     if (/[\s;,]/u.test(code[i] ?? '')) {
       i += 1;
@@ -100,6 +104,7 @@ export function classMembers(src: string, code: string, from: number, to: number
     const at = i;
     const decorators: Decorator[] = [];
     const modifiers = new Set<string>();
+    // oxlint-disable-next-line no-restricted-syntax -- a parser: reads decorators as long as there are any
     while (code[i] === '@') {
       const name = /^@[\w$.]+/u.exec(code.slice(i, i + 100))?.[0] ?? '@';
       i += name.length;
@@ -110,6 +115,7 @@ export function classMembers(src: string, code: string, from: number, to: number
       } else decorators.push({ name: name.slice(1), args: '' });
       i = afterSpace(code, i, to);
     }
+    // oxlint-disable-next-line no-restricted-syntax -- a parser: reads modifiers as long as there are any
     for (;;) {
       const m = MODIFIER.exec(code.slice(i, i + 200));
       if (m === null) break;
@@ -188,6 +194,7 @@ export type ClassText = {
 /** Start of the class statement whose `class` keyword is at `index`: before `export` and decorators. */
 function statementStart(code: string, index: number): number {
   let at = index;
+  // oxlint-disable-next-line no-restricted-syntax -- steps back over each modifier and decorator, as long as there are any
   for (;;) {
     const before = code.slice(0, at).trimEnd();
     const word = /\b(?:export|default|declare|abstract)$/u.exec(before);
@@ -213,6 +220,7 @@ function statementStart(code: string, index: number): number {
 function classText(ctx: FileCtx, index: number, name: string): ClassText | undefined {
   const { code } = blankedOf(ctx);
   let i = index + 5;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over brackets and type arguments
   while (i < code.length && code[i] !== '{') {
     if (code[i] === '<') i = closingAngle(code, i, code.length);
     else if (code[i] === '(') i = closing(code, i);

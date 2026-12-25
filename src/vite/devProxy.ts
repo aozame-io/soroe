@@ -47,10 +47,12 @@ export function targetUrl(rule: ProxyRule, path: string, socket = false): string
 
 function toResponse(res: IncomingMessage): Response {
   const headers = new Headers();
-  for (const [name, value] of Object.entries(res.headers)) {
-    if (HOP.has(name) || value === undefined) continue;
-    for (const one of [value].flat()) headers.append(name, one);
-  }
+  Object.entries(res.headers).forEach(([name, value]) => {
+    if (HOP.has(name) || value === undefined) return;
+    [value].flat().forEach((one) => {
+      headers.append(name, one);
+    });
+  });
   const status = res.statusCode ?? 502;
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Node の ReadableStream は Web のものと同じ形
   const body = NO_BODY.has(status) ? null : (Readable.toWeb(res) as unknown as ReadableStream);
@@ -61,7 +63,9 @@ function toResponse(res: IncomingMessage): Response {
 function forward(req: Request, rule: ProxyRule, path: string): Promise<Response> {
   const url = new URL(targetUrl(rule, path));
   const headers: Record<string, string> = {};
-  for (const [name, value] of req.headers) if (!HOP.has(name)) headers[name] = value;
+  [...req.headers].forEach(([name, value]) => {
+    if (!HOP.has(name)) headers[name] = value;
+  });
   if (rule.changeOrigin) headers['host'] = url.host;
   const { promise, resolve } = Promise.withResolvers<Response>();
   const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
@@ -121,7 +125,9 @@ export function devProxy(rules: () => readonly ProxyRule[]): DevProxy {
       targets.set(ws, target);
       waiting.set(ws, []);
       target.addEventListener('open', () => {
-        for (const data of waiting.get(ws) ?? []) target.send(data);
+        (waiting.get(ws) ?? []).forEach((data) => {
+          target.send(data);
+        });
         waiting.delete(ws);
       });
       target.addEventListener('message', (event: MessageEvent<string | ArrayBuffer>) => {

@@ -32,11 +32,12 @@ export function walk(
   parent?: Node,
 ): void {
   if (visit(node, parent) === false) return;
-  for (const [key, value] of Object.entries(node)) {
-    if (key === 'parent' || value === null || typeof value !== 'object') continue;
-    for (const one of Array.isArray(value) ? value : [value])
+  Object.entries(node).forEach(([key, value]) => {
+    if (key === 'parent' || value === null || typeof value !== 'object') return;
+    (Array.isArray(value) ? value : [value]).forEach((one) => {
       if (isNode(one)) walk(one, visit, node);
-  }
+    });
+  });
 }
 
 const listLength = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
@@ -180,16 +181,19 @@ const bindingNames = (statement: Node): string[] =>
 
 function declaredNames(root: Node): Set<string> {
   const names = new Set<string>();
-  for (const statement of nodes(root, 'body')) {
+  nodes(root, 'body').forEach((statement) => {
     const declaration = statement.type.startsWith('Export')
       ? (child(statement, 'declaration') ?? statement)
       : statement;
     if (/^(?:Variable|Function|Class)Declaration$/u.test(declaration.type))
-      for (const name of bindingNames(declaration)) names.add(name);
-    for (const specifier of nodes(statement, 'specifiers'))
+      bindingNames(declaration).forEach((name) => {
+        names.add(name);
+      });
+    nodes(statement, 'specifiers').forEach((specifier) => {
       if (statement.type === 'ImportDeclaration')
         names.add(nameOf(child(specifier, 'local')) ?? '');
-  }
+    });
+  });
   return names;
 }
 
@@ -204,10 +208,11 @@ export function removeDeadCode(root: Node, edits: Edits): void {
   const isLive = (name: string, own: Span): boolean =>
     (found.get(name) ?? []).some((span) => !edits.isGone(span) && !inside(span, own));
   const dead = new Set<Node>();
+  // oxlint-disable-next-line no-restricted-syntax -- what is taken away can leave other code unread: repeats until nothing changes
   for (let changed = true; changed;) {
     changed = false;
-    for (const statement of nodes(root, 'body')) {
-      if (edits.isGone(statement)) continue;
+    nodes(root, 'body').forEach((statement) => {
+      if (edits.isGone(statement)) return;
       const unread =
         statement.type === 'FunctionDeclaration'
           ? !isLive(nameOf(child(statement, 'id')) ?? '', statement)
@@ -222,18 +227,20 @@ export function removeDeadCode(root: Node, edits: Edits): void {
         edits.remove(statement);
         changed = true;
       }
-    }
-    for (const statement of nodes(root, 'body')) {
-      if (statement.type !== 'ImportDeclaration' || edits.isGone(statement)) continue;
+    });
+    nodes(root, 'body').forEach((statement) => {
+      if (statement.type !== 'ImportDeclaration' || edits.isGone(statement)) return;
       const specifiers = nodes(statement, 'specifiers').filter((s) => !dead.has(s));
       const unread = specifiers.filter((s) => !isLive(nameOf(child(s, 'local')) ?? '', statement));
       // An import without names is there for what it does
-      if (specifiers.length === 0 || unread.length === 0) continue;
+      if (specifiers.length === 0 || unread.length === 0) return;
       changed = true;
-      for (const specifier of unread) dead.add(specifier);
+      unread.forEach((specifier) => {
+        dead.add(specifier);
+      });
       if (unread.length === specifiers.length) {
         edits.remove(statement);
-        continue;
+        return;
       }
       const live = specifiers.filter((s) => !unread.includes(s));
       const named = live.filter((s) => s.type === 'ImportSpecifier').map((s) => edits.source(s));
@@ -246,7 +253,7 @@ export function removeDeadCode(root: Node, edits: Edits): void {
         { start: statement.start, end: source.start },
         `import ${statement['importKind'] === 'type' ? 'type ' : ''}${clause} from `,
       );
-    }
+    });
   }
 }
 
@@ -256,18 +263,20 @@ export type Exports = { named: string[]; hasDefault: boolean };
 export function exportsOf(root: Node): Exports {
   const named = new Set<string>();
   let hasDefault = false;
-  for (const statement of nodes(root, 'body')) {
+  nodes(root, 'body').forEach((statement) => {
     if (statement.type === 'ExportDefaultDeclaration') hasDefault = true;
-    if (statement.type !== 'ExportNamedDeclaration' || statement['exportKind'] === 'type') continue;
+    if (statement.type !== 'ExportNamedDeclaration' || statement['exportKind'] === 'type') return;
     const declaration = child(statement, 'declaration');
     if (declaration !== undefined && !declaration.type.startsWith('TS'))
-      for (const name of bindingNames(declaration)) named.add(name);
-    for (const specifier of nodes(statement, 'specifiers')) {
+      bindingNames(declaration).forEach((name) => {
+        named.add(name);
+      });
+    nodes(statement, 'specifiers').forEach((specifier) => {
       const name = nameOf(child(specifier, 'exported'));
       if (name === 'default') hasDefault = true;
       else if (name !== undefined && specifier['exportKind'] !== 'type') named.add(name);
-    }
-  }
+    });
+  });
   named.delete('');
   return { named: [...named], hasDefault };
 }

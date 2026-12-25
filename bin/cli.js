@@ -51,11 +51,13 @@ const child = spawn(found.path, [cli, ...process.argv.slice(2)], {
 // kill やプロセスを束ねる道具（concurrently、テストランナーが起こすサーバーなど）からのシグナルは「このプロセスにだけ」
 // 届くので、bun に渡す。渡さないと、こちらは bun を待ち続け、サーバーがポートを握ったまま残る。
 // 端末の Ctrl-C はプロセスグループごと届くので bun には 2 回届くが、本体（src/cli.ts）は 2 回目でも同じように終わる
-for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
+/** @type {NodeJS.Signals[]} */
+const passedOn = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+passedOn.forEach((signal) => {
   process.on(signal, () => {
     child.kill(signal);
   });
-}
+});
 
 child.on('error', (error) => {
   console.error(`soroe: could not start Bun (${found.path}): ${error.message}`);

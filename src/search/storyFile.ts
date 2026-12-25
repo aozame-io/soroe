@@ -16,12 +16,10 @@ function stringOf(raw: string | undefined): string | undefined {
 }
 
 function inside(object: string | undefined, ...path: string[]): string | undefined {
-  let raw = object;
-  for (const key of path) {
-    if (raw?.startsWith('{') !== true) return undefined;
-    raw = topLevelProps(raw).get(key);
-  }
-  return raw;
+  return path.reduce<string | undefined>(
+    (raw, key) => (raw?.startsWith('{') === true ? topLevelProps(raw).get(key) : undefined),
+    object,
+  );
 }
 
 type FileProp = { name: string; description?: string | undefined; hidden: boolean };
@@ -44,15 +42,16 @@ export function fileTexts(code: string): FileTexts {
     const raw = own.get(key);
     return topLevelProps(raw?.startsWith('{') === true ? raw : '{}');
   };
-  const props = new Map<string, FileProp>();
-  for (const name of objectAt('args').keys()) props.set(name, { name, hidden: false });
-  for (const [name, raw] of objectAt('argTypes')) {
+  const props = new Map<string, FileProp>(
+    [...objectAt('args').keys()].map((name) => [name, { name, hidden: false }]),
+  );
+  objectAt('argTypes').forEach((raw, name) => {
     props.set(name, {
       name,
       description: stringOf(inside(raw, 'description')),
       hidden: inside(raw, 'table', 'disable') === 'true',
     });
-  }
+  });
   return {
     subtitle:
       stringOf(inside(meta, 'parameters', 'docs', 'subtitle')) ??

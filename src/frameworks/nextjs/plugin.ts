@@ -84,9 +84,11 @@ async function googleModule(source: string, importer: string, root: string): Pro
   const load = process.env['SOROE_GOOGLE_FONTS'] !== 'off';
   const imports: string[] = [];
   const fonts = new Map<string, string[]>();
+  // oxlint-disable-next-line no-restricted-syntax -- the names `css0`, `css1`… follow the order of the source
   for (const { font, local } of googleFontImports(source)) {
     const sheets = fonts.get(font) ?? [];
     fonts.set(font, sheets);
+    // oxlint-disable-next-line no-restricted-syntax -- 待つのは最初の 1 回（next の読み込み）だけ
     for (const options of load ? googleFontCalls(source, local) : []) {
       if (options === undefined) {
         log.warn(
@@ -94,7 +96,7 @@ async function googleModule(source: string, importer: string, root: string): Pro
         );
         continue;
       }
-      // oxlint-disable-next-line no-await-in-loop -- 待つのは最初の 1 回（next の読み込み）だけ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const url = await stylesheetUrl(root, font, options);
       const name = `css${String(imports.length)}`;
       imports.push(`import ${name} from ${JSON.stringify(`${FONT_CSS}${url}`)};`);

@@ -246,10 +246,10 @@ function groupBy(
   key: 'category' | 'subcategory',
 ): Map<string, Rows> {
   const groups = new Map<string, Rows>([['', []]]);
-  for (const entry of rows) {
+  rows.forEach((entry) => {
     const name = entry[1].table?.[key] ?? '';
     groups.set(name, [...(groups.get(name) ?? []), entry]);
-  }
+  });
   if (groups.get('')?.length === 0) groups.delete('');
   return groups;
 }

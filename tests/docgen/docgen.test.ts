@@ -8,15 +8,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { docComment, jsDoc } from '../../src/docgen/jsDoc';
 import { componentDocs, destructuredDefaults } from '../../src/docgen/react';
-import {
-  describeType,
-  docComment,
-  isArrow,
-  jsDoc,
-  splitTop,
-  stripComments,
-} from '../../src/docgen/source';
+import { describeType, isArrow, splitTop, stripComments } from '../../src/docgen/source';
 import { propsOfType, type DocgenProp } from '../../src/docgen/types';
 import { vueDocgen } from '../../src/docgen/vue';
 import { readJson } from '../helpers';
@@ -96,8 +90,9 @@ const Store = create(a, b);
       type: { name: 'string' },
     });
     expect(docs['A']?.info.props['size']?.defaultValue).toEqual({ value: "'sm'" });
-    for (const name of ['B', 'C', 'D', 'E'])
+    ['B', 'C', 'D', 'E'].forEach((name) => {
       expect(Object.keys(docs[name]?.info.props ?? {})).toEqual(['label', 'size']);
+    });
     expect(docs['F']?.exported).toBe('default');
     expect(docs['A']?.exported).toBe('A');
   });
@@ -253,7 +248,7 @@ describe('parity with Storybook 11.0.7', () => {
         ),
       ),
     );
-    for (const [name, { file, props }] of Object.entries(expected)) {
+    Object.entries(expected).forEach(([name, { file, props }]) => {
       const doc = componentDocs(sources.get(file) ?? '', join(root, file)).find(
         (d) => d.name === name,
       );
@@ -261,7 +256,7 @@ describe('parity with Storybook 11.0.7', () => {
         Object.entries(doc?.info.props ?? {}).map(([k, p]) => [k, summary(p)]),
       );
       expect({ name, props: actual }).toEqual({ name, props });
-    }
+    });
   });
   test('JSDoc: descriptions stop at the first tag, and `@default` gives the default, as Storybook reads them', async () => {
     const dir = resolve(import.meta.dir, '../fixtures/storybook-docgen/jsdoc');

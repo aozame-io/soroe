@@ -274,10 +274,10 @@ export async function resolveAddons(
   const loaded = await Promise.all(entries.map((e) => load(e, root, managerMode === 'react')));
   const user = loaded.filter((a) => a !== undefined);
   const byId = new Map<string, ResolvedAddon>();
-  for (const a of [...BUILTIN_ADDONS, ...user]) {
+  [...BUILTIN_ADDONS, ...user].forEach((a) => {
     byId.delete(a.id);
     byId.set(a.id, a);
-  }
+  });
   const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
   return [...byId.values()].filter((a) => !builtin.has(a.id) || features[a.id] !== false);
 }

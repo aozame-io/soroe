@@ -23,6 +23,7 @@ function unwrapped(text: string): string {
   const t = text.trim();
   if (!t.startsWith('(') || !t.endsWith(')') || isArrow(t)) return t;
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that stops where the first bracket is closed
   for (let i = 0; i < t.length - 1; i += 1) {
     if (t[i] === '(') depth += 1;
     else if (t[i] === ')') depth -= 1;

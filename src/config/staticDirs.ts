@@ -72,8 +72,9 @@ export async function resolveStaticDirs(
       : { from: resolve(root, e.from), to: mountPoint(e.to) },
   );
   const found = await Promise.all(dirs.map((d) => isDir(d.from)));
-  for (const [i, d] of dirs.entries())
+  dirs.forEach((d, i) => {
     if (found[i] !== true) throw new Error(`staticDirs: ${d.from} is not a directory`);
+  });
   return dirs;
 }
 
@@ -85,20 +86,22 @@ export async function staticFile(dirs: StaticDir[], pathname: string): Promise<B
   } catch {
     return undefined; // `%` that encodes nothing names no file
   }
+  // oxlint-disable-next-line no-restricted-syntax -- 先に書いたフォルダが勝つので順に見る
   for (const { from, to } of dirs) {
     if (!path.startsWith(to)) continue;
     const full = resolve(from, `./${path.slice(to.length)}`);
     const file = Bun.file(full);
-    // oxlint-disable-next-line no-await-in-loop -- 先に書いたフォルダが勝つので順に見る
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     if (full.startsWith(from + sep) && (await file.exists())) return file;
   }
   return undefined;
 }
 
 export async function copyStaticDirs(dirs: StaticDir[], outDir: string): Promise<void> {
+  // oxlint-disable-next-line no-restricted-syntax -- 後のフォルダが前のファイルを上書きしないよう順に写す
   for (const { from, to } of dirs) {
     const target = join(outDir, to);
-    // oxlint-disable-next-line no-await-in-loop -- 後のフォルダが前のファイルを上書きしないよう順に写す
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await mkdir(target, { recursive: true });
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await cp(from, target, { recursive: true, force: false });

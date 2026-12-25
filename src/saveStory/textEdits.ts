@@ -9,10 +9,9 @@ import { reads, SyntaxNotUnderstoodError, tokenize, type Tokens } from './tokens
 export type Edit = { start: number; end: number; text: string };
 
 export function apply(code: string, edits: Edit[]): string {
-  let out = code;
-  for (const { start, end, text } of edits.toSorted((a, b) => b.start - a.start))
-    out = out.slice(0, start) + text + out.slice(end);
-  return out;
+  return edits
+    .toSorted((a, b) => b.start - a.start)
+    .reduce((out, { start, end, text }) => out.slice(0, start) + text + out.slice(end), code);
 }
 
 export function read(code: string, jsx: boolean): Tokens {

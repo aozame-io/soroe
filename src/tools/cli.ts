@@ -77,6 +77,7 @@ function parse(tokens: string[]): Parsed {
     help: false,
     input: undefined,
   };
+  // oxlint-disable-next-line no-restricted-syntax -- an option can take the token behind it with it
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i] ?? '';
     if (token === '-h' || token === '--help') out.help = true;

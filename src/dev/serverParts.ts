@@ -36,7 +36,9 @@ export function openSockets() {
     sockets,
     broadcast: (msg: ReloadMessage): void => {
       const data = JSON.stringify(msg);
-      for (const ws of sockets) ws.send(data);
+      sockets.forEach((ws) => {
+        ws.send(data);
+      });
     },
   };
 }

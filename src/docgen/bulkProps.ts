@@ -21,18 +21,19 @@ export function finish(props: Props, direct: string | undefined, keep = false): 
   const candidate = (p: DocgenProp): boolean =>
     p.source !== undefined && p.parent !== undefined && p.parent !== direct && isLibrary(p.source);
   const count = new Map<string, number>();
-  for (const p of props.values()) {
-    if (!candidate(p)) continue;
-    for (const key of [p.source ?? '', `\0${p.parent ?? ''}`])
+  props.forEach((p) => {
+    if (!candidate(p)) return;
+    [p.source ?? '', `\0${p.parent ?? ''}`].forEach((key) => {
       count.set(key, (count.get(key) ?? 0) + 1);
-  }
+    });
+  });
   const out: Props = new Map();
-  for (const [k, p] of props) {
+  props.forEach((p, k) => {
     const { source, parent, tags: _tags, ...prop } = p;
     const bulk =
       candidate(p) &&
       ((count.get(source ?? '') ?? 0) > BULK || (count.get(`\0${parent ?? ''}`) ?? 0) > BULK);
     if (!bulk) out.set(k, keep ? p : prop);
-  }
+  });
   return out;
 }

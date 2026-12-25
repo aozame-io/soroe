@@ -147,11 +147,11 @@ export function toVisualSettings(value: unknown): VisualSettings {
  */
 export function mergeVisualSettings(...layers: VisualSettings[]): VisualSettings {
   const out: VisualSettings = {};
-  for (const layer of layers) {
+  layers.forEach((layer) => {
     const { modes, ...rest } = layer;
     Object.assign(out, rest);
     if (modes !== undefined) out.modes = { ...out.modes, ...modes };
-  }
+  });
   return out;
 }
 

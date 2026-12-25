@@ -49,6 +49,7 @@ function compareWith(
   const pa = paths.get(a) ?? [];
   const pb = paths.get(b) ?? [];
   let order = config.order ?? [];
+  // oxlint-disable-next-line no-restricted-syntax -- speed: compares two titles level by level while sorting, and stops at the first that differs
   for (let depth = 0; depth < Math.max(pa.length, pb.length); depth += 1) {
     const na = pa[depth];
     const nb = pb[depth];
@@ -110,13 +111,9 @@ export function sortEntriesBy(
   );
   if (sorters.length === 0) return files;
   const compares = sorters.map((one) => comparer(one, files));
-  return files.toSorted((a, b) => {
-    for (const compare of compares) {
-      const by = compare(a, b);
-      if (by !== 0) return by;
-    }
-    return 0;
-  });
+  return files.toSorted((a, b) =>
+    compares.reduce((by, compare) => (by === 0 ? compare(a, b) : by), 0),
+  );
 }
 
 /** The same with one sorter (`storySort`), or none. */

@@ -1,6 +1,7 @@
 /** The parts of a `.svelte` file docgen reads, and what a prop's type and default say. */
 import { aliasText, escapeRe, readFile, type FileCtx } from './declarations';
-import { describeType, jsDoc, jsDocText, matching, stripComments } from './source';
+import { jsDoc, jsDocText } from './jsDoc';
+import { describeType, matching, stripComments } from './source';
 import { propsWithTags, type DocgenProp, type DocgenType } from './types';
 
 export type Tags = Record<string, string[]>;
@@ -49,12 +50,12 @@ export function readSource(src: string): Source {
   let generics: string | undefined;
   // a `<script>` in a comment (an example) is not the component's
   const code = src.replaceAll(COMMENT, '');
-  for (const m of code.matchAll(SCRIPT)) {
+  [...code.matchAll(SCRIPT)].forEach((m) => {
     const attrs = m.groups?.['attrs'] ?? '';
     const isModule = /\smodule\b|\bcontext\s*=\s*["']module["']/u.test(attrs);
     (isModule ? module : instance).push(m.groups?.['body'] ?? '');
     generics ??= /\bgenerics\s*=\s*(?<q>["'])(?<g>[\s\S]*?)\k<q>/u.exec(attrs)?.groups?.['g'];
-  }
+  });
   return {
     script: [...module, ...instance].join('\n'),
     instance: instance.join('\n'),
@@ -128,26 +129,27 @@ export function braced(text: string): { type: string; rest: string } | undefined
 
 /** The props of a JSDoc `@typedef {Object} Name` with `@property` tags in the script. */
 export function typedef(name: string, script: string): Map<string, DocgenProp> | undefined {
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the typedef with this name, and does not read the comments behind it
   for (const m of script.matchAll(/\/\*\*[\s\S]*?\*\//gu)) {
     const { tags } = jsDoc(script, m.index + m[0].length);
     const def = braced(tags['typedef']?.[0] ?? '');
     if (def === undefined || def.rest.split(/\s/u)[0] !== name) continue;
     const out = new Map<string, DocgenProp>();
-    for (const text of [...(tags['property'] ?? []), ...(tags['prop'] ?? [])]) {
+    [...(tags['property'] ?? []), ...(tags['prop'] ?? [])].forEach((text) => {
       const prop = braced(text);
       const g =
         /^(?:\[\s*(?<opt>[\w$-]+)\s*(?:=(?<d>[^\]]*))?\]|(?<req>[\w$-]+))\s*(?:-\s*)?(?<desc>[\s\S]*)$/u.exec(
           prop?.rest ?? '',
         )?.groups;
       const key = g?.['opt'] ?? g?.['req'];
-      if (prop === undefined || key === undefined) continue;
+      if (prop === undefined || key === undefined) return;
       out.set(key, {
         required: g?.['opt'] === undefined,
         description: g?.['desc']?.trim() ?? '',
         type: describeType(prop.type),
         ...(g?.['d'] === undefined ? {} : { defaultValue: { value: g['d'].trim() } }),
       });
-    }
+    });
     if (out.size > 0) return out;
     return def.type === '' ? undefined : propsWithTags(def.type, script, '');
   }

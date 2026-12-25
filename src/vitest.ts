@@ -157,10 +157,17 @@ export async function vitestSettings(
 ): Promise<VitestSettings> {
   const config = await loadConfig(options.cwd ?? viteRoot, { configDir: options.configDir });
   const base = relative(viteRoot, config.root);
-  const files = new Set<string>();
-  for (const pattern of config.stories)
-    for await (const name of new Bun.Glob(pattern.replace(/^\.\//u, '')).scan({ cwd: config.root }))
-      if (!/(?:^|[\\/])node_modules[\\/]/u.test(name)) files.add(join(config.root, name));
+  const names = await Promise.all(
+    config.stories.map((pattern) =>
+      Array.fromAsync(new Bun.Glob(pattern.replace(/^\.\//u, '')).scan({ cwd: config.root })),
+    ),
+  );
+  const files = new Set(
+    names
+      .flat()
+      .filter((name) => !/(?:^|[\\/])node_modules[\\/]/u.test(name))
+      .map((name) => join(config.root, name)),
+  );
   return {
     include: config.stories.map((p) => (base === '' ? p : join(base, p))),
     // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them

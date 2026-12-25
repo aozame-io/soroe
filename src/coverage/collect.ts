@@ -42,11 +42,12 @@ async function takeCoverage(
     'the coverage of a page',
   );
   const page: CoverageMap = new Map();
-  for (const script of result) {
+  // oxlint-disable-next-line no-restricted-syntax -- 1 チャンクずつ読む（初回だけ）
+for (const script of result) {
     if (!script.url.startsWith(baseUrl)) continue;
     if (!maps.has(script.url)) {
       const file = Bun.file(join(outDir, new URL(script.url).pathname));
-      // oxlint-disable-next-line no-await-in-loop -- 1 チャンクずつ読む（初回だけ）
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       maps.set(script.url, (await file.exists()) ? inlineSourceMap(await file.text()) : undefined);
     }
     const map = maps.get(script.url);
@@ -74,9 +75,10 @@ export async function collectCoverage(
     pathOf: coverageFilter(built.root, built.coverage),
     maps: new Map<string, DecodedMap | undefined>(),
   };
-  for (const view of views) {
+  // oxlint-disable-next-line no-restricted-syntax -- ページを順に読む（同じチャンクの地図を共有する）
+for (const view of views) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- ページを順に読む（同じチャンクの地図を共有する）
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await takeCoverage(view, map, options);
     } catch (error) {
       log.warn(`${error instanceof Error ? error.message : String(error)}: it is left out`);

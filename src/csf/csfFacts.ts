@@ -40,8 +40,10 @@ const IDENT_CHAR = /[$\p{ID_Continue}]/u;
  */
 function memberUses(mask: string, member: string): { story: string; index: number; end: number }[] {
   const uses: { story: string; index: number; end: number }[] = [];
+  // oxlint-disable-next-line no-restricted-syntax -- speed: jumps from place to place through the whole file
   for (let i = mask.indexOf(member); i !== -1; i = mask.indexOf(member, i + 1)) {
     let start = i;
+    // oxlint-disable-next-line no-restricted-syntax -- steps back to where the name starts
     while (start > 0 && IDENT_CHAR.test(mask[start - 1] ?? '')) start -= 1;
     if (start < i && IDENT_START.test(mask[start] ?? '') && mask[start - 1] !== '.')
       uses.push({ story: mask.slice(start, i), index: start, end: i + member.length });
@@ -67,7 +69,7 @@ let lastFacts: FileFacts | undefined;
 export function factsOf(code: string): FileFacts {
   if (lastFacts?.code === code) return lastFacts;
   const decls = new Map<string, { index: number; plain: boolean }>();
-  for (const m of codeMask(code).matchAll(DECL)) {
+  [...codeMask(code).matchAll(DECL)].forEach((m) => {
     const name = m.groups?.['name'] ?? '';
     const kind = m.groups?.['kind'] ?? '';
     if (!decls.has(name))
@@ -76,12 +78,12 @@ export function factsOf(code: string): FileFacts {
         // what `extractStorySource` accepts: no `async`, no `class`, no generator
         plain: m.groups?.['async'] === undefined && kind !== 'class' && kind !== 'function*',
       });
-  }
+  });
   const assignedNames = new Map<string, string>();
   // Storybook reads `Name.storyName = '…'` and nothing else that is assigned later
-  for (const { story, match } of usesFollowedBy(code, '.storyName', NAME_VALUE)) {
+  usesFollowedBy(code, '.storyName', NAME_VALUE).forEach(({ story, match }) => {
     if (!assignedNames.has(story)) assignedNames.set(story, unescape(match.groups?.['s'] ?? ''));
-  }
+  });
   const playAssigned = new Set(usesFollowedBy(code, '.play', ASSIGN).map((u) => u.story));
   lastFacts = { code, decls, assignedNames, playAssigned, objects: new Map() };
   return lastFacts;

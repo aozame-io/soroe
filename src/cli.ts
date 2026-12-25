@@ -78,7 +78,9 @@ async function restartWithPlugins(o: Options): Promise<number | undefined> {
     stdio: ['inherit', 'inherit', 'inherit'],
     env,
   });
-  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => child.kill(signal));
+  (['SIGINT', 'SIGTERM'] as const).forEach((signal) => {
+    process.on(signal, () => child.kill(signal));
+  });
   return child.exited;
 }
 
@@ -133,7 +135,9 @@ async function servePreview(o: Options): Promise<void> {
 async function printIndex(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
   const { index, errors } = await buildIndex(config);
-  for (const e of errors) log.warn(e);
+  errors.forEach((e) => {
+    log.warn(e);
+  });
   console.log(JSON.stringify(index, null, 2));
   if (errors.length > 0) process.exitCode = 1; // its stories are missing: a script must notice
 }

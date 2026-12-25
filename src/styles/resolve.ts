@@ -36,6 +36,7 @@ export function setStyleAliases(root: string, aliases: Aliases): void {
 
 /** `id` with a framework alias at its start replaced by the folder or file it stands for. */
 function withoutAlias(id: string, dir: string): string {
+  // oxlint-disable-next-line no-restricted-syntax -- the first project that has the alias wins
   for (const [root, aliases] of styleAliases()) {
     if (dir !== root && !dir.startsWith(root + sep)) continue;
     const key = Object.keys(aliases)

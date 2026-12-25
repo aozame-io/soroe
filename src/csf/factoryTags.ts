@@ -55,9 +55,7 @@ export function storyExportFor(
  */
 export function csfMeta(mod: Record<string, unknown>): unknown {
   if (mod['default'] !== undefined) return mod['default'];
-  for (const value of Object.values(mod)) {
-    const meta: unknown = isTagged(value, 'Story') ? Reflect.get(value, 'meta') : undefined;
-    if (isTagged(meta, 'Meta')) return meta;
-  }
-  return undefined;
+  return Object.values(mod)
+    .map((value): unknown => (isTagged(value, 'Story') ? Reflect.get(value, 'meta') : undefined))
+    .find((meta) => isTagged(meta, 'Meta'));
 }

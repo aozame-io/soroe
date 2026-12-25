@@ -17,7 +17,7 @@ function isStoryResult(value: unknown): value is StoryResult {
 
 export async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
   const deadline = Date.now() + timeout;
-  // oxlint-disable-next-line no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
   while (!(await runtimeReady(view))) {
     if (Date.now() > deadline) throw new Error('the preview did not start (is the build broken?)');
     // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -75,7 +75,7 @@ async function leftFor(view: Bun.WebView): Promise<string | undefined> {
  */
 async function waitForReload(view: Bun.WebView, timeout: number): Promise<string | undefined> {
   const deadline = Date.now() + timeout;
-  // oxlint-disable-next-line no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
+  // oxlint-disable-next-line no-restricted-syntax, no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
   while (!(await runtimeReady(view, true)) && Date.now() < deadline) {
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const away = await leftFor(view);
@@ -151,9 +151,10 @@ export async function runStory(
   // A form submitting, or msw while its service worker is not in control yet, reloads the page: not
   // the story's fault. With several pages msw can reload a page more than once, until the worker that
   // another page registered is active.
+  // oxlint-disable-next-line no-restricted-syntax -- 読み込み直しが終わるのを待ってから、順にやり直す
   for (let reloads = 0; reloads < MAX_RELOADS && result.status !== 'passed'; reloads += 1) {
     // A failure that does not name the reload gets one more try, only if the page is gone.
-    // oxlint-disable-next-line no-await-in-loop -- 読み込み直しが終わるのを待ってから、順にやり直す
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     if (!navigated(result) && (reloads > 0 || (await runtimeReady(view)))) break;
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const away = await waitForReload(view, timeout);

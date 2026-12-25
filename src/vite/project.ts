@@ -115,13 +115,13 @@ function defines(resolved: Record<string, unknown>, mode: Mode): Record<string, 
     // A catalog can be put in any folder of a site, so its files are found from the page
     BASE_URL: mode === 'development' ? '/' : './',
   };
-  for (const [key, value] of Object.entries(record(resolved['define']))) {
+  Object.entries(record(resolved['define'])).forEach(([key, value]) => {
     const code = NAME.test(key) && key !== 'process.env.NODE_ENV' ? asCode(value) : undefined;
-    if (code === undefined) continue;
+    if (code === undefined) return;
     own[key] = code;
     const name = /^import\.meta\.env\.(?<name>[\w$]+)$/u.exec(key)?.groups?.['name'];
     if (name !== undefined && !NAME.test(code)) env[name] = JSON.parse(code);
-  }
+  });
   return {
     'import.meta.env': JSON.stringify(env),
     ...Object.fromEntries(
@@ -179,11 +179,13 @@ const jsxSource = (resolved: Record<string, unknown>): string | undefined =>
  */
 async function withoutEnvFiles<T>(root: string, work: () => Promise<T>): Promise<T> {
   const taken = Object.entries(fileEnv(root)).filter(([key, value]) => process.env[key] === value);
-  for (const [key] of taken) Reflect.deleteProperty(process.env, key);
+  taken.forEach(([key]) => void Reflect.deleteProperty(process.env, key));
   try {
     return await work();
   } finally {
-    for (const [key, value] of taken) process.env[key] ??= value;
+    taken.forEach(([key, value]) => {
+      process.env[key] ??= value;
+    });
   }
 }
 
@@ -233,9 +235,10 @@ async function read(config: ResolvedConfig, mode: Mode): Promise<ViteProject | u
     (p): p is Plugin =>
       isRecord(p) && own.has(p) && !OWN_WORK.test(nameOf(p)) && !DECLARATIONS.test(nameOf(p)),
   );
-  for (const [prefix, advice] of NEEDS_BUNDLE)
+  NEEDS_BUNDLE.forEach(([prefix, advice]) => {
     if (hooks.some((p) => nameOf(p).startsWith(prefix)))
       log.warn(`${prefix.replace(/[:/]$/u, '')}'s Vite plugin needs Vite's own build: ${advice}`);
+  });
   const publicDir = stringOr(resolved['publicDir'], '');
   const project: ViteProject = {
     root: viteRoot,

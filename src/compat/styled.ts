@@ -50,6 +50,7 @@ function insert(rule: string): void {
 
 function hash(text: string): string {
   let h = 5381;
+  // oxlint-disable-next-line no-restricted-syntax -- speed: hashes the whole text of each style, on every new one
   for (let i = 0; i < text.length; i += 1) h = Math.imul(h, 33) ^ (text.codePointAt(i) ?? 0);
   return (h >>> 0).toString(36);
 }
@@ -184,10 +185,10 @@ function createStyled(tag: unknown): Styled {
       const theme = useTheme();
       const as = props['as'] ?? tag;
       const own: Props = {};
-      for (const [k, v] of Object.entries(props)) {
-        if (k === 'as' || k === 'theme' || k.startsWith('$')) continue;
+      Object.entries(props).forEach(([k, v]) => {
+        if (k === 'as' || k === 'theme' || k.startsWith('$')) return;
         if (typeof as !== 'string' || k === 'ref' || forwardable(k)) own[k] = v;
-      }
+      });
       own['className'] = classNames(fromArgs(styles, { ...props, theme }), props['className']);
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- タグ名かコンポーネント（styled(Button) など）。React がどちらも受ける
       return createElement(as as string, own);

@@ -64,9 +64,11 @@ export const OPTION_HINTS: Record<string, string> = {
 export function editDistance(a: string, b: string): number {
   const rows: number[][] = [Array.from({ length: b.length + 1 }, (_, j) => j)];
   const at = (i: number, j: number): number => rows[i]?.[j] ?? 0;
+  // oxlint-disable-next-line no-restricted-syntax -- each row of the table is made from the two rows before it
   for (let i = 1; i <= a.length; i += 1) {
     const row = [i];
     rows.push(row);
+    // oxlint-disable-next-line no-restricted-syntax -- as above, from the cell before it
     for (let j = 1; j <= b.length; j += 1) {
       const same = a[i - 1] === b[j - 1];
       const swapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
@@ -96,13 +98,13 @@ export function closest(name: string, known: readonly string[]): string | undefi
   const limit = wanted.length <= 4 ? 1 : 2;
   let best: string | undefined;
   let bestDistance = limit + 1;
-  for (const candidate of known) {
+  known.forEach((candidate) => {
     const distance = editDistance(wanted, plain(candidate));
     if (distance < bestDistance) {
       best = candidate;
       bestDistance = distance;
     }
-  }
+  });
   return best;
 }
 

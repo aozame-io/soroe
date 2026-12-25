@@ -35,11 +35,13 @@ function paeth(a: number, b: number, c: number): number {
 function unfilter(raw: Uint8Array, width: number, height: number, bpp: number): Uint8Array {
   const stride = width * bpp;
   const out = new Uint8Array(stride * height);
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every byte of a picture
   for (let y = 0; y < height; y += 1) {
     const type = raw[y * (stride + 1)];
     const src = y * (stride + 1) + 1;
     const row = y * stride;
     const prev = row - stride;
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let x = 0; x < stride; x += 1) {
       const v = raw[src + x] ?? 0;
       const a = x >= bpp ? (out[row + x - bpp] ?? 0) : 0;
@@ -60,6 +62,7 @@ function unfilter(raw: Uint8Array, width: number, height: number, bpp: number): 
 function toRgba(pixels: Uint8Array, count: number, channels: number): Uint8Array {
   if (channels === 4) return pixels;
   const out = new Uint8Array(count * 4);
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every pixel of a picture
   for (let i = 0; i < count; i += 1) {
     const s = i * channels;
     const grey = channels <= 2;
@@ -79,6 +82,7 @@ export async function decodePng(bytes: Uint8Array): Promise<RgbaImage> {
   let channels = 0;
   const idat: Uint8Array[] = [];
   let at = SIGNATURE.length;
+  // oxlint-disable-next-line no-restricted-syntax -- where the next chunk starts is known only from the length of this one
   while (at + 8 <= bytes.length) {
     const length = u32(bytes, at);
     const type = new TextDecoder().decode(bytes.subarray(at + 4, at + 8));
@@ -122,9 +126,11 @@ export async function encodePng(image: RgbaImage): Promise<Uint8Array> {
   const { width, height, data } = image;
   const stride = width * 4;
   const raw = new Uint8Array((stride + 1) * height);
+  // oxlint-disable-next-line no-restricted-syntax -- speed: runs for every byte of a picture
   for (let y = 0; y < height; y += 1) {
     const dst = y * (stride + 1);
     raw[dst] = 2;
+    // oxlint-disable-next-line no-restricted-syntax -- as above
     for (let x = 0; x < stride; x += 1) {
       const up = y > 0 ? (data[(y - 1) * stride + x] ?? 0) : 0;
       raw[dst + 1 + x] = ((data[y * stride + x] ?? 0) - up) & 0xff;

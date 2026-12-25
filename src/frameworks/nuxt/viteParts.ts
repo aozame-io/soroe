@@ -39,12 +39,13 @@ export async function viteParts(nuxt: Loose, options: Loose): Promise<ViteParts>
     server: {},
   };
   const environment = { isClient: true, isServer: false };
+  // oxlint-disable-next-line no-restricted-syntax -- Nuxt が呼ぶ順
   for (const [name, args] of [
     ['vite:extend', [{ nuxt, config }]],
     ['vite:extendConfig', [config, environment]],
   ] as const) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- Nuxt が呼ぶ順
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       await call(nuxt, 'callHook', [name, ...args]);
     } catch (error) {
       warnings.push(`a module failed to set up Vite (${name}): ${String(error)}`);
@@ -98,10 +99,12 @@ export async function virtualModules(
     ),
   );
   const alias: Record<string, string> = {};
+  // oxlint-disable-next-line no-restricted-syntax -- 名前ごとに、プラグインへ 1 つずつ順に聞く
   for (const name of names) {
     if (known.some((k) => name === k || name.startsWith(`${k}/`))) continue;
+    // oxlint-disable-next-line no-restricted-syntax -- 先に答えたプラグインのものを使う（Vite と同じ）
     for (const plugin of plugins) {
-      // oxlint-disable-next-line no-await-in-loop -- 先に答えたプラグインのものを使う（Vite と同じ）
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       const answer = await pluginHook(plugin, 'resolveId', name);
       const id = text(isRecord(answer) ? answer['id'] : answer);
       if (id === '') continue;
@@ -140,9 +143,10 @@ export async function postcssPlugins(
   const tailwind = '@tailwindcss/postcss';
   if (plugins[tailwind] !== undefined) return plugins;
   if (!vite.plugins.some((p) => text(p['name']).startsWith('@tailwindcss/vite'))) return plugins;
+  // oxlint-disable-next-line no-restricted-syntax -- 近い順に、最初に見つかったもの
   for (const dir of from) {
     try {
-      // oxlint-disable-next-line no-await-in-loop -- 近い順に、最初に見つかったもの
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       return { ...plugins, [await Bun.resolve(tailwind, dir)]: {} };
     } catch {
       // not there

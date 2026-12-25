@@ -27,26 +27,27 @@ const IMPORT =
 
 function importBindings(src: string): Map<string, Binding> {
   const out = new Map<string, Binding>();
-  for (const m of src.matchAll(IMPORT)) {
+  [...src.matchAll(IMPORT)].forEach((m) => {
     const spec = m.groups?.['spec'] ?? '';
     const what = m.groups?.['what'] ?? '';
     const def = /^(?<id>[\w$]+)/u.exec(what)?.groups?.['id'];
     if (def !== undefined) out.set(def, { spec, imported: 'default' });
     const named = /\{(?<list>[^}]*)\}/u.exec(what)?.groups?.['list'] ?? '';
-    for (const item of named.split(',')) {
+    named.split(',').forEach((item) => {
       const [imported = '', local = imported] = item
         .replace(/^\s*type\s+/u, '')
         .split(/\s+as\s+/u)
         .map((s) => s.trim());
       if (local !== '' && !/^\s*type\s/u.test(item)) out.set(local, { spec, imported });
-    }
-  }
+    });
+  });
   return out;
 }
 
 /** Index of the `>` that ends the tag whose attributes start at `i` (`{…}` values skipped). */
 function tagEnd(src: string, i: number): number {
   let j = i;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `{…}`, strings and comments
   while (j < src.length && src[j] !== '>') {
     const skipped = skipTrivia(src, j);
     if (skipped === j) {
@@ -63,6 +64,7 @@ function jsxDepths(src: string): Map<string, number> {
   const out = new Map<string, number>();
   const stack: boolean[] = [];
   const tag = /^<(?<close>\/)?(?<name>[A-Za-z][\w$.:-]*)?/u;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over strings and comments
   for (let i = 0; i < src.length; i += 1) {
     const skipped = skipTrivia(src, i);
     if (skipped !== i) {
@@ -150,6 +152,7 @@ export function mainComponent(found: StoryComponents, fallbackTitle: string): st
   // nesting only decides between several matches (reading it is the costly part)
   if (matches.length < 2) return best;
   const depth = found.depths();
+  // oxlint-disable-next-line no-restricted-syntax -- the first one that wraps the rest wins, over the shallowest
   for (const cur of matches) {
     if (depth.get(cur) === 0) return cur;
     if ((depth.get(cur) ?? Infinity) < (depth.get(best ?? '') ?? Infinity)) best = cur;

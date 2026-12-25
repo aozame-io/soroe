@@ -58,7 +58,10 @@ export function changeDetection(
       await baseline.gitChanged(index);
     }
     const next = await scanChanges(config, index);
-    for (const id of await baseline.newIds(index)) next[id] = 'status-value:new';
+    const newIds = await baseline.newIds(index);
+    newIds.forEach((id) => {
+      next[id] = 'status-value:new';
+    });
     return next;
   };
 

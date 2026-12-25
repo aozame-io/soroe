@@ -73,11 +73,11 @@ const rebaseInlined = (file: string): object => ({
 function dependencies(messages: Record<string, unknown>[]): Pick<Style, 'files' | 'dirs'> {
   const files: string[] = [];
   const dirs: StyleDir[] = [];
-  for (const { type, file, dir, glob } of messages) {
+  messages.forEach(({ type, file, dir, glob }) => {
     if (type === 'dependency' && typeof file === 'string') files.push(file);
     if (type === 'dir-dependency' && typeof dir === 'string')
       dirs.push({ dir, glob: stringOr(glob, '**/*') });
-  }
+  });
   return { files, dirs };
 }
 
@@ -110,7 +110,9 @@ async function runPostcss(
   const result = await config
     .postcss(plugins)
     .process(css, { ...config.options, from: file, to: file, map: false });
-  for (const warning of result.warnings()) log.warn(`PostCSS: ${String(warning)}`);
+  result.warnings().forEach((warning) => {
+    log.warn(`PostCSS: ${String(warning)}`);
+  });
   const { files, dirs } = dependencies(result.messages.filter(isRecord));
   return { css: result.css, files: [...inlined, ...files], dirs };
 }

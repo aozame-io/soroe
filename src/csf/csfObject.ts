@@ -6,6 +6,7 @@ import { codeMask } from './codeMask';
 export function balanced(code: string, start: number): string {
   const mask = codeMask(code);
   let depth = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that counts brackets and stops at the one that closes
   for (let i = start; i < mask.length; i += 1) {
     const c = mask[i];
     if (c === '{') depth += 1;
@@ -26,6 +27,7 @@ function splitTopLevel(body: string): string[] {
   const segments: string[] = [];
   let depth = 0;
   let segStart = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: a comma counts only outside brackets
   for (let i = 0; i < mask.length; i += 1) {
     const c = mask[i] ?? '';
     if (OPEN.has(c)) depth += 1;

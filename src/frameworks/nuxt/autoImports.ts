@@ -43,18 +43,20 @@ export function componentName(componentsDir: string, file: string): string {
     .map((p) => p[0]?.toUpperCase() + p.slice(1));
   // Nuxt drops a directory prefix that the file name repeats
   const out: string[] = [];
-  for (const part of parts) {
+  parts.forEach((part) => {
     const joined = out.join('');
     if (part.startsWith(joined) && joined !== '') out.length = 0;
     out.push(part);
-  }
+  });
   return out.join('');
 }
 
 export async function buildTable(root: string): Promise<ImportTable> {
   const table: ImportTable = new Map();
   const add = (names: string[], from: string) => {
-    for (const name of names) if (!table.has(name)) table.set(name, { from, name });
+    names.forEach((name) => {
+      if (!table.has(name)) table.set(name, { from, name });
+    });
   };
   const app = ownPath('#internal/frameworks/nuxt/mocks/app');
   const components = ownPath('#internal/frameworks/nuxt/mocks/components');
@@ -74,14 +76,15 @@ export async function buildTable(root: string): Promise<ImportTable> {
   const componentsDir = join(src, 'components');
   // A project without components of its own has no such folder, and a scan of it would throw
   if (!(await isDir(componentsDir))) return table;
-  for await (const rel of new Bun.Glob('**/*.vue').scan({ cwd: componentsDir })) {
+  const vueFiles = await Array.fromAsync(new Bun.Glob('**/*.vue').scan({ cwd: componentsDir }));
+  vueFiles.forEach((rel) => {
     const file = join(componentsDir, rel);
     const name = componentName(componentsDir, file);
     // Of a `.client` / `.server` pair the browser gets the client one, whichever is found first
-    if (table.get(name)?.from.endsWith('.client.vue') === true) continue;
+    if (table.get(name)?.from.endsWith('.client.vue') === true) return;
     table.set(name, { from: file, name: 'default' });
     table.set(`Lazy${name}`, { from: file, name: 'default' });
-  }
+  });
   return table;
 }
 
@@ -98,28 +101,36 @@ const IDENT = /[$A-Z_a-z][\w$]*/gu;
 
 /** Names declared or imported in `code`, which must not be auto-imported again. */
 function declared(code: string): Set<string> {
-  const names = new Set<string>();
-  for (const m of code.matchAll(/\b(?:const|let|var|function|class)\s+([$A-Z_a-z][\w$]*)/gu))
-    if (m[1] !== undefined) names.add(m[1]);
-  for (const m of code.matchAll(/import\s+([^'"]*?)\s+from\s/gu))
-    for (const id of (m[1] ?? '').matchAll(IDENT)) names.add(id[0]);
-  for (const m of code.matchAll(/(?:const|let|var)\s*[{[]([^}\]]*)[}\]]/gu))
-    for (const id of (m[1] ?? '').matchAll(IDENT)) names.add(id[0]);
+  const names = new Set<string>(
+    [...code.matchAll(/\b(?:const|let|var|function|class)\s+([$A-Z_a-z][\w$]*)/gu)].flatMap(
+      (m) => m[1] ?? [],
+    ),
+  );
+  [...code.matchAll(/import\s+([^'"]*?)\s+from\s/gu)].forEach((m) => {
+    [...(m[1] ?? '').matchAll(IDENT)].forEach((id) => {
+      names.add(id[0]);
+    });
+  });
+  [...code.matchAll(/(?:const|let|var)\s*[{[]([^}\]]*)[}\]]/gu)].forEach((m) => {
+    [...(m[1] ?? '').matchAll(IDENT)].forEach((id) => {
+      names.add(id[0]);
+    });
+  });
   return names;
 }
 
 function importLines(used: Iterable<string>, table: ImportTable, self: string): string {
   const lines: string[] = [];
-  for (const name of used) {
+  [...used].forEach((name) => {
     const entry = table.get(name);
-    if (entry === undefined || entry.from === self) continue;
+    if (entry === undefined || entry.from === self) return;
     const spec = JSON.stringify(entry.from);
     lines.push(
       entry.name === 'default'
         ? `import ${name} from ${spec};`
         : `import { ${entry.name === name ? name : `${entry.name} as ${name}`} } from ${spec};`,
     );
-  }
+  });
   return lines.join('\n');
 }
 
@@ -138,7 +149,7 @@ export function injectIntoModule(code: string, table: ImportTable, path: string)
 /** Tag names used in a template, as PascalCase (`<product-card>` → `ProductCard`). */
 function templateTags(template: string): Set<string> {
   const tags = new Set<string>();
-  for (const m of template.matchAll(/<([A-Za-z][\w-]*)/gu)) {
+  [...template.matchAll(/<([A-Za-z][\w-]*)/gu)].forEach((m) => {
     const tag = m[1] ?? '';
     tags.add(
       tag.includes('-')
@@ -148,7 +159,7 @@ function templateTags(template: string): Set<string> {
             .join('')
         : tag,
     );
-  }
+  });
   return tags;
 }
 
@@ -158,9 +169,12 @@ export function injectIntoSfc(source: string, table: ImportTable, path: string):
   const template = /<template\b[^>]*>([\s\S]*)<\/template>/u.exec(source)?.[1] ?? '';
   const script = setup?.[2] ?? '';
   const skip = declared(source);
-  const used = new Set<string>();
-  for (const m of `${script}\n${template}`.matchAll(IDENT)) if (!skip.has(m[0])) used.add(m[0]);
-  for (const tag of templateTags(template)) if (!skip.has(tag)) used.add(tag);
+  const used = new Set<string>(
+    [...`${script}\n${template}`.matchAll(IDENT)].filter((m) => !skip.has(m[0])).map((m) => m[0]),
+  );
+  templateTags(template).forEach((tag) => {
+    if (!skip.has(tag)) used.add(tag);
+  });
   const lines = importLines(used, table, path);
   if (lines === '') return source;
   if (setup === null) {

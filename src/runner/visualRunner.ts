@@ -53,17 +53,17 @@ export type VisualRun = { snapshots: SnapshotOptions; defaults: VisualSettings; 
 /** Two modes whose names differ only in case or punctuation would overwrite each other's baseline. */
 function sharedFiles(id: string, shots: Shot[]): Map<string, string> {
   const modes = new Map<string, string[]>();
-  for (const { mode, viewport } of shots) {
-    if (mode === undefined) continue;
+  shots.forEach(({ mode, viewport }) => {
+    if (mode === undefined) return;
     const file = snapshotFile(id, viewport, mode);
     modes.set(file, [...(modes.get(file) ?? []), mode]);
-  }
+  });
   const messages = new Map<string, string>();
-  for (const [file, names] of modes) {
-    if (names.length < 2) continue;
+  modes.forEach((names, file) => {
+    if (names.length < 2) return;
     const list = names.map((n) => `"${n}"`).join(' and ');
     messages.set(file, `the modes ${list} share the baseline ${file}: rename one of them`);
-  }
+  });
   return messages;
 }
 
@@ -82,6 +82,7 @@ export async function checkVisual(
     if (hasMedia(settings)) await setMedia(view, settings);
     shots = await planShots(view, settings);
     const shared = sharedFiles(entry.id, shots);
+    // oxlint-disable-next-line no-restricted-syntax -- モード・ビューポートを切り替えながら同じページを順に撮る
     for (const [i, shot] of shots.entries()) {
       const { mode, viewport } = shot;
       const file = snapshotFile(entry.id, viewport, mode);
@@ -92,7 +93,7 @@ export async function checkVisual(
         continue;
       }
       try {
-        // oxlint-disable-next-line no-await-in-loop -- モード・ビューポートを切り替えながら同じページを順に撮る
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         await enterShot(view, entry, shot, i === 0, settings, run.timeout, { visual: true, a11y });
         // oxlint-disable-next-line no-await-in-loop -- 同上
         const result = await withTimeout(
@@ -124,7 +125,7 @@ export async function checkVisual(
 
 export function reportVisual(results: VisualResult[]): string[] {
   const lines: string[] = [];
-  for (const r of results) {
+  results.forEach((r) => {
     const size = `${String(r.viewport.width)}×${String(r.viewport.height)}`;
     const what = r.mode === undefined ? size : `${r.mode} (${size})`;
     if (isVisualFailure(r)) lines.push(`      visual ${r.status} ${what}: ${r.message ?? ''}`);
@@ -133,7 +134,7 @@ export function reportVisual(results: VisualResult[]): string[] {
       lines.push(log.dim(`      visual ${r.status} ${what} → ${r.file}${note}`));
     } else if (r.diffPixels !== undefined && r.diffPixels > 0)
       lines.push(log.dim(`      visual ${what}: ${percent(r.diffRatio ?? 0)} within tolerance`));
-  }
+  });
   return lines;
 }
 
@@ -170,7 +171,7 @@ export async function finishVisual(
       run.snapshots,
       results.map((r) => r.file),
     );
-    for (const file of stale) {
+    stale.forEach((file) => {
       all.push({
         id: file.replace(/\.png$/u, ''),
         label: file,
@@ -182,7 +183,7 @@ export async function finishVisual(
           : 'no story produces this baseline any more (--update deletes it)',
         images: {},
       });
-    }
+    });
   }
   const reportPath = await writeReport(run.snapshots.reportDir, all);
   const summaryFile = process.env['GITHUB_STEP_SUMMARY'];

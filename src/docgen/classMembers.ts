@@ -3,7 +3,8 @@ import { blank } from './blank';
 import type { CemAttribute, CemItem, CemMember, CemParameter } from './cem';
 import { valueEnd, type ClassText, type Raw } from './classSource';
 import { aliasText, type FileCtx } from './declarations';
-import { isArrow, jsDoc, matching, splitMembers, splitTop, squash } from './source';
+import { jsDoc } from './jsDoc';
+import { isArrow, matching, splitMembers, splitTop, squash } from './source';
 
 /** Called by the browser or by Lit, not by the element's users. */
 const LIFECYCLE = new Set([
@@ -141,11 +142,11 @@ function parameters(text: string): CemParameter[] {
 function assignments(body: string): Map<string, { value: string; doc: Doc }> {
   const { code } = blank(body);
   const out = new Map<string, { value: string; doc: Doc }>();
-  for (const m of code.matchAll(/(?<![\w$.])this\.(?<name>[\w$]+)\s*=(?![=>])/gu)) {
+  [...code.matchAll(/(?<![\w$.])this\.(?<name>[\w$]+)\s*=(?![=>])/gu)].forEach((m) => {
     const from = m.index + m[0].length;
     const value = body.slice(from, valueEnd(code, from, code.length - 1, false)).trim();
     out.set(m.groups?.['name'] ?? '', { value, doc: jsDoc(body, m.index) });
-  }
+  });
   return out;
 }
 
@@ -177,13 +178,13 @@ export function readMembers(cls: ClassText, raws: Raw[]): Built {
     fields.set(name, { ...known, ...defined, name, kind: 'field' });
   };
 
-  for (const raw of raws) {
-    if (raw.modifiers.has('static') || raw.name === 'constructor') continue;
+  raws.forEach((raw) => {
+    if (raw.modifiers.has('static') || raw.name === 'constructor') return;
     const doc = jsDoc(ctx.src, raw.at);
     const accessor = raw.modifiers.has('get') || raw.modifiers.has('set');
     if (raw.params !== undefined && !accessor) {
       // an overload without a body comes before the implementation: the first one is shown
-      if (LIFECYCLE.has(raw.name) || methods.has(raw.name)) continue;
+      if (LIFECYCLE.has(raw.name) || methods.has(raw.name)) return;
       const result = raw.type ?? (raw.modifiers.has('async') ? 'Promise<void>' : 'void');
       methods.set(raw.name, {
         kind: 'method',
@@ -193,7 +194,7 @@ export function readMembers(cls: ClassText, raws: Raw[]): Built {
         parameters: parameters(raw.params),
         return: { type: { text: squash(result) } },
       });
-      continue;
+      return;
     }
     const lit = raw.decorators.find((d) => d.name === 'property');
     const opts = options(lit?.args ?? '');
@@ -220,7 +221,7 @@ export function readMembers(cls: ClassText, raws: Raw[]): Built {
           ? true
           : undefined,
     });
-  }
+  });
 
   // `static properties = { … }` or `static get properties() { return { … } }`
   const statics = raws.find((r) => r.name === 'properties' && r.modifiers.has('static'));
@@ -230,7 +231,7 @@ export function readMembers(cls: ClassText, raws: Raw[]): Built {
       ? undefined
       : /\breturn\s*(?<o>\{[\s\S]*\})/u.exec(statics.body)?.groups?.['o']);
   const inner = list?.startsWith('{') === true ? list.slice(1, matching(list, 0)) : '';
-  for (const { part } of splitMembers(inner)) {
+  splitMembers(inner).forEach(({ part }) => {
     const lead = part.length - part.trimStart().length;
     const blankedPart = blank(part).code;
     const start = blankedPart.search(/\S/u);
@@ -238,7 +239,7 @@ export function readMembers(cls: ClassText, raws: Raw[]): Built {
       part.slice(Math.max(start, lead)).trim(),
     )?.groups;
     const name = m?.['name'] ?? m?.['quoted'];
-    if (name === undefined) continue;
+    if (name === undefined) return;
     const opts = options(m?.['v'] ?? '');
     reactive(name, opts);
     const known = fields.get(name);
@@ -256,16 +257,16 @@ export function readMembers(cls: ClassText, raws: Raw[]): Built {
       ...(assigned !== undefined && isPrintable(assigned.value) ? { default: assigned.value } : {}),
       ...(opts.get('state') === 'true' && name.startsWith('_') ? { privacy: 'private' } : {}),
     });
-  }
+  });
 
   // `static observedAttributes = ['label']` of a class without Lit
   const observed = raws.find((r) => r.name === 'observedAttributes' && r.modifiers.has('static'));
   const names = /\[(?<l>[^\]]*)\]/u.exec(observed?.value ?? observed?.body ?? '')?.groups?.['l'];
-  for (const m of (names ?? '').matchAll(/['"](?<n>[^'"]+)['"]/gu)) {
+  [...(names ?? '').matchAll(/['"](?<n>[^'"]+)['"]/gu)].forEach((m) => {
     const n = m.groups?.['n'] ?? '';
     if (!attributes.has(n))
       attributes.set(n, { name: n, ...(fields.has(n) ? { fieldName: n } : {}) });
-  }
+  });
   return {
     members: [...fields.values(), ...methods.values()],
     attributes: [...attributes.values()],

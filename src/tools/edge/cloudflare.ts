@@ -19,7 +19,9 @@ const CORS = {
 
 function withCors(res: Response): Response {
   const headers = new Headers(res.headers);
-  for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+  Object.entries(CORS).forEach(([key, value]) => {
+    headers.set(key, value);
+  });
   return new Response(res.body, { status: res.status, headers });
 }
 

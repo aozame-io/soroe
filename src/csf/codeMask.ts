@@ -23,6 +23,7 @@ function stringEnd(src: string, i: number): number {
     return i;
   const quote = src[i];
   let j = i + 1;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: a backslash takes the next sign with it
   while (j < src.length && src[j] !== quote) {
     if (src[j] === '\n') return i;
     j += src[j] === '\\' ? 2 : 1;
@@ -33,6 +34,7 @@ function stringEnd(src: string, i: number): number {
 function regexEnd(src: string, i: number): number {
   if (!BEFORE_REGEX.test(src.slice(Math.max(0, i - 40), i).trimEnd())) return i;
   let inClass = false;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner: a slash ends the pattern only outside `[…]`
   for (let j = i + 1; j < src.length; j += 1) {
     const c = src[j];
     if (c === '\n') return i;
@@ -47,6 +49,7 @@ function regexEnd(src: string, i: number): number {
 /** Index just past the template that starts at `i` (its `${…}` may hold templates again). */
 function templateEnd(src: string, i: number): number {
   let j = i + 1;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over `${…}`
   while (j < src.length && src[j] !== '`') {
     if (src[j] === '\\') j += 2;
     else if (src[j] === '$' && src[j + 1] === '{') j = expressionEnd(src, j + 2);
@@ -59,6 +62,7 @@ function templateEnd(src: string, i: number): number {
 function expressionEnd(src: string, start: number): number {
   let depth = 0;
   let i = start;
+  // oxlint-disable-next-line no-restricted-syntax -- a scanner that jumps over strings, comments and templates
   while (i < src.length) {
     const end = tokenEnd(src, i);
     if (end !== i) {
@@ -110,6 +114,7 @@ function build(src: string): string {
   const out: string[] = [];
   let last = 0;
   STARTS.lastIndex = 0;
+  // oxlint-disable-next-line no-restricted-syntax -- each search starts where the token before it ended
   for (let m = STARTS.exec(src); m !== null; m = STARTS.exec(src)) {
     const i = m.index;
     const end = tokenEnd(src, i);
@@ -161,7 +166,7 @@ export function unescape(inner: string): string {
   if (!inner.includes('\\')) return inner;
   let out = '';
   let last = 0;
-  for (const m of inner.matchAll(ESCAPE)) {
+  [...inner.matchAll(ESCAPE)].forEach((m) => {
     const { point, unit, byte, other = '' } = m.groups ?? {};
     const hex = point ?? unit ?? byte;
     const code = hex === undefined ? undefined : Number.parseInt(hex, 16);
@@ -170,7 +175,7 @@ export function unescape(inner: string): string {
     // A backslash at the end of a line joins the two lines
     else if (other !== '\n' && other !== '\r\n') out += NAMED[other] ?? other;
     last = m.index + m[0].length;
-  }
+  });
   return out + inner.slice(last);
 }
 

@@ -44,13 +44,13 @@ export function applyPatch(
   { set, unset }: StatusPatch,
 ): StatusesByStoryIdAndTypeId {
   const next = { ...state };
-  for (const [storyId, typeId] of unset) {
+  unset.forEach(([storyId, typeId]) => {
     const { [typeId]: _removed, ...rest } = next[storyId] ?? {};
     next[storyId] = rest;
-  }
-  for (const status of set) {
+  });
+  set.forEach((status) => {
     next[status.storyId] = { ...next[status.storyId], [status.typeId]: status };
-  }
+  });
   return next;
 }
 

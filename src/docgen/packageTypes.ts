@@ -34,11 +34,9 @@ type Exports = string | { [key: string]: Exports } | null | undefined;
 function typesOf(exp: Exports): string | undefined {
   if (typeof exp === 'string') return /\.d\.[cm]?ts$/u.test(exp) ? exp : undefined;
   if (exp === null || exp === undefined) return undefined;
-  for (const key of ['types', 'import', 'default', 'require']) {
-    const found = typesOf(exp[key]);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+  return ['types', 'import', 'default', 'require']
+    .map((key) => typesOf(exp[key]))
+    .find((found) => found !== undefined);
 }
 
 function readJson(path: string): Record<string, unknown> | undefined {
@@ -73,6 +71,7 @@ export function typesEntryNow(spec: string, fromDir: string): string | undefined
     const base = resolved.replace(/\.[cm]?[jt]sx?$/u, '');
     // oxlint-disable-next-line node/no-sync -- 型定義の候補を 3 つ見るだけ（結果はキャッシュ）
     found = ['.d.mts', '.d.ts', '.d.cts'].map((e) => base + e).find((p) => existsSync(p));
+    // oxlint-disable-next-line no-restricted-syntax -- climbs from folder to folder up to the package that is asked for
     for (let dir = dirname(resolved); found === undefined && dir.includes('node_modules');) {
       const pkg = readJson(join(dir, 'package.json'));
       const name = pkg?.['name'];

@@ -49,10 +49,11 @@ export function waitFor<T>(
 async function retry<T>(assertion: () => T | Promise<T>, options: WaitForOptions): Promise<T> {
   const { timeout = 1000, interval = 20 } = options;
   const deadline = performance.now() + timeout;
+  // oxlint-disable-next-line no-restricted-syntax -- 前回の試行のあとで DOM がどうなったかを見るため、順番に待つ
   for (;;) {
     try {
       // Sequential by design: each attempt must see the DOM after the previous one.
-      // oxlint-disable-next-line no-await-in-loop -- 前回の試行のあとで DOM がどうなったかを見るため、順番に待つ
+      // oxlint-disable-next-line no-await-in-loop -- 同上
       return await assertion();
     } catch (error) {
       if (performance.now() >= deadline) throw error;
@@ -85,12 +86,13 @@ async function typeText(input: Typeable, text: string, ms: number): Promise<void
       : HTMLInputElement.prototype;
   const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
   input.focus();
+  // oxlint-disable-next-line no-restricted-syntax -- 1 文字ずつ入力する操作なので順番に待つ
   for (const ch of text) {
     const next = input.value + ch;
     if (descriptor?.set === undefined) input.value = next;
     else descriptor.set.call(input, next);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    // oxlint-disable-next-line no-await-in-loop -- 1 文字ずつ入力する操作なので順番に待つ
+    // oxlint-disable-next-line no-await-in-loop -- 同上
     await delay(ms);
   }
   input.dispatchEvent(new Event('change', { bubbles: true }));
