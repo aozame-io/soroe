@@ -1,7 +1,7 @@
 # 構成（アーキテクチャ）
 
-どこに何があり、どのファイルが何を読んでよいかの決まり。決まりは `mise run lint:arch`（`scripts/architecture.ts`）が
-import を辿って確かめる。中身は `scripts/architecture/boundaries.ts` に 1 か所で書いてある。
+どこに何があり、どのファイルが何を読んでよいかの決まり。決まりは `mise run lint:arch`（npm の `@aozame/dev-tools`）が
+import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所で書いてある。
 
 ## リポジトリの地図
 
@@ -40,7 +40,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ## 決まり
 
-どれも lint が落とす。括弧の中は `boundaries.ts` での名前。
+どれも lint が落とす。括弧の中は `dev-tools.config.ts` での名前。
 
 1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons`・
    `packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/model`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
@@ -51,7 +51,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 4. **本体が同梱のアドオンから読むのは `shared.ts` だけ**（core-addons）。テーマや言語のように本体と分け合う名前と型を
    `src/addons/<名前>/shared.ts` に置く。画面や動きは、アドオンが本体に登録する。
 5. **同梱のアドオンは、外のアドオンと同じ入口から読む**（addons-internals）。`src/manager.ts`・`src/previewApi.ts` など、
-   `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`boundaries.ts` に並べた部品
+   `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`dev-tools.config.ts` に並べた部品
    （`ui`・`store`・`registry` など）だけ。足りないものは入口に足す。外のアドオンにも同じことができるようになる。
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
 7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/model`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` は本体を読まない。
@@ -70,7 +70,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 ## 層
 
 `src/` のフォルダは下から上へ並んでいて、**上の層が下の層を読む。逆は読まない**（`import type` は数えない）。
-並びは `boundaries.ts` の `LAYERS.order` に 1 つずつ書いてある。大きくは次の 6 段。
+並びは `dev-tools.config.ts` の `LAYERS.order` に 1 つずつ書いてある。大きくは次の 6 段。
 
 ```text
  6  入口            cli  skills  dev  tools

@@ -2309,29 +2309,9 @@
       "count": 1
     }
   },
-  "scripts/architecture.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "scripts/architecture/graph.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "scripts/architecture/rules.ts": {
-    "no-restricted-syntax": {
-      "count": 15
-    }
-  },
   "scripts/bunDist.ts": {
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "scripts/coverageCheck.ts": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "scripts/declarationImports.ts": {
@@ -2414,21 +2394,6 @@
       "count": 6
     }
   },
-  "scripts/markdownLinks.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "scripts/move.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "scripts/move/rewrite.ts": {
-    "no-restricted-syntax": {
-      "count": 7
-    }
-  },
   "scripts/nuxtProject.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -2464,19 +2429,9 @@
       "count": 3
     }
   },
-  "scripts/retry.ts": {
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "scripts/reviewedShowcase.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "scripts/rust.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "scripts/screenshots.ts": {
@@ -2512,11 +2467,6 @@
   "scripts/siteChannels.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "scripts/stylelint/tokenRules.ts": {
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "scripts/vendor.ts": {
@@ -4082,11 +4032,6 @@
   "tests/repo/findBun.test.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "tests/repo/markdownLinks.test.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "tests/repo/ownPaths.test.ts": {

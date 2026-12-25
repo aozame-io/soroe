@@ -1,19 +1,22 @@
 /**
- * 構成の決まりの中身（`mise run lint:arch`）。考え方と、新しいファイルの置き場所は docs/ARCHITECTURE.md。
+ * 自作の検査（npm の @aozame/dev-tools。`dev-tools <名前>`）に渡す、このリポジトリの値。
+ * 構成の決まり（`mise run lint:arch`）の考え方と、新しいファイルの置き場所は docs/ARCHITECTURE.md。
  *
  * **`known` は「いま破っている所」の一覧で、増やさない。** 直したら、その行を消す（残っていると lint が落ちる）。
  * 新しいコードが引っかかったら、`known` に足さずに、決まりに合う置き場所か入口を選ぶ。
  */
-import type { Forbidden, Layers } from './rules';
+import type { Architecture, DevToolsConfig } from '@aozame/dev-tools';
+
+type LayerRules = NonNullable<Architecture['layers']>[number];
 
 /** 見るコード。試験・例・ビルド用のスクリプトは、どこからでも読めるので入れない */
-export const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,drag,draw,page}/**/*.{ts,tsx,js}'];
+const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,drag,draw,page}/**/*.{ts,tsx,js}'];
 
 /**
  * ブラウザーで動く入口。ここから辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。
  * サーバー側の処理が 1 つ混ざると、カタログの束（バンドル）に Node の代役が入るか、開いたときに落ちる。
  */
-export const BROWSER = {
+const BROWSER = {
   roots: [
     'src/client/**',
     'src/renderers/**',
@@ -35,10 +38,7 @@ export const BROWSER = {
   known: [],
 };
 
-/** ファイルどうしの import の輪。無い状態を保つ */
-export const CYCLES: string[] = [];
-
-export const FORBIDDEN: Forbidden[] = [
+const FORBIDDEN: Architecture['forbidden'] = [
   {
     name: 'preview-manager',
     why: 'プレビュー（iframe の中）は、マネージャー（外枠の画面）のファイルを読まない。両方で使うものは src/client の直下か、話題のフォルダに置く',
@@ -136,7 +136,7 @@ export const FORBIDDEN: Forbidden[] = [
  * サーバー側（索引・設定・ビルド・試験・dev・CLI）。新しいフォルダは、読む相手より後ろに足す。
  * `known` は、いま上の層を読んでいる所。読まれる部品を下へ移して減らす。
  */
-export const LAYERS: Layers = {
+const LAYERS: LayerRules = {
   base: 'src',
   nested: ['client'],
   order: [
@@ -198,7 +198,7 @@ export const LAYERS: Layers = {
  * 1 つのフォルダに直に置くファイルの数。増えたら、話題ごとのフォルダに分ける。
  * `over` は、いま上限を超えているフォルダの天井（開いている PR が足す分まで）。**下げるだけで、上げない。**
  */
-export const BUDGETS = {
+const BUDGETS = {
   base: ['src', 'src/**'],
   max: 40,
   over: {
@@ -207,7 +207,7 @@ export const BUDGETS = {
 };
 
 /** 置いてはいけない場所。試験は、`src/` と同じ話題のフォルダに入れる（直下は、試験どうしで使う補助だけ） */
-export const PLACES = [
+const PLACES = [
   {
     files: ['tests/*.test.{ts,tsx}'],
     why: '試験は tests/ の直下に置かない。話題のフォルダ（tests/manager・tests/dev など。表は docs/ARCHITECTURE.md）に入れる',
@@ -215,4 +215,47 @@ export const PLACES = [
 ];
 
 /** 試験のフォルダ（fixtures の中は数えない）に直に置くファイルの数 */
-export const TEST_BUDGETS = { base: ['tests', 'tests/*', 'tests/*/*'], max: 45, over: {} };
+const TEST_BUDGETS = { base: ['tests', 'tests/*', 'tests/*/*'], max: 45, over: {} };
+
+const STYLED = ['src', 'packages/ui/src', 'packages/ui/jsx'];
+
+export default {
+  architecture: {
+    code: FILES,
+    doc: 'docs/ARCHITECTURE.md',
+    browser: BROWSER,
+    cycles: true,
+    forbidden: FORBIDDEN,
+    layers: [LAYERS],
+    folders: [
+      { files: ['src/**/*'], ...BUDGETS },
+      { files: ['tests/**/*'], except: ['tests/fixtures/**'], ...TEST_BUDGETS },
+    ],
+    places: PLACES,
+  },
+  cssModules: {
+    styles: STYLED.map((dir) => `${dir}/**/*.module.css`),
+    code: STYLED.map((dir) => `${dir}/**/*.{ts,tsx}`),
+  },
+  coverage: {
+    files: [
+      'src/**/*.{ts,tsx}',
+      'bin/**/*.js',
+      'packages/*/src/**/*.{ts,tsx,js}',
+      'packages/ui/{jsx,drag,draw,page,picture}/**/*.{ts,tsx}',
+    ],
+    // bun test では数えられないもの。
+    // - bin/cli.js: npm の入口。bun を探して src/cli.ts を起こすだけで、Node で動く（tests/install.ts が試す）
+    // - packages/addon-a11y/src/index.ts: runAxe（src/run.ts。数えている）を渡すだけの 1 行
+    // - runtime.*・iconNames.library.ts: フレームワークごとに違う数行の名前。固めた形の試験（各パッケージの tests/）が、
+    //   カバレッジの届かない Chrome か別のプロセスで動かす
+    except: [
+      'bin/cli.js',
+      'packages/addon-a11y/src/index.ts',
+      'packages/{charts,pdf,model,code,office,street-map,diagram,icons,maps,markdown}/src/runtime.{hono,preact,react}.ts',
+      'packages/ui/jsx/iconNames.library.ts',
+      'packages/ui/jsx/runtime.{hono,preact,react}.ts',
+    ],
+  },
+  move: { aliases: { '#internal/': 'src/' }, except: ['vendor/**'] },
+} satisfies DevToolsConfig;

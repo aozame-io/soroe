@@ -12,7 +12,7 @@ linker = "hoisted"
 # ブラウザで動くところ（manager の画面・preview の実行時・レンダラー・play の道具）も
 # happy-dom の上で bun test から数える（tests/dom.ts）。外すのは試験と例だけ。
 # bun test は「読み込まれたファイル」しか数えないので、どの試験からも読まれていない src のファイルは
-# scripts/coverageCheck.ts が lcov と突き合わせて落とす（数えられていない＝ 0% と同じ扱い）。
+# `dev-tools coverage`（npm の @aozame/dev-tools）が lcov と突き合わせて落とす（数えられていない＝ 0% と同じ扱い）。
 coverageThreshold = { lines = 0.9, functions = 0.9 }
 coverageSkipTestFiles = true
 # 例のカタログの試験（examples/*/stories.test.ts）は、例ごとの tsconfig・bunfig で回す（mise run test:examples）。
