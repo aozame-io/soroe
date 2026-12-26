@@ -29,7 +29,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 - **`packages/*` の `peerDependencies` の `@soroe/soroe` に、出す版が入っていなくても落ちる**。semver の範囲はプレリリースを自動では含まない（`>=0.0.1` に `0.1.0-alpha.1` は入らず、npm が ERESOLVE で落ちる）ので、`>=0.0.1 || >=0.1.0-0` のように足す
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
-- `private: true` のパッケージは出さない（`mise run release:version` は、出さないパッケージの `version` も本体と一緒に上げる）。ただし `publishConfig.directory` があれば、`packages/<名前>/pack.ts` が作ったそのフォルダを出す（組み立ててから出すパッケージのため。いまは無い）
+- `private: true` のパッケージは出さない（`mise run release:version` は、出さないパッケージの `version` も本体と一緒に上げる）
 - `@soroe/ui` と `@soroe/icons` は、もうここから出さない。続きは Najimu（<https://github.com/aozame-io/najimu>）が `@najimu/*` として出す。`packages/ui` と `packages/icons` は本体の画面の部品で、`@soroe/soroe` の中に入る
 - ソースを出すパッケージ（本体とアドオン）には、型の宣言（`.d.ts`）も入れる。動かすのは `.ts` のままで、公開する package.json の `exports` に `types` だけを足す。使う側の `tsc` が Soroe のソースを使う側の tsconfig で検査して、Soroe の中のエラーを出さないようにするため。宣言は `mise run declarations` が各パッケージの `dts/`（コミットしない）に作り、公開のときに `scripts/publishManifest.ts` が package.json を書き換える。リポジトリの package.json は `.ts` を指したままにする。公開する形を使う側の `tsc` で確かめるのは `mise run test:types`。入口（`exports`）の型からたどれない宣言は配らない（実装が使うだけのファイルの分。小さいファイルの数が、npm で入れる時間とディスクを増やすため）。配る大きさの上限は `mise run test:budget`（tests/budget.json）が見る
 - 名前がまだ npm に無いパッケージが 1 つでもあれば、版を上げる PR の検査と Release が落ちて、どのパッケージも出さない（下の「パッケージを足すとき」）
@@ -173,7 +173,7 @@ npm の org `soroe` に入っていて、2FA を有効にしたアカウント�
 
 npm は最初に出した版に `latest` を付けるので、名前を作った直後の `latest` は中身の無い版を指す。正式版がまだ無いパッケージでは、Release がプレリリースを出すたびに `latest` もその版に寄せる。
 
-リポジトリの側では、`packages/` に足して `version` を本体とそろえ、上の表に足す。組み立てたフォルダを出すパッケージは、`packages/<名前>/pack.ts <出力先>` でそのフォルダを作れるようにし、package.json に `"private": true` と `"publishConfig": { "directory": "../../dist/<名前>" }` を書く（`packages/ui` と同じ）。ほかに足す設定は無い。
+リポジトリの側では、`packages/` に足して `version` を本体とそろえ、上の表に足す。ほかに足す設定は無い。
 
 ## うまくいかないとき
 

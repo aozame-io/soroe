@@ -136,11 +136,6 @@ jobs:
           # 非公開リポジトリでは provenance を付けない（npm が受け付けない）
           REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
-          # pack.ts のあるパッケージは、作ったフォルダ（dist/<フォルダ名>）を出す
-          for pack in packages/*/pack.ts; do
-            dir=${pack%/pack.ts}
-            bun "$pack" "dist/${dir##*/}"
-          done
           # ソースを出すパッケージ（本体とアドオン）に入れる型の宣言（dts/）。publish が package.json の exports に足す
           bun scripts/declarations.ts
           bun scripts/release.ts publish

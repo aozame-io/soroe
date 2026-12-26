@@ -33,7 +33,6 @@ import {
   NPM,
   packages,
   packagesAligned,
-  publishDir,
   publishedVersions,
   registryStatus,
   syncSourceVersion,
@@ -191,7 +190,7 @@ async function publishAll(): Promise<boolean> {
   if (!(await check()) || !(await stepPublished())) return false;
   // 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも出さない）
   const dirs = await packages();
-  if (!(await filesPresent(await Promise.all(dirs.map(publishDir))))) return false;
+  if (!(await filesPresent(dirs))) return false;
   // --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
   // npm は非公開リポジトリからの provenance を受け付けず、付けると公開ごと落ちるので、公開リポジトリのときだけ付ける
   // （REPO_PRIVATE は release.yml が渡す。Trusted Publishing なら公開リポジトリでは付けなくても自動で付く）
@@ -203,18 +202,16 @@ async function publishAll(): Promise<boolean> {
       console.log(`${pkg.name}@${pkg.version} は公開済み`);
       continue;
     }
-    // ソースを出すパッケージは、この作業ツリーの写しの package.json を公開用に書き換える：exports に型の宣言（dts/）を
+    // この作業ツリーの写しの package.json を公開用に書き換える：exports に型の宣言（dts/）を
     // 足し、開発用の workspaces を外す（scripts/publishManifest.ts。宣言が無ければここで止まる）。
-    // 作ったフォルダを出すもの（ui・icons）の package.json は、pack.ts がもう公開用に書いている
-    if (pkg.output === undefined)
-      await writeFile(
-        join(dir, 'package.json'),
-        `${JSON.stringify(await publishManifestOf(dir), null, 2)}\n`,
-      );
+    await writeFile(
+      join(dir, 'package.json'),
+      `${JSON.stringify(await publishManifestOf(dir), null, 2)}\n`,
+    );
     // --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     // --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
     await Bun.$`npx --yes ${NPM} publish --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`.cwd(
-      await publishDir(dir),
+      dir,
     );
   }
   return true;

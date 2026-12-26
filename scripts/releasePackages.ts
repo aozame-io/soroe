@@ -14,8 +14,6 @@ export type Manifest = {
   files: string[];
   /** peerDependencies（名前 → 範囲） */
   peers: Record<string, string>;
-  /** npm に出すフォルダ。ふつうは package.json の場所、publishConfig.directory があればそこ（作ってから出すもの） */
-  output: string | undefined;
   /** package.json の中身そのまま（書き戻すとき用） */
   raw: Record<string, unknown>;
 };
@@ -46,7 +44,6 @@ function parseManifest(text: string, where: string): Manifest {
     private: raw['private'] === true,
     files,
     peers: stringEntries(raw['peerDependencies']),
-    output: stringEntries(raw['publishConfig'])['directory'],
     raw,
   };
 }
@@ -67,13 +64,13 @@ async function workspaceDirs(): Promise<string[]> {
   return dirs.filter((_dir, i) => there[i] === true);
 }
 
-/** 公開するパッケージのディレクトリ。本体（.）を先頭に、packages/* のうち private でないものと、作ったフォルダを出すもの */
+/** 公開するパッケージのディレクトリ。本体（.）を先頭に、packages/* のうち private でないもの */
 export async function packages(): Promise<string[]> {
   const dirs = await workspaceDirs();
   const found = await Promise.all(
     dirs.map(async (dir) => {
       const pkg = await manifest(dir);
-      return pkg.private && pkg.output === undefined ? undefined : dir;
+      return pkg.private ? undefined : dir;
     }),
   );
   return ['.', ...found.filter((d) => d !== undefined)];
@@ -85,12 +82,6 @@ export async function packages(): Promise<string[]> {
  */
 export async function versioned(): Promise<string[]> {
   return ['.', ...(await workspaceDirs())];
-}
-
-/** そのパッケージの、npm に出すフォルダ */
-export async function publishDir(dir: string): Promise<string> {
-  const { output } = await manifest(dir);
-  return output === undefined ? dir : join(dir, output);
 }
 
 /** GitHub Actions の注釈つきのエラー（手元ではそのまま読める） */
