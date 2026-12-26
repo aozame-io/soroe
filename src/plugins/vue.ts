@@ -60,7 +60,6 @@ const SFC_FS = {
     }
   },
 };
-type TypeScript = ReturnType<Parameters<typeof registerTS>[0]>;
 type SfcFs = typeof SFC_FS;
 
 /** Project files the compiler read so far: its type cache is dropped for them before a recorded compile. */
@@ -119,8 +118,8 @@ function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: s
       {},
       { get: (_target, key): unknown => Reflect.get(typescriptApi(load, path), key) },
     );
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- typescript そのものとして使われる Proxy
-    compiler.registerTS(() => lazy as TypeScript);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- typescript そのものとして使われる Proxy（その型は、typescript が無いと読めない）
+    compiler.registerTS(() => lazy as never);
     typescriptRegistered = true;
   } catch {
     // not installed (yet): looked up again for the next file

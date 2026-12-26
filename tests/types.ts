@@ -7,14 +7,16 @@
  * ソースを「使う側の tsconfig」で検査し、`lib` が ES2022 のふつうの React のプロジェクトで、Soroe の中のエラーが
  * 35 件出ていた。いまは型の宣言（scripts/declarations.ts）を一緒に配る。ここで見るのは次の 2 つ。
  *   1. プロジェクトごとの tsconfig（フレームワークの雛形が書くもの）で、`tsc` のエラーが 0 件
- *      （TypeScript 7 と 6 の両方で。下の COMPILERS）
+ *      （TypeScript 7 と 6 の両方で）
  *   2. `tsc` が Soroe のパッケージから読んだファイルが、宣言（.d.ts）だけ。ソースを 1 つでも読んでいたら落とす。
  *      いまエラーが出ていなくても、使う側の設定しだいで出るため
  *
  * プロジェクトは tests/fixtures/typecheck/<名前>。package.json に書いた依存のうち、@soroe/* は公開するのと同じ形の
- * tarball を広げて置き、ほかはこのリポジトリの node_modules を指す（ネットワークを使わない）。
+ * tarball を広げて置き、ほかはこのリポジトリの node_modules を指す。typescript はリポジトリの依存に無いので、
+ * 試験だけの置き場所に npm から入れる（tests/repo/compilers.ts。ネットワークを使うのは最初の 1 回）。
  * 書いていないパッケージは置かないので、Vue を入れていない React のプロジェクト、という形もそのまま試せる。
- * 最後の all-declarations は、どのプロジェクトも読まない入口の分まで、宣言の全部を見る（下の everything）。
+ * all-declarations は、どのプロジェクトも読まない入口の分まで、宣言の全部を見る（下の everything）。
+ * Vue の部品が、使う側の typescript でパッケージの型を読めるかも見る（tests/repo/vueTypes.ts）。
  */
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -24,17 +26,10 @@ import { declarations } from '../scripts/declarations';
 import { isRecord, TYPES_DIR } from '../scripts/publishManifest';
 import { manifest, packages } from '../scripts/releasePackages';
 import { packed } from './packed';
+import { compilers, type Compiler } from './repo/compilers';
+import { vueProblems } from './repo/vueTypes';
 
 const root = resolve(import.meta.dir, '..');
-/**
- * 使う側が入れている `tsc`。7 は Go で書き直された別の実装で、6 から上げていない人も多いので、両方で見る。
- * リポジトリの `typescript` が 6 の別名なのは、`typescript` を import する道具（dts-bundle-generator・
- * typescript-eslint・Vue）が 7 では動かないため（.github/dependabot.yml）
- */
-const COMPILERS = [
-  ['tsc 7', join(root, 'node_modules/@typescript/native/bin/tsc')],
-  ['tsc 6', join(root, 'node_modules/typescript/bin/tsc6')],
-] as const;
 // scripts/ の道具は、リポジトリの先頭からの相対パスで読む
 process.chdir(root);
 
@@ -55,6 +50,7 @@ async function dependencyNames(dir: string, dev: boolean): Promise<string[]> {
   return [...pick('dependencies'), ...(dev ? pick('devDependencies') : [])];
 }
 
+const typescripts = await compilers();
 const work = await mkdtemp(join(tmpdir(), 'soroe-types-'));
 
 // --- 公開する形の tarball ------------------------------------------------------------
@@ -73,6 +69,11 @@ console.log(
 );
 
 // --- プロジェクトを作る ---------------------------------------------------------------
+/** リポジトリにあるもの。typescript は無いので、入れた 6 を指す */
+const sourceOf = (name: string): string =>
+  (name === 'typescript' ? typescripts.find(({ label }) => label === 'tsc 6')?.dir : undefined) ??
+  join(root, 'node_modules', name);
+
 /** node_modules に 1 つ置く。@soroe/* は tarball を広げ（その依存も置く）、ほかはリポジトリのものを指す */
 async function install(project: string, name: string, placed: Set<string>): Promise<void> {
   if (placed.has(name)) return;
@@ -81,7 +82,7 @@ async function install(project: string, name: string, placed: Set<string>): Prom
   await mkdir(dirname(to), { recursive: true });
   const tarball = tarballs.get(name);
   if (tarball === undefined) {
-    const from = join(root, 'node_modules', name);
+    const from = sourceOf(name);
     if (!(await Bun.file(join(from, 'package.json')).exists()))
       throw new Error(`${name} がこのリポジトリの node_modules に無い`);
     await symlink(from, to);
@@ -160,15 +161,14 @@ async function check(name: string): Promise<string[]> {
   const wantedPackages = await dependencyNames(project, true);
   await Promise.all(wantedPackages.map((dependency) => install(project, dependency, placed)));
   const found = await Promise.all(
-    COMPILERS.map(([label, bin]) => checkWith(label, bin, name, project)),
+    typescripts.map((compiler) => checkWith(compiler, name, project)),
   );
   return found.flat();
 }
 
 /** 作ったプロジェクトを、1 つの tsc で確かめる */
 async function checkWith(
-  label: string,
-  bin: string,
+  { label, dir }: Compiler,
   name: string,
   project: string,
 ): Promise<string[]> {
@@ -176,7 +176,7 @@ async function checkWith(
   // （CI で 526 個のうち 387 個で切れ、切れた行が「宣言ではないファイル」に見えた）
   const listed = join(project, `${label.replace(' ', '-')}-output.txt`);
   const tsc = Bun.spawn(
-    [process.execPath, bin, '-p', project, '--listFiles', '--pretty', 'false'],
+    [process.execPath, join(dir, 'bin/tsc'), '-p', project, '--listFiles', '--pretty', 'false'],
     { cwd: project, stdout: Bun.file(listed), stderr: 'pipe' },
   );
   const code = await tsc.exited;
@@ -199,7 +199,18 @@ async function checkWith(
   return problems.map((problem) => `${name}（${label}）: ${problem}`);
 }
 
-const checked = await Promise.all(projects.map(check));
+/** Vue の部品が、この typescript でパッケージの型を読めるか */
+async function checkVue(compiler: Compiler): Promise<string[]> {
+  const problems = await vueProblems(compiler);
+  const name = `defineProps（${compiler.label} の typescript）`;
+  console.log(`${problems.length === 0 ? 'ok  ' : 'FAIL'} ${name}`);
+  return problems.map((problem) => `${name}: ${problem}`);
+}
+
+const checked = await Promise.all([
+  ...projects.map(check),
+  ...(wanted.length === 0 || wanted.includes('vue') ? typescripts.map(checkVue) : []),
+]);
 const problems = checked.flat();
 await rm(work, { recursive: true, force: true });
 if (problems.length > 0) {

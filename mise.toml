@@ -17,8 +17,6 @@ experimental = true
 # 中身が変わり、手元と CI で違うものが動いていても気づけない。
 # bun は package.json の `packageManager` と必ず同じ版にする。
 bun = "1.5.0"
-# npm / pnpm / yarn で入れた人の手元では bin/cli.js（起動シム）が Node で動く。それを確かめるため（test:install）
-node = "26.15.1"
 # コミットに鍵が混ざるのを止める（secrets* タスク）
 gitleaks = "8.30.1"
 # 依存の既知の脆弱性を調べる（audit タスク）
@@ -268,7 +266,7 @@ depends = ["setup"]
 run = "bunx --bun knip --treat-config-hints-as-errors"
 
 [tasks.typecheck]
-description = "型チェック（bun check。tsc は、型の宣言を作る declarations と、それを使う側として見る test:types だけが使う）"
+description = "型チェック（bun check。tsc は、公開した型を使う側として見る test:types だけが使い、そのときだけ npm から入れる）"
 depends = ["setup"]
 # hono/jsx と Preact の例は JSX の変換先が違い、packages/diagram は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
@@ -493,7 +491,7 @@ depends = ["setup"]
 run = "bun scripts/prRisk.ts"
 
 [tasks."test:install"]
-description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
+description = "公開するのと同じ形の tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる。パソコンに入っている Node と npm を使う"
 depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
 run = "bun tests/install.ts"

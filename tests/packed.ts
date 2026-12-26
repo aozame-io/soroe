@@ -1,5 +1,5 @@
 /**
- * 公開するのと同じ形の tarball を作る（tests/install.ts と tests/types.ts）。
+ * 公開するのと同じ形の tarball を作る（tests/install.ts と tests/types.ts）。公開は npm がするので、ここも npm で包む。
  * リポジトリの package.json をそのまま `npm pack` すると、公開のときに書き換える所（scripts/publishManifest.ts）が抜けたものを試すことになる。
  */
 import { basename, join, resolve } from 'node:path';

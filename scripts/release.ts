@@ -30,6 +30,7 @@ import {
   filesPresent,
   mainVersion,
   manifest,
+  NPM,
   packages,
   packagesAligned,
   publishDir,
@@ -130,13 +131,6 @@ async function stepPublished(): Promise<boolean> {
   return published.includes(version) || follows(published);
 }
 
-/** npm version は package.json の書式を保ったまま version だけを書き換える（タグは Actions が打つ） */
-async function npmVersion(args: string[], cwd: string): Promise<void> {
-  await Bun.$`npm version ${args} --no-git-tag-version --ignore-scripts --no-workspaces-update`
-    .cwd(cwd)
-    .quiet();
-}
-
 async function bump(how: string | undefined): Promise<number> {
   if (how === undefined || how === '') {
     console.error('上げ方（patch / beta / x.y.z など）を渡す');
@@ -150,9 +144,12 @@ async function bump(how: string | undefined): Promise<number> {
     console.error(`${how} で上げられる版が無い（決まりは docs/RELEASE.md の「版の上げ方」）`);
     return 2;
   }
-  // oxlint-disable-next-line no-restricted-syntax -- `npm version` を 1 つずつ動かす。落ちたら、そこから先の版を書き換えない
+  // oxlint-disable-next-line no-restricted-syntax -- 1 つずつ書き換える。落ちたら、そこから先の版を書き換えない
   for (const dir of await versioned()) {
-    await npmVersion([next, '--allow-same-version'], dir);
+    // package.json の書式を保ったまま、version だけを書き換える（タグは Actions が打つ）
+    await Bun.$`bun pm version ${next} --no-git-tag-version --ignore-scripts --allow-same-version`
+      .cwd(dir)
+      .quiet();
     await syncSourceVersion(dir, next);
   }
   // bun.lock も workspaces の版を持っているので書き直す（CI は --frozen-lockfile で食い違いを落とす）
@@ -216,7 +213,7 @@ async function publishAll(): Promise<boolean> {
       );
     // --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     // --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
-    await Bun.$`npm publish --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`.cwd(
+    await Bun.$`npx --yes ${NPM} publish --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`.cwd(
       await publishDir(dir),
     );
   }
@@ -238,7 +235,7 @@ async function retag(): Promise<boolean> {
     for (const tag of moved) {
       console.log(`${name}: ${tag} を ${version} に寄せる`);
       // Trusted Publishing では、信頼の設定で「npm dist-tag を許可」にしておく（npm 11.21.0 以上）
-      await Bun.$`npm dist-tag add ${`${name}@${version}`} ${tag}`;
+      await Bun.$`npx --yes ${NPM} dist-tag add ${`${name}@${version}`} ${tag}`;
     }
   }
   return true;

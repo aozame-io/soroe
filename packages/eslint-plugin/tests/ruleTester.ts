@@ -4,10 +4,10 @@
  */
 import { describe, it } from 'bun:test';
 
-import parser from '@typescript-eslint/parser';
 import { type Rule, RuleTester } from 'eslint';
 
 import type { Rule as OwnRule } from '../src/types';
+import { parser } from './parser';
 
 RuleTester.describe = describe;
 RuleTester.it = it;

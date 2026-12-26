@@ -240,6 +240,12 @@ export async function distTags(name: string): Promise<Record<string, string>> {
   return stringEntries(tags);
 }
 
+/**
+ * 公開に使う npm。Trusted Publishing には 11.5.1 以上、dist-tag を寄せるには 11.21.0 以上が要り、ランナーの npm は 10 なので、
+ * npx で版を決めて使う（動かす Node はランナーのもの）。Dependabot はここを読まないので、版は手で上げる
+ */
+export const NPM = 'npm@11.21.3';
+
 /** ソースに版を書いているパッケージ（ESLint プラグインの meta。JSON の import を避けて直書きしている）も合わせる */
 export async function syncSourceVersion(dir: string, next: string): Promise<void> {
   const file = Bun.file(join(dir, 'src/index.js'));

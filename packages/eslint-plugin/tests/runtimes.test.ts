@@ -7,10 +7,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import parser from '@typescript-eslint/parser';
 import { ESLint } from 'eslint';
 
 import { configs } from '../src/index';
+import { parser } from './parser';
 
 const PLUGIN = resolve(import.meta.dir, '../src/index.js');
 const OXLINT = (() => {

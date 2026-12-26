@@ -19,11 +19,6 @@
       "count": 1
     }
   },
-  "packages/diagram/pack.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "packages/diagram/src/canvas/geometry.ts": {
     "no-restricted-syntax": {
       "count": 1

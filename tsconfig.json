@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  // 型チェックは `bun check`（`mise run typecheck`）。TypeScript 本体（tsc）は、公開物に入れる型の宣言を作るとき
-  // （scripts/declarations.ts）と、それを使う側として検査するとき（tests/types.ts）だけ使う。
+  // 型チェックは `bun check`（`mise run typecheck`）。公開物に入れる型の宣言も Bun が作り、
+  // TypeScript 本体（tsc）は、それを使う側として検査するとき（tests/types.ts）だけ使う。
   // 厳しさは npm の @aozame/dev-tools（ほかのリポジトリと共通）。ここにはこのリポジトリだけのことを書く
   "extends": "@aozame/dev-tools/tsconfig.json",
   "compilerOptions": {
