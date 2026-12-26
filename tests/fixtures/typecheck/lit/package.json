@@ -6,7 +6,6 @@
     "lit": "*"
   },
   "devDependencies": {
-    "typescript": "*",
     "@soroe/soroe": "*"
   }
 }

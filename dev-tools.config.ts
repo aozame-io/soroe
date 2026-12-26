@@ -257,5 +257,44 @@ export default {
       'packages/ui/jsx/runtime.{hono,preact,react}.ts',
     ],
   },
+  // ほかのリポジトリと同じ決まり（`mise run lint:conventions`）。`except` は、理由の無いものを足さない
+  conventions: {
+    ruleTests: [
+      {
+        files: ['packages/eslint-plugin/src/rules/*.js'],
+        tests: ['packages/eslint-plugin/tests/*.test.ts'],
+      },
+    ],
+    except: [
+      {
+        rule: 'dependencies',
+        file: 'packages/eslint-plugin/package.json',
+        name: 'eslint',
+        why: 'ESLint のプラグインを配っているので、本物の ESLint で動くかを試験する。このリポジトリの lint には使わない',
+      },
+      {
+        rule: 'dependencies',
+        file: 'packages/eslint-plugin/package.json',
+        name: 'oxlint',
+        why: '同じプラグインが oxlint の jsPlugins でも動くかを試験する。このリポジトリの lint には使わない',
+      },
+      {
+        rule: 'dependencies',
+        file: 'tests/fixtures/typecheck/react/package.json',
+        name: 'eslint',
+        why: 'プラグインを入れた人の eslint.config.ts が型検査を通るかを見るための、使う側の例',
+      },
+      {
+        rule: 'lint',
+        file: 'tests/fixtures/typecheck/react/eslint.config.ts',
+        why: 'プラグインを入れた人の eslint.config.ts が型検査を通るかを見るための、使う側の例',
+      },
+      {
+        rule: 'loops',
+        file: 'oxlint-suppressions.json',
+        why: '残りは図のエディターとグラフ。別のリポジトリに移ったので、ここでは書き換えない。数は減らすだけで、増やさない',
+      },
+    ],
+  },
   move: { aliases: { '#internal/': 'src/' }, except: ['vendor/**'] },
 } satisfies DevToolsConfig;
