@@ -23,13 +23,13 @@ import { followCatalogLinks } from './docsLinks';
 import { docsTheme } from './docsTheme';
 import { forwardShortcuts, mustFind, setFeatures } from './dom';
 import { withFrameArgs } from './embedded/frameArgs';
+import { servePage } from './embedded/frameSize';
 import { frameUrl } from './embedded/storyFrames';
 import { storyParts } from './embedded/storyParts';
 import { installHighlights } from './highlights';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
-import { shareScroll } from './scroll';
 import { followStoryUpdates, reloadedFor } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { unhandledDuring } from './unhandledErrors';
@@ -74,7 +74,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
-  if (embedded) shareScroll(globalThis.parent);
+  if (embedded) servePage(globalThis.parent);
   // Globals that a story changes itself; `test` puts them back before the next story, as it does a mode's
   const modeKeys = new Set<string>();
   const recorder = createRecorder();
