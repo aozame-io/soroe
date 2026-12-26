@@ -56,7 +56,7 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 
 > [!NOTE]
 > Soroe is young and can change from one release to the next. This
-> documentation describes 0.1.0-alpha.9, a pre-release: install `@soroe/soroe@alpha` to use
+> documentation describes 0.1.0-alpha.10, a pre-release: install `@soroe/soroe@alpha` to use
 > everything in it. The commands above install 0.0.5. [What's new](docs/whats-new.md) lists what each adds.
 
 ## Write a story
