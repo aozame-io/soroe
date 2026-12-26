@@ -1,12 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** The device's tools in the size bar, and what is dragged to turn it. */
-import { useLayoutEffect, useRef } from '#preact';
 import { type DeviceAngle, deviceAngleId, deviceAngles } from '#ui/devices';
 import { AngleIcon, DevicesIcon, Rotate3dIcon } from '#ui/icons';
-import { ToolButton, ToolSelect, TurnPad } from '#ui/jsx';
+import { ToolButton, ToolSelect, TurnPad, UiProvider } from '#ui/jsx';
 
-import { t } from '../../i18n';
+import { currentLocale, t } from '../../i18n';
 import { isFront } from '../canvas/deviceFrame';
 import { Icon } from '../icon';
 
@@ -79,20 +78,16 @@ type DeviceTurnPadProps = Pick<DeviceToolsProps, 'angle' | 'onAngle'>;
 
 /** Lies over the device while it is turned by hand. */
 export function DeviceTurnPad({ angle, onAngle }: DeviceTurnPadProps) {
-  const ref = useRef<HTMLSpanElement>(null);
-  // Najimu takes its words from a `UiProvider`, which would set the theme of the whole page as well
-  useLayoutEffect(() => {
-    const pad = ref.current?.firstElementChild;
-    pad?.setAttribute('aria-label', t('Turn the device'));
-    pad?.setAttribute('aria-valuetext', angleText(angle));
-    pad?.setAttribute(
-      'title',
-      t('Drag or use the arrow keys to turn, double-click or Home for the front'),
-    );
-  });
+  const locale = currentLocale();
+  const words = {
+    turnDevice: () => t('Turn the device'),
+    turnDeviceHow: t('Drag or use the arrow keys to turn, double-click or Home for the front'),
+    deviceAngle: (x: number, y: number) => angleText({ x, y }),
+  };
+  // The theme is Soroe's own, so the provider brings only the words
   return (
-    <span ref={ref} class={s['turn']}>
+    <UiProvider page={false} styles={false} locale={locale} words={{ [locale]: words }}>
       <TurnPad className={s['turn-pad']} angle={angle} onAngle={onAngle} />
-    </span>
+    </UiProvider>
   );
 }

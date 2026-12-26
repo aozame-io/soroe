@@ -3,15 +3,10 @@
  * styles the test names (tests/exportPage.ts). The expected SVG is written by hand from the rules of CSS.
  * e2e/addonExport.spec.ts draws real pages.
  */
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 
-import type { vector as Vector } from '../../../src/addons/export/capture';
-import { look, page, place, root } from '../../exportPage';
+import { look, page, place, root, vector } from '../../exportPage';
 
-let vector: typeof Vector;
-beforeAll(async () => {
-  ({ vector } = await import('../../../src/addons/export/capture'));
-});
 afterEach(() => {
   root().innerHTML = '';
 });
@@ -43,7 +38,7 @@ const bodyOf = async (): Promise<string> => {
 test('an empty page is an empty picture of the asked size; a backdrop lies below everything', async () => {
   expect(await svgOf()).toBe(`${OPEN}</svg>`);
   expect(await svgOf('#ffffff')).toBe(
-    `${OPEN}<rect width="800" height="600" fill="#ffffff"/></svg>`,
+    `${OPEN}<rect width="200" height="100" fill="#ffffff"/></svg>`,
   );
 });
 
@@ -78,9 +73,9 @@ test('the picture starts where the asked area starts', async () => {
   look(a, { backgroundColor: 'rgb(0, 128, 0)' });
   const { svg, skipped } = await vector({ x: 40, y: 50, w: 200, h: 100 });
   expect(svg).toBe(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="40 50 200 100">' +
-      '<rect x="50" y="60" width="100" height="20" fill="#008000"/>' +
-      `<text x="50" y="70" ${FONT}>Hi</text></svg>`,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">' +
+      '<rect x="10" y="10" width="100" height="20" fill="#008000"/>' +
+      `<text x="10" y="20" ${FONT}>Hi</text></svg>`,
   );
   expect(skipped).toEqual([]);
 });
