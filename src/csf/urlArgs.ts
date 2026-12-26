@@ -7,13 +7,22 @@
  *
  * Nested values use dots (`obj.key:v`) and brackets (`list[0]:v`). Only "safe" values are kept,
  * like Storybook: keys and strings of letters, digits, space, `_` and `-`, numbers, booleans,
- * null / undefined, dates, hex and rgb / hsl colors.
+ * null / undefined, dates, hex and rgb / hsl colors. Unlike Storybook, strings may be in any language
+ * (`TEXT`).
  */
 import { isPlainObject } from '../guards';
 
 type Plain = Record<string, unknown>;
 
 const VALIDATION = /^[a-zA-Z0-9 _-]*$/u;
+/**
+ * Letters, accents and digits of every script, and the punctuation of Chinese and Japanese sentences.
+ * Anyone can write a URL, and a story may put its args into HTML, a link or a style. All that ends a
+ * text there, or starts something else (`<`, `"`, `:`, `;`, `&`, `/`...), is ASCII, so ASCII stays as
+ * narrow as in Storybook and other scripts are harmless. Left out as well: full-width forms of those
+ * (`＜` is `<` once a program folds it), invisible characters, and those that turn the text around.
+ */
+const TEXT = /^[\p{L}\p{M}\p{N} _\-\u3000、。，．・「」『』【】〜～…！？（）]*$/u;
 const NUMBER = /^-?[0-9]+(?:\.[0-9]+)?$/u;
 /** 1e+21 and 1.5e-7, as JavaScript writes very large and very small numbers. */
 const EXPONENT = /^-?[0-9](?:\.[0-9]+)?e[+-][0-9]+$/u;
@@ -26,7 +35,7 @@ function validate(key: string, value: unknown): boolean {
   if (value === null || value === undefined || value instanceof Date) return true;
   if (typeof value === 'number' || typeof value === 'boolean') return true;
   if (typeof value === 'string')
-    return VALIDATION.test(value) || NUMBER.test(value) || HEX.test(value) || COLOR.test(value);
+    return TEXT.test(value) || NUMBER.test(value) || HEX.test(value) || COLOR.test(value);
   if (Array.isArray(value)) return value.every((v) => validate(key, v));
   if (isPlainObject(value)) return Object.entries(value).every(([k, v]) => validate(k, v));
   return false;

@@ -145,7 +145,10 @@ Storybook, so a link reproduces what you see: `?path=/story/components-button--p
 Booleans are `!true` / `!false`, `!null` and `!undefined` are those values, colors are
 `!hex(f00)`, and nested values use `obj.key:value` and `list[0]:value`. For safety, only simple
 values are read back from a URL: letters, digits, spaces, `-` and `_`, numbers, booleans, dates and
-colors.
+colors. Letters can be of any language, with the punctuation of Chinese and Japanese (`label:カートに入れる`;
+_after 0.1.0-alpha.9_).
+
+**Differs from Storybook:** Storybook reads back only the letters A to Z.
 
 A value from a URL gets the type in `argTypes`, or the type of the story's own value: `label:2026` is
 the text `'2026'` when `label` is a string.

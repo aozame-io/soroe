@@ -140,7 +140,9 @@ export const WithStar: StoryObj<Args> = { args: { icon: 'star' } };
 修改过的 args 以与 Storybook 相同的 `key:value;key:value` 格式存放在 `args` 查询参数中，因此链接可以重现你看到的画面：
 `?path=/story/components-button--primary&args=label:Hello;primary:!false`。布尔值写作 `!true` / `!false`，`!null` 和 `!undefined`
 表示对应的值，颜色写作 `!hex(f00)`，嵌套值使用 `obj.key:value` 和 `list[0]:value`。出于安全考虑，只会从 URL 读回简单的值：字母、数字、
-空格、`-` 和 `_`、数值、布尔值、日期和颜色。
+空格、`-` 和 `_`、数值、布尔值、日期和颜色。字母可以是任何语言的文字，也包括中文和日文的标点（例如 `label:カートに入れる`；_0.1.0-alpha.9 之后_）。
+
+**与 Storybook 的区别**：Storybook 只读回 A 到 Z 的字母。
 
 从 URL 读取的值会转换为 `argTypes` 中的类型；没有声明类型时，则使用故事自身的值的类型。如果 `label` 是字符串，
 `label:2026` 就是文本 `'2026'`。
@@ -150,4 +152,4 @@ export const WithStar: StoryObj<Args> = { args: { icon: 'star' } };
 `onClick` 之类的函数应当是间谍函数：用 `@soroe/soroe/test` 的 `fn()` 创建。对它们的调用会列在“[操作](../essentials/actions.md)”面板中，
 并可以在 [play 函数](./play-function.md)中断言。间谍函数在每次渲染之间重置。
 
-<!-- translated from: 15a5249ff29f -->
+<!-- translated from: 1c17009b844f -->
