@@ -7,8 +7,8 @@
 # Pages は 1 回のデプロイで全体が入れ替わるので、毎回全チャンネルを作る。
 # ギャラリーの公開プロジェクトのカタログ（site/gallery.ts）は版に分けず、/catalogs/ に 1 つだけ置く。よそのコードを入れて
 # ビルドするので、ジョブを分ける。
-# 開発レポート（scripts/devReport.ts。PR・CI・リリースの数字）は /dev-report/ に 1 つだけ置く。作れなかったときは、
-# レポート抜きでサイトを出す。
+# 開発レポート（PR・CI・リリースの数字。Sodatsu で作る。設定は sodatsu.config.ts）は /dev-report/ に 1 つだけ置く。
+# 作れなかったときは、レポート抜きでサイトを出す。
 # main に入ったときと、Release がタグを打った後（release.yml の site ジョブが起動する）と、開発レポートを新しくするために
 # 毎朝 7 時（日本時間）に動く。
 # PR では出さない。壊れていないかは CI の `mise run site:build` が見る。
@@ -34,8 +34,7 @@ on:
       - 'scripts/siteCatalogs.ts'
       - 'bun.lock'
       - 'mise.toml'
-      - 'scripts/devReport.ts'
-      - 'scripts/devReport/**'
+      - 'sodatsu.config.ts'
       - '.github/workflows/site.yml'
   schedule:
     - cron: '0 22 * * *'
@@ -89,6 +88,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # すぐ書き直された行を、git の履歴から数えるので全部取る
+          fetch-depth: 0
+      # まだ npm に無いので、版をコミットで決めて取ってくる。npm に出たら、devDependencies に替える
+      - name: Sodatsu（レポートを作る道具）を取ってくる
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: aozame-io/sodatsu
+          ref: d4cf9e4c7acd7cdaccd931aeb486902af90a2c89
+          path: .sodatsu
+          persist-credentials: false
       - name: mise（ツールと依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -98,25 +107,26 @@ jobs:
           cache: false
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      # 閉じた PR の数字（GitHub の API の答えの控え。JSON）だけは、前の実行の分を使う。PR ごとに 2 回 API を呼ぶので、
-      # 控えが無いと、このトークンの 1 時間 1,000 回の上限を越える。入るのは数字だけで、実行するものは入らない
-      - name: 閉じた PR の控えを戻す
+      - name: Sodatsu の依存関係
+        run: bun install --cwd .sodatsu --frozen-lockfile --production
+      # GitHub の API の答えの控え（閉じた PR、終わった CI のジョブなど。JSON）だけは、前の実行の分を使う。毎回全部を
+      # 読み直すと、このトークンの 1 時間 1,000 回の上限に近づく。入るのは数字だけで、実行するものは入らない
+      - name: 控えを戻す
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .dev-report-cache
-          key: dev-report-${{ github.run_id }}
-          restore-keys: dev-report-
+          path: .sodatsu-cache
+          key: sodatsu-${{ github.run_id }}
+          restore-keys: sodatsu-
       - name: レポートを作る（GitHub の API を読む）
-        run: mise run report:dev -- --clone . --out site/.vitepress/dev-report --cache .dev-report-cache
+        run: bun .sodatsu/src/cli.ts build --clone . --out site/.vitepress/dev-report --cache .sodatsu-cache
         env:
           GH_TOKEN: ${{ github.token }}
       - name: 控えを残す（上限で止まっても、読めた分は次に使う）
         if: ${{ always() }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .dev-report-cache
-          key: dev-report-${{ github.run_id }}
-      - run: mv site/.vitepress/dev-report/report.html site/.vitepress/dev-report/index.html
+          path: .sodatsu-cache
+          key: sodatsu-${{ github.run_id }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dev-report

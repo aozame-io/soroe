@@ -41,5 +41,7 @@ bench/*/results*/
 
 # 開発レポート（mise run report:dev）の控えと出力
 .dev-report-cache
+.sodatsu
+.sodatsu-cache
 site/.vitepress/dev-report
 dev-report-out
