@@ -24,6 +24,7 @@ npm view @soroe/soroe dist-tags
 新增：
 
 - 插件调用 [`walkPlay`](./addons/addons-api.md#preview) 时，可以知道 play 函数是否运行到了最后，以及没有运行到最后的原因
+- 插件可以[给 iframe 中的故事传入其他 args](./addons/addons-api.md#args-of-a-story-frame)，之后也可以更改
 - 插件预设的每个函数都会以 `root` 收到[项目文件夹](./addons/writing-presets.md#the-project-folder)
 
 变更：
@@ -392,4 +393,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f6a3b8849beb -->
+<!-- translated from: 3b9e3651e98a -->

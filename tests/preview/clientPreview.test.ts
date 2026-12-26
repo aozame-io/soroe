@@ -283,6 +283,11 @@ beforeAll(async () => {
     '',
     '/iframe.html?id=button--primary&args=label:2026&globals=brand.dense:!true',
   );
+  // As an addon's page around the story does
+  const { updateFrameArgs } = await import('../../src/previewApi');
+  const frame = document.createElement('iframe');
+  updateFrameArgs(frame, { label: 'from the frame', size: 'large' });
+  Object.defineProperty(globalThis, 'frameElement', { configurable: true, value: frame });
   const vanilla = await import('../../src/renderers/vanilla');
   const { start } = await import('../../src/client/preview/runtime');
   hot = await start({
@@ -345,7 +350,7 @@ describe('preview runtime', () => {
     expect(posted('storyPrepared')[0]).toMatchObject({
       id: 'button--primary',
       // text as the story's own label is, not the number 2026
-      args: { label: '2026' },
+      args: { label: '2026', size: 'large' },
       initialArgs: { label: 'Hi' },
     });
     // What `gotoStory` of @soroe/soroe/playwright waits for
