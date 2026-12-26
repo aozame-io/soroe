@@ -122,7 +122,7 @@ addons.register('acme/lint', () => {
 此外还有 `onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered` 和 `definePreviewAddon({ setup })`，它们是 Soroe 特有的。在通道上监听
 `STORY_RENDERED` 等事件效果相同，并且在 Storybook 中也能使用。
 `onDocsRendered` 会收到页面的索引条目及其参数。`storyFrame(id)` 也是 Soroe 特有的，返回一个 iframe，用当前的全局变量显示故事；
-`storyFrame(id, { until: 2 })` 会让 play 函数在两个交互之后停下。`walkPlay(iframe, id, visit)` 在页面上的 iframe 中运行故事的 play 函数，
+`storyFrame(id, { until: 2 })` 会让 play 函数在两个交互之后停下；`storyFrame(id, { args })` 可以[给故事传入其他 args](#args-of-a-story-frame)。`walkPlay(iframe, id, visit)` 在页面上的 iframe 中运行故事的 play 函数，
 在第一个交互之前以及每个交互之后调用 `visit`，并传入已运行交互的标签（`done`）和故事的 `document`。返回的 Promise 的值说明它是如何结束的（_0.1.0-alpha.9 之后_；之前没有值）：
 
 | `status`    | 含义                                                                                                     |
@@ -140,6 +140,28 @@ if (end.status !== 'passed') console.warn(end.error);
 以及 `prepare(context)`（运行它的加载器和 `beforeEach`）和 `render(changes, context, loaded)`（带上它的装饰器，并把 `changes` 覆盖在它的 args 上进行渲染）。
 `createElement(type, props)` 用目录自己的 JSX 渲染器创建元素（React、Preact 或 hono/jsx；其他渲染器会抛出错误）。[compose 插件](../writing-stories/compose-screens.md)就是基于这两个函数构建的。
 
+### 故事 iframe 的 args {#args-of-a-story-frame}
+
+_0.1.0-alpha.9 之后新增（[更新内容](../whats-new.md)）。_
+
+`storyFrame(id, { args })` 显示故事时会替换它的部分 args。之后可以用 `updateFrameArgs(iframe, changes)` 更改；`resetFrameArgs(iframe, names?)` 恢复故事自身的
+args，可以恢复全部，也可以只恢复指定名称的：
+
+```ts nocheck
+import { resetFrameArgs, storyFrame, updateFrameArgs } from '@soroe/soroe/preview-api';
+
+const frame = storyFrame('button--primary', { args: { label: 'Send' } });
+document.body.append(frame);
+
+updateFrameArgs(frame, { label: 'Sent', disabled: true });
+resetFrameArgs(frame, ['disabled']);
+```
+
+- 随时都可以调用，包括 iframe 加载之前；iframe 重新加载后，args 仍然保留。
+- 传入的 arg 会整个替换故事自身的值：对象和列表不会合并。传入 `undefined` 会移除该 arg。
+- args 必须可以结构化克隆，因此传入函数或元素会抛出错误。
+- 更改 args 会重新渲染故事，但不会运行 play 函数。
+
 ## 事件 {#events}
 
 `@soroe/soroe/core-events` 导出 Storybook 的事件名称，值也相同：`STORY_CHANGED`、`STORY_PREPARED`、`STORY_RENDERED`、`STORY_FINISHED`、
@@ -155,4 +177,4 @@ if (end.status !== 'passed') console.warn(end.error);
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: f23348ca8ad7 -->
+<!-- translated from: e2891424f0ab -->

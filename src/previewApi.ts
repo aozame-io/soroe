@@ -1,3 +1,4 @@
+import { resetFrameArgs, updateFrameArgs } from './client/preview/embedded/frameArgs';
 import {
   lazyFrame,
   type PlayEnd,
@@ -27,6 +28,7 @@ import type {
 export type { LoadedStory } from './client/preview/embedded/storyParts';
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './story/hub';
 export type { PlayEnd, PlayStop } from './client/preview/embedded/storyFrames';
+export { resetFrameArgs, updateFrameArgs } from './client/preview/embedded/frameArgs';
 export { experimental_getStatusStore } from './client/preview/statuses';
 export { makeDecorator, type MakeDecoratorOptions } from './story/makeDecorator';
 export { simulateDOMContentLoaded, simulatePageLoad } from './story/simulatePageLoad';
@@ -118,14 +120,16 @@ const urlOf = (storyId: string): string =>
 /**
  * An iframe that shows a story on its own, with the globals of the canvas. It loads when it comes near
  * the visible part of the page; stories with a play function load one after another. `until` stops the
- * play function for good after that many interactions (0: before the first).
+ * play function for good after that many interactions (0: before the first). `args` take the place of the
+ * story's own; `updateFrameArgs()` and `resetFrameArgs()` change them later.
  */
 export function storyFrame(
   storyId: string,
-  { until }: { until?: number | undefined } = {},
+  { until, args }: { until?: number | undefined; args?: Args | undefined } = {},
 ): HTMLIFrameElement {
   const entry = indexEntries().find((e) => e.id === storyId);
   const frame = lazyFrame(urlOf(storyId), entry?.tags.includes('play-fn') === true, until);
+  if (args !== undefined) updateFrameArgs(frame, args);
   frame.title = entry === undefined ? storyId : `${entry.title}: ${entry.name}`;
   return frame;
 }
@@ -169,6 +173,8 @@ export type PreviewApi = {
   currentContext: typeof currentContext;
   indexEntries: typeof indexEntries;
   storyFrame: typeof storyFrame;
+  updateFrameArgs: typeof updateFrameArgs;
+  resetFrameArgs: typeof resetFrameArgs;
   walkPlay: typeof walkPlay;
   loadStory: typeof loadStory;
   createElement: typeof createElement;
@@ -186,6 +192,8 @@ export const previewApi: PreviewApi = {
   currentContext,
   indexEntries,
   storyFrame,
+  updateFrameArgs,
+  resetFrameArgs,
   walkPlay,
   loadStory,
   createElement,

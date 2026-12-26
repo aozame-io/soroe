@@ -28,6 +28,7 @@ npm view @soroe/soroe dist-tags
 次のものが増えました。
 
 - アドオンから [`walkPlay`](./addons/addons-api.md#preview) を呼ぶと、play 関数が最後まで動いたかと、動かなかったときの理由が分かります
+- アドオンから、[iframe の中のストーリーに別の args を渡せます](./addons/addons-api.md#args-of-a-story-frame)。後から変えることもできます
 - アドオンのプリセットのどの関数にも、[プロジェクトのフォルダ](./addons/writing-presets.md#the-project-folder)が `root` として渡ります
 
 次の書き方が変わりました。
@@ -492,4 +493,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f6a3b8849beb -->
+<!-- translated from: 3b9e3651e98a -->

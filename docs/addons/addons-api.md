@@ -136,7 +136,7 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 `STORY_RENDERED` and similar events on the channel does the same and also works in Storybook. `onDocsRendered`
 gets the page's index entry and its parameters. `storyFrame(id)`, also specific to Soroe, returns an iframe that
 shows a story with the globals on screen; `storyFrame(id, { until: 2 })` stops its play function after two
-interactions. `walkPlay(iframe, id, visit)` plays a story in an iframe of your page and calls `visit` before the first
+interactions, and `storyFrame(id, { args })` [gives the story other args](#args-of-a-story-frame). `walkPlay(iframe, id, visit)` plays a story in an iframe of your page and calls `visit` before the first
 interaction and after each, with the labels of what has run (`done`) and the story's `document`. It resolves to how that
 ended (_after 0.1.0-alpha.9_; nothing before):
 
@@ -156,6 +156,28 @@ resolves to the story's `component`, `args`, `argTypes` and `parameters`, with `
 loaders and `beforeEach`, and `render(changes, context, loaded)`, which draws it with its decorators and `changes`
 over its args. `createElement(type, props)` makes an element with the catalog's own JSX renderer (React, Preact or
 hono/jsx; it throws with any other). The [compose addon](../writing-stories/compose-screens.md) is built on the two.
+
+### Args of a story frame
+
+_Added after 0.1.0-alpha.9 ([what's new](../whats-new.md))._
+
+`storyFrame(id, { args })` shows a story with some of its args replaced. `updateFrameArgs(iframe, changes)` changes them
+later, and `resetFrameArgs(iframe, names?)` goes back to the story's own args, all of them or only the named ones:
+
+```ts nocheck
+import { resetFrameArgs, storyFrame, updateFrameArgs } from '@soroe/soroe/preview-api';
+
+const frame = storyFrame('button--primary', { args: { label: 'Send' } });
+document.body.append(frame);
+
+updateFrameArgs(frame, { label: 'Sent', disabled: true });
+resetFrameArgs(frame, ['disabled']);
+```
+
+- They can be called at any time, also before the iframe has loaded, and the args stay when it loads again.
+- An arg replaces the story's own as a whole: objects and lists are not merged. `undefined` removes the arg.
+- Args must be structured-cloneable, so functions and elements throw.
+- A change draws the story again without running its play function.
 
 ## Events
 
