@@ -4,50 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PR 0 レビューの手引き</title>
-<meta name="claude:search" content="Soroe の PR を読む人のためのレビュー資料。変更ごとの見る重さの点（0〜1）、変更前後の画面写真、コマンドの出力の前後、仕組みの図、決めてほしいことを 1 ページにまとめている。Soroe UI で作ったプルリクエストのレビューレポート。">
-<!-- Soroe UI（npm の @soroe/ui）を CDN から読む。版は固定する。上げるときは 2 か所とも -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@soroe/ui@0.0.5/styles.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..700&family=Noto+Sans+JP:wght@400..700&display=swap">
+<meta name="claude:search" content="Soroe の PR を読む人のためのレビュー資料。変更ごとの見る重さの点（0〜1）、変更前後の画面写真、コマンドの出力の前後、仕組みの図、決めてほしいことを 1 ページにまとめている。Najimu で作ったプルリクエストのレビューレポート。">
+<!-- Najimu（npm の @najimu/ui）を CDN から読む。版は固定する。上げるときは @najimu の版を全部そろえる（読み方は najimu の docs/artifacts.md） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@najimu/ui@0.1.1/styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@najimu/theme@0.1.1/fonts.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..700&display=swap">
 <script type="importmap">
 {"imports":{
   "preact":"https://cdn.jsdelivr.net/npm/preact@11.3.0/dist/preact.mjs",
   "preact/hooks":"https://cdn.jsdelivr.net/npm/preact@11.3.0/hooks/dist/hooks.mjs",
   "preact/jsx-runtime":"https://cdn.jsdelivr.net/npm/preact@11.3.0/jsx-runtime/dist/jsxRuntime.mjs",
   "htm":"https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.mjs",
-  "@soroe/ui":"https://cdn.jsdelivr.net/npm/@soroe/ui@0.0.5/preact.server.js"
+  "@najimu/core/preact":"https://cdn.jsdelivr.net/npm/@najimu/core@0.1.1/preact.server.js",
+  "@najimu/core/preact/internal":"https://cdn.jsdelivr.net/npm/@najimu/core@0.1.1/preact.whole.js",
+  "@najimu/ui/preact":"https://cdn.jsdelivr.net/npm/@najimu/ui@0.1.1/preact.server.js"
 }}
 </script>
 <style>
-  /* 色・文字・余白は Soroe UI のトークン（--soroe-*）だけで書く。配置: 1 段の読み物。上に点、下に証拠 */
-  /* @soroe/ui 0.0.5 には書体が入っていないので、Google Fonts の Geist を名指しする。fonts.css が出たら、この行と上の Geist を外す */
-  :root { --soroe-font: "Geist", "Noto Sans JP", system-ui, sans-serif; --soroe-font-mono: "Geist Mono", "Noto Sans JP", ui-monospace, monospace; }
-  body { margin: 0; font: var(--soroe-text-m) / 1.7 var(--soroe-font); color: var(--soroe-text); background: var(--soroe-bg); }
-  main { max-width: 920px; margin: 0 auto; padding: var(--soroe-space-xl) var(--soroe-space-l) var(--soroe-space-3xl); }
+  /* 色・文字・余白は Najimu のトークン（--najimu-*）だけで書く。配置: 1 段の読み物。上に点、下に証拠 */
+  body { margin: 0; font: var(--najimu-text-m) / 1.7 var(--najimu-font); color: var(--najimu-text); background: var(--najimu-bg); }
+  main { max-width: 920px; margin: 0 auto; padding: var(--najimu-space-xl) var(--najimu-space-l) var(--najimu-space-3xl); }
   p { margin: 0; max-width: 42em; }
-  .kicker { color: var(--soroe-text-muted); font: var(--soroe-text-s) / 1.4 var(--soroe-font-mono); }
-  .facts { display: flex; flex-wrap: wrap; gap: var(--soroe-space-xs) var(--soroe-space-l); color: var(--soroe-text-muted); font-size: var(--soroe-text-s); font-variant-numeric: tabular-nums; }
+  .kicker { color: var(--najimu-text-muted); font: var(--najimu-text-s) / 1.4 var(--najimu-font-mono); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--najimu-space-xs) var(--najimu-space-l); color: var(--najimu-text-muted); font-size: var(--najimu-text-s); font-variant-numeric: tabular-nums; }
   .scroll { overflow-x: auto; }
   .scroll > * { min-width: 760px; }
-  .factor { display: block; color: var(--soroe-text-muted); font-size: var(--soroe-text-s); }
-  .score { display: flex; flex-direction: column; gap: var(--soroe-space-2xs); min-width: 88px; font-variant-numeric: tabular-nums; }
-  .score strong { font-size: var(--soroe-text-l); }
-  .bar { height: 6px; border-radius: var(--soroe-radius-full); background: linear-gradient(to right, var(--tone) calc(var(--v) * 100%), var(--soroe-border) 0); }
-  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--soroe-space-l); }
+  .factor { display: block; color: var(--najimu-text-muted); font-size: var(--najimu-text-s); }
+  .score { display: flex; flex-direction: column; gap: var(--najimu-space-2xs); min-width: 88px; font-variant-numeric: tabular-nums; }
+  .score strong { font-size: var(--najimu-text-l); }
+  .bar { height: 6px; border-radius: var(--najimu-radius-full); background: linear-gradient(to right, var(--tone) calc(var(--v) * 100%), var(--najimu-border) 0); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--najimu-space-l); }
   .pair > * { min-width: 0; }
-  figure { display: flex; flex-direction: column; gap: var(--soroe-space-xs); margin: 0; }
-  figcaption, .note { color: var(--soroe-text-muted); font-size: var(--soroe-text-s); }
-  img { display: block; max-width: 100%; height: auto; border: 1px solid var(--soroe-border); border-radius: var(--soroe-radius-m); }
-  pre.out { margin: 0; padding: var(--soroe-space-m); overflow-x: auto; border: 1px solid var(--soroe-border); border-radius: var(--soroe-radius-m); background: var(--soroe-surface); font: var(--soroe-text-s) / 1.7 var(--soroe-font-mono); }
-  pre.out .add { color: var(--soroe-success); font-weight: var(--soroe-weight-medium); }
-  pre.out .gone { color: var(--soroe-danger); }
+  figure { display: flex; flex-direction: column; gap: var(--najimu-space-xs); margin: 0; }
+  figcaption, .note { color: var(--najimu-text-muted); font-size: var(--najimu-text-s); }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid var(--najimu-border); border-radius: var(--najimu-radius-m); }
+  pre.out { margin: 0; padding: var(--najimu-space-m); overflow-x: auto; border: 1px solid var(--najimu-border); border-radius: var(--najimu-radius-m); background: var(--najimu-surface); font: var(--najimu-text-s) / 1.7 var(--najimu-font-mono); }
+  pre.out .add { color: var(--najimu-success); font-weight: var(--najimu-weight-medium); }
+  pre.out .gone { color: var(--najimu-danger); }
   .diagram { overflow-x: auto; }
-  .diagram svg { display: block; min-width: 640px; max-width: 100%; height: auto; margin: 0 auto; font-family: var(--soroe-font-mono); }
-  ol.asks { display: flex; flex-direction: column; gap: var(--soroe-space-s); margin: 0; padding-left: 1.4em; }
-  .wait { padding: var(--soroe-space-xl); color: var(--soroe-text-muted); }
+  .diagram svg { display: block; min-width: 640px; max-width: 100%; height: auto; margin: 0 auto; font-family: var(--najimu-font-mono); }
+  ol.asks { display: flex; flex-direction: column; gap: var(--najimu-space-s); margin: 0; padding-left: 1.4em; }
+  .wait { padding: var(--najimu-space-xl); color: var(--najimu-text-muted); }
 </style>
 </head>
 <body>
-<!-- Soroe UI が読めなかったときは、この文が残る -->
+<!-- Najimu が読めなかったときは、この文が残る -->
 <div id="app"><p class="wait">読み込んでいます。しばらく待っても出ないときは、PR のコメント「レビューの手引き」を見てください。</p></div>
 
 <!--
@@ -75,14 +76,14 @@
 <script type="module">
 import { h, render } from 'preact';
 import htm from 'htm';
-import { UiProvider, useUi, Stack, Grid, Heading, Stat, Card, Badge, DataTable, Notice, Link, Code, SegmentedControl } from '@soroe/ui';
+import { UiProvider, useUi, Stack, Grid, Heading, Stat, Card, Badge, DataTable, Notice, Link, Code, SegmentedControl } from '@najimu/ui/preact';
 const html = htm.bind(h);
 const data = JSON.parse(document.getElementById('data').textContent);
 
 /** 文の中の `…` をコードにする */
 const rich = (text = '') => String(text).split('`').map((part, i) => (i % 2 ? html`<${Code}>${part}<//>` : part));
 
-const TONE = { high: ['danger', '高', 'var(--soroe-danger)'], mid: ['warning', '中', 'var(--soroe-warning)'], low: ['neutral', '低', 'var(--soroe-text-muted)'] };
+const TONE = { high: ['danger', '高', 'var(--najimu-danger)'], mid: ['warning', '中', 'var(--najimu-warning)'], low: ['neutral', '低', 'var(--najimu-text-muted)'] };
 const toneOf = (score) => TONE[score >= 0.5 ? 'high' : score >= 0.25 ? 'mid' : 'low'];
 
 function Score({ score }) {
