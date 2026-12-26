@@ -119,8 +119,8 @@ export default defineConfig({
 });
 ```
 
-Looking for `@soroe/ui`? The components are now a library of their own, [Najimu](https://aozame-io.github.io/najimu/), for React,
-Preact and hono/jsx. A catalog does not need it.
+Looking for components for your app? See [Najimu](https://aozame-io.github.io/najimu/), a library for React, Preact and hono/jsx.
+A catalog does not need it.
 
 ## Speed
 

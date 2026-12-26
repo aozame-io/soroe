@@ -45,7 +45,7 @@ npm view @soroe/soroe dist-tags
 
 以下插件已在源代码中，但尚未发布到 npm：[幻灯片](./writing-docs/slides.md)、[Baseline 检查](./writing-tests/baseline.md)、[页面流程图](./writing-docs/screen-flows.md)和[搭建页面](./writing-stories/compose-screens.md)。
 
-Soroe UI 已更名为 [Najimu](https://aozame-io.github.io/najimu/zh/)。以下内容已作为 Najimu 的一部分发布到 npm：[图表](https://aozame-io.github.io/najimu/zh/charts)、[地图](https://aozame-io.github.io/najimu/zh/maps)、[街道地图](https://aozame-io.github.io/najimu/zh/street-map)、[Markdown](https://aozame-io.github.io/najimu/zh/markdown) 及其[编辑器](https://aozame-io.github.io/najimu/zh/markdown-editor)、[富文本编辑器](https://aozame-io.github.io/najimu/zh/rich-text-editor)、[PDF 查看器](https://aozame-io.github.io/najimu/zh/pdf)、[代码与更改查看器](https://aozame-io.github.io/najimu/zh/code)、[Excel 和 Word 查看器](https://aozame-io.github.io/najimu/zh/office)和[3D 模型查看器](https://aozame-io.github.io/najimu/zh/model)。绘图编辑器已迁移到独立的项目 [Meguri](https://github.com/aozame-io/meguri)。
+以下内容在 [Najimu](https://aozame-io.github.io/najimu/zh/) 中：[图表](https://aozame-io.github.io/najimu/zh/charts)、[地图](https://aozame-io.github.io/najimu/zh/maps)、[街道地图](https://aozame-io.github.io/najimu/zh/street-map)、[Markdown](https://aozame-io.github.io/najimu/zh/markdown) 及其[编辑器](https://aozame-io.github.io/najimu/zh/markdown-editor)、[富文本编辑器](https://aozame-io.github.io/najimu/zh/rich-text-editor)、[PDF 查看器](https://aozame-io.github.io/najimu/zh/pdf)、[代码与更改查看器](https://aozame-io.github.io/najimu/zh/code)、[Excel 和 Word 查看器](https://aozame-io.github.io/najimu/zh/office)和[3D 模型查看器](https://aozame-io.github.io/najimu/zh/model)。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -374,4 +374,4 @@ Soroe UI 已更名为 [Najimu](https://aozame-io.github.io/najimu/zh/)。以下�
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 53f91aa4408a -->
+<!-- translated from: f4f40ea6781c -->

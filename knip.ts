@@ -139,8 +139,6 @@ export default {
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む
-    // diagram-app/sw.ts は、diagram-app/build.ts がパスで束ねる
-    site: { entry: ['diagram-app/sw.ts'] },
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-a11y': {},
     // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）

@@ -138,10 +138,9 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Portable stories](./api/portable-stories.md)
 - [Renderer](./api/renderer.md)
 
-## Najimu (Soroe UI)
+## Najimu
 
-The components that Soroe's own screens grew out of are a library for your apps too. It was called Soroe UI, and is
-now [Najimu](https://aozame-io.github.io/najimu/), with a repository, a guide and packages of its own.
+[Najimu](https://aozame-io.github.io/najimu/) is a library of components for your React, Preact and hono/jsx apps.
 
 ## More
 
