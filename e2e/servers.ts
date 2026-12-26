@@ -5,17 +5,7 @@
  * dev とビルドで見た目や挙動が食い違うのを拾うため（Storybook 本体も dev とビルドの両方に E2E を回している）。
  */
 export type Mode = 'dev' | 'build';
-export const CATALOGS = [
-  'react',
-  'hono',
-  'vanilla',
-  'addons',
-  'hmr',
-  'compose',
-  'ui',
-  'uiReact',
-  'refs',
-] as const;
+export const CATALOGS = ['react', 'hono', 'vanilla', 'addons', 'hmr', 'compose', 'refs'] as const;
 export type Catalog = (typeof CATALOGS)[number];
 
 /** `copyOf`: dev では、この場所を `cwd` に写してから立てる（試験がファイルを書き換える）。ビルドは元の場所から作る */
@@ -36,9 +26,6 @@ export const SERVERS: Record<Catalog, Server> = {
     copyOf: 'e2e/fixtures/compose',
     port: { dev: 6215, build: 6317 },
   },
-  // Soroe UI の部品（uiApp.spec.ts）。見るのは部品なので、ビルドだけでよい
-  ui: { cwd: 'packages/ui-catalog', port: { dev: 0, build: 6315 } },
-  uiReact: { cwd: 'packages/ui-catalog/react', port: { dev: 0, build: 6316 } },
   // 合成（refs.spec.ts）。ほかのカタログは vanilla のビルドなので、ビルドだけ
   refs: { cwd: 'e2e/fixtures/refs', port: { dev: 0, build: 6318 } },
 };

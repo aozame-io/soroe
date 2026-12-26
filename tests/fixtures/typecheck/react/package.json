@@ -4,9 +4,7 @@
   "type": "module",
   "dependencies": {
     "react": "*",
-    "react-dom": "*",
-    "@soroe/ui": "*",
-    "@soroe/icons": "*"
+    "react-dom": "*"
   },
   "devDependencies": {
     "@types/react": "*",

@@ -29,25 +29,25 @@ npm view @soroe/soroe dist-tags
 - `@soroe/soroe/playwright` の [`gotoStory`](./writing-tests/integrations/stories-in-end-to-end-tests.md) で、自分の Playwright のテストから
   ストーリーを開けます。WebKit と Firefox でも動きます
 
-0.1.0-alpha.8 から、[Soroe UI](./ui/index.md) に次のものが増えました。
+0.1.0-alpha.8 から、[Soroe UI](https://aozame-io.github.io/najimu/ja/) に次のものが増えました。
 
-- [`DragArea`](./ui/components/drag-and-drop.md) で、自分の要素をドラッグや矢印キーで動かせます。1 つの一覧の中、一覧から一覧、ツリーの中で使えます。
+- [`DragArea`](https://aozame-io.github.io/najimu/ja/components/drag-and-drop) で、自分の要素をドラッグや矢印キーで動かせます。1 つの一覧の中、一覧から一覧、ツリーの中で使えます。
   フレームワークなしで使うときは `@soroe/ui/drag` を使います
-- [`Guide` と `GuideTips`](./ui/components/guides.md) で、操作のしかたを画面の上で教えられます。
-  [`GuideEditor`](./ui/components/guides.md#make-guides-on-the-screen) を使うと、コードを書かない人もガイドを作れます
-- [`CsvViewer`・`JsonViewer`・`SheetView`](./ui/components/viewers.md) で、CSV と JSON のファイルや数十万行の表を見せられます。
-  [`FontViewer`](./ui/components/fonts.md) はフォントのファイルを見せます。[`FilePreview`](./ui/components/files.md#with-viewers) からもこれらのビューアーで開けます
-- [ファイルにコメント](./ui/components/comments.md)を付けられます。上のビューアーではセルや値に付けられ、自作のビューアーには `CommentArea` を使います。
+- [`Guide` と `GuideTips`](https://aozame-io.github.io/najimu/ja/components/guides) で、操作のしかたを画面の上で教えられます。
+  [`GuideEditor`](https://aozame-io.github.io/najimu/ja/components/guides#make-guides-on-the-screen) を使うと、コードを書かない人もガイドを作れます
+- [`CsvViewer`・`JsonViewer`・`SheetView`](https://aozame-io.github.io/najimu/ja/components/viewers) で、CSV と JSON のファイルや数十万行の表を見せられます。
+  [`FontViewer`](https://aozame-io.github.io/najimu/ja/components/fonts) はフォントのファイルを見せます。[`FilePreview`](https://aozame-io.github.io/najimu/ja/components/files#with-viewers) からもこれらのビューアーで開けます
+- [ファイルにコメント](https://aozame-io.github.io/najimu/ja/components/comments)を付けられます。上のビューアーではセルや値に付けられ、自作のビューアーには `CommentArea` を使います。
   ファイルが新しくなっても、コメントは元の場所を探して付き直します
-- [`QrCode` と `Barcode`](./ui/components/codes.md) で QR コードとバーコードを作り、[`CodeScanner`](./ui/components/camera.md#read-a-code) で読み取れます。
-  [`PhotoCamera`](./ui/components/camera.md) は写真を撮ります
-- [`TiltCard`・`PaymentCard`・`MemberCard`・`Ticket`](./ui/components/cards.md) は、手で回せる 3D のカードです
-- [`DeviceFrame`](./ui/components/devices.md) で、画像やアプリの一部をスマートフォン・タブレット・ノートパソコン・モニターの枠に入れられます
-- リンクのプレビューのために [`LinkCard`・`ShareTags`・`ShareImage`](./ui/components/links.md) を足しました。アプリの中のカードと、ほかのサイトに伝える
+- [`QrCode` と `Barcode`](https://aozame-io.github.io/najimu/ja/components/codes) で QR コードとバーコードを作り、[`CodeScanner`](https://aozame-io.github.io/najimu/ja/components/camera#read-a-code) で読み取れます。
+  [`PhotoCamera`](https://aozame-io.github.io/najimu/ja/components/camera) は写真を撮ります
+- [`TiltCard`・`PaymentCard`・`MemberCard`・`Ticket`](https://aozame-io.github.io/najimu/ja/components/cards) は、手で回せる 3D のカードです
+- [`DeviceFrame`](https://aozame-io.github.io/najimu/ja/components/devices) で、画像やアプリの一部をスマートフォン・タブレット・ノートパソコン・モニターの枠に入れられます
+- リンクのプレビューのために [`LinkCard`・`ShareTags`・`ShareImage`](https://aozame-io.github.io/najimu/ja/components/links) を足しました。アプリの中のカードと、ほかのサイトに伝える
   ページの情報を作れます
-- [`CodeRunner`](./ui/components/code-runner.md) で、文字で渡した JavaScript をアプリから切り離して動かせます
-- [`InstallSteps`](./ui/installable.md) で、Web アプリを iPhone のホーム画面や Mac の Dock に追加する手順を見せられます
-- [`CopyButton`](./ui/components/buttons.md) で画像もコピーできます。[`LocationButton`](./ui/components/location.md) で現在地を取れます
+- [`CodeRunner`](https://aozame-io.github.io/najimu/ja/components/code-runner) で、文字で渡した JavaScript をアプリから切り離して動かせます
+- [`InstallSteps`](https://aozame-io.github.io/najimu/ja/installable) で、Web アプリを iPhone のホーム画面や Mac の Dock に追加する手順を見せられます
+- [`CopyButton`](https://aozame-io.github.io/najimu/ja/components/buttons) で画像もコピーできます。[`LocationButton`](https://aozame-io.github.io/najimu/ja/components/location) で現在地を取れます
 
 次の動作が変わりました。
 
@@ -57,10 +57,10 @@ npm view @soroe/soroe dist-tags
 
 次のものはソースにはありますが、まだ npm にはありません。アドオンでは[スライド](./writing-docs/slides.md)、
 [Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。Soroe UI では[チャート](./ui/charts.md)、[地図](./ui/maps.md)、
-[道まで見られる地図](./ui/street-map.md)、[Markdown](./ui/markdown.md) とその[エディター](./ui/markdown-editor.md)、
-[リッチテキストエディター](./ui/rich-text-editor.md)、[PDF ビューアー](./ui/pdf.md)、[コードと変更点のビューアー](./ui/code.md)、
-[Excel と Word のビューアー](./ui/office.md)、[3D モデルビューアー](./ui/model.md)、[図のエディター](./ui/diagram.md)です。
+[画面を組み立てる](./writing-stories/compose-screens.md)です。Soroe UI では[チャート](https://aozame-io.github.io/najimu/ja/charts)、[地図](https://aozame-io.github.io/najimu/ja/maps)、
+[道まで見られる地図](https://aozame-io.github.io/najimu/ja/street-map)、[Markdown](https://aozame-io.github.io/najimu/ja/markdown) とその[エディター](https://aozame-io.github.io/najimu/ja/markdown-editor)、
+[リッチテキストエディター](https://aozame-io.github.io/najimu/ja/rich-text-editor)、[PDF ビューアー](https://aozame-io.github.io/najimu/ja/pdf)、[コードと変更点のビューアー](https://aozame-io.github.io/najimu/ja/code)、
+[Excel と Word のビューアー](https://aozame-io.github.io/najimu/ja/office)、[3D モデルビューアー](https://aozame-io.github.io/najimu/ja/model)、[図のエディター](./diagram.md)です。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -83,27 +83,27 @@ npm view @soroe/soroe dist-tags
 - `soroe` のコマンドやオプションを間違えると、正しい名前を答えます。`soroe --help` の先頭にはコーディングエージェント向けの
   早見があります。ドキュメントサイトには `llms.txt` を置きました
 
-0.0.5 から、[Soroe UI](./ui/index.md) に次のものが増えました。
+0.0.5 から、[Soroe UI](https://aozame-io.github.io/najimu/ja/) に次のものが増えました。
 
-- チャット: [少しずつ届くメッセージ](./ui/components/chat.md)、[アシスタントの考えた内容・ツール・出典](./ui/components/assistant.md)、
-  [会話の一覧・リアクション・返信・メンション](./ui/components/messaging.md)、[録音](./ui/components/recorder.md)、
-  [声での会話](./ui/components/voice.md)、[絵文字ピッカー](./ui/components/emoji.md)
-- データ: [`Board`](./ui/components/data.md#cards-in-columns)、[`DataGrid`](./ui/components/data.md#a-table-to-edit)、
-  予定を動かして長さも変えられる [`Schedule`](./ui/components/dates.md#a-schedule)、[`Dashboard`](./ui/components/dashboards.md)、
-  [`FileBrowser`](./ui/components/files.md)。`DataTable` は自分で[並べ替えと絞り込み](./ui/components/data.md#sorting-and-filtering)をします
-- 画像と音: [画像・ギャラリー・カルーセル・動画](./ui/components/media.md)、[音楽プレイヤー](./ui/components/music.md)、
-  [自作のプレイヤーに使う `useMedia`](./ui/components/playback.md)、[切り抜きとプロフィール画像](./ui/components/cropping.md)
-- 道具: [カラーピッカーとパレットのパーツ](./ui/components/colors.md)、[時計とタイマー](./ui/components/time.md)、
-  [電卓](./ui/components/calculator.md)、[画面内キーボード](./ui/components/keyboard.md)、別のページを見せて通信もできる
-  [`Frame`](./ui/components/frames.md)
-- ページ: [行の終わり側のサイドパネルと、アイコンだけに畳めるナビゲーション](./ui/components/layout.md#the-page-around-an-app)、
-  [エラー画面](./ui/components/feedback.md#a-page-that-cannot-be-shown)、[ダウンロードの進み具合](./ui/components/feedback.md#downloads)、
-  [ページを移る間の線](./ui/components/feedback.md#between-pages)
-- スマホ: [下から出るシート、画面の下のタブバー、行の後ろの操作](./ui/phones.md)
-- サーバーから取った内容を出す部品はどれも、[読み込み中・エラー・やり直しを同じ props](./ui/components/feedback.md#loading-and-failing-inside-a-component) で受け取ります
-- [コピーして使う画面](./ui/screens/index.md)に、ログイン、設定、アカウントのメール 15 通を足しました
-- [アイコン](./ui/icons.md#styles)を、ソリッド、2 トーン、シャープにできます。アプリ全体でも 1 つずつでも選べます
-- [ビルドしないページと Claude のアーティファクト](./ui/artifacts.md)で使えます。書体は `@soroe/ui/fonts.css` で配ります
+- チャット: [少しずつ届くメッセージ](https://aozame-io.github.io/najimu/ja/components/chat)、[アシスタントの考えた内容・ツール・出典](https://aozame-io.github.io/najimu/ja/components/assistant)、
+  [会話の一覧・リアクション・返信・メンション](https://aozame-io.github.io/najimu/ja/components/messaging)、[録音](https://aozame-io.github.io/najimu/ja/components/recorder)、
+  [声での会話](https://aozame-io.github.io/najimu/ja/components/voice)、[絵文字ピッカー](https://aozame-io.github.io/najimu/ja/components/emoji)
+- データ: [`Board`](https://aozame-io.github.io/najimu/ja/components/data#cards-in-columns)、[`DataGrid`](https://aozame-io.github.io/najimu/ja/components/data#a-table-to-edit)、
+  予定を動かして長さも変えられる [`Schedule`](https://aozame-io.github.io/najimu/ja/components/dates#a-schedule)、[`Dashboard`](https://aozame-io.github.io/najimu/ja/components/dashboards)、
+  [`FileBrowser`](https://aozame-io.github.io/najimu/ja/components/files)。`DataTable` は自分で[並べ替えと絞り込み](https://aozame-io.github.io/najimu/ja/components/data#sorting-and-filtering)をします
+- 画像と音: [画像・ギャラリー・カルーセル・動画](https://aozame-io.github.io/najimu/ja/components/media)、[音楽プレイヤー](https://aozame-io.github.io/najimu/ja/components/music)、
+  [自作のプレイヤーに使う `useMedia`](https://aozame-io.github.io/najimu/ja/components/playback)、[切り抜きとプロフィール画像](https://aozame-io.github.io/najimu/ja/components/cropping)
+- 道具: [カラーピッカーとパレットのパーツ](https://aozame-io.github.io/najimu/ja/components/colors)、[時計とタイマー](https://aozame-io.github.io/najimu/ja/components/time)、
+  [電卓](https://aozame-io.github.io/najimu/ja/components/calculator)、[画面内キーボード](https://aozame-io.github.io/najimu/ja/components/keyboard)、別のページを見せて通信もできる
+  [`Frame`](https://aozame-io.github.io/najimu/ja/components/frames)
+- ページ: [行の終わり側のサイドパネルと、アイコンだけに畳めるナビゲーション](https://aozame-io.github.io/najimu/ja/components/layout#the-page-around-an-app)、
+  [エラー画面](https://aozame-io.github.io/najimu/ja/components/feedback#a-page-that-cannot-be-shown)、[ダウンロードの進み具合](https://aozame-io.github.io/najimu/ja/components/feedback#downloads)、
+  [ページを移る間の線](https://aozame-io.github.io/najimu/ja/components/feedback#between-pages)
+- スマホ: [下から出るシート、画面の下のタブバー、行の後ろの操作](https://aozame-io.github.io/najimu/ja/phones)
+- サーバーから取った内容を出す部品はどれも、[読み込み中・エラー・やり直しを同じ props](https://aozame-io.github.io/najimu/ja/components/feedback#loading-and-failing-inside-a-component) で受け取ります
+- [コピーして使う画面](https://aozame-io.github.io/najimu/ja/screens/)に、ログイン、設定、アカウントのメール 15 通を足しました
+- [アイコン](https://aozame-io.github.io/najimu/ja/icons#styles)を、ソリッド、2 トーン、シャープにできます。アプリ全体でも 1 つずつでも選べます
+- [ビルドしないページと Claude のアーティファクト](https://aozame-io.github.io/najimu/ja/artifacts)で使えます。書体は `@soroe/ui/fonts.css` で配ります
 
 次の動作が変わりました。
 
@@ -111,7 +111,7 @@ npm view @soroe/soroe dist-tags
 - `afterEach` とアクセシビリティの検査は Storybook と同じく[アニメーションが終わるまで待ちます](./writing-tests/interaction-testing.md)
 - `soroe test --coverage` が書く `lcov.info` のパスは Vitest と同じくプロジェクトからの相対パスになりました
 - Soroe UI は指で操作する画面で大きくなります。ボタンを押しやすくし、入力欄の文字は iPhone が拡大しない 16px にしました
-- Soroe UI は、開く・閉じる・場所が変わるときに[動きます](./ui/theming.md#motion)。OS で動きを減らす設定にしている人には動きません。
+- Soroe UI は、開く・閉じる・場所が変わるときに[動きます](https://aozame-io.github.io/najimu/ja/theming#motion)。OS で動きを減らす設定にしている人には動きません。
   閉じたダイアログとトーストは 0.15 秒のあいだページに残るので、テストでは消えるのを待ってください
 
 次の不具合を直しました。
@@ -170,16 +170,16 @@ npm view @soroe/soroe dist-tags
 - サイドバーの検索欄が空のとき、[最近開いた項目](./get-started/browse-stories.md)が並びます
 - 読み込めなかった [`refs` のカタログ](./sharing/composition.md)がサイドバーのツリーの下に出ます。**Try again** ボタンも付きます
 - [`<Canvas withToolbar>`](./writing-docs/doc-blocks.md) に、ストーリーを最初から描き直すボタンが付きました
-- Soroe UI に部品が 17 個増えました。[`ButtonGroup`](./ui/components/buttons.md#buttons-that-belong-together)、
-  [`ChoiceCard`](./ui/components/choosing.md#choices-as-cards)、[`TreeSelect`](./ui/components/choosing.md#one-out-of-a-tree)、
-  [`Rating`](./ui/components/choosing.md#a-rating)、[`TimeSelect` と `MonthSelect`](./ui/components/dates.md#a-time-or-a-month-from-a-list)、
-  [`AvatarGroup`](./ui/components/data.md#several-people)、[`Stat`](./ui/components/data.md#numbers-that-matter)、
-  [`Timeline` と `RelativeTime`](./ui/components/data.md#what-happened-and-when)、[`Highlight`](./ui/components/data.md#words-that-were-searched-for)、
-  [`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、
-  [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、
-  [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)、[`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)です
-- Soroe UI の props が増えました。[`TextField` の中のアイコンや単位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、
-  [`Card` の各部](./ui/components/layout.md#the-parts-of-a-card)、`Notice` のタイトルと閉じるボタン、`Avatar` の大きさ、
+- Soroe UI に部品が 17 個増えました。[`ButtonGroup`](https://aozame-io.github.io/najimu/ja/components/buttons#buttons-that-belong-together)、
+  [`ChoiceCard`](https://aozame-io.github.io/najimu/ja/components/choosing#choices-as-cards)、[`TreeSelect`](https://aozame-io.github.io/najimu/ja/components/choosing#one-out-of-a-tree)、
+  [`Rating`](https://aozame-io.github.io/najimu/ja/components/choosing#a-rating)、[`TimeSelect` と `MonthSelect`](https://aozame-io.github.io/najimu/ja/components/dates#a-time-or-a-month-from-a-list)、
+  [`AvatarGroup`](https://aozame-io.github.io/najimu/ja/components/data#several-people)、[`Stat`](https://aozame-io.github.io/najimu/ja/components/data#numbers-that-matter)、
+  [`Timeline` と `RelativeTime`](https://aozame-io.github.io/najimu/ja/components/data#what-happened-and-when)、[`Highlight`](https://aozame-io.github.io/najimu/ja/components/data#words-that-were-searched-for)、
+  [`ProgressCircle`](https://aozame-io.github.io/najimu/ja/components/feedback#progress-as-a-ring)、[`Splitter`](https://aozame-io.github.io/najimu/ja/components/layout#two-parts-with-a-line-to-drag)、
+  [`AspectRatio`](https://aozame-io.github.io/najimu/ja/components/layout#a-box-that-keeps-its-shape)、[`ContextMenu`](https://aozame-io.github.io/najimu/ja/components/overlays#the-same-actions-on-a-right-click)、
+  [`HoverCard`](https://aozame-io.github.io/najimu/ja/components/overlays#a-card-below-a-link)、[`InlineEdit`](https://aozame-io.github.io/najimu/ja/components/text-fields#text-that-is-changed-where-it-stands)です
+- Soroe UI の props が増えました。[`TextField` の中のアイコンや単位](https://aozame-io.github.io/najimu/ja/components/text-fields#an-icon-or-a-unit-in-the-field)、
+  [`Card` の各部](https://aozame-io.github.io/najimu/ja/components/layout#the-parts-of-a-card)、`Notice` のタイトルと閉じるボタン、`Avatar` の大きさ、
   `Breadcrumbs` の `max`、`Progress` の `text`、`Skeleton` の `shape`、`Tabs` の項目の `disabled` です
 
 次の動作が変わりました。
@@ -214,7 +214,7 @@ npm view @soroe/soroe dist-tags
 ## 0.0.4 {#004}
 
 プレリリースの [0.1.0-alpha.4](#010-alpha4)、[0.1.0-alpha.5](#010-alpha5)、[0.1.0-alpha.6](#010-alpha6) で増えたもの
-（下の一覧）が、すべて既定のバージョンに入りました。[Soroe UI](./ui/index.md) と[アイコン](./ui/icons.md)も入っているので、
+（下の一覧）が、すべて既定のバージョンに入りました。[Soroe UI](https://aozame-io.github.io/najimu/ja/) と[アイコン](https://aozame-io.github.io/najimu/ja/icons)も入っているので、
 `@soroe/ui` と `@soroe/icons` は `@alpha` を付けずに入れられます。
 
 0.0.3 を使っている場合は更新してください。0.0.3 の dev サーバーはどのホスト名にも応答し、ほかの Web サイトのページが
@@ -270,9 +270,9 @@ npm view @soroe/soroe dist-tags
   ツールバーの言語に合わせて変わります
 - AI エージェント向けに、[ビルドしたカタログが MCP サーバーになり](./ai/mcp.md#a-built-catalog)、`docs show` にサブコンポーネントが出ます。
   [テストの結果](./ai/tools.md#testing-stories)には失敗したファイルと行、ストーリーのコンソール出力が付きます
-- Soroe UI に、[アプリを囲むページ](./ui/components/layout.md#the-page-around-an-app)、
-  [どこからでも出せるトースト](./ui/components/feedback.md#a-message-that-goes-away)、
-  [自分のルーターを通るリンク](./ui/components/navigation.md)、`busy` のボタン、フォームの全部のコントロールの `name` が増えました
+- Soroe UI に、[アプリを囲むページ](https://aozame-io.github.io/najimu/ja/components/layout#the-page-around-an-app)、
+  [どこからでも出せるトースト](https://aozame-io.github.io/najimu/ja/components/feedback#a-message-that-goes-away)、
+  [自分のルーターを通るリンク](https://aozame-io.github.io/najimu/ja/components/navigation)、`busy` のボタン、フォームの全部のコントロールの `name` が増えました
 - アドオンが [`loadStory()` と `createElement()`](./addons/addons-api.md) で、ストーリーの中に別のストーリーを描けます
 - サイドバーの検索に、入力を消すボタンが付きました
 - [`soroe test --changed`](./writing-tests/in-ci.md#only-what-changed) で、変更に関わるストーリーだけをテストできます
@@ -321,15 +321,15 @@ npm view @soroe/soroe dist-tags
   `stories` では、[自分のストーリーファイル](./addons/writing-presets.md)を足せます
 - アドオンが `storyFrame()` と `walkPlay()` で、[ストーリーを別の枠に表示し](./addons/addons-api.md)、好きなインタラクションで止められます
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
-- Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
+- Soroe UI の [`Tree`](https://aozame-io.github.io/najimu/ja/components/data) で、行の中身を自分で描けて、何千もの項目も出せます
 - ストーリーが途中で描き直されても（`useArgs` で自分の args を変えたときなど）、`soroe test` は [play 関数](./writing-stories/play-function.md)を
   最後まで実行します。以前は残りが飛ばされて、合格になっていました
 - [ビジュアルテスト](./writing-tests/visual-testing.md#what-is-captured)が、`<body>` に出るダイアログ・メニュー・トーストも撮ります
 - [ドキュメントページ](./writing-docs/autodocs.md)が、カタログ UI のライト / ダークに合わせて変わります。UI に合わせるストーリーの後ろの
   ページも同じです。ダークのとき、読み込み中に白く光ることもなくなりました
 - 背景ツールの灰色の名前が「明るい灰色」「濃い灰色」になり、[ダークモード](./addons/bundled/dark-mode.md)と見分けやすくなりました
-- [Soroe UI の見た目を自分のものにする](./ui/theming.md#your-own-colors)。色・角の丸み・大きさ・書体を `UiProvider` の `tokens` で渡し、
-  [部品 1 つだけ](./ui/theming.md#change-one-component)なら `size` と `accent` で変えます
+- [Soroe UI の見た目を自分のものにする](https://aozame-io.github.io/najimu/ja/theming#your-own-colors)。色・角の丸み・大きさ・書体を `UiProvider` の `tokens` で渡し、
+  [部品 1 つだけ](https://aozame-io.github.io/najimu/ja/theming#change-one-component)なら `size` と `accent` で変えます
 - [インタラクションを自動で動かさない設定](./writing-tests/interaction-testing.md#choose-when-interactions-run)。
   インタラクションパネルのスイッチで切り替えます
 - ストーリーの切り替えが速くなり、CPU コアが 2 つのマシンでは `soroe test` にかかる時間も短くなりました
@@ -348,9 +348,9 @@ npm view @soroe/soroe dist-tags
 
 - [ドキュメントと説明の中の検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)。サイドバーの検索で、MDX や
   Markdown の文章、コンポーネント、プロパティ、タグも見つかり、クリックするとその場所が開きます
-- [Soroe UI](./ui/index.md)。Soroe 自身の画面を作っている部品を、React、Preact、hono/jsx のアプリで使えます。
+- [Soroe UI](https://aozame-io.github.io/najimu/ja/)。Soroe 自身の画面を作っている部品を、React、Preact、hono/jsx のアプリで使えます。
   パッケージは `@soroe/ui` です
-- 同じ 3 つのフレームワークで使える[アイコン](./ui/icons.md)。1 つずつ部品になっています。パッケージは `@soroe/icons` です
+- 同じ 3 つのフレームワークで使える[アイコン](https://aozame-io.github.io/najimu/ja/icons)。1 つずつ部品になっています。パッケージは `@soroe/icons` です
 - [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
 - [好きなビューポートのサイズ](./essentials/viewport.md#any-size): プレビューの端をドラッグするか、幅と高さを数値で入れる。
   縦横比も固定できる
@@ -472,4 +472,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 331048d7c1ad -->
+<!-- translated from: 3bf231bddb97 -->

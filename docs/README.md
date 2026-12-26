@@ -138,10 +138,15 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Portable stories](./api/portable-stories.md)
 - [Renderer](./api/renderer.md)
 
-## Soroe UI
+## Diagrams
 
-See the [Soroe UI documentation](./ui/README.md): the components that Soroe's own screens are built with, for your own
-apps. It is a separate guide and website.
+- [Diagram editor](./diagram.md)
+- [Diagram app](./diagram-app.md)
+
+## Najimu (Soroe UI)
+
+The components that Soroe's own screens grew out of are a library for your apps too. It was called Soroe UI, and is
+now [Najimu](https://aozame-io.github.io/najimu/), with a repository, a guide and packages of its own.
 
 ## More
 

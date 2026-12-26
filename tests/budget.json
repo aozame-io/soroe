@@ -15,20 +15,10 @@
       "unpackedKB": 68,
       "packedKB": 19
     },
-    "@soroe/icons": {
-      "files": 16,
-      "unpackedKB": 1000,
-      "packedKB": 141
-    },
     "@soroe/soroe": {
       "files": 1225,
       "unpackedKB": 5866,
       "packedKB": 1594
-    },
-    "@soroe/ui": {
-      "files": 1714,
-      "unpackedKB": 6686,
-      "packedKB": 1516
     }
   },
   "build": {

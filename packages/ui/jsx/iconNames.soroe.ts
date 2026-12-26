@@ -1,6 +1,5 @@
 /**
- * The icons that Soroe's screens and its addons name: `icon: 'search'`, or `{ svg }`. In the library
- * there are none (`iconNames.library.ts`), so that an app never gets the drawings of all of them.
+ * The icons that Soroe's screens and its addons name: `icon: 'search'`, or `{ svg }`.
  */
 import { iconPaths, type IconRef } from '../src/icons';
 

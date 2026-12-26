@@ -65,7 +65,7 @@ const EDITS: Partial<Record<Step['does'], (page: Page, id: string, by: number) =
 
 oracle<Step[]>({
   law: 'undo goes back through every edit to the drawing that was opened, and redo forth again',
-  authority: 'docs/ui/diagram.md "The keyboard" (Ctrl+Z, Ctrl+Shift+Z)',
+  authority: 'docs/diagram.md "The keyboard" (Ctrl+Z, Ctrl+Shift+Z)',
   inputs,
   edges: [
     [],

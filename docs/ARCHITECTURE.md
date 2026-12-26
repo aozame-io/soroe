@@ -5,26 +5,17 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 ## リポジトリの地図
 
-| 場所                                         | 中身                                                                                                                                                                                                                                |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                                                                                                |
-| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                                                                                           |
-| `packages/ui`・`packages/icons`              | Soroe の画面のデザインシステムとアイコン。Soroe の外でも使えるパッケージ。`ui/drag`・`ui/draw`・`ui/page`・`ui/picture` は部品を知らない土台で、本体のアドオンも同じ `ui/draw` で描き、`ui/page` で測り、`ui/picture` で SVG を作る |
-| `packages/charts`                            | Soroe UI の見た目のチャート。`@soroe/ui` のトークンと `UiProvider` を使う別パッケージ                                                                                                                                               |
-| `packages/maps`                              | Soroe UI の見た目の世界地図。地図のデータ（Natural Earth）を持つ別パッケージ                                                                                                                                                        |
-| `packages/markdown`                          | Soroe UI の見た目で Markdown を出す部品。`@soroe/ui` のトークンを使う別パッケージ                                                                                                                                                   |
-| `packages/pdf`                               | Soroe UI の見た目の PDF ビューアー。PDF を読むのは pdf.js で、使う人が入れる                                                                                                                                                        |
-| `packages/model`                             | Soroe UI の見た目の 3D モデルのビューアー。読んで描くのは three.js で、使う人が入れる                                                                                                                                               |
-| `packages/code`                              | Soroe UI の見た目のコードのビューアー。色分けする highlight.js は、言語ごとに分けて同梱する                                                                                                                                         |
-| `packages/office`                            | Soroe UI の見た目の Excel（xlsx）と Word（docx）のビューアー。ファイルは自前で読む                                                                                                                                                  |
-| `packages/street-map`                        | 拡大して道まで見る地図と、場所を選ぶ欄。地図を描くのは MapLibre で、使う人が入れる                                                                                                                                                  |
-| `packages/diagram`                           | Soroe UI の見た目の図のエディター。`.drawio` を読み書きする。`src/canvas` は図を知らない土台                                                                                                                                        |
-| `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない）                                                                                                                                     |
-| `packages/ui-catalog`                        | デザインシステムのストーリーとドキュメント（配らない）                                                                                                                                                                              |
-| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                                                                                            |
-| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                                                                                              |
-| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                                                                                              |
-| `scripts/`                                   | mise のタスクから起こすスクリプト                                                                                                                                                                                                   |
+| 場所                                         | 中身                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                                                                                                                                                                                                        |
+| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                                                                                                                                                                                                   |
+| `packages/ui`・`packages/icons`              | Soroe 自身の画面の部品（`docs/UI.md`）とアイコン。`package.json` の無いただのフォルダで、本体の中に入れて配る。アプリで使う部品のライブラリは Najimu（`@najimu/*`）で、別のリポジトリにある。`ui/draw`・`ui/page`・`ui/picture` は部品を知らない土台で、本体のアドオンも同じ `ui/draw` で描き、`ui/page` で測り、`ui/picture` で SVG を作る |
+| `packages/diagram`                           | 図のエディター。見た目は npm の `@soroe/ui`。`.drawio` を読み書きする。`src/canvas` は図を知らない土台                                                                                                                                                                                                                                      |
+| `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない）                                                                                                                                                                                                                                             |
+| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                                                                                                                                                                                                    |
+| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                                                                                                                                                                                                      |
+| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                                                                                                                                                                                                      |
+| `scripts/`                                   | mise のタスクから起こすスクリプト                                                                                                                                                                                                                                                                                                           |
 
 ## 動く場所は 3 つ
 
@@ -43,7 +34,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 どれも lint が落とす。括弧の中は `dev-tools.config.ts` での名前。
 
 1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons`・
-   `packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/model`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
+   `packages/ui`・`packages/icons`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
    両方が使う関数にファイルの読み書きを足したくなったら、サーバー側だけのファイルに分ける。
 2. **サーバー側は、画面のファイルを読まない**（server-client）。両方が使う名前や型は、画面の外の小さいファイルに出す。
 3. **マネージャーとプレビューは、互いのファイルを読まない**（preview-manager・manager-preview）。別々の束（バンドル）に
@@ -54,9 +45,8 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
    `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`dev-tools.config.ts` に並べた部品
    （`ui`・`store`・`registry` など）だけ。足りないものは入口に足す。外のアドオンにも同じことができるようになる。
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
-7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/charts`・`packages/maps`・`packages/markdown`・`packages/pdf`・`packages/model`・`packages/code`・`packages/office`・`packages/street-map`・`packages/diagram` は本体を読まない。
+7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/diagram` は本体を読まない。
    別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
-   Soroe UI は別のリポジトリに分けるので、本体が受け取るファイルは `scripts/takenUi.ts` が決め（package.json の `files` から取る）、受け取った分だけで本体が動くことを `mise run test:split` が確かめる。
    CSS の `@import` には別名が使えない（Bun はエラーにせず、読まないまま残す）。トークンは、`ownPath('#ui/tokens.css')` のように TypeScript の側から読む。
 8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
    （下の「層」の節）。ファイルどうしの import の輪は 0 のまま保つ（cycles）。
@@ -155,11 +145,9 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 - `manager`・`addons`・`frameworks`: `src/client/manager` のフォルダ、アドオン、フレームワークの名前と同じ（`tests/manager/sidebar`、
   `tests/addons/compose`、`tests/frameworks/nextjs` など。`vite` は `src/vite`）。
-- `ui`: 部品の種類。`base`（土台・トークン・`UiProvider`・ボタン）、`app`（ページの枠・メニュー・案内）、`forms`（入力と選ぶ欄、日付、時計）、
-  `data`（表・一覧・予定・ドラッグ）、`chat`（会話と録音）、`files`（ファイルとコメント）、`media`（画像・カメラ・再生）、
-  `cards`（手で回すカードとサイコロ）、`frame`（iframe とコードの実行）。
-- `oracles`: `catalog`（本体）、`ui`（Soroe UI とチャートと地図）、`viewers`（ファイルのビューアーとエディター）、`diagram`（図のエディター）。
-  使う補助（`oracle.ts`・`unsafeTexts.ts`）は直下に置く。
+- `ui`: 部品の種類。`base`（土台・トークン・ボタン）、`app`（ツールバー・メニュー・共有）、`forms`（入力と選ぶ欄）、`data`（木と一覧）、`media`（画像）。
+- `oracles`: `catalog`（本体）、`ui`（画面の部品）、`diagram`（図のエディター）。
+  使う補助（`oracle.ts`）は直下に置く。
 
 試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。
 
@@ -180,7 +168,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | マネージャーの画面にある、モジュール直下の `let`（79 ファイル）                      | 画面は 1 つしか作らないので、今は困らない。その画面に機能を足すときに、ストア（`src/client/manager/store.ts`）へ移す                                    |
 | 長い関数（`createController`・`installHighlights`・`gridFrames`・`testWidget` など） | 1 つの画面や 1 つの仕組みを閉じ込めた関数で、外から読むのは返り値だけ。分けると、同じ変数を引数で渡し回すだけになる。中を変える PR で、その部分を分ける |
-| `packages/ui` の大きい部品                                                           | デザインシステムの決まり（`packages/ui-catalog/dom/docs/Rules.mdx`）で見る                                                                              |
+| `packages/ui` の大きい部品                                                           | デザインシステムの決まり（`docs/UI.md`）で見る                                                                                                          |
 | パッケージごとの `isRecord`（アドオン 6 つ）                                         | 3 行のために、本体の export を増やさない。公開するパッケージ同士は、公開した入口だけで繋ぐ                                                              |
 | `src/build/managerHtml.ts` の `escapeHtml`                                           | 単引用符の属性の中にも書くので、数字の参照（`&#39;`）にする別物                                                                                         |
 | `bench/` を型検査と lint に入れること                                                | 測るときにだけ入れる外のパッケージを読むので、今のままでは 171 件の型エラーになる。測定の作業と一緒に直す                                               |

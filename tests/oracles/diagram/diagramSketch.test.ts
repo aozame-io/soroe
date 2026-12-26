@@ -30,7 +30,7 @@ function turns(corners: readonly Place[], x: number, y: number): number {
 
 oracle<Input>({
   law: 'the lines that fill a hand-drawn shape lie inside of it, one gap from each other',
-  authority: 'docs/ui/diagram.md "Hand-drawn shapes"',
+  authority: 'docs/diagram.md "Hand-drawn shapes"',
   inputs: record({
     corners: array(tuple(integer({ min: 0, max: 200 }), integer({ min: 0, max: 200 })), {
       minLength: 3,

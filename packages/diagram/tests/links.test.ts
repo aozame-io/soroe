@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { drawSvg } from '../src/draw/svg';
 import { patched } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
@@ -21,6 +20,7 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
+import { all, one } from './page';
 import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();

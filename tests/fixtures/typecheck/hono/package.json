@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "hono": "*",
-    "@soroe/ui": "*",
-    "@soroe/icons": "*"
+    "hono": "*"
   },
   "devDependencies": {
     "@soroe/soroe": "*"

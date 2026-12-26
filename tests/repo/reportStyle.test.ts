@@ -15,7 +15,7 @@ function declarations(css: string, selector: string): Map<string, string> {
 }
 
 describe('the look of the pages written to disk', () => {
-  test('the status colors are the ones of Soroe UI, in light and in dark', async () => {
+  test('the status colors are the ones of the screens, in light and in dark', async () => {
     const base = declarations(await Bun.file(join(tokens, 'base.css')).text(), ':root');
     const purpose = await Bun.file(join(tokens, 'purpose.css')).text();
     const resolved = (rule: Map<string, string>, name: string): string | undefined =>

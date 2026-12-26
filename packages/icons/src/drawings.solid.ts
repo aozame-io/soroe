@@ -1,5 +1,5 @@
 /**
- * The icons that are drawn again to be filled (`@soroe/icons/<framework>/solid`): those with details
+ * The icons that are drawn again to be filled (the solid icons of a theme): those with details
  * inside, which become gaps. All other solid icons fill the drawing of src/drawings.ts. Drawn for
  * Soroe; do not copy the icons of other products.
  *

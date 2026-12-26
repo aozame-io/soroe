@@ -2,11 +2,11 @@
 import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { newDiagram, type Diagram } from '../src/model';
 import { canvas, clear, click, open, onScreen, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { cells, fileOf, vertex } from './samples';
 
 setupDom();

@@ -1,13 +1,13 @@
 /**
  * Writes the editor as the package for npm: `bun packages/diagram/pack.ts <folder>`. The scripts and
  * the stylesheet are those of build.ts, with type declarations for each framework. The shape is that
- * of `@soroe/ui` (../ui/pack.ts says why each condition of `exports` is where it is).
+ * of `@soroe/ui`.
  */
 import { join } from 'node:path';
 
-import { FRAMEWORKS, type Framework } from '../ui/build';
-import { frameworkTypes } from '../ui/frameworkTypes';
 import { buildDiagram } from './build';
+import { FRAMEWORKS, type Framework } from './frameworks';
+import { frameworkTypes } from './frameworkTypes';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;

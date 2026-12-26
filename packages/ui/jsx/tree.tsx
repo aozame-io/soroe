@@ -1,12 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
+import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
 import { startingWith, takeKey, type ListKeyEvent } from './listNav';
 import { treeMove, type Shown, type TreeItem } from './treeNav';
 import { createTreeRows, type Part } from './treeRows';
-import { failedView, loadingView, rowView, type TreeLines, type TreeRow } from './treeRowView';
+import { rowView, type TreeRow } from './treeRowView';
 import { createTyped } from './typed';
 
 import s from '../src/treeItems.module.css';
@@ -35,9 +35,6 @@ export type TreeProps<T extends TreeItem = TreeItem> = {
   nameId?: ((item: T) => string) | undefined;
   className?: string | undefined;
 };
-
-/** What only the parts around this one give. */
-type Inner = { lines?: TreeLines | undefined };
 
 const ROW = '[role="treeitem"]';
 const rowOf = (target: unknown): HTMLElement | null =>
@@ -74,11 +71,9 @@ const groupView = (id: string, parts: Part<ReactNode>[]): ReactNode => (
  * close. For two levels that always show, a `NavList` with headings is easier. Thousands of items
  * are fine: those in sight come first, and the others right after.
  */
-export function Tree<T extends TreeItem>(
-  props: TreeProps<T> & Inner & { 'aria-busy'?: 'true' | undefined },
-) {
+export function Tree<T extends TreeItem>(props: TreeProps<T>) {
   const { label, items, expanded, onExpand, selected, onSelect, letters = true } = props;
-  const { children, nameId, className, lines } = props;
+  const { children, nameId, className } = props;
   const treeRef = useRef<HTMLUListElement>(null);
   const typedRef = useRef(createTyped());
   const rows = useRef(createTreeRows<T, ReactNode>()).current;
@@ -89,7 +84,7 @@ export function Tree<T extends TreeItem>(
   const [, setRound] = useState(0);
   /** The item the keys went to when it was not on the page yet. It gets the focus once it is. */
   const wantedRef = useRef<string | undefined>(undefined);
-  const shown = rows.shown(items, expanded, lines?.hasFailed);
+  const shown = rows.shown(items, expanded);
   const { list, open, places } = shown;
   // What the Tab key comes to: where the keys were, what is chosen, or the first one
   const kept = last !== undefined && last.selected === selected ? last.id : undefined;
@@ -129,7 +124,7 @@ export function Tree<T extends TreeItem>(
   const press = (e: ListKeyEvent & Partial<MouseEventInit>, from: string): void => {
     const own = rowFor(from)?.querySelector('a, button');
     if (own === null || own === undefined) {
-      if (rowAt(from)?.failed !== true) onSelect?.(from);
+      onSelect?.(from);
     } else {
       const { ctrlKey, metaKey, shiftKey } = e;
       const more = { ctrlKey, metaKey, shiftKey };
@@ -168,31 +163,18 @@ export function Tree<T extends TreeItem>(
     if (row === null || id === undefined) return;
     const own = e.target instanceof Element ? e.target.closest('a, button') : null;
     const from = rowAt(id);
-    if (from?.failed === true) {
-      // The row goes away with the next try: the focus waits on the item it is in
-      if (own !== null) goTo(from.parent);
-      return;
-    }
     setLast({ id, selected });
     if (own !== null && row.contains(own)) return;
     onSelect?.(id);
     if (from?.item.children !== undefined) toggle(id);
   };
 
-  const by = useMemo(() => [children, lines], [children, lines]);
   const { parts, isWhole } = rows.draw(shown, {
     selected,
     at,
-    by,
+    by: children,
     group: groupView,
-    row: (from, state) =>
-      from.failed === true
-        ? failedView(from, state.current, lines)
-        : rowView(from, state, { children, nameId, lines }),
-    line: (from) =>
-      lines?.isLoading(from.item) === true && from.item.children !== undefined
-        ? loadingView(from, lines)
-        : undefined,
+    row: (from, state) => rowView(from, state, { children, nameId }),
   });
   useEffect(() => {
     if (isWhole) return undefined;
@@ -208,7 +190,7 @@ export function Tree<T extends TreeItem>(
       className={cx(s['tree'], className)}
       role="tree"
       aria-label={label}
-      aria-busy={isWhole ? props['aria-busy'] : 'true'}
+      aria-busy={isWhole ? undefined : 'true'}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >

@@ -212,7 +212,7 @@ const page: Arbitrary<Page> = record({
 
 oracle<Diagram>({
   law: 'a drawing that is written in our own form and read again is the same',
-  authority: 'docs/ui/diagram.md "Two forms of files"',
+  authority: 'docs/diagram.md "Two forms of files"',
   inputs: record({
     pages: array(page, { minLength: 1, maxLength: 3 }),
     kept: constant(undefined),
@@ -236,7 +236,7 @@ oracle<Diagram>({
 type Cells = { style: string; value: string; odd: string }[];
 oracle<Cells>({
   law: 'a .drawio file that takes the way through our own form still has its cells',
-  authority: 'docs/ui/diagram.md "Two forms of files"',
+  authority: 'docs/diagram.md "Two forms of files"',
   inputs: array(
     record({
       style: constantFrom('', 'rounded=1;foo=bar;', 'shape=mxgraph.odd;fillColor=none;html=1;'),

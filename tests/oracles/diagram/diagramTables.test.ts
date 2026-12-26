@@ -100,7 +100,7 @@ const withoutCell = (shape: Shape): Shape => ({ ...shape, kept: undefined });
 
 oracle({
   law: 'a table is whole after any steps, and the same after a file',
-  authority: 'docs/ui/diagram.md "Tables"',
+  authority: 'docs/diagram.md "Tables"',
   inputs: record({
     kind: constantFrom('table', TITLED_TABLE, LANE_TABLE),
     steps: array(step, { maxLength: 12 }),

@@ -44,7 +44,7 @@ const inputs = record({
   via: array(point, { maxLength: 2 }),
   both: boolean(),
 });
-const authority = 'docs/ui/diagram.md "Containers"';
+const authority = 'docs/diagram.md "Containers"';
 const plain: Input = {
   lane: { x: 100, y: 100 },
   laneTurn: 0,

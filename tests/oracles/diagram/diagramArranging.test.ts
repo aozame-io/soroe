@@ -25,7 +25,7 @@ const place = integer({ min: -500, max: 500 });
 const size = integer({ min: 1, max: 300 });
 const box = record({ x: place, y: place, width: size, height: size });
 const NONE: Box = { x: 0, y: 0, width: 0, height: 0 };
-const authority = 'docs/ui/diagram.md "Lining up, groups and layers"';
+const authority = 'docs/diagram.md "Lining up, groups and layers"';
 
 function drawn(boxes: readonly Box[]): Drawn {
   const [page] = newDiagram('One').pages;

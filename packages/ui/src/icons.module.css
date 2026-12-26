@@ -3,7 +3,7 @@
   fill: none;
   stroke: currentcolor;
 
-  /* In a solid theme the line is heavier, as @soroe/icons draws it. As a length: Firefox takes no
+  /* In a solid theme the line is heavier, as packages/icons draws it. As a length: Firefox takes no
      bare number from calc() here */
   stroke-width: calc(1px * (var(--soroe-icon-stroke) + 0.3 * var(--soroe-icon-solid)));
   stroke-linecap: var(--soroe-icon-cap);

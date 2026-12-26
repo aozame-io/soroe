@@ -1,9 +1,6 @@
 /* oxlint-disable max-lines -- 1 行 1 アイコンの一覧。分けると、どこに何があるか探しにくくなる */
 /**
- * One component for each drawing. The comment has the words people may look for: an editor shows it
- * with a picture of the icon, and the list in the guide is searched by it. The icon picker of Soroe UI
- * has the same words: after a change run `mise run ui:icons`, and add the Japanese and Chinese names in
- * packages/ui/jsx/lib/iconData.
+ * One component for each drawing. The comment has the words people may look for.
  *
  * An icon with a drawing of its own for solid (drawings.solid.ts) takes both, and a theme or the
  * `solid` prop says which one is seen.

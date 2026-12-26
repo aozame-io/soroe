@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { mark } from '../src/canvas/marks';
 import { splitAtFormulas, type Formulas } from '../src/draw/formulas';
 import { drawSvg } from '../src/draw/svg';
@@ -13,6 +12,7 @@ import { mathjax } from '../src/math/mathjax';
 import { TEXT_LOOK, type Diagram } from '../src/model';
 import { printed } from '../src/printing';
 import { clear, open } from './editorStage';
+import { all, one } from './page';
 import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();

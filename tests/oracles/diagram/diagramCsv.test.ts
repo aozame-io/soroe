@@ -33,7 +33,7 @@ const isOn = ({ box: a }: Shape, { box: b }: Shape): boolean =>
 
 oracle({
   law: 'a table with commas has a shape for every row, and a line for every row that another names',
-  authority: 'docs/ui/diagram.md "From a text"',
+  authority: 'docs/diagram.md "From a text"',
   inputs,
   edges: [
     { layout: 'auto', separator: ',', rows: [{ text: '#a,"b"', to: [0] }] },

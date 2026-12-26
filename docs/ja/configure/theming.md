@@ -94,7 +94,7 @@ addons.setConfig({
 | `iconCorners` | `'round'` | `'sharp'` にすると、線の端が四角く、角が尖ります                                   |
 | `iconStroke`  | 1.3       | 線の太さ。アイコンの 16×16 のマスでの値です。ソリッドのアイコンは 0.3 太くなります |
 
-3 つは組み合わせられます。カタログの画面のアイコンは [`@soroe/icons`](../ui/icons.md#styles) で描いているので、スタイルもそれと同じです。大きさの変数と同じく、
+3 つは組み合わせられます。スタイルは、カタログの画面と同じアイコンをアプリで使える [`@najimu/icons`](https://aozame-io.github.io/najimu/ja/icons#styles) と同じです。大きさの変数と同じく、
 ドキュメントページとストーリーは変わりません。
 
 **Storybook との違い**: Storybook のテーマには、アイコンの変数がありません。この 3 つは Soroe だけのものです。
@@ -205,4 +205,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: 63f6271c7eb7 -->
+<!-- translated from: f962e8b8720a -->

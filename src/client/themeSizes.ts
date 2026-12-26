@@ -18,7 +18,7 @@ const round = (n: number): number => Math.round(n * 10) / 10;
 /** How strongly a two-tone icon is filled behind its lines. */
 const DUOTONE = 0.2;
 
-/** The variables that `@soroe/icons` and the icons of Soroe UI read. */
+/** The variables that the icons read. */
 function iconVars(t: ThemeVars): Record<string, string> {
   const vars: Record<string, string> = {};
   if (t.iconStyle !== undefined) {

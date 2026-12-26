@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { drawSvg } from '../src/draw/svg';
 import { patched, withLine } from '../src/editor/edits';
 import { withTableLook } from '../src/editor/tableLooks';
@@ -10,6 +9,7 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { SKETCH_FILLS, type Diagram, type Line, type Page, type Sketch } from '../src/model';
 import { canvas, clear, click, open, press, shape, thing, thingsOf } from './editorStage';
+import { all, one } from './page';
 import { BOX, cells, fileOf, vertex } from './samples';
 
 setupDom();

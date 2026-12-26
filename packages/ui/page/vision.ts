@@ -75,18 +75,3 @@ export const VISION_FILTER_DEFS = `<svg id="storybook-a11y-vision-filters" aria-
     </filter>
   </defs>
 </svg>`;
-
-const DEFS_ID = 'storybook-a11y-vision-filters';
-
-/** Shows the page the way someone sees it. Returns what puts it back. */
-export function seeAs(vision: Vision): () => void {
-  if (document.querySelector(`#${DEFS_ID}`) === null)
-    document.body.insertAdjacentHTML('beforeend', VISION_FILTER_DEFS);
-  // On the root element, where a filter leaves `position: fixed` alone
-  const { style } = document.documentElement;
-  const before = style.filter;
-  style.filter = `${before} ${VISION[vision]}`.trim();
-  return () => {
-    style.filter = before;
-  };
-}

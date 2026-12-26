@@ -1,3 +1,0 @@
-# カタログはストーリーと同じ、node_modules の Preact で描く。部品だけ同梱の Preact だと、フックが動かない。
-[serve.static]
-plugins = ["./preactPlugin.ts"]

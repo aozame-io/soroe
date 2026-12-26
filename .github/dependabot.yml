@@ -8,7 +8,7 @@
 #   package.json の `npm:` の別名（msw2）と、使う側の検査で入れる typescript（tests/repo/compilers.ts）、公開に使う npm（scripts/releasePackages.ts）も見ない
 # - bun の PR は、そのまま入れない。Dependabot の中の bun はこのリポジトリのものより古く、bun.lock から `libc` と `hasInstallScript` を
 #   落とす（検査は緑のまま通る）。package.json の版だけを写して `bun install` し、lock を作り直した PR に替える
-# - `typescript` は依存に入れない。型検査と型の宣言は Bun が、`.ts` を読むのは oxc-parser がする。typescript を要る道具
+# - `typescript` は依存に入れない。型検査と型の宣言は Bun がする。typescript を要る道具
 #   （typescript-eslint の parser など）を足す PR は、そのまま入れない
 #
 # YAML のアンカー（&・*）は使わない。Dependabot が読めずに設定ごと落ちる（GitHub の画面でしか気づけない）

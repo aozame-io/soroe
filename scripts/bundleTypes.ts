@@ -4,7 +4,7 @@
  * 1. `bun build --dts` が型を検査し、ソース 1 つごとに `.d.ts` を書く
  * 2. rolldown-plugin-dts が、入口からたどれるものだけを 1 枚にまとめる
  *
- * 1 枚にするのは、配るファイルを増やさないため（Soroe UI は約 390 枚になり、それがフレームワークの数だけ要る）。
+ * 1 枚にするのは、配るファイルを増やさないため（作図エディターのようにフレームワークの数だけ要るものもある）。
  * どちらも `typescript` を使わない（rolldown-plugin-dts が要るのは、`.ts` を直に渡したときだけ）。
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';

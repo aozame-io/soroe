@@ -1,7 +1,7 @@
 /**
  * The components that Soroe's own screens are made of (`#ui/jsx`). They are in the package that
- * people install, so a component that only the library has stays in ./lib, and moves here when a
- * screen needs it. tests/ui/base/uiShipped.test.ts keeps the two apart.
+ * people install, so only what a screen needs is here (tests/ui/base/uiShipped.test.ts). Parts for
+ * apps are in Najimu, another repository.
  */
 export { Badge, Dot, type BadgeProps } from './badge';
 export {
@@ -33,15 +33,7 @@ export {
 export { Icon, type IconProps } from './icon';
 export { Kbd } from './kbd';
 export { Link, type LinkProps } from './link';
-export {
-  MenuAnchor,
-  MenuBody,
-  MenuDetails,
-  MenuField,
-  MenuItem,
-  MenuSeparator,
-  type MenuItemProps,
-} from './menu';
+export { MenuAnchor, MenuBody, MenuItem, MenuSeparator, type MenuItemProps } from './menu';
 export { Log, LogName, LogText, PanelHead } from './panel';
 export { ShareImage, type ShareImageProps } from './shareImage';
 export {
@@ -59,15 +51,7 @@ export {
   type SegmentedControlProps,
   type ToggleButtonProps,
 } from './toggle';
-export {
-  Tool,
-  ToolButton,
-  ToolMenu,
-  ToolSeparator,
-  type ToolButtonProps,
-  type ToolMenuProps,
-  type ToolProps,
-} from './toolbar';
+export { Tool, ToolButton, ToolSeparator, type ToolButtonProps, type ToolProps } from './toolbar';
 export { ToolSelect, type ToolSelectProps } from './toolSelect';
 export { Tree, type TreeProps } from './tree';
 export type { TreeRow } from './treeRowView';

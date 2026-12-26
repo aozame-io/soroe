@@ -61,18 +61,6 @@ export const channelEnv = (channel: Channel, all: Channel[]): Record<string, str
   ),
 });
 
-/** Soroe UI のドキュメントが入った最初の版 */
-const UI_SINCE = '0.1.0-alpha.4';
-
-/** 版の切り替えの、Soroe UI の側に出すもの。Soroe UI の無い版は出さず、どれも Soroe UI のトップページを開く */
-export const uiMenu = (menu: CurrentChannel['menu']): CurrentChannel['menu'] =>
-  menu
-    .filter(({ text }) => {
-      const version = text.startsWith('v') ? text.slice(1) : undefined;
-      return version === undefined || Bun.semver.order(version, UI_SINCE) >= 0;
-    })
-    .map(({ text, link, target }) => ({ text, link: `${link}ui/`, target }));
-
 /** ページの上に出す断り書き。文は site/locales.ts の `channel` */
 type Notice =
   | { kind: 'prerelease'; version: string; tag: string }

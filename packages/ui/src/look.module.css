@@ -28,7 +28,7 @@
 }
 
 /*
- * `--soroe-accent` is on the element itself. What goes with it, as in ../jsx/lib/tokens.ts for a whole app: a
+ * `--soroe-accent` is on the element itself. What goes with it: a
  * variable takes the values from where it is written.
  */
 .has-accent {

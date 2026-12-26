@@ -91,7 +91,7 @@ const isIn = ({ x, y }: Point, box: Box): boolean =>
 
 oracle({
   law: 'a sequence diagram has every message once, level, in the order of the text and in its frames',
-  authority: 'docs/ui/diagram.md "From a text"',
+  authority: 'docs/diagram.md "From a text"',
   inputs,
   edges: [
     { steps: [{ kind: 0, from: 0, to: 0, words: 9 }] },

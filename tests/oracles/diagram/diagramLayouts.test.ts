@@ -66,7 +66,7 @@ const same = { x: 0, y: 0, width: 80, height: 40 };
 
 oracle<Drawing>({
   law: 'after a layout no shapes lie on each other, all stand where they stood together, and a flow goes down',
-  authority: 'docs/ui/diagram.md "Arranging by the lines"',
+  authority: 'docs/diagram.md "Arranging by the lines"',
   inputs,
   edges: LAYOUTS.flatMap((name): Drawing[] => [
     { name, boxes: [same, same], lines: [] },

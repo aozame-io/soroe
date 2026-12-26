@@ -78,7 +78,7 @@ const thingsOf = (diagram: Diagram): readonly Thing[] => diagram.pages[0]?.thing
 
 oracle({
   law: 'a link, a tooltip and data are the same after .drawio',
-  authority: 'docs/ui/diagram.md "Links and data"',
+  authority: 'docs/diagram.md "Links and data"',
   inputs: record({ plain: about, carried: about }),
   edges: [
     { plain: {}, carried: {} },
@@ -131,7 +131,7 @@ const rest = string({
 });
 oracle({
   law: 'only http, https and mailto links are opened',
-  authority: 'docs/ui/diagram.md "Links and data"',
+  authority: 'docs/diagram.md "Links and data"',
   inputs: record({ link: tuple(scheme, rest).map((parts) => parts.join('')), embed: boolean() }),
   edges: [
     { link: `${SCRIPT}alert(1)`, embed: false },

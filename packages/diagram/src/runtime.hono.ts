@@ -3,6 +3,6 @@ import type { Child } from 'hono/jsx';
 import type { JSX } from 'hono/jsx/jsx-runtime';
 
 export { useId, useLayoutEffect, useRef, useState } from 'hono/jsx';
-export { useEffect } from '../../ui/jsx/runtime.honoEffects';
+export { useEffect } from './runtime.honoEffects';
 export type ReactNode = Child;
 export type ReactElement = JSX.Element;

@@ -1,4 +1,4 @@
-# 本物の読み上げソフトで、Soroe の画面と Soroe UI の部品が読まれるかを見る（e2e/screenReader）。
+# 本物の読み上げソフトで、Soroe の画面が読まれるかを見る（e2e/screenReader）。
 #
 #   - Windows: NVDA と Chromium（試験は 3 分ほど）
 #   - Linux: Orca と Firefox（試験は 2 分ほど。Orca を動かせるのは Ubuntu 26.04 から）
@@ -20,10 +20,6 @@ on:
     paths:
       - '.github/workflows/screen-reader.yml'
       - 'e2e/screenReader/**'
-      # トーストを出す所（確認のダイアログの後ろで出すと読まれなかった）
-      - 'packages/ui/jsx/lib/toasts.tsx'
-      # 見出しの付いた開閉（NVDA が「開いた」と読まなかった）
-      - 'packages/ui/jsx/lib/text.tsx'
 
 permissions:
   contents: read

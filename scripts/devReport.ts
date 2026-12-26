@@ -1,5 +1,5 @@
 /**
- * 開発レポートを作る（`mise run report:dev`）。GitHub から PR・CI・リリースを読み、Soroe UI の部品の 1 枚の HTML
+ * 開発レポートを作る（`mise run report:dev`）。GitHub から PR・CI・リリースを読み、Najimu の部品の 1 枚の HTML
  * （report.html）と、まとめの数字（summary.json）を書き出す。数え方は scripts/devReport/README.md。
  *
  *   bun scripts/devReport.ts [--out <フォルダ>] [--clone <クローン>] [--cache <フォルダ>]

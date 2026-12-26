@@ -1,7 +1,0 @@
-{
-  // ルートの tsconfig は Preact（このリポジトリが同梱するもの）として見る。ここは hono として見る
-  "extends": "../../tsconfig.json",
-  "compilerOptions": { "customConditions": ["hono"] },
-  "include": ["src/index.ts", "src/rich.ts", "../../types"],
-  "exclude": []
-}

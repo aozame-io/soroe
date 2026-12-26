@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@soroe/diagram": "workspace:*",
-    "@soroe/ui": "workspace:*"
+    "@soroe/ui": "0.1.0-alpha.9",
+    "preact": "11.3.0"
   }
 }

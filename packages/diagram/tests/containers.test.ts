@@ -2,7 +2,6 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import type { Diagram, Line } from '../src/model';
@@ -21,6 +20,7 @@ import {
   thing,
   thingsOf,
 } from './editorStage';
+import { all, one } from './page';
 import { cells, fileOf, vertex } from './samples';
 
 setupDom();

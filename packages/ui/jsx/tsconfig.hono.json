@@ -1,8 +1,0 @@
-{
-  // hono/jsx としての型チェック（tsconfig.json を参照）
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "customConditions": ["hono"]
-  },
-  "include": ["index.ts", "../tests/fixtures/*.tsx", "../../../types"]
-}

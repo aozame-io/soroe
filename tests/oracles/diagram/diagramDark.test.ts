@@ -31,7 +31,7 @@ function contrast(a: string, b: string): number {
 
 oracle({
   law: 'what stands out on white paper stands out on dark paper',
-  authority: 'docs/ui/diagram.md "Size, words and theme"',
+  authority: 'docs/diagram.md "Size, words and theme"',
   inputs: record({ a: color, b: color }),
   edges: [
     { a: '#ffffff', b: '#000000' },

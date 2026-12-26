@@ -60,7 +60,7 @@
 
 ## 画面の見た目（packages/ui）
 
-- Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `packages/ui-catalog/dom/docs/Rules.mdx`、開くのは `mise run dev:ui`。
+- Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `docs/UI.md`。アプリで使う部品のライブラリは Najimu（<https://github.com/aozame-io/najimu>）にあり、ここには足さない。
 - スタイルは CSS Modules（`*.module.css`）で書き、値は `--soroe-*` のトークンで書く。Stylelint の `soroe/*` が止める。外すときは `stylelint-disable-next-line <ルール> -- <理由>`。
 
 ## PR に付けるレビューの手引き（pr-review-notes スキル）
@@ -75,7 +75,7 @@
 
 ## 日本語の文章は yomiyasu で整える
 
-- `docs/ja/` のページと `packages/ui-catalog/texts/`（props の説明とカタログの説明文）の日本語を足す・直すときは、毎回 `yomiyasu` スキル（`.claude/skills/yomiyasu`）を読み、
+- `docs/ja/` のページの日本語を足す・直すときは、毎回 `yomiyasu` スキル（`.claude/skills/yomiyasu`）を読み、
   コミットの前にその手順で推敲する。頼まれるのを待たない。手順と、このリポジトリだけの決まりは docs/_translations.md の「日本語の推敲」。
 - `.claude/skills/yomiyasu` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）の写しなので、手で直さない。
 

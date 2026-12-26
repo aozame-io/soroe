@@ -1,7 +1,0 @@
-{
-  // ルートの tsconfig は Preact（Soroe 自身の画面）として見る。ここは react として見る
-  "extends": "../../tsconfig.json",
-  "compilerOptions": { "customConditions": ["react"] },
-  "include": ["src/icons.ts"],
-  "exclude": []
-}

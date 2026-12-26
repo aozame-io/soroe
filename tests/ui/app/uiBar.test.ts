@@ -1,12 +1,12 @@
 /** The tools of a bar: buttons, a list of checkboxes, and a choice of one value. */
 import { afterEach, expect, test } from 'bun:test';
 
-import type { ToolSelectProps } from '../../../packages/ui/jsx/index';
+import type { ToolSelectProps } from '../../../packages/ui/jsx/soroe';
 import { setupDom } from '../../dom';
 import { all, clear, draw, one } from '../../stage';
 
 setupDom();
-const ui = await import('../../../packages/ui/jsx/index');
+const ui = await import('../../../packages/ui/jsx/soroe');
 const dom = await import('#ui');
 
 afterEach(clear);
@@ -31,27 +31,6 @@ test('a tool is highlighted while what it opens is on, and pressed when it is a 
   expect(all('svg.is-l')).toHaveLength(1);
   draw(ui.ToolButton, { ...button, pressed: false, disabled: true });
   expect(has('aria-pressed', 'disabled')).toEqual(['false', '']);
-});
-
-test('a list of checkboxes is a named group, highlighted while one is on', () => {
-  const menu = (checked: boolean, disabled?: boolean): void => {
-    draw(ui.ToolMenu, {
-      icon: 'grid' as const,
-      label: 'States',
-      items: [
-        { id: 'hover', title: 'Hover', checked: false },
-        { id: 'focus', title: 'Focus', checked },
-      ],
-      onToggle: nothing,
-      ...(disabled === undefined ? {} : { disabled }),
-    });
-  };
-  menu(false);
-  expect(has('class', 'aria-disabled', 'aria-label')).toEqual(['soroe-tool', null, 'States']);
-  expect(all('[role="group"][aria-label="States"] input')).toHaveLength(2);
-  expect(all('summary svg.is-l')).toHaveLength(1);
-  menu(true, true);
-  expect(has('class', 'aria-disabled')).toEqual(['soroe-tool is-active', 'true']);
 });
 
 const ITEMS = [

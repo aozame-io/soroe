@@ -1,9 +1,0 @@
-{
-  // 同じストーリーを React で描くとき（tsconfig.json を参照）
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "customConditions": ["react"]
-  },
-  "include": ["stories", "react", "react/.soroe/preview.ts", "../../types"],
-  "exclude": []
-}

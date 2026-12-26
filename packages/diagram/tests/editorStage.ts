@@ -1,11 +1,11 @@
 /** What the tests of the editor share: an editor on the page, and a pointer and keys to use it with. */
 import { flush, waitFor } from '../../../tests/dom';
-import { all, draw, one } from '../../../tests/stage';
 import { DiagramEditor } from '../src/diagramEditor';
 import type { DiagramEditorProps } from '../src/diagramEditorProps';
 import { plain, type Diagram, type Shape, type Thing } from '../src/model';
+import { all, draw, one } from './page';
 
-export { clear } from '../../../tests/stage';
+export { clear } from './page';
 
 type Mods = { shiftKey?: boolean; ctrlKey?: boolean; altKey?: boolean; pointerType?: string };
 export type Opened = {

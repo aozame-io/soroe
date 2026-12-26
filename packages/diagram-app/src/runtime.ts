@@ -1,2 +1,4 @@
-/** `#jsx`: the Preact that Soroe carries, which the editor and `@soroe/ui` take in this repository too. */
-export { jsx, jsxDEV, jsxs, render, useEffect, useState, type JSX } from '../../../vendor/preact';
+/** `#jsx`: the Preact that the editor and `@soroe/ui` take. */
+export { render } from 'preact';
+export { useEffect, useState } from 'preact/hooks';
+export { jsx, jsxDEV, jsxs, type JSX } from 'preact/jsx-runtime';

@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "preact": "*",
-    "@soroe/ui": "*",
-    "@soroe/icons": "*"
+    "preact": "*"
   },
   "devDependencies": {
     "@soroe/soroe": "*"

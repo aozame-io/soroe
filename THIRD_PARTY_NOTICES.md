@@ -10,8 +10,7 @@ package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y`
 
 ## Geist and Geist Mono
 
-The typeface of the catalog UI and of Soroe UI. `@soroe/ui` has them as `fonts.css` and `fonts/`, with the license beside
-them. `packages/ui/src/fonts/` holds subsets of Geist and Geist Mono 1.10.0 (Latin,
+The typeface of the catalog UI. `packages/ui/src/fonts/` holds subsets of Geist and Geist Mono 1.10.0 (Latin,
 weights 400 to 700), renamed "Soroe Sans" and "Soroe Mono" in the stylesheet. Source:
 <https://github.com/vercel/geist-font>, SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in
 collaboration with basement.studio. The license is in `packages/ui/src/fonts/OFL.txt`.
@@ -75,20 +74,6 @@ component's selector and args, `moduleMetadata` / `applicationConfig` / `compone
 contract, a Bun plugin instead of the Angular CLI builder), so that Angular stories render as they do
 there. Source: <https://github.com/storybookjs/storybook/tree/next/code/frameworks/angular>, MIT
 License, Copyright (c) 2024 Storybook.
-
-## PDF.js
-
-The rules of the text layer in `packages/pdf/src/pdf.module.css` (how the text of a page is laid over its
-picture so that it can be selected) follow the text layer rules in `web/pdf_viewer.css` of PDF.js, which the text layer of
-`pdfjs-dist` needs. PDF.js itself is not bundled: an app installs `pdfjs-dist` beside `@soroe/pdf`.
-Source: <https://github.com/mozilla/pdf.js>, Apache License 2.0, Copyright (c) Mozilla Foundation.
-
-## MapLibre GL JS
-
-A few rules in `packages/street-map/src/map.module.css` (how the map's canvas fills its box, takes touches and
-shows the message over a map that leaves the wheel to the page) follow `maplibre-gl.css` of MapLibre GL JS. MapLibre
-itself is not bundled: an app installs `maplibre-gl` beside `@soroe/street-map`.
-Source: <https://github.com/maplibre/maplibre-gl-js>, BSD 3-Clause License, Copyright (c) MapLibre contributors.
 
 ## Storybook
 

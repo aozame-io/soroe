@@ -58,7 +58,7 @@ const thingIn = (diagram: Diagram): Thing => {
 
 oracle({
   law: 'of the rules that are for a thing, the first one that sets a value wins',
-  authority: 'docs/ui/diagram.md "Style rules"; the window "Style rules" of diagrams.net 33',
+  authority: 'docs/diagram.md "Style rules"; the window "Style rules" of diagrams.net 33',
   inputs: record({
     rules: array(plain, { maxLength: 6 }),
     state: constantFrom(...VALUES),
@@ -86,7 +86,7 @@ const anyColor = tuple(
 ).map((parts) => `#${parts.map((part) => part.toString(16).padStart(2, '0')).join('')}`);
 oracle({
   law: 'a color scale has its colors at equal distances, and only colors between two neighbors elsewhere',
-  authority: 'docs/ui/diagram.md "Style rules"',
+  authority: 'docs/diagram.md "Style rules"',
   inputs: record({
     colors: array(anyColor, { minLength: 2, maxLength: 5 }),
     place: double({ min: -1, max: 2, noNaN: true }),
@@ -134,7 +134,7 @@ const any: Arbitrary<Rule> = constantFrom('match', 'scale').chain((kind): Arbitr
 );
 oracle({
   law: 'rules are the same after .drawio, and change nothing but how the drawing looks',
-  authority: 'docs/ui/diagram.md "Style rules"',
+  authority: 'docs/diagram.md "Style rules"',
   inputs: array(any, { minLength: 1, maxLength: 4 }),
   edges: [],
   async check(rules) {

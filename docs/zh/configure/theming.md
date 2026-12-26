@@ -90,7 +90,7 @@ addons.setConfig({
 | `iconCorners` | `'round'` | `'sharp'` 让线条的末端变方、拐角变尖                     |
 | `iconStroke`  | 1.3       | 线条粗细，以图标的 16×16 网格计。实心图标会再粗 0.3      |
 
-三个变量可以组合使用。目录界面的图标由 [`@soroe/icons`](../ui/icons.md#styles) 绘制，样式也与它相同。和尺寸一样，文档页面和你的故事不受影响。
+三个变量可以组合使用。样式与 [`@najimu/icons`](https://aozame-io.github.io/najimu/zh/icons#styles) 相同，这个包让你在自己的应用中使用目录界面的图标。和尺寸一样，文档页面和你的故事不受影响。
 
 **与 Storybook 的区别**：Storybook 的主题没有图标变量。这三个是 Soroe 自己的。
 
@@ -189,4 +189,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: 63f6271c7eb7 -->
+<!-- translated from: f962e8b8720a -->

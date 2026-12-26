@@ -138,9 +138,14 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [可移植故事](./api/portable-stories.md)
 - [渲染器](./api/renderer.md)
 
-## Soroe UI
+## 绘图
 
-请看 [Soroe UI 文档](./ui/README.md)：构成 Soroe 自身界面的组件，可用于你自己的应用。它是单独的指南和网站。
+- [绘图编辑器](./diagram.md)
+- [绘图应用](./diagram-app.md)
+
+## Najimu（原 Soroe UI）
+
+源自 Soroe 自身界面的组件，也是可用于你自己应用的组件库。它原名 Soroe UI，现在叫 [Najimu](https://aozame-io.github.io/najimu/zh/)，有自己的仓库、指南和包。
 
 ## 更多
 
@@ -164,4 +169,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 263b62b56f31 -->
+<!-- translated from: 139f5df8d861 -->

@@ -32,13 +32,6 @@ the dev server.
 Its source is in [`examples/showcase`](../examples/showcase). For a catalog with little more than
 components and stories, look at [plain React](https://aozame-io.github.io/soroe/demo/react/).
 
-## Soroe UI
-
-**[Open Soroe UI](https://aozame-io.github.io/soroe/demo/ui/)**: the components Soroe's own screens are
-made of, and more for everyday web apps, for Preact, React and hono/jsx. It shows a whole design
-system in Soroe: tokens, a list of components, keyboard tests and accessibility checks, in light and
-dark. Its source is in [`packages/ui`](../packages/ui).
-
 ## One app, seven renderers
 
 The same shop admin: ten components and 45 stories, with form tests in play functions and a page whose

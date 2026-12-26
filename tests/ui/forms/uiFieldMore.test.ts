@@ -6,7 +6,7 @@ import { all, clear, draw, one } from '../../stage';
 
 setupDom();
 const { jsx } = await import('#preact');
-const ui = await import('../../../packages/ui/jsx/index');
+const ui = await import('../../../packages/ui/jsx/soroe');
 
 afterEach(clear);
 
@@ -68,10 +68,6 @@ describe('a text field with something before or after the text', () => {
     expect(() => one('.has-more').dispatchEvent(press)).not.toThrow();
     expect(document.activeElement).not.toBe(input());
   });
-  test('the fields that have their own things in them take neither', () => {
-    draw(ui.SearchField, { 'aria-label': 'Search' });
-    expect(all('.has-more')).toEqual([]);
-  });
 });
 
 describe('a badge with an icon', () => {
@@ -87,28 +83,5 @@ describe('a badge with an icon', () => {
   test('without one it is as before', () => {
     draw(ui.Badge, { children: 'Pass' });
     expect(one('.soroe-badge').className).toBe('soroe-badge');
-  });
-});
-
-describe('tags with a color', () => {
-  test('only the items with a tone other than neutral get one', () => {
-    const items = [
-      { id: 'bug', title: 'bug', tone: 'danger' as const },
-      { id: 'later', title: 'later', tone: 'neutral' as const },
-      { id: 'docs', title: 'docs' },
-    ];
-    draw(ui.Tags, { label: 'Labels', items });
-    expect(all('li').map((tag) => tag.className)).toEqual([
-      'soroe-tag is-danger',
-      'soroe-tag',
-      'soroe-tag',
-    ]);
-  });
-});
-
-describe('a stack in a row', () => {
-  test('can hold what is in it in the middle', () => {
-    draw(ui.Stack, { row: true, align: 'center' as const, children: 'a' });
-    expect(one('.soroe-stack').className).toBe('soroe-stack is-row is-center');
   });
 });

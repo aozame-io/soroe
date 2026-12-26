@@ -19,8 +19,6 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 | `@soroe/addon-mdx`     | `packages/addon-mdx`     |
 | `@soroe/addon-a11y`    | `packages/addon-a11y`    |
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
-| `@soroe/ui`            | `packages/ui`            |
-| `@soroe/icons`         | `packages/icons`         |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
 - **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/releaseVersion.ts` の `allowedNext`）
@@ -31,7 +29,8 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 - **`packages/*` の `peerDependencies` の `@soroe/soroe` に、出す版が入っていなくても落ちる**。semver の範囲はプレリリースを自動では含まない（`>=0.0.1` に `0.1.0-alpha.1` は入らず、npm が ERESOLVE で落ちる）ので、`>=0.0.1 || >=0.1.0-0` のように足す
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
-- `private: true` のパッケージは出さない（`mise run release:version` は、出さないパッケージの `version` も本体と一緒に上げる）。ただし `publishConfig.directory` があれば、そのフォルダを出す。`packages/ui` は、ソースではなく `packages/ui/pack.ts` が作る `dist/ui`（JS・型・CSS）を出すので、この形にしている。手元で作るのは `mise run pack:ui`
+- `private: true` のパッケージは出さない（`mise run release:version` は、出さないパッケージの `version` も本体と一緒に上げる）。ただし `publishConfig.directory` があれば、`packages/<名前>/pack.ts` が作ったそのフォルダを出す（組み立ててから出すパッケージのため。`packages/diagram` がこの形）
+- `@soroe/ui` と `@soroe/icons` は、もうここから出さない。続きは Najimu（<https://github.com/aozame-io/najimu>）が `@najimu/*` として出す。`packages/ui` と `packages/icons` は本体の画面の部品で、`@soroe/soroe` の中に入る
 - ソースを出すパッケージ（本体とアドオン）には、型の宣言（`.d.ts`）も入れる。動かすのは `.ts` のままで、公開する package.json の `exports` に `types` だけを足す。使う側の `tsc` が Soroe のソースを使う側の tsconfig で検査して、Soroe の中のエラーを出さないようにするため。宣言は `mise run declarations` が各パッケージの `dts/`（コミットしない）に作り、公開のときに `scripts/publishManifest.ts` が package.json を書き換える。リポジトリの package.json は `.ts` を指したままにする。公開する形を使う側の `tsc` で確かめるのは `mise run test:types`。入口（`exports`）の型からたどれない宣言は配らない（実装が使うだけのファイルの分。小さいファイルの数が、npm で入れる時間とディスクを増やすため）。配る大きさの上限は `mise run test:budget`（tests/budget.json）が見る
 - 名前がまだ npm に無いパッケージが 1 つでもあれば、版を上げる PR の検査と Release が落ちて、どのパッケージも出さない（下の「パッケージを足すとき」）
 
@@ -153,7 +152,7 @@ npm の org `soroe` に入っていて、2FA を有効にしたアカウント�
    ```
 
    ```sh
-   for name in @soroe/ui @soroe/icons; do
+   for name in @soroe/addon-new-one @soroe/addon-new-two; do
      d=$(mktemp -d)
      echo "{\"name\":\"$name\",\"version\":\"0.0.0-placeholder.0\",\"license\":\"MIT\"}" > "$d/package.json"
      npx npm@latest publish "$d" --access public --tag latest

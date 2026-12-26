@@ -37,7 +37,7 @@ const written = ({ signs: around, inside: text }: Part): string => {
 
 oracle<Part[]>({
   law: 'a text is split into what is between its formulas, and the formulas without their signs',
-  authority: 'docs/ui/diagram.md, "Formulas"; the delimiters of MathJax in draw.io 33',
+  authority: 'docs/diagram.md, "Formulas"; the delimiters of MathJax in draw.io 33',
   inputs: parts,
   edges: [
     [],
@@ -70,7 +70,7 @@ oracle<Part[]>({
 
 oracle({
   law: 'the parts of any text, put together, are the text',
-  authority: 'docs/ui/diagram.md, "Formulas": what cannot be read stays as it is written',
+  authority: 'docs/diagram.md, "Formulas": what cannot be read stays as it is written',
   inputs: string({
     unit: constantFrom('$', '`', String.raw`\(`, String.raw`\)`, String.raw`\[`, '\\', ']', 'a'),
     maxLength: 12,

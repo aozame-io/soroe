@@ -1,6 +1,6 @@
 # 開発レポート
 
-Soroe の開発を数字で見るページを作る道具。GitHub から PR・CI・リリースを読み、Soroe UI の部品で 1 枚の HTML にする。
+Soroe の開発を数字で見るページを作る道具。GitHub から PR・CI・リリースを読み、Najimu の部品で 1 枚の HTML にする。
 サイトを出すワークフロー（`.github/workflows/site.yml`）が 1 日 1 回走らせて、サイトの `/dev-report/` に置く。
 
 ## 使い方

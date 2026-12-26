@@ -2,12 +2,12 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
-import { all } from '../../../tests/stage';
 import type { Box } from '../src/canvas/geometry';
 import { snapped } from '../src/canvas/snapping';
 import { readDrawio } from '../src/file/read';
 import type { Diagram } from '../src/model';
 import { canvas, clear, onScreen, open, pointer, shape, thing } from './editorStage';
+import { all } from './page';
 import { cells, fileOf, vertex } from './samples';
 
 const box = (x: number, y: number, width = 40, height = 20): Box => ({ x, y, width, height });

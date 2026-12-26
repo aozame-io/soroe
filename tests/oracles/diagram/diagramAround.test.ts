@@ -68,7 +68,7 @@ const squareAt = (place: number): Cell => ({ place, dx: 0, dy: 0, width: 60, hei
 
 oracle<Cell[]>({
   law: 'a line around shapes goes through none of them, and only across and down',
-  authority: 'docs/ui/diagram.md "Lines that go around shapes"',
+  authority: 'docs/diagram.md "Lines that go around shapes"',
   inputs: cells,
   edges: [
     // One right in between, and a whole row
@@ -210,7 +210,7 @@ const portOf = (one: Cell): Port => {
 
 oracle<Cell[]>({
   law: 'with nothing in between, the search in Rust finds the very way that the one in TypeScript does',
-  authority: 'docs/ui/diagram.md "Where WebAssembly is not allowed"',
+  authority: 'docs/diagram.md "Where WebAssembly is not allowed"',
   inputs: uniqueArray(cell, { minLength: 2, maxLength: 2, selector: ({ place }) => place }),
   edges: [[0, 1].map((place) => squareAt(place))],
   async check(found) {

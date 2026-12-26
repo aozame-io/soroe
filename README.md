@@ -119,10 +119,8 @@ export default defineConfig({
 });
 ```
 
-The components of Soroe's own screens are a library for your apps too, for React, Preact and hono/jsx:
-[`@soroe/ui`](https://www.npmjs.com/package/@soroe/ui) with the icons of
-[`@soroe/icons`](https://www.npmjs.com/package/@soroe/icons). A catalog does not need them. See the
-[Soroe UI documentation](docs/ui/README.md).
+Looking for `@soroe/ui`? The components are now a library of their own, [Najimu](https://aozame-io.github.io/najimu/), for React,
+Preact and hono/jsx. A catalog does not need it.
 
 ## Speed
 

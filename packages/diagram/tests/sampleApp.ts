@@ -6,11 +6,11 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { installUi } from '../../../tests/packedUi';
-import { FRAMEWORKS, type Framework } from '../../ui/build';
+import { FRAMEWORKS, type Framework } from '../frameworks';
 import { packDiagram } from '../pack';
+import { installUi } from './packedUi';
 
-export { FRAMEWORKS } from '../../ui/build';
+export { FRAMEWORKS } from '../frameworks';
 export type SampleApp = {
   /** The folder with `node_modules` in it. */
   dir: string;

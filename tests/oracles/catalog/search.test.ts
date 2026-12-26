@@ -27,7 +27,7 @@ const letter = integer({ min: 0, max: SAME.length - 1 });
 
 oracle<[number, number, number][]>({
   law: 'for every word, each way to write its letters finds it',
-  authority: 'packages/ui-catalog/dom/docs/Rules.mdx: 探すときは … を同じとみなす',
+  authority: 'docs/UI.md: 探すときは … を同じとみなす',
   inputs: array(tuple(letter, integer({ min: 0, max: 5 }), integer({ min: 0, max: 5 })), {
     minLength: 1,
     maxLength: 8,
@@ -52,7 +52,7 @@ oracle<[number, number, number][]>({
 
 oracle<string>({
   law: 'for every letter with a mark that makes it another one, the plain letter does not find it',
-  authority: 'packages/ui-catalog/dom/docs/Rules.mdx: が is not か, and vowel signs are letters',
+  authority: 'docs/UI.md: が is not か, and vowel signs are letters',
   inputs: constantFrom('がか', 'ぱは', 'ばは', 'ヴウ', 'กิก', 'किक'),
   edges: ['がか'],
   check: async (pair) => {

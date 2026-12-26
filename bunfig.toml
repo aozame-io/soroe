@@ -19,12 +19,10 @@ coverageSkipTestFiles = true
 # e2e/*.spec.ts は Playwright の試験（mise run test:e2e）。bench/ は計測スクリプト（bench/README.md）
 pathIgnorePatterns = ["examples/**", "e2e/**", "bench/**"]
 # 試験が一時ディレクトリに作るプロジェクトの設定ファイルなども数えない（src/ 以外はすべて外す）。
-# カタログの見本（stories/）は examples/ と同じで、本物のブラウザーで動かす `mise run test:stories` が見る。
 # vendor/ は同梱したほかのライブラリ（scripts/vendor.ts）なので数えない
 coveragePathIgnorePatterns = [
   "tests/**",
   "packages/*/tests/**",
-  "packages/ui-catalog/**",
   "examples/**",
   "../**",
   "node_modules/**",

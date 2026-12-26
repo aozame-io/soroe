@@ -39,7 +39,7 @@ plugin there ([Projects that use Vite](../configure/vite.md)).
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | [Lint rules](../configure/integration/eslint-plugin.md) for story files         |
 
 Only the first one is required. Every release publishes all of them with the same version, so keep them
-on the same one. [`@soroe/ui`](../ui/index.md), the component library, is separate: a catalog does not need it. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
+on the same one. The component library that was `@soroe/ui` is now [Najimu](https://aozame-io.github.io/najimu/), and gets no new versions under the old name. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
 lists what each release adds.
 
 ### Pre-releases
