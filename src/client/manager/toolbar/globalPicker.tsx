@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import type { ComponentChildren } from '#preact';
 /** The tool of a global that has a `toolbar`: a list, or one button for a light and a dark theme. */
+import type { ComponentChildren } from '#preact';
 import { LanguageIcon, MoonIcon, PaletteIcon, SunIcon } from '#ui/icons';
 import { ToolButton, ToolSelect } from '#ui/jsx';
 

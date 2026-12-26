@@ -1,10 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { cx } from '#ui';
 /**
  * "Recently opened": what the sidebar shows while the search box is focused and empty. The focus
  * stays in the box: the arrow keys there move over the rows and the Clear button, Enter picks.
  */
+import { cx } from '#ui';
 import { ComponentIcon, FileTextIcon, TrashIcon } from '#ui/icons';
 import { IconButton, Link } from '#ui/jsx';
 

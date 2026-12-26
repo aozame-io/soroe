@@ -1,11 +1,11 @@
-import { createHoverOverlay, describeBoxes, RULER_SIZE } from '#ui/overlay';
-import type { Rulers } from '#ui/rulers';
-
 /**
  * Measure addon (preview): while the `measureEnabled` global is on, hovering an element in the
  * canvas draws its margin, border, padding and content boxes with their sizes, and rulers stand along
  * the canvas.
  */
+import { createHoverOverlay, describeBoxes, RULER_SIZE } from '#ui/overlay';
+import type { Rulers } from '#ui/rulers';
+
 import { pageWords } from '../../client/pageWords';
 import type { PreviewApi } from '../../previewApi';
 import { definePreviewAddon } from '../../story/addon';

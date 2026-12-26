@@ -1,10 +1,10 @@
-import { tool } from '#ui';
-
-import { t } from '../../i18n';
 /**
  * The sidebar in a narrow window lies over all the rest, so, as in Storybook, it starts closed, and
  * picking a story, its close button or a tap beside it closes it. The addon panel starts closed too.
  */
+import { tool } from '#ui';
+
+import { t } from '../../i18n';
 import { icon } from '../../icons';
 import type { App } from '../app';
 import { applyLayout } from '../layout';

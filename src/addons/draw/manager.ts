@@ -1,5 +1,3 @@
-import { drawing } from '#ui';
-import type { Board } from '#ui/draw';
 /**
  * Draw addon (manager): a toolbar button and the `D` shortcut that open a bar of drawing tools above the
  * canvas, for a review where one person shares their screen. The drawing itself is in the preview,
@@ -7,6 +5,8 @@ import type { Board } from '#ui/draw';
  * holds the drawing over them. So it does on a page without a canvas (the changed stories, the settings),
  * where the toolbar is hidden too: the bar lies on the top of the page, and a button in its corner opens it.
  */
+import { drawing } from '#ui';
+import type { Board } from '#ui/draw';
 import { pencil } from '#ui/drawings';
 import { historyKey, type Act, type Can, type Pen } from '#ui/pen';
 

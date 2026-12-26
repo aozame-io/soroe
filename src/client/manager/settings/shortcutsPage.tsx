@@ -1,12 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { useRef, useState } from '#preact';
-import { cx } from '#ui';
 /**
  * The keyboard shortcuts page (`?path=/settings/shortcuts`), as Storybook's: focus a field, press
  * the new keys, leave the field to save. Backspace restores the default; a binding another command
  * already has is refused.
  */
+import { useRef, useState } from '#preact';
+import { cx } from '#ui';
 import { CheckIcon } from '#ui/icons';
 import { Button, TextField } from '#ui/jsx';
 

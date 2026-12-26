@@ -1,9 +1,9 @@
-import { drawing } from '#ui';
 /**
  * Pin notes addon (manager): notes on elements of stories for a design review. A toolbar button and the
  * `N` shortcut to point at an element, and a Notes panel that copies the notes as Markdown, for a pull
  * request or an AI agent. There is no server: the notes stay in this browser.
  */
+import { drawing } from '#ui';
 import { pin } from '#ui/drawings';
 import { pin as solidPin } from '#ui/drawingsSolid';
 

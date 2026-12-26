@@ -1,5 +1,5 @@
-import { drawing } from '#ui';
 /** RTL addon (manager): the toolbar button that switches `globals.addonRtl`. */
+import { drawing } from '#ui';
 import { textLtr, textRtl } from '#ui/drawings';
 
 import { t } from '../../client/i18n';
