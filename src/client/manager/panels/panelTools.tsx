@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Buttons at the end of the addon panel's tab bar: move it to the right / bottom, and hide it. */
-import { CloseIcon, PanelBottomIcon, PanelRightIcon } from '#icons';
+import { CloseIcon, PanelBottomIcon, PanelRightIcon } from '#ui/icons';
 import { ToolButton } from '#ui/jsx';
 
 import { t } from '../../i18n';

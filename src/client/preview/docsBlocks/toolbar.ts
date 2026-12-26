@@ -2,7 +2,7 @@
  * Storybook's `<Canvas withToolbar>` (`parameters.docs.canvas.withToolbar`): buttons over a story of
  * a docs page that zoom it and render it anew, and a link that opens it alone in a new tab.
  */
-import { external, reload, reset, zoomIn, zoomOut } from '#icons/drawings';
+import { external, reload, reset, zoomIn, zoomOut } from '#ui/drawings';
 
 import { t, uiLang } from '../../i18n';
 import { h } from '../docsParts';

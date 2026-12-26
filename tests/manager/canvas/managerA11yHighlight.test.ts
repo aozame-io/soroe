@@ -34,7 +34,7 @@ const toggle = (): HTMLElement => $('.soroe-panel-body [aria-pressed]');
 
 beforeAll(async () => {
   boot = await bootManager({ url: '/?path=/story/button--primary', entries: [STORY] });
-  const tab = $$('.soroe-tab').find((t) => t.textContent.startsWith('Accessibility'));
+  const tab = $$('.soroe-tabs-tab').find((t) => t.textContent.startsWith('Accessibility'));
   tab?.click();
 });
 
@@ -131,13 +131,13 @@ describe('a11y highlights', () => {
     expect(options).toMatchObject({ selectors: ['.p', '.q', '.r'] });
     expect(options).toHaveProperty('menu.0.1.title', 'Show this check in the panel');
     open('Inconclusive');
-    expect($('.soroe-panel-body .soroe-empty').textContent).toBe(
+    expect($('.soroe-panel-body .soroe-feedback-empty').textContent).toBe(
       'No inconclusive accessibility checks found.',
     );
     fromPreview({ ...results, passes: [], incomplete: [violation('color-contrast', ['.c'])] });
     expect($('.soroe-a11y-list > li').dataset['rule']).toBe('color-contrast');
     open('Passes');
-    expect($('.soroe-panel-body .soroe-empty').textContent).toBe(
+    expect($('.soroe-panel-body .soroe-feedback-empty').textContent).toBe(
       'No passing accessibility checks found.',
     );
     // A click in the highlight menu goes to the list of that rule
@@ -153,7 +153,7 @@ describe('a11y highlights', () => {
   });
 
   test('Jump to element scrolls the story to it', () => {
-    const jump = $$('.soroe-a11y-nodes .soroe-btn').find(
+    const jump = $$('.soroe-a11y-nodes .soroe-button-btn').find(
       (b) => b.textContent === 'Jump to element',
     );
     jump?.click();

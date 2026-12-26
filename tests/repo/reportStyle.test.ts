@@ -1,30 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { join } from 'node:path';
 
 import { REPORT_BASE_CSS, REPORT_STATUS_COLORS } from '../../src/request/reportStyle';
-
-const tokens = join(import.meta.dir, '../../packages/ui/src/tokens');
-
-/** `--name: value` pairs of the rule that starts with `selector`. */
-function declarations(css: string, selector: string): Map<string, string> {
-  const start = css.indexOf(`${selector} {`);
-  const block = css.slice(start, css.indexOf('}', start));
-  return new Map(
-    [...block.matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]),
-  );
-}
+import { resolveToken, tokensOf } from '../ui/readTokens';
 
 describe('the look of the pages written to disk', () => {
-  test('the status colors are the ones of the screens, in light and in dark', async () => {
-    const base = declarations(await Bun.file(join(tokens, 'base.css')).text(), ':root');
-    const purpose = await Bun.file(join(tokens, 'purpose.css')).text();
-    const resolved = (rule: Map<string, string>, name: string): string | undefined =>
-      base.get(/var\((--[\w-]+)\)/u.exec(rule.get(name) ?? '')?.[1] ?? '');
-    const light = declarations(purpose, '[data-soroe-theme="system"]');
-    const dark = declarations(purpose, '[data-soroe-theme="dark"]');
+  test('the status colors are the ones of the screens, in light and in dark', () => {
     Object.entries(REPORT_STATUS_COLORS).forEach(([name, [inLight, inDark]]) => {
-      expect([name, resolved(light, name)]).toEqual([name, inLight]);
-      expect([name, resolved(dark, name)]).toEqual([name, inDark]);
+      expect([name, resolveToken(tokensOf('light'), name)]).toEqual([name, inLight]);
+      expect([name, resolveToken(tokensOf('dark'), name)]).toEqual([name, inDark]);
     });
   });
 

@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 /** The page on which a build draws the pictures of its links (src/runner/sharePictures.ts). */
 import { render } from '#preact';
-import { ShareImage } from '#ui/jsx';
+import { ShareImage } from '#ui/shareImage';
 
 import { addFonts } from './fonts';
 

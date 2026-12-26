@@ -2,11 +2,11 @@
  * The control of an object or array arg, as in Storybook: a tree whose values are edited in place,
  * with buttons that add and remove entries, and a button that switches to the JSON text.
  */
-import { h, toggleClass } from '#ui/dom';
-import { textField } from '#ui/field';
-import { icon } from '#ui/icons';
+import { h, toggleClass, textField } from '#ui';
+import b from '#ui/styles/button';
 
 import { t, uiLang } from '../i18n';
+import { icon } from '../icons';
 import {
   addAt,
   entriesOf,
@@ -20,7 +20,6 @@ import {
 } from './objectPaths';
 import type { Input } from './pickers';
 
-import b from '#ui/button.module.css';
 import s from './objectTree.module.css';
 
 /** What stays when the table is drawn again after a change: by the id of the control. */
@@ -111,12 +110,12 @@ function addForm(tree: Tree, path: Path, isArray: boolean): HTMLElement {
     { class: s['add'], role: 'group', 'aria-label': t('New entry'), ...uiLang() },
     key,
     value,
-    h('button', { type: 'button', class: b['btn'], onClick: give }, t('Add')),
+    h('button', { type: 'button', class: b.btn, onClick: give }, t('Add')),
     h(
       'button',
       {
         type: 'button',
-        class: b['btn'],
+        class: b.btn,
         onClick: () => {
           tree.redraw(at(path, 'add'));
         },

@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { ChevronLeftIcon, ChevronRightIcon } from '#icons';
-import { Button, Icon, ToolButton } from '#ui/jsx';
+import { ChevronLeftIcon, ChevronRightIcon } from '#ui/icons';
+import { Button, ToolButton } from '#ui/jsx';
 
 import type { IndexEntry } from '../../../types';
 import { t } from '../../i18n';
+import { Icon } from '../icon';
 
 import s from './review.module.css';
 

@@ -1,10 +1,13 @@
-/** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
-import { blobOf } from '#ui/picture/blob';
-import { download } from '#ui/picture/download';
-import { oneLine } from '#ui/picture/oneLine';
-import type { Box } from '#ui/picture/vectorParts';
+import type { Skipped } from '#ui/picture';
 
+/** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
+import { blobOf } from './blob';
+import { download } from './download';
+import { oneLine } from './oneLine';
 import type { SaveRequest, SaveResult, Target } from './shared';
+
+/** A part of the page, in the page's own coordinates. */
+type Box = { x: number; y: number; w: number; h: number };
 
 /** Around a component, so that its shadow and its focus ring are in the picture. */
 const MARGIN = 16;
@@ -78,6 +81,32 @@ async function raster(area: Box, format: 'png' | 'webp', backdrop?: string): Pro
 }
 
 /**
+ * `area` as shapes and text. Najimu makes such a picture of an element: it is made of the whole page, with
+ * room for what stands outside of its root (a dialog), and then shows only `area`.
+ */
+export async function vector(
+  area: Box,
+  background?: string,
+): Promise<{ svg: string; skipped: Skipped[] }> {
+  const { pictureOf } = await import('#ui/picture');
+  const root = document.documentElement;
+  // A page with only a dialog has no height, and there is no picture of nothing
+  const { minHeight } = root.style;
+  root.style.minHeight ||= '1px';
+  const { left, top, width, height } = root.getBoundingClientRect();
+  const page = pageBox();
+  const margin = Math.max(0, Math.ceil(page.w - width), Math.ceil(page.h - height));
+  // The page is read before this returns; only its images are waited for
+  const reading = pictureOf(root, { format: 'svg', margin, background });
+  root.style.minHeight = minHeight;
+  const { blob, skipped } = await reading;
+  const view = [area.x - scrollX - left + margin, area.y - scrollY - top + margin, area.w, area.h];
+  const open = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(area.w)}" height="${String(area.h)}" viewBox="${view.join(' ')}">`;
+  const svg = await blob.text();
+  return { svg: open + svg.slice(svg.indexOf('>') + 1), skipped };
+}
+
+/**
  * The browser's own printing, with paper of the size of `area`: its "Save as PDF" then gives a page that
  * holds just that, with text that can be selected. The body is taken out of the flow and moved, so that
  * the page neither breaks into several nor shrinks to fit.
@@ -107,11 +136,7 @@ export async function save({ format, target, name }: SaveRequest): Promise<SaveR
     return { ok: true, skipped: [] };
   }
   if (format === 'svg') {
-    const { toVector } = await import('#ui/picture/vector');
-    const { svg, skipped } = await toVector(
-      { ...area, x: area.x - scrollX, y: area.y - scrollY },
-      backdrop,
-    );
+    const { svg, skipped } = await vector(area, backdrop);
     download(new Blob([svg], { type: 'image/svg+xml' }), `${name}.svg`);
     return { ok: true, skipped };
   }

@@ -1,5 +1,5 @@
 /** The menu the highlight overlay opens when a highlighted element with a `menu` is clicked. */
-import { chevronLeft, chevronRight, external, info } from '#icons/drawings';
+import { chevronLeft, chevronRight, external, info } from '#ui/drawings';
 
 import type { HighlightIcon, HighlightMenuItem } from '../../highlightApi';
 import { type Box, MAX_Z_INDEX, menuFor, type Point } from './highlightBoxes';

@@ -2,10 +2,10 @@
  * Soroe's typeface for its own screens: the manager, and docs pages and the navigator in the preview.
  * Added from here and not from a stylesheet, where the bundler would inline the files: this way the
  * browser downloads a font only when a page shows text in it, so not for stories, nor when a theme
- * has its own `fontBase` / `fontCode`. The same families as in packages/ui/src/tokens/fonts.css.
+ * has its own `fontBase` / `fontCode`. The same families as in vendor/ui/fonts.css.
  */
-import mono from '#ui/fonts/soroe-mono.woff2';
-import sans from '#ui/fonts/soroe-sans.woff2';
+import mono from '#ui/soroe-mono.woff2';
+import sans from '#ui/soroe-sans.woff2';
 
 import { type Locale, setLocale } from './i18n';
 

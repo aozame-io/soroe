@@ -5,7 +5,7 @@
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
-import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#icons';
+import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#ui/icons';
 import { ToolButton } from '#ui/jsx';
 
 import { isRecord } from '../../../guards';

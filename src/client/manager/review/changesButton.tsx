@@ -1,9 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { DotIcon, ResetIcon } from '#icons';
-import { Icon, ToggleButton, Tool } from '#ui/jsx';
+import { DotIcon, ResetIcon } from '#ui/icons';
+import { ToggleButton, Tool } from '#ui/jsx';
 
 import { t } from '../../i18n';
+import { Icon } from '../icon';
 
 import s from './changes.module.css';
 

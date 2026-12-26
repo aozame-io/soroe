@@ -21,12 +21,9 @@ export const TELL_FAILURES = `(() => {
   addEventListener('unhandledrejection', (e) => tell(e.reason?.message ?? e.reason));
 })()`;
 
-/** The tokens, then what uses them. Not tokens/scheme.css: the page is the project's, its color scheme too. */
+/** The tokens, then what uses them. Not scheme.css: the page is the project's, its color scheme too. */
 export const PREVIEW_STYLES = [
-  ownPath('#ui/tokens/base.css'),
-  ownPath('#ui/tokens/purpose.css'),
-  ownPath('#ui/tokens/motion.css'),
-  ownPath('#ui/tokens/touch.css'),
+  ownPath('#ui/tokens.css'),
   ownPath('#internal/client/preview/styles.css'),
 ];
 

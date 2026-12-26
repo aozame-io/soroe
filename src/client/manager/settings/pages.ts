@@ -65,7 +65,7 @@ export function renderPage(): void {
     place.show(page.render());
   } catch (error) {
     console.error(`[soroe] page "${page.id}" failed to render`, error);
-    place.show(errorBox(String(error)));
+    place.show(errorBox({}, String(error)));
   }
 }
 

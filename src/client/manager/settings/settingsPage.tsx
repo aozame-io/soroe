@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { CloseIcon, FileTextIcon, PanelLeftIcon } from '#icons';
-/** What the settings pages show: a bar with tabs and a close button, and the page of the tab. */
-import { ButtonLink, Icon, Tabs, Tool } from '#ui/jsx';
+import { CloseIcon, FileTextIcon, PanelLeftIcon } from '#ui/icons';
+import { ButtonLink, Tabs, Tool } from '#ui/jsx';
 
 import { t } from '../../i18n';
+/** What the settings pages show: a bar with tabs and a close button, and the page of the tab. */
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { config } from '../state';
 import { showSidebarLabel } from '../ui';
 import { LanguagePage } from './languagePage';

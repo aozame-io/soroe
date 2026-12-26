@@ -1,11 +1,12 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What the search found in the catalog's text, below the tree. */
-import { ComponentIcon, FileIcon, FileTextIcon, FilterIcon, SettingsIcon } from '#icons';
-import { Button, Icon, Link } from '#ui/jsx';
+import { ComponentIcon, FileIcon, FileTextIcon, FilterIcon, SettingsIcon } from '#ui/icons';
+import { Button, Link } from '#ui/jsx';
 
 import { t } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { openTextHit, showMoreTexts, type TextResults } from './textResults';
 import type { Piece, TextHit } from './textSearch';
 

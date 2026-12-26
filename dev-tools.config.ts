@@ -10,7 +10,7 @@ import type { Architecture, DevToolsConfig } from '@aozame/dev-tools';
 type LayerRules = NonNullable<Architecture['layers']>[number];
 
 /** 見るコード。試験・例・ビルド用のスクリプトは、どこからでも読めるので入れない */
-const FILES = ['src/**/*.{ts,tsx}', 'packages/*/{src,jsx,draw,page,picture}/**/*.{ts,tsx,js}'];
+const FILES = ['src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx,js}'];
 
 /**
  * ブラウザーで動く入口。ここから辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。
@@ -21,8 +21,6 @@ const BROWSER = {
     'src/client/**',
     'src/renderers/**',
     'src/addons/**',
-    'packages/ui/{src,jsx,draw,page,picture}/**',
-    'packages/icons/src/**',
     'packages/addon-*/src/{manager,preview}.ts',
   ],
   known: [],
@@ -81,13 +79,6 @@ const FORBIDDEN: Architecture['forbidden'] = [
     known: [],
   },
   {
-    name: 'design-system',
-    why: '画面の部品とアイコンは、本体の画面の下の層。本体やアドオンを読まない',
-    from: ['packages/ui/**', 'packages/icons/**'],
-    to: ['src/**', 'packages/addon-*/**', 'packages/eslint-plugin/**'],
-    known: [],
-  },
-  {
     name: 'packages-core',
     why: '別のパッケージとして出すものは、本体を公開の入口（`@soroe/soroe/...`）から読む。src/ をパスで読まない',
     from: ['packages/**'],
@@ -97,10 +88,9 @@ const FORBIDDEN: Architecture['forbidden'] = [
   },
   {
     name: 'core-packages',
-    why: '本体は、packages/ を package.json の imports の別名（`#ui`・`#icons` など）から読む。相対パスで読むと、置き場所を変えられない',
+    why: '本体は、別に配るパッケージ（packages/）を相対パスで読まない。npm で入れた人の手元では、別の場所にある',
     from: ['src/**'],
     to: ['packages/**'],
-    allowSpec: /^#/u,
     known: [],
   },
 ];
@@ -194,8 +184,6 @@ const PLACES = [
 /** 試験のフォルダ（fixtures の中は数えない）に直に置くファイルの数 */
 const TEST_BUDGETS = { base: ['tests', 'tests/*', 'tests/*/*'], max: 45, over: {} };
 
-const STYLED = ['src', 'packages/ui/src', 'packages/ui/jsx'];
-
 export default {
   architecture: {
     code: FILES,
@@ -211,27 +199,15 @@ export default {
     places: PLACES,
   },
   cssModules: {
-    styles: STYLED.map((dir) => `${dir}/**/*.module.css`),
-    code: STYLED.map((dir) => `${dir}/**/*.{ts,tsx}`),
+    styles: ['src/**/*.module.css'],
+    code: ['src/**/*.{ts,tsx}'],
   },
   coverage: {
-    files: [
-      'src/**/*.{ts,tsx}',
-      'bin/**/*.js',
-      'packages/*/src/**/*.{ts,tsx,js}',
-      'packages/ui/{jsx,draw,page,picture}/**/*.{ts,tsx}',
-    ],
+    files: ['src/**/*.{ts,tsx}', 'bin/**/*.js', 'packages/*/src/**/*.{ts,tsx,js}'],
     // bun test では数えられないもの。
     // - bin/cli.js: npm の入口。bun を探して src/cli.ts を起こすだけで、Node で動く（tests/install.ts が試す）
     // - packages/addon-a11y/src/index.ts: runAxe（src/run.ts。数えている）を渡すだけの 1 行
-    // - runtime.*: フレームワークごとに違う数行の名前。固めた形の試験（各パッケージの tests/）が、
-    //   カバレッジの届かない Chrome か別のプロセスで動かす
-    except: [
-      'bin/cli.js',
-      'packages/addon-a11y/src/index.ts',
-      'packages/icons/src/runtime.{hono,preact,react}.ts',
-      'packages/ui/jsx/runtime.preact.ts',
-    ],
+    except: ['bin/cli.js', 'packages/addon-a11y/src/index.ts'],
   },
   // ほかのリポジトリと同じ決まり（`mise run lint:conventions`）。`except` は、理由の無いものを足さない
   conventions: {

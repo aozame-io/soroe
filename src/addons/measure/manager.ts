@@ -10,13 +10,13 @@ const ADDON_ID = 'storybook/measure-addon';
 function MeasureTool(toggle: () => void): HTMLElement {
   const [globals, , storyGlobals] = useGlobals();
   const locked = Object.hasOwn(storyGlobals, MEASURE_GLOBAL);
-  return toolButton(
-    'ruler',
-    storyOnly(`${t('Rulers and measure')} [M]`),
-    toggle,
-    globals[MEASURE_GLOBAL] === true && !withoutStory(),
-    locked || withoutStory(),
-  );
+  return toolButton({
+    icon: 'ruler',
+    label: storyOnly(`${t('Rulers and measure')} [M]`),
+    onClick: toggle,
+    pressed: globals[MEASURE_GLOBAL] === true && !withoutStory(),
+    disabled: locked || withoutStory(),
+  });
 }
 
 addons.register(ADDON_ID, (api) => {

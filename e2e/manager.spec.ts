@@ -136,7 +136,7 @@ test.describe('manager', () => {
     test('shows an empty state when nothing matches', async ({ catalog }) => {
       await catalog.search().fill('no-such-story-xyz');
       await expect(catalog.page.locator(`${part('sidebar')} a[data-id]`)).toHaveCount(0);
-      await expect(catalog.page.locator(`${part('sidebar')} ${part('empty')}`)).toHaveText(
+      await expect(catalog.page.locator(`${part('sidebar')} .soroe-feedback-empty`)).toHaveText(
         'No stories match your search.',
       );
     });
@@ -150,7 +150,7 @@ test.describe('manager', () => {
       // the story's play function types into the preview; let it finish, or it takes the focus
       // from the search box between the fill and the Escape below
       await expect(
-        catalog.page.getByRole('tab', { name: /^Interactions/u }).locator(part('dot')),
+        catalog.page.getByRole('tab', { name: /^Interactions/u }).locator('.soroe-badge-dot'),
       ).toHaveClass(/is-success/u);
       await catalog.search().fill('login');
       await catalog.search().press('Escape');

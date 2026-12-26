@@ -1,4 +1,4 @@
-/** Helpers only the catalog UI needs. How it builds its DOM is the design system's (packages/ui). */
+/** Helpers only the catalog UI needs. How it builds its DOM is the design system's (`#ui`, from Najimu). */
 
 /** Finds an element the manager's HTML is guaranteed to contain. */
 export function mustFind(sel: string, root: ParentNode = document): HTMLElement {

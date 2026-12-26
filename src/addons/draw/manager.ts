@@ -1,3 +1,5 @@
+import { drawing } from '#ui';
+import type { Board } from '#ui/draw';
 /**
  * Draw addon (manager): a toolbar button and the `D` shortcut that open a bar of drawing tools above the
  * canvas, for a review where one person shares their screen. The drawing itself is in the preview,
@@ -5,10 +7,8 @@
  * holds the drawing over them. So it does on a page without a canvas (the changed stories, the settings),
  * where the toolbar is hidden too: the bar lies on the top of the page, and a button in its corner opens it.
  */
-import { pencil } from '#icons/drawings';
-import { drawing } from '#ui';
-import type { Board } from '#ui/draw/board';
-import { historyKey, type Act, type Can, type Pen } from '#ui/draw/pen';
+import { pencil } from '#ui/drawings';
+import { historyKey, type Act, type Can, type Pen } from '#ui/pen';
 
 import { t } from '../../client/i18n';
 import { state } from '../../client/manager/state';
@@ -112,7 +112,7 @@ addons.register(ADDON_ID, (api) => {
       known.take(pen);
       return;
     }
-    const { drawOnPage } = await import('#ui/draw/page');
+    const { drawOnPage } = await import('#ui/draw');
     if (bar === undefined || ownPage()?.id !== page.id) return; // closed or left meanwhile
     let board = boards.get(page.el);
     if (board === undefined) {
@@ -174,7 +174,7 @@ addons.register(ADDON_ID, (api) => {
   };
 
   const button = pageDrawButton(pageView, () => {
-    const el = toolButton(PENCIL, title(), toggle, false);
+    const el = toolButton({ icon: PENCIL, label: title(), onClick: toggle, pressed: false });
     el.dataset['drawTool'] = '';
     return el;
   });
@@ -211,7 +211,12 @@ addons.register(ADDON_ID, (api) => {
     title: 'Draw',
     render: () => {
       moved();
-      const el = toolButton(PENCIL, title(), toggle, bar !== undefined);
+      const el = toolButton({
+        icon: PENCIL,
+        label: title(),
+        onClick: toggle,
+        pressed: bar !== undefined,
+      });
       el.dataset['drawTool'] = '';
       return el;
     },

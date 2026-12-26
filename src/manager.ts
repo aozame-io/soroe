@@ -16,17 +16,8 @@
  * `render` returns DOM nodes (build them with `h`, or render your own framework into an element you
  * return) instead of React elements.
  */
-export {
-  h,
-  icon,
-  toolButton,
-  toolMenu,
-  toolSelect,
-  toolSeparator,
-  type IconName,
-  type MenuItem,
-  type SelectItem,
-} from '#ui';
+export { h, toolSelect, toolSeparator, type SelectItem } from '#ui';
+export { icon, toolButton, toolMenu, type IconName, type MenuItem } from './client/icons';
 export {
   addons,
   types,

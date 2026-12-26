@@ -1,6 +1,5 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { EyeIcon, PlayIcon, StopIcon } from '#icons';
 /**
  * "Run component tests": the title with what is going on, the buttons, and a line each for
  * interactions, coverage and accessibility. In the widget at the bottom of the sidebar for all
@@ -8,7 +7,8 @@ import { EyeIcon, PlayIcon, StopIcon } from '#icons';
  */
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
-import { Button, Choice, Icon, Tool } from '#ui/jsx';
+import { EyeIcon, PlayIcon, StopIcon } from '#ui/icons';
+import { Button, Choice, Tool } from '#ui/jsx';
 
 import {
   A11Y_TYPE_ID,
@@ -17,6 +17,7 @@ import {
 } from '../../../status/testWidgetState';
 import { t } from '../../i18n';
 import type { App } from '../app';
+import { Icon } from '../icon';
 import { relativeTime } from '../relativeTime';
 import { feature } from '../state';
 import { CoverageResult, Results } from './testResults';

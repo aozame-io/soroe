@@ -1,6 +1,5 @@
 /** Actions パネル: fn() の呼び出しが記録され、数が出て、消せて、次のストーリーで空になる。 */
 import { expect, test } from './fixtures';
-import { part } from './part';
 
 test.describe('addon-actions', () => {
   test.beforeEach(async ({ catalog }) => {
@@ -10,19 +9,13 @@ test.describe('addon-actions', () => {
 
   test('should trigger an action', async ({ catalog }) => {
     await catalog.previewRoot().getByRole('button').click();
-    const item = catalog
-      .panelContent()
-      .locator(`${part('log')} > li`)
-      .first();
+    const item = catalog.panelContent().locator('.soroe-panel-list > li').first();
     await expect(item.getByRole('treeitem').first()).toContainText('onClick: clickEvent');
   });
 
   test('should open the arguments level by level', async ({ catalog }) => {
     await catalog.previewRoot().getByRole('button').click();
-    const rows = catalog
-      .panelContent()
-      .locator(`${part('log')} > li`)
-      .getByRole('treeitem');
+    const rows = catalog.panelContent().locator('.soroe-panel-list > li').getByRole('treeitem');
     // As in Storybook, the first level is open: one row for each argument
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toHaveAttribute('aria-expanded', 'true');
@@ -50,7 +43,7 @@ test.describe('addon-actions', () => {
 
   test('should start empty on the next story', async ({ catalog }) => {
     await catalog.previewRoot().getByRole('button').click();
-    await expect(catalog.panelContent().locator(`${part('log')} > li`)).toHaveCount(1);
+    await expect(catalog.panelContent().locator('.soroe-panel-list > li')).toHaveCount(1);
     await catalog.navigateToStory('components-button--secondary');
     await expect(catalog.panelContent()).toContainText('No actions yet');
   });

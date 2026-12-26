@@ -1,8 +1,7 @@
 /** Puts the preview on the canvas: its size, the zoom, a comparison beside it, a device around it. */
 import { jsx, render } from '#preact';
 import { toggleClass } from '#ui';
-import { type DeviceShape, deviceSize, type Insets, slab } from '#ui/deviceShape';
-import { type Angle, FRONT, isFront, tilt } from '#ui/deviceTilt';
+import { type DeviceAngle, type DeviceShape, deviceTilt } from '#ui/devices';
 import { DeviceArt } from '#ui/jsx';
 
 import { RENDERING_GLOBAL, renderingOf } from '../../../addons/devtools/shared';
@@ -10,7 +9,7 @@ import { viewportGlobal } from '../../addons';
 import { comparing } from '../review/compareSource';
 import { globalOf, state, store } from '../state';
 import { canvas, deviceArt, frameBox, frameWrap, iframe, turnBox } from '../ui';
-import { fitScale, viewportDevice } from './deviceFrame';
+import { fitScale, FRONT, isFront, viewportDevice } from './deviceFrame';
 import type { Size } from './viewportSize';
 
 import s from '../shell.module.css';
@@ -30,7 +29,7 @@ let angle = FRONT;
 /** The preview's scale on screen: the zoom, and what makes it fit. */
 let scale = 1;
 
-const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+const NO_INSETS: DeviceShape['insets'] = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** The canvas's sides inside the padding; unlimited where nothing is laid out. */
 function roomInCanvas(): Size {
@@ -147,20 +146,18 @@ function turnDevice(): void {
     turnBox.style.transform = '';
     return;
   }
-  const { insets } = device;
-  const { w, h } = deviceSize(device);
+  const { insets, width: w, height: h } = device;
   const middle = [px(w / 2 - insets.left), px(h / 2 - insets.top)];
   turnBox.style.transformOrigin = middle.join(' ');
   // Upright there is no transform at all: it would blur the text a little
-  turnBox.style.transform = isFront(angle)
-    ? ''
-    : tilt({ w: w * scale, h: h * scale }, slab(device).depth * scale, angle);
+  turnBox.style.transform = isFront(angle) ? '' : deviceTilt(device, angle, scale);
 }
 
 /** The angle of the device on the canvas, if there is one. */
-export const deviceAngle = (): Angle | undefined => (device === undefined ? undefined : angle);
+export const deviceAngle = (): DeviceAngle | undefined =>
+  device === undefined ? undefined : angle;
 
-export function setAngle(next: Angle): void {
+export function setAngle(next: DeviceAngle): void {
   angle = next;
   turnDevice();
 }

@@ -5,15 +5,15 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 ## リポジトリの地図
 
-| 場所                                         | 中身                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                                                                                                                                                                                                        |
-| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                                                                                                                                                                                                   |
-| `packages/ui`・`packages/icons`              | Soroe 自身の画面の部品（`docs/UI.md`）とアイコン。`package.json` の無いただのフォルダで、本体の中に入れて配る。アプリで使う部品のライブラリは Najimu（`@najimu/*`）で、別のリポジトリにある。`ui/draw`・`ui/page`・`ui/picture` は部品を知らない土台で、本体のアドオンも同じ `ui/draw` で描き、`ui/page` で測り、`ui/picture` で SVG を作る |
-| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                                                                                                                                                                                                    |
-| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                                                                                                                                                                                                      |
-| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                                                                                                                                                                                                      |
-| `scripts/`                                   | mise のタスクから起こすスクリプト                                                                                                                                                                                                                                                                                                           |
+| 場所                                         | 中身                                                                                                                                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                                                             |
+| `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                                                        |
+| `vendor/`                                    | 本体に入れて配る外のライブラリ。`scripts/vendor.ts` が束ねる（git に入れない）。画面の部品・アイコン・トークンは Najimu（`@najimu/*`）のもので、使う分だけが `vendor/ui/` に入る（`docs/UI.md`） |
+| `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                                                         |
+| `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                                                           |
+| `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                                                           |
+| `scripts/`                                   | mise のタスクから起こすスクリプト                                                                                                                                                                |
 
 ## 動く場所は 3 つ
 
@@ -31,8 +31,8 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 
 どれも lint が落とす。括弧の中は `dev-tools.config.ts` での名前。
 
-1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons`・
-   `packages/ui`・`packages/icons` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
+1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons` から
+   辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
    両方が使う関数にファイルの読み書きを足したくなったら、サーバー側だけのファイルに分ける。
 2. **サーバー側は、画面のファイルを読まない**（server-client）。両方が使う名前や型は、画面の外の小さいファイルに出す。
 3. **マネージャーとプレビューは、互いのファイルを読まない**（preview-manager・manager-preview）。別々の束（バンドル）に
@@ -43,9 +43,8 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
    `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`dev-tools.config.ts` に並べた部品
    （`ui`・`store`・`registry` など）だけ。足りないものは入口に足す。外のアドオンにも同じことができるようになる。
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
-7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons` は本体を読まない。
-   別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
-   CSS の `@import` には別名が使えない（Bun はエラーにせず、読まないまま残す）。トークンは、`ownPath('#ui/tokens.css')` のように TypeScript の側から読む。
+7. **パッケージの境界**（packages-core・core-packages）。別に配るパッケージは、本体を `@soroe/soroe/...` から読む。
+   本体は `packages/` を読まない。画面の部品は `#ui`・`#ui/jsx` などの別名（`vendor/ui/`）から読む。CSS の `@import` には別名が使えない（Bun はエラーにせず、読まないまま残す）。トークンは、`ownPath('#ui/tokens.css')` のように TypeScript の側から読む。
 8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
    （下の「層」の節）。ファイルどうしの import の輪は 0 のまま保つ（cycles）。
 9. **1 つのフォルダに直に置くのは 40 ファイルまで**（budgets）。超えたら、話題ごとのフォルダに分ける。
@@ -127,24 +126,23 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 試験は、確かめる相手と同じ話題のフォルダに入れる。`tests/` の直下に `*.test.ts` を置くと `lint:arch` が落ちる（places）。
 直下にあるのは、試験どうしで使う補助（`dom.ts`・`helpers.ts`・`chrome.ts` など）と、手で起こすスクリプトだけ。
 
-| フォルダ                             | 確かめる相手                                                      |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `manager`・`preview`・`docs`         | マネージャーの画面、プレビュー、ドキュメントのページと MDX        |
-| `addons`・`compat`                   | 同梱のアドオンと `packages/addon-*`、Storybook のアドオン互換     |
-| `ui`                                 | デザインシステム（`packages/ui`）を本体の画面から使う所           |
-| `story`・`indexer`・`docgen`         | ストーリーを動かす仕組み、CSF と索引、props の読み取り            |
-| `renderers`・`frameworks`・`angular` | フレームワークごとの描画、メタフレームワークとコンパイル、Angular |
-| `build`・`dev`・`runner`・`tools`    | 設定と CLI とビルド、dev サーバー、`soroe test`、AI 向けの道具    |
-| `repo`                               | リポジトリの決まり（構成、公開物、リリース、サイト）              |
-| `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                               |
-| `fixtures`                           | 試験が読むファイル                                                |
+| フォルダ                             | 確かめる相手                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `manager`・`preview`・`docs`         | マネージャーの画面、プレビュー、ドキュメントのページと MDX              |
+| `addons`・`compat`                   | 同梱のアドオンと `packages/addon-*`、Storybook のアドオン互換           |
+| `ui`                                 | Najimu のトークン・書体と、同じ値を書いている所のつき合わせ、画面の言葉 |
+| `story`・`indexer`・`docgen`         | ストーリーを動かす仕組み、CSF と索引、props の読み取り                  |
+| `renderers`・`frameworks`・`angular` | フレームワークごとの描画、メタフレームワークとコンパイル、Angular       |
+| `build`・`dev`・`runner`・`tools`    | 設定と CLI とビルド、dev サーバー、`soroe test`、AI 向けの道具          |
+| `repo`                               | リポジトリの決まり（構成、公開物、リリース、サイト）                    |
+| `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                                     |
+| `fixtures`                           | 試験が読むファイル                                                      |
 
 数が多いフォルダは、中をもう 1 段分けてある。1 つのフォルダは 45 ファイルまでで、超えると `lint:arch` が落ちる（budgets）。
 
 - `manager`・`addons`・`frameworks`: `src/client/manager` のフォルダ、アドオン、フレームワークの名前と同じ（`tests/manager/sidebar`、
   `tests/addons/compose`、`tests/frameworks/nextjs` など。`vite` は `src/vite`）。
-- `ui`: 部品の種類。`base`（土台・トークン・ボタン）、`app`（ツールバー・メニュー・共有）、`forms`（入力と選ぶ欄）、`data`（木と一覧）、`media`（画像）。
-- `oracles`: `catalog`（本体）、`ui`（画面の部品）。
+- `oracles`: `catalog`（本体）。
   使う補助（`oracle.ts`）は直下に置く。
 
 試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。
@@ -166,7 +164,6 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | マネージャーの画面にある、モジュール直下の `let`（79 ファイル）                      | 画面は 1 つしか作らないので、今は困らない。その画面に機能を足すときに、ストア（`src/client/manager/store.ts`）へ移す                                    |
 | 長い関数（`createController`・`installHighlights`・`gridFrames`・`testWidget` など） | 1 つの画面や 1 つの仕組みを閉じ込めた関数で、外から読むのは返り値だけ。分けると、同じ変数を引数で渡し回すだけになる。中を変える PR で、その部分を分ける |
-| `packages/ui` の大きい部品                                                           | デザインシステムの決まり（`docs/UI.md`）で見る                                                                                                          |
 | パッケージごとの `isRecord`（アドオン 6 つ）                                         | 3 行のために、本体の export を増やさない。公開するパッケージ同士は、公開した入口だけで繋ぐ                                                              |
 | `src/build/managerHtml.ts` の `escapeHtml`                                           | 単引用符の属性の中にも書くので、数字の参照（`&#39;`）にする別物                                                                                         |
 | `bench/` を型検査と lint に入れること                                                | 測るときにだけ入れる外のパッケージを読むので、今のままでは 171 件の型エラーになる。測定の作業と一緒に直す                                               |

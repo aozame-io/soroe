@@ -1,11 +1,11 @@
+import { drawing } from '#ui';
 /**
  * Pin notes addon (manager): notes on elements of stories for a design review. A toolbar button and the
  * `N` shortcut to point at an element, and a Notes panel that copies the notes as Markdown, for a pull
  * request or an AI agent. There is no server: the notes stay in this browser.
  */
-import { pin } from '#icons/drawings';
-import { pin as solidPin } from '#icons/drawings/solid';
-import { drawing } from '#ui';
+import { pin } from '#ui/drawings';
+import { pin as solidPin } from '#ui/drawingsSolid';
 
 import { t } from '../../client/i18n';
 import { storyOnly, withoutStory } from '../../client/manager/storyOnly';
@@ -106,7 +106,13 @@ addons.register(ADDON_ID, (api) => {
     type: types.TOOL,
     title: 'Notes',
     render: () =>
-      toolButton(PIN_ICON, storyOnly(`${t('Add a note')} [N]`), pick, picking, withoutStory()),
+      toolButton({
+        icon: PIN_ICON,
+        label: storyOnly(`${t('Add a note')} [N]`),
+        onClick: pick,
+        pressed: picking,
+        disabled: withoutStory(),
+      }),
   });
   addons.add(PANEL_ID, {
     type: types.PANEL,

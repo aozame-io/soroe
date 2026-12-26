@@ -1,13 +1,12 @@
-import { createHoverOverlay, describeBoxes } from '#ui/page/overlay';
-import type { Rulers } from '#ui/page/rulers';
-import { THICKNESS } from '#ui/page/rulerSize';
+import { createHoverOverlay, describeBoxes, RULER_SIZE } from '#ui/overlay';
+import type { Rulers } from '#ui/rulers';
 
 /**
  * Measure addon (preview): while the `measureEnabled` global is on, hovering an element in the
  * canvas draws its margin, border, padding and content boxes with their sizes, and rulers stand along
- * the canvas (packages/ui/page/rulers.ts).
+ * the canvas.
  */
-import { t } from '../../client/i18n';
+import { pageWords } from '../../client/pageWords';
 import type { PreviewApi } from '../../previewApi';
 import { definePreviewAddon } from '../../story/addon';
 import { MEASURE_GLOBAL } from './shared';
@@ -21,12 +20,12 @@ export default definePreviewAddon({
     const measure = createHoverOverlay({
       name: 'soroeMeasure',
       label: describeBoxes,
-      inset: THICKNESS + 4,
+      inset: RULER_SIZE + 4,
       onDraw: (target) => rulers?.shade(target),
     });
     const load = async (): Promise<void> => {
-      const { createRulers } = await import('#ui/page/rulers');
-      rulers = createRulers(measure.setPaused, t);
+      const { createRulers } = await import('#ui/rulers');
+      rulers = createRulers({ onPause: measure.setPaused, words: pageWords });
       if (on) rulers.enable();
     };
     const set = (next: boolean): void => {

@@ -1,5 +1,5 @@
 /** What the "copy link" button copies: with `share` in the config, the page that other sites can read. */
-import { shareMarkdown } from '#ui/shareTags';
+import { shareMarkdown } from '#ui/share';
 
 import { sharePage, sharePicture, shareTitle } from '../../options/share';
 import { config, state } from './state';

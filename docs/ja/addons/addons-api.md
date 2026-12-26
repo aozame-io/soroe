@@ -108,6 +108,11 @@ addons.register('acme/lint', () => {
 
 `render` 関数は DOM を返します。`h(tag, attributes, ...children)` で要素を作れます。`toolButton`、`toolSelect`（値の一覧を開くボタン）、
 `toolMenu`（チェックボックスの一覧）、`toolSeparator`、`icon` は、組み込みのツールバーと同じ見た目になります。
+
+- `toolButton({ icon, label, onClick, pressed, disabled })`: `label` はボタンの名前とツールチップになります。`pressed` は、オンとオフがある
+  ツールにだけ渡します。
+- `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: `children` はチェックボックスの下に入ります。
+
 フレームワークを使いたいときは、要素を作り、その中に自分でマウントします。
 
 ## プレビュー {#preview}
@@ -154,4 +159,4 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 98732f58a2a4 -->
+<!-- translated from: 951e9da60636 -->

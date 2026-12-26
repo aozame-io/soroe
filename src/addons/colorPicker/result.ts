@@ -1,12 +1,12 @@
 /** The box below the toolbar button: the color in every notation, its variables and its contrast. */
-import { badge, button, cx, h, icon, menuBody, muted, type Child } from '#ui';
-import { contrastWith, formatColor, FORMATS, sameColor } from '#ui/page/color';
-import type { Rgba } from '#ui/page/contrast';
-import type { Picked } from '#ui/page/pointer';
+import { badge, button, cx, h, menuBody, muted, type Child } from '#ui';
+import { contrastWith, formatColor, FORMATS, sameColor, type Rgba } from '#ui/color';
 
 import { t } from '../../client/i18n';
+import { icon } from '../../client/icons';
 import { copy } from '../../client/manager/ui';
 import { toolButton } from '../../manager';
+import type { Picked } from './shared';
 
 import s from './picker.module.css';
 
@@ -30,13 +30,12 @@ const swatch = (color: Rgba, small = false): HTMLElement =>
     h('span', { style: `background: ${formatColor(color, 'HEX')}` }),
   );
 
-const copyButton = (value: string): HTMLElement => toolCopy(value, t('Copy {value}', { value }));
-
-function toolCopy(value: string, label: string): HTMLElement {
-  const el = toolButton('copy', label, () => void copy(value, t('Copied')));
-  el.removeAttribute('aria-pressed'); // it does something, and is not on or off
-  return el;
-}
+const copyButton = (value: string): HTMLElement =>
+  toolButton({
+    icon: 'copy',
+    label: t('Copy {value}', { value }),
+    onClick: () => void copy(value, t('Copied')),
+  });
 
 const row = (...children: Child[]): HTMLElement => h('li', { class: s['row'] }, ...children);
 
@@ -44,10 +43,10 @@ function contrastRow(name: string, color: Rgba, background: Rgba): HTMLElement {
   const { ratio, passes } = contrastWith(color, background);
   const verdict =
     passes === undefined
-      ? badge(t('Fails AA'), 'danger')
+      ? badge({ tone: 'danger' }, t('Fails AA'))
       : passes === 'AA large'
-        ? badge(t('AA, large text'), 'warning')
-        : badge(passes, 'success');
+        ? badge({ tone: 'warning' }, t('AA, large text'))
+        : badge({ tone: 'success' }, passes);
   return row(
     swatch(background, true),
     h('span', { class: s['against'] }, name),
@@ -79,8 +78,6 @@ export function resultBox(
   onAgain: () => void,
   onClose: () => void,
 ): HTMLElement {
-  const close = toolButton('close', t('Close'), onClose);
-  close.removeAttribute('aria-pressed');
   return menuBody(
     { role: 'dialog', 'aria-label': t('Picked color'), tabindex: -1, class: s['result'] },
     h(
@@ -88,7 +85,7 @@ export function resultBox(
       { class: s['head'] },
       swatch(color),
       h('strong', null, use === undefined ? t('Picked color') : t(use)),
-      close,
+      toolButton({ icon: 'close', label: t('Close'), onClick: onClose }),
     ),
     h(
       'ul',

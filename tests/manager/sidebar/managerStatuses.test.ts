@@ -139,7 +139,7 @@ describe('status filters', () => {
   });
 
   test('the filter panel lists the change-detection statuses', async () => {
-    $('.soroe-filter > .soroe-tool').click();
+    $('.soroe-filter > .soroe-toolbar-tool').click();
     const box = (label: string): HTMLInputElement => {
       const el = document.querySelector<HTMLInputElement>(
         `.soroe-filter-panel input[aria-label="${label}"]`,
@@ -153,12 +153,14 @@ describe('status filters', () => {
     box('status filter: New').click();
     expect(statusesParam()).toBe('new');
     expect(shown()).toEqual(['button--primary']);
-    expect($('.soroe-filter > .soroe-tool').getAttribute('aria-label')).toBe('1 active tag filter');
+    expect($('.soroe-filter > .soroe-toolbar-tool').getAttribute('aria-label')).toBe(
+      '1 active tag filter',
+    );
     $('.soroe-filter-panel button[aria-label="Exclude status: Related"]').click();
     expect(statusesParam()).toBe('new;!related');
     $('#deselect-all').click();
     expect(statusesParam()).toBeNull();
-    $('.soroe-filter > .soroe-tool').click();
+    $('.soroe-filter > .soroe-toolbar-tool').click();
     manager.internal_fullStatusStore.unset();
     await flush();
   });

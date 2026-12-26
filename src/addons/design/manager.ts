@@ -1,4 +1,4 @@
-import { empty, errorBox, panelHead } from '#ui';
+import { empty, errorBox, panelHeader } from '#ui';
 
 import { currentLocale, t } from '../../client/i18n';
 import { isRecord } from '../../guards';
@@ -79,6 +79,7 @@ function figspecView(spec: DesignSpec): HTMLElement {
       else if (src === undefined) {
         box.replaceChildren(
           empty(
+            {},
             t(
               'figspec needs a Figma URL with ?node-id=, and the frame saved by `soroe figma pull` or an accessToken.',
             ),
@@ -89,7 +90,7 @@ function figspecView(spec: DesignSpec): HTMLElement {
       }
     } catch (error) {
       box.replaceChildren(
-        errorBox(t('Could not load the frame: {error}', { error: String(error) })),
+        errorBox({}, t('Could not load the frame: {error}', { error: String(error) })),
       );
     }
   })();
@@ -121,7 +122,7 @@ function view(spec: DesignSpec): HTMLElement {
     { href: spec.url, target: '_blank', rel: 'noreferrer' },
     t('Open in new tab'),
   );
-  const head = panelHead(h('strong', null, spec.name ?? spec.type), open);
+  const head = panelHeader(h('strong', null, spec.name ?? spec.type), open);
   if (spec.type === 'link') return h('section', { class: s['design'] }, head);
   if (spec.type === 'figspec') return h('section', { class: s['design'] }, head, figspecView(spec));
   if (spec.type === 'figma') return h('section', { class: s['design'] }, head, figmaView(spec));

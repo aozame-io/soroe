@@ -1,9 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-/** The tool of a global that has a `toolbar`: a list, or one button for a light and a dark theme. */
-import { LanguageIcon, MoonIcon, PaletteIcon, SunIcon } from '#icons';
 import type { ComponentChildren } from '#preact';
-import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
+/** The tool of a global that has a `toolbar`: a list, or one button for a light and a dark theme. */
+import { LanguageIcon, MoonIcon, PaletteIcon, SunIcon } from '#ui/icons';
+import { ToolButton, ToolSelect } from '#ui/jsx';
 
 import { lightAndDark, THEME_GLOBAL } from '../../../addons/themes/shared';
 import type { GlobalType } from '../../../types';
@@ -11,6 +11,7 @@ import { t } from '../../i18n';
 import type { App } from '../app';
 import { sameValue, updateChoice } from '../componentChoices';
 import { isLanguageGlobal, toolbarItems } from '../componentSettings';
+import { Icon } from '../icon';
 import { modeLabel } from '../modeLabel';
 import { globalOf } from '../state';
 

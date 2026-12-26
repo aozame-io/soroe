@@ -16,7 +16,7 @@
  * the checkout while it runs. Results go to results/<file>.json.
  *
  *   bun bench/mutation/mutate.ts src/csf/csf.ts src/csf/storySort.ts   # given files
- *   bun bench/mutation/mutate.ts packages/ui/jsx/tabs.tsx      # a part of the design system
+ *   bun bench/mutation/mutate.ts src/client/manager/ui.ts           # a screen of the catalog
  *   MAX=40 bun bench/mutation/mutate.ts src/visual/png.ts              # more mutants per file (default 25)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -150,11 +150,10 @@ function mutantsOf(file: string, code: string): Mutant[] {
   return out;
 }
 
-/** Where code and its tests are: the catalog, its addon packages, and the design system it is drawn with. */
+/** Where code and its tests are: the catalog and its addon packages. */
 const DIRS = [
   'src',
   'tests',
-  'packages/ui',
   'packages/addon-a11y',
   'packages/addon-baseline',
   'packages/addon-compose',

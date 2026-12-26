@@ -1,8 +1,8 @@
-/** 無いページを開いたときの画面。絵はカタログのエラー画面と同じもの（packages/ui/src/errorArt.ts）で、文は VitePress の notFound（site/locales.ts） */
+/** 無いページを開いたときの画面。絵はカタログのエラー画面と同じもの（Najimu。vendor/ui/）で、文は VitePress の notFound（site/locales.ts） */
 import { useData, withBase } from 'vitepress';
 import { defineComponent, h } from 'vue';
 
-import { errorArtSvg } from '../../../packages/ui/src/errorArt';
+import { errorArtSvg } from '../../../vendor/ui/errorArt';
 import type { ThemeConfig } from '../config';
 
 export const NotFound = defineComponent(() => {

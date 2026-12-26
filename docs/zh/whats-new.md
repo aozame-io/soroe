@@ -17,6 +17,15 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.5 的文档](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 0.1.0-alpha.9 之后 {#after-010-alpha9}
+
+已在源代码中，尚未发布到 npm。
+
+变更：
+
+- 插件调用 [`toolButton` 和 `toolMenu`](./addons/addons-api.md#building-ui) 时改为传入一个对象：`toolButton('copy', 'Copy', onClick)` 现在写作
+  `toolButton({ icon: 'copy', label: 'Copy', onClick })`。原来传给 `toolMenu` 的 `footer` 的元素，现在作为对象之后的参数传入
+
 ## 0.1.0-alpha.9 {#010-alpha9}
 
 自 0.1.0-alpha.8 以来，目录的新增内容：
@@ -374,4 +383,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f4f40ea6781c -->
+<!-- translated from: d00d6b7cca03 -->

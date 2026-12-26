@@ -36,7 +36,7 @@ const ENTRIES = [
 
 const shown = (): string[] =>
   $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
-const button = (): HTMLElement => $('.soroe-filter > .soroe-tool');
+const button = (): HTMLElement => $('.soroe-filter > .soroe-toolbar-tool');
 const tags = (): string | null => new URLSearchParams(location.search).get('tags');
 const checkbox = (label: string): HTMLInputElement => {
   const el = document.querySelector<HTMLInputElement>(

@@ -1,7 +1,7 @@
 /** The draw addon in a preview (happy-dom), for the tests of its tools and of its hands. */
 import { beforeAll, beforeEach } from 'bun:test';
 
-import type { Pen, Tool } from '#ui/draw/pen';
+import type { Pen, Tool } from '#ui/pen';
 
 import { PEN } from '../src/addons/draw/shared';
 import type { PreviewApi } from '../src/previewApi';

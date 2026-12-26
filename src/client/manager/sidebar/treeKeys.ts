@@ -1,4 +1,4 @@
-/** The focus in the sidebar tree. Its keys are those of the `Tree` of packages/ui. */
+/** The focus in the sidebar tree. Its keys are those of the `Tree` of Najimu. */
 import { sidebarBody } from '../ui';
 
 /** Moves the focus to the row with the tab stop. False when there is no row. */

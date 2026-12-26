@@ -21,6 +21,15 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.5 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.5/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 0.1.0-alpha.9 より後 {#after-010-alpha9}
+
+ソースには入っていますが、npm にはまだありません。
+
+次の書き方が変わりました。
+
+- アドオンから [`toolButton` と `toolMenu`](./addons/addons-api.md#building-ui) を呼ぶとき、引数をオブジェクト 1 つで渡します。`toolButton('copy', 'Copy', onClick)` は
+  `toolButton({ icon: 'copy', label: 'Copy', onClick })` と書きます。`toolMenu` の `footer` に渡していた要素は、オブジェクトの次の引数に渡します
+
 ## 0.1.0-alpha.9 {#010-alpha9}
 
 0.1.0-alpha.8 から、カタログに次のものが増えました。
@@ -474,4 +483,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f4f40ea6781c -->
+<!-- translated from: d00d6b7cca03 -->

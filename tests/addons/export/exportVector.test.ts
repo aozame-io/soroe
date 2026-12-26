@@ -1,17 +1,16 @@
 /**
- * The export addon's vector pictures (packages/ui/picture/vector.ts): the SVG for a page whose boxes and
+ * The export addon's vector pictures: the SVG for a page whose boxes and
  * styles the test names (tests/exportPage.ts). The expected SVG is written by hand from the rules of CSS.
  * e2e/addonExport.spec.ts draws real pages.
  */
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 
-import type { toVector as ToVector } from '#ui/picture/vector';
-
+import type { vector as Vector } from '../../../src/addons/export/capture';
 import { look, page, place, root } from '../../exportPage';
 
-let toVector: typeof ToVector;
+let vector: typeof Vector;
 beforeAll(async () => {
-  ({ toVector } = await import('#ui/picture/vector'));
+  ({ vector } = await import('../../../src/addons/export/capture'));
 });
 afterEach(() => {
   root().innerHTML = '';
@@ -23,13 +22,13 @@ const OPEN =
 const FONT = 'font-family="Inter, sans-serif" font-size="16" fill="#000000" xml:space="preserve"';
 
 const svgOf = async (backdrop?: string): Promise<string> => {
-  const { svg } = await toVector(AREA, backdrop);
+  const { svg } = await vector(AREA, backdrop);
   return svg;
 };
 
 /** The inside of the picture and what was left out. */
-async function picture(area = AREA): Promise<[string, string[]]> {
-  const { svg, skipped } = await toVector(area);
+async function picture(): Promise<[string, string[]]> {
+  const { svg, skipped } = await vector(AREA);
   expect(svg).toStartWith('<svg xmlns="http://www.w3.org/2000/svg" ');
   expect(svg).toEndWith('</svg>');
   expect(svg).not.toContain('foreignObject');
@@ -44,7 +43,7 @@ const bodyOf = async (): Promise<string> => {
 test('an empty page is an empty picture of the asked size; a backdrop lies below everything', async () => {
   expect(await svgOf()).toBe(`${OPEN}</svg>`);
   expect(await svgOf('#ffffff')).toBe(
-    `${OPEN}<rect width="200" height="100" fill="#ffffff"/></svg>`,
+    `${OPEN}<rect width="800" height="600" fill="#ffffff"/></svg>`,
   );
 });
 
@@ -77,11 +76,13 @@ test('the picture starts where the asked area starts', async () => {
   const { a } = page('<div id="a">Hi</div>', 'a');
   place(a, [50, 60, 100, 20]);
   look(a, { backgroundColor: 'rgb(0, 128, 0)' });
-  expect(await picture({ x: 40, y: 50, w: 200, h: 100 })).toEqual([
-    '<rect x="10" y="10" width="100" height="20" fill="#008000"/>' +
-      `<text x="10" y="20" ${FONT}>Hi</text>`,
-    [],
-  ]);
+  const { svg, skipped } = await vector({ x: 40, y: 50, w: 200, h: 100 });
+  expect(svg).toBe(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="40 50 200 100">' +
+      '<rect x="50" y="60" width="100" height="20" fill="#008000"/>' +
+      `<text x="50" y="70" ${FONT}>Hi</text></svg>`,
+  );
+  expect(skipped).toEqual([]);
 });
 
 test('round corners: one radius is a rect, several are a path, and none overlaps its neighbour', async () => {

@@ -3,7 +3,7 @@
  * story is shown, and on the stories alone of a docs page (docs.module.css). Filters the story set on
  * `body` itself are kept.
  */
-import { VISION_FILTER_DEFS } from '#ui/page/vision';
+import { VISION_FILTER_DEFS } from '#ui/vision';
 
 import { VISION_FILTERS } from '../visionFilters';
 

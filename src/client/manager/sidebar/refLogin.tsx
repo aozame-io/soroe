@@ -8,10 +8,11 @@
  * A catalog that could not be loaded is named here too, with where it was looked for and a button
  * to try again (Storybook: "Oh no! Something went wrong loading this Storybook").
  */
-import { LockIcon } from '#icons';
-import { Button, Icon, Link } from '#ui/jsx';
+import { LockIcon } from '#ui/icons';
+import { Button, Link } from '#ui/jsx';
 
 import { t } from '../../i18n';
+import { Icon } from '../icon';
 import { notify } from '../ui';
 import { refFailures, refLogins } from './refs';
 

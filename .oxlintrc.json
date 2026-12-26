@@ -57,7 +57,7 @@
       }
     },
     {
-      // **Soroe の画面は packages/ui の部品で作る**。素の要素は、見た目・フォーカス・指で押せる
+      // **Soroe の画面は Najimu の部品（`#ui/jsx`）で作る**。素の要素は、見た目・フォーカス・指で押せる
       // 大きさがそろわず、直すたびに漏れる。部品で足りないときは部品を広げる。どうしても素の要素が要る所
       // （サイドバーの何千もの行など）だけ、`oxlint-disable-next-line react/forbid-elements -- 理由` を付ける
       "files": ["src/client/manager/**/*.tsx", "src/addons/**/*.tsx"],
@@ -197,25 +197,8 @@
     },
     {
       // Preact の `onChange` は DOM の change（欄を離れたとき）。打つたびに動かすなら `onInput` と書く。
-      // チェックボックスなどは change でよい。`type={…}` は何の欄か分からないので見ない
-      "files": ["packages/ui/jsx/**/*.tsx"],
-      "rules": {
-        "no-restricted-syntax": [
-          "error",
-          {
-            // 共通の決まりと同じ。ここに no-restricted-syntax を書くと共通のほうが置き換わるので、もう一度書く
-            "selector": ":is(ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement)",
-            "message": "ループの文は使わず、map・filter・find などで書く。要るときは直前の行に `// oxlint-disable-next-line no-restricted-syntax -- 理由` と書く"
-          },
-          {
-            "selector": "JSXOpeningElement[name.name=/^(input|textarea|TextField)$/]:not(:has(> JSXAttribute[name.name='type'][value.value=/^(checkbox|radio|file)$/])):not(:has(> JSXAttribute[name.name='type'][value.type='JSXExpressionContainer'])) > JSXAttribute[name.name='onChange']",
-            "message": "文字の欄は onInput と書く。Preact の onChange は、欄を離れるまで動かない。"
-          }
-        ]
-      }
-    },
-    {
-      // Soroe の画面。上と同じ onChange の禁止に、src/ 全体の禁止を足したもの（後の設定が前を置き換えるので、もう一度書く）
+      // チェックボックスなどは change でよい。`type={…}` は何の欄か分からないので見ない。
+      // src/ 全体の禁止も並べる（後の設定が前を置き換えるので、もう一度書く）
       "files": ["src/client/**/*.tsx"],
       "rules": {
         "no-restricted-syntax": [

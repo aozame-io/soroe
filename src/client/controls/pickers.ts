@@ -1,9 +1,8 @@
-import { h, valueOf } from '#ui/dom';
+import { h, valueOf } from '#ui';
+import f from '#ui/styles/field';
 
 /** The date and file controls, and what every control input is given. */
 import type { ControlConfig } from '../../types';
-
-import f from '#ui/field.module.css';
 
 export type Set = (value: unknown) => void;
 export type Input = {
@@ -34,7 +33,7 @@ export function dateInput({ id, name, value, set }: Input): HTMLElement {
     type: 'datetime-local',
     id,
     'aria-label': name,
-    class: f['input'],
+    class: f.input,
     value: v,
     onChange: (e) => {
       const time = new Date(valueOf(e)).getTime();
@@ -50,7 +49,7 @@ export function fileInput({ id, name, config, set }: Input): HTMLElement {
     type: 'file',
     id,
     'aria-label': name,
-    class: f['input'],
+    class: f.input,
     multiple: true,
     accept: config.accept,
     onChange: (e) => {

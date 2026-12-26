@@ -379,12 +379,12 @@ describe('addons in the manager', () => {
   test('failing pages and panels show the error; menus close and refuse when locked', async () => {
     api.navigate('/broken');
     await flush();
-    expect($('.soroe-page .soroe-error').textContent).toContain('page broke');
+    expect($('.soroe-page .soroe-feedback-error').textContent).toContain('page broke');
     api.navigate('/story/button--primary');
     fromPreview(prepared('button--primary', { throws: true }));
     api.setSelectedPanel('acme/page/panel');
     await flush();
-    expect($('.soroe-panel-body .soroe-error').textContent).toContain('panel broke');
+    expect($('.soroe-panel-body .soroe-feedback-error').textContent).toContain('panel broke');
 
     const menu = $('.soroe-toolbar details.soroe-menu');
     if (!(menu instanceof HTMLDetailsElement)) throw new Error('not details');

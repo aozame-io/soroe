@@ -238,7 +238,7 @@ test('a panel tab: a title that is a function, its count and its status', async 
   draw(PanelTabs, { app, panels, active: panels[0] });
   const tabs = all('[role="tab"]');
   expect(tabs.map((el) => el.textContent)).toEqual(['First2', 'Second', 'Third']);
-  expect(tabs.map((el) => el.querySelectorAll('.soroe-dot').length)).toEqual([0, 1, 0]);
+  expect(tabs.map((el) => el.querySelectorAll('.soroe-badge-dot').length)).toEqual([0, 1, 0]);
   tabs[1]?.click();
   expect([state.panelTab, store.get('panelTab')]).toEqual(['two', 'two']);
   expect(calls).toEqual(['renderPanel']);

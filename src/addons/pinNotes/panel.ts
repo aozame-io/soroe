@@ -1,9 +1,10 @@
+import { button, drawing, empty, h, muted, panelHeader } from '#ui';
 /** The Notes panel: the form for a new note, and the notes by story. */
-import { pin, trash } from '#icons/drawings';
-import { pin as solidPin, trash as solidTrash } from '#icons/drawings/solid';
-import { button, drawing, empty, h, icon, muted, panelHead } from '#ui';
+import { pin, trash } from '#ui/drawings';
+import { pin as solidPin, trash as solidTrash } from '#ui/drawingsSolid';
 
 import { t } from '../../client/i18n';
+import { icon } from '../../client/icons';
 import { byStory, type Note, type Place } from './notes';
 
 import s from './pinNotes.module.css';
@@ -106,8 +107,8 @@ export function notesPanel(
   const add = button({ onClick: actions.pick }, icon(drawing(pin, solidPin)), t('Add a note'));
   if (notes.length === 0 && form === undefined)
     return empty(
+      { actions: add },
       h('p', null, t('Point at an element in the story and write what should change.')),
-      add,
     );
   // The story on screen first: its pins have these numbers
   const groups = byStory(notes).toSorted(
@@ -116,7 +117,7 @@ export function notesPanel(
   return h(
     'div',
     null,
-    panelHead(
+    panelHeader(
       add,
       notes.length === 0
         ? null

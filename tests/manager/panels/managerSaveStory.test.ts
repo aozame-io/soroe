@@ -74,7 +74,7 @@ describe('save from controls', () => {
   });
 
   test('the tab counts the args it lists, without the hidden ones', () => {
-    const count = () => $$('.soroe-tab .soroe-badge').map((el) => el.textContent);
+    const count = () => $$('.soroe-tabs-tab .soroe-badge').map((el) => el.textContent);
     prepare(INITIAL);
     expect(count()).toEqual(['2']);
     prepare(INITIAL, {
@@ -194,7 +194,7 @@ describe('save from controls', () => {
     expect(waits('Update story', '.soroe-save-bar')).toBe(true);
     expect(asked).toBe(2);
     waiting.resolve(Response.json({ success: false, error: 'no' }, { status: 422 }));
-    await waitFor(() => $$('.soroe-dialog .soroe-error').length > 0);
+    await waitFor(() => $$('.soroe-dialog .soroe-feedback-error').length > 0);
     await flush();
     expect(waits('Create', '.soroe-dialog')).toBe(false);
     expect(waits('Update story', '.soroe-save-bar')).toBe(false);
@@ -220,8 +220,8 @@ describe('save from controls', () => {
     answer = () =>
       Response.json({ success: false, error: 'Story already exists.' }, { status: 422 });
     submit();
-    await waitFor(() => $$('.soroe-dialog .soroe-error').length > 0);
-    expect($('.soroe-dialog .soroe-error').textContent).toBe('Story already exists.');
+    await waitFor(() => $$('.soroe-dialog .soroe-feedback-error').length > 0);
+    expect($('.soroe-dialog .soroe-feedback-error').textContent).toBe('Story already exists.');
     await flush();
 
     const payload = {

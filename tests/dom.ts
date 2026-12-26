@@ -110,7 +110,9 @@ export function toolSelectOf(label: string, root: ParentNode = document): HTMLBu
 export function openList(button: HTMLElement): HTMLElement[] {
   document.body.append(...(button.isConnected ? [] : [button]));
   button.click();
-  return [...document.querySelectorAll<HTMLElement>('.soroe-select-list [role="option"]')];
+  return [
+    ...document.querySelectorAll<HTMLElement>('.soroe-toolSelect-select-list [role="option"]'),
+  ];
 }
 
 /** Opens the list of `button` and chooses `value`. */

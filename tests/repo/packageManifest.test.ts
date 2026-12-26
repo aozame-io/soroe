@@ -65,7 +65,9 @@ describe('published package', () => {
     expect(paths.length).toBeGreaterThan(100);
     const outside = paths.filter(
       (p) =>
-        !/^(?:bin|src|packages\/icons\/src|packages\/ui\/(?:src|jsx|draw|page|picture))\//u.test(
+        !/^(?:bin|src)\//u.test(p) &&
+        // the parts of Najimu for the screens; of their types, only those that addons read
+        !/^vendor\/ui\/(?:[\w-]+\.(?:js|css)|package\.json|index\.d\.ts|fonts\/[\w.-]+|styles\/\w+\.(?:js|css))$/u.test(
           p,
         ) &&
         !VENDOR.includes(p) &&

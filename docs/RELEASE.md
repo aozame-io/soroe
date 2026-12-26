@@ -30,7 +30,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
 - `private: true` のパッケージは出さない（`mise run release:version` は、出さないパッケージの `version` も本体と一緒に上げる）
-- `packages/ui` と `packages/icons` は本体の画面の部品で、`@soroe/soroe` の中に入る
+- 画面の部品（Najimu）は `vendor/ui/` に束ねて、`@soroe/soroe` の中に入れる。使う人の手元に `@najimu/*` は入らない
 - ソースを出すパッケージ（本体とアドオン）には、型の宣言（`.d.ts`）も入れる。動かすのは `.ts` のままで、公開する package.json の `exports` に `types` だけを足す。使う側の `tsc` が Soroe のソースを使う側の tsconfig で検査して、Soroe の中のエラーを出さないようにするため。宣言は `mise run declarations` が各パッケージの `dts/`（コミットしない）に作り、公開のときに `scripts/publishManifest.ts` が package.json を書き換える。リポジトリの package.json は `.ts` を指したままにする。公開する形を使う側の `tsc` で確かめるのは `mise run test:types`。入口（`exports`）の型からたどれない宣言は配らない（実装が使うだけのファイルの分。小さいファイルの数が、npm で入れる時間とディスクを増やすため）。配る大きさの上限は `mise run test:budget`（tests/budget.json）が見る
 - 名前がまだ npm に無いパッケージが 1 つでもあれば、版を上げる PR の検査と Release が落ちて、どのパッケージも出さない（下の「パッケージを足すとき」）
 

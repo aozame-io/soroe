@@ -110,8 +110,8 @@ test('the renderers of the catalogs that the E2E opens are not skipped', async (
 });
 
 test('every package that the screens are built from starts the E2E', () => {
-  // The manager imports these through `#ui`, `#icons` and the addons' own names
-  const packages = ['packages/ui', 'packages/icons', 'packages/addon-a11y', 'packages/addon-mdx'];
+  // The manager imports these by the addons' own names
+  const packages = ['packages/addon-a11y', 'packages/addon-mdx'];
   expect(packages.filter((path) => !e2e.includes(path))).toEqual([]);
 });
 

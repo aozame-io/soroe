@@ -108,6 +108,11 @@ addons.register('acme/lint', () => {
 
 `render` functions return DOM. `h(tag, attributes, ...children)` creates elements; `toolButton`,
 `toolSelect` (a button that opens a list of values), `toolMenu` (a list of checkboxes), `toolSeparator` and `icon` match the built-in toolbar.
+
+- `toolButton({ icon, label, onClick, pressed, disabled })`: `label` is the name and the tooltip. Give `pressed` only to a tool that
+  is on or off.
+- `toolMenu({ icon, label, items, onToggle, disabled }, ...children)`: the children go below the checkboxes.
+
 To use a framework, create an element and mount into it yourself.
 
 ## Preview

@@ -45,12 +45,12 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
         createElement(c.Badge, null, 'plain'),
       ),
     );
-    expect(html).toContain('class="soroe-btn"');
+    expect(html).toContain('class="soroe-button-btn"');
     expect(html).toContain('aria-pressed="true"');
     expect(html).not.toContain('hidden');
     expect(html).toContain('<a href="#a" role="menuitem" class="soroe-menu-item">A</a>');
     expect(html).toContain('aria-current="true"');
-    expect(html).toContain('class="soroe-tab is-active"');
+    expect(html).toContain('class="soroe-tabs-tab soroe-tabs-is-active"');
 
     const { createRoot } = await import('react-dom/client');
     const host = document.createElement('div');
@@ -95,7 +95,7 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
     host.querySelector<HTMLButtonElement>('.hide')?.click();
     await flush();
     expect(host.querySelector('.hide')).toBeNull();
-    const select = host.querySelector<HTMLElement>('.soroe-select');
+    const select = host.querySelector<HTMLElement>('.soroe-toolSelect-select');
     if (select === null) throw new Error('no select');
     pick(select, 'b');
     await flush();

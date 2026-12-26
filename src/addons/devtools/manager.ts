@@ -1,19 +1,19 @@
-/**
- * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
- */
-import { inspect, sliders } from '#icons/drawings';
 import {
   badge,
   button,
   drawing,
   empty,
-  log,
+  logList,
   logText,
   menuField,
   muted,
-  panelHead,
+  panelHeader,
   setToolActive,
 } from '#ui';
+/**
+ * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
+ */
+import { inspect, sliders } from '#ui/drawings';
 
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
@@ -41,13 +41,13 @@ const RENDERING_ICON = drawing(sliders);
 
 function InspectTool(toggle: () => void): HTMLElement {
   const [globals, , storyGlobals] = useGlobals();
-  return toolButton(
-    INSPECT_ICON,
-    storyOnly(`${t('Inspect on hover')} [I]`),
-    toggle,
-    globals[INSPECT_GLOBAL] === true && !withoutStory(),
-    Object.hasOwn(storyGlobals, INSPECT_GLOBAL) || withoutStory(),
-  );
+  return toolButton({
+    icon: INSPECT_ICON,
+    label: storyOnly(`${t('Inspect on hover')} [I]`),
+    onClick: toggle,
+    pressed: globals[INSPECT_GLOBAL] === true && !withoutStory(),
+    disabled: Object.hasOwn(storyGlobals, INSPECT_GLOBAL) || withoutStory(),
+  });
 }
 
 type Toggle = { id: string; title: MessageKey; on: Rendering };
@@ -78,7 +78,7 @@ function choice(
     return h('option', { value: json, selected }, title);
   };
   return menuField(
-    label,
+    { label },
     h(
       'select',
       {
@@ -103,20 +103,22 @@ function RenderingTool(stayOpen: (menu: HTMLElement) => void): HTMLElement {
     updateGlobals({ [RENDERING_GLOBAL]: Object.keys(next).length === 0 ? undefined : next });
   };
   const disabled = Object.hasOwn(storyGlobals, RENDERING_GLOBAL) || onDocsPage();
-  const menu = toolMenu({
-    icon: RENDERING_ICON,
-    label: notOnDocs(t('Rendering')),
-    disabled,
-    items: TOGGLES.map(({ id, title }) => ({
-      id,
-      title: t(title),
-      checked: Object.hasOwn(current, id),
-    })),
-    onToggle: (id, checked) => {
-      const toggle = TOGGLES.find((item) => item.id === id);
-      update(checked ? { ...toggle?.on } : { [id]: undefined });
+  const menu = toolMenu(
+    {
+      icon: RENDERING_ICON,
+      label: notOnDocs(t('Rendering')),
+      disabled,
+      items: TOGGLES.map(({ id, title }) => ({
+        id,
+        title: t(title),
+        checked: Object.hasOwn(current, id),
+      })),
+      onToggle: (id, checked) => {
+        const toggle = TOGGLES.find((item) => item.id === id);
+        update(checked ? { ...toggle?.on } : { [id]: undefined });
+      },
     },
-    footer: h(
+    h(
       'div',
       null,
       choice(
@@ -151,7 +153,7 @@ function RenderingTool(stayOpen: (menu: HTMLElement) => void): HTMLElement {
         update({ textScale: undefined, textZoom: undefined, ...(isRecord(picked) ? picked : {}) });
       }),
     ),
-  });
+  );
   const active = Object.keys(current).length > 0;
   const summary = menu.querySelector('summary');
   if (summary !== null) setToolActive(summary, active);
@@ -186,25 +188,26 @@ const COLORS: Partial<Record<ConsoleMessage['level'], string>> = {
 
 function ConsolePanel(api: API): HTMLElement {
   const lines = linesOf(api);
-  if (lines.length === 0) return empty(t('What the story writes to the console is shown here.'));
+  if (lines.length === 0)
+    return empty({}, t('What the story writes to the console is shown here.'));
   const clear = (): void => {
     void api.setAddonState(ADDON_ID, []);
   };
   return h(
     'div',
     null,
-    panelHead(
+    panelHeader(
       muted(t('{n} messages', { n: lines.length })),
       button({ onClick: clear }, icon('clear'), t('Clear')),
     ),
-    log(
-      lines.map(({ level, text, count }) =>
+    logList(
+      ...lines.map(({ level, text, count }) =>
         h(
           'li',
           { 'data-level': level, style: `color: ${COLORS[level] ?? 'inherit'}` },
           h('span', { style: 'min-width: 40px' }, level),
           logText(text),
-          count > 1 ? badge(`×${String(count)}`) : null,
+          count > 1 ? badge({}, `×${String(count)}`) : null,
         ),
       ),
     ),

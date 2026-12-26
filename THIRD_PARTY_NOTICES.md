@@ -3,17 +3,17 @@
 ## Bundled libraries (vendor/)
 
 Soroe installs no dependencies. The libraries its preview runs (Testing Library, user-event,
-jest-dom, Vitest's expect / spy, chai and marked, with their own dependencies), Preact, which draws
-the catalog's own screens, modern-screenshot, with which the export addon draws PNG and WebP pictures,
+jest-dom, Vitest's expect / spy, chai and marked, with their own dependencies), Preact and
+Najimu, with which the catalog's own screens are drawn, modern-screenshot, with which the export addon draws PNG and WebP pictures,
 and postcss-import, which its bundler runs in projects with a PostCSS config, are bundled into `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
 package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
 
 ## Geist and Geist Mono
 
-The typeface of the catalog UI. `packages/ui/src/fonts/` holds subsets of Geist and Geist Mono 1.10.0 (Latin,
+The typeface of the catalog UI. `vendor/ui/fonts/` (from `@najimu/theme`) holds subsets of Geist and Geist Mono 1.10.0 (Latin,
 weights 400 to 700), renamed "Soroe Sans" and "Soroe Mono" in the stylesheet. Source:
 <https://github.com/vercel/geist-font>, SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in
-collaboration with basement.studio. The license is in `packages/ui/src/fonts/OFL.txt`.
+collaboration with basement.studio. The license is in `vendor/ui/fonts/OFL.txt`.
 
 ## storybook-addon-tag-badges
 
@@ -80,8 +80,8 @@ License, Copyright (c) 2024 Storybook.
 `src/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
 `storybook/internal/csf` so that story ids match Storybook. `src/story/mountUtils.ts` (`getUsedProps`,
 `mountDestructured`) is ported from Storybook's `preview-api` (`mount-utils.ts`) so that `play`
-functions that destructure `mount` are detected the same way. `packages/ui/page/vision.ts` (the
-vision simulator's filters) is taken from Storybook's a11y addon (`visionSimulatorFilters.ts`), and
+functions that destructure `mount` are detected the same way. `vendor/ui/vision.js` (the
+vision simulator's filters, from `@najimu/devtools`) is taken from Storybook's a11y addon (`visionSimulatorFilters.ts`), and
 `src/client/preview/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
 `src/testing/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks
 (`src/frameworks/sveltekit/preview.ts`, `mocks/{navigation,forms,state.svelte,docsIsolation}.ts`) port

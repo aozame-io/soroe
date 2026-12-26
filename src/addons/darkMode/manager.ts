@@ -72,9 +72,13 @@ function DarkModeTool(api: API): HTMLElement {
   syncParameters(api, isRecord(param) ? param : {});
   const dark = currentMode() === 'dark';
   const title = t(dark ? 'Change theme to light mode' : 'Change theme to dark mode');
-  return toolButton(dark ? 'sun' : 'moon', title, () => {
-    updateMode(api);
-    writeStore({ ...readStore(), userHasExplicitlySetTheTheme: true });
+  return toolButton({
+    icon: dark ? 'sun' : 'moon',
+    label: title,
+    onClick: () => {
+      updateMode(api);
+      writeStore({ ...readStore(), userHasExplicitlySetTheTheme: true });
+    },
   });
 }
 

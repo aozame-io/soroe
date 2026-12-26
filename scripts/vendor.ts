@@ -15,6 +15,7 @@
  *   packages postcss-import does that with are left out.
  * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
  * - vendor/screenshot.js + .d.ts: modern-screenshot, loaded by the export addon when it saves a picture.
+ * - vendor/ui/: the parts of Najimu that Soroe's own screens are made of (scripts/vendor/najimu.ts).
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
  * The libraries are devDependencies, so their versions come from bun.lock. vendor/ is not
@@ -28,6 +29,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { bundleTypes } from './bundleTypes';
+import { vendorNajimu } from './vendor/najimu';
 
 const OUT = 'vendor';
 const ENTRY = 'scripts/vendor/testing.ts';
@@ -42,10 +44,13 @@ const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
 async function stamp(): Promise<string> {
   const hash = createHash('sha256');
+  const parts = await readdir('scripts/vendor/ui');
   const files = [
     'bun.lock',
     'scripts/vendor.ts',
     'scripts/bundleTypes.ts',
+    'scripts/vendor/najimu.ts',
+    ...parts.map((name) => `scripts/vendor/ui/${name}`),
     ENTRY,
     TYPES_ENTRY,
     SPY_ENTRY,
@@ -243,7 +248,8 @@ export declare function postcssImport(options: {
     join(OUT, 'screenshot.d.ts'),
     "export { domToCanvas } from 'modern-screenshot';\n",
   );
-  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...screenshot]);
+  const najimu = await vendorNajimu(join(OUT, 'ui'));
+  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...screenshot, ...najimu]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);

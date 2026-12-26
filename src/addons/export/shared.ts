@@ -1,5 +1,5 @@
 /** Names and value shapes shared by the halves of the export addon, and by the build (the list of files). */
-import type { Skipped } from '#ui/picture/skipped';
+import type { Skipped } from '#ui/picture';
 
 export const ADDON_ID = 'soroe/export';
 

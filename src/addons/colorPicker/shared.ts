@@ -1,4 +1,6 @@
 /** Names and value shapes shared by the two halves of the color picker. */
+import type { PickedColor } from '#ui/color';
+
 export const ADDON_ID = 'soroe/color-picker';
 
 /** Manager → preview: which CSS variables have this color? Payload: the color. */
@@ -9,3 +11,5 @@ export const VARIABLES = `${ADDON_ID}/variables`;
 export const POINT = `${ADDON_ID}/point`;
 /** Preview → manager: what was pointed at, or nothing when the user gave up. Payload: a `Picked`. */
 export const PICKED = `${ADDON_ID}/picked`;
+
+export type Picked = Pick<PickedColor, 'color' | 'use'>;

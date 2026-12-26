@@ -1,8 +1,7 @@
 /** The color picker: notations, contrast, CSS variables, pointing at elements, and the toolbar button (happy-dom). */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import { contrastWith, formatColor } from '#ui/page/color';
-import type { Rgba } from '#ui/page/contrast';
+import { contrastWith, formatColor, type Rgba } from '#ui/color';
 
 import { LOOKUP, PICKED, POINT, VARIABLES } from '../../../src/addons/colorPicker/shared';
 import type { ManagerContext } from '../../../src/client/manager/registry';
@@ -121,6 +120,7 @@ describe('in the canvas', () => {
     expect(label()?.textContent).toBe('#00ff00  Background color');
     p().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     expect(clicks).toBe(0);
+    await waitFor(() => channel.sent.length > 0);
     expect(channel.sent.shift()).toEqual([
       PICKED,
       { color: [0, 255, 0, 1], use: 'Background color' },
@@ -137,6 +137,7 @@ describe('in the canvas', () => {
     expect(label()?.textContent).toBe('#ff0000  Text color');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await waitFor(() => channel.sent.length > 0);
     expect(channel.sent.shift()).toEqual([PICKED, { color: RED, use: 'Text color' }]);
     await waitFor(() => channel.sent.length > 0);
     channel.sent.length = 0;
@@ -144,28 +145,13 @@ describe('in the canvas', () => {
     channel.listeners[POINT]?.(true);
     await waitFor(() => label() !== null);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await waitFor(() => channel.sent.length > 0);
     expect(channel.sent).toEqual([[PICKED, undefined]]);
 
     channel.listeners[POINT]?.(true);
     channel.listeners[POINT]?.(false);
     await flush();
     expect(label()).toBeNull();
-  });
-
-  test('shapes give their fill or stroke; without any background it is white', async () => {
-    const { colorAt } = await import('#ui/page/pointer');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    document.body.append(svg);
-    svg.style.setProperty('fill', '#ff0000');
-    expect(colorAt(svg)).toEqual({ color: RED, use: 'Fill color' });
-    svg.style.setProperty('fill', 'none');
-    svg.style.setProperty('stroke', '#ff0000');
-    expect(colorAt(svg)).toEqual({ color: RED, use: 'Stroke color' });
-    const empty = document.createElement('div');
-    document.body.append(empty);
-    expect(colorAt(empty)).toEqual({ color: WHITE, use: 'Background color' });
-    svg.remove();
-    empty.remove();
   });
 });
 

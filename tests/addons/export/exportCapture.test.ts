@@ -156,7 +156,7 @@ test('a browser that cannot write WebP says so instead of saving a PNG under tha
   expect(saved).toEqual([]);
 });
 
-test('as an SVG: shapes and text of the box, in the window’s coordinates, with what was left out', async () => {
+test('as an SVG: shapes and text of the box, in the page’s coordinates, with what was left out', async () => {
   card();
   look(find(root(), '#a'), { backgroundColor: 'rgb(255, 0, 0)' });
   look(find(root(), '#b'), { textShadow: 'rgb(255, 0, 0) 1px 1px 0px' });
@@ -164,7 +164,7 @@ test('as an SVG: shapes and text of the box, in the window’s coordinates, with
   const [name, type, svg] = saved[0] ?? [];
   expect([name, type]).toEqual(['a--b.svg', 'image/svg+xml']);
   expect(svg).toStartWith(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="82" viewBox="0 0 342 82"><rect x="16" y="16" width="100" height="50" fill="#ff0000"/>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="82" viewBox="784 784 342 82"><rect x="800" y="800" width="100" height="50" fill="#ff0000"/>',
   );
 });
 

@@ -8,10 +8,11 @@
  * changed (./changedStories.ts).
  */
 import { jsx, render } from '#preact';
-import { h, icon, toggleClass } from '#ui';
+import { h, toggleClass } from '#ui';
 
 import { isRecord } from '../../../guards';
 import { t } from '../../i18n';
+import { icon } from '../../icons';
 import type { App } from '../app';
 import { addPage, showPage } from '../settings/pages';
 import { config, state } from '../state';

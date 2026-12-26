@@ -10,7 +10,7 @@ const TEXT = { s: 12, m: 14, l: 16, xl: 20, '2xl': 32 };
 const SPACE = { '2xs': 0.5, xs: 1, s: 1.5, m: 2, l: 3, xl: 4, '2xl': 6, '3xl': 8 };
 const CONTROL = { s: -4, m: 0, l: 4, xl: 12 };
 const CONTROL_M = 28;
-/** What packages/ui/src/tokens/touch.css adds where the finger is the pointer. */
+/** What vendor/ui/tokens.css (Najimu) adds where the finger is the pointer. */
 const TOUCH = 8;
 
 const round = (n: number): number => Math.round(n * 10) / 10;
