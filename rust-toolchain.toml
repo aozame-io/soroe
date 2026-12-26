@@ -5,5 +5,3 @@
 channel = "1.100.1"
 profile = "minimal"
 components = ["clippy", "rustfmt"]
-# 図のエディターの計算（packages/diagram/engine）を WebAssembly にする
-targets = ["wasm32-unknown-unknown"]

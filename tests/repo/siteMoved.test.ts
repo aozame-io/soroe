@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { englishPages, readSidebar } from '../../site/docs';
+import { SITE } from '../../site/meta';
 import { forwardMoved, movedPages, NAJIMU } from '../../site/moved';
 
 const DOCS = join(import.meta.dir, '../../docs');
-const SITE = 'https://example.com/soroe/';
 
 describe('前のアドレスから送るページ', () => {
-  const pages = movedPages(`${SITE}main/`);
+  const pages = movedPages();
 
   test.each([
     ['ui/index.html', NAJIMU],
@@ -19,8 +19,8 @@ describe('前のアドレスから送るページ', () => {
     ['zh/ui/components/index.html', `${NAJIMU}zh/components/`],
     ['ui/theming.html', `${NAJIMU}theming`],
     ['demo/ui/index.html', NAJIMU],
-    // 図のエディターのガイドは、このサイトに残っている
-    ['ja/ui/diagram.html', `${SITE}main/ja/diagram`],
+    // 図のエディターは Meguri に移ったので、その案内へ送る
+    ['ja/ui/diagram.html', `${SITE}apps/diagram/`],
   ])('%s', (file, to) => {
     expect(pages.get(file)).toBe(to);
   });
@@ -30,7 +30,7 @@ describe('前のアドレスから送るページ', () => {
     try {
       await Bun.write(join(out, 'ui/index.html'), 'v0.0.5');
       await Bun.write(join(out, 'main/index.html'), 'main');
-      expect(await forwardMoved(out, ['', 'main/'], SITE)).toEqual(['main/']);
+      expect(await forwardMoved(out, ['', 'main/'])).toEqual(['main/']);
       const read = (page: string) => Bun.file(join(out, page)).text();
       expect(await read('ui/index.html')).toBe('v0.0.5');
       expect(await read('main/index.html')).toBe('main');
@@ -38,7 +38,7 @@ describe('前のアドレスから送るページ', () => {
       expect(await read('main/ja/ui/icons.html')).toContain(
         `location.replace("${NAJIMU}ja/icons" + location.search + location.hash)`,
       );
-      expect(await read('main/ui/diagram-app.html')).toContain(`"${SITE}main/diagram-app"`);
+      expect(await read('main/ui/diagram-app.html')).toContain(`"${SITE}apps/diagram/"`);
     } finally {
       await rm(out, { recursive: true, force: true });
     }
@@ -54,7 +54,6 @@ describe('目次', () => {
     };
     const english = await linksOf();
     const pages = new Set(await englishPages(DOCS));
-    expect(english).toContain('diagram.md');
     expect(english.filter((link) => !pages.has(link))).toEqual([]);
     expect(await linksOf('ja')).toEqual(english);
     expect(await linksOf('zh')).toEqual(english);

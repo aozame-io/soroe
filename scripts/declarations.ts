@@ -28,13 +28,13 @@ import { manifest, packages } from './releasePackages';
 // node_modules の下に置く。tsconfig の `types`（bun）を、ここから上にたどって見つけさせるため
 const WORK = 'node_modules/.cache/soroe-declarations';
 
-/** 宣言を作るパッケージ。ソースを exports に持つもの（作ったフォルダを出す ui・icons と、JS の ESLint プラグインは違う） */
+/** 宣言を作るパッケージ。ソースを exports に持つもの（JS の ESLint プラグインは違う） */
 export async function declared(): Promise<string[]> {
   const dirs = await packages();
   const found = await Promise.all(
     dirs.map(async (dir) => {
-      const { raw, output } = await manifest(dir);
-      return output === undefined && entries(raw).length > 0 ? dir : undefined;
+      const { raw } = await manifest(dir);
+      return entries(raw).length > 0 ? dir : undefined;
     }),
   );
   return found.filter((dir) => dir !== undefined);

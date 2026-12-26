@@ -14,11 +14,8 @@ export default {
   // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
-  // packages/diagram の `#jsx/*` は、JSX の変換が作る import だけが使う
   ignoreIssues: {
     'package.json': ['subpaths'],
-    'packages/diagram/package.json': ['subpaths'],
-    'packages/diagram-app/package.json': ['subpaths'],
   },
   workspaces: {
     // 本体（soroe）
@@ -142,6 +139,8 @@ export default {
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む
+    // diagram-app/sw.ts は、diagram-app/build.ts がパスで束ねる
+    site: { entry: ['diagram-app/sw.ts'] },
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-a11y': {},
     // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）
@@ -155,16 +154,6 @@ export default {
     'packages/addon-slides': { ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
-    // 図のエディター。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
-    'packages/diagram': {
-      entry: ['src/runtime.*.ts', 'types.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
-    // 図のエディターのアプリ。build.ts が src/main.ts と src/sw.ts をパスで束ねる
-    'packages/diagram-app': {
-      entry: ['src/{main,sw}.ts'],
-      project: ['**/*.{ts,tsx}'],
-    },
     // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける
     'packages/eslint-plugin': {
       // oxlint は tests/runtimes.test.ts が実行ファイルをパスで起こす（import しない）

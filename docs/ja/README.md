@@ -139,11 +139,6 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [ポータブルストーリー](./api/portable-stories.md)
 - [レンダラー](./api/renderer.md)
 
-## 図
-
-- [図のエディター](./diagram.md)
-- [図のアプリ](./diagram-app.md)
-
 ## Najimu（旧 Soroe UI）
 
 Soroe の画面から生まれたコンポーネントは、自分のアプリでも使えるライブラリになっています。Soroe UI という名前でしたが、今は [Najimu](https://aozame-io.github.io/najimu/ja/) という名前で、リポジトリもガイドもパッケージも独立しています。
@@ -171,4 +166,4 @@ Soroe の画面から生まれたコンポーネントは、自分のアプリ�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 139f5df8d861 -->
+<!-- translated from: ca43acd4540f -->

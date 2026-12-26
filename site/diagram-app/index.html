@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+  図のエディターのアプリがあった場所の案内。アプリは Meguri という別のリポジトリに移った。
+  インストール済みのアプリも、サイトに置いたあと 2 回目に開いたときからこのページになる（sw.ts）
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Soroe Diagram has moved</title>
+    <style>
+      body {
+        box-sizing: border-box;
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+        font:
+          1rem/1.7 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 1.5rem;
+        line-height: 1.4;
+      }
+      section + section {
+        margin-top: 3rem;
+      }
+      code {
+        font-family: ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section lang="en">
+        <h1>Soroe Diagram has moved</h1>
+        <p>
+          The diagram editor is now <a href="https://github.com/aozame-io/meguri">Meguri</a>, a
+          project of its own. This app gets no more updates, and no longer opens drawings. Meguri
+          has no address where you can use it yet;
+          <a href="https://github.com/aozame-io/meguri/blob/main/docs/app.md">its guide</a> says how
+          to start it.
+        </p>
+        <ul>
+          <li><code>.drawio</code> files open in Meguri, and in draw.io.</li>
+          <li><code>.soroe</code> files do not open in Meguri.</li>
+        </ul>
+        <p>
+          Your files are still on your computer. If you installed the app, you can remove it: in
+          Chrome with “Uninstall” in the menu ⋮ of its window, in Edge at <code>edge://apps</code>.
+        </p>
+      </section>
+      <section lang="ja">
+        <h1>Soroe の図のアプリは引っ越しました</h1>
+        <p>
+          図のエディターは、<a href="https://github.com/aozame-io/meguri">Meguri</a>
+          という別のプロジェクトになりました。このアプリはもう更新されず、図を開くこともできません。Meguri
+          をそのまま使えるアドレスはまだありません。動かし方は<a
+            href="https://github.com/aozame-io/meguri/blob/main/docs/ja/app.md"
+            >ガイド</a
+          >にあります。
+        </p>
+        <ul>
+          <li><code>.drawio</code> のファイルは、Meguri と draw.io で開けます。</li>
+          <li><code>.soroe</code> のファイルは、Meguri では開けません。</li>
+        </ul>
+        <p>
+          ファイルはパソコンに残っています。インストールしたアプリは削除できます。Chrome
+          ではアプリのウィンドウのメニュー「⋮」の「アンインストール」から、Edge では
+          <code>edge://apps</code> から削除します。
+        </p>
+      </section>
+      <section lang="zh-CN">
+        <h1>Soroe 绘图应用已迁移</h1>
+        <p>
+          绘图编辑器现在是一个独立的项目：<a href="https://github.com/aozame-io/meguri">Meguri</a
+          >。本应用不再更新，也不能再打开图形文件。Meguri
+          目前还没有可以直接使用的网址，启动方法请参阅<a
+            href="https://github.com/aozame-io/meguri/blob/main/docs/zh/app.md"
+            >指南</a
+          >。
+        </p>
+        <ul>
+          <li><code>.drawio</code> 文件可以在 Meguri 和 draw.io 中打开。</li>
+          <li><code>.soroe</code> 文件不能在 Meguri 中打开。</li>
+        </ul>
+        <p>
+          您的文件仍保存在电脑上。已安装的应用可以卸载：在 Chrome
+          中，通过应用窗口的菜单“⋮”选择“卸载”；在 Edge 中，打开
+          <code>edge://apps</code>。
+        </p>
+      </section>
+    </main>
+    <script type="module">
+      // 読む人の言葉だけを残す。JavaScript が無ければ 3 つとも出る
+      const sections = [...document.querySelectorAll('section')];
+      const primary = (language) => language.split('-')[0];
+      const [mine = sections[0]] = navigator.languages.flatMap((language) =>
+        sections.filter(({ lang }) => primary(lang) === primary(language)),
+      );
+      sections.filter((section) => section !== mine).forEach((section) => section.remove());
+      document.documentElement.lang = mine.lang;
+      document.title = mine.querySelector('h1').textContent;
+
+      // アプリが残したものを片づける
+      const names = 'caches' in window ? await caches.keys() : [];
+      await Promise.all(
+        names
+          .filter((name) => name.startsWith('soroe-diagram-'))
+          .map((name) => caches.delete(name)),
+      );
+      const worker = await navigator.serviceWorker?.getRegistration();
+      await worker?.unregister();
+    </script>
+  </body>
+</html>

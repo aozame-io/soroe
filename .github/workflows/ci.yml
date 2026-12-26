@@ -64,7 +64,7 @@ jobs:
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor scripts/bundleTypes.ts)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
-          e2e=(src packages/ui packages/icons packages/diagram packages/diagram-app packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
+          e2e=(src packages/ui packages/icons packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx packages/addon-slides e2e examples/react examples/hono examples/vanilla
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
           decide() {
@@ -111,16 +111,8 @@ jobs:
       - run: mise run lint:md
       - run: mise run lint:ja
       - run: mise run lint:files
-      - &cargo-cache
-        name: Rust のビルド結果をキャッシュ
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: packages/diagram/engine/target
-          key: cargo-${{ runner.os }}-${{ github.job }}-${{ hashFiles('rust-toolchain.toml', 'packages/diagram/engine/**/*.rs', 'packages/diagram/engine/Cargo.*') }}
-          restore-keys: cargo-${{ runner.os }}-${{ github.job }}-
-      # Rust（clippy）と、コミットした Wasm が今の Rust から作ったものか
+      # Rust（clippy）。Rust が無ければ何もしない
       - run: mise run lint:rust
-      - run: mise run lint:engine
       - run: mise run lint:deps
       - run: mise run lint:unused
       - run: mise run lint:arch
@@ -151,32 +143,15 @@ jobs:
       # Chrome を 1 度だけ単独で起こして、本体をディスクから読んでおく。まっさらなランナーでは最初の起動が遅く、
       # 並列に走る試験のファイルが一斉に起こすと、60 秒の待ちでも足りないことがある。
       # ここで失敗しても、使えるかどうかは後の試験が確かめる
-      - &warm-chrome
-        name: Chrome を温める
+      - name: Chrome を温める
         run: google-chrome --headless --user-data-dir="$RUNNER_TEMP/chrome-warm" --dump-dom about:blank
         timeout-minutes: 3
         continue-on-error: true
       - run: mise run test:coverage
-      - *cargo-cache
-      # Rust（cargo test）
+      # Rust（cargo test）。Rust が無ければ何もしない
       - run: mise run test:rust
       # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
       - run: mise run test:examples
-
-  # 部品を本物の Chrome で動かす試験。CPU を多く使い、部品が増えるほど長くなる。test ジョブに置くと上限の 10 分に当たる
-  test-browser:
-    name: テスト（部品を Chrome で）
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # 鍵（GITHUB_TOKEN）を .git に残さない（zizmor の artipacked）
-          persist-credentials: false
-      - *bun-cache
-      - *mise
-      - *warm-chrome
-      - run: mise run test:browser
 
   stories:
     needs: changes

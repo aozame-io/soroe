@@ -67,16 +67,6 @@ description = "公開物に入れる型の宣言（.d.ts）を、本体と packa
 depends = ["setup"]
 run = "bun scripts/declarations.ts"
 
-[tasks."pack:diagram"]
-description = "図のエディター（packages/diagram）を、npm に出す形（JS・型・CSS）で dist/diagram に書き出す"
-depends = ["setup"]
-run = "bun packages/diagram/pack.ts dist/diagram"
-
-[tasks."build:diagram-app"]
-description = "図のエディターのアプリ（packages/diagram-app。Mac や Windows にインストールして .soroe と .drawio を開く）を dist/diagram-app に書き出す。サイトの apps/diagram/ に置くのもこれ"
-depends = ["setup"]
-run = "bun packages/diagram-app/build.ts dist/diagram-app"
-
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -218,16 +208,6 @@ description = "Rust の検査（clippy。警告も 1 件で落とす。決まり
 depends = ["setup"]
 run = "bunx --bun --no-install dev-tools rust lint"
 
-[tasks."lint:engine"]
-description = "図のエディターの Wasm（packages/diagram/src/engine/wasm.ts）が、今の Rust から作ったものかを見る"
-depends = ["setup"]
-run = "bun scripts/diagramEngine.ts check"
-
-[tasks."engine:build"]
-description = "図のエディターの計算（packages/diagram/engine の Rust）を WebAssembly にして、packages/diagram/src/engine/wasm.ts に入れる"
-depends = ["setup"]
-run = "bun scripts/diagramEngine.ts build"
-
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
 depends = ["setup"]
@@ -273,13 +253,11 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。tsc は、公開した型を使う側として見る test:types だけが使い、そのときだけ npm から入れる）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、packages/diagram は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
   "bun check --no-script -p examples/angular",
-  "bun check --no-script -p packages/diagram/tsconfig.react.json",
-  "bun check --no-script -p packages/diagram/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
   "bun check --no-script -p examples/nextjs",
   "bun check --no-script -p examples/astro",
@@ -316,18 +294,10 @@ run = "bunx --bun --no-install dev-tools rust test"
 [tasks."test:coverage"]
 description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（dev-tools coverage。除くファイルは dev-tools.config.ts）"
 depends = ["setup"]
-# 部品を本物の Chrome で動かす試験（browser*）は test:browser が回す。部品は Chrome の中で動くので、外してもファイルごとの下限は割らない。
-# --path-ignore-patterns を書くと bunfig.toml の pathIgnorePatterns は使われないので、同じものも並べる
 run = [
-  "bun test --parallel --timeout 20000 --coverage --path-ignore-patterns='examples/**' --path-ignore-patterns='e2e/**' --path-ignore-patterns='bench/**' --path-ignore-patterns='packages/*/tests/browser*'",
+  "bun test --parallel --timeout 20000 --coverage",
   "bunx --bun --no-install dev-tools coverage",
 ]
-
-[tasks."test:browser"]
-description = "図のエディターを、束ねてから本物の Chrome で動かす"
-depends = ["setup"]
-# ここに足したファイルは、test:coverage の --path-ignore-patterns にも足す（足さないと 2 回走る）
-run = "bun test --parallel --timeout 20000 packages/*/tests/browser*.test.ts"
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"
@@ -626,7 +596,7 @@ run = "bun scripts/release.ts version"
 description = "依存に既知の脆弱性が無いか調べる（osv-scanner）"
 # osv-scanner は単一バイナリで、ロックファイルをテキストとして読むだけなので setup は要らない。
 # `--recursive` ではなく `-L` で名指しする（作業ツリーを歩かない／ファイルが消えたら落ちる）。
-run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock -L packages/diagram/engine/Cargo.lock"
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock"
 
 # gitleaks の 3 つは「見る範囲」だけが違う。オプションは揃えてある。
 # --redact で検出した鍵そのものは端末に出さず、-v でどこにあるかは出す。
@@ -674,7 +644,6 @@ depends = [
   "lint:ja",
   "lint:files",
   "lint:rust",
-  "lint:engine",
   "lint:deps",
   "lint:unused",
   "lint:arch",
@@ -682,7 +651,6 @@ depends = [
   "lint:actions",
   "typecheck",
   "test:coverage",
-  "test:browser",
   "test:rust",
   "test:examples",
   "docs:check",
@@ -696,7 +664,6 @@ depends = [
   "lint:md",
   "lint:files",
   "lint:rust",
-  "lint:engine",
   "lint:deps",
   "lint:arch",
   "typecheck",

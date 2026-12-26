@@ -127,13 +127,6 @@ async function main(): Promise<number> {
   await mkdir(join(OUT, 'node_modules/@soroe'), { recursive: true });
   // `@soroe/soroe` resolves to this repository, as an installed package would
   await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
-  const uses = (name: string): boolean =>
-    [...projects.values()].flat().some(({ body }) => body.includes(`@soroe/${name}/`));
-  if (uses('diagram')) {
-    // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
-    const { packDiagram } = await import('../packages/diagram/pack');
-    await packDiagram(join(OUT, 'node_modules/@soroe/diagram'));
-  }
   // oxlint-disable-next-line no-restricted-syntax -- プロジェクトは多く、並べると写すファイルで詰まるので 1 つずつ作る
   for (const [key, snippets] of projects) {
     const dir = join(OUT, key);

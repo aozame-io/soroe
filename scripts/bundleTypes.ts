@@ -1,5 +1,5 @@
 /**
- * TypeScript のソースから、型の宣言（.d.ts）を 1 枚に束ねる。`packages/<名前>/pack.ts` と scripts/vendor.ts が使う。
+ * TypeScript のソースから、型の宣言（.d.ts）を 1 枚に束ねる。scripts/vendor.ts が使う。
  *
  * 1. `bun build --dts` が型を検査し、ソース 1 つごとに `.d.ts` を書く
  * 2. rolldown-plugin-dts が、入口からたどれるものだけを 1 枚にまとめる
