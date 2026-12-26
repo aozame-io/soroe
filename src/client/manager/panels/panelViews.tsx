@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { cx } from '#ui';
 /** Contents of the Actions, Interactions and Code tabs. */
+import { cx } from '#ui';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

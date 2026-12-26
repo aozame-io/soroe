@@ -1,3 +1,6 @@
+/**
+ * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
+ */
 import {
   badge,
   button,
@@ -10,9 +13,6 @@ import {
   panelHeader,
   setToolActive,
 } from '#ui';
-/**
- * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
- */
 import { inspect, sliders } from '#ui/drawings';
 
 import { t } from '../../client/i18n';

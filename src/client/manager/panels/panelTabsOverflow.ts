@@ -1,11 +1,11 @@
-import { keepFocus, toggleSelectList, tool } from '#ui';
-
-import { t } from '../../i18n';
 /**
  * The addon panel's tabs stay in one row. Those that do not fit are in the list of the » button after
  * them, as in Chrome's DevTools; the selected tab is always in the row. This works on the row from
  * outside, so whoever draws the tabs does not need to know about it.
  */
+import { keepFocus, toggleSelectList, tool } from '#ui';
+
+import { t } from '../../i18n';
 import { icon } from '../../icons';
 import { panelBar, panelTabs, panelTools } from '../ui';
 

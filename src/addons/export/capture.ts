@@ -1,6 +1,6 @@
+/** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
 import type { Skipped } from '#ui/picture';
 
-/** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
 import { blobOf } from './blob';
 import { download } from './download';
 import { oneLine } from './oneLine';

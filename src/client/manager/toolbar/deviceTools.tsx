@@ -1,8 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+/** The device's tools in the size bar, and what is dragged to turn it. */
 import { useLayoutEffect, useRef } from '#preact';
 import { type DeviceAngle, deviceAngleId, deviceAngles } from '#ui/devices';
-/** The device's tools in the size bar, and what is dragged to turn it. */
 import { AngleIcon, DevicesIcon, Rotate3dIcon } from '#ui/icons';
 import { ToolButton, ToolSelect, TurnPad } from '#ui/jsx';
 

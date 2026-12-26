@@ -1,8 +1,8 @@
-import { drawing, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
 /**
  * Export addon (manager): a toolbar button whose list saves what the canvas shows as a PNG, WebP or SVG
  * picture or as a PDF, and, in a built catalog, the catalog itself as a ZIP archive or into a folder.
  */
+import { drawing, keepFocus, type SelectItem, toggleSelectList, tool } from '#ui';
 import { download as downloadIcon } from '#ui/drawings';
 
 import { t } from '../../client/i18n';

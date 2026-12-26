@@ -1,5 +1,5 @@
-import { button, drawing, empty, h, muted, panelHeader } from '#ui';
 /** The Notes panel: the form for a new note, and the notes by story. */
+import { button, drawing, empty, h, muted, panelHeader } from '#ui';
 import { pin, trash } from '#ui/drawings';
 import { pin as solidPin, trash as solidTrash } from '#ui/drawingsSolid';
 

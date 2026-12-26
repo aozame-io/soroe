@@ -32,13 +32,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* over the whole device, so that the drag does not go to the story */
-
 /* Only holds the pad, to name it */
 .turn {
   display: contents;
 }
 
+/* over the whole device, so that the drag does not go to the story */
 .turn-pad {
   position: absolute;
   inset: calc(-1 * var(--device-top, 0px)) calc(-1 * var(--device-right, 0px))

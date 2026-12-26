@@ -1,5 +1,5 @@
-import { cx, drawing, h } from '#ui';
 /** The bar of drawing tools above the canvas. Its buttons stay the same elements, and keep the focus. */
+import { cx, drawing, h } from '#ui';
 import {
   arrowUpRight,
   circle,
