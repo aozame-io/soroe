@@ -20,8 +20,8 @@ export const REST_CSS = 'fonts/ja-rest.css';
 /** 例のカタログを置くフォルダ。`<SITE>demo/<名前>/` で開く */
 export const DEMO_DIR = 'demo';
 
-/** 図のエディターのアプリがあったフォルダ。いまは Meguri への案内（site/diagram-app）を置く。消すと、インストール済みのアプリは古いまま残る */
-export const DIAGRAM_APP = 'apps/diagram';
+/** Najimu（アプリで使う部品のライブラリ）のガイド */
+export const NAJIMU = 'https://aozame-io.github.io/najimu/';
 
 /** 名前 → カタログのフォルダ。docs/examples.md のリンクと揃っているかは scripts/site.ts が見る */
 export const DEMOS: Record<string, string> = {

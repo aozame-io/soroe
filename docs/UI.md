@@ -3,8 +3,8 @@
 Soroe の画面（マネージャーとプレビュー）の部品は `packages/ui`、アイコンは `packages/icons` にある。どちらも `package.json` の
 無いただのフォルダで、パッケージとしては出さず、本体の中に入れて配る。
 
-アプリで使う部品は [Najimu](https://github.com/aozame-io/najimu)（npm の `@najimu/*`）にある。前は `@soroe/ui` という名前でここにあり、
-2026-12-26 に、Soroe の画面が使う分だけを残して引っ越した。**画面に要る部品はここに足し、アプリのための部品は Najimu に足す。**
+アプリで使う部品は [Najimu](https://github.com/aozame-io/najimu)（npm の `@najimu/*`）にある。
+**画面に要る部品はここに足し、アプリのための部品は Najimu に足す。**
 
 行の終わりの太字は、その決まりを確かめるもの。「レビュー」のほかは、破ると CI で落ちる。例外が要るときは
 `stylelint-disable-next-line <ルール> -- <理由>` と、必ず理由を書く。

@@ -57,11 +57,10 @@ Changed:
 Not on npm yet, but in the source: the addons for [slides](./writing-docs/slides.md), [Baseline checks](./writing-tests/baseline.md),
 [screen flows](./writing-docs/screen-flows.md) and [composing screens](./writing-stories/compose-screens.md).
 
-Now on npm as part of [Najimu](https://aozame-io.github.io/najimu/), which Soroe UI became:
+In [Najimu](https://aozame-io.github.io/najimu/):
 [charts](https://aozame-io.github.io/najimu/charts), [maps](https://aozame-io.github.io/najimu/maps), [street map](https://aozame-io.github.io/najimu/street-map), [Markdown](https://aozame-io.github.io/najimu/markdown) with its
 [editor](https://aozame-io.github.io/najimu/markdown-editor) and [rich text editor](https://aozame-io.github.io/najimu/rich-text-editor), [PDF viewer](https://aozame-io.github.io/najimu/pdf),
 [viewers for code and changes](https://aozame-io.github.io/najimu/code), [Excel and Word viewers](https://aozame-io.github.io/najimu/office) and [3D model viewer](https://aozame-io.github.io/najimu/model).
-The diagram editor moved to a project of its own, [Meguri](https://github.com/aozame-io/meguri).
 
 ## 0.1.0-alpha.8
 

@@ -8,8 +8,7 @@ import { currentChannel } from '../channels';
 import { EXCLUDED, joinCjkLines, readSidebar, siteHref, slugify } from '../docs';
 import { firstLanguageScript } from '../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
-import { BASE, FONT_CSS, REPO, SITE } from '../meta';
-import { NAJIMU } from '../moved';
+import { BASE, FONT_CSS, NAJIMU, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
 
 const docs = resolve(import.meta.dirname, '../../docs');
