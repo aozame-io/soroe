@@ -125,15 +125,15 @@ PR 全体の点は、項目の中で一番高い点（平均にすると、危�
 
 ## レビューのページ（Claude のアーティファクト）
 
-点の高い PR や、説明の多い PR では、同じ中身を 1 枚のページにもする。見た目は Soroe UI（`@soroe/ui`）で作る。
+点の高い PR や、説明の多い PR では、同じ中身を 1 枚のページにもする。見た目は Najimu（`@najimu/ui`）で作る。
 
 1. このフォルダーの `page.html` を写し、`<script type="application/json" id="data">` の中身だけを書き換える。
-   ほかの所（読み込み方、部品、スタイル）は触らない。色・文字・余白は Soroe UI のトークン（`--soroe-*`）で書いてある。
+   ほかの所（読み込み方、部品、スタイル）は触らない。色・文字・余白は Najimu のトークン（`--najimu-*`）で書いてある。
 2. `risk` には `mise run pr:risk -- <.json> --json` の出力をそのまま入れる。
 3. `sections` は、`shots`（`before`・`after` に `label`・`src`・`alt`。画像は data: の URL）、`output`（`before`・`after` に
-   実際に出た文字。片方にしか無い行に色が付く）、`figure`（`svg` に、`currentColor` と `var(--soroe-*)` で描いた SVG）の 3 種類。
+   実際に出た文字。片方にしか無い行に色が付く）、`figure`（`svg` に、`currentColor` と `var(--najimu-*)` で描いた SVG）の 3 種類。
    文の中の `` `…` `` はコードとして出る。
 4. アーティファクトとして出し、リンクを PR のコメントの頭に書く。
 
-ページは作った人にしか開けない。判断に要るものは、PR のコメントにも必ず書く。Soroe UI は CDN から読むので、
+ページは作った人にしか開けない。判断に要るものは、PR のコメントにも必ず書く。Najimu は CDN から読むので、
 CDN に届かない所（Actions の成果物として開く HTML など）では、このひな型は使えない。
