@@ -136,6 +136,18 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
 `onDocsRendered` には、ページのインデックスの項目とパラメーターが渡されます。`storyFrame(id)` も Soroe 独自で、現在の globals でストーリーを表示する iframe を返します。
 `storyFrame(id, { until: 2 })` とすると、play 関数を 2 つ目のインタラクションの後で止めます。`walkPlay(iframe, id, visit)` は、ページに置いた iframe の中でストーリーの play 関数を動かします。
 最初のインタラクションの前と、1 つ終わるたびに `visit` を呼び、終わったインタラクションのラベル（`done`）とストーリーの `document` を渡します。
+返す Promise の値で、どう終わったかが分かります（_0.1.0-alpha.9 より後_。それまでは値がありません）。
+
+| `status`    | 意味                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `'passed'`  | play 関数が最後まで動いた                                                                                                                                          |
+| `'failed'`  | ストーリーを描けなかったか、play 関数がエラーを投げた。`error` にそのメッセージが入る。インタラクションが失敗したときは、そのときのページも `visit` に渡す         |
+| `'stopped'` | play 関数が終わる前に再生をやめた。`error` に理由が入る。iframe がページから外れたとき、ストーリーに時間がかかりすぎたとき、`visit` がエラーを投げたときにこうなる |
+
+```ts nocheck
+const end = await walkPlay(iframe, id, visit);
+if (end.status !== 'passed') console.warn(end.error);
+```
 
 `loadStory(id)` も Soroe 独自で、あるストーリーを別のストーリーが自分の一部として描けるように読み込みます。結果には、そのストーリーの `component`、`args`、`argTypes`、`parameters` と、2 つの関数が入っています。
 `prepare(context)` はそのストーリーのローダーと `beforeEach` を実行します。`render(changes, context, loaded)` は、args に `changes` を重ね、デコレーターを付けて描きます。
@@ -159,4 +171,4 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 951e9da60636 -->
+<!-- translated from: f23348ca8ad7 -->

@@ -34,6 +34,8 @@ const entries = [
 /** The page in every frame: a button that counts up when `next` clicks it. */
 const story = new Map<string, Document>();
 let changes = true;
+/** What the play function ends with instead of passing. */
+let failure: string | undefined;
 
 function open(frame: HTMLIFrameElement): Document {
   const page = document.implementation.createHTMLDocument('');
@@ -104,8 +106,10 @@ beforeAll(async () => {
           postMessage: () => {
             position += 1;
             if (position === 1) pages.get(this)?.querySelector('button')?.click();
-            const status = position === steps.length ? 'passed' : 'paused';
-            say(this, { type: 'playStatus', status, steps: steps.slice(0, position) });
+            const atEnd = failure === undefined ? 'passed' : 'failed';
+            const status = position === steps.length ? atEnd : 'paused';
+            const done = steps.slice(0, position);
+            say(this, { type: 'playStatus', status, steps: done, error: failure });
           },
         };
         windows.set(this, known);
@@ -128,6 +132,7 @@ beforeEach(() => {
   onScreen = [];
   loaded.length = 0;
   changes = true;
+  failure = undefined;
 });
 
 const section = (): Element | null => document.querySelector('article > section');
@@ -174,6 +179,26 @@ test('nothing is left when the interactions do not change the page', async () =>
   onScreen[0]?.();
   await flush(100);
   expect(section()).toBeNull();
+});
+
+test('a play function that fails is named, with the first line of why', async () => {
+  failure = 'Unable to find a button\n<body>…</body>';
+  await shows();
+  onScreen[0]?.();
+  await flush(100);
+  const note = '“Added” did not play to its end: Unable to find a button';
+  expect(section()?.querySelector(':scope > p')?.textContent).toBe(note);
+  expect(section()?.querySelectorAll('li')).toHaveLength(1);
+  // Also when nothing changed before it failed, so that there is nothing to draw
+  changes = false;
+  onScreen = [];
+  document.body.innerHTML = '<div id="docs-root"><article></article></div>';
+  await shows();
+  onScreen[0]?.();
+  await flush(100);
+  expect([...(section()?.querySelectorAll('p, li') ?? [])].map((el) => el.textContent)).toEqual([
+    note,
+  ]);
 });
 
 test('no diagram when it is turned off, or on a page without plays or that somebody wrote', async () => {

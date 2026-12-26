@@ -1,4 +1,9 @@
-import { lazyFrame, type PlayStop, walkFrame } from './client/preview/embedded/storyFrames';
+import {
+  lazyFrame,
+  type PlayEnd,
+  type PlayStop,
+  walkFrame,
+} from './client/preview/embedded/storyFrames';
 import type { LoadedStory } from './client/preview/embedded/storyParts';
 /**
  * `@soroe/soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
@@ -21,7 +26,7 @@ import type {
 
 export type { LoadedStory } from './client/preview/embedded/storyParts';
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './story/hub';
-export type { PlayStop } from './client/preview/embedded/storyFrames';
+export type { PlayEnd, PlayStop } from './client/preview/embedded/storyFrames';
 export { experimental_getStatusStore } from './client/preview/statuses';
 export { makeDecorator, type MakeDecoratorOptions } from './story/makeDecorator';
 export { simulateDOMContentLoaded, simulatePageLoad } from './story/simulatePageLoad';
@@ -127,13 +132,13 @@ export function storyFrame(
 
 /**
  * Plays a story in `frame`, an empty iframe on the page, and calls `visit` before the first interaction
- * and after each. Resolves when the play function has ended.
+ * and after each. Resolves when the walk is over, with whether the play function passed, and if not, why.
  */
 export function walkPlay(
   frame: HTMLIFrameElement,
   storyId: string,
   visit: (stop: PlayStop) => void,
-): Promise<void> {
+): Promise<PlayEnd> {
   return walkFrame(frame, urlOf(storyId), visit);
 }
 
