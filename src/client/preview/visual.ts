@@ -2,6 +2,7 @@
  * Page side of the visual tests: settle the canvas so two runs paint the same pixels,
  * and tell the runner which area to capture.
  */
+import { around, besideRoot, boxesIn, reachable } from './boxes';
 import { mustFind } from './dom';
 
 const STYLE_ID = 'soroe-visual-test';
@@ -119,27 +120,6 @@ function ignoredAreas(selectors: string[], area: CaptureArea): CaptureArea[] {
 /** Room left around the content, like the padding of the `padded` / `centered` layouts. */
 const MARGIN = 16;
 
-/** Soroe's own elements in <body>: a docs page, the error display, highlights. */
-const OWN = new Set(['docs-root', 'error-display', 'storybook-highlights-root']);
-
-/** What the story put next to its root: dialogs, menus and toasts rendered into <body> (portals). */
-const besideRoot = (root: Element): Element[] =>
-  [...document.body.children].filter((el) => el !== root && !OWN.has(el.id));
-
-/** Boxes of `el` and what is in it. Text only for screen readers (cut to 1px) takes no room. */
-function boxesIn(el: Element): DOMRect[] {
-  const box = el.getBoundingClientRect();
-  if (box.width === 1 && box.height === 1) return [];
-  return [box, ...[...el.children].flatMap((child) => boxesIn(child))];
-}
-
-/** Whether a box can be seen by scrolling: not one moved out over the left or top edge. */
-const reachable = (r: DOMRect): boolean =>
-  r.width > 0 &&
-  r.height > 0 &&
-  r.right + globalThis.scrollX > 0 &&
-  r.bottom + globalThis.scrollY > 0;
-
 /**
  * The story's own pixels: everything it rendered plus a margin, so a centred button is not a dot in
  * a 1024×768 frame. `fullscreen` stories are captured whole.
@@ -177,13 +157,6 @@ function captureArea(root: HTMLElement): CaptureArea {
     height: Math.max(1, Math.ceil(box.bottom + globalThis.scrollY) - top),
   };
 }
-
-const around = (rects: DOMRect[]) => ({
-  left: Math.min(...rects.map((r) => r.left)),
-  top: Math.min(...rects.map((r) => r.top)),
-  right: Math.max(...rects.map((r) => r.right)),
-  bottom: Math.max(...rects.map((r) => r.bottom)),
-});
 
 export function endCapture(): void {
   document.querySelector(`#${STYLE_ID}`)?.remove();

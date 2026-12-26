@@ -16,6 +16,38 @@
 
 `embed=true` を足すと、Storybook と同じく、play 関数を動かさずにストーリーを表示します。
 
+## iframe をストーリーの大きさに合わせる {#fit-the-iframe-to-the-story}
+
+_0.1.0-alpha.9 より後に追加。_
+
+`embed=true` を付けて開いたストーリーは、埋め込んだページに自分の大きさを伝えます。伝えるのは、描画のたびと、
+後から大きさが変わったときです。埋め込むページのオリジンは問いません。
+
+```html
+<iframe id="buy" title="Button, primary"></iframe>
+<script>
+  const catalog = 'https://ui.example.com';
+  const frame = document.querySelector('#buy');
+  addEventListener('message', (event) => {
+    if (event.origin !== catalog || event.source !== frame.contentWindow) return;
+    if (event.data?.type !== 'soroe/story-size') return;
+    frame.style.height = `${event.data.height}px`;
+  });
+  frame.src = `${catalog}/iframe.html?id=components-button--primary&viewMode=story&embed=true`;
+</script>
+```
+
+メッセージの形は `{ type: 'soroe/story-size', id, width, height }` です。`id` はストーリーの id です。`width` と `height` は、
+ストーリーと周りの余白が収まるいちばん小さいウィンドウの大きさで、単位は CSS ピクセルです。
+`src` は、リスナーを登録した後に設定します。先に設定すると、最初のメッセージを受け取れないことがあります。
+
+- `div` やフォームのように行の幅いっぱいに広がる要素は、iframe と同じ幅になります。`width` が役に立つのは、
+  ボタンのように自分の幅を持つストーリーだけです
+- ウィンドウと同じ高さ（`100vh`）のストーリーには、決まった高さがありません。iframe の高さを固定してください
+- ドキュメントページは大きさを伝えません
+
+ストーリーを埋め込んだページなら、どのページでもこの値を受け取れます。ストーリーのほかの内容は伝わりません。
+
 ## UI を減らしてカタログを埋め込む {#embedding-the-catalog-with-a-reduced-ui}
 
 UI の一部を隠したカタログ全体を埋め込むには、`index.html` を次のクエリパラメーター（Storybook と同じ）付きで開きます。
@@ -39,4 +71,4 @@ UI の一部を隠したカタログ全体を埋め込むには、`index.html` �
 ドキュメントページも同じ `iframe.html` で、`viewMode=docs` を付けて開くと描画されます
 （`iframe.html?id=components-button--docs&viewMode=docs`）。
 
-<!-- translated from: 8f40fca16ec3 -->
+<!-- translated from: 9a81d2c965a7 -->

@@ -16,6 +16,38 @@ Add `args=` and `globals=` in the same format as the catalog URL to choose a sta
 
 Add `embed=true` to show a story without running its play function, as in Storybook.
 
+## Fit the iframe to the story
+
+_Added after 0.1.0-alpha.9._
+
+A story opened with `embed=true` tells the page around it how large it is, each time it is drawn and
+when its size changes later. The page can be on any origin:
+
+```html
+<iframe id="buy" title="Button, primary"></iframe>
+<script>
+  const catalog = 'https://ui.example.com';
+  const frame = document.querySelector('#buy');
+  addEventListener('message', (event) => {
+    if (event.origin !== catalog || event.source !== frame.contentWindow) return;
+    if (event.data?.type !== 'soroe/story-size') return;
+    frame.style.height = `${event.data.height}px`;
+  });
+  frame.src = `${catalog}/iframe.html?id=components-button--primary&viewMode=story&embed=true`;
+</script>
+```
+
+The message is `{ type: 'soroe/story-size', id, width, height }`. `id` is the story, and `width` and
+`height` are the smallest window that holds the story and the space around it, in CSS pixels. Set `src`
+after the listener is there, or the first message can be missed.
+
+- An element that fills its line, such as a `div` or a form, is as wide as the iframe, so `width` only
+  helps for stories that keep their own width, such as a button
+- A story as high as its window (`100vh`) has no height of its own. Give its iframe a fixed height
+- Docs pages do not send it
+
+Any page that embeds the story gets these numbers, and nothing else of the story.
+
 ## Embedding the catalog with a reduced UI
 
 To embed the full catalog but hide parts of its interface, open `index.html` with these query

@@ -27,6 +27,7 @@ npm view @soroe/soroe dist-tags
 - 插件可以[给 iframe 中的故事传入其他 args](./addons/addons-api.md#args-of-a-story-frame)，之后也可以更改
 - 插件预设的每个函数都会以 `root` 收到[项目文件夹](./addons/writing-presets.md#the-project-folder)
 - [URL 中的 args](./writing-stories/args.md#args-in-the-url) 可以使用任何语言的文字，例如 `label:カートに入れる`，故事的链接也会保留它们
+- iframe 中的故事会[把自己的大小告诉嵌入它的页面](./sharing/embed.md#fit-the-iframe-to-the-story)，让 iframe 可以适应故事的大小
 
 变更：
 
@@ -396,4 +397,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 8f55f189dc13 -->
+<!-- translated from: eb5836f32329 -->

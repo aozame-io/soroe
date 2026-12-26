@@ -31,6 +31,7 @@ npm view @soroe/soroe dist-tags
 - アドオンから、[iframe の中のストーリーに別の args を渡せます](./addons/addons-api.md#args-of-a-story-frame)。後から変えることもできます
 - アドオンのプリセットのどの関数にも、[プロジェクトのフォルダ](./addons/writing-presets.md#the-project-folder)が `root` として渡ります
 - [URL の args](./writing-stories/args.md#args-in-the-url) に、日本語などどの言語の文字も使えます（`label:カートに入れる` など）。ストーリーへのリンクにも残ります
+- iframe の中のストーリーが、[埋め込んだページに大きさを伝えます](./sharing/embed.md#fit-the-iframe-to-the-story)。iframe をストーリーの大きさに合わせられます
 
 次の書き方が変わりました。
 
@@ -498,4 +499,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 8f55f189dc13 -->
+<!-- translated from: eb5836f32329 -->

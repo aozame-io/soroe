@@ -30,6 +30,7 @@ Added:
 - An addon can [give a story in an iframe other args](./addons/addons-api.md#args-of-a-story-frame), and change them later
 - Every function of an addon's preset gets [the project folder](./addons/writing-presets.md#the-project-folder) as `root`
 - [Args in the URL](./writing-stories/args.md#args-in-the-url) keep text in any language, such as `label:カートに入れる`, so links to a story do too
+- A story in an iframe [tells the page around it its size](./sharing/embed.md#fit-the-iframe-to-the-story), so that the iframe can fit it
 
 Changed:
 
