@@ -38,6 +38,8 @@ Changed:
 
 Fixed:
 
+- A docs page stopped responding when an arg held the bytes of a file, and "Show code" was missing under a story with very long code.
+  Bytes are now written short, and code after its first 100,000 characters has no colors
 - In a catalog with many tools, the page stopped responding at some widths of the window
 - PNG and WebP pictures of a scrolled page showed an open dialog, and what sticks to the window such as the list of
   headings on a docs page, as if the page was not scrolled. They are now where you see them

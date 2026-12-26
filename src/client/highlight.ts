@@ -51,17 +51,25 @@ export function tokenize(code: string): Token[] {
   return tokens;
 }
 
-/** Fills `target` (usually a `<code>`) with highlighted spans. */
+/** Characters that get colors. An element for each word of megabytes would keep the page still. */
+const COLORED = 100_000;
+
+/** Fills `target` (usually a `<code>`) with highlighted spans. What comes after `COLORED` is plain. */
 export function highlightInto(target: HTMLElement, code: string): HTMLElement {
-  target.replaceChildren(
-    ...tokenize(code).map((t) => {
-      if (t.kind === 'plain') return document.createTextNode(t.text);
-      const span = document.createElement('span');
-      span.className = s[`tk-${t.kind}`] ?? '';
-      span.textContent = t.text;
-      return span;
-    }),
-  );
+  const nodes = document.createDocumentFragment();
+  tokenize(code.slice(0, COLORED)).forEach((t) => {
+    if (t.kind === 'plain') {
+      nodes.append(t.text);
+      return;
+    }
+    const span = document.createElement('span');
+    span.className = s[`tk-${t.kind}`] ?? '';
+    span.textContent = t.text;
+    nodes.append(span);
+  });
+  if (code.length > COLORED) nodes.append(code.slice(COLORED));
+  // One argument: a browser takes only so many (`...nodes` of long code overflows its stack)
+  target.replaceChildren(nodes);
   return target;
 }
 
@@ -69,7 +77,7 @@ export function highlightInto(target: HTMLElement, code: string): HTMLElement {
 export function dedent(code: string): string {
   const lines = code.replaceAll('\t', '  ').split('\n');
   const indents = lines.filter((l) => l.trim() !== '').map((l) => /^ */u.exec(l)?.[0].length ?? 0);
-  const min = indents.length === 0 ? 0 : Math.min(...indents);
+  const min = indents.length === 0 ? 0 : indents.reduce((least, one) => Math.min(least, one));
   return lines
     .map((l) => l.slice(min))
     .join('\n')

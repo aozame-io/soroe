@@ -39,6 +39,8 @@ npm view @soroe/soroe dist-tags
 
 次の不具合を直しました。
 
+- args にファイルのバイト列があると、ドキュメントページが固まって動かなくなっていた。とても長いコードのストーリーでは「コードを表示」が出なかった。
+  バイト列は短く書き、コードは先頭の 10 万文字だけに色を付けるようにした
 - ツールの多いカタログが、ウィンドウの幅によっては固まって動かなくなっていた
 - スクロールしたページを PNG や WebP で保存すると、開いているダイアログや、ドキュメントページの目次のように画面に留まる部分が、
   スクロールする前の位置に写っていた
@@ -496,4 +498,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 434bb48271ce -->
+<!-- translated from: 8f55f189dc13 -->
