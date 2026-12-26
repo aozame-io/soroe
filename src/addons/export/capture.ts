@@ -1,9 +1,4 @@
 /** Saves what the canvas shows as a picture or a PDF (the preview half of the export addon). */
-import type { Skipped } from '#ui/picture';
-
-import { blobOf } from './blob';
-import { download } from './download';
-import { oneLine } from './oneLine';
 import type { SaveRequest, SaveResult, Target } from './shared';
 
 /** A part of the page, in the page's own coordinates. */
@@ -11,8 +6,6 @@ type Box = { x: number; y: number; w: number; h: number };
 
 /** Around a component, so that its shadow and its focus ring are in the picture. */
 const MARGIN = 16;
-/** Pixels of a picture's side for one of the page, where memory allows it. */
-const SCALE = 2;
 /** Browsers refuse a canvas much above this many pixels. */
 const MOST_PIXELS = 64_000_000;
 
@@ -57,55 +50,6 @@ function componentBox(): Box {
 
 const boxOf = (target: Target): Box => (target === 'page' ? pageBox() : componentBox());
 
-/** The page drawn into a canvas, by the page itself, and cut to `area`. */
-async function raster(area: Box, format: 'png' | 'webp', backdrop?: string): Promise<Blob> {
-  const { domToCanvas } = await import('#vendor/screenshot.js');
-  const page = pageBox();
-  const scale = Math.min(SCALE, Math.sqrt(MOST_PIXELS / (page.w * page.h)));
-  const whole = await domToCanvas(document.documentElement, {
-    width: page.w,
-    height: page.h,
-    scale,
-    ...oneLine(),
-  });
-  const cut = document.createElement('canvas');
-  cut.width = Math.round(area.w * scale);
-  cut.height = Math.round(area.h * scale);
-  const pen = cut.getContext('2d');
-  if (pen !== null && backdrop !== undefined) {
-    pen.fillStyle = backdrop;
-    pen.fillRect(0, 0, cut.width, cut.height);
-  }
-  pen?.drawImage(whole, -Math.round(area.x * scale), -Math.round(area.y * scale));
-  return blobOf(cut, format);
-}
-
-/**
- * `area` as shapes and text. Najimu makes such a picture of an element: it is made of the whole page, with
- * room for what stands outside of its root (a dialog), and then shows only `area`.
- */
-export async function vector(
-  area: Box,
-  background?: string,
-): Promise<{ svg: string; skipped: Skipped[] }> {
-  const { pictureOf } = await import('#ui/picture');
-  const root = document.documentElement;
-  // A page with only a dialog has no height, and there is no picture of nothing
-  const { minHeight } = root.style;
-  root.style.minHeight ||= '1px';
-  const { left, top, width, height } = root.getBoundingClientRect();
-  const page = pageBox();
-  const margin = Math.max(0, Math.ceil(page.w - width), Math.ceil(page.h - height));
-  // The page is read before this returns; only its images are waited for
-  const reading = pictureOf(root, { format: 'svg', margin, background });
-  root.style.minHeight = minHeight;
-  const { blob, skipped } = await reading;
-  const view = [area.x - scrollX - left + margin, area.y - scrollY - top + margin, area.w, area.h];
-  const open = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(area.w)}" height="${String(area.h)}" viewBox="${view.join(' ')}">`;
-  const svg = await blob.text();
-  return { svg: open + svg.slice(svg.indexOf('>') + 1), skipped };
-}
-
 /**
  * The browser's own printing, with paper of the size of `area`: its "Save as PDF" then gives a page that
  * holds just that, with text that can be selected. The body is taken out of the flow and moved, so that
@@ -129,17 +73,17 @@ body{position:fixed!important;left:${String(-area.x)}px!important;top:${String(-
 /** Makes the file and hands it to the browser. */
 export async function save({ format, target, name }: SaveRequest): Promise<SaveResult> {
   const area = boxOf(target);
-  // A whole page is on white where it paints nothing, as in the browser; a component stays see-through
-  const backdrop = target === 'page' ? '#ffffff' : undefined;
   if (format === 'pdf') {
     print(area);
     return { ok: true, skipped: [] };
   }
-  if (format === 'svg') {
-    const { svg, skipped } = await vector(area, backdrop);
-    download(new Blob([svg], { type: 'image/svg+xml' }), `${name}.svg`);
-    return { ok: true, skipped };
-  }
-  download(await raster(area, format, backdrop), `${name}.${format}`);
-  return { ok: true, skipped: [] };
+  const { savePicture } = await import('#ui/picture');
+  const skipped = await savePicture(document.documentElement, name, {
+    format,
+    area: { x: area.x, y: area.y, width: area.w, height: area.h },
+    maxPixels: MOST_PIXELS,
+    // A whole page is on white where it paints nothing, as in the browser; a component stays see-through
+    background: target === 'page' ? '#ffffff' : undefined,
+  });
+  return { ok: true, skipped };
 }

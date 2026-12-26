@@ -13,8 +13,6 @@ const VENDOR = [
   'vendor/marked.d.ts',
   'vendor/preact.d.ts',
   'vendor/preact.js',
-  'vendor/screenshot.d.ts',
-  'vendor/screenshot.js',
   'vendor/spy.d.ts',
   'vendor/spy.js',
   'vendor/testing.d.ts',

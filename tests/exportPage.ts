@@ -149,14 +149,6 @@ function canvasColor(value: string, was: string): string {
   return a === 1 ? hex([r, g, b]) : `rgba(${String(r)}, ${String(g)}, ${String(b)}, ${String(a)})`;
 }
 
-/** Set to a list of types to be a browser that writes only those; it writes a PNG for any other. */
-export const writes: { types?: string[] } = {};
-const canWrite = (type: string): string =>
-  writes.types === undefined || writes.types.includes(type) ? type : 'image/png';
-
-/** What was drawn into canvases, for the tests of the pictures. */
-export const drawn: unknown[][] = [];
-
 function context(): unknown {
   let color = '#000000';
   return {
@@ -168,8 +160,6 @@ function context(): unknown {
       color = canvasColor(value, color);
     },
     measureText: () => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 3 }),
-    fillRect: (...args: unknown[]) => drawn.push(['fillRect', color, ...args]),
-    drawImage: (_image: unknown, ...args: unknown[]) => drawn.push(['drawImage', ...args]),
   };
 }
 
@@ -182,9 +172,6 @@ beforeAll(() => {
   Object.assign(HTMLCanvasElement.prototype, {
     getContext: context,
     toDataURL: () => 'data:image/png;base64,AAAA',
-    toBlob(this: HTMLCanvasElement, done: (blob: Blob | null) => void, type: string) {
-      done(new Blob([`${String(this.width)}x${String(this.height)}`], { type: canWrite(type) }));
-    },
   });
 });
 
@@ -193,6 +180,22 @@ export const root = (): HTMLElement => {
   if (el === null) throw new Error('no root');
   return el;
 };
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/** The SVG that the export addon saves of a part of the page, and what was left out (Najimu draws it). */
+export async function vector(
+  { x, y, w, h }: Box,
+  background?: string,
+): Promise<{ svg: string; skipped: string[] }> {
+  const { pictureOf } = await import('@najimu/devtools/picture');
+  const { blob, skipped } = await pictureOf(document.documentElement, {
+    format: 'svg',
+    area: { x, y, width: w, height: h },
+    background,
+  });
+  return { svg: await blob.text(), skipped };
+}
 
 /** Puts `html` into the story's root and gives back the elements with the ids `ids`, by their id. */
 export function page<const K extends string>(html: string, ...ids: K[]): Record<K, HTMLElement> {

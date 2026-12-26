@@ -38,6 +38,8 @@ Changed:
 Fixed:
 
 - In a catalog with many tools, the page stopped responding at some widths of the window
+- PNG and WebP pictures of a scrolled page showed an open dialog, and what sticks to the window such as the list of
+  headings on a docs page, as if the page was not scrolled. They are now where you see them
 
 ## 0.1.0-alpha.9
 

@@ -1,27 +1,40 @@
 /**
  * The preview half of the export addon: which part of the page is saved, and the file each format gives
- * (tests/exportPage.ts stands in for the layout; the drawing of the page into a canvas is a library's).
+ * (tests/exportPage.ts stands in for the layout; Najimu makes the picture).
  */
 import { afterEach, beforeAll, beforeEach, expect, mock, test } from 'bun:test';
 
 import { SAVE, SAVED } from '../../../src/addons/export/shared';
 import type { PreviewApi } from '../../../src/previewApi';
 import { flush, waitFor } from '../../dom';
-import { drawn, find, look, page, place, root, writes } from '../../exportPage';
+import { find, look, page, place, root } from '../../exportPage';
 
-/** What keeps text on one line, tried in tests/ui/media/uiPictureOneLine.test.ts. */
-const HOOKS: Record<string, unknown> = {
-  filter: expect.any(Function),
-  onCloneNode: expect.any(Function),
-};
-/** What the library was asked to draw. */
+/** The pictures that Najimu was asked for. An SVG it draws itself; happy-dom paints no other. */
 const asked: unknown[][] = [];
-await mock.module('#vendor/screenshot.js', () => ({
-  domToCanvas: async (...args: unknown[]) => {
+const picture = await import('#ui/picture');
+const { savePicture } = picture;
+/** Set to be a browser that cannot write the picture. */
+let broken: string | undefined;
+await mock.module('#ui/picture', () => ({
+  ...picture,
+  savePicture: async (...args: Parameters<typeof savePicture>) => {
     asked.push(args);
-    return 'the whole page';
+    if (broken !== undefined) throw new Error(broken);
+    return args[2]?.format === 'svg' ? savePicture(...args) : [];
   },
 }));
+/** The part of the page and the color behind it that were asked for. */
+const wanted = (
+  format: string,
+  [x, y, width, height]: [number, number, number, number],
+  background?: string,
+): unknown[][] => [
+  [
+    document.documentElement,
+    'a--b',
+    { format, area: { x, y, width, height }, maxPixels: 64_000_000, background },
+  ],
+];
 
 type Listener = (value?: unknown) => void;
 const listeners: Record<string, Listener> = {};
@@ -75,8 +88,7 @@ beforeEach(() => {
   sent.length = 0;
   saved.length = 0;
   asked.length = 0;
-  drawn.length = 0;
-  Reflect.deleteProperty(writes, 'types');
+  broken = undefined;
 });
 afterEach(() => {
   root().innerHTML = '';
@@ -107,48 +119,34 @@ function card(): void {
   look(gone, { visibility: 'hidden' });
 }
 
-test('a component as a PNG: the page drawn at twice its size, cut to the box around what is shown and 16 more', async () => {
+test('a component as a PNG: the box around what is shown and 16 more', async () => {
   card();
   expect(await save('png', 'component')).toEqual({ ok: true, skipped: [] });
-  expect(asked).toEqual([
-    [document.documentElement, { width: 800, height: 1200, scale: 2, ...HOOKS }],
-  ]);
-  // From 200 − 16 to 510 + 16 across, from 300 − 16 to 350 + 16 down: 342 × 82, at twice the size
-  expect(drawn).toEqual([['drawImage', -368, -568]]);
-  expect(saved).toEqual([['a--b.png', 'image/png', '684x164']]);
+  // From 200 − 16 to 510 + 16 across, from 300 − 16 to 350 + 16 down
+  expect(asked).toEqual(wanted('png', [184, 284, 342, 82]));
 });
 
 test('a whole page as a WebP: all that scrolls, on white where the page paints nothing', async () => {
   card();
   expect(await save('webp', 'page')).toEqual({ ok: true, skipped: [] });
-  expect(drawn).toEqual([
-    ['fillRect', '#ffffff', 0, 0, 1600, 2400],
-    ['drawImage', -0, -0],
-  ]);
-  expect(saved).toEqual([['a--b.webp', 'image/webp', '1600x2400']]);
+  expect(asked).toEqual(wanted('webp', [0, 0, 800, 1200], '#ffffff'));
 });
 
-test('a page too large for a canvas is drawn smaller; a box at the edge stays inside the page', async () => {
-  Object.defineProperty(document.documentElement, 'scrollHeight', {
-    value: 80_000,
-    configurable: true,
-  });
+test('a box at the edge stays inside the page', async () => {
   const { a } = page('<div id="a"></div>', 'a');
   place(a, [0, -100, 800, 50]);
   await save('png', 'component');
-  // 64,000,000 pixels at most: 800 × 80,000 fits once
-  expect(asked[0]?.[1]).toEqual({ width: 800, height: 80_000, scale: 1, ...HOOKS });
-  expect(saved).toEqual([['a--b.png', 'image/png', '800x66']]);
+  expect(asked).toEqual(wanted('png', [0, 0, 800, 66]));
 });
 
 test('an empty story is saved as its whole page', async () => {
   page('');
   await save('png', 'component');
-  expect(saved).toEqual([['a--b.png', 'image/png', '1600x2400']]);
+  expect(asked).toEqual(wanted('png', [0, 0, 800, 1200]));
 });
 
-test('a browser that cannot write WebP says so instead of saving a PNG under that name', async () => {
-  writes.types = ['image/png'];
+test('what keeps the picture from being made is told', async () => {
+  broken = 'This browser cannot write WEBP pictures';
   expect(await save('webp', 'page')).toEqual({
     ok: false,
     error: 'This browser cannot write WEBP pictures',
@@ -164,7 +162,7 @@ test('as an SVG: shapes and text of the box, in the page’s coordinates, with w
   const [name, type, svg] = saved[0] ?? [];
   expect([name, type]).toEqual(['a--b.svg', 'image/svg+xml']);
   expect(svg).toStartWith(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="82" viewBox="784 784 342 82"><rect x="800" y="800" width="100" height="50" fill="#ff0000"/>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="82" viewBox="0 0 342 82"><rect x="16" y="16" width="100" height="50" fill="#ff0000"/>',
   );
 });
 

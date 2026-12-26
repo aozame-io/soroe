@@ -14,7 +14,6 @@
  *   with a PostCSS config, as Vite does. soroe passes its own `resolve` and `load`, so the two
  *   packages postcss-import does that with are left out.
  * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
- * - vendor/screenshot.js + .d.ts: modern-screenshot, loaded by the export addon when it saves a picture.
  * - vendor/ui/: the parts of Najimu that Soroe's own screens are made of (scripts/vendor/najimu.ts).
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
@@ -38,7 +37,6 @@ const SPY_ENTRY = 'scripts/vendor/spy.ts';
 const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 const POSTCSS_ENTRY = 'scripts/vendor/postcssImport.ts';
 const PREACT_ENTRY = 'scripts/vendor/preact.ts';
-const SCREENSHOT_ENTRY = 'scripts/vendor/screenshot.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
 const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
@@ -57,7 +55,6 @@ async function stamp(): Promise<string> {
     MARKDOWN_ENTRY,
     POSTCSS_ENTRY,
     PREACT_ENTRY,
-    SCREENSHOT_ENTRY,
   ];
   const texts = await Promise.all(files.map((file) => readFile(file)));
   texts.forEach((text) => {
@@ -160,14 +157,25 @@ async function licenseText(dir: string): Promise<string> {
   return text.trim();
 }
 
+/** What the package itself bundles from others: their notices have to come along */
+async function noticesText(dir: string): Promise<string> {
+  const file = Bun.file(join(dir, 'THIRD_PARTY_NOTICES.md'));
+  if (!(await file.exists())) return '';
+  const text = await file.text();
+  return `\n${text.replace(/^# .*\n+/u, '').trim()}\n`;
+}
+
 type Manifest = { name: string; version: string; license?: string };
 
 async function licenseEntry(dir: string): Promise<[string, string]> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- node_modules の package.json（形は npm が保証する）
   const pkg = (await Bun.file(join(dir, 'package.json')).json()) as Manifest;
   const title = `${pkg.name}@${pkg.version}`;
-  const text = await licenseText(dir);
-  return [title, `## ${title} (${pkg.license ?? 'see below'})\n\n\`\`\`text\n${text}\n\`\`\`\n`];
+  const [text, inside] = await Promise.all([licenseText(dir), noticesText(dir)]);
+  return [
+    title,
+    `## ${title} (${pkg.license ?? 'see below'})\n\n\`\`\`text\n${text}\n\`\`\`\n${inside}`,
+  ];
 }
 
 async function licenses(dirs: Set<string>): Promise<string> {
@@ -220,7 +228,6 @@ async function write(): Promise<void> {
   const markdown = await bundle([MARKDOWN_ENTRY]);
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
   const preact = await bundle([PREACT_ENTRY]);
-  const screenshot = await bundle([SCREENSHOT_ENTRY]);
   await writeFile(join(OUT, 'testing.d.ts'), await types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
@@ -243,13 +250,8 @@ export declare function postcssImport(options: {
     join(OUT, 'preact.d.ts'),
     "export * from 'preact';\nexport * from 'preact/hooks';\nexport * from 'preact/jsx-runtime';\n",
   );
-  // Only for this repository's own type check, as with Preact: users never read the addon's inner types
-  await writeFile(
-    join(OUT, 'screenshot.d.ts'),
-    "export { domToCanvas } from 'modern-screenshot';\n",
-  );
   const najimu = await vendorNajimu(join(OUT, 'ui'));
-  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...screenshot, ...najimu]);
+  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact, ...najimu]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);
