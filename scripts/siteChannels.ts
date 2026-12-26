@@ -9,10 +9,10 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { buildApp } from '../packages/diagram-app/build';
 import { channelEnv, channels } from '../site/channels';
+import { buildDiagramNotice } from '../site/diagram-app/build';
 import { CATALOG_DIR, OPEN_SOURCE } from '../site/gallery';
-import { DIAGRAM_APP, SITE } from '../site/meta';
+import { DIAGRAM_APP } from '../site/meta';
 import { forwardMoved } from '../site/moved';
 
 const root = resolve(import.meta.dir, '..');
@@ -80,13 +80,11 @@ try {
   const forwarded = await forwardMoved(
     out,
     plan.map(({ path }) => path),
-    SITE,
   );
   console.log(
     `前の Soroe UI のガイドから送るページ: ${forwarded.map((path) => `/${path}`).join(' ')}`,
   );
-  // 版に分けると、同じアプリがいくつもインストールできてしまう
-  await buildApp(join(out, DIAGRAM_APP));
+  await buildDiagramNotice(join(out, DIAGRAM_APP));
   if (OPEN_SOURCE.length > 0) await cp(catalogs, join(out, CATALOG_DIR), { recursive: true });
 } finally {
   // oxlint-disable-next-line no-restricted-syntax -- `git worktree remove` は同じリポジトリの一覧を書き換えるので、並べない

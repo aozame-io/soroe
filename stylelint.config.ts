@@ -40,7 +40,7 @@ export default {
     '**/catalog-static/**',
     'coverage/**',
     'site/.vitepress/{cache,dist}/**',
-    // mise run docs:check と pack:diagram の出力（git にも入れない）
+    // mise run docs:check などの出力（git にも入れない）
     'docs/.snippets/**',
     'dist/**',
   ],
@@ -49,7 +49,7 @@ export default {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは docs/UI.md）。
       // 例（examples/）と利用者のプロジェクトには効かせない
       files: [
-        'packages/{ui,diagram,addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
+        'packages/{ui,addon-baseline,addon-compose,addon-flow,addon-slides}/**/*.css',
         'src/**/*.css',
       ],
       rules: {
@@ -60,8 +60,8 @@ export default {
       },
     },
     {
-      // 図のエディターは、右から左に書く言葉（アラビア語など）のアプリでも使われる。画面の部品は、Najimu と同じ書き方にそろえておく
-      files: ['packages/{ui,diagram}/**/*.css'],
+      // 右から左に書く言葉（アラビア語など）でも使える、Najimu と同じ書き方にそろえておく
+      files: ['packages/ui/**/*.css'],
       rules: { 'soroe/both-directions': true },
     },
     {

@@ -29,22 +29,6 @@ updates:
       actions:
         update-types: [minor, patch]
 
-  # 図のエディターの計算（Rust）
-  - package-ecosystem: cargo
-    directory: /packages/diagram/engine
-    schedule:
-      interval: weekly
-      day: monday
-      time: '09:00'
-      timezone: Asia/Tokyo
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: '⬆️'
-    groups:
-      crates:
-        update-types: [minor, patch]
-
   # 本体と packages/*（workspaces）。ルートの bun.lock 1 つで済む
   - package-ecosystem: bun
     directory: /

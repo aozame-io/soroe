@@ -10,8 +10,6 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 | `bin/`                                       | npm などで入れた人の手元で Node が動かす起動シム。bun を探して `src/cli.ts` を起こす                                                                                                                                                                                                                                                        |
 | `src/`                                       | 本体（`@soroe/soroe`）。ビルドせず、TypeScript のまま配る                                                                                                                                                                                                                                                                                   |
 | `packages/ui`・`packages/icons`              | Soroe 自身の画面の部品（`docs/UI.md`）とアイコン。`package.json` の無いただのフォルダで、本体の中に入れて配る。アプリで使う部品のライブラリは Najimu（`@najimu/*`）で、別のリポジトリにある。`ui/draw`・`ui/page`・`ui/picture` は部品を知らない土台で、本体のアドオンも同じ `ui/draw` で描き、`ui/page` で測り、`ui/picture` で SVG を作る |
-| `packages/diagram`                           | 図のエディター。見た目は npm の `@soroe/ui`。`.drawio` を読み書きする。`src/canvas` は図を知らない土台                                                                                                                                                                                                                                      |
-| `packages/diagram-app`                       | 図のエディターを、Mac や Windows に入れて使うアプリにしたもの。サイトに置く（npm には出さない）                                                                                                                                                                                                                                             |
 | `packages/addon-*`・`packages/eslint-plugin` | 本体と別に配るパッケージ                                                                                                                                                                                                                                                                                                                    |
 | `tests/`・`e2e/`                             | `bun test` の試験と、Playwright の試験                                                                                                                                                                                                                                                                                                      |
 | `examples/`・`bench/`・`site/`・`docs/`      | 例のカタログ、計測、ドキュメントのサイト、ドキュメント                                                                                                                                                                                                                                                                                      |
@@ -34,7 +32,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 どれも lint が落とす。括弧の中は `dev-tools.config.ts` での名前。
 
 1. **ブラウザーで動くコードに、サーバー側を混ぜない**（browser）。`src/client`・`src/renderers`・`src/addons`・
-   `packages/ui`・`packages/icons`・`packages/diagram` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
+   `packages/ui`・`packages/icons` から辿れるファイルは、`node:*`・`bun`・`Bun.*` を使わない。間に何ファイル挟んでも同じ。
    両方が使う関数にファイルの読み書きを足したくなったら、サーバー側だけのファイルに分ける。
 2. **サーバー側は、画面のファイルを読まない**（server-client）。両方が使う名前や型は、画面の外の小さいファイルに出す。
 3. **マネージャーとプレビューは、互いのファイルを読まない**（preview-manager・manager-preview）。別々の束（バンドル）に
@@ -45,7 +43,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
    `package.json` の `exports` にある入口を使う。画面の中のファイルで読んでよいのは、`dev-tools.config.ts` に並べた部品
    （`ui`・`store`・`registry` など）だけ。足りないものは入口に足す。外のアドオンにも同じことができるようになる。
 6. **レンダラーは薄く保つ**（renderers）。画面・メタフレームワーク・アドオンを読まない。
-7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons`・`packages/diagram` は本体を読まない。
+7. **パッケージの境界**（design-system・packages-core・core-packages）。`packages/ui`・`packages/icons` は本体を読まない。
    別に配るパッケージは、本体を `@soroe/soroe/...` から読む。本体は `packages/` を `#ui`・`#icons` などの別名から読む。
    CSS の `@import` には別名が使えない（Bun はエラーにせず、読まないまま残す）。トークンは、`ownPath('#ui/tokens.css')` のように TypeScript の側から読む。
 8. **層の向きを守る**（layers）。`src/` のフォルダには並びがあり、フォルダは自分より下の層だけを import する
@@ -146,7 +144,7 @@ import を辿って確かめる。中身は `dev-tools.config.ts` に 1 か所�
 - `manager`・`addons`・`frameworks`: `src/client/manager` のフォルダ、アドオン、フレームワークの名前と同じ（`tests/manager/sidebar`、
   `tests/addons/compose`、`tests/frameworks/nextjs` など。`vite` は `src/vite`）。
 - `ui`: 部品の種類。`base`（土台・トークン・ボタン）、`app`（ツールバー・メニュー・共有）、`forms`（入力と選ぶ欄）、`data`（木と一覧）、`media`（画像）。
-- `oracles`: `catalog`（本体）、`ui`（画面の部品）、`diagram`（図のエディター）。
+- `oracles`: `catalog`（本体）、`ui`（画面の部品）。
   使う補助（`oracle.ts`）は直下に置く。
 
 試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。

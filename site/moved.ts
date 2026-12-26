@@ -7,11 +7,12 @@ import { exists } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { LOCALES } from './locales';
+import { DIAGRAM_APP, SITE } from './meta';
 
 export const NAJIMU = 'https://aozame-io.github.io/najimu/';
 
-/** 図のエディターのガイドは、このサイトに残っている */
-const STAYED = ['diagram', 'diagram-app'];
+/** 図のエディターのガイドだったページ。エディターは Meguri に移ったので、その案内（site/diagram-app）へ送る */
+const DIAGRAM = ['diagram', 'diagram-app'];
 
 const GUIDES = [
   '',
@@ -94,14 +95,14 @@ const MOVED = [
 const fileOf = (page: string): string =>
   page === '' || page.endsWith('/') ? `${page}index.html` : `${page}.html`;
 
-/** チャンネルの中の前のファイル → いまのアドレス。`channel` はそのチャンネルのアドレス */
-export function movedPages(channel: string): Map<string, string> {
+/** チャンネルの中の前のファイル → いまのアドレス */
+export function movedPages(): Map<string, string> {
   const languages = ['', ...Object.keys(LOCALES).map((code) => `${code}/`)];
   return new Map([
     ...languages.flatMap((language) =>
-      [...MOVED, ...STAYED].map((page) => {
-        const site = STAYED.includes(page) ? channel : NAJIMU;
-        return [`${language}ui/${fileOf(page)}`, site + language + page] as const;
+      [...MOVED, ...DIAGRAM].map((page) => {
+        const to = DIAGRAM.includes(page) ? `${SITE}${DIAGRAM_APP}/` : NAJIMU + language + page;
+        return [`${language}ui/${fileOf(page)}`, to] as const;
       }),
     ),
     // カタログは Najimu のサイトに無いので、ガイドの入口へ送る
@@ -130,22 +131,16 @@ const forwardPage = (to: string): string => `<!doctype html>
 
 /**
  * 前のアドレスから送るページを、Soroe UI のガイドがもう無いチャンネルに置く。`out` は全チャンネルを置いたフォルダ、
- * `paths` はチャンネルのパス（直下は ''）、`site` はサイトの URL。置いたチャンネルを返す
+ * `paths` はチャンネルのパス（直下は ''）。置いたチャンネルを返す
  */
-export async function forwardMoved(
-  out: string,
-  paths: readonly string[],
-  site: string,
-): Promise<string[]> {
+export async function forwardMoved(out: string, paths: readonly string[]): Promise<string[]> {
   const checked = await Promise.all(
     paths.map(async (path) => ((await exists(join(out, path, 'ui/index.html'))) ? [] : [path])),
   );
   const without = checked.flat();
   await Promise.all(
     without.flatMap((path) =>
-      [...movedPages(site + path)].map(([file, to]) =>
-        Bun.write(join(out, path, file), forwardPage(to)),
-      ),
+      [...movedPages()].map(([file, to]) => Bun.write(join(out, path, file), forwardPage(to))),
     ),
   );
   return without;

@@ -20,7 +20,7 @@ export const REST_CSS = 'fonts/ja-rest.css';
 /** 例のカタログを置くフォルダ。`<SITE>demo/<名前>/` で開く */
 export const DEMO_DIR = 'demo';
 
-/** 図のエディターのアプリ（packages/diagram-app）を置くフォルダ。変えると、インストール済みのアプリは古いまま残る */
+/** 図のエディターのアプリがあったフォルダ。いまは Meguri への案内（site/diagram-app）を置く。消すと、インストール済みのアプリは古いまま残る */
 export const DIAGRAM_APP = 'apps/diagram';
 
 /** 名前 → カタログのフォルダ。docs/examples.md のリンクと揃っているかは scripts/site.ts が見る */

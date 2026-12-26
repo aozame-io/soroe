@@ -55,12 +55,15 @@ npm view @soroe/soroe dist-tags
   入る所に線が出ていました
 - `FileBrowser` は、ファイルをドラッグしたまま端に近づけるとスクロールします
 
-次のものはソースにはありますが、まだ npm にはありません。アドオンでは[スライド](./writing-docs/slides.md)、
+次のものはソースにはありますが、まだ npm にはありません。アドオンの[スライド](./writing-docs/slides.md)、
 [Baseline の確認](./writing-tests/baseline.md)、[画面遷移図](./writing-docs/screen-flows.md)、
-[画面を組み立てる](./writing-stories/compose-screens.md)です。Soroe UI では[チャート](https://aozame-io.github.io/najimu/ja/charts)、[地図](https://aozame-io.github.io/najimu/ja/maps)、
+[画面を組み立てる](./writing-stories/compose-screens.md)です。
+
+Soroe UI は [Najimu](https://aozame-io.github.io/najimu/ja/) になりました。次のものは Najimu の一部として npm にあります。[チャート](https://aozame-io.github.io/najimu/ja/charts)、[地図](https://aozame-io.github.io/najimu/ja/maps)、
 [道まで見られる地図](https://aozame-io.github.io/najimu/ja/street-map)、[Markdown](https://aozame-io.github.io/najimu/ja/markdown) とその[エディター](https://aozame-io.github.io/najimu/ja/markdown-editor)、
 [リッチテキストエディター](https://aozame-io.github.io/najimu/ja/rich-text-editor)、[PDF ビューアー](https://aozame-io.github.io/najimu/ja/pdf)、[コードと変更点のビューアー](https://aozame-io.github.io/najimu/ja/code)、
-[Excel と Word のビューアー](https://aozame-io.github.io/najimu/ja/office)、[3D モデルビューアー](https://aozame-io.github.io/najimu/ja/model)、[図のエディター](./diagram.md)です。
+[Excel と Word のビューアー](https://aozame-io.github.io/najimu/ja/office)、[3D モデルビューアー](https://aozame-io.github.io/najimu/ja/model)です。
+図のエディターは [Meguri](https://github.com/aozame-io/meguri) という別のプロジェクトに移りました。
 
 ## 0.1.0-alpha.8 {#010-alpha8}
 
@@ -472,4 +475,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3bf231bddb97 -->
+<!-- translated from: 53f91aa4408a -->
