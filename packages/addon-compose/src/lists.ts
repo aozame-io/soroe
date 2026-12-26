@@ -1,3 +1,4 @@
+/** Two lists of the panel: the parts to add, and what is on the screen. */
 import {
   dragArea,
   type DragDrop,
@@ -7,7 +8,6 @@ import {
   type DragMove,
   dropPlace,
 } from '@najimu/ui/drag';
-/** Two lists of the panel: the parts to add, and what is on the screen. */
 import { h } from '@soroe/soroe/manager';
 
 import { LAYOUTS, type LayoutName } from './layouts';

@@ -152,7 +152,7 @@ npm の org `soroe` に入っていて、2FA を有効にしたアカウント�
    ```
 
    ```sh
-   for name in @soroe/ui @soroe/icons; do
+   for name in @soroe/addon-new-one @soroe/addon-new-two; do
      d=$(mktemp -d)
      echo "{\"name\":\"$name\",\"version\":\"0.0.0-placeholder.0\",\"license\":\"MIT\"}" > "$d/package.json"
      npx npm@latest publish "$d" --access public --tag latest

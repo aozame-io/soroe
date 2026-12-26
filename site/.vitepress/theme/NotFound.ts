@@ -1,19 +1,12 @@
-/** 無いページを開いたときの画面。絵は カタログのエラー画面と同じもの（packages/ui/src/errorArt.ts）で、文は VitePress の notFound（site/locales.ts） */
+/** 無いページを開いたときの画面。絵はカタログのエラー画面と同じもの（packages/ui/src/errorArt.ts）で、文は VitePress の notFound（site/locales.ts） */
 import { useData, withBase } from 'vitepress';
-import { defineComponent, h, onMounted } from 'vue';
+import { defineComponent, h } from 'vue';
 
 import { errorArtSvg } from '../../../packages/ui/src/errorArt';
-import { BASE, SITE } from '../../meta';
-import { movedTo } from '../../moved';
 import type { ThemeConfig } from '../config';
 
 export const NotFound = defineComponent(() => {
   const { theme, site, localeIndex } = useData<ThemeConfig>();
-  onMounted(() => {
-    const { pathname, search, hash } = location;
-    const to = movedTo(pathname.slice(BASE.length - 1), SITE);
-    if (to !== undefined) location.replace(`${to}${search}${hash}`);
-  });
   return () => {
     const words = theme.value.notFound;
     const home = site.value.locales[localeIndex.value]?.link ?? '/';
